@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 #include "ro/ui/hud_frame.h"
@@ -100,6 +101,18 @@ constexpr std::array kFactoryIconPlaces = {
 constexpr float kStatusSidePixels = 30.0F;
 constexpr ImU32 kStatusAlphaMask = 0x00FFFFFFU;
 
+// Les barres de raccourcis : dix cases sur les quatre premières, et la
+// quatrième sur la roue d'utilisation, comptée à partir de un.
+constexpr std::size_t kFactoryTenSlotBars = 4;
+constexpr int kFactoryShownSlots = 10;
+constexpr int kFactoryWheelBar = 4;
+
+// Les macros de discussion livrées, par case comptée à partir de zéro.
+constexpr std::size_t kLoadMacroSlot = 0;
+constexpr std::size_t kServerTimeMacroSlot = 9;
+constexpr const char* kLoadMacro = "@load";
+constexpr const char* kServerTimeMacro = "@servertime";
+
 // Les barres et les noms au-dessus des entités, serrés contre le sprite.
 constexpr float kEntityBarGapPixels = 3.0F;
 constexpr float kOwnBarHeightPixels = 3.0F;
@@ -125,7 +138,11 @@ void Place(ro::ui::StatBarLook& bar, float x, float y, float width) {
 ro::ui::StatBarsLook FactoryStatBars() {
   using ro::ui::StatBar;
   ro::ui::StatBarsLook look;
-  look.shown = true;
+  // LA FENÊTRE « BASIC INFO » ET NON LES JAUGES LIBRES : les deux ensemble
+  // montreraient la vie deux fois. Les jauges gardent leur place, prêtes pour
+  // qui les rallume.
+  look.shown = false;
+  look.basic_info_window = true;
   look.locked = true;
   look.keep_maxed_exp = true;
   Place(Bar(look, StatBar::kHealth), kGaugeColumnLeft, kLifeTop, kGaugeColumnWidth);
@@ -149,10 +166,12 @@ ro::ui::StatBarsLook FactoryStatBars() {
 StatusPortraitSetup FactoryStatusPortrait() {
   using ro::ui::PortraitPart;
   StatusPortraitSetup setup;
-  // Les deux groupes montrés, aimantés, sans bordure. Le verrou est celui des
-  // jauges : voir `FactoryStatBars`.
+  // Les deux groupes masqués, comme les jauges qu'ils encadrent — la fenêtre
+  // « Basic Info » dit déjà le nom, la classe et le niveau —, mais aimantés et
+  // sans bordure pour qui les rallume. Le verrou est celui des jauges : voir
+  // `FactoryStatBars`.
   for (ro::ui::PortraitGroupLook& group : setup.look.groups) {
-    group.shown = true;
+    group.shown = false;
     group.sticky = true;
     group.border = false;
   }
@@ -197,8 +216,14 @@ ro::ui::StatusBarLayout FactoryStatusBar() {
 
 ro::ui::ShortcutBarsLayout FactoryShortcutBars() {
   ro::ui::ShortcutBarsLayout look;
-  // La seconde barre, montrée : deux rangées de douze sous la main.
+  // La seconde barre, montrée : deux rangées sous la main.
   look.bars[1].shown = true;
+  // Les quatre premières montrent dix cases sur douze ; les deux cachées
+  // gardent leurs raccourcis. Voir `ShortcutBarLayout::shown_slots`.
+  for (std::size_t bar = 0; bar < kFactoryTenSlotBars; ++bar) {
+    look.bars[bar].shown_slots = kFactoryShownSlots;
+  }
+  look.wheel_bar = kFactoryWheelBar;
   return look;
 }
 
@@ -246,6 +271,13 @@ ro::ui::ItemObtainToastLook FactoryItemObtain() {
   look.pos_x = kToastCentered;
   look.show_icon = true;
   return look;
+}
+
+std::array<std::string, ro::ui::kChatMacroCount> FactoryChatMacros() {
+  std::array<std::string, ro::ui::kChatMacroCount> macros;
+  macros[kLoadMacroSlot] = kLoadMacro;
+  macros[kServerTimeMacroSlot] = kServerTimeMacro;
+  return macros;
 }
 
 ro::ui::ChatAppearance FactoryChatAppearance() {

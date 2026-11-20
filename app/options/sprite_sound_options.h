@@ -87,9 +87,15 @@ class SpriteSoundOptions {
   [[nodiscard]] SpriteSoundMutes mutes();
 
  private:
-  bool pet_idle_muted_ = false;
-  // ⚠ TOUT S'ENTEND PAR DÉFAUT : se taire est un choix du joueur.
-  std::array<bool, kDeathSounds.size()> death_muted_{};
+  // ⚠ TUS À L'USINE : l'attente des pets, qui revient sans fin, et la mort du
+  // Doppelganger et du Bio Lab, la première de la table, que quatorze sprites
+  // portent. Le reste s'entend.
+  bool pet_idle_muted_ = true;
+  std::array<bool, kDeathSounds.size()> death_muted_ = [] {
+    std::array<bool, kDeathSounds.size()> muted{};
+    muted.front() = true;
+    return muted;
+  }();
   std::vector<std::string> muted_files_;
   // Les libellés des lignes, remplis EN ENTIER avant que les vues ne les
   // désignent : un tampon réalloué sous elles les ferait pendre.

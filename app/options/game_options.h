@@ -524,7 +524,7 @@ class GameOptions {
   // ⚠ SES DÉFAUTS SONT CEUX DU CLIENT — le rang au curseur, à l'échelle deux,
   // vingt-quatre pixels à droite —, lus par le fichier à la déclaration.
   ro::render::ArmedSkillLook armed_skill_;
-  std::array<std::string, ro::ui::kChatMacroCount> chat_macros_;
+  std::array<std::string, ro::ui::kChatMacroCount> chat_macros_ = FactoryChatMacros();
   // ⚠ NON PERSISTÉ : voir `GameOption::kStatusBarPreview`.
   bool status_preview_ = false;
   // ⚠ ALLUMÉ PAR DÉFAUT : un menu de téléportation en aligne trente, et les
@@ -567,9 +567,9 @@ class GameOptions {
   // la place à la souris, et le panneau n'aurait rien à lui demander. Vide =
   // jamais placée ; le système choisit alors.
   std::string window_place_;
-  // ⚠ ZÉRO EST MALGUN GOTHIC, le seul choix complet : latin accentué,
-  // ponctuation typographique ET coréen. Voir `system_fonts.h`.
-  int font_family_ = 0;
+  // ⚠ UN RANG DANS LA TABLE DE `system_fonts.h` : cinq est Arial sous Windows.
+  // Elle n'a pas le coréen, que seule Malgun Gothic, au rang zéro, couvre.
+  int font_family_ = kFactoryFontFamily;
   // ⚠ ALLUMÉ PAR DÉFAUT : c'est la mise en scène du client, et celui qui n'en
   // veut pas le dira. Voir `backdrop_wanted`.
   bool backdrop_wanted_ = true;

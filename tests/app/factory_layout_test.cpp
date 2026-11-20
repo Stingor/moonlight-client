@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <filesystem>
+#include <string>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -116,7 +117,9 @@ const std::vector<IconPlace> kHiddenIcons = {
 
 TEST_CASE("Usine : les jauges valent le profil du joueur", "[app][factory]") {
   const ro::ui::StatBarsLook look = FactoryStatBars();
-  CHECK(look.shown);
+  // La fenêtre « Basic Info » montrée, les jauges libres masquées.
+  CHECK_FALSE(look.shown);
+  CHECK(look.basic_info_window);
   CHECK(look.locked);
   CHECK(look.sticky);
   CHECK(look.keep_maxed_exp);
@@ -140,10 +143,10 @@ TEST_CASE("Usine : les jauges valent le profil du joueur", "[app][factory]") {
 
 TEST_CASE("Usine : le portrait vaut le profil du joueur", "[app][factory]") {
   const StatusPortraitSetup setup = FactoryStatusPortrait();
-  // Le portrait et les étiquettes montrés, aimantés, sans bordure ; figés par
+  // Le portrait et les étiquettes masqués, aimantés, sans bordure ; figés par
   // le verrou des jauges, livré fermé.
   for (const ro::ui::PortraitGroupLook& group : setup.look.groups) {
-    CHECK(group.shown);
+    CHECK_FALSE(group.shown);
     CHECK(group.sticky);
     CHECK_FALSE(group.border);
   }
@@ -163,6 +166,27 @@ TEST_CASE("Usine : le portrait vaut le profil du joueur", "[app][factory]") {
   CHECK(setup.framing.animation == 2);
   CHECK(setup.framing.direction == 0);
   CHECK(setup.framing.animated);
+}
+
+TEST_CASE("Usine : les barres de raccourcis et les macros valent le profil du joueur",
+          "[app][factory]") {
+  constexpr std::size_t kTenSlotBars = 4;
+  constexpr int kWheelBar = 4;
+  constexpr int kTenSlots = 10;
+  const ro::ui::ShortcutBarsLayout bars = moonclient::FactoryShortcutBars();
+  for (std::size_t bar = 0; bar < bars.bars.size(); ++bar) {
+    INFO("barre " << bar + 1);
+    CHECK(bars.bars[bar].shown_slots ==
+          (bar < kTenSlotBars ? kTenSlots : ro::ui::ShortcutBarLayout{}.shown_slots));
+    CHECK(bars.bars[bar].shown == (bar < 2));
+  }
+  CHECK(bars.wheel_bar == kWheelBar);
+
+  const auto macros = moonclient::FactoryChatMacros();
+  CHECK(macros.front() == "@load");
+  CHECK(macros.back() == "@servertime");
+  CHECK(std::all_of(macros.begin() + 1, macros.end() - 1,
+                    [](const std::string& macro) { return macro.empty(); }));
 }
 
 TEST_CASE("Usine : chaque icône montrée a sa place, celle du profil", "[app][factory]") {
@@ -234,8 +258,8 @@ TEST_CASE("Usine : le portrait naît, se relit et se rétablit dans sa dispositi
   moonclient::SettingsFile file(folder.path() / "settings.yml");
   page.Declare(file);
   file.Load();
-  CHECK(page.look().group(PortraitGroup::kHead).shown);
-  CHECK(page.look().group(PortraitGroup::kLabels).shown);
+  CHECK_FALSE(page.look().group(PortraitGroup::kHead).shown);
+  CHECK_FALSE(page.look().group(PortraitGroup::kLabels).shown);
   CHECK(page.framing().zoom == factory.framing.zoom);
   CHECK(page.framing().animation == factory.framing.animation);
 
@@ -264,7 +288,7 @@ TEST_CASE("Usine : le portrait naît, se relit et se rétablit dans sa dispositi
   zoom.value = 1.7F;
   REQUIRE(page.Change(zoom));
   for (ro::ui::PortraitGroupLook& group : page.look().groups) {
-    group.shown = false;
+    group.shown = true;
     group.sticky = false;
     group.border = true;
   }
@@ -272,7 +296,7 @@ TEST_CASE("Usine : le portrait naît, se relit et se rétablit dans sa dispositi
   file.RestoreDefaults();
   CHECK(page.framing().zoom == factory.framing.zoom);
   for (const ro::ui::PortraitGroupLook& group : page.look().groups) {
-    CHECK(group.shown);
+    CHECK_FALSE(group.shown);
     CHECK(group.sticky);
     CHECK_FALSE(group.border);
   }

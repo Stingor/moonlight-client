@@ -165,7 +165,8 @@ struct VoiceSettings {
   float bar_opacity_percent = kPercent;
   bool bar_vertical = false;
   bool bar_speakers = true;
-  bool bar_fade = false;
+  // ⚠ ALLUMÉ PAR DÉFAUT : la barre s'efface quand personne ne parle.
+  bool bar_fade = true;
   float output_volume = 1.0F;
   float input_gain = 1.0F;
   // LE NOM DE L'APPAREIL, vide pour celui du système.

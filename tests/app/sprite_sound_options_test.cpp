@@ -56,17 +56,22 @@ TEST_CASE("Sons tus : les réglages du login reconnaissent toutes les lignes", "
 
 TEST_CASE("Sons tus : la page coupe les morts et l'attente des pets", "[app][son]") {
   SpriteSoundOptions page;
-  // Rien n'est tu par défaut.
-  CHECK(page.mutes().files.empty());
-  CHECK_FALSE(page.mutes().pet_idle);
+  // À l'usine : l'attente des pets et le premier de la table, celui du
+  // Doppelganger et du Bio Lab, sont tus ; rien d'autre.
+  const SpriteSoundMutes factory = page.mutes();
+  CHECK(factory.pet_idle);
+  REQUIRE(factory.files.size() == 1);
+  CHECK(SilencesFile(factory, kDeathSounds.front().file));
 
-  CHECK(page.Change({.changed = RowOf(SpriteSoundRow::kFirstDeath), .on = true}));
-  CHECK(page.Change({.changed = RowOf(SpriteSoundRow::kPetIdle), .on = true}));
+  CHECK(page.Change({.changed = RowOf(SpriteSoundRow::kFirstDeath), .on = false}));
+  CHECK(page.Change(
+      {.changed = RowOf(SpriteSoundRow::kFirstDeath) + static_cast<int>(kDeathSounds.size()) - 1,
+       .on = true}));
+  CHECK(page.Change({.changed = RowOf(SpriteSoundRow::kPetIdle), .on = false}));
   const SpriteSoundMutes mutes = page.mutes();
-  CHECK(mutes.pet_idle);
-  // Le premier de la table, celui du Doppelganger et du Bio Lab.
-  CHECK(SilencesFile(mutes, kDeathSounds.front().file));
-  CHECK_FALSE(SilencesFile(mutes, kDeathSounds.back().file));
+  CHECK_FALSE(mutes.pet_idle);
+  CHECK_FALSE(SilencesFile(mutes, kDeathSounds.front().file));
+  CHECK(SilencesFile(mutes, kDeathSounds.back().file));
 
   // Une ligne d'une autre page n'est pas la sienne.
   CHECK_FALSE(page.Change({.changed = kSpriteSoundRowBase - 1, .on = true}));
