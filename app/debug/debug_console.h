@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -27,8 +28,12 @@ namespace moonclient {
 // ⚠ LA BOUCLE NE L'ATTEND JAMAIS : tout est non bloquant, et une image ne sert
 // qu'un nombre borné de requêtes.
 
-// Le port d'usine de la console.
-inline constexpr std::uint16_t kDebugConsolePort = 47611;
+// Les ports de la console, essayés dans l'ordre : le premier qui s'ouvre sert.
+// Windows réserve des plages entières de ports pour Hyper-V et WinNAT, et les
+// redistribue à chaque démarrage ; des ports éloignés les uns des autres ne
+// tombent pas dans la même plage. Le pont (`tools/moonclient_mcp/server.py`)
+// essaie la même liste, dans le même ordre.
+inline constexpr std::array<std::uint16_t, 4> kDebugConsolePorts = {47611, 39611, 31611, 23611};
 
 class DebugConsole {
  public:

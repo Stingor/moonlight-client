@@ -33,17 +33,19 @@ void DebugConsole::Open() {
   if (listener_.is_open() || gave_up_) {
     return;
   }
-  ro::core::Result<ro::net::TcpListener> opened =
-      ro::net::TcpListener::ListenLocal(kDebugConsolePort);
-  if (!opened.has_value()) {
+  for (const std::uint16_t port : kDebugConsolePorts) {
+    ro::core::Result<ro::net::TcpListener> opened = ro::net::TcpListener::ListenLocal(port);
+    if (opened.has_value()) {
+      listener_ = std::move(*opened);
+      failure_.clear();
+      ro::core::LogInfo("console de mise au point : écoute sur 127.0.0.1:{}", listener_.port());
+      return;
+    }
+    // La case montre la panne du dernier port essayé ; le journal les dit toutes.
     failure_ = ro::core::Describe(opened.error());
-    gave_up_ = true;
-    ro::core::LogWarning("console de mise au point : {}", failure_);
-    return;
+    ro::core::LogWarning("console de mise au point : port {} : {}", port, failure_);
   }
-  listener_ = std::move(*opened);
-  failure_.clear();
-  ro::core::LogInfo("console de mise au point : écoute sur 127.0.0.1:{}", listener_.port());
+  gave_up_ = true;
 }
 
 void DebugConsole::Shut() {
