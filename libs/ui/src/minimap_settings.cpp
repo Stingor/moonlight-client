@@ -59,8 +59,8 @@ bool DrawMinimapSettings(MinimapSettings& settings, const SkinArt& art) {
   ImGui::SameLine();
   SkinHelpMarker(
       core::Tr("Décoché : la carte est cliquable — la glisser la déplace, les poignées des deux "
-               "coins du bas la redimensionnent en gardant son carré, la molette zoome, et le "
-               "bouton de réglages reste affiché.\n\nCoché : la souris passe au travers, la carte "
+               "coins du bas la redimensionnent en gardant son carré, et le bouton de "
+               "réglages reste affiché.\n\nCoché : la souris passe au travers, la carte "
                "n'est plus qu'un décor. Maintenir Maj au-dessus la réveille alors le temps du "
                "geste, bouton de réglages compris."));
 
@@ -73,6 +73,12 @@ bool DrawMinimapSettings(MinimapSettings& settings, const SkinArt& art) {
   SkinHelpMarker(
       core::Tr("La carte est un petit bitmap très agrandi : lissée elle est plus "
                "douce, nette elle garde ses pixels."));
+  changed |= SkinCheckBox(core::Tr("Zoomer à la molette"), &settings.wheel_zoom, art);
+  ImGui::SameLine();
+  SkinHelpMarker(
+      core::Tr("Décochée, la minimap montre toujours la carte entière, immobile.\n\n"
+               "Cochée, la molette au-dessus d'elle zoome, et la vue suit alors le "
+               "personnage."));
 
   ImGui::SeparatorText(core::Tr("Personnage"));
   changed |= SkinSliderInt(core::Tr("Taille de la flèche"), &settings.arrow_half_px,

@@ -233,8 +233,9 @@ TEST_CASE("Minimap : le zoom est borné, au pas du jeu", "[ui][minimap]") {
   CHECK(ro::ui::StepMinimapZoom(std::numeric_limits<float>::quiet_NaN(), 0.0F) ==
         Catch::Approx(ro::ui::kMinimapZoomLeast));
 
-  // Et par la molette, au-dessus de la carte.
+  // Et par la molette, au-dessus de la carte, quand le réglage le permet.
   MinimapProbe probe;
+  probe.settings.wheel_zoom = true;
   probe.Settle();
   ImGuiIO& io = ImGui::GetIO();
   const ImVec2 center = probe.CellPoint(kPlayerCell, kPlayerCell);
@@ -254,6 +255,32 @@ TEST_CASE("Minimap : le zoom est borné, au pas du jeu", "[ui][minimap]") {
     static_cast<void>(probe.Frame());
   }
   CHECK(probe.settings.zoom == Catch::Approx(ro::ui::kMinimapZoomLeast));
+}
+
+TEST_CASE("Minimap : par défaut, la molette laisse la carte entière et immobile", "[ui][minimap]") {
+  MinimapProbe probe;
+  probe.settings.zoom = ro::ui::kMinimapZoomMost;
+  probe.Settle();
+  ImGuiIO& io = ImGui::GetIO();
+  const ImVec2 center = probe.CellPoint(kPlayerCell, kPlayerCell);
+  for (int frame = 0; frame < kHoverFrames; ++frame) {
+    io.AddMousePosEvent(center.x, center.y);
+    static_cast<void>(probe.Frame());
+  }
+  bool announced = false;
+  for (int frame = 0; frame < kWheelFrames; ++frame) {
+    io.AddMouseWheelEvent(0.0F, 1.0F);
+    announced |= probe.Frame().settings_changed;
+  }
+  CHECK_FALSE(announced);
+  CHECK(probe.settings.zoom == Catch::Approx(ro::ui::kMinimapZoomMost));
+  // Le zoom retenu ne s'applique pas tant que la case est décochée : le
+  // point de l'essai du marqueur désigne la même cellule qu'au cadrage entier.
+  const ImVec2 origin = probe.Window().DC.CursorStartPos;
+  static_cast<void>(
+      probe.Click(ImVec2(origin.x + 66.5F, origin.y + 65.5F), ImGuiMouseButton_Right));
+  CHECK(probe.state.memo_cell.x == 30);
+  CHECK(probe.state.memo_cell.y == 70);
 }
 
 TEST_CASE("Minimap : le cadrage glisse le long du bord sans rétrécir", "[ui][minimap]") {

@@ -446,7 +446,7 @@ MinimapAnswer DrawMinimapWindow(MinimapSettings& settings, MinimapWindowState& s
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     ImGui::Dummy(ImVec2(side, side));
 
-    if (interactive) {
+    if (interactive && settings.wheel_zoom) {
       const bool over_map =
           ImGui::IsWindowHovered() &&
           ImGui::IsMouseHoveringRect(origin, ImVec2(origin.x + side, origin.y + side));
@@ -460,7 +460,8 @@ MinimapAnswer DrawMinimapWindow(MinimapSettings& settings, MinimapWindowState& s
       }
     }
 
-    const MinimapFrame frame = FrameMinimap(view, settings.zoom, origin, side);
+    const float zoom = settings.wheel_zoom ? settings.zoom : kMinimapZoomLeast;
+    const MinimapFrame frame = FrameMinimap(view, zoom, origin, side);
     DrawMinimapLayers(frame, view, settings, interactive, answer);
 
     // Le clic DROIT ne déplace pas la fenêtre : un test de survol suffit ici.

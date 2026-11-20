@@ -4911,8 +4911,8 @@ tr: Declare the guild an enemy
 fr: Déclencheur
 tr: Trigger
 
-fr: Décoché : la carte est cliquable — la glisser la déplace, les poignées des deux coins du bas la redimensionnent en gardant son carré, la molette zoome, et le bouton de réglages reste affiché.\n\nCoché : la souris passe au travers, la carte n'est plus qu'un décor. Maintenir Maj au-dessus la réveille alors le temps du geste, bouton de réglages compris.
-tr: Unticked: the map is clickable — drag it to move it, the grips in both bottom corners resize it while keeping it square, the wheel zooms, and the settings button stays visible.\n\nTicked: the mouse goes through, the map is just scenery. Holding Shift over it wakes it up for the gesture, settings button included.
+fr: Décoché : la carte est cliquable — la glisser la déplace, les poignées des deux coins du bas la redimensionnent en gardant son carré, et le bouton de réglages reste affiché.\n\nCoché : la souris passe au travers, la carte n'est plus qu'un décor. Maintenir Maj au-dessus la réveille alors le temps du geste, bouton de réglages compris.
+tr: Unticked: the map is clickable — drag it to move it, the grips in both bottom corners resize it while keeping it square, and the settings button stays visible.\n\nTicked: the mouse goes through, the map is just scenery. Holding Shift over it wakes it up for the gesture, settings button included.
 
 fr: Décochée, le minimum des acteurs est celui du jeu, divisé par le réglage au-dessus.
 tr: When unticked, the actors' minimum is the game's, divided by the setting above.
@@ -6143,6 +6143,9 @@ tr: My tile's outline
 
 fr: Lisser l'image
 tr: Smooth the image
+
+fr: Décochée, la minimap montre toujours la carte entière, immobile.\n\nCochée, la molette au-dessus d'elle zoome, et la vue suit alors le personnage.
+tr: Unticked, the minimap always shows the whole map, still.\n\nTicked, the wheel over it zooms, and the view then follows the character.
 
 fr: Liste des sorts
 tr: Spell List

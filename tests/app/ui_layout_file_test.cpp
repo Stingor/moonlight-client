@@ -34,6 +34,7 @@ namespace {
   minimap.settings.offset_x_px = 40.0F;
   minimap.settings.offset_y_px = 72.5F;
   minimap.settings.side_px = 260;
+  minimap.settings.wheel_zoom = true;
   minimap.settings.zoom = 2.5F;
   minimap.settings.click_through = true;
   minimap.settings.backdrop_percent = 35;

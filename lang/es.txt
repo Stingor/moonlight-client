@@ -4911,8 +4911,8 @@ tr: Declarar la guild enemiga
 fr: Déclencheur
 tr: Disparador
 
-fr: Décoché : la carte est cliquable — la glisser la déplace, les poignées des deux coins du bas la redimensionnent en gardant son carré, la molette zoome, et le bouton de réglages reste affiché.\n\nCoché : la souris passe au travers, la carte n'est plus qu'un décor. Maintenir Maj au-dessus la réveille alors le temps du geste, bouton de réglages compris.
-tr: Desmarcado: el mapa se puede pulsar — arrastrarlo lo mueve, las asas de las dos esquinas inferiores lo redimensionan manteniéndolo cuadrado, la rueda hace zoom y el botón de ajustes queda visible.\n\nMarcado: el ratón lo atraviesa, el mapa es solo decorado. Mantener Mayús encima lo despierta durante el gesto, botón de ajustes incluido.
+fr: Décoché : la carte est cliquable — la glisser la déplace, les poignées des deux coins du bas la redimensionnent en gardant son carré, et le bouton de réglages reste affiché.\n\nCoché : la souris passe au travers, la carte n'est plus qu'un décor. Maintenir Maj au-dessus la réveille alors le temps du geste, bouton de réglages compris.
+tr: Desmarcado: el mapa se puede pulsar — arrastrarlo lo mueve, las asas de las dos esquinas inferiores lo redimensionan manteniéndolo cuadrado y el botón de ajustes queda visible.\n\nMarcado: el ratón lo atraviesa, el mapa es solo decorado. Mantener Mayús encima lo despierta durante el gesto, botón de ajustes incluido.
 
 fr: Décochée, le minimum des acteurs est celui du jeu, divisé par le réglage au-dessus.
 tr: Desmarcada, el mínimo de los actores es el del juego, dividido por el ajuste de arriba.
@@ -6143,6 +6143,9 @@ tr: Borde de mi casilla
 
 fr: Lisser l'image
 tr: Suavizar la imagen
+
+fr: Décochée, la minimap montre toujours la carte entière, immobile.\n\nCochée, la molette au-dessus d'elle zoome, et la vue suit alors le personnage.
+tr: Desmarcada, el minimapa muestra siempre el mapa entero, inmóvil.\n\nMarcada, la rueda sobre él hace zoom, y la vista sigue entonces al personaje.
 
 fr: Liste des sorts
 tr: Lista de hechizos

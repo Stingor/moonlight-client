@@ -21,6 +21,7 @@ constexpr const char* kAcrossField = "x_from";
 constexpr const char* kDownField = "y_from";
 constexpr const char* kSideField = "side";
 constexpr const char* kClickThroughField = "click_through";
+constexpr const char* kWheelZoomField = "wheel_zoom";
 constexpr const char* kZoomField = "zoom";
 constexpr const char* kBackdropField = "backdrop_opacity";
 constexpr const char* kMapField = "map_opacity";
@@ -68,6 +69,7 @@ void ReadMinimapLayout(const YAML::Node& node, ro::ui::MinimapLayout& into) {
   ReadSide(node, kDownField, minimap.down);
   Read(node, kSideField, minimap.side_px);
   Read(node, kClickThroughField, minimap.click_through);
+  Read(node, kWheelZoomField, minimap.wheel_zoom);
   Read(node, kZoomField, minimap.zoom);
   Read(node, kBackdropField, minimap.backdrop_percent);
   Read(node, kMapField, minimap.map_percent);
@@ -102,6 +104,7 @@ void WriteMinimapLayout(YAML::Emitter& out, const ro::ui::MinimapLayout& from) {
   out << YAML::Key << kPosYField << YAML::Value << minimap.offset_y_px;
   out << YAML::Key << kSideField << YAML::Value << minimap.side_px;
   out << YAML::Key << kClickThroughField << YAML::Value << minimap.click_through;
+  out << YAML::Key << kWheelZoomField << YAML::Value << minimap.wheel_zoom;
   out << YAML::Key << kZoomField << YAML::Value << minimap.zoom;
   out << YAML::Key << kBackdropField << YAML::Value << minimap.backdrop_percent;
   out << YAML::Key << kMapField << YAML::Value << minimap.map_percent;

@@ -50,6 +50,7 @@ TEST_CASE("Navigation : réglages et marqueurs font l'aller-retour", "[app][navi
   ro::ui::MinimapLayout& legacy = written.legacy_minimap.emplace();
   legacy.settings.offset_x_px = 123.0F;
   legacy.settings.side_px = 300;
+  legacy.settings.wheel_zoom = true;
   legacy.settings.zoom = 2.5F;
   legacy.settings.click_through = true;
   legacy.settings.show_guild = false;

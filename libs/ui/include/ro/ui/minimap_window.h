@@ -24,9 +24,13 @@ namespace ro::ui {
 //
 // ── UNE FENÊTRE SANS BARRE DE TITRE ─────────────────────────────────────────
 // Un calque de carte n'a rien à faire d'un bandeau : on la déplace en la
-// glissant, on la redimensionne aux poignées des deux coins du bas, et la
-// molette zoome. Le nom de la carte vit dans la ligne « carte,x,y » qu'on lit
-// sous l'image.
+// glissant et on la redimensionne aux poignées des deux coins du bas. Le nom
+// de la carte vit dans la ligne « carte,x,y » qu'on lit sous l'image.
+//
+// ── LE ZOOM EST UN CHOIX ────────────────────────────────────────────────────
+// Par défaut la minimap montre la carte entière, immobile, et la molette n'y
+// change rien. Le réglage « Zoomer à la molette » la rend zoomable : la vue
+// se resserre alors autour du joueur et le suit.
 //
 // ── LA ZONE DE CARTE RESTE CARRÉE ───────────────────────────────────────────
 // C'est le carré qu'on garde, pas la fenêtre : celle-ci porte en plus ses marges

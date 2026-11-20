@@ -51,6 +51,9 @@ struct MinimapSettings {
   // La souris traverse la fenêtre ; elle cesse alors aussi d'être déplaçable et
   // redimensionnable — trois faces du même choix.
   bool click_through = false;
+  // La molette zoome-t-elle ? Faux : la carte entière, immobile, quel que
+  // soit `zoom` — qui reste retenu pour le jour où la case se recoche.
+  bool wheel_zoom = false;
   // 1 = la carte entière ; au-delà on ne voit que 1/zoom, centré sur le joueur.
   float zoom = kMinimapZoomLeast;
   int backdrop_percent = 70;
