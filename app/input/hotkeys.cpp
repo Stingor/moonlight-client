@@ -15,17 +15,18 @@ namespace moonclient {
 namespace {
 
 // LES TOUCHES D'USINE DES TROIS PREMIÈRES BARRES, celles que le joueur a posées
-// pour tout le monde : F1 à F12, la rangée des chiffres jusqu'au « = », puis la
-// rangée haute d'un clavier AZERTY.
+// pour tout le monde : F1 à F10, la rangée des chiffres de 1 à 0, puis la
+// rangée haute d'un clavier AZERTY. Dix touches par barre, autant que les
+// barres montrent de cases à l'usine : voir `FactoryShortcutBars`.
+//
+// ⚠ F12 MASQUE L'INTERFACE, et F11 reste libre.
 //
 // ⚠ LES CINQ AUTRES BARRES N'ONT AUCUN DÉFAUT : il ne reste plus de rangée du
 // clavier qui ne serve déjà.
-constexpr std::array<std::uint32_t, 12> kFirstBarKeys = {SDLK_F1, SDLK_F2,  SDLK_F3,  SDLK_F4,
-                                                         SDLK_F5, SDLK_F6,  SDLK_F7,  SDLK_F8,
-                                                         SDLK_F9, SDLK_F10, SDLK_F11, SDLK_F12};
-constexpr std::array<std::uint32_t, 12> kSecondBarKeys = {
-    SDLK_1, SDLK_2, SDLK_3, SDLK_4, SDLK_5,          SDLK_6,
-    SDLK_7, SDLK_8, SDLK_9, SDLK_0, SDLK_RIGHTPAREN, SDLK_EQUALS};
+constexpr std::array<std::uint32_t, 10> kFirstBarKeys = {
+    SDLK_F1, SDLK_F2, SDLK_F3, SDLK_F4, SDLK_F5, SDLK_F6, SDLK_F7, SDLK_F8, SDLK_F9, SDLK_F10};
+constexpr std::array<std::uint32_t, 10> kSecondBarKeys = {SDLK_1, SDLK_2, SDLK_3, SDLK_4, SDLK_5,
+                                                          SDLK_6, SDLK_7, SDLK_8, SDLK_9, SDLK_0};
 constexpr std::array<std::uint32_t, 10> kThirdBarKeys = {SDLK_A, SDLK_Z, SDLK_E, SDLK_R, SDLK_T,
                                                          SDLK_Y, SDLK_U, SDLK_I, SDLK_O, SDLK_P};
 
@@ -635,6 +636,7 @@ Hotkeys::Hotkeys() {
   set(GameAction::kFlyUp, SDLK_SPACE);
   set(GameAction::kFlyDown, SDLK_LCTRL);
   set(GameAction::kScreenshot, SDLK_PRINTSCREEN);
+  set(GameAction::kHideInterface, SDLK_F12);
   bindings_[ActionRef(GameAction::kFirstPersonView).rank()] = Binding{.key = SDLK_F, .shift = true};
   if constexpr (ro::core::kDevTools) {
     set(GameAction::kEffectBench, SDLK_N);

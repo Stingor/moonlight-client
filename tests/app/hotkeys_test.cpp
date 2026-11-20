@@ -177,14 +177,16 @@ TEST_CASE("Raccourcis : trois barres ont leur rangée du clavier, les autres rie
   const auto key_of = [&bindings](std::size_t bar, std::size_t rank) {
     return bindings.Of(ActionRef::OfShortcut(ShortcutIndex(bar, rank)));
   };
-  // F1 à F12.
+  // F1 à F10 : F11 reste libre, F12 masque l'interface.
   CHECK(key_of(0, 0).key == SDLK_F1);
-  CHECK(key_of(0, 11).key == SDLK_F12);
-  // La rangée des chiffres d'un AZERTY, jusqu'au « = ».
+  CHECK(key_of(0, 9).key == SDLK_F10);
+  CHECK_FALSE(key_of(0, 10).bound());
+  CHECK_FALSE(key_of(0, 11).bound());
+  // La rangée des chiffres d'un AZERTY, de 1 à 0.
   CHECK(key_of(1, 0).key == SDLK_1);
   CHECK(key_of(1, 9).key == SDLK_0);
-  CHECK(key_of(1, 10).key == SDLK_RIGHTPAREN);
-  CHECK(key_of(1, 11).key == SDLK_EQUALS);
+  CHECK_FALSE(key_of(1, 10).bound());
+  CHECK_FALSE(key_of(1, 11).bound());
   // La rangée haute d'un AZERTY, de A à P : dix cases.
   CHECK(key_of(2, 0).key == SDLK_A);
   CHECK(key_of(2, 9).key == SDLK_P);
@@ -560,13 +562,15 @@ TEST_CASE("la marche à la première personne se tient au clavier, flèches par 
       Binding{.key = moonclient::KeyOfGesture(moonclient::MouseGesture::kMiddleHold)}));
 }
 
-TEST_CASE("Raccourcis : masquer l'interface n'a pas de touche d'usine, et se règle",
-          "[app][raccourcis]") {
-  // ⚠ SANS TOUCHE D'USINE, MAIS DANS LA TABLE : le joueur la choisit dans la
-  // fenêtre des raccourcis, à l'onglet Interface, et elle se réécrit dans le
-  // fichier sous un nom à elle.
+TEST_CASE("Raccourcis : masquer l'interface est sur F12, et se règle", "[app][raccourcis]") {
+  // ⚠ DANS LA TABLE : le joueur la change dans la fenêtre des raccourcis, à
+  // l'onglet Interface, et elle se réécrit dans le fichier sous un nom à elle.
   Hotkeys bindings;
-  CHECK(bindings.Of(GameAction::kHideInterface).key == SDLK_UNKNOWN);
+  const Binding factory = bindings.Of(GameAction::kHideInterface);
+  CHECK(factory.key == SDLK_F12);
+  CHECK_FALSE(factory.ctrl);
+  CHECK_FALSE(factory.alt);
+  CHECK_FALSE(factory.shift);
   CHECK(moonclient::TabOfAction(GameAction::kHideInterface) == moonclient::HotkeyTab::kInterface);
   CHECK(SavedKeyOfAction(GameAction::kHideInterface) == "hide_interface");
   const std::span<const ActionRef> all = AllBindableActions();

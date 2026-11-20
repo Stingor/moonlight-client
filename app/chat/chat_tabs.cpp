@@ -86,13 +86,29 @@ std::string NewTabName(std::span<const ChatTab> tabs) {
 
 ChatTabs::ChatTabs() {
   // ⚠ UN SEUL ONGLET AU DÉPART, ET IL MONTRE TOUT — c'est ce que fait le client.
-  // En poser quatre d'avance déciderait à la place du joueur de la façon dont il
-  // range sa conversation.
+  // Les onglets que moonclient livre en plus ne se posent qu'au premier
+  // lancement : voir `FactoryChatTabs`.
   //
   // ⚠ ET LA FENÊTRE PRINCIPALE NAÎT FIGÉE : la disposition d'usine la pose en
   // bas à gauche, et un glisser malheureux ne doit pas l'en décoller.
   tabs_.push_back(ChatTab{
       .name = std::string(ro::core::Tr("Tout")), .accepted = kDefaultChatTypes, .locked = true});
+}
+
+std::vector<ChatTab> FactoryChatTabs() {
+  using ro::sim::ChatType;
+  const ChatTabs origin;
+  std::vector<ChatTab> tabs(origin.tabs().begin(), origin.tabs().end());
+  tabs.push_back(
+      ChatTab{.name = std::string(ro::core::Tr("Combat")),
+              .accepted = MaskOf(ChatType::kAbnormalStatus) | MaskOf(ChatType::kSkillFailure) |
+                          MaskOf(ChatType::kDamagedEquipment) | MaskOf(ChatType::kBattle) |
+                          MaskOf(ChatType::kPartyBattle) | MaskOf(ChatType::kExperience)});
+  tabs.push_back(
+      ChatTab{.name = std::string(ro::core::Tr("Items")),
+              .accepted = MaskOf(ChatType::kItemGetDrop) | MaskOf(ChatType::kEquipmentOnOff) |
+                          MaskOf(ChatType::kPartyItem) | MaskOf(ChatType::kEquipAttributes)});
+  return tabs;
 }
 
 std::size_t ChatTabs::Add(std::string name) {

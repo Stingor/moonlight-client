@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <span>
 #include <string>
 #include <string_view>
@@ -17,6 +18,8 @@
 #include "ro/sim/chat_line.h"
 #include "ro/ui/chat_window.h"
 
+#include "chat/chat_tab_file.h"
+#include "chat/chat_tabs.h"
 #include "chat/whisper_desk.h"
 #include "support/temp_directory.h"
 
@@ -44,9 +47,18 @@ constexpr std::string_view kPeer = "Alice";
   return line;
 }
 
+// UN FICHIER D'ONGLETS À UN SEUL ONGLET, écrit avant que la vue ne le lise :
+// sans lui, elle poserait ceux de l'usine — voir `FactoryChatTabs`.
+struct OneTabFile {
+  explicit OneTabFile(const std::filesystem::path& root) {
+    REQUIRE(moonclient::SaveChatTabs(root, moonclient::ChatTabs{}));
+  }
+};
+
 // Une vue sur un dossier à elle, et les fenêtres qu'elle tient à jour.
 struct ViewBench {
   ro::test_support::TempDirectory root;
+  OneTabFile one_tab{root.path()};
   ChatTabsView view{root.path()};
   ro::ui::ChatWindows windows;
   std::vector<ChatLine> chat;
@@ -94,6 +106,39 @@ void CheckSameClock(const ro::ui::ChatLineView& shown, const ro::ui::ChatLineVie
 }
 
 }  // namespace
+
+TEST_CASE("Onglets d'usine : un premier lancement pose Tout, Combat et Items, et les écrit",
+          "[app][onglets]") {
+  using ro::sim::ChatType;
+  const ro::test_support::TempDirectory root;
+  {
+    const ChatTabsView first{root.path()};
+  }
+  moonclient::ChatTabs read;
+  moonclient::LoadChatTabs(root.path(), read);
+  REQUIRE(read.count() == 3);
+  CHECK(read.tabs()[0].name == "Tout");
+  CHECK(read.tabs()[0].locked);
+  CHECK(read.tabs()[1].name == "Combat");
+  CHECK(read.tabs()[2].name == "Items");
+  const moonclient::ChatTab& combat = read.tabs()[1];
+  CHECK((combat.accepted & moonclient::MaskOf(ChatType::kBattle)) != 0);
+  CHECK((combat.accepted & moonclient::MaskOf(ChatType::kExperience)) != 0);
+  CHECK((combat.accepted & moonclient::MaskOf(ChatType::kPublicChat)) == 0);
+  const moonclient::ChatTab& items = read.tabs()[2];
+  CHECK((items.accepted & moonclient::MaskOf(ChatType::kItemGetDrop)) != 0);
+  CHECK((items.accepted & moonclient::MaskOf(ChatType::kBattle)) == 0);
+
+  // Un fichier présent l'emporte : un onglet retiré ne revient pas.
+  read.Remove(2);
+  REQUIRE(moonclient::SaveChatTabs(root.path(), read));
+  {
+    const ChatTabsView second{root.path()};
+  }
+  moonclient::ChatTabs reread;
+  moonclient::LoadChatTabs(root.path(), reread);
+  CHECK(reread.count() == 2);
+}
 
 TEST_CASE("Heure des lignes : un repère négatif vaut partout, et ne se relève qu'une fois",
           "[app][onglets]") {

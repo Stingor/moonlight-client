@@ -213,6 +213,9 @@ ChatTabsView::ChatTabsView(std::filesystem::path client_root)
   // partie — ne serait-ce que pour y lire les noms de genre.
   const bool first_time = !std::filesystem::exists(ChatTabFilePath(client_root_), missing);
   LoadChatTabs(client_root_, tabs_);
+  if (first_time) {
+    tabs_.Replace(FactoryChatTabs());
+  }
   // ⚠ CE QUI VIENT D'ÊTRE LU EST DÉJÀ « ENREGISTRÉ ». Sans cela, la lecture
   // compterait comme un changement et le fichier serait réécrit à la première
   // image de chaque partie.

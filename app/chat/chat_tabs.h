@@ -237,6 +237,13 @@ struct ChatTab {
   return shown >= came ? shown + 1 : shown;
 }
 
+// LES ONGLETS QUE MOONCLIENT LIVRE, posés au premier lancement — quand le
+// fichier des onglets n'existe pas encore : « Tout », celui du client, puis
+// « Combat » — altérations d'état, échecs de compétence, équipement endommagé,
+// combat, combat du groupe, expérience — et « Items » — objets ramassés ou
+// lâchés, équipement mis ou retiré, objets du groupe, attributs d'équipement.
+[[nodiscard]] std::vector<ChatTab> FactoryChatTabs();
+
 class ChatTabs {
  public:
   // Part avec l'onglet du client : un seul, qui accepte `kDefaultChatTypes`.
