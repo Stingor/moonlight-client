@@ -13912,6 +13912,9 @@ tr: Las ventanas, los nombres sobre los personajes, las barras de vida y los boc
 fr: Marge
 tr: Margen
 
+fr: Masquer l'interface
+tr: Ocultar la interfaz
+
 fr: Masquer le curseur
 tr: Ocultar el cursor
 

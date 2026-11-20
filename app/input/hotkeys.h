@@ -178,6 +178,11 @@ enum class GameAction : std::uint8_t {
   // tout le monde pour cela reviendrait à la retirer à ceux qui ne s'en servent
   // jamais.
   kAfkScreen,
+  // MASQUER L'INTERFACE, la touche bascule : fenêtres, noms et jauges quittent
+  // l'image, le monde reste. Échap la rétablit aussi, pour qu'un joueur qui a
+  // oublié la touche ne reste pas devant un écran sans menu. ⚠ SANS TOUCHE
+  // D'USINE : le joueur la choisit.
+  kHideInterface,
   // PARLER, LA TOUCHE TENUE : la voix part tant qu'elle l'est. ⚠ SANS TOUCHE
   // D'USINE : les lettres libres servent à écrire, et le joueur la choisit ;
   // le témoin de la voix le lui rappelle tant qu'elle manque.

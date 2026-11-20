@@ -120,6 +120,7 @@ void Game::PumpEvents(std::uint32_t now_ms) {
                 .quick_cast = &quick_cast_,
                 .entity_menu = &menu_gestures_,
                 .afk_now = &afk_requested_,
+                .interface_hidden = &interface_hidden_,
                 .shortcuts = &*shortcuts_,
                 .shortcut_wheel = &*pieces_.shortcut_wheel,
                 .escape_closes_a_window = interface_->escape_has_work(),

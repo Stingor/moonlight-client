@@ -172,6 +172,8 @@ struct KeyPress {
   // la caméra et le compteur d'inactivité, et ce fichier ne connaît ni l'une ni
   // l'autre. La boucle consomme.
   bool* afk_now = nullptr;
+  // L'INTERFACE MASQUÉE, que sa touche bascule et qu'Échap rétablit.
+  bool* interface_hidden = nullptr;
   // LA BARRE DE RACCOURCIS : ses neuf touches passent par la même table que le
   // reste, et c'est elle qui sait laquelle est quelle case.
   ShortcutBarView* shortcuts = nullptr;

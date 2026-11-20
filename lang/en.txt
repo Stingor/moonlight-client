@@ -13912,6 +13912,9 @@ tr: The windows, the names above characters, the health bars and the speech bubb
 fr: Marge
 tr: Margin
 
+fr: Masquer l'interface
+tr: Hide the interface
+
 fr: Masquer le curseur
 tr: Hide the cursor
 

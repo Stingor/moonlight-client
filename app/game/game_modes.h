@@ -32,6 +32,9 @@ class GameModes {
   // « ESSAYER MAINTENANT », armé par la page de réglages. ⚠ CONSOMMÉ À L'IMAGE
   // SUIVANTE : laissé en place, la veille se relancerait à chaque image.
   bool afk_requested_ = false;
+  // L'INTERFACE MASQUÉE À LA DEMANDE : même effacement que la veille, sans son
+  // horloge, et jusqu'à ce que la touche ou Échap la rétablisse.
+  bool interface_hidden_ = false;
   // Les deux lignes de son horloge vivent dans `GameUiBuffers`.
 
   // ── LE MODE SURVIVORS, dans `game_survivors.cpp` ───────────────────────────

@@ -338,6 +338,12 @@ std::optional<std::string> TriggerAction(const KeyPress& to, ActionRef action_re
       }
       break;
     case GameAction::kGameMenu:
+      // 🔴 L'INTERFACE MASQUÉE D'ABORD, et la touche n'en fait pas plus : le
+      // menu qu'elle ouvrirait ne se verrait pas.
+      if (to.interface_hidden != nullptr && *to.interface_hidden) {
+        *to.interface_hidden = false;
+        break;
+      }
       // 🔴 LA BARRE DÉPLIÉE D'ABORD, et elle AVALE la touche. Échap est la
       // sortie à une frappe du battle mode, et elle vaut que la barre ait le
       // clavier ou non — c'est ce qui l'empêche de devenir un piège une fois
@@ -619,6 +625,12 @@ std::optional<std::string> TriggerAction(const KeyPress& to, ActionRef action_re
       // quel qu'il soit.
       if (to.afk_now != nullptr) {
         *to.afk_now = true;
+      }
+      break;
+    case GameAction::kHideInterface:
+      // ⚠ PAS SUR UNE RÉPÉTITION : la touche tenue ferait clignoter l'écran.
+      if (!repeat && to.interface_hidden != nullptr) {
+        *to.interface_hidden = !*to.interface_hidden;
       }
       break;
     case GameAction::kFrameWholeMap:

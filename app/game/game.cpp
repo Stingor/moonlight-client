@@ -462,8 +462,10 @@ void Game::DrawInterface(std::uint32_t now_ms) {
   // conversation a trié ses lignes, le bandeau a purgé les siennes. Ce qu'on
   // saute est le dessin et les RÉPONSES, c'est-à-dire ce que le joueur aurait
   // demandé — et il n'est pas là.
-  if (afk_screen_.hiding_ui(settings_->options().afk())) {
-    interface_->DrawAfkOnly(AfkClock(now_ms), pieces_.over_world->Paint());
+  const bool afk_hides_ui = afk_screen_.hiding_ui(settings_->options().afk());
+  if (afk_hides_ui || interface_hidden_) {
+    interface_->DrawAfkOnly(afk_hides_ui ? AfkClock(now_ms) : ro::ui::AfkClockView{},
+                            pieces_.over_world->Paint());
     // ⚠ LE CURSEUR RESTE S'IL N'EST PAS MASQUÉ : les deux cases sont
     // indépendantes, et rien ne justifie de les lier ici.
     PaintCursor();

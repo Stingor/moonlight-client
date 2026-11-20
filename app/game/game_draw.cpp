@@ -649,9 +649,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // d'origine, les étiquettes de nom et les bulles sortent du MÊME appel que
   // les fenêtres. Ici ce sont deux chemins, et n'en couper qu'un laisserait les
   // noms et les jauges flotter sur un décor qu'on a justement vidé.
-  const bool afk_hides_ui = afk_screen_.hiding_ui(settings_->options().afk());
+  const bool ui_hidden = interface_hidden_ || afk_screen_.hiding_ui(settings_->options().afk());
   const HoveredActor designated =
-      afk_hides_ui
+      ui_hidden
           ? HoveredActor{}
           : DrawScreenOverlays(overlays, aspect_ratio_, mouse_, static_cast<float>(shell_.width()),
                                static_cast<float>(shell_.height()), now_ms);

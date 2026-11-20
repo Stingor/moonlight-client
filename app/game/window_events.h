@@ -192,6 +192,7 @@ struct EventRouting {
   EntityMenuGestures* entity_menu = nullptr;
   // LA DEMANDE D'ÉCRAN DE VEILLE, que la touche arme et que la boucle consomme.
   bool* afk_now = nullptr;
+  bool* interface_hidden = nullptr;
   ShortcutBarView* shortcuts = nullptr;
   // La roue d'utilisation : elle voit chaque événement avant le monde.
   ShortcutWheel* shortcut_wheel = nullptr;

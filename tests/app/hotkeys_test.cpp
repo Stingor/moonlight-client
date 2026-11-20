@@ -559,3 +559,22 @@ TEST_CASE("la marche à la première personne se tient au clavier, flèches par 
       GameAction::kStepForward,
       Binding{.key = moonclient::KeyOfGesture(moonclient::MouseGesture::kMiddleHold)}));
 }
+
+TEST_CASE("Raccourcis : masquer l'interface n'a pas de touche d'usine, et se règle",
+          "[app][raccourcis]") {
+  // ⚠ SANS TOUCHE D'USINE, MAIS DANS LA TABLE : le joueur la choisit dans la
+  // fenêtre des raccourcis, à l'onglet Interface, et elle se réécrit dans le
+  // fichier sous un nom à elle.
+  Hotkeys bindings;
+  CHECK(bindings.Of(GameAction::kHideInterface).key == SDLK_UNKNOWN);
+  CHECK(moonclient::TabOfAction(GameAction::kHideInterface) == moonclient::HotkeyTab::kInterface);
+  CHECK(SavedKeyOfAction(GameAction::kHideInterface) == "hide_interface");
+  const std::span<const ActionRef> all = AllBindableActions();
+  CHECK(std::ranges::any_of(
+      all, [](const ActionRef action) { return action.named() == GameAction::kHideInterface; }));
+
+  CHECK_FALSE(bindings.Bind(GameAction::kHideInterface, Key(SDLK_K)).has_value());
+  const std::optional<ActionRef> found = bindings.ActionFor(SDLK_K, false, false, false);
+  REQUIRE(found.has_value());
+  CHECK(found->named() == GameAction::kHideInterface);
+}
