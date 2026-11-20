@@ -23,7 +23,7 @@ constexpr std::size_t kLastBackDirection = 5;
 
 // Pas des clés de priorité. Il place les coiffes et la cape au-dessus de toute
 // clé de séquence, dont la plus grande vaut le nombre de parties.
-constexpr int kPriorityStep = 100;
+constexpr int kPriorityStep = kLayerRankScale;
 // La clé de la cape mise derrière : avant toute clé de séquence, dont la
 // première vaut un.
 constexpr int kGarmentBehindKey = 0;
@@ -66,6 +66,11 @@ int FrontHeldKey(ActorPart part, bool off_hand_weapon) {
   }
 }
 
+bool IsHeadgear(ActorPart part) {
+  return part == ActorPart::kHeadgearLow || part == ActorPart::kHeadgearMiddle ||
+         part == ActorPart::kHeadgearTop;
+}
+
 }  // namespace
 
 bool IsBackView(std::size_t direction) noexcept {
@@ -80,7 +85,8 @@ bool GarmentPlacement::DrawsBehind(std::size_t action_index, std::size_t frame_i
 }
 
 std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present, std::size_t direction,
-                                     bool garment_behind, bool off_hand_weapon) {
+                                     bool garment_behind, bool off_hand_weapon,
+                                     std::span<const LayerRank> ranks) {
   const bool back = IsBackView(direction);
   const auto& emission = back ? kBackEmission : kFrontEmission;
 
@@ -100,12 +106,16 @@ std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present, std::si
   }
   int sequence = 0;
   for (const ActorPart part : emission) {
-    if (std::ranges::find(present, part) == present.end() ||
-        (garment_behind && part == ActorPart::kGarment)) {
+    const auto found = std::ranges::find(present, part);
+    if (found == present.end() || (garment_behind && part == ActorPart::kGarment)) {
       continue;
     }
+    // Le rang qu'une table donne à cette coiffe remplace celui de son
+    // emplacement.
+    const auto index = static_cast<std::size_t>(found - present.begin());
+    const int ranked = IsHeadgear(part) && index < ranks.size() ? ranks[index].For(back) : 0;
     const int held = back ? 0 : FrontHeldKey(part, off_hand_weapon);
-    const int priority = held != 0 ? held : PriorityKey(part);
+    const int priority = held != 0 ? held : (ranked != 0 ? ranked : PriorityKey(part));
     keyed.push_back(Keyed{part, priority != 0 ? priority : ++sequence});
   }
 

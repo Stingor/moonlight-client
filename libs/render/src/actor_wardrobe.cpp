@@ -382,6 +382,7 @@ std::vector<ActorPiece> ActorWardrobe::Dress(const ActorLook& look) {
       palette = &actor_palettes_.Base(found.loaded->sprite, palette);
     }
     pieces.push_back(DescribeActorPiece(*found.loaded, files.part, palette));
+    pieces.back().layer_rank = files.layer_rank;
     Tint(look, files.part, official, skin, *found.loaded, pieces.back());
   }
   SplitDualWield(look, pieces);

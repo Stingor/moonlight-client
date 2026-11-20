@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "ro/core/error.h"
+#include "ro/render/actor_layers.h"
 #include "ro/vfs/vfs.h"
 
 namespace ro::render {
@@ -64,6 +65,10 @@ struct SpriteTables {
   std::unordered_map<std::uint32_t, std::string> headgear_sprites;
   std::unordered_map<std::uint32_t, std::string> headgear_symbols;
 
+  // headgear_layers.yml — par apparence de coiffe : le rang de dessin qui
+  // remplace celui de son emplacement. Écrite à la main, pas tirée du jeu.
+  std::unordered_map<std::uint32_t, LayerRank> headgear_layers;
+
   // weapon_sprites.yml — par classe d'arme : son sprite, son nom symbolique, la
   // FAMILLE dont une classe étendue prend l'animation, le bruit et le sprite
   // de repli, et le bruit d'un coup.
@@ -102,17 +107,25 @@ template <typename Value>
 }
 
 // Les fichiers, dans l'ordre où ils se lisent.
-enum class SpriteTableFile : std::uint8_t { kClasses, kHeadgears, kWeapons, kGarments, kLayers };
+enum class SpriteTableFile : std::uint8_t {
+  kClasses,
+  kHeadgears,
+  kWeapons,
+  kGarments,
+  kLayers,
+  kHeadgearLayers
+};
 struct SpriteTablePath {
   SpriteTableFile file;
   std::string_view path;
 };
-inline constexpr std::array<SpriteTablePath, 5> kSpriteTablePaths = {{
+inline constexpr std::array<SpriteTablePath, 6> kSpriteTablePaths = {{
     {SpriteTableFile::kClasses, "data\\yaml_files\\class_sprites.yml"},
     {SpriteTableFile::kHeadgears, "data\\yaml_files\\headgear_sprites.yml"},
     {SpriteTableFile::kWeapons, "data\\yaml_files\\weapon_sprites.yml"},
     {SpriteTableFile::kGarments, "data\\yaml_files\\garment_sprites.yml"},
     {SpriteTableFile::kLayers, "data\\yaml_files\\garment_layers.yml"},
+    {SpriteTableFile::kHeadgearLayers, "data\\yaml_files\\headgear_layers.yml"},
 }};
 inline constexpr std::uint32_t kSpriteTablesVersion = 1;
 
@@ -123,7 +136,7 @@ inline constexpr std::uint32_t kSpriteTablesVersion = 1;
                                                       std::string_view yaml_text,
                                                       SpriteTables& tables);
 
-// Lit les cinq fichiers et les .act des accessoires de familier.
+// Lit les six fichiers et les .act des accessoires de familier.
 //
 // UN FICHIER ABSENT laisse sa table vide, et le reste se lit : une
 // installation sans capes habille encore ses personnages. UN FICHIER ILLISIBLE

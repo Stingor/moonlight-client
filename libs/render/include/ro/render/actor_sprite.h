@@ -51,6 +51,9 @@ struct ActorPiece {
   // Quelle partie de l'acteur cette pièce représente. C'est elle qui décide de
   // son rang de dessin, lequel dépend de la direction.
   ActorPart part = ActorPart::kBody;
+  // Le rang qu'une table donne à cette coiffe, à la place de celui de son
+  // emplacement ; nul sinon. Voir `LayerRank`.
+  LayerRank layer_rank;
   AttachTo attach = AttachTo::kBody;
   // Cette pièce EST la tête, celle à laquelle les pièces marquées kHead
   // s'accrocheront. Explicite plutôt que déduit de la position dans la liste :

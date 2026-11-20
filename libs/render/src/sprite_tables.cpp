@@ -135,6 +135,7 @@ constexpr std::string_view kBigFemaleSection = "big_female";
 constexpr std::string_view kBigMaleSection = "big_male";
 constexpr std::string_view kSmallFemaleSection = "small_female";
 constexpr std::string_view kSmallMaleSection = "small_male";
+constexpr std::string_view kHeadgearLayersSection = "layers";
 
 // Les champs.
 constexpr std::string_view kSpriteField = "sprite";
@@ -144,6 +145,8 @@ constexpr std::string_view kSymbolField = "symbol";
 constexpr std::string_view kFamilyField = "family";
 constexpr std::string_view kHitSoundField = "hit_sound";
 constexpr std::string_view kSmallLayerField = "small_layer";
+constexpr std::string_view kRankField = "rank";
+constexpr std::string_view kBackRankField = "back_rank";
 
 core::Result<void> Refused(std::string what) {
   return std::unexpected(ValueRefused(std::move(what)));
@@ -378,6 +381,47 @@ core::Result<void> TakeLayerFile(std::string_view section, const Entry& entry,
   return UnknownSection(section);
 }
 
+// Un rang de dessin écrit en rangs entiers ou décimaux (3.5), rendu en
+// centièmes, de la coiffe basse au-dessus de la cape.
+core::Result<void> PutRank(const Field& field, int& into) {
+  if (field.value.kind != FieldValue::Kind::kNumber) {
+    return Expected(field, "un nombre");
+  }
+  const double hundredths = std::round(field.value.number * kLayerRankScale);
+  // Écrit en négation pour refuser aussi un nombre qui n'en est pas un.
+  if (!(hundredths >= kLowestLayerRank && hundredths <= kHighestLayerRank)) {
+    return Expected(field, "un rang de 1 (coiffe basse) à moins de 5 (ce que tiennent les mains)");
+  }
+  into = static_cast<int>(hundredths);
+  return {};
+}
+
+// Une coiffe déplacée : {rank: <rang>, back_rank: <rang>}, le second facultatif.
+core::Result<void> TakeHeadgearLayer(const Entry& entry, SpriteTables& tables) {
+  if (auto fresh = FreshTable(entry, tables.headgear_layers); !fresh) {
+    return fresh;
+  }
+  LayerRank rank;
+  for (const Field& field : entry.fields) {
+    core::Result<void> put;
+    if (field.name == kRankField) {
+      put = PutRank(field, rank.front);
+    } else if (field.name == kBackRankField) {
+      put = PutRank(field, rank.back);
+    } else {
+      put = Refused("champ « " + std::string(field.name) + " » inconnu");
+    }
+    if (!put) {
+      return put;
+    }
+  }
+  if (rank.front == 0) {
+    return Refused("l'entrée " + std::to_string(entry.id) + " n'a pas de « rank »");
+  }
+  tables.headgear_layers.emplace(entry.id, rank);
+  return {};
+}
+
 core::Result<void> TakeEntry(SpriteTableFile file, std::string_view section, const Entry& entry,
                              SpriteTables& tables) {
   switch (file) {
@@ -391,6 +435,9 @@ core::Result<void> TakeEntry(SpriteTableFile file, std::string_view section, con
       return section == kGarmentsSection ? TakeGarment(entry, tables) : UnknownSection(section);
     case SpriteTableFile::kLayers:
       return TakeLayerFile(section, entry, tables);
+    case SpriteTableFile::kHeadgearLayers:
+      return section == kHeadgearLayersSection ? TakeHeadgearLayer(entry, tables)
+                                               : UnknownSection(section);
   }
   return UnknownSection(section);
 }

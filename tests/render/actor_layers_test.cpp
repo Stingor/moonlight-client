@@ -7,6 +7,7 @@
 using ro::render::ActorPart;
 using ro::render::GarmentPlacement;
 using ro::render::IsBackView;
+using ro::render::LayerRank;
 using ro::render::PartDrawOrder;
 
 namespace {
@@ -108,6 +109,35 @@ TEST_CASE("Ordre : les coiffes s'empilent bas, milieu, haut", "[render][layers]"
   CHECK(RankOf(order, ActorPart::kHeadgearMiddle) < RankOf(order, ActorPart::kHeadgearTop));
   // La cape passe au-dessus des trois.
   CHECK(RankOf(order, ActorPart::kGarment) > RankOf(order, ActorPart::kHeadgearTop));
+}
+
+TEST_CASE("Ordre : une coiffe à qui la table donne un rang quitte celui de son emplacement",
+          "[render][layers]") {
+  const std::vector<ActorPart> parts = AllParts();
+  // Un rang par partie présente ; seul celui de la coiffe du milieu est donné.
+  std::vector<LayerRank> ranks(parts.size());
+  ranks[RankOf(parts, ActorPart::kHeadgearMiddle)] = LayerRank{.front = 350, .back = 150};
+
+  const std::vector<ActorPart> front = PartDrawOrder(parts, 0, kGarmentOnTop, false, ranks);
+  // De face, au-dessus de la coiffe haute et sous la cape.
+  CHECK(RankOf(front, ActorPart::kHeadgearMiddle) > RankOf(front, ActorPart::kHeadgearTop));
+  CHECK(RankOf(front, ActorPart::kHeadgearMiddle) < RankOf(front, ActorPart::kGarment));
+  // Ce que les mains tiennent reste devant.
+  CHECK(RankOf(front, ActorPart::kHeadgearMiddle) < RankOf(front, ActorPart::kWeapon));
+
+  // De dos, son rang de dos : entre la coiffe basse et la haute.
+  const std::vector<ActorPart> back = PartDrawOrder(parts, 3, kGarmentOnTop, false, ranks);
+  CHECK(RankOf(back, ActorPart::kHeadgearMiddle) > RankOf(back, ActorPart::kHeadgearLow));
+  CHECK(RankOf(back, ActorPart::kHeadgearMiddle) < RankOf(back, ActorPart::kHeadgearTop));
+
+  // Un rang posé sur une autre partie qu'une coiffe ne la déplace pas.
+  std::vector<LayerRank> on_head(parts.size());
+  on_head[RankOf(parts, ActorPart::kHead)] = LayerRank{.front = 450};
+  CHECK(PartDrawOrder(parts, 0, kGarmentOnTop, false, on_head) ==
+        PartDrawOrder(parts, 0, kGarmentOnTop));
+  // Sans rang, rien ne change.
+  CHECK(PartDrawOrder(parts, 0, kGarmentOnTop, false, std::vector<LayerRank>(parts.size())) ==
+        PartDrawOrder(parts, 0, kGarmentOnTop));
 }
 
 TEST_CASE("Ordre : mise derrière, la cape précède tout, bouclier compris", "[render][layers]") {

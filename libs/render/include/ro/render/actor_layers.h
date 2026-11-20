@@ -64,6 +64,26 @@ struct GarmentPlacement {
   [[nodiscard]] bool DrawsBehind(std::size_t action_index, std::size_t frame_index) const;
 };
 
+// LE RANG D'UNE COIFFE QU'UNE TABLE DÉPLACE (headgear_layers.yml), parmi les
+// coiffes et la cape : coiffe basse 1, milieu 2, haute 3, cape 4, en CENTIÈMES
+// de rang. Une coiffe du milieu au rang 350 passe au-dessus des coiffes hautes
+// et reste sous la cape. Zéro garde le rang de son emplacement ; `back` zéro
+// reprend `front` de dos.
+inline constexpr int kLayerRankScale = 100;
+inline constexpr int kLowestLayerRank = 1 * kLayerRankScale;
+// Strictement sous ce que les mains tiennent de face.
+inline constexpr int kHighestLayerRank = 5 * kLayerRankScale - 1;
+
+struct LayerRank {
+  int front = 0;
+  int back = 0;
+
+  [[nodiscard]] int For(bool back_view) const noexcept {
+    return back_view && back != 0 ? back : front;
+  }
+  friend bool operator==(const LayerRank&, const LayerRank&) = default;
+};
+
 // L'ordre de dessin des parties présentes, de l'ARRIÈRE vers l'avant.
 //
 // Le jeu procède en deux temps, et les deux comptent :
@@ -85,10 +105,10 @@ struct GarmentPlacement {
 // cours (garment_behind) : elle se dessine alors avant tout le reste, bouclier
 // compris, comme dans la passe que le jeu lui consacre.
 //
-// ⚠ Le jeu tire la clé des coiffes d'une table Lua embarquée que ce client ne
-// lit pas encore ; leur ordre RELATIF est ici celui de leur numéro de partie,
-// ce qui reproduit la plage de valeurs observée mais pas d'éventuelles
-// exceptions déclarées dans cette table.
+// L'ordre RELATIF des coiffes est celui de leur emplacement, sauf pour une
+// coiffe à qui `ranks` donne un rang : `ranks[i]` vaut pour `present[i]`, et
+// une suite plus courte laisse les autres à leur emplacement. Un rang ne
+// s'applique qu'aux coiffes.
 //
 //   3. DE FACE SEULEMENT, ce que les mains tiennent remonte au-dessus des
 //      coiffes et de la cape : l'arme, puis la seconde arme d'un ambidextre
@@ -98,6 +118,7 @@ struct GarmentPlacement {
 //      change.
 [[nodiscard]] std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present,
                                                    std::size_t direction, bool garment_behind,
-                                                   bool off_hand_weapon = false);
+                                                   bool off_hand_weapon = false,
+                                                   std::span<const LayerRank> ranks = {});
 
 }  // namespace ro::render

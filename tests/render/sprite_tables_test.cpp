@@ -17,6 +17,7 @@
 
 using ro::core::ErrorCode;
 using ro::render::GarmentLayerFrames;
+using ro::render::LayerRank;
 using ro::render::ParseSpriteTableText;
 using ro::render::ReadSpriteTables;
 using ro::render::SpriteTableFile;
@@ -116,6 +117,36 @@ TEST_CASE("Tables de sprites : les calques des capes", "[render][sprite-tables]"
   CHECK(tables.big_male_layers.at(7) == GarmentLayerFrames{{5, {}}});
   CHECK(tables.small_female_layers.empty());
   CHECK(tables.small_male_layers.at(4) == GarmentLayerFrames{{16, {0}}});
+}
+
+TEST_CASE("Tables de sprites : le rang des coiffes déplacées, en centièmes",
+          "[render][sprite-tables]") {
+  SpriteTables tables;
+  REQUIRE(ParseSpriteTableText(SpriteTableFile::kHeadgearLayers,
+                               "version: 1\n"
+                               "layers:\n"
+                               "  # un commentaire entre deux entrées\n"
+                               "  2410: {rank: 3.5}\n"
+                               "  17: {rank: 1, back_rank: 4.25}\n",
+                               tables)
+              .has_value());
+  CHECK(tables.headgear_layers.at(2410) == LayerRank{.front = 350, .back = 0});
+  CHECK(tables.headgear_layers.at(17) == LayerRank{.front = 100, .back = 425});
+  // Sans rang de dos, le rang de face vaut des deux côtés.
+  CHECK(tables.headgear_layers.at(2410).For(/*back_view=*/true) == 350);
+  CHECK(tables.headgear_layers.at(17).For(/*back_view=*/true) == 425);
+
+  // Hors de 1 à moins de 5, le rang sortirait de l'échelle des coiffes.
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {rank: 0.5}\n")
+            .find("rank") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {rank: 5}\n")
+            .find("rank") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {back_rank: 2}\n")
+            .find("« rank »") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {rang: 2}\n")
+            .find("rang") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: 2\n")
+            .find("headgear_layers.yml") != std::string::npos);
 }
 
 TEST_CASE("Tables de sprites : tout texte d'une autre forme se refuse, avec sa ligne",

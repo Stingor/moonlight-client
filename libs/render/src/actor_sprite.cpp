@@ -563,16 +563,20 @@ ComposedActor ComposeActor(const ActorPiece& body, std::span<const ActorPiece> a
   // SECONDE PASSE : l'ordre de dessin, de l'arrière vers l'avant, qui dépend
   // de la direction. Voir actor_layers.h pour la règle du jeu.
   std::vector<ActorPart> present;
+  std::vector<LayerRank> ranks;
   present.reserve(placed.size());
+  ranks.reserve(placed.size());
   bool off_hand_weapon = false;
   for (const PlacedPiece& entry : placed) {
     present.push_back(entry.piece->part);
+    ranks.push_back(entry.piece->layer_rank);
     off_hand_weapon = off_hand_weapon || (entry.piece->part == ActorPart::kWeaponTrail &&
                                           entry.piece->single_weapon_sprite);
   }
   const std::size_t direction = action_index % kDirectionCount;
 
-  for (const ActorPart part : PartDrawOrder(present, direction, garment_behind, off_hand_weapon)) {
+  for (const ActorPart part :
+       PartDrawOrder(present, direction, garment_behind, off_hand_weapon, ranks)) {
     // Plusieurs pièces peuvent porter la même partie — un joueur ne cumule pas
     // deux coiffes du même rang, mais rien n'empêche l'appelant d'en donner
     // deux ; elles se dessinent alors dans l'ordre où elles ont été fournies.

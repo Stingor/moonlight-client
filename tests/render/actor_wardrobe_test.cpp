@@ -34,6 +34,7 @@ using ro::render::kAnimationDie;
 using ro::render::kAnimationIdle;
 using ro::render::kAnimationWalk;
 using ro::render::kDirectionCount;
+using ro::render::LayerRank;
 using ro::render::LoadSpriteCatalog;
 using ro::render::PaletteRecipe;
 using ro::render::RampAdjust;
@@ -481,4 +482,27 @@ TEST_CASE("Garde-robe : un objet au sol porte une petite ombre", "[render][wardr
     return shadow.quads[0].corners[1].x - shadow.quads[0].corners[0].x;
   };
   CHECK(width(potion->Shadow()) == Catch::Approx(0.4F * width(novice->Shadow())));
+}
+
+TEST_CASE("Garde-robe : une coiffe porte le rang que lui donne headgear_layers.yml",
+          "[render][wardrobe]") {
+  TempDirectory client;
+  MakeClient(client);
+  auto vfs = Vfs::Mount({.root = client.path(), .archives = {"sprites.grf"}});
+  REQUIRE(vfs.has_value());
+  auto catalog = LoadSpriteCatalog(*vfs);
+  REQUIRE(catalog.has_value());
+  const LayerRank above_top{.front = 350, .back = 150};
+  catalog->tables.headgear_layers.emplace(kGoggles, above_top);
+  ActorWardrobe wardrobe(*vfs, std::move(*catalog));
+
+  ActorLook look = Novice();
+  look.headgears = {0, 0, kGoggles};
+  ActorOutfit* outfit = wardrobe.OutfitFor(look);
+  REQUIRE(outfit != nullptr);
+  REQUIRE(outfit->pieces().size() == 3);
+  CHECK(outfit->pieces()[2].layer_rank == above_top);
+  // Le corps et la tête n'en reçoivent pas.
+  CHECK(outfit->pieces()[0].layer_rank == LayerRank{});
+  CHECK(outfit->pieces()[1].layer_rank == LayerRank{});
 }

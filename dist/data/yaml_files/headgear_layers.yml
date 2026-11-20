@@ -1,0 +1,24 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Les coiffes qui se dessinent hors du rang de leur emplacement
+#
+#  Écrit à la main pour moonclient : le jeu ne livre aucune table de ce genre,
+#  et dessine toujours la coiffe basse, puis celle du milieu, puis la haute.
+#  Une coiffe qui enveloppe la tête se fait alors couvrir par une coiffe plus
+#  haute qui devrait passer dessous.
+#
+#  layers : apparence de coiffe (le numéro d'ACCESSORY_IDs, celui de
+#  headgear_sprites.yml) -> {rank: <rang>, back_rank: <rang>}
+#    rank      : le rang de face, de 1 à moins de 5 — coiffe basse 1, milieu 2,
+#                haute 3, cape 4 ; ce que les mains tiennent passe à 5, devant.
+#                Un rang décimal se glisse entre deux : 3.5 passe au-dessus des
+#                coiffes hautes et sous la cape.
+#    back_rank : facultatif, le rang de dos s'il diffère.
+#
+#  Lu par moonclient (ro/render/sprite_tables.h). Absent, chaque coiffe garde
+#  le rang de son emplacement.
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+layers:
+  # C_Angry_Fish (coiffe du milieu) : la mâchoire du requin se referme sur ce
+  # que porte la coiffe haute, un bandage par exemple, au lieu d'être couverte.
+  2410: {rank: 3.5}

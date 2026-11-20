@@ -159,6 +159,8 @@ struct ActorPieceFiles {
   // pièces seulement ont leurs deux fichiers à des chemins différents : la cape,
   // et la tête d'un Doram sans coupe.
   std::string animation_path;
+  // Le rang que headgear_layers.yml donne à cette coiffe ; nul sinon.
+  LayerRank layer_rank;
 };
 
 // Le sprite d'OMBRE, le même pour tout le monde. Le client le charge à part de
