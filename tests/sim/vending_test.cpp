@@ -39,6 +39,8 @@ namespace {
 // Moonlight, au-delà de 2^31.
 constexpr std::int64_t kFactoryZenyMax = ro::sim::SessionSettings::kDefaultZenyMax;
 constexpr std::int64_t kAnnouncedZenyMax = 999'999'999'999;
+// Un rapport de vente sans taxe.
+constexpr int kNoTax = 0;
 
 VendingLine Line(std::uint16_t slot, std::uint32_t item_id, std::int16_t amount,
                  std::uint32_t price) {
@@ -108,6 +110,60 @@ TEST_CASE("Échoppe : un échec d'ouverture clôt la préparation", "[sim][vendi
   CHECK_FALSE(vending.TakeFarewell());
 }
 
+TEST_CASE("Échoppe : un rapport borné en 32 bits se refait du prix de la ligne", "[sim][vending]") {
+  // 🔴 99 999 flèches à un million : la ligne rapporte 99 999 000 000, que le
+  // rapport ne porte que borné à `INT32_MAX`.
+  constexpr std::int32_t kSold = 99'999;
+  constexpr std::uint32_t kPrice = 1'000'000;
+  constexpr std::int64_t kGross = 99'999'000'000;
+  const auto clamp = static_cast<std::int32_t>(ro::sim::kVendingSaleWireZenyMost);
+
+  const auto opened = [](std::int32_t stock) {
+    Vending vending;
+    vending.TellPreparation(3);
+    vending.NoteOpeningSent("t");
+    VendingLine arrows = Line(4, 1752, 0, kPrice);
+    arrows.item.amount = stock;
+    vending.TellShopOpened(1, {arrows});
+    return vending;
+  };
+
+  SECTION("sans taxe, la recette entière") {
+    Vending vending = opened(kSold);
+    vending.TellSale(4, kSold, 150967, 1'700'000'000, clamp, kNoTax, 0);
+    REQUIRE(vending.journal().size() == 1);
+    CHECK(vending.journal()[0].zeny == kGross);
+    CHECK(vending.earned_zeny() == kGross);
+  }
+  SECTION("taxée comme le serveur la taxe, au-delà du seuil") {
+    // 5 % dès cent millions : le défaut d'un rAthena d'usine.
+    Vending vending = opened(kSold);
+    vending.TellSale(4, kSold, 150967, 1'700'000'000, clamp, 500, 100'000'000);
+    CHECK(vending.journal()[0].zeny == 94'999'050'000);
+  }
+  SECTION("sous la borne, le rapport est exact et se garde") {
+    Vending vending = opened(kSold);
+    vending.TellSale(4, 2, 150967, 1'700'000'000, 1'900'000, kNoTax, 0);
+    CHECK(vending.journal()[0].zeny == 1'900'000);
+  }
+  SECTION("une ligne inconnue garde la valeur du rapport") {
+    Vending vending = opened(kSold);
+    vending.TellSale(9, kSold, 150967, 1'700'000'000, clamp, kNoTax, 0);
+    CHECK(vending.journal()[0].zeny == ro::sim::kVendingSaleWireZenyMost);
+  }
+}
+
+TEST_CASE("Échoppe : la taxe d'une ligne suit le calcul du serveur", "[sim][vending]") {
+  using ro::sim::VendingLineTakings;
+  // Sans taxe, ou sous le seuil : la recette brute.
+  CHECK(VendingLineTakings(1'000'000, 0, 0) == 1'000'000);
+  CHECK(VendingLineTakings(99'999'999, 500, 100'000'000) == 99'999'999);
+  // Au seuil, la taxe s'applique : il est atteint, pas dépassé.
+  CHECK(VendingLineTakings(100'000'000, 500, 100'000'000) == 95'000'000);
+  // Tronquée vers zéro, après le retrait en virgule flottante.
+  CHECK(VendingLineTakings(100'000'001, 500, 100'000'000) == 95'000'000);
+}
+
 TEST_CASE("Échoppe : les ventes décroissent les lignes et s'inscrivent au journal",
           "[sim][vending]") {
   Vending vending;
@@ -115,7 +171,7 @@ TEST_CASE("Échoppe : les ventes décroissent les lignes et s'inscrivent au jour
   vending.NoteOpeningSent("t");
   vending.TellShopOpened(1, {Line(4, 512, 10, 50), Line(6, 607, 1, 2'000'000'000)});
 
-  vending.TellSale(4, 3, 150001, 1'700'000'000, 150);
+  vending.TellSale(4, 3, 150001, 1'700'000'000, 150, kNoTax, 0);
   REQUIRE(vending.shop_lines().size() == 2);
   CHECK(vending.shop_lines()[0].item.amount == 7);
   REQUIRE(vending.journal().size() == 1);
@@ -124,8 +180,8 @@ TEST_CASE("Échoppe : les ventes décroissent les lignes et s'inscrivent au jour
   CHECK(vending.journal()[0].buyer_char_id == 150001);
   CHECK(vending.journal()[0].sold_at_unix_s == 1'700'000'000);
 
-  vending.TellSale(6, 1, 150002, 1'700'000'100, 2'000'000'000);
-  vending.TellSale(4, 7, 150002, 1'700'000'200, 350);
+  vending.TellSale(6, 1, 150002, 1'700'000'100, 2'000'000'000, kNoTax, 0);
+  vending.TellSale(4, 7, 150002, 1'700'000'200, 350, kNoTax, 0);
   CHECK(vending.sold_out());
   // Au-delà de 32 bits sans déborder.
   CHECK(vending.earned_zeny() == 2'000'000'500);
@@ -144,7 +200,7 @@ TEST_CASE("Échoppe : les ventes décroissent les lignes et s'inscrivent au jour
     CHECK(vending.earned_zeny() == 0);
   }
   SECTION("une vente d'une case inconnue reste comptée") {
-    vending.TellSale(99, 2, 7, 8, 40);
+    vending.TellSale(99, 2, 7, 8, 40, kNoTax, 0);
     CHECK(vending.journal().back().item.item_id == 0);
     CHECK(vending.journal().back().item.client_slot == 99);
     CHECK(vending.earned_zeny() == 2'000'000'540);
@@ -177,7 +233,7 @@ TEST_CASE("Échoppe : le changement de carte abandonne la préparation et garde 
   SECTION("le changement de serveur ferme tout sans rien dire") {
     vending.TellPreparation(3);
     vending.TellShopOpened(1, {Line(4, 512, 1, 1)});
-    vending.TellSale(4, 1, 2, 3, 1);
+    vending.TellSale(4, 1, 2, 3, 1, kNoTax, 0);
     vending.CloseSilently();
     CHECK_FALSE(vending.shop_open());
     CHECK_FALSE(vending.TakeFarewell());

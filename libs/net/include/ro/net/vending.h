@@ -9,6 +9,7 @@
 #include "ro/net/connection.h"
 #include "ro/net/world_update.h"
 #include "ro/sim/inventory.h"
+#include "ro/sim/session_settings.h"
 #include "ro/sim/vending.h"
 
 namespace ro::net {
@@ -19,7 +20,11 @@ namespace ro::net {
 // Ce traducteur lit aussi, SANS LES CONSOMMER, la disparition d'une enseigne
 // (le monde l'efface, lui en tire la fin d'une visite) et les deux
 // changements de carte. Il rend donc `kUnhandled` pour eux.
-[[nodiscard]] FrameOutcome ApplyVendingFrame(const Frame& frame, sim::Vending& vending);
+//
+// `rules` porte la taxe des échoppes que le serveur annonce : un rapport de
+// vente borné en trente-deux bits se refait avec elle (`Vending::TellSale`).
+[[nodiscard]] FrameOutcome ApplyVendingFrame(const Frame& frame, sim::Vending& vending,
+                                             const sim::SessionSettings& rules);
 
 // Le plafond d'une trame émise que le client d'origine s'impose.
 inline constexpr std::size_t kVendingMostFrameBytes = 0x800;

@@ -217,7 +217,8 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
   }
   // ET LES COMMERCES — boutiques de PNJ, échoppes, troc. ⚠ EUX AUSSI LISENT
   // LES CHANGEMENTS DE CARTE, qui les ferment.
-  if (const ro::net::FrameOutcome traded = pieces_.trade->ApplyFrame(received, world_.inventory());
+  if (const ro::net::FrameOutcome traded =
+          pieces_.trade->ApplyFrame(received, world_.inventory(), world_.session());
       outcome == ro::net::FrameOutcome::kUnhandled) {
     outcome = traded;
   }

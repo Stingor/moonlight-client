@@ -65,12 +65,13 @@ void Vending::TellShopOpened(std::uint32_t owner_aid, std::vector<VendingLine> l
 }
 
 void Vending::TellSale(std::uint16_t cart_slot, std::int32_t amount, std::uint32_t buyer_char_id,
-                       std::uint32_t sold_at_unix_s, std::int32_t zeny) {
+                       std::uint32_t sold_at_unix_s, std::int32_t wire_zeny, int tax_permyriad,
+                       std::int64_t tax_min_zeny) {
   // Une quantité négative ne vend rien.
   amount = std::max(amount, 0);
   VendingSale sale;
   sale.item.client_slot = cart_slot;
-  sale.zeny = zeny;
+  sale.zeny = wire_zeny;
   sale.buyer_char_id = buyer_char_id;
   sale.sold_at_unix_s = sold_at_unix_s;
 
@@ -79,6 +80,11 @@ void Vending::TellSale(std::uint16_t cart_slot, std::int32_t amount, std::uint32
   });
   if (line != shop_lines_.end()) {
     sale.item = line->item;
+    // La recette bornée par le rapport se refait du prix, que la ligne connaît.
+    if (wire_zeny >= kVendingSaleWireZenyMost) {
+      sale.zeny = VendingLineTakings(static_cast<std::int64_t>(line->price_zeny) * amount,
+                                     tax_permyriad, tax_min_zeny);
+    }
     const std::int32_t left = std::max(0, line->item.amount - amount);
     line->item.amount = left;
     if (left == 0) {
@@ -88,8 +94,8 @@ void Vending::TellSale(std::uint16_t cart_slot, std::int32_t amount, std::uint32
   }
   sale.item.amount = amount;
 
+  earned_zeny_ += sale.zeny;
   journal_.push_back(std::move(sale));
-  earned_zeny_ += zeny;
   ++journal_seq_;
 }
 
@@ -220,6 +226,19 @@ std::int64_t VendingSetupTakings(std::span<const VendingSetupLine> lines) noexce
         static_cast<std::int64_t>(std::min(line.price_zeny, kVendingMostPriceZeny)) * line.amount;
   }
   return takings;
+}
+
+std::int64_t VendingLineTakings(std::int64_t gross_zeny, int tax_permyriad,
+                                std::int64_t tax_min_zeny) noexcept {
+  // Les dix-millièmes d'un tout.
+  constexpr double kPermyriadPerWhole = 10'000.0;
+  // 🔴 EN VIRGULE FLOTTANTE, COMME LE SERVEUR : un calcul entier tronquerait la
+  // taxe avant de la retirer, et la recette différerait d'un zeny.
+  double takings = static_cast<double>(gross_zeny);
+  if (tax_permyriad != 0 && takings >= static_cast<double>(tax_min_zeny)) {
+    takings -= takings * (tax_permyriad / kPermyriadPerWhole);
+  }
+  return static_cast<std::int64_t>(takings);
 }
 
 std::vector<VendingSetupRefusal> CheckVendingSetup(std::string_view title_utf8,

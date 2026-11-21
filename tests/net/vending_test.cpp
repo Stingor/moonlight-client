@@ -44,6 +44,8 @@ using ro::test_support::ReadU32;
 namespace {
 
 constexpr std::int64_t kFactoryZenyMax = ro::sim::SessionSettings::kDefaultZenyMax;
+// Les règles d'un serveur muet : taxe et plafonds par défaut.
+const ro::sim::SessionSettings kFactoryRules{};
 
 constexpr std::uint32_t kVendorAid = 2000005;
 constexpr std::uint32_t kVenderId = 77;
@@ -131,11 +133,12 @@ Frame VisitFrame(int offers) {
 
 TEST_CASE("Échoppe : préparation, liste, résultat et ventes se décodent", "[net][vending]") {
   Vending vending;
-  REQUIRE(ApplyVendingFrame(PreparationFrame(7), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(PreparationFrame(7), vending, kFactoryRules) == FrameOutcome::kApplied);
   CHECK(vending.preparing());
   CHECK(vending.offered_lines() == 7);
 
-  REQUIRE(ApplyVendingFrame(MyListFrame(4, 99'999, 50), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(MyListFrame(4, 99'999, 50), vending, kFactoryRules) ==
+          FrameOutcome::kApplied);
   REQUIRE(vending.shop_open());
   CHECK(vending.shop_owner_aid() == kMyAid);
   REQUIRE(vending.shop_lines().size() == 1);
@@ -156,10 +159,11 @@ TEST_CASE("Échoppe : préparation, liste, résultat et ventes se décodent", "[
   std::vector<std::uint8_t> ack;
   PutU16(ack, 0x0A28);
   PutU8(ack, 0);
-  REQUIRE(ApplyVendingFrame(Framed(0x0A28, ack), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(Framed(0x0A28, ack), vending, kFactoryRules) == FrameOutcome::kApplied);
   CHECK(vending.opening_result_seq() == 1);
 
-  REQUIRE(ApplyVendingFrame(SaleFrame(4, 70'000, 150), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(SaleFrame(4, 70'000, 150), vending, kFactoryRules) ==
+          FrameOutcome::kApplied);
   CHECK(vending.shop_lines()[0].item.amount == 29'999);
   REQUIRE(vending.journal().size() == 1);
   CHECK(vending.journal()[0].buyer_char_id == 150001);
@@ -169,13 +173,13 @@ TEST_CASE("Échoppe : préparation, liste, résultat et ventes se décodent", "[
   SECTION("une liste coupée est indéchiffrable") {
     Frame cut = MyListFrame(4, 1, 1);
     cut.bytes.pop_back();
-    CHECK(ApplyVendingFrame(cut, vending) == FrameOutcome::kUndecodable);
+    CHECK(ApplyVendingFrame(cut, vending, kFactoryRules) == FrameOutcome::kUndecodable);
   }
 }
 
 TEST_CASE("Échoppe visitée : liste, refus, enseigne et carte", "[net][vending]") {
   Vending vending;
-  REQUIRE(ApplyVendingFrame(VisitFrame(2), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(VisitFrame(2), vending, kFactoryRules) == FrameOutcome::kApplied);
   REQUIRE(vending.visiting());
   CHECK(vending.vendor_aid() == kVendorAid);
   CHECK(vending.vender_id() == kVenderId);
@@ -195,7 +199,8 @@ TEST_CASE("Échoppe visitée : liste, refus, enseigne et carte", "[net][vending]
   PutU16(refused, 3);
   PutU32(refused, 70'000);
   PutU8(refused, ro::sim::kVendingBuyOutOfStock);
-  REQUIRE(ApplyVendingFrame(Framed(0x0135, refused), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(Framed(0x0135, refused), vending, kFactoryRules) ==
+          FrameOutcome::kApplied);
   CHECK(vending.purchase_result() == ro::sim::kVendingBuyOutOfStock);
   CHECK(vending.purchase_result_slot() == 3);
   CHECK(vending.purchase_result_amount() == 70'000);
@@ -204,13 +209,14 @@ TEST_CASE("Échoppe visitée : liste, refus, enseigne et carte", "[net][vending]
     std::vector<std::uint8_t> gone;
     PutU16(gone, 0x0132);
     PutU32(gone, kVendorAid);
-    CHECK(ApplyVendingFrame(Framed(0x0132, gone), vending) == FrameOutcome::kUnhandled);
+    CHECK(ApplyVendingFrame(Framed(0x0132, gone), vending, kFactoryRules) ==
+          FrameOutcome::kUnhandled);
     CHECK_FALSE(vending.visiting());
     CHECK(vending.visit_end() == VendingVisitEnd::kVendorGone);
   }
   SECTION("le changement de carte aussi") {
     const Frame map_move{.opcode = ro::proto::ZcNpcackMapmove::kOpcode, .bytes = {}};
-    CHECK(ApplyVendingFrame(map_move, vending) == FrameOutcome::kUnhandled);
+    CHECK(ApplyVendingFrame(map_move, vending, kFactoryRules) == FrameOutcome::kUnhandled);
     CHECK_FALSE(vending.visiting());
   }
 }
@@ -236,7 +242,7 @@ TEST_CASE("Échoppe : l'ouverture, l'abandon et la fermeture, sur le fil", "[net
                   .has_value());
   CHECK_FALSE(ro::net::RequestVendingShopClose(link, vending).has_value());
 
-  REQUIRE(ApplyVendingFrame(PreparationFrame(3), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(PreparationFrame(3), vending, kFactoryRules) == FrameOutcome::kApplied);
   // Un prix au-delà du plafond serait rabattu : refusé.
   const std::array<VendingSetupLine, 1> too_dear = {
       VendingSetupLine{4, 1, ro::sim::kVendingMostPriceZeny + 1}};
@@ -271,7 +277,8 @@ TEST_CASE("Échoppe : l'ouverture, l'abandon et la fermeture, sur le fil", "[net
   CHECK(cancel[4] == 0);
   CHECK(cancel[84] == 0);
 
-  REQUIRE(ApplyVendingFrame(MyListFrame(4, 10, 50), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(MyListFrame(4, 10, 50), vending, kFactoryRules) ==
+          FrameOutcome::kApplied);
   CHECK(vending.shop_title() == "Pommes");
   REQUIRE(ro::net::RequestVendingShopClose(link, vending).has_value());
   CHECK(server.Receive(2) == std::vector<std::uint8_t>{0x2E, 0x01});
@@ -295,7 +302,7 @@ TEST_CASE("Échoppe visitée : la liste et l'achat suivi de sa liste, sur le fil
   // Sans visite, rien ne part.
   CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 1'000'000).has_value());
 
-  REQUIRE(ApplyVendingFrame(VisitFrame(2), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(VisitFrame(2), vending, kFactoryRules) == FrameOutcome::kApplied);
   // Zeny insuffisants : refusé.
   CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 62'999'999).has_value());
 
@@ -317,7 +324,7 @@ TEST_CASE("Échoppe visitée : la liste et l'achat suivi de sa liste, sur le fil
   CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 63'000'000).has_value());
 
   // La liste revient vide : tout est acheté.
-  REQUIRE(ApplyVendingFrame(VisitFrame(0), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(VisitFrame(0), vending, kFactoryRules) == FrameOutcome::kApplied);
   CHECK_FALSE(vending.visiting());
   CHECK(vending.visit_end() == VendingVisitEnd::kEmptied);
 }

@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "ro/net/world_update.h"
+#include "ro/sim/session_settings.h"
 
 #include "game/barter_stage.h"
 #include "game/buying_store_stage.h"
@@ -78,8 +79,10 @@ class TradeStages {
   // pour les deux, et chacun ne le prend que s'il l'attend.
   //
   // ⚠ LE SAC EST CELUI DU MONDE : l'accusé d'un dépôt dans un échange l'ampute.
+  // `rules` : les règles du serveur, dont la taxe des échoppes de vente.
   [[nodiscard]] ro::net::FrameOutcome ApplyFrame(const ro::net::Frame& frame,
-                                                 ro::sim::Inventory& bag);
+                                                 ro::sim::Inventory& bag,
+                                                 const ro::sim::SessionSettings& rules);
 
   // L'IMAGE : les réponses des fenêtres, puis les vues de la prochaine.
   // `in_chat_room` : le joueur est dans un salon de discussion.

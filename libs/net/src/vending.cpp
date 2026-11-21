@@ -41,7 +41,8 @@ sim::VendingLine LineFrom(const Entry& entry, std::int32_t amount) {
 
 }  // namespace
 
-FrameOutcome ApplyVendingFrame(const Frame& frame, sim::Vending& vending) {
+FrameOutcome ApplyVendingFrame(const Frame& frame, sim::Vending& vending,
+                               const sim::SessionSettings& rules) {
   switch (frame.opcode) {
     case proto::ZcOpenstore::kOpcode: {
       proto::ZcOpenstore packet;
@@ -82,7 +83,8 @@ FrameOutcome ApplyVendingFrame(const Frame& frame, sim::Vending& vending) {
       if (!proto::Decode(frame.bytes, packet)) {
         return FrameOutcome::kUndecodable;
       }
-      vending.TellSale(packet.index, packet.amount, packet.buyerCID, packet.date, packet.zeny);
+      vending.TellSale(packet.index, packet.amount, packet.buyerCID, packet.date, packet.zeny,
+                       rules.vending_tax_permyriad, rules.vending_tax_min_zeny);
       return FrameOutcome::kApplied;
     }
 

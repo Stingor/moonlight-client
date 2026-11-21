@@ -47,8 +47,8 @@ void TradeStages::StartSession() {
   visits_closed_ = false;
 }
 
-ro::net::FrameOutcome TradeStages::ApplyFrame(const ro::net::Frame& frame,
-                                              ro::sim::Inventory& bag) {
+ro::net::FrameOutcome TradeStages::ApplyFrame(const ro::net::Frame& frame, ro::sim::Inventory& bag,
+                                              const ro::sim::SessionSettings& rules) {
   // L'ÉCHANGE ENTRE JOUEURS : ses opcodes ne sont qu'à lui ; il lit sans les
   // prendre les changements de carte.
   if (const ro::net::FrameOutcome dealt = deal_.ApplyFrame(frame, bag);
@@ -77,7 +77,8 @@ ro::net::FrameOutcome TradeStages::ApplyFrame(const ro::net::Frame& frame,
   }
   // L'ÉCHOPPE DE VENTE : ses opcodes aussi ne sont qu'à elle. Elle lit sans les
   // prendre la disparition d'une enseigne et les changements de carte.
-  if (const ro::net::FrameOutcome vended = ro::net::ApplyVendingFrame(frame, vending_.vending());
+  if (const ro::net::FrameOutcome vended =
+          ro::net::ApplyVendingFrame(frame, vending_.vending(), rules);
       vended != ro::net::FrameOutcome::kUnhandled) {
     return vended;
   }

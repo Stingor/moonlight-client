@@ -64,6 +64,11 @@ inline constexpr std::uint8_t kVendingBuyTrading = 5;
 inline constexpr std::uint8_t kVendingBuyStoreChanged = 6;
 inline constexpr std::uint8_t kVendingBuyNoSaleInfo = 7;
 
+// LA RECETTE D'UN RAPPORT DE VENTE, quand le serveur l'a BORNÉE : le rapport la
+// porte sur trente-deux bits, et le serveur rabat à `INT32_MAX` une ligne qui
+// rapporte davantage. Une recette à cette valeur ne dit donc rien de la vraie.
+inline constexpr std::int64_t kVendingSaleWireZenyMost = std::numeric_limits<std::int32_t>::max();
+
 // ── LES DONNÉES ──────────────────────────────────────────────────────────────
 
 // Une ligne d'échoppe : la mienne ouverte, ou une offre de celle qu'on visite.
@@ -87,9 +92,10 @@ struct VendingSale {
   // VENDUE. Une case que l'échoppe ne connaît pas donne un objet d'identifiant
   // zéro : la vente reste comptée.
   InventoryItem item;
-  // Ce que la ligne a rapporté en tout — pas un prix unitaire —, taxe déduite
-  // (nulle sur ce serveur).
-  std::int32_t zeny = 0;
+  // Ce que la ligne a rapporté en tout — pas un prix unitaire —, taxe déduite.
+  // ⚠ SUR SOIXANTE-QUATRE BITS : prix et quantité la portent au-delà d'un
+  // `int32`. Voir `kVendingSaleWireZenyMost`.
+  std::int64_t zeny = 0;
   std::uint32_t buyer_char_id = 0;
   // L'heure du serveur, en secondes Unix tronquées à 32 bits.
   std::uint32_t sold_at_unix_s = 0;
@@ -172,8 +178,16 @@ class Vending {
   void TellShopOpened(std::uint32_t owner_aid, std::vector<VendingLine> lines);
   // Une vente : la ligne décroît, disparaît à zéro, et la vente s'inscrit au
   // journal. Une vente sans échoppe ouverte s'inscrit quand même.
+  //
+  // 🔴 `wire_zeny` EST LA RECETTE DU RAPPORT, sur trente-deux bits. Sous
+  // `kVendingSaleWireZenyMost`, elle est exacte et s'inscrit telle quelle. À
+  // cette valeur, le serveur l'a peut-être bornée : la recette se refait alors
+  // du prix de la ligne et de la quantité, taxée comme le serveur la taxe
+  // (`tax_permyriad`, `tax_min_zeny` : `SessionSettings`). Une ligne inconnue
+  // garde la valeur du rapport.
   void TellSale(std::uint16_t cart_slot, std::int32_t amount, std::uint32_t buyer_char_id,
-                std::uint32_t sold_at_unix_s, std::int32_t zeny);
+                std::uint32_t sold_at_unix_s, std::int32_t wire_zeny, int tax_permyriad,
+                std::int64_t tax_min_zeny);
   // La fermeture. ⚠ LE SERVEUR N'Y RÉPOND PAS : c'est l'envoi qui ferme.
   void CloseShop() noexcept;
 
@@ -344,6 +358,12 @@ struct VendingSetupRefusal {
 // La recette de l'échoppe si tout se vend, prix rabattus comme le serveur les
 // rabat.
 [[nodiscard]] std::int64_t VendingSetupTakings(std::span<const VendingSetupLine> lines) noexcept;
+
+// CE QU'UNE LIGNE VENDUE RAPPORTE AU VENDEUR, taxe déduite, comme le serveur le
+// calcule (`vending_calc_tax`) : `gross_zeny` moins `tax_permyriad` dix-millièmes
+// dès qu'il atteint `tax_min_zeny`, en virgule flottante, tronqué vers zéro.
+[[nodiscard]] std::int64_t VendingLineTakings(std::int64_t gross_zeny, int tax_permyriad,
+                                              std::int64_t tax_min_zeny) noexcept;
 
 // Tout ce qui ne va pas, dans l'ordre des lignes ; vide si l'ouverture peut
 // partir. `cart` est le contenu de la charrette, `zeny` ce que le joueur
