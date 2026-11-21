@@ -139,7 +139,7 @@ std::int64_t BuyingStoreSaleTotal(const VisitedBuyingStore& store,
 std::vector<BuyingStoreSaleProblem> CheckBuyingStoreSale(const VisitedBuyingStore& store,
                                                          std::span<const BuyingStoreSaleLine> lines,
                                                          std::span<const InventoryItem> bag,
-                                                         std::int64_t zeny) {
+                                                         std::int64_t zeny, std::int64_t zeny_max) {
   std::vector<BuyingStoreSaleProblem> problems;
   const auto flag = [&problems](BuyingStoreSaleFault fault, std::size_t line = kNoFaultLine) {
     problems.push_back(BuyingStoreSaleProblem{.fault = fault, .line = line});
@@ -202,7 +202,7 @@ std::vector<BuyingStoreSaleProblem> CheckBuyingStoreSale(const VisitedBuyingStor
   if (total > store.zeny_limit) {
     flag(BuyingStoreSaleFault::kAboveBuyerLimit);
   }
-  if (zeny + total > kBuyingStoreMostZeny) {
+  if (zeny + total > zeny_max) {
     flag(BuyingStoreSaleFault::kAboveMyPurse);
   }
   return problems;

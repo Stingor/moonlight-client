@@ -8,6 +8,7 @@
 #include "ro/core/i18n.h"
 #include "ro/core/local_time.h"
 #include "ro/core/printed.h"
+#include "ro/sim/session_settings.h"
 
 namespace moonclient {
 namespace {
@@ -162,8 +163,8 @@ std::vector<BuyingStoreSaleCandidate> BuyingStoreSaleCandidates(
       // exemplaire, jugée comme le serait la vraie.
       const std::array<ro::sim::BuyingStoreSaleLine, 1> probe = {ro::sim::BuyingStoreSaleLine{
           .client_slot = item.client_slot, .item_id = item.item_id, .amount = 1}};
-      for (const ro::sim::BuyingStoreSaleProblem& problem :
-           ro::sim::CheckBuyingStoreSale(store, probe, bag, 0)) {
+      for (const ro::sim::BuyingStoreSaleProblem& problem : ro::sim::CheckBuyingStoreSale(
+               store, probe, bag, 0, ro::sim::SessionSettings::kDefaultZenyMax)) {
         if (std::ranges::find(kPileFaults, problem.fault) != kPileFaults.end()) {
           candidate.barred = problem.fault;
           break;

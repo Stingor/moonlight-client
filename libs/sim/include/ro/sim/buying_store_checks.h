@@ -77,7 +77,7 @@ enum class BuyingStoreSaleFault : std::uint8_t {
   kEquipped,
   // Le total dépasse ce que l'acheteur peut encore dépenser.
   kAboveBuyerLimit,
-  // Mon zeny, plus le total, dépasserait ce que la bourse tient.
+  // Mon zeny, plus le total, dépasserait ce que la bourse tient (`zeny_max`).
   kAboveMyPurse,
 };
 
@@ -150,9 +150,10 @@ struct CarriedWeight {
 [[nodiscard]] std::int64_t BuyingStoreSaleTotal(
     const VisitedBuyingStore& store, std::span<const BuyingStoreSaleLine> lines) noexcept;
 
-// Tous les problèmes d'une vente. `zeny` est ce que le joueur possède.
+// Tous les problèmes d'une vente. `zeny` est ce que le joueur possède,
+// `zeny_max` ce que sa poche peut tenir (`SessionSettings::zeny_max`).
 [[nodiscard]] std::vector<BuyingStoreSaleProblem> CheckBuyingStoreSale(
     const VisitedBuyingStore& store, std::span<const BuyingStoreSaleLine> lines,
-    std::span<const InventoryItem> bag, std::int64_t zeny);
+    std::span<const InventoryItem> bag, std::int64_t zeny, std::int64_t zeny_max);
 
 }  // namespace ro::sim

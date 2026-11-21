@@ -83,7 +83,8 @@ void BuyingStoreStage::FollowSell(ro::ui::BuyingStoreSellState& state,
   const std::vector<ro::sim::BuyingStoreSaleLine> lines = SaleLinesOf(answer.sell);
   const std::span<const ro::sim::InventoryItem> bag = context.world.inventory().items();
   const std::vector<ro::sim::BuyingStoreSaleProblem> problems =
-      ro::sim::CheckBuyingStoreSale(visited, lines, bag, KnownZeny(context.world.player_status()));
+      ro::sim::CheckBuyingStoreSale(visited, lines, bag, KnownZeny(context.world.player_status()),
+                                    context.world.session().zeny_max);
   if (!problems.empty()) {
     Say(context, SaleFaultText(problems.front().fault), kBuyingStoreFailedColor);
     return;
@@ -281,8 +282,8 @@ void BuyingStoreStage::ComposeSell(const ro::ui::BuyingStoreSellState& state,
   sell_view_.cart_total = ro::sim::BuyingStoreSaleTotal(visited, lines);
   sale_blocker_texts_.clear();
   if (!lines.empty()) {
-    for (const ro::sim::BuyingStoreSaleProblem& problem :
-         ro::sim::CheckBuyingStoreSale(visited, lines, bag, KnownZeny(world.player_status()))) {
+    for (const ro::sim::BuyingStoreSaleProblem& problem : ro::sim::CheckBuyingStoreSale(
+             visited, lines, bag, KnownZeny(world.player_status()), world.session().zeny_max)) {
       std::string text = SaleFaultText(problem.fault);
       if (std::ranges::find(sale_blocker_texts_, text) == sale_blocker_texts_.end()) {
         sale_blocker_texts_.push_back(std::move(text));

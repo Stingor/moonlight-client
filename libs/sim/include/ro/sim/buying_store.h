@@ -41,7 +41,9 @@ inline constexpr std::uint32_t kBuyingStoreMostPrice = 99'990'000;
 // PREMIÈRE PILE de l'objet, comme le serveur la cherche.
 inline constexpr std::uint32_t kBuyingStoreMostOwned = 9'999;
 
-// Ce que la bourse peut tenir : MAX_ZENY du serveur.
+// La plus haute limite de dépense d'une boutique d'achat : un `int32` sur le
+// fil. ⚠ CE N'EST PAS le plafond de la poche (`SessionSettings::zeny_max`),
+// qui peut être plus haut.
 inline constexpr std::int64_t kBuyingStoreMostZeny = 2'147'483'647;
 
 // ── LES CODES DU SERVEUR ────────────────────────────────────────────────────

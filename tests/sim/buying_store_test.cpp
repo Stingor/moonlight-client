@@ -18,6 +18,7 @@
 
 #include "ro/sim/buying_store_checks.h"
 #include "ro/sim/inventory.h"
+#include "ro/sim/session_settings.h"
 
 using ro::sim::BuyingStore;
 using ro::sim::BuyingStoreDraftFault;
@@ -31,6 +32,11 @@ using ro::sim::InventoryItem;
 using ro::sim::VisitedBuyingStore;
 
 namespace {
+
+// Le plafond de la poche d'un serveur muet, et celui qu'annonce le serveur
+// Moonlight, au-delà de 2^31.
+constexpr std::int64_t kFactoryZenyMax = ro::sim::SessionSettings::kDefaultZenyMax;
+constexpr std::int64_t kAnnouncedZenyMax = 999'999'999'999;
 
 constexpr std::uint32_t kJellopy = 909;
 constexpr std::uint32_t kRedPotion = 501;
@@ -372,7 +378,7 @@ TEST_CASE("Échoppe d'achat : la vente nomme chaque faute et sa ligne", "[buying
   SECTION("une vente correcte ne vaut aucun problème") {
     const std::array<BuyingStoreSaleLine, 1> lines = {
         BuyingStoreSaleLine{.client_slot = 2, .item_id = kJellopy, .amount = 15}};
-    CHECK(ro::sim::CheckBuyingStoreSale(store, lines, bag, 0).empty());
+    CHECK(ro::sim::CheckBuyingStoreSale(store, lines, bag, 0, kFactoryZenyMax).empty());
     CHECK(ro::sim::BuyingStoreSaleTotal(store, lines) == 150);
   }
 
@@ -388,7 +394,7 @@ TEST_CASE("Échoppe d'achat : la vente nomme chaque faute et sa ligne", "[buying
         BuyingStoreSaleLine{.client_slot = 8, .item_id = kSword, .amount = 1},
         BuyingStoreSaleLine{.client_slot = 9, .item_id = kSword, .amount = 0},
         BuyingStoreSaleLine{.client_slot = 40, .item_id = kSword, .amount = 1}};
-    const auto problems = ro::sim::CheckBuyingStoreSale(store, lines, bag, 0);
+    const auto problems = ro::sim::CheckBuyingStoreSale(store, lines, bag, 0, kFactoryZenyMax);
     CHECK(Has(problems, BuyingStoreSaleFault::kAboveWanted, 1));
     CHECK(Has(problems, BuyingStoreSaleFault::kDuplicateSlot, 2));
     CHECK(Has(problems, BuyingStoreSaleFault::kNotWanted, 3));
@@ -405,12 +411,18 @@ TEST_CASE("Échoppe d'achat : la vente nomme chaque faute et sa ligne", "[buying
         BuyingStoreSaleLine{.client_slot = 2, .item_id = kJellopy, .amount = 15}};
     store.zeny_limit = 100;
     const auto problems =
-        ro::sim::CheckBuyingStoreSale(store, lines, bag, ro::sim::kBuyingStoreMostZeny - 10);
+        ro::sim::CheckBuyingStoreSale(store, lines, bag, kFactoryZenyMax - 10, kFactoryZenyMax);
     CHECK(Has(problems, BuyingStoreSaleFault::kAboveBuyerLimit));
     CHECK(Has(problems, BuyingStoreSaleFault::kAboveMyPurse));
+    // La même poche, sous le plafond qu'annonce le serveur Moonlight : la
+    // vente ne la ferait pas déborder.
+    CHECK_FALSE(Has(
+        ro::sim::CheckBuyingStoreSale(store, lines, bag, kFactoryZenyMax - 10, kAnnouncedZenyMax),
+        BuyingStoreSaleFault::kAboveMyPurse));
   }
 
   SECTION("aucune ligne") {
-    CHECK(Has(ro::sim::CheckBuyingStoreSale(store, {}, bag, 0), BuyingStoreSaleFault::kNoLine));
+    CHECK(Has(ro::sim::CheckBuyingStoreSale(store, {}, bag, 0, kFactoryZenyMax),
+              BuyingStoreSaleFault::kNoLine));
   }
 }
