@@ -7,8 +7,13 @@
 
 #include <array>
 #include <cstdio>
+#include <string>
+#include <string_view>
+
+#include <SDL3/SDL.h>
 
 #include "ro/core/i18n.h"
+#include "ro/core/log.h"
 #include "ro/net/action.h"
 #include "ro/net/character_select_return.h"
 
@@ -23,8 +28,28 @@
 #include "mvp/mvp_tracker_stage.h"
 #include "options/card_album_options.h"
 #include "options/whisper_options.h"
+#include "web/web_login.h"
 
 namespace moonclient {
+namespace {
+
+// OUVRE UNE PAGE DU SITE DANS LE NAVIGATEUR (voir `web::SitePageAddress`).
+// `what` nomme la page dans le journal quand elle ne s'ouvre pas.
+//
+// ⚠ C'EST LE SYSTÈME QUI CHOISIT LE NAVIGATEUR, comme pour la page de fusion
+// du salon : le client n'a pas à savoir lequel, ni où il est installé.
+void OpenSitePage(const std::string& origin, std::string_view path, std::string_view what) {
+  const std::string address = web::SitePageAddress(origin, path);
+  if (address.empty()) {
+    ro::core::LogWarning("{} : le serveur n'a pas de site en https", what);
+    return;
+  }
+  if (!SDL_OpenURL(address.c_str())) {
+    ro::core::LogWarning("{} : {} n'a pas pu s'ouvrir ({})", what, address, SDL_GetError());
+  }
+}
+
+}  // namespace
 
 ro::ui::SessionRights Game::Rights() const noexcept {
   return ro::ui::SessionRights{
@@ -85,6 +110,12 @@ void Game::ApplyMenuGesture(ro::ui::GameMenuChoice chosen, std::uint32_t now_ms)
         ReportRefusal(ro::net::RequestCharacterSelect(link_));
         character_select_asked_ms_ = now_ms;
       }
+      break;
+    case ro::ui::GameMenuChoice::kServerRules:
+      OpenSitePage(web_origin_, web::kRulesPagePath, "règlement du serveur");
+      break;
+    case ro::ui::GameMenuChoice::kCharacterAvatars:
+      OpenSitePage(web_origin_, web::kAvatarPagePath, "avatars du personnage");
       break;
     case ro::ui::GameMenuChoice::kNothing:
     case ro::ui::GameMenuChoice::kBackToGame:
@@ -151,7 +182,8 @@ ro::ui::GameMenuFacts Game::MenuFacts() const noexcept {
   return ro::ui::GameMenuFacts{.staff = Rights().staff_tools,
                                .online = link_.is_open(),
                                .dead = dead,
-                               .can_resurrect = dead && CanResurrect()};
+                               .can_resurrect = dead && CanResurrect(),
+                               .site = !web::SitePageAddress(web_origin_, {}).empty()};
 }
 
 void Game::ApplyCaptureGesture(const UiStage::Answers& answers, std::uint32_t now_ms) {

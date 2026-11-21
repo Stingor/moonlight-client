@@ -140,9 +140,9 @@ class Game : public Screen,
  public:
   // ⚠ LA COQUILLE DOIT ÊTRE OUVERTE : la partie prend l'adresse de ce qu'elle
   // contient, et un `ClientShell` dont `Open` n'a pas réussi n'a ni fenêtre, ni
-  // archives, ni réglages à donner.
+  // archives, ni réglages à donner. `web_origin` : voir `GameFoundation`.
   Game(ClientShell& shell, ro::net::Connection link, ro::sim::World world,
-       const ro::net::ZoneTicket& ticket);
+       const ro::net::ZoneTicket& ticket, std::string web_origin);
 
   Game(const Game&) = delete;
   Game& operator=(const Game&) = delete;

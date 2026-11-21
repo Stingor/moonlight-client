@@ -93,6 +93,21 @@ namespace {
   if (SkinButton(core::Tr("Mini-jeux"), art, size)) {
     chosen = GameMenuChoice::kMinigames;
   }
+  // LES PAGES DU SITE, après tout ce qui se joue dans le client : elles ouvrent
+  // le navigateur, et l'ordre le dit.
+  if (facts.site) {
+    if (SkinButton(core::Tr("Règlement du serveur"), art, size)) {
+      chosen = GameMenuChoice::kServerRules;
+    }
+    if (SkinButton(core::Tr("Mon avatar Discord"), art, size)) {
+      chosen = GameMenuChoice::kCharacterAvatars;
+    }
+    if (ImGui::IsItemHovered()) {
+      SkinTooltip(
+          core::Tr("Le site fabrique l'image de ton personnage à la bonne taille pour "
+                   "Discord et pour le forum."));
+    }
+  }
   // L'ÉTABLI DU STAFF, et il n'apparaît que pour qui y a droit. ⚠ ABSENT PLUTÔT
   // QUE GRISÉ, à rebours du reste de ce client : un bouton grisé annonce à tout
   // le monde une fenêtre qu'il ne verra jamais, et invite à chercher comment

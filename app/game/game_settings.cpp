@@ -420,6 +420,9 @@ void GameSettings::Apply(const UiStage::Answers& answers, const OptionTargets& t
     case ro::ui::GameMenuChoice::kRespawn:
     case ro::ui::GameMenuChoice::kResurrect:
     case ro::ui::GameMenuChoice::kCharacterSelect:
+    // Les pages du site aussi : c'est la boucle qui connaît le site du serveur.
+    case ro::ui::GameMenuChoice::kServerRules:
+    case ro::ui::GameMenuChoice::kCharacterAvatars:
       windows.menu->open = false;
       break;
     case ro::ui::GameMenuChoice::kQuit:

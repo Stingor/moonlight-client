@@ -15,8 +15,11 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+using moonclient::web::kAvatarPagePath;
 using moonclient::web::kDiscordPollFloorMs;
+using moonclient::web::kRulesPagePath;
 using moonclient::web::kWebTicketLifeMs;
+using moonclient::web::SitePageAddress;
 using moonclient::web::WebLogin;
 using moonclient::web::WebReply;
 using moonclient::web::WebRequest;
@@ -414,4 +417,20 @@ TEST_CASE("Login web : changer de site abandonne le parcours et vise la nouvelle
   CHECK(login.stage() == WebStage::kIdle);
   CHECK(login.accounts().empty());
   CHECK_FALSE(wire.busy());
+}
+
+TEST_CASE("Pages du site : l'adresse se compose sur l'origine du serveur choisi",
+          "[app][weblogin]") {
+  CHECK(SitePageAddress("https://site.moonlight-destiny.fr", kRulesPagePath) ==
+        "https://site.moonlight-destiny.fr/reglement");
+  CHECK(SitePageAddress("https://essai.local:8443", kAvatarPagePath) ==
+        "https://essai.local:8443/compte/avatar");
+}
+
+TEST_CASE("Pages du site : une origine qui n'est pas en https n'ouvre rien", "[app][weblogin]") {
+  // 🔴 Ce qui se tend au système ouvre un PROGRAMME : ni chemin local, ni clair.
+  CHECK(SitePageAddress("", kRulesPagePath).empty());
+  CHECK(SitePageAddress("https://", kRulesPagePath).empty());
+  CHECK(SitePageAddress("http://site.moonlight-destiny.fr", kRulesPagePath).empty());
+  CHECK(SitePageAddress("file:///C:/Windows", kRulesPagePath).empty());
 }

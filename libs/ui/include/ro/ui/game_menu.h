@@ -46,6 +46,12 @@ enum class GameMenuChoice : std::uint8_t {
   kMusicPlayer,
   // LA SALLE DES MINI-JEUX. ⚠ UN AJOUT DE CE CLIENT : voir `minigames_window.h`.
   kMinigames,
+  // DEUX PAGES DU SITE, ouvertes dans le navigateur : le règlement du serveur,
+  // et la page qui fabrique les avatars du personnage (Discord, forum). ⚠ LE
+  // MENU N'EN SAIT QUE LE CHOIX : l'adresse se compose dans la boucle, sur le
+  // site du serveur choisi.
+  kServerRules,
+  kCharacterAvatars,
   // L'établi du staff. ⚠ Ce bouton n'apparaît que pour qui y a droit : voir
   // `staff_tools.h`, qui dit d'où vient ce droit et pourquoi il ne se mémorise
   // pas.
@@ -95,6 +101,9 @@ struct GameMenuFacts {
   bool dead = false;
   // Peut-il se relever sur place ?
   bool can_resurrect = false;
+  // Le serveur choisi a-t-il un site connu ? ⚠ SANS LUI, LES PAGES DU SITE
+  // DISPARAISSENT du menu : un bouton qui n'ouvre rien se prend pour une panne.
+  bool site = false;
 };
 
 inline constexpr const char* kGameMenuTitle = core::TrText("Options du jeu");

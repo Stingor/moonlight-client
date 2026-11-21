@@ -24828,3 +24828,12 @@ tr: Notify when an update is available
 
 fr: Quand le serveur publie une nouvelle version pendant que l'on joue, une ligne le dit dans le chat et le titre de la fenêtre le rappelle. Elle s'installe au lancement suivant.
 tr: When the server publishes a new version while you play, a chat line says so and the window title keeps reminding you. It is installed at the next launch.
+
+fr: Règlement du serveur
+tr: Server rules
+
+fr: Mon avatar Discord
+tr: My Discord avatar
+
+fr: Le site fabrique l'image de ton personnage à la bonne taille pour Discord et pour le forum.
+tr: The website makes a picture of your character at the right size for Discord and the forum.

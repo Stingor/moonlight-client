@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "ro/audio/audio_engine.h"
@@ -53,7 +54,7 @@ namespace moonclient {
 class GameFoundation {
  protected:
   GameFoundation(ClientShell& shell, ro::net::Connection link, ro::sim::World world,
-                 const ro::net::ZoneTicket& ticket);
+                 const ro::net::ZoneTicket& ticket, std::string web_origin);
 
   // ── CE QUE LA COQUILLE POSSÈDE, ET QUE LA PARTIE NE FAIT QUE TENIR ─────────
   //
@@ -97,6 +98,9 @@ class GameFoundation {
   // DE QUOI RENTRER SUR UN AUTRE SERVEUR DE ZONE, et l'entrée en cours quand
   // le serveur en a désigné un. Voir `ro::net::ServerMoveOf`.
   ro::net::ZoneTicket ticket_;
+  // LE SITE DU SERVEUR CHOISI AU SALON (`https://hôte`), vide s'il n'en a pas.
+  // Les pages du site que le menu d'Échap ouvre se composent dessus.
+  std::string web_origin_;
   // ── LE MODE CIBLAGE ────────────────────────────────────────────────────────
   // Voir `world/targeting.h`. Ses réglages vivent dans les options ; la vue du
   // HUD et la flèche se recomposent à chaque image.

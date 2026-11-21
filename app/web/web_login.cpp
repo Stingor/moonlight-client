@@ -324,4 +324,12 @@ void WebLogin::Advance(std::uint32_t now_ms) {
   }
 }
 
+std::string SitePageAddress(std::string_view origin, std::string_view path) {
+  constexpr std::string_view kSecureScheme = "https://";
+  if (!origin.starts_with(kSecureScheme) || origin.size() == kSecureScheme.size()) {
+    return {};
+  }
+  return std::string(origin) + std::string(path);
+}
+
 }  // namespace moonclient::web

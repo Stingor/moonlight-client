@@ -27,6 +27,23 @@ inline constexpr std::string_view kWebLoginPath = "/api/game_login.php";
 // session du site ni de raison de l'avoir.
 inline constexpr std::string_view kMergePagePath = "/compte/rapatriement";
 
+// LES PAGES DU SITE QUE LE MENU D'ÉCHAP OUVRE DANS LE NAVIGATEUR, comme la page
+// de fusion : le règlement du serveur, que le site lit en direct dans le sujet
+// du forum édité par le staff, et la page qui fabrique les avatars du
+// personnage, pour Discord et pour le forum.
+//
+// ⚠ LE CLIENT N'EN GARDE AUCUNE COPIE : un texte recopié ici vieillirait au
+// premier sujet modifié, sans que rien ne le dise.
+inline constexpr std::string_view kRulesPagePath = "/reglement";
+inline constexpr std::string_view kAvatarPagePath = "/compte/avatar";
+
+// L'ADRESSE D'UNE PAGE DU SITE, composée sur l'origine du serveur choisi.
+//
+// 🔴 VIDE QUAND L'ORIGINE N'EST PAS EN HTTPS, et l'appelant n'ouvre alors rien :
+// ce qui se tend au système ouvre un PROGRAMME, et une origine vide ou abîmée
+// ne doit pas devenir un chemin local.
+[[nodiscard]] std::string SitePageAddress(std::string_view origin, std::string_view path);
+
 // COMBIEN DE TEMPS LE JETON DU SITE VIT, en millisecondes.
 //
 // 🔴 DEUX MINUTES, ET C'EST COURT POUR UN HUMAIN. `GAME_LOGIN_TICKET_TTL` vaut

@@ -126,11 +126,12 @@ int ReportError(const ro::core::Error& error) {
 // `back_to_characters` dit en sortant si le joueur a demandé, par le menu
 // d'Échap, à revenir à la sélection du personnage, et si le serveur l'a
 // accordé. `link_lost` porte le motif quand la partie s'est arrêtée sur une
-// liaison perdue dont le joueur a pris acte, et reste vide sinon.
+// liaison perdue dont le joueur a pris acte, et reste vide sinon. `web_origin` :
+// le site du serveur choisi, vide s'il n'en a pas.
 int Play(moonclient::ClientShell& shell, const std::string& map_name, ro::net::Connection link,
-         ro::sim::World world, const ro::net::ZoneTicket& ticket, bool& back_to_characters,
-         std::string& link_lost) {
-  moonclient::Game game(shell, std::move(link), std::move(world), ticket);
+         ro::sim::World world, const ro::net::ZoneTicket& ticket, std::string web_origin,
+         bool& back_to_characters, std::string& link_lost) {
+  moonclient::Game game(shell, std::move(link), std::move(world), ticket, std::move(web_origin));
   if (auto opened = game.Open(map_name); !opened) {
     return ReportError(opened.error());
   }
@@ -180,8 +181,9 @@ int Connect(moonclient::ClientShell& shell, moonclient::ServerOffer servers) {
     // Le serveur que le joueur a choisi : c'est lui que l'écran rouvre.
     servers = lobby.servers();
     bool back_to_characters = false;
-    const int played = Play(shell, lobby.map_name(), lobby.TakeLink(), lobby.TakeWorld(),
-                            lobby.ticket(), back_to_characters, link_lost);
+    const int played =
+        Play(shell, lobby.map_name(), lobby.TakeLink(), lobby.TakeWorld(), lobby.ticket(),
+             servers.current().web_origin, back_to_characters, link_lost);
     if (played == 0 && !link_lost.empty()) {
       comeback.reset();
       continue;
