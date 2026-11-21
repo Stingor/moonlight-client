@@ -2216,7 +2216,7 @@ monsters: {
   3817: ["DALCOM", "Dalcom", 100, 3, 5, 1, 1, 1],
   3896: ["G_ILL_ASSULTER", "Ominous Assaulter", 160, 6, 4, 2, 0, 0],
   3971: ["SKELION", "Skelion", 200, 6, 0, 4, 1, 2],
-  3995: ["BOURGEON_DMG_DUMMY", "Damage Dummy", 1, 0, 0, 1, 1, 0],
+  3995: ["MOONCLIENT_DMG_DUMMY", "Damage Dummy", 1, 0, 0, 1, 1, 0],
   20112: ["MD_MANHOLE", "Second Phase Trap", 1, 0, 0, 1, 0, 0],
   20255: ["ILL_TEDDY_BEAR_R", "Red Teddy Bear", 155, 0, 3, 1, 0, 0],
   20256: ["ILL_TEDDY_BEAR_Y", "Yellow Teddy Bear", 155, 0, 4, 1, 0, 0],

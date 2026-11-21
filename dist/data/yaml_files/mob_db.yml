@@ -70735,7 +70735,7 @@ Body:
     Class: Boss
     Modes: {Mvp: true}
   - Id: 3995
-    AegisName: BOURGEON_DMG_DUMMY
+    AegisName: MOONCLIENT_DMG_DUMMY
     Name: Damage Dummy
     Hp: 100000
     AttackRange: 1
