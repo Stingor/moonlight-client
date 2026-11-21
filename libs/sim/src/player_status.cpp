@@ -125,6 +125,70 @@ ParameterOutcome ApplyParameter(PlayerStatus& status, std::uint16_t parameter, s
       status.amotion = value;
       return ParameterOutcome::kStored;
 
+    case ServerParameter::kPow:
+      status.pow = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kSta:
+      status.sta = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kWis:
+      status.wis = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kSpl:
+      status.spl = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kCon:
+      status.con = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kCrt:
+      status.crt = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kUPow:
+      status.pow_cost = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kUSta:
+      status.sta_cost = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kUWis:
+      status.wis_cost = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kUSpl:
+      status.spl_cost = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kUCon:
+      status.con_cost = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kUCrt:
+      status.crt_cost = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kTraitPoint:
+      status.trait_point = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kPatk:
+      status.patk = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kSmatk:
+      status.smatk = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kRes:
+      status.res = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kMres:
+      status.mres = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kHplus:
+      status.hplus = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kCrate:
+      status.crate = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kAp:
+      status.ap = value;
+      return ParameterOutcome::kStored;
+    case ServerParameter::kMaxAp:
+      status.max_ap = value;
+      return ParameterOutcome::kStored;
+
     // LA VIE ET LA VITESSE PASSENT AILLEURS : elles vivent sur l'acteur, parce
     // que tout le monde en a. `World::SetPlayerParameter` les intercepte avant
     // d'arriver ici ; si elles y arrivent quand même, c'est qu'on est entré par
@@ -172,6 +236,24 @@ bool ApplyAttributeBonus(PlayerStatus& status, std::uint16_t parameter, std::int
       return true;
     case ServerParameter::kLuk:
       status.luk_bonus = bonus;
+      return true;
+    case ServerParameter::kPow:
+      status.pow_bonus = bonus;
+      return true;
+    case ServerParameter::kSta:
+      status.sta_bonus = bonus;
+      return true;
+    case ServerParameter::kWis:
+      status.wis_bonus = bonus;
+      return true;
+    case ServerParameter::kSpl:
+      status.spl_bonus = bonus;
+      return true;
+    case ServerParameter::kCon:
+      status.con_bonus = bonus;
+      return true;
+    case ServerParameter::kCrt:
+      status.crt_bonus = bonus;
       return true;
     default:
       return false;

@@ -254,3 +254,45 @@ TEST_CASE("des points de skill se placent dès qu'il en reste un", "[sim][status
   status.skill_point = 1;
   CHECK(SkillPointsSpendable(status));
 }
+
+TEST_CASE("les traits des quatrièmes classes se rangent sous leurs numéros", "[sim][fiche]") {
+  // Les trois paquets qui portent les six premières portent aussi les traits :
+  // la valeur et son bonus, le coût du point suivant, et le reste un à un.
+  constexpr std::uint32_t kSelf = 2000000;
+  ro::sim::World world = WorldWithPlayer(kSelf);
+
+  REQUIRE(world.SetPlayerAttribute(Number(ServerParameter::kPow), 30, 5));
+  REQUIRE(world.SetPlayerAttribute(Number(ServerParameter::kCrt), 12, 0));
+  CHECK(world.player_status().pow == 30);
+  CHECK(world.player_status().pow_bonus == 5);
+  CHECK(world.player_status().crt == 12);
+  CHECK(world.player_status().crt_bonus == 0);
+
+  const std::array<std::pair<ServerParameter, std::int64_t>, 9> sheet = {{
+      {ServerParameter::kUPow, 2},
+      {ServerParameter::kUCrt, 3},
+      {ServerParameter::kTraitPoint, 41},
+      {ServerParameter::kPatk, 18},
+      {ServerParameter::kSmatk, 21},
+      {ServerParameter::kRes, 55},
+      {ServerParameter::kCrate, 7},
+      {ServerParameter::kAp, 60},
+      {ServerParameter::kMaxAp, 200},
+  }};
+  for (const auto& [parameter, value] : sheet) {
+    CHECK(world.SetPlayerParameter(Number(parameter), value) == ParameterOutcome::kStored);
+  }
+  const PlayerStatus& status = world.player_status();
+  CHECK(status.pow_cost == 2);
+  CHECK(status.crt_cost == 3);
+  CHECK(status.trait_point == 41);
+  CHECK(status.patk == 18);
+  CHECK(status.smatk == 21);
+  CHECK(status.res == 55);
+  CHECK(status.crate == 7);
+  CHECK(status.ap == 60);
+  CHECK(status.max_ap == 200);
+  // Les voisines non dites restent inconnues, pas nulles.
+  CHECK(status.mres == ro::sim::kUnknownStat);
+  CHECK(status.sta == ro::sim::kUnknownStat);
+}

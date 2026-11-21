@@ -108,6 +108,45 @@ struct PlayerStatus {
   std::int64_t dex_cost = kUnknownStat;
   std::int64_t luk_cost = kUnknownStat;
 
+  // LES SIX CARACTÉRISTIQUES DE TRAIT des quatrièmes classes, leur bonus et
+  // le coût de leur point suivant, rangés comme les six premières. Les points
+  // qui les paient sont à part : `trait_point`, et non `status_point`.
+  std::int64_t pow = kUnknownStat;
+  std::int64_t sta = kUnknownStat;
+  std::int64_t wis = kUnknownStat;
+  std::int64_t spl = kUnknownStat;
+  std::int64_t con = kUnknownStat;
+  std::int64_t crt = kUnknownStat;
+
+  std::int64_t pow_bonus = kUnknownStat;
+  std::int64_t sta_bonus = kUnknownStat;
+  std::int64_t wis_bonus = kUnknownStat;
+  std::int64_t spl_bonus = kUnknownStat;
+  std::int64_t con_bonus = kUnknownStat;
+  std::int64_t crt_bonus = kUnknownStat;
+
+  std::int64_t pow_cost = kUnknownStat;
+  std::int64_t sta_cost = kUnknownStat;
+  std::int64_t wis_cost = kUnknownStat;
+  std::int64_t spl_cost = kUnknownStat;
+  std::int64_t con_cost = kUnknownStat;
+  std::int64_t crt_cost = kUnknownStat;
+
+  std::int64_t trait_point = kUnknownStat;  // SP_TRAITPOINT
+
+  // Ce que les traits donnent, calculé par le serveur comme les valeurs
+  // dérivées du combat ci-dessous, et rangé tel qu'il l'envoie.
+  std::int64_t patk = kUnknownStat;   // SP_PATK
+  std::int64_t smatk = kUnknownStat;  // SP_SMATK
+  std::int64_t res = kUnknownStat;    // SP_RES
+  std::int64_t mres = kUnknownStat;   // SP_MRES
+  std::int64_t hplus = kUnknownStat;  // SP_HPLUS
+  std::int64_t crate = kUnknownStat;  // SP_CRATE
+
+  // Les points d'ACTION et leur maximum. SP_AP, SP_MAXAP.
+  std::int64_t ap = kUnknownStat;
+  std::int64_t max_ap = kUnknownStat;
+
   // La portée d'attaque, en cases : `ZC_ATTACK_RANGE`, champ `currentAttRange`.
   std::int64_t attack_range = kUnknownStat;
 
@@ -220,6 +259,32 @@ enum class ServerParameter : std::uint16_t {
   kCritical = 52,     // SP_CRITICAL
   kAspd = 53,         // SP_ASPD
   kJobLevel = 55,     // SP_JOBLEVEL
+
+  // LES QUATRIÈMES CLASSES. Le serveur les numérote à part, loin des six
+  // premières, et les annonce par les mêmes trois paquets : la valeur et son
+  // bonus par `ZC_COUPLESTATUS`, le coût du point suivant par
+  // `ZC_STATUS_CHANGE`, tout le reste par `ZC_PAR_CHANGE`.
+  kPow = 219,         // SP_POW
+  kSta = 220,         // SP_STA
+  kWis = 221,         // SP_WIS
+  kSpl = 222,         // SP_SPL
+  kCon = 223,         // SP_CON
+  kCrt = 224,         // SP_CRT
+  kPatk = 225,        // SP_PATK
+  kSmatk = 226,       // SP_SMATK
+  kRes = 227,         // SP_RES
+  kMres = 228,        // SP_MRES
+  kHplus = 229,       // SP_HPLUS
+  kCrate = 230,       // SP_CRATE
+  kTraitPoint = 231,  // SP_TRAITPOINT
+  kAp = 232,          // SP_AP
+  kMaxAp = 233,       // SP_MAXAP
+  kUPow = 247,        // SP_UPOW
+  kUSta = 248,        // SP_USTA
+  kUWis = 249,        // SP_UWIS
+  kUSpl = 250,        // SP_USPL
+  kUCon = 251,        // SP_UCON
+  kUCrt = 252,        // SP_UCRT
 };
 
 // CE QU'UN PARAMÈTRE EST DEVENU, et pourquoi il y a trois cas et non deux.
