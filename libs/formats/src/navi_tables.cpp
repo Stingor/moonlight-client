@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_set>
 #include <utility>
+#include <vector>
 
 #include "ro/core/ascii.h"
 
@@ -296,6 +298,31 @@ template <typename ReadEntry>
   return true;
 }
 
+[[nodiscard]] bool ReadScroll(Cursor& cursor, const NaviData& data,
+                              std::vector<NaviScroll>& scrolls,
+                              std::unordered_set<std::uint32_t>& seen) {
+  const auto id = EntryId(cursor, seen);
+  if (!id || *id == 0) return false;
+  std::optional<std::string> name;
+  std::optional<NaviMapIndex> to;
+  std::optional<std::int16_t> to_x;
+  std::optional<std::int16_t> to_y;
+  const bool read = ForEachField(cursor, [&](std::string_view key) {
+    if (key == "name") return Once(name, cursor.Quoted());
+    if (key == "to") return Once(to, MapOf(cursor, data));
+    if (key == "to_x") return Once(to_x, Narrow<std::int16_t>(cursor.Integer()));
+    if (key == "to_y") return Once(to_y, Narrow<std::int16_t>(cursor.Integer()));
+    return false;
+  });
+  if (!read || !name || !to || !to_x || !to_y) return false;
+  scrolls.push_back({.item_id = *id,
+                     .name = std::move(*name),
+                     .dest_map = *to,
+                     .dest_cell_x = *to_x,
+                     .dest_cell_y = *to_y});
+  return true;
+}
+
 }  // namespace
 
 // ── Statistiques empaquetées ─────────────────────────────────────────────────
@@ -355,6 +382,25 @@ core::Result<NaviData> ReadNaviTable(std::span<const std::uint8_t> bytes) {
   if (!cursor.AtEnd()) return std::unexpected(cursor.Refused("texte après la dernière section"));
   data.BuildIndexes();
   return data;
+}
+
+core::Result<void> ReadNaviScrollTable(std::span<const std::uint8_t> bytes, NaviData& data) {
+  Cursor cursor(bytes);
+  const auto version_key = FieldKey(cursor);
+  const auto version = cursor.Integer();
+  if (version_key != "version" || version != kSchemaVersion)
+    return std::unexpected(
+        cursor.Refused("version " + std::to_string(kSchemaVersion) + " attendue"));
+  std::vector<NaviScroll> scrolls;
+  std::unordered_set<std::uint32_t> seen;
+  if (auto read =
+          ReadSection(cursor, "scrolls", [&] { return ReadScroll(cursor, data, scrolls, seen); });
+      !read)
+    return std::unexpected(read.error());
+  if (!cursor.AtEnd()) return std::unexpected(cursor.Refused("texte après la dernière section"));
+  data.scrolls.insert(data.scrolls.end(), std::make_move_iterator(scrolls.begin()),
+                      std::make_move_iterator(scrolls.end()));
+  return {};
 }
 
 // ── Index ────────────────────────────────────────────────────────────────────

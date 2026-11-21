@@ -1,6 +1,7 @@
 #include "ro/sim/navi_guide.h"
 
 #include <array>
+#include <cstdint>
 #include <memory>
 #include <string_view>
 
@@ -249,4 +250,55 @@ TEST_CASE("Guidage : entrer ailleurs que prévu relance l'itinéraire", "[sim][n
   guide.Update("town", &town, At(2, 1));
   CHECK(guide.status() == NaviGuideStatus::kGuiding);
   CHECK(guide.steps().size() == 1);
+}
+
+namespace {
+
+constexpr std::uint16_t kIsle = 2;
+constexpr std::uint32_t kIsleWing = 14000;
+
+// Les deux cartes, et une île que seul un parchemin joint.
+std::shared_ptr<const NaviData> WithIsle() {
+  auto data = std::make_shared<NaviData>(*TwoMaps());
+  data->maps.push_back(NaviMap{"isle", "Isle", 5001, 10, 3});
+  data->scrolls.push_back({.item_id = kIsleWing,
+                           .name = "Isle Wing",
+                           .dest_map = kIsle,
+                           .dest_cell_x = 5,
+                           .dest_cell_y = 1});
+  data->BuildIndexes();
+  return data;
+}
+
+}  // namespace
+
+TEST_CASE("Guidage : un parchemin du sac s'emploie sur place, et le guidage le suit",
+          "[sim][navi_guide]") {
+  const WalkMap town = Open();
+  const WalkMap isle = Open();
+  NaviGuide guide;
+  guide.SetData(WithIsle());
+  NaviGuideRequest request;
+  request.map_name = "isle";
+
+  // Sans l'objet dans le sac, l'île ne se joint pas.
+  guide.SetBag([](std::uint32_t) { return false; });
+  guide.Request(request);
+  guide.Update("town", &town, At(1, 1));
+  CHECK(guide.status() == NaviGuideStatus::kNoRoute);
+
+  guide.SetBag([](std::uint32_t item_id) { return item_id == kIsleWing; });
+  guide.Request(request);
+  guide.Update("town", &town, At(1, 1));
+  REQUIRE(guide.status() == NaviGuideStatus::kGuiding);
+  REQUIRE(guide.steps().size() == 1);
+  CHECK(guide.steps()[0].scroll_item_id == kIsleWing);
+  CHECK(guide.steps()[0].link_kind == ro::formats::navi_link_kind::kScroll);
+  // Rien à marcher : ni cible, ni trace.
+  CHECK_FALSE(guide.local_target().has_value());
+  CHECK(guide.path_cells().empty());
+
+  guide.Update("isle", &isle, At(5, 1));
+  CHECK(guide.current_step() == 1);
+  CHECK(guide.status() == NaviGuideStatus::kArrived);
 }

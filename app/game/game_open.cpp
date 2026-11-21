@@ -628,6 +628,9 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   // en arrière-plan.
   navi_.Open(shell_.client_root(), shell_.mount_options());
   navi_.UseArchive(vfs_);
+  // Un parchemin n'entre dans un itinéraire que s'il est dans le sac.
+  navi_.guide.SetBag(
+      [this](std::uint32_t item_id) { return world_.inventory().AmountOf(item_id) > 0; });
   if (pieces_.wardrobe->has_value()) navi_.preview_sprite.emplace(**pieces_.wardrobe, vfs_);
   // L'ATLAS DES RECETTES : son livre se lit ici, une fois par partie, et sa
   // page de réglages dit ce qu'il contient — ou qu'il manque.

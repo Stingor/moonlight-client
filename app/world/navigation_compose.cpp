@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "ro/core/i18n.h"
+#include "ro/sim/navi_route.h"
 #include "ro/sim/walk_path.h"
 
 namespace moonclient {
@@ -215,8 +216,14 @@ const ro::ui::NavigationView& NavigationComposer::Compose(const NavigationSource
     for (const ro::sim::NaviGuideStep& step : guide_steps) {
       const ro::formats::NaviLink* link = data.FindLink(step.link_id);
       std::string passage;
-      if (link != nullptr && link->sprite_class != ro::formats::kNaviWarpPortalSprite &&
-          !link->name.empty()) {
+      if (const ro::formats::NaviScroll* scroll =
+              ro::sim::FindNaviScroll(data, step.scroll_item_id);
+          scroll != nullptr) {
+        passage = ro::core::Tr("Utiliser");
+        passage += ' ';
+        passage += scroll->name;
+      } else if (link != nullptr && link->sprite_class != ro::formats::kNaviWarpPortalSprite &&
+                 !link->name.empty()) {
         passage = ro::core::Tr("Parler à");
         passage += ' ';
         passage += link->name;

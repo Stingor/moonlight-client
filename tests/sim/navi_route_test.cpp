@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -210,4 +211,71 @@ TEST_CASE("Itinéraire : un départ injoignable n'est pas une route", "[sim][nav
   CHECK_FALSE(
       PlanNaviRoute(data, NaviStart{kTown, 0, 0}, MapGoal(kDungeon), NaviRouteOptions{}, walled)
           .has_value());
+}
+
+namespace {
+
+constexpr std::uint32_t kIslandWing = 14000;
+constexpr std::uint32_t kFieldWing = 14001;
+
+// Le monde, et deux parchemins : l'un mène sur l'île, l'autre au pied du
+// portail du donjon.
+NaviData WorldWithScrolls() {
+  NaviData data = World();
+  data.scrolls.push_back({.item_id = kIslandWing,
+                          .name = "Island Wing",
+                          .dest_map = kIsland,
+                          .dest_cell_x = 30,
+                          .dest_cell_y = 30});
+  data.scrolls.push_back({.item_id = kFieldWing,
+                          .name = "Field Wing",
+                          .dest_map = kField,
+                          .dest_cell_x = 88,
+                          .dest_cell_y = 50});
+  return data;
+}
+
+NaviRouteOptions WalkingWith(std::vector<std::uint32_t> bag) {
+  NaviRouteOptions options;
+  options.allow_transport_services = false;
+  options.scroll_items_in_bag = std::move(bag);
+  return options;
+}
+
+}  // namespace
+
+TEST_CASE("Itinéraire : un parchemin du sac mène là où rien d'autre ne mène", "[sim][navi]") {
+  const NaviData data = WorldWithScrolls();
+  const NaviStart start{kTown, 50, 50};
+  // L'île ne se joint que par le service : refusé, seul le parchemin y mène.
+  const auto route = PlanNaviRoute(data, start, MapGoal(kIsland), WalkingWith({kIslandWing}));
+  REQUIRE(route.has_value());
+  CHECK(route->scroll_item_id == kIslandWing);
+  CHECK(route->link_ids.empty());
+  CHECK(route->total_cost == ro::sim::kScrollHopCost);
+
+  // Hors du sac, ou refusé, le parchemin ne sert pas.
+  CHECK_FALSE(PlanNaviRoute(data, start, MapGoal(kIsland), WalkingWith({})).has_value());
+  NaviRouteOptions refused = WalkingWith({kIslandWing});
+  refused.allow_scrolls = false;
+  CHECK_FALSE(PlanNaviRoute(data, start, MapGoal(kIsland), refused).has_value());
+}
+
+TEST_CASE("Itinéraire : après un parchemin, les liaisons de sa carte d'arrivée", "[sim][navi]") {
+  const NaviData data = WorldWithScrolls();
+  // Loin du portail du champ : le parchemin dépose au pied du portail du donjon.
+  const NaviStart start{kTown, 0, 0};
+  const auto route = PlanNaviRoute(data, start, MapGoal(kDungeon), WalkingWith({kFieldWing}));
+  REQUIRE(route.has_value());
+  CHECK(route->scroll_item_id == kFieldWing);
+  REQUIRE(route->link_ids.size() == 1);
+  CHECK(route->link_ids[0] == 1002);
+  // Sans relevé de la marche, elle se lit à vol d'oiseau depuis l'arrivée.
+  CHECK(route->total_cost == ro::sim::kScrollHopCost + OctileCost(88, 50, 90, 50) + kPortalHopCost);
+
+  // Une marche plus courte que le forfait du parchemin ne le dépense pas.
+  const auto near =
+      PlanNaviRoute(data, NaviStart{kTown, 88, 50}, MapGoal(kDungeon), WalkingWith({kFieldWing}));
+  REQUIRE(near.has_value());
+  CHECK(near->scroll_item_id == 0);
 }

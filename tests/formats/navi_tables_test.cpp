@@ -157,3 +157,49 @@ TEST_CASE("Table de navigation : un écart refuse le fichier, en nommant la lign
   CHECK_FALSE(ReadNaviTable(Bytes(std::string(kTable) + "extra: {}\n")));
   CHECK_FALSE(ReadNaviTable(Bytes(With("\\\"Dealer\\\"", "\\nDealer"))));
 }
+
+namespace {
+
+// Une table de parchemins telle que `navi_scrolls.py` l'écrit.
+constexpr std::string_view kScrolls =
+    "# en-tête\n"
+    "version: 1\n"
+    "scrolls: {\n"
+    "  22847: {name: \"Prontera Medal\", to: \"ALBERTA\", to_x: 159, to_y: 192},\n"
+    "  100900: {name: \"Wing\", to: \"1@tower\", to_x: 7, to_y: 8},\n"
+    "}\n";
+
+constexpr std::uint32_t kMedalId = 22847;
+constexpr std::int16_t kMedalCellX = 159;
+
+}  // namespace
+
+TEST_CASE("Table de navigation : les parchemins s'ajoutent au graphe", "[formats][navi]") {
+  auto data = ReadNaviTable(Bytes(kTable));
+  REQUIRE(data);
+  REQUIRE(ro::formats::ReadNaviScrollTable(Bytes(kScrolls), *data));
+  REQUIRE(data->scrolls.size() == 2);
+  CHECK(data->scrolls[0].item_id == kMedalId);
+  CHECK(data->scrolls[0].name == "Prontera Medal");
+  CHECK(data->scrolls[0].dest_map == data->FindMap("alberta"));
+  CHECK(data->scrolls[0].dest_cell_x == kMedalCellX);
+}
+
+TEST_CASE("Table de navigation : un parchemin illisible refuse la table et ne touche à rien",
+          "[formats][navi]") {
+  auto data = ReadNaviTable(Bytes(kTable));
+  REQUIRE(data);
+  const auto with = [](std::string_view from, std::string_view to) {
+    std::string text(kScrolls);
+    text.replace(text.find(from), from.size(), to);
+    return text;
+  };
+  // Une carte inconnue du graphe, un champ manquant, un objet nul, deux fois le
+  // même objet, une version inconnue.
+  CHECK_FALSE(ro::formats::ReadNaviScrollTable(Bytes(with("\"ALBERTA\"", "\"payon\"")), *data));
+  CHECK_FALSE(ro::formats::ReadNaviScrollTable(Bytes(with(", to_y: 192", "")), *data));
+  CHECK_FALSE(ro::formats::ReadNaviScrollTable(Bytes(with("22847:", "0:")), *data));
+  CHECK_FALSE(ro::formats::ReadNaviScrollTable(Bytes(with("100900:", "22847:")), *data));
+  CHECK_FALSE(ro::formats::ReadNaviScrollTable(Bytes(with("version: 1", "version: 2")), *data));
+  CHECK(data->scrolls.empty());
+}

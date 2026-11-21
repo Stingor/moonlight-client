@@ -64,10 +64,16 @@ std::uint32_t NaviHopCost(const NaviLink& link) noexcept {
   return link.kind == link_kind::kWarpPortal ? kPortalHopCost : kDialogHopCost;
 }
 
+const formats::NaviScroll* FindNaviScroll(const NaviData& data, std::uint32_t item_id) noexcept {
+  const auto found = std::ranges::find(data.scrolls, item_id, &formats::NaviScroll::item_id);
+  return found != data.scrolls.end() ? &*found : nullptr;
+}
+
 std::optional<NaviRoute> PlanNaviRoute(const NaviData& data, const NaviStart& start,
                                        const NaviGoal& wanted, const NaviRouteOptions& options,
                                        const NaviStartCost& start_cost,
-                                       const NaviGoalCost& goal_cost) {
+                                       const NaviGoalCost& goal_cost,
+                                       const NaviScrollCost& scroll_cost) {
   if (start.map >= data.maps.size()) return std::nullopt;
   const NaviGoal goal = Resolved(data, wanted);
   if (goal.map >= data.maps.size()) return std::nullopt;
@@ -85,11 +91,13 @@ std::optional<NaviRoute> PlanNaviRoute(const NaviData& data, const NaviStart& st
     return std::nullopt;
   };
 
-  // Les nœuds : une liaison par rang, et un nœud de plus pour l'ARRIVÉE. Le coût
-  // d'une liaison est celui d'être à son entrée, prêt à la franchir.
-  const std::uint32_t goal_node = static_cast<std::uint32_t>(data.links.size());
-  std::vector<std::uint32_t> cost(data.links.size() + 1, kUnreached);
-  std::vector<std::uint32_t> previous(data.links.size() + 1, kNoPrevious);
+  // Les nœuds : une liaison par rang, puis un parchemin par rang, et un nœud de
+  // plus pour l'ARRIVÉE. Le coût d'une liaison est celui d'être à son entrée,
+  // prêt à la franchir ; celui d'un parchemin, d'être prêt à l'employer.
+  const auto first_scroll_node = static_cast<std::uint32_t>(data.links.size());
+  const auto goal_node = static_cast<std::uint32_t>(data.links.size() + data.scrolls.size());
+  std::vector<std::uint32_t> cost(goal_node + 1, kUnreached);
+  std::vector<std::uint32_t> previous(goal_node + 1, kNoPrevious);
   using Entry = std::pair<std::uint32_t, std::uint32_t>;
   std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
 
@@ -114,12 +122,43 @@ std::optional<NaviRoute> PlanNaviRoute(const NaviData& data, const NaviStart& st
     if (const auto walk = walk_from_start(link.cell_x, link.cell_y))
       offer(slot, *walk, kNoPrevious);
   }
+  // Les parchemins du sac s'emploient là où l'on se tient : sans marche.
+  if (options.allow_scrolls) {
+    for (std::uint32_t rank = 0; rank < data.scrolls.size(); ++rank) {
+      if (std::ranges::find(options.scroll_items_in_bag, data.scrolls[rank].item_id) !=
+          options.scroll_items_in_bag.end())
+        offer(first_scroll_node + rank, 0, kNoPrevious);
+    }
+  }
 
   while (!open.empty()) {
     const auto [at_cost, node] = open.top();
     open.pop();
     if (at_cost != cost[node]) continue;
     if (node == goal_node) break;
+
+    if (node >= first_scroll_node) {
+      // L'ARRIVÉE D'UN PARCHEMIN se traite comme la sortie d'une liaison, sauf
+      // qu'aucune table ne dit la marche jusqu'aux liaisons suivantes.
+      const formats::NaviScroll& scroll = data.scrolls[node - first_scroll_node];
+      const std::uint32_t arrived = Saturating(at_cost, kScrollHopCost);
+      const NaviLink landing{.dest_map = scroll.dest_map,
+                             .dest_cell_x = scroll.dest_cell_x,
+                             .dest_cell_y = scroll.dest_cell_y};
+      if (scroll.dest_map == goal.map) {
+        if (const auto leg = leg_after(landing)) offer(goal_node, Saturating(arrived, *leg), node);
+      }
+      for (const std::uint32_t slot : data.LinksLeaving(scroll.dest_map)) {
+        const NaviLink& next = data.links[slot];
+        if (!NaviLinkAllowed(next, options)) continue;
+        const std::optional<std::uint32_t> walk =
+            scroll_cost ? scroll_cost(scroll, next)
+                        : std::optional<std::uint32_t>(OctileCost(
+                              scroll.dest_cell_x, scroll.dest_cell_y, next.cell_x, next.cell_y));
+        if (walk) offer(slot, Saturating(arrived, *walk), node);
+      }
+      continue;
+    }
 
     const NaviLink& link = data.links[node];
     const std::uint32_t arrived = Saturating(at_cost, NaviHopCost(link));
@@ -138,8 +177,13 @@ std::optional<NaviRoute> PlanNaviRoute(const NaviData& data, const NaviStart& st
   if (cost[goal_node] == kUnreached) return std::nullopt;
   NaviRoute route;
   route.total_cost = cost[goal_node];
-  for (std::uint32_t node = previous[goal_node]; node != kNoPrevious; node = previous[node])
+  for (std::uint32_t node = previous[goal_node]; node != kNoPrevious; node = previous[node]) {
+    if (node >= first_scroll_node) {
+      route.scroll_item_id = data.scrolls[node - first_scroll_node].item_id;
+      continue;
+    }
     route.link_ids.push_back(data.links[node].link_id);
+  }
   std::reverse(route.link_ids.begin(), route.link_ids.end());
   return route;
 }

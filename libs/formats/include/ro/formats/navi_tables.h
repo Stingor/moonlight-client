@@ -53,6 +53,9 @@ inline constexpr std::uint16_t kKafraDungeonWarp = 202;
 inline constexpr std::uint16_t kEventDungeonWarp = 203;
 inline constexpr std::uint16_t kTransportService = 204;
 inline constexpr std::uint16_t kAirport = 205;
+// ⚠ AUCUNE LIAISON DE LA TABLE N'EST DE CETTE NATURE : c'est celle de l'étape
+// d'un itinéraire qui emploie un parchemin (`NaviScroll`).
+inline constexpr std::uint16_t kScroll = 400;
 }  // namespace navi_link_kind
 
 // La nature d'une carte (`kind` d'une entrée de `maps`).
@@ -120,6 +123,20 @@ struct NaviLink {
   std::int16_t dest_cell_y = 0;
 };
 
+// UN PARCHEMIN : un objet qui, employé, téléporte toujours au même endroit.
+//
+// ⚠ CE N'EST PAS UNE LIAISON : il n'a pas d'entrée, il s'emploie là où l'on se
+// tient, et la table ne dit pas la marche depuis son arrivée — le guidage la
+// mesure sur la grille de la carte d'arrivée.
+struct NaviScroll {
+  std::uint32_t item_id = 0;
+  // Le nom que la base du serveur donne à l'objet, en anglais.
+  std::string name;
+  NaviMapIndex dest_map = kNoNaviMap;
+  std::int16_t dest_cell_x = 0;
+  std::int16_t dest_cell_y = 0;
+};
+
 // Une apparition de monstres. ⚠ ELLE N'A PAS DE POSITION : la table ne dit que
 // sur quelle carte, combien, et ce que vaut la bête.
 struct NaviSpawn {
@@ -169,6 +186,8 @@ class NaviData {
   std::vector<NaviNpc> npcs;
   std::vector<NaviLink> links;
   std::vector<NaviSpawn> spawns;
+  // Les parchemins de `navi_scrolls.yml`, vides sans elle.
+  std::vector<NaviScroll> scrolls;
 
   // Faux quand le script a dû REDRESSER les longueurs de marche d'une
   // génération qui n'en gardait que l'octet du bas : la génération est à refaire.
@@ -217,5 +236,11 @@ class NaviData {
 // Le texte de `navigation.yml`. Refuse le fichier entier au premier écart, en
 // nommant la ligne.
 [[nodiscard]] core::Result<NaviData> ReadNaviTable(std::span<const std::uint8_t> bytes);
+
+// Le texte de `navi_scrolls.yml`, ajouté aux parchemins de `data`, dont les
+// cartes doivent être lues. Refuse le fichier entier au premier écart — une
+// carte que le graphe ne connaît pas en est un — et laisse alors `data` intact.
+[[nodiscard]] core::Result<void> ReadNaviScrollTable(std::span<const std::uint8_t> bytes,
+                                                     NaviData& data);
 
 }  // namespace ro::formats

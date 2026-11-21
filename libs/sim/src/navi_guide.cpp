@@ -4,7 +4,9 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -149,6 +151,48 @@ void NaviGuide::Plan(formats::NaviMapIndex here, const WalkMap* walk, CellPositi
       return from_player.CostFrom(target->x, target->y);
     };
   }
+  // LES PARCHEMINS DU SAC, et la marche depuis l'arrivée de chacun jusqu'aux
+  // liaisons de sa carte, mesurée sur sa grille. ⚠ AVANT LA GRILLE DE LA
+  // DESTINATION : chaque grille demandée remplace la précédente.
+  NaviRouteOptions options = request_.options;
+  std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t> after_scroll;
+  std::set<std::uint32_t> measured_scrolls;
+  if (options.allow_scrolls && bag_holds_) {
+    for (const formats::NaviScroll& scroll : data_->scrolls) {
+      if (!bag_holds_(scroll.item_id)) continue;
+      options.scroll_items_in_bag.push_back(scroll.item_id);
+      const WalkMap* landing_walk = scroll.dest_map == here && walk != nullptr ? walk
+                                    : goal_terrain_ != nullptr
+                                        ? goal_terrain_->GridOf(data_->maps[scroll.dest_map].name)
+                                        : nullptr;
+      if (landing_walk == nullptr) continue;
+      const auto landing = Reachable(*landing_walk, scroll.dest_cell_x, scroll.dest_cell_y);
+      if (!landing) continue;
+      measured_scrolls.insert(scroll.item_id);
+      const std::array<CellPosition, 1> origin{*landing};
+      const WalkField from_landing = WalkField::Flood(*landing_walk, origin);
+      for (const std::uint32_t slot : data_->LinksLeaving(scroll.dest_map)) {
+        const formats::NaviLink& link = data_->links[slot];
+        const auto entry = Reachable(*landing_walk, link.cell_x, link.cell_y);
+        if (!entry) continue;
+        if (const auto walked = from_landing.CostFrom(entry->x, entry->y))
+          after_scroll.emplace(std::pair{scroll.item_id, link.link_id}, *walked);
+      }
+    }
+  }
+  // Sans grille, la marche se lit à vol d'oiseau ; avec, une liaison absente du
+  // relevé est injoignable.
+  const NaviScrollCost scroll_cost =
+      [&](const formats::NaviScroll& scroll,
+          const formats::NaviLink& link) -> std::optional<std::uint32_t> {
+    if (!measured_scrolls.contains(scroll.item_id)) {
+      return OctileCost(scroll.dest_cell_x, scroll.dest_cell_y, link.cell_x, link.cell_y);
+    }
+    const auto found = after_scroll.find({scroll.item_id, link.link_id});
+    if (found == after_scroll.end()) return std::nullopt;
+    return found->second;
+  };
+
   // L'arrivée se mesure sur la grille de la carte visée : une seule inondation
   // depuis la destination répond pour toutes les liaisons qui y entrent.
   WalkField toward_goal;
@@ -178,18 +222,30 @@ void NaviGuide::Plan(formats::NaviMapIndex here, const WalkMap* walk, CellPositi
   }
 
   const NaviStart start{here, player.x, player.y};
-  const auto route = PlanNaviRoute(*data_, start, goal, request_.options, start_cost, goal_cost);
+  const auto route =
+      PlanNaviRoute(*data_, start, goal, options, start_cost, goal_cost, scroll_cost);
   if (!route) {
     status_ = NaviGuideStatus::kNoRoute;
     return;
   }
 
   steps_.clear();
+  // LE PARCHEMIN, D'ABORD ET SUR PLACE : sa « sortie » est la case du joueur.
+  if (const formats::NaviScroll* scroll = FindNaviScroll(*data_, route->scroll_item_id)) {
+    steps_.push_back({.from_map = here,
+                      .to_map = scroll->dest_map,
+                      .exit_x = player.x,
+                      .exit_y = player.y,
+                      .link_kind = formats::navi_link_kind::kScroll,
+                      .arrival_x = scroll->dest_cell_x,
+                      .arrival_y = scroll->dest_cell_y,
+                      .scroll_item_id = scroll->item_id});
+  }
   for (const std::uint32_t link_id : route->link_ids) {
     const formats::NaviLink* link = data_->FindLink(link_id);
     if (link == nullptr) continue;
     steps_.push_back({link_id, link->map, link->dest_map, link->cell_x, link->cell_y, link->kind,
-                      link->dest_cell_x, link->dest_cell_y});
+                      link->dest_cell_x, link->dest_cell_y, /*scroll_item_id=*/0});
   }
   current_step_ = 0;
   estimated_cost_ = route->total_cost;
@@ -213,6 +269,8 @@ void NaviGuide::AimLocally(formats::NaviMapIndex here, const WalkMap* walk) {
   local_target_.reset();
 
   if (current_step_ < steps_.size()) {
+    // Un parchemin s'emploie sur place : il n'y a rien à marcher, rien à tracer.
+    if (steps_[current_step_].link_kind == formats::navi_link_kind::kScroll) return;
     local_target_ = Cell(steps_[current_step_].exit_x, steps_[current_step_].exit_y);
   } else if (request_.kind == NaviGoalKind::kNpc) {
     if (const formats::NaviNpc* npc = data_->FindNpc(request_.npc_id); npc != nullptr)

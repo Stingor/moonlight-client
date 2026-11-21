@@ -34,7 +34,15 @@ struct NaviRouteOptions {
   // partout — le seul moyen d'atteindre les lieux qu'aucun portail ne relie.
   bool allow_transport_services = true;
   bool allow_airport = true;
+  // Les parchemins de la table : seuls ceux dont l'objet est listé ci-dessous —
+  // ceux du sac, que le guidage relève à chaque calcul.
+  bool allow_scrolls = true;
+  std::vector<std::uint32_t> scroll_items_in_bag;
 };
+
+// Le forfait d'un parchemin, en unités de pas : un objet CONSOMMÉ ne se dépense
+// que pour épargner une vraie marche, une centaine de cases.
+inline constexpr std::uint32_t kScrollHopCost = 1000;
 
 // Le forfait d'un passage, en unités de pas (dix par case droite).
 //
@@ -80,9 +88,19 @@ using NaviStartCost = std::function<std::optional<std::uint32_t>(std::int32_t, s
 // un PNJ. N'est consultée que pour une case ou un PNJ.
 using NaviGoalCost = std::function<std::optional<std::uint32_t>(const formats::NaviLink&)>;
 
+// Ce que coûte, en unités de pas, la marche depuis l'ARRIVÉE d'un parchemin
+// jusqu'à l'entrée d'une liaison de la carte d'arrivée. Rien : injoignable.
+// Sans elle, la marche est estimée à vol d'oiseau.
+using NaviScrollCost = std::function<std::optional<std::uint32_t>(const formats::NaviScroll&,
+                                                                  const formats::NaviLink&)>;
+
 struct NaviRoute {
-  // Les liaisons à franchir, dans l'ordre. Vide quand la destination est sur la
-  // carte du joueur : il n'y a alors qu'à marcher.
+  // L'objet à employer d'abord, là où l'on se tient ; zéro : aucun. Un
+  // parchemin ne sert qu'au départ — employé plus loin, il aurait servi plus tôt.
+  std::uint32_t scroll_item_id = 0;
+  // Les liaisons à franchir, dans l'ordre, après le parchemin s'il y en a un.
+  // Vide quand la destination est sur la carte du joueur — ou à l'arrivée du
+  // parchemin : il n'y a alors qu'à marcher.
   std::vector<std::uint32_t> link_ids;
   // Le coût total estimé, en unités de pas, forfaits compris.
   std::uint32_t total_cost = 0;
@@ -93,7 +111,12 @@ struct NaviRoute {
                                                      const NaviStart& start, const NaviGoal& goal,
                                                      const NaviRouteOptions& options,
                                                      const NaviStartCost& start_cost = {},
-                                                     const NaviGoalCost& goal_cost = {});
+                                                     const NaviGoalCost& goal_cost = {},
+                                                     const NaviScrollCost& scroll_cost = {});
+
+// Le parchemin de la table qu'un objet porte ; nul s'il n'en porte aucun.
+[[nodiscard]] const formats::NaviScroll* FindNaviScroll(const formats::NaviData& data,
+                                                        std::uint32_t item_id) noexcept;
 
 // La liaison est-elle permise par ces options ?
 [[nodiscard]] bool NaviLinkAllowed(const formats::NaviLink& link,

@@ -1,10 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ro/formats/navi_tables.h"
@@ -79,7 +81,13 @@ struct NaviGuideStep {
   // Où la liaison dépose le joueur, sur `to_map`.
   std::int32_t arrival_x = 0;
   std::int32_t arrival_y = 0;
+  // L'objet à employer, pour une étape `navi_link_kind::kScroll` — qui n'a ni
+  // liaison (`link_id` nul) ni sortie où marcher : elle se franchit sur place.
+  std::uint32_t scroll_item_id = 0;
 };
+
+// L'objet est-il dans le sac ? C'est ce qui décide des parchemins permis.
+using NaviBagHolds = std::function<bool(std::uint32_t item_id)>;
 
 // À moins de cette marche de la destination, on y est.
 inline constexpr std::uint32_t kNaviArrivalCost = 3 * kMoveCost;
@@ -96,6 +104,9 @@ class NaviGuide {
   // Nul : une case ou un PNJ d'une autre carte que celle du joueur n'a pas
   // d'itinéraire.
   void SetGoalTerrain(NaviGoalTerrain* terrain) noexcept { goal_terrain_ = terrain; }
+  // Vide : aucun parchemin. Consulté à chaque calcul d'itinéraire, pas à la
+  // demande : le sac change pendant qu'on attend les tables.
+  void SetBag(NaviBagHolds holds) { bag_holds_ = std::move(holds); }
   [[nodiscard]] const formats::NaviData* data() const noexcept { return data_.get(); }
 
   void Request(NaviGuideRequest request);
@@ -136,6 +147,7 @@ class NaviGuide {
 
   std::shared_ptr<const formats::NaviData> data_;
   NaviGoalTerrain* goal_terrain_ = nullptr;
+  NaviBagHolds bag_holds_;
   NaviGuideRequest request_;
   NaviGuideStatus status_ = NaviGuideStatus::kIdle;
   formats::NaviMapIndex goal_map_ = formats::kNoNaviMap;

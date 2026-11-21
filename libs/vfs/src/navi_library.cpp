@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <string>
 
+#include "ro/core/error.h"
+#include "ro/core/log.h"
 #include "ro/vfs/vfs.h"
 
 namespace ro::vfs {
@@ -28,6 +30,13 @@ core::Result<formats::NaviData> LoadNaviData(Vfs& vfs, NaviLoadReport& report) {
   report.bytes = bytes->size();
   const auto parse_start = std::chrono::steady_clock::now();
   auto data = formats::ReadNaviTable(*bytes);
+  if (data) {
+    if (const auto scrolls = vfs.Read(std::string(kNaviScrollTablePath)); scrolls) {
+      if (auto read = formats::ReadNaviScrollTable(*scrolls, *data); !read)
+        core::LogWarning("navigation : {} illisible ({}) — pas de parchemins", kNaviScrollTablePath,
+                         core::Describe(read.error()));
+    }
+  }
   report.parse_ms = MillisecondsSince(parse_start);
   return data;
 }

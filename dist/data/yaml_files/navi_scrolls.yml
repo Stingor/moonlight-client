@@ -1,0 +1,35 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Les parchemins de la navigation
+#
+#  Tiré de la base d'objets du serveur Moonlight (rAthena), telle que
+#  scripts/yaml_tables/server_db.py l'exporte dans item_db.yml : les objets
+#  dont le script n'est qu'un warp vers une case fixe d'une carte du graphe.
+#
+#  Fichier produit par scripts/yaml_tables/navi_scrolls.py. Ne pas éditer à la
+#  main : régénérer item_db.yml et navigation.yml, puis
+#      python scripts/yaml_tables/navi_scrolls.py \
+#          --item-db dist/data/yaml_files/item_db.yml \
+#          --navigation dist/data/yaml_files/navigation.yml \
+#          --sortie dist/data/yaml_files/navi_scrolls.yml
+#
+#  scrolls : identifiant d'objet -> name (celui de la base), to, to_x, to_y
+#            (l'arrivée).
+#
+#  Lu par moonclient (ro/vfs/navi_library.h).
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+scrolls: {
+  12561: {name: "Mysterious Seed", to: "bif_fild01", to_x: 32, to_y: 382},
+  12636: {name: "Malangdo Canned Specialties", to: "malangdo", to_x: 140, to_y: 114},
+  12700: {name: "Inside-out Shirt", to: "malaya", to_x: 242, to_y: 211},
+  14528: {name: "PVP Teleport Scroll", to: "pvp_n_room", to_x: 52, to_y: 25},
+  14595: {name: "Unsealed Magic Spell", to: "yuno_fild09", to_x: 255, to_y: 127},
+  22508: {name: "Eden Group Mark", to: "moc_para01", to_x: 171, to_y: 115},
+  22847: {name: "Prontera Medal", to: "prontera", to_x: 159, to_y: 192},
+  22849: {name: "Prontera Time Crystal", to: "prt_q", to_x: 155, to_y: 27},
+  22980: {name: "Return of Infinite Dungeon", to: "cmd_fild07", to_x: 83, to_y: 270},
+  23027: {name: "Dandelion Ring", to: "rachel", to_x: 120, to_y: 125},
+  100900: {name: "Ice Castle Transport Wing", to: "icas_in", to_x: 175, to_y: 63},
+  100902: {name: "Varmundt Mansion Teleport Wing", to: "ba_in01", to_x: 87, to_y: 389},
+  100903: {name: "Border Area Cor Teleport Wing", to: "sp_cor", to_x: 152, to_y: 158},
+}

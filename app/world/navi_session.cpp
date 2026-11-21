@@ -124,8 +124,7 @@ void NaviSession::GuideToLink(const ro::ui::RichPlace& place) {
   request.map_name = place.map;
   request.options.allow_transport_services = place.allow_transport_services;
   request.options.allow_airport = place.allow_airport;
-  // ⚠ LES PARCHEMINS N'ONT PAS DE LIAISON dans le graphe : leur permission ne
-  // change aucun itinéraire.
+  request.options.allow_scrolls = place.allow_scrolls;
   const ro::formats::NaviMapIndex map =
       data_ != nullptr ? data_->FindMap(place.map) : ro::formats::kNoNaviMap;
   bool to_cell = place.target == ro::ui::RichPlaceTarget::kCell;
@@ -172,6 +171,7 @@ void NaviSession::GuideFromServer(const ro::sim::NavigationRequest& asked) {
   // s'atteint qu'en passant par un service.
   request.options.allow_transport_services = asked.services.transport;
   request.options.allow_airport = asked.services.airship;
+  request.options.allow_scrolls = asked.services.scrolls;
   switch (asked.target) {
     case ro::sim::NavigationTarget::kCell:
     case ro::sim::NavigationTarget::kNpc:
