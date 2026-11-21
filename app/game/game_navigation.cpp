@@ -5,8 +5,11 @@
 // ⚠ À CÔTÉ DE LA BOUCLE : un sujet entier — un graphe lu en arrière-plan, un
 // guidage, deux fenêtres et les portes qui y mènent.
 
+#include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <optional>
 #include <string>
 #include <utility>
@@ -41,6 +44,29 @@ namespace moonclient {
 namespace {
 
 constexpr std::string_view kGatExtension = ".gat";
+
+// LE MONSTRE CHASSÉ LE PLUS PROCHE parmi ceux que le serveur montre — vivant,
+// de la classe demandée ; rien hors d'une chasse ou quand aucun n'est en vue.
+[[nodiscard]] std::optional<ro::sim::CellPosition> NearestMonster(const ro::sim::World& world,
+                                                                  std::uint32_t sprite_class,
+                                                                  ro::sim::CellPosition from) {
+  if (sprite_class == 0) return std::nullopt;
+  std::optional<ro::sim::CellPosition> nearest;
+  std::int32_t nearest_cells = 0;
+  for (const auto& [id, actor] : world.actors()) {
+    if (actor.kind != ro::sim::ActorKind::kMonster || actor.look.job != sprite_class ||
+        actor.posture == ro::sim::Posture::kDead)
+      continue;
+    const ro::sim::CellPosition cell = ro::sim::StandingCell(actor);
+    const std::int32_t cells = std::max(std::abs(static_cast<std::int32_t>(cell.x) - from.x),
+                                        std::abs(static_cast<std::int32_t>(cell.y) - from.y));
+    if (!nearest || cells < nearest_cells) {
+      nearest = cell;
+      nearest_cells = cells;
+    }
+  }
+  return nearest;
+}
 
 // La ligne choisie dans la fenêtre ; une référence hors liste quand rien ne
 // l'est, que `HitAt` refuse.
@@ -153,9 +179,12 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
           case ro::sim::NaviHitKind::kNpc:
             navi_.GuideToNpc(data->npcs[hit->rank].npc_id);
             break;
-          case ro::sim::NaviHitKind::kSpawn:
-            navi_.GuideToPlace(data->maps[data->spawns[hit->rank].map].name, 0, 0);
+          case ro::sim::NaviHitKind::kSpawn: {
+            // Le monstre lui-même, pas seulement sa carte.
+            const ro::formats::NaviSpawn& spawn = data->spawns[hit->rank];
+            navi_.GuideToMonster(data->maps[spawn.map].name, spawn.sprite_class);
             break;
+          }
         }
       }
     }
@@ -258,8 +287,11 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
   // ── Le guidage suit le joueur ──────────────────────────────────────────────
   const ro::sim::Actor* player = world_.player();
   const ro::sim::WalkMap* walk = stage_.has_value() ? PlannedMapOf(*stage_) : nullptr;
-  if (player != nullptr && !here.empty())
-    navi_.guide.Update(here, walk, ro::sim::StandingCell(*player));
+  if (player != nullptr && !here.empty()) {
+    const ro::sim::CellPosition standing = ro::sim::StandingCell(*player);
+    navi_.guide.SeeQuarry(NearestMonster(world_, navi_.guide.request().monster_class, standing));
+    navi_.guide.Update(here, walk, standing);
+  }
 
   // ── Les vues ───────────────────────────────────────────────────────────────
   const MinimapImageAt image_at = [this](std::string_view path) -> ro::ui::SkinImage {

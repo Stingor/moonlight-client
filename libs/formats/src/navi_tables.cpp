@@ -37,6 +37,8 @@ constexpr std::uint32_t kByteMask = 0xFF;
 // Une suite : [première liaison, pas] ou [première liaison, pas, nombre].
 constexpr std::size_t kPassFields = 2;
 constexpr std::size_t kRunFields = 3;
+// Une zone : [classe, x, y, xs, ys, nombre].
+constexpr std::size_t kAreaFields = 6;
 
 constexpr std::string_view kTrue = "true";
 constexpr std::string_view kFalse = "false";
@@ -323,6 +325,59 @@ template <typename ReadEntry>
   return true;
 }
 
+// `"<carte>": [[classe, x, y, xs, ys, nombre], …]`, une carte une seule fois.
+[[nodiscard]] bool ReadSpawnAreas(Cursor& cursor, const NaviData& data,
+                                  std::vector<NaviSpawnArea>& areas,
+                                  std::unordered_set<NaviMapIndex>& seen_maps) {
+  const auto map = MapOf(cursor, data);
+  if (!map || !cursor.Take(':') || !seen_maps.insert(*map).second) return false;
+  return ForEachItem(cursor, '[', ']', [&] {
+    std::array<std::int64_t, kAreaFields> fields{};
+    std::size_t count = 0;
+    const bool listed = ForEachItem(cursor, '[', ']', [&] {
+      const auto value = cursor.Integer();
+      if (!value || count >= kAreaFields) return false;
+      fields[count++] = *value;
+      return true;
+    });
+    if (!listed || count != kAreaFields) return false;
+    const auto sprite = Narrow<std::uint16_t>(fields[0]);
+    const auto x = Narrow<std::int16_t>(fields[1]);
+    const auto y = Narrow<std::int16_t>(fields[2]);
+    const auto spread_x = Narrow<std::int16_t>(fields[3]);
+    const auto spread_y = Narrow<std::int16_t>(fields[4]);
+    const auto amount = Narrow<std::uint16_t>(fields[5]);
+    if (!sprite || !x || !y || !spread_x || !spread_y || !amount || *x <= 0 || *y <= 0 ||
+        *spread_x < 0 || *spread_y < 0 || *amount == 0)
+      return false;
+    areas.push_back({.map = *map,
+                     .sprite_class = *sprite,
+                     .cell_x = *x,
+                     .cell_y = *y,
+                     .spread_x = *spread_x,
+                     .spread_y = *spread_y,
+                     .amount = *amount});
+    return true;
+  });
+}
+
+// L'en-tête d'une table annexe : sa version, puis sa section unique, lue par
+// `read_entry`, et rien après.
+template <typename ReadEntry>
+[[nodiscard]] core::Result<void> ReadAnnex(std::span<const std::uint8_t> bytes,
+                                           std::string_view section, ReadEntry&& read_entry) {
+  Cursor cursor(bytes);
+  const auto version_key = FieldKey(cursor);
+  const auto version = cursor.Integer();
+  if (version_key != "version" || version != kSchemaVersion)
+    return std::unexpected(
+        cursor.Refused("version " + std::to_string(kSchemaVersion) + " attendue"));
+  if (auto read = ReadSection(cursor, section, [&] { return read_entry(cursor); }); !read)
+    return std::unexpected(read.error());
+  if (!cursor.AtEnd()) return std::unexpected(cursor.Refused("texte après la dernière section"));
+  return {};
+}
+
 }  // namespace
 
 // ── Statistiques empaquetées ─────────────────────────────────────────────────
@@ -385,21 +440,27 @@ core::Result<NaviData> ReadNaviTable(std::span<const std::uint8_t> bytes) {
 }
 
 core::Result<void> ReadNaviScrollTable(std::span<const std::uint8_t> bytes, NaviData& data) {
-  Cursor cursor(bytes);
-  const auto version_key = FieldKey(cursor);
-  const auto version = cursor.Integer();
-  if (version_key != "version" || version != kSchemaVersion)
-    return std::unexpected(
-        cursor.Refused("version " + std::to_string(kSchemaVersion) + " attendue"));
   std::vector<NaviScroll> scrolls;
   std::unordered_set<std::uint32_t> seen;
   if (auto read =
-          ReadSection(cursor, "scrolls", [&] { return ReadScroll(cursor, data, scrolls, seen); });
+          ReadAnnex(bytes, "scrolls",
+                    [&](Cursor& cursor) { return ReadScroll(cursor, data, scrolls, seen); });
       !read)
-    return std::unexpected(read.error());
-  if (!cursor.AtEnd()) return std::unexpected(cursor.Refused("texte après la dernière section"));
+    return read;
   data.scrolls.insert(data.scrolls.end(), std::make_move_iterator(scrolls.begin()),
                       std::make_move_iterator(scrolls.end()));
+  return {};
+}
+
+core::Result<void> ReadNaviSpawnAreaTable(std::span<const std::uint8_t> bytes, NaviData& data) {
+  std::vector<NaviSpawnArea> areas;
+  std::unordered_set<NaviMapIndex> seen_maps;
+  if (auto read =
+          ReadAnnex(bytes, "areas",
+                    [&](Cursor& cursor) { return ReadSpawnAreas(cursor, data, areas, seen_maps); });
+      !read)
+    return read;
+  data.spawn_areas.insert(data.spawn_areas.end(), areas.begin(), areas.end());
   return {};
 }
 

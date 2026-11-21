@@ -121,6 +121,14 @@ void NaviSession::GuideToNpc(std::uint32_t npc_id) {
   guide.Request(std::move(request));
 }
 
+void NaviSession::GuideToMonster(std::string_view map_name, std::uint32_t sprite_class) {
+  NaviGuideRequest request;
+  request.map_name = std::string(map_name);
+  request.monster_class = sprite_class;
+  request.options = PlayerOptions();
+  guide.Request(std::move(request));
+}
+
 ro::sim::NaviRouteOptions NaviSession::PlayerOptions() const {
   ro::sim::NaviRouteOptions options;
   options.allow_transport_services = prefs.route_permissions.transport_services;
@@ -154,12 +162,18 @@ void NaviSession::GuideToLink(const ro::ui::RichPlace& place) {
     request.cell_x = place.x;
     request.cell_y = place.y;
   }
-  if (place.target == ro::ui::RichPlaceTarget::kMonster && map != ro::formats::kNoNaviMap &&
-      std::ranges::none_of(data_->SpawnsOn(map), [&](std::uint32_t rank) {
-        return data_->spawns[rank].sprite_class == place.monster_class;
-      })) {
-    ro::core::LogInfo("navigation : la classe {} n'apparaît pas en {} — guidage vers la carte",
-                      place.monster_class, place.map);
+  // UN MONSTRE SE CHASSE s'il apparaît sur la carte — ou si les tables, encore
+  // en lecture, ne peuvent pas dire le contraire.
+  if (place.target == ro::ui::RichPlaceTarget::kMonster && place.monster_class != 0) {
+    if (map != ro::formats::kNoNaviMap &&
+        std::ranges::none_of(data_->SpawnsOn(map), [&](std::uint32_t rank) {
+          return data_->spawns[rank].sprite_class == place.monster_class;
+        })) {
+      ro::core::LogInfo("navigation : la classe {} n'apparaît pas en {} — guidage vers la carte",
+                        place.monster_class, place.map);
+    } else {
+      request.monster_class = place.monster_class;
+    }
   }
   guide.Request(std::move(request));
 }
@@ -194,8 +208,9 @@ void NaviSession::GuideFromServer(const ro::sim::NavigationRequest& asked) {
     case ro::sim::NavigationTarget::kMap:
       break;
     case ro::sim::NavigationTarget::kMonster:
-      // Un monstre n'a pas de case : sa carte, ou à défaut la première où il
+      // Un monstre se chasse sur sa carte, ou à défaut la première où il
       // apparaît.
+      request.monster_class = asked.monster_id;
       if (request.map_name.empty() && data_ != nullptr) {
         for (const ro::formats::NaviSpawn& spawn : data_->spawns) {
           if (spawn.sprite_class != asked.monster_id || spawn.map >= data_->maps.size()) continue;

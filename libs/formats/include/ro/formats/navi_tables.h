@@ -137,6 +137,19 @@ struct NaviScroll {
   std::int16_t dest_cell_y = 0;
 };
 
+// UNE ZONE FIXE D'APPARITION : des monstres d'une classe qui apparaissent dans
+// le rectangle `cell ± spread` d'une carte. La plupart des apparitions n'en
+// ont pas — elles couvrent la carte entière.
+struct NaviSpawnArea {
+  NaviMapIndex map = kNoNaviMap;
+  std::uint16_t sprite_class = 0;
+  std::int16_t cell_x = 0;
+  std::int16_t cell_y = 0;
+  std::int16_t spread_x = 0;
+  std::int16_t spread_y = 0;
+  std::uint16_t amount = 0;
+};
+
 // Une apparition de monstres. ⚠ ELLE N'A PAS DE POSITION : la table ne dit que
 // sur quelle carte, combien, et ce que vaut la bête.
 struct NaviSpawn {
@@ -188,6 +201,8 @@ class NaviData {
   std::vector<NaviSpawn> spawns;
   // Les parchemins de `navi_scrolls.yml`, vides sans elle.
   std::vector<NaviScroll> scrolls;
+  // Les zones fixes de `navi_spawn_areas.yml`, vides sans elle.
+  std::vector<NaviSpawnArea> spawn_areas;
 
   // Faux quand le script a dû REDRESSER les longueurs de marche d'une
   // génération qui n'en gardait que l'octet du bas : la génération est à refaire.
@@ -242,5 +257,10 @@ class NaviData {
 // carte que le graphe ne connaît pas en est un — et laisse alors `data` intact.
 [[nodiscard]] core::Result<void> ReadNaviScrollTable(std::span<const std::uint8_t> bytes,
                                                      NaviData& data);
+
+// Le texte de `navi_spawn_areas.yml`, ajouté aux zones de `data`, aux mêmes
+// conditions que les parchemins.
+[[nodiscard]] core::Result<void> ReadNaviSpawnAreaTable(std::span<const std::uint8_t> bytes,
+                                                        NaviData& data);
 
 }  // namespace ro::formats

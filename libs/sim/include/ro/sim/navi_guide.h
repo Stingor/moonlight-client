@@ -52,6 +52,10 @@ struct NaviGuideRequest {
   std::int32_t cell_x = 0;
   std::int32_t cell_y = 0;
   std::uint32_t npc_id = 0;
+  // UN MONSTRE de cette classe de sprite, sur `map_name` ; zéro : aucun. La
+  // chasse mène à ses zones fixes s'il en a, puis au plus proche en vue
+  // (`SeeQuarry`), et ne s'arrive qu'auprès de lui.
+  std::uint32_t monster_class = 0;
   NaviRouteOptions options;
 };
 
@@ -107,6 +111,9 @@ class NaviGuide {
   // Vide : aucun parchemin. Consulté à chaque calcul d'itinéraire, pas à la
   // demande : le sac change pendant qu'on attend les tables.
   void SetBag(NaviBagHolds holds) { bag_holds_ = std::move(holds); }
+  // LE MONSTRE CHASSÉ le plus proche que le joueur voit, à chaque image avant
+  // `Update` ; rien quand aucun n'est en vue. Sans effet hors d'une chasse.
+  void SeeQuarry(std::optional<CellPosition> nearest) noexcept { quarry_ = nearest; }
   [[nodiscard]] const formats::NaviData* data() const noexcept { return data_.get(); }
 
   void Request(NaviGuideRequest request);
@@ -144,6 +151,10 @@ class NaviGuide {
   // Le joueur a sauté sur la même carte : vrai si l'itinéraire a été repris
   // depuis là, auquel cas il n'y a plus rien à faire pour cette image.
   bool FollowJump(formats::NaviMapIndex here, const WalkMap* walk, CellPosition player);
+  // Les centres des zones fixes du monstre chassé sur une carte, la plus
+  // peuplée d'abord ; vide hors d'une chasse ou sans zone.
+  [[nodiscard]] std::vector<CellPosition> MonsterAreas(formats::NaviMapIndex map) const;
+  [[nodiscard]] bool QuarryMoved() const noexcept;
 
   std::shared_ptr<const formats::NaviData> data_;
   NaviGoalTerrain* goal_terrain_ = nullptr;
@@ -160,6 +171,9 @@ class NaviGuide {
   const WalkMap* field_walk_ = nullptr;
   WalkField field_;
   std::optional<CellPosition> local_target_;
+  // Le monstre vu, et celui que `field_` vise — rien quand il vise les zones.
+  std::optional<CellPosition> quarry_;
+  std::optional<CellPosition> aimed_quarry_;
   std::optional<CellPosition> traced_from_;
   // La case du joueur à l'image précédente, sur `field_map_`.
   std::optional<CellPosition> last_player_;

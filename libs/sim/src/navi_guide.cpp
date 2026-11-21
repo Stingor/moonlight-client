@@ -4,12 +4,14 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace ro::sim {
 
@@ -41,6 +43,26 @@ namespace {
 }  // namespace
 
 void NaviGuide::SetData(std::shared_ptr<const formats::NaviData> data) { data_ = std::move(data); }
+
+std::vector<CellPosition> NaviGuide::MonsterAreas(formats::NaviMapIndex map) const {
+  std::vector<const formats::NaviSpawnArea*> found;
+  if (request_.monster_class != 0) {
+    for (const formats::NaviSpawnArea& area : data_->spawn_areas)
+      if (area.map == map && area.sprite_class == request_.monster_class) found.push_back(&area);
+  }
+  // La plus peuplée d'abord : c'est elle que le planificateur vise.
+  std::ranges::stable_sort(found, std::greater<>{}, &formats::NaviSpawnArea::amount);
+  std::vector<CellPosition> cells;
+  cells.reserve(found.size());
+  for (const formats::NaviSpawnArea* area : found)
+    cells.push_back(Cell(area->cell_x, area->cell_y));
+  return cells;
+}
+
+bool NaviGuide::QuarryMoved() const noexcept {
+  if (quarry_.has_value() != aimed_quarry_.has_value()) return true;
+  return quarry_.has_value() && CellsApart(*aimed_quarry_, quarry_->x, quarry_->y) > kNaviJumpCells;
+}
 
 void NaviGuide::Request(NaviGuideRequest request) {
   Stop();
@@ -104,10 +126,21 @@ void NaviGuide::Update(std::string_view map_name, const WalkMap* walk, CellPosit
   } else if (FollowJump(here, walk, player)) {
     return;
   }
+  // La proie a paru, disparu, ou s'est assez éloignée de là où on la visait.
+  if (request_.monster_class != 0 && current_step_ >= steps_.size() && QuarryMoved())
+    AimLocally(here, walk);
   last_player_ = player;
   Trace(player);
 
   if (current_step_ < steps_.size()) return;
+  if (request_.monster_class != 0) {
+    // ARRIVÉ, C'EST ÊTRE AUPRÈS D'UN MONSTRE EN VUE : une zone fixe atteinte
+    // ne dit pas qu'il y en a un.
+    if (!aimed_quarry_) return;
+    if (const auto left = field_.CostFrom(player.x, player.y); left && *left <= kNaviArrivalCost)
+      status_ = NaviGuideStatus::kArrived;
+    return;
+  }
   if (request_.kind == NaviGoalKind::kMap) {
     status_ = NaviGuideStatus::kArrived;
     return;
@@ -133,7 +166,17 @@ void NaviGuide::Plan(formats::NaviMapIndex here, const WalkMap* walk, CellPositi
     status_ = NaviGuideStatus::kNoRoute;
     return;
   }
-  if (goal.kind == NaviGoalKind::kMap && goal.map == here) {
+  // UN MONSTRE se cherche jusque sur sa carte : y être ne suffit pas. Ses zones
+  // fixes, s'il en a, deviennent la destination — la plus peuplée pour le
+  // planificateur, toutes pour la marche jusqu'à elles.
+  const std::vector<CellPosition> areas = MonsterAreas(goal.map);
+  const bool hunting = request_.monster_class != 0;
+  if (hunting && !areas.empty()) {
+    goal.kind = NaviGoalKind::kCell;
+    goal.cell_x = areas.front().x;
+    goal.cell_y = areas.front().y;
+  }
+  if (goal.kind == NaviGoalKind::kMap && goal.map == here && !hunting) {
     status_ = NaviGuideStatus::kAlreadyHere;
     return;
   }
@@ -207,17 +250,22 @@ void NaviGuide::Plan(formats::NaviMapIndex here, const WalkMap* walk, CellPositi
     const WalkMap* goal_walk = goal.map == here && walk != nullptr ? walk
                                : goal_terrain_ != nullptr ? goal_terrain_->GridOf(goal_name)
                                                           : nullptr;
+    // Un monstre à zones se rejoint par la plus proche d'entre elles.
+    const std::vector<CellPosition> wanted =
+        hunting && !areas.empty() ? areas : std::vector{Cell(goal.cell_x, goal.cell_y)};
+    std::vector<CellPosition> sources;
     if (goal_walk != nullptr) {
-      if (const auto target = Reachable(*goal_walk, goal.cell_x, goal.cell_y)) {
-        const std::array<CellPosition, 1> sources{*target};
-        toward_goal = WalkField::Flood(*goal_walk, sources);
-        goal_cost = [&toward_goal,
-                     goal_walk](const formats::NaviLink& link) -> std::optional<std::uint32_t> {
-          const auto exit = Reachable(*goal_walk, link.dest_cell_x, link.dest_cell_y);
-          if (!exit) return std::nullopt;
-          return toward_goal.CostFrom(exit->x, exit->y);
-        };
-      }
+      for (const CellPosition& cell : wanted)
+        if (const auto target = Reachable(*goal_walk, cell.x, cell.y)) sources.push_back(*target);
+    }
+    if (!sources.empty()) {
+      toward_goal = WalkField::Flood(*goal_walk, sources);
+      goal_cost = [&toward_goal,
+                   goal_walk](const formats::NaviLink& link) -> std::optional<std::uint32_t> {
+        const auto exit = Reachable(*goal_walk, link.dest_cell_x, link.dest_cell_y);
+        if (!exit) return std::nullopt;
+        return toward_goal.CostFrom(exit->x, exit->y);
+      };
     }
   }
 
@@ -253,7 +301,7 @@ void NaviGuide::Plan(formats::NaviMapIndex here, const WalkMap* walk, CellPositi
   AimLocally(here, walk);
   last_player_ = player;
   Trace(player);
-  if (steps_.empty()) {
+  if (steps_.empty() && !hunting) {
     if (const auto left = field_.CostFrom(player.x, player.y); left && *left <= kNaviArrivalCost)
       status_ = NaviGuideStatus::kAlreadyHere;
   }
@@ -268,10 +316,26 @@ void NaviGuide::AimLocally(formats::NaviMapIndex here, const WalkMap* walk) {
   path_corners_.clear();
   local_target_.reset();
 
+  aimed_quarry_.reset();
+
   if (current_step_ < steps_.size()) {
     // Un parchemin s'emploie sur place : il n'y a rien à marcher, rien à tracer.
     if (steps_[current_step_].link_kind == formats::navi_link_kind::kScroll) return;
     local_target_ = Cell(steps_[current_step_].exit_x, steps_[current_step_].exit_y);
+  } else if (request_.monster_class != 0) {
+    // LA CHASSE : le plus proche en vue, sinon les zones fixes, sinon rien —
+    // un monstre qui couvre la carte se trouve en la parcourant.
+    aimed_quarry_ = quarry_;
+    const std::vector<CellPosition> wanted =
+        quarry_.has_value() ? std::vector{*quarry_} : MonsterAreas(here);
+    if (wanted.empty()) return;
+    local_target_ = wanted.front();
+    if (walk == nullptr) return;
+    std::vector<CellPosition> sources;
+    for (const CellPosition& cell : wanted)
+      if (const auto source = Reachable(*walk, cell.x, cell.y)) sources.push_back(*source);
+    if (!sources.empty()) field_ = WalkField::Flood(*walk, sources);
+    return;
   } else if (request_.kind == NaviGoalKind::kNpc) {
     if (const formats::NaviNpc* npc = data_->FindNpc(request_.npc_id); npc != nullptr)
       local_target_ = Cell(npc->cell_x, npc->cell_y);

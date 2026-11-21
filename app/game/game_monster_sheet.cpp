@@ -5,10 +5,14 @@
 // ⚠ À CÔTÉ DE LA BOUCLE : la fenêtre forme un sujet entier — une fiche reçue,
 // ses gestes, son sprite qui réagit et qui parle.
 
+#include <algorithm>
+#include <cstdint>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "ro/core/log.h"
+#include "ro/formats/navi_tables.h"
 #include "ro/net/monster_sheet.h"
 #include "ro/render/skill_sound_table.h"
 #include "ro/sim/bank.h"
@@ -30,6 +34,17 @@ namespace {
 // point du monde.
 constexpr float kSheetSoundGain = 1.0F;
 constexpr float kSheetSoundPan = 0.0F;
+
+// La navigation connaît-elle une apparition de cette classe sur la carte ?
+[[nodiscard]] bool HuntsOn(const ro::formats::NaviData* data, std::string_view map,
+                           std::uint32_t sprite_class) {
+  if (data == nullptr || sprite_class == 0) return false;
+  const ro::formats::NaviMapIndex index = data->FindMap(map);
+  if (index == ro::formats::kNoNaviMap) return false;
+  return std::ranges::any_of(data->SpawnsOn(index), [&](std::uint32_t rank) {
+    return data->spawns[rank].sprite_class == sprite_class;
+  });
+}
 
 }  // namespace
 
@@ -108,11 +123,17 @@ void Game::AdvanceMonsterSheet(std::uint32_t now_ms) {
   ro::ui::AskSkillDescription(windows_.skill_description, answer.describe_skill);
   // ── UNE CARTE D'APPARITION, avec les gestes de tout lieu ──────────────────
   //
-  // Le clic guide vers la carte ENTIÈRE — la fiche ne dit pas où, sur elle, le
-  // monstre se tient ; le trajet se lit sur la minimap et au sol. Le Maj+clic
-  // pose le `<NAVIL>` de la carte dans la saisie, et le survol emprunte
-  // l'infobulle d'un lien de lieu : nom lisible et plan.
-  FollowMapGestures(answer.guide_map, answer.link_map, answer.hovered_map);
+  // Le clic CHASSE le monstre sur cette carte — ses zones fixes, puis le plus
+  // proche en vue — quand la navigation l'y connaît sous la classe de la
+  // fiche ; sinon il guide vers la carte entière. Le Maj+clic pose le
+  // `<NAVIL>` de la carte dans la saisie, et le survol emprunte l'infobulle
+  // d'un lien de lieu : nom lisible et plan.
+  std::string_view guide_map = answer.guide_map;
+  if (!guide_map.empty() && HuntsOn(navi_.data(), guide_map, sheet.shown_id())) {
+    navi_.GuideToMonster(guide_map, sheet.shown_id());
+    guide_map = {};
+  }
+  FollowMapGestures(guide_map, answer.link_map, answer.hovered_map);
 
   // ── LES GESTES SUR UN BUTIN, les mêmes que partout où un objet se montre ──
   //

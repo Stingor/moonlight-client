@@ -111,6 +111,9 @@ class NaviSession {
   void GuideToPlace(std::string_view map_name, int cell_x, int cell_y);
   // Un PNJ du graphe.
   void GuideToNpc(std::uint32_t npc_id);
+  // UN MONSTRE d'une classe de sprite sur une carte : ses zones fixes, puis le
+  // plus proche en vue (`ro::sim::NaviGuideRequest::monster_class`).
+  void GuideToMonster(std::string_view map_name, std::uint32_t sprite_class);
   // UN LIEN `<NAVI>` du texte balisé, avec sa cible et ce que son trajet
   // s'autorise. Une recherche n'est pas un guidage : elle passe par `Search`.
   //

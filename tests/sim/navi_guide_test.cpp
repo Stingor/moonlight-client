@@ -302,3 +302,91 @@ TEST_CASE("Guidage : un parchemin du sac s'emploie sur place, et le guidage le s
   CHECK(guide.current_step() == 1);
   CHECK(guide.status() == NaviGuideStatus::kArrived);
 }
+
+namespace {
+
+constexpr std::uint16_t kPoring = 1002;
+constexpr std::int16_t kAreaCellX = 6;
+
+// Les deux cartes, et des Poring en zone fixe au milieu du champ.
+std::shared_ptr<const NaviData> WithPoringArea() {
+  auto data = std::make_shared<NaviData>(*TwoMaps());
+  data->spawn_areas.push_back({.map = kField,
+                               .sprite_class = kPoring,
+                               .cell_x = kAreaCellX,
+                               .cell_y = 1,
+                               .spread_x = 1,
+                               .spread_y = 1,
+                               .amount = 3});
+  data->BuildIndexes();
+  return data;
+}
+
+NaviGuideRequest HuntOnField() {
+  NaviGuideRequest request;
+  request.map_name = "field";
+  request.monster_class = kPoring;
+  return request;
+}
+
+}  // namespace
+
+TEST_CASE("Guidage : un monstre se chasse jusqu'à sa zone fixe, puis jusqu'à lui",
+          "[sim][navi_guide]") {
+  const WalkMap town = Open();
+  const WalkMap field = Open();
+  OpenField terrain;
+  NaviGuide guide;
+  guide.SetGoalTerrain(&terrain);
+  guide.SetData(WithPoringArea());
+  guide.Request(HuntOnField());
+
+  guide.Update("town", &town, At(1, 1));
+  REQUIRE(guide.status() == NaviGuideStatus::kGuiding);
+  REQUIRE(guide.steps().size() == 1);
+
+  // Sur le champ, sans Poring en vue : la zone fixe.
+  guide.Update("field", &field, At(0, 1));
+  REQUIRE(guide.local_target().has_value());
+  CHECK(guide.local_target()->x == kAreaCellX);
+  // Atteindre la zone n'est pas arriver : aucun monstre n'y est en vue.
+  guide.Update("field", &field, At(1, 1));
+  guide.Update("field", &field, At(2, 1));
+  guide.Update("field", &field, At(3, 1));
+  guide.Update("field", &field, At(4, 1));
+  guide.Update("field", &field, At(5, 1));
+  CHECK(guide.status() == NaviGuideStatus::kGuiding);
+
+  // Un Poring paraît plus loin : la cible le suit, puis on arrive auprès de lui.
+  guide.SeeQuarry(At(9, 1));
+  guide.Update("field", &field, At(5, 1));
+  REQUIRE(guide.local_target().has_value());
+  CHECK(guide.local_target()->x == 9);
+  CHECK(guide.status() == NaviGuideStatus::kGuiding);
+  guide.Update("field", &field, At(6, 1));
+  guide.Update("field", &field, At(7, 1));
+  CHECK(guide.status() == NaviGuideStatus::kArrived);
+}
+
+TEST_CASE("Guidage : sans zone fixe, la chasse attend un monstre en vue", "[sim][navi_guide]") {
+  const WalkMap field = Open();
+  NaviGuide guide;
+  guide.SetData(TwoMaps());
+  guide.Request(HuntOnField());
+
+  // Déjà sur sa carte : ni « déjà là », ni cible.
+  guide.Update("field", &field, At(1, 1));
+  REQUIRE(guide.status() == NaviGuideStatus::kGuiding);
+  CHECK_FALSE(guide.local_target().has_value());
+
+  guide.SeeQuarry(At(8, 1));
+  guide.Update("field", &field, At(1, 1));
+  REQUIRE(guide.local_target().has_value());
+  CHECK(guide.local_target()->x == 8);
+
+  // Il a disparu : plus de cible, et toujours pas arrivé.
+  guide.SeeQuarry(std::nullopt);
+  guide.Update("field", &field, At(2, 1));
+  CHECK_FALSE(guide.local_target().has_value());
+  CHECK(guide.status() == NaviGuideStatus::kGuiding);
+}

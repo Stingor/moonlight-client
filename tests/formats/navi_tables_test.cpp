@@ -203,3 +203,50 @@ TEST_CASE("Table de navigation : un parchemin illisible refuse la table et ne to
   CHECK_FALSE(ro::formats::ReadNaviScrollTable(Bytes(with("version: 1", "version: 2")), *data));
   CHECK(data->scrolls.empty());
 }
+
+namespace {
+
+// Une table de zones telle que `navi_spawn_areas.py` l'écrit.
+constexpr std::string_view kAreas =
+    "# en-tête\n"
+    "version: 1\n"
+    "areas: {\n"
+    "  \"alberta\": [[1002, 150, 150, 10, 8, 5], [1063, 20, 30, 0, 0, 1]],\n"
+    "  \"1@tower\": [[1002, 7, 8, 1, 1, 2]],\n"
+    "}\n";
+
+constexpr std::uint16_t kPoringClass = 1002;
+constexpr std::int16_t kPoringSpreadY = 8;
+
+}  // namespace
+
+TEST_CASE("Table de navigation : les zones fixes d'apparition", "[formats][navi]") {
+  auto data = ReadNaviTable(Bytes(kTable));
+  REQUIRE(data);
+  REQUIRE(ro::formats::ReadNaviSpawnAreaTable(Bytes(kAreas), *data));
+  REQUIRE(data->spawn_areas.size() == 3);
+  CHECK(data->spawn_areas[0].map == data->FindMap("alberta"));
+  CHECK(data->spawn_areas[0].sprite_class == kPoringClass);
+  CHECK(data->spawn_areas[0].spread_y == kPoringSpreadY);
+  CHECK(data->spawn_areas[2].map == data->FindMap("1@tower"));
+
+  const auto with = [](std::string_view from, std::string_view to) {
+    std::string text(kAreas);
+    text.replace(text.find(from), from.size(), to);
+    return text;
+  };
+  NaviData untouched = *ReadNaviTable(Bytes(kTable));
+  // Une carte inconnue ou répétée, un champ de trop ou de moins, une case nulle,
+  // un nombre nul.
+  CHECK_FALSE(
+      ro::formats::ReadNaviSpawnAreaTable(Bytes(with("\"1@tower\"", "\"payon\"")), untouched));
+  CHECK_FALSE(
+      ro::formats::ReadNaviSpawnAreaTable(Bytes(with("\"1@tower\"", "\"alberta\"")), untouched));
+  CHECK_FALSE(
+      ro::formats::ReadNaviSpawnAreaTable(Bytes(with("1, 1, 2]", "1, 1, 2, 9]")), untouched));
+  CHECK_FALSE(ro::formats::ReadNaviSpawnAreaTable(Bytes(with("0, 0, 1]", "0, 1]")), untouched));
+  CHECK_FALSE(
+      ro::formats::ReadNaviSpawnAreaTable(Bytes(with("[1063, 20,", "[1063, 0,")), untouched));
+  CHECK_FALSE(ro::formats::ReadNaviSpawnAreaTable(Bytes(with("0, 0, 1]", "0, 0, 0]")), untouched));
+  CHECK(untouched.spawn_areas.empty());
+}

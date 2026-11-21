@@ -166,6 +166,10 @@ TEST_CASE("Navigation : une case, une carte, un monstre", "[app][navigation]") {
 
   session.GuideToLink(Link("prontera,0,0,3,101,0,1002"));
   CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kMap);
+  CHECK(session.guide.request().monster_class == kPoringClass);
+  // Une classe que la carte ne porte pas ne se chasse pas.
+  session.GuideToLink(Link("prontera,0,0,3,101,0,1003"));
+  CHECK(session.guide.request().monster_class == 0);
 }
 
 TEST_CASE("Navigation : le trajet d'un lien suit ses permissions", "[app][navigation]") {

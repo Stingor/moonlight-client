@@ -36,6 +36,11 @@ core::Result<formats::NaviData> LoadNaviData(Vfs& vfs, NaviLoadReport& report) {
         core::LogWarning("navigation : {} illisible ({}) — pas de parchemins", kNaviScrollTablePath,
                          core::Describe(read.error()));
     }
+    if (const auto areas = vfs.Read(std::string(kNaviSpawnAreaTablePath)); areas) {
+      if (auto read = formats::ReadNaviSpawnAreaTable(*areas, *data); !read)
+        core::LogWarning("navigation : {} illisible ({}) — pas de zones d'apparition",
+                         kNaviSpawnAreaTablePath, core::Describe(read.error()));
+    }
   }
   report.parse_ms = MillisecondsSince(parse_start);
   return data;

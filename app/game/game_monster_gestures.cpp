@@ -7,10 +7,13 @@
 // la recherche, ou jouerait le geste sur un autre lien que celui du menu.
 
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <string_view>
 
 #include <imgui.h>
 
+#include "ro/formats/navi_tables.h"
 #include "ro/ui/navigation_window.h"
 
 #include "chat/chat_place_link.h"
@@ -20,6 +23,22 @@
 #include "game/ui_window_rounds.h"
 
 namespace moonclient {
+namespace {
+
+// La classe du monstre qu'une recherche nomme, s'il apparaît sur la carte ;
+// rien sans tables, carte inconnue ou nom absent.
+[[nodiscard]] std::optional<std::uint16_t> SpawnClassOn(const ro::formats::NaviData* data,
+                                                        std::string_view map,
+                                                        std::string_view name) {
+  if (data == nullptr) return std::nullopt;
+  const ro::formats::NaviMapIndex index = data->FindMap(map);
+  if (index == ro::formats::kNoNaviMap) return std::nullopt;
+  for (const std::uint32_t rank : data->SpawnsOn(index))
+    if (data->spawns[rank].name == name) return data->spawns[rank].sprite_class;
+  return std::nullopt;
+}
+
+}  // namespace
 
 void Game::FollowMonsterGesture(ro::ui::ChatLinkGesture gesture, const MonsterLink& monster,
                                 bool by_view, std::uint32_t now_ms) {
@@ -111,7 +130,15 @@ void Game::FollowNaviSearchLink(const ro::ui::ChatLinkAsk& asked, const NaviSear
       // Le trajet se lit sur la minimap et au sol, la destination reste écrite,
       // comme pour un lieu partagé.
       if (const std::string map = NaviSearchDestination(link); !map.empty()) {
-        navi_.GuideToPlace(map, 0, 0);
+        // UN MONSTRE QUE LA CARTE PORTE se chasse ; sinon, la carte.
+        const std::optional<std::uint16_t> monster_class =
+            link.family == NaviSearchFamily::kMonster ? SpawnClassOn(navi_.data(), map, link.term)
+                                                      : std::nullopt;
+        if (monster_class.has_value()) {
+          navi_.GuideToMonster(map, *monster_class);
+        } else {
+          navi_.GuideToPlace(map, 0, 0);
+        }
         world_.RecordChat(ro::sim::ChatKind::kServer, 0,
                           PlaceDestinationLine(PlaceLink{.map = map}), now_ms);
       }
