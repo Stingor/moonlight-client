@@ -98,6 +98,10 @@ class MapEffects {
   // autres — rien avant sa première renaissance, puis sans fin —, mais suit
   // son porteur et part avec lui : voir `FollowOwners`. Au plus tard, elle part
   // avec la carte, au prochain `Raise`.
+  //
+  // ⚠ ELLE NAÎT SANS PHASE, à l'instant de son effet : sa première bouffée
+  // attend un cycle entier. Seules celles de la carte, levées d'un bloc,
+  // naissent en cours de cycle.
   void AddChimney(glm::vec3 world_position, std::uint32_t owner_id);
 
   // LES CHEMINÉES QUI ONT UN PORTEUR le suivent, et meurent quand il n'est plus

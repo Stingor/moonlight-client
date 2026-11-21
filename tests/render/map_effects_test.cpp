@@ -202,6 +202,45 @@ TEST_CASE("une cheminée posée en cours de partie vit comme celles du RSW, et p
   CHECK(effects.chimneys().empty());
 }
 
+TEST_CASE("les cheminées d'une carte, levées au même pas, ne fument pas d'un seul souffle") {
+  // Toutes au même endroit et levées ensemble : au même âge, elles montreraient
+  // leur première bouffée au même pas.
+  constexpr std::size_t kChimneys = 8;
+  MapEffectTable table;
+  const std::vector<ro::formats::RswEffect> objects(
+      kChimneys, Object(ro::render::kMapChimneySmokeEffect, kHere.x));
+  MapEffects effects;
+  effects.Raise(table, objects, 200, 200);
+
+  const ro::render::Camera camera;
+  ro::render::ChimneySmokeLook look;
+  look.image.width = 1;
+  look.image.height = 1;
+  look.image.pixels.assign(4, 255);
+  constexpr auto kTickMs = static_cast<std::uint32_t>(ro::render::kEffectTickMs);
+  // Au-delà d'un cycle, chacune a montré sa première bouffée, quelle que soit
+  // sa phase.
+  constexpr auto kSteps = static_cast<std::uint32_t>(ro::render::kChimneyCycleSteps) + 1;
+  std::vector<std::optional<std::uint32_t>> first_puff(kChimneys);
+  effects.Advance(0, kFrame.ToWorld(kHere));
+  for (std::uint32_t step = 1; step <= kSteps; ++step) {
+    effects.Advance(step * kTickMs, kFrame.ToWorld(kHere));
+    const std::span<const MapEffectLot> lots = effects.Lots(camera, &look);
+    REQUIRE(lots.size() == kChimneys);
+    for (std::size_t rank = 0; rank < kChimneys; ++rank) {
+      if (!first_puff[rank].has_value() && !lots[rank].quads.empty()) {
+        first_puff[rank] = step;
+      }
+    }
+  }
+  std::set<std::uint32_t> steps;
+  for (const std::optional<std::uint32_t>& step : first_puff) {
+    REQUIRE(step.has_value());
+    steps.insert(*step);
+  }
+  CHECK(steps.size() >= kChimneys / 2);
+}
+
 TEST_CASE("une cheminée portée suit son porteur et meurt avec lui, celle du RSW ne bouge pas") {
   MapEffectTable table;
   const std::vector<ro::formats::RswEffect> objects = {

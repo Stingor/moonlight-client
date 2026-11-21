@@ -20,6 +20,9 @@ constexpr std::string_view kTextureFolder = "data\\texture\\";
 constexpr std::uint32_t kLongestCatchUpMs =
     static_cast<std::uint32_t>(kEffectNodeMaxCatchUpTicks * kEffectTickMs);
 
+// Le porteur d'une cheminée de la carte : aucun.
+constexpr std::uint32_t kNoOwner = 0;
+
 [[nodiscard]] glm::vec3 NativePlaceOf(const formats::RswEffect& object) {
   return {object.position[0], object.position[1], object.position[2]};
 }
@@ -53,7 +56,9 @@ void MapEffects::Raise(const MapEffectTable& table, std::span<const formats::Rsw
   std::int32_t wind_rank = 0;
   for (const formats::RswEffect& object : objects) {
     if (object.number == kMapChimneySmokeEffect) {
-      chimneys_.emplace_back(NativePlaceOf(object));
+      // ⚠ CHACUNE NAÎT EN COURS DE CYCLE : levées au même pas et au même âge,
+      // elles fumeraient d'un seul souffle.
+      chimneys_.emplace_back(NativePlaceOf(object), kNoOwner, DrawChimneyPhase(draws_));
     } else if (object.number == kMapEmitterEffect) {
       emitters_.emplace_back(NativePlaceOf(object), SettingOfRank(table.emitters, emitter_rank),
                              draws_);

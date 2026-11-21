@@ -35,6 +35,22 @@ inline constexpr std::string_view kChimneySmokeSprite = "data\\sprite\\이팩트
 // Combien de bouffées porte une cheminée.
 inline constexpr std::size_t kChimneyPuffs = 4;
 
+// UN CYCLE DE BOUFFÉES dure au moins ce nombre de pas : l'âge où une bouffée
+// a fini de monter, et où le client la fait renaître.
+inline constexpr std::int32_t kChimneyCycleSteps = 50;
+// ET IL S'ALLONGE D'UN REPOS, tiré à chaque renaissance entre zéro et ce nombre
+// de pas, exclu.
+//
+// ⚠ C'EST UN ÉCART VOULU AVEC LE CLIENT, dont le cycle est fixe : sans repos,
+// deux cheminées gardent à jamais le même écart, et la ville rejoue la même
+// séquence tous les cinquante pas.
+inline constexpr std::int32_t kChimneyRestSpreadSteps = 16;
+
+// LA PHASE D'UNE CHEMINÉE DE CARTE, tirée dans son cycle : l'âge que ses
+// bouffées ont déjà quand elle naît. Les objets d'une carte naissent tous au
+// même pas ; au même âge, ils fumeraient d'un seul souffle.
+[[nodiscard]] std::int32_t DrawChimneyPhase(std::uint32_t& draws);
+
 // L'IMAGE D'UNE BOUFFÉE : le premier calque de la première image du sprite,
 // et l'image qu'il désigne.
 struct ChimneySmokeLook {
@@ -50,16 +66,21 @@ struct ChimneySmokeLook {
 
 // UNE CHEMINÉE : le portage de l'effet de fumée du client.
 //
-// 🔴 SES BOUFFÉES VIVENT PAR CYCLES DE CINQUANTE PAS, ENSEMBLE. Nées avec un âge
-// nul, elles ne se montrent qu'à leur première renaissance, au pas cinquante :
-// avant, le sprite n'est pas encore posé. Chaque renaissance les ramène au pied
-// de la cheminée, les penche au hasard de 75 à 104 degrés sous la verticale et
-// les fait monter de 0,3 à 0,5 unité par pas ; elles tournent de trois quarts
-// de degré par pas, et s'effacent
-// de quinze d'alpha par pas passé le trente-quatrième.
+// 🔴 SES BOUFFÉES VIVENT PAR CYCLES, ENSEMBLE. Nées sans sprite, elles ne se
+// montrent qu'à leur première renaissance, quand leur âge atteint cinquante
+// pas. Chaque renaissance les ramène au pied de la cheminée, les penche au
+// hasard de 75 à 104 degrés sous la verticale et les fait monter de 0,3 à 0,5
+// unité par pas ; elles tournent de trois quarts de degré par pas, et
+// s'effacent de quinze d'alpha par pas passé le trente-quatrième.
 //
 // ⚠ ET LE CLIENT N'EN PEINT QU'UNE PARTIE : à chaque renaissance, il tire
 // combien des quatre se dessinent, entre une et quatre.
+//
+// ⚠ DEUX CHEMINÉES NE BATTENT PAS ENSEMBLE, et c'est notre écart avec le
+// client, chez qui toutes celles qui naissent au même pas renaissent ensemble
+// à jamais. Une cheminée de carte naît en cours de cycle (`DrawChimneyPhase`),
+// et chaque cycle s'allonge d'un repos tiré (`kChimneyRestSpreadSteps`),
+// pendant lequel ses bouffées finissent de s'effacer.
 class MapChimney {
  public:
   // La cheminée d'un objet 44, à sa place dans le repère du client.
@@ -68,7 +89,11 @@ class MapChimney {
   // sur un acteur fait naître le SUIT — sa place se recale sur la sienne à
   // chaque passe — et meurt quand il n'est plus là : voir
   // `MapEffects::FollowOwners`.
-  explicit MapChimney(glm::vec3 native_position, std::uint32_t owner_id = 0);
+  //
+  // `phase_steps` : l'âge que ses bouffées ont déjà à sa naissance. Leur
+  // première renaissance vient d'autant plus tôt.
+  explicit MapChimney(glm::vec3 native_position, std::uint32_t owner_id = 0,
+                      std::int32_t phase_steps = 0);
 
   // La recale sur la place de son porteur : ses bouffées suivent, chacune à
   // son écart.
@@ -111,6 +136,9 @@ class MapChimney {
   glm::vec3 position_{0.0F, 0.0F, 0.0F};
   std::uint32_t owner_id_ = 0;
   std::array<Puff, kChimneyPuffs> puffs_{};
+  // La durée du cycle en cours, repos compris : l'âge où ses bouffées
+  // renaîtront.
+  std::int32_t cycle_steps_ = kChimneyCycleSteps;
   // Champ 204 : un au constructeur.
   std::int32_t drawn_count_ = 1;
   bool hidden_ = false;

@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <optional>
 #include <set>
 #include <vector>
 
@@ -25,7 +26,13 @@ constexpr glm::vec3 kPlayerNear{0.0F, 0.0F, 0.0F};
 constexpr glm::vec3 kPlayerFar{1000.0F, 0.0F, 0.0F};
 constexpr MapEffectFrame kFrame{200, 200};
 // Le premier pas où les bouffées renaissent : leur âge atteint cinquante.
-constexpr int kFirstBirthTick = 51;
+constexpr int kFirstBirthTick = ro::render::kChimneyCycleSteps + 1;
+// Le cycle le plus long : le repos le plus long qui se tire.
+constexpr int kLongestCycleSteps =
+    ro::render::kChimneyCycleSteps + ro::render::kChimneyRestSpreadSteps - 1;
+// Le porteur d'une cheminée de la carte : aucun.
+constexpr std::uint32_t kNoOwner = 0;
+constexpr int kOpaque = 255;
 
 // L'image du sprite des cheminées : un calque neutre, 64 × 64.
 ChimneySmokeLook Look() {
@@ -53,6 +60,47 @@ void Tick(MapChimney& chimney, std::uint32_t& draws, int ticks, glm::vec3 player
   for (int tick = 0; tick < ticks; ++tick) {
     chimney.Tick(player, draws);
   }
+}
+
+// L'alpha des bouffées peintes — elles ont toutes le même âge —, ou rien tant
+// que la cheminée ne montre rien.
+std::optional<int> AlphaOf(const MapChimney& chimney) {
+  const std::vector<EffectWorldQuad> quads = QuadsOf(chimney);
+  if (quads.empty()) {
+    return std::nullopt;
+  }
+  return static_cast<int>(quads.front().tint[3]);
+}
+
+// Vrai au pas d'une renaissance : l'alpha des bouffées y remonte d'un coup à
+// l'opaque.
+bool BornBetween(std::optional<int> alpha_before, std::optional<int> alpha_after) {
+  return alpha_after == kOpaque && alpha_before.value_or(0) < kOpaque;
+}
+
+// UN CYCLE : combien de pas jusqu'à la renaissance suivante, et l'alpha que les
+// bouffées avaient au pas d'avant.
+struct Cycle {
+  int steps = 0;
+  int last_alpha = 0;
+};
+
+// Mène la cheminée jusqu'à sa prochaine renaissance. Sans renaissance au bout
+// du cycle le plus long, le compte de pas le dépasse.
+Cycle TickToNextBirth(MapChimney& chimney, std::uint32_t& draws) {
+  Cycle cycle;
+  std::optional<int> alpha = AlphaOf(chimney);
+  while (cycle.steps <= kLongestCycleSteps) {
+    chimney.Tick(kPlayerNear, draws);
+    ++cycle.steps;
+    const std::optional<int> next = AlphaOf(chimney);
+    if (BornBetween(alpha, next)) {
+      cycle.last_alpha = alpha.value_or(0);
+      return cycle;
+    }
+    alpha = next;
+  }
+  return cycle;
 }
 
 // L'angle, sur l'écran, du bord supérieur d'un quad : de son premier coin au
@@ -85,9 +133,40 @@ TEST_CASE("le nombre de bouffées peintes est tiré entre une et quatre") {
     CHECK(shown >= 1);
     CHECK(shown <= ro::render::kChimneyPuffs);
     seen.insert(shown);
-    Tick(chimney, draws, 50);
+    TickToNextBirth(chimney, draws);
   }
   CHECK(seen.size() >= 2);
+}
+
+TEST_CASE("une phase avance la première renaissance d'autant de pas") {
+  constexpr std::int32_t kPhaseSteps = 20;
+  std::uint32_t draws = 1;
+  MapChimney chimney(kChimneyPlace, kNoOwner, kPhaseSteps);
+  Tick(chimney, draws, kFirstBirthTick - kPhaseSteps - 1);
+  CHECK(QuadsOf(chimney).empty());
+  Tick(chimney, draws, 1);
+  CHECK_FALSE(QuadsOf(chimney).empty());
+}
+
+TEST_CASE(
+    "un cycle dure de cinquante pas à son repos le plus long, et change d'un cycle à l'autre") {
+  // L'alpha d'une bouffée au bout de cinquante pas : quinze retraits de quinze,
+  // de l'âge trente-cinq au quarante-neuvième.
+  constexpr int kFadedAlpha = 30;
+  std::uint32_t draws = 1;
+  MapChimney chimney(kChimneyPlace);
+  Tick(chimney, draws, kFirstBirthTick);
+  std::set<int> lengths;
+  for (int cycle = 0; cycle < 40; ++cycle) {
+    const Cycle next = TickToNextBirth(chimney, draws);
+    CHECK(next.steps >= ro::render::kChimneyCycleSteps);
+    CHECK(next.steps <= kLongestCycleSteps);
+    // LE REPOS NE COUPE PAS UNE BOUFFÉE : elle a fini de s'effacer avant de
+    // renaître.
+    CHECK(next.last_alpha <= kFadedAlpha);
+    lengths.insert(next.steps);
+  }
+  CHECK(lengths.size() >= 2);
 }
 
 TEST_CASE("une bouffée est large de soixante-quatre pixels à un septième, fois 1,5") {
@@ -133,9 +212,9 @@ TEST_CASE("le roulis tourne l'image sur place, il ne la promène pas") {
   std::uint32_t draws = 1;
   MapChimney chimney(kChimneyPlace);
   Tick(chimney, draws, kFirstBirthTick);
-  // Une renaissance sur deux cents pas : le roulis a tourné de 150 degrés sans
-  // jamais repartir de zéro. Si l'image n'était pas centrée sur son ancre, son
-  // centre décrirait un cercle large comme elle.
+  // Quatre renaissances : le roulis a tourné d'au moins 147 degrés sans jamais
+  // repartir de zéro. Si l'image n'était pas centrée sur son ancre, son centre
+  // décrirait un cercle large comme elle.
   const ro::render::BillboardBasis basis = Basis();
   for (int cycle = 0; cycle < 4; ++cycle) {
     const std::vector<EffectWorldQuad> quads = QuadsOf(chimney);
@@ -145,7 +224,7 @@ TEST_CASE("le roulis tourne l'image sur place, il ne la promène pas") {
                               quads.front().corners[2] + quads.front().corners[3]) *
                              0.25F;
     CHECK(glm::length(centre - (anchor + basis.forward)) <= 1e-3F);
-    Tick(chimney, draws, 50);
+    TickToNextBirth(chimney, draws);
   }
 }
 

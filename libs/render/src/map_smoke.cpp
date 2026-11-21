@@ -12,9 +12,7 @@
 namespace ro::render {
 namespace {
 
-// UNE BOUFFÉE RENAÎT quand son âge atteint ce nombre de pas.
-constexpr std::int32_t kPuffCycleSteps = 50;
-// Passé cet âge, elle s'efface de `kPuffFadeStep` par pas.
+// Passé cet âge, une bouffée s'efface de `kPuffFadeStep` par pas.
 constexpr std::int32_t kPuffFadeAfterSteps = 34;
 constexpr std::int32_t kPuffFadeStep = 15;
 constexpr std::int32_t kPuffOpaque = 255;
@@ -114,8 +112,17 @@ const std::string& ChimneySmokeTextureKey() {
   return key;
 }
 
-MapChimney::MapChimney(glm::vec3 native_position, std::uint32_t owner_id)
-    : position_(native_position), owner_id_(owner_id) {}
+std::int32_t DrawChimneyPhase(std::uint32_t& draws) {
+  return static_cast<std::int32_t>(NextEffectNodeDraw(draws) %
+                                   static_cast<std::uint32_t>(kChimneyCycleSteps));
+}
+
+MapChimney::MapChimney(glm::vec3 native_position, std::uint32_t owner_id, std::int32_t phase_steps)
+    : position_(native_position), owner_id_(owner_id) {
+  for (Puff& puff : puffs_) {
+    puff.age_steps = phase_steps;
+  }
+}
 
 void MapChimney::Tick(glm::vec3 native_player, std::uint32_t& draws, float reach_units) {
   ticked_ = true;
@@ -123,10 +130,15 @@ void MapChimney::Tick(glm::vec3 native_player, std::uint32_t& draws, float reach
   if (hidden_) {
     return;
   }
+  // ⚠ LES QUATRE ONT LE MÊME ÂGE ET RENAISSENT AU MÊME PAS : le cycle suivant ne
+  // se tire qu'une fois la boucle finie. Tiré dès la première renaissance, il
+  // retiendrait les trois autres bouffées jusqu'à la fin du repos.
+  bool reborn = false;
   for (Puff& puff : puffs_) {
-    if (puff.age_steps >= kPuffCycleSteps) {
+    if (puff.age_steps >= cycle_steps_) {
       // LA RENAISSANCE, dans l'ordre des tirages du client : la montée, la
       // pente, le cap, puis le nombre de bouffées peintes.
+      reborn = true;
       puff.dressed = true;
       puff.size = kPuffSize;
       puff.roll_step_degrees = kPuffRollStepDegrees;
@@ -150,6 +162,11 @@ void MapChimney::Tick(glm::vec3 native_player, std::uint32_t& draws, float reach
       }
     }
     ++puff.age_steps;
+  }
+  if (reborn) {
+    cycle_steps_ = kChimneyCycleSteps +
+                   static_cast<std::int32_t>(NextEffectNodeDraw(draws) %
+                                             static_cast<std::uint32_t>(kChimneyRestSpreadSteps));
   }
 }
 
