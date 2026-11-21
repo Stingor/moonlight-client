@@ -12,6 +12,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "table_cells.h"
 #include "trade_gestures.h"
 #include "ui_scale.h"
 #include "ui_text.h"
@@ -27,7 +28,6 @@ constexpr float kLeastHeightPixels = 300.0F;
 // Le champ du nom commence après son libellé.
 constexpr float kNameLabelPixels = 45.0F;
 // Les colonnes.
-constexpr float kOwnedColumnPixels = 46.0F;
 constexpr float kAmountColumnPixels = 56.0F;
 constexpr float kPriceColumnPixels = 96.0F;
 constexpr float kTotalColumnPixels = 88.0F;
@@ -78,7 +78,6 @@ void DrawName(BuyingStoreSetupState& state, const BuyingStoreSetupView& view) {
 
 void DrawCandidates(BuyingStoreSetupState& state, const BuyingStoreSetupView& view,
                     const SkinArt& art, float height, BuyingStoreSetupAction& action) {
-  const float scale = Scale();
   const bool full = state.lines.size() >= view.slots;
   ImGui::BeginChild("##buying_store_candidates", ImVec2(-1.0F, height), ImGuiChildFlags_Borders);
   if (view.candidates.empty()) {
@@ -87,7 +86,7 @@ void DrawCandidates(BuyingStoreSetupState& state, const BuyingStoreSetupView& vi
                                ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
     ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(core::Tr("Possédé"), ImGuiTableColumnFlags_WidthFixed,
-                            kOwnedColumnPixels * scale);
+                            AmountColumnWidth(core::Tr("Possédé")));
     ImGui::TableSetupColumn("##place", ImGuiTableColumnFlags_WidthFixed,
                             SkinSmallButtonWidth(core::Tr("Poser"), art));
     ImGui::TableHeadersRow();
@@ -143,7 +142,7 @@ void DrawLines(BuyingStoreSetupState& state, const BuyingStoreSetupView& view, c
                         ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
     ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(core::Tr("Possédé"), ImGuiTableColumnFlags_WidthFixed,
-                            kOwnedColumnPixels * scale);
+                            AmountColumnWidth(core::Tr("Possédé")));
     ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
                             kAmountColumnPixels * scale);
     ImGui::TableSetupColumn(core::Tr("Prix"), ImGuiTableColumnFlags_WidthFixed,

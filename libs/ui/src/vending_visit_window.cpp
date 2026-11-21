@@ -15,6 +15,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "table_cells.h"
 #include "trade_gestures.h"
 #include "ui_scale.h"
 #include "ui_text.h"
@@ -27,7 +28,6 @@ constexpr float kFirstWidthPixels = 560.0F;
 constexpr float kFirstHeightPixels = 460.0F;
 constexpr float kLeastWidthPixels = 380.0F;
 constexpr float kLeastHeightPixels = 240.0F;
-constexpr float kStockColumnPixels = 45.0F;
 constexpr float kAmountColumnPixels = 60.0F;
 constexpr float kAmountFieldPixels = 56.0F;
 // Les rangs d'identité du panier, loin de ceux des offres.
@@ -83,7 +83,7 @@ void DrawOffers(VendingVisitWindowState& state, const VendingVisitView& view, co
   }
   ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(core::Tr("Stock"), ImGuiTableColumnFlags_WidthFixed,
-                          kStockColumnPixels * scale);
+                          AmountColumnWidth(core::Tr("Stock")));
   ImGui::TableSetupColumn(core::Tr("Prix"), ImGuiTableColumnFlags_WidthFixed, price_width);
   ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
                           kAmountColumnPixels * scale);
@@ -136,7 +136,6 @@ void DrawOffers(VendingVisitWindowState& state, const VendingVisitView& view, co
 
 void DrawBasket(VendingVisitWindowState& state, const VendingVisitView& view, const SkinArt& art,
                 VendingVisitAction& action) {
-  const float scale = Scale();
   if (state.basket.empty()) {
     ImGui::TextDisabled("%s", core::Tr("Panier vide."));
     return;
@@ -153,7 +152,7 @@ void DrawBasket(VendingVisitWindowState& state, const VendingVisitView& view, co
   }
   ImGui::TableSetupColumn(core::Tr("Panier"), ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
-                          kStockColumnPixels * scale);
+                          AmountColumnWidth(core::Tr("Qté")));
   ImGui::TableSetupColumn(core::Tr("Total"), ImGuiTableColumnFlags_WidthFixed, total_width);
   ImGui::TableSetupColumn("##del", ImGuiTableColumnFlags_WidthFixed,
                           SkinSmallButtonWidth(core::Tr("Retirer"), art));

@@ -15,6 +15,7 @@
 #include "ro/ui/skinned_window.h"
 #include "ro/ui/trade_widgets.h"
 
+#include "table_cells.h"
 #include "ui_scale.h"
 #include "ui_text.h"
 
@@ -27,7 +28,6 @@ constexpr float kRowPixels = 25.0F;
 // Les colonnes : icône, échoppe, objet, quantité, prix.
 constexpr float kIconColumnPixels = 45.0F;
 constexpr float kShopColumnPixels = 110.0F;
-constexpr float kCountColumnPixels = 30.0F;
 constexpr float kPriceColumnPixels = 75.0F;
 // La largeur d'un champ de saisie.
 constexpr float kFieldPixels = 76.0F;
@@ -178,7 +178,7 @@ void DrawResults(StoreSearchWindowState& state, const StoreSearchView& view,
   ImGui::TableSetupColumn(std::string(view.words.item).append("##ss_item_col").c_str(),
                           ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(std::string(view.words.count).append("##ss_count").c_str(),
-                          ImGuiTableColumnFlags_WidthFixed, kCountColumnPixels * scale);
+                          ImGuiTableColumnFlags_WidthFixed, AmountColumnWidth(view.words.count));
   ImGui::TableSetupColumn(std::string(view.words.price).append("##ss_price").c_str(),
                           ImGuiTableColumnFlags_WidthFixed, kPriceColumnPixels * scale);
   ImGui::TableHeadersRow();

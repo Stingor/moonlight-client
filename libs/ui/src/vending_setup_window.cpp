@@ -16,6 +16,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "table_cells.h"
 #include "trade_gestures.h"
 #include "ui_scale.h"
 #include "ui_text.h"
@@ -32,7 +33,6 @@ constexpr float kLeastHeightPixels = 300.0F;
 // Le décalage du champ de nom derrière son libellé.
 constexpr float kNameLabelPixels = 45.0F;
 // Les colonnes du stock en liste.
-constexpr float kStockLeftColumnPixels = 46.0F;
 constexpr float kStockAmountColumnPixels = 56.0F;
 // Les colonnes des lignes posées.
 constexpr float kLineAmountColumnPixels = 56.0F;
@@ -146,7 +146,7 @@ void DrawStockList(VendingSetupWindowState& state, const VendingSetupView& view,
   }
   ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(core::Tr("Reste"), ImGuiTableColumnFlags_WidthFixed,
-                          kStockLeftColumnPixels * scale);
+                          AmountColumnWidth(core::Tr("Reste")));
   ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
                           kStockAmountColumnPixels * scale);
   ImGui::TableSetupColumn("##act", ImGuiTableColumnFlags_WidthFixed,

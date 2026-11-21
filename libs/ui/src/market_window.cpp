@@ -25,7 +25,6 @@ namespace {
 // ── LES MESURES ─────────────────────────────────────────────────────────────
 constexpr float kItemColumnPixels = 180.0F;
 constexpr float kPriceColumnPixels = 90.0F;
-constexpr float kAmountColumnPixels = 40.0F;
 // La colonne de la carte, à sa première ouverture, tient ce texte.
 constexpr const char* kMapColumnSample = "moc_ruins 999,999";
 constexpr int kResultColumnCount = kMarketActionsColumn + 1;
@@ -78,7 +77,7 @@ struct ResultColumns {
   return ResultColumns{
       .item = kItemColumnPixels * scale,
       .price = kPriceColumnPixels * scale,
-      .amount = kAmountColumnPixels * scale,
+      .amount = AmountColumnWidth(core::Tr("Qté")),
       .map = ImGui::CalcTextSize(kMapColumnSample).x,
       .actions = SkinSmallButtonWidth(core::Tr("Y aller"), art) + ImGui::GetStyle().ItemSpacing.x +
                  SkinSmallButtonWidth(core::Tr("Voir"), art),
@@ -411,7 +410,7 @@ void DrawStoreWindow(MarketWindowState& state, const MarketView& view, const Ski
       ImGui::TableSetupColumn(core::Tr("Qté"),
                               ImGuiTableColumnFlags_WidthFixed |
                                   (view.store_amount_shown ? 0 : ImGuiTableColumnFlags_Disabled),
-                              kAmountColumnPixels * scale);
+                              AmountColumnWidth(core::Tr("Qté")));
       ImGui::TableHeadersRow();
       for (std::size_t rank = 0; rank < view.store_rows.size(); ++rank) {
         const MarketRowView& row = view.store_rows[rank];

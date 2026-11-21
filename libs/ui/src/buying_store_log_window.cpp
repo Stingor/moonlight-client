@@ -6,6 +6,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "table_cells.h"
 #include "ui_scale.h"
 #include "ui_text.h"
 
@@ -15,7 +16,6 @@ namespace {
 // ── LES MESURES (« Historique ») ────────────────────────────────────────────
 constexpr float kLeastWidthPixels = 260.0F;
 constexpr float kMostWidthPixels = 900.0F;
-constexpr float kAmountColumnPixels = 45.0F;
 constexpr float kPriceColumnPixels = 90.0F;
 constexpr float kZenyColumnPixels = 90.0F;
 // L'heure de la vente et le vendeur.
@@ -55,7 +55,7 @@ BuyingStoreLogAction DrawBuyingStoreLogWindow(BuyingStoreLogState& state,
       ImGui::TableSetupColumn(core::Tr("Vendeur"), ImGuiTableColumnFlags_WidthFixed,
                               kSellerColumnPixels * scale);
       ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
-                              kAmountColumnPixels * scale);
+                              AmountColumnWidth(core::Tr("Qté")));
       ImGui::TableSetupColumn(core::Tr("Prix"), ImGuiTableColumnFlags_WidthFixed,
                               kPriceColumnPixels * scale);
       ImGui::TableSetupColumn(core::Tr("Montant"), ImGuiTableColumnFlags_WidthFixed,

@@ -22,6 +22,16 @@ namespace ro::ui {
 // qui s'y ajoute.
 [[nodiscard]] float SortedHeaderWidth(std::string_view label);
 
+// LA PLUS GRANDE PILE QUE LE SERVEUR ADMET, écrite : une colonne de quantité
+// la tient entière, quelle que soit la police.
+inline constexpr const char* kWidestStackAmount = "99999";
+
+// La largeur d'une colonne de quantité : son en-tête traduit ou la plus grande
+// pile.
+[[nodiscard]] float AmountColumnWidth(std::string_view header);
+// La même, pour une colonne TRIABLE : l'en-tête y porte aussi sa flèche.
+[[nodiscard]] float SortedAmountColumnWidth(std::string_view header);
+
 // UN TEXTE QUE SA COLONNE COUPE : plus large que la place qui reste dans la
 // cellule. À juger AVANT de l'écrire.
 [[nodiscard]] bool OverflowsCell(std::string_view text);

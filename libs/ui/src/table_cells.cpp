@@ -45,6 +45,14 @@ float SortedHeaderWidth(std::string_view label) {
   return TextWidth(label) + ImGui::GetFontSize() + ImGui::GetStyle().FramePadding.x;
 }
 
+float AmountColumnWidth(std::string_view header) {
+  return std::max(TextWidth(header), TextWidth(kWidestStackAmount));
+}
+
+float SortedAmountColumnWidth(std::string_view header) {
+  return std::max(SortedHeaderWidth(header), TextWidth(kWidestStackAmount));
+}
+
 bool OverflowsCell(std::string_view text) {
   return TextWidth(text) > ImGui::GetContentRegionAvail().x;
 }

@@ -19,6 +19,7 @@
 #include "item_grid.h"
 #include "storage_rows.h"
 #include "storage_shelves.h"
+#include "table_cells.h"
 #include "transfer_freeze.h"
 
 namespace ro::ui {
@@ -55,7 +56,6 @@ constexpr const char* kTableId = "lignes";
 // l'objet, elle, prend ce qui reste.
 constexpr float kSlotColumnPixels = 54.0F;
 constexpr float kItemIdColumnPixels = 60.0F;
-constexpr float kAmountColumnPixels = 36.0F;
 // La valeur d'une pile tient sept chiffres et son « z » : une pile de mille
 // pièces d'un objet cher passe le million.
 constexpr float kValueColumnPixels = 72.0F;
@@ -152,7 +152,7 @@ void SetupColumns(const StorageWindowState& state) {
   ImGui::TableSetupColumn(
       StorageColumnLabel(StorageColumn::kAmount),
       ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_PreferSortDescending,
-      kAmountColumnPixels);
+      SortedAmountColumnWidth(StorageColumnLabel(StorageColumn::kAmount)));
   ImGui::TableSetupColumn(StorageColumnLabel(StorageColumn::kValue),
                           fixed | (state.value_column ? 0 : off), kValueColumnPixels);
   ImGui::TableHeadersRow();

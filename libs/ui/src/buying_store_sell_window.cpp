@@ -11,6 +11,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "table_cells.h"
 #include "trade_gestures.h"
 #include "ui_scale.h"
 #include "ui_text.h"
@@ -26,9 +27,7 @@ constexpr float kFirstHeightPixels = 500.0F;
 constexpr float kPaneRows = 5.0F;
 // Le pied : total, fonds, verdict, puis les boutons.
 constexpr float kFooterTextRows = 3.0F;
-constexpr float kWantedColumnPixels = 52.0F;
 constexpr float kPriceColumnPixels = 110.0F;
-constexpr float kStockColumnPixels = 46.0F;
 constexpr float kAmountColumnPixels = 56.0F;
 constexpr float kAmountFieldPixels = 52.0F;
 // Les identités des trois tables, loin les unes des autres.
@@ -95,7 +94,7 @@ void DrawWanted(const BuyingStoreSellView& view, const SkinArt& art, float heigh
                                ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
     ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(core::Tr("Voulu"), ImGuiTableColumnFlags_WidthFixed,
-                            kWantedColumnPixels * scale);
+                            AmountColumnWidth(core::Tr("Voulu")));
     ImGui::TableSetupColumn(core::Tr("Prix"), ImGuiTableColumnFlags_WidthFixed,
                             kPriceColumnPixels * scale);
     ImGui::TableHeadersRow();
@@ -130,7 +129,7 @@ void DrawOffers(BuyingStoreSellState& state, const BuyingStoreSellView& view, co
                                ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
     ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(core::Tr("Stock"), ImGuiTableColumnFlags_WidthFixed,
-                            kStockColumnPixels * scale);
+                            AmountColumnWidth(core::Tr("Stock")));
     ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
                             kAmountColumnPixels * scale);
     ImGui::TableSetupColumn("##add", ImGuiTableColumnFlags_WidthFixed,
@@ -208,7 +207,7 @@ void DrawCart(BuyingStoreSellState& state, const BuyingStoreSellView& view, cons
                                ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
     ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
-                            kStockColumnPixels * scale);
+                            AmountColumnWidth(core::Tr("Qté")));
     ImGui::TableSetupColumn(core::Tr("Total"), ImGuiTableColumnFlags_WidthFixed,
                             kPriceColumnPixels * scale);
     ImGui::TableSetupColumn("##remove", ImGuiTableColumnFlags_WidthFixed,

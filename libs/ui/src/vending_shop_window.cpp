@@ -12,6 +12,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "table_cells.h"
 #include "ui_scale.h"
 #include "ui_text.h"
 
@@ -22,7 +23,6 @@ namespace {
 // Les deux panneaux s'ajustent à leur contenu, entre ces bornes.
 constexpr float kLeastWidthPixels = 260.0F;
 constexpr float kMostWidthPixels = 900.0F;
-constexpr float kAmountColumnPixels = 45.0F;
 constexpr float kPriceColumnPixels = 90.0F;
 // Les deux colonnes que le journal ajoute : l'heure et l'acheteur.
 constexpr float kTimeColumnPixels = 100.0F;
@@ -47,7 +47,7 @@ void DrawShopLines(VendingShopWindowState& state, const VendingShopView& view,
   }
   ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthFixed);
   ImGui::TableSetupColumn(core::Tr("Reste"), ImGuiTableColumnFlags_WidthFixed,
-                          kAmountColumnPixels * scale);
+                          AmountColumnWidth(core::Tr("Reste")));
   ImGui::TableSetupColumn(core::Tr("Prix"), ImGuiTableColumnFlags_WidthFixed,
                           kPriceColumnPixels * scale);
   ImGui::TableSetupColumn(core::Tr("Total"), ImGuiTableColumnFlags_WidthFixed,
@@ -164,7 +164,7 @@ VendingLogAction DrawVendingLogWindow(VendingLogWindowState& state, const Vendin
                               kTimeColumnPixels * scale);
       ImGui::TableSetupColumn(core::Tr("Item"), ImGuiTableColumnFlags_WidthFixed);
       ImGui::TableSetupColumn(core::Tr("Qté"), ImGuiTableColumnFlags_WidthFixed,
-                              kAmountColumnPixels * scale);
+                              AmountColumnWidth(core::Tr("Qté")));
       ImGui::TableSetupColumn(core::Tr("Prix"), ImGuiTableColumnFlags_WidthFixed,
                               kPriceColumnPixels * scale);
       ImGui::TableSetupColumn(core::Tr("Montant"), ImGuiTableColumnFlags_WidthFixed,
