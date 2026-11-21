@@ -432,15 +432,21 @@ const char* NavigationRaceName(int race) {
 
 void OpenNavigationSearch(NavigationWindowState& state, std::string_view term, bool monsters_only,
                           std::string_view bound_map) {
+  // Sans la pastille Monstres, un nom courant comme « Poring » se noierait sous
+  // les maps et les NPC homonymes.
+  OpenNavigationSearch(
+      state, term, monsters_only ? NavigationFilter::kMonsters : NavigationFilter::kAll, bound_map);
+}
+
+void OpenNavigationSearch(NavigationWindowState& state, std::string_view term,
+                          NavigationFilter filter, std::string_view bound_map) {
   if (term.empty()) {
     return;
   }
   state.open = true;
   state.raise = true;
   SetTerm(state, term);
-  // Sans la pastille Monstres, un nom courant comme « Poring » se noierait sous
-  // les maps et les NPC homonymes.
-  state.filter = monsters_only ? NavigationFilter::kMonsters : NavigationFilter::kAll;
+  state.filter = filter;
   state.bound_map = std::string(bound_map);
   ForgetSelection(state);
 }

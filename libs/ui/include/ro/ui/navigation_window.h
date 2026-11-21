@@ -175,6 +175,9 @@ struct NavigationWindowState {
 // borne à une map, vide pour aucune. ⚠ `app` lance lui-même la recherche.
 void OpenNavigationSearch(NavigationWindowState& state, std::string_view term, bool monsters_only,
                           std::string_view bound_map = {});
+// La même, sur la pastille que le demandeur choisit.
+void OpenNavigationSearch(NavigationWindowState& state, std::string_view term,
+                          NavigationFilter filter, std::string_view bound_map = {});
 
 struct NavigationAnswer {
   // Le terme a changé — vide compris : la liste se vide alors.

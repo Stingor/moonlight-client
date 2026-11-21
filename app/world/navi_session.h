@@ -13,6 +13,7 @@
 #include "ro/sim/map_guidance.h"
 #include "ro/sim/navi_guide.h"
 #include "ro/sim/navigation_request.h"
+#include "ro/ui/rich_text.h"
 #include "ro/vfs/town_info.h"
 #include "ro/vfs/vfs.h"
 
@@ -109,6 +110,14 @@ class NaviSession {
   void GuideToPlace(std::string_view map_name, int cell_x, int cell_y);
   // Un PNJ du graphe.
   void GuideToNpc(std::uint32_t npc_id);
+  // UN LIEN `<NAVI>` du texte balisé, avec sa cible et ce que son trajet
+  // s'autorise. Une recherche n'est pas un guidage : elle passe par `Search`.
+  //
+  // ⚠ UNE CIBLE INTROUVABLE NE REND PAS LE LIEN MUET. Un PNJ absent de la case,
+  // ou des tables encore en lecture, guident vers la case ; un monstre que la
+  // carte ne connaît pas, vers la carte. Le lien mène toujours là où le texte
+  // l'annonce.
+  void GuideToLink(const ro::ui::RichPlace& place);
   // Une demande du serveur (`navigateto`).
   void GuideFromServer(const ro::sim::NavigationRequest& request);
 
@@ -128,6 +137,10 @@ class NaviSession {
     std::string term;
     std::string only_map;
   };
+
+  // Le PNJ des tables posé EXACTEMENT sur la case, rien sans tables ou sans PNJ.
+  [[nodiscard]] std::optional<std::uint32_t> NpcAt(ro::formats::NaviMapIndex map, int cell_x,
+                                                   int cell_y) const;
 
   std::filesystem::path client_root_;
   std::optional<WaitingSearch> waiting_search_;

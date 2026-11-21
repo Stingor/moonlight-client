@@ -26,6 +26,7 @@
 #include "ro/sim/chat_line.h"
 #include "ro/sim/inventory.h"
 #include "ro/sim/world.h"
+#include "ro/ui/navigation_window.h"
 #include "ro/ui/rich_text.h"
 
 #include "chat/chat_place_link.h"
@@ -33,6 +34,7 @@
 #include "game/cash_shop_stage.h"
 #include "game/game.h"
 #include "game/mail_stage.h"
+#include "game/navigation_windows.h"
 #include "game/npc_shop_stage.h"
 #include "game/trade_stages.h"
 #include "game/ui_answers.h"
@@ -43,6 +45,24 @@
 #include "world/player_report.h"
 
 namespace moonclient {
+namespace {
+
+// La pastille de la navigation qui montre ce qu'une recherche d'un lien demande.
+[[nodiscard]] ro::ui::NavigationFilter NavigationFilterOf(ro::ui::RichPlaceSearch shows) noexcept {
+  switch (shows) {
+    case ro::ui::RichPlaceSearch::kMaps:
+      return ro::ui::NavigationFilter::kMaps;
+    case ro::ui::RichPlaceSearch::kNpcs:
+      return ro::ui::NavigationFilter::kNpcs;
+    case ro::ui::RichPlaceSearch::kMonsters:
+      return ro::ui::NavigationFilter::kMonsters;
+    case ro::ui::RichPlaceSearch::kAll:
+      break;
+  }
+  return ro::ui::NavigationFilter::kAll;
+}
+
+}  // namespace
 
 // LE LIEN SUIVI DEPUIS LA DESCRIPTION D'UNE COMPÉTENCE.
 //
@@ -80,10 +100,7 @@ void Game::FollowDescriptionLink(const ro::ui::DescriptionWindowAction& asked,
       ro::core::LogWarning("description : lieu illisible — {}", asked.followed);
       return;
     }
-    navi_.GuideToPlace(place->map, place->x, place->y);
-    world_.RecordChat(
-        ro::sim::ChatKind::kServer, 0,
-        PlaceDestinationLine(PlaceLink{.map = place->map, .x = place->x, .y = place->y}), now_ms);
+    FollowPlaceLink(*place, now_ms);
     return;
   }
   // 🔴 UNE ADRESSE OUVRE UN PROGRAMME DU SYSTÈME, et elle vient d'une DONNÉE du
@@ -336,6 +353,32 @@ void Game::FollowTradeItem(const TradeItemFocus& focus, std::uint32_t now_ms) {
     item.from_holder = ro::ui::ItemHolder::kChatLink;
   }
   FollowItemGesture(focus.gesture, item, now_ms);
+}
+
+void Game::FollowPlaceLink(const ro::ui::RichPlace& place, std::uint32_t now_ms) {
+  ro::ui::NavigationWindowState& window = windows_.navigation->state;
+  if (place.search) {
+    // UNE RECHERCHE ouvre toujours la fenêtre, sur la pastille que le lien
+    // demande. ⚠ LA FENÊTRE NE CHERCHE PAS À L'OUVERTURE : la recherche part ici.
+    ro::ui::OpenNavigationSearch(window, place.map, NavigationFilterOf(place.search_shows));
+    navi_.Search(place.map, /*only_map=*/{}, world_.map_name());
+    return;
+  }
+  // LE LIEU LANCE LE GUIDAGE, et la conversation dit vers où, comme pour un
+  // lieu partagé : le trajet se lit sur la minimap et au sol, la destination
+  // reste écrite et cliquable. Une carte ou un monstre s'écrit sans case.
+  navi_.GuideToLink(place);
+  const bool whole_map = place.target == ro::ui::RichPlaceTarget::kMap ||
+                         place.target == ro::ui::RichPlaceTarget::kMonster;
+  world_.RecordChat(
+      ro::sim::ChatKind::kServer, 0,
+      PlaceDestinationLine(
+          PlaceLink{.map = place.map, .x = whole_map ? 0 : place.x, .y = whole_map ? 0 : place.y}),
+      now_ms);
+  if (place.open_window) {
+    window.open = true;
+    window.raise = true;
+  }
 }
 
 }  // namespace moonclient

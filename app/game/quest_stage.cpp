@@ -437,8 +437,10 @@ void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanel
   if (asked.guide.has_value() && asked.guide->kind == ro::ui::TrackerKind::kQuest) {
     const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(asked.guide->key) : nullptr;
     if (info != nullptr && info->npc.has_value()) {
-      guide_ = ro::ui::RichPlace{
-          .map = info->npc->map_name, .x = info->npc->cell_x, .y = info->npc->cell_y};
+      guide_ = ro::ui::RichPlace{.map = info->npc->map_name,
+                                 .x = info->npc->cell_x,
+                                 .y = info->npc->cell_y,
+                                 .open_window = false};
     }
   }
   if (asked.untrack.has_value() && asked.untrack->kind == ro::ui::TrackerKind::kQuest) {

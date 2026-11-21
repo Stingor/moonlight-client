@@ -317,6 +317,89 @@ TEST_CASE("Texte balisé : un lieu se lit carte, x, y", "[ui][texte]") {
   CHECK_FALSE(ro::ui::ReadRichPlace("prontera,x,180").has_value());
 }
 
+TEST_CASE("Texte balisé : un lieu de trois champs vise le PNJ, par tout trajet", "[ui][texte]") {
+  const auto place = ro::ui::ReadRichPlace("prontera,150,180");
+  REQUIRE(place.has_value());
+  CHECK(place->target == ro::ui::RichPlaceTarget::kNpc);
+  CHECK_FALSE(place->search);
+  CHECK(place->allow_transport_services);
+  CHECK_FALSE(place->allow_scrolls);
+  CHECK(place->allow_airport);
+  CHECK(place->open_window);
+}
+
+TEST_CASE("Texte balisé : la queue d'un lieu dit sa cible, son trajet et sa fenêtre",
+          "[ui][texte]") {
+  // Ce que les scripts du serveur écrivent : une case, services et aéroport,
+  // sans fenêtre.
+  const auto scripted = ro::ui::ReadRichPlace("payon,252,297,0,101,0");
+  REQUIRE(scripted.has_value());
+  CHECK(scripted->target == ro::ui::RichPlaceTarget::kCell);
+  CHECK(scripted->allow_transport_services);
+  CHECK_FALSE(scripted->allow_scrolls);
+  CHECK(scripted->allow_airport);
+  CHECK_FALSE(scripted->open_window);
+
+  // « 000 » : la marche et les portails seuls.
+  const auto walking = ro::ui::ReadRichPlace("harboro1,156,215,0,000,0");
+  REQUIRE(walking.has_value());
+  CHECK_FALSE(walking->allow_transport_services);
+  CHECK_FALSE(walking->allow_scrolls);
+  CHECK_FALSE(walking->allow_airport);
+
+  const auto map = ro::ui::ReadRichPlace("geffen,0,0,1,010,1");
+  REQUIRE(map.has_value());
+  CHECK(map->target == ro::ui::RichPlaceTarget::kMap);
+  CHECK(map->allow_scrolls);
+  CHECK_FALSE(map->allow_airport);
+  CHECK(map->open_window);
+
+  const auto npc = ro::ui::ReadRichPlace("prontera,146,89,2,100,0");
+  REQUIRE(npc.has_value());
+  CHECK(npc->target == ro::ui::RichPlaceTarget::kNpc);
+
+  // Le monstre se désigne par sa classe de sprite, au 7ᵉ champ.
+  constexpr std::uint32_t kPoringClass = 1002;
+  const auto monster = ro::ui::ReadRichPlace("prt_fild08,0,0,3,0,1,1002");
+  REQUIRE(monster.has_value());
+  CHECK(monster->target == ro::ui::RichPlaceTarget::kMonster);
+  CHECK(monster->monster_class == kPoringClass);
+
+  // Une cible inconnue ne mène nulle part.
+  CHECK_FALSE(ro::ui::ReadRichPlace("prontera,150,180,4,101,0").has_value());
+  CHECK_FALSE(ro::ui::ReadRichPlace("prontera,150,180,-1,101,0").has_value());
+}
+
+TEST_CASE("Texte balisé : le trajet se lit chiffre par chiffre, de gauche à droite",
+          "[ui][texte]") {
+  // Un chiffre au-delà de 1 déborde sur le suivant : 20 vaut dizaines ET unités.
+  const auto twenty = ro::ui::ReadRichPlace("prontera,1,1,0,20,0");
+  REQUIRE(twenty.has_value());
+  CHECK_FALSE(twenty->allow_transport_services);
+  CHECK(twenty->allow_scrolls);
+  CHECK(twenty->allow_airport);
+
+  const auto one = ro::ui::ReadRichPlace("prontera,1,1,0,1,0");
+  REQUIRE(one.has_value());
+  CHECK_FALSE(one->allow_transport_services);
+  CHECK_FALSE(one->allow_scrolls);
+  CHECK(one->allow_airport);
+}
+
+TEST_CASE("Texte balisé : le code -222 change le lieu en recherche", "[ui][texte]") {
+  const auto monsters = ro::ui::ReadRichPlace("Poring,0,0,3,-222");
+  REQUIRE(monsters.has_value());
+  CHECK(monsters->search);
+  CHECK(monsters->map == "Poring");
+  CHECK(monsters->search_shows == ro::ui::RichPlaceSearch::kMonsters);
+
+  const auto all = ro::ui::ReadRichPlace("kafra,0,0,0,-222,0");
+  REQUIRE(all.has_value());
+  CHECK(all->search_shows == ro::ui::RichPlaceSearch::kAll);
+
+  CHECK_FALSE(ro::ui::ReadRichPlace("kafra,0,0,4,-222,0").has_value());
+}
+
 TEST_CASE("Texte balisé : ses couleurs restent lisibles sur le papier", "[ui][texte]") {
   // 🔴 LE `^0000FF` D'UNE DESCRIPTION EST ÉCRIT POUR LE BLANC : sur un papier
   // sombre, il s'éclaircit — et le même bleu deux fois donne deux fois le même.

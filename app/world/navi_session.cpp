@@ -119,6 +119,52 @@ void NaviSession::GuideToNpc(std::uint32_t npc_id) {
   guide.Request(std::move(request));
 }
 
+void NaviSession::GuideToLink(const ro::ui::RichPlace& place) {
+  NaviGuideRequest request;
+  request.map_name = place.map;
+  request.options.allow_transport_services = place.allow_transport_services;
+  request.options.allow_airport = place.allow_airport;
+  // ⚠ LES PARCHEMINS N'ONT PAS DE LIAISON dans le graphe : leur permission ne
+  // change aucun itinéraire.
+  const ro::formats::NaviMapIndex map =
+      data_ != nullptr ? data_->FindMap(place.map) : ro::formats::kNoNaviMap;
+  bool to_cell = place.target == ro::ui::RichPlaceTarget::kCell;
+  if (place.target == ro::ui::RichPlaceTarget::kNpc) {
+    if (const std::optional<std::uint32_t> npc_id = NpcAt(map, place.x, place.y)) {
+      request.kind = NaviGoalKind::kNpc;
+      request.npc_id = *npc_id;
+    } else {
+      ro::core::LogInfo("navigation : aucun PNJ en {} ({}, {}) — guidage vers la case", place.map,
+                        place.x, place.y);
+      to_cell = true;
+    }
+  }
+  // Une coordonnée nulle n'est pas une case : la carte entière.
+  if (to_cell && place.x > 0 && place.y > 0) {
+    request.kind = NaviGoalKind::kCell;
+    request.cell_x = place.x;
+    request.cell_y = place.y;
+  }
+  if (place.target == ro::ui::RichPlaceTarget::kMonster && map != ro::formats::kNoNaviMap &&
+      std::ranges::none_of(data_->SpawnsOn(map), [&](std::uint32_t rank) {
+        return data_->spawns[rank].sprite_class == place.monster_class;
+      })) {
+    ro::core::LogInfo("navigation : la classe {} n'apparaît pas en {} — guidage vers la carte",
+                      place.monster_class, place.map);
+  }
+  guide.Request(std::move(request));
+}
+
+std::optional<std::uint32_t> NaviSession::NpcAt(ro::formats::NaviMapIndex map, int cell_x,
+                                                int cell_y) const {
+  if (data_ == nullptr || map == ro::formats::kNoNaviMap) return std::nullopt;
+  for (const std::uint32_t rank : data_->NpcsOn(map)) {
+    const ro::formats::NaviNpc& npc = data_->npcs[rank];
+    if (npc.cell_x == cell_x && npc.cell_y == cell_y) return npc.npc_id;
+  }
+  return std::nullopt;
+}
+
 void NaviSession::GuideFromServer(const ro::sim::NavigationRequest& asked) {
   NaviGuideRequest request;
   request.map_name = asked.map;

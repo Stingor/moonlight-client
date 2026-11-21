@@ -1,5 +1,7 @@
 // LA RECHERCHE DEMANDÉE AVANT LES TABLES : retenue, puis lancée à leur
 // adoption — et une seule, la dernière.
+//
+// ET LES LIENS `<NAVI>` : ce que chaque cible du lien demande au guidage.
 
 #include "world/navi_session.h"
 
@@ -7,6 +9,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <string_view>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -99,4 +102,88 @@ TEST_CASE("Session de navigation : les préférences vivent sous le dossier du c
 
   CHECK(std::filesystem::exists(moonclient::NaviPrefsPath(client.path())));
   CHECK_FALSE(std::filesystem::exists(moonclient::NaviPrefsPath(installation.path())));
+}
+
+namespace {
+
+constexpr std::uint32_t kKafraId = 7;
+constexpr std::int16_t kKafraCellX = 146;
+constexpr std::int16_t kKafraCellY = 89;
+constexpr std::uint16_t kPoringClass = 1002;
+
+// Prontera porte une Kafra et des Poring.
+std::shared_ptr<NaviData> PronteraWithKafra() {
+  std::shared_ptr<NaviData> data = TwoMaps();
+  ro::formats::NaviNpc kafra;
+  kafra.map = kProntera;
+  kafra.npc_id = kKafraId;
+  kafra.name = "Kafra";
+  kafra.cell_x = kKafraCellX;
+  kafra.cell_y = kKafraCellY;
+  data->npcs.push_back(kafra);
+  ro::formats::NaviSpawn poring;
+  poring.map = kProntera;
+  poring.sprite_class = kPoringClass;
+  poring.name = "Poring";
+  data->spawns.push_back(poring);
+  data->BuildIndexes();
+  return data;
+}
+
+ro::ui::RichPlace Link(std::string_view payload) {
+  const std::optional<ro::ui::RichPlace> place = ro::ui::ReadRichPlace(payload);
+  REQUIRE(place.has_value());
+  return *place;
+}
+
+}  // namespace
+
+TEST_CASE("Navigation : un lien vise le PNJ de sa case, sinon la case", "[app][navigation]") {
+  NaviSession session;
+  session.Adopt(PronteraWithKafra(), "geffen");
+
+  session.GuideToLink(Link("prontera,146,89,2,101,0"));
+  CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kNpc);
+  CHECK(session.guide.request().npc_id == kKafraId);
+
+  // Une case de décalage : plus de PNJ, le lien mène à la case.
+  session.GuideToLink(Link("prontera,147,89,2,101,0"));
+  CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kCell);
+  CHECK(session.guide.request().cell_x == kKafraCellX + 1);
+}
+
+TEST_CASE("Navigation : une case, une carte, un monstre", "[app][navigation]") {
+  NaviSession session;
+  session.Adopt(PronteraWithKafra(), "geffen");
+
+  // La case reste une case, même sous un PNJ.
+  session.GuideToLink(Link("prontera,146,89,0,101,0"));
+  CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kCell);
+
+  session.GuideToLink(Link("prontera,146,89,1,101,0"));
+  CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kMap);
+  CHECK(session.guide.request().map_name == "prontera");
+
+  session.GuideToLink(Link("prontera,0,0,3,101,0,1002"));
+  CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kMap);
+}
+
+TEST_CASE("Navigation : le trajet d'un lien suit ses permissions", "[app][navigation]") {
+  NaviSession session;
+  session.Adopt(PronteraWithKafra(), "geffen");
+
+  session.GuideToLink(Link("prontera,150,150,0,000,0"));
+  CHECK_FALSE(session.guide.request().options.allow_transport_services);
+  CHECK_FALSE(session.guide.request().options.allow_airport);
+
+  session.GuideToLink(Link("prontera,150,150,0,101,0"));
+  CHECK(session.guide.request().options.allow_transport_services);
+  CHECK(session.guide.request().options.allow_airport);
+}
+
+TEST_CASE("Navigation : avant les tables, un lien de PNJ mène à sa case", "[app][navigation]") {
+  NaviSession session;
+  session.GuideToLink(Link("prontera,146,89"));
+  CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kCell);
+  CHECK(session.guide.request().cell_y == kKafraCellY);
 }

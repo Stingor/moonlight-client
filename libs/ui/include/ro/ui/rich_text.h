@@ -56,13 +56,59 @@ enum class RichLinkKind : std::uint8_t {
   kItem,
 };
 
-// UN LIEU, lu dans la charge d'un lien `kPlace` : « carte,x,y,… ». Rien quand
-// la charge ne commence pas ainsi.
+// ── LA CHARGE D'UN LIEU : `carte,x,y[,cible,trajet,fenêtre[,monstre]]` ──────
+//
+// Les trois premiers champs suffisent : le lien vise alors le PNJ posé sur la
+// case, par n'importe quel trajet, et ouvre la fenêtre de navigation. Dès qu'un
+// quatrième champ paraît, chaque champ absent vaut zéro.
+
+// CE QUE LE LIEN VISE (4ᵉ champ).
+enum class RichPlaceTarget : std::uint8_t {
+  // La case `x,y` elle-même.
+  kCell,
+  // La carte : y entrer suffit, `x,y` ne sert pas.
+  kMap,
+  // Le PNJ des tables de navigation posé EXACTEMENT sur `x,y`.
+  kNpc,
+  // Une apparition de monstres de la carte, par sa classe de sprite (7ᵉ champ) ;
+  // comme pour la carte, y entrer suffit.
+  kMonster,
+};
+
+// CE QU'UNE RECHERCHE MONTRE : le 4ᵉ champ, quand le 5ᵉ demande une recherche.
+enum class RichPlaceSearch : std::uint8_t { kAll, kMaps, kNpcs, kMonsters };
+
+// Le 5ᵉ champ qui change le guidage en recherche : le 1ᵉʳ champ est alors le
+// terme cherché, et non une carte.
+inline constexpr int kRichPlaceSearchCode = -222;
+
+// UN LIEU, lu dans la charge d'un lien `kPlace`.
 struct RichPlace {
+  // Le nom interne de la carte — ou le terme, pour une recherche.
   std::string map;
   int x = 0;
   int y = 0;
+  RichPlaceTarget target = RichPlaceTarget::kNpc;
+
+  // Le lien ouvre la recherche de la navigation sur `map`, au lieu de guider.
+  bool search = false;
+  RichPlaceSearch search_shows = RichPlaceSearch::kAll;
+
+  // CE QUE LE TRAJET S'AUTORISE (5ᵉ champ, un chiffre décimal par permission) :
+  // centaines, les services de transport et les warps vers les donjons ;
+  // dizaines, les parchemins de téléportation ; unités, l'aéroport.
+  bool allow_transport_services = true;
+  bool allow_scrolls = false;
+  bool allow_airport = true;
+
+  // Le guidage ouvre la fenêtre de navigation (6ᵉ champ non nul).
+  bool open_window = true;
+  // La classe de sprite du monstre visé (7ᵉ champ), pour `kMonster`.
+  std::uint32_t monster_class = 0;
 };
+
+// Rien quand la charge ne commence pas par « carte,x,y », ou que sa cible — ou
+// la famille de sa recherche — n'est pas l'une de celles ci-dessus.
 [[nodiscard]] std::optional<RichPlace> ReadRichPlace(std::string_view payload);
 
 // L'OBJET, lu dans la charge d'un lien `kItem` : un identifiant décimal non

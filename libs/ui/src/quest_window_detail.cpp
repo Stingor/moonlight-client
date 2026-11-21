@@ -206,7 +206,9 @@ void DrawNpc(const std::optional<QuestNpcView>& place, const SkinArt& skin,
   }
   ImGui::SameLine();
   if (SkinSmallButton(core::Tr("Y aller"), skin)) {
-    action.guide_to = RichPlace{.map = Owned(npc.map_name), .x = npc.cell_x, .y = npc.cell_y};
+    // Le PNJ de la quête, sans ouvrir la navigation : le journal reste devant.
+    action.guide_to = RichPlace{
+        .map = Owned(npc.map_name), .x = npc.cell_x, .y = npc.cell_y, .open_window = false};
   }
   SkinTooltip(core::Tr("Guider le personnage jusqu'au PNJ"));
 }

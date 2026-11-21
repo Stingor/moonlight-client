@@ -24,11 +24,7 @@ void Game::AdvanceQuests(std::uint32_t now_ms) {
       place.has_value()) {
     // LE MÊME GUIDAGE QU'UN LIEN DE LIEU : le trajet sur la minimap, la
     // destination écrite dans la conversation.
-    FollowDescriptionLink(
-        ro::ui::DescriptionWindowAction{.followed = place->map + ',' + std::to_string(place->x) +
-                                                    ',' + std::to_string(place->y),
-                                        .followed_kind = ro::ui::RichLinkKind::kPlace},
-        now_ms);
+    FollowPlaceLink(*place, now_ms);
   }
   if (std::string address = pieces_.quests->TakeAddress(); !address.empty()) {
     FollowDescriptionLink(
