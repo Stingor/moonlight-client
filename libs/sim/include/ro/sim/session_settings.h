@@ -90,7 +90,7 @@ struct SessionSettings {
   // celui d'un rAthena d'usine.
   std::int32_t item_amount_max = kDefaultItemAmountMax;
   // LE POIDS QUE LES PIÈCES JOINTES D'UN COURRIER PORTENT AU PLUS, dans l'unité
-  // de `ro::sim::MailAttachWeight`. ZÉRO : le serveur ne limite rien, ou ne l'a
+  // de `ro::sim::MailAddedWeight`. ZÉRO : le serveur ne limite rien, ou ne l'a
   // pas dit — aucun nombre ne se cite alors.
   std::int32_t mail_attachment_weight_max = 0;
 

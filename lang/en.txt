@@ -24882,3 +24882,6 @@ tr: Hunt: %s — none in sight. It spawns anywhere: roam the map.
 
 fr: Chasse : %s — en vue, le guidage le suit.
 tr: Hunt: %s — in sight, the guidance follows it.
+
+fr: La pile de destination est pleine : elle ne peut plus en recevoir.
+tr: The destination stack is full: it cannot take any more.

@@ -7,6 +7,7 @@
 
 #include "ro/core/decimal_text.h"
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_widgets.h"
@@ -297,7 +298,7 @@ bool DrawTradeQuantity(int& amount, int most, const SkinArt& art) {
   }
   ImGui::SameLine(0.0F, kStepGapPixels * scale);
   ImGui::SetNextItemWidth(kQuantityFieldPixels * scale);
-  if (ImGui::InputInt("##qty", &amount, 0, 0)) {
+  if (CountField("##qty", amount, std::max(most, 1))) {
     amount = std::clamp(amount, 1, std::max(most, 1));
   }
   ImGui::SameLine(0.0F, kStepGapPixels * scale);

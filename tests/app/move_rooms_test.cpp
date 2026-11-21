@@ -58,3 +58,22 @@ TEST_CASE("Place : un retrait du coffre se borne à la place du sac", "[app][roo
   // Le coffre ne se borne pas lui-même.
   CHECK_FALSE(cells[0].room_in_storage.has_value());
 }
+
+TEST_CASE("Place : une pile qui diffère en ce que le serveur compare est une case neuve",
+          "[app][rooms]") {
+  ro::sim::Inventory bag;
+  bag.Put(Stack(2, kRedPotion, 90'000));
+  InventoryItem unidentified = Stack(9, kRedPotion, 1);
+  unidentified.identified = false;
+  CHECK(moonclient::StackRoomIn(bag, unidentified, kMoonlightItemAmountMax) ==
+        kMoonlightItemAmountMax);
+  InventoryItem optioned = Stack(9, kRedPotion, 1);
+  optioned.options[0] = ro::sim::ItemOption{.id = 1, .value = 5, .param = 0};
+  CHECK(moonclient::StackRoomIn(bag, optioned, kMoonlightItemAmountMax) == kMoonlightItemAmountMax);
+  InventoryItem rented = Stack(9, kRedPotion, 1);
+  rented.rental_until_unix_s = 1'800'000'000;
+  CHECK(moonclient::StackRoomIn(bag, rented, kMoonlightItemAmountMax) == kMoonlightItemAmountMax);
+  // Pleine : plus aucune place.
+  bag.Put(Stack(3, 502, kMoonlightItemAmountMax));
+  CHECK(moonclient::StackRoomIn(bag, Stack(9, 502, 1), kMoonlightItemAmountMax) == 0);
+}

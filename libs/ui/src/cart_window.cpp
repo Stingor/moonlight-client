@@ -7,6 +7,7 @@
 #include <string>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_widgets.h"
@@ -18,6 +19,22 @@
 
 namespace ro::ui {
 namespace {
+
+// LE TRANSFERT RAPIDE, pile entière et sans question : vers le storage dès qu'il
+// est ouvert, l'inventory sinon — dans ce que la destination peut encore
+// recevoir. Pleine, rien ne part.
+void QuickTake(const InventoryCellView& cell, const CartWindowView& view,
+               CartWindowAction& action) {
+  const bool to_storage = view.storage_open;
+  const int movable =
+      MovableAmount(cell.amount, to_storage ? cell.room_in_storage : cell.room_in_bag);
+  if (movable <= 0) {
+    return;
+  }
+  action.verb = to_storage ? CartVerb::kToStorage : CartVerb::kToInventory;
+  action.slot = cell.client_slot;
+  action.amount = movable;
+}
 
 using render::SkinPiece;
 
@@ -82,34 +99,42 @@ void DrawCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, ImVec2 men
     ImGui::BeginDisabled(view.transfers_frozen);
     // ⚠ LES TROIS POINTS SONT UNE PROMESSE : ils disent qu'une question vient.
     // Une pile s'en sort en partie, un objet seul n'a rien à demander.
+    const bool bag_full = MovableAmount(cell.amount, cell.room_in_bag) <= 0;
     if (cell.amount <= 1) {
-      if (ImGui::MenuItem(core::Tr("Vers l'inventory"), nullptr, false, !blocked)) {
+      if (ImGui::MenuItem(core::Tr("Vers l'inventory"), nullptr, false, !blocked && !bag_full)) {
         action.verb = CartVerb::kToInventory;
         action.slot = cell.client_slot;
         action.amount = 1;
       }
-    } else if (ImGui::MenuItem(core::Tr("Vers l'inventory..."), nullptr, false, !blocked)) {
+    } else if (ImGui::MenuItem(core::Tr("Vers l'inventory..."), nullptr, false,
+                               !blocked && !bag_full)) {
       state.ask.slot = cell.client_slot;
       state.ask.amount = 1;
       state.ask_to_storage = false;
     }
     if (blocked) {
       StorageBlocksTransferTooltip();
+    } else if (bag_full) {
+      DestinationFullTooltip();
     }
     // Et la seconde n'existe QUE pendant la session : le serveur n'a nulle part
     // où ranger le reste du temps. Elle s'ouvre donc à l'instant même où l'autre
     // se ferme.
     if (view.storage_open) {
+      const bool storage_full = MovableAmount(cell.amount, cell.room_in_storage) <= 0;
       if (cell.amount <= 1) {
-        if (ImGui::MenuItem(core::Tr("Vers le storage"))) {
+        if (ImGui::MenuItem(core::Tr("Vers le storage"), nullptr, false, !storage_full)) {
           action.verb = CartVerb::kToStorage;
           action.slot = cell.client_slot;
           action.amount = 1;
         }
-      } else if (ImGui::MenuItem(core::Tr("Vers le storage..."))) {
+      } else if (ImGui::MenuItem(core::Tr("Vers le storage..."), nullptr, false, !storage_full)) {
         state.ask.slot = cell.client_slot;
         state.ask.amount = 1;
         state.ask_to_storage = true;
+      }
+      if (storage_full) {
+        DestinationFullTooltip();
       }
     }
     ImGui::EndDisabled();
@@ -314,9 +339,7 @@ CartWindowAction DrawCartWindow(CartWindowState& state, const CartWindowView& vi
         // ouvert. Un double-clic n'a pas de libellé à lire ; il doit donc mener
         // là où quelque chose peut arriver, plutôt que de ne rien faire.
         if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
-          action.verb = view.storage_open ? CartVerb::kToStorage : CartVerb::kToInventory;
-          action.slot = cell.client_slot;
-          action.amount = cell.amount;
+          QuickTake(cell, view, action);
         }
       }
       // ALT + CLIC DROIT : le transfert rapide, pile entière et sans question.
@@ -347,9 +370,7 @@ CartWindowAction DrawCartWindow(CartWindowState& state, const CartWindowView& vi
         action.describe_id = cell.item_id;
         action.describe_slot = cell.client_slot;
       } else if (right_clicked && keys.KeyAlt) {
-        action.verb = view.storage_open ? CartVerb::kToStorage : CartVerb::kToInventory;
-        action.slot = cell.client_slot;
-        action.amount = cell.amount;
+        QuickTake(cell, view, action);
       } else {
         DrawCellMenu(cell, menu_padding, menu_spacing, action, state, view);
       }

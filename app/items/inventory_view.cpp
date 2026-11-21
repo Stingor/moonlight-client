@@ -416,8 +416,16 @@ void InventoryView::Refresh(bool open, const ro::sim::World& world, ItemTab tab,
       cell.pet_accessory = item != nullptr && pet_.offers(*item);
     }
   }
-  // La place de la charrette et du coffre, qui borne ce qu'on y dépose.
+  // La place de la charrette, du coffre et du courrier, qui borne ce qu'on y
+  // dépose.
   NoteMoveRooms(cells_, world.inventory(), world);
+  if (mail_.room) {
+    for (ro::ui::InventoryCellView& cell : cells_) {
+      if (const InventoryItem* item = bag.Find(cell.client_slot); item != nullptr) {
+        cell.room_in_mail = mail_.room(*item);
+      }
+    }
+  }
   // LE COURRIER EN COURS D'ÉCRITURE : ce qu'il retient quitte le sac MONTRÉ.
   WithholdMailedCells(cells_, mail_.withheld);
   // LE PLACEMENT LIBRE, ET SES TROUS.

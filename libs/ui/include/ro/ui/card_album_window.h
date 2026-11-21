@@ -92,6 +92,9 @@ struct CardAlbumPocketView {
   // La place qui reste dans la pile de cette carte au SAC, sous la plus grande
   // pile du serveur. Vide : rien ne borne un retrait que la réserve.
   std::optional<int> room_in_bag;
+  // La place qui reste dans la RÉSERVE, sous la plus grande pile du serveur.
+  // Vide : rien ne borne un dépôt que la pile du sac.
+  std::optional<int> room_in_album;
   bool unlocked = false;
   // Voir `kCardFamilyArmor`.
   std::uint8_t families = 0;
@@ -107,9 +110,12 @@ struct CardAlbumPocketView {
 };
 
 // CE QU'UN RETRAIT DE CETTE POCHETTE PORTE AU PLUS : la réserve, bornée par la
-// place au sac quand elle est dite — jamais sous un : un retrait qui ne
-// passerait pas part quand même, et le refus du serveur dit pourquoi.
+// place au sac quand elle est dite. Zéro : le sac est plein, rien ne part.
 [[nodiscard]] int PocketWithdrawMost(const CardAlbumPocketView& pocket) noexcept;
+
+// CE QU'UN DÉPÔT DE `held` EXEMPLAIRES PORTE AU PLUS dans cette pochette : la
+// pile du sac, bornée par la place de la réserve. Zéro : rien ne part.
+[[nodiscard]] int PocketDepositMost(const CardAlbumPocketView& pocket, int held) noexcept;
 
 // L'UN DES DEUX ALBUMS D'OBJETS.
 struct CardAlbumSourceView {

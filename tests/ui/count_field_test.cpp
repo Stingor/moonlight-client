@@ -87,12 +87,53 @@ TEST_CASE("Quantité : la place de la destination borne un déplacement", "[ui][
   CHECK(ro::ui::MovableAmount(50, std::nullopt) == 50);
   CHECK(ro::ui::MovableAmount(50, 20) == 20);
   CHECK(ro::ui::MovableAmount(10, 20) == 10);
-  // Plus aucune place : un exemplaire est proposé, et le serveur dit pourquoi.
-  CHECK(ro::ui::MovableAmount(50, 0) == 1);
+  // Plus aucune place : rien ne part.
+  CHECK(ro::ui::MovableAmount(50, 0) == 0);
 
   ro::ui::CardAlbumPocketView pocket;
   pocket.reserve = 80;
   CHECK(ro::ui::PocketWithdrawMost(pocket) == 80);
   pocket.room_in_bag = 25;
   CHECK(ro::ui::PocketWithdrawMost(pocket) == 25);
+  // Le sac plein : rien ne sort.
+  pocket.room_in_bag = 0;
+  CHECK(ro::ui::PocketWithdrawMost(pocket) == 0);
+
+  // Le dépôt : la pile du sac, dans la place de la réserve.
+  CHECK(ro::ui::PocketDepositMost(pocket, 40) == 40);
+  pocket.room_in_album = 15;
+  CHECK(ro::ui::PocketDepositMost(pocket, 40) == 15);
+  pocket.room_in_album = 0;
+  CHECK(ro::ui::PocketDepositMost(pocket, 40) == 0);
+}
+
+TEST_CASE("Quantité : le champ validé par Entrée garde la borne pendant la frappe", "[ui][count]") {
+  ro::ui::UiContext ui;
+  int amount = 1;
+  bool entered = false;
+  const auto frame = [&](bool focus) {
+    ui.BeginFrame(kViewport, kFrameSeconds);
+    ImGui::Begin("count");
+    if (focus) {
+      ImGui::SetKeyboardFocusHere();
+    }
+    entered = ro::ui::CountFieldEntered("##combien", amount, kMost) || entered;
+    ImGui::End();
+    ui.EndFrame();
+  };
+  frame(true);
+  frame(false);
+  for (const char typed : std::string_view("500")) {
+    ImGui::GetIO().AddInputCharacter(static_cast<unsigned>(typed));
+    frame(false);
+  }
+  const ImGuiInputTextState& state = GImGui->InputTextState;
+  CHECK(std::string(state.TextA.Data != nullptr ? state.TextA.Data : "") == "30");
+  CHECK_FALSE(entered);
+  ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, true);
+  frame(false);
+  ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, false);
+  frame(false);
+  CHECK(entered);
+  CHECK(amount == kMost);
 }

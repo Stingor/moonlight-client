@@ -9,6 +9,7 @@
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_widgets.h"
@@ -107,7 +108,7 @@ void DrawOffers(VendingVisitWindowState& state, const VendingVisitView& view, co
     ImGui::TableNextColumn();
     int& amount = OfferAmountFor(state, offer.shop_slot, offer.stock);
     ImGui::SetNextItemWidth(kAmountFieldPixels * scale);
-    if (ImGui::InputInt("##q", &amount, 0, 0)) {
+    if (CountField("##q", amount, std::max(offer.stock, 1))) {
       amount = std::clamp(amount, 1, std::max(offer.stock, 1));
     }
     ImGui::TableNextColumn();

@@ -417,21 +417,27 @@ TEST_CASE("Courrier : l'ordre du serveur sur la boîte se prend une fois, le plu
   CHECK_FALSE(mailbox.open());
 }
 
-TEST_CASE("Courrier : le poids d'une pièce jointe se compte par objet, en division entière",
-          "[mailbox]") {
-  // Une potion rouge pèse 70 dixièmes : 7 par exemplaire.
-  CHECK(ro::sim::MailAttachWeight(70, 30) == 210);
-  // 15 dixièmes : 1 par exemplaire, et non 1,5.
-  CHECK(ro::sim::MailAttachWeight(15, 4) == 4);
-  // Moins d'une unité : rien, quelle que soit la quantité.
-  CHECK(ro::sim::MailAttachWeight(9, 1000) == 0);
+TEST_CASE("Courrier : le joint se compte par objet, l'ajout après la multiplication", "[mailbox]") {
+  // Déjà joint : 15 dixièmes pèsent 1 par exemplaire, et 9 dixièmes rien.
+  CHECK(ro::sim::MailAttachedWeight(15, 4) == 4);
+  CHECK(ro::sim::MailAttachedWeight(9, 1000) == 0);
+  // Ajouté : (quantité × poids) / 10, tronqué une seule fois.
+  CHECK(ro::sim::MailAddedWeight(15, 4) == 6);
+  CHECK(ro::sim::MailAddedWeight(9, 1000) == 900);
+  CHECK(ro::sim::MailAddedWeight(70, 30) == 210);
 
-  // 2000 de limite, 1790 déjà joints : (2000 − 1790) / 7 = 30.
+  // 2000 de limite, 1790 déjà joints : 210 de place.
   CHECK(ro::sim::MailAttachRoom(2000, 1790, 70) == 30);
+  // 15 dixièmes : 140, car (140 × 15) / 10 = 210 et (141 × 15) / 10 = 211.
+  CHECK(ro::sim::MailAttachRoom(2000, 1790, 15) == 140);
+  // Une flèche de 9 dixièmes pèse quand on l'AJOUTE : 234, et non « sans borne ».
+  CHECK(ro::sim::MailAttachRoom(2000, 1790, 9) == 234);
+  CHECK(ro::sim::MailAddedWeight(9, 234) <= 210);
+  CHECK(ro::sim::MailAddedWeight(9, 235) > 210);
   // Pile pleine ou dépassée : rien de plus.
   CHECK(ro::sim::MailAttachRoom(2000, 2000, 70) == 0);
   CHECK(ro::sim::MailAttachRoom(2000, 2010, 70) == 0);
-  // Aucune limite, ou un objet sans poids : rien ne borne.
+  // Aucune limite, ou un objet de poids nul : rien ne borne.
   CHECK_FALSE(ro::sim::MailAttachRoom(0, 1790, 70).has_value());
-  CHECK_FALSE(ro::sim::MailAttachRoom(2000, 1790, 9).has_value());
+  CHECK_FALSE(ro::sim::MailAttachRoom(2000, 1790, 0).has_value());
 }

@@ -12,6 +12,9 @@
 
 #include <imgui.h>
 
+#include "ro/core/i18n.h"
+#include "ro/ui/skin_widgets.h"
+
 namespace ro::ui {
 namespace {
 
@@ -35,25 +38,14 @@ int KeepWithinMost(ImGuiInputTextCallbackData* data) {
   return 0;
 }
 
-}  // namespace
-
-std::optional<std::string> CountTextBeyond(std::string_view typed, int most) {
-  long long value = 0;
-  const auto [end, error] = std::from_chars(typed.data(), typed.data() + typed.size(), value);
-  if (error == std::errc::result_out_of_range || (error == std::errc() && value > most)) {
-    return std::to_string(most);
-  }
-  return std::nullopt;
-}
-
-bool CountField(const char* id, int& amount, int most) {
+bool CountFieldWith(const char* id, int& amount, int most, ImGuiInputTextFlags extra) {
   std::array<char, kCountFieldBytes> text = {};
   std::snprintf(text.data(), text.size(), "%d", amount);
   int bound = most;
   const bool edited =
       ImGui::InputText(id, text.data(), text.size(),
                        ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_CallbackEdit |
-                           ImGuiInputTextFlags_AutoSelectAll,
+                           ImGuiInputTextFlags_AutoSelectAll | extra,
                        &KeepWithinMost, &bound);
   if (edited) {
     int typed = 0;
@@ -66,8 +58,32 @@ bool CountField(const char* id, int& amount, int most) {
   return edited;
 }
 
+}  // namespace
+
+std::optional<std::string> CountTextBeyond(std::string_view typed, int most) {
+  long long value = 0;
+  const auto [end, error] = std::from_chars(typed.data(), typed.data() + typed.size(), value);
+  if (error == std::errc::result_out_of_range || (error == std::errc() && value > most)) {
+    return std::to_string(most);
+  }
+  return std::nullopt;
+}
+
+bool CountField(const char* id, int& amount, int most) {
+  return CountFieldWith(id, amount, most, ImGuiInputTextFlags_None);
+}
+
+bool CountFieldEntered(const char* id, int& amount, int most) {
+  return CountFieldWith(id, amount, most, ImGuiInputTextFlags_EnterReturnsTrue);
+}
+
+void DestinationFullTooltip() {
+  SkinTooltip(core::Tr("La pile de destination est pleine : elle ne peut plus en recevoir."));
+}
+
 int MovableAmount(int amount, std::optional<int> room) noexcept {
-  return room.has_value() ? std::clamp(*room, 1, std::max(amount, 1)) : amount;
+  const int held = std::max(amount, 0);
+  return room.has_value() ? std::clamp(*room, 0, held) : held;
 }
 
 }  // namespace ro::ui

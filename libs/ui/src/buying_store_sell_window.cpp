@@ -6,6 +6,7 @@
 #include <string>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
@@ -157,7 +158,7 @@ void DrawOffers(BuyingStoreSellState& state, const BuyingStoreSellView& view, co
       if (sellable) {
         int& typed = TypedAmount(state, offer.client_slot, addable);
         ImGui::SetNextItemWidth(kAmountFieldPixels * scale);
-        ImGui::InputInt("##amount", &typed, 0, 0);
+        static_cast<void>(CountField("##amount", typed, addable));
         typed = std::clamp(typed, 1, addable);
       } else {
         ImGui::AlignTextToFramePadding();

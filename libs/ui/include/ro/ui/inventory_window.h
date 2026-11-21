@@ -144,6 +144,9 @@ struct InventoryCellView {
   std::optional<int> room_in_bag;
   std::optional<int> room_in_cart;
   std::optional<int> room_in_storage;
+  // Ce qu'un ajout au courrier en cours d'écriture porte au plus, sous la limite
+  // de poids des pièces jointes. Vide : rien ne borne que la pile.
+  std::optional<int> room_in_mail;
   // Rangée dans l'onglet des favoris. ⚠ C'EST UN FAIT DU SERVEUR, qui le
   // retient d'une session à l'autre — pas un réglage d'affichage.
   bool favorite = false;

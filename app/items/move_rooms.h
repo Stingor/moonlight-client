@@ -17,9 +17,14 @@ namespace moonclient {
 // dépasserait.
 
 // LA PLACE QUI RESTE DANS `into` POUR UNE PILE DE `item` : `most`, la plus
-// grande pile du serveur, moins la première pile du même objet — même
-// raffinement, mêmes cartes —, comme le serveur la cherche. `most` entier
-// quand `into` n'en porte pas.
+// grande pile du serveur, moins la pile qui recevrait l'objet — la même en
+// tout ce que le serveur compare et que le client connaît. `most` entier quand
+// `into` n'en porte pas : une case neuve.
+//
+// ⚠ DEUX CHOSES ÉCHAPPENT AU CLIENT : l'identifiant unique d'un objet, qui
+// sépare deux piles par ailleurs identiques, et la limite `Stack:` de la base
+// des objets, qui borne certaines piles sous `MAX_AMOUNT` (flèches, potions).
+// Le serveur reste seul juge de ces deux-là.
 [[nodiscard]] int StackRoomIn(const ro::sim::Inventory& into, const ro::sim::InventoryItem& item,
                               std::int32_t most);
 

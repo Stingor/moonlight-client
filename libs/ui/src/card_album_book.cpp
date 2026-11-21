@@ -10,6 +10,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "ro/ui/count_field.h"
 #include "ro/ui/shortcut_bar.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
@@ -114,12 +115,17 @@ void DrawPocketMenu(CardAlbumWindowState& state, const CardAlbumView& view,
   std::array<char, 96> label = {};
   if (pocket.unlocked && pocket.reserve > 0) {
     ImGui::Separator();
-    if (ImGui::MenuItem(core::Tr("Vers l'inventory (1)"))) {
+    // « Tout » : la réserve, dans ce que le sac peut encore recevoir. Plein, les
+    // entrées se grisent.
+    const int to_bag = PocketWithdrawMost(pocket);
+    if (ImGui::MenuItem(core::Tr("Vers l'inventory (1)"), nullptr, false, to_bag > 0)) {
       ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, 1, false, action);
     }
-    if (pocket.reserve > 1) {
-      std::snprintf(label.data(), label.size(), core::Tr("Vers l'inventory (tout : %d)"),
-                    static_cast<int>(pocket.reserve));
+    if (to_bag <= 0) {
+      DestinationFullTooltip();
+    }
+    if (pocket.reserve > 1 && to_bag > 0) {
+      std::snprintf(label.data(), label.size(), core::Tr("Vers l'inventory (tout : %d)"), to_bag);
       if (ImGui::MenuItem(label.data())) {
         ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, PocketWithdrawMost(pocket),
                 false, action);
@@ -148,20 +154,25 @@ void DrawPocketMenu(CardAlbumWindowState& state, const CardAlbumView& view,
     }
     return;
   }
+  // La pile du sac, dans ce que la réserve peut encore recevoir. Pleine, les
+  // entrées se grisent.
+  const int to_album = PocketDepositMost(pocket, held->amount);
   std::snprintf(label.data(), label.size(), core::Tr("Depuis l'inventory (1 sur %d)"),
                 held->amount);
-  if (ImGui::MenuItem(label.data())) {
+  if (ImGui::MenuItem(label.data(), nullptr, false, to_album > 0)) {
     ArmMove(state, CardAlbumVerb::kDeposit, held->client_slot, held->card_id, 1, false, action);
   }
-  if (held->amount > 1) {
-    std::snprintf(label.data(), label.size(), core::Tr("Depuis l'inventory (tout : %d)"),
-                  held->amount);
+  if (to_album <= 0) {
+    DestinationFullTooltip();
+  }
+  if (held->amount > 1 && to_album > 0) {
+    std::snprintf(label.data(), label.size(), core::Tr("Depuis l'inventory (tout : %d)"), to_album);
     if (ImGui::MenuItem(label.data())) {
-      ArmMove(state, CardAlbumVerb::kDeposit, held->client_slot, held->card_id, held->amount, false,
+      ArmMove(state, CardAlbumVerb::kDeposit, held->client_slot, held->card_id, to_album, false,
               action);
     }
     if (ImGui::MenuItem(core::Tr("Depuis l'inventory..."))) {
-      ArmMove(state, CardAlbumVerb::kDeposit, held->client_slot, held->card_id, held->amount, true,
+      ArmMove(state, CardAlbumVerb::kDeposit, held->client_slot, held->card_id, to_album, true,
               action);
     }
   }

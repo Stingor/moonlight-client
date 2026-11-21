@@ -9,6 +9,7 @@
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_popup.h"
@@ -169,7 +170,7 @@ void DrawStockList(VendingSetupWindowState& state, const VendingSetupView& view,
     ImGui::TableNextColumn();
     int& amount = StockAmountFor(state, row.cart_slot, remaining);
     ImGui::SetNextItemWidth(-1.0F);
-    if (ImGui::InputInt("##q", &amount, 0, 0)) {
+    if (CountField("##q", amount, std::max(remaining, 0))) {
       amount = std::clamp(amount, std::min(1, remaining), std::max(remaining, 0));
     }
     ImGui::TableNextColumn();
@@ -264,7 +265,7 @@ void DrawLines(VendingSetupWindowState& state, const VendingSetupView& view, con
     ImGui::TableNextColumn();
     const int stack = row != nullptr ? row->amount : line.amount;
     ImGui::SetNextItemWidth(-1.0F);
-    if (ImGui::InputInt("##amount", &line.amount, 0, 0)) {
+    if (CountField("##amount", line.amount, std::max(stack, 1))) {
       line.amount = std::clamp(line.amount, 1, std::max(stack, 1));
     }
     ImGui::TableNextColumn();
@@ -339,8 +340,7 @@ void DrawAskPopup(VendingSetupWindowState& state, const VendingSetupView& view,
     // ⚠ VISE L'ÉLÉMENT SUIVANT, donc posé AVANT lui.
     ImGui::SetKeyboardFocusHere();
   }
-  bool place = ImGui::InputInt("##vending_ask_amount", &state.ask_amount, 0, 0,
-                               ImGuiInputTextFlags_EnterReturnsTrue);
+  bool place = CountFieldEntered("##vending_ask_amount", state.ask_amount, remaining);
   ImGui::SameLine();
   if (SkinSmallButton("+", art)) {
     state.ask_amount += ask_step;

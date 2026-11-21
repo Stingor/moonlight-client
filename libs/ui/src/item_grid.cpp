@@ -671,6 +671,11 @@ QuantityAnswer DrawQuantityPrompt(std::span<const InventoryCellView> cells, Item
   }
   const int most =
       room == nullptr ? target->amount : MovableAmount(target->amount, (*target).*room);
+  // La destination s'est remplie le temps de répondre : rien ne partirait.
+  if (most <= 0) {
+    ask.slot = 0;
+    return answer;
+  }
   const AmountAnswer given = DrawCountPrompt(ask.amount, most, confirm, art);
   if (given.chosen) {
     answer.slot = ask.slot;

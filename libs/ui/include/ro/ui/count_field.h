@@ -22,10 +22,17 @@ namespace ro::ui {
 // vidé vaut zéro : c'est à l'appelant de borner par en bas.
 bool CountField(const char* id, int& amount, int most);
 
+// Le même champ, qui ne rend vrai qu'à Entrée : `amount` ne suit alors la saisie
+// qu'à la validation, comme un `InputInt` à `ImGuiInputTextFlags_EnterReturnsTrue`.
+bool CountFieldEntered(const char* id, int& amount, int most);
+
 // CE QU'UN DÉPLACEMENT D'UNE PILE DE `amount` PORTE AU PLUS : la pile, bornée
-// par la place de la destination quand elle est dite — jamais sous un : un
-// dépôt qui ne passerait pas part quand même, et le refus du serveur dit
-// pourquoi.
+// par la place de la destination quand elle est dite. ZÉRO quand la destination
+// est pleine : le geste ne part pas — le serveur le refuserait sans un mot —,
+// et l'entrée qui l'offre se grise.
 [[nodiscard]] int MovableAmount(int amount, std::optional<int> room) noexcept;
+
+// L'infobulle d'une entrée grisée parce que la pile de destination est pleine.
+void DestinationFullTooltip();
 
 }  // namespace ro::ui

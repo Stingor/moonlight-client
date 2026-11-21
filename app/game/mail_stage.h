@@ -107,6 +107,11 @@ class MailStage {
   // sac MONTRÉ le retranche ; celui du monde n'y touche jamais.
   [[nodiscard]] std::int32_t WithheldAt(std::uint16_t client_slot) const noexcept;
 
+  // Ce qu'un ajout de cet objet porte encore au plus sous la limite de poids
+  // des pièces jointes ; vide hors écriture, ou quand rien ne borne.
+  [[nodiscard]] std::optional<int> AttachRoomOf(const ro::sim::InventoryItem& item,
+                                                const ro::sim::World& world) const;
+
   // Le poids d'un exemplaire, en dixièmes, si la table des propriétés le dit.
   [[nodiscard]] std::optional<std::uint32_t> WeightTenthsOf(std::uint32_t item_id) const;
 

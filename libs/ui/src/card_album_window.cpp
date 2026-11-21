@@ -140,7 +140,8 @@ void OfferFromHand(CardAlbumWindowState& state, const CardAlbumView& view, std::
   if (pocket->unlocked) {
     // LA PILE ENTIÈRE, sans demander : offrir une carte à l'album, c'est la
     // ranger. La quantité partielle reste au menu de la pochette.
-    ArmMove(state, CardAlbumVerb::kDeposit, slot, held->card_id, held->amount, false, action);
+    ArmMove(state, CardAlbumVerb::kDeposit, slot, held->card_id,
+            PocketDepositMost(*pocket, held->amount), false, action);
     return;
   }
   // Pochette scellée : le sacrifice, par son unique porte — et le RESTE de la
@@ -658,6 +659,10 @@ CardAlbumWindowAction DrawCardAlbumWindow(CardAlbumWindowState& state, const Car
 
 int PocketWithdrawMost(const CardAlbumPocketView& pocket) noexcept {
   return MovableAmount(static_cast<int>(pocket.reserve), pocket.room_in_bag);
+}
+
+int PocketDepositMost(const CardAlbumPocketView& pocket, int held) noexcept {
+  return MovableAmount(held, pocket.room_in_album);
 }
 
 }  // namespace ro::ui

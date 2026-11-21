@@ -625,6 +625,7 @@ void CardAlbumView::Compose(const CardAlbumPieces& pieces, const ro::sim::World&
     ro::sim::InventoryItem card;
     card.item_id = pocket.card_id;
     pocket.room_in_bag = StackRoomIn(world.inventory(), card, world.session().item_amount_max);
+    pocket.room_in_album = std::max(world.session().item_amount_max - pocket.reserve, 0);
   }
 
   // Les cartes du sac : ce qu'on peut offrir à l'album. Le serveur revalide

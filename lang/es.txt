@@ -24882,3 +24882,6 @@ tr: Caza: %s — ninguno a la vista. Aparece en cualquier parte: recorre el mapa
 
 fr: Chasse : %s — en vue, le guidage le suit.
 tr: Caza: %s — a la vista, la guía lo sigue.
+
+fr: La pile de destination est pleine : elle ne peut plus en recevoir.
+tr: La pila de destino está llena: no puede recibir más.

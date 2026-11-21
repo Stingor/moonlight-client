@@ -601,8 +601,11 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   bag_->SeeMailDesk(InventoryMailDesk{
       .withheld = [this](std::uint16_t slot) { return pieces_.mail->WithheldAt(slot); },
       .holds_use = [this] { return pieces_.mail->HoldsItemUse(); },
-      .attach = [this](std::uint16_t slot,
-                       int amount) { pieces_.mail->QueueAttach(slot, amount); }});
+      .attach = [this](std::uint16_t slot, int amount) { pieces_.mail->QueueAttach(slot, amount); },
+      .room =
+          [this](const ro::sim::InventoryItem& item) {
+            return pieces_.mail->AttachRoomOf(item, world_);
+          }});
   bag_->SeePetDesk(InventoryPetDesk{
       .offers =
           [this](const ro::sim::InventoryItem& item) {

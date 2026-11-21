@@ -68,31 +68,45 @@ inline constexpr std::int64_t kMailMostZeny = 2147483647;
 // par `SessionSettings::item_amount_max`, que `Mailbox::SetMostAttachAmount`
 // reçoit.
 inline constexpr std::int32_t kMailMostAttachAmount = SessionSettings::kDefaultItemAmountMax;
+
 // ── LE POIDS DES PIÈCES JOINTES ─────────────────────────────────────────────
 //
-// 🔴 LE SERVEUR COMPTE PAR OBJET, EN DIVISION ENTIÈRE (`mail_setitem`) : chaque
-// pièce jointe pèse sa quantité fois le poids de l'objet en dixièmes divisé par
-// dix, tronqué. Un objet de moins d'une unité ne pèse RIEN, quelle que soit sa
-// quantité. Un ajout est refusé si le total dépasse la limite
-// (`SessionSettings::mail_attachment_weight_max`).
-inline constexpr std::uint32_t kMailWeightTenthsPerUnit = 10;
+// 🔴 LE SERVEUR NE COMPTE PAS DE LA MÊME FAÇON CE QUI EST JOINT ET CE QUI
+// S'AJOUTE (`mail_setitem`). Une pièce DÉJÀ jointe pèse sa quantité fois
+// (poids en dixièmes / 10), tronqué PAR OBJET ; l'AJOUT en cours pèse
+// (quantité × poids) / 10, tronqué APRÈS la multiplication. Un objet léger
+// déjà joint ne pèse donc rien, mais son ajout pèse. Un ajout est refusé si le
+// total dépasse la limite (`SessionSettings::mail_attachment_weight_max`) ; le
+// total de ce qui est joint arrive tout fait dans l'accusé du serveur.
+inline constexpr std::int64_t kMailWeightTenthsPerUnit = 10;
 
-// Ce qu'une pièce jointe de `amount` exemplaires pèse chez le serveur.
-[[nodiscard]] constexpr std::int64_t MailAttachWeight(std::uint32_t weight_tenths,
-                                                      std::int64_t amount) noexcept {
-  return amount * static_cast<std::int64_t>(weight_tenths / kMailWeightTenthsPerUnit);
+// Ce qu'une pièce DÉJÀ jointe de `amount` exemplaires pèse chez le serveur.
+[[nodiscard]] constexpr std::int64_t MailAttachedWeight(std::uint32_t weight_tenths,
+                                                        std::int64_t amount) noexcept {
+  return amount * (static_cast<std::int64_t>(weight_tenths) / kMailWeightTenthsPerUnit);
 }
 
-// COMBIEN D'EXEMPLAIRES DE CET OBJET PASSERAIENT ENCORE, avec `attached` déjà
-// joint. Vide quand rien ne borne : aucune limite (`limit` nul) ou un objet qui
-// ne pèse rien. Jamais négatif.
+// Ce qu'un AJOUT de `amount` exemplaires pèse chez le serveur.
+[[nodiscard]] constexpr std::int64_t MailAddedWeight(std::uint32_t weight_tenths,
+                                                     std::int64_t amount) noexcept {
+  return amount * static_cast<std::int64_t>(weight_tenths) / kMailWeightTenthsPerUnit;
+}
+
+// COMBIEN D'EXEMPLAIRES DE CET OBJET UN AJOUT PEUT ENCORE PORTER, avec
+// `attached` déjà joint : le plus grand n tel que (n × poids) / 10 tienne dans
+// ce qui reste. Vide quand rien ne borne : aucune limite (`limit` nul) ou un
+// objet de poids nul. Jamais négatif.
 [[nodiscard]] constexpr std::optional<std::int64_t> MailAttachRoom(
     std::int64_t limit, std::int64_t attached, std::uint32_t weight_tenths) noexcept {
-  const std::int64_t each = MailAttachWeight(weight_tenths, 1);
-  if (limit <= 0 || each <= 0) {
+  if (limit <= 0 || weight_tenths == 0) {
     return std::nullopt;
   }
-  return limit > attached ? (limit - attached) / each : 0;
+  if (attached >= limit) {
+    return 0;
+  }
+  const std::int64_t left = limit - attached;
+  return (kMailWeightTenthsPerUnit * left + kMailWeightTenthsPerUnit - 1) /
+         static_cast<std::int64_t>(weight_tenths);
 }
 
 // La première case du sac vue du client. ⚠ LA CASE ZÉRO EST LE CHEMIN DU ZENY

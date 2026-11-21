@@ -7,6 +7,7 @@
 #include <string>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
@@ -177,10 +178,11 @@ void DrawLines(BuyingStoreSetupState& state, const BuyingStoreSetupView& view, c
                          candidate != nullptr ? candidate->owned : 0);
       ImGui::TableNextColumn();
       ImGui::SetNextItemWidth(-1.0F);
-      if (ImGui::InputInt("##amount", &line.amount, 0, 0)) {
-        // La pile possédée se complète : seule la place qui y reste s'achète.
-        const int owned = candidate != nullptr ? candidate->owned : 0;
-        line.amount = std::clamp(line.amount, 0, std::max(view.most_amount - owned, 0));
+      // La pile possédée se complète : seule la place qui y reste s'achète.
+      const int owned = candidate != nullptr ? candidate->owned : 0;
+      const int most = std::max(view.most_amount - owned, 0);
+      if (CountField("##amount", line.amount, most)) {
+        line.amount = std::clamp(line.amount, 0, most);
       }
       ImGui::TableNextColumn();
       ImGui::SetNextItemWidth(-1.0F);

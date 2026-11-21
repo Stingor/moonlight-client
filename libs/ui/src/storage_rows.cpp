@@ -8,6 +8,7 @@
 #include <string>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/skin_popup.h"
 
 #include "item_grid.h"
@@ -106,19 +107,24 @@ void DrawRowMenu(const InventoryCellView& cell, StorageWindowState& state,
   ImGui::BeginDisabled(view.transfers_frozen);
   // ⚠ LA DESTINATION EST NOMMÉE, jamais « Retirer » seul : la charrette est une
   // destination aussi légitime que le sac, et le mot est ce qui les sépare.
-  if (ImGui::MenuItem(core::Tr("Vers l'inventory (1)"))) {
+  // « Tout » : la pile, dans ce que le sac peut encore recevoir. Plein, les
+  // entrées se grisent.
+  const int to_bag = MovableAmount(cell.amount, cell.room_in_bag);
+  if (ImGui::MenuItem(core::Tr("Vers l'inventory (1)"), nullptr, false, to_bag > 0)) {
     action.verb = StorageVerb::kToInventory;
     action.slot = cell.client_slot;
     action.amount = 1;
   }
-  if (cell.amount > 1) {
+  if (to_bag <= 0) {
+    DestinationFullTooltip();
+  }
+  if (cell.amount > 1 && to_bag > 0) {
     std::array<char, 64> label = {};
-    std::snprintf(label.data(), label.size(), core::Tr("Vers l'inventory (tout : %d)"),
-                  cell.amount);
+    std::snprintf(label.data(), label.size(), core::Tr("Vers l'inventory (tout : %d)"), to_bag);
     if (ImGui::MenuItem(label.data())) {
       action.verb = StorageVerb::kToInventory;
       action.slot = cell.client_slot;
-      action.amount = cell.amount;
+      action.amount = to_bag;
     }
     if (ImGui::MenuItem(core::Tr("Vers l'inventory..."))) {
       state.ask.slot = cell.client_slot;
@@ -132,18 +138,22 @@ void DrawRowMenu(const InventoryCellView& cell, StorageWindowState& state,
   // sens-ci ne passent pas par `pc_cant_act2`.
   if (view.cart_available) {
     ImGui::Separator();
-    if (ImGui::MenuItem(core::Tr("Vers le cart (1)"))) {
+    const int to_cart = MovableAmount(cell.amount, cell.room_in_cart);
+    if (ImGui::MenuItem(core::Tr("Vers le cart (1)"), nullptr, false, to_cart > 0)) {
       action.verb = StorageVerb::kToCart;
       action.slot = cell.client_slot;
       action.amount = 1;
     }
-    if (cell.amount > 1) {
+    if (to_cart <= 0) {
+      DestinationFullTooltip();
+    }
+    if (cell.amount > 1 && to_cart > 0) {
       std::array<char, 64> label = {};
-      std::snprintf(label.data(), label.size(), core::Tr("Vers le cart (tout : %d)"), cell.amount);
+      std::snprintf(label.data(), label.size(), core::Tr("Vers le cart (tout : %d)"), to_cart);
       if (ImGui::MenuItem(label.data())) {
         action.verb = StorageVerb::kToCart;
         action.slot = cell.client_slot;
-        action.amount = cell.amount;
+        action.amount = to_cart;
       }
       if (ImGui::MenuItem(core::Tr("Vers le cart..."))) {
         state.ask.slot = cell.client_slot;

@@ -165,7 +165,7 @@ std::vector<BuyingStoreSaleProblem> CheckBuyingStoreSale(const VisitedBuyingStor
         earlier.end()) {
       flag(BuyingStoreSaleFault::kDuplicateSlot, rank);
     }
-    if (line.amount == 0) {
+    if (line.amount <= 0) {
       flag(BuyingStoreSaleFault::kZeroAmount, rank);
     }
 
@@ -188,7 +188,7 @@ std::vector<BuyingStoreSaleProblem> CheckBuyingStoreSale(const VisitedBuyingStor
     }
 
     const BuyingStoreLine* wanted = WantedLineOf(store, line.item_id);
-    if (wanted == nullptr || wanted->wanted == 0) {
+    if (wanted == nullptr || wanted->wanted <= 0) {
       flag(BuyingStoreSaleFault::kNotWanted, rank);
       continue;
     }

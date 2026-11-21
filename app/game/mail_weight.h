@@ -24,8 +24,8 @@ namespace moonclient {
                                              std::optional<std::uint32_t> weight_tenths);
 
 // CE QU'UN AJOUT DE CETTE CASE PEUT PROPOSER, sur `left` exemplaires montrés.
-// Le poids restant le borne, mais jamais sous un : un ajout qui ne passerait
-// pas du tout part quand même, et le refus du serveur dit pourquoi.
+// Le poids restant le borne. ZÉRO quand plus rien ne passe : l'ajout ne part
+// pas, et c'est `MailOverWeightText` qui le dit.
 [[nodiscard]] int MailAttachableAmount(int left, std::int64_t limit, std::int64_t attached,
                                        std::optional<std::uint32_t> weight_tenths) noexcept;
 

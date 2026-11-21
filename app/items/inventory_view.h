@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -35,6 +36,9 @@ struct InventoryMailDesk {
   // Rend vrai quand il retient l'usage, et c'est lui qui le dit au joueur.
   std::function<bool()> holds_use;
   std::function<void(std::uint16_t, int)> attach;
+  // Ce qu'un ajout de cet objet porte encore au plus, sous la limite de poids ;
+  // vide quand rien ne borne.
+  std::function<std::optional<int>(const ro::sim::InventoryItem&)> room;
 };
 
 // LE PET, VU DU SAC : quels items lui proposer, et le refus quand aucun n'est

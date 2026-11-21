@@ -198,25 +198,27 @@ TEST_CASE("Courrier : le refus pour le poids dit la limite, le joint et ce qui p
   CHECK(MailOverWeightText("Red Potion", 2000, 1790, 70) ==
         "Red Potion ne peut pas être joint : les pièces jointes ne peuvent pas dépasser 2000 de "
         "poids (1790 déjà joints) ; au plus 30 de plus.");
-  // Poids de l'objet inconnu, ou objet qui ne pèse rien : aucun compte inventé.
+  // Poids de l'objet inconnu : aucun compte inventé.
   CHECK(MailOverWeightText("Red Potion", 2000, 1790, std::nullopt) ==
         "Red Potion ne peut pas être joint : les pièces jointes ne peuvent pas dépasser 2000 de "
         "poids (1790 déjà joints).");
+  // Un objet léger pèse quand on l'ajoute : (421 × 5) / 10 = 210.
   CHECK(MailOverWeightText("Plume", 2000, 1790, 5) ==
         "Plume ne peut pas être joint : les pièces jointes ne peuvent pas dépasser 2000 de poids "
-        "(1790 déjà joints).");
+        "(1790 déjà joints) ; au plus 421 de plus.");
   // Limite inconnue : la phrase d'avant, sans nombre.
   CHECK(MailOverWeightText("Red Potion", 0, 1790, 70) ==
         "Red Potion ne peut pas être joint : le courrier serait trop lourd.");
 }
 
-TEST_CASE("Courrier : un ajout se borne au poids restant, jamais sous un", "[app][mail]") {
+TEST_CASE("Courrier : un ajout se borne au poids restant", "[app][mail]") {
   using moonclient::MailAttachableAmount;
   CHECK(MailAttachableAmount(100, 2000, 1790, 70) == 30);
   CHECK(MailAttachableAmount(10, 2000, 1790, 70) == 10);
-  // Plus rien ne passe : un exemplaire part quand même, et le refus dit pourquoi.
-  CHECK(MailAttachableAmount(100, 2000, 2000, 70) == 1);
+  CHECK(MailAttachableAmount(1000, 2000, 1790, 15) == 140);
+  // Plus rien ne passe : zéro, l'ajout ne part pas.
+  CHECK(MailAttachableAmount(100, 2000, 2000, 70) == 0);
   CHECK(MailAttachableAmount(100, 0, 1790, 70) == 100);
   CHECK(MailAttachableAmount(100, 2000, 1790, std::nullopt) == 100);
-  CHECK(MailAttachableAmount(100, 2000, 1790, 9) == 100);
+  CHECK(MailAttachableAmount(1000, 2000, 1790, 9) == 234);
 }

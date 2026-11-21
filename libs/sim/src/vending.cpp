@@ -275,7 +275,7 @@ std::vector<VendingSetupRefusal> CheckVendingSetup(std::string_view title_utf8,
     if (line.price_zeny > kVendingMostPriceZeny) {
       refuse(VendingSetupFault::kPriceAboveMost, rank);
     }
-    if (line.amount == 0) {
+    if (line.amount <= 0) {
       refuse(VendingSetupFault::kZeroAmount, rank);
     }
     const auto stack = std::ranges::find_if(cart, [&line](const InventoryItem& carted) {
@@ -363,7 +363,7 @@ std::vector<VendingBasketRefusal> CheckVendingBasket(std::span<const VendingBask
   }
   for (std::size_t rank = 0; rank < merged.size(); ++rank) {
     const VendingBasketLine& line = merged[rank];
-    if (line.amount == 0) {
+    if (line.amount <= 0) {
       refuse(VendingBasketFault::kZeroAmount, rank);
     }
     const VendingLine* offer = FindOffer(offers, line.shop_slot);

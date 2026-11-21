@@ -5,6 +5,7 @@
 
 #include <imgui_internal.h>
 
+#include "ro/ui/count_field.h"
 #include "ro/ui/skin_widgets.h"
 
 namespace ro::ui {
@@ -70,7 +71,12 @@ bool SkinInputInt(const char* label, int* value, int lowest, int highest, int st
                   const SkinArt& art) {
   const int before = *value;
   int edited = before;
-  const auto field = [&edited] { return ImGui::InputInt("##value", &edited, 0, 0); };
+  // Une borne basse non négative : le champ de chiffres, borné pendant la
+  // frappe. Un champ qui admet un signe garde le champ d'ImGui.
+  const auto field = [&edited, lowest, highest] {
+    return lowest >= 0 ? CountField("##value", edited, highest)
+                       : ImGui::InputInt("##value", &edited, 0, 0);
+  };
   const auto step_by = [&edited, step, fast_step](int direction) {
     edited += direction * StepNow(step, fast_step);
     return true;

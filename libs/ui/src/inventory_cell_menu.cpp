@@ -6,6 +6,7 @@
 #include <string_view>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/skin_popup.h"
 
 #include "item_grid.h"
@@ -146,35 +147,42 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
       // d'atteinte —, et c'est l'infobulle qui porte la règle ET la manœuvre.
       // Un nom rallongé d'un motif dirait la moitié de ce qu'il faut savoir.
       const bool blocked = view.storage_open;
+      const bool full = MovableAmount(cell.amount, cell.room_in_cart) <= 0;
       if (cell.amount <= 1) {
-        if (ImGui::MenuItem(core::Tr("Vers le cart"), nullptr, false, !blocked)) {
+        if (ImGui::MenuItem(core::Tr("Vers le cart"), nullptr, false, !blocked && !full)) {
           action.verb = ItemVerb::kToCart;
           action.slot = cell.client_slot;
           action.amount = 1;
         }
-      } else if (ImGui::MenuItem(core::Tr("Vers le cart..."), nullptr, false, !blocked)) {
+      } else if (ImGui::MenuItem(core::Tr("Vers le cart..."), nullptr, false, !blocked && !full)) {
         state.asking_slot = cell.client_slot;
         state.asked_amount = 1;
         state.asking_verb = ItemVerb::kToCart;
       }
       if (blocked) {
         StorageBlocksTransferTooltip();
+      } else if (full) {
+        DestinationFullTooltip();
       }
     }
     // 🔴 ET LE COFFRE OUVRE CE QUE LA CHARRETTE VIENT DE FERMER. C'est le geste
     // central du coffre — le remplir — et il n'existe que pendant sa session :
     // le serveur n'a nulle part où ranger le reste du temps.
     if (view.storage_open) {
+      const bool full = MovableAmount(cell.amount, cell.room_in_storage) <= 0;
       if (cell.amount <= 1) {
-        if (ImGui::MenuItem(core::Tr("Vers le storage"))) {
+        if (ImGui::MenuItem(core::Tr("Vers le storage"), nullptr, false, !full)) {
           action.verb = ItemVerb::kToStorage;
           action.slot = cell.client_slot;
           action.amount = 1;
         }
-      } else if (ImGui::MenuItem(core::Tr("Vers le storage..."))) {
+      } else if (ImGui::MenuItem(core::Tr("Vers le storage..."), nullptr, false, !full)) {
         state.asking_slot = cell.client_slot;
         state.asked_amount = 1;
         state.asking_verb = ItemVerb::kToStorage;
+      }
+      if (full) {
+        DestinationFullTooltip();
       }
     }
     ImGui::EndDisabled();
@@ -190,8 +198,12 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
 
     // LE COURRIER EN COURS D'ÉCRITURE : même politique de quantité que le
     // rangement — une pile demande combien. Ce qu'on porte ne s'envoie pas.
+    //
+    // ⚠ UN COURRIER QUI NE PEUT PLUS RIEN PORTER DE CET OBJET reçoit la demande
+    // telle quelle, sans question : c'est l'écriture qui refuse, en disant le
+    // poids.
     if (view.mail_writing && !cell.worn) {
-      if (cell.amount <= 1) {
+      if (cell.amount <= 1 || MovableAmount(cell.amount, cell.room_in_mail) <= 0) {
         if (ImGui::MenuItem(core::Tr("Joindre au courrier"))) {
           action.verb = ItemVerb::kToMail;
           action.slot = cell.client_slot;

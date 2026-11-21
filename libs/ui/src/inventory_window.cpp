@@ -15,6 +15,7 @@
 // les inclut, et leurs en-têtes ne connaissent que celui du sac.
 #include "ro/ui/card_album_window.h"
 #include "ro/ui/cart_window.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
@@ -118,6 +119,8 @@ void DrawAmountPrompt(std::span<const InventoryCellView> cells, InventoryWindowS
     room = &InventoryCellView::room_in_cart;
   } else if (state.asking_verb == ItemVerb::kToStorage) {
     room = &InventoryCellView::room_in_storage;
+  } else if (state.asking_verb == ItemVerb::kToMail) {
+    room = &InventoryCellView::room_in_mail;
   }
   ItemQuantityAsk ask{.slot = state.asking_slot, .amount = state.asked_amount};
   const QuantityAnswer answer = DrawQuantityPrompt(cells, ask, confirm, art, room);
@@ -531,14 +534,22 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
         // et c'est elle qu'on vient servir. Rien d'ouvert, rien ne part : le
         // geste n'a pas de libellé à lire, il ne doit donc jamais aboutir
         // ailleurs qu'où le joueur regarde.
+        // La pile entière, dans ce que la destination peut encore recevoir ;
+        // pleine, rien ne part.
         if (view.storage_open) {
-          action.verb = ItemVerb::kToStorage;
-          action.slot = cell.client_slot;
-          action.amount = cell.amount;
+          const int movable = MovableAmount(cell.amount, cell.room_in_storage);
+          if (movable > 0) {
+            action.verb = ItemVerb::kToStorage;
+            action.slot = cell.client_slot;
+            action.amount = movable;
+          }
         } else if (view.cart_open && view.cart_available) {
-          action.verb = ItemVerb::kToCart;
-          action.slot = cell.client_slot;
-          action.amount = cell.amount;
+          const int movable = MovableAmount(cell.amount, cell.room_in_cart);
+          if (movable > 0) {
+            action.verb = ItemVerb::kToCart;
+            action.slot = cell.client_slot;
+            action.amount = movable;
+          }
         }
       } else {
         DrawInventoryCellMenu(cell, menu_padding, menu_spacing, action, state, view);

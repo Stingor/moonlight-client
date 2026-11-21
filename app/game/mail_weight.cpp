@@ -42,7 +42,7 @@ int MailAttachableAmount(int left, std::int64_t limit, std::int64_t attached,
   if (!room.has_value()) {
     return left;
   }
-  return static_cast<int>(std::clamp<std::int64_t>(*room, 1, left));
+  return static_cast<int>(std::clamp<std::int64_t>(*room, 0, left));
 }
 
 }  // namespace moonclient

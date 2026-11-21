@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -327,8 +328,16 @@ void MailStage::Attach(std::uint16_t client_slot, int amount, const TradeContext
     return;
   }
   // Le poids restant borne l'ajout, quel que soit le geste qui l'a demandé.
-  amount = MailAttachableAmount(amount, context.world.session().mail_attachment_weight_max,
-                                mailbox_.attached_weight(), WeightTenthsOf(held->item_id));
+  // Plus rien ne passe : rien ne part, et la phrase dit le poids.
+  const std::int64_t limit = context.world.session().mail_attachment_weight_max;
+  const std::optional<std::uint32_t> weight_tenths = WeightTenthsOf(held->item_id);
+  amount = MailAttachableAmount(amount, limit, mailbox_.attached_weight(), weight_tenths);
+  if (amount <= 0) {
+    compose_error_ = MailOverWeightText(context.items.NameOf(*held, context.creators), limit,
+                                        mailbox_.attached_weight(), weight_tenths);
+    Say(context, compose_error_, kTradeFailedColor);
+    return;
+  }
   if (const ro::sim::MailAttachFault fault = mailbox_.CheckAttach(*held, amount);
       fault != ro::sim::MailAttachFault::kNone) {
     compose_error_ = AttachFaultText(fault);
@@ -724,6 +733,20 @@ std::optional<std::uint32_t> MailStage::WeightTenthsOf(std::uint32_t item_id) co
     return std::nullopt;
   }
   return item_properties_->WeightTenthsOf(item_id);
+}
+
+std::optional<int> MailStage::AttachRoomOf(const ro::sim::InventoryItem& item,
+                                           const ro::sim::World& world) const {
+  const std::optional<std::uint32_t> weight_tenths = WeightTenthsOf(item.item_id);
+  if (!writing() || !weight_tenths.has_value()) {
+    return std::nullopt;
+  }
+  const std::optional<std::int64_t> room = ro::sim::MailAttachRoom(
+      world.session().mail_attachment_weight_max, mailbox_.attached_weight(), *weight_tenths);
+  if (!room.has_value()) {
+    return std::nullopt;
+  }
+  return static_cast<int>(std::min<std::int64_t>(*room, std::numeric_limits<int>::max()));
 }
 
 }  // namespace moonclient
