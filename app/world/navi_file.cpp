@@ -23,6 +23,9 @@ constexpr const char* kPosXField = "x";
 constexpr const char* kPosYField = "y";
 constexpr const char* kTrailIconField = "trail_icon";
 constexpr const char* kGroundTrailField = "ground_trail";
+constexpr const char* kRouteServicesField = "route_transport_services";
+constexpr const char* kRouteAirportField = "route_airport";
+constexpr const char* kRouteScrollsField = "route_scrolls";
 constexpr const char* kMemosField = "memos";
 constexpr const char* kNameField = "name";
 
@@ -40,6 +43,10 @@ constexpr const char* kFileHeader =
     "#\n"
     "# « memos » range, par nom de carte interne, les points posés d'un clic\n"
     "# droit sur la minimap : cellule x, y et nom.\n"
+    "#\n"
+    "# « route_* » dit ce que les itinéraires demandés par le joueur empruntent\n"
+    "# en plus de la marche et des portails : services de transport, aéroport,\n"
+    "# parchemins du sac. Un lien de script garde ses propres permissions.\n"
     "#\n"
     "# ⚠ TOUT CECI EST AU CLIENT. Le serveur ne connaît ni ces marqueurs ni ces\n"
     "# réglages.\n";
@@ -85,6 +92,9 @@ void LoadNaviPrefs(const std::filesystem::path& client_root, NaviPrefs& into) {
     Read(*whole, kTrailIconField, into.trail_icon);
     into.trail_icon = std::clamp(into.trail_icon, kLeastTrailIcon, kMostTrailIcon);
     Read(*whole, kGroundTrailField, into.ground_trail);
+    Read(*whole, kRouteServicesField, into.route_permissions.transport_services);
+    Read(*whole, kRouteAirportField, into.route_permissions.airport);
+    Read(*whole, kRouteScrollsField, into.route_permissions.scrolls);
     if (const YAML::Node memos = (*whole)[kMemosField]; memos && memos.IsMap())
       ReadMemos(memos, into);
   } catch (const YAML::Exception& broken) {
@@ -102,6 +112,10 @@ bool SaveNaviPrefs(const std::filesystem::path& client_root, const NaviPrefs& fr
   }
   out << YAML::Key << kTrailIconField << YAML::Value << from.trail_icon;
   out << YAML::Key << kGroundTrailField << YAML::Value << from.ground_trail;
+  out << YAML::Key << kRouteServicesField << YAML::Value
+      << from.route_permissions.transport_services;
+  out << YAML::Key << kRouteAirportField << YAML::Value << from.route_permissions.airport;
+  out << YAML::Key << kRouteScrollsField << YAML::Value << from.route_permissions.scrolls;
   out << YAML::Key << kMemosField << YAML::Value << YAML::BeginMap;
   for (const auto& [map_name, memos] : from.memos) {
     if (memos.empty()) continue;

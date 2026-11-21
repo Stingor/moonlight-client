@@ -42,6 +42,8 @@ struct NaviPrefs {
   int trail_icon = 1;
   // Semer la trace au sol le long de l'itinéraire.
   bool ground_trail = true;
+  // Ce que les itinéraires que le joueur demande s'autorisent.
+  ro::ui::NavigationRoutePermissions route_permissions;
   // Les marqueurs, par nom de carte interne. Une carte sans marqueur n'a pas
   // d'entrée.
   std::map<std::string, std::vector<NaviMemo>, std::less<>> memos;

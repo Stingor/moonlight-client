@@ -106,7 +106,8 @@ class NaviSession {
 
   // ── Les demandes, d'où qu'elles viennent ────────────────────────────────────
   // Une case d'une carte — un lien de lieu, un clic sur la minimap. Sans
-  // coordonnées sûres (x ou y nul), la carte entière.
+  // coordonnées sûres (x ou y nul), la carte entière. Comme pour un PNJ, le
+  // trajet suit les permissions que le joueur a cochées (`prefs`).
   void GuideToPlace(std::string_view map_name, int cell_x, int cell_y);
   // Un PNJ du graphe.
   void GuideToNpc(std::uint32_t npc_id);
@@ -138,6 +139,8 @@ class NaviSession {
     std::string only_map;
   };
 
+  // Ce que les guidages demandés par le joueur s'autorisent.
+  [[nodiscard]] ro::sim::NaviRouteOptions PlayerOptions() const;
   // Le PNJ des tables posé EXACTEMENT sur la case, rien sans tables ou sans PNJ.
   [[nodiscard]] std::optional<std::uint32_t> NpcAt(ro::formats::NaviMapIndex map, int cell_x,
                                                    int cell_y) const;

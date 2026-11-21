@@ -24843,3 +24843,24 @@ tr: Show the pillars over loot on the ground
 
 fr: Décochée : Zeny +%d %%
 tr: Unticked: Zeny +%d %%
+
+fr: Trajet
+tr: Route
+
+fr: Ce que l'itinéraire peut emprunter, en plus de la marche et des portails
+tr: What the route may use, besides walking and warp portals
+
+fr: Services de transport
+tr: Transport services
+
+fr: Le Warp Agent, la Kafra et les passeurs des villes
+tr: The Warp Agent, the Kafra and the town ferrymen
+
+fr: Aéroport
+tr: Airport
+
+fr: Parchemins de l'inventory
+tr: Scrolls in the inventory
+
+fr: Les items de l'inventory qui téléportent toujours au même endroit
+tr: Inventory items that always teleport to the same place

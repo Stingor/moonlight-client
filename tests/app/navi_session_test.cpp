@@ -187,3 +187,24 @@ TEST_CASE("Navigation : avant les tables, un lien de PNJ mène à sa case", "[ap
   CHECK(session.guide.request().kind == ro::sim::NaviGoalKind::kCell);
   CHECK(session.guide.request().cell_y == kKafraCellY);
 }
+
+TEST_CASE("Navigation : le guidage du joueur suit ses cases, un lien garde les siennes",
+          "[app][navigation]") {
+  NaviSession session;
+  session.Adopt(PronteraWithKafra(), "geffen");
+  session.prefs.route_permissions = {
+      .transport_services = false, .airport = true, .scrolls = false};
+
+  session.GuideToPlace("prontera", 150, 150);
+  CHECK_FALSE(session.guide.request().options.allow_transport_services);
+  CHECK(session.guide.request().options.allow_airport);
+  CHECK_FALSE(session.guide.request().options.allow_scrolls);
+
+  session.GuideToNpc(kKafraId);
+  CHECK_FALSE(session.guide.request().options.allow_transport_services);
+
+  // Le lien de script dit lui-même ce que son trajet s'autorise.
+  session.GuideToLink(Link("prontera,150,150,0,111,0"));
+  CHECK(session.guide.request().options.allow_transport_services);
+  CHECK(session.guide.request().options.allow_scrolls);
+}

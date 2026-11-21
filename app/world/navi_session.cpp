@@ -109,6 +109,7 @@ void NaviSession::GuideToPlace(std::string_view map_name, int cell_x, int cell_y
   request.kind = precise ? NaviGoalKind::kCell : NaviGoalKind::kMap;
   request.cell_x = cell_x;
   request.cell_y = cell_y;
+  request.options = PlayerOptions();
   guide.Request(std::move(request));
 }
 
@@ -116,7 +117,16 @@ void NaviSession::GuideToNpc(std::uint32_t npc_id) {
   NaviGuideRequest request;
   request.kind = NaviGoalKind::kNpc;
   request.npc_id = npc_id;
+  request.options = PlayerOptions();
   guide.Request(std::move(request));
+}
+
+ro::sim::NaviRouteOptions NaviSession::PlayerOptions() const {
+  ro::sim::NaviRouteOptions options;
+  options.allow_transport_services = prefs.route_permissions.transport_services;
+  options.allow_airport = prefs.route_permissions.airport;
+  options.allow_scrolls = prefs.route_permissions.scrolls;
+  return options;
 }
 
 void NaviSession::GuideToLink(const ro::ui::RichPlace& place) {

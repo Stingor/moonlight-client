@@ -243,6 +243,13 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
     navi_.SavePrefs();
   }
   navigation.state.trail_icon = navi_.prefs.trail_icon;
+  // Une case changée vaut pour les guidages À VENIR : l'itinéraire en cours
+  // reste celui qu'on a demandé.
+  if (asked.route_permissions.has_value()) {
+    navi_.prefs.route_permissions = *asked.route_permissions;
+    navi_.SavePrefs();
+  }
+  navigation.state.route_permissions = navi_.prefs.route_permissions;
   const bool staff_warp = Rights().staff_tools;
   navigation.state.staff_warp = staff_warp;
   minimap.state.staff_warp = staff_warp;

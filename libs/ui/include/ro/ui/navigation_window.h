@@ -134,6 +134,18 @@ struct NavigationView {
   std::array<SkinImage, kNavigationTrailIconCount> trail_icons;
 };
 
+// CE QUE LES ITINÉRAIRES DU JOUEUR S'AUTORISENT, au-delà de la marche et des
+// portails : la fenêtre les coche, `app` les retient et les applique à tout
+// guidage que le joueur demande — un lien de script garde ses propres
+// permissions.
+struct NavigationRoutePermissions {
+  bool transport_services = true;
+  bool airport = true;
+  bool scrolls = true;
+
+  [[nodiscard]] bool operator==(const NavigationRoutePermissions&) const = default;
+};
+
 // Une ligne de résultat, désignée par ses rangs.
 struct NavigationRowRef {
   std::size_t group = 0;
@@ -152,6 +164,7 @@ struct NavigationWindowState {
   std::uint32_t seen_serial = 0;
   // La trace choisie, de 1 à `kNavigationTrailIconCount`.
   int trail_icon = 1;
+  NavigationRoutePermissions route_permissions;
   // La map INTERNE à laquelle les résultats sont bornés, vide pour aucune.
   // Posée par un lien de chat : un nom de NPC est un rôle, et le lien désigne
   // celui de SA map.
@@ -208,6 +221,8 @@ struct NavigationAnswer {
   bool monster_is_mvp = false;
   bool stop_guidance = false;
   std::optional<int> trail_icon;
+  // Une case de trajet vient de changer : toutes les permissions, telles quelles.
+  std::optional<NavigationRoutePermissions> route_permissions;
   // « Signaler un bug » : `app` compose le contexte — recherche, résultat
   // choisi, guidage et itinéraire.
   bool report_bug = false;

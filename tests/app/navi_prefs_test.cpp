@@ -57,6 +57,7 @@ TEST_CASE("Navigation : réglages et marqueurs font l'aller-retour", "[app][navi
   legacy.settings.show_portals = false;
   legacy.shown = false;
   written.trail_icon = 5;
+  written.route_permissions = {.transport_services = false, .airport = true, .scrolls = false};
   written.memos["prontera"] = {NaviMemo{.cell_x = 150, .cell_y = 180, .name = "Fontaine « é »"}};
   REQUIRE(SaveNaviPrefs(root, written));
 
@@ -66,6 +67,7 @@ TEST_CASE("Navigation : réglages et marqueurs font l'aller-retour", "[app][navi
   REQUIRE(read.legacy_minimap.has_value());
   CHECK(*read.legacy_minimap == legacy);
   CHECK(read.trail_icon == 5);
+  CHECK(read.route_permissions == written.route_permissions);
   REQUIRE(read.memos.count("prontera") == 1);
   CHECK(read.memos["prontera"][0].name == "Fontaine « é »");
   CHECK(read.memos["prontera"][0].cell_y == 180);

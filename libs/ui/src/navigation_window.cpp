@@ -47,6 +47,7 @@ constexpr ImU32 kClearButton = IM_COL32(0, 0, 0, 0);
 constexpr float kUnderlineDrop = 1.0F;
 
 constexpr const char* kIconPopupId = "##navi_icon_pick";
+constexpr const char* kRoutePopupId = "##navi_route_permissions";
 constexpr const char* kStepSeparator = "  >  ";
 constexpr std::size_t kIdBytes = 32;
 
@@ -253,6 +254,29 @@ void DrawTrailPicker(NavigationWindowState& state, const NavigationView& view, c
   EndSkinPopup();
 }
 
+// CE QUE LE TRAJET S'AUTORISE : un bouton qui déroule les trois cases. Une
+// case cochée ne change que les guidages à venir.
+void DrawRoutePermissions(NavigationWindowState& state, const SkinArt& art,
+                          NavigationAnswer& answer) {
+  if (SkinButton(core::Tr("Trajet"), art)) {
+    ImGui::OpenPopup(kRoutePopupId);
+  }
+  SkinTooltip(core::Tr("Ce que l'itinéraire peut emprunter, en plus de la marche et des portails"));
+  if (!BeginSkinPopup(kRoutePopupId)) {
+    return;
+  }
+  NavigationRoutePermissions& wanted = state.route_permissions;
+  bool changed = SkinCheckBox(core::Tr("Services de transport"), &wanted.transport_services, art);
+  SkinTooltip(core::Tr("Le Warp Agent, la Kafra et les passeurs des villes"));
+  changed |= SkinCheckBox(core::Tr("Aéroport"), &wanted.airport, art);
+  changed |= SkinCheckBox(core::Tr("Parchemins de l'inventory"), &wanted.scrolls, art);
+  SkinTooltip(core::Tr("Les items de l'inventory qui téléportent toujours au même endroit"));
+  if (changed) {
+    answer.route_permissions = wanted;
+  }
+  EndSkinPopup();
+}
+
 void DrawRoute(NavigationWindowState& state, const NavigationView& view, const SkinArt& art,
                NavigationAnswer& answer) {
   const NavigationRouteView& route = view.route;
@@ -281,6 +305,8 @@ void DrawRoute(NavigationWindowState& state, const NavigationView& view, const S
     SkinTooltip(core::Tr("Efface l'itinéraire et les traces au sol."));
     ImGui::SameLine();
   }
+  DrawRoutePermissions(state, art, answer);
+  ImGui::SameLine();
   DrawTrailPicker(state, view, art, answer);
 }
 

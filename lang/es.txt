@@ -24843,3 +24843,24 @@ tr: Mostrar los pilares del botín en el suelo
 
 fr: Décochée : Zeny +%d %%
 tr: Desmarcada: Zeny +%d %%
+
+fr: Trajet
+tr: Ruta
+
+fr: Ce que l'itinéraire peut emprunter, en plus de la marche et des portails
+tr: Lo que la ruta puede usar, además de caminar y los portales
+
+fr: Services de transport
+tr: Servicios de transporte
+
+fr: Le Warp Agent, la Kafra et les passeurs des villes
+tr: El Warp Agent, la Kafra y los barqueros de las ciudades
+
+fr: Aéroport
+tr: Aeropuerto
+
+fr: Parchemins de l'inventory
+tr: Pergaminos del inventario
+
+fr: Les items de l'inventory qui téléportent toujours au même endroit
+tr: Objetos del inventario que siempre teletransportan al mismo lugar
