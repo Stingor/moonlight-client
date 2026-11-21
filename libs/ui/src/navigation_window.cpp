@@ -524,6 +524,11 @@ NavigationAnswer DrawNavigationWindow(NavigationWindowState& state, const Naviga
   if (view.results_serial != state.seen_serial) {
     state.seen_serial = view.results_serial;
     ForgetSelection(state);
+    if (state.select_on_results.has_value()) {
+      state.selected_group = static_cast<int>(state.select_on_results->group);
+      state.selected_entry = static_cast<int>(state.select_on_results->entry);
+      state.select_on_results.reset();
+    }
   }
   if (state.raise) {
     ImGui::SetNextWindowFocus();

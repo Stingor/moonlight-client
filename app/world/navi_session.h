@@ -125,6 +125,18 @@ class NaviSession {
   // Une demande du serveur (`navigateto`).
   void GuideFromServer(const ro::sim::NavigationRequest& request);
 
+  // LA FICHE QU'UN LIEN DÉSIGNE dans la fenêtre : le PNJ posé sur sa case, le
+  // monstre de sa classe, sinon la carte. Le terme à chercher, la carte qui
+  // borne la recherche, et le résultat à choisir ; rien sans tables, pour une
+  // recherche ou pour une carte inconnue.
+  struct LinkSheet {
+    std::string term;
+    std::string bound_map;
+    ro::ui::NavigationFilter filter = ro::ui::NavigationFilter::kAll;
+    ro::sim::NaviHit hit;
+  };
+  [[nodiscard]] std::optional<LinkSheet> SheetOfLink(const ro::ui::RichPlace& place) const;
+
   // ── Les marqueurs du joueur ──────────────────────────────────────────────────
   [[nodiscard]] std::span<const NaviMemo> MemosOn(std::string_view map_name) const;
   void AddMemo(std::string_view map_name, NaviMemo memo);
@@ -144,9 +156,10 @@ class NaviSession {
 
   // Ce que les guidages demandés par le joueur s'autorisent.
   [[nodiscard]] ro::sim::NaviRouteOptions PlayerOptions() const;
-  // Le PNJ des tables posé EXACTEMENT sur la case, rien sans tables ou sans PNJ.
-  [[nodiscard]] std::optional<std::uint32_t> NpcAt(ro::formats::NaviMapIndex map, int cell_x,
-                                                   int cell_y) const;
+  // Le rang du PNJ des tables posé EXACTEMENT sur la case, rien sans tables ou
+  // sans PNJ.
+  [[nodiscard]] std::optional<std::uint32_t> NpcRankAt(ro::formats::NaviMapIndex map, int cell_x,
+                                                       int cell_y) const;
 
   std::filesystem::path client_root_;
   std::optional<WaitingSearch> waiting_search_;

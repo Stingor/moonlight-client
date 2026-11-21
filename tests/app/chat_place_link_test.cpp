@@ -178,3 +178,13 @@ TEST_CASE("Lien de lieu : la ligne de destination se clique et relance le guidag
   // Une carte que la balise ne peut pas porter reste écrite, inerte.
   CHECK(moonclient::PlaceDestinationLine({.map = "a<b"}).ends_with("[a<b]"));
 }
+
+TEST_CASE("Lieu : la destination nomme le PNJ visé, devant la balise", "[app][chat]") {
+  const std::string named = moonclient::PlaceDestinationLine(
+      {.map = "prontera", .x = kProntera150, .y = kProntera180}, "Kafra");
+  CHECK(named.find("Kafra <") != std::string::npos);
+  // Un nom à chevron ouvrirait une balise : il se tait.
+  const std::string unnamed = moonclient::PlaceDestinationLine(
+      {.map = "prontera", .x = kProntera150, .y = kProntera180}, "a<b");
+  CHECK(unnamed.find("a<b") == std::string::npos);
+}

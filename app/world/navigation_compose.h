@@ -57,6 +57,8 @@ class NavigationComposer {
 
   // Le résultat d'une ligne, rien si la référence ne désigne plus rien.
   [[nodiscard]] std::optional<ro::sim::NaviHit> HitAt(ro::ui::NavigationRowRef row) const;
+  // La ligne d'un résultat dans la dernière recherche, rien s'il n'y est pas.
+  [[nodiscard]] std::optional<ro::ui::NavigationRowRef> RowOf(ro::sim::NaviHit hit) const;
 
   // Les groupes de la dernière recherche — la carte du monde les surligne.
   [[nodiscard]] std::span<const ro::sim::NaviHitGroup> groups() const noexcept { return groups_; }

@@ -173,6 +173,9 @@ struct NavigationWindowState {
   // La sélection, -1 pour aucune.
   int selected_group = -1;
   int selected_entry = -1;
+  // LA LIGNE À CHOISIR dans les prochains résultats : un lien qui désigne un PNJ
+  // ouvre la fenêtre sur sa fiche. Consommée au premier changement de résultats.
+  std::optional<NavigationRowRef> select_on_results;
   std::uint32_t seen_serial = 0;
   // La trace choisie, de 1 à `kNavigationTrailIconCount`.
   int trail_icon = 1;

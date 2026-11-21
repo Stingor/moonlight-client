@@ -214,6 +214,21 @@ TEST_CASE("Navigation : de nouveaux résultats oublient la sélection", "[ui][na
   CHECK(probe.state.selected_group == -1);
 }
 
+TEST_CASE("Navigation : la ligne demandée se choisit à l'arrivée des résultats",
+          "[ui][navigation]") {
+  NavigationProbe probe;
+  probe.state.seen_serial = probe.view.results_serial;
+  probe.state.select_on_results = ro::ui::NavigationRowRef{.group = 0, .entry = 1};
+  // Les résultats affichés ne sont pas encore ceux qu'elle désigne.
+  static_cast<void>(probe.Frame());
+  CHECK(probe.state.selected_group == -1);
+  ++probe.view.results_serial;
+  static_cast<void>(probe.Frame());
+  CHECK(probe.state.selected_group == 0);
+  CHECK(probe.state.selected_entry == 1);
+  CHECK_FALSE(probe.state.select_on_results.has_value());
+}
+
 TEST_CASE("Navigation : aucun chemin se dit en toutes lettres", "[ui][navigation]") {
   NavigationProbe probe;
   probe.view.route.no_path = true;

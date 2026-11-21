@@ -167,6 +167,17 @@ std::optional<ro::sim::NaviHit> NavigationComposer::HitAt(ro::ui::NavigationRowR
   return groups_[row.group].hits[row.entry];
 }
 
+std::optional<ro::ui::NavigationRowRef> NavigationComposer::RowOf(ro::sim::NaviHit hit) const {
+  for (std::size_t group = 0; group < groups_.size(); ++group) {
+    const std::vector<ro::sim::NaviHit>& hits = groups_[group].hits;
+    for (std::size_t entry = 0; entry < hits.size(); ++entry) {
+      if (hits[entry].kind == hit.kind && hits[entry].rank == hit.rank)
+        return ro::ui::NavigationRowRef{.group = group, .entry = entry};
+    }
+  }
+  return std::nullopt;
+}
+
 const ro::ui::NavigationView& NavigationComposer::Compose(const NavigationSources& from) {
   view_ = ro::ui::NavigationView{};
   view_.groups = group_views_;

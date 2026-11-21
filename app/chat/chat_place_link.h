@@ -77,8 +77,10 @@ struct PlaceLink {
 // La ligne que la conversation écrit quand un guidage part : « Destination : »
 // suivi de la balise du lieu, que le fil montre « [Prontera 150,180] » et rend
 // cliquable. Le trajet se lit sur la minimap et au sol, la destination reste
-// écrite, et un clic relance le guidage.
-[[nodiscard]] std::string PlaceDestinationLine(const PlaceLink& link);
+// écrite, et un clic relance le guidage. `aimed_name`, le PNJ ou le monstre
+// visé, s'écrit devant la balise : « Destination : Kafra [Prontera 150,180] ».
+[[nodiscard]] std::string PlaceDestinationLine(const PlaceLink& link,
+                                               std::string_view aimed_name = {});
 
 // L'INFOBULLE D'UN LIEU, sans son plan : le nom lisible chez le lecteur — vide
 // quand la table ne le connaît pas, et l'infobulle montre alors le nom

@@ -185,6 +185,34 @@ TEST_CASE("Navigation : le trajet d'un lien suit ses permissions", "[app][naviga
   CHECK(session.guide.request().options.allow_airport);
 }
 
+TEST_CASE("Navigation : un lien ouvre la fiche de ce qu'il vise", "[app][navigation]") {
+  NaviSession session;
+  CHECK_FALSE(session.SheetOfLink(Link("prontera,146,89,2,101,1")).has_value());
+  session.Adopt(PronteraWithKafra(), "geffen");
+
+  const auto kafra = session.SheetOfLink(Link("prontera,146,89,2,101,1"));
+  REQUIRE(kafra.has_value());
+  CHECK(kafra->term == "Kafra");
+  CHECK(kafra->bound_map == "prontera");
+  CHECK(kafra->hit.kind == ro::sim::NaviHitKind::kNpc);
+  // La recherche bornée retrouve la ligne de la fiche.
+  session.Search(kafra->term, kafra->bound_map, "geffen");
+  const std::optional<NavigationRowRef> row = session.navigation_view.RowOf(kafra->hit);
+  REQUIRE(row.has_value());
+  CHECK(session.navigation_view.HitAt(*row)->rank == kafra->hit.rank);
+
+  const auto poring = session.SheetOfLink(Link("prontera,0,0,3,101,1,1002"));
+  REQUIRE(poring.has_value());
+  CHECK(poring->hit.kind == ro::sim::NaviHitKind::kSpawn);
+
+  // Sans PNJ sur la case, la fiche est celle de la carte.
+  const auto cell = session.SheetOfLink(Link("prontera,147,89,2,101,1"));
+  REQUIRE(cell.has_value());
+  CHECK(cell->hit.kind == ro::sim::NaviHitKind::kMap);
+  CHECK(cell->hit.rank == kProntera);
+  CHECK_FALSE(session.SheetOfLink(Link("nulle_part,1,1,2,101,1")).has_value());
+}
+
 TEST_CASE("Navigation : avant les tables, un lien de PNJ mène à sa case", "[app][navigation]") {
   NaviSession session;
   session.GuideToLink(Link("prontera,146,89"));

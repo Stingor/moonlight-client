@@ -115,11 +115,16 @@ std::string PlaceLinkLabel(const PlaceLink& link, const ro::vfs::MapDisplayNames
   return PlaceLinkLabel(link, PlaceShownName(names, link.map));
 }
 
-std::string PlaceDestinationLine(const PlaceLink& link) {
+std::string PlaceDestinationLine(const PlaceLink& link, std::string_view aimed_name) {
   // ⚠ L'ESPACE EST POSÉE ICI, PAS DANS LE TEXTE : un catalogue rogne les espaces
   // de bord, et « Destination : » les perdrait à la relecture.
   std::string line(ro::core::Tr("Destination :"));
   line.push_back(' ');
+  // Un nom qui porte un chevron ouvrirait une balise à la relecture du fil.
+  if (!aimed_name.empty() && !aimed_name.contains('<')) {
+    line += aimed_name;
+    line.push_back(' ');
+  }
   // 🔴 LA BALISE, PAS SON LIBELLÉ : le fil la rend cliquable et la nomme dans
   // la langue du lecteur. Une carte que la balise ne peut pas porter s'écrit
   // par son libellé, inerte.

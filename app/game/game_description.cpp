@@ -370,15 +370,25 @@ void Game::FollowPlaceLink(const ro::ui::RichPlace& place, std::uint32_t now_ms)
   navi_.GuideToLink(place);
   const bool whole_map = place.target == ro::ui::RichPlaceTarget::kMap ||
                          place.target == ro::ui::RichPlaceTarget::kMonster;
+  // CE QUE LE LIEN DÉSIGNE — le PNJ, le monstre — se nomme dans la ligne, et la
+  // fenêtre s'ouvre sur sa fiche : son nom, son sprite, sa case.
+  const std::optional<NaviSession::LinkSheet> sheet = navi_.SheetOfLink(place);
+  const bool names_aimed = sheet.has_value() && sheet->hit.kind != ro::sim::NaviHitKind::kMap;
   world_.RecordChat(
       ro::sim::ChatKind::kServer, 0,
       PlaceDestinationLine(
-          PlaceLink{.map = place.map, .x = whole_map ? 0 : place.x, .y = whole_map ? 0 : place.y}),
+          PlaceLink{.map = place.map, .x = whole_map ? 0 : place.x, .y = whole_map ? 0 : place.y},
+          names_aimed ? std::string_view(sheet->term) : std::string_view()),
       now_ms);
-  if (place.open_window) {
+  if (!place.open_window) return;
+  if (!sheet.has_value()) {
     window.open = true;
     window.raise = true;
+    return;
   }
+  ro::ui::OpenNavigationSearch(window, sheet->term, sheet->filter, sheet->bound_map);
+  navi_.Search(sheet->term, sheet->bound_map, world_.map_name());
+  window.select_on_results = navi_.navigation_view.RowOf(sheet->hit);
 }
 
 }  // namespace moonclient

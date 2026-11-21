@@ -147,9 +147,9 @@ void NaviSession::GuideToLink(const ro::ui::RichPlace& place) {
       data_ != nullptr ? data_->FindMap(place.map) : ro::formats::kNoNaviMap;
   bool to_cell = place.target == ro::ui::RichPlaceTarget::kCell;
   if (place.target == ro::ui::RichPlaceTarget::kNpc) {
-    if (const std::optional<std::uint32_t> npc_id = NpcAt(map, place.x, place.y)) {
+    if (const std::optional<std::uint32_t> npc_rank = NpcRankAt(map, place.x, place.y)) {
       request.kind = NaviGoalKind::kNpc;
-      request.npc_id = *npc_id;
+      request.npc_id = data_->npcs[*npc_rank].npc_id;
     } else {
       ro::core::LogInfo("navigation : aucun PNJ en {} ({}, {}) — guidage vers la case", place.map,
                         place.x, place.y);
@@ -178,12 +178,40 @@ void NaviSession::GuideToLink(const ro::ui::RichPlace& place) {
   guide.Request(std::move(request));
 }
 
-std::optional<std::uint32_t> NaviSession::NpcAt(ro::formats::NaviMapIndex map, int cell_x,
-                                                int cell_y) const {
+std::optional<NaviSession::LinkSheet> NaviSession::SheetOfLink(
+    const ro::ui::RichPlace& place) const {
+  if (data_ == nullptr || place.search) return std::nullopt;
+  const ro::formats::NaviMapIndex map = data_->FindMap(place.map);
+  if (map == ro::formats::kNoNaviMap) return std::nullopt;
+  if (place.target == ro::ui::RichPlaceTarget::kNpc) {
+    if (const std::optional<std::uint32_t> rank = NpcRankAt(map, place.x, place.y)) {
+      return LinkSheet{.term = data_->npcs[*rank].name,
+                       .bound_map = place.map,
+                       .filter = ro::ui::NavigationFilter::kNpcs,
+                       .hit = {.kind = ro::sim::NaviHitKind::kNpc, .rank = *rank}};
+    }
+  }
+  if (place.target == ro::ui::RichPlaceTarget::kMonster) {
+    for (const std::uint32_t rank : data_->SpawnsOn(map)) {
+      if (data_->spawns[rank].sprite_class != place.monster_class) continue;
+      return LinkSheet{.term = data_->spawns[rank].name,
+                       .bound_map = place.map,
+                       .filter = ro::ui::NavigationFilter::kMonsters,
+                       .hit = {.kind = ro::sim::NaviHitKind::kSpawn, .rank = rank}};
+    }
+  }
+  // Une case, une carte, ou une cible que les tables ignorent : la carte.
+  return LinkSheet{.term = place.map,
+                   .filter = ro::ui::NavigationFilter::kMaps,
+                   .hit = {.kind = ro::sim::NaviHitKind::kMap, .rank = map}};
+}
+
+std::optional<std::uint32_t> NaviSession::NpcRankAt(ro::formats::NaviMapIndex map, int cell_x,
+                                                    int cell_y) const {
   if (data_ == nullptr || map == ro::formats::kNoNaviMap) return std::nullopt;
   for (const std::uint32_t rank : data_->NpcsOn(map)) {
     const ro::formats::NaviNpc& npc = data_->npcs[rank];
-    if (npc.cell_x == cell_x && npc.cell_y == cell_y) return npc.npc_id;
+    if (npc.cell_x == cell_x && npc.cell_y == cell_y) return rank;
   }
   return std::nullopt;
 }
