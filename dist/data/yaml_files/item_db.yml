@@ -94029,7 +94029,7 @@ Body:
     EquipLevelMin: 105
     Refineable: true
     Script: |
-      bonus bMatk,100; bonus bInt,4; bonus2 bSkillUseSP,"CG_ARROWVULCAN",10;
+      bonus bMatk,100; bonus bInt,4; bonus2 bSkillUseSP,"AC_SHOWER",10;
   - Id: 18104
     AegisName: Adventure_Bow
     Name: Adventure Bow
@@ -94363,7 +94363,7 @@ Body:
     EquipLevelMin: 130
     Refineable: true
     Script: |
-      bonus bLongAtkRate,30; bonus bDelayrate,-10; bonus2 bSkillUseSP,"CG_ARROWVULCAN",15;
+      bonus bLongAtkRate,30; bonus bDelayrate,-10; bonus2 bSkillUseSP,"AC_SHOWER",15;
   - Id: 18124
     AegisName: Half_BF_Bow1
     Name: Half BF Bow1
@@ -94643,7 +94643,7 @@ Body:
     EquipLevelMin: 130
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus2 bAddClass,Class_All,3; if (.@r >= 7) { bonus bLongAtkRate,7; if (.@r >= 9) { bonus bDelayrate,-10; if (getallrefine() >= 22) { bonus2 bSkillAtk,"CG_ARROWVULCAN",15; } } }
+      .@r = getrefine(); bonus2 bAddClass,Class_All,3; if (.@r >= 7) { bonus bLongAtkRate,7; if (.@r >= 9) { bonus bDelayrate,-10; if (getallrefine() >= 22) { bonus2 bSkillAtk,"AC_SHOWER",15; } } }
   - Id: 18180
     AegisName: AC_B44_OS
     Name: "AC_B44_OS [2]"
@@ -94751,7 +94751,7 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bLongAtkRate,10+.@r; if (.@r>=9) bonus2 bSkillAtk,"CG_ARROWVULCAN",30; if (getallrefine() >= 22) bonus bDelayrate,-10;
+      .@r = getrefine(); bonus bLongAtkRate,10+.@r; if (.@r>=9) bonus2 bSkillAtk,"AC_SHOWER",30; if (getallrefine() >= 22) bonus bDelayrate,-10;
   - Id: 18190
     AegisName: Ein_BHBOW
     Name: "Bolt Shooter [2]"
@@ -111022,7 +111022,7 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bLongAtkRate,.@r; bonus2 bAddClass,Class_All,5; if (.@r>=9) { bonus2 bSkillAtk,"LK_SPIRALPIERCE",30; } if (getallrefine() >= 22) { bonus bDelayrate,-8; }
+      .@r = getrefine(); bonus bLongAtkRate,.@r; bonus2 bAddClass,Class_All,5; if (.@r>=9) { bonus2 bSkillAtk,"KN_BOWLINGBASH",30; } if (getallrefine() >= 22) { bonus bDelayrate,-8; }
   - Id: 21054
     AegisName: Ein_BHSWORD
     Name: "Claw Sword [2]"
@@ -114033,8 +114033,9 @@ Body:
     Type: Usable
     Buy: 20
     Sell: 10
+    Flags: {Container: true}
     Script: |
-      callfunc("F_Mysterious_box");
+      getgroupitem(IG_BLUEBOXOFQUESTIONS);
   - Id: 22902
     AegisName: Sealed_Card_Album_Scroll_II
     Name: Sealed Card Album Scroll II
@@ -116093,7 +116094,7 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bMatk,190+4*.@r; bonus2 bMagicAtkEle,Ele_Neutral,10; if (.@r>=9) bonus2 bSkillAtk,"BA_MUSICALSTRIKE",30; if (getallrefine() >= 22) bonus bDelayrate,-10;
+      .@r = getrefine(); bonus bMatk,190+4*.@r; bonus2 bMagicAtkEle,Ele_Neutral,10; if (.@r>=9) bonus2 bSkillAtk,"DC_THROWARROW",30; if (getallrefine() >= 22) bonus bDelayrate,-10;
   - Id: 26213
     AegisName: Scarlet_Ribbon
     Name: Scarlet Ribbon
@@ -118667,7 +118668,7 @@ Body:
     EquipLevelMin: 120
     Refineable: true
     Script: |
-      bonus bLongAtkRate,15; if (.@r >= 7) { bonus2 bSkillAtk,"GS_SPREADATTACK",30; if (.@r >= 9) { bonus bDelayrate,-5; } }
+      bonus bLongAtkRate,15; if (.@r >= 7) { bonus bLongAtkRate,30; if (.@r >= 9) { bonus bDelayrate,-5; } }
   - Id: 28226
     AegisName: Avenger
     Name: "Avenger [2]"
@@ -118721,7 +118722,7 @@ Body:
     EquipLevelMin: 150
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bDex,2; bonus2 bAddClass,Class_All,2; bonus bLongAtkRate,(.@r/2)*5 + (getallrefine() >= 24 ? 5 : 0); if(.@r > 6){ bonus2 bSkillAtk,"GS_FULLBUSTER",20; } if(.@r > 8){ bonus2 bSkillUseSPrate,"GS_FULLBUSTER",-5; }
+      .@r = getrefine(); bonus bDex,2; bonus2 bAddClass,Class_All,2; bonus bLongAtkRate,(.@r/2)*5 + (getallrefine() >= 24 ? 5 : 0); if(.@r > 6){ bonus bLongAtkRate,20; } if(.@r > 8){ }
   - Id: 28242
     AegisName: Calf_Anaconda
     Name: Calf Anaconda
@@ -118793,7 +118794,7 @@ Body:
     EquipLevelMin: 130
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus2 bAddClass,Class_All,3; if (.@r >= 7) { bonus bLongAtkRate,7; if (.@r >= 9) { bonus2 bSkillAtk,"GS_DUST",20; if (getallrefine() >= 22) { bonus bDelayrate,-25; } } }
+      .@r = getrefine(); bonus2 bAddClass,Class_All,3; if (.@r >= 7) { bonus bLongAtkRate,7; if (.@r >= 9) { bonus2 bSkillAtk,"GS_TRACKING",20; if (getallrefine() >= 22) { bonus bDelayrate,-25; } } }
   - Id: 28254
     AegisName: Butcher_IL
     Name: "Illusion Butcher [2]"
@@ -118811,7 +118812,7 @@ Body:
     EquipLevelMin: 120
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bLongAtkRate,2*(readparam(bStr)/15); bonus bBaseAtk,10*.@r; if (.@r >= 7) { bonus2 bSkillAtk,"GS_SPREADATTACK",20; if (.@r >= 9) { bonus2 bSkillAtk,"GS_FULLBUSTER",15; if (getallrefine() >= 22) { bonus2 bAddRace,RC_Brute,30; bonus2 bAddRace,RC_Demon,30; } } }
+      .@r = getrefine(); bonus bLongAtkRate,2*(readparam(bStr)/15); bonus bBaseAtk,10*.@r; if (.@r >= 7) { bonus bLongAtkRate,20; if (.@r >= 9) { bonus bLongAtkRate,15; if (getallrefine() >= 22) { bonus2 bAddRace,RC_Brute,30; bonus2 bAddRace,RC_Demon,30; } } }
   - Id: 28255
     AegisName: Master_Soul_Rifle
     Name: "Master Soul Rifle [2]"
@@ -118883,7 +118884,7 @@ Body:
     EquipLevelMin: 100
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bLongAtkRate,2*(.@r/3); bonus bBaseAtk,10*(.@r/2); if (.@r >= 7) { .@val = 15; bonus2 bSkillUseSPrate,"GS_FULLBUSTER",10; if (.@r >= 9) { autobonus3 "{ bonus bBaseAtk,50; bonus bLongAtkRate,10; }",1000,90000,"GS_ADJUSTMENT"; if (getallrefine() >= 22) { .@val += 15; } } bonus2 bSkillAtk,"GS_FULLBUSTER",.@val; }
+      .@r = getrefine(); bonus bLongAtkRate,2*(.@r/3); bonus bBaseAtk,10*(.@r/2); if (.@r >= 7) { .@val = 15; if (.@r >= 9) { autobonus3 "{ bonus bBaseAtk,50; bonus bLongAtkRate,10; }",1000,90000,"GS_ADJUSTMENT"; if (getallrefine() >= 22) { .@val += 15; } } bonus bLongAtkRate,.@val; }
   - Id: 28302
     AegisName: Vesper_Core01_
     Name: "Vesper Core 01 [1]"
@@ -120471,13 +120472,13 @@ Body:
     Script: |
       .@r = getrefine();
       bonus2 bAddClass,Class_All,10;
-      bonus2 bSkillAtk,"AS_SONICBLOW",10;
+      bonus2 bSkillAtk,"ASC_BREAKER",10;
       if (.@r>=7) {
          bonus bAspdRate,10;
          bonus bBaseAtk,40;
       }
       if (.@r>=9) {
-         bonus2 bSkillAtk,"AS_SONICBLOW",15;
+         bonus2 bSkillAtk,"ASC_BREAKER",15;
          autobonus "{ bonus2 bAddSize,Size_All,15; }",1,10000,BF_WEAPON;
       }
       if (getallrefine() >= 22) {
@@ -128876,7 +128877,7 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bMatk,190+4*.@r; bonus2 bMagicAtkEle,Ele_Neutral,10; if (.@r>=9) bonus2 bSkillAtk,"BA_MUSICALSTRIKE",30; if (getallrefine() >= 22) bonus bDelayrate,-10;
+      .@r = getrefine(); bonus bMatk,190+4*.@r; bonus2 bMagicAtkEle,Ele_Neutral,10; if (.@r>=9) bonus2 bSkillAtk,"DC_THROWARROW",30; if (getallrefine() >= 22) bonus bDelayrate,-10;
   - Id: 32108
     AegisName: Antique_Cello
     Name: Antique Cello
@@ -155568,11 +155569,11 @@ Body:
       .@g = getenchantgrade();
       .@r = getrefine();
       bonus2 bAddClass,Class_All,10;
-      bonus2 bSkillAtk,"AS_SONICBLOW",3*(.@r/2);
+      bonus2 bSkillAtk,"ASC_BREAKER",3*(.@r/2);
       if (.@r>=7) {
          bonus bCritAtkRate,15;
          if (.@r>=9) {
-            bonus2 bSkillAtk,"AS_SONICBLOW",30;
+            bonus2 bSkillAtk,"ASC_BREAKER",30;
             if (getallrefine() >= 22) {
                bonus2 bAddSize,Size_All,15;
             }
@@ -158542,13 +158543,13 @@ Body:
       .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMatkRate,10;
-      bonus2 bSkillAtk,"BA_MUSICALSTRIKE",3*(.@r/2);
+      bonus2 bSkillAtk,"DC_THROWARROW",3*(.@r/2);
       if (.@r>=7) {
          bonus bVariableCastrate,-10;
          if (.@r>=9) {
-            bonus2 bSkillAtk,"BA_MUSICALSTRIKE",30;
+            bonus2 bSkillAtk,"DC_THROWARROW",30;
             if (getallrefine() >= 22) {
-               bonus2 bSkillFixedCast,"BA_MUSICALSTRIKE",-500;
+               bonus2 bSkillFixedCast,"DC_THROWARROW",-500;
             }
          }
       }
@@ -158656,14 +158657,14 @@ Body:
     Script: |
       bonus bMatk,210;
       .@r = getrefine();
-      bonus2 bSkillAtk,"BA_MUSICALSTRIKE",10;
+      bonus2 bSkillAtk,"DC_THROWARROW",10;
       bonus bMatk,12*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"BA_MUSICALSTRIKE",20;
+         bonus2 bSkillAtk,"DC_THROWARROW",20;
          if (.@r>=9) {
             bonus bDelayrate,-10;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"BA_MUSICALSTRIKE",25;
+               bonus2 bSkillAtk,"DC_THROWARROW",25;
                if (getallrefine() >= 24) {
                   bonus2 bMagicAtkEle,Ele_Neutral,15;
                }
@@ -158741,14 +158742,14 @@ Body:
       bonus bMatk,210;
       .@g = getenchantgrade();
       .@r = getrefine();
-      bonus2 bSkillAtk,"BA_MUSICALSTRIKE",10;
+      bonus2 bSkillAtk,"DC_THROWARROW",10;
       bonus bMatk,12*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"BA_MUSICALSTRIKE",20;
+         bonus2 bSkillAtk,"DC_THROWARROW",20;
          if (.@r>=9) {
             bonus bDelayrate,-10;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"BA_MUSICALSTRIKE",25;
+               bonus2 bSkillAtk,"DC_THROWARROW",25;
                if (getallrefine() >= 24) {
                   bonus2 bMagicAtkEle,Ele_Neutral,15;
                }
@@ -161284,11 +161285,11 @@ Body:
       .@g = getenchantgrade();
       .@r = getrefine();
       bonus2 bAddClass,Class_All,10;
-      bonus2 bSkillAtk,"CG_ARROWVULCAN",3*(.@r/2);
+      bonus2 bSkillAtk,"AC_SHOWER",3*(.@r/2);
       if (.@r>=7) {
          bonus bLongAtkRate,10;
          if (.@r>=9) {
-            bonus2 bSkillAtk,"CG_ARROWVULCAN",30;
+            bonus2 bSkillAtk,"AC_SHOWER",30;
             if (getallrefine() >= 22) {
                bonus bDelayrate,-10;
             }
@@ -161658,7 +161659,7 @@ Body:
          if (.@r>=9) {
             bonus bDelayrate,-10;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"CG_ARROWVULCAN",40;
+               bonus2 bSkillAtk,"AC_SHOWER",40;
             }
          }
       }
@@ -161890,14 +161891,14 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bUnbreakableWeapon;
-      bonus2 bSkillAtk,"GS_DUST",10;
+      bonus2 bSkillAtk,"GS_TRACKING",10;
       bonus bBaseAtk,18*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"GS_DUST",20;
+         bonus2 bSkillAtk,"GS_TRACKING",20;
          if (.@r>=9) {
             bonus bDelayrate,-25;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"GS_DUST",25;
+               bonus2 bSkillAtk,"GS_TRACKING",25;
                if (getallrefine() >= 24) {
                   bonus bLongAtkRate,15;
                }
@@ -161945,14 +161946,14 @@ Body:
       .@g = getenchantgrade();
       .@r = getrefine();
       bonus bUnbreakableWeapon;
-      bonus2 bSkillAtk,"GS_DUST",10;
+      bonus2 bSkillAtk,"GS_TRACKING",10;
       bonus bBaseAtk,18*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"GS_DUST",20;
+         bonus2 bSkillAtk,"GS_TRACKING",20;
          if (.@r>=9) {
             bonus bDelayrate,-25;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"GS_DUST",25;
+               bonus2 bSkillAtk,"GS_TRACKING",25;
                if (getallrefine() >= 24) {
                   bonus bLongAtkRate,15;
                }
@@ -162012,9 +162013,9 @@ Body:
       if (.@r>=7) {
          bonus bLongAtkRate,10;
          if (.@r>=9) {
-            bonus2 bSkillAtk,"GS_DUST",30;
+            bonus2 bSkillAtk,"GS_TRACKING",30;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"GS_DUST",20;
+               bonus2 bSkillAtk,"GS_TRACKING",20;
             }
          }
       }
@@ -162235,14 +162236,14 @@ Body:
     Refineable: true
     Script: |
       .@r = getrefine();
-      bonus2 bSkillAtk,"GS_FULLBUSTER",10;
+      bonus bLongAtkRate,10;
       bonus bBaseAtk,18*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"GS_FULLBUSTER",20;
+         bonus bLongAtkRate,20;
          if (.@r>=9) {
             bonus2 bAddSize,Size_All,15;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"GS_FULLBUSTER",25;
+               bonus bLongAtkRate,25;
                if (getallrefine() >= 24) {
                   bonus bLongAtkRate,15;
                }
@@ -162267,7 +162268,7 @@ Body:
     Refineable: true
     Script: |
       .@r = getrefine();
-      bonus2 bSkillAtk,"GS_RAPIDSHOWER",6*(.@r/2);
+      bonus bLongAtkRate,6*(.@r/2);
       bonus bLongAtkRate,3*(.@r/4);
   - Id: 830011
     AegisName: Vivatus_F_Gatling
@@ -162289,14 +162290,14 @@ Body:
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
-      bonus2 bSkillAtk,"GS_FULLBUSTER",10;
+      bonus bLongAtkRate,10;
       bonus bBaseAtk,18*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"GS_FULLBUSTER",20;
+         bonus bLongAtkRate,20;
          if (.@r>=9) {
             bonus2 bAddSize,Size_All,15;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"GS_FULLBUSTER",25;
+               bonus bLongAtkRate,25;
                if (getallrefine() >= 24) {
                   bonus bLongAtkRate,15;
                }
@@ -163021,6 +163022,30 @@ Body:
     AegisName: Fate_Fragment
     Name: Fragment of Good Will
     Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1000282
+    AegisName: EpisodClear16
+    Name: Episode 16 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1000284
+    AegisName: EpisodClear13
+    Name: Eps 13 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1000285
+    AegisName: EpisodClear14
+    Name: Eps 14 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1000286
+    AegisName: EpisodClear15
+    Name: Eps 15 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1000287
+    AegisName: EpisodClear17
+    Name: Episode 17 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1000288
+    AegisName: EpisodClear18
+    Name: Episode 18 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoSell: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
   - Id: 1000316
     AegisName: MD_Geffen_Coin
     Name: Geffen Arena Coin
@@ -163919,6 +163944,10 @@ Body:
     Sell: 500
     Weight: 10
     Flags: {BuyingStore: true}
+  - Id: 1000988
+    AegisName: EpisodClear19
+    Name: Eps 19 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001029
     AegisName: EP19_D_P_Ore
     Name: Encroached Magical Ore
@@ -164076,6 +164105,10 @@ Body:
     AegisName: Ep20_Jor_Berry
     Name: Snake Strawberry
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001214
+    AegisName: EpisodClear20
+    Name: Episode 20 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001217
     AegisName: Ep20_Cat_Whiskers
     Name: Divine Cat Whiskers
