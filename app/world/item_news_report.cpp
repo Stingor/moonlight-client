@@ -7,7 +7,7 @@
 #include "ro/core/printed.h"
 #include "ro/sim/world.h"
 
-#include "items/inventory_view.h"
+#include "items/reported_item.h"
 #include "world/item_pickup_report.h"
 
 namespace moonclient {
@@ -49,13 +49,13 @@ constexpr std::uint16_t kHeadTop = 0x0100;
 }  // namespace
 
 void ItemPickupReport::NoticeNews(ro::sim::ItemNews& news, ro::sim::World& world,
-                                  const ro::sim::PartyRoster& party, const CreatorNames& creators) {
+                                  const ro::sim::PartyRoster& party) {
   for (const ro::sim::PartyPickup& pickup : news.TakePartyPickups()) {
     const ro::sim::PartyMember* member = party.Find(pickup.account_id);
     if (pickup.account_id == world.player_id() || member == nullptr || items_ == nullptr) {
       continue;
     }
-    const std::string name = ReportedItemName(pickup.item, creators, *items_, *words_);
+    const std::string name = ReportedItemTag(pickup.item, *items_, *words_);
     world.RecordChat(
         ro::sim::ChatKind::kServer, ro::sim::ChatType::kPartyItem, 0,
         ro::core::Printed(ro::core::Tr("%s a obtenu %s."), member->name.c_str(), name.c_str()),
@@ -71,7 +71,7 @@ void ItemPickupReport::NoticeNews(ro::sim::ItemNews& news, ro::sim::World& world
       if (worn == nullptr || items_ == nullptr) {
         continue;
       }
-      const std::string name = ReportedItemName(*worn, creators, *items_, *words_);
+      const std::string name = ReportedItemTag(*worn, *items_, *words_);
       line = ro::core::Printed(ro::core::Tr("L'équipement %s a été endommagé."), name.c_str());
     } else {
       const ro::sim::PartyMember* member = party.Find(damage.account_id);

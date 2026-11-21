@@ -10,8 +10,8 @@
 #include "ro/sim/world.h"
 #include "ro/vfs/item_words.h"
 
-#include "items/inventory_view.h"
 #include "items/pickup_refusal.h"
+#include "items/reported_item.h"
 
 namespace moonclient {
 namespace {
@@ -67,8 +67,9 @@ void ItemPickupReport::Notice(ro::sim::World& world, const CreatorNames& creator
       // ne pas écrire n'est pas une ligne à rattraper plus tard.
       continue;
     }
-    // ⚠ LE MÊME NOM QUE LE BANDEAU : voir `ReportedItemName`.
-    const std::string name = ReportedItemName(entry.picked, creators, *items_, *words_);
+    // ⚠ UN LIEN, ET LE MÊME NOM QUE LE BANDEAU : la conversation recompose la
+    // balise par le chemin de `ReportedItemName`.
+    const std::string name = ReportedItemTag(entry.picked, *items_, *words_);
     const int amount = std::max<int>(entry.picked.amount, 1);
     // Sans le libellé de l'installation, la ligne se tait : le bandeau, lui,
     // montre déjà le gain.
@@ -118,7 +119,7 @@ void ItemPickupReport::Notice(ro::sim::World& world, const CreatorNames& creator
     if (entry.seq <= seen_dropped_seq_ || items_ == nullptr) {
       continue;
     }
-    const std::string name = ReportedItemName(entry.dropped, creators, *items_, *words_);
+    const std::string name = ReportedItemTag(entry.dropped, *items_, *words_);
     std::string drop_text =
         ro::vfs::DroppedItemText(*words_, name, std::max<int>(entry.dropped.amount, 1));
     if (drop_text.empty()) {

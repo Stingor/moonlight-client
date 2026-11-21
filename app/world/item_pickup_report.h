@@ -64,9 +64,11 @@ class ItemPickupReport {
   //     rien n'y est porté ; celle d'un membre du groupe se nomme par la partie
   //     touchée — main droite, main gauche, armure, tête —, et se tait ailleurs.
   //
+  // Chaque objet nommé y est un lien : la conversation en recompose le nom.
+  //
   // Voir `item_news_report.cpp`.
-  void NoticeNews(ro::sim::ItemNews& news, ro::sim::World& world, const ro::sim::PartyRoster& party,
-                  const CreatorNames& creators);
+  void NoticeNews(ro::sim::ItemNews& news, ro::sim::World& world,
+                  const ro::sim::PartyRoster& party);
 
   // ⚠ PAS D'OUBLI À DEMANDER, contre le bandeau qui en a un : ce module ne
   // porte aucun affichage — ce qu'il a dit est parti dans la conversation, qui

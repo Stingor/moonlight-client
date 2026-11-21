@@ -631,7 +631,7 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
   // pas l'autre.
   if (pieces_.item_report->has_value()) {
     (*pieces_.item_report)->Notice(world_, creators, now_ms);
-    (*pieces_.item_report)->NoticeNews(pieces_.item_news, world_, party_, creators);
+    (*pieces_.item_report)->NoticeNews(pieces_.item_news, world_, party_);
   }
   // Ce que le serveur annonce à tous sur des objets : rare, raffinage, grade.
   ReportItemBroadcasts(pieces_.item_news, world_);

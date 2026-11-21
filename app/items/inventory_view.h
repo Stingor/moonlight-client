@@ -22,6 +22,7 @@
 #include "items/creator_names.h"
 #include "items/item_layout.h"
 #include "items/item_use_gate.h"
+#include "items/reported_item.h"
 #include "items/storage_favorites.h"
 
 namespace moonclient {
@@ -231,30 +232,10 @@ void BuildItemCells(const ro::sim::Inventory& holder, const ItemCellsAsk& ask,
                     ro::render::ItemIcons* icons, std::vector<std::string>& names,
                     std::vector<ro::ui::InventoryCellView>& cells);
 
-// LE NOM QU'UN JOURNAL ANNONCE : la conversation et le bandeau d'obtention.
-//
-// Complet, emplacements compris (« +7 Sword [3] »), et suivi de la marque
-// d'un objet cassé. Le client d'origine y tait les emplacements ; on les montre,
-// parce que c'est ce qui distingue deux gains du même objet (ADR 0096).
-//
-// ⚠ UN SEUL CHEMIN POUR LES DEUX : ils annoncent le même gain à la même
-// seconde, et deux orthographes se liraient comme deux objets.
-[[nodiscard]] std::string ReportedItemName(const ro::sim::InventoryItem& item,
-                                           const CreatorNames& creators,
-                                           const ro::vfs::ItemTable& items,
-                                           const ro::vfs::ItemWords& words);
-
 // LE NOM DE BASE D'UN ITEM PAR SON SEUL IDENTIFIANT, sans affinage ni
 // emplacements : celui qu'un message du serveur écrit quand il ne désigne
 // qu'un numéro. Vide sans table, ou pour un item qu'elle ignore.
 [[nodiscard]] std::function<std::string(std::uint32_t item_id)> ItemBaseNames(
     const ro::vfs::ItemTable* items);
-
-// LA BALISE DE CHAT D'UN OBJET DU SAC : l'autre pont, dans l'autre sens.
-//
-// ⚠ ELLE PORTE L'OBJET DE QUELQU'UN, pas une entrée de catalogue : raffinement,
-// cartes, grade et options voyagent avec. C'est toute la différence entre
-// « Knife » et « +7 Poring Knife [3] » chez celui qui lit.
-[[nodiscard]] ro::vfs::ItemLink ItemLinkOf(const ro::sim::InventoryItem& item);
 
 }  // namespace moonclient

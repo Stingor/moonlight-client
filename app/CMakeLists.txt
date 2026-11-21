@@ -504,7 +504,8 @@ target_include_directories(moonclient_presets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 add_library(moonclient_itemfacts STATIC
     items/creator_names.cpp
     items/item_facts_asker.cpp
-    items/repair_piece_name.cpp)
+    items/repair_piece_name.cpp
+    items/reported_item.cpp)
 
 target_link_libraries(moonclient_itemfacts
     PUBLIC ro_net ro_sim ro_vfs

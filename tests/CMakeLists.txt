@@ -1302,6 +1302,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/broadcast_balloons_test.cpp
         app/item_broadcast_report_test.cpp
         app/card_insert_line_test.cpp
+        app/reported_item_tag_test.cpp
         app/card_drop_test.cpp
         app/pickup_refusal_test.cpp
         app/warp_memo_report_test.cpp
