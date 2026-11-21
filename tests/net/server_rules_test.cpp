@@ -180,3 +180,32 @@ TEST_CASE("Règles du serveur : une moitié seule du plafond de banque s'ignore"
   REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.session().bank_zeny_max == SessionSettings::kDefaultBankZenyMax);
 }
+
+TEST_CASE("Règles du serveur : le plafond de la poche se recompose, sans toucher à la banque",
+          "[net][rules]") {
+  // 999 999 999 999 : moitié haute 0xE8, moitié basse 0xD4A50FFF, qui se lit
+  // NÉGATIVE en `int32`.
+  constexpr std::int64_t kMoonlightZenyMax = 999'999'999'999;
+  constexpr std::int32_t kHigh = 0xE8;
+  const auto low = static_cast<std::int32_t>(0xD4A5'0FFFU);
+  REQUIRE(low < 0);
+  REQUIRE(((static_cast<std::int64_t>(kHigh) << 32) | 0xD4A5'0FFFU) == kMoonlightZenyMax);
+
+  ro::sim::World world;
+  CHECK(world.session().zeny_max == SessionSettings::kDefaultZenyMax);
+
+  ZcMoonlightServerRules told;
+  told.rules = {Rule(ServerRuleKey::kZenyMaxLow, low), Rule(ServerRuleKey::kZenyMaxHigh, kHigh)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().zeny_max == kMoonlightZenyMax);
+  // ⚠ LES DEUX PAIRES NE SE MÉLANGENT PAS : la banque garde son défaut.
+  CHECK(world.session().bank_zeny_max == SessionSettings::kDefaultBankZenyMax);
+
+  // Une moitié seule, ou un plafond nul, s'ignore : la poche garde l'annonce.
+  told.rules = {Rule(ServerRuleKey::kZenyMaxHigh, 1)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().zeny_max == kMoonlightZenyMax);
+  told.rules = {Rule(ServerRuleKey::kZenyMaxLow, 0), Rule(ServerRuleKey::kZenyMaxHigh, 0)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().zeny_max == kMoonlightZenyMax);
+}

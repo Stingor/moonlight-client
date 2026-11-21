@@ -136,13 +136,15 @@ FrameOutcome ApplyVendingFrame(const Frame& frame, sim::Vending& vending) {
 core::Result<void> RequestVendingOpen(Connection& link, sim::Vending& vending,
                                       std::string_view title_utf8,
                                       std::span<const sim::VendingSetupLine> lines,
-                                      std::span<const sim::InventoryItem> cart, std::int64_t zeny) {
+                                      std::span<const sim::InventoryItem> cart, std::int64_t zeny,
+                                      std::int64_t zeny_max) {
   if (!vending.CanSendOpening()) {
     return core::Fail(core::ErrorCode::kInvalidArgument,
                       "aucune préparation d'échoppe n'attend de demande d'ouverture");
   }
   std::string title = sim::FitVendingTitle(title_utf8);
-  if (!sim::CheckVendingSetup(title, lines, vending.permitted_lines(), cart, zeny).empty()) {
+  if (!sim::CheckVendingSetup(title, lines, vending.permitted_lines(), cart, zeny, zeny_max)
+           .empty()) {
     return core::Fail(core::ErrorCode::kInvalidArgument,
                       "échoppe que le serveur refuserait ou fausserait");
   }

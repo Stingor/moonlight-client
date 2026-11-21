@@ -19,6 +19,7 @@
 #include "ro/net/connection.h"
 #include "ro/proto/map_packets.h"
 #include "ro/sim/inventory.h"
+#include "ro/sim/session_settings.h"
 #include "ro/sim/vending.h"
 
 #include "support/loopback_link.h"
@@ -41,6 +42,8 @@ using ro::test_support::ReadU16;
 using ro::test_support::ReadU32;
 
 namespace {
+
+constexpr std::int64_t kFactoryZenyMax = ro::sim::SessionSettings::kDefaultZenyMax;
 
 constexpr std::uint32_t kVendorAid = 2000005;
 constexpr std::uint32_t kVenderId = 77;
@@ -228,17 +231,21 @@ TEST_CASE("Échoppe : l'ouverture, l'abandon et la fermeture, sur le fil", "[net
   const std::array<VendingSetupLine, 1> lines = {VendingSetupLine{4, 10, 50}};
 
   // Sans préparation, rien ne part.
-  CHECK_FALSE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0).has_value());
+  CHECK_FALSE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0, kFactoryZenyMax)
+                  .has_value());
   CHECK_FALSE(ro::net::RequestVendingShopClose(link, vending).has_value());
 
   REQUIRE(ApplyVendingFrame(PreparationFrame(3), vending) == FrameOutcome::kApplied);
   // Un prix au-delà du plafond serait rabattu : refusé.
   const std::array<VendingSetupLine, 1> too_dear = {
       VendingSetupLine{4, 1, ro::sim::kVendingMostPriceZeny + 1}};
-  CHECK_FALSE(ro::net::RequestVendingOpen(link, vending, "Pommes", too_dear, cart, 0).has_value());
+  CHECK_FALSE(
+      ro::net::RequestVendingOpen(link, vending, "Pommes", too_dear, cart, 0, kFactoryZenyMax)
+          .has_value());
   CHECK_FALSE(vending.opening_pending());
 
-  REQUIRE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0).has_value());
+  REQUIRE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0, kFactoryZenyMax)
+              .has_value());
   const std::vector<std::uint8_t> open = server.Receive(85 + 8);
   REQUIRE(open.size() == 85 + 8);
   CHECK(ReadU16(open, 0) == 0x01B2);
@@ -252,7 +259,8 @@ TEST_CASE("Échoppe : l'ouverture, l'abandon et la fermeture, sur le fil", "[net
   CHECK(ReadU32(open, 89) == 50);
   CHECK(vending.opening_pending());
   // Déjà en route : ne repart pas.
-  CHECK_FALSE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0).has_value());
+  CHECK_FALSE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0, kFactoryZenyMax)
+                  .has_value());
 
   REQUIRE(ro::net::SayVendingPreparationCancelled(link).has_value());
   const std::vector<std::uint8_t> cancel = server.Receive(85);

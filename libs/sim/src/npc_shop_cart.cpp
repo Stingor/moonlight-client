@@ -108,7 +108,8 @@ NpcShopVerdict CheckNpcShopBuy(const NpcShop& shop, std::span<const NpcShopBuyLi
 }
 
 NpcShopVerdict CheckNpcShopSell(const NpcShop& shop, std::span<const NpcShopSellLine> cart,
-                                std::span<const InventoryItem> bag, std::int64_t zeny) {
+                                std::span<const InventoryItem> bag, std::int64_t zeny,
+                                std::int64_t zeny_max) {
   NpcShopVerdict verdict;
   if (cart.empty()) {
     Note(verdict, NpcShopIssue::kEmptyCart);
@@ -135,7 +136,7 @@ NpcShopVerdict CheckNpcShopSell(const NpcShop& shop, std::span<const NpcShopSell
       Note(verdict, NpcShopIssue::kOverOwned);
     }
   }
-  if (zeny != kUnknownStat && zeny + verdict.total > kMostZeny) {
+  if (zeny != kUnknownStat && zeny + verdict.total > zeny_max) {
     Note(verdict, NpcShopIssue::kZenyOverflow);
   }
   return verdict;

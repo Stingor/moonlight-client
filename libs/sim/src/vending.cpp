@@ -222,7 +222,7 @@ std::vector<VendingSetupRefusal> CheckVendingSetup(std::string_view title_utf8,
                                                    std::span<const VendingSetupLine> lines,
                                                    std::size_t permitted_lines,
                                                    std::span<const InventoryItem> cart,
-                                                   std::int64_t zeny) {
+                                                   std::int64_t zeny, std::int64_t zeny_max) {
   std::vector<VendingSetupRefusal> refusals;
   const auto refuse = [&refusals](VendingSetupFault fault, std::size_t line) {
     refusals.push_back(VendingSetupRefusal{.fault = fault, .line = line});
@@ -276,7 +276,7 @@ std::vector<VendingSetupRefusal> CheckVendingSetup(std::string_view title_utf8,
     }
   }
 
-  if (zeny + VendingSetupTakings(lines) > kVendingMostZeny) {
+  if (zeny + VendingSetupTakings(lines) > zeny_max) {
     refuse(VendingSetupFault::kTakingsOverflow, kVendingWholeRequest);
   }
   return refusals;

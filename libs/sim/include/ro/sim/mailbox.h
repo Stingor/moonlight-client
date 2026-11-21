@@ -58,7 +58,9 @@ inline constexpr std::size_t kMailMostItems = 5;
 inline constexpr std::size_t kMailMostTitleBytes = 39;
 inline constexpr std::size_t kMailMostBodyBytes = 499;
 inline constexpr std::size_t kMailMostNameBytes = 23;
-// Ce que la bourse peut tenir (`MAX_ZENY`).
+// Le plus gros envoi de zeny d'un courrier, frais compris : le serveur le borne
+// à `MAX_ZENY_AMOUNT`, un `int32`. ⚠ CE N'EST PAS le plafond de la poche
+// (`SessionSettings::zeny_max`), qui peut être plus haut.
 inline constexpr std::int64_t kMailMostZeny = 2147483647;
 // La plus grande quantité d'un ajout : la plus grande pile du serveur
 // (`MAX_AMOUNT`). Le champ du fil, lui, tient seize bits non signés.

@@ -179,9 +179,10 @@ void PaintStatusOrb(ImDrawList& into, const OrbSurface& disc, const OrbPaint& ho
 // texte : la source n'est pas sous notre contrôle.
 [[nodiscard]] StatBarShape StatBarShapeOf(int stored);
 
-// LE PLAFOND DUR DE LA BOURSE : `MAX_ZENY` vaut `INT_MAX` dans
-// `src/common/mmo.hpp`, et le serveur refuse de compiler au-delà
-// (`#error MAX_ZENY is too big`).
+// LE PLAFOND DE LA BOURSE D'UN rAthena D'USINE : `MAX_ZENY` y vaut `INT_MAX`.
+// Le serveur Moonlight annonce le sien dans ses règles, et il peut être plus
+// haut ; c'est le plus PETIT plafond qu'un serveur puisse imposer, et la borne
+// du curseur de repère reste en dessous.
 //
 // ⚠ IL NE SERT PAS DE DÉNOMINATEUR À LA JAUGE, et c'est une correction. Une
 // bourse remplie contre deux milliards est TOUJOURS vide : un million de zenys y

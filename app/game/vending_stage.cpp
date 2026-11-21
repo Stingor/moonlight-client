@@ -171,6 +171,7 @@ void VendingStage::FollowSetup(VendingWindows& windows, const TradeContext& cont
   const std::string typed(state.title.data());
   const std::span<const ro::sim::InventoryItem> cart = context.world.cart().items();
   const std::int64_t zeny = ZenyOf(context.world);
+  const std::int64_t zeny_max = context.world.session().zeny_max;
   if (!unreadable.empty()) {
     Say(context, ro::core::Tr("Un prix ne se lit pas."), kVendingFailedColor);
     return;
@@ -185,12 +186,13 @@ void VendingStage::FollowSetup(VendingWindows& windows, const TradeContext& cont
     }
   }
   if (const std::vector<ro::sim::VendingSetupRefusal> refusals = ro::sim::CheckVendingSetup(
-          ro::sim::FitVendingTitle(typed), lines, vending_.permitted_lines(), cart, zeny);
+          ro::sim::FitVendingTitle(typed), lines, vending_.permitted_lines(), cart, zeny, zeny_max);
       !refusals.empty()) {
     Say(context, VendingSetupFaultText(refusals.front().fault), kVendingFailedColor);
     return;
   }
-  if (auto sent = ro::net::RequestVendingOpen(context.link, vending_, typed, lines, cart, zeny);
+  if (auto sent =
+          ro::net::RequestVendingOpen(context.link, vending_, typed, lines, cart, zeny, zeny_max);
       !sent) {
     ro::core::LogError("échoppe : {}", ro::core::Describe(sent.error()));
     return;

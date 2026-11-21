@@ -17,6 +17,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/session_settings.h"
+
 using ro::sim::CheckVendingBasket;
 using ro::sim::CheckVendingSetup;
 using ro::sim::FitVendingTitle;
@@ -32,6 +34,11 @@ using ro::sim::VendingSetupRefusal;
 using ro::sim::VendingVisitEnd;
 
 namespace {
+
+// Le plafond de la poche d'un serveur muet, et celui qu'annonce le serveur
+// Moonlight, au-delà de 2^31.
+constexpr std::int64_t kFactoryZenyMax = ro::sim::SessionSettings::kDefaultZenyMax;
+constexpr std::int64_t kAnnouncedZenyMax = 999'999'999'999;
 
 VendingLine Line(std::uint16_t slot, std::uint32_t item_id, std::int16_t amount,
                  std::uint32_t price) {
@@ -270,10 +277,10 @@ TEST_CASE("Échoppe : la préparation contrôlée avant l'envoi", "[sim][vending
 
   SECTION("une échoppe correcte passe") {
     const std::array<VendingSetupLine, 1> lines = {VendingSetupLine{2, 10, 100}};
-    CHECK(CheckVendingSetup("t", lines, 3, cart, 1000).empty());
+    CHECK(CheckVendingSetup("t", lines, 3, cart, 1000, kFactoryZenyMax).empty());
   }
   SECTION("titre vide, aucune ligne") {
-    const auto refusals = CheckVendingSetup("", {}, 3, cart, 0);
+    const auto refusals = CheckVendingSetup("", {}, 3, cart, 0, kFactoryZenyMax);
     CHECK(Has(refusals, VendingSetupFault::kNoTitle, ro::sim::kVendingWholeRequest));
     CHECK(Has(refusals, VendingSetupFault::kNoLines, ro::sim::kVendingWholeRequest));
   }
@@ -295,7 +302,7 @@ TEST_CASE("Échoppe : la préparation contrôlée avant l'envoi", "[sim][vending
         VendingSetupLine{6, 1, 1},
         VendingSetupLine{7, 1, 1},
         VendingSetupLine{8, 1, 1}};
-    const auto refusals = CheckVendingSetup("t", lines, 7, full_cart, 0);
+    const auto refusals = CheckVendingSetup("t", lines, 7, full_cart, 0, kFactoryZenyMax);
     CHECK(Has(refusals, VendingSetupFault::kTooManyLines, ro::sim::kVendingWholeRequest));
     CHECK(Has(refusals, VendingSetupFault::kAmountAboveStack, 0));
     CHECK(Has(refusals, VendingSetupFault::kZeroPrice, 0));
@@ -309,12 +316,17 @@ TEST_CASE("Échoppe : la préparation contrôlée avant l'envoi", "[sim][vending
   }
   SECTION("zeny plus recette au-delà du plafond") {
     const std::array<VendingSetupLine, 1> lines = {VendingSetupLine{2, 3, 1'000'000'000}};
-    CHECK(CheckVendingSetup("t", lines, 3, cart, 0).size() == 1);
-    CHECK(Has(CheckVendingSetup("t", lines, 3, cart, 0), VendingSetupFault::kTakingsOverflow,
-              ro::sim::kVendingWholeRequest));
+    CHECK(CheckVendingSetup("t", lines, 3, cart, 0, kFactoryZenyMax).size() == 1);
+    CHECK(Has(CheckVendingSetup("t", lines, 3, cart, 0, kFactoryZenyMax),
+              VendingSetupFault::kTakingsOverflow, ro::sim::kVendingWholeRequest));
     const std::array<VendingSetupLine, 1> fits = {VendingSetupLine{2, 2, 1'000'000'000}};
-    CHECK(CheckVendingSetup("t", fits, 3, cart, 147'483'647).empty());
-    CHECK_FALSE(CheckVendingSetup("t", fits, 3, cart, 147'483'648).empty());
+    CHECK(CheckVendingSetup("t", fits, 3, cart, 147'483'647, kFactoryZenyMax).empty());
+    CHECK_FALSE(CheckVendingSetup("t", fits, 3, cart, 147'483'648, kFactoryZenyMax).empty());
+    // Sous le plafond qu'annonce le serveur Moonlight, une poche déjà au-delà
+    // de 2^31 ouvre la même échoppe.
+    CHECK(CheckVendingSetup("t", lines, 3, cart, 3'000'000'000, kAnnouncedZenyMax).empty());
+    CHECK_FALSE(
+        CheckVendingSetup("t", lines, 3, cart, kAnnouncedZenyMax - 1, kAnnouncedZenyMax).empty());
   }
 }
 

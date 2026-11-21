@@ -12829,8 +12829,8 @@ tr: You do not own a Cart
 fr: Vous ne possédez pas de Cart.
 tr: You do not own a Cart.
 
-fr: Vous ne pouvez pas détenir plus de 2 147 483 647 zeny.
-tr: You cannot hold more than 2,147,483,647 Zeny
+fr: Vous ne pouvez pas détenir plus de %s zeny.
+tr: You cannot hold more than %s Zeny.
 
 fr: Vue dans l'ordre du serveur. Cliquer pour trier par type.
 tr: View in server order. Click to sort by type.

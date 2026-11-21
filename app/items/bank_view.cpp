@@ -26,8 +26,8 @@ using ro::core::Tr;
 // voit tous. `ui` ne connaît pas `sim` — le graphe des bibliothèques
 // l'interdit —, si bien que chaque borne existe dans les deux en-têtes. Leur
 // divergence est donc une erreur de COMPILATION, pas une remarque en revue.
-static_assert(ro::ui::kPocketZenyMax == ro::sim::kPocketZenyMax,
-              "le plafond de la poche doit être le même dans ui et dans sim");
+static_assert(ro::ui::kPocketZenyMaxUnannounced == ro::sim::SessionSettings::kDefaultZenyMax,
+              "le plafond de poche d'un serveur muet doit être le même dans ui et dans sim");
 static_assert(ro::ui::kBankRequestMostZeny == ro::sim::kBankRequestMostZeny,
               "la borne d'une demande de banque doit être la même dans ui et dans sim");
 static_assert(ro::ui::kBankVaultMaxUnannounced == ro::sim::SessionSettings::kDefaultBankZenyMax,
@@ -52,6 +52,14 @@ constexpr std::size_t kSaidBytes = 256;
   std::array<char, kSaidBytes> said = {};
   std::snprintf(said.data(), said.size(), Tr("La banque ne peut pas contenir plus de %s zeny."),
                 ro::ui::GroupThousands(bank_zeny_max).c_str());
+  return said.data();
+}
+
+// LA POCHE EST PLEINE : même règle, avec le plafond de la poche.
+[[nodiscard]] std::string PocketFullSaid(std::int64_t zeny_max) {
+  std::array<char, kSaidBytes> said = {};
+  std::snprintf(said.data(), said.size(), Tr("Vous ne pouvez pas détenir plus de %s zeny."),
+                ro::ui::GroupThousands(zeny_max).c_str());
   return said.data();
 }
 
@@ -91,6 +99,7 @@ ro::ui::BankWindowView BankView::Of(const ro::sim::World& world) {
       .zeny = zeny == ro::sim::kUnknownStat ? 0 : zeny,
       .zeny_known = zeny != ro::sim::kUnknownStat,
       .vault_max = world.session().bank_zeny_max,
+      .zeny_max = world.session().zeny_max,
   };
 }
 
@@ -114,10 +123,12 @@ void BankView::Apply(const ro::ui::BankWindowAction& asked, ro::ui::BankWindowSt
   // qu'en jouant.
   //
   // ⚠ TROIS PLAFONDS : la DEMANDE porte un `int32`, la BANQUE tient ce que le
-  // serveur annonce, la POCHE tient `MAX_ZENY`. Chaque garde nomme le sien.
+  // serveur annonce, la POCHE tient son `MAX_ZENY`, annoncé de même. Chaque
+  // garde nomme le sien.
   const std::int64_t vault = world.bank().vault();
   const std::int64_t pocket = PocketOf(world);
   const std::int64_t bank_zeny_max = world.session().bank_zeny_max;
+  const std::int64_t zeny_max = world.session().zeny_max;
   std::string refused;
   if (asked.amount <= 0) {
     refused = Tr("Saisissez au moins 1 zeny.");
@@ -136,8 +147,8 @@ void BankView::Apply(const ro::ui::BankWindowAction& asked, ro::ui::BankWindowSt
       refused = Tr("Vous n'avez aucun zeny.");
     } else if (asked.amount > vault) {
       refused = Tr("Le solde de la banque ne suffit pas.");
-    } else if (asked.amount > ro::sim::kPocketZenyMax - pocket) {
-      refused = Tr("Vous ne pouvez pas détenir plus de 2 147 483 647 zeny.");
+    } else if (asked.amount > zeny_max - pocket) {
+      refused = PocketFullSaid(zeny_max);
     }
   }
   if (!refused.empty()) {

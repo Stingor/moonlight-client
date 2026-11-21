@@ -114,8 +114,8 @@ void VendingStage::ComposeSetup(const ro::ui::VendingSetupWindowState& state,
   std::vector<std::size_t> unreadable;
   const std::vector<ro::sim::VendingSetupLine> lines = SetupLinesOf(state, unreadable);
   const std::int64_t zeny = ZenyOf(world);
-  const std::vector<ro::sim::VendingSetupRefusal> refusals =
-      ro::sim::CheckVendingSetup(fitted_title_, lines, vending_.permitted_lines(), cart, zeny);
+  const std::vector<ro::sim::VendingSetupRefusal> refusals = ro::sim::CheckVendingSetup(
+      fitted_title_, lines, vending_.permitted_lines(), cart, zeny, world.session().zeny_max);
   setup_blockers_.clear();
   line_fault_texts_.assign(state.lines.size(), std::string());
   const auto fault_on = [this](std::size_t rank, std::string_view text) {

@@ -36,10 +36,6 @@ inline constexpr std::size_t kVendingMostLines = 12;
 // partir un prix qui ne sera pas celui affiché.
 inline constexpr std::uint32_t kVendingMostPriceZeny = 1'000'000'000;
 
-// `MAX_ZENY`, soit `INT_MAX` : zeny possédés plus recette de l'échoppe ne
-// doivent pas le dépasser, sans quoi l'ouverture échoue.
-inline constexpr std::int64_t kVendingMostZeny = std::numeric_limits<std::int32_t>::max();
-
 // Le titre sur le fil, NUL compris (`MESSAGE_SIZE`) : il en reste un de moins
 // pour le texte.
 inline constexpr std::size_t kVendingTitleBytes = 80;
@@ -334,7 +330,8 @@ enum class VendingSetupFault : std::uint8_t {
   kUnidentified,
   kDamaged,
   kRented,
-  // Zeny possédés plus recette au-delà de `kVendingMostZeny` : échec.
+  // Zeny possédés plus recette au-delà du plafond de la poche (`MAX_ZENY`) :
+  // l'ouverture échoue.
   kTakingsOverflow,
 };
 
@@ -350,10 +347,11 @@ struct VendingSetupRefusal {
 
 // Tout ce qui ne va pas, dans l'ordre des lignes ; vide si l'ouverture peut
 // partir. `cart` est le contenu de la charrette, `zeny` ce que le joueur
-// possède.
+// possède, `zeny_max` ce que sa poche peut tenir (`SessionSettings::zeny_max`).
 [[nodiscard]] std::vector<VendingSetupRefusal> CheckVendingSetup(
     std::string_view title_utf8, std::span<const VendingSetupLine> lines,
-    std::size_t permitted_lines, std::span<const InventoryItem> cart, std::int64_t zeny);
+    std::size_t permitted_lines, std::span<const InventoryItem> cart, std::int64_t zeny,
+    std::int64_t zeny_max);
 
 // Une ligne du panier chez un vendeur.
 struct VendingBasketLine {

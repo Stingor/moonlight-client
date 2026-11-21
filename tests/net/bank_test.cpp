@@ -117,6 +117,27 @@ TEST_CASE("Banque : un dépôt réussi pose les deux soldes", "[net][bank]") {
   CHECK(world.bank().verdict() == BankVerdict::kDone);
 }
 
+TEST_CASE("Banque : une poche à la borne de l'accusé ne réécrit pas le solde 64 bits",
+          "[net][bank]") {
+  // 🔴 LE SERVEUR BORNE LA POCHE DE L'ACCUSÉ À `INT32_MAX` quand elle dépasse
+  // trente-deux bits, après l'avoir dite juste par `SP_ZENY`. La reprendre
+  // ramènerait trois milliards à deux.
+  constexpr std::int64_t kBigPocket = 3'000'000'000;
+  constexpr std::int32_t kAckClamp = 2'147'483'647;
+  World world;
+  static_cast<void>(world.SetPlayerParameter(
+      static_cast<std::uint16_t>(ro::sim::ServerParameter::kZeny), kBigPocket));
+  REQUIRE(world.player_status().zeny == kBigPocket);
+  CHECK(ApplyBankFrame(WithdrawAck(0, 5000, kAckClamp), world) == FrameOutcome::kApplied);
+  CHECK(world.bank().vault() == 5000);
+  CHECK(world.player_status().zeny == kBigPocket);
+  CHECK(world.bank().verdict() == BankVerdict::kDone);
+
+  // Sous la borne, la poche de l'accusé est exacte : elle se reprend.
+  CHECK(ApplyBankFrame(DepositAck(0, 6000, kAckClamp - 1), world) == FrameOutcome::kApplied);
+  CHECK(world.player_status().zeny == kAckClamp - 1);
+}
+
 TEST_CASE("Banque : un accusé refusé ne touche à aucun solde", "[net][bank]") {
   World world;
   REQUIRE(ApplyBankFrame(DepositAck(0, 5000, 1200), world) == FrameOutcome::kApplied);

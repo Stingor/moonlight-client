@@ -71,6 +71,10 @@ enum class ServerRuleKey : std::uint16_t {
   // LA TABLÉE : le serveur de PERSONNAGES sert le CH 0x0F65. Elle ne se dit
   // qu'en jeu, et le cache de la tablée la garde pour la sélection suivante.
   kStyleCharSelect = 28,
+  // LE PLAFOND DE LA POCHE (`MAX_ZENY`), en deux moitiés comme celui de la
+  // banque, et aux mêmes conditions.
+  kZenyMaxLow = 29,
+  kZenyMaxHigh = 30,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

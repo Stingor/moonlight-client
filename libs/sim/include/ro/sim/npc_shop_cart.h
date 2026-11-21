@@ -36,10 +36,6 @@ inline constexpr std::uint8_t kItemTypeShadowGear = 12;
 
 [[nodiscard]] bool ItemTypeStacks(std::uint8_t item_type) noexcept;
 
-// Ce que la bourse peut tenir : `MAX_ZENY` du serveur. Au-delà, une vente est
-// créditée TRONQUÉE (`npc_selllist`).
-inline constexpr std::int64_t kMostZeny = 2147483647;
-
 // UNE LIGNE DU PANIER D'ACHAT : l'objet, et combien.
 struct NpcShopBuyLine {
   std::uint32_t item_id = 0;
@@ -109,10 +105,12 @@ struct NpcShopVerdict {
 [[nodiscard]] bool NpcShopListsForSale(const InventoryItem& item, bool favorites_locked) noexcept;
 
 // Le panier de vente, contre la liste que le serveur a envoyée et le sac.
-// `zeny` : ce que la bourse porte déjà.
+// `zeny` : ce que la bourse porte déjà. `zeny_max` : ce qu'elle peut tenir
+// (`SessionSettings::zeny_max`) ; au-delà, le serveur crédite la vente
+// TRONQUÉE (`npc_selllist`).
 [[nodiscard]] NpcShopVerdict CheckNpcShopSell(const NpcShop& shop,
                                               std::span<const NpcShopSellLine> cart,
-                                              std::span<const InventoryItem> bag,
-                                              std::int64_t zeny);
+                                              std::span<const InventoryItem> bag, std::int64_t zeny,
+                                              std::int64_t zeny_max);
 
 }  // namespace ro::sim

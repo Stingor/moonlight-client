@@ -12,12 +12,12 @@ namespace ro::sim {
 // 🔴 TROIS PLAFONDS, ET AUCUN NE VAUT POUR UN AUTRE :
 //   · LA BANQUE tient au plus `SessionSettings::bank_zeny_max` — ce que le
 //     serveur annonce dans ses règles, sur soixante-quatre bits ;
-//   · LA POCHE tient au plus `kPocketZenyMax` (`MAX_ZENY` du serveur) ;
+//   · LA POCHE tient au plus `SessionSettings::zeny_max` (`MAX_ZENY` du
+//     serveur), annoncé de même ;
 //   · UNE DEMANDE de dépôt ou de retrait porte son montant dans un `int32`.
-// Le solde se lit sur soixante-quatre bits, comme le paquet. Un transfert qui
-// ferait passer la destination au-delà de son plafond est refusé EN BLOC,
+// Les soldes se lisent sur soixante-quatre bits, comme le paquet. Un transfert
+// qui ferait passer la destination au-delà de son plafond est refusé EN BLOC,
 // jamais tronqué.
-inline constexpr std::int64_t kPocketZenyMax = 2147483647;
 inline constexpr std::int64_t kBankRequestMostZeny = 2147483647;
 
 // CE QUE LE SERVEUR A RÉPONDU À LA DERNIÈRE DEMANDE DE BANQUE.
@@ -60,7 +60,7 @@ enum class BankVerdict : std::uint8_t {
 // serveur qui le redit, à chaque demande d'ouverture.
 class BankSession {
  public:
-  // ⚠ SUR SOIXANTE-QUATRE BITS, comme le paquet : voir `kPocketZenyMax`.
+  // ⚠ SUR SOIXANTE-QUATRE BITS, comme le paquet : voir les trois plafonds.
   [[nodiscard]] std::int64_t vault() const noexcept { return vault_; }
   // Le serveur vient de dire le solde. ⚠ LES TROIS PAQUETS DE BANQUE LE DISENT,
   // et ils sont seuls à le dire : celui de la demande d'ouverture et les deux

@@ -170,8 +170,8 @@ std::int64_t BankMaxDeposit(std::int64_t vault, std::int64_t zeny, std::int64_t 
   return std::max<std::int64_t>(0, std::min({zeny, room, kBankRequestMostZeny}));
 }
 
-std::int64_t BankMaxWithdraw(std::int64_t vault, std::int64_t zeny) {
-  const std::int64_t room = kPocketZenyMax - zeny;
+std::int64_t BankMaxWithdraw(std::int64_t vault, std::int64_t zeny, std::int64_t zeny_max) {
+  const std::int64_t room = zeny_max - zeny;
   return std::max<std::int64_t>(0, std::min({vault, room, kBankRequestMostZeny}));
 }
 
@@ -362,7 +362,8 @@ BankWindowAction DrawBankWindow(BankWindowState& state, const BankWindowView& vi
   const std::int64_t zeny = view.zeny_known ? view.zeny : 0;
   const std::int64_t most_deposited =
       view.zeny_known ? BankMaxDeposit(view.vault, zeny, view.vault_max) : 0;
-  const std::int64_t most_withdrawn = view.zeny_known ? BankMaxWithdraw(view.vault, zeny) : 0;
+  const std::int64_t most_withdrawn =
+      view.zeny_known ? BankMaxWithdraw(view.vault, zeny, view.zeny_max) : 0;
 
   const float column_gap = ImGui::GetStyle().ItemSpacing.x;
   const float column_width = std::floor((ImGui::GetContentRegionAvail().x - column_gap) * 0.5F);

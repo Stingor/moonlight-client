@@ -56,7 +56,9 @@ inline constexpr std::size_t kDealMostItems = 10;
 // elle devient négative et le dépôt est jeté sans réponse.
 inline constexpr std::int32_t kDealMostItemAmount = 30000;
 
-// Ce que la bourse peut tenir : `MAX_ZENY`.
+// Le plus gros montant qu'une proposition d'échange porte : un `int32` sur le
+// fil, que le serveur borne à `MAX_ZENY_AMOUNT`. ⚠ CE N'EST PAS le plafond de
+// la poche (`SessionSettings::zeny_max`), qui peut être plus haut.
 inline constexpr std::int64_t kDealMostZeny = 2147483647;
 
 // La distance, en cases, au-delà de laquelle le serveur refuse de proposer ou

@@ -22,21 +22,29 @@ constexpr unsigned kBitsPerByte = 8;
 // La place de la moitié haute d'un `int64` coupé en deux valeurs de règle.
 constexpr unsigned kBitsPerHalf = 32;
 
-// LES DEUX MOITIÉS DU PLAFOND DE LA BANQUE, telles que la trame les a dites.
+// LES DEUX MOITIÉS D'UN PLAFOND EN `int64`, telles que la trame les a dites.
 // ⚠ ELLES NE SE COMPOSENT QU'UNE FOIS LA TRAME LUE : leur ordre n'est pas fixé.
-struct BankZenyMaxHalves {
+struct Int64Halves {
   std::optional<std::uint32_t> low;
   std::optional<std::uint32_t> high;
 };
 
-void KeepBankZenyMax(sim::SessionSettings& session, const BankZenyMaxHalves& halves) {
+// LES PLAFONDS COUPÉS EN DEUX : la banque (clés 9 et 10), la poche (29 et 30).
+struct SplitZenyMaxes {
+  Int64Halves bank;
+  Int64Halves pocket;
+};
+
+// Le plafond qu'une paire de moitiés compose, posé s'il est COMPLET et
+// strictement positif ; sinon le champ garde ce qu'il avait.
+void KeepComposed(std::int64_t& field, const Int64Halves& halves) {
   if (!halves.low.has_value() || !halves.high.has_value()) {
     return;
   }
   const auto composed = static_cast<std::int64_t>(
       (static_cast<std::uint64_t>(*halves.high) << kBitsPerHalf) | *halves.low);
   if (composed > 0) {
-    session.bank_zeny_max = composed;
+    field = composed;
   }
 }
 
@@ -56,7 +64,7 @@ void KeepPositive(int& field, std::int32_t value) {
   }
 }
 
-void Keep(sim::SessionSettings& session, BankZenyMaxHalves& bank_halves,
+void Keep(sim::SessionSettings& session, SplitZenyMaxes& split,
           const proto::ZcMoonlightServerRulesEntry& rule) {
   switch (static_cast<ServerRuleKey>(rule.key)) {
     case ServerRuleKey::kViewCells:
@@ -100,10 +108,16 @@ void Keep(sim::SessionSettings& session, BankZenyMaxHalves& bank_halves,
       }
       return;
     case ServerRuleKey::kBankZenyMaxLow:
-      bank_halves.low = static_cast<std::uint32_t>(rule.value);
+      split.bank.low = static_cast<std::uint32_t>(rule.value);
       return;
     case ServerRuleKey::kBankZenyMaxHigh:
-      bank_halves.high = static_cast<std::uint32_t>(rule.value);
+      split.bank.high = static_cast<std::uint32_t>(rule.value);
+      return;
+    case ServerRuleKey::kZenyMaxLow:
+      split.pocket.low = static_cast<std::uint32_t>(rule.value);
+      return;
+    case ServerRuleKey::kZenyMaxHigh:
+      split.pocket.high = static_cast<std::uint32_t>(rule.value);
       return;
     case ServerRuleKey::kStyleLayersCadenceMs:
       if (rule.value > 0) {
@@ -180,11 +194,12 @@ FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world) {
     return FrameOutcome::kUndecodable;
   }
   return Decoded<proto::ZcMoonlightServerRules>(frame, [&world](const auto& packet) {
-    BankZenyMaxHalves bank_halves;
+    SplitZenyMaxes split;
     for (const proto::ZcMoonlightServerRulesEntry& rule : packet.rules) {
-      Keep(world.session(), bank_halves, rule);
+      Keep(world.session(), split, rule);
     }
-    KeepBankZenyMax(world.session(), bank_halves);
+    KeepComposed(world.session().bank_zeny_max, split.bank);
+    KeepComposed(world.session().zeny_max, split.pocket);
     return FrameOutcome::kApplied;
   });
 }

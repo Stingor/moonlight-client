@@ -32,7 +32,7 @@ using ro::ui::BankWindowState;
 using ro::ui::BankWindowView;
 using ro::ui::kBankRequestMostZeny;
 using ro::ui::kBankVaultMaxUnannounced;
-using ro::ui::kPocketZenyMax;
+using ro::ui::kPocketZenyMaxUnannounced;
 
 namespace {
 
@@ -156,26 +156,43 @@ TEST_CASE("Banque : un plafond annoncé au-delà de 2^31 laisse déposer sur un 
   constexpr std::int64_t kBigVault = 5'000'000'000;
   CHECK(BankMaxDeposit(kBigVault, 1000, kAnnouncedMax) == 1000);
   // La poche pleine se dépose en entier : elle tient dans une demande.
-  CHECK(BankMaxDeposit(kBigVault, kPocketZenyMax, kAnnouncedMax) == kPocketZenyMax);
+  CHECK(BankMaxDeposit(kBigVault, kPocketZenyMaxUnannounced, kAnnouncedMax) ==
+        kPocketZenyMaxUnannounced);
   // Près du plafond annoncé, c'est lui qui borne.
   CHECK(BankMaxDeposit(kAnnouncedMax - 100, 1000, kAnnouncedMax) == 100);
 }
 
 TEST_CASE("Banque : retirer est borné par la POCHE et par ce qu'une demande porte", "[ui][bank]") {
-  CHECK(BankMaxWithdraw(1000, 0) == 1000);
+  CHECK(BankMaxWithdraw(1000, 0, kPocketZenyMaxUnannounced) == 1000);
   // La poche est à cent de son plafond, la banque en a mille : on ne peut
   // retirer que cent.
-  CHECK(BankMaxWithdraw(1000, kPocketZenyMax - 100) == 100);
-  CHECK(BankMaxWithdraw(1000, kPocketZenyMax) == 0);
+  CHECK(BankMaxWithdraw(1000, kPocketZenyMaxUnannounced - 100, kPocketZenyMaxUnannounced) == 100);
+  CHECK(BankMaxWithdraw(1000, kPocketZenyMaxUnannounced, kPocketZenyMaxUnannounced) == 0);
   // Un solde au-delà de 2^31 ne se retire qu'à hauteur d'une demande — et la
   // poche vide l'accepte en entier.
   constexpr std::int64_t kBigVault = 5'000'000'000;
-  CHECK(BankMaxWithdraw(kBigVault, 0) == kBankRequestMostZeny);
-  CHECK(BankMaxWithdraw(kBigVault, kPocketZenyMax - 100) == 100);
+  CHECK(BankMaxWithdraw(kBigVault, 0, kPocketZenyMaxUnannounced) == kBankRequestMostZeny);
+  CHECK(BankMaxWithdraw(kBigVault, kPocketZenyMaxUnannounced - 100, kPocketZenyMaxUnannounced) ==
+        100);
+}
+
+TEST_CASE(
+    "Banque : un plafond de poche annoncé au-delà de 2^31 laisse retirer sur une grosse poche",
+    "[ui][bank]") {
+  // 🔴 LA POCHE DÉPASSE DÉJÀ `INT32_MAX`, et le serveur en tient plus : seule la
+  // demande borne le retrait, jamais l'ancien plafond en trente-deux bits.
+  constexpr std::int64_t kAnnouncedPocketMax = 999'999'999'999;
+  constexpr std::int64_t kBigPocket = 3'000'000'000;
+  constexpr std::int64_t kBigVault = 5'000'000'000;
+  CHECK(BankMaxWithdraw(kBigVault, kBigPocket, kAnnouncedPocketMax) == kBankRequestMostZeny);
+  // Près du plafond annoncé, c'est lui qui borne.
+  CHECK(BankMaxWithdraw(kBigVault, kAnnouncedPocketMax - 100, kAnnouncedPocketMax) == 100);
+  // Une poche au-delà d'un plafond qu'on croyait plus bas : zéro, pas un négatif.
+  CHECK(BankMaxWithdraw(kBigVault, kBigPocket, kPocketZenyMaxUnannounced) == 0);
 }
 
 TEST_CASE("Banque : une banque vide ne rend rien, une poche vide ne donne rien", "[ui][bank]") {
-  CHECK(BankMaxWithdraw(0, 0) == 0);
+  CHECK(BankMaxWithdraw(0, 0, kPocketZenyMaxUnannounced) == 0);
   CHECK(BankMaxDeposit(0, 0, kBankVaultMaxUnannounced) == 0);
 }
 
@@ -192,7 +209,8 @@ TEST_CASE("Banque : la saisie se borne à zéro et à ce qu'une demande porte", 
 TEST_CASE("Banque : sans plafond annoncé, la vue garde celui d'un serveur d'usine", "[ui][bank]") {
   const BankWindowView view;
   CHECK(view.vault_max == kBankVaultMaxUnannounced);
-  CHECK(kBankVaultMaxUnannounced == kPocketZenyMax);
+  CHECK(view.zeny_max == kPocketZenyMaxUnannounced);
+  CHECK(kBankVaultMaxUnannounced == kPocketZenyMaxUnannounced);
 }
 
 TEST_CASE("Banque : un solde au-delà de 2^31 se dessine et laisse déposer", "[ui][bank]") {

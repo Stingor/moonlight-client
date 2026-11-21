@@ -35,12 +35,12 @@ inline constexpr std::size_t kVendingMostFrameBytes = 0x800;
 // « Ouvre mon échoppe. » Le titre part COUPÉ par `sim::FitVendingTitle`, et
 // c'est ce titre coupé que le modèle retient. Refusé hors préparation, demande
 // déjà en route, ou au moindre défaut. `cart` est le contenu de la charrette,
-// `zeny` ce que possède le joueur.
+// `zeny` ce que possède le joueur, `zeny_max` ce que sa poche peut tenir.
 [[nodiscard]] core::Result<void> RequestVendingOpen(Connection& link, sim::Vending& vending,
                                                     std::string_view title_utf8,
                                                     std::span<const sim::VendingSetupLine> lines,
                                                     std::span<const sim::InventoryItem> cart,
-                                                    std::int64_t zeny);
+                                                    std::int64_t zeny, std::int64_t zeny_max);
 
 // « J'abandonne la préparation. » Voir `sim::Vending::TakeFarewell` : c'est
 // après `CancelPreparation`, ou après un changement de carte, que ceci part.

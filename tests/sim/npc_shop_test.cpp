@@ -12,6 +12,7 @@
 #include "ro/sim/npc_shop.h"
 
 #include <array>
+#include <cstdint>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -19,6 +20,7 @@
 #include "ro/sim/inventory.h"
 #include "ro/sim/npc_shop_cart.h"
 #include "ro/sim/player_status.h"
+#include "ro/sim/session_settings.h"
 
 using ro::sim::CheckNpcShopBuy;
 using ro::sim::CheckNpcShopSell;
@@ -36,6 +38,11 @@ using ro::sim::NpcShopSellOffer;
 using ro::sim::NpcShopSide;
 
 namespace {
+
+// Le plafond de la poche d'un serveur muet, et celui qu'annonce le serveur
+// Moonlight, au-delà de 2^31.
+constexpr std::int64_t kFactoryZenyMax = ro::sim::SessionSettings::kDefaultZenyMax;
+constexpr std::int64_t kAnnouncedZenyMax = 999'999'999'999;
 
 constexpr std::uint32_t kShopNpc = 110000123;
 constexpr std::uint32_t kRedPotion = 501;
@@ -253,19 +260,22 @@ TEST_CASE("Panier de vente : la possession et la bourse", "[sim][npc_shop]") {
   const std::vector<InventoryItem> bag = {Carried(2, kRedPotion, 3)};
 
   const std::array<NpcShopSellLine, 1> two = {NpcShopSellLine{.client_slot = 2, .amount = 2}};
-  auto verdict = CheckNpcShopSell(shop, two, bag, 0);
+  auto verdict = CheckNpcShopSell(shop, two, bag, 0, kFactoryZenyMax);
   CHECK(verdict.clear());
   CHECK(verdict.total == 2000000000);
 
   const std::array<NpcShopSellLine, 1> four = {NpcShopSellLine{.client_slot = 2, .amount = 4}};
-  CHECK(CheckNpcShopSell(shop, four, bag, 0).Has(NpcShopIssue::kOverOwned));
+  CHECK(CheckNpcShopSell(shop, four, bag, 0, kFactoryZenyMax).Has(NpcShopIssue::kOverOwned));
 
   // Deux milliards, sur une bourse qui en porte déjà deux cents millions : la
   // recette serait tronquée.
-  CHECK(CheckNpcShopSell(shop, two, bag, 200000000).Has(NpcShopIssue::kZenyOverflow));
+  CHECK(CheckNpcShopSell(shop, two, bag, 200000000, kFactoryZenyMax)
+            .Has(NpcShopIssue::kZenyOverflow));
+  // La même vente, sous le plafond qu'annonce le serveur Moonlight : elle passe.
+  CHECK(CheckNpcShopSell(shop, two, bag, 200000000, kAnnouncedZenyMax).clear());
 
   const std::array<NpcShopSellLine, 1> elsewhere = {NpcShopSellLine{.client_slot = 9, .amount = 1}};
-  CHECK(CheckNpcShopSell(shop, elsewhere, bag, 0).Has(NpcShopIssue::kNotOffered));
+  CHECK(CheckNpcShopSell(shop, elsewhere, bag, 0, kFactoryZenyMax).Has(NpcShopIssue::kNotOffered));
 }
 
 TEST_CASE("Liste de vente : le verrou retire les favoris, une pile vide ne se montre pas",

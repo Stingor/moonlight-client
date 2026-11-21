@@ -25,18 +25,19 @@ namespace ro::ui {
 // la banque. Ce n'est pas un oubli, c'est le protocole.
 
 // LES PLAFONDS, en zeny. Trois notions, trois noms :
-//   · la POCHE tient au plus `kPocketZenyMax` (`MAX_ZENY` du serveur) ;
+//   · la POCHE tient ce que le serveur annonce (`BankWindowView::zeny_max`,
+//     son `MAX_ZENY`), ou `kPocketZenyMaxUnannounced` tant qu'il n'a rien dit ;
 //   · une DEMANDE porte son montant dans un `int32` : `kBankRequestMostZeny` ;
 //   · la BANQUE tient ce que le serveur annonce (`BankWindowView::vault_max`),
-//     ou `kBankVaultMaxUnannounced` tant qu'il n'a rien dit — le plafond d'un
-//     rAthena d'usine.
+//     ou `kBankVaultMaxUnannounced` tant qu'il n'a rien dit.
+// Les deux défauts sont les plafonds d'un rAthena d'usine.
 //
 // 🔴 ILS SONT DÉCLARÉS DEUX FOIS, ICI ET DANS `sim`, ET CE N'EST PAS UN
 // OUBLI : `ui` ne connaît pas `sim` — le graphe des bibliothèques l'interdit,
 // et c'est une propriété qu'on tient. Ils sont recoupés par des `static_assert`
 // dans `app/items/bank_view.cpp`, le seul endroit qui voit les deux : leur
 // divergence est une erreur de compilation, pas une remarque en revue.
-inline constexpr std::int64_t kPocketZenyMax = 2147483647;
+inline constexpr std::int64_t kPocketZenyMaxUnannounced = 2147483647;
 inline constexpr std::int64_t kBankRequestMostZeny = 2147483647;
 inline constexpr std::int64_t kBankVaultMaxUnannounced = 2147483647;
 
@@ -58,8 +59,10 @@ struct BankWindowView {
   // rien ne l'a posée, un zéro se lirait « vous n'avez rien » au lieu de « je
   // ne sais pas ». La fenêtre grise alors ses deux boutons.
   bool zeny_known = false;
-  // Le plafond de la banque que le serveur annonce. Voir `kPocketZenyMax`.
+  // Les plafonds de la banque et de la poche que le serveur annonce. Voir
+  // « LES PLAFONDS ».
   std::int64_t vault_max = kBankVaultMaxUnannounced;
+  std::int64_t zeny_max = kPocketZenyMaxUnannounced;
 };
 
 // CE QUE LA FENÊTRE A DEMANDÉ.
@@ -121,12 +124,13 @@ void SetBankStatus(BankWindowState& state, const char* utf8, bool is_error);
 //
 // 🔴 LE PLAFOND S'APPLIQUE À LA DESTINATION, jamais à la source : déposer est
 // borné par ce que la BANQUE peut encore recevoir (`vault_max`), retirer par ce
-// que la POCHE peut encore contenir (`kPocketZenyMax`). Les intervertir laisse
+// que la POCHE peut encore contenir (`zeny_max`). Les intervertir laisse
 // proposer un transfert que le serveur refuse en bloc. Les deux sont bornés en
 // outre par ce qu'une demande porte, `kBankRequestMostZeny`.
 [[nodiscard]] std::int64_t BankMaxDeposit(std::int64_t vault, std::int64_t zeny,
                                           std::int64_t vault_max);
-[[nodiscard]] std::int64_t BankMaxWithdraw(std::int64_t vault, std::int64_t zeny);
+[[nodiscard]] std::int64_t BankMaxWithdraw(std::int64_t vault, std::int64_t zeny,
+                                           std::int64_t zeny_max);
 
 // LA HAUTEUR DE LA BANDE GRISE DU FOND, en pixels d'art — quarante-huit
 // lignes, relevées sur le bitmap (`[86, 134[`).

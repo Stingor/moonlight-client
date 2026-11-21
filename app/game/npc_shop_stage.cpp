@@ -366,7 +366,8 @@ void NpcShopStage::Follow(ro::ui::NpcShopWindowState& state,
   } else if (!answer.sell.empty()) {
     const std::vector<ro::sim::NpcShopSellLine> lines = SellLinesOf(answer.sell);
     const ro::sim::NpcShopVerdict verdict =
-        ro::sim::CheckNpcShopSell(shop_, lines, context.world.inventory().items(), status.zeny);
+        ro::sim::CheckNpcShopSell(shop_, lines, context.world.inventory().items(), status.zeny,
+                                  context.world.session().zeny_max);
     if (!verdict.clear()) {
       context.world.RecordChat(ro::sim::ChatKind::kServer, 0,
                                IssueText(verdict.issues.front(), false), context.now_ms,
@@ -609,7 +610,7 @@ void NpcShopStage::ComposeVerdict(const ro::ui::NpcShopWindowState& state,
   ro::sim::NpcShopVerdict verdict;
   if (state.tab == ro::ui::NpcShopTab::kSell) {
     verdict = ro::sim::CheckNpcShopSell(shop_, SellLinesOf(state.cart), world.inventory().items(),
-                                        status.zeny);
+                                        status.zeny, world.session().zeny_max);
   } else {
     verdict = ro::sim::CheckNpcShopBuy(shop_, BuyLinesOf(state.cart, context.item_properties),
                                        points ? shop_.points() : status.zeny,

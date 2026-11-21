@@ -3,6 +3,9 @@
 
 #include "ro/net/bank.h"
 
+#include <cstdint>
+#include <limits>
+
 #include "ro/proto/map_packets.h"
 #include "ro/sim/bank.h"
 #include "ro/sim/player_status.h"
@@ -35,6 +38,10 @@ constexpr std::int16_t kDepositProhibited = 4;
 constexpr std::int16_t kWithdrawSuccess = 0;
 constexpr std::int16_t kWithdrawNoMoney = 1;
 constexpr std::int16_t kWithdrawProhibited = 3;
+
+// LA POCHE D'UN ACCUSÉ, QUAND LE SERVEUR L'A BORNÉE : le plus grand `int32`.
+// Voir `TellTransfer`.
+constexpr std::int32_t kAckZenyClamp = std::numeric_limits<std::int32_t>::max();
 
 // LE VERDICT D'UN ACCUSÉ DE DÉPÔT. ⚠ TOUT CE QUI N'EST PAS NOMMÉ TOMBE DANS
 // L'ERREUR DE SYSTÈME, `BDA_ERROR` compris : le client d'origine n'a pas de cas
@@ -69,12 +76,20 @@ constexpr std::int16_t kWithdrawProhibited = 3;
 // CE QU'UN ACCUSÉ RÉUSSI POSE. Les deux en portent autant : le nouveau solde de
 // la banque, et celui de la poche.
 //
-// ⚠ LA POCHE ARRIVE AUSSI PAR `ZC_PAR_CHANGE`, que le serveur envoie dans le
-// même souffle (`pc_payzeny` / `pc_getzeny`). La reprendre ici n'est donc pas
-// indispensable — mais c'est ce que fait le client d'origine, et l'ordre des
-// deux trames n'est garanti par rien.
+// ⚠ LA POCHE ARRIVE AUSSI PAR `SP_ZENY`, que le serveur envoie dans le même
+// souffle (`pc_payzeny` / `pc_getzeny`), sur soixante-quatre bits. L'accusé,
+// lui, ne la porte que sur trente-deux, et le serveur Moonlight la BORNE à
+// `INT32_MAX` quand elle les dépasse.
+//
+// 🔴 UNE POCHE SOUS LA BORNE EST EXACTE, ET SE REPREND : c'est ce que fait le
+// client d'origine, et rien ne garantit l'ordre des deux trames. UNE POCHE À LA
+// BORNE PEUT ÊTRE TRONQUÉE, et elle ne se reprend pas : elle écraserait le solde
+// juste que `SP_ZENY` vient de poser.
 void TellTransfer(sim::World& world, std::int64_t money, std::int32_t zeny) {
   world.bank().TellVault(money);
+  if (zeny == kAckZenyClamp) {
+    return;
+  }
   // Le verdict de la pose ne nous apprend rien : le numéro est écrit ici,
   // donc connu, et la bourse ne dépend d'aucun acteur.
   static_cast<void>(

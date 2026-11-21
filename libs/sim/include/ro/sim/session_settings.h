@@ -78,6 +78,12 @@ struct SessionSettings {
   // rAthena d'usine, `INT32_MAX` ; le serveur Moonlight l'annonce sur
   // soixante-quatre bits.
   std::int64_t bank_zeny_max = kDefaultBankZenyMax;
+  // LE PLAFOND DE LA POCHE, en zeny (`MAX_ZENY` du serveur) : ce qu'un
+  // personnage peut porter. Un retrait de banque ou une recette d'échoppe qui
+  // le dépasserait est refusé, une vente au PNJ créditée tronquée. Le défaut
+  // est celui d'un rAthena d'usine, `INT32_MAX` ; le serveur Moonlight
+  // l'annonce sur soixante-quatre bits.
+  std::int64_t zeny_max = kDefaultZenyMax;
 
   // LES COULEURS DU PERSONNAGE.
   //
@@ -132,6 +138,7 @@ struct SessionSettings {
   static constexpr int kDefaultVendingTaxPermyriad = 500;
   static constexpr std::int64_t kDefaultVendingTaxMinZeny = 100'000'000;
   static constexpr std::int64_t kDefaultBankZenyMax = 2'147'483'647;
+  static constexpr std::int64_t kDefaultZenyMax = 2'147'483'647;
   // La taxe entière : le vendeur ne touche rien.
   static constexpr int kMaxVendingTaxPermyriad = 10'000;
 
