@@ -19,6 +19,7 @@
 #include "ro/sim/survivors_state.h"
 
 #include "survivors/arena_effect_plan.h"
+#include "survivors/survivors_gems.h"
 #include "survivors/survivors_looks.h"
 
 namespace {
@@ -28,12 +29,14 @@ using moonclient::CardVignetteShown;
 using moonclient::kCardVignetteMs;
 using ro::sim::PickupKind;
 using ro::sim::SurvivorsCardNews;
+using ro::sim::SurvivorsGem;
 using ro::sim::SurvivorsNews;
 using ro::sim::SurvivorsPickup;
 
 constexpr std::uint16_t kGolemCard = 4072;
 constexpr std::uint16_t kPoringCard = 4001;
 constexpr std::uint16_t kMeatItem = 517;
+constexpr std::uint16_t kGoldItem = 969;
 constexpr std::uint64_t kPickedAtMs = 10'000;
 constexpr std::uint64_t kHalfVignetteMs = kCardVignetteMs / 2;
 const ro::sim::FieldPoint kCardAt{1'200, 3'400};
@@ -121,17 +124,19 @@ TEST_CASE("Carte au sol : la file des vignettes a son plafond", "[app][survivors
 TEST_CASE("Carte au sol : une lueur par carte, gardée sous « Effets réduits »",
           "[app][survivors]") {
   std::vector<SurvivorsPickup> pickups;
-  pickups.push_back(SurvivorsPickup{.serial = 3, .kind = PickupKind::kMeat, .item_id = kMeatItem});
+  pickups.push_back(SurvivorsPickup{.serial = 3, .kind = PickupKind::kGold, .item_id = kGoldItem});
   pickups.push_back(CardOnGround(ro::sim::kFirstCardSerial));
   std::vector<moonclient::ArenaRareGlow> glows;
-  moonclient::PlanArenaRareGlows(pickups, {}, glows);
+  moonclient::ArenaGemGlowIds gem_ids;
+  moonclient::PlanArenaRareGlows(pickups, {}, {}, gem_ids, glows);
   REQUIRE(glows.size() == 1U);
   CHECK(glows[0].actor_id == ro::sim::kFirstCardSerial);
   CHECK(glows[0].at == kCardAt);
+  CHECK(glows[0].pillar_effect_id == moonclient::kRareGlowPillar);
 
-  moonclient::PlanArenaRareGlows(pickups, {.reduced = true}, glows);
+  moonclient::PlanArenaRareGlows(pickups, {}, {.reduced = true}, gem_ids, glows);
   CHECK(glows.size() == 1U);
-  moonclient::PlanArenaRareGlows(pickups, {.shown = false}, glows);
+  moonclient::PlanArenaRareGlows(pickups, {}, {.shown = false}, gem_ids, glows);
   CHECK(glows.empty());
 
   // Au plus `kMostArenaRareGlows`, les plus anciennes d'abord.
@@ -139,9 +144,56 @@ TEST_CASE("Carte au sol : une lueur par carte, gardée sous « Effets réduits �
   for (std::uint32_t index = 0; index < moonclient::kMostArenaRareGlows + 3; ++index) {
     pickups.push_back(CardOnGround(ro::sim::kFirstCardSerial + index));
   }
-  moonclient::PlanArenaRareGlows(pickups, {}, glows);
+  moonclient::PlanArenaRareGlows(pickups, {}, {}, gem_ids, glows);
   CHECK(glows.size() == moonclient::kMostArenaRareGlows);
   CHECK(glows.front().actor_id == ro::sim::kFirstCardSerial);
+}
+
+TEST_CASE("Butin au sol : soin, Berry, vitesse, Bubble Gum et Emperium ont leur colonne",
+          "[app][survivors]") {
+  const ro::sim::FieldPoint emperium_at{7'000, 8'000};
+  std::vector<SurvivorsPickup> pickups;
+  pickups.push_back(SurvivorsPickup{.serial = 4, .kind = PickupKind::kMeat, .item_id = kMeatItem});
+  pickups.push_back(SurvivorsPickup{.serial = 5, .kind = PickupKind::kGold, .item_id = kGoldItem});
+  pickups.push_back(SurvivorsPickup{.serial = 6, .kind = PickupKind::kBerry});
+  pickups.push_back(SurvivorsPickup{.serial = 7, .kind = PickupKind::kHaste});
+  pickups.push_back(SurvivorsPickup{.serial = 8, .kind = PickupKind::kMagnetAll});
+  pickups.push_back(SurvivorsPickup{.serial = 9, .kind = PickupKind::kManual});
+  pickups.push_back(SurvivorsPickup{.serial = 10, .kind = PickupKind::kHolyWater});
+  pickups.push_back(CardOnGround(ro::sim::kFirstCardSerial));
+  std::vector<SurvivorsGem> gems;
+  gems.push_back(SurvivorsGem{.position = {1, 1}, .exp = moonclient::kEmperiumFromExp - 1});
+  gems.push_back(SurvivorsGem{.position = emperium_at, .exp = moonclient::kEmperiumFromExp});
+  // Un Emperium que l'aimant a saisi file vers le héros : il ne luit plus.
+  gems.push_back(
+      SurvivorsGem{.position = {2, 2}, .exp = moonclient::kEmperiumFromExp, .pull_units = 1});
+  std::vector<moonclient::ArenaRareGlow> glows;
+  moonclient::ArenaGemGlowIds gem_ids;
+  moonclient::PlanArenaRareGlows(pickups, gems, {}, gem_ids, glows);
+  REQUIRE(glows.size() == 6U);
+  // La carte d'abord, quel que soit son rang de chute.
+  CHECK(glows[0].actor_id == ro::sim::kFirstCardSerial);
+  CHECK(glows[1].actor_id == moonclient::kFirstChestGlowActorId + 4);
+  CHECK(glows[1].pillar_effect_id == moonclient::kHealGlowPillar);
+  CHECK(glows[2].pillar_effect_id == moonclient::kBerryGlowPillar);
+  CHECK(glows[3].pillar_effect_id == moonclient::kHasteGlowPillar);
+  CHECK(glows[4].pillar_effect_id == moonclient::kGemsGlowPillar);
+  CHECK(glows[5].at == emperium_at);
+  CHECK(glows[5].pillar_effect_id == moonclient::kGemsGlowPillar);
+  CHECK(glows[5].actor_id >= moonclient::kFirstGemGlowActorId);
+  CHECK(glows[5].actor_id < ro::sim::kFirstCardSerial);
+
+  // L'Emperium garde son acteur d'une image à l'autre, même quand une gemme
+  // née avant lui s'en va.
+  const std::uint32_t emperium_actor = glows[5].actor_id;
+  gems.erase(gems.begin());
+  moonclient::PlanArenaRareGlows(pickups, gems, {}, gem_ids, glows);
+  REQUIRE(glows.size() == 6U);
+  CHECK(glows[5].actor_id == emperium_actor);
+
+  // Sans piliers, aucune colonne, cartes et coffres compris.
+  moonclient::PlanArenaRareGlows(pickups, gems, {.pillars = false}, gem_ids, glows);
+  CHECK(glows.empty());
 }
 
 TEST_CASE("Coffre au sol : il luit de la colonne violette, par un acteur à lui",
@@ -159,14 +211,16 @@ TEST_CASE("Coffre au sol : il luit de la colonne violette, par un acteur à lui"
                                     .position = chest_at});
   pickups.push_back(CardOnGround(ro::sim::kFirstCardSerial));
   std::vector<moonclient::ArenaRareGlow> glows;
-  moonclient::PlanArenaRareGlows(pickups, {}, glows);
-  REQUIRE(glows.size() == 2U);
+  moonclient::ArenaGemGlowIds gem_ids;
+  moonclient::PlanArenaRareGlows(pickups, {}, {}, gem_ids, glows);
+  REQUIRE(glows.size() == 3U);
   CHECK(glows[0].actor_id == moonclient::kFirstChestGlowActorId + kChestSerial);
   CHECK(glows[0].at == chest_at);
+  CHECK(glows[0].pillar_effect_id == moonclient::kRareGlowPillar);
   CHECK(glows[1].actor_id == ro::sim::kFirstCardSerial);
 
-  moonclient::PlanArenaRareGlows(pickups, {.reduced = true}, glows);
-  CHECK(glows.size() == 2U);
+  moonclient::PlanArenaRareGlows(pickups, {}, {.reduced = true}, gem_ids, glows);
+  CHECK(glows.size() == 3U);
 }
 
 TEST_CASE("Carte au sol : la carte prise brille sur le héros, sauf effets réduits",

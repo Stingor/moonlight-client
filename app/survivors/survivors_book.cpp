@@ -455,18 +455,24 @@ std::uint64_t WithoutRecipeHintsZeny(std::uint64_t zeny, bool without_recipe_hin
   return without_recipe_hints ? MajoredZeny(zeny, kWithoutRecipeHintsZenyPct) : zeny;
 }
 
+std::uint64_t WithoutPillarsZeny(std::uint64_t zeny, bool without_pillars) noexcept {
+  return without_pillars ? MajoredZeny(zeny, kWithoutPillarsZenyPct) : zeny;
+}
+
 SurvivorsCredit CreditRun(const ro::sim::SurvivorsRules& rules, SurvivorsSave& save,
                           const SurvivorsEnding& ending, const ro::sim::SurvivorsStart& start,
                           std::int64_t now_utc_s) {
   const ro::sim::SurvivorsTally& tally = ending.tally;
   SurvivorsCredit credit;
   const bool free_board = ending.board.kind == SurvivorsBoardKind::kFree;
-  credit.zeny = WithoutRecipeHintsZeny(
-      WithoutMinimapZeny(
-          ro::sim::CursedWaterZeny(ro::sim::RunZeny(tally, ending.zeny, tally.outcome),
-                                   start.cursed_water),
-          ending.board.without_minimap && free_board),
-      ending.board.without_recipe_hints && free_board);
+  credit.zeny = WithoutPillarsZeny(
+      WithoutRecipeHintsZeny(
+          WithoutMinimapZeny(
+              ro::sim::CursedWaterZeny(ro::sim::RunZeny(tally, ending.zeny, tally.outcome),
+                                       start.cursed_water),
+              ending.board.without_minimap && free_board),
+          ending.board.without_recipe_hints && free_board),
+      ending.board.without_pillars && free_board);
   save.meta.zeny = SaturatedAdd(save.meta.zeny, credit.zeny);
   save.meta.zeny_earned = SaturatedAdd(save.meta.zeny_earned, credit.zeny);
   credit.zeny_balance = save.meta.zeny;

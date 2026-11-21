@@ -99,6 +99,10 @@ struct SurvivorsPrepareMeta {
   // la partie part sans eux ni objectif, et ses Zeny se majorent.
   bool recipe_hints_shown = true;
   int without_recipe_hints_bonus_pct = 0;
+  // Les piliers du butin au sol ; décochée, la partie part sans eux, et ses
+  // Zeny se majorent.
+  bool pillars_shown = true;
+  int without_pillars_bonus_pct = 0;
   int blessing_ranks = 0;  // les rangs bénis, toutes Bénédictions confondues
   int lives = 0;
   int charges = 0;  // les charges Kafra par partie, tous services confondus
@@ -161,6 +165,7 @@ struct SurvivorsPrepareAsk {
   std::optional<int> choose_cursed_water;
   std::optional<bool> choose_without_minimap;
   std::optional<bool> choose_recipe_hints_shown;
+  std::optional<bool> choose_pillars_shown;
   std::optional<SurvivorsMetaPlace> open_place;
   bool open_ranking = false;  // le classement mondial
   bool start = false;

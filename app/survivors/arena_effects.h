@@ -201,7 +201,7 @@ class ArenaEffects {
   void KeepOrbs(std::span<const ro::sim::SurvivorsOrb> orbs, const GroundOf& ground_of,
                 std::uint32_t now_ms);
   void ForgetOrbs();
-  // Allume la lueur d'une carte ou d'un coffre tombé, et éteint celle d'un
+  // Allume la lueur d'un butin qui compte, tombé au sol, et éteint celle d'un
   // butin parti : chaque lueur est portée par un acteur du monde privé, et sa
   // boucle s'éteint avec lui. Voir `PlanArenaRareGlows`.
   void KeepRareGlows(const ro::sim::SurvivorsField& field, const GroundOf& ground_of,
@@ -252,6 +252,7 @@ class ArenaEffects {
   std::vector<std::uint32_t> orb_effects_;
   std::vector<std::uint32_t> orb_retry_ms_;
   std::vector<ArenaRareGlow> glow_plan_;
+  ArenaGemGlowIds gem_glow_ids_;
   // L'acteur de chaque lueur allumée.
   std::vector<std::uint32_t> glow_actors_;
   std::vector<ArenaZoneGround> zone_ground_plan_;

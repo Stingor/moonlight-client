@@ -95,6 +95,10 @@ struct SurvivorsRunBoard {
   // ni les évolutions qui la concernent, aucun objectif ne se signale, et ses
   // Zeny se majorent au crédit. Jamais au défi ni en partie classée.
   bool without_recipe_hints = false;
+  // UNE PARTIE LIBRE PARTIE SANS LES PILIERS DU BUTIN : aucune colonne ne
+  // montre un butin au sol, et ses Zeny se majorent au crédit. Jamais au défi
+  // ni en partie classée.
+  bool without_pillars = false;
   // UNE PARTIE EN COOP : hors du classement, des trophées et du dernier journal.
   bool coop = false;
   [[nodiscard]] bool operator==(const SurvivorsRunBoard&) const = default;

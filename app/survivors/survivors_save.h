@@ -100,6 +100,9 @@ struct SurvivorsSaveMeta {
   // La partie libre part sans les combos ni les évolutions au choix de niveau,
   // et sans objectif au Codex : voir `kWithoutRecipeHintsZenyPct`.
   bool without_recipe_hints = false;
+  // La partie libre part sans les piliers du butin : voir
+  // `kWithoutPillarsZenyPct`.
+  bool without_pillars = false;
   [[nodiscard]] bool operator==(const SurvivorsSaveMeta&) const = default;
 };
 

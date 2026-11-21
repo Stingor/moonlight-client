@@ -302,7 +302,7 @@ void ArenaEffects::set_switches(ArenaEffectSwitches switches) {
   }
   // Un effet au sol que le jeu ne coupe jamais reste allumé.
   zone_grounds_.PutOutHidden(switches, PutOutHands());
-  if (!switches.shown) ForgetRareGlows();
+  if (!switches.shown || !switches.pillars) ForgetRareGlows();
 }
 
 ArenaZoneGroundHands ArenaEffects::PutOutHands() {
@@ -335,7 +335,7 @@ void ArenaEffects::ForgetRareGlows() {
 
 void ArenaEffects::KeepRareGlows(const ro::sim::SurvivorsField& field, const GroundOf& ground_of,
                                  std::uint32_t now_ms) {
-  PlanArenaRareGlows(field.pickups, switches_, glow_plan_);
+  PlanArenaRareGlows(field.pickups, field.gems, switches_, gem_glow_ids_, glow_plan_);
   // UN BUTIN PRIS OU SORTI DU PLAN éteint sa lueur avec son acteur.
   std::erase_if(glow_actors_, [this](std::uint32_t actor_id) {
     if (std::ranges::any_of(glow_plan_, [actor_id](const ArenaRareGlow& glow) {
@@ -346,13 +346,13 @@ void ArenaEffects::KeepRareGlows(const ro::sim::SurvivorsField& field, const Gro
     static_cast<void>(world_.Remove(actor_id));
     return true;
   });
-  const ro::render::ItemDropPillar pillar = ro::render::ItemDropPillarOf(kRareGlowPillar);
   const std::string folder(ro::render::kEffectFolder);
   for (const ArenaRareGlow& glow : glow_plan_) {
     PlaceActor(glow.actor_id, CellOfField(glm::vec2(static_cast<float>(glow.at.x),
                                                     static_cast<float>(glow.at.y))));
     if (std::ranges::find(glow_actors_, glow.actor_id) != glow_actors_.end()) continue;
     glow_actors_.push_back(glow.actor_id);
+    const ro::render::ItemDropPillar pillar = ro::render::ItemDropPillarOf(glow.pillar_effect_id);
     // La colonne et sa flaque, posées au sol sans relèvement et derrière les
     // corps, comme la colonne d'un butin rare : elle montre la carte ou le
     // coffre sans le noyer. Un fichier absent ne se redemande pas.

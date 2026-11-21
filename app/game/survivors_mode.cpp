@@ -92,6 +92,7 @@ const ro::sim::SurvivorsRules& SurvivorsMode::Rules() { return ro::sim::ShippedS
 void SurvivorsMode::PoseArenaOptions() {
   ArenaEffectSwitches switches;
   switches.reduced = options_.reduced_effects;
+  switches.pillars = pillars_shown_;
   arena_->SetSwitches(switches);
   arena_->SetHordeSunShadows(options_.horde_sun_shadows);
 }

@@ -24,6 +24,13 @@ namespace moonclient {
 // LA LUEUR D'UNE CARTE OU D'UN COFFRE AU SOL : la colonne violette d'un butin
 // rare, sa flaque et son son de chute.
 inline constexpr std::uint16_t kRareGlowPillar = ro::render::kItemDropPillarPurple;
+// LES COLONNES DES AUTRES BUTINS QUI COMPTENT, une couleur par usage : le soin
+// en rouge, la Yggdrasil Berry en vert, la vitesse en bleu, ce qui rapporte
+// les gemmes en jaune — le Bubble Gum, et l'Emperium.
+inline constexpr std::uint16_t kHealGlowPillar = ro::render::kItemDropPillarRed;
+inline constexpr std::uint16_t kBerryGlowPillar = ro::render::kItemDropPillarGreen;
+inline constexpr std::uint16_t kHasteGlowPillar = ro::render::kItemDropPillarBlue;
+inline constexpr std::uint16_t kGemsGlowPillar = ro::render::kItemDropPillarYellow;
 
 // LE SON D'UNE CARTE RAMASSÉE : celui de la récompense des mini-jeux.
 inline constexpr std::string_view kCardPickupSound = "_heal_effect.wav";
@@ -37,24 +44,55 @@ inline constexpr std::size_t kMostArenaRareGlows = 16;
 // 1, comme le héros et les orbes du monde privé : sans base, un coffre
 // prendrait leur acteur. Une carte, numérotée à partir de kFirstCardSerial,
 // porte sa lueur par son propre numéro.
+// Tout autre butin au sol porte la sienne de la même façon, par son numéro.
 inline constexpr std::uint32_t kFirstChestGlowActorId = 0x40000000U;
-static_assert(kFirstChestGlowActorId < ro::sim::kFirstCardSerial);
+// L'ACTEUR D'UN EMPERIUM au sol : cette base plus un numéro que
+// `ArenaGemGlowIds` lui donne, une gemme n'ayant pas de numéro à elle.
+inline constexpr std::uint32_t kFirstGemGlowActorId = 0x60000000U;
+static_assert(kFirstChestGlowActorId < kFirstGemGlowActorId);
+static_assert(kFirstGemGlowActorId < ro::sim::kFirstCardSerial);
 static_assert(kFirstZoneGroundActorId < kFirstChestGlowActorId);
 
-// Un butin rare au sol à faire luire : l'acteur du monde privé qui porte sa
-// lueur, et sa place.
+// Un butin au sol à faire luire : l'acteur du monde privé qui porte sa lueur,
+// sa place et la colonne qui la montre.
 struct ArenaRareGlow {
   std::uint32_t actor_id = 0;
   ro::sim::FieldPoint at;
+  std::uint16_t pillar_effect_id = kRareGlowPillar;
 };
 
-// LES LUEURS DE L'IMAGE, une par carte ou coffre au sol dans l'ordre de chute,
-// au plus `kMostArenaRareGlows`, rangées dans `out` (vidé). Aucune sans effets.
+// LE NUMÉRO DE LUEUR DE CHAQUE EMPERIUM AU SOL, tenu d'une image à l'autre par
+// sa place : une gemme que l'aimant n'a pas saisie ne bouge pas, et une gemme
+// saisie perd sa lueur. Deux gemmes à la même place partagent la leur.
+class ArenaGemGlowIds {
+ public:
+  // Le numéro de la gemme à `at`, attribué à sa première demande.
+  [[nodiscard]] std::uint32_t IdAt(ro::sim::FieldPoint at);
+  // Oublie les places qu'aucun appel à `IdAt` n'a demandées depuis le
+  // précédent `Settle`.
+  void Settle();
+
+ private:
+  struct Known {
+    ro::sim::FieldPoint at;
+    std::uint32_t actor_id = 0;
+    bool asked = false;
+  };
+  std::vector<Known> known_;
+  std::uint32_t next_actor_id_ = kFirstGemGlowActorId;
+};
+
+// LES LUEURS DE L'IMAGE, rangées dans `out` (vidé), au plus
+// `kMostArenaRareGlows` : d'abord les cartes et les coffres dans l'ordre de
+// chute, puis le soin, la Yggdrasil Berry, la Speed Potion et le Bubble Gum,
+// puis les Emperium que l'aimant n'a pas saisis. Aucune sans effets ni sans
+// piliers.
 //
 // ⚠ « EFFETS RÉDUITS » LES GARDE : une lueur n'est pas l'éclat d'un coup mais
 // le seul signe qu'un butin attend, et un butin non ramassé est perdu.
 void PlanArenaRareGlows(std::span<const ro::sim::SurvivorsPickup> pickups,
-                        ArenaEffectSwitches switches, std::vector<ArenaRareGlow>& out);
+                        std::span<const ro::sim::SurvivorsGem> gems, ArenaEffectSwitches switches,
+                        ArenaGemGlowIds& gem_ids, std::vector<ArenaRareGlow>& out);
 
 // LES SONS DES CARTES d'une image : un son de chute si une carte au moins est
 // tombée, un son de ramassage si une au moins a été prise. Vides sinon.

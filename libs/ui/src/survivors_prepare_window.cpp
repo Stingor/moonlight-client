@@ -159,6 +159,19 @@ void DrawRecipeHints(const SurvivorsPrepareMeta& meta, SurvivorsPrepareAsk& aske
   FaintText(line.data());
 }
 
+// LES PILIERS DU BUTIN AU SOL, en partie libre seulement : décochée, aucune
+// colonne ne montre un butin, et les Zeny se majorent.
+void DrawPillars(const SurvivorsPrepareMeta& meta, SurvivorsPrepareAsk& asked, const SkinArt& art) {
+  bool ticked = meta.pillars_shown;
+  if (SkinCheckBox(core::Tr("Montrer les piliers du butin au sol"), &ticked, art)) {
+    asked.choose_pillars_shown = ticked;
+  }
+  std::array<char, kLineSize> line = {};
+  std::snprintf(line.data(), line.size(), core::Tr("Décochée : Zeny +%d %%"),
+                meta.without_pillars_bonus_pct);
+  FaintText(line.data());
+}
+
 // L'arène nommée, sans choix : celle du défi et de la partie classée.
 void DrawArenaName(const char* name) {
   if (name == nullptr || *name == '\0') return;
@@ -218,6 +231,7 @@ void DrawFreeBoard(const SurvivorsPrepareMeta& meta, SurvivorsPrepareAsk& asked,
   DrawCursedWater(meta, asked, art);
   DrawWithoutMinimap(meta, asked, art);
   DrawRecipeHints(meta, asked, art);
+  DrawPillars(meta, asked, art);
   ImGui::Separator();
   ImGui::Text(core::Tr("Bénédictions : %d rang(s), %d vie(s), %d charge(s)"), meta.blessing_ranks,
               meta.lives, meta.charges);

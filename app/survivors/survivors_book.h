@@ -183,10 +183,14 @@ inline constexpr std::uint64_t kWithoutMinimapZenyPct = 15;
 inline constexpr std::uint64_t kWithoutRecipeHintsZenyPct = 15;
 [[nodiscard]] std::uint64_t WithoutRecipeHintsZeny(std::uint64_t zeny,
                                                    bool without_recipe_hints) noexcept;
+// PARTIR SANS LES PILIERS DU BUTIN majore enfin les Zeny de la partie libre,
+// après les recettes : un butin au sol ne se repère plus de loin.
+inline constexpr std::uint64_t kWithoutPillarsZenyPct = 10;
+[[nodiscard]] std::uint64_t WithoutPillarsZeny(std::uint64_t zeny, bool without_pillars) noexcept;
 
 // CRÉDITE LE CARNET D'UNE PARTIE FINIE, ou interrompue. Toute partie verse ses
 // Zeny (`RunZeny`, majorés par la Cursed Water du départ, puis par une
-// partie sans minimap, puis par une partie sans recettes) et ses cartes
+// partie sans minimap, sans recettes, sans piliers) et ses cartes
 // ramassées, défi, abandon et liaison perdue compris (Q10) ; ses compteurs
 // s'ajoutent, et les exploits qu'ils atteignent s'inscrivent. Seule une partie
 // qui n'est pas abandonnée entre aux records, au tableau de `ending.board` ; au

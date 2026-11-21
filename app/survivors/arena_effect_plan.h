@@ -37,6 +37,9 @@ struct ArenaEffectSwitches {
   // baguette vole en boule d'énergie (`ro/render/wand_orb.h`) ; coupée, il
   // garde le trait que le jeu donne aux bâtons.
   bool wand_orb = true;
+  // LES PILIERS DU BUTIN, réglage de la partie libre : coupés, aucune colonne
+  // ne montre un butin au sol, et la partie rapporte plus de Zeny.
+  bool pillars = true;
   [[nodiscard]] bool operator==(const ArenaEffectSwitches&) const = default;
 };
 

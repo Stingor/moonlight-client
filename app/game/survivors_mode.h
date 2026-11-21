@@ -263,6 +263,9 @@ class SurvivorsMode {
   int pressed_card_key_ = 0;
   // Ctrl+Tab a masqué la minimap ; elle le reste d'une partie à l'autre.
   bool minimap_hidden_ = false;
+  // La partie en cours montre les piliers du butin : faux pour une partie
+  // libre partie sans eux.
+  bool pillars_shown_ = true;
   std::array<std::string, 4> key_labels_;
   // LA COOP : le héros de ce joueur, les visages et les métiers des autres, ce que
   // le salon montre, et si le serveur sait déjà que ce joueur a quitté la partie.

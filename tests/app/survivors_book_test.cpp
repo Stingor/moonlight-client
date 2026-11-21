@@ -701,3 +701,27 @@ TEST_CASE("Carnet en jeu : partir sans les recettes majore les Zeny de la partie
   CHECK(moonclient::WithoutRecipeHintsZeny(std::numeric_limits<std::uint64_t>::max(), true) ==
         std::numeric_limits<std::uint64_t>::max());
 }
+
+TEST_CASE("Carnet en jeu : partir sans les piliers majore les Zeny de la partie libre seule",
+          "[app][survivors]") {
+  SurvivorsSave save = OpenedSave();
+  save.meta.cursed_water = 2;
+  const SurvivorsStart start = FreeStartOf(Rules(), save, kFreeSeed);
+  const SurvivorsRunBoard bare{.without_pillars = true};
+  // 1 320 de la Cursed Water 2, puis × 110 / 100.
+  CHECK(CreditRun(Rules(), save, EndingOf(SurvivorsOutcome::kFell, 9000, 1000, 1000, bare), start,
+                  NoonOf(kWeek43))
+            .zeny == 1452);
+  // Après les recettes : 1 518 × 110 / 100.
+  const SurvivorsRunBoard both{.without_recipe_hints = true, .without_pillars = true};
+  CHECK(CreditRun(Rules(), save, EndingOf(SurvivorsOutcome::kFell, 9000, 1000, 1000, both), start,
+                  NoonOf(kWeek43))
+            .zeny == 1669);
+  // Un défi qui porterait le drapeau ne gagne rien.
+  const SurvivorsRunBoard challenge{
+      .kind = SurvivorsBoardKind::kChallenge, .week = kWeek43, .without_pillars = true};
+  CHECK(CreditRun(Rules(), save, EndingOf(SurvivorsOutcome::kFell, 9000, 1000, 1000, challenge),
+                  ChallengeStartOf(Rules(), kWeek43, kMageClassId), NoonOf(kWeek43))
+            .zeny == 1100);
+  CHECK(moonclient::WithoutPillarsZeny(1000, false) == 1000);
+}

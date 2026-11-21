@@ -1,15 +1,61 @@
 #include "survivors/arena_card_cues.h"
 
+#include <algorithm>
+#include <optional>
+
 #include "ro/sim/survivors_content.h"
+
+#include "survivors/survivors_gems.h"
 
 namespace moonclient {
 
+namespace {
+
+// La colonne d'un butin ordinaire qui luit, ou rien.
+[[nodiscard]] std::optional<std::uint16_t> CommonPillarOf(ro::sim::PickupKind kind) noexcept {
+  switch (kind) {
+    case ro::sim::PickupKind::kMeat:
+      return kHealGlowPillar;
+    case ro::sim::PickupKind::kBerry:
+      return kBerryGlowPillar;
+    case ro::sim::PickupKind::kHaste:
+      return kHasteGlowPillar;
+    case ro::sim::PickupKind::kMagnetAll:
+      return kGemsGlowPillar;
+    case ro::sim::PickupKind::kChest:
+    case ro::sim::PickupKind::kCard:
+    case ro::sim::PickupKind::kGold:
+    case ro::sim::PickupKind::kManual:
+    case ro::sim::PickupKind::kHolyWater:
+      return std::nullopt;
+  }
+  return std::nullopt;
+}
+
+}  // namespace
+
+std::uint32_t ArenaGemGlowIds::IdAt(ro::sim::FieldPoint at) {
+  const auto found = std::ranges::find(known_, at, &Known::at);
+  if (found != known_.end()) {
+    found->asked = true;
+    return found->actor_id;
+  }
+  known_.push_back(Known{.at = at, .actor_id = next_actor_id_++, .asked = true});
+  return known_.back().actor_id;
+}
+
+void ArenaGemGlowIds::Settle() {
+  std::erase_if(known_, [](const Known& known) { return !known.asked; });
+  for (Known& known : known_) known.asked = false;
+}
+
 void PlanArenaRareGlows(std::span<const ro::sim::SurvivorsPickup> pickups,
-                        ArenaEffectSwitches switches, std::vector<ArenaRareGlow>& out) {
+                        std::span<const ro::sim::SurvivorsGem> gems, ArenaEffectSwitches switches,
+                        ArenaGemGlowIds& gem_ids, std::vector<ArenaRareGlow>& out) {
   out.clear();
-  if (!switches.shown) return;
+  if (!switches.shown || !switches.pillars) return;
   for (const ro::sim::SurvivorsPickup& pickup : pickups) {
-    if (out.size() >= kMostArenaRareGlows) return;
+    if (out.size() >= kMostArenaRareGlows) break;
     if (pickup.kind == ro::sim::PickupKind::kCard) {
       out.push_back(ArenaRareGlow{.actor_id = pickup.serial, .at = pickup.position});
     } else if (pickup.kind == ro::sim::PickupKind::kChest) {
@@ -17,6 +63,23 @@ void PlanArenaRareGlows(std::span<const ro::sim::SurvivorsPickup> pickups,
           ArenaRareGlow{.actor_id = kFirstChestGlowActorId + pickup.serial, .at = pickup.position});
     }
   }
+  for (const ro::sim::SurvivorsPickup& pickup : pickups) {
+    if (out.size() >= kMostArenaRareGlows) break;
+    if (const std::optional<std::uint16_t> pillar = CommonPillarOf(pickup.kind)) {
+      out.push_back(ArenaRareGlow{.actor_id = kFirstChestGlowActorId + pickup.serial,
+                                  .at = pickup.position,
+                                  .pillar_effect_id = *pillar});
+    }
+  }
+  for (const ro::sim::SurvivorsGem& gem : gems) {
+    if (out.size() >= kMostArenaRareGlows) break;
+    if (gem.exp < kEmperiumFromExp || gem.pull_units != 0) continue;
+    const std::uint32_t actor_id = gem_ids.IdAt(gem.position);
+    if (std::ranges::find(out, actor_id, &ArenaRareGlow::actor_id) != out.end()) continue;
+    out.push_back(ArenaRareGlow{
+        .actor_id = actor_id, .at = gem.position, .pillar_effect_id = kGemsGlowPillar});
+  }
+  gem_ids.Settle();
 }
 
 ArenaCardSounds CardSoundsOf(const ro::sim::SurvivorsNews& news) noexcept {

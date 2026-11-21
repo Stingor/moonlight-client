@@ -211,6 +211,7 @@ bool SurvivorsMode::Mount(SurvivorsStage& stage, const SurvivorsContext& context
     }
   }
   arena_->Restart();
+  pillars_shown_ = !stage.board().without_pillars;
   PoseArenaOptions();
   arena_->SetQuake(context.quake);
   hero_body_.reset();

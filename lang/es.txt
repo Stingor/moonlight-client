@@ -24837,3 +24837,9 @@ tr: Mi avatar de Discord
 
 fr: Le site fabrique l'image de ton personnage à la bonne taille pour Discord et pour le forum.
 tr: La web crea la imagen de tu personaje con el tamaño adecuado para Discord y el foro.
+
+fr: Montrer les piliers du butin au sol
+tr: Mostrar los pilares del botín en el suelo
+
+fr: Décochée : Zeny +%d %%
+tr: Desmarcada: Zeny +%d %%
