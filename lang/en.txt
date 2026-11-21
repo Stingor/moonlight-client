@@ -24864,3 +24864,15 @@ tr: Scrolls in the inventory
 
 fr: Les items de l'inventory qui téléportent toujours au même endroit
 tr: Inventory items that always teleport to the same place
+
+fr: Chasse : %s — en route vers sa carte.
+tr: Hunt: %s — on the way to its map.
+
+fr: Chasse : %s — aucun en vue, cap sur ses zones d'apparition.
+tr: Hunt: %s — none in sight, heading for its spawn areas.
+
+fr: Chasse : %s — aucun en vue. Il apparaît n'importe où : parcourez la carte.
+tr: Hunt: %s — none in sight. It spawns anywhere: roam the map.
+
+fr: Chasse : %s — en vue, le guidage le suit.
+tr: Hunt: %s — in sight, the guidance follows it.

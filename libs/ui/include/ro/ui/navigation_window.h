@@ -104,8 +104,20 @@ struct NavigationRouteStep {
   bool current = false;
 };
 
+// OÙ EN EST LA CHASSE D'UN MONSTRE, telle que la fenêtre la dit.
+enum class NavigationHunt : std::uint8_t {
+  kNone,
+  kTravelling,
+  kToAreas,
+  kSearching,
+  kInSight,
+};
+
 struct NavigationRouteView {
   std::span<const NavigationRouteStep> steps;
+  NavigationHunt hunt = NavigationHunt::kNone;
+  // Le nom du monstre chassé ; vide hors d'une chasse.
+  std::string_view hunted_name;
   // Un guidage est en cours, étapes ou non : une destination sur la map
   // courante n'en a aucune.
   bool guiding = false;

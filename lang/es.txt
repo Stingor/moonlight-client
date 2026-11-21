@@ -24864,3 +24864,15 @@ tr: Pergaminos del inventario
 
 fr: Les items de l'inventory qui téléportent toujours au même endroit
 tr: Objetos del inventario que siempre teletransportan al mismo lugar
+
+fr: Chasse : %s — en route vers sa carte.
+tr: Caza: %s — de camino a su mapa.
+
+fr: Chasse : %s — aucun en vue, cap sur ses zones d'apparition.
+tr: Caza: %s — ninguno a la vista, rumbo a sus zonas de aparición.
+
+fr: Chasse : %s — aucun en vue. Il apparaît n'importe où : parcourez la carte.
+tr: Caza: %s — ninguno a la vista. Aparece en cualquier parte: recorre el mapa.
+
+fr: Chasse : %s — en vue, le guidage le suit.
+tr: Caza: %s — a la vista, la guía lo sigue.

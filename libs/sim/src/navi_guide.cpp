@@ -59,6 +59,17 @@ std::vector<CellPosition> NaviGuide::MonsterAreas(formats::NaviMapIndex map) con
   return cells;
 }
 
+NaviHuntPhase NaviGuide::hunt_phase() const noexcept {
+  if (request_.monster_class == 0 || !active()) return NaviHuntPhase::kNone;
+  // ⚠ SUR SA CARTE, C'EST LA CIBLE POSÉE QUI LE DIT : la chasse ne vise ses
+  // zones ou le monstre qu'une fois les étapes franchies.
+  if (status_ == NaviGuideStatus::kPending || current_step_ < steps_.size() ||
+      field_map_ != goal_map_)
+    return NaviHuntPhase::kTravelling;
+  if (aimed_quarry_.has_value()) return NaviHuntPhase::kInSight;
+  return local_target_.has_value() ? NaviHuntPhase::kToAreas : NaviHuntPhase::kSearching;
+}
+
 bool NaviGuide::QuarryMoved() const noexcept {
   if (quarry_.has_value() != aimed_quarry_.has_value()) return true;
   return quarry_.has_value() && CellsApart(*aimed_quarry_, quarry_->x, quarry_->y) > kNaviJumpCells;

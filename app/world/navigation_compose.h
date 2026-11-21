@@ -75,6 +75,8 @@ class NavigationComposer {
   std::uint32_t serial_ = 0;
 
   std::vector<std::string> step_labels_;
+  // Le nom du monstre chassé, que la vue désigne.
+  std::string hunted_name_;
   std::vector<ro::ui::NavigationRouteStep> steps_;
   ro::ui::NavigationView view_;
 };

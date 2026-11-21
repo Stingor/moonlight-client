@@ -40,6 +40,10 @@ constexpr float kHelpWrapEm = 24.0F;
 
 // Le rouge d'un échec, soutenu pour se lire sur le corps clair.
 constexpr ImU32 kNoPathColor = IM_COL32(158, 38, 26, 255);
+// Le monstre chassé est en vue : la bonne nouvelle de la chasse.
+constexpr ImU32 kInSightColor = IM_COL32(46, 122, 52, 255);
+// Les lignes que la chasse se réserve au pied de la fenêtre.
+constexpr float kHuntLines = 2.0F;
 // Le cadre de la trace choisie : sans lui, rien ne dit laquelle des huit est
 // active une fois le choix ouvert.
 constexpr ImU32 kPickedIconFrame = IM_COL32(217, 184, 89, 140);
@@ -277,9 +281,37 @@ void DrawRoutePermissions(NavigationWindowState& state, const SkinArt& art,
   EndSkinPopup();
 }
 
+// LA CHASSE D'UN MONSTRE, en une ligne : où elle en est, et ce que le joueur
+// peut en attendre.
+void DrawHunt(const NavigationRouteView& route) {
+  const std::string name = Owned(route.hunted_name);
+  switch (route.hunt) {
+    case NavigationHunt::kNone:
+      return;
+    case NavigationHunt::kTravelling:
+      ImGui::TextWrapped(core::Tr("Chasse : %s — en route vers sa carte."), name.c_str());
+      return;
+    case NavigationHunt::kToAreas:
+      ImGui::TextWrapped(core::Tr("Chasse : %s — aucun en vue, cap sur ses zones d'apparition."),
+                         name.c_str());
+      return;
+    case NavigationHunt::kSearching:
+      ImGui::TextWrapped(
+          core::Tr("Chasse : %s — aucun en vue. Il apparaît n'importe où : parcourez la carte."),
+          name.c_str());
+      return;
+    case NavigationHunt::kInSight:
+      ImGui::PushStyleColor(ImGuiCol_Text, kInSightColor);
+      ImGui::TextWrapped(core::Tr("Chasse : %s — en vue, le guidage le suit."), name.c_str());
+      ImGui::PopStyleColor();
+      return;
+  }
+}
+
 void DrawRoute(NavigationWindowState& state, const NavigationView& view, const SkinArt& art,
                NavigationAnswer& answer) {
   const NavigationRouteView& route = view.route;
+  DrawHunt(route);
   if (route.already_here) {
     // Ni rouge ni alarmant : la demande a abouti, elle n'avait nulle part où
     // mener.
@@ -316,6 +348,10 @@ void DrawRoute(NavigationWindowState& state, const NavigationView& view, const S
   const float line = ImGui::GetTextLineHeightWithSpacing();
   if (view.route.distance_cells >= 0) {
     height += line;
+  }
+  // La chasse peut se replier sur deux lignes dans une fenêtre étroite.
+  if (view.route.hunt != NavigationHunt::kNone) {
+    height += kHuntLines * line;
   }
   const bool passage_shown = std::ranges::any_of(
       view.route.steps,

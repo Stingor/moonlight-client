@@ -90,6 +90,20 @@ struct NaviGuideStep {
   std::uint32_t scroll_item_id = 0;
 };
 
+// OÙ EN EST LA CHASSE D'UN MONSTRE.
+enum class NaviHuntPhase : std::uint8_t {
+  // Aucune chasse en cours.
+  kNone,
+  // En route vers la carte du monstre.
+  kTravelling,
+  // Sur sa carte, aucun en vue : cap sur ses zones fixes.
+  kToAreas,
+  // Sur sa carte, aucun en vue et aucune zone : il se trouve en la parcourant.
+  kSearching,
+  // Un monstre de la classe est en vue, et le guidage le vise.
+  kInSight,
+};
+
 // L'objet est-il dans le sac ? C'est ce qui décide des parchemins permis.
 using NaviBagHolds = std::function<bool(std::uint32_t item_id)>;
 
@@ -114,6 +128,7 @@ class NaviGuide {
   // LE MONSTRE CHASSÉ le plus proche que le joueur voit, à chaque image avant
   // `Update` ; rien quand aucun n'est en vue. Sans effet hors d'une chasse.
   void SeeQuarry(std::optional<CellPosition> nearest) noexcept { quarry_ = nearest; }
+  [[nodiscard]] NaviHuntPhase hunt_phase() const noexcept;
   [[nodiscard]] const formats::NaviData* data() const noexcept { return data_.get(); }
 
   void Request(NaviGuideRequest request);

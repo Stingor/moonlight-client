@@ -344,11 +344,13 @@ TEST_CASE("Guidage : un monstre se chasse jusqu'à sa zone fixe, puis jusqu'à l
   guide.Update("town", &town, At(1, 1));
   REQUIRE(guide.status() == NaviGuideStatus::kGuiding);
   REQUIRE(guide.steps().size() == 1);
+  CHECK(guide.hunt_phase() == ro::sim::NaviHuntPhase::kTravelling);
 
   // Sur le champ, sans Poring en vue : la zone fixe.
   guide.Update("field", &field, At(0, 1));
   REQUIRE(guide.local_target().has_value());
   CHECK(guide.local_target()->x == kAreaCellX);
+  CHECK(guide.hunt_phase() == ro::sim::NaviHuntPhase::kToAreas);
   // Atteindre la zone n'est pas arriver : aucun monstre n'y est en vue.
   guide.Update("field", &field, At(1, 1));
   guide.Update("field", &field, At(2, 1));
@@ -362,6 +364,7 @@ TEST_CASE("Guidage : un monstre se chasse jusqu'à sa zone fixe, puis jusqu'à l
   guide.Update("field", &field, At(5, 1));
   REQUIRE(guide.local_target().has_value());
   CHECK(guide.local_target()->x == 9);
+  CHECK(guide.hunt_phase() == ro::sim::NaviHuntPhase::kInSight);
   CHECK(guide.status() == NaviGuideStatus::kGuiding);
   guide.Update("field", &field, At(6, 1));
   guide.Update("field", &field, At(7, 1));
@@ -378,15 +381,18 @@ TEST_CASE("Guidage : sans zone fixe, la chasse attend un monstre en vue", "[sim]
   guide.Update("field", &field, At(1, 1));
   REQUIRE(guide.status() == NaviGuideStatus::kGuiding);
   CHECK_FALSE(guide.local_target().has_value());
+  CHECK(guide.hunt_phase() == ro::sim::NaviHuntPhase::kSearching);
 
   guide.SeeQuarry(At(8, 1));
   guide.Update("field", &field, At(1, 1));
   REQUIRE(guide.local_target().has_value());
   CHECK(guide.local_target()->x == 8);
+  CHECK(guide.hunt_phase() == ro::sim::NaviHuntPhase::kInSight);
 
   // Il a disparu : plus de cible, et toujours pas arrivé.
   guide.SeeQuarry(std::nullopt);
   guide.Update("field", &field, At(2, 1));
   CHECK_FALSE(guide.local_target().has_value());
+  CHECK(guide.hunt_phase() == ro::sim::NaviHuntPhase::kSearching);
   CHECK(guide.status() == NaviGuideStatus::kGuiding);
 }

@@ -1,5 +1,7 @@
 #include "world/navigation_compose.h"
 
+#include <algorithm>
+#include <cstdint>
 #include <string>
 #include <utility>
 
@@ -20,6 +22,23 @@ constexpr std::string_view kTrailIconSuffix = "_normal.bmp";
 
 [[nodiscard]] std::string_view MapNameOf(const NaviData& data, ro::formats::NaviMapIndex map) {
   return map < data.maps.size() ? std::string_view(data.maps[map].name) : std::string_view();
+}
+
+// La phase de la chasse, dans le vocabulaire de la fenêtre.
+[[nodiscard]] ro::ui::NavigationHunt HuntOf(ro::sim::NaviHuntPhase phase) noexcept {
+  switch (phase) {
+    case ro::sim::NaviHuntPhase::kTravelling:
+      return ro::ui::NavigationHunt::kTravelling;
+    case ro::sim::NaviHuntPhase::kToAreas:
+      return ro::ui::NavigationHunt::kToAreas;
+    case ro::sim::NaviHuntPhase::kSearching:
+      return ro::ui::NavigationHunt::kSearching;
+    case ro::sim::NaviHuntPhase::kInSight:
+      return ro::ui::NavigationHunt::kInSight;
+    case ro::sim::NaviHuntPhase::kNone:
+      break;
+  }
+  return ro::ui::NavigationHunt::kNone;
 }
 
 [[nodiscard]] std::string_view MapLabelOf(const NaviData& data, ro::formats::NaviMapIndex map) {
@@ -238,6 +257,16 @@ const ro::ui::NavigationView& NavigationComposer::Compose(const NavigationSource
       steps_.push_back({.map_label = MapLabelOf(data, guide->goal_map()),
                         .current = guide->current_step() >= guide_steps.size()});
     if (guide_steps.empty() && steps_.size() == 1) steps_.clear();
+    // LA CHASSE, et le nom du monstre tel que la table le donne.
+    view_.route.hunt = HuntOf(guide->hunt_phase());
+    hunted_name_.clear();
+    if (view_.route.hunt != ro::ui::NavigationHunt::kNone) {
+      const std::uint32_t hunted = guide->request().monster_class;
+      const auto spawn =
+          std::ranges::find(data.spawns, hunted, &ro::formats::NaviSpawn::sprite_class);
+      hunted_name_ = spawn != data.spawns.end() ? spawn->name : std::to_string(hunted);
+    }
+    view_.route.hunted_name = hunted_name_;
     const ro::sim::NaviGuideStatus status = guide->status();
     view_.route.guiding = guide->active();
     view_.route.no_path = status == ro::sim::NaviGuideStatus::kNoRoute;
