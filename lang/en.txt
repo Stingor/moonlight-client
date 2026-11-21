@@ -17764,6 +17764,9 @@ tr: Teleport here
 fr: Téléporter à cet endroit
 tr: Teleport to this place
 
+fr: S'y téléporter
+tr: Teleport there
+
 fr: Staff — fabrications
 tr: Staff — crafts
 

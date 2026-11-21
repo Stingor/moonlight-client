@@ -17764,6 +17764,9 @@ tr: Teletransportarse aquí
 fr: Téléporter à cet endroit
 tr: Teletransportarse a este lugar
 
+fr: S'y téléporter
+tr: Teletransportarse allí
+
 fr: Staff — fabrications
 tr: Staff — fabricaciones
 

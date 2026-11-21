@@ -50,6 +50,8 @@ struct QuestWindows {
   // L'icône du menu s'allume : une quête vient d'arriver, et la fenêtre ne
   // s'est pas rouverte depuis.
   bool news_lit = false;
+  // Le compte a les outils du staff, relu à chaque image.
+  bool staff_warp = false;
 };
 
 // LE PANNEAU DE SUIVI, commun aux quêtes et aux succès : deux panneaux au
@@ -99,6 +101,8 @@ class QuestStage {
 
   // CE QUE LA FENÊTRE OU LE PANNEAU DEMANDE AILLEURS — une fois chacun.
   [[nodiscard]] std::optional<ro::ui::RichPlace> TakeGuide() noexcept;
+  // Le `@warp` du staff jusqu'au PNJ d'une quête.
+  [[nodiscard]] std::optional<ro::ui::RichPlace> TakeWarp() noexcept;
   [[nodiscard]] std::uint32_t TakeMonster() noexcept;
   // La puce du journal : la page « Quêtes et suivi » des options.
   [[nodiscard]] bool TakeSettings() noexcept;
@@ -151,6 +155,10 @@ class QuestStage {
   [[nodiscard]] ro::ui::SkinImage ImageAt(std::string_view leaf) const;
   [[nodiscard]] ro::ui::SkinImage IconOf(std::string_view icon_key) const;
   void ComposeWindow(const QuestWindows& windows, std::int64_t now_unix_s);
+  // SANS QUÊTE CHOISIE, la première ligne de la liste l'est, comme sous un
+  // clic : une étape franchie retire l'ancienne quête du journal, et le
+  // détail ne doit pas retomber à vide.
+  void ChooseFirstWhenNone(QuestWindows& windows);
   void ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistoryEntry* left,
                   std::int64_t now_unix_s, ro::ui::QuestRowView& into);
   void ComposeRecommended(const ro::ui::QuestWindowState& state);
@@ -195,6 +203,7 @@ class QuestStage {
   std::vector<std::uint32_t> pending_waits_;
 
   std::optional<ro::ui::RichPlace> guide_;
+  std::optional<ro::ui::RichPlace> warp_;
   std::uint32_t monster_ = 0;
   bool settings_asked_ = false;
   ro::ui::ChatLinkAsk item_gesture_;

@@ -69,6 +69,7 @@ void QuestStage::StartSession() {
   flash_until_ms_.clear();
   pending_waits_.clear();
   guide_.reset();
+  warp_.reset();
   monster_ = 0;
   settings_asked_ = false;
   item_gesture_ = {};
@@ -378,6 +379,10 @@ std::optional<ro::ui::RichPlace> QuestStage::TakeGuide() noexcept {
   return std::exchange(guide_, std::nullopt);
 }
 
+std::optional<ro::ui::RichPlace> QuestStage::TakeWarp() noexcept {
+  return std::exchange(warp_, std::nullopt);
+}
+
 std::uint32_t QuestStage::TakeMonster() noexcept { return std::exchange(monster_, 0); }
 
 bool QuestStage::TakeSettings() noexcept { return std::exchange(settings_asked_, false); }
@@ -428,6 +433,28 @@ void QuestStage::OpenOnAnywhere(QuestWindows& windows, std::uint32_t quest_id) {
   state.tab = ro::ui::QuestTab::kHistory;
   state.selected = quest_id;
   state.scroll_to_selected = true;
+}
+
+void QuestStage::ChooseFirstWhenNone(QuestWindows& windows) {
+  // L'HISTORIQUE ET LES AFFICHES ne composent pas de groupes : rien n'y est
+  // choisi d'office.
+  if (view_.selected != nullptr || groups_.empty()) {
+    return;
+  }
+  ro::ui::QuestWindowState& state = windows.window;
+  // LA PREMIÈRE LIGNE QUE LE JOUEUR VOIT : un groupe replié cache les siennes.
+  const auto open = std::ranges::find_if(groups_, [&state](const ro::ui::QuestGroupView& group) {
+    return group.label.empty() ||
+           std::ranges::find(state.folded_groups, group.key) == state.folded_groups.end();
+  });
+  const ro::ui::QuestRowView& first =
+      (open != groups_.end() ? *open : groups_.front()).rows.front();
+  state.selected = first.quest_id;
+  view_.selected = &first;
+  if (!character_.empty()) {
+    Add(Kept().seen, first.quest_id);
+    remember_asked_ = true;
+  }
 }
 
 void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanelAction& asked) {
@@ -501,6 +528,9 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   if (answer.guide_to.has_value()) {
     guide_ = answer.guide_to;
   }
+  if (answer.warp_to.has_value()) {
+    warp_ = answer.warp_to;
+  }
   if (answer.open_monster != 0) {
     monster_ = answer.open_monster;
   }
@@ -564,7 +594,9 @@ void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net
   windows.view = nullptr;
   if (windows.window.open) {
     ComposeWindow(windows, now_unix_s);
+    ChooseFirstWhenNone(windows);
     view_.tracker_shown = tracker.shown;
+    view_.staff_warp = windows.staff_warp;
     windows.view = &view_;
   }
 }

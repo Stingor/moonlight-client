@@ -230,6 +230,8 @@ struct QuestWindowView {
   std::string_view catalog_problem;
   // Le panneau de suivi se montre (la case du pied de fenêtre).
   bool tracker_shown = false;
+  // Le compte a les outils du staff : « S'y téléporter » suit « Y aller ».
+  bool staff_warp = false;
 };
 
 struct QuestWindowState {
@@ -270,6 +272,8 @@ struct QuestWindowAction {
   std::optional<std::uint32_t> toggle_tracked;
   // Guider vers ce lieu : le PNJ, ou un lien <NAVI> de la description.
   std::optional<RichPlace> guide_to;
+  // Le `@warp` du staff jusqu'au PNJ de la quête.
+  std::optional<RichPlace> warp_to;
   // Ouvrir la fiche de ce monstre.
   std::uint32_t open_monster = 0;
   // Un geste sur une récompense — description, lien, menu —, ou son survol.

@@ -1,6 +1,7 @@
 // LE JOURNAL DES QUÊTES, dessiné hors écran : une vue vide, un catalogue
 // manquant, une quête complète au détail ; le clic sur une ligne, sur le
-// cadenas, sur la case de suivi, sur « Y aller », l'onglet imposé par `app`,
+// cadenas, sur la case de suivi, sur « Y aller », sur « S'y téléporter » du
+// staff, l'onglet imposé par `app`,
 // et « Tout oublier » confirmé par sa boîte.
 
 #include "ro/ui/quest_window.h"
@@ -163,8 +164,8 @@ struct QuestProbe {
 
 [[nodiscard]] bool Empty(const QuestWindowAction& action) {
   return !action.selected && !action.read_recommended && !action.toggle_active &&
-         !action.toggle_tracked && !action.guide_to && action.open_monster == 0 &&
-         action.item.gesture == ro::ui::ChatLinkGesture::kNothing &&
+         !action.toggle_tracked && !action.guide_to && !action.warp_to &&
+         action.open_monster == 0 && action.item.gesture == ro::ui::ChatLinkGesture::kNothing &&
          action.followed_address.empty() && !action.forget && !action.forget_all &&
          !action.show_tracker && !action.open_settings && !action.report_bug;
 }
@@ -274,6 +275,30 @@ TEST_CASE("Quêtes : une quête complète se détaille, et « Y aller » guide v
   probe.view.tab = QuestTab::kHistory;
   probe.Settle();
   CHECK_FALSE(FindHovered(probe, *Child("##quetes_detail"), detail->GetID("Y aller")).has_value());
+}
+
+TEST_CASE("Quêtes : « S'y téléporter » ne se montre qu'au staff, et vise le PNJ", "[ui][quetes]") {
+  QuestProbe probe;
+  probe.Fill();
+  probe.state.selected = kPoringQuest;
+  probe.view.selected = &probe.rows[0];
+  probe.Settle();
+  ImGuiWindow* detail = Child("##quetes_detail");
+  REQUIRE(detail != nullptr);
+  CHECK_FALSE(FindHovered(probe, *detail, detail->GetID("S'y téléporter")).has_value());
+
+  probe.view.staff_warp = true;
+  probe.Settle();
+  const std::optional<ImVec2> warp = FindHovered(probe, *detail, detail->GetID("S'y téléporter"));
+  REQUIRE(warp.has_value());
+  const Click click = ClickAt(probe, *warp);
+  const std::optional<ro::ui::RichPlace>& place =
+      click.released.warp_to.has_value() ? click.released.warp_to : click.pressed.warp_to;
+  REQUIRE(place.has_value());
+  CHECK(place->map == "prt_fild03");
+  CHECK(place->x == 365);
+  CHECK(place->y == 255);
+  CHECK_FALSE(click.released.guide_to.has_value());
 }
 
 TEST_CASE("Quêtes : un clic sur une ligne la choisit", "[ui][quetes]") {

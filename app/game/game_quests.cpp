@@ -1,10 +1,12 @@
 // LE JOURNAL DES QUÊTES ET LE PANNEAU DE SUIVI, dans la boucle de la partie :
 // leur image, puis ce qu'ils demandent ailleurs — guider, ouvrir la fiche d'un
-// monstre, décrire un item, suivre une adresse, signaler un bug.
+// monstre, décrire un item, suivre une adresse, signaler un bug, et le `@warp`
+// du staff.
 
 #include <ctime>
 #include <string>
 
+#include "character/staff_view.h"
 #include "game/game.h"
 #include "game/quest_stage.h"
 #include "game/tracker_stage.h"
@@ -16,6 +18,7 @@ namespace moonclient {
 void Game::AdvanceQuests(std::uint32_t now_ms) {
   // ⚠ APRÈS LES SUCCÈS : le suivi range les entrées qu'ils viennent de composer.
   const auto now_unix_s = static_cast<std::int64_t>(std::time(nullptr));
+  windows_.quests->staff_warp = Rights().staff_tools;
   pieces_.quests->Advance(windows_.quests, windows_.tracker, link_, world_, now_unix_s, now_ms);
   pieces_.tracker->Advance(windows_.tracker, pieces_.quests, windows_.quests,
                            windows_.achievements);
@@ -25,6 +28,11 @@ void Game::AdvanceQuests(std::uint32_t now_ms) {
     // LE MÊME GUIDAGE QU'UN LIEN DE LIEU : le trajet sur la minimap, la
     // destination écrite dans la conversation.
     FollowPlaceLink(*place, now_ms);
+  }
+  if (const std::optional<ro::ui::RichPlace> place = pieces_.quests->TakeWarp();
+      place.has_value()) {
+    SendStaffWarp(PlaceLink{.map = place->map, .x = place->x, .y = place->y}, Rights(), link_,
+                  world_);
   }
   if (std::string address = pieces_.quests->TakeAddress(); !address.empty()) {
     FollowDescriptionLink(
