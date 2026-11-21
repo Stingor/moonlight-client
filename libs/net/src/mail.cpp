@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <limits>
 #include <utility>
 
 #include "ro/core/byte_reader.h"
@@ -53,7 +52,7 @@ constexpr std::size_t kListEntryFixedBytes = 1 + 8 + 1 + 1 + kNameBytes + 4 + 2;
 // Le contenu : en-tête variable, boîte, identifiant, longueur du texte, zeny,
 // nombre d'items — puis le texte, puis les blocs d'item.
 constexpr std::size_t kContentHeadBytes = kVariableHeadBytes + 1 + 8 + 2 + 8 + 1;
-constexpr std::size_t kContentItemBytes = 60;
+constexpr std::size_t kContentItemBytes = 62;
 
 // Une récupération accusée : identifiant, boîte, résultat.
 constexpr std::size_t kClaimAckBytes = kOpcodeBytes + 8 + 1 + 1;
@@ -122,10 +121,8 @@ std::string BodyFromWire(std::string_view raw) {
   return body;
 }
 
-std::int16_t ClampAmount(std::int32_t amount) noexcept {
-  return static_cast<std::int16_t>(
-      std::clamp(amount, std::int32_t{0}, std::int32_t{std::numeric_limits<std::int16_t>::max()}));
-}
+// Une quantité du fil, jamais négative.
+std::int32_t ClampAmount(std::int32_t amount) noexcept { return std::max(amount, std::int32_t{0}); }
 
 // LA LISTE. Rien n'est posé tant que la trame entière n'a pas été lue.
 FrameOutcome ApplyList(const Frame& frame, sim::Mailbox& mailbox, std::int64_t now_unix_s) {
@@ -174,7 +171,7 @@ FrameOutcome ApplyList(const Frame& frame, sim::Mailbox& mailbox, std::int64_t n
 
 sim::InventoryItem ItemFromContentBlock(core::ByteReader& reader) {
   sim::InventoryItem item;
-  item.amount = ClampAmount(reader.I16());
+  item.amount = ClampAmount(reader.I32());
   item.item_id = reader.U32();
   item.identified = reader.U8() != 0;
   item.damaged = reader.U8() != 0;
@@ -569,14 +566,14 @@ core::Result<std::vector<std::uint8_t>> EncodeAttachItem(std::uint16_t client_sl
   if (client_slot < sim::kMailFirstBagSlot) {
     return core::Fail(ErrorCode::kInvalidArgument, "courrier : case hors du sac (zeny)");
   }
-  if (amount <= 0 || amount > sim::kMailMostAttachAmount) {
+  if (amount <= 0) {
     return core::Fail(ErrorCode::kInvalidArgument, "courrier : quantité");
   }
   std::vector<std::uint8_t> bytes;
   core::ByteWriter writer(bytes);
   writer.U16(kAttachOpcode);
   writer.U16(client_slot);
-  writer.U16(static_cast<std::uint16_t>(amount));
+  writer.I32(amount);
   return bytes;
 }
 
@@ -679,7 +676,7 @@ core::Result<void> RequestAttachItem(Connection& link, sim::Mailbox& mailbox,
   if (auto sent = SendEncoded(link, EncodeAttachItem(bag_item.client_slot, amount)); !sent) {
     return sent;
   }
-  mailbox.NoteAttachSent(bag_item, static_cast<std::int16_t>(amount), now_ms);
+  mailbox.NoteAttachSent(bag_item, amount, now_ms);
   return {};
 }
 
@@ -692,7 +689,7 @@ core::Result<void> RequestDetachItem(Connection& link, const sim::Mailbox& mailb
   core::ByteWriter writer(bytes);
   writer.U16(kDetachOpcode);
   writer.U16(client_slot);
-  writer.U16(static_cast<std::uint16_t>(amount));
+  writer.I32(amount);
   link.Send(bytes);
   return {};
 }

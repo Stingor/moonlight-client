@@ -84,6 +84,11 @@ struct SessionSettings {
   // est celui d'un rAthena d'usine, `INT32_MAX` ; le serveur Moonlight
   // l'annonce sur soixante-quatre bits.
   std::int64_t zeny_max = kDefaultZenyMax;
+  // LA PLUS GRANDE PILE D'UN OBJET (`MAX_AMOUNT` du serveur) : ce qu'une case du
+  // sac, de la charrette ou du coffre peut tenir, donc ce qu'une vente, un
+  // dépôt d'échange, un troc ou une demande du staff peut porter. Le défaut est
+  // celui d'un rAthena d'usine.
+  std::int32_t item_amount_max = kDefaultItemAmountMax;
 
   // LES COULEURS DU PERSONNAGE.
   //
@@ -139,6 +144,7 @@ struct SessionSettings {
   static constexpr std::int64_t kDefaultVendingTaxMinZeny = 100'000'000;
   static constexpr std::int64_t kDefaultBankZenyMax = 2'147'483'647;
   static constexpr std::int64_t kDefaultZenyMax = 2'147'483'647;
+  static constexpr std::int32_t kDefaultItemAmountMax = 30'000;
   // La taxe entière : le vendeur ne touche rien.
   static constexpr int kMaxVendingTaxPermyriad = 10'000;
 

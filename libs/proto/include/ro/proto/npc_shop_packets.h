@@ -24,7 +24,8 @@ inline constexpr std::size_t kTradeFrameMostBytes = 0x800;
 
 // UNE LIGNE D'ACHAT À UN PNJ : combien, et de quoi.
 struct NpcBuyLine {
-  std::uint16_t amount = 0;
+  // ⚠ ÉLARGI EN `int32` PAR LE SERVEUR MOONLIGHT : une pile y va jusqu'à `MAX_AMOUNT`.
+  std::int32_t amount = 0;
   std::uint32_t item_id = 0;
 };
 
@@ -37,7 +38,7 @@ struct NpcBuyLine {
 struct NpcBuyRequest {
   static constexpr std::uint16_t kOpcode = 0x00C8;
   static constexpr std::size_t kHeaderSize = 4;
-  static constexpr std::size_t kLineSize = 6;
+  static constexpr std::size_t kLineSize = 8;
 
   std::vector<NpcBuyLine> lines;
 };
@@ -70,7 +71,7 @@ struct NpcMarketClose {
 struct PointShopBuyRequest {
   static constexpr std::uint16_t kOpcode = 0x0288;
   static constexpr std::size_t kHeaderSize = 10;
-  static constexpr std::size_t kLineSize = 6;
+  static constexpr std::size_t kLineSize = 8;
 
   // Les points de la SECONDE monnaie à dépenser. Toujours zéro pour une
   // boutique à objet-devise ou à variable : elles n'en ont pas.

@@ -49,7 +49,8 @@ std::int64_t BuyingStoreDraftCost(std::span<const BuyingStoreWish> lines) noexce
 std::vector<BuyingStoreDraftProblem> CheckBuyingStoreDraft(
     std::string_view title_on_wire, std::int64_t zeny_limit, std::span<const BuyingStoreWish> lines,
     std::size_t slots, std::span<const InventoryItem> bag, std::int64_t zeny,
-    std::span<const BuyingStoreItemFacts> facts, CarriedWeight carried) {
+    std::int64_t item_amount_max, std::span<const BuyingStoreItemFacts> facts,
+    CarriedWeight carried) {
   std::vector<BuyingStoreDraftProblem> problems;
   const auto flag = [&problems](BuyingStoreDraftFault fault, std::size_t line = kNoFaultLine) {
     problems.push_back(BuyingStoreDraftProblem{.fault = fault, .line = line});
@@ -88,7 +89,7 @@ std::vector<BuyingStoreDraftProblem> CheckBuyingStoreDraft(
     if (owned == nullptr) {
       flag(BuyingStoreDraftFault::kNotInBag, rank);
     } else if (static_cast<std::int64_t>(std::max<std::int32_t>(owned->amount, 0)) + line.amount >
-               kBuyingStoreMostOwned) {
+               item_amount_max) {
       flag(BuyingStoreDraftFault::kOwnedAboveMost, rank);
     }
     if (facts_known && facts[rank].allowed == false) {
@@ -156,7 +157,7 @@ std::vector<BuyingStoreSaleProblem> CheckBuyingStoreSale(const VisitedBuyingStor
   // ce qui est voulu SANS retrancher les lignes précédentes du même objet, puis
   // les soustrait toutes d'une quantité non signée : deux piles qui passent
   // chacune feraient tomber la ligne de l'acheteur sous zéro. On refuse avant.
-  std::map<std::uint32_t, std::uint32_t> sold_by_item;
+  std::map<std::uint32_t, std::int64_t> sold_by_item;
   for (std::size_t rank = 0; rank < lines.size(); ++rank) {
     const BuyingStoreSaleLine& line = lines[rank];
     const auto earlier = lines.first(rank);
@@ -191,7 +192,7 @@ std::vector<BuyingStoreSaleProblem> CheckBuyingStoreSale(const VisitedBuyingStor
       flag(BuyingStoreSaleFault::kNotWanted, rank);
       continue;
     }
-    std::uint32_t& sold = sold_by_item[line.item_id];
+    std::int64_t& sold = sold_by_item[line.item_id];
     sold += line.amount;
     if (sold > wanted->wanted) {
       flag(BuyingStoreSaleFault::kAboveWanted, rank);

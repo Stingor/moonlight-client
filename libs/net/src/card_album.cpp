@@ -38,7 +38,7 @@ std::optional<CardAlbumReply> DecodeCardAlbum(std::span<const std::uint8_t> fram
     }
     sim::CardAlbumCard card;
     card.card_id = reader.U32();
-    card.reserve = reader.U16();
+    card.reserve = stride >= kCardAlbumWideEntrySize ? reader.I32() : reader.U16();
     card.unlocked = (reader.U8() & kCardAlbumUnlockedFlag) != 0;
     card.equip_mask = reader.U32();
     if (reply.dropper_known) {
@@ -65,7 +65,7 @@ FrameOutcome ApplyCardAlbumFrame(const Frame& frame, sim::CardAlbum& album) {
 }
 
 core::Result<void> RequestCardAlbum(Connection& link, CardAlbumCommand command, std::uint32_t arg,
-                                    std::uint16_t amount) {
+                                    std::int32_t amount) {
   proto::CzMoonlightCardAlbumCmd request;
   request.cmd = static_cast<std::uint8_t>(command);
   request.arg = arg;

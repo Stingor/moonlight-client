@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "ro/sim/inventory.h"
+#include "ro/sim/session_settings.h"
 
 namespace ro::sim {
 
@@ -51,10 +52,11 @@ namespace ro::sim {
 // Dix items distincts au plus de chaque côté.
 inline constexpr std::size_t kDealMostItems = 10;
 
-// La plus grande quantité d'un dépôt : `MAX_AMOUNT`. ⚠ LE SERVEUR LA LIT SUR
-// SEIZE BITS SIGNÉS, quoique le fil en porte trente-deux : au-delà de 32 767,
-// elle devient négative et le dépôt est jeté sans réponse.
-inline constexpr std::int32_t kDealMostItemAmount = 30000;
+// La plus grande quantité d'un dépôt tant que le serveur n'a pas dit la sienne :
+// `MAX_AMOUNT` d'un rAthena d'usine. Le fil la porte sur trente-deux bits ; le
+// serveur annonce son plafond par `SessionSettings::item_amount_max`, que
+// `Deal::SetMostItemAmount` reçoit.
+inline constexpr std::int32_t kDealMostItemAmount = SessionSettings::kDefaultItemAmountMax;
 
 // Le plus gros montant qu'une proposition d'échange porte : un `int32` sur le
 // fil, que le serveur borne à `MAX_ZENY_AMOUNT`. ⚠ CE N'EST PAS le plafond de
@@ -116,14 +118,14 @@ struct DealLine {
 // UN DÉPÔT EN ROUTE : la case, la quantité, et l'item tel qu'il était.
 struct DealPendingAdd {
   InventoryItem item;
-  std::int16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t sent_ms = 0;
 };
 
 // Ce que l'accusé d'un dépôt retire du sac.
 struct DealTaken {
   std::uint16_t client_slot = 0;
-  std::int16_t amount = 0;
+  std::int32_t amount = 0;
 };
 
 // CE QUE LA FENÊTRE ET LA CONVERSATION DOIVENT DIRE, une fois chacun.
@@ -228,13 +230,18 @@ class Deal {
 
   // ── MON OFFRE ────────────────────────────────────────────────────────────
 
+  // LA PLUS GRANDE PILE DU SERVEUR (`SessionSettings::item_amount_max`). ⚠ À
+  // REPOSER AVANT CHAQUE JUGEMENT : le serveur peut la redire en cours de
+  // session. `kDealMostItemAmount` tant que personne ne l'a posée.
+  void SetMostItemAmount(std::int32_t most) noexcept { most_item_amount_ = most; }
+
   // Combien de cette pile peut encore partir : ce que le sac en montre, moins
-  // ce qui est en route, au plus `kDealMostItemAmount`.
+  // ce qui est en route, au plus la plus grande pile du serveur.
   [[nodiscard]] std::int32_t MostAddable(const InventoryItem& bag_item) const noexcept;
   [[nodiscard]] DealAddFault CheckAdd(const InventoryItem& bag_item,
                                       std::int32_t amount) const noexcept;
   // Le dépôt part, BORNÉ par l'appelant à `MostAddable`.
-  void NoteAddSent(const InventoryItem& bag_item, std::int16_t amount, std::uint32_t now_ms);
+  void NoteAddSent(const InventoryItem& bag_item, std::int32_t amount, std::uint32_t now_ms);
   // L'accusé d'un dépôt. Au succès, rend ce que le sac doit perdre. ⚠ L'ACCUSÉ
   // DE LA CASE ZÉRO EST CELUI DU VERROU, ou d'un dépôt nul : il ne vise rien.
   [[nodiscard]] std::optional<DealTaken> TellAddResult(std::uint16_t client_slot,
@@ -356,6 +363,7 @@ class Deal {
 
   std::vector<DealNews> news_;
   std::uint32_t news_seq_ = 0;
+  std::int32_t most_item_amount_ = kDealMostItemAmount;
 };
 
 // ── CE QUE LES AUTRES GESTES CONSULTENT PENDANT UN ÉCHANGE ─────────────────

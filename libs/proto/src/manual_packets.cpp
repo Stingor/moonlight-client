@@ -473,7 +473,7 @@ core::Result<std::vector<std::uint8_t>> Encode(const DropItemRequest& request) {
   ByteWriter writer(frame);
   writer.U16(DropItemRequest::kOpcode);
   writer.U16(request.client_slot);
-  writer.U16(request.amount);
+  writer.I32(request.amount);
   return frame;
 }
 

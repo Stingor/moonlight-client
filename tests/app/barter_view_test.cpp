@@ -171,17 +171,18 @@ TEST_CASE("Troc : un refus dit par les mots du jeu, ou par les nôtres qui nomme
   ItemWords words;
   // Les gardes du client d'origine, avec ses phrases.
   Say(words, TradeWord::kBarterEquipped, "Equipped items cannot be exchanged.");
-  CHECK(BarterRefusalText(BarterCartRefusal::kCurrencyWorn, "Knife", words) ==
-        "Equipped items cannot be exchanged.");
+  CHECK(BarterRefusalText(BarterCartRefusal::kCurrencyWorn, "Knife", words,
+                          ro::sim::kBarterMostPerLine) == "Equipped items cannot be exchanged.");
   Say(words, TradeWord::kLimitBuyItem, "No more than %d at a time.");
-  CHECK(BarterRefusalText(BarterCartRefusal::kOverLineLimit, "", words) ==
-        "No more than 30000 at a time.");
+  CHECK(BarterRefusalText(BarterCartRefusal::kOverLineLimit, "", words,
+                          ro::sim::kBarterMostPerLine) == "No more than 30000 at a time.");
   // Ce que le client d'origine ne disait pas avant le clic : nos mots, l'item nommé.
-  CHECK(
-      BarterRefusalText(BarterCartRefusal::kNotEnoughCurrency, "Jellopy", words).find("Jellopy") !=
-      std::string::npos);
-  CHECK(BarterRefusalText(BarterCartRefusal::kCurrencyFavorite, "Jellopy", words).find("Jellopy") !=
-        std::string::npos);
+  CHECK(BarterRefusalText(BarterCartRefusal::kNotEnoughCurrency, "Jellopy", words,
+                          ro::sim::kBarterMostPerLine)
+            .find("Jellopy") != std::string::npos);
+  CHECK(BarterRefusalText(BarterCartRefusal::kCurrencyFavorite, "Jellopy", words,
+                          ro::sim::kBarterMostPerLine)
+            .find("Jellopy") != std::string::npos);
   // Sans la phrase du jeu, jamais de texte vide.
   const ItemWords bare;
   for (const BarterCartRefusal refusal :
@@ -193,9 +194,10 @@ TEST_CASE("Troc : un refus dit par les mots du jeu, ou par les nôtres qui nomme
         BarterCartRefusal::kOverWeight, BarterCartRefusal::kCurrencyWorn,
         BarterCartRefusal::kCurrencyFavorite, BarterCartRefusal::kNotEnoughCurrency,
         BarterCartRefusal::kNotEnoughZeny}) {
-    CHECK_FALSE(BarterRefusalText(refusal, "X", bare).empty());
+    CHECK_FALSE(BarterRefusalText(refusal, "X", bare, ro::sim::kBarterMostPerLine).empty());
   }
-  CHECK(BarterRefusalText(BarterCartRefusal::kNone, "X", bare).empty());
+  CHECK(
+      BarterRefusalText(BarterCartRefusal::kNone, "X", bare, ro::sim::kBarterMostPerLine).empty());
 }
 
 // ── JUSQU'OÙ UN AJOUT RESTE POSSIBLE ────────────────────────────────────────
@@ -401,4 +403,12 @@ TEST_CASE("Troc : trop lourd se dit avec la charge, devises retranchées", "[app
                                        .looks = looks,
                                        .unit_weight = weighed});
   CHECK(view->blockers.empty());
+}
+
+TEST_CASE("Troc : le refus de ligne cite la pile du serveur", "[app][barter]") {
+  constexpr std::uint32_t kMoonlightItemAmountMax = 99'999;
+  ItemWords words;
+  Say(words, TradeWord::kLimitBuyItem, "No more than %d at a time.");
+  CHECK(BarterRefusalText(BarterCartRefusal::kOverLineLimit, "", words, kMoonlightItemAmountMax) ==
+        "No more than 99999 at a time.");
 }

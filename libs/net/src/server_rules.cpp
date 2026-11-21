@@ -180,6 +180,11 @@ void Keep(sim::SessionSettings& session, SplitZenyMaxes& split,
     case ServerRuleKey::kStyleCharSelect:
       session.style_char_select_served = rule.value > 0;
       return;
+    case ServerRuleKey::kItemAmountMax:
+      if (rule.value > 0) {
+        session.item_amount_max = rule.value;
+      }
+      return;
   }
   // Une clé que ce client ne connaît pas : le serveur en a ajouté une.
 }

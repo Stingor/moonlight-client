@@ -72,8 +72,8 @@ std::vector<std::uint8_t> ListFrame(const std::vector<ListEntry>& entries) {
   return bytes;
 }
 
-void ItemBlock(ByteWriter& writer, std::int16_t count, std::uint32_t item_id) {
-  writer.I16(count);
+void ItemBlock(ByteWriter& writer, std::int32_t count, std::uint32_t item_id) {
+  writer.I32(count);
   writer.U32(item_id);
   writer.U8(1);  // identifié
   writer.U8(0);  // abîmé
@@ -108,14 +108,15 @@ std::vector<std::uint8_t> ContentFrame(std::int64_t mail_id, const std::string& 
   writer.U8(item_count);
   writer.Text(text);
   for (int block = 0; block < blocks; ++block) {
-    ItemBlock(writer, static_cast<std::int16_t>(block + 2),
-              501 + static_cast<std::uint32_t>(block));
+    // La première pièce jointe au-delà de seize bits : sa quantité est sur
+    // quatre octets.
+    ItemBlock(writer, block == 0 ? 99'999 : block + 2, 501 + static_cast<std::uint32_t>(block));
   }
   REQUIRE(writer.PatchU16(2, static_cast<std::uint16_t>(bytes.size())));
   return bytes;
 }
 
-std::vector<std::uint8_t> AttachAck(std::uint16_t slot, std::int16_t count) {
+std::vector<std::uint8_t> AttachAck(std::uint16_t slot, std::int32_t count) {
   ro::proto::ZcAckAddItemRodex ack;
   ack.result = 0;
   ack.index = static_cast<std::int16_t>(slot);
@@ -125,7 +126,7 @@ std::vector<std::uint8_t> AttachAck(std::uint16_t slot, std::int16_t count) {
   return ro::proto::Encode(ack);
 }
 
-std::vector<std::uint8_t> DetachAck(std::uint16_t slot, std::uint16_t count) {
+std::vector<std::uint8_t> DetachAck(std::uint16_t slot, std::int32_t count) {
   ro::proto::ZcAckRemoveItemMail ack;
   ack.result = 1;
   ack.index = static_cast<std::int16_t>(slot);
@@ -133,7 +134,7 @@ std::vector<std::uint8_t> DetachAck(std::uint16_t slot, std::uint16_t count) {
   return ro::proto::Encode(ack);
 }
 
-InventoryItem Potions(std::int16_t amount, std::uint16_t slot = kPotionSlot) {
+InventoryItem Potions(std::int32_t amount, std::uint16_t slot = kPotionSlot) {
   InventoryItem item;
   item.client_slot = slot;
   item.item_id = 501;
@@ -260,7 +261,7 @@ TEST_CASE("Courrier : un contenu à deux items et nul interne", "[net][mail]") {
   CHECK(content->zeny == 300);
   REQUIRE(content->items.size() == 2);
   CHECK(content->items[0].item_id == 501);
-  CHECK(content->items[0].amount == 2);
+  CHECK(content->items[0].amount == 99'999);
   CHECK(content->items[1].item_id == 502);
   CHECK(content->items[1].refine_level == 4);
   CHECK(mailbox.FindHeader(77)->read);
@@ -325,9 +326,10 @@ TEST_CASE("Courrier : encodage exact des demandes", "[net][mail]") {
   CHECK_FALSE(ro::net::RequestReadMail(wire.link, mailbox, 0x0102, 0).has_value());
   CHECK(mailbox.ReadInFlight(0x0102));
 
-  const auto attach = ro::net::EncodeAttachItem(kPotionSlot, 300);
+  // La quantité sur quatre octets, petit-boutiste : 99 999.
+  const auto attach = ro::net::EncodeAttachItem(kPotionSlot, 99'999);
   REQUIRE(attach.has_value());
-  CHECK(*attach == std::vector<std::uint8_t>{0x04, 0x0A, 7, 0, 0x2C, 0x01});
+  CHECK(*attach == std::vector<std::uint8_t>{0x04, 0x0A, 7, 0, 0x9F, 0x86, 0x01, 0x00});
 }
 
 TEST_CASE("Courrier : les noms partent et reviennent par leurs octets du fil", "[net][mail]") {
@@ -405,8 +407,7 @@ TEST_CASE("Courrier : les émissions dangereuses ne partent pas", "[net][mail]")
   CHECK_FALSE(ro::net::EncodeAttachItem(0, 1).has_value());
   CHECK_FALSE(ro::net::EncodeAttachItem(1, 1).has_value());
   CHECK_FALSE(ro::net::EncodeAttachItem(kPotionSlot, 0).has_value());
-  CHECK_FALSE(
-      ro::net::EncodeAttachItem(kPotionSlot, ro::sim::kMailMostAttachAmount + 1).has_value());
+  CHECK_FALSE(ro::net::EncodeAttachItem(kPotionSlot, -1).has_value());
 
   // Les verbes refusent sans rien émettre.
   Wire wire;
@@ -456,4 +457,34 @@ TEST_CASE("Courrier : l'ordre d'ouvrir ou de fermer la boîte (`@mail`)", "[net]
   padded.push_back(0);
   CHECK(ApplyMailFrame(FrameOf(padded), mailbox, kNowUnixS) == FrameOutcome::kUndecodable);
   CHECK_FALSE(mailbox.TakeWindowOrder().has_value());
+}
+
+TEST_CASE("Courrier : un ajout va jusqu'à la pile du serveur", "[net][mail]") {
+  constexpr std::int32_t kMoonlightItemAmountMax = 99'999;
+  Wire wire;
+  Mailbox mailbox;
+  ro::proto::ZcAckOpenWriteMail granted;
+  granted.receiveName = "Bob";
+  granted.result = 1;
+  REQUIRE(ApplyMailFrame(FrameOf(ro::proto::Encode(granted)), mailbox, kNowUnixS) ==
+          FrameOutcome::kApplied);
+  CHECK(mailbox.CheckAttach(Potions(kMoonlightItemAmountMax), 50'000) ==
+        ro::sim::MailAttachFault::kBadAmount);
+  mailbox.SetMostAttachAmount(kMoonlightItemAmountMax);
+  CHECK(mailbox.CheckAttach(Potions(kMoonlightItemAmountMax + 1), kMoonlightItemAmountMax + 1) ==
+        ro::sim::MailAttachFault::kBadAmount);
+  REQUIRE(ro::net::RequestAttachItem(wire.link, mailbox, Potions(kMoonlightItemAmountMax),
+                                     kMoonlightItemAmountMax, 0)
+              .has_value());
+  REQUIRE(ApplyMailFrame(FrameOf(AttachAck(kPotionSlot, kMoonlightItemAmountMax)), mailbox,
+                         kNowUnixS) == FrameOutcome::kApplied);
+  CHECK(mailbox.AttachedAmountAt(kPotionSlot) == kMoonlightItemAmountMax);
+  REQUIRE(ro::net::RequestDetachItem(wire.link, mailbox, kPotionSlot, kMoonlightItemAmountMax)
+              .has_value());
+  REQUIRE(wire.sent.size() == 2);
+  // Le retrait : la case, puis la quantité sur quatre octets.
+  CHECK(wire.sent[1] == std::vector<std::uint8_t>{0x06, 0x0A, 7, 0, 0x9F, 0x86, 0x01, 0x00});
+  REQUIRE(ApplyMailFrame(FrameOf(DetachAck(kPotionSlot, kMoonlightItemAmountMax)), mailbox,
+                         kNowUnixS) == FrameOutcome::kApplied);
+  CHECK(mailbox.attachment_count() == 0);
 }

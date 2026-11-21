@@ -290,3 +290,20 @@ TEST_CASE("Liste de vente : le verrou retire les favoris, une pile vide ne se mo
   const InventoryItem spent = Carried(3, kRedPotion, 0);
   CHECK_FALSE(ro::sim::NpcShopListsForSale(spent, false));
 }
+
+TEST_CASE("Panier d'achat : la pile suit celle du serveur", "[sim][npc_shop]") {
+  constexpr std::int64_t kMoonlightItemAmountMax = 99'999;
+  NpcShop shop;
+  shop.TellDealChoice(kShopNpc);
+  shop.TellBuyList(PotionAndKnife());
+  shop.SetMostPerStack(kMoonlightItemAmountMax);
+  const std::vector<InventoryItem> bag = {Carried(2, kRedPotion, 29990)};
+  const std::array<NpcShopBuyLine, 1> fits = {
+      NpcShopBuyLine{.item_id = kRedPotion, .amount = kMoonlightItemAmountMax - 29990}};
+  CHECK_FALSE(CheckNpcShopBuy(shop, fits, 1'000'000'000, bag, kUnknownStat, kUnknownStat)
+                  .Has(NpcShopIssue::kOverStack));
+  const std::array<NpcShopBuyLine, 1> overflows = {
+      NpcShopBuyLine{.item_id = kRedPotion, .amount = kMoonlightItemAmountMax - 29990 + 1}};
+  CHECK(CheckNpcShopBuy(shop, overflows, 1'000'000'000, bag, kUnknownStat, kUnknownStat)
+            .Has(NpcShopIssue::kOverStack));
+}

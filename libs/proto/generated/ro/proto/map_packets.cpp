@@ -262,7 +262,7 @@ void ReadNormalitemInfo(ByteReader& reader, NormalitemInfo& value) {
   value.index = static_cast<std::int16_t>(reader.I16());
   value.ITID = static_cast<std::uint32_t>(reader.U32());
   value.type = static_cast<std::uint8_t>(reader.U8());
-  value.count = static_cast<std::int16_t>(reader.I16());
+  value.count = static_cast<std::int32_t>(reader.I32());
   value.WearState = static_cast<std::uint32_t>(reader.U32());
   ReadEquipslotinfo(reader, value.slot);
   value.HireExpireDate = static_cast<std::int32_t>(reader.I32());
@@ -275,7 +275,7 @@ void WriteNormalitemInfo(ByteWriter& writer, const NormalitemInfo& value) {
   writer.I16(static_cast<std::int16_t>(value.index));
   writer.U32(static_cast<std::uint32_t>(value.ITID));
   writer.U8(static_cast<std::uint8_t>(value.type));
-  writer.I16(static_cast<std::int16_t>(value.count));
+  writer.I32(static_cast<std::int32_t>(value.count));
   writer.U32(static_cast<std::uint32_t>(value.WearState));
   WriteEquipslotinfo(writer, value.slot);
   writer.I32(static_cast<std::int32_t>(value.HireExpireDate));
@@ -523,7 +523,7 @@ void WriteZcAckSchedulerCashitemSub(ByteWriter& writer, const ZcAckSchedulerCash
 void ReadZcPcPurchaseMyitemlistSub(ByteReader& reader, ZcPcPurchaseMyitemlistSub& value) {
   value.price = static_cast<std::uint32_t>(reader.U32());
   value.index = static_cast<std::int16_t>(reader.I16());
-  value.amount = static_cast<std::int16_t>(reader.I16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.itemType = static_cast<std::uint8_t>(reader.U8());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
   value.identified = static_cast<std::uint8_t>(reader.U8());
@@ -539,7 +539,7 @@ void ReadZcPcPurchaseMyitemlistSub(ByteReader& reader, ZcPcPurchaseMyitemlistSub
 void WriteZcPcPurchaseMyitemlistSub(ByteWriter& writer, const ZcPcPurchaseMyitemlistSub& value) {
   writer.U32(static_cast<std::uint32_t>(value.price));
   writer.I16(static_cast<std::int16_t>(value.index));
-  writer.I16(static_cast<std::int16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.U8(static_cast<std::uint8_t>(value.itemType));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
   writer.U8(static_cast<std::uint8_t>(value.identified));
@@ -571,44 +571,44 @@ void WriteZcPcPurchaseItemlistSub(ByteWriter& writer, const ZcPcPurchaseItemlist
 }
 
 void ReadCzPcPurchaseItemlistSub(ByteReader& reader, CzPcPurchaseItemlistSub& value) {
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
 }
 
 void WriteCzPcPurchaseItemlistSub(ByteWriter& writer, const CzPcPurchaseItemlistSub& value) {
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
 }
 
 void ReadCzReqOpenBuyingStoreSub(ByteReader& reader, CzReqOpenBuyingStoreSub& value) {
   value.itemId = static_cast<std::uint32_t>(reader.U32());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.price = static_cast<std::uint32_t>(reader.U32());
 }
 
 void WriteCzReqOpenBuyingStoreSub(ByteWriter& writer, const CzReqOpenBuyingStoreSub& value) {
   writer.U32(static_cast<std::uint32_t>(value.itemId));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.U32(static_cast<std::uint32_t>(value.price));
 }
 
 void ReadZcMyitemlistBuyingStoreSub(ByteReader& reader, ZcMyitemlistBuyingStoreSub& value) {
   value.price = static_cast<std::uint32_t>(reader.U32());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.itemType = static_cast<std::uint8_t>(reader.U8());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
 }
 
 void WriteZcMyitemlistBuyingStoreSub(ByteWriter& writer, const ZcMyitemlistBuyingStoreSub& value) {
   writer.U32(static_cast<std::uint32_t>(value.price));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.U8(static_cast<std::uint8_t>(value.itemType));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
 }
 
 void ReadZcPcPurchaseItemlistFrommcSub(ByteReader& reader, ZcPcPurchaseItemlistFrommcSub& value) {
   value.price = static_cast<std::uint32_t>(reader.U32());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.index = static_cast<std::int16_t>(reader.I16());
   value.itemType = static_cast<std::uint8_t>(reader.U8());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
@@ -627,7 +627,7 @@ void ReadZcPcPurchaseItemlistFrommcSub(ByteReader& reader, ZcPcPurchaseItemlistF
 void WriteZcPcPurchaseItemlistFrommcSub(ByteWriter& writer,
                                         const ZcPcPurchaseItemlistFrommcSub& value) {
   writer.U32(static_cast<std::uint32_t>(value.price));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.I16(static_cast<std::int16_t>(value.index));
   writer.U8(static_cast<std::uint8_t>(value.itemType));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
@@ -645,7 +645,7 @@ void WriteZcPcPurchaseItemlistFrommcSub(ByteWriter& writer,
 
 void ReadZcAckItemlistBuyingStoreSub(ByteReader& reader, ZcAckItemlistBuyingStoreSub& value) {
   value.price = static_cast<std::uint32_t>(reader.U32());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.itemType = static_cast<std::uint8_t>(reader.U8());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
 }
@@ -653,7 +653,7 @@ void ReadZcAckItemlistBuyingStoreSub(ByteReader& reader, ZcAckItemlistBuyingStor
 void WriteZcAckItemlistBuyingStoreSub(ByteWriter& writer,
                                       const ZcAckItemlistBuyingStoreSub& value) {
   writer.U32(static_cast<std::uint32_t>(value.price));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.U8(static_cast<std::uint8_t>(value.itemType));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
 }
@@ -661,13 +661,13 @@ void WriteZcAckItemlistBuyingStoreSub(ByteWriter& writer,
 void ReadCzReqTradeBuyingStoreSub(ByteReader& reader, CzReqTradeBuyingStoreSub& value) {
   value.index = static_cast<std::int16_t>(reader.I16());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
 }
 
 void WriteCzReqTradeBuyingStoreSub(ByteWriter& writer, const CzReqTradeBuyingStoreSub& value) {
   writer.I16(static_cast<std::int16_t>(value.index));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
 }
 
 void ReadZcMakableitemlistSub(ByteReader& reader, ZcMakableitemlistSub& value) {
@@ -729,12 +729,12 @@ void WriteZcPcCashPointItemlistSub(ByteWriter& writer, const ZcPcCashPointItemli
 }
 
 void ReadCzPcBuyCashPointItemSub(ByteReader& reader, CzPcBuyCashPointItemSub& value) {
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
 }
 
 void WriteCzPcBuyCashPointItemSub(ByteWriter& writer, const CzPcBuyCashPointItemSub& value) {
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
 }
 
@@ -753,7 +753,7 @@ void ReadZcSearchStoreInfoAckSub(ByteReader& reader, ZcSearchStoreInfoAckSub& va
   value.itemId = static_cast<std::uint32_t>(reader.U32());
   value.itemType = static_cast<std::uint8_t>(reader.U8());
   value.price = static_cast<std::uint32_t>(reader.U32());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   ReadEquipslotinfo(reader, value.slot);
   for (Itemoptions& element : value.option_data) {
     ReadItemoptions(reader, element);
@@ -769,7 +769,7 @@ void WriteZcSearchStoreInfoAckSub(ByteWriter& writer, const ZcSearchStoreInfoAck
   writer.U32(static_cast<std::uint32_t>(value.itemId));
   writer.U8(static_cast<std::uint8_t>(value.itemType));
   writer.U32(static_cast<std::uint32_t>(value.price));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   WriteEquipslotinfo(writer, value.slot);
   for (const Itemoptions& element : value.option_data) {
     WriteItemoptions(writer, element);
@@ -900,14 +900,14 @@ void WriteSkilldata(ByteWriter& writer, const Skilldata& value) {
 
 void ReadZcNpcMarketPurchaseResultSub(ByteReader& reader, ZcNpcMarketPurchaseResultSub& value) {
   value.ITID = static_cast<std::uint32_t>(reader.U32());
-  value.qty = static_cast<std::uint16_t>(reader.U16());
+  value.qty = static_cast<std::int32_t>(reader.I32());
   value.price = static_cast<std::uint32_t>(reader.U32());
 }
 
 void WriteZcNpcMarketPurchaseResultSub(ByteWriter& writer,
                                        const ZcNpcMarketPurchaseResultSub& value) {
   writer.U32(static_cast<std::uint32_t>(value.ITID));
-  writer.U16(static_cast<std::uint16_t>(value.qty));
+  writer.I32(static_cast<std::int32_t>(value.qty));
   writer.U32(static_cast<std::uint32_t>(value.price));
 }
 
@@ -1056,12 +1056,12 @@ void WriteGradeEnchantMaterial(ByteWriter& writer, const GradeEnchantMaterial& v
 }
 
 void ReadCzPurchaseItemFrommc(ByteReader& reader, CzPurchaseItemFrommc& value) {
-  value.count = static_cast<std::int16_t>(reader.I16());
+  value.count = static_cast<std::int32_t>(reader.I32());
   value.index = static_cast<std::int16_t>(reader.I16());
 }
 
 void WriteCzPurchaseItemFrommc(ByteWriter& writer, const CzPurchaseItemFrommc& value) {
-  writer.I16(static_cast<std::int16_t>(value.count));
+  writer.I32(static_cast<std::int32_t>(value.count));
   writer.I16(static_cast<std::int16_t>(value.index));
 }
 
@@ -1194,7 +1194,7 @@ void ReadMoonlightMarketEntry(ByteReader& reader, MoonlightMarketEntry& value) {
   value.store_id = static_cast<std::uint32_t>(reader.U32());
   value.owner_aid = static_cast<std::uint32_t>(reader.U32());
   value.itemId = static_cast<std::uint32_t>(reader.U32());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
   value.price = static_cast<std::uint32_t>(reader.U32());
   value.refine = static_cast<std::uint8_t>(reader.U8());
   value.grade = static_cast<std::uint8_t>(reader.U8());
@@ -1220,7 +1220,7 @@ void WriteMoonlightMarketEntry(ByteWriter& writer, const MoonlightMarketEntry& v
   writer.U32(static_cast<std::uint32_t>(value.store_id));
   writer.U32(static_cast<std::uint32_t>(value.owner_aid));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
   writer.U32(static_cast<std::uint32_t>(value.price));
   writer.U8(static_cast<std::uint8_t>(value.refine));
   writer.U8(static_cast<std::uint8_t>(value.grade));
@@ -1345,12 +1345,12 @@ void WriteZcFriendsListSub(ByteWriter& writer, const ZcFriendsListSub& value) {
 
 void ReadCzPcSellItemlistSub(ByteReader& reader, CzPcSellItemlistSub& value) {
   value.index = static_cast<std::uint16_t>(reader.U16());
-  value.amount = static_cast<std::uint16_t>(reader.U16());
+  value.amount = static_cast<std::int32_t>(reader.I32());
 }
 
 void WriteCzPcSellItemlistSub(ByteWriter& writer, const CzPcSellItemlistSub& value) {
   writer.U16(static_cast<std::uint16_t>(value.index));
-  writer.U16(static_cast<std::uint16_t>(value.amount));
+  writer.I32(static_cast<std::int32_t>(value.amount));
 }
 
 void ReadCzReqChangeMemberposSub(ByteReader& reader, CzReqChangeMemberposSub& value) {
@@ -1716,7 +1716,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcItemPickupAck& packet) {
     return false;
   }
   packet.Index = static_cast<std::uint16_t>(reader.U16());
-  packet.count = static_cast<std::uint16_t>(reader.U16());
+  packet.count = static_cast<std::int32_t>(reader.I32());
   packet.nameid = static_cast<std::uint32_t>(reader.U32());
   packet.IsIdentified = static_cast<std::uint8_t>(reader.U8());
   packet.IsDamaged = static_cast<std::uint8_t>(reader.U8());
@@ -1742,7 +1742,7 @@ std::vector<std::uint8_t> Encode(const ZcItemPickupAck& packet) {
   ByteWriter writer(out);
   writer.U16(ZcItemPickupAck::kOpcode);
   writer.U16(static_cast<std::uint16_t>(packet.Index));
-  writer.U16(static_cast<std::uint16_t>(packet.count));
+  writer.I32(static_cast<std::int32_t>(packet.count));
   writer.U32(static_cast<std::uint32_t>(packet.nameid));
   writer.U8(static_cast<std::uint8_t>(packet.IsIdentified));
   writer.U8(static_cast<std::uint8_t>(packet.IsDamaged));
@@ -1778,7 +1778,7 @@ bool Decode(std::span<const std::uint8_t> frame, PacketDropflooritem& packet) {
   packet.yPos = static_cast<std::int16_t>(reader.I16());
   packet.subX = static_cast<std::uint8_t>(reader.U8());
   packet.subY = static_cast<std::uint8_t>(reader.U8());
-  packet.count = static_cast<std::int16_t>(reader.I16());
+  packet.count = static_cast<std::int32_t>(reader.I32());
   packet.showdropeffect = static_cast<std::int8_t>(reader.I8());
   packet.dropeffectmode = static_cast<std::int16_t>(reader.I16());
   return reader.ok();
@@ -1797,7 +1797,7 @@ std::vector<std::uint8_t> Encode(const PacketDropflooritem& packet) {
   writer.I16(static_cast<std::int16_t>(packet.yPos));
   writer.U8(static_cast<std::uint8_t>(packet.subX));
   writer.U8(static_cast<std::uint8_t>(packet.subY));
-  writer.I16(static_cast<std::int16_t>(packet.count));
+  writer.I32(static_cast<std::int32_t>(packet.count));
   writer.I8(static_cast<std::int8_t>(packet.showdropeffect));
   writer.I16(static_cast<std::int16_t>(packet.dropeffectmode));
   return out;
@@ -3465,7 +3465,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcAckAddItemRodex& packet) {
   }
   packet.result = static_cast<std::int8_t>(reader.I8());
   packet.index = static_cast<std::int16_t>(reader.I16());
-  packet.count = static_cast<std::int16_t>(reader.I16());
+  packet.count = static_cast<std::int32_t>(reader.I32());
   packet.itemId = static_cast<std::uint32_t>(reader.U32());
   packet.type = static_cast<std::int8_t>(reader.I8());
   packet.IsIdentified = static_cast<std::int8_t>(reader.I8());
@@ -3489,7 +3489,7 @@ std::vector<std::uint8_t> Encode(const ZcAckAddItemRodex& packet) {
   writer.U16(ZcAckAddItemRodex::kOpcode);
   writer.I8(static_cast<std::int8_t>(packet.result));
   writer.I16(static_cast<std::int16_t>(packet.index));
-  writer.I16(static_cast<std::int16_t>(packet.count));
+  writer.I32(static_cast<std::int32_t>(packet.count));
   writer.U32(static_cast<std::uint32_t>(packet.itemId));
   writer.I8(static_cast<std::int8_t>(packet.type));
   writer.I8(static_cast<std::int8_t>(packet.IsIdentified));
@@ -3562,7 +3562,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcAckRemoveItemMail& packet) {
   }
   packet.result = static_cast<std::int8_t>(reader.I8());
   packet.index = static_cast<std::int16_t>(reader.I16());
-  packet.cnt = static_cast<std::uint16_t>(reader.U16());
+  packet.cnt = static_cast<std::int32_t>(reader.I32());
   packet.weight = static_cast<std::int16_t>(reader.I16());
   return reader.ok();
 }
@@ -3574,7 +3574,7 @@ std::vector<std::uint8_t> Encode(const ZcAckRemoveItemMail& packet) {
   writer.U16(ZcAckRemoveItemMail::kOpcode);
   writer.I8(static_cast<std::int8_t>(packet.result));
   writer.I16(static_cast<std::int16_t>(packet.index));
-  writer.U16(static_cast<std::uint16_t>(packet.cnt));
+  writer.I32(static_cast<std::int32_t>(packet.cnt));
   writer.I16(static_cast<std::int16_t>(packet.weight));
   return out;
 }
@@ -4515,7 +4515,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcItemEntry& packet) {
   packet.identify = static_cast<std::uint8_t>(reader.U8());
   packet.x = static_cast<std::uint16_t>(reader.U16());
   packet.y = static_cast<std::uint16_t>(reader.U16());
-  packet.amount = static_cast<std::uint16_t>(reader.U16());
+  packet.amount = static_cast<std::int32_t>(reader.I32());
   packet.subX = static_cast<std::uint8_t>(reader.U8());
   packet.subY = static_cast<std::uint8_t>(reader.U8());
   return reader.ok();
@@ -4531,7 +4531,7 @@ std::vector<std::uint8_t> Encode(const ZcItemEntry& packet) {
   writer.U8(static_cast<std::uint8_t>(packet.identify));
   writer.U16(static_cast<std::uint16_t>(packet.x));
   writer.U16(static_cast<std::uint16_t>(packet.y));
-  writer.U16(static_cast<std::uint16_t>(packet.amount));
+  writer.I32(static_cast<std::int32_t>(packet.amount));
   writer.U8(static_cast<std::uint8_t>(packet.subX));
   writer.U8(static_cast<std::uint8_t>(packet.subY));
   return out;
@@ -4780,7 +4780,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcUseItemAck& packet) {
   packet.index = static_cast<std::int16_t>(reader.I16());
   packet.itemId = static_cast<std::uint32_t>(reader.U32());
   packet.AID = static_cast<std::uint32_t>(reader.U32());
-  packet.amount = static_cast<std::int16_t>(reader.I16());
+  packet.amount = static_cast<std::int32_t>(reader.I32());
   packet.result = static_cast<std::uint8_t>(reader.U8());
   return reader.ok();
 }
@@ -4793,7 +4793,7 @@ std::vector<std::uint8_t> Encode(const ZcUseItemAck& packet) {
   writer.I16(static_cast<std::int16_t>(packet.index));
   writer.U32(static_cast<std::uint32_t>(packet.itemId));
   writer.U32(static_cast<std::uint32_t>(packet.AID));
-  writer.I16(static_cast<std::int16_t>(packet.amount));
+  writer.I32(static_cast<std::int32_t>(packet.amount));
   writer.U8(static_cast<std::uint8_t>(packet.result));
   return out;
 }
@@ -4962,7 +4962,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcUpdateItemFromBuyingStore& pa
     return false;
   }
   packet.itemId = static_cast<std::uint32_t>(reader.U32());
-  packet.amount = static_cast<std::uint16_t>(reader.U16());
+  packet.amount = static_cast<std::int32_t>(reader.I32());
   packet.zeny = static_cast<std::uint32_t>(reader.U32());
   packet.zenyLimit = static_cast<std::uint32_t>(reader.U32());
   packet.charId = static_cast<std::uint32_t>(reader.U32());
@@ -4976,7 +4976,7 @@ std::vector<std::uint8_t> Encode(const ZcUpdateItemFromBuyingStore& packet) {
   ByteWriter writer(out);
   writer.U16(ZcUpdateItemFromBuyingStore::kOpcode);
   writer.U32(static_cast<std::uint32_t>(packet.itemId));
-  writer.U16(static_cast<std::uint16_t>(packet.amount));
+  writer.I32(static_cast<std::int32_t>(packet.amount));
   writer.U32(static_cast<std::uint32_t>(packet.zeny));
   writer.U32(static_cast<std::uint32_t>(packet.zenyLimit));
   writer.U32(static_cast<std::uint32_t>(packet.charId));
@@ -6875,7 +6875,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcAckMergeItem& packet) {
     return false;
   }
   packet.index = static_cast<std::int16_t>(reader.I16());
-  packet.amount = static_cast<std::int16_t>(reader.I16());
+  packet.amount = static_cast<std::int32_t>(reader.I32());
   packet.reason = static_cast<std::uint8_t>(reader.U8());
   return reader.ok();
 }
@@ -6886,7 +6886,7 @@ std::vector<std::uint8_t> Encode(const ZcAckMergeItem& packet) {
   ByteWriter writer(out);
   writer.U16(ZcAckMergeItem::kOpcode);
   writer.I16(static_cast<std::int16_t>(packet.index));
-  writer.I16(static_cast<std::int16_t>(packet.amount));
+  writer.I32(static_cast<std::int32_t>(packet.amount));
   writer.U8(static_cast<std::uint8_t>(packet.reason));
   return out;
 }
@@ -13540,7 +13540,7 @@ bool Decode(std::span<const std::uint8_t> frame, CzMoonlightCardAlbumCmd& packet
   reader.Skip(2);
   packet.cmd = static_cast<std::uint8_t>(reader.U8());
   packet.arg = static_cast<std::uint32_t>(reader.U32());
-  packet.amount = static_cast<std::uint16_t>(reader.U16());
+  packet.amount = static_cast<std::int32_t>(reader.I32());
   return reader.ok();
 }
 
@@ -13553,7 +13553,7 @@ std::vector<std::uint8_t> Encode(const CzMoonlightCardAlbumCmd& packet) {
   writer.U16(0);
   writer.U8(static_cast<std::uint8_t>(packet.cmd));
   writer.U32(static_cast<std::uint32_t>(packet.arg));
-  writer.U16(static_cast<std::uint16_t>(packet.amount));
+  writer.I32(static_cast<std::int32_t>(packet.amount));
   if (writer.size() > kMaxFrameSize ||
       !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
     return {};
@@ -13610,58 +13610,6 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightStatusList& packet) {
   writer.U32(static_cast<std::uint32_t>(packet.gid));
   writer.U8(static_cast<std::uint8_t>(packet.status));
   writer.U8(static_cast<std::uint8_t>(packet.count));
-  if (writer.size() > kMaxFrameSize ||
-      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
-    return {};
-  }
-  return out;
-}
-
-bool Decode(std::span<const std::uint8_t> frame, CzMoonlightReqLooks& packet) {
-  if (frame.size() != CzMoonlightReqLooks::kWireSize) {
-    return false;
-  }
-  ByteReader reader(frame);
-  if (reader.U16() != CzMoonlightReqLooks::kOpcode) {
-    return false;
-  }
-  packet.packetLength = static_cast<std::int16_t>(reader.I16());
-  packet.what = static_cast<std::uint8_t>(reader.U8());
-  return reader.ok();
-}
-
-std::vector<std::uint8_t> Encode(const CzMoonlightReqLooks& packet) {
-  std::vector<std::uint8_t> out;
-  out.reserve(CzMoonlightReqLooks::kWireSize);
-  ByteWriter writer(out);
-  writer.U16(CzMoonlightReqLooks::kOpcode);
-  writer.I16(static_cast<std::int16_t>(packet.packetLength));
-  writer.U8(static_cast<std::uint8_t>(packet.what));
-  return out;
-}
-
-bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightLooks& packet) {
-  if (frame.size() < ZcMoonlightLooks::kWireSize) {
-    return false;
-  }
-  ByteReader reader(frame);
-  if (reader.U16() != ZcMoonlightLooks::kOpcode) {
-    return false;
-  }
-  // La longueur est déjà connue : c'est celle de la trame.
-  reader.Skip(2);
-  packet.count = static_cast<std::uint16_t>(reader.U16());
-  return reader.ok();
-}
-
-std::vector<std::uint8_t> Encode(const ZcMoonlightLooks& packet) {
-  std::vector<std::uint8_t> out;
-  out.reserve(ZcMoonlightLooks::kWireSize);
-  ByteWriter writer(out);
-  writer.U16(ZcMoonlightLooks::kOpcode);
-  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
-  writer.U16(0);
-  writer.U16(static_cast<std::uint16_t>(packet.count));
   if (writer.size() > kMaxFrameSize ||
       !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
     return {};
@@ -16193,7 +16141,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcItemThrowAck& packet) {
     return false;
   }
   packet.index = static_cast<std::uint16_t>(reader.U16());
-  packet.count = static_cast<std::uint16_t>(reader.U16());
+  packet.count = static_cast<std::int32_t>(reader.I32());
   return reader.ok();
 }
 
@@ -16203,7 +16151,7 @@ std::vector<std::uint8_t> Encode(const ZcItemThrowAck& packet) {
   ByteWriter writer(out);
   writer.U16(ZcItemThrowAck::kOpcode);
   writer.U16(static_cast<std::uint16_t>(packet.index));
-  writer.U16(static_cast<std::uint16_t>(packet.count));
+  writer.I32(static_cast<std::int32_t>(packet.count));
   return out;
 }
 
@@ -16217,7 +16165,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcDeleteItemFromBody& packet) {
   }
   packet.deleteType = static_cast<std::int16_t>(reader.I16());
   packet.index = static_cast<std::uint16_t>(reader.U16());
-  packet.count = static_cast<std::int16_t>(reader.I16());
+  packet.count = static_cast<std::int32_t>(reader.I32());
   return reader.ok();
 }
 
@@ -16228,7 +16176,7 @@ std::vector<std::uint8_t> Encode(const ZcDeleteItemFromBody& packet) {
   writer.U16(ZcDeleteItemFromBody::kOpcode);
   writer.I16(static_cast<std::int16_t>(packet.deleteType));
   writer.U16(static_cast<std::uint16_t>(packet.index));
-  writer.I16(static_cast<std::int16_t>(packet.count));
+  writer.I32(static_cast<std::int32_t>(packet.count));
   return out;
 }
 
@@ -17189,7 +17137,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcPcPurchaseResultFrommc& packe
     return false;
   }
   packet.index = static_cast<std::uint16_t>(reader.U16());
-  packet.amount = static_cast<std::uint16_t>(reader.U16());
+  packet.amount = static_cast<std::int32_t>(reader.I32());
   packet.result = static_cast<std::uint8_t>(reader.U8());
   return reader.ok();
 }
@@ -17200,7 +17148,7 @@ std::vector<std::uint8_t> Encode(const ZcPcPurchaseResultFrommc& packet) {
   ByteWriter writer(out);
   writer.U16(ZcPcPurchaseResultFrommc::kOpcode);
   writer.U16(static_cast<std::uint16_t>(packet.index));
-  writer.U16(static_cast<std::uint16_t>(packet.amount));
+  writer.I32(static_cast<std::int32_t>(packet.amount));
   writer.U8(static_cast<std::uint8_t>(packet.result));
   return out;
 }
@@ -17390,7 +17338,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcDeleteitemFromMcstore& packet
     return false;
   }
   packet.index = static_cast<std::uint16_t>(reader.U16());
-  packet.amount = static_cast<std::uint16_t>(reader.U16());
+  packet.amount = static_cast<std::int32_t>(reader.I32());
   packet.buyerCID = static_cast<std::uint32_t>(reader.U32());
   packet.date = static_cast<std::uint32_t>(reader.U32());
   packet.zeny = static_cast<std::int32_t>(reader.I32());
@@ -17403,7 +17351,7 @@ std::vector<std::uint8_t> Encode(const ZcDeleteitemFromMcstore& packet) {
   ByteWriter writer(out);
   writer.U16(ZcDeleteitemFromMcstore::kOpcode);
   writer.U16(static_cast<std::uint16_t>(packet.index));
-  writer.U16(static_cast<std::uint16_t>(packet.amount));
+  writer.I32(static_cast<std::int32_t>(packet.amount));
   writer.U32(static_cast<std::uint32_t>(packet.buyerCID));
   writer.U32(static_cast<std::uint32_t>(packet.date));
   writer.I32(static_cast<std::int32_t>(packet.zeny));

@@ -72,8 +72,7 @@ void BuyingStore::TellOpened(std::uint32_t owner_account_id, std::int64_t zeny_l
 void BuyingStore::TellPurchase(const BuyingStorePurchase& purchase, std::int64_t zeny_limit_left) {
   const auto line = std::ranges::find(lines_, purchase.item_id, &BuyingStoreLine::item_id);
   if (line != lines_.end()) {
-    line->wanted =
-        static_cast<std::uint16_t>(line->wanted - std::min(line->wanted, purchase.amount));
+    line->wanted -= std::min(line->wanted, std::max(purchase.amount, 0));
   }
   zeny_limit_ = zeny_limit_left;
   journal_.push_back(purchase);
@@ -153,7 +152,7 @@ bool BuyingStore::TellSaleRequested(std::span<const BuyingStoreSaleLine> lines) 
   return true;
 }
 
-void BuyingStore::TellSold(std::uint16_t client_slot, std::uint16_t amount,
+void BuyingStore::TellSold(std::uint16_t client_slot, std::int32_t amount,
                            std::uint32_t unit_price) {
   BuyingStoreSale sale;
   sale.client_slot = client_slot;
@@ -171,7 +170,7 @@ void BuyingStore::TellSold(std::uint16_t client_slot, std::uint16_t amount,
   if (visiting_ && sale.item_id != 0) {
     const auto line = std::ranges::find(visited_.lines, sale.item_id, &BuyingStoreLine::item_id);
     if (line != visited_.lines.end()) {
-      line->wanted = static_cast<std::uint16_t>(line->wanted - std::min(line->wanted, amount));
+      line->wanted -= std::min(line->wanted, std::max(amount, 0));
     }
     visited_.zeny_limit = std::max<std::int64_t>(visited_.zeny_limit - sale.zeny, 0);
   }

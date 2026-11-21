@@ -355,8 +355,9 @@ int BuyingStoreAddable(std::span<const BuyingStoreWantedView> wanted,
       slot_in_sale += sold.amount;
     }
   }
-  const int addable = std::min({line->wanted - item_in_sale, offer.owned - slot_in_sale,
-                                kBuyingStoreMostSellAmount - slot_in_sale});
+  // ⚠ LA PILE TENUE BORNE DÉJÀ LA LIGNE : elle ne dépasse jamais la plus
+  // grande pile du serveur.
+  const int addable = std::min(line->wanted - item_in_sale, offer.owned - slot_in_sale);
   return std::max(addable, 0);
 }
 

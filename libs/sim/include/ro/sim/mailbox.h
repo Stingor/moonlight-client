@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "ro/sim/inventory.h"
+#include "ro/sim/session_settings.h"
 
 namespace ro::sim {
 
@@ -62,9 +63,11 @@ inline constexpr std::size_t kMailMostNameBytes = 23;
 // à `MAX_ZENY_AMOUNT`, un `int32`. ⚠ CE N'EST PAS le plafond de la poche
 // (`SessionSettings::zeny_max`), qui peut être plus haut.
 inline constexpr std::int64_t kMailMostZeny = 2147483647;
-// La plus grande quantité d'un ajout : la plus grande pile du serveur
-// (`MAX_AMOUNT`). Le champ du fil, lui, tient seize bits non signés.
-inline constexpr std::int32_t kMailMostAttachAmount = 30000;
+// La plus grande quantité d'un ajout tant que le serveur n'a pas dit sa plus
+// grande pile : `MAX_AMOUNT` d'un rAthena d'usine. Le serveur annonce la sienne
+// par `SessionSettings::item_amount_max`, que `Mailbox::SetMostAttachAmount`
+// reçoit.
+inline constexpr std::int32_t kMailMostAttachAmount = SessionSettings::kDefaultItemAmountMax;
 // La première case du sac vue du client. ⚠ LA CASE ZÉRO EST LE CHEMIN DU ZENY
 // côté serveur : un ajout qui la viserait joindrait de l'argent.
 inline constexpr std::uint16_t kMailFirstBagSlot = 2;
@@ -189,7 +192,7 @@ struct MailAttachment {
 // Un ajout parti et pas encore accusé.
 struct MailPendingAttach {
   InventoryItem item;
-  std::int16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t sent_ms = 0;
 };
 
@@ -459,12 +462,18 @@ class Mailbox {
   // l'accusé, ou le silence, du précédent.
   [[nodiscard]] MailAttachFault CheckAttach(const InventoryItem& bag_item,
                                             std::int32_t amount) const noexcept;
-  void NoteAttachSent(const InventoryItem& bag_item, std::int16_t amount, std::uint32_t now_ms);
+  void NoteAttachSent(const InventoryItem& bag_item, std::int32_t amount, std::uint32_t now_ms);
   // L'accusé d'un ajout. `count` est la quantité AJOUTÉE par ce geste : le
   // serveur cumule sur une case déjà jointe. Un échec répond à l'ajout en
   // route.
-  void TellAttachResult(std::uint8_t code, const InventoryItem& item, std::int16_t count,
+  void TellAttachResult(std::uint8_t code, const InventoryItem& item, std::int32_t count,
                         std::int32_t weight);
+
+  // LA PLUS GRANDE PILE DU SERVEUR (`SessionSettings::item_amount_max`), qui
+  // borne un ajout. ⚠ À REPOSER AVANT CHAQUE JUGEMENT : le serveur peut la
+  // redire en cours de session. `kMailMostAttachAmount` tant que personne ne
+  // l'a posée.
+  void SetMostAttachAmount(std::int32_t most) noexcept { most_attach_amount_ = most; }
   // Un retrait est-il permis ? Au plus ce qui est joint, brouillon utilisable,
   // aucun envoi en vol.
   [[nodiscard]] bool CanDetach(std::uint16_t client_slot, std::int32_t amount) const noexcept;
@@ -555,6 +564,7 @@ class Mailbox {
 
   std::vector<MailNews> news_;
   std::uint32_t news_seq_ = 0;
+  std::int32_t most_attach_amount_ = kMailMostAttachAmount;
 };
 
 }  // namespace ro::sim

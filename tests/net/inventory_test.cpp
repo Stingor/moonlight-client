@@ -78,13 +78,13 @@ constexpr std::uint8_t kCart = 1;
 // la guilde. Seul le nom les distingue, et il vient du serveur.
 constexpr std::uint8_t kStorage = 2;
 
-// Une entrée ORDINAIRE, 34 octets.
-void PutNormal(Wire& wire, std::uint16_t slot, std::uint32_t item_id, std::int16_t amount,
+// Une entrée ORDINAIRE, 36 octets : la quantité sur quatre octets.
+void PutNormal(Wire& wire, std::uint16_t slot, std::uint32_t item_id, std::int32_t amount,
                std::uint8_t flags) {
   wire.U16(slot);
   wire.U32(item_id);
   wire.U8(0);  // type : soin
-  wire.U16(static_cast<std::uint16_t>(amount));
+  wire.U32(static_cast<std::uint32_t>(amount));
   wire.U32(0);     // emplacement possible
   wire.Zeros(16);  // quatre cartes
   wire.U32(0);     // fin de location
@@ -150,7 +150,7 @@ void PutEquip(Wire& wire, const EquipWire& what) {
 // ordinaire identifié dans une case, et la liste passe. C'est le point de
 // départ de tout ce qui éprouve un ramassage, et il se refaisait à l'identique
 // dans chaque cas.
-void GiveBagOneStack(World& world, std::uint16_t slot, std::uint32_t item_id, std::int16_t amount) {
+void GiveBagOneStack(World& world, std::uint16_t slot, std::uint32_t item_id, std::int32_t amount) {
   REQUIRE(ApplyInventoryFrame(FrameOf(InventoryStart(kInventory, "")), world, kNowMs) ==
           FrameOutcome::kApplied);
   Wire normal;
@@ -525,13 +525,13 @@ namespace {
 }
 
 [[nodiscard]] std::vector<std::uint8_t> UseAck(std::uint16_t slot, std::uint32_t item_id,
-                                               std::int16_t remaining, std::uint8_t result) {
+                                               std::int32_t remaining, std::uint8_t result) {
   Wire wire;
   wire.U16(ro::proto::ZcUseItemAck::kOpcode);
   wire.U16(slot);
   wire.U32(item_id);
   wire.U32(0);  // l'identifiant du joueur, que nous ne lisons pas
-  wire.U16(static_cast<std::uint16_t>(remaining));
+  wire.U32(static_cast<std::uint32_t>(remaining));
   wire.U8(result);
   return wire.take();
 }

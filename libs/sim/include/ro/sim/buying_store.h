@@ -36,11 +36,6 @@ inline constexpr std::size_t kBuyingStoreMostSlots = 5;
 // refusé.
 inline constexpr std::uint32_t kBuyingStoreMostPrice = 99'990'000;
 
-// Ce que le joueur peut POSSÉDER d'un objet voulu, une fois tout acheté :
-// BUYINGSTORE_MAX_AMOUNT (`buyingstore_create`). La possession se lit dans LA
-// PREMIÈRE PILE de l'objet, comme le serveur la cherche.
-inline constexpr std::uint32_t kBuyingStoreMostOwned = 9'999;
-
 // La plus haute limite de dépense d'une boutique d'achat : un `int32` sur le
 // fil. ⚠ CE N'EST PAS le plafond de la poche (`SessionSettings::zeny_max`),
 // qui peut être plus haut.
@@ -80,7 +75,7 @@ struct BuyingStoreLine {
   std::uint8_t item_type = 0;
   // Combien l'acheteur en veut ENCORE. ⚠ ZÉRO EST UNE LIGNE PLEINE, et le
   // serveur la liste quand même : elle reste, et plus personne ne peut y vendre.
-  std::uint16_t wanted = 0;
+  std::int32_t wanted = 0;
   std::uint32_t price = 0;
 };
 
@@ -95,7 +90,7 @@ struct BuyingStoreWish {
 // Un achat conclu par MON échoppe.
 struct BuyingStorePurchase {
   std::uint32_t item_id = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   // Ce que la ligne a coûté, en tout.
   std::int64_t zeny = 0;
   // Le PERSONNAGE qui m'a vendu — pas son compte.
@@ -109,7 +104,7 @@ struct BuyingStoreSaleLine {
   // La case du sac, vue du client.
   std::uint16_t client_slot = 0;
   std::uint32_t item_id = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
 };
 
 // Une ligne vendue, confirmée par le serveur.
@@ -118,7 +113,7 @@ struct BuyingStoreSale {
   // Retrouvé dans la demande partie : le serveur ne le répète pas. Zéro si la
   // confirmation ne correspond à aucune ligne demandée.
   std::uint32_t item_id = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t unit_price = 0;
   std::int64_t zeny = 0;
 };
@@ -257,7 +252,7 @@ class BuyingStore {
   // ⚠ LA VENTE EST ATOMIQUE : le serveur valide TOUTES les lignes avant d'en
   // traiter une. Une ligne confirmée annonce donc les autres, et l'attente se
   // lève à la dernière.
-  void TellSold(std::uint16_t client_slot, std::uint16_t amount, std::uint32_t unit_price);
+  void TellSold(std::uint16_t client_slot, std::int32_t amount, std::uint32_t unit_price);
   [[nodiscard]] std::span<const BuyingStoreSale> sales() const noexcept { return sales_; }
   [[nodiscard]] std::int64_t earned_zeny() const noexcept { return earned_zeny_; }
   [[nodiscard]] std::uint32_t sale_seq() const noexcept { return sale_seq_; }

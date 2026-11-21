@@ -63,7 +63,10 @@ class SavedCartBook {
   // Une ligne sans objet ou sans quantité se saute, et deux lignes du même
   // objet n'en font qu'une. Le nom perd ses blancs de tête et de queue, et se
   // coupe à la taille de la saisie sans couper un caractère UTF-8 en deux.
-  SavedCartRefusal Save(std::string_view name, std::span<const SavedCartLine> lines);
+  // Chaque quantité se borne à `most_amount`, la plus grande pile du serveur
+  // (`SessionSettings::item_amount_max`).
+  SavedCartRefusal Save(std::string_view name, std::span<const SavedCartLine> lines,
+                        std::int64_t most_amount);
   SavedCartRefusal Rename(std::size_t index, std::string_view name);
   SavedCartRefusal Remove(std::size_t index);
 
@@ -80,7 +83,8 @@ class SavedCartBook {
 [[nodiscard]] std::string TidySavedCartName(std::string_view typed);
 
 // Les lignes telles que le carnet les range : sans ligne vide, une par objet,
-// chaque quantité bornée à une pile.
-[[nodiscard]] std::vector<SavedCartLine> TidySavedCartLines(std::span<const SavedCartLine> lines);
+// chaque quantité bornée à `most_amount`.
+[[nodiscard]] std::vector<SavedCartLine> TidySavedCartLines(std::span<const SavedCartLine> lines,
+                                                            std::int64_t most_amount);
 
 }  // namespace ro::sim

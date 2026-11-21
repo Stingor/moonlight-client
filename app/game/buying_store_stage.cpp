@@ -138,10 +138,11 @@ void BuyingStoreStage::FollowSetup(ro::ui::BuyingStoreSetupState& state,
   const ro::sim::PlayerStatus& status = context.world.player_status();
   for (const ro::sim::BuyingStoreDraftProblem& problem : ro::sim::CheckBuyingStoreDraft(
            wire, state.zeny_limit, wishes, store_.slots(), context.world.inventory().items(),
-           KnownZeny(status), BuyingStoreFactsOf(wishes, context.item_properties),
-           CarriedOf(status))) {
+           KnownZeny(status), context.world.session().item_amount_max,
+           BuyingStoreFactsOf(wishes, context.item_properties), CarriedOf(status))) {
     if (ro::sim::BlocksOpening(problem.fault)) {
-      Say(context, DraftFaultText(problem.fault), kBuyingStoreFailedColor);
+      Say(context, DraftFaultText(problem.fault, context.world.session().item_amount_max),
+          kBuyingStoreFailedColor);
       return;
     }
   }
@@ -311,7 +312,7 @@ void BuyingStoreStage::ComposeSetup(const ro::ui::BuyingStoreSetupState& state,
   setup_title_ = PrintedWord(context.words, TradeWord::kBuyingStoreTitle, 0);
   setup_view_.window_title = setup_title_;
   setup_view_.slots = store_.slots();
-  setup_view_.most_amount = static_cast<int>(ro::sim::kBuyingStoreMostOwned);
+  setup_view_.most_amount = world.session().item_amount_max;
 
   const std::vector<BuyingStoreDraftCandidate> candidates =
       BuyingStoreDraftCandidates(bag, context.item_properties);
@@ -350,8 +351,9 @@ void BuyingStoreStage::ComposeSetup(const ro::ui::BuyingStoreSetupState& state,
   note_texts_.assign(state.lines.size(), std::string());
   for (const ro::sim::BuyingStoreDraftProblem& problem : ro::sim::CheckBuyingStoreDraft(
            wire, state.zeny_limit, wishes, store_.slots(), bag, KnownZeny(status),
-           BuyingStoreFactsOf(wishes, context.item_properties), CarriedOf(status))) {
-    const std::string text = DraftFaultText(problem.fault);
+           world.session().item_amount_max, BuyingStoreFactsOf(wishes, context.item_properties),
+           CarriedOf(status))) {
+    const std::string text = DraftFaultText(problem.fault, world.session().item_amount_max);
     std::vector<std::string>& into =
         ro::sim::BlocksOpening(problem.fault) ? blocker_texts_ : warning_texts_;
     if (std::ranges::find(into, text) == into.end()) {

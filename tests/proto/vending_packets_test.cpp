@@ -22,14 +22,15 @@ TEST_CASE("Échoppe : l'ouverture porte titre, octet d'ouverture et lignes", "[p
   VendingOpenRequest request;
   request.title_wire = "Ab";
   request.open = true;
-  request.lines = {VendingOpenLine{.cart_slot = 5, .amount = 3, .price_zeny = 0x01020304}};
+  request.lines = {VendingOpenLine{.cart_slot = 5, .amount = 99'999, .price_zeny = 0x01020304}};
   const auto frame = Encode(request);
   REQUIRE(frame.has_value());
 
-  std::vector<std::uint8_t> expected = {0xB2, 0x01, 93, 0x00, 'A', 'b'};
+  std::vector<std::uint8_t> expected = {0xB2, 0x01, 95, 0x00, 'A', 'b'};
   expected.resize(4 + VendingOpenRequest::kTitleBytes, 0);
   expected.push_back(0x01);
-  expected.insert(expected.end(), {0x05, 0x00, 0x03, 0x00, 0x04, 0x03, 0x02, 0x01});
+  // La quantité sur quatre octets, petit-boutiste : 99 999.
+  expected.insert(expected.end(), {0x05, 0x00, 0x9F, 0x86, 0x01, 0x00, 0x04, 0x03, 0x02, 0x01});
   CHECK(*frame == expected);
 }
 

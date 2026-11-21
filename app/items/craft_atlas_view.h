@@ -65,9 +65,10 @@ class CraftAtlasView {
   void NoteLinkFacts(ro::ui::ItemLinkFacts facts) noexcept { view_.link_facts = facts; }
   // Le droit du staff, pour la ligne « fabrications », et ce qui borne ses
   // demandes : l'empilement de chaque ingrédient de la fiche et les cases libres
-  // du sac — vides quand on ne les sait pas. Même règle : après `Refresh`.
+  // du sac — vides quand on ne les sait pas —, et la plus grande pile du
+  // serveur. Même règle : après `Refresh`.
   void NoteStaff(bool staff_tools, const ro::vfs::ItemStacking& stacking,
-                 std::optional<int> free_bag_slots);
+                 std::optional<int> free_bag_slots, int most_amount);
 
   // Les items dont la fenêtre a dessiné une ligne : leurs icônes se chargent.
   void NoteDrawn(std::span<const std::uint32_t> item_ids);

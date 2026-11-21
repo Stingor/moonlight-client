@@ -22,12 +22,13 @@ using ro::test_support::PutU32;
 
 namespace {
 
-// « Tu as vendu » : case du sac, quantité, prix unitaire — dix octets.
-ro::net::Frame SoldFrame(std::uint16_t client_slot, std::uint16_t amount, std::uint32_t price) {
+// « Tu as vendu » : case du sac, quantité sur quatre octets, prix unitaire —
+// douze octets.
+ro::net::Frame SoldFrame(std::uint16_t client_slot, std::int32_t amount, std::uint32_t price) {
   std::vector<std::uint8_t> bytes;
   PutU16(bytes, 0x081C);
   PutU16(bytes, client_slot);
-  PutU16(bytes, amount);
+  PutU32(bytes, static_cast<std::uint32_t>(amount));
   PutU32(bytes, price);
   return ro::net::Frame{.opcode = 0x081C, .bytes = std::move(bytes)};
 }

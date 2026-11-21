@@ -72,7 +72,7 @@ void Game::AdvanceCraftAtlas(std::uint32_t now_ms) {
                                           .can_share = windows_.chat->main.open});
   craft_atlas_->NoteLinkFacts(ItemLinkFactsNow());
   craft_atlas_->NoteStaff(Rights().staff_tools, pieces_.item_properties->stacking(),
-                          StaffFreeBagSlots(world_.inventory()));
+                          StaffFreeBagSlots(world_.inventory()), world_.session().item_amount_max);
   window.view = &craft_atlas_->view();
 }
 

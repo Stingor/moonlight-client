@@ -89,7 +89,7 @@ core::Result<BuyingStoreItemSold> DecodeBuyingStoreItemSold(std::span<const std:
   }
   BuyingStoreItemSold packet;
   packet.client_slot = reader->U16();
-  packet.amount = reader->U16();
+  packet.amount = reader->I32();
   packet.unit_price = reader->U32();
   return packet;
 }
@@ -120,7 +120,7 @@ core::Result<std::vector<std::uint8_t>> Encode(const BuyingStoreOpenRequest& req
   writer.FixedString(request.title_on_wire, BuyingStoreOpenRequest::kTitleSize);
   for (const BuyingStoreOpenLine& line : request.lines) {
     writer.U32(line.item_id);
-    writer.U16(line.amount);
+    writer.I32(line.amount);
     writer.U32(line.price);
   }
   return frame;
@@ -166,7 +166,7 @@ core::Result<std::vector<std::uint8_t>> Encode(const BuyingStoreTradeRequest& re
   for (const BuyingStoreTradeLine& line : request.lines) {
     writer.U16(line.client_slot);
     writer.U32(line.item_id);
-    writer.U16(line.amount);
+    writer.I32(line.amount);
   }
   return frame;
 }

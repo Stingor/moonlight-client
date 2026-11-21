@@ -226,8 +226,10 @@ struct CurrencyPool {
     if (!TypeStacks(item.type) && cart[line].amount > 1) {
       return Refuse(BarterCartRefusal::kGearOneAtATime, line, item.item_id);
     }
-    if (cart[line].amount > kBarterMostPerLine) {
-      return Refuse(BarterCartRefusal::kOverLineLimit, line, item.item_id);
+    if (cart[line].amount > barter.most_per_line()) {
+      BarterCartCheck refused = Refuse(BarterCartRefusal::kOverLineLimit, line, item.item_id);
+      refused.most_per_line = barter.most_per_line();
+      return refused;
     }
     if (!item.unlimited() && cart[line].amount > item.stock) {
       return Refuse(BarterCartRefusal::kOutOfStock, line, item.item_id);
@@ -256,8 +258,10 @@ struct CurrencyPool {
       ++slots_needed;
       last_new_line = line;
     } else if (std::uint64_t{cart[line].amount} + static_cast<std::uint64_t>(stack->amount) >
-               kBarterMostPerLine) {
-      return Refuse(BarterCartRefusal::kStackOverLimit, line, item.item_id);
+               barter.most_per_line()) {
+      BarterCartCheck refused = Refuse(BarterCartRefusal::kStackOverLimit, line, item.item_id);
+      refused.most_per_line = barter.most_per_line();
+      return refused;
     }
   }
   const int capacity = inventory.capacity();

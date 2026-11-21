@@ -159,7 +159,7 @@ TEST_CASE("Boutique PNJ : le market, son résultat et son stock", "[net][npc_sho
   PutU16(result, 0);
   PutU16(result, 0);
   PutU32(result, 501);
-  PutU16(result, 4);
+  PutU32(result, 4);
   PutU32(result, 40);
   REQUIRE(ApplyNpcShopFrame(Sealed(0x0B4E, result), shop) == FrameOutcome::kApplied);
   CHECK(shop.buy_offers()[0].stock == 5);
@@ -222,19 +222,21 @@ TEST_CASE("Boutique PNJ : l'achat désarmé part derrière son choix, la vente a
   CHECK(ReadU32(choice, 2) == kShopNpc);
   CHECK(choice[6] == 0);
 
-  // La liste arme : l'achat part seul.
+  // La liste arme : l'achat part seul. La pile du serveur Moonlight : une ligne
+  // y va au-delà de seize bits, sa quantité sur quatre octets.
   REQUIRE(ApplyNpcShopFrame(BuyListFrame(), shop) == FrameOutcome::kApplied);
-  const std::array<NpcShopBuyLine, 2> cart = {NpcShopBuyLine{.item_id = 501, .amount = 3},
+  shop.SetMostPerStack(99'999);
+  const std::array<NpcShopBuyLine, 2> cart = {NpcShopBuyLine{.item_id = 501, .amount = 99'999},
                                               NpcShopBuyLine{.item_id = 2301, .amount = 1}};
   REQUIRE(ro::net::BuyFromNpcShop(link, shop, cart).has_value());
-  const std::vector<std::uint8_t> buy = server.Receive(4 + 2 * 6);
-  REQUIRE(buy.size() == 16);
+  const std::vector<std::uint8_t> buy = server.Receive(4 + 2 * 8);
+  REQUIRE(buy.size() == 20);
   CHECK(ReadU16(buy, 0) == 0x00C8);
-  CHECK(ReadU16(buy, 2) == 16);
-  CHECK(ReadU16(buy, 4) == 3);
-  CHECK(ReadU32(buy, 6) == 501);
-  CHECK(ReadU16(buy, 10) == 1);
-  CHECK(ReadU32(buy, 12) == 2301);
+  CHECK(ReadU16(buy, 2) == 20);
+  CHECK(ReadU32(buy, 4) == 99'999);
+  CHECK(ReadU32(buy, 8) == 501);
+  CHECK(ReadU32(buy, 12) == 1);
+  CHECK(ReadU32(buy, 16) == 2301);
 
   // Une seconde avant le résultat est refusée.
   CHECK_FALSE(ro::net::BuyFromNpcShop(link, shop, cart).has_value());
@@ -245,18 +247,23 @@ TEST_CASE("Boutique PNJ : l'achat désarmé part derrière son choix, la vente a
   shop.NoteDealSent();
   REQUIRE(ApplyNpcShopFrame(PurchaseResultFrame(0), shop) == FrameOutcome::kApplied);
   CHECK_FALSE(shop.armed());
-  const std::array<NpcShopSellLine, 1> sale = {NpcShopSellLine{.client_slot = 4, .amount = 2}};
+  const std::array<NpcShopSellLine, 1> sale = {NpcShopSellLine{.client_slot = 4, .amount = 99'999}};
   REQUIRE(ro::net::SellToNpcShop(link, shop, sale).has_value());
   const std::vector<std::uint8_t> rearm = server.Receive(7);
   REQUIRE(rearm.size() == 7);
   CHECK(ReadU16(rearm, 0) == 0x00C5);
   CHECK(rearm[6] == 1);
-  const std::vector<std::uint8_t> sell = server.Receive(8);
-  REQUIRE(sell.size() == 8);
+  const std::vector<std::uint8_t> sell = server.Receive(10);
+  REQUIRE(sell.size() == 10);
   CHECK(ReadU16(sell, 0) == 0x00C9);
-  CHECK(ReadU16(sell, 2) == 8);
+  CHECK(ReadU16(sell, 2) == 10);
   CHECK(ReadU16(sell, 4) == 4);
-  CHECK(ReadU16(sell, 6) == 2);
+  CHECK(ReadU32(sell, 6) == 99'999);
+  // Au-delà de la pile du serveur, rien ne part.
+  REQUIRE(ApplyNpcShopFrame(PurchaseResultFrame(0), shop) == FrameOutcome::kApplied);
+  const std::array<NpcShopSellLine, 1> beyond = {
+      NpcShopSellLine{.client_slot = 4, .amount = 100'000}};
+  CHECK_FALSE(ro::net::SellToNpcShop(link, shop, beyond).has_value());
 }
 
 TEST_CASE("Boutique PNJ : servie, une boutique de script refuse sans émettre", "[net][npc_shop]") {

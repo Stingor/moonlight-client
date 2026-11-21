@@ -3073,8 +3073,8 @@ tr: This profile is active in no context: it does not act.
 fr: Ce profil n'existe plus.
 tr: This profile no longer exists.
 
-fr: Ce qu'on a, plus ce qu'on veut, dépasserait 9,999 exemplaires.
-tr: What you own plus what you want would exceed 9,999 copies.
+fr: Ce qu'on a, plus ce qu'on veut, dépasserait %lld exemplaires.
+tr: What you own plus what you want would exceed %lld copies.
 
 fr: Ce que la cible attaque
 tr: What the target attacks

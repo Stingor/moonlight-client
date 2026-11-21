@@ -29,9 +29,6 @@ namespace ro::ui {
 
 inline constexpr const char* kBuyingStoreSellWindowName = "###buying_store_sell";
 
-// Ce qu'une ligne de vente porte au plus d'un coup.
-inline constexpr int kBuyingStoreMostSellAmount = 30'000;
-
 struct BuyingStoreWantedView {
   TradeItemView item;
   int wanted = 0;

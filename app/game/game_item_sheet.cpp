@@ -63,7 +63,7 @@ void Game::DecorateItemSheet(DescriptionView& sheet, std::uint32_t item_id) {
   }
   // LA LIGNE « @item », pour le staff seulement.
   sheet.NoteStaff(Rights().staff_tools, pieces_.item_properties->IsStackable(item_id),
-                  StaffFreeBagSlots(world_.inventory()));
+                  StaffFreeBagSlots(world_.inventory()), world_.session().item_amount_max);
 }
 
 void Game::AdvanceHoveredDollEffect(std::uint32_t now_ms) {

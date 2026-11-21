@@ -41,7 +41,7 @@ constexpr std::array<std::uint16_t, 475> kOffsets = {{
 }};
 
 // Triée par opcode : la recherche est dichotomique.
-constexpr std::array<Entry, 452> kParsed = {{
+constexpr std::array<Entry, 449> kParsed = {{
     Entry{0x0072, "clif_parse_UseSkillToId", 0, 3},
     Entry{0x007d, "clif_parse_LoadEndAck", 3, 0},
     Entry{0x007e, "clif_parse_UseSkillToPosMoreInfo", 3, 5},
@@ -450,10 +450,8 @@ constexpr std::array<Entry, 452> kParsed = {{
     Entry{0x0bec, "clif_parse_buy_cash_emotion", 475, 0},
     Entry{0x0bf3, "clif_parse_dull", 475, 0},
     Entry{0x0bf5, "clif_parse_unequipall", 475, 0},
-    Entry{0x0bfb, "clif_parse_moonlight_integrity_legacy", 475, 0},
     Entry{0x0c0b, "clif_parse_macro_checker", 475, 0},
     Entry{0x0c22, "clif_parse_MoveFromKafraFav", 475, 0},
-    Entry{0x0f02, "clif_parse_moonlight_integrity", 475, 0},
     Entry{0x0f04, "clif_parse_moonlight_setting", 475, 0},
     Entry{0x0f06, "clif_parse_moonlight_preset_cmd", 475, 0},
     Entry{0x0f0a, "clif_parse_moonlight_cheat_report", 475, 0},
@@ -473,7 +471,6 @@ constexpr std::array<Entry, 452> kParsed = {{
     Entry{0x0f29, "clif_parse_moonlight_target_info", 475, 0},
     Entry{0x0f2b, "clif_parse_moonlight_player_admin", 475, 0},
     Entry{0x0f2c, "clif_parse_moonlight_req_status_list", 475, 0},
-    Entry{0x0f2e, "clif_parse_moonlight_req_looks", 475, 0},
     Entry{0x0f30, "clif_parse_moonlight_mvp_cmd", 475, 0},
     Entry{0x0f34, "clif_parse_moonlight_card_album_cmd", 475, 0},
     Entry{0x0f39, "clif_parse_moonclient_integrity", 475, 0},

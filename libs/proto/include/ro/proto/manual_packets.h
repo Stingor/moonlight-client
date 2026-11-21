@@ -199,11 +199,12 @@ struct UnequipItemRequest {
 // « Je jette ceci au sol. »
 struct DropItemRequest {
   static constexpr std::uint16_t kOpcode = 0x0363;
-  static constexpr std::size_t kWireSize = 6;
+  static constexpr std::size_t kWireSize = 8;
 
   std::uint16_t client_slot = 0;
   // Combien on en jette. Une pile se jette en plusieurs fois si l'on veut.
-  std::uint16_t amount = 0;
+  // ⚠ ÉLARGI EN `int32` PAR LE SERVEUR MOONLIGHT : une pile y va jusqu'à `MAX_AMOUNT`.
+  std::int32_t amount = 0;
 };
 
 // « Je monte cette caractéristique d'un cran. »

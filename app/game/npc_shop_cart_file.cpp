@@ -4,6 +4,7 @@
 #include <fstream>
 #include <ios>
 #include <iterator>
+#include <limits>
 #include <optional>
 #include <utility>
 
@@ -17,6 +18,10 @@
 
 namespace moonclient {
 namespace {
+
+// Ce qu'une ligne lue du fichier porte au plus : la plus grande quantité que le
+// fil d'un achat sache dire.
+constexpr std::int64_t kSavedCartReadMostAmount = std::numeric_limits<std::int32_t>::max();
 
 // Les clés du fichier : en changer une rendrait illisibles les fichiers déjà
 // écrits chez le joueur.
@@ -69,9 +74,12 @@ constexpr const char* kFileHeader =
     }
   }
   // Le carnet range le panier comme s'il venait d'être enregistré : nom borné,
-  // lignes vides écartées, quantités bornées à une pile.
+  // lignes vides écartées. ⚠ LA PILE DU SERVEUR N'EST PAS ENCORE DITE à la
+  // lecture : une quantité se borne seulement à ce qu'un `int32` porte, et
+  // l'achat la rejuge contre la pile du serveur.
   ro::sim::SavedCartBook tidy;
-  if (tidy.Save(name.Scalar(), read) != ro::sim::SavedCartRefusal::kNone) {
+  if (tidy.Save(name.Scalar(), read, kSavedCartReadMostAmount) !=
+      ro::sim::SavedCartRefusal::kNone) {
     return std::nullopt;
   }
   return *tidy.at(0);

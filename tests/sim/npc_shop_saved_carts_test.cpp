@@ -29,11 +29,11 @@ const std::vector<SavedCartLine> kPotions = {
 TEST_CASE("un panier s'enregistre, et le même nom le met à jour à sa place",
           "[npc_shop_saved_carts]") {
   SavedCartBook book;
-  REQUIRE(book.Save("Potions", kPotions) == SavedCartRefusal::kNone);
-  REQUIRE(book.Save("Ailes", Lines{{.item_id = kFlyWingId, .amount = 5}}) ==
-          SavedCartRefusal::kNone);
-  REQUIRE(book.Save("  Potions  ", Lines{{.item_id = kRedPotionId, .amount = 7}}) ==
-          SavedCartRefusal::kNone);
+  REQUIRE(book.Save("Potions", kPotions, ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kNone);
+  REQUIRE(book.Save("Ailes", Lines{{.item_id = kFlyWingId, .amount = 5}},
+                    ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kNone);
+  REQUIRE(book.Save("  Potions  ", Lines{{.item_id = kRedPotionId, .amount = 7}},
+                    ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kNone);
   REQUIRE(book.all().size() == 2);
   CHECK(book.at(0)->name == "Potions");
   REQUIRE(book.at(0)->lines.size() == 1);
@@ -43,12 +43,12 @@ TEST_CASE("un panier s'enregistre, et le même nom le met à jour à sa place",
 
 TEST_CASE("un panier vide ou sans nom ne s'enregistre pas", "[npc_shop_saved_carts]") {
   SavedCartBook book;
-  CHECK(book.Save("Rien", Lines{}) == SavedCartRefusal::kEmptyCart);
+  CHECK(book.Save("Rien", Lines{}, ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kEmptyCart);
   // Des lignes sans objet ni quantité ne font pas un panier.
   CHECK(book.Save("Rien",
-                  Lines{{.item_id = 0, .amount = 3}, {.item_id = kRedPotionId, .amount = 0}}) ==
-        SavedCartRefusal::kEmptyCart);
-  CHECK(book.Save(" \t ", kPotions) == SavedCartRefusal::kEmptyName);
+                  Lines{{.item_id = 0, .amount = 3}, {.item_id = kRedPotionId, .amount = 0}},
+                  ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kEmptyCart);
+  CHECK(book.Save(" \t ", kPotions, ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kEmptyName);
   CHECK(book.all().empty());
 }
 
@@ -56,19 +56,22 @@ TEST_CASE("le carnet tient vingt paniers, et une mise à jour passe encore",
           "[npc_shop_saved_carts]") {
   SavedCartBook book;
   for (std::size_t rank = 0; rank < ro::sim::kSavedCartLimit; ++rank) {
-    REQUIRE(book.Save("panier " + std::to_string(rank), kPotions) == SavedCartRefusal::kNone);
+    REQUIRE(book.Save("panier " + std::to_string(rank), kPotions, ro::sim::kNpcShopMostPerStack) ==
+            SavedCartRefusal::kNone);
   }
-  CHECK(book.Save("un de trop", kPotions) == SavedCartRefusal::kFull);
-  CHECK(book.Save("panier 3", Lines{{.item_id = kFlyWingId, .amount = 1}}) ==
-        SavedCartRefusal::kNone);
+  CHECK(book.Save("un de trop", kPotions, ro::sim::kNpcShopMostPerStack) ==
+        SavedCartRefusal::kFull);
+  CHECK(book.Save("panier 3", Lines{{.item_id = kFlyWingId, .amount = 1}},
+                  ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kNone);
   CHECK(book.all().size() == ro::sim::kSavedCartLimit);
 }
 
 TEST_CASE("les lignes d'un même objet se cumulent, bornées à une pile", "[npc_shop_saved_carts]") {
   SavedCartBook book;
-  REQUIRE(book.Save("Double", Lines{{.item_id = kRedPotionId, .amount = 20000},
-                                    {.item_id = kRedPotionId, .amount = 20000}}) ==
-          SavedCartRefusal::kNone);
+  REQUIRE(book.Save("Double",
+                    Lines{{.item_id = kRedPotionId, .amount = 20000},
+                          {.item_id = kRedPotionId, .amount = 20000}},
+                    ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kNone);
   REQUIRE(book.at(0)->lines.size() == 1);
   CHECK(book.at(0)->lines[0].amount == ro::sim::kNpcShopMostPerStack);
 }
@@ -88,8 +91,8 @@ TEST_CASE("le nom se coupe à la saisie sans couper un caractère UTF-8", "[npc_
 
 TEST_CASE("renommer refuse un nom pris, supprimer retire le panier", "[npc_shop_saved_carts]") {
   SavedCartBook book;
-  REQUIRE(book.Save("Potions", kPotions) == SavedCartRefusal::kNone);
-  REQUIRE(book.Save("Ailes", kPotions) == SavedCartRefusal::kNone);
+  REQUIRE(book.Save("Potions", kPotions, ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kNone);
+  REQUIRE(book.Save("Ailes", kPotions, ro::sim::kNpcShopMostPerStack) == SavedCartRefusal::kNone);
   CHECK(book.Rename(1, "Potions") == SavedCartRefusal::kNameTaken);
   CHECK(book.Rename(1, "") == SavedCartRefusal::kEmptyName);
   CHECK(book.Rename(1, "Téléport") == SavedCartRefusal::kNone);
@@ -99,4 +102,16 @@ TEST_CASE("renommer refuse un nom pris, supprimer retire le panier", "[npc_shop_
   REQUIRE(book.all().size() == 1);
   CHECK(book.at(0)->name == "Téléport");
   CHECK(book.Remove(3) == SavedCartRefusal::kUnknown);
+}
+
+TEST_CASE("une ligne se borne à la pile du serveur, pas à celle d'usine",
+          "[npc_shop_saved_carts]") {
+  constexpr std::int64_t kMoonlightItemAmountMax = 99'999;
+  SavedCartBook book;
+  REQUIRE(book.Save("Grand",
+                    Lines{{.item_id = kRedPotionId, .amount = 50'000},
+                          {.item_id = kRedPotionId, .amount = 60'000}},
+                    kMoonlightItemAmountMax) == SavedCartRefusal::kNone);
+  REQUIRE(book.at(0)->lines.size() == 1);
+  CHECK(book.at(0)->lines[0].amount == kMoonlightItemAmountMax);
 }

@@ -98,7 +98,7 @@ inline constexpr std::uint16_t kOverweightPercentOpcode = 0x0ADE;
 [[nodiscard]] core::Result<void> RequestTakeOffAll(Connection& link, std::uint32_t worn_at);
 
 [[nodiscard]] core::Result<void> RequestDropItem(Connection& link, std::uint16_t client_slot,
-                                                 std::uint16_t amount);
+                                                 std::int32_t amount);
 
 // Range ou sort un objet de l'onglet des favoris.
 //

@@ -391,7 +391,7 @@ FrameOutcome ApplyFrame(const Frame& frame, sim::World& world, std::uint32_t now
                        .drop_effect_mode = static_cast<std::uint16_t>(packet.dropeffectmode),
                        .identified = packet.IsIdentified != 0,
                        .type = packet.type,
-                       .amount = static_cast<std::uint16_t>(packet.count),
+                       .amount = packet.count,
                        .item_id = packet.ITID};
         world.Spawn(std::move(item));
         return FrameOutcome::kApplied;

@@ -612,3 +612,19 @@ TEST_CASE("Troc : la pile au sac reste sous le plafond du serveur", "[sim][barte
   CHECK(CheckBarterAddition(barter, kHerbIndex, 1, bag, Carrying(0, 10000, 0)).refusal ==
         BarterCartRefusal::kStackOverLimit);
 }
+
+TEST_CASE("Troc : une ligne va jusqu'à la pile du serveur", "[sim][barter]") {
+  constexpr std::uint32_t kMoonlightItemAmountMax = 99'999;
+  Barter barter = OpenShop();
+  barter.SetMostPerLine(kMoonlightItemAmountMax);
+  Inventory bag;
+  bag.Put(Jellopies(2, 30000));
+  const PlayerStatus status = Carrying(0, 100'000'000, 0);
+  REQUIRE(barter.PutInCart(kHerbIndex, 50'000));
+  CHECK(CheckBarterAddition(barter, kHerbIndex, kMoonlightItemAmountMax - 50'000, bag, status)
+            .refusal != BarterCartRefusal::kOverLineLimit);
+  const auto check =
+      CheckBarterAddition(barter, kHerbIndex, kMoonlightItemAmountMax - 50'000 + 1, bag, status);
+  CHECK(check.refusal == BarterCartRefusal::kOverLineLimit);
+  CHECK(check.most_per_line == kMoonlightItemAmountMax);
+}

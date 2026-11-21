@@ -109,12 +109,12 @@ struct Equipslotinfo {
 // NORMALITEM_INFO
 struct NormalitemInfo {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 34;
+  static constexpr std::size_t kWireSize = 36;
 
   std::int16_t index = 0;
   std::uint32_t ITID = 0;
   std::uint8_t type = 0;
-  std::int16_t count = 0;
+  std::int32_t count = 0;
   std::uint32_t WearState = 0;
   Equipslotinfo slot;
   std::int32_t HireExpireDate = 0;
@@ -191,10 +191,10 @@ struct PacketScNotick {
 struct ZcItemPickupAck {
   static constexpr std::uint16_t kOpcode = 0x0b41;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 70;
+  static constexpr std::size_t kWireSize = 72;
 
   std::uint16_t Index = 0;
-  std::uint16_t count = 0;
+  std::int32_t count = 0;
   std::uint32_t nameid = 0;
   std::uint8_t IsIdentified = 0;
   std::uint8_t IsDamaged = 0;
@@ -215,7 +215,7 @@ struct ZcItemPickupAck {
 struct PacketDropflooritem {
   static constexpr std::uint16_t kOpcode = 0x0add;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 24;
+  static constexpr std::size_t kWireSize = 26;
 
   std::uint32_t ITAID = 0;
   std::uint32_t ITID = 0;
@@ -225,7 +225,7 @@ struct PacketDropflooritem {
   std::int16_t yPos = 0;
   std::uint8_t subX = 0;
   std::uint8_t subY = 0;
-  std::int16_t count = 0;
+  std::int32_t count = 0;
   std::int8_t showdropeffect = 0;
   std::int16_t dropeffectmode = 0;
 };
@@ -1040,11 +1040,11 @@ struct CzAddItemToMail {
 struct ZcAckAddItemRodex {
   static constexpr std::uint16_t kOpcode = 0x0b3f;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 64;
+  static constexpr std::size_t kWireSize = 66;
 
   std::int8_t result = 0;
   std::int16_t index = 0;
-  std::int16_t count = 0;
+  std::int32_t count = 0;
   std::uint32_t itemId = 0;
   std::int8_t type = 0;
   std::int8_t IsIdentified = 0;
@@ -1095,11 +1095,11 @@ struct CzReqRemoveItemMail {
 struct ZcAckRemoveItemMail {
   static constexpr std::uint16_t kOpcode = 0x0a07;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 9;
+  static constexpr std::size_t kWireSize = 11;
 
   std::int8_t result = 0;
   std::int16_t index = 0;
-  std::uint16_t cnt = 0;
+  std::int32_t cnt = 0;
   std::int16_t weight = 0;
 };
 
@@ -1693,14 +1693,14 @@ struct ZcNotifyPlayerchat {
 struct ZcItemEntry {
   static constexpr std::uint16_t kOpcode = 0x009d;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 19;
+  static constexpr std::size_t kWireSize = 21;
 
   std::uint32_t AID = 0;
   std::uint32_t itemId = 0;
   std::uint8_t identify = 0;
   std::uint16_t x = 0;
   std::uint16_t y = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint8_t subX = 0;
   std::uint8_t subY = 0;
 };
@@ -1807,12 +1807,12 @@ struct ZcFeedMer {
 struct ZcUseItemAck {
   static constexpr std::uint16_t kOpcode = 0x01c8;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 15;
+  static constexpr std::size_t kWireSize = 17;
 
   std::int16_t index = 0;
   std::uint32_t itemId = 0;
   std::uint32_t AID = 0;
-  std::int16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint8_t result = 0;
 };
 
@@ -1888,10 +1888,10 @@ struct ZcItemPickupParty {
 struct ZcUpdateItemFromBuyingStore {
   static constexpr std::uint16_t kOpcode = 0x09e6;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 24;
+  static constexpr std::size_t kWireSize = 26;
 
   std::uint32_t itemId = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t zeny = 0;
   std::uint32_t zenyLimit = 0;
   std::uint32_t charId = 0;
@@ -2005,11 +2005,11 @@ struct ZcAckSchedulerCashitem {
 // PACKET_ZC_PC_PURCHASE_MYITEMLIST_sub
 struct ZcPcPurchaseMyitemlistSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 58;
+  static constexpr std::size_t kWireSize = 60;
 
   std::uint32_t price = 0;
   std::int16_t index = 0;
-  std::int16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint8_t itemType = 0;
   std::uint32_t itemId = 0;
   std::uint8_t identified = 0;
@@ -2055,9 +2055,9 @@ struct ZcPcPurchaseItemlist {
 // PACKET_CZ_PC_PURCHASE_ITEMLIST_sub
 struct CzPcPurchaseItemlistSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 6;
+  static constexpr std::size_t kWireSize = 8;
 
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t itemId = 0;
 };
 
@@ -2075,10 +2075,10 @@ struct CzPcPurchaseItemlist {
 // PACKET_CZ_REQ_OPEN_BUYING_STORE_sub
 struct CzReqOpenBuyingStoreSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 10;
+  static constexpr std::size_t kWireSize = 12;
 
   std::uint32_t itemId = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t price = 0;
 };
 
@@ -2099,10 +2099,10 @@ struct CzReqOpenBuyingStore {
 // PACKET_ZC_MYITEMLIST_BUYING_STORE_sub
 struct ZcMyitemlistBuyingStoreSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 11;
+  static constexpr std::size_t kWireSize = 13;
 
   std::uint32_t price = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint8_t itemType = 0;
   std::uint32_t itemId = 0;
 };
@@ -2121,10 +2121,10 @@ struct ZcMyitemlistBuyingStore {
 // PACKET_ZC_PC_PURCHASE_ITEMLIST_FROMMC_sub
 struct ZcPcPurchaseItemlistFrommcSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 64;
+  static constexpr std::size_t kWireSize = 66;
 
   std::uint32_t price = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::int16_t index = 0;
   std::uint8_t itemType = 0;
   std::uint32_t itemId = 0;
@@ -2152,10 +2152,10 @@ struct ZcPcPurchaseItemlistFrommc {
 // PACKET_ZC_ACK_ITEMLIST_BUYING_STORE_sub
 struct ZcAckItemlistBuyingStoreSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 11;
+  static constexpr std::size_t kWireSize = 13;
 
   std::uint32_t price = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint8_t itemType = 0;
   std::uint32_t itemId = 0;
 };
@@ -2175,11 +2175,11 @@ struct ZcAckItemlistBuyingStore {
 // PACKET_CZ_REQ_TRADE_BUYING_STORE_sub
 struct CzReqTradeBuyingStoreSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 8;
+  static constexpr std::size_t kWireSize = 10;
 
   std::int16_t index = 0;
   std::uint32_t itemId = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
 };
 
 // PACKET_CZ_REQ_TRADE_BUYING_STORE
@@ -2313,9 +2313,9 @@ struct ZcPcCashPointItemlist {
 // PACKET_CZ_PC_BUY_CASH_POINT_ITEM_sub
 struct CzPcBuyCashPointItemSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 6;
+  static constexpr std::size_t kWireSize = 8;
 
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t itemId = 0;
 };
 
@@ -2388,7 +2388,7 @@ struct ZcSsilistItemClickAck {
 // PACKET_ZC_SEARCH_STORE_INFO_ACK_sub
 struct ZcSearchStoreInfoAckSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 142;
+  static constexpr std::size_t kWireSize = 144;
 
   std::uint32_t storeId = 0;
   std::uint32_t AID = 0;
@@ -2396,7 +2396,7 @@ struct ZcSearchStoreInfoAckSub {
   std::uint32_t itemId = 0;
   std::uint8_t itemType = 0;
   std::uint32_t price = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   Equipslotinfo slot;
   std::array<Itemoptions, 5> option_data = {};
   std::uint8_t refine = 0;
@@ -2924,10 +2924,10 @@ struct ZcAckCloseRoulette {
 struct ZcAckMergeItem {
   static constexpr std::uint16_t kOpcode = 0x096f;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 7;
+  static constexpr std::size_t kWireSize = 9;
 
   std::int16_t index = 0;
-  std::int16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint8_t reason = 0;
 };
 
@@ -3098,10 +3098,10 @@ struct ZcSkillinfoUpdate2 {
 // PACKET_ZC_NPC_MARKET_PURCHASE_RESULT_sub
 struct ZcNpcMarketPurchaseResultSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 10;
+  static constexpr std::size_t kWireSize = 12;
 
   std::uint32_t ITID = 0;
-  std::uint16_t qty = 0;
+  std::int32_t qty = 0;
   std::uint32_t price = 0;
 };
 
@@ -4242,9 +4242,9 @@ struct ZcStoreEntry {
 // CZ_PURCHASE_ITEM_FROMMC
 struct CzPurchaseItemFrommc {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 4;
+  static constexpr std::size_t kWireSize = 6;
 
-  std::int16_t count = 0;
+  std::int32_t count = 0;
   std::int16_t index = 0;
 };
 
@@ -5226,12 +5226,12 @@ struct CzMoonlightMarketReq {
 // PACKET_MOONLIGHT_MARKET_ENTRY
 struct MoonlightMarketEntry {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 201;
+  static constexpr std::size_t kWireSize = 203;
 
   std::uint32_t store_id = 0;
   std::uint32_t owner_aid = 0;
   std::uint32_t itemId = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t price = 0;
   std::uint8_t refine = 0;
   std::uint8_t grade = 0;
@@ -5697,11 +5697,11 @@ struct ZcMoonlightCardAlbum {
 struct CzMoonlightCardAlbumCmd {
   static constexpr std::uint16_t kOpcode = 0x0f34;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 11;
+  static constexpr std::size_t kWireSize = 13;
 
   std::uint8_t cmd = 0;
   std::uint32_t arg = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
 };
 
 // PACKET_CZ_MOONLIGHT_REQ_STATUS_LIST
@@ -5723,25 +5723,6 @@ struct ZcMoonlightStatusList {
   std::uint32_t gid = 0;
   std::uint8_t status = 0;
   std::uint8_t count = 0;
-};
-
-// PACKET_CZ_MOONLIGHT_REQ_LOOKS
-struct CzMoonlightReqLooks {
-  static constexpr std::uint16_t kOpcode = 0x0f2e;
-  // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 5;
-
-  std::int16_t packetLength = 0;
-  std::uint8_t what = 0;
-};
-
-// PACKET_ZC_MOONLIGHT_LOOKS
-struct ZcMoonlightLooks {
-  static constexpr std::uint16_t kOpcode = 0x0f2f;
-  // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 6;
-
-  std::uint16_t count = 0;
 };
 
 // PACKET_ZC_MOONLIGHT_STAT_BONUS
@@ -6204,10 +6185,10 @@ struct ZcFriendsList {
 // PACKET_CZ_PC_SELL_ITEMLIST_sub
 struct CzPcSellItemlistSub {
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 4;
+  static constexpr std::size_t kWireSize = 6;
 
   std::uint16_t index = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
 };
 
 // PACKET_CZ_PC_SELL_ITEMLIST
@@ -6835,21 +6816,21 @@ struct ZcCompass {
 struct ZcItemThrowAck {
   static constexpr std::uint16_t kOpcode = 0x00af;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 6;
+  static constexpr std::size_t kWireSize = 8;
 
   std::uint16_t index = 0;
-  std::uint16_t count = 0;
+  std::int32_t count = 0;
 };
 
 // PACKET_ZC_DELETE_ITEM_FROM_BODY
 struct ZcDeleteItemFromBody {
   static constexpr std::uint16_t kOpcode = 0x07fa;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 8;
+  static constexpr std::size_t kWireSize = 10;
 
   std::int16_t deleteType = 0;
   std::uint16_t index = 0;
-  std::int16_t count = 0;
+  std::int32_t count = 0;
 };
 
 // PACKET_ZC_CARTOFF
@@ -7268,10 +7249,10 @@ struct ZcOpenstore {
 struct ZcPcPurchaseResultFrommc {
   static constexpr std::uint16_t kOpcode = 0x0135;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 7;
+  static constexpr std::size_t kWireSize = 9;
 
   std::uint16_t index = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint8_t result = 0;
 };
 
@@ -7355,10 +7336,10 @@ struct ZcAckAdditemToCart {
 struct ZcDeleteitemFromMcstore {
   static constexpr std::uint16_t kOpcode = 0x09e5;
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 18;
+  static constexpr std::size_t kWireSize = 20;
 
   std::uint16_t index = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t buyerCID = 0;
   std::uint32_t date = 0;
   std::int32_t zeny = 0;
@@ -8879,8 +8860,6 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightCardAlbumCmd& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightReqStatusList& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStatusList& packet);
-[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightReqLooks& packet);
-[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightLooks& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStatBonus& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightReqItemscript& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightItemscript& packet);
@@ -9518,8 +9497,6 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightCardAlbumCmd& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightReqStatusList& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStatusList& packet);
-[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightReqLooks& packet);
-[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightLooks& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStatBonus& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightReqItemscript& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightItemscript& packet);

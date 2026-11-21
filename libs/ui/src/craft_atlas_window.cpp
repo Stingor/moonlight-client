@@ -353,7 +353,7 @@ void GrantTooltip(const char* purpose, StaffItemRoom room) {
 // ⚠ LES BOUTONS S'ALIGNENT SOUS LE CHAMP : c'est lui qu'ils multiplient.
 void DrawStaffGrants(CraftAtlasWindowState& state, const SkinArt& art,
                      const CraftAtlasRecipeView& recipe, std::optional<int> free_bag_slots,
-                     CraftAtlasAnswer& answer) {
+                     int staff_item_most, CraftAtlasAnswer& answer) {
   state.staff_crafts = std::clamp(state.staff_crafts, 1, kCraftAtlasMostCrafts);
   ImGui::Spacing();
   ImGui::AlignTextToFramePadding();
@@ -367,8 +367,9 @@ void DrawStaffGrants(CraftAtlasWindowState& state, const SkinArt& art,
 
   // ⚠ LES DEMANDES SE CALCULENT AVANT LES BOUTONS : un bouton qui n'enverrait
   // rien se grise avec son motif, plutôt que de répondre au clic par un silence.
-  CraftAtlasGrantPlan all = CraftAtlasGrants(recipe.ingredients, state.staff_crafts,
-                                             CraftAtlasGrantKind::kAll, free_bag_slots);
+  CraftAtlasGrantPlan all =
+      CraftAtlasGrants(recipe.ingredients, state.staff_crafts, CraftAtlasGrantKind::kAll,
+                       free_bag_slots, staff_item_most);
   ImGui::BeginDisabled(all.grants.empty());
   if (SkinSmallButton(core::Tr("Obtenir tout"), art)) {
     answer.staff_items = std::move(all.grants);
@@ -380,8 +381,9 @@ void DrawStaffGrants(CraftAtlasWindowState& state, const SkinArt& art,
                  all.room);
   }
   ImGui::SameLine();
-  CraftAtlasGrantPlan missing = CraftAtlasGrants(recipe.ingredients, state.staff_crafts,
-                                                 CraftAtlasGrantKind::kMissing, free_bag_slots);
+  CraftAtlasGrantPlan missing =
+      CraftAtlasGrants(recipe.ingredients, state.staff_crafts, CraftAtlasGrantKind::kMissing,
+                       free_bag_slots, staff_item_most);
   const bool nothing_missing = missing.grants.empty() && missing.room == StaffItemRoom::kFits;
   ImGui::BeginDisabled(missing.grants.empty());
   if (SkinSmallButton(core::Tr("Obtenir le manque"), art)) {
@@ -482,7 +484,7 @@ void DrawRecipe(CraftAtlasWindowState& state, const CraftAtlasView& view, const 
             enough ? PaintingLook().good_text : PaintingLook().bad_text);
   }
   if (view.staff_items) {
-    DrawStaffGrants(state, art, recipe, view.free_bag_slots, answer);
+    DrawStaffGrants(state, art, recipe, view.free_bag_slots, view.staff_item_most, answer);
   }
 }
 

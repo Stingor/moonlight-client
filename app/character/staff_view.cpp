@@ -180,7 +180,8 @@ void SendStaffWarp(const PlaceLink& place, ro::ui::SessionRights rights, ro::net
 
 void SendStaffItems(std::span<const ro::ui::StaffItemGrant> grants, ro::ui::SessionRights rights,
                     ro::net::Connection& link, const ro::sim::World& world) {
-  for (const std::string& command : StaffItemCommands(grants, rights)) {
+  for (const std::string& command :
+       StaffItemCommands(grants, rights, world.session().item_amount_max)) {
     if (auto sent = ro::net::SendServerCommand(link, world.player_name(), command); !sent) {
       ro::core::LogWarning("commande de staff « {} » non émise : {}", command,
                            ro::core::Describe(sent.error()));

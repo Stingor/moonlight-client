@@ -209,3 +209,21 @@ TEST_CASE("Règles du serveur : le plafond de la poche se recompose, sans touche
   REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.session().zeny_max == kMoonlightZenyMax);
 }
+
+TEST_CASE("Règles du serveur : la plus grande pile d'un objet", "[net][rules]") {
+  constexpr std::int32_t kMoonlightItemAmountMax = 99'999;
+  ro::sim::World world;
+  CHECK(world.session().item_amount_max == SessionSettings::kDefaultItemAmountMax);
+
+  ZcMoonlightServerRules told;
+  told.rules = {Rule(ServerRuleKey::kItemAmountMax, kMoonlightItemAmountMax)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().item_amount_max == kMoonlightItemAmountMax);
+
+  // Un plafond nul ou négatif ne veut rien dire : le précédent reste.
+  told.rules = {Rule(ServerRuleKey::kItemAmountMax, 0)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  told.rules = {Rule(ServerRuleKey::kItemAmountMax, -1)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().item_amount_max == kMoonlightItemAmountMax);
+}

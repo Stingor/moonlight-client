@@ -606,7 +606,7 @@ TEST_CASE("Verbes du sac : les champs s'ecrivent AUX DECALAGES QUE LE SERVEUR LI
 
   DropItemRequest drop;
   drop.client_slot = 9;
-  drop.amount = 250;
+  drop.amount = 99'999;
   const auto dropped = Encode(drop);
   REQUIRE(dropped.has_value());
   REQUIRE(dropped->size() == DropItemRequest::kWireSize);
@@ -618,7 +618,7 @@ TEST_CASE("Verbes du sac : les champs s'ecrivent AUX DECALAGES QUE LE SERVEUR LI
     REQUIRE(reader.Seek(declared->field_offsets[0]));
     CHECK(reader.U16() == 9);
     REQUIRE(reader.Seek(declared->field_offsets[1]));
-    CHECK(reader.U16() == 250);
+    CHECK(reader.I32() == 99'999);
     CHECK(reader.ok());
   }
 }

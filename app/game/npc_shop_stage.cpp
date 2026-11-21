@@ -238,7 +238,7 @@ void NpcShopStage::FollowCartBook(const ro::ui::NpcShopWindowState& state,
                          .amount = line.amount,
                          .item_name = context.items.NameOf(line.item_id)});
       }
-      refusal = saved_carts_.Save(asked.name, lines);
+      refusal = saved_carts_.Save(asked.name, lines, context.world.session().item_amount_max);
       break;
     }
     case ro::ui::NpcShopCartBookVerb::kRename:
@@ -422,6 +422,7 @@ void NpcShopStage::SayOutcome(ro::ui::NpcShopWindowState& state, const TradeCont
 
 void NpcShopStage::Advance(ro::ui::NpcShopWindowState& state,
                            const ro::ui::NpcShopWindowAction& answer, const TradeContext& context) {
+  shop_.SetMostPerStack(context.world.session().item_amount_max);
   Follow(state, answer, context);
 
   if (const ro::sim::NpcShopFarewell due = shop_.TakeFarewell();
@@ -525,7 +526,7 @@ void NpcShopStage::Compose(const ro::ui::NpcShopWindowState& state, const TradeC
     // CE QU'ON PEUT EN PRENDRE D'UN COUP : un équipement à l'unité, sinon ce qui
     // reste de place dans la pile, et jamais plus que le rayon.
     std::int64_t most = ro::sim::ItemTypeStacks(offer.item_type)
-                            ? ro::sim::kNpcShopMostPerStack - Carried(world, offer.item_id)
+                            ? shop_.most_per_stack() - Carried(world, offer.item_id)
                             : 1;
     if (offer.stock != ro::sim::kNpcShopUnlimitedStock) {
       most = std::min(most, offer.stock);

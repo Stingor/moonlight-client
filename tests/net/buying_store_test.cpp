@@ -53,11 +53,12 @@ void PutU8(std::vector<std::uint8_t>& into, std::uint8_t value) { into.push_back
   return FrameOf(bytes);
 }
 
-// Une ligne de liste : prix, quantité, famille, objet — onze octets.
-void PutListed(std::vector<std::uint8_t>& into, std::uint32_t price, std::uint16_t amount,
+// Une ligne de liste : prix, quantité sur quatre octets, famille, objet —
+// treize octets.
+void PutListed(std::vector<std::uint8_t>& into, std::uint32_t price, std::int32_t amount,
                std::uint8_t type, std::uint32_t item_id) {
   PutU32(into, price);
-  PutU16(into, amount);
+  PutU32(into, static_cast<std::uint32_t>(amount));
   PutU8(into, type);
   PutU32(into, item_id);
 }
@@ -65,10 +66,10 @@ void PutListed(std::vector<std::uint8_t>& into, std::uint32_t price, std::uint16
 [[nodiscard]] Frame MyListFrame() {
   std::vector<std::uint8_t> bytes;
   PutU16(bytes, 0x0813);
-  PutU16(bytes, 12 + 2 * 11);
+  PutU16(bytes, 12 + 2 * 13);
   PutU32(bytes, 2'000'001);
   PutU32(bytes, 10'000);
-  PutListed(bytes, 50, 100, 3, 909);
+  PutListed(bytes, 50, 99'999, 3, 909);
   PutListed(bytes, 400, 5, 0, 501);
   return FrameOf(bytes);
 }
@@ -89,22 +90,22 @@ TEST_CASE("Échoppe d'achat : préparation, liste, achats et fin, décodés", "[
   REQUIRE(store.lines().size() == 2);
   CHECK(store.lines()[0].item_id == 909);
   CHECK(store.lines()[0].item_type == 3);
-  CHECK(store.lines()[0].wanted == 100);
+  CHECK(store.lines()[0].wanted == 99'999);
   CHECK(store.lines()[0].price == 50);
   CHECK(store.lines()[1].item_id == 501);
 
-  // 🔴 VINGT-QUATRE OCTETS.
+  // 🔴 VINGT-SIX OCTETS : la quantité sur quatre.
   std::vector<std::uint8_t> bought;
   PutU16(bought, 0x09E6);
   PutU32(bought, 909);
-  PutU16(bought, 30);
+  PutU32(bought, 70'000);
   PutU32(bought, 1'500);
   PutU32(bought, 8'500);
   PutU32(bought, 150'000);
   PutU32(bought, 1'790'000'000);
-  REQUIRE(bought.size() == 24);
+  REQUIRE(bought.size() == 26);
   REQUIRE(ApplyBuyingStoreFrame(FrameOf(bought), store) == FrameOutcome::kApplied);
-  CHECK(store.lines()[0].wanted == 70);
+  CHECK(store.lines()[0].wanted == 29'999);
   CHECK(store.zeny_limit() == 8'500);
   REQUIRE(store.journal().size() == 1);
   CHECK(store.journal()[0].zeny == 1'500);
@@ -144,7 +145,7 @@ TEST_CASE("Échoppe d'achat : visite, vente confirmée et refus, décodés", "[b
   BuyingStore store;
   std::vector<std::uint8_t> listed;
   PutU16(listed, 0x0818);
-  PutU16(listed, 16 + 2 * 11);
+  PutU16(listed, 16 + 2 * 13);
   PutU32(listed, 2'000'001);
   PutU32(listed, 42);
   PutU32(listed, 10'000);
@@ -166,7 +167,7 @@ TEST_CASE("Échoppe d'achat : visite, vente confirmée et refus, décodés", "[b
   std::vector<std::uint8_t> sold;
   PutU16(sold, 0x081C);
   PutU16(sold, 7);
-  PutU16(sold, 3);
+  PutU32(sold, 3);
   PutU32(sold, 50);
   REQUIRE(ApplyBuyingStoreFrame(FrameOf(sold), store) == FrameOutcome::kApplied);
   REQUIRE(store.sales().size() == 1);
@@ -235,7 +236,7 @@ TEST_CASE("Échoppe d'achat : les demandes, sur le fil", "[buying_store]") {
   BuyingStore store;
 
   const std::array<ro::sim::BuyingStoreWish, 1> wishes = {
-      ro::sim::BuyingStoreWish{.item_id = 909, .amount = 100, .price = 50}};
+      ro::sim::BuyingStoreWish{.item_id = 909, .amount = 99'999, .price = 50}};
 
   // Hors préparation, rien ne part.
   CHECK_FALSE(ro::net::RequestBuyingStoreOpen(link, store, "Achat", 5'000, wishes).has_value());
@@ -244,19 +245,21 @@ TEST_CASE("Échoppe d'achat : les demandes, sur le fil", "[buying_store]") {
   // Une limite que le fil ne porte pas, ou aucune ligne : rien ne part.
   CHECK_FALSE(ro::net::RequestBuyingStoreOpen(link, store, "Achat", 0, wishes).has_value());
   CHECK_FALSE(ro::net::RequestBuyingStoreOpen(link, store, "Achat", 5'000, {}).has_value());
+  // Une quantité qu'aucun `int32` ne porte.
   const std::array<ro::sim::BuyingStoreWish, 1> huge = {
-      ro::sim::BuyingStoreWish{.item_id = 909, .amount = 70'000, .price = 50}};
+      ro::sim::BuyingStoreWish{.item_id = 909, .amount = 3'000'000'000U, .price = 50}};
   CHECK_FALSE(ro::net::RequestBuyingStoreOpen(link, store, "Achat", 5'000, huge).has_value());
 
   REQUIRE(ro::net::RequestBuyingStoreOpen(link, store, "Achat", 5'000, wishes).has_value());
   CHECK(store.phase() == BuyingStorePhase::kRequested);
-  const std::vector<std::uint8_t> open = server.Receive(99);
-  REQUIRE(open.size() == 99);
+  const std::vector<std::uint8_t> open = server.Receive(101);
+  REQUIRE(open.size() == 101);
   CHECK(ReadU16(open, 0) == 0x0811);
-  CHECK(ReadU16(open, 2) == 99);
+  CHECK(ReadU16(open, 2) == 101);
   CHECK(ReadU32(open, 4) == 5'000);
   CHECK(open[8] == 1);
   CHECK(ReadU32(open, 89) == 909);
+  CHECK(ReadU32(open, 93) == 99'999);
   // Déjà partie : la seconde ne part pas.
   CHECK_FALSE(ro::net::RequestBuyingStoreOpen(link, store, "Achat", 5'000, wishes).has_value());
 
@@ -277,21 +280,21 @@ TEST_CASE("Échoppe d'achat : les demandes, sur le fil", "[buying_store]") {
   CHECK(ReadU32(visit, 2) == 2'000'001);
 
   const std::array<ro::sim::BuyingStoreSaleLine, 1> sale = {
-      ro::sim::BuyingStoreSaleLine{.client_slot = 7, .item_id = 909, .amount = 3}};
+      ro::sim::BuyingStoreSaleLine{.client_slot = 7, .item_id = 909, .amount = 99'999}};
   // Hors visite, rien ne part.
   CHECK_FALSE(ro::net::RequestBuyingStoreSale(link, store, sale).has_value());
   store.TellVisit(ro::sim::VisitedBuyingStore{
       .buyer_account_id = 2'000'001, .store_id = 42, .zeny_limit = 10'000, .lines = {}});
   REQUIRE(ro::net::RequestBuyingStoreSale(link, store, sale).has_value());
   CHECK(store.sale_pending());
-  const std::vector<std::uint8_t> trade = server.Receive(20);
-  REQUIRE(trade.size() == 20);
+  const std::vector<std::uint8_t> trade = server.Receive(22);
+  REQUIRE(trade.size() == 22);
   CHECK(ReadU16(trade, 0) == 0x0819);
   CHECK(ReadU32(trade, 4) == 2'000'001);
   CHECK(ReadU32(trade, 8) == 42);
   CHECK(ReadU16(trade, 12) == 7);
   CHECK(ReadU32(trade, 14) == 909);
-  CHECK(ReadU16(trade, 18) == 3);
+  CHECK(ReadU32(trade, 18) == 99'999);
   // Une vente attend : la seconde ne part pas.
   CHECK_FALSE(ro::net::RequestBuyingStoreSale(link, store, sale).has_value());
 }

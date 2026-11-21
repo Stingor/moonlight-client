@@ -28,7 +28,8 @@ int CraftIngredientShortfall(const CraftAtlasRow& ingredient, int crafts) noexce
 }
 
 CraftAtlasGrantPlan CraftAtlasGrants(std::span<const CraftAtlasRow> ingredients, int crafts,
-                                     CraftAtlasGrantKind kind, std::optional<int> free_bag_slots) {
+                                     CraftAtlasGrantKind kind, std::optional<int> free_bag_slots,
+                                     int most_amount) {
   const int bounded = std::clamp(crafts, 1, kCraftAtlasMostCrafts);
   // Vide : la capacité du sac n'est pas dite, et rien ne se décompte.
   std::optional<int> slots_left;
@@ -43,10 +44,12 @@ CraftAtlasGrantPlan CraftAtlasGrants(std::span<const CraftAtlasRow> ingredients,
     if (ingredient.item_id == 0 || asked <= 0) {
       continue;
     }
-    const int amount = std::min(asked, kStaffItemMostAmount);
-    const StaffItemRoom room = StaffItemRoomFor(ingredient.stackable, slots_left, amount);
+    const int amount = std::min(asked, most_amount);
+    const StaffItemRoom room =
+        StaffItemRoomFor(ingredient.stackable, slots_left, amount, most_amount);
     plan.room = std::max(plan.room, room);
-    const int granted = std::min(amount, StaffItemMostFor(ingredient.stackable, slots_left));
+    const int granted =
+        std::min(amount, StaffItemMostFor(ingredient.stackable, slots_left, most_amount));
     if (granted <= 0) {
       continue;
     }

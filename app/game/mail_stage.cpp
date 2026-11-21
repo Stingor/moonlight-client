@@ -692,6 +692,7 @@ void MailStage::Advance(MailWindows& windows, ro::net::Connection& link, ro::sim
                              .creators = creators,
                              .items = items_,
                              .now_ms = now_ms};
+  mailbox_.SetMostAttachAmount(world.session().item_amount_max);
   hovered_ = {};
   mailbox_.ExpireSilent(now_ms);
   FollowAsks(windows, context);

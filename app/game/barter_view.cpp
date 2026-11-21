@@ -90,7 +90,7 @@ std::string BarterResultText(std::uint8_t code, const ro::vfs::ItemWords& words)
 }
 
 std::string BarterRefusalText(BarterCartRefusal refusal, std::string_view item_name,
-                              const ro::vfs::ItemWords& words) {
+                              const ro::vfs::ItemWords& words, std::uint32_t most_per_line) {
   const std::string name(item_name);
   switch (refusal) {
     case BarterCartRefusal::kNone:
@@ -114,11 +114,10 @@ std::string BarterRefusalText(BarterCartRefusal refusal, std::string_view item_n
       return GameOr(words, TradeWord::kEquipOnlyOne,
                     ro::core::Tr("Un équipement s'échange un à la fois."));
     case BarterCartRefusal::kOverLineLimit: {
-      std::string said =
-          ro::vfs::TradeTextWith(words, TradeWord::kLimitBuyItem, ro::sim::kBarterMostPerLine);
+      std::string said = ro::vfs::TradeTextWith(words, TradeWord::kLimitBuyItem, most_per_line);
       return said.empty() ? Printed(ro::core::Tr("Pas plus de %lld exemplaires d'un même item à "
                                                  "la fois."),
-                                    static_cast<long long>(ro::sim::kBarterMostPerLine))
+                                    static_cast<long long>(most_per_line))
                           : said;
     }
     case BarterCartRefusal::kOutOfStock:
@@ -140,7 +139,7 @@ std::string BarterRefusalText(BarterCartRefusal refusal, std::string_view item_n
                     ro::core::Tr("L'inventory n'a plus assez de cases."));
     case BarterCartRefusal::kStackOverLimit:
       return Printed(ro::core::Tr("L'inventory ne peut pas tenir plus de %lld %s."),
-                     static_cast<long long>(ro::sim::kBarterMostPerLine), name.c_str());
+                     static_cast<long long>(most_per_line), name.c_str());
   }
   return {};
 }
@@ -153,7 +152,7 @@ std::string BarterCheckText(const ro::sim::BarterCartCheck& check, std::string_v
                    WeightText(check.load_after_tenths).c_str(),
                    WeightText(check.max_load_tenths).c_str());
   }
-  return BarterRefusalText(check.refusal, item_name, words);
+  return BarterRefusalText(check.refusal, item_name, words, check.most_per_line);
 }
 
 // ── LA PLUS GRANDE QUANTITÉ ─────────────────────────────────────────────────
@@ -174,8 +173,7 @@ std::uint32_t BarterMostAddable(const ro::sim::Barter& barter, const ro::sim::Ba
   if (!ro::sim::ItemTypeStacks(static_cast<std::uint8_t>(item.type))) {
     return 1;
   }
-  std::uint64_t ceiling =
-      carted >= ro::sim::kBarterMostPerLine ? 0 : ro::sim::kBarterMostPerLine - carted;
+  std::uint64_t ceiling = carted >= barter.most_per_line() ? 0 : barter.most_per_line() - carted;
   if (!item.unlimited()) {
     ceiling = std::min<std::uint64_t>(ceiling, barter.RemainingStock(item));
   }
@@ -306,9 +304,8 @@ void BarterViewComposer::ComposeCart(const BarterScene& scene) {
     const std::uint64_t most = std::uint64_t{line.amount} + more;
     cart_.push_back(ro::ui::BarterCartLineView{
         .shop_index = line.shop_index,
-        .amount =
-            static_cast<int>(std::min<std::uint64_t>(line.amount, ro::sim::kBarterMostPerLine)),
-        .most = static_cast<int>(std::min<std::uint64_t>(most, ro::sim::kBarterMostPerLine))});
+        .amount = static_cast<int>(std::min<std::uint64_t>(line.amount, barter.most_per_line())),
+        .most = static_cast<int>(std::min<std::uint64_t>(most, barter.most_per_line()))});
   }
   view_.cart = cart_;
   view_.cart_seq = barter.cart_seq();

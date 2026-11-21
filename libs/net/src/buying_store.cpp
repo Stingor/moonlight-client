@@ -221,13 +221,13 @@ core::Result<void> RequestBuyingStoreOpen(Connection& link, sim::BuyingStore& st
   request.title_on_wire = BuyingStoreTitleOnWire(title_utf8);
   request.lines.reserve(lines.size());
   for (const sim::BuyingStoreWish& line : lines) {
-    if (line.amount > std::numeric_limits<std::uint16_t>::max()) {
+    if (line.amount > static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max())) {
       return core::Fail(core::ErrorCode::kInvalidArgument,
                         "quantité voulue hors de ce que le fil porte");
     }
     request.lines.push_back(
         proto::BuyingStoreOpenLine{.item_id = line.item_id,
-                                   .amount = static_cast<std::uint16_t>(line.amount),
+                                   .amount = static_cast<std::int32_t>(line.amount),
                                    .price = line.price});
   }
   const auto frame = proto::Encode(request);

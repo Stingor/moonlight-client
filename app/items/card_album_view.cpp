@@ -155,7 +155,7 @@ constexpr std::array<AlbumSource, ro::ui::kCardAlbumSourceCount> kAlbumSources =
 
 CardAlbumView::CardAlbumView(const std::filesystem::path& client_root) : delta_(client_root) {}
 
-void CardAlbumView::Send(CardAlbumCommand command, std::uint32_t arg, std::uint16_t amount,
+void CardAlbumView::Send(CardAlbumCommand command, std::uint32_t arg, std::int32_t amount,
                          std::uint32_t card_id, ro::net::Connection& link, std::uint32_t now_ms) {
   // Retenu AVANT l'envoi : la réponse ne redit pas ce qu'on a demandé.
   last_command_ = command;
@@ -258,7 +258,7 @@ ro::net::FrameOutcome CardAlbumView::ApplyFrame(const ro::net::Frame& frame,
     chain_amount_ = 0;
     if (opened && rest > 0) {
       chained_deposit_ = true;
-      Send(CardAlbumCommand::kPut, slot, static_cast<std::uint16_t>(rest), card, link, now_ms);
+      Send(CardAlbumCommand::kPut, slot, rest, card, link, now_ms);
       return outcome;  // le compte rendu viendra avec le dépôt
     }
   }
@@ -455,12 +455,10 @@ void CardAlbumView::Apply(const ro::ui::CardAlbumWindowAction& asked, ro::net::C
       Send(CardAlbumCommand::kUnlock, asked.slot, 1, asked.card_id, link, now_ms);
       break;
     case CardAlbumVerb::kDeposit:
-      Send(CardAlbumCommand::kPut, asked.slot, static_cast<std::uint16_t>(asked.amount),
-           asked.card_id, link, now_ms);
+      Send(CardAlbumCommand::kPut, asked.slot, asked.amount, asked.card_id, link, now_ms);
       break;
     case CardAlbumVerb::kWithdraw:
-      Send(CardAlbumCommand::kGet, asked.card_id, static_cast<std::uint16_t>(asked.amount),
-           asked.card_id, link, now_ms);
+      Send(CardAlbumCommand::kGet, asked.card_id, asked.amount, asked.card_id, link, now_ms);
       break;
   }
   if (asked.refused_not_a_card) {

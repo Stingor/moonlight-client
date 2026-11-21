@@ -65,8 +65,7 @@ std::optional<sim::MarketOffer> OfferFrom(const proto::MoonlightMarketEntry& ent
   offer.price_zeny = entry.price;
   offer.autotrade = entry.autotrade != 0;
   offer.item.item_id = entry.itemId;
-  offer.item.amount = static_cast<std::int16_t>(
-      std::min<int>(entry.amount, std::numeric_limits<std::int16_t>::max()));
+  offer.item.amount = entry.amount;
   offer.item.refine_level = entry.refine;
   offer.item.grade = entry.grade;
   offer.item.identified = entry.identified != 0;

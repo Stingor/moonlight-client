@@ -19,7 +19,7 @@ namespace {
 // décrivent l'objet de la même façon, seul l'ordre du prix et de la quantité
 // change sur le fil.
 template <typename Entry>
-sim::VendingLine LineFrom(const Entry& entry, std::int16_t amount) {
+sim::VendingLine LineFrom(const Entry& entry, std::int32_t amount) {
   sim::VendingLine line;
   line.price_zeny = entry.price;
   line.item.client_slot = static_cast<std::uint16_t>(entry.index);
@@ -94,7 +94,7 @@ FrameOutcome ApplyVendingFrame(const Frame& frame, sim::Vending& vending) {
       std::vector<sim::VendingLine> offers;
       offers.reserve(packet.items.size());
       for (const proto::ZcPcPurchaseItemlistFrommcSub& entry : packet.items) {
-        sim::VendingLine offer = LineFrom(entry, static_cast<std::int16_t>(entry.amount));
+        sim::VendingLine offer = LineFrom(entry, entry.amount);
         offer.item.wearable_at = entry.location;
         offer.item.view_id = entry.viewSprite;
         offers.push_back(std::move(offer));
@@ -204,9 +204,8 @@ core::Result<void> RequestVendingPurchase(Connection& link, sim::Vending& vendin
   request.AID = vending.vendor_aid();
   request.UniqueID = vending.vender_id();
   for (const sim::VendingBasketLine& line : sim::MergeVendingBasket(basket)) {
-    request.list.push_back(
-        proto::CzPurchaseItemFrommc{.count = static_cast<std::int16_t>(line.amount),
-                                    .index = static_cast<std::int16_t>(line.shop_slot)});
+    request.list.push_back(proto::CzPurchaseItemFrommc{
+        .count = line.amount, .index = static_cast<std::int16_t>(line.shop_slot)});
   }
   const std::vector<std::uint8_t> purchase = proto::Encode(request);
   if (purchase.empty() || purchase.size() > kVendingMostFrameBytes) {

@@ -222,7 +222,7 @@ void InventoryView::Apply(const ro::ui::InventoryWindowAction& asked, ro::net::C
       }
       // Jamais plus que ce qu'il y a, jamais moins d'un.
       const int amount = std::clamp(asked.amount, 1, static_cast<int>(item->amount));
-      sent = ro::net::RequestDropItem(link, item->client_slot, static_cast<std::uint16_t>(amount));
+      sent = ro::net::RequestDropItem(link, item->client_slot, amount);
       break;
     }
     case ro::ui::ItemVerb::kInsertCard:

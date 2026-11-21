@@ -89,7 +89,7 @@ NpcShopVerdict CheckNpcShopBuy(const NpcShop& shop, std::span<const NpcShopBuyLi
       if (total_wanted > 1) {
         Note(verdict, NpcShopIssue::kOnePerPurchase);
       }
-    } else if (CarriedCount(bag, line.item_id) + total_wanted > kNpcShopMostPerStack) {
+    } else if (CarriedCount(bag, line.item_id) + total_wanted > shop.most_per_stack()) {
       Note(verdict, NpcShopIssue::kOverStack);
     }
     if (offer->stock != kNpcShopUnlimitedStock && total_wanted > offer->stock) {

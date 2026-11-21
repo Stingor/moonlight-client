@@ -75,6 +75,9 @@ enum class ServerRuleKey : std::uint16_t {
   // banque, et aux mêmes conditions.
   kZenyMaxLow = 29,
   kZenyMaxHigh = 30,
+  // LA PLUS GRANDE PILE D'UN OBJET (`MAX_AMOUNT`). Un plafond nul ou négatif est
+  // ignoré.
+  kItemAmountMax = 31,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

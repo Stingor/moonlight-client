@@ -3073,8 +3073,8 @@ tr: Este perfil no está activo en ningún contexto: no actúa.
 fr: Ce profil n'existe plus.
 tr: Este perfil ya no existe.
 
-fr: Ce qu'on a, plus ce qu'on veut, dépasserait 9,999 exemplaires.
-tr: Lo que tienes más lo que quieres superaría 9,999 unidades.
+fr: Ce qu'on a, plus ce qu'on veut, dépasserait %lld exemplaires.
+tr: Lo que tienes más lo que quieres superaría %lld unidades.
 
 fr: Ce que la cible attaque
 tr: Lo que ataca el objetivo

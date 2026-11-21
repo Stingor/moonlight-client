@@ -62,8 +62,8 @@ inline constexpr std::uint8_t kCardDropperMvp = 2;
 struct CardAlbumCard {
   // 🔴 L'IDENTIFIANT DU SERVEUR, que le retrait lui renvoie tel quel.
   std::uint32_t card_id = 0;
-  // Les copies rangées, retirables.
-  std::uint16_t reserve = 0;
+  // Les copies rangées, retirables : jusqu'à la plus grande pile du serveur.
+  std::int32_t reserve = 0;
   // La pochette a été payée d'un sacrifice.
   bool unlocked = false;
   // Le masque de l'emplacement CIBLE (armure, arme…) : le client n'a pas de

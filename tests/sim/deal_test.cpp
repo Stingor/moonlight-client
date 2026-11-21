@@ -31,7 +31,7 @@ namespace {
 constexpr std::uint32_t kPartnerAid = 2000002;
 constexpr std::uint16_t kPotionSlot = 5;
 
-InventoryItem Potions(std::int16_t amount, std::uint16_t slot = kPotionSlot) {
+InventoryItem Potions(std::int32_t amount, std::uint16_t slot = kPotionSlot) {
   InventoryItem item;
   item.client_slot = slot;
   item.item_id = 501;
@@ -294,4 +294,21 @@ TEST_CASE("Échange : la portée se mesure sur chaque axe", "[sim][deal]") {
   CHECK(ro::sim::DealReachable(10, 10, 8, 11));
   CHECK_FALSE(ro::sim::DealReachable(10, 10, 13, 10));
   CHECK_FALSE(ro::sim::DealReachable(10, 10, 10, 7));
+}
+
+TEST_CASE("Échange : un dépôt va jusqu'à la pile du serveur, au-delà de 32 767", "[deal]") {
+  constexpr std::int32_t kMoonlightItemAmountMax = 99'999;
+  constexpr std::int32_t kHugeStack = 50'000;
+  Deal deal = OpenDeal();
+  // Sans la pile du serveur, le défaut d'usine borne.
+  CHECK(deal.MostAddable(Potions(kHugeStack)) == ro::sim::kDealMostItemAmount);
+
+  deal.SetMostItemAmount(kMoonlightItemAmountMax);
+  CHECK(deal.MostAddable(Potions(kHugeStack)) == kHugeStack);
+  CHECK(deal.CheckAdd(Potions(kHugeStack), kHugeStack) == DealAddFault::kNone);
+  deal.NoteAddSent(Potions(kHugeStack), kHugeStack, 0);
+  const std::optional<DealTaken> taken =
+      deal.TellAddResult(kPotionSlot, ro::sim::kDealAddSucceeded);
+  REQUIRE(taken.has_value());
+  CHECK(taken->amount == kHugeStack);
 }

@@ -34,10 +34,6 @@ inline constexpr std::uint32_t kBuyingStoreSoldColor = 0x64FFFF;
 inline constexpr std::uint16_t kBuyingStoreOpenNoStore = 9;
 inline constexpr std::uint16_t kBuyingStoreOpenBadPosition = 10;
 
-// Le plus d'exemplaires qu'une ligne de vente porte : le client d'origine
-// refuse d'en proposer davantage d'un coup.
-inline constexpr int kBuyingStoreMostPerSaleLine = 30'000;
-
 // UN CODE DU SERVEUR, ET LE MOT DU JEU QUI LE DIT. Vide pour un code que le
 // client d'origine ne dit pas : l'appelant écrit alors le code lui-même, pour
 // qu'un refus ne passe jamais sous silence.
@@ -106,7 +102,9 @@ struct BuyingStoreSaleCandidate {
 
 // ── LES MOTS D'UN REFUS DIT AVANT LE CLIC ───────────────────────────────────
 // Les nôtres, traduits : le jeu n'en a pas pour dire « avant ».
-[[nodiscard]] const char* DraftFaultText(ro::sim::BuyingStoreDraftFault fault);
+// `item_amount_max` : la plus grande pile du serveur, que cite le refus de pile.
+[[nodiscard]] std::string DraftFaultText(ro::sim::BuyingStoreDraftFault fault,
+                                         std::int64_t item_amount_max);
 [[nodiscard]] const char* SaleFaultText(ro::sim::BuyingStoreSaleFault fault);
 
 }  // namespace moonclient

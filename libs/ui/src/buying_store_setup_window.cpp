@@ -178,7 +178,9 @@ void DrawLines(BuyingStoreSetupState& state, const BuyingStoreSetupView& view, c
       ImGui::TableNextColumn();
       ImGui::SetNextItemWidth(-1.0F);
       if (ImGui::InputInt("##amount", &line.amount, 0, 0)) {
-        line.amount = std::clamp(line.amount, 0, std::max(view.most_amount, 0));
+        // La pile possédée se complète : seule la place qui y reste s'achète.
+        const int owned = candidate != nullptr ? candidate->owned : 0;
+        line.amount = std::clamp(line.amount, 0, std::max(view.most_amount - owned, 0));
       }
       ImGui::TableNextColumn();
       ImGui::SetNextItemWidth(-1.0F);

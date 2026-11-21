@@ -172,7 +172,7 @@ class Vending {
   void TellShopOpened(std::uint32_t owner_aid, std::vector<VendingLine> lines);
   // Une vente : la ligne décroît, disparaît à zéro, et la vente s'inscrit au
   // journal. Une vente sans échoppe ouverte s'inscrit quand même.
-  void TellSale(std::uint16_t cart_slot, std::uint16_t amount, std::uint32_t buyer_char_id,
+  void TellSale(std::uint16_t cart_slot, std::int32_t amount, std::uint32_t buyer_char_id,
                 std::uint32_t sold_at_unix_s, std::int32_t zeny);
   // La fermeture. ⚠ LE SERVEUR N'Y RÉPOND PAS : c'est l'envoi qui ferme.
   void CloseShop() noexcept;
@@ -219,12 +219,12 @@ class Vending {
 
   // Un refus d'achat, et son rang. ⚠ LE RANG ZÉRO VEUT DIRE « AUCUN REFUS
   // ENCORE ».
-  void TellPurchaseRefused(std::uint16_t shop_slot, std::uint16_t amount, std::uint8_t result);
+  void TellPurchaseRefused(std::uint16_t shop_slot, std::int32_t amount, std::uint8_t result);
   [[nodiscard]] std::uint8_t purchase_result() const noexcept { return purchase_result_; }
   [[nodiscard]] std::uint16_t purchase_result_slot() const noexcept {
     return purchase_result_slot_;
   }
-  [[nodiscard]] std::uint16_t purchase_result_amount() const noexcept {
+  [[nodiscard]] std::int32_t purchase_result_amount() const noexcept {
     return purchase_result_amount_;
   }
   [[nodiscard]] std::uint32_t purchase_result_seq() const noexcept { return purchase_result_seq_; }
@@ -283,7 +283,7 @@ class Vending {
   std::uint32_t stale_refresh_aid_ = 0;
   std::uint8_t purchase_result_ = 0;
   std::uint16_t purchase_result_slot_ = 0;
-  std::uint16_t purchase_result_amount_ = 0;
+  std::int32_t purchase_result_amount_ = 0;
   std::uint32_t purchase_result_seq_ = 0;
 };
 
@@ -305,7 +305,7 @@ inline constexpr std::size_t kVendingWholeRequest = std::numeric_limits<std::siz
 struct VendingSetupLine {
   // La case de charrette vue du client, telle que la charrette la donne.
   std::uint16_t cart_slot = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
   std::uint32_t price_zeny = 0;
 };
 
@@ -357,7 +357,7 @@ struct VendingSetupRefusal {
 struct VendingBasketLine {
   // La case de l'offre (`VendingLine::item.client_slot`), renvoyée telle quelle.
   std::uint16_t shop_slot = 0;
-  std::uint16_t amount = 0;
+  std::int32_t amount = 0;
 };
 
 // Les lignes d'une même offre FUSIONNÉES, dans l'ordre de leur première

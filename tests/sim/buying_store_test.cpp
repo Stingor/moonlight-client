@@ -253,19 +253,22 @@ TEST_CASE("Échoppe d'achat : une vente confirmée décrémente l'échoppe visit
 }
 
 TEST_CASE("Échoppe d'achat : la préparation nomme chaque faute et sa ligne", "[buying_store]") {
-  const std::vector<InventoryItem> bag = {Stack(2, kJellopy, 9'950), Stack(3, kRedPotion, 1),
+  const std::vector<InventoryItem> bag = {Stack(2, kJellopy, 29'950), Stack(3, kRedPotion, 1),
                                           Stack(4, kJellopy, 5)};
 
   SECTION("une échoppe correcte ne vaut aucun problème") {
     const std::array<BuyingStoreWish, 2> lines = {
         BuyingStoreWish{.item_id = kJellopy, .amount = 49, .price = 10},
         BuyingStoreWish{.item_id = kRedPotion, .amount = 10, .price = 100}};
-    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 1'490, lines, 2, bag, 5'000).empty());
+    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 1'490, lines, 2, bag, 5'000,
+                                         ro::sim::SessionSettings::kDefaultItemAmountMax)
+              .empty());
     CHECK(ro::sim::BuyingStoreDraftCost(lines) == 1'490);
   }
 
   SECTION("vide, sans titre, sans limite") {
-    const auto problems = ro::sim::CheckBuyingStoreDraft("", 0, {}, 2, bag, 5'000);
+    const auto problems = ro::sim::CheckBuyingStoreDraft(
+        "", 0, {}, 2, bag, 5'000, ro::sim::SessionSettings::kDefaultItemAmountMax);
     CHECK(Has(problems, BuyingStoreDraftFault::kNoLine));
     CHECK(Has(problems, BuyingStoreDraftFault::kEmptyTitle));
     CHECK(Has(problems, BuyingStoreDraftFault::kLimitNotPositive));
@@ -273,13 +276,14 @@ TEST_CASE("Échoppe d'achat : la préparation nomme chaque faute et sa ligne", "
 
   SECTION("les fautes de ligne") {
     const std::array<BuyingStoreWish, 5> lines = {
-        // La PREMIÈRE pile compte : 9 950 + 51 dépasse 9 999.
+        // La PREMIÈRE pile compte : 29 950 + 51 dépasse une pile de 30 000.
         BuyingStoreWish{.item_id = kJellopy, .amount = 51, .price = 10},
         BuyingStoreWish{.item_id = kJellopy, .amount = 1, .price = 10},
         BuyingStoreWish{.item_id = kRedPotion, .amount = 0, .price = 0},
         BuyingStoreWish{.item_id = kSword, .amount = 1, .price = 99'990'001},
         BuyingStoreWish{.item_id = 12'345, .amount = 1, .price = 1}};
-    const auto problems = ro::sim::CheckBuyingStoreDraft("Achat", 900, lines, 4, bag, 800);
+    const auto problems = ro::sim::CheckBuyingStoreDraft(
+        "Achat", 900, lines, 4, bag, 800, ro::sim::SessionSettings::kDefaultItemAmountMax);
     CHECK(Has(problems, BuyingStoreDraftFault::kTooManyLines));
     CHECK(Has(problems, BuyingStoreDraftFault::kOwnedAboveMost, 0));
     CHECK(Has(problems, BuyingStoreDraftFault::kDuplicateItem, 1));
@@ -294,7 +298,8 @@ TEST_CASE("Échoppe d'achat : la préparation nomme chaque faute et sa ligne", "
   SECTION("une limite trop courte n'est qu'un avertissement") {
     const std::array<BuyingStoreWish, 1> lines = {
         BuyingStoreWish{.item_id = kRedPotion, .amount = 10, .price = 100}};
-    const auto problems = ro::sim::CheckBuyingStoreDraft("Achat", 500, lines, 2, bag, 5'000);
+    const auto problems = ro::sim::CheckBuyingStoreDraft(
+        "Achat", 500, lines, 2, bag, 5'000, ro::sim::SessionSettings::kDefaultItemAmountMax);
     REQUIRE(problems.size() == 1);
     CHECK(problems[0].fault == BuyingStoreDraftFault::kLimitBelowTotalCost);
     CHECK_FALSE(ro::sim::BlocksOpening(problems[0].fault));
@@ -308,8 +313,9 @@ TEST_CASE("Échoppe d'achat : la préparation nomme chaque faute et sa ligne", "
     const std::array<ro::sim::BuyingStoreItemFacts, 2> facts = {
         ro::sim::BuyingStoreItemFacts{.allowed = true, .unit_weight = 10},
         ro::sim::BuyingStoreItemFacts{.allowed = false, .unit_weight = 70}};
-    const auto problems = ro::sim::CheckBuyingStoreDraft("Achat", 200, lines, 2, bag, 5'000, facts,
-                                                         {.weight = 0, .max_weight = 8'000});
+    const auto problems = ro::sim::CheckBuyingStoreDraft(
+        "Achat", 200, lines, 2, bag, 5'000, ro::sim::SessionSettings::kDefaultItemAmountMax, facts,
+        {.weight = 0, .max_weight = 8'000});
     REQUIRE(problems.size() == 1);
     CHECK(Has(problems, BuyingStoreDraftFault::kNotForBuyingStore, 1));
     CHECK(ro::sim::BlocksOpening(BuyingStoreDraftFault::kNotForBuyingStore));
@@ -321,12 +327,14 @@ TEST_CASE("Échoppe d'achat : la préparation nomme chaque faute et sa ligne", "
     const std::array<ro::sim::BuyingStoreItemFacts, 1> facts = {
         ro::sim::BuyingStoreItemFacts{.allowed = true, .unit_weight = 10}};
     // 6 200 + 100 × 10 = 7 200 : 90 pour cent de 8 000, tout juste.
-    const auto heavy = ro::sim::CheckBuyingStoreDraft("Achat", 100, lines, 2, bag, 5'000, facts,
-                                                      {.weight = 6'200, .max_weight = 8'000});
+    const auto heavy = ro::sim::CheckBuyingStoreDraft(
+        "Achat", 100, lines, 2, bag, 5'000, ro::sim::SessionSettings::kDefaultItemAmountMax, facts,
+        {.weight = 6'200, .max_weight = 8'000});
     CHECK(Has(heavy, BuyingStoreDraftFault::kOverweight));
     CHECK(ro::sim::BlocksOpening(BuyingStoreDraftFault::kOverweight));
     // Un dixième de moins : 89 pour cent, accepté.
-    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 100, lines, 2, bag, 5'000, facts,
+    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 100, lines, 2, bag, 5'000,
+                                         ro::sim::SessionSettings::kDefaultItemAmountMax, facts,
                                          {.weight = 6'190, .max_weight = 8'000})
               .empty());
   }
@@ -337,18 +345,26 @@ TEST_CASE("Échoppe d'achat : la préparation nomme chaque faute et sa ligne", "
         BuyingStoreWish{.item_id = kJellopy, .amount = 1, .price = 1}};
     const ro::sim::CarriedWeight loaded{.weight = 7'999, .max_weight = 8'000};
     // Aucun fait : rien.
-    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 101, lines, 2, bag, 5'000, {}, loaded).empty());
+    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 101, lines, 2, bag, 5'000,
+                                         ro::sim::SessionSettings::kDefaultItemAmountMax, {},
+                                         loaded)
+              .empty());
     // Un poids inconnu sur une ligne : la surcharge ne se juge pas.
     const std::array<ro::sim::BuyingStoreItemFacts, 2> partial = {
         ro::sim::BuyingStoreItemFacts{.allowed = true, .unit_weight = 10},
         ro::sim::BuyingStoreItemFacts{}};
-    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 101, lines, 2, bag, 5'000, partial, loaded)
+    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 101, lines, 2, bag, 5'000,
+                                         ro::sim::SessionSettings::kDefaultItemAmountMax, partial,
+                                         loaded)
               .empty());
     // Le poids du personnage pas encore dit : non plus.
     const std::array<ro::sim::BuyingStoreItemFacts, 2> weighed = {
         ro::sim::BuyingStoreItemFacts{.allowed = true, .unit_weight = 10},
         ro::sim::BuyingStoreItemFacts{.allowed = true, .unit_weight = 70}};
-    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 101, lines, 2, bag, 5'000, weighed, {}).empty());
+    CHECK(ro::sim::CheckBuyingStoreDraft("Achat", 101, lines, 2, bag, 5'000,
+                                         ro::sim::SessionSettings::kDefaultItemAmountMax, weighed,
+                                         {})
+              .empty());
   }
 }
 
@@ -425,4 +441,19 @@ TEST_CASE("Échoppe d'achat : la vente nomme chaque faute et sa ligne", "[buying
     CHECK(Has(ro::sim::CheckBuyingStoreSale(store, {}, bag, 0, kFactoryZenyMax),
               BuyingStoreSaleFault::kNoLine));
   }
+}
+
+TEST_CASE("Échoppe d'achat : la pile possédée suit la pile du serveur", "[buying_store]") {
+  constexpr std::int64_t kMoonlightItemAmountMax = 99'999;
+  const std::vector<InventoryItem> bag = {Stack(2, kJellopy, 29'950)};
+  const std::array<BuyingStoreWish, 1> fits = {
+      BuyingStoreWish{.item_id = kJellopy, .amount = 51, .price = 10}};
+  CHECK_FALSE(Has(
+      ro::sim::CheckBuyingStoreDraft("Achat", 510, fits, 2, bag, 5'000, kMoonlightItemAmountMax),
+      BuyingStoreDraftFault::kOwnedAboveMost, 0));
+  const std::array<BuyingStoreWish, 1> overflows = {BuyingStoreWish{
+      .item_id = kJellopy, .amount = kMoonlightItemAmountMax - 29'950 + 1, .price = 1}};
+  CHECK(Has(ro::sim::CheckBuyingStoreDraft("Achat", 100'000, overflows, 2, bag, 1'000'000,
+                                           kMoonlightItemAmountMax),
+            BuyingStoreDraftFault::kOwnedAboveMost, 0));
 }

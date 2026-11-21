@@ -276,20 +276,24 @@ TEST_CASE("Atlas : ce qu'exige une recette, et ce qui manque", "[ui][atlas][staf
 
 TEST_CASE("Atlas : « Obtenir tout » demande tout, multiplié", "[ui][atlas][staff]") {
   const std::array<CraftAtlasRow, 3> rows = SwordIngredients();
-  CHECK(ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, std::nullopt).grants ==
-        std::vector<StaffItemGrant>{{kIronOre, 2}, {kCoal, 1}, {kAnvil, 1}});
-  CHECK(ro::ui::CraftAtlasGrants(rows, 4, CraftAtlasGrantKind::kAll, std::nullopt).grants ==
-        std::vector<StaffItemGrant>{{kIronOre, 8}, {kCoal, 4}, {kAnvil, 1}});
+  CHECK(ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, std::nullopt,
+                                 ro::ui::kStaffItemMostAmount)
+            .grants == std::vector<StaffItemGrant>{{kIronOre, 2}, {kCoal, 1}, {kAnvil, 1}});
+  CHECK(ro::ui::CraftAtlasGrants(rows, 4, CraftAtlasGrantKind::kAll, std::nullopt,
+                                 ro::ui::kStaffItemMostAmount)
+            .grants == std::vector<StaffItemGrant>{{kIronOre, 8}, {kCoal, 4}, {kAnvil, 1}});
 }
 
 TEST_CASE("Atlas : « Obtenir le manque » tait l'ingrédient suffisant", "[ui][atlas][staff]") {
   const std::array<CraftAtlasRow, 3> rows = SwordIngredients();
   // Une fois : le minerai et le charbon suffisent, seul le guide manque.
-  CHECK(ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kMissing, std::nullopt).grants ==
-        std::vector<StaffItemGrant>{{kAnvil, 1}});
+  CHECK(ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kMissing, std::nullopt,
+                                 ro::ui::kStaffItemMostAmount)
+            .grants == std::vector<StaffItemGrant>{{kAnvil, 1}});
   // Dix fois : 20 minerais exigés, 3 tenus ; le charbon suffit encore.
-  CHECK(ro::ui::CraftAtlasGrants(rows, 10, CraftAtlasGrantKind::kMissing, std::nullopt).grants ==
-        std::vector<StaffItemGrant>{{kIronOre, 17}, {kAnvil, 1}});
+  CHECK(ro::ui::CraftAtlasGrants(rows, 10, CraftAtlasGrantKind::kMissing, std::nullopt,
+                                 ro::ui::kStaffItemMostAmount)
+            .grants == std::vector<StaffItemGrant>{{kIronOre, 17}, {kAnvil, 1}});
 }
 
 TEST_CASE("Atlas : le compte et les quantités sont bornés", "[ui][atlas][staff]") {
@@ -297,11 +301,12 @@ TEST_CASE("Atlas : le compte et les quantités sont bornés", "[ui][atlas][staff
   const std::array<CraftAtlasRow, 1> heavy = {
       CraftAtlasRow{.item_id = kIronOre, .name = "Iron Ore", .quantity = kHeavyQuantity}};
   // Le compte ramené à [1, plafond] : zéro vaut une fabrication.
-  CHECK(ro::ui::CraftAtlasGrants(heavy, 0, CraftAtlasGrantKind::kAll, std::nullopt).grants ==
-        std::vector<StaffItemGrant>{{kIronOre, kHeavyQuantity}});
+  CHECK(ro::ui::CraftAtlasGrants(heavy, 0, CraftAtlasGrantKind::kAll, std::nullopt,
+                                 ro::ui::kStaffItemMostAmount)
+            .grants == std::vector<StaffItemGrant>{{kIronOre, kHeavyQuantity}});
   // Une pile pleine, pas davantage.
   CHECK(ro::ui::CraftAtlasGrants(heavy, ro::ui::kCraftAtlasMostCrafts, CraftAtlasGrantKind::kAll,
-                                 std::nullopt)
+                                 std::nullopt, ro::ui::kStaffItemMostAmount)
             .grants == std::vector<StaffItemGrant>{{kIronOre, ro::ui::kStaffItemMostAmount}});
 }
 
@@ -419,13 +424,15 @@ constexpr int kCoalPerCraft = 5;
 TEST_CASE("Atlas : un ingrédient non empilable est ramené aux cases libres", "[ui][atlas][staff]") {
   const std::array<CraftAtlasRow, 3> rows = ArmouryIngredients();
   // Cinq cases : trois couteaux, une pile de charbon, un bouclier.
-  const CraftAtlasGrantPlan roomy = ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 5);
+  const CraftAtlasGrantPlan roomy =
+      ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 5, ro::ui::kStaffItemMostAmount);
   CHECK(roomy.room == StaffItemRoom::kFits);
   CHECK(roomy.grants == std::vector<StaffItemGrant>{
                             {kKnife, kKnivesPerCraft}, {kCoal, kCoalPerCraft}, {kShield, 1}});
   // Deux cases : deux couteaux sur trois ; le charbon, empilable, n'est pas
   // borné ; le bouclier ne trouve plus de case et n'est pas demandé.
-  const CraftAtlasGrantPlan tight = ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 2);
+  const CraftAtlasGrantPlan tight =
+      ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 2, ro::ui::kStaffItemMostAmount);
   CHECK(tight.room == StaffItemRoom::kFull);
   CHECK(tight.grants == std::vector<StaffItemGrant>{{kKnife, 2}, {kCoal, kCoalPerCraft}});
 }
@@ -434,7 +441,8 @@ TEST_CASE("Atlas : une pile nouvelle prend sa case avant le suivant", "[ui][atla
   const std::array<CraftAtlasRow, 2> rows = {
       CraftAtlasRow{.item_id = kCoal, .name = "Coal", .quantity = 1, .stackable = true},
       CraftAtlasRow{.item_id = kKnife, .name = "Knife", .quantity = 2, .stackable = false}};
-  const CraftAtlasGrantPlan plan = ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 2);
+  const CraftAtlasGrantPlan plan =
+      ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 2, ro::ui::kStaffItemMostAmount);
   CHECK(plan.room == StaffItemRoom::kBounded);
   CHECK(plan.grants == std::vector<StaffItemGrant>{{kCoal, 1}, {kKnife, 1}});
 }
@@ -443,16 +451,18 @@ TEST_CASE("Atlas : empilable, inconnu ou sac non dit, rien n'est borné", "[ui][
   std::array<CraftAtlasRow, 1> rows = {CraftAtlasRow{
       .item_id = kCoal, .name = "Coal", .quantity = kCoalPerCraft, .stackable = true}};
   // Empilable, sac plein : la pile entière.
-  CHECK(ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 0).grants ==
-        std::vector<StaffItemGrant>{{kCoal, kCoalPerCraft}});
+  CHECK(
+      ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 0, ro::ui::kStaffItemMostAmount)
+          .grants == std::vector<StaffItemGrant>{{kCoal, kCoalPerCraft}});
   // Empilement inconnu : le comportement d'avant la table.
   rows[0].stackable.reset();
-  CHECK(ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 0).grants ==
-        std::vector<StaffItemGrant>{{kCoal, kCoalPerCraft}});
+  CHECK(
+      ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, 0, ro::ui::kStaffItemMostAmount)
+          .grants == std::vector<StaffItemGrant>{{kCoal, kCoalPerCraft}});
   // Non empilable, capacité du sac pas encore dite.
   rows[0].stackable = false;
-  const CraftAtlasGrantPlan unknown_bag =
-      ro::ui::CraftAtlasGrants(rows, 1, CraftAtlasGrantKind::kAll, std::nullopt);
+  const CraftAtlasGrantPlan unknown_bag = ro::ui::CraftAtlasGrants(
+      rows, 1, CraftAtlasGrantKind::kAll, std::nullopt, ro::ui::kStaffItemMostAmount);
   CHECK(unknown_bag.room == StaffItemRoom::kFits);
   CHECK(unknown_bag.grants == std::vector<StaffItemGrant>{{kCoal, kCoalPerCraft}});
 }

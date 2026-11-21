@@ -59,8 +59,10 @@ TEST_CASE("une ligne ou un panier incomplet se saute, le reste se lit", "[npc_sh
   CHECK(mine[0].name == "complet");
   REQUIRE(mine[0].lines.size() == 2);
   CHECK(mine[0].lines[0].item_name == "Red Potion");
-  // Une quantité au-delà d'une pile se ramène à la pile.
-  CHECK(mine[0].lines[1].amount == ro::sim::kNpcShopMostPerStack);
+  // ⚠ LA PILE DU SERVEUR N'EST PAS DITE À LA LECTURE : une quantité au-delà de
+  // la pile d'usine se garde, et l'achat la rejugera.
+  constexpr std::int64_t kBeyondFactoryStack = 99'999;
+  CHECK(mine[0].lines[1].amount == kBeyondFactoryStack);
 }
 
 TEST_CASE("au-delà de vingt paniers, un compte n'en relit que vingt", "[npc_shop_cart_file]") {

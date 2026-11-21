@@ -40,58 +40,69 @@ constexpr SessionRights kPlayer{.staff_tools = false};
 }  // namespace
 
 TEST_CASE("@item : l'identifiant, puis la quantité", "[app][chat][staff]") {
-  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = 5}) == "@item 1002 5");
+  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = 5},
+                         ro::ui::kStaffItemMostAmount) == "@item 1002 5");
   // Une pile pleine, pas davantage : au-delà le serveur refuserait tout.
   CHECK(StaffItemCommand(
-            StaffItemGrant{.item_id = kIronOre, .amount = ro::ui::kStaffItemMostAmount + 1}) ==
+            StaffItemGrant{.item_id = kIronOre, .amount = ro::ui::kStaffItemMostAmount + 1},
+            ro::ui::kStaffItemMostAmount) ==
         "@item 1002 " + std::to_string(ro::ui::kStaffItemMostAmount));
 }
 
 TEST_CASE("@item : une demande vide ne se compose pas", "[app][chat][staff]") {
   // Le serveur lirait une quantité nulle comme UN.
-  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = 0}).empty());
-  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = -3}).empty());
-  CHECK(StaffItemCommand(StaffItemGrant{.item_id = 0, .amount = 1}).empty());
+  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = 0},
+                         ro::ui::kStaffItemMostAmount)
+            .empty());
+  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = -3},
+                         ro::ui::kStaffItemMostAmount)
+            .empty());
+  CHECK(StaffItemCommand(StaffItemGrant{.item_id = 0, .amount = 1}, ro::ui::kStaffItemMostAmount)
+            .empty());
 }
 
 TEST_CASE("@item : rien ne part sans le droit du staff", "[app][chat][staff]") {
   const std::array<StaffItemGrant, 2> grants = {StaffItemGrant{.item_id = kIronOre, .amount = 2},
                                                 StaffItemGrant{.item_id = kCoal, .amount = 1}};
-  CHECK(StaffItemCommands(grants, kPlayer).empty());
-  CHECK(StaffItemCommands(grants, kStaff) ==
+  CHECK(StaffItemCommands(grants, kPlayer, ro::ui::kStaffItemMostAmount).empty());
+  CHECK(StaffItemCommands(grants, kStaff, ro::ui::kStaffItemMostAmount) ==
         std::vector<std::string>{"@item 1002 2", "@item 1003 1"});
 }
 
 TEST_CASE("@item : l'Atlas demande tout, pour N fabrications", "[app][chat][staff]") {
   const std::array<CraftAtlasRow, 3> recipe = Recipe();
   constexpr int kCrafts = 3;
-  CHECK(
-      StaffItemCommands(
-          ro::ui::CraftAtlasGrants(recipe, kCrafts, CraftAtlasGrantKind::kAll, std::nullopt).grants,
-          kStaff) == std::vector<std::string>{"@item 1002 6", "@item 1003 3", "@item 986 1"});
+  CHECK(StaffItemCommands(ro::ui::CraftAtlasGrants(recipe, kCrafts, CraftAtlasGrantKind::kAll,
+                                                   std::nullopt, ro::ui::kStaffItemMostAmount)
+                              .grants,
+                          kStaff, ro::ui::kStaffItemMostAmount) ==
+        std::vector<std::string>{"@item 1002 6", "@item 1003 3", "@item 986 1"});
 }
 
 TEST_CASE("@item : l'Atlas ne demande que le manque", "[app][chat][staff]") {
   const std::array<CraftAtlasRow, 3> recipe = Recipe();
   // Une fabrication : le minerai et le charbon suffisent, ils ne partent pas.
-  CHECK(StaffItemCommands(
-            ro::ui::CraftAtlasGrants(recipe, 1, CraftAtlasGrantKind::kMissing, std::nullopt).grants,
-            kStaff) == std::vector<std::string>{"@item 986 1"});
+  CHECK(StaffItemCommands(ro::ui::CraftAtlasGrants(recipe, 1, CraftAtlasGrantKind::kMissing,
+                                                   std::nullopt, ro::ui::kStaffItemMostAmount)
+                              .grants,
+                          kStaff,
+                          ro::ui::kStaffItemMostAmount) == std::vector<std::string>{"@item 986 1"});
   // Cinq : dix minerais exigés, trois tenus ; le charbon suffit encore.
   constexpr int kCrafts = 5;
-  CHECK(StaffItemCommands(
-            ro::ui::CraftAtlasGrants(recipe, kCrafts, CraftAtlasGrantKind::kMissing, std::nullopt)
-                .grants,
-            kStaff) == std::vector<std::string>{"@item 1002 7", "@item 986 1"});
+  CHECK(StaffItemCommands(ro::ui::CraftAtlasGrants(recipe, kCrafts, CraftAtlasGrantKind::kMissing,
+                                                   std::nullopt, ro::ui::kStaffItemMostAmount)
+                              .grants,
+                          kStaff, ro::ui::kStaffItemMostAmount) ==
+        std::vector<std::string>{"@item 1002 7", "@item 986 1"});
   // Tout tenu : rien à envoyer.
   std::array<CraftAtlasRow, 3> stocked = recipe;
   for (CraftAtlasRow& row : stocked) {
     row.owned = ro::ui::kStaffItemMostAmount;
   }
-  CHECK(StaffItemCommands(
-            ro::ui::CraftAtlasGrants(stocked, kCrafts, CraftAtlasGrantKind::kMissing, std::nullopt)
-                .grants,
-            kStaff)
+  CHECK(StaffItemCommands(ro::ui::CraftAtlasGrants(stocked, kCrafts, CraftAtlasGrantKind::kMissing,
+                                                   std::nullopt, ro::ui::kStaffItemMostAmount)
+                              .grants,
+                          kStaff, ro::ui::kStaffItemMostAmount)
             .empty());
 }
 
@@ -99,4 +110,24 @@ TEST_CASE("@itemreset : la commande nue, et seulement pour le staff", "[app][cha
   CHECK(StaffItemResetCommand(kStaff) == "@itemreset");
   // Le bouton a pu être dessiné une image avant que le droit ne tombe.
   CHECK(StaffItemResetCommand(kPlayer).empty());
+}
+
+TEST_CASE("@item : la pile du serveur borne la demande", "[app][chat][staff]") {
+  constexpr int kMoonlightItemAmountMax = 99'999;
+  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = 50'000},
+                         kMoonlightItemAmountMax) == "@item 1002 50000");
+  CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = kMoonlightItemAmountMax + 1},
+                         kMoonlightItemAmountMax) == "@item 1002 99999");
+}
+
+TEST_CASE("atlas du staff : la pile du serveur borne chaque ingrédient", "[app][chat][staff]") {
+  constexpr int kMoonlightItemAmountMax = 99'999;
+  const std::array<CraftAtlasRow, 1> heavy = {
+      CraftAtlasRow{.item_id = kIronOre, .name = "Iron Ore", .owned = 0, .quantity = 50'000}};
+  CHECK(ro::ui::CraftAtlasGrants(heavy, 1, CraftAtlasGrantKind::kAll, std::nullopt,
+                                 kMoonlightItemAmountMax)
+            .grants == std::vector<StaffItemGrant>{{kIronOre, 50'000}});
+  CHECK(ro::ui::CraftAtlasGrants(heavy, 2, CraftAtlasGrantKind::kAll, std::nullopt,
+                                 kMoonlightItemAmountMax)
+            .grants == std::vector<StaffItemGrant>{{kIronOre, kMoonlightItemAmountMax}});
 }

@@ -10,6 +10,7 @@
 #include "ro/sim/buying_store.h"
 #include "ro/sim/inventory.h"
 #include "ro/sim/player_status.h"
+#include "ro/sim/session_settings.h"
 
 namespace ro::sim {
 
@@ -39,7 +40,9 @@ enum class BuyingStoreDraftFault : std::uint8_t {
   kPriceAboveMost,
   // Le serveur exige d'en posséder au moins UN : c'est la pile qu'il complète.
   kNotInBag,
-  // Ce qu'on a déjà, plus ce qu'on veut, dépasse `kBuyingStoreMostOwned`.
+  // Ce qu'on a déjà, plus ce qu'on veut, dépasse la plus grande pile du
+  // serveur. La possession se lit dans LA PREMIÈRE PILE de l'objet, comme le
+  // serveur la cherche.
   kOwnedAboveMost,
   kLimitNotPositive,
   kLimitAboveZeny,
@@ -99,12 +102,12 @@ struct BuyingStoreSaleProblem {
 [[nodiscard]] bool BlocksOpening(BuyingStoreDraftFault fault) noexcept;
 
 // Le plus de lignes qu'une vente puisse porter : le client refuse d'émettre une
-// trame de plus de 0x800 octets, et celle-ci a douze octets d'en-tête puis huit
+// trame de plus de 0x800 octets, et celle-ci a douze octets d'en-tête puis dix
 // par ligne. ⚠ LA COUCHE RÉSEAU REFAIT LE COMPTE sur la disposition réelle, et
 // ses essais vérifient que les deux concordent.
 inline constexpr std::size_t kBuyingStoreSaleMostFrameBytes = 0x800;
 inline constexpr std::size_t kBuyingStoreSaleHeaderBytes = 12;
-inline constexpr std::size_t kBuyingStoreSaleLineBytes = 8;
+inline constexpr std::size_t kBuyingStoreSaleLineBytes = 10;
 inline constexpr std::size_t kBuyingStoreMostSaleLines =
     (kBuyingStoreSaleMostFrameBytes - kBuyingStoreSaleHeaderBytes) / kBuyingStoreSaleLineBytes;
 
@@ -139,11 +142,13 @@ struct CarriedWeight {
 // possède ; `bag` est son sac. `facts` dit, ligne à ligne, ce que la base du
 // serveur sait de l'objet : vide, ou d'une autre longueur que `lines`, rien
 // n'en est jugé. La surcharge ne se juge que si chaque ligne a son poids et
-// que `carried` est connu.
+// que `carried` est connu. `item_amount_max` : la plus grande pile du serveur
+// (`SessionSettings::item_amount_max`).
 [[nodiscard]] std::vector<BuyingStoreDraftProblem> CheckBuyingStoreDraft(
     std::string_view title_on_wire, std::int64_t zeny_limit, std::span<const BuyingStoreWish> lines,
     std::size_t slots, std::span<const InventoryItem> bag, std::int64_t zeny,
-    std::span<const BuyingStoreItemFacts> facts = {}, CarriedWeight carried = {});
+    std::int64_t item_amount_max, std::span<const BuyingStoreItemFacts> facts = {},
+    CarriedWeight carried = {});
 
 // Ce que rapporterait cette vente, aux prix de l'acheteur. Une ligne d'un objet
 // qu'il ne veut pas compte pour rien.

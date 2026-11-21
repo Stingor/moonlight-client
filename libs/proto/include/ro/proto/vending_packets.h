@@ -21,7 +21,8 @@ struct VendingOpenLine {
   // ⚠ LA CASE DE CHARRETTE VUE DU CLIENT, soit l'index du serveur plus deux :
   // celle que la liste de la charrette a donnée, renvoyée telle quelle.
   std::uint16_t cart_slot = 0;
-  std::uint16_t amount = 0;
+  // ⚠ ÉLARGI EN `int32` PAR LE SERVEUR MOONLIGHT : une pile y va jusqu'à `MAX_AMOUNT`.
+  std::int32_t amount = 0;
   std::uint32_t price_zeny = 0;
 };
 
@@ -42,7 +43,7 @@ struct VendingOpenRequest {
   static constexpr std::uint16_t kOpcode = 0x01B2;
   // Opcode, longueur, titre, octet d'ouverture.
   static constexpr std::size_t kHeaderSize = 85;
-  static constexpr std::size_t kLineSize = 8;
+  static constexpr std::size_t kLineSize = 10;
   // Le titre, NUL compris (`MESSAGE_SIZE`).
   static constexpr std::size_t kTitleBytes = 80;
   static constexpr std::uint8_t kCancel = 0;

@@ -81,7 +81,7 @@ TEST_CASE("Jeu : la table suit la structure là où le serveur se contredit", "[
   // premier monstre tué.
   const auto dropped = PacketLength(0x0ADD);
   REQUIRE(dropped.has_value());
-  CHECK(*dropped == 24);  // la table du serveur en annonce 22
+  CHECK(*dropped == 26);  // la quantité y est sur quatre octets
 
   const auto feed_pet = PacketLength(0x01A3);
   REQUIRE(feed_pet.has_value());

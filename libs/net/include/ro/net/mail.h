@@ -79,8 +79,8 @@ struct MailWireFields {
                                                                      std::int64_t zeny);
 
 // L'ajout d'une pièce jointe. Refuse une case avant `sim::kMailFirstBagSlot` —
-// zéro est le chemin du zeny côté serveur — et une quantité nulle, négative ou
-// au-delà de `sim::kMailMostAttachAmount`.
+// zéro est le chemin du zeny côté serveur — et une quantité nulle ou négative.
+// La pile du serveur, elle, se juge dans `sim::Mailbox::CheckAttach`.
 [[nodiscard]] core::Result<std::vector<std::uint8_t>> EncodeAttachItem(std::uint16_t client_slot,
                                                                        std::int32_t amount);
 

@@ -10,8 +10,9 @@ namespace ro::sim {
 namespace {
 
 std::int32_t SaturatedSum(std::int32_t held, std::int32_t added) noexcept {
-  const std::int32_t sum = held + added;
-  return std::clamp(sum, std::int32_t{0}, std::int32_t{std::numeric_limits<std::int16_t>::max()});
+  const std::int64_t sum = std::int64_t{held} + added;
+  return static_cast<std::int32_t>(
+      std::clamp<std::int64_t>(sum, 0, std::numeric_limits<std::int32_t>::max()));
 }
 
 }  // namespace
@@ -435,7 +436,7 @@ MailAttachFault Mailbox::CheckAttach(const InventoryItem& bag_item,
   if (left < 1) {
     return MailAttachFault::kAllAttached;
   }
-  if (amount < 1 || amount > left || amount > kMailMostAttachAmount) {
+  if (amount < 1 || amount > left || amount > most_attach_amount_) {
     return MailAttachFault::kBadAmount;
   }
   if (!Engages(bag_item.client_slot) && DistinctEngaged() >= kMailMostItems) {
@@ -444,13 +445,13 @@ MailAttachFault Mailbox::CheckAttach(const InventoryItem& bag_item,
   return MailAttachFault::kNone;
 }
 
-void Mailbox::NoteAttachSent(const InventoryItem& bag_item, std::int16_t amount,
+void Mailbox::NoteAttachSent(const InventoryItem& bag_item, std::int32_t amount,
                              std::uint32_t now_ms) {
   pending_attaches_.push_back(
       MailPendingAttach{.item = bag_item, .amount = amount, .sent_ms = now_ms});
 }
 
-void Mailbox::TellAttachResult(std::uint8_t code, const InventoryItem& item, std::int16_t count,
+void Mailbox::TellAttachResult(std::uint8_t code, const InventoryItem& item, std::int32_t count,
                                std::int32_t weight) {
   if (code != kMailAttachSucceeded) {
     InventoryItem refused = item;

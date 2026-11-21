@@ -50,7 +50,7 @@ core::Result<void> RequestTakeOffAll(Connection& link, std::uint32_t worn_at) {
 }
 
 core::Result<void> RequestDropItem(Connection& link, std::uint16_t client_slot,
-                                   std::uint16_t amount) {
+                                   std::int32_t amount) {
   proto::DropItemRequest request;
   request.client_slot = client_slot;
   request.amount = amount;

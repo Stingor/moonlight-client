@@ -337,7 +337,7 @@ struct GroundItem {
   // 🔴 LE CLIENT NE LE MONTRE JAMAIS, et ce n'est pas un oubli de notre part :
   // il le retient et ne l'affiche nulle part — son nameplate ne porte qu'un
   // rectangle de désignation. Le montrer est donc un AJOUT assumé.
-  std::uint16_t amount = 1;
+  std::int32_t amount = 1;
   // L'IDENTIFIANT DE L'OBJET, sur les 32 bits que le fil lui donne.
   //
   // 🔴 PAS DANS `look.job`, qui n'a que 16 bits : un objet d'identifiant

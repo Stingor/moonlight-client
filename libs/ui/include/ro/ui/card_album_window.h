@@ -87,7 +87,7 @@ struct CardAlbumSourceMark {
 // UNE POCHETTE : une carte du catalogue, telle que le serveur la décrit.
 struct CardAlbumPocketView {
   std::uint32_t card_id = 0;
-  std::uint16_t reserve = 0;
+  std::int32_t reserve = 0;
   bool unlocked = false;
   // Voir `kCardFamilyArmor`.
   std::uint8_t families = 0;

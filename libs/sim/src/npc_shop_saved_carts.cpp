@@ -27,7 +27,8 @@ std::string TidySavedCartName(std::string_view typed) {
   return std::string(core::Utf8Prefix(typed, kRoom));
 }
 
-std::vector<SavedCartLine> TidySavedCartLines(std::span<const SavedCartLine> lines) {
+std::vector<SavedCartLine> TidySavedCartLines(std::span<const SavedCartLine> lines,
+                                              std::int64_t most_amount) {
   std::vector<SavedCartLine> tidy;
   for (const SavedCartLine& line : lines) {
     if (line.item_id == 0 || line.amount <= 0) {
@@ -36,21 +37,22 @@ std::vector<SavedCartLine> TidySavedCartLines(std::span<const SavedCartLine> lin
     const auto same = std::ranges::find(tidy, line.item_id, &SavedCartLine::item_id);
     if (same == tidy.end()) {
       SavedCartLine kept = line;
-      kept.amount = std::min(line.amount, kNpcShopMostPerStack);
+      kept.amount = std::min(line.amount, most_amount);
       tidy.push_back(std::move(kept));
     } else {
-      same->amount = std::min(same->amount + line.amount, kNpcShopMostPerStack);
+      same->amount = std::min(same->amount + line.amount, most_amount);
     }
   }
   return tidy;
 }
 
-SavedCartRefusal SavedCartBook::Save(std::string_view name, std::span<const SavedCartLine> lines) {
+SavedCartRefusal SavedCartBook::Save(std::string_view name, std::span<const SavedCartLine> lines,
+                                     std::int64_t most_amount) {
   std::string tidy = TidySavedCartName(name);
   if (tidy.empty()) {
     return SavedCartRefusal::kEmptyName;
   }
-  std::vector<SavedCartLine> kept_lines = TidySavedCartLines(lines);
+  std::vector<SavedCartLine> kept_lines = TidySavedCartLines(lines, most_amount);
   if (kept_lines.empty()) {
     return SavedCartRefusal::kEmptyCart;
   }

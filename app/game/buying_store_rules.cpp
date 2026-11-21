@@ -177,7 +177,7 @@ std::vector<BuyingStoreSaleCandidate> BuyingStoreSaleCandidates(
   return candidates;
 }
 
-const char* DraftFaultText(BuyingStoreDraftFault fault) {
+std::string DraftFaultText(BuyingStoreDraftFault fault, std::int64_t item_amount_max) {
   switch (fault) {
     case BuyingStoreDraftFault::kNoLine:
       return ro::core::Tr("Pose au moins un item.");
@@ -196,7 +196,9 @@ const char* DraftFaultText(BuyingStoreDraftFault fault) {
     case BuyingStoreDraftFault::kNotInBag:
       return ro::core::Tr("Il faut en posséder au moins un dans l'inventory.");
     case BuyingStoreDraftFault::kOwnedAboveMost:
-      return ro::core::Tr("Ce qu'on a, plus ce qu'on veut, dépasserait 9,999 exemplaires.");
+      return ro::core::Printed(
+          ro::core::Tr("Ce qu'on a, plus ce qu'on veut, dépasserait %lld exemplaires."),
+          static_cast<long long>(item_amount_max));
     case BuyingStoreDraftFault::kLimitNotPositive:
       return ro::core::Tr("Renseigne la limite de zeny à dépenser.");
     case BuyingStoreDraftFault::kLimitAboveZeny:
@@ -210,7 +212,7 @@ const char* DraftFaultText(BuyingStoreDraftFault fault) {
       return ro::core::Tr(
           "La limite ne paie pas tout : le buying store fermera quand elle sera épuisée.");
   }
-  return "";
+  return {};
 }
 
 const char* SaleFaultText(BuyingStoreSaleFault fault) {

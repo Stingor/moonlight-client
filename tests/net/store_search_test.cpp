@@ -61,7 +61,7 @@ Frame ResultsFrame(bool first_page, bool more, std::uint8_t uses, std::size_t co
     entry.itemId = 1201;
     entry.itemType = 5;
     entry.price = 1500;
-    entry.amount = 3;
+    entry.amount = 99'999;
     entry.slot.card = {4001, 0, 0, 0};
     entry.option_data[0] = {.index = 25, .value = 3, .param = 0};
     entry.refine = 7;
@@ -90,7 +90,7 @@ TEST_CASE("Recherche d'échoppes : ouverture, pages, refus et position se décod
   CHECK(result.price_zeny == 1500);
   CHECK(result.item.item_id == 1201);
   CHECK(result.item.type == 5);
-  CHECK(result.item.amount == 3);
+  CHECK(result.item.amount == 99'999);
   CHECK(result.item.identified);
   CHECK(result.item.cards[0] == 4001);
   CHECK(result.item.options[0].id == 25);

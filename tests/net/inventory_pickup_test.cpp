@@ -174,3 +174,36 @@ TEST_CASE("Sac : une location échue quitte le sac, case entière", "[net][inven
   // vide : sans effet.
   CHECK(ApplyInventoryFrame(FrameOf(Encode(expired)), world, kNowMs) == FrameOutcome::kIgnored);
 }
+
+TEST_CASE("Sac : une pile au-delà de seize bits entre, se consomme et sort", "[net][inventaire]") {
+  // Le serveur Moonlight porte ces quantités sur quatre octets.
+  constexpr std::uint16_t kSlot = 2;
+  constexpr std::int32_t kHugeStack = 99'999;
+  World world;
+  ro::proto::ZcItemPickupAck picked = Picked(kSlot, 501, 0);
+  picked.count = kHugeStack;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(picked)), world, kNowMs) == FrameOutcome::kApplied);
+  REQUIRE(world.inventory().Find(kSlot) != nullptr);
+  CHECK(world.inventory().Find(kSlot)->amount == kHugeStack);
+
+  ro::proto::ZcUseItemAck used;
+  used.index = kSlot;
+  used.itemId = 501;
+  used.AID = world.player_id();
+  used.amount = kHugeStack - 1;
+  used.result = 1;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(used)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().Find(kSlot)->amount == kHugeStack - 1);
+
+  ro::proto::ZcDeleteItemFromBody removed;
+  removed.index = kSlot;
+  removed.count = kHugeStack - 2;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(removed)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().Find(kSlot)->amount == 1);
+
+  ro::proto::ZcItemThrowAck thrown;
+  thrown.index = kSlot;
+  thrown.count = 1;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(thrown)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().Find(kSlot) == nullptr);
+}

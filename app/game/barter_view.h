@@ -40,9 +40,13 @@ struct BarterResultSaying {
 // Les six gardes que le client d'origine pose avant la mise au panier parlent
 // avec SES mots ; le reste — que le serveur refuse en silence, ou avec un code
 // après coup — avec les nôtres, qui nomment l'item en cause.
+//
+// `most_per_line` : la plus grande pile qui a jugé le panier, que citent les
+// refus de ligne et de pile (`BarterCartCheck::most_per_line`).
 [[nodiscard]] std::string BarterRefusalText(ro::sim::BarterCartRefusal refusal,
                                             std::string_view item_name,
-                                            const ro::vfs::ItemWords& words);
+                                            const ro::vfs::ItemWords& words,
+                                            std::uint32_t most_per_line);
 
 // LE MÊME, DIT D'UN CONTRÔLE ENTIER : un refus de poids y donne ses chiffres.
 //

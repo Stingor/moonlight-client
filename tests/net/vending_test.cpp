@@ -79,43 +79,44 @@ Frame PreparationFrame(std::uint16_t lines) {
   return Framed(0x012D, bytes);
 }
 
-// Ma propre échoppe : une ligne de cinquante-huit octets, prix en tête.
-Frame MyListFrame(std::uint16_t slot, std::uint16_t amount, std::uint32_t price) {
+// Ma propre échoppe : une ligne de soixante octets, prix en tête, quantité sur
+// quatre octets.
+Frame MyListFrame(std::uint16_t slot, std::int32_t amount, std::uint32_t price) {
   std::vector<std::uint8_t> bytes;
   PutU16(bytes, 0x0B40);
-  PutU16(bytes, 8 + 58);
+  PutU16(bytes, 8 + 60);
   PutU32(bytes, kMyAid);
   PutU32(bytes, price);
   PutU16(bytes, slot);
-  PutU16(bytes, amount);
+  PutU32(bytes, static_cast<std::uint32_t>(amount));
   PutItemBody(bytes, 1201);
   PutU8(bytes, 7);  // raffinement
   PutU8(bytes, 2);  // grade
   return Framed(0x0B40, bytes);
 }
 
-Frame SaleFrame(std::uint16_t slot, std::uint16_t amount, std::int32_t zeny) {
+Frame SaleFrame(std::uint16_t slot, std::int32_t amount, std::int32_t zeny) {
   std::vector<std::uint8_t> bytes;
   PutU16(bytes, 0x09E5);
   PutU16(bytes, slot);
-  PutU16(bytes, amount);
+  PutU32(bytes, static_cast<std::uint32_t>(amount));
   PutU32(bytes, 150001);
   PutU32(bytes, 1'700'000'000);
   PutU32(bytes, static_cast<std::uint32_t>(zeny));
   return Framed(0x09E5, bytes);
 }
 
-// L'échoppe d'un autre : soixante-quatre octets par offre, quantité avant la
-// case, emplacement et apparence après les options.
+// L'échoppe d'un autre : soixante-six octets par offre, quantité sur quatre
+// octets avant la case, emplacement et apparence après les options.
 Frame VisitFrame(int offers) {
   std::vector<std::uint8_t> bytes;
   PutU16(bytes, 0x0B3D);
-  PutU16(bytes, static_cast<std::uint16_t>(12 + 64 * offers));
+  PutU16(bytes, static_cast<std::uint16_t>(12 + 66 * offers));
   PutU32(bytes, kVendorAid);
   PutU32(bytes, kVenderId);
   for (int rank = 0; rank < offers; ++rank) {
     PutU32(bytes, 900);
-    PutU16(bytes, 5);
+    PutU32(bytes, 99'999);
     PutU16(bytes, static_cast<std::uint16_t>(2 + rank));
     PutItemBody(bytes, 2301);
     PutU32(bytes, 0x10);  // emplacement
@@ -134,14 +135,14 @@ TEST_CASE("Échoppe : préparation, liste, résultat et ventes se décodent", "[
   CHECK(vending.preparing());
   CHECK(vending.offered_lines() == 7);
 
-  REQUIRE(ApplyVendingFrame(MyListFrame(4, 10, 50), vending) == FrameOutcome::kApplied);
+  REQUIRE(ApplyVendingFrame(MyListFrame(4, 99'999, 50), vending) == FrameOutcome::kApplied);
   REQUIRE(vending.shop_open());
   CHECK(vending.shop_owner_aid() == kMyAid);
   REQUIRE(vending.shop_lines().size() == 1);
   const ro::sim::VendingLine& line = vending.shop_lines()[0];
   CHECK(line.price_zeny == 50);
   CHECK(line.item.client_slot == 4);
-  CHECK(line.item.amount == 10);
+  CHECK(line.item.amount == 99'999);
   CHECK(line.item.type == 4);
   CHECK(line.item.item_id == 1201);
   CHECK(line.item.identified);
@@ -158,8 +159,8 @@ TEST_CASE("Échoppe : préparation, liste, résultat et ventes se décodent", "[
   REQUIRE(ApplyVendingFrame(Framed(0x0A28, ack), vending) == FrameOutcome::kApplied);
   CHECK(vending.opening_result_seq() == 1);
 
-  REQUIRE(ApplyVendingFrame(SaleFrame(4, 3, 150), vending) == FrameOutcome::kApplied);
-  CHECK(vending.shop_lines()[0].item.amount == 7);
+  REQUIRE(ApplyVendingFrame(SaleFrame(4, 70'000, 150), vending) == FrameOutcome::kApplied);
+  CHECK(vending.shop_lines()[0].item.amount == 29'999);
   REQUIRE(vending.journal().size() == 1);
   CHECK(vending.journal()[0].buyer_char_id == 150001);
   CHECK(vending.journal()[0].sold_at_unix_s == 1'700'000'000);
@@ -181,7 +182,7 @@ TEST_CASE("Échoppe visitée : liste, refus, enseigne et carte", "[net][vending]
   REQUIRE(vending.offers().size() == 2);
   const ro::sim::VendingLine& offer = vending.offers()[1];
   CHECK(offer.price_zeny == 900);
-  CHECK(offer.item.amount == 5);
+  CHECK(offer.item.amount == 99'999);
   CHECK(offer.item.client_slot == 3);
   CHECK(offer.item.item_id == 2301);
   CHECK(offer.item.wearable_at == 0x10);
@@ -192,12 +193,12 @@ TEST_CASE("Échoppe visitée : liste, refus, enseigne et carte", "[net][vending]
   std::vector<std::uint8_t> refused;
   PutU16(refused, 0x0135);
   PutU16(refused, 3);
-  PutU16(refused, 9);
+  PutU32(refused, 70'000);
   PutU8(refused, ro::sim::kVendingBuyOutOfStock);
   REQUIRE(ApplyVendingFrame(Framed(0x0135, refused), vending) == FrameOutcome::kApplied);
   CHECK(vending.purchase_result() == ro::sim::kVendingBuyOutOfStock);
   CHECK(vending.purchase_result_slot() == 3);
-  CHECK(vending.purchase_result_amount() == 9);
+  CHECK(vending.purchase_result_amount() == 70'000);
 
   SECTION("l'enseigne qui disparaît ferme la visite sans être consommée") {
     std::vector<std::uint8_t> gone;
@@ -224,11 +225,11 @@ TEST_CASE("Échoppe : l'ouverture, l'abandon et la fermeture, sur le fil", "[net
     InventoryItem item;
     item.client_slot = 4;
     item.item_id = 512;
-    item.amount = 10;
+    item.amount = 99'999;
     item.identified = true;
     return item;
   }()};
-  const std::array<VendingSetupLine, 1> lines = {VendingSetupLine{4, 10, 50}};
+  const std::array<VendingSetupLine, 1> lines = {VendingSetupLine{4, 70'000, 50}};
 
   // Sans préparation, rien ne part.
   CHECK_FALSE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0, kFactoryZenyMax)
@@ -246,17 +247,17 @@ TEST_CASE("Échoppe : l'ouverture, l'abandon et la fermeture, sur le fil", "[net
 
   REQUIRE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0, kFactoryZenyMax)
               .has_value());
-  const std::vector<std::uint8_t> open = server.Receive(85 + 8);
-  REQUIRE(open.size() == 85 + 8);
+  const std::vector<std::uint8_t> open = server.Receive(85 + 10);
+  REQUIRE(open.size() == 85 + 10);
   CHECK(ReadU16(open, 0) == 0x01B2);
-  CHECK(ReadU16(open, 2) == 85 + 8);
+  CHECK(ReadU16(open, 2) == 85 + 10);
   CHECK(open[4] == 'P');
   CHECK(open[9] == 's');
   CHECK(open[10] == 0);
   CHECK(open[84] == 1);
   CHECK(ReadU16(open, 85) == 4);
-  CHECK(ReadU16(open, 87) == 10);
-  CHECK(ReadU32(open, 89) == 50);
+  CHECK(ReadU32(open, 87) == 70'000);
+  CHECK(ReadU32(open, 91) == 50);
   CHECK(vending.opening_pending());
   // Déjà en route : ne repart pas.
   CHECK_FALSE(ro::net::RequestVendingOpen(link, vending, "Pommes", lines, cart, 0, kFactoryZenyMax)
@@ -289,31 +290,31 @@ TEST_CASE("Échoppe visitée : la liste et l'achat suivi de sa liste, sur le fil
   CHECK(ReadU32(asked, 2) == kVendorAid);
 
   Vending vending;
-  const std::array<VendingBasketLine, 2> basket = {VendingBasketLine{2, 2},
-                                                   VendingBasketLine{2, 1}};
+  const std::array<VendingBasketLine, 2> basket = {VendingBasketLine{2, 50'000},
+                                                   VendingBasketLine{2, 20'000}};
   // Sans visite, rien ne part.
   CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 1'000'000).has_value());
 
   REQUIRE(ApplyVendingFrame(VisitFrame(2), vending) == FrameOutcome::kApplied);
   // Zeny insuffisants : refusé.
-  CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 2'699).has_value());
+  CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 62'999'999).has_value());
 
-  REQUIRE(ro::net::RequestVendingPurchase(link, vending, basket, 2'700).has_value());
-  const std::vector<std::uint8_t> buy = server.Receive(16);
-  REQUIRE(buy.size() == 16);
+  REQUIRE(ro::net::RequestVendingPurchase(link, vending, basket, 63'000'000).has_value());
+  const std::vector<std::uint8_t> buy = server.Receive(18);
+  REQUIRE(buy.size() == 18);
   CHECK(ReadU16(buy, 0) == 0x0801);
-  CHECK(ReadU16(buy, 2) == 16);
+  CHECK(ReadU16(buy, 2) == 18);
   CHECK(ReadU32(buy, 4) == kVendorAid);
   CHECK(ReadU32(buy, 8) == kVenderId);
   // Les deux lignes de la même offre, fusionnées : quantité, puis case.
-  CHECK(ReadU16(buy, 12) == 3);
-  CHECK(ReadU16(buy, 14) == 2);
+  CHECK(ReadU32(buy, 12) == 70'000);
+  CHECK(ReadU16(buy, 16) == 2);
   const std::vector<std::uint8_t> refresh = server.Receive(6);
   REQUIRE(refresh.size() == 6);
   CHECK(ReadU16(refresh, 0) == 0x0130);
   CHECK(ReadU32(refresh, 2) == kVendorAid);
   CHECK(vending.purchase_pending());
-  CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 2'700).has_value());
+  CHECK_FALSE(ro::net::RequestVendingPurchase(link, vending, basket, 63'000'000).has_value());
 
   // La liste revient vide : tout est acheté.
   REQUIRE(ApplyVendingFrame(VisitFrame(0), vending) == FrameOutcome::kApplied);

@@ -29,8 +29,7 @@ sim::InventoryItem ItemFrom(const proto::ZcAddExchangeItem& packet) {
   sim::InventoryItem item;
   item.item_id = packet.itemId;
   item.type = packet.itemType;
-  item.amount = static_cast<std::int16_t>(
-      std::min<std::int32_t>(packet.amount, std::numeric_limits<std::int16_t>::max()));
+  item.amount = packet.amount;
   item.identified = packet.identified != 0;
   item.damaged = packet.damaged != 0;
   item.cards = packet.slot.card;
@@ -270,7 +269,7 @@ core::Result<void> OfferDealItem(Connection& link, sim::Deal& deal,
   packet.index = bag_item.client_slot;
   packet.amount = amount;
   link.Send(proto::Encode(packet));
-  deal.NoteAddSent(bag_item, static_cast<std::int16_t>(amount), now_ms);
+  deal.NoteAddSent(bag_item, amount, now_ms);
   return {};
 }
 

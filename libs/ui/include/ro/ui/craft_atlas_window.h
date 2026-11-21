@@ -60,7 +60,7 @@ inline constexpr std::size_t kCraftAtlasFilterBytes = 64;
 
 // LE NOMBRE DE FABRICATIONS QUE LE STAFF PEUT DEMANDER D'UN COUP. Assez pour
 // éprouver une fabrication en série ; au-delà, les quantités butent de toute
-// façon sur une pile pleine (`kStaffItemMostAmount`).
+// façon sur une pile pleine (`CraftAtlasView::staff_item_most`).
 inline constexpr int kCraftAtlasMostCrafts = 100;
 
 // UNE LIGNE D'ITEM, dans une liste ou dans la fiche.
@@ -181,6 +181,8 @@ struct CraftAtlasView {
   // Les cases libres du sac, qui bornent les ingrédients non empilables. Vide
   // tant que le serveur n'a pas dit la capacité du sac : rien n'est borné.
   std::optional<int> free_bag_slots;
+  // La plus grande pile du serveur, qui borne chaque demande.
+  int staff_item_most = kStaffItemMostAmount;
 };
 
 // Les onglets de la colonne des listes, dans leur ordre.
@@ -269,7 +271,7 @@ struct CraftAtlasGrantPlan {
 
 // LES DEMANDES DU STAFF POUR `crafts` FABRICATIONS, dans l'ordre de la
 // recette. `crafts` est ramené à [1, `kCraftAtlasMostCrafts`], et chaque
-// quantité à `kStaffItemMostAmount`.
+// quantité à `most_amount`, la plus grande pile du serveur.
 //
 // 🔴 LES CASES LIBRES SE PARTAGENT, dans l'ordre où le serveur reçoit les
 // commandes : un ingrédient non empilable prend une case par exemplaire, une
@@ -278,7 +280,8 @@ struct CraftAtlasGrantPlan {
 // ingrédient empilable ou d'empilement inconnu n'est jamais borné.
 [[nodiscard]] CraftAtlasGrantPlan CraftAtlasGrants(std::span<const CraftAtlasRow> ingredients,
                                                    int crafts, CraftAtlasGrantKind kind,
-                                                   std::optional<int> free_bag_slots);
+                                                   std::optional<int> free_bag_slots,
+                                                   int most_amount);
 
 // ── L'APERÇU AU SURVOL D'UN LIEN DE RECETTE ─────────────────────────────────
 //

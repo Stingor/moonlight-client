@@ -48,7 +48,7 @@ ro::proto::MoonlightMarketEntry Entry(std::uint32_t price) {
   entry.store_id = kStoreId;
   entry.owner_aid = kOwnerAid;
   entry.itemId = kSwordId;
-  entry.amount = 3;
+  entry.amount = 99'999;
   entry.price = price;
   entry.refine = 7;
   entry.grade = 2;
@@ -174,7 +174,7 @@ TEST_CASE("Marché : une réponse en deux trames ne se montre qu'entière", "[ne
   CHECK(offer.price_zeny == 300);
   CHECK(offer.autotrade);
   CHECK(offer.item.item_id == kSwordId);
-  CHECK(offer.item.amount == 3);
+  CHECK(offer.item.amount == 99'999);
   CHECK(offer.item.refine_level == 7);
   CHECK(offer.item.grade == 2);
   CHECK(offer.item.cards[0] == kCardId);

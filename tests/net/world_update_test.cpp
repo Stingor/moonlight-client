@@ -586,12 +586,14 @@ TEST_CASE("Traduction : un objet au sol entre, tombe, et se ramasse", "[net][upd
   lying.y = 12;
   lying.subX = 12;
   lying.subY = 4;
+  lying.amount = 99'999;
   CHECK(ApplyFrame(FrameOf(Encode(lying)), world, 0) == FrameOutcome::kApplied);
   const ro::sim::Actor* potion = world.Find(200'001);
   REQUIRE(potion != nullptr);
   CHECK(potion->kind == ActorKind::kItem);
   REQUIRE(potion->ground_item.has_value());
   CHECK(potion->ground_item->item_id == 501);
+  CHECK(potion->ground_item->amount == 99'999);
   CHECK(potion->position.x == 10);
   CHECK(potion->position.y == 12);
   CHECK(potion->sub_x == 12);
@@ -604,12 +606,14 @@ TEST_CASE("Traduction : un objet au sol entre, tombe, et se ramasse", "[net][upd
   falling.yPos = 12;
   falling.subX = 3;
   falling.subY = 9;
+  falling.count = 70'000;
   CHECK(ApplyFrame(FrameOf(Encode(falling)), world, 0) == FrameOutcome::kApplied);
   const ro::sim::Actor* apple = world.Find(200'002);
   REQUIRE(apple != nullptr);
   CHECK(apple->kind == ActorKind::kItem);
   REQUIRE(apple->ground_item.has_value());
   CHECK(apple->ground_item->item_id == 512);
+  CHECK(apple->ground_item->amount == 70'000);
   CHECK(apple->sub_x == 3);
 
   ro::proto::ZcItemDisappear taken;

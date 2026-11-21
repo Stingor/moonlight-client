@@ -54,12 +54,11 @@ std::vector<ro::sim::VendingSetupLine> VendingStage::SetupLinesOf(
     // ⚠ SATURÉ, JAMAIS REPLIÉ : un prix trop grand doit rester trop grand pour
     // le contrôle qui le refuse.
     const std::int64_t shown = price.value_or(0);
-    lines.push_back(ro::sim::VendingSetupLine{
-        .cart_slot = line.cart_slot,
-        .amount = static_cast<std::uint16_t>(
-            std::clamp(line.amount, 0, int{std::numeric_limits<std::uint16_t>::max()})),
-        .price_zeny = static_cast<std::uint32_t>(
-            std::clamp<std::int64_t>(shown, 0, std::numeric_limits<std::uint32_t>::max()))});
+    lines.push_back(
+        ro::sim::VendingSetupLine{.cart_slot = line.cart_slot,
+                                  .amount = std::max(line.amount, 0),
+                                  .price_zeny = static_cast<std::uint32_t>(std::clamp<std::int64_t>(
+                                      shown, 0, std::numeric_limits<std::uint32_t>::max()))});
   }
   return lines;
 }
@@ -257,10 +256,8 @@ void VendingStage::ComposeVisit(ro::ui::VendingVisitWindowState& state,
   std::vector<ro::sim::VendingBasketLine> lines;
   lines.reserve(state.basket.size());
   for (const ro::ui::VendingBasketEntry& entry : state.basket) {
-    lines.push_back(ro::sim::VendingBasketLine{
-        .shop_slot = entry.shop_slot,
-        .amount = static_cast<std::uint16_t>(
-            std::clamp(entry.amount, 0, int{std::numeric_limits<std::uint16_t>::max()}))});
+    lines.push_back(ro::sim::VendingBasketLine{.shop_slot = entry.shop_slot,
+                                               .amount = std::max(entry.amount, 0)});
   }
   visit_blockers_.clear();
   if (!lines.empty()) {

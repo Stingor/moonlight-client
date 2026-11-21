@@ -1,6 +1,8 @@
 #include "ro/sim/vending.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <limits>
 #include <utility>
 
 #include "ro/core/text.h"
@@ -62,8 +64,10 @@ void Vending::TellShopOpened(std::uint32_t owner_aid, std::vector<VendingLine> l
   ClearJournal();
 }
 
-void Vending::TellSale(std::uint16_t cart_slot, std::uint16_t amount, std::uint32_t buyer_char_id,
+void Vending::TellSale(std::uint16_t cart_slot, std::int32_t amount, std::uint32_t buyer_char_id,
                        std::uint32_t sold_at_unix_s, std::int32_t zeny) {
+  // Une quantité négative ne vend rien.
+  amount = std::max(amount, 0);
   VendingSale sale;
   sale.item.client_slot = cart_slot;
   sale.zeny = zeny;
@@ -75,14 +79,14 @@ void Vending::TellSale(std::uint16_t cart_slot, std::uint16_t amount, std::uint3
   });
   if (line != shop_lines_.end()) {
     sale.item = line->item;
-    const int left = std::max(0, static_cast<int>(line->item.amount) - static_cast<int>(amount));
-    line->item.amount = static_cast<std::int16_t>(left);
+    const std::int32_t left = std::max(0, line->item.amount - amount);
+    line->item.amount = left;
     if (left == 0) {
       shop_lines_.erase(line);
     }
     ++shop_seq_;
   }
-  sale.item.amount = static_cast<std::int16_t>(amount);
+  sale.item.amount = amount;
 
   journal_.push_back(std::move(sale));
   earned_zeny_ += zeny;
@@ -131,7 +135,7 @@ void Vending::TellVisit(std::uint32_t vendor_aid, std::uint32_t vender_id,
 
 void Vending::NotePurchaseSent() noexcept { purchase_pending_ = true; }
 
-void Vending::TellPurchaseRefused(std::uint16_t shop_slot, std::uint16_t amount,
+void Vending::TellPurchaseRefused(std::uint16_t shop_slot, std::int32_t amount,
                                   std::uint8_t result) {
   purchase_result_ = result;
   purchase_result_slot_ = shop_slot;
@@ -262,7 +266,7 @@ std::vector<VendingSetupRefusal> CheckVendingSetup(std::string_view title_utf8,
       refuse(VendingSetupFault::kNotInCart, rank);
       continue;
     }
-    if (static_cast<int>(line.amount) > static_cast<int>(stack->amount)) {
+    if (line.amount > stack->amount) {
       refuse(VendingSetupFault::kAmountAboveStack, rank);
     }
     if (!stack->identified) {
@@ -294,8 +298,9 @@ std::vector<VendingBasketLine> MergeVendingBasket(std::span<const VendingBasketL
     }
     // Saturée plutôt que repliée : une somme qui déborde doit rester trop
     // grande pour le stock, pas redevenir petite.
-    const std::uint32_t sum = std::uint32_t{same->amount} + line.amount;
-    same->amount = static_cast<std::uint16_t>(std::min<std::uint32_t>(sum, UINT16_MAX));
+    const std::int64_t sum = std::int64_t{same->amount} + line.amount;
+    same->amount = static_cast<std::int32_t>(
+        std::min<std::int64_t>(sum, std::numeric_limits<std::int32_t>::max()));
   }
   return merged;
 }
@@ -347,7 +352,7 @@ std::vector<VendingBasketRefusal> CheckVendingBasket(std::span<const VendingBask
       refuse(VendingBasketFault::kUnknownOffer, rank);
       continue;
     }
-    if (static_cast<int>(line.amount) > static_cast<int>(offer->item.amount)) {
+    if (line.amount > offer->item.amount) {
       refuse(VendingBasketFault::kAmountAboveStock, rank);
     }
   }

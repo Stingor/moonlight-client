@@ -31,8 +31,9 @@ bool SameStack(const InventoryItem& left, const InventoryItem& right) noexcept {
 }
 
 std::int32_t SaturatedSum(std::int32_t held, std::int32_t added) noexcept {
-  const std::int32_t sum = held + added;
-  return std::min(sum, std::int32_t{std::numeric_limits<std::int16_t>::max()});
+  const std::int64_t sum = std::int64_t{held} + added;
+  return static_cast<std::int32_t>(
+      std::min<std::int64_t>(sum, std::numeric_limits<std::int32_t>::max()));
 }
 
 }  // namespace
@@ -175,7 +176,7 @@ std::int32_t Deal::MostAddable(const InventoryItem& bag_item) const noexcept {
   // retranche encore. Le serveur borne de même, sur sa pile entière.
   const std::int32_t left =
       static_cast<std::int32_t>(bag_item.amount) - InFlightOf(bag_item.client_slot);
-  return std::clamp(left, std::int32_t{0}, kDealMostItemAmount);
+  return std::clamp(left, std::int32_t{0}, std::max(most_item_amount_, std::int32_t{0}));
 }
 
 DealAddFault Deal::CheckAdd(const InventoryItem& bag_item, std::int32_t amount) const noexcept {
@@ -207,7 +208,7 @@ DealAddFault Deal::CheckAdd(const InventoryItem& bag_item, std::int32_t amount) 
   return DealAddFault::kNone;
 }
 
-void Deal::NoteAddSent(const InventoryItem& bag_item, std::int16_t amount, std::uint32_t now_ms) {
+void Deal::NoteAddSent(const InventoryItem& bag_item, std::int32_t amount, std::uint32_t now_ms) {
   pending_adds_.push_back(DealPendingAdd{.item = bag_item, .amount = amount, .sent_ms = now_ms});
 }
 

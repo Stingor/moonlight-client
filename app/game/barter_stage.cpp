@@ -188,6 +188,8 @@ void BarterStage::SayResult(const TradeContext& context) {
 
 void BarterStage::Advance(ro::ui::BarterWindowState& state,
                           const ro::ui::BarterWindowAction& answer, const TradeContext& context) {
+  barter_.SetMostPerLine(
+      static_cast<std::uint32_t>(std::max(context.world.session().item_amount_max, 0)));
   const bool was_open = barter_.open();
   Follow(state, answer, context);
   SayFarewells(context);

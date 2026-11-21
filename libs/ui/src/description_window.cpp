@@ -371,18 +371,21 @@ void DrawPreviewText(const DescriptionView& view, std::span<const std::string> l
 // de la fenêtre, qui la retient d'un item à l'autre.
 void DrawStaffItemRow(const DescriptionView& view, const SkinArt& art, int& amount,
                       DescriptionWindowAction& action) {
-  amount = std::clamp(amount, 1, kStaffItemMostAmount);
+  const int most_amount = std::max(view.staff_item_most, 1);
+  amount = std::clamp(amount, 1, most_amount);
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(core::Tr("Staff :"));
   ImGui::SameLine();
   ImGui::SetNextItemWidth(ImGui::GetFontSize() * kStaffAmountWidthEm);
-  static_cast<void>(SkinInputInt("##staff_item_amount", &amount, 1, kStaffItemMostAmount, 1,
-                                 kStaffAmountFastStep, art));
+  static_cast<void>(
+      SkinInputInt("##staff_item_amount", &amount, 1, most_amount, 1, kStaffAmountFastStep, art));
   // 🔴 LE CHAMP GARDE SA QUANTITÉ, la demande seule est bornée : le champ est
   // retenu d'un item à l'autre, et une armure ne doit pas réduire la quantité
   // de la potion décrite ensuite.
-  const int granted = std::min(amount, StaffItemMostFor(view.stackable, view.free_bag_slots));
-  const StaffItemRoom room = StaffItemRoomFor(view.stackable, view.free_bag_slots, amount);
+  const int granted =
+      std::min(amount, StaffItemMostFor(view.stackable, view.free_bag_slots, most_amount));
+  const StaffItemRoom room =
+      StaffItemRoomFor(view.stackable, view.free_bag_slots, amount, most_amount);
   ImGui::SameLine();
   ImGui::BeginDisabled(granted <= 0);
   if (SkinSmallButton(core::Tr("@item"), art)) {

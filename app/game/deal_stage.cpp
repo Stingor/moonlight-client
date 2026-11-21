@@ -481,6 +481,7 @@ void DealStage::SayRefusedFrames(const TradeContext& context) {
 // ── L'IMAGE ────────────────────────────────────────────────────────────────
 
 void DealStage::Advance(DealWindows& windows, const TradeContext& context) {
+  deal_.SetMostItemAmount(context.world.session().item_amount_max);
   if (deal_.phase() != ro::sim::DealPhase::kNone && !deal_.partner().name.empty()) {
     partner_name_ = deal_.partner().name;
   }

@@ -154,11 +154,12 @@ TEST_CASE("Album : la commande et l'annonce, octet pour octet", "[net][album]") 
   REQUIRE(server.listening());
   ro::net::Connection link = Connect(server);
 
-  REQUIRE(ro::net::RequestCardAlbum(link, CardAlbumCommand::kPut, 7, 12).has_value());
+  REQUIRE(ro::net::RequestCardAlbum(link, CardAlbumCommand::kPut, 7, 99'999).has_value());
   const std::vector<std::uint8_t> put =
       server.Receive(ro::proto::CzMoonlightCardAlbumCmd::kWireSize);
-  // [op:2][len:2][cmd:1][arg:4][amount:2] — la longueur ÉCRITE, que le serveur lit.
-  const std::vector<std::uint8_t> expected = {0x34, 0x0F, 11, 0, 2, 7, 0, 0, 0, 12, 0};
+  // [op:2][len:2][cmd:1][arg:4][amount:4] — la longueur ÉCRITE, que le serveur lit.
+  const std::vector<std::uint8_t> expected = {0x34, 0x0F, 13,   0,    2,    7,   0,
+                                              0,    0,    0x9F, 0x86, 0x01, 0x00};
   CHECK(put == expected);
 
   REQUIRE(ro::net::AnnounceUiCaps(link, ro::net::kUiCapCardAlbum | ro::net::kUiCapCardAlbumDropper)
@@ -166,4 +167,28 @@ TEST_CASE("Album : la commande et l'annonce, octet pour octet", "[net][album]") 
   const std::vector<std::uint8_t> caps = server.Receive(ro::proto::CzMoonlightUiCaps::kWireSize);
   const std::vector<std::uint8_t> announced = {0x24, 0x0F, 8, 0, 0x18, 0, 0, 0};
   CHECK(caps == announced);
+}
+
+TEST_CASE("Album : une entrée de quatorze octets porte la réserve sur quatre", "[net][album]") {
+  constexpr std::uint32_t kHugeReserve = 99'999;
+  std::vector<std::uint8_t> bytes;
+  PutU16(bytes, ro::proto::ZcMoonlightCardAlbum::kOpcode);
+  PutU16(bytes, 0);
+  bytes.push_back(0);
+  PutU16(bytes, 1);
+  PutU32(bytes, 4001);
+  PutU32(bytes, kHugeReserve);
+  bytes.push_back(1);
+  PutU32(bytes, 0x10);
+  bytes.push_back(2);
+  bytes[2] = static_cast<std::uint8_t>(bytes.size() & 0xFFU);
+  bytes[3] = static_cast<std::uint8_t>(bytes.size() >> 8U);
+  const auto reply = DecodeCardAlbum(bytes);
+  REQUIRE(reply.has_value());
+  CHECK(reply->dropper_known);
+  REQUIRE(reply->cards.size() == 1);
+  CHECK(reply->cards[0].reserve == static_cast<std::int32_t>(kHugeReserve));
+  CHECK(reply->cards[0].unlocked);
+  CHECK(reply->cards[0].equip_mask == 0x10);
+  CHECK(reply->cards[0].dropper_rank == 2);
 }

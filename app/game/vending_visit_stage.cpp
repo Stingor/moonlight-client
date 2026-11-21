@@ -3,7 +3,6 @@
 // `vending_stage.h`.
 
 #include <algorithm>
-#include <limits>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -35,10 +34,8 @@ std::vector<ro::sim::VendingBasketLine> BasketLinesOf(
   std::vector<ro::sim::VendingBasketLine> lines;
   lines.reserve(entries.size());
   for (const ro::ui::VendingBasketEntry& entry : entries) {
-    lines.push_back(ro::sim::VendingBasketLine{
-        .shop_slot = entry.shop_slot,
-        .amount = static_cast<std::uint16_t>(
-            std::clamp(entry.amount, 0, int{std::numeric_limits<std::uint16_t>::max()}))});
+    lines.push_back(ro::sim::VendingBasketLine{.shop_slot = entry.shop_slot,
+                                               .amount = std::max(entry.amount, 0)});
   }
   return lines;
 }

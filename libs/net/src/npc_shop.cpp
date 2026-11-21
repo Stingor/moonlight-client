@@ -231,10 +231,10 @@ core::Result<void> BuyFromNpcShop(Connection& link, sim::NpcShop& shop,
   std::vector<proto::NpcBuyLine> lines;
   lines.reserve(cart.size());
   for (const sim::NpcShopBuyLine& line : cart) {
-    if (line.amount <= 0 || line.amount > sim::kNpcShopMostPerStack) {
+    if (line.amount <= 0 || line.amount > shop.most_per_stack()) {
       return core::Fail(ErrorCode::kInvalidArgument, "quantité d'achat hors des bornes du serveur");
     }
-    lines.push_back(proto::NpcBuyLine{.amount = static_cast<std::uint16_t>(line.amount),
+    lines.push_back(proto::NpcBuyLine{.amount = static_cast<std::int32_t>(line.amount),
                                       .item_id = line.item_id});
   }
 
@@ -298,11 +298,11 @@ core::Result<void> SellToNpcShop(Connection& link, sim::NpcShop& shop,
   proto::CzPcSellItemlist request;
   request.sellList.reserve(cart.size());
   for (const sim::NpcShopSellLine& line : cart) {
-    if (line.amount <= 0 || line.amount > sim::kNpcShopMostPerStack) {
+    if (line.amount <= 0 || line.amount > shop.most_per_stack()) {
       return core::Fail(ErrorCode::kInvalidArgument, "quantité de vente hors des bornes");
     }
     request.sellList.push_back(proto::CzPcSellItemlistSub{
-        .index = line.client_slot, .amount = static_cast<std::uint16_t>(line.amount)});
+        .index = line.client_slot, .amount = static_cast<std::int32_t>(line.amount)});
   }
   const std::vector<std::uint8_t> frame = proto::Encode(request);
   if (frame.empty() || frame.size() > proto::kTradeFrameMostBytes) {

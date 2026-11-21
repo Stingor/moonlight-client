@@ -65,7 +65,7 @@ core::Result<std::vector<std::uint8_t>> Encode(const NpcBuyRequest& request) {
   writer.U16(NpcBuyRequest::kOpcode);
   writer.U16(static_cast<std::uint16_t>(length));
   for (const NpcBuyLine& line : request.lines) {
-    writer.U16(line.amount);
+    writer.I32(line.amount);
     writer.U32(line.item_id);
   }
   return frame;
@@ -92,7 +92,7 @@ core::Result<std::vector<std::uint8_t>> Encode(const PointShopBuyRequest& reques
   writer.U32(request.secondary_points);
   writer.U16(static_cast<std::uint16_t>(request.lines.size()));
   for (const NpcBuyLine& line : request.lines) {
-    writer.U16(line.amount);
+    writer.I32(line.amount);
     writer.U32(line.item_id);
   }
   return frame;

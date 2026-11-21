@@ -23,7 +23,7 @@ sim::StoreSearchResult ResultFrom(const proto::ZcSearchStoreInfoAckSub& entry) {
   result.price_zeny = entry.price;
   result.item.item_id = entry.itemId;
   result.item.type = entry.itemType;
-  result.item.amount = static_cast<std::int16_t>(entry.amount);
+  result.item.amount = entry.amount;
   result.item.identified = true;
   result.item.cards = entry.slot.card;
   for (std::size_t rank = 0; rank < sim::kItemOptionSlots; ++rank) {

@@ -24,11 +24,9 @@ std::vector<ro::sim::BuyingStoreSaleLine> SaleLinesOf(
   std::vector<ro::sim::BuyingStoreSaleLine> lines;
   lines.reserve(cart.size());
   for (const ro::ui::BuyingStoreSaleCartLine& line : cart) {
-    lines.push_back(ro::sim::BuyingStoreSaleLine{
-        .client_slot = line.client_slot,
-        .item_id = line.item_id,
-        .amount =
-            static_cast<std::uint16_t>(std::clamp(line.amount, 0, kBuyingStoreMostPerSaleLine))});
+    lines.push_back(ro::sim::BuyingStoreSaleLine{.client_slot = line.client_slot,
+                                                 .item_id = line.item_id,
+                                                 .amount = std::max(line.amount, 0)});
   }
   return lines;
 }

@@ -360,6 +360,8 @@ struct DescriptionView {
   // Les cases libres du sac, qui bornent la demande d'un item non empilable.
   // Vide tant que le serveur n'a pas dit la capacité du sac : rien n'est borné.
   std::optional<int> free_bag_slots;
+  // La plus grande pile du serveur, qui borne la demande.
+  int staff_item_most = kStaffItemMostAmount;
 
   // ── L'ONGLET « PROBABILITÉS » ─────────────────────────────────────────────
   //

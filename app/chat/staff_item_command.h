@@ -20,14 +20,15 @@ namespace moonclient {
 // se compose donc pas, plutôt que de donner un item que personne n'a demandé.
 
 // La commande d'une demande : vide quand elle ne demande rien — item nul,
-// quantité nulle. La quantité est ramenée à `kStaffItemMostAmount`.
-[[nodiscard]] std::string StaffItemCommand(const ro::ui::StaffItemGrant& grant);
+// quantité nulle. La quantité est ramenée à `most_amount`, la plus grande pile
+// du serveur.
+[[nodiscard]] std::string StaffItemCommand(const ro::ui::StaffItemGrant& grant, int most_amount);
 
 // LES COMMANDES À ENVOYER, dans l'ordre des demandes. 🔴 AUCUNE SANS LE DROIT
 // du staff, relu au geste : le bouton a pu être dessiné une image avant que le
 // lien ne tombe.
 [[nodiscard]] std::vector<std::string> StaffItemCommands(
-    std::span<const ro::ui::StaffItemGrant> grants, ro::ui::SessionRights rights);
+    std::span<const ro::ui::StaffItemGrant> grants, ro::ui::SessionRights rights, int most_amount);
 
 // ── « @itemreset » : LE STAFF VIDE SON SAC ──────────────────────────────────
 //

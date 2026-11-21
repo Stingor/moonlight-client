@@ -60,7 +60,7 @@ core::Result<std::vector<std::uint8_t>> Encode(const VendingOpenRequest& request
   writer.U8(request.open ? VendingOpenRequest::kOpen : VendingOpenRequest::kCancel);
   for (const VendingOpenLine& line : request.lines) {
     writer.U16(line.cart_slot);
-    writer.U16(line.amount);
+    writer.I32(line.amount);
     writer.U32(line.price_zeny);
   }
   return frame;

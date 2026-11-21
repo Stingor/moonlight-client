@@ -60,11 +60,12 @@ struct BuyingStoreEnd {
 // ⚠ LE PRIX EST UNITAIRE : le total de la ligne est à calculer.
 struct BuyingStoreItemSold {
   static constexpr std::uint16_t kOpcode = 0x081C;
-  static constexpr std::size_t kWireSize = 10;
+  static constexpr std::size_t kWireSize = 12;
 
   // La case du SAC, vue du client (index du serveur + 2).
   std::uint16_t client_slot = 0;
-  std::uint16_t amount = 0;
+  // ⚠ ÉLARGI EN `int32` PAR LE SERVEUR MOONLIGHT : une pile y va jusqu'à `MAX_AMOUNT`.
+  std::int32_t amount = 0;
   std::uint32_t unit_price = 0;
 };
 
@@ -82,10 +83,11 @@ struct BuyingStoreItemSold {
 
 // Une ligne voulue : l'objet, combien, et à quel prix unitaire.
 struct BuyingStoreOpenLine {
-  static constexpr std::size_t kWireSize = 10;
+  static constexpr std::size_t kWireSize = 12;
 
   std::uint32_t item_id = 0;
-  std::uint16_t amount = 0;
+  // ⚠ ÉLARGI EN `int32` PAR LE SERVEUR MOONLIGHT : une pile y va jusqu'à `MAX_AMOUNT`.
+  std::int32_t amount = 0;
   std::uint32_t price = 0;
 };
 
@@ -130,11 +132,12 @@ struct BuyingStoreVisitRequest {
 // ⚠ L'OBJET EST RÉPÉTÉ, et le serveur le compare à ce que la case contient : une
 // case qui a changé entre-temps fait échouer la vente ENTIÈRE.
 struct BuyingStoreTradeLine {
-  static constexpr std::size_t kWireSize = 8;
+  static constexpr std::size_t kWireSize = 10;
 
   std::uint16_t client_slot = 0;
   std::uint32_t item_id = 0;
-  std::uint16_t amount = 0;
+  // ⚠ ÉLARGI EN `int32` PAR LE SERVEUR MOONLIGHT : une pile y va jusqu'à `MAX_AMOUNT`.
+  std::int32_t amount = 0;
 };
 
 // « Je vends ceci à cet acheteur » (`clif_parse_ReqTradeBuyingStore`).

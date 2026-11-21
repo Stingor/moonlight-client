@@ -13,6 +13,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/session_settings.h"
 #include "ro/vfs/item_words.h"
 
 using moonclient::BuyingStoreDraftCandidates;
@@ -167,10 +168,18 @@ TEST_CASE("Échoppe d'achat : une pile sertie reste proposée, grisée avec sa r
 TEST_CASE("Échoppe d'achat : chaque défaut a ses mots", "[buying_store]") {
   for (int fault = 0;
        fault <= static_cast<int>(ro::sim::BuyingStoreDraftFault::kLimitBelowTotalCost); ++fault) {
-    CHECK(std::strlen(
-              moonclient::DraftFaultText(static_cast<ro::sim::BuyingStoreDraftFault>(fault))) > 0);
+    CHECK_FALSE(moonclient::DraftFaultText(static_cast<ro::sim::BuyingStoreDraftFault>(fault),
+                                           ro::sim::SessionSettings::kDefaultItemAmountMax)
+                    .empty());
   }
   for (int fault = 0; fault <= static_cast<int>(BuyingStoreSaleFault::kAboveMyPurse); ++fault) {
     CHECK(std::strlen(moonclient::SaleFaultText(static_cast<BuyingStoreSaleFault>(fault))) > 0);
   }
+}
+
+TEST_CASE("Échoppe d'achat : le refus de pile cite la pile du serveur", "[buying_store]") {
+  constexpr std::int64_t kMoonlightItemAmountMax = 99'999;
+  const std::string said = moonclient::DraftFaultText(
+      ro::sim::BuyingStoreDraftFault::kOwnedAboveMost, kMoonlightItemAmountMax);
+  CHECK(said.find("99999") != std::string::npos);
 }

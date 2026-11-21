@@ -5,6 +5,8 @@
 #include <span>
 #include <vector>
 
+#include "ro/sim/session_settings.h"
+
 namespace ro::sim {
 
 // LA BOUTIQUE D'UN PNJ : ce que le serveur en dit, et rien de ce qu'on en montre.
@@ -51,10 +53,12 @@ enum class NpcShopFarewell : std::uint8_t {
 // autres boutiques n'en ont pas.
 inline constexpr std::int64_t kNpcShopUnlimitedStock = -1;
 
-// Ce qu'un seul objet peut peser en pile, et ce qu'on peut en acheter en une
-// ligne : `MAX_AMOUNT` du serveur. Au-delà, `pc_checkadditem` refuse l'achat
-// ENTIER en « poids ».
-inline constexpr std::int64_t kNpcShopMostPerStack = 30000;
+// Ce qu'un seul objet peut peser en pile tant que le serveur n'a pas dit sa
+// plus grande pile : `MAX_AMOUNT` d'un rAthena d'usine. Au-delà de la pile du
+// serveur, `pc_checkadditem` refuse l'achat ENTIER en « poids ». Le serveur
+// annonce la sienne par `SessionSettings::item_amount_max`, que
+// `NpcShop::SetMostPerStack` reçoit.
+inline constexpr std::int64_t kNpcShopMostPerStack = SessionSettings::kDefaultItemAmountMax;
 
 // Le résultat qui dit « réussi », pour les trois familles de résultats.
 inline constexpr std::uint16_t kNpcShopDealSucceeded = 0;
@@ -180,7 +184,7 @@ class NpcShop {
   // ACHETÉ : c'est au client de retirer ces quantités de son stock.
   struct MarketBought {
     std::uint32_t item_id = 0;
-    std::uint16_t amount = 0;
+    std::int32_t amount = 0;
   };
   void TellMarketResult(std::uint16_t result, std::span<const MarketBought> bought);
   void TellPointShopResult(std::uint16_t result, std::uint32_t points,
@@ -203,6 +207,14 @@ class NpcShop {
   // Le paquet de fermeture dû, UNE fois après chaque fermeture qui doit se
   // dire au serveur ; `kNone` sinon.
   [[nodiscard]] NpcShopFarewell TakeFarewell() noexcept;
+
+  // LA PLUS GRANDE PILE DU SERVEUR (`SessionSettings::item_amount_max`). ⚠ À
+  // REPOSER AVANT CHAQUE JUGEMENT : le serveur peut la redire en cours de
+  // session. `kNpcShopMostPerStack` tant que personne ne l'a posée.
+  void SetMostPerStack(std::int64_t most) noexcept { most_per_stack_ = most; }
+  // Ce qu'une ligne d'achat ou de vente porte au plus, quelle que soit la
+  // boutique.
+  [[nodiscard]] std::int64_t most_per_stack() const noexcept { return most_per_stack_; }
 
  private:
   void Open(NpcShopKind kind, NpcShopDeals deals, std::uint32_t npc_id);
@@ -230,6 +242,7 @@ class NpcShop {
   // Le rang des résultats, qui ne recule jamais : `outcome_.seq` le recopie.
   std::uint32_t outcome_count_ = 0;
   NpcShopFarewell farewell_due_ = NpcShopFarewell::kNone;
+  std::int64_t most_per_stack_ = kNpcShopMostPerStack;
 };
 
 }  // namespace ro::sim

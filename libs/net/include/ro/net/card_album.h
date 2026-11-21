@@ -20,9 +20,10 @@ namespace ro::net {
 // n'aurait aucune surface pour en montrer le résultat ne doit pas en payer un.
 //
 //   ZC 0x0F33 : [op:2][len:2][result:1][count:2] puis count entrées de
-//               [card_id:4][reserve:2][flags:1][equip:4] et, chez qui a
-//               annoncé `kUiCapCardAlbumDropper`, [dropper:1] en queue.
-//   CZ 0x0F34 : [op:2][len:2][cmd:1][arg:4][amount:2]
+//               [card_id:4][reserve:4][flags:1][equip:4][dropper:1]. Un serveur
+//               d'avant écrit la réserve sur deux octets, avec ou sans l'octet
+//               de nature en queue.
+//   CZ 0x0F34 : [op:2][len:2][cmd:1][arg:4][amount:4]
 //
 // 🔴 LA TAILLE D'UNE ENTRÉE SE DÉDUIT DE LA TRAME, elle ne s'écrit pas en dur :
 // client et serveur ne se déploient jamais à la même seconde. Un client neuf
@@ -34,6 +35,9 @@ namespace ro::net {
 inline constexpr std::size_t kCardAlbumFixedSize = 7;
 inline constexpr std::size_t kCardAlbumEntrySize = 11;
 inline constexpr std::size_t kCardAlbumEntryWithDropperSize = 12;
+// La réserve sur quatre octets : le serveur Moonlight, dont une pile va jusqu'à
+// `MAX_AMOUNT`.
+inline constexpr std::size_t kCardAlbumWideEntrySize = 14;
 
 // Le bit 0 des drapeaux d'une entrée : la pochette est ouverte.
 inline constexpr std::uint8_t kCardAlbumUnlockedFlag = 0x01;
@@ -72,6 +76,6 @@ struct CardAlbumReply {
 // serveur porte l'état complet, et afficher un sacrifice qu'il n'a pas confirmé
 // serait mentir sur un paiement.
 [[nodiscard]] core::Result<void> RequestCardAlbum(Connection& link, CardAlbumCommand command,
-                                                  std::uint32_t arg, std::uint16_t amount);
+                                                  std::uint32_t arg, std::int32_t amount);
 
 }  // namespace ro::net

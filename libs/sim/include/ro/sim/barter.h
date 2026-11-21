@@ -7,6 +7,8 @@
 #include <span>
 #include <vector>
 
+#include "ro/sim/session_settings.h"
+
 namespace ro::sim {
 
 class Inventory;
@@ -55,9 +57,12 @@ inline constexpr std::uint32_t kBarterUnlimitedStock = 0xFFFFFFFF;
 // +0, refuse avec son propre code.
 inline constexpr std::uint16_t kBarterAnyRefine = 0;
 
-// La plus grande quantité d'un article au panier : MAX_AMOUNT du serveur, et le
-// plafond du client d'origine (qui l'écrit dans son message).
-inline constexpr std::uint32_t kBarterMostPerLine = 30000;
+// La plus grande quantité d'un article au panier tant que le serveur n'a pas dit
+// sa plus grande pile : `MAX_AMOUNT` d'un rAthena d'usine, et le plafond du
+// client d'origine (qui l'écrit dans son message). Le fil la porte sur
+// trente-deux bits ; le serveur annonce la sienne par
+// `SessionSettings::item_amount_max`, que `Barter::SetMostPerLine` reçoit.
+inline constexpr std::uint32_t kBarterMostPerLine = SessionSettings::kDefaultItemAmountMax;
 
 // ── LE PLAFOND DE TRAME ─────────────────────────────────────────────────────
 //
@@ -213,6 +218,13 @@ class Barter {
   // appeler jusqu'à ce qu'elle rende vide : les deux peuvent l'être.
   [[nodiscard]] std::optional<BarterGeneration> TakeFarewell() noexcept;
 
+  // LA PLUS GRANDE PILE DU SERVEUR (`SessionSettings::item_amount_max`), qui
+  // borne une ligne du panier et la pile qu'elle complète. ⚠ À REPOSER AVANT
+  // CHAQUE JUGEMENT : le serveur peut la redire en cours de session.
+  // `kBarterMostPerLine` tant que personne ne l'a posée.
+  void SetMostPerLine(std::uint32_t most) noexcept { most_per_line_ = most; }
+  [[nodiscard]] std::uint32_t most_per_line() const noexcept { return most_per_line_; }
+
  private:
   void DropEverythingOpen();
 
@@ -228,6 +240,7 @@ class Barter {
   std::uint32_t result_seq_ = 0;
   bool simple_farewell_due_ = false;
   bool expanded_farewell_due_ = false;
+  std::uint32_t most_per_line_ = kBarterMostPerLine;
 };
 
 // ── LA VALIDATION DU PANIER ─────────────────────────────────────────────────
@@ -254,7 +267,7 @@ enum class BarterCartRefusal : std::uint8_t {
   kGearAlreadyInCart,
   // Un équipement demandé à plus d'un exemplaire.
   kGearOneAtATime,
-  // Une ligne au-delà de `kBarterMostPerLine`.
+  // Une ligne au-delà de `Barter::most_per_line`.
   kOverLineLimit,
   // Plus que le stock du PNJ.
   kOutOfStock,
@@ -270,7 +283,7 @@ enum class BarterCartRefusal : std::uint8_t {
   kNotEnoughZeny,
   // Le sac n'a pas les cases libres que demandent les objets neufs du panier.
   kBagFull,
-  // La pile déjà au sac dépasserait `kBarterMostPerLine` avec ce qui arrive.
+  // La pile déjà au sac dépasserait `Barter::most_per_line` avec ce qui arrive.
   kStackOverLimit,
 };
 
@@ -285,6 +298,9 @@ struct BarterCartCheck {
   // personnage après l'échange, devises retranchées, et ce qu'il peut porter.
   std::int64_t load_after_tenths = 0;
   std::int64_t max_load_tenths = 0;
+  // La plus grande pile qui a jugé le panier (`Barter::most_per_line`) : c'est
+  // elle qu'un refus de ligne ou de pile cite.
+  std::uint32_t most_per_line = kBarterMostPerLine;
 
   [[nodiscard]] bool passed() const noexcept { return refusal == BarterCartRefusal::kNone; }
 };
