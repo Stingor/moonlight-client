@@ -164,7 +164,7 @@ struct QuestProbe {
 
 [[nodiscard]] bool Empty(const QuestWindowAction& action) {
   return !action.selected && !action.read_recommended && !action.toggle_active &&
-         !action.toggle_tracked && !action.guide_to && !action.warp_to &&
+         !action.toggle_tracked && !action.guide_to && !action.warp_to && !action.place_gesture &&
          action.open_monster == 0 && action.item.gesture == ro::ui::ChatLinkGesture::kNothing &&
          action.followed_address.empty() && !action.forget && !action.forget_all &&
          !action.show_tracker && !action.open_settings && !action.report_bug;
@@ -299,6 +299,41 @@ TEST_CASE("Quêtes : « S'y téléporter » ne se montre qu'au staff, et vise le
   CHECK(place->x == 365);
   CHECK(place->y == 255);
   CHECK_FALSE(click.released.guide_to.has_value());
+}
+
+TEST_CASE("Quêtes : le menu d'un lieu de la description est celui de tout lieu", "[ui][quetes]") {
+  QuestProbe probe;
+  probe.Fill();
+  probe.state.selected = kPoringQuest;
+  probe.view.selected = &probe.rows[0];
+  probe.view.staff_warp = true;
+  probe.Settle();
+  // Le clic droit du lien arme le menu ; la fenêtre l'ouvre.
+  probe.state.place_menu =
+      ro::ui::QuestPlaceMenu{.armed = true,
+                             .place = ro::ui::RichPlace{.map = "prt_fild03", .x = 365, .y = 255},
+                             .label = "Rubalkabara"};
+  probe.Settle();
+  ImGuiWindow* menu = nullptr;
+  for (ImGuiWindow* window : GImGui->Windows) {
+    if (window->Active && (window->Flags & ImGuiWindowFlags_Popup) != 0) {
+      menu = window;
+    }
+  }
+  REQUIRE(menu != nullptr);
+  // Le `@warp` du staff y est, sous son droit.
+  CHECK(FindHovered(probe, *menu, menu->GetID("Téléporter à cet endroit")).has_value());
+  const std::optional<ImVec2> open = FindHovered(probe, *menu, menu->GetID("Ouvrir la navigation"));
+  REQUIRE(open.has_value());
+  const Click click = ClickAt(probe, *open);
+  const std::optional<ro::ui::QuestPlaceGesture>& asked = click.released.place_gesture.has_value()
+                                                              ? click.released.place_gesture
+                                                              : click.pressed.place_gesture;
+  REQUIRE(asked.has_value());
+  CHECK(asked->gesture == ro::ui::ChatLinkGesture::kOpenInNavigation);
+  CHECK(asked->place.map == "prt_fild03");
+  CHECK(asked->place.x == 365);
+  CHECK(asked->place.y == 255);
 }
 
 TEST_CASE("Quêtes : un clic sur une ligne la choisit", "[ui][quetes]") {

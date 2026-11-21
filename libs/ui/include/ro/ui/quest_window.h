@@ -234,6 +234,22 @@ struct QuestWindowView {
   bool staff_warp = false;
 };
 
+// LE MENU D'UN LIEU DE LA DESCRIPTION, celui de tout lien de lieu : ce que la
+// fenêtre en garde d'une image à l'autre.
+struct QuestPlaceMenu {
+  // Un clic droit l'a demandé ; il s'ouvre à l'image où la fenêtre le dessine.
+  bool armed = false;
+  RichPlace place;
+  // La tête du menu : le texte du lien.
+  std::string label;
+};
+
+// UN GESTE DU MENU D'UN LIEU, autre que « Y aller » (qui rend `guide_to`).
+struct QuestPlaceGesture {
+  ChatLinkGesture gesture = ChatLinkGesture::kNothing;
+  RichPlace place;
+};
+
 struct QuestWindowState {
   bool open = false;
   QuestTab tab = QuestTab::kActive;
@@ -259,6 +275,8 @@ struct QuestWindowState {
   bool bug_report = false;
   // Le menu du lien d'une récompense.
   ItemLinkMenu reward_menu;
+  // Le menu d'un lieu de la description.
+  QuestPlaceMenu place_menu;
 };
 
 struct QuestWindowAction {
@@ -274,6 +292,9 @@ struct QuestWindowAction {
   std::optional<RichPlace> guide_to;
   // Le `@warp` du staff jusqu'au PNJ de la quête.
   std::optional<RichPlace> warp_to;
+  // Le menu d'un lieu de la description : la navigation, ce qu'il y a là-bas,
+  // le nom de la carte, le relais, le `@warp` du staff.
+  std::optional<QuestPlaceGesture> place_gesture;
   // Ouvrir la fiche de ce monstre.
   std::uint32_t open_monster = 0;
   // Un geste sur une récompense — description, lien, menu —, ou son survol.

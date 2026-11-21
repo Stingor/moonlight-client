@@ -363,30 +363,7 @@ void Game::FollowChatLink(const ro::ui::ChatLinkAsk& asked, std::uint32_t now_ms
   }
   // ── UN LIEU : le guidage, ou le lien relayé ───────────────────────────────
   if (aimed->kind == ro::ui::ChatLinkKind::kPlace) {
-    const PlaceLink& place = aimed->place;
-    if (asked.gesture == ro::ui::ChatLinkGesture::kDescribe) {
-      // Le trajet se lit sur la minimap et au sol, la destination reste écrite.
-      navi_.GuideToPlace(place.map, place.x, place.y);
-      world_.RecordChat(ro::sim::ChatKind::kServer, 0, PlaceDestinationLine(place), now_ms);
-    } else if (asked.gesture == ro::ui::ChatLinkGesture::kRepost) {
-      PostChatLink(place);
-    } else if (asked.gesture == ro::ui::ChatLinkGesture::kCopyCode) {
-      ImGui::SetClipboardText(place.map.c_str());
-    } else if (asked.gesture == ro::ui::ChatLinkGesture::kStaffWarp) {
-      SendStaffWarp(place, Rights(), link_, world_);
-    } else if (asked.gesture == ro::ui::ChatLinkGesture::kOpenInNavigation) {
-      // 🔴 LA RECHERCHE PART SUR LE NOM INTERNE : le nom lisible porte une
-      // ponctuation qui casse les morceaux de la recherche. Le guidage part
-      // aussi, pour que la fenêtre montre l'itinéraire.
-      ro::ui::OpenNavigationSearch(windows_.navigation->state, place.map, /*monsters_only=*/false);
-      navi_.Search(place.map, /*only_map=*/{}, world_.map_name());
-      navi_.GuideToPlace(place.map, place.x, place.y);
-    } else if (asked.gesture == ro::ui::ChatLinkGesture::kPlaceContents) {
-      windows_.navigation->state.open = true;
-      windows_.navigation->state.raise = true;
-      if (const ro::formats::NaviData* data = navi_.data(); data != nullptr)
-        navi_.navigation_view.ShowContents(*data, data->FindMap(place.map));
-    }
+    FollowPlaceGesture(asked.gesture, aimed->place, now_ms);
     return;
   }
   // ── UN PSEUDO : le chuchotement préparé, la conversation, les invitations ──
@@ -493,6 +470,33 @@ void Game::FollowItemGesture(ro::ui::ChatLinkGesture gesture, const ItemGestureT
     case ro::ui::ChatLinkGesture::kPostWhereToFind:
     case ro::ui::ChatLinkGesture::kGoThere:
       break;
+  }
+}
+
+void Game::FollowPlaceGesture(ro::ui::ChatLinkGesture gesture, const PlaceLink& place,
+                              std::uint32_t now_ms) {
+  if (gesture == ro::ui::ChatLinkGesture::kDescribe) {
+    // Le trajet se lit sur la minimap et au sol, la destination reste écrite.
+    navi_.GuideToPlace(place.map, place.x, place.y);
+    world_.RecordChat(ro::sim::ChatKind::kServer, 0, PlaceDestinationLine(place), now_ms);
+  } else if (gesture == ro::ui::ChatLinkGesture::kRepost) {
+    PostChatLink(place);
+  } else if (gesture == ro::ui::ChatLinkGesture::kCopyCode) {
+    ImGui::SetClipboardText(place.map.c_str());
+  } else if (gesture == ro::ui::ChatLinkGesture::kStaffWarp) {
+    SendStaffWarp(place, Rights(), link_, world_);
+  } else if (gesture == ro::ui::ChatLinkGesture::kOpenInNavigation) {
+    // 🔴 LA RECHERCHE PART SUR LE NOM INTERNE : le nom lisible porte une
+    // ponctuation qui casse les morceaux de la recherche. Le guidage part
+    // aussi, pour que la fenêtre montre l'itinéraire.
+    ro::ui::OpenNavigationSearch(windows_.navigation->state, place.map, /*monsters_only=*/false);
+    navi_.Search(place.map, /*only_map=*/{}, world_.map_name());
+    navi_.GuideToPlace(place.map, place.x, place.y);
+  } else if (gesture == ro::ui::ChatLinkGesture::kPlaceContents) {
+    windows_.navigation->state.open = true;
+    windows_.navigation->state.raise = true;
+    if (const ro::formats::NaviData* data = navi_.data(); data != nullptr)
+      navi_.navigation_view.ShowContents(*data, data->FindMap(place.map));
   }
 }
 

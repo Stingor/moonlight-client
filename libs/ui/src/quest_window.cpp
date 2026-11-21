@@ -15,6 +15,7 @@
 
 #include "ro/core/i18n.h"
 #include "ro/ui/bug_report_window.h"
+#include "ro/ui/chat_link.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_widgets.h"
@@ -43,6 +44,7 @@ constexpr int kBugReportRank = 0;
 // `PaneRequests`.
 constexpr const char* kForgetAllId = "##quetes_tout_oublier";
 constexpr const char* kRewardMenuId = "##quetes_menu_recompense";
+constexpr const char* kPlaceMenuId = "##quetes_menu_lieu";
 // L'onglet qu'ImGui montrait à l'image d'avant, retenu dans le rangement de la
 // fenêtre.
 constexpr const char* kTabShownSlot = "##quetes_onglet_montre";
@@ -163,11 +165,28 @@ void DrawRewardMenu(QuestWindowState& state, QuestWindowAction& action) {
   DrawItemLinkMenu(kRewardMenuId, state.reward_menu, action.item);
 }
 
+// LE MENU D'UN LIEU DE LA DESCRIPTION, le même que celui de tout lien de lieu.
+// « Y aller » y vaut le clic : le guidage du journal, sans ouvrir la navigation.
+void DrawPlaceMenu(QuestWindowState& state, const QuestWindowView& view,
+                   QuestWindowAction& action) {
+  QuestPlaceMenu& menu = state.place_menu;
+  if (std::exchange(menu.armed, false)) {
+    ImGui::OpenPopup(kPlaceMenuId);
+  }
+  const ChatLinkAsk chosen = DrawChatLinkMenu(kPlaceMenuId, ChatLinkKind::kPlace, 0, 0, menu.label,
+                                              {}, nullptr, nullptr, {}, nullptr, view.staff_warp);
+  if (chosen.gesture == ChatLinkGesture::kDescribe) {
+    action.guide_to = menu.place;
+  } else if (chosen.gesture != ChatLinkGesture::kNothing) {
+    action.place_gesture = QuestPlaceGesture{.gesture = chosen.gesture, .place = menu.place};
+  }
+}
+
 void DrawBody(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
               const SkinArt& skin, QuestWindowAction& action) {
   action.open_settings = TitleBulletClicked();
   DrawTabs(state, view, skin);
-  PaneRequests requests{.reward_menu = state.reward_menu};
+  PaneRequests requests{.reward_menu = state.reward_menu, .place_menu = state.place_menu};
   const float panes_height =
       std::max(0.0F, ImGui::GetContentRegionAvail().y - SkinFooterHeight(skin));
   DrawListColumn(state, view, art, skin, panes_height, action, requests);
@@ -187,6 +206,7 @@ void DrawBody(QuestWindowState& state, const QuestWindowView& view, const QuestA
   DrawFooter(state, view, skin, action);
   DrawForgetAll(requests, skin, action);
   DrawRewardMenu(state, action);
+  DrawPlaceMenu(state, view, action);
 }
 
 }  // namespace

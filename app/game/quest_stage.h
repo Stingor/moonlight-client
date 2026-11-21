@@ -103,6 +103,8 @@ class QuestStage {
   [[nodiscard]] std::optional<ro::ui::RichPlace> TakeGuide() noexcept;
   // Le `@warp` du staff jusqu'au PNJ d'une quête.
   [[nodiscard]] std::optional<ro::ui::RichPlace> TakeWarp() noexcept;
+  // Un geste du menu d'un lieu de la description.
+  [[nodiscard]] std::optional<ro::ui::QuestPlaceGesture> TakePlaceGesture() noexcept;
   [[nodiscard]] std::uint32_t TakeMonster() noexcept;
   // La puce du journal : la page « Quêtes et suivi » des options.
   [[nodiscard]] bool TakeSettings() noexcept;
@@ -204,6 +206,7 @@ class QuestStage {
 
   std::optional<ro::ui::RichPlace> guide_;
   std::optional<ro::ui::RichPlace> warp_;
+  std::optional<ro::ui::QuestPlaceGesture> place_gesture_;
   std::uint32_t monster_ = 0;
   bool settings_asked_ = false;
   ro::ui::ChatLinkAsk item_gesture_;

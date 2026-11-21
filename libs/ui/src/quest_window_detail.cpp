@@ -230,10 +230,10 @@ void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_warp, const Sk
 }
 
 // DES LIGNES BALISÉES, aux liens actifs : un lieu guide, une adresse remonte, un
-// objet a les gestes d'une récompense — ils s'écrivent dans `action.item`, et
-// son clic droit arme `item_menu`, celui de la fenêtre.
+// objet a les gestes d'une récompense — ils s'écrivent dans `action.item`. Le
+// clic droit d'un objet ou d'un lieu arme son menu, celui de la fenêtre.
 void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWindowAction& action,
-                     ItemLinkMenu& item_menu) {
+                     PaneRequests& requests) {
   RichText laid = LayOutRichTextHere(lines, BodyInk(), ImGui::GetContentRegionAvail().x);
   KeepReadable(laid, Paper());
   const RichTextAction acted = DrawRichText(id, laid, ImGui::GetTextLineHeightWithSpacing());
@@ -252,10 +252,18 @@ void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWi
   }
   if (const RichLink* aimed = link_at(acted.menu); aimed != nullptr) {
     if (const std::uint32_t item_id = ItemOf(*aimed); item_id != 0) {
-      item_menu = ItemLinkMenu{.armed = true,
-                               .kind = ChatLinkKind::kItem,
-                               .item_id = item_id,
-                               .label = RichLinkText(laid, acted.menu)};
+      requests.reward_menu = ItemLinkMenu{.armed = true,
+                                          .kind = ChatLinkKind::kItem,
+                                          .item_id = item_id,
+                                          .label = RichLinkText(laid, acted.menu)};
+    }
+    // UNE RECHERCHE n'est pas un lieu : son menu serait celui d'une question.
+    if (aimed->kind == RichLinkKind::kPlace) {
+      if (const std::optional<RichPlace> place = ReadRichPlace(aimed->payload);
+          place.has_value() && !place->search) {
+        requests.place_menu =
+            QuestPlaceMenu{.armed = true, .place = *place, .label = RichLinkText(laid, acted.menu)};
+      }
     }
   }
   const RichLink* const link = link_at(acted.followed);
@@ -287,7 +295,7 @@ void DrawDescription(const QuestRowView& row, QuestWindowAction& action, PaneReq
     return;
   }
   SectionHeading(core::Tr("Description"));
-  DrawMarkedLines("##quete_description", row.description, action, requests.reward_menu);
+  DrawMarkedLines("##quete_description", row.description, action, requests);
 }
 
 // UNE CHASSE : son libellé — un lien vers la fiche du monstre quand il est
@@ -444,7 +452,7 @@ void DrawRecommendedDetail(const QuestRecommendedView& entry, bool staff_warp, c
     ImGui::Dummy(ImVec2(0.0F, Px(kSectionGap)));
     const std::vector<std::string> lines = LinesOf(entry.blocks[rank]);
     ImGui::PushID(static_cast<int>(rank));
-    DrawMarkedLines("##affiche_bloc", lines, action, requests.reward_menu);
+    DrawMarkedLines("##affiche_bloc", lines, action, requests);
     ImGui::PopID();
   }
   ImGui::Dummy(ImVec2(0.0F, Px(kSectionGap)));

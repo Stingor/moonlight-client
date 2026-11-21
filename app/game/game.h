@@ -402,15 +402,15 @@ class Game : public Screen,
   // Une carte glissée sur une pièce : voir `items/card_drop.h`.
   void ApplyCardDrop(const UiAnswers& answers, std::uint32_t now_ms);
 
-  // SUIVRE UN LIEN D'UNE DESCRIPTION — `FollowPlaceLink` : un `<NAVI>` d'où qu'il vienne.
+  // SUIVRE UN LIEN D'UNE DESCRIPTION, un `<NAVI>` d'où qu'il vienne, un geste du menu d'un lieu.
   // 🔴 C'EST ICI ET NON DANS `ui`, et c'est la raison d'être de l'aller-retour :
   // une adresse ouvre un PROGRAMME DU SYSTÈME, à partir d'une donnée du jeu. Un
   // geste vers le dehors ne se prend pas au fond d'une couche de dessin, et il
   // ne s'accorde qu'aux schémas qu'on reconnaît.
   void FollowDescriptionLink(const ro::ui::DescriptionWindowAction& asked, std::uint32_t now_ms);
   void FollowPlaceLink(const ro::ui::RichPlace& place, std::uint32_t now_ms);
-  // ⚠ LA MÊME CHOSE, DEPUIS L'AUTRE FENÊTRE : les deux portent un lien suivi, et
-  // ce qu'on en fait ne dépend pas de laquelle il vient.
+  void FollowPlaceGesture(ro::ui::ChatLinkGesture, const PlaceLink&, std::uint32_t now_ms);
+  // ⚠ LA MÊME CHOSE, DEPUIS L'AUTRE FENÊTRE : ce qu'on fait d'un lien n'en dépend pas.
   void FollowSkillDescriptionLink(const ro::ui::SkillDescriptionAction& asked,
                                   std::uint32_t now_ms);
 

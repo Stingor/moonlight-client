@@ -34,6 +34,13 @@ void Game::AdvanceQuests(std::uint32_t now_ms) {
     SendStaffWarp(PlaceLink{.map = place->map, .x = place->x, .y = place->y}, Rights(), link_,
                   world_);
   }
+  // LE MENU D'UN LIEU DE LA DESCRIPTION : les gestes de tout lien de lieu.
+  if (const std::optional<ro::ui::QuestPlaceGesture> asked = pieces_.quests->TakePlaceGesture();
+      asked.has_value()) {
+    const ro::ui::RichPlace& place = asked->place;
+    FollowPlaceGesture(asked->gesture, PlaceLink{.map = place.map, .x = place.x, .y = place.y},
+                       now_ms);
+  }
   if (std::string address = pieces_.quests->TakeAddress(); !address.empty()) {
     FollowDescriptionLink(
         ro::ui::DescriptionWindowAction{.followed = std::move(address),

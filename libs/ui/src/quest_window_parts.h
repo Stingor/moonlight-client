@@ -149,6 +149,8 @@ inline void PaintFittedOnPaper(const Painter& paint, const SkinImage& image, flo
 struct PaneRequests {
   // Le menu d'une récompense, que son clic droit arme : celui de la fenêtre.
   ItemLinkMenu& reward_menu;
+  // Le menu d'un lieu de la description, que son clic droit arme.
+  QuestPlaceMenu& place_menu;
   // « Tout oublier » cliqué : la confirmation s'ouvre.
   bool forget_all_asked = false;
 };

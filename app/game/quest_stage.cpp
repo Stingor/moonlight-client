@@ -70,6 +70,7 @@ void QuestStage::StartSession() {
   pending_waits_.clear();
   guide_.reset();
   warp_.reset();
+  place_gesture_.reset();
   monster_ = 0;
   settings_asked_ = false;
   item_gesture_ = {};
@@ -383,6 +384,10 @@ std::optional<ro::ui::RichPlace> QuestStage::TakeWarp() noexcept {
   return std::exchange(warp_, std::nullopt);
 }
 
+std::optional<ro::ui::QuestPlaceGesture> QuestStage::TakePlaceGesture() noexcept {
+  return std::exchange(place_gesture_, std::nullopt);
+}
+
 std::uint32_t QuestStage::TakeMonster() noexcept { return std::exchange(monster_, 0); }
 
 bool QuestStage::TakeSettings() noexcept { return std::exchange(settings_asked_, false); }
@@ -530,6 +535,9 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   }
   if (answer.warp_to.has_value()) {
     warp_ = answer.warp_to;
+  }
+  if (answer.place_gesture.has_value()) {
+    place_gesture_ = answer.place_gesture;
   }
   if (answer.open_monster != 0) {
     monster_ = answer.open_monster;
