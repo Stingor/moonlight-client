@@ -13,6 +13,7 @@
 #include "ro/sim/world.h"
 
 #include "game/skin_image_of.h"
+#include "items/move_rooms.h"
 
 namespace moonclient {
 namespace {
@@ -617,6 +618,13 @@ void CardAlbumView::Compose(const CardAlbumPieces& pieces, const ro::sim::World&
     pockets_arrival_ = album_.arrival();
     pockets_delta_ = delta_.revision();
     RebuildPockets(pieces);
+  }
+  // LA PLACE AU SAC de chaque carte, qui borne un retrait : elle change avec le
+  // sac, d'une image à l'autre.
+  for (ro::ui::CardAlbumPocketView& pocket : pockets_) {
+    ro::sim::InventoryItem card;
+    card.item_id = pocket.card_id;
+    pocket.room_in_bag = StackRoomIn(world.inventory(), card, world.session().item_amount_max);
   }
 
   // Les cartes du sac : ce qu'on peut offrir à l'album. Le serveur revalide

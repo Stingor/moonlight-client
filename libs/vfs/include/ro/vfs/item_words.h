@@ -76,7 +76,8 @@ struct ItemPickupWords {
   // CLÉ QUI PARLE DE NOMBRE : on suit son texte, pas le nom de sa clé.
   std::string over_weight_limit;
 
-  // 30 000 d'un même objet, pas plus.
+  // Pas plus d'une pile pleine d'un même objet : gabarit à un `%lld`, le
+  // plafond que le serveur annonce.
   std::string one_kind_limit;
 
   // Le plafond du même objet est atteint.
@@ -371,8 +372,10 @@ enum class ItemPickupRefusal {
 // 🔴 PASSER PAR ICI PLUTÔT QUE DE LIRE LE CHAMP est ce qui garantit qu'aucun
 // refus ne reste muet — le défaut même que ce chemin répare.
 //
-// La vue rendue vit aussi longtemps que `words` : elle ne pend pas.
-[[nodiscard]] std::string_view PickupRefusalText(const ItemWords& words, ItemPickupRefusal refusal);
+// `item_amount_max` est le plafond d'une pile que le serveur annonce : le refus
+// de la pile pleine le cite.
+[[nodiscard]] std::string PickupRefusalText(const ItemWords& words, ItemPickupRefusal refusal,
+                                            std::int64_t item_amount_max);
 
 // LA LIGNE D'UN SERTISSAGE, réussi ou refusé, ou vide quand rien ne l'a posée.
 [[nodiscard]] std::string_view CardInsertText(const ItemWords& words, bool inserted);

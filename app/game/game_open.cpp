@@ -427,6 +427,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
       pieces_.item_icons->has_value() ? &**pieces_.item_icons : nullptr, &*pieces_.item_words);
   pieces_.trade->SeeCommands(&pieces_.commands->settings());
   pieces_.trade->SeeItemProperties(&*pieces_.item_properties);
+  pieces_.mail->SeeItemProperties(&*pieces_.item_properties);
   pieces_.trade->SeeItemBooks(pieces_.item_books());
   pieces_.trade->SeeServerDb(&database_.base());
   pieces_.trade->SeeBannedWords(&*pieces_.banned_words);

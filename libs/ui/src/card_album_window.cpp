@@ -14,6 +14,7 @@
 
 #include "ro/core/ascii.h"
 #include "ro/ui/bug_report_window.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
@@ -585,7 +586,8 @@ CardAlbumWindowAction DrawCardAlbumWindow(CardAlbumWindowState& state, const Car
   if (state.withdraw_asked != 0) {
     if (const CardAlbumPocketView* pocket = PocketOf(view, state.withdraw_asked);
         pocket != nullptr && pocket->unlocked && pocket->reserve > 0) {
-      ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket->card_id, pocket->reserve, true, action);
+      ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket->card_id, PocketWithdrawMost(*pocket),
+              true, action);
     }
     state.withdraw_asked = 0;
   }
@@ -652,6 +654,10 @@ CardAlbumWindowAction DrawCardAlbumWindow(CardAlbumWindowState& state, const Car
     action.verb = CardAlbumVerb::kClose;
   }
   return action;
+}
+
+int PocketWithdrawMost(const CardAlbumPocketView& pocket) noexcept {
+  return MovableAmount(static_cast<int>(pocket.reserve), pocket.room_in_bag);
 }
 
 }  // namespace ro::ui

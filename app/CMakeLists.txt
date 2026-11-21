@@ -763,6 +763,7 @@ target_include_directories(moonclient_profiles PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 add_library(moonclient_mail STATIC
     game/mail_box_move.cpp
     game/mail_bug_report.cpp
+    game/mail_weight.cpp
     game/mail_write_flow.cpp
     items/mail_withheld.cpp)
 
@@ -780,7 +781,7 @@ add_library(moonclient_cardalbum STATIC
     items/card_album_view.cpp)
 
 target_link_libraries(moonclient_cardalbum
-    PUBLIC ro_net ro_render ro_render_gl ro_sim ro_ui ro_vfs
+    PUBLIC ro_net ro_render ro_render_gl ro_sim ro_ui ro_vfs moonclient_items
     PRIVATE yaml-cpp::yaml-cpp ro_warnings)
 
 target_include_directories(moonclient_cardalbum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -1075,6 +1076,7 @@ add_library(moonclient_items STATIC
     items/warp_memo_report.cpp
     items/card_insert_line.cpp
     items/card_drop.cpp
+    items/move_rooms.cpp
     items/view_equip_rows.cpp)
 
 target_link_libraries(moonclient_items

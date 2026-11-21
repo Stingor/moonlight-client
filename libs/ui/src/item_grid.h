@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <span>
 
 #include <imgui.h>
@@ -318,9 +319,12 @@ struct QuantityAnswer {
 // ⚠ ET LA PLACE SE REVÉRIFIE À CHAQUE IMAGE : le temps de répondre, l'objet a pu
 // partir. La question se referme alors d'elle-même plutôt que de porter sur une
 // case que rien n'occupe.
-[[nodiscard]] QuantityAnswer DrawQuantityPrompt(std::span<const InventoryCellView> cells,
-                                                ItemQuantityAsk& ask, const char* confirm,
-                                                const SkinArt& art);
+//
+// `room` : la place de la destination dans la case (`InventoryCellView::room_in_bag`
+// et ses sœurs), qui borne la quantité proposée. Nul : la pile seule borne.
+[[nodiscard]] QuantityAnswer DrawQuantityPrompt(
+    std::span<const InventoryCellView> cells, ItemQuantityAsk& ask, const char* confirm,
+    const SkinArt& art, std::optional<int> InventoryCellView::* room = nullptr);
 
 // LA MÊME INVITE, SANS PLACE : une borne et un nombre. C'est elle que l'invite
 // d'une case appelle une fois la case retrouvée, et c'est elle que prend une

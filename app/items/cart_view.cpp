@@ -7,6 +7,7 @@
 #include "ro/sim/world.h"
 
 #include "items/inventory_view.h"
+#include "items/move_rooms.h"
 
 namespace moonclient {
 
@@ -38,6 +39,8 @@ void CartView::Refresh(bool open, const ro::sim::World& world, ro::ui::ItemTab t
   // contenants — disparaîtrait de tous ses onglets.
   BuildItemCells(cart, ItemCellsAsk{.tab = tab, .filter = filter, .creators = creators_}, items_,
                  words_, icons_, names_, cells_);
+  // La place du sac et du coffre, qui borne ce qu'on y retire.
+  NoteMoveRooms(cells_, cart, world);
 }
 
 void CartView::Apply(const ro::ui::CartWindowAction& asked, ro::net::Connection& link,

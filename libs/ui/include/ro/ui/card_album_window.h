@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -88,6 +89,9 @@ struct CardAlbumSourceMark {
 struct CardAlbumPocketView {
   std::uint32_t card_id = 0;
   std::int32_t reserve = 0;
+  // La place qui reste dans la pile de cette carte au SAC, sous la plus grande
+  // pile du serveur. Vide : rien ne borne un retrait que la réserve.
+  std::optional<int> room_in_bag;
   bool unlocked = false;
   // Voir `kCardFamilyArmor`.
   std::uint8_t families = 0;
@@ -101,6 +105,11 @@ struct CardAlbumPocketView {
   std::string_view slot_label;
   std::array<CardAlbumSourceMark, kCardAlbumSourceCount> sources{};
 };
+
+// CE QU'UN RETRAIT DE CETTE POCHETTE PORTE AU PLUS : la réserve, bornée par la
+// place au sac quand elle est dite — jamais sous un : un retrait qui ne
+// passerait pas part quand même, et le refus du serveur dit pourquoi.
+[[nodiscard]] int PocketWithdrawMost(const CardAlbumPocketView& pocket) noexcept;
 
 // L'UN DES DEUX ALBUMS D'OBJETS.
 struct CardAlbumSourceView {

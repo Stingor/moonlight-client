@@ -416,3 +416,22 @@ TEST_CASE("Courrier : l'ordre du serveur sur la boîte se prend une fois, le plu
   // L'ordre ne touche pas la boîte : c'est la boucle qui l'exécute.
   CHECK_FALSE(mailbox.open());
 }
+
+TEST_CASE("Courrier : le poids d'une pièce jointe se compte par objet, en division entière",
+          "[mailbox]") {
+  // Une potion rouge pèse 70 dixièmes : 7 par exemplaire.
+  CHECK(ro::sim::MailAttachWeight(70, 30) == 210);
+  // 15 dixièmes : 1 par exemplaire, et non 1,5.
+  CHECK(ro::sim::MailAttachWeight(15, 4) == 4);
+  // Moins d'une unité : rien, quelle que soit la quantité.
+  CHECK(ro::sim::MailAttachWeight(9, 1000) == 0);
+
+  // 2000 de limite, 1790 déjà joints : (2000 − 1790) / 7 = 30.
+  CHECK(ro::sim::MailAttachRoom(2000, 1790, 70) == 30);
+  // Pile pleine ou dépassée : rien de plus.
+  CHECK(ro::sim::MailAttachRoom(2000, 2000, 70) == 0);
+  CHECK(ro::sim::MailAttachRoom(2000, 2010, 70) == 0);
+  // Aucune limite, ou un objet sans poids : rien ne borne.
+  CHECK_FALSE(ro::sim::MailAttachRoom(0, 1790, 70).has_value());
+  CHECK_FALSE(ro::sim::MailAttachRoom(2000, 1790, 9).has_value());
+}

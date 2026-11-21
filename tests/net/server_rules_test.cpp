@@ -227,3 +227,22 @@ TEST_CASE("Règles du serveur : la plus grande pile d'un objet", "[net][rules]")
   REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.session().item_amount_max == kMoonlightItemAmountMax);
 }
+
+TEST_CASE("Règles du serveur : le poids des pièces jointes d'un courrier", "[net][rules]") {
+  constexpr std::int32_t kMoonlightMailWeight = 2000;
+  ro::sim::World world;
+  CHECK(world.session().mail_attachment_weight_max == 0);
+
+  ZcMoonlightServerRules told;
+  told.rules = {Rule(ServerRuleKey::kMailAttachmentWeightMax, kMoonlightMailWeight)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().mail_attachment_weight_max == kMoonlightMailWeight);
+
+  // Négatif : ignoré. Zéro : le serveur ne limite plus rien, et il se garde.
+  told.rules = {Rule(ServerRuleKey::kMailAttachmentWeightMax, -1)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().mail_attachment_weight_max == kMoonlightMailWeight);
+  told.rules = {Rule(ServerRuleKey::kMailAttachmentWeightMax, 0)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().mail_attachment_weight_max == 0);
+}

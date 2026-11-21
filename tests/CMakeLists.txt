@@ -811,6 +811,7 @@ add_executable(ro_tests
     ui/equip_window_test.cpp
     ui/stat_preset_doors_test.cpp
     ui/barter_window_test.cpp
+    ui/count_field_test.cpp
     ui/laphine_window_test.cpp
     ui/item_reform_window_test.cpp
     ui/item_enchant_window_test.cpp
@@ -1339,6 +1340,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/item_layout_test.cpp
         app/item_subcategory_test.cpp
         app/storage_costume_tab_test.cpp
+        app/move_rooms_test.cpp
         app/shortcut_file_test.cpp
         app/skill_tables_test.cpp
         app/status_view_test.cpp

@@ -210,11 +210,13 @@ void DrawAskAmount(MailComposeWindowState& state, const MailComposeView& view, c
     state.asking_amount = false;
     return;
   }
+  // Le poids restant borne la saisie : ce qui ne passerait pas n'est pas proposé.
+  const int most = MailAttachPromptMost(*bag);
   const AmountAnswer given =
-      DrawCountPrompt(state.asking_value, bag->amount, core::Tr("Joindre au courrier"), art);
+      DrawCountPrompt(state.asking_value, most, core::Tr("Joindre au courrier"), art);
   if (given.chosen) {
     action.attach = MailAttachmentMove{.client_slot = bag->client_slot,
-                                       .amount = std::clamp(given.amount, 1, bag->amount)};
+                                       .amount = std::clamp(given.amount, 1, most)};
   }
   if (given.closed) {
     state.asking_amount = false;
@@ -391,6 +393,10 @@ MailComposeAction DrawMailComposeWindow(MailComposeWindowState& state, const Mai
     state.asking_amount = false;
   }
   return action;
+}
+
+int MailAttachPromptMost(const MailBagView& bag) noexcept {
+  return bag.most_attachable > 0 ? std::min(bag.amount, bag.most_attachable) : bag.amount;
 }
 
 }  // namespace ro::ui

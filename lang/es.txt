@@ -4962,8 +4962,8 @@ tr: Plazo entre dos skills (s)
 fr: Démon
 tr: Demonio
 
-fr: Dépasserait 30 000 exemplaires d'un même item.
-tr: Superaría 30.000 unidades de un mismo item.
+fr: Dépasserait %lld exemplaires d'un même item.
+tr: Superaría %lld unidades de un mismo item.
 
 fr: Dépense un point (envoi immédiat).
 tr: Gasta un punto (envío inmediato).
@@ -8697,6 +8697,12 @@ tr: {} no se puede enviar por correo.
 
 fr: {} ne peut pas être joint : le courrier serait trop lourd.
 tr: {} no se puede adjuntar: el correo pesaría demasiado.
+
+fr: {} ne peut pas être joint : les pièces jointes ne peuvent pas dépasser {} de poids ({} déjà joints).
+tr: {} no se puede adjuntar: los adjuntos no pueden superar {} de peso ({} ya adjuntos).
+
+fr: {} ne peut pas être joint : les pièces jointes ne peuvent pas dépasser {} de poids ({} déjà joints) ; au plus {} de plus.
+tr: {} no se puede adjuntar: los adjuntos no pueden superar {} de peso ({} ya adjuntos); como mucho {} más.
 
 fr: | %zu/%zu ligne(s)
 tr: | %zu/%zu línea(s)
@@ -16870,8 +16876,8 @@ tr: No puede tomar este objeto: superaría el límite de peso.
 fr: Vous ne pouvez plus porter d'items : vous êtes en surcharge.
 tr: No puede llevar más objetos: tiene sobrepeso.
 
-fr: Vous ne pouvez pas porter plus de 30 000 items d'un même type.
-tr: No puede llevar más de 30.000 objetos de un mismo tipo.
+fr: Vous ne pouvez pas porter plus de %lld items d'un même type.
+tr: No puede llevar más de %lld objetos de un mismo tipo.
 
 fr: Vous ne pouvez pas encore fabriquer d'items.
 tr: Aún no puedes crear objetos.

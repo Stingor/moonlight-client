@@ -112,7 +112,8 @@ Said SaidOf(const ro::sim::NpcShopOutcome& outcome) {
 
 // Ce que le joueur lit quand le panier est retenu. Nos mots : le jeu n'en a pas
 // pour dire « avant ».
-const char* IssueText(NpcShopIssue issue, bool points) {
+// `item_amount_max` est le plafond d'une pile que le serveur annonce.
+std::string IssueText(NpcShopIssue issue, bool points, std::int64_t item_amount_max) {
   switch (issue) {
     case NpcShopIssue::kEmptyCart:
       return ro::core::Tr("Le panier est vide.");
@@ -127,7 +128,8 @@ const char* IssueText(NpcShopIssue issue, bool points) {
     case NpcShopIssue::kOnePerPurchase:
       return ro::core::Tr("Un équipement s'achète un à la fois.");
     case NpcShopIssue::kOverStack:
-      return ro::core::Tr("Dépasserait 30 000 exemplaires d'un même item.");
+      return Printed(ro::core::Tr("Dépasserait %lld exemplaires d'un même item."),
+                     static_cast<long long>(item_amount_max));
     case NpcShopIssue::kOverWeight:
       return ro::core::Tr("Trop lourd pour le personnage.");
     case NpcShopIssue::kOverOwned:
@@ -353,9 +355,10 @@ void NpcShopStage::Follow(ro::ui::NpcShopWindowState& state,
     // pu juger le panier d'une image de retard. Ce qui échouerait ne part pas,
     // et la raison se dit là où le joueur la lira.
     if (!verdict.clear()) {
-      context.world.RecordChat(ro::sim::ChatKind::kServer, 0,
-                               IssueText(verdict.issues.front(), points), context.now_ms,
-                               kTradeFailedColor);
+      context.world.RecordChat(
+          ro::sim::ChatKind::kServer, 0,
+          IssueText(verdict.issues.front(), points, context.world.session().item_amount_max),
+          context.now_ms, kTradeFailedColor);
       return;
     }
     if (auto sent = ro::net::BuyFromNpcShop(context.link, shop_, lines); !sent) {
@@ -369,9 +372,10 @@ void NpcShopStage::Follow(ro::ui::NpcShopWindowState& state,
         ro::sim::CheckNpcShopSell(shop_, lines, context.world.inventory().items(), status.zeny,
                                   context.world.session().zeny_max);
     if (!verdict.clear()) {
-      context.world.RecordChat(ro::sim::ChatKind::kServer, 0,
-                               IssueText(verdict.issues.front(), false), context.now_ms,
-                               kTradeFailedColor);
+      context.world.RecordChat(
+          ro::sim::ChatKind::kServer, 0,
+          IssueText(verdict.issues.front(), false, context.world.session().item_amount_max),
+          context.now_ms, kTradeFailedColor);
       return;
     }
     if (auto sent = ro::net::SellToNpcShop(context.link, shop_, lines); !sent) {
@@ -622,7 +626,7 @@ void NpcShopStage::ComposeVerdict(const ro::ui::NpcShopWindowState& state,
     }
   }
   for (const NpcShopIssue issue : verdict.issues) {
-    blocker_texts_.emplace_back(IssueText(issue, points));
+    blocker_texts_.emplace_back(IssueText(issue, points, world.session().item_amount_max));
   }
   for (const std::string& text : blocker_texts_) {
     blockers_.push_back(text);

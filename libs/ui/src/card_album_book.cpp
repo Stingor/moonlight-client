@@ -121,10 +121,12 @@ void DrawPocketMenu(CardAlbumWindowState& state, const CardAlbumView& view,
       std::snprintf(label.data(), label.size(), core::Tr("Vers l'inventory (tout : %d)"),
                     static_cast<int>(pocket.reserve));
       if (ImGui::MenuItem(label.data())) {
-        ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, pocket.reserve, false, action);
+        ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, PocketWithdrawMost(pocket),
+                false, action);
       }
       if (ImGui::MenuItem(core::Tr("Vers l'inventory..."))) {
-        ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, pocket.reserve, true, action);
+        ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, PocketWithdrawMost(pocket),
+                true, action);
       }
     }
   }
@@ -482,7 +484,8 @@ void DrawPocket(CardAlbumWindowState& state, const CardAlbumView& view, ImDrawLi
   const bool stocked = pocket.unlocked && pocket.reserve > 0;
   if (pressed) {
     if (stocked && (io.KeyShift || pocket.reserve <= 1)) {
-      ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, pocket.reserve, false, action);
+      ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, PocketWithdrawMost(pocket), false,
+              action);
     } else {
       ImGui::OpenPopup("##menu");
     }
@@ -493,7 +496,8 @@ void DrawPocket(CardAlbumWindowState& state, const CardAlbumView& view, ImDrawLi
     if (io.KeyCtrl) {
       action.describe_id = pocket.card_id;
     } else if ((io.KeyAlt || io.KeyShift) && stocked) {
-      ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, pocket.reserve, false, action);
+      ArmMove(state, CardAlbumVerb::kWithdraw, 0, pocket.card_id, PocketWithdrawMost(pocket), false,
+              action);
     } else {
       ImGui::OpenPopup("##menu");
     }

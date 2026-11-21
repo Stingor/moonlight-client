@@ -15,6 +15,7 @@
 
 #include "game/skin_image_of.h"
 #include "items/inventory_view.h"
+#include "items/move_rooms.h"
 
 namespace moonclient {
 namespace {
@@ -118,6 +119,8 @@ void StorageView::ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab,
                               .creators = creators_,
                               .creators_pending = &creators_pending_},
                  items_, words_, icons_, names_, cells_);
+  // La place du sac et de la charrette, qui borne ce qu'on y retire.
+  NoteMoveRooms(cells_, storage, world);
 
   // ── LES SOUS-TYPES, PUIS LE FILTRE QU'ILS OFFRENT ──────────────────────────
   //

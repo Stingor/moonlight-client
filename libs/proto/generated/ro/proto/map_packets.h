@@ -1030,10 +1030,10 @@ struct CzAddItemToMail {
   // code, par une constante qu'aucune règle ne rattache à la structure.
   // Le décodeur ne peut donc pas le vérifier, et il n'y a pas d'encodeur.
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 6;
+  static constexpr std::size_t kWireSize = 8;
 
   std::int16_t index = 0;
-  std::int16_t count = 0;
+  std::int32_t count = 0;
 };
 
 // PACKET_ZC_ACK_ADD_ITEM_RODEX
@@ -1085,10 +1085,10 @@ struct CzReqRemoveItemMail {
   // code, par une constante qu'aucune règle ne rattache à la structure.
   // Le décodeur ne peut donc pas le vérifier, et il n'y a pas d'encodeur.
   // Taille sur le fil, en octets.
-  static constexpr std::size_t kWireSize = 6;
+  static constexpr std::size_t kWireSize = 8;
 
   std::int16_t index = 0;
-  std::uint16_t cnt = 0;
+  std::int32_t cnt = 0;
 };
 
 // PACKET_ZC_ACK_REMOVE_ITEM_MAIL

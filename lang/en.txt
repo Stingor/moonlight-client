@@ -4962,8 +4962,8 @@ tr: Delay between two skills (s)
 fr: Démon
 tr: Demon
 
-fr: Dépasserait 30 000 exemplaires d'un même item.
-tr: Would exceed 30,000 of the same item.
+fr: Dépasserait %lld exemplaires d'un même item.
+tr: Would exceed %lld of the same item.
 
 fr: Dépense un point (envoi immédiat).
 tr: Spends a point (sent at once).
@@ -8697,6 +8697,12 @@ tr: {} cannot be sent by mail.
 
 fr: {} ne peut pas être joint : le courrier serait trop lourd.
 tr: {} cannot be attached: the mail would be too heavy.
+
+fr: {} ne peut pas être joint : les pièces jointes ne peuvent pas dépasser {} de poids ({} déjà joints).
+tr: {} cannot be attached: attachments cannot exceed {} weight ({} already attached).
+
+fr: {} ne peut pas être joint : les pièces jointes ne peuvent pas dépasser {} de poids ({} déjà joints) ; au plus {} de plus.
+tr: {} cannot be attached: attachments cannot exceed {} weight ({} already attached); at most {} more.
 
 fr: | %zu/%zu ligne(s)
 tr: | %zu/%zu line(s)
@@ -16870,8 +16876,8 @@ tr: You can't have this item because you will exceed the weight limit.
 fr: Vous ne pouvez plus porter d'items : vous êtes en surcharge.
 tr: You cannot carry more items because you are overweight.
 
-fr: Vous ne pouvez pas porter plus de 30 000 items d'un même type.
-tr: You cannot carry more than 30,000 of one kind of item.
+fr: Vous ne pouvez pas porter plus de %lld items d'un même type.
+tr: You cannot carry more than %lld of one kind of item.
 
 fr: Vous ne pouvez pas encore fabriquer d'items.
 tr: You can't create items yet.

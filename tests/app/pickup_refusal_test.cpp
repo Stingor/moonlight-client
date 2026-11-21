@@ -12,6 +12,9 @@ namespace {
 using moonclient::PickupRefusalOf;
 using ro::vfs::ItemPickupRefusal;
 
+// Le plafond d'une pile qu'annonce le serveur Moonlight.
+constexpr std::int64_t kItemAmountMax = 99'999;
+
 }  // namespace
 
 TEST_CASE("Refus : chaque code que ce serveur émet trouve SON message") {
@@ -60,7 +63,7 @@ TEST_CASE("Refus : aucun code connu ne rend un message vide quand la table le po
                                     std::uint8_t{5}, std::uint8_t{6}, std::uint8_t{7}}) {
     const std::optional<ItemPickupRefusal> why = PickupRefusalOf(result);
     REQUIRE(why.has_value());
-    CHECK_FALSE(ro::vfs::PickupRefusalText(words, *why).empty());
+    CHECK_FALSE(ro::vfs::PickupRefusalText(words, *why, kItemAmountMax).empty());
   }
 }
 
@@ -72,6 +75,6 @@ TEST_CASE("Refus : sans la clé de la table, aucun texte anglais en dur") {
                                     std::uint8_t{5}, std::uint8_t{6}, std::uint8_t{7}}) {
     const std::optional<ItemPickupRefusal> why = PickupRefusalOf(result);
     REQUIRE(why.has_value());
-    CHECK(ro::vfs::PickupRefusalText(words, *why).empty());
+    CHECK(ro::vfs::PickupRefusalText(words, *why, kItemAmountMax).empty());
   }
 }

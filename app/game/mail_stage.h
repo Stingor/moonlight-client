@@ -21,6 +21,7 @@
 #include "ro/sim/mailbox.h"
 #include "ro/sim/world_fwd.h"
 #include "ro/ui/mail_window.h"
+#include "ro/vfs/item_properties.h"
 #include "ro/vfs/job_names.h"
 
 #include "game/bug_report_context.h"
@@ -58,6 +59,12 @@ class MailStage {
   void See(const ro::vfs::ItemTable* items, ro::render::ItemIcons* icons,
            const ro::vfs::ItemWords* words, const ro::vfs::JobNames* jobs,
            ro::render::GameImages* images) noexcept;
+
+  // Les propriétés d'item du serveur : le poids d'une pièce jointe, qui borne
+  // un ajout et que le refus pour le poids cite. Nulles : rien n'est compté.
+  void SeeItemProperties(const ro::vfs::ItemProperties* properties) noexcept {
+    item_properties_ = properties;
+  }
 
   // Une partie commence : rien de la précédente ne survit.
   void StartSession();
@@ -99,6 +106,9 @@ class MailStage {
   // Ce que l'écriture retient de cette case du sac : joint, ou en route. Le
   // sac MONTRÉ le retranche ; celui du monde n'y touche jamais.
   [[nodiscard]] std::int32_t WithheldAt(std::uint16_t client_slot) const noexcept;
+
+  // Le poids d'un exemplaire, en dixièmes, si la table des propriétés le dit.
+  [[nodiscard]] std::optional<std::uint32_t> WeightTenthsOf(std::uint32_t item_id) const;
 
   // L'IMAGE : les silences, les réponses des fenêtres, les nouvelles à dire,
   // puis les vues de la prochaine.
@@ -153,6 +163,7 @@ class MailStage {
   ro::ui::MailCarriedIcons icons_;
 
   ro::sim::Mailbox mailbox_;
+  const ro::vfs::ItemProperties* item_properties_ = nullptr;
   MailWriteFlow flow_;
   std::uint32_t news_said_ = 0;
   std::uint32_t write_seq_seen_ = 0;

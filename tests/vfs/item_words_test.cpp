@@ -13,6 +13,10 @@
 #include "support/temp_directory.h"
 
 using ro::core::Tr;
+
+// Le plafond d'une pile qu'annonce le serveur Moonlight.
+constexpr std::int64_t kItemAmountMax = 99'999;
+
 using ro::test_support::TempDirectory;
 using ro::vfs::CardInsertText;
 using ro::vfs::CardWord;
@@ -169,7 +173,7 @@ TEST_CASE("Mots d'objets : les six textes d'un ramassage ont chacun leur champ",
   CHECK(words.pickup.over_weight_limit ==
         Tr("Vous ne pouvez pas prendre cet item : la limite de poids serait dépassée."));
   CHECK(words.pickup.one_kind_limit ==
-        Tr("Vous ne pouvez pas porter plus de 30 000 items d'un même type."));
+        Tr("Vous ne pouvez pas porter plus de %lld items d'un même type."));
   CHECK(words.pickup.same_item_limit == Tr("Vous avez dépassé la quantité maximale du même item."));
   CHECK(words.pickup.got_item == Tr("Vous avez obtenu %s (%d)."));
   // Le gabarit du gain a la forme qu'on sait imprimer.
@@ -236,15 +240,20 @@ TEST_CASE("Mots d'objets : un nom d'objet n'est pas un gabarit", "[vfs][mots]") 
 TEST_CASE("Mots d'objets : un refus de ramassage dit son champ, ou reste vide", "[vfs][mots]") {
   // Un agrégat qu'aucun remplissage n'a posé ne ramène aucun libellé en dur.
   const ItemWords absent;
-  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kCannotGet).empty());
-  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kTooHeavy).empty());
-  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kOverWeightLimit).empty());
-  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kOneKindLimit).empty());
-  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kSameItemLimit).empty());
+  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kCannotGet, kItemAmountMax).empty());
+  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kTooHeavy, kItemAmountMax).empty());
+  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kOverWeightLimit, kItemAmountMax).empty());
+  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kOneKindLimit, kItemAmountMax).empty());
+  CHECK(PickupRefusalText(absent, ItemPickupRefusal::kSameItemLimit, kItemAmountMax).empty());
   ItemWords words;
   words.pickup.too_heavy = "Sac trop lourd.";
-  CHECK(PickupRefusalText(words, ItemPickupRefusal::kTooHeavy) == "Sac trop lourd.");
-  CHECK(PickupRefusalText(words, ItemPickupRefusal::kCannotGet).empty());
+  CHECK(PickupRefusalText(words, ItemPickupRefusal::kTooHeavy, kItemAmountMax) ==
+        "Sac trop lourd.");
+  CHECK(PickupRefusalText(words, ItemPickupRefusal::kCannotGet, kItemAmountMax).empty());
+  // La pile pleine cite le plafond du serveur, pas un nombre écrit en dur.
+  words.pickup.one_kind_limit = "Pas plus de %lld.";
+  CHECK(PickupRefusalText(words, ItemPickupRefusal::kOneKindLimit, kItemAmountMax) ==
+        "Pas plus de 99999.");
 }
 
 TEST_CASE("Mots d'objets : un sertissage dit sa réussite et son refus", "[vfs][mots][sertissage]") {

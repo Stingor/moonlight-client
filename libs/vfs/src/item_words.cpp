@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "ro/core/i18n.h"
+#include "ro/core/printed.h"
 #include "ro/core/text.h"
 #include "ro/vfs/achievement_words.h"
 #include "ro/vfs/battle_words.h"
@@ -226,7 +227,8 @@ std::string DroppedItemText(const ItemWords& words, std::string_view item_name, 
   return PrintStringThenInt(words.pickup.dropped_item.c_str(), name.c_str(), amount);
 }
 
-std::string_view PickupRefusalText(const ItemWords& words, ItemPickupRefusal refusal) {
+std::string PickupRefusalText(const ItemWords& words, ItemPickupRefusal refusal,
+                              std::int64_t item_amount_max) {
   switch (refusal) {
     case ItemPickupRefusal::kCannotGet:
       return words.pickup.cannot_get;
@@ -235,7 +237,11 @@ std::string_view PickupRefusalText(const ItemWords& words, ItemPickupRefusal ref
     case ItemPickupRefusal::kOverWeightLimit:
       return words.pickup.over_weight_limit;
     case ItemPickupRefusal::kOneKindLimit:
-      return words.pickup.one_kind_limit;
+      if (words.pickup.one_kind_limit.empty()) {
+        return {};
+      }
+      return core::Printed(words.pickup.one_kind_limit.c_str(),
+                           static_cast<long long>(item_amount_max));
     case ItemPickupRefusal::kSameItemLimit:
       return words.pickup.same_item_limit;
   }
@@ -281,7 +287,7 @@ void FillMessageWords(ItemWords& words) {
   words.pickup.over_weight_limit =
       core::Tr("Vous ne pouvez pas prendre cet item : la limite de poids serait dépassée.");
   words.pickup.one_kind_limit =
-      core::Tr("Vous ne pouvez pas porter plus de 30 000 items d'un même type.");
+      core::Tr("Vous ne pouvez pas porter plus de %lld items d'un même type.");
   words.pickup.same_item_limit = core::Tr("Vous avez dépassé la quantité maximale du même item.");
   words.pickup.got_item = core::Tr("Vous avez obtenu %s (%d).");
   words.pickup.dropped_item = core::Tr("Vous avez jeté %s (%d).");

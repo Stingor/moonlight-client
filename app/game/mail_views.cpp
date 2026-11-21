@@ -10,6 +10,7 @@
 #include "ro/sim/world.h"
 
 #include "game/mail_stage.h"
+#include "game/mail_weight.h"
 #include "game/skin_image_of.h"
 
 namespace moonclient {
@@ -178,8 +179,13 @@ void MailStage::ComposeWrite(const MailWindows& windows, const TradeContext& con
       continue;
     }
     const std::int32_t left = static_cast<std::int32_t>(item.amount) - WithheldAt(item.client_slot);
-    bag_.push_back(ro::ui::MailBagView{.client_slot = item.client_slot,
-                                       .amount = std::max<std::int32_t>(left, 0)});
+    const int shown = std::max<std::int32_t>(left, 0);
+    bag_.push_back(ro::ui::MailBagView{
+        .client_slot = item.client_slot,
+        .amount = shown,
+        .most_attachable =
+            MailAttachableAmount(shown, context.world.session().mail_attachment_weight_max,
+                                 mailbox_.attached_weight(), WeightTenthsOf(item.item_id))});
   }
 
   // ── LE DESTINATAIRE VÉRIFIÉ ──────────────────────────────────────────────

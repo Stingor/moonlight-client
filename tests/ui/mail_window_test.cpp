@@ -145,3 +145,12 @@ TEST_CASE("Le destinataire pré-rempli tient 23 caractères 1252 et se coupe ent
   ro::ui::OpenMailCompose(state, "a" + longest);
   CHECK(std::string(state.recipient.data()) == "a" + longest.substr(0, longest.size() - 3));
 }
+
+TEST_CASE("La quantité proposée à joindre suit le poids restant") {
+  CHECK(ro::ui::MailAttachPromptMost(ro::ui::MailBagView{.amount = 50, .most_attachable = 0}) ==
+        50);
+  CHECK(ro::ui::MailAttachPromptMost(ro::ui::MailBagView{.amount = 50, .most_attachable = 30}) ==
+        30);
+  CHECK(ro::ui::MailAttachPromptMost(ro::ui::MailBagView{.amount = 10, .most_attachable = 30}) ==
+        10);
+}

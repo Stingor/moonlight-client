@@ -78,6 +78,9 @@ enum class ServerRuleKey : std::uint16_t {
   // LA PLUS GRANDE PILE D'UN OBJET (`MAX_AMOUNT`). Un plafond nul ou négatif est
   // ignoré.
   kItemAmountMax = 31,
+  // LE POIDS QUE LES PIÈCES JOINTES D'UN COURRIER PORTENT AU PLUS
+  // (`mail_attachment_weight`). Zéro : aucune limite. Négatif : ignoré.
+  kMailAttachmentWeightMax = 32,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

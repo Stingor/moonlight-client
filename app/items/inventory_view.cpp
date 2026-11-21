@@ -20,6 +20,7 @@
 #include "character/equip_slot_map.h"
 #include "game/skin_image_of.h"
 #include "items/mail_withheld.h"
+#include "items/move_rooms.h"
 
 namespace moonclient {
 namespace {
@@ -415,6 +416,8 @@ void InventoryView::Refresh(bool open, const ro::sim::World& world, ItemTab tab,
       cell.pet_accessory = item != nullptr && pet_.offers(*item);
     }
   }
+  // La place de la charrette et du coffre, qui borne ce qu'on y dépose.
+  NoteMoveRooms(cells_, world.inventory(), world);
   // LE COURRIER EN COURS D'ÉCRITURE : ce qu'il retient quitte le sac MONTRÉ.
   WithholdMailedCells(cells_, mail_.withheld);
   // LE PLACEMENT LIBRE, ET SES TROUS.

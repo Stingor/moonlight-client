@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -137,6 +138,12 @@ struct InventoryCellView {
   // L'identifiant de l'objet. ⚠ IL VOYAGE DANS UN GLISSER là où la place,
   // elle, se renumérote dès qu'on consomme.
   std::uint32_t item_id = 0;
+  // LA PLACE QUI RESTE DANS LA PILE DE MÊME OBJET DE CHAQUE DESTINATION, sous la
+  // plus grande pile du serveur : ce qu'un déplacement de cette case y porte au
+  // plus. Vide : rien ne borne que la pile elle-même.
+  std::optional<int> room_in_bag;
+  std::optional<int> room_in_cart;
+  std::optional<int> room_in_storage;
   // Rangée dans l'onglet des favoris. ⚠ C'EST UN FAIT DU SERVEUR, qui le
   // retient d'une session à l'autre — pas un réglage d'affichage.
   bool favorite = false;

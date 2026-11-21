@@ -68,6 +68,33 @@ inline constexpr std::int64_t kMailMostZeny = 2147483647;
 // par `SessionSettings::item_amount_max`, que `Mailbox::SetMostAttachAmount`
 // reçoit.
 inline constexpr std::int32_t kMailMostAttachAmount = SessionSettings::kDefaultItemAmountMax;
+// ── LE POIDS DES PIÈCES JOINTES ─────────────────────────────────────────────
+//
+// 🔴 LE SERVEUR COMPTE PAR OBJET, EN DIVISION ENTIÈRE (`mail_setitem`) : chaque
+// pièce jointe pèse sa quantité fois le poids de l'objet en dixièmes divisé par
+// dix, tronqué. Un objet de moins d'une unité ne pèse RIEN, quelle que soit sa
+// quantité. Un ajout est refusé si le total dépasse la limite
+// (`SessionSettings::mail_attachment_weight_max`).
+inline constexpr std::uint32_t kMailWeightTenthsPerUnit = 10;
+
+// Ce qu'une pièce jointe de `amount` exemplaires pèse chez le serveur.
+[[nodiscard]] constexpr std::int64_t MailAttachWeight(std::uint32_t weight_tenths,
+                                                      std::int64_t amount) noexcept {
+  return amount * static_cast<std::int64_t>(weight_tenths / kMailWeightTenthsPerUnit);
+}
+
+// COMBIEN D'EXEMPLAIRES DE CET OBJET PASSERAIENT ENCORE, avec `attached` déjà
+// joint. Vide quand rien ne borne : aucune limite (`limit` nul) ou un objet qui
+// ne pèse rien. Jamais négatif.
+[[nodiscard]] constexpr std::optional<std::int64_t> MailAttachRoom(
+    std::int64_t limit, std::int64_t attached, std::uint32_t weight_tenths) noexcept {
+  const std::int64_t each = MailAttachWeight(weight_tenths, 1);
+  if (limit <= 0 || each <= 0) {
+    return std::nullopt;
+  }
+  return limit > attached ? (limit - attached) / each : 0;
+}
+
 // La première case du sac vue du client. ⚠ LA CASE ZÉRO EST LE CHEMIN DU ZENY
 // côté serveur : un ajout qui la viserait joindrait de l'argent.
 inline constexpr std::uint16_t kMailFirstBagSlot = 2;

@@ -3451,7 +3451,7 @@ bool Decode(std::span<const std::uint8_t> frame, CzAddItemToMail& packet) {
   // L'opcode n'est pas vérifiable : il n'est écrit nulle part.
   reader.Skip(2);
   packet.index = static_cast<std::int16_t>(reader.I16());
-  packet.count = static_cast<std::int16_t>(reader.I16());
+  packet.count = static_cast<std::int32_t>(reader.I32());
   return reader.ok();
 }
 
@@ -3548,7 +3548,7 @@ bool Decode(std::span<const std::uint8_t> frame, CzReqRemoveItemMail& packet) {
   // L'opcode n'est pas vérifiable : il n'est écrit nulle part.
   reader.Skip(2);
   packet.index = static_cast<std::int16_t>(reader.I16());
-  packet.cnt = static_cast<std::uint16_t>(reader.U16());
+  packet.cnt = static_cast<std::int32_t>(reader.I32());
   return reader.ok();
 }
 

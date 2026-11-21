@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -15,6 +16,7 @@
 #include "ro/sim/mailbox.h"
 
 #include "game/mail_box_move.h"
+#include "game/mail_weight.h"
 #include "game/mail_write_flow.h"
 #include "items/mail_withheld.h"
 
@@ -188,4 +190,33 @@ TEST_CASE("Courrier : l'ordre du serveur ouvre la boîte comme l'icône du menu"
   // Il l'emporte sur la bascule de la même image.
   CHECK(MailBoxMoveFor(true, true, MailWindowOrder::kOpen) == MailBoxMove::kNone);
   CHECK(MailBoxMoveFor(false, true, MailWindowOrder::kClose) == MailBoxMove::kNone);
+}
+
+TEST_CASE("Courrier : le refus pour le poids dit la limite, le joint et ce qui passe encore",
+          "[app][mail]") {
+  using moonclient::MailOverWeightText;
+  CHECK(MailOverWeightText("Red Potion", 2000, 1790, 70) ==
+        "Red Potion ne peut pas être joint : les pièces jointes ne peuvent pas dépasser 2000 de "
+        "poids (1790 déjà joints) ; au plus 30 de plus.");
+  // Poids de l'objet inconnu, ou objet qui ne pèse rien : aucun compte inventé.
+  CHECK(MailOverWeightText("Red Potion", 2000, 1790, std::nullopt) ==
+        "Red Potion ne peut pas être joint : les pièces jointes ne peuvent pas dépasser 2000 de "
+        "poids (1790 déjà joints).");
+  CHECK(MailOverWeightText("Plume", 2000, 1790, 5) ==
+        "Plume ne peut pas être joint : les pièces jointes ne peuvent pas dépasser 2000 de poids "
+        "(1790 déjà joints).");
+  // Limite inconnue : la phrase d'avant, sans nombre.
+  CHECK(MailOverWeightText("Red Potion", 0, 1790, 70) ==
+        "Red Potion ne peut pas être joint : le courrier serait trop lourd.");
+}
+
+TEST_CASE("Courrier : un ajout se borne au poids restant, jamais sous un", "[app][mail]") {
+  using moonclient::MailAttachableAmount;
+  CHECK(MailAttachableAmount(100, 2000, 1790, 70) == 30);
+  CHECK(MailAttachableAmount(10, 2000, 1790, 70) == 10);
+  // Plus rien ne passe : un exemplaire part quand même, et le refus dit pourquoi.
+  CHECK(MailAttachableAmount(100, 2000, 2000, 70) == 1);
+  CHECK(MailAttachableAmount(100, 0, 1790, 70) == 100);
+  CHECK(MailAttachableAmount(100, 2000, 1790, std::nullopt) == 100);
+  CHECK(MailAttachableAmount(100, 2000, 1790, 9) == 100);
 }

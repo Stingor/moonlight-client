@@ -270,7 +270,9 @@ void DrawTakePrompt(std::span<const InventoryCellView> cells, StorageWindowState
                     StorageWindowAction& action, const SkinArt& art) {
   const char* const confirm =
       state.ask_to_cart ? core::Tr("Vers le cart") : core::Tr("Vers l'inventory");
-  const QuantityAnswer answer = DrawQuantityPrompt(cells, state.ask, confirm, art);
+  const QuantityAnswer answer = DrawQuantityPrompt(
+      cells, state.ask, confirm, art,
+      state.ask_to_cart ? &InventoryCellView::room_in_cart : &InventoryCellView::room_in_bag);
   if (answer.slot != 0) {
     action.verb = state.ask_to_cart ? StorageVerb::kToCart : StorageVerb::kToInventory;
     action.slot = answer.slot;

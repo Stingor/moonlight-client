@@ -10,6 +10,7 @@
 #include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/count_field.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
@@ -649,7 +650,8 @@ void DrawCellTooltip(const InventoryCellView& cell, ImVec2 padding) {
 // tout premier redimensionnement le chrome vaut zéro, et la fenêtre se cale une
 // image plus tard — ce qui ne se voit pas.
 QuantityAnswer DrawQuantityPrompt(std::span<const InventoryCellView> cells, ItemQuantityAsk& ask,
-                                  const char* confirm, const SkinArt& art) {
+                                  const char* confirm, const SkinArt& art,
+                                  std::optional<int> InventoryCellView::* room) {
   QuantityAnswer answer;
   if (ask.slot == 0) {
     return answer;
@@ -667,7 +669,9 @@ QuantityAnswer DrawQuantityPrompt(std::span<const InventoryCellView> cells, Item
     ask.slot = 0;
     return answer;
   }
-  const AmountAnswer given = DrawCountPrompt(ask.amount, target->amount, confirm, art);
+  const int most =
+      room == nullptr ? target->amount : MovableAmount(target->amount, (*target).*room);
+  const AmountAnswer given = DrawCountPrompt(ask.amount, most, confirm, art);
   if (given.chosen) {
     answer.slot = ask.slot;
     answer.amount = given.amount;
@@ -714,9 +718,9 @@ AmountAnswer DrawCountPrompt(int& amount, int most, const char* confirm, const S
   }
   ImGui::Text(core::Tr("%s combien ? (max %d)"), confirm, most);
 
-  // ⚠ `InputInt` SANS PAS, et les deux boutons posés à la main : les +/- qu'il
-  // dessine tout seul sont ceux d'ImGui, que l'habillage ne touche pas — deux
-  // carrés gris au milieu d'une fenêtre du jeu.
+  // ⚠ UN CHAMP SANS PAS, et les deux boutons posés à la main : les +/- d'ImGui
+  // sont deux carrés gris que l'habillage ne touche pas. Le champ se borne
+  // PENDANT la frappe (`CountField`).
   if (SkinButton("-", art)) {
     amount -= 1;
   }
@@ -726,7 +730,7 @@ AmountAnswer DrawCountPrompt(int& amount, int most, const char* confirm, const S
     ImGui::SetKeyboardFocusHere();
   }
   ImGui::SetNextItemWidth(ImGui::GetFontSize() * kQuantityFieldEms);
-  ImGui::InputInt("##combien", &amount, 0, 0);
+  CountField("##combien", amount, std::max(1, most));
   ImGui::SameLine(0.0F, kQuantityStepGapPixels);
   if (SkinButton("+", art)) {
     amount += 1;

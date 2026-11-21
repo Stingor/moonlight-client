@@ -185,6 +185,12 @@ void Keep(sim::SessionSettings& session, SplitZenyMaxes& split,
         session.item_amount_max = rule.value;
       }
       return;
+    case ServerRuleKey::kMailAttachmentWeightMax:
+      // ⚠ ZÉRO SE GARDE : il dit que le serveur ne limite rien.
+      if (rule.value >= 0) {
+        session.mail_attachment_weight_max = rule.value;
+      }
+      return;
   }
   // Une clé que ce client ne connaît pas : le serveur en a ajouté une.
 }

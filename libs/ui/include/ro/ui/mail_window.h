@@ -253,7 +253,14 @@ struct MailAttachmentView {
 struct MailBagView {
   std::uint16_t client_slot = 0;
   int amount = 0;
+  // Ce qu'un ajout de cette case peut porter au plus : le poids restant sous la
+  // limite du serveur. Zéro : rien ne borne que la pile.
+  int most_attachable = 0;
 };
+
+// LE PLUS QU'UNE INVITE « Joindre au courrier » PROPOSE de cette case : la pile
+// montrée, bornée par le poids restant quand il borne.
+[[nodiscard]] int MailAttachPromptMost(const MailBagView& bag) noexcept;
 
 // La réponse du serveur à la vérification du destinataire.
 enum class MailRecipientCheck : std::uint8_t { kNone, kPending, kUnknown, kFound };

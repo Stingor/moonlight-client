@@ -112,8 +112,15 @@ void DrawAmountPrompt(std::span<const InventoryCellView> cells, InventoryWindowS
   } else if (state.asking_verb == ItemVerb::kToMail) {
     confirm = core::Tr("Joindre au courrier");
   }
+  // La place de la destination borne ce qu'on y dépose ; un jet ne va nulle part.
+  std::optional<int> InventoryCellView::* room = nullptr;
+  if (state.asking_verb == ItemVerb::kToCart) {
+    room = &InventoryCellView::room_in_cart;
+  } else if (state.asking_verb == ItemVerb::kToStorage) {
+    room = &InventoryCellView::room_in_storage;
+  }
   ItemQuantityAsk ask{.slot = state.asking_slot, .amount = state.asked_amount};
-  const QuantityAnswer answer = DrawQuantityPrompt(cells, ask, confirm, art);
+  const QuantityAnswer answer = DrawQuantityPrompt(cells, ask, confirm, art, room);
   state.asking_slot = ask.slot;
   state.asked_amount = ask.amount;
   if (answer.slot != 0) {

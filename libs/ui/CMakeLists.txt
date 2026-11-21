@@ -245,6 +245,7 @@ add_library(ro_ui STATIC
     src/storage_shelves.cpp
     src/storage_window.cpp
     src/transfer_freeze.cpp
+    src/count_field.cpp
     src/item_grid.cpp
     src/item_link_cell.cpp
     src/item_obtain_toast.cpp

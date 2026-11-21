@@ -20,6 +20,7 @@
 #include "game/braces_filled.h"
 #include "game/mail_box_move.h"
 #include "game/mail_bug_report.h"
+#include "game/mail_weight.h"
 #include "items/inventory_view.h"
 
 namespace moonclient {
@@ -134,9 +135,6 @@ std::string SendResultText(std::uint8_t code) {
 
 std::string AttachRefusalText(std::uint8_t code, std::string_view item) {
   switch (code) {
-    case ro::sim::kMailAttachOverWeight:
-      return BracesFilled(
-          ro::core::Tr("{} ne peut pas être joint : le courrier serait trop lourd."), {item});
     case ro::sim::kMailAttachNoRoom:
       return ro::core::Tr("Plus de place pour une pièce jointe.");
     case ro::sim::kMailAttachNotTradable:
@@ -328,6 +326,9 @@ void MailStage::Attach(std::uint16_t client_slot, int amount, const TradeContext
   if (held == nullptr) {
     return;
   }
+  // Le poids restant borne l'ajout, quel que soit le geste qui l'a demandé.
+  amount = MailAttachableAmount(amount, context.world.session().mail_attachment_weight_max,
+                                mailbox_.attached_weight(), WeightTenthsOf(held->item_id));
   if (const ro::sim::MailAttachFault fault = mailbox_.CheckAttach(*held, amount);
       fault != ro::sim::MailAttachFault::kNone) {
     compose_error_ = AttachFaultText(fault);
@@ -632,7 +633,11 @@ void MailStage::SayNews(MailWindows& windows, const TradeContext& context) {
       }
       case ro::sim::MailNewsKind::kAttachRefused: {
         const std::string item = context.items.NameOf(news.item, context.creators);
-        compose_error_ = AttachRefusalText(news.code, item);
+        compose_error_ =
+            news.code == ro::sim::kMailAttachOverWeight
+                ? MailOverWeightText(item, context.world.session().mail_attachment_weight_max,
+                                     mailbox_.attached_weight(), WeightTenthsOf(news.item.item_id))
+                : AttachRefusalText(news.code, item);
         Say(context, compose_error_, kTradeFailedColor);
         break;
       }
@@ -691,7 +696,8 @@ void MailStage::Advance(MailWindows& windows, ro::net::Connection& link, ro::sim
                              .words = words,
                              .creators = creators,
                              .items = items_,
-                             .now_ms = now_ms};
+                             .now_ms = now_ms,
+                             .item_properties = item_properties_};
   mailbox_.SetMostAttachAmount(world.session().item_amount_max);
   hovered_ = {};
   mailbox_.ExpireSilent(now_ms);
@@ -711,6 +717,13 @@ void MailStage::Advance(MailWindows& windows, ro::net::Connection& link, ro::sim
   windows.compose.open = flow_.shown();
   windows.compose_view = flow_.shown() ? &compose_view_ : nullptr;
   windows.news_lit = mailbox_.unread_badge() || mailbox_.UnreadCount() > 0;
+}
+
+std::optional<std::uint32_t> MailStage::WeightTenthsOf(std::uint32_t item_id) const {
+  if (item_properties_ == nullptr) {
+    return std::nullopt;
+  }
+  return item_properties_->WeightTenthsOf(item_id);
 }
 
 }  // namespace moonclient

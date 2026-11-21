@@ -98,11 +98,12 @@ void ItemPickupReport::Notice(ro::sim::World& world, const CreatorNames& creator
       // Un code sans message : le client se tait, nous aussi.
       continue;
     }
-    const std::string_view refusal_text = ro::vfs::PickupRefusalText(*words_, *why);
+    std::string refusal_text =
+        ro::vfs::PickupRefusalText(*words_, *why, world.session().item_amount_max);
     if (refusal_text.empty()) {
       continue;
     }
-    lines.push_back(PickupLine{.text = std::string(refusal_text),
+    lines.push_back(PickupLine{.text = std::move(refusal_text),
                                .arrival = entry.arrival,
                                .said_ms = entry.refused_ms,
                                .color = kPickupRefusalColor,
