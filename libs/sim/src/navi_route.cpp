@@ -61,7 +61,16 @@ bool NaviLinkAllowed(const NaviLink& link, const NaviRouteOptions& options) noex
 }
 
 std::uint32_t NaviHopCost(const NaviLink& link) noexcept {
-  return link.kind == link_kind::kWarpPortal ? kPortalHopCost : kDialogHopCost;
+  switch (link.kind) {
+    case link_kind::kWarpPortal:
+      return kPortalHopCost;
+    case link_kind::kKafraDungeonWarp:
+    case link_kind::kEventDungeonWarp:
+    case link_kind::kTransportService:
+      return kServiceHopCost;
+    default:
+      return kDialogHopCost;
+  }
 }
 
 const formats::NaviScroll* FindNaviScroll(const NaviData& data, std::uint32_t item_id) noexcept {

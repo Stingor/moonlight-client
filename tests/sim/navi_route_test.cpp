@@ -126,6 +126,19 @@ TEST_CASE("Itinéraire : le service de transport se refuse sur demande", "[sim][
   CHECK(route->link_ids[0] == 1003);
 }
 
+TEST_CASE("Itinéraire : un service ne remplace pas une marche courte", "[sim][navi]") {
+  // Le Warp Agent mène au champ, à deux pas du joueur ; le portail, à quarante.
+  NaviData data = World();
+  data.links.push_back(Link(kTown, 1004, 204, 52, 50, kField, 10, 50));
+  data.BuildIndexes();
+  const NaviStart start{kTown, 50, 50};
+  const auto walked = PlanNaviRoute(data, start, MapGoal(kField), NaviRouteOptions{});
+  REQUIRE(walked.has_value());
+  REQUIRE(walked->link_ids.size() == 1);
+  CHECK(walked->link_ids[0] == 1000);
+  CHECK(ro::sim::NaviHopCost(data.links.back()) == ro::sim::kServiceHopCost);
+}
+
 TEST_CASE("Itinéraire : sur la même carte, aucune liaison à franchir", "[sim][navi]") {
   const NaviData data = World();
   NaviGoal goal;

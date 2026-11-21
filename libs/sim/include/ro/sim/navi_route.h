@@ -50,6 +50,11 @@ inline constexpr std::uint32_t kScrollHopCost = 1000;
 // secondes de marche ; un PNJ ajoute son dialogue.
 inline constexpr std::uint32_t kPortalHopCost = 150;
 inline constexpr std::uint32_t kDialogHopCost = 300;
+// UN SERVICE — Kafra, Warp Agent, transport — se paie comme un parchemin : son
+// menu peut cacher une destination au fond de quatre sous-menus, et un joueur
+// marche jusqu'au portail de la ville plutôt que de les parcourir. Le service
+// ne sert donc qu'à épargner une vraie marche.
+inline constexpr std::uint32_t kServiceHopCost = 1000;
 
 enum class NaviGoalKind : std::uint8_t {
   // La carte elle-même : y entrer suffit.
