@@ -18429,7 +18429,7 @@ quests:
     title: Onward to the Other World
     icon: ep
     summary: Level up to base 70 or more
-    description: Only the strong get tested, level up to base 70 or more then return to the ^009900<NAVI>Promotional Staff<INFO>izlude,102,171,0,101,0</INFO></NAVI>^000000 in Izlude.
+    description: Only the strong get tested, level up to base 70 or more then return to the ^009900<NAVI>Promotional Staff<INFO>izlude,102,171,2,101,0</INFO></NAVI>^000000 in Izlude.
     npc:
       sprite: 4W_SAILOR
       map: izlude
@@ -18439,7 +18439,7 @@ quests:
     title: Onward to the Other World
     icon: ep
     summary: Talk with Recruiter in Prontera Castle
-    description: Go back to the ^009900Recruiter^000000 in Prontera Castle.
+    description: Go back to the ^009900<NAVI>Recruiter<INFO>prt_cas,207,165,2,101,0</INFO></NAVI>^000000 in Prontera Castle.
     npc:
       sprite: 4_M_MANAGER
       map: prt_cas
@@ -18449,7 +18449,7 @@ quests:
     title: Onward to the Other World
     icon: ep
     summary: Talk with Sikaiz
-    description: Talk with ^009900<NAVI>Sikaiz<INFO>lhz_in01,201,152,0,101,0</INFO></NAVI>^000000 to register for United Midgard Alliance at the Rekenber Corporation Headquarters in Lighthalzen.
+    description: Talk with ^009900<NAVI>Sikaiz<INFO>lhz_in01,132,259,2,101,0</INFO></NAVI>^000000 to register for United Midgard Alliance at the Rekenber Corporation Headquarters in Lighthalzen.
     npc:
       sprite: 4_M_LGTGUARD2
       map: lhz_in01
@@ -18459,7 +18459,7 @@ quests:
     title: Onward to the Other World
     icon: ep
     summary: Talk with Sikaiz
-    description: You've listened to the statement of ^009900<NAVI>Sikaiz<INFO>lhz_in01,201,152,0,101,0</INFO></NAVI>^000000, the commander-in-chief of the United Midgard Alliance.
+    description: You've listened to the statement of ^009900<NAVI>Sikaiz<INFO>lhz_in01,132,259,2,101,0</INFO></NAVI>^000000, the commander-in-chief of the United Midgard Alliance.
     npc:
       sprite: 4_M_LGTGUARD2
       map: lhz_in01
@@ -18468,7 +18468,7 @@ quests:
   10067:
     title: Onward to the Other World
     icon: ep
-    description: Continue your conversation with ^009900<NAVI>Sikaiz<INFO>lhz_in01,201,152,0,101,0</INFO></NAVI>^000000.
+    description: Continue your conversation with ^009900<NAVI>Sikaiz<INFO>lhz_in01,132,259,2,101,0</INFO></NAVI>^000000.
     npc:
       sprite: 4_M_LGTGUARD2
       map: lhz_in01
@@ -18477,17 +18477,17 @@ quests:
   10068:
     title: Onward to the Other World
     icon: ep
-    description: Sikaiz has requested you to go to Prontera Castle and speak to the ^009900Alliance Manager^000000 there on his behalf.
+    description: Sikaiz has requested you to go to Prontera Castle and speak to the ^009900<NAVI>Alliance Manager<INFO>prt_cas,19,98,2,101,0</INFO></NAVI>^000000 there on his behalf.
     npc:
-      sprite: 4W_SAILOR
+      sprite: 4_M_CRU_OLD
       map: prt_cas
-      x: 163
-      y: 53
+      x: 19
+      y: 98
   10069:
     title: Onward to the Other World
     icon: ep
     summary: Go back to Sikaiz
-    description: You've finished talking with the ^009900Alliance Manager^000000 in Prontera Castle. Go back to ^009900<NAVI>Sikaiz<INFO>lhz_in01,201,152,0,101,0</INFO></NAVI>^000000.
+    description: You've finished talking with the ^009900Alliance Manager^000000 in Prontera Castle. Go back to ^009900<NAVI>Sikaiz<INFO>lhz_in01,132,259,2,101,0</INFO></NAVI>^000000.
     npc:
       sprite: 4_M_LGTGUARD2
       map: lhz_in01
@@ -18517,7 +18517,7 @@ quests:
     title: Onward to the Other World
     icon: ep
     summary: Go back to Sikaiz again
-    description: You've finished talking with the Alliance Manager on Arunafeltz. Go back to ^009900<NAVI>Sikaiz<INFO>lhz_in01,201,152,0,101,0</INFO></NAVI>^000000.
+    description: You've finished talking with the Alliance Manager on Arunafeltz. Go back to ^009900<NAVI>Sikaiz<INFO>lhz_in01,132,259,2,101,0</INFO></NAVI>^000000.
     npc:
       sprite: 4_M_LGTGUARD2
       map: lhz_in01
@@ -18554,7 +18554,7 @@ quests:
   10076:
     title: Onward to the Other World
     icon: ep
-    description: Talk with ^009900<NAVI>Munkenro<INFO>moc_fild22b,230,197,0,101,0</INFO></NAVI>^000000, the second-in-command of the United Midgard Troops.
+    description: Find a way to enter the Dimensional Gorge and talk with ^009900<NAVI>Munkenro<INFO>moc_fild22b,230,197,2,101,0</INFO></NAVI>^000000, the second-in-command of the United Midgard Troops.
     npc:
       sprite: 4_M_RUSMAN1
       map: moc_fild22b
