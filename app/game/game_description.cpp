@@ -69,16 +69,40 @@ namespace {
 // ⚠ LE MÊME TRAITEMENT QUE CELUI D'UN OBJET : ce qu'on fait d'une adresse ou
 // d'un lieu ne dépend pas de la fenêtre d'où il vient. Seule l'action diffère,
 // parce qu'elle porte deux demandes de plus.
+// CE QU'ON A CHOISI DANS LE MENU D'UN LIEN DU TEXTE : un objet ou un monstre a
+// les gestes de tout lien de son genre, un lieu ceux de tout lien de lieu, et
+// « Y aller » y vaut le clic — le guidage du lien, cible et trajet compris.
+void Game::FollowTextLinkMenu(const ro::ui::RichLinkMenuAsk& asked, std::uint32_t now_ms) {
+  const ro::ui::ChatLinkAsk& thing = asked.thing;
+  if (thing.gesture != ro::ui::ChatLinkGesture::kNothing && thing.item_id != 0) {
+    if (thing.kind == ro::ui::ChatLinkKind::kMonster) {
+      FollowMonsterGesture(thing.gesture, DatabaseMonsterLink(thing.item_id), /*by_view=*/false,
+                           now_ms);
+    } else {
+      FollowCatalogItem(thing, now_ms);
+    }
+  }
+  if (asked.place_gesture == ro::ui::ChatLinkGesture::kDescribe) {
+    FollowPlaceLink(asked.place, now_ms);
+  } else if (asked.place_gesture != ro::ui::ChatLinkGesture::kNothing) {
+    FollowPlaceGesture(asked.place_gesture,
+                       PlaceLink{.map = asked.place.map, .x = asked.place.x, .y = asked.place.y},
+                       now_ms);
+  }
+}
+
 void Game::FollowSkillDescriptionLink(const ro::ui::SkillDescriptionAction& asked,
                                       std::uint32_t now_ms) {
   ro::ui::DescriptionWindowAction relayed;
   relayed.followed = asked.followed;
   relayed.followed_kind = asked.followed_kind;
+  relayed.text_menu = asked.text_menu;
   FollowDescriptionLink(relayed, now_ms);
 }
 
 void Game::FollowDescriptionLink(const ro::ui::DescriptionWindowAction& asked,
                                  std::uint32_t now_ms) {
+  FollowTextLinkMenu(asked.text_menu, now_ms);
   if (asked.followed.empty()) {
     return;
   }
@@ -190,6 +214,7 @@ void Game::StageDescriptions(std::uint32_t now_ms) {
   }
   description_preview_->Refresh(world_, hovered_item_, hovered_holder_, hovered_slot_);
   skill_description_->Refresh(windows_.skill_description->skill_id, world_);
+  skill_description_->NoteStaffWarp(Rights().staff_tools);
 }
 
 void Game::ApplyDescriptionAnswers(const UiStage::Answers& answers, std::uint32_t now_ms) {

@@ -891,6 +891,7 @@ add_executable(ro_tests
     ui/shortcut_wheel_test.cpp
     ui/skin_art_test.cpp
     ui/skinned_window_test.cpp
+    ui/rich_link_menu_test.cpp
     ui/rich_text_test.cpp
     ui/skin_widgets_test.cpp
     ui/skin_disabled_test.cpp

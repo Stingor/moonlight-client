@@ -293,6 +293,7 @@ SkillDescriptionAction DrawSkillDescriptionWindow(SkillDescriptionWindowState& s
           action.followed = link.payload;
           action.followed_kind = link.kind;
         }
+        ArmRichLinkMenu(laid, followed.menu, state.text_menu);
       }
       ImGui::EndTabItem();
     }
@@ -308,6 +309,8 @@ SkillDescriptionAction DrawSkillDescriptionWindow(SkillDescriptionWindowState& s
     }
     EndSkinTabBar();
   }
+  // Le menu d'un lien du texte, hors des onglets : voir `rich_link_menu.h`.
+  DrawRichLinkMenu("##texte_competence", state.text_menu, {}, view.staff_warp, action.text_menu);
 
   EndSkinnedWindow();
   return action;

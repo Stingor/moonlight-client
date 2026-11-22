@@ -38,6 +38,8 @@ class SkillDescriptionView {
   void Refresh(std::uint16_t skill_id, const ro::sim::World& world);
 
   [[nodiscard]] const ro::ui::SkillDescriptionView& view() const noexcept { return view_; }
+  // Le `@warp` du staff dans le menu d'un lieu du texte, APRÈS `Refresh`.
+  void NoteStaffWarp(bool staff) noexcept { view_.staff_warp = staff; }
 
  private:
   const ro::sim::SkillTree* tree_ = nullptr;

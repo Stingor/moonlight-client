@@ -590,6 +590,7 @@ void DrawItemBody(DescriptionDollState* doll, int* staff_amount, const Descripti
       action.followed = link.payload;
       action.followed_kind = link.kind;
     }
+    ArmRichLinkMenu(laid, followed.menu, action.text_menu_armed);
   }
 }
 
@@ -617,6 +618,10 @@ void DrawComparedColumn(DescriptionDollState* doll, int* staff_amount, const Des
   if (!borrowed.followed.empty()) {
     action.followed = std::move(borrowed.followed);
     action.followed_kind = borrowed.followed_kind;
+  }
+  // Le menu d'un lien de son texte, qui n'agit pas sur la pièce portée.
+  if (borrowed.text_menu_armed.thing.armed || borrowed.text_menu_armed.place_armed) {
+    action.text_menu_armed = std::move(borrowed.text_menu_armed);
   }
 }
 

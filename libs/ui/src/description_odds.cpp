@@ -12,10 +12,12 @@
 #include <array>
 #include <cstdio>
 #include <string>
+#include <utility>
 
 #include <imgui.h>
 
 #include "ro/core/ascii.h"
+#include "ro/ui/rich_link_menu.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
 
@@ -68,6 +70,18 @@ void FinishItemSheetLinks(DescriptionWindowState& state, const DescriptionView& 
       action.link.kind == ChatLinkKind::kItem) {
     NavigateDescription(state, action.link.item_id);
     action.link.gesture = ChatLinkGesture::kNothing;
+  }
+  // LE MENU D'UN LIEN DU TEXTE, avec la même règle : un objet décrit y reste.
+  if (action.text_menu_armed.thing.armed || action.text_menu_armed.place_armed) {
+    state.text_menu = std::move(action.text_menu_armed);
+    action.text_menu_armed = {};
+  }
+  DrawRichLinkMenu("##texte", state.text_menu, view.link_facts, view.staff_warp, action.text_menu);
+  ChatLinkAsk& thing = action.text_menu.thing;
+  if (host == ItemSheetHost::kDescriptionWindow && thing.gesture == ChatLinkGesture::kDescribe &&
+      thing.kind == ChatLinkKind::kItem) {
+    NavigateDescription(state, thing.item_id);
+    thing.gesture = ChatLinkGesture::kNothing;
   }
 }
 

@@ -411,8 +411,8 @@ class Game : public Screen,
   void FollowPlaceLink(const ro::ui::RichPlace& place, std::uint32_t now_ms);
   void FollowPlaceGesture(ro::ui::ChatLinkGesture, const PlaceLink&, std::uint32_t now_ms);
   // ⚠ LA MÊME CHOSE, DEPUIS L'AUTRE FENÊTRE : ce qu'on fait d'un lien n'en dépend pas.
-  void FollowSkillDescriptionLink(const ro::ui::SkillDescriptionAction& asked,
-                                  std::uint32_t now_ms);
+  void FollowSkillDescriptionLink(const ro::ui::SkillDescriptionAction&, std::uint32_t now_ms);
+  void FollowTextLinkMenu(const ro::ui::RichLinkMenuAsk& asked, std::uint32_t now_ms);
 
   // CE QU'UNE OPTION VA TOUCHER, rassemblé à un seul endroit. Deux appelants
   // en ont besoin — le routage du chat et l'étape d'interface — et deux
