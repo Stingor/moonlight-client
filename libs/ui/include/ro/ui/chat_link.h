@@ -414,6 +414,25 @@ struct ChatLinkAsk {
     const PlayerLinkRefusals* refusals = nullptr, const MvpLinkMenuFacts* mvp = nullptr,
     NaviSearchMenuFacts navi = {}, const ChatUrlFacts* url = nullptr, bool staff_warp = false);
 
+// LES ENTRÉES DU MENU D'UN OBJET, sans le surgissant ni sa tête : celles que
+// `DrawChatLinkMenu` pose pour un objet, pour le menu d'un contenant qui y
+// ajoute les siennes — déplacer, jeter, ranger. Le choix s'écrit dans
+// `gesture`. `known_card` : l'appelant sait déjà que l'objet est une carte.
+//
+// 🔴 UN OBJET SE MANIE PARTOUT DE LA MÊME FAÇON : un menu qui recopierait une
+// partie de ces entrées en oublierait une à la première ajoutée ici.
+void DrawItemLinkEntries(ChatLinkGesture& gesture, std::uint32_t item_id,
+                         const ItemLinkFacts& link_facts, bool known_card = false);
+
+// UN GESTE DU MENU COMMUN choisi sur un objet qu'on TIENT — sac, charrette,
+// coffre. ⚠ LA PLACE L'ACCOMPAGNE : c'est elle qui porte raffinement et cartes,
+// pour la description comme pour le lien relayé.
+struct HeldItemGesture {
+  ChatLinkGesture gesture = ChatLinkGesture::kNothing;
+  std::uint32_t item_id = 0;
+  std::uint16_t slot = 0;
+};
+
 // « INVITER DANS MON CARNET MVP », LA MÊME ENTRÉE pour le menu d'un pseudo et
 // celui d'un membre de guilde ; le menu d'entité, qui a sa propre forme de
 // ligne, en reprend le libellé et les infobulles. Grisée, sa raison se lit au

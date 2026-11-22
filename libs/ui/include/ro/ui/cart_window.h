@@ -6,6 +6,7 @@
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/chat_link.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/skin_art.h"
 
@@ -62,8 +63,9 @@ struct CartWindowView {
   bool transfers_frozen = false;
   // ⚠ L'ÉTAT DU SAC, pour que son raccourci dise ce que le clic VA faire.
   bool inventory_open = false;
-  // « Voir dans l'album » au menu d'une carte. ⚠ DES VUES, pour l'image.
-  CardAlbumLinkFacts album_links;
+  // CE QUE LE MENU D'UNE CASE SAIT D'AVANCE — album, vote shop, droits du staff —,
+  // comme celui de tout lien d'objet. ⚠ DES VUES, qui ne valent que pour l'image.
+  ItemLinkFacts link_facts;
 };
 
 // Ce que la fenêtre garde d'une image à l'autre.
@@ -142,8 +144,9 @@ struct CartWindowAction {
   // est là.
   std::uint32_t describe_id = 0;
   std::uint16_t describe_slot = 0;
-  // « Voir dans l'album » : la carte dont il veut la pochette ; zéro sinon.
-  std::uint32_t see_in_album_id = 0;
+  // UN GESTE DU MENU COMMUN DES OBJETS — décrire, relayer, chercher, interroger —,
+  // que `app` joue comme celui de tout lien d'objet.
+  HeldItemGesture item_gesture;
 
   // LA PLACE DONT IL VEUT POSER LE LIEN DANS LA CONVERSATION, ou zéro.
   //

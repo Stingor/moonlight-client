@@ -6,6 +6,7 @@
 
 #include <imgui.h>
 
+#include "ro/ui/chat_link.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/shortcut_bar.h"
 #include "ro/ui/skin_art.h"
@@ -303,6 +304,18 @@ void DrawActiveTabBridge(ImDrawList* into, const TabStripResult& strip, const Sk
 // passé à `Tr` : le relevé des traductions ne lit que ceux-là, et il a raison de
 // n'en lire que ceux-là. Le mot vit donc à UN endroit, avec la règle qu'il dit.
 void StorageBlocksTransferTooltip();
+
+// LES GESTES DE TOUT OBJET dans le menu d'une case : ceux du menu commun des
+// liens, visés sur cette case. ⚠ CE QUI SÉPARE LE SAC, LA CHARRETTE ET LE COFFRE
+// SE POSE AUTOUR — déplacer, jeter, ranger —, jamais à la place.
+inline void HeldItemMenuEntries(const InventoryCellView& cell, const ItemLinkFacts& link_facts,
+                                HeldItemGesture& asked) {
+  ChatLinkGesture chosen = ChatLinkGesture::kNothing;
+  DrawItemLinkEntries(chosen, cell.item_id, link_facts, cell.card);
+  if (chosen != ChatLinkGesture::kNothing) {
+    asked = HeldItemGesture{.gesture = chosen, .item_id = cell.item_id, .slot = cell.client_slot};
+  }
+}
 
 // Ce que le joueur a répondu. `slot` nul tant qu'il n'a pas validé.
 struct QuantityAnswer {

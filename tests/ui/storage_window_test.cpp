@@ -282,6 +282,64 @@ TEST_CASE("Coffre : la description part au RELACHEMENT, pas a l'enfoncement",
   static_cast<void>(probe.Frame());
 }
 
+TEST_CASE("Coffre : le menu d'une ligne porte les gestes de tout objet", "[ui][coffre][lien]") {
+  // 🔴 UN OBJET SE MANIE PARTOUT DE LA MEME FACON : le menu d'une ligne de coffre
+  // ne differe de celui d'un lien que par ce qui deplace l'objet.
+  StorageProbe probe;
+  probe.Settle();
+  const ImVec2 point = FindRowPoint(probe);
+  REQUIRE(point.x >= 0.0F);
+
+  ImGuiIO& io = ImGui::GetIO();
+  io.AddMousePosEvent(point.x, point.y);
+  static_cast<void>(probe.Frame());
+  io.AddMouseButtonEvent(ImGuiMouseButton_Right, true);
+  static_cast<void>(probe.Frame());
+  io.AddMouseButtonEvent(ImGuiMouseButton_Right, false);
+  static_cast<void>(probe.Frame());
+  REQUIRE_FALSE(GImGui->OpenPopupStack.empty());
+
+  std::string logged;
+  const auto logged_frame = [&probe, &logged] {
+    probe.ui.BeginFrame(kViewport, kFrameSeconds);
+    ImGui::LogToBuffer();
+    const ro::ui::StorageWindowAction action =
+        ro::ui::DrawStorageWindow(probe.state, {}, probe.cells, probe.tally, probe.art);
+    logged = GImGui->LogBuffer.c_str();
+    ImGui::LogFinish();
+    probe.ui.EndFrame();
+    return action;
+  };
+  static_cast<void>(logged_frame());
+  for (const std::string_view entry :
+       {"Description", "Base de données du site", "Lien dans le chat", "Rechercher sur le Marché",
+        "Ouvrir dans la base de données", "@iteminfo", "@whodrops", "Vers l'inventory (1)",
+        "Ajouter aux favoris"}) {
+    CAPTURE(entry);
+    CHECK(logged.find(entry) != std::string::npos);
+  }
+
+  // LE GESTE PART AVEC SA PLACE : c'est elle qui porte raffinement et cartes.
+  ImGuiWindow* menu = GImGui->OpenPopupStack.back().Window;
+  REQUIRE(menu != nullptr);
+  const ImGuiID wanted = menu->GetID("@whodrops");
+  bool hovered = false;
+  for (float y = menu->Pos.y; y < menu->Pos.y + menu->Size.y && !hovered; y += 3.0F) {
+    io.AddMousePosEvent(menu->Pos.x + 30.0F, y);
+    static_cast<void>(probe.Frame());
+    static_cast<void>(probe.Frame());
+    hovered = GImGui->HoveredId == wanted;
+  }
+  REQUIRE(hovered);
+  io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
+  static_cast<void>(probe.Frame());
+  io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+  const ro::ui::StorageWindowAction chosen = probe.Frame();
+  CHECK(chosen.item_gesture.gesture == ro::ui::ChatLinkGesture::kWhoDrops);
+  CHECK(chosen.item_gesture.item_id != 0);
+  CHECK(chosen.item_gesture.slot != 0);
+}
+
 TEST_CASE("Coffre : sans bande de categories, la vue repasse a Tout", "[ui][coffre]") {
   // 🔴 UN FILTRE QUI NE SE MONTRE PLUS CACHE DES LIGNES SANS RAISON VISIBLE. Le
   // joueur qui retire la bande alors qu'il est sur « Cartes » ne verrait plus

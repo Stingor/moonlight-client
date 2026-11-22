@@ -11,6 +11,7 @@
 #include "ro/core/i18n.h"
 #include "ro/ui/card_album_link.h"
 #include "ro/ui/card_drop.h"
+#include "ro/ui/chat_link.h"
 #include "ro/ui/shortcut_bar.h"
 #include "ro/ui/skin_art.h"
 
@@ -266,9 +267,9 @@ struct InventoryWindowView {
   bool cart_open = false;
   // L'ALBUM DE CARTES EST-IL OUVERT ? Alors une carte peut y aller par le menu.
   bool album_open = false;
-  // « Voir dans l'album » au menu d'une carte. ⚠ DES VUES, qui ne valent que
-  // pour l'image.
-  CardAlbumLinkFacts album_links;
+  // CE QUE LE MENU D'UNE CASE SAIT D'AVANCE — album, vote shop, droits du staff —,
+  // comme celui de tout lien d'objet. ⚠ DES VUES, qui ne valent que pour l'image.
+  ItemLinkFacts link_facts;
   // UN COURRIER S'ÉCRIT-IL ? Alors un objet du sac peut y être joint par le
   // menu.
   bool mail_writing = false;
@@ -451,15 +452,9 @@ struct InventoryWindowAction {
   // combien —, ou la pochette de cette carte vient d'être lâchée sur le sac.
   std::uint16_t to_album_slot = 0;
   std::uint32_t album_withdraw = 0;
-  // « Voir dans l'album » : la carte dont il veut la pochette ; zéro sinon.
-  std::uint32_t see_in_album_id = 0;
-
-  // LE MARCHÉ, ouvert sur l'identifiant de cet item ; zéro sinon.
-  std::uint32_t market_item_id = 0;
-  // LA BASE DE DONNÉES, ouverte sur la fiche de cet item ; zéro sinon.
-  std::uint32_t database_item_id = 0;
-  // LE STAFF COPIE LA BALISE `<ITEM>` de cet item ; zéro sinon.
-  std::uint32_t item_tag_id = 0;
+  // UN GESTE DU MENU COMMUN DES OBJETS — décrire, relayer, chercher, interroger —,
+  // que `app` joue comme celui de tout lien d'objet.
+  HeldItemGesture item_gesture;
 
   // Les raccourcis de barre de titre vers les autres fenêtres d'objets.
   bool toggle_storage = false;

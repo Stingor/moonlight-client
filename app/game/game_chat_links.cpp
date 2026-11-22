@@ -756,7 +756,8 @@ void Game::PostClickedItemLink(const UiStage::Answers& answers) {
   // ── MAJ + CLIC GAUCHE : LE LIEN DE L'OBJET DANS LA SAISIE ──────────────────
   //
   // ⚠ PLUSIEURS FENÊTRES LE DEMANDENT, une seule l'a demandé : le joueur n'a
-  // qu'une souris. Le coffre n'en est pas — le client ne l'y propose pas non plus.
+  // qu'une souris. Le coffre n'en est pas : son clic gauche retire — son menu,
+  // lui, offre le lien comme tout menu d'objet.
   // ⚠ ET LA FICHE AUSSI : une pièce PORTÉE vit dans le sac, avec un drapeau, donc
   // sa place est une place de sac — le mannequin n'est pas un contenant.
   if (answers.inventory->link_slot != 0) {

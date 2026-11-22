@@ -11401,9 +11401,6 @@ tr: My blows
 fr: Mesurée sur le battement d'horloge que le client entretient déjà avec le serveur, toutes les quelques secondes : rien n'est envoyé en plus. « -- » tant qu'aucun échange n'a eu lieu.
 tr: Measured on the clock beat the client already exchanges with the server every few seconds: nothing extra is sent. « -- » until an exchange has happened.
 
-fr: Mettre en favori
-tr: Add to favourites
-
 fr: Minerais
 tr: Ores
 

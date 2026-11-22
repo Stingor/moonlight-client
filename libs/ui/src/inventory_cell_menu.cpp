@@ -58,24 +58,12 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, menu_padding);
   ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, menu_spacing);
   if (BeginSkinPopupContextItem("menu")) {
-    // ⚠ EN TÊTE, ET SÉPARÉE DU RESTE : décrire ne TOUCHE à rien. Mêlée aux
-    // gestes qui déplacent ou consomment, on la cliquerait par erreur en visant
-    // son voisin.
-    if (ImGui::MenuItem(core::Tr("Description"))) {
-      action.describe_id = cell.item_id;
-      action.describe_slot = cell.client_slot;
-    }
-    // LE MARCHÉ, ouvert sur cet item : lui non plus ne touche à rien.
-    if (ImGui::MenuItem(core::Tr("Rechercher sur le Marché"))) {
-      action.market_item_id = cell.item_id;
-    }
-    if (ImGui::MenuItem(core::Tr("Ouvrir dans la base de données"))) {
-      action.database_item_id = cell.item_id;
-    }
-    // UNE CARTE : sa pochette dans l'album, qui ne touche à rien non plus.
-    if (SeeInAlbumMenuItem(CardAlbumEntryOf(view.album_links, cell.item_id, cell.card))) {
-      action.see_in_album_id = cell.item_id;
-    }
+    // ⚠ EN TÊTE, ET SÉPARÉS DU RESTE : les gestes de tout objet ne TOUCHENT à
+    // rien. Mêlés à ceux qui déplacent ou consomment, on les cliquerait par
+    // erreur en visant leur voisin.
+    ImGui::TextDisabled(" %s ", std::string(cell.name).c_str());
+    ImGui::Separator();
+    HeldItemMenuEntries(cell, view.link_facts, action.item_gesture);
     ImGui::Separator();
     if (cell.worn) {
       if (ImGui::MenuItem(core::Tr("Retirer"))) {
@@ -221,19 +209,9 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
     // et le serveur le retient d'une session à l'autre.
     ImGui::Separator();
     if (ImGui::MenuItem(cell.favorite ? core::Tr("Retirer des favoris")
-                                      : core::Tr("Mettre en favori"))) {
+                                      : core::Tr("Ajouter aux favoris"))) {
       action.verb = ItemVerb::kToggleFavorite;
       action.slot = cell.client_slot;
-    }
-    // LE STAFF : la balise de l'item, à coller dans un texte du jeu.
-    if (view.staff_tools) {
-      ImGui::Separator();
-      if (ImGui::MenuItem(core::Tr("Copier la balise <ITEM>"))) {
-        action.item_tag_id = cell.item_id;
-      }
-      SkinTooltip(
-          core::Tr("Le lien de cet item, à coller dans un texte du jeu : "
-                   "<ITEM>[nom]<INFO>id</INFO></ITEM>."));
     }
     EndSkinPopup();
   }

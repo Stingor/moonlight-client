@@ -79,7 +79,7 @@ constexpr const char* kUnknownValue = "--";
   return StorageVerb::kNothing;
 }
 
-// Le menu d'une ligne : les deux sens sortants, et rien d'autre.
+// Le menu d'une ligne : les gestes de tout objet, les sens sortants, le favori.
 void DrawRowMenu(const InventoryCellView& cell, StorageWindowState& state,
                  const StorageWindowView& view, StorageWindowAction& action) {
   if (!BeginSkinPopupContextItem("menu")) {
@@ -87,18 +87,7 @@ void DrawRowMenu(const InventoryCellView& cell, StorageWindowState& state,
   }
   ImGui::TextDisabled(" %s ", std::string(cell.name).c_str());
   ImGui::Separator();
-  if (ImGui::MenuItem(cell.favorite ? core::Tr("Retirer des favoris")
-                                    : core::Tr("Ajouter aux favoris"))) {
-    action.toggle_favorite_id = cell.item_id;
-  }
-  ImGui::Separator();
-  if (ImGui::MenuItem(core::Tr("Description"))) {
-    action.describe_id = cell.item_id;
-    action.describe_slot = cell.client_slot;
-  }
-  if (SeeInAlbumMenuItem(CardAlbumEntryOf(view.album_links, cell.item_id, cell.card))) {
-    action.see_in_album_id = cell.item_id;
-  }
+  HeldItemMenuEntries(cell, view.link_facts, action.item_gesture);
   ImGui::Separator();
 
   // UNE ÉCHOPPE EN PRÉPARATION : les entrées restent, grisées sous le bandeau
@@ -163,6 +152,13 @@ void DrawRowMenu(const InventoryCellView& cell, StorageWindowState& state,
     }
   }
   ImGui::EndDisabled();
+  // ⚠ SÉPARÉ DES AUTRES, et à la même place que dans le sac : ce n'est pas un
+  // geste sur l'objet mais un rangement.
+  ImGui::Separator();
+  if (ImGui::MenuItem(cell.favorite ? core::Tr("Retirer des favoris")
+                                    : core::Tr("Ajouter aux favoris"))) {
+    action.toggle_favorite_id = cell.item_id;
+  }
   EndSkinPopup();
 }
 

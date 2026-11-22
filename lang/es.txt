@@ -11401,9 +11401,6 @@ tr: Mis golpes
 fr: Mesurée sur le battement d'horloge que le client entretient déjà avec le serveur, toutes les quelques secondes : rien n'est envoyé en plus. « -- » tant qu'aucun échange n'a eu lieu.
 tr: Medida sobre el latido de reloj que el cliente ya intercambia con el servidor cada pocos segundos: no se envía nada más. « -- » mientras no haya habido intercambio.
 
-fr: Mettre en favori
-tr: Añadir a favoritos
-
 fr: Minerais
 tr: Minerales
 

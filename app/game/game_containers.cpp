@@ -8,10 +8,7 @@
 // `game_item_drag.cpp`.
 
 #include <cstdint>
-#include <initializer_list>
 #include <string>
-
-#include <SDL3/SDL.h>
 
 #include "ro/core/i18n.h"
 #include "ro/ui/bank_window.h"
@@ -35,6 +32,7 @@
 #include "game/ui_answers.h"
 #include "game/ui_stage.h"
 #include "game/warp_list_stage.h"
+#include "items/reported_item.h"
 #include "items/transfer_hold.h"
 #include "options/companion_zones_memory.h"
 #include "quest/quest_npc_node.h"
@@ -159,11 +157,11 @@ void Game::StageContainers() {
   // cents cartes pour personne serait du gaspillage. Fermée, la fenêtre garde
   // la dernière — elle n'en lit rien, elle rend seulement son verrou.
   windows_.inventory_view->album_open = windows_.card_album->open;
-  // « VOIR DANS L'ALBUM » au menu d'une carte, dans les trois contenants.
-  const ro::ui::CardAlbumLinkFacts album_links = card_album_.LinkFacts(link_.is_open());
-  windows_.inventory_view->album_links = album_links;
-  windows_.cart_view->album_links = album_links;
-  windows_.storage_view->album_links = album_links;
+  // LE MENU D'UNE CASE est celui de tout lien d'objet, dans les trois contenants.
+  const ro::ui::ItemLinkFacts link_facts = ItemLinkFactsNow();
+  windows_.inventory_view->link_facts = link_facts;
+  windows_.cart_view->link_facts = link_facts;
+  windows_.storage_view->link_facts = link_facts;
   // LE COURRIER EN COURS D'ÉCRITURE : une pièce jointe peut partir du menu.
   windows_.inventory_view->mail_writing = pieces_.mail->writing();
   // LE BOUTON « Vider » DE LA BARRE DE TITRE, pour le staff seulement.
@@ -295,23 +293,27 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   if (answers.inventory->album_withdraw != 0) {
     windows_.card_album->withdraw_asked = answers.inventory->album_withdraw;
   }
-  for (const std::uint32_t card_id :
-       {answers.inventory->see_in_album_id, answers.cart->see_in_album_id,
-        answers.storage->see_in_album_id}) {
-    ShowCardInAlbum(card_id, now_ms);
-  }
-  if (answers.inventory->market_item_id != 0) {
-    pieces_.trade->market().AskOpen(answers.inventory->market_item_id);
-  }
-  if (answers.inventory->database_item_id != 0) {
-    database_.AskOpen(ro::ui::DatabaseTarget{.kind = ro::ui::DatabaseKind::kItem,
-                                             .id = answers.inventory->database_item_id});
-  }
-  // LA BALISE DU STAFF, sous le nom identifié de la table : la même que celle
-  // d'un item au sol.
-  if (const std::uint32_t tagged = answers.inventory->item_tag_id; tagged != 0) {
-    SDL_SetClipboardText(ItemTagOf(tagged, *pieces_.wardrobe, std::to_string(tagged)).c_str());
-  }
+  // LES GESTES DE TOUT OBJET, depuis le menu d'une case : l'aiguillage de tout
+  // lien d'objet. ⚠ L'OBJET SE RELIT À SA PLACE : relayé, il garde raffinement
+  // et cartes ; décrit, il se décore de ce que son contenant en sait.
+  const auto follow_held = [&](const ro::ui::HeldItemGesture& held,
+                               const ro::sim::Inventory& holder, ro::ui::ItemHolder from) {
+    if (held.gesture == ro::ui::ChatLinkGesture::kNothing) {
+      return;
+    }
+    const ro::sim::InventoryItem* const item = holder.Find(held.slot);
+    FollowItemGesture(
+        held.gesture,
+        ItemGestureTarget{.item_id = held.item_id,
+                          .from_slot = held.slot,
+                          .from_holder = from,
+                          .link = item != nullptr ? ItemLinkOf(*item)
+                                                  : ro::vfs::ItemLink{.item_id = held.item_id}},
+        now_ms);
+  };
+  follow_held(answers.inventory->item_gesture, world_.inventory(), ro::ui::ItemHolder::kInventory);
+  follow_held(answers.cart->item_gesture, world_.cart(), ro::ui::ItemHolder::kCart);
+  follow_held(answers.storage->item_gesture, world_.storage(), ro::ui::ItemHolder::kStorage);
   if (asked.describe_id != 0) {
     ro::ui::OpenItemDescription(windows_.description, asked.describe_id, 0,
                                 ro::ui::ItemHolder::kInventory);

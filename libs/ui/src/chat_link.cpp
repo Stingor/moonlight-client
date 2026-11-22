@@ -39,63 +39,6 @@ namespace {
 // Le libellé de l'entrée du vote shop : sa phrase et un prix.
 constexpr std::size_t kVoteShopLabelBytes = 96;
 
-// Les entrées d'un lien d'OBJET.
-void ItemEntries(ChatLinkAsk& asked, const ItemLinkFacts& link_facts) {
-  if (ImGui::MenuItem(core::Tr("Description"))) {
-    asked.gesture = ChatLinkGesture::kDescribe;
-  }
-  if (ImGui::MenuItem(core::Tr("Base de données du site"))) {
-    asked.gesture = ChatLinkGesture::kOpenDatabase;
-  }
-  if (ImGui::MenuItem(core::Tr("Lien dans le chat"))) {
-    asked.gesture = ChatLinkGesture::kRepost;
-  }
-  if (ImGui::MenuItem(core::Tr("Rechercher sur le Marché"))) {
-    asked.gesture = ChatLinkGesture::kMarketSearch;
-  }
-  if (ImGui::MenuItem(core::Tr("Ouvrir dans la base de données"))) {
-    asked.gesture = ChatLinkGesture::kGameDatabase;
-  }
-  // UNE CARTE : sa pochette dans l'album.
-  if (SeeInAlbumMenuItem(CardAlbumEntryOf(link_facts.album, asked.item_id))) {
-    asked.gesture = ChatLinkGesture::kSeeInAlbum;
-  }
-  // LE VOTE SHOP : l'entrée n'existe QUE si l'item y est vendu — sa présence
-  // EST l'information. Le prix y figure parce que la question d'après est
-  // toujours « combien ? ».
-  if (const std::optional<std::int32_t> price =
-          VoteShopPriceOf(link_facts.vote_shop, asked.item_id);
-      price.has_value()) {
-    ImGui::Separator();
-    std::array<char, kVoteShopLabelBytes> text{};
-    std::snprintf(text.data(), text.size(), core::Tr("Vote Shop : ajouter au panier (%d pts)"),
-                  *price);
-    if (ImGui::MenuItem(text.data())) {
-      asked.gesture = ChatLinkGesture::kVoteShop;
-    }
-  }
-  ImGui::Separator();
-  // ⚠ DEUX COMMANDES DU SERVEUR, envoyées comme une ligne tapée : leur réponse
-  // revient dans le fil. Elles ne sont pas traduites — ce sont des commandes, pas
-  // des libellés, et le joueur les retape parfois à la main.
-  if (ImGui::MenuItem("@iteminfo")) {
-    asked.gesture = ChatLinkGesture::kItemInfo;
-  }
-  if (ImGui::MenuItem("@whodrops")) {
-    asked.gesture = ChatLinkGesture::kWhoDrops;
-  }
-  // LE STAFF : la balise de l'objet, à coller dans un texte du jeu.
-  if (link_facts.staff_tags) {
-    ImGui::Separator();
-    if (ImGui::MenuItem(core::Tr("Copier la balise <ITEM>"))) {
-      asked.gesture = ChatLinkGesture::kStaffTag;
-    }
-    SkinTooltip(
-        core::Tr("Le lien de cet item, à coller dans un texte du jeu : "
-                 "<ITEM>[nom]<INFO>id</INFO></ITEM>."));
-  }
-}
-
 // Les entrées d'un lien de STYLE.
 //
 // ⛔ NI DESCRIPTION NI BASE DE DONNÉES : un style n'existe dans aucune table,
@@ -458,6 +401,62 @@ constexpr std::string_view kCutMark = "…";
 
 }  // namespace
 
+void DrawItemLinkEntries(ChatLinkGesture& gesture, std::uint32_t item_id,
+                         const ItemLinkFacts& link_facts, bool known_card) {
+  if (ImGui::MenuItem(core::Tr("Description"))) {
+    gesture = ChatLinkGesture::kDescribe;
+  }
+  if (ImGui::MenuItem(core::Tr("Base de données du site"))) {
+    gesture = ChatLinkGesture::kOpenDatabase;
+  }
+  if (ImGui::MenuItem(core::Tr("Lien dans le chat"))) {
+    gesture = ChatLinkGesture::kRepost;
+  }
+  if (ImGui::MenuItem(core::Tr("Rechercher sur le Marché"))) {
+    gesture = ChatLinkGesture::kMarketSearch;
+  }
+  if (ImGui::MenuItem(core::Tr("Ouvrir dans la base de données"))) {
+    gesture = ChatLinkGesture::kGameDatabase;
+  }
+  // UNE CARTE : sa pochette dans l'album.
+  if (SeeInAlbumMenuItem(CardAlbumEntryOf(link_facts.album, item_id, known_card))) {
+    gesture = ChatLinkGesture::kSeeInAlbum;
+  }
+  // LE VOTE SHOP : l'entrée n'existe QUE si l'item y est vendu — sa présence
+  // EST l'information. Le prix y figure parce que la question d'après est
+  // toujours « combien ? ».
+  if (const std::optional<std::int32_t> price = VoteShopPriceOf(link_facts.vote_shop, item_id);
+      price.has_value()) {
+    ImGui::Separator();
+    std::array<char, kVoteShopLabelBytes> text{};
+    std::snprintf(text.data(), text.size(), core::Tr("Vote Shop : ajouter au panier (%d pts)"),
+                  *price);
+    if (ImGui::MenuItem(text.data())) {
+      gesture = ChatLinkGesture::kVoteShop;
+    }
+  }
+  ImGui::Separator();
+  // ⚠ DEUX COMMANDES DU SERVEUR, envoyées comme une ligne tapée : leur réponse
+  // revient dans le fil. Elles ne sont pas traduites — ce sont des commandes, pas
+  // des libellés, et le joueur les retape parfois à la main.
+  if (ImGui::MenuItem("@iteminfo")) {
+    gesture = ChatLinkGesture::kItemInfo;
+  }
+  if (ImGui::MenuItem("@whodrops")) {
+    gesture = ChatLinkGesture::kWhoDrops;
+  }
+  // LE STAFF : la balise de l'objet, à coller dans un texte du jeu.
+  if (link_facts.staff_tags) {
+    ImGui::Separator();
+    if (ImGui::MenuItem(core::Tr("Copier la balise <ITEM>"))) {
+      gesture = ChatLinkGesture::kStaffTag;
+    }
+    SkinTooltip(
+        core::Tr("Le lien de cet item, à coller dans un texte du jeu : "
+                 "<ITEM>[nom]<INFO>id</INFO></ITEM>."));
+  }
+}
+
 std::optional<std::int32_t> VoteShopPriceOf(std::span<const VoteShopOffer> offers,
                                             std::uint32_t item_id) {
   if (item_id == 0) {
@@ -504,7 +503,7 @@ ChatLinkAsk DrawChatLinkMenu(const char* popup_id, ChatLinkKind kind, std::uint3
       PlayerEntries(asked, refusals);
       break;
     case ChatLinkKind::kItem:
-      ItemEntries(asked, link_facts);
+      DrawItemLinkEntries(asked.gesture, asked.item_id, link_facts);
       break;
     case ChatLinkKind::kMvp:
       MvpEntries(asked, mvp);
