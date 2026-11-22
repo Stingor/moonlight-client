@@ -730,12 +730,13 @@ target_include_directories(moonclient_yamltext PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 add_library(moonclient_quests STATIC
     quest/quest_catalog.cpp
     quest/quest_memory.cpp
+    quest/quest_npc_node.cpp
     quest/quest_rules.cpp
     quest/recommended_catalog.cpp
     quest/tracker_memory.cpp)
 
 target_link_libraries(moonclient_quests
-    PUBLIC ro_core ro_sim ro_ui
+    PUBLIC ro_core ro_render ro_sim ro_ui
     PRIVATE moonclient_yamltext ro_vfs yaml-cpp::yaml-cpp ro_warnings)
 
 target_include_directories(moonclient_quests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

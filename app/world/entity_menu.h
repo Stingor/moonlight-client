@@ -276,6 +276,9 @@ enum class EntityVerb : int {
   // liste des joueurs en ligne. Voir `world/staff_roster_menu.h`.
   kStaffGoTo,
   kStaffRecall,
+  // « COPIER LE NŒUD DE QUÊTE », au staff, sur un PNJ : son `npc:` prêt à
+  // coller dans `quests.yml`. Voir `quest/quest_npc_node.h`.
+  kCopyQuestNpcNode,
 };
 
 // ── LE SOUS-MENU « TACTIQUE DU COMPAGNON » ──────────────────────────────────
@@ -297,7 +300,7 @@ inline constexpr int kTacticVerbBase = 1000;
 inline constexpr int kTacticVerbsPerCompanion = 16;
 // 🔴 `EntityVerb` grandit à chaque geste ajouté : s'il atteignait la base, un
 // verbe du menu se lirait comme une tactique. Son DERNIER verbe est ici.
-static_assert(static_cast<int>(EntityVerb::kStaffRecall) < kTacticVerbBase);
+static_assert(static_cast<int>(EntityVerb::kCopyQuestNpcNode) < kTacticVerbBase);
 static_assert(static_cast<int>(TacticMenuChoice::kTriggerFirst) ==
               static_cast<int>(ro::sim::kTacticRankCount));
 static_assert(static_cast<int>(TacticMenuChoice::kRemove) ==

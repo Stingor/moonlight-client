@@ -44,6 +44,7 @@
 #include "game/whisper_stage.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "options/context_menu_options.h"
+#include "quest/quest_npc_node.h"
 #include "world/blocked_npcs.h"
 #include "world/chat_block_log.h"
 #include "world/click_action.h"
@@ -620,6 +621,9 @@ void Game::PlayEntityVerb(EntityVerb verb, std::uint32_t id, int points, std::ui
       return;
     case EntityVerb::kCopyId:
       SDL_SetClipboardText(std::to_string(id).c_str());
+      return;
+    case EntityVerb::kCopyQuestNpcNode:
+      SDL_SetClipboardText(QuestNpcNodeOf(world_, id, *pieces_.wardrobe).c_str());
       return;
     case EntityVerb::kCopyPickIdentity: {
       // Pour un objet au sol, ce qui l'identifie est l'objet, pas sa classe.

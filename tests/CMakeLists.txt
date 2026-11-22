@@ -1395,6 +1395,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/achievement_rows_test.cpp
         app/quest_catalog_test.cpp
         app/quest_memory_test.cpp
+        app/quest_npc_node_test.cpp
         app/quest_rules_test.cpp
         app/recommended_catalog_test.cpp
         app/storage_tab_names_test.cpp
