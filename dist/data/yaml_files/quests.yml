@@ -2453,10 +2453,15 @@ quests:
     title: Attitude to the New World
     summary: 1 Strong Vine
     description: Rumis Block, a zoologist, wants to give up the study since he is afraid of the monsters in the Ash Vacuum. Defeat <MOBL>1988:0:Nepenthes</MOBL> and bring him <ITEM>[1 Strong Vine]<INFO>6041</INFO></ITEM> to show him that they're not so intimidating.
+    npc:
+      sprite: 4_M_ALCHE_D
+      map: mid_camp
+      x: 188
+      y: 254
   2148:
     title: Attitude to the New World
     summary: Bring the required materials
-    description: Rumis needs you to help him make his specimen tools by bringing him 1 Empty Bottle, 5 Holy Water and 30 Sticky Mucus.
+    description: Rumis needs you to help him make his specimen tools by bringing him 1 <ITEM>[Empty Bottle]<INFO>713</INFO></ITEM>, 5 <ITEM>[Holy Water]<INFO>523</INFO></ITEM> and 30 <ITEM>[Sticky Mucus]<INFO>938</INFO></ITEM>.
     npc:
       sprite: 4_M_ALCHE_D
       map: mid_camp
@@ -2465,38 +2470,78 @@ quests:
   2149:
     title: Attitude to the New World
     summary: Talk with Botanist Terris
-    description: Rumis asks you to take the Nepenthes Specimen to his brother, Terris, who is at the east end of the camp.
+    description: Rumis asks you to take the Nepenthes Specimen to his brother, <NAVI>Terris<INFO>mid_camp,240,270,2,101,0</INFO></NAVI>, who is at the east end of the camp.
+    npc:
+      sprite: 4_M_ALCHE_D
+      map: mid_camp
+      x: 188
+      y: 254
   2150:
     title: Attitude to the New World
     summary: Defeat 30 Pinguicula
-    description: Terris asks you to talk with girls across the bridge to the left.
+    description: <NAVI>Terris<INFO>mid_camp,240,270,2,101,0</INFO></NAVI> asks you to talk with girls across the bridge to the left.
+    npc:
+      sprite: 4_M_EIN_SOLDIER
+      map: mid_camp
+      x: 13
+      y: 143
   2151:
     title: Attitude to the New World
     summary: Defeat 10 Cornus
-    description: Terris asks you to defeat the monsters that are destroying his special environmental meters.
+    description: <NAVI>Terris<INFO>mid_camp,240,270,2,101,0</INFO></NAVI> asks you to defeat the monsters that are destroying his special environmental meters.
+    npc:
+      sprite: 4_M_MOC_SOLDIER
+      map: spl_fild02
+      x: 295
+      y: 368
   2152:
     title: Attitude to the New World
-    description: Terris asks you to bring the rotting plant stem to the environmental purifier next to the western bridge. It is supposed to look like a mushroom shaped building.
+    description: <NAVI>Terris<INFO>mid_camp,240,270,2,101,0</INFO></NAVI> asks you to bring the rotting plant stem to the environmental purifier next to the western bridge. It is supposed to look like a mushroom shaped building.
+    npc:
+      sprite: CLEAR_NPC
+      map: mid_camp
+      x: 52
+      y: 148
   2153:
     title: Attitude to the New World
     summary: Talk with Rumis
-    description: Terris wants you to go to Rumis and tell him about his accomplishment.
+    description: <NAVI>Terris<INFO>mid_camp,240,270,2,101,0</INFO></NAVI> wants you to go to <NAVI>Rumis<INFO>mid_camp,188,254,2,101,0</INFO></NAVI> and tell him about his accomplishment.
+    npc:
+      sprite: 4_M_ALCHE_D
+      map: mid_camp
+      x: 188
+      y: 254
   2154:
     title: Attitude to the New World
     summary: Find Rumis over the bridge
-    description: Rumis wants you to escort him while he investigates a new type of monster over the eastern bridge.
+    description: <NAVI>Rumis<INFO>mid_camp,188,254,2,101,0</INFO></NAVI> wants you to escort him while he investigates a new type of monster over the eastern bridge.
+    npc:
+      sprite: 1_ETC_01
+      map: man_fild01
+      x: 92
+      y: 230
   2155:
     title: Attitude to the New World
     summary: Bring the required materials
-    description: Rumis asks you to gather 20 Horn of Hillslion while he is studying it.
+    description: <NAVI>Rumis<INFO>mid_camp,188,254,2,101,0</INFO></NAVI> asks you to gather 20 <ITEM>[Horn of Hillslion]<INFO>6032</INFO></ITEM> while he is studying it.
+    npc:
+      sprite: 1_ETC_01
+      map: man_fild01
+      x: 92
+      y: 230
   2156:
     title: Attitude to the New World
-    summary: Talk with Lumis
-    description: Lumis want to talk with you in the alliance camp.
+    summary: Talk with Rumis
+    description: <NAVI>Rumis<INFO>mid_camp,188,254,2,101,0</INFO></NAVI> want to talk with you in the alliance camp.
+    npc:
+      sprite: 4_M_ALCHE_D
+      map: mid_camp
+      x: 188
+      y: 254
   2157:
     title: Attitude to the New World
     summary: Defeat 10 Tatacho
-    description: Lumis wants you to check if a monster with tricorn haton its head is hotile or not.
+    description: <NAVI>Rumis<INFO>mid_camp,188,254,2,101,0</INFO></NAVI> wants you to check if a monster with tricorn haton its head is hotile or not.
   2158:
     title: Finding a Fairy
     summary: Talk with the guard captain of Midgard Alliance
