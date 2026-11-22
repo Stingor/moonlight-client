@@ -2551,10 +2551,20 @@ quests:
     title: Finding a Fairy
     summary: Talk with the guard captain of Midgard Alliance
     description: You found a small fairy. You should report to the alliance that you've found a new creature.
+    npc:
+      sprite: 4_M_EIN_SOLDIER
+      map: mid_camp
+      x: 212
+      y: 237
   2159:
     title: Finding a Tree Giant
     summary: Talk with the guard captain of Midgard Alliance
     description: You found a tree giant. You should report to the alliance that you've found a new creature.
+    npc:
+      sprite: 4_M_EIN_SOLDIER
+      map: mid_camp
+      x: 212
+      y: 237
   2179:
     title: Dr. Lifeguard's request
     description: Dr. Lifeguard asked you to bring back 10 Rough Minerals from the Mt. Mjolnir area.
@@ -14210,43 +14220,103 @@ quests:
     title: Collection of Red Jewel
     summary: You bring this stone to Magic scholar in Ash-Vacuum on Rune-Midgarts
     description: You collected a Red Jewel from a grave which stores voice on it!
+    npc:
+      sprite: CLEAR_NPC
+      map: man_fild03
+      x: 227
+      y: 109
   8242:
     title: Collection of blue Jewel
     summary: You bring this stone to Magic scholar in Ash-Vacuum on Rune-Midgarts
     description: You collected blue jewel from a grave which stores voice on it!
+    npc:
+      sprite: 4_M_JOB_WIZARD
+      map: mid_camp
+      x: 147
+      y: 256
   8243:
     title: Learning new languages
     description: The three kingdoms are working together investigating the languages spoken by the people in Ash Vacuum. Seek out ^0000ffthe language scholar of Arunafeltz^000000.
+    npc:
+      sprite: 4_M_TRAINEE
+      map: mid_campin
+      x: 168
+      y: 82
   8244:
     title: Fairies and Tree Giants
     summary: Report back to the language scholar of Arunafeltz
     description: Find samples of the languages spoken by the fairies and tree giants and then let Linguist Dictionary know what they're saying exactly.
+    npc:
+      sprite: 4_M_TRAINEE
+      map: mid_campin
+      x: 168
+      y: 82
   8245:
     title: Language sample investigation
     description: Find the Rune-Midgarts Magician wandering inside the Expedition Camp.
+    npc:
+      sprite: 4_M_JOB_WIZARD
+      map: mid_camp
+      x: 147
+      y: 256
   8246:
     title: Language sample investigation
     summary: Find the jewels and bring them back to the Rune-Midgart Magician
     description: Did you meet with the two new races? Assassins buried jewels around there. But be careful when you collect them, since they have some traps on them.
+    npc:
+      sprite: CLEAR_NPC
+      map: spl_fild02
+      x: 27
+      y: 218
   8247:
     title: Research progress
     description: I will forward the extracted voice from jewels to the language scholar of Arunafeltz. If you are not that busy, can you check the language scholar's research progress.
+    npc:
+      sprite: 4_M_TRAINEE
+      map: mid_campin
+      x: 168
+      y: 82
   8248:
     title: Research progress
     description: Just how are we going to put together these tremendous data and make it into a portable translator... Can you ask the opinion of the Mechanic Engineer from Schwartzwalt?
+    npc:
+      sprite: 4_M_LGTMAN
+      map: mid_camp
+      x: 197
+      y: 237
   8249:
     title: Compressing Information
     description: Go back to the Rune-Midgart Magician and see if he knows how to compress information using his magic.
+    npc:
+      sprite: 4_M_JOB_WIZARD
+      map: mid_camp
+      x: 147
+      y: 256
   8250:
     title: Storage Gem
     summary: Find an Unidentified Mineral and bring it back to Magician Whisper
-    description: Outside of Ash-Vacuum, there are ^0000ffconsiderably mysterious stones not found in the Midgard^000000. Can you bring me one of them?
+    description: Outside of Ash-Vacuum, there are ^0000ffconsiderably mysterious stones not found in the Midgard^000000. Can you bring me one of them? <NAVI>Rune-Midgarts Magician<INFO>mid_camp,147,256,2,101,0</INFO></NAVI>
+    npc:
+      sprite: CLEAR_NPC
+      map: man_fild01
+      x: 70
+      y: 246
   8251:
     title: Injection of Magic
     description: Please wait for a while as Magician Whisper works with the jewel.
+    npc:
+      sprite: 4_M_JOB_WIZARD
+      map: mid_camp
+      x: 147
+      y: 256
   8252:
     title: Handworked jewels
     description: This is the last request. Please bring this worked jewel to to the Mechanic Engineer from Schwartzwalt.
+    npc:
+      sprite: 4_M_LGTMAN
+      map: mid_camp
+      x: 197
+      y: 237
   8253:
     title: Language translation device
     summary: Return after 1 hour
