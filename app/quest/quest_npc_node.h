@@ -65,4 +65,10 @@ struct QuestNpcPlace {
 // `<ITEM>[nom]<INFO>id</INFO></ITEM>`.
 [[nodiscard]] std::string ItemTag(std::string_view item_name, std::uint32_t item_id);
 
+// La même, sous le nom identifié que la table des items de la garde-robe
+// donne ; `shown_name` sert quand elle ne le connaît pas.
+[[nodiscard]] std::string ItemTagOf(std::uint32_t item_id,
+                                    const std::optional<ro::render::ActorWardrobe>& wardrobe,
+                                    std::string_view shown_name);
+
 }  // namespace moonclient

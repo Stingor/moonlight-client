@@ -9,6 +9,9 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <string>
+
+#include <SDL3/SDL.h>
 
 #include "ro/core/i18n.h"
 #include "ro/ui/bank_window.h"
@@ -34,6 +37,7 @@
 #include "game/warp_list_stage.h"
 #include "items/transfer_hold.h"
 #include "options/companion_zones_memory.h"
+#include "quest/quest_npc_node.h"
 #include "world/click_action.h"
 
 namespace moonclient {
@@ -301,6 +305,11 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   if (answers.inventory->database_item_id != 0) {
     database_.AskOpen(ro::ui::DatabaseTarget{.kind = ro::ui::DatabaseKind::kItem,
                                              .id = answers.inventory->database_item_id});
+  }
+  // LA BALISE DU STAFF, sous le nom identifié de la table : la même que celle
+  // d'un item au sol.
+  if (const std::uint32_t tagged = answers.inventory->item_tag_id; tagged != 0) {
+    SDL_SetClipboardText(ItemTagOf(tagged, *pieces_.wardrobe, std::to_string(tagged)).c_str());
   }
   if (asked.describe_id != 0) {
     ro::ui::OpenItemDescription(windows_.description, asked.describe_id, 0,

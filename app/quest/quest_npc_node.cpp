@@ -75,4 +75,16 @@ std::string ItemTag(std::string_view item_name, std::uint32_t item_id) {
   return std::format("<ITEM>[{}]<INFO>{}</INFO></ITEM>", item_name, item_id);
 }
 
+std::string ItemTagOf(std::uint32_t item_id,
+                      const std::optional<ro::render::ActorWardrobe>& wardrobe,
+                      std::string_view shown_name) {
+  if (wardrobe.has_value()) {
+    if (const ro::vfs::ItemEntry* entry = wardrobe->catalog().items.Find(item_id);
+        entry != nullptr && !entry->name.empty()) {
+      return ItemTag(entry->name, item_id);
+    }
+  }
+  return ItemTag(shown_name, item_id);
+}
+
 }  // namespace moonclient

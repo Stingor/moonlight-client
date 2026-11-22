@@ -8,7 +8,6 @@
 
 #include "ro/core/i18n.h"
 #include "ro/core/printed.h"
-#include "ro/render/sprite_catalog.h"
 #include "ro/sim/world.h"
 
 #include "quest/quest_npc_node.h"
@@ -17,19 +16,6 @@ namespace moonclient {
 namespace {
 
 using ro::core::Tr;
-
-// Le nom d'un objet tel que la table le donne, identifié ; à défaut, celui que
-// le menu montrait.
-[[nodiscard]] std::string ItemNameOf(const EntityMenuFacts& target,
-                                     const std::optional<ro::render::ActorWardrobe>& wardrobe) {
-  if (wardrobe.has_value()) {
-    if (const ro::vfs::ItemEntry* entry = wardrobe->catalog().items.Find(target.item_id);
-        entry != nullptr && !entry->name.empty()) {
-      return entry->name;
-    }
-  }
-  return target.name;
-}
 
 void Copy(const std::string& text) {
   if (!text.empty()) {
@@ -82,7 +68,7 @@ bool PlayQuestAuthoring(EntityVerb verb, const EntityMenuFacts& target, QuestAut
       return true;
     case EntityVerb::kCopyItemTag:
       if (target.item_id != 0) {
-        Copy(ItemTag(ItemNameOf(target, reach.wardrobe), target.item_id));
+        Copy(ItemTagOf(target.item_id, reach.wardrobe, target.name));
       }
       return true;
     case EntityVerb::kPoseQuestNpc:

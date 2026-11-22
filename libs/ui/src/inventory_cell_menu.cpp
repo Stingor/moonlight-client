@@ -8,6 +8,7 @@
 #include "ro/core/i18n.h"
 #include "ro/ui/count_field.h"
 #include "ro/ui/skin_popup.h"
+#include "ro/ui/skin_widgets.h"
 
 #include "item_grid.h"
 #include "transfer_freeze.h"
@@ -223,6 +224,16 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
                                       : core::Tr("Mettre en favori"))) {
       action.verb = ItemVerb::kToggleFavorite;
       action.slot = cell.client_slot;
+    }
+    // LE STAFF : la balise de l'item, à coller dans un texte du jeu.
+    if (view.staff_tools) {
+      ImGui::Separator();
+      if (ImGui::MenuItem(core::Tr("Copier la balise <ITEM>"))) {
+        action.item_tag_id = cell.item_id;
+      }
+      SkinTooltip(
+          core::Tr("Le lien de cet item, à coller dans un texte du jeu : "
+                   "<ITEM>[nom]<INFO>id</INFO></ITEM>."));
     }
     EndSkinPopup();
   }

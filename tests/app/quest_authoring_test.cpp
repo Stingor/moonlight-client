@@ -75,6 +75,9 @@ TEST_CASE("Balises : un monstre guide vers ses apparitions, par sa classe", "[ap
 TEST_CASE("Balises : un objet, son nom entre crochets", "[app][quetes]") {
   CHECK(moonclient::ItemTag("Strong Vine", kStrongVine) ==
         "<ITEM>[Strong Vine]<INFO>7198</INFO></ITEM>");
+  // Sans table des items, le nom montré sert.
+  CHECK(moonclient::ItemTagOf(kStrongVine, std::nullopt, "Strong Vine") ==
+        "<ITEM>[Strong Vine]<INFO>7198</INFO></ITEM>");
 }
 
 TEST_CASE("Delta des PNJ : une pose remplace celle de sa quête, l'ordre reste croissant",
