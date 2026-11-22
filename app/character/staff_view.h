@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <span>
+#include <string_view>
 
 #include "ro/net/connection.h"
 #include "ro/sim/inventory.h"
@@ -87,6 +88,12 @@ void SendStaffWarp(const PlaceLink& place, ro::ui::SessionRights rights, ro::net
 // n'est jeté, rien n'est puni.
 void SendStaffItems(std::span<const ro::ui::StaffItemGrant> grants, ro::ui::SessionRights rights,
                     ro::net::Connection& link, const ro::sim::World& world);
+
+// LE `@monster` DU STAFF, celui de la fiche d'un monstre : `monster` par son
+// identifiant de base ou son nom aegis. ⚠ `rights` SE RELIT AU GESTE, comme
+// pour `SendStaffWarp`.
+void SendStaffMonster(std::string_view monster, int amount, ro::ui::SessionRights rights,
+                      ro::net::Connection& link, const ro::sim::World& world);
 
 // LES CASES LIBRES DU SAC, qui bornent un `@item` d'item non empilable : la
 // capacité moins les cases occupées. Vide tant que le serveur n'a pas dit la

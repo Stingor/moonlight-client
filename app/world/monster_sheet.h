@@ -77,6 +77,19 @@ class MonsterSheet {
   }
   // « Base de données » dans la fiche, APRÈS `Refresh`, qui remet la vue à zéro.
   void NoteDatabaseLink(bool shown) noexcept { view_.database_link = shown; }
+  // LES OUTILS DU STAFF, APRÈS `Refresh` comme la précédente : la ligne
+  // « @monster », quand le monstre se nomme dans une commande, et le `@warp`
+  // du menu d'une carte.
+  void NoteStaffTools(bool staff) {
+    view_.staff_spawn = staff && !CommandName().empty();
+    view_.staff_warp = staff;
+  }
+
+  // LE MONSTRE MONTRÉ, TEL QUE LE SERVEUR LE NOMME dans une commande :
+  // l'identifiant de base, ou le nom aegis quand la fiche a été ouverte sur
+  // une classe de sprite, qui n'est pas forcément un identifiant de base. Vide
+  // quand ni l'un ni l'autre n'est sûr.
+  [[nodiscard]] std::string CommandName() const;
 
   // CE QU'IL FAUT DEMANDER AU SERVEUR À CETTE IMAGE, et c'est noté comme parti.
   //

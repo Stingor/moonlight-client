@@ -72,4 +72,10 @@ void DrawSpawnsTab(MonsterSheetWindowState& state, const MonsterSheetView& view,
 void DrawSkillsTab(MonsterSheetWindowState& state, const MonsterSheetView& view, const SkinArt& art,
                    MonsterSheetAnswer& answer);
 
+// LA LIGNE DU STAFF : « Staff : [N] [@monster] », sous l'identité. Rien quand
+// la vue ne l'offre pas. Le nombre est celui de l'état, retenu d'une fiche à
+// l'autre.
+void DrawStaffSpawnRow(MonsterSheetWindowState& state, const MonsterSheetView& view,
+                       const SkinArt& art, MonsterSheetAnswer& answer);
+
 }  // namespace ro::ui::monster_sheet

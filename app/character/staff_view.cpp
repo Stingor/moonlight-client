@@ -189,6 +189,18 @@ void SendStaffItems(std::span<const ro::ui::StaffItemGrant> grants, ro::ui::Sess
   }
 }
 
+void SendStaffMonster(std::string_view monster, int amount, ro::ui::SessionRights rights,
+                      ro::net::Connection& link, const ro::sim::World& world) {
+  const std::string command = StaffMonsterCommand(monster, amount, rights);
+  if (command.empty()) {
+    return;
+  }
+  if (auto sent = ro::net::SendServerCommand(link, world.player_name(), command); !sent) {
+    ro::core::LogWarning("commande de staff « {} » non émise : {}", command,
+                         ro::core::Describe(sent.error()));
+  }
+}
+
 std::optional<int> StaffFreeBagSlots(const ro::sim::Inventory& bag) {
   if (bag.capacity() <= 0) {
     return std::nullopt;

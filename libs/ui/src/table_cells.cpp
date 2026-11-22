@@ -3,6 +3,7 @@
 #include "table_cells.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "ro/core/printed.h"
 #include "ro/ui/skin_tooltip.h"
@@ -25,7 +26,36 @@ MapLinkGesture MapLinkCell(std::string_view label) {
   DecorateLink(hovered);
   // Un lien se suit au relâchement, comme tout lien du client.
   return MapLinkGesture{.hovered = hovered,
-                        .released = hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left)};
+                        .released = hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left),
+                        .menu = hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Right)};
+}
+
+void MapLinkCell(const std::string& map_name, const std::string& label, MapLinkMenu& menu,
+                 MapLinkAsk& asked) {
+  const MapLinkGesture place = MapLinkCell(label);
+  if (place.hovered) {
+    asked.hovered_map = map_name;
+  }
+  if (place.released) {
+    (ImGui::GetIO().KeyShift ? asked.link_map : asked.guide_map) = map_name;
+  }
+  if (place.menu) {
+    menu = MapLinkMenu{.armed = true, .map = map_name, .label = label};
+  }
+}
+
+void DrawMapLinkMenu(const char* popup_id, MapLinkMenu& menu, bool staff_warp, MapLinkAsk& asked) {
+  if (std::exchange(menu.armed, false)) {
+    ImGui::OpenPopup(popup_id);
+  }
+  const ChatLinkAsk chosen = DrawChatLinkMenu(popup_id, ChatLinkKind::kPlace, 0, 0, menu.label, {},
+                                              nullptr, nullptr, {}, nullptr, staff_warp);
+  if (chosen.gesture == ChatLinkGesture::kDescribe) {
+    asked.guide_map = menu.map;
+  } else if (chosen.gesture != ChatLinkGesture::kNothing) {
+    asked.menu_gesture = chosen.gesture;
+    asked.menu_map = menu.map;
+  }
 }
 
 std::string MapDropRateText(std::uint32_t rate_thousandths) {

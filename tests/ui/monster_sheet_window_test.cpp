@@ -112,8 +112,8 @@ TEST_CASE("Fiche de monstre : chaque phase se dessine sans rien demander", "[ui]
       const MonsterSheetAnswer answer = probe.Frame();
       CHECK_FALSE(answer.poked);
       CHECK(answer.open_monster == 0);
-      CHECK(answer.guide_map.empty());
-      CHECK(answer.link_map.empty());
+      CHECK(answer.map.guide_map.empty());
+      CHECK(answer.map.link_map.empty());
       CHECK(answer.item.gesture == ro::ui::ChatLinkGesture::kNothing);
     }
   }
@@ -189,17 +189,17 @@ TEST_CASE("Fiche de monstre : une carte d'apparition se survole, se guide et se 
                       table->OuterRect.Min.y + (kFirstRowMiddleRows * row_height));
   static_cast<void>(probe.Frame());
   const MonsterSheetAnswer hovered = probe.Frame();
-  CHECK(hovered.hovered_map == "prt_fild08");
-  CHECK(hovered.guide_map.empty());
-  CHECK(hovered.link_map.empty());
+  CHECK(hovered.map.hovered_map == "prt_fild08");
+  CHECK(hovered.map.guide_map.empty());
+  CHECK(hovered.map.link_map.empty());
 
   // LE CLIC GUIDE.
   io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
   static_cast<void>(probe.Frame());
   io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
   const MonsterSheetAnswer clicked = probe.Frame();
-  CHECK(clicked.guide_map == "prt_fild08");
-  CHECK(clicked.link_map.empty());
+  CHECK(clicked.map.guide_map == "prt_fild08");
+  CHECK(clicked.map.link_map.empty());
 
   // LE MAJ+CLIC LINKE, et ne guide pas.
   io.AddKeyEvent(ImGuiMod_Shift, true);
@@ -210,8 +210,17 @@ TEST_CASE("Fiche de monstre : une carte d'apparition se survole, se guide et se 
   const MonsterSheetAnswer shifted = probe.Frame();
   io.AddKeyEvent(ImGuiMod_Shift, false);
   static_cast<void>(probe.Frame());
-  CHECK(shifted.link_map == "prt_fild08");
-  CHECK(shifted.guide_map.empty());
+  CHECK(shifted.map.link_map == "prt_fild08");
+  CHECK(shifted.map.guide_map.empty());
+
+  // LE CLIC DROIT OUVRE LE MENU DE LA CARTE, et ne guide pas.
+  io.AddMouseButtonEvent(ImGuiMouseButton_Right, true);
+  static_cast<void>(probe.Frame());
+  io.AddMouseButtonEvent(ImGuiMouseButton_Right, false);
+  const MonsterSheetAnswer menu = probe.Frame();
+  CHECK(menu.map.guide_map.empty());
+  CHECK(probe.state.map_menu.map == "prt_fild08");
+  CHECK(GImGui->OpenPopupStack.Size == 1);
 }
 
 TEST_CASE("Fiche de monstre : la colonne « Type » des drops tient « Récompense MVP »",

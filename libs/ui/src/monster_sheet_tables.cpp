@@ -47,6 +47,12 @@ constexpr float kDropIconLines = 1.4F;
 constexpr float kHundredthsPerPercent = 100.0F;
 
 constexpr const char* kDropMenuId = "##mi_link_menu";
+constexpr const char* kPlaceMenuId = "##mi_place_menu";
+
+// Le champ du nombre de monstres du staff, boutons compris, en largeurs de
+// police, et le pas que Ctrl tenu fait faire.
+constexpr float kStaffSpawnWidthEm = 7.0F;
+constexpr int kStaffSpawnFastStep = 10;
 
 // Les colonnes que les tris désignent.
 constexpr int kDropRateColumn = 1;
@@ -129,6 +135,13 @@ void DropCell(MonsterSheetWindowState& state, const DropRow& drop, int row,
 void DrawDropMenu(MonsterSheetWindowState& state, const MonsterSheetView& view,
                   MonsterSheetAnswer& answer) {
   DrawItemLinkMenu(kDropMenuId, state.menu, answer.item, view.link_facts);
+}
+
+// LE MENU D'UNE CARTE, le même que celui de tout lien de lieu, ouvert hors de
+// la table comme celui d'un butin.
+void DrawPlaceMenu(MonsterSheetWindowState& state, const MonsterSheetView& view,
+                   MonsterSheetAnswer& answer) {
+  DrawMapLinkMenu(kPlaceMenuId, state.map_menu, view.staff_warp, answer.map);
 }
 
 }  // namespace
@@ -268,13 +281,7 @@ void DrawMapDropsTab(MonsterSheetWindowState& state, const MonsterSheetView& vie
       DropCell(state, drop, rank, answer);
       ImGui::TableNextColumn();
       ImGui::PushID(rank);
-      const MapLinkGesture place = MapLinkCell(drop.map_label);
-      if (place.hovered) {
-        answer.hovered_map = drop.map_name;
-      }
-      if (place.released) {
-        (ImGui::GetIO().KeyShift ? answer.link_map : answer.guide_map) = drop.map_name;
-      }
+      MapLinkCell(drop.map_name, drop.map_label, state.map_menu, answer.map);
       ImGui::PopID();
       ImGui::TableNextColumn();
       CellText(MapDropRateText(drop.rate_thousandths));
@@ -288,6 +295,7 @@ void DrawMapDropsTab(MonsterSheetWindowState& state, const MonsterSheetView& vie
   }
   Label(core::Tr("En plus du butin, sur cette map. Les taux du serveur ne les changent pas."));
   DrawDropMenu(state, view, answer);
+  DrawPlaceMenu(state, view, answer);
 }
 
 void DrawSpawnsTab(MonsterSheetWindowState& state, const MonsterSheetView& view, const SkinArt& art,
@@ -326,19 +334,8 @@ void DrawSpawnsTab(MonsterSheetWindowState& state, const MonsterSheetView& view,
       // LE NOM QU'ON LIT, PUIS LE NOM INTERNE entre parenthèses : le premier
       // dit où c'est, le second sert dans une commande et entre joueurs. La
       // colonne trie sur ce qu'elle montre.
-      //
-      // LES TROIS GESTES D'UN LIEU, ceux de tout lien de lieu du client : le
-      // clic guide vers la carte entière, le Maj+clic pose son lien dans la
-      // saisie, le survol demande son infobulle — nom lisible et plan —, que
-      // `app` compose.
       ImGui::PushID(rank);
-      const MapLinkGesture place = MapLinkCell(spawn.label);
-      if (place.hovered) {
-        answer.hovered_map = spawn.map_name;
-      }
-      if (place.released) {
-        (ImGui::GetIO().KeyShift ? answer.link_map : answer.guide_map) = spawn.map_name;
-      }
+      MapLinkCell(spawn.map_name, spawn.label, state.map_menu, answer.map);
       ImGui::PopID();
       ImGui::TableNextColumn();
       CellText(core::Printed("%u", static_cast<unsigned>(spawn.count)));
@@ -346,8 +343,30 @@ void DrawSpawnsTab(MonsterSheetWindowState& state, const MonsterSheetView& view,
     PaintWindowScrollbar(art);
     ImGui::EndTable();
   }
-  Label(core::Tr("Clic sur une carte : le guidage · Maj+clic : son lien dans le chat"));
+  Label(core::Tr(
+      "Clic sur une carte : le guidage · Maj+clic : son lien dans le chat · clic droit : menu"));
   Label(core::Tr("Les spawns d'instance et les invocations de script ne sont pas comptés."));
+  DrawPlaceMenu(state, view, answer);
+}
+
+void DrawStaffSpawnRow(MonsterSheetWindowState& state, const MonsterSheetView& view,
+                       const SkinArt& art, MonsterSheetAnswer& answer) {
+  if (!view.staff_spawn) {
+    return;
+  }
+  int& amount = state.staff_spawn_amount;
+  amount = std::clamp(amount, 1, kStaffSpawnMostAmount);
+  ImGui::AlignTextToFramePadding();
+  Label(core::Tr("Staff :"));
+  ImGui::SameLine();
+  ImGui::SetNextItemWidth(ImGui::GetFontSize() * kStaffSpawnWidthEm);
+  static_cast<void>(SkinInputInt("##mi_staff_spawn", &amount, 1, kStaffSpawnMostAmount, 1,
+                                 kStaffSpawnFastStep, art));
+  ImGui::SameLine();
+  if (SkinSmallButton(core::Tr("@monster##mi_staff_spawn_button"), art)) {
+    answer.staff_spawn_amount = amount;
+  }
+  SkinTooltip(core::Tr("Faire apparaître ce monstre autour de votre personnage, en ce nombre."));
 }
 
 void DrawSkillsTab(MonsterSheetWindowState& state, const MonsterSheetView& view, const SkinArt& art,

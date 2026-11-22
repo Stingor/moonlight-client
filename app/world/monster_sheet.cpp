@@ -124,6 +124,20 @@ bool MonsterSheet::shown_by_view() const {
   return found != asked_.end() && found->second.by_view;
 }
 
+std::string MonsterSheet::CommandName() const {
+  if (shown_id_ == 0) {
+    return {};
+  }
+  if (!shown_by_view()) {
+    return std::to_string(shown_id_);
+  }
+  // Un espace couperait la commande : le serveur lirait la suite comme le nombre.
+  if (view_.aegis_name.find(' ') != std::string::npos) {
+    return {};
+  }
+  return view_.aegis_name;
+}
+
 void MonsterSheet::NoteBase(std::uint32_t monster_id, ro::sim::MonsterSheet sheet) {
   base_[monster_id] = std::move(sheet);
 }

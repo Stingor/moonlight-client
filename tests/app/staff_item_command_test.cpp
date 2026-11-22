@@ -1,5 +1,6 @@
-// « @item » et « @itemreset » : ce que le staff envoie quand il se fait donner
-// des items, et quand il vide son sac.
+// « @item », « @itemreset » et « @monster » : ce que le staff envoie quand il
+// se fait donner des items, quand il vide son sac, et quand il fait apparaître
+// un monstre.
 
 #include "chat/staff_item_command.h"
 
@@ -16,6 +17,7 @@
 using moonclient::StaffItemCommand;
 using moonclient::StaffItemCommands;
 using moonclient::StaffItemResetCommand;
+using moonclient::StaffMonsterCommand;
 using ro::ui::CraftAtlasGrantKind;
 using ro::ui::CraftAtlasRow;
 using ro::ui::SessionRights;
@@ -118,6 +120,20 @@ TEST_CASE("@item : la pile du serveur borne la demande", "[app][chat][staff]") {
                          kMoonlightItemAmountMax) == "@item 1002 50000");
   CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = kMoonlightItemAmountMax + 1},
                          kMoonlightItemAmountMax) == "@item 1002 99999");
+}
+
+TEST_CASE("@monster : le monstre, puis le nombre", "[app][chat][staff]") {
+  CHECK(StaffMonsterCommand("1988", 5, kStaff) == "@monster 1988 5");
+  // Le nom aegis, quand la fiche n'a qu'une classe de sprite.
+  CHECK(StaffMonsterCommand("NEPENTHES", 1, kStaff) == "@monster NEPENTHES 1");
+}
+
+TEST_CASE("@monster : rien ne part sans droit, sans monstre ni sans nombre", "[app][chat][staff]") {
+  CHECK(StaffMonsterCommand("1988", 5, kPlayer).empty());
+  CHECK(StaffMonsterCommand("", 5, kStaff).empty());
+  // Le serveur lirait un nombre nul comme UN.
+  CHECK(StaffMonsterCommand("1988", 0, kStaff).empty());
+  CHECK(StaffMonsterCommand("1988", -2, kStaff).empty());
 }
 
 TEST_CASE("atlas du staff : la pile du serveur borne chaque ingrédient", "[app][chat][staff]") {

@@ -112,6 +112,7 @@ class DescriptionView {
   void NoteStaff(bool staff_tools, std::optional<bool> stackable, std::optional<int> free_bag_slots,
                  int most_amount) noexcept {
     view_.staff_item = staff_tools;
+    view_.staff_warp = staff_tools;
     view_.stackable = stackable;
     view_.free_bag_slots = free_bag_slots;
     view_.staff_item_most = most_amount;

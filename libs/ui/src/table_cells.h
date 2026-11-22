@@ -11,6 +11,8 @@
 
 #include <imgui.h>
 
+#include "ro/ui/map_link_menu.h"
+
 namespace ro::ui {
 
 // La largeur du plus large de ces textes, en pixels d'écran : la largeur
@@ -44,12 +46,24 @@ void TooltipWhole(std::string_view text);
 void CellText(std::string_view text, ImU32 color = 0);
 
 // UN NOM DE CARTE, avec les gestes de tout lien de lieu : l'appelant guide au
-// relâchement, pose son lien sous Maj, et demande l'infobulle au survol.
+// relâchement, pose son lien sous Maj, ouvre le menu de lieu au clic droit, et
+// demande l'infobulle au survol.
 struct MapLinkGesture {
   bool hovered = false;
   bool released = false;
+  bool menu = false;
 };
 [[nodiscard]] MapLinkGesture MapLinkCell(std::string_view label);
+
+// LA MÊME CELLULE, ses gestes rendus dans `asked` et son clic droit armant
+// `menu`. `map_name` est le nom interne, `label` le nom qu'on lit.
+void MapLinkCell(const std::string& map_name, const std::string& label, MapLinkMenu& menu,
+                 MapLinkAsk& asked);
+
+// Le menu d'un lieu de `menu`, quand une cellule l'a armé : celui de tout lien
+// de lieu, `@warp` compris pour le staff (`staff_warp`). À dessiner HORS de la
+// table, une fois par image.
+void DrawMapLinkMenu(const char* popup_id, MapLinkMenu& menu, bool staff_warp, MapLinkAsk& asked);
 
 // Le taux d'un map drop, en millièmes de pour cent : trois décimales, sans
 // quoi les plus rares s'écriraient 0,01 % ou 0,00 %.

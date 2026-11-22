@@ -18163,8 +18163,8 @@ tr: [Taekwon Mission] %s: %d / %d eliminados, faltan %d
 fr: [Taming Mission] Monstre cible : %s
 tr: [Taming Mission] Monstruo objetivo: %s
 
-fr: Clic sur une carte : le guidage · Maj+clic : son lien dans le chat
-tr: Clic en un mapa: la guía · Mayús+clic: su enlace en el chat
+fr: Clic sur une carte : le guidage · Maj+clic : son lien dans le chat · clic droit : menu
+tr: Clic en un mapa: la guía · Mayús+clic: su enlace en el chat · clic derecho: menú
 
 fr: Cet item ne s'achète pas en buying store.
 tr: Este objeto no se puede comprar en un buying store.
@@ -24987,3 +24987,9 @@ tr: Caza: %s — a la vista, la guía lo sigue.
 
 fr: La pile de destination est pleine : elle ne peut plus en recevoir.
 tr: La pila de destino está llena: no puede recibir más.
+
+fr: @monster##mi_staff_spawn_button
+tr: @monster
+
+fr: Faire apparaître ce monstre autour de votre personnage, en ce nombre.
+tr: Hacer aparecer este monstruo alrededor de tu personaje, en esta cantidad.

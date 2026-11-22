@@ -12,6 +12,7 @@
 
 #include "ro/ui/chat_link.h"
 #include "ro/ui/item_link_cell.h"
+#include "ro/ui/map_link_menu.h"
 #include "ro/ui/skin_art.h"
 #include "ro/ui/wheel_gate.h"
 
@@ -170,6 +171,12 @@ struct MonsterSheetView {
   bool can_post_link = false;
   // « Base de données » : la fiche est seule, et la base peut la reprendre.
   bool database_link = false;
+  // LE STAFF PEUT FAIRE APPARAÎTRE CE MONSTRE autour de son personnage : la
+  // ligne « Staff : [N] [@monster] » paraît sous l'identité. Faux, elle
+  // n'existe pas — ni droit du staff, ni monstre que le serveur saurait nommer.
+  bool staff_spawn = false;
+  // Le menu d'une carte offre le `@warp` du staff.
+  bool staff_warp = false;
   MonsterSheetWords words;
 
   // ── LES STATISTIQUES ──────────────────────────────────────────────────────
@@ -252,6 +259,11 @@ struct MonsterSheetWindowState {
   // LE MENU D'UN BUTIN, armé au clic droit et ouvert hors de la table : une
   // cellule change la pile d'ids, et le surgissant ne s'y retrouverait pas.
   ItemLinkMenu menu;
+  // LE MENU D'UNE CARTE, armé au clic droit comme celui d'un butin.
+  MapLinkMenu map_menu;
+  // Le nombre de monstres que le staff fait apparaître. ⚠ RETENU POUR LA
+  // SESSION, d'une fiche à l'autre, comme la quantité d'un `@item`.
+  int staff_spawn_amount = 1;
   // « Signaler un bug », posé par `app` d'après le réglage commun : dans la
   // barre de titre de la fenêtre, dans l'en-tête de la fiche quand la base
   // l'héberge.
@@ -267,12 +279,11 @@ struct MonsterSheetAnswer {
   std::uint32_t open_monster = 0;
   // La description de cette compétence, dans la fenêtre des compétences.
   std::uint16_t describe_skill = 0;
-  // LES GESTES SUR UNE CARTE D'APPARITION, par son nom interne : le clic y
-  // guide, le Maj+clic pose son lien de lieu dans la saisie, le survol demande
-  // son infobulle.
-  std::string guide_map;
-  std::string link_map;
-  std::string hovered_map;
+  // LES GESTES SUR UNE CARTE d'apparition ou de butin. Le clic, comme « Y
+  // aller » du menu, chasse le monstre sur cette carte.
+  MapLinkAsk map;
+  // Le bouton « @monster » du staff : le nombre demandé ; zéro sinon.
+  int staff_spawn_amount = 0;
   // Poser le monstre dans la barre de chat.
   bool post_link = false;
   // Ouvrir ce monstre dans la base de données.
@@ -280,6 +291,10 @@ struct MonsterSheetAnswer {
   // Le formulaire de rapport de bug, pré-rempli de ce monstre.
   bool report_bug = false;
 };
+
+// LE PLAFOND D'UN `@monster` : `atcommand_spawn_quantity_limit` d'un rAthena
+// d'usine. Au-delà, le serveur ramène la demande à sa limite.
+inline constexpr int kStaffSpawnMostAmount = 100;
 
 // OÙ LA FICHE SE DESSINE. Seul « Signaler un bug » en dépend : la fenêtre le
 // porte dans sa barre de titre, la base, qui n'en a pas, dans l'en-tête.

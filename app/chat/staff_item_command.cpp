@@ -38,4 +38,16 @@ std::string StaffItemResetCommand(ro::ui::SessionRights rights) {
   return "@itemreset";
 }
 
+std::string StaffMonsterCommand(std::string_view monster, int amount,
+                                ro::ui::SessionRights rights) {
+  if (!rights.staff_tools || monster.empty() || amount <= 0) {
+    return {};
+  }
+  std::string line = "@monster ";
+  line += monster;
+  line += ' ';
+  line += std::to_string(amount);
+  return line;
+}
+
 }  // namespace moonclient

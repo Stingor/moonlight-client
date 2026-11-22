@@ -2,6 +2,7 @@
 
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "ro/ui/staff_item_grant.h"
@@ -38,5 +39,20 @@ namespace moonclient {
 //
 // La commande, VIDE SANS LE DROIT du staff, relu au geste comme pour `@item`.
 [[nodiscard]] std::string StaffItemResetCommand(ro::ui::SessionRights rights);
+
+// ── « @monster » : LE STAFF FAIT APPARAÎTRE UN MONSTRE ──────────────────────
+//
+//     @monster <monstre> <nombre>
+//
+// Le serveur pose les monstres sur des cases libres autour du personnage, dans
+// un carré qui grandit avec leur nombre, et ramène le nombre à sa limite.
+//
+// `monster` est l'identifiant de base, ou, à défaut, le nom aegis : un nom
+// sans espace, que le serveur cherche quand le texte n'est pas un nombre.
+//
+// La commande, VIDE SANS LE DROIT du staff, relu au geste comme pour `@item`,
+// sans monstre, ou pour un nombre nul : le serveur lirait ce dernier comme un.
+[[nodiscard]] std::string StaffMonsterCommand(std::string_view monster, int amount,
+                                              ro::ui::SessionRights rights);
 
 }  // namespace moonclient

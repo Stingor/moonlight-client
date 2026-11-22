@@ -14,6 +14,7 @@
 #include "ro/ui/chat_link.h"
 #include "ro/ui/doll_overlay.h"
 #include "ro/ui/item_link_cell.h"
+#include "ro/ui/map_link_menu.h"
 #include "ro/ui/rich_text.h"
 #include "ro/ui/shortcut_bar.h"
 #include "ro/ui/skin_art.h"
@@ -354,6 +355,7 @@ struct DescriptionView {
   // paraît sous les boutons. Faux, elle n'existe pas. ⚠ FAUX AUSSI POUR LA
   // PIÈCE PORTÉE d'une comparaison : on demande l'item qu'on décrit.
   bool staff_item = false;
+  bool staff_warp = false;  // Le menu d'une carte offre le `@warp` du staff.
   // L'ITEM S'EMPILE-T-IL sur le serveur ? Vide : on ne sait pas, et la
   // quantité du staff n'est bornée que par une pile pleine.
   std::optional<bool> stackable;
@@ -487,6 +489,8 @@ struct DescriptionWindowState {
   // Le menu d'une ligne, armé dans la table et ouvert hors d'elle : une cellule
   // change la pile d'identifiants, et le surgissant ne s'y retrouverait pas.
   ItemLinkMenu link_menu;
+  // Le menu d'une carte de « Map Drops », armé et ouvert de même.
+  MapLinkMenu map_menu;
   // La quantité que le staff demande. ⚠ RETENUE POUR LA SESSION, d'un item à
   // l'autre : on se fait souvent donner plusieurs items au même compte.
   int staff_item_amount = 1;
@@ -526,11 +530,8 @@ struct DescriptionWindowAction {
   // Un geste sur une ligne de la table de tirage — ou son survol, pour
   // l'aperçu. ⚠ DÉCRIRE UN OBJET N'EN SORT PAS : la fenêtre navigue elle-même.
   ChatLinkAsk link;
-  // « Map Drops » : la carte d'une ligne à guider, à poser dans le chat, ou
-  // survolée.
-  std::string guide_map;
-  std::string link_map;
-  std::string hovered_map;
+  // « Map Drops » : les gestes sur la carte d'une ligne, son menu compris.
+  MapLinkAsk map;
   // « Rafraichir » d'un onglet de sources : oublier la réponse, et redemander —
   // un taux bouge avec l'équipement et les événements.
   bool refresh_ordinary = false;

@@ -334,6 +334,7 @@ void DrawHeader(MonsterSheetWindowState& state, const MonsterSheetView& view, co
   DrawIdentity(view, art, host == MonsterSheetHost::kDatabase && state.bug_report, answer);
   DrawNamesakeNote(view, art, answer);
   DrawSenseNote(view);
+  DrawStaffSpawnRow(state, view, art, answer);
 }
 
 // ── « CE QU'IL VOUS RAPPORTE » ──────────────────────────────────────────────

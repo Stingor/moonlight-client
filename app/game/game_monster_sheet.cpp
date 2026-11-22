@@ -19,6 +19,7 @@
 #include "ro/sim/card_composition.h"
 #include "ro/sim/inventory.h"
 
+#include "character/staff_view.h"
 #include "chat/chat_view.h"
 #include "game/bug_report_context.h"
 #include "game/game.h"
@@ -48,18 +49,23 @@ constexpr float kSheetSoundPan = 0.0F;
 
 }  // namespace
 
-// LES GESTES D'UNE CARTE dans une table : la guider, poser son lien, ou son
-// survol. Vide : pas de geste.
-void Game::FollowMapGestures(std::string_view guide, std::string_view link,
-                             std::string_view hovered) {
+// LES GESTES D'UNE CARTE dans une table : la guider, poser son lien, son
+// survol, ou une entrée de son menu, celui de tout lien de lieu. `guide` est
+// la carte à guider, que l'appelant a pu déjà servir autrement. Vide : pas de
+// geste.
+void Game::FollowMapGestures(std::string_view guide, const ro::ui::MapLinkAsk& asked,
+                             std::uint32_t now_ms) {
   if (!guide.empty()) {
     navi_.GuideToPlace(std::string(guide), 0, 0);
   }
-  if (!link.empty()) {
-    PostChatLink(PlaceLink{.map = std::string(link)});
+  if (!asked.link_map.empty()) {
+    PostChatLink(PlaceLink{.map = asked.link_map});
   }
-  if (!hovered.empty()) {
-    windows_.navigation->place_tip = PlaceTipOf(PlaceLink{.map = std::string(hovered)}, pieces_);
+  if (!asked.hovered_map.empty()) {
+    windows_.navigation->place_tip = PlaceTipOf(PlaceLink{.map = asked.hovered_map}, pieces_);
+  }
+  if (asked.menu_gesture != ro::ui::ChatLinkGesture::kNothing && !asked.menu_map.empty()) {
+    FollowPlaceGesture(asked.menu_gesture, PlaceLink{.map = asked.menu_map}, now_ms);
   }
 }
 
@@ -127,13 +133,19 @@ void Game::AdvanceMonsterSheet(std::uint32_t now_ms) {
   // proche en vue — quand la navigation l'y connaît sous la classe de la
   // fiche ; sinon il guide vers la carte entière. Le Maj+clic pose le
   // `<NAVIL>` de la carte dans la saisie, et le survol emprunte l'infobulle
-  // d'un lien de lieu : nom lisible et plan.
-  std::string_view guide_map = answer.guide_map;
+  // d'un lien de lieu : nom lisible et plan. Le clic droit ouvre le menu de
+  // tout lien de lieu, dont « Y aller » vaut le clic.
+  std::string_view guide_map = answer.map.guide_map;
   if (!guide_map.empty() && HuntsOn(navi_.data(), guide_map, sheet.shown_id())) {
     navi_.GuideToMonster(guide_map, sheet.shown_id());
     guide_map = {};
   }
-  FollowMapGestures(guide_map, answer.link_map, answer.hovered_map);
+  FollowMapGestures(guide_map, answer.map, now_ms);
+
+  // ── LE `@monster` DU STAFF : le monstre montré, autour du personnage ─────
+  if (answer.staff_spawn_amount > 0) {
+    SendStaffMonster(sheet.CommandName(), answer.staff_spawn_amount, Rights(), link_, world_);
+  }
 
   // ── LES GESTES SUR UN BUTIN, les mêmes que partout où un objet se montre ──
   //
@@ -181,6 +193,7 @@ void Game::AdvanceMonsterSheet(std::uint32_t now_ms) {
   sheet.NoteLinkFacts(ItemLinkFactsNow());
   // « Base de données » dans la fiche seule, que la base reprendrait.
   sheet.NoteDatabaseLink(state.open && !sheet.shown_by_view());
+  sheet.NoteStaffTools(Rights().staff_tools);
   windows_.monster_sheet->view = state.open ? &view : nullptr;
   database_.NoteMonsterView(windows_.monster_sheet->database, hosted ? &view : nullptr);
 
