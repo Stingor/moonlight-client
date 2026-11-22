@@ -59,6 +59,35 @@ TEST_CASE("Balises : un monstre guide vers ses apparitions, par sa classe", "[ap
   CHECK(place->monster_class == kNepenthesClass);
 }
 
+TEST_CASE("Balises : une carte entière, ou une case, sous le nom lisible", "[app][quetes]") {
+  CHECK(moonclient::PlaceNaviTag("Manuk Field", "man_fild03", 0, 0) ==
+        "<NAVI>Manuk Field<INFO>man_fild03,0,0,1,101,0</INFO></NAVI>");
+  const std::optional<ro::ui::RichPlace> map = ro::ui::ReadRichPlace("man_fild03,0,0,1,101,0");
+  REQUIRE(map.has_value());
+  CHECK(map->target == ro::ui::RichPlaceTarget::kMap);
+  CHECK(moonclient::PlaceNaviTag("Prontera", "prontera", 150, 180) ==
+        "<NAVI>Prontera<INFO>prontera,150,180,0,101,0</INFO></NAVI>");
+  const std::optional<ro::ui::RichPlace> cell = ro::ui::ReadRichPlace("prontera,150,180,0,101,0");
+  REQUIRE(cell.has_value());
+  CHECK(cell->target == ro::ui::RichPlaceTarget::kCell);
+  // Sans nom lisible, le nom interne se lit.
+  CHECK(moonclient::PlaceNaviTag("", "man_fild03", 0, 0) ==
+        "<NAVI>man_fild03<INFO>man_fild03,0,0,1,101,0</INFO></NAVI>");
+}
+
+TEST_CASE("Balises : un monstre se cherche dans la navigation", "[app][quetes]") {
+  const std::string tag = moonclient::MonsterSearchNaviTag("Tatacho");
+  CHECK(tag == "<NAVI>Tatacho<INFO>Tatacho,0,0,3,-222</INFO></NAVI>");
+  const std::optional<ro::ui::RichPlace> search = ro::ui::ReadRichPlace("Tatacho,0,0,3,-222");
+  REQUIRE(search.has_value());
+  CHECK(search->search);
+  CHECK(search->search_shows == ro::ui::RichPlaceSearch::kMonsters);
+  CHECK(search->map == "Tatacho");
+  // Une virgule couperait la charge : elle quitte le terme, pas le nom lu.
+  CHECK(moonclient::MonsterSearchNaviTag("Orc, Lord") ==
+        "<NAVI>Orc, Lord<INFO>Orc Lord,0,0,3,-222</INFO></NAVI>");
+}
+
 TEST_CASE("Balises : un objet, son nom entre crochets", "[app][quetes]") {
   CHECK(moonclient::ItemTag("Strong Vine", kStrongVine) ==
         "<ITEM>[Strong Vine]<INFO>7198</INFO></ITEM>");

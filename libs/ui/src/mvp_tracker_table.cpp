@@ -460,7 +460,8 @@ void DrawAfterTable(MvpTrackerWindowState& state, const MvpTrackerView& view,
       .map_known = slot != nullptr && !slot->map.empty()};
   const ChatLinkAsk asked = DrawChatLinkMenu(
       "##mvp_link_menu", ChatLinkKind::kMonster, slot != nullptr ? slot->link_mob_id : 0U,
-      state.menu_slot, slot != nullptr ? slot->label : std::string_view(), {}, nullptr, &facts);
+      state.menu_slot, slot != nullptr ? slot->label : std::string_view(), view.link_facts, nullptr,
+      &facts);
   if (asked.gesture != ChatLinkGesture::kNothing) {
     action.name_link = asked;
   }

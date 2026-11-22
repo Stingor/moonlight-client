@@ -269,6 +269,7 @@ void MvpTrackerStage::ComposeView(MvpTrackerWindows& windows, const MvpTrackerCo
   }
 
   view_ = ro::ui::MvpTrackerView{
+      .link_facts = context.link_facts,
       .server_now_s = ServerNow(context.local_now_s),
       .now_ms = context.now_ms,
       .enabled = hunt.enabled,

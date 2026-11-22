@@ -246,6 +246,8 @@ struct MinimapAnswer {
   std::optional<std::size_t> remove_memo;
   // Le staff : `@warp` sur cette cellule de la carte courante.
   std::optional<MinimapCell> warp_to;
+  // Le staff : la balise `<NAVI>` de cette cellule de la carte courante.
+  std::optional<MinimapCell> copy_navi_tag;
   bool open_world_map = false;
   bool open_navigation = false;
   // Ouvrir le carnet de chasse sur ce créneau (clic sur une tombe).

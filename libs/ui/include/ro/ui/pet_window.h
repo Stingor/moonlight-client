@@ -104,6 +104,8 @@ struct PetEvolutionPanelView {
 };
 
 struct PetWindowView {
+  // Ce que le menu d'un objet sait d'avance : vote shop, album, balises du staff.
+  ItemLinkFacts link_facts;
   // Le familier est sorti, et son acteur est là à cette image.
   bool present = false;
 

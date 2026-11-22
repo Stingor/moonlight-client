@@ -252,6 +252,12 @@ enum class ChatLinkGesture : std::uint8_t {
   kPlaceContents,
   // Le staff : `@warp` sur le lieu. Offert au menu selon ses droits seulement.
   kStaffWarp,
+  // Le staff : la balise `<NAVI>` du lieu, à coller dans un texte du jeu. Offerte
+  // avec `kStaffWarp`. Sur un monstre, celle qui le cherche dans la navigation.
+  kStaffNaviTag,
+  // Le staff : la balise d'un objet (`<ITEM>`) ou d'un monstre (`<MOBL>`). Offerte
+  // selon `ItemLinkFacts::staff_tags`.
+  kStaffTag,
 
   // ── CE QU'UN ITEM EN VENTE AU VOTE SHOP PROPOSE EN PLUS ──────────────────
   //
@@ -338,6 +344,9 @@ struct ItemLinkFacts {
   // Le catalogue du vote shop.
   std::span<const VoteShopOffer> vote_shop;
   CardAlbumLinkFacts album;
+  // LE STAFF : le menu offre la balise du lien — `<ITEM>`, `<MOBL>`, et la
+  // `<NAVI>` d'un monstre —, à coller dans un texte du jeu.
+  bool staff_tags = false;
 };
 
 // Ce qu'une surface portant des liens rapporte de son image.

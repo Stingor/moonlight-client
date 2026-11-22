@@ -84,6 +84,16 @@ void ItemEntries(ChatLinkAsk& asked, const ItemLinkFacts& link_facts) {
   if (ImGui::MenuItem("@whodrops")) {
     asked.gesture = ChatLinkGesture::kWhoDrops;
   }
+  // LE STAFF : la balise de l'objet, à coller dans un texte du jeu.
+  if (link_facts.staff_tags) {
+    ImGui::Separator();
+    if (ImGui::MenuItem(core::Tr("Copier la balise <ITEM>"))) {
+      asked.gesture = ChatLinkGesture::kStaffTag;
+    }
+    SkinTooltip(
+        core::Tr("Le lien de cet item, à coller dans un texte du jeu : "
+                 "<ITEM>[nom]<INFO>id</INFO></ITEM>."));
+  }
 }
 
 // Les entrées d'un lien de STYLE.
@@ -143,7 +153,8 @@ void GuideEntry(ChatLinkAsk& asked, const MvpLinkMenuFacts& facts) {
 //
 // La partie basse, elle, vaut pour TOUT nom de monstre : la recherche part sur
 // le NOM, et un nom vide n'a rien à chercher.
-void MonsterEntries(ChatLinkAsk& asked, const MvpLinkMenuFacts* facts, std::string_view label) {
+void MonsterEntries(ChatLinkAsk& asked, const MvpLinkMenuFacts* facts, std::string_view label,
+                    bool staff_tags) {
   const bool database_id = facts == nullptr || !facts->sprite_class_only;
   if (ImGui::MenuItem(core::Tr("Fiche du monstre"))) {
     asked.gesture = ChatLinkGesture::kDescribe;
@@ -183,18 +194,35 @@ void MonsterEntries(ChatLinkAsk& asked, const MvpLinkMenuFacts* facts, std::stri
       asked.gesture = ChatLinkGesture::kPostWhereToFind;
     }
   }
-  if (!database_id) {
-    return;
+  if (database_id) {
+    if (named) {
+      ImGui::Separator();
+    }
+    // ⚠ DEUX COMMANDES DU SERVEUR, non traduites, comme celles d'un objet.
+    if (ImGui::MenuItem("@mobinfo")) {
+      asked.gesture = ChatLinkGesture::kMobInfo;
+    }
+    if (ImGui::MenuItem("@whereis")) {
+      asked.gesture = ChatLinkGesture::kWhereIs;
+    }
   }
-  if (named) {
+  // LE STAFF : les balises du monstre, à coller dans un texte du jeu. ⚠ UN NOM
+  // D'ABORD : la balise d'un monstre le porte, et la navigation le cherche.
+  // `<MOBL>` veut en plus l'identifiant de la base, qu'une classe de sprite
+  // n'est pas.
+  if (staff_tags && named) {
     ImGui::Separator();
-  }
-  // ⚠ DEUX COMMANDES DU SERVEUR, non traduites, comme celles d'un objet.
-  if (ImGui::MenuItem("@mobinfo")) {
-    asked.gesture = ChatLinkGesture::kMobInfo;
-  }
-  if (ImGui::MenuItem("@whereis")) {
-    asked.gesture = ChatLinkGesture::kWhereIs;
+    if (database_id && ImGui::MenuItem(core::Tr("Copier la balise <MOBL>"))) {
+      asked.gesture = ChatLinkGesture::kStaffTag;
+    }
+    if (database_id) {
+      SkinTooltip(
+          core::Tr("Le lien de ce monstre, qui ouvre sa fiche : <MOBL>id:rang:nom</MOBL>."));
+    }
+    if (ImGui::MenuItem(core::Tr("Copier la balise <NAVI>"))) {
+      asked.gesture = ChatLinkGesture::kStaffNaviTag;
+    }
+    SkinTooltip(core::Tr("Le lien qui cherche ce monstre dans la navigation, là où il apparaît."));
   }
 }
 
@@ -228,6 +256,12 @@ void PlaceEntries(ChatLinkAsk& asked, bool staff_warp) {
   }
   if (staff_warp && ImGui::MenuItem(core::Tr("Téléporter à cet endroit"))) {
     asked.gesture = ChatLinkGesture::kStaffWarp;
+  }
+  if (staff_warp) {
+    if (ImGui::MenuItem(core::Tr("Copier la balise <NAVI>"))) {
+      asked.gesture = ChatLinkGesture::kStaffNaviTag;
+    }
+    SkinTooltip(core::Tr("Le lien de ce lieu, à coller dans un texte du jeu : il y guide."));
   }
   ImGui::Separator();
   if (ImGui::MenuItem(core::Tr("Lien dans le chat"))) {
@@ -458,7 +492,7 @@ ChatLinkAsk DrawChatLinkMenu(const char* popup_id, ChatLinkKind kind, std::uint3
       StyleEntries(asked);
       break;
     case ChatLinkKind::kMonster:
-      MonsterEntries(asked, mvp, label);
+      MonsterEntries(asked, mvp, label, link_facts.staff_tags);
       break;
     case ChatLinkKind::kRecipe:
       RecipeEntries(asked);

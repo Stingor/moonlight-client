@@ -16,11 +16,13 @@
 #include "ro/formats/navi_tables.h"
 #include "ro/ui/navigation_window.h"
 
+#include "chat/chat_monster_link.h"
 #include "chat/chat_place_link.h"
 #include "chat/chat_search_gestures.h"
 #include "game/game.h"
 #include "game/navigation_windows.h"
 #include "game/ui_window_rounds.h"
+#include "quest/quest_npc_node.h"
 
 namespace moonclient {
 namespace {
@@ -83,10 +85,6 @@ void Game::FollowMonsterGesture(ro::ui::ChatLinkGesture gesture, const MonsterLi
         SubmitChat(*chat_dispatch_, line, now_ms);
       }
       break;
-    case ro::ui::ChatLinkGesture::kNothing:
-    case ro::ui::ChatLinkGesture::kMenu:
-    case ro::ui::ChatLinkGesture::kOpenDatabase:
-    case ro::ui::ChatLinkGesture::kItemInfo:
     case ro::ui::ChatLinkGesture::kGameDatabase:
       // La fiche du monstre dans la base de données du jeu.
       if (database_id != 0) {
@@ -94,6 +92,22 @@ void Game::FollowMonsterGesture(ro::ui::ChatLinkGesture gesture, const MonsterLi
             ro::ui::DatabaseTarget{.kind = ro::ui::DatabaseKind::kMonster, .id = database_id});
       }
       break;
+    case ro::ui::ChatLinkGesture::kStaffTag:
+      // LE STAFF : la balise du monstre, son nom et son rang compris.
+      if (Rights().staff_tools && database_id != 0) {
+        ImGui::SetClipboardText(BuildMonsterLink(monster).c_str());
+      }
+      break;
+    case ro::ui::ChatLinkGesture::kStaffNaviTag:
+      // LE STAFF : la balise qui le cherche dans la navigation.
+      if (Rights().staff_tools && !monster.name.empty()) {
+        ImGui::SetClipboardText(MonsterSearchNaviTag(monster.name).c_str());
+      }
+      break;
+    case ro::ui::ChatLinkGesture::kNothing:
+    case ro::ui::ChatLinkGesture::kMenu:
+    case ro::ui::ChatLinkGesture::kOpenDatabase:
+    case ro::ui::ChatLinkGesture::kItemInfo:
     case ro::ui::ChatLinkGesture::kWhoDrops:
     case ro::ui::ChatLinkGesture::kMarketSearch:
     case ro::ui::ChatLinkGesture::kTryStyle:
@@ -167,6 +181,8 @@ void Game::FollowNaviSearchLink(const ro::ui::ChatLinkAsk& asked, const NaviSear
     case ro::ui::ChatLinkGesture::kOpenBestiary:
     case ro::ui::ChatLinkGesture::kOpenInNavigation:
     case ro::ui::ChatLinkGesture::kStaffWarp:
+    case ro::ui::ChatLinkGesture::kStaffNaviTag:
+    case ro::ui::ChatLinkGesture::kStaffTag:
     case ro::ui::ChatLinkGesture::kVoteShop:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:

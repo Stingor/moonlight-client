@@ -233,6 +233,9 @@ struct QuestWindowView {
   // Le compte a les outils du staff : « S'y téléporter » suit « Y aller », et
   // « Modifier » ouvre la retouche de la quête.
   bool staff_tools = false;
+  // Ce que le menu d'un objet ou d'un monstre sait d'avance : vote shop, album,
+  // balises du staff.
+  ItemLinkFacts link_facts;
 };
 
 // LE MENU D'UN LIEU DE LA DESCRIPTION, celui de tout lien de lieu : ce que la

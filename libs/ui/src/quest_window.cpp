@@ -161,8 +161,9 @@ void DrawForgetAll(const PaneRequests& requests, const SkinArt& skin, QuestWindo
 }
 
 // LE MENU D'UNE RÉCOMPENSE, le même que celui de tout lien d'objet.
-void DrawRewardMenu(QuestWindowState& state, QuestWindowAction& action) {
-  DrawItemLinkMenu(kRewardMenuId, state.reward_menu, action.item);
+void DrawRewardMenu(QuestWindowState& state, const QuestWindowView& view,
+                    QuestWindowAction& action) {
+  DrawItemLinkMenu(kRewardMenuId, state.reward_menu, action.item, view.link_facts);
 }
 
 // LE MENU D'UN LIEU DE LA DESCRIPTION, le même que celui de tout lien de lieu.
@@ -205,7 +206,7 @@ void DrawBody(QuestWindowState& state, const QuestWindowView& view, const QuestA
   ImGui::EndChild();
   DrawFooter(state, view, skin, action);
   DrawForgetAll(requests, skin, action);
-  DrawRewardMenu(state, action);
+  DrawRewardMenu(state, view, action);
   DrawPlaceMenu(state, view, action);
 }
 

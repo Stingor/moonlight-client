@@ -310,7 +310,8 @@ SkillDescriptionAction DrawSkillDescriptionWindow(SkillDescriptionWindowState& s
     EndSkinTabBar();
   }
   // Le menu d'un lien du texte, hors des onglets : voir `rich_link_menu.h`.
-  DrawRichLinkMenu("##texte_competence", state.text_menu, {}, view.staff_warp, action.text_menu);
+  DrawRichLinkMenu("##texte_competence", state.text_menu,
+                   ItemLinkFacts{.staff_tags = view.staff_warp}, view.staff_warp, action.text_menu);
 
   EndSkinnedWindow();
   return action;

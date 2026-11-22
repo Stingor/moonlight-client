@@ -65,7 +65,8 @@ void Game::AdvanceMvpTracker(std::uint32_t now_ms) {
       .sprite_box_px =
           static_cast<int>(std::lround(ro::ui::kMvpSpritePixels * ImGui::GetStyle().FontScaleMain)),
       // La propriété du groupe se déduit de notre nom parmi les membres.
-      .own_name = world_.player_name()};
+      .own_name = world_.player_name(),
+      .link_facts = ItemLinkFactsNow()};
   // Le clic droit de l'en-tête montre « Délai » : le fichier de réglages doit
   // l'apprendre.
   if (pieces_.mvp_tracker->Advance(tracker, context)) {
@@ -182,6 +183,8 @@ void Game::FollowMvpLink(const ro::ui::ChatLinkAsk& asked, const MvpLink& link,
     case ro::ui::ChatLinkGesture::kOpenInNavigation:
     case ro::ui::ChatLinkGesture::kPlaceContents:
     case ro::ui::ChatLinkGesture::kStaffWarp:
+    case ro::ui::ChatLinkGesture::kStaffNaviTag:
+    case ro::ui::ChatLinkGesture::kStaffTag:
     case ro::ui::ChatLinkGesture::kVoteShop:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:

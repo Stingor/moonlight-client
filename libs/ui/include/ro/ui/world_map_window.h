@@ -246,6 +246,8 @@ struct WorldMapAction {
   std::string guide_to;
   // Le staff : `@warp` sur cette carte, où le serveur tire la case.
   std::string warp_to;
+  // Le staff : la balise `<NAVI>` de cette carte entière.
+  std::string copy_navi_tag;
 };
 
 [[nodiscard]] WorldMapAction DrawWorldMapWindow(WorldMapWindowState& state,

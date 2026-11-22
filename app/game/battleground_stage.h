@@ -81,6 +81,8 @@ struct BattlegroundContext {
   // Notre personnage : la guilde reconnaît son maître par lui.
   std::uint32_t own_char_id = 0;
   std::uint32_t now_ms = 0;
+  // Ce que le menu d'une récompense sait d'avance : vote shop, album, balises.
+  ro::ui::ItemLinkFacts link_facts;
 };
 
 class BattlegroundStage {

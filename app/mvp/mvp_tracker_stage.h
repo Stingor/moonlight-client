@@ -87,6 +87,8 @@ struct MvpTrackerContext {
   int sprite_box_px = static_cast<int>(ro::ui::kMvpSpritePixels);
   // Le nom de notre personnage, en UTF-8 ; vide hors du jeu.
   std::string_view own_name;
+  // Ce que le menu d'un nom de monstre sait d'avance : les balises du staff.
+  ro::ui::ItemLinkFacts link_facts;
 };
 
 // Plus vieille qu'une heure après l'ouverture de sa fenêtre, une échéance n'est

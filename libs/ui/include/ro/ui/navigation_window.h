@@ -227,6 +227,9 @@ struct NavigationAnswer {
   // Le staff : `@warp` sur la case de la ligne — celle du NPC ou du point —,
   // ou sur la map entière, où le serveur tire la case.
   std::optional<NavigationRowRef> warp_to;
+  // Le staff : la balise `<NAVI>` de la ligne — sa carte, la case de son PNJ ou
+  // les apparitions de son monstre —, à coller dans un texte du jeu.
+  std::optional<NavigationRowRef> copy_navi_tag;
   // Le menu d'un MONSTRE, qui est celui de tout lien de monstre.
   //
   // ⚠ SANS JETON : la ligne n'appartient à aucune table de liens. Le geste se

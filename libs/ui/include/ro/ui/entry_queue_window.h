@@ -70,6 +70,9 @@ struct EntryQueueFieldView {
 
 // CE QUE `app` SAIT DE LA FILE, à cette image.
 struct EntryQueueView {
+  // Ce que le menu d'une récompense sait d'avance : vote shop, album, balises du
+  // staff.
+  ItemLinkFacts link_facts;
   std::span<const EntryQueueFieldView> fields;
   // En file ; la demande d'inscription est partie sans réponse ; le terrain est
   // prêt ; « j'entre » est parti.

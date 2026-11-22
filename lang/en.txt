@@ -24993,3 +24993,15 @@ tr: @monster
 
 fr: Faire apparaître ce monstre autour de votre personnage, en ce nombre.
 tr: Spawn this monster around your character, in this number.
+
+fr: Copier la balise <MOBL>
+tr: Copy the <MOBL> tag
+
+fr: Le lien de ce lieu, à coller dans un texte du jeu : il y guide.
+tr: The link of this place, to paste into a game text: it guides there.
+
+fr: Le lien de ce monstre, qui ouvre sa fiche : <MOBL>id:rang:nom</MOBL>.
+tr: The link of this monster, which opens its sheet: <MOBL>id:rank:name</MOBL>.
+
+fr: Le lien qui cherche ce monstre dans la navigation, là où il apparaît.
+tr: The link that searches this monster in the navigation, where it spawns.

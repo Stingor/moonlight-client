@@ -62,6 +62,17 @@ struct QuestNpcPlace {
 [[nodiscard]] std::string MonsterNaviTag(std::string_view monster_name, std::string_view map_name,
                                          int cell_x, int cell_y, std::uint32_t monster_class);
 
+// `<NAVI>nom<INFO>carte,0,0,1,101,0</INFO></NAVI>` pour une carte entière (case
+// nulle) : y entrer suffit. Avec une case, `<NAVI>nom<INFO>carte,x,y,0,101,0…` :
+// la case elle-même. `shown_name` est la partie visible ; vide, le nom interne.
+[[nodiscard]] std::string PlaceNaviTag(std::string_view shown_name, std::string_view map_name,
+                                       int cell_x, int cell_y);
+
+// `<NAVI>nom<INFO>nom,0,0,3,-222</INFO></NAVI>` : la recherche de ce monstre dans
+// la navigation, qui montre où il apparaît. ⚠ UNE VIRGULE couperait la charge :
+// elle disparaît du terme cherché, pas du nom qu'on lit.
+[[nodiscard]] std::string MonsterSearchNaviTag(std::string_view monster_name);
+
 // `<ITEM>[nom]<INFO>id</INFO></ITEM>`.
 [[nodiscard]] std::string ItemTag(std::string_view item_name, std::uint32_t item_id);
 

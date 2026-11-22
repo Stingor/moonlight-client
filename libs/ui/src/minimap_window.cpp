@@ -245,6 +245,12 @@ bool DrawMemoPopup(MinimapWindowState& state, const MinimapView& view, const Ski
         ImGui::CloseCurrentPopup();
       }
       SkinTooltip(core::Tr("Commande du staff : @warp map,x,y."));
+      ImGui::SameLine();
+      if (SkinButton(core::Tr("Copier la balise <NAVI>"), art)) {
+        answer.copy_navi_tag = state.memo_cell;
+        ImGui::CloseCurrentPopup();
+      }
+      SkinTooltip(core::Tr("Le lien de ce lieu, à coller dans un texte du jeu : il y guide."));
     }
     if (!view.memos.empty()) {
       ImGui::Separator();

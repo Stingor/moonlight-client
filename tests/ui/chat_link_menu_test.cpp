@@ -55,6 +55,7 @@ struct MenuBench {
   ro::ui::NaviSearchMenuFacts navi;
   const ro::ui::ChatUrlFacts* url = nullptr;
   bool staff_warp = false;
+  ro::ui::ItemLinkFacts link_facts;
   bool open_asked = true;
   std::string logged;
   ChatLinkAsk answered;
@@ -67,8 +68,8 @@ struct MenuBench {
       ImGui::OpenPopup(kMenuId);
       open_asked = false;
     }
-    const ChatLinkAsk asked = ro::ui::DrawChatLinkMenu(kMenuId, kind, item_id, kToken, label, {},
-                                                       refusals, facts, navi, url, staff_warp);
+    const ChatLinkAsk asked = ro::ui::DrawChatLinkMenu(
+        kMenuId, kind, item_id, kToken, label, link_facts, refusals, facts, navi, url, staff_warp);
     ImGui::End();
     logged = ImGui::GetCurrentContext()->LogBuffer.c_str();
     ImGui::LogFinish();
@@ -391,6 +392,7 @@ TEST_CASE("Lieu : le téléport n'est offert qu'au staff", "[ui][chat][navi]") {
   bench.Open();
   CHECK(bench.Shows("Y aller"));
   CHECK_FALSE(bench.Shows("Téléporter à cet endroit"));
+  CHECK_FALSE(bench.Shows("Copier la balise <NAVI>"));
 }
 
 TEST_CASE("Lieu : le staff s'y téléporte", "[ui][chat][navi]") {
@@ -406,6 +408,37 @@ TEST_CASE("Lieu : le staff s'y téléporte", "[ui][chat][navi]") {
   bench.Click();
   CHECK(bench.answered.gesture == ChatLinkGesture::kStaffWarp);
   CHECK(bench.answered.kind == ChatLinkKind::kPlace);
+  // ET SA BALISE <NAVI>, à coller dans un texte du jeu.
+  bench.open_asked = true;
+  bench.Open();
+  REQUIRE(bench.Hover("Copier la balise <NAVI>"));
+  bench.Click();
+  CHECK(bench.answered.gesture == ChatLinkGesture::kStaffNaviTag);
+}
+
+TEST_CASE("Monstre : le staff copie ses balises <MOBL> et <NAVI>", "[ui][chat]") {
+  MenuBench player;
+  player.kind = ChatLinkKind::kMonster;
+  player.label = "Baphomet";
+  player.Open();
+  CHECK_FALSE(player.Shows("Copier la balise <MOBL>"));
+  MenuBench staff;
+  staff.kind = ChatLinkKind::kMonster;
+  staff.label = "Baphomet";
+  staff.link_facts.staff_tags = true;
+  staff.Open();
+  CHECK(staff.Before("@whereis", "Copier la balise <MOBL>"));
+  CHECK(staff.Shows("Copier la balise <NAVI>"));
+  REQUIRE(staff.Hover("Copier la balise <MOBL>"));
+  staff.Click();
+  CHECK(staff.answered.gesture == ChatLinkGesture::kStaffTag);
+  // UNE CLASSE DE SPRITE n'est pas un identifiant de la base : pas de <MOBL>.
+  const MvpLinkMenuFacts sprite_only{.named = true, .sprite_class_only = true};
+  staff.facts = &sprite_only;
+  staff.open_asked = true;
+  staff.Open();
+  CHECK_FALSE(staff.Shows("Copier la balise <MOBL>"));
+  CHECK(staff.Shows("Copier la balise <NAVI>"));
 }
 
 TEST_CASE("Pseudo : le carnet MVP s'invite entre le groupe et la guilde", "[ui][chat][mvp]") {
@@ -739,10 +772,17 @@ TEST_CASE("Lien d'item : le Marché se cherche depuis le menu", "[ui][chat][mark
   bench.Open();
   CHECK(bench.Before("Lien dans le chat", "Rechercher sur le Marché"));
   CHECK(bench.Before("Rechercher sur le Marché", "@iteminfo"));
+  CHECK_FALSE(bench.Shows("Copier la balise <ITEM>"));
   REQUIRE(bench.Hover("Rechercher sur le Marché"));
   bench.Click();
   CHECK(bench.answered.gesture == ChatLinkGesture::kMarketSearch);
   CHECK(bench.answered.item_id == kRedPotion);
+  bench.link_facts.staff_tags = true;
+  bench.open_asked = true;
+  bench.Open();
+  REQUIRE(bench.Hover("Copier la balise <ITEM>"));
+  bench.Click();
+  CHECK(bench.answered.gesture == ChatLinkGesture::kStaffTag);
 }
 
 TEST_CASE("Lien d'item : la base de données s'ouvre depuis le menu", "[ui][chat][database]") {

@@ -24993,3 +24993,15 @@ tr: @monster
 
 fr: Faire apparaître ce monstre autour de votre personnage, en ce nombre.
 tr: Hacer aparecer este monstruo alrededor de tu personaje, en esta cantidad.
+
+fr: Copier la balise <MOBL>
+tr: Copiar la etiqueta <MOBL>
+
+fr: Le lien de ce lieu, à coller dans un texte du jeu : il y guide.
+tr: El enlace de este lugar, para pegar en un texto del juego: guía hasta allí.
+
+fr: Le lien de ce monstre, qui ouvre sa fiche : <MOBL>id:rang:nom</MOBL>.
+tr: El enlace de este monstruo, que abre su ficha: <MOBL>id:rango:nombre</MOBL>.
+
+fr: Le lien qui cherche ce monstre dans la navigation, là où il apparaît.
+tr: El enlace que busca este monstruo en la navegación, donde aparece.

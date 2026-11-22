@@ -39,7 +39,8 @@ ro::ui::ItemLinkFacts Game::ItemLinkFactsNow() {
   // L'ALBUM S'OUVRE PARTOUT EN PARTIE : c'est au serveur qu'il demande son état,
   // et le lien seul le permet.
   return ro::ui::ItemLinkFacts{.vote_shop = pieces_.cash_shop->offers(),
-                               .album = card_album_.LinkFacts(link_.is_open())};
+                               .album = card_album_.LinkFacts(link_.is_open()),
+                               .staff_tags = Rights().staff_tools};
 }
 
 void Game::ShowCardInAlbum(std::uint32_t card_id, std::uint32_t now_ms) {

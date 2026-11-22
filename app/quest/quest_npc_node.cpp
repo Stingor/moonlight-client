@@ -3,9 +3,11 @@
 #include "quest/quest_npc_node.h"
 
 #include <format>
+#include <string>
 
 #include "ro/render/sprite_catalog.h"
 #include "ro/sim/world.h"
+#include "ro/ui/rich_text.h"
 
 namespace moonclient {
 namespace {
@@ -13,6 +15,8 @@ namespace {
 // Les champs de la charge d'un lieu (voir `ro/ui/rich_text.h`) : la cible —
 // le PNJ de la case, ou les apparitions d'une classe de monstre —, le trajet
 // permis, et l'ouverture de la fenêtre de navigation.
+constexpr int kCellTarget = 0;
+constexpr int kMapTarget = 1;
 constexpr int kNpcTarget = 2;
 constexpr int kMonsterTarget = 3;
 constexpr int kTransportRoute = 101;
@@ -69,6 +73,22 @@ std::string MonsterNaviTag(std::string_view monster_name, std::string_view map_n
                            int cell_y, std::uint32_t monster_class) {
   return std::format("<NAVI>{}<INFO>{},{},{},{},{},{},{}</INFO></NAVI>", monster_name, map_name,
                      cell_x, cell_y, kMonsterTarget, kTransportRoute, kOpenWindow, monster_class);
+}
+
+std::string PlaceNaviTag(std::string_view shown_name, std::string_view map_name, int cell_x,
+                         int cell_y) {
+  const bool whole_map = cell_x == 0 && cell_y == 0;
+  return std::format("<NAVI>{}<INFO>{},{},{},{},{},{}</INFO></NAVI>",
+                     shown_name.empty() ? map_name : shown_name, map_name, cell_x, cell_y,
+                     whole_map ? kMapTarget : kCellTarget, kTransportRoute, kNoWindow);
+}
+
+std::string MonsterSearchNaviTag(std::string_view monster_name) {
+  std::string term(monster_name);
+  std::erase(term, ',');
+  return std::format("<NAVI>{}<INFO>{},0,0,{},{}</INFO></NAVI>", monster_name, term,
+                     static_cast<int>(ro::ui::RichPlaceSearch::kMonsters),
+                     ro::ui::kRichPlaceSearchCode);
 }
 
 std::string ItemTag(std::string_view item_name, std::uint32_t item_id) {

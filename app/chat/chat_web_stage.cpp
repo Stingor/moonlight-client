@@ -339,6 +339,8 @@ void ChatWebStage::Follow(const ro::ui::ChatLinkAsk& asked, std::string_view wri
     case ro::ui::ChatLinkGesture::kOpenInNavigation:
     case ro::ui::ChatLinkGesture::kPlaceContents:
     case ro::ui::ChatLinkGesture::kStaffWarp:
+    case ro::ui::ChatLinkGesture::kStaffNaviTag:
+    case ro::ui::ChatLinkGesture::kStaffTag:
     case ro::ui::ChatLinkGesture::kVoteShop:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:

@@ -259,6 +259,10 @@ WorldMapAction DrawWorldMapWindow(WorldMapWindowState& state, const WorldMapView
     if (ImGui::MenuItem(core::Tr("Téléporter sur cette map"))) {
       action.warp_to = state.staff_menu_map;
     }
+    if (ImGui::MenuItem(core::Tr("Copier la balise <NAVI>"))) {
+      action.copy_navi_tag = state.staff_menu_map;
+    }
+    SkinTooltip(core::Tr("Le lien de ce lieu, à coller dans un texte du jeu : il y guide."));
     EndSkinPopup();
   }
   EndSkinnedWindow();

@@ -54,6 +54,8 @@ struct QuestWindows {
   bool news_lit = false;
   // Le compte a les outils du staff, relu à chaque image.
   bool staff_tools = false;
+  // Ce que le menu d'un objet ou d'un monstre sait d'avance, relu de même.
+  ro::ui::ItemLinkFacts link_facts;
   // LA RETOUCHE D'UNE QUÊTE, au staff : sa fenêtre, ce qu'elle montre — nul
   // quand elle est fermée —, et ce qu'elle a rendu.
   ro::ui::QuestEditorState editor;

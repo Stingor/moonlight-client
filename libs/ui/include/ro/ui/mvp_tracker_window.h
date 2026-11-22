@@ -156,6 +156,8 @@ struct MvpAlertView {
 };
 
 struct MvpTrackerView {
+  // Ce que le menu d'un monstre sait d'avance : les balises du staff.
+  ItemLinkFacts link_facts;
   std::int64_t server_now_s = 0;
   std::uint32_t now_ms = 0;
   // L'INTERRUPTEUR MAÎTRE : éteint, rien ne se dessine — ni fenêtre, ni bandeau

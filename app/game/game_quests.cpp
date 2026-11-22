@@ -19,6 +19,7 @@ void Game::AdvanceQuests(std::uint32_t now_ms) {
   // ⚠ APRÈS LES SUCCÈS : le suivi range les entrées qu'ils viennent de composer.
   const auto now_unix_s = static_cast<std::int64_t>(std::time(nullptr));
   windows_.quests->staff_tools = Rights().staff_tools;
+  windows_.quests->link_facts = ItemLinkFactsNow();
   pieces_.quests->Advance(windows_.quests, windows_.tracker, link_, world_, now_unix_s, now_ms);
   pieces_.tracker->Advance(windows_.tracker, pieces_.quests, windows_.quests,
                            windows_.achievements);

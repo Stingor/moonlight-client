@@ -134,6 +134,7 @@ void BattlegroundStage::ComposeView(BattlegroundWindows& windows,
   invited_name_ = invited ? queued_name_ : std::string();
 
   view_ = ro::ui::EntryQueueView{
+      .link_facts = context.link_facts,
       .fields = field_views_,
       .queued = queued,
       .applying = applying,

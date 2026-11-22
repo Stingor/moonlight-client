@@ -648,6 +648,7 @@ void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net
     ChooseFirstWhenNone(windows);
     view_.tracker_shown = tracker.shown;
     view_.staff_tools = windows.staff_tools;
+    view_.link_facts = windows.link_facts;
     windows.view = &view_;
   }
   ComposeEditor(windows);

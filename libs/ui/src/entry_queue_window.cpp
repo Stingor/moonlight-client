@@ -367,7 +367,7 @@ void DrawFieldDetail(const EntryQueueFieldView& field, ItemLinkMenu& menu, ChatL
   }
   // Le menu, au niveau de la fenêtre et après son dernier bouton : voir
   // `DrawItemLinkMenu`.
-  DrawItemLinkMenu(kRewardMenuId, state.reward_menu, link);
+  DrawItemLinkMenu(kRewardMenuId, state.reward_menu, link, view.link_facts);
   action.link = link;
   EndSkinnedWindow();
   if (report_bug) {

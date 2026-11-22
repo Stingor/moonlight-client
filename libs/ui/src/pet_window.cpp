@@ -516,8 +516,8 @@ void DrawActions(PetWindowState& state, const PetWindowView& view, const SkinArt
   DrawEvolutions(state, view, art, action);
 }
 
-void DrawLinkMenu(PetWindowState& state, PetWindowAction& action) {
-  DrawItemLinkMenu(kLinkMenuId, state.link_menu, action.link);
+void DrawLinkMenu(PetWindowState& state, const PetWindowView& view, PetWindowAction& action) {
+  DrawItemLinkMenu(kLinkMenuId, state.link_menu, action.link, view.link_facts);
 }
 
 }  // namespace
@@ -572,7 +572,7 @@ PetWindowAction DrawPetWindow(PetWindowState& state, const PetWindowView& view,
     if (!state.status.empty()) {
       WrappedColored(state.status_refused ? kRedColor : kLabelColor, state.status.c_str());
     }
-    DrawLinkMenu(state, action);
+    DrawLinkMenu(state, view, action);
   }
   EndSkinnedWindow();
   return action;

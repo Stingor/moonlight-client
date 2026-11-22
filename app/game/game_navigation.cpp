@@ -32,6 +32,7 @@
 #include "game/ui_window_rounds.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "options/battleground_options.h"
+#include "quest/quest_npc_node.h"
 #include "world/battlefield_view.h"
 #include "world/map_stage.h"
 #include "world/minimap_compose.h"
@@ -120,6 +121,10 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
   if (mini.warp_to.has_value())
     SendStaffWarp(PlaceLink{.map = here, .x = mini.warp_to->x, .y = mini.warp_to->y}, Rights(),
                   link_, world_);
+  if (mini.copy_navi_tag.has_value() && Rights().staff_tools)
+    FollowPlaceGesture(
+        ro::ui::ChatLinkGesture::kStaffNaviTag,
+        PlaceLink{.map = here, .x = mini.copy_navi_tag->x, .y = mini.copy_navi_tag->y}, now_ms);
   if (mini.open_mvp_slot.has_value()) pieces_.mvp_tracker->RequestOpenOn(*mini.open_mvp_slot);
   if (mini.open_navigation) {
     navigation.state.open = true;
@@ -142,6 +147,9 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
   if (!world_asked.guide_to.empty()) navi_.GuideToPlace(world_asked.guide_to, 0, 0);
   if (!world_asked.warp_to.empty())
     SendStaffWarp(PlaceLink{.map = world_asked.warp_to}, Rights(), link_, world_);
+  if (!world_asked.copy_navi_tag.empty())
+    FollowPlaceGesture(ro::ui::ChatLinkGesture::kStaffNaviTag,
+                       PlaceLink{.map = world_asked.copy_navi_tag}, now_ms);
   // ⚠ LES RÉGLAGES DE LA MINIMAP NE S'ÉCRIVENT PAS ICI : ils sont au profil de
   // disposition, dont le gardien relève lui-même chaque changement.
 
@@ -241,6 +249,26 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
       if (hit->kind == ro::sim::NaviHitKind::kNpc) name = &data->npcs[hit->rank].name;
       if (hit->kind == ro::sim::NaviHitKind::kSpawn) name = &data->spawns[hit->rank].name;
       if (name != nullptr) ImGui::SetClipboardText(name->c_str());
+    }
+  }
+  // « Copier la balise <NAVI> », au staff : une carte entière, la case d'un PNJ,
+  // ou les apparitions d'un monstre sur sa carte.
+  if (data != nullptr && asked.copy_navi_tag.has_value() && Rights().staff_tools) {
+    const ro::vfs::MapDisplayNames* names =
+        pieces_.map_display_names->has_value() ? &**pieces_.map_display_names : nullptr;
+    if (const auto hit = results.HitAt(*asked.copy_navi_tag)) {
+      std::string tag;
+      if (hit->kind == ro::sim::NaviHitKind::kMap) {
+        const std::string& map = data->maps[hit->rank].name;
+        tag = PlaceNaviTag(PlaceShownName(names, map), map, 0, 0);
+      } else if (hit->kind == ro::sim::NaviHitKind::kNpc) {
+        const ro::formats::NaviNpc& npc = data->npcs[hit->rank];
+        tag = NpcNaviTag(npc.name, data->maps[npc.map].name, npc.cell_x, npc.cell_y);
+      } else if (hit->kind == ro::sim::NaviHitKind::kSpawn) {
+        const ro::formats::NaviSpawn& spawn = data->spawns[hit->rank];
+        tag = MonsterNaviTag(spawn.name, data->maps[spawn.map].name, 0, 0, spawn.sprite_class);
+      }
+      if (!tag.empty()) ImGui::SetClipboardText(tag.c_str());
     }
   }
   // LE MENU D'UN MONSTRE DE LA LISTE, joué sur la ligne et non sur un jeton :

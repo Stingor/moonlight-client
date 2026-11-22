@@ -142,7 +142,8 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
           },
           .link_ready = link_.is_open(),
           .own_char_id = ticket_.character_id,
-          .now_ms = now_ms});
+          .now_ms = now_ms,
+          .link_facts = ItemLinkFactsNow()});
   // SES AVIS DANS LE CHAT, sur le canal du champ de bataille ; ses sons, comme
   // ceux de l'interface.
   for (std::string& notice : pieces_.battleground->TakeNotices()) {

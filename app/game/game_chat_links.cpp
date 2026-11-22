@@ -44,6 +44,7 @@
 #include "game/whisper_stage.h"
 #include "items/inventory_view.h"
 #include "mvp/mvp_tracker_stage.h"
+#include "quest/quest_npc_node.h"
 
 namespace moonclient {
 namespace {
@@ -444,6 +445,12 @@ void Game::FollowItemGesture(ro::ui::ChatLinkGesture gesture, const ItemGestureT
     case ro::ui::ChatLinkGesture::kSeeInAlbum:
       ShowCardInAlbum(item.item_id, now_ms);
       break;
+    case ro::ui::ChatLinkGesture::kStaffTag:
+      // LE STAFF : la balise de l'objet, sous son nom identifié.
+      if (Rights().staff_tools) {
+        ImGui::SetClipboardText(ItemTagOf(item.item_id, *pieces_.wardrobe, {}).c_str());
+      }
+      break;
     case ro::ui::ChatLinkGesture::kNothing:
     case ro::ui::ChatLinkGesture::kMenu:
     case ro::ui::ChatLinkGesture::kTryStyle:
@@ -452,6 +459,7 @@ void Game::FollowItemGesture(ro::ui::ChatLinkGesture gesture, const ItemGestureT
     case ro::ui::ChatLinkGesture::kOpenInNavigation:
     case ro::ui::ChatLinkGesture::kPlaceContents:
     case ro::ui::ChatLinkGesture::kStaffWarp:
+    case ro::ui::ChatLinkGesture::kStaffNaviTag:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:
     case ro::ui::ChatLinkGesture::kInviteGuild:
@@ -485,6 +493,14 @@ void Game::FollowPlaceGesture(ro::ui::ChatLinkGesture gesture, const PlaceLink& 
     ImGui::SetClipboardText(place.map.c_str());
   } else if (gesture == ro::ui::ChatLinkGesture::kStaffWarp) {
     SendStaffWarp(place, Rights(), link_, world_);
+  } else if (gesture == ro::ui::ChatLinkGesture::kStaffNaviTag) {
+    // LE STAFF : la balise du lieu, sous le nom lisible de la carte.
+    if (Rights().staff_tools) {
+      const ro::vfs::MapDisplayNames* names =
+          pieces_.map_display_names->has_value() ? &**pieces_.map_display_names : nullptr;
+      ImGui::SetClipboardText(
+          PlaceNaviTag(PlaceShownName(names, place.map), place.map, place.x, place.y).c_str());
+    }
   } else if (gesture == ro::ui::ChatLinkGesture::kOpenInNavigation) {
     // 🔴 LA RECHERCHE PART SUR LE NOM INTERNE : le nom lisible porte une
     // ponctuation qui casse les morceaux de la recherche. Le guidage part
@@ -557,6 +573,8 @@ void Game::FollowStyleLink(const ChatLinkTarget& aimed, ro::ui::ChatLinkGesture 
     case ro::ui::ChatLinkGesture::kOpenInNavigation:
     case ro::ui::ChatLinkGesture::kPlaceContents:
     case ro::ui::ChatLinkGesture::kStaffWarp:
+    case ro::ui::ChatLinkGesture::kStaffNaviTag:
+    case ro::ui::ChatLinkGesture::kStaffTag:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:
     case ro::ui::ChatLinkGesture::kInviteGuild:

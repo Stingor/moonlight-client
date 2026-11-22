@@ -366,8 +366,12 @@ void DrawNavigationRowMenu(NavigationWindowState& state, const NavigationView& v
     const MvpLinkMenuFacts facts{.named = !entry->name.empty(), .sprite_class_only = true};
     const ChatLinkAsk asked =
         DrawChatLinkMenu(kMonsterMenuId, ChatLinkKind::kMonster, entry->monster_id, 0, entry->name,
-                         {}, nullptr, &facts);
-    if (asked.gesture != ChatLinkGesture::kNothing) {
+                         ItemLinkFacts{.staff_tags = state.staff_warp}, nullptr, &facts);
+    // LA BALISE D'UNE APPARITION vise sa carte, que la ligne connaît et qu'un
+    // simple lien de monstre ignorerait.
+    if (asked.gesture == ChatLinkGesture::kStaffNaviTag) {
+      answer.copy_navi_tag = row;
+    } else if (asked.gesture != ChatLinkGesture::kNothing) {
       answer.monster_link = asked;
       answer.monster_name = std::string(entry->name);
       answer.monster_is_mvp = entry->is_mvp;
@@ -392,6 +396,12 @@ void DrawNavigationRowMenu(NavigationWindowState& state, const NavigationView& v
   }
   if (ImGui::MenuItem(core::Tr("Copier le nom"))) {
     answer.copy_name = row;
+  }
+  if (state.staff_warp) {
+    if (ImGui::MenuItem(core::Tr("Copier la balise <NAVI>"))) {
+      answer.copy_navi_tag = row;
+    }
+    SkinTooltip(core::Tr("Le lien de ce lieu, à coller dans un texte du jeu : il y guide."));
   }
   EndSkinPopup();
 }
