@@ -91,6 +91,14 @@ void Game::FollowDescriptionLink(const ro::ui::DescriptionWindowAction& asked,
     }
     return;
   }
+  if (asked.followed_kind == ro::ui::RichLinkKind::kMonster) {
+    // UN MONSTRE OUVRE SA FICHE, comme au clic de tout lien de monstre.
+    if (const std::optional<std::uint32_t> monster_id = ro::ui::ReadRichMonster(asked.followed)) {
+      FollowMonsterGesture(ro::ui::ChatLinkGesture::kDescribe, DatabaseMonsterLink(*monster_id),
+                           /*by_view=*/false, now_ms);
+    }
+    return;
+  }
   if (asked.followed_kind == ro::ui::RichLinkKind::kPlace) {
     // LE LIEU LANCE LE GUIDAGE, et la conversation dit vers où, comme pour un
     // lieu partagé : le trajet se lit sur la minimap et au sol, la destination

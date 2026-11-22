@@ -224,14 +224,27 @@ void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_warp, const Sk
 
 // ── LES SECTIONS ────────────────────────────────────────────────────────────
 
-// L'objet que vise un lien, ou zéro : un lien d'un autre genre n'en vise aucun.
-[[nodiscard]] std::uint32_t ItemOf(const RichLink& link) {
-  return link.kind == RichLinkKind::kItem ? ReadRichItem(link.payload).value_or(0) : 0;
+// CE QU'UN LIEN D'OBJET OU DE MONSTRE VISE, au genre d'un lien de chat ; un
+// identifiant nul pour tout autre lien.
+struct LinkedThing {
+  ChatLinkKind kind = ChatLinkKind::kItem;
+  std::uint32_t id = 0;
+};
+
+[[nodiscard]] LinkedThing ThingOf(const RichLink& link) {
+  if (link.kind == RichLinkKind::kItem) {
+    return {ChatLinkKind::kItem, ReadRichItem(link.payload).value_or(0)};
+  }
+  if (link.kind == RichLinkKind::kMonster) {
+    return {ChatLinkKind::kMonster, ReadRichMonster(link.payload).value_or(0)};
+  }
+  return {};
 }
 
 // DES LIGNES BALISÉES, aux liens actifs : un lieu guide, une adresse remonte, un
-// objet a les gestes d'une récompense — ils s'écrivent dans `action.item`. Le
-// clic droit d'un objet ou d'un lieu arme son menu, celui de la fenêtre.
+// objet ou un monstre a les gestes de tout lien de son genre — ils s'écrivent
+// dans `action.item`. Le clic droit d'un objet, d'un monstre ou d'un lieu arme
+// son menu, celui de la fenêtre.
 void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWindowAction& action,
                      PaneRequests& requests) {
   RichText laid = LayOutRichTextHere(lines, BodyInk(), ImGui::GetContentRegionAvail().x);
@@ -243,18 +256,18 @@ void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWi
                : nullptr;
   };
   if (const RichLink* hovered = link_at(acted.hovered); hovered != nullptr) {
-    if (const std::uint32_t item_id = ItemOf(*hovered); item_id != 0) {
-      action.item.hovered_id = item_id;
-      action.item.hovered_kind = ChatLinkKind::kItem;
+    if (const LinkedThing thing = ThingOf(*hovered); thing.id != 0) {
+      action.item.hovered_id = thing.id;
+      action.item.hovered_kind = thing.kind;
       action.item.hovered_token = 0;
       action.item.hovering = true;
     }
   }
   if (const RichLink* aimed = link_at(acted.menu); aimed != nullptr) {
-    if (const std::uint32_t item_id = ItemOf(*aimed); item_id != 0) {
+    if (const LinkedThing thing = ThingOf(*aimed); thing.id != 0) {
       requests.reward_menu = ItemLinkMenu{.armed = true,
-                                          .kind = ChatLinkKind::kItem,
-                                          .item_id = item_id,
+                                          .kind = thing.kind,
+                                          .item_id = thing.id,
                                           .label = RichLinkText(laid, acted.menu)};
     }
     // UNE RECHERCHE n'est pas un lieu : son menu serait celui d'une question.
@@ -276,14 +289,17 @@ void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWi
       action.guide_to = ReadRichPlace(link->payload);
       break;
     case RichLinkKind::kItem:
-      // MAJ + CLIC REPOSE LE LIEN dans la saisie, le clic seul le décrit :
-      // les gestes de `HitChatLink`.
+    case RichLinkKind::kMonster: {
+      // MAJ + CLIC REPOSE LE LIEN dans la saisie, le clic seul le décrit — la
+      // fiche, pour un monstre : les gestes de `HitChatLink`.
+      const LinkedThing thing = ThingOf(*link);
       action.item.gesture =
           acted.followed_with_shift ? ChatLinkGesture::kRepost : ChatLinkGesture::kDescribe;
-      action.item.kind = ChatLinkKind::kItem;
-      action.item.item_id = ItemOf(*link);
+      action.item.kind = thing.kind;
+      action.item.item_id = thing.id;
       action.item.token = 0;
       break;
+    }
     case RichLinkKind::kAddress:
       action.followed_address = link->payload;
       break;

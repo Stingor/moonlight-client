@@ -54,8 +54,24 @@ void Game::AdvanceQuests(std::uint32_t now_ms) {
   if (pieces_.quests->TakeSettings()) {
     GameSettings::OpenOptionsAt(windows_, OptionSection::kQuestTracker);
   }
-  // UNE RÉCOMPENSE se décrit, se relaie et s'interroge comme un butin.
-  FollowCatalogItem(pieces_.quests->TakeItemGesture(), now_ms);
+  // UNE RÉCOMPENSE se décrit, se relaie et s'interroge comme un butin ; un
+  // monstre de la description, comme tout monstre de la base.
+  ro::ui::ChatLinkAsk thing = pieces_.quests->TakeItemGesture();
+  if (thing.hovered_id != 0 && thing.hovered_kind == ro::ui::ChatLinkKind::kMonster) {
+    if (monster_sheet_.has_value()) {
+      monster_sheet_->NoteHovered(thing.hovered_id, /*by_view=*/false);
+    }
+    thing.hovered_id = 0;
+  }
+  if (thing.kind == ro::ui::ChatLinkKind::kMonster) {
+    if (thing.item_id != 0) {
+      FollowMonsterGesture(thing.gesture, DatabaseMonsterLink(thing.item_id), /*by_view=*/false,
+                           now_ms);
+    }
+    thing.item_id = 0;
+    thing.gesture = ro::ui::ChatLinkGesture::kNothing;
+  }
+  FollowCatalogItem(thing, now_ms);
   if (std::optional<BugReportContext> report = pieces_.quests->TakeBugReport();
       report.has_value()) {
     AskBugReport(windows_.bug_report, std::move(*report));

@@ -32,6 +32,10 @@ namespace ro::ui {
 // `<ITEM>nom<INFO>id</INFO></ITEM>`   un lien vers un objet, par son
 //             identifiant. Une charge qui n'en est pas un ne fait pas de lien :
 //             le nom reste du texte, dans la couleur du flux.
+// `<MOBL>id:rang:nom</MOBL>`   un lien vers la fiche d'un monstre. Le nom se
+//             lit, l'identifiant devient la charge ; le rang ne se montre pas.
+//             Mal formée — fermante absente, champ manquant, identifiant nul —,
+//             la balise reste du texte, chevrons compris.
 // `<TIPBOX>texte<INFO>id</INFO></TIPBOX>`   une fiche d'aide, par son rang.
 //             Le client ne lit pas ces fiches : balises et charge s'effacent,
 //             le texte se lit comme le reste du flux.
@@ -54,6 +58,9 @@ enum class RichLinkKind : std::uint8_t {
   // repose dans la saisie, le clic droit ouvre son menu — les gestes de tout
   // lien d'objet.
   kItem,
+  // Un monstre : son identifiant en décimal. Le clic ouvre sa fiche, le clic
+  // droit le menu de tout lien de monstre.
+  kMonster,
 };
 
 // ── LA CHARGE D'UN LIEU : `carte,x,y[,cible,trajet,fenêtre[,monstre]]` ──────
@@ -114,6 +121,9 @@ struct RichPlace {
 // L'OBJET, lu dans la charge d'un lien `kItem` : un identifiant décimal non
 // nul, seul. Rien sinon.
 [[nodiscard]] std::optional<std::uint32_t> ReadRichItem(std::string_view payload);
+
+// LE MONSTRE, lu dans la charge d'un lien `kMonster` : même forme qu'un objet.
+[[nodiscard]] std::optional<std::uint32_t> ReadRichMonster(std::string_view payload);
 
 struct RichLink {
   RichLinkKind kind = RichLinkKind::kAddress;

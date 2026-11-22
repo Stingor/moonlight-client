@@ -271,6 +271,7 @@ add_library(ro_ui STATIC
     src/description_window.cpp
     src/table_cells.cpp
     src/rich_text.cpp
+    src/rich_text_payload.cpp
     src/skin_widgets.cpp
     src/skin_scrollbar.cpp
     src/hud_frame.cpp

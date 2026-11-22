@@ -199,6 +199,28 @@ TEST_CASE("Texte balisé : un objet est un lien, son identifiant ne se montre pa
   CHECK(laid.boxes.back().link == -1);
 }
 
+TEST_CASE("Texte balisé : un monstre est un lien, son nom seul se montre", "[ui][texte]") {
+  // La forme des tables de quêtes : identifiant, rang, puis le nom.
+  const RichText laid = LayOut({"Defeat <MOBL>1988:0:Mutant Nepenthes</MOBL> and come back."});
+  CHECK(laid.text == "Defeat Mutant Nepenthes and come back.\n");
+  REQUIRE(laid.links.size() == 1);
+  CHECK(laid.links[0].kind == RichLinkKind::kMonster);
+  CHECK(ro::ui::ReadRichMonster(laid.links[0].payload) == std::optional<std::uint32_t>(1988));
+  CHECK(ro::ui::RichLinkText(laid, 0) == "Mutant Nepenthes");
+  CHECK(laid.boxes.back().link == -1);
+}
+
+TEST_CASE("Texte balisé : un monstre mal formé reste tel quel", "[ui][texte]") {
+  // Fermante absente, champ manquant, identifiant nul ou illisible, nom vide.
+  for (const std::string line :
+       {"<MOBL>1002:0:Poring", "<MOBL>1002:Poring</MOBL>", "<MOBL>0:0:Poring</MOBL>",
+        "<MOBL>abc:0:Poring</MOBL>", "<MOBL>1002:0:</MOBL>"}) {
+    const RichText laid = LayOut({line});
+    CHECK(laid.links.empty());
+    CHECK(laid.text == line + "\n");
+  }
+}
+
 TEST_CASE("Texte balisé : un objet sans identifiant lisible reste du texte", "[ui][texte]") {
   // Ni charge, une charge qui n'est pas un nombre, un identifiant nul : le nom
   // se lit dans la couleur du flux, et rien ne s'y clique.
