@@ -145,6 +145,15 @@ struct ItemSheetEditorView {
   // Les libellés des teintes, en français et marqués `core::TrText` : la liste
   // les traduit à la lecture (`SkinCombo`). « Aucune » au rang zéro.
   std::span<const char* const> tint_labels;
+  // 🔴 L'ICÔNE D'UNE CARTE VIENT DE SA RESSOURCE, JAMAIS D'UNE TEINTE :
+  // l'installation porte un dos de carte par couleur, que la ressource désigne,
+  // et une teinte posée sur le dos générique ne donne pas sa couleur. Pour une
+  // carte, la fenêtre propose ces dos à la place des teintes, et la teinte
+  // reste à « aucune ». Les deux listes vont de pair, rang pour rang : le
+  // libellé, marqué `core::TrText`, et la ressource qu'il écrit.
+  bool card = false;
+  std::span<const char* const> card_back_labels;
+  std::span<const char* const> card_back_resources;
   // L'icône de la table, et celle que donneraient la ressource et la teinte
   // saisies.
   SkinImage table_icon;

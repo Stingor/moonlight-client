@@ -81,6 +81,9 @@ class ItemSheetEditorStage {
 [[nodiscard]] int ItemSheetTintRank(std::string_view word);
 // Le mot du rang ; vide pour « aucune ».
 [[nodiscard]] std::string_view ItemSheetTintWord(int rank);
+// La ressource est-elle un dos de carte de l'installation — le générique ou
+// l'une de ses couleurs ? Voir `ro::ui::ItemSheetEditorView::card`.
+[[nodiscard]] bool ItemSheetIsCardBack(std::string_view resource);
 
 // LE BON QUE DONNE UNE SAISIE : les seuls champs qui diffèrent de la ligne de
 // la table. Vide quand la saisie redit la table.

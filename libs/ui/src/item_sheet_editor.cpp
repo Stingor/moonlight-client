@@ -127,6 +127,39 @@ void DrawIcons(const ItemSheetEditorView& view) {
   }
 }
 
+void DrawDescription(ItemSheetEditorState& state, float description_height) {
+  FieldLabel(core::Tr("Description"));
+  ImGui::InputTextMultiline("##description", state.description.data(), state.description.size(),
+                            ImVec2(-FLT_MIN, description_height));
+}
+
+// LE DOS DE CARTE : choisir une couleur écrit la ressource. Une ressource hors
+// de la liste se dit telle, et la liste la remplace au premier choix.
+void DrawCardBack(ItemSheetEditorState& state, const ItemSheetEditorView& view,
+                  const SkinArt& art) {
+  // Une carte ne se teinte pas : voir `ItemSheetEditorView::card`.
+  state.tint_rank = 0;
+  const std::string_view typed(state.resource.data());
+  const auto& resources = view.card_back_resources;
+  const auto found =
+      std::ranges::find_if(resources, [typed](const char* resource) { return typed == resource; });
+  const bool listed = found != resources.end();
+  int chosen = listed ? static_cast<int>(found - resources.begin()) : 0;
+  FieldLabel(core::Tr("Dos de carte"));
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  if (SkinCombo("##dos_de_carte", &chosen, view.card_back_labels, art,
+                listed ? nullptr : core::Tr("Autre ressource")) &&
+      static_cast<std::size_t>(chosen) < resources.size()) {
+    Fill(state.resource, resources[static_cast<std::size_t>(chosen)]);
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltip(
+        core::Tr("L'icône d'une carte vient de sa ressource : l'installation porte un dos de "
+                 "carte par couleur. Une teinte ne s'y pose pas, elle n'en donnerait pas la "
+                 "couleur."));
+  }
+}
+
 void DrawFields(ItemSheetEditorState& state, const ItemSheetEditorView& view, const SkinArt& art,
                 float description_height) {
   FieldLabel(core::Tr("Nom"));
@@ -142,9 +175,14 @@ void DrawFields(ItemSheetEditorState& state, const ItemSheetEditorView& view, co
   if (ImGui::IsItemHovered()) {
     SkinTooltip(
         core::Tr("Le nom du fichier de l'icône et de l'illustration de collection, sans "
-                 "extension. Toutes les cartes portent celui du dos de carte générique."));
+                 "extension. Une carte porte celui d'un dos de carte."));
   }
 
+  if (view.card) {
+    DrawCardBack(state, view, art);
+    DrawDescription(state, description_height);
+    return;
+  }
   FieldLabel(core::Tr("Teinte d'icône"));
   ImGui::SetNextItemWidth(-FLT_MIN);
   static_cast<void>(SkinCombo("##teinte", &state.tint_rank, view.tint_labels, art));
@@ -153,10 +191,7 @@ void DrawFields(ItemSheetEditorState& state, const ItemSheetEditorView& view, co
         core::Tr("La couleur posée sur l'icône au chargement, à la luminance de chaque "
                  "pixel. Aucun fichier de l'installation n'est réécrit."));
   }
-
-  FieldLabel(core::Tr("Description"));
-  ImGui::InputTextMultiline("##description", state.description.data(), state.description.size(),
-                            ImVec2(-FLT_MIN, description_height));
+  DrawDescription(state, description_height);
 }
 
 void DrawTabs(ItemSheetEditorState& state, const SkinArt& art) {

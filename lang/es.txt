@@ -344,6 +344,9 @@ tr: Vuelve a permitir sus susurros.
 fr: Autorise de nouveau tous les chuchotements.
 tr: Vuelve a permitir todos los susurros.
 
+fr: Autre ressource
+tr: Otro recurso
+
 fr: Avant
 tr: Antes
 
@@ -605,6 +608,9 @@ tr: Bajar del dragón
 fr: Descendre du griffon
 tr: Bajar del grifo
 
+fr: Dos de carte
+tr: Dorso de carta
+
 fr: Du sable jeté devant vous aveugle la horde.
 tr: Arena lanzada ante ti ciega a la horda.
 
@@ -614,8 +620,17 @@ tr: Activa los dos poderes de un tablero de Roggle.
 fr: Fenêtre d'équipement du jeu
 tr: Ventana de equipo del juego
 
+fr: Générique
+tr: Genérico
+
 fr: Hautes performances
 tr: Alto rendimiento
+
+fr: Jaune
+tr: Amarillo
+
+fr: L'icône d'une carte vient de sa ressource : l'installation porte un dos de carte par couleur. Une teinte ne s'y pose pas, elle n'en donnerait pas la couleur.
+tr: El icono de una carta viene de su recurso: la instalación tiene un dorso de carta por color. Un tinte no se le aplica, no daría ese color.
 
 fr: La barre montre au plus colonnes × lignes états. Au-delà, ceux en trop sont écartés — ce sont les DERNIERS du rangement ci-dessous, qui décide donc de ce qu'on perd.\n\nUne seule colonne fait une barre verticale.
 tr: La barra muestra como máximo columnas × filas estados. Más allá, los sobrantes se descartan — son los ÚLTIMOS del orden de abajo, que decide pues lo que se pierde.\n\nUna sola columna forma una barra vertical.
@@ -761,8 +776,8 @@ tr: El grupo tiene más de cuatro miembros.
 fr: Le groupe ne répond plus : vous quittez la partie.
 tr: El grupo ya no responde: abandonas la partida.
 
-fr: Le nom du fichier de l'icône et de l'illustration de collection, sans extension. Toutes les cartes portent celui du dos de carte générique.
-tr: El nombre de archivo del icono y de la ilustración de colección, sin extensión. Todas las cards llevan el del dorso genérico.
+fr: Le nom du fichier de l'icône et de l'illustration de collection, sans extension. Une carte porte celui d'un dos de carte.
+tr: El nombre de archivo del icono y de la ilustración de colección, sin extensión. Una carta lleva el de un dorso de carta.
 
 fr: Le nom ne peut pas être vide.
 tr: El nombre no puede estar vacío.

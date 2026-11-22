@@ -344,6 +344,9 @@ tr: Allows their whispers again.
 fr: Autorise de nouveau tous les chuchotements.
 tr: Allows all whispers again.
 
+fr: Autre ressource
+tr: Other resource
+
 fr: Avant
 tr: Before
 
@@ -605,6 +608,9 @@ tr: Dismount dragon
 fr: Descendre du griffon
 tr: Dismount from gryphon
 
+fr: Dos de carte
+tr: Card back
+
 fr: Du sable jeté devant vous aveugle la horde.
 tr: Sand thrown ahead of you blinds the horde.
 
@@ -614,8 +620,17 @@ tr: Trigger both powers of a Roggle board.
 fr: Fenêtre d'équipement du jeu
 tr: Game equipment window
 
+fr: Générique
+tr: Generic
+
 fr: Hautes performances
 tr: High performance
+
+fr: Jaune
+tr: Yellow
+
+fr: L'icône d'une carte vient de sa ressource : l'installation porte un dos de carte par couleur. Une teinte ne s'y pose pas, elle n'en donnerait pas la couleur.
+tr: A card's icon comes from its resource: the installation has one card back per color. A tint does not apply to it, it would not give that color.
 
 fr: La barre montre au plus colonnes × lignes états. Au-delà, ceux en trop sont écartés — ce sont les DERNIERS du rangement ci-dessous, qui décide donc de ce qu'on perd.\n\nUne seule colonne fait une barre verticale.
 tr: The bar shows at most columns × rows states. Beyond that, the extra ones are dropped — the LAST ones of the sorting below, which therefore decides what you lose.\n\nA single column makes a vertical bar.
@@ -761,8 +776,8 @@ tr: The party has more than four members.
 fr: Le groupe ne répond plus : vous quittez la partie.
 tr: The party is no longer responding: you are leaving the game.
 
-fr: Le nom du fichier de l'icône et de l'illustration de collection, sans extension. Toutes les cartes portent celui du dos de carte générique.
-tr: The file name of the icon and of the collection picture, without extension. All cards carry the generic card back's.
+fr: Le nom du fichier de l'icône et de l'illustration de collection, sans extension. Une carte porte celui d'un dos de carte.
+tr: The file name of the icon and of the collection picture, without extension. A card carries a card back's.
 
 fr: Le nom ne peut pas être vide.
 tr: The name cannot be empty.

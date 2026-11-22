@@ -18,6 +18,7 @@
 using moonclient::ItemInfoDelta;
 using moonclient::ItemInfoDeltaEntry;
 using moonclient::ItemSheetEdit;
+using moonclient::ItemSheetIsCardBack;
 using moonclient::ItemSheetTintRank;
 using moonclient::ItemSheetTintWord;
 using ro::test_support::TempDirectory;
@@ -113,4 +114,15 @@ TEST_CASE("Bons de fiche : le rang de la liste des teintes", "[app][fiche_editee
     CHECK(ItemSheetTintWord(ItemSheetTintRank(word)) == word);
   }
   CHECK(ItemSheetTintWord(999).empty());
+}
+
+TEST_CASE("Bons de fiche : les dos de carte de l'installation", "[app][fiche_editee]") {
+  CHECK(ItemSheetIsCardBack("이름없는카드"));
+  for (const std::string_view color : {"gold", "red", "purple", "blue", "green", "yellow"}) {
+    CHECK(ItemSheetIsCardBack(color));
+  }
+  // Une teinte sans dos de carte à son nom, ou une icône ordinaire.
+  CHECK_FALSE(ItemSheetIsCardBack("pink"));
+  CHECK_FALSE(ItemSheetIsCardBack("빨간포션"));
+  CHECK_FALSE(ItemSheetIsCardBack(""));
 }

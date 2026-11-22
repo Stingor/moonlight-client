@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
 #include "ro/core/printed.h"
@@ -20,6 +21,18 @@ namespace moonclient {
 namespace {
 
 constexpr const char* kNoTintLabel = ro::core::TrText("Aucune");
+// Le type que le serveur donne à une carte.
+constexpr std::string_view kServerCardType = "Card";
+
+// LES DOS DE CARTE DE L'INSTALLATION : le générique, puis une ressource par
+// couleur, chacune son icône et sa collection. Rang pour rang avec leurs
+// libellés.
+constexpr std::array<const char*, 7> kCardBackResources = {
+    "이름없는카드", "gold", "red", "purple", "blue", "green", "yellow"};
+constexpr std::array<const char*, kCardBackResources.size()> kCardBackLabels = {
+    ro::core::TrText("Générique"), ro::core::TrText("Or"),   ro::core::TrText("Rouge"),
+    ro::core::TrText("Violet"),    ro::core::TrText("Bleu"), ro::core::TrText("Vert"),
+    ro::core::TrText("Jaune")};
 // Les noms des deux bons, tels que la notice les dit.
 constexpr const char* kItemInfoDeltaName = "item_info_delta.yml";
 constexpr const char* kItemDbDeltaName = "item_db_delta.yml";
@@ -55,6 +68,11 @@ int ItemSheetTintRank(std::string_view word) {
     }
   }
   return 0;
+}
+
+bool ItemSheetIsCardBack(std::string_view resource) {
+  return std::ranges::any_of(kCardBackResources,
+                             [resource](const char* back) { return resource == back; });
 }
 
 std::string_view ItemSheetTintWord(int rank) {
@@ -306,6 +324,14 @@ void ItemSheetEditorStage::Compose(const ro::ui::ItemSheetEditorState& state,
                                               .tint_rank = ItemSheetTintRank(start_.tint),
                                               .description = start_.description};
   view_.tint_labels = tint_labels_;
+  // UNE CARTE pour le serveur, ou par la ressource qu'elle porte déjà : la base
+  // exportée se lit encore à l'ouverture, ou ne connaît pas l'item.
+  const ro::vfs::ServerItem* const server =
+      context.server_db != nullptr ? context.server_db->FindItem(item_id) : nullptr;
+  view_.card = (server != nullptr && ro::core::AsciiEqualsFolded(server->type, kServerCardType)) ||
+               ItemSheetIsCardBack(start_.resource);
+  view_.card_back_labels = kCardBackLabels;
+  view_.card_back_resources = kCardBackResources;
   view_.pending = pending != nullptr;
   view_.pending_count = delta_->entries().size();
   if (notice_for_ != item_id) {
