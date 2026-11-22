@@ -4695,6 +4695,39 @@ tr: Copiar la identidad de pick
 fr: Copier le nœud de quête
 tr: Copiar el nodo de misión
 
+fr: Copier la balise <NAVI>
+tr: Copiar la etiqueta <NAVI>
+
+fr: Copier la balise <ITEM>
+tr: Copiar la etiqueta <ITEM>
+
+fr: Le lien qui guide jusqu'à ce NPC, à coller dans un texte du jeu : <NAVI>nom<INFO>carte,x,y,2,101,0</INFO></NAVI>.
+tr: El enlace que guía hasta este NPC, para pegar en un texto del juego: <NAVI>nombre<INFO>mapa,x,y,2,101,0</INFO></NAVI>.
+
+fr: Le lien qui guide jusqu'aux apparitions de ce monstre sur la carte, à coller dans un texte du jeu : <NAVI>nom<INFO>carte,x,y,3,101,1,classe</INFO></NAVI>.
+tr: El enlace que guía hasta las apariciones de este monstruo en el mapa, para pegar en un texto del juego: <NAVI>nombre<INFO>mapa,x,y,3,101,1,clase</INFO></NAVI>.
+
+fr: Le lien de cet item, à coller dans un texte du jeu : <ITEM>[nom]<INFO>id</INFO></ITEM>.
+tr: El enlace de este item, para pegar en un texto del juego: <ITEM>[nombre]<INFO>id</INFO></ITEM>.
+
+fr: Poser sur « %s »
+tr: Poner en « %s »
+
+fr: Poser sur la quête choisie
+tr: Poner en la misión elegida
+
+fr: Ce NPC devient celui de la quête choisie dans le journal : le delta savedata\\quest_npc_delta.yml le retient, et le journal le montre aussitôt. scripts/yaml_tables/apply_quest_npc_delta.py le fusionne dans quests.yml.
+tr: Este NPC pasa a ser el de la misión elegida en el diario: el delta savedata\\quest_npc_delta.yml lo guarda, y el diario lo muestra enseguida. scripts/yaml_tables/apply_quest_npc_delta.py lo fusiona en quests.yml.
+
+fr: Choisissez d'abord une quête dans le journal des quêtes.
+tr: Elige primero una misión en el diario de misiones.
+
+fr: Quête « %s » : NPC posé (%s, %d, %d), dans savedata\\quest_npc_delta.yml.
+tr: Misión « %s »: NPC puesto (%s, %d, %d), en savedata\\quest_npc_delta.yml.
+
+fr: Quête « %s » : le delta des NPC n'a pas pu s'écrire.
+tr: Misión « %s »: el delta de los NPC no pudo escribirse.
+
 fr: Le bloc « npc: » de quests.yml pour ce NPC — sprite, carte, case —, prêt à coller sous une quête.
 tr: El bloque « npc: » de quests.yml para este NPC — sprite, mapa, celda —, listo para pegar bajo una misión.
 

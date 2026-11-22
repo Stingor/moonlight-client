@@ -4695,6 +4695,39 @@ tr: Copy the pick identity
 fr: Copier le nœud de quête
 tr: Copy the quest node
 
+fr: Copier la balise <NAVI>
+tr: Copy the <NAVI> tag
+
+fr: Copier la balise <ITEM>
+tr: Copy the <ITEM> tag
+
+fr: Le lien qui guide jusqu'à ce NPC, à coller dans un texte du jeu : <NAVI>nom<INFO>carte,x,y,2,101,0</INFO></NAVI>.
+tr: The link that guides to this NPC, to paste into a game text: <NAVI>name<INFO>map,x,y,2,101,0</INFO></NAVI>.
+
+fr: Le lien qui guide jusqu'aux apparitions de ce monstre sur la carte, à coller dans un texte du jeu : <NAVI>nom<INFO>carte,x,y,3,101,1,classe</INFO></NAVI>.
+tr: The link that guides to this monster's spawns on the map, to paste into a game text: <NAVI>name<INFO>map,x,y,3,101,1,class</INFO></NAVI>.
+
+fr: Le lien de cet item, à coller dans un texte du jeu : <ITEM>[nom]<INFO>id</INFO></ITEM>.
+tr: The link of this item, to paste into a game text: <ITEM>[name]<INFO>id</INFO></ITEM>.
+
+fr: Poser sur « %s »
+tr: Set on « %s »
+
+fr: Poser sur la quête choisie
+tr: Set on the chosen quest
+
+fr: Ce NPC devient celui de la quête choisie dans le journal : le delta savedata\\quest_npc_delta.yml le retient, et le journal le montre aussitôt. scripts/yaml_tables/apply_quest_npc_delta.py le fusionne dans quests.yml.
+tr: This NPC becomes the one of the quest chosen in the journal: the delta savedata\\quest_npc_delta.yml keeps it, and the journal shows it at once. scripts/yaml_tables/apply_quest_npc_delta.py merges it into quests.yml.
+
+fr: Choisissez d'abord une quête dans le journal des quêtes.
+tr: First choose a quest in the quest journal.
+
+fr: Quête « %s » : NPC posé (%s, %d, %d), dans savedata\\quest_npc_delta.yml.
+tr: Quest « %s »: NPC set (%s, %d, %d), in savedata\\quest_npc_delta.yml.
+
+fr: Quête « %s » : le delta des NPC n'a pas pu s'écrire.
+tr: Quest « %s »: the NPC delta could not be written.
+
 fr: Le bloc « npc: » de quests.yml pour ce NPC — sprite, carte, case —, prêt à coller sous une quête.
 tr: The « npc: » block of quests.yml for this NPC — sprite, map, cell —, ready to paste under a quest.
 

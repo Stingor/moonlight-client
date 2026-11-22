@@ -59,6 +59,7 @@ void QuestStage::StartSession() {
   log_.Clear();
   memory_ = QuestMemory{};
   LoadQuestMemory(client_root_, memory_);
+  posed_ = LoadQuestNpcDelta(client_root_);
   character_.clear();
   arrived_early_.clear();
   toggle_asked_ = false;
@@ -241,6 +242,38 @@ std::string QuestStage::DepartureLine(std::uint32_t quest_id,
 std::string QuestStage::CatalogTitle(std::uint32_t quest_id) const {
   const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(quest_id) : nullptr;
   return info != nullptr ? info->title : std::string();
+}
+
+std::optional<QuestNpc> QuestStage::NpcOf(std::uint32_t quest_id, const QuestInfo* info) const {
+  const auto posed = std::ranges::find(posed_, quest_id, &QuestNpcPose::quest_id);
+  if (posed != posed_.end()) {
+    return QuestNpc{.sprite = posed->place.sprite,
+                    .map_name = posed->place.map_name,
+                    .cell_x = posed->place.cell_x,
+                    .cell_y = posed->place.cell_y};
+  }
+  return info != nullptr ? info->npc : std::nullopt;
+}
+
+QuestStage::ChosenQuest QuestStage::Chosen(const QuestWindows& windows) const {
+  const std::uint32_t quest_id = windows.window.selected;
+  if (quest_id == 0) {
+    return {};
+  }
+  return ChosenQuest{.quest_id = quest_id, .title = TitleOf(quest_id)};
+}
+
+bool QuestStage::PoseNpc(std::uint32_t quest_id, const QuestNpcPlace& place) {
+  // ⚠ RELU AVANT D'ÉCRIRE : un autre client, sur la même installation, a pu
+  // poser les siens depuis.
+  std::vector<QuestNpcPose> poses = LoadQuestNpcDelta(client_root_);
+  PutQuestNpcPose(poses,
+                  QuestNpcPose{.quest_id = quest_id, .title = TitleOf(quest_id), .place = place});
+  if (!SaveQuestNpcDelta(client_root_, poses)) {
+    return false;
+  }
+  posed_ = std::move(poses);
+  return true;
 }
 
 std::string QuestStage::TitleOf(std::uint32_t quest_id) const {
@@ -468,11 +501,9 @@ void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanel
   }
   if (asked.guide.has_value() && asked.guide->kind == ro::ui::TrackerKind::kQuest) {
     const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(asked.guide->key) : nullptr;
-    if (info != nullptr && info->npc.has_value()) {
-      guide_ = ro::ui::RichPlace{.map = info->npc->map_name,
-                                 .x = info->npc->cell_x,
-                                 .y = info->npc->cell_y,
-                                 .open_window = false};
+    if (const std::optional<QuestNpc> npc = NpcOf(asked.guide->key, info); npc.has_value()) {
+      guide_ = ro::ui::RichPlace{
+          .map = npc->map_name, .x = npc->cell_x, .y = npc->cell_y, .open_window = false};
     }
   }
   if (asked.untrack.has_value() && asked.untrack->kind == ro::ui::TrackerKind::kQuest) {

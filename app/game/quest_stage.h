@@ -33,6 +33,7 @@
 #include "game/trade_items.h"
 #include "quest/quest_catalog.h"
 #include "quest/quest_memory.h"
+#include "quest/quest_npc_delta.h"
 #include "quest/recommended_catalog.h"
 #include "quest/tracker_memory.h"
 
@@ -124,6 +125,17 @@ class QuestStage {
 
   [[nodiscard]] const ro::sim::QuestLog& log() const noexcept { return log_; }
 
+  // LA QUÊTE CHOISIE DANS LE JOURNAL, pour « Poser sur la quête choisie » :
+  // zéro quand aucune ne l'est.
+  struct ChosenQuest {
+    std::uint32_t quest_id = 0;
+    std::string title;
+  };
+  [[nodiscard]] ChosenQuest Chosen(const QuestWindows& windows) const;
+  // LE STAFF POSE CE PNJ SUR LA QUÊTE : le delta du disque le retient, et le
+  // journal le montre aussitôt. Faux si l'écriture a échoué.
+  bool PoseNpc(std::uint32_t quest_id, const QuestNpcPlace& place);
+
  private:
   void Restore(QuestWindows& windows, const ro::sim::World& world, std::int64_t now_unix_s);
   void Remember(const QuestWindows& windows);
@@ -153,6 +165,8 @@ class QuestStage {
   // Le titre que le catalogue donne, VIDE s'il n'en donne pas : les lignes du
   // client d'origine n'ont pas de nom de repli.
   [[nodiscard]] std::string CatalogTitle(std::uint32_t quest_id) const;
+  // Le PNJ de la quête : celui que le staff a posé, sinon celui du catalogue.
+  [[nodiscard]] std::optional<QuestNpc> NpcOf(std::uint32_t quest_id, const QuestInfo* info) const;
   void LoadArt();
   [[nodiscard]] ro::ui::SkinImage ImageAt(std::string_view leaf) const;
   [[nodiscard]] ro::ui::SkinImage IconOf(std::string_view icon_key) const;
@@ -182,6 +196,8 @@ class QuestStage {
   ro::sim::QuestLog log_;
   std::filesystem::path client_root_;
   QuestMemory memory_;
+  // Les PNJ posés par le staff, relus du delta à chaque partie.
+  std::vector<QuestNpcPose> posed_;
   // Le personnage dont la mémoire s'est posée ; vide tant qu'on ne le sait pas.
   std::string character_;
   // Les quêtes reçues avant que le personnage soit connu : leur arrivée se

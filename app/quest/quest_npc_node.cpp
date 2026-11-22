@@ -8,6 +8,20 @@
 #include "ro/sim/world.h"
 
 namespace moonclient {
+namespace {
+
+// Les champs de la charge d'un lieu (voir `ro/ui/rich_text.h`) : la cible —
+// le PNJ de la case, ou les apparitions d'une classe de monstre —, le trajet
+// permis, et l'ouverture de la fenêtre de navigation.
+constexpr int kNpcTarget = 2;
+constexpr int kMonsterTarget = 3;
+constexpr int kTransportRoute = 101;
+constexpr int kNoWindow = 0;
+constexpr int kOpenWindow = 1;
+// Le dièse ouvre la partie cachée d'un nom de PNJ.
+constexpr char kHiddenNameMark = '#';
+
+}  // namespace
 
 std::string QuestNpcSprite(const std::unordered_map<std::uint32_t, std::string>& class_sprites,
                            std::uint32_t job) {
@@ -23,18 +37,42 @@ std::string QuestNpcNode(const QuestNpcPlace& place) {
                      place.sprite, place.map_name, place.cell_x, place.cell_y);
 }
 
-std::string QuestNpcNodeOf(const ro::sim::World& world, std::uint32_t actor_id,
-                           const std::optional<ro::render::ActorWardrobe>& wardrobe) {
+std::optional<QuestNpcPlace> QuestNpcPlaceOf(
+    const ro::sim::World& world, std::uint32_t actor_id,
+    const std::optional<ro::render::ActorWardrobe>& wardrobe) {
   const ro::sim::Actor* const actor = world.Find(actor_id);
   if (actor == nullptr) {
-    return {};
+    return std::nullopt;
   }
   const std::unordered_map<std::uint32_t, std::string> none;
   const auto& classes = wardrobe.has_value() ? wardrobe->catalog().tables.class_sprites : none;
-  return QuestNpcNode(QuestNpcPlace{.sprite = QuestNpcSprite(classes, actor->look.job),
-                                    .map_name = world.map_name(),
-                                    .cell_x = actor->position.x,
-                                    .cell_y = actor->position.y});
+  return QuestNpcPlace{.sprite = QuestNpcSprite(classes, actor->look.job),
+                       .map_name = world.map_name(),
+                       .cell_x = actor->position.x,
+                       .cell_y = actor->position.y};
+}
+
+std::string QuestNpcNodeOf(const ro::sim::World& world, std::uint32_t actor_id,
+                           const std::optional<ro::render::ActorWardrobe>& wardrobe) {
+  const std::optional<QuestNpcPlace> place = QuestNpcPlaceOf(world, actor_id, wardrobe);
+  return place.has_value() ? QuestNpcNode(*place) : std::string();
+}
+
+std::string NpcNaviTag(std::string_view npc_name, std::string_view map_name, int cell_x,
+                       int cell_y) {
+  const std::string_view shown = npc_name.substr(0, npc_name.find(kHiddenNameMark));
+  return std::format("<NAVI>{}<INFO>{},{},{},{},{},{}</INFO></NAVI>", shown, map_name, cell_x,
+                     cell_y, kNpcTarget, kTransportRoute, kNoWindow);
+}
+
+std::string MonsterNaviTag(std::string_view monster_name, std::string_view map_name, int cell_x,
+                           int cell_y, std::uint32_t monster_class) {
+  return std::format("<NAVI>{}<INFO>{},{},{},{},{},{},{}</INFO></NAVI>", monster_name, map_name,
+                     cell_x, cell_y, kMonsterTarget, kTransportRoute, kOpenWindow, monster_class);
+}
+
+std::string ItemTag(std::string_view item_name, std::uint32_t item_id) {
+  return std::format("<ITEM>[{}]<INFO>{}</INFO></ITEM>", item_name, item_id);
 }
 
 }  // namespace moonclient

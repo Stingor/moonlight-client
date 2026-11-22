@@ -137,15 +137,18 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
       into.icon_label = icon->label;
     }
     into.description = description_lists_.emplace_back(LinesOf(info->description));
-    if (info->npc.has_value()) {
-      into.npc = ro::ui::QuestNpcView{
-          .label = texts_.emplace_back(
-              BracesFilled("{} ({}, {})", {info->npc->map_name, std::to_string(info->npc->cell_x),
-                                           std::to_string(info->npc->cell_y)})),
-          .map_name = info->npc->map_name,
-          .cell_x = info->npc->cell_x,
-          .cell_y = info->npc->cell_y};
-    }
+  }
+  // UN PNJ POSÉ PAR LE STAFF PRIME sur celui du catalogue, même pour une quête
+  // que le catalogue ne connaît pas.
+  if (const std::optional<QuestNpc> npc = NpcOf(quest_id, info); npc.has_value()) {
+    into.npc = ro::ui::QuestNpcView{.label = texts_.emplace_back(BracesFilled(
+                                        "{} ({}, {})", {npc->map_name, std::to_string(npc->cell_x),
+                                                        std::to_string(npc->cell_y)})),
+                                    .map_name = texts_.emplace_back(npc->map_name),
+                                    .cell_x = npc->cell_x,
+                                    .cell_y = npc->cell_y};
+  }
+  if (info != nullptr) {
     if (info->reward_base_exp > 0) {
       into.reward_base_exp = texts_.emplace_back(Grouped(info->reward_base_exp));
     }
@@ -478,7 +481,7 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
         .completed = ObjectivesMet(*quest),
         .flash = flash,
         .lines = lines,
-        .can_guide = info != nullptr && info->npc.has_value()});
+        .can_guide = NpcOf(quest->quest_id, info).has_value()});
   }
   tracker_total_ = tracked.size();
   if (tracked.size() > tracker_entries_.size()) {

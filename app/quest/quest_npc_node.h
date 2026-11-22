@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 #include "ro/render/actor_wardrobe.h"
@@ -33,10 +34,35 @@ struct QuestNpcPlace {
 // Le nœud, fin de ligne comprise.
 [[nodiscard]] std::string QuestNpcNode(const QuestNpcPlace& place);
 
-// LE NŒUD DU PNJ `actor_id` de la carte courante : sa classe nommée par la
-// garde-robe, sa case telle que le monde la tient. Vide si l'acteur n'est plus
-// là ; sans garde-robe, la classe s'écrit par son numéro.
+// LE PNJ `actor_id` de la carte courante : sa classe nommée par la garde-robe,
+// sa case telle que le monde la tient. Rien si l'acteur n'est plus là ; sans
+// garde-robe, la classe s'écrit par son numéro.
+[[nodiscard]] std::optional<QuestNpcPlace> QuestNpcPlaceOf(
+    const ro::sim::World& world, std::uint32_t actor_id,
+    const std::optional<ro::render::ActorWardrobe>& wardrobe);
+
+// Son nœud ; vide si l'acteur n'est plus là.
 [[nodiscard]] std::string QuestNpcNodeOf(const ro::sim::World& world, std::uint32_t actor_id,
                                          const std::optional<ro::render::ActorWardrobe>& wardrobe);
+
+// ── LES BALISES À COLLER DANS UN TEXTE DU JEU ─────────────────────────────
+//
+// Celles que lisent les descriptions (voir `ro/ui/rich_text.h`) : le lien qui
+// guide jusqu'à un PNJ, celui qui guide jusqu'aux apparitions d'un monstre sur
+// sa carte, et celui d'un objet. Le trajet `101` permet les services de
+// transport et l'aéroport, pas les parchemins.
+
+// `<NAVI>nom<INFO>carte,x,y,2,101,0</INFO></NAVI>`. Le nom est la partie
+// visible : un dièse ouvre la partie cachée d'un nom de PNJ.
+[[nodiscard]] std::string NpcNaviTag(std::string_view npc_name, std::string_view map_name,
+                                     int cell_x, int cell_y);
+
+// `<NAVI>nom<INFO>carte,x,y,3,101,1,classe</INFO></NAVI>` : la classe de
+// sprite du monstre, celle que la navigation reconnaît.
+[[nodiscard]] std::string MonsterNaviTag(std::string_view monster_name, std::string_view map_name,
+                                         int cell_x, int cell_y, std::uint32_t monster_class);
+
+// `<ITEM>[nom]<INFO>id</INFO></ITEM>`.
+[[nodiscard]] std::string ItemTag(std::string_view item_name, std::uint32_t item_id);
 
 }  // namespace moonclient

@@ -36,6 +36,7 @@
 #include "game/mail_stage.h"
 #include "game/mercenary_stage.h"
 #include "game/pet_stage.h"
+#include "game/quest_authoring.h"
 #include "game/staff_roster_round.h"
 #include "game/staff_window_rounds.h"
 #include "game/trade_stages.h"
@@ -44,7 +45,6 @@
 #include "game/whisper_stage.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "options/context_menu_options.h"
-#include "quest/quest_npc_node.h"
 #include "world/blocked_npcs.h"
 #include "world/chat_block_log.h"
 #include "world/click_action.h"
@@ -52,6 +52,7 @@
 #include "world/follow_action.h"
 #include "world/overlay_view.h"
 #include "world/player_report.h"
+#include "world/staff_verb_actions.h"
 
 namespace moonclient {
 namespace {
@@ -68,31 +69,6 @@ constexpr std::size_t kLineBytes = 256;
 // La saisie des minutes d'un point de manière ne doit pas promettre plus que le
 // fil n'en laisse partir.
 static_assert(ro::ui::kMannerMinutesMost == ro::net::kMannerPointsMostMinutes);
-
-[[nodiscard]] ro::net::PlayerAdminAction PlayerAdminOf(EntityVerb verb) {
-  switch (verb) {
-    case EntityVerb::kComeHere:
-      return ro::net::PlayerAdminAction::kComeHere;
-    case EntityVerb::kSitStand:
-      return ro::net::PlayerAdminAction::kSitStand;
-    case EntityVerb::kEventPoints:
-      return ro::net::PlayerAdminAction::kEventPoints;
-    case EntityVerb::kMute:
-      return ro::net::PlayerAdminAction::kMute;
-    case EntityVerb::kUnmute:
-      return ro::net::PlayerAdminAction::kUnmute;
-    case EntityVerb::kNuke:
-      return ro::net::PlayerAdminAction::kNuke;
-    case EntityVerb::kJail:
-      return ro::net::PlayerAdminAction::kJailToggle;
-    case EntityVerb::kClientInfo:
-      return ro::net::PlayerAdminAction::kClientInfo;
-    case EntityVerb::kBlockAccount:
-    default:
-      break;
-  }
-  return ro::net::PlayerAdminAction::kBlock;
-}
 
 // LES CASES DU SOUS-MENU D'UN COMPAGNON, recochées d'après sa ligne : l'état
 // vrai est celui du profil, pas celui de la case qu'on vient de cliquer.
@@ -123,18 +99,6 @@ void RefreshTacticChecks(ro::ui::EntityMenuView& view, ro::sim::AiCompanion comp
   return {.pet_id = pieces.pet->own_pet_id(),
           .homunculus_id = pieces.homunculus->own_homunculus_id(),
           .mercenary_id = pieces.mercenary->own_mercenary_id()};
-}
-
-[[nodiscard]] ro::net::NpcAdminAction NpcAdminOf(EntityVerb verb) {
-  switch (verb) {
-    case EntityVerb::kNpcMoveHere:
-      return ro::net::NpcAdminAction::kMoveToMe;
-    case EntityVerb::kNpcUnload:
-      return ro::net::NpcAdminAction::kUnload;
-    default:
-      break;
-  }
-  return ro::net::NpcAdminAction::kReloadFile;
 }
 
 }  // namespace
@@ -429,6 +393,9 @@ void Game::OpenEntityMenu(const ro::sim::Actor& actor, EntityFamily family, std:
   const ro::ui::SessionRights rights = Rights();
   facts.staff = rights.staff_tools;
   facts.admin = rights.staff_tools && world_.group_level() >= kAdminMinGroupLevel;
+  if (facts.staff) {
+    NoteChosenQuest(facts, *pieces_.quests, *windows_.quests);
+  }
 
   ro::ui::EntityMenuView built = BuildEntityMenu(facts, page.settings());
   if (built.items.empty()) {
@@ -623,7 +590,14 @@ void Game::PlayEntityVerb(EntityVerb verb, std::uint32_t id, int points, std::ui
       SDL_SetClipboardText(std::to_string(id).c_str());
       return;
     case EntityVerb::kCopyQuestNpcNode:
-      SDL_SetClipboardText(QuestNpcNodeOf(world_, id, *pieces_.wardrobe).c_str());
+    case EntityVerb::kCopyNaviTag:
+    case EntityVerb::kCopyItemTag:
+    case EntityVerb::kPoseQuestNpc:
+      PlayQuestAuthoring(
+          verb, menu_target_,
+          QuestAuthoringReach{
+              .world = world_, .wardrobe = *pieces_.wardrobe, .quests = *pieces_.quests},
+          now_ms);
       return;
     case EntityVerb::kCopyPickIdentity: {
       // Pour un objet au sol, ce qui l'identifie est l'objet, pas sa classe.

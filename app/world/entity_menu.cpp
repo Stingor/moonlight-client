@@ -7,6 +7,7 @@
 #include "ro/core/i18n.h"
 
 #include "chat/chat_navi_search_link.h"
+#include "world/quest_authoring_menu.h"
 
 namespace moonclient {
 namespace {
@@ -464,10 +465,11 @@ void AddStaff(Composer& menu, const EntityMenuFacts& facts) {
                                                                 : Tr("Copier le GID");
   menu.Add(copy_id, EntityVerb::kCopyId);
   menu.Add(Tr("Copier l'identité de pick"), EntityVerb::kCopyPickIdentity);
-  if (facts.family == EntityFamily::kNpc) {
-    menu.Add(Tr("Copier le nœud de quête"), EntityVerb::kCopyQuestNpcNode,
-             Tr("Le bloc « npc: » de quests.yml pour ce NPC — sprite, carte, case —, prêt à "
-                "coller sous une quête."));
+  for (const QuestAuthoringLine& line : QuestAuthoringLines(facts)) {
+    EntityMenuItem& item = menu.Add(line.label.c_str(), line.verb, line.tip);
+    if (line.refusal != nullptr) {
+      Composer::Disable(item, line.refusal);
+    }
   }
 
   if (facts.family == EntityFamily::kPlayer) {
