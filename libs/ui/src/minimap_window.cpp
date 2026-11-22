@@ -62,19 +62,20 @@ constexpr float kPercent = 100.0F;
 constexpr const char* kMemoPopupId = "##mm_memo_popup";
 constexpr const char* kSettingsPopupId = "##mm_cfg_popup";
 
-// LES COULEURS D'UN CORPS DE FENÊTRE DU JEU, pour les deux menus.
+// LES COULEURS DES MENUS DE L'HABILLAGE DU JOUEUR, pour les deux menus — sous-menu
+// des réglages compris —, sombres ou claires comme il les a réglées.
 //
 // 🔴 SANS ELLES, un bouton habillé peint son libellé avec le texte ambiant —
 // clair — sur son art clair : illisible. Posées AVANT `BeginPopup` et retirées
 // qu'il s'ouvre ou non, sinon la pile de styles se déséquilibre les images où
 // il est fermé.
 constexpr int kPopupColorCount = 5;
-void PushPopupColors() {
-  ImGui::PushStyleColor(ImGuiCol_PopupBg, kSkinBodyColor);
-  ImGui::PushStyleColor(ImGuiCol_Border, kSkinBorderColor);
-  ImGui::PushStyleColor(ImGuiCol_Text, kSkinTextColor);
-  ImGui::PushStyleColor(ImGuiCol_TextDisabled, kSkinFaintTextColor);
-  ImGui::PushStyleColor(ImGuiCol_FrameBg, kSkinInputColor);
+void PushPopupColors(const SkinLook& look) {
+  ImGui::PushStyleColor(ImGuiCol_PopupBg, look.popup);
+  ImGui::PushStyleColor(ImGuiCol_Border, look.border);
+  ImGui::PushStyleColor(ImGuiCol_Text, look.text);
+  ImGui::PushStyleColor(ImGuiCol_TextDisabled, look.faint_text);
+  ImGui::PushStyleColor(ImGuiCol_FrameBg, look.input);
 }
 void PopPopupColors() { ImGui::PopStyleColor(kPopupColorCount); }
 
@@ -211,7 +212,7 @@ void DrawSettingsButton(const MinimapView& view, ImVec2 origin) {
 // Le menu du clic droit : poser un marqueur, et la liste de ceux de la carte.
 bool DrawMemoPopup(MinimapWindowState& state, const MinimapView& view, const SkinArt& art,
                    MinimapAnswer& answer) {
-  PushPopupColors();
+  PushPopupColors(art.look());
   const bool open = BeginSkinPopup(kMemoPopupId);
   if (open) {
     ImGui::Text(core::Tr("Marqueur en %d, %d"), state.memo_cell.x, state.memo_cell.y);
@@ -275,7 +276,7 @@ bool DrawMemoPopup(MinimapWindowState& state, const MinimapView& view, const Ski
 // Le menu du bouton : les deux autres écrans de carte, puis les réglages.
 bool DrawSettingsPopup(MinimapSettings& settings, MinimapWindowState& state, const SkinArt& art,
                        MinimapAnswer& answer) {
-  PushPopupColors();
+  PushPopupColors(art.look());
   const bool open = BeginSkinPopup(kSettingsPopupId);
   if (open) {
     if (ImGui::MenuItem(core::Tr("Carte du monde"))) {
@@ -342,6 +343,9 @@ void DrawCaption(const MinimapSettings& settings, const MinimapView& view, bool 
 MinimapAnswer DrawMinimapWindow(MinimapSettings& settings, MinimapWindowState& state,
                                 const MinimapView& view, const SkinArt& art) {
   MinimapAnswer answer;
+  // UN HUD, PAS UNE FENÊTRE HABILLÉE : son fond reste le sien, mais ses menus et
+  // ses bulles suivent le thème du joueur, sombre compris.
+  const LentSkinArt popups_dressed(art);
   const ImGuiStyle& style = ImGui::GetStyle();
   const ImGuiIO& io = ImGui::GetIO();
 
