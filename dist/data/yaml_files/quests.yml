@@ -31047,56 +31047,71 @@ quests:
     summary: Find people in the shimmering Guyanggung
     description: There is one more place that the girl told me. Let's find the traces of Professor Erpen at the shattered Guyanggung Palace.
   16101:
-    title: Kiel Hyre Academy
-    description: Bring the bottle of Culinary Wine to Lecollane in the Kiel Hyre Academy south east of here.
+    title: Emergency food procurement 1
+    summary: Ominous Permeter, Ominous Solider
+    description: Archeologist Leiphen is starving. Defeat 10 Ominous Permeter and 10 Ominous Solider, and bring him 10 <ITEM>[Rotten Meat]<INFO>7564</INFO></ITEM>.
   16102:
-    title: Kiel Hyre Academy
-    description: Elly might need some help. Talk with her.
+    title: Emergency food procurement 2
+    summary: Ominous Freezer, Ominous Heater
+    description: Archeologist Leiphen is starving. Defeat 10 Ominous Freezer and 10 Ominous Heater, and bring him 10 <ITEM>[Rotten Meat]<INFO>7564</INFO></ITEM>.
   16103:
-    title: Kiel Hyre Academy
-    description: Find the ingredients for Elly's cookies. You can get Wine from a pub in Juno, Cacaos from Yoyos, and flour and eggs from the Toast Stand in Juno.
+    title: The Secret of Strangers
+    summary: Fragile Woman
+    description: Archeologist Leiphen wants to study the strangers of the island. Take him to the nearest one, the hungry woman.
   16104:
-    title: Kiel Hyre Academy
-    description: Go to the Windmill Owner in the Lighthalzen slums to get flour and eggs for Cezu.
+    title: A long-forgotten story
+    summary: Girl
+    description: Go back to the girl with Archeologist Leiphen and listen to her story.
   16105:
-    title: Kiel Hyre Academy
-    description: Bring the Delivery Package back to Cezu in Juno.
+    title: A short break, and a promise
+    description: Narin needs to be alone for a while. Come back to see her after the daily reset.
+    cooldown: true
   16106:
-    title: Kiel Hyre Academy
-    description: Bring the Delivery Package to Elly at the Kiel Hyre Academy.
+    title: A memory that should not be forgotten 1
+    summary: Archeologist Leiphen
+    description: Narin wants you to leave with Archeologist Leiphen. Find him so that she can remember.
   16107:
-    title: Kiel Hyre Academy
-    description: Wait for Elly to finish baking the cookies.
+    title: A memory that should not be forgotten 2
+    summary: Narin
+    description: Go back to Narin together with Archeologist Leiphen.
   16108:
-    title: Kiel Hyre Academy
-    description: Bring the Well-baked cookies to Elly's Grandfather at Kiel Hyre's cottage one map north of the Academy.
+    title: A memory that should not be forgotten - Cooldown
+    description: Narin will be waiting for you tomorrow. Come back after the daily reset.
+    cooldown: true
   16109:
-    title: Kiel Hyre Academy
-    description: Go back to Elly and tell her that her Grandfather is not at the cottage.
+    title: Vain Desire
+    summary: Ominous Assulter
+    description: The Susceptible Soldier wants revenge. Defeat 10 Ominous Assulter and bring him 5 <ITEM>[Shabby Metal Chip]<INFO>25316</INFO></ITEM>.
   16110:
-    title: Kiel Hyre Academy
-    description: Go back to Kiel Hyre's cottage again. Elly gave you a Cottage Key that should allow you to get through a side door.
+    title: Vain Desire - Cooldown
+    description: The Susceptible Soldier is satisfied for now. Come back after the daily reset.
+    cooldown: true
   16111:
-    title: Kiel Hyre Academy
-    description: You find a folded note that says "6 Forward, 3 Left, 3 Forward, 4 Left".
+    title: Endless Hunger 1
+    summary: Ominous Permeter, Ominous Solider
+    description: The Fragile Woman will die if she cannot eat. Defeat 10 Ominous Permeter and 10 Ominous Solider, and bring her 10 <ITEM>[Rotten Meat]<INFO>7564</INFO></ITEM>.
   16112:
-    title: Kiel Hyre Academy
-    description: You found a letter address to Elly. You had better bring it back to her.
+    title: Endless Hunger 2
+    summary: Ominous Freezer, Ominous Heater
+    description: The Fragile Woman will die if she cannot eat. Defeat 10 Ominous Freezer and 10 Ominous Heater, and bring her 10 <ITEM>[Rotten Meat]<INFO>7564</INFO></ITEM>.
   16113:
-    title: Kiel Hyre Academy
-    description: Continue your conversation with Elly.
+    title: Endless Hunger - Cooldown
+    description: The Fragile Woman has eaten enough for now. Come back after the daily reset.
+    cooldown: true
   16114:
-    title: Kiel Hyre Academy
-    description: Search the cottage's study for signs that Elly's grandfather may have left for her. Go to the dormitory behind the Kiel Hyre Academy when you find something in the cottage.
+    title: Talk with Aylvar
+    description: You talked with Knight Aylvar in Alberta.
   16115:
-    title: Kiel Hyre Academy
-    description: You found a blank piece of paper with the Kiel Hyre Foundation Seal on it. It's strange that there would be a seal on a blank paper...
+    title: Talk with girl
+    description: You talked with the girl near the portal.
   16116:
-    title: Kiel Hyre Academy
-    description: You have found a strange poem by using the blue ink on the blank paper written by the ^0000fflittle lost devil^000000. What could it possibly mean?
+    title: Continuous story
+    summary: Narin
+    description: The girl will talk to you again after a while. Go back to see her.
   16117:
-    title: Mysterious World Map
-    description: Find something to help loosen the map from the wall.
+    title: Continuous story 2
+    summary: Narin
+    description: Narin wants to be left alone for a moment. Come back to her with Archeologist Leiphen.
   16118:
     title: Hidden poem
     description: You found a piece of paper behind the map with a poem on it. There may be other clues hidden around here too.
@@ -38946,6 +38961,7 @@ quests:
     icon: dq
     summary: Sweety is being repaired
     description: Sweety is being repaired. You can challenge him again after the daily reset.
+    cooldown: true
   18024:
     title: Core collection
   18025:
