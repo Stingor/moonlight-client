@@ -201,6 +201,12 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
       outcome = companion;
     }
   }
+  // LA CAPTURE OUVERTE PREND LA PLACE de toute visée armée : le clic suivant
+  // est le sien.
+  if (pieces_.pet->TakeCaptureOpened()) {
+    grimoire_.Disarm();
+    pieces_.companion_ai->Disarm();
+  }
   pieces_.companion_ai->ObserveFrame(received, pieces_.homunculus, pieces_.mercenary, now_ms);
   // ET LA BOUTIQUE DE VOTE, avec la carte des items à effet de chapeau. ⚠
   // ELLE LIT AUSSI LES CHANGEMENTS DE CARTE, que le monde vient d'appliquer :

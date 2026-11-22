@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "ro/core/i18n.h"
 #include "ro/render/overlay_renderer.h"
 #include "ro/render/pvp_hud.h"
 #include "ro/render/screen_overlay.h"
@@ -332,17 +333,20 @@ HoveredActor DrawScreenOverlays(const ScreenOverlays& what, float aspect_ratio, 
   }
 
   if (font != nullptr) {
-    // L'ÉTIQUETTE DE CE QUI EST ARMÉ : la compétence qui attend sa cible. Le
-    // RANG, lui, se lit au CURSEUR — c'est là que le client le met, et c'est le
-    // seul endroit où la molette se voit agir. Voir `DrawnArmedLevel`.
+    // L'ÉTIQUETTE DE CE QUI EST ARMÉ : la compétence qui attend sa cible, ou la
+    // capture d'un pet. Le RANG, lui, se lit au CURSEUR — c'est là que le client
+    // le met, et c'est le seul endroit où la molette se voit agir. Voir
+    // `DrawnArmedLevel`.
     const ro::sim::KnownSkill* armed = what.book->armed();
-    if (armed != nullptr && what.armed_skill.banner_shown) {
+    if ((armed != nullptr || what.capture_armed) && what.armed_skill.banner_shown) {
       const ro::sim::SkillTree* skills =
           pieces.skill_tree->has_value() ? &**pieces.skill_tree : nullptr;
       // ⚠ NOMMÉ, et non composé dans l'appel : la vue que prend le composeur
       // désigne cette chaîne, et elle doit lui survivre.
       const std::string banner =
-          ArmedBannerText(skills, armed->id, armed->level, what.armed_skill.banner_level);
+          armed != nullptr
+              ? ArmedBannerText(skills, armed->id, armed->level, what.armed_skill.banner_level)
+              : std::string(ro::core::Tr("Capturer un monstre"));
       PaintGameHud(
           what,
           ro::render::ComposeCenteredLabel(

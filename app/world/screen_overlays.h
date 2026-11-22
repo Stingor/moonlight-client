@@ -72,6 +72,9 @@ struct ScreenOverlays {
   // barres : c'est un réglage, il vit dans les options. Le rang au curseur, lui,
   // ne se peint pas ici — il part avec le curseur, tout en dernier.
   ro::render::ArmedSkillLook armed_skill;
+  // Une capture de pet attend son monstre : son étiquette se peint comme celle
+  // d'un sort en main, quand aucun ne l'est.
+  bool capture_armed = false;
   // OÙ DÉPOSER LES ZONES CLIQUABLES que l'établi du staff montre, ou nul
   // quand il ne les montre pas. Récoltées ici, peintes par l'étage d'interface.
   ro::ui::PickBoxesView* pick_boxes_on_screen = nullptr;

@@ -71,6 +71,7 @@ class MemorialStage;
 class MailStage;
 class ChatRoomStage;
 class CompanionAiStage;
+class PetStage;
 class MvpTrackerStage;
 class TradeStages;
 
@@ -130,6 +131,8 @@ struct EventRouting {
   // L'IA DES DEUX COMPAGNONS : leurs ordres à la souris, leur attente au
   // clavier, et le skill de compagnon qui attend sa cible.
   CompanionAiStage* companion_ai = nullptr;
+  // Le pet : la capture ouverte prend le clic gauche, et le droit y renonce.
+  PetStage* pet_stage = nullptr;
   // La fiche du pet, dont la touche demande la bascule.
   ro::ui::PetWindowState* pet = nullptr;
   ro::ui::InventoryWindowState* inventory = nullptr;

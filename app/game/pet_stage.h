@@ -90,6 +90,21 @@ class PetStage {
     return pet_.known() && pet_.wears_accessory();
   }
 
+  // ── LA CAPTURE ──────────────────────────────────────────────────────────
+  //
+  // Un objet de capture a servi : le serveur ouvre la capture, et le clic
+  // gauche suivant désigne le monstre. Clic droit ou Échap y renoncent sans
+  // rien envoyer.
+
+  [[nodiscard]] bool capture_armed() const noexcept { return pet_.capture_armed(); }
+  void DisarmCapture() noexcept { pet_.CloseCapture(); }
+  // La capture vient de s'ouvrir : elle remplace toute autre visée armée.
+  [[nodiscard]] bool TakeCaptureOpened() noexcept { return pet_.TakeCaptureOpened(); }
+  // Le clic de la capture, sur l'acteur `actor_id` (zéro : aucun). Un acteur
+  // qui n'est ni un joueur ni notre familier reçoit la tentative, et la visée
+  // se referme ; tout autre clic est avalé, et la visée reste.
+  void CaptureAt(std::uint32_t actor_id, ro::net::Connection& link, const ro::sim::World& world);
+
   // ── CE QUE LE SAC DEMANDE ───────────────────────────────────────────────
 
   // Un item que le client propose au pet : un accessoire de pet, et, la table

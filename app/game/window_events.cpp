@@ -14,6 +14,7 @@
 #include "game/companion_ai_stage.h"
 #include "game/companion_gestures.h"
 #include "game/map_editor_keys.h"
+#include "game/pet_stage.h"
 #include "game/trade_stages.h"
 #include "game/ui_stage.h"
 #include "game/ui_windows.h"
@@ -139,6 +140,7 @@ void VisitOrApproachStore(const EventRouting& to, std::uint32_t owner_id,
           .basic_info = to.basic_info,
           .equip_window = to.equip_window,
           .companion_ai = to.companion_ai,
+          .pet_stage = to.pet_stage,
           .pet = to.pet,
           .inventory = to.inventory,
           .cart = to.cart,
@@ -388,6 +390,19 @@ void OnLeftPress(const EventRouting& to, const SDL_MouseButtonEvent& button,
   scene.ties = to.world_mouse->ties;
   scene.ground_units = to.scene_actors->ground_units;
   scene.ground_unit_floor_pixels = to.scene_actors->ground_unit_floor_pixels;
+  // LA CAPTURE OUVERTE PREND LE CLIC, même à côté d'un monstre : seul le clic
+  // droit ou Échap y renoncent. Une compétence armée depuis passe devant.
+  if (to.pet_stage != nullptr && to.pet_stage->capture_armed() &&
+      to.grimoire->aim() == SkillAim::kNothing) {
+    const std::optional<std::size_t> picked =
+        ro::render::PickActor(*to.camera, *to.aspect_ratio, to.scene_actors->drawn, pointer.x,
+                              pointer.y, window.width, window.height);
+    to.pet_stage->CaptureAt(picked.has_value() && *picked < to.scene_actors->ids.size()
+                                ? to.scene_actors->ids[*picked]
+                                : 0,
+                            *to.link, *to.world);
+    return;
+  }
   // LES COMPAGNONS AVANT LE PERSONNAGE : un skill de compagnon armé, ou le
   // clic gauche qu'une liaison d'ordre nomme.
   if (to.companion_ai != nullptr &&
@@ -691,6 +706,9 @@ void RouteEvent(const EventRouting& to, const SDL_Event& event) {
       if (event.button.button == SDL_BUTTON_RIGHT && !gate.mouse_to_ui) {
         if (to.companion_ai != nullptr) {
           to.companion_ai->Disarm();
+        }
+        if (to.pet_stage != nullptr) {
+          to.pet_stage->DisarmCapture();
         }
         to.world_mouse->right_pressed_at = glm::vec2{event.button.x, event.button.y};
         to.world_mouse->right_press_doubled = second_of_double;

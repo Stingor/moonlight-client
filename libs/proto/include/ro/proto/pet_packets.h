@@ -13,8 +13,9 @@ namespace ro::proto {
 // ── LES PAQUETS DU FAMILIER QUE LE GÉNÉRATEUR N'ÉCRIT PAS ──────────────────
 //
 // La fiche (`ZcPropertyPet`), le repas (`ZcFeedPet`) et les changements d'état
-// (`ZcChangestatePet`) sont engendrés dans `map_packets.h`. Restent ici ceux que
-// le serveur écrit à la main, et les cinq demandes du client.
+// (`ZcChangestatePet`) sont engendrés dans `map_packets.h`, comme l'ouverture et
+// l'issue d'une capture (`ZcStartCapture`, `ZcTrycaptureMonster`). Restent ici
+// ceux que le serveur écrit à la main, et les six demandes du client.
 
 // LA LISTE D'ÉCLOSION : les œufs du sac, désignés par leur case vue du client.
 // Un en-tête de quatre octets, puis deux octets par œuf.
@@ -117,6 +118,15 @@ struct PetActRequest {
   std::int32_t data = 0;
 };
 
+// LA CAPTURE TENTÉE SUR UN MONSTRE, désigné par son acteur. Le serveur ne
+// l'attend qu'après avoir ouvert la capture ; l'objet employé, il s'en souvient.
+struct PetCaptureRequest {
+  static constexpr std::uint16_t kOpcode = 0x019F;
+  static constexpr std::size_t kWireSize = 6;
+
+  std::uint32_t monster_id = 0;
+};
+
 [[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(const PetCommandRequest& request);
 // ⚠ REFUSE un nom vide, ou plus long que le champ : le tronquer pourrait couper
 // un caractère en deux.
@@ -124,5 +134,6 @@ struct PetActRequest {
 [[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(const PetEggChoice& choice);
 [[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(const PetEvolutionRequest& request);
 [[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(const PetActRequest& request);
+[[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(const PetCaptureRequest& request);
 
 }  // namespace ro::proto

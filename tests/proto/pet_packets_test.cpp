@@ -1,5 +1,6 @@
 // LES PAQUETS DU FAMILIER ÉCRITS À LA MAIN : la liste d'éclosion, le résultat
-// d'une évolution, et les cinq demandes du client.
+// d'une évolution, et les six demandes du client — plus l'issue d'une capture,
+// que le générateur écrit.
 
 #include "ro/proto/pet_packets.h"
 
@@ -8,6 +9,8 @@
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
+
+#include "ro/proto/map_packets.h"
 
 using ro::proto::Encode;
 
@@ -86,4 +89,25 @@ TEST_CASE("PetPackets : la parole du familier est un entier de quatre octets", "
   const auto frame = Encode(ro::proto::PetActRequest{.data = 1002030});
   REQUIRE(frame.has_value());
   CHECK(*frame == std::vector<std::uint8_t>{0xA9, 0x01, 0x2E, 0x4A, 0x0F, 0x00});
+}
+
+TEST_CASE("PetPackets : la capture part sur six octets, le monstre en petit-boutiste",
+          "[petpackets]") {
+  const auto frame = Encode(ro::proto::PetCaptureRequest{.monster_id = 110012345});
+  REQUIRE(frame.has_value());
+  // 110012345 = 0x068EA7B9.
+  CHECK(*frame == std::vector<std::uint8_t>{0x9F, 0x01, 0xB9, 0xA7, 0x8E, 0x06});
+  CHECK(frame->size() == ro::proto::PetCaptureRequest::kWireSize);
+}
+
+TEST_CASE("PetPackets : l'issue d'une capture tient sur trois octets", "[petpackets]") {
+  ro::proto::ZcTrycaptureMonster caught;
+  REQUIRE(ro::proto::Decode(std::vector<std::uint8_t>{0xA0, 0x01, 1}, caught));
+  CHECK(caught.result == 1);
+  ro::proto::ZcTrycaptureMonster missed;
+  REQUIRE(ro::proto::Decode(std::vector<std::uint8_t>{0xA0, 0x01, 0}, missed));
+  CHECK(missed.result == 0);
+  // Une trame tronquée, ou celle d'un autre paquet, ne se lit pas.
+  CHECK_FALSE(ro::proto::Decode(std::vector<std::uint8_t>{0xA0, 0x01}, missed));
+  CHECK_FALSE(ro::proto::Decode(std::vector<std::uint8_t>{0x9E, 0x01, 1}, missed));
 }

@@ -15,8 +15,9 @@ namespace ro::net {
 // ── LES TRAMES DU FAMILIER ─────────────────────────────────────────────────
 //
 // La fiche, les changements d'état, la liste d'éclosion, le résultat d'une
-// évolution, l'accusé d'un repas — et, dans l'écho des réglages,
-// l'auto-alimentation, que le lecteur des réglages du personnage laisse passer.
+// évolution, l'accusé d'un repas, l'ouverture et l'issue d'une capture — et,
+// dans l'écho des réglages, l'auto-alimentation, que le lecteur des réglages du
+// personnage laisse passer.
 //
 // ⚠ LE SPECTACLE N'Y CHANGE RIEN : il se lit par `ReadPetPerformance`.
 // L'apparence passe par `ApplyPetAccessoryLook`, la parole par `ReadPetAct`.
@@ -67,5 +68,8 @@ struct PetPerformanceNotice {
 // Ce que notre familier dit ou montre. Le serveur le renvoie à tous, nous
 // compris : c'est son écho qui le fait paraître.
 [[nodiscard]] core::Result<void> RequestPetAct(Connection& link, std::int32_t code);
+
+// La capture tentée sur ce monstre, une fois que le serveur l'a ouverte.
+[[nodiscard]] core::Result<void> RequestPetCapture(Connection& link, std::uint32_t monster_id);
 
 }  // namespace ro::net

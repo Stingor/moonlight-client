@@ -57,6 +57,16 @@ FrameOutcome ApplyPetFrame(const Frame& frame, sim::Pet& pet) {
             sim::PetFeeding{.fed = packet.result != 0, .food_item_id = packet.itemId});
         return FrameOutcome::kApplied;
       });
+    case proto::ZcStartCapture::kOpcode:
+      return Decoded<proto::ZcStartCapture>(frame, [&pet](const auto& /*packet*/) {
+        pet.OpenCapture();
+        return FrameOutcome::kApplied;
+      });
+    case proto::ZcTrycaptureMonster::kOpcode:
+      return Decoded<proto::ZcTrycaptureMonster>(frame, [&pet](const auto& packet) {
+        pet.AnnounceCapture(packet.result != 0);
+        return FrameOutcome::kApplied;
+      });
     case proto::PetEggList::kOpcode: {
       auto list = proto::DecodePetEggList(frame.bytes);
       if (!list) {
@@ -159,6 +169,10 @@ core::Result<void> RequestPetAutoFeed(Connection& link, bool enabled) {
 
 core::Result<void> RequestPetAct(Connection& link, std::int32_t code) {
   return SendEncoded(link, proto::Encode(proto::PetActRequest{.data = code}));
+}
+
+core::Result<void> RequestPetCapture(Connection& link, std::uint32_t monster_id) {
+  return SendEncoded(link, proto::Encode(proto::PetCaptureRequest{.monster_id = monster_id}));
 }
 
 }  // namespace ro::net

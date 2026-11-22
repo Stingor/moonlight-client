@@ -31,6 +31,7 @@
 #include "effects/hat_effect_dyes.h"
 #include "game/game.h"
 #include "game/over_world_layer.h"
+#include "game/pet_stage.h"
 #include "game/setting_destination_open.h"
 #include "game/survivors_presence_mode.h"
 #include "game/ui_answers.h"
@@ -611,6 +612,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
       .book = &grimoire_,
       .bench = &effect_bench_,
       .armed_skill = settings_->options().armed_skill(),
+      .capture_armed = pieces_.pet->capture_armed(),
       .pick_boxes_on_screen = windows_.staff_tools->look.picking.boxes_shown && Rights().staff_tools
                                   ? &*windows_.pick_boxes
                                   : nullptr,

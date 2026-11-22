@@ -29,6 +29,8 @@ constexpr std::string_view kEvolutionHandler = "clif_parse_pet_evolution";
 constexpr std::array<std::uint16_t, 2> kEvolutionOffsets = {2, 4};
 constexpr std::string_view kActHandler = "clif_parse_SendEmotion";
 constexpr std::array<std::uint16_t, 1> kActOffsets = {2};
+constexpr std::string_view kCaptureHandler = "clif_parse_CatchPet";
+constexpr std::array<std::uint16_t, 1> kCaptureOffsets = {2};
 
 // La disposition écrite ici est-elle celle que le serveur déclare, longueur
 // comprise ? Un paquet variable se déclare `kVariableLength`.
@@ -165,6 +167,18 @@ core::Result<std::vector<std::uint8_t>> Encode(const PetActRequest& request) {
   ByteWriter writer(frame);
   writer.U16(PetActRequest::kOpcode);
   writer.U32(static_cast<std::uint32_t>(request.data));
+  return frame;
+}
+
+core::Result<std::vector<std::uint8_t>> Encode(const PetCaptureRequest& request) {
+  if (!LayoutHolds(PetCaptureRequest::kOpcode, kCaptureHandler, kCaptureOffsets,
+                   static_cast<std::int16_t>(PetCaptureRequest::kWireSize))) {
+    return LayoutChanged("la capture d'un monstre");
+  }
+  std::vector<std::uint8_t> frame;
+  ByteWriter writer(frame);
+  writer.U16(PetCaptureRequest::kOpcode);
+  writer.U32(request.monster_id);
   return frame;
 }
 

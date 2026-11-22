@@ -15,6 +15,7 @@
 
 #include "game/companion_ai_stage.h"
 #include "game/game.h"
+#include "game/pet_stage.h"
 #include "game/trade_stages.h"
 #include "game/ui_stage.h"
 #include "world/armed_cursor.h"
@@ -133,8 +134,12 @@ void Game::ComposeCursor(const ro::sim::Actor* designated,
           SignboardOpensStore(hovered_other->signboard->kind) &&
           !ActorTakesClick(*hovered_other,
                            VersusGateOf(world_, shift_held, settings_->options().no_shift()))));
+    // LA CAPTURE OUVERTE VISE QUELQU'UN, comme une compétence sur une cible.
+    const SkillAim companion_aim = pieces_.companion_ai->cursor_aim();
     const SkillAim aim = grimoire_.aim() != SkillAim::kNothing ? grimoire_.aim()
-                                                               : pieces_.companion_ai->cursor_aim();
+                         : companion_aim != SkillAim::kNothing ? companion_aim
+                         : pieces_.pet->capture_armed()        ? SkillAim::kTarget
+                                                               : SkillAim::kNothing;
     // L'ÉPÉE TANT QU'UN ENGAGEMENT QUI NE SE POURSUIT PAS EST TENU, quoi que la
     // souris désigne : voir `EngagementShowsSword`. Une compétence armée garde
     // son anneau.

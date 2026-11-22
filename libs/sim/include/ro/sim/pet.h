@@ -143,6 +143,17 @@ class Pet {
   void AnnounceFeeding(const PetFeeding& feeding) { feeding_ = feeding; }
   // La liste d'éclosion : les cases du sac qui portent un œuf.
   void OfferEggs(std::vector<std::uint16_t> client_slots);
+  // LA CAPTURE OUVERTE : un objet de capture vient de servir, et le serveur
+  // attend le monstre visé. Le clic suivant le désigne.
+  void OpenCapture() noexcept {
+    capture_armed_ = true;
+    capture_opened_ = true;
+  }
+  // L'issue de la capture tentée. Elle referme la visée.
+  void AnnounceCapture(bool caught) noexcept {
+    capture_armed_ = false;
+    capture_result_ = caught;
+  }
 
   // ── CE QUE LE CLIENT FAIT DE SON CÔTÉ ─────────────────────────────────────
 
@@ -150,6 +161,9 @@ class Pet {
   // prochaine du serveur.
   void Rename(std::string name) { name_ = std::move(name); }
   void CloseEggOffer() noexcept { eggs_offered_ = false; }
+  // La visée de capture se referme : la demande est partie, ou le joueur y a
+  // renoncé. ⚠ RIEN NE PART À L'ABANDON : le serveur n'attend pas de réponse.
+  void CloseCapture() noexcept { capture_armed_ = false; }
 
   // L'ACTEUR EST-IL LÀ, à cette image ? `map_entries` est le compteur
   // d'entrées sur une carte : après une entrée, l'absence ne compte qu'une fois
@@ -171,6 +185,12 @@ class Pet {
   }
   // La liste d'éclosion vient d'arriver.
   [[nodiscard]] bool TakeEggOfferOpened() noexcept;
+  // La capture vient de s'ouvrir : elle remplace toute autre visée armée.
+  [[nodiscard]] bool TakeCaptureOpened() noexcept { return std::exchange(capture_opened_, false); }
+  // L'issue d'une capture : vrai quand le monstre est pris.
+  [[nodiscard]] std::optional<bool> TakeCaptureResult() noexcept {
+    return std::exchange(capture_result_, std::nullopt);
+  }
 
   // ── CE QU'ON EN LIT ───────────────────────────────────────────────────────
 
@@ -198,6 +218,8 @@ class Pet {
   [[nodiscard]] bool wears_accessory() const noexcept { return wears_accessory_; }
   [[nodiscard]] bool auto_feed() const noexcept { return auto_feed_; }
   [[nodiscard]] bool eggs_offered() const noexcept { return eggs_offered_; }
+  // Le clic suivant désigne le monstre à capturer.
+  [[nodiscard]] bool capture_armed() const noexcept { return capture_armed_; }
   [[nodiscard]] const std::vector<std::uint16_t>& offered_egg_slots() const noexcept {
     return offered_egg_slots_;
   }
@@ -244,6 +266,10 @@ class Pet {
   bool eggs_offered_ = false;
   bool egg_offer_opened_ = false;
   std::vector<std::uint16_t> offered_egg_slots_;
+
+  bool capture_armed_ = false;
+  bool capture_opened_ = false;
+  std::optional<bool> capture_result_;
 };
 
 }  // namespace ro::sim

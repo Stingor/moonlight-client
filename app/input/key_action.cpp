@@ -20,6 +20,7 @@
 #include "game/mail_stage.h"
 #include "game/market_stage.h"
 #include "game/memorial_stage.h"
+#include "game/pet_stage.h"
 #include "game/quest_stage.h"
 #include "input/key_gate.h"
 #include "mvp/mvp_tracker_stage.h"
@@ -369,6 +370,10 @@ std::optional<std::string> TriggerAction(const KeyPress& to, ActionRef action_re
       }
       if (to.companion_ai != nullptr && to.companion_ai->aim().has_value()) {
         to.companion_ai->Disarm();
+        break;
+      }
+      if (to.pet_stage != nullptr && to.pet_stage->capture_armed()) {
+        to.pet_stage->DisarmCapture();
         break;
       }
       // UNE APPROCHE LOINTAINE QUI N'EST PAS UN COMBAT — un PNJ, un objet, une

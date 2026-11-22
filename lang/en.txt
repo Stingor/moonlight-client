@@ -25002,3 +25002,12 @@ tr: The link of this monster, which opens its sheet: <MOBL>id:rank:name</MOBL>.
 
 fr: Le lien qui cherche ce monstre dans la navigation, là où il apparaît.
 tr: The link that searches this monster in the navigation, where it spawns.
+
+fr: Capture réussie : l'œuf du monstre rejoint votre inventory.
+tr: Capture successful: the monster's egg joins your inventory.
+
+fr: La capture a échoué.
+tr: Capture failed.
+
+fr: Capturer un monstre
+tr: Capture Monster

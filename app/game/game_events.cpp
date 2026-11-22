@@ -86,6 +86,7 @@ void Game::PumpEvents(std::uint32_t now_ms) {
                 .homunculus_present = pieces_.homunculus->view().present,
                 .mercenary_present = pieces_.mercenary->view().present,
                 .companion_ai = &*pieces_.companion_ai,
+                .pet_stage = &*pieces_.pet,
                 .pet = &*windows_.pet,
                 .inventory = &*windows_.inventory,
                 .cart = &*windows_.cart,
