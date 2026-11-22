@@ -2452,11 +2452,16 @@ quests:
   2147:
     title: Attitude to the New World
     summary: 1 Strong Vine
-    description: Rumis Block, a zoologist, wants to give up the study since he is afraid of the monsters in the Ash Vacuum. Defeat 1 Nepethenes and bring him 1 Strong Vine to show him that they're not so intimidating.
+    description: Rumis Block, a zoologist, wants to give up the study since he is afraid of the monsters in the Ash Vacuum. Defeat <MOBL>1988:0:Nepenthes</MOBL> and bring him <ITEM>[1 Strong Vine]<INFO>6041</INFO></ITEM> to show him that they're not so intimidating.
   2148:
     title: Attitude to the New World
     summary: Bring the required materials
     description: Rumis needs you to help him make his specimen tools by bringing him 1 Empty Bottle, 5 Holy Water and 30 Sticky Mucus.
+    npc:
+      sprite: 4_M_ALCHE_D
+      map: mid_camp
+      x: 188
+      y: 254
   2149:
     title: Attitude to the New World
     summary: Talk with Botanist Terris
@@ -19098,14 +19103,29 @@ quests:
     title: New Surroundings
     summary: Meet Instructor Lugen
     description: Familiarize yourself with your new surroundings by talking to Instructor Lugen. He will help you adjust.
+    npc:
+      sprite: 4_M_YOUNGKNIGHT
+      map: mid_camp
+      x: 261
+      y: 284
   11085:
     title: New Surroundings
     summary: Meet with the receptionist
     description: You need to register for the survey team with the receptionist inside of the big building in the center of the camp.
+    npc:
+      sprite: 4_M_ORIENT02
+      map: mid_campin
+      x: 106
+      y: 122
   11086:
     title: New Surroundings
     summary: Go back to Instructor Lugen
     description: You can only assume that you have been registered with the odd receptionist
+    npc:
+      sprite: 4_M_YOUNGKNIGHT
+      map: mid_camp
+      x: 261
+      y: 284
   11087:
     title: Repairing the Tent
     summary: 20 Ordinary Branch & 20 Strong Vine
