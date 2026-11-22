@@ -180,6 +180,28 @@ TEST_CASE("Texte balisé : un lieu se distingue d'une adresse", "[ui][texte]") {
   }
 }
 
+TEST_CASE("Texte balisé : l'espace qui précède un lien n'en fait pas partie", "[ui][texte]") {
+  // 🔴 L'ESPACE SE POSE AU MOT SUIVANT, quand le lien est déjà ouvert. Sans
+  // garde, elle se soulignait avec lui : « to_Ryosen ».
+  const RichText laid = LayOut({"to <NAVI>Ryosen<INFO>mid_camp,165,245</INFO></NAVI> now"});
+  CHECK(laid.text == "to Ryosen now\n");
+  for (const auto& box : laid.boxes) {
+    const std::string_view piece = std::string_view(laid.text).substr(
+        static_cast<std::size_t>(box.offset), static_cast<std::size_t>(box.length));
+    if (piece == " ") {
+      CHECK(box.link == -1);
+      CHECK(box.color == kDefault);
+    }
+  }
+  CHECK(ro::ui::RichLinkText(laid, 0) == "Ryosen");
+
+  // L'espace entre deux mots du lien, elle, en fait partie.
+  const RichText inner = LayOut({"<NAVI>Hue Report<INFO>mid_camp,165,245</INFO></NAVI>"});
+  for (const auto& box : inner.boxes) {
+    CHECK(box.link == 0);
+  }
+}
+
 TEST_CASE("Texte balisé : un objet est un lien, son identifiant ne se montre pas", "[ui][texte]") {
   // La forme des tables de quêtes : le nom, puis l'identifiant en charge.
   const RichText laid =

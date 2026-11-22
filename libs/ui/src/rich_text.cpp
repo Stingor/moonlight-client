@@ -222,8 +222,12 @@ RichText LayOutRichText(std::span<const std::string> lines, ImU32 default_color,
   // « Knight s ».
   // Il ne se lève qu'à la consommation d'une espace de la SOURCE.
   bool pending_space = false;
+  // 🔴 LE LIEN OÙ L'ESPACE EN ATTENTE S'EST LUE, ou moins un. Elle ne s'écrit
+  // qu'au mot suivant : prise dans le lien de CE mot, l'espace qui précède
+  // « <NAVI>Ryosen » serait soulignée avec lui.
+  int pending_space_link = -1;
 
-  const auto put_glyph = [&](std::string_view piece, float width, ImU32 shown) {
+  const auto put_glyph = [&](std::string_view piece, float width, ImU32 shown, int glyph_link) {
     laid.boxes.push_back(RichBox{.left = pen_x,
                                  .right = pen_x + width,
                                  .top = pen_y,
@@ -231,7 +235,7 @@ RichText LayOutRichText(std::span<const std::string> lines, ImU32 default_color,
                                  .offset = static_cast<int>(laid.text.size()),
                                  .length = static_cast<int>(piece.size()),
                                  .color = shown,
-                                 .link = link});
+                                 .link = glyph_link});
     laid.text.append(piece);
     pen_x += width;
   };
@@ -261,7 +265,9 @@ RichText LayOutRichText(std::span<const std::string> lines, ImU32 default_color,
         pen_y += line_height;
         ++row;
       } else if (pending_space) {
-        put_glyph(" ", space_width, shown);
+        // L'espace n'appartient au lien que s'il l'enserre : lue dans ce même lien.
+        const bool space_in_link = link >= 0 && pending_space_link == link;
+        put_glyph(" ", space_width, space_in_link ? shown : color, space_in_link ? link : -1);
       }
     }
     pending_space = false;
@@ -281,7 +287,7 @@ RichText LayOutRichText(std::span<const std::string> lines, ImU32 default_color,
         pen_y += line_height;
         ++row;
       }
-      put_glyph(piece, glyph_width, shown);
+      put_glyph(piece, glyph_width, shown, link);
       at += length;
     }
     word.clear();
@@ -342,6 +348,7 @@ RichText LayOutRichText(std::span<const std::string> lines, ImU32 default_color,
           if (letter == ' ') {
             flush_word();
             pending_space = true;
+            pending_space_link = link;
           } else {
             word.push_back(letter);
           }
@@ -391,6 +398,7 @@ RichText LayOutRichText(std::span<const std::string> lines, ImU32 default_color,
       if (line[at] == ' ') {
         flush_word();
         pending_space = true;
+        pending_space_link = link;
         ++at;
         continue;
       }
@@ -710,8 +718,8 @@ std::string RichLinkText(const RichText& laid, int link) {
                    static_cast<std::size_t>(box.length));
     }
   }
-  // Le séparateur posé devant le premier mot appartient au lien : il ne se
-  // montre pas en tête d'un menu.
+  // Une espace écrite DANS la balise, avant le nom, appartient au lien : elle
+  // ne se montre pas en tête d'un menu.
   const std::size_t first = shown.find_first_not_of(' ');
   return first == std::string::npos ? std::string() : shown.substr(first);
 }
