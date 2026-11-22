@@ -2542,6 +2542,11 @@ quests:
     title: Attitude to the New World
     summary: Defeat 10 Tatacho
     description: <NAVI>Rumis<INFO>mid_camp,188,254,2,101,0</INFO></NAVI> wants you to check if a monster with tricorn haton its head is hotile or not.
+    npc:
+      sprite: 4_M_ALCHE_D
+      map: mid_camp
+      x: 188
+      y: 254
   2158:
     title: Finding a Fairy
     summary: Talk with the guard captain of Midgard Alliance
@@ -13971,52 +13976,117 @@ quests:
   8196:
     title: The Tripartite Union's Feud
     description: Those researchers complain a lot these days. They're terribly stressed out and I think somebody should really listen to their problems. Especially those dealing with document files argue with each other many times. You might wanna start by talking to them.
+    npc:
+      sprite: 4_M_ALCHE_A
+      map: mid_camp
+      x: 165
+      y: 245
   8197:
     title: Document Delivery
     summary: Deliver the documents to Hue and Hansenne and return to Ryosen
-    description: Ok, now, please deliver the file to Hue and Hansenne. Hue's in charge of Schwartzvalt documents and Hansenne's in charge of Arunafeltz'. You should go see Hue at Schwartzvalt's office, otherwise, he'd be whining about it.
+    description: Ok, now, please deliver the file to <NAVI>Hue<INFO>mid_camp,247,255,2,101,0</INFO></NAVI> and <NAVI>Hansenne<INFO>mid_camp,222,218,2,101,0</INFO></NAVI>. Hue's in charge of Schwartzvalt documents and Hansenne's in charge of Arunafeltz'. You should go see Hue at Schwartzvalt's office, otherwise, he'd be whining about it.
   8198:
     title: Report to the United Research Official
     summary: Deliver the documents to the United Research Official
     description: Well, it's already spilled water. I need to go to that meeting whether I like it or not. Could you please send this to the Official of the United Research? In the mean time, I should prepare myself for the meeting.
+    npc:
+      sprite: 4_M_SAGE_A
+      map: mid_campin
+      x: 376
+      y: 120
   8199:
     title: United Research Official's Favor
     description: Please, you should participate in the meeting and mediate them if anything goes wrong!First, you should go meet those 3 people and check them on preparing for the meeting. Hope they're not preparing any weapons, though.
+    npc:
+      sprite: 4_M_ALCHE_A
+      map: mid_camp
+      x: 165
+      y: 245
   8200:
     title: Ryosen's Document Requests
     description: I've requested something to Arunafeltz office but haven't got anything yet. Could you get it from Hansenne? I need that for the meeting but he never sends it to me. He must've forgotten about it, again!
+    npc:
+      sprite: 4_M_RACHMAN1
+      map: mid_camp
+      x: 222
+      y: 218
   8201:
     title: Missing Document
     summary: Go back to Hansenne with the document you caught
     description: I lost it. I think I might have dropped it into the river or something when I played treasure-hunting on a bridge! But then,those pussy cats on the South-West can teach us fishing, you know. Maybe we can catch that document fishing on the river!
+    npc:
+      sprite: CLEAR_NPC
+      map: mid_camp
+      x: 75
+      y: 135
   8202:
     title: Document Restoration
-    description: Schwartzwalt people have some talent in restoring things like this... Why don't you ask Hue to restore this? He'd scream so hard and the windows might break.
+    description: Schwartzwalt people have some talent in restoring things like this... Why don't you ask <NAVI>Hue<INFO>mid_camp,247,255,2,101,0</INFO></NAVI> to restore this? He'd scream so hard and the windows might break.
+    npc:
+      sprite: 4_M_LGTGUARD
+      map: mid_camp
+      x: 247
+      y: 255
   8203:
     title: Document Restoration
     summary: Bring 1 Folding Fan of Cat Ghost, 1 Old Frying Pan, 1 Flame Stone, 1 Squid Ink
-    description: It's completely soaked.. I should dry this thing first and iron these crumples. Then, I should restore the texts. I need some materials. You gotta help me on this. I need ^0000ff1 Folding Fan of Cat Ghost, 1 Old Frying Pan, 1 Flame Stone, 1 Squid Ink^000000.
+    description: It's completely soaked.. I should dry this thing first and iron these crumples. Then, I should restore the texts. I need some materials. You gotta help me on this. I need 1 <ITEM>[Folding Fan of Cat Ghost]<INFO>7262</INFO></ITEM>, 1 <ITEM>[Old Frying Pan]<INFO>7031</INFO></ITEM>, 1 <ITEM>[Flame Stone]<INFO>7521</INFO></ITEM>, 1 <ITEM>[Squid Ink]<INFO>1024</INFO></ITEM>.
+    npc:
+      sprite: 4_M_LGTGUARD
+      map: mid_camp
+      x: 247
+      y: 255
   8204:
     title: Ryosen
-    description: The binding was too loose, so I re-arranged and binded the file all over. Please, deliver this file before it's too late.
+    description: The binding was too loose, so I re-arranged and binded the file all over. Please, deliver this file to <NAVI>Ryosen<INFO>mid_camp,165,245,2,101,0</INFO></NAVI> before it's too late.
+    npc:
+      sprite: 4_M_ALCHE_A
+      map: mid_camp
+      x: 165
+      y: 245
   8205:
     title: Report to the United Research Official
     description: Could you please ask the official to wait for me a bit? I have to find another document for the meeting.
+    npc:
+      sprite: 4_M_SAGE_A
+      map: mid_campin
+      x: 376
+      y: 120
   8206:
     title: Researchers' Meeting
     description: Participate in the meeting
   8207:
     title: Hansenne is not guilty
     description: All I wanted was to let those people be close to each other, become more friendly.. But, problems come up every single time. Can you think of any idea how to get those people along together?
+    npc:
+      sprite: 4_M_RACHMAN1
+      map: mid_camp
+      x: 222
+      y: 218
   8208:
     title: Hansenne's Favor
     description: He'll be ok soon. He'll get to think that it wasn't actually a big deal. But the thing is that... the relationship between Ryosen and Hue isn't looking good at all. Why don't you help them get along with each other?
+    npc:
+      sprite: 4_M_LGTGUARD
+      map: mid_camp
+      x: 247
+      y: 255
   8209:
     title: Hue's Report
-    description: Here, this is the Rune-Midgard's report I took with me when everything went messy in the meeting room.. Could you please give this to Ryosen?
+    description: Here, this is the Rune-Midgard's report I took with me when everything went messy in the meeting room.. Could you please give this to <NAVI>Ryosen<INFO>mid_camp,165,245,2,101,0</INFO></NAVI>?
+    npc:
+      sprite: 4_M_ALCHE_A
+      map: mid_camp
+      x: 165
+      y: 245
   8210:
     title: Report to the United Research Official
     description: Ok. I should set up another meeting asap. Could you go see the official instead of me and set up a meeting?
+    npc:
+      sprite: 4_M_SAGE_A
+      map: mid_campin
+      x: 376
+      y: 120
   8211:
     title: Shurank's Lecture
     summary: Master the skill, Bash, and return to Shurank
