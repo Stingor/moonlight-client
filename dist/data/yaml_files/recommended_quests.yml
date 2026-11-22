@@ -16,6 +16,218 @@ version: 1
 source: SystemEN\RecommendedQuests.lub
 language: en
 recommended:
+  # 113 à 143 : épisodes plus anciens que la table native, affiches écrites
+  # pour Moonlight, sans illustration.
+  113:
+    title:
+      fr: "Épisode 13.1 : Ash Vacuum"
+      en: "Episode 13.1: Ash Vacuum"
+      es: "Episodio 13.1: Ash Vacuum"
+    summary:
+      fr: En route vers le Nouveau Monde
+      en: Onward to the New World
+      es: Rumbo al Nuevo Mundo
+    icon: ep
+    npc:
+      sprite: 4W_SAILOR
+      map: prontera
+      x: 163
+      y: 53
+    blocks:
+    - fr: |-
+        Une faille dimensionnelle s'est ouverte au cœur du désert de Morocc.
+        L'Alliance recrute des aventuriers curieux et courageux pour explorer le monde inconnu qui se trouve de l'autre côté.
+        Les recruteurs vous attendent à Prontera, Aldebaran et Geffen !
+      en: |-
+        A dimensional rift has opened in the heart of the Morocc desert.
+        The Alliance is recruiting curious and brave adventurers to explore the unknown world on the other side.
+        Recruiters are waiting for you in Prontera, Aldebaran and Geffen!
+      es: |-
+        Una grieta dimensional se ha abierto en el corazón del desierto de Morocc.
+        La Alianza recluta aventureros curiosos y valientes para explorar el mundo desconocido del otro lado.
+        ¡Los reclutadores te esperan en Prontera, Aldebaran y Geffen!
+    - fr: |-
+        ^3275f0Conditions^000000
+        Niveau de base 70 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Base level 70 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Nivel base 70 o superior
+  132:
+    title:
+      fr: "Épisode 13.2 : La langue de l'autre monde"
+      en: "Episode 13.2: Otherworld Language"
+      es: "Episodio 13.2: La lengua del otro mundo"
+    summary:
+      fr: Comprendre les peuples de Splendide et de Manuk
+      en: Understand the peoples of Splendide and Manuk
+      es: Entender a los pueblos de Splendide y Manuk
+    icon: ep
+    npc:
+      sprite: 4_M_LGTMAN
+      map: mid_camp
+      x: 197
+      y: 237
+    blocks:
+    - fr: |-
+        Au-delà du camp de l'expédition vivent deux peuples, les fées de Splendide et les géants de Manuk, que tout oppose.
+        Personne ne comprend encore leur langue... sauf peut-être grâce à une vieille légende que connaît le mécanicien Dorance.
+        Apprenez à leur parler, et découvrez ce qui divise les deux tribus.
+      en: |-
+        Beyond the expedition camp live two peoples, the fairies of Splendide and the giants of Manuk, who disagree on everything.
+        Nobody understands their language yet... except perhaps through an old legend known to the mechanic Dorance.
+        Learn to speak with them, and find out what divides the two tribes.
+      es: |-
+        Más allá del campamento de la expedición viven dos pueblos, las hadas de Splendide y los gigantes de Manuk, que no coinciden en nada.
+        Nadie entiende aún su lengua... salvo quizá gracias a una vieja leyenda que conoce el mecánico Dorance.
+        Aprende a hablar con ellos y descubre qué separa a las dos tribus.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir rejoint le camp de l'expédition
+      en: |-
+        ^3275f0Prerequisites^000000
+        Reach the Expedition Camp
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber llegado al campamento de la expedición
+  133:
+    title:
+      fr: "Épisode 13.3 : El Dicastes"
+      en: "Episode 13.3: El Dicastes"
+      es: "Episodio 13.3: El Dicastes"
+    summary:
+      fr: Une visite officielle de la capitale des Sapha
+      en: An official visit to the Sapha capital
+      es: Una visita oficial a la capital de los Sapha
+    icon: ep
+    npc:
+      sprite: 4_M_RUSMAN1
+      map: mid_campin
+      x: 93
+      y: 114
+    blocks:
+    - fr: |-
+        Une délégation Sapha est arrivée au camp de l'expédition en visite officielle.
+        Rendez-vous au poste de commandement et parlez à la garde Aello : une invitation pour El Dicastes, la capitale des Sapha, pourrait bien en sortir.
+      en: |-
+        A Sapha delegation has arrived at the expedition camp on an official visit.
+        Head to the command center and speak with Guard Aello: it might well lead to an invitation to El Dicastes, the Sapha capital.
+      es: |-
+        Una delegación Sapha ha llegado al campamento de la expedición en visita oficial.
+        Ve al puesto de mando y habla con la guardia Aello: podría salir de ahí una invitación a El Dicastes, la capital de los Sapha.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir achevé l'épisode 13.1
+      en: |-
+        ^3275f0Prerequisites^000000
+        Episode 13.1 complete
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber completado el episodio 13.1
+  141:
+    title:
+      fr: "Épisode 14.1 : Bifrost"
+      en: "Episode 14.1: Bifrost"
+      es: "Episodio 14.1: Bifrost"
+    summary:
+      fr: Un rapport à sauver, un pont vers Mora
+      en: A report to save, a bridge to Mora
+      es: Un informe que salvar, un puente hacia Mora
+    icon: ep
+    npc:
+      sprite: 4_F_SCIENCE
+      map: mid_camp
+      x: 148
+      y: 222
+    blocks:
+    - fr: |-
+        Le chercheur Theore s'arrache les cheveux au camp de l'expédition : son rapport est un désastre.
+        Aidez-le, et suivez la piste qui mène au-delà de Bifrost, jusqu'au village de Mora et au monde qui s'étend derrière.
+      en: |-
+        Researcher Theore is tearing his hair out at the expedition camp: his report is a disaster.
+        Help him, and follow the trail that leads beyond Bifrost, to the village of Mora and the world that lies behind it.
+      es: |-
+        El investigador Theore se tira de los pelos en el campamento de la expedición: su informe es un desastre.
+        Ayúdale y sigue la pista que lleva más allá de Bifrost, hasta el pueblo de Mora y el mundo que se extiende detrás.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Niveau de base 100 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Base level 100 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Nivel base 100 o superior
+  142:
+    title:
+      fr: "Épisode 14.2 : Eclage"
+      en: "Episode 14.2: Eclage"
+      es: "Episodio 14.2: Eclage"
+    summary:
+      fr: La cité des fées au pied de l'Arbre-Monde
+      en: The fairy city at the foot of the World Tree
+      es: La ciudad de las hadas al pie del Árbol del Mundo
+    icon: ep
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: ecl_fild01
+      x: 94
+      y: 322
+    blocks:
+    - fr: |-
+        Depuis l'ouverture de Bifrost, les visiteurs de Midgard affluent vers Eclage.
+        Le garde de l'entrée exige de chaque nouveau venu qu'il remplisse les formulaires d'admission... et l'aventure commence là.
+      en: |-
+        Since Bifrost opened, visitors from Midgard have been flocking to Eclage.
+        The entrance guard requires every newcomer to fill out the admission forms... and that is where the adventure begins.
+      es: |-
+        Desde que se abrió Bifrost, los visitantes de Midgard acuden en masa a Eclage.
+        El guardia de la entrada exige a cada recién llegado que rellene los formularios de admisión... y ahí empieza la aventura.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir franchi Bifrost
+      en: |-
+        ^3275f0Prerequisites^000000
+        Cross Bifrost
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber cruzado Bifrost
+  143:
+    title:
+      fr: "Épisode 14.3 : La bataille décisive"
+      en: "Episode 14.3: Decisive Battle"
+      es: "Episodio 14.3: La batalla decisiva"
+    summary:
+      fr: D'étranges haillons dans les ruines de Morocc
+      en: Strange rags in the ruins of Morocc
+      es: Unos harapos extraños en las ruinas de Morocc
+    icon: ep
+    npc:
+      sprite: 4_M_DIEMAN
+      map: morocc
+      x: 138
+      y: 238
+    blocks:
+    - fr: |-
+        Un tas de haillons traîne dans les ruines de Morocc... et il bouge.
+        Ce qui se cache dessous pourrait vous ouvrir le chemin d'un voyage dimensionnel, jusqu'au Bassin de Flammes et à la bataille contre le Dieu Démon.
+      en: |-
+        A pile of rags lies in the ruins of Morocc... and it is moving.
+        Whatever hides beneath it could open the way to a dimensional journey, all the way to the Flame Basin and the battle against the Demon God.
+      es: |-
+        Un montón de harapos yace en las ruinas de Morocc... y se mueve.
+        Lo que se esconde debajo podría abrirte el camino de un viaje dimensional, hasta la Cuenca de Llamas y la batalla contra el Dios Demonio.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Niveau de base 140 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Base level 140 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Nivel base 140 o superior
   99:
     title:
       fr: "Épisode 15 : Phantasmagorica"
@@ -133,3 +345,202 @@ recommended:
         ^3275f0Requisitos^000000
         Haber completado el episodio 16.1
         Nivel base 100 o superior
+  96:
+    title:
+      fr: "Épisode 17.1 : Illusion"
+      en: "Episode 17.1: Illusion"
+      es: "Episodio 17.1: Illusion"
+    summary:
+      fr: L'opération conjointe commence pour de bon
+      en: The full-scale combined operation begins
+      es: Comienza la operación conjunta a gran escala
+    icon: ep
+    image: reco_96.bmp
+    npc:
+      sprite: 4_M_PHILOFONTES
+      map: pub_cat
+      x: 93
+      y: 105
+    blocks:
+    - fr: |-
+        L'épisode se déplace à Schwarzwald !
+        Les Rebellions et les Ailes Secrètes lancent une véritable opération conjointe.
+        Les Rebellions, qui ont aussi installé une base à Einbroch, préparent l'assaut d'un laboratoire secret découvert grâce aux renseignements des Ailes Secrètes...
+      en: |-
+        The Episode's stage moves to Schwarzwald!
+        A full-fledged combined operation begins with the Rebellions and the Secret Wings.
+        The Rebellions, who have also set up an operational base in Einbroch, are planning to attack a secret research facility discovered with information from the Secret Wings...
+      es: |-
+        ¡El episodio se traslada a Schwarzwald!
+        Los Rebellions y las Alas Secretas inician una auténtica operación conjunta.
+        Los Rebellions, que también han montado una base en Einbroch, planean asaltar un laboratorio secreto descubierto gracias a la información de las Alas Secretas...
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir achevé l'épisode 16.2
+      en: |-
+        ^3275f0Prerequisites^000000
+        Episode 16.2 complete
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber completado el episodio 16.2
+  86:
+    title:
+      fr: "Épisode 17.2 : L'héritage du sage"
+      en: "Episode 17.2: Sage's Legacy"
+      es: "Episodio 17.2: El legado del sabio"
+    summary:
+      fr: Ne vous laissez pas distancer par les débutants...
+      en: Don't fall behind the starters...
+      es: No te quedes atrás frente a los novatos...
+    icon: ep
+    image: reco_86.bmp
+    npc:
+      sprite: 4_M_ROOKIE
+      map: sp_cor
+      x: 255
+      y: 285
+    blocks:
+    - fr: |-
+        À l'écart de Cor, dans la zone frontalière spéciale, la canalisation des égouts, seul passage connu, est enfin ouverte.
+        L'équipe des Rebellions décide de s'y engager pour traquer Illusion.
+      en: |-
+        On one side of Cor, in the special border area, the sewer pipe, supposedly the only passage, has finally been opened.
+        The Rebellion crew decides to enter the sewer line to track Illusion.
+      es: |-
+        A un lado de Cor, en la zona fronteriza especial, por fin se ha abierto la tubería de las alcantarillas, el único paso conocido.
+        El equipo de los Rebellions decide adentrarse en ella para seguir el rastro de Illusion.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir achevé l'épisode 17.1
+        Niveau de base 130 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Episode 17.1 complete
+        Base level 130 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber completado el episodio 17.1
+        Nivel base 130 o superior
+  80:
+    title:
+      fr: "Épisode 18 : La direction de la prière"
+      en: "Episode 18: Direction of Prayer"
+      es: "Episodio 18: La dirección de la plegaria"
+    summary:
+      fr: Que se passe-t-il à Rachel ?
+      en: What's going on in Rachel?
+      es: ¿Qué está pasando en Rachel?
+    icon: ep
+    image: reco_80.bmp
+    npc:
+      sprite: 4_EP17_TABLET
+      map: ba_in01
+      x: 26
+      y: 266
+    blocks:
+    - fr: |-
+        L'analyse du signal de l'étrange situation qui durait depuis un moment est enfin terminée !
+        Les derniers fidèles d'Illusion semblent préparer quelque chose à Rachel, la capitale de la nation religieuse d'Arunafeltz.
+        Ellie décide de s'y rendre elle-même avec les aventuriers.
+      en: |-
+        The signal analysis of the strange situation that had been going on for a while is finally over!
+        It seems that the remnants of Illusion are up to something in Rachel, the capital of the religious nation of Arunafeltz.
+        Ellie decides to go to Rachel herself with the adventurers.
+      es: |-
+        ¡Por fin ha terminado el análisis de la señal de la extraña situación que duraba desde hacía tiempo!
+        Parece que los restos de Illusion traman algo en Rachel, la capital de la nación religiosa de Arunafeltz.
+        Ellie decide ir ella misma a Rachel con los aventureros.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir achevé l'épisode 17.2
+        Niveau de base 170 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Episode 17.2 complete
+        Base level 170 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber completado el episodio 17.2
+        Nivel base 170 o superior
+  75:
+    title:
+      fr: "Épisode 19 : La terre des fleurs de neige"
+      en: "Episode 19: Land of Snow Flowers"
+      es: "Episodio 19: La tierra de las flores de nieve"
+    summary:
+      fr: La terre gelée au-delà de la mer du Nord
+      en: The frozen land beyond the northern sea
+      es: La tierra helada más allá del mar del norte
+    icon: ep
+    image: reco_75.bmp
+    npc:
+      sprite: 4_EP18_GW_MAN02
+      map: wolfvill
+      x: 223
+      y: 83
+    blocks:
+    - fr: |-
+        Au-delà de la mer du Nord s'étend la terre où l'on raconte la légende de ^3169ceJormungand^000000.
+        Les ambitions de ^3169ceBagot^000000, enfui avec un fragment du cœur d'Ymir, seront-elles déjouées ? Quels secrets cache le ^3169ceculte de Jormungand^000000 ?
+        Chargé d'inquiétude, le dirigeable part à présent pour ^3169ceIssgard^000000.
+      en: |-
+        Beyond the northern sea lies the land where the legend of ^3169ceJormungand^000000 is told.
+        Will the ambitions of ^3169ceBagot^000000, who ran away with a piece of Ymir's heart, be stopped? What secrets is the ^3169ceJormungand Cult^000000 hiding?
+        The airship, filled with anxiety, is now departing for ^3169ceIssgard^000000.
+      es: |-
+        Más allá del mar del norte se extiende la tierra donde se cuenta la leyenda de ^3169ceJormungand^000000.
+        ¿Se frustrarán las ambiciones de ^3169ceBagot^000000, que huyó con un fragmento del corazón de Ymir? ¿Qué secretos esconde el ^3169ceculto de Jormungand^000000?
+        Lleno de inquietud, el dirigible parte ahora hacia ^3169ceIssgard^000000.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir achevé l'épisode 18
+        Niveau de base 200 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Episode 18 complete
+        Base level 200 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber completado el episodio 18
+        Nivel base 200 o superior
+  73:
+    title:
+      fr: "Épisode 20 : The Undying"
+      en: "Episode 20: The Undying"
+      es: "Episodio 20: The Undying"
+    summary:
+      fr: En route pour l'ancien canyon de glace !
+      en: Let's go to the Ancient Ice Canyon!
+      es: ¡Rumbo al antiguo cañón de hielo!
+    icon: ep
+    image: reco_73.bmp
+    npc:
+      sprite: 4_EP19_IWIN
+      map: icecastle
+      x: 27
+      y: 126
+    blocks:
+    - fr: |-
+        Les figures clés du culte de Jormungand ont abandonné le Nid du Serpent pour se replier plus loin dans les profondeurs.
+        Pour retrouver Bagot et Lasgand et contrecarrer leurs sinistres desseins,
+        les aventuriers partent vers une région encore inexplorée, peuplée de créatures inconnues.
+      en: |-
+        Key figures of the Jormungand Cult have abandoned the Serpent's Nest and retreated deeper into the depths.
+        To find Bagot and Lasgand and thwart their sinister ambitions,
+        the group of adventurers journeys to a new region they've never explored before, encountering unfamiliar creatures.
+      es: |-
+        Las figuras clave del culto de Jormungand han abandonado el Nido de la Serpiente y se han replegado a mayor profundidad.
+        Para encontrar a Bagot y Lasgand y frustrar sus siniestras ambiciones,
+        el grupo de aventureros viaja a una región nunca antes explorada, poblada de criaturas desconocidas.
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir achevé l'épisode 19
+        Niveau de base 215 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Episode 19 complete
+        Base level 215 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber completado el episodio 19
+        Nivel base 215 o superior
