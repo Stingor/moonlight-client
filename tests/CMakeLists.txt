@@ -820,6 +820,7 @@ add_executable(ro_tests
     ui/mail_window_test.cpp
     ui/achievement_window_test.cpp
     ui/achievement_tree_link_test.cpp
+    ui/quest_editor_window_test.cpp
     ui/quest_window_test.cpp
     ui/ranking_window_test.cpp
     ui/reputation_window_test.cpp
@@ -1395,6 +1396,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/achievement_rows_test.cpp
         app/quest_catalog_test.cpp
         app/quest_authoring_test.cpp
+        app/quest_delta_test.cpp
         app/quest_memory_test.cpp
         app/quest_npc_node_test.cpp
         app/quest_rules_test.cpp

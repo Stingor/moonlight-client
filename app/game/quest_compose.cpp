@@ -138,6 +138,18 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
     }
     into.description = description_lists_.emplace_back(LinesOf(info->description));
   }
+  // LES TEXTES RETOUCHÉS PAR LE STAFF priment sur le catalogue dès leur pose.
+  if (const QuestDeltaEntry* edit = FindQuestDelta(delta_, quest_id); edit != nullptr) {
+    if (edit->title.has_value()) {
+      into.title = texts_.emplace_back(*edit->title);
+    }
+    if (edit->summary.has_value()) {
+      into.summary = texts_.emplace_back(*edit->summary);
+    }
+    if (edit->description.has_value()) {
+      into.description = description_lists_.emplace_back(LinesOf(*edit->description));
+    }
+  }
   // UN PNJ POSÉ PAR LE STAFF PRIME sur celui du catalogue, même pour une quête
   // que le catalogue ne connaît pas.
   if (const std::optional<QuestNpc> npc = NpcOf(quest_id, info); npc.has_value()) {
@@ -470,9 +482,7 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
     }
     tracker_entries_.push_back(ro::ui::TrackerEntry{
         .key = quest->quest_id,
-        .name = info != nullptr && !info->title.empty()
-                    ? std::string_view(info->title)
-                    : std::string_view(tracker_texts_.emplace_back(TitleOf(quest->quest_id))),
+        .name = tracker_texts_.emplace_back(TitleOf(quest->quest_id)),
         .badge = time_left.text.empty()
                      ? std::string_view()
                      : std::string_view(tracker_texts_.emplace_back(time_left.text)),

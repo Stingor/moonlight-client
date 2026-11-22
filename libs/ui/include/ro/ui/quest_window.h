@@ -230,8 +230,9 @@ struct QuestWindowView {
   std::string_view catalog_problem;
   // Le panneau de suivi se montre (la case du pied de fenêtre).
   bool tracker_shown = false;
-  // Le compte a les outils du staff : « S'y téléporter » suit « Y aller ».
-  bool staff_warp = false;
+  // Le compte a les outils du staff : « S'y téléporter » suit « Y aller », et
+  // « Modifier » ouvre la retouche de la quête.
+  bool staff_tools = false;
 };
 
 // LE MENU D'UN LIEU DE LA DESCRIPTION, celui de tout lien de lieu : ce que la
@@ -292,6 +293,8 @@ struct QuestWindowAction {
   std::optional<RichPlace> guide_to;
   // Le `@warp` du staff jusqu'au PNJ de la quête.
   std::optional<RichPlace> warp_to;
+  // « Modifier », au staff : la retouche de cette quête.
+  std::optional<std::uint32_t> edit_quest;
   // Le menu d'un lieu de la description : la navigation, ce qu'il y a là-bas,
   // le nom de la carte, le relais, le `@warp` du staff.
   std::optional<QuestPlaceGesture> place_gesture;

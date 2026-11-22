@@ -32,7 +32,7 @@ void Pose(const EntityMenuFacts& target, QuestAuthoringReach reach, std::uint32_
   const bool written = reach.quests.PoseNpc(target.chosen_quest_id, *place);
   const std::string said =
       written ? ro::core::Printed(Tr("Quête « %s » : NPC posé (%s, %d, %d), dans "
-                                     "savedata\\quest_npc_delta.yml."),
+                                     "savedata\\quest_delta.yml."),
                                   target.chosen_quest_title.c_str(), place->map_name.c_str(),
                                   place->cell_x, place->cell_y)
               : ro::core::Printed(Tr("Quête « %s » : le delta des NPC n'a pas pu s'écrire."),

@@ -4695,6 +4695,51 @@ tr: Copy the pick identity
 fr: Copier le nœud de quête
 tr: Copy the quest node
 
+fr: Modifier
+tr: Edit
+
+fr: Retoucher le titre, le résumé et la description de cette quête, balises comprises.
+tr: Retouch this quest's title, summary and description, tags included.
+
+fr: Quête (staff)
+tr: Quest (staff)
+
+fr: Quête %u
+tr: Quest %u
+
+fr: Titre
+tr: Title
+
+fr: Le balisage du jeu tel quel : ^RRGGBB, <NAVI>, <ITEM>, <MOBL>. Ctrl+V colle une balise copiée depuis « Outils du staff », là où est le curseur.
+tr: The game markup as is: ^RRGGBB, <NAVI>, <ITEM>, <MOBL>. Ctrl+V pastes a tag copied from « Staff tools », where the cursor is.
+
+fr: Cette quête n'est pas au catalogue : la retouche créera son entrée.
+tr: This quest is not in the catalog: the retouch will create its entry.
+
+fr: Quêtes retouchées en attente : %zu. À porter par apply_quest_delta.py, puis relancer le client.
+tr: Retouched quests pending: %zu. To carry with apply_quest_delta.py, then restart the client.
+
+fr: Écrit les champs changés dans savedata\\quest_delta.yml : le journal les montre aussitôt, quests.yml après le passage du script.
+tr: Writes the changed fields to savedata\\quest_delta.yml: the journal shows them at once, quests.yml after the script runs.
+
+fr: Oublier la retouche
+tr: Forget the retouch
+
+fr: Oublie la saisie : revient à la retouche en attente, sinon au catalogue.
+tr: Drops the input: back to the pending retouch, or else to the catalog.
+
+fr: Le delta des quêtes n'a pas pu s'écrire : rien n'est retenu.
+tr: The quest delta could not be written: nothing is kept.
+
+fr: Retouche oubliée : la quête revient au catalogue.
+tr: Retouch forgotten: the quest goes back to the catalog.
+
+fr: Rien ne diffère du catalogue : aucune retouche retenue.
+tr: Nothing differs from the catalog: no retouch kept.
+
+fr: Retouche enregistrée dans savedata\\quest_delta.yml : le journal la montre déjà.
+tr: Retouch saved in savedata\\quest_delta.yml: the journal already shows it.
+
 fr: Copier la balise <NAVI>
 tr: Copy the <NAVI> tag
 
@@ -4716,14 +4761,14 @@ tr: Set on « %s »
 fr: Poser sur la quête choisie
 tr: Set on the chosen quest
 
-fr: Ce NPC devient celui de la quête choisie dans le journal : le delta savedata\\quest_npc_delta.yml le retient, et le journal le montre aussitôt. scripts/yaml_tables/apply_quest_npc_delta.py le fusionne dans quests.yml.
-tr: This NPC becomes the one of the quest chosen in the journal: the delta savedata\\quest_npc_delta.yml keeps it, and the journal shows it at once. scripts/yaml_tables/apply_quest_npc_delta.py merges it into quests.yml.
+fr: Ce NPC devient celui de la quête choisie dans le journal : le delta savedata\\quest_delta.yml le retient, et le journal le montre aussitôt. scripts/yaml_tables/apply_quest_delta.py le fusionne dans quests.yml.
+tr: This NPC becomes the one of the quest chosen in the journal: the delta savedata\\quest_delta.yml keeps it, and the journal shows it at once. scripts/yaml_tables/apply_quest_delta.py merges it into quests.yml.
 
 fr: Choisissez d'abord une quête dans le journal des quêtes.
 tr: First choose a quest in the quest journal.
 
-fr: Quête « %s » : NPC posé (%s, %d, %d), dans savedata\\quest_npc_delta.yml.
-tr: Quest « %s »: NPC set (%s, %d, %d), in savedata\\quest_npc_delta.yml.
+fr: Quête « %s » : NPC posé (%s, %d, %d), dans savedata\\quest_delta.yml.
+tr: Quest « %s »: NPC set (%s, %d, %d), in savedata\\quest_delta.yml.
 
 fr: Quête « %s » : le delta des NPC n'a pas pu s'écrire.
 tr: Quest « %s »: the NPC delta could not be written.

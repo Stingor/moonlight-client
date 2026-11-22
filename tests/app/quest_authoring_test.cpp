@@ -1,5 +1,5 @@
 // LES OUTILS D'ÉCRITURE DES QUÊTES, au staff : les balises à coller dans un
-// texte du jeu, le delta des PNJ posés, et les lignes du menu d'entité.
+// texte du jeu, et les lignes du menu d'entité. Le delta : `quest_delta_test.cpp`.
 
 #include <cstdint>
 #include <optional>
@@ -11,7 +11,6 @@
 
 #include "ro/ui/rich_text.h"
 
-#include "quest/quest_npc_delta.h"
 #include "quest/quest_npc_node.h"
 #include "world/quest_authoring_menu.h"
 
@@ -20,16 +19,12 @@ using moonclient::EntityMenuFacts;
 using moonclient::EntityVerb;
 using moonclient::QuestAuthoringLine;
 using moonclient::QuestAuthoringLines;
-using moonclient::QuestNpcPlace;
-using moonclient::QuestNpcPose;
 
 namespace {
 
 constexpr std::uint32_t kNepenthesClass = 1988;
 constexpr std::uint32_t kStrongVine = 7198;
-constexpr std::uint32_t kFirstQuest = 2147;
 constexpr std::uint32_t kSecondQuest = 2148;
-constexpr std::uint32_t kThirdQuest = 2149;
 constexpr std::uint32_t kGroundItemId = 110500;
 
 [[nodiscard]] const QuestAuthoringLine* LineOf(const std::vector<QuestAuthoringLine>& lines,
@@ -40,14 +35,6 @@ constexpr std::uint32_t kGroundItemId = 110500;
     }
   }
   return nullptr;
-}
-
-[[nodiscard]] QuestNpcPose Pose(std::uint32_t quest_id, std::string title, int cell_x) {
-  return QuestNpcPose{
-      .quest_id = quest_id,
-      .title = std::move(title),
-      .place = QuestNpcPlace{
-          .sprite = "4_M_ALCHE_D", .map_name = "mid_camp", .cell_x = cell_x, .cell_y = 254}};
 }
 
 }  // namespace
@@ -78,43 +65,6 @@ TEST_CASE("Balises : un objet, son nom entre crochets", "[app][quetes]") {
   // Sans table des items, le nom montré sert.
   CHECK(moonclient::ItemTagOf(kStrongVine, std::nullopt, "Strong Vine") ==
         "<ITEM>[Strong Vine]<INFO>7198</INFO></ITEM>");
-}
-
-TEST_CASE("Delta des PNJ : une pose remplace celle de sa quête, l'ordre reste croissant",
-          "[app][quetes]") {
-  std::vector<QuestNpcPose> poses;
-  moonclient::PutQuestNpcPose(poses, Pose(kThirdQuest, "Troisième", 1));
-  moonclient::PutQuestNpcPose(poses, Pose(kFirstQuest, "Première", 2));
-  moonclient::PutQuestNpcPose(poses, Pose(kThirdQuest, "Troisième", 3));
-  REQUIRE(poses.size() == 2);
-  CHECK(poses[0].quest_id == kFirstQuest);
-  CHECK(poses[1].quest_id == kThirdQuest);
-  CHECK(poses[1].place.cell_x == 3);
-}
-
-TEST_CASE("Delta des PNJ : le texte se relit tel quel, titre délicat compris", "[app][quetes]") {
-  std::vector<QuestNpcPose> poses;
-  moonclient::PutQuestNpcPose(poses, Pose(kSecondQuest, "Talk: Terris # le frère", 188));
-  moonclient::PutQuestNpcPose(poses, Pose(kFirstQuest, "", 190));
-  const std::string text = moonclient::QuestNpcDeltaText(poses);
-  // L'en-tête dit comment fusionner.
-  CHECK(text.find("apply_quest_npc_delta.py") != std::string::npos);
-  const std::vector<QuestNpcPose> read = moonclient::ParseQuestNpcDelta(text);
-  REQUIRE(read.size() == 2);
-  CHECK(read[0].quest_id == kFirstQuest);
-  CHECK(read[0].title.empty());
-  CHECK(read[1].title == "Talk: Terris # le frère");
-  CHECK(read[1].place.sprite == "4_M_ALCHE_D");
-  CHECK(read[1].place.map_name == "mid_camp");
-  CHECK(read[1].place.cell_x == 188);
-  CHECK(read[1].place.cell_y == 254);
-}
-
-TEST_CASE("Delta des PNJ : un texte vidé, illisible ou sans carte ne donne rien", "[app][quetes]") {
-  CHECK(moonclient::ParseQuestNpcDelta("version: 1\nquests: {}\n").empty());
-  CHECK(moonclient::ParseQuestNpcDelta("quests: [").empty());
-  CHECK(moonclient::ParseQuestNpcDelta("quests:\n  2148:\n    npc: {sprite: S, x: 1, y: 2}\n")
-            .empty());
 }
 
 TEST_CASE("Menu : un PNJ a ses trois outils, la pose grisée sans quête choisie", "[app][quetes]") {

@@ -165,7 +165,8 @@ struct QuestProbe {
 [[nodiscard]] bool Empty(const QuestWindowAction& action) {
   return !action.selected && !action.read_recommended && !action.toggle_active &&
          !action.toggle_tracked && !action.guide_to && !action.warp_to && !action.place_gesture &&
-         action.open_monster == 0 && action.item.gesture == ro::ui::ChatLinkGesture::kNothing &&
+         !action.edit_quest && action.open_monster == 0 &&
+         action.item.gesture == ro::ui::ChatLinkGesture::kNothing &&
          action.followed_address.empty() && !action.forget && !action.forget_all &&
          !action.show_tracker && !action.open_settings && !action.report_bug;
 }
@@ -287,7 +288,7 @@ TEST_CASE("Quêtes : « S'y téléporter » ne se montre qu'au staff, et vise le
   REQUIRE(detail != nullptr);
   CHECK_FALSE(FindHovered(probe, *detail, detail->GetID("S'y téléporter")).has_value());
 
-  probe.view.staff_warp = true;
+  probe.view.staff_tools = true;
   probe.Settle();
   const std::optional<ImVec2> warp = FindHovered(probe, *detail, detail->GetID("S'y téléporter"));
   REQUIRE(warp.has_value());
@@ -301,12 +302,33 @@ TEST_CASE("Quêtes : « S'y téléporter » ne se montre qu'au staff, et vise le
   CHECK_FALSE(click.released.guide_to.has_value());
 }
 
+TEST_CASE("Quêtes : « Modifier » ne se montre qu'au staff, et vise la quête choisie",
+          "[ui][quetes]") {
+  QuestProbe probe;
+  probe.Fill();
+  probe.state.selected = kPoringQuest;
+  probe.view.selected = &probe.rows[0];
+  probe.Settle();
+  ImGuiWindow* detail = Child("##quetes_detail");
+  REQUIRE(detail != nullptr);
+  CHECK_FALSE(FindHovered(probe, *detail, detail->GetID("Modifier")).has_value());
+
+  probe.view.staff_tools = true;
+  probe.Settle();
+  const std::optional<ImVec2> edit = FindHovered(probe, *detail, detail->GetID("Modifier"));
+  REQUIRE(edit.has_value());
+  const Click click = ClickAt(probe, *edit);
+  const std::optional<std::uint32_t>& asked =
+      click.released.edit_quest.has_value() ? click.released.edit_quest : click.pressed.edit_quest;
+  CHECK(asked == std::optional<std::uint32_t>(kPoringQuest));
+}
+
 TEST_CASE("Quêtes : le menu d'un lieu de la description est celui de tout lieu", "[ui][quetes]") {
   QuestProbe probe;
   probe.Fill();
   probe.state.selected = kPoringQuest;
   probe.view.selected = &probe.rows[0];
-  probe.view.staff_warp = true;
+  probe.view.staff_tools = true;
   probe.Settle();
   // Le clic droit du lien arme le menu ; la fenêtre l'ouvre.
   probe.state.place_menu =

@@ -4695,6 +4695,51 @@ tr: Copiar la identidad de pick
 fr: Copier le nœud de quête
 tr: Copiar el nodo de misión
 
+fr: Modifier
+tr: Modificar
+
+fr: Retoucher le titre, le résumé et la description de cette quête, balises comprises.
+tr: Retocar el título, el resumen y la descripción de esta misión, etiquetas incluidas.
+
+fr: Quête (staff)
+tr: Misión (staff)
+
+fr: Quête %u
+tr: Misión %u
+
+fr: Titre
+tr: Título
+
+fr: Le balisage du jeu tel quel : ^RRGGBB, <NAVI>, <ITEM>, <MOBL>. Ctrl+V colle une balise copiée depuis « Outils du staff », là où est le curseur.
+tr: El marcado del juego tal cual: ^RRGGBB, <NAVI>, <ITEM>, <MOBL>. Ctrl+V pega una etiqueta copiada desde « Herramientas del staff », donde está el cursor.
+
+fr: Cette quête n'est pas au catalogue : la retouche créera son entrée.
+tr: Esta misión no está en el catálogo: el retoque creará su entrada.
+
+fr: Quêtes retouchées en attente : %zu. À porter par apply_quest_delta.py, puis relancer le client.
+tr: Misiones retocadas pendientes: %zu. A llevar con apply_quest_delta.py, y luego reiniciar el cliente.
+
+fr: Écrit les champs changés dans savedata\\quest_delta.yml : le journal les montre aussitôt, quests.yml après le passage du script.
+tr: Escribe los campos cambiados en savedata\\quest_delta.yml: el diario los muestra enseguida, quests.yml tras pasar el script.
+
+fr: Oublier la retouche
+tr: Olvidar el retoque
+
+fr: Oublie la saisie : revient à la retouche en attente, sinon au catalogue.
+tr: Olvida lo escrito: vuelve al retoque pendiente, o si no al catálogo.
+
+fr: Le delta des quêtes n'a pas pu s'écrire : rien n'est retenu.
+tr: No se pudo escribir el delta de misiones: no se guarda nada.
+
+fr: Retouche oubliée : la quête revient au catalogue.
+tr: Retoque olvidado: la misión vuelve al catálogo.
+
+fr: Rien ne diffère du catalogue : aucune retouche retenue.
+tr: Nada difiere del catálogo: no se guarda ningún retoque.
+
+fr: Retouche enregistrée dans savedata\\quest_delta.yml : le journal la montre déjà.
+tr: Retoque guardado en savedata\\quest_delta.yml: el diario ya lo muestra.
+
 fr: Copier la balise <NAVI>
 tr: Copiar la etiqueta <NAVI>
 
@@ -4716,14 +4761,14 @@ tr: Poner en « %s »
 fr: Poser sur la quête choisie
 tr: Poner en la misión elegida
 
-fr: Ce NPC devient celui de la quête choisie dans le journal : le delta savedata\\quest_npc_delta.yml le retient, et le journal le montre aussitôt. scripts/yaml_tables/apply_quest_npc_delta.py le fusionne dans quests.yml.
-tr: Este NPC pasa a ser el de la misión elegida en el diario: el delta savedata\\quest_npc_delta.yml lo guarda, y el diario lo muestra enseguida. scripts/yaml_tables/apply_quest_npc_delta.py lo fusiona en quests.yml.
+fr: Ce NPC devient celui de la quête choisie dans le journal : le delta savedata\\quest_delta.yml le retient, et le journal le montre aussitôt. scripts/yaml_tables/apply_quest_delta.py le fusionne dans quests.yml.
+tr: Este NPC pasa a ser el de la misión elegida en el diario: el delta savedata\\quest_delta.yml lo guarda, y el diario lo muestra enseguida. scripts/yaml_tables/apply_quest_delta.py lo fusiona en quests.yml.
 
 fr: Choisissez d'abord une quête dans le journal des quêtes.
 tr: Elige primero una misión en el diario de misiones.
 
-fr: Quête « %s » : NPC posé (%s, %d, %d), dans savedata\\quest_npc_delta.yml.
-tr: Misión « %s »: NPC puesto (%s, %d, %d), en savedata\\quest_npc_delta.yml.
+fr: Quête « %s » : NPC posé (%s, %d, %d), dans savedata\\quest_delta.yml.
+tr: Misión « %s »: NPC puesto (%s, %d, %d), en savedata\\quest_delta.yml.
 
 fr: Quête « %s » : le delta des NPC n'a pas pu s'écrire.
 tr: Misión « %s »: el delta de los NPC no pudo escribirse.

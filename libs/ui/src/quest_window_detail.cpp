@@ -190,7 +190,7 @@ void DrawDeadline(const QuestRowView& row) {
   }
 }
 
-void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_warp, const SkinArt& skin,
+void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
              QuestWindowAction& action) {
   if (!place.has_value()) {
     return;
@@ -211,7 +211,7 @@ void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_warp, const Sk
         .map = Owned(npc.map_name), .x = npc.cell_x, .y = npc.cell_y, .open_window = false};
   }
   SkinTooltip(core::Tr("Guider le personnage jusqu'au PNJ"));
-  if (!staff_warp) {
+  if (!staff_tools) {
     return;
   }
   ImGui::SameLine();
@@ -451,7 +451,7 @@ void DrawPoster(const SkinImage& image) {
   return lines;
 }
 
-void DrawRecommendedDetail(const QuestRecommendedView& entry, bool staff_warp, const SkinArt& skin,
+void DrawRecommendedDetail(const QuestRecommendedView& entry, bool staff_tools, const SkinArt& skin,
                            PaneRequests& requests, QuestWindowAction& action) {
   DrawPoster(entry.image);
   ImGui::PushFont(nullptr, kDetailTitleSize);
@@ -463,7 +463,7 @@ void DrawRecommendedDetail(const QuestRecommendedView& entry, bool staff_warp, c
     ColoredParagraph(FaintInk(), entry.summary);
   }
   ImGui::Dummy(ImVec2(0.0F, Px(kBlockGap)));
-  DrawNpc(entry.npc, staff_warp, skin, action);
+  DrawNpc(entry.npc, staff_tools, skin, action);
   for (std::size_t rank = 0; rank < entry.blocks.size(); ++rank) {
     ImGui::Dummy(ImVec2(0.0F, Px(kSectionGap)));
     const std::vector<std::string> lines = LinesOf(entry.blocks[rank]);
@@ -488,7 +488,7 @@ void DrawDetail(const QuestWindowView& view, const QuestArt& art, const SkinArt&
       DrawNothingChosen(art.detail_recommended.usable() ? art.detail_recommended : art.detail_empty,
                         core::Tr("Choisissez une recommandation."));
     } else {
-      DrawRecommendedDetail(*view.selected_recommended, view.staff_warp, skin, requests, action);
+      DrawRecommendedDetail(*view.selected_recommended, view.staff_tools, skin, requests, action);
     }
     return;
   }
@@ -508,10 +508,19 @@ void DrawDetail(const QuestWindowView& view, const QuestArt& art, const SkinArt&
   if (view.tab != QuestTab::kHistory) {
     DrawStatus(row);
     DrawDeadline(row);
-    DrawNpc(row.npc, view.staff_warp, skin, action);
+    DrawNpc(row.npc, view.staff_tools, skin, action);
   }
   if (row.unknown) {
     ColoredParagraph(FaintInk(), core::Tr("Cette quête n'est pas dans le catalogue."));
+  }
+  // LE STAFF RETOUCHE la quête : titre, résumé, description.
+  if (view.staff_tools) {
+    if (SkinSmallButton(core::Tr("Modifier"), skin)) {
+      action.edit_quest = row.quest_id;
+    }
+    SkinTooltip(
+        core::Tr("Retoucher le titre, le résumé et la description de cette quête, "
+                 "balises comprises."));
   }
   DrawDescription(row, action, requests);
   DrawObjectives(row, action);

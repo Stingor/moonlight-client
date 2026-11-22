@@ -174,7 +174,7 @@ void DrawPlaceMenu(QuestWindowState& state, const QuestWindowView& view,
     ImGui::OpenPopup(kPlaceMenuId);
   }
   const ChatLinkAsk chosen = DrawChatLinkMenu(kPlaceMenuId, ChatLinkKind::kPlace, 0, 0, menu.label,
-                                              {}, nullptr, nullptr, {}, nullptr, view.staff_warp);
+                                              {}, nullptr, nullptr, {}, nullptr, view.staff_tools);
   if (chosen.gesture == ChatLinkGesture::kDescribe) {
     action.guide_to = menu.place;
   } else if (chosen.gesture != ChatLinkGesture::kNothing) {

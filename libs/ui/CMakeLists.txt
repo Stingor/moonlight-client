@@ -38,6 +38,7 @@ find_package(imgui CONFIG REQUIRED)
 add_library(ro_ui STATIC
     src/achievement_panes.cpp
     src/achievement_window.cpp
+    src/quest_editor_window.cpp
     src/quest_window.cpp
     src/quest_window_detail.cpp
     src/quest_window_list.cpp

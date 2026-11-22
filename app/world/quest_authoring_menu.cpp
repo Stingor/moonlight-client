@@ -29,8 +29,8 @@ std::vector<QuestAuthoringLine> QuestAuthoringLines(const EntityMenuFacts& facts
                        : std::string(Tr("Poser sur la quête choisie")),
           .verb = EntityVerb::kPoseQuestNpc,
           .tip = Tr("Ce NPC devient celui de la quête choisie dans le journal : le delta "
-                    "savedata\\quest_npc_delta.yml le retient, et le journal le montre "
-                    "aussitôt. scripts/yaml_tables/apply_quest_npc_delta.py le fusionne dans "
+                    "savedata\\quest_delta.yml le retient, et le journal le montre "
+                    "aussitôt. scripts/yaml_tables/apply_quest_delta.py le fusionne dans "
                     "quests.yml.")};
       if (facts.chosen_quest_id == 0) {
         pose.refusal = Tr("Choisissez d'abord une quête dans le journal des quêtes.");

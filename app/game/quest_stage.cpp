@@ -59,7 +59,7 @@ void QuestStage::StartSession() {
   log_.Clear();
   memory_ = QuestMemory{};
   LoadQuestMemory(client_root_, memory_);
-  posed_ = LoadQuestNpcDelta(client_root_);
+  delta_ = LoadQuestDelta(client_root_);
   character_.clear();
   arrived_early_.clear();
   toggle_asked_ = false;
@@ -240,17 +240,23 @@ std::string QuestStage::DepartureLine(std::uint32_t quest_id,
 }
 
 std::string QuestStage::CatalogTitle(std::uint32_t quest_id) const {
+  // UN TITRE RETOUCHÉ PAR LE STAFF se lit partout où le catalogue nomme la
+  // quête : journal, suivi, conversation.
+  if (const QuestDeltaEntry* edit = FindQuestDelta(delta_, quest_id);
+      edit != nullptr && edit->title.has_value()) {
+    return *edit->title;
+  }
   const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(quest_id) : nullptr;
   return info != nullptr ? info->title : std::string();
 }
 
 std::optional<QuestNpc> QuestStage::NpcOf(std::uint32_t quest_id, const QuestInfo* info) const {
-  const auto posed = std::ranges::find(posed_, quest_id, &QuestNpcPose::quest_id);
-  if (posed != posed_.end()) {
-    return QuestNpc{.sprite = posed->place.sprite,
-                    .map_name = posed->place.map_name,
-                    .cell_x = posed->place.cell_x,
-                    .cell_y = posed->place.cell_y};
+  if (const QuestDeltaEntry* posed = FindQuestDelta(delta_, quest_id);
+      posed != nullptr && posed->npc.has_value()) {
+    return QuestNpc{.sprite = posed->npc->sprite,
+                    .map_name = posed->npc->map_name,
+                    .cell_x = posed->npc->cell_x,
+                    .cell_y = posed->npc->cell_y};
   }
   return info != nullptr ? info->npc : std::nullopt;
 }
@@ -266,13 +272,12 @@ QuestStage::ChosenQuest QuestStage::Chosen(const QuestWindows& windows) const {
 bool QuestStage::PoseNpc(std::uint32_t quest_id, const QuestNpcPlace& place) {
   // ⚠ RELU AVANT D'ÉCRIRE : un autre client, sur la même installation, a pu
   // poser les siens depuis.
-  std::vector<QuestNpcPose> poses = LoadQuestNpcDelta(client_root_);
-  PutQuestNpcPose(poses,
-                  QuestNpcPose{.quest_id = quest_id, .title = TitleOf(quest_id), .place = place});
-  if (!SaveQuestNpcDelta(client_root_, poses)) {
+  std::vector<QuestDeltaEntry> entries = LoadQuestDelta(client_root_);
+  PutQuestNpc(entries, quest_id, place);
+  if (!SaveQuestDelta(client_root_, entries)) {
     return false;
   }
-  posed_ = std::move(poses);
+  delta_ = std::move(entries);
   return true;
 }
 
@@ -570,6 +575,12 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   if (answer.place_gesture.has_value()) {
     place_gesture_ = answer.place_gesture;
   }
+  // « MODIFIER » : le droit se relit au geste, le bouton a pu être dessiné avant
+  // qu'il ne tombe.
+  if (answer.edit_quest.has_value() && windows.staff_tools) {
+    editor_notice_.clear();
+    ro::ui::OpenQuestEditor(windows.editor, *answer.edit_quest);
+  }
   if (answer.open_monster != 0) {
     monster_ = answer.open_monster;
   }
@@ -613,6 +624,7 @@ void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net
   track_new_quests_ = tracker.look.track_new_quests;
   Restore(windows, world, now_unix_s);
   Follow(windows, tracker, link, now_ms);
+  FollowEditor(windows);
   SayReadyWaits(windows, world, now_unix_s, now_ms);
   std::erase_if(flash_until_ms_, [now_ms](const auto& flash) {
     return static_cast<std::int32_t>(flash.second - now_ms) <= 0;
@@ -635,9 +647,10 @@ void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net
     ComposeWindow(windows, now_unix_s);
     ChooseFirstWhenNone(windows);
     view_.tracker_shown = tracker.shown;
-    view_.staff_warp = windows.staff_warp;
+    view_.staff_tools = windows.staff_tools;
     windows.view = &view_;
   }
+  ComposeEditor(windows);
 }
 
 }  // namespace moonclient

@@ -20,12 +20,19 @@ void UiStage::DrawQuestWindows(QuestWindows& quests, TrackerWindows& tracker) {
   if (quests.view != nullptr && quests.art != nullptr) {
     quests.answer = ro::ui::DrawQuestWindow(quests.window, *quests.view, *quests.art, skin_);
   }
+  // LA RETOUCHE DU STAFF, par-dessus le journal qui l'a ouverte.
+  if (quests.editor_view != nullptr) {
+    quests.editor_answer = ro::ui::DrawQuestEditor(quests.editor, *quests.editor_view, skin_);
+  }
 }
 
 void UiStage::RegisterQuestEscapes(QuestWindows& quests) {
   // Échap baisse l'interrupteur : la fenêtre se ferme, sans un octet.
   if (quests.view != nullptr) {
     escape_.Register(ro::ui::kQuestWindowId, &quests.window.open);
+  }
+  if (quests.editor_view != nullptr) {
+    escape_.Register(ro::ui::kQuestEditorId, &quests.editor.open);
   }
 }
 

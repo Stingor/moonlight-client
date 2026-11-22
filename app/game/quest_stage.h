@@ -25,6 +25,7 @@
 #include "ro/sim/quest_log.h"
 #include "ro/sim/world_fwd.h"
 #include "ro/ui/chat_link.h"
+#include "ro/ui/quest_editor_window.h"
 #include "ro/ui/quest_window.h"
 #include "ro/ui/rich_text.h"
 #include "ro/ui/tracker_panel.h"
@@ -32,8 +33,8 @@
 #include "game/bug_report_context.h"
 #include "game/trade_items.h"
 #include "quest/quest_catalog.h"
+#include "quest/quest_delta.h"
 #include "quest/quest_memory.h"
-#include "quest/quest_npc_delta.h"
 #include "quest/recommended_catalog.h"
 #include "quest/tracker_memory.h"
 
@@ -52,7 +53,12 @@ struct QuestWindows {
   // s'est pas rouverte depuis.
   bool news_lit = false;
   // Le compte a les outils du staff, relu à chaque image.
-  bool staff_warp = false;
+  bool staff_tools = false;
+  // LA RETOUCHE D'UNE QUÊTE, au staff : sa fenêtre, ce qu'elle montre — nul
+  // quand elle est fermée —, et ce qu'elle a rendu.
+  ro::ui::QuestEditorState editor;
+  const ro::ui::QuestEditorView* editor_view = nullptr;
+  ro::ui::QuestEditorAnswer editor_answer;
 };
 
 // LE PANNEAU DE SUIVI, commun aux quêtes et aux succès : deux panneaux au
@@ -167,6 +173,13 @@ class QuestStage {
   [[nodiscard]] std::string CatalogTitle(std::uint32_t quest_id) const;
   // Le PNJ de la quête : celui que le staff a posé, sinon celui du catalogue.
   [[nodiscard]] std::optional<QuestNpc> NpcOf(std::uint32_t quest_id, const QuestInfo* info) const;
+  // ── LA RETOUCHE D'UNE QUÊTE, au staff : `quest_edit.cpp` ─────────────────
+  // Les textes du catalogue, et ceux que le journal montre — retouches comprises.
+  [[nodiscard]] QuestTexts CatalogTexts(std::uint32_t quest_id) const;
+  [[nodiscard]] QuestTexts TextsOf(std::uint32_t quest_id) const;
+  // Ce que la fenêtre a rendu, puis sa vue de l'image suivante.
+  void FollowEditor(QuestWindows& windows);
+  void ComposeEditor(QuestWindows& windows);
   void LoadArt();
   [[nodiscard]] ro::ui::SkinImage ImageAt(std::string_view leaf) const;
   [[nodiscard]] ro::ui::SkinImage IconOf(std::string_view icon_key) const;
@@ -196,8 +209,14 @@ class QuestStage {
   ro::sim::QuestLog log_;
   std::filesystem::path client_root_;
   QuestMemory memory_;
-  // Les PNJ posés par le staff, relus du delta à chaque partie.
-  std::vector<QuestNpcPose> posed_;
+  // Les retouches du staff — PNJ posés, textes —, relues du delta à chaque
+  // partie et après chaque écriture.
+  std::vector<QuestDeltaEntry> delta_;
+  // La vue de la fenêtre de retouche, et ce qu'elle dit du dernier geste.
+  ro::ui::QuestEditorView editor_view_;
+  QuestTexts editor_start_;
+  std::string editor_notice_;
+  bool editor_notice_ok_ = true;
   // Le personnage dont la mémoire s'est posée ; vide tant qu'on ne le sait pas.
   std::string character_;
   // Les quêtes reçues avant que le personnage soit connu : leur arrivée se
