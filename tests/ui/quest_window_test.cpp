@@ -271,11 +271,21 @@ TEST_CASE("Quêtes : une quête complète se détaille, et « Y aller » guide v
   CHECK(guide->x == 365);
   CHECK(guide->y == 255);
 
-  // L'historique ne montre que le titre et la description : pas de PNJ.
+  // L'HISTORIQUE GARDE LE PNJ : on y retourne pour refaire la quête.
   probe.state.tab = QuestTab::kHistory;
   probe.view.tab = QuestTab::kHistory;
   probe.Settle();
-  CHECK_FALSE(FindHovered(probe, *Child("##quetes_detail"), detail->GetID("Y aller")).has_value());
+  ImGuiWindow* history_detail = Child("##quetes_detail");
+  REQUIRE(history_detail != nullptr);
+  const std::optional<ImVec2> history_go =
+      FindHovered(probe, *history_detail, history_detail->GetID("Y aller"));
+  REQUIRE(history_go.has_value());
+  const Click history_click = ClickAt(probe, *history_go);
+  const std::optional<ro::ui::RichPlace>& history_guide =
+      history_click.released.guide_to.has_value() ? history_click.released.guide_to
+                                                  : history_click.pressed.guide_to;
+  REQUIRE(history_guide.has_value());
+  CHECK(history_guide->map == "prt_fild03");
 }
 
 TEST_CASE("Quêtes : « S'y téléporter » ne se montre qu'au staff, et vise le PNJ", "[ui][quetes]") {

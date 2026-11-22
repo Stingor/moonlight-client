@@ -504,12 +504,13 @@ void DrawDetail(const QuestWindowView& view, const QuestArt& art, const SkinArt&
   ImGui::PushFont(nullptr, kDetailBodySize);
   ImGui::PushStyleColor(ImGuiCol_Text, BodyInk());
   // UNE QUÊTE SORTIE DU JOURNAL n'a plus d'état de jeu : ni actif, ni
-  // échéance, ni PNJ à guider.
+  // échéance. Son PNJ reste : on y retourne pour la refaire, ou pour l'aide
+  // qu'il donne.
   if (view.tab != QuestTab::kHistory) {
     DrawStatus(row);
     DrawDeadline(row);
-    DrawNpc(row.npc, view.staff_tools, skin, action);
   }
+  DrawNpc(row.npc, view.staff_tools, skin, action);
   if (row.unknown) {
     ColoredParagraph(FaintInk(), core::Tr("Cette quête n'est pas dans le catalogue."));
   }
