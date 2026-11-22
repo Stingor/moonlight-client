@@ -130,7 +130,7 @@ void DrawIcons(const ItemSheetEditorView& view) {
 void DrawDescription(ItemSheetEditorState& state, float description_height) {
   FieldLabel(core::Tr("Description"));
   ImGui::InputTextMultiline("##description", state.description.data(), state.description.size(),
-                            ImVec2(-FLT_MIN, description_height));
+                            ImVec2(-FLT_MIN, description_height), ImGuiInputTextFlags_WordWrap);
 }
 
 // LE DOS DE CARTE : choisir une couleur écrit la ressource. Une ressource hors

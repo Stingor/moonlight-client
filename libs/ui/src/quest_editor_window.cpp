@@ -84,7 +84,7 @@ void DrawFields(QuestEditorState& state, float description_height) {
                  "balise copiée depuis « Outils du staff », là où est le curseur."));
   }
   ImGui::InputTextMultiline("##description", state.description.data(), state.description.size(),
-                            ImVec2(-FLT_MIN, description_height));
+                            ImVec2(-FLT_MIN, description_height), ImGuiInputTextFlags_WordWrap);
 }
 
 // L'APERÇU : la description saisie, rendue comme le journal la montre.
