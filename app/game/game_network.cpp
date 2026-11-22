@@ -453,6 +453,10 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
   // Voir `ro/sim/pending_action.h`.
   if (link_.is_open()) {
     grimoire_.AdvancePending(link_, world_, planner_, PlannedMapOf(*stage_), now_ms);
+    // LA CAPTURE ARRIVÉE À PORTÉE ouvre la machine à sous, au lieu d'un sort.
+    if (const std::optional<std::uint32_t> target = grimoire_.TakeCaptureTarget()) {
+      pieces_.pet->BeginTaming(*target, world_);
+    }
     // LE SUIVI D'UN JOUEUR, au même tour : voir `world/follow_rules.h`.
     TickFollow(world_mouse_.follow,
                {.link = &link_,

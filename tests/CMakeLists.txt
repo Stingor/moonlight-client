@@ -426,6 +426,7 @@ add_executable(ro_tests
     render/attack_animation_test.cpp
     render/attack_sound_test.cpp
     render/companion_cart_test.cpp
+    render/window_layer_test.cpp
     render/companion_falcon_test.cpp
     render/shown_job_test.cpp
     render/union_hover_test.cpp
@@ -848,6 +849,7 @@ add_executable(ro_tests
     ui/emblem_canvas_test.cpp
     ui/guild_tab_test.cpp
     ui/storage_window_test.cpp
+    ui/pet_taming_reel_test.cpp
     ui/title_action_test.cpp
     ui/loading_screen_test.cpp
     ui/survivors_hud_test.cpp

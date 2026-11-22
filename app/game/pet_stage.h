@@ -3,20 +3,26 @@
 // LE FAMILIER DANS LA BOUCLE DE LA PARTIE : ce que le serveur en dit, ce que
 // ses deux fenêtres montrent, et ce que leurs gestes deviennent sur le fil.
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "ro/net/connection.h"
 #include "ro/net/world_update.h"
 #include "ro/proto/pet_packets.h"
+#include "ro/render/icon_texture.h"
 #include "ro/sim/banned_words.h"
 #include "ro/sim/hunger_alarm.h"
 #include "ro/sim/pet.h"
 #include "ro/sim/world.h"
 #include "ro/ui/pet_hatch_window.h"
+#include "ro/ui/pet_taming_reel.h"
+#include "ro/ui/pet_taming_window.h"
 #include "ro/ui/pet_window.h"
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/pet_tables.h"
@@ -92,18 +98,22 @@ class PetStage {
 
   // ── LA CAPTURE ──────────────────────────────────────────────────────────
   //
-  // Un objet de capture a servi : le serveur ouvre la capture, et le clic
-  // gauche suivant désigne le monstre. Clic droit ou Échap y renoncent sans
-  // rien envoyer.
+  // Un objet de capture a servi : le serveur ouvre la capture, que le grimoire
+  // arme (`SkillBookPanel::ArmCapture`). Le monstre cliqué, puis approché à
+  // portée, ouvre la machine à sous ; son levier envoie la tentative, et la
+  // réponse arrête la bobine sur son issue. Voir `ro::ui::PetTamingReel`.
 
-  [[nodiscard]] bool capture_armed() const noexcept { return pet_.capture_armed(); }
-  void DisarmCapture() noexcept { pet_.CloseCapture(); }
   // La capture vient de s'ouvrir : elle remplace toute autre visée armée.
   [[nodiscard]] bool TakeCaptureOpened() noexcept { return pet_.TakeCaptureOpened(); }
-  // Le clic de la capture, sur l'acteur `actor_id` (zéro : aucun). Un acteur
-  // qui n'est ni un joueur ni notre familier reçoit la tentative, et la visée
-  // se referme ; tout autre clic est avalé, et la visée reste.
-  void CaptureAt(std::uint32_t actor_id, ro::net::Connection& link, const ro::sim::World& world);
+  // La capture arrivée à portée de `target_id`. Sur une monture, le refus se dit
+  // dans la conversation ; sur un joueur ou sur notre familier, rien ne
+  // s'ouvre. Sinon la machine s'ouvre sur lui.
+  void BeginTaming(std::uint32_t target_id, ro::sim::World& world);
+  // Compose la machine de cette image, et la fait avancer d'un pas au rythme de
+  // l'écran du jeu.
+  void StageTaming(ro::vfs::Vfs& vfs, ro::ui::PetTamingWindowView& view, std::uint32_t now_ms);
+  // Le levier tiré : la tentative part, une fois par machine ouverte.
+  void ApplyTaming(const ro::ui::PetTamingWindowAction& asked, ro::net::Connection& link);
 
   // ── CE QUE LE SAC DEMANDE ───────────────────────────────────────────────
 
@@ -182,6 +192,20 @@ class PetStage {
   // leur table avec celle des familiers, et les lit sur l'autre branche du même
   // paquet des coups.
   MonsterTalkStage monster_talk_;
+
+  // LA MACHINE À SOUS : sa bobine, et ses images lues au premier besoin — une
+  // liste par action montrée, vide si l'installation ne la porte pas.
+  void LoadTaming(ro::vfs::Vfs& vfs);
+  ro::ui::PetTamingReel taming_;
+  std::array<std::vector<ro::render::IconTexture>, 2> taming_frames_;
+  std::array<std::size_t, 2> taming_frame_counts_{};
+  bool taming_tried_ = false;
+  // L'heure du premier pas de la machine ouverte, et le nombre de pas faits
+  // depuis : la bobine avance au plus d'un pas par image, et pas plus vite
+  // que l'écran du jeu.
+  std::optional<std::uint32_t> taming_since_ms_;
+  std::uint64_t taming_steps_ = 0;
+  std::optional<ro::ui::TamingReelShown> taming_shown_;
 };
 
 }  // namespace moonclient

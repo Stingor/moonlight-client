@@ -10,6 +10,14 @@ bool SkillTargetsTrap(const KnownSkill& skill) {
   return !SkillNeedsGround(skill) && (skill.targeting & kSkillTrap) != 0;
 }
 
+KnownSkill CaptureSkill() {
+  return KnownSkill{.id = kCaptureSkillId,
+                    .level = 0,
+                    .range_cells = kCaptureRangeCells,
+                    .targeting = kSkillOnEnemy,
+                    .name = std::string(kCaptureSkillName)};
+}
+
 bool SkillCastsOnSelf(const KnownSkill& skill) {
   return !SkillNeedsGround(skill) && !SkillTargetsTrap(skill) &&
          (skill.targeting & kSkillOnSelf) != 0;

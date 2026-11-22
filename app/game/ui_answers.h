@@ -41,6 +41,7 @@ struct NpcIllustrationAction;
 struct OptionsWindowAction;
 struct PaletteEditorAction;
 struct PetHatchWindowAction;
+struct PetTamingWindowAction;
 struct PetWindowAction;
 struct PlayerReportAnswer;
 struct RepairWindowAction;
@@ -131,6 +132,8 @@ struct UiAnswers {
   // Ce que la fiche du familier et la liste d'éclosion ont demandé.
   Held<ro::ui::PetWindowAction> pet;
   Held<ro::ui::PetHatchWindowAction> pet_hatch;
+  // Le levier de la machine à sous.
+  Held<ro::ui::PetTamingWindowAction> pet_taming;
   // Le message de Talkie Box qu'il a écrit — ou son abandon.
   Held<ro::ui::TalkboxWindowAction> talkbox;
   // Les réglages avancés d'une tactique, changés ou refermés.

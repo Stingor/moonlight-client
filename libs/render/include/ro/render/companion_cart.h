@@ -11,6 +11,7 @@
 #include "ro/formats/image.h"
 #include "ro/formats/spr.h"
 #include "ro/render/companion_falcon.h"
+#include "ro/render/window_layer.h"
 
 // LA CHARRETTE D'UN MARCHAND : un sprite-enfant qui naît derrière tout acteur
 // portant l'état « pousse une charrette », et qu'il TRAÎNE au bout d'une longe
@@ -134,17 +135,10 @@ void StepCart(Cart& cart, const FalconMaster& master, const FalconGround& ground
 // Le côté d'un bouton de la liste, en pixels.
 inline constexpr std::int32_t kCartButtonSidePixels = 100;
 
-// Le coin haut-gauche d'un calque, en pixels, depuis l'origine de son image
-// d'animation.
-struct ButtonLayerCorner {
-  std::int32_t x = 0;
-  std::int32_t y = 0;
-};
+// Le coin haut-gauche d'un calque : celui de toute fenêtre du jeu.
+using ButtonLayerCorner = WindowLayerCorner;
 
-// LE COIN D'UN CALQUE, tel que le jeu le range en lisant le .act : dès la 2.0,
-// l'écart moins la moitié ARRONDIE VERS LE HAUT de la taille, ramené à
-// l'échelle un. La taille est celle que le calque déclare (2.5), sinon celle de
-// son image ; avant la 2.0, l'écart reste tel quel. Vide pour une échelle nulle.
+// LE COIN D'UN CALQUE d'un bouton de la liste : voir `LayerCornerOf`.
 [[nodiscard]] std::optional<ButtonLayerCorner> CartButtonLayerCorner(
     const formats::ActLayer& layer, std::int32_t act_version, std::int32_t image_width,
     std::int32_t image_height) noexcept;

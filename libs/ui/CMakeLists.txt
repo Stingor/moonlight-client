@@ -143,6 +143,8 @@ add_library(ro_ui STATIC
     src/staff_slider.cpp
     src/mercenary_tab.cpp
     src/pet_hatch_window.cpp
+    src/pet_taming_reel.cpp
+    src/pet_taming_window.cpp
     src/pet_window.cpp
     src/profiles_page.cpp
     src/loading_screen.cpp

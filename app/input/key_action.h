@@ -53,7 +53,6 @@ class MemorialStage;
 class MailStage;
 class ChatRoomStage;
 class CompanionAiStage;
-class PetStage;
 class MvpTrackerStage;
 class MarketStage;
 
@@ -90,8 +89,6 @@ struct KeyPress {
   // L'IA DES DEUX COMPAGNONS : Alt+T et Ctrl+T basculent leur attente, et Échap
   // désarme le skill de compagnon qui attend sa cible.
   CompanionAiStage* companion_ai = nullptr;
-  // LE PET : Échap renonce à la capture ouverte, sans rien envoyer.
-  PetStage* pet_stage = nullptr;
   // LA FICHE DU PET. ⚠ LA TOUCHE NE FAIT QUE DEMANDER LA BASCULE : la fiche se
   // redemande au serveur en même temps, et c'est la partie qui tient la
   // connexion.

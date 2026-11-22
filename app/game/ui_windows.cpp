@@ -36,6 +36,7 @@
 #include "ro/ui/packet_window.h"
 #include "ro/ui/palette_editor.h"
 #include "ro/ui/pet_hatch_window.h"
+#include "ro/ui/pet_taming_window.h"
 #include "ro/ui/pet_window.h"
 #include "ro/ui/pick_boxes.h"
 #include "ro/ui/player_report_window.h"

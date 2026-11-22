@@ -5,6 +5,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -61,6 +62,18 @@ inline constexpr std::uint16_t kSkillTrap = 0x20;
 // cible : le serveur écarte de la demande au sol toute compétence qui n'y porte
 // pas le drapeau du sol.
 [[nodiscard]] bool SkillTargetsTrap(const KnownSkill& skill);
+
+// ── LA CAPTURE D'UN MONSTRE, UNE COMPÉTENCE QUE LE SERVEUR NE CONNAÎT PAS ──
+//
+// Le client l'arme quand le serveur ouvre une capture : elle vise un monstre,
+// approche le personnage à portée comme tout sort visé, puis ouvre la machine à
+// sous au lieu d'envoyer une demande de compétence. Elle n'a pas de rang.
+inline constexpr std::uint16_t kCaptureSkillId = 10000;
+inline constexpr std::uint16_t kCaptureRangeCells = 5;
+// Le nom interne qu'elle porte dans le grimoire, faute d'entrée au serveur.
+inline constexpr std::string_view kCaptureSkillName = "Capture Monster";
+// Ce que le grimoire arme quand une capture s'ouvre.
+[[nodiscard]] KnownSkill CaptureSkill();
 
 // Talkie Box : la compétence au sol qui demande un texte avant de partir.
 inline constexpr std::uint16_t kTalkieBoxSkill = 125;

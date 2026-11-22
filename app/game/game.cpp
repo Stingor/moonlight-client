@@ -395,6 +395,7 @@ void Game::DrawInterface(std::uint32_t now_ms) {
   StageChat(now_ms);
   StageDescriptions(now_ms);
   StageContainers();
+  pieces_.pet->StageTaming(*vfs_, *windows_.pet_taming_view, now_ms);
   pieces_.craft->Stage(world_, link_, windows_.make_item, windows_.weapon_refine,
                        settings_->options().pages().make_item->settings(),
                        settings_->options().pages().weapon_refine->settings(), now_ms);
@@ -658,6 +659,7 @@ void Game::DrawInterface(std::uint32_t now_ms) {
   pieces_.spell_list->Apply(answers.spell_list, link_);
   pieces_.repair->Apply(answers.repair, link_);
   pieces_.pet->Apply(answers.pet, answers.pet_hatch, windows_.pet, link_, world_, now_ms);
+  pieces_.pet->ApplyTaming(*answers.pet_taming, link_);
   // LA FICHE DU PET suit son bloc de réglages, et sa puce y mène.
   const PetSettings& pet_page = settings_->options().pages().pet->settings();
   windows_.pet->confirm_return_to_egg = pet_page.confirm_return_to_egg;

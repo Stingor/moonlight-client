@@ -3,6 +3,7 @@
 #include <string>
 
 #include "ro/core/i18n.h"
+#include "ro/sim/skill_book.h"
 #include "ro/sim/skill_tree.h"
 
 namespace moonclient {
@@ -95,6 +96,10 @@ std::uint16_t ArmedLevelAfterWheel(std::uint16_t armed_level, std::uint16_t lear
 
 std::string ArmedBannerText(const ro::sim::SkillTree* skills, std::uint16_t skill_id,
                             std::uint16_t level, bool with_level) {
+  // La capture n'a ni entrée dans les tables ni rang.
+  if (skill_id == ro::sim::kCaptureSkillId) {
+    return ro::core::Tr("Capturer un monstre");
+  }
   const ro::sim::SkillNode* node = skills != nullptr ? skills->Find(skill_id) : nullptr;
   std::string text = node != nullptr && !node->display_name.empty()
                          ? node->display_name

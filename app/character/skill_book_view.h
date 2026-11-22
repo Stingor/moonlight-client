@@ -67,6 +67,16 @@ class SkillBookPanel {
 
   void Disarm() { armed_.reset(); }
 
+  // LA CAPTURE QUE LE SERVEUR VIENT D'OUVRIR s'arme comme une compétence qui
+  // vise un monstre, et remplace ce qui l'était. ⚠ ELLE NE COMPTE PAS COMME UN
+  // ARMEMENT pour Quick cast : elle attend toujours le clic.
+  void ArmCapture() { armed_ = ro::sim::CaptureSkill(); }
+  // Le monstre sur qui la capture vient de partir, à portée, une fois ; rien
+  // sinon. Aucune demande de compétence ne part pour elle.
+  [[nodiscard]] std::optional<std::uint32_t> TakeCaptureTarget() noexcept {
+    return std::exchange(capture_target_, std::nullopt);
+  }
+
   // Les tables du client, d'où vient le NOM AFFICHÉ qu'écrivent les lignes du
   // grimoire. Nul tant qu'elles manquent : le nom interne les remplace.
   void UseSkillTree(const ro::sim::SkillTree* tree) noexcept { tree_ = tree; }
@@ -271,6 +281,7 @@ class SkillBookPanel {
   std::uint32_t entity_casts_ = 0;
   bool cart_choice_asked_ = false;
   std::optional<GroundCast> talkbox_asked_;
+  std::optional<std::uint32_t> capture_target_;
   std::uint32_t arms_ = 0;
   ro::sim::ApproachWalkClock approach_clock_;
   // Le premier rang MONTRÉ. Il survit à une fermeture : rouvrir le grimoire

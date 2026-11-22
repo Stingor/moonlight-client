@@ -9,6 +9,7 @@
 #include <span>
 
 #include "ro/render/actor_sprite.h"
+#include "ro/render/window_layer.h"
 
 namespace ro::render {
 namespace {
@@ -95,30 +96,6 @@ constexpr std::uint32_t kOptionInvisible = 0x40;
 
 constexpr float kDegreesPerHalfTurn = 180.0F;
 constexpr std::size_t kChannelsPerPixel = 4;
-constexpr std::size_t kAlphaChannel = 3;
-constexpr float kChannelMax = 255.0F;
-
-// La version de .act (majeure × 10 + mineure) à partir de laquelle le jeu range
-// chaque calque par son COIN haut-gauche et non plus par son centre.
-constexpr std::int32_t kCartButtonCornerVersion = 20;
-// Au-delà, un coin ne tient plus dans l'entier du jeu, ou sa différence avec un
-// autre déborderait : le calque sort du bouton.
-constexpr float kMostCornerMagnitude = 1073741824.0F;
-
-// Le coin d'un calque le long d'un axe : son écart, moins la MOITIÉ ARRONDIE
-// VERS LE HAUT de sa taille mise à l'échelle, le tout ramené à l'échelle un et
-// tronqué vers zéro. Vide pour une échelle nulle, ou un coin hors de portée.
-std::optional<std::int32_t> CornerAlong(float offset, std::int32_t size, float scale) noexcept {
-  if (scale == 0.0F) {
-    return std::nullopt;
-  }
-  const std::int32_t half_up = size % 2 + size / 2;
-  const float corner = (offset - static_cast<float>(half_up) * scale) / scale;
-  if (!(std::fabs(corner) < kMostCornerMagnitude)) {
-    return std::nullopt;
-  }
-  return static_cast<std::int32_t>(corner);
-}
 
 bool IsSuperNovice(std::uint32_t job_id) noexcept {
   return std::ranges::find(kSuperNoviceJobs, job_id) != kSuperNoviceJobs.end();
@@ -132,47 +109,6 @@ bool IsBaby(std::uint32_t job_id) noexcept {
 
 float DistanceXz(const FalconPoint& from, const FalconPoint& to) noexcept {
   return std::hypot(to.x - from.x, to.z - from.z);
-}
-
-// Pose `source` dans `into`, son coin haut-gauche en (left, top), par
-// recouvrement alpha, sans teinte. Ce qui dépasse est coupé.
-//
-// ⚠ LE MIROIR RETOURNE LA PARTIE VISIBLE, et non l'image entière : la colonne
-// posée le plus à gauche montre la dernière colonne que la coupe laisse.
-void Blit(formats::Image& into, const formats::Image& source, std::int32_t left, std::int32_t top,
-          bool mirrored) {
-  const std::int32_t first_column = std::max(0, -left);
-  const std::int32_t end_column = std::min(source.width, into.width - left);
-  for (std::int32_t row = 0; row < source.height; ++row) {
-    const std::int32_t y = top + row;
-    if (y < 0 || y >= into.height) {
-      continue;
-    }
-    for (std::int32_t column = first_column; column < end_column; ++column) {
-      const std::int32_t x = left + column;
-      const std::int32_t read_column = mirrored ? first_column + end_column - 1 - column : column;
-      const std::size_t from =
-          (static_cast<std::size_t>(row) * static_cast<std::size_t>(source.width) +
-           static_cast<std::size_t>(read_column)) *
-          kChannelsPerPixel;
-      const std::size_t to = (static_cast<std::size_t>(y) * static_cast<std::size_t>(into.width) +
-                              static_cast<std::size_t>(x)) *
-                             kChannelsPerPixel;
-      const float alpha = static_cast<float>(source.pixels[from + kAlphaChannel]) / kChannelMax;
-      if (alpha <= 0.0F) {
-        continue;
-      }
-      for (std::size_t channel = 0; channel < kAlphaChannel; ++channel) {
-        const float colour = static_cast<float>(source.pixels[from + channel]);
-        const float below = static_cast<float>(into.pixels[to + channel]);
-        into.pixels[to + channel] =
-            static_cast<std::uint8_t>(std::lround(colour * alpha + below * (1.0F - alpha)));
-      }
-      const float below_alpha = static_cast<float>(into.pixels[to + kAlphaChannel]) / kChannelMax;
-      into.pixels[to + kAlphaChannel] = static_cast<std::uint8_t>(
-          std::lround((alpha + below_alpha * (1.0F - alpha)) * kChannelMax));
-    }
-  }
 }
 
 }  // namespace
@@ -270,18 +206,7 @@ std::optional<ButtonLayerCorner> CartButtonLayerCorner(const formats::ActLayer& 
                                                        std::int32_t act_version,
                                                        std::int32_t image_width,
                                                        std::int32_t image_height) noexcept {
-  if (act_version < kCartButtonCornerVersion) {
-    return ButtonLayerCorner{static_cast<std::int32_t>(layer.offset_x),
-                             static_cast<std::int32_t>(layer.offset_y)};
-  }
-  const std::int32_t width = layer.declared_width.value_or(image_width);
-  const std::int32_t height = layer.declared_height.value_or(image_height);
-  const std::optional<std::int32_t> x = CornerAlong(layer.offset_x, width, layer.scale_x);
-  const std::optional<std::int32_t> y = CornerAlong(layer.offset_y, height, layer.scale_y);
-  if (!x.has_value() || !y.has_value()) {
-    return std::nullopt;
-  }
-  return ButtonLayerCorner{*x, *y};
+  return LayerCornerOf(layer, act_version, image_width, image_height);
 }
 
 formats::Image CartButtonImage(const formats::SprSprite& sprite,
@@ -327,8 +252,9 @@ formats::Image CartButtonImage(const formats::SprSprite& sprite,
     const ButtonLayerCorner placed = corner.value_or(first_corner);
     // ⚠ NI TEINTE, NI ÉCHELLE, NI ROTATION : le bouton pose l'image telle que
     // le .spr la donne, à sa taille ; seul le miroir la retourne.
-    Blit(image, source, placed.x - first_corner.x + kCartButtonSidePixels / 2 - first_half_width,
-         placed.y - first_corner.y + kCartButtonSidePixels / 2 - first_half_height, layer.mirrored);
+    BlitLayerImage(
+        image, source, placed.x - first_corner.x + kCartButtonSidePixels / 2 - first_half_width,
+        placed.y - first_corner.y + kCartButtonSidePixels / 2 - first_half_height, layer.mirrored);
   }
   return image;
 }

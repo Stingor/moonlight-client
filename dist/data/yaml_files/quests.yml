@@ -38863,92 +38863,89 @@ quests:
     summary: Ready to enter
     description: Ready to enter.
   18001:
-    title: Delivery for Rooney
-    summary: Lasda Midar
-    description: Find Lasda Midar and deliver the letter for Rooney.
+    title: Mansion Sewer
+    summary: Sewer Pipe
+    description: Follow Rookie through the sewage treatment plant of the mansion and look out for adventurers who fell behind.
   18002:
-    title: Delivery for Rooney
-    summary: Rooney
-    description: Give the money that Lasda gave to you to Rooney.
+    title: Broken core collection
+    summary: 5 Broken Cores
+    description: Find the bodies of the Broken Managers in the mansion garden and retrieve 5 of their cores, then meet Rookie at the lake on the eastern end of the road.
   18003:
-    title: Delivery for Rooney
-    summary: Lasda Midar
-    description: Go back to Lasda Midar
+    title: Broken Core 01
+    description: You have retrieved a core from a Broken Manager.
   18004:
-    title: Lasda's Request
-    summary: Find Vitre
-    description: Lasda has asked you to find his friend in a temporary prison in Morocc.
+    title: Broken Core 02
+    description: You have retrieved a core from a Broken Manager.
   18005:
-    title: Jesse's Request
-    summary: 1 dish of Fried Monkey Tails
-    description: Prison Ward Jesse has asked you to bring him 1 dish of Fried Monkey Tails. If you bring it to him he said he will let you in the temporary prison.
+    title: Broken Core 03
+    description: You have retrieved a core from a Broken Manager.
   18006:
-    title: Sir Krieg's Approval
-    summary: Sir Krieg
-    description: Find Sir Krieg somewhere in Morocc. If you get his approval, Jesse will let you into the temporary prison.
+    title: Broken Core 04
+    description: You have retrieved a core from a Broken Manager.
   18007:
-    title: Sir Krieg's Trust
-    summary: Letter of recommendation
-    description: Gain Sir Krieg's Trust by getting a letter of approval. Maybe you should ask someone who knows something about Vitre...
+    title: Broken Core 05
+    description: You have retrieved a core from a Broken Manager.
   18008:
-    title: Sir Krieg's Trust
-    summary: Sir Krieg
-    description: You have obtained a letter of recommendation from Lasda Midar. Bring it back to Sir Krieg and he might let you into the prison.
+    title: Broken Core 06
+    description: You have retrieved a core from a Broken Manager.
   18009:
-    title: Into the prison
-    summary: Prison Ward Jesse
-    description: Sir Krieg has sent word to the prison ward to let you talk with Vitre.
+    title: Broken Core 07
+    description: You have retrieved a core from a Broken Manager.
   18010:
-    title: Jail Break
-    summary: 1 Megaphone and 1 Violin
-    description: Vitre needs some items to help him get out of the temporary prison. Find someone who knows where to get the items he needs.
+    title: Broken Core 08
+    description: You have retrieved a core from a Broken Manager.
   18011:
-    title: Bodyguard work
-    summary: Hianna's Dancers
-    description: Hianna will lend you her Megaphone for 500,000 zeny if you act as bodyguard to her Dancers. Find the Dancers and escort them to the Schwaltzvalt Republic.
+    title: Broken Core 09
+    description: You have retrieved a core from a Broken Manager.
   18012:
-    title: Bodyguard work
-    description: Talk with Hianna's Dancers.
+    title: Broken Core 10
+    description: You have retrieved a core from a Broken Manager.
   18013:
-    title: Bodyguard work
-    description: Talk with the Hotel Manager.
+    title: To the designated point
+    summary: Elena Bolkova
+    description: You have recovered enough cores. Go to the lake on the eastern end of the mansion garden road and meet up with the others.
   18014:
-    title: Bodyguard work
-    description: Talk with the mysterious man
+    title: Unexpected big fish
+    summary: Elena Bolkova
+    description: Eisen Werner has been caught. Follow Elena Bolkova to the guesthouse of the mansion, which is now used as a prison.
   18015:
-    title: Bodyguard work
-    description: Talk with the Hotel Manager.
+    title: Tracking Illusion
+    summary: 10 Fluorescent Liquid, 10 Broken Sword
+    description: Bring 10 <ITEM>[Fluorescent Liquid]<INFO>7326</INFO></ITEM> and 10 <ITEM>[Broken Sword]<INFO>7110</INFO></ITEM> to Elena Bolkova in the guesthouse. Black Heart Hunter scouts of the sewage treatment plant might carry Fluorescent Liquid.
   18016:
-    title: Bodyguard work
-    summary: Hianna
-    description: Go back to Hianna and get the Megahpone. Remember you also need to pay her 500,000 zeny to borrow it.
+    title: Strategy planning
+    summary: Est
+    description: Talk with Est in the guesthouse to plan the operation against the Illusions.
   18017:
-    title: Jail Break
-    summary: Vitre
-    description: Bring 1 Megaphone and 1 Violin to Vitre to help him escape the tempoary prison in Morocc.
+    title: Pest Extermination
+    summary: Defeat Sweety
+    description: Lure the intruders with the trap set up in the mansion garden and defeat Sweety, then report back to Est.
   18018:
-    title: Jail Break
-    description: Talk with Vitre
+    title: To the non-official lounge
+    summary: Elly
+    description: Alpha is doing some more research on the airship hangar. Go to the hangar and talk with Elly.
   18019:
-    title: Vitre's Songs
-    summary: Find Chada, Ghez and Nosdan
-    description: 'Find Vitre''s Friends in this order: Chada in Prontera, Ghez in Geffen, and Nosdan in Comodo listen to their songs and sing them back to Vitre.'
+    title: Conversation with Sweetie
+    summary: Sweety
+    description: Sweety woke up in the airship hangar. Manager Beta Almond asks you to talk with him.
   18020:
-    title: Vitre's Songs
-    summary: Find Ghez
-    description: You've heard Chada's song, now it's time to find Ghez in Geffen.
+    title: Greeting
+    summary: Nyhill M. Heine
+    description: You greeted Nyhill M. Heine at Prontera Castle after the coronation.
   18021:
-    title: Vitre's Songs
-    summary: Find Nosdan
-    description: You've heard Ghez's song, now it's time to find Nosdan in Comodo.
+    title: A guest
+    summary: Prontera Castle
+    description: Crux came to pick you up. The royal family invites you to the coronation ceremony at Prontera Castle.
   18022:
-    title: Vitre's Songs
-    summary: Vitre
-    description: You've heard the final song from Nosdan. Time to go back and sing all three songs to Vitre.
+    title: Hey! Sweetie
+    icon: dq
+    summary: Defeat Sweety
+    description: Sweety wants to fight again. Defeat him in the airship hangar so that Almond can repair him afterwards.
   18023:
-    title: Vitre the Spy
-    summary: Lasda Midar
-    description: The Secret Service have taken Vitre away for Espionage. You should probably go back to Lasda and let him know what happened to Vitre.
+    title: Hey! Sweetie - Waiting
+    icon: dq
+    summary: Sweety is being repaired
+    description: Sweety is being repaired. You can challenge him again after the daily reset.
   18024:
     title: Core collection
   18025:

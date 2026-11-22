@@ -291,6 +291,12 @@ void SkillBookPanel::AdvancePending(ro::net::Connection& link, ro::sim::World& w
       const std::uint32_t target_id = pending_->target_id;
       const std::optional<ro::sim::CellPosition> cell = pending_->ground_cell;
       CancelPending();
+      // LA CAPTURE NE PART PAS D'ICI : à portée, c'est la machine à sous qui
+      // s'ouvre, et le serveur n'entend parler que du levier.
+      if (chosen.id == ro::sim::kCaptureSkillId && !cell.has_value()) {
+        capture_target_ = target_id;
+        return;
+      }
       // L'état a pu changer pendant l'approche : il se relit au départ.
       if (RefuseIfBlocked(world, chosen.id, now_ms)) {
         return;

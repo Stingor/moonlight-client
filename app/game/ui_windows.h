@@ -59,6 +59,7 @@ struct PacketWindowState;
 struct PaletteEditorState;
 struct PetHatchWindowState;
 struct PetHatchWindowView;
+struct PetTamingWindowView;
 struct PetWindowState;
 struct PetWindowView;
 struct PickBoxesView;
@@ -216,6 +217,8 @@ struct UiWindows {
   Held<ro::ui::PetWindowView> pet_view;
   Held<ro::ui::PetHatchWindowState> pet_hatch;
   Held<ro::ui::PetHatchWindowView> pet_hatch_view;
+  // La machine à sous de la capture, que l'étage du familier compose.
+  Held<ro::ui::PetTamingWindowView> pet_taming_view;
   // LA SAISIE DE TALKIE BOX. ⚠ SON OUVERTURE N'APPARTIENT PAS AU JOUEUR : la
   // pose de la compétence l'ouvre.
   Held<ro::ui::TalkboxWindowState> talkbox;

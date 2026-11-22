@@ -25003,11 +25003,8 @@ tr: El enlace de este monstruo, que abre su ficha: <MOBL>id:rango:nombre</MOBL>.
 fr: Le lien qui cherche ce monstre dans la navigation, là où il apparaît.
 tr: El enlace que busca este monstruo en la navegación, donde aparece.
 
-fr: Capture réussie : l'œuf du monstre rejoint votre inventory.
-tr: Captura lograda: el huevo del monstruo se une a tu inventario.
-
-fr: La capture a échoué.
-tr: La captura ha fallado.
-
 fr: Capturer un monstre
 tr: Capturar monstruo
+
+fr: Impossible d'employer un skill sur une monture.
+tr: No se puede usar el skill montado.

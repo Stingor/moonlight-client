@@ -149,28 +149,22 @@ TEST_CASE("PetFrames : les demandes partent avec la disposition du serveur", "[p
         std::vector<std::uint8_t>{0x9F, 0x01, 0xB9, 0xA7, 0x8E, 0x06});
 }
 
-TEST_CASE("PetFrames : la capture s'ouvre, puis son issue la referme", "[petframes]") {
+TEST_CASE("PetFrames : la capture s'ouvre une fois, puis son issue se dit une fois",
+          "[petframes]") {
   ro::sim::Pet pet;
-  CHECK_FALSE(pet.capture_armed());
+  CHECK_FALSE(pet.TakeCaptureOpened());
   CHECK(ApplyPetFrame(FrameOf(ro::proto::Encode(ro::proto::ZcStartCapture{})), pet) ==
         FrameOutcome::kApplied);
-  CHECK(pet.capture_armed());
   CHECK(pet.TakeCaptureOpened());
   CHECK_FALSE(pet.TakeCaptureOpened());
+  CHECK_FALSE(pet.TakeCaptureResult().has_value());
 
   ro::proto::ZcTrycaptureMonster caught;
   caught.result = 1;
   CHECK(ApplyPetFrame(FrameOf(ro::proto::Encode(caught)), pet) == FrameOutcome::kApplied);
-  CHECK_FALSE(pet.capture_armed());
   CHECK(pet.TakeCaptureResult() == std::optional<bool>(true));
   CHECK_FALSE(pet.TakeCaptureResult().has_value());
 
-  // L'ÉCHEC se dit aussi, et le renoncement du joueur ne dit rien.
-  CHECK(ApplyPetFrame(FrameOf(ro::proto::Encode(ro::proto::ZcStartCapture{})), pet) ==
-        FrameOutcome::kApplied);
-  pet.CloseCapture();
-  CHECK_FALSE(pet.capture_armed());
-  CHECK_FALSE(pet.TakeCaptureResult().has_value());
   ro::proto::ZcTrycaptureMonster missed;
   CHECK(ApplyPetFrame(FrameOf(ro::proto::Encode(missed)), pet) == FrameOutcome::kApplied);
   CHECK(pet.TakeCaptureResult() == std::optional<bool>(false));

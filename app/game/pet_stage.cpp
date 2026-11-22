@@ -142,13 +142,6 @@ constexpr std::uint32_t kPlainColor = 0;
   return nullptr;
 }
 
-// CE QU'UNE CAPTURE VISE : tout acteur, sauf un joueur et notre propre familier.
-// ⚠ LE RESTE PART, un PNJ ou un monstre mort compris : c'est le serveur qui
-// refuse, et son refus se dit comme un échec.
-[[nodiscard]] bool CaptureTakes(const ro::sim::Actor& actor, std::uint32_t own_pet_id) {
-  return actor.kind != ro::sim::ActorKind::kPlayer && actor.id != own_pet_id;
-}
-
 [[nodiscard]] ro::proto::PetCommand CommandOf(ro::ui::PetOrder order) {
   switch (order) {
     case ro::ui::PetOrder::kFeed:
@@ -209,27 +202,11 @@ ro::net::FrameOutcome PetStage::ApplyFrame(const ro::net::Frame& frame, ro::sim:
              : ro::core::Tr("Alimentation automatique désactivée."),
         kPlainColor);
   }
+  // L'ISSUE D'UNE CAPTURE arrête la bobine : c'est elle qui la dit.
   if (const std::optional<bool> caught = pet_.TakeCaptureResult()) {
-    Say(world,
-        *caught ? ro::core::Tr("Capture réussie : l'œuf du monstre rejoint votre inventory.")
-                : ro::core::Tr("La capture a échoué."),
-        *caught ? kFedColor : kRefusalColor);
+    taming_.Settle(*caught);
   }
   return outcome;
-}
-
-// ── LA CAPTURE ──────────────────────────────────────────────────────────────
-
-void PetStage::CaptureAt(std::uint32_t actor_id, ro::net::Connection& link,
-                         const ro::sim::World& world) {
-  const ro::sim::Actor* actor = actor_id != 0 ? world.Find(actor_id) : nullptr;
-  if (actor == nullptr || !CaptureTakes(*actor, pet_.announced_actor_id())) {
-    return;
-  }
-  pet_.CloseCapture();
-  if (const auto sent = ro::net::RequestPetCapture(link, actor->id); !sent) {
-    ro::core::LogWarning("capture non envoyée : {}", ro::core::Describe(sent.error()));
-  }
 }
 
 void PetStage::Say(ro::sim::World& world, std::string text, std::uint32_t color) const {
@@ -238,6 +215,7 @@ void PetStage::Say(ro::sim::World& world, std::string text, std::uint32_t color)
 
 void PetStage::StartSession() {
   pet_ = ro::sim::Pet{};
+  taming_.Close();
   sprite_.reset();
   source_sprite_.reset();
   target_sprite_.reset();

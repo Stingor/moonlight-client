@@ -201,10 +201,10 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
       outcome = companion;
     }
   }
-  // LA CAPTURE OUVERTE PREND LA PLACE de toute visée armée : le clic suivant
-  // est le sien.
+  // LA CAPTURE OUVERTE S'ARME dans le grimoire, à la place de toute visée : le
+  // clic suivant désigne le monstre, et le personnage l'approche à portée.
   if (pieces_.pet->TakeCaptureOpened()) {
-    grimoire_.Disarm();
+    grimoire_.ArmCapture();
     pieces_.companion_ai->Disarm();
   }
   pieces_.companion_ai->ObserveFrame(received, pieces_.homunculus, pieces_.mercenary, now_ms);

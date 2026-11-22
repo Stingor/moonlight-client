@@ -4,6 +4,7 @@
 
 #include "ro/render/cursor.h"
 #include "ro/sim/actor.h"
+#include "ro/sim/skill_book.h"
 
 #include "world/mouse_engagement.h"
 
@@ -86,10 +87,11 @@ inline constexpr std::uint16_t kDarkSlashSkillId = 592;    // DE_SLASH
 // visée, ni suivi d'un joueur.
 inline constexpr std::int64_t kOverweightActionPercent = 90;
 
-// La compétence armée que la garde ne regarde pas du tout. La table du serveur
-// y range GD_APPROVAL.
-inline constexpr std::uint16_t kWeightUnguardedSkillId = 10000;
-// La compétence armée que la garde laisse partir APRÈS avoir écrit son refus.
+// La compétence armée que la garde ne regarde pas du tout : la capture d'un
+// monstre, que le client arme lui-même.
+inline constexpr std::uint16_t kWeightUnguardedSkillId = ro::sim::kCaptureSkillId;
+// La compétence armée que la garde laisse partir APRÈS avoir écrit son refus :
+// la collecte, que le client arme lui-même comme la capture.
 inline constexpr std::uint16_t kWeightWarnedSkillId = 40000;
 
 enum class WeightVerdict : std::uint8_t {

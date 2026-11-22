@@ -2122,6 +2122,7 @@ add_executable(moonclient
     game/companion_ai_profiles_stage.cpp
     game/companion_ai_window_profiles.cpp
     game/pet_stage.cpp
+    game/pet_stage_taming.cpp
     game/pet_talk_stage.cpp
     game/level_up_cue.cpp
     game/barter_stage.cpp
@@ -2253,6 +2254,7 @@ add_executable(moonclient
     game/ui_stage_whisper.cpp
     game/achievement_stage.cpp
     game/ui_stage_achievements.cpp
+    game/ui_stage_pet.cpp
     game/ui_stage_ranking.cpp
     game/ui_stage_fair_play.cpp
     game/ui_stage_party_booking.cpp

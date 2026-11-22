@@ -408,9 +408,8 @@ UiStage::Answers UiStage::Draw(
       ro::ui::DrawSpellListWindow(windows.spell_list, windows.spell_list_view, skin_);
   // LA LISTE DE REPAIR WEAPON, ouverte par le serveur.
   *answers.repair = ro::ui::DrawRepairWindow(windows.repair, windows.repair_view, skin_);
-  // LA FICHE DU FAMILIER, et la liste d'éclosion que le serveur ouvre.
-  *answers.pet = ro::ui::DrawPetWindow(windows.pet, windows.pet_view, skin_);
-  *answers.pet_hatch = ro::ui::DrawPetHatchWindow(windows.pet_hatch, windows.pet_hatch_view, skin_);
+  // LE FAMILIER : sa fiche, la liste d'éclosion, la machine à sous de la capture.
+  DrawPetWindows(windows, answers);
   // LA SAISIE DE TALKIE BOX, ouverte par la pose de la compétence.
   *answers.talkbox = ro::ui::DrawTalkboxWindow(windows.talkbox, windows.talkbox_view, skin_);
   // LES RÉGLAGES AVANCÉS D'UNE TACTIQUE DE COMPAGNON, ouverts du menu d'entité.
