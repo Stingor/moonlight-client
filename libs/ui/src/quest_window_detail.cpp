@@ -27,11 +27,8 @@
 #include "ui_text.h"
 
 namespace ro::ui::quest_window {
-namespace {
 
-// L'écart sous le titre, entre deux blocs, et autour du filet d'une section.
-constexpr float kBlockGap = 4.0F;
-constexpr float kSectionGap = 8.0F;
+// L'épaisseur du filet d'une section.
 constexpr float kRulePixels = 1.0F;
 // La pastille d'état, à côté de laquelle se lit « Objectifs remplis ». Son
 // texte prend l'état du thème : réussite, secondaire, avertissement.
@@ -93,6 +90,8 @@ void SectionHeading(const char* title) {
   BoldText(title, PaperInk(kDetailTitleText), 0.0F);
   ImGui::Dummy(ImVec2(0.0F, Px(kBlockGap)));
 }
+
+namespace {
 
 // ── LE DÉTAIL VIDE ──────────────────────────────────────────────────────────
 
@@ -190,6 +189,8 @@ void DrawDeadline(const QuestRowView& row) {
   }
 }
 
+}  // namespace
+
 void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
              QuestWindowAction& action) {
   if (!place.has_value()) {
@@ -222,6 +223,8 @@ void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const S
   SkinTooltip(core::Tr("Commande du staff : @warp map,x,y."));
 }
 
+namespace {
+
 // ── LES SECTIONS ────────────────────────────────────────────────────────────
 
 // CE QU'UN LIEN D'OBJET OU DE MONSTRE VISE, au genre d'un lien de chat ; un
@@ -241,10 +244,8 @@ struct LinkedThing {
   return {};
 }
 
-// DES LIGNES BALISÉES, aux liens actifs : un lieu guide, une adresse remonte, un
-// objet ou un monstre a les gestes de tout lien de son genre — ils s'écrivent
-// dans `action.item`. Le clic droit d'un objet, d'un monstre ou d'un lieu arme
-// son menu, celui de la fenêtre.
+}  // namespace
+
 void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWindowAction& action,
                      PaneRequests& requests) {
   RichText laid = LayOutRichTextHere(lines, BodyInk(), ImGui::GetContentRegionAvail().x);
@@ -305,6 +306,8 @@ void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWi
       break;
   }
 }
+
+namespace {
 
 void DrawDescription(const QuestRowView& row, QuestWindowAction& action, PaneRequests& requests) {
   if (row.description.empty()) {
@@ -471,8 +474,9 @@ void DrawPoster(const SkinImage& image) {
   return lines;
 }
 
-void DrawRecommendedDetail(const QuestRecommendedView& entry, bool staff_tools, const SkinArt& skin,
-                           PaneRequests& requests, QuestWindowAction& action) {
+void DrawRecommendedDetail(QuestWindowState& state, const QuestRecommendedView& entry,
+                           bool staff_tools, const SkinArt& skin, PaneRequests& requests,
+                           QuestWindowAction& action) {
   DrawPoster(entry.image);
   ImGui::PushFont(nullptr, kDetailTitleSize);
   BoldText(entry.title, PaperInk(kDetailTitleText), ImGui::GetContentRegionAvail().x);
@@ -491,6 +495,9 @@ void DrawRecommendedDetail(const QuestRecommendedView& entry, bool staff_tools, 
     DrawMarkedLines("##affiche_bloc", lines, action, requests);
     ImGui::PopID();
   }
+  if (entry.chain != nullptr) {
+    DrawChain(state, entry.entry_id, *entry.chain, staff_tools, skin, action, requests);
+  }
   ImGui::Dummy(ImVec2(0.0F, Px(kSectionGap)));
   ColoredParagraph(
       FaintInk(),
@@ -501,14 +508,15 @@ void DrawRecommendedDetail(const QuestRecommendedView& entry, bool staff_tools, 
 
 }  // namespace
 
-void DrawDetail(const QuestWindowView& view, const QuestArt& art, const SkinArt& skin,
-                QuestWindowAction& action, PaneRequests& requests) {
+void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
+                const SkinArt& skin, QuestWindowAction& action, PaneRequests& requests) {
   if (view.tab == QuestTab::kRecommended) {
     if (view.selected_recommended == nullptr) {
       DrawNothingChosen(art.detail_recommended.usable() ? art.detail_recommended : art.detail_empty,
                         core::Tr("Choisissez une recommandation."));
     } else {
-      DrawRecommendedDetail(*view.selected_recommended, view.staff_tools, skin, requests, action);
+      DrawRecommendedDetail(state, *view.selected_recommended, view.staff_tools, skin, requests,
+                            action);
     }
     return;
   }

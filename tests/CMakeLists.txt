@@ -1404,6 +1404,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/quest_npc_node_test.cpp
         app/quest_rules_test.cpp
         app/recommended_catalog_test.cpp
+        app/quest_chain_test.cpp
         app/storage_tab_names_test.cpp
         app/transfer_hold_test.cpp
         app/navi_prefs_test.cpp

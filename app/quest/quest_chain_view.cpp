@@ -1,0 +1,191 @@
+#include "quest/quest_chain_view.h"
+
+#include <algorithm>
+#include <optional>
+#include <string_view>
+#include <utility>
+
+#include "ro/core/i18n.h"
+
+namespace moonclient {
+namespace {
+
+[[nodiscard]] ro::ui::QuestStepLook LookOf(QuestStepState state) {
+  switch (state) {
+    case QuestStepState::kDone:
+      return ro::ui::QuestStepLook::kDone;
+    case QuestStepState::kInProgress:
+      return ro::ui::QuestStepLook::kInProgress;
+    case QuestStepState::kOpen:
+      return ro::ui::QuestStepLook::kOpen;
+    case QuestStepState::kLocked:
+      return ro::ui::QuestStepLook::kLocked;
+  }
+  return ro::ui::QuestStepLook::kLocked;
+}
+
+[[nodiscard]] const char* ProofText(QuestStepProof proof) {
+  switch (proof) {
+    case QuestStepProof::kMarked:
+      return ro::core::Tr("Marquée achevée par vous.");
+    case QuestStepProof::kInferred:
+      return ro::core::Tr("Achevée : une étape qui la suit est commencée.");
+    case QuestStepProof::kNone:
+    case QuestStepProof::kQuest:
+      return "";
+  }
+  return "";
+}
+
+// Les lignes d'un texte, coupées sur ses fins de ligne ; un texte vide n'en a
+// aucune.
+[[nodiscard]] std::vector<std::string> LinesOf(std::string_view text) {
+  std::vector<std::string> lines;
+  if (text.empty()) {
+    return lines;
+  }
+  std::size_t start = 0;
+  while (true) {
+    const std::size_t end = text.find('\n', start);
+    if (end == std::string_view::npos) {
+      lines.emplace_back(text.substr(start));
+      return lines;
+    }
+    lines.emplace_back(text.substr(start, end - start));
+    start = end + 1;
+  }
+}
+
+[[nodiscard]] std::vector<std::size_t> RanksOf(const QuestChain& chain,
+                                               const std::vector<std::string>& keys) {
+  std::vector<std::size_t> ranks;
+  for (const std::string& key : keys) {
+    if (const std::optional<std::size_t> rank = chain.RankOf(key); rank.has_value()) {
+      ranks.push_back(*rank);
+    }
+  }
+  return ranks;
+}
+
+}  // namespace
+
+void QuestChainBuffers::Clear() {
+  view = ro::ui::QuestChainView{};
+  steps.clear();
+  lines.clear();
+  rank_lists.clear();
+  stop_lists.clear();
+  hint_lists.clear();
+  texts.clear();
+  line_of_step.clear();
+  suggestions.clear();
+}
+
+const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
+                                                const QuestChainFacts& facts,
+                                                QuestChainBuffers& into) {
+  into.Clear();
+  const std::vector<QuestStepStatus> status = QuestChainStatus(chain, facts);
+  const std::size_t count = chain.steps.size();
+
+  into.line_of_step.assign(count, chain.lines.size());
+  for (std::size_t rank = 0; rank < count; ++rank) {
+    if (const std::optional<std::size_t> line = chain.LineOf(rank); line.has_value()) {
+      into.line_of_step[rank] = *line;
+    }
+  }
+
+  std::size_t done = 0;
+  into.steps.reserve(count);
+  for (std::size_t rank = 0; rank < count; ++rank) {
+    const QuestChainStep& step = chain.steps[rank];
+    const QuestStepStatus& known = status[rank];
+    if (known.state == QuestStepState::kDone) {
+      ++done;
+    }
+    ro::ui::QuestChainStepView row{
+        .key = step.key,
+        .title = step.title,
+        .episode = step.episode,
+        .hint = into.hint_lists.emplace_back(LinesOf(step.hint)),
+        .look = LookOf(known.state),
+        .proof = ProofText(known.proof),
+        .marked = std::ranges::contains(facts.marked_steps, step.key),
+        // UNE ÉTAPE EN COURS OU PROUVÉE par le serveur ne se marque pas : la
+        // marque ne dirait rien de plus, et l'ôter ne changerait rien.
+        .markable = known.state != QuestStepState::kInProgress &&
+                    known.proof != QuestStepProof::kQuest &&
+                    known.proof != QuestStepProof::kInferred,
+        .after = into.rank_lists.emplace_back(RanksOf(chain, step.after)),
+        .after_done = known.after_done,
+        .after_needed = known.after_needed,
+        .after_started = into.rank_lists.emplace_back(RanksOf(chain, step.after_started)),
+        .started_done = known.started_done,
+        .base_level = step.base_level,
+        .level_short = known.level_short};
+    if (step.npc.has_value()) {
+      row.npc = ro::ui::QuestNpcView{
+          .label =
+              into.texts.emplace_back(step.npc->map_name + " (" + std::to_string(step.npc->cell_x) +
+                                      ", " + std::to_string(step.npc->cell_y) + ")"),
+          .map_name = step.npc->map_name,
+          .cell_x = step.npc->cell_x,
+          .cell_y = step.npc->cell_y};
+    }
+    for (const std::uint32_t quest_id : step.quests) {
+      if (std::ranges::contains(facts.active_quests, quest_id)) {
+        row.journal_quest_id = quest_id;
+        break;
+      }
+    }
+    into.steps.push_back(row);
+  }
+
+  into.lines.reserve(chain.lines.size());
+  for (std::size_t line_rank = 0; line_rank < chain.lines.size(); ++line_rank) {
+    const QuestChainLine& line = chain.lines[line_rank];
+    std::vector<std::span<const std::size_t>>& stops = into.stop_lists.emplace_back();
+    std::size_t line_done = 0;
+    std::size_t line_total = 0;
+    for (const std::vector<std::size_t>& stop : line.stops) {
+      stops.emplace_back(stop);
+      for (const std::size_t rank : stop) {
+        ++line_total;
+        if (rank < count && status[rank].state == QuestStepState::kDone) {
+          ++line_done;
+        }
+      }
+    }
+    // D'OÙ PART LA LIGNE : ce que son premier arrêt demande sur d'autres lignes.
+    std::vector<std::size_t>& departs = into.rank_lists.emplace_back();
+    if (!line.stops.empty()) {
+      for (const std::size_t rank : line.stops.front()) {
+        for (const std::span<const std::size_t> before :
+             {into.steps[rank].after, into.steps[rank].after_started}) {
+          for (const std::size_t other : before) {
+            if (into.line_of_step[other] != line_rank && !std::ranges::contains(departs, other)) {
+              departs.push_back(other);
+            }
+          }
+        }
+      }
+    }
+    into.lines.push_back(ro::ui::QuestChainLineView{.title = line.title,
+                                                    .color_rgb = line.color_rgb,
+                                                    .stops = stops,
+                                                    .departs_from = departs,
+                                                    .done = line_done,
+                                                    .total = line_total});
+  }
+
+  into.suggestions = QuestChainSuggestions(status);
+  into.view = ro::ui::QuestChainView{.title = chain.title,
+                                     .steps = into.steps,
+                                     .lines = into.lines,
+                                     .line_of_step = into.line_of_step,
+                                     .suggestions = into.suggestions,
+                                     .done = done};
+  return into.view;
+}
+
+}  // namespace moonclient

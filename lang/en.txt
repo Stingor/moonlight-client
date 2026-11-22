@@ -25008,3 +25008,72 @@ tr: Capture Monster
 
 fr: Impossible d'employer un skill sur une monture.
 tr: Unable to cast the skill while riding.
+
+fr: Disponible
+tr: Available
+
+fr: Pas encore
+tr: Not yet
+
+fr: %zu / %zu étapes achevées
+tr: %zu / %zu steps completed
+
+fr: Parcours achevé : bravo !
+tr: Journey complete: well done!
+
+fr: À faire maintenant
+tr: Up next
+
+fr: Ouvrir dans le journal
+tr: Open in the journal
+
+fr: Voir l'étape
+tr: Show step
+
+fr: Et une autre étape possible.
+tr: And one more step available.
+
+fr: Et %zu autres étapes possibles.
+tr: And %zu more steps available.
+
+fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre.
+tr: Click a step to expand it; hover it to see what it requires and what it unlocks.
+
+fr: Demande au moins %zu de ces étapes :
+tr: Requires at least %zu of these steps:
+
+fr: Demande :
+tr: Requires:
+
+fr: Demande d'avoir commencé :
+tr: Requires having started:
+
+fr: Niveau de base %d ou plus
+tr: Base level %d or higher
+
+fr: Retirer ma marque
+tr: Remove my mark
+
+fr: Je l'ai déjà faite
+tr: I've already done it
+
+fr: Le serveur ne garde pas toujours trace d'une étape faite autrement : marquez-la, et le parcours en tiendra compte.
+tr: The server doesn't always keep track of a step done some other way: mark it, and the journey will take it into account.
+
+fr: Correspondance : demande aussi %s.
+tr: Connection: also requires %s.
+
+fr: Part de : %s
+tr: Starts from: %s
+
+fr: Dans l'ordre de votre choix :
+tr: In any order you like:
+
+fr: Parcours
+tr: Journey
+
+fr: Marquée achevée par vous.
+tr: Marked as completed by you.
+
+fr: Achevée : une étape qui la suit est commencée.
+tr: Completed: a step that follows it has been started.

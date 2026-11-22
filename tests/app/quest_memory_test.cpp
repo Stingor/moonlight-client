@@ -33,6 +33,9 @@ TEST_CASE("Mémoire des quêtes : ce qu'on écrit se relit tel quel", "[app][que
   kept.received_unix_s = {{1001, 1700000000}, {2045, 1700000500}};
   kept.history.push_back(QuestHistoryEntry{
       .quest_id = 7, .title = "« Rançon » : la tortue", .left_unix_s = 1700001000});
+  kept.chain_marks[113] = {"guardian", "onward"};
+  // Une affiche sans marque ne s'écrit pas.
+  kept.chain_marks[99] = {};
   written.Remember(kept);
   REQUIRE(moonclient::SaveQuestMemory(folder.path(), written));
 
@@ -44,6 +47,8 @@ TEST_CASE("Mémoire des quêtes : ce qu'on écrit se relit tel quel", "[app][que
   CHECK(back->untracked == kept.untracked);
   CHECK(back->seen == kept.seen);
   CHECK(back->seen_recommended == kept.seen_recommended);
+  REQUIRE(back->chain_marks.size() == 1);
+  CHECK(back->chain_marks.at(113) == kept.chain_marks.at(113));
   CHECK(back->received_unix_s == kept.received_unix_s);
   REQUIRE(back->history.size() == 1);
   CHECK(back->history.front().title == "« Rançon » : la tortue");

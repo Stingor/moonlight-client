@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -46,6 +47,9 @@ struct RememberedQuests {
   std::vector<std::uint32_t> seen;
   // Les affiches recommandées qu'il a ouvertes : elles ne sont plus « nouvelles ».
   std::vector<std::uint32_t> seen_recommended;
+  // LES ÉTAPES DE PARCOURS qu'il a marquées achevées lui-même, par affiche :
+  // ce que le serveur ne sait pas toujours d'une étape faite autrement.
+  std::map<std::uint32_t, std::vector<std::string>> chain_marks;
   // Quand le client a vu chacune arriver, en secondes Unix.
   std::unordered_map<std::uint32_t, std::int64_t> received_unix_s;
   // Les plus récentes en dernier.

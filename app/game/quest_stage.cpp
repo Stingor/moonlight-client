@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <ctime>
 #include <format>
+#include <limits>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -50,6 +51,7 @@ void QuestStage::See(const QuestCatalog* catalog, std::string catalog_problem,
   catalog_ = catalog;
   catalog_problem_ = std::move(catalog_problem);
   recommended_ = recommended;
+  standing_variables_.clear();
   images_ = images;
   items_.See(items, icons, words);
   art_loaded_ = false;
@@ -77,6 +79,12 @@ void QuestStage::StartSession() {
   item_gesture_ = {};
   address_.clear();
   bug_report_.reset();
+  // UNE PARTIE NEUVE redemande l'avancée : le serveur l'a peut-être changée
+  // entre deux parties, et c'est peut-être un autre personnage.
+  standing_asked_revision_.reset();
+  standing_heard_revision_ = 0;
+  chain_was_shown_ = false;
+  standing_wanted_ = false;
 }
 
 // ── LA MÉMOIRE ─────────────────────────────────────────────────────────────
@@ -350,6 +358,10 @@ ro::net::FrameOutcome QuestStage::ApplyFrame(const ro::net::Frame& frame, QuestW
   if (result.outcome != ro::net::FrameOutcome::kApplied) {
     return result.outcome;
   }
+  if (result.standing) {
+    standing_heard_revision_ = log_.revision();
+    return result.outcome;
+  }
   const std::int64_t now_unix_s = UnixNow();
   const auto arrive = [this, now_unix_s](std::uint32_t quest_id) {
     if (character_.empty()) {
@@ -552,6 +564,15 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
     Add(Kept().seen_recommended, *answer.read_recommended);
     remember_asked_ = true;
   }
+  if (answer.chain_mark.has_value() && !character_.empty()) {
+    const ro::ui::QuestChainMark& mark = *answer.chain_mark;
+    std::vector<std::string>& keys = Kept().chain_marks[mark.entry_id];
+    std::erase(keys, mark.step_key);
+    if (mark.marked) {
+      keys.push_back(mark.step_key);
+    }
+    remember_asked_ = true;
+  }
   if (answer.toggle_active.has_value()) {
     if (const ro::sim::QuestRecord* quest = log_.Find(*answer.toggle_active); quest != nullptr) {
       // ⚠ L'ÉTAT NE CHANGE QU'À LA RÉPONSE DU SERVEUR (0x02B7), comme au client.
@@ -619,11 +640,68 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   was_open_ = state.open;
 }
 
+bool QuestStage::ChainShown(const QuestWindows& windows) const {
+  const ro::ui::QuestWindowState& state = windows.window;
+  if (!state.open || state.tab != ro::ui::QuestTab::kRecommended || recommended_ == nullptr) {
+    return false;
+  }
+  const RecommendedQuest* entry = recommended_->Find(state.selected_recommended);
+  return entry != nullptr && entry->chain.has_value();
+}
+
+void QuestStage::AskStanding(const QuestWindows& windows, ro::net::Connection& link,
+                             std::uint32_t now_ms) {
+  // UNE DEMANDE PAR SECONDE ET DEMIE AU PLUS : le serveur en refuse davantage.
+  constexpr std::uint32_t kLeastAskGapMs = 1500;
+  const bool shown = ChainShown(windows);
+  if (shown && !chain_was_shown_) {
+    standing_wanted_ = true;
+  }
+  chain_was_shown_ = shown;
+  // ⚠ UN SERVEUR QUI NE SERT PAS L'AVANCÉE ne connaît pas la demande, et la
+  // refuserait en coupant la session : on attend sa première réponse, qu'il
+  // envoie de lui-même à la première annonce d'interface de la session.
+  if (!shown || !link.is_open() || !log_.standing().has_value()) {
+    return;
+  }
+  const std::uint64_t revision = log_.revision();
+  if (revision != standing_heard_revision_ &&
+      (!standing_asked_revision_.has_value() || revision != *standing_asked_revision_)) {
+    standing_wanted_ = true;
+  }
+  if (!standing_wanted_ ||
+      (standing_asked_revision_.has_value() &&
+       static_cast<std::uint32_t>(now_ms - standing_asked_ms_) < kLeastAskGapMs)) {
+    return;
+  }
+  if (standing_variables_.empty() && recommended_ != nullptr) {
+    for (const RecommendedQuest& entry : recommended_->entries()) {
+      if (entry.chain.has_value()) {
+        CollectQuestChainVariables(*entry.chain, standing_variables_);
+      }
+    }
+  }
+  if (const ro::core::Result<void> sent = ro::net::RequestQuestStanding(link, standing_variables_);
+      !sent) {
+    ro::core::LogWarning("quêtes : avancée des parcours non demandée — {}",
+                         ro::core::Describe(sent.error()));
+    return;
+  }
+  standing_asked_revision_ = revision;
+  standing_asked_ms_ = now_ms;
+  standing_wanted_ = false;
+}
+
 void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net::Connection& link,
                          ro::sim::World& world, std::int64_t now_unix_s, std::uint32_t now_ms) {
   track_new_quests_ = tracker.look.track_new_quests;
+  const std::int64_t base_level = world.player_status().base_level;
+  base_level_ = base_level > 0 && base_level <= std::numeric_limits<int>::max()
+                    ? static_cast<int>(base_level)
+                    : 0;
   Restore(windows, world, now_unix_s);
   Follow(windows, tracker, link, now_ms);
+  AskStanding(windows, link, now_ms);
   FollowEditor(windows);
   SayReadyWaits(windows, world, now_unix_s, now_ms);
   std::erase_if(flash_until_ms_, [now_ms](const auto& flash) {

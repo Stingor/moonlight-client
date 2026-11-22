@@ -3,7 +3,9 @@
 
 #include <algorithm>
 #include <optional>
+#include <span>
 #include <string>
+#include <utility>
 
 #include "ro/core/i18n.h"
 #include "ro/sim/world.h"
@@ -302,14 +304,58 @@ void QuestStage::ComposeRecommended(const ro::ui::QuestWindowState& state) {
     const auto chosen = std::ranges::find(recommended_rows_, state.selected_recommended,
                                           &ro::ui::QuestRecommendedView::entry_id);
     if (chosen != recommended_rows_.end()) {
+      chosen->chain = ComposeChainOf(chosen->entry_id);
       view_.selected_recommended = &*chosen;
     } else if (const RecommendedQuest* entry = recommended_->Find(state.selected_recommended);
                entry != nullptr) {
       // CHOISIE MAIS CACHÉE par le filtre ou la recherche : son détail reste.
       selected_recommended_ = RecommendedRow(*entry);
+      selected_recommended_.chain = ComposeChainOf(entry->entry_id);
       view_.selected_recommended = &selected_recommended_;
     }
   }
+}
+
+const ro::ui::QuestChainView* QuestStage::ComposeChainOf(std::uint32_t entry_id) {
+  const RecommendedQuest* entry = recommended_ != nullptr ? recommended_->Find(entry_id) : nullptr;
+  if (entry == nullptr || !entry->chain.has_value()) {
+    return nullptr;
+  }
+  chain_active_.clear();
+  for (const ro::sim::QuestRecord& quest : log_.quests()) {
+    chain_active_.push_back(quest.quest_id);
+  }
+  // LES QUÊTES ACHEVÉES : celles que le serveur dit, et celles que ce client a
+  // vues sortir du journal achevées — ou remplacées par l'étape suivante.
+  chain_finished_.clear();
+  const std::optional<ro::sim::QuestStanding>& standing = log_.standing();
+  if (standing.has_value()) {
+    chain_finished_ = standing->finished_quests;
+  }
+  const RememberedQuests* kept = memory_.Of(character_);
+  if (kept != nullptr) {
+    for (const QuestHistoryEntry& left : kept->history) {
+      if (left.ending.has_value() && (left.ending->reason == ro::sim::QuestEndReason::kCompleted ||
+                                      left.ending->reason == ro::sim::QuestEndReason::kReplaced)) {
+        chain_finished_.push_back(left.quest_id);
+      }
+    }
+  }
+  std::span<const std::string> marks;
+  if (kept != nullptr) {
+    if (const auto found = kept->chain_marks.find(entry_id); found != kept->chain_marks.end()) {
+      marks = found->second;
+    }
+  }
+  const QuestChainFacts facts{
+      .active_quests = chain_active_,
+      .finished_quests = chain_finished_,
+      .marked_steps = marks,
+      .variables = standing.has_value()
+                       ? std::span<const std::pair<std::string, std::int32_t>>(standing->variables)
+                       : std::span<const std::pair<std::string, std::int32_t>>(),
+      .base_level = base_level_};
+  return &ComposeQuestChain(*entry->chain, facts, chain_);
 }
 
 void QuestStage::ComposeWindow(const QuestWindows& windows, std::int64_t now_unix_s) {

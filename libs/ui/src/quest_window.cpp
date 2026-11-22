@@ -199,7 +199,7 @@ void DrawBody(QuestWindowState& state, const QuestWindowView& view, const QuestA
   ImGui::PopStyleColor();
   if (detail_shown) {
     PushPaperStyle(PaintingLook());
-    DrawDetail(view, art, skin, action, requests);
+    DrawDetail(state, view, art, skin, action, requests);
     ImGui::PopStyleColor(kPaperStyleColors);
     PaintWindowScrollbar(skin);
   }

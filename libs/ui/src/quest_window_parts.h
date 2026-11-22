@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -161,7 +162,37 @@ void DrawListColumn(QuestWindowState& state, const QuestWindowView& view, const 
                     PaneRequests& requests);
 
 // LE DÉTAIL de la quête choisie, ou le filigrane quand rien ne l'est.
-void DrawDetail(const QuestWindowView& view, const QuestArt& art, const SkinArt& skin,
-                QuestWindowAction& action, PaneRequests& requests);
+void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
+                const SkinArt& skin, QuestWindowAction& action, PaneRequests& requests);
+
+// ── LES BRIQUES DU DÉTAIL ───────────────────────────────────────────────────
+//
+// Partagées par le détail d'une quête et le parcours d'une affiche.
+
+// L'écart sous le titre, entre deux blocs, et autour du filet d'une section.
+inline constexpr float kBlockGap = 4.0F;
+inline constexpr float kSectionGap = 8.0F;
+
+// UN TEXTE EN GRAS, replié à `wrap` pixels d'écran.
+void BoldText(std::string_view text, ImU32 color, float wrap);
+// UN PARAGRAPHE COLORÉ, toujours replié au bord du volet.
+void ColoredParagraph(ImU32 color, std::string_view text);
+// LE FILET qui ouvre une section, puis son titre.
+void SectionHeading(const char* title);
+// Le PNJ, « Y aller », et pour le staff « S'y téléporter ».
+void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
+             QuestWindowAction& action);
+// DES LIGNES BALISÉES, aux liens actifs : un lieu guide, une adresse remonte, un
+// objet ou un monstre a les gestes de tout lien de son genre — ils s'écrivent
+// dans `action.item`. Le clic droit d'un objet, d'un monstre ou d'un lieu arme
+// son menu, celui de la fenêtre.
+void DrawMarkedLines(const char* id, std::span<const std::string> lines, QuestWindowAction& action,
+                     PaneRequests& requests);
+
+// LE PARCOURS D'UNE AFFICHE, en plan de métro : sa progression, l'étape à faire
+// maintenant, la légende, puis chaque ligne et ses arrêts.
+void DrawChain(QuestWindowState& state, std::uint32_t entry_id, const QuestChainView& chain,
+               bool staff_tools, const SkinArt& skin, QuestWindowAction& action,
+               PaneRequests& requests);
 
 }  // namespace ro::ui::quest_window

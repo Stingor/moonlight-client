@@ -190,6 +190,75 @@ struct QuestHistoryView {
   std::string_view next_title;
 };
 
+// ── LE PARCOURS D'UNE AFFICHE ───────────────────────────────────────────────
+//
+// Les quêtes d'un contenu en LIGNES, comme un plan de métro : chaque ligne est
+// une suite d'arrêts, chaque arrêt une ou plusieurs étapes à faire dans l'ordre
+// qu'on veut. `app` a déjà jugé l'état de chaque étape.
+
+enum class QuestStepLook : std::uint8_t {
+  kDone,
+  kInProgress,
+  // On peut la commencer.
+  kOpen,
+  kLocked,
+};
+
+struct QuestChainStepView {
+  std::string_view key;
+  std::string_view title;
+  // « 13.1 » ; vide : non dit.
+  std::string_view episode;
+  // Ce qu'on y fait, balisage du jeu compris.
+  std::span<const std::string> hint;
+  std::optional<QuestNpcView> npc;
+  QuestStepLook look = QuestStepLook::kLocked;
+  // D'où l'on sait qu'elle est achevée, déjà traduit ; vide : de ses quêtes, ou
+  // elle ne l'est pas.
+  std::string_view proof;
+  // Le joueur l'a marquée achevée lui-même ; et il peut poser ou ôter cette
+  // marque (ni en cours, ni prouvée par ses quêtes).
+  bool marked = false;
+  bool markable = false;
+  // Les étapes qu'elle demande, par rang dans `QuestChainView::steps`, combien
+  // en sont achevées et combien il en faut.
+  std::span<const std::size_t> after;
+  std::size_t after_done = 0;
+  std::size_t after_needed = 0;
+  // Celles qu'il suffit d'avoir commencées, et combien le sont.
+  std::span<const std::size_t> after_started;
+  std::size_t started_done = 0;
+  // Le niveau de base qu'elle demande, zéro : aucun ; et s'il manque.
+  int base_level = 0;
+  bool level_short = false;
+  // La quête qu'elle a au journal : le lien l'y ouvre. Zéro : aucune.
+  std::uint32_t journal_quest_id = 0;
+};
+
+struct QuestChainLineView {
+  std::string_view title;
+  // 0xRRGGBB, choisi pour du papier blanc.
+  std::uint32_t color_rgb = 0;
+  // Les arrêts : chacun un morceau de `steps`.
+  std::span<const std::span<const std::size_t>> stops;
+  // Les étapes d'AUTRES lignes que son premier arrêt demande : d'où elle part.
+  std::span<const std::size_t> departs_from;
+  // Combien de ses étapes sont achevées, sur combien.
+  std::size_t done = 0;
+  std::size_t total = 0;
+};
+
+struct QuestChainView {
+  std::string_view title;
+  std::span<const QuestChainStepView> steps;
+  std::span<const QuestChainLineView> lines;
+  // La ligne de chaque étape, au rang de `steps`.
+  std::span<const std::size_t> line_of_step;
+  // Les étapes à proposer, la meilleure d'abord : en cours, puis ouvertes.
+  std::span<const std::size_t> suggestions;
+  std::size_t done = 0;
+};
+
 // UNE AFFICHE RECOMMANDÉE : elle invite à commencer un contenu, et n'est pas
 // une quête — ni cadenas, ni suivi, ni échéance.
 struct QuestRecommendedView {
@@ -207,6 +276,8 @@ struct QuestRecommendedView {
   // Les blocs de texte, balisage du jeu compris ; un bloc peut tenir plusieurs
   // lignes.
   std::span<const std::string> blocks;
+  // Son parcours ; nullptr : elle n'en a pas.
+  const QuestChainView* chain = nullptr;
 };
 
 struct QuestWindowView {
@@ -269,6 +340,11 @@ struct QuestWindowState {
   // L'affiche recommandée choisie ; zéro : aucune. Ses clés ne sont pas des
   // quêtes, d'où une sélection à part.
   std::uint32_t selected_recommended = 0;
+  // L'étape dépliée du parcours de l'affiche choisie ; vide : aucune.
+  std::string chain_step_open;
+  // L'étape que la souris survolait à l'image précédente : ce qu'elle demande
+  // et ce qu'elle ouvre s'éclairent. Vide : aucune.
+  std::string chain_step_hovered;
   // Amener la sélection en vue à l'image suivante (posé par `app` quand le
   // suivi ou un lien ouvre la fenêtre sur une quête).
   bool scroll_to_selected = false;
@@ -281,6 +357,13 @@ struct QuestWindowState {
   ItemLinkMenu reward_menu;
   // Le menu d'un lieu de la description.
   QuestPlaceMenu place_menu;
+};
+
+// LA MARQUE D'UNE ÉTAPE DE PARCOURS : « je l'ai déjà faite », posée ou ôtée.
+struct QuestChainMark {
+  std::uint32_t entry_id = 0;
+  std::string step_key;
+  bool marked = false;
 };
 
 struct QuestWindowAction {
@@ -309,8 +392,11 @@ struct QuestWindowAction {
   std::string followed_address;
   // Oublier cette quête de l'historique.
   std::optional<std::uint32_t> forget;
-  // Montrer cette quête : le lien vers l'étape suivante d'une ligne d'historique.
+  // Montrer cette quête : le lien vers l'étape suivante d'une ligne d'historique,
+  // ou celui d'une étape de parcours en cours.
   std::optional<std::uint32_t> open_quest;
+  // Une étape de parcours marquée ou démarquée par le joueur.
+  std::optional<QuestChainMark> chain_mark;
   // Tout l'historique.
   bool forget_all = false;
   // La case « Montrer le suivi » a changé.

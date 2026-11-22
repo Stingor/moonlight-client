@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -46,6 +47,17 @@ struct QuestEnding {
   QuestEndReason reason = QuestEndReason::kCompleted;
   // La quête qui la remplace, pour `kReplaced` ; zéro sinon.
   std::uint32_t next_quest_id = 0;
+};
+
+// L'AVANCÉE QUE LE SERVEUR DIT À LA DEMANDE (ZC 0x0F6C) : ce que le journal ne
+// montre jamais — les quêtes achevées, les variables d'épisode du personnage.
+struct QuestStanding {
+  std::vector<std::uint32_t> finished_quests;
+  // Dans l'ordre de la réponse ; une variable refusée par le serveur n'y est pas.
+  std::vector<std::pair<std::string, std::int32_t>> variables;
+
+  // Rien si le serveur ne l'a pas dite.
+  [[nodiscard]] std::optional<std::int32_t> VariableOf(std::string_view name) const;
 };
 
 // Vrai pour une raison que ce client connaît.
@@ -103,8 +115,13 @@ class QuestLog {
   bool Remove(std::uint32_t quest_id);
   // Faux si le personnage n'a pas cette quête.
   bool SetActive(std::uint32_t quest_id, bool active);
-  // Oublie aussi les raisons en attente.
+  // Oublie aussi les raisons en attente et l'avancée dite.
   void Clear();
+
+  // L'AVANCÉE DITE PAR LE SERVEUR, à sa dernière réponse ; rien avant la
+  // première. La remplacer monte `revision`.
+  [[nodiscard]] const std::optional<QuestStanding>& standing() const noexcept { return standing_; }
+  void SetStanding(QuestStanding standing);
 
   // LA RAISON DU PROCHAIN RETRAIT DE CETTE QUÊTE ; la dernière dite l'emporte.
   // Elle ne change pas le journal, et ne monte donc pas `revision`.
@@ -122,6 +139,7 @@ class QuestLog {
   std::vector<QuestRecord> quests_;
   // Les raisons dites et pas encore prises, par quête.
   std::vector<std::pair<std::uint32_t, QuestEnding>> pending_endings_;
+  std::optional<QuestStanding> standing_;
   std::uint64_t revision_ = 0;
 };
 

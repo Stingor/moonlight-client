@@ -3,10 +3,14 @@
 
 #include "quest/recommended_catalog.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -86,6 +90,116 @@ TEST_CASE("les recommandations livrées avec le client se relisent en entier",
       CHECK_FALSE(entry.title.empty());
       CHECK(entry.npc.has_value());
       CHECK_FALSE(entry.blocks.empty());
+    }
+  }
+}
+
+namespace {
+
+constexpr const char* kChained = R"(version: 1
+language: en
+recommended:
+  5:
+    title: "Avec parcours"
+    chain:
+      title: { fr: "Le parcours", en: "The journey" }
+      steps:
+        start:
+          title: Start
+          episode: "13.1"
+          hint: { fr: "Partez", en: "Go" }
+          npc: { sprite: S, map: prontera, x: 1, y: 2 }
+          quests: [10, 11]
+          finished_by: [11]
+          variable: ep_start
+          done_at: 100
+        next:
+          title: Next
+          after: [start]
+          after_started: [start]
+          needs: 1
+          base_level: 70
+      lines:
+      - key: main
+        title: { fr: "Ligne", en: "Line" }
+        color: "1D9E75"
+        stops: [start, [next]]
+  6:
+    title: "Arrêt inconnu"
+    chain:
+      steps: { a: { title: A } }
+      lines: [ { color: "000000", stops: [b] } ]
+  7:
+    title: "Couleur illisible"
+    chain:
+      steps: { a: { title: A } }
+      lines: [ { color: "#12", stops: [a] } ]
+  8:
+    title: "Demande inconnue"
+    chain:
+      steps: { a: { title: A, after: [z] } }
+      lines: [ { color: "000000", stops: [a] } ]
+)";
+
+}  // namespace
+
+TEST_CASE("un parcours se lit avec ses étapes et ses lignes", "[recommended_catalog]") {
+  auto catalog = RecommendedCatalog::Parse(kChained, "fr");
+  REQUIRE(catalog.has_value());
+  // UN PARCOURS FAUX ÉCARTE SON AFFICHE : un arrêt, une couleur, une demande.
+  CHECK(catalog->skipped() == 3);
+  const auto* entry = catalog->Find(5);
+  REQUIRE(entry != nullptr);
+  REQUIRE(entry->chain.has_value());
+  const moonclient::QuestChain& chain = *entry->chain;
+  CHECK(chain.title == "Le parcours");
+  REQUIRE(chain.steps.size() == 2);
+  CHECK(chain.steps[0].key == "start");
+  CHECK(chain.steps[0].hint == "Partez");
+  CHECK(chain.steps[0].quests == std::vector<std::uint32_t>{10, 11});
+  CHECK(chain.steps[0].finished_by == std::vector<std::uint32_t>{11});
+  CHECK(chain.steps[0].variable == "ep_start");
+  CHECK(chain.steps[0].done_at == 100);
+  REQUIRE(chain.steps[0].npc.has_value());
+  CHECK(chain.steps[0].npc->map_name == "prontera");
+  CHECK(chain.steps[1].after == std::vector<std::string>{"start"});
+  CHECK(chain.steps[1].after_started == std::vector<std::string>{"start"});
+  CHECK(chain.steps[1].needs == 1);
+  CHECK(chain.steps[1].base_level == 70);
+  // Sans `done_at`, une variable posée à 1 suffit.
+  CHECK(chain.steps[1].done_at == 1);
+  REQUIRE(chain.lines.size() == 1);
+  CHECK(chain.lines[0].title == "Ligne");
+  CHECK(chain.lines[0].color_rgb == 0x1D9E75U);
+  // Un arrêt seul ou une liste : les deux formes se lisent.
+  REQUIRE(chain.lines[0].stops.size() == 2);
+  CHECK(chain.lines[0].stops[0] == std::vector<std::size_t>{0});
+  CHECK(chain.lines[0].stops[1] == std::vector<std::size_t>{1});
+  CHECK(chain.LineOf(1) == std::optional<std::size_t>{0});
+}
+
+TEST_CASE("le parcours du Nouveau Monde livré place chaque étape sur une ligne",
+          "[recommended_catalog]") {
+  const std::filesystem::path path = std::filesystem::path(__FILE__).parent_path() / ".." / ".." /
+                                     "dist" / "data" / "yaml_files" / "recommended_quests.yml";
+  std::ifstream file(path, std::ios::binary);
+  REQUIRE(file.good());
+  std::ostringstream text;
+  text << file.rdbuf();
+  for (const char* language : {"fr", "en", "es"}) {
+    auto catalog = RecommendedCatalog::Parse(text.str(), language);
+    REQUIRE(catalog.has_value());
+    const auto* entry = catalog->Find(113);
+    REQUIRE(entry != nullptr);
+    REQUIRE(entry->chain.has_value());
+    const moonclient::QuestChain& chain = *entry->chain;
+    CHECK_FALSE(chain.title.empty());
+    CHECK(chain.steps.size() == 17);
+    for (std::size_t rank = 0; rank < chain.steps.size(); ++rank) {
+      INFO(chain.steps[rank].key);
+      CHECK(chain.LineOf(rank).has_value());
+      CHECK_FALSE(chain.steps[rank].hint.empty());
+      CHECK(chain.steps[rank].npc.has_value());
     }
   }
 }

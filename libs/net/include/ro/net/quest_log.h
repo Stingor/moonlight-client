@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
+#include <string>
 #include <vector>
 
 #include "ro/core/error.h"
@@ -26,7 +28,9 @@ namespace ro::net {
 //     `kUiCapQuestEnd` ;
 //   · `ZC 0x02B4`, le retrait — le même pour l'achèvement et l'abandon ;
 //   · `ZC 0x02B7`, l'activation ou la désactivation d'une quête ;
-//   · `CZ 0x02B6`, la demande d'activation, que le serveur confirme par 0x02B7.
+//   · `CZ 0x02B6`, la demande d'activation, que le serveur confirme par 0x02B7 ;
+//   · `CZ 0x0F6B` et `ZC 0x0F6C`, l'avancée des parcours — quêtes achevées et
+//     variables d'épisode —, que le serveur Moonlight dit à qui la demande.
 
 // Un compte de chasse qui a augmenté : le moment de le montrer.
 struct QuestProgress {
@@ -62,7 +66,14 @@ struct QuestFrameResult {
   // ait bougé ou non. Le serveur les redit toutes à chaque coup, et le client
   // d'origine écrit une ligne pour chacune.
   std::vector<QuestProgress> reported;
+  // 0x0F6C a remplacé l'avancée dite par le serveur.
+  bool standing = false;
 };
+
+// Le plus de variables qu'une demande d'avancée nomme, et la plus longue, en
+// octets sans le zéro final : au-delà, le serveur ne les lit pas.
+inline constexpr std::size_t kQuestStandingVariablesMost = 64;
+inline constexpr std::size_t kQuestStandingNameMostBytes = 31;
 
 [[nodiscard]] QuestFrameResult ApplyQuestFrame(const Frame& frame, sim::QuestLog& log);
 
@@ -70,5 +81,13 @@ struct QuestFrameResult {
 // 0x02B7 qui change l'état.
 [[nodiscard]] core::Result<void> RequestQuestActive(Connection& link, std::uint32_t quest_id,
                                                     bool active);
+
+// « DIS-MOI L'AVANCÉE » : les quêtes achevées, et ces variables d'épisode. Un
+// nom vide ou trop long n'est pas envoyé ; au-delà du plafond, les suivants non
+// plus. La réponse est 0x0F6C.
+[[nodiscard]] std::vector<std::uint8_t> EncodeQuestStandingRequest(
+    std::span<const std::string> variables);
+[[nodiscard]] core::Result<void> RequestQuestStanding(Connection& link,
+                                                      std::span<const std::string> variables);
 
 }  // namespace ro::net

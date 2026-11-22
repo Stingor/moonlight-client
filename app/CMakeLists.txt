@@ -729,6 +729,8 @@ target_include_directories(moonclient_yamltext PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 # de suivi, sur le disque.
 add_library(moonclient_quests STATIC
     quest/quest_catalog.cpp
+    quest/quest_chain.cpp
+    quest/quest_chain_view.cpp
     quest/quest_delta.cpp
     quest/quest_memory.cpp
     quest/quest_npc_node.cpp

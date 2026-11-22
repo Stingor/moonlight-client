@@ -16,6 +16,7 @@
 #include "ro/core/error.h"
 
 #include "quest/quest_catalog.h"
+#include "quest/quest_chain.h"
 
 namespace moonclient {
 
@@ -35,13 +36,16 @@ struct RecommendedQuest {
   // Les blocs de texte, balisage du jeu compris ; chacun peut tenir plusieurs
   // lignes.
   std::vector<std::string> blocks;
+  // Le parcours que l'affiche ouvre ; rien : elle n'en a pas.
+  std::optional<QuestChain> chain;
 };
 
 class RecommendedCatalog {
  public:
   // `language` : comme pour le catalogue des quêtes. Refuse un texte qui n'est
   // pas du YAML ou dont `version` n'est pas 1 ; une affiche mal formée est
-  // écartée seule.
+  // écartée seule — parcours compris : un arrêt qui nomme une étape inconnue,
+  // une couleur illisible.
   [[nodiscard]] static ro::core::Result<RecommendedCatalog> Parse(std::string_view yaml_text,
                                                                   std::string_view language);
 

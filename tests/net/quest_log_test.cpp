@@ -3,11 +3,16 @@
 
 #include "ro/net/quest_log.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/core/byte_writer.h"
 #include "ro/proto/ledger_packets.h"
 #include "ro/proto/map_packets.h"
 #include "ro/proto/quest_packets.h"
@@ -368,6 +373,70 @@ TEST_CASE(
   REQUIRE(result.ending.has_value());
   CHECK(result.ending->reason == ro::sim::QuestEndReason::kCompleted);
   CHECK(result.ending->next_quest_id == 0);
+}
+
+namespace {
+
+// 0x0F6C tel que le serveur l'écrit : l'en-tête, les quêtes achevées, puis
+// chaque variable, sa valeur avant son nom terminé par un zéro.
+[[nodiscard]] std::vector<std::uint8_t> StandingFrame(
+    const std::vector<std::uint32_t>& finished,
+    const std::vector<std::pair<std::string, std::int32_t>>& variables) {
+  std::vector<std::uint8_t> bytes = ro::proto::Encode(ro::proto::ZcMoonlightQuestProgress{
+      .quest_count = static_cast<std::uint16_t>(finished.size()),
+      .var_count = static_cast<std::uint16_t>(variables.size())});
+  ro::core::ByteWriter writer(bytes);
+  for (const std::uint32_t quest_id : finished) {
+    writer.U32(quest_id);
+  }
+  for (const auto& [name, value] : variables) {
+    writer.I32(value);
+    writer.Text(name);
+    writer.U8(0);
+  }
+  constexpr std::size_t kLengthOffset = 2;
+  REQUIRE(writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(bytes.size())));
+  return bytes;
+}
+
+}  // namespace
+
+TEST_CASE("Quêtes : l'avancée des parcours se lit en entier, ou pas du tout", "[net][quest]") {
+  QuestLog log;
+  const std::uint64_t before = log.revision();
+  const ro::net::QuestFrameResult result = ApplyQuestFrame(
+      FrameOf(StandingFrame({10078, 3094}, {{"ep13_ryu", 100}, {"mao_morocc2", 3}})), log);
+  CHECK(result.outcome == FrameOutcome::kApplied);
+  CHECK(result.standing);
+  CHECK(log.revision() != before);
+  REQUIRE(log.standing().has_value());
+  CHECK(log.standing()->finished_quests == std::vector<std::uint32_t>{10078, 3094});
+  CHECK(log.standing()->VariableOf("ep13_ryu") == std::optional<std::int32_t>{100});
+  CHECK(log.standing()->VariableOf("mao_morocc2") == std::optional<std::int32_t>{3});
+  CHECK_FALSE(log.standing()->VariableOf("ep14_3_isle").has_value());
+
+  // UNE TRAME COURTE ne remplace rien : elle annonce une variable qu'elle ne porte pas.
+  std::vector<std::uint8_t> short_frame = StandingFrame({1}, {{"ep_a", 5}});
+  constexpr std::size_t kVarCountOffset = 6;
+  short_frame[kVarCountOffset] = 2;
+  CHECK(ApplyQuestFrame(FrameOf(short_frame), log).outcome == FrameOutcome::kUndecodable);
+  CHECK(log.standing()->finished_quests == std::vector<std::uint32_t>{10078, 3094});
+
+  // Une partie neuve l'oublie.
+  log.Clear();
+  CHECK_FALSE(log.standing().has_value());
+}
+
+TEST_CASE("Quêtes : la demande d'avancée nomme ses variables, sans les noms impossibles",
+          "[net][quest]") {
+  const std::vector<std::string> names = {"ep13_ryu", "", std::string(40, 'x'), "mao_morocc2"};
+  const std::vector<std::uint8_t> bytes = ro::net::EncodeQuestStandingRequest(names);
+  REQUIRE(bytes.size() >= ro::proto::CzMoonlightQuestProgressReq::kWireSize);
+  CHECK((bytes[0] | (bytes[1] << 8)) == ro::proto::CzMoonlightQuestProgressReq::kOpcode);
+  CHECK(static_cast<std::size_t>(bytes[2] | (bytes[3] << 8)) == bytes.size());
+  const std::string tail(bytes.begin() + ro::proto::CzMoonlightQuestProgressReq::kWireSize,
+                         bytes.end());
+  CHECK(tail == std::string("ep13_ryu\0mao_morocc2\0", 21));
 }
 
 TEST_CASE("Quêtes : la liste entière oublie les raisons en attente", "[net][quest]") {

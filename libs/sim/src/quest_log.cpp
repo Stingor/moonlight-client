@@ -105,7 +105,22 @@ bool QuestLog::SetActive(std::uint32_t quest_id, bool active) {
 void QuestLog::Clear() {
   quests_.clear();
   pending_endings_.clear();
+  standing_.reset();
   ++revision_;
+}
+
+void QuestLog::SetStanding(QuestStanding standing) {
+  standing_ = std::move(standing);
+  ++revision_;
+}
+
+std::optional<std::int32_t> QuestStanding::VariableOf(std::string_view name) const {
+  const auto found = std::ranges::find_if(
+      variables, [name](const auto& variable) { return variable.first == name; });
+  if (found == variables.end()) {
+    return std::nullopt;
+  }
+  return found->second;
 }
 
 void QuestLog::NoteEnding(std::uint32_t quest_id, QuestEnding ending) {

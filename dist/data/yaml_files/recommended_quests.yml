@@ -55,6 +55,288 @@ recommended:
       es: |-
         ^3275f0Requisitos^000000
         Nivel base 70 o superior
+    # Le parcours, relevé sur les scripts du serveur (moon/rathena/quests/,
+    # moon/instances/) : `variable` et `done_at` sont ceux que les scripts posent
+    # en fin d'étape ; `after`, `after_started` et `base_level`, ce qu'ils
+    # vérifient avant de la donner.
+    chain:
+      title:
+        fr: Le parcours du Nouveau Monde
+        en: The New World journey
+        es: El recorrido del Nuevo Mundo
+      steps:
+        onward:
+          title: Onward to the New World
+          episode: "13.1"
+          hint:
+            fr: Passez l'épreuve de Munkenro et franchissez la faille dimensionnelle.
+            en: Pass Munkenro's test and cross the dimensional rift.
+            es: Supera la prueba de Munkenro y cruza la grieta dimensional.
+          npc: { sprite: 4_M_MANAGER, map: prt_cas, x: 207, y: 165 }
+          quests: [10057, 10058, 10059, 10060, 10061, 10062, 10063, 10064, 10065, 10066, 10067,
+                   10068, 10069, 10070, 10071, 10072, 10073, 10074, 10075, 10076, 10077, 10078]
+          finished_by: [10078]
+          variable: ep13_ryu
+          done_at: 100
+        new_surroundings:
+          title: New Surroundings
+          episode: "13.1"
+          hint:
+            fr: Installez-vous au camp de l'expédition auprès de Marian.
+            en: Settle in at the expedition camp with Marian's help.
+            es: Instálate en el campamento de la expedición con la ayuda de Marian.
+          npc: { sprite: "727", map: mid_camp, x: 222, y: 283 }
+          quests: [11084, 11085, 11086, 11087, 11088, 11089, 11090, 11091, 11092, 11093, 11094,
+                   11095, 11096, 11097, 11098, 11099, 11100]
+          finished_by: [11100]
+          variable: ep13_newbs
+          done_at: 100
+          after: [onward]
+        attitude:
+          title: Attitude to the New World
+          episode: "13.1"
+          hint:
+            fr: Rendez courage au zoologiste effrayé par les monstres d'Ash Vacuum.
+            en: Give the zoologist frightened by Ash Vacuum's monsters his courage back.
+            es: Devuélvele el valor al zoólogo asustado por los monstruos de Ash Vacuum.
+          npc: { sprite: "883", map: mid_camp, x: 188, y: 254 }
+          quests: [2147, 2148, 2149, 2150, 2151, 2152, 2153, 2154, 2155, 2156, 2157]
+          finished_by: [2157]
+          variable: ep13_animal
+          done_at: 100
+          after: [onward]
+        tripartite:
+          title: Tripatriate Union's Feud
+          episode: "13.1"
+          hint:
+            fr: Écoutez les chercheurs de l'Union, qui se disputent leurs dossiers.
+            en: Listen to the Union researchers quarrelling over their files.
+            es: Escucha a los investigadores de la Unión, que se pelean por sus informes.
+          npc: { sprite: "754", map: mid_campin, x: 376, y: 120 }
+          quests: [8196, 8197, 8198, 8199, 8200, 8201, 8202, 8203, 8204, 8205, 8206, 8207, 8208,
+                   8209, 8210]
+          finished_by: [8210]
+          variable: ep13_1_rhea
+          done_at: 100
+          after: [onward]
+        rayan:
+          title: Pursuing Rayan Moore
+          episode: "13.1"
+          hint:
+            fr: Rejoignez l'équipe lancée sur les traces de Rayan Moore.
+            en: Join the party on Rayan Moore's trail.
+            es: Únete al grupo que sigue el rastro de Rayan Moore.
+          npc: { sprite: "803", map: mid_campin, x: 68, y: 185 }
+          quests: [7012, 7013, 7014, 7015, 7016, 7017, 7018, 7019, 7020, 7021, 7022, 7023, 7024,
+                   7025, 7026, 7027, 7028, 7029, 7030, 7031, 7032, 7033, 7034, 7035, 7036, 7037,
+                   7038, 7039, 7040, 7041]
+          finished_by: [7036]
+          variable: mao_morocc2
+          done_at: 100
+          after: [onward]
+        report:
+          title: Report from the New World
+          episode: "13.1"
+          hint:
+            fr: "Le commandant Hibba Agip a une mission à confier : un rapport pour Midgard."
+            en: "Commander Hibba Agip has a mission for you: a report for Midgard."
+            es: "El comandante Hibba Agip tiene una misión para ti: un informe para Midgard."
+          npc: { sprite: "459", map: mid_campin, x: 90, y: 121 }
+          quests: [3085, 3086, 3087, 3088, 3089, 3090, 3091, 3092, 3093, 3094]
+          finished_by: [3094]
+          variable: ep13_1_edq
+          done_at: 14
+          after: [new_surroundings, attitude, tripartite, rayan]
+          needs: 1
+        guardian:
+          title: Guardian of Yggdrasil
+          episode: "13.2"
+          hint:
+            fr: |-
+              Le Nid de Nidhogg, au cœur d'Yggdrasil.
+              Sur Moonlight, on y entre directement : le serveur ne garde pas trace de cette étape, marquez-la une fois faite.
+            en: |-
+              Nidhogg's Nest, at the heart of Yggdrasil.
+              On Moonlight you enter it directly: the server keeps no record of this step, so mark it once done.
+            es: |-
+              El Nido de Nidhogg, en el corazón de Yggdrasil.
+              En Moonlight se entra directamente: el servidor no guarda rastro de esta etapa, márcala cuando la hayas hecho.
+          npc: { sprite: "111", map: nyd_dun02, x: 100, y: 201 }
+          quests: [3135, 3136]
+          after: [report, two_tribes]
+        ring:
+          title: Ring of the Wise King
+          episode: "13.1"
+          hint:
+            fr: Aidez le mécanicien Dorance à déchiffrer la langue des peuples de l'autre monde.
+            en: Help mechanic Dorance decipher the language of the otherworld's peoples.
+            es: Ayuda al mecánico Dorance a descifrar la lengua de los pueblos del otro mundo.
+          npc: { sprite: "869", map: mid_camp, x: 197, y: 237 }
+          quests: [8240, 8241, 8242, 8243, 8244, 8245, 8246, 8247, 8248, 8249, 8250, 8251, 8252,
+                   8253]
+          finished_by: [8253]
+          variable: ep13_2_rhea
+          done_at: 100
+          after: [onward]
+          after_started: [report]
+        two_tribes:
+          title: Two Tribes
+          episode: "13.2"
+          hint:
+            fr: |-
+              À Splendide, découvrez ce qui divise les fées et les géants de Manuk.
+              Portez l'anneau du traducteur.
+            en: |-
+              In Splendide, find out what divides the fairies and the giants of Manuk.
+              Wear the translator ring.
+            es: |-
+              En Splendide, descubre qué separa a las hadas de los gigantes de Manuk.
+              Lleva puesto el anillo traductor.
+          npc: { sprite: "447", map: spl_in01, x: 32, y: 306 }
+          quests: [7056, 7057, 7058, 7059, 7060, 7061, 7062, 7063, 7064, 7065, 7066, 7067, 7068,
+                   7069, 7070, 7071]
+          finished_by: [7071]
+          variable: ep13_mdrama
+          done_at: 27
+          after: [ring]
+        sapha:
+          title: Sapha's Visit
+          episode: "13.3"
+          hint:
+            fr: |-
+              Un délégué Sapha est au camp : parlez à la garde Aello, jusqu'à El Dicastes.
+              Portez l'anneau du traducteur.
+            en: |-
+              A Sapha delegate is at the camp: talk to Guard Aello, all the way to El Dicastes.
+              Wear the translator ring.
+            es: |-
+              Un delegado Sapha está en el campamento: habla con la guardia Aello, hasta El Dicastes.
+              Lleva puesto el anillo traductor.
+          npc: { sprite: "967", map: mid_campin, x: 93, y: 114 }
+          quests: [7182, 7183, 7184]
+          finished_by: [7184]
+          variable: ep13_3_invite
+          done_at: 6
+          after: [ring]
+        doha:
+          title: Doha's Secret Orders
+          episode: "13.3"
+          hint:
+            fr: Avant de partir pour El Dicastes, le soldat du camp vous envoie chez l'inspecteur Doha.
+            en: Before you leave for El Dicastes, the camp soldier sends you to Inspector Doha.
+            es: Antes de partir hacia El Dicastes, el soldado del campamento te envía al inspector Doha.
+          npc: { sprite: "852", map: mid_campin, x: 111, y: 120 }
+          quests: [7185, 7186, 7187, 7188, 7189, 7190, 7191, 7192, 7193, 7194, 7197, 7198, 7199,
+                   7202, 7203]
+          finished_by: [7203]
+          variable: ep13_3_secret
+          done_at: 23
+          after_started: [sapha]
+        frede:
+          title: Frede's Request
+          episode: "13.3"
+          hint:
+            fr: À El Dicastes, Frede manque de tout pour ses amis.
+            en: In El Dicastes, Frede is short of everything for his friends.
+            es: En El Dicastes, a Frede le falta de todo para sus amigos.
+          npc: { sprite: "491", map: dicastes01, x: 117, y: 262 }
+          quests: [11159, 11160, 11161, 11162, 11163, 11164, 11165, 11166, 11167, 11168, 11169,
+                   11170, 11171, 11172, 11173, 11174, 11175, 11176]
+          finished_by: [11176]
+          variable: ep13_3_bra
+          done_at: 9
+          after: [sapha]
+        fairy:
+          title: Finding a Fairy
+          episode: "13.1"
+          hint:
+            fr: Une petite fée erre près de Splendide ; un géant-arbre, près de Manuk.
+            en: A small fairy wanders near Splendide; a tree giant, near Manuk.
+            es: Un hada pequeña vaga cerca de Splendide; un gigante árbol, cerca de Manuk.
+          npc: { sprite: "442", map: spl_fild02, x: 34, y: 223 }
+          quests: [2158, 2159]
+          finished_by: [2158]
+          base_level: 70
+          after: [onward]
+        dimensional:
+          title: Dimensional Travel
+          episode: "14.3"
+          hint:
+            fr: Un tas de haillons bouge dans les ruines de Morocc...
+            en: A pile of rags is moving in the ruins of Morocc...
+            es: Un montón de harapos se mueve en las ruinas de Morocc...
+          npc: { sprite: 4_M_DIEMAN, map: morocc, x: 138, y: 238 }
+          quests: [11349, 11350, 11351, 11352, 11353, 11354, 11355, 11356, 11357, 11358, 11359,
+                   11360, 11361, 11362]
+          finished_by: [11362]
+          variable: ep14_3_newerabs
+          done_at: 24
+          base_level: 140
+          after: [onward]
+        bios:
+          title: Isle of Bios
+          episode: "14.3"
+          hint:
+            fr: Le vieil homme errant de la grotte de Morocc ouvre l'Île de Bios.
+            en: The wandering old man of the Morocc cave opens the Isle of Bios.
+            es: El anciano errante de la cueva de Morocc abre la Isla de Bios.
+          npc: { sprite: 4_M_EINOLD, map: moro_cav, x: 45, y: 60 }
+          quests: [15006]
+          variable: ep14_3_isle
+          done_at: 1
+          after: [dimensional]
+        morse:
+          title: Morse's Cave
+          episode: "14.3"
+          hint:
+            fr: Entrez dans la Fleur rouge et abattez Morocc qui s'y cache.
+            en: Enter the Red Flower and defeat the hiding Morocc.
+            es: Entra en la Flor roja y derrota a Morocc, que se esconde allí.
+          npc: { sprite: CLEAR_NPC, map: moro_cav, x: 57, y: 69 }
+          quests: [9318, 9319]
+          variable: ep14_3_mors01
+          done_at: 1
+          after: [bios]
+        temple:
+          title: Demon God Temple
+          episode: "14.3"
+          hint:
+            fr: Le commandant Hibba Agip mène l'assaut final contre le Dieu Démon.
+            en: Commander Hibba Agip leads the final assault on the Demon God.
+            es: El comandante Hibba Agip dirige el asalto final contra el Dios Demonio.
+          npc: { sprite: 4_M_REDSWORD, map: moro_vol, x: 108, y: 88 }
+          quests: [7593, 7597, 7598]
+          variable: ep4_3_mockill
+          done_at: 1
+          base_level: 160
+          after: [morse]
+      lines:
+      - key: departure
+        title: { fr: Le départ, en: The departure, es: La salida }
+        color: "888780"
+        stops: [onward]
+      - key: expedition
+        title: { fr: Ligne de l'expédition, en: Expedition line, es: Línea de la expedición }
+        color: "1D9E75"
+        stops:
+        - [new_surroundings, attitude, tripartite, rayan]
+        - report
+        - guardian
+      - key: wise_king
+        title: { fr: Ligne du Roi sage, en: Wise King line, es: Línea del Rey sabio }
+        color: "7F77DD"
+        stops:
+        - ring
+        - [two_tribes, sapha]
+        - [doha, frede]
+      - key: fairies
+        title: { fr: Ligne des fées, en: Fairy line, es: Línea de las hadas }
+        color: "D4537E"
+        stops: [fairy]
+      - key: dimension
+        title: { fr: Ligne dimensionnelle, en: Dimensional line, es: Línea dimensional }
+        color: "D85A30"
+        stops: [dimensional, bios, morse, temple]
   132:
     title:
       fr: "Épisode 13.2 : La langue de l'autre monde"

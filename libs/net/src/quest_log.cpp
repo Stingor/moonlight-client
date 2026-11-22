@@ -3,9 +3,14 @@
 #include "ro/net/quest_log.h"
 
 #include <algorithm>
+#include <span>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
+#include "ro/core/byte_reader.h"
+#include "ro/core/byte_writer.h"
 #include "ro/core/text.h"
 #include "ro/proto/ledger_packets.h"
 #include "ro/proto/map_packets.h"
@@ -216,9 +221,74 @@ QuestFrameResult ApplyQuestFrame(const Frame& frame, sim::QuestLog& log) {
       return result;
     }
 
+    case proto::ZcMoonlightQuestProgress::kOpcode: {
+      proto::ZcMoonlightQuestProgress header;
+      if (!proto::Decode(frame.bytes, header) ||
+          frame.bytes.size() < proto::ZcMoonlightQuestProgress::kWireSize) {
+        result.outcome = FrameOutcome::kUndecodable;
+        return result;
+      }
+      core::ByteReader reader(
+          std::span(frame.bytes).subspan(proto::ZcMoonlightQuestProgress::kWireSize));
+      sim::QuestStanding standing;
+      standing.finished_quests.reserve(reader.AtMostRemaining(header.quest_count));
+      for (std::uint16_t rank = 0; rank < header.quest_count; ++rank) {
+        standing.finished_quests.push_back(reader.U32());
+      }
+      for (std::uint16_t rank = 0; rank < header.var_count; ++rank) {
+        const std::int32_t value = reader.I32();
+        standing.variables.emplace_back(std::string(reader.CString()), value);
+      }
+      // UNE TRAME COURTE ne remplace rien : une avancée à moitié lue fermerait
+      // des étapes que le joueur a faites.
+      if (!reader.ok()) {
+        result.outcome = FrameOutcome::kUndecodable;
+        return result;
+      }
+      log.SetStanding(std::move(standing));
+      result.standing = true;
+      result.outcome = FrameOutcome::kApplied;
+      return result;
+    }
+
     default:
       return result;
   }
+}
+
+std::vector<std::uint8_t> EncodeQuestStandingRequest(std::span<const std::string> variables) {
+  std::vector<std::uint8_t> frame = proto::Encode(proto::CzMoonlightQuestProgressReq{});
+  if (frame.size() != proto::CzMoonlightQuestProgressReq::kWireSize) {
+    return {};
+  }
+  core::ByteWriter writer(frame);
+  std::size_t named = 0;
+  for (const std::string& name : variables) {
+    if (named == kQuestStandingVariablesMost) {
+      break;
+    }
+    if (name.empty() || name.size() > kQuestStandingNameMostBytes ||
+        name.find('\0') != std::string::npos) {
+      continue;
+    }
+    writer.Text(name);
+    writer.U8(0);
+    ++named;
+  }
+  constexpr std::size_t kLengthOffset = 2;
+  if (!writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(frame.size()))) {
+    return {};
+  }
+  return frame;
+}
+
+core::Result<void> RequestQuestStanding(Connection& link, std::span<const std::string> variables) {
+  std::vector<std::uint8_t> frame = EncodeQuestStandingRequest(variables);
+  if (frame.empty()) {
+    return core::Fail(core::ErrorCode::kInvalidArgument, "avancée des quêtes : trame illisible");
+  }
+  link.Send(frame);
+  return {};
 }
 
 core::Result<void> RequestQuestActive(Connection& link, std::uint32_t quest_id, bool active) {

@@ -33,6 +33,7 @@
 #include "game/bug_report_context.h"
 #include "game/trade_items.h"
 #include "quest/quest_catalog.h"
+#include "quest/quest_chain_view.h"
 #include "quest/quest_delta.h"
 #include "quest/quest_memory.h"
 #include "quest/recommended_catalog.h"
@@ -195,6 +196,13 @@ class QuestStage {
   void ComposeRecommended(const ro::ui::QuestWindowState& state);
   void ComposeHistory(const ro::ui::QuestWindowState& state, std::int64_t now_unix_s);
   [[nodiscard]] ro::ui::QuestRecommendedView RecommendedRow(const RecommendedQuest& entry);
+  // LE PARCOURS DE L'AFFICHE CHOISIE, composé pour ce personnage ; nullptr si
+  // elle n'en a pas.
+  [[nodiscard]] const ro::ui::QuestChainView* ComposeChainOf(std::uint32_t entry_id);
+  // L'AVANCÉE DES PARCOURS se redemande au serveur quand un parcours se montre,
+  // puis chaque fois que le journal bouge tant qu'il reste montré.
+  void AskStanding(const QuestWindows& windows, ro::net::Connection& link, std::uint32_t now_ms);
+  [[nodiscard]] bool ChainShown(const QuestWindows& windows) const;
   void ComposeTracker(const ro::sim::World& world, const ro::ui::TrackerLook& look,
                       std::int64_t now_unix_s, std::uint32_t now_ms);
 
@@ -250,6 +258,21 @@ class QuestStage {
   std::string address_;
   std::optional<BugReportContext> bug_report_;
 
+  // ── L'AVANCÉE DES PARCOURS ───────────────────────────────────────────────
+  // Les variables d'épisode que les parcours lisent, demandées au serveur.
+  std::vector<std::string> standing_variables_;
+  // La révision du journal à la dernière demande, et celle que la dernière
+  // réponse a laissée : une réponse monte la révision, elle ne doit pas
+  // relancer la demande.
+  std::optional<std::uint64_t> standing_asked_revision_;
+  std::uint64_t standing_heard_revision_ = 0;
+  std::uint32_t standing_asked_ms_ = 0;
+  bool chain_was_shown_ = false;
+  // Une demande est due, que la cadence a retenue.
+  bool standing_wanted_ = false;
+  // Le niveau de base du personnage, relu à chaque image ; inconnu : zéro.
+  int base_level_ = 0;
+
   // ── CE QUI SE COMPOSE À CHAQUE IMAGE ─────────────────────────────────────
   // ⚠ LES VUES POINTENT DEDANS. Les textes et les listes d'une ligne vivent
   // dans des `deque`, dont un ajout ne déplace pas les éléments déjà là ; les
@@ -265,6 +288,10 @@ class QuestStage {
   std::vector<ro::ui::QuestHistoryView> history_;
   std::vector<ro::ui::QuestRecommendedView> recommended_rows_;
   ro::ui::QuestRecommendedView selected_recommended_;
+  // Le parcours de l'affiche choisie, et les faits d'où il se juge.
+  QuestChainBuffers chain_;
+  std::vector<std::uint32_t> chain_active_;
+  std::vector<std::uint32_t> chain_finished_;
   ro::ui::QuestRowView selected_row_;
   ro::ui::QuestWindowView view_;
   std::deque<std::string> tracker_texts_;

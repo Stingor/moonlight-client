@@ -25008,3 +25008,72 @@ tr: Capturar monstruo
 
 fr: Impossible d'employer un skill sur une monture.
 tr: No se puede usar el skill montado.
+
+fr: Disponible
+tr: Disponible
+
+fr: Pas encore
+tr: Todavía no
+
+fr: %zu / %zu étapes achevées
+tr: %zu / %zu etapas completadas
+
+fr: Parcours achevé : bravo !
+tr: Recorrido completado: ¡enhorabuena!
+
+fr: À faire maintenant
+tr: Lo siguiente
+
+fr: Ouvrir dans le journal
+tr: Abrir en el diario
+
+fr: Voir l'étape
+tr: Ver la etapa
+
+fr: Et une autre étape possible.
+tr: Y otra etapa disponible.
+
+fr: Et %zu autres étapes possibles.
+tr: Y %zu etapas más disponibles.
+
+fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre.
+tr: Haz clic en una etapa para desplegarla; pasa el ratón por encima para ver qué pide y qué desbloquea.
+
+fr: Demande au moins %zu de ces étapes :
+tr: Requiere al menos %zu de estas etapas:
+
+fr: Demande :
+tr: Requiere:
+
+fr: Demande d'avoir commencé :
+tr: Requiere haber empezado:
+
+fr: Niveau de base %d ou plus
+tr: Nivel base %d o superior
+
+fr: Retirer ma marque
+tr: Quitar mi marca
+
+fr: Je l'ai déjà faite
+tr: Ya la he hecho
+
+fr: Le serveur ne garde pas toujours trace d'une étape faite autrement : marquez-la, et le parcours en tiendra compte.
+tr: El servidor no siempre guarda constancia de una etapa hecha de otro modo: márcala y el recorrido la tendrá en cuenta.
+
+fr: Correspondance : demande aussi %s.
+tr: Correspondencia: también requiere %s.
+
+fr: Part de : %s
+tr: Parte de: %s
+
+fr: Dans l'ordre de votre choix :
+tr: En el orden que prefieras:
+
+fr: Parcours
+tr: Recorrido
+
+fr: Marquée achevée par vous.
+tr: Marcada como completada por ti.
+
+fr: Achevée : une étape qui la suit est commencée.
+tr: Completada: una etapa que la sigue ya está empezada.

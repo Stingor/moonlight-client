@@ -12213,6 +12213,64 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightFairPlay& packet) {
   return out;
 }
 
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightQuestProgressReq& /*packet*/) {
+  if (frame.size() < CzMoonlightQuestProgressReq::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightQuestProgressReq::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightQuestProgressReq& /*packet*/) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightQuestProgressReq::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightQuestProgressReq::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightQuestProgress& packet) {
+  if (frame.size() < ZcMoonlightQuestProgress::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightQuestProgress::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.quest_count = static_cast<std::uint16_t>(reader.U16());
+  packet.var_count = static_cast<std::uint16_t>(reader.U16());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightQuestProgress& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightQuestProgress::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightQuestProgress::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U16(static_cast<std::uint16_t>(packet.quest_count));
+  writer.U16(static_cast<std::uint16_t>(packet.var_count));
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
 bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightInstanceInfo& packet) {
   if (frame.size() < ZcMoonlightInstanceInfo::kWireSize) {
     return false;
