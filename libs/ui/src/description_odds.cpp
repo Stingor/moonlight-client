@@ -30,7 +30,6 @@ namespace {
 constexpr float kFilterWidthPixels = 180.0F;
 constexpr float kChanceColumnPixels = 80.0F;
 constexpr float kDrawColumnPixels = 60.0F;
-constexpr ImU32 kHeaderColor = IM_COL32(206, 198, 172, 255);
 // L'icône d'un objet, à la hauteur d'une ligne de texte : une table de mille
 // lignes se lit, elle ne se regarde pas.
 constexpr float kIconLines = 1.0F;
@@ -145,7 +144,6 @@ void DrawOddsTab(DescriptionWindowState& state, const DescriptionView& view,
   // visibles suffit à ce que mille lignes ne coûtent rien.
   constexpr ImGuiTableFlags kFlags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg |
                                      ImGuiTableFlags_Sortable | ImGuiTableFlags_SizingStretchProp;
-  ImGui::PushStyleColor(ImGuiCol_TableHeaderBg, kHeaderColor);
   if (ImGui::BeginTable("##probabilites", columns, kFlags)) {
     ImGui::TableSetupColumn(core::Tr("Contenu"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(core::Tr("Chance"),
@@ -226,7 +224,6 @@ void DrawOddsTab(DescriptionWindowState& state, const DescriptionView& view,
     }
     ImGui::EndTable();
   }
-  ImGui::PopStyleColor();
 }
 
 }  // namespace ro::ui

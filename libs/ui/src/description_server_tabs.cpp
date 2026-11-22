@@ -31,7 +31,6 @@ namespace ro::ui {
 namespace {
 
 constexpr float kFilterWidthPixels = 180.0F;
-constexpr ImU32 kHeaderColor = IM_COL32(206, 198, 172, 255);
 constexpr ImVec4 kMvpColor(0.85F, 0.15F, 0.15F, 1.0F);
 constexpr ImVec4 kMiniBossColor(0.80F, 0.55F, 0.10F, 1.0F);
 constexpr ImU32 kMvpRewardColor = IM_COL32(204, 140, 25, 255);
@@ -109,7 +108,6 @@ void DrawDropTable(DescriptionWindowState& state, const DescriptionDropsView& dr
                                      ImGuiTableFlags_SizingFixedFit;
   const char* const mvp_reward = core::Tr("Récompense MVP");
   const char* const ordinary_drop = core::Tr("Drop normal");
-  ImGui::PushStyleColor(ImGuiCol_TableHeaderBg, kHeaderColor);
   if (ImGui::BeginTable(table_id, with_kind ? 3 : 2, kFlags)) {
     ImGui::TableSetupColumn(core::Tr("Monstre"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(
@@ -176,7 +174,6 @@ void DrawDropTable(DescriptionWindowState& state, const DescriptionDropsView& dr
     }
     ImGui::EndTable();
   }
-  ImGui::PopStyleColor();
   if (drops.treasure_excluded > 0) {
     ImGui::TextDisabled(core::Tr("%u coffre(s) au trésor exclu(s)."),
                         static_cast<unsigned>(drops.treasure_excluded));
@@ -250,7 +247,6 @@ void DrawMapDropsTab(DescriptionWindowState& state, const DescriptionView& view,
                                      ImGuiTableFlags_Sortable | ImGuiTableFlags_Resizable |
                                      ImGuiTableFlags_SizingFixedFit;
   const char* const random_options = core::Tr("Aléatoires");
-  ImGui::PushStyleColor(ImGuiCol_TableHeaderBg, kHeaderColor);
   if (ImGui::BeginTable("sources_cartes", kMapDropColumns, kFlags)) {
     ImGui::TableSetupColumn(core::Tr("Monstre"), ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn(core::Tr("Carte"), ImGuiTableColumnFlags_WidthStretch);
@@ -322,7 +318,6 @@ void DrawMapDropsTab(DescriptionWindowState& state, const DescriptionView& view,
     }
     ImGui::EndTable();
   }
-  ImGui::PopStyleColor();
   ImGui::TextColored(
       kNoteColor, "%s",
       core::Tr("En plus du butin, sur cette map. Les taux du serveur ne les changent pas."));
