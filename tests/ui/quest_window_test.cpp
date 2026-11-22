@@ -526,3 +526,51 @@ TEST_CASE("Quêtes : un objet de la description se survole, se décrit et se rep
   CHECK(reposted.released.item.gesture == ro::ui::ChatLinkGesture::kRepost);
   CHECK(reposted.released.item.item_id == kRedPotion);
 }
+
+TEST_CASE("Quêtes : le monstre d'un objectif a les gestes de tout lien de monstre",
+          "[ui][quetes]") {
+  QuestProbe probe;
+  probe.Fill();
+  probe.state.selected = kPoringQuest;
+  probe.view.selected = &probe.rows[0];
+  probe.Settle();
+  const ImGuiWindow* detail = Child("##quetes_detail");
+  REQUIRE(detail != nullptr);
+
+  // Le SURVOL demande l'aperçu du monstre.
+  ImGuiIO& io = ImGui::GetIO();
+  std::optional<ImVec2> over;
+  for (float y = detail->Pos.y + 1.0F; y < detail->Pos.y + detail->Size.y && !over;
+       y += kScanStep) {
+    for (float x = detail->Pos.x + 1.0F; x < detail->Pos.x + detail->Size.x; x += kScanStep) {
+      io.AddMousePosEvent(x, y);
+      const QuestWindowAction seen = probe.Frame();
+      if (seen.item.hovered_id == kPoring &&
+          seen.item.hovered_kind == ro::ui::ChatLinkKind::kMonster) {
+        over = ImVec2(x, y);
+        break;
+      }
+    }
+  }
+  REQUIRE(over.has_value());
+
+  // Le CLIC ouvre sa fiche ; MAJ + CLIC le pose dans la saisie.
+  CHECK(ClickAt(probe, *over).released.open_monster == kPoring);
+  io.AddKeyEvent(ImGuiMod_Shift, true);
+  const Click reposted = ClickAt(probe, *over);
+  io.AddKeyEvent(ImGuiMod_Shift, false);
+  CHECK(reposted.released.item.gesture == ro::ui::ChatLinkGesture::kRepost);
+  CHECK(reposted.released.item.kind == ro::ui::ChatLinkKind::kMonster);
+  CHECK(reposted.released.item.item_id == kPoring);
+  CHECK(reposted.released.open_monster == 0);
+
+  // LE CLIC DROIT ouvre son menu.
+  io.AddMouseButtonEvent(ImGuiMouseButton_Right, true);
+  static_cast<void>(probe.Frame());
+  io.AddMouseButtonEvent(ImGuiMouseButton_Right, false);
+  static_cast<void>(probe.Frame());
+  static_cast<void>(probe.Frame());
+  CHECK(probe.state.reward_menu.item_id == kPoring);
+  CHECK(probe.state.reward_menu.kind == ro::ui::ChatLinkKind::kMonster);
+  CHECK_FALSE(GImGui->OpenPopupStack.empty());
+}

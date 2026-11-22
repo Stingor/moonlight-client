@@ -316,7 +316,11 @@ void DrawDescription(const QuestRowView& row, QuestWindowAction& action, PaneReq
 
 // UNE CHASSE : son libellé — un lien vers la fiche du monstre quand il est
 // nommé —, son compte à droite, puis sa barre.
-void DrawHunt(const QuestHuntView& hunt, std::size_t rank, QuestWindowAction& action) {
+// UN OBJECTIF DE CHASSE : son monstre a les gestes de tout lien de monstre —
+// le clic ouvre sa fiche, Maj + clic le pose dans la saisie, le clic droit
+// ouvre son menu, le survol demande son aperçu.
+void DrawHunt(const QuestHuntView& hunt, std::size_t rank, QuestWindowAction& action,
+              PaneRequests& requests) {
   ImGui::PushID(static_cast<int>(rank));
   const float left = ImGui::GetCursorPosX();
   const float width = ImGui::GetContentRegionAvail().x;
@@ -325,10 +329,26 @@ void DrawHunt(const QuestHuntView& hunt, std::size_t rank, QuestWindowAction& ac
     ColoredText(ImGui::GetStyleColorVec4(ImGuiCol_TextLink), label.c_str());
     const bool hovered = ImGui::IsItemHovered();
     DecorateLink(hovered);
-    if (hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
-      action.open_monster = hunt.mob_id;
+    if (hovered) {
+      action.item.hovered_id = hunt.mob_id;
+      action.item.hovered_kind = ChatLinkKind::kMonster;
+      action.item.hovered_token = 0;
+      action.item.hovering = true;
     }
-    SkinTooltip(core::Tr("Ouvrir la fiche du monstre"));
+    if (hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+      if (ImGui::GetIO().KeyShift) {
+        action.item.gesture = ChatLinkGesture::kRepost;
+        action.item.kind = ChatLinkKind::kMonster;
+        action.item.item_id = hunt.mob_id;
+        action.item.token = 0;
+      } else {
+        action.open_monster = hunt.mob_id;
+      }
+    }
+    if (hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
+      requests.reward_menu = ItemLinkMenu{
+          .armed = true, .kind = ChatLinkKind::kMonster, .item_id = hunt.mob_id, .label = label};
+    }
   } else {
     ImGui::TextUnformatted(label.c_str());
   }
@@ -358,13 +378,13 @@ void DrawHunt(const QuestHuntView& hunt, std::size_t rank, QuestWindowAction& ac
   ImGui::PopID();
 }
 
-void DrawObjectives(const QuestRowView& row, QuestWindowAction& action) {
+void DrawObjectives(const QuestRowView& row, QuestWindowAction& action, PaneRequests& requests) {
   if (row.hunts.empty()) {
     return;
   }
   SectionHeading(core::Tr("Objectifs"));
   for (std::size_t rank = 0; rank < row.hunts.size(); ++rank) {
-    DrawHunt(row.hunts[rank], rank, action);
+    DrawHunt(row.hunts[rank], rank, action, requests);
   }
 }
 
@@ -524,7 +544,7 @@ void DrawDetail(const QuestWindowView& view, const QuestArt& art, const SkinArt&
                  "balises comprises."));
   }
   DrawDescription(row, action, requests);
-  DrawObjectives(row, action);
+  DrawObjectives(row, action, requests);
   DrawRewards(row, action, requests);
   ImGui::PopStyleColor();
   ImGui::PopFont();
