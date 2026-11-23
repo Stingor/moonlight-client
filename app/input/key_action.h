@@ -17,6 +17,7 @@
 #include "ro/ui/cart_window.h"
 #include "ro/ui/chat_macros.h"
 #include "ro/ui/chat_window.h"
+#include "ro/ui/clipboard_window.h"
 #include "ro/ui/craft_atlas_window.h"
 #include "ro/ui/equip_window.h"
 #include "ro/ui/game_menu.h"
@@ -130,6 +131,9 @@ struct KeyPress {
   ro::ui::PaletteEditorState* style = nullptr;
   // L'ATLAS DES RECETTES, simple interrupteur : il ne demande rien au serveur.
   ro::ui::CraftAtlasWindowState* craft_atlas = nullptr;
+  // L'HISTORIQUE DU PRESSE-PAPIERS, simple interrupteur : éteint, la fenêtre
+  // s'ouvre pour proposer de l'allumer.
+  ro::ui::ClipboardWindowState* clipboard = nullptr;
   // LA NAVIGATION, simple interrupteur ; et la minimap, montrée ou masquée.
   ro::ui::NavigationWindowState* navigation = nullptr;
   // LA CARTE DU MONDE, simple interrupteur.

@@ -16,6 +16,8 @@
 
 namespace moonclient {
 
+class ClipboardHistory;
+
 // LES DEUX TAILLES D'UNE MÊME IMAGE.
 //
 // 🔴 ELLES DIFFÈRENT SUR UN ÉCRAN À FACTEUR D'ÉCHELLE, et c'est le piège de tout
@@ -56,6 +58,8 @@ class ZoneRecorder {
   // Les réglages du fichier, relus à chaque image : ils changent sous nos pieds
   // quand le joueur promène un curseur.
   void Follow(const ro::ui::ZoneCaptureSettings& how) noexcept { how_ = how; }
+  // L'historique qui note ce que la capture copie ; nul, rien n'est noté.
+  void ReportCopiesTo(ClipboardHistory* history) noexcept { copies_ = history; }
 
   // ── LES GESTES ─────────────────────────────────────────────────────────────
 
@@ -121,6 +125,7 @@ class ZoneRecorder {
   // celui-ci appartient au catalogue et meurt au changement de langue.
   std::string message_;
   std::uint32_t message_ms_ = 0;
+  ClipboardHistory* copies_ = nullptr;
 };
 
 // LE GESTE JOUÉ : l'enregistreur de zone, ou la capture de l'écran entier.

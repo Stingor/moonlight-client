@@ -25077,3 +25077,75 @@ tr: Marcada como completada por ti.
 
 fr: Achevée : une étape qui la suit est commencée.
 tr: Completada: una etapa que la sigue ya está empezada.
+
+fr: %d × %d
+tr: %d × %d
+
+fr: %d × %d · %zu images
+tr: %d × %d · %zu imágenes
+
+fr: Adresse
+tr: Dirección
+
+fr: Allumer l'historique
+tr: Activar el historial
+
+fr: Allumé, il garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — le temps de la partie. Rien n'est écrit sur le disque.
+tr: Activado, guarda las últimas copias hechas en el cliente — nombres, enlaces de items, posiciones, capturas — durante la sesión. No se escribe nada en el disco.
+
+fr: Aucune copie ne correspond.
+tr: Ninguna copia coincide.
+
+fr: Chercher…
+tr: Buscar…
+
+fr: Clic : recopier · Double-clic : coller dans la conversation · Clic droit : plus
+tr: Clic: volver a copiar · Doble clic: pegar en el chat · Clic derecho: más
+
+fr: Coller dans la conversation
+tr: Pegar en el chat
+
+fr: Détacher
+tr: Desfijar
+
+fr: GIF
+tr: GIF
+
+fr: Garde les vingt dernières copies faites dans le client — noms, liens d'items, positions, captures — pour les reprendre dans leur fenêtre (Ctrl+Maj+V par défaut). En mémoire seulement : rien n'est écrit sur le disque, et éteindre l'historique l'oublie.
+tr: Guarda las veinte últimas copias hechas en el cliente — nombres, enlaces de items, posiciones, capturas — para reutilizarlas desde su ventana (Ctrl+Mayús+V por defecto). Solo en memoria: no se escribe nada en el disco, y desactivar el historial lo olvida.
+
+fr: Historique du presse-papiers
+tr: Historial del portapapeles
+
+fr: L'historique est éteint : aucune copie n'est retenue.
+tr: El historial está desactivado: no se guarda ninguna copia.
+
+fr: Les copies épinglées restent.
+tr: Las copias fijadas se quedan.
+
+fr: Libérée pour tenir la mémoire : elle ne se recopie plus.
+tr: Liberada para no exceder la memoria: ya no se puede volver a copiar.
+
+fr: Presse-papiers
+tr: Portapapeles
+
+fr: Rien encore. Copiez un nom, un lien d'item ou une capture : la copie apparaîtra ici.
+tr: Nada todavía. Copia un nombre, un enlace de item o una captura: la copia aparecerá aquí.
+
+fr: Épingler
+tr: Fijar
+
+fr: Éteindre
+tr: Desactivar
+
+fr: Éteint, l'historique oublie tout, épingles comprises.
+tr: Desactivado, el historial lo olvida todo, incluidas las copias fijadas.
+
+fr: à l'instant
+tr: ahora mismo
+
+fr: Extrait
+tr: Extracto
+
+fr: Numéro
+tr: Número

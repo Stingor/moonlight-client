@@ -564,6 +564,12 @@ std::optional<std::string> TriggerAction(const KeyPress& to, ActionRef action_re
         to.craft_atlas->raise = to.craft_atlas->open;
       }
       break;
+    case GameAction::kOpenClipboard:
+      if (to.clipboard != nullptr) {
+        to.clipboard->open = !to.clipboard->open;
+        to.clipboard->raise = to.clipboard->open;
+      }
+      break;
     case GameAction::kOpenNavigation:
       if (to.navigation != nullptr) {
         to.navigation->open = !to.navigation->open;

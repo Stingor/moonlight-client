@@ -15,6 +15,7 @@
 #include "options/card_album_options.h"
 #include "options/cast_bar_options.h"
 #include "options/chat_web_options.h"
+#include "options/clipboard_options.h"
 #include "options/companion_zones_memory.h"
 #include "options/context_menu_options.h"
 #include "options/craft_atlas_options.h"

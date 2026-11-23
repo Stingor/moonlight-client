@@ -50,6 +50,8 @@ struct DollGifOrder {
 // changement de partie pendant que le dialogue est ouvert ne perd pas le choix.
 // Les images sont déjà composées ; la partie suivante relève la réponse,
 // écrit le fichier et le dit dans SA conversation.
+class ClipboardHistory;
+
 class DollGifExport {
  public:
   DollGifExport();
@@ -80,6 +82,10 @@ class DollGifExport {
   // pour l'image.
   [[nodiscard]] ro::ui::DollGifView view() const noexcept;
 
+  // L'historique qui note ce que « Copier » met au presse-papiers ; nul, rien
+  // n'est noté.
+  void ReportCopiesTo(ClipboardHistory* history) noexcept { copies_ = history; }
+
   // La boîte aux lettres du dialogue : voir le `.cpp`.
   struct DialogMailbox;
 
@@ -99,6 +105,10 @@ class DollGifExport {
   // ⚠ ÉCRITS PAR LE FIL, LUS APRÈS LE DRAPEAU SEULEMENT.
   std::vector<std::uint8_t> bytes_;
   std::string encode_error_;
+  // La première image et le compte, gardés pour l'historique du presse-papiers.
+  ro::formats::Image first_frame_;
+  std::size_t frame_count_ = 0;
+  ClipboardHistory* copies_ = nullptr;
 
   // Le dernier mot dit au joueur. ⚠ UNE COPIE, ET NON LE POINTEUR DE `Tr` :
   // celui-ci appartient au catalogue et meurt au changement de langue.

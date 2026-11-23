@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "capture/clipboard_desk.h"
 #include "game/chat_room_stage.h"
 #include "game/craft_stage.h"
 #include "game/game.h"
@@ -105,6 +106,7 @@ void Game::PumpEvents(std::uint32_t now_ms) {
                 .macros = &*windows_.macros,
                 .style = &*windows_.style,
                 .craft_atlas = &windows_.craft_atlas->state,
+                .clipboard = &windows_.clipboard->state,
                 .navigation = &windows_.navigation->state,
                 .world_map = &windows_.navigation->world_map,
                 .minimap_shown = &shell_.layouts().minimap().shown,

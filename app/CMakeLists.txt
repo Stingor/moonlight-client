@@ -744,6 +744,17 @@ target_link_libraries(moonclient_quests
 
 target_include_directories(moonclient_quests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# L'HISTORIQUE DU PRESSE-PAPIERS, sans fenêtre ni contexte graphique : ce qui
+# se note, ce qui remonte, ce que la capacité et le budget des images retirent.
+add_library(moonclient_clipboard STATIC
+    capture/clipboard_history.cpp)
+
+target_link_libraries(moonclient_clipboard
+    PUBLIC ro_core ro_formats ro_ui
+    PRIVATE ro_warnings)
+
+target_include_directories(moonclient_clipboard PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 # LES PROFILS DE DISPOSITION ET DE RÉGLAGES, sur le disque, en bibliothèque :
 # un aller-retour infidèle perdrait la place de toutes les fenêtres, ou les
 # réglages d'un personnage, sans un mot.
@@ -2040,6 +2051,7 @@ add_executable(moonclient
     character/stat_preset_desk.cpp
     character/staff_view.cpp
     capture/capture_clipboard.cpp
+    capture/clipboard_desk.cpp
     capture/zone_recorder.cpp
     game/game_menu_route.cpp
     game/menu_icon_route.cpp
@@ -2199,6 +2211,7 @@ add_executable(moonclient
     options/broadcast_balloon_options.cpp
     options/bubble_samples.cpp
     options/window_title_options.cpp
+    options/clipboard_options.cpp
     options/minimap_panel_options.cpp
     options/quest_tracker_options.cpp
     options/skin_options.cpp
@@ -2257,6 +2270,8 @@ add_executable(moonclient
     game/achievement_stage.cpp
     game/ui_stage_achievements.cpp
     game/ui_stage_pet.cpp
+    game/ui_stage_clipboard.cpp
+    game/clipboard_stage.cpp
     game/ui_stage_ranking.cpp
     game/ui_stage_fair_play.cpp
     game/ui_stage_party_booking.cpp
@@ -2277,7 +2292,7 @@ add_executable(moonclient
 
 target_link_libraries(moonclient
     PRIVATE moonclient_chattabview moonclient_chatlinks moonclient_chatcommands moonclient_skillrefusal moonclient_skillrules moonclient_songmusic moonclient_music moonclient_ranknotices moonclient_chatpreview moonclient_cursor moonclient_targeting moonclient_quickcast moonclient_ground_units moonclient_skillfacts moonclient_calloptions moonclient_spritesounds moonclient_debug moonclient_versus moonclient_damage moonclient_display moonclient_entitybars moonclient_names moonclient_equip moonclient_effect_nodes moonclient_effects moonclient_stage moonclient_map_sign moonclient_screenshot moonclient_voice moonclient_voiceoptions moonclient_itemdrop moonclient_items moonclient_itemtoast moonclient_balloons moonclient_statuses moonclient_titles
-            moonclient_visibility moonclient_afk moonclient_backdrop moonclient_lit_stage moonclient_graphics moonclient_settingtoggles moonclient_camera_rules moonclient_cardalbum moonclient_itemsheeteditor moonclient_mvptracker moonclient_battleground moonclient_memorial moonclient_minigames moonclient_survivors moonclient_arena moonclient_monstertalk moonclient_itemuse moonclient_battlefield moonclient_craft moonclient_itemfacts moonclient_bugreport moonclient_books moonclient_barter moonclient_laphine moonclient_itemreform moonclient_gradeenchant moonclient_reputation moonclient_buyingstore moonclient_storesearch moonclient_market moonclient_database moonclient_vending moonclient_chatroom moonclient_whispers moonclient_mail moonclient_achievements moonclient_profiles moonclient_entitymenu moonclient_party moonclient_hotkeys moonclient_shortcutwheel moonclient_menuicons moonclient_companionai moonclient_keys moonclient_lobby moonclient_entry moonclient_monstersheet moonclient_navigation moonclient_quests
+            moonclient_visibility moonclient_afk moonclient_backdrop moonclient_lit_stage moonclient_graphics moonclient_settingtoggles moonclient_camera_rules moonclient_cardalbum moonclient_itemsheeteditor moonclient_mvptracker moonclient_battleground moonclient_memorial moonclient_minigames moonclient_survivors moonclient_arena moonclient_monstertalk moonclient_itemuse moonclient_battlefield moonclient_craft moonclient_itemfacts moonclient_bugreport moonclient_books moonclient_barter moonclient_laphine moonclient_itemreform moonclient_gradeenchant moonclient_reputation moonclient_buyingstore moonclient_storesearch moonclient_market moonclient_database moonclient_vending moonclient_chatroom moonclient_whispers moonclient_mail moonclient_achievements moonclient_profiles moonclient_entitymenu moonclient_party moonclient_hotkeys moonclient_shortcutwheel moonclient_menuicons moonclient_companionai moonclient_keys moonclient_lobby moonclient_entry moonclient_monstersheet moonclient_navigation moonclient_quests moonclient_clipboard
             moonclient_loading moonclient_config moonclient_patcher_net moonclient_skins moonclient_skinlook moonclient_postures moonclient_presets moonclient_styles moonclient_web_http
             moonclient_chatweboptions moonclient_chatweb_net moonclient_guard
             moonclient_portraitoptions moonclient_bubbleoptions moonclient_factorylayout

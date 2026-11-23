@@ -25077,3 +25077,75 @@ tr: Marked as completed by you.
 
 fr: Achevée : une étape qui la suit est commencée.
 tr: Completed: a step that follows it has been started.
+
+fr: %d × %d
+tr: %d × %d
+
+fr: %d × %d · %zu images
+tr: %d × %d · %zu frames
+
+fr: Adresse
+tr: Address
+
+fr: Allumer l'historique
+tr: Turn the history on
+
+fr: Allumé, il garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — le temps de la partie. Rien n'est écrit sur le disque.
+tr: When on, it keeps the latest copies made in the client — names, item links, positions, captures — for the length of the session. Nothing is written to disk.
+
+fr: Aucune copie ne correspond.
+tr: No copy matches.
+
+fr: Chercher…
+tr: Search…
+
+fr: Clic : recopier · Double-clic : coller dans la conversation · Clic droit : plus
+tr: Click: copy again · Double-click: paste in the chat · Right-click: more
+
+fr: Coller dans la conversation
+tr: Paste in the chat
+
+fr: Détacher
+tr: Unpin
+
+fr: GIF
+tr: GIF
+
+fr: Garde les vingt dernières copies faites dans le client — noms, liens d'items, positions, captures — pour les reprendre dans leur fenêtre (Ctrl+Maj+V par défaut). En mémoire seulement : rien n'est écrit sur le disque, et éteindre l'historique l'oublie.
+tr: Keeps the last twenty copies made in the client — names, item links, positions, captures — to reuse them from their window (Ctrl+Shift+V by default). In memory only: nothing is written to disk, and turning the history off forgets it.
+
+fr: Historique du presse-papiers
+tr: Clipboard history
+
+fr: L'historique est éteint : aucune copie n'est retenue.
+tr: The history is off: no copy is kept.
+
+fr: Les copies épinglées restent.
+tr: Pinned copies stay.
+
+fr: Libérée pour tenir la mémoire : elle ne se recopie plus.
+tr: Released to stay within memory: it can no longer be copied again.
+
+fr: Presse-papiers
+tr: Clipboard
+
+fr: Rien encore. Copiez un nom, un lien d'item ou une capture : la copie apparaîtra ici.
+tr: Nothing yet. Copy a name, an item link or a capture: the copy will show up here.
+
+fr: Épingler
+tr: Pin
+
+fr: Éteindre
+tr: Turn off
+
+fr: Éteint, l'historique oublie tout, épingles comprises.
+tr: Turned off, the history forgets everything, pins included.
+
+fr: à l'instant
+tr: just now
+
+fr: Extrait
+tr: Excerpt
+
+fr: Numéro
+tr: Number

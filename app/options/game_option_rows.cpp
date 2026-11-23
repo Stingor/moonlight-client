@@ -225,6 +225,7 @@ void GameOptions::Refresh(bool a_panel_is_open, int shown_bar, bool searching) {
   pages_.map_sign->ComposeInto(display_rows_);
   display_rows_.back().heading = Tr("Arrivée sur une carte");
   pages_.window_title->ComposeInto(display_rows_);
+  pages_.clipboard->ComposeInto(display_rows_);
   // LES FENÊTRES QUI N'ONT QUE QUELQUES RÉGLAGES, un bloc chacune : voir
   // `OptionSection::kInterface`. Leur puce mène à leur intertitre.
   display_rows_.push_back(

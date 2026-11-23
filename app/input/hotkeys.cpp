@@ -82,6 +82,7 @@ constexpr std::array<ActionSavedNames, kNamedActionCount> kActionSavedNames = {{
     {GameAction::kOpenChatMacros, "macros"},
     {GameAction::kOpenStyleEditor, "style"},
     {GameAction::kOpenCraftAtlas, "craft_atlas"},
+    {GameAction::kOpenClipboard, "clipboard"},
     {GameAction::kOpenNavigation, "navigation"},
     {GameAction::kOpenWorldMap, "world_map"},
     {GameAction::kOpenMvpTracker, "mvp_tracker"},
@@ -288,6 +289,7 @@ HotkeyTab TabOfAction(ActionRef action) {
     case GameAction::kOpenChatMacros:
     case GameAction::kOpenStyleEditor:
     case GameAction::kOpenCraftAtlas:
+    case GameAction::kOpenClipboard:
     case GameAction::kOpenNavigation:
     case GameAction::kOpenWorldMap:
     case GameAction::kOpenMvpTracker:
@@ -440,6 +442,8 @@ std::string NameOfAction(ActionRef action) {
       return ro::core::Tr("Couleurs du personnage");
     case GameAction::kOpenCraftAtlas:
       return ro::core::Tr("Atlas des recettes");
+    case GameAction::kOpenClipboard:
+      return ro::core::Tr("Historique du presse-papiers");
     case GameAction::kOpenNavigation:
       return ro::core::Tr("Navigation");
     case GameAction::kOpenWorldMap:
@@ -651,6 +655,8 @@ Hotkeys::Hotkeys() {
   // doigts. Le jeu n'a pas cette fenêtre-là, donc aucune touche native ne la
   // réclame.
   set(GameAction::kOpenStyleEditor, SDLK_P, /*alt=*/true);
+  bindings_[ActionRef(GameAction::kOpenClipboard).rank()] =
+      Binding{.key = SDLK_V, .ctrl = true, .shift = true};
   bindings_[ActionRef(GameAction::kReportBug).rank()] =
       Binding{.key = SDLK_B, .ctrl = true, .alt = true};
   // ⚠ LES TROIS TOUCHES DE LA CAPTURE N'ONT AUCUN DÉFAUT, et c'est voulu : elles

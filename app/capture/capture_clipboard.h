@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <span>
+#include <string_view>
 
 #include "ro/formats/image.h"
 
@@ -39,5 +40,9 @@ namespace moonclient {
 // ⚠ AUCUN FICHIER ICI, MÊME SOUS WINDOWS : une image sans animation entre
 // telle quelle dans le presse-papier, et s'y colle partout.
 [[nodiscard]] bool PutPictureOnClipboard(const ro::formats::Image& picture);
+
+// DU TEXTE, par où que l'on passe : ImGui quand l'interface vit — la copie
+// entre alors dans l'historique, voir `ClipboardDesk` —, le système sinon.
+void CopyTextToClipboard(std::string_view text);
 
 }  // namespace moonclient

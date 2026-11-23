@@ -10,6 +10,7 @@
 #include "ro/core/printed.h"
 #include "ro/sim/world.h"
 
+#include "capture/capture_clipboard.h"
 #include "quest/quest_npc_node.h"
 
 namespace moonclient {
@@ -19,7 +20,7 @@ using ro::core::Tr;
 
 void Copy(const std::string& text) {
   if (!text.empty()) {
-    SDL_SetClipboardText(text.c_str());
+    CopyTextToClipboard(text);
   }
 }
 

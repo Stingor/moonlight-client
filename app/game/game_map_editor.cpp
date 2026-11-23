@@ -30,6 +30,7 @@
 #include "ro/ui/model_clipboard.h"
 #include "ro/vfs/encoding.h"
 
+#include "capture/capture_clipboard.h"
 #include "game/game.h"
 #include "game/ui_window_rounds.h"
 #include "world/map_edit_sync.h"
@@ -649,7 +650,7 @@ void Game::PlayMapModelVerb(int verb) {
       } else if (const ro::mapedit::ModelEdit* edit = document.ModelAt(*model)) {
         copied.opacity = edit->opacity;
       }
-      SDL_SetClipboardText(ro::ui::ModelClipboardText(copied).c_str());
+      CopyTextToClipboard(ro::ui::ModelClipboardText(copied));
       break;
     }
     case MapModelVerb::kAssignLight:

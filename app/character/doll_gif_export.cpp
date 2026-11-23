@@ -19,6 +19,7 @@
 #include "ro/formats/gif.h"
 
 #include "capture/capture_clipboard.h"
+#include "capture/clipboard_history.h"
 #include "capture/screenshot_folder.h"
 
 namespace moonclient {
@@ -211,6 +212,8 @@ void DollGifExport::Encode(std::vector<ro::formats::Image> frames, std::vector<i
   encoded_.store(false);
   bytes_.clear();
   encode_error_.clear();
+  first_frame_ = frames.empty() ? ro::formats::Image() : frames.front();
+  frame_count_ = frames.size();
   // ⚠ LES IMAGES SONT CÉDÉES AU FIL, pas partagées : il en est seul lecteur.
   encoder_ = std::thread([this, frames = std::move(frames), delays_cs = std::move(delays_cs)] {
     auto bytes = ro::formats::EncodeTransparentGif(frames, delays_cs);
@@ -274,6 +277,9 @@ std::optional<std::string> DollGifExport::Deliver() {
     if (!PutAnimationOnClipboard(bytes_)) {
       Fail("le presse-papier a refusé l'animation");
       return std::nullopt;
+    }
+    if (copies_ != nullptr) {
+      copies_->NoteAnimation(bytes_, first_frame_, frame_count_, SDL_GetTicks());
     }
     message_ = ro::core::Tr("GIF copié — Ctrl+V pour le coller.");
     verb_ = ro::ui::DollGifVerb::kNothing;

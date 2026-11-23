@@ -29,6 +29,7 @@
 #include "ro/sim/world.h"
 #include "ro/vfs/item_link.h"
 
+#include "capture/capture_clipboard.h"
 #include "chat/player_link_judge.h"
 #include "game/companion_ai_stage.h"
 #include "game/game.h"
@@ -528,7 +529,7 @@ void Game::PlayEntityVerb(EntityVerb verb, std::uint32_t id, int points, std::ui
           actor != nullptr ? static_cast<std::uint16_t>(std::max<int>(actor->level, 0)) : 0);
       return;
     case EntityVerb::kCopyName:
-      SDL_SetClipboardText(name.c_str());
+      CopyTextToClipboard(name);
       return;
     case EntityVerb::kAttack:
       // 🔴 UN ORDRE EXPLICITE : il frappe même sous « le clic cible sans
@@ -587,7 +588,7 @@ void Game::PlayEntityVerb(EntityVerb verb, std::uint32_t id, int points, std::ui
       targeting_.HideFor(world_, id);
       return;
     case EntityVerb::kCopyId:
-      SDL_SetClipboardText(std::to_string(id).c_str());
+      CopyTextToClipboard(std::to_string(id));
       return;
     case EntityVerb::kCopyQuestNpcNode:
     case EntityVerb::kCopyNaviTag:
@@ -607,7 +608,7 @@ void Game::PlayEntityVerb(EntityVerb verb, std::uint32_t id, int points, std::ui
       std::array<char, kLineBytes> line{};
       std::snprintf(line.data(), line.size(), Tr("%s | AID %u (0x%08X) | job %u"),
                     name.empty() ? Tr("(nom inconnu)") : name.c_str(), id, id, shown);
-      SDL_SetClipboardText(line.data());
+      CopyTextToClipboard(line.data());
       return;
     }
     case EntityVerb::kInspect: {

@@ -52,6 +52,7 @@ struct CardAlbumWindowState;
 struct CartWindowState;
 struct ChatWindowState;
 struct CharacterWindowState;
+struct ClipboardWindowState;
 struct CraftAtlasWindowState;
 struct GameMenuState;
 struct HotkeyWindowState;
@@ -165,6 +166,7 @@ struct EventRouting {
   ro::ui::PaletteEditorState* style = nullptr;
   // L'Atlas des recettes, de même.
   ro::ui::CraftAtlasWindowState* craft_atlas = nullptr;
+  ro::ui::ClipboardWindowState* clipboard = nullptr;
   // La navigation et la minimap, de même.
   ro::ui::NavigationWindowState* navigation = nullptr;
   ro::ui::WorldMapWindowState* world_map = nullptr;

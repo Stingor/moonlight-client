@@ -41,6 +41,7 @@
 #include "game/cash_shop_stage.h"
 #include "game/cash_shop_windows.h"
 #include "game/chat_room_stage.h"
+#include "game/clipboard_stage.h"
 #include "game/companion_ai_stage.h"
 #include "game/connected_session.h"
 #include "game/game.h"
@@ -504,6 +505,10 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
   AdvanceMonsterSheet(now_ms);
   // L'Atlas des recettes, avec les autres fenêtres qui notent un survol.
   AdvanceCraftAtlas(now_ms);
+  // L'HISTORIQUE DU PRESSE-PAPIERS, après les fenêtres qui copient.
+  AdvanceClipboard(*pieces_.clipboard,
+                   ClipboardReporters{.recorder = &recorder_, .doll_gif = &*pieces_.doll_gif},
+                   windows_, *settings_, OptionsTargets(), now_ms);
   AdvanceNavigation(now_ms);
   // La boutique de vote : ce que sa fenêtre a rendu, et la vue qu'elle dessinera.
   pieces_.cash_shop->Advance(windows_.cash_shop->state,

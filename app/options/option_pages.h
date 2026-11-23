@@ -27,6 +27,7 @@ class BroadcastBalloonOptions;
 class BugReportOptions;
 class CallOptions;
 class CardAlbumOptions;
+class ClipboardOptions;
 class CastBarOptions;
 class ChatWebOptions;
 struct CompanionZonesMemory;
@@ -103,6 +104,7 @@ struct OptionPages {
   Held<MenuIconsOptions> menu_icons;
   Held<MapSignOptions> map_sign;
   Held<WindowTitleOptions> window_title;
+  Held<ClipboardOptions> clipboard;
   // Les deux bandeaux de bulles du haut de l'écran : annonces et chasses.
   Held<BroadcastBalloonOptions> balloons;
   Held<MinimapPanelOptions> minimap_panel;

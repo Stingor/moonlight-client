@@ -410,6 +410,7 @@ UiStage::Answers UiStage::Draw(
   *answers.repair = ro::ui::DrawRepairWindow(windows.repair, windows.repair_view, skin_);
   // LE FAMILIER : sa fiche, la liste d'éclosion, la machine à sous de la capture.
   DrawPetWindows(windows, answers);
+  DrawClipboardWindow(windows);  // `ui_stage_clipboard.cpp`
   // LA SAISIE DE TALKIE BOX, ouverte par la pose de la compétence.
   *answers.talkbox = ro::ui::DrawTalkboxWindow(windows.talkbox, windows.talkbox_view, skin_);
   // LES RÉGLAGES AVANCÉS D'UNE TACTIQUE DE COMPAGNON, ouverts du menu d'entité.

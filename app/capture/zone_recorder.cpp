@@ -3,12 +3,15 @@
 #include <algorithm>
 #include <utility>
 
+#include <SDL3/SDL_timer.h>
+
 #include "ro/core/error.h"
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
 #include "ro/formats/gif.h"
 
 #include "capture/capture_clipboard.h"
+#include "capture/clipboard_history.h"
 
 namespace moonclient {
 namespace {
@@ -202,6 +205,9 @@ void ZoneRecorder::Tick(std::uint32_t now_ms) {
       encoder_.join();
     }
     const bool placed = !bytes_.empty() && PutAnimationOnClipboard(bytes_);
+    if (placed && copies_ != nullptr && !frames_.empty()) {
+      copies_->NoteAnimation(bytes_, frames_.front(), frames_.size(), SDL_GetTicks());
+    }
     Say(placed ? ro::core::Tr("Copié — Ctrl+V pour le coller.")
                : ro::core::Tr("Copie impossible : une autre application retient le "
                               "presse-papier."));
@@ -249,10 +255,13 @@ void ZoneRecorder::GrabIfDue(const FrameSurface& surface, std::uint32_t now_ms) 
     if (grab) {
       auto picture = grab->Take(zone, surface.drawable_height);
       if (picture) {
-        Say(PutPictureOnClipboard(*picture)
-                ? ro::core::Tr("Copié — Ctrl+V pour le coller.")
-                : ro::core::Tr("Copie impossible : une autre application retient le "
-                               "presse-papier."));
+        const bool placed = PutPictureOnClipboard(*picture);
+        if (placed && copies_ != nullptr) {
+          copies_->NotePicture(std::move(*picture), SDL_GetTicks());
+        }
+        Say(placed ? ro::core::Tr("Copié — Ctrl+V pour le coller.")
+                   : ro::core::Tr("Copie impossible : une autre application retient le "
+                                  "presse-papier."));
         message_ms_ = now_ms;
       }
     }

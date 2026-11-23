@@ -53,6 +53,7 @@
 #include "ro/ui/warp_list_window.h"
 #include "ro/ui/weapon_refine_window.h"
 
+#include "capture/clipboard_desk.h"
 #include "game/achievement_stage.h"
 #include "game/battleground_stage.h"
 #include "game/cash_shop_windows.h"

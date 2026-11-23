@@ -44,6 +44,7 @@
 #include "ro/vfs/warp_agents.h"
 #include "ro/vfs/world_view.h"
 
+#include "capture/clipboard_desk.h"
 #include "character/doll_gif_export.h"
 #include "character/equip_window_compose.h"
 #include "character/grimoire_keys.h"

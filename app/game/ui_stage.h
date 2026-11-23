@@ -369,6 +369,7 @@ class UiStage {
                         std::span<const ro::ui::ChatEmotion> emotions,
                         std::span<const ro::ui::ChatEmojiGroup> emojis, Answers& answers);
   void DrawPetWindows(Windows& windows, Answers& answers);        // `ui_stage_pet.cpp`
+  void DrawClipboardWindow(Windows& windows);                     // `ui_stage_clipboard.cpp`
   void DrawAchievementWindows(AchievementWindows& achievements);  // `ui_stage_achievements.cpp`
   void RegisterAchievementEscapes(AchievementWindows& achievements);
   void DrawQuestWindows(QuestWindows& quests, TrackerWindows& tracker);  // `ui_stage_quests.cpp`

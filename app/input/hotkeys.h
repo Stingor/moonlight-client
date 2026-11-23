@@ -93,6 +93,9 @@ enum class GameAction : std::uint8_t {
   // retirerait du clavier une place qui vaut mieux. La commande `/atlas` et le
   // bouton de sa page de réglages l'ouvrent aussi.
   kOpenCraftAtlas,
+  // L'HISTORIQUE DU PRESSE-PAPIERS. Ctrl+Maj+V : le geste de Windows, Win+V,
+  // que le jeu ne peut pas prendre, à côté du Ctrl+V qu'on vient de faire.
+  kOpenClipboard,
   // LA NAVIGATION. ⚠ SANS TOUCHE D'USINE : l'icône du menu et la minimap
   // l'ouvrent déjà.
   kOpenNavigation,

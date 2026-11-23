@@ -135,6 +135,7 @@ class NpcIllustrationStage;
 class OverWorldLayer;
 class PartyBookingBoard;
 class PetStage;
+class ClipboardDesk;
 class PlayerReportDesk;
 class QuestCatalog;
 class QuestMarkerSprites;
@@ -250,6 +251,8 @@ struct GamePieces {
   Held<ItemSheetEditorStage> item_sheet_editor;
   // « SIGNALER CE JOUEUR » : le joueur visé, l'envoi et l'accusé.
   Held<PlayerReportDesk> player_report;
+  // L'HISTORIQUE DU PRESSE-PAPIERS : voir `capture/clipboard_desk.h`.
+  Held<ClipboardDesk> clipboard;
   Held<HomunculusStage> homunculus;
   Held<MercenaryStage> mercenary;
   // L'IA DE CES DEUX DERNIERS : voir `CompanionAiStage`.

@@ -23,6 +23,7 @@
 #include "ro/ui/status_window.h"
 #include "ro/ui/world_map_window.h"
 
+#include "capture/clipboard_desk.h"
 #include "game/achievement_stage.h"
 #include "game/hud_rounds.h"
 #include "game/navigation_windows.h"
@@ -60,6 +61,7 @@ void RememberLayoutWindows(ro::ui::UiContext& ui, UiStage::Windows& windows) {
   ui.RememberWindow(ro::ui::kStaffRosterWindowId, &windows.staff_tools->roster.open);
   ui.RememberWindow(ro::ui::kChatMacroId, &windows.macros->open);
   ui.RememberWindow(ro::ui::kCraftAtlasWindowId, &windows.craft_atlas->state.open);
+  ui.RememberWindow(ro::ui::kClipboardWindowId, &windows.clipboard->state.open);
   ui.RememberWindow(ro::ui::kNavigationWindowId, &windows.navigation->state.open);
   ui.RememberWindow(ro::ui::kWorldMapWindowId, &windows.navigation->world_map.open);
   ui.RememberWindow(ro::ui::kPartyFriendWindowId, &windows.party->window.open);

@@ -81,6 +81,8 @@ void OptionPages::Declare(SettingsFile& into) {
   DeclareOn(into, OptionSection::kInterface, map_sign);
   into.Section("Le titre de la fenêtre");
   DeclareOn(into, OptionSection::kInterface, window_title);
+  into.Section("L'historique du presse-papiers");
+  DeclareOn(into, OptionSection::kInterface, clipboard);
   into.Section("Les bulles d'annonce");
   DeclareOn(into, OptionSection::kBroadcastBalloons, balloons);
   // ⚠ LA PAGE DU SKIN TIENT AUSSI L'HABILLAGE, rangé dans un autre fichier :
@@ -186,14 +188,14 @@ void OptionPages::RestorePage(int page, SettingsFile& file, PageRestore reach) {
 
 bool OptionPages::ChangeSetting(const ro::ui::OptionsWindowAction& asked) {
   return menu_icons->Change(asked) || map_sign->Change(asked) || window_title->Change(asked) ||
-         minimap_panel->Change(asked) || skin->Change(asked) || skin_look->Change(asked) ||
-         party->Change(asked) || cast_bars->Change(asked) || pick_precision->Change(asked) ||
-         damage_meter->Change(asked) || shops->Change(asked) || whispers->Change(asked) ||
-         grey_world->Change(asked) || sprite_sounds->Change(asked) || mvp_tracker->Change(asked) ||
-         battleground->Change(asked) || pet->Change(asked) || quest_tracker->Change(asked) ||
-         chat_web->Change(asked) || talk_filter->Change(asked) || portrait->Change(asked) ||
-         balloons->Change(asked) || signboards->Change(asked) || deal_refusal->Change(asked) ||
-         voice->Change(asked);
+         clipboard->Change(asked) || minimap_panel->Change(asked) || skin->Change(asked) ||
+         skin_look->Change(asked) || party->Change(asked) || cast_bars->Change(asked) ||
+         pick_precision->Change(asked) || damage_meter->Change(asked) || shops->Change(asked) ||
+         whispers->Change(asked) || grey_world->Change(asked) || sprite_sounds->Change(asked) ||
+         mvp_tracker->Change(asked) || battleground->Change(asked) || pet->Change(asked) ||
+         quest_tracker->Change(asked) || chat_web->Change(asked) || talk_filter->Change(asked) ||
+         portrait->Change(asked) || balloons->Change(asked) || signboards->Change(asked) ||
+         deal_refusal->Change(asked) || voice->Change(asked);
 }
 
 void OptionPages::ComposeChatExtras(std::vector<ro::ui::OptionRowView>& rows) {

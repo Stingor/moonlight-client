@@ -178,6 +178,7 @@ add_library(ro_ui STATIC
     src/link_notice.cpp
     src/voice_overlay.cpp
     src/chat_block_log_window.cpp
+    src/clipboard_window.cpp
     src/staff_roster_rows.cpp
     src/staff_roster_window.cpp
     src/block_list_window.cpp

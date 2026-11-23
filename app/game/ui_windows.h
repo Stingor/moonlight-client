@@ -93,6 +93,7 @@ struct BattlegroundWindows;
 struct CashShopWindows;
 struct ChatBlockLogRound;
 struct ChatRoomWindows;
+struct ClipboardRound;
 struct EntityInspectorRound;
 struct MailWindows;
 struct MemorialWindows;
@@ -294,6 +295,8 @@ struct UiWindows {
   // L'ATLAS DES RECETTES, même aller-retour. Vue nulle, rien ne se dessine.
   struct CraftAtlas;
   Held<CraftAtlas> craft_atlas;
+  // L'HISTORIQUE DU PRESSE-PAPIERS : voir `capture/clipboard_desk.h`.
+  Held<ClipboardRound> clipboard;
   // LA MINIMAP, même aller-retour. Vue nulle, rien ne se dessine : hors du
   // monde, ou masquée par le joueur. Ses réglages sont à la session de
   // navigation, qui les enregistre.
