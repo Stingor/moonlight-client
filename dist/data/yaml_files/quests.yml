@@ -9752,77 +9752,147 @@ quests:
     description: You've found a trace near Splendide. Looks like the traces are taking the direction of South. Let's keep looking.
     npc:
       sprite: CLEAR_NPC
-      map: spl_fild01
-      x: 341
-      y: 109
+      map: nyd_dun01
+      x: 58
+      y: 223
   7058:
     title: Messenger - Arc's Favor
     icon: ep
     summary: Report to Arch
     description: You fell between giant roots of a tree. You've found a giant tribe called the "Sapha", hard as rocks and big as mountain. Seems like there's no more traces left from Terra.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: spl_in01
+      x: 32
+      y: 306
   7059:
     title: Messenger - Terra's Whereabouts
     icon: ep
     summary: Find Terra
-    description: Arc's worried that Terra went off with Bradium from the Lab without permission. Terra could have gone to the "Sapha" in that "Cave" with a Bradium.
+    description: <NAVI>Arc<INFO>spl_in01,32,306,2,101,0</INFO></NAVI> is worried that Terra went off with Bradium from the Lab without permission. Terra could have gone to the "<NAVI>Petrified Sapha<INFO>nyd_dun01,58,223,2,101,0</INFO></NAVI>" in that "Cave" with a Bradium.
+    npc:
+      sprite: CLEAR_NPC
+      map: nyd_dun01
+      x: 58
+      y: 223
   7060:
     title: Messenger - Terra's Whereabouts
     icon: ep
     summary: If Bradium is related.. would it be the Sapha?
     description: When you arrived to see the Sapha, Terra was already long gone. Very bright pieces of mineral were scattered around the hardened giant. These pieces must be the Bradium.
+    npc:
+      sprite: 4_MAN_PIOM
+      map: manuk
+      x: 278
+      y: 177
   7061:
     title: Messenger - Terra's Whereabouts
     icon: ep
     summary: You must find the captured Lapine
     description: In the town of the "Sapha", you overheard something about a captured "Lapine".
+    npc:
+      sprite: 4_MAN_PIOM
+      map: man_in01
+      x: 175
+      y: 59
   7062:
     title: Messenger - Terra's Whereabouts
     icon: ep
     summary: Ask Arc
     description: You heard that the Lapine captured in Manuk is injured. Maybe you'll be able to see her if you get some remedy.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: spl_in01
+      x: 32
+      y: 306
   7063:
     title: Messenger - Terra's Whereabouts
     icon: ep
     summary: Collect at least 6 Yggdrasil berries
     description: You found out that "Yggdrasil Berry" is the best remedy for the Lapine. You should collect some Yggdrasil berries around the gigantic tree.
+    npc:
+      sprite: CLEAR_NPC
+      map: spl_fild01
+      x: 357
+      y: 44
   7064:
     title: Messenger - Terra's Whereabouts
     icon: ep
     summary: Deliver the Yggdrasil berries to Snorren
-    description: You've collected the last Yggdrasil berry. You must deliver these to Snorren at Manuk.
+    description: You've collected the last Yggdrasil berry. You must deliver these to <NAVI>Snorren<INFO>man_in01,175,59,2,101,0</INFO></NAVI> at Manuk.
+    npc:
+      sprite: 4_MAN_PIOM
+      map: man_in01
+      x: 175
+      y: 59
   7065:
     title: Messenger - Terra's Whereabouts
     icon: ep
     summary: Talk with Lapine
     description: You could talk with the captured Lapine through Snorren's help. You must interpret the conversation with the Lapine to Snorren and Luik.
+    npc:
+      sprite: 4_F_FAIRYKID6
+      map: man_in01
+      x: 22
+      y: 126
   7066:
     title: Messenger - Prove the Truth
     icon: ep
     summary: Go back to the cave and find some evidence
     description: Snorren suspects that the hardened Sapha might be his friend, "Ogen" and requests to see the evidence.
+    npc:
+      sprite: CLEAR_NPC
+      map: nyd_dun01
+      x: 58
+      y: 223
   7067:
     title: Messenger - Prove the Truth
     icon: ep
     summary: Show the evidence to Luik and Snorren
     description: You've got some "Bradium fragments" from the hardened body of the Sapha and a "Shabby Muffler". These should be enough evidence!
+    npc:
+      sprite: 4_MAN_PIOM
+      map: man_in01
+      x: 17
+      y: 128
   7068:
     title: Messenger - Prove the Truth
     icon: ep
     summary: Go to Ogen before it's too late
     description: Looks like the "Shabby Muffler" is the one from a friend of Snorren's. It was also proved that Terra was really trying to save "Ogen" with "Bradium's fragments".
+    npc:
+      sprite: CLEAR_NPC
+      map: nyd_dun01
+      x: 58
+      y: 223
   7069:
     title: Messenger - Too late!
     icon: ep
     description: Looks like you're too late to save Ogen. Snorren turned his back and started to walk back to the town. You should pick up Terra.
+    npc:
+      sprite: 4_MAN_PIOM
+      map: man_in01
+      x: 175
+      y: 59
   7070:
     title: Messenger - Terra's Return
     icon: ep
     description: You heard from Snorren that Terra has been released.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: spl_in01
+      x: 32
+      y: 306
   7071:
     title: Messenger - Invitation
     icon: ep
     summary: Go to Terra's Yai
-    description: Arc invited you to Terra's residence to talk about the details. Terra's home is one of hundreds of Yai hanging on the leaves, located at the South-East area of the post.
+    description: <NAVI>Arc<INFO>spl_in02,236,92,2,101,0</INFO></NAVI> invited you to <NAVI>Terra<INFO>spl_in02,239,93,2,101,0</INFO></NAVI>'s residence to talk about the details. <NAVI>Terra<INFO>spl_in02,239,93,2,101,0</INFO></NAVI>'s home is one of hundreds of Yai hanging on the leaves, located at the South-East area of the post.
+    npc:
+      sprite: 1_ETC_01
+      map: splendide
+      x: 287
+      y: 140
   7072:
     title: Periodic Report - Collection
     summary: One regular report of Splendide, one copy of Manuk's regular report
