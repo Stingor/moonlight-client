@@ -6390,7 +6390,7 @@ achievements:
     dependents: []
     window:
       summary: "Apprivoiser un Marin"
-      details: "Capturez un Marin pour en faire votre familier."
+      details: "Capturez un Marin aux abords de Payon ou de Lutie avec une Juicy Fruit, en vente à la boutique de familiers de Gonryun."
       gauge: bullets
       group: "TAMING"
       major: 3
@@ -6435,7 +6435,7 @@ achievements:
     dependents: []
     window:
       summary: "Apprivoiser un Copo"
-      details: "Capturez un Copo pour en faire votre familier."
+      details: "Capturez un Copo dans Ancient Ice Canyon East avec un Chubby Ice Gangu, en vente à la boutique de familiers de Gonryun."
       gauge: bullets
       group: "TAMING"
       major: 3
