@@ -6301,8 +6301,8 @@ achievements:
         - {text: "Réussir le défi « Golem - taming »", shortcut: 900181}
         - {text: "Réussir le défi « Stone Shooter - taming »", shortcut: 900182}
         - {text: "Réussir le défi « Leaf Cat - taming »", shortcut: 900183}
-        - {text: "Réussir le défi « Cramp - taming »", shortcut: 900184}
-        - {text: "Réussir le défi « Hydra - taming »", shortcut: 900185}
+        - {text: "Réussir le défi « Strange Mouse - taming »", shortcut: 900184}
+        - {text: "Réussir le défi « Strange Hydra - taming »", shortcut: 900185}
         - {text: "Réussir le défi « Marin - taming »", shortcut: 900186}
         - {text: "Réussir le défi « Gremlin - taming »", shortcut: 900187}
         - {text: "Réussir le défi « Teddy Bear - taming »", shortcut: 900188}
@@ -6353,35 +6353,35 @@ achievements:
       objectives:
         - {text: "Apprivoiser un Leaf Cat"}
   900184:
-    name: "Cramp - taming"
+    name: "Strange Mouse - taming"
     score: 10
     targets: [[0, 1]]
     reward: {item: 0, title: 0, script: false}
     dependents: []
     window:
-      summary: "Apprivoiser un Cramp"
-      details: "Capturez un Cramp pour en faire votre familier."
+      summary: "Apprivoiser une Strange Mouse"
+      details: "Capturez une Strange Mouse sur le bateau d'Alberta avec une Hydra Ball. Lucia, à Brasilis, vous en fournira. Le Cramp ordinaire ne peut pas être apprivoisé."
       gauge: bullets
       group: "TAMING"
       major: 3
       minor: 1
       objectives:
-        - {text: "Apprivoiser un Cramp"}
+        - {text: "Apprivoiser une Strange Mouse"}
   900185:
-    name: "Hydra - taming"
+    name: "Strange Hydra - taming"
     score: 10
     targets: [[0, 1]]
     reward: {item: 0, title: 0, script: false}
     dependents: []
     window:
-      summary: "Apprivoiser un Hydra"
-      details: "Capturez un Hydra pour en faire votre familier."
+      summary: "Apprivoiser une Strange Hydra"
+      details: "Capturez une Strange Hydra sur la plage sud de Brasilis avec une Hydra Ball. Lucia, à Brasilis, vous en fournira. L'Hydra ordinaire ne peut pas être apprivoisée."
       gauge: bullets
       group: "TAMING"
       major: 3
       minor: 1
       objectives:
-        - {text: "Apprivoiser un Hydra"}
+        - {text: "Apprivoiser une Strange Hydra"}
   900186:
     name: "Marin - taming"
     score: 10
