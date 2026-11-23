@@ -9739,12 +9739,22 @@ quests:
     title: Messenger - Arc's Favor
     icon: ep
     summary: Find the traces of Terra
-    description: At the Lapine's post, "Splendide", you met a Lapine, "Arc" who asked you to find his friend, "Terra". He says Terra usually leaves traces by tying plants into knots.
+    description: At the Lapine's post, "Splendide", you met a Lapine, "<NAVI>Arc<INFO>spl_in01,32,306,2,101,0</INFO></NAVI>" who asked you to find his friend, "Terra". He says Terra usually leaves traces by tying plants into knots.
+    npc:
+      sprite: CLEAR_NPC
+      map: spl_fild02
+      x: 45
+      y: 214
   7057:
     title: Messenger - Arch's Favor
     icon: ep
     summary: Find the traces of Terra
     description: You've found a trace near Splendide. Looks like the traces are taking the direction of South. Let's keep looking.
+    npc:
+      sprite: CLEAR_NPC
+      map: spl_fild01
+      x: 341
+      y: 109
   7058:
     title: Messenger - Arc's Favor
     icon: ep
