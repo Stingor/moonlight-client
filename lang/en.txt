@@ -17083,6 +17083,9 @@ tr: You got %s (%d).
 fr: Vous avez jeté %s (%d).
 tr: You dropped %s (%d).
 
+fr: %s (%d) a été retiré de votre inventory.
+tr: %s (%d) was removed from your inventory.
+
 fr: (cassé)
 tr: (broken)
 

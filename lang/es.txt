@@ -17083,6 +17083,9 @@ tr: Has obtenido %s (%d).
 fr: Vous avez jeté %s (%d).
 tr: Has tirado %s (%d).
 
+fr: %s (%d) a été retiré de votre inventory.
+tr: %s (%d) ha sido retirado de tu inventario.
+
 fr: (cassé)
 tr: (roto)
 

@@ -33,6 +33,7 @@ namespace {
 constexpr std::string_view kObtainedName = "le suffixe du bandeau d'obtention";
 constexpr std::string_view kGotItemName = "la ligne d'un ramassage";
 constexpr std::string_view kDroppedItemName = "la ligne d'un objet jeté";
+constexpr std::string_view kRemovedItemName = "la ligne d'un objet retiré";
 
 // ── Le suffixe du bandeau d'obtention ────────────────────────────────────────
 //
@@ -227,6 +228,15 @@ std::string DroppedItemText(const ItemWords& words, std::string_view item_name, 
   return PrintStringThenInt(words.pickup.dropped_item.c_str(), name.c_str(), amount);
 }
 
+std::string RemovedItemText(const ItemWords& words, std::string_view item_name, int amount) {
+  if (!FormatTakesStringThenInt(words.pickup.removed_item)) {
+    NoteMissingWord(kRemovedItemName);
+    return {};
+  }
+  const std::string name(item_name);
+  return PrintStringThenInt(words.pickup.removed_item.c_str(), name.c_str(), amount);
+}
+
 std::string PickupRefusalText(const ItemWords& words, ItemPickupRefusal refusal,
                               std::int64_t item_amount_max) {
   switch (refusal) {
@@ -291,6 +301,7 @@ void FillMessageWords(ItemWords& words) {
   words.pickup.same_item_limit = core::Tr("Vous avez dépassé la quantité maximale du même item.");
   words.pickup.got_item = core::Tr("Vous avez obtenu %s (%d).");
   words.pickup.dropped_item = core::Tr("Vous avez jeté %s (%d).");
+  words.pickup.removed_item = core::Tr("%s (%d) a été retiré de votre inventory.");
   words.pickup.damaged_mark = core::Tr("(cassé)");
   words.card_inserted = core::Tr("L'insertion de la carte a réussi.");
   words.card_refused = core::Tr("L'insertion de la carte a échoué.");

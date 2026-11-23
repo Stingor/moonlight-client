@@ -133,6 +133,31 @@ void ItemPickupReport::Notice(ro::sim::World& world, const CreatorNames& creator
   }
   seen_dropped_seq_ = last_dropped;
 
+  // ── LES RETRAITS ──────────────────────────────────────────────────────────
+  //
+  // Ce que le serveur reprend sans que le joueur l'ait jeté : sans cette ligne,
+  // l'objet qu'un script réclame disparaît du sac en silence.
+  const std::uint64_t last_removed = bag.last_removed_seq();
+  if (last_removed < seen_removed_seq_) {
+    seen_removed_seq_ = 0;
+  }
+  for (const ro::sim::RemovedItem& entry : bag.removed()) {
+    if (entry.seq <= seen_removed_seq_ || items_ == nullptr) {
+      continue;
+    }
+    const std::string name = ReportedItemTag(entry.removed, *items_, *words_);
+    std::string removed_text =
+        ro::vfs::RemovedItemText(*words_, name, std::max<int>(entry.removed.amount, 1));
+    if (removed_text.empty()) {
+      continue;
+    }
+    lines.push_back(PickupLine{.text = std::move(removed_text),
+                               .arrival = entry.arrival,
+                               .said_ms = entry.removed_ms,
+                               .color = kPickupRemovalColor});
+  }
+  seen_removed_seq_ = last_removed;
+
   // ⚠ REMISES DANS L'ORDRE D'ARRIVÉE, et non dans celui des deux journaux : ils
   // sont lus l'un après l'autre, si bien qu'un refus survenu AVANT un gain
   // s'écrirait après lui — et paraîtrait porter sur l'objet que le gain vient

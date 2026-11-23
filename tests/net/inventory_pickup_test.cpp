@@ -207,3 +207,51 @@ TEST_CASE("Sac : une pile au-delà de seize bits entre, se consomme et sort", "[
   REQUIRE(ApplyInventoryFrame(FrameOf(Encode(thrown)), world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.inventory().Find(kSlot) == nullptr);
 }
+
+TEST_CASE("Sac : ce qu'un script reprend se note, ce qu'on range au coffre se tait",
+          "[net][inventaire]") {
+  constexpr std::uint16_t kSlot = 4;
+  constexpr std::uint32_t kJellopy = 909;
+  constexpr std::int16_t kDeleteNormal = 0;
+  constexpr std::int16_t kDeleteSkillUse = 1;
+  constexpr std::int16_t kDeleteRefineFailed = 2;
+  constexpr std::int16_t kDeleteToStorage = 4;
+  World world;
+  world.inventory().Put(InventoryItem{.client_slot = kSlot, .item_id = kJellopy, .amount = 10});
+
+  ro::proto::ZcDeleteItemFromBody taken;
+  taken.deleteType = kDeleteNormal;
+  taken.index = kSlot;
+  taken.count = 3;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(taken)), world, kNowMs) == FrameOutcome::kApplied);
+  REQUIRE(world.inventory().removed().size() == 1);
+  const ro::sim::RemovedItem& logged = world.inventory().removed().back();
+  CHECK(logged.removed.item_id == kJellopy);
+  // La quantité RETIRÉE, et non ce qui reste.
+  CHECK(logged.removed.amount == 3);
+  CHECK(logged.removed_ms == kNowMs);
+  CHECK(world.inventory().Find(kSlot)->amount == 7);
+
+  // Une gemme de compétence et un rangement au coffre ne se disent pas.
+  taken.deleteType = kDeleteSkillUse;
+  taken.count = 1;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(taken)), world, kNowMs) == FrameOutcome::kApplied);
+  taken.deleteType = kDeleteToStorage;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(taken)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().last_removed_seq() == 1);
+  CHECK(world.inventory().Find(kSlot)->amount == 5);
+
+  // La pièce que détruit un raffinage raté, si : elle part tout entière.
+  taken.deleteType = kDeleteRefineFailed;
+  taken.count = 5;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(taken)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().last_removed_seq() == 2);
+  CHECK(world.inventory().removed().back().removed.item_id == kJellopy);
+  CHECK(world.inventory().Find(kSlot) == nullptr);
+
+  // Un compte nul ne retire rien, et une case vide ne nomme rien.
+  taken.deleteType = kDeleteNormal;
+  taken.count = 0;
+  REQUIRE(ApplyInventoryFrame(FrameOf(Encode(taken)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().last_removed_seq() == 2);
+}

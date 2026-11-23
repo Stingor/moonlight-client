@@ -369,6 +369,17 @@ std::span<const DroppedItem> Inventory::dropped() const noexcept { return droppe
 
 std::uint64_t Inventory::last_dropped_seq() const noexcept { return dropped_seen_; }
 
+void Inventory::RecordRemoved(const InventoryItem& removed, std::uint32_t at_ms) {
+  const std::uint64_t rank = NextRankInRing(removed_, kRemovedItemsKept, removed_seen_);
+  ++pickup_arrivals_;
+  removed_.push_back(RemovedItem{
+      .seq = rank, .arrival = pickup_arrivals_, .removed_ms = at_ms, .removed = removed});
+}
+
+std::span<const RemovedItem> Inventory::removed() const noexcept { return removed_; }
+
+std::uint64_t Inventory::last_removed_seq() const noexcept { return removed_seen_; }
+
 void Inventory::SetCapacity(int slots) {
   if (slots == capacity_) {
     return;

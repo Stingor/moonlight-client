@@ -91,6 +91,11 @@ struct ItemPickupWords {
   // par `DroppedItemText`.
   std::string dropped_item;
 
+  // « %s (%d) a été retiré de votre inventory. », la ligne d'un objet que le
+  // serveur reprend — un script, un troc, un raffinage raté. Se compose par
+  // `RemovedItemText`.
+  std::string removed_item;
+
   // Ce qu'un journal ajoute au nom d'un objet cassé : le nom seul ne le dit pas,
   // et c'est pourtant la première chose qu'on veut savoir d'un objet reçu.
   std::string damaged_mark;
@@ -351,6 +356,11 @@ struct ItemWords {
 
 // « Vous avez jeté Red Potion (5). » — même contrat que `GotItemText`.
 [[nodiscard]] std::string DroppedItemText(const ItemWords& words, std::string_view item_name,
+                                          int amount);
+
+// « Red Potion (5) a été retiré de votre inventory. » — même contrat que
+// `GotItemText`.
+[[nodiscard]] std::string RemovedItemText(const ItemWords& words, std::string_view item_name,
                                           int amount);
 
 // LE SENS D'UN REFUS DE RAMASSAGE, et rien de son numéro.

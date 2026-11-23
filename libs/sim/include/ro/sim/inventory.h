@@ -299,6 +299,27 @@ struct DroppedItem {
 // pourrait laisser passer.
 inline constexpr std::size_t kDroppedItemsKept = 16;
 
+// CE QUE LE SERVEUR VIENT DE RETIRER DU SAC SANS QUE LE JOUEUR L'AIT JETÉ — un
+// script qui reprend un objet, un troc qui consomme ses matériaux, un raffinage
+// raté qui détruit la pièce —, et QUAND.
+//
+// 🔴 COPIÉ AVANT LE RETRAIT, comme un jet : la case vidée ne nommerait plus rien.
+//
+// ⚠ SEULS LES RETRAITS QUE RIEN D'AUTRE NE DIT Y ENTRENT : qui les choisit est
+// `net`, qui lit le motif du serveur. Un rangement au coffre, une vente ou une
+// gemme consommée par une compétence ont déjà leur propre avis, ou n'en méritent
+// aucun.
+struct RemovedItem {
+  std::uint64_t seq = 0;         // le rang, évictions comprises : il ne recule jamais
+  PickupArrival arrival = 0;     // l'ordre d'arrivée, comparable à celui d'un gain
+  std::uint32_t removed_ms = 0;  // l'horloge de l'appelant
+  InventoryItem removed;         // `amount` = la quantité RETIRÉE, pas ce qui reste
+};
+
+// COMBIEN DE RETRAITS ON GARDE. ⚠ UN TROC OU UN SCRIPT EN PRODUIT UNE RAFALE —
+// un retrait par matériau —, dans le même envoi : trente-deux la couvrent.
+inline constexpr std::size_t kRemovedItemsKept = 32;
+
 // UN RAMASSAGE QUE LE SERVEUR A REFUSÉ, et QUAND.
 //
 // 🔴 LE PAQUET D'UN REFUS EST VIDE : le serveur remet tout à zéro et ne
@@ -489,6 +510,17 @@ class Inventory {
   // Le rang du DERNIER jet, évictions comprises. Zéro tant que rien n'a été jeté.
   [[nodiscard]] std::uint64_t last_dropped_seq() const noexcept;
 
+  // Note un retrait par le serveur : `removed.amount` est la quantité RETIRÉE.
+  // Même contrat que les journaux précédents, et même ordre d'arrivée qu'eux.
+  void RecordRemoved(const InventoryItem& removed, std::uint32_t at_ms);
+
+  // Du plus ANCIEN retrait gardé au plus récent, `kRemovedItemsKept` au plus.
+  [[nodiscard]] std::span<const RemovedItem> removed() const noexcept;
+
+  // Le rang du DERNIER retrait, évictions comprises. Zéro tant que rien n'a été
+  // retiré.
+  [[nodiscard]] std::uint64_t last_removed_seq() const noexcept;
+
   // Rangés par NUMÉRO DE CASE. Le serveur, lui, n'ordonne pas le sac — il
   // explique même qu'il s'en garde, un tri invalidant ses propres index. Un
   // ordre stable de notre côté est ce qui permet de cliquer deux fois au même
@@ -527,15 +559,18 @@ class Inventory {
   std::vector<ObtainedItem> obtained_;
   std::vector<RefusedPickup> refused_;
   std::vector<DroppedItem> dropped_;
-  // Le compteur des trois journaux, seul à pouvoir les remettre dans l'ordre.
+  std::vector<RemovedItem> removed_;
+  // Le compteur des quatre journaux, seul à pouvoir les remettre dans l'ordre.
   PickupArrival pickup_arrivals_ = 0;
   std::string name_;
   // COMBIEN DE RAMASSAGES EN TOUT, et non combien sont gardés : c'est ce qui
   // rend le rang monotone quand l'anneau écrête.
   std::uint64_t obtained_seen_ = 0;
-  // Le même compte pour les refus et pour les jets, et pour la même raison.
+  // Le même compte pour les refus, les jets et les retraits, et pour la même
+  // raison.
   std::uint64_t refused_seen_ = 0;
   std::uint64_t dropped_seen_ = 0;
+  std::uint64_t removed_seen_ = 0;
   std::uint32_t revision_ = 0;
   int capacity_ = 0;
   std::int64_t weight_ = 0;

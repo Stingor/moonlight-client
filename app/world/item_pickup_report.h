@@ -16,7 +16,9 @@ namespace moonclient {
 //
 // Deux faces d'un même paquet, et le client d'origine écrit les deux : le GAIN
 // en cyan — « You got Red Potion (5). » —, le REFUS en rouge — « You cannot
-// carry more items because you are overweight. ».
+// carry more items because you are overweight. ». S'y ajoutent l'objet jeté
+// et celui que le serveur REPREND — un script, un troc —, que le client
+// d'origine tait.
 //
 // 🔴 C'EST INDÉPENDANT DU BANDEAU, chez le client comme ici. Le bandeau
 // s'efface au bout de cinq secondes ; le fil, lui, garde la trace, et c'est par
@@ -85,6 +87,7 @@ class ItemPickupReport {
   std::uint64_t seen_obtained_seq_ = 0;
   std::uint64_t seen_refused_seq_ = 0;
   std::uint64_t seen_dropped_seq_ = 0;
+  std::uint64_t seen_removed_seq_ = 0;
 };
 
 // LES DEUX COULEURS, celles du client — RELUES DANS LE BON ORDRE D'OCTETS.
@@ -105,5 +108,7 @@ inline constexpr std::uint32_t kPickupGainColor = 0x00FFFF;
 inline constexpr std::uint32_t kPickupRefusalColor = 0xFF0000;
 // Un objet jeté : la couleur d'un gain, puisque c'est le même genre d'avis.
 inline constexpr std::uint32_t kPickupDropColor = kPickupGainColor;
+// Un objet que le serveur reprend : la même, pour la même raison.
+inline constexpr std::uint32_t kPickupRemovalColor = kPickupGainColor;
 
 }  // namespace moonclient

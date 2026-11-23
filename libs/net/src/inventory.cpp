@@ -41,6 +41,25 @@ constexpr std::uint8_t kEquipFavorite = 0x04;
 // dans l'énumération des messages du serveur (src/map/clif.hpp).
 constexpr std::uint16_t kEquipViewRefusedMessage = 1357;
 
+// LES MOTIFS D'UN RETRAIT DU SAC (`clif_delitem`, src/map/clif.cpp).
+constexpr std::int16_t kDeleteNormal = 0;
+constexpr std::int16_t kDeleteRefineFailed = 2;
+constexpr std::int16_t kDeleteMaterialChanged = 3;
+
+// LE RETRAIT SE DIT-IL AU JOUEUR ?
+//
+// Oui pour ce que rien d'autre n'annonce : un script qui reprend un objet, un
+// troc ou un enchantement qui consomme ses matériaux, une pièce détruite par un
+// raffinage raté ou changée de matériau.
+//
+// ⚠ NON POUR LE RESTE, et chacun a sa raison : la gemme d'une compétence
+// noierait le fil à chaque sort ; le coffre, la charrette, la vente et l'échange
+// ont leur fenêtre, qui montre déjà où l'objet est parti.
+[[nodiscard]] bool RemovalIsTold(std::int16_t delete_type) {
+  return delete_type == kDeleteNormal || delete_type == kDeleteRefineFailed ||
+         delete_type == kDeleteMaterialChanged;
+}
+
 [[nodiscard]] std::optional<sim::ItemHolder> HolderOf(std::uint8_t inv_type) {
   switch (inv_type) {
     case kInvTypeInventory:
@@ -328,11 +347,18 @@ FrameOutcome ApplyInventoryFrame(const Frame& frame, sim::World& world, std::uin
       });
 
     case proto::ZcDeleteItemFromBody::kOpcode:
-      return Decoded<proto::ZcDeleteItemFromBody>(frame, [&world](const auto& packet) {
-        // Le MOTIF du retrait — vendu, consommé, rangé — n'entre pas dans le
-        // monde : le sac ne retient que ce qu'il contient. Il se dira le jour où
-        // quelque chose l'affiche.
-        world.inventory().Take(packet.index, packet.count);
+      return Decoded<proto::ZcDeleteItemFromBody>(frame, [&world, now_ms](const auto& packet) {
+        // 🔴 LE JOURNAL D'ABORD, LE RETRAIT ENSUITE : une pile vidée ne nomme
+        // plus l'objet qu'elle portait. ⚠ UN COMPTE NUL NE RETIRE RIEN, et ne
+        // se dit donc pas.
+        sim::Inventory& bag = world.inventory();
+        if (const sim::InventoryItem* held = bag.Find(packet.index);
+            held != nullptr && packet.count > 0 && RemovalIsTold(packet.deleteType)) {
+          sim::InventoryItem removed = *held;
+          removed.amount = packet.count;
+          bag.RecordRemoved(removed, now_ms);
+        }
+        bag.Take(packet.index, packet.count);
         return FrameOutcome::kApplied;
       });
 
