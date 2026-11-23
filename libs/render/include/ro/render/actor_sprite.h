@@ -190,6 +190,11 @@ inline constexpr std::size_t kHeadLayerRank = 1;
 // La partie du quad de ce rang : voir `ComposedActor::parts`.
 [[nodiscard]] ActorPart PartOfQuad(const ComposedActor& composed, std::size_t index) noexcept;
 
+// UN CORPS QUI NE PEINT RIEN : aucun calque, ou que des calques d'alpha nul.
+// Le sprite des objectifs de quête est fait ainsi — un corps transparent sur
+// une ombre ronde —, et sa silhouette ne projette donc rien sous le soleil.
+[[nodiscard]] bool PaintsNothing(const ComposedActor& composed) noexcept;
+
 // UN QUAD À PEINDRE : son rang dans `ComposedActor::quads`, et s'il s'ajoute au
 // décor au lieu de le recouvrir.
 struct LayerDraw {

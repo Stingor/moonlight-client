@@ -738,10 +738,11 @@ void Game::ComposeActors(std::uint32_t now_ms, const ro::ui::PickTuning& pick_tu
   ApplyPickTuning(pick_tuning, scene_actors_.drawn, scene_actors_.ids, world_);
   scene_actors_.ground_unit_floor_pixels = pick_tuning.ground_floor_pixels;
   // SOUS LE SOLEIL, UN CORPS N'A PLUS D'OMBRE RONDE : sa silhouette en porte
-  // une. Celui qui n'a plus que son ombre — le joueur dissimulé — la garde.
+  // une. Celui qui n'a plus que son ombre la garde : le joueur dissimulé, et le
+  // corps transparent d'un objectif de quête, que seule son ombre désigne.
   if (sun_shadows) {
     for (ro::render::DrawnActor& drawn : scene_actors_.drawn) {
-      if (drawn.actor != nullptr) {
+      if (drawn.actor != nullptr && !ro::render::PaintsNothing(*drawn.actor)) {
         drawn.shadow = nullptr;
       }
     }

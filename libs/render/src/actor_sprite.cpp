@@ -601,6 +601,12 @@ ActorPart PartOfQuad(const ComposedActor& composed, std::size_t index) noexcept 
   return index < composed.parts.size() ? composed.parts[index] : ActorPart::kBody;
 }
 
+bool PaintsNothing(const ComposedActor& composed) noexcept {
+  constexpr std::size_t kAlphaRank = 3;
+  return std::ranges::all_of(composed.quads,
+                             [](const SpriteQuad& quad) { return quad.tint[kAlphaRank] == 0; });
+}
+
 void LayerDrawsOf(const ComposedActor& composed, ActorPartSet shown_parts,
                   ActorPartSet additive_parts, bool doubles_weapon, std::vector<LayerDraw>& out) {
   out.clear();

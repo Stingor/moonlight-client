@@ -705,3 +705,24 @@ TEST_CASE("Acteur : la place de la tête, coin de son calque plus son attache", 
   CHECK(ComposeActor(body, std::vector<ActorPiece>{head}, 0, 0).head_place == seated);
   CHECK_FALSE(ComposeActor(body, {}, 0, 0).head_place.has_value());
 }
+
+TEST_CASE("Acteur : un corps aux calques transparents ne peint rien", "[render][actor]") {
+  // Le sprite des objectifs de quête : une image, mais un calque d'alpha nul.
+  // Sa teinte n'est pas « entièrement nulle » : elle se lit telle quelle.
+  const SprSprite body_spr = TinySprite();
+  ActFrameSpec frame{.layers = {ActLayerSpec{.frame_index = 0, .tint = {255, 255, 255, 0}}}};
+  ActBuildOptions options;
+  options.actions.assign(ro::render::kDirectionCount, ActActionSpec{.frames = {frame}});
+  options.speeds.assign(ro::render::kDirectionCount, 6.0F);
+  auto unseen = ActAnimation::Parse(BuildAct(options));
+  REQUIRE(unseen.has_value());
+  const ActorPiece clear_body{.sprite = &body_spr, .animation = &*unseen};
+  const ComposedActor clear = ComposeActor(clear_body, {}, 0, 0);
+  REQUIRE(clear.quads.size() == 1);
+  CHECK(ro::render::PaintsNothing(clear));
+
+  const ActAnimation seen = AnimationWithAnchor(0, 0);
+  const ActorPiece plain_body{.sprite = &body_spr, .animation = &seen};
+  CHECK_FALSE(ro::render::PaintsNothing(ComposeActor(plain_body, {}, 0, 0)));
+  CHECK(ro::render::PaintsNothing(ComposedActor{}));
+}
