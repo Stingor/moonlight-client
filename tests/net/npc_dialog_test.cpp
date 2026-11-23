@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -11,7 +12,10 @@
 #include "ro/sim/npc_dialog.h"
 #include "ro/sim/world.h"
 
+#include "support/loopback_link.h"
+#include "support/loopback_server.h"
 #include "support/net_frames.h"
+#include "support/wire_bytes.h"
 
 // LE DIALOGUE D'UN PNJ, des deux côtés : les trames qui arrivent, et le contrôle
 // du rang, qui est ce que cette famille a de dangereux.
@@ -20,7 +24,11 @@ using ro::net::ApplyFrame;
 using ro::net::FrameOutcome;
 using ro::sim::NpcPrompt;
 using ro::sim::World;
+using ro::test::Connect;
+using ro::test::LoopbackServer;
 using ro::test_support::FrameOf;
+using ro::test_support::ReadU16;
+using ro::test_support::ReadU32;
 
 namespace {
 
@@ -353,4 +361,52 @@ TEST_CASE("Réponse : le congé se lit AVANT que la carte change", "[net][npc]")
   REQUIRE(due.has_value());
   CHECK_FALSE(due->menu_pending);
   CHECK(ro::net::SayNpcFarewell(link, *due).has_value());
+}
+
+TEST_CASE("Réponse : la croix ARRÊTE le script, par le mot qui le fait", "[net][npc]") {
+  // 🔴 PENDANT UN « SUIVANT », CZ_CLOSE_DIALOG FERAIT CONTINUER LE SCRIPT : le
+  // serveur le lit comme la suite d'un `close2`. Seul le paquet Moonlight
+  // l'arrête — et là où les mots du jeu suffisent, ce sont eux qui partent.
+  LoopbackServer server;
+  REQUIRE(server.listening());
+  ro::net::Connection link = Connect(server);
+  std::vector<std::vector<std::uint8_t>> sent;
+  link.set_send_observer([&sent](std::span<const std::uint8_t> frame) {
+    sent.emplace_back(frame.begin(), frame.end());
+  });
+  World world;
+
+  CHECK_FALSE(ro::net::AbortNpcDialog(link, world).has_value());
+  CHECK(sent.empty());
+
+  world.SayNpcDialog(110'000, "Il fait froid.", 0);
+  REQUIRE(world.PromptNpcDialog(110'000, NpcPrompt::kNext, 0));
+  REQUIRE(ro::net::AbortNpcDialog(link, world).has_value());
+  CHECK_FALSE(world.npc_dialog().has_value());
+
+  world.SayNpcDialog(110'001, "Combien ?", 0);
+  REQUIRE(world.PromptNpcDialog(110'001, NpcPrompt::kNumber, 0));
+  REQUIRE(ro::net::AbortNpcDialog(link, world).has_value());
+
+  world.OfferNpcMenu(110'002, ro::sim::SplitNpcMenu("Oui:Non"), 0);
+  REQUIRE(ro::net::AbortNpcDialog(link, world).has_value());
+
+  SayAndWait(world, 110'003, "Au revoir.");
+  REQUIRE(world.PromptNpcDialog(110'003, NpcPrompt::kClose, 0));
+  REQUIRE(ro::net::AbortNpcDialog(link, world).has_value());
+
+  std::vector<std::uint16_t> sent_opcodes;
+  for (const std::vector<std::uint8_t>& frame : sent) {
+    sent_opcodes.push_back(ReadU16(frame, 0));
+  }
+  CHECK(sent_opcodes == std::vector<std::uint16_t>{
+                            ro::proto::CzMoonlightNpcAbort::kOpcode,
+                            ro::proto::CzMoonlightNpcAbort::kOpcode,
+                            ro::proto::NpcMenuChoice::kOpcode,
+                            ro::proto::CzCloseDialog::kOpcode,
+                        });
+  // L'identifiant qui part est celui du PNJ qui parle : le serveur ignore un
+  // arrêt qui en vise un autre.
+  REQUIRE(sent[0].size() == ro::proto::CzMoonlightNpcAbort::kWireSize);
+  CHECK(ReadU32(sent[0], sizeof(std::uint16_t)) == 110'000);
 }

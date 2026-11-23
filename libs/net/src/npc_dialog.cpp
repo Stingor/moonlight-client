@@ -302,6 +302,21 @@ core::Result<void> LeaveNpcDialog(Connection& link, sim::World& world) {
   return {};
 }
 
+core::Result<void> AbortNpcDialog(Connection& link, sim::World& world) {
+  if (!world.npc_dialog().has_value()) {
+    return std::unexpected(NoDialog());
+  }
+  const sim::NpcDialog& dialog = *world.npc_dialog();
+  const bool game_words_suffice = dialog.prompt == sim::NpcPrompt::kClose ||
+                                  (dialog.prompt == sim::NpcPrompt::kMenu && !dialog.menu_answered);
+  if (game_words_suffice) {
+    return LeaveNpcDialog(link, world);
+  }
+  link.Send(proto::Encode(proto::CzMoonlightNpcAbort{.npc_id = dialog.npc_id}));
+  world.CloseNpcDialog();
+  return {};
+}
+
 std::optional<NpcFarewell> NpcFarewellDue(const sim::World& world) {
   if (!world.npc_dialog().has_value()) {
     return std::nullopt;

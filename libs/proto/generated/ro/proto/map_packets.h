@@ -5194,6 +5194,15 @@ struct ZcMoonlightQuestProgress {
   std::uint16_t var_count = 0;
 };
 
+// PACKET_CZ_MOONLIGHT_NPC_ABORT
+struct CzMoonlightNpcAbort {
+  static constexpr std::uint16_t kOpcode = 0x0f6d;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 6;
+
+  std::uint32_t npc_id = 0;
+};
+
 // PACKET_ZC_MOONLIGHT_INSTANCE_INFO
 struct ZcMoonlightInstanceInfo {
   static constexpr std::uint16_t kOpcode = 0x0f40;
@@ -8830,6 +8839,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightFairPlay& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightQuestProgressReq& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightQuestProgress& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightNpcAbort& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightInstanceInfo& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightMarketReq& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightMarket& packet);
@@ -9477,6 +9487,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightFairPlay& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightQuestProgressReq& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightQuestProgress& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightNpcAbort& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightInstanceInfo& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightMarketReq& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightMarket& packet);

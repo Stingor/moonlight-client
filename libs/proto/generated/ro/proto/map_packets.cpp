@@ -12271,6 +12271,27 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightQuestProgress& packet) {
   return out;
 }
 
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightNpcAbort& packet) {
+  if (frame.size() != CzMoonlightNpcAbort::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightNpcAbort::kOpcode) {
+    return false;
+  }
+  packet.npc_id = static_cast<std::uint32_t>(reader.U32());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightNpcAbort& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightNpcAbort::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightNpcAbort::kOpcode);
+  writer.U32(static_cast<std::uint32_t>(packet.npc_id));
+  return out;
+}
+
 bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightInstanceInfo& packet) {
   if (frame.size() < ZcMoonlightInstanceInfo::kWireSize) {
     return false;

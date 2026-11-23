@@ -168,7 +168,20 @@ struct NpcDialogWindowState {
 };
 
 // Ce que le joueur a demandé au PNJ.
-enum class NpcDialogIntent : std::uint8_t { kNothing, kNext, kClose, kChoose, kNumber, kText };
+//
+// `kClose` quitte par les mots du jeu : « fermer », ou l'annulation d'un menu.
+// `kAbort` est la croix là où ces mots ne suffisent pas — pendant un « suivant »
+// ou une saisie, le script doit S'ARRÊTER, et c'est un paquet du serveur
+// Moonlight qui le fait.
+enum class NpcDialogIntent : std::uint8_t {
+  kNothing,
+  kNext,
+  kClose,
+  kAbort,
+  kChoose,
+  kNumber,
+  kText
+};
 
 struct NpcDialogAnswer {
   NpcDialogIntent intent = NpcDialogIntent::kNothing;
@@ -236,8 +249,9 @@ struct NpcDialogArt {
 
 // Dessine le dialogue et rend ce que le joueur en a fait.
 //
-// La croix de la fenêtre vaut « fermer » : le serveur attend une réponse, et une
-// fenêtre qui disparaîtrait sans rien dire laisserait le script suspendu.
+// La croix de la fenêtre est toujours là, et vaut « fermer » ou « arrêter » : le
+// serveur attend une réponse, et une fenêtre qui disparaîtrait sans rien dire
+// laisserait le script suspendu.
 [[nodiscard]] NpcDialogAnswer DrawNpcDialogWindow(NpcDialogWindowState& state,
                                                   const NpcDialogView& view, const SkinArt& art,
                                                   const NpcDialogArt& media);

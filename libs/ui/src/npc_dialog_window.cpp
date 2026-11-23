@@ -603,13 +603,14 @@ NpcDialogAnswer DrawNpcDialogWindow(NpcDialogWindowState& state, const NpcDialog
   ImGui::SetNextWindowSizeConstraints(ImVec2(kLeastWidthPixels, kLeastHeightPixels),
                                       ImVec2(FLT_MAX, FLT_MAX));
 
-  // ⚠ ON NE FERME QUE LÀ OÙ CELA A UN SENS POUR LE SERVEUR : un « fermer »
-  // (fermeture réelle) ou un menu (annulation convenue). PAS pendant un
-  // « suivant » : y envoyer une fermeture ferait AVANCER le script au lieu de le
-  // quitter, et le client officiel n'offre d'ailleurs que « Suivant » à ce
-  // moment.
+  // ⚠ LE BOUTON ET ÉCHAP NE FERMENT QUE LÀ OÙ LES MOTS DU JEU SUFFISENT : un
+  // « fermer » (fermeture réelle) ou un menu (annulation convenue). Pendant un
+  // « suivant », une fermeture ferait AVANCER le script au lieu de le quitter.
   const bool closable =
       view.prompt == NpcDialogPrompt::kClose || view.prompt == NpcDialogPrompt::kMenu;
+  // 🔴 LA CROIX, ELLE, EST TOUJOURS LÀ, et ailleurs elle ARRÊTE le script : voir
+  // `NpcDialogIntent::kAbort`.
+  const NpcDialogIntent crossed = closable ? NpcDialogIntent::kClose : NpcDialogIntent::kAbort;
   // ÉCHAP EST PASSÉ PAR LÀ : la pile l'a baissé après le dessin de l'image
   // précédente, et c'est une fermeture. Le drapeau se relève aussitôt — la
   // fenêtre suit le monde, et c'est le serveur qui la fera disparaître.
@@ -625,13 +626,12 @@ NpcDialogAnswer DrawNpcDialogWindow(NpcDialogWindowState& state, const NpcDialog
   // joueur l'y laisserait sans savoir que le script l'attend, et rien à l'écran
   // ne le lui dirait. Le client d'origine n'en donne pas non plus.
   PoseBugReportButton(state.bug_report);
-  if (!BeginSkinnedWindow(state.title.c_str(), closable ? &open : nullptr, art,
-                          SkinnedTitle::kDescription,
+  if (!BeginSkinnedWindow(state.title.c_str(), &open, art, SkinnedTitle::kDescription,
                           ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
                               ImGuiWindowFlags_NoCollapse)) {
     EndSkinnedWindow();
     if (!open) {
-      answer.intent = NpcDialogIntent::kClose;
+      answer.intent = crossed;
     }
     return answer;
   }
@@ -790,7 +790,7 @@ NpcDialogAnswer DrawNpcDialogWindow(NpcDialogWindowState& state, const NpcDialog
 
   EndSkinnedWindow();
   if (!open && answer.intent == NpcDialogIntent::kNothing) {
-    answer.intent = NpcDialogIntent::kClose;
+    answer.intent = crossed;
   }
   return answer;
 }

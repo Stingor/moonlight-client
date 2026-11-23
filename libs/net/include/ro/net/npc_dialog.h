@@ -81,6 +81,14 @@ inline constexpr std::size_t kNpcTextAnswerMaxBytes = 70;
 // L'annulation convenue — deux cent cinquante-cinq — est ce qui le termine.
 [[nodiscard]] core::Result<void> LeaveNpcDialog(Connection& link, sim::World& world);
 
+// La croix : le script S'ARRÊTE, quoi qu'il attende, et la fenêtre s'en va.
+//
+// 🔴 PENDANT UN « SUIVANT », CZ_CLOSE_DIALOG NE L'ARRÊTERAIT PAS : le serveur le
+// lit comme la suite d'un `close2`, et le script CONTINUE. C'est donc
+// CZ_MOONLIGHT_NPC_ABORT qui part, sauf là où les mots du jeu suffisent : un
+// menu s'annule par son rang convenu, un « fermer » se ferme.
+[[nodiscard]] core::Result<void> AbortNpcDialog(Connection& link, sim::World& world);
+
 // CE QU'IL FAUT POUR PRENDRE CONGÉ D'UN PNJ QUAND LE DIALOGUE N'EST PLUS LÀ
 // POUR LE DIRE.
 //

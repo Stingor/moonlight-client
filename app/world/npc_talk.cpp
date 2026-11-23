@@ -42,6 +42,9 @@ void SendNpcAnswer(const ro::ui::NpcDialogAnswer& answer, ro::net::Connection& l
       // pas une fermeture. Les distinguer ici referait ce choix deux fois.
       ReportRefusal(ro::net::LeaveNpcDialog(link, world));
       return;
+    case ro::ui::NpcDialogIntent::kAbort:
+      ReportRefusal(ro::net::AbortNpcDialog(link, world));
+      return;
     case ro::ui::NpcDialogIntent::kNothing:
       return;
   }

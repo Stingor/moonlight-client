@@ -34,6 +34,8 @@ namespace {
 constexpr ro::ui::Viewport kViewport{.width_px = 1280.0F, .height_px = 720.0F};
 constexpr float kFrameSeconds = 1.0F / 60.0F;
 constexpr float kPlainPiecePixels = 8.0F;
+// Le retrait de la croix depuis le bord droit d'une barre de description.
+constexpr float kCrossInsetPixels = 5.0F;
 
 [[nodiscard]] ro::ui::SkinArt PlainArt() {
   ro::ui::SkinArt art;
@@ -226,10 +228,9 @@ TEST_CASE("Dialogue : une image de débordement ne rogne pas le pied", "[ui][npc
   CHECK(window->ScrollMax.y == 0.0F);
 }
 
-TEST_CASE("Dialogue : un « suivant » ne se ferme pas", "[ui][npc]") {
-  // 🔴 PAS DE CROIX PENDANT UN `next`, et ce n'est pas un oubli : y envoyer une
-  // fermeture ferait AVANCER le script au lieu de le quitter. Le client
-  // d'origine n'offre d'ailleurs que « Suivant » à ce moment.
+TEST_CASE("Dialogue : Échap ne ferme pas un « suivant »", "[ui][npc]") {
+  // 🔴 ÉCHAP NE FERME PAS PENDANT UN `next` : y envoyer une fermeture ferait
+  // AVANCER le script au lieu de le quitter. C'est la croix qui l'arrête.
   //
   // ⚠ CE BANC BAISSE L'INTERRUPTEUR LUI-MÊME : c'est la pile d'Échap qui le fait
   // en jeu, après le dessin, et elle vit chez l'étage. L'étage, lui, ne l'inscrit
@@ -249,6 +250,49 @@ TEST_CASE("Dialogue : un « suivant » ne se ferme pas", "[ui][npc]") {
   probe.state.open = false;
   CHECK(probe.Frame().intent == NpcDialogIntent::kClose);
   CHECK(probe.state.open);
+}
+
+TEST_CASE("Dialogue : la croix est là quoi que le PNJ attende", "[ui][npc]") {
+  // 🔴 SANS ELLE, un « suivant » ou une saisie n'offraient aucune sortie : le
+  // joueur devait lire le script jusqu'au bout pour s'en défaire.
+  //
+  // ⚠ ELLE « FERME » LÀ OÙ LES MOTS DU JEU SUFFISENT, et « ARRÊTE » ailleurs :
+  // c'est `net` qui choisit le paquet, mais l'intention doit déjà le dire.
+  struct Case {
+    NpcDialogPrompt prompt;
+    NpcDialogIntent crossed;
+  };
+  for (const Case tried : {Case{NpcDialogPrompt::kNone, NpcDialogIntent::kAbort},
+                           Case{NpcDialogPrompt::kNext, NpcDialogIntent::kAbort},
+                           Case{NpcDialogPrompt::kNumber, NpcDialogIntent::kAbort},
+                           Case{NpcDialogPrompt::kText, NpcDialogIntent::kAbort},
+                           Case{NpcDialogPrompt::kClose, NpcDialogIntent::kClose},
+                           Case{NpcDialogPrompt::kMenu, NpcDialogIntent::kClose}}) {
+    DialogProbe probe;
+    probe.view.name = "Kafra";
+    probe.view.prompt = tried.prompt;
+    if (tried.prompt == NpcDialogPrompt::kMenu) {
+      probe.options = {"Oui", "Non"};
+    }
+    probe.Settle();
+    ImGuiWindow* window = ImGui::FindWindowByName("Kafra###npc_dialog");
+    REQUIRE(window != nullptr);
+    // La croix est la pièce la plus à droite de la barre, à son retrait près :
+    // on vise le milieu d'une pièce unie de `kPlainPiecePixels`.
+    const ImRect bar = window->TitleBarRect();
+    const ImVec2 cross(bar.Max.x - kCrossInsetPixels - kPlainPiecePixels * 0.5F,
+                       (bar.Min.y + bar.Max.y) * 0.5F);
+    ImGuiIO& io = ImGui::GetIO();
+    io.AddMousePosEvent(cross.x, cross.y);
+    static_cast<void>(probe.Frame());
+    io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
+    const NpcDialogAnswer pressed = probe.Frame();
+    io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+    const NpcDialogAnswer released = probe.Frame();
+    const NpcDialogIntent got =
+        pressed.intent != NpcDialogIntent::kNothing ? pressed.intent : released.intent;
+    CHECK(got == tried.crossed);
+  }
 }
 
 TEST_CASE("Dialogue : la mise en page ne se refait qu'au changement de page", "[ui][npc]") {
