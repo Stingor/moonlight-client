@@ -189,6 +189,15 @@ void DrawDeadline(const QuestRowView& row) {
   }
 }
 
+// À LA SUITE DE CE QUI PRÉCÈDE, ou à la ligne quand la place manque : un
+// panneau étroit ne doit pas pousser un bouton hors de son bord.
+void FollowSmallButton(const char* label, const SkinArt& skin) {
+  ImGui::SameLine();
+  if (ImGui::GetContentRegionAvail().x < SkinSmallButtonWidth(label, skin)) {
+    ImGui::NewLine();
+  }
+}
+
 }  // namespace
 
 void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
@@ -205,7 +214,7 @@ void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const S
   if (npc.map_name.empty()) {
     return;
   }
-  ImGui::SameLine();
+  FollowSmallButton(core::Tr("Y aller"), skin);
   if (SkinSmallButton(core::Tr("Y aller"), skin)) {
     // Le PNJ de la quête, sans ouvrir la navigation : le journal reste devant.
     action.guide_to = RichPlace{
@@ -215,7 +224,7 @@ void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const S
   if (!staff_tools) {
     return;
   }
-  ImGui::SameLine();
+  FollowSmallButton(core::Tr("S'y téléporter"), skin);
   if (SkinSmallButton(core::Tr("S'y téléporter"), skin)) {
     action.warp_to = RichPlace{
         .map = Owned(npc.map_name), .x = npc.cell_x, .y = npc.cell_y, .open_window = false};
