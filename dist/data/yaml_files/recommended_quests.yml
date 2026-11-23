@@ -164,8 +164,11 @@ recommended:
           npc: { sprite: "111", map: nyd_dun02, x: 100, y: 201 }
           quests: [3135, 3136]
           # Le Gardien ouvre le nid à ins_nyd 131 ou 132, puis au-delà de 199 ;
-          # aucune valeur n'est posée entre 133 et 199.
+          # aucune valeur n'est posée entre 133 et 199. Toucher la porte pose 1
+          # sans condition : l'étape ne commence qu'à 2, chez Hibba Agip, une
+          # fois le rapport rendu.
           variable: ins_nyd
+          started_at: 2
           done_at: 131
           after: [report, two_tribes]
         ring:

@@ -526,6 +526,9 @@ void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanel
   if (asked.untrack.has_value() && asked.untrack->kind == ro::ui::TrackerKind::kQuest) {
     Track(asked.untrack->key, false);
   }
+  if (asked.share.has_value() && asked.share->kind == ro::ui::TrackerKind::kQuest) {
+    share_ = QuestLinkKey{.kind = QuestLinkKind::kQuest, .id = asked.share->key};
+  }
 }
 
 void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net::Connection& link,

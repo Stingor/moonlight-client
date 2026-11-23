@@ -113,6 +113,7 @@ recommended:
           finished_by: [11]
           variable: ep_start
           done_at: 100
+          started_at: 5
         next:
           title: Next
           after: [start]
@@ -168,6 +169,8 @@ TEST_CASE("un parcours se lit avec ses étapes et ses lignes", "[recommended_cat
   CHECK(chain.steps[1].base_level == 70);
   // Sans `done_at`, une variable posée à 1 suffit.
   CHECK(chain.steps[1].done_at == 1);
+  CHECK(chain.steps[0].started_at == 5);
+  CHECK(chain.steps[1].started_at == 1);
   REQUIRE(chain.lines.size() == 1);
   CHECK(chain.lines[0].title == "Ligne");
   CHECK(chain.lines[0].color_rgb == 0x1D9E75U);

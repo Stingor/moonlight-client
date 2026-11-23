@@ -88,6 +88,7 @@ QuestChain ReadChain(const YAML::Node& node, std::string_view language,
     step.finished_by = ReadIds(step_node["finished_by"]);
     step.variable = step_node["variable"].as<std::string>(std::string());
     step.done_at = step_node["done_at"].as<std::int32_t>(1);
+    step.started_at = step_node["started_at"].as<std::int32_t>(1);
     step.after = ReadKeys(step_node["after"]);
     step.after_started = ReadKeys(step_node["after_started"]);
     step.needs = step_node["needs"].as<std::size_t>(0);

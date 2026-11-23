@@ -2,17 +2,29 @@
 // Voir `quest/quest_link.h`.
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+#include "ro/core/i18n.h"
+
 #include "chat/chat_quest_link.h"
 #include "game/quest_stage.h"
+#include "quest/quest_chain.h"
 
 namespace moonclient {
+namespace {
+
+// La ligne « Pour vous : 3 / 17 étapes achevées », zéro final compris.
+constexpr std::size_t kStandingBytes = 128;
+
+}  // namespace
 
 bool QuestStage::OpenLink(QuestWindows& windows, const QuestLinkKey& key) {
   if (key.kind == QuestLinkKind::kRecommended) {
@@ -95,7 +107,60 @@ std::optional<std::string> QuestStage::LinkTip(std::string_view key) const {
   if (!target.known()) {
     return std::nullopt;
   }
-  return QuestLinkPath(target);
+  std::string tip = QuestLinkPath(target);
+  if (const std::string standing = ReaderStanding(target); !standing.empty()) {
+    tip.push_back('\n');
+    tip += standing;
+  }
+  return tip;
+}
+
+std::string QuestStage::ReaderStanding(const QuestLinkTarget& target) const {
+  using ro::core::Tr;
+  // UNE QUÊTE : au journal, suspendue, achevée, ou absente.
+  if (target.entry == nullptr) {
+    if (const ro::sim::QuestRecord* quest = log_.Find(target.quest_id); quest != nullptr) {
+      return quest->active ? Tr("Pour vous : dans votre journal") : Tr("Pour vous : suspendue");
+    }
+    std::vector<std::uint32_t> active;
+    std::vector<std::uint32_t> finished;
+    static_cast<void>(ChainFacts(0, active, finished));
+    return std::ranges::contains(finished, target.quest_id)
+               ? Tr("Pour vous : achevée")
+               : Tr("Pour vous : pas dans votre journal");
+  }
+  if (!target.entry->chain.has_value()) {
+    return {};
+  }
+  const QuestChain& chain = *target.entry->chain;
+  std::vector<std::uint32_t> active;
+  std::vector<std::uint32_t> finished;
+  const std::vector<QuestStepStatus> status =
+      QuestChainStatus(chain, ChainFacts(target.entry->entry_id, active, finished));
+  // UNE AFFICHE ENTIÈRE : combien d'étapes sont faites.
+  if (target.step == nullptr) {
+    const auto done = static_cast<std::size_t>(std::ranges::count_if(
+        status, [](const QuestStepStatus& step) { return step.state == QuestStepState::kDone; }));
+    std::array<char, kStandingBytes> line{};
+    std::snprintf(line.data(), line.size(), Tr("Pour vous : %zu / %zu étapes achevées"), done,
+                  status.size());
+    return line.data();
+  }
+  const std::optional<std::size_t> rank = chain.RankOf(target.step->key);
+  if (!rank.has_value() || *rank >= status.size()) {
+    return {};
+  }
+  switch (status[*rank].state) {
+    case QuestStepState::kDone:
+      return Tr("Pour vous : achevée");
+    case QuestStepState::kInProgress:
+      return Tr("Pour vous : en cours");
+    case QuestStepState::kOpen:
+      return Tr("Pour vous : disponible");
+    case QuestStepState::kLocked:
+      break;
+  }
+  return Tr("Pour vous : pas encore disponible");
 }
 
 std::optional<QuestLinkKey> QuestStage::TakeShare() noexcept {

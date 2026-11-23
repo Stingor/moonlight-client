@@ -18,6 +18,7 @@
 #include "ro/ui/chat_link.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_palette.h"
+#include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
@@ -45,6 +46,7 @@ constexpr int kBugReportRank = 0;
 constexpr const char* kForgetAllId = "##quetes_tout_oublier";
 constexpr const char* kRewardMenuId = "##quetes_menu_recompense";
 constexpr const char* kPlaceMenuId = "##quetes_menu_lieu";
+constexpr const char* kRowMenuId = "##quetes_menu_ligne";
 // L'onglet qu'ImGui montrait à l'image d'avant, retenu dans le rangement de la
 // fenêtre.
 constexpr const char* kTabShownSlot = "##quetes_onglet_montre";
@@ -183,6 +185,46 @@ void DrawPlaceMenu(QuestWindowState& state, const QuestWindowView& view,
   }
 }
 
+// LE MENU D'UNE LIGNE, D'UNE AFFICHE OU D'UNE ÉTAPE : les gestes de son clic,
+// de son Maj+clic, de sa case et de son PNJ, réunis là où l'on les cherche.
+void DrawRowMenu(QuestWindowState& state, QuestWindowAction& action) {
+  QuestRowMenu& menu = state.row_menu;
+  if (std::exchange(menu.armed, false)) {
+    ImGui::OpenPopup(kRowMenuId);
+  }
+  if (!BeginSkinPopup(kRowMenuId)) {
+    return;
+  }
+  if (!menu.label.empty()) {
+    ImGui::TextDisabled(" %s ", menu.label.c_str());
+    ImGui::Separator();
+  }
+  const QuestShareAsk& target = menu.target;
+  if (ImGui::MenuItem(core::Tr("Ouvrir"))) {
+    if (target.entry_id == 0) {
+      state.selected = target.quest_id;
+      action.selected = target.quest_id;
+    } else {
+      state.selected_recommended = target.entry_id;
+      action.read_recommended = target.entry_id;
+      if (!target.step_key.empty()) {
+        state.chain_step_open = target.step_key;
+        state.scroll_to_chain_step = true;
+      }
+    }
+  }
+  if (ImGui::MenuItem(core::Tr("Lien dans le chat"))) {
+    action.share = target;
+  }
+  if (menu.trackable && ImGui::MenuItem(core::Tr("Suivre à l'écran"), nullptr, menu.tracked)) {
+    action.toggle_tracked = target.quest_id;
+  }
+  if (menu.place.has_value() && ImGui::MenuItem(core::Tr("Y aller"))) {
+    action.guide_to = menu.place;
+  }
+  EndSkinPopup();
+}
+
 void DrawBody(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
               const SkinArt& skin, QuestWindowAction& action) {
   action.open_settings = TitleBulletClicked();
@@ -208,6 +250,7 @@ void DrawBody(QuestWindowState& state, const QuestWindowView& view, const QuestA
   DrawForgetAll(requests, skin, action);
   DrawRewardMenu(state, view, action);
   DrawPlaceMenu(state, view, action);
+  DrawRowMenu(state, action);
 }
 
 }  // namespace

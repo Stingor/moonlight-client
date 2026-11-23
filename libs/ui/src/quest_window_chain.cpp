@@ -457,6 +457,13 @@ void DrawStation(QuestWindowState& state, std::uint32_t entry_id, const QuestCha
   } else if (pressed && !ImGui::GetIO().KeyShift) {
     state.chain_step_open = open ? std::string() : Owned(step.key);
   }
+  if (RowMenuAsked()) {
+    state.row_menu =
+        QuestRowMenu{.armed = true,
+                     .target = QuestShareAsk{.entry_id = entry_id, .step_key = Owned(step.key)},
+                     .label = Owned(step.title),
+                     .place = NpcPlace(step.npc)};
+  }
   // L'ÉTAPE DÉSIGNÉE MONTE PRÈS DU HAUT : sa fiche, dépliée dessous, reste en vue.
   if (open && state.scroll_to_chain_step) {
     ImGui::SetScrollFromPosY(ImGui::GetItemRectMin().y - ImGui::GetWindowPos().y,

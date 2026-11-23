@@ -325,6 +325,33 @@ struct QuestPlaceGesture {
   RichPlace place;
 };
 
+// CE QU'UN MAJ+CLIC A DÉSIGNÉ DANS LE JOURNAL : une quête, une affiche, ou
+// l'étape de son parcours. `app` en fait un lien dans le chat.
+struct QuestShareAsk {
+  // La quête ; zéro pour une affiche.
+  std::uint32_t quest_id = 0;
+  // L'affiche ; zéro pour une quête.
+  std::uint32_t entry_id = 0;
+  // L'étape de l'affiche ; vide : l'affiche entière.
+  std::string step_key;
+};
+
+// LE MENU DU CLIC DROIT d'une ligne de quête, d'une affiche ou d'une étape :
+// ouvrir, lier dans le chat, suivre, y aller.
+struct QuestRowMenu {
+  // Un clic droit l'a demandé ; il s'ouvre à l'image où la fenêtre le dessine.
+  bool armed = false;
+  // Ce qu'il désigne : ce qu'un Maj+clic aurait désigné.
+  QuestShareAsk target;
+  // La tête du menu : le titre.
+  std::string label;
+  // Le PNJ où guider ; rien : pas de « Y aller ».
+  std::optional<RichPlace> place;
+  // Une quête du journal : elle se suit à l'écran, et l'est ou non.
+  bool trackable = false;
+  bool tracked = false;
+};
+
 struct QuestWindowState {
   bool open = false;
   QuestTab tab = QuestTab::kActive;
@@ -360,6 +387,8 @@ struct QuestWindowState {
   ItemLinkMenu reward_menu;
   // Le menu d'un lieu de la description.
   QuestPlaceMenu place_menu;
+  // Le menu d'une ligne, d'une affiche ou d'une étape.
+  QuestRowMenu row_menu;
 };
 
 // LA MARQUE D'UNE ÉTAPE DE PARCOURS : « je l'ai déjà faite », posée ou ôtée.
@@ -367,17 +396,6 @@ struct QuestChainMark {
   std::uint32_t entry_id = 0;
   std::string step_key;
   bool marked = false;
-};
-
-// CE QU'UN MAJ+CLIC A DÉSIGNÉ DANS LE JOURNAL : une quête, une affiche, ou
-// l'étape de son parcours. `app` en fait un lien dans le chat.
-struct QuestShareAsk {
-  // La quête ; zéro pour une affiche.
-  std::uint32_t quest_id = 0;
-  // L'affiche ; zéro pour une quête.
-  std::uint32_t entry_id = 0;
-  // L'étape de l'affiche ; vide : l'affiche entière.
-  std::string step_key;
 };
 
 struct QuestWindowAction {

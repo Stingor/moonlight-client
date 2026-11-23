@@ -200,6 +200,19 @@ void FollowSmallButton(const char* label, const SkinArt& skin) {
 
 }  // namespace
 
+bool RowMenuAsked() {
+  return ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right);
+}
+
+std::optional<RichPlace> NpcPlace(const std::optional<QuestNpcView>& npc) {
+  if (!npc.has_value() || npc->map_name.empty()) {
+    return std::nullopt;
+  }
+  // Le PNJ, sans ouvrir la navigation : le journal reste devant.
+  return RichPlace{
+      .map = Owned(npc->map_name), .x = npc->cell_x, .y = npc->cell_y, .open_window = false};
+}
+
 void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
              QuestWindowAction& action) {
   if (!place.has_value()) {

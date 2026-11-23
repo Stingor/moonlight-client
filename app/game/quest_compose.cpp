@@ -321,23 +321,29 @@ const ro::ui::QuestChainView* QuestStage::ComposeChainOf(std::uint32_t entry_id)
   if (entry == nullptr || !entry->chain.has_value()) {
     return nullptr;
   }
-  chain_active_.clear();
+  const QuestChainFacts facts = ChainFacts(entry_id, chain_active_, chain_finished_);
+  return &ComposeQuestChain(*entry->chain, facts, chain_);
+}
+
+QuestChainFacts QuestStage::ChainFacts(std::uint32_t entry_id, std::vector<std::uint32_t>& active,
+                                       std::vector<std::uint32_t>& finished) const {
+  active.clear();
   for (const ro::sim::QuestRecord& quest : log_.quests()) {
-    chain_active_.push_back(quest.quest_id);
+    active.push_back(quest.quest_id);
   }
   // LES QUÊTES ACHEVÉES : celles que le serveur dit, et celles que ce client a
   // vues sortir du journal achevées — ou remplacées par l'étape suivante.
-  chain_finished_.clear();
+  finished.clear();
   const std::optional<ro::sim::QuestStanding>& standing = log_.standing();
   if (standing.has_value()) {
-    chain_finished_ = standing->finished_quests;
+    finished = standing->finished_quests;
   }
   const RememberedQuests* kept = memory_.Of(character_);
   if (kept != nullptr) {
     for (const QuestHistoryEntry& left : kept->history) {
       if (left.ending.has_value() && (left.ending->reason == ro::sim::QuestEndReason::kCompleted ||
                                       left.ending->reason == ro::sim::QuestEndReason::kReplaced)) {
-        chain_finished_.push_back(left.quest_id);
+        finished.push_back(left.quest_id);
       }
     }
   }
@@ -347,15 +353,14 @@ const ro::ui::QuestChainView* QuestStage::ComposeChainOf(std::uint32_t entry_id)
       marks = found->second;
     }
   }
-  const QuestChainFacts facts{
-      .active_quests = chain_active_,
-      .finished_quests = chain_finished_,
+  return QuestChainFacts{
+      .active_quests = active,
+      .finished_quests = finished,
       .marked_steps = marks,
       .variables = standing.has_value()
                        ? std::span<const std::pair<std::string, std::int32_t>>(standing->variables)
                        : std::span<const std::pair<std::string, std::int32_t>>(),
       .base_level = base_level_};
-  return &ComposeQuestChain(*entry->chain, facts, chain_);
 }
 
 void QuestStage::ComposeWindow(const QuestWindows& windows, std::int64_t now_unix_s) {

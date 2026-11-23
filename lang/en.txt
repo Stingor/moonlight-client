@@ -25200,3 +25200,27 @@ tr: The file keeps what you copied in plain text, whispers included. Unticking t
 
 fr: Recommandées
 tr: Recommended
+
+fr: Pour vous : %zu / %zu étapes achevées
+tr: For you: %zu / %zu steps completed
+
+fr: Pour vous : achevée
+tr: For you: completed
+
+fr: Pour vous : dans votre journal
+tr: For you: in your journal
+
+fr: Pour vous : disponible
+tr: For you: available
+
+fr: Pour vous : en cours
+tr: For you: in progress
+
+fr: Pour vous : pas dans votre journal
+tr: For you: not in your journal
+
+fr: Pour vous : pas encore disponible
+tr: For you: not available yet
+
+fr: Pour vous : suspendue
+tr: For you: suspended

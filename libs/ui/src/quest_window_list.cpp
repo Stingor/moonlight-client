@@ -442,6 +442,14 @@ void DrawRow(QuestWindowState& state, const QuestRowView& row, const QuestArt& a
   if (OfferChatLink(true)) {
     action.share = QuestShareAsk{.quest_id = row.quest_id};
   }
+  if (RowMenuAsked()) {
+    state.row_menu = QuestRowMenu{.armed = true,
+                                  .target = QuestShareAsk{.quest_id = row.quest_id},
+                                  .label = Owned(row.title),
+                                  .place = NpcPlace(row.npc),
+                                  .trackable = !row.waiting,
+                                  .tracked = row.tracked};
+  }
   if (state.scroll_to_selected && selected) {
     ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleCenterY);
   }
@@ -594,6 +602,11 @@ void DrawHistoryRow(QuestWindowState& state, const QuestHistoryView& entry, cons
   if (OfferChatLink(true)) {
     action.share = QuestShareAsk{.quest_id = entry.quest_id};
   }
+  if (RowMenuAsked()) {
+    state.row_menu = QuestRowMenu{.armed = true,
+                                  .target = QuestShareAsk{.quest_id = entry.quest_id},
+                                  .label = Owned(entry.title)};
+  }
   if (state.scroll_to_selected && selected) {
     ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleCenterY);
   }
@@ -651,6 +664,12 @@ void DrawRecommendedRow(QuestWindowState& state, const QuestRecommendedView& ent
   }
   if (OfferChatLink(true)) {
     action.share = QuestShareAsk{.entry_id = entry.entry_id};
+  }
+  if (RowMenuAsked()) {
+    state.row_menu = QuestRowMenu{.armed = true,
+                                  .target = QuestShareAsk{.entry_id = entry.entry_id},
+                                  .label = Owned(entry.title),
+                                  .place = NpcPlace(entry.npc)};
   }
   if (state.scroll_to_selected && selected) {
     ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleCenterY);

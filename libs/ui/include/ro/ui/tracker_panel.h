@@ -146,6 +146,9 @@ struct TrackerPanelAction {
   std::optional<TrackerTarget> guide;
   // Ne plus suivre cette entrée (menu de l'entrée).
   std::optional<TrackerTarget> untrack;
+  // Son lien dans le chat : Maj+clic sur son titre, ou son menu. Une quête
+  // seulement.
+  std::optional<TrackerTarget> share;
   std::optional<TrackerLook> look;
   // Le joueur l'a traîné ici.
   std::optional<TrackerPlace> moved;

@@ -10,6 +10,7 @@
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/chat_link_offer.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_widgets.h"
@@ -322,8 +323,15 @@ float DrawEntry(const Painter& paint, TrackerPanelState& state, TrackerKind kind
   title.append(kTitleClosing);
   const float line_height = paint.TextHeight(paint_kit::kTextLarge);
   const float title_width = paint.TextWidth(title, paint_kit::kTextLarge, true);
-  if (paint.Hit("##titre", kTitleLeft, top, title_width, line_height, paint_kit::kOnRelease)
-          .pressed) {
+  const bool title_pressed =
+      paint.Hit("##titre", kTitleLeft, top, title_width, line_height, paint_kit::kOnRelease)
+          .pressed;
+  // UNE QUÊTE SE LIE D'UN MAJ+CLIC sur son titre, qui ne la replie pas. ⚠ SANS
+  // L'INFOBULLE QUI ANNONCE LE GESTE : le panneau vit sur l'écran de jeu, où la
+  // souris passe sans cesse ; son menu le dit.
+  if (kind == TrackerKind::kQuest && ShiftClickedLastItem()) {
+    action.share = TrackerTarget{.kind = kind, .key = entry.key};
+  } else if (title_pressed && !ImGui::GetIO().KeyShift) {
     ToggleExpanded(state, kind, entry.key);
   }
   paint.TextOutlined(kTitleLeft, top, title, paint_kit::kTextLarge,
@@ -429,6 +437,9 @@ void DrawEntryMenuItems(const TrackerEntry* entry, TrackerTarget target,
   }
   if (entry->can_guide && ImGui::Selectable(core::Tr("Y aller"))) {
     action.guide = target;
+  }
+  if (target.kind == TrackerKind::kQuest && ImGui::Selectable(core::Tr("Lien dans le chat"))) {
+    action.share = target;
   }
   if (ImGui::Selectable(core::Tr("Ne plus suivre"))) {
     action.untrack = target;

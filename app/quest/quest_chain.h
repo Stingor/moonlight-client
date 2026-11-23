@@ -44,6 +44,10 @@ struct QuestChainStep {
   // étapes effacent les leurs en finissant. Vide : aucune.
   std::string variable;
   std::int32_t done_at = 0;
+  // LA VALEUR À PARTIR DE LAQUELLE ELLE EST COMMENCÉE. En dessous, la variable
+  // ne dit rien et l'étape se juge sur ses quêtes : un script peut la poser
+  // avant d'en vérifier les prérequis.
+  std::int32_t started_at = 1;
   // Les étapes qu'elle attend, par clé, et combien d'entre elles suffisent.
   // Zéro : toutes.
   std::vector<std::string> after;

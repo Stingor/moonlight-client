@@ -25200,3 +25200,27 @@ tr: El archivo guarda en claro lo que copiaste, susurros incluidos. Desmarcar es
 
 fr: Recommandées
 tr: Recomendadas
+
+fr: Pour vous : %zu / %zu étapes achevées
+tr: Para ti: %zu / %zu etapas completadas
+
+fr: Pour vous : achevée
+tr: Para ti: completada
+
+fr: Pour vous : dans votre journal
+tr: Para ti: en tu diario
+
+fr: Pour vous : disponible
+tr: Para ti: disponible
+
+fr: Pour vous : en cours
+tr: Para ti: en curso
+
+fr: Pour vous : pas dans votre journal
+tr: Para ti: no está en tu diario
+
+fr: Pour vous : pas encore disponible
+tr: Para ti: aún no disponible
+
+fr: Pour vous : suspendue
+tr: Para ti: suspendida

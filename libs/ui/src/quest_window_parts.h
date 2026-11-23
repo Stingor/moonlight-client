@@ -156,6 +156,13 @@ struct PaneRequests {
   bool forget_all_asked = false;
 };
 
+// UN CLIC DROIT VIENT DE TOMBER SUR LE DERNIER ÉLÉMENT : son menu est à armer
+// (`QuestWindowState::row_menu`).
+[[nodiscard]] bool RowMenuAsked();
+
+// LE LIEU D'UN PNJ, pour « Y aller » ; rien sans carte.
+[[nodiscard]] std::optional<RichPlace> NpcPlace(const std::optional<QuestNpcView>& npc);
+
 // LA COLONNE DE GAUCHE : filtres, groupes, lignes ou historique.
 void DrawListColumn(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
                     const SkinArt& skin, float height, QuestWindowAction& action,

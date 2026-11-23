@@ -110,6 +110,20 @@ TEST_CASE("parcours : une étape atteinte prouve celles qu'elle demande toutes",
   CHECK(status[0].proof == QuestStepProof::kInferred);
 }
 
+TEST_CASE("parcours : sous `started_at`, la variable ne dit rien", "[quest_chain]") {
+  QuestChain chain = SampleChain();
+  chain.steps[1].started_at = 2;
+  std::vector<std::pair<std::string, std::int32_t>> variables = {{"ep_a", 1}};
+  auto status = QuestChainStatus(chain, QuestChainFacts{.variables = variables});
+  // Posée trop tôt : l'étape n'est pas atteinte, et ne prouve donc pas le départ.
+  CHECK(status[1].state == QuestStepState::kLocked);
+  CHECK(status[0].state == QuestStepState::kOpen);
+  variables[0].second = 2;
+  status = QuestChainStatus(chain, QuestChainFacts{.variables = variables});
+  CHECK(status[1].state == QuestStepState::kInProgress);
+  CHECK(status[0].state == QuestStepState::kDone);
+}
+
 TEST_CASE("parcours : la déduction ne dément pas une variable qui dit « en cours »",
           "[quest_chain]") {
   // Le rapport, au journal, demande a seule : la déduction porterait sur elle.
