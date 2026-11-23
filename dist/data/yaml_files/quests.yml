@@ -19504,56 +19504,121 @@ quests:
   11087:
     title: Repairing the Tent
     summary: 20 Ordinary Branch & 20 Strong Vine
-    description: You have agreed to help Diego fix his tent by getting materials that he can use as a post and rope to tie it with.
+    description: You have agreed to help Diego fix his tent by getting materials that he can use as a post and rope to tie it with. (20 <ITEM>[Ordinary Branch]<INFO>6042</INFO></ITEM> & 20 <ITEM>[Strong Vine]<INFO>6041</INFO></ITEM>)
+    npc:
+      sprite: 4_M_RACHMAN1
+      map: mid_camp
+      x: 266
+      y: 263
   11088:
     title: Repairing the Tent
     description: Diego is holding the makeshift pole of his tent, struggling to keep it straight. You should assist him with branch and vine.
   11089:
     title: Repairing the Tent
     description: This pole seems to be holding it's weight. So you should help with the other post.
+    npc:
+      sprite: 1_ETC_01
+      map: mid_camp
+      x: 267
+      y: 258
   11090:
     title: Repairing the Tent
     description: All the broken poles are repaired! You should speak to Diego now.
+    npc:
+      sprite: 4_M_RACHMAN1
+      map: mid_camp
+      x: 266
+      y: 263
   11091:
     title: Delivering Supplies
     summary: Marian
-    description: Talk with Marian to receive the supplies from the mainland that Instructor Lugen has asked you to distribute.
+    description: Talk with <NAVI>Marian<INFO>mid_camp,222,283,2,101,0</INFO></NAVI> to receive the supplies from the mainland that <NAVI>Instructor Lugen<INFO>mid_camp,261,284,2,101,0</INFO></NAVI> has asked you to distribute.
+    npc:
+      sprite: 4_F_JOB_HUNTER
+      map: mid_camp
+      x: 222
+      y: 283
   11092:
     title: Delivering Supplies
     summary: Lugen
-    description: Marian has given you 3 Supply Boxes, go back to Lugen and find ou where you need to deliver them to.
+    description: <NAVI>Marian<INFO>mid_camp,222,283,2,101,0</INFO></NAVI> has given you 3 Supply Boxes, go back to <NAVI>Instructor Lugen<INFO>mid_camp,261,284,2,101,0</INFO></NAVI> and find ou where you need to deliver them to.
+    npc:
+      sprite: 4_M_YOUNGKNIGHT
+      map: mid_camp
+      x: 261
+      y: 284
   11093:
     title: Delivering Supplies
     summary: Deliver the first supply box to Jan
-    description: Lugen says to deliver the first box to Jan who is at the northwest end of the camp near the fence.
+    description: Lugen says to deliver the first box to <NAVI>Jan<INFO>mid_camp,160,298,2,101,0</INFO></NAVI> who is at the northwest end of the camp near the fence.
+    npc:
+      sprite: 4_LGTSCIENCE
+      map: mid_camp
+      x: 160
+      y: 298
   11094:
     title: Delivering Supplies
     summary: Lugen
-    description: You've delivered the first supply box to Jan. Go back to Instructor Lugen.
+    description: You've delivered the first supply box to <NAVI>Jan<INFO>mid_camp,160,298,2,101,0</INFO></NAVI>. Go back to <NAVI>Instructor Lugen<INFO>mid_camp,261,284,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 4_M_YOUNGKNIGHT
+      map: mid_camp
+      x: 261
+      y: 284
   11095:
     title: Delivering Supplies
     summary: Deliver the second supply box to Gerard
-    description: Deliver the second supply box to Gerard across the west bridge outside of the camp.
+    description: Deliver the second supply box to <NAVI>Gerard<INFO>mid_camp,30,168,2,101,0</INFO></NAVI> across the west bridge outside of the camp.
+    npc:
+      sprite: 4_DST_SOLDIER
+      map: mid_camp
+      x: 30
+      y: 168
   11096:
     title: Delivering Supplies
     summary: Lugen
-    description: You've delivered the second supply box to Gerard. Go back to Instructor Lugen.
+    description: You've delivered the second supply box to <NAVI>Gerard<INFO>mid_camp,30,168,2,101,0</INFO></NAVI>. Go back to <NAVI>Instructor Lugen<INFO>mid_camp,261,284,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 4_M_YOUNGKNIGHT
+      map: mid_camp
+      x: 261
+      y: 284
   11097:
     title: Delivering Supplies
     summary: Deliver the last supply box to Alberto
-    description: Deliver the last supply box to Alberto who is at the entrance to the eastern field.
+    description: Deliver the last supply box to <NAVI>Alberto<INFO>man_fild01,80,248,2,101,0</INFO></NAVI> who is at the entrance to the eastern field.
+    npc:
+      sprite: 4_M_RASWORD
+      map: man_fild01
+      x: 80
+      y: 248
   11098:
     title: Delivering Supplies
     summary: Lugen
-    description: You've delivered the last supply box to Alberto. Go back to Instructor Lugen.
+    description: You've delivered the last supply box to <NAVI>Alberto<INFO>man_fild01,80,248,2,101,0</INFO></NAVI>. Go back to <NAVI>Instructor Lugen<INFO>mid_camp,261,284,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 4_M_YOUNGKNIGHT
+      map: mid_camp
+      x: 261
+      y: 284
   11099:
     title: To My Friend…
     summary: Otto
-    description: Lugen asked you to deliver a letter to his friend Otto who is working on the barrier in the west.
+    description: <NAVI>Lugen<INFO>mid_camp,261,284,2,101,0</INFO></NAVI> asked you to deliver a letter to his friend <NAVI>Otto<INFO>mid_camp,123,290,2,101,0</INFO></NAVI> who is working on the barrier in the west.
+    npc:
+      sprite: 4_M_RUSMAN1
+      map: mid_camp
+      x: 123
+      y: 290
   11100:
     title: To My Friend…
     summary: Lugen
-    description: Otto asked you to bring his letter to Lugen and to tell him that he will be visiting him when he gets his next vacation.
+    description: <NAVI>Otto<INFO>mid_camp,123,290,2,101,0</INFO></NAVI> asked you to bring his letter to <NAVI>Lugen<INFO>mid_camp,261,284,2,101,0</INFO></NAVI> and to tell him that he will be visiting him when he gets his next vacation.
+    npc:
+      sprite: 4_M_YOUNGKNIGHT
+      map: mid_camp
+      x: 261
+      y: 284
   11101:
     title: Secret note of Bazett
     description: Help Bazett conduct studies of the fairies and giants by searching for signs of their existence.
