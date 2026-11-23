@@ -25152,3 +25152,33 @@ tr: Extracto
 
 fr: Numéro
 tr: Número
+
+fr: S'y rendre
+tr: Ir allí
+
+fr: Entrée : valider et recopier · Ctrl+Entrée : à la ligne · Échap : annuler
+tr: Intro: confirmar y volver a copiar · Ctrl+Intro: nueva línea · Esc: cancelar
+
+fr: Guider la navigation jusqu'à
+tr: Guiar la navegación hasta
+
+fr: Staff : @warp vers
+tr: Staff: @warp a
+
+fr: La fiche de
+tr: La ficha de
+
+fr: Staff : @monster, un exemplaire de
+tr: Staff: @monster, un ejemplar de
+
+fr: Voir la fiche
+tr: Ver la ficha
+
+fr: Invoquer
+tr: Invocar
+
+fr: Obtenir
+tr: Obtener
+
+fr: Staff : @item, un exemplaire de
+tr: Staff: @item, un ejemplar de

@@ -290,6 +290,7 @@ add_library(moonclient_chatlinks STATIC
     chat/chat_mvp_link.cpp
     chat/chat_navi_search_link.cpp
     chat/chat_place_link.cpp
+    chat/copied_place.cpp
     chat/chat_recipe_link.cpp
     chat/chat_setting_link.cpp
     chat/chat_outfit_link.cpp

@@ -3,8 +3,11 @@
 
 #include "ro/ui/clipboard_window.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
+#include <string>
+#include <string_view>
 
 #include <imgui.h>
 
@@ -66,6 +69,7 @@ TEST_CASE("Presse-papiers : le genre se lit au contenu", "[ui][clipboard]") {
   CHECK(ro::ui::ClassifyClip("<ITEML>000001rM&01</ITEML>") == ClipKind::kItem);
   CHECK(ro::ui::ClassifyClip("<NAVI>Kafra<INFO>prontera,150,150,0,000,0</INFO></NAVI>") ==
         ClipKind::kPlace);
+  CHECK(ro::ui::ClassifyClip("<MOBL>20627:0:Senior Special Alnoldi</MOBL>") == ClipKind::kMonster);
 }
 
 TEST_CASE("Presse-papiers : l'aperçu montre ce qu'on lit", "[ui][clipboard]") {
@@ -73,6 +77,9 @@ TEST_CASE("Presse-papiers : l'aperçu montre ce qu'on lit", "[ui][clipboard]") {
   CHECK(ro::ui::ClipPreview("  un   deux\ttrois  ") == "un deux trois");
   CHECK(ro::ui::ClipPreview("\n\npremière\nseconde") == "première");
   CHECK(ro::ui::ClipPreview("a < b > c") == "a < b > c");
+  CHECK(ro::ui::ClipPreview("<MOBL>20627:0:Senior Special Alnoldi</MOBL>") ==
+        "Senior Special Alnoldi");
+  CHECK(ro::ui::ClipPreview("vu <MOBL>1038:2:Osiris</MOBL> ici") == "vu Osiris ici");
 }
 
 TEST_CASE("Presse-papiers : l'âge se dit court", "[ui][clipboard]") {
@@ -109,6 +116,21 @@ TEST_CASE("Presse-papiers : éteint et vide se dessinent sans rien demander", "[
   CHECK(probe.Frame().verb == ClipVerb::kNothing);
 }
 
+TEST_CASE("Presse-papiers : un lieu porte ses liens sans rien demander seul", "[ui][clipboard]") {
+  ClipboardProbe probe;
+  probe.rows[0] = ClipEntryView{.serial = 9,
+                                .kind = ClipKind::kPlace,
+                                .text = "<NAVI>Marian<INFO>prontera,150,180</INFO></NAVI>",
+                                .detail = "prontera 150,180",
+                                .reachable = true};
+  for (const bool staff : {false, true}) {
+    probe.view.staff_tools = staff;
+    for (int frame = 0; frame < 3; ++frame) {
+      CHECK(probe.Frame().verb == ClipVerb::kNothing);
+    }
+  }
+}
+
 TEST_CASE("Presse-papiers : la touche 2 recopie la deuxième ligne", "[ui][clipboard]") {
   ClipboardProbe probe;
   static_cast<void>(probe.Frame());
@@ -118,4 +140,64 @@ TEST_CASE("Presse-papiers : la touche 2 recopie la deuxième ligne", "[ui][clipb
   const ro::ui::ClipboardWindowAsk ask = probe.Frame();
   CHECK(ask.verb == ClipVerb::kCopy);
   CHECK(ask.serial == 5);
+}
+
+namespace {
+
+// Le brouillon ouvert sur la ligne « Poring », comme F2 ou le menu l'ouvrent.
+void OpenDraft(ClipboardProbe& probe) {
+  probe.state.editing_serial = 7;
+  probe.state.draft = {};
+  std::ranges::copy(std::string_view("Poring"), probe.state.draft.begin());
+  probe.state.draft_focus = true;
+  probe.state.draft_cursor_pending = true;
+}
+
+}  // namespace
+
+TEST_CASE("Presse-papiers : Entrée renvoie la ligne modifiée", "[ui][clipboard]") {
+  ClipboardProbe probe;
+  static_cast<void>(probe.Frame());
+  OpenDraft(probe);
+  // Le focus demandé ne s'active qu'à l'image suivante : deux images avant de taper.
+  static_cast<void>(probe.Frame());
+  static_cast<void>(probe.Frame());
+  ImGui::SetCurrentContext(probe.ui.handle());
+  ImGui::GetIO().AddInputCharactersUTF8("!");
+  static_cast<void>(probe.Frame());
+  ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, true);
+  const ro::ui::ClipboardWindowAsk ask = probe.Frame();
+  CHECK(ask.verb == ClipVerb::kRewrite);
+  CHECK(ask.serial == 7);
+  CHECK(ask.text == "Poring!");
+  CHECK(probe.state.editing_serial == 0);
+}
+
+TEST_CASE("Presse-papiers : Échap annule sans fermer la fenêtre", "[ui][clipboard]") {
+  ClipboardProbe probe;
+  static_cast<void>(probe.Frame());
+  OpenDraft(probe);
+  static_cast<void>(probe.Frame());
+  static_cast<void>(probe.Frame());
+  ImGui::SetCurrentContext(probe.ui.handle());
+  ImGui::GetIO().AddKeyEvent(ImGuiKey_Escape, true);
+  CHECK(probe.Frame().verb == ClipVerb::kNothing);
+  CHECK(probe.state.editing_serial == 0);
+  CHECK(probe.state.escape_taken);
+  CHECK(probe.state.open);
+}
+
+TEST_CASE("Presse-papiers : une ligne oubliée emporte son brouillon", "[ui][clipboard]") {
+  ClipboardProbe probe;
+  OpenDraft(probe);
+  probe.state.editing_serial = 99;
+  static_cast<void>(probe.Frame());
+  CHECK(probe.state.editing_serial == 0);
+}
+
+TEST_CASE("Presse-papiers : une image ou un texte trop long ne se modifie pas", "[ui][clipboard]") {
+  CHECK(ro::ui::ClipEditable(ClipEntryView{.text = "Poring"}));
+  CHECK_FALSE(ro::ui::ClipEditable(ClipEntryView{.kind = ClipKind::kPicture}));
+  const std::string long_text(ro::ui::kClipboardDraftSize, 'a');
+  CHECK_FALSE(ro::ui::ClipEditable(ClipEntryView{.text = long_text}));
 }

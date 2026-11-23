@@ -172,6 +172,34 @@ void ClipboardHistory::TogglePin(std::uint32_t serial) {
   }
 }
 
+void ClipboardHistory::Rewrite(std::uint32_t serial, std::string_view text) {
+  auto found = std::ranges::find(entries_, serial, &ClipboardEntry::serial);
+  if (text.empty() || found == entries_.end() || found->text.empty() || found->text == text) {
+    return;
+  }
+  bool pinned = found->pinned;
+  const auto twin = std::ranges::find_if(entries_, [&](const ClipboardEntry& entry) {
+    return entry.serial != serial && !entry.text.empty() && entry.text == text;
+  });
+  if (twin != entries_.end()) {
+    pinned = pinned || twin->pinned;
+    if (current_serial_ == twin->serial) {
+      current_serial_ = 0;
+    }
+    entries_.erase(twin);
+    found = std::ranges::find(entries_, serial, &ClipboardEntry::serial);
+  }
+  found->text = std::string(text);
+  found->kind = ro::ui::ClassifyClip(text);
+  found->repeats = 1;
+  found->pinned = pinned;
+  // Le presse-papiers porte encore l'ancien texte : la ligne n'est plus en cours.
+  if (current_serial_ == serial) {
+    current_serial_ = 0;
+  }
+  ++revision_;
+}
+
 void ClipboardHistory::Forget(std::uint32_t serial) {
   const auto removed =
       std::erase_if(entries_, [&](const ClipboardEntry& entry) { return entry.serial == serial; });

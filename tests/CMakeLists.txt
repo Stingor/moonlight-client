@@ -1230,6 +1230,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/chat_mvp_link_test.cpp
         app/chat_navi_search_link_test.cpp
         app/chat_place_link_test.cpp
+        app/copied_place_test.cpp
         app/chat_search_gestures_test.cpp
         app/chat_recipe_link_test.cpp
         app/chat_setting_link_test.cpp

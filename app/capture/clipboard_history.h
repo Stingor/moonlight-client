@@ -84,6 +84,13 @@ class ClipboardHistory {
   // Remonte une copie en tête : elle redevient ce que porte le presse-papiers.
   void Promote(std::uint32_t serial, std::uint64_t now_ms);
   void TogglePin(std::uint32_t serial);
+  // LE TEXTE D'UNE LIGNE, REMPLACÉ À SA PLACE : elle garde son rang, son
+  // épingle, et se reclasse à son nouveau contenu. Sans effet sur une image ou
+  // pour un texte vide.
+  //
+  // ⚠ UNE AUTRE LIGNE QUI PORTAIT DÉJÀ CE TEXTE SE FOND DANS CELLE-CI, épingle
+  // comprise : deux lignes identiques, c'est ce que la remontée évite partout.
+  void Rewrite(std::uint32_t serial, std::string_view text);
   void Forget(std::uint32_t serial);
   // Tout, sauf les épingles.
   void ForgetUnpinned();

@@ -1,7 +1,10 @@
 #include "capture/clipboard_desk.h"
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <SDL3/SDL_clipboard.h>
 #include <SDL3/SDL_stdinc.h>
@@ -9,11 +12,28 @@
 #include <imgui.h>
 
 #include "ro/core/log.h"
+#include "ro/vfs/item_name.h"
 
 #include "capture/capture_clipboard.h"
+#include "chat/copied_place.h"
 
 namespace moonclient {
 namespace {
+
+// LE NOM D'UN ITEM DONT LA BALISE NE PORTE QUE DES CODES, composé comme le fil
+// le compose : raffinement, cartes et options compris. Sans tables, son
+// identifiant.
+[[nodiscard]] std::string ClipboardItemName(const ro::vfs::ItemLink& item,
+                                            const ClipboardLinkContext& context) {
+  if (context.items != nullptr && context.item_words != nullptr) {
+    std::string name = ro::vfs::ItemNameText(ro::vfs::ComposeItemName(
+        ro::vfs::ItemLinkNameFacts(item), *context.items, *context.item_words));
+    if (!name.empty()) {
+      return name;
+    }
+  }
+  return "#" + std::to_string(item.item_id);
+}
 
 // Deux regards par seconde sur le presse-papiers du système, fenêtre ouverte :
 // assez pour qu'une copie faite ailleurs éteigne la ligne « en cours » avant
@@ -43,7 +63,7 @@ void ClipboardDesk::Tap(ImGuiContext* context, const char* text) {
   if (desk->forward_ != nullptr) {
     desk->forward_(context, text);
   }
-  if (text != nullptr) {
+  if (text != nullptr && !desk->quiet_) {
     desk->history_.NoteText(text, SDL_GetTicks());
   }
 }
@@ -80,18 +100,35 @@ void ClipboardDesk::StopListening() noexcept {
   listened_ = nullptr;
 }
 
-std::optional<bool> ClipboardDesk::Advance(ClipboardRound& round, bool recording,
-                                           ro::ui::ChatInputState* chat_input) {
+ClipboardDeskAsk ClipboardDesk::Advance(ClipboardRound& round, bool recording,
+                                        ro::ui::ChatInputState* chat_input,
+                                        const ClipboardLinkContext& context) {
   const std::uint64_t now_ms = SDL_GetTicks();
   history_.SetRecording(recording);
   Listen();
 
-  std::optional<bool> wanted;
+  ClipboardDeskAsk wanted;
   const ro::ui::ClipboardWindowAsk ask = std::exchange(round.ask, {});
   if (ask.verb == ro::ui::ClipVerb::kStartRecording) {
-    wanted = true;
+    wanted.recording = true;
   } else if (ask.verb == ro::ui::ClipVerb::kStopRecording) {
-    wanted = false;
+    wanted.recording = false;
+  } else if (ask.verb == ro::ui::ClipVerb::kDescribe ||
+             ask.verb == ro::ui::ClipVerb::kStaffSummon) {
+    if (const ClipboardEntry* entry = history_.Find(ask.serial); entry != nullptr) {
+      if (entry->kind == ro::ui::ClipKind::kItem) {
+        wanted.item = ReadCopiedItem(entry->text);
+      } else {
+        wanted.monster = ReadCopiedMonster(entry->text);
+      }
+      wanted.summon = ask.verb == ro::ui::ClipVerb::kStaffSummon;
+    }
+  } else if (ask.verb == ro::ui::ClipVerb::kGoTo || ask.verb == ro::ui::ClipVerb::kStaffWarp) {
+    // ⚠ RELU DANS LA COPIE, pas dans la vue : la ligne a pu changer de rang.
+    if (const ClipboardEntry* entry = history_.Find(ask.serial); entry != nullptr) {
+      wanted.place = ReadCopiedPlace(entry->text);
+      wanted.warp = ask.verb == ro::ui::ClipVerb::kStaffWarp;
+    }
   } else {
     Play(ask, chat_input, now_ms);
   }
@@ -110,11 +147,56 @@ std::optional<bool> ClipboardDesk::Advance(ClipboardRound& round, bool recording
       row.thumbnail_height_px = static_cast<float>(entry->thumbnail.height);
     }
   }
+  MarkLinks(context);
   round.view = ro::ui::ClipboardWindowView{.recording = history_.recording(),
                                            .entries = rows_,
                                            .capacity = kClipboardHistoryCapacity,
-                                           .chat_available = chat_input != nullptr};
+                                           .chat_available = chat_input != nullptr,
+                                           .staff_tools = context.staff_tools};
   return wanted;
+}
+
+void ClipboardDesk::MarkLinks(const ClipboardLinkContext& context) {
+  // ⚠ TOUS LES LIBELLÉS D'ABORD, LES VUES ENSUITE : un vecteur qui grandit
+  // déplace ses chaînes, et une vue prise avant pointerait dans le vide.
+  link_labels_.clear();
+  std::vector<std::size_t> linked_rows;
+  // Les lignes dont le nom composé remplace l'aperçu, par rang dans les libellés.
+  std::vector<std::size_t> named_rows;
+  for (std::size_t rank = 0; rank < rows_.size(); ++rank) {
+    ro::ui::ClipEntryView& row = rows_[rank];
+    if (row.kind == ro::ui::ClipKind::kPlace) {
+      if (const std::optional<ro::ui::RichPlace> place = ReadCopiedPlace(row.text)) {
+        row.reachable = true;
+        link_labels_.push_back(CopiedPlaceLabel(*place));
+        linked_rows.push_back(rank);
+      }
+    } else if (row.kind == ro::ui::ClipKind::kItem) {
+      if (const std::optional<ro::vfs::ItemLink> item = ReadCopiedItem(row.text)) {
+        row.describable = true;
+        const std::string_view written = CopiedItemShownName(row.text);
+        if (!written.empty()) {
+          link_labels_.emplace_back(written);
+        } else {
+          link_labels_.push_back(ClipboardItemName(*item, context));
+          named_rows.push_back(link_labels_.size() - 1);
+        }
+        linked_rows.push_back(rank);
+      }
+    } else if (row.kind == ro::ui::ClipKind::kMonster) {
+      if (const std::optional<MonsterLink> monster = ReadCopiedMonster(row.text)) {
+        row.describable = true;
+        link_labels_.push_back(MonsterLinkName(*monster));
+        linked_rows.push_back(rank);
+      }
+    }
+  }
+  for (std::size_t label = 0; label < linked_rows.size(); ++label) {
+    rows_[linked_rows[label]].detail = link_labels_[label];
+  }
+  for (const std::size_t label : named_rows) {
+    rows_[linked_rows[label]].shown = link_labels_[label];
+  }
 }
 
 void ClipboardDesk::Play(const ro::ui::ClipboardWindowAsk& ask, ro::ui::ChatInputState* chat_input,
@@ -136,6 +218,20 @@ void ClipboardDesk::Play(const ro::ui::ClipboardWindowAsk& ask, ro::ui::ChatInpu
         chat_input->wants_focus = true;
       }
       return;
+    case ro::ui::ClipVerb::kRewrite:
+      // CORRIGÉE, ELLE REPART : la ligne prend le texte, puis le presse-papiers,
+      // et remonte en tête.
+      history_.Rewrite(ask.serial, ask.text);
+      if (const ClipboardEntry* rewritten = history_.Find(ask.serial);
+          rewritten != nullptr && rewritten->text == ask.text) {
+        // ⚠ SANS L'ÉCOUTE, PUIS REMONTÉE : notée, la copie compterait une
+        // répétition de la ligne de tête qu'elle est déjà.
+        quiet_ = true;
+        CopyTextToClipboard(rewritten->text);
+        quiet_ = false;
+        history_.Promote(ask.serial, now_ms);
+      }
+      return;
     case ro::ui::ClipVerb::kTogglePin:
       history_.TogglePin(ask.serial);
       return;
@@ -148,6 +244,10 @@ void ClipboardDesk::Play(const ro::ui::ClipboardWindowAsk& ask, ro::ui::ChatInpu
     case ro::ui::ClipVerb::kNothing:
     case ro::ui::ClipVerb::kStartRecording:
     case ro::ui::ClipVerb::kStopRecording:
+    case ro::ui::ClipVerb::kGoTo:
+    case ro::ui::ClipVerb::kStaffWarp:
+    case ro::ui::ClipVerb::kDescribe:
+    case ro::ui::ClipVerb::kStaffSummon:
       return;
   }
 }

@@ -15,8 +15,10 @@
 
 namespace moonclient {
 
-void AdvanceClipboard(ClipboardDesk& desk, const ClipboardReporters& reporters, UiWindows& windows,
-                      GameSettings& settings, const OptionTargets& to, std::uint32_t now_ms) {
+ClipboardDeskAsk AdvanceClipboard(ClipboardDesk& desk, const ClipboardReporters& reporters,
+                                  UiWindows& windows, GameSettings& settings,
+                                  const OptionTargets& to, const ClipboardLinkContext& context,
+                                  std::uint32_t now_ms) {
   ClipboardHistory* history = &desk.history();
   if (reporters.recorder != nullptr) {
     reporters.recorder->ReportCopiesTo(history);
@@ -25,12 +27,13 @@ void AdvanceClipboard(ClipboardDesk& desk, const ClipboardReporters& reporters, 
     reporters.doll_gif->ReportCopiesTo(history);
   }
   const bool recording = settings.options().pages().clipboard->recording();
-  const std::optional<bool> wanted =
-      desk.Advance(*windows.clipboard, recording, &windows.chat->main.input);
-  if (wanted.has_value() && *wanted != recording) {
-    settings.ApplyOptionsAside(ClipboardOptions::RecordingAsked(*wanted), windows.options, to,
-                               now_ms);
+  ClipboardDeskAsk wanted =
+      desk.Advance(*windows.clipboard, recording, &windows.chat->main.input, context);
+  if (wanted.recording.has_value() && *wanted.recording != recording) {
+    settings.ApplyOptionsAside(ClipboardOptions::RecordingAsked(*wanted.recording), windows.options,
+                               to, now_ms);
   }
+  return wanted;
 }
 
 }  // namespace moonclient

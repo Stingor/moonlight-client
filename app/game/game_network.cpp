@@ -11,6 +11,7 @@
 // temps, et c'est ici qu'on les balaie — une fois le drain fini.
 
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -35,7 +36,10 @@
 #include "ro/sim/server_clock.h"
 #include "ro/sim/world.h"
 #include "ro/ui/link_notice.h"
+#include "ro/ui/staff_item_grant.h"
 
+#include "character/staff_view.h"
+#include "chat/copied_place.h"
 #include "game/achievement_stage.h"
 #include "game/bug_report_context.h"
 #include "game/cash_shop_stage.h"
@@ -48,6 +52,7 @@
 #include "game/gm_outfit_announcer.h"
 #include "game/handshake_pump.h"
 #include "game/interface_sound.h"
+#include "game/item_gesture.h"
 #include "game/item_use_cue.h"
 #include "game/level_up_cue.h"
 #include "game/mail_stage.h"
@@ -506,9 +511,40 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
   // L'Atlas des recettes, avec les autres fenêtres qui notent un survol.
   AdvanceCraftAtlas(now_ms);
   // L'HISTORIQUE DU PRESSE-PAPIERS, après les fenêtres qui copient.
-  AdvanceClipboard(*pieces_.clipboard,
-                   ClipboardReporters{.recorder = &recorder_, .doll_gif = &*pieces_.doll_gif},
-                   windows_, *settings_, OptionsTargets(), now_ms);
+  // Un lieu, un monstre ou un item de l'historique se suit comme un lien du fil : le
+  // guidage, la fiche, ou une commande du staff, dont le droit se relit au geste.
+  const ClipboardDeskAsk clip = AdvanceClipboard(
+      *pieces_.clipboard,
+      ClipboardReporters{.recorder = &recorder_, .doll_gif = &*pieces_.doll_gif}, windows_,
+      *settings_, OptionsTargets(),
+      ClipboardLinkContext{
+          .staff_tools = Rights().staff_tools,
+          .items = pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().items : nullptr,
+          .item_words = &*pieces_.item_words},
+      now_ms);
+  if (clip.place.has_value() && clip.warp) {
+    SendStaffWarp(WarpPlaceOf(*clip.place), Rights(), link_, world_);
+  } else if (clip.place.has_value()) {
+    FollowPlaceLink(*clip.place, now_ms);
+  }
+  if (clip.monster.has_value() && clip.summon) {
+    SendStaffMonster(std::to_string(clip.monster->monster_id), 1, Rights(), link_, world_);
+  } else if (clip.monster.has_value()) {
+    FollowMonsterGesture(ro::ui::ChatLinkGesture::kDescribe, *clip.monster, /*by_view=*/false,
+                         now_ms);
+  }
+  if (clip.item.has_value() && clip.summon) {
+    const ro::ui::StaffItemGrant grant{.item_id = clip.item->item_id, .amount = 1};
+    SendStaffItems(std::span(&grant, 1), Rights(), link_, world_);
+  } else if (clip.item.has_value()) {
+    // La balise entière voyage, comme pour un item du fil : la fiche montre ce
+    // qu'elle porte, raffinement et cartes compris.
+    FollowItemGesture(ro::ui::ChatLinkGesture::kDescribe,
+                      ItemGestureTarget{.item_id = clip.item->item_id,
+                                        .from_holder = ro::ui::ItemHolder::kChatLink,
+                                        .link = *clip.item},
+                      now_ms);
+  }
   AdvanceNavigation(now_ms);
   // La boutique de vote : ce que sa fenêtre a rendu, et la vue qu'elle dessinera.
   pieces_.cash_shop->Advance(windows_.cash_shop->state,

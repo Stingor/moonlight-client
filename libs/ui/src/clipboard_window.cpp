@@ -41,6 +41,8 @@ constexpr std::size_t kTooltipMostBytes = 600;
 constexpr float kTooltipWidthPixels = 360.0F;
 // L'aperçu d'une ligne, en octets, avant les points de suspension.
 constexpr std::size_t kPreviewMostBytes = 160;
+// Au-delà, le brouillon défile au lieu de grandir.
+constexpr std::size_t kEditorMostRows = 6;
 
 // ── LES ÂGES ────────────────────────────────────────────────────────────────
 constexpr std::uint32_t kSecondsPerMinute = 60;
@@ -54,6 +56,10 @@ constexpr std::string_view kWebScheme = "http://";
 constexpr std::string_view kWebTag = "<URL>";
 constexpr std::array<std::string_view, 2> kItemTags = {"<ITEM>", "<ITEML>"};
 constexpr std::array<std::string_view, 2> kPlaceTags = {"<NAVI>", "<NAVIL>"};
+constexpr std::string_view kMonsterOpen = "<MOBL>";
+constexpr std::string_view kMonsterClose = "</MOBL>";
+// Les champs d'un `<MOBL>` avant le nom : l'identifiant, puis le rang.
+constexpr std::size_t kMonsterFieldsBeforeName = 2;
 constexpr std::string_view kPayloadOpen = "<INFO>";
 constexpr std::string_view kPayloadClose = "</INFO>";
 constexpr std::size_t kTripleCount = 3;
@@ -143,6 +149,8 @@ struct KindBadge {
       return {.label = core::Tr("Item"), .ink = look.good_text};
     case ClipKind::kPlace:
       return {.label = core::Tr("Lieu"), .ink = look.warn_text};
+    case ClipKind::kMonster:
+      return {.label = core::Tr("Monstre"), .ink = look.bad_text};
     case ClipKind::kAnimation:
       return {.label = core::Tr("GIF"), .ink = look.bad_text};
     case ClipKind::kPicture:
@@ -157,7 +165,8 @@ struct KindBadge {
 [[nodiscard]] float WidestBadge() {
   constexpr std::array kKinds = {ClipKind::kText,   ClipKind::kLines,      ClipKind::kNumber,
                                  ClipKind::kTriple, ClipKind::kWebAddress, ClipKind::kItem,
-                                 ClipKind::kPlace,  ClipKind::kAnimation,  ClipKind::kPicture};
+                                 ClipKind::kPlace,  ClipKind::kMonster,    ClipKind::kAnimation,
+                                 ClipKind::kPicture};
   float widest = 0.0F;
   for (const ClipKind kind : kKinds) {
     widest = std::max(widest, ImGui::CalcTextSize(BadgeOf(kind).label).x);
@@ -225,8 +234,20 @@ void DrawEntryTooltip(const ClipEntryView& entry) {
 }
 
 // Le menu du clic droit sur une ligne.
+// La modification d'une ligne commence : le brouillon reprend son texte.
+void BeginEdit(const ClipEntryView& entry, ClipboardWindowState& state) {
+  if (!ClipEditable(entry)) {
+    return;
+  }
+  state.editing_serial = entry.serial;
+  state.draft = {};
+  std::ranges::copy(entry.text, state.draft.begin());
+  state.draft_focus = true;
+  state.draft_cursor_pending = true;
+}
+
 void DrawEntryMenu(const ClipEntryView& entry, const ClipboardWindowView& view,
-                   ClipboardWindowAsk& ask) {
+                   ClipboardWindowState& state, ClipboardWindowAsk& ask) {
   if (!BeginSkinPopupContextItem()) {
     return;
   }
@@ -238,6 +259,30 @@ void DrawEntryMenu(const ClipEntryView& entry, const ClipboardWindowView& view,
   if (ImGui::MenuItem(core::Tr("Coller dans la conversation"), nullptr, false, pastable)) {
     choose(ClipVerb::kPasteInChat);
   }
+  if (ImGui::MenuItem(core::Tr("Modifier"), "F2", false, ClipEditable(entry))) {
+    BeginEdit(entry, state);
+  }
+  if (entry.reachable) {
+    ImGui::Separator();
+    if (ImGui::MenuItem(core::Tr("S'y rendre"))) {
+      choose(ClipVerb::kGoTo);
+    }
+    if (view.staff_tools && ImGui::MenuItem(core::Tr("S'y téléporter"))) {
+      choose(ClipVerb::kStaffWarp);
+    }
+    ImGui::Separator();
+  }
+  if (entry.describable) {
+    ImGui::Separator();
+    if (ImGui::MenuItem(core::Tr("Voir la fiche"))) {
+      choose(ClipVerb::kDescribe);
+    }
+    const char* summon = entry.kind == ClipKind::kItem ? core::Tr("Obtenir") : core::Tr("Invoquer");
+    if (view.staff_tools && ImGui::MenuItem(summon)) {
+      choose(ClipVerb::kStaffSummon);
+    }
+    ImGui::Separator();
+  }
   if (ImGui::MenuItem(entry.pinned ? core::Tr("Détacher") : core::Tr("Épingler"))) {
     choose(ClipVerb::kTogglePin);
   }
@@ -248,10 +293,79 @@ void DrawEntryMenu(const ClipEntryView& entry, const ClipboardWindowView& view,
   EndSkinPopup();
 }
 
+// UN LIEN DANS LA LIGNE, sur la même ligne que la copie qu'il prolonge : son
+// texte, souligné au survol. Rend vrai au clic ; `hovered` dit le survol.
+//
+// ⚠ PAR `SameLine` ET NON PAR UN CURSEUR DÉPLACÉ : la ligne suivante reste où
+// la copie l'a mise, et la fenêtre ne s'allonge pas d'un pixel.
+[[nodiscard]] bool InlineLink(const char* label, float left_x, float line, ImU32 ink,
+                              bool& hovered) {
+  const ImVec2 size = ImGui::CalcTextSize(label);
+  ImGui::SameLine(left_x - ImGui::GetWindowPos().x + ImGui::GetScrollX(), 0.0F);
+  const bool pressed = ImGui::InvisibleButton(label, ImVec2(size.x, line));
+  const ImVec2 at = ImGui::GetItemRectMin();
+  ImDrawList& into = *ImGui::GetWindowDrawList();
+  into.AddText(at, ink, label);
+  hovered = ImGui::IsItemHovered();
+  if (hovered) {
+    const float underline_y = at.y + line - 1.0F;
+    into.AddLine(ImVec2(at.x, underline_y), ImVec2(at.x + size.x, underline_y), ink);
+    ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+  }
+  return pressed;
+}
+
+// LES DEUX LIENS D'UNE LIGNE, collés à gauche de l'âge : celui de tous, puis
+// celui du staff. Rend où l'aperçu doit s'arrêter.
+struct RowLinks {
+  const char* everyone = nullptr;
+  ClipVerb everyone_verb = ClipVerb::kNothing;
+  const char* everyone_hint = nullptr;
+  const char* staff = nullptr;
+  ClipVerb staff_verb = ClipVerb::kNothing;
+  const char* staff_hint = nullptr;
+};
+
+[[nodiscard]] float DrawRowLinks(const ClipEntryView& entry, const ClipboardWindowView& view,
+                                 const RowLinks& links, float right, float line,
+                                 ClipboardWindowAsk& ask) {
+  const ImGuiStyle& style = ImGui::GetStyle();
+  const float everyone_width = ImGui::CalcTextSize(links.everyone).x;
+  const float staff_width =
+      view.staff_tools ? ImGui::CalcTextSize(links.staff).x + style.ItemSpacing.x : 0.0F;
+  const float left = right - everyone_width - staff_width;
+  bool hovered = false;
+  if (InlineLink(links.everyone, left, line, PaintingLook().link, hovered)) {
+    ask = {.verb = links.everyone_verb, .serial = entry.serial};
+  }
+  if (hovered) {
+    SkinTooltipFormat("%s", links.everyone_hint);
+  }
+  if (view.staff_tools) {
+    if (InlineLink(links.staff, left + everyone_width + style.ItemSpacing.x, line,
+                   PaintingLook().warn_text, hovered)) {
+      ask = {.verb = links.staff_verb, .serial = entry.serial};
+    }
+    if (hovered) {
+      SkinTooltipFormat("%s", links.staff_hint);
+    }
+  }
+  return left - style.ItemInnerSpacing.x;
+}
+
+// CE QUE LES LIENS D'UNE LIGNE DISENT AU SURVOL : le geste, et sur quoi.
+[[nodiscard]] std::string LinkHint(const char* gesture, std::string_view detail) {
+  std::string hint(gesture);
+  hint += ' ';
+  hint += detail;
+  return hint;
+}
+
 // UNE LIGNE : le numéro qui la reprend au clavier, la pastille, l'aperçu,
 // l'âge collé à droite.
 void DrawEntry(const ClipEntryView& entry, std::size_t shown_rank, float badge_width,
-               const ClipboardWindowView& view, ClipboardWindowAsk& ask) {
+               const ClipboardWindowView& view, ClipboardWindowState& state,
+               ClipboardWindowAsk& ask) {
   ImGui::PushID(static_cast<int>(entry.serial));
   const float line = ImGui::GetTextLineHeight();
   const ImVec2 origin = ImGui::GetCursorScreenPos();
@@ -264,7 +378,7 @@ void DrawEntry(const ClipEntryView& entry, std::size_t shown_rank, float badge_w
                         ImVec2(0.0F, line));
   const bool hovered = ImGui::IsItemHovered();
   const bool double_clicked = hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
-  DrawEntryMenu(entry, view, ask);
+  DrawEntryMenu(entry, view, state, ask);
 
   ImDrawList& into = *ImGui::GetWindowDrawList();
   const ImGuiStyle& style = ImGui::GetStyle();
@@ -294,10 +408,40 @@ void DrawEntry(const ClipEntryView& entry, std::size_t shown_rank, float badge_w
   const float right = origin.x + ImGui::GetContentRegionAvail().x;
   into.AddText(ImVec2(right - age_width, origin.y), PaintingLook().faint_text, age.c_str());
 
-  const std::string preview =
-      entry.text.empty() ? std::string(entry.detail) : ClipPreview(entry.text);
+  float preview_right = right - age_width - style.ItemInnerSpacing.x;
+  if (entry.reachable) {
+    const std::string go_hint = LinkHint(core::Tr("Guider la navigation jusqu'à"), entry.detail);
+    const std::string warp_hint = LinkHint(core::Tr("Staff : @warp vers"), entry.detail);
+    preview_right = DrawRowLinks(entry, view,
+                                 RowLinks{.everyone = core::Tr("S'y rendre"),
+                                          .everyone_verb = ClipVerb::kGoTo,
+                                          .everyone_hint = go_hint.c_str(),
+                                          .staff = core::Tr("S'y téléporter"),
+                                          .staff_verb = ClipVerb::kStaffWarp,
+                                          .staff_hint = warp_hint.c_str()},
+                                 preview_right, line, ask);
+  } else if (entry.describable) {
+    const bool item = entry.kind == ClipKind::kItem;
+    const std::string sheet_hint = LinkHint(core::Tr("La fiche de"), entry.detail);
+    const std::string summon_hint = LinkHint(item ? core::Tr("Staff : @item, un exemplaire de")
+                                                  : core::Tr("Staff : @monster, un exemplaire de"),
+                                             entry.detail);
+    preview_right =
+        DrawRowLinks(entry, view,
+                     RowLinks{.everyone = core::Tr("Fiche"),
+                              .everyone_verb = ClipVerb::kDescribe,
+                              .everyone_hint = sheet_hint.c_str(),
+                              .staff = item ? core::Tr("Obtenir") : core::Tr("Invoquer"),
+                              .staff_verb = ClipVerb::kStaffSummon,
+                              .staff_hint = summon_hint.c_str()},
+                     preview_right, line, ask);
+  }
+
+  const std::string preview = !entry.shown.empty() ? std::string(entry.shown)
+                              : entry.text.empty() ? std::string(entry.detail)
+                                                   : ClipPreview(entry.text);
   const std::string clipped = Clipped(preview, kPreviewMostBytes);
-  const ImVec4 clip(x, origin.y, right - age_width - style.ItemInnerSpacing.x, origin.y + line);
+  const ImVec4 clip(x, origin.y, preview_right, origin.y + line);
   into.AddText(nullptr, 0.0F, ImVec2(x, origin.y), ImGui::GetColorU32(ImGuiCol_Text),
                clipped.c_str(), nullptr, 0.0F, &clip);
   if (!entry.available) {
@@ -312,9 +456,67 @@ void DrawEntry(const ClipEntryView& entry, std::size_t shown_rank, float badge_w
   } else if (clicked && entry.available && ask.verb == ClipVerb::kNothing) {
     ask = {.verb = ClipVerb::kCopy, .serial = entry.serial};
   }
-  // Suppr sur la ligne survolée l'oublie : le geste de la corbeille.
-  if (hovered && ImGui::IsKeyPressed(ImGuiKey_Delete, false)) {
-    ask = {.verb = ClipVerb::kForget, .serial = entry.serial};
+  // Suppr sur la ligne survolée l'oublie : le geste de la corbeille. F2 la
+  // modifie : celui d'un nom de fichier. ⚠ PAS PENDANT UNE SAISIE : la touche
+  // appartient au champ.
+  if (hovered && !ImGui::GetIO().WantTextInput) {
+    if (ImGui::IsKeyPressed(ImGuiKey_Delete, false)) {
+      ask = {.verb = ClipVerb::kForget, .serial = entry.serial};
+    } else if (ImGui::IsKeyPressed(ImGuiKey_F2, false)) {
+      BeginEdit(entry, state);
+    }
+  }
+  ImGui::PopID();
+}
+
+// LE CURSEUR AU BOUT DU BROUILLON, à sa première image active : on corrige la
+// fin d'une copie plus souvent que son début, et ImGui le poserait au début.
+int PutCursorAtEnd(ImGuiInputTextCallbackData* data) {
+  auto* pending = static_cast<bool*>(data->UserData);
+  if (pending != nullptr && *pending) {
+    data->CursorPos = data->BufTextLen;
+    data->SelectionStart = data->BufTextLen;
+    data->SelectionEnd = data->BufTextLen;
+    *pending = false;
+  }
+  return 0;
+}
+
+// LA LIGNE EN COURS DE MODIFICATION : le brouillon, sur autant de lignes que
+// le texte en demande, puis ses deux boutons.
+//
+// ⚠ ENTRÉE VALIDE, CTRL+ENTRÉE VA À LA LIGNE : un nom ou une position se
+// corrige et repart d'une seule touche, comme dans la conversation.
+void DrawEditor(const ClipEntryView& entry, ClipboardWindowState& state, const SkinArt& art,
+                ClipboardWindowAsk& ask) {
+  ImGui::PushID(static_cast<int>(entry.serial));
+  if (std::exchange(state.draft_focus, false)) {
+    ImGui::SetKeyboardFocusHere();
+  }
+  const std::string_view draft(state.draft.data());
+  const auto rows = static_cast<float>(std::clamp<std::size_t>(
+      static_cast<std::size_t>(std::ranges::count(draft, '\n')) + 1, 1, kEditorMostRows));
+  const ImGuiStyle& style = ImGui::GetStyle();
+  const float height = (ImGui::GetTextLineHeight() * rows) + (style.FramePadding.y * 2.0F);
+  constexpr ImGuiInputTextFlags kDraftFlags = ImGuiInputTextFlags_EnterReturnsTrue |
+                                              ImGuiInputTextFlags_CtrlEnterForNewLine |
+                                              ImGuiInputTextFlags_CallbackAlways;
+  const bool entered = ImGui::InputTextMultiline(
+      "##brouillon", state.draft.data(), state.draft.size(), ImVec2(-FLT_MIN, height), kDraftFlags,
+      &PutCursorAtEnd, &state.draft_cursor_pending);
+  const bool escaped = ImGui::IsKeyPressed(ImGuiKey_Escape, false) &&
+                       (ImGui::IsItemActive() || ImGui::IsItemDeactivated());
+  ImGui::TextDisabled("%s", core::Tr("Entrée : valider et recopier · Ctrl+Entrée : à la ligne · "
+                                     "Échap : annuler"));
+  const bool validated = SkinSmallButton(core::Tr("Valider"), art);
+  ImGui::SameLine();
+  const bool cancelled = SkinSmallButton(core::Tr("Annuler"), art);
+  if ((entered || validated) && !std::string_view(state.draft.data()).empty()) {
+    ask = {.verb = ClipVerb::kRewrite, .serial = entry.serial, .text = state.draft.data()};
+    state.editing_serial = 0;
+  } else if (escaped || cancelled) {
+    state.editing_serial = 0;
+    state.escape_taken = escaped;
   }
   ImGui::PopID();
 }
@@ -383,6 +585,9 @@ ClipKind ClassifyClip(std::string_view text) {
   if (ContainsAny(text, kItemTags)) {
     return ClipKind::kItem;
   }
+  if (text.find(kMonsterOpen) != std::string_view::npos) {
+    return ClipKind::kMonster;
+  }
   if (ContainsAny(text, kPlaceTags)) {
     return ClipKind::kPlace;
   }
@@ -415,6 +620,28 @@ std::string ClipPreview(std::string_view text) {
     if (text.substr(at).starts_with(kPayloadOpen)) {
       const std::size_t close = text.find(kPayloadClose, at);
       at = close == std::string_view::npos ? text.size() : close + kPayloadClose.size();
+      continue;
+    }
+    // UN MONSTRE SE LIT PAR SON NOM : l'identifiant et le rang qui le
+    // précèdent voyagent, ils ne se lisent pas.
+    if (text.substr(at).starts_with(kMonsterOpen)) {
+      const std::size_t body_at = at + kMonsterOpen.size();
+      const std::size_t close = text.find(kMonsterClose, body_at);
+      std::string_view name = text.substr(
+          body_at, close == std::string_view::npos ? std::string_view::npos : close - body_at);
+      for (std::size_t field = 0; field < kMonsterFieldsBeforeName; ++field) {
+        const std::size_t colon = name.find(':');
+        if (colon == std::string_view::npos) {
+          break;
+        }
+        name.remove_prefix(colon + 1);
+      }
+      if (blank_pending) {
+        shown.push_back(' ');
+        blank_pending = false;
+      }
+      shown += name;
+      at = close == std::string_view::npos ? text.size() : close + kMonsterClose.size();
       continue;
     }
     // Une balise en capitales, ouvrante ou fermante, tombe aussi.
@@ -469,6 +696,10 @@ std::string ClipAgeText(std::uint32_t age_s) {
   return text;
 }
 
+bool ClipEditable(const ClipEntryView& entry) noexcept {
+  return !entry.text.empty() && entry.text.size() < kClipboardDraftSize;
+}
+
 bool ClipMatchesFilter(const ClipEntryView& entry, std::string_view filter) {
   const std::string_view wanted = Trimmed(filter);
   if (wanted.empty()) {
@@ -504,6 +735,12 @@ ClipboardWindowAsk DrawClipboardWindow(const ClipboardWindowView& view, Clipboar
       ImGui::SetNextItemWidth(-FLT_MIN);
       ImGui::InputTextWithHint("##filtre", core::Tr("Chercher…"), state.filter.data(),
                                state.filter.size());
+      // Une ligne oubliée pendant qu'on la modifiait emporte son brouillon.
+      if (std::ranges::none_of(view.entries, [&](const ClipEntryView& entry) {
+            return entry.serial == state.editing_serial;
+          })) {
+        state.editing_serial = 0;
+      }
       std::vector<const ClipEntryView*> shown;
       shown.reserve(view.entries.size());
       for (const ClipEntryView& entry : view.entries) {
@@ -521,7 +758,11 @@ ClipboardWindowAsk DrawClipboardWindow(const ClipboardWindowView& view, Clipboar
         }
         const float badge_width = WidestBadge();
         for (std::size_t rank = 0; rank < shown.size(); ++rank) {
-          DrawEntry(*shown[rank], rank, badge_width, view, ask);
+          if (shown[rank]->serial == state.editing_serial) {
+            DrawEditor(*shown[rank], state, art, ask);
+          } else {
+            DrawEntry(*shown[rank], rank, badge_width, view, state, ask);
+          }
         }
       }
       ImGui::EndChild();

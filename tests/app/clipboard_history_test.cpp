@@ -144,3 +144,30 @@ TEST_CASE("Presse-papiers : une vignette garde les proportions", "[app][clipboar
   CHECK(kept.width == 20);
   CHECK(moonclient::ShrinkForThumbnail(ro::formats::Image(), 160).empty());
 }
+
+TEST_CASE("Presse-papiers : une ligne modifiée garde sa place et se reclasse", "[app][clipboard]") {
+  ClipboardHistory history;
+  history.SetRecording(true);
+  history.NoteText("Poring", kStartMs);
+  history.NoteText("Lunatic", kStartMs + 1);
+  const std::uint32_t poring = history.entries()[1].serial;
+  history.TogglePin(poring);
+  history.Rewrite(poring, "https://moonlight.example/poring");
+  REQUIRE(history.entries().size() == 2);
+  CHECK(history.entries()[1].serial == poring);
+  CHECK(history.entries()[1].text == "https://moonlight.example/poring");
+  CHECK(history.entries()[1].kind == ClipKind::kWebAddress);
+  CHECK(history.entries()[1].pinned);
+
+  SECTION("une jumelle se fond dans la ligne modifiée") {
+    history.Rewrite(poring, "Lunatic");
+    REQUIRE(history.entries().size() == 1);
+    CHECK(history.entries()[0].serial == poring);
+    CHECK(history.entries()[0].pinned);
+    CHECK(history.current_serial() == 0);
+  }
+  SECTION("un texte vide ne change rien") {
+    history.Rewrite(poring, "");
+    CHECK(history.entries()[1].text == "https://moonlight.example/poring");
+  }
+}
