@@ -209,6 +209,24 @@ constexpr std::string_view kNoBreakSpace = "\xC2\xA0";
     made->text = named;
     return true;
   }
+  if (TagBody(line, at, "<QSTL>", "</QSTL>", &body, after)) {
+    if (!SplitFields(body, 2, fields) || fields[0].empty() || fields[1].empty()) {
+      return false;
+    }
+    // LA CLÉ FAIT FOI ET LE LECTEUR NOMME, comme pour un réglage : une quête
+    // que son catalogue ignore laisse le libellé du script en texte simple.
+    const std::string named =
+        words.quest_label != nullptr ? words.quest_label(fields[0], words.owner) : std::string();
+    if (named.empty()) {
+      made->text = std::string(fields[1]);
+      return true;
+    }
+    made->target.kind = DialogTargetKind::kQuest;
+    made->target.key = std::string(fields[0]);
+    made->target.label = named;
+    made->text = named;
+    return true;
+  }
   if (TagBody(line, at, "<STAL>", "</STAL>", &body, after)) {
     if (!SplitFields(body, 2, fields) || !AllDigits(fields[0]) || fields[1].empty()) {
       return false;
@@ -444,6 +462,8 @@ std::optional<ChatLinkKind> DialogTargetMenuKind(DialogTargetKind kind) {
       return ChatLinkKind::kRecipe;
     case DialogTargetKind::kSetting:
       return ChatLinkKind::kSetting;
+    case DialogTargetKind::kQuest:
+      return ChatLinkKind::kQuest;
     case DialogTargetKind::kMonster:
     case DialogTargetKind::kStatus:
     case DialogTargetKind::kNone:

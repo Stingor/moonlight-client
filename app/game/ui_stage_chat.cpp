@@ -91,9 +91,9 @@ void UiStage::DrawConversation(Windows& windows, const ro::ui::ChatLinePreview& 
   escape_.Register(ro::ui::kChatPictureViewerId, &windows.chat->viewer.open);
   // L'INFOBULLE D'UN LIEN DE RÉGLAGE, que le survol de l'image d'avant a posée :
   // elle ne vaut que pour une image.
-  if (windows.chat->setting_tip.has_value()) {
-    ro::ui::DrawSettingLinkTip(*windows.chat->setting_tip);
-    windows.chat->setting_tip.reset();
+  if (windows.chat->destination_tip.has_value()) {
+    ro::ui::DrawSettingLinkTip(*windows.chat->destination_tip);
+    windows.chat->destination_tip.reset();
   }
   // 🔴 ÉCHAP QUI A REPLIÉ LA BARRE NE FERME RIEN D'AUTRE. La touche a servi :
   // sans ce mot-là, la même frappe refermerait AUSSI la fenêtre la plus au

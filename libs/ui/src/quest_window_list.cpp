@@ -15,6 +15,7 @@
 #include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/chat_link_offer.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
@@ -438,6 +439,9 @@ void DrawRow(QuestWindowState& state, const QuestRowView& row, const QuestArt& a
     state.selected = row.quest_id;
     action.selected = row.quest_id;
   }
+  if (OfferChatLink(true)) {
+    action.share = QuestShareAsk{.quest_id = row.quest_id};
+  }
   if (state.scroll_to_selected && selected) {
     ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleCenterY);
   }
@@ -587,6 +591,9 @@ void DrawHistoryRow(QuestWindowState& state, const QuestHistoryView& entry, cons
     state.selected = entry.quest_id;
     action.selected = entry.quest_id;
   }
+  if (OfferChatLink(true)) {
+    action.share = QuestShareAsk{.quest_id = entry.quest_id};
+  }
   if (state.scroll_to_selected && selected) {
     ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleCenterY);
   }
@@ -641,6 +648,9 @@ void DrawRecommendedRow(QuestWindowState& state, const QuestRecommendedView& ent
   if (ImGui::InvisibleButton("##affiche", ImVec2(Px(width), Px(kRowHeight)))) {
     state.selected_recommended = entry.entry_id;
     action.read_recommended = entry.entry_id;
+  }
+  if (OfferChatLink(true)) {
+    action.share = QuestShareAsk{.entry_id = entry.entry_id};
   }
   if (state.scroll_to_selected && selected) {
     ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleCenterY);

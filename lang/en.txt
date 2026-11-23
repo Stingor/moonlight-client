@@ -25039,8 +25039,8 @@ tr: And one more step available.
 fr: Et %zu autres étapes possibles.
 tr: And %zu more steps available.
 
-fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre.
-tr: Click a step to expand it; hover it to see what it requires and what it unlocks.
+fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre ; Maj+clic pour la lier dans le chat.
+tr: Click a step to expand it; hover it to see what it requires and what it unlocks; Shift+click to link it in chat.
 
 fr: Demande au moins %zu de ces étapes :
 tr: Requires at least %zu of these steps:
@@ -25197,3 +25197,6 @@ tr: Writes the history to savedata/clipboard_history.yml to find it again at the
 
 fr: Le fichier garde en clair ce que vous avez copié, chuchotements compris. Éteindre cette case l'efface.
 tr: The file keeps what you copied in plain text, whispers included. Unticking this box erases it.
+
+fr: Recommandées
+tr: Recommended

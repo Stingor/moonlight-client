@@ -52,6 +52,7 @@
 #include "game/mercenary_stage.h"
 #include "game/over_world_layer.h"
 #include "game/pet_stage.h"
+#include "game/quest_stage.h"
 #include "game/repair_stage.h"
 #include "game/setting_destination_open.h"
 #include "game/skin_image_of.h"
@@ -443,6 +444,7 @@ void Game::DrawInterface(std::uint32_t now_ms) {
   const ro::ui::ItemLinkFacts link_facts = ItemLinkFactsNow();
   dialogue_->NoteLinkFacts(link_facts);
   dialogue_->SeesSettingReach(SettingReachOf(pieces_));
+  dialogue_->SeesQuestBook(pieces_.quests->link_book());
   windows_.chat->link_facts = link_facts;
   // ⚠ LA PILE SE PREND ICI, ET NON PLUS TÔT : c'est le même appel qui purge les
   // lignes expirées et compose les vues. Les prendre en avance laisserait une

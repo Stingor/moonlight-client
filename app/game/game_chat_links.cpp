@@ -36,6 +36,7 @@
 #include "game/game.h"
 #include "game/map_plan_tip.h"
 #include "game/navigation_windows.h"
+#include "game/quest_stage.h"
 #include "game/setting_destination_open.h"
 #include "game/trade_stages.h"
 #include "game/ui_answers.h"
@@ -183,6 +184,9 @@ namespace {
     }
     scratch.setting_key = std::move(setting.key);
   }
+  if (posed.kind == ro::ui::ChatLinkKind::kQuest && !ReadQuestLinkKey(posed.wire, &scratch)) {
+    return nullptr;
+  }
   return &scratch;
 }
 
@@ -278,8 +282,10 @@ void Game::FollowChatLink(const ro::ui::ChatLinkAsk& asked, std::uint32_t now_ms
       windows_.navigation->search_tip =
           SearchTipOf(hovered->navi_search, pieces_, navi_, world_.map_entries(), now_ms);
   }
-  // UN RÉGLAGE S'APERÇOIT PAR SON CHEMIN : où il mène, et ses deux gestes.
-  if (asked.hovering && asked.hovered_kind == ro::ui::ChatLinkKind::kSetting) {
+  // UN RÉGLAGE OU UNE QUÊTE S'APERÇOIT PAR SON CHEMIN : où il mène, et ses
+  // deux gestes.
+  if (asked.hovering && (asked.hovered_kind == ro::ui::ChatLinkKind::kSetting ||
+                         asked.hovered_kind == ro::ui::ChatLinkKind::kQuest)) {
     ChatLinkTarget scratch;
     const ChatLinkTarget* hovered =
         AimChatLink(posed, chat_tabs_, asked.hovered_token, asked.hovered_from_input, scratch);
@@ -288,7 +294,9 @@ void Game::FollowChatLink(const ro::ui::ChatLinkAsk& asked, std::uint32_t now_ms
             ? FindSettingDestination(hovered->setting_key)
             : nullptr;
     if (destination != nullptr) {
-      windows_.chat->setting_tip = SettingDestinationTip(*destination);
+      windows_.chat->destination_tip = SettingDestinationTip(*destination);
+    } else if (hovered != nullptr && hovered->kind == ro::ui::ChatLinkKind::kQuest) {
+      windows_.chat->destination_tip = pieces_.quests->LinkTip(hovered->quest_key);
     }
   }
   if (asked.gesture == ro::ui::ChatLinkGesture::kNothing) {
@@ -335,6 +343,14 @@ void Game::FollowChatLink(const ro::ui::ChatLinkAsk& asked, std::uint32_t now_ms
       OpenSettingDestination(*destination, windows_);
     } else if (asked.gesture == ro::ui::ChatLinkGesture::kRepost) {
       static_cast<void>(PlaceInChatInput(SettingPendingLink(*destination)));
+    }
+    return;
+  }
+  // ── UNE QUÊTE : le journal s'ouvre dessus, ou le lien se repose ──────────
+  if (aimed->kind == ro::ui::ChatLinkKind::kQuest) {
+    if (std::optional<PendingChatLink> again =
+            pieces_.quests->FollowLink(windows_.quests, aimed->quest_key, asked.gesture)) {
+      static_cast<void>(PlaceInChatInput(std::move(*again)));
     }
     return;
   }

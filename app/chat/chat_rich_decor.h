@@ -35,6 +35,8 @@ struct ChatDecorTables {
   const MvpLinkClock* mvp_clock = nullptr;
   // Ce que le lecteur a, qui décide qu'un lien de réglage se forme.
   const SettingReach* settings = nullptr;
+  // Les catalogues du lecteur, qui nomment les liens de quête.
+  const QuestLinkBook* quests = nullptr;
 };
 
 // L'icône d'un objet, ou zéro tant qu'elle n'est pas prête.

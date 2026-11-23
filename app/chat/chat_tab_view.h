@@ -205,6 +205,9 @@ class ChatTabsView {
   // CE QUE LE LECTEUR A À CETTE IMAGE, qui décide qu'un lien de réglage se
   // forme. Posé par la partie avant `Refresh`.
   void ReadsSettingReach(SettingReach reach) noexcept { setting_reach_ = reach; }
+  // LES CATALOGUES QUI NOMMENT UN LIEN DE QUÊTE. Posés par la partie avant
+  // `Refresh` ; ils ne changent pas en cours de partie.
+  void ReadsQuestBook(QuestLinkBook book) noexcept { quest_book_ = book; }
   // CE QUE LE MENU D'UN `<MVPL>` SAIT D'AVANCE, demandé par lien et par image :
   // seul le carnet de chasse sait ce que le groupe a déjà vu. Sans juge, les
   // faits sont nuls.
@@ -431,6 +434,7 @@ class ChatTabsView {
   std::function<ro::ui::PlayerLinkRefusals(std::string_view)> judge_;
   MvpLinkClock mvp_clock_;
   SettingReach setting_reach_;
+  QuestLinkBook quest_book_;
   MvpLinkJudge mvp_judge_;
   ChatRichContext rich_;
   // LES ADRESSES DES VIGNETTES MONTRÉES CETTE IMAGE-CI, rangées par clé. ⚠

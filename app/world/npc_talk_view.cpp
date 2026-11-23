@@ -243,6 +243,10 @@ ro::ui::NpcDialogArt NpcTalkView::art() {
     const auto* const self = static_cast<const NpcTalkView*>(owner);
     return SettingDestinationLabel(key, self != nullptr ? self->setting_reach_ : SettingReach{});
   };
+  art.words.quest_label = [](std::string_view key, void* owner) -> std::string {
+    const auto* const self = static_cast<const NpcTalkView*>(owner);
+    return self != nullptr ? QuestLinkLabelOf(key, self->quest_book_) : std::string();
+  };
   art.words.status_label = [](std::uint32_t effect_id, void* owner) -> std::string {
     auto* const self = static_cast<NpcTalkView*>(owner);
     if (self == nullptr || self->statuses_ == nullptr) {

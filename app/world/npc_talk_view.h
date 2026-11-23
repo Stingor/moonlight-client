@@ -16,6 +16,7 @@
 #include "ro/vfs/status_table.h"
 
 #include "options/setting_links.h"
+#include "quest/quest_link.h"
 
 namespace moonclient {
 
@@ -57,6 +58,8 @@ class NpcTalkView {
   // CE QUE LE LECTEUR A, qui décide qu'un `<SETL>` forme un lien : l'onglet d'un
   // compagnon absent reste en texte simple, comme dans la conversation.
   void SeesSettingReach(SettingReach reach) noexcept { setting_reach_ = reach; }
+  // CE QUE LE LECTEUR CONNAÎT, qui décide qu'un `<QSTL>` forme un lien.
+  void SeesQuestBook(QuestLinkBook book) noexcept { quest_book_ = book; }
 
   // De quoi peindre ce que le texte porte.
   [[nodiscard]] ro::ui::NpcDialogArt art();
@@ -77,6 +80,7 @@ class NpcTalkView {
   ro::render::ActorWardrobe* wardrobe_ = nullptr;
   const ro::vfs::StatusTable* statuses_ = nullptr;
   SettingReach setting_reach_;
+  QuestLinkBook quest_book_;
 
   // ⚠ LES TEXTES SE GARDENT ICI : la vue rendue POINTE dessus, et elle est lue
   // après le retour de cette fonction.

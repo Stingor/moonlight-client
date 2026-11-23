@@ -151,9 +151,10 @@ bool DecorateRichChatLine(std::string_view raw, bool discord_line, const ChatDec
   // ⚠ LE TEXTE RESTE UNE VUE tant que rien ne l'a changé : une ligne qui n'a
   // finalement rien à décorer ne doit rien avoir recopié.
   DecoratedChatLine base;
-  const bool tagged = tables.items != nullptr && tables.words != nullptr && MayCarryChatTags(raw) &&
-                      DecorateChatLine(raw, *tables.items, *tables.words, &base, tables.creators,
-                                       tables.maps, tables.mvp_clock, tables.settings);
+  const bool tagged =
+      tables.items != nullptr && tables.words != nullptr && MayCarryChatTags(raw) &&
+      DecorateChatLine(raw, *tables.items, *tables.words, &base, tables.creators, tables.maps,
+                       tables.mvp_clock, tables.settings, tables.quests);
   const std::string_view text = tagged ? std::string_view(base.text) : raw;
   // L'auteur précède tout lien : il ouvre la ligne, et la liste reste triée.
   const std::optional<ro::net::DiscordRelayAuthor> author =

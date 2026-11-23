@@ -373,9 +373,9 @@ struct ChatWindows {
   ChatHostPrompt host_prompt;
   ChatPictureViewerState viewer;
   ChatPictureViewerView viewer_view;
-  // LE CHEMIN DU LIEN DE RÉGLAGE SURVOLÉ, composé par `app` ; rien quand aucun
-  // ne l'est. ⚠ IL NE VAUT QUE POUR UNE IMAGE : voir `DrawSettingLinkTip`.
-  std::optional<std::string> setting_tip;
+  // LE CHEMIN DU LIEN DE RÉGLAGE OU DE QUÊTE SURVOLÉ, composé par `app` ; rien
+  // quand aucun ne l'est. ⚠ IL NE VAUT QUE POUR UNE IMAGE : voir `DrawSettingLinkTip`.
+  std::optional<std::string> destination_tip;
 
   // L'état de ce groupe, créé s'il manque — avec son nom, qui ne bougera plus.
   [[nodiscard]] ChatWindowState& For(std::uint32_t group);

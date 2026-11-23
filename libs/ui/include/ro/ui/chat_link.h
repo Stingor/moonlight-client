@@ -99,6 +99,8 @@ enum class ChatLinkKind : std::uint8_t {
   kOutfit,
   // LES COULEURS D'UN CALQUE — un chapeau, une cape —, par leur code.
   kLayer,
+  // UNE QUÊTE DU JOURNAL, une affiche recommandée ou l'une de ses étapes.
+  kQuest,
 };
 
 // CE QUE LE MENU D'UN JOUEUR REFUSE D'AVANCE, et pourquoi : chaque raison, déjà

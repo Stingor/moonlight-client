@@ -518,6 +518,7 @@ ChatLinkAsk DrawChatLinkMenu(const char* popup_id, ChatLinkKind kind, std::uint3
       DiscordNameEntries(asked);
       break;
     case ChatLinkKind::kSetting:
+    case ChatLinkKind::kQuest:
       SettingEntries(asked);
       break;
     case ChatLinkKind::kOutfit:

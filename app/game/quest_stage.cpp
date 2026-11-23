@@ -560,6 +560,13 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   if (answer.open_quest.has_value()) {
     OpenOnAnywhere(windows, *answer.open_quest);
   }
+  if (answer.share.has_value()) {
+    share_ = answer.share->entry_id != 0
+                 ? QuestLinkKey{.kind = QuestLinkKind::kRecommended,
+                                .id = answer.share->entry_id,
+                                .step = answer.share->step_key}
+                 : QuestLinkKey{.kind = QuestLinkKind::kQuest, .id = answer.share->quest_id};
+  }
   if (answer.read_recommended.has_value() && !character_.empty()) {
     Add(Kept().seen_recommended, *answer.read_recommended);
     remember_asked_ = true;

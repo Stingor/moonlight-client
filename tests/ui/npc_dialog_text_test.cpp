@@ -189,6 +189,28 @@ TEST_CASE("Texte de PNJ : un réglage a son menu, et son libellé tel quel", "[u
   CHECK_FALSE(ro::ui::DialogTargetMenuKind(DialogTargetKind::kMonster).has_value());
 }
 
+TEST_CASE("Texte de PNJ : une quête se nomme chez le LECTEUR", "[ui][npc]") {
+  DialogVocabulary words;
+  words.quest_label = [](std::string_view key, void* /*owner*/) -> std::string {
+    return key == "r113.guardian" ? "[Quête: Gardien d'Yggdrasil]" : std::string();
+  };
+  const std::vector<DialogRun> connu =
+      ParseDialogLine("<QSTL>r113.guardian:Guardian of Yggdrasil</QSTL>", words);
+  REQUIRE(connu.size() == 1);
+  CHECK(connu[0].target.kind == DialogTargetKind::kQuest);
+  CHECK(connu[0].target.key == "r113.guardian");
+  CHECK(connu[0].text == "[Quête: Gardien d'Yggdrasil]");
+  CHECK(ro::ui::DialogTargetMenuKind(DialogTargetKind::kQuest) == ro::ui::ChatLinkKind::kQuest);
+
+  // Une quête que ce lecteur ignore : pas de lien, le libellé du script reste.
+  const std::vector<DialogRun> absent = ParseDialogLine("<QSTL>q9999:Inconnue</QSTL>", words);
+  REQUIRE(absent.size() == 1);
+  CHECK_FALSE(absent[0].target.valid());
+  CHECK(absent[0].text == "Inconnue");
+  // Sans vocabulaire, de même.
+  CHECK(Shown("<QSTL>r113:Ash Vacuum</QSTL>") == "Ash Vacuum");
+}
+
 TEST_CASE("Texte de PNJ : un état se nomme chez le LECTEUR", "[ui][npc]") {
   // Même règle, et pour la même raison : le serveur envoie un INDEX, et chaque
   // installation nomme ses états dans sa langue, depuis ses propres tables.

@@ -110,6 +110,23 @@ TEST_CASE("parcours : une étape atteinte prouve celles qu'elle demande toutes",
   CHECK(status[0].proof == QuestStepProof::kInferred);
 }
 
+TEST_CASE("parcours : la déduction ne dément pas une variable qui dit « en cours »",
+          "[quest_chain]") {
+  // Le rapport, au journal, demande a seule : la déduction porterait sur elle.
+  QuestChain chain = SampleChain();
+  chain.steps[3].after = {"a"};
+  chain.steps[3].needs = 0;
+  const std::vector<std::uint32_t> active = {40};
+  const std::vector<std::pair<std::string, std::int32_t>> variables = {{"ep_a", 15}};
+  const auto status =
+      QuestChainStatus(chain, QuestChainFacts{.active_quests = active, .variables = variables});
+  CHECK(status[3].state == QuestStepState::kInProgress);
+  CHECK(status[1].state == QuestStepState::kInProgress);
+  // Le départ, que rien ne dit, se déduit toujours de a.
+  CHECK(status[0].state == QuestStepState::kDone);
+  CHECK(status[0].proof == QuestStepProof::kInferred);
+}
+
 TEST_CASE("parcours : la marque du joueur achève, une quête au journal l'emporte",
           "[quest_chain]") {
   const QuestChain chain = SampleChain();

@@ -78,7 +78,7 @@ std::vector<ro::ui::ChatBubbleView> ChatBubblesOnScreen(
     const ro::vfs::ItemWords* words, std::deque<DecoratedChatLine>* decorated,
     const ro::sim::SkillTree* skills, const CreatorNames* creators,
     const ro::vfs::MapDisplayNames* maps, const ItemIconLookup* item_icon,
-    const SettingReach& settings) {
+    const SettingReach& settings, const QuestLinkBook* quests) {
   static const ItemIconLookup kNoIcon;
   const ItemIconLookup& icon_of = item_icon != nullptr ? *item_icon : kNoIcon;
   std::vector<ro::ui::ChatBubbleView> bubbles;
@@ -187,7 +187,8 @@ std::vector<ro::ui::ChatBubbleView> ChatBubblesOnScreen(
                                              .words = words,
                                              .creators = creators,
                                              .maps = maps,
-                                             .settings = &settings},
+                                             .settings = &settings,
+                                             .quests = quests},
                              icon_of, &rewritten)) {
         decorated->push_back(std::move(rewritten));
         const DecoratedChatLine& kept = decorated->back();

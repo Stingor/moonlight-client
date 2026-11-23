@@ -30,11 +30,13 @@
 #include "ro/ui/rich_text.h"
 #include "ro/ui/tracker_panel.h"
 
+#include "chat/chat_quest_link.h"
 #include "game/bug_report_context.h"
 #include "game/trade_items.h"
 #include "quest/quest_catalog.h"
 #include "quest/quest_chain_view.h"
 #include "quest/quest_delta.h"
+#include "quest/quest_link.h"
 #include "quest/quest_memory.h"
 #include "quest/recommended_catalog.h"
 #include "quest/tracker_memory.h"
@@ -145,7 +147,27 @@ class QuestStage {
   // journal le montre aussitôt. Faux si l'écriture a échoué.
   bool PoseNpc(std::uint32_t quest_id, const QuestNpcPlace& place);
 
+  // ── LES LIENS DE QUÊTE (`quest/quest_link.h`) ───────────────────────────
+  // Ce que ce joueur connaît, qui nomme un lien et décide qu'il en est un.
+  [[nodiscard]] QuestLinkBook link_book() const noexcept {
+    return QuestLinkBook{.quests = catalog_, .recommended = recommended_};
+  }
+  // LE JOURNAL OUVERT SUR CE QUE LA CLÉ DÉSIGNE : l'affiche et son étape
+  // dépliée, ou la quête. Une quête absente du journal et de l'historique mène
+  // à l'étape de parcours qui la compte, s'il y en a une. Faux : rien à montrer.
+  bool OpenLink(QuestWindows& windows, const QuestLinkKey& key);
+  // LE GESTE D'UN LIEN, d'où qu'il vienne : le clic ouvre, le Maj+clic rend le
+  // lien à reposer dans la saisie. Rien pour une clé que ce joueur ignore.
+  [[nodiscard]] std::optional<PendingChatLink> FollowLink(QuestWindows& windows,
+                                                          std::string_view key,
+                                                          ro::ui::ChatLinkGesture gesture);
+  // Le chemin de la clé dans le journal, pour l'infobulle ; rien si inconnue.
+  [[nodiscard]] std::optional<std::string> LinkTip(std::string_view key) const;
+  // Ce que le journal a désigné d'un Maj+clic, pour un lien dans le chat.
+  [[nodiscard]] std::optional<QuestLinkKey> TakeShare() noexcept;
+
  private:
+  void OpenOnRecommended(QuestWindows& windows, std::uint32_t entry_id, std::string_view step_key);
   void Restore(QuestWindows& windows, const ro::sim::World& world, std::int64_t now_unix_s);
   void Remember(const QuestWindows& windows);
   [[nodiscard]] RememberedQuests& Kept();
@@ -257,6 +279,7 @@ class QuestStage {
   ro::ui::ChatLinkAsk item_gesture_;
   std::string address_;
   std::optional<BugReportContext> bug_report_;
+  std::optional<QuestLinkKey> share_;
 
   // ── L'AVANCÉE DES PARCOURS ───────────────────────────────────────────────
   // Les variables d'épisode que les parcours lisent, demandées au serveur.

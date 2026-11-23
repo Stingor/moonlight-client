@@ -31,6 +31,7 @@
 #include "effects/hat_effect_dyes.h"
 #include "game/game.h"
 #include "game/over_world_layer.h"
+#include "game/quest_stage.h"
 #include "game/setting_destination_open.h"
 #include "game/survivors_presence_mode.h"
 #include "game/ui_answers.h"
@@ -619,6 +620,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
       .bubble_texts = &bubble_texts_,
       .item_icon = chat_tabs_.has_value() ? &chat_tabs_->rich().item_icon : nullptr,
       .setting_reach = SettingReachOf(pieces_),
+      .quest_book = pieces_.quests->link_book(),
       .entity_bars = settings_->options().entity_bars(),
       .entity_bars_on_screen = &entity_bars_,
       .signboards = settings_->options().pages().signboards->Style(

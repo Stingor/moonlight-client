@@ -348,6 +348,9 @@ struct QuestWindowState {
   // Amener la sélection en vue à l'image suivante (posé par `app` quand le
   // suivi ou un lien ouvre la fenêtre sur une quête).
   bool scroll_to_selected = false;
+  // Amener l'étape dépliée en vue à l'image suivante (posé par `app` quand un
+  // lien de quête désigne une étape).
+  bool scroll_to_chain_step = false;
   // Hisser la fenêtre au premier plan à l'image suivante.
   bool raise = false;
   // LE BOUTON « SIGNALER UN BUG » de sa barre de titre, posé par `app` depuis
@@ -364,6 +367,17 @@ struct QuestChainMark {
   std::uint32_t entry_id = 0;
   std::string step_key;
   bool marked = false;
+};
+
+// CE QU'UN MAJ+CLIC A DÉSIGNÉ DANS LE JOURNAL : une quête, une affiche, ou
+// l'étape de son parcours. `app` en fait un lien dans le chat.
+struct QuestShareAsk {
+  // La quête ; zéro pour une affiche.
+  std::uint32_t quest_id = 0;
+  // L'affiche ; zéro pour une quête.
+  std::uint32_t entry_id = 0;
+  // L'étape de l'affiche ; vide : l'affiche entière.
+  std::string step_key;
 };
 
 struct QuestWindowAction {
@@ -397,6 +411,8 @@ struct QuestWindowAction {
   std::optional<std::uint32_t> open_quest;
   // Une étape de parcours marquée ou démarquée par le joueur.
   std::optional<QuestChainMark> chain_mark;
+  // Un Maj+clic sur une ligne, une affiche ou une étape : son lien dans le chat.
+  std::optional<QuestShareAsk> share;
   // Tout l'historique.
   bool forget_all = false;
   // La case « Montrer le suivi » a changé.

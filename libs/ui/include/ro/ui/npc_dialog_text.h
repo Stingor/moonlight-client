@@ -56,6 +56,8 @@ namespace ro::ui {
 //   `<CRAF>id:nom</CRAF>`        lien recette
 //   `<SETL>clé:libellé</SETL>`   lien vers un réglage
 //   `<STAL>efst:libellé</STAL>`  lien vers un ÉTAT, par index
+//   `<QSTL>clé:libellé</QSTL>`   lien vers une quête du journal : `q3135`,
+//                                une affiche `r113`, une étape `r113.guardian`
 //   `<MOBS>id</MOBS>`            sprite de monstre, au fil du texte
 //   `<MOBP>id</MOBP>`            portrait de PAGE, dans sa colonne
 //   `<IMG>source</IMG>`          image : ressource du jeu, ou adresse
@@ -94,6 +96,8 @@ enum class DialogTargetKind : std::uint8_t {
   kRecipe,
   kSetting,
   kStatus,
+  // Une quête du journal, par sa clé (`key`).
+  kQuest,
 };
 
 // LE RANG D'UN MONSTRE, tel que `<MOBL>` le transporte.
@@ -164,6 +168,9 @@ struct DialogVocabulary {
   std::string (*setting_label)(std::string_view key, void* owner) = nullptr;
   // Le nom d'un état, ou une chaîne vide.
   std::string (*status_label)(std::uint32_t effect_id, void* owner) = nullptr;
+  // Le libellé AFFICHÉ d'un lien de quête, enveloppe comprise, ou une chaîne
+  // vide : ce lecteur ne connaît pas la quête.
+  std::string (*quest_label)(std::string_view key, void* owner) = nullptr;
   void* owner = nullptr;
 };
 

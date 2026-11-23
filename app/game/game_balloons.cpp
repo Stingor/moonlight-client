@@ -5,6 +5,7 @@
 #include <cstdint>
 
 #include "game/game.h"
+#include "game/quest_stage.h"
 #include "game/setting_destination_open.h"
 #include "options/broadcast_balloon_options.h"
 #include "world/broadcast_balloons.h"
@@ -27,6 +28,7 @@ void Game::StageBalloons(std::uint32_t now_ms) {
   const ro::ui::BroadcastBalloonLook& look = settings_->options().pages().balloons->look();
   pieces_.balloons->Notice(world_, look);
   const SettingReach reach = SettingReachOf(pieces_);
+  const QuestLinkBook quests = pieces_.quests->link_book();
   // UN ITEM FORGÉ LIÉ se nomme par son forgeron, comme dans le fil.
   const CreatorNames creators =
       item_description_.has_value() ? item_description_->creator_names() : CreatorNames();
@@ -39,7 +41,8 @@ void Game::StageBalloons(std::uint32_t now_ms) {
                                 .maps = pieces_.map_display_names->has_value()
                                             ? &**pieces_.map_display_names
                                             : nullptr,
-                                .settings = &reach},
+                                .settings = &reach,
+                                .quests = &quests},
       .item_icon = chat_tabs_.has_value() ? chat_tabs_->rich().item_icon : ItemIconLookup()};
   pieces_.balloons->Compose(now_ms, look, decor, !look.announcements.locked, !look.hunts.locked);
   boards.announcements = pieces_.balloons->announcements();

@@ -231,6 +231,6 @@ void SaveChatAndSay(const ChatTabsView& tabs, const ChatRoomStage* rooms, bool t
     const ro::vfs::ItemWords* words, std::deque<DecoratedChatLine>* decorated,
     const ro::sim::SkillTree* skills, const CreatorNames* creators = nullptr,
     const ro::vfs::MapDisplayNames* maps = nullptr, const ItemIconLookup* item_icon = nullptr,
-    const SettingReach& settings = {});
+    const SettingReach& settings = {}, const QuestLinkBook* quests = nullptr);
 
 }  // namespace moonclient

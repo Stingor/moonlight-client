@@ -91,6 +91,8 @@ struct ScreenOverlays {
   // CE QUE LE LECTEUR A, celui du fil : un lien de réglage d'une bulle est un
   // lien quand le fil le montre en lien, inerte sinon.
   SettingReach setting_reach;
+  // Et les catalogues qui nomment un lien de quête, ceux du fil.
+  QuestLinkBook quest_book;
   // LES BARRES DE VIE ET DE MAGIE DES ENTITÉS : récoltées ici, peintes par
   // l'étage d'interface, comme les bulles et pour la même raison — elles
   // écrivent parfois leurs nombres.

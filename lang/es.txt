@@ -25039,8 +25039,8 @@ tr: Y otra etapa disponible.
 fr: Et %zu autres étapes possibles.
 tr: Y %zu etapas más disponibles.
 
-fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre.
-tr: Haz clic en una etapa para desplegarla; pasa el ratón por encima para ver qué pide y qué desbloquea.
+fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre ; Maj+clic pour la lier dans le chat.
+tr: Haz clic en una etapa para desplegarla; pasa el ratón por encima para ver qué pide y qué desbloquea; Mayús+clic para enlazarla en el chat.
 
 fr: Demande au moins %zu de ces étapes :
 tr: Requiere al menos %zu de estas etapas:
@@ -25197,3 +25197,6 @@ tr: Escribe el historial en savedata/clipboard_history.yml para encontrarlo en e
 
 fr: Le fichier garde en clair ce que vous avez copié, chuchotements compris. Éteindre cette case l'efface.
 tr: El archivo guarda en claro lo que copiaste, susurros incluidos. Desmarcar esta casilla lo borra.
+
+fr: Recommandées
+tr: Recomendadas

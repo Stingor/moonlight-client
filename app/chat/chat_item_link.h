@@ -19,6 +19,7 @@
 #include "chat/chat_recipe_link.h"
 #include "items/creator_names.h"
 #include "options/setting_links.h"
+#include "quest/quest_link.h"
 
 namespace moonclient {
 
@@ -63,6 +64,9 @@ struct ChatLinkTarget {
   // RÉGLAGE : la clé, telle qu'elle a voyagé. ⚠ RECONNUE ET OFFERTE À
   // L'ANALYSE : sans quoi il n'y aurait pas de lien.
   std::string setting_key;
+  // QUÊTE : la clé, telle qu'elle a voyagé — reconnue à l'analyse, comme celle
+  // d'un réglage.
+  std::string quest_key;
 };
 
 // L'HEURE DU SERVEUR, pour décider qu'un respawn de MVP est échu. Sans elle
@@ -123,13 +127,15 @@ inline constexpr char kChatLinkClose = '>';
 // interne. `mvp_clock`, facultatif, marque « · passé » un respawn de MVP échu.
 // `settings`, facultatif, dit ce que le lecteur a : un lien de réglage vers
 // une destination absente — ou, sans lui, vers une destination conditionnelle —
-// reste en texte inerte.
+// reste en texte inerte. `quests`, facultatif, nomme les liens de quête : sans
+// lui, ou pour une quête qu'il ignore, le libellé de repli reste en texte.
 [[nodiscard]] bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
                                     const ro::vfs::ItemWords& words, DecoratedChatLine* out,
                                     const CreatorNames* creators = nullptr,
                                     const ro::vfs::MapDisplayNames* maps = nullptr,
                                     const MvpLinkClock* mvp_clock = nullptr,
-                                    const SettingReach* settings = nullptr);
+                                    const SettingReach* settings = nullptr,
+                                    const QuestLinkBook* quests = nullptr);
 
 // UNE LIGNE PEUT-ELLE PORTER UNE BALISE ? Les deux espèces s'ouvrent sur « < » :
 // sans lui, il n'y a rien à décorer.

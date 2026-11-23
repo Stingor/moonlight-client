@@ -45,7 +45,8 @@ ChatDecorTables ChatTabsView::Tables() const noexcept {
                          .creators = &creators_,
                          .maps = maps_,
                          .mvp_clock = &mvp_clock_,
-                         .settings = &setting_reach_};
+                         .settings = &setting_reach_,
+                         .quests = &quest_book_};
 }
 
 void ChatTabsView::Publish(DecoratedChatLine line, ro::ui::ChatLineView& view, GroupViews& views) {

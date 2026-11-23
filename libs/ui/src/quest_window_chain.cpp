@@ -16,6 +16,7 @@
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/chat_link_offer.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_widgets.h"
 
@@ -30,6 +31,9 @@ namespace {
 
 // La gouttière d'une ligne : le rail, puis les stations d'un arrêt partagé,
 // décalées sur leur embranchement ; le texte commence après.
+// Où monte une étape qu'un lien désigne : à cette fraction de la hauteur du
+// détail, depuis le haut.
+constexpr float kLinkedStepScrollRatio = 0.15F;
 constexpr float kRailX = 11.0F;
 constexpr float kBranchX = 24.0F;
 constexpr float kGutter = 38.0F;
@@ -277,6 +281,7 @@ void DrawSuggestion(QuestWindowState& state, const QuestChainView& chain, bool s
   }
   if (SkinSmallButton(core::Tr("Voir l'étape"), skin)) {
     state.chain_step_open = Owned(step.key);
+    state.scroll_to_chain_step = true;
   }
   const std::size_t others = chain.suggestions.size() - 1;
   if (others == 1) {
@@ -315,7 +320,8 @@ void DrawLegend() {
     ColoredText(FaintInk(), WordsOf(kLooks[at]).label);
   }
   ColoredParagraph(FaintInk(), core::Tr("Cliquez sur une étape pour la déplier ; survolez-la pour "
-                                        "voir ce qu'elle demande et ce qu'elle ouvre."));
+                                        "voir ce qu'elle demande et ce qu'elle ouvre ; Maj+clic "
+                                        "pour la lier dans le chat."));
 }
 
 // ── UNE ÉTAPE DÉPLIÉE ───────────────────────────────────────────────────────
@@ -443,8 +449,19 @@ void DrawStation(QuestWindowState& state, std::uint32_t entry_id, const QuestCha
   const float row_height =
       std::max(ImGui::GetTextLineHeight() + 2.0F * Px(kRowPadding), 2.0F * Px(kDotRadius + 1.0F));
   const bool open = state.chain_step_open == step.key;
-  if (ImGui::InvisibleButton("##etape", ImVec2(width, row_height))) {
+  const bool pressed = ImGui::InvisibleButton("##etape", ImVec2(width, row_height));
+  // ⚠ LE MAJ+CLIC PREND LE LIEN SANS REPLIER : l'étape reste comme le joueur
+  // la regardait.
+  if (OfferChatLink(true)) {
+    action.share = QuestShareAsk{.entry_id = entry_id, .step_key = Owned(step.key)};
+  } else if (pressed && !ImGui::GetIO().KeyShift) {
     state.chain_step_open = open ? std::string() : Owned(step.key);
+  }
+  // L'ÉTAPE DÉSIGNÉE MONTE PRÈS DU HAUT : sa fiche, dépliée dessous, reste en vue.
+  if (open && state.scroll_to_chain_step) {
+    ImGui::SetScrollFromPosY(ImGui::GetItemRectMin().y - ImGui::GetWindowPos().y,
+                             kLinkedStepScrollRatio);
+    state.scroll_to_chain_step = false;
   }
   const bool hovered = ImGui::IsItemHovered();
   if (hovered) {
@@ -619,6 +636,8 @@ void DrawChain(QuestWindowState& state, std::uint32_t entry_id, const QuestChain
   for (std::size_t line = 0; line < chain.lines.size(); ++line) {
     DrawLine(state, entry_id, chain, line, lit, staff_tools, skin, action, requests);
   }
+  // Servie, ou l'étape n'existe pas dans ce parcours : la demande retombe.
+  state.scroll_to_chain_step = false;
   ImGui::PopID();
 }
 

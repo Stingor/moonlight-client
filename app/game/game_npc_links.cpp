@@ -12,12 +12,15 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <optional>
 #include <string>
+#include <utility>
 
 #include "ro/vfs/item_link.h"
 
 #include "chat/chat_setting_link.h"
 #include "game/game.h"
+#include "game/quest_stage.h"
 #include "game/setting_destination_open.h"
 #include "game/ui_window_rounds.h"
 #include "options/setting_links.h"
@@ -109,6 +112,14 @@ void Game::FollowNpcDialogLink(const ro::ui::NpcDialogAnswer& answer, std::uint3
         } else if (answer.gesture == ro::ui::ChatLinkGesture::kDescribe) {
           OpenSettingDestination(*destination, windows_);
         }
+      }
+      return;
+    // LE JOURNAL, ouvert sur la quête, l'affiche ou l'étape — ou le lien
+    // reposé, nommé chez nous comme dans le fil.
+    case ro::ui::DialogTargetKind::kQuest:
+      if (std::optional<PendingChatLink> again =
+              pieces_.quests->FollowLink(windows_.quests, answer.target.key, answer.gesture)) {
+        static_cast<void>(PlaceInChatInput(std::move(*again)));
       }
       return;
     // LA FICHE DU MONSTRE. ⚠ L'IDENTIFIANT DU SCRIPT EST CELUI DE LA BASE, et

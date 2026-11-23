@@ -86,10 +86,12 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
   // a bougé ; sinon une quête achevée, qui l'emporte sur une quête au journal
   // (le serveur peut redonner une quête de l'étape à qui l'a finie), qui
   // l'emporte sur la marque du joueur.
+  std::vector<bool> told(count, false);
   for (std::size_t rank = 0; rank < count; ++rank) {
     const QuestChainStep& step = chain.steps[rank];
     if (const std::optional<std::int32_t> value = VariableOf(facts, step.variable);
         value.has_value() && *value > 0) {
+      told[rank] = true;
       if (*value >= step.done_at) {
         status[rank].state = QuestStepState::kDone;
         status[rank].proof = QuestStepProof::kQuest;
@@ -112,7 +114,10 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
   }
 
   // CE QUI SE DÉDUIT : une étape atteinte prouve celles qu'elle demande, quand
-  // elle les demande toutes. « 3 des 4 » ne dit pas lesquelles.
+  // elle les demande toutes. « 3 des 4 » ne dit pas lesquelles. ⚠ UNE ÉTAPE
+  // QUE SA VARIABLE DIT EN COURS LE RESTE : le serveur la sait, la déduction ne
+  // fait que supposer — et des scripts posent la variable d'une étape sans en
+  // vérifier les prérequis.
   for (bool changed = true; changed;) {
     changed = false;
     for (std::size_t rank = 0; rank < count; ++rank) {
@@ -122,7 +127,7 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
         continue;
       }
       for (const std::size_t before : after[rank]) {
-        if (status[before].state != QuestStepState::kDone) {
+        if (status[before].state != QuestStepState::kDone && !told[before]) {
           status[before].state = QuestStepState::kDone;
           status[before].proof = QuestStepProof::kInferred;
           changed = true;

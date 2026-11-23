@@ -1,6 +1,7 @@
 #include "chat/chat_item_link.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -14,8 +15,8 @@
 namespace moonclient {
 namespace {
 
-// Le premier octet des huit balises, `<ITEML>`, `<STYL>`, `<MOBL>`, `<CRAF>`,
-// `<NAVIL>`, `<MVPL>`, `<NAVS>` et `<SETL>`. ⚠ UNE ESPÈCE QUI S'OUVRIRAIT AUTREMENT ne
+// Le premier octet des balises, `<ITEML>`, `<STYL>`, `<MOBL>`, `<CRAF>`, `<NAVIL>`,
+// `<MVPL>`, `<NAVS>`, `<SETL>`, `<QSTL>`… ⚠ UNE ESPÈCE QUI S'OUVRIRAIT AUTREMENT ne
 // passerait pas `MayCarryChatTags`, et resterait à l'écran telle quelle.
 constexpr char kChatTagLead = '<';
 static_assert(ro::vfs::kItemLinkOpen.front() == kChatTagLead);
@@ -27,6 +28,7 @@ static_assert(kNaviSearchLinkOpen.front() == kChatTagLead);
 static_assert(kSettingLinkOpen.front() == kChatTagLead);
 static_assert(kOutfitLinkOpen.front() == kChatTagLead);
 static_assert(kLayerLinkOpen.front() == kChatTagLead);
+static_assert(kQuestLinkOpen.front() == kChatTagLead);
 
 // UNE BALISE D'OBJET, posée dans la ligne en cours de composition. Rend ce
 // qu'il faut sauter dans la source.
@@ -389,6 +391,38 @@ static_assert(kLayerLinkOpen.front() == kChatTagLead);
   return after;
 }
 
+// UN LIEN DE QUÊTE, nommé chez le lecteur. Une quête que ses catalogues
+// ignorent laisse le libellé de repli entre crochets, en texte inerte.
+[[nodiscard]] std::size_t PlaceQuestTag(std::string_view tail, const QuestLinkBook* quests,
+                                        DecoratedChatLine* out) {
+  QuestLink link;
+  std::size_t after = 0;
+  if (ParseQuestLink(tail, &link, &after) != QuestLinkRead::kRead) {
+    out->text.append(tail.substr(0, after));
+    return after;
+  }
+  const std::optional<QuestLinkKey> key = ParseQuestLinkKey(link.key);
+  const QuestLinkTarget target =
+      key.has_value() && quests != nullptr ? ResolveQuestLink(*key, *quests) : QuestLinkTarget{};
+  if (!target.known()) {
+    if (!link.fallback.empty()) {
+      out->text.push_back('[');
+      out->text.append(link.fallback);
+      out->text.push_back(']');
+    }
+    return after;
+  }
+  const std::string label = QuestLinkLabel(target);
+  const auto offset = static_cast<std::uint32_t>(out->text.size());
+  out->text.append(label);
+  out->links.push_back(ro::ui::ChatLinkSpan{.offset = offset,
+                                            .length = static_cast<std::uint32_t>(label.size()),
+                                            .kind = ro::ui::ChatLinkKind::kQuest});
+  out->carried.push_back(
+      ChatLinkTarget{.kind = ro::ui::ChatLinkKind::kQuest, .quest_key = std::move(link.key)});
+  return after;
+}
+
 }  // namespace
 
 std::string StyleLinkLabel(std::string_view owner) {
@@ -412,7 +446,8 @@ bool MayCarryChatTags(std::string_view raw) {
 bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
                       const ro::vfs::ItemWords& words, DecoratedChatLine* out,
                       const CreatorNames* creators, const ro::vfs::MapDisplayNames* maps,
-                      const MvpLinkClock* mvp_clock, const SettingReach* settings) {
+                      const MvpLinkClock* mvp_clock, const SettingReach* settings,
+                      const QuestLinkBook* quests) {
   if (out == nullptr || !MayCarryChatTags(raw) ||
       (ro::vfs::FindItemLink(raw, 0) == std::string_view::npos &&
        ro::sim::FindStyleTag(raw, 0) == std::string_view::npos &&
@@ -422,6 +457,7 @@ bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
        FindMvpLink(raw, 0) == std::string_view::npos &&
        FindNaviSearchLink(raw, 0) == std::string_view::npos &&
        FindSettingLink(raw, 0) == std::string_view::npos &&
+       FindQuestLink(raw, 0) == std::string_view::npos &&
        FindOutfitLink(raw, 0) == std::string_view::npos &&
        FindLayerLink(raw, 0) == std::string_view::npos)) {
     return false;
@@ -445,8 +481,9 @@ bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
     const std::size_t setting_at = FindSettingLink(raw, at);
     const std::size_t outfit_at = FindOutfitLink(raw, at);
     const std::size_t layer_at = FindLayerLink(raw, at);
+    const std::size_t quest_at = FindQuestLink(raw, at);
     const std::size_t tag = std::min({item_at, style_at, monster_at, recipe_at, place_at, mvp_at,
-                                      search_at, setting_at, outfit_at, layer_at});
+                                      search_at, setting_at, outfit_at, layer_at, quest_at});
     if (tag == std::string_view::npos) {
       out->text.append(raw.substr(at));
       break;
@@ -471,6 +508,8 @@ bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
       after = PlaceOutfitTag(raw.substr(tag), out);
     } else if (tag == layer_at) {
       after = PlaceLayerTag(raw.substr(tag), out);
+    } else if (tag == quest_at) {
+      after = PlaceQuestTag(raw.substr(tag), quests, out);
     } else {
       after = PlaceItemTag(raw.substr(tag), items, words, creators, out);
     }

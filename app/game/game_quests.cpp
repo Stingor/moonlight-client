@@ -4,9 +4,12 @@
 // du staff.
 
 #include <ctime>
+#include <optional>
 #include <string>
+#include <utility>
 
 #include "character/staff_view.h"
+#include "chat/chat_quest_link.h"
 #include "game/game.h"
 #include "game/quest_stage.h"
 #include "game/tracker_stage.h"
@@ -51,6 +54,14 @@ void Game::AdvanceQuests(std::uint32_t now_ms) {
   if (const std::uint32_t monster = pieces_.quests->TakeMonster();
       monster != 0 && monster_sheet_.has_value()) {
     monster_sheet_->Open(windows_.monster_sheet->state, monster, /*by_view=*/false);
+  }
+  // UN MAJ+CLIC DANS LE JOURNAL : le lien de la quête, de l'affiche ou de
+  // l'étape, posé dans la saisie.
+  if (const std::optional<QuestLinkKey> shared = pieces_.quests->TakeShare(); shared.has_value()) {
+    if (PendingChatLink posed = QuestPendingLink(*shared, pieces_.quests->link_book());
+        !posed.shown.empty()) {
+      static_cast<void>(PlaceInChatInput(std::move(posed)));
+    }
   }
   if (pieces_.quests->TakeSettings()) {
     GameSettings::OpenOptionsAt(windows_, OptionSection::kQuestTracker);

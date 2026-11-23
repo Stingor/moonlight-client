@@ -41,6 +41,7 @@
 #include "game/chat_room_stage.h"
 #include "game/damage_meter_stage.h"
 #include "game/game.h"
+#include "game/quest_stage.h"
 #include "game/setting_destination_open.h"
 #include "game/ui_answers.h"
 #include "game/ui_chat_ask.h"
@@ -222,6 +223,8 @@ void Game::StageChat(std::uint32_t now_ms) {
   // LES LIENS DE RÉGLAGE DU FIL : une destination que le lecteur n'a pas — l'onglet
   // d'un compagnon absent — reste en texte inerte.
   chat_tabs_->ReadsSettingReach(SettingReachOf(pieces_));
+  // ET LES LIENS DE QUÊTE : une quête que nos catalogues ignorent reste inerte.
+  chat_tabs_->ReadsQuestBook(pieces_.quests->link_book());
   chat_tabs_->JudgesMvpLinks(
       [this](const MvpLink& link) { return pieces_.mvp_tracker->FactsFor(link); });
   // L'APPARENCE PRÊTE LE TEXTE RICHE à toutes les fenêtres : une copie, parce

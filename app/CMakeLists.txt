@@ -293,6 +293,7 @@ add_library(moonclient_chatlinks STATIC
     chat/copied_place.cpp
     chat/chat_recipe_link.cpp
     chat/chat_setting_link.cpp
+    chat/chat_quest_link.cpp
     chat/chat_outfit_link.cpp
     chat/chat_layer_link.cpp
     chat/chat_mention_piece.cpp
@@ -314,7 +315,7 @@ add_library(moonclient_chatlinks STATIC
 # ⚠ `ro_net` EN PRIVÉ : l'auteur d'une ligne relayée de Discord se lit avec
 # `ro/net/discord_relay.h`, et rien de `net` ne paraît dans les en-têtes d'ici.
 target_link_libraries(moonclient_chatlinks
-    PUBLIC ro_sim ro_ui ro_vfs moonclient_itemfacts moonclient_settinglinks
+    PUBLIC ro_sim ro_ui ro_vfs moonclient_itemfacts moonclient_settinglinks moonclient_quests
     PRIVATE ro_core ro_net ro_warnings)
 
 target_include_directories(moonclient_chatlinks PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -733,6 +734,7 @@ add_library(moonclient_quests STATIC
     quest/quest_chain.cpp
     quest/quest_chain_view.cpp
     quest/quest_delta.cpp
+    quest/quest_link.cpp
     quest/quest_memory.cpp
     quest/quest_npc_node.cpp
     quest/quest_rules.cpp
@@ -2281,6 +2283,7 @@ add_executable(moonclient
     game/game_quests.cpp
     game/quest_authoring.cpp
     game/quest_compose.cpp
+    game/quest_links.cpp
     game/quest_edit.cpp
     game/quest_stage.cpp
     game/tracker_stage.cpp
