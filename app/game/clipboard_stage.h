@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <filesystem>
 
 #include "capture/clipboard_desk.h"
 
@@ -24,11 +25,11 @@ struct ClipboardReporters {
 // l'éteindre, qui passe par le chemin d'un clic sur sa case et s'enregistre.
 // Rend le lieu à rejoindre, le monstre ou l'item à décrire qu'une ligne
 // demande : le guidage, la fiche et les commandes du staff sont au jeu.
-[[nodiscard]] ClipboardDeskAsk AdvanceClipboard(ClipboardDesk& desk,
-                                                const ClipboardReporters& reporters,
-                                                UiWindows& windows, GameSettings& settings,
-                                                const OptionTargets& to,
-                                                const ClipboardLinkContext& context,
-                                                std::uint32_t now_ms);
+// `client_root` porte le dossier où l'historique se garde, quand l'option le
+// demande.
+[[nodiscard]] ClipboardDeskAsk AdvanceClipboard(
+    ClipboardDesk& desk, const ClipboardReporters& reporters, UiWindows& windows,
+    GameSettings& settings, const OptionTargets& to, const ClipboardLinkContext& context,
+    const std::filesystem::path& client_root, std::uint32_t now_ms);
 
 }  // namespace moonclient

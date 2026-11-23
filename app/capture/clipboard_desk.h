@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <map>
 #include <optional>
 #include <string>
@@ -56,6 +58,15 @@ struct ClipboardLinkContext {
   const ro::vfs::ItemWords* item_words = nullptr;
 };
 
+// CE QUE LES OPTIONS DEMANDENT DE L'HISTORIQUE : s'il note, combien il
+// retient, s'il se garde d'une session à l'autre, et dans quel fichier.
+struct ClipboardKeeping {
+  bool recording = false;
+  bool saved = false;
+  std::size_t capacity = kClipboardHistoryCapacity;
+  std::filesystem::path file;
+};
+
 // LE BUREAU DE L'HISTORIQUE : l'historique, l'écoute des copies d'ImGui, les
 // vignettes des images, et ce que la fenêtre demande.
 //
@@ -81,7 +92,7 @@ class ClipboardDesk {
   //
   // `chat_input` est la saisie où « coller dans la conversation » écrit ; nulle,
   // le geste est grisé.
-  [[nodiscard]] ClipboardDeskAsk Advance(ClipboardRound& round, bool recording,
+  [[nodiscard]] ClipboardDeskAsk Advance(ClipboardRound& round, const ClipboardKeeping& keeping,
                                          ro::ui::ChatInputState* chat_input,
                                          const ClipboardLinkContext& context);
 
@@ -99,6 +110,14 @@ class ClipboardDesk {
   // Les lieux et les monstres des lignes, lus dans leur balise : `reachable`,
   // `describable` et `detail`.
   void MarkLinks(const ClipboardLinkContext& context);
+  // LE FICHIER DE L'HISTORIQUE GARDÉ : relu quand la garde s'allume, réécrit
+  // peu après chaque changement, effacé quand elle s'éteint.
+  //
+  // 🔴 IL N'EXISTE QUE TANT QUE L'HISTORIQUE ET SA GARDE SONT ALLUMÉS. Un
+  // fichier trouvé au lancement, garde éteinte, est effacé aussi : le réglage a
+  // pu être retouché à la main, et ce qui a été copié ne traîne pas.
+  void KeepOnDisk(const ClipboardKeeping& keeping, std::uint64_t now_ms);
+  void WriteKept(std::uint64_t now_ms);
 
   ClipboardHistory history_;
   // Le contexte où l'écoute est posée, et la fonction qu'elle a remplacée.
@@ -115,6 +134,14 @@ class ClipboardDesk {
   // Les libellés des lieux et des monstres, que `detail` des lignes désigne :
   // refaits avec elles.
   std::vector<std::string> link_labels_;
+  // Le fichier gardé, vide tant que la garde n'est pas allumée ; la révision
+  // qu'il porte, et quand l'écrire.
+  std::filesystem::path kept_file_;
+  std::uint64_t kept_revision_ = 0;
+  std::uint64_t write_due_ms_ = 0;
+  // Le fichier a été effacé une fois, garde éteinte : inutile de le refaire à
+  // chaque image.
+  bool absence_checked_ = false;
 };
 
 }  // namespace moonclient

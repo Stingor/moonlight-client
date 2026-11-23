@@ -1408,6 +1408,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/recommended_catalog_test.cpp
         app/quest_chain_test.cpp
         app/clipboard_history_test.cpp
+        app/clipboard_history_file_test.cpp
         app/storage_tab_names_test.cpp
         app/transfer_hold_test.cpp
         app/navi_prefs_test.cpp

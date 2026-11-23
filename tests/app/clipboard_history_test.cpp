@@ -171,3 +171,47 @@ TEST_CASE("Presse-papiers : une ligne modifiée garde sa place et se reclasse", 
     CHECK(history.entries()[1].text == "https://moonlight.example/poring");
   }
 }
+
+TEST_CASE("Presse-papiers : la capacité se règle entre ses bornes", "[app][clipboard]") {
+  ClipboardHistory history;
+  history.SetRecording(true);
+  for (std::size_t rank = 0; rank < moonclient::kClipboardHistoryMostCapacity + 5; ++rank) {
+    history.NoteText("copie " + std::to_string(rank), kStartMs + rank);
+  }
+  CHECK(history.entries().size() == kClipboardHistoryCapacity);
+  history.SetCapacity(moonclient::kClipboardHistoryMostCapacity + 50);
+  CHECK(history.capacity() == moonclient::kClipboardHistoryMostCapacity);
+  history.SetCapacity(0);
+  CHECK(history.capacity() == moonclient::kClipboardHistoryLeastCapacity);
+  REQUIRE(history.entries().size() == moonclient::kClipboardHistoryLeastCapacity);
+  CHECK(history.entries().front().text ==
+        "copie " + std::to_string(moonclient::kClipboardHistoryMostCapacity + 4));
+}
+
+TEST_CASE("Presse-papiers : la reprise passe derrière la session, sans doublon",
+          "[app][clipboard]") {
+  ClipboardHistory history;
+  history.SetRecording(true);
+  history.NoteText("Poring", kStartMs);
+  const std::vector<moonclient::SavedClip> saved = {
+      {.text = "Lunatic", .pinned = true, .age_ms = 500},
+      {.text = "Poring", .age_ms = 900},
+      {.text = "", .age_ms = 0},
+  };
+  history.Restore(saved, kStartMs + 1000);
+  REQUIRE(history.entries().size() == 2);
+  CHECK(history.entries()[0].text == "Poring");
+  CHECK(history.entries()[1].text == "Lunatic");
+  CHECK(history.entries()[1].pinned);
+  CHECK(history.entries()[1].noted_ms == kStartMs + 500);
+  CHECK(history.current_serial() == history.entries()[0].serial);
+
+  SECTION("ce qui se garde : les textes, la plus récente d'abord") {
+    history.NotePicture(Filled(4, 4, 1), kStartMs + 1000);
+    const std::vector<moonclient::SavedClip> kept = history.Saved(kStartMs + 2000);
+    REQUIRE(kept.size() == 2);
+    CHECK(kept[0].text == "Poring");
+    CHECK(kept[0].age_ms == 2000);
+    CHECK(kept[1].pinned);
+  }
+}

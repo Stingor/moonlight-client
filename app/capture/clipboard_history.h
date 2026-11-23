@@ -14,16 +14,31 @@ namespace moonclient {
 
 // L'HISTORIQUE DU PRESSE-PAPIERS : les dernières copies faites dans le client.
 //
-// 🔴 EN MÉMOIRE SEULEMENT, ET ÉTEINT D'USINE. Une copie porte un chuchotement,
-// un nom, une adresse : rien de tout cela n'est écrit sur le disque, et
-// éteindre l'historique l'oublie aussitôt, épingles comprises.
+// 🔴 EN MÉMOIRE, ET ÉTEINT D'USINE. Une copie porte un chuchotement, un nom,
+// une adresse : rien n'en va sur le disque sans que le joueur l'ait demandé
+// (voir `clipboard_history_file.h`), et éteindre l'historique l'oublie
+// aussitôt, épingles comprises.
 //
 // ⚠ CE QUI EST NOTÉ EST CE QUI EST PARTI, pas ce qui a été demandé : le texte
 // tel qu'ImGui l'a remis au système, l'animation telle que le presse-papiers
 // l'a acceptée.
 
-// Les copies retenues, épingles comprises.
+// LES COPIES RETENUES, épingles comprises : le réglage d'usine, et les bornes
+// que le réglage du joueur respecte.
 inline constexpr std::size_t kClipboardHistoryCapacity = 20;
+inline constexpr std::size_t kClipboardHistoryLeastCapacity = 10;
+inline constexpr std::size_t kClipboardHistoryMostCapacity = 100;
+
+// UNE COPIE DE TEXTE GARDÉE D'UNE SESSION À L'AUTRE : les images n'en sont
+// pas, elles restent en mémoire.
+struct SavedClip {
+  std::string text;
+  bool pinned = false;
+  // Depuis combien de temps elle a été copiée.
+  std::uint64_t age_ms = 0;
+
+  friend bool operator==(const SavedClip&, const SavedClip&) = default;
+};
 
 // CE QUE LES IMAGES PEUVENT PESER ENSEMBLE. Une capture d'écran entier pèse
 // huit mégaoctets en RGBA ; au-delà, la plus ancienne non épinglée lâche son
@@ -67,6 +82,19 @@ class ClipboardHistory {
   // Allumer ne rend rien ; éteindre oublie tout.
   void SetRecording(bool recording);
   [[nodiscard]] bool recording() const noexcept { return recording_; }
+
+  // Ramenée entre ses bornes. Plus basse, elle retire aussitôt l'excédent, les
+  // plus anciennes non épinglées d'abord.
+  void SetCapacity(std::size_t capacity);
+  [[nodiscard]] std::size_t capacity() const noexcept { return capacity_; }
+
+  // ── D'UNE SESSION À L'AUTRE ────────────────────────────────────────────────
+  // Reprend des copies gardées, la plus récente d'abord, DERRIÈRE celles de la
+  // session : une copie déjà présente n'est pas doublée, et aucune ne devient
+  // « en cours ». Sans effet éteint.
+  void Restore(std::span<const SavedClip> saved, std::uint64_t now_ms);
+  // Ce qui se garde : les textes, la plus récente d'abord.
+  [[nodiscard]] std::vector<SavedClip> Saved(std::uint64_t now_ms) const;
 
   // ── CE QUI SE NOTE ─────────────────────────────────────────────────────────
   // Sans effet éteint, ou pour un texte vide.
@@ -116,6 +144,7 @@ class ClipboardHistory {
   [[nodiscard]] std::uint32_t NextSerial() noexcept { return ++last_serial_; }
 
   bool recording_ = false;
+  std::size_t capacity_ = kClipboardHistoryCapacity;
   std::vector<ClipboardEntry> entries_;
   std::uint32_t last_serial_ = 0;
   std::uint32_t current_serial_ = 0;

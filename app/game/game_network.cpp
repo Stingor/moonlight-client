@@ -521,7 +521,7 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
           .staff_tools = Rights().staff_tools,
           .items = pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().items : nullptr,
           .item_words = &*pieces_.item_words},
-      now_ms);
+      client_root_, now_ms);
   if (clip.place.has_value() && clip.warp) {
     SendStaffWarp(WarpPlaceOf(*clip.place), Rights(), link_, world_);
   } else if (clip.place.has_value()) {

@@ -247,10 +247,67 @@ void ClipboardHistory::PushFront(ClipboardEntry entry) {
   ++revision_;
 }
 
+void ClipboardHistory::SetCapacity(std::size_t capacity) {
+  const std::size_t bounded =
+      std::clamp(capacity, kClipboardHistoryLeastCapacity, kClipboardHistoryMostCapacity);
+  if (bounded == capacity_) {
+    return;
+  }
+  capacity_ = bounded;
+  const std::size_t before = entries_.size();
+  KeepWithinCapacity();
+  if (entries_.size() != before) {
+    if (Find(current_serial_) == nullptr) {
+      current_serial_ = 0;
+    }
+    ++revision_;
+  }
+}
+
+void ClipboardHistory::Restore(std::span<const SavedClip> saved, std::uint64_t now_ms) {
+  if (!recording_) {
+    return;
+  }
+  bool added = false;
+  for (const SavedClip& clip : saved) {
+    const bool present = std::ranges::any_of(entries_, [&](const ClipboardEntry& entry) {
+      return !entry.text.empty() && entry.text == clip.text;
+    });
+    if (clip.text.empty() || present) {
+      continue;
+    }
+    ClipboardEntry entry;
+    entry.serial = NextSerial();
+    entry.kind = ro::ui::ClassifyClip(clip.text);
+    entry.text = clip.text;
+    entry.pinned = clip.pinned;
+    entry.noted_ms = now_ms > clip.age_ms ? now_ms - clip.age_ms : 0;
+    entries_.push_back(std::move(entry));
+    added = true;
+  }
+  if (added) {
+    KeepWithinCapacity();
+    ++revision_;
+  }
+}
+
+std::vector<SavedClip> ClipboardHistory::Saved(std::uint64_t now_ms) const {
+  std::vector<SavedClip> kept;
+  for (const ClipboardEntry& entry : entries_) {
+    if (entry.text.empty()) {
+      continue;
+    }
+    kept.push_back(SavedClip{.text = entry.text,
+                             .pinned = entry.pinned,
+                             .age_ms = now_ms > entry.noted_ms ? now_ms - entry.noted_ms : 0});
+  }
+  return kept;
+}
+
 void ClipboardHistory::KeepWithinCapacity() {
   // La plus ancienne NON ÉPINGLÉE s'en va ; si toutes le sont, la plus ancienne
   // tout court — la capacité est un plafond, pas une suggestion.
-  while (entries_.size() > kClipboardHistoryCapacity) {
+  while (entries_.size() > capacity_) {
     auto oldest = std::find_if(entries_.rbegin(), entries_.rend(),
                                [](const ClipboardEntry& entry) { return !entry.pinned; });
     if (oldest == entries_.rend()) {

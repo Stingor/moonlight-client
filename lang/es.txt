@@ -25093,9 +25093,6 @@ tr: Dirección
 fr: Allumer l'historique
 tr: Activar el historial
 
-fr: Allumé, il garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — le temps de la partie. Rien n'est écrit sur le disque.
-tr: Activado, guarda las últimas copias hechas en el cliente — nombres, enlaces de items, posiciones, capturas — durante la sesión. No se escribe nada en el disco.
-
 fr: Aucune copie ne correspond.
 tr: Ninguna copia coincide.
 
@@ -25113,9 +25110,6 @@ tr: Desfijar
 
 fr: GIF
 tr: GIF
-
-fr: Garde les vingt dernières copies faites dans le client — noms, liens d'items, positions, captures — pour les reprendre dans leur fenêtre (Ctrl+Maj+V par défaut). En mémoire seulement : rien n'est écrit sur le disque, et éteindre l'historique l'oublie.
-tr: Guarda las veinte últimas copias hechas en el cliente — nombres, enlaces de items, posiciones, capturas — para reutilizarlas desde su ventana (Ctrl+Mayús+V por defecto). Solo en memoria: no se escribe nada en el disco, y desactivar el historial lo olvida.
 
 fr: Historique du presse-papiers
 tr: Historial del portapapeles
@@ -25182,3 +25176,24 @@ tr: Obtener
 
 fr: Staff : @item, un exemplaire de
 tr: Staff: @item, un ejemplar de
+
+fr: Allumé, il garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — le temps de la partie, ou d'une partie à l'autre si les options le demandent.
+tr: Activado, guarda las últimas copias hechas en el cliente — nombres, enlaces de items, posiciones, capturas — durante la partida, o de una partida a otra si las opciones lo piden.
+
+fr: Garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — pour les reprendre dans leur fenêtre (Ctrl+Maj+V par défaut). Éteindre l'historique l'oublie, et efface ce qui en était gardé sur le disque.
+tr: Guarda las últimas copias hechas en el cliente — nombres, enlaces de items, posiciones, capturas — para reutilizarlas desde su ventana (Ctrl+Mayús+V por defecto). Desactivar el historial lo olvida, y borra lo que se guardaba en el disco.
+
+fr: Copies retenues
+tr: Copias guardadas
+
+fr: Combien de copies la fenêtre garde. Les épinglées comptent dans le nombre, mais partent en dernier.
+tr: Cuántas copias guarda la ventana. Las fijadas cuentan, pero se van las últimas.
+
+fr: Garder d'une session à l'autre
+tr: Guardar de una sesión a otra
+
+fr: Écrit l'historique dans savedata/clipboard_history.yml pour le retrouver au prochain lancement, épingles comprises. Les textes seulement : une capture ou un GIF reste en mémoire.
+tr: Escribe el historial en savedata/clipboard_history.yml para encontrarlo en el próximo inicio, fijadas incluidas. Solo los textos: una captura o un GIF se queda en memoria.
+
+fr: Le fichier garde en clair ce que vous avez copié, chuchotements compris. Éteindre cette case l'efface.
+tr: El archivo guarda en claro lo que copiaste, susurros incluidos. Desmarcar esta casilla lo borra.

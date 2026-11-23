@@ -25093,9 +25093,6 @@ tr: Address
 fr: Allumer l'historique
 tr: Turn the history on
 
-fr: Allumé, il garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — le temps de la partie. Rien n'est écrit sur le disque.
-tr: When on, it keeps the latest copies made in the client — names, item links, positions, captures — for the length of the session. Nothing is written to disk.
-
 fr: Aucune copie ne correspond.
 tr: No copy matches.
 
@@ -25113,9 +25110,6 @@ tr: Unpin
 
 fr: GIF
 tr: GIF
-
-fr: Garde les vingt dernières copies faites dans le client — noms, liens d'items, positions, captures — pour les reprendre dans leur fenêtre (Ctrl+Maj+V par défaut). En mémoire seulement : rien n'est écrit sur le disque, et éteindre l'historique l'oublie.
-tr: Keeps the last twenty copies made in the client — names, item links, positions, captures — to reuse them from their window (Ctrl+Shift+V by default). In memory only: nothing is written to disk, and turning the history off forgets it.
 
 fr: Historique du presse-papiers
 tr: Clipboard history
@@ -25182,3 +25176,24 @@ tr: Obtain
 
 fr: Staff : @item, un exemplaire de
 tr: Staff: @item, one
+
+fr: Allumé, il garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — le temps de la partie, ou d'une partie à l'autre si les options le demandent.
+tr: When on, it keeps the latest copies made in the client — names, item links, positions, captures — for the session, or from one session to the next if the options ask for it.
+
+fr: Garde les dernières copies faites dans le client — noms, liens d'items, positions, captures — pour les reprendre dans leur fenêtre (Ctrl+Maj+V par défaut). Éteindre l'historique l'oublie, et efface ce qui en était gardé sur le disque.
+tr: Keeps the latest copies made in the client — names, item links, positions, captures — to reuse them from their window (Ctrl+Shift+V by default). Turning the history off forgets it, and erases what was kept on disk.
+
+fr: Copies retenues
+tr: Copies kept
+
+fr: Combien de copies la fenêtre garde. Les épinglées comptent dans le nombre, mais partent en dernier.
+tr: How many copies the window keeps. Pinned ones count, but leave last.
+
+fr: Garder d'une session à l'autre
+tr: Keep from one session to the next
+
+fr: Écrit l'historique dans savedata/clipboard_history.yml pour le retrouver au prochain lancement, épingles comprises. Les textes seulement : une capture ou un GIF reste en mémoire.
+tr: Writes the history to savedata/clipboard_history.yml to find it again at the next launch, pins included. Text only: a capture or a GIF stays in memory.
+
+fr: Le fichier garde en clair ce que vous avez copié, chuchotements compris. Éteindre cette case l'efface.
+tr: The file keeps what you copied in plain text, whispers included. Unticking this box erases it.

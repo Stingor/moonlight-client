@@ -15,6 +15,7 @@
 #include "ro/vfs/item_name.h"
 
 #include "capture/capture_clipboard.h"
+#include "capture/clipboard_history_file.h"
 #include "chat/copied_place.h"
 
 namespace moonclient {
@@ -40,6 +41,10 @@ namespace {
 // qu'on y revienne, assez peu pour ne pas le disputer aux autres applications.
 constexpr std::uint64_t kForeignCheckEveryMs = 500;
 
+// LE DÉLAI AVANT DE RÉÉCRIRE LE FICHIER GARDÉ : une rafale de copies — un
+// Ctrl+C répété, une ligne modifiée puis recopiée — n'écrit qu'une fois.
+constexpr std::uint64_t kKeptWriteDelayMs = 2000;
+
 }  // namespace
 
 void CopyTextToClipboard(std::string_view text) {
@@ -53,7 +58,14 @@ void CopyTextToClipboard(std::string_view text) {
   }
 }
 
-ClipboardDesk::~ClipboardDesk() { StopListening(); }
+ClipboardDesk::~ClipboardDesk() {
+  StopListening();
+  // ⚠ LA DERNIÈRE COPIE NE SE PERD PAS À LA FERMETURE : elle part avant le
+  // délai.
+  if (!kept_file_.empty() && kept_revision_ != history_.revision()) {
+    WriteKept(SDL_GetTicks());
+  }
+}
 
 void ClipboardDesk::Tap(ImGuiContext* context, const char* text) {
   auto* desk = static_cast<ClipboardDesk*>(ImGui::GetPlatformIO().Platform_ClipboardUserData);
@@ -100,11 +112,12 @@ void ClipboardDesk::StopListening() noexcept {
   listened_ = nullptr;
 }
 
-ClipboardDeskAsk ClipboardDesk::Advance(ClipboardRound& round, bool recording,
+ClipboardDeskAsk ClipboardDesk::Advance(ClipboardRound& round, const ClipboardKeeping& keeping,
                                         ro::ui::ChatInputState* chat_input,
                                         const ClipboardLinkContext& context) {
   const std::uint64_t now_ms = SDL_GetTicks();
-  history_.SetRecording(recording);
+  history_.SetRecording(keeping.recording);
+  history_.SetCapacity(keeping.capacity);
   Listen();
 
   ClipboardDeskAsk wanted;
@@ -136,6 +149,7 @@ ClipboardDeskAsk ClipboardDesk::Advance(ClipboardRound& round, bool recording,
   if (round.state.open) {
     WatchForeignCopy(now_ms);
   }
+  KeepOnDisk(keeping, now_ms);
   KeepThumbnails();
   rows_ = history_.View(now_ms);
   for (ro::ui::ClipEntryView& row : rows_) {
@@ -150,7 +164,7 @@ ClipboardDeskAsk ClipboardDesk::Advance(ClipboardRound& round, bool recording,
   MarkLinks(context);
   round.view = ro::ui::ClipboardWindowView{.recording = history_.recording(),
                                            .entries = rows_,
-                                           .capacity = kClipboardHistoryCapacity,
+                                           .capacity = history_.capacity(),
                                            .chat_available = chat_input != nullptr,
                                            .staff_tools = context.staff_tools};
   return wanted;
@@ -197,6 +211,40 @@ void ClipboardDesk::MarkLinks(const ClipboardLinkContext& context) {
   for (const std::size_t label : named_rows) {
     rows_[linked_rows[label]].shown = link_labels_[label];
   }
+}
+
+void ClipboardDesk::KeepOnDisk(const ClipboardKeeping& keeping, std::uint64_t now_ms) {
+  const bool wanted = keeping.recording && keeping.saved && !keeping.file.empty();
+  if (!wanted) {
+    if (!kept_file_.empty() || !absence_checked_) {
+      ForgetClipboardHistoryFile(kept_file_.empty() ? keeping.file : kept_file_);
+      kept_file_.clear();
+      write_due_ms_ = 0;
+      absence_checked_ = true;
+    }
+    return;
+  }
+  if (kept_file_ != keeping.file) {
+    // LA GARDE S'ALLUME : ce que le fichier tenait revient derrière les copies
+    // de la session, et le fichier se réécrit avec elles.
+    kept_file_ = keeping.file;
+    history_.Restore(LoadClipboardHistory(kept_file_), now_ms);
+    kept_revision_ = history_.revision();
+    write_due_ms_ = now_ms;
+    absence_checked_ = false;
+  }
+  if (history_.revision() != kept_revision_ && write_due_ms_ == 0) {
+    write_due_ms_ = now_ms + kKeptWriteDelayMs;
+  }
+  if (write_due_ms_ != 0 && now_ms >= write_due_ms_) {
+    WriteKept(now_ms);
+  }
+}
+
+void ClipboardDesk::WriteKept(std::uint64_t now_ms) {
+  static_cast<void>(SaveClipboardHistory(kept_file_, history_.Saved(now_ms)));
+  kept_revision_ = history_.revision();
+  write_due_ms_ = 0;
 }
 
 void ClipboardDesk::Play(const ro::ui::ClipboardWindowAsk& ask, ro::ui::ChatInputState* chat_input,

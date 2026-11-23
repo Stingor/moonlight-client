@@ -527,8 +527,8 @@ void DrawSleeping(const SkinArt& art, ClipboardWindowAsk& ask) {
   ImGui::Spacing();
   ImGui::TextWrapped("%s",
                      core::Tr("Allumé, il garde les dernières copies faites dans le client — noms, "
-                              "liens d'items, positions, captures — le temps de la partie. Rien "
-                              "n'est écrit sur le disque."));
+                              "liens d'items, positions, captures — le temps de la partie, ou "
+                              "d'une partie à l'autre si les options le demandent."));
   ImGui::Spacing();
   if (SkinButton(core::Tr("Allumer l'historique"), art)) {
     ask.verb = ClipVerb::kStartRecording;
