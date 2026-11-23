@@ -3410,22 +3410,52 @@ quests:
     description: Curdie is now safely back to town. Whatever it is, this place is hiding something big, something related to the Rachel Army. Let's go back to town and meet the kids.
   3085:
     title: Call from the commander
-    description: Abidal, a staff officer, has someting to tell you. The commander of the expedition seems to have an important mission for me...
+    description: <NAVI>Abidal<INFO>mid_campin,94,118,2,101,0</INFO></NAVI>, a staff officer, has someting to tell you. The commander of the expedition seems to have an important mission for me...
+    npc:
+      sprite: 4_M_SAGE_C
+      map: mid_campin
+      x: 94
+      y: 118
   3086:
     title: Commander's Duty
     description: He wants you to deliver the expedition report to the 3 countries of Rune Midgard. You need to confirm the mission from the commander.
+    npc:
+      sprite: 4_M_REDSWORD
+      map: mid_campin
+      x: 90
+      y: 121
   3087:
     title: Report to Rune Midgard
     description: You take the delivery mission. You need to talk with a messenger in the dimensional gap and prepare the delivery of the reports.
+    npc:
+      sprite: 4_M_MOCASS1
+      map: mid_camp
+      x: 206
+      y: 286
   3088:
     title: Report to the continent - Accident!
     description: You are assaulted around the dimensional gap and lose the report. You'd better return to the commander and explain to him what happened.
+    npc:
+      sprite: 4_M_REDSWORD
+      map: mid_campin
+      x: 90
+      y: 121
   3089:
     title: Report to the continent - How to restore
     description: The commander orders you to restore the report together with Abidal.
+    npc:
+      sprite: 4_M_SAGE_C
+      map: mid_campin
+      x: 94
+      y: 118
   3090:
     title: Report to the continent - Location of reports
     description: Try to find the reports scattered around Ash Vacuum. It is possible that the monsters here have taken them. Get some information from the scouts around here.
+    npc:
+      sprite: 4_M_SAGE_C
+      map: mid_campin
+      x: 94
+      y: 118
   3091:
     title: Report to the continent - Location of reports
     description: Try to find the reports scattered around Ash Vacuum. It is possible that the monsters here have taken them. Get some information from the scouts around here.
@@ -3433,12 +3463,27 @@ quests:
   3092:
     title: Report to the continent - Success to restore!
     description: Finally you restored the draft of the report with Abidal. You should go to the commander to report.
+    npc:
+      sprite: 4_M_REDSWORD
+      map: mid_campin
+      x: 90
+      y: 121
   3093:
     title: Report to the continent, report to the continent
-    description: You should deliver 3 reports to 3 countries. The recievers are Laur in Prontera, Nuria in Rachel and Gerhart in the Schwaltzval Republict.
+    description: You should deliver 3 reports to 3 countries. The recievers are <NAVI>Laur<INFO>prt_cas,108,265,2,101,0</INFO></NAVI> in Prontera, <NAVI>Nuria<INFO>ra_temple,122,174,2,101,0</INFO></NAVI> in Rachel and <NAVI>Gerhart<INFO>lhz_in01,110,174,2,101,0</INFO></NAVI> in the Schwaltzval Republict.
+    npc:
+      sprite: 1_M_LIBRARYMASTER
+      map: prt_cas
+      x: 108
+      y: 265
   3094:
     title: Report to the continent - Return to the expedition
     description: You finished delivering the reports. Return to the commander and report.
+    npc:
+      sprite: 4_M_REDSWORD
+      map: mid_campin
+      x: 90
+      y: 121
   3100:
     title: Consolidating Heavy Debt - Lost Bond of Debt
     description: Muff in Comodo seeks for a help finding his bond of debt he lost in the Papuchicha Forest near the river.
@@ -9385,75 +9430,170 @@ quests:
     title: Pursuing Rayan Moore
     summary: Mr. Kidd
     description: The conversation with Echinacea was a rather one-sided talk. You have been assigned to be Mr. Kidd's assistant so you better go speak to him.
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7013:
     title: Pursuing Rayan Moore
     summary: Echinacea
     description: '...You have expressed that you''re not comfortable with doing chores and Mr. Kidd tells you to be clear with Echinacea that you don''t want the task.'
+    npc:
+      sprite: 1_F_SIGNZISK
+      map: mid_campin
+      x: 68
+      y: 185
   7014:
     title: Pursuing Rayan Moore
     summary: Mr. Kidd
     description: '...Well, it was still impossible to win Echinacea over. You should just go back and help Mr. Kidd no matter what.'
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7015:
     title: Pursuing Rayan Moore
     summary: Rin
-    description: Mr. Kidd's request was simpler than you thought. At Southwest Morocc, you must meet Rin at the underground tavern.
+    description: Mr. Kidd's request was simpler than you thought. At Southwest Morocc, you must meet <NAVI>Rin<INFO>que_job01,84,17,2,101,0</INFO></NAVI> at the underground tavern.
+    npc:
+      sprite: 1_ETC_01
+      map: que_job01
+      x: 17
+      y: 48
   7016:
     title: Pursuing Rayan Moore
     summary: Investigate the West field of Abyss Lake
     description: You must investigate the region where Rin was ambushed. The area is somewhere west of Abyss Lake and south of the second hill from the top of the mountain...
+    npc:
+      sprite: CLEAR_NPC
+      map: hu_fild04
+      x: 235
+      y: 103
   7017:
     title: Pursuing Rayan Moore
     summary: Report to Rin
-    description: You have found a Bloody Crystal of Darkness near the forest of Hugel. You should report this to Rin.
+    description: You have found a Bloody Crystal of Darkness near the forest of Hugel. You should report this to <NAVI>Rin<INFO>que_job01,84,17,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 1_ETC_01
+      map: que_job01
+      x: 17
+      y: 48
   7018:
     title: Pursuing Rayan Moore
     summary: Deliver the journal and crystal to Mr. Kidd
-    description: You've got the journal and a Bloody Crystal of Darkness from Rin. It's now your job to deliver these to Mr. Kidd!
+    description: You've got the journal and a Bloody Crystal of Darkness from Rin. It's now your job to deliver these to <NAVI>Mr. Kidd<INFO>mid_camp,199,311,2,101,0</INFO></NAVI>!
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7019:
     title: Pursuing Rayan Moore
     description: You have delivered the journal and a crystal to Kidd, but you can't get his last words off of your mind...
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7020:
     title: Pursuing Rayan Moore
     summary: Stop all the Dandelions
     description: All of a sudden, you started to feel furious and couldn't stop the urge to beat up those enemies.
+    npc:
+      sprite: 4_M_DSTMANDEAD
+      map: que_dan01
+      x: 49
+      y: 36
   7021:
     title: Pursuing Rayan Moore
     summary: Report to Mr. Kidd
     description: You have found a Sealed Magic Scroll from one of the of a Dandelion Gang's bodies. It must be something important so you should bring it to Mr. Kidd.
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7022:
     title: Pursuing Rayan Moore
     summary: Echinacea
     description: You need to investigate the magic spell scroll. Echinacea knows which scholar to consult about it.
+    npc:
+      sprite: 1_F_SIGNZISK
+      map: mid_campin
+      x: 68
+      y: 185
   7023:
     title: Pursuing Rayan Moore
     summary: Talk with Defaria
-    description: Echinacea has introduced a scholar named "Defaria" but where is he? Is he the one baking sweet potatoes?
+    description: Echinacea has introduced a scholar named "<NAVI>Defaria<INFO>mid_camp,256,272,2,101,0</INFO></NAVI>" but where is he? Is he the one baking sweet potatoes?
+    npc:
+      sprite: 4_M_HUGRANFA
+      map: mid_camp
+      x: 256
+      y: 272
   7024:
     title: Pursuing Rayan Moore
-    description: The old scholar Defaria requested for some materials to unseal the scroll. 30 of each Holy Water, Rune of Darkness and Bloody Rune.
+    description: The old scholar <NAVI>Defaria<INFO>mid_camp,256,272,2,101,0</INFO></NAVI> requested for some materials to unseal the scroll. 30 of each <ITEM>[Holy Water]<INFO>523</INFO></ITEM>, <ITEM>[Rune of Darkness]<INFO>7511</INFO></ITEM> and <ITEM>[Bloody Rune]<INFO>7563</INFO></ITEM>.
+    npc:
+      sprite: 4_M_HUGRANFA
+      map: mid_camp
+      x: 256
+      y: 272
   7025:
     title: Pursuing Rayan Moore
     summary: Talk with Defaria
     description: You need to get all the required materials. Defaria said "I'll be waiting for your return".
+    npc:
+      sprite: 4_M_HUGRANFA
+      map: mid_camp
+      x: 256
+      y: 272
   7026:
     title: Pursuing Rayan Moore
-    description: The scroll is unsealed. Such scrolls are generally used by ^0000FForganizations to gather their members^000000. He says you should use it now but it's a question whether you should talk with Mr. Kidd first.
+    description: The scroll is unsealed. Such scrolls are generally used by ^0000FForganizations to gather their members^000000. He says you should use it now but it's a question whether you should talk with <NAVI>Mr. Kidd<INFO>mid_camp,199,311,2,101,0</INFO></NAVI> first.
+    npc:
+      sprite: 1_ETC_01
+      map: yuno_fild09
+      x: 234
+      y: 133
   7027:
     title: Pursuing Rayan Moore
     summary: Report to Mr. Kidd
     description: You heard some suspicious story while investigating the building where you arrived by using the scroll. You heard that the Dandelions are fighting each other..
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7028:
     title: Pursuing Rayan Moore
     summary: Investigate the empty house near the national border
-    description: You told Mr. Kidd what you've heard from the basement in the empty house near the national border. There will be a serious internal dispute and it'd be the perfect time to raid them.
+    description: You told <NAVI>Mr. Kidd<INFO>mid_camp,199,311,2,101,0</INFO></NAVI> what you've heard from the basement in the empty house near the national border. There will be a serious internal dispute and it'd be the perfect time to raid them.
+    npc:
+      sprite: 1_ETC_01
+      map: yuno_fild09
+      x: 234
+      y: 133
   7029:
     title: Pursuing Rayan Moore
     summary: Talk with Mr. Kidd
-    description: Rayan Moore is finally caught. Mr. Kidd will take him to Rin so she can interrogate him. Find out more details from Mr. Kidd
+    description: Rayan Moore is finally caught. <NAVI>Mr. Kidd<INFO>mid_camp,199,311,2,101,0</INFO></NAVI> will take him to Rin so she can interrogate him. Find out more details from <NAVI>Mr. Kidd<INFO>mid_camp,199,311,2,101,0</INFO></NAVI>
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7030:
     title: Pursuing Rayan Moore
     summary: Deliver the journal to Rin
-    description: Mr. Kidd has given you the Bloody Crystal of Darkness as well as a journal. Your last assignment is to bring the journal to Rin
+    description: <NAVI>Mr. Kidd<INFO>mid_camp,199,311,2,101,0</INFO></NAVI> has given you the Bloody Crystal of Darkness as well as a journal. Your last assignment is to bring the journal to <NAVI>Rin<INFO>que_job01,144,54,2,101,0</INFO></NAVI>
+    npc:
+      sprite: 1_ETC_01
+      map: que_job01
+      x: 17
+      y: 48
   7031:
     title: Pursuing Rayan Moore
     summary: (SDHF92F-SDF)
@@ -9461,40 +9601,85 @@ quests:
   7032:
     title: Pursuing Rayan Moore
     summary: (VWNM94GVWN90)
-    description: Rayan has escaped. Or, could it be Satan Morocc who took him? You must give the pattern number of the magic wavelength to Echinacea with the journal.
+    description: Rayan has escaped. Or, could it be Satan Morocc who took him? You must give the pattern number of the magic wavelength to <NAVI>Echinacea<INFO>mid_campin,68,185,2,101,0</INFO></NAVI> with the journal.
+    npc:
+      sprite: 1_F_SIGNZISK
+      map: mid_campin
+      x: 68
+      y: 185
   7033:
     title: Pursuing Rayan Moore
     summary: (CM3-TRDFGHE0)
     description: Rayan has escaped. Or, could it be Satan Morocc who took him? You must give the pattern number of the magic wavelength to Echinacea with the journal.
   7034:
     title: Pursuing Rayan Moore
-    description: Echinacea is analyzing the pattern number to detect the magic wavelength strength. This could lead us to Rayan and maybe even Satan Morocc...
+    description: <NAVI>Echinacea<INFO>mid_campin,68,185,2,101,0</INFO></NAVI> is analyzing the pattern number to detect the magic wavelength strength. This could lead us to Rayan and maybe even Satan Morocc...
+    npc:
+      sprite: 1_F_SIGNZISK
+      map: mid_campin
+      x: 68
+      y: 185
   7035:
     title: Pursuing Rayan Moore
     description: Go to the building with a mana detector attached to it at the south of this camp and ask about the trace results.
+    npc:
+      sprite: 4_M_EIN_SOLDIER
+      map: mid_camp
+      x: 191
+      y: 206
   7036:
     title: Pursuing Rayan Moore
     summary: Report to Echinacea
     description: The trace failed but the Manager says that since the stone is still intact that Rayan must still be alive somewhere. Report to Echinacea and ask her if she has any ideas on tracing Rayan Moore.
+    npc:
+      sprite: 1_F_SIGNZISK
+      map: mid_campin
+      x: 68
+      y: 185
   7037:
     title: Case closed?
-    description: The case is closed now, but what is this thing that still lingers in your head? You should ask somebody about the Dandelion request because Echinacea isn't being too helpful.
+    description: The case is closed now, but what is this thing that still lingers in your head? You should ask somebody about the Dandelion request because <NAVI>Echinacea<INFO>mid_campin,68,185,2,101,0</INFO></NAVI> isn't being too helpful.
+    npc:
+      sprite: 4_M_HUGRANFA
+      map: mid_camp
+      x: 256
+      y: 272
   7038:
     title: Passion for Baked Sweet Potatoes
     summary: 20 Sweet Potatoes and 30 Logs
-    description: You have consulted Defaria about your concern, but all you got was a chore to gather some materials for baking sweet potatoes...
+    description: You have consulted Defaria about your concern, but all you got was a chore to gather some materials for baking sweet potatoes... (20 <ITEM>[Potato]<INFO>516</INFO></ITEM> & 30 <ITEM>[Log]<INFO>7201</INFO></ITEM>)
+    npc:
+      sprite: 4_M_HUGRANFA
+      map: mid_camp
+      x: 256
+      y: 272
   7039:
     title: Dodging the conversation
     summary: Deliver 2 sweet potatoes to Mr. Kidd
     description: You questioned Defaria over and over again and he seemed to start talking about Dandelion. But, he changed the subject again and asked you to deliver some sweet potatoes to Mr. Kidd.
+    npc:
+      sprite: 4_M_ACROSS
+      map: mid_camp
+      x: 199
+      y: 311
   7040:
     title: Dodging the conversation
     summary: Deliver 2 sweet potatoes to Echinacea
     description: This time, the conversation got a bit deeper, but at last, all you got was a chore to deliver the sweet potatoes again...!
+    npc:
+      sprite: 1_F_SIGNZISK
+      map: mid_campin
+      x: 68
+      y: 185
   7041:
     title: Politics is for the Politicians
     summary: Defaria
-    description: Echinacea advises that you stop questioning the motives of the politicians and trust that they will do what is in the best interest of keeping peace. Return to Defaria and thank him for the Sweet Potatoes.
+    description: <NAVI>Echinacea<INFO>mid_campin,68,185,2,101,0</INFO></NAVI> advises that you stop questioning the motives of the politicians and trust that they will do what is in the best interest of keeping peace. Return to <NAVI>Defaria<INFO>mid_camp,256,272,2,101,0</INFO></NAVI> and thank him for the Sweet Potatoes.
+    npc:
+      sprite: 4_M_HUGRANFA
+      map: mid_camp
+      x: 256
+      y: 272
   7042:
     title: Part-time Job - Tatacho's feed
     summary: 50 Fresh Fish
@@ -14322,6 +14507,11 @@ quests:
     summary: Return after 1 hour
     description: I need to make the device which can read the magic code from the jewels. It should only take me 1 hour to finish making it.
     cooldown: true
+    npc:
+      sprite: 4_M_LGTMAN
+      map: mid_camp
+      x: 197
+      y: 237
   8254:
     title: Job Change to Ranger
     summary: Make your weight 0 and then go to Instructor Rescue
