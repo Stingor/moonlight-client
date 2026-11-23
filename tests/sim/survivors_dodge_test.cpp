@@ -335,8 +335,14 @@ TEST_CASE("Esquive survivors : le contrôle des règles la borne", "[sim][surviv
   }
 
   SECTION("plusieurs cartes qui, ensemble, rendraient intouchable") {
-    constexpr std::array<std::int32_t, 1> kMost{kWholeChancePct - 1};
-    whisper->per_level = kMost;
+    // Whisper prend tout ce que les autres cartes d'esquive laissent, moins un.
+    std::int32_t others_pct = 0;
+    for (const ro::sim::CardRule& card : cards) {
+      if (card.stat != SurvivorsStat::kDodgePct || card.card_item_id == kWhisperCardId) continue;
+      others_pct += card.per_level.empty() ? 0 : card.per_level.back();
+    }
+    const std::array<std::int32_t, 1> most{kWholeChancePct - 1 - others_pct};
+    whisper->per_level = most;
     REQUIRE(ro::sim::CheckSurvivorsRules(rules).has_value());
     const auto smokie = std::ranges::find_if(
         cards, [](const ro::sim::CardRule& card) { return card.stat == SurvivorsStat::kCritPct; });

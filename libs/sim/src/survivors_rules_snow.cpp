@@ -138,7 +138,8 @@ constexpr std::array<FoeRule, kSnowFoeCount> kSnowFoes{{
     Boss(FoeRank::kMiniBoss, kChepetId, 42, kMedium, kFire, 700, 300, 12, 1072, 25),
     Boss(FoeRank::kMiniBoss, kMystCaseId, 38, kMedium, kNeutral, 900, 250, 12, 1248, 30),
     Boss(FoeRank::kMiniBoss, kStormyKnightId, 77, kLarge, kWind, 1300, 200, 13, 936, 40),
-    Boss(FoeRank::kMiniBoss, kFreezerId, 72, kMedium, kWater, 2000, 180, 12, 1452, 55),
+    WithCard(Boss(FoeRank::kMiniBoss, kFreezerId, 72, kMedium, kWater, 2000, 180, 12, 1452, 55),
+             kFreezerCardId),
     Boss(FoeRank::kMiniBoss, kAntonioId, 10, kMedium, kHoly, 900, 100, 5, 1440, 40),
     Boss(FoeRank::kBoss, kHatiiId, 73, kLarge, kWater, 11000, 125, 35, 868, 0, kBossImmunities),
 }};

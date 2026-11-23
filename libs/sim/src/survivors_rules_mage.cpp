@@ -597,25 +597,26 @@ constexpr std::size_t kKnightSkillCount = kKnightPoolSkillCount + kKnightEvolved
 constexpr std::size_t kThiefSkillCount = kThiefPoolSkillCount + kThiefEvolvedSkillCount;
 constexpr std::size_t kArcherSkillCount = kArcherPoolSkillCount + kArcherEvolvedSkillCount;
 constexpr std::size_t kMerchantSkillCount = kMerchantPoolSkillCount + kMerchantEvolvedSkillCount;
+constexpr std::size_t kCrusaderSkillCount = kCrusaderPoolSkillCount + kCrusaderEvolvedSkillCount;
 constexpr std::size_t kSkillCount = kPoolSkills.size() + kShippedEvolvedSkillCount +
                                     kKnightSkillCount + kThiefSkillCount + kArcherSkillCount +
-                                    kMerchantSkillCount + kWeaponSkillCount;
+                                    kMerchantSkillCount + kCrusaderSkillCount + kWeaponSkillCount;
 
 }  // namespace
 
 std::span<const ClassRule> ShippedClasses() {
   // Le Magicien en tête : la partie classée et le défi prennent la première
   // classe.
-  static const std::array<ClassRule, 5> kClasses{kMage, KnightClass(), ThiefClass(), ArcherClass(),
-                                                 MerchantClass()};
+  static const std::array<ClassRule, 6> kClasses{kMage,         KnightClass(),   ThiefClass(),
+                                                 ArcherClass(), MerchantClass(), CrusaderClass()};
   return kClasses;
 }
 
 std::span<const SurvivorsSkillRule> ShippedSkills() {
   // Une table IMMUABLE, assemblée au premier appel : la réserve du Magicien,
   // ses évolués, puis les skills du Chevalier, du Voleur, de l'Archer et du
-  // Marchand, puis les homoncules du Marchand, puis les coups de l'arme, dans
-  // cet ordre.
+  // Marchand, puis les homoncules du Marchand, puis les skills du Croisé, puis
+  // les coups de l'arme, dans cet ordre.
   static const std::array<SurvivorsSkillRule, kSkillCount> kSkills = [] {
     std::array<SurvivorsSkillRule, kSkillCount> skills{};
     const std::span<const SurvivorsSkillRule> evolved = ShippedEvolvedSkills();
@@ -624,6 +625,7 @@ std::span<const SurvivorsSkillRule> ShippedSkills() {
     const std::span<const SurvivorsSkillRule> archer = ArcherSkills();
     const std::span<const SurvivorsSkillRule> merchant = MerchantSkills();
     const std::span<const SurvivorsSkillRule> homunculi = HomunculusSkills();
+    const std::span<const SurvivorsSkillRule> crusader = CrusaderSkills();
     const std::span<const SurvivorsSkillRule> weapons = WeaponSkills();
     auto out = std::copy(kPoolSkills.begin(), kPoolSkills.end(), skills.begin());
     out = std::copy_n(evolved.begin(), std::min(evolved.size(), kShippedEvolvedSkillCount), out);
@@ -633,6 +635,7 @@ std::span<const SurvivorsSkillRule> ShippedSkills() {
     out = std::copy_n(merchant.begin(),
                       std::min(merchant.size(), kMerchantSkillCount - kHomunculusSkillCount), out);
     out = std::copy_n(homunculi.begin(), std::min(homunculi.size(), kHomunculusSkillCount), out);
+    out = std::copy_n(crusader.begin(), std::min(crusader.size(), kCrusaderSkillCount), out);
     std::copy_n(weapons.begin(), std::min(weapons.size(), kWeaponSkillCount), out);
     return skills;
   }();
@@ -641,22 +644,25 @@ std::span<const SurvivorsSkillRule> ShippedSkills() {
 
 std::span<const CardRule> ShippedCards() {
   // Une table IMMUABLE, assemblée au premier appel : les cartes du Magicien,
-  // puis celles du Chevalier, du Voleur, de l'Archer et du Marchand, puis
-  // celles de l'arme.
+  // puis celles du Chevalier, du Voleur, de l'Archer, du Marchand et du
+  // Croisé, puis celles de l'arme.
   constexpr std::size_t kAllCount = kCards.size() + kKnightCardCount + kThiefCardCount +
-                                    kArcherCardCount + kMerchantCardCount + kWeaponCardCount;
+                                    kArcherCardCount + kMerchantCardCount + kCrusaderCardCount +
+                                    kWeaponCardCount;
   static const std::array<CardRule, kAllCount> kAllCards = [] {
     std::array<CardRule, kAllCount> cards{};
     const std::span<const CardRule> knight = KnightCards();
     const std::span<const CardRule> thief = ThiefCards();
     const std::span<const CardRule> archer = ArcherCards();
     const std::span<const CardRule> merchant = MerchantCards();
+    const std::span<const CardRule> crusader = CrusaderCards();
     const std::span<const CardRule> weapon = WeaponCards();
     auto out = std::copy(kCards.begin(), kCards.end(), cards.begin());
     out = std::copy_n(knight.begin(), std::min(knight.size(), kKnightCardCount), out);
     out = std::copy_n(thief.begin(), std::min(thief.size(), kThiefCardCount), out);
     out = std::copy_n(archer.begin(), std::min(archer.size(), kArcherCardCount), out);
     out = std::copy_n(merchant.begin(), std::min(merchant.size(), kMerchantCardCount), out);
+    out = std::copy_n(crusader.begin(), std::min(crusader.size(), kCrusaderCardCount), out);
     std::copy_n(weapon.begin(), std::min(weapon.size(), kWeaponCardCount), out);
     return cards;
   }();

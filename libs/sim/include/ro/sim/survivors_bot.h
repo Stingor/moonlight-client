@@ -80,6 +80,9 @@ class SurvivorsBot {
 // Le profil du Marchand : il tient près de la horde, que sa hache et son
 // chariot doivent atteindre, et laisse ses invocations faire le reste.
 [[nodiscard]] const SurvivorsBotProfile& MerchantBotProfile();
+// Le profil du Croisé : il encaisse au milieu de la horde, que sa croix et son
+// bouclier doivent atteindre, et se soigne.
+[[nodiscard]] const SurvivorsBotProfile& CrusaderBotProfile();
 // Le profil de la classe `class_key` ; nullptr pour une clé qu'aucun robot ne
 // sait jouer.
 [[nodiscard]] const SurvivorsBotProfile* BotProfileOf(std::string_view class_key);

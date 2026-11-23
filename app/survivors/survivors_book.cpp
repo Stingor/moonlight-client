@@ -373,6 +373,7 @@ const char* ClassTitleOf(const ro::sim::ClassRule& class_rule) {
   if (key == "thief") return ro::core::Tr("Assassin");
   if (key == "archer") return ro::core::Tr("Hunter");
   if (key == "merchant") return ro::core::Tr("Alchemist");
+  if (key == "crusader") return ro::core::Tr("Crusader");
   return nullptr;
 }
 

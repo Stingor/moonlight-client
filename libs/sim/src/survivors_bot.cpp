@@ -590,12 +590,34 @@ const SurvivorsBotProfile& MerchantBotProfile() {
   return kProfile;
 }
 
+const SurvivorsBotProfile& CrusaderBotProfile() {
+  // Ses coups de départ, puis Grand Cross, le soin et la parade ; Shield
+  // Charge, qui fait son union avec Shield Boomerang, est déjà tenu. Les
+  // postures viennent en dernier.
+  static constexpr std::array<std::uint16_t, 8> kSkillOrder{253, 251, 250, 254, 28, 249, 257, 258};
+  // Les cartes qui ouvrent ses évolutions d'abord, puis le Peco Peco et les
+  // passifs du Magicien.
+  static constexpr std::array<std::uint16_t, 16> kCardOrder{4358, 4565, 4319, 4572, 4116, 4031,
+                                                            4003, 4197, 4147, 4016, 4001, 4072,
+                                                            4079, 4085, 4127, 4044};
+  static const SurvivorsBotProfile kProfile{.skill_order = kSkillOrder,
+                                            .card_order = kCardOrder,
+                                            .threat_radius_units = Cells(3),
+                                            .panic_radius_units = CellTenths(15),
+                                            .gem_reach_units = Cells(10),
+                                            .edge_margin_units = Cells(20),
+                                            .heal_below_pct = 50,
+                                            .steady_steps = 5};
+  return kProfile;
+}
+
 const SurvivorsBotProfile* BotProfileOf(std::string_view class_key) {
   if (class_key == "mage") return &MageBotProfile();
   if (class_key == "knight") return &KnightBotProfile();
   if (class_key == "thief") return &ThiefBotProfile();
   if (class_key == "archer") return &ArcherBotProfile();
   if (class_key == "merchant") return &MerchantBotProfile();
+  if (class_key == "crusader") return &CrusaderBotProfile();
   return nullptr;
 }
 

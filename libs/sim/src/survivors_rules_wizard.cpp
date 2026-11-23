@@ -273,22 +273,24 @@ constexpr std::array<EvolutionRule, kShippedEvolvedSkillCount> kEvolutions{{
 std::span<const SurvivorsSkillRule> ShippedEvolvedSkills() { return kEvolvedSkills; }
 
 std::span<const EvolutionRule> ShippedEvolutions() {
-  // Celles du Magicien, puis du Chevalier, du Voleur, de l'Archer et du
-  // Marchand, assemblées au premier appel.
+  // Celles du Magicien, puis du Chevalier, du Voleur, de l'Archer, du
+  // Marchand et du Croisé, assemblées au premier appel.
   constexpr std::size_t kAllCount = kShippedEvolvedSkillCount + kKnightEvolvedSkillCount +
                                     kThiefEvolvedSkillCount + kArcherEvolvedSkillCount +
-                                    kMerchantEvolvedSkillCount;
+                                    kMerchantEvolvedSkillCount + kCrusaderEvolvedSkillCount;
   static const std::array<EvolutionRule, kAllCount> kAll = [] {
     std::array<EvolutionRule, kAllCount> all{};
     const std::span<const EvolutionRule> knight = KnightEvolutions();
     const std::span<const EvolutionRule> thief = ThiefEvolutions();
     const std::span<const EvolutionRule> archer = ArcherEvolutions();
     const std::span<const EvolutionRule> merchant = MerchantEvolutions();
+    const std::span<const EvolutionRule> crusader = CrusaderEvolutions();
     auto out = std::copy(kEvolutions.begin(), kEvolutions.end(), all.begin());
     out = std::copy_n(knight.begin(), std::min(knight.size(), kKnightEvolvedSkillCount), out);
     out = std::copy_n(thief.begin(), std::min(thief.size(), kThiefEvolvedSkillCount), out);
     out = std::copy_n(archer.begin(), std::min(archer.size(), kArcherEvolvedSkillCount), out);
-    std::copy_n(merchant.begin(), std::min(merchant.size(), kMerchantEvolvedSkillCount), out);
+    out = std::copy_n(merchant.begin(), std::min(merchant.size(), kMerchantEvolvedSkillCount), out);
+    std::copy_n(crusader.begin(), std::min(crusader.size(), kCrusaderEvolvedSkillCount), out);
     return all;
   }();
   return kAll;

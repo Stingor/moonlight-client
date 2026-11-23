@@ -672,10 +672,10 @@ TEST_CASE("Chevalier survivors : la carte Peco Peco le met en selle", "[sim][sur
 TEST_CASE("Survivors : chaque classe renaît au niveau 50", "[sim][survivors]") {
   // Chaque classe porte sa 2e classe dès le départ, puis sa transcendante :
   // Wizard puis High Wizard ; Knight puis Lord Knight ; Assassin puis Assassin
-  // Cross ; Hunter puis Sniper ; Alchemist puis Creator.
+  // Cross ; Hunter puis Sniper ; Alchemist puis Creator ; Crusader puis Paladin.
   constexpr std::uint16_t kRebornLevel = 50;
-  constexpr std::array<std::array<std::uint16_t, 3>, 5> kBodies{
-      {{9, 9, 4010}, {7, 7, 4008}, {12, 12, 4013}, {11, 11, 4012}, {18, 18, 4019}}};
+  constexpr std::array<std::array<std::uint16_t, 3>, 6> kBodies{
+      {{9, 9, 4010}, {7, 7, 4008}, {12, 12, 4013}, {11, 11, 4012}, {18, 18, 4019}, {14, 14, 4015}}};
   const ro::sim::SurvivorsRules& rules = ro::sim::ShippedSurvivorsRules();
   REQUIRE(rules.classes.size() == kBodies.size());
   for (std::size_t index = 0; index < kBodies.size(); ++index) {

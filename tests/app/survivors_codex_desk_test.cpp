@@ -249,7 +249,7 @@ TEST_CASE("Codex : les skills se suivent classe après classe, évolués compris
           "[app][survivors][codex]") {
   constexpr std::uint16_t kMageClass = 1;
   constexpr std::uint16_t kKnightClass = 2;
-  constexpr std::uint16_t kMerchantClass = 5;
+  constexpr std::uint16_t kCrusaderClass = 6;
   constexpr std::uint16_t kBash = 5;
   constexpr std::uint16_t kFrenzy = 359;
   SurvivorsCodexRowsHeld held;
@@ -266,7 +266,7 @@ TEST_CASE("Codex : les skills se suivent classe après classe, évolués compris
         kKnightClass);
   CHECK(std::ranges::is_sorted(entries, {}, &SurvivorsCodexEntry::class_id));
   CHECK(entries.front().class_id == kMageClass);
-  CHECK(entries.back().class_id == kMerchantClass);
+  CHECK(entries.back().class_id == kCrusaderClass);
 }
 
 TEST_CASE("Codex : l'heure d'arrivée de chaque monstre, par sa première source",

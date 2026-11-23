@@ -124,7 +124,7 @@ constexpr std::array<FoeRule, kDesertFoeCount> kDesertFoes{{
     Common(kSandmanId, 34, kMedium, kEarth, 55, 250, 8, 1672, 4),
     Common(kFrilldoraId, 30, kMedium, kFire, 60, 300, 8, 1540, 7),
     Common(kMardukId, 40, kLarge, kFire, 100, 300, 10, 1540, 10, kKnockbackImmune),
-    Common(kIsisId, 47, kLarge, kDark, 110, 200, 12, 1384, 12),
+    WithCard(Common(kIsisId, 47, kLarge, kDark, 110, 200, 12, 1384, 12), kIsisCardId),
     Common(kVeritId, 38, kMedium, kUndead, 90, 250, 13, 2468, 12),
     Common(kMatyrId, 31, kMedium, kDark, 60, 150, 8, 864, 10, kMatyrPack),
     Common(kRequiemId, 35, kMedium, kDark, 95, 400, 14, 1516, 13),

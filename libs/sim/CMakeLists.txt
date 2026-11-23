@@ -156,6 +156,7 @@ add_library(ro_sim STATIC
     src/survivors_rules_archer.cpp
     src/survivors_rules_merchant.cpp
     src/survivors_rules_homunculi.cpp
+    src/survivors_rules_crusader.cpp
     src/survivors_rules_weapons.cpp
     src/survivors_rules_wizard.cpp
     src/survivors_run.cpp

@@ -171,8 +171,16 @@ constexpr std::int32_t kWholePct = 100;
   return rule;
 }
 
+// Un porteur de carte : une carte de classe, qui ne tombe que pour une équipe
+// qui peut la tenir.
+[[nodiscard]] constexpr FoeRule WithCard(FoeRule rule, std::uint16_t card_item_id) noexcept {
+  rule.card_item_id = card_item_id;
+  return rule;
+}
+
 // Common(Id, niveau, taille, élément, PV, ms par case, contact, délai d'attaque, XP[,
 // comportement]).
+// WithCard(…, carte) : un porteur de carte.
 constexpr std::array<FoeRule, kLabFoeCount> kLabFoes{{
     // Les champs de Lighthalzen.
     Common(kMetalingId, 26, kSmall, kNeutral, 16, 300, 4, 384, 1),
@@ -191,7 +199,8 @@ constexpr std::array<FoeRule, kLabFoeCount> kLabFoes{{
     Common(kArmeyerDinzeId, 66, kMedium, kEarth, 100, 120, 10, 576, 10, kKnockbackImmune),
     Common(kLaurellWeinderId, 61, kMedium, kGhost, 60, 150, 7, 576, 9, kCaster),
     // Le troisième étage : les gardiens.
-    Common(kSeyrenWindsorId, 91, kMedium, kFire, 130, 170, 14, 76, 16, kKnightCharge),
+    WithCard(Common(kSeyrenWindsorId, 91, kMedium, kFire, 130, 170, 14, 76, 16, kKnightCharge),
+             kSeyrenCardId),
     Common(kEremesGuileId, 87, kMedium, kPoison, 110, 180, 13, 76, 15, kCloaker),
     Common(kHowardAltEisenId, 83, kMedium, kWater, 160, 180, 16, 76, 18, kKnockbackImmune),
     Common(kCecilDamonId, 82, kMedium, kWind, 100, 180, 10, 76, 15, kArcher),

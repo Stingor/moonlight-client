@@ -150,7 +150,12 @@ namespace {
     case kSlimPotionPitcherSkill:
     case kTouchOfHealSkill:
     case kMentalChangeSkill:
+    case kGospelSkill:
       return kHealBorrowed;
+    case kAutoGuardSkill:
+      return kReflectShieldBorrowed;
+    case kRayOfGenesisSkill:
+      return kGrandCrossBorrowed;
     case kCartCannonSkill:
     case kBioExplosionSkill:
       return kFireBallBorrowed;

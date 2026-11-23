@@ -176,7 +176,7 @@ TEST_CASE("Apparence des skills : les trois replis rendent exactement 22, 32 et 
 TEST_CASE("Apparence des skills : chaque évolution a sa ligne, sans repli", "[app][survivors]") {
   const ro::sim::SurvivorsRules& rules = ro::sim::ShippedSurvivorsRules();
   const moonclient::ArenaSkillLooks looks(rules);
-  REQUIRE(rules.evolutions.size() == 42);
+  REQUIRE(rules.evolutions.size() == 47);
   for (const ro::sim::EvolutionRule& evolution : rules.evolutions) {
     INFO("évolution " << evolution.evolved_skill_id);
     const moonclient::SkillLook* look = looks.Find(evolution.evolved_skill_id);
@@ -325,7 +325,7 @@ TEST_CASE("Apparence des skills : l'effet d'une posture s'éteint avant sa repri
       }
     }
   }
-  CHECK(stances == 12U);
+  CHECK(stances == 14U);
 }
 
 TEST_CASE("Apparence des skills : le feu montre son éclat de fichier à l'impact",

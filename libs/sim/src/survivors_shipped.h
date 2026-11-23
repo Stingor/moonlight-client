@@ -120,6 +120,20 @@ inline constexpr std::uint16_t kSbr44Id = 8012;
 inline constexpr std::uint16_t kBioExplosionId = 8016;
 inline constexpr std::uint16_t kMentalChangeId = 8004;
 inline constexpr std::uint16_t kBloodLustId = 8008;
+// Le Croisé, puis ses évolués, du Paladin et du Royal Guard.
+inline constexpr std::uint16_t kHolyCrossId = 253;
+inline constexpr std::uint16_t kShieldChargeId = 250;
+inline constexpr std::uint16_t kShieldBoomerangId = 251;
+inline constexpr std::uint16_t kGrandCrossId = 254;
+inline constexpr std::uint16_t kHealId = 28;
+inline constexpr std::uint16_t kAutoGuardId = 249;
+inline constexpr std::uint16_t kDefenderId = 257;
+inline constexpr std::uint16_t kSpearQuickenId = 258;
+inline constexpr std::uint16_t kPressureId = 367;
+inline constexpr std::uint16_t kRayOfGenesisId = 2321;
+inline constexpr std::uint16_t kShieldChainId = 480;
+inline constexpr std::uint16_t kGospelId = 369;
+inline constexpr std::uint16_t kPrestigeId = 2318;
 
 inline constexpr std::uint16_t kHornetCardId = 4019;
 inline constexpr std::uint16_t kChonchonCardId = 4009;
@@ -148,6 +162,11 @@ inline constexpr std::uint16_t kIceTitanCardId = 4417;
 inline constexpr std::uint16_t kMarinCardId = 4196;
 inline constexpr std::uint16_t kSasquatchCardId = 4216;
 inline constexpr std::uint16_t kCookieCardId = 4293;
+inline constexpr std::uint16_t kSeyrenCardId = 4358;
+inline constexpr std::uint16_t kPaladinRandelCardId = 4565;
+inline constexpr std::uint16_t kFreezerCardId = 4319;
+inline constexpr std::uint16_t kIsisCardId = 4116;
+inline constexpr std::uint16_t kRandelCardId = 4572;
 // Les cartes du coup de l'arme, dans la réserve de toutes les classes.
 inline constexpr std::uint16_t kMantisCardId = 4079;
 inline constexpr std::uint16_t kOrcSkeletonCardId = 4085;
@@ -263,6 +282,15 @@ inline constexpr std::size_t kMerchantCardCount = 6;
 // ses autres skills, qui en sont d'autant moins nombreux.
 inline constexpr std::size_t kHomunculusSkillCount = 8;
 [[nodiscard]] std::span<const SurvivorsSkillRule> HomunculusSkills();
+
+// survivors_rules_crusader.cpp : le Croisé, sur le même plan, après le Marchand.
+inline constexpr std::size_t kCrusaderPoolSkillCount = 8;
+inline constexpr std::size_t kCrusaderEvolvedSkillCount = 5;
+inline constexpr std::size_t kCrusaderCardCount = 5;
+[[nodiscard]] const ClassRule& CrusaderClass();
+[[nodiscard]] std::span<const CardRule> CrusaderCards();
+[[nodiscard]] std::span<const SurvivorsSkillRule> CrusaderSkills();
+[[nodiscard]] std::span<const EvolutionRule> CrusaderEvolutions();
 
 // survivors_rules_weapons.cpp : le coup de l'arme de chaque classe, et les
 // cartes qui ne touchent que lui. ShippedSkills et ShippedCards les mettent en

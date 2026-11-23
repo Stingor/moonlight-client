@@ -25224,3 +25224,48 @@ tr: Para ti: aún no disponible
 
 fr: Pour vous : suspendue
 tr: Para ti: suspendida
+
+fr: Crusader
+tr: Cruzado
+
+fr: PV max augmentés.
+tr: PV máximos aumentados.
+
+fr: Une croix sacrée frappe deux fois le monstre à portée de bras.
+tr: Una cruz sagrada golpea dos veces al monstruo al alcance del brazo.
+
+fr: Un coup de bouclier repousse le monstre à portée de bras.
+tr: Un golpe de escudo empuja al monstruo al alcance del brazo.
+
+fr: Votre bouclier lancé rebondit de monstre en monstre.
+tr: Tu escudo lanzado rebota de monstruo en monstruo.
+
+fr: Une croix de lumière brûle la horde autour de vous.
+tr: Una cruz de luz quema a la horda a tu alrededor.
+
+fr: Une prière soigne le héros le plus blessé à portée.
+tr: Una plegaria cura al héroe más herido a tu alcance.
+
+fr: Blessé, votre bouclier pare : un instant, plus rien ne vous touche.
+tr: Herido, tu escudo para: por un instante, nada te alcanza.
+
+fr: Par moments, vous levez le bouclier : votre armure augmente.
+tr: A ratos, alzas el escudo: tu armadura aumenta.
+
+fr: Par moments, votre lance s'accélère : toutes les recharges raccourcissent.
+tr: A ratos, tu lanza se acelera: todas las recargas se acortan.
+
+fr: La lumière sacrée écrase le monstre le plus fort.
+tr: La luz sagrada aplasta al monstruo más fuerte.
+
+fr: Une croix de lumière tombe sur la horde, vague après vague.
+tr: Una cruz de luz cae sobre la horda, oleada tras oleada.
+
+fr: Une rafale de boucliers rebondit à travers la horde.
+tr: Una ráfaga de escudos rebota a través de la horda.
+
+fr: Le chant de bataille soigne largement le plus blessé.
+tr: El canto de batalla cura mucho al más herido.
+
+fr: Blessé, vous parez longtemps : plus rien ne vous touche.
+tr: Herido, paras largo rato: nada te alcanza.

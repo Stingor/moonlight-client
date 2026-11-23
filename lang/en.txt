@@ -25224,3 +25224,48 @@ tr: For you: not available yet
 
 fr: Pour vous : suspendue
 tr: For you: suspended
+
+fr: Crusader
+tr: Crusader
+
+fr: PV max augmentés.
+tr: Max HP increased.
+
+fr: Une croix sacrée frappe deux fois le monstre à portée de bras.
+tr: A holy cross strikes the monster within arm's reach twice.
+
+fr: Un coup de bouclier repousse le monstre à portée de bras.
+tr: A shield blow pushes back the monster within arm's reach.
+
+fr: Votre bouclier lancé rebondit de monstre en monstre.
+tr: Your thrown shield bounces from monster to monster.
+
+fr: Une croix de lumière brûle la horde autour de vous.
+tr: A cross of light burns the horde around you.
+
+fr: Une prière soigne le héros le plus blessé à portée.
+tr: A prayer heals the most wounded hero in range.
+
+fr: Blessé, votre bouclier pare : un instant, plus rien ne vous touche.
+tr: When wounded, your shield parries: for a moment, nothing hits you.
+
+fr: Par moments, vous levez le bouclier : votre armure augmente.
+tr: At times, you raise your shield: your armor increases.
+
+fr: Par moments, votre lance s'accélère : toutes les recharges raccourcissent.
+tr: At times, your spear quickens: every cooldown gets shorter.
+
+fr: La lumière sacrée écrase le monstre le plus fort.
+tr: Holy light crushes the strongest monster.
+
+fr: Une croix de lumière tombe sur la horde, vague après vague.
+tr: A cross of light falls on the horde, wave after wave.
+
+fr: Une rafale de boucliers rebondit à travers la horde.
+tr: A volley of shields bounces through the horde.
+
+fr: Le chant de bataille soigne largement le plus blessé.
+tr: The battle chant heals the most wounded greatly.
+
+fr: Blessé, vous parez longtemps : plus rien ne vous touche.
+tr: When wounded, you parry for long: nothing hits you.
