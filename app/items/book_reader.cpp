@@ -135,6 +135,19 @@ void BookReader::Open(std::uint32_t item_id, ro::ui::BookWindowState& window, bo
   window.page = same_recital ? recital_page_ : StartPage(item_id, first_page);
 }
 
+bool BookReader::OpenAt(std::uint32_t item_id, ro::ui::BookWindowState& window, int page) {
+  if (!Load(item_id)) {
+    return false;
+  }
+  StopRecital();
+  window.open = true;
+  window.raise = true;
+  window.place_at_mouse = true;
+  window.item_id = item_id;
+  window.page = page;
+  return true;
+}
+
 void BookReader::StartRecital(std::uint32_t item_id, ro::ui::BookWindowState& window,
                               bool first_page, std::uint32_t now_ms) {
   if (reciting_) {

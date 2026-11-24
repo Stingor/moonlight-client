@@ -15715,6 +15715,9 @@ tr: Read
 fr: Livre
 tr: Book
 
+fr: Livre introuvable.
+tr: Book not found.
+
 fr: Livres : ouvrir à la première page
 tr: Books: open on the first page
 

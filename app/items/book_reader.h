@@ -41,6 +41,10 @@ class BookReader {
   // signet selon le réglage. Une récitation en cours s'arrête, et son livre se
   // rouvre à la page d'où elle était partie. Le même livre déjà ouvert : rien.
   void Open(std::uint32_t item_id, ro::ui::BookWindowState& window, bool first_page);
+  // UN SCRIPT OUVRE LE LIVRE (`readbook`) : à la page qu'il nomme, qu'on le
+  // possède ou non, et même déjà ouvert. Une récitation s'arrête. Faux quand
+  // l'installation n'a pas son texte : rien ne s'ouvre.
+  [[nodiscard]] bool OpenAt(std::uint32_t item_id, ro::ui::BookWindowState& window, int page);
   // « Lecture auto » : la récitation commence, et la fenêtre se ferme — le
   // client la cache pendant qu'on lit. Le livre déjà ouvert se récite depuis
   // sa page.

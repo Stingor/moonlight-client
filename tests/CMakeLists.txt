@@ -122,6 +122,7 @@ add_executable(ro_tests
     net/guild_departures_test.cpp
     net/map_guidance_test.cpp
     net/boss_info_test.cpp
+    net/book_open_test.cpp
     net/item_news_test.cpp
     net/item_broadcast_news_test.cpp
     net/party_test.cpp

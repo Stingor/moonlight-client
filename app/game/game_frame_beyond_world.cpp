@@ -17,6 +17,7 @@
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
 #include "ro/net/adoption.h"
+#include "ro/net/book_open.h"
 #include "ro/net/bug_report.h"
 #include "ro/net/card_album.h"
 #include "ro/net/cart_choice.h"
@@ -84,6 +85,12 @@
 #include "world/staff_roster.h"
 
 namespace moonclient {
+namespace {
+
+// Le rouge de l'avis « livre introuvable ».
+constexpr std::uint32_t kBookMissingRed = 0xFF0000;
+
+}  // namespace
 
 ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received,
                                                   ro::net::FrameOutcome outcome,
@@ -320,6 +327,18 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
                       std::string(ro::core::Tr("Joueurs actuellement connectés :")) + " " +
                           std::to_string(*users),
                       now_ms);
+    outcome = ro::net::FrameOutcome::kApplied;
+  }
+  // ET LE LIVRE QU'UN SCRIPT OUVRE. Sans texte dans l'installation, la
+  // conversation le dit en rouge, comme le client.
+  if (const std::optional<ro::net::BookOpening> book = ro::net::ReadBookOpening(received);
+      book.has_value()) {
+    if (!item_description_.has_value() ||
+        !item_description_->books().OpenAt(book->book_id, windows_.book, book->page)) {
+      world_.RecordChat(ro::sim::ChatKind::kServer, 0,
+                        std::string(ro::core::Tr("Livre introuvable.")), now_ms, kBookMissingRed);
+      windows_.chat->main.open = true;
+    }
     outcome = ro::net::FrameOutcome::kApplied;
   }
   // ET L'ACCUSÉ D'UN RAPPORT DE BUG, que la boîte montre cinq secondes.

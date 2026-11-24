@@ -21,6 +21,7 @@ add_library(ro_proto STATIC
     src/barter_packets.cpp
     src/item_option_packets.cpp
     src/battleground_packets.cpp
+    src/book_packets.cpp
     src/buying_store_packets.cpp
     src/cart_packets.cpp
     src/cash_shop_packets.cpp
