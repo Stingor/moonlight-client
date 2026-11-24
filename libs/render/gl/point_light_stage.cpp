@@ -7,6 +7,7 @@
 
 #include <glad/glad.h>
 
+#include "ro/core/log.h"
 #include "ro/render/point_light_shader.h"
 
 namespace ro::render {
@@ -25,6 +26,10 @@ constexpr std::size_t kDepthTexelBytes = 4;
 
 // LE PREMIER TABLEAU d'un palier tient tant de cartes, puis double.
 constexpr std::size_t kFirstLayers = 2;
+
+// Un contexte perdu peut rendre son erreur à chaque lecture : le vidage des
+// erreurs héritées s'arrête après tant de drapeaux.
+constexpr int kMostInheritedErrors = 16;
 
 [[nodiscard]] GLsizei FaceLayers(std::size_t layers) {
   return static_cast<GLsizei>(layers * kCubeFaceCount);
@@ -90,6 +95,18 @@ PointLightStage::~PointLightStage() {
 }
 
 core::Result<PointLightStage> PointLightStage::Create() {
+  // ⚠ LES ERREURS QU'UN AUTRE A LAISSÉES se vident d'abord : `glGetError` rend
+  // le premier drapeau levé depuis sa dernière lecture, par n'importe quel
+  // appel. Sans ce vidage, l'étage se refuserait pour la faute d'un autre, et
+  // le refus tient jusqu'à la fin de la session.
+  for (int drained = 0; drained < kMostInheritedErrors; ++drained) {
+    const GLenum inherited = glGetError();
+    if (inherited == GL_NO_ERROR) {
+      break;
+    }
+    core::LogWarning("erreur OpenGL {} laissée avant l'étage des lumières ponctuelles",
+                     static_cast<unsigned>(inherited));
+  }
   PointLightStage stage;
   // UN FILTRAGE QUI ENJAMBE LES ARÊTES DU CUBE : sans lui, la couture de deux
   // faces se lit comme une ligne d'ombre.
