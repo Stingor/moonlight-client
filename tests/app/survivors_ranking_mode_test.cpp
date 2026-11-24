@@ -7,7 +7,9 @@
 
 #include "game/survivors_ranking_mode.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <optional>
 #include <span>
 #include <string>
@@ -22,6 +24,7 @@
 #include "ro/net/world_update.h"
 #include "ro/proto/packet_lengths.h"
 #include "ro/sim/survivors_geometry.h"
+#include "ro/sim/survivors_journal.h"
 #include "ro/sim/survivors_ranked.h"
 #include "ro/sim/survivors_rules.h"
 #include "ro/sim/survivors_run.h"
@@ -38,6 +41,8 @@
 #include "support/temp_directory.h"
 #include "survivors/arena_choice.h"
 #include "survivors/survivors_book.h"
+#include "survivors/survivors_file.h"
+#include "survivors/survivors_pending.h"
 #include "survivors/survivors_save.h"
 #include "survivors/survivors_stage.h"
 
@@ -82,9 +87,18 @@ constexpr std::int16_t kKnownLength = 25;
   };
 }
 
-[[nodiscard]] rn::Frame FrameOf(std::vector<std::uint8_t> bytes) {
+// Une partie classée émet la demande de son jeton, puis à sa fin un morceau de
+// journal (celui d'une partie minuscule tient en un seul) et son `END`.
+constexpr std::size_t kBeginFrames = 1;
+constexpr std::size_t kEndFrames = 2;
+
+[[nodiscard]] std::uint16_t OpcodeOf(std::span<const std::uint8_t> bytes) {
   constexpr unsigned kBitsPerByte = 8;
-  const auto opcode = static_cast<std::uint16_t>(bytes[0] | (bytes[1] << kBitsPerByte));
+  return static_cast<std::uint16_t>(bytes[0] | (bytes[1] << kBitsPerByte));
+}
+
+[[nodiscard]] rn::Frame FrameOf(std::vector<std::uint8_t> bytes) {
+  const std::uint16_t opcode = OpcodeOf(bytes);
   return rn::Frame{.opcode = opcode, .bytes = std::move(bytes)};
 }
 
@@ -125,8 +139,13 @@ struct Bench {
                   .character_name = "Alice",
                   .now = SurvivorsRankingNow{.steady_ms = elapsed_ms, .utc_s = utc_s()}},
               root.path());
+    return RepliesFrom(before);
+  }
+
+  // Ce que le serveur répond aux trames émises depuis celle de rang `first`.
+  [[nodiscard]] ts::SurvivorsRankingServer::Frames RepliesFrom(std::size_t first) {
     ts::SurvivorsRankingServer::Frames replies;
-    for (std::size_t index = before; index < sent.size(); ++index) {
+    for (std::size_t index = first; index < sent.size(); ++index) {
       for (std::vector<std::uint8_t>& reply : server.Receive(kAlice, sent[index])) {
         replies.push_back(std::move(reply));
       }
@@ -284,17 +303,29 @@ TEST_CASE("Classement survivors : service annoncé, une partie classée part et 
                                         .now = SurvivorsRankingNow{.steady_ms = bench.elapsed_ms,
                                                                    .utc_s = bench.utc_s()}},
                   bench.root.path());
-  REQUIRE(bench.sent.size() == 2);
+  // Le journal d'une partie minuscule tient en un morceau, parti avant `END`.
+  REQUIRE(bench.sent.size() == kBeginFrames + kEndFrames);
+  CHECK(OpcodeOf(bench.sent[kBeginFrames]) == rn::kSurvivorsJournalOpcode);
   CHECK(bench.sent.back().size() == rn::kSurvivorsEndSize);
   const moonclient::SurvivorsSave pending = bench.Save();
   REQUIRE(pending.pending_results.size() == 1);
-  CHECK(pending.pending_results.front().character_id == kAlice);
-  CHECK(pending.pending_results.front().server_key == kServerKey);
-  CHECK(pending.pending_results.front().board_key == moonclient::kRankedBoardKey);
+  const moonclient::SurvivorsPendingResult& entry = pending.pending_results.front();
+  CHECK(entry.character_id == kAlice);
+  CHECK(entry.server_key == kServerKey);
+  CHECK(entry.board_key == moonclient::kRankedBoardKey);
+  // Son journal attend avec elle, sur le disque : c'est celui de la partie.
+  const std::vector<std::uint8_t> journal =
+      sim::EncodeSurvivorsJournal(bench.stage.play()->journal());
+  CHECK(moonclient::LoadPendingJournal(bench.root.path(), entry) == journal);
 
-  // LE VERDICT RETIRE L'ENTRÉE, et le score du serveur est celui du client.
-  bench.Deliver(bench.server.Receive(kAlice, bench.sent.back()));
+  // LE VERDICT RETIRE L'ENTRÉE ET SON JOURNAL, que le serveur a rangé entier, et
+  // le score du serveur est celui du client.
+  bench.Deliver(bench.RepliesFrom(kBeginFrames));
   bench.Pump();
+  CHECK_FALSE(std::filesystem::exists(moonclient::PendingJournalPath(bench.root.path(), entry)));
+  const std::vector<std::uint8_t>* ranged = bench.server.JournalOf(kAlice, entry.ticket);
+  REQUIRE(ranged != nullptr);
+  CHECK(*ranged == journal);
   REQUIRE(bench.mode.session().run_result().has_value());
   const rn::SurvivorsResult& result = *bench.mode.session().run_result();
   CHECK((result.verdict == rn::SurvivorsVerdict::kAccepted ||
@@ -395,9 +426,9 @@ TEST_CASE("Classement survivors : hors d'une poignée de main vérifiée, rien n
   REQUIRE(settled.has_value());
   bench.Begin(*settled);
   bench.PlayToSummary();
-  // L'`END` part ; son verdict est gardé.
+  // Le journal et l'`END` partent ; leur verdict est gardé.
   static_cast<void>(bench.PumpHeld(0));
-  REQUIRE(bench.sent.size() == 2);
+  REQUIRE(bench.sent.size() == kBeginFrames + kEndFrames);
   REQUIRE(bench.Save().pending_results.size() == 1);
   CHECK(bench.Save().pending_results.front().send_count == 1);
 
@@ -405,15 +436,18 @@ TEST_CASE("Classement survivors : hors d'une poignée de main vérifiée, rien n
   // carte arme le renvoi, mais rien ne part ni ne se compte.
   CHECK(bench.PumpHeld(0, false, kZoneChangeEntries).empty());
   CHECK_FALSE(bench.mode.session().service_open());
-  CHECK(bench.sent.size() == 2);
+  CHECK(bench.sent.size() == kBeginFrames + kEndFrames);
   CHECK(bench.Save().pending_results.front().send_count == 1);
 
-  // La zone suivante : rien avant l'annonce, puis le renvoi, compté.
+  // La zone suivante : rien avant l'annonce, puis le renvoi, journal compris,
+  // compté une fois.
   CHECK(bench.PumpHeld(0, true, kBackEntries).empty());
   bench.Deliver(bench.server.AnnounceCaps(kAlice, bench.mode.caps()));
   static_cast<void>(bench.PumpHeld(0));
-  CHECK(bench.sent.size() == 3);
+  CHECK(bench.sent.size() == kBeginFrames + 2 * kEndFrames);
+  CHECK(OpcodeOf(bench.sent[kBeginFrames + kEndFrames]) == rn::kSurvivorsJournalOpcode);
   CHECK(bench.Save().pending_results.front().send_count == 2);
+  CHECK(bench.server.journal_faults() == 0);
   CHECK(bench.server.cuts() == 0);
 }
 

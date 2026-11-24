@@ -426,26 +426,18 @@ ro::sim::SurvivorsStart FreeStartOf(const ro::sim::SurvivorsRules& rules, const 
 }
 
 ro::sim::IsoWeek IsoWeekOfUtc(std::int64_t utc_s) noexcept {
-  return ro::sim::IsoWeekOfDay(FloorDivide(utc_s, ro::sim::kSecondsPerDay));
+  return ro::sim::IsoWeekOfInstant(utc_s);
 }
 
 std::uint16_t ChallengeFirstSkill(const ro::sim::SurvivorsRules& rules,
                                   const ro::sim::IsoWeek& week) {
-  const std::vector<std::uint16_t> opening = ro::sim::OpeningSkills(rules);
-  if (opening.empty() || week.week == 0) return 0;
-  return opening[ro::sim::SeedOfWeek(week.year, week.week) % opening.size()];
+  return ro::sim::WeekChallengeSkill(rules, week);
 }
 
 ro::sim::SurvivorsStart ChallengeStartOf(const ro::sim::SurvivorsRules& rules,
                                          const ro::sim::IsoWeek& week, std::uint16_t class_id,
                                          std::uint16_t arena_id) {
-  const ro::sim::ArenaRule* ranked_arena = ro::sim::RankedArenaOr(rules, arena_id);
-  return ro::sim::SurvivorsStart{
-      .seed = ro::sim::SeedOfWeek(week.year, week.week),
-      .class_id = class_id,
-      .arena_id = ranked_arena == nullptr ? std::uint16_t{0} : ranked_arena->arena_id,
-      .first_skill_id = ChallengeFirstSkill(rules, week),
-      .loadout = {}};
+  return ro::sim::WeekChallengeStart(rules, week, class_id, arena_id);
 }
 
 std::uint64_t WithoutMinimapZeny(std::uint64_t zeny, bool without_minimap) noexcept {

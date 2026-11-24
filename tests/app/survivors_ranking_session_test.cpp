@@ -2,6 +2,10 @@
 // d'aujourd'hui, le jeton attendu 3 s, la fin de partie envoyée, recalculée et
 // rangée, les résultats en attente redits au seul personnage qui les a joués.
 // Aucun essai ne finit sur une coupure.
+//
+// Ces essais éprouvent la session HORS JOURNAL, sous la dernière version de
+// règles qui part sans lui : le journal a les siens
+// (`survivors_ranking_journal_test.cpp`).
 
 #include "survivors/survivors_ranking_session.h"
 
@@ -45,6 +49,8 @@ using moonclient::SurvivorsRunRanking;
 using moonclient::SurvivorsTicketRequest;
 
 constexpr const char* kServerKey = "127.0.0.1:5121";
+// La dernière version de règles dont une partie classée part sans journal.
+constexpr std::uint16_t kRuleset = sim::kFirstJournalRuleset - 1;
 constexpr std::uint32_t kAlice = 150001;
 constexpr std::uint32_t kBob = 150002;
 constexpr std::uint32_t kAccount = 2000001;
@@ -71,7 +77,7 @@ constexpr std::int64_t kBenchHour = 12;
 
 [[nodiscard]] rn::SurvivorsBoardAsk GoldenBoard(
     rn::SurvivorsBoardKind board = rn::SurvivorsBoardKind::kRanked) {
-  return rn::SurvivorsBoardAsk{.ruleset = ts::kGoldenRulesetVersion,
+  return rn::SurvivorsBoardAsk{.ruleset = kRuleset,
                                .arena_id = ts::kGoldenArenaId,
                                .class_id = ts::kGoldenClassId,
                                .board = board};
@@ -96,8 +102,7 @@ constexpr std::int64_t kBenchHour = 12;
 // LE BANC : la session et le serveur simulé sur une même horloge, le carnet
 // réduit à la liste des changements et des lignes rendus.
 struct Bench {
-  explicit Bench(ts::SurvivorsRankingServerSetup setup,
-                 std::uint16_t ruleset = ts::kGoldenRulesetVersion)
+  explicit Bench(ts::SurvivorsRankingServerSetup setup, std::uint16_t ruleset = kRuleset)
       : server(std::move(setup)), session(ruleset) {
     server.AddCharacter(kAlice, kAccount, "Alice");
     server.AddCharacter(kBob, kAccount, "Bob");
@@ -198,7 +203,7 @@ struct Bench {
 };
 
 [[nodiscard]] ts::SurvivorsRankingServerSetup Serving() {
-  return ts::ServingSetup(ts::kGoldenRulesetVersion, ts::kGoldenArenaId, ts::kGoldenClassId);
+  return ts::ServingSetup(kRuleset, ts::kGoldenArenaId, ts::kGoldenClassId);
 }
 
 // Une entrée en attente d'Alice, d'un jeton que le serveur ne connaît pas.
@@ -208,7 +213,7 @@ struct Bench {
                                 .character_name = "Alice",
                                 .ticket = ticket,
                                 .issued_at_utc_s = issued_at_s,
-                                .ruleset = ts::kGoldenRulesetVersion,
+                                .ruleset = kRuleset,
                                 .arena_key = "pillar_arena",
                                 .class_key = "mage",
                                 .board_key = "ranked",
@@ -659,9 +664,8 @@ TEST_CASE("survivors_ranking_session : le tableau se demande toutes les 2 s au p
 TEST_CASE("survivors_ranking_session : seule la page de la dernière demande de son genre se garde",
           "[app][survivors]") {
   constexpr std::uint16_t kOtherClass = ts::kGoldenClassId + 1;
-  moonclient::SurvivorsRankingSession session(ts::kGoldenRulesetVersion);
-  session.NoteService(rn::SurvivorsService{.ruleset_low = ts::kGoldenRulesetVersion,
-                                           .ruleset_high = ts::kGoldenRulesetVersion});
+  moonclient::SurvivorsRankingSession session(kRuleset);
+  session.NoteService(rn::SurvivorsService{.ruleset_low = kRuleset, .ruleset_high = kRuleset});
   const rn::SurvivorsBoardAsk golden = GoldenBoard();
   rn::SurvivorsBoardAsk other = golden;
   other.class_id = kOtherClass;
@@ -713,7 +717,9 @@ TEST_CASE("survivors_ranking_session : seule la page de la dernière demande de 
 
 TEST_CASE("survivors_ranking_session : une partie de l'ancienne version survit à la montée",
           "[app][survivors]") {
-  constexpr std::uint16_t kCurrent = ts::kGoldenRulesetVersion;
+  // La montée qui apporte le journal : la partie de l'ancienne version part
+  // sans lui, et un serveur qui classe les deux l'accepte ainsi.
+  constexpr std::uint16_t kCurrent = sim::kFirstJournalRuleset;
   constexpr std::uint16_t kOlder = kCurrent - 1;
   // Une partie jouée sous l'ancienne version, dont le verdict s'est perdu ; puis
   // le client monté, qui relit son fichier en attente.

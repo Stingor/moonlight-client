@@ -7,6 +7,7 @@
 #include "ro/sim/survivors_rules.h"
 #include "ro/sim/survivors_run.h"
 #include "ro/sim/survivors_state.h"
+#include "ro/sim/survivors_week.h"
 
 namespace ro::sim {
 
@@ -46,6 +47,28 @@ struct SurvivorsEndComponents {
 // quand les règles n'en classent aucune.
 [[nodiscard]] const ArenaRule* RankedArenaOr(const SurvivorsRules& rules,
                                              std::uint16_t arena_id) noexcept;
+
+// LE SKILL QUE LA SEMAINE IMPOSE AU DÉFI : l'un des `OpeningSkills`, de
+// n'importe quelle classe, tiré par `SeedOfWeek` ; le même pour toutes les
+// classes. 0 sans semaine ou sans skill.
+[[nodiscard]] std::uint16_t WeekChallengeSkill(const SurvivorsRules& rules, const IsoWeek& week);
+
+// LE DÉPART DU DÉFI D'UNE SEMAINE pour la classe `class_id` : neutre, sur
+// l'arène classée `arena_id` — à défaut la première —, la graine `SeedOfWeek`
+// et le skill que la semaine impose. La même graine pour toutes les classes et
+// toutes les arènes, chacune à son tableau. Un Id de classe que les règles ne
+// connaissent pas reste tel quel, et la partie refuse de commencer.
+[[nodiscard]] SurvivorsStart WeekChallengeStart(const SurvivorsRules& rules, const IsoWeek& week,
+                                                std::uint16_t class_id, std::uint16_t arena_id);
+
+// LE JOURNAL ACCOMPAGNE LA FIN D'UNE PARTIE CLASSÉE à partir de cette version
+// de règles : un serveur qui classe cette version le reçoit, le range et le
+// rejoue, et refuse la partie qui arrive sans lui. Une partie d'une version
+// antérieure part sans journal.
+inline constexpr std::uint16_t kFirstJournalRuleset = 11;
+[[nodiscard]] constexpr bool RulesetSendsJournal(std::uint16_t ruleset) noexcept {
+  return ruleset >= kFirstJournalRuleset;
+}
 
 // ── LES BORNES QUE LE SERVEUR IMPOSE À UNE PARTIE D'UNE ARÈNE ───────────────
 //

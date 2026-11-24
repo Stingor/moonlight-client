@@ -25281,3 +25281,6 @@ tr: Release to put the history in this chat
 
 fr: Ranger l'historique dans la conversation. Sa barre de titre, glissée sur une bande d'onglets, l'y range aussi.
 tr: Put the history in the chat. Dragging its title bar onto a tab strip does it too.
+
+fr: Vérifiée
+tr: Verified

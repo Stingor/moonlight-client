@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -10,6 +11,8 @@
 #include "ro/core/error.h"
 #include "ro/sim/survivors_journal.h"
 
+#include "survivors/survivors_pending.h"
+#include "survivors/survivors_ranking_session.h"
 #include "survivors/survivors_stage.h"
 
 namespace moonclient {
@@ -24,9 +27,19 @@ namespace moonclient {
 //   interrompue (Q3). Elle se montre à la prochaine ouverture de la salle,
 //   une seule fois : la lire la retire. Garder la fin plutôt que la rejouer
 //   depuis le journal épargne des secondes de rejeu à l'ouverture.
+//
+// - `pending\<personnage>_<jeton>_<heure du jeton>.msvj` : le journal d'une
+//   partie classée qui attend son verdict, au même format. Il part avec la fin
+//   de la partie à chaque envoi, et se retire avec elle.
 inline constexpr std::string_view kSurvivorsSaveFolder = "survivors";
 inline constexpr std::string_view kLastRunFileName = "last_run.msvj";
 inline constexpr std::string_view kInterruptedEndingFileName = "interrupted_run.msve";
+inline constexpr std::string_view kPendingJournalFolder = "pending";
+inline constexpr std::string_view kPendingJournalExtension = ".msvj";
+// Un journal en attente se retire de lui-même une fois son jeton mort depuis
+// longtemps : deux fois sa durée de vie après son heure, pour couvrir l'écart
+// de l'horloge de la machine à celle du serveur.
+inline constexpr std::int64_t kPendingJournalKeptS = 2 * kSurvivorsTicketLifetimeS;
 
 [[nodiscard]] std::filesystem::path SurvivorsSavePath(const std::filesystem::path& client_root,
                                                       std::string_view file_name);
@@ -64,5 +77,28 @@ inline constexpr std::string_view kInterruptedEndingFileName = "interrupted_run.
 // fichier.
 [[nodiscard]] ro::core::Result<ro::sim::SurvivorsJournal> ReadJournalFile(
     const std::filesystem::path& path);
+
+// ── LE JOURNAL D'UNE PARTIE CLASSÉE QUI ATTEND SON VERDICT ──────────────────
+//
+// Son fichier se nomme du personnage, du jeton et de l'heure du jeton de
+// l'entrée. Le serveur n'entre pas dans le nom : `LoadPendingJournal` ne rend
+// que le journal qui est bien celui de l'entrée.
+[[nodiscard]] std::filesystem::path PendingJournalPath(const std::filesystem::path& client_root,
+                                                       const SurvivorsPendingResult& entry);
+// Écrit le journal de l'entrée ; sans effet quand son fichier existe déjà.
+[[nodiscard]] ro::core::Result<void> KeepPendingJournal(const std::filesystem::path& client_root,
+                                                        const SurvivorsPendingResult& entry,
+                                                        const std::vector<std::uint8_t>& journal);
+// Les octets du journal de l'entrée. Rien sans fichier, ou quand le fichier
+// n'est pas le sien : une autre taille que celle que l'entrée a dite, un
+// journal illisible, d'une autre graine ou d'une autre version de règles.
+[[nodiscard]] std::optional<std::vector<std::uint8_t>> LoadPendingJournal(
+    const std::filesystem::path& client_root, const SurvivorsPendingResult& entry);
+void DropPendingJournal(const std::filesystem::path& client_root,
+                        const SurvivorsPendingResult& entry);
+// Retire les journaux en attente dont le nom dit un jeton mort depuis
+// `kPendingJournalKeptS`, à l'heure `now_utc_s` de la machine : aucune entrée
+// ne les enverra plus. Un fichier d'un autre nom reste. Rend leur nombre.
+std::size_t PrunePendingJournals(const std::filesystem::path& client_root, std::int64_t now_utc_s);
 
 }  // namespace moonclient

@@ -49,6 +49,8 @@ struct SurvivorsRankingRow {
   std::uint64_t score = 0;
   std::uint64_t survived_ms = 0;
   int level = 1;
+  // Le serveur a rejoué le journal de la partie, et l'a prouvée.
+  bool verified = false;
 };
 
 // La page d'un onglet.

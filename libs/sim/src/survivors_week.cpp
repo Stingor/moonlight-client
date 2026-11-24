@@ -134,6 +134,10 @@ IsoWeek IsoWeekOfDay(std::int64_t days_since_epoch) noexcept {
                  .week = static_cast<std::uint8_t>((thursday - first_day) / kDaysPerWeek + 1)};
 }
 
+IsoWeek IsoWeekOfInstant(std::int64_t utc_s) noexcept {
+  return IsoWeekOfDay(FloorDivide(utc_s, kSecondsPerDay));
+}
+
 std::int64_t MondayOfIsoWeek(const IsoWeek& week) noexcept {
   // Le 4 janvier est toujours dans la semaine 1 : son lundi ouvre l'année ISO.
   constexpr std::uint8_t kAlwaysInFirstWeek = 4;

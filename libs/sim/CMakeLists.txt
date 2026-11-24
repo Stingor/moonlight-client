@@ -137,6 +137,7 @@ add_library(ro_sim STATIC
     src/survivors_openness.cpp
     src/survivors_plants.cpp
     src/survivors_progress.cpp
+    src/survivors_proof.cpp
     src/survivors_ranked.cpp
     src/survivors_records.cpp
     src/survivors_rules.cpp

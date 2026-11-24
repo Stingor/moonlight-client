@@ -130,18 +130,14 @@ bool InscribeFeat(SurvivorsSave& save, std::string_view key);
 // La semaine ISO d'un instant UTC : le défi change le lundi à 00:00 UTC (Q9).
 [[nodiscard]] ro::sim::IsoWeek IsoWeekOfUtc(std::int64_t utc_s) noexcept;
 
-// LE SKILL IMPOSÉ PAR LA SEMAINE : l'un des `ro::sim::OpeningSkills`, de
-// n'importe quelle classe, tiré par `SeedOfWeek` ; le même pour toutes les
-// classes. 0 sans semaine ou sans skill.
+// LE SKILL IMPOSÉ PAR LA SEMAINE : `ro::sim::WeekChallengeSkill`, le même pour
+// toutes les classes. 0 sans semaine ou sans skill.
 [[nodiscard]] std::uint16_t ChallengeFirstSkill(const ro::sim::SurvivorsRules& rules,
                                                 const ro::sim::IsoWeek& week);
 
-// LE DÉPART DU DÉFI D'UNE SEMAINE pour la classe `class_id` : neutre, sur
-// l'arène classée `arena_id` — à défaut la première —, la graine `SeedOfWeek`
-// et le skill que la semaine impose. Le même pour tous les carnets, et la même
-// graine pour toutes les classes et toutes les arènes, chacune à son tableau.
-// Un Id de classe que les règles ne connaissent pas reste tel quel, et la
-// partie refuse de commencer.
+// LE DÉPART DU DÉFI D'UNE SEMAINE pour la classe `class_id` :
+// `ro::sim::WeekChallengeStart`, celui que le serveur refait pour rejouer la
+// partie. Le même pour tous les carnets.
 [[nodiscard]] ro::sim::SurvivorsStart ChallengeStartOf(const ro::sim::SurvivorsRules& rules,
                                                        const ro::sim::IsoWeek& week,
                                                        std::uint16_t class_id,

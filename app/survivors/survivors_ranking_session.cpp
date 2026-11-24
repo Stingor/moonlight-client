@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -42,7 +43,28 @@ SurvivorsRankingSession::SurvivorsRankingSession(std::uint16_t ruleset) : rulese
 
 void SurvivorsRankingSession::LoadPending(std::vector<SurvivorsPendingResult> entries) {
   pending_ = std::move(entries);
+  journals_.clear();
   resend_.clear();
+}
+
+void SurvivorsRankingSession::HoldJournal(const SurvivorsPendingResult& entry,
+                                          std::vector<std::uint8_t> journal) {
+  const bool held = std::ranges::any_of(pending_, [&](const SurvivorsPendingResult& kept) {
+    return IsPendingResultOf(kept, entry.server_key, entry.character_id, entry.ticket);
+  });
+  if (!held || journal_of(entry) != nullptr) return;
+  journals_.push_back(HeldJournal{.server_key = entry.server_key,
+                                  .character_id = entry.character_id,
+                                  .ticket = entry.ticket,
+                                  .bytes = std::move(journal)});
+}
+
+const std::vector<std::uint8_t>* SurvivorsRankingSession::journal_of(
+    const SurvivorsPendingResult& entry) const noexcept {
+  for (const HeldJournal& held : journals_) {
+    if (held.IsOf(entry)) return &held.bytes;
+  }
+  return nullptr;
 }
 
 void SurvivorsRankingSession::NoteCharacter(std::string server_key, std::uint32_t character_id,
@@ -219,8 +241,10 @@ void SurvivorsRankingSession::ReportEnd(const SurvivorsRunEnd& end) {
   run_state_ = SurvivorsRunRanking::kNotAsked;
   run_ticket_.reset();
   if (end.frozen_by_link_loss) return;
+  const auto journal_bytes = static_cast<std::uint32_t>(
+      std::min<std::size_t>(end.journal.size(), std::numeric_limits<std::uint32_t>::max()));
   const std::optional<ro::sim::SurvivorsEndComponents> components =
-      ro::sim::EndComponentsOf(end.tally, end.journal_bytes);
+      ro::sim::EndComponentsOf(end.tally, journal_bytes);
   if (!components) return;
 
   SurvivorsPendingResult entry{.server_key = server_key_,
@@ -239,6 +263,7 @@ void SurvivorsRankingSession::ReportEnd(const SurvivorsRunEnd& end) {
   if (!IsSendablePendingResult(entry)) return;
   submitted_ticket_ = ticket.ticket;
   pending_.push_back(entry);
+  if (ro::sim::RulesetSendsJournal(entry.ruleset)) HoldJournal(entry, end.journal);
   if (service_open_) {
     Send(pending_.back());
     return;
@@ -333,6 +358,18 @@ void SurvivorsRankingSession::ArmResend() {
 }
 
 void SurvivorsRankingSession::Send(SurvivorsPendingResult& entry) {
+  if (ro::sim::RulesetSendsJournal(entry.ruleset)) {
+    std::vector<std::vector<std::uint8_t>> chunks;
+    if (const std::vector<std::uint8_t>* journal = journal_of(entry)) {
+      chunks = rn::EncodeSurvivorsJournalChunks(entry.ticket, *journal);
+    }
+    if (chunks.empty()) {
+      Say({.kind = SurvivorsRankingNoticeKind::kJournalUnsent,
+           .local_score = entry.local_score,
+           .ended_at_utc_s = entry.ended_at_utc_s});
+    }
+    for (std::vector<std::uint8_t>& chunk : chunks) Push(std::move(chunk));
+  }
   Push(rn::EncodeSurvivorsEnd(EndReportOf(entry)));
   ++entry.send_count;
   entry.last_sent_utc_s = now_.utc_s;
@@ -342,6 +379,7 @@ void SurvivorsRankingSession::Send(SurvivorsPendingResult& entry) {
 void SurvivorsRankingSession::Remove(std::size_t index) {
   SurvivorsPendingResult entry = pending_[index];
   pending_.erase(pending_.begin() + static_cast<std::ptrdiff_t>(index));
+  std::erase_if(journals_, [&](const HeldJournal& held) { return held.IsOf(entry); });
   std::erase(resend_, entry.ticket);
   changes_.push_back({.kind = SurvivorsPendingChangeKind::kRemove, .entry = std::move(entry)});
 }

@@ -338,6 +338,7 @@ add_executable(ro_tests
     sim/survivors_openness_test.cpp
     sim/survivors_plants_test.cpp
     sim/survivors_progress_test.cpp
+    sim/survivors_proof_test.cpp
     sim/survivors_ranked_test.cpp
     sim/survivors_recap_test.cpp
     sim/survivors_records_test.cpp
@@ -1165,6 +1166,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/survivors_codex_desk_test.cpp
         app/survivors_effect_desk_test.cpp
         app/survivors_ranking_session_test.cpp
+        app/survivors_ranking_journal_test.cpp
         app/survivors_ranking_mode_test.cpp
         app/survivors_presence_mode_test.cpp
         app/survivors_presence_labels_test.cpp
@@ -1503,6 +1505,14 @@ endif()
 if(TARGET roc_avatar)
     target_sources(ro_tests PRIVATE tools/avatar_order_test.cpp)
     target_link_libraries(ro_tests PRIVATE roc_avatar)
+endif()
+
+# LES LIGNES DU VÉRIFICATEUR DES PARTIES CLASSÉES, avec ou sans plateforme :
+# c'est sur la machine du serveur qu'il tourne. Sa cible n'existe qu'avec
+# `tools/`.
+if(TARGET survivors_verifier_lines)
+    target_sources(ro_tests PRIVATE tools/survivors_verifier_test.cpp)
+    target_link_libraries(ro_tests PRIVATE survivors_verifier_lines)
 endif()
 
 # Une seule entrée CTest plutôt que catch_discover_tests : la découverte exige

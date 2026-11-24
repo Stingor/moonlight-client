@@ -49,6 +49,9 @@ struct UtcInstant {
 [[nodiscard]] UtcInstant UtcInstantOf(std::int64_t utc_s) noexcept;
 
 [[nodiscard]] IsoWeek IsoWeekOfDay(std::int64_t days_since_epoch) noexcept;
+// La semaine ISO de l'instant `utc_s`, en secondes depuis le 1970-01-01 00:00:00
+// UTC, négatives avant : elle change le lundi à 00:00 UTC.
+[[nodiscard]] IsoWeek IsoWeekOfInstant(std::int64_t utc_s) noexcept;
 // Le lundi d'une semaine ISO, en jours depuis le 1970-01-01.
 [[nodiscard]] std::int64_t MondayOfIsoWeek(const IsoWeek& week) noexcept;
 // LE RANG D'UNE SEMAINE dans la suite continue des semaines : 0 pour 1970-W01

@@ -313,6 +313,40 @@ TEST_CASE("Classement survivors à l'écran : du jeton à l'écran de fin, rang 
   CHECK(bench.server.cuts() == 0);
 }
 
+TEST_CASE("Classement survivors à l'écran : la partie prouvée par le serveur porte sa marque",
+          "[app][survivors]") {
+  Bench bench(ts::ServingSetup(sim::kSurvivorsRulesetVersion, ts::kTinyArenaId, ts::kTinyClassId));
+  bench.Announce();
+  bench.PlayRun(SurvivorsBoardKind::kRanked);
+  bench.Pump();
+  const std::optional<std::uint32_t> ticket = bench.mode.session().submitted_ticket();
+  REQUIRE(ticket.has_value());
+  REQUIRE(bench.mode.session().run_result().has_value());
+
+  ui::SurvivorsRankingState state;
+  SurvivorsRankingRowsHeld held;
+  ui::SurvivorsRankingView view;
+  // Rangée, pas encore rejouée : sa ligne est au tableau, sans marque.
+  moonclient::FollowRankingAsks(bench.mode, state, SurvivorsRankingAsks{.open = true},
+                                ts::TinyRules(), kTinyShown);
+  bench.Pump();
+  moonclient::ComposeRankingWindow(bench.mode, state, view, held, kTinyShown, "");
+  REQUIRE(view.ranked.rows.size() == 1);
+  CHECK_FALSE(view.ranked.rows.front().verified);
+
+  // LE VÉRIFICATEUR L'A PROUVÉE : la page suivante porte la marque.
+  bench.server.Prove(*ticket);
+  bench.Pump(moonclient::kSurvivorsBoardCadenceMs);
+  moonclient::FollowRankingAsks(
+      bench.mode, state, SurvivorsRankingAsks{.window = ui::SurvivorsRankingAsk{.refresh = true}},
+      ts::TinyRules(), kTinyShown);
+  bench.Pump();
+  moonclient::ComposeRankingWindow(bench.mode, state, view, held, kTinyShown, "");
+  REQUIRE(view.ranked.rows.size() == 1);
+  CHECK(view.ranked.rows.front().verified);
+  CHECK(bench.server.cuts() == 0);
+}
+
 TEST_CASE("Classement survivors à l'écran : un verdict arrivé écran fermé se dit en conversation",
           "[app][survivors]") {
   Bench bench(ts::ServingSetup(sim::kSurvivorsRulesetVersion, ts::kTinyArenaId, ts::kTinyClassId));

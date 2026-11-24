@@ -76,6 +76,16 @@ const std::array<std::string, kFullBoardRows> kNames = [] {
   return text.find(part) != std::string_view::npos;
 }
 
+// Le nombre de fois que `part` paraît dans `text`.
+[[nodiscard]] std::size_t CountOf(std::string_view text, std::string_view part) {
+  std::size_t count = 0;
+  for (std::size_t at = text.find(part); at != std::string_view::npos;
+       at = text.find(part, at + part.size())) {
+    ++count;
+  }
+  return count;
+}
+
 // Le texte que `draw` pose à sa dernière image, relevé par le journal d'ImGui.
 [[nodiscard]] std::string TextOf(const std::function<void()>& draw) {
   ro::ui::UiContext ui;
@@ -240,6 +250,23 @@ TEST_CASE("Classement survivors : vingt lignes, le joueur dedans puis épinglé 
   CHECK(ro::ui::SurvivorsOwnPlaceOf(view.ranked) == ro::ui::SurvivorsOwnPlace::kPinned);
   CHECK(Contains(TextOf(draw), "Vous : 57e — 31,870"));
   CHECK(OwnRowBandsOf(draw).empty());
+}
+
+TEST_CASE("Classement survivors : seule une partie prouvée porte la marque de sa colonne",
+          "[ui][survivors]") {
+  std::array<SurvivorsRankingRow, kFullBoardRows> rows = FullBoard();
+  ro::ui::SurvivorsRankingState state{.open = true};
+  ro::ui::SurvivorsRankingView view;
+  view.ranked = SurvivorsRankingPage{.received = true, .rows = rows};
+  const auto draw = [&] { (void)DrawSurvivorsRankingWindow(state, view, kNoArt); };
+  // Aucune partie rejouée : la colonne est là, et toutes ses cases sont vides.
+  const std::string unverified = TextOf(draw);
+  CHECK(Contains(unverified, "Vérifiée"));
+  CHECK(CountOf(unverified, "Oui") == 0);
+  // Deux parties prouvées : deux marques, pas une de plus.
+  rows[2].verified = true;
+  rows[kFullBoardRows - 1].verified = true;
+  CHECK(CountOf(TextOf(draw), "Oui") == 2);
 }
 
 TEST_CASE("Classement survivors : « Actualiser » grisé ne rend rien, Tab change d'onglet",

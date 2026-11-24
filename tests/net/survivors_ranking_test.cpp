@@ -23,6 +23,7 @@ using ro::net::DecodeSurvivorsTicket;
 using ro::net::EncodeSurvivorsBegin;
 using ro::net::EncodeSurvivorsBoardAsk;
 using ro::net::EncodeSurvivorsEnd;
+using ro::net::EncodeSurvivorsJournalChunks;
 using ro::net::SurvivorsBoardKind;
 using ro::net::SurvivorsBoardPage;
 using ro::net::SurvivorsEndReport;
@@ -201,7 +202,50 @@ TEST_CASE("Classement survivors : RESULT décodé, un verdict inconnu se lit inc
   CHECK(result->rank == kRank);
   CHECK(result->best == kBest);
   CHECK(DecodeSurvivorsResult(ResultFrame(3))->verdict == SurvivorsVerdict::kImplausible);
+  CHECK(DecodeSurvivorsResult(ResultFrame(4))->verdict == SurvivorsVerdict::kJournalMissing);
   CHECK(DecodeSurvivorsResult(ResultFrame(7))->verdict == SurvivorsVerdict::kUnknown);
+}
+
+TEST_CASE("Classement survivors : JOURNAL découpé en morceaux épinglés à l'octet",
+          "[net][survivors]") {
+  constexpr std::size_t kHeader = ro::net::kSurvivorsJournalHeaderSize;
+  constexpr std::size_t kChunk = ro::net::kSurvivorsJournalChunkSize;
+  // Deux morceaux pleins et un reste de sept octets, chaque octet à son rang.
+  constexpr std::size_t kRest = 7;
+  constexpr std::size_t kByteValues = 251;
+  std::vector<std::uint8_t> journal(2 * kChunk + kRest);
+  for (std::size_t index = 0; index < journal.size(); ++index) {
+    journal[index] = static_cast<std::uint8_t>(index % kByteValues);
+  }
+
+  const std::vector<std::vector<std::uint8_t>> frames =
+      EncodeSurvivorsJournalChunks(kTicket, journal);
+  REQUIRE(frames.size() == 3);
+  std::vector<std::uint8_t> rebuilt;
+  for (std::size_t index = 0; index < frames.size(); ++index) {
+    const std::vector<std::uint8_t>& frame = frames[index];
+    const std::size_t carried = index + 1 < frames.size() ? kChunk : kRest;
+    REQUIRE(frame.size() == kHeader + carried);
+    CHECK(ReadU16(frame, 0) == 0x0F52);
+    CHECK(std::size_t{ReadU16(frame, 2)} == frame.size());
+    CHECK(ReadU32(frame, 4) == kTicket);
+    // Le décalage du morceau est la somme des octets déjà partis.
+    CHECK(std::size_t{ReadU32(frame, 8)} == rebuilt.size());
+    rebuilt.insert(rebuilt.end(), frame.begin() + static_cast<std::ptrdiff_t>(kHeader),
+                   frame.end());
+  }
+  CHECK(rebuilt == journal);
+
+  // Un journal d'un morceau juste tient en une trame, sans morceau vide après.
+  journal.resize(kChunk);
+  CHECK(EncodeSurvivorsJournalChunks(kTicket, journal).size() == 1);
+  // Rien pour un journal vide, ni au-delà du plus long.
+  CHECK(EncodeSurvivorsJournalChunks(kTicket, {}).empty());
+  journal.assign(ro::net::kSurvivorsJournalMostBytes, 0);
+  CHECK(EncodeSurvivorsJournalChunks(kTicket, journal).size() ==
+        ro::net::kSurvivorsJournalMostBytes / kChunk);
+  journal.push_back(0);
+  CHECK(EncodeSurvivorsJournalChunks(kTicket, journal).empty());
 }
 
 TEST_CASE("Classement survivors : SERVICE décodé", "[net][survivors]") {

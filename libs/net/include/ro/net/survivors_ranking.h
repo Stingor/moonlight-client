@@ -33,12 +33,19 @@ namespace ro::net {
 //                     [own_rank:2][own_score:8][count:1]                       22
 //                     puis `count` × [rank:2][score:8][survived_steps:4]
 //                     [level:2][verified:1][name:24]                           41
-//   CZ 0x0F52 JOURNAL réservé, jamais émis
+//   CZ 0x0F52 JOURNAL [op][len:2][ticket:4][offset:4]                          12
+//                     puis 1 à 1 024 octets du journal
 //   ZC 0x0F53 SERVICE [op][len:2][ruleset_low:2][ruleset_high:2][server_utc:8] 16
 //
 // Tout est petit-boutiste ; `len` compte la trame entière, en-tête compris.
 // Les heures sont des secondes UTC depuis 1970, à l'horloge du serveur. Un
 // rang vaut 1 pour le premier et 0 hors tableau.
+//
+// 🔴 LE JOURNAL PART AVANT `END`, sur la même liaison : ses morceaux dans
+// l'ordre, le premier au décalage 0, puis `END`, dont `journal_bytes` dit leur
+// somme. `RESULT` accuse les deux d'un coup. Seule une version de règles qui
+// envoie son journal (`ro::sim::RulesetSendsJournal`) émet `JOURNAL` : un
+// serveur qui la classe connaît la trame.
 
 inline constexpr std::uint16_t kSurvivorsBeginOpcode = 0x0F4C;
 inline constexpr std::uint16_t kSurvivorsTicketOpcode = 0x0F4D;
@@ -65,6 +72,13 @@ inline constexpr std::size_t kSurvivorsBoardHeaderSize = 22;
 inline constexpr std::size_t kSurvivorsBoardLineSize = 41;
 inline constexpr std::size_t kSurvivorsServiceSize = 16;
 inline constexpr std::size_t kSurvivorsBoardNameSize = 24;
+// L'en-tête d'un morceau de journal, et les octets qu'il porte au plus.
+inline constexpr std::size_t kSurvivorsJournalHeaderSize = 12;
+inline constexpr std::size_t kSurvivorsJournalChunkSize = 1024;
+// LE PLUS LONG JOURNAL QU'UNE PARTIE ENVOIE, et que le serveur reçoit : au-delà
+// de ce qu'une partie classée peut écrire, un changement de cap de trois octets
+// à chacun de ses pas, dépassement compris.
+inline constexpr std::size_t kSurvivorsJournalMostBytes = 256 * 1024;
 
 // Le résultat d'une demande de jeton. Un numéro inconnu se lit `kUnknown` :
 // un refus dont la raison ne promet rien.
@@ -88,6 +102,8 @@ enum class SurvivorsVerdict : std::uint8_t {
   // Jeton inconnu, déjà consommé ou expiré.
   kUnknownTicket = 2,
   kImplausible = 3,
+  // Le journal de la partie manque, ou n'est pas arrivé entier.
+  kJournalMissing = 4,
   kUnknown = 255,
 };
 
@@ -186,6 +202,12 @@ struct SurvivorsService {
     const SurvivorsEndReport& report);
 [[nodiscard]] std::optional<std::vector<std::uint8_t>> EncodeSurvivorsBoardAsk(
     const SurvivorsBoardAsk& ask);
+// LES MORCEAUX DU JOURNAL d'une partie, une trame chacun, dans l'ordre de ses
+// octets : `kSurvivorsJournalChunkSize` octets au plus par morceau, chacun à
+// son décalage. Aucune trame pour un journal vide ou plus long que
+// `kSurvivorsJournalMostBytes`.
+[[nodiscard]] std::vector<std::vector<std::uint8_t>> EncodeSurvivorsJournalChunks(
+    std::uint32_t ticket, std::span<const std::uint8_t> journal);
 
 // LES ZC, depuis la trame entière : rien quand l'opcode n'est pas le sien,
 // que `len` ne dit pas la taille de la trame, ou que la taille n'est pas la

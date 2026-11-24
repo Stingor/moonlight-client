@@ -25,8 +25,8 @@ constexpr float kFirstHeight = 520.0F;
 constexpr std::size_t kCellSize = 48;
 constexpr std::size_t kLineSize = 96;
 constexpr std::int64_t kSecondsPerMinute = 60;
-// Rang, nom, score, temps, niveau.
-constexpr int kColumns = 5;
+// Rang, nom, score, temps, niveau, partie vérifiée.
+constexpr int kColumns = 6;
 constexpr ImGuiTableFlags kTableFlags =
     ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_BordersInnerH;
 
@@ -93,6 +93,7 @@ void DrawTable(const SurvivorsRankingPage& page) {
   ImGui::TableSetupColumn(core::Tr("Score"));
   ImGui::TableSetupColumn(core::Tr("Temps"));
   ImGui::TableSetupColumn(core::Tr("Niveau"));
+  ImGui::TableSetupColumn(core::Tr("Vérifiée"));
   ImGui::TableHeadersRow();
   std::array<char, kCellSize> cell = {};
   for (const SurvivorsRankingRow& row : page.rows) {
@@ -112,6 +113,9 @@ void DrawTable(const SurvivorsRankingPage& page) {
     ImGui::TableNextColumn();
     std::snprintf(cell.data(), cell.size(), "%d", row.level);
     ImGui::TextUnformatted(cell.data());
+    ImGui::TableNextColumn();
+    // Une partie que le serveur n'a pas encore rejouée laisse sa case vide.
+    if (row.verified) ImGui::TextUnformatted(core::Tr("Oui"));
   }
   ImGui::EndTable();
 }

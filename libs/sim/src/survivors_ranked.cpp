@@ -50,6 +50,23 @@ SurvivorsStart RankedStartOf(const SurvivorsRules& rules, std::uint64_t seed,
       .loadout = {}};
 }
 
+std::uint16_t WeekChallengeSkill(const SurvivorsRules& rules, const IsoWeek& week) {
+  const std::vector<std::uint16_t> opening = OpeningSkills(rules);
+  if (opening.empty() || week.week == 0) return 0;
+  return opening[SeedOfWeek(week.year, week.week) % opening.size()];
+}
+
+SurvivorsStart WeekChallengeStart(const SurvivorsRules& rules, const IsoWeek& week,
+                                  std::uint16_t class_id, std::uint16_t arena_id) {
+  const ArenaRule* ranked_arena = RankedArenaOr(rules, arena_id);
+  return SurvivorsStart{
+      .seed = SeedOfWeek(week.year, week.week),
+      .class_id = class_id,
+      .arena_id = ranked_arena == nullptr ? std::uint16_t{0} : ranked_arena->arena_id,
+      .first_skill_id = WeekChallengeSkill(rules, week),
+      .loadout = {}};
+}
+
 namespace {
 
 // Les points et l'XP d'un tué de l'espèce `foe_id` au plus : en élite, s'il
@@ -124,8 +141,7 @@ SurvivorsArenaBounds RankingBoundsOf(const SurvivorsRules& rules, const ArenaRul
 }
 
 bool ChallengeTicketMatches(std::uint64_t ticket_seed, std::int64_t issued_at_utc_s) noexcept {
-  // Le jour UTC qui contient l'instant, négatifs compris.
-  const IsoWeek week = IsoWeekOfDay(DayOfCivilDate(UtcInstantOf(issued_at_utc_s).date));
+  const IsoWeek week = IsoWeekOfInstant(issued_at_utc_s);
   return ticket_seed == SeedOfWeek(week.year, week.week);
 }
 

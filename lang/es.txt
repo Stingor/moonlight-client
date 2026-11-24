@@ -25281,3 +25281,6 @@ tr: Suelta para guardar el historial en este chat
 
 fr: Ranger l'historique dans la conversation. Sa barre de titre, glissée sur une bande d'onglets, l'y range aussi.
 tr: Guarda el historial en el chat. Arrastrar su barra de título sobre una fila de pestañas también lo hace.
+
+fr: Vérifiée
+tr: Verificada

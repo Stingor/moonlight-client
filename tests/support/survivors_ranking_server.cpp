@@ -213,9 +213,9 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::Receive(
   }
   // Une trame connue d'un personnage qui n'a pas annoncé le bit : tue, sans
   // couper.
-  const bool heard_request = opcode == rn::kSurvivorsBeginOpcode ||
-                             opcode == rn::kSurvivorsEndOpcode ||
-                             opcode == rn::kSurvivorsBoardAskOpcode;
+  const bool heard_request =
+      opcode == rn::kSurvivorsBeginOpcode || opcode == rn::kSurvivorsEndOpcode ||
+      opcode == rn::kSurvivorsBoardAskOpcode || opcode == rn::kSurvivorsJournalOpcode;
   if (heard_request && !who->announced) {
     ++unheard_;
     return {};
@@ -227,11 +227,58 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::Receive(
       return End(*who, frame);
     case rn::kSurvivorsBoardAskOpcode:
       return Board(*who, frame);
+    case rn::kSurvivorsJournalOpcode:
+      return Journal(*who, frame);
     default:
-      // Un ZC renvoyé, le journal réservé ou un opcode étranger : refusés.
+      // Un ZC renvoyé ou un opcode étranger : refusés.
       ++cuts_;
       return {};
   }
+}
+
+SurvivorsRankingServer::Frames SurvivorsRankingServer::Journal(
+    Character& who, std::span<const std::uint8_t> frame) {
+  // Une trame plus courte que son en-tête, ou dont `len` ment, coupe la session.
+  if (frame.size() < rn::kSurvivorsJournalHeaderSize) {
+    ++cuts_;
+    return {};
+  }
+  ro::core::ByteReader reader(frame);
+  reader.Skip(sizeof(std::uint16_t));
+  if (reader.U16() != frame.size()) {
+    ++cuts_;
+    return {};
+  }
+  const std::uint32_t ticket = reader.U32();
+  const std::uint32_t offset = reader.U32();
+  const std::span<const std::uint8_t> chunk = frame.subspan(rn::kSurvivorsJournalHeaderSize);
+  // Un morceau d'un jeton qui n'est pas ouvert (consommé, remplacé, inconnu) se
+  // tait : un renvoi après un `RESULT` perdu ne dérange rien.
+  if (who.ticket != ticket) return {};
+  if (offset == 0) {
+    who.journal.clear();
+    who.journal_ticket = ticket;
+  }
+  const bool in_order = who.journal_ticket == ticket && offset == who.journal.size();
+  const bool sized = !chunk.empty() && chunk.size() <= rn::kSurvivorsJournalChunkSize &&
+                     who.journal.size() + chunk.size() <= rn::kSurvivorsJournalMostBytes;
+  if (!in_order || !sized) {
+    // Une faute annule le transfert entier : seul un décalage 0 en rouvre un.
+    who.journal.clear();
+    who.journal_ticket.reset();
+    ++journal_faults_;
+    return {};
+  }
+  who.journal.insert(who.journal.end(), chunk.begin(), chunk.end());
+  return {};
+}
+
+const std::vector<std::uint8_t>* SurvivorsRankingServer::JournalOf(std::uint32_t character_id,
+                                                                   std::uint32_t ticket) const {
+  for (const KeptJournal& kept : journals_) {
+    if (kept.character_id == character_id && kept.ticket == ticket) return &kept.bytes;
+  }
+  return nullptr;
 }
 
 SurvivorsRankingServer::Frames SurvivorsRankingServer::Begin(Character& who,
@@ -292,7 +339,7 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::End(Character& who,
   tally.boss_kills = body->U16();
   tally.level = body->U16();
   const std::uint8_t outcome = body->U8();
-  static_cast<void>(body->U32());  // la taille du journal, que rien ne lit encore
+  const std::uint32_t journal_bytes = body->U32();
 
   if (setup_.idempotent_end && who.consumed_ticket == ticket) return {who.consumed_reply};
   const bool expired =
@@ -303,6 +350,19 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::End(Character& who,
   const BoardKey key = who.key;
   const std::int64_t issued_at_s = who.issued_at_s;
   who.ticket.reset();
+
+  // `END` clôt le transfert du journal : entier, il a la taille dite.
+  const bool journal_whole =
+      who.journal_ticket == ticket && !who.journal.empty() && who.journal.size() == journal_bytes;
+  std::vector<std::uint8_t> journal = std::exchange(who.journal, {});
+  who.journal_ticket.reset();
+  if (key.ruleset >= setup_.first_journal_ruleset && !journal_whole) {
+    std::vector<std::uint8_t> refusal =
+        ResultFrame(ticket, rn::SurvivorsVerdict::kJournalMissing, 0, 0, 0);
+    who.consumed_ticket = ticket;
+    who.consumed_reply = refusal;
+    return {std::move(refusal)};
+  }
 
   const SurvivorsServerBounds& bounds = setup_.bounds;
   const std::uint32_t survived_seconds = tally.survived_steps / sim::kStepsPerSecond;
@@ -324,6 +384,10 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::End(Character& who,
   };
   rn::SurvivorsVerdict verdict = rn::SurvivorsVerdict::kImplausible;
   if (plausible) {
+    if (journal_whole) {
+      journals_.push_back(KeptJournal{
+          .character_id = who.character_id, .ticket = ticket, .bytes = std::move(journal)});
+    }
     BestRow* best = best_of(who.user_id);
     verdict = rn::SurvivorsVerdict::kAccepted;
     if (best == nullptr || score > best->score) {
@@ -335,7 +399,8 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::End(Character& who,
                       .score = score,
                       .survived_steps = tally.survived_steps,
                       .level = tally.level,
-                      .arrival = next_arrival_++};
+                      .arrival = next_arrival_++,
+                      .ticket = ticket};
     }
   }
   // Le rang du meilleur score du compte : un de plus que les lignes devant.
@@ -404,7 +469,7 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::Board(Character& who,
     PutU64(reply, row.score);
     PutU32(reply, row.survived_steps);
     PutU16(reply, row.level);
-    reply.push_back(0);  // jamais vérifiée : aucun rejeu
+    reply.push_back(row.verified ? 1 : 0);
     std::string name = row.name.substr(0, rn::kSurvivorsBoardNameSize);
     name.resize(rn::kSurvivorsBoardNameSize, '\0');
     reply.insert(reply.end(), name.begin(), name.end());
@@ -412,11 +477,19 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::Board(Character& who,
   return {std::move(reply)};
 }
 
+void SurvivorsRankingServer::Prove(std::uint32_t ticket) {
+  for (BestRow& row : best_) {
+    if (row.ticket == ticket) row.verified = true;
+  }
+}
+
 void SurvivorsRankingServer::Restart() {
   for (Character& who : characters_) {
     who.ticket.reset();
     who.consumed_ticket.reset();
     who.consumed_reply.clear();
+    who.journal_ticket.reset();
+    who.journal.clear();
     who.ticket_cadence.due_ms.reset();
     who.refusal_cadence.due_ms.reset();
     who.board_cadence.due_ms.reset();

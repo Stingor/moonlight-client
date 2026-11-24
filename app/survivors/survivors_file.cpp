@@ -1,9 +1,13 @@
 #include "survivors/survivors_file.h"
 
+#include <array>
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -74,6 +78,36 @@ void WriteCounts(ro::core::ByteWriter& out, const std::vector<ro::sim::Survivors
                                                 const std::vector<std::uint8_t>& bytes) {
   return ro::core::WriteFileAtomically(
       path, std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
+}
+
+// Le nom d'un journal en attente : trois nombres décimaux séparés par ce signe.
+constexpr char kPendingNameSeparator = '_';
+constexpr std::size_t kPendingNameParts = 3;
+constexpr int kDecimal = 10;
+
+[[nodiscard]] bool IsUnsignedDecimal(std::string_view part) noexcept {
+  return !part.empty() && part.find_first_not_of("0123456789") == std::string_view::npos;
+}
+
+// L'heure du jeton que dit le nom `<personnage>_<jeton>_<heure du jeton>` ;
+// rien pour un nom d'une autre forme.
+[[nodiscard]] std::optional<std::int64_t> IssuedAtOfPendingName(std::string_view stem) {
+  std::array<std::string_view, kPendingNameParts> parts;
+  std::size_t from = 0;
+  for (std::size_t index = 0; index < kPendingNameParts; ++index) {
+    const bool last = index + 1 == kPendingNameParts;
+    const std::size_t at = last ? std::string_view::npos : stem.find(kPendingNameSeparator, from);
+    if (!last && at == std::string_view::npos) return std::nullopt;
+    parts[index] = stem.substr(from, last ? at : at - from);
+    from = at + 1;
+  }
+  if (!IsUnsignedDecimal(parts[0]) || !IsUnsignedDecimal(parts[1])) return std::nullopt;
+  std::int64_t issued_at = 0;
+  const std::string_view last = parts[2];
+  const std::from_chars_result read =
+      std::from_chars(last.data(), last.data() + last.size(), issued_at, kDecimal);
+  if (read.ec != std::errc{} || read.ptr != last.data() + last.size()) return std::nullopt;
+  return issued_at;
 }
 
 }  // namespace
@@ -241,6 +275,75 @@ ro::core::Result<ro::sim::SurvivorsJournal> ReadJournalFile(const std::filesyste
   ro::core::Result<std::vector<std::uint8_t>> bytes = ReadBytes(path);
   if (!bytes) return std::unexpected(std::move(bytes.error()));
   return ro::sim::DecodeSurvivorsJournal(*bytes);
+}
+
+std::filesystem::path PendingJournalPath(const std::filesystem::path& client_root,
+                                         const SurvivorsPendingResult& entry) {
+  std::string name = std::to_string(entry.character_id);
+  name += kPendingNameSeparator;
+  name += std::to_string(entry.ticket);
+  name += kPendingNameSeparator;
+  name += std::to_string(entry.issued_at_utc_s);
+  name += kPendingJournalExtension;
+  return SurvivorsSavePath(client_root, kPendingJournalFolder) / ro::core::PathFromUtf8(name);
+}
+
+ro::core::Result<void> KeepPendingJournal(const std::filesystem::path& client_root,
+                                          const SurvivorsPendingResult& entry,
+                                          const std::vector<std::uint8_t>& journal) {
+  const std::filesystem::path path = PendingJournalPath(client_root, entry);
+  std::error_code missing;
+  if (std::filesystem::exists(path, missing)) return {};
+  return WriteBytes(path, journal);
+}
+
+std::optional<std::vector<std::uint8_t>> LoadPendingJournal(
+    const std::filesystem::path& client_root, const SurvivorsPendingResult& entry) {
+  const std::filesystem::path path = PendingJournalPath(client_root, entry);
+  ro::core::Result<std::vector<std::uint8_t>> bytes = ReadBytes(path);
+  if (!bytes) {
+    if (bytes.error().code != ro::core::ErrorCode::kNotFound) {
+      ro::core::LogWarning("journal en attente : {}", ro::core::Describe(bytes.error()));
+    }
+    return std::nullopt;
+  }
+  // Le nom ne dit pas le serveur : le journal n'est celui de l'entrée que s'il
+  // en a la taille, la graine et la version de règles.
+  const ro::core::Result<ro::sim::SurvivorsJournal> journal =
+      ro::sim::DecodeSurvivorsJournal(*bytes);
+  if (bytes->size() != entry.components.journal_bytes || !journal ||
+      journal->start.seed != entry.seed || journal->ruleset_version != entry.ruleset) {
+    ro::core::LogWarning("journal en attente : {} n'est pas celui de sa partie",
+                         ro::core::Utf8FromPath(path));
+    return std::nullopt;
+  }
+  return std::move(*bytes);
+}
+
+void DropPendingJournal(const std::filesystem::path& client_root,
+                        const SurvivorsPendingResult& entry) {
+  std::error_code removed;
+  std::filesystem::remove(PendingJournalPath(client_root, entry), removed);
+}
+
+std::size_t PrunePendingJournals(const std::filesystem::path& client_root, std::int64_t now_utc_s) {
+  const std::filesystem::path folder = SurvivorsSavePath(client_root, kPendingJournalFolder);
+  std::error_code failed;
+  std::vector<std::filesystem::path> dead;
+  for (std::filesystem::directory_iterator it(folder, failed), end; !failed && it != end;
+       it.increment(failed)) {
+    const std::filesystem::path& path = it->path();
+    if (ro::core::Utf8FromPath(path.extension()) != kPendingJournalExtension) continue;
+    const std::optional<std::int64_t> issued_at =
+        IssuedAtOfPendingName(ro::core::Utf8FromPath(path.stem()));
+    if (issued_at && now_utc_s - *issued_at > kPendingJournalKeptS) dead.push_back(path);
+  }
+  std::size_t pruned = 0;
+  for (const std::filesystem::path& path : dead) {
+    std::error_code removed;
+    if (std::filesystem::remove(path, removed)) ++pruned;
+  }
+  return pruned;
 }
 
 }  // namespace moonclient

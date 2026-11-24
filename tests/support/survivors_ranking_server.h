@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "ro/sim/survivors_ranked.h"
+
 namespace ro::test_support {
 
 // ── LE SERVEUR DE CLASSEMENT SIMULÉ ─────────────────────────────────────────
@@ -29,6 +31,13 @@ namespace ro::test_support {
 // par seau : un jeton par 10 s, son refus « trop tôt » deux fois par seconde au
 // plus (au-delà, la demande se tait), un tableau par 2 s, l'annonce du service
 // deux fois par 2 s. Une demande hors cadence ne repousse pas la suivante.
+//
+// LE JOURNAL (`CZ 0x0F52`) se reçoit en morceaux pour le jeton OUVERT du
+// personnage : le décalage 0 ouvre un transfert, chaque morceau suit le
+// précédent, et une faute (désordre, morceau vide ou trop long, journal trop
+// long) annule le transfert entier. Un morceau d'un autre jeton se tait. `END`
+// clôt le transfert : il n'accepte une partie qui doit son journal que s'il est
+// arrivé entier, de la taille qu'`END` dit.
 
 // Où se tient le personnage quand il demande un jeton.
 enum class SurvivorsServerPlace : std::uint8_t { kTown, kIndoor, kField };
@@ -72,6 +81,10 @@ struct SurvivorsRankingServerSetup {
   bool indoors_accepted = true;  // A4 : un intérieur vaut une ville
   // A5 : la durée de vie d'un jeton ; 0, il ne meurt qu'au redémarrage.
   std::int64_t ticket_lifetime_s = kTestTicketLifetimeS;
+  // LE JOURNAL : une partie de cette version de règles, ou d'une suivante, se
+  // refuse quand son journal n'est pas arrivé entier avant `END`. Les morceaux
+  // d'une version antérieure se reçoivent sans rien exiger.
+  std::uint16_t first_journal_ruleset = sim::kFirstJournalRuleset;
 };
 
 // Un serveur qui classe la version `ruleset`, sur une arène et une classe.
@@ -105,6 +118,9 @@ class SurvivorsRankingServer {
 
   // Le redémarrage : jetons et réponses gardées perdus, tableaux gardés.
   void Restart();
+  // LE VERDICT DU VÉRIFICATEUR : la partie de ce jeton est prouvée. La ligne du
+  // tableau porte la marque tant que cette partie la tient.
+  void Prove(std::uint32_t ticket);
 
   [[nodiscard]] std::size_t cuts() const noexcept { return cuts_; }
   // Les demandes de tableau tues par la cadence.
@@ -112,6 +128,11 @@ class SurvivorsRankingServer {
   // Les trames du service tues faute d'annonce du bit.
   [[nodiscard]] std::size_t unheard() const noexcept { return unheard_; }
   [[nodiscard]] std::size_t frames_received() const noexcept { return frames_received_; }
+  // Les transferts de journal annulés par une faute.
+  [[nodiscard]] std::size_t journal_faults() const noexcept { return journal_faults_; }
+  // Le journal rangé avec la partie acceptée de ce jeton ; nul sans.
+  [[nodiscard]] const std::vector<std::uint8_t>* JournalOf(std::uint32_t character_id,
+                                                           std::uint32_t ticket) const;
 
  private:
   // Un seau de cadence : `burst` passages d'affilée, puis un par `interval_ms`.
@@ -149,6 +170,15 @@ class SurvivorsRankingServer {
     // A2 : le dernier jeton consommé et la réponse rendue.
     std::optional<std::uint32_t> consumed_ticket;
     std::vector<std::uint8_t> consumed_reply;
+    // Le transfert de journal en cours, et le jeton qu'il sert.
+    std::optional<std::uint32_t> journal_ticket;
+    std::vector<std::uint8_t> journal;
+  };
+  // Le journal d'une partie acceptée.
+  struct KeptJournal {
+    std::uint32_t character_id = 0;
+    std::uint32_t ticket = 0;
+    std::vector<std::uint8_t> bytes;
   };
   // Le meilleur score d'un compte sur un tableau.
   struct BestRow {
@@ -159,6 +189,9 @@ class SurvivorsRankingServer {
     std::uint32_t survived_steps = 0;
     std::uint16_t level = 0;
     std::uint64_t arrival = 0;
+    // Le jeton de la partie qui tient la ligne, et si elle est prouvée.
+    std::uint32_t ticket = 0;
+    bool verified = false;
   };
 
   // L'ordre du tableau : le score, puis le temps survécu, puis l'arrivée.
@@ -167,12 +200,15 @@ class SurvivorsRankingServer {
   [[nodiscard]] Frames Begin(Character& who, std::span<const std::uint8_t> frame);
   [[nodiscard]] Frames End(Character& who, std::span<const std::uint8_t> frame);
   [[nodiscard]] Frames Board(Character& who, std::span<const std::uint8_t> frame);
+  [[nodiscard]] Frames Journal(Character& who, std::span<const std::uint8_t> frame);
   [[nodiscard]] std::int64_t now_s() const noexcept;
   [[nodiscard]] std::uint32_t WeekOf(std::uint8_t board, std::int64_t utc_s) const;
 
   SurvivorsRankingServerSetup setup_;
   std::vector<Character> characters_;
   std::vector<BestRow> best_;
+  std::vector<KeptJournal> journals_;
+  std::size_t journal_faults_ = 0;
   std::int64_t now_ms_ = 0;
   std::uint32_t next_ticket_ = 1;
   std::uint64_t next_arrival_ = 0;

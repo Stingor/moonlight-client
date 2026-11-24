@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -22,6 +21,7 @@
 #include "ro/sim/survivors_week.h"
 
 #include "survivors/survivors_book.h"
+#include "survivors/survivors_file.h"
 
 namespace moonclient {
 namespace {
@@ -74,6 +74,10 @@ void LogNotice(const SurvivorsRankingNotice& notice, std::uint16_t ruleset) {
     case SurvivorsRankingNoticeKind::kScoreMismatch:
       ro::core::LogWarning("classement : désaccord de score — serveur {}, client {}",
                            notice.result.score, notice.local_score);
+      return;
+    case SurvivorsRankingNoticeKind::kJournalUnsent:
+      ro::core::LogWarning(
+          "classement : journal de la partie introuvable ou trop long, sa fin part sans lui");
       return;
   }
 }
@@ -137,10 +141,21 @@ ro::net::FrameOutcome SurvivorsRankingMode::ApplyFrame(const ro::net::Frame& fra
 
 void SurvivorsRankingMode::Pump(ro::net::Connection& link, const SurvivorsRankingFacts& facts,
                                 const std::filesystem::path& client_root) {
-  // LES RÉSULTATS EN ATTENTE DU CARNET, une fois par installation.
+  // LES RÉSULTATS EN ATTENTE DU CARNET, une fois par installation, chacun avec
+  // son journal quand sa version de règles l'envoie.
   if (loaded_root_ != client_root) {
     loaded_root_ = client_root;
-    session_.LoadPending(file_.Load(client_root).save.pending_results);
+    const std::vector<SurvivorsPendingResult> entries =
+        file_.Load(client_root).save.pending_results;
+    session_.LoadPending(entries);
+    for (const SurvivorsPendingResult& entry : entries) {
+      if (!ro::sim::RulesetSendsJournal(entry.ruleset)) continue;
+      if (std::optional<std::vector<std::uint8_t>> journal =
+              LoadPendingJournal(client_root, entry)) {
+        session_.HoldJournal(entry, std::move(*journal));
+      }
+    }
+    PrunePendingJournals(client_root, facts.now.utc_s);
   }
   // Le personnage avant la poignée de main et l'entrée en carte : un renvoi ne
   // s'arme que pour le personnage connu.
@@ -250,25 +265,36 @@ void SurvivorsRankingMode::FollowEnded(const SurvivorsStage& stage, bool frozen_
     session_.ForgetRun();
     return;
   }
-  const std::size_t journal_bytes = ro::sim::EncodeSurvivorsJournal(play->journal()).size();
-  session_.ReportEnd(
-      SurvivorsRunEnd{.tally = ending->tally,
-                      .journal_bytes = static_cast<std::uint32_t>(std::min<std::size_t>(
-                          journal_bytes, std::numeric_limits<std::uint32_t>::max())),
-                      .frozen_by_link_loss = frozen_by_link_loss});
+  session_.ReportEnd(SurvivorsRunEnd{.tally = ending->tally,
+                                     .journal = ro::sim::EncodeSurvivorsJournal(play->journal()),
+                                     .frozen_by_link_loss = frozen_by_link_loss});
 }
 
 void SurvivorsRankingMode::Write(const std::filesystem::path& client_root) {
   for (const SurvivorsPendingChange& change : session_.TakePendingChanges()) {
+    const bool added = change.kind == SurvivorsPendingChangeKind::kAdd;
     const SurvivorsSaveDelta delta =
-        change.kind == SurvivorsPendingChangeKind::kAdd
-            ? AddPendingResult(change.entry)
-            : RemovePendingResult(change.entry.server_key, change.entry.character_id,
-                                  change.entry.ticket);
+        added ? AddPendingResult(change.entry)
+              : RemovePendingResult(change.entry.server_key, change.entry.character_id,
+                                    change.entry.ticket);
     if (const ro::core::Result<SurvivorsSaveRead> written = file_.Mutate(client_root, delta);
         !written) {
       ro::core::LogWarning("classement : résultat en attente non écrit au carnet — {}",
                            ro::core::Describe(written.error()));
+    }
+    // LE JOURNAL SUIT L'ENTRÉE : gardé avec elle tant qu'elle attend, pour
+    // repartir après un redémarrage, et retiré avec elle.
+    if (!added) {
+      DropPendingJournal(client_root, change.entry);
+      continue;
+    }
+    if (const std::vector<std::uint8_t>* journal = session_.journal_of(change.entry)) {
+      if (const ro::core::Result<void> kept =
+              KeepPendingJournal(client_root, change.entry, *journal);
+          !kept) {
+        ro::core::LogWarning("classement : journal en attente non écrit — {}",
+                             ro::core::Describe(kept.error()));
+      }
     }
   }
   for (SurvivorsRankingNotice& notice : session_.TakeNotices()) {

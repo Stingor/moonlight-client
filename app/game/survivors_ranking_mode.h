@@ -25,7 +25,8 @@ namespace moonclient {
 // Il possède la session de classement et la nourrit du vrai flux : la poignée
 // de main, les entrées en carte, le personnage et le serveur, les quatre ZC du
 // service. Il émet ce que la session rend, porte au carnet les résultats en
-// attente, et dit au journal du client ce que la session a à dire.
+// attente, garde sur le disque le journal de chacun tant qu'il attend
+// (`survivors_file.h`), et dit au journal du client ce que la session a à dire.
 //
 // 🔴 MUET TANT QUE LE SERVEUR N'A PAS ANNONCÉ LE SERVICE pour la version de
 // règles du client : aucun octet de `0x0F4C` à `0x0F52` ne part avant `ZC
@@ -106,8 +107,8 @@ class SurvivorsRankingMode {
       const std::filesystem::path& client_root);
 
   // LA PARTIE FINIE ENTRE AU BILAN, ou se fige. Une partie classée finie
-  // envoie ses composantes ; figée par la perte de liaison, ou abandonnée,
-  // elle n'envoie rien, ni une partie libre ou à départ chargé.
+  // envoie son journal puis ses composantes ; figée par la perte de liaison, ou
+  // abandonnée, elle n'envoie rien, ni une partie libre ou à départ chargé.
   void FollowEnded(const SurvivorsStage& stage, bool frozen_by_link_loss);
 
   // LE TABLEAU MONDIAL DEMANDÉ pour l'arène et la classe `shown` : vrai quand

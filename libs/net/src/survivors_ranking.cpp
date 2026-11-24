@@ -3,7 +3,13 @@
 
 #include "ro/net/survivors_ranking.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
 #include <utility>
+#include <vector>
 
 #include "ro/core/byte_reader.h"
 #include "ro/core/text.h"
@@ -31,6 +37,7 @@ static_assert(kSurvivorsBoardAskSize == proto::CzMoonlightSurvivorsBoard::kWireS
 static_assert(kSurvivorsBoardHeaderSize == proto::ZcMoonlightSurvivorsBoard::kWireSize);
 static_assert(kSurvivorsBoardLineSize == proto::ZcMoonlightSurvivorsBoardEntry::kWireSize);
 static_assert(kSurvivorsServiceSize == proto::ZcMoonlightSurvivorsService::kWireSize);
+static_assert(kSurvivorsJournalHeaderSize == proto::CzMoonlightSurvivorsJournal::kWireSize);
 
 // L'issue d'`END` est la valeur numérique de l'issue de la simulation.
 static_assert(kSurvivorsWireOutcomeFell == static_cast<std::uint8_t>(sim::SurvivorsOutcome::kFell));
@@ -81,6 +88,8 @@ static_assert(kSurvivorsWireOutcomeVictory ==
       return SurvivorsVerdict::kUnknownTicket;
     case static_cast<std::uint8_t>(SurvivorsVerdict::kImplausible):
       return SurvivorsVerdict::kImplausible;
+    case static_cast<std::uint8_t>(SurvivorsVerdict::kJournalMissing):
+      return SurvivorsVerdict::kJournalMissing;
     default:
       break;
   }
@@ -160,6 +169,23 @@ std::optional<std::vector<std::uint8_t>> EncodeSurvivorsEnd(const SurvivorsEndRe
   packet.outcome = report.outcome;
   packet.journal_bytes = report.journal_bytes;
   return proto::Encode(packet);
+}
+
+std::vector<std::vector<std::uint8_t>> EncodeSurvivorsJournalChunks(
+    std::uint32_t ticket, std::span<const std::uint8_t> journal) {
+  std::vector<std::vector<std::uint8_t>> frames;
+  if (journal.empty() || journal.size() > kSurvivorsJournalMostBytes) return frames;
+  frames.reserve((journal.size() + kSurvivorsJournalChunkSize - 1) / kSurvivorsJournalChunkSize);
+  for (std::size_t offset = 0; offset < journal.size(); offset += kSurvivorsJournalChunkSize) {
+    const std::span<const std::uint8_t> chunk =
+        journal.subspan(offset, std::min(kSurvivorsJournalChunkSize, journal.size() - offset));
+    proto::CzMoonlightSurvivorsJournal packet;
+    packet.ticket = ticket;
+    packet.offset = static_cast<std::uint32_t>(offset);
+    packet.data.assign(chunk.begin(), chunk.end());
+    frames.push_back(proto::Encode(packet));
+  }
+  return frames;
 }
 
 std::optional<SurvivorsTicket> DecodeSurvivorsTicket(std::span<const std::uint8_t> frame) {

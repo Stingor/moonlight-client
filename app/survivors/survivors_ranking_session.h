@@ -31,6 +31,12 @@ namespace moonclient {
 // 🔴 UN RÉSULTAT EN ATTENTE APPARTIENT À UN PERSONNAGE D'UN SERVEUR : il ne se
 // redit qu'avec eux, à chaque poignée de main vérifiée et à chaque entrée en
 // carte, un par image au plus.
+//
+// 🔴 LE JOURNAL PART AVANT `END`, ET AVEC LUI À CHAQUE RENVOI, pour une version
+// de règles qui l'envoie (`ro::sim::RulesetSendsJournal`) : la session le tient
+// tant que l'entrée attend, et `app` le garde sur le disque. Un journal qui
+// manque laisse partir `END` seul : c'est le serveur qui refuse la partie, et
+// son verdict qui retire l'entrée.
 
 // U23 : le jeton se reçoit dans les 3 s qui suivent la demande, sinon la partie
 // part libre.
@@ -65,6 +71,7 @@ enum class SurvivorsRankingNoticeKind : std::uint8_t {
   kResultLost,             // jeton inconnu au serveur : déjà comptée, ou perdue
   kResultExpired,          // le jeton a dépassé sa durée de vie : oubliée
   kScoreMismatch,          // le score du serveur diffère du score local
+  kJournalUnsent,          // le journal manque ou ne se découpe pas : `END` part seul
 };
 struct SurvivorsRankingNotice {
   SurvivorsRankingNoticeKind kind = SurvivorsRankingNoticeKind::kServiceAbsent;
@@ -102,7 +109,9 @@ struct SurvivorsTicketRequest {
 // pas, ni une partie abandonnée.
 struct SurvivorsRunEnd {
   ro::sim::SurvivorsTally tally;
-  std::uint32_t journal_bytes = 0;
+  // Le journal de la partie, encodé (`ro::sim::EncodeSurvivorsJournal`) : `END`
+  // dit sa taille.
+  std::vector<std::uint8_t> journal;
   bool frozen_by_link_loss = false;
 };
 
@@ -130,8 +139,11 @@ class SurvivorsRankingSession {
 
   // LES ENTRÉES.
   // Les entrées en attente du carnet, à l'ouverture ; elles remplacent celles
-  // que la session tenait.
+  // que la session tenait, journaux compris.
   void LoadPending(std::vector<SurvivorsPendingResult> entries);
+  // Le journal d'une entrée en attente, relu du disque : il repartira avec
+  // elle. Sans effet quand aucune entrée tenue n'est celle-là.
+  void HoldJournal(const SurvivorsPendingResult& entry, std::vector<std::uint8_t> journal);
   void NoteCharacter(std::string server_key, std::uint32_t character_id,
                      std::string character_name);
   void NoteHandshakeVerified();
@@ -198,6 +210,9 @@ class SurvivorsRankingSession {
   [[nodiscard]] std::span<const SurvivorsPendingResult> pending() const noexcept {
     return pending_;
   }
+  // Le journal tenu pour cette entrée en attente ; nul quand il manque.
+  [[nodiscard]] const std::vector<std::uint8_t>* journal_of(
+      const SurvivorsPendingResult& entry) const noexcept;
   // L'écart de l'horloge du serveur sur celle de la machine, en secondes.
   [[nodiscard]] std::int64_t server_offset_s() const noexcept { return server_offset_s_; }
   // Les instants du dernier `Tick`, ou de la dernière réception.
@@ -212,9 +227,22 @@ class SurvivorsRankingSession {
   void Say(SurvivorsRankingNotice notice);
   void FreeRun(SurvivorsRankingNotice notice);
   void ArmResend();
-  // Émet l'`END` de l'entrée et compte un envoi de plus.
+  // Émet le journal de l'entrée, quand sa version de règles l'envoie, puis son
+  // `END`, et compte un envoi de plus.
   void Send(SurvivorsPendingResult& entry);
   void Remove(std::size_t index);
+
+  // Le journal d'une entrée en attente, désignée comme elle.
+  struct HeldJournal {
+    std::string server_key;
+    std::uint32_t character_id = 0;
+    std::uint32_t ticket = 0;
+    std::vector<std::uint8_t> bytes;
+    [[nodiscard]] bool IsOf(const SurvivorsPendingResult& entry) const {
+      return ticket == entry.ticket && character_id == entry.character_id &&
+             server_key == entry.server_key;
+    }
+  };
 
   std::uint16_t ruleset_;
   std::string server_key_;
@@ -243,6 +271,7 @@ class SurvivorsRankingSession {
   std::uint32_t tickets_owed_ = 0;   // demandes remises à la liaison, sans réponse
 
   std::vector<SurvivorsPendingResult> pending_;
+  std::vector<HeldJournal> journals_;
   // Les jetons à redire, dans l'ordre du carnet.
   std::vector<std::uint32_t> resend_;
 

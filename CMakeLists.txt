@@ -181,6 +181,12 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/tools/roc-cli/CMakeLists.txt")
   add_subdirectory(tools/roc-cli)
 endif()
 
+# Le rejeu des parties classées du mode survivors : la simulation seule, avec ou
+# sans plateforme, pour la machine du serveur.
+if(EXISTS "${CMAKE_SOURCE_DIR}/tools/survivors-verifier/CMakeLists.txt")
+  add_subdirectory(tools/survivors-verifier)
+endif()
+
 # Les sources publiées (`scripts/publish_mirror.py`) ne portent ni `tools/` ni
 # `tests/` : leurs cibles ne se déclarent que si leur dossier est là.
 if(MOONCLIENT_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt")

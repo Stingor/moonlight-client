@@ -71,6 +71,7 @@ constexpr std::size_t kDateTextSize = 16;
     case rn::SurvivorsVerdict::kImplausible:
       standing.status = ui::SurvivorsRankStatus::kImplausible;
       break;
+    case rn::SurvivorsVerdict::kJournalMissing:
     case rn::SurvivorsVerdict::kUnknown:
       standing.status = ui::SurvivorsRankStatus::kRefused;
       break;
@@ -117,7 +118,8 @@ constexpr std::size_t kDateTextSize = 16;
         .name = names[index].c_str(),
         .score = line.score,
         .survived_ms = std::uint64_t{line.survived_steps} * ro::sim::kSurvivorsStepMs,
-        .level = line.level});
+        .level = line.level,
+        .verified = line.verified});
   }
   return ui::SurvivorsRankingPage{
       .received = true,
@@ -181,6 +183,7 @@ constexpr std::size_t kDateTextSize = 16;
     case SurvivorsRankingNoticeKind::kTicketSilent:
     case SurvivorsRankingNoticeKind::kChallengeSeedMismatch:
     case SurvivorsRankingNoticeKind::kScoreMismatch:
+    case SurvivorsRankingNoticeKind::kJournalUnsent:
       break;
   }
   return std::string(text.data());
@@ -301,6 +304,8 @@ std::optional<std::string> RankingLineOf(const SurvivorsRankingNotice& notice,
     case SurvivorsRankingNoticeKind::kServiceAbsent:
     case SurvivorsRankingNoticeKind::kRulesetNotServed:
     case SurvivorsRankingNoticeKind::kScoreMismatch:
+    // Le verdict du serveur le dira : `END` est parti seul.
+    case SurvivorsRankingNoticeKind::kJournalUnsent:
       break;
   }
   return std::nullopt;
