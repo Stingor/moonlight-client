@@ -277,10 +277,9 @@ enum class EntityVerb : int {
   kStaffGoTo,
   kStaffRecall,
   // LES OUTILS D'ÉCRITURE DES QUÊTES, au staff : voir
-  // `world/quest_authoring_menu.h`. Le nœud `npc:` d'un PNJ, prêt à coller dans
-  // `quests.yml` ; la balise `<NAVI>` d'un PNJ ou d'un monstre ; la balise
-  // `<ITEM>` d'un objet au sol ; et la pose d'un PNJ sur la quête choisie.
-  kCopyQuestNpcNode,
+  // `world/quest_authoring_menu.h`. La balise `<NAVI>` d'un PNJ ou d'un
+  // monstre ; la balise `<ITEM>` d'un objet au sol ; et la pose d'un PNJ sur la
+  // quête choisie.
   kCopyNaviTag,
   kCopyItemTag,
   kPoseQuestNpc,

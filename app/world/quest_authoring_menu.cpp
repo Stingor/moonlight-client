@@ -19,10 +19,6 @@ std::vector<QuestAuthoringLine> QuestAuthoringLines(const EntityMenuFacts& facts
                        .verb = EntityVerb::kCopyNaviTag,
                        .tip = Tr("Le lien qui guide jusqu'à ce NPC, à coller dans un texte du "
                                  "jeu : <NAVI>nom<INFO>carte,x,y,2,101,0</INFO></NAVI>.")});
-      lines.push_back({.label = Tr("Copier le nœud de quête"),
-                       .verb = EntityVerb::kCopyQuestNpcNode,
-                       .tip = Tr("Le bloc « npc: » de quests.yml pour ce NPC — sprite, carte, "
-                                 "case —, prêt à coller sous une quête.")});
       QuestAuthoringLine pose{
           .label = facts.chosen_quest_id != 0
                        ? ro::core::Printed(Tr("Poser sur « %s »"), facts.chosen_quest_title.c_str())

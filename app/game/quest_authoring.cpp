@@ -54,9 +54,6 @@ bool PlayQuestAuthoring(EntityVerb verb, const EntityMenuFacts& target, QuestAut
                         std::uint32_t now_ms) {
   const ro::sim::Actor* const actor = reach.world.Find(target.id);
   switch (verb) {
-    case EntityVerb::kCopyQuestNpcNode:
-      Copy(QuestNpcNodeOf(reach.world, target.id, reach.wardrobe));
-      return true;
     case EntityVerb::kCopyNaviTag:
       if (actor == nullptr) {
         return true;

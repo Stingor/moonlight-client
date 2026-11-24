@@ -1,10 +1,7 @@
 #pragma once
 
-// LE NŒUD `npc:` D'UNE QUÊTE, écrit tel que `data\yaml_files\quests.yml` le
-// lit : l'outil du staff qui pose le PNJ d'une quête depuis le jeu.
-//
-// Le texte se colle sous la clé d'une quête, à la ligne : son indentation est
-// celle des champs d'une quête (quatre espaces), ses sous-champs en ont six.
+// LE PNJ D'UNE QUÊTE, tel que le nœud `npc:` de `data\yaml_files\quests.yml`
+// le désigne : ce que l'outil du staff pose sur une quête depuis le jeu.
 
 #include <cstdint>
 #include <optional>
@@ -31,19 +28,12 @@ struct QuestNpcPlace {
 [[nodiscard]] std::string QuestNpcSprite(
     const std::unordered_map<std::uint32_t, std::string>& class_sprites, std::uint32_t job);
 
-// Le nœud, fin de ligne comprise.
-[[nodiscard]] std::string QuestNpcNode(const QuestNpcPlace& place);
-
 // LE PNJ `actor_id` de la carte courante : sa classe nommée par la garde-robe,
 // sa case telle que le monde la tient. Rien si l'acteur n'est plus là ; sans
 // garde-robe, la classe s'écrit par son numéro.
 [[nodiscard]] std::optional<QuestNpcPlace> QuestNpcPlaceOf(
     const ro::sim::World& world, std::uint32_t actor_id,
     const std::optional<ro::render::ActorWardrobe>& wardrobe);
-
-// Son nœud ; vide si l'acteur n'est plus là.
-[[nodiscard]] std::string QuestNpcNodeOf(const ro::sim::World& world, std::uint32_t actor_id,
-                                         const std::optional<ro::render::ActorWardrobe>& wardrobe);
 
 // ── LES BALISES À COLLER DANS UN TEXTE DU JEU ─────────────────────────────
 //

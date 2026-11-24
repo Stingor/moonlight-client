@@ -4707,9 +4707,6 @@ tr: Copiar el AID
 fr: Copier l'identité de pick
 tr: Copiar la identidad de pick
 
-fr: Copier le nœud de quête
-tr: Copiar el nodo de misión
-
 fr: Modifier
 tr: Modificar
 
@@ -4787,9 +4784,6 @@ tr: Misión « %s »: NPC puesto (%s, %d, %d), en savedata\\quest_delta.yml.
 
 fr: Quête « %s » : le delta des NPC n'a pas pu s'écrire.
 tr: Misión « %s »: el delta de los NPC no pudo escribirse.
-
-fr: Le bloc « npc: » de quests.yml pour ce NPC — sprite, carte, case —, prêt à coller sous une quête.
-tr: El bloque « npc: » de quests.yml para este NPC — sprite, mapa, celda —, listo para pegar bajo una misión.
 
 fr: Copier le GID
 tr: Copiar el GID

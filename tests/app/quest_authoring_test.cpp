@@ -96,15 +96,14 @@ TEST_CASE("Balises : un objet, son nom entre crochets", "[app][quetes]") {
         "<ITEM>[Strong Vine]<INFO>7198</INFO></ITEM>");
 }
 
-TEST_CASE("Menu : un PNJ a ses trois outils, la pose grisée sans quête choisie", "[app][quetes]") {
+TEST_CASE("Menu : un PNJ a ses deux outils, la pose grisée sans quête choisie", "[app][quetes]") {
   EntityMenuFacts facts;
   facts.family = EntityFamily::kNpc;
   std::vector<QuestAuthoringLine> lines = QuestAuthoringLines(facts);
-  REQUIRE(lines.size() == 3);
+  REQUIRE(lines.size() == 2);
   CHECK(lines[0].verb == EntityVerb::kCopyNaviTag);
-  CHECK(lines[1].verb == EntityVerb::kCopyQuestNpcNode);
-  CHECK(lines[2].verb == EntityVerb::kPoseQuestNpc);
-  CHECK(lines[2].refusal != nullptr);
+  CHECK(lines[1].verb == EntityVerb::kPoseQuestNpc);
+  CHECK(lines[1].refusal != nullptr);
 
   facts.chosen_quest_id = kSecondQuest;
   facts.chosen_quest_title = "Attitude to the New World";

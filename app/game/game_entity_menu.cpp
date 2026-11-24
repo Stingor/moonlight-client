@@ -590,7 +590,6 @@ void Game::PlayEntityVerb(EntityVerb verb, std::uint32_t id, int points, std::ui
     case EntityVerb::kCopyId:
       CopyTextToClipboard(std::to_string(id));
       return;
-    case EntityVerb::kCopyQuestNpcNode:
     case EntityVerb::kCopyNaviTag:
     case EntityVerb::kCopyItemTag:
     case EntityVerb::kPoseQuestNpc:

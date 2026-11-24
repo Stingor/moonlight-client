@@ -1,4 +1,4 @@
-// Le nœud `npc:` d'une quête. Voir l'en-tête.
+// Le PNJ d'une quête et les balises des textes du jeu. Voir l'en-tête.
 
 #include "quest/quest_npc_node.h"
 
@@ -36,11 +36,6 @@ std::string QuestNpcSprite(const std::unordered_map<std::uint32_t, std::string>&
   return std::to_string(job);
 }
 
-std::string QuestNpcNode(const QuestNpcPlace& place) {
-  return std::format("    npc:\n      sprite: {}\n      map: {}\n      x: {}\n      y: {}\n",
-                     place.sprite, place.map_name, place.cell_x, place.cell_y);
-}
-
 std::optional<QuestNpcPlace> QuestNpcPlaceOf(
     const ro::sim::World& world, std::uint32_t actor_id,
     const std::optional<ro::render::ActorWardrobe>& wardrobe) {
@@ -54,12 +49,6 @@ std::optional<QuestNpcPlace> QuestNpcPlaceOf(
                        .map_name = world.map_name(),
                        .cell_x = actor->position.x,
                        .cell_y = actor->position.y};
-}
-
-std::string QuestNpcNodeOf(const ro::sim::World& world, std::uint32_t actor_id,
-                           const std::optional<ro::render::ActorWardrobe>& wardrobe) {
-  const std::optional<QuestNpcPlace> place = QuestNpcPlaceOf(world, actor_id, wardrobe);
-  return place.has_value() ? QuestNpcNode(*place) : std::string();
 }
 
 std::string NpcNaviTag(std::string_view npc_name, std::string_view map_name, int cell_x,
