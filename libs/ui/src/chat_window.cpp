@@ -146,7 +146,7 @@ ChatWindowAction DrawChatWindow(ChatWindowState& state, const ChatAppearance& lo
                                 const ChatTabLook& tuned, std::span<const ChatEmotion> emotions,
                                 std::span<const ChatEmojiGroup> emojis, ChatDragBoard& board,
                                 const SkinArt& art, std::span<const ChatInputLink> input_links,
-                                ItemLinkFacts link_facts, const DamageMeterView* meter) {
+                                ItemLinkFacts link_facts, const ChatPanels& panels) {
   ChatWindowAction asked;
   if (!state.open) {
     return asked;
@@ -372,12 +372,19 @@ ChatWindowAction DrawChatWindow(ChatWindowState& state, const ChatAppearance& lo
   state.chrome_pixels = ImGui::GetWindowSize().y - log_height +
                         2.0F * ImGui::GetStyle().WindowPadding.y + ChatLineOverhang(log_style);
 
-  // ⚠ L'ONGLET DU COMPTEUR PEINT LE COMPTEUR, à la place exacte du fil : la
+  // ⚠ L'ONGLET D'UN PANNEAU PEINT LE PANNEAU, à la place exacte du fil : la
   // saisie, la bande et les mesures de la fenêtre n'en savent rien.
-  const bool meter_shown =
-      meter != nullptr && !tabs.empty() && tabs[static_cast<std::size_t>(state.tab)].meter;
-  if (meter_shown) {
-    DrawDamageMeterBody(*meter, ImVec2(ImGui::GetContentRegionAvail().x, log_height), &asked.meter);
+  const ChatStripPanel shown_panel =
+      tabs.empty() ? ChatStripPanel::kNone : tabs[static_cast<std::size_t>(state.tab)].panel;
+  const ImVec2 panel_size(ImGui::GetContentRegionAvail().x, log_height);
+  if (shown_panel == ChatStripPanel::kDamageMeter && panels.meter != nullptr) {
+    DrawDamageMeterBody(*panels.meter, panel_size, &asked.meter);
+  } else if (shown_panel == ChatStripPanel::kClipboard && panels.clipboard != nullptr &&
+             panels.clipboard_state != nullptr) {
+    asked.clipboard =
+        DrawClipboardBody(*panels.clipboard, *panels.clipboard_state, art, panel_size);
+  } else if (shown_panel != ChatStripPanel::kNone) {
+    ImGui::Dummy(panel_size);
   } else if (state.selecting) {
     DrawSelectableLog(state, shown, log_height);
   } else {

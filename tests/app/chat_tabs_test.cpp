@@ -17,6 +17,7 @@
 namespace {
 
 using moonclient::ChatTab;
+using moonclient::ChatTabContent;
 using moonclient::ChatTabs;
 using moonclient::EveryChatType;
 using moonclient::kDefaultChatTypes;
@@ -579,8 +580,8 @@ TEST_CASE("Onglets : ce qui est vidé ou lu ne marque plus l'onglet", "[app][ong
 
 TEST_CASE("Onglets : le compteur n'a jamais rien à lire", "[app][onglets]") {
   ChatTabs tabs;
-  tabs.DockMeter("Dégâts", 0, tabs.count());
-  const std::optional<std::size_t> meter = tabs.MeterRank();
+  tabs.DockPanel(ChatTabContent::kDamageMeter, "Dégâts", 0, tabs.count());
+  const std::optional<std::size_t> meter = tabs.PanelRank(ChatTabContent::kDamageMeter);
   REQUIRE(meter.has_value());
   const std::vector<ro::sim::ChatLine> chat = {LineOf(1, ChatType::kPublicChat)};
   CHECK_FALSE(moonclient::TabHasUnread(tabs.tabs()[*meter], chat, nullptr));

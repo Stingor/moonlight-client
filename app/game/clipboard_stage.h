@@ -5,8 +5,13 @@
 
 #include "capture/clipboard_desk.h"
 
+namespace ro::ui {
+struct ChatWindows;
+}  // namespace ro::ui
+
 namespace moonclient {
 
+class ChatTabsView;
 class DollGifExport;
 class GameSettings;
 class ZoneRecorder;
@@ -31,5 +36,15 @@ struct ClipboardReporters {
     ClipboardDesk& desk, const ClipboardReporters& reporters, UiWindows& windows,
     GameSettings& settings, const OptionTargets& to, const ClipboardLinkContext& context,
     const std::filesystem::path& client_root, std::uint32_t now_ms);
+
+// L'HISTORIQUE RANGÉ DANS LA CONVERSATION, une fois par image : le rangement
+// suit le profil de disposition, et `clipboard.docked` recopie ce qui vaut.
+//
+// ⚠ SORTI DE LA CONVERSATION — tiré hors d'elle, laissé seul dans une
+// flottante, ou par un profil —, IL REDEVIENT SA FENÊTRE, OUVERTE : le joueur
+// qui le sort veut le voir. Rangé, sa fenêtre reste fermée, et la touche qui
+// l'ouvrirait montre son onglet.
+void FollowClipboardDock(ClipboardRound& clipboard, ChatTabsView& tabs,
+                         ro::ui::ChatWindows& windows);
 
 }  // namespace moonclient

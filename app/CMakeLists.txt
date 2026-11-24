@@ -1903,7 +1903,7 @@ endif()
 add_library(moonclient_chattabview STATIC
     chat/chat_tab_marks.cpp
     chat/chat_tab_view.cpp
-    chat/chat_meter_tab.cpp
+    chat/chat_panel_tab.cpp
     chat/chat_room_lines.cpp
     chat/chat_whisper_lines.cpp)
 target_link_libraries(moonclient_chattabview

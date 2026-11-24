@@ -25,6 +25,7 @@
 
 namespace {
 
+using moonclient::ChatTabContent;
 using moonclient::ChatTabsView;
 using ro::sim::ChatKind;
 using ro::sim::ChatLine;
@@ -364,7 +365,7 @@ TEST_CASE("Onglet montré : un compteur caché ne compte pas au rang d'arrivée"
   ViewBench bench;
   bench.FourTabs();
   // A, compteur, B, C, D, le compteur caché : la bande lit A, B, C, D.
-  bench.view.DockMeter(kMainGroup, 1, bench.windows);
+  bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 1, bench.windows);
   bench.view.HideMeter(false, bench.windows);
   bench.view.HideMeter(true, bench.windows);
   bench.Refresh();
@@ -388,25 +389,25 @@ TEST_CASE("Onglet montré : le compteur rangé dans la bande ne le change pas", 
   bench.FourTabs();
   bench.windows.main.tab = 2;
   SECTION("à sa gauche") {
-    bench.view.DockMeter(kMainGroup, 1, bench.windows);
+    bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 1, bench.windows);
     bench.Refresh();
     CHECK(bench.windows.main.tab == 3);
     CHECK(bench.Shown() == "C");
   }
   SECTION("au bout, rien ne glisse") {
-    bench.view.DockMeter(kMainGroup, -1, bench.windows);
+    bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, -1, bench.windows);
     bench.Refresh();
     CHECK(bench.windows.main.tab == 2);
     CHECK(bench.Shown() == "C");
   }
   SECTION("montré, déplacé dans sa bande, il reste montré") {
-    bench.view.DockMeter(kMainGroup, 3, bench.windows);
+    bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 3, bench.windows);
     bench.Refresh();
     bench.windows.main.tab = 3;
     bench.view.LabelMeter("DPS");
     bench.Refresh();
     REQUIRE(bench.Shown() == "DPS");
-    bench.view.DockMeter(kMainGroup, 0, bench.windows);
+    bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 0, bench.windows);
     bench.Refresh();
     CHECK(bench.Shown() == "DPS");
   }
@@ -415,11 +416,11 @@ TEST_CASE("Onglet montré : le compteur rangé dans la bande ne le change pas", 
 TEST_CASE("Onglet montré : le compteur sorti de sa bande ne le change pas", "[app][onglets]") {
   ViewBench bench;
   bench.FourTabs();
-  bench.view.DockMeter(kMainGroup, 0, bench.windows);
+  bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 0, bench.windows);
   bench.Refresh();
   bench.windows.main.tab = 3;
   REQUIRE(bench.Shown() == "C");
-  bench.view.UndockMeter(bench.windows);
+  bench.view.UndockPanel(ChatTabContent::kDamageMeter, bench.windows);
   bench.Refresh();
   CHECK(bench.Shown() == "C");
 }
@@ -427,23 +428,23 @@ TEST_CASE("Onglet montré : le compteur sorti de sa bande ne le change pas", "[a
 TEST_CASE("Onglet montré : le profil range et sort le compteur sans le changer", "[app][onglets]") {
   ViewBench bench;
   bench.FourTabs();
-  bench.view.DockMeter(kMainGroup, 0, bench.windows);
+  bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 0, bench.windows);
   bool wanted = true;
-  bench.view.FollowMeterDock(wanted, bench.windows);
+  bench.view.FollowPanelDock(ChatTabContent::kDamageMeter, wanted, bench.windows);
   bench.Refresh();
   bench.windows.main.tab = 3;
   REQUIRE(bench.Shown() == "C");
 
   wanted = false;
-  bench.view.FollowMeterDock(wanted, bench.windows);
+  bench.view.FollowPanelDock(ChatTabContent::kDamageMeter, wanted, bench.windows);
   bench.Refresh();
-  CHECK_FALSE(bench.view.meter_docked());
+  CHECK_FALSE(bench.view.panel_docked(ChatTabContent::kDamageMeter));
   CHECK(bench.Shown() == "C");
 
   wanted = true;
-  bench.view.FollowMeterDock(wanted, bench.windows);
+  bench.view.FollowPanelDock(ChatTabContent::kDamageMeter, wanted, bench.windows);
   bench.Refresh();
-  REQUIRE(bench.view.meter_docked());
+  REQUIRE(bench.view.panel_docked(ChatTabContent::kDamageMeter));
   CHECK(bench.windows.main.tab == 3);
   CHECK(bench.Shown() == "C");
 }
@@ -451,7 +452,7 @@ TEST_CASE("Onglet montré : le profil range et sort le compteur sans le changer"
 TEST_CASE("Onglet montré : éteindre et rallumer le compteur ne le change pas", "[app][onglets]") {
   ViewBench bench;
   bench.FourTabs();
-  bench.view.DockMeter(kMainGroup, 0, bench.windows);
+  bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 0, bench.windows);
   bench.Refresh();
   bench.windows.main.tab = 3;
 
@@ -474,4 +475,41 @@ TEST_CASE("Onglet montré : éteindre et rallumer le compteur ne le change pas",
     bench.view.HideMeter(true, bench.windows);
     CHECK(bench.windows.main.tab == 3);
   }
+}
+
+TEST_CASE("Onglet presse-papiers : sa languette le dit, et la touche la montre", "[app][onglets]") {
+  ViewBench bench;
+  bench.FourTabs();
+  bench.view.DockPanel(ChatTabContent::kClipboard, kMainGroup, 1, bench.windows);
+  bench.Refresh();
+  const std::span<const ro::ui::ChatStripTab> strip = bench.view.tabs(kMainGroup);
+  REQUIRE(strip.size() == 5);
+  CHECK(strip[1].panel == ro::ui::ChatStripPanel::kClipboard);
+  CHECK(strip[0].panel == ro::ui::ChatStripPanel::kNone);
+  CHECK(bench.view.PanelAt(kMainGroup, 1) == ChatTabContent::kClipboard);
+  CHECK_FALSE(bench.view.PanelAt(kMainGroup, 0).has_value());
+
+  bench.windows.main.tab = 3;
+  bench.view.ShowPanel(ChatTabContent::kClipboard, bench.windows);
+  CHECK(bench.windows.main.tab == 1);
+
+  // Le compteur à côté de lui ne les confond pas.
+  bench.view.DockPanel(ChatTabContent::kDamageMeter, kMainGroup, 0, bench.windows);
+  bench.Refresh();
+  CHECK(bench.view.PanelAt(kMainGroup, 0) == ChatTabContent::kDamageMeter);
+  CHECK(bench.view.PanelAt(kMainGroup, 2) == ChatTabContent::kClipboard);
+}
+
+TEST_CASE("Onglet presse-papiers : détaché, il redevient sa fenêtre", "[app][onglets]") {
+  ViewBench bench;
+  bench.FourTabs();
+  bench.view.DockPanel(ChatTabContent::kClipboard, kMainGroup, -1, bench.windows);
+  bench.Refresh();
+  ChatWindowAction out;
+  out.detach_tab = 4;
+  bench.Apply(out);
+  // La flottante qui ne porte que lui disparaît à l'image suivante.
+  bench.Refresh();
+  CHECK_FALSE(bench.view.panel_docked(ChatTabContent::kClipboard));
+  CHECK(bench.view.groups().size() == 1);
 }

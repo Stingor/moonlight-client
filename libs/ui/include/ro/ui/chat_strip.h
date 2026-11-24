@@ -118,6 +118,10 @@ struct ChatEmojiGroup {
   std::span<const std::string_view> items;
 };
 
+// LE PANNEAU QU'UNE LANGUETTE PORTE à la place du fil : le compteur de dégâts,
+// ou l'historique du presse-papiers.
+enum class ChatStripPanel : std::uint8_t { kNone, kDamageMeter, kClipboard };
+
 // Une languette, telle que la bande la peint. Ce qu'elle laisse passer reste
 // l'affaire de l'appelant : la bande ne sait que des noms.
 struct ChatStripTab {
@@ -126,9 +130,9 @@ struct ChatStripTab {
   // que s'il y a quelque chose à défaire : un menu qui propose toujours
   // d'annuler ne dit plus rien de l'état de l'onglet.
   bool cleared = false;
-  // L'ONGLET DU COMPTEUR DE DÉGÂTS : son corps peint le compteur, et son menu
-  // n'a ni genres, ni vidage, ni apparence de fil.
-  bool meter = false;
+  // L'ONGLET D'UN PANNEAU : son corps peint le panneau, et son menu n'a ni
+  // genres, ni vidage, ni apparence de fil.
+  ChatStripPanel panel = ChatStripPanel::kNone;
   // Une ligne est arrivée depuis qu'on l'a regardé : un point le signale.
   bool unread = false;
 };

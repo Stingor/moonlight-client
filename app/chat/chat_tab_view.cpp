@@ -221,7 +221,9 @@ ChatTabsView::ChatTabsView(std::filesystem::path client_root)
   // image de chaque partie.
   saved_revision_ = tabs_.revision();
   // Le rangement lu est celui que le profil de disposition trouve en entrant.
-  meter_dock_seen_ = meter_docked();
+  for (const ChatTabContent panel : kChatPanels) {
+    panel_dock_seen_[panel] = panel_docked(panel);
+  }
   if (first_time) {
     static_cast<void>(SaveChatTabs(client_root_, tabs_));
   }
@@ -248,9 +250,9 @@ void ChatTabsView::Refresh(ro::ui::ChatWindows& windows, std::span<const ro::sim
   // ⚠ C'EST ICI QUE LES ÉTATS NAISSENT ET MEURENT. Une fenêtre dont plus aucun
   // onglet ne relève n'a plus rien à montrer ; garder son état serait une fuite
   // que rien à l'écran ne signalerait.
-  // ⚠ LE COMPTEUR SEUL DANS UNE FLOTTANTE LA QUITTE : il redevient sa fenêtre.
-  if (tabs_.lone_meter()) {
-    UndockMeter(windows);
+  // ⚠ UN PANNEAU SEUL DANS UNE FLOTTANTE LA QUITTE : il redevient sa fenêtre.
+  while (const std::optional<ChatTabContent> lone = tabs_.LonePanel()) {
+    UndockPanel(*lone, windows);
   }
   living_ = tabs_.Groups();
   windows.Keep(living_);
@@ -287,13 +289,23 @@ void ChatTabsView::Refresh(ro::ui::ChatWindows& windows, std::span<const ro::sim
       if (tabs[rank].group != group) {
         continue;
       }
-      const bool meter = tabs[rank].content == ChatTabContent::kDamageMeter;
-      if (meter && meter_hidden_) {
+      if (!Drawn(tabs[rank])) {
         continue;
       }
-      views.tabs.push_back(ro::ui::ChatStripTab{.name = meter ? meter_label_ : tabs[rank].name,
+      // ⚠ LE NOM D'UN PANNEAU SE RELIT À CHAQUE IMAGE : le compteur porte le
+      // rythme, et l'autre suit la langue.
+      ro::ui::ChatStripPanel panel = ro::ui::ChatStripPanel::kNone;
+      std::string_view name = tabs[rank].name;
+      if (tabs[rank].content == ChatTabContent::kDamageMeter) {
+        panel = ro::ui::ChatStripPanel::kDamageMeter;
+        name = meter_label_;
+      } else if (tabs[rank].content == ChatTabContent::kClipboard) {
+        panel = ro::ui::ChatStripPanel::kClipboard;
+        name = ChatPanelName(ChatTabContent::kClipboard);
+      }
+      views.tabs.push_back(ro::ui::ChatStripTab{.name = name,
                                                 .cleared = tabs[rank].cleared_through != 0,
-                                                .meter = meter,
+                                                .panel = panel,
                                                 .unread = UnreadOf(rank, chat)});
       views.ranks.push_back(rank);
     }
@@ -301,7 +313,7 @@ void ChatTabsView::Refresh(ro::ui::ChatWindows& windows, std::span<const ro::sim
     views.lines.clear();
     views.decorated.clear();
     // L'onglet montré, borné comme la fenêtre le borne : elle a pu ne pas
-    // encore voir un onglet parti ailleurs. ⚠ CELUI DU COMPTEUR NE MONTRE
+    // encore voir un onglet parti ailleurs. ⚠ CELUI D'UN PANNEAU NE MONTRE
     // AUCUNE LIGNE : rien à trier.
     const auto shown_rank = [&views, &state] {
       return views.ranks[static_cast<std::size_t>(

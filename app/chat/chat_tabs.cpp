@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdio>
 #include <optional>
+#include <set>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -39,7 +40,7 @@ std::string_view ChatTypeTag(ChatType type) {
 
 bool TabHasUnread(const ChatTab& tab, std::span<const ro::sim::ChatLine> chat,
                   const WhisperDesk* desk) {
-  // Le compteur n'a rien à lire.
+  // Un panneau n'a rien à lire.
   if (tab.content != ChatTabContent::kLog) {
     return false;
   }
@@ -127,7 +128,7 @@ void ChatTabs::Rename(std::size_t rank, std::string name) {
 
 void ChatTabs::Remove(std::size_t rank) {
   // ⚠ LE DERNIER ONGLET DE FIL NE SE RETIRE PAS : il ne resterait rien où lire,
-  // ni rien où cliquer pour en refaire un. Le compteur ne compte pas.
+  // ni rien où cliquer pour en refaire un. Un panneau ne compte pas.
   if (rank >= tabs_.size()) {
     return;
   }
@@ -230,24 +231,27 @@ bool ChatTabs::Holds(std::uint32_t group) const {
                      [group](const ChatTab& tab) { return tab.group == group; });
 }
 
-std::optional<std::size_t> ChatTabs::MeterRank() const {
-  const auto found = std::find_if(tabs_.begin(), tabs_.end(), [](const ChatTab& tab) {
-    return tab.content == ChatTabContent::kDamageMeter;
-  });
-  if (found == tabs_.end()) {
+std::optional<std::size_t> ChatTabs::PanelRank(ChatTabContent panel) const {
+  const auto found = std::find_if(tabs_.begin(), tabs_.end(),
+                                  [panel](const ChatTab& tab) { return tab.content == panel; });
+  if (!IsChatPanel(panel) || found == tabs_.end()) {
     return std::nullopt;
   }
   return static_cast<std::size_t>(found - tabs_.begin());
 }
 
-void ChatTabs::DockMeter(std::string name, std::uint32_t group, std::size_t before) {
-  // ⚠ UNE FENÊTRE QUI N'EXISTE PLUS SE LIT COMME LA PRINCIPALE : le compteur
+void ChatTabs::DockPanel(ChatTabContent panel, std::string name, std::uint32_t group,
+                         std::size_t before) {
+  if (!IsChatPanel(panel)) {
+    return;
+  }
+  // ⚠ UNE FENÊTRE QUI N'EXISTE PLUS SE LIT COMME LA PRINCIPALE : le panneau
   // doit atterrir quelque part, et c'est elle qui ne disparaît jamais.
   if (group != 0 && !Holds(group)) {
     group = 0;
   }
   std::size_t rank = 0;
-  if (const std::optional<std::size_t> kept = MeterRank(); kept.has_value()) {
+  if (const std::optional<std::size_t> kept = PanelRank(panel); kept.has_value()) {
     rank = *kept;
     if (tabs_[rank].group != group) {
       tabs_[rank].group = group;
@@ -259,7 +263,7 @@ void ChatTabs::DockMeter(std::string name, std::uint32_t group, std::size_t befo
     const auto host = std::find_if(tabs_.begin(), tabs_.end(),
                                    [group](const ChatTab& tab) { return tab.group == group; });
     tabs_.push_back(ChatTab{.name = std::move(name),
-                            .content = ChatTabContent::kDamageMeter,
+                            .content = panel,
                             .group = group,
                             .locked = host != tabs_.end() && host->locked});
     rank = tabs_.size() - 1;
@@ -268,34 +272,42 @@ void ChatTabs::DockMeter(std::string name, std::uint32_t group, std::size_t befo
   Move(rank, std::min(before, tabs_.size()));
 }
 
-void ChatTabs::UndockMeter() {
-  if (const std::optional<std::size_t> kept = MeterRank(); kept.has_value()) {
-    meter_home_ = MeterHome{.group = tabs_[*kept].group, .rank = *kept};
+void ChatTabs::UndockPanel(ChatTabContent panel) {
+  if (const std::optional<std::size_t> kept = PanelRank(panel); kept.has_value()) {
+    panel_homes_[panel] = PanelHome{.group = tabs_[*kept].group, .rank = *kept};
     tabs_.erase(tabs_.begin() + static_cast<std::ptrdiff_t>(*kept));
     ++revision_;
   }
 }
 
-void ChatTabs::RedockMeter(std::string name) {
-  // ⚠ UNE FENÊTRE PARTIE DEPUIS SE LIT COMME LA PRINCIPALE : c'est `DockMeter`
+void ChatTabs::RedockPanel(ChatTabContent panel, std::string name) {
+  // ⚠ UNE FENÊTRE PARTIE DEPUIS SE LIT COMME LA PRINCIPALE : c'est `DockPanel`
   // qui en décide, et le rang trop grand y tombe au bout.
-  const MeterHome home = meter_home_.value_or(MeterHome{.group = 0, .rank = tabs_.size()});
-  DockMeter(std::move(name), home.group, home.rank);
-}
-
-bool ChatTabs::FollowMeterDock(bool wanted, bool seen, std::string name) {
-  const bool docked = MeterRank().has_value();
-  if (wanted != seen && wanted && !docked) {
-    RedockMeter(std::move(name));
-  } else if (wanted != seen && !wanted && docked) {
-    UndockMeter();
+  PanelHome home{.group = 0, .rank = tabs_.size()};
+  if (const auto found = panel_homes_.find(panel); found != panel_homes_.end()) {
+    home = found->second;
   }
-  return MeterRank().has_value();
+  DockPanel(panel, std::move(name), home.group, home.rank);
 }
 
-bool ChatTabs::lone_meter() const {
-  const std::optional<std::size_t> kept = MeterRank();
-  return kept.has_value() && tabs_[*kept].group != 0 && AloneIn(tabs_[*kept].group);
+bool ChatTabs::FollowPanelDock(ChatTabContent panel, bool wanted, bool seen, std::string name) {
+  const bool docked = PanelRank(panel).has_value();
+  if (wanted != seen && wanted && !docked) {
+    RedockPanel(panel, std::move(name));
+  } else if (wanted != seen && !wanted && docked) {
+    UndockPanel(panel);
+  }
+  return PanelRank(panel).has_value();
+}
+
+std::optional<ChatTabContent> ChatTabs::LonePanel() const {
+  for (const ChatTabContent panel : kChatPanels) {
+    const std::optional<std::size_t> kept = PanelRank(panel);
+    if (kept.has_value() && tabs_[*kept].group != 0 && AloneIn(tabs_[*kept].group)) {
+      return panel;
+    }
+  }
+  return std::nullopt;
 }
 
 bool ChatTabs::AloneIn(std::uint32_t group) const {
@@ -325,13 +337,10 @@ void ChatTabs::SetLook(std::size_t rank, const TabLook& look) {
 }
 
 void ChatTabs::Replace(std::vector<ChatTab> tabs) {
-  // Un seul compteur : le premier rangé l'emporte.
-  bool meter_seen = false;
-  std::erase_if(tabs, [&meter_seen](const ChatTab& tab) {
-    if (tab.content != ChatTabContent::kDamageMeter) {
-      return false;
-    }
-    return std::exchange(meter_seen, true);
+  // Un seul onglet par panneau : le premier rangé l'emporte.
+  std::set<ChatTabContent> panels_seen;
+  std::erase_if(tabs, [&panels_seen](const ChatTab& tab) {
+    return IsChatPanel(tab.content) && !panels_seen.insert(tab.content).second;
   });
   if (std::none_of(tabs.begin(), tabs.end(),
                    [](const ChatTab& tab) { return tab.content == ChatTabContent::kLog; })) {

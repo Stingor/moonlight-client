@@ -39,6 +39,7 @@
 #include "chat/chat_view.h"
 #include "chat/chat_web_stage.h"
 #include "game/chat_room_stage.h"
+#include "game/clipboard_stage.h"
 #include "game/damage_meter_stage.h"
 #include "game/game.h"
 #include "game/quest_stage.h"
@@ -122,8 +123,10 @@ void Game::StageChat(std::uint32_t now_ms) {
   // ⚠ COMPOSÉE À L'IMAGE PRÉCÉDENTE : le compteur se compose après la
   // conversation, et une image de retard ne se voit pas.
   chat_tabs_->HideMeter(!settings_->options().pages().damage_meter->look().shown, windows_.chat);
-  chat_tabs_->FollowMeterDock(windows_.damage_meter->docked, windows_.chat);
+  chat_tabs_->FollowPanelDock(ChatTabContent::kDamageMeter, windows_.damage_meter->docked,
+                              windows_.chat);
   chat_tabs_->LabelMeter(pieces_.damage_meter->tab_label());
+  FollowClipboardDock(*windows_.clipboard, *chat_tabs_, windows_.chat);
   // LES CONVERSATIONS 1:1 AVANT LE TRI : ce qu'elles prennent au fil n'y paraît
   // pas, et elles le prennent en lisant les lignes neuves. L'alarme sonne pour
   // celles qu'une ligne vient d'ouvrir.
@@ -369,26 +372,50 @@ void Game::ApplyChatAnswers(const UiStage::Answers& answers, std::uint32_t now_m
     GameSettings::OpenOptionsAt(windows_, OptionSection::kDamageMeter);
   }
   if (answers.damage_meter->dock.has_value()) {
-    chat_tabs_->DockMeter(answers.damage_meter->dock->group, answers.damage_meter->dock->rank,
-                          windows_.chat);
+    chat_tabs_->DockPanel(ChatTabContent::kDamageMeter, answers.damage_meter->dock->group,
+                          answers.damage_meter->dock->rank, windows_.chat);
   }
-  // L'ONGLET DU COMPTEUR LÂCHÉ HORS DE TOUTE BANDE redevient sa fenêtre, là
+  // CE QUE LA FENÊTRE DE L'HISTORIQUE A DEMANDÉ et que son bureau ne sait pas
+  // faire : se ranger.
+  ClipboardRound& clipboard = *windows_.clipboard;
+  if (const auto dock = std::exchange(clipboard.ask.dock, std::nullopt); dock.has_value()) {
+    chat_tabs_->DockPanel(ChatTabContent::kClipboard, dock->group, dock->rank, windows_.chat);
+  }
+  // L'ONGLET D'UN PANNEAU LÂCHÉ HORS DE TOUTE BANDE redevient sa fenêtre, là
   // où on l'a lâché — et non une conversation qui ne porterait que lui.
   const ro::ui::ChatDrop& drop = answers.chat_drop;
-  if (drop.asked && drop.to_new_window && chat_tabs_->IsMeter(drop.from_group, drop.from_tab)) {
-    chat_tabs_->UndockMeter(windows_.chat);
-    windows_.damage_meter->place_at = drop.at;
+  const std::optional<ChatTabContent> dropped_panel =
+      drop.asked && drop.to_new_window ? chat_tabs_->PanelAt(drop.from_group, drop.from_tab)
+                                       : std::nullopt;
+  if (dropped_panel.has_value()) {
+    chat_tabs_->UndockPanel(*dropped_panel, windows_.chat);
+    if (*dropped_panel == ChatTabContent::kDamageMeter) {
+      windows_.damage_meter->place_at = drop.at;
+    } else {
+      clipboard.state.place_at = drop.at;
+    }
   } else {
     chat_tabs_->ApplyDrop(drop, windows_.chat);
   }
   for (const UiStage::ChatWindowAsk& ask : answers.chat) {
     // ⚠ AVANT `Apply`, qui réordonne : fermer la languette du compteur éteint
-    // le compteur, comme la croix de sa fenêtre.
-    if (chat_tabs_->IsMeter(ask.group, ask.asked.remove_tab)) {
+    // le compteur, comme la croix de sa fenêtre ; celle de l'historique le
+    // sort de la conversation sans rouvrir sa fenêtre.
+    const std::optional<ChatTabContent> closed =
+        chat_tabs_->PanelAt(ask.group, ask.asked.remove_tab);
+    if (closed == ChatTabContent::kDamageMeter) {
       meter.SetShown(false);
       settings_->file().Touch();
+    } else if (closed == ChatTabContent::kClipboard) {
+      clipboard.docked = false;
+      clipboard.state.open = false;
     }
     chat_tabs_->Apply(ask.group, ask.asked, windows_.chat);
+    // L'historique rangé et montré parle par la conversation ; son bureau le
+    // joue à l'image suivante, comme ce que dit sa fenêtre.
+    if (ask.asked.clipboard.verb != ro::ui::ClipVerb::kNothing) {
+      clipboard.ask = ask.asked.clipboard;
+    }
     if (pieces_.damage_meter->Apply(ask.asked.meter, world_, meter)) {
       settings_->file().Touch();
     }

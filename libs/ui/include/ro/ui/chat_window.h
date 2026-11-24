@@ -18,6 +18,7 @@
 #include "ro/ui/chat_rich_art.h"
 #include "ro/ui/chat_strip.h"
 #include "ro/ui/chat_url_prompt.h"
+#include "ro/ui/clipboard_window.h"
 #include "ro/ui/damage_meter_window.h"
 #include "ro/ui/skin_art.h"
 #include "ro/ui/window_name.h"
@@ -337,6 +338,8 @@ struct ChatWindowAction {
   // CE QUE LE COMPTEUR DE DÉGÂTS A DEMANDÉ, quand il est rangé dans cette
   // fenêtre et que son onglet est montré.
   DamageMeterAction meter;
+  // CE QUE L'HISTORIQUE DU PRESSE-PAPIERS A DEMANDÉ, même condition.
+  ClipboardWindowAsk clipboard;
   // Ctrl + molette sur le fil : un cran de taille du texte, plus ou moins.
   int zoom_steps = 0;
   // CE QU'UNE FLOTTANTE A PIOCHÉ DANS SA PALETTE — un emoji, un `:nom:` —, à
@@ -388,6 +391,17 @@ struct ChatWindows {
   void Keep(std::span<const std::uint32_t> living);
 };
 
+// LES PANNEAUX QU'UN ONGLET PEUT PEINDRE à la place du fil, quand l'onglet
+// montré est le leur — voir `ChatStripTab::panel`. Nul : il n'est rangé nulle
+// part, et son onglet montre un fil vide.
+struct ChatPanels {
+  const DamageMeterView* meter = nullptr;
+  // ⚠ L'HISTORIQUE A UN ÉTAT, que son corps tient — sa recherche, son brouillon :
+  // le même que celui de sa fenêtre.
+  const ClipboardWindowView* clipboard = nullptr;
+  ClipboardWindowState* clipboard_state = nullptr;
+};
+
 // CE QUE LE MENU D'UN ONGLET AUTORISE, et pourquoi.
 //
 // 🔴 LES TROIS RÈGLES SE TIENNENT, et l'une sans l'autre ouvre un trou :
@@ -422,8 +436,7 @@ struct ChatTabPowers {
     std::span<const ChatInputLink> input_links = {},
     // Ce que le menu d'un item du fil et des pastilles sait d'avance.
     ItemLinkFacts link_facts = {},
-    // LE COMPTEUR DE DÉGÂTS, peint à la place du fil quand l'onglet montré est
-    // le sien — voir `ChatStripTab::meter`. Nul s'il n'est rangé nulle part.
-    const DamageMeterView* meter = nullptr);
+    // Les panneaux rangés dans la conversation.
+    const ChatPanels& panels = {});
 
 }  // namespace ro::ui

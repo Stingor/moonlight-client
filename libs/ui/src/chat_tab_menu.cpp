@@ -147,11 +147,13 @@ void DrawLookMenu(const ChatTabLook& tuned, const SkinArt& art, ChatWindowAction
 }
 
 // OÙ CET ONGLET EST MONTRÉ : le sortir dans une fenêtre, ou l'y rendre.
-void DrawPlaceItems(const ChatWindowState& state, bool meter_tab, bool can_detach,
+void DrawPlaceItems(const ChatWindowState& state, ChatStripPanel panel, bool can_detach,
                     ChatWindowAction* asked) {
-  if (meter_tab) {
-    // Toujours permis : le compteur ne prive personne de quoi lire.
-    if (ImGui::Selectable(core::Tr("Détacher le compteur"))) {
+  if (panel != ChatStripPanel::kNone) {
+    // Toujours permis : un panneau ne prive personne de quoi lire.
+    if (ImGui::Selectable(panel == ChatStripPanel::kDamageMeter
+                              ? core::Tr("Détacher le compteur")
+                              : core::Tr("Détacher le presse-papiers"))) {
       asked->detach_tab = state.configuring;
     }
     if (ImGui::IsItemHovered()) {
@@ -221,26 +223,31 @@ void DrawChatTabMenu(ChatWindowState& state, const ChatAppearance& look,
     SkinTooltipFormat("%s", core::Tr("Renommer l'onglet - Entrée pour valider."));
   }
 
-  // L'ONGLET DU COMPTEUR n'a ni filtres, ni vidage, ni apparence de fil : il ne
-  // montre aucune ligne. Le fermer éteint le compteur, le détacher en refait
+  // L'ONGLET D'UN PANNEAU n'a ni filtres, ni vidage, ni apparence de fil : il
+  // ne montre aucune ligne. Le fermer ferme le panneau, le détacher en refait
   // une fenêtre à lui — toujours permis, il ne prive personne de quoi lire.
-  const bool meter_tab = state.configuring >= 0 &&
-                         state.configuring < static_cast<int>(tabs.size()) &&
-                         tabs[static_cast<std::size_t>(state.configuring)].meter;
-  // ⚠ LES POUVOIRS D'UN ONGLET DE FIL SE COMPTENT SANS LE COMPTEUR : fermer
+  const ChatStripPanel panel =
+      state.configuring >= 0 && state.configuring < static_cast<int>(tabs.size())
+          ? tabs[static_cast<std::size_t>(state.configuring)].panel
+          : ChatStripPanel::kNone;
+  const bool panel_tab = panel != ChatStripPanel::kNone;
+  const bool meter_tab = panel == ChatStripPanel::kDamageMeter;
+  // ⚠ LES POUVOIRS D'UN ONGLET DE FIL SE COMPTENT SANS LES PANNEAUX : fermer
   // ou sortir le dernier fil d'une fenêtre ne doit pas se croire permis parce
-  // que le compteur y est rangé.
-  const auto logs_here = static_cast<int>(
-      std::count_if(tabs.begin(), tabs.end(), [](const ChatStripTab& tab) { return !tab.meter; }));
+  // qu'un panneau y est rangé.
+  const auto logs_here =
+      static_cast<int>(std::count_if(tabs.begin(), tabs.end(), [](const ChatStripTab& tab) {
+        return tab.panel == ChatStripPanel::kNone;
+      }));
   ChatTabPowers powers = ChatTabMenuPowers(state.group, logs_here, tabs_everywhere);
-  if (meter_tab) {
+  if (panel_tab) {
     powers.can_close = true;
     powers.can_detach = true;
   }
 
   // ── OÙ IL EST MONTRÉ, ET LE VERROU DE CETTE FENÊTRE-CI ─────────────
   ImGui::Separator();
-  DrawPlaceItems(state, meter_tab, powers.can_detach, asked);
+  DrawPlaceItems(state, panel, powers.can_detach, asked);
   // ⚠ LE LIBELLÉ DU VERROU NOMME LA FENÊTRE, parce que « verrouiller » tout
   // court ne veut rien dire quand trois sont ouvertes.
   bool locked = look.locked;
@@ -271,7 +278,13 @@ void DrawChatTabMenu(ChatWindowState& state, const ChatAppearance& look,
                       kMostTabs);
   }
   ImGui::BeginDisabled(!powers.can_close);
-  if (ImGui::Selectable(meter_tab ? core::Tr("Fermer le compteur") : core::Tr("Fermer l'onglet"))) {
+  const char* close_label = core::Tr("Fermer l'onglet");
+  if (meter_tab) {
+    close_label = core::Tr("Fermer le compteur");
+  } else if (panel_tab) {
+    close_label = core::Tr("Fermer le presse-papiers");
+  }
+  if (ImGui::Selectable(close_label)) {
     asked->remove_tab = state.configuring;
     ImGui::CloseCurrentPopup();
   }
@@ -279,14 +292,16 @@ void DrawChatTabMenu(ChatWindowState& state, const ChatAppearance& look,
   if (!powers.can_close) {
     SkinTooltip(core::Tr("Il doit rester au moins un onglet dans la conversation."));
   }
-  ImGui::Separator();
 
+  // L'historique n'a rien de plus : ses réglages vivent avec ceux de l'interface.
   if (meter_tab) {
+    ImGui::Separator();
     if (ImGui::Selectable(core::Tr("Réglages du compteur…"))) {
       asked->meter.open_settings = true;
       ImGui::CloseCurrentPopup();
     }
-  } else {
+  } else if (!panel_tab) {
+    ImGui::Separator();
     DrawLookMenu(tuned, art, asked);
     ImGui::Separator();
     DrawFilterMenu(types, look.diagnostic, art, asked);

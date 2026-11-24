@@ -30,6 +30,10 @@ struct ClipboardRound {
   ro::ui::ClipboardWindowState state;
   ro::ui::ClipboardWindowView view;
   ro::ui::ClipboardWindowAsk ask;
+  // RANGÉ DANS UNE CONVERSATION : l'interrupteur que le profil de disposition
+  // retient, et que la partie recopie des onglets à chaque image — voir
+  // `ChatTabsView::FollowPanelDock`.
+  bool docked = false;
 };
 
 // CE QUE LA FENÊTRE DEMANDE ET QUE LE BUREAU NE SAIT PAS FAIRE SEUL : changer

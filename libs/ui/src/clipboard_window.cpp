@@ -18,7 +18,6 @@
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
-#include "ro/ui/window_name.h"
 
 #include "ui_scale.h"
 #include "ui_text.h"
@@ -27,10 +26,6 @@ namespace ro::ui {
 namespace {
 
 // ── LES MESURES ─────────────────────────────────────────────────────────────
-constexpr float kFirstWidthPixels = 360.0F;
-constexpr float kFirstHeightPixels = 420.0F;
-constexpr float kLeastWidthPixels = 260.0F;
-constexpr float kLeastHeightPixels = 200.0F;
 // La pastille du genre : sa marge intérieure, son arrondi.
 constexpr float kBadgePaddingPixels = 4.0F;
 constexpr float kBadgeRoundingPixels = 3.0F;
@@ -712,66 +707,55 @@ bool ClipMatchesFilter(const ClipEntryView& entry, std::string_view filter) {
   return holds(entry.text) || holds(entry.detail) || holds(BadgeOf(entry.kind).label);
 }
 
-ClipboardWindowAsk DrawClipboardWindow(const ClipboardWindowView& view, ClipboardWindowState& state,
-                                       const SkinArt& art) {
+ClipboardWindowAsk DrawClipboardBody(const ClipboardWindowView& view, ClipboardWindowState& state,
+                                     const SkinArt& art, ImVec2 size) {
   ClipboardWindowAsk ask;
-  if (!state.open) {
+  if (!ImGui::BeginChild("##presse_papiers", size)) {
+    ImGui::EndChild();
     return ask;
   }
-  if (std::exchange(state.raise, false)) {
-    ImGui::SetNextWindowFocus();
+  if (!view.recording) {
+    DrawSleeping(art, ask);
+    ImGui::EndChild();
+    return ask;
   }
-  ImGui::SetNextWindowSize(ImVec2(Px(kFirstWidthPixels), Px(kFirstHeightPixels)),
-                           ImGuiCond_FirstUseEver);
-  ImGui::SetNextWindowSizeConstraints(ImVec2(Px(kLeastWidthPixels), Px(kLeastHeightPixels)),
-                                      ImVec2(FLT_MAX, FLT_MAX));
-  // Recomposé au changement de langue seulement : voir `WindowName`.
-  static WindowName name(kClipboardWindowTitle, kClipboardWindowId);
-  constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoCollapse;
-  SetNextWindowPinnable(&state.pinned);
-  if (BeginSkinnedWindow(name.Get(), &state.open, art, SkinnedTitle::kBar, kFlags) && state.open) {
-    if (!view.recording) {
-      DrawSleeping(art, ask);
-    } else {
-      ImGui::SetNextItemWidth(-FLT_MIN);
-      ImGui::InputTextWithHint("##filtre", core::Tr("Chercher…"), state.filter.data(),
-                               state.filter.size());
-      // Une ligne oubliée pendant qu'on la modifiait emporte son brouillon.
-      if (std::ranges::none_of(view.entries, [&](const ClipEntryView& entry) {
-            return entry.serial == state.editing_serial;
-          })) {
-        state.editing_serial = 0;
-      }
-      std::vector<const ClipEntryView*> shown;
-      shown.reserve(view.entries.size());
-      for (const ClipEntryView& entry : view.entries) {
-        if (ClipMatchesFilter(entry, state.filter.data())) {
-          shown.push_back(&entry);
-        }
-      }
-      const float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
-      if (ImGui::BeginChild("##copies", ImVec2(0.0F, -footer))) {
-        if (view.entries.empty()) {
-          ImGui::TextWrapped("%s", core::Tr("Rien encore. Copiez un nom, un lien d'item ou une "
-                                            "capture : la copie apparaîtra ici."));
-        } else if (shown.empty()) {
-          ImGui::TextDisabled("%s", core::Tr("Aucune copie ne correspond."));
-        }
-        const float badge_width = WidestBadge();
-        for (std::size_t rank = 0; rank < shown.size(); ++rank) {
-          if (shown[rank]->serial == state.editing_serial) {
-            DrawEditor(*shown[rank], state, art, ask);
-          } else {
-            DrawEntry(*shown[rank], rank, badge_width, view, state, ask);
-          }
-        }
-      }
-      ImGui::EndChild();
-      TakeDigitShortcut(shown, ask);
-      DrawFooter(view, art, ask);
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  ImGui::InputTextWithHint("##filtre", core::Tr("Chercher…"), state.filter.data(),
+                           state.filter.size());
+  // Une ligne oubliée pendant qu'on la modifiait emporte son brouillon.
+  if (std::ranges::none_of(view.entries, [&](const ClipEntryView& entry) {
+        return entry.serial == state.editing_serial;
+      })) {
+    state.editing_serial = 0;
+  }
+  std::vector<const ClipEntryView*> shown;
+  shown.reserve(view.entries.size());
+  for (const ClipEntryView& entry : view.entries) {
+    if (ClipMatchesFilter(entry, state.filter.data())) {
+      shown.push_back(&entry);
     }
   }
-  EndSkinnedWindow();
+  const float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
+  if (ImGui::BeginChild("##copies", ImVec2(0.0F, -footer))) {
+    if (view.entries.empty()) {
+      ImGui::TextWrapped("%s", core::Tr("Rien encore. Copiez un nom, un lien d'item ou une "
+                                        "capture : la copie apparaîtra ici."));
+    } else if (shown.empty()) {
+      ImGui::TextDisabled("%s", core::Tr("Aucune copie ne correspond."));
+    }
+    const float badge_width = WidestBadge();
+    for (std::size_t rank = 0; rank < shown.size(); ++rank) {
+      if (shown[rank]->serial == state.editing_serial) {
+        DrawEditor(*shown[rank], state, art, ask);
+      } else {
+        DrawEntry(*shown[rank], rank, badge_width, view, state, ask);
+      }
+    }
+  }
+  ImGui::EndChild();
+  TakeDigitShortcut(shown, ask);
+  DrawFooter(view, art, ask);
+  ImGui::EndChild();
   return ask;
 }
 

@@ -146,7 +146,7 @@ ClipboardDeskAsk ClipboardDesk::Advance(ClipboardRound& round, const ClipboardKe
     Play(ask, chat_input, now_ms);
   }
 
-  if (round.state.open) {
+  if (round.state.open || round.docked) {
     WatchForeignCopy(now_ms);
   }
   KeepOnDisk(keeping, now_ms);
@@ -166,7 +166,8 @@ ClipboardDeskAsk ClipboardDesk::Advance(ClipboardRound& round, const ClipboardKe
                                            .entries = rows_,
                                            .capacity = history_.capacity(),
                                            .chat_available = chat_input != nullptr,
-                                           .staff_tools = context.staff_tools};
+                                           .staff_tools = context.staff_tools,
+                                           .docked = round.docked};
   return wanted;
 }
 

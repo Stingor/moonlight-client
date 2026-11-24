@@ -61,7 +61,7 @@ SurvivorsAsk UiStage::DrawSurvivorsOnly(const SurvivorsFrameView& view) {
         talk.chat->main, tabs.look(kMainGroup), *talk.preview, tabs.lines(kMainGroup),
         tabs.layout(kMainGroup), tabs.tabs(kMainGroup), tabs.count(), tabs.types(kMainGroup),
         tabs.tuned_look(kMainGroup), talk.emotions, talk.emojis, talk.chat->board, skin_,
-        talk.links, talk.chat->link_facts, talk.meter);
+        talk.links, talk.chat->link_facts, ro::ui::ChatPanels{.meter = talk.meter});
   }
   if (view.offer != nullptr && view.offer_state != nullptr) {
     ask.offer = ro::ui::DrawSurvivorsOfferWindow(*view.offer_state, *view.offer, skin_);

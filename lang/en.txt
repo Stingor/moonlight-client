@@ -25269,3 +25269,15 @@ tr: The battle chant heals the most wounded greatly.
 
 fr: Blessé, vous parez longtemps : plus rien ne vous touche.
 tr: When wounded, you parry for long: nothing hits you.
+
+fr: Détacher le presse-papiers
+tr: Detach the clipboard
+
+fr: Fermer le presse-papiers
+tr: Close the clipboard
+
+fr: Lâcher pour ranger l'historique dans cette conversation
+tr: Release to put the history in this chat
+
+fr: Ranger l'historique dans la conversation. Sa barre de titre, glissée sur une bande d'onglets, l'y range aussi.
+tr: Put the history in the chat. Dragging its title bar onto a tab strip does it too.

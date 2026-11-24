@@ -1,6 +1,8 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -116,13 +118,21 @@ struct TabLook {
   std::uint32_t body = 0;
 };
 
-// CE QU'UN ONGLET MONTRE : le fil des messages, ou le compteur de dégâts rangé
-// parmi eux.
+// CE QU'UN ONGLET MONTRE : le fil des messages, ou un PANNEAU rangé parmi eux —
+// le compteur de dégâts, l'historique du presse-papiers.
 //
-// ⚠ AU PLUS UN ONGLET COMPTEUR, et il n'a ni types ni vidage : il ne montre
-// aucune ligne. Seul dans une flottante, il la quitte pour redevenir la fenêtre
-// du compteur — voir `ChatTabs::lone_meter`.
-enum class ChatTabContent : std::uint8_t { kLog, kDamageMeter };
+// ⚠ AU PLUS UN ONGLET PAR PANNEAU, et un panneau n'a ni types ni vidage : il ne
+// montre aucune ligne. Seul dans une flottante, il la quitte pour redevenir sa
+// fenêtre — voir `ChatTabs::LonePanel`.
+enum class ChatTabContent : std::uint8_t { kLog, kDamageMeter, kClipboard };
+
+// Les panneaux, dans l'ordre de l'énumération.
+inline constexpr std::array kChatPanels = {ChatTabContent::kDamageMeter,
+                                           ChatTabContent::kClipboard};
+
+[[nodiscard]] constexpr bool IsChatPanel(ChatTabContent content) noexcept {
+  return content != ChatTabContent::kLog;
+}
 
 // Un onglet : son nom, et ce qu'il laisse passer.
 struct ChatTab {
@@ -255,7 +265,7 @@ class ChatTabs {
   // Ajoute un onglet qui accepte `kDefaultChatTypes`, et rend son rang.
   std::size_t Add(std::string name);
   void Rename(std::size_t rank, std::string name);
-  // Sans effet sur le dernier onglet DE FIL : voir l'en-tête — le compteur ne
+  // Sans effet sur le dernier onglet DE FIL : voir l'en-tête — un panneau ne
   // donne rien à lire.
   void Remove(std::size_t rank);
   // Déplace un onglet AVANT le rang `before`.
@@ -274,27 +284,30 @@ class ChatTabs {
   // Le pose dans cette fenêtre-là ; zéro le rend à la principale.
   void Attach(std::size_t rank, std::uint32_t group);
 
-  // ── LE COMPTEUR DE DÉGÂTS, RANGÉ COMME UN ONGLET ──────────────────────────
-  // Le rang de l'onglet compteur, ou rien s'il n'est rangé nulle part.
-  [[nodiscard]] std::optional<std::size_t> MeterRank() const;
+  // ── LES PANNEAUX RANGÉS COMME DES ONGLETS ─────────────────────────────────
+  // `panel` est l'un de `kChatPanels` ; chacun a sa place à lui.
+  //
+  // Le rang de l'onglet du panneau, ou rien s'il n'est rangé nulle part.
+  [[nodiscard]] std::optional<std::size_t> PanelRank(ChatTabContent panel) const;
   // Le range dans cette fenêtre, AVANT le rang réel `before` — créé s'il
   // manque, déplacé sinon.
-  void DockMeter(std::string name, std::uint32_t group, std::size_t before);
-  // Le retire des onglets : le compteur redevient une fenêtre à lui. Sa place
-  // se retient, pour `RedockMeter`.
-  void UndockMeter();
+  void DockPanel(ChatTabContent panel, std::string name, std::uint32_t group, std::size_t before);
+  // Le retire des onglets : le panneau redevient une fenêtre à lui. Sa place se
+  // retient, pour `RedockPanel`.
+  void UndockPanel(ChatTabContent panel);
   // Le remet là où il était rangé avant de sortir ; jamais rangé, au bout de la
   // principale.
-  void RedockMeter(std::string name);
+  void RedockPanel(ChatTabContent panel, std::string name);
   // LE RANGEMENT QUE DIT LE PROFIL DE DISPOSITION. `wanted` est son
   // interrupteur, `seen` ce qu'il valait à l'appel précédent : changé depuis —
-  // un profil posé —, le compteur rentre ou sort ; sinon, ce sont les gestes du
+  // un profil posé —, le panneau rentre ou sort ; sinon, ce sont les gestes du
   // joueur qui ont la main. Rend le rangement qui vaut désormais, que
   // l'interrupteur recopie.
-  [[nodiscard]] bool FollowMeterDock(bool wanted, bool seen, std::string name);
-  // Vrai quand il est SEUL dans une flottante : une fenêtre de conversation
+  [[nodiscard]] bool FollowPanelDock(ChatTabContent panel, bool wanted, bool seen,
+                                     std::string name);
+  // Le premier panneau SEUL dans une flottante : une fenêtre de conversation
   // qui ne porte que lui n'a plus de raison d'être.
-  [[nodiscard]] bool lone_meter() const;
+  [[nodiscard]] std::optional<ChatTabContent> LonePanel() const;
 
   // Fige ou libère la géométrie d'une FENÊTRE : tous ses onglets reçoivent le
   // même verrou, puisque c'est la fenêtre qu'il décrit.
@@ -317,8 +330,8 @@ class ChatTabs {
   void MarkRead(std::size_t rank, std::uint64_t seq);
 
   // Remplace tout — ce que fait la lecture du fichier. Une liste sans onglet
-  // de fil est refusée, pour la même raison que le retrait du dernier ; un
-  // second onglet compteur est oublié.
+  // de fil est refusée, pour la même raison que le retrait du dernier ; le
+  // second onglet d'un même panneau est oublié.
   void Replace(std::vector<ChatTab> tabs);
 
   // ⚠ UN COMPTE DE CHANGEMENTS, PAS UN DRAPEAU. La liste se modifie depuis la
@@ -337,13 +350,13 @@ class ChatTabs {
   // du plus grand qu'il porte : repartir de un rendrait à une fenêtre neuve le
   // numéro d'une fenêtre encore ouverte, donc sa géométrie.
   std::uint32_t next_group_ = 1;
-  // OÙ LE COMPTEUR ÉTAIT RANGÉ avant de sortir : sa fenêtre, et son rang dans
+  // OÙ CHAQUE PANNEAU ÉTAIT RANGÉ avant de sortir : sa fenêtre, et son rang dans
   // toute la liste — celui de l'onglet qui le suivait, une fois sorti.
-  struct MeterHome {
+  struct PanelHome {
     std::uint32_t group = 0;
     std::size_t rank = 0;
   };
-  std::optional<MeterHome> meter_home_;
+  std::map<ChatTabContent, PanelHome> panel_homes_;
 };
 
 }  // namespace moonclient

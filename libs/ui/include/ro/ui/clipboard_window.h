@@ -3,11 +3,15 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 
+#include <imgui.h>
+
 #include "ro/core/i18n.h"
+#include "ro/ui/chat_strip.h"
 #include "ro/ui/skin_art.h"
 
 namespace ro::ui {
@@ -112,12 +116,20 @@ struct ClipboardWindowView {
   // l'invoquer, un item de l'obtenir. ⚠ CE DROIT NE DÉCIDE QUE DE CE QUI SE MONTRE : `app` le relit
   // au geste, et le serveur le revalide.
   bool staff_tools = false;
+  // RANGÉ DANS UNE CONVERSATION : sa fenêtre ne se dessine pas, son onglet
+  // peint le corps à sa place.
+  bool docked = false;
 };
 
 struct ClipboardWindowState {
   bool open = false;
-  // Épinglée par la barre de titre : immobile, et Échap ne la ferme plus.
+  // Épinglée par la barre de titre : Échap ne la ferme plus.
   bool pinned = false;
+  // Où elle naît à la prochaine image, en pixels d'écran : là où son onglet a
+  // été lâché hors de toute bande.
+  std::optional<ImVec2> place_at;
+  // Sa barre de titre est tirée : lâchée sur une bande d'onglets, elle s'y range.
+  bool title_dragging = false;
   // Au premier plan à la prochaine image : la touche qui l'ouvre la montre.
   bool raise = false;
   std::array<char, kClipboardFilterSize> filter = {};
@@ -158,19 +170,40 @@ enum class ClipVerb : std::uint8_t {
   kRewrite,
 };
 
+// OÙ RANGER L'HISTORIQUE : une fenêtre de conversation, et le rang qu'il y
+// prendra dans SA bande — moins un pour tout au bout.
+struct ClipboardDock {
+  std::uint32_t group = 0;
+  int rank = -1;
+};
+
 struct ClipboardWindowAsk {
   ClipVerb verb = ClipVerb::kNothing;
   std::uint32_t serial = 0;
   // Le nouveau texte, pour `kRewrite`.
   std::string text;
+  // Le ranger dans une conversation : lâché sur une bande, ou par sa barre.
+  std::optional<ClipboardDock> dock;
 };
 
 // Les lignes que le filtre retient, par rang dans `entries`. La casse est
 // ignorée sur l'ASCII, comme partout ailleurs.
 [[nodiscard]] bool ClipMatchesFilter(const ClipEntryView& entry, std::string_view filter);
 
+// Dessine l'historique dans SA fenêtre, s'il est ouvert et pas rangé.
+//
+// `board` porte les bandes d'onglets de la conversation telles que cette image
+// les a dessinées : lâchée sur l'une d'elles par sa barre de titre, la fenêtre
+// demande à s'y ranger. ⚠ À APPELER APRÈS LES FENÊTRES DE CONVERSATION.
 [[nodiscard]] ClipboardWindowAsk DrawClipboardWindow(const ClipboardWindowView& view,
                                                      ClipboardWindowState& state,
-                                                     const SkinArt& art);
+                                                     const SkinArt& art,
+                                                     const ChatDragBoard* board = nullptr);
+
+// LE CORPS SEUL, dans la place donnée et à partir du curseur : ce qu'un onglet
+// de conversation peint quand l'historique y est rangé.
+[[nodiscard]] ClipboardWindowAsk DrawClipboardBody(const ClipboardWindowView& view,
+                                                   ClipboardWindowState& state, const SkinArt& art,
+                                                   ImVec2 size);
 
 }  // namespace ro::ui

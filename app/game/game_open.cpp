@@ -25,6 +25,7 @@
 #include "ro/ui/tracker_panel.h"
 #include "ro/vfs/achievement_catalog.h"
 
+#include "capture/clipboard_desk.h"
 #include "character/equip_window_compose.h"
 #include "chat/banned_input.h"
 #include "chat/chat_mentions.h"
@@ -93,11 +94,12 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   // le serveur redira ceux du nouveau à l'entrée en jeu.
   *pieces_.commands = CommandsPage{};
   settings_->options().pages().commands_body = pieces_.commands->Body();
-  // LE RANGEMENT DU COMPTEUR PART DU FICHIER DES ONGLETS : un profil de
+  // LE RANGEMENT DES PANNEAUX PART DU FICHIER DES ONGLETS : un profil de
   // disposition qui ne le nomme pas encore le garde ainsi tel qu'il était.
   ChatTabs tabs_on_disk;
   LoadChatTabs(client_root_, tabs_on_disk);
-  windows_.damage_meter->docked = tabs_on_disk.MeterRank().has_value();
+  windows_.damage_meter->docked = tabs_on_disk.PanelRank(ChatTabContent::kDamageMeter).has_value();
+  windows_.clipboard->docked = tabs_on_disk.PanelRank(ChatTabContent::kClipboard).has_value();
   // LA DISPOSITION ET LES RÉGLAGES DE CE PERSONNAGE, posés dès l'entrée. ⚠ LES
   // RÉGLAGES SANS ÊTRE POUSSÉS : la fin de l'ouverture les applique tous.
   shell_.layouts().EnterCharacter(world_.player_name());

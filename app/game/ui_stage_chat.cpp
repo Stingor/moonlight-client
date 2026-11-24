@@ -9,8 +9,10 @@
 #include "ro/ui/chat_link.h"
 #include "ro/ui/chat_picture_viewer.h"
 #include "ro/ui/chat_url_prompt.h"
+#include "ro/ui/chat_window.h"
 #include "ro/ui/font_setup.h"
 
+#include "capture/clipboard_desk.h"
 #include "chat/chat_tab_view.h"
 #include "game/ui_answers.h"
 #include "game/ui_chat_ask.h"
@@ -72,7 +74,11 @@ void UiStage::DrawConversation(Windows& windows, const ro::ui::ChatLinePreview& 
             // ⚠ À LA PRINCIPALE SEULEMENT : une flottante n'a pas de saisie, et
             // lui donner les pastilles la ferait peindre par-dessus son fil.
             group == 0 ? links : std::span<const ro::ui::ChatInputLink>(), windows.chat->link_facts,
-            windows.damage_meter_view->look.shown ? &*windows.damage_meter_view : nullptr)});
+            ro::ui::ChatPanels{.meter = windows.damage_meter_view->look.shown
+                                            ? &*windows.damage_meter_view
+                                            : nullptr,
+                               .clipboard = &windows.clipboard->view,
+                               .clipboard_state = &windows.clipboard->state})});
   }
   // 🔴 ICI, ET PAS DANS LA BANDE QUI A VU LE LÂCHER : c'est le seul moment
   // où l'on sait laquelle était sous le curseur, puisque toutes viennent d'être

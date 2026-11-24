@@ -97,8 +97,9 @@ void RememberLayoutWindows(ro::ui::UiContext& ui, UiStage::Windows& windows) {
   ui.RememberWindow(ro::ui::kEquipWindowMinimizedKey, &windows.equip_window->state.minimized);
   ui.RememberWindow(kHomunculusSkillsKey, &windows.character->homunculus.skills_open);
   ui.RememberWindow(kMercenarySkillsKey, &windows.character->mercenary.skills_open);
-  // La partie en fait la vérité des onglets : voir `ChatTabsView::FollowMeterDock`.
+  // La partie en fait la vérité des onglets : voir `ChatTabsView::FollowPanelDock`.
   ui.RememberWindow(std::string(kDamageMeterDockedKey), &windows.damage_meter->docked);
+  ui.RememberWindow(std::string(kClipboardDockedKey), &windows.clipboard->docked);
 }
 
 }  // namespace moonclient

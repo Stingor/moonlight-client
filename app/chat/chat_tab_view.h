@@ -32,6 +32,9 @@ namespace moonclient {
 // hauteur d'avant. Son identité de cache est donc NULLE.
 [[nodiscard]] bool CarriesMvpLink(const ro::ui::ChatLineView& view);
 
+// Le nom d'un panneau rangé, traduit : celui que sa languette prend en naissant.
+[[nodiscard]] const char* ChatPanelName(ChatTabContent panel);
+
 // LES ONGLETS DE LA CONVERSATION, VUS DE LA BOUCLE.
 //
 // ⚠ C'EST ICI QUE LE GENRE D'UNE LIGNE SERT, ET NULLE PART AILLEURS. La couleur
@@ -145,27 +148,40 @@ class ChatTabsView {
   // yeux l'onglet qu'elles montraient.
   void ApplyDrop(const ro::ui::ChatDrop& drop, ro::ui::ChatWindows& windows);
 
-  // ── LE COMPTEUR DE DÉGÂTS RANGÉ COMME UN ONGLET — chat_meter_tab.cpp ──────
-  // ⚠ TOUT CE QUI FAIT PARAÎTRE OU DISPARAÎTRE SA LANGUETTE PREND LES FENÊTRES :
-  // celles qui la portent gardent sous les yeux l'onglet qu'elles montraient.
+  // ── LES PANNEAUX RANGÉS COMME DES ONGLETS — chat_panel_tab.cpp ────────────
+  // Le compteur de dégâts et l'historique du presse-papiers : `panel` est l'un
+  // de `kChatPanels`.
+  //
+  // ⚠ TOUT CE QUI FAIT PARAÎTRE OU DISPARAÎTRE UNE LANGUETTE PREND LES
+  // FENÊTRES : celles qui la portent gardent sous les yeux l'onglet qu'elles
+  // montraient.
+  //
   // Est-il rangé dans une conversation ?
-  [[nodiscard]] bool meter_docked() const { return tabs_.MeterRank().has_value(); }
-  // Cette languette de cette fenêtre est-elle celle du compteur ?
-  [[nodiscard]] bool IsMeter(std::uint32_t group, int local) const;
+  [[nodiscard]] bool panel_docked(ChatTabContent panel) const {
+    return tabs_.PanelRank(panel).has_value();
+  }
+  // Le panneau de cette languette de cette fenêtre, ou rien pour un fil.
+  [[nodiscard]] std::optional<ChatTabContent> PanelAt(std::uint32_t group, int local) const;
   // Le range dans cette fenêtre, au rang de SA bande — moins un pour tout au
   // bout. Une fenêtre qui n'existe plus se lit comme la principale.
-  void DockMeter(std::uint32_t group, int local, ro::ui::ChatWindows& windows);
+  void DockPanel(ChatTabContent panel, std::uint32_t group, int local,
+                 ro::ui::ChatWindows& windows);
   // Le sort des onglets : il redevient une fenêtre à lui.
-  void UndockMeter(ro::ui::ChatWindows& windows);
-  // Ce que sa languette affiche, refait à chaque image : il porte le rythme.
-  void LabelMeter(std::string label) { meter_label_ = std::move(label); }
-  // ÉTEINT DANS LES RÉGLAGES, sa languette se cache sans qu'il quitte sa bande :
-  // le fichier des onglets est commun, et un réglage d'un seul personnage ne
-  // doit pas le sortir de la conversation des autres. Une fois par image.
-  void HideMeter(bool hidden, ro::ui::ChatWindows& windows);
+  void UndockPanel(ChatTabContent panel, ro::ui::ChatWindows& windows);
+  // Rangé, sa languette devient celle que sa fenêtre montre : ce que fait la
+  // touche qui l'ouvrirait. Sans effet ailleurs.
+  void ShowPanel(ChatTabContent panel, ro::ui::ChatWindows& windows) const;
   // LE RANGEMENT SUIT LE PROFIL DE DISPOSITION, dont `wanted` est
-  // l'interrupteur : voir `ChatTabs::FollowMeterDock`. Une fois par image.
-  void FollowMeterDock(bool& wanted, ro::ui::ChatWindows& windows);
+  // l'interrupteur : voir `ChatTabs::FollowPanelDock`. Une fois par image.
+  void FollowPanelDock(ChatTabContent panel, bool& wanted, ro::ui::ChatWindows& windows);
+  // Ce que la languette du compteur affiche, refait à chaque image : il porte
+  // le rythme.
+  void LabelMeter(std::string label) { meter_label_ = std::move(label); }
+  // ÉTEINT DANS LES RÉGLAGES, la languette du compteur se cache sans qu'il
+  // quitte sa bande : le fichier des onglets est commun, et un réglage d'un
+  // seul personnage ne doit pas le sortir de la conversation des autres. Une
+  // fois par image.
+  void HideMeter(bool hidden, ro::ui::ChatWindows& windows);
 
   // ── LE FIL D'UN SALON — chat_room_lines.cpp ────────────────────────────
   // Ses lignes, décorées comme celles de la conversation et dans le MÊME jeu
@@ -286,14 +302,16 @@ class ChatTabsView {
   // LE RANG DANS SA BANDE de l'onglet de ce rang réel, s'il y était : on compte
   // les languettes de la fenêtre qui le précèdent. Un compteur caché n'en a pas.
   [[nodiscard]] int LocalRankOf(std::uint32_t group, std::size_t rank) const;
-  // Où la languette du compteur se dessine ; rien, rangé ailleurs ou caché.
-  struct MeterPlace {
+  // Ce rang réel porte-t-il une languette ? Un compteur caché n'en a pas.
+  [[nodiscard]] bool Drawn(const ChatTab& tab) const;
+  // Où la languette d'un panneau se dessine ; rien, pas rangé ou caché.
+  struct PanelPlace {
     std::uint32_t group = 0;
     int local = 0;
   };
-  [[nodiscard]] std::optional<MeterPlace> MeterPlaceNow() const;
-  // Recale l'onglet montré des fenêtres concernées, le compteur venu d'où il était.
-  void KeepShownAfterMeterMove(std::optional<MeterPlace> before,
+  [[nodiscard]] std::optional<PanelPlace> PanelPlaceNow(ChatTabContent panel) const;
+  // Recale l'onglet montré des fenêtres concernées, le panneau venu d'où il était.
+  void KeepShownAfterPanelMove(ChatTabContent panel, std::optional<PanelPlace> before,
                                ro::ui::ChatWindows& windows) const;
   // Ramasse ce qui vient d'être dit. ⚠ APPELÉE MÊME FENÊTRE FERMÉE : ce qui se
   // dit alors se dit quand même, et le monde efface les plus anciennes lignes
@@ -407,8 +425,9 @@ class ChatTabsView {
   bool meter_hidden_ = false;
   // ⚠ LA PREMIÈRE IMAGE POSE L'ÉTAT, ELLE NE LE CHANGE PAS : rien n'a glissé.
   bool meter_hidden_told_ = false;
-  // Le rangement que le profil de disposition a vu à la dernière image.
-  bool meter_dock_seen_ = false;
+  // Le rangement de chaque panneau que le profil de disposition a vu à la
+  // dernière image.
+  std::map<ChatTabContent, bool> panel_dock_seen_;
   const ro::vfs::ItemTable* items_ = nullptr;
   const ro::vfs::ItemWords* words_ = nullptr;
   const ro::vfs::MapDisplayNames* maps_ = nullptr;

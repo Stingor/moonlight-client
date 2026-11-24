@@ -22,6 +22,20 @@ constexpr const char* kGroupField = "window";
 constexpr const char* kLockedField = "locked";
 constexpr const char* kContentField = "content";
 constexpr const char* kMeterContent = "damage_meter";
+constexpr const char* kClipboardContent = "clipboard";
+
+// Le mot du fichier pour un panneau ; nul pour le fil.
+[[nodiscard]] const char* PanelWord(ChatTabContent content) {
+  switch (content) {
+    case ChatTabContent::kDamageMeter:
+      return kMeterContent;
+    case ChatTabContent::kClipboard:
+      return kClipboardContent;
+    case ChatTabContent::kLog:
+      break;
+  }
+  return nullptr;
+}
 // L'apparence propre à l'onglet. ⚠ TOUT SOUS `look` : le drapeau qui la
 // commande et les valeurs qu'il commande se lisent ensemble, et une valeur
 // réglée à la main sans le drapeau ne ferait rien du tout.
@@ -61,8 +75,9 @@ constexpr const char* kFileHeader =
     "# suit les réglages généraux de la conversation, et leurs changements à\n"
     "# venir. « body » est une couleur en ABGR, transparence comprise.\n"
     "#\n"
-    "# « content: damage_meter » marque l'onglet où le compteur de dégâts est\n"
-    "# rangé ; il n'a pas de filtres. Absent, l'onglet montre le fil.\n";
+    "# « content » marque l'onglet où un panneau est rangé : « damage_meter »\n"
+    "# pour le compteur de dégâts, « clipboard » pour l'historique du\n"
+    "# presse-papiers. Il n'a pas de filtres. Absent, l'onglet montre le fil.\n";
 
 // Les cases lues d'une liste. Au-delà de la dernière case connue, ce qu'une
 // version plus récente aurait ajouté est ignoré ; en deçà, ce qui manque est
@@ -136,9 +151,12 @@ void LoadChatTabs(const std::filesystem::path& client_root, ChatTabs& into) {
     // La fenêtre qui le montre. Absente, c'est la principale.
     tab.group = entry[kGroupField].as<std::uint32_t>(0U);
     tab.locked = entry[kLockedField].as<bool>(false);
-    if (entry[kContentField].as<std::string>(std::string()) == kMeterContent) {
-      tab.content = ChatTabContent::kDamageMeter;
-      tab.accepted = 0;
+    const std::string content = entry[kContentField].as<std::string>(std::string());
+    for (const ChatTabContent panel : kChatPanels) {
+      if (content == PanelWord(panel)) {
+        tab.content = panel;
+        tab.accepted = 0;
+      }
     }
     if (const YAML::Node look = entry[kLookField]; look && look.IsMap()) {
       tab.look.own = look[kLookOwnField].as<bool>(false);
@@ -159,10 +177,10 @@ bool SaveChatTabs(const std::filesystem::path& client_root, const ChatTabs& from
   for (const ChatTab& tab : from.tabs()) {
     out << YAML::BeginMap;
     out << YAML::Key << kNameField << YAML::Value << tab.name;
-    // ⚠ LE COMPTEUR N'A PAS DE FILTRES : il ne montre aucune ligne, et des
+    // ⚠ UN PANNEAU N'A PAS DE FILTRES : il ne montre aucune ligne, et des
     // cases décochées sur lui feraient croire qu'il en filtre.
-    if (tab.content == ChatTabContent::kDamageMeter) {
-      out << YAML::Key << kContentField << YAML::Value << kMeterContent;
+    if (IsChatPanel(tab.content)) {
+      out << YAML::Key << kContentField << YAML::Value << PanelWord(tab.content);
     } else {
       // ⚠ TOUTES LES CASES, TOUJOURS, dans l'ordre des numéros : une liste
       // qui sauterait les cases décochées ne dirait plus à quel type chacune

@@ -424,7 +424,7 @@ void Game::DrawInterface(std::uint32_t now_ms) {
       world_, party_, pieces_.skill_tree->has_value() ? &**pieces_.skill_tree : nullptr,
       settings_->options().pages().damage_meter, interface_->DamageFont({}, true), now_ms,
       &*windows_.damage_meter_view);
-  windows_.damage_meter_view->docked = chat_tabs_->meter_docked();
+  windows_.damage_meter_view->docked = chat_tabs_->panel_docked(ChatTabContent::kDamageMeter);
   // CE QUE L'INTERFACE REND À LA BOUCLE : la réponse au PNJ, ce que le joueur a
   // dit, et ce qu'il a demandé aux réglages. Tout part d'ici, et de nulle part
   // ailleurs.
