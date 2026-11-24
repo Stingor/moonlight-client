@@ -728,6 +728,7 @@ ClipboardWindowAsk DrawClipboardWindow(const ClipboardWindowView& view, Clipboar
   // Recomposé au changement de langue seulement : voir `WindowName`.
   static WindowName name(kClipboardWindowTitle, kClipboardWindowId);
   constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoCollapse;
+  SetNextWindowPinnable(&state.pinned);
   if (BeginSkinnedWindow(name.Get(), &state.open, art, SkinnedTitle::kBar, kFlags) && state.open) {
     if (!view.recording) {
       DrawSleeping(art, ask);

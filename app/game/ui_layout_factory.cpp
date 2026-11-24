@@ -105,6 +105,7 @@ constexpr std::array kFactoryToggles = {
     FactoryToggle{"packets", false},
     FactoryToggle{"party_friends", false},
     FactoryToggle{"party_friends.pinned", false},
+    FactoryToggle{"presse_papiers.pinned", false},
     FactoryToggle{"quest_log", false},
     FactoryToggle{"staff_tools", false},
     FactoryToggle{"status", false},

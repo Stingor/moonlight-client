@@ -90,6 +90,7 @@ void RememberLayoutWindows(ro::ui::UiContext& ui, UiStage::Windows& windows) {
   ui.RememberWindow(PinKey(ro::ui::kCompanionAiWindowId), &windows.companion_ai->pinned);
   ui.RememberWindow(PinKey(ro::ui::kCompanionTacticWindowId), &windows.companion_tactic->pinned);
   ui.RememberWindow(PinKey(ro::ui::kMvpTrackerWindowId), &windows.mvp_tracker->window.pinned);
+  ui.RememberWindow(PinKey(ro::ui::kClipboardWindowId), &windows.clipboard->state.pinned);
 
   // ── LES REPLIS ET LE RANGEMENT ─────────────────────────────────────────
   ui.RememberWindow(ro::ui::kBasicInfoExpandedKey, &windows.basic_info->state.expanded);

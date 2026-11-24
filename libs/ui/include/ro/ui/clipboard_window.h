@@ -116,6 +116,8 @@ struct ClipboardWindowView {
 
 struct ClipboardWindowState {
   bool open = false;
+  // Épinglée par la barre de titre : immobile, et Échap ne la ferme plus.
+  bool pinned = false;
   // Au premier plan à la prochaine image : la touche qui l'ouvre la montre.
   bool raise = false;
   std::array<char, kClipboardFilterSize> filter = {};

@@ -18,6 +18,10 @@ void UiStage::DrawClipboardWindow(Windows& windows) {
   if (std::exchange(round.state.escape_taken, false)) {
     escape_.Suppress();
   }
+  // Épinglée, Échap ne la ferme plus.
+  if (round.state.pinned) {
+    escape_.SkipNext();
+  }
   escape_.Register(ro::ui::kClipboardWindowId, &round.state.open);
 }
 
