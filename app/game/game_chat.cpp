@@ -235,6 +235,7 @@ void Game::StageChat(std::uint32_t now_ms) {
   ro::ui::ChatAppearance look = settings_->options().chat_look();
   look.rich = &windows_.chat->rich;
   look.staff_warp = Rights().staff_tools;
+  look.staff_filters = Rights().staff_tools;
   chat_tabs_->Refresh(windows_.chat, world_.chat_lines(), now_ms, look, look.diagnostic);
   // LE FIL DU SALON, APRÈS : il prend ses jetons de liens à la suite de ceux de
   // la conversation. Et la barre se prête à sa salle tant qu'il dure.

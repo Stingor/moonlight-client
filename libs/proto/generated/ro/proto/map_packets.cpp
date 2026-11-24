@@ -12292,6 +12292,51 @@ std::vector<std::uint8_t> Encode(const CzMoonlightNpcAbort& packet) {
   return out;
 }
 
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStaffTrace& packet) {
+  if (frame.size() < ZcMoonlightStaffTrace::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightStaffTrace::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.kind = static_cast<std::uint8_t>(reader.U8());
+  packet.scope = static_cast<std::uint8_t>(reader.U8());
+  packet.source = static_cast<std::uint8_t>(reader.U8());
+  packet.is_string = static_cast<std::uint8_t>(reader.U8());
+  packet.npc_id = static_cast<std::uint32_t>(reader.U32());
+  packet.array_index = static_cast<std::uint32_t>(reader.U32());
+  packet.quest_id = static_cast<std::int32_t>(reader.I32());
+  packet.before_num = static_cast<std::int64_t>(reader.I64());
+  packet.after_num = static_cast<std::int64_t>(reader.I64());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightStaffTrace& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightStaffTrace::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightStaffTrace::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U8(static_cast<std::uint8_t>(packet.kind));
+  writer.U8(static_cast<std::uint8_t>(packet.scope));
+  writer.U8(static_cast<std::uint8_t>(packet.source));
+  writer.U8(static_cast<std::uint8_t>(packet.is_string));
+  writer.U32(static_cast<std::uint32_t>(packet.npc_id));
+  writer.U32(static_cast<std::uint32_t>(packet.array_index));
+  writer.I32(static_cast<std::int32_t>(packet.quest_id));
+  writer.I64(static_cast<std::int64_t>(packet.before_num));
+  writer.I64(static_cast<std::int64_t>(packet.after_num));
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
 bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightInstanceInfo& packet) {
   if (frame.size() < ZcMoonlightInstanceInfo::kWireSize) {
     return false;

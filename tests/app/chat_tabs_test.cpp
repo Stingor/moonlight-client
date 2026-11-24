@@ -417,6 +417,29 @@ TEST_CASE("Onglets : un fichier à vingt-sept cases lit Mes skills décochée", 
   CHECK(read.tabs()[0].Accepts(ChatType::kDiscord));
 }
 
+TEST_CASE("Onglets : un fichier à vingt-huit cases suit Public pour le traceur", "[app][onglets]") {
+  // Le « Tout » d'avant la case du traceur la montre ; un onglet qui refuse les
+  // messages du serveur la refuse aussi.
+  const ro::test_support::TempDirectory folder;
+  folder.WriteText(std::filesystem::path("savedata") / "chat_tabs.yml",
+                   "tabs:\n"
+                   "  - name: Tout\n"
+                   "    filter: [true, true, true, true, true, true, true, true, true, true, true, "
+                   "true, true, true, true, true, true, true, true, true, true, true, true, true, "
+                   "true, true, true, false]\n"
+                   "  - name: Guilde\n"
+                   "    filter: [false, false, false, false, true, false, false, false, false, "
+                   "false, false, false, false, false, false, false, false, false, false, false, "
+                   "false, false, false, false, false, false, false, false]\n");
+
+  ChatTabs read;
+  moonclient::LoadChatTabs(folder.path(), read);
+  REQUIRE(read.count() == 2);
+  CHECK(read.tabs()[0].accepted == kDefaultChatTypes);
+  CHECK(read.tabs()[0].Accepts(ChatType::kStaffTrace));
+  CHECK(read.tabs()[1].accepted == MaskOf(ChatType::kGuildChat));
+}
+
 TEST_CASE("Onglets : un onglet neuf s'appelle comme au client", "[app][onglets]") {
   // ⚠ NUMÉROTÉ À PARTIR DE DEUX, et le premier numéro libre : les homonymes
   // sont permis, mais en proposer un d'office serait désagréable.
@@ -427,7 +450,7 @@ TEST_CASE("Onglets : un onglet neuf s'appelle comme au client", "[app][onglets]"
   CHECK(moonclient::NewTabName(tabs.tabs()) == "NewTab_3");
 }
 
-TEST_CASE("Onglets : le fichier porte les vingt-huit cases sous des clés anglaises",
+TEST_CASE("Onglets : le fichier porte les vingt-neuf cases sous des clés anglaises",
           "[app][onglets]") {
   const ro::test_support::TempDirectory folder;
   ChatTabs written;
@@ -441,7 +464,7 @@ TEST_CASE("Onglets : le fichier porte les vingt-huit cases sous des clés anglai
   const std::string whole = text.str();
   CHECK(whole.find("\ntabs:") != std::string::npos);
   CHECK(whole.find("name: Quetes") != std::string::npos);
-  // ⚠ LA LIGNE DES FILTRES DU SECOND ONGLET : vingt-huit valeurs, dont la
+  // ⚠ LA LIGNE DES FILTRES DU SECOND ONGLET : vingt-neuf valeurs, dont la
   // vingtième (quête) et la vingt-sixième (annonces) seules sont vraies.
   const std::size_t second = whole.find("filter:", whole.find("name: Quetes"));
   REQUIRE(second != std::string::npos);
@@ -449,7 +472,7 @@ TEST_CASE("Onglets : le fichier porte les vingt-huit cases sous des clés anglai
   CHECK(line ==
         "filter: [false, false, false, false, false, false, false, false, false, false, false, "
         "false, false, false, false, false, false, false, false, true, false, false, false, "
-        "false, false, true, false, false]");
+        "false, false, true, false, false, false]");
 
   ChatTabs read;
   moonclient::LoadChatTabs(folder.path(), read);
@@ -623,4 +646,10 @@ TEST_CASE("Onglets : les types alimentés sont dits en un seul endroit", "[app][
   CHECK(moonclient::ChatTypeOf(27) == ChatType::kSkillUse);
   CHECK(moonclient::ChatTypeTag(ChatType::kSkillUse) == "t27");
   CHECK(moonclient::IsFedChatType(ChatType::kSkillUse));
+  // Le traceur du staff, seule case réservée.
+  CHECK(moonclient::ChatTypeOf(28) == ChatType::kStaffTrace);
+  CHECK(moonclient::ChatTypeTag(ChatType::kStaffTrace) == "t28");
+  CHECK(moonclient::IsFedChatType(ChatType::kStaffTrace));
+  CHECK(moonclient::IsStaffChatType(ChatType::kStaffTrace));
+  CHECK_FALSE(moonclient::IsStaffChatType(ChatType::kSkillUse));
 }

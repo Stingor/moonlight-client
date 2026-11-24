@@ -70,6 +70,7 @@
 #include "game/quest_stage.h"
 #include "game/repair_stage.h"
 #include "game/spell_list_stage.h"
+#include "game/staff_trace_stage.h"
 #include "game/survivors_presence_mode.h"
 #include "game/trade_stages.h"
 #include "items/warp_memo_report.h"
@@ -349,6 +350,17 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
     if (outcome == ro::net::FrameOutcome::kUnhandled) {
       outcome = ro::net::FrameOutcome::kIgnored;
     }
+  }
+  // ET LE TRACEUR DU STAFF : une variable ou une quête qu'un script vient de
+  // changer, sous sa propre case de la conversation.
+  if (ro::net::IsStaffTraceFrame(received)) {
+    const std::optional<ro::net::StaffTraceNotice> notice = ro::net::ReadStaffTrace(received);
+    if (!notice.has_value()) {
+      return outcome == ro::net::FrameOutcome::kUnhandled ? ro::net::FrameOutcome::kUndecodable
+                                                          : outcome;
+    }
+    static_cast<void>(RecordStaffTrace(*notice, Rights().staff_tools, world_, now_ms));
+    return ro::net::FrameOutcome::kApplied;
   }
   // ET LE RAPPEL DE FAIR-PLAY, sur un château pendant une guerre de guilde. Un
   // second rappel remplace le premier s'il n'a pas encore été lu.

@@ -437,7 +437,8 @@ void ChatTabsView::Refresh(ro::ui::ChatWindows& windows, std::span<const ro::sim
             .on = shown.Accepts(type),
             .waiting = !IsFedChatType(type),
             .waiting_tip = ro::core::Tr("Aucun message n'alimente encore ce type : la case "
-                                        "attend les lignes qui la rempliront.")});
+                                        "attend les lignes qui la rempliront."),
+            .hidden = IsStaffChatType(type) && !look.staff_filters});
       }
       // ⚠ CELLE DE L'ONGLET QU'ON RÈGLE, pas de celui qu'on montre : le clic droit
       // configure ce qu'il désigne.

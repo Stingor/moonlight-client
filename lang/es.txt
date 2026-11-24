@@ -25287,3 +25287,90 @@ tr: Guarda el historial en el chat. Arrastrar su barra de título sobre una fila
 
 fr: Vérifiée
 tr: Verificada
+
+fr: fonction {}
+tr: función {}
+
+fr: .var du PNJ et 'var de l'instance, quand le script vous est attaché.
+tr: .var del PNJ y 'var de la instancia, cuando el script está ligado a ti.
+
+fr: @var : très bavard, un script en pose des dizaines. Le serveur tait ce qui dépasse 200 changements par seconde.
+tr: @var: muy charlatán, un script pone decenas. El servidor calla lo que pasa de 200 cambios por segundo.
+
+fr: Chaque variable ou quête qu'un script, une commande ou le serveur change chez vous s'écrit dans la conversation, avec sa valeur avant et après, et le PNJ qui l'a changée.
+tr: Cada variable o misión que un script, un comando o el servidor cambia en ti se escribe en el chat, con su valor antes y después, y el PNJ que la cambió.
+
+fr: Le serveur garde ces cases d'une connexion à l'autre.
+tr: El servidor guarda estas casillas de una conexión a otra.
+
+fr: Les lignes vont dans la case « Traceur du staff » des filtres du fil : un onglet qui ne coche qu'elle suit un script pas à pas.
+tr: Las líneas van a la casilla «Rastreador del staff» de los filtros del chat: una pestaña que solo la marque sigue un script paso a paso.
+
+fr: PNJ {}
+tr: PNJ {}
+
+fr: Traceur de scripts
+tr: Rastreador de scripts
+
+fr: Traceur du staff
+tr: Rastreador del staff
+
+fr: Variables de PNJ et d'instance
+tr: Variables de PNJ y de instancia
+
+fr: Variables de perso et de compte
+tr: Variables de personaje y de cuenta
+
+fr: Variables temporaires (@)
+tr: Variables temporales (@)
+
+fr: [Trace] quête {} : {} -> {} — {}
+tr: [Trace] misión {}: {} -> {} — {}
+
+fr: [Trace] {} changements tus : plus de 200 par seconde.
+tr: [Trace] {} cambios silenciados: más de 200 por segundo.
+
+fr: [Trace] {} {} : {} -> {} — {}
+tr: [Trace] {} {}: {} -> {} — {}
+
+fr: absente
+tr: ausente
+
+fr: achevée
+tr: completada
+
+fr: active
+tr: activa
+
+fr: commande
+tr: comando
+
+fr: compte
+tr: cuenta
+
+fr: compte global
+tr: cuenta global
+
+fr: inactive
+tr: inactiva
+
+fr: instance
+tr: instancia
+
+fr: perso
+tr: personaje
+
+fr: serveur
+tr: servidor
+
+fr: setquest, completequest, erasequest, changequest : l'état avant et après.
+tr: setquest, completequest, erasequest, changequest: el estado antes y después.
+
+fr: temporaire
+tr: temporal
+
+fr: var, #var et ##var : ce qui se garde d'une connexion à l'autre.
+tr: var, #var y ##var: lo que se guarda de una conexión a otra.
+
+fr: variable
+tr: variable

@@ -39,6 +39,7 @@
 #include "game/pet_stage.h"
 #include "game/quest_authoring.h"
 #include "game/staff_roster_round.h"
+#include "game/staff_trace_stage.h"
 #include "game/staff_window_rounds.h"
 #include "game/trade_stages.h"
 #include "game/ui_answers.h"
@@ -119,6 +120,8 @@ void Game::AdvanceEntityMenu(std::uint32_t now_ms) {
   // oublie tout.
   std::optional<StaffRosterMenu> roster_menu = AdvanceStaffRoster(
       pieces_, windows_.staff_tools, link_, world_, handshake_.identity(), now_ms);
+  // LE TRACEUR DU STAFF : les cases de l'établi, et ce qu'elles ont demandé.
+  AdvanceStaffTrace(windows_.staff_tools, link_, world_, Rights().staff_tools);
   if (!link_.is_open()) {
     menu_gestures_.ask.reset();
     menu_gestures_.model_ask.reset();

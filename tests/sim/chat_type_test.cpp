@@ -50,8 +50,10 @@ TEST_CASE("Type de conversation : chaque genre a le sien par défaut", "[sim][ch
   STATIC_REQUIRE(DefaultChatType(ChatKind::kExp) == ChatType::kExperience);
   STATIC_REQUIRE(DefaultChatType(ChatKind::kCall) == ChatType::kCall);
   // Les vingt-cinq cases du client, plus celle des annonces, celle du relai
-  // Discord et celle de l'armement et du lancer de ses skills.
+  // Discord, celle de l'armement et du lancer de ses skills, et celle du
+  // traceur du staff.
   STATIC_REQUIRE(static_cast<std::size_t>(ChatType::kDiscord) == 26);
   STATIC_REQUIRE(static_cast<std::size_t>(ChatType::kSkillUse) == 27);
-  STATIC_REQUIRE(static_cast<std::size_t>(ChatType::kSkillUse) + 1 == ro::sim::kChatTypeCount);
+  STATIC_REQUIRE(static_cast<std::size_t>(ChatType::kStaffTrace) == 28);
+  STATIC_REQUIRE(static_cast<std::size_t>(ChatType::kStaffTrace) + 1 == ro::sim::kChatTypeCount);
 }

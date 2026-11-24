@@ -178,6 +178,14 @@ struct StaffSkyClock {
   [[nodiscard]] float HoursPerMinute() const noexcept;
 };
 
+// LES FAMILLES DU TRACEUR, une case chacune. ⚠ LES MÊMES BITS que
+// `ro::net::kStaffTrace*`, que `ui` ne voit pas : `app` vérifie à la
+// compilation qu'ils coïncident.
+inline constexpr std::uint8_t kTraceFamilyQuests = 0x01;
+inline constexpr std::uint8_t kTraceFamilyPermanent = 0x02;
+inline constexpr std::uint8_t kTraceFamilyTemporary = 0x04;
+inline constexpr std::uint8_t kTraceFamilyNpc = 0x08;
+
 // Ce que le joueur a réglé, et qui doit survivre d'une image à la suivante.
 struct StaffToolsState {
   bool open = false;
@@ -217,6 +225,13 @@ struct StaffToolsState {
   // L'ADMINISTRATEUR, posé par l'appelant avant le dessin : la case de l'habit
   // du GM ne se montre qu'à lui. Revérifié à chaque image, comme `allowed`.
   bool admin = false;
+
+  // LE TRACEUR DU STAFF : les familles que le serveur annonce, posées par
+  // l'appelant avant le dessin, et celles que les cases ont demandées pendant
+  // l'image, que l'appelant envoie. ⚠ PAS DANS `look` : c'est le serveur qui
+  // garde ce réglage, d'une connexion à l'autre.
+  std::uint8_t trace_families = 0;
+  std::optional<std::uint8_t> trace_asked;
 
   // LA CONSOLE DE MISE AU POINT, allumée par sa case. ⚠ PAS DANS `look` : elle
   // n'est pas retenue, et chaque lancement la trouve éteinte.

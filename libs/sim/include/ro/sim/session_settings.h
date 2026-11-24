@@ -31,6 +31,10 @@ struct SessionSettings {
   bool player_test = false;
   // `@nodelay` : les skills n'ont ni cooldown, ni after-cast delay, ni incantation.
   bool no_delay = false;
+  // LE TRACEUR DU STAFF : les familles de variables et de quêtes que le serveur
+  // annonce à chaque changement, un bit chacune (`ro::net::kStaffTrace*`).
+  // Zéro : éteint, c'est le défaut du serveur.
+  std::uint8_t staff_trace = 0;
   // LE RELAI DU CANAL DISCORD est-il ouvert pour ce personnage ? Le serveur
   // retient ce réglage par personnage, et le croit vrai tant qu'il n'a rien dit.
   bool discord_chat = true;

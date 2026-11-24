@@ -64,6 +64,11 @@ inline constexpr std::uint16_t kSettingKillable = 31;
 // cooldown, ni after-cast delay, ni incantation) : même régime, gardés et redits par le serveur.
 inline constexpr std::uint16_t kSettingPlayerTest = 32;
 inline constexpr std::uint16_t kSettingNoDelay = 33;
+// LE TRACEUR DU STAFF : un masque de familles (voir `staff_trace.h`), gardé par
+// le serveur et ramené à zéro sous le niveau du staff. ⚠ LE SERVEUR NE RENVOIE
+// PAS une valeur que le client lui a dite : c'est à l'émetteur de tenir son
+// miroir.
+inline constexpr std::uint16_t kSettingStaffTrace = 34;
 
 // LA LISTE DE RAMASSAGE AUTOMATIQUE (`@autolootid`) : un ajout, un retrait,
 // l'identifiant d'item en valeur.

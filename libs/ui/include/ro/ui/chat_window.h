@@ -81,6 +81,10 @@ struct ChatTypeToggle {
   // filtre.
   bool waiting = false;
   std::string_view waiting_tip;
+  // UNE CASE CACHÉE : réservée à des droits que le compte n'a pas. ⚠ ELLE
+  // GARDE SON RANG dans la liste, pour que `toggled_type` désigne toujours le
+  // même type ; elle ne se dessine ni ne se compte.
+  bool hidden = false;
 };
 
 // L'apparence que le joueur a réglée. Elle vit dans les réglages, donc chez
@@ -172,6 +176,8 @@ struct ChatAppearance {
   // LE `@warp` DU STAFF au menu d'un lieu. ⚠ PAS UN RÉGLAGE NON PLUS : ce sont
   // les droits du compte, posés à chaque image.
   bool staff_warp = false;
+  // LES CASES DE FILTRE DU STAFF (le traceur), posées de même à chaque image.
+  bool staff_filters = false;
 };
 
 // L'APPARENCE PROPRE À UN ONGLET.

@@ -14,6 +14,7 @@ add_library(ro_net STATIC
     src/action.cpp
     src/character_select_return.cpp
     src/cheat_report.cpp
+    src/staff_trace.cpp
     src/actor_guild.cpp
     src/actor_name.cpp
     src/attack_reach.cpp

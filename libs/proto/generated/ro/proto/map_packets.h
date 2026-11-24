@@ -5203,6 +5203,23 @@ struct CzMoonlightNpcAbort {
   std::uint32_t npc_id = 0;
 };
 
+// PACKET_ZC_MOONLIGHT_STAFF_TRACE
+struct ZcMoonlightStaffTrace {
+  static constexpr std::uint16_t kOpcode = 0x0f6e;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 36;
+
+  std::uint8_t kind = 0;
+  std::uint8_t scope = 0;
+  std::uint8_t source = 0;
+  std::uint8_t is_string = 0;
+  std::uint32_t npc_id = 0;
+  std::uint32_t array_index = 0;
+  std::int32_t quest_id = 0;
+  std::int64_t before_num = 0;
+  std::int64_t after_num = 0;
+};
+
 // PACKET_ZC_MOONLIGHT_INSTANCE_INFO
 struct ZcMoonlightInstanceInfo {
   static constexpr std::uint16_t kOpcode = 0x0f40;
@@ -8840,6 +8857,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightQuestProgressReq& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightQuestProgress& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightNpcAbort& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStaffTrace& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightInstanceInfo& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightMarketReq& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightMarket& packet);
@@ -9488,6 +9506,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightQuestProgressReq& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightQuestProgress& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightNpcAbort& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStaffTrace& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightInstanceInfo& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightMarketReq& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightMarket& packet);

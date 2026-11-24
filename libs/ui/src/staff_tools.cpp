@@ -100,6 +100,50 @@ constexpr std::array<const char*, 3> kGmOutfitHelp = {
     core::TrText("Réservé aux administrateurs."),
 };
 
+// Une case du traceur, libellé et infobulle déjà traduits. La case montre ce
+// que le serveur annonce (ou ce qui vient d'être demandé), et un clic ne fait
+// que demander la bascule.
+void DrawTraceFamily(StaffToolsState& state, std::uint8_t bit, const char* label, const char* tip,
+                     const SkinArt& art) {
+  const std::uint8_t shown = state.trace_asked.value_or(state.trace_families);
+  bool on = (shown & bit) != 0;
+  if (SkinCheckBox(label, &on, art)) {
+    state.trace_asked = static_cast<std::uint8_t>(on ? shown | bit : shown & ~bit);
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltip(tip);
+  }
+}
+
+constexpr std::array<const char*, 3> kTraceHelp = {
+    core::TrText("Chaque variable ou quête qu'un script, une commande ou le serveur change chez "
+                 "vous s'écrit dans la conversation, avec sa valeur avant et après, et le PNJ "
+                 "qui l'a changée."),
+    core::TrText("Les lignes vont dans la case « Traceur du staff » des filtres du fil : un "
+                 "onglet qui ne coche qu'elle suit un script pas à pas."),
+    core::TrText("Le serveur garde ces cases d'une connexion à l'autre."),
+};
+
+// LE TRACEUR : les cases montrent ce que le serveur annonce, et un clic ne fait
+// que demander la bascule — même règle que les cases de la fiche du staff.
+void DrawStaffTrace(StaffToolsState& state, const SkinArt& art) {
+  ImGui::SeparatorText(core::Tr("Traceur de scripts"));
+  ImGui::SameLine();
+  SkinHelpMarker(core::Tr("Traceur de scripts"), kTraceHelp);
+  DrawTraceFamily(
+      state, kTraceFamilyQuests, core::Tr("Quêtes"),
+      core::Tr("setquest, completequest, erasequest, changequest : l'état avant et après."), art);
+  DrawTraceFamily(state, kTraceFamilyPermanent, core::Tr("Variables de perso et de compte"),
+                  core::Tr("var, #var et ##var : ce qui se garde d'une connexion à l'autre."), art);
+  DrawTraceFamily(state, kTraceFamilyTemporary, core::Tr("Variables temporaires (@)"),
+                  core::Tr("@var : très bavard, un script en pose des dizaines. Le serveur tait "
+                           "ce qui dépasse 200 changements par seconde."),
+                  art);
+  DrawTraceFamily(state, kTraceFamilyNpc, core::Tr("Variables de PNJ et d'instance"),
+                  core::Tr(".var du PNJ et 'var de l'instance, quand le script vous est attaché."),
+                  art);
+}
+
 void DrawGmOutfit(StaffToolsState& state, const SkinArt& art) {
   if (!state.admin) {
     return;
@@ -426,6 +470,7 @@ StaffToolsAction DrawStaffTools(StaffToolsState& state, const SkinArt& art, bool
   DrawSkyCourse(state.look, art);
   DrawSound(state, art);
   DrawPicking(state.look.picking, art);
+  DrawStaffTrace(state, art);
   DrawDebugConsole(state, art);
   ImGui::PopItemWidth();
 

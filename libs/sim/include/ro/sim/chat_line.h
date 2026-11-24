@@ -116,8 +116,13 @@ enum class ChatType : std::uint8_t {
   // à part, que les onglets laissent DÉCOCHÉE D'OFFICE. L'échec d'envoi n'y
   // va pas : il garde la case d'un message du serveur.
   kSkillUse = 27,
+  // LE TRACEUR DU STAFF : les variables et les quêtes qu'un script, une commande
+  // ou le serveur vient de changer chez un membre du staff, avant et après.
+  // ⚠ RÉSERVÉE AU STAFF : seul son client en reçoit, et le menu des filtres la
+  // cache aux autres.
+  kStaffTrace = 28,
 };
-inline constexpr std::size_t kChatTypeCount = 28;
+inline constexpr std::size_t kChatTypeCount = 29;
 
 // LE TYPE QU'UNE LIGNE PREND QUAND SON AUTEUR N'EN DIT PAS DAVANTAGE.
 //

@@ -4,6 +4,7 @@
 #include <limits>
 
 #include "ro/core/byte_reader.h"
+#include "ro/net/staff_trace.h"
 #include "ro/proto/map_packets.h"
 #include "ro/sim/world.h"
 
@@ -78,6 +79,9 @@ FrameOutcome ApplyPlayerSettingsFrame(const Frame& frame, sim::World& world) {
         break;
       case kSettingNoDelay:
         world.session().no_delay = setting.value != 0;
+        break;
+      case kSettingStaffTrace:
+        world.session().staff_trace = static_cast<std::uint8_t>(setting.value & kStaffTraceAll);
         break;
       case kSettingDiscordChat:
         world.session().discord_chat = setting.value != 0;

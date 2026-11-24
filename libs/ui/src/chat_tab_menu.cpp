@@ -37,12 +37,17 @@ void DrawFilterMenu(std::span<const ChatTypeToggle> types, bool diagnostic, cons
   // ⚠ LE COMPTE EST DANS LE LIBELLÉ : c'est l'information qu'on voulait
   // obtenir en ouvrant, dans neuf cas sur dix, sans avoir à dérouler.
   int accepted = 0;
+  int shown = 0;
   for (const ChatTypeToggle& type : types) {
+    if (type.hidden) {
+      continue;
+    }
     accepted += type.on ? 1 : 0;
+    ++shown;
   }
   std::array<char, 96> menu_label{};
   std::snprintf(menu_label.data(), menu_label.size(), core::Tr("Filtres du fil  (%d/%d)###filtres"),
-                accepted, static_cast<int>(types.size()));
+                accepted, shown);
   if (!ImGui::BeginMenu(menu_label.data())) {
     return;
   }
@@ -58,6 +63,9 @@ void DrawFilterMenu(std::span<const ChatTypeToggle> types, bool diagnostic, cons
   ImGui::Separator();
   for (int rank = 0; rank < static_cast<int>(types.size()); ++rank) {
     const ChatTypeToggle& type = types[static_cast<std::size_t>(rank)];
+    if (type.hidden) {
+      continue;
+    }
     ImGui::PushID(rank);
     bool on = type.on;
     if (SkinCheckBox("##type", &on, art)) {

@@ -45,6 +45,7 @@ inline constexpr std::array<const char*, ro::sim::kChatTypeCount> kChatTypeLabel
     ro::core::TrText("Annonces du serveur"),
     ro::core::TrText("Discord"),
     ro::core::TrText("Mes skills (visée et lancer)"),
+    ro::core::TrText("Traceur du staff"),
 };
 
 }  // namespace moonclient

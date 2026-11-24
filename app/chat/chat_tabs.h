@@ -77,10 +77,17 @@ inline constexpr ChatTypeMask kFedChatTypes =
     MaskOf(ro::sim::ChatType::kBattlefield) | MaskOf(ro::sim::ChatType::kDiscord) |
     MaskOf(ro::sim::ChatType::kQuestInfo) | MaskOf(ro::sim::ChatType::kRepaymentExp) |
     MaskOf(ro::sim::ChatType::kSkillUse) | MaskOf(ro::sim::ChatType::kSiegeInfo) |
-    MaskOf(ro::sim::ChatType::kEquipAttributes);
+    MaskOf(ro::sim::ChatType::kEquipAttributes) | MaskOf(ro::sim::ChatType::kStaffTrace);
 
 [[nodiscard]] constexpr bool IsFedChatType(ro::sim::ChatType type) {
   return (kFedChatTypes & MaskOf(type)) != 0;
+}
+
+// LES TYPES RÉSERVÉS AU STAFF : leur case ne se montre qu'à qui en a le droit.
+inline constexpr ChatTypeMask kStaffChatTypes = MaskOf(ro::sim::ChatType::kStaffTrace);
+
+[[nodiscard]] constexpr bool IsStaffChatType(ro::sim::ChatType type) {
+  return (kStaffChatTypes & MaskOf(type)) != 0;
 }
 
 // Le libellé MONTRÉ d'un type, traduit.

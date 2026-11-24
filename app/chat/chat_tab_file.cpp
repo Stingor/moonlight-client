@@ -91,6 +91,10 @@ constexpr const char* kFileHeader =
 // ⚠ « MES SKILLS (VISÉE ET LANCER) », VENUE APRÈS LUI, RESTE DÉCOCHÉE quand
 // elle manque : c'est aussi son état d'un onglet neuf — voir
 // `kDefaultChatTypes`.
+//
+// ⚠ LE TRACEUR DU STAFF, VENU ENSUITE, prend quand il manque la valeur de la
+// case « Public », celle des messages du serveur dont il est la suite : le
+// « Tout » d'un fichier d'avant le montre, un onglet « Guilde » non.
 [[nodiscard]] ChatTypeMask FilterOf(const YAML::Node& listed) {
   ChatTypeMask accepted = 0;
   if (!listed || !listed.IsSequence()) {
@@ -109,6 +113,10 @@ constexpr const char* kFileHeader =
   if (rank <= static_cast<std::size_t>(ro::sim::ChatType::kDiscord) &&
       (accepted & MaskOf(ro::sim::ChatType::kPublicChat)) != 0) {
     accepted |= MaskOf(ro::sim::ChatType::kDiscord);
+  }
+  if (rank <= static_cast<std::size_t>(ro::sim::ChatType::kStaffTrace) &&
+      (accepted & MaskOf(ro::sim::ChatType::kPublic)) != 0) {
+    accepted |= MaskOf(ro::sim::ChatType::kStaffTrace);
   }
   return accepted;
 }
