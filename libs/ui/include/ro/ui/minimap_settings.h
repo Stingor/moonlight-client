@@ -60,6 +60,9 @@ struct MinimapSettings {
   int map_percent = 100;
   // Filtrage LINÉAIRE de l'image de carte, qui est très agrandie.
   bool smooth = true;
+  // LA CARTE RENDUE VUE DU ZÉNITH plutôt que le bitmap de l'installation : voir
+  // `ro/render/map_preview.h`. Le bitmap revient quand l'aperçu manque.
+  bool rendered_map = true;
   // La demi-étendue de la flèche du joueur, en pixels, et sa teinte, une
   // couleur d'ImGui — blanc laisse l'art tel quel.
   int arrow_half_px = 9;

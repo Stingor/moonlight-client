@@ -126,6 +126,7 @@ add_library(ro_render STATIC
     src/map_effects.cpp
     src/map_emitter.cpp
     src/map_fog.cpp
+    src/map_preview.cpp
     src/map_scene.cpp
     src/map_scene_prepare.cpp
     src/map_smoke.cpp
@@ -657,6 +658,7 @@ add_library(ro_render_gl STATIC
     gl/point_light_shader.cpp
     gl/point_light_stage.cpp
     gl/point_shadow_pass.cpp
+    gl/map_preview_paint.cpp
     gl/offscreen_target.cpp
     gl/scene_post_process.cpp
     gl/screen_grab.cpp

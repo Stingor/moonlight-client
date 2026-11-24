@@ -80,6 +80,20 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
       windows_.staff_tools->look.picking, Rights().staff_tools, static_cast<float>(shell_.width()),
       settings_->options().pages().pick_precision->floor_shift());
 
+  // L'APERÇU DE LA MINIMAP, peint avant que l'image ne lie sa cible : la passe
+  // emprunte les renderers de la carte, et ne se refait qu'au changement.
+  if (const ro::ui::MinimapLayout& minimap = shell_.layouts().minimap();
+      minimap.shown && minimap.settings.rendered_map) {
+    const ro::sim::WalkMap* walk = PlannedMapOf(*stage_);
+    minimap_preview_.Refresh(stage_->name,
+                             {.terrain_uploads = terrain_.uploads(),
+                              .model_uploads = models_.uploads(),
+                              .cells_width = walk != nullptr ? walk->width() : 0,
+                              .cells_height = walk != nullptr ? walk->height() : 0},
+                             stage_->scene,
+                             {.terrain = &terrain_, .models = &models_, .water = &water_});
+  }
+
   // LE MONDE, DANS SA CIBLE À LUI quand la page « Graphics » en demande une —
   // MSAA, échelle de rendu, post-traitement, flou de rotation ; droit dans la fenêtre sinon.
   const GraphicsOptions& graphics = settings_->options().graphics();

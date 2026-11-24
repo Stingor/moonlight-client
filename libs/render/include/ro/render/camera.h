@@ -35,6 +35,15 @@ struct Camera {
   // Posée par le jeu, qui connaît le terrain : un œil plus bas y est remonté.
   float eye_floor_height = std::numeric_limits<float>::lowest();
 
+  // LA DEMI-HAUTEUR DU CADRE D'UNE PROJECTION ORTHOGONALE, en unités du monde ;
+  // zéro : la perspective de `fov_degrees`.
+  //
+  // ⚠ ORTHOGONALE, L'ÉLÉVATION VA JUSQU'AU ZÉNITH : le haut de l'image y est
+  // la direction de visée au sol, et non la verticale, qui s'y confondrait
+  // avec l'axe de visée. C'est la vue de l'aperçu de carte.
+  float orthographic_half_height = 0.0F;
+
+  [[nodiscard]] bool orthographic() const noexcept { return orthographic_half_height > 0.0F; }
   [[nodiscard]] glm::vec3 Position() const;
   [[nodiscard]] glm::mat4 ViewMatrix() const;
   [[nodiscard]] glm::mat4 ProjectionMatrix(float aspect_ratio) const;

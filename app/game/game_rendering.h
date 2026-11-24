@@ -17,6 +17,7 @@
 #include "ro/render/water_renderer.h"
 
 #include "world/actor_lights_view.h"
+#include "world/minimap_preview.h"
 
 namespace moonclient {
 
@@ -72,6 +73,9 @@ class GameRendering {
   ro::render::ModelRenderer ground_unit_models_;
   ro::render::SpriteRenderer sprites_;
   ro::render::EffectRenderer effect_renderer_;
+  // LA CARTE VUE DU ZÉNITH que montre la minimap, peinte avec les renderers
+  // ci-dessus.
+  MinimapPreview minimap_preview_;
 };
 
 }  // namespace moonclient

@@ -405,6 +405,7 @@ add_executable(ro_tests
     render/model_vignette_test.cpp
     render/tick_blend_test.cpp
     render/decor_vignette_test.cpp
+    render/map_preview_test.cpp
     render/decor_vignette_cache_test.cpp
     render/actor_palettes_test.cpp
     render/body_skin_test.cpp

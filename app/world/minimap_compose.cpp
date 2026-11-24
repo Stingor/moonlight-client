@@ -96,11 +96,16 @@ const ro::ui::MinimapView& MinimapComposer::Compose(const MinimapSources& from) 
     view_.player_cell_y = cell.y;
     view_.player_facing_deg = MinimapFacingDegrees(ro::sim::FacingAt(*player, from.now_ms));
   }
+  if (from.rendered_map.usable()) {
+    view_.map_image = from.rendered_map;
+  }
   if (from.image_at) {
-    std::string path(kMapFolder);
-    path += map_name_;
-    path += kBitmapExtension;
-    view_.map_image = from.image_at(path);
+    if (!view_.map_image.usable()) {
+      std::string path(kMapFolder);
+      path += map_name_;
+      path += kBitmapExtension;
+      view_.map_image = from.image_at(path);
+    }
     view_.arrow = from.image_at(kArrowPath);
     view_.memo_point = from.image_at(kMemoPointPath);
     view_.boss_icon = from.image_at(kBossPath);

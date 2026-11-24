@@ -26,6 +26,7 @@ constexpr const char* kZoomField = "zoom";
 constexpr const char* kBackdropField = "backdrop_opacity";
 constexpr const char* kMapField = "map_opacity";
 constexpr const char* kSmoothField = "smooth";
+constexpr const char* kRenderedMapField = "rendered_map";
 constexpr const char* kArrowHalfField = "arrow_px";
 constexpr const char* kArrowTintField = "arrow_tint";
 constexpr const char* kCoordsField = "coordinates";
@@ -74,6 +75,7 @@ void ReadMinimapLayout(const YAML::Node& node, ro::ui::MinimapLayout& into) {
   Read(node, kBackdropField, minimap.backdrop_percent);
   Read(node, kMapField, minimap.map_percent);
   Read(node, kSmoothField, minimap.smooth);
+  Read(node, kRenderedMapField, minimap.rendered_map);
   Read(node, kArrowHalfField, minimap.arrow_half_px);
   Read(node, kArrowTintField, minimap.arrow_tint);
   Read(node, kCoordsField, minimap.show_coords);
@@ -109,6 +111,7 @@ void WriteMinimapLayout(YAML::Emitter& out, const ro::ui::MinimapLayout& from) {
   out << YAML::Key << kBackdropField << YAML::Value << minimap.backdrop_percent;
   out << YAML::Key << kMapField << YAML::Value << minimap.map_percent;
   out << YAML::Key << kSmoothField << YAML::Value << minimap.smooth;
+  out << YAML::Key << kRenderedMapField << YAML::Value << minimap.rendered_map;
   out << YAML::Key << kArrowHalfField << YAML::Value << minimap.arrow_half_px;
   out << YAML::Key << kArrowTintField << YAML::Value << minimap.arrow_tint;
   out << YAML::Key << kCoordsField << YAML::Value << minimap.show_coords;

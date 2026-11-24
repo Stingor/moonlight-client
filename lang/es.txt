@@ -6240,6 +6240,12 @@ tr: Enlazar este objeto
 fr: Liseré de ma tuile
 tr: Borde de mi casilla
 
+fr: Carte rendue vue de dessus
+tr: Mapa renderizado visto desde arriba
+
+fr: Cochée, la minimap montre la carte elle-même — sol, décor et eau — rendue droit d'en haut à l'entrée sur la carte.\n\nDécochée, elle montre le bitmap dessiné de l'installation.
+tr: Marcada, el minimapa muestra el propio mapa — suelo, decorado y agua — renderizado justo desde arriba al entrar en el mapa.\n\nDesmarcada, muestra el bitmap dibujado de la instalación.
+
 fr: Lisser l'image
 tr: Suavizar la imagen
 

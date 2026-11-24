@@ -1368,6 +1368,7 @@ target_include_directories(moonclient_craft PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # À part pour que le fichier et les compositions s'essaient sans monter le jeu.
 add_library(moonclient_navigation STATIC
     world/minimap_compose.cpp
+    world/minimap_preview.cpp
     world/world_map_compose.cpp
     world/world_map_warp_agent.cpp
     world/world_map_routes.cpp

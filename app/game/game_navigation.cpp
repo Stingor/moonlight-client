@@ -358,6 +358,9 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
     sources.battle_mates_shown =
         settings_->options().pages().battleground->settings().minimap_mates;
     sources.battle_mate_color = BattleSideColor(world_.battlefield().own_side());
+    if (minimap_layout.settings.rendered_map) {
+      sources.rendered_map = minimap_preview_.image();
+    }
     sources.image_at = image_at;
     // L'HEURE DU SERVEUR, dans le fuseau que `moonclient.yml` lui donne.
     std::string server_clock;

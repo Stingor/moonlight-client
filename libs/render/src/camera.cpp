@@ -15,10 +15,14 @@ namespace {
 // retrouvent sur la limite du champ, où la moindre imprécision les fait sortir.
 constexpr float kFramingMargin = 1.05F;
 
+// L'élévation du zénith, que seule une caméra orthogonale atteint.
+constexpr float kZenithDegrees = 90.0F;
+
 }  // namespace
 
 glm::vec3 Camera::Position() const {
-  const float pitch = glm::radians(std::clamp(pitch_degrees, -kMaxPitchDegrees, kMaxPitchDegrees));
+  const float most_pitch = orthographic() ? kZenithDegrees : kMaxPitchDegrees;
+  const float pitch = glm::radians(std::clamp(pitch_degrees, -most_pitch, most_pitch));
   const float yaw = glm::radians(yaw_degrees);
 
   // Décomposition en deux temps : la distance projetée au sol, puis la hauteur.
@@ -30,10 +34,20 @@ glm::vec3 Camera::Position() const {
 }
 
 glm::mat4 Camera::ViewMatrix() const {
+  if (orthographic()) {
+    // Le haut de l'image : la direction de visée, rabattue au sol.
+    const float yaw = glm::radians(yaw_degrees);
+    return glm::lookAt(Position(), look_at, glm::vec3{-std::sin(yaw), 0.0F, -std::cos(yaw)});
+  }
   return glm::lookAt(Position(), look_at, glm::vec3{0.0F, 1.0F, 0.0F});
 }
 
 glm::mat4 Camera::ProjectionMatrix(float aspect_ratio) const {
+  if (orthographic()) {
+    const float half_width = orthographic_half_height * aspect_ratio;
+    return glm::ortho(-half_width, half_width, -orthographic_half_height, orthographic_half_height,
+                      z_near, z_far);
+  }
   return glm::perspective(glm::radians(fov_degrees), aspect_ratio, z_near, z_far);
 }
 

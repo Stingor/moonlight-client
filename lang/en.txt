@@ -6240,6 +6240,12 @@ tr: Link this item
 fr: Liseré de ma tuile
 tr: My tile's outline
 
+fr: Carte rendue vue de dessus
+tr: Map rendered from above
+
+fr: Cochée, la minimap montre la carte elle-même — sol, décor et eau — rendue droit d'en haut à l'entrée sur la carte.\n\nDécochée, elle montre le bitmap dessiné de l'installation.
+tr: Ticked, the minimap shows the map itself — ground, scenery and water — rendered straight from above when you enter the map.\n\nUnticked, it shows the drawn bitmap from the installation.
+
 fr: Lisser l'image
 tr: Smooth the image
 

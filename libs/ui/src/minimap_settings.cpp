@@ -68,6 +68,12 @@ bool DrawMinimapSettings(MinimapSettings& settings, const SkinArt& art) {
                            kBackdropLeastPercent, kMostPercent, art, "%d%%");
   changed |= SkinSliderInt(core::Tr("Opacité de la carte"), &settings.map_percent, kMapLeastPercent,
                            kMostPercent, art, "%d%%");
+  changed |= SkinCheckBox(core::Tr("Carte rendue vue de dessus"), &settings.rendered_map, art);
+  ImGui::SameLine();
+  SkinHelpMarker(
+      core::Tr("Cochée, la minimap montre la carte elle-même — sol, décor et eau — "
+               "rendue droit d'en haut à l'entrée sur la carte.\n\nDécochée, elle montre "
+               "le bitmap dessiné de l'installation."));
   changed |= SkinCheckBox(core::Tr("Lisser l'image"), &settings.smooth, art);
   ImGui::SameLine();
   SkinHelpMarker(

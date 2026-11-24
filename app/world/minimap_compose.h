@@ -54,6 +54,9 @@ struct MinimapSources {
   // réglage le veut, tous dans la couleur de notre camp.
   bool battle_mates_shown = false;
   ImU32 battle_mate_color = IM_COL32(255, 255, 255, 255);
+  // L'APERÇU RENDU DE LA CARTE (`MinimapPreview`), montré à la place du bitmap
+  // quand il est utilisable.
+  ro::ui::SkinImage rendered_map;
   MinimapImageAt image_at;
 };
 
