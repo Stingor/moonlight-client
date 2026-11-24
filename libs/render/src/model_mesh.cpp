@@ -1,8 +1,11 @@
 #include "ro/render/model_mesh.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <limits>
 #include <map>
+#include <ranges>
 #include <span>
 #include <string>
 #include <utility>
@@ -518,16 +521,73 @@ bool AddInstance(ModelInstances& instances, const glm::mat4& instance,
   return true;
 }
 
-bool IsInstanceOnMap(const glm::mat4& instance, std::int32_t gnd_width, std::int32_t gnd_height) {
-  // Le facteur ramène les unités monde en cellules GAT : dix unités par cube,
-  // deux cellules par cube, soit un cinquième.
-  constexpr float kWorldToCell = 0.2F;
-  constexpr float kCellsPerCube = 2.0F;
+bool IsInstanceOnMap(const glm::mat4& instance, const std::array<float, 3>& mesh_min,
+                     const std::array<float, 3>& mesh_max, std::int32_t gnd_width,
+                     std::int32_t gnd_height) {
+  // Côté d'un cube de terrain, en unités monde.
+  constexpr float kCubeSize = 10.0F;
+  // Le rectangle s'arrête une unité avant le bord haut, comme celui du client.
+  constexpr float kUpperEdgeInset = 1.0F;
+  // Retrait en Z que `ModelInstanceMatrix` ajoute à toute pose.
+  constexpr float kDepthBias = 10.0F;
+  // Sous cette longueur, l'axe d'une boîte est vertical et ne sépare rien vu
+  // de dessus.
+  constexpr float kVerticalAxisLength = 1.0e-6F;
+  constexpr std::size_t kBoxCorners = 8;
+  constexpr std::size_t kBoxAxes = 3;
 
-  const float x = instance[3][0] * kWorldToCell;
-  const float z = instance[3][2] * kWorldToCell;
-  return x >= 0.0F && x <= static_cast<float>(gnd_width) * kCellsPerCube && z >= 0.0F &&
-         z <= static_cast<float>(gnd_height) * kCellsPerCube;
+  // Le rectangle se lit dans le repère du .rsw — origine au centre de la
+  // carte, demi-largeur ENTIÈRE — puis passe dans le nôtre comme une pose :
+  // abscisse décalée de la demi-carte, profondeur retournée.
+  const std::int32_t half_width = gnd_width / 2;
+  const std::int32_t half_height = gnd_height / 2;
+  const float half_map_x = static_cast<float>(gnd_width) * kCubeSize / 2.0F;
+  const float half_map_z = static_cast<float>(gnd_height) * kCubeSize / 2.0F;
+  const float rsw_min_x = static_cast<float>(-half_width) * kCubeSize;
+  const float rsw_max_x = static_cast<float>(gnd_width - half_width) * kCubeSize - kUpperEdgeInset;
+  const float rsw_min_z = static_cast<float>(-half_height) * kCubeSize;
+  const float rsw_max_z =
+      static_cast<float>(gnd_height - half_height) * kCubeSize - kUpperEdgeInset;
+  const std::array<glm::vec2, 4> map_corners{
+      glm::vec2{half_map_x + rsw_min_x, kDepthBias + half_map_z - rsw_min_z},
+      glm::vec2{half_map_x + rsw_max_x, kDepthBias + half_map_z - rsw_min_z},
+      glm::vec2{half_map_x + rsw_min_x, kDepthBias + half_map_z - rsw_max_z},
+      glm::vec2{half_map_x + rsw_max_x, kDepthBias + half_map_z - rsw_max_z}};
+
+  // La boîte posée, vue de dessus : ses huit coins en (x, z).
+  std::array<glm::vec2, kBoxCorners> box_corners{};
+  for (std::size_t corner = 0; corner < kBoxCorners; ++corner) {
+    const glm::vec4 local{(corner & 1U) != 0 ? mesh_max[0] : mesh_min[0],
+                          (corner & 2U) != 0 ? mesh_max[1] : mesh_min[1],
+                          (corner & 4U) != 0 ? mesh_max[2] : mesh_min[2], 1.0F};
+    const glm::vec4 placed = instance * local;
+    box_corners[corner] = {placed.x, placed.z};
+  }
+
+  // Séparation par axes, en deux dimensions : la hauteur étant illimitée, la
+  // boîte touche le terrain si et seulement si son ombre portée d'en haut
+  // touche le rectangle. Les axes candidats sont les deux du rectangle et la
+  // perpendiculaire de chaque axe de la boîte vu de dessus.
+  std::array<glm::vec2, 2 + kBoxAxes> axes{glm::vec2{1.0F, 0.0F}, glm::vec2{0.0F, 1.0F}};
+  std::size_t axis_count = 2;
+  for (std::size_t box_axis = 0; box_axis < kBoxAxes; ++box_axis) {
+    const glm::vec3 direction{instance[static_cast<glm::length_t>(box_axis)]};
+    const glm::vec2 seen_from_above{direction.x, direction.z};
+    if (glm::length(seen_from_above) > kVerticalAxisLength) {
+      axes[axis_count++] = {-seen_from_above.y, seen_from_above.x};
+    }
+  }
+  const auto separated = [](std::span<const glm::vec2> left, std::span<const glm::vec2> right,
+                            const glm::vec2& axis) {
+    const auto [left_min, left_max] = std::ranges::minmax(
+        left | std::views::transform([&axis](const glm::vec2& p) { return glm::dot(p, axis); }));
+    const auto [right_min, right_max] = std::ranges::minmax(
+        right | std::views::transform([&axis](const glm::vec2& p) { return glm::dot(p, axis); }));
+    return left_max < right_min || right_max < left_min;
+  };
+  return std::ranges::none_of(std::span(axes).first(axis_count), [&](const glm::vec2& axis) {
+    return separated(box_corners, map_corners, axis);
+  });
 }
 
 glm::mat4 ModelInstanceMatrix(const formats::RswModel& placement, std::int32_t gnd_width,

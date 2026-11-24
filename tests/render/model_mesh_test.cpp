@@ -261,21 +261,50 @@ TEST_CASE("Placement : les instances hors carte sont écartées", "[render][mode
   // pas les écarter les laisse flotter dans le vide autour de la carte, ce que
   // seul un rendu révèle.
   ModelMesh mesh;
+  const auto on_map = [&mesh](const glm::mat4& instance) {
+    return ro::render::IsInstanceOnMap(instance, mesh.bounds_min, mesh.bounds_max, 100, 100);
+  };
 
   RswModel inside;
   inside.position = {0.0F, 0.0F, 0.0F};
-  const glm::mat4 centered = ModelInstanceMatrix(inside, 100, 100, mesh, 0x0104);
-  CHECK(ro::render::IsInstanceOnMap(centered, 100, 100));
+  CHECK(on_map(ModelInstanceMatrix(inside, 100, 100, mesh, 0x0104)));
 
   RswModel far_away;
   far_away.position = {100000.0F, 0.0F, 0.0F};
-  const glm::mat4 outside = ModelInstanceMatrix(far_away, 100, 100, mesh, 0x0104);
-  CHECK_FALSE(ro::render::IsInstanceOnMap(outside, 100, 100));
+  CHECK_FALSE(on_map(ModelInstanceMatrix(far_away, 100, 100, mesh, 0x0104)));
 
   RswModel behind;
   behind.position = {-100000.0F, 0.0F, 0.0F};
-  const glm::mat4 negative = ModelInstanceMatrix(behind, 100, 100, mesh, 0x0104);
-  CHECK_FALSE(ro::render::IsInstanceOnMap(negative, 100, 100));
+  CHECK_FALSE(on_map(ModelInstanceMatrix(behind, 100, 100, mesh, 0x0104)));
+}
+
+TEST_CASE("Placement : un objet tourné reste sur la carte quand son corps y est",
+          "[render][model]") {
+  // Le tronçon de tuyau 파이프2_04 de man_in01 : un prisme couché le long de Z,
+  // loin de l'origine de son fichier. Dressé par la pose (0, 270, 90) près du
+  // bord sud de la carte, il voit la translation de sa matrice — qui porte son
+  // recentrage tourné — tomber hors du terrain, alors que tout son corps est
+  // dessus. Le client le dessine.
+  constexpr std::int32_t kGndWidth = 200;
+  constexpr std::int32_t kGndHeight = 150;
+  ModelMesh pipe;
+  pipe.bounds_min = {-82.6F, -3.44F, 28.87F};
+  pipe.bounds_max = {-76.6F, 3.44F, 33.07F};
+
+  RswModel placement;
+  placement.position = {609.973F, -43.5F, 642.482F};
+  placement.rotation = {0.0F, 270.0F, 90.0F};
+  placement.scale = {1.5F, 1.5F, 2.0F};
+  const glm::mat4 instance = ModelInstanceMatrix(placement, kGndWidth, kGndHeight, pipe, 0x0104);
+  REQUIRE(instance[3][2] < 0.0F);
+  CHECK(ro::render::IsInstanceOnMap(instance, pipe.bounds_min, pipe.bounds_max, kGndWidth,
+                                    kGndHeight));
+
+  // La même pose poussée au-delà du bord : son corps entier en sort.
+  placement.position[2] = 900.0F;
+  CHECK_FALSE(ro::render::IsInstanceOnMap(
+      ModelInstanceMatrix(placement, kGndWidth, kGndHeight, pipe, 0x0104), pipe.bounds_min,
+      pipe.bounds_max, kGndWidth, kGndHeight));
 }
 
 TEST_CASE("Placement : une rotation autour de Y fait pivoter l'instance", "[render][model]") {

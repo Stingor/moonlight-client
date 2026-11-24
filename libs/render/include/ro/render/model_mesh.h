@@ -188,7 +188,16 @@ enum class FaceSide : std::uint8_t {
 // Les fichiers contiennent réellement des objets posés hors de la carte —
 // restes d'édition, decors coupés. Le client les ÉCARTE, et ne pas le faire les
 // laisse flotter dans le vide autour du terrain.
-[[nodiscard]] bool IsInstanceOnMap(const glm::mat4& instance, std::int32_t gnd_width,
+//
+// ⚠ C'EST LA BOÎTE DU MODÈLE POSÉE qui doit recouper le rectangle du terrain,
+// la hauteur n'entrant pas en compte. La translation de `instance` n'est pas
+// un point de l'objet : elle porte le recentrage du modèle, tourné avec lui.
+// Un tuyau couché puis dressé, posé à quelques unités du bord, y voit sa
+// translation sortir de la carte alors que tout son corps est dessus.
+//
+// `mesh_min` et `mesh_max` sont la boîte que `instance` reçoit.
+[[nodiscard]] bool IsInstanceOnMap(const glm::mat4& instance, const std::array<float, 3>& mesh_min,
+                                   const std::array<float, 3>& mesh_max, std::int32_t gnd_width,
                                    std::int32_t gnd_height);
 
 // Des poses d'un même modèle animé qui JOUENT de la même façon : parties

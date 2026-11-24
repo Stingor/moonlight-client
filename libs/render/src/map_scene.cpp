@@ -456,7 +456,8 @@ void PlaceSceneInstances(MapScene& scene) {
     }
     const glm::mat4 instance =
         PoseMatrix(scene, rank, placement, *centred_on, instances.rsm_version);
-    if (!IsInstanceOnMap(instance, scene.gnd.width(), scene.gnd.height())) {
+    if (!IsInstanceOnMap(instance, instances.mesh.bounds_min, instances.mesh.bounds_max,
+                         scene.gnd.width(), scene.gnd.height())) {
       ++scene.off_map_instances;
       continue;
     }
