@@ -10455,25 +10455,55 @@ quests:
   7182:
     title: Sapha's Visit
     summary: Meet the Sapha delegate upstairs
-    description: There are rumors that a Sapha from Manuk has come to visit the camp. Aello trusts me so he appointed me to speak to him. The delegate is in the room at the right on the second floor.
+    description: There are rumors that a Sapha from Manuk has come to visit the camp. <NAVI>Aello<INFO>mid_campin,93,114,2,101,0</INFO></NAVI> trusts me so he appointed me to speak to him. The delegate is in the room at the right on the second floor.
+    npc:
+      sprite: 4_MAN_JERUTOO
+      map: mid_campin
+      x: 168
+      y: 128
   7183:
     title: Invitation from Sapha
     summary: Meet Avalanche at Manuk
-    description: Get permission from Avalanche, the General Guard at Manuk, to pass through the tunnel between Manuk and the Sapha's capital city El Dicastes.
+    description: Get permission from <NAVI>Avalanche<INFO>man_in01,315,52,2,101,0</INFO></NAVI>, the General Guard at Manuk, to pass through the tunnel between Manuk and the Sapha's capital city El Dicastes.
+    npc:
+      sprite: 4_MAN_GALTUN
+      map: man_in01
+      x: 315
+      y: 52
   7184:
     title: To El Dicastes!
-    description: You have been approved from Avalanche to use the tunnel between Manuk and El Dicastes. I can finally go to the Capital of the Sapha! Find the Entrance Manager at the tunnel entrance in Manuk.
+    description: You have been approved from <NAVI>Avalanche<INFO>man_in01,315,52,2,101,0</INFO></NAVI> to use the tunnel between Manuk and El Dicastes. I can finally go to the Capital of the Sapha! Find the Entrance Manager at the tunnel entrance in Manuk.
+    npc:
+      sprite: 4_MAN_GALTUN
+      map: manuk
+      x: 321
+      y: 182
   7185:
     title: Inspector Doha
     summary: Meet Inspector Doha
-    description: Before leaving for the Capital, Captain Hibba Agip told me to meet Inspector Doha. I don't know what it is for, but have to meet this Doha person before heading to Manuk. Doha is in the room next to Vyhannus'.
+    description: Before leaving for the Capital, Captain <NAVI>Hibba Agip<INFO>mid_campin,90,121,2,101,0</INFO></NAVI> told me to meet Inspector <NAVI>Doha<INFO>mid_campin,168,170,2,101,0</INFO></NAVI>. I don't know what it is for, but have to meet this Doha person before heading to Manuk. Doha is in the room next to <NAVI>Vyhannus<INFO>mid_campin,168,128,2,101,0</INFO></NAVI>'.
+    npc:
+      sprite: 1_M_ORIENT01
+      map: mid_campin
+      x: 168
+      y: 170
   7186:
     title: Secret Order from Doha - Investigation
-    description: Doha says that he's seeking the suspect of the stolen report case. He secretly orders you to collect information while in El Dicastes, explaining the suspect's outfit. The suspect is a guy with animal ears.
+    description: <NAVI>Doha<INFO>mid_campin,168,170,2,101,0</INFO></NAVI> says that he's seeking the suspect of the stolen report case. He secretly orders you to collect information while in El Dicastes, explaining the suspect's outfit. The suspect is a guy with animal ears.
+    npc:
+      sprite: CLEAR_NPC
+      map: dic_in01
+      x: 44
+      y: 116
   7187:
     title: Secret Order from Doha - Shay
     summary: Talk with the Sapha in El Dicastes to gather information
     description: Shay is the manager of "Burman Flone", the Pub of El Dicastes. He suggested to obtain some information about "the guy with animal ears" from the Sapha who live in the capital.
+    npc:
+      sprite: 4_MAN_BENKUNI
+      map: dicastes01
+      x: 207
+      y: 210
   7188:
     title: Information Gathering - in the Plaza
     description: Cat ears? Not Cat Hand Merchants? I have no idea. By the way have you met Ahat already? He is really beautiful and noble.
@@ -10483,21 +10513,41 @@ quests:
   7190:
     title: Information Gathering - at the Guards
     description: Cat ears? You sure? Are you humans always like that? Why don't you just go to meet Ahat. He is a very strong Sapha. He may be a Jarute working through piles of documents but he must be hiding his power!!
+    npc:
+      sprite: 4_M_ACROSS
+      map: dic_in01
+      x: 245
+      y: 119
   7191:
     title: Shay's designation - BK
     summary: Meet BK at the outskirts of Kamidal Mountain outside of El Dicastes
-    description: In order to facilitate information gathering, Shay introduced BK from the Cat Hand Merchants. You need to tell BK that ^0000FF'Shay's special drink will be delivered.'^000000 if BK doesn't offer any help...
+    description: In order to facilitate information gathering, <NAVI>Shay<INFO>dic_in01,245,119,2,101,0</INFO></NAVI> introduced BK from the Cat Hand Merchants. You need to tell BK that ^0000FF'Shay's special drink will be delivered.'^000000 if BK doesn't offer any help...
+    npc:
+      sprite: 4_M_MERCAT2
+      map: dic_fild01
+      x: 231
+      y: 174
   7192:
     title: BK's Information
     summary: Discuss your findings with Shay at the Burman Flone
-    description: According to BK's information, the cat ears man is closely related to Ahat, the popular man in El Dicastes. But he says Ahat is not a Sapha and was found near the Crack. What's the relation?
+    description: According to <NAVI>BK<INFO>dic_fild01,231,174,2,101,0</INFO></NAVI>'s information, the cat ears man is closely related to Ahat, the popular man in El Dicastes. But he says Ahat is not a Sapha and was found near the Crack. What's the relation?
+    npc:
+      sprite: 4_M_ACROSS
+      map: dic_in01
+      x: 245
+      y: 119
   7193:
     title: Dimensional Gap Investigation
     summary: Investigate the dimensional gap area to the south
-    description: After talking to Shay, investigate the dimensional gap area to the south to find the truth. Find any clues that may be useful to the investigation.
+    description: After talking to <NAVI>Shay<INFO>dic_in01,245,119,2,101,0</INFO></NAVI>, investigate the dimensional gap area to the south to find the truth. Find any clues that may be useful to the investigation.
   7194:
     title: What's this bloodstain?
     description: I found blood clotted in the dirt near the crack. Does this have anything to do with Ahat?
+    npc:
+      sprite: 4_M_ACROSS
+      map: dic_in01
+      x: 245
+      y: 119
   7195:
     title: What's this skin piece?
     description: I found a frozen piece of skin from a living thing near the crack. Does this have anything to do with Ahat?
@@ -10508,9 +10558,19 @@ quests:
     title: Sapha Certifications?
     summary: Collect 3 Sapha Certification
     description: It's unnecessary to bring Sapha Certifications to have an audience with Ahat. Carry out some quests you can find throughout the capital and collect them.
+    npc:
+      sprite: 4_MAN_NITT
+      map: dic_in01
+      x: 42
+      y: 264
   7198:
     title: Audience with Ahat
-    description: You can have an audience with Ahat after paying 3 Sapha Certifications. You can meet Ahat after going up to the Administrative Office in Dicastes Diel.
+    description: You can have an audience with <NAVI>Ahat<INFO>dic_in01,300,280,2,101,0</INFO></NAVI> after paying 3 Sapha Certifications. You can meet Ahat after going up to the Administrative Office in Dicastes Diel.
+    npc:
+      sprite: 4_MAN_GALTUN1
+      map: dic_in01
+      x: 138
+      y: 225
   7199:
     title: Secret Order from Ahat
     description: Ahat ordered you to remove various traces around the crack. Collect 10 items each of Clotted Bloodstain, Frozen Piece of Skin, and Strange Magic Stones.
@@ -10529,6 +10589,11 @@ quests:
     title: Secret order from Doha - Final Report
     summary: Bring your final Report to Inspector Doha
     description: Talked with Jarute, Heslanta about several subjects. After talking with Heslanta bring your findings in a report to Doha at the Expedition camp.
+    npc:
+      sprite: 1_M_ORIENT01
+      map: mid_campin
+      x: 168
+      y: 170
   7204:
     title: Spring Bringing Flower
     summary: Give Bomi Spring as a gift
@@ -20043,10 +20108,20 @@ quests:
     title: Request from Frede
     summary: Talk with him again
     description: Come here to sit and rest, eat this too.
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11172:
     title: Request from Frede
     summary: Meet Friends of Frede, Brian, John, Tyler, Rose, Bain, and Lash
     description: All my friends must be in the cave since I saw them coming to replenish Bradium. Hope them to stay healthy. Would you visit them to check if they are fine?
+    npc:
+      sprite: 4_M_CATMAN2
+      map: dic_in01
+      x: 294
+      y: 276
   11173:
     title: Request from Frede
     summary: Meet Bouy and get refined Bradium
