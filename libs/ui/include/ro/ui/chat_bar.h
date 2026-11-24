@@ -10,10 +10,12 @@ namespace ro::ui {
 // n'est plus là ; ENTRÉE la déplie, et elle disparaît dès qu'on a fini.
 //
 // 🔴 CES RÈGLES VALENT QUE LA BARRE AIT LE CLAVIER OU NON, et c'est tout
-// l'enjeu. Une barre dépliée qui a perdu le focus — un clic ailleurs suffit —
-// deviendrait autrement un piège : ni sortie ni écriture sans aller cliquer
-// dedans à la souris. Les touches se traitent donc HORS du champ, dans la
-// fenêtre, et non dans le widget qui n'est actif que focalisé.
+// l'enjeu. Une barre dépliée peut perdre le focus sans quitter la fenêtre de
+// conversation — un clic dans le fil, sur un onglet — et deviendrait autrement
+// un piège : ni sortie ni écriture sans aller cliquer dedans à la souris. Les
+// touches se traitent donc HORS du champ, dans la fenêtre, et non dans le
+// widget qui n'est actif que focalisé. Quitter la fenêtre, lui, la replie :
+// voir `ChatBarFoldsOnLeave`.
 //
 // ⚠ POURQUOI PAS UN CHAMP QUI GARDE LE CLAVIER EN PERMANENCE, comme le fait le
 // client d'origine : ImGui l'interdit. Tant qu'un widget détient l'`ActiveId`,
@@ -91,6 +93,28 @@ enum class ChatBarEnter {
 [[nodiscard]] constexpr bool ChatBarTakesTyping(bool battle_mode, bool unfolded,
                                                 bool text_elsewhere) noexcept {
   return battle_mode && unfolded && !text_elsewhere;
+}
+
+// LE JOUEUR EST-IL PASSÉ AILLEURS, et la barre se replie-t-elle ?
+//
+// `went_elsewhere` dit qu'un clic est tombé hors de la fenêtre de conversation
+// et de ce qu'elle a ouvert — le sol, une autre fenêtre —, ou qu'un champ d'une
+// autre fenêtre tient le clavier. Dépliée dans ce cas, la barre confisquerait
+// chaque lettre au jeu, et le joueur perdrait ses raccourcis pour un champ
+// qu'il ne regarde plus.
+//
+// ⚠ PAS SI UNE DEMANDE DE CLAVIER ATTEND (`wants_focus`). Le Maj + clic qui
+// pose un lien part justement d'une autre fenêtre — l'inventaire — et le lien
+// déplie la barre dans la même image que le clic : la replier aussitôt le
+// ferait tomber dans un champ que rien ne montre.
+//
+// ⚠ ET LA SIMPLE PERTE DU FOCUS NE SUFFIT PAS : ouvrir la liste des
+// destinataires ou la palette d'emojis désactive le champ exactement comme un
+// clic dehors, et la barre se refermerait à l'instant où la liste s'ouvre.
+[[nodiscard]] constexpr bool ChatBarFoldsOnLeave(bool battle_mode, bool unfolded,
+                                                 bool focus_requested,
+                                                 bool went_elsewhere) noexcept {
+  return battle_mode && unfolded && !focus_requested && went_elsewhere;
 }
 
 }  // namespace ro::ui

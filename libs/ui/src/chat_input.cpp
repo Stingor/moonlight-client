@@ -665,11 +665,12 @@ std::optional<std::string> DrawChatInput(ChatInputState& state, const ChatLinePr
     DrawBudget(preview, field_at, field_height);
   }
 
-  // 🔴 LA PERTE DE FOCUS NE REPLIE RIEN. Deux sorties, toutes deux explicites :
-  // Entrée sur une phrase VIDE, et Échap. Ni la liste des destinataires, ni une
-  // languette, ni un clic dans le décor : ouvrir un menu désactive le champ
-  // exactement comme un clic dehors, et la barre se refermerait sous le doigt à
-  // l'instant où la liste s'ouvre.
+  // 🔴 LA PERTE DE FOCUS NE REPLIE RIEN ICI. Deux sorties au clavier : Entrée
+  // sur une phrase VIDE, et Échap. Ni la liste des destinataires, ni une
+  // languette : ouvrir un menu désactive le champ exactement comme un clic
+  // dehors, et la barre se refermerait sous le doigt à l'instant où la liste
+  // s'ouvre. Le clic hors de la fenêtre se juge en tête d'image, par la
+  // fenêtre : voir `ChatBarFoldsOnLeave`.
   //
   // 🔴 ET LA DÉCISION NE REGARDE QUE LA PHRASE, jamais la boîte d'où vient la
   // touche : c'est la règle du client d'origine, et c'est aussi la seule qui se

@@ -96,6 +96,35 @@ void DrawLentInputWord(ChatWindowAction* asked) {
   }
 }
 
+// CETTE FENÊTRE APPARTIENT-ELLE À LA CONVERSATION ? Ses enfants, et tout ce
+// qu'elle a ouvert pendant son propre dessin : les menus, la palette, et les
+// listes posées au-dessus de la saisie, qui sont des fenêtres à part.
+bool BelongsToChat(const ImGuiWindow* window, const ImGuiWindow* chat) {
+  for (const ImGuiWindow* step = window; step != nullptr; step = step->ParentWindowInBeginStack) {
+    if (step->RootWindow == chat) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// LE JOUEUR EST-IL PASSÉ AILLEURS ? Un clic hors de la conversation — sur le
+// sol, aucune fenêtre n'est survolée —, ou un champ d'une autre fenêtre qui
+// tient le clavier. Voir `ChatBarFoldsOnLeave`.
+bool WentElsewhereThan(const ImGuiWindow* chat) {
+  const ImGuiContext& context = *ImGui::GetCurrentContext();
+  if (chat == nullptr) {
+    return false;
+  }
+  for (int button = 0; button < ImGuiMouseButton_COUNT; ++button) {
+    if (ImGui::IsMouseClicked(button) && !BelongsToChat(context.HoveredWindow, chat)) {
+      return true;
+    }
+  }
+  return context.ActiveId != 0 && ImGui::GetIO().WantTextInput &&
+         !BelongsToChat(context.ActiveIdWindow, chat);
+}
+
 }  // namespace
 
 std::string ChatWindowId(std::uint32_t group) {
@@ -171,6 +200,12 @@ ChatWindowAction DrawChatWindow(ChatWindowState& state, const ChatAppearance& lo
     // soit plus.
     if (state.input.battle_mode != battle_mode) {
       state.input.battle_mode = battle_mode;
+      state.input.unfolded = false;
+    }
+    // ⚠ AVANT LES TOUCHES : une barre que le joueur vient de quitter ne doit
+    // plus confisquer la lettre qu'il tape dans la même image.
+    if (ChatBarFoldsOnLeave(battle_mode, state.input.unfolded, state.input.wants_focus,
+                            WentElsewhereThan(ImGui::FindWindowByName(state.name.Get())))) {
       state.input.unfolded = false;
     }
     ChatBarAnswer from_keys = PumpChatBarKeys(state.input);

@@ -10,6 +10,7 @@
 using ro::ui::ChatBarEnter;
 using ro::ui::ChatBarEnterDoes;
 using ro::ui::ChatBarFoldsOnEscape;
+using ro::ui::ChatBarFoldsOnLeave;
 using ro::ui::ChatBarShown;
 using ro::ui::ChatBarTakesTyping;
 
@@ -74,4 +75,21 @@ TEST_CASE("Barre : taper n'écrit dedans que dans l'état intermédiaire", "[ui]
       ChatBarTakesTyping(/*battle_mode=*/false, /*unfolded=*/false, /*text_elsewhere=*/false));
   CHECK_FALSE(
       ChatBarTakesTyping(/*battle_mode=*/false, /*unfolded=*/true, /*text_elsewhere=*/false));
+}
+
+TEST_CASE("Barre : passer ailleurs la replie, en battle mode seulement", "[ui][chatbox]") {
+  // Un clic au sol ou dans une autre fenêtre : la barre rend le clavier au jeu.
+  CHECK(ChatBarFoldsOnLeave(/*battle_mode=*/true, /*unfolded=*/true,
+                            /*focus_requested=*/false, /*went_elsewhere=*/true));
+  // Rester dans la conversation ne replie rien : la palette, la liste des
+  // destinataires et le fil désactivent le champ sans le quitter.
+  CHECK_FALSE(ChatBarFoldsOnLeave(/*battle_mode=*/true, /*unfolded=*/true,
+                                  /*focus_requested=*/false, /*went_elsewhere=*/false));
+  // 🔴 UNE DEMANDE DE CLAVIER L'EMPORTE : le Maj + clic qui pose un lien part
+  // de l'inventaire, et déplie la barre dans l'image même du clic.
+  CHECK_FALSE(ChatBarFoldsOnLeave(/*battle_mode=*/true, /*unfolded=*/true,
+                                  /*focus_requested=*/true, /*went_elsewhere=*/true));
+  // Hors battle mode la barre est permanente : il n'y a rien à replier.
+  CHECK_FALSE(ChatBarFoldsOnLeave(/*battle_mode=*/false, /*unfolded=*/true,
+                                  /*focus_requested=*/false, /*went_elsewhere=*/true));
 }
