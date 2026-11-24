@@ -14,6 +14,7 @@
 
 #include "chat/chat_monster_link.h"
 #include "chat/chat_mvp_link.h"
+#include "chat/chat_navi_place_link.h"
 #include "chat/chat_navi_search_link.h"
 #include "chat/chat_place_link.h"
 #include "chat/chat_recipe_link.h"
@@ -57,6 +58,9 @@ struct ChatLinkTarget {
   std::string sender;
   // RECHERCHE DE NAVIGATION : la balise relue, telle qu'elle a voyagé.
   NaviSearchLink navi_search;
+  // LIEU DES TEXTES DU JEU : le `<NAVI>` relu, et la balise telle qu'elle a
+  // voyagé.
+  NaviPlaceLink navi_place;
   // ADRESSE WEB : telle qu'elle était écrite dans la ligne.
   std::string url;
   // PSEUDO DISCORD : tel que le relai l'a écrit.

@@ -272,6 +272,10 @@ void Game::StageChat(std::uint32_t now_ms) {
                                   NaviSearchLinkRead::kRead) {
       navi = NaviSearchFactsOf(posed);
     }
+    if (NaviPlaceLink posed; pending_links_[rank].kind == ro::ui::ChatLinkKind::kNaviPlace &&
+                             ParseNaviPlaceLink(pending_links_[rank].wire, &posed, nullptr)) {
+      navi = NaviPlaceFactsOf(posed);
+    }
     input_links_.push_back(ro::ui::ChatInputLink{.label = pending_links_[rank].shown,
                                                  .kind = pending_links_[rank].kind,
                                                  .item_id = pending_links_[rank].item_id,

@@ -145,6 +145,10 @@ void DropSentLinks(std::string_view said, std::vector<PendingChatLink>* posed) {
       ParseNaviSearchLink(posed.wire, &read, nullptr) == NaviSearchLinkRead::kRead) {
     chip.navi = NaviSearchFactsOf(read);
   }
+  if (NaviPlaceLink read; posed.kind == ro::ui::ChatLinkKind::kNaviPlace &&
+                          ParseNaviPlaceLink(posed.wire, &read, nullptr)) {
+    chip.navi = NaviPlaceFactsOf(read);
+  }
   return chip;
 }
 

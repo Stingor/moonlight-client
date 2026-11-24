@@ -758,6 +758,7 @@ add_executable(ro_tests
     ui/chat_macros_test.cpp
     ui/chat_emote_names_test.cpp
     ui/chat_link_menu_test.cpp
+    ui/chat_navi_place_menu_test.cpp
     ui/chat_room_member_menu_test.cpp
     ui/chat_log_gestures_test.cpp
     ui/chat_log_layout_test.cpp
@@ -1230,6 +1231,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/chat_monster_link_test.cpp
         app/chat_mvp_link_test.cpp
         app/chat_navi_search_link_test.cpp
+        app/chat_navi_place_link_test.cpp
         app/chat_place_link_test.cpp
         app/copied_place_test.cpp
         app/chat_search_gestures_test.cpp

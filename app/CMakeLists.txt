@@ -289,6 +289,7 @@ add_library(moonclient_chatlinks STATIC
     chat/chat_monster_link.cpp
     chat/chat_mvp_link.cpp
     chat/chat_navi_search_link.cpp
+    chat/chat_navi_place_link.cpp
     chat/chat_place_link.cpp
     chat/copied_place.cpp
     chat/chat_recipe_link.cpp
@@ -2090,6 +2091,7 @@ add_executable(moonclient
     game/survivors_codex_views.cpp
     game/survivors_effect_views.cpp
     game/game_description.cpp
+    game/game_place_gestures.cpp
     game/game_draw.cpp
     game/game_forget_played.cpp
     game/game_sky.cpp

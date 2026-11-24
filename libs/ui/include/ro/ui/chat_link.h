@@ -101,6 +101,9 @@ enum class ChatLinkKind : std::uint8_t {
   kLayer,
   // UNE QUÊTE DU JOURNAL, une affiche recommandée ou l'une de ses étapes.
   kQuest,
+  // UN LIEU DES TEXTES DU JEU, le `<NAVI>` d'une description recopié dans la
+  // conversation : une case, une carte, un PNJ, un monstre, ou une recherche.
+  kNaviPlace,
 };
 
 // CE QUE LE MENU D'UN JOUEUR REFUSE D'AVANCE, et pourquoi : chaque raison, déjà
@@ -151,14 +154,20 @@ struct MvpLinkMenuFacts {
   bool sprite_class_only = false;
 };
 
-// CE QUE LE MENU D'UNE RECHERCHE DE NAVIGATION SAIT D'AVANCE, composé par `app`
-// qui seul lit la balise. Une valeur, et non un pointeur : deux champs.
+// CE QUE LE MENU D'UN LIEN DE NAVIGATION SAIT D'AVANCE, composé par `app` qui
+// seul lit la balise : une recherche (`kNaviSearch`) ou un lieu des textes du
+// jeu (`kNaviPlace`). Une valeur, et non un pointeur : quatre champs.
 struct NaviSearchMenuFacts {
   // La famille du terme : 0 carte, 1 PNJ, 2 monstre — les valeurs de la balise.
   std::uint8_t family = 0;
   // La recherche est bornée à une carte : « Y aller » et « Voir ce qu'il y a
-  // là-bas » ont un lieu.
+  // là-bas » ont un lieu. Un lieu en a toujours un, sauf une recherche.
   bool bounded = false;
+  // UN LIEU QUI VISE UN PNJ OU UN MONSTRE : la navigation s'ouvre sur sa fiche,
+  // et c'est son nom que l'on copie.
+  bool aims_sheet = false;
+  // UN LIEU QUI EST UNE RECHERCHE : il n'a pas de destination.
+  bool search = false;
 };
 
 // UN MORCEAU DE LIGNE QUI DÉSIGNE QUELQUE CHOSE.

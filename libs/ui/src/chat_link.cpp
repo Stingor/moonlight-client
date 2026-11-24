@@ -242,6 +242,48 @@ void NaviSearchEntries(ChatLinkAsk& asked, NaviSearchMenuFacts navi) {
   }
 }
 
+// Les entrées d'un LIEU DES TEXTES DU JEU.
+//
+// ⚠ LE CLIC GAUCHE FAIT CE QUE L'AUTEUR A ÉCRIT : guider, et ouvrir la
+// navigation si la balise le demande. « Y aller » guide seulement ; « Chercher
+// dans la navigation » ouvre la fenêtre sur ce que le lien vise — la fiche d'un
+// PNJ ou d'un monstre, la carte sinon.
+void NaviPlaceEntries(ChatLinkAsk& asked, NaviSearchMenuFacts navi, bool staff_warp) {
+  if (navi.search) {
+    if (ImGui::MenuItem(core::Tr("Chercher dans la navigation"))) {
+      asked.gesture = ChatLinkGesture::kDescribe;
+    }
+  } else {
+    if (ImGui::MenuItem(core::Tr("Y aller"))) {
+      asked.gesture = ChatLinkGesture::kGoThere;
+    }
+    if (ImGui::MenuItem(navi.aims_sheet ? core::Tr("Chercher dans la navigation")
+                                        : core::Tr("Ouvrir la navigation"))) {
+      asked.gesture = ChatLinkGesture::kOpenInNavigation;
+    }
+    if (ImGui::MenuItem(core::Tr("Voir ce qu'il y a là-bas"))) {
+      asked.gesture = ChatLinkGesture::kPlaceContents;
+    }
+  }
+  if (ImGui::MenuItem(navi.aims_sheet || navi.search ? core::Tr("Copier le nom")
+                                                     : core::Tr("Copier le nom de la carte"))) {
+    asked.gesture = ChatLinkGesture::kCopyCode;
+  }
+  if (staff_warp && !navi.search && ImGui::MenuItem(core::Tr("Téléporter à cet endroit"))) {
+    asked.gesture = ChatLinkGesture::kStaffWarp;
+  }
+  if (staff_warp) {
+    if (ImGui::MenuItem(core::Tr("Copier la balise <NAVI>"))) {
+      asked.gesture = ChatLinkGesture::kStaffNaviTag;
+    }
+    SkinTooltip(core::Tr("Le lien de ce lieu, à coller dans un texte du jeu : il y guide."));
+  }
+  ImGui::Separator();
+  if (ImGui::MenuItem(core::Tr("Lien dans le chat"))) {
+    asked.gesture = ChatLinkGesture::kRepost;
+  }
+}
+
 // UNE ENTRÉE QUI PEUT ÊTRE REFUSÉE D'AVANCE : grisée, avec sa raison au survol.
 void OfferedEntry(ChatLinkAsk& asked, const char* label, const char* refusal,
                   ChatLinkGesture gesture) {
@@ -510,6 +552,9 @@ ChatLinkAsk DrawChatLinkMenu(const char* popup_id, ChatLinkKind kind, std::uint3
       break;
     case ChatLinkKind::kNaviSearch:
       NaviSearchEntries(asked, navi);
+      break;
+    case ChatLinkKind::kNaviPlace:
+      NaviPlaceEntries(asked, navi, staff_warp);
       break;
     case ChatLinkKind::kUrl:
       UrlEntries(asked, url);

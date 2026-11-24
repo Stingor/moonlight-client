@@ -523,3 +523,33 @@ TEST_CASE("Pose d'un lien : le plafond se compte dépôt compris, et rien ne dé
   CHECK_FALSE(moonclient::PlaceChatLinkLabel("<Knife>", full, &none));
   CHECK(full.pending_insert.size() == ro::ui::kChatInputSize - 4);
 }
+
+TEST_CASE("Lien du fil : le <NAVI> d'une description devient un lieu, à côté d'un <NAVIL>",
+          "[app][lien][navi]") {
+  const std::string raw =
+      "Stingor : <NAVI>Defaria<INFO>mid_camp,256,272,2,101,0</INFO></NAVI> puis "
+      "<NAVIL>prontera0000</NAVIL>";
+  DecoratedChatLine out;
+  REQUIRE(DecorateChatLine(raw, SmallTable(), SmallWords(), &out));
+  // SANS TABLE DE NOMS, la carte se montre par son nom interne.
+  CHECK(out.text == "Stingor : [PNJ: Defaria (mid_camp)] puis [prontera]");
+  REQUIRE(out.links.size() == 2);
+  CHECK(out.links[0].kind == ro::ui::ChatLinkKind::kNaviPlace);
+  CHECK(out.links[0].navi.aims_sheet);
+  CHECK(out.text.substr(out.links[0].offset, out.links[0].length) == "[PNJ: Defaria (mid_camp)]");
+  CHECK(out.links[1].kind == ro::ui::ChatLinkKind::kPlace);
+  REQUIRE(out.carried.size() == 2);
+  CHECK(out.carried[0].navi_place.text == "Defaria");
+  CHECK(out.carried[0].navi_place.place.target == ro::ui::RichPlaceTarget::kNpc);
+  CHECK(out.carried[0].navi_place.wire ==
+        "<NAVI>Defaria<INFO>mid_camp,256,272,2,101,0</INFO></NAVI>");
+}
+
+TEST_CASE("Lien du fil : un <NAVI> illisible reste du texte", "[app][lien][navi]") {
+  DecoratedChatLine out;
+  REQUIRE(DecorateChatLine("a <NAVI>Bob</NAVI> <MOBL>1002:0:Poring</MOBL>", SmallTable(),
+                           SmallWords(), &out));
+  CHECK(out.text == "a <NAVI>Bob</NAVI> <[Mob] Poring>");
+  REQUIRE(out.links.size() == 1);
+  CHECK(out.links[0].kind == ro::ui::ChatLinkKind::kMonster);
+}

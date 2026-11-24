@@ -336,6 +336,30 @@ static_assert(kQuestLinkOpen.front() == kChatTagLead);
   return after;
 }
 
+// UN LIEU DES TEXTES DU JEU. Même contrat de retour.
+[[nodiscard]] std::size_t PlaceNaviPlaceTag(std::string_view tail,
+                                            const ro::vfs::MapDisplayNames* maps,
+                                            DecoratedChatLine* out) {
+  NaviPlaceLink link;
+  std::size_t after = 0;
+  if (!ParseNaviPlaceLink(tail, &link, &after)) {
+    // ⚠ L'OUVRANTE SEULE RESTE DU TEXTE, et la lecture reprend juste après
+    // elle : une charge illisible ne mène nulle part.
+    out->text.append(tail.substr(0, after));
+    return after;
+  }
+  const std::string label = NaviPlaceLinkLabel(link, maps);
+  const auto offset = static_cast<std::uint32_t>(out->text.size());
+  out->text.append(label);
+  out->links.push_back(ro::ui::ChatLinkSpan{.offset = offset,
+                                            .length = static_cast<std::uint32_t>(label.size()),
+                                            .kind = ro::ui::ChatLinkKind::kNaviPlace,
+                                            .navi = NaviPlaceFactsOf(link)});
+  out->carried.push_back(
+      ChatLinkTarget{.kind = ro::ui::ChatLinkKind::kNaviPlace, .navi_place = std::move(link)});
+  return after;
+}
+
 // UNE BALISE DE RÉGLAGE. Même contrat de retour.
 //
 // 🔴 LE REFUS SE DÉCIDE ICI, JAMAIS AU CLIC : une clé inconnue, ou une
@@ -456,6 +480,7 @@ bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
        FindPlaceLink(raw, 0) == std::string_view::npos &&
        FindMvpLink(raw, 0) == std::string_view::npos &&
        FindNaviSearchLink(raw, 0) == std::string_view::npos &&
+       FindNaviPlaceLink(raw, 0) == std::string_view::npos &&
        FindSettingLink(raw, 0) == std::string_view::npos &&
        FindQuestLink(raw, 0) == std::string_view::npos &&
        FindOutfitLink(raw, 0) == std::string_view::npos &&
@@ -478,12 +503,14 @@ bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
     const std::size_t place_at = FindPlaceLink(raw, at);
     const std::size_t mvp_at = FindMvpLink(raw, at);
     const std::size_t search_at = FindNaviSearchLink(raw, at);
+    const std::size_t navi_at = FindNaviPlaceLink(raw, at);
     const std::size_t setting_at = FindSettingLink(raw, at);
     const std::size_t outfit_at = FindOutfitLink(raw, at);
     const std::size_t layer_at = FindLayerLink(raw, at);
     const std::size_t quest_at = FindQuestLink(raw, at);
-    const std::size_t tag = std::min({item_at, style_at, monster_at, recipe_at, place_at, mvp_at,
-                                      search_at, setting_at, outfit_at, layer_at, quest_at});
+    const std::size_t tag =
+        std::min({item_at, style_at, monster_at, recipe_at, place_at, mvp_at, search_at, navi_at,
+                  setting_at, outfit_at, layer_at, quest_at});
     if (tag == std::string_view::npos) {
       out->text.append(raw.substr(at));
       break;
@@ -502,6 +529,8 @@ bool DecorateChatLine(std::string_view raw, const ro::vfs::ItemTable& items,
       after = PlaceMvpTag(raw.substr(tag), mvp_clock, out);
     } else if (tag == search_at) {
       after = PlaceNaviSearchTag(raw.substr(tag), maps, out);
+    } else if (tag == navi_at) {
+      after = PlaceNaviPlaceTag(raw.substr(tag), maps, out);
     } else if (tag == setting_at) {
       after = PlaceSettingTag(raw.substr(tag), settings, out);
     } else if (tag == outfit_at) {
