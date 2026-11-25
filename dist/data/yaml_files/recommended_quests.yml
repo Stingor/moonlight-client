@@ -344,15 +344,25 @@ recommended:
           title: Doha's Secret Orders
           episode: "13.3"
           hint:
-            fr: Avant de partir pour El Dicastes, le soldat du camp vous envoie chez l'inspecteur Doha.
-            en: Before you leave for El Dicastes, the camp soldier sends you to Inspector Doha.
-            es: Antes de partir hacia El Dicastes, el soldado del campamento te envía al inspector Doha.
+            fr: |-
+              Avant de partir pour El Dicastes, le soldat du camp vous envoie chez l'inspecteur Doha.
+              Une fois son rapport rendu, marchez jusqu'en mid_camp 216, 246 : l'homme en noir vous y attend.
+            en: |-
+              Before you leave for El Dicastes, the camp soldier sends you to Inspector Doha.
+              Once his report is handed in, walk to mid_camp 216, 246: the man in black is waiting there.
+            es: |-
+              Antes de partir hacia El Dicastes, el soldado del campamento te envía al inspector Doha.
+              Una vez entregado su informe, camina hasta mid_camp 216, 246: el hombre de negro te espera allí.
           npc: { sprite: "852", map: mid_campin, x: 111, y: 120 }
           quests: [7185, 7186, 7187, 7188, 7189, 7190, 7191, 7192, 7193, 7194, 7197, 7198, 7199,
                    7202, 7203]
+          # Doha achève 7203 à 23 ; l'étape finit à 24, quand le joueur marche sur
+          # la case de l'homme en noir, sans quête au journal. 14.1, 14.3 et le
+          # Warp Agent demandent 24. 7203 ne tranche que si le serveur tait la
+          # variable.
           finished_by: [7203]
           variable: ep13_3_secret
-          done_at: 23
+          done_at: 24
           after_started: [sapha]
         frede:
           title: Frede's Request
