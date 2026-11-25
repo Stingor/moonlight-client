@@ -58,7 +58,8 @@ recommended:
     # Le parcours, relevé sur les scripts du serveur (moon/rathena/quests/,
     # moon/instances/) : `variable` et `done_at` sont ceux que les scripts posent
     # en fin d'étape ; `after`, `after_started` et `base_level`, ce qu'ils
-    # vérifient avant de la donner.
+    # vérifient avant de la donner ; `side`, une histoire annexe que le jeu ne
+    # demande pas pour continuer (et que l'Episode Clear Ticket ne fait pas passer).
     chain:
       title:
         fr: Le parcours du Nouveau Monde
@@ -104,6 +105,7 @@ recommended:
           finished_by: [2157]
           variable: ep13_animal
           done_at: 100
+          side: true
           after: [onward]
         tripartite:
           title: Tripatriate Union's Feud
@@ -133,6 +135,7 @@ recommended:
           finished_by: [7036]
           variable: mao_morocc2
           done_at: 100
+          side: true
           after: [onward]
         report:
           title: Report from the New World
@@ -159,6 +162,7 @@ recommended:
           quests: [2158, 2159]
           finished_by: [2158]
           base_level: 70
+          side: true
           after: [onward]
       lines:
       - key: departure

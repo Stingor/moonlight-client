@@ -25150,6 +25150,15 @@ tr: And one more step available.
 fr: Et %zu autres étapes possibles.
 tr: And %zu more steps available.
 
+fr: annexe
+tr: side story
+
+fr: Histoire annexe : le jeu ne la demande pas pour continuer, et elle ne compte pas dans l'avancée.
+tr: Side story: the game does not require it to go on, and it does not count towards progress.
+
+fr: Histoire annexe à faire
+tr: Side story to do
+
 fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre ; Maj+clic pour la lier dans le chat.
 tr: Click a step to expand it; hover it to see what it requires and what it unlocks; Shift+click to link it in chat.
 

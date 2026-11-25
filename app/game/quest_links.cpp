@@ -140,12 +140,12 @@ std::string QuestStage::ReaderStanding(const QuestLinkTarget& target) const {
   const std::vector<QuestStepStatus> status =
       QuestChainStatus(chain, ChainFacts(active, finished, marks));
   // UNE AFFICHE ENTIÈRE : combien de ses étapes sont faites, sans celles
-  // qu'elle emprunte.
+  // qu'elle emprunte ni ses annexes.
   if (target.step == nullptr) {
     std::size_t done = 0;
     std::size_t total = 0;
     for (std::size_t rank = 0; rank < status.size(); ++rank) {
-      if (chain.steps[rank].home_entry_id == 0) {
+      if (chain.steps[rank].home_entry_id == 0 && !chain.steps[rank].side) {
         ++total;
         if (status[rank].state == QuestStepState::kDone) {
           ++done;

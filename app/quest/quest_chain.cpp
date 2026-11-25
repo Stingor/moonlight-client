@@ -168,12 +168,16 @@ void CollectQuestChainVariables(const QuestChain& chain, std::vector<std::string
   }
 }
 
-std::vector<std::size_t> QuestChainSuggestions(std::span<const QuestStepStatus> status) {
+std::vector<std::size_t> QuestChainSuggestions(const QuestChain& chain,
+                                               std::span<const QuestStepStatus> status) {
   std::vector<std::size_t> suggested;
-  for (const QuestStepState wanted : {QuestStepState::kInProgress, QuestStepState::kOpen}) {
-    for (std::size_t rank = 0; rank < status.size(); ++rank) {
-      if (status[rank].state == wanted) {
-        suggested.push_back(rank);
+  const std::size_t count = std::min(chain.steps.size(), status.size());
+  for (const bool side : {false, true}) {
+    for (const QuestStepState wanted : {QuestStepState::kInProgress, QuestStepState::kOpen}) {
+      for (std::size_t rank = 0; rank < count; ++rank) {
+        if (chain.steps[rank].side == side && status[rank].state == wanted) {
+          suggested.push_back(rank);
+        }
       }
     }
   }

@@ -231,6 +231,9 @@ struct QuestChainStepView {
   // Le niveau de base qu'elle demande, zéro : aucun ; et s'il manque.
   int base_level = 0;
   bool level_short = false;
+  // Une annexe : le jeu ne la demande pas pour continuer, et elle ne compte dans
+  // aucune avancée.
+  bool side = false;
   // La quête qu'elle a au journal : le lien l'y ouvre. Zéro : aucune.
   std::uint32_t journal_quest_id = 0;
   // L'affiche qui la porte, quand ce parcours l'emprunte : elle n'est sur
@@ -246,7 +249,7 @@ struct QuestChainLineView {
   std::span<const std::span<const std::size_t>> stops;
   // Les étapes d'AUTRES lignes que son premier arrêt demande : d'où elle part.
   std::span<const std::size_t> departs_from;
-  // Combien de ses étapes sont achevées, sur combien.
+  // Combien de ses étapes sont achevées, sur combien, annexes exclues.
   std::size_t done = 0;
   std::size_t total = 0;
 };
@@ -259,7 +262,8 @@ struct QuestChainView {
   std::span<const std::size_t> line_of_step;
   // Les étapes à proposer, la meilleure d'abord : en cours, puis ouvertes.
   std::span<const std::size_t> suggestions;
-  // Ses étapes achevées, sur combien ; les étapes empruntées n'y comptent pas.
+  // Ses étapes achevées, sur combien ; ni les étapes empruntées ni les annexes
+  // n'y comptent.
   std::size_t done = 0;
   std::size_t total = 0;
 };
@@ -267,10 +271,11 @@ struct QuestChainView {
 // L'AVANCÉE D'UN PARCOURS, telle que la liste des affiches la montre, sans le
 // reste de sa vue.
 struct QuestChainTally {
-  // Ses étapes achevées, sur combien ; les étapes empruntées n'y comptent pas.
+  // Ses étapes achevées, sur combien ; ni les étapes empruntées ni les annexes
+  // n'y comptent.
   std::size_t done = 0;
   std::size_t total = 0;
-  // Une de ses étapes est en cours.
+  // Une de ses étapes qui comptent est en cours.
   bool started = false;
 };
 

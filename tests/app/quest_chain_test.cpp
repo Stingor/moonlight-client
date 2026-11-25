@@ -216,7 +216,7 @@ TEST_CASE("parcours : on propose d'abord ce qui est en cours, puis ce qui est di
   const std::vector<std::uint32_t> active = {30};
   const auto status = QuestChainStatus(
       chain, QuestChainFacts{.active_quests = active, .finished_quests = finished});
-  const std::vector<std::size_t> suggested = QuestChainSuggestions(status);
+  const std::vector<std::size_t> suggested = QuestChainSuggestions(chain, status);
   REQUIRE(suggested.size() == 3);
   CHECK(suggested[0] == 2);
   CHECK(suggested[1] == 1);
@@ -249,6 +249,35 @@ TEST_CASE("parcours : une étape empruntée juge ce qui l'attend sans compter da
   REQUIRE(open.lines.size() == 1);
   REQUIRE(open.lines[0].departs_from.size() == 1);
   CHECK(open.lines[0].departs_from[0] == 1);
+}
+
+TEST_CASE("parcours : une annexe ne compte pas dans l'avancée et se propose en dernier",
+          "[quest_chain]") {
+  QuestChain chain = SampleChain();
+  // b, ouverte, devient une annexe ; a reste à faire.
+  chain.steps[2].side = true;
+  chain.lines = {moonclient::QuestChainLine{.title = "Suite", .stops = {{1, 2}, {3}}},
+                 moonclient::QuestChainLine{.title = "Annexes", .stops = {{2}}}};
+  const std::vector<std::uint32_t> finished = {11};
+  const QuestChainFacts facts{.finished_quests = finished};
+  moonclient::QuestChainBuffers buffers;
+  const ro::ui::QuestChainView& view = moonclient::ComposeQuestChain(chain, facts, buffers);
+  // Six étapes, une annexe : cinq comptent, dont le départ achevé.
+  CHECK(view.total == 5);
+  CHECK(view.done == 1);
+  CHECK(view.steps[2].side);
+  CHECK(moonclient::TallyQuestChain(chain, facts).total == 5);
+  REQUIRE(view.lines.size() == 2);
+  CHECK(view.lines[0].total == 2);
+  CHECK(view.lines[1].total == 0);
+  // a et high, disponibles, avant l'annexe b, pourtant plus haut dans le fichier.
+  REQUIRE(view.suggestions.size() == 3);
+  CHECK(view.suggestions[0] == 1);
+  CHECK(view.suggestions[1] == 5);
+  CHECK(view.suggestions[2] == 2);
+  // ACHEVÉE, une annexe ne s'ajoute pas à l'avancée.
+  const std::vector<std::uint32_t> with_b = {11, 30};
+  CHECK(moonclient::TallyQuestChain(chain, QuestChainFacts{.finished_quests = with_b}).done == 1);
 }
 
 TEST_CASE("parcours : l'avancée seule compte comme la vue, et dit une étape en cours",

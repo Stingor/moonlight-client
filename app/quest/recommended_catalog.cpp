@@ -95,6 +95,7 @@ QuestChain ReadChain(const YAML::Node& node, std::string_view language,
     step.after_started = ReadKeys(step_node["after_started"]);
     step.needs = step_node["needs"].as<std::size_t>(0);
     step.base_level = step_node["base_level"].as<int>(0);
+    step.side = step_node["side"].as<bool>(false);
     chain.steps.push_back(std::move(step));
   }
   for (const YAML::Node& line_node : node["lines"]) {

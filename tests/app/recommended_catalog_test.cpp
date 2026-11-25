@@ -122,6 +122,7 @@ recommended:
           after_started: [start]
           needs: 1
           base_level: 70
+          side: true
       lines:
       - key: main
         title: { fr: "Ligne", en: "Line" }
@@ -169,6 +170,8 @@ TEST_CASE("un parcours se lit avec ses étapes et ses lignes", "[recommended_cat
   CHECK(chain.steps[1].after_started == std::vector<std::string>{"start"});
   CHECK(chain.steps[1].needs == 1);
   CHECK(chain.steps[1].base_level == 70);
+  CHECK(chain.steps[1].side);
+  CHECK_FALSE(chain.steps[0].side);
   // Sans `done_at`, une variable posée à 1 suffit.
   CHECK(chain.steps[1].done_at == 1);
   CHECK(chain.steps[0].started_at == 5);

@@ -56,6 +56,9 @@ struct QuestChainStep {
   std::vector<std::string> after_started;
   // Le niveau de base qu'elle demande ; zéro : aucun.
   int base_level = 0;
+  // UNE ÉTAPE ANNEXE : le jeu ne la demande pas pour continuer l'histoire. Elle
+  // ne compte pas dans l'avancée, et ne se propose qu'après les autres.
+  bool side = false;
   // L'AFFICHE QUI LA PORTE, quand ce parcours l'emprunte à une autre parce
   // qu'une de ses étapes l'attend ; zéro : elle est de ce parcours. Une étape
   // empruntée n'est sur aucune ligne et ne compte ni dans l'avancée ni dans les
@@ -145,8 +148,9 @@ struct QuestStepStatus {
 void CollectQuestChainVariables(const QuestChain& chain, std::vector<std::string>& into);
 
 // LES ÉTAPES À PROPOSER, la meilleure d'abord : celles en cours, puis celles
-// qu'on peut commencer, chaque groupe dans l'ordre du fichier.
+// qu'on peut commencer, chaque groupe dans l'ordre du fichier ; les annexes
+// après toutes les autres, dans le même ordre.
 [[nodiscard]] std::vector<std::size_t> QuestChainSuggestions(
-    std::span<const QuestStepStatus> status);
+    const QuestChain& chain, std::span<const QuestStepStatus> status);
 
 }  // namespace moonclient

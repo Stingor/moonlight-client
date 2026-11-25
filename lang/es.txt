@@ -25150,6 +25150,15 @@ tr: Y otra etapa disponible.
 fr: Et %zu autres étapes possibles.
 tr: Y %zu etapas más disponibles.
 
+fr: annexe
+tr: secundaria
+
+fr: Histoire annexe : le jeu ne la demande pas pour continuer, et elle ne compte pas dans l'avancée.
+tr: Historia secundaria: el juego no la pide para continuar, y no cuenta en el progreso.
+
+fr: Histoire annexe à faire
+tr: Historia secundaria por hacer
+
 fr: Cliquez sur une étape pour la déplier ; survolez-la pour voir ce qu'elle demande et ce qu'elle ouvre ; Maj+clic pour la lier dans le chat.
 tr: Haz clic en una etapa para desplegarla; pasa el ratón por encima para ver qué pide y qué desbloquea; Mayús+clic para enlazarla en el chat.
 

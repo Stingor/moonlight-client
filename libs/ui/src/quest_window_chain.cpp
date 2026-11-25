@@ -250,10 +250,11 @@ void DrawProgress(const QuestChainView& chain) {
 // avec son PNJ et de quoi la déplier.
 void DrawSuggestion(QuestWindowState& state, const QuestChainView& chain, bool staff_tools,
                     const SkinArt& skin, QuestWindowAction& action) {
+  // LES ANNEXES qui restent n'empêchent pas un parcours d'être achevé.
+  if (chain.total > 0 && chain.done == chain.total) {
+    ColoredParagraph(ToneInk(SkinTone::kGood), core::Tr("Parcours achevé : bravo !"));
+  }
   if (chain.suggestions.empty()) {
-    if (chain.total > 0 && chain.done == chain.total) {
-      ColoredParagraph(ToneInk(SkinTone::kGood), core::Tr("Parcours achevé : bravo !"));
-    }
     return;
   }
   const QuestChainStepView& step = chain.steps[chain.suggestions.front()];
@@ -265,7 +266,8 @@ void DrawSuggestion(QuestWindowState& state, const QuestChainView& chain, bool s
   ImGui::Dummy(ImVec2(0.0F, Px(kCardPadding)));
   ColoredParagraph(PaperInk(kSuggestInk), step.look == QuestStepLook::kInProgress
                                               ? core::Tr("Continuer")
-                                              : core::Tr("À faire maintenant"));
+                                          : step.side ? core::Tr("Histoire annexe à faire")
+                                                      : core::Tr("À faire maintenant"));
   BoldText(step.title, PaperInk(kDetailTitleText), 0.0F);
   if (!step.episode.empty()) {
     ImGui::SameLine();
@@ -398,6 +400,10 @@ void DrawStepCard(QuestWindowState& state, std::uint32_t entry_id, const QuestCh
   if (!step.proof.empty()) {
     ColoredParagraph(FaintInk(), step.proof);
   }
+  if (step.side) {
+    ColoredParagraph(FaintInk(), core::Tr("Histoire annexe : le jeu ne la demande pas pour "
+                                          "continuer, et elle ne compte pas dans l'avancée."));
+  }
   DrawNpc(step.npc, staff_tools, skin, action);
   bool buttons = false;
   if (step.journal_quest_id != 0) {
@@ -522,8 +528,10 @@ void DrawStation(QuestWindowState& state, std::uint32_t entry_id, const QuestCha
   const float label_width = paint.TextWidth(words.label, size);
   paint.Text(art_width - label_width, text_top, words.label, size, words.ink);
   const std::vector<std::size_t> connections = ConnectionsOf(chain, rank, first_stop);
+  const std::string_view side_label = step.side ? core::Tr("annexe") : std::string_view();
   const float episode_width =
-      step.episode.empty() ? 0.0F : PillWidth(paint, step.episode, kPillTextSize) + kRowPieceGap;
+      (step.episode.empty() ? 0.0F : PillWidth(paint, step.episode, kPillTextSize) + kRowPieceGap) +
+      (side_label.empty() ? 0.0F : PillWidth(paint, side_label, kPillTextSize) + kRowPieceGap);
   const float connections_width =
       static_cast<float>(connections.size()) * (2.0F * kConnectionRadius + kConnectionGap);
   const float title_room = art_width - label_width - kRowPieceGap - kGutter - episode_width -
@@ -534,13 +542,15 @@ void DrawStation(QuestWindowState& state, std::uint32_t entry_id, const QuestCha
                                                               : PaperInk(kRowTitleText);
   paint.Text(kGutter, text_top, title, size, title_ink);
   float x = kGutter + paint.TextWidth(title, size) + kRowPieceGap;
-  if (!step.episode.empty()) {
-    const float pill_top =
-        text_top + std::trunc((paint.TextHeight(size) - PillHeight(paint, kPillTextSize)) * 0.5F);
-    const ImU32 fill = PaperColor(kEpisodeFill);
-    x += PaintPill(paint, x, pill_top, step.episode, kPillTextSize, fill,
-                   ReadableOn(FaintInk(), fill)) +
-         kRowPieceGap;
+  const float pill_top =
+      text_top + std::trunc((paint.TextHeight(size) - PillHeight(paint, kPillTextSize)) * 0.5F);
+  const ImU32 pill_fill = PaperColor(kEpisodeFill);
+  for (const std::string_view pill : {step.episode, side_label}) {
+    if (!pill.empty()) {
+      x += PaintPill(paint, x, pill_top, pill, kPillTextSize, pill_fill,
+                     ReadableOn(FaintInk(), pill_fill)) +
+           kRowPieceGap;
+    }
   }
   std::string connection_names;
   for (const std::size_t before : connections) {
@@ -589,7 +599,12 @@ void DrawLine(QuestWindowState& state, std::uint32_t entry_id, const QuestChainV
   ImGui::SameLine(0.0F, 0.0F);
   BoldText(line.title, PaperInk(kDetailTitleText), 0.0F);
   std::array<char, kLineBytes> count{};
-  std::snprintf(count.data(), count.size(), "%zu / %zu", line.done, line.total);
+  // UNE LIGNE QUE D'ANNEXES n'a pas d'avancée : elle le dit.
+  if (line.total == 0) {
+    std::snprintf(count.data(), count.size(), "%s", core::Tr("annexe"));
+  } else {
+    std::snprintf(count.data(), count.size(), "%zu / %zu", line.done, line.total);
+  }
   const float count_width = ImGui::CalcTextSize(count.data()).x;
   // À DROITE DU VOLET, sans jamais mordre sur un nom de ligne long.
   ImGui::SameLine();

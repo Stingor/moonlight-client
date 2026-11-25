@@ -67,13 +67,18 @@ namespace {
   return ranks;
 }
 
-// LE COMPTE D'UN PARCOURS : ses étapes, hors celles qu'il emprunte à d'autres
-// affiches.
+// Ce qui compte dans une avancée : ni une étape empruntée à une autre affiche,
+// ni une annexe.
+[[nodiscard]] bool Counted(const QuestChainStep& step) {
+  return step.home_entry_id == 0 && !step.side;
+}
+
+// LE COMPTE D'UN PARCOURS : ses étapes qui comptent.
 [[nodiscard]] ro::ui::QuestChainTally TallyOf(const QuestChain& chain,
                                               std::span<const QuestStepStatus> status) {
   ro::ui::QuestChainTally tally;
   for (std::size_t rank = 0; rank < chain.steps.size() && rank < status.size(); ++rank) {
-    if (chain.steps[rank].home_entry_id != 0) {
+    if (!Counted(chain.steps[rank])) {
       continue;
     }
     ++tally.total;
@@ -143,6 +148,7 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
         .started_done = known.started_done,
         .base_level = step.base_level,
         .level_short = known.level_short,
+        .side = step.side,
         .home_entry_id = step.home_entry_id};
     if (step.npc.has_value()) {
       row.npc = ro::ui::QuestNpcView{
@@ -171,6 +177,9 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
     for (const std::vector<std::size_t>& stop : line.stops) {
       stops.emplace_back(stop);
       for (const std::size_t rank : stop) {
+        if (rank < count && chain.steps[rank].side) {
+          continue;
+        }
         ++line_total;
         if (rank < count && status[rank].state == QuestStepState::kDone) {
           ++line_done;
@@ -199,7 +208,7 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
                                                     .total = line_total});
   }
 
-  into.suggestions = QuestChainSuggestions(status);
+  into.suggestions = QuestChainSuggestions(chain, status);
   std::erase_if(into.suggestions,
                 [&](std::size_t rank) { return chain.steps[rank].home_entry_id != 0; });
   into.view = ro::ui::QuestChainView{.title = chain.title,
