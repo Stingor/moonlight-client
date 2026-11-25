@@ -153,6 +153,8 @@ struct HatchOptions {
   const BossRule* boss = nullptr;           // un boss : sa marche propre
   bool elite = false;                       // majorations de EliteRule
   std::uint8_t drift_heading = kNoHeading;  // un essaim ou un raid file à ce cap
+  // Les PV au moins, avant les majorations qui suivent la croissance.
+  std::int32_t hp_floor = 0;
 };
 // survivors_spawner.cpp. La majoration des PV du boss final : la plus forte des
 // classes de l'équipe, héros tombés compris. Ni l'ordre des héros, ni celui qui
@@ -177,6 +179,12 @@ void TrackBoss(SurvivorsField& field, std::uint32_t serial, std::size_t rule_ind
 // survivors_bosses.cpp. Vrai si `serial` est un boss suivi dont la règle est
 // le boss final.
 [[nodiscard]] bool IsFinalBoss(const SurvivorsField& field, std::uint32_t serial);
+// survivors_bosses.cpp. LA DEAD BRANCH RAMASSÉE : l'un des mini-boss qu'elle
+// peut invoquer (un Below du flux du déroulé) naît à `summon_cells` cases au
+// cap du héros, sur la case praticable la plus proche, sans escorte, aux PV au
+// moins du dernier mini-boss paru, suivi et annoncé comme un boss. Rend son
+// numéro ; rien sans mini-boss à invoquer ni case à portée.
+std::optional<std::uint32_t> SummonBranchBoss(SurvivorsField& field);
 // survivors_spawner.cpp. Le point du périmètre du cadre à l'abscisse
 // curviligne `along`, poussé vers l'extérieur de `outward`. Le périmètre se
 // parcourt dans le sens horaire vu du ciel : le côté nord d'ouest en est, l'est

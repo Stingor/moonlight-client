@@ -493,11 +493,12 @@ constexpr std::array<CardRule, kArcherCardCount> kArcherCards{{
 
 // Les cartes du Magicien qui n'ouvrent rien chez lui, puis les siennes, qu'il
 // prête à ses coéquipiers.
-constexpr std::array<std::uint16_t, 16> kArcherCardPool{
+constexpr std::array<std::uint16_t, 17> kArcherCardPool{
     kArcherSkeletonCardId, kPupaCardId,     kYoyoCardId,        kPoringCardId,
     kHunterFlyCardId,      kThiefBugCardId, kGolemCardId,       kMasteringCardId,
     kRockerCardId,         kPhreeoniCardId, kWillowCardId,      kBaphometCardId,
-    kSmokieCardId,         kMantisCardId,   kOrcSkeletonCardId, kNightmareCardId};
+    kSmokieCardId,         kMantisCardId,   kOrcSkeletonCardId, kNightmareCardId,
+    kGoldenThiefBugCardId};
 constexpr std::array<std::uint16_t, kArcherCardCount> kArcherLentCards{
     kArcherSkeletonCardId, kHunterFlyCardId, kPhreeoniCardId,
     kWillowCardId,         kRockerCardId,    kYoyoCardId};

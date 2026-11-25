@@ -43,25 +43,26 @@ namespace {
 // ⚠ LE RÉCAPITULATIF DE LA PARTIE EN OR COURTE, dans l'ordre de première
 // apparition : les mêmes valeurs sous MSVC et sous g++-14, comme son bilan.
 inline constexpr std::array<SurvivorsCount, 11> kGoldenKillsByFoe{{
-    {.id = 1063, .value = 67},   // Lunatic
-    {.id = 1007, .value = 99},   // Fabre
-    {.id = 1002, .value = 121},  // Poring
-    {.id = 1113, .value = 73},   // Drops
-    {.id = 1011, .value = 43},   // Chonchon
-    {.id = 1008, .value = 25},   // Pupa
-    {.id = 1010, .value = 32},   // Willow
-    {.id = 1052, .value = 11},   // Rocker
-    {.id = 1009, .value = 9},    // Condor
-    {.id = 1167, .value = 15},   // Savage Babe
-    {.id = 1004, .value = 1},    // Hornet
+    {.id = 1063, .value = 73},  // Lunatic
+    {.id = 1002, .value = 79},  // Poring
+    {.id = 1007, .value = 93},  // Fabre
+    {.id = 1113, .value = 79},  // Drops
+    {.id = 1011, .value = 38},  // Chonchon
+    {.id = 1010, .value = 18},  // Willow
+    {.id = 1004, .value = 5},   // Hornet
+    {.id = 1167, .value = 8},   // Savage Babe
+    {.id = 1009, .value = 5},   // Condor
+    {.id = 1052, .value = 2},   // Rocker
+    {.id = 1051, .value = 1},   // Thief Bug
 }};
-inline constexpr std::array<SurvivorsCount, 6> kGoldenDamageBySkill{{
-    {.id = 19, .value = 5596},     // Fire Bolt
-    {.id = 60001, .value = 1108},  // le coup de baguette
-    {.id = 11, .value = 5701},     // Napalm Beat
-    {.id = 15, .value = 894},      // Frost Diver
-    {.id = 14, .value = 2946},     // Cold Bolt
-    {.id = 21, .value = 2906},     // Thunderstorm
+inline constexpr std::array<SurvivorsCount, 7> kGoldenDamageBySkill{{
+    {.id = 19, .value = 5531},     // Fire Bolt
+    {.id = 60001, .value = 1717},  // le coup de baguette
+    {.id = 14, .value = 3885},     // Cold Bolt
+    {.id = 18, .value = 202},      // Fire Wall
+    {.id = 17, .value = 1489},     // Fire Ball
+    {.id = 15, .value = 974},      // Frost Diver
+    {.id = 21, .value = 669},      // Thunderstorm
 }};
 
 }  // namespace

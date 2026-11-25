@@ -87,14 +87,14 @@ TEST_CASE("Or long survivors : le robot joue la partie entière, bilan épinglé
         }) == kGoldenBotCards);
 
   // LES TROPHÉES DE LA PARTIE : cinq minutes, une évolution, mille monstres,
-  // le niveau 40, une carte et Water Ball au niveau maximum (Déluge) ; ni la
-  // victoire, ni mille gels : le robot tombe au niveau 44.
+  // une carte et Crimson Rock ; ni la victoire, ni le niveau 40 : le robot
+  // tombe au niveau 28.
   ro::sim::MinigameRecord record;
   CHECK(ro::sim::RecordSurvivors(record, play->run()) ==
         std::vector<MinigameTrophy>{
             MinigameTrophy::kSurvivorsFiveMinutes, MinigameTrophy::kSurvivorsFirstEvolution,
-            MinigameTrophy::kSurvivorsKills1000, MinigameTrophy::kSurvivorsLevel40,
-            MinigameTrophy::kSurvivorsFirstCard, MinigameTrophy::kSurvivorsWaterBall});
+            MinigameTrophy::kSurvivorsKills1000, MinigameTrophy::kSurvivorsFirstCard,
+            MinigameTrophy::kSurvivorsCrimsonRock});
 
   // Le journal du robot se rejoue au même bilan : le robot ne contourne pas
   // le journal.

@@ -303,32 +303,57 @@ constexpr std::array<WaveRule, 18> kLabWaves{{
 // Deux fois, les cuves les plus proches du héros cèdent (EventKind::kTanks) :
 // des chercheurs, puis des gardiens, en sortent dans une flaque d'acide.
 
-constexpr std::array<EventRule, 7> kLabEvents{{
-    {.at_ms = 90000, .kind = EventKind::kSwarm, .foe_id = kAnophelesId, .count = 24},
-    {.at_ms = 150000,
-     .kind = EventKind::kRing,
-     .foe_id = kHoldenId,
-     .count = 20,
-     .radius_units = Cells(6)},
-    {.at_ms = 270000, .kind = EventKind::kRaid, .foe_id = kMetalingId, .count = 24},
-    {.at_ms = 390000,
-     .kind = EventKind::kTanks,
-     .foe_id = kEgnigemCeniaId,
-     .count = 4,
-     .radius_units = Cells(40),
-     .piece_id = kLabTankPieceId},
-    {.at_ms = 510000, .kind = EventKind::kRaid, .foe_id = kRemoverId, .count = 18},
-    {.at_ms = 630000,
-     .kind = EventKind::kTanks,
-     .foe_id = kSeyrenWindsorId,
-     .count = 6,
-     .radius_units = Cells(40),
-     .piece_id = kLabTankPieceId},
-    {.at_ms = 810000,
-     .kind = EventKind::kRing,
-     .foe_id = kEremesGuileId,
-     .count = 16,
-     .radius_units = Cells(8)},
+// L'après-midi : quatre de six ; le crépuscule : deux de quatre ; la nuit :
+// un de trois. Une cuve qui a cédé ne cède plus : deux ruptures tirées dans une
+// même partie prennent chacune les cuves intactes les plus proches.
+using enum EventKind;
+// Les `count` cuves les plus proches du héros, à quarante cases au plus.
+[[nodiscard]] constexpr EventRule Tanks(std::uint16_t foe_id, std::uint8_t count) noexcept {
+  return EventRule{.kind = kTanks,
+                   .foe_id = foe_id,
+                   .count = count,
+                   .radius_units = Cells(40),
+                   .piece_id = kLabTankPieceId};
+}
+constexpr std::array<EventRule, 1> kAnophelesCloud{{Part(kSwarm, kAnophelesId, 24)}};
+constexpr std::array<EventRule, 1> kHoldenRing{{Part(kRing, kHoldenId, 20, Cells(6))}};
+constexpr std::array<EventRule, 1> kCaramelPincer{{Part(kPincer, kCaramelId, 24)}};
+constexpr std::array<EventRule, 1> kMetalingRaid{{Part(kRaid, kMetalingId, 24)}};
+constexpr std::array<EventRule, 1> kStemWormSwarm{{Part(kSwarm, kStemWormId, 20)}};
+constexpr std::array<EventRule, 1> kResearcherTanks{{Tanks(kEgnigemCeniaId, 4)}};
+constexpr std::array<EventDraw, 6> kAfternoon{{
+    {.from_ms = 60000, .to_ms = 120000, .parts = kAnophelesCloud},
+    {.from_ms = 90000, .to_ms = 180000, .parts = kHoldenRing},
+    {.from_ms = 120000, .to_ms = 240000, .parts = kCaramelPincer},
+    {.from_ms = 210000, .to_ms = 300000, .parts = kMetalingRaid},
+    {.from_ms = 240000, .to_ms = 360000, .parts = kStemWormSwarm},
+    {.from_ms = 330000, .to_ms = 400000, .parts = kResearcherTanks},
+}};
+constexpr std::array<EventRule, 1> kRemoverRaid{{Part(kRaid, kRemoverId, 18)}};
+constexpr std::array<EventRule, 1> kGuardianTanks{{Tanks(kSeyrenWindsorId, 6)}};
+constexpr std::array<EventRule, 1> kKavachPincer{{Part(kPincer, kKavachIcarusId, 24)}};
+constexpr std::array<EventRule, 2> kErrendeRound{{
+    Part(kRing, kErrendeEbeceeId, 12, Cells(10)),
+    Part(kRing, kErrendeEbeceeId, 12, Cells(7), kRoundTighteningMs),
+}};
+constexpr std::array<EventDraw, 4> kDusk{{
+    {.from_ms = 460000, .to_ms = 540000, .parts = kRemoverRaid},
+    {.from_ms = 570000, .to_ms = 640000, .parts = kGuardianTanks},
+    {.from_ms = 460000, .to_ms = 630000, .parts = kKavachPincer},
+    {.from_ms = 480000, .to_ms = 600000, .parts = kErrendeRound},
+}};
+constexpr std::array<EventRule, 1> kEremesRing{{Part(kRing, kEremesGuileId, 16, Cells(8))}};
+constexpr std::array<EventRule, 1> kLaurellTanks{{Tanks(kLaurellWeinderId, 6)}};
+constexpr std::array<EventRule, 1> kWickebinePincer{{Part(kPincer, kWickebineTresId, 20)}};
+constexpr std::array<EventDraw, 3> kNight{{
+    {.from_ms = 750000, .to_ms = 830000, .parts = kEremesRing},
+    {.from_ms = 700000, .to_ms = 810000, .parts = kLaurellTanks},
+    {.from_ms = 720000, .to_ms = 840000, .parts = kWickebinePincer},
+}};
+constexpr std::array<EventActRule, kScheduleActCount> kLabActs{{
+    {.pool = kAfternoon, .picks = 4},
+    {.pool = kDusk, .picks = 2},
+    {.pool = kNight, .picks = 1},
 }};
 
 // ── Les boss ───────────────────────────────────────────────────────────────
@@ -479,56 +504,55 @@ constexpr std::array<BossMoveRule, 6> kHighWizardMoves{{
 
 constexpr std::uint8_t kMargarethaEscort = 4;
 
-// Un mini-boss toutes les deux minutes de 3:00 à 11:00, puis le MVP à 15:00.
-constexpr std::size_t kLabMiniBossCount = 5;
-constexpr std::array<BossRule, kLabMiniBossCount> kLabMiniBosses{{
-    {.at_ms = 3 * kMinuteMs, .foe_id = kGeminiId, .walk_ms_per_cell = 200, .moves = kGeminiMoves},
-    {.at_ms = 5 * kMinuteMs,
-     .foe_id = kEgnigemCeniaMvpId,
-     .walk_ms_per_cell = 120,
-     .moves = kEgnigemMoves},
-    {.at_ms = 7 * kMinuteMs,
-     .foe_id = kWhitesmithHowardId,
-     .walk_ms_per_cell = 150,
-     .moves = kHowardMoves},
-    {.at_ms = 9 * kMinuteMs,
-     .foe_id = kHighPriestMargarethaId,
-     .walk_ms_per_cell = 150,
-     .escort_foe_id = kErrendeEbeceeId,
-     .escort_count = kMargarethaEscort,
-     .moves = kMargarethaMoves},
-    {.at_ms = 11 * kMinuteMs,
-     .foe_id = kAssassinCrossEremesId,
-     .walk_ms_per_cell = 110,
-     .moves = kEremesMoves},
+constexpr BossRule kGemini{.foe_id = kGeminiId, .walk_ms_per_cell = 200, .moves = kGeminiMoves};
+constexpr BossRule kEgnigem{
+    .foe_id = kEgnigemCeniaMvpId, .walk_ms_per_cell = 120, .moves = kEgnigemMoves};
+constexpr BossRule kHoward{
+    .foe_id = kWhitesmithHowardId, .walk_ms_per_cell = 150, .moves = kHowardMoves};
+constexpr BossRule kMargaretha{.foe_id = kHighPriestMargarethaId,
+                               .walk_ms_per_cell = 150,
+                               .escort_foe_id = kErrendeEbeceeId,
+                               .escort_count = kMargarethaEscort,
+                               .moves = kMargarethaMoves};
+constexpr BossRule kEremes{
+    .foe_id = kAssassinCrossEremesId, .walk_ms_per_cell = 110, .moves = kEremesMoves};
+
+// Un mini-boss toutes les deux minutes de 3:00 à 11:00, tiré parmi les
+// candidats de son créneau (le premier est celui qui y paraissait seul), puis
+// le MVP à 15:00.
+constexpr std::array<BossRule, 2> kAt3{{At(kGemini, 3 * kMinuteMs), At(kEgnigem, 3 * kMinuteMs)}};
+constexpr std::array<BossRule, 3> kAt5{
+    {At(kEgnigem, 5 * kMinuteMs), At(kHoward, 5 * kMinuteMs), At(kGemini, 5 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt7{{At(kHoward, 7 * kMinuteMs), At(kEgnigem, 7 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt9{
+    {At(kMargaretha, 9 * kMinuteMs), At(kHoward, 9 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt11{
+    {At(kEremes, 11 * kMinuteMs), At(kMargaretha, 11 * kMinuteMs)}};
+constexpr std::array<BossSlotRule, 5> kLabSlots{{
+    {.candidates = kAt3},
+    {.candidates = kAt5},
+    {.candidates = kAt7},
+    {.candidates = kAt9},
+    {.candidates = kAt11},
 }};
 
-// Les boss d'une partie : les cinq mini-boss, puis le MVP final tiré.
-[[nodiscard]] constexpr std::array<BossRule, kLabMiniBossCount + 1> WithFinal(
-    const BossRule& final_boss) noexcept {
-  std::array<BossRule, kLabMiniBossCount + 1> bosses{};
-  for (std::size_t index = 0; index < kLabMiniBossCount; ++index) {
-    bosses[index] = kLabMiniBosses[index];
-  }
-  bosses[kLabMiniBossCount] = final_boss;
-  return bosses;
-}
-
-constexpr std::array<BossRule, kLabMiniBossCount + 1> kLordKnightBosses =
-    WithFinal({.at_ms = 15 * kMinuteMs,
-               .foe_id = kLordKnightSeyrenId,
-               .final = true,
-               .walk_ms_per_cell = 100,
-               .moves = kLordKnightMoves});
-constexpr std::array<BossRule, kLabMiniBossCount + 1> kHighWizardBosses =
-    WithFinal({.at_ms = 15 * kMinuteMs,
-               .foe_id = kHighWizardKathryneId,
-               .final = true,
-               .walk_ms_per_cell = 150,
-               .moves = kHighWizardMoves});
+constexpr std::array<BossRule, 1> kLordKnightBosses{{
+    {.at_ms = 15 * kMinuteMs,
+     .foe_id = kLordKnightSeyrenId,
+     .final = true,
+     .walk_ms_per_cell = 100,
+     .moves = kLordKnightMoves},
+}};
+constexpr std::array<BossRule, 1> kHighWizardBosses{{
+    {.at_ms = 15 * kMinuteMs,
+     .foe_id = kHighWizardKathryneId,
+     .final = true,
+     .walk_ms_per_cell = 150,
+     .moves = kHighWizardMoves},
+}};
 
 // LE TIRAGE DU MVP : comme au troisième étage du labo, la partie joue l'un
-// de ces jeux de boss, que sa graine choisit.
+// de ces boss finals, que sa graine choisit.
 constexpr std::array<std::span<const BossRule>, 2> kLabBossDraws{{
     kLordKnightBosses,
     kHighWizardBosses,
@@ -539,9 +563,11 @@ constexpr std::array<std::span<const BossRule>, 2> kLabBossDraws{{
 std::span<const FoeRule> LabFoes() { return kLabFoes; }
 
 ArenaContent LabContent() {
-  return ArenaContent{.waves = kLabWaves, .bosses = kLordKnightBosses, .events = kLabEvents};
+  return ArenaContent{.waves = kLabWaves, .bosses = kLordKnightBosses, .events = {}};
 }
 
 std::span<const std::span<const BossRule>> LabBossDraws() { return kLabBossDraws; }
+
+ArenaDraws LabDraws() { return ArenaDraws{.event_acts = kLabActs, .boss_slots = kLabSlots}; }
 
 }  // namespace ro::sim::survivors

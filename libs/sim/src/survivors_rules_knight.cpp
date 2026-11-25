@@ -467,11 +467,11 @@ constexpr std::array<CardRule, kKnightCardCount> kKnightCards{{
 
 // Les cartes sont les passifs du Magicien, sauf la marche : le Peco Peco
 // tient la place de Chonchon.
-constexpr std::array<std::uint16_t, 16> kKnightCardPool{
-    kHornetCardId,  kPupaCardId,      kPecoPecoCardId,     kPoringCardId,
-    kSporeCardId,   kThiefBugCardId,  kGolemCardId,        kMasteringCardId,
-    kEclipseCardId, kDragonFlyCardId, kVagabondWolfCardId, kBaphometCardId,
-    kSmokieCardId,  kMantisCardId,    kOrcSkeletonCardId,  kNightmareCardId};
+constexpr std::array<std::uint16_t, 17> kKnightCardPool{
+    kHornetCardId,       kPupaCardId,          kPecoPecoCardId,  kPoringCardId,  kSporeCardId,
+    kThiefBugCardId,     kGolemCardId,         kMasteringCardId, kEclipseCardId, kDragonFlyCardId,
+    kVagabondWolfCardId, kBaphometCardId,      kSmokieCardId,    kMantisCardId,  kOrcSkeletonCardId,
+    kNightmareCardId,    kGoldenThiefBugCardId};
 
 constexpr ClassRule kKnight{.class_id = kKnightClassId,
                             .key = "knight",

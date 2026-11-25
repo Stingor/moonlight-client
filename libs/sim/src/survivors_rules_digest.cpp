@@ -82,7 +82,7 @@ void PutWave(FnvDigest& digest, const WaveRule& wave) {
 
 void PutBoss(FnvDigest& digest, const BossRule& boss) {
   PutAll(digest, boss.at_ms, boss.foe_id, boss.final, boss.walk_ms_per_cell, boss.escort_foe_id,
-         boss.escort_count);
+         boss.escort_count, boss.leaves_after_ms, boss.chest_item_id);
   PutEach(digest, boss.moves, [&](const BossMoveRule& move) {
     PutAll(digest, move.kind, move.from_hp_pct, move.to_hp_pct, move.first_ms, move.period_ms,
            move.telegraph_ms, move.effect_ms, move.foe_id, move.count, move.reach_units,
@@ -127,6 +127,15 @@ void PutArena(FnvDigest& digest, const ArenaRule& arena) {
   PutContent(digest, arena.waves, arena.bosses, arena.events);
   PutEach(digest, arena.boss_draws,
           [&](std::span<const BossRule> bosses) { PutContent(digest, {}, bosses, {}); });
+  PutEach(digest, arena.event_acts, [&](const EventActRule& act) {
+    PutAll(digest, act.picks);
+    PutEach(digest, act.pool, [&](const EventDraw& draw) {
+      PutAll(digest, draw.from_ms, draw.to_ms);
+      PutEach(digest, draw.parts, [&](const EventRule& part) { PutEvent(digest, part); });
+    });
+  });
+  PutEach(digest, arena.boss_slots,
+          [&](const BossSlotRule& slot) { PutContent(digest, {}, slot.candidates, {}); });
 }
 
 void PutTerrain(FnvDigest& digest, const TerrainRule& terrain) {
@@ -148,7 +157,8 @@ void PutBot(FnvDigest& digest, const SurvivorsBotProfile& profile) {
          profile.edge_margin_units, profile.heal_below_pct, profile.steady_steps,
          profile.retreat_below_pct, profile.retreat_radius_units);
   PutNumbers(digest, profile.area_skills);
-  PutAll(digest, profile.area_skills_wanted, profile.starter_level_before_area);
+  PutAll(digest, profile.area_skills_wanted, profile.starter_level_before_area,
+         profile.branch_above_pct);
 }
 
 void PutCaps(FnvDigest& digest, const SurvivorsCaps& caps) {
@@ -237,6 +247,19 @@ std::uint64_t SurvivorsRulesDigest(const SurvivorsRules& rules) {
           [&](const CursedWaterRank& rank) { PutAll(digest, rank.foe_hp_pct, rank.touch_pct); });
   PutAll(digest, rules.revive.hp_pct, rules.revive.invulnerable_ms, rules.revive.push_units);
   PutEach(digest, rules.terrains, [&](const TerrainRule& terrain) { PutTerrain(digest, terrain); });
+  const DeadBranchRule& branch = rules.dead_branch;
+  PutAll(digest, branch.item_id, branch.from_ms, branch.to_ms, branch.most_per_run,
+         branch.elite_odds, branch.summon_cells);
+  const GoldenThiefBugRule& thief = rules.golden_thief_bug;
+  PutAll(digest, thief.odds, thief.from_ms, thief.to_ms);
+  PutBoss(digest, BossRule{.foe_id = thief.foe_id,
+                           .walk_ms_per_cell = thief.walk_ms_per_cell,
+                           .moves = thief.moves,
+                           .leaves_after_ms = thief.life_ms,
+                           .chest_item_id = thief.chest_item_id});
+  PutAll(digest, rules.golden_chest.item_id, rules.golden_chest.evolution_from_ms,
+         rules.golden_chest.triple_per_10000, rules.golden_chest.quintuple_per_10000,
+         rules.golden_chest.single, rules.golden_chest.triple, rules.golden_chest.quintuple);
   // Les règles d'équipe, écrites en constantes.
   PutAll(digest, kTeamLeashCells, kMostTeamCharges, kVoteTicks, kChestHoldTicks);
   PutBot(digest, MageBotProfile());

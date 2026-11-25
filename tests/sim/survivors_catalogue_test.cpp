@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -57,7 +58,7 @@ using enum SurvivorsElement;
 using enum FoeMove;
 
 // Les 45 espèces, dans l'ordre de la table livrée.
-constexpr std::array<PinnedFoe, 45> kPinnedFoes{{
+constexpr std::array<PinnedFoe, 46> kPinnedFoes{{
     {1063, 3, kCommon, kSmall, kNeutral, 11, 200, 3, 1456, 1, kChase},
     {1007, 2, kCommon, kSmall, kEarth, 22, 400, 4, 1672, 1, kChase},
     {1002, 1, kCommon, kMedium, kWater, 15, 400, 4, 1872, 1, kChase},
@@ -102,6 +103,7 @@ constexpr std::array<PinnedFoe, 45> kPinnedFoes{{
     {1093, 6, kMiniBoss, kMedium, kNeutral, 900, 200, 11, 1456, 30, kChase},
     {1091, 8, kMiniBoss, kSmall, kWind, 1200, 100, 12, 1076, 40, kFlyer},
     {1092, 24, kMiniBoss, kMedium, kEarth, 2400, 150, 11, 1048, 60, kChase},
+    {1086, 64, kMiniBoss, kLarge, kFire, 1500, 100, 14, 768, 50, kChase},
     {1039, 81, kBoss, kLarge, kDark, 11000, 100, 35, 768, 0, kChase},
 }};
 
@@ -121,7 +123,7 @@ constexpr std::array<PinnedFoe, 45> kPinnedFoes{{
 
 TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][survivors]") {
   const SurvivorsRules& shipped = Shipped();
-  CHECK(shipped.ruleset_version == 11);
+  CHECK(shipped.ruleset_version == 12);
   CHECK(shipped.run_ms == 900000U);
   const ro::core::Result<void> checked = ro::sim::CheckSurvivorsRules(shipped);
   INFO((checked ? std::string_view{} : std::string_view{checked.error().detail}));
@@ -133,29 +135,29 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   // une fois rené (High Wizard, Lord Knight, Assassin Cross, Sniper, Creator).
   REQUIRE(shipped.classes.size() == 6U);
   CHECK(shipped.classes[0].skill_pool.size() == 13U);
-  CHECK(shipped.classes[0].card_pool.size() == 16U);
+  CHECK(shipped.classes[0].card_pool.size() == 17U);
   CHECK(shipped.classes[0].evolved_job_id == 9);
   CHECK(shipped.classes[0].reborn_job_id == 4010);
   CHECK(shipped.classes[1].job_id == 7);
   CHECK(shipped.classes[1].skill_pool.size() == 9U);
-  CHECK(shipped.classes[1].card_pool.size() == 16U);
+  CHECK(shipped.classes[1].card_pool.size() == 17U);
   CHECK(shipped.classes[1].evolved_job_id == 7);
   CHECK(shipped.classes[1].reborn_job_id == 4008);
   CHECK(shipped.classes[2].job_id == 12);
   CHECK(shipped.classes[2].skill_pool.size() == 10U);
-  CHECK(shipped.classes[2].card_pool.size() == 17U);
+  CHECK(shipped.classes[2].card_pool.size() == 18U);
   CHECK(shipped.classes[2].evolved_job_id == 12);
   CHECK(shipped.classes[2].reborn_job_id == 4013);
   CHECK(shipped.classes[3].job_id == 11);
   CHECK(shipped.classes[3].skill_pool.size() == 9U);
-  CHECK(shipped.classes[3].card_pool.size() == 16U);
+  CHECK(shipped.classes[3].card_pool.size() == 17U);
   CHECK(shipped.classes[3].lent_cards.size() == 6U);
   CHECK(shipped.classes[3].evolved_job_id == 11);
   CHECK(shipped.classes[3].reborn_job_id == 4012);
   CHECK_FALSE(shipped.classes[3].free_play_only);
   CHECK(shipped.classes[4].job_id == 18);
   CHECK(shipped.classes[4].skill_pool.size() == 13U);
-  CHECK(shipped.classes[4].card_pool.size() == 16U);
+  CHECK(shipped.classes[4].card_pool.size() == 17U);
   CHECK(shipped.classes[4].lent_cards.size() == 6U);
   CHECK(shipped.classes[4].evolved_job_id == 18);
   CHECK(shipped.classes[4].reborn_job_id == 4019);
@@ -164,7 +166,7 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   // classement.
   CHECK(shipped.classes[5].job_id == 14);
   CHECK(shipped.classes[5].skill_pool.size() == 8U);
-  CHECK(shipped.classes[5].card_pool.size() == 16U);
+  CHECK(shipped.classes[5].card_pool.size() == 17U);
   CHECK(shipped.classes[5].lent_cards.size() == 5U);
   CHECK(shipped.classes[5].evolved_job_id == 14);
   CHECK(shipped.classes[5].mounted_job_id == 21);
@@ -172,13 +174,13 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   CHECK(shipped.classes[5].reborn_mounted_job_id == 4022);
   CHECK(shipped.classes[5].free_play_only);
   CHECK(shipped.skills.size() == 114U);
-  CHECK(shipped.cards.size() == 35U);
+  CHECK(shipped.cards.size() == 36U);
   CHECK(shipped.evolutions.size() == 47U);
   // La prairie, le désert de Morroc, les neiges de Lutie, puis le labo.
-  CHECK(shipped.foes.size() == 113U);
+  CHECK(shipped.foes.size() == 114U);
   CHECK(shipped.waves.size() == 18U);
-  CHECK(shipped.events.size() == 8U);
-  REQUIRE(shipped.bosses.size() == 5U);
+  CHECK(shipped.events.empty());
+  REQUIRE(shipped.bosses.size() == 1U);
   // Un seul boss final, le dernier.
   CHECK(std::ranges::count_if(shipped.bosses,
                               [](const ro::sim::BossRule& boss) { return boss.final; }) == 1);
@@ -205,8 +207,12 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   CHECK(desert.arena_id == 3);
   CHECK(std::string_view{desert.key} == "morroc_desert");
   CHECK(desert.waves.size() == 18U);
-  CHECK(desert.events.size() == 7U);
-  REQUIRE(desert.bosses.size() == 5U);
+  // LE DÉROULÉ TIRÉ : les événements et les mini-boss sont aux réserves et
+  // aux créneaux ; le contenu ne garde que le boss final.
+  CHECK(desert.events.empty());
+  CHECK(desert.event_acts.size() == 3U);
+  CHECK(desert.boss_slots.size() == 4U);
+  REQUIRE(desert.bosses.size() == 1U);
   CHECK(desert.bosses.back().final);
   CHECK(desert.bosses.back().foe_id == 1157);  // Pharaoh
   const ro::sim::FoeRule* pharaoh = ro::sim::FindFoe(shipped, 1157);
@@ -219,24 +225,33 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   CHECK(lab.arena_id == 5);
   CHECK(std::string_view{lab.key} == "lighthalzen_biolab");
   CHECK(ro::sim::ContentOf(shipped, lab).waves.data() == lab.waves.data());
-  CHECK(lab.events.size() == 7U);
-  // LE MVP TIRÉ : deux jeux de boss, que la graine choisit ; chacun finit
-  // par son MVP, et les cinq mini-boss sont les mêmes.
+  CHECK(lab.events.empty());
+  // LE MVP TIRÉ : deux boss finals, que la graine choisit ; les cinq créneaux
+  // de mini-boss se tirent à part, et le premier candidat du premier est
+  // Gemini-S58.
   REQUIRE(lab.boss_draws.size() == 2U);
   CHECK(ro::sim::ContentOf(shipped, lab, 0).bosses.back().foe_id == 1646);  // Lord Knight
   CHECK(ro::sim::ContentOf(shipped, lab, 1).bosses.back().foe_id == 1651);  // High Wizard
   CHECK(ro::sim::ContentOf(shipped, lab, 7).bosses.data() == lab.boss_draws[1].data());
   for (const std::span<const ro::sim::BossRule> bosses : lab.boss_draws) {
-    REQUIRE(bosses.size() == 6U);
+    REQUIRE(bosses.size() == 1U);
     CHECK(bosses.back().final);
-    CHECK(bosses.front().foe_id == 1681);  // Gemini-S58
   }
-  // Le désert et la neige, sans tirage, jouent toujours leurs boss.
+  REQUIRE(lab.boss_slots.size() == 5U);
+  CHECK(lab.boss_slots.front().candidates.front().foe_id == 1681);  // Gemini-S58
+  // Le désert et la neige, sans tirage du final, jouent toujours leur boss.
   CHECK(ro::sim::ContentOf(shipped, desert, 1).bosses.data() == desert.bosses.data());
-  // Deux ruptures de cuves, sur la cuve du terrain du labo.
-  CHECK(std::ranges::count_if(lab.events, [](const ro::sim::EventRule& event) {
-          return event.kind == ro::sim::EventKind::kTanks && event.piece_id == 1;
-        }) == 2);
+  // Trois ruptures de cuves en réserve, sur la cuve du terrain du labo.
+  std::size_t tank_draws = 0;
+  for (const ro::sim::EventActRule& act : lab.event_acts) {
+    for (const ro::sim::EventDraw& draw : act.pool) {
+      tank_draws += static_cast<std::size_t>(
+          std::ranges::count_if(draw.parts, [](const ro::sim::EventRule& event) {
+            return event.kind == ro::sim::EventKind::kTanks && event.piece_id == 1;
+          }));
+    }
+  }
+  CHECK(tank_draws == 3U);
   // Le labo est le seul terrain à salles, et n'a pas de chemins.
   const ro::sim::TerrainRule& lab_terrain = shipped.terrains[3];
   CHECK(lab_terrain.terrain_id == lab.terrain_id);
@@ -295,7 +310,7 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   }
 }
 
-TEST_CASE("Catalogue survivors : les 45 espèces et leurs comportements", "[sim][survivors]") {
+TEST_CASE("Catalogue survivors : les 46 espèces et leurs comportements", "[sim][survivors]") {
   const SurvivorsRules& shipped = Shipped();
   // Les 45 monstres de la prairie, en tête.
   REQUIRE(shipped.foes.size() >= kPinnedFoes.size());
@@ -400,27 +415,7 @@ TEST_CASE("Catalogue survivors : les vagues et les événements", "[sim][survivo
   CHECK(std::ranges::equal(shipped.waves[4].foe_ids, kWave4Foes));
   CHECK(std::ranges::equal(shipped.waves[4].weights, kWave4Weights));
 
-  constexpr std::array<ro::sim::EventRule, 8> kPinnedEvents{{
-      {90000, EventKind::kSwarm, 1011, 24, 0},
-      {150000, EventKind::kRing, 1008, 28, Cells(6)},
-      {270000, EventKind::kSwarm, 1004, 30, 0},
-      {340000, EventKind::kGroup, 1051, 6, 0},
-      {390000, EventKind::kRing, 1014, 12, Cells(7)},
-      {510000, EventKind::kSwarm, 1005, 40, 0},
-      {630000, EventKind::kRaid, 1122, 18, 0},
-      {810000, EventKind::kRing, 1036, 30, Cells(8)},
-  }};
-  REQUIRE(shipped.events.size() == kPinnedEvents.size());
-  for (std::size_t index = 0; index < kPinnedEvents.size(); ++index) {
-    const ro::sim::EventRule& pinned = kPinnedEvents[index];
-    const ro::sim::EventRule& event = shipped.events[index];
-    INFO("événement de " << pinned.at_ms << " ms");
-    CHECK(event.at_ms == pinned.at_ms);
-    CHECK(event.kind == pinned.kind);
-    CHECK(event.foe_id == pinned.foe_id);
-    CHECK(event.count == pinned.count);
-    CHECK(event.radius_units == pinned.radius_units);
-  }
+  // Les événements de la prairie se tirent de ses actes : survivors_wagers_test.cpp.
 }
 
 TEST_CASE("Catalogue survivors : les skills neufs, les évolutions et les cartes neuves",
@@ -611,39 +606,57 @@ TEST_CASE("Catalogue survivors : les boss et leurs coups", "[sim][survivors]") {
     std::uint8_t escort_count;
     std::size_t moves;
   };
-  constexpr std::array<PinnedBoss, 5> kPinnedBosses{{
+  // Les créneaux de la prairie, par leurs candidats ; le premier de chacun est
+  // le mini-boss qui y paraissait seul avant le déroulé tiré.
+  constexpr std::array<PinnedBoss, 9> kPinnedCandidates{{
       {180000, 1090, 300, 0, 0, 1},
+      {180000, 1093, 200, 1063, 8, 1},
       {300000, 1093, 200, 1063, 8, 1},
+      {300000, 1091, 100, 0, 0, 1},
+      {300000, 1090, 300, 0, 0, 1},
       {420000, 1091, 100, 0, 0, 1},
+      {420000, 1093, 200, 1063, 8, 1},
       {540000, 1092, 180, 1013, 4, 1},
-      {900000, 1039, 115, 0, 0, 6},
+      {540000, 1091, 100, 0, 0, 1},
   }};
-  REQUIRE(shipped.bosses.size() == kPinnedBosses.size());
-  for (std::size_t index = 0; index < kPinnedBosses.size(); ++index) {
-    const PinnedBoss& pinned = kPinnedBosses[index];
-    const ro::sim::BossRule& boss = shipped.bosses[index];
-    INFO("boss " << pinned.foe_id);
+  const ro::sim::ArenaRule& plains = shipped.arenas[0];
+  REQUIRE(plains.boss_slots.size() == 4U);
+  std::vector<ro::sim::BossRule> candidates;
+  for (const ro::sim::BossSlotRule& slot : plains.boss_slots) {
+    candidates.insert(candidates.end(), slot.candidates.begin(), slot.candidates.end());
+  }
+  REQUIRE(candidates.size() == kPinnedCandidates.size());
+  for (std::size_t index = 0; index < kPinnedCandidates.size(); ++index) {
+    const PinnedBoss& pinned = kPinnedCandidates[index];
+    const ro::sim::BossRule& boss = candidates[index];
+    INFO("boss " << pinned.foe_id << " à " << pinned.at_ms << " ms");
     CHECK(boss.at_ms == pinned.at_ms);
     CHECK(boss.foe_id == pinned.foe_id);
     CHECK(boss.walk_ms_per_cell == pinned.walk_ms);
     CHECK(boss.escort_foe_id == pinned.escort_foe_id);
     CHECK(boss.escort_count == pinned.escort_count);
     CHECK(boss.moves.size() == pinned.moves);
+    CHECK_FALSE(boss.final);
   }
-  const ro::sim::BossMoveRule& summon = shipped.bosses[0].moves[0];
+  // Le boss final, seul au contenu.
+  REQUIRE(shipped.bosses.size() == 1U);
+  CHECK(shipped.bosses[0].at_ms == 900000U);
+  CHECK(shipped.bosses[0].foe_id == 1039);
+  CHECK(shipped.bosses[0].walk_ms_per_cell == 115U);
+  const ro::sim::BossMoveRule& summon = candidates[0].moves[0];
   CHECK(summon.kind == BossMoveKind::kSummon);
   CHECK(summon.foe_id == 1002);
   CHECK(summon.count == 6);
   CHECK(summon.period_ms == 6000U);
-  const ro::sim::BossMoveRule& leap = shipped.bosses[1].moves[0];
+  const ro::sim::BossMoveRule& leap = candidates[1].moves[0];
   CHECK(leap.kind == BossMoveKind::kLeap);
   CHECK(leap.reach_units == Cells(4));
   CHECK(leap.telegraph_ms == 400U);
   CHECK(leap.period_ms == 5000U);
-  const ro::sim::BossMoveRule& flee = shipped.bosses[2].moves[0];
+  const ro::sim::BossMoveRule& flee = candidates[3].moves[0];
   CHECK(flee.kind == BossMoveKind::kFlee);
   CHECK(flee.effect_ms == 1000U);
-  const ro::sim::BossMoveRule& howl = shipped.bosses[3].moves[0];
+  const ro::sim::BossMoveRule& howl = candidates[7].moves[0];
   CHECK(howl.kind == BossMoveKind::kHowl);
   CHECK(howl.foe_id == 1013);
   CHECK(howl.boost_pct == 30);
@@ -710,7 +723,7 @@ TEST_CASE("Catalogue survivors : élites, coffre, plantes, objets et réglages",
     std::uint32_t weight;
     std::uint16_t item_id;
   };
-  constexpr std::array<PinnedPlant, 7> kPinnedPlants{{
+  constexpr std::array<PinnedPlant, 8> kPinnedPlants{{
       {1078, PickupKind::kMeat, 30, 517},
       {1081, PickupKind::kGold, 10, 969},
       {1080, PickupKind::kHaste, 10, 12016},
@@ -718,6 +731,7 @@ TEST_CASE("Catalogue survivors : élites, coffre, plantes, objets et réglages",
       {1083, PickupKind::kMagnetAll, 15, 12210},
       {1082, PickupKind::kHolyWater, 5, 523},
       {1084, PickupKind::kBerry, 10, 607},
+      {1085, PickupKind::kDeadBranch, 5, 604},
   }};
   REQUIRE(shipped.plants.size() == kPinnedPlants.size());
   for (std::size_t index = 0; index < kPinnedPlants.size(); ++index) {

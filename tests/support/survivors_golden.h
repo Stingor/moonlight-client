@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <utility>
 
 #include "ro/sim/survivors_geometry.h"
@@ -24,15 +25,15 @@ namespace ro::test_support {
 // compare son bilan au bilan épinglé ici.
 //
 // La graine est choisie pour la COUVERTURE : la partie tient ses cinq
-// minutes, voit l'essaim de 1:30, l'anneau de 2:30 et l'essaim de 4:30, tue
-// une élite et ouvre un coffre, voit naître Mastering, monte Napalm Beat, Cold
-// Bolt et Thunderstorm au niveau 2 et acquiert un mur, Fire Wall. Un événement
-// compte quand il a fait naître au moins un monstre. Une partie tombée après
-// l'essaim de 4:30 compterait aussi.
+// minutes, voit naître les trois premiers événements que la graine a tirés,
+// tue une élite et ouvre un coffre, voit naître le mini-boss de 3:00, monte un
+// skill au niveau 2 et en tient un à éclats, à tir droit, à mur, à nova ou à
+// anneau. Un événement compte quand il a fait naître au moins un monstre. Une
+// partie tombée après le troisième événement compterait aussi.
 
 inline constexpr std::int32_t kGoldenArenaCells = 160;
 inline constexpr std::uint16_t kGoldenArenaId = 1;
-inline constexpr std::uint64_t kGoldenSeed = 20261713;
+inline constexpr std::uint64_t kGoldenSeed = 20261721;
 inline constexpr std::uint16_t kGoldenClassId = 1;        // mage
 inline constexpr std::uint16_t kGoldenFirstSkillId = 19;  // Fire Bolt
 // 15 000 pas de 20 ms : les cinq premières minutes de la partie.
@@ -80,13 +81,29 @@ inline void UseLegacyPlants(sim::SurvivorsTuning& tuning) {
   tuning.plant_forget_units = 0;
 }
 
+// L'arène d'essai tire le déroulé de la prairie, dont elle joue le contenu :
+// ses actes et ses créneaux.
+inline constexpr std::uint16_t kPlainsArenaId = 2;
+[[nodiscard]] inline std::span<const sim::ArenaRule> GoldenArenas() {
+  static const std::array<sim::ArenaRule, 1> kArenas = [] {
+    std::array<sim::ArenaRule, 1> arenas = kGoldenArenas;
+    if (const sim::ArenaRule* plains = sim::FindArena(sim::ShippedSurvivorsRules(), kPlainsArenaId);
+        plains != nullptr) {
+      arenas[0].event_acts = plains->event_acts;
+      arenas[0].boss_slots = plains->boss_slots;
+    }
+    return arenas;
+  }();
+  return kArenas;
+}
+
 // Les règles livrées, sur l'arène d'essai : la liste des arènes change, et
 // les plantes et leurs objets restent ceux des rulesets antérieurs, pour que
 // les ors sur piliers gardent leur bilan au bit près.
 [[nodiscard]] inline const sim::SurvivorsRules& GoldenRules() {
   static const sim::SurvivorsRules kRules = [] {
     sim::SurvivorsRules rules = sim::ShippedSurvivorsRules();
-    rules.arenas = kGoldenArenas;
+    rules.arenas = GoldenArenas();
     UseLegacyPlants(rules.tuning);
     rules.plants = kLegacyPlants;
     rules.pickups = kLegacyPickups;
@@ -151,43 +168,44 @@ struct GoldenOwned {
 // kSurvivorsRulesetVersion et kGoldenRulesetVersion ensemble, car un journal ne
 // se rejoue que contre les règles qui l'ont produit. Les mêmes valeurs sous
 // MSVC et sous g++-14.
-inline constexpr std::uint16_t kGoldenRulesetVersion = 11;
+inline constexpr std::uint16_t kGoldenRulesetVersion = 12;
 inline constexpr sim::SurvivorsTally kGoldenTally{
     .survived_steps = 15000,
-    .kills = 496,
+    .kills = 401,
     .boss_kills = 0,
-    .kill_points = 1358,
-    .level = 12,
-    .exp_total = 675,
-    .hp_left = 328,
-    .damage_dealt = 19151,
-    .gems_gathered = 484,
-    .foes_alive = 400,
+    .kill_points = 1098,
+    .level = 10,
+    .exp_total = 429,
+    .hp_left = 88,
+    .damage_dealt = 14467,
+    .gems_gathered = 260,
+    .foes_alive = 398,
     .outcome = sim::SurvivorsOutcome::kRunning,
     .elite_kills = 1,
     .chests_opened = 1,
     .evolutions = 0,
 };
-inline constexpr sim::FieldPoint kGoldenHeroPosition{46952, 130493};
+inline constexpr sim::FieldPoint kGoldenHeroPosition{47396, 119859};
 inline constexpr std::array<GoldenFoe, kGoldenFoeCount> kGoldenFoes{{
-    {.serial = 170, .foe_id = 1007, .position = {83252, 121642}, .hp = 22},
-    {.serial = 171, .foe_id = 1063, .position = {72764, 120229}, .hp = 11},
-    {.serial = 172, .foe_id = 1002, .position = {84702, 121277}, .hp = 15},
-    {.serial = 175, .foe_id = 1007, .position = {77359, 127393}, .hp = 2},
-    {.serial = 176, .foe_id = 1063, .position = {72839, 130264}, .hp = 11},
+    {.serial = 171, .foe_id = 1063, .position = {70646, 116488}, .hp = 11},
+    {.serial = 174, .foe_id = 1002, .position = {82059, 101345}, .hp = 15},
+    {.serial = 176, .foe_id = 1007, .position = {80886, 109519}, .hp = 22},
+    {.serial = 179, .foe_id = 1007, .position = {67546, 109589}, .hp = 22},
+    {.serial = 180, .foe_id = 1063, .position = {76606, 107774}, .hp = 11},
 }};
 inline constexpr std::array<GoldenOwned, 7> kGoldenSkills{{
     {.id = 60001, .level = 1},  // le coup de baguette
     {.id = 19, .level = 1},     // Fire Bolt
-    {.id = 11, .level = 2},     // Napalm Beat
-    {.id = 15, .level = 1},     // Frost Diver
-    {.id = 14, .level = 2},     // Cold Bolt
-    {.id = 21, .level = 2},     // Thunderstorm
-    {.id = 18, .level = 1},     // Fire Wall
+    {.id = 14, .level = 1},     // Cold Bolt
+    {.id = 18, .level = 2},     // Fire Wall
+    {.id = 17, .level = 1},     // Fire Ball
+    {.id = 15, .level = 2},     // Frost Diver
+    {.id = 21, .level = 1},     // Thunderstorm
 }};
-inline constexpr std::array<GoldenOwned, 2> kGoldenCards{{
-    {.id = 4266, .level = 3},  // Eclipse Card
-    {.id = 4044, .level = 1},  // Smokie Card
+inline constexpr std::array<GoldenOwned, 3> kGoldenCards{{
+    {.id = 4183, .level = 1},  // Vagabond Wolf Card
+    {.id = 4127, .level = 1},  // Nightmare Card
+    {.id = 4197, .level = 1},  // Mastering Card
 }};
 
 }  // namespace ro::test_support

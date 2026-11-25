@@ -252,7 +252,8 @@ inline void ExtendStatus(const SurvivorsField& field, std::uint32_t ms,
 // LES PLANTES QU'UNE AIRE CASSE (contact du héros, éclat, nova, mur, pilier,
 // orbe ; jamais une frappe ni un tir) : celles dont le centre est à moins de
 // `radius_units`, plus le rayon d'un petit monstre, du segment [from, to] (un
-// point si from == to). Chacune laisse l'objet de sa règle sur sa case, dans
+// point si from == to). Chacune laisse l'objet de sa règle sur sa case (une
+// Dead Branch, à l'écart : BranchDropAt), dans
 // l'ordre de pose. Au plafond des objets, une plante ne casse pas : son objet
 // attend la place.
 inline void BreakPlantsWithin(SurvivorsField& field, FieldPoint from, FieldPoint to,
@@ -273,7 +274,10 @@ inline void BreakPlantsWithin(SurvivorsField& field, FieldPoint from, FieldPoint
       const PickupRule* pickup =
           rule != rules.plants.end() ? FindPickup(rules, rule->pickup) : nullptr;
       if (pickup == nullptr) continue;
-      if (DropPickup(field, pickup->kind, pickup->item_id, plant.position)) {
+      const FieldPoint drop = pickup->kind == PickupKind::kDeadBranch
+                                  ? BranchDropAt(field, plant.position)
+                                  : plant.position;
+      if (DropPickup(field, pickup->kind, pickup->item_id, drop)) {
         if (field.plants_broken < std::numeric_limits<std::uint32_t>::max()) ++field.plants_broken;
         continue;
       }

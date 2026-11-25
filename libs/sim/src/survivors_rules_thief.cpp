@@ -530,11 +530,11 @@ constexpr std::array<CardRule, kThiefCardCount> kThiefCards{{
 }};
 
 // Les cartes sont celles du Magicien, Chonchon comprise, plus les siennes.
-constexpr std::array<std::uint16_t, 17> kThiefCardPool{
-    kHornetCardId,       kPupaCardId,     kChonchonCardId,  kPoringCardId,  kSporeCardId,
-    kThiefBugCardId,     kGolemCardId,    kMasteringCardId, kEclipseCardId, kDragonFlyCardId,
-    kVagabondWolfCardId, kBaphometCardId, kSmokieCardId,    kWhisperCardId, kMantisCardId,
-    kOrcSkeletonCardId,  kNightmareCardId};
+constexpr std::array<std::uint16_t, 18> kThiefCardPool{
+    kHornetCardId,       kPupaCardId,      kChonchonCardId,      kPoringCardId,  kSporeCardId,
+    kThiefBugCardId,     kGolemCardId,     kMasteringCardId,     kEclipseCardId, kDragonFlyCardId,
+    kVagabondWolfCardId, kBaphometCardId,  kSmokieCardId,        kWhisperCardId, kMantisCardId,
+    kOrcSkeletonCardId,  kNightmareCardId, kGoldenThiefBugCardId};
 
 constexpr ClassRule kThief{.class_id = kThiefClassId,
                            .key = "thief",

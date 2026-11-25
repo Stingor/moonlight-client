@@ -19,7 +19,7 @@ namespace {
 
 using core::TrText;
 
-constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
+constexpr std::array<SurvivorsCodexPhraseRow, 187> kPhrases{{
     // ── Les monstres communs ──
     {"1063", TrText("Le premier venu : petit, rapide et fragile.")},                 // Lunatic
     {"1007", TrText("Une larve lente, qui vient en nombre dès le départ.")},         // Fabre
@@ -104,10 +104,12 @@ constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
     {"1777", TrText("Un titan de glace que rien ne repousse.")},            // Ice Titan
     {"1789", TrText("Un glaçon immobile, qui mure le passage.")},           // Iceicle
     // ── Les mini-boss et le boss ──
-    {"1090", TrText("Le premier mini-boss : il appelle des Porings à la rescousse.")},  // Mastering
-    {"1093", TrText("Un lapin qui bondit vers le héros, escorté de Lunatics.")},        // Eclipse
-    {"1091", TrText("Une libellule qui s'éloigne dès qu'on la touche.")},  // Dragon Fly
-    {"1092", TrText("Son hurlement presse le pas de ses loups.")},         // Vagabond Wolf
+    {"1090", TrText("Un mini-boss qui appelle des Porings à la rescousse.")},     // Mastering
+    {"1093", TrText("Un lapin qui bondit vers le héros, escorté de Lunatics.")},  // Eclipse
+    {"1091", TrText("Une libellule qui s'éloigne dès qu'on la touche.")},         // Dragon Fly
+    {"1092", TrText("Son hurlement presse le pas de ses loups.")},                // Vagabond Wolf
+    {"1086", TrText("Un MVP de passage, une partie sur quatre : il fuit, et s'en va au bout "
+                    "de trente secondes. Tué, il lâche une Old Purple Box.")},  // Golden Thief Bug
     {"1039", TrText("Le seigneur de l'arène : charge, invoque, fait trembler le sol. Sa chute est "
                     "la victoire.")},  // Baphomet
     // ── Les mini-boss et le boss du désert ──
@@ -173,6 +175,9 @@ constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
     {"1082", TrText("La plus rare : elle lâche de l'eau bénite.")},            // White Plant
     {"1084", TrText("Un champignon que seule la carte Willow fait pousser : il lâche une "
                     "Yggdrasil Berry.")},  // Black Mushroom
+    {"1085",
+     TrText(
+         "Un champignon qui pousse de 3:00 à 14:00 : il lâche une Dead Branch.")},  // Red Mushroom
     // ── Les objets ──
     {"chest",
      TrText(
@@ -185,6 +190,8 @@ constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
      TrText("Abat d'un coup les monstres communs autour du héros ; les boss y résistent.")},
     {"magnet_all", TrText("Attire au héros toutes les gemmes du terrain.")},
     {"berry", TrText("Rend au héros tous ses PV.")},
+    {"dead_branch",
+     TrText("Un pari : la ramasser invoque un mini-boss, qui lâche une Old Blue Box.")},
     {"blue_gem", TrText("La plus petite gemme d'expérience.")},
     {"yellow_gem", TrText("Une gemme qui vaut plus d'expérience.")},
     {"red_gem", TrText("Une gemme d'expérience précieuse.")},
@@ -196,11 +203,15 @@ constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
     {"swarm_1011", TrText("Une nuée de Chonchons fond sur le héros.")},
     {"ring_1008", TrText("Des Pupas se posent en anneau et enferment le héros.")},
     {"swarm_1004", TrText("Un essaim de Hornets arrive d'un même côté.")},
-    {"group_1051", TrText("Une bande de Thief Bugs vient voler les gemmes.")},
+    {"swarm_1051", TrText("Une nuée de Thief Bugs fond sur les gemmes.")},
+    {"pincer_1002", TrText("Des Porings arrivent de deux côtés opposés.")},
     {"ring_1014", TrText("Des Spores se posent en anneau autour du héros.")},
     {"swarm_1005", TrText("Une nuée de Familiars traverse la horde.")},
     {"raid_1122", TrText("Un raid de Goblins charge le héros.")},
     {"ring_1036", TrText("Des Ghouls referment un anneau autour du héros.")},
+    {"raid_1013", TrText("Une meute de loups charge le héros.")},
+    {"pincer_1076", TrText("Des squelettes prennent le héros en tenaille.")},
+    {"pincer_1179", TrText("Des Whispers surgissent de deux côtés opposés.")},
     // ── Les événements du désert ──
     {"swarm_1107", TrText("Une meute de louveteaux traverse le sable.")},
     {"ring_1047", TrText("Des œufs de Peco Peco se posent en anneau et enferment le héros.")},
@@ -209,6 +220,11 @@ constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
     {"raid_1105", TrText("Un raid de Deniros charge le héros.")},
     {"raid_1106", TrText("Une meute de loups du désert charge le héros.")},
     {"ring_1041", TrText("Des momies referment un anneau autour du héros.")},
+    {"pincer_1049", TrText("Des Pickys arrivent de deux côtés opposés.")},
+    {"pincer_1160", TrText("Des Pieres prennent le héros en tenaille.")},
+    {"ring_1165", TrText("Des Sandmen se dressent en anneau, puis le resserrent.")},
+    {"ring_1032", TrText("Des Verits se lèvent en anneau, puis le resserrent.")},
+    {"pincer_1164", TrText("Des Requiems surgissent de deux côtés opposés.")},
     // ── Les événements de la neige ──
     {"swarm_1062", TrText("Une nuée de Santa Porings dévale la neige.")},
     {"ring_1789", TrText("Des glaçons se dressent en anneau et enferment le héros.")},
@@ -216,6 +232,13 @@ constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
     {"swarm_1776", TrText("Une meute de Siromas arrive d'un même côté.")},
     {"raid_1515", TrText("Les petits de Hatii chargent le héros.")},
     {"ring_1777", TrText("Des titans de glace referment un anneau autour du héros.")},
+    {"pincer_1242", TrText("Des Marins glissent de deux côtés opposés.")},
+    {"group_1246",
+     TrText("Des cadeaux piégés : des Christmas Cookies surgissent devant le héros.")},
+    {"ring_1775", TrText("Des Snowiers se posent en anneau, puis le resserrent.")},
+    {"pincer_1778", TrText("Des Gazetis prennent le héros en tenaille.")},
+    {"raid_1782", TrText("Une meute de Roweens charge le héros.")},
+    {"pincer_1243", TrText("Des Sasquatchs arrivent de deux côtés opposés.")},
     // ── Les événements du labo ──
     {"swarm_1627", TrText("Une nuée d'Anopheles traverse le labo.")},
     {"ring_1628", TrText("Des Holdens surgissent du sol en anneau autour du héros.")},
@@ -225,6 +248,12 @@ constexpr std::array<SurvivorsCodexPhraseRow, 163> kPhrases{{
     {"raid_1682", TrText("Les nettoyeurs chargent le héros, et laissent leurs flaques.")},
     {"tanks_1634", TrText("Les cuves cèdent encore : les gardiens chevaliers en sortent.")},
     {"ring_1635", TrText("Des gardiens assassins referment un anneau autour du héros.")},
+    {"pincer_1103", TrText("Des Caramels arrivent de deux côtés opposés.")},
+    {"swarm_1215", TrText("Une nuée de Stem Worms traverse le labo.")},
+    {"pincer_1656", TrText("Des chercheurs archers prennent le héros en tenaille.")},
+    {"ring_1655", TrText("Des chercheuses prêtresses se posent en anneau, puis le resserrent.")},
+    {"tanks_1657", TrText("Des cuves cèdent : des chercheurs sorciers en sortent.")},
+    {"pincer_1653", TrText("Des chercheurs assassins surgissent de deux côtés opposés.")},
     {"elites", TrText("Un monstre de la vague, bien plus robuste, qui lâche une Old Blue Box.")},
     {"night", TrText("Le ciel s'assombrit jusqu'à minuit, et les morts-vivants se lèvent.")},
 }};

@@ -28,6 +28,7 @@ using Figure = ro::ui::SurvivorsEffectFigure;
     case ro::sim::PickupKind::kMagnetAll:
     case ro::sim::PickupKind::kCard:
     case ro::sim::PickupKind::kBerry:
+    case ro::sim::PickupKind::kDeadBranch:
       return std::nullopt;
   }
   return std::nullopt;
@@ -185,6 +186,7 @@ std::optional<SurvivorsPickupFigure> PickupFigureOf(const ro::sim::PickupRule& r
       return SurvivorsPickupFigure{.figure = Figure::kFullHeal};
     case ro::sim::PickupKind::kChest:
     case ro::sim::PickupKind::kCard:
+    case ro::sim::PickupKind::kDeadBranch:
       return std::nullopt;
   }
   return std::nullopt;
@@ -202,6 +204,7 @@ bool NoticedPickup(ro::sim::PickupKind kind) noexcept {
     case ro::sim::PickupKind::kGold:
     case ro::sim::PickupKind::kChest:
     case ro::sim::PickupKind::kCard:
+    case ro::sim::PickupKind::kDeadBranch:
       return false;
   }
   return false;

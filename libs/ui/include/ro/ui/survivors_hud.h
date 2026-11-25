@@ -26,8 +26,8 @@ namespace ro::ui {
 //     des effets en cours ;
 //   - sous le minuteur, la marque « Classée », « Défi » ou « Cursed Water n » ;
 //   - en bas à droite, l'illustration de la carte ramassée, qui glisse ;
-//   - des flèches au bord de l'écran vers le boss et les Old Blue Box hors du
-//     champ ;
+//   - des flèches au bord de l'écran vers le boss, le boss de passage (en or)
+//     et les Old Blue Box hors du champ, et l'annonce du boss de passage ;
 //   - la jauge verte de RO sous les pieds du héros, et au-dessus de lui l'avis
 //     d'un objet ramassé.
 //
@@ -68,7 +68,8 @@ struct SurvivorsHudCard {
   float fraction = 0.0F;
 };
 
-enum class SurvivorsEdgeKind : std::uint8_t { kBoss, kChest, kMeeting };
+// kTreasure : un boss de passage, qui s'en va s'il n'est pas tué.
+enum class SurvivorsEdgeKind : std::uint8_t { kBoss, kChest, kMeeting, kTreasure };
 
 // Une cible désignée par une flèche de bord quand elle sort du champ, à sa
 // place projetée sur l'écran (hors du cadre, ou dedans : rien n'est alors
@@ -109,6 +110,9 @@ struct SurvivorsHudView {
   // Ce que le HUD doit dire à l'équipe, au centre sous les compteurs. ⚠ EN FRANÇAIS,
   // marqué par `TrText`. Nul : rien.
   const char* team_notice = nullptr;
+  // L'annonce d'un boss de passage, DÉJÀ TRADUITE, en or sous celle de l'équipe.
+  // Nulle : rien.
+  const char* treasure_notice = nullptr;
   // Sous les compteurs, les charges qui restent et les vies ; une charge à
   // zéro garde sa case, des vies à zéro ne montrent rien.
   std::span<const SurvivorsHudCharge> charges;

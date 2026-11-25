@@ -78,10 +78,10 @@ TEST_CASE("Labo survivors : la graine tire le MVP final parmi deux", "[sim][surv
     REQUIRE_FALSE(bosses.empty());
     CHECK(bosses.back().final);
     drawn.insert(bosses.back().foe_id);
-    // Le même tirage que ContentOf pour cette graine : le rejeu le retrouve.
+    // Le même final que ContentOf pour cette graine : le rejeu le retrouve.
     const ro::sim::ArenaRule* arena = ro::sim::FindArena(Rules(), kLabArenaId);
     REQUIRE(arena != nullptr);
-    CHECK(ro::sim::ContentOf(Rules(), *arena, seed).bosses.data() == bosses.data());
+    CHECK(ro::sim::ContentOf(Rules(), *arena, seed).bosses.back().foe_id == bosses.back().foe_id);
   }
   CHECK(drawn == std::set<std::uint16_t>{kLordKnightSeyrenId, kHighWizardKathryneId});
 }
@@ -99,7 +99,7 @@ TEST_CASE("Labo survivors : les cuves cèdent une fois, dans l'acide", "[sim][su
   // Le départ est entouré de salles : des cuves y cèdent, au plus `count`.
   CHECK(first_burst > 0);
   CHECK(first_burst <= event.count);
-  // La vague en cours fait aussi naître des chercheuses : au moins une par cuve.
+  // Une chercheuse sort de chaque cuve, sur une case libre hors de la cuve.
   CHECK(CountOf(field, event.foe_id) >= first_burst);
   const auto puddles = std::ranges::count_if(field.hazards, [](const ro::sim::SurvivorsHazard& h) {
     return h.kind == ro::sim::HazardKind::kPuddle;

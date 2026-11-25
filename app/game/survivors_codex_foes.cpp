@@ -13,6 +13,7 @@
 
 #include "ro/sim/survivors_content.h"
 #include "ro/sim/survivors_rules.h"
+#include "ro/sim/survivors_schedule.h"
 #include "ro/ui/database_window.h"
 #include "ro/ui/survivors_codex_window.h"
 
@@ -39,15 +40,31 @@ static_assert(static_cast<int>(ro::sim::FoeMove::kBlinker) ==
               static_cast<int>(ro::ui::SurvivorsCodexGait::kBlinker));
 static_assert(static_cast<int>(ro::sim::BossMoveKind::kFlee) ==
               static_cast<int>(ro::ui::SurvivorsCodexMoveKind::kFlee));
-static_assert(static_cast<int>(ro::sim::EventKind::kGroup) ==
-              static_cast<int>(ro::ui::SurvivorsCodexEventKind::kGroup));
-static_assert(static_cast<int>(ro::sim::EventKind::kTanks) ==
-              static_cast<int>(ro::ui::SurvivorsCodexEventKind::kTanks));
 static_assert(ro::sim::kFoeKnockbackImmune == ro::ui::kCodexTraitKnockbackImmune);
 static_assert(ro::sim::kFoeFreezeImmune == ro::ui::kCodexTraitFreezeImmune);
 static_assert(ro::sim::kFoePassesWalls == ro::ui::kCodexTraitPassesWalls);
 static_assert(ro::sim::kFoeHides == ro::ui::kCodexTraitHides);
 static_assert(ro::sim::kFoeOverHorde == ro::ui::kCodexTraitOverHorde);
+
+// La sorte d'un événement des règles, dans la chronologie : le Codex range ses
+// élites et sa nuit entre les cuves et la tenaille.
+[[nodiscard]] ro::ui::SurvivorsCodexEventKind CodexEventKindOf(ro::sim::EventKind kind) noexcept {
+  switch (kind) {
+    case ro::sim::EventKind::kSwarm:
+      return ro::ui::SurvivorsCodexEventKind::kSwarm;
+    case ro::sim::EventKind::kRaid:
+      return ro::ui::SurvivorsCodexEventKind::kRaid;
+    case ro::sim::EventKind::kRing:
+      return ro::ui::SurvivorsCodexEventKind::kRing;
+    case ro::sim::EventKind::kGroup:
+      return ro::ui::SurvivorsCodexEventKind::kGroup;
+    case ro::sim::EventKind::kTanks:
+      return ro::ui::SurvivorsCodexEventKind::kTanks;
+    case ro::sim::EventKind::kPincer:
+      return ro::ui::SurvivorsCodexEventKind::kPincer;
+  }
+  return ro::ui::SurvivorsCodexEventKind::kSwarm;
+}
 
 // L'efficacité ordinaire d'un élément, en %.
 constexpr std::int32_t kPlainElementPct = 100;
@@ -293,7 +310,7 @@ void CodexBossesOf(const ro::sim::SurvivorsRules& rules, const SurvivorsCodexSee
                                 .seen = seen.Has(CodexCategory::kEvents, key),
                                 .key = held.HoldKey(key)};
       entry.at_ms = event.at_ms;
-      entry.event_kind = static_cast<ro::ui::SurvivorsCodexEventKind>(event.kind);
+      entry.event_kind = CodexEventKindOf(event.kind);
       entry.event_foe = FoeLink(event.foe_id);
       entry.event_count = event.count;
       rows.push_back(TimedEntry{.at_ms = event.at_ms, .entry = entry});

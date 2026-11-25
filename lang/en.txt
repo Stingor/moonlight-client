@@ -161,6 +161,9 @@ tr: %s  ·  SP %s  ·  range %s\nDouble-click: cast  ·  Drag: put on the bar\nT
 fr: %s  ·  SP %s  ·  portée %s\nDouble-clic : lancer  ·  Glisser : poser dans la barre\nClic droit : description
 tr: %s  ·  SP %s  ·  range %s\nDouble-click: cast  ·  Drag: put on the bar\nRight-click: description
 
+fr: %s ! Il s'enfuit dans %u s
+tr: %s! It flees in %u s
+
 fr: %s %s  ·  il y a %.1f s
 tr: %s %s  ·  %.1f s ago
 
@@ -455,6 +458,9 @@ tr: Chance of a fourth offer on level up.
 fr: Chance de critique : certains coups comptent double.
 tr: Critical chance: some blows count double.
 
+fr: Chaque Gold ramassé vous rapporte plus de Zeny.
+tr: Each Gold you pick up brings you more Zeny.
+
 fr: Choisis une pièce, puis règle sa couleur.
 tr: Pick a part, then set its color.
 
@@ -590,11 +596,65 @@ tr: Last orange!
 fr: Des boules de feu tournent autour de vous.
 tr: Fireballs circle around you.
 
+fr: Des cadeaux piégés : des Christmas Cookies surgissent devant le héros.
+tr: Trapped gifts: Christmas Cookies spring up in front of the hero.
+
+fr: Des Caramels arrivent de deux côtés opposés.
+tr: Caramels come from two opposite sides.
+
+fr: Des chercheurs archers prennent le héros en tenaille.
+tr: Archer researchers catch the hero in a pincer.
+
+fr: Des chercheurs assassins surgissent de deux côtés opposés.
+tr: Assassin researchers burst out from two opposite sides.
+
+fr: Des chercheuses prêtresses se posent en anneau, puis le resserrent.
+tr: Priest researchers settle in a ring, then tighten it.
+
 fr: Des coups de dague frappent le monstre à portée de bras.
 tr: Dagger strikes hit the monster within arm's reach.
 
 fr: Des couteaux droits traversent la file et l'empoisonnent.
 tr: Straight knives pass through the line and poison it.
+
+fr: Des cuves cèdent : des chercheurs sorciers en sortent.
+tr: Tanks give way: wizard researchers come out.
+
+fr: Des Gazetis prennent le héros en tenaille.
+tr: Gazetis catch the hero in a pincer.
+
+fr: Des Marins glissent de deux côtés opposés.
+tr: Marins slide in from two opposite sides.
+
+fr: Des Pickys arrivent de deux côtés opposés.
+tr: Pickys come from two opposite sides.
+
+fr: Des Pieres prennent le héros en tenaille.
+tr: Pieres catch the hero in a pincer.
+
+fr: Des Porings arrivent de deux côtés opposés.
+tr: Porings come from two opposite sides.
+
+fr: Des Requiems surgissent de deux côtés opposés.
+tr: Requiems burst out from two opposite sides.
+
+fr: Des Sandmen se dressent en anneau, puis le resserrent.
+tr: Sandmen rise in a ring, then tighten it.
+
+fr: Des Sasquatchs arrivent de deux côtés opposés.
+tr: Sasquatches come from two opposite sides.
+
+fr: Des Snowiers se posent en anneau, puis le resserrent.
+tr: Snowiers settle in a ring, then tighten it.
+
+fr: Des squelettes prennent le héros en tenaille.
+tr: Skeletons catch the hero in a pincer.
+
+fr: Des Verits se lèvent en anneau, puis le resserrent.
+tr: Verits rise in a ring, then tighten it.
+
+fr: Des Whispers surgissent de deux côtés opposés.
+tr: Whispers burst out from two opposite sides.
 
 fr: Des éclats d'esprit frappent là où les monstres se pressent.
 tr: Spirit bursts strike where monsters crowd together.
@@ -1025,6 +1085,9 @@ tr: Icon tint
 fr: Teintes voisines
 tr: Neighboring hues
 
+fr: Tenaille
+tr: Pincer
+
 fr: Tenue alternative
 tr: Alternate outfit
 
@@ -1061,6 +1124,9 @@ tr: A server order for this item awaits the script: the input shows it.
 fr: Un bond en arrière blesse et repousse ce qui vous talonne.
 tr: A leap backward wounds and pushes away what is on your heels.
 
+fr: Un champignon qui pousse de 3:00 à 14:00 : il lâche une Dead Branch.
+tr: A mushroom that grows from 3:00 to 14:00: it drops a Dead Branch.
+
 fr: Un coup droit et court transperce la file des monstres.
 tr: A short, straight strike pierces the line of monsters.
 
@@ -1081,6 +1147,12 @@ tr: A party member is neither in town nor indoors.
 
 fr: Un membre du groupe n'est pas au salon.
 tr: A party member is not in the lobby.
+
+fr: Un MVP de passage, une partie sur quatre : il fuit, et s'en va au bout de trente secondes. Tué, il lâche une Old Purple Box.
+tr: A passing MVP, one run in four: it flees, and leaves after thirty seconds. Killed, it drops an Old Purple Box.
+
+fr: Un pari : la ramasser invoque un mini-boss, qui lâche une Old Blue Box.
+tr: A gamble: picking it up summons a mini-boss, which drops an Old Blue Box.
 
 fr: Un PNJ vous parle.
 tr: An NPC is talking to you.
@@ -1117,6 +1189,18 @@ tr: One leaf is spent, and this level-up with it. Leaves: %d
 
 fr: Une lame d'énergie, très forte, part droit sur le plus proche.
 tr: A very strong blade of energy flies straight at the nearest monster.
+
+fr: Une meute de loups charge le héros.
+tr: A wolf pack charges the hero.
+
+fr: Une meute de Roweens charge le héros.
+tr: A pack of Roweens charges the hero.
+
+fr: Une nuée de Stem Worms traverse le labo.
+tr: A swarm of Stem Worms sweeps through the lab.
+
+fr: Une nuée de Thief Bugs fond sur les gemmes.
+tr: A swarm of Thief Bugs swoops on the gems.
 
 fr: Une onde sombre jaillit de vous et balaie la horde.
 tr: A dark wave bursts from you and sweeps the horde.
@@ -22390,8 +22474,8 @@ tr: The hero walks faster for a while.
 fr: Le premier des morts-vivants, qui annonce la nuit.
 tr: The first of the undead, heralding the night.
 
-fr: Le premier mini-boss : il appelle des Porings à la rescousse.
-tr: The first mini-boss: it calls Porings to its aid.
+fr: Un mini-boss qui appelle des Porings à la rescousse.
+tr: A mini-boss that calls Porings to its aid.
 
 fr: Le premier venu : petit, rapide et fragile.
 tr: The first to come: small, quick and frail.
@@ -22566,9 +22650,6 @@ tr: A heavy wraith among the last to come.
 
 fr: Un squelette d'orc, plus dur que les morts-vivants d'avant.
 tr: An orc skeleton, tougher than the undead before it.
-
-fr: Une bande de Thief Bugs vient voler les gemmes.
-tr: A band of Thief Bugs comes to steal the gems.
 
 fr: Une carte tombée d'un monstre : elle reste au sol jusqu'à la fin, et rejoint l'Album.
 tr: A card dropped by a monster: it stays on the ground until the end, and joins the Album.
@@ -25374,3 +25455,4 @@ tr: var, #var and ##var: what is kept from one login to the next.
 
 fr: variable
 tr: variable
+

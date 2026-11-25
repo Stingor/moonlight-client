@@ -215,26 +215,53 @@ constexpr std::array<WaveRule, 18> kDesertWaves{{
 
 // ── Les événements ─────────────────────────────────────────────────────────
 
-constexpr std::array<EventRule, 7> kDesertEvents{{
-    {.at_ms = 90000, .kind = EventKind::kSwarm, .foe_id = kBabyDesertWolfId, .count = 24},
-    {.at_ms = 150000,
-     .kind = EventKind::kRing,
-     .foe_id = kPecoPecoEggId,
-     .count = 28,
-     .radius_units = Cells(6)},
-    {.at_ms = 270000, .kind = EventKind::kSwarm, .foe_id = kScorpionId, .count = 30},
-    {.at_ms = 390000,
-     .kind = EventKind::kRing,
-     .foe_id = kAntEggId,
-     .count = 12,
-     .radius_units = Cells(7)},
-    {.at_ms = 510000, .kind = EventKind::kRaid, .foe_id = kDeniroId, .count = 24},
-    {.at_ms = 630000, .kind = EventKind::kRaid, .foe_id = kDesertWolfId, .count = 18},
-    {.at_ms = 810000,
-     .kind = EventKind::kRing,
-     .foe_id = kMummyId,
-     .count = 30,
-     .radius_units = Cells(8)},
+// L'après-midi : quatre de six ; le crépuscule : deux de quatre ; la nuit :
+// un de trois.
+using enum EventKind;
+constexpr std::array<EventRule, 1> kPupSwarm{{Part(kSwarm, kBabyDesertWolfId, 24)}};
+constexpr std::array<EventRule, 1> kPecoEggRing{{Part(kRing, kPecoPecoEggId, 28, Cells(6))}};
+constexpr std::array<EventRule, 1> kPickyPincer{{Part(kPincer, kPickyId, 24)}};
+constexpr std::array<EventRule, 1> kScorpionSwarm{{Part(kSwarm, kScorpionId, 30)}};
+// La nuée de voleurs.
+constexpr std::array<EventRule, 1> kThiefBugSwarm{{Part(kSwarm, kThiefBugId, 14)}};
+constexpr std::array<EventRule, 1> kAntEggRing{{Part(kRing, kAntEggId, 12, Cells(7))}};
+constexpr std::array<EventDraw, 6> kAfternoon{{
+    {.from_ms = 60000, .to_ms = 120000, .parts = kPupSwarm},
+    {.from_ms = 90000, .to_ms = 180000, .parts = kPecoEggRing},
+    {.from_ms = 120000, .to_ms = 240000, .parts = kPickyPincer},
+    {.from_ms = 210000, .to_ms = 300000, .parts = kScorpionSwarm},
+    {.from_ms = 240000, .to_ms = 360000, .parts = kThiefBugSwarm},
+    {.from_ms = 330000, .to_ms = 400000, .parts = kAntEggRing},
+}};
+constexpr std::array<EventRule, 1> kDeniroRaid{{Part(kRaid, kDeniroId, 24)}};
+// La charge de meute.
+constexpr std::array<EventRule, 1> kDesertWolfRaid{{Part(kRaid, kDesertWolfId, 18)}};
+constexpr std::array<EventRule, 1> kPierePincer{{Part(kPincer, kPiereId, 28)}};
+constexpr std::array<EventRule, 2> kSandmanRound{{
+    Part(kRing, kSandmanId, 14, Cells(10)),
+    Part(kRing, kSandmanId, 14, Cells(7), kRoundTighteningMs),
+}};
+constexpr std::array<EventDraw, 4> kDusk{{
+    {.from_ms = 460000, .to_ms = 540000, .parts = kDeniroRaid},
+    {.from_ms = 570000, .to_ms = 640000, .parts = kDesertWolfRaid},
+    {.from_ms = 460000, .to_ms = 630000, .parts = kPierePincer},
+    {.from_ms = 480000, .to_ms = 600000, .parts = kSandmanRound},
+}};
+constexpr std::array<EventRule, 1> kMummyRing{{Part(kRing, kMummyId, 30, Cells(8))}};
+constexpr std::array<EventRule, 2> kVeritRound{{
+    Part(kRing, kVeritId, 16, Cells(10)),
+    Part(kRing, kVeritId, 16, Cells(7), kRoundTighteningMs),
+}};
+constexpr std::array<EventRule, 1> kRequiemPincer{{Part(kPincer, kRequiemId, 24)}};
+constexpr std::array<EventDraw, 3> kNight{{
+    {.from_ms = 750000, .to_ms = 830000, .parts = kMummyRing},
+    {.from_ms = 700000, .to_ms = 810000, .parts = kVeritRound},
+    {.from_ms = 720000, .to_ms = 840000, .parts = kRequiemPincer},
+}};
+constexpr std::array<EventActRule, kScheduleActCount> kDesertActs{{
+    {.pool = kAfternoon, .picks = 4},
+    {.pool = kDusk, .picks = 2},
+    {.pool = kNight, .picks = 1},
 }};
 
 // ── Les boss ───────────────────────────────────────────────────────────────
@@ -329,22 +356,33 @@ constexpr std::array<BossMoveRule, 6> kPharaohMoves{{
 
 constexpr std::uint8_t kVagabondWolfEscort = 4;
 
-constexpr std::array<BossRule, 5> kDesertBosses{{
-    {.at_ms = 3 * kMinuteMs,
-     .foe_id = kMasteringId,
-     .walk_ms_per_cell = 300,
-     .moves = kMasteringMoves},
-    {.at_ms = 5 * kMinuteMs,
-     .foe_id = kPhreeoniId,
-     .walk_ms_per_cell = 200,
-     .moves = kPhreeoniMoves},
-    {.at_ms = 7 * kMinuteMs, .foe_id = kMayaId, .walk_ms_per_cell = 200, .moves = kMayaMoves},
-    {.at_ms = 9 * kMinuteMs,
-     .foe_id = kVagabondWolfId,
-     .walk_ms_per_cell = 180,
-     .escort_foe_id = kDesertWolfId,
-     .escort_count = kVagabondWolfEscort,
-     .moves = kVagabondWolfMoves},
+constexpr BossRule kMastering{
+    .foe_id = kMasteringId, .walk_ms_per_cell = 300, .moves = kMasteringMoves};
+constexpr BossRule kPhreeoni{
+    .foe_id = kPhreeoniId, .walk_ms_per_cell = 200, .moves = kPhreeoniMoves};
+constexpr BossRule kMaya{.foe_id = kMayaId, .walk_ms_per_cell = 200, .moves = kMayaMoves};
+constexpr BossRule kVagabondWolf{.foe_id = kVagabondWolfId,
+                                 .walk_ms_per_cell = 180,
+                                 .escort_foe_id = kDesertWolfId,
+                                 .escort_count = kVagabondWolfEscort,
+                                 .moves = kVagabondWolfMoves};
+
+// Les créneaux : le premier candidat est celui qui y paraissait seul.
+constexpr std::array<BossRule, 2> kAt3{
+    {At(kMastering, 3 * kMinuteMs), At(kPhreeoni, 3 * kMinuteMs)}};
+constexpr std::array<BossRule, 3> kAt5{
+    {At(kPhreeoni, 5 * kMinuteMs), At(kMaya, 5 * kMinuteMs), At(kMastering, 5 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt7{{At(kMaya, 7 * kMinuteMs), At(kPhreeoni, 7 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt9{
+    {At(kVagabondWolf, 9 * kMinuteMs), At(kMaya, 9 * kMinuteMs)}};
+constexpr std::array<BossSlotRule, 4> kDesertSlots{{
+    {.candidates = kAt3},
+    {.candidates = kAt5},
+    {.candidates = kAt7},
+    {.candidates = kAt9},
+}};
+
+constexpr std::array<BossRule, 1> kDesertBosses{{
     {.at_ms = 15 * kMinuteMs,
      .foe_id = kPharaohId,
      .final = true,
@@ -357,7 +395,11 @@ constexpr std::array<BossRule, 5> kDesertBosses{{
 std::span<const FoeRule> DesertFoes() { return kDesertFoes; }
 
 ArenaContent DesertContent() {
-  return ArenaContent{.waves = kDesertWaves, .bosses = kDesertBosses, .events = kDesertEvents};
+  return ArenaContent{.waves = kDesertWaves, .bosses = kDesertBosses, .events = {}};
+}
+
+ArenaDraws DesertDraws() {
+  return ArenaDraws{.event_acts = kDesertActs, .boss_slots = kDesertSlots};
 }
 
 }  // namespace ro::sim::survivors

@@ -62,7 +62,11 @@ TEST_CASE("Clés du Codex : une par entrée, aucune répétée dans sa catégori
   CHECK(AllDistinct(items));
 
   std::vector<std::string> events;
-  for (const auto& event : Rules().events) events.push_back(CodexEventKey(event));
+  // Les événements de réserve de la prairie, par leur première naissance (la
+  // seconde d'une ronde est de la même sorte et de la même espèce).
+  for (const auto& act : Rules().arenas.front().event_acts) {
+    for (const auto& draw : act.pool) events.push_back(CodexEventKey(draw.parts.front()));
+  }
   events.emplace_back(moonclient::kCodexElitesKey);
   events.emplace_back(moonclient::kCodexNightKey);
   CHECK(AllDistinct(events));

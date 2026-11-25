@@ -13,6 +13,7 @@
 #include "ro/core/error.h"
 #include "ro/sim/survivors_geometry.h"
 #include "ro/sim/survivors_rules.h"
+#include "ro/sim/survivors_schedule.h"
 
 namespace ro::sim {
 
@@ -464,7 +465,7 @@ core::Result<void> CheckSurvivorsRules(const SurvivorsRules& rules) {
   // Chaque contrôle suppose les précédents : un Id se cherche dans une table
   // déjà sans doublon. Le contenu d'une arène complète passe après le noyau.
   using RulesCheck = core::Result<void> (*)(const SurvivorsRules&);
-  constexpr std::array<RulesCheck, 18> kChecks{CheckUniqueIds,
+  constexpr std::array<RulesCheck, 19> kChecks{CheckUniqueIds,
                                                CheckClasses,
                                                CheckSkills,
                                                CheckCards,
@@ -481,7 +482,8 @@ core::Result<void> CheckSurvivorsRules(const SurvivorsRules& rules) {
                                                survivors::CheckLoot,
                                                survivors::CheckContentTuning,
                                                survivors::CheckMetaRules,
-                                               survivors::CheckTerrains};
+                                               survivors::CheckTerrains,
+                                               survivors::CheckDrawsAndWagers};
   for (const RulesCheck check : kChecks) {
     if (core::Result<void> checked = check(rules); !checked) return checked;
   }

@@ -130,7 +130,7 @@ constexpr FoeBehaviour kBossImmunities{
   return rule;
 }
 
-constexpr std::size_t kPlainsFoeCount = 45;
+constexpr std::size_t kPlainsFoeCount = 46;
 
 // Common(Id, niveau, taille, élément, PV, ms par case, contact, ms, XP[, comportement]).
 // WithCard(…, carte) : un porteur de carte.
@@ -197,6 +197,11 @@ constexpr std::array<FoeRule, kPlainsFoeCount> kFoes{{
     WithCard(
         Boss(FoeRank::kMiniBoss, kVagabondWolfId, 24, kMedium, kEarth, 2400, 150, 11, 1048, 60),
         kVagabondWolfCardId),
+    // Le Golden Thief Bug, MVP de passage (GoldenThiefBugRule) : un mini-boss
+    // au score, qui lâche son propre coffre.
+    WithCard(Boss(FoeRank::kMiniBoss, kGoldenThiefBugId, 64, kLarge, kFire, 1500, 100, 14, 768, 50,
+                  kBossImmunities),
+             kGoldenThiefBugCardId),
     WithCard(Boss(FoeRank::kBoss, kBaphometId, 81, kLarge, kDark, 11000, 100, 35, 768, 0,
                   kBossImmunities),
              kBaphometCardId),
@@ -336,7 +341,9 @@ std::span<const WaveRule> ShippedWaves() { return kWaves; }
 // Lighthalzen, le premier intérieur, en salles, couloirs et halls, avec son
 // bestiaire, et un MVP final tiré par la graine (lot 20). Le numéro 1,
 // celui de l'ancienne arène sur carte, ne se
-// redonne pas : un carnet ou une trame qui le nomme n'en trouve plus.
+// redonne pas : un carnet ou une trame qui le nomme n'en trouve plus. Chacune
+// tire de sa graine ses événements et ses mini-boss, le boss final restant fixe
+// (lot 22).
 std::span<const ArenaRule> ShippedArenas() {
   static const std::array<ArenaRule, 4> kArenas = [] {
     const ArenaContent desert = DesertContent();
@@ -348,7 +355,9 @@ std::span<const ArenaRule> ShippedArenas() {
          .map_name = "",
          .start = std::nullopt,
          .terrain_id = kPlainsTerrainId,
-         .ranked = true},
+         .ranked = true,
+         .event_acts = PlainsEventActs(),
+         .boss_slots = PlainsBossSlots()},
         {.arena_id = 3,
          .key = "morroc_desert",
          .map_name = "",
@@ -357,7 +366,9 @@ std::span<const ArenaRule> ShippedArenas() {
          .ranked = true,
          .waves = desert.waves,
          .bosses = desert.bosses,
-         .events = desert.events},
+         .events = desert.events,
+         .event_acts = DesertDraws().event_acts,
+         .boss_slots = DesertDraws().boss_slots},
         {.arena_id = 4,
          .key = "lutie_snowfield",
          .map_name = "",
@@ -366,7 +377,9 @@ std::span<const ArenaRule> ShippedArenas() {
          .ranked = true,
          .waves = snow.waves,
          .bosses = snow.bosses,
-         .events = snow.events},
+         .events = snow.events,
+         .event_acts = SnowDraws().event_acts,
+         .boss_slots = SnowDraws().boss_slots},
         {.arena_id = 5,
          .key = "lighthalzen_biolab",
          .map_name = "",
@@ -376,7 +389,9 @@ std::span<const ArenaRule> ShippedArenas() {
          .waves = lab.waves,
          .bosses = lab.bosses,
          .events = lab.events,
-         .boss_draws = LabBossDraws()},
+         .boss_draws = LabBossDraws(),
+         .event_acts = LabDraws().event_acts,
+         .boss_slots = LabDraws().boss_slots},
     }};
   }();
   return kArenas;

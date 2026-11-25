@@ -168,6 +168,7 @@ std::uint32_t HatchFoe(SurvivorsField& field, const FoeRule& rule, FieldPoint at
                                       ? tuning.boss_hp_growth_pct_per_minute
                                       : tuning.foe_hp_growth_pct_per_minute;
   std::int32_t hp = PercentOfHp(rule.hp, kPercent + std::int64_t{growth_pct} * minutes);
+  hp = std::max(hp, options.hp_floor);
   if (options.elite) hp = PercentOfHp(hp, rules.elites.hp_pct);
   if (!field.allies.empty()) hp = PercentOfHp(hp, TeamScaleOf(field).foe_hp_pct);
   if (options.boss != nullptr && options.boss->final) {

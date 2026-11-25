@@ -124,10 +124,10 @@ TEST_CASE("Règles survivors : la table livrée porte le ruleset 2", "[sim][surv
   // Le détail du catalogue est épinglé dans survivors_catalogue_test.cpp.
   REQUIRE(shipped.classes.size() == 6U);
   REQUIRE(shipped.skills.size() == 114U);
-  REQUIRE(shipped.cards.size() == 35U);
-  REQUIRE(shipped.foes.size() == 113U);
+  REQUIRE(shipped.cards.size() == 36U);
+  REQUIRE(shipped.foes.size() == 114U);
   REQUIRE(shipped.waves.size() == 18U);
-  REQUIRE(shipped.bosses.size() == 5U);
+  REQUIRE(shipped.bosses.size() == 1U);
   REQUIRE(shipped.arenas.size() == 4U);
 
   // Chaque description est un texte à traduire, jamais vide.
@@ -149,8 +149,10 @@ TEST_CASE("Règles survivors : la table livrée porte le ruleset 2", "[sim][surv
   const FoeRule* mastering = FindFoe(shipped, 1090);
   REQUIRE(mastering != nullptr);
   CHECK(mastering->rank == ro::sim::FoeRank::kMiniBoss);
-  CHECK(shipped.bosses.front().foe_id == 1090);
-  CHECK(shipped.bosses.front().at_ms == 180000U);
+  // Le premier candidat du premier créneau de la prairie.
+  const ro::sim::BossRule& first_slot = shipped.arenas[0].boss_slots.front().candidates.front();
+  CHECK(first_slot.foe_id == 1090);
+  CHECK(first_slot.at_ms == 180000U);
   CHECK(shipped.waves.back().from_ms == 890000U);
   // Aucune arène livrée ne lit de carte : toutes sont des biomes générés.
   CHECK(FindArena(shipped, 1) == nullptr);
@@ -300,8 +302,9 @@ TEST_CASE("Règles survivors : le catalogue livré, valeur par valeur", "[sim][s
   constexpr std::array<std::uint16_t, 3> kStarters{19, 14, 20};
   constexpr std::array<std::uint16_t, 13> kSkillPool{19, 14, 20, 13, 10, 11, 18,
                                                      15, 90, 21, 17, 86, 87};
-  constexpr std::array<std::uint16_t, 16> kCardPool{4019, 4003, 4009, 4001, 4022, 4016, 4072, 4197,
-                                                    4266, 4179, 4183, 4147, 4044, 4079, 4085, 4127};
+  constexpr std::array<std::uint16_t, 17> kCardPool{4019, 4003, 4009, 4001, 4022, 4016,
+                                                    4072, 4197, 4266, 4179, 4183, 4147,
+                                                    4044, 4079, 4085, 4127, 4128};
   CHECK(std::ranges::equal(mage->starter_skills, kStarters));
   CHECK(std::ranges::equal(mage->skill_pool, kSkillPool));
   CHECK(std::ranges::equal(mage->card_pool, kCardPool));

@@ -18,7 +18,7 @@ namespace ro::sim {
 // LES RÈGLES DU MODE SURVIVORS : des données, injectées dans une partie.
 // Si l'essai de rejeu en or change, montez kSurvivorsRulesetVersion : un journal
 // ne se rejoue que contre la version de règles qui l'a produit.
-inline constexpr std::uint16_t kSurvivorsRulesetVersion = 11;
+inline constexpr std::uint16_t kSurvivorsRulesetVersion = 12;
 inline constexpr std::size_t kMostSkillLevels = 8;
 inline constexpr std::size_t kMostCardLevels = 5;
 inline constexpr std::uint8_t kMostOffers = 4;
@@ -312,6 +312,17 @@ struct BossRule {
   std::uint16_t escort_foe_id = 0;     // nés avec lui
   std::uint8_t escort_count = 0;
   std::span<const BossMoveRule> moves;  // son script
+  // Vivant encore `leaves_after_ms` après sa naissance, il s'en va sans être
+  // tué ; 0 : il reste.
+  std::uint32_t leaves_after_ms = 0;
+  // Le coffre qu'il lâche à la place de celui d'un mini-boss ; 0 : celui de
+  // son rang.
+  std::uint16_t chest_item_id = 0;
+};
+// UN CRÉNEAU DE MINI-BOSS : la partie joue l'un de ses candidats, tous à la
+// même heure, aucun final.
+struct BossSlotRule {
+  std::span<const BossRule> candidates;
 };
 struct ArenaRule {
   std::uint16_t arena_id = 0;
@@ -335,13 +346,21 @@ struct ArenaRule {
   // LE TIRAGE DES BOSS : non vide, la partie joue l'un de ces jeux de boss à
   // la place de `bosses`, celui de rang `graine % taille` (ContentOf).
   std::span<const std::span<const BossRule>> boss_draws;
+  // LE DÉROULÉ TIRÉ (DrawSchedule) : les événements que chaque acte tire de
+  // sa réserve s'ajoutent à ceux du contenu, et chaque créneau fait naître l'un
+  // de ses candidats en plus des boss du contenu. Valable aussi pour une arène
+  // qui joue le contenu des règles.
+  std::span<const EventActRule> event_acts;
+  std::span<const BossSlotRule> boss_slots;
 };
 // LE CONTENU QU'UNE PARTIE JOUE : les vagues, les boss et les événements de
-// son arène, ou ceux des règles.
+// son arène, ou ceux des règles ; et les mini-boss qu'une Dead Branch peut
+// invoquer, hors de tout horaire.
 struct ArenaContent {
   std::span<const WaveRule> waves;
   std::span<const BossRule> bosses;
   std::span<const EventRule> events;
+  std::span<const BossRule> branch_bosses;
 };
 struct ClassRule {
   std::uint16_t class_id = 0;
@@ -575,6 +594,11 @@ struct SurvivorsRules {
   ReviveRule revive;
   // Les règles de terrain que nomment les arènes générées.
   std::span<const TerrainRule> terrains;
+  // LES PARIS : la Dead Branch, le Golden Thief Bug et son coffre, ouvert par
+  // la règle `golden_chest` quand son objet est le sien.
+  DeadBranchRule dead_branch;
+  GoldenThiefBugRule golden_thief_bug;
+  ChestRule golden_chest;
 };
 
 // La table livrée : constante, construite une fois.
@@ -687,12 +711,12 @@ struct SurvivorsRules {
 // Le contenu que joue l'arène `arena` : le sien quand elle a des vagues,
 // sinon celui des règles.
 [[nodiscard]] ArenaContent ContentOf(const SurvivorsRules& rules, const ArenaRule& arena);
-// Celui d'une partie de graine `run_seed` : ses boss tirés, s'il y en a.
+// Celui d'une partie de graine `run_seed` : ses boss tirés, s'il y en a. Le
+// déroulé que la partie joue y ajoute ce que tirent ses actes et ses créneaux
+// (DrawSchedule, survivors_schedule.h, où AllContents parcourt aussi ce qu'ils
+// peuvent tirer).
 [[nodiscard]] ArenaContent ContentOf(const SurvivorsRules& rules, const ArenaRule& arena,
                                      std::uint64_t run_seed);
-// Le contenu des règles, puis celui de chaque arène qui a le sien : de quoi
-// parcourir toutes les espèces que les règles font naître.
-[[nodiscard]] std::vector<ArenaContent> AllContents(const SurvivorsRules& rules);
 // L'XP qui mène du niveau `level` au suivant, dans [1, 0xFFFFFFFF] : jamais 0,
 // pour qu'une boucle de montées finisse toujours. Sans segment applicable
 // (courbe vide, niveau 0), 0xFFFFFFFF : aucune montée.

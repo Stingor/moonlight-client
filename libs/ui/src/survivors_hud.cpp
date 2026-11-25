@@ -55,6 +55,7 @@ constexpr float kArrowHalfWidth = 9.0F;
 constexpr ImU32 kBossArrow = IM_COL32(230, 50, 50, 255);
 constexpr ImU32 kChestArrow = IM_COL32(90, 170, 255, 255);
 constexpr ImU32 kMeetingArrow = IM_COL32(120, 230, 120, 255);
+constexpr ImU32 kTreasureArrow = IM_COL32(255, 200, 40, 255);
 constexpr float kArrowIconSide = 24.0F;
 constexpr float kArrowIconGap = 4.0F;
 // Hors d'une fenêtre, la pointe s'en tient à cette distance : l'icône se peint
@@ -74,6 +75,9 @@ constexpr ImU32 kCardCaptionColor = IM_COL32(255, 230, 150, 255);
 
 constexpr float kTeamNoticeHeightShare = 0.18F;
 constexpr ImU32 kTeamNoticeColor = IM_COL32(255, 210, 90, 255);
+// L'annonce d'un boss de passage, en or, sous celle de l'équipe.
+constexpr float kTreasureNoticeHeightShare = 0.23F;
+constexpr ImU32 kTreasureNoticeColor = IM_COL32(255, 200, 40, 255);
 
 void ShadowedText(ImDrawList& draw, ImVec2 at, ImU32 color, const char* text) {
   draw.AddText(ImVec2(at.x + kShadowOffset, at.y + kShadowOffset), kShadowColor, text);
@@ -383,6 +387,8 @@ namespace {
       return kBossArrow;
     case SurvivorsEdgeKind::kChest:
       return kChestArrow;
+    case SurvivorsEdgeKind::kTreasure:
+      return kTreasureArrow;
     case SurvivorsEdgeKind::kMeeting:
       return kMeetingArrow;
   }
@@ -495,6 +501,13 @@ void DrawSurvivorsHud(const SurvivorsHudView& view) {
                  ImVec2(screen->GetCenter().x - notice_width / 2.0F,
                         origin.y + screen->Size.y * kTeamNoticeHeightShare),
                  kTeamNoticeColor, notice);
+  }
+  if (view.treasure_notice != nullptr) {
+    const float notice_width = ImGui::CalcTextSize(view.treasure_notice).x;
+    ShadowedText(draw,
+                 ImVec2(screen->GetCenter().x - notice_width / 2.0F,
+                        origin.y + screen->Size.y * kTreasureNoticeHeightShare),
+                 kTreasureNoticeColor, view.treasure_notice);
   }
   // Sans pieds connus, les avis se posent au centre de l'écran, où se tient
   // le héros que la caméra suit.

@@ -414,11 +414,11 @@ constexpr std::array<CardRule, kCrusaderCardCount> kCrusaderCards{{
 
 // Les cartes du Magicien qui n'ouvrent rien chez lui, le Peco Peco qui le
 // monte, puis les siennes, qu'il prête à ses coéquipiers.
-constexpr std::array<std::uint16_t, 16> kCrusaderCardPool{
-    kSeyrenCardId,  kPupaCardId,     kPaladinRandelCardId, kPoringCardId,
-    kFreezerCardId, kThiefBugCardId, kIsisCardId,          kMasteringCardId,
-    kRandelCardId,  kGolemCardId,    kPecoPecoCardId,      kBaphometCardId,
-    kSmokieCardId,  kMantisCardId,   kOrcSkeletonCardId,   kNightmareCardId};
+constexpr std::array<std::uint16_t, 17> kCrusaderCardPool{
+    kSeyrenCardId,    kPupaCardId,          kPaladinRandelCardId, kPoringCardId, kFreezerCardId,
+    kThiefBugCardId,  kIsisCardId,          kMasteringCardId,     kRandelCardId, kGolemCardId,
+    kPecoPecoCardId,  kBaphometCardId,      kSmokieCardId,        kMantisCardId, kOrcSkeletonCardId,
+    kNightmareCardId, kGoldenThiefBugCardId};
 constexpr std::array<std::uint16_t, kCrusaderCardCount> kCrusaderLentCards{
     kSeyrenCardId, kPaladinRandelCardId, kFreezerCardId, kIsisCardId, kRandelCardId};
 

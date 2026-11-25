@@ -112,6 +112,15 @@ struct Push {
   return ground.Passable(CellOf(point.x), CellOf(point.y));
 }
 
+// UNE DEAD BRANCH SOUS `point` : le héros qui s'y tiendrait la ramasserait.
+[[nodiscard]] bool OnBranch(const SurvivorsField& field, FieldPoint point) {
+  const std::int64_t reach =
+      std::int64_t{field.rules->tuning.hero_radius_units} + field.rules->tuning.pickup_radius_units;
+  return std::ranges::any_of(field.pickups, [&](const SurvivorsPickup& pickup) {
+    return pickup.kind == PickupKind::kDeadBranch && Within(point, pickup.position, reach);
+  });
+}
+
 // UNE MENACE ANNONCÉE sous `point` : un séisme ou une flaque qui n'est pas
 // éteinte, l'acte annoncé d'un monstre (charge, bond, tir : le segment de son
 // corps à son but), ou un tir en vol sur sa course de la seconde qui vient.
@@ -207,13 +216,15 @@ struct Push {
 // Le plus proche objet au sol visible (dans le cadre d'apparition) de sorte
 // `kind`, ou de toute sorte sans `kind` ; le premier tombé à égalité. Une
 // carte au sol n'est jamais visée : elle ne sert pas la partie, et le robot
-// joue la même partie qu'elle tombe ou non.
+// joue la même partie qu'elle tombe ou non. Une Dead Branch ne l'est que
+// `branch_wanted`.
 [[nodiscard]] const SurvivorsPickup* NearestPickup(const SurvivorsField& field,
-                                                   const PickupKind* kind) {
+                                                   const PickupKind* kind, bool branch_wanted) {
   const SurvivorsPickup* chosen = nullptr;
   std::int64_t nearest = std::numeric_limits<std::int64_t>::max();
   for (const SurvivorsPickup& pickup : field.pickups) {
     if (pickup.kind == PickupKind::kCard) continue;
+    if (pickup.kind == PickupKind::kDeadBranch && !branch_wanted) continue;
     if (kind != nullptr && pickup.kind != *kind) continue;
     if (!InsideSpawnFrame(field.rules->spawn_frame, field.hero.position, pickup.position)) continue;
     const std::int64_t distance = DistanceSquared(pickup.position, field.hero.position);
@@ -331,15 +342,19 @@ SurvivorsInput SurvivorsBot::Steer(const SurvivorsField& field) {
   // Meat sous le seuil, l'objet visible le plus proche, la plante visible la
   // plus proche, puis la gemme ou la plante la plus proche à portée dont le
   // segment ne croise aucun monstre.
+  // Le pari de la Dead Branch, pris au-dessus d'un seuil de PV ; en deçà, il
+  // l'évite comme une menace.
+  const bool branch_wanted =
+      profile_.branch_above_pct > 0 && !BelowPct(field.hero, profile_.branch_above_pct);
   std::optional<FieldPoint> goal;
   if (!panicked) {
     constexpr PickupKind kChest = PickupKind::kChest;
     constexpr PickupKind kMeat = PickupKind::kMeat;
-    const SurvivorsPickup* wanted = NearestPickup(field, &kChest);
+    const SurvivorsPickup* wanted = NearestPickup(field, &kChest, false);
     if (wanted == nullptr && BelowPct(field.hero, profile_.heal_below_pct)) {
-      wanted = NearestPickup(field, &kMeat);
+      wanted = NearestPickup(field, &kMeat, false);
     }
-    if (wanted == nullptr) wanted = NearestPickup(field, nullptr);
+    if (wanted == nullptr) wanted = NearestPickup(field, nullptr, branch_wanted);
     const SurvivorsPlant* plant = wanted == nullptr ? NearestVisiblePlant(field) : nullptr;
     if (wanted != nullptr) {
       goal = wanted->position;
@@ -367,11 +382,12 @@ SurvivorsInput SurvivorsBot::Steer(const SurvivorsField& field) {
   std::uint8_t best = kNoHeading;
   std::int64_t best_score = 0;
   for (std::uint8_t heading = 0; heading < kHeadingSteps; heading += kCandidateStride) {
+    const FieldPoint near = Ahead(hero, heading, kNearProbeUnits);
     const FieldPoint far = Ahead(hero, heading, kFarProbeUnits);
-    barred[heading] = !PassableAt(field.ground, Ahead(hero, heading, kNearProbeUnits)) ||
-                      !PassableAt(field.ground, far);
+    barred[heading] = !PassableAt(field.ground, near) || !PassableAt(field.ground, far);
     if (barred[heading]) continue;
-    menaced[heading] = Threatened(field, far);
+    menaced[heading] = Threatened(field, far) ||
+                       (!branch_wanted && (OnBranch(field, near) || OnBranch(field, far)));
     const FieldPoint unit = TurnVector(heading, kSubunitsPerCell);
     std::int64_t score = sum.x * unit.x + sum.y * unit.y;
     if (menaced[heading]) score -= kThreatPenalty;
@@ -472,17 +488,21 @@ SurvivorsAnswer SurvivorsBot::Choose(const SurvivorsField& field) const {
   return answer;
 }
 
-// LES CARTES DU COUP DE L'ARME (Mantis, Orc Skeleton, Nightmare) et Smokie, que
+// LES CARTES DU COUP DE L'ARME (Mantis, Orc Skeleton, Nightmare), Smokie et le
+// Golden Thief Bug, que
 // toutes les classes tirent, ferment chaque ordre de cartes : le robot garde ses
 // préférences, et ne les prend qu'en dernier.
+
+// Le pari de la Dead Branch, que chaque classe prend à ces PV en % ou au-dessus.
+constexpr std::int32_t kBotBranchAbovePct = 80;
 
 const SurvivorsBotProfile& MageBotProfile() {
   // Les skills et les cartes dans l'ordre de préférence du Magicien (robot).
   static constexpr std::array<std::uint16_t, 13> kSkillOrder{19, 13, 10, 11, 18, 15, 14,
                                                              20, 90, 21, 86, 17, 87};
-  static constexpr std::array<std::uint16_t, 16> kCardOrder{4019, 4072, 4003, 4197, 4009, 4022,
+  static constexpr std::array<std::uint16_t, 17> kCardOrder{4019, 4072, 4003, 4197, 4009, 4022,
                                                             4266, 4179, 4183, 4147, 4016, 4001,
-                                                            4079, 4085, 4127, 4044};
+                                                            4079, 4085, 4127, 4044, 4128};
   // Ses sorts de zone — Napalm Beat, Fire Wall, Thunderstorm, Fire Ball — : il
   // en veut deux avant de monter un bolt au-delà du niveau 3, qui ne frappe
   // qu'une cible.
@@ -497,7 +517,8 @@ const SurvivorsBotProfile& MageBotProfile() {
                                             .steady_steps = 5,
                                             .area_skills = kAreaSkills,
                                             .area_skills_wanted = 2,
-                                            .starter_level_before_area = 3};
+                                            .starter_level_before_area = 3,
+                                            .branch_above_pct = kBotBranchAbovePct};
   return kProfile;
 }
 
@@ -509,9 +530,9 @@ const SurvivorsBotProfile& KnightBotProfile() {
   // Les cartes qui ouvrent les évolutions de ces skills d'abord : les
   // emplacements sont comptés, et une carte prise tard n'y trouverait plus de
   // place.
-  static constexpr std::array<std::uint16_t, 16> kCardOrder{4072, 4019, 4179, 4003, 4183, 4031,
+  static constexpr std::array<std::uint16_t, 17> kCardOrder{4072, 4019, 4179, 4003, 4183, 4031,
                                                             4022, 4266, 4197, 4147, 4016, 4001,
-                                                            4079, 4085, 4127, 4044};
+                                                            4079, 4085, 4127, 4044, 4128};
   static const SurvivorsBotProfile kProfile{.skill_order = kSkillOrder,
                                             .card_order = kCardOrder,
                                             .threat_radius_units = Cells(3),
@@ -519,7 +540,8 @@ const SurvivorsBotProfile& KnightBotProfile() {
                                             .gem_reach_units = Cells(10),
                                             .edge_margin_units = Cells(20),
                                             .heal_below_pct = 50,
-                                            .steady_steps = 5};
+                                            .steady_steps = 5,
+                                            .branch_above_pct = kBotBranchAbovePct};
   return kProfile;
 }
 
@@ -532,9 +554,9 @@ const SurvivorsBotProfile& ThiefBotProfile() {
                                                              138, 51, 137, 152, 49};
   // L'esquive d'abord : c'est elle qui le fait tenir devant le boss final. Puis les
   // cartes qui ouvrent les évolutions de ces skills, puis le critique.
-  static constexpr std::array<std::uint16_t, 17> kCardOrder{4102, 4019, 4022, 4183, 4266, 4072,
+  static constexpr std::array<std::uint16_t, 18> kCardOrder{4102, 4019, 4022, 4183, 4266, 4072,
                                                             4044, 4003, 4009, 4197, 4179, 4147,
-                                                            4016, 4001, 4079, 4085, 4127};
+                                                            4016, 4001, 4079, 4085, 4127, 4128};
   static const SurvivorsBotProfile kProfile{.skill_order = kSkillOrder,
                                             .card_order = kCardOrder,
                                             .threat_radius_units = Cells(4),
@@ -544,7 +566,8 @@ const SurvivorsBotProfile& ThiefBotProfile() {
                                             .heal_below_pct = 50,
                                             .steady_steps = 5,
                                             .retreat_below_pct = 30,
-                                            .retreat_radius_units = Cells(7)};
+                                            .retreat_radius_units = Cells(7),
+                                            .branch_above_pct = kBotBranchAbovePct};
   return kProfile;
 }
 
@@ -554,9 +577,9 @@ const SurvivorsBotProfile& ArcherBotProfile() {
   static constexpr std::array<std::uint16_t, 9> kSkillOrder{46,  47,  148, 129, 117,
                                                             115, 116, 45,  121};
   // Les cartes qui ouvrent ses évolutions d'abord, la relève de Phreeoni en tête.
-  static constexpr std::array<std::uint16_t, 16> kCardOrder{4121, 4094, 4115, 4051, 4021, 4010,
+  static constexpr std::array<std::uint16_t, 17> kCardOrder{4121, 4094, 4115, 4051, 4021, 4010,
                                                             4072, 4003, 4197, 4147, 4016, 4001,
-                                                            4079, 4085, 4127, 4044};
+                                                            4079, 4085, 4127, 4044, 4128};
   static const SurvivorsBotProfile kProfile{.skill_order = kSkillOrder,
                                             .card_order = kCardOrder,
                                             .threat_radius_units = Cells(7),
@@ -564,7 +587,8 @@ const SurvivorsBotProfile& ArcherBotProfile() {
                                             .gem_reach_units = Cells(10),
                                             .edge_margin_units = Cells(20),
                                             .heal_below_pct = 50,
-                                            .steady_steps = 5};
+                                            .steady_steps = 5,
+                                            .branch_above_pct = kBotBranchAbovePct};
   return kProfile;
 }
 
@@ -576,9 +600,9 @@ const SurvivorsBotProfile& MerchantBotProfile() {
                                                              233, 155, 236,  8013, 8001, 8005};
   // La carte des homoncules et celle des plantes d'abord, puis celles qui
   // ouvrent ses autres évolutions.
-  static constexpr std::array<std::uint16_t, 16> kCardOrder{4216, 4293, 4043, 4196, 4036, 4417,
+  static constexpr std::array<std::uint16_t, 17> kCardOrder{4216, 4293, 4043, 4196, 4036, 4417,
                                                             4072, 4003, 4197, 4147, 4016, 4001,
-                                                            4079, 4085, 4127, 4044};
+                                                            4079, 4085, 4127, 4044, 4128};
   static const SurvivorsBotProfile kProfile{.skill_order = kSkillOrder,
                                             .card_order = kCardOrder,
                                             .threat_radius_units = Cells(4),
@@ -586,7 +610,8 @@ const SurvivorsBotProfile& MerchantBotProfile() {
                                             .gem_reach_units = Cells(10),
                                             .edge_margin_units = Cells(20),
                                             .heal_below_pct = 50,
-                                            .steady_steps = 5};
+                                            .steady_steps = 5,
+                                            .branch_above_pct = kBotBranchAbovePct};
   return kProfile;
 }
 
@@ -597,9 +622,9 @@ const SurvivorsBotProfile& CrusaderBotProfile() {
   static constexpr std::array<std::uint16_t, 8> kSkillOrder{253, 251, 250, 254, 28, 249, 257, 258};
   // Les cartes qui ouvrent ses évolutions d'abord, puis le Peco Peco et les
   // passifs du Magicien.
-  static constexpr std::array<std::uint16_t, 16> kCardOrder{4358, 4565, 4319, 4572, 4116, 4031,
+  static constexpr std::array<std::uint16_t, 17> kCardOrder{4358, 4565, 4319, 4572, 4116, 4031,
                                                             4003, 4197, 4147, 4016, 4001, 4072,
-                                                            4079, 4085, 4127, 4044};
+                                                            4079, 4085, 4127, 4044, 4128};
   static const SurvivorsBotProfile kProfile{.skill_order = kSkillOrder,
                                             .card_order = kCardOrder,
                                             .threat_radius_units = Cells(3),
@@ -607,7 +632,8 @@ const SurvivorsBotProfile& CrusaderBotProfile() {
                                             .gem_reach_units = Cells(10),
                                             .edge_margin_units = Cells(20),
                                             .heal_below_pct = 50,
-                                            .steady_steps = 5};
+                                            .steady_steps = 5,
+                                            .branch_above_pct = kBotBranchAbovePct};
   return kProfile;
 }
 

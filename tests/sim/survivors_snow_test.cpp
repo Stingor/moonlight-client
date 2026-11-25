@@ -29,8 +29,10 @@ constexpr std::uint16_t kFireBoltId = 19;
 constexpr std::uint32_t kSeed = 2026;
 constexpr std::uint16_t kHatiiId = 1252;
 constexpr std::uint16_t kStormyKnightId = 1251;
-constexpr std::size_t kSnowBossCount = 6;
-constexpr std::size_t kSnowEventCount = 7;
+// Cinq créneaux de mini-boss, de 3:00 à 11:00, et le boss final seul au contenu.
+constexpr std::size_t kSnowSlotCount = 5;
+// Trois actes : l'après-midi, le crépuscule et la nuit.
+constexpr std::size_t kSnowActCount = 3;
 constexpr std::int32_t kSlowPct = 40;
 constexpr std::uint32_t kSlowMs = 2000;
 constexpr std::int32_t kWeakerSlowPct = 20;
@@ -91,18 +93,25 @@ TEST_CASE("Neige survivors : l'arène 4 joue son terrain et son contenu", "[sim]
   REQUIRE(terrain != nullptr);
   CHECK(std::string_view{terrain->key} == "lutie_snowfield");
 
-  REQUIRE(arena->bosses.size() == kSnowBossCount);
-  CHECK(arena->events.size() == kSnowEventCount);
+  REQUIRE(arena->bosses.size() == 1U);
+  CHECK(arena->boss_slots.size() == kSnowSlotCount);
+  CHECK(arena->events.empty());
+  CHECK(arena->event_acts.size() == kSnowActCount);
   CHECK(arena->bosses.back().final);
   CHECK(arena->bosses.back().foe_id == kHatiiId);
   for (const ro::sim::WaveRule& wave : arena->waves) {
     for (const std::uint16_t foe_id : wave.foe_ids) CHECK(ro::sim::FindFoe(Rules(), foe_id));
   }
-  // Stormy Knight et Hatii gèlent ; aucun autre boss ne le fait.
-  for (const ro::sim::BossRule& boss : arena->bosses) {
+  // Stormy Knight et Hatii gèlent ; aucun autre boss ne le fait, candidat d'un
+  // créneau ou final.
+  const auto check_freeze = [](const ro::sim::BossRule& boss) {
     bool freezes = false;
     for (const ro::sim::BossMoveRule& move : boss.moves) freezes = freezes || move.slow_pct > 0;
     CHECK(freezes == (boss.foe_id == kStormyKnightId || boss.foe_id == kHatiiId));
+  };
+  for (const ro::sim::BossRule& boss : arena->bosses) check_freeze(boss);
+  for (const ro::sim::BossSlotRule& slot : arena->boss_slots) {
+    for (const ro::sim::BossRule& boss : slot.candidates) check_freeze(boss);
   }
 }
 

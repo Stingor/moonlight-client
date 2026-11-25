@@ -377,6 +377,8 @@ const char* CodexEventKindName(SurvivorsCodexEventKind kind) {
       return core::Tr("Élites");
     case SurvivorsCodexEventKind::kNight:
       return core::Tr("Nuit");
+    case SurvivorsCodexEventKind::kPincer:
+      return core::Tr("Tenaille");
   }
   return "";
 }
@@ -400,6 +402,7 @@ CodexText CodexEventText(const SurvivorsCodexEntry& entry) {
     case SurvivorsCodexEventKind::kRing:
     case SurvivorsCodexEventKind::kGroup:
     case SurvivorsCodexEventKind::kTanks:
+    case SurvivorsCodexEventKind::kPincer:
       std::snprintf(text.data(), text.size(), core::Tr("À %s : %d %s"), at.data(),
                     static_cast<int>(entry.event_count), CodexLinkName(entry.event_foe));
       break;
@@ -427,6 +430,7 @@ CodexText CodexEntryName(const SurvivorsCodexEntry& entry) {
     case SurvivorsCodexEventKind::kRing:
     case SurvivorsCodexEventKind::kGroup:
     case SurvivorsCodexEventKind::kTanks:
+    case SurvivorsCodexEventKind::kPincer:
       std::snprintf(text.data(), text.size(), core::Tr("%s : %s"),
                     CodexEventKindName(entry.event_kind), CodexLinkName(entry.event_foe));
       break;

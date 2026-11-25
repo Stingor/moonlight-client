@@ -37,13 +37,19 @@ namespace {
 }
 
 // Les poids des espèces : une plante que seules les cartes font pousser pèse
-// son poids × kSproutPct % du héros en scène, et rien sans carte.
+// son poids × kSproutPct % du héros en scène, et rien sans carte ; une plante
+// de Dead Branch, rien tant qu'il ne peut en paraître.
 [[nodiscard]] std::vector<std::uint32_t> PlantWeights(const SurvivorsField& field) {
   const SurvivorsRules& rules = *field.rules;
   const std::int64_t sprout_pct = std::max(field.hero.stats.Of(SurvivorsStat::kSproutPct), 0);
+  const bool branch_open = BranchMayAppear(field);
   std::vector<std::uint32_t> weights;
   weights.reserve(rules.plants.size());
   for (const PlantRule& plant : rules.plants) {
+    if (plant.pickup == PickupKind::kDeadBranch && !branch_open) {
+      weights.push_back(0);
+      continue;
+    }
     weights.push_back(
         plant.sprouted_by_cards
             ? static_cast<std::uint32_t>(std::int64_t{plant.weight} * sprout_pct / kPercent)
@@ -58,6 +64,7 @@ void SowAt(SurvivorsField& field, std::span<const std::uint32_t> weights, FieldP
   const SurvivorsRules& rules = *field.rules;
   const std::size_t pick = field.field_random.PickWeighted(weights);
   if (pick >= rules.plants.size()) return;
+  if (rules.plants[pick].pickup == PickupKind::kDeadBranch) ++field.branches_seen;
   field.plants.push_back(SurvivorsPlant{
       .serial = field.next_serial++, .foe_id = rules.plants[pick].foe_id, .position = at});
 }

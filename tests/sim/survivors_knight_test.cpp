@@ -482,8 +482,9 @@ TEST_CASE("Chevalier survivors : les cartes de ses évolutions lui restent obten
     REQUIRE(foe != nullptr);
     CHECK(foe->rank == ro::sim::FoeRank::kMiniBoss);
     CHECK(std::ranges::find(knight->card_pool, foe->card_item_id) != knight->card_pool.end());
-    CHECK(std::ranges::any_of(
-        rules.bosses, [&](const ro::sim::BossRule& boss) { return boss.foe_id == boss_id; }));
+    CHECK(std::ranges::any_of(rules.arenas.front().boss_slots, [&](const auto& slot) {
+      return std::ranges::contains(slot.candidates, boss_id, &ro::sim::BossRule::foe_id);
+    }));
     // Sa carte lui est garantie, comme au Magicien : c'est ce qui la déverrouille.
     SurvivorsRun run = KnightAtChestTime(rules);
     ro::sim::SurvivorsField& field = run.field_for_tests();

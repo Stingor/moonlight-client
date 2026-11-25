@@ -23,6 +23,7 @@ namespace {
     case ro::sim::PickupKind::kMagnetAll:
       return kGemsGlowPillar;
     case ro::sim::PickupKind::kChest:
+    case ro::sim::PickupKind::kDeadBranch:
     case ro::sim::PickupKind::kCard:
     case ro::sim::PickupKind::kGold:
     case ro::sim::PickupKind::kManual:

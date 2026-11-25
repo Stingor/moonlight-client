@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 namespace ro::sim {
 
@@ -99,7 +100,9 @@ inline constexpr std::uint32_t kMostFrostMs = 3000;
 // les plus proches du héros, à moins de `radius_units`, cèdent l'une après
 // l'autre ; un `foe_id` naît de chacune, dans une flaque d'acide. Une cuve ne
 // cède qu'une fois par partie ; sans cuve à portée, l'événement est soldé.
-enum class EventKind : std::uint8_t { kSwarm, kRaid, kRing, kGroup, kTanks };
+// LA TENAILLE (kPincer) : deux essaims, l'un sur un côté tiré du cadre,
+// l'autre sur le côté opposé ; la première moitié des `count` sur le premier.
+enum class EventKind : std::uint8_t { kSwarm, kRaid, kRing, kGroup, kTanks, kPincer };
 // Une naissance groupée, une fois, à at_ms.
 struct EventRule {
   std::uint32_t at_ms = 0;
@@ -108,6 +111,20 @@ struct EventRule {
   std::uint8_t count = 0;
   std::int32_t radius_units = 0;  // anneau, portée des cuves
   std::uint16_t piece_id = 0;     // les cuves
+};
+
+// UN ÉVÉNEMENT DE RÉSERVE : ses naissances, chacune `at_ms` APRÈS l'instant
+// que la partie tire, à la seconde, dans [from_ms, to_ms].
+struct EventDraw {
+  std::uint32_t from_ms = 0;
+  std::uint32_t to_ms = 0;
+  std::span<const EventRule> parts;
+};
+// UN ACTE DU DÉROULÉ : la partie tire `picks` événements distincts de sa
+// réserve, au plus sa taille.
+struct EventActRule {
+  std::span<const EventDraw> pool;
+  std::uint8_t picks = 0;
 };
 
 // Une élite à first_ms, puis toutes les interval_ms jusqu'à last_ms compris ;
@@ -146,6 +163,9 @@ enum class PickupKind : std::uint8_t {
   // pas de PickupRule : son objet est la carte elle-même.
   kCard,
   kBerry,  // Yggdrasil Berry : tous les PV
+  // Dead Branch : ramassée, elle invoque un mini-boss près du héros
+  // (DeadBranchRule). Hors du plafond des objets, comme un coffre.
+  kDeadBranch,
 };
 // Un objet au sol, ramassé au contact.
 struct PickupRule {
@@ -180,6 +200,36 @@ struct ChestRule {
   std::uint8_t single = 1;
   std::uint8_t triple = 3;
   std::uint8_t quintuple = static_cast<std::uint8_t>(kMostChestGains);
+};
+
+// LA DEAD BRANCH, un pari : elle pousse comme une plante et tombe d'une élite
+// sur `elite_odds`, de `from_ms` à `to_ms` compris, `most_per_run` fois au plus
+// par partie, plantes et élites ensemble. La ramasser fait naître, à
+// `summon_cells` cases devant le héros, l'un des mini-boss que la partie peut
+// tirer, sans escorte, aux PV au moins du dernier mini-boss paru. Un objet
+// nul : aucune Dead Branch.
+struct DeadBranchRule {
+  std::uint16_t item_id = 0;
+  std::uint32_t from_ms = 0;
+  std::uint32_t to_ms = 0;
+  std::uint8_t most_per_run = 0;
+  std::uint32_t elite_odds = 0;  // 0 : aucune élite ne la lâche
+  std::int32_t summon_cells = 0;
+};
+
+// LE GOLDEN THIEF BUG, un MVP de passage : une partie sur `odds`, tirée au
+// départ, il paraît à une seconde tirée de [from_ms, to_ms], suit son script
+// et s'en va au bout de `life_ms` s'il vit encore. Il lâche le coffre
+// `chest_item_id` à la place de celui d'un mini-boss. Une espèce nulle : aucun.
+struct GoldenThiefBugRule {
+  std::uint16_t foe_id = 0;
+  std::uint32_t odds = 0;
+  std::uint32_t from_ms = 0;
+  std::uint32_t to_ms = 0;
+  std::uint32_t life_ms = 0;
+  std::uint32_t walk_ms_per_cell = 0;
+  std::span<const BossMoveRule> moves;
+  std::uint16_t chest_item_id = 0;
 };
 
 }  // namespace ro::sim

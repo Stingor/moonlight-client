@@ -20,7 +20,7 @@ struct ItemKey {
   ro::sim::PickupKind kind;
   const char* key;
 };
-constexpr std::array<ItemKey, 9> kItemKeys{{
+constexpr std::array<ItemKey, 10> kItemKeys{{
     {ro::sim::PickupKind::kChest, "chest"},
     {ro::sim::PickupKind::kMeat, "meat"},
     {ro::sim::PickupKind::kGold, "gold"},
@@ -30,6 +30,7 @@ constexpr std::array<ItemKey, 9> kItemKeys{{
     {ro::sim::PickupKind::kMagnetAll, "magnet_all"},
     {ro::sim::PickupKind::kCard, "card"},
     {ro::sim::PickupKind::kBerry, "berry"},
+    {ro::sim::PickupKind::kDeadBranch, "dead_branch"},
 }};
 
 struct GemKey {
@@ -47,12 +48,13 @@ struct EventKindKey {
   ro::sim::EventKind kind;
   const char* key;
 };
-constexpr std::array<EventKindKey, 5> kEventKindKeys{{
+constexpr std::array<EventKindKey, 6> kEventKindKeys{{
     {ro::sim::EventKind::kSwarm, "swarm"},
     {ro::sim::EventKind::kRaid, "raid"},
     {ro::sim::EventKind::kRing, "ring"},
     {ro::sim::EventKind::kGroup, "group"},
     {ro::sim::EventKind::kTanks, "tanks"},
+    {ro::sim::EventKind::kPincer, "pincer"},
 }};
 
 // Les chiffres d'un identifiant RO : cinq au plus pour 16 bits.

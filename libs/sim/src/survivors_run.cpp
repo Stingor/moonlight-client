@@ -326,7 +326,14 @@ core::Result<SurvivorsRun> SurvivorsRun::Start(const SurvivorsRules& rules, Surv
   SurvivorsField field;
   field.rules = &rules;
   field.hero_class = hero_class;
-  field.content = ContentOf(rules, *arena_rule, start.seed);
+  field.schedule_random = core::Pcg32(start.seed, kScheduleStream);
+  auto schedule = std::make_shared<SurvivorsSchedule>(
+      DrawSchedule(rules, *arena_rule, start.seed, field.schedule_random));
+  field.content = ArenaContent{.waves = ContentOf(rules, *arena_rule).waves,
+                               .bosses = schedule->bosses,
+                               .events = schedule->events,
+                               .branch_bosses = schedule->branch_bosses};
+  field.schedule = std::move(schedule);
   field.start = start;
   if (ground.bounded()) {
     field.foe_grid.Reset(ground.width(), ground.height());

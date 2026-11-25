@@ -534,11 +534,11 @@ constexpr std::array<CardRule, kMerchantCardCount> kMerchantCards{{
 
 // Les cartes du Magicien qui n'ouvrent rien chez lui, puis les siennes, qu'il
 // prête à ses coéquipiers.
-constexpr std::array<std::uint16_t, 16> kMerchantCardPool{
-    kAndreCardId,     kPupaCardId,     kMukaCardId,        kPoringCardId,
-    kIceTitanCardId,  kThiefBugCardId, kMarinCardId,       kMasteringCardId,
-    kSasquatchCardId, kGolemCardId,    kCookieCardId,      kBaphometCardId,
-    kSmokieCardId,    kMantisCardId,   kOrcSkeletonCardId, kNightmareCardId};
+constexpr std::array<std::uint16_t, 17> kMerchantCardPool{
+    kAndreCardId,     kPupaCardId,          kMukaCardId,      kPoringCardId,    kIceTitanCardId,
+    kThiefBugCardId,  kMarinCardId,         kMasteringCardId, kSasquatchCardId, kGolemCardId,
+    kCookieCardId,    kBaphometCardId,      kSmokieCardId,    kMantisCardId,    kOrcSkeletonCardId,
+    kNightmareCardId, kGoldenThiefBugCardId};
 constexpr std::array<std::uint16_t, kMerchantCardCount> kMerchantLentCards{
     kAndreCardId, kMukaCardId, kIceTitanCardId, kMarinCardId, kSasquatchCardId, kCookieCardId};
 

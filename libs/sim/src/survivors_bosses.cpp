@@ -308,13 +308,21 @@ void Hold(SurvivorsField& field, SurvivorsFoe& foe, SurvivorsBossTrack& track, s
 // LE PAS D'UN BOSS : son escorte à l'arrivée, le coup qui tient son corps,
 // puis chaque coup de son script, dans l'ordre du script. La fuite ne part
 // que sur un boss touché depuis le passage précédent. Faux pour un boss parti
-// (mort, ou règle disparue) : son suivi s'efface.
+// (mort, règle disparue, ou parti au bout de sa vie) : son suivi s'efface.
 [[nodiscard]] bool RunBoss(SurvivorsField& field, SurvivorsBossTrack& track) {
-  const std::span<const BossRule> bosses = field.content.bosses;
-  if (track.rule_index >= bosses.size()) return false;
-  const BossRule& boss = bosses[track.rule_index];
+  const BossRule* rule = BossRuleOfTrack(field, track);
+  if (rule == nullptr) return false;
+  const BossRule& boss = *rule;
   SurvivorsFoe* foe = FoeBySerial(field, track.serial);
   if (foe == nullptr) return false;
+  // UN BOSS DE PASSAGE s'en va, sans tué ni butin, au pas où sa vie s'achève.
+  if (boss.leaves_after_ms != 0 &&
+      field.step >= Later(foe->born_step, StepsOf(boss.leaves_after_ms))) {
+    const std::uint32_t serial = track.serial;
+    std::erase_if(field.foes, [serial](const SurvivorsFoe& gone) { return gone.serial == serial; });
+    field.news.boss_departures.push_back(serial);
+    return false;
+  }
   foe->previous_position = foe->position;
   const bool hurt = foe->hp < track.seen_hp;
   track.seen_hp = foe->hp;
@@ -345,19 +353,17 @@ void Hold(SurvivorsField& field, SurvivorsFoe& foe, SurvivorsBossTrack& track, s
 }  // namespace
 
 void TrackBoss(SurvivorsField& field, std::uint32_t serial, std::size_t rule_index) {
-  const std::span<const BossRule> bosses = field.content.bosses;
   const SurvivorsFoe* foe = FoeBySerial(field, serial);
-  if (foe == nullptr || rule_index >= bosses.size() ||
-      rule_index > std::numeric_limits<std::uint16_t>::max()) {
-    return;
-  }
+  if (foe == nullptr || rule_index > std::numeric_limits<std::uint16_t>::max()) return;
   SurvivorsBossTrack track{.serial = serial,
                            .rule_index = static_cast<std::uint16_t>(rule_index),
                            .ready_step = {},
                            .seen_hp = foe->hp,
                            .held_move = kNoBossMove,
                            .escorted = false};
-  const auto& moves = bosses[rule_index].moves;
+  const BossRule* rule = BossRuleOfTrack(field, track);
+  if (rule == nullptr) return;
+  const auto& moves = rule->moves;
   for (std::size_t index = 0; index < std::min(moves.size(), kMostBossMoves); ++index) {
     track.ready_step[index] = Later(field.step, StepsOf(moves[index].first_ms));
   }
@@ -365,13 +371,39 @@ void TrackBoss(SurvivorsField& field, std::uint32_t serial, std::size_t rule_ind
 }
 
 bool IsFinalBoss(const SurvivorsField& field, std::uint32_t serial) {
-  const std::span<const BossRule> bosses = field.content.bosses;
-  for (const SurvivorsBossTrack& track : field.boss_tracks) {
-    if (track.serial == serial) {
-      return track.rule_index < bosses.size() && bosses[track.rule_index].final;
-    }
+  const BossRule* rule = TrackedBossRule(field, serial);
+  return rule != nullptr && rule->final;
+}
+
+std::optional<std::uint32_t> SummonBranchBoss(SurvivorsField& field) {
+  const std::span<const BossRule> branch_bosses = field.content.branch_bosses;
+  if (branch_bosses.empty() || field.rules == nullptr) return std::nullopt;
+  const SurvivorsRules& rules = *field.rules;
+  const std::size_t pick =
+      field.schedule_random.Below(static_cast<std::uint32_t>(branch_bosses.size()));
+  const BossRule& boss = branch_bosses[pick];
+  const FoeRule* rule = FindFoe(rules, boss.foe_id);
+  if (rule == nullptr) return std::nullopt;
+  // AUX PV DE LA MINUTE : au moins ceux du dernier mini-boss paru du déroulé.
+  const std::uint64_t elapsed_ms = std::uint64_t{field.step} * kSurvivorsStepMs;
+  std::int32_t hp_floor = 0;
+  for (const BossRule& scheduled : field.content.bosses) {
+    if (scheduled.at_ms > elapsed_ms) break;
+    const FoeRule* due = FindFoe(rules, scheduled.foe_id);
+    if (scheduled.final || due == nullptr || due->rank != FoeRank::kMiniBoss) continue;
+    hp_floor = due->hp;
   }
-  return false;
+  const FieldPoint wanted =
+      field.hero.position +
+      TurnVector(field.hero.facing, Cells(std::max(rules.dead_branch.summon_cells, 0)));
+  const std::optional<CellPosition> cell = NearestPassable(
+      field.ground, CellOf(wanted.x), CellOf(wanted.y), rules.tuning.spawn_search_ring);
+  if (!cell) return std::nullopt;
+  const std::uint32_t serial = HatchFoe(field, *rule, CellCenter(cell->x, cell->y),
+                                        HatchOptions{.boss = &boss, .hp_floor = hp_floor});
+  field.news.boss_arrivals.push_back(serial);
+  TrackBoss(field, serial, field.content.bosses.size() + pick);
+  return serial;
 }
 
 void RunBossScripts(SurvivorsField& field) {
@@ -386,3 +418,23 @@ void RunBossScripts(SurvivorsField& field) {
 }
 
 }  // namespace ro::sim::survivors
+
+namespace ro::sim {
+
+const BossRule* BossRuleOfTrack(const SurvivorsField& field,
+                                const SurvivorsBossTrack& track) noexcept {
+  const std::span<const BossRule> bosses = field.content.bosses;
+  if (track.rule_index < bosses.size()) return &bosses[track.rule_index];
+  const std::size_t branch = track.rule_index - bosses.size();
+  const std::span<const BossRule> branch_bosses = field.content.branch_bosses;
+  return branch < branch_bosses.size() ? &branch_bosses[branch] : nullptr;
+}
+
+const BossRule* TrackedBossRule(const SurvivorsField& field, std::uint32_t serial) noexcept {
+  for (const SurvivorsBossTrack& track : field.boss_tracks) {
+    if (track.serial == serial) return BossRuleOfTrack(field, track);
+  }
+  return nullptr;
+}
+
+}  // namespace ro::sim

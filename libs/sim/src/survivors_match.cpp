@@ -69,6 +69,7 @@ void AppendSurvivorsNews(SurvivorsNews& into, SurvivorsNews&& more) {
   Extend(into.evolutions, std::move(more.evolutions));
   Extend(into.pickups_taken, std::move(more.pickups_taken));
   Extend(into.boss_arrivals, std::move(more.boss_arrivals));
+  Extend(into.boss_departures, std::move(more.boss_departures));
   Extend(into.boss_moves, std::move(more.boss_moves));
   into.level_ups = static_cast<std::uint16_t>(into.level_ups + more.level_ups);
   for (std::size_t index = 0; index < into.reborn_by_hero.size(); ++index) {

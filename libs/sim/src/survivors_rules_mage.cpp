@@ -569,11 +569,11 @@ constexpr std::array<std::uint16_t, 13> kMageSkillPool{
 // Les seize cartes, celles des boss et de l'arme comprises : la réserve livrée est
 // entière, celle du départ neutre ; une partie libre en retire par ses Id
 // verrouillés ce que le carnet n'a pas débloqué.
-constexpr std::array<std::uint16_t, 16> kMageCardPool{
-    kHornetCardId,  kPupaCardId,      kChonchonCardId,     kPoringCardId,
-    kSporeCardId,   kThiefBugCardId,  kGolemCardId,        kMasteringCardId,
-    kEclipseCardId, kDragonFlyCardId, kVagabondWolfCardId, kBaphometCardId,
-    kSmokieCardId,  kMantisCardId,    kOrcSkeletonCardId,  kNightmareCardId};
+constexpr std::array<std::uint16_t, 17> kMageCardPool{
+    kHornetCardId,       kPupaCardId,          kChonchonCardId,  kPoringCardId,  kSporeCardId,
+    kThiefBugCardId,     kGolemCardId,         kMasteringCardId, kEclipseCardId, kDragonFlyCardId,
+    kVagabondWolfCardId, kBaphometCardId,      kSmokieCardId,    kMantisCardId,  kOrcSkeletonCardId,
+    kNightmareCardId,    kGoldenThiefBugCardId};
 
 constexpr ClassRule kMage{.class_id = kMageClassId,
                           .key = "mage",
@@ -645,10 +645,10 @@ std::span<const SurvivorsSkillRule> ShippedSkills() {
 std::span<const CardRule> ShippedCards() {
   // Une table IMMUABLE, assemblée au premier appel : les cartes du Magicien,
   // puis celles du Chevalier, du Voleur, de l'Archer, du Marchand et du
-  // Croisé, puis celles de l'arme.
+  // Croisé, puis celles de l'arme, puis celle des paris.
   constexpr std::size_t kAllCount = kCards.size() + kKnightCardCount + kThiefCardCount +
                                     kArcherCardCount + kMerchantCardCount + kCrusaderCardCount +
-                                    kWeaponCardCount;
+                                    kWeaponCardCount + kWagerCardCount;
   static const std::array<CardRule, kAllCount> kAllCards = [] {
     std::array<CardRule, kAllCount> cards{};
     const std::span<const CardRule> knight = KnightCards();
@@ -663,7 +663,9 @@ std::span<const CardRule> ShippedCards() {
     out = std::copy_n(archer.begin(), std::min(archer.size(), kArcherCardCount), out);
     out = std::copy_n(merchant.begin(), std::min(merchant.size(), kMerchantCardCount), out);
     out = std::copy_n(crusader.begin(), std::min(crusader.size(), kCrusaderCardCount), out);
-    std::copy_n(weapon.begin(), std::min(weapon.size(), kWeaponCardCount), out);
+    out = std::copy_n(weapon.begin(), std::min(weapon.size(), kWeaponCardCount), out);
+    const std::span<const CardRule> wager = WagerCards();
+    std::copy_n(wager.begin(), std::min(wager.size(), kWagerCardCount), out);
     return cards;
   }();
   return kAllCards;

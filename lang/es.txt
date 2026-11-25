@@ -161,6 +161,9 @@ tr: %s  ·  SP %s  ·  alcance %s\nDoble clic: lanzar  ·  Arrastrar: poner en l
 fr: %s  ·  SP %s  ·  portée %s\nDouble-clic : lancer  ·  Glisser : poser dans la barre\nClic droit : description
 tr: %s  ·  SP %s  ·  alcance %s\nDoble clic: lanzar  ·  Arrastrar: poner en la barra\nClic derecho: descripción
 
+fr: %s ! Il s'enfuit dans %u s
+tr: ¡%s! Huye en %u s
+
 fr: %s %s  ·  il y a %.1f s
 tr: %s %s  ·  hace %.1f s
 
@@ -455,6 +458,9 @@ tr: Probabilidad de una cuarta oferta al subir de nivel.
 fr: Chance de critique : certains coups comptent double.
 tr: Probabilidad de crítico: algunos golpes cuentan el doble.
 
+fr: Chaque Gold ramassé vous rapporte plus de Zeny.
+tr: Cada Gold que recoges te da más Zeny.
+
 fr: Choisis une pièce, puis règle sa couleur.
 tr: Elige una pieza y ajusta su color.
 
@@ -590,11 +596,65 @@ tr: ¡Último naranja!
 fr: Des boules de feu tournent autour de vous.
 tr: Bolas de fuego giran a tu alrededor.
 
+fr: Des cadeaux piégés : des Christmas Cookies surgissent devant le héros.
+tr: Regalos trampa: unos Christmas Cookie surgen delante del héroe.
+
+fr: Des Caramels arrivent de deux côtés opposés.
+tr: Unos Caramel llegan desde dos lados opuestos.
+
+fr: Des chercheurs archers prennent le héros en tenaille.
+tr: Unos investigadores arqueros atrapan al héroe en una pinza.
+
+fr: Des chercheurs assassins surgissent de deux côtés opposés.
+tr: Unos investigadores asesinos surgen desde dos lados opuestos.
+
+fr: Des chercheuses prêtresses se posent en anneau, puis le resserrent.
+tr: Unas investigadoras sacerdotisas se colocan en anillo y luego lo cierran.
+
 fr: Des coups de dague frappent le monstre à portée de bras.
 tr: Golpes de daga golpean al monstruo al alcance de tu brazo.
 
 fr: Des couteaux droits traversent la file et l'empoisonnent.
 tr: Cuchillos rectos atraviesan la fila y la envenenan.
+
+fr: Des cuves cèdent : des chercheurs sorciers en sortent.
+tr: Unos tanques ceden: salen investigadores hechiceros.
+
+fr: Des Gazetis prennent le héros en tenaille.
+tr: Unos Gazeti atrapan al héroe en una pinza.
+
+fr: Des Marins glissent de deux côtés opposés.
+tr: Unos Marin se deslizan desde dos lados opuestos.
+
+fr: Des Pickys arrivent de deux côtés opposés.
+tr: Unos Picky llegan desde dos lados opuestos.
+
+fr: Des Pieres prennent le héros en tenaille.
+tr: Unos Piere atrapan al héroe en una pinza.
+
+fr: Des Porings arrivent de deux côtés opposés.
+tr: Unos Poring llegan desde dos lados opuestos.
+
+fr: Des Requiems surgissent de deux côtés opposés.
+tr: Unos Requiem surgen desde dos lados opuestos.
+
+fr: Des Sandmen se dressent en anneau, puis le resserrent.
+tr: Unos Sandman se alzan en anillo y luego lo cierran.
+
+fr: Des Sasquatchs arrivent de deux côtés opposés.
+tr: Unos Sasquatch llegan desde dos lados opuestos.
+
+fr: Des Snowiers se posent en anneau, puis le resserrent.
+tr: Unos Snowier se colocan en anillo y luego lo cierran.
+
+fr: Des squelettes prennent le héros en tenaille.
+tr: Unos esqueletos atrapan al héroe en una pinza.
+
+fr: Des Verits se lèvent en anneau, puis le resserrent.
+tr: Unos Verit se levantan en anillo y luego lo cierran.
+
+fr: Des Whispers surgissent de deux côtés opposés.
+tr: Unos Whisper surgen desde dos lados opuestos.
 
 fr: Des éclats d'esprit frappent là où les monstres se pressent.
 tr: Estallidos de espíritu golpean donde se agolpan los monstruos.
@@ -1025,6 +1085,9 @@ tr: Tinte del icono
 fr: Teintes voisines
 tr: Tonos vecinos
 
+fr: Tenaille
+tr: Pinza
+
 fr: Tenue alternative
 tr: Atuendo alternativo
 
@@ -1061,6 +1124,9 @@ tr: Una orden del servidor para este item espera el script: lo escrito la muestr
 fr: Un bond en arrière blesse et repousse ce qui vous talonne.
 tr: Un salto atrás hiere y repele lo que te pisa los talones.
 
+fr: Un champignon qui pousse de 3:00 à 14:00 : il lâche une Dead Branch.
+tr: Un champiñón que crece de 3:00 a 14:00: suelta una Dead Branch.
+
 fr: Un coup droit et court transperce la file des monstres.
 tr: Un golpe recto y corto atraviesa la fila de monstruos.
 
@@ -1081,6 +1147,12 @@ tr: Un miembro del grupo no está ni en la ciudad ni en un interior.
 
 fr: Un membre du groupe n'est pas au salon.
 tr: Un miembro del grupo no está en la sala.
+
+fr: Un MVP de passage, une partie sur quatre : il fuit, et s'en va au bout de trente secondes. Tué, il lâche une Old Purple Box.
+tr: Un MVP de paso, una partida de cada cuatro: huye y se va al cabo de treinta segundos. Si lo matas, suelta una Old Purple Box.
+
+fr: Un pari : la ramasser invoque un mini-boss, qui lâche une Old Blue Box.
+tr: Una apuesta: recogerla invoca a un minijefe, que suelta una Old Blue Box.
 
 fr: Un PNJ vous parle.
 tr: Un PNJ te está hablando.
@@ -1117,6 +1189,18 @@ tr: Se gasta una hoja, y con ella esta subida de nivel. Hojas: %d
 
 fr: Une lame d'énergie, très forte, part droit sur le plus proche.
 tr: Una hoja de energía, muy fuerte, sale recta hacia el más cercano.
+
+fr: Une meute de loups charge le héros.
+tr: Una manada de lobos carga contra el héroe.
+
+fr: Une meute de Roweens charge le héros.
+tr: Una manada de Roween carga contra el héroe.
+
+fr: Une nuée de Stem Worms traverse le labo.
+tr: Un enjambre de Stem Worm cruza el laboratorio.
+
+fr: Une nuée de Thief Bugs fond sur les gemmes.
+tr: Un enjambre de Thief Bug se lanza sobre las gemas.
 
 fr: Une onde sombre jaillit de vous et balaie la horde.
 tr: Una onda oscura brota de ti y barre a la horda.
@@ -22390,8 +22474,8 @@ tr: El héroe camina más rápido durante un rato.
 fr: Le premier des morts-vivants, qui annonce la nuit.
 tr: El primero de los no muertos, que anuncia la noche.
 
-fr: Le premier mini-boss : il appelle des Porings à la rescousse.
-tr: El primer minijefe: llama a Porings en su ayuda.
+fr: Un mini-boss qui appelle des Porings à la rescousse.
+tr: Un minijefe que llama a Porings en su ayuda.
 
 fr: Le premier venu : petit, rapide et fragile.
 tr: El primero en llegar: pequeño, rápido y frágil.
@@ -22566,9 +22650,6 @@ tr: Un espectro pesado entre los últimos en llegar.
 
 fr: Un squelette d'orc, plus dur que les morts-vivants d'avant.
 tr: Un esqueleto de orco, más duro que los no muertos anteriores.
-
-fr: Une bande de Thief Bugs vient voler les gemmes.
-tr: Una banda de Thief Bugs viene a robar las gemas.
 
 fr: Une carte tombée d'un monstre : elle reste au sol jusqu'à la fin, et rejoint l'Album.
 tr: Una carta caída de un monstruo: queda en el suelo hasta el final, y se une al Álbum.
@@ -25374,3 +25455,4 @@ tr: var, #var y ##var: lo que se guarda de una conexión a otra.
 
 fr: variable
 tr: variable
+

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -109,6 +110,9 @@ struct SurvivorsViewFacts {
 
 // Ce qu'un lien du Codex désigne : un sort, un objet ou une classe RO.
 enum class CodexLinkKind : std::uint8_t { kSkill, kItem, kFoe };
+
+// L'annonce d'un boss de passage : son nom et les secondes qui lui restent.
+inline constexpr std::size_t kTreasureNoticeBytes = 160;
 
 class SurvivorsViews {
  public:
@@ -254,6 +258,8 @@ class SurvivorsViews {
   std::vector<ro::ui::SurvivorsHudSlot> skill_slots_;
   std::vector<ro::ui::SurvivorsHudSlot> card_slots_;
   std::vector<ro::ui::SurvivorsEdgeTarget> edge_targets_;
+  // L'annonce du boss de passage, traduite, que le HUD lit à cette image.
+  std::array<char, kTreasureNoticeBytes> treasure_notice_ = {};
   std::vector<ro::ui::SurvivorsMinimapDot> minimap_dots_;
   std::vector<ro::ui::SurvivorsOfferCard> offer_cards_;
   // Les recettes de chaque offre, que ses cartes désignent.

@@ -38,6 +38,10 @@ struct SurvivorsBotProfile {
   std::span<const std::uint16_t> area_skills;
   std::size_t area_skills_wanted = 0;
   std::uint8_t starter_level_before_area = 0;
+  // LE PARI : à ces PV en % ou au-dessus, il va chercher une Dead Branch
+  // visible comme tout objet ; en deçà, il l'évite comme une menace annoncée.
+  // 0 : jamais.
+  std::int32_t branch_above_pct = 0;
 };
 
 class SurvivorsBot {
@@ -47,7 +51,8 @@ class SurvivorsBot {
   // produit scalaire avec la somme de la fuite, du retour au centre, et du
   // désir ou de l'orbite ; un cap dont le point à une ou deux cases est muré
   // est écarté, un cap dont le point à deux cases tombe dans une menace
-  // annoncée est pénalisé. Le meilleur l'emporte, le plus petit à égalité ;
+  // annoncée, ou dont un point mène sur une Dead Branch qu'il ne veut pas, est
+  // pénalisé. Le meilleur l'emporte, le plus petit à égalité ;
   // kNoHeading quand rien ne pousse et que le héros ne se tient dans aucune
   // menace, ou que tous les caps sont murés. Le cap tenu ne change qu'après
   // `steady_steps` pas, ou s'il devient muré ou menacé.

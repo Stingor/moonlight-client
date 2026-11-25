@@ -226,26 +226,50 @@ constexpr std::array<WaveRule, 18> kSnowWaves{{
 
 // ── Les événements ─────────────────────────────────────────────────────────
 
-constexpr std::array<EventRule, 7> kSnowEvents{{
-    {.at_ms = 90000, .kind = EventKind::kSwarm, .foe_id = kSantaPoringId, .count = 24},
-    {.at_ms = 150000,
-     .kind = EventKind::kRing,
-     .foe_id = kIceicleId,
-     .count = 20,
-     .radius_units = Cells(6)},
-    {.at_ms = 270000, .kind = EventKind::kRaid, .foe_id = kCookieId, .count = 24},
-    {.at_ms = 390000,
-     .kind = EventKind::kRing,
-     .foe_id = kIceicleId,
-     .count = 14,
-     .radius_units = Cells(7)},
-    {.at_ms = 510000, .kind = EventKind::kSwarm, .foe_id = kSiromaId, .count = 30},
-    {.at_ms = 630000, .kind = EventKind::kRaid, .foe_id = kBabyHatiiId, .count = 18},
-    {.at_ms = 810000,
-     .kind = EventKind::kRing,
-     .foe_id = kIceTitanId,
-     .count = 20,
-     .radius_units = Cells(8)},
+// L'après-midi : quatre de six ; le crépuscule : deux de quatre ; la nuit :
+// un de trois.
+using enum EventKind;
+constexpr std::array<EventRule, 1> kSantaSwarm{{Part(kSwarm, kSantaPoringId, 24)}};
+constexpr std::array<EventRule, 1> kIceicleRing{{Part(kRing, kIceicleId, 20, Cells(6))}};
+constexpr std::array<EventRule, 1> kMarinPincer{{Part(kPincer, kMarinId, 24)}};
+constexpr std::array<EventRule, 1> kCookieRaid{{Part(kRaid, kCookieId, 24)}};
+// Les cadeaux piégés : des Christmas Cookie, droit devant le héros.
+constexpr std::array<EventRule, 1> kTrappedGifts{{Part(kGroup, kChristmasCookieId, 10)}};
+constexpr std::array<EventRule, 1> kIceicleCircle{{Part(kRing, kIceicleId, 14, Cells(7))}};
+constexpr std::array<EventDraw, 6> kAfternoon{{
+    {.from_ms = 60000, .to_ms = 120000, .parts = kSantaSwarm},
+    {.from_ms = 90000, .to_ms = 180000, .parts = kIceicleRing},
+    {.from_ms = 120000, .to_ms = 240000, .parts = kMarinPincer},
+    {.from_ms = 210000, .to_ms = 300000, .parts = kCookieRaid},
+    {.from_ms = 240000, .to_ms = 360000, .parts = kTrappedGifts},
+    {.from_ms = 330000, .to_ms = 400000, .parts = kIceicleCircle},
+}};
+constexpr std::array<EventRule, 1> kSiromaSwarm{{Part(kSwarm, kSiromaId, 30)}};
+// La charge de meute.
+constexpr std::array<EventRule, 1> kHatiiPupRaid{{Part(kRaid, kBabyHatiiId, 18)}};
+constexpr std::array<EventRule, 1> kGazetiPincer{{Part(kPincer, kGazetiId, 28)}};
+constexpr std::array<EventRule, 2> kSnowierRound{{
+    Part(kRing, kSnowierId, 14, Cells(10)),
+    Part(kRing, kSnowierId, 14, Cells(7), kRoundTighteningMs),
+}};
+constexpr std::array<EventDraw, 4> kDusk{{
+    {.from_ms = 460000, .to_ms = 540000, .parts = kSiromaSwarm},
+    {.from_ms = 570000, .to_ms = 640000, .parts = kHatiiPupRaid},
+    {.from_ms = 460000, .to_ms = 630000, .parts = kGazetiPincer},
+    {.from_ms = 480000, .to_ms = 600000, .parts = kSnowierRound},
+}};
+constexpr std::array<EventRule, 1> kIceTitanRing{{Part(kRing, kIceTitanId, 20, Cells(8))}};
+constexpr std::array<EventRule, 1> kRoweenRaid{{Part(kRaid, kRoweenId, 18)}};
+constexpr std::array<EventRule, 1> kSasquatchPincer{{Part(kPincer, kSasquatchId, 20)}};
+constexpr std::array<EventDraw, 3> kNight{{
+    {.from_ms = 750000, .to_ms = 830000, .parts = kIceTitanRing},
+    {.from_ms = 700000, .to_ms = 810000, .parts = kRoweenRaid},
+    {.from_ms = 720000, .to_ms = 840000, .parts = kSasquatchPincer},
+}};
+constexpr std::array<EventActRule, kScheduleActCount> kSnowActs{{
+    {.pool = kAfternoon, .picks = 4},
+    {.pool = kDusk, .picks = 2},
+    {.pool = kNight, .picks = 1},
 }};
 
 // ── Les boss ───────────────────────────────────────────────────────────────
@@ -355,29 +379,40 @@ constexpr std::array<BossMoveRule, 6> kHatiiMoves{{
 
 constexpr std::uint8_t kFreezerEscort = 4;
 
-// Un mini-boss toutes les deux minutes de 3:00 à 11:00, puis Hatii à 15:00.
-// Antonio, à 11:00, ne frappe presque pas : il fuit, et son coffre est le
-// répit avant la nuit de la glace.
-constexpr std::array<BossRule, 6> kSnowBosses{{
-    {.at_ms = 3 * kMinuteMs, .foe_id = kChepetId, .walk_ms_per_cell = 300, .moves = kChepetMoves},
-    {.at_ms = 5 * kMinuteMs,
-     .foe_id = kMystCaseId,
-     .walk_ms_per_cell = 250,
-     .moves = kMystCaseMoves},
-    {.at_ms = 7 * kMinuteMs,
-     .foe_id = kStormyKnightId,
-     .walk_ms_per_cell = 200,
-     .moves = kStormyKnightMoves},
-    {.at_ms = 9 * kMinuteMs,
-     .foe_id = kFreezerId,
-     .walk_ms_per_cell = 180,
-     .escort_foe_id = kBabyHatiiId,
-     .escort_count = kFreezerEscort,
-     .moves = kFreezerMoves},
-    {.at_ms = 11 * kMinuteMs,
-     .foe_id = kAntonioId,
-     .walk_ms_per_cell = 120,
-     .moves = kAntonioMoves},
+// Un mini-boss toutes les deux minutes de 3:00 à 11:00, tiré parmi les
+// candidats de son créneau, puis Hatii à 15:00. Antonio ne frappe presque
+// pas : il fuit, et son coffre est un répit avant la nuit de la glace.
+constexpr BossRule kChepet{.foe_id = kChepetId, .walk_ms_per_cell = 300, .moves = kChepetMoves};
+constexpr BossRule kMystCase{
+    .foe_id = kMystCaseId, .walk_ms_per_cell = 250, .moves = kMystCaseMoves};
+constexpr BossRule kStormyKnight{
+    .foe_id = kStormyKnightId, .walk_ms_per_cell = 200, .moves = kStormyKnightMoves};
+constexpr BossRule kFreezer{.foe_id = kFreezerId,
+                            .walk_ms_per_cell = 180,
+                            .escort_foe_id = kBabyHatiiId,
+                            .escort_count = kFreezerEscort,
+                            .moves = kFreezerMoves};
+constexpr BossRule kAntonio{.foe_id = kAntonioId, .walk_ms_per_cell = 120, .moves = kAntonioMoves};
+
+// Les créneaux : le premier candidat est celui qui y paraissait seul.
+constexpr std::array<BossRule, 2> kAt3{{At(kChepet, 3 * kMinuteMs), At(kMystCase, 3 * kMinuteMs)}};
+constexpr std::array<BossRule, 3> kAt5{
+    {At(kMystCase, 5 * kMinuteMs), At(kStormyKnight, 5 * kMinuteMs), At(kChepet, 5 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt7{
+    {At(kStormyKnight, 7 * kMinuteMs), At(kMystCase, 7 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt9{
+    {At(kFreezer, 9 * kMinuteMs), At(kStormyKnight, 9 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt11{
+    {At(kAntonio, 11 * kMinuteMs), At(kFreezer, 11 * kMinuteMs)}};
+constexpr std::array<BossSlotRule, 5> kSnowSlots{{
+    {.candidates = kAt3},
+    {.candidates = kAt5},
+    {.candidates = kAt7},
+    {.candidates = kAt9},
+    {.candidates = kAt11},
+}};
+
+constexpr std::array<BossRule, 1> kSnowBosses{{
     {.at_ms = 15 * kMinuteMs,
      .foe_id = kHatiiId,
      .final = true,
@@ -389,8 +424,10 @@ constexpr std::array<BossRule, 6> kSnowBosses{{
 
 std::span<const FoeRule> SnowFoes() { return kSnowFoes; }
 
+ArenaDraws SnowDraws() { return ArenaDraws{.event_acts = kSnowActs, .boss_slots = kSnowSlots}; }
+
 ArenaContent SnowContent() {
-  return ArenaContent{.waves = kSnowWaves, .bosses = kSnowBosses, .events = kSnowEvents};
+  return ArenaContent{.waves = kSnowWaves, .bosses = kSnowBosses, .events = {}};
 }
 
 }  // namespace ro::sim::survivors

@@ -86,11 +86,12 @@ struct GoldenWatch {
 // et répond les mêmes choix : le bilan épinglé le vérifie.
 [[nodiscard]] const GoldenWatch& Golden() {
   static const GoldenWatch kWatch = [] {
-    const std::span<const ro::sim::EventRule> events = GoldenRules().events;
-    GoldenWatch watch{.play = PlayGolden(kGoldenSeed, 0),
-                      .event_births = std::vector<std::uint32_t>(events.size(), 0)};
+    GoldenWatch watch{.play = PlayGolden(kGoldenSeed, 0), .event_births = {}};
     REQUIRE(watch.play.has_value());
     const ro::sim::SurvivorsField& field = watch.play->run().field();
+    // Les événements que la graine a tirés.
+    const std::span<const ro::sim::EventRule> events = field.content.events;
+    watch.event_births.assign(events.size(), 0);
     while (field.step < kGoldenSteps && field.phase != SurvivorsPhase::kOver) {
       const std::uint32_t step_before = field.step;
       const std::size_t event_before = field.next_event;
@@ -259,19 +260,19 @@ TEST_CASE("Rejeu survivors : la partie en or se rejoue depuis ses octets", "[sim
   const SurvivorsTally& tally = play->run().tally();
   const ro::sim::SurvivorsField& field = play->run().field();
 
-  // La couverture : l'essaim de 1:30 et l'anneau de 2:30, la première élite
-  // tuée et son coffre ouvert, Mastering né, l'essaim de 4:30, un skill à
-  // éclats, tir droit, mur, nova ou anneau, un skill monté. Un événement est
-  // couvert quand il a fait naître au moins un monstre, pas quand son heure
-  // est passée. La partie tient ses cinq minutes, ou tombe après l'essaim de
-  // 4:30. Sinon on change la graine, jamais les règles.
-  constexpr std::size_t kEarlySwarm = 0;  // l'essaim de 1:30
-  constexpr std::size_t kFirstRing = 1;   // l'anneau de 2:30
-  constexpr std::size_t kLateSwarm = 2;   // l'essaim de 4:30
-  REQUIRE(GoldenRules().events.size() > kLateSwarm);
-  REQUIRE(GoldenRules().events[kLateSwarm].kind == ro::sim::EventKind::kSwarm);
-  REQUIRE(GoldenRules().events[kLateSwarm].at_ms <=
-          std::uint64_t{kGoldenSteps} * ro::sim::kSurvivorsStepMs);
+  // La couverture : les trois premiers événements que la graine a tirés, la
+  // première élite tuée et son coffre ouvert, le premier mini-boss né, un
+  // skill à éclats, tir droit, mur, nova ou anneau, un skill monté. Un
+  // événement est couvert quand il a fait naître au moins un monstre, pas
+  // quand son heure est passée. La partie tient ses cinq minutes, ou tombe
+  // après le troisième événement. Sinon on change la graine, jamais les
+  // règles.
+  constexpr std::size_t kEarlySwarm = 0;
+  constexpr std::size_t kFirstRing = 1;
+  constexpr std::size_t kLateSwarm = 2;
+  const std::span<const ro::sim::EventRule> drawn = field.content.events;
+  REQUIRE(drawn.size() > kLateSwarm);
+  REQUIRE(drawn[kLateSwarm].at_ms <= std::uint64_t{kGoldenSteps} * ro::sim::kSurvivorsStepMs);
   CHECK((tally.outcome == SurvivorsOutcome::kRunning || tally.outcome == SurvivorsOutcome::kFell));
   CHECK(field.next_event > kLateSwarm);
   const std::vector<std::uint32_t>& births = Golden().event_births;

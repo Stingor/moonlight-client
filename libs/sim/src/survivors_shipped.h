@@ -330,16 +330,62 @@ inline constexpr std::size_t kLabFoeCount = 26;
 [[nodiscard]] ArenaContent LabContent();
 [[nodiscard]] std::span<const std::span<const BossRule>> LabBossDraws();
 
-// survivors_rules_bosses.cpp : les mini-boss, le boss final et leurs coups.
+// survivors_rules_bosses.cpp : le boss final de la prairie ; ses mini-boss,
+// candidats de ses créneaux, et leurs coups.
 [[nodiscard]] std::span<const BossRule> ShippedBosses();
 
-// survivors_rules_events.cpp : les événements, les élites, le coffre, les
+// survivors_rules_events.cpp : les réserves d'événements de la prairie, les élites, le coffre, les
 // plantes et les objets au sol.
-[[nodiscard]] std::span<const EventRule> ShippedEvents();
 [[nodiscard]] EliteRule ShippedElites();
 [[nodiscard]] ChestRule ShippedChest();
 [[nodiscard]] std::span<const PlantRule> ShippedPlants();
 [[nodiscard]] std::span<const PickupRule> ShippedPickups();
+
+// ── LE DÉROULÉ TIRÉ de chaque arène (DrawSchedule) ─────────────────────────
+struct ArenaDraws {
+  std::span<const EventActRule> event_acts;
+  std::span<const BossSlotRule> boss_slots;
+};
+// survivors_rules_events.cpp et survivors_rules_bosses.cpp : la prairie.
+[[nodiscard]] std::span<const EventActRule> PlainsEventActs();
+[[nodiscard]] std::span<const BossSlotRule> PlainsBossSlots();
+// Chaque biome dans son fichier.
+[[nodiscard]] ArenaDraws DesertDraws();
+[[nodiscard]] ArenaDraws SnowDraws();
+[[nodiscard]] ArenaDraws LabDraws();
+
+// Les trois actes du déroulé : l'après-midi (0–7 min), le crépuscule (7–11)
+// et la nuit (11–15).
+inline constexpr std::size_t kScheduleActCount = 3;
+// LA RONDE : un anneau, puis un second plus serré, trois secondes après.
+inline constexpr std::uint32_t kRoundTighteningMs = 3000;
+// Une naissance d'un événement de réserve, `after_ms` après l'instant tiré.
+[[nodiscard]] constexpr EventRule Part(EventKind kind, std::uint16_t foe_id, std::uint8_t count,
+                                       std::int32_t radius_units = 0,
+                                       std::uint32_t after_ms = 0) noexcept {
+  return EventRule{.at_ms = after_ms,
+                   .kind = kind,
+                   .foe_id = foe_id,
+                   .count = count,
+                   .radius_units = radius_units};
+}
+// Le boss `boss` paru à `at_ms` : un candidat d'un créneau.
+[[nodiscard]] constexpr BossRule At(BossRule boss, std::uint32_t at_ms) noexcept {
+  boss.at_ms = at_ms;
+  return boss;
+}
+
+// survivors_rules_wagers.cpp : les paris — la Dead Branch, le Golden Thief
+// Bug, son coffre et sa carte, que ShippedCards met en dernier.
+inline constexpr std::uint16_t kGoldenThiefBugId = 1086;
+inline constexpr std::uint16_t kGoldenThiefBugCardId = 4128;
+inline constexpr std::uint16_t kDeadBranchId = 604;
+inline constexpr std::uint16_t kOldPurpleBoxId = 617;
+inline constexpr std::size_t kWagerCardCount = 1;
+[[nodiscard]] DeadBranchRule ShippedDeadBranch();
+[[nodiscard]] GoldenThiefBugRule ShippedGoldenThiefBug();
+[[nodiscard]] ChestRule ShippedGoldenChest();
+[[nodiscard]] std::span<const CardRule> WagerCards();
 
 // survivors_rules_terrain.cpp : les règles de terrain des arènes générées.
 [[nodiscard]] std::span<const TerrainRule> ShippedTerrains();

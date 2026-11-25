@@ -88,25 +88,43 @@ void RaiseCommonBounds(const SurvivorsRules& rules, std::uint16_t foe_id,
   bounds.most_common_kill_exp = std::max(bounds.most_common_kill_exp, exp);
 }
 
+// Les bornes d'un boss : son instant, ses points et son XP.
+[[nodiscard]] SurvivorsBossBound BoundOf(const SurvivorsRules& rules, const BossRule& boss) {
+  const FoeRule* foe = FindFoe(rules, boss.foe_id);
+  return SurvivorsBossBound{.at_ms = boss.at_ms,
+                            .kill_points = foe == nullptr ? 0U : KillPoints(*foe, false),
+                            .exp = foe == nullptr ? 0U : foe->exp,
+                            .final = boss.final};
+}
+
+// Deux bornes en une : le plus tôt paru, le plus riche.
+[[nodiscard]] SurvivorsBossBound Richer(const SurvivorsBossBound& held,
+                                        const SurvivorsBossBound& bound) {
+  return SurvivorsBossBound{.at_ms = std::min(held.at_ms, bound.at_ms),
+                            .kill_points = std::max(held.kill_points, bound.kill_points),
+                            .exp = std::max(held.exp, bound.exp),
+                            .final = held.final || bound.final};
+}
+
+// Les tués ordinaires qui viennent avec un boss : son escorte, ses invoqués.
+void RaiseCompanionBounds(const SurvivorsRules& rules, const BossRule& boss,
+                          SurvivorsArenaBounds& bounds) {
+  if (boss.escort_count > 0) RaiseCommonBounds(rules, boss.escort_foe_id, bounds);
+  for (const BossMoveRule& move : boss.moves) {
+    if (move.kind == BossMoveKind::kSummon) RaiseCommonBounds(rules, move.foe_id, bounds);
+  }
+}
+
 // Les boss d'un tirage, versés rang par rang dans les bornes.
 void MergeBosses(const SurvivorsRules& rules, std::span<const BossRule> bosses,
                  SurvivorsArenaBounds& bounds) {
   for (std::size_t slot = 0; slot < bosses.size(); ++slot) {
-    const BossRule& boss = bosses[slot];
-    const FoeRule* foe = FindFoe(rules, boss.foe_id);
-    const SurvivorsBossBound bound{.at_ms = boss.at_ms,
-                                   .kill_points = foe == nullptr ? 0U : KillPoints(*foe, false),
-                                   .exp = foe == nullptr ? 0U : foe->exp,
-                                   .final = boss.final};
+    const SurvivorsBossBound bound = BoundOf(rules, bosses[slot]);
     if (slot == bounds.bosses.size()) {
       bounds.bosses.push_back(bound);
       continue;
     }
-    SurvivorsBossBound& held = bounds.bosses[slot];
-    held.at_ms = std::min(held.at_ms, bound.at_ms);
-    held.kill_points = std::max(held.kill_points, bound.kill_points);
-    held.exp = std::max(held.exp, bound.exp);
-    held.final = held.final || bound.final;
+    bounds.bosses[slot] = Richer(bounds.bosses[slot], bound);
   }
 }
 
@@ -128,12 +146,57 @@ SurvivorsArenaBounds RankingBoundsOf(const SurvivorsRules& rules, const ArenaRul
   }
   for (const std::span<const BossRule> bosses : draws) {
     MergeBosses(rules, bosses, bounds);
-    for (const BossRule& boss : bosses) {
-      if (boss.escort_count > 0) RaiseCommonBounds(rules, boss.escort_foe_id, bounds);
-      for (const BossMoveRule& move : boss.moves) {
-        if (move.kind == BossMoveKind::kSummon) RaiseCommonBounds(rules, move.foe_id, bounds);
+    for (const BossRule& boss : bosses) RaiseCompanionBounds(rules, boss, bounds);
+  }
+  // LE DÉROULÉ TIRÉ : chaque créneau, au plus riche de ses candidats ; chaque
+  // événement de réserve.
+  for (const EventActRule& act : arena.event_acts) {
+    for (const EventDraw& draw : act.pool) {
+      for (const EventRule& part : draw.parts) RaiseCommonBounds(rules, part.foe_id, bounds);
+    }
+  }
+  SurvivorsBossBound richest_mini_boss;
+  bool any_mini_boss = false;
+  for (const BossSlotRule& slot : arena.boss_slots) {
+    SurvivorsBossBound held;
+    bool any = false;
+    for (const BossRule& boss : slot.candidates) {
+      RaiseCompanionBounds(rules, boss, bounds);
+      const SurvivorsBossBound bound = BoundOf(rules, boss);
+      held = any ? Richer(held, bound) : bound;
+      any = true;
+    }
+    if (!any) continue;
+    bounds.bosses.push_back(held);
+    richest_mini_boss = any_mini_boss ? Richer(richest_mini_boss, held) : held;
+    any_mini_boss = true;
+  }
+  // LES BOSS HORS HORAIRE : chaque Dead Branch qu'une partie peut voir, dès
+  // l'ouverture de sa fenêtre, au plus riche des mini-boss qu'elle invoque ; le
+  // Golden Thief Bug, dès l'ouverture de la sienne.
+  if (!any_mini_boss) {
+    for (const std::span<const BossRule> bosses : draws) {
+      for (const BossRule& boss : bosses) {
+        if (boss.final) continue;
+        const SurvivorsBossBound bound = BoundOf(rules, boss);
+        richest_mini_boss = any_mini_boss ? Richer(richest_mini_boss, bound) : bound;
+        any_mini_boss = true;
       }
     }
+  }
+  const DeadBranchRule& branch = rules.dead_branch;
+  if (branch.item_id != 0 && any_mini_boss) {
+    richest_mini_boss.at_ms = branch.from_ms;
+    richest_mini_boss.final = false;
+    for (std::uint8_t index = 0; index < branch.most_per_run; ++index) {
+      bounds.bosses.push_back(richest_mini_boss);
+    }
+  }
+  const GoldenThiefBugRule& thief = rules.golden_thief_bug;
+  if (thief.foe_id != 0 && thief.odds != 0) {
+    BossRule thief_boss{.at_ms = thief.from_ms, .foe_id = thief.foe_id, .moves = thief.moves};
+    RaiseCompanionBounds(rules, thief_boss, bounds);
+    bounds.bosses.push_back(BoundOf(rules, thief_boss));
   }
   // Le rang garde l'ordre des instants de chaque tirage ; leur minimum aussi.
   std::ranges::stable_sort(bounds.bosses, {}, &SurvivorsBossBound::at_ms);

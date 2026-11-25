@@ -16,7 +16,7 @@ using ro::test_support::kGoldenBotTally;
 namespace {
 
 // Le score de la partie en or longue, que le serveur refera tel quel.
-constexpr std::uint64_t kGoldenBotScore = 179442;
+constexpr std::uint64_t kGoldenBotScore = 93888;
 
 }  // namespace
 

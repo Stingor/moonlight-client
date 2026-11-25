@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 
 #include "ro/core/build_flavor.h"
@@ -299,16 +300,35 @@ void SurvivorsViews::ComposeHud(const SurvivorsField& field, const ro::sim::Surv
     if (facts.arena == nullptr) return std::nullopt;
     return facts.arena->ScreenOf(facts.arena->GroundAt(point), facts.width, facts.height);
   };
+  // UN BOSS DE PASSAGE prend la barre, une flèche d'or et l'annonce des
+  // secondes qui lui restent : c'est lui qu'on chasse ou qu'on laisse.
+  bool treasure_shown = false;
   for (const ro::sim::SurvivorsBossTrack& track : field.boss_tracks) {
     const auto foe = std::ranges::find(field.foes, track.serial, &ro::sim::SurvivorsFoe::serial);
     if (foe == field.foes.end()) continue;
-    if (hud_.boss_name == nullptr) {
+    const ro::sim::BossRule* rule = ro::sim::BossRuleOfTrack(field, track);
+    const bool passing = rule != nullptr && rule->leaves_after_ms != 0;
+    if (passing && !treasure_shown) {
+      treasure_shown = true;
+      hud_.boss_name = FoeName(foe->foe_id, tables);
+      hud_.boss_fill = Fill(foe->hp, foe->max_hp);
+      const std::uint64_t leaves_step =
+          std::uint64_t{foe->born_step} + ro::sim::StepsOf(rule->leaves_after_ms);
+      const std::uint64_t steps_left = leaves_step > field.step ? leaves_step - field.step : 0;
+      const auto seconds_left = static_cast<unsigned>((steps_left + ro::sim::kStepsPerSecond - 1) /
+                                                      ro::sim::kStepsPerSecond);
+      std::snprintf(treasure_notice_.data(), treasure_notice_.size(),
+                    ro::core::Tr("%s ! Il s'enfuit dans %u s"), FoeName(foe->foe_id, tables),
+                    seconds_left);
+      hud_.treasure_notice = treasure_notice_.data();
+    } else if (hud_.boss_name == nullptr) {
       hud_.boss_name = FoeName(foe->foe_id, tables);
       hud_.boss_fill = Fill(foe->hp, foe->max_hp);
     }
     if (const std::optional<glm::vec2> at = screen_of(foe->position)) {
-      edge_targets_.push_back(
-          {.screen_px = ImVec2(at->x, at->y), .kind = ro::ui::SurvivorsEdgeKind::kBoss});
+      edge_targets_.push_back({.screen_px = ImVec2(at->x, at->y),
+                               .kind = passing ? ro::ui::SurvivorsEdgeKind::kTreasure
+                                               : ro::ui::SurvivorsEdgeKind::kBoss});
     }
   }
   for (const ro::sim::SurvivorsPickup& pickup : field.pickups) {

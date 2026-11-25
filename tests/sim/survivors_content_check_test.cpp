@@ -6,6 +6,7 @@
 #include <limits>
 #include <span>
 #include <string_view>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -105,32 +106,45 @@ TEST_CASE("Contenu survivors : le ruleset 3 emploie chaque mécanique d'une arè
   // Une mécanique que le catalogue livré laisse à son défaut inerte n'est
   // éprouvée par aucune partie : la partie en or ne la verrait pas.
   const SurvivorsRules& shipped = ro::sim::ShippedSurvivorsRules();
-  // La méta : trente-trois porteurs de carte, la Cursed Water entière.
+  // La méta : trente-quatre porteurs de carte, la Cursed Water entière.
   CHECK(std::count_if(shipped.foes.begin(), shipped.foes.end(),
-                      [](const ro::sim::FoeRule& foe) { return foe.card_item_id != 0; }) == 33);
+                      [](const ro::sim::FoeRule& foe) { return foe.card_item_id != 0; }) == 34);
   CHECK(shipped.cursed_water.size() == std::size_t{ro::sim::kMostCursedWater} + 1);
   CHECK(shipped.card_drops.common_odds == ro::sim::kCommonCardOdds);
-  CHECK_FALSE(shipped.events.empty());
   CHECK_FALSE(shipped.evolutions.empty());
   CHECK_FALSE(shipped.plants.empty());
   CHECK(shipped.elites.interval_ms != 0U);
   CHECK(shipped.chests.item_id != 0);
   CHECK(ro::sim::HasFinalBoss(shipped));
-  std::array<bool, 4> event_kinds{};
-  for (const ro::sim::EventRule& event : shipped.events) {
-    event_kinds[static_cast<std::size_t>(event.kind)] = true;
+  // LE DÉROULÉ TIRÉ porte les événements et les mini-boss : chaque sorte
+  // d'événement paraît dans la réserve d'un biome.
+  std::array<bool, 6> event_kinds{};
+  std::vector<ro::sim::BossRule> bosses(shipped.bosses.begin(), shipped.bosses.end());
+  for (const ro::sim::ArenaRule& arena : shipped.arenas) {
+    for (const ro::sim::EventActRule& act : arena.event_acts) {
+      for (const ro::sim::EventDraw& draw : act.pool) {
+        for (const ro::sim::EventRule& event : draw.parts) {
+          event_kinds[static_cast<std::size_t>(event.kind)] = true;
+        }
+      }
+    }
+    for (const ro::sim::BossSlotRule& slot : arena.boss_slots) {
+      bosses.insert(bosses.end(), slot.candidates.begin(), slot.candidates.end());
+    }
   }
-  CHECK(event_kinds == std::array<bool, 4>{true, true, true, true});
-  // Une règle d'objet par sorte, le coffre compris.
-  constexpr std::size_t kPickupKinds = 7;
-  for (std::size_t kind = 0; kind < kPickupKinds; ++kind) {
-    CHECK(ro::sim::FindPickup(shipped, static_cast<PickupKind>(kind)) != nullptr);
+  CHECK(event_kinds == std::array<bool, 6>{true, true, true, true, true, true});
+  // Une règle d'objet par sorte, le coffre et la Dead Branch compris.
+  constexpr std::array<PickupKind, 8> kRuledKinds{
+      PickupKind::kChest, PickupKind::kMeat,      PickupKind::kGold,      PickupKind::kManual,
+      PickupKind::kHaste, PickupKind::kHolyWater, PickupKind::kMagnetAll, PickupKind::kDeadBranch};
+  for (const PickupKind kind : kRuledKinds) {
+    CHECK(ro::sim::FindPickup(shipped, kind) != nullptr);
   }
 
   // Chaque coup de boss, une escorte, une marche propre à chaque boss.
   std::array<bool, 6> move_kinds{};
   bool escorted = false;
-  for (const ro::sim::BossRule& boss : shipped.bosses) {
+  for (const ro::sim::BossRule& boss : bosses) {
     CHECK(boss.walk_ms_per_cell != 0U);
     escorted = escorted || boss.escort_count > 0;
     for (const ro::sim::BossMoveRule& move : boss.moves) {

@@ -128,7 +128,7 @@ const SurvivorsRules& ShippedSurvivorsRules() {
       .spawn_frame = kShippedSpawnFrame,
       .caps = kShippedCaps,
       .tuning = kShippedTuning,
-      .events = survivors::ShippedEvents(),
+      .events = {},
       .evolutions = survivors::ShippedEvolutions(),
       .plants = survivors::ShippedPlants(),
       .pickups = survivors::ShippedPickups(),
@@ -140,6 +140,9 @@ const SurvivorsRules& ShippedSurvivorsRules() {
                            .invulnerable_ms = kReviveInvulnerableMs,
                            .push_units = Cells(kRevivePushCells)},
       .terrains = survivors::ShippedTerrains(),
+      .dead_branch = survivors::ShippedDeadBranch(),
+      .golden_thief_bug = survivors::ShippedGoldenThiefBug(),
+      .golden_chest = survivors::ShippedGoldenChest(),
   };
   return kRules;
 }
@@ -242,19 +245,6 @@ ArenaContent ContentOf(const SurvivorsRules& rules, const ArenaRule& arena,
     content.bosses = arena.boss_draws[run_seed % arena.boss_draws.size()];
   }
   return content;
-}
-
-std::vector<ArenaContent> AllContents(const SurvivorsRules& rules) {
-  std::vector<ArenaContent> contents{
-      ArenaContent{.waves = rules.waves, .bosses = rules.bosses, .events = rules.events}};
-  for (const ArenaRule& arena : rules.arenas) {
-    if (arena.waves.empty()) continue;
-    contents.push_back(ContentOf(rules, arena));
-    for (std::size_t draw = 0; draw < arena.boss_draws.size(); ++draw) {
-      contents.push_back(ContentOf(rules, arena, draw));
-    }
-  }
-  return contents;
 }
 
 std::uint32_t ExpToNext(const SurvivorsRules& rules, std::uint16_t level) {

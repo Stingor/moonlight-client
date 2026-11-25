@@ -20,7 +20,7 @@ namespace ro::sim::survivors {
 // LES NAISSANCES GROUPÉES : un événement fait naître, une fois, à son heure,
 // un essaim, un raid, un anneau ou un groupe autour du héros, sous le plafond
 // des monstres ; une élite naît à intervalle, hors plafond comme un boss.
-// Seuls l'essaim et le raid tirent (un Below(4) par placement, le côté du
+// Seuls l'essaim, le raid et la tenaille tirent (un Below(4) par placement, le côté du
 // cadre) ; l'élite tire son espèce et sa place comme une naissance ordinaire.
 //
 // Un événement que le plafond arrête reprend son SEUL reste aux pas suivants,
@@ -118,6 +118,28 @@ struct SideLine {
   return event.count;
 }
 
+// LA TENAILLE : deux essaims, la première moitié des membres en file sur un
+// côté tiré du cadre, le reste sur le côté opposé, chacun centré sur son côté
+// et filant vers le héros. Un Below(4) à chaque reprise, comme un essaim.
+[[nodiscard]] std::size_t SpawnPincer(SurvivorsField& field, const EventRule& event,
+                                      const FoeRule& rule, std::size_t first) {
+  const FieldPoint hero = field.hero.position;
+  const std::uint32_t side = field.spawn_random.Below(kFrameSides);
+  const std::size_t front_count = (std::size_t{event.count} + 1) / 2;
+  for (std::size_t member = first; member < event.count; ++member) {
+    if (AtFoeCap(field)) return member;
+    const bool front = member < front_count;
+    const auto drawn_side = static_cast<FrameSide>(front ? side : (side + 2) % kFrameSides);
+    const SideLine line = LineOf(field.rules->spawn_frame, hero, drawn_side);
+    const std::size_t rank = front ? member : member - front_count;
+    const std::size_t file = front ? front_count : event.count - front_count;
+    const HatchOptions options{.drift_heading = HeadingOf(hero - line.middle, line.outward)};
+    (void)HatchNear(field, rule, line.middle + TurnVector(line.along, CenteredOffset(rank, file)),
+                    options);
+  }
+  return event.count;
+}
+
 // L'ANNEAU : `count` monstres autour du héros, le k-ième au cap `k × 64 /
 // count`, à `radius_units` ; une case murée sans voisine praticable est sautée.
 [[nodiscard]] std::size_t SpawnRing(SurvivorsField& field, const EventRule& event,
@@ -146,6 +168,10 @@ struct SideLine {
   }
   return event.count;
 }
+
+// Le monstre d'une cuve rompue naît au plus à ces anneaux de son milieu : une
+// cuve murée de quatre cases de côté en laisse deux de chaque côté.
+constexpr std::int32_t kTankSearchRing = 3;
 
 // L'ACIDE D'UNE CUVE ROMPUE : une flaque large de deux cases, six secondes.
 constexpr FoeBehaviour kTankAcid{.puddle_damage = 4,
@@ -226,7 +252,10 @@ struct Tank {
     const FieldPoint centre{.x = static_cast<std::int32_t>(tank->centre_x2 * Cells(1) / 2),
                             .y = static_cast<std::int32_t>(tank->centre_y2 * Cells(1) / 2)};
     LeavePuddle(field, kTankAcid, centre);
-    (void)HatchNear(field, rule, centre, {});
+    // Sur la case praticable la plus proche du milieu, hors de la cuve.
+    const std::optional<CellPosition> cell =
+        NearestPassable(field.ground, CellOf(centre.x), CellOf(centre.y), kTankSearchRing);
+    if (cell) (void)HatchFoe(field, rule, CellCenter(cell->x, cell->y), {});
   }
   return event.count;
 }
@@ -248,6 +277,8 @@ struct Tank {
       return SpawnGroup(field, event, *rule, first);
     case EventKind::kTanks:
       return SpawnTanks(field, event, *rule, first);
+    case EventKind::kPincer:
+      return SpawnPincer(field, event, *rule, first);
   }
   return event.count;
 }

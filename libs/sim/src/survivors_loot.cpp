@@ -235,10 +235,14 @@ void GrowthCandidates(const SurvivorsField& field, std::vector<Growth>& candidat
 // `quintuple` sous `quintuple_per_10000 × (100 + chance) / 100`, `triple` sous
 // `triple_per_10000 × (100 + chance) / 100`, `single` sinon. Les évolutions
 // dues passent en tête, par emplacement croissant, une fois atteint
-// `evolution_from_ms` ; chaque gain restant est une montée (Grow).
-void OpenChest(SurvivorsField& field, FieldPoint at) {
+// `evolution_from_ms` ; chaque gain restant est une montée (Grow). Le coffre
+// dont l'objet est celui de `golden_chest` suit cette règle, tout autre celle
+// de `chests`.
+void OpenChest(SurvivorsField& field, FieldPoint at, std::uint16_t item_id) {
   const SurvivorsRules& rules = *field.rules;
-  const ChestRule& chest = rules.chests;
+  const ChestRule& chest = rules.golden_chest.item_id != 0 && item_id == rules.golden_chest.item_id
+                               ? rules.golden_chest
+                               : rules.chests;
   const std::uint32_t draw = field.loot_random.Below(kChestDrawBound);
   const std::int64_t luck_pct = field.hero.stats.Of(SurvivorsStat::kLuckPct);
   std::size_t gains = chest.single;
@@ -322,7 +326,11 @@ void SeizeGems(SurvivorsField& field) {
 // règle, et sont sans effet sans elle.
 void Apply(SurvivorsField& field, const SurvivorsPickup& pickup) {
   if (pickup.kind == PickupKind::kChest) {
-    OpenChest(field, pickup.position);
+    OpenChest(field, pickup.position, pickup.item_id);
+    return;
+  }
+  if (pickup.kind == PickupKind::kDeadBranch) {
+    (void)SummonBranchBoss(field);
     return;
   }
   const PickupRule* rule = FindPickup(*field.rules, pickup.kind);
@@ -355,8 +363,9 @@ void Apply(SurvivorsField& field, const SurvivorsPickup& pickup) {
     case PickupKind::kBerry:
       hero.hp = hero.max_hp;
       break;
-    case PickupKind::kChest:  // ouvert plus haut
-    case PickupKind::kCard:   // ramassée par GatherPickups, sans effet
+    case PickupKind::kChest:       // ouvert plus haut
+    case PickupKind::kDeadBranch:  // invoque plus haut
+    case PickupKind::kCard:        // ramassée par GatherPickups, sans effet
       break;
   }
 }

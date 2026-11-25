@@ -273,13 +273,14 @@ TEST_CASE("Codex : l'heure d'arrivée de chaque monstre, par sa première source
           "[app][survivors][codex]") {
   using moonclient::FoeArrivalOf;
   CHECK(FoeArrivalOf(Rules(), kLunatic).arrives_ms == 0U);
-  // La nuée de 1:30 avant sa vague de 2:00.
+  // La nuée, au plus tôt à 1:00 (l'ouverture de sa fenêtre), avant sa vague de
+  // 2:00.
   const auto chonchon = FoeArrivalOf(Rules(), kChonchon);
-  CHECK(chonchon.arrives_ms == kMinuteMs + kHalfMinuteMs);
+  CHECK(chonchon.arrives_ms == kMinuteMs);
   REQUIRE_FALSE(chonchon.sources.empty());
   CHECK(chonchon.sources.front().kind == SurvivorsCodexSourceKind::kEvent);
-  CHECK(FoeArrivalOf(Rules(), kPupa).arrives_ms == 2 * kMinuteMs + kHalfMinuteMs);
-  CHECK(FoeArrivalOf(Rules(), kGoblin).arrives_ms == 10 * kMinuteMs + kHalfMinuteMs);
+  CHECK(FoeArrivalOf(Rules(), kPupa).arrives_ms == kMinuteMs + kHalfMinuteMs);
+  CHECK(FoeArrivalOf(Rules(), kGoblin).arrives_ms == 9 * kMinuteMs + kHalfMinuteMs);
   const auto ghoul = FoeArrivalOf(Rules(), kGhoul);
   CHECK(ghoul.arrives_ms == 12 * kMinuteMs);
   CHECK(ghoul.sources.front().kind == SurvivorsCodexSourceKind::kWave);
@@ -507,10 +508,12 @@ TEST_CASE("Codex : le carnet d'avant le Codex déduit ce qu'il a forcément vu (
   const SurvivorsCodexSeen seen = CodexSeenOf(Rules(), save, nullptr);
   CHECK(seen.Has(CodexCategory::kFoes, moonclient::CodexFoeKey(kLunatic)));
   CHECK(seen.Has(CodexCategory::kFoes, moonclient::CodexFoeKey(kMastering)));
-  CHECK(seen.Has(CodexCategory::kEvents, "swarm_" + moonclient::CodexFoeKey(kChonchon)));
+  // Ses événements ne se déduisent plus : le déroulé tiré ne dit pas lesquels
+  // une partie a vus.
+  CHECK_FALSE(seen.Has(CodexCategory::kEvents, "swarm_" + moonclient::CodexFoeKey(kChonchon)));
   CHECK(seen.Has(CodexCategory::kEvents, moonclient::kCodexElitesKey));
   CHECK_FALSE(seen.Has(CodexCategory::kEvents, moonclient::kCodexNightKey));
-  // La nuée de Hornet tombe à 4:30, au-delà du meilleur temps ; Hornet est vu
+  // Aucune nuée ne se déduit ; Hornet est vu
   // par sa carte trouvée.
   CHECK_FALSE(seen.Has(CodexCategory::kEvents, "swarm_" + moonclient::CodexFoeKey(kHornet)));
   CHECK(seen.Has(CodexCategory::kFoes, moonclient::CodexFoeKey(kHornet)));

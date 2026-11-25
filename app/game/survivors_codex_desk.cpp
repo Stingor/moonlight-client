@@ -217,6 +217,7 @@ struct StanceRow {
       case ro::sim::PickupKind::kMagnetAll:
       case ro::sim::PickupKind::kCard:
       case ro::sim::PickupKind::kBerry:
+      case ro::sim::PickupKind::kDeadBranch:
         break;
     }
   }
@@ -315,6 +316,16 @@ void DeduceFromBestTime(const ro::sim::SurvivorsRules& rules, std::uint32_t best
   }
   for (const ro::sim::BossRule& boss : rules.bosses) {
     if (boss.at_ms < best_ms) seen.Add(CodexCategory::kFoes, CodexFoeKey(boss.foe_id));
+  }
+  // Le carnet d'avant le Codex date de l'horaire fixe de la prairie : son
+  // mini-boss de chaque heure est le premier candidat du créneau. Ses
+  // événements ne se déduisent plus : le déroulé tiré ne dit pas lesquels une
+  // partie a vus.
+  if (const ro::sim::ArenaRule* plains = ro::sim::FirstRankedArena(rules); plains != nullptr) {
+    for (const ro::sim::BossSlotRule& slot : plains->boss_slots) {
+      if (slot.candidates.empty() || slot.candidates.front().at_ms >= best_ms) continue;
+      seen.Add(CodexCategory::kFoes, CodexFoeKey(slot.candidates.front().foe_id));
+    }
   }
   for (const ro::sim::EventRule& event : rules.events) {
     if (event.at_ms < best_ms) seen.Add(CodexCategory::kEvents, CodexEventKey(event));

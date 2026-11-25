@@ -47,15 +47,16 @@ constexpr std::uint16_t kUnknownArenaId = 999;
 
 TEST_CASE("Classement survivors : les composantes d'une victoire et d'une chute",
           "[sim][survivors]") {
-  REQUIRE(kGoldenTerrainTally.outcome == SurvivorsOutcome::kVictory);
-  const std::optional<SurvivorsEndComponents> victory =
-      EndComponentsOf(kGoldenTerrainTally, kJournalBytes);
+  // Le bilan de la partie en or sur sol généré, mené jusqu'à la victoire.
+  SurvivorsTally won = kGoldenTerrainTally;
+  won.outcome = SurvivorsOutcome::kVictory;
+  const std::optional<SurvivorsEndComponents> victory = EndComponentsOf(won, kJournalBytes);
   REQUIRE(victory.has_value());
-  CHECK(*victory == SurvivorsEndComponents{.survived_steps = kGoldenTerrainTally.survived_steps,
-                                           .kill_points = kGoldenTerrainTally.kill_points,
-                                           .kills = kGoldenTerrainTally.kills,
-                                           .boss_kills = kGoldenTerrainTally.boss_kills,
-                                           .level = kGoldenTerrainTally.level,
+  CHECK(*victory == SurvivorsEndComponents{.survived_steps = won.survived_steps,
+                                           .kill_points = won.kill_points,
+                                           .kills = won.kills,
+                                           .boss_kills = won.boss_kills,
+                                           .level = won.level,
                                            .outcome = SurvivorsOutcome::kVictory,
                                            .journal_bytes = kJournalBytes});
 
@@ -109,8 +110,11 @@ TEST_CASE("Classement survivors : le départ classé est neutre, sur la graine d
 
 TEST_CASE("Classement survivors : les bornes de la prairie sont celles que le serveur tient",
           "[sim][survivors]") {
-  // Le serveur classe la prairie depuis le ruleset 5 avec ces bornes ; la
-  // fonction qui les tire du catalogue doit les retrouver.
+  // Le serveur classe la prairie sous le ruleset 12 avec ces bornes ; la
+  // fonction qui les tire du catalogue doit les retrouver. Chaque créneau au
+  // plus riche de ses candidats ; puis les boss hors horaire : trois Dead
+  // Branch dès 3:00, au plus riche des mini-boss, et le Golden Thief Bug dès
+  // 6:00.
   const ro::sim::SurvivorsRules& rules = ro::sim::ShippedSurvivorsRules();
   const ro::sim::ArenaRule* plains = ro::sim::FirstRankedArena(rules);
   REQUIRE(plains != nullptr);
@@ -118,9 +122,14 @@ TEST_CASE("Classement survivors : les bornes de la prairie sont celles que le se
   constexpr std::uint32_t kMinute = 60'000;
   constexpr std::uint32_t kMini = ro::sim::kMiniBossKillFactor;
   constexpr std::uint32_t kBoss = ro::sim::kBossKillFactor;
+  constexpr SurvivorsBossBound kBranch{.at_ms = 3 * kMinute, .kill_points = 24 * kMini, .exp = 60};
   CHECK(bounds.bosses == std::vector<SurvivorsBossBound>{
-                             {.at_ms = 3 * kMinute, .kill_points = 2 * kMini, .exp = 20},
-                             {.at_ms = 5 * kMinute, .kill_points = 6 * kMini, .exp = 30},
+                             {.at_ms = 3 * kMinute, .kill_points = 6 * kMini, .exp = 30},
+                             kBranch,
+                             kBranch,
+                             kBranch,
+                             {.at_ms = 5 * kMinute, .kill_points = 8 * kMini, .exp = 40},
+                             {.at_ms = 6 * kMinute, .kill_points = 64 * kMini, .exp = 50},
                              {.at_ms = 7 * kMinute, .kill_points = 8 * kMini, .exp = 40},
                              {.at_ms = 9 * kMinute, .kill_points = 24 * kMini, .exp = 60},
                              {.at_ms = 15 * kMinute, .kill_points = 81 * kBoss, .final = true},
@@ -131,7 +140,7 @@ TEST_CASE("Classement survivors : les bornes de la prairie sont celles que le se
 
 TEST_CASE("Classement survivors : les bornes de chaque arène, que le serveur recopie",
           "[sim][survivors]") {
-  // 🔴 LE SERVEUR RECOPIE CES VALEURS dans son ruleset 8
+  // 🔴 LE SERVEUR RECOPIE CES VALEURS dans son ruleset 12
   // (survivors_ranking_rules.cpp) : une valeur qui change ici se reporte
   // là-bas, sous une version de règles neuve.
   const ro::sim::SurvivorsRules& rules = ro::sim::ShippedSurvivorsRules();
@@ -139,34 +148,54 @@ TEST_CASE("Classement survivors : les bornes de chaque arène, que le serveur re
   constexpr std::uint32_t kMini = ro::sim::kMiniBossKillFactor;
   constexpr std::uint32_t kBoss = ro::sim::kBossKillFactor;
   constexpr std::uint32_t kElite = ro::sim::kEliteKillFactor;
+  constexpr SurvivorsBossBound kThiefBug{
+      .at_ms = 6 * kMinute, .kill_points = 64 * kMini, .exp = 50};
   struct Expected {
     std::uint16_t arena_id = 0;
     SurvivorsArenaBounds bounds;
   };
+  constexpr SurvivorsBossBound kDesertBranch{
+      .at_ms = 3 * kMinute, .kill_points = 81 * kMini, .exp = 60};
+  constexpr SurvivorsBossBound kSnowBranch{
+      .at_ms = 3 * kMinute, .kill_points = 77 * kMini, .exp = 55};
+  constexpr SurvivorsBossBound kLabBranch{
+      .at_ms = 3 * kMinute, .kill_points = 99 * kMini, .exp = 50};
   const std::vector<Expected> expected{
       {.arena_id = 3,
-       .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 2 * kMini, .exp = 20},
-                             {.at_ms = 5 * kMinute, .kill_points = 69 * kMini, .exp = 30},
+       .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 69 * kMini, .exp = 30},
+                             kDesertBranch,
+                             kDesertBranch,
+                             kDesertBranch,
+                             {.at_ms = 5 * kMinute, .kill_points = 81 * kMini, .exp = 40},
+                             kThiefBug,
                              {.at_ms = 7 * kMinute, .kill_points = 81 * kMini, .exp = 40},
-                             {.at_ms = 9 * kMinute, .kill_points = 24 * kMini, .exp = 60},
+                             {.at_ms = 9 * kMinute, .kill_points = 81 * kMini, .exp = 60},
                              {.at_ms = 15 * kMinute, .kill_points = 93 * kBoss, .final = true}},
                   .most_common_kill_points = 61 * kElite,
                   .most_common_kill_exp = 20 * kElite}},
       {.arena_id = 4,
-       .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 42 * kMini, .exp = 25},
-                             {.at_ms = 5 * kMinute, .kill_points = 38 * kMini, .exp = 30},
+       .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 42 * kMini, .exp = 30},
+                             kSnowBranch,
+                             kSnowBranch,
+                             kSnowBranch,
+                             {.at_ms = 5 * kMinute, .kill_points = 77 * kMini, .exp = 40},
+                             kThiefBug,
                              {.at_ms = 7 * kMinute, .kill_points = 77 * kMini, .exp = 40},
-                             {.at_ms = 9 * kMinute, .kill_points = 72 * kMini, .exp = 55},
-                             {.at_ms = 11 * kMinute, .kill_points = 10 * kMini, .exp = 40},
+                             {.at_ms = 9 * kMinute, .kill_points = 77 * kMini, .exp = 55},
+                             {.at_ms = 11 * kMinute, .kill_points = 72 * kMini, .exp = 55},
                              {.at_ms = 15 * kMinute, .kill_points = 73 * kBoss, .final = true}},
                   .most_common_kill_points = 61 * kElite,
                   .most_common_kill_exp = 18 * kElite}},
       {.arena_id = 5,
-       .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 72 * kMini, .exp = 25},
-                             {.at_ms = 5 * kMinute, .kill_points = 79 * kMini, .exp = 30},
+       .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 79 * kMini, .exp = 30},
+                             kLabBranch,
+                             kLabBranch,
+                             kLabBranch,
+                             {.at_ms = 5 * kMinute, .kill_points = 99 * kMini, .exp = 40},
+                             kThiefBug,
                              {.at_ms = 7 * kMinute, .kill_points = 99 * kMini, .exp = 40},
                              {.at_ms = 9 * kMinute, .kill_points = 99 * kMini, .exp = 50},
-                             {.at_ms = 11 * kMinute, .kill_points = 99 * kMini, .exp = 40},
+                             {.at_ms = 11 * kMinute, .kill_points = 99 * kMini, .exp = 50},
                              {.at_ms = 15 * kMinute, .kill_points = 99 * kBoss, .final = true}},
                   .most_common_kill_points = 92 * kElite,
                   .most_common_kill_exp = 18 * kElite}},

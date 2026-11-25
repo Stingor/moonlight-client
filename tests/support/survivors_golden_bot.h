@@ -47,44 +47,44 @@ inline constexpr std::uint32_t kGoldenBotMarginSteps = 100;
 // ⚠ LE BILAN EN OR DU ROBOT, épinglé avec sa version : il change quand le
 // catalogue OU le robot changent. Re-épinglé, il se vérifie sous MSVC et sous
 // g++-14, qui rendent les mêmes valeurs.
-inline constexpr std::uint16_t kGoldenBotRulesetVersion = 11;
+inline constexpr std::uint16_t kGoldenBotRulesetVersion = 12;
 inline constexpr sim::SurvivorsTally kGoldenBotTally{
-    .survived_steps = 40374,
-    .kills = 8028,
+    .survived_steps = 35740,
+    .kills = 4732,
     .boss_kills = 4,
-    .kill_points = 166972,
-    .level = 44,
-    .exp_total = 29090,
+    .kill_points = 83948,
+    .level = 28,
+    .exp_total = 5221,
     .hp_left = 0,
-    .damage_dealt = 680265,
-    .gems_gathered = 3243,
-    .foes_alive = 266,
+    .damage_dealt = 574628,
+    .gems_gathered = 1477,
+    .foes_alive = 283,
     .outcome = sim::SurvivorsOutcome::kFell,
-    .elite_kills = 9,
-    .chests_opened = 11,
+    .elite_kills = 8,
+    .chests_opened = 8,
     .evolutions = 1,
 };
-inline constexpr sim::FieldPoint kGoldenBotHeroPosition{163369, 159260};
+inline constexpr sim::FieldPoint kGoldenBotHeroPosition{65988, 118648};
 // Ce qu'on épingle des skills et des cartes : un emplacement par entrée, les
 // emplacements libres à vide. Sept, ceux des skills ; les cartes n'en ont que
 // six, et la septième entrée reste vide.
 inline constexpr std::size_t kGoldenBotOwnedCount = 7;
 inline constexpr std::array<GoldenOwned, kGoldenBotOwnedCount> kGoldenBotSkills{{
     {.id = 60001, .level = 2},  // le coup de baguette
-    {.id = 19, .level = 4},     // Fire Bolt
-    {.id = 11, .level = 2},     // Napalm Beat
-    {.id = 13, .level = 8},     // Soul Strike
-    {.id = 88, .level = 1},     // Frost Nova
-    {.id = 86, .level = 8},     // Water Ball
-    {.id = 14, .level = 4},     // Cold Bolt
+    {.id = 19, .level = 6},     // Fire Bolt
+    {.id = 2211, .level = 1},   // Crimson Rock
+    {.id = 90, .level = 5},     // Earth Spike
+    {.id = 20, .level = 3},     // Lightning Bolt
+    {.id = 14, .level = 2},     // Cold Bolt
+    {.id = 13, .level = 2},     // Soul Strike
 }};
 inline constexpr std::array<GoldenOwned, kGoldenBotOwnedCount> kGoldenBotCards{{
-    {.id = 4019, .level = 5},  // Hornet Card
-    {.id = 4072, .level = 5},  // Golem Card
-    {.id = 4022, .level = 5},  // Spore Card
-    {.id = 4085, .level = 1},  // Orc Skeleton Card
-    {.id = 4179, .level = 2},  // Dragon Fly Card
-    {.id = 4197, .level = 2},  // Mastering Card
+    {.id = 4022, .level = 4},  // Spore Card
+    {.id = 4003, .level = 5},  // Pupa Card
+    {.id = 4179, .level = 3},  // Dragon Fly Card
+    {.id = 4072, .level = 1},  // Golem Card
+    {},                        // emplacement libre
+    {},                        // emplacement libre
     {},                        // emplacement libre
 }};
 

@@ -204,7 +204,9 @@ inline constexpr std::uint8_t kNoBossMove = 0xFF;
 // chaque coup de son script peut repartir, au même index que ses coups.
 struct SurvivorsBossTrack {
   std::uint32_t serial = 0;
-  std::uint16_t rule_index = 0;  // dans SurvivorsRules::bosses
+  // Dans les boss du contenu de la partie, puis, au-delà, dans ses mini-boss
+  // de Dead Branch : BossRuleOfTrack.
+  std::uint16_t rule_index = 0;
   std::array<std::uint32_t, kMostBossMoves> ready_step = {};
   // Ses PV au passage précédent : une baisse dit qu'il a été touché.
   std::int32_t seen_hp = 0;

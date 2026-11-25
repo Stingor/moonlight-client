@@ -12,6 +12,7 @@
 #include "ro/sim/survivors_content.h"
 #include "ro/sim/survivors_geometry.h"
 #include "ro/sim/survivors_rules.h"
+#include "ro/sim/survivors_schedule.h"
 #include "ro/sim/survivors_terrain.h"
 
 #include "survivors_rules_check.h"

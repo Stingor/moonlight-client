@@ -85,5 +85,8 @@ template <typename Rule, typename IdOf>
 // survivors_rules_check_terrain.cpp : les règles de terrain des arènes
 // générées, et le terrain que nomme chaque arène.
 [[nodiscard]] core::Result<void> CheckTerrains(const SurvivorsRules& rules);
+// survivors_rules_check_draws.cpp : le déroulé tiré de chaque arène et les
+// paris.
+[[nodiscard]] core::Result<void> CheckDrawsAndWagers(const SurvivorsRules& rules);
 
 }  // namespace ro::sim::survivors

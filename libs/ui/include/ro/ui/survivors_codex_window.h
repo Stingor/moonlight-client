@@ -213,7 +213,7 @@ struct SurvivorsCodexMove {
 };
 
 // La sorte d'un événement de la chronologie, en miroir des règles, plus les
-// élites et la nuit.
+// élites et la nuit, puis la tenaille.
 enum class SurvivorsCodexEventKind : std::uint8_t {
   kSwarm,
   kRaid,
@@ -221,7 +221,8 @@ enum class SurvivorsCodexEventKind : std::uint8_t {
   kGroup,
   kTanks,
   kElites,
-  kNight
+  kNight,
+  kPincer
 };
 
 struct SurvivorsCodexEntry {

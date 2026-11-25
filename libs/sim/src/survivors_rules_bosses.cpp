@@ -111,27 +111,40 @@ constexpr std::array<BossMoveRule, 6> kBaphometMoves{{
 constexpr std::uint8_t kEclipseEscort = 8;
 constexpr std::uint8_t kVagabondWolfEscort = 4;
 
-constexpr std::array<BossRule, 5> kBosses{{
-    {.at_ms = 3 * kMinuteMs,
-     .foe_id = kMasteringId,
-     .walk_ms_per_cell = 300,
-     .moves = kMasteringMoves},
-    {.at_ms = 5 * kMinuteMs,
-     .foe_id = kEclipseId,
-     .walk_ms_per_cell = 200,
-     .escort_foe_id = kLunaticId,
-     .escort_count = kEclipseEscort,
-     .moves = kEclipseMoves},
-    {.at_ms = 7 * kMinuteMs,
-     .foe_id = kDragonFlyId,
-     .walk_ms_per_cell = 100,
-     .moves = kDragonFlyMoves},
-    {.at_ms = 9 * kMinuteMs,
-     .foe_id = kVagabondWolfId,
-     .walk_ms_per_cell = 180,
-     .escort_foe_id = kWolfId,
-     .escort_count = kVagabondWolfEscort,
-     .moves = kVagabondWolfMoves},
+constexpr BossRule kMastering{
+    .foe_id = kMasteringId, .walk_ms_per_cell = 300, .moves = kMasteringMoves};
+constexpr BossRule kEclipse{.foe_id = kEclipseId,
+                            .walk_ms_per_cell = 200,
+                            .escort_foe_id = kLunaticId,
+                            .escort_count = kEclipseEscort,
+                            .moves = kEclipseMoves};
+constexpr BossRule kDragonFly{
+    .foe_id = kDragonFlyId, .walk_ms_per_cell = 100, .moves = kDragonFlyMoves};
+constexpr BossRule kVagabondWolf{.foe_id = kVagabondWolfId,
+                                 .walk_ms_per_cell = 180,
+                                 .escort_foe_id = kWolfId,
+                                 .escort_count = kVagabondWolfEscort,
+                                 .moves = kVagabondWolfMoves};
+
+// LES CRÉNEAUX : chaque heure de mini-boss tire l'un de ses candidats, le
+// premier étant celui qui y paraissait seul avant le déroulé tiré.
+constexpr std::array<BossRule, 2> kAt3{
+    {At(kMastering, 3 * kMinuteMs), At(kEclipse, 3 * kMinuteMs)}};
+constexpr std::array<BossRule, 3> kAt5{
+    {At(kEclipse, 5 * kMinuteMs), At(kDragonFly, 5 * kMinuteMs), At(kMastering, 5 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt7{
+    {At(kDragonFly, 7 * kMinuteMs), At(kEclipse, 7 * kMinuteMs)}};
+constexpr std::array<BossRule, 2> kAt9{
+    {At(kVagabondWolf, 9 * kMinuteMs), At(kDragonFly, 9 * kMinuteMs)}};
+constexpr std::array<BossSlotRule, 4> kPlainsSlots{{
+    {.candidates = kAt3},
+    {.candidates = kAt5},
+    {.candidates = kAt7},
+    {.candidates = kAt9},
+}};
+
+// Le boss final, fixe.
+constexpr std::array<BossRule, 1> kBosses{{
     {.at_ms = 15 * kMinuteMs,
      .foe_id = kBaphometId,
      .final = true,
@@ -142,5 +155,7 @@ constexpr std::array<BossRule, 5> kBosses{{
 }  // namespace
 
 std::span<const BossRule> ShippedBosses() { return kBosses; }
+
+std::span<const BossSlotRule> PlainsBossSlots() { return kPlainsSlots; }
 
 }  // namespace ro::sim::survivors

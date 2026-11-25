@@ -488,9 +488,21 @@ void BuryFallen(SurvivorsField& field) {
     LeavePuddle(field, rule->behaviour, foe.position);
     DropCard(field, foe, *rule, final_fall ? CardLanding::kHand : CardLanding::kGround);
     // Une élite ou un mini-boss lâche un coffre, même au plafond des objets ;
-    // un objet de coffre nul n'en fait lâcher aucun.
-    if ((foe.elite || rank == FoeRank::kMiniBoss) && rules.chests.item_id != 0) {
+    // un objet de coffre nul n'en fait lâcher aucun. Un boss dont la règle
+    // nomme son coffre lâche celui-là.
+    const BossRule* boss = TrackedBossRule(field, foe.serial);
+    if (boss != nullptr && boss->chest_item_id != 0) {
+      (void)DropPickup(field, PickupKind::kChest, boss->chest_item_id, foe.position);
+    } else if ((foe.elite || rank == FoeRank::kMiniBoss) && rules.chests.item_id != 0) {
       (void)DropPickup(field, PickupKind::kChest, rules.chests.item_id, foe.position);
+    }
+    // Une élite lâche aussi une Dead Branch, une fois sur `elite_odds`, tant
+    // qu'il peut en paraître (un Chance du flux du déroulé).
+    if (foe.elite && rules.dead_branch.elite_odds != 0 && BranchMayAppear(field) &&
+        field.schedule_random.Chance(1, rules.dead_branch.elite_odds) &&
+        DropPickup(field, PickupKind::kDeadBranch, rules.dead_branch.item_id,
+                   BranchDropAt(field, foe.position))) {
+      ++field.branches_seen;
     }
   }
   std::erase_if(field.foes, [](const SurvivorsFoe& foe) { return foe.hp <= 0; });

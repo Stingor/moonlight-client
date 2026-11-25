@@ -141,9 +141,11 @@ add_library(ro_sim STATIC
     src/survivors_ranked.cpp
     src/survivors_records.cpp
     src/survivors_rules.cpp
+    src/survivors_schedule.cpp
     src/survivors_rules_check.cpp
     src/survivors_rules_bosses.cpp
     src/survivors_rules_check_content.cpp
+    src/survivors_rules_check_draws.cpp
     src/survivors_rules_check_terrain.cpp
     src/survivors_rules_desert.cpp
     src/survivors_rules_snow.cpp
@@ -158,6 +160,7 @@ add_library(ro_sim STATIC
     src/survivors_rules_merchant.cpp
     src/survivors_rules_homunculi.cpp
     src/survivors_rules_crusader.cpp
+    src/survivors_rules_wagers.cpp
     src/survivors_rules_weapons.cpp
     src/survivors_rules_wizard.cpp
     src/survivors_run.cpp

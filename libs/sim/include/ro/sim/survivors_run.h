@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <vector>
@@ -16,6 +17,7 @@
 #include "ro/sim/survivors_ground.h"
 #include "ro/sim/survivors_news.h"
 #include "ro/sim/survivors_rules.h"
+#include "ro/sim/survivors_schedule.h"
 #include "ro/sim/survivors_state.h"
 #include "ro/sim/survivors_terrain.h"
 #include "ro/sim/walk_map.h"
@@ -128,6 +130,7 @@ inline constexpr std::uint64_t kLootStream = 4;
 inline constexpr std::uint64_t kFieldStream = 5;
 // La chute des cartes : elle ne décale ni les coffres ni les vagues.
 inline constexpr std::uint64_t kCardStream = 6;
+// Le déroulé et les Dead Branch : kScheduleStream, survivors_schedule.h.
 // Les cartes au sol se numérotent à part, au-dessus de tout numéro de
 // naissance : une carte tombée ne décale pas les numéros des monstres et des
 // objets qui naissent après elle.
@@ -183,9 +186,12 @@ struct SurvivorsKit {
 struct SurvivorsField {
   const SurvivorsRules* rules = nullptr;
   const ClassRule* hero_class = nullptr;
-  // Les vagues, les boss et les événements de l'arène (`ContentOf`), dans les
-  // règles eux aussi : `wave_index`, `next_boss` et `next_event` y comptent.
+  // Les vagues de l'arène, dans les règles, puis les boss, les événements et
+  // les mini-boss des Dead Branch de son déroulé tiré, dans `schedule` :
+  // `wave_index`, `next_boss` et `next_event` y comptent. Le déroulé ne change
+  // plus après le départ : une copie de l'état le partage.
   ArenaContent content;
+  std::shared_ptr<const SurvivorsSchedule> schedule;
   SurvivorsGround ground;
   SurvivorsStart start;
   std::uint32_t step = 0;
@@ -264,6 +270,9 @@ struct SurvivorsField {
   core::Pcg32 loot_random;
   core::Pcg32 field_random;
   core::Pcg32 card_random;
+  core::Pcg32 schedule_random;
+  // Les Dead Branch parues depuis le départ, plantes et élites ensemble.
+  std::uint8_t branches_seen = 0;
   // Le prochain numéro d'une carte au sol, à partir de kFirstCardSerial.
   std::uint32_t next_card_serial = kFirstCardSerial;
   // Les espèces de mini-boss et de boss qui ont déjà lâché leur carte garantie.
@@ -278,6 +287,14 @@ struct SurvivorsField {
   std::vector<std::uint32_t> crowd;
   SurvivorsNews news;
 };
+
+// LA RÈGLE D'UN BOSS SUIVI : un boss du déroulé, ou, au-delà de leur compte,
+// un mini-boss de Dead Branch ; nullptr hors des deux.
+[[nodiscard]] const BossRule* BossRuleOfTrack(const SurvivorsField& field,
+                                              const SurvivorsBossTrack& track) noexcept;
+// Celle du boss suivi `serial` ; nullptr pour un monstre qui n'en est pas un.
+[[nodiscard]] const BossRule* TrackedBossRule(const SurvivorsField& field,
+                                              std::uint32_t serial) noexcept;
 
 // Le nombre de héros de la partie.
 [[nodiscard]] inline std::size_t HeroCount(const SurvivorsField& field) noexcept {

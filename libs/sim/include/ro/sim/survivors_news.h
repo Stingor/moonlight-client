@@ -170,6 +170,8 @@ struct SurvivorsNews {
   std::vector<SurvivorsEvolutionNews> evolutions;
   std::vector<SurvivorsPickupNews> pickups_taken;
   std::vector<std::uint32_t> boss_arrivals;  // serials
+  // Les boss partis sans être tués (BossRule::leaves_after_ms) : leurs serials.
+  std::vector<std::uint32_t> boss_departures;
   std::vector<SurvivorsBossMoveNews> boss_moves;
   std::uint16_t level_ups = 0;
   // Les héros qui viennent de renaître (ClassRule::reborn_level) : le niveau est

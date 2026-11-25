@@ -260,7 +260,7 @@ void ForEachHero(SurvivorsField& field, Action&& action) {
 // plafond : une carte tombée ne prive la partie d'aucun objet.
 inline bool DropPickup(SurvivorsField& field, PickupKind kind, std::uint16_t item_id,
                        FieldPoint at) {
-  if (kind != PickupKind::kChest) {
+  if (kind != PickupKind::kChest && kind != PickupKind::kDeadBranch) {
     const auto counted = static_cast<std::size_t>(std::count_if(
         field.pickups.begin(), field.pickups.end(),
         [](const SurvivorsPickup& pickup) { return pickup.kind != PickupKind::kCard; }));
@@ -269,6 +269,30 @@ inline bool DropPickup(SurvivorsField& field, PickupKind kind, std::uint16_t ite
   field.pickups.push_back(SurvivorsPickup{
       .serial = field.next_serial++, .kind = kind, .item_id = item_id, .position = at});
   return true;
+}
+
+// LA DEAD BRANCH peut paraître à ce pas : une règle, sa fenêtre ouverte, une
+// place sous le compte de la partie, et un mini-boss à invoquer.
+[[nodiscard]] inline bool BranchMayAppear(const SurvivorsField& field) noexcept {
+  const DeadBranchRule& branch = field.rules->dead_branch;
+  const std::uint64_t elapsed_ms = std::uint64_t{field.step} * kSurvivorsStepMs;
+  return branch.item_id != 0 && !field.content.branch_bosses.empty() &&
+         field.branches_seen < branch.most_per_run && elapsed_ms >= branch.from_ms &&
+         elapsed_ms <= branch.to_ms;
+}
+
+// OÙ TOMBE UNE DEAD BRANCH lâchée en `at` : à kBranchDropCells cases plus
+// loin du héros debout le plus proche, dans l'axe qui va de lui à `at`, sur la
+// case praticable la plus proche ; `at` faute de case. Tombée sous ses pieds,
+// elle se ramasserait d'elle-même, et ne serait plus un pari.
+inline constexpr std::int32_t kBranchDropCells = 2;
+[[nodiscard]] inline FieldPoint BranchDropAt(const SurvivorsField& field, FieldPoint at) {
+  const FieldPoint hero = NearestStanding(field, at).position;
+  const FieldPoint wanted =
+      at + TurnVector(HeadingOf(at - hero, field.hero.facing), Cells(kBranchDropCells));
+  const std::optional<CellPosition> cell = NearestPassable(
+      field.ground, CellOf(wanted.x), CellOf(wanted.y), field.rules->tuning.spawn_search_ring);
+  return cell ? CellCenter(cell->x, cell->y) : at;
 }
 
 // ── Les statuts ────────────────────────────────────────────────────────────
