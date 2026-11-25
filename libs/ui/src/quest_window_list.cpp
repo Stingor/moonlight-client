@@ -20,6 +20,7 @@
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
 
+#include "quest_chain_gauge.h"
 #include "quest_window_parts.h"
 #include "ui_scale.h"
 
@@ -644,8 +645,9 @@ void DrawHistoryRows(QuestWindowState& state, const QuestWindowView& view, const
 
 // ── LES RECOMMANDATIONS ─────────────────────────────────────────────────────
 
-// UNE AFFICHE : l'icône, le titre et sa pastille « Nouveau », le résumé. Ni
-// cadenas ni suivi : ce n'est pas une quête.
+// UNE AFFICHE : l'icône, le titre et sa pastille « Nouveau », le résumé, et la
+// jauge de son parcours s'il en a un. Ni cadenas ni suivi : ce n'est pas une
+// quête.
 void DrawRecommendedRow(QuestWindowState& state, const QuestRecommendedView& entry,
                         const QuestArt& art, QuestWindowAction& action) {
   const ImVec2 corner = ImGui::GetCursorScreenPos();
@@ -674,16 +676,26 @@ void DrawRecommendedRow(QuestWindowState& state, const QuestRecommendedView& ent
   if (state.scroll_to_selected && selected) {
     ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleCenterY);
   }
+  const float gauge_left = width - kRowRightPad - kChainGaugeSide;
+  const float gauge_top = (kRowHeight - kChainGaugeSide) * 0.5F;
   if (ImGui::IsItemHovered() && !entry.icon_label.empty() &&
       Pointed(paint, kRowIconLeft, kRowIconTop, kIconWidth, kIconHeight)) {
     SkinTooltipFormat("%s", Owned(entry.icon_label).c_str());
+  }
+  if (ImGui::IsItemHovered() && entry.tally.has_value() &&
+      Pointed(paint, gauge_left, gauge_top, kChainGaugeSide, kChainGaugeSide)) {
+    ChainGaugeTooltip(*entry.tally);
   }
   ImGui::PopID();
   if (!visible) {
     return;
   }
   PaintFitted(paint, entry.icon, kRowIconLeft, kRowIconTop, kIconWidth, kIconHeight);
-  const float text_room = width - kRowRightPad - kRowTextLeft;
+  float text_room = width - kRowRightPad - kRowTextLeft;
+  if (entry.tally.has_value()) {
+    PaintChainGauge(paint, gauge_left, gauge_top, *entry.tally);
+    text_room = gauge_left - kRowColumnGap - kRowTextLeft;
+  }
   const char* const fresh = core::Tr("Nouveau");
   const float pill_room =
       entry.fresh ? PillWidth(paint, fresh, kPillTextSize) + kRowColumnGap : 0.0F;

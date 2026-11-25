@@ -43,6 +43,7 @@ add_library(ro_ui STATIC
     src/quest_window_chain.cpp
     src/quest_window_detail.cpp
     src/quest_window_list.cpp
+    src/quest_chain_gauge.cpp
     src/tracker_panel.cpp
     src/afk_clock.cpp
     src/align_grid.cpp

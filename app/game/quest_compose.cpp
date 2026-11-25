@@ -282,6 +282,9 @@ void QuestStage::ComposeRecommended(const ro::ui::QuestWindowState& state) {
     return;
   }
   const std::string_view search(state.search.data());
+  // ⚠ LES FAITS POINTENT dans les tampons du parcours : `ComposeChainOf` les
+  // remplit à nouveau plus bas, quand tous les comptes sont faits.
+  const QuestChainFacts facts = ChainFacts(chain_active_, chain_finished_, chain_marks_);
   for (const RecommendedQuest& entry : recommended_->entries()) {
     // LE FILTRE ET LA RECHERCHE DES QUÊTES valent ici : l'icône range l'affiche
     // dans sa catégorie, et la recherche lit tout son texte.
@@ -297,7 +300,10 @@ void QuestStage::ComposeRecommended(const ro::ui::QuestWindowState& state) {
         !QuestMatches(ro::sim::QuestRecord{}, &seen_as, search)) {
       continue;
     }
-    recommended_rows_.push_back(RecommendedRow(entry));
+    ro::ui::QuestRecommendedView& row = recommended_rows_.emplace_back(RecommendedRow(entry));
+    if (entry.chain.has_value()) {
+      row.tally = TallyQuestChain(*entry.chain, facts);
+    }
   }
   view_.recommended = recommended_rows_;
   if (state.selected_recommended != 0) {

@@ -39,4 +39,9 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
                                                 const QuestChainFacts& facts,
                                                 QuestChainBuffers& into);
 
+// L'AVANCÉE SEULE de ce parcours pour ces faits, sans composer sa vue : la
+// même règle de compte que `ComposeQuestChain`.
+[[nodiscard]] ro::ui::QuestChainTally TallyQuestChain(const QuestChain& chain,
+                                                      const QuestChainFacts& facts);
+
 }  // namespace moonclient

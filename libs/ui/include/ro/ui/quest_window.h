@@ -264,6 +264,16 @@ struct QuestChainView {
   std::size_t total = 0;
 };
 
+// L'AVANCÉE D'UN PARCOURS, telle que la liste des affiches la montre, sans le
+// reste de sa vue.
+struct QuestChainTally {
+  // Ses étapes achevées, sur combien ; les étapes empruntées n'y comptent pas.
+  std::size_t done = 0;
+  std::size_t total = 0;
+  // Une de ses étapes est en cours.
+  bool started = false;
+};
+
 // UNE AFFICHE RECOMMANDÉE : elle invite à commencer un contenu, et n'est pas
 // une quête — ni cadenas, ni suivi, ni échéance.
 struct QuestRecommendedView {
@@ -281,8 +291,10 @@ struct QuestRecommendedView {
   // Les blocs de texte, balisage du jeu compris ; un bloc peut tenir plusieurs
   // lignes.
   std::span<const std::string> blocks;
-  // Son parcours ; nullptr : elle n'en a pas.
+  // Son parcours ; nullptr : elle n'en a pas, ou elle n'est pas choisie.
   const QuestChainView* chain = nullptr;
+  // L'avancée de son parcours, pour la liste ; vide : elle n'en a pas.
+  std::optional<QuestChainTally> tally;
 };
 
 struct QuestWindowView {

@@ -250,3 +250,22 @@ TEST_CASE("parcours : une étape empruntée juge ce qui l'attend sans compter da
   REQUIRE(open.lines[0].departs_from.size() == 1);
   CHECK(open.lines[0].departs_from[0] == 1);
 }
+
+TEST_CASE("parcours : l'avancée seule compte comme la vue, et dit une étape en cours",
+          "[quest_chain]") {
+  QuestChain chain = SampleChain();
+  chain.steps.push_back(QuestChainStep{.key = "borrowed", .quests = {70}, .home_entry_id = 113});
+  const std::vector<std::uint32_t> finished = {11, 70};
+  const std::vector<std::uint32_t> active = {30};
+  const QuestChainFacts facts{.active_quests = active, .finished_quests = finished};
+  moonclient::QuestChainBuffers buffers;
+  const ro::ui::QuestChainView& view = moonclient::ComposeQuestChain(chain, facts, buffers);
+  const ro::ui::QuestChainTally tally = moonclient::TallyQuestChain(chain, facts);
+  CHECK(tally.done == view.done);
+  CHECK(tally.total == view.total);
+  // L'étape empruntée, achevée, n'y compte pas.
+  CHECK(tally.total == 6);
+  CHECK(tally.done == 1);
+  CHECK(tally.started);
+  CHECK_FALSE(moonclient::TallyQuestChain(chain, QuestChainFacts{}).started);
+}

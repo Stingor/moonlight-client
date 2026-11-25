@@ -67,7 +67,30 @@ namespace {
   return ranks;
 }
 
+// LE COMPTE D'UN PARCOURS : ses étapes, hors celles qu'il emprunte à d'autres
+// affiches.
+[[nodiscard]] ro::ui::QuestChainTally TallyOf(const QuestChain& chain,
+                                              std::span<const QuestStepStatus> status) {
+  ro::ui::QuestChainTally tally;
+  for (std::size_t rank = 0; rank < chain.steps.size() && rank < status.size(); ++rank) {
+    if (chain.steps[rank].home_entry_id != 0) {
+      continue;
+    }
+    ++tally.total;
+    if (status[rank].state == QuestStepState::kDone) {
+      ++tally.done;
+    } else if (status[rank].state == QuestStepState::kInProgress) {
+      tally.started = true;
+    }
+  }
+  return tally;
+}
+
 }  // namespace
+
+ro::ui::QuestChainTally TallyQuestChain(const QuestChain& chain, const QuestChainFacts& facts) {
+  return TallyOf(chain, QuestChainStatus(chain, facts));
+}
 
 void QuestChainBuffers::Clear() {
   view = ro::ui::QuestChainView{};
@@ -95,18 +118,11 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
     }
   }
 
-  std::size_t done = 0;
-  std::size_t total = 0;
+  const ro::ui::QuestChainTally tally = TallyOf(chain, status);
   into.steps.reserve(count);
   for (std::size_t rank = 0; rank < count; ++rank) {
     const QuestChainStep& step = chain.steps[rank];
     const QuestStepStatus& known = status[rank];
-    if (step.home_entry_id == 0) {
-      ++total;
-      if (known.state == QuestStepState::kDone) {
-        ++done;
-      }
-    }
     ro::ui::QuestChainStepView row{
         .key = step.key,
         .title = step.title,
@@ -191,8 +207,8 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
                                      .lines = into.lines,
                                      .line_of_step = into.line_of_step,
                                      .suggestions = into.suggestions,
-                                     .done = done,
-                                     .total = total};
+                                     .done = tally.done,
+                                     .total = tally.total};
   return into.view;
 }
 
