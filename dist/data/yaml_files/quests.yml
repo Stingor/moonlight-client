@@ -20118,10 +20118,10 @@ quests:
     summary: Meet Friends of Frede, Brian, John, Tyler, Rose, Bain, and Lash
     description: All my friends must be in the cave since I saw them coming to replenish Bradium. Hope them to stay healthy. Would you visit them to check if they are fine?
     npc:
-      sprite: 4_M_CATMAN2
+      sprite: 4_MAN_PIOM
       map: dic_in01
-      x: 294
-      y: 276
+      x: 165
+      y: 104
   11173:
     title: Request from Frede
     summary: Meet Bouy and get refined Bradium
@@ -20129,7 +20129,7 @@ quests:
   11174:
     title: Supply Shortage
     summary: There is not enough Bradium. Collect 30 small pieces of Bradium
-    description: It takes a lot of time to refine a large Bradium mineral but small pieces of Bradium will be quick. You can easily collect pieces of Bradium from monsters nearby. About 30 pieces of Bradium will be enough to share with 6 people.
+    description: It takes a lot of time to refine a large Bradium mineral but small pieces of Bradium will be quick. You can easily collect pieces of Bradium from monsters nearby. About 30 <ITEM>[Small Bradium]<INFO>6319</INFO></ITEM> will be enough to share with 6 people.
   11175:
     title: Supply Shortage
     summary: The job seems to need 2 hours to be done
