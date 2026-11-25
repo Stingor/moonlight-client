@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <span>
@@ -230,8 +231,8 @@ class World : public WorldHoldings, public WorldNpcDialog {
   // le second, et l'inscrit au journal `strikes()`. Qui se frappe lui-même ne
   // porte pas de coup : il en reçoit un. Rend faux si aucun des deux n'est là.
   //
-  // ⚠ Un coup qui fait BRONCHER sa cible lui coupe la marche, et le serveur ne
-  // l'annonce par aucun paquet : voir SetWalkMap.
+  // ⚠ Un coup qui fait BRONCHER sa cible lui coupe la marche, quand il TOUCHE
+  // et non quand il arrive : voir SetWalkMap et SetStrikeLanding.
   bool RecordStrike(const Strike& strike);
   [[nodiscard]] const StrikeLog& strikes() const noexcept { return strikes_; }
   // Les coups qu'un AUTRE a portés au joueur depuis la connexion, ratés
@@ -453,20 +454,41 @@ class World : public WorldHoldings, public WorldNpcDialog {
   // Donne au monde la grille de franchissement de la carte, ou rien.
   //
   // POURQUOI le monde en a besoin. Un coup qui fait broncher sa cible lui COUPE
-  // la marche, et le serveur ne l'annonce PAS : il pose l'unité sur la case la
-  // plus proche de son chemin et se tait (status_fix_damage appelle
-  // unit_set_walkdelay, qui appelle unit_stop_walking avec USW_MOVE_FULL_CELL ;
-  // le paquet d'arrêt n'est envoyé que sous un réglage de mise au point).
-  // Continuer la marche annoncée montre le monstre plusieurs cases plus loin,
-  // jusqu'à ce que la prochaine annonce le ramène d'un coup — c'est la
-  // téléportation qu'on voit en attaquant un monstre qui marche. Savoir OÙ il
-  // s'arrête demande son chemin, donc la grille.
+  // la marche, et le serveur ne l'annonce pas toujours : il pose l'unité sur la
+  // case la plus proche de son chemin (status_fix_damage appelle
+  // unit_set_walkdelay, qui appelle unit_stop_walking avec USW_MOVE_FULL_CELL),
+  // et n'envoie l'arrêt que si le pas en cours se termine — sous `debugpos`, que
+  // ce serveur active. Un pas défait passe sous silence. Continuer la marche
+  // annoncée montre l'acteur plusieurs cases plus loin, jusqu'à ce que la
+  // prochaine annonce le ramène d'un coup. Savoir OÙ il s'arrête demande son
+  // chemin, donc la grille.
   //
   // Le monde ne possède pas la grille : il la DÉSIGNE, comme le planificateur
   // de chemins. Elle doit donc lui être redonnée à chaque carte, sous peine de
   // viser celle d'avant.
   void SetWalkMap(const WalkMap* map) noexcept { walk_map_ = map; }
   [[nodiscard]] const WalkMap* walk_map() const noexcept { return walk_map_; }
+
+  // Combien de millisecondes après son arrivée un coup TOUCHE sa cible.
+  using StrikeLanding = std::function<std::uint32_t(const World&, const Strike&)>;
+
+  // 🔴 LA MARCHE SE COUPE QUAND LE COUP TOUCHE, PAS QUAND IL ARRIVE. Le serveur
+  // applique les dégâts — et l'arrêt avec eux — une durée d'attaque après les
+  // avoir annoncés (battle_delay_damage), et le client attend de même l'image
+  // où le geste de l'auteur porte pour faire broncher la cible. Couper dès
+  // l'arrivée arrêtait la cible plusieurs cases avant le serveur, qui la
+  // déplaçait ensuite sans le dire quand le dernier pas se défaisait.
+  //
+  // Cet instant se lit dans les sprites de l'auteur, que le monde ne connaît
+  // pas : c'est `app` qui le donne. Sans lui, le coup touche à son arrivée.
+  void SetStrikeLanding(StrikeLanding landing) { strike_landing_ = std::move(landing); }
+
+  // Coupe les marches dont le coup a touché à cet instant — à chaque battement.
+  //
+  // ⚠ C'EST LA MARCHE EN COURS QUAND LE COUP TOUCHE qui s'arrête, même partie
+  // entre l'arrivée du coup et son impact : le serveur arrête celle qu'il mène
+  // quand les dégâts tombent. Une marche partie après l'impact continue.
+  void LandFlinchHalts(std::uint32_t now_ms);
 
   // Vide le monde. Un changement de carte remplace TOUT : garder les acteurs de
   // l'ancienne les ferait apparaître sur la nouvelle.
@@ -617,6 +639,8 @@ class World : public WorldHoldings, public WorldNpcDialog {
   // Repose un acteur et annule sa marche, en gardant le compte de ce qu'il a
   // parcouru : voir Actor::travelled_before_cells.
   void Halt(Actor& actor, CellPosition where);
+  // Met en attente l'arrêt qu'un coup qui fait broncher cause en touchant.
+  void PendFlinchHalt(const Strike& strike);
 
   // Fait entrer une ligne dans le fil : son rang, et l'éviction de son genre.
   void AppendChatLine(ChatLine line);
@@ -629,6 +653,10 @@ class World : public WorldHoldings, public WorldNpcDialog {
 
   std::unordered_map<std::uint32_t, Actor> actors_;
   const WalkMap* walk_map_ = nullptr;
+  StrikeLanding strike_landing_;
+  // Par cible, l'instant où le plus tôt de ses coups en attente touche : les
+  // autres tombent sur une marche déjà coupée.
+  std::unordered_map<std::uint32_t, std::uint32_t> flinch_halt_due_ms_;
   Departures departures_;
   std::map<std::uint32_t, SkillUnit> skill_units_;
   std::vector<ChatLine> chat_lines_;

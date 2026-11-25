@@ -198,6 +198,7 @@ add_library(ro_sim STATIC
     src/world_devotion.cpp
     src/world_effect_list.cpp
     src/world_facing.cpp
+    src/world_flinch.cpp
     src/world_spirit_charm.cpp
     src/world_npc_dialog.cpp
     src/npc_illustration.cpp

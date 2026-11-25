@@ -64,6 +64,7 @@ void World::EnterMap(std::string map_name, std::uint16_t x, std::uint16_t y) {
   // qu'on retrouve en vue. Le joueur garde les siennes, qu'il ne redit pas.
   styles_.ForgetDepartedExcept(player_id_);
   strikes_.Clear();
+  flinch_halt_due_ms_.clear();
   supports_.Clear();
   state_arrivals_.Clear();
   unseen_ground_skills_.Clear();
@@ -586,19 +587,6 @@ bool World::RecordStrike(const Strike& arrived) {
   if (target != actors_.end()) {
     target_at_strike = PositionAt(target->second, walk_map_, strike.started_ms);
     target->second.hit = strike;
-    // Broncher COUPE la marche (voir SetWalkMap) ; l'endurance ou zéro dégât la
-    // laisse courir, comme le serveur, qui ne retarde qu'une vraie secousse.
-    if (strike.flinches && strike.hurt_motion_ms > 0 && target->second.movement.has_value()) {
-      const CellMovement& movement = *target->second.movement;
-      const std::optional<WalkPath> found =
-          walk_map_ != nullptr ? FindWalkPath(*walk_map_, movement.from, movement.to)
-                               : std::nullopt;
-      const WalkPath path =
-          found.has_value() ? *found : StraightWalkPath(movement.from, movement.to);
-      // L'instant du coup est celui où la trame nous parvient : la latence
-      // décale l'arrêt de moins d'un demi-pas, et la prochaine annonce recale.
-      Halt(target->second, StoppedCell(target->second, path, strike.started_ms));
-    }
   }
   if (attacker != actors_.end() || target != actors_.end()) {
     // UNE UNITÉ AU SOL FRAPPÉE se retient à sa case : voir `Strike::struck_unit_cell`.
@@ -617,6 +605,13 @@ bool World::RecordStrike(const Strike& arrived) {
     // L'auteur se tourne vers ce qu'il frappe — règles dans `facing_rules.h`.
     facing::FaceAttacker(facing::Scene{actors_, skill_units_, walk_map_, player_id_},
                          attacker->second, strike, target_at_strike);
+  }
+  // Broncher COUPE la marche (voir SetStrikeLanding) ; l'endurance ou zéro
+  // dégât la laisse courir, comme le serveur, qui ne retarde qu'une vraie
+  // secousse. ⚠ EN DERNIER : l'instant d'impact lit l'auteur tel que ce coup
+  // vient de le poser.
+  if (target != actors_.end() && strike.flinches && strike.hurt_motion_ms > 0) {
+    PendFlinchHalt(strike);
   }
   return attacker != actors_.end() || target != actors_.end();
 }
@@ -771,6 +766,7 @@ void World::Clear() {
   actors_.clear();
   skill_units_.clear();
   strikes_.Clear();
+  flinch_halt_due_ms_.clear();
   supports_.Clear();
   state_arrivals_.Clear();
   unseen_ground_skills_.Clear();

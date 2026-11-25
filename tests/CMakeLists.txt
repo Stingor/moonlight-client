@@ -398,6 +398,7 @@ add_executable(ro_tests
     sim/skill_unit_spring_test.cpp
     sim/world_combo_test.cpp
     sim/world_test.cpp
+    sim/flinch_halt_test.cpp
     sim/world_chat_test.cpp
     sim/whisper_blocks_test.cpp
     sim/banned_words_test.cpp

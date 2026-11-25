@@ -5,7 +5,9 @@
 // fois par seconde et n'échoue plus. Les mêler donnait une fonction dont on ne
 // savait pas, en la lisant, si l'on était encore au démarrage.
 
+#include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -74,6 +76,7 @@
 #include "party/party_booking_board.h"
 #include "quest/quest_catalog.h"
 #include "quest/recommended_catalog.h"
+#include "world/actor_view.h"
 #include "world/chat_block_log.h"
 #include "world/entity_inspector.h"
 #include "world/player_report.h"
@@ -184,6 +187,16 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   // Le monde vise la MÊME grille : elle lui sert à savoir où un coup arrête la
   // marche de sa cible. Voir World::SetWalkMap.
   world_.SetWalkMap(PlannedMapOf((*stage_)));
+  // ET L'INSTANT OÙ UN COUP TOUCHE, que donnent les sprites de son auteur : voir
+  // World::SetStrikeLanding. La garde-robe vit dans la coquille, qui survit au monde.
+  world_.SetStrikeLanding([&pieces = pieces_](const ro::sim::World& world,
+                                              const ro::sim::Strike& strike) -> std::uint32_t {
+    if (!pieces.wardrobe->has_value()) {
+      return 0;
+    }
+    return static_cast<std::uint32_t>(
+        std::max(0.0F, HitLandsAtMs(**pieces.wardrobe, world, strike)));
+  });
   report_stage("carte");
 
   // ⚠ LA FENÊTRE EXISTE DÉJÀ, et elle n'a pas attendu la carte : la coquille

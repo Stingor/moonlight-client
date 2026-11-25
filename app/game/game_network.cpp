@@ -327,6 +327,10 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
   // `World::TrackCastTargets`.
   world_.TrackCastTargets(now_ms);
 
+  // UN COUP QUI TOUCHE COUPE LA MARCHE de qui bronche, une fois le geste de son
+  // auteur porté et non à l'arrivée du paquet : voir `World::SetStrikeLanding`.
+  world_.LandFlinchHalts(now_ms);
+
   // Le battement d'horloge. Sans lui, le serveur raccroche au bout d'une minute
   // sans rien recevoir, proprement et donc sans un mot.
   if (link_.is_open() && now_ms - last_tick_ms_ >= ro::net::kTickIntervalMs) {
