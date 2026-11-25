@@ -20231,12 +20231,27 @@ quests:
     title: Lapine on the run
     summary: Continue your search around Splendide Field 2
     description: You found an unarmed Lapine in a bush but it flew away.
+    npc:
+      sprite: 4_F_SCIENCE
+      map: mid_camp
+      x: 148
+      y: 222
   11185:
     title: A small pouch
     description: You found a small pouch in the bushes. You should bring it back to Theore.
+    npc:
+      sprite: 4_F_SCIENCE
+      map: mid_camp
+      x: 148
+      y: 222
   11186:
     title: A small pouch
     description: Take the pouch back to Splendide to find it's owner.
+    npc:
+      sprite: 4_F_FAIRYKID3
+      map: splendide
+      x: 183
+      y: 117
   11187:
     title: Returning the fairy pouch
     description: You found a Tired-looking Fairy but the pouch doesn't belong to her. Gather clues to see if you can find out who the owner is and tell the Tired-looking Fairy.
@@ -20244,13 +20259,28 @@ quests:
     title: The fairy pouch's owner
     summary: Talk with Kusmi again
     description: If you promise to not tell anyone, you can talk with Kusmi again.
+    npc:
+      sprite: 4_F_FAIRYKID5
+      map: splendide
+      x: 119
+      y: 138
   11189:
     title: Bifrost Supply Route
     summary: Talk with Kusmi again
     description: Kusmi still needs help because the supply route to the mainland has been cut off.
+    npc:
+      sprite: 4_F_FAIRYKID5
+      map: splendide
+      x: 119
+      y: 138
   11190:
     title: Bifrost Supply Route
     description: Find a Lapine Soldier in Splendide to report about the supply route.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: splendide
+      x: 262
+      y: 376
   11191:
     title: Cracks in Bifrost
     summary: Go back to Kusmi
@@ -20259,10 +20289,20 @@ quests:
     title: Mora Village...
     summary: Find Kusmi's friend Rondo in Mora Village
     description: If you go to the warehouse in Mora Village, the manager will tell you moree. Also, on the way back, will you check to see that my friend Rondo is in Mora Villagee?
+    npc:
+      sprite: 4_M_RAFLE_GR
+      map: mora
+      x: 185
+      y: 163
   11193:
     title: Kusmi's Friend
     summary: Go back to Kusmi
     description: Please tell Kusmi that if she wants to meet, we can meet any time. There is nothing to worry about.
+    npc:
+      sprite: 4_F_FAIRYKID5
+      map: splendide
+      x: 119
+      y: 138
   11194:
     title: Small Pouch
     summary: Talk with Theodore again
@@ -20315,14 +20355,29 @@ quests:
     title: Fast Delivery
     summary: Find Jones in Mora Village
     description: If you plan to go back to Splendide, pay a visit to Jones at the Inn. He has something that needs to be urgently delivered to the army of Splendide.
+    npc:
+      sprite: 4_M_MERCAT1
+      map: mora
+      x: 55
+      y: 124
   11207:
     title: A very heavy burden
     summary: Lighten your inventory weight and talk with Jones again
     description: You are carrying too much weight. Please lighten your load and come back.
+    npc:
+      sprite: 4_M_MERCAT1
+      map: mora
+      x: 55
+      y: 124
   11208:
     title: Daphrer
     summary: Bring the Supply Kit to Daphrer
     description: Please take good care of it. It's for Daphrer in Splendide.
+    npc:
+      sprite: 4_F_FAIRY
+      map: splendide
+      x: 121
+      y: 260
   11209:
     title: Mr. Tomas' distress
     icon: nq
