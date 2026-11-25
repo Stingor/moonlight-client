@@ -58,8 +58,8 @@ recommended:
     # Le parcours, relevé sur les scripts du serveur (moon/rathena/quests/,
     # moon/instances/) : `variable` et `done_at` sont ceux que les scripts posent
     # en fin d'étape ; `after`, `after_started` et `base_level`, ce qu'ils
-    # vérifient avant de la donner ; `side`, une histoire annexe que le jeu ne
-    # demande pas pour continuer (et que l'Episode Clear Ticket ne fait pas passer).
+    # vérifient avant de la donner ; `side`, une histoire annexe : aucune étape
+    # principale ne l'attend, et le Warp Agent tient l'épisode fini sans elle.
     chain:
       title:
         fr: Le parcours du Nouveau Monde
@@ -260,6 +260,7 @@ recommended:
         guardian:
           title: Guardian of Yggdrasil
           episode: "13.2"
+          side: true
           hint:
             fr: |-
               Le Nid de Nidhogg, au cœur d'Yggdrasil : le Gardien n'en ouvre la porte qu'à ses serviteurs reconnus.
@@ -371,6 +372,7 @@ recommended:
         frede:
           title: Frede's Request
           episode: "13.3"
+          side: true
           hint:
             fr: À El Dicastes, Frede manque de tout pour ses amis.
             en: In El Dicastes, Frede is short of everything for his friends.
@@ -468,6 +470,7 @@ recommended:
         research_tools:
           title: Find the Research Tools
           episode: "14.1"
+          side: true
           hint:
             fr: Un chercheur Raffle de Mora a perdu ses outils de recherche ; une ombre noire rôde au village.
             en: A Raffle researcher in Mora has lost his research tools; a black shadow prowls the village.
@@ -481,6 +484,7 @@ recommended:
         lope:
           title: Helping Lope and Euridi
           episode: "14.1"
+          side: true
           hint:
             fr: Euridi attend son fiancé Lope, disparu dans la Forêt brumeuse.
             en: Euridi is waiting for her fiancé Lope, who vanished in the Hazy Forest.
@@ -494,6 +498,7 @@ recommended:
         knights:
           title: Knights of the Neighborhood
           episode: "14.1"
+          side: true
           hint:
             fr: L'Ordre des chevaliers du voisinage veut vous former, puis vous envoie chercher les indices de Lope.
             en: The Order of the Neighborhood Knights wants to train you, then sends you after Lope's clues.
@@ -575,6 +580,7 @@ recommended:
         wolf_hood:
           title: Oliver Wolf Hood Quest
           episode: "14.2"
+          side: true
           hint:
             fr: Le pont d'Eclage est cassé ; aidez le charpentier fée à le réparer.
             en: The Eclage bridge is broken; help the fairy carpenter repair it.
@@ -594,6 +600,7 @@ recommended:
         pranks:
           title: Troublesome Fairies
           episode: "14.2"
+          side: true
           hint:
             fr: Trois jeunes fées d'Eclage se jouent des tours ; démêlez leur complot.
             en: Three young fairies of Eclage are playing tricks on each other; untangle their conspiracy.
@@ -607,6 +614,7 @@ recommended:
         big_beautiful:
           title: Wanted to be Big and Beautiful
           episode: "14.2"
+          side: true
           hint:
             fr: Wuhari rêve de devenir grand et beau ; aidez-le à trouver comment.
             en: Wuhari dreams of becoming big and beautiful; help him find out how.
@@ -621,6 +629,7 @@ recommended:
         light_dark:
           title: Light & Darkness
           episode: "14.2"
+          side: true
           hint:
             fr: |-
               Un prisonnier attend au fond de la prison d'Eclage.
@@ -774,6 +783,7 @@ recommended:
         temple:
           title: Demon God Temple
           episode: "14.3"
+          side: true
           hint:
             fr: Le commandant Hibba Agip mène l'assaut final contre le Dieu Démon.
             en: Commander Hibba Agip leads the final assault on the Demon God.
@@ -926,6 +936,7 @@ recommended:
         central_lab:
           title: Central Laboratory
           episode: "15.2"
+          side: true
           hint:
             fr: Un explorateur de la civilisation ouvre, pour votre groupe, une faille du temps vers le laboratoire central.
             en: A civilization explorer opens a crack in time to the Central Laboratory for your party.
@@ -977,6 +988,7 @@ recommended:
         last_room:
           title: The Last Room
           episode: "15.2"
+          side: true
           hint:
             fr: En groupe, Mark ouvre la dernière salle ; Fruit, à Verus, récompense qui en revient.
             en: With a party, Mark opens the last room; Fruit, in Verus, rewards those who come back.
@@ -1559,6 +1571,7 @@ recommended:
         royal_greeting:
           title: Greeting
           episode: "17.2"
+          side: true
           hint:
             fr: Facultatif, Crux vous mène au château de Prontera saluer Nyhill M. Heine.
             en: Optional, Crux takes you to Prontera Castle to greet Nyhill M. Heine.
@@ -1574,6 +1587,7 @@ recommended:
         quiet_library:
           title: Be Quiet in the Library!
           episode: "17.2"
+          side: true
           hint:
             fr: Tamarin ne supporte pas l'odeur des égouts que vous traînez ; débarbouillez-vous, puis direction la bibliothèque du manoir.
             en: Tamarin cannot stand the sewer smell you carry around; clean yourself up, then head for the mansion library.
@@ -1588,6 +1602,7 @@ recommended:
         bathhouse:
           title: Exploring Bathhouse
           episode: "17.2"
+          side: true
           hint:
             fr: Des disparus dans les bains du manoir ; coupez la chaudière et tendez des pièges au coupable.
             en: People have gone missing in the mansion baths; shut down the boiler and set traps for the culprit.
@@ -1602,6 +1617,7 @@ recommended:
         warehouse:
           title: Basement Status Check
           episode: "17.2"
+          side: true
           hint:
             fr: Dans l'entrepôt du manoir, Chirp a peur ; trouvez les clés et remontez l'automate en pièces.
             en: In the mansion warehouse, Chirp is scared; find the keys and put the dismantled automaton back together.
@@ -1617,6 +1633,7 @@ recommended:
         water_garden:
           title: Water Garden
           episode: "17.2"
+          side: true
           hint:
             fr: Un empoisonnement au jardin d'eau ; préparez l'antidote, jusqu'à la Silva Papilia.
             en: A poisoning in the water garden; prepare the antidote, all the way to the Silva Papilia.
