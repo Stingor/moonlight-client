@@ -1410,6 +1410,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/settings_profiles_test.cpp
         app/achievement_rows_test.cpp
         app/quest_catalog_test.cpp
+        app/quest_atlas_test.cpp
         app/quest_authoring_test.cpp
         app/quest_delta_test.cpp
         app/quest_memory_test.cpp

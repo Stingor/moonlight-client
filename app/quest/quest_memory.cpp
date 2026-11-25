@@ -44,6 +44,7 @@ constexpr const char* kTabField = "tab";
 constexpr const char* kSortField = "sort";
 constexpr const char* kCategoryField = "category";
 constexpr const char* kGroupField = "group";
+constexpr const char* kAtlasFilterField = "atlas_filter";
 
 constexpr const char* kFileHeader =
     "# Les quêtes du joueur, telles que le client les retient.\n"
@@ -53,8 +54,9 @@ constexpr const char* kFileHeader =
     "# a lues, l'instant où chacune est arrivée (« received » : quête → secondes\n"
     "# Unix), l'historique des quêtes sorties du journal, et la fenêtre telle\n"
     "# qu'il l'a laissée — onglet (0 en cours, 1 suspendues, 2 historique,\n"
-    "# 3 recommandées, 4 en attente), ordre (0 récentes, 1 temps restant,\n"
-    "# 2 nom, 3 progression), catégorie, regroupement.\n"
+    "# 3 recommandées, 4 en attente, 5 atlas), ordre (0 récentes, 1 temps\n"
+    "# restant, 2 nom, 3 progression), catégorie, regroupement, filtre de\n"
+    "# l'atlas (0 toutes, 1 à faire, 2 en cours, 3 faites).\n"
     "#\n"
     "# Une ligne d'historique dit pourquoi la quête est sortie quand le serveur\n"
     "# l'a dit (« ending » : completed, abandoned, replaced — « next » nomme\n"
@@ -182,6 +184,8 @@ void WriteIds(YAML::Emitter& out, const char* field, const std::vector<std::uint
       Bounded(entry[kSortField].as<int>(0), ro::ui::kQuestSortCount, ro::ui::QuestSort::kRecent);
   kept.category = entry[kCategoryField].as<std::string>(std::string("all"));
   kept.group_by_category = entry[kGroupField].as<bool>(true);
+  kept.atlas_filter = Bounded(entry[kAtlasFilterField].as<int>(0), ro::ui::kQuestAtlasFilterCount,
+                              ro::ui::QuestAtlasFilter::kAll);
   return kept;
 }
 
@@ -297,6 +301,7 @@ std::string QuestMemoryText(const QuestMemory& from) {
     out << YAML::Key << kSortField << YAML::Value << static_cast<int>(kept.sort);
     out << YAML::Key << kCategoryField << YAML::Value << kept.category;
     out << YAML::Key << kGroupField << YAML::Value << kept.group_by_category;
+    out << YAML::Key << kAtlasFilterField << YAML::Value << static_cast<int>(kept.atlas_filter);
     out << YAML::EndMap;
   }
   out << YAML::EndSeq << YAML::EndMap;

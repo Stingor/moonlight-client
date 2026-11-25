@@ -1,0 +1,136 @@
+#include "quest/quest_atlas.h"
+
+#include <algorithm>
+#include <utility>
+
+#include <yaml-cpp/yaml.h>
+
+#include "quest/quest_yaml_text.h"
+
+namespace moonclient {
+namespace {
+
+constexpr int kSupportedVersion = 1;
+// Une chasse s'écrit [monstre, nombre, nom].
+constexpr std::size_t kHuntMob = 0;
+constexpr std::size_t kHuntCount = 1;
+constexpr std::size_t kHuntName = 2;
+constexpr std::size_t kHuntFields = 3;
+
+AtlasQuest ReadQuest(std::uint32_t first_quest_id, const YAML::Node& node) {
+  if (!node.IsMap() || !node["steps"] || !node["steps"].IsSequence()) {
+    throw YAML::BadConversion(node.Mark());
+  }
+  AtlasQuest quest;
+  quest.first_quest_id = first_quest_id;
+  quest.region = node["region"].as<std::string>(std::string());
+  if (const YAML::Node giver = node["giver"]; giver && giver.IsMap()) {
+    quest.giver = AtlasGiver{.name = giver["name"].as<std::string>(std::string()),
+                             .map_name = giver["map"].as<std::string>(),
+                             .cell_x = giver["x"].as<int>(0),
+                             .cell_y = giver["y"].as<int>(0)};
+  }
+  for (const YAML::Node& step : node["steps"]) {
+    quest.steps.push_back(step.as<std::uint32_t>());
+  }
+  // ⚠ LA PREMIÈRE ÉTAPE EST LA CLÉ : une liste qui ne la porte pas en tête
+  // désignerait un autre titre.
+  if (quest.steps.empty() || quest.steps.front() != first_quest_id) {
+    throw YAML::BadConversion(node.Mark());
+  }
+  if (const YAML::Node hunts = node["hunts"]; hunts && hunts.IsMap()) {
+    for (const auto& step : hunts) {
+      const auto quest_id = step.first.as<std::uint32_t>();
+      for (const YAML::Node& hunt : step.second) {
+        if (!hunt.IsSequence() || hunt.size() != kHuntFields) {
+          throw YAML::BadConversion(hunt.Mark());
+        }
+        quest.hunts.push_back(AtlasHunt{.quest_id = quest_id,
+                                        .mob_id = hunt[kHuntMob].as<std::uint32_t>(),
+                                        .count = hunt[kHuntCount].as<std::uint32_t>(),
+                                        .mob_name = hunt[kHuntName].as<std::string>()});
+      }
+    }
+  }
+  return quest;
+}
+
+}  // namespace
+
+ro::core::Result<QuestAtlas> QuestAtlas::Parse(std::string_view yaml_text) {
+  YAML::Node whole;
+  try {
+    whole = YAML::Load(std::string(yaml_text));
+  } catch (const YAML::Exception& failure) {
+    return ro::core::Fail(ro::core::ErrorCode::kCorruptData,
+                          std::string("atlas des quêtes : YAML illisible : ") + failure.what());
+  }
+  if (!whole.IsMap()) {
+    return ro::core::Fail(ro::core::ErrorCode::kCorruptData,
+                          "atlas des quêtes : le fichier n'est pas un objet");
+  }
+  const int read_version = quest_yaml::SchemaVersion(whole);
+  if (read_version != kSupportedVersion) {
+    return ro::core::Fail(
+        ro::core::ErrorCode::kUnsupportedVersion,
+        "atlas des quêtes : version " + std::to_string(read_version) + " non gérée");
+  }
+
+  QuestAtlas atlas;
+  if (const YAML::Node regions = whole["regions"]; regions && regions.IsMap()) {
+    for (const auto& entry : regions) {
+      try {
+        atlas.regions_.push_back(AtlasRegion{.key = entry.first.as<std::string>(),
+                                             .name = entry.second.as<std::string>(std::string())});
+      } catch (const YAML::Exception&) {
+        ++atlas.skipped_;
+      }
+    }
+  }
+  if (const YAML::Node quests = whole["quests"]; quests && quests.IsMap()) {
+    for (const auto& entry : quests) {
+      try {
+        atlas.quests_.push_back(ReadQuest(entry.first.as<std::uint32_t>(), entry.second));
+      } catch (const YAML::Exception&) {
+        ++atlas.skipped_;
+      }
+    }
+  }
+  std::ranges::stable_sort(atlas.quests_, {}, &AtlasQuest::first_quest_id);
+  atlas.by_region_.resize(atlas.regions_.size());
+  for (std::size_t rank = 0; rank < atlas.quests_.size(); ++rank) {
+    const AtlasQuest& quest = atlas.quests_[rank];
+    for (const std::uint32_t step : quest.steps) {
+      atlas.step_index_.emplace_back(step, rank);
+    }
+    const auto region = std::ranges::find(atlas.regions_, quest.region, &AtlasRegion::key);
+    const auto region_rank = static_cast<std::size_t>(region - atlas.regions_.begin());
+    if (region == atlas.regions_.end()) {
+      atlas.regions_.push_back(AtlasRegion{.key = quest.region, .name = quest.region});
+      atlas.by_region_.emplace_back();
+    }
+    atlas.by_region_[region_rank].push_back(rank);
+  }
+  // UNE ÉTAPE QUE DEUX ENTRÉES REVENDIQUENT reste à la première.
+  std::ranges::stable_sort(atlas.step_index_, {}, &std::pair<std::uint32_t, std::size_t>::first);
+  return atlas;
+}
+
+const AtlasRegion* QuestAtlas::FindRegion(std::string_view key) const {
+  const auto found = std::ranges::find(regions_, key, &AtlasRegion::key);
+  return found != regions_.end() ? &*found : nullptr;
+}
+
+const AtlasQuest* QuestAtlas::Find(std::uint32_t first_quest_id) const {
+  const auto found =
+      std::ranges::lower_bound(quests_, first_quest_id, {}, &AtlasQuest::first_quest_id);
+  return found != quests_.end() && found->first_quest_id == first_quest_id ? &*found : nullptr;
+}
+
+const AtlasQuest* QuestAtlas::FindByStep(std::uint32_t quest_id) const {
+  const auto found = std::ranges::lower_bound(step_index_, quest_id, {},
+                                              &std::pair<std::uint32_t, std::size_t>::first);
+  return found != step_index_.end() && found->first == quest_id ? &quests_[found->second] : nullptr;
+}
+
+}  // namespace moonclient

@@ -85,6 +85,10 @@ constexpr std::size_t kTabLabelBytes = 128;
       std::snprintf(shown.data(), shown.size(), core::Tr("En attente (%zu)"), count);
       identity = "###quetes_en_attente";
       break;
+    case QuestTab::kAtlas:
+      std::snprintf(shown.data(), shown.size(), core::Tr("Atlas (%zu)"), count);
+      identity = "###quetes_atlas";
+      break;
   }
   return std::string(shown.data()) + identity;
 }

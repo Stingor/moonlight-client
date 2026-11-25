@@ -542,6 +542,14 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
     }
     return;
   }
+  if (view.tab == QuestTab::kAtlas) {
+    if (view.selected_atlas == nullptr) {
+      DrawNothingChosen(art.detail_empty, core::Tr("Choisissez une quête de l'atlas."));
+    } else {
+      DrawAtlasDetail(*view.selected_atlas, view.staff_tools, skin, action, requests);
+    }
+    return;
+  }
   if (view.selected == nullptr) {
     DrawNothingChosen(art.detail_empty, core::Tr("Choisissez une quête."));
     return;

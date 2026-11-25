@@ -87,6 +87,7 @@
 #include "mvp/mvp_tracker_stage.h"
 #include "options/commands_page.h"
 #include "party/party_booking_board.h"
+#include "quest/quest_atlas.h"
 #include "quest/quest_catalog.h"
 #include "quest/recommended_catalog.h"
 #include "world/actor_carts.h"

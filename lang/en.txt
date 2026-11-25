@@ -4470,6 +4470,51 @@ tr: Search: number or map
 fr: Recommandées (%zu)
 tr: Recommended (%zu)
 
+fr: Atlas (%zu)
+tr: Atlas (%zu)
+
+fr: Aucune quête dans l'atlas.
+tr: No quest in the atlas.
+
+fr: Aucune quête de l'atlas ne correspond.
+tr: No atlas quest matches.
+
+fr: Choisissez une quête de l'atlas.
+tr: Choose a quest from the atlas.
+
+fr: À faire
+tr: To do
+
+fr: Faite
+tr: Done
+
+fr: Faites
+tr: Done
+
+fr: Ce que le serveur sait de vos quêtes achevées
+tr: What the server knows of your completed quests
+
+fr: Instances
+tr: Instances
+
+fr: %zu étape(s)
+tr: %zu step(s)
+
+fr: %s · %zu étape(s)
+tr: %s · %zu step(s)
+
+fr: En cours : %zu étape(s) sur %zu achevée(s)
+tr: In progress: %zu of %zu step(s) completed
+
+fr: Voir au journal
+tr: Show in the log
+
+fr: L'étape en cours, dans l'onglet de vos quêtes
+tr: The current step, in your quests tab
+
+fr: À chasser
+tr: To hunt
+
 fr: Reconnaître un monstre à sa silhouette va plus vite que lire son nom anglais dans une table de quatre-vingts lignes.\n\nSurvoler son nom donne la fiche compacte, un clic droit ouvre les mêmes actions que sur un lien de monstre du chat — fiche, bestiaire, « où le trouver », @mobinfo, @whereis. Et survoler la carte montre le plan avec la tombe pointée.
 tr: Recognizing a monster by its silhouette is faster than reading its English name in a table of eighty rows.\n\nHovering its name gives the compact sheet, a right click opens the same actions as on a monster link in the chat — sheet, bestiary, "where to find it", @mobinfo, @whereis. And hovering the map shows the plan with the tomb pinned on it.
 

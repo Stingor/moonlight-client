@@ -40,6 +40,7 @@ add_library(ro_ui STATIC
     src/achievement_window.cpp
     src/quest_editor_window.cpp
     src/quest_window.cpp
+    src/quest_window_atlas.cpp
     src/quest_window_chain.cpp
     src/quest_window_detail.cpp
     src/quest_window_list.cpp

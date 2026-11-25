@@ -1,0 +1,97 @@
+#pragma once
+
+// L'ATLAS DES QUÊTES : celles que le serveur sert vraiment, rangées par région,
+// avec le PNJ qui les donne et les monstres que chaque étape fait chasser. Il
+// se lit dans `data\yaml_files\quest_atlas.yml`, que produit
+// `scripts/yaml_tables/quest_atlas.py` depuis les scripts du serveur.
+//
+// Les titres et les descriptions n'y sont pas : ils restent au catalogue des
+// quêtes, sous l'identifiant de la première étape.
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "ro/core/error.h"
+
+namespace moonclient {
+
+inline constexpr std::string_view kQuestAtlasPath = "data\\yaml_files\\quest_atlas.yml";
+
+// La région des cartes d'instance ; son nom se traduit au client.
+inline constexpr std::string_view kAtlasInstanceRegion = "instances";
+
+struct AtlasRegion {
+  // La ville, « instances », ou la carte elle-même.
+  std::string key;
+  // Le nom affiché ; vide pour « instances ».
+  std::string name;
+};
+
+// LE PNJ QUI DONNE LA QUÊTE.
+struct AtlasGiver {
+  // Le nom que le joueur lit ; vide pour un PNJ sans nom affiché.
+  std::string name;
+  std::string map_name;
+  int cell_x = 0;
+  int cell_y = 0;
+};
+
+// UNE CHASSE D'UNE ÉTAPE : le monstre, combien en abattre, et son nom.
+struct AtlasHunt {
+  std::uint32_t quest_id = 0;
+  std::uint32_t mob_id = 0;
+  std::uint32_t count = 0;
+  std::string mob_name;
+};
+
+struct AtlasQuest {
+  // La première étape : la clé de l'entrée, celle de son titre au catalogue.
+  std::uint32_t first_quest_id = 0;
+  std::string region;
+  std::optional<AtlasGiver> giver;
+  // Toutes ses étapes, dans l'ordre ; la première en tête.
+  std::vector<std::uint32_t> steps;
+  // Les chasses de toutes ses étapes, étape par étape.
+  std::vector<AtlasHunt> hunts;
+};
+
+class QuestAtlas {
+ public:
+  // Refuse un texte qui n'est pas du YAML ou dont `version` n'est pas 1 ; une
+  // entrée mal formée s'écarte seule.
+  [[nodiscard]] static ro::core::Result<QuestAtlas> Parse(std::string_view yaml_text);
+
+  // Dans l'ordre du fichier : celui des noms affichés, « instances » en dernier.
+  [[nodiscard]] const std::vector<AtlasRegion>& regions() const noexcept { return regions_; }
+  [[nodiscard]] const AtlasRegion* FindRegion(std::string_view key) const;
+  // Rangées par première étape.
+  [[nodiscard]] const std::vector<AtlasQuest>& quests() const noexcept { return quests_; }
+  // Les rangs dans `quests()` des quêtes de la région de ce rang dans
+  // `regions()`, par première étape. Une région que l'en-tête ne déclare pas
+  // y est ajoutée, nommée de sa clé.
+  [[nodiscard]] const std::vector<std::size_t>& QuestsIn(std::size_t region_rank) const {
+    return by_region_[region_rank];
+  }
+  // L'entrée dont c'est la première étape ; nullptr sinon.
+  [[nodiscard]] const AtlasQuest* Find(std::uint32_t first_quest_id) const;
+  // L'entrée qui compte cette étape parmi les siennes ; nullptr sinon.
+  [[nodiscard]] const AtlasQuest* FindByStep(std::uint32_t quest_id) const;
+
+  [[nodiscard]] std::size_t skipped() const noexcept { return skipped_; }
+
+ private:
+  std::vector<AtlasRegion> regions_;
+  std::vector<AtlasQuest> quests_;
+  // Une liste par région, au rang de `regions_`.
+  std::vector<std::vector<std::size_t>> by_region_;
+  // Étape -> rang de son entrée dans `quests_`, rangé par étape.
+  std::vector<std::pair<std::uint32_t, std::size_t>> step_index_;
+  std::size_t skipped_ = 0;
+};
+
+}  // namespace moonclient

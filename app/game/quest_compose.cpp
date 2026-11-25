@@ -23,25 +23,6 @@ constexpr std::string_view kArtFolder = "renew_questui\\";
 constexpr std::string_view kIconPrefix = "ico_";
 constexpr std::string_view kBitmapExtension = ".bmp";
 
-// Les lignes d'une description, coupées sur ses fins de ligne.
-[[nodiscard]] std::vector<std::string> LinesOf(std::string_view text) {
-  std::vector<std::string> lines;
-  std::size_t start = 0;
-  while (start <= text.size()) {
-    const std::size_t end = text.find('\n', start);
-    if (end == std::string_view::npos) {
-      lines.emplace_back(text.substr(start));
-      break;
-    }
-    lines.emplace_back(text.substr(start, end - start));
-    start = end + 1;
-  }
-  if (lines.size() == 1 && lines.front().empty()) {
-    lines.clear();
-  }
-  return lines;
-}
-
 // « 1 500 000 » : les milliers séparés d'une espace, comme ailleurs dans le jeu.
 [[nodiscard]] std::string Grouped(std::uint64_t value) {
   std::string digits = std::to_string(value);
@@ -138,7 +119,7 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
     if (const QuestIcon* icon = catalog_->FindIcon(info->icon); icon != nullptr) {
       into.icon_label = icon->label;
     }
-    into.description = description_lists_.emplace_back(LinesOf(info->description));
+    into.description = description_lists_.emplace_back(QuestTextLines(info->description));
   }
   // LES TEXTES RETOUCHÉS PAR LE STAFF priment sur le catalogue dès leur pose.
   if (const QuestDeltaEntry* edit = FindQuestDelta(delta_, quest_id); edit != nullptr) {
@@ -149,7 +130,7 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
       into.summary = texts_.emplace_back(*edit->summary);
     }
     if (edit->description.has_value()) {
-      into.description = description_lists_.emplace_back(LinesOf(*edit->description));
+      into.description = description_lists_.emplace_back(QuestTextLines(*edit->description));
     }
   }
   // UN PNJ POSÉ PAR LE STAFF PRIME sur celui du catalogue, même pour une quête
@@ -381,6 +362,9 @@ void QuestStage::ComposeWindow(const QuestWindows& windows, std::int64_t now_uni
   groups_.clear();
   history_.clear();
   categories_.clear();
+  atlas_hunt_lists_.clear();
+  atlas_rows_.clear();
+  atlas_groups_.clear();
   view_ = ro::ui::QuestWindowView{};
   view_.tab = state.tab;
   view_.catalog_problem = catalog_problem_;
@@ -404,7 +388,13 @@ void QuestStage::ComposeWindow(const QuestWindows& windows, std::int64_t now_uni
       kept != nullptr ? kept->history.size() : 0;
   view_.tab_counts[static_cast<std::size_t>(ro::ui::QuestTab::kRecommended)] =
       recommended_ != nullptr ? recommended_->entries().size() : 0;
+  view_.tab_counts[static_cast<std::size_t>(ro::ui::QuestTab::kAtlas)] =
+      atlas_ != nullptr ? atlas_->quests().size() : 0;
 
+  if (state.tab == ro::ui::QuestTab::kAtlas) {
+    ComposeAtlas(state);
+    return;
+  }
   if (state.tab == ro::ui::QuestTab::kHistory) {
     ComposeHistory(state, now_unix_s);
     return;

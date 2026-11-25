@@ -196,6 +196,7 @@ bool QuestInTab(const QuestRecord& quest, const QuestInfo* info, ro::ui::QuestTa
       return !quest.active;
     case ro::ui::QuestTab::kHistory:
     case ro::ui::QuestTab::kRecommended:
+    case ro::ui::QuestTab::kAtlas:
       return false;
   }
   return false;
@@ -319,6 +320,24 @@ float QuestProgress(const QuestRecord& quest) {
 bool ObjectivesMet(const QuestRecord& quest) {
   return !quest.hunts.empty() &&
          std::ranges::all_of(quest.hunts, [](const QuestHunt& hunt) { return hunt.done(); });
+}
+
+std::vector<std::string> QuestTextLines(std::string_view text) {
+  std::vector<std::string> lines;
+  std::size_t start = 0;
+  while (start <= text.size()) {
+    const std::size_t end = text.find('\n', start);
+    if (end == std::string_view::npos) {
+      lines.emplace_back(text.substr(start));
+      break;
+    }
+    lines.emplace_back(text.substr(start, end - start));
+    start = end + 1;
+  }
+  if (lines.size() == 1 && lines.front().empty()) {
+    lines.clear();
+  }
+  return lines;
 }
 
 std::string PlainQuestText(std::string_view marked) {

@@ -79,6 +79,10 @@ inline constexpr std::int64_t kQuestUrgentSeconds = 3600;
 // chasse ne se remplit pas d'elle-même, elle se rend au PNJ.
 [[nodiscard]] bool ObjectivesMet(const ro::sim::QuestRecord& quest);
 
+// LES LIGNES D'UNE DESCRIPTION, coupées sur ses fins de ligne ; aucune pour un
+// texte vide.
+[[nodiscard]] std::vector<std::string> QuestTextLines(std::string_view text);
+
 // LE TEXTE LISIBLE d'une ligne balisée : couleurs `^RRGGBB` retirées, liens
 // réduits à leur texte. Sert à la recherche, pas à l'affichage.
 [[nodiscard]] std::string PlainQuestText(std::string_view marked);

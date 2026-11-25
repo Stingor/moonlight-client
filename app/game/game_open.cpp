@@ -74,6 +74,7 @@
 #include "options/talk_filter_options.h"
 #include "options/view_equip_memory.h"
 #include "party/party_booking_board.h"
+#include "quest/quest_atlas.h"
 #include "quest/quest_catalog.h"
 #include "quest/recommended_catalog.h"
 #include "world/actor_view.h"
@@ -553,6 +554,8 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
       pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().items : nullptr,
       pieces_.item_icons->has_value() ? &**pieces_.item_icons : nullptr, &*pieces_.item_words,
       pieces_.game_images->has_value() ? &**pieces_.game_images : nullptr);
+  pieces_.quests->SeeAtlas(pieces_.quest_atlas->has_value() ? &**pieces_.quest_atlas : nullptr,
+                           pieces_.quest_atlas_problem);
   pieces_.quests->SeeSaveRoot(client_root_);
   // LES RÉGLAGES DE LA MINIMAP AU PANNEAU D'OPTIONS : ceux du profil de
   // disposition, par le dessin du sous-menu de la minimap. Repris à la fin de la

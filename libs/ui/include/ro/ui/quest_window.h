@@ -19,9 +19,9 @@ namespace ro::ui {
 // ── LE JOURNAL DES QUÊTES ───────────────────────────────────────────────────
 //
 // Une seule fenêtre : la liste à gauche, le détail de la quête choisie à
-// droite. Cinq onglets — en cours, recommandées, suspendues, en attente,
-// historique —, des catégories repliables, un tri, une recherche plein texte et
-// un filtre de catégorie.
+// droite. Six onglets — en cours, recommandées, suspendues, en attente,
+// historique, atlas —, des catégories repliables, un tri, une recherche plein
+// texte et un filtre de catégorie.
 //
 // 🔴 `ui` NE TIENT AUCUN ÉTAT DE JEU : `app` compose la vue à chaque image —
 // lignes déjà filtrées, triées et groupées selon l'état d'interface qu'elle lit
@@ -45,12 +45,14 @@ enum class QuestTab : std::uint8_t {
   kRecommended = 3,
   // Les quêtes actives qui ne font qu'attendre leur échéance.
   kWaiting = 4,
+  // Toutes les quêtes que le serveur sert, par région : pas le journal.
+  kAtlas = 5,
 };
-inline constexpr std::size_t kQuestTabCount = 5;
+inline constexpr std::size_t kQuestTabCount = 6;
 // L'ordre des onglets à l'écran.
 inline constexpr std::array<QuestTab, kQuestTabCount> kQuestTabOrder = {
-    QuestTab::kActive, QuestTab::kRecommended, QuestTab::kSuspended, QuestTab::kWaiting,
-    QuestTab::kHistory};
+    QuestTab::kActive,  QuestTab::kRecommended, QuestTab::kSuspended,
+    QuestTab::kWaiting, QuestTab::kHistory,     QuestTab::kAtlas};
 
 enum class QuestSort : std::uint8_t {
   // Les plus récemment reçues d'abord.
@@ -302,6 +304,66 @@ struct QuestRecommendedView {
   std::optional<QuestChainTally> tally;
 };
 
+// ── L'ATLAS ─────────────────────────────────────────────────────────────────
+//
+// Les quêtes que le serveur sert, rangées par région, et où le personnage en
+// est de chacune. `app` a déjà jugé cet état.
+
+enum class QuestAtlasLook : std::uint8_t {
+  kToDo,
+  // Une de ses étapes est au journal.
+  kInProgress,
+  // Une de ses étapes est achevée, et aucune n'est au journal.
+  kDone,
+};
+
+// LE FILTRE D'ÉTAT DE L'ATLAS. ⚠ LES VALEURS SONT GRAVÉES dans
+// `savedata\quetes.yml`.
+enum class QuestAtlasFilter : std::uint8_t {
+  kAll = 0,
+  kToDo = 1,
+  kInProgress = 2,
+  kDone = 3,
+};
+inline constexpr std::size_t kQuestAtlasFilterCount = 4;
+
+// UNE CHASSE D'UNE ÉTAPE : quel monstre, combien.
+struct QuestAtlasHuntView {
+  std::uint32_t mob_id = 0;
+  std::string_view mob_name;
+  std::uint32_t count = 0;
+};
+
+struct QuestAtlasRowView {
+  // Sa première étape : la clé de la ligne, et celle de son lien dans le chat.
+  std::uint32_t entry_id = 0;
+  std::string_view title;
+  // La seconde ligne : le PNJ et sa carte, déjà composés.
+  std::string_view place;
+  SkinImage icon;
+  std::string_view icon_label;
+  QuestAtlasLook look = QuestAtlasLook::kToDo;
+  // Ses étapes, et combien sont achevées.
+  std::size_t steps = 0;
+  std::size_t steps_done = 0;
+
+  // ── LE DÉTAIL ─────────────────────────────────────────────────────────────
+  // La description de l'étape au journal, à défaut de la première, balisage
+  // du jeu compris.
+  std::span<const std::string> description;
+  std::optional<QuestNpcView> npc;
+  std::span<const QuestAtlasHuntView> hunts;
+  // L'étape qu'elle a au journal : « Voir au journal » l'y ouvre. Zéro : aucune.
+  std::uint32_t journal_quest_id = 0;
+};
+
+// UNE RÉGION, sous son en-tête : une ville, un camp, les instances.
+struct QuestAtlasGroupView {
+  std::string_view key;
+  std::string_view label;
+  std::span<const QuestAtlasRowView> rows;
+};
+
 struct QuestWindowView {
   // L'onglet pour lequel cette vue a été composée. ⚠ C'EST LUI QUI CHOISIT CE
   // QUE LE CORPS MONTRE, pas l'état : un clic sur un onglet change l'état avant
@@ -310,6 +372,9 @@ struct QuestWindowView {
   std::span<const QuestGroupView> groups;
   std::span<const QuestHistoryView> history;
   std::span<const QuestRecommendedView> recommended;
+  // Les régions de l'atlas, déjà filtrées par la recherche, la catégorie et
+  // l'état.
+  std::span<const QuestAtlasGroupView> atlas_groups;
   std::span<const QuestCategoryView> categories;
   // Le compte de chaque onglet, pour son libellé.
   std::array<std::size_t, kQuestTabCount> tab_counts{};
@@ -318,6 +383,10 @@ struct QuestWindowView {
   const QuestRowView* selected = nullptr;
   // L'affiche choisie, dans l'onglet des recommandations.
   const QuestRecommendedView* selected_recommended = nullptr;
+  // La quête choisie dans l'atlas, même cachée par un filtre.
+  const QuestAtlasRowView* selected_atlas = nullptr;
+  // L'atlas manque : l'onglet le dit. ⚠ DÉJÀ TRADUIT.
+  std::string_view atlas_problem;
   // Le catalogue manque : la fenêtre le dit au lieu de montrer des ids nus.
   // ⚠ LE TEXTE EST DÉJÀ TRADUIT.
   std::string_view catalog_problem;
@@ -391,6 +460,12 @@ struct QuestWindowState {
   std::uint32_t selected_recommended = 0;
   // L'étape dépliée du parcours de l'affiche choisie ; vide : aucune.
   std::string chain_step_open;
+  // L'ATLAS : la quête choisie (sa première étape ; zéro : aucune), le filtre
+  // d'état, et les régions DÉPLIÉES — repliées par défaut, sinon des milliers
+  // de lignes s'ouvriraient d'un coup. Une recherche les déplie toutes.
+  std::uint32_t selected_atlas = 0;
+  QuestAtlasFilter atlas_filter = QuestAtlasFilter::kAll;
+  std::vector<std::string> unfolded_regions;
   // L'étape que la souris survolait à l'image précédente : ce qu'elle demande
   // et ce qu'elle ouvre s'éclairent. Vide : aucune.
   std::string chain_step_hovered;

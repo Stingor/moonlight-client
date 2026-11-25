@@ -574,3 +574,77 @@ TEST_CASE("Quêtes : le monstre d'un objectif a les gestes de tout lien de monst
   CHECK(probe.state.reward_menu.kind == ro::ui::ChatLinkKind::kMonster);
   CHECK_FALSE(GImGui->OpenPopupStack.empty());
 }
+
+TEST_CASE("Quêtes : l'atlas déplie une région au clic, choisit une quête et guide vers son PNJ",
+          "[ui][quetes]") {
+  constexpr std::uint32_t kAtlasQuest = 7012;
+  constexpr std::uint32_t kJournalStep = 7013;
+  // La région, puis sa première ligne, en pixels d'art depuis le haut de la liste.
+  constexpr float kRegionMiddle = 12.0F;
+  constexpr float kFirstAtlasRowMiddle = 44.0F;
+  QuestProbe probe;
+  std::array<ro::ui::QuestAtlasHuntView, 1> hunts = {
+      ro::ui::QuestAtlasHuntView{.mob_id = kPoring, .mob_name = "Poring", .count = 20}};
+  std::array<ro::ui::QuestAtlasRowView, 1> rows = {ro::ui::QuestAtlasRowView{
+      .entry_id = kAtlasQuest,
+      .title = "Pursuing Rayan Moore",
+      .place = "Rayan Moore · mid_campin",
+      .look = ro::ui::QuestAtlasLook::kInProgress,
+      .steps = 3,
+      .steps_done = 1,
+      .npc = ro::ui::QuestNpcView{.label = "Rayan Moore · mid_campin (68, 185)",
+                                  .map_name = "mid_campin",
+                                  .cell_x = 68,
+                                  .cell_y = 185},
+      .hunts = hunts,
+      .journal_quest_id = kJournalStep}};
+  std::array<ro::ui::QuestAtlasGroupView, 1> groups = {
+      ro::ui::QuestAtlasGroupView{.key = "mid_camp", .label = "Expedition Camp", .rows = rows}};
+  probe.Fill();
+  probe.view.atlas_groups = groups;
+  probe.state.tab = QuestTab::kAtlas;
+  probe.view.tab = QuestTab::kAtlas;
+  probe.Settle();
+  CHECK(probe.state.tab == QuestTab::kAtlas);
+
+  // REPLIÉE PAR DÉFAUT : un clic sur la région la déplie.
+  CHECK(probe.state.unfolded_regions.empty());
+  static_cast<void>(ClickAt(probe, RowPoint(0, kIntoTitle, kRegionMiddle, false)));
+  REQUIRE(probe.state.unfolded_regions.size() == 1);
+  CHECK(probe.state.unfolded_regions.front() == "mid_camp");
+
+  // UN CLIC SUR LA LIGNE la choisit.
+  static_cast<void>(ClickAt(probe, RowPoint(0, kIntoTitle, kFirstAtlasRowMiddle, false)));
+  CHECK(probe.state.selected_atlas == kAtlasQuest);
+
+  // LE DÉTAIL GUIDE VERS LE PNJ, et mène à l'étape au journal.
+  probe.view.selected_atlas = &rows[0];
+  probe.Settle();
+  ImGuiWindow* detail = Child("##quetes_detail");
+  REQUIRE(detail != nullptr);
+  const std::optional<ImVec2> go = FindHovered(probe, *detail, detail->GetID("Y aller"));
+  REQUIRE(go.has_value());
+  const Click click = ClickAt(probe, *go);
+  const std::optional<ro::ui::RichPlace>& guide =
+      click.released.guide_to.has_value() ? click.released.guide_to : click.pressed.guide_to;
+  REQUIRE(guide.has_value());
+  CHECK(guide->map == "mid_campin");
+  CHECK(guide->x == 68);
+  const std::optional<ImVec2> journal =
+      FindHovered(probe, *detail, detail->GetID("Voir au journal"));
+  REQUIRE(journal.has_value());
+  const Click opened = ClickAt(probe, *journal);
+  const std::optional<std::uint32_t>& step = opened.released.open_quest.has_value()
+                                                 ? opened.released.open_quest
+                                                 : opened.pressed.open_quest;
+  REQUIRE(step.has_value());
+  CHECK(*step == kJournalStep);
+
+  // LE FILTRE D'ÉTAT se choisit sous la recherche.
+  ImGuiWindow* window = Window();
+  REQUIRE(window != nullptr);
+  const std::optional<ImVec2> done = FindHovered(probe, *window, window->GetID("Faites"));
+  REQUIRE(done.has_value());
+  static_cast<void>(ClickAt(probe, *done));
+  CHECK(probe.state.atlas_filter == ro::ui::QuestAtlasFilter::kDone);
+}

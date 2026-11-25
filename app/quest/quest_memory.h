@@ -58,6 +58,7 @@ struct RememberedQuests {
   ro::ui::QuestSort sort = ro::ui::QuestSort::kRecent;
   std::string category = "all";
   bool group_by_category = true;
+  ro::ui::QuestAtlasFilter atlas_filter = ro::ui::QuestAtlasFilter::kAll;
 };
 
 struct QuestMemory {

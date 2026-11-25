@@ -137,6 +137,7 @@ class PartyBookingBoard;
 class PetStage;
 class ClipboardDesk;
 class PlayerReportDesk;
+class QuestAtlas;
 class QuestCatalog;
 class QuestMarkerSprites;
 class QuestStage;
@@ -434,6 +435,10 @@ struct GamePieces {
   // LES QUÊTES RECOMMANDÉES, lues dans `recommended_quests.yml` du même
   // dossier. Absentes, l'onglet n'a simplement aucune affiche.
   Held<std::optional<RecommendedCatalog>> recommended_catalog;
+  // L'ATLAS DES QUÊTES, lu dans `quest_atlas.yml` du même dossier ; absent,
+  // `quest_atlas_problem` dit pourquoi, et l'onglet le montre.
+  Held<std::optional<QuestAtlas>> quest_atlas;
+  std::string quest_atlas_problem;
   // LA CARTE DU MONDE : ses mondes, leurs cartes et leurs donjons. Absente, la
   // minimap dit que la carte du monde manque.
   Held<std::optional<ro::vfs::WorldViewTables>> world_view;

@@ -4470,6 +4470,51 @@ tr: Buscar: número o mapa
 fr: Recommandées (%zu)
 tr: Recomendadas (%zu)
 
+fr: Atlas (%zu)
+tr: Atlas (%zu)
+
+fr: Aucune quête dans l'atlas.
+tr: Ninguna misión en el atlas.
+
+fr: Aucune quête de l'atlas ne correspond.
+tr: Ninguna misión del atlas coincide.
+
+fr: Choisissez une quête de l'atlas.
+tr: Elige una misión del atlas.
+
+fr: À faire
+tr: Por hacer
+
+fr: Faite
+tr: Hecha
+
+fr: Faites
+tr: Hechas
+
+fr: Ce que le serveur sait de vos quêtes achevées
+tr: Lo que el servidor sabe de tus misiones completadas
+
+fr: Instances
+tr: Instancias
+
+fr: %zu étape(s)
+tr: %zu etapa(s)
+
+fr: %s · %zu étape(s)
+tr: %s · %zu etapa(s)
+
+fr: En cours : %zu étape(s) sur %zu achevée(s)
+tr: En curso: %zu de %zu etapa(s) completada(s)
+
+fr: Voir au journal
+tr: Ver en el diario
+
+fr: L'étape en cours, dans l'onglet de vos quêtes
+tr: La etapa en curso, en la pestaña de tus misiones
+
+fr: À chasser
+tr: Por cazar
+
 fr: Reconnaître un monstre à sa silhouette va plus vite que lire son nom anglais dans une table de quatre-vingts lignes.\n\nSurvoler son nom donne la fiche compacte, un clic droit ouvre les mêmes actions que sur un lien de monstre du chat — fiche, bestiaire, « où le trouver », @mobinfo, @whereis. Et survoler la carte montre le plan avec la tombe pointée.
 tr: Reconocer a un monstruo por su silueta es más rápido que leer su nombre en inglés en una tabla de ochenta filas.\n\nPasar por encima de su nombre da la ficha compacta, un clic derecho abre las mismas acciones que en un enlace de monstruo del chat — ficha, bestiario, "dónde encontrarlo", @mobinfo, @whereis. Y pasar por encima del mapa muestra el plano con la tumba señalada.
 

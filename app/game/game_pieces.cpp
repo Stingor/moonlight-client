@@ -65,6 +65,7 @@
 #include "items/item_enchant_book.h"
 #include "items/item_reform_book.h"
 #include "items/laphine_book.h"
+#include "quest/quest_atlas.h"
 #include "quest/quest_catalog.h"
 #include "quest/recommended_catalog.h"
 #include "world/actor_models.h"
@@ -527,6 +528,31 @@ void LoadRecommendedCatalog(ro::vfs::Vfs& vfs, GamePieces& pieces) {
   *pieces.recommended_catalog = std::move(*catalog);
 }
 
+// L'ATLAS DES QUÊTES, notre propre table YAML, sans repli : absent, l'onglet
+// « Atlas » le dit.
+void LoadQuestAtlas(ro::vfs::Vfs& vfs, GamePieces& pieces) {
+  pieces.quest_atlas->reset();
+  const ro::core::Result<std::vector<std::uint8_t>> bytes = vfs.Read(kQuestAtlasPath);
+  if (!bytes) {
+    pieces.quest_atlas_problem =
+        BracesFilled(ro::core::Tr("{} est introuvable."), {kQuestAtlasPath});
+    ro::core::LogWarning("quêtes : {} illisible ({}) — l'atlas restera vide", kQuestAtlasPath,
+                         ro::core::Describe(bytes.error()));
+    return;
+  }
+  const std::string_view text(reinterpret_cast<const char*>(bytes->data()), bytes->size());
+  auto atlas = QuestAtlas::Parse(text);
+  if (!atlas) {
+    pieces.quest_atlas_problem = BracesFilled(ro::core::Tr("{} ne se lit pas."), {kQuestAtlasPath});
+    ro::core::LogWarning("quêtes : {} — {}", kQuestAtlasPath, ro::core::Describe(atlas.error()));
+    return;
+  }
+  ro::core::LogInfo("quêtes : {} à l'atlas en {} région(s), {} écartée(s)", atlas->quests().size(),
+                    atlas->regions().size(), atlas->skipped());
+  *pieces.quest_atlas = std::move(*atlas);
+  pieces.quest_atlas_problem.clear();
+}
+
 // LA CARTE DU MONDE, lue dans world_map.yml.
 void LoadWorldView(ro::vfs::Vfs& vfs, GamePieces& pieces) {
   auto tables = ro::vfs::WorldViewTables::Load(vfs);
@@ -682,6 +708,7 @@ void LoadWorldPieces(ro::vfs::Vfs& vfs, GamePieces& pieces, ro::core::LoadProgre
         LoadQuestCatalog(from, into);
       },
       LoadRecommendedCatalog,
+      LoadQuestAtlas,
       LoadWorldView,
       LoadStatusTable,
       OpenStatusIcons,

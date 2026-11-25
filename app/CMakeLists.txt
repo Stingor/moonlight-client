@@ -734,14 +734,16 @@ target_link_libraries(moonclient_yamltext
 target_include_directories(moonclient_yamltext PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # LE CATALOGUE DES QUÊTES, lu dans data\yaml_files\quests.yml : titre, résumé,
-# description, PNJ, récompenses, icônes et catégories ; et celui des quêtes
-# recommandées, dans recommended_quests.yml. Une langue mal résolue
+# description, PNJ, récompenses, icônes et catégories ; celui des quêtes
+# recommandées, dans recommended_quests.yml ; et l'atlas des quêtes que le
+# serveur sert, dans quest_atlas.yml. Une langue mal résolue
 # ou une quête mal formée se voit sur un banc, pas devant le journal.
 #
 # Et ce qui s'y range sans fenêtre : les règles du journal (temps restant,
 # recherche, tri, suivi) et ce que le client retient des quêtes et du panneau
 # de suivi, sur le disque.
 add_library(moonclient_quests STATIC
+    quest/quest_atlas.cpp
     quest/quest_catalog.cpp
     quest/quest_chain.cpp
     quest/quest_chain_view.cpp
@@ -2295,6 +2297,7 @@ add_executable(moonclient
     game/ui_stage_party_booking.cpp
     game/game_memorial.cpp
     game/game_quests.cpp
+    game/quest_atlas_compose.cpp
     game/quest_authoring.cpp
     game/quest_compose.cpp
     game/quest_links.cpp

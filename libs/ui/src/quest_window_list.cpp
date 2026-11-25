@@ -261,7 +261,8 @@ void DrawCatalogBanner(std::string_view problem) {
   ImGui::Dummy(ImVec2(Px(kBannerMargin * 2.0F + width), Px(height + 2.0F * kBannerMargin)));
 }
 
-// LE TEXTE D'UNE LISTE VIDE, gris, centré sous le haut de la liste.
+}  // namespace
+
 void DrawEmptyText(const char* text) {
   const float margin = Px(kEmptySideMargin);
   const float room = ImGui::GetContentRegionAvail().x - 2.0F * margin;
@@ -279,6 +280,8 @@ void DrawEmptyText(const char* text) {
   }
   ImGui::PopStyleColor();
 }
+
+namespace {
 
 [[nodiscard]] bool Filtered(const QuestWindowState& state) {
   return state.search[0] != '\0' || state.category != kAllCategory;
@@ -299,14 +302,16 @@ void DrawEmptyText(const char* text) {
       return core::Tr("Aucune recommandation.");
     case QuestTab::kWaiting:
       return core::Tr("Aucune quête en attente.");
+    case QuestTab::kAtlas:
+      return core::Tr("Aucune quête dans l'atlas.");
   }
   return "";
 }
 
+}  // namespace
+
 // ── UNE LIGNE ───────────────────────────────────────────────────────────────
 
-// Le fond : l'art étiré à la largeur, sinon un aplat et son filet ; puis le
-// voile du survol. Tous posés sur le papier.
 void PaintRowBack(const Painter& paint, const QuestArt& art, float width, float height,
                   bool selected, bool hovered) {
   const SkinImage& back = selected ? art.row_selected : art.row;
@@ -320,6 +325,8 @@ void PaintRowBack(const Painter& paint, const QuestArt& art, float width, float 
     paint.Fill(0.0F, 0.0F, width, height, PaperColor(kRowHoverVeil));
   }
 }
+
+namespace {
 
 [[nodiscard]] ImU32 TimeColor(const QuestRowView& row) {
   // UNE ATTENTE ÉCHUE EST UNE BONNE NOUVELLE : la quête est prête.
@@ -733,11 +740,15 @@ void DrawListColumn(QuestWindowState& state, const QuestWindowView& view, const 
                     PaneRequests& requests) {
   const bool history = view.tab == QuestTab::kHistory;
   const bool recommended = view.tab == QuestTab::kRecommended;
+  const bool atlas = view.tab == QuestTab::kAtlas;
   ImGui::BeginGroup();
   const float top = ImGui::GetCursorPosY();
   DrawCategoryRow(state, view, skin);
-  // Ni l'historique ni les affiches n'ont d'ordre à choisir ni de groupes.
-  if (!history && !recommended) {
+  // Ni l'historique ni les affiches n'ont d'ordre à choisir ni de groupes ;
+  // l'atlas range par région, et se filtre par état.
+  if (atlas) {
+    DrawAtlasFilterRow(state, skin);
+  } else if (!history && !recommended) {
     DrawOrderRow(state, skin);
   }
   // L'historique garde au pied la place de « Tout oublier ».
@@ -759,6 +770,8 @@ void DrawListColumn(QuestWindowState& state, const QuestWindowView& view, const 
       DrawHistoryRows(state, view, art, skin, action);
     } else if (recommended) {
       DrawRecommendedRows(state, view, art, action);
+    } else if (atlas) {
+      DrawAtlasRows(state, view, art, action);
     } else {
       DrawQuestRows(state, view, art, skin, action);
     }

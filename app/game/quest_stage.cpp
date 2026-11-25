@@ -112,6 +112,7 @@ void QuestStage::Restore(QuestWindows& windows, const ro::sim::World& world,
   state.sort = kept.sort;
   state.category = kept.category;
   state.group_by_category = kept.group_by_category;
+  state.atlas_filter = kept.atlas_filter;
   // ⚠ LA LISTE PEUT ARRIVER APRÈS : le serveur la demande d'abord au serveur de
   // personnages. Tant qu'elle n'est pas là, ce qui arrive se tient pour déjà vu.
   first_journal_pending_ = first_time && !list_received_;
@@ -152,6 +153,7 @@ void QuestStage::Remember(const QuestWindows& windows) {
   mine.sort = state.sort;
   mine.category = state.category;
   mine.group_by_category = state.group_by_category;
+  mine.atlas_filter = state.atlas_filter;
   // ⚠ RELU AVANT D'ÉCRIRE : un autre client, sur la même installation, a pu
   // retenir ses propres quêtes depuis ; on n'écrit que sa propre part.
   //
@@ -636,10 +638,11 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
       kept.history.clear();
       remember_asked_ = true;
     }
-    // L'ONGLET, L'ORDRE, LE FILTRE ET LE REGROUPEMENT se retiennent dès qu'ils
+    // L'ONGLET, L'ORDRE, LES FILTRES ET LE REGROUPEMENT se retiennent dès qu'ils
     // changent : quitter le jeu fenêtre ouverte ne doit pas les perdre.
     if (kept.tab != state.tab || kept.sort != state.sort || kept.category != state.category ||
-        kept.group_by_category != state.group_by_category) {
+        kept.group_by_category != state.group_by_category ||
+        kept.atlas_filter != state.atlas_filter) {
       remember_asked_ = true;
     }
   }
@@ -655,6 +658,11 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
 
 bool QuestStage::ChainShown(const QuestWindows& windows) const {
   const ro::ui::QuestWindowState& state = windows.window;
+  // L'ATLAS LIT LES QUÊTES ACHEVÉES comme un parcours : la même demande les
+  // rafraîchit.
+  if (state.open && state.tab == ro::ui::QuestTab::kAtlas && atlas_ != nullptr) {
+    return true;
+  }
   if (!state.open || state.tab != ro::ui::QuestTab::kRecommended || recommended_ == nullptr) {
     return false;
   }

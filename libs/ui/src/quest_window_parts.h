@@ -163,6 +163,22 @@ struct PaneRequests {
 // LE LIEU D'UN PNJ, pour « Y aller » ; rien sans carte.
 [[nodiscard]] std::optional<RichPlace> NpcPlace(const std::optional<QuestNpcView>& npc);
 
+// LE TEXTE D'UNE LISTE VIDE, gris, centré sous le haut de la liste.
+void DrawEmptyText(const char* text);
+
+// Le fond d'une ligne : l'art étiré à la largeur, sinon un aplat et son filet ;
+// puis le voile du survol. Tous posés sur le papier.
+void PaintRowBack(const Painter& paint, const QuestArt& art, float width, float height,
+                  bool selected, bool hovered);
+
+// L'ATLAS : le filtre d'état sous la recherche, les régions et leurs lignes, et
+// le détail de la quête choisie (`quest_window_atlas.cpp`).
+void DrawAtlasFilterRow(QuestWindowState& state, const SkinArt& skin);
+void DrawAtlasRows(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
+                   QuestWindowAction& action);
+void DrawAtlasDetail(const QuestAtlasRowView& row, bool staff_tools, const SkinArt& skin,
+                     QuestWindowAction& action, PaneRequests& requests);
+
 // LA COLONNE DE GAUCHE : filtres, groupes, lignes ou historique.
 void DrawListColumn(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
                     const SkinArt& skin, float height, QuestWindowAction& action,

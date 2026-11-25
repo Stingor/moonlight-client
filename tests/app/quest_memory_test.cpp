@@ -29,7 +29,8 @@ TEST_CASE("Mémoire des quêtes : ce qu'on écrit se relit tel quel", "[app][que
                         .tab = ro::ui::QuestTab::kWaiting,
                         .sort = ro::ui::QuestSort::kTimeLeft,
                         .category = "daily",
-                        .group_by_category = false};
+                        .group_by_category = false,
+                        .atlas_filter = ro::ui::QuestAtlasFilter::kInProgress};
   kept.received_unix_s = {{1001, 1700000000}, {2045, 1700000500}};
   kept.history.push_back(QuestHistoryEntry{
       .quest_id = 7, .title = "« Rançon » : la tortue", .left_unix_s = 1700001000});
@@ -57,6 +58,7 @@ TEST_CASE("Mémoire des quêtes : ce qu'on écrit se relit tel quel", "[app][que
   CHECK(back->sort == ro::ui::QuestSort::kTimeLeft);
   CHECK(back->category == "daily");
   CHECK_FALSE(back->group_by_category);
+  CHECK(back->atlas_filter == ro::ui::QuestAtlasFilter::kInProgress);
   CHECK(read.Of("Autre") == nullptr);
 }
 
@@ -75,13 +77,16 @@ TEST_CASE("Mémoire des quêtes : un fichier abîmé laisse les défauts", "[app
 
   QuestMemory odd;
   moonclient::ParseQuestMemory(
-      "characters:\n  - character: A\n    tab: 9\n    sort: 7\n    tracked: [0, 5, 5]\n", odd);
+      "characters:\n  - character: A\n    tab: 9\n    sort: 7\n    atlas_filter: 4\n"
+      "    tracked: [0, 5, 5]\n",
+      odd);
   const RememberedQuests* kept = odd.Of("A");
   REQUIRE(kept != nullptr);
   // Un onglet ou un ordre hors bornes retombe au premier ; zéro et les doublons
   // ne sont pas des quêtes.
   CHECK(kept->tab == ro::ui::QuestTab::kActive);
   CHECK(kept->sort == ro::ui::QuestSort::kRecent);
+  CHECK(kept->atlas_filter == ro::ui::QuestAtlasFilter::kAll);
   CHECK(kept->tracked == std::vector<std::uint32_t>{5});
 }
 

@@ -33,6 +33,7 @@
 #include "chat/chat_quest_link.h"
 #include "game/bug_report_context.h"
 #include "game/trade_items.h"
+#include "quest/quest_atlas.h"
 #include "quest/quest_catalog.h"
 #include "quest/quest_chain_view.h"
 #include "quest/quest_delta.h"
@@ -91,6 +92,13 @@ class QuestStage {
            const RecommendedCatalog* recommended, const ro::vfs::ItemTable* items,
            ro::render::ItemIcons* icons, const ro::vfs::ItemWords* words,
            ro::render::GameImages* images) noexcept;
+
+  // L'ATLAS — nul quand `data\yaml_files\quest_atlas.yml` manque ou ne se lit
+  // pas, `problem` dit alors pourquoi : l'onglet le montre.
+  void SeeAtlas(const QuestAtlas* atlas, std::string problem) noexcept {
+    atlas_ = atlas;
+    atlas_problem_ = std::move(problem);
+  }
 
   // Où se trouve l'installation : la mémoire vit sous son `savedata\`.
   void SeeSaveRoot(std::filesystem::path client_root) { client_root_ = std::move(client_root); }
@@ -218,6 +226,21 @@ class QuestStage {
   void ComposeRecommended(const ro::ui::QuestWindowState& state);
   void ComposeHistory(const ro::ui::QuestWindowState& state, std::int64_t now_unix_s);
   [[nodiscard]] ro::ui::QuestRecommendedView RecommendedRow(const RecommendedQuest& entry);
+  // L'ATLAS (`quest_atlas_compose.cpp`) : ses régions filtrées, et le détail de
+  // la quête choisie.
+  void ComposeAtlas(const ro::ui::QuestWindowState& state);
+  // CE QUE LE PERSONNAGE A FAIT : ses quêtes au journal et ses quêtes achevées,
+  // rangées pour la recherche.
+  struct AtlasFacts {
+    std::vector<std::uint32_t> active;
+    std::vector<std::uint32_t> finished;
+  };
+  [[nodiscard]] AtlasFacts AtlasFactsNow() const;
+  // CE QU'UNE LIGNE COMPOSE : son état seul (sa région est repliée), de quoi la
+  // montrer, ou tout son détail (elle est choisie).
+  enum class AtlasRowDepth : std::uint8_t { kCounted, kListed, kDetailed };
+  void ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& facts, AtlasRowDepth depth,
+                       ro::ui::QuestAtlasRowView& into);
   // LE PARCOURS DE L'AFFICHE CHOISIE, composé pour ce personnage ; nullptr si
   // elle n'en a pas.
   [[nodiscard]] const ro::ui::QuestChainView* ComposeChainOf(std::uint32_t entry_id);
@@ -230,8 +253,8 @@ class QuestStage {
                                            std::vector<std::string>& marks) const;
   // OÙ CE JOUEUR EN EST de ce qu'un lien désigne, en une ligne déjà traduite.
   [[nodiscard]] std::string ReaderStanding(const QuestLinkTarget& target) const;
-  // L'AVANCÉE DES PARCOURS se redemande au serveur quand un parcours se montre,
-  // puis chaque fois que le journal bouge tant qu'il reste montré.
+  // L'AVANCÉE DES PARCOURS se redemande au serveur quand un parcours ou l'atlas
+  // se montre, puis chaque fois que le journal bouge tant qu'il reste montré.
   void AskStanding(const QuestWindows& windows, ro::net::Connection& link, std::uint32_t now_ms);
   [[nodiscard]] bool ChainShown(const QuestWindows& windows) const;
   void ComposeTracker(const ro::sim::World& world, const ro::ui::TrackerLook& look,
@@ -240,6 +263,8 @@ class QuestStage {
   const QuestCatalog* catalog_ = nullptr;
   std::string catalog_problem_;
   const RecommendedCatalog* recommended_ = nullptr;
+  const QuestAtlas* atlas_ = nullptr;
+  std::string atlas_problem_;
   ro::render::GameImages* images_ = nullptr;
   TradeItems items_;
   bool art_loaded_ = false;
@@ -320,6 +345,10 @@ class QuestStage {
   std::vector<ro::ui::QuestHistoryView> history_;
   std::vector<ro::ui::QuestRecommendedView> recommended_rows_;
   ro::ui::QuestRecommendedView selected_recommended_;
+  std::deque<std::vector<ro::ui::QuestAtlasHuntView>> atlas_hunt_lists_;
+  std::vector<ro::ui::QuestAtlasRowView> atlas_rows_;
+  std::vector<ro::ui::QuestAtlasGroupView> atlas_groups_;
+  ro::ui::QuestAtlasRowView selected_atlas_row_;
   // Le parcours de l'affiche choisie, et les faits d'où il se juge.
   QuestChainBuffers chain_;
   std::vector<std::uint32_t> chain_active_;
