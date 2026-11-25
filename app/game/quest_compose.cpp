@@ -529,7 +529,11 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
                                                   0.0F, 1.0F)
                                      : -1.0F});
     }
-    const QuestTimeLeft time_left = TimeLeftOf(quest->expires_unix_s, now_unix_s);
+    // UNE ATTENTE compte vers « prête », et prête, elle est faite : il ne
+    // reste qu'à retourner voir le PNJ.
+    const bool waiting = IsWaitingQuest(info);
+    const QuestTimeLeft time_left = waiting ? WaitLeftOf(quest->expires_unix_s, now_unix_s)
+                                            : TimeLeftOf(quest->expires_unix_s, now_unix_s);
     float flash = 0.0F;
     const auto flashing = std::ranges::find(flash_until_ms_, quest->quest_id,
                                             &std::pair<std::uint32_t, std::uint32_t>::first);
@@ -545,8 +549,8 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
                      ? std::string_view()
                      : std::string_view(tracker_texts_.emplace_back(time_left.text)),
         .badge_urgent = time_left.urgent,
-        .badge_expired = time_left.expired,
-        .completed = ObjectivesMet(*quest),
+        .badge_expired = time_left.expired && !waiting,
+        .completed = ObjectivesMet(*quest) || (waiting && time_left.expired),
         .flash = flash,
         .lines = lines,
         .can_guide = NpcOf(quest->quest_id, info).has_value()});

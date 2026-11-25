@@ -131,10 +131,9 @@ struct QuestQuery {
     std::span<const ro::sim::QuestRecord> quests, const QuestCatalog* catalog,
     const QuestQuery& query, const QuestSortFacts& facts, std::int64_t now_unix_s);
 
-// L'ORDRE DU PANNEAU DE SUIVI : les quêtes suivies et actives — une quête
-// d'attente n'y paraît pas, il n'y a rien à y faire —, celles dont le
-// PNJ est sur la carte courante d'abord si on le demande, puis l'ordre du
-// journal. ⚠ Des pointeurs dans le journal.
+// L'ORDRE DU PANNEAU DE SUIVI : les quêtes suivies et actives, attentes
+// comprises, celles dont le PNJ est sur la carte courante d'abord si on le
+// demande, puis l'ordre du journal. ⚠ Des pointeurs dans le journal.
 [[nodiscard]] std::vector<const ro::sim::QuestRecord*> TrackedQuests(
     std::span<const ro::sim::QuestRecord> quests, std::span<const std::uint32_t> tracked,
     const QuestCatalog* catalog, std::string_view current_map, bool current_map_first);

@@ -440,9 +440,7 @@ std::vector<const QuestRecord*> TrackedQuests(std::span<const QuestRecord> quest
                                               bool current_map_first) {
   std::vector<const QuestRecord*> shown;
   for (const QuestRecord& quest : quests) {
-    const QuestInfo* info = catalog != nullptr ? catalog->Find(quest.quest_id) : nullptr;
-    if (quest.active && !IsWaitingQuest(info) &&
-        std::ranges::find(tracked, quest.quest_id) != tracked.end()) {
+    if (quest.active && std::ranges::find(tracked, quest.quest_id) != tracked.end()) {
       shown.push_back(&quest);
     }
   }

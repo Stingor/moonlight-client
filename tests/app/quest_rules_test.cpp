@@ -222,11 +222,12 @@ TEST_CASE("Quêtes : une attente quitte « En cours » pour « En attente »", "
   // Une quête inconnue du catalogue n'est pas une attente.
   CHECK(moonclient::QuestInTab(QuestRecord{.quest_id = 99, .active = true}, nullptr,
                                ro::ui::QuestTab::kActive));
-  // Il n'y a rien à faire d'une attente : elle ne paraît pas au suivi.
-  const std::vector<std::uint32_t> tracked = {10, 50};
+  // UNE ATTENTE SUIVIE paraît au suivi, comme toute quête cochée ; une quête
+  // non cochée n'y paraît pas.
+  const std::vector<std::uint32_t> tracked = {50};
   const auto shown = moonclient::TrackedQuests(quests, tracked, &catalog, "", false);
   REQUIRE(shown.size() == 1);
-  CHECK(shown.front()->quest_id == 10);
+  CHECK(shown.front()->quest_id == 50);
 }
 
 TEST_CASE("Quêtes : une attente compte vers « prête », sans jamais presser", "[app][quetes]") {
