@@ -23,13 +23,18 @@ namespace moonclient {
 //
 // Et une bascule sans commande, pour la boutique d'un PNJ : « Tout ajouter au
 // panier » se confirme-t-il avant de vendre ? Allumée par défaut ; éteinte, un
-// objet raffiné ou serti se confirme encore.
+// objet raffiné ou serti se confirme encore. Et une dernière, que la case de sa
+// liste de vente bascule aussi : les étoiles du coffre s'y taisent-elles ?
+// Éteinte par défaut. Enfin, une pile déjà toute au panier de vente pâlit dans la
+// liste, ou la quitte : pâlir par défaut, la ligne ne bouge pas sous la souris.
 inline constexpr int kShopRowBase = 7200;
 
 enum class ShopRow : int {
   kOneClick = 0,
   kSignboardsShown,
   kConfirmSellAll,
+  kHideStorageFavorites,
+  kHideSoldInCart,
   kCount,
 };
 
@@ -41,6 +46,8 @@ class ShopOptions {
   [[nodiscard]] bool one_click() const noexcept { return one_click_; }
   [[nodiscard]] bool signboards_shown() const noexcept { return signboards_shown_; }
   [[nodiscard]] bool confirm_sell_all() const noexcept { return confirm_sell_all_; }
+  [[nodiscard]] bool hide_storage_favorites() const noexcept { return hide_storage_favorites_; }
+  [[nodiscard]] bool hide_sold_in_cart() const noexcept { return hide_sold_in_cart_; }
 
   // ⚠ AVANT LA LECTURE DU FICHIER : la valeur présente ici est le défaut.
   void Declare(SettingsFile& into);
@@ -64,6 +71,8 @@ class ShopOptions {
   bool one_click_ = true;
   bool signboards_shown_ = true;
   bool confirm_sell_all_ = true;
+  bool hide_storage_favorites_ = false;
+  bool hide_sold_in_cart_ = false;
 };
 
 }  // namespace moonclient

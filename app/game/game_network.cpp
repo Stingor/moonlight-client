@@ -15,6 +15,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include <SDL3/SDL.h>
 
@@ -64,11 +65,13 @@
 #include "game/ui_window_rounds.h"
 #include "game/whisper_stage.h"
 #include "input/camera_aim.h"
+#include "items/storage_favorites.h"
 #include "loading/loading_plans.h"
 #include "loading/loading_presenter.h"
 #include "options/deal_refusal_options.h"
 #include "options/grey_world_options.h"
 #include "options/mvp_tracker_options.h"
+#include "options/shop_options.h"
 #include "world/attack_intent.h"
 #include "world/battle_log.h"
 #include "world/click_action.h"
@@ -573,6 +576,22 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
   if (windows_.trade->npc_shop.state.open &&
       windows_.trade->npc_shop.state.tab == ro::ui::NpcShopTab::kSell) {
     database_.Read();
+  }
+  // LA CASE « FAVORIS DU COFFRE » renverse le réglage, qui redescend dans la
+  // fenêtre à l'image suivante. Les étoiles qui se taisent sortent aussi du
+  // panier : il vendrait ce que la liste ne montre plus.
+  if (ro::ui::NpcShopWindowState& shop = windows_.trade->npc_shop.state;
+      windows_.trade->npc_shop.answer.toggle_storage_favorites) {
+    const bool hide = !shop.hide_storage_favorites;
+    settings_->SetRowSwitch(kShopRowBase + static_cast<int>(ShopRow::kHideStorageFavorites), hide,
+                            OptionsTargets(), now_ms);
+    shop.hide_storage_favorites = hide;
+    if (hide && shop.tab == ro::ui::NpcShopTab::kSell) {
+      const StorageFavorites& kept = settings_->storage_favorites();
+      std::erase_if(shop.cart, [&kept](const ro::ui::NpcShopCartLine& line) {
+        return kept.Has(line.item_id);
+      });
+    }
   }
   pieces_.trade->deal().RefuseProposals(settings_->options().pages().deal_refusal->refuses_deals());
   pieces_.trade->Advance(

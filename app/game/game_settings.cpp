@@ -141,6 +141,8 @@ void GameSettings::Refresh(UiStage::Windows& windows, std::uint32_t now_ms) {
   windows.inventory->sell_locked = options_.inventory_sell_locked();
   windows.inventory->sorted = options_.inventory_sorted();
   windows.trade->npc_shop.state.confirm_sell_all = options_.shops().confirm_sell_all();
+  windows.trade->npc_shop.state.hide_storage_favorites = options_.shops().hide_storage_favorites();
+  windows.trade->npc_shop.state.hide_sold_in_cart = options_.shops().hide_sold_in_cart();
   windows.cart->filter_shown = options_.cart_filter_shown();
   windows.cart->size_locked = options_.cart_size_locked();
   windows.storage->filter_shown = options_.storage_filter_shown();

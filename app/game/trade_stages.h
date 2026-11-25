@@ -68,6 +68,10 @@ class TradeStages {
   }
   // La base du serveur, lue ou non. Même règle : une adresse donnée une fois.
   void SeeServerDb(const ro::vfs::ServerDb* db) noexcept { server_db_ = db; }
+  // Les étoiles du coffre. Même règle : une adresse donnée une fois.
+  void SeeStorageFavorites(const StorageFavorites* favorites) noexcept {
+    storage_favorites_ = favorites;
+  }
 
   // Une partie commence : rien de la précédente ne survit.
   void StartSession();
@@ -167,6 +171,7 @@ class TradeStages {
   const ItemReformBook* item_reform_book_ = nullptr;
   const ItemEnchantBook* item_enchant_book_ = nullptr;
   const ro::vfs::ServerDb* server_db_ = nullptr;
+  const StorageFavorites* storage_favorites_ = nullptr;
   const ro::sim::BannedWords* banned_ = nullptr;
   ro::render::GameImages* images_ = nullptr;
   NpcShopStage npc_shop_;

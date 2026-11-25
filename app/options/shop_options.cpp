@@ -12,6 +12,8 @@ using ro::core::Tr;
 constexpr const char* kOneClickKey = "shops_open_of_a_click";
 constexpr const char* kSignboardsShownKey = "shops_signboards_shown";
 constexpr const char* kConfirmSellAllKey = "npc_shop_confirm_sell_all";
+constexpr const char* kHideStorageFavoritesKey = "npc_shop_hide_storage_favorites";
+constexpr const char* kHideSoldInCartKey = "npc_shop_hide_sold_in_cart";
 
 [[nodiscard]] int IdOf(ShopRow row) { return kShopRowBase + static_cast<int>(row); }
 
@@ -20,6 +22,8 @@ constexpr const char* kConfirmSellAllKey = "npc_shop_confirm_sell_all";
 void ShopOptions::Declare(SettingsFile& into) {
   into.Declare(kOneClickKey, &one_click_);
   into.Declare(kConfirmSellAllKey, &confirm_sell_all_);
+  into.Declare(kHideStorageFavoritesKey, &hide_storage_favorites_);
+  into.Declare(kHideSoldInCartKey, &hide_sold_in_cart_);
 }
 
 void ShopOptions::DeclareSignboards(SettingsFile& into) {
@@ -43,6 +47,21 @@ void ShopOptions::ComposeInto(std::vector<ro::ui::OptionRowView>& rows) const {
                  "se confirme encore."),
       .kind = ro::ui::OptionKind::kToggle,
       .on = confirm_sell_all_});
+  rows.push_back(ro::ui::OptionRowView{
+      .id = IdOf(ShopRow::kHideStorageFavorites),
+      .label = Tr("Masquer les favoris du storage à la vente chez un PNJ"),
+      .help = Tr("Les items étoilés dans le storage disparaissent de la liste de vente d'un PNJ, "
+                 "et « Tout ajouter au panier » ne les prend plus. La case de la boutique "
+                 "bascule le même réglage."),
+      .kind = ro::ui::OptionKind::kToggle,
+      .on = hide_storage_favorites_});
+  rows.push_back(ro::ui::OptionRowView{
+      .id = IdOf(ShopRow::kHideSoldInCart),
+      .label = Tr("Retirer de la liste de vente ce qui est déjà au panier"),
+      .help = Tr("Éteint, une pile entièrement au panier de vente reste à sa place et pâlit. "
+                 "Allumé, elle quitte la liste, et les lignes suivantes remontent."),
+      .kind = ro::ui::OptionKind::kToggle,
+      .on = hide_sold_in_cart_});
 }
 
 void ShopOptions::ComposeSignboardsRow(std::vector<ro::ui::OptionRowView>& rows) const {
@@ -71,6 +90,12 @@ bool ShopOptions::Change(const ro::ui::OptionsWindowAction& asked) {
     case ShopRow::kConfirmSellAll:
       confirm_sell_all_ = asked.on;
       break;
+    case ShopRow::kHideStorageFavorites:
+      hide_storage_favorites_ = asked.on;
+      break;
+    case ShopRow::kHideSoldInCart:
+      hide_sold_in_cart_ = asked.on;
+      break;
     case ShopRow::kCount:
       break;
   }
@@ -88,6 +113,12 @@ bool ShopOptions::Toggle(ShopRow row) {
     case ShopRow::kConfirmSellAll:
       confirm_sell_all_ = !confirm_sell_all_;
       return confirm_sell_all_;
+    case ShopRow::kHideStorageFavorites:
+      hide_storage_favorites_ = !hide_storage_favorites_;
+      return hide_storage_favorites_;
+    case ShopRow::kHideSoldInCart:
+      hide_sold_in_cart_ = !hide_sold_in_cart_;
+      return hide_sold_in_cart_;
     case ShopRow::kCount:
       break;
   }

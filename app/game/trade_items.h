@@ -17,6 +17,7 @@
 #include "ro/vfs/server_db.h"
 
 #include "items/creator_names.h"
+#include "items/storage_favorites.h"
 
 namespace moonclient {
 
@@ -110,6 +111,9 @@ struct TradeContext {
   const ItemReformBook* item_reform_book = nullptr;
   // CE QUE L'ENCHANTEMENT POSE. Nul : ses fenêtres se referment aussitôt.
   const ItemEnchantBook* item_enchant_book = nullptr;
+  // LES ÉTOILES DU COFFRE, que la boutique d'un PNJ peut taire à la vente. Nulles :
+  // rien ne se tait.
+  const StorageFavorites* storage_favorites = nullptr;
 };
 
 // Les couleurs des lignes de conversation, celles des commerces : cyan pour ce

@@ -113,6 +113,9 @@ struct NpcShopView {
   bool sells_listed = false;
   // Combien de favoris le verrou de vente retire de la liste.
   int hidden_favorites = 0;
+  // Combien de lignes la case « favoris du coffre » retire de la liste : des
+  // objets que le joueur a étoilés dans son coffre, et qu'il garde sans doute.
+  int hidden_storage_favorites = 0;
   // CE QUE LE SERVEUR MASQUE de lui-même, déjà écrit par `app` : sans cette
   // ligne, une carte ou une arme raffinée absente de la liste se lirait comme
   // une panne.
@@ -156,6 +159,13 @@ struct NpcShopWindowState {
   // Réglage du joueur, descendu par `app` : éteint, « Tout ajouter au panier »
   // vend sans confirmation. Un objet précieux se confirme toujours.
   bool confirm_sell_all = true;
+  // Réglage du joueur, descendu par `app` : la liste de vente tait les objets
+  // étoilés dans le coffre. C'est `app` qui les retire ; la case ne fait que
+  // demander la bascule.
+  bool hide_storage_favorites = false;
+  // Réglage du joueur, descendu par `app` : une pile dont tout est au panier de
+  // vente quitte la liste au lieu d'y pâlir.
+  bool hide_sold_in_cart = false;
   // LA VENTE ATTEND SA CONFIRMATION : un objet précieux, ou tout le sac vendable.
   std::vector<NpcShopCartLine> pending_sale;
   // La boîte de confirmation est à OUVRIR, au niveau de la fenêtre : voir
@@ -188,6 +198,9 @@ struct NpcShopWindowAction {
   // Ce que le geste demande de l'objet visé : sa description, son lien dans la
   // saisie (Maj + clic), ou une autre entrée du menu des objets.
   ChatLinkGesture item_gesture = ChatLinkGesture::kDescribe;
+  // La case « favoris du coffre » a été cochée ou décochée : `app` renverse le
+  // réglage.
+  bool toggle_storage_favorites = false;
   // UN ITEM DU SAC A ÉTÉ LÂCHÉ SUR LA VENTE, mais le PNJ ne l'achète pas —
   // ou il est porté : `app` le dit.
   bool drop_refused = false;
@@ -199,6 +212,10 @@ struct NpcShopWindowAction {
 // Remet la fenêtre à l'état d'une ouverture neuve, sur l'onglet qu'offre la
 // boutique.
 void OpenNpcShopOn(NpcShopWindowState& state, std::uint32_t opening_seq, bool buy_first);
+
+// Ce que le panier tient déjà d'une case du sac, toutes lignes comprises.
+[[nodiscard]] int NpcShopCartAmountAt(std::span<const NpcShopCartLine> cart,
+                                      std::uint16_t client_slot);
 
 // Ajoute au panier, ou à la ligne qui existe déjà, borné à `most`. Rend faux si
 // la ligne était déjà pleine — un équipement ne s'achète qu'un à la fois.

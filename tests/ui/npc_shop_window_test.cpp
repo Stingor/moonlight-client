@@ -60,6 +60,18 @@ TEST_CASE("Boutique PNJ : à la vente, deux piles du même item sont deux lignes
   CHECK(cart.size() == 2);
 }
 
+// Ce que le panier tient d'une case décide si sa ligne de vente pâlit : il se
+// compte par CASE, jamais par objet.
+TEST_CASE("Boutique PNJ : ce que le panier tient d'une case du sac", "[ui][npc_shop]") {
+  std::vector<NpcShopCartLine> cart;
+  AddToNpcShopCart(cart, {.item_id = 909, .client_slot = 2, .amount = 3, .most = 5});
+  AddToNpcShopCart(cart, {.item_id = 909, .client_slot = 7, .amount = 4, .most = 5});
+  AddToNpcShopCart(cart, {.item_id = 909, .client_slot = 2, .amount = 1, .most = 5});
+  CHECK(ro::ui::NpcShopCartAmountAt(cart, 2) == 4);
+  CHECK(ro::ui::NpcShopCartAmountAt(cart, 7) == 4);
+  CHECK(ro::ui::NpcShopCartAmountAt(cart, 9) == 0);
+}
+
 TEST_CASE("Boutique PNJ : les paliers d'une ligne", "[ui][npc_shop]") {
   const auto buy = TradeStepsFor(30000, false);
   REQUIRE(buy.count == 4);

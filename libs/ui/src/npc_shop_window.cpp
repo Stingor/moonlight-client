@@ -42,6 +42,8 @@ constexpr float kStockColumnPixels = 60.0F;
 constexpr std::size_t kHintBytes = 128;
 constexpr float kCloseButtonPixels = 90.0F;
 constexpr float kChildRoundingPixels = 6.0F;
+// L'opacité d'une ligne de vente dont toute la pile est au panier.
+constexpr float kInCartAlpha = 0.45F;
 // Le rang de départ des identités du panier, loin de celles des listes.
 constexpr int kCartIdBase = 2000;
 
@@ -326,15 +328,33 @@ void DrawSellList(NpcShopWindowState& state, const NpcShopView& view, const Skin
     }
     ImGui::SameLine();
     DrawSellKinds(state, view, art);
+    ImGui::SameLine();
+  }
+  // LA CASE EST LÀ MÊME QUAND ELLE A TOUT RETIRÉ : sinon, plus moyen de la
+  // décocher.
+  bool hide_storage_favorites = state.hide_storage_favorites;
+  if (SkinCheckBox(core::Tr("Masquer les favoris du storage"), &hide_storage_favorites, art)) {
+    action.toggle_storage_favorites = true;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltip(
+        core::Tr("Retire de la liste les items étoilés dans le storage ; « Tout ajouter "
+                 "au panier » ne les prend plus."));
   }
   if (view.hidden_favorites > 0) {
-    if (!view.sells.empty()) {
-      ImGui::SameLine();
-    }
+    ImGui::SameLine();
     ImGui::AlignTextToFramePadding();
     std::array<char, kHintBytes> hidden{};
     std::snprintf(hidden.data(), hidden.size(),
                   core::Tr("%d favori(s) masqué(s) par le verrou de vente"), view.hidden_favorites);
+    DrawTradeHint(hidden.data());
+  }
+  if (view.hidden_storage_favorites > 0) {
+    ImGui::SameLine();
+    ImGui::AlignTextToFramePadding();
+    std::array<char, kHintBytes> hidden{};
+    std::snprintf(hidden.data(), hidden.size(), core::Tr("%d favori(s) du storage masqué(s)"),
+                  view.hidden_storage_favorites);
     DrawTradeHint(hidden.data());
   }
   if (!view.server_filter_note.empty()) {
@@ -366,19 +386,43 @@ void DrawSellList(NpcShopWindowState& state, const NpcShopView& view, const Skin
     if (!PassesTextFilter(state.filter, sold.item.name)) {
       continue;
     }
+    // 🔴 UNE PILE DÉJÀ TOUTE AU PANIER RESTE À SA PLACE, et pâlit : retirer la
+    // ligne ferait remonter la suivante sous la souris, et un « +1 » répété la
+    // vendrait à son tour. Le joueur peut préférer qu'elle parte : c'est son
+    // réglage. Une pile entamée dit ce que le panier en tient, et ses paliers ne
+    // proposent plus que le reste.
+    const int in_cart = NpcShopCartAmountAt(state.cart, sold.client_slot);
+    const int left = sold.amount - in_cart;
+    if (state.hide_sold_in_cart && in_cart > 0 && left <= 0) {
+      continue;
+    }
     ImGui::PushID(static_cast<int>(sold.client_slot));
     ImGui::TableNextRow();
     ImGui::TableNextColumn();
-    std::array<char, 16> count{};
-    std::snprintf(count.data(), count.size(), "x%d", sold.amount);
+    std::array<char, kHintBytes> count{};
+    if (in_cart <= 0) {
+      std::snprintf(count.data(), count.size(), "x%d", sold.amount);
+    } else if (left > 0) {
+      std::snprintf(count.data(), count.size(), core::Tr("x%d (%d au panier)"), sold.amount,
+                    in_cart);
+    } else {
+      std::snprintf(count.data(), count.size(), core::Tr("x%d (au panier)"), sold.amount);
+    }
+    const bool all_in_cart = in_cart > 0 && left <= 0;
+    if (all_in_cart) {
+      ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * kInCartAlpha);
+    }
     NoteItem(DrawTradeItem(sold.item, count.data()), sold.item, sold.client_slot, state, action);
     ImGui::TableNextColumn();
     ImGui::AlignTextToFramePadding();
     DrawTradePrice(sold.base_price, sold.price, TradeInk(kTradeBlackText), view.unit);
+    if (all_in_cart) {
+      ImGui::PopStyleVar();
+    }
     ImGui::TableNextColumn();
-    if (!view.awaiting) {
+    if (!view.awaiting && left > 0) {
       const TradeStepClick click =
-          DrawTradeSteps(TradeStepsFor(sold.amount, true), art, sold.price, kTradeNoPurse);
+          DrawTradeSteps(TradeStepsFor(left, true), art, sold.price, kTradeNoPurse);
       if (click.amount > 0) {
         const NpcShopCartLine line{.item_id = sold.item.item_id,
                                    .client_slot = sold.client_slot,
@@ -576,6 +620,16 @@ void OpenNpcShopOn(NpcShopWindowState& state, std::uint32_t opening_seq, bool bu
   state.saved.load_note.clear();
   state.saved.renaming = -1;
   state.saved.removing = -1;
+}
+
+int NpcShopCartAmountAt(std::span<const NpcShopCartLine> cart, std::uint16_t client_slot) {
+  int amount = 0;
+  for (const NpcShopCartLine& line : cart) {
+    if (line.client_slot == client_slot) {
+      amount += line.amount;
+    }
+  }
+  return amount;
 }
 
 bool AddToNpcShopCart(std::vector<NpcShopCartLine>& cart, const NpcShopCartLine& line) {

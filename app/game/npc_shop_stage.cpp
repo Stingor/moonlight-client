@@ -553,12 +553,20 @@ void NpcShopStage::Compose(const ro::ui::NpcShopWindowState& state, const TradeC
   sell_kinds_.clear();
   sells_.clear();
   view_.hidden_favorites = 0;
+  view_.hidden_storage_favorites = 0;
+  // LES ÉTOILES DU COFFRE se taisent de la même façon, à la demande du joueur :
+  // un objet qu'il garde au coffre, il ne veut sans doute pas le vendre.
+  const StorageFavorites* kept = state.hide_storage_favorites ? context.storage_favorites : nullptr;
   for (const ro::sim::NpcShopSellOffer& offer : shop_.sell_offers()) {
     const ro::sim::InventoryItem* item = BagItemAt(world, offer.client_slot);
     if (item == nullptr || !ro::sim::NpcShopListsForSale(*item, context.sell_locked)) {
       if (item != nullptr && item->amount > 0) {
         ++view_.hidden_favorites;
       }
+      continue;
+    }
+    if (kept != nullptr && kept->Has(item->item_id)) {
+      ++view_.hidden_storage_favorites;
       continue;
     }
     sell_names_.push_back(context.items.NameOf(*item, context.creators));

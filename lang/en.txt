@@ -50,6 +50,9 @@ tr: %d mails
 fr: %d décor(s) sont livrés avec le jeu : ils apparaissent tout seuls, rien à installer.
 tr: %d backdrop(s) ship with the game: they show up on their own, nothing to install.
 
+fr: %d favori(s) du storage masqué(s)
+tr: %d storage favorite(s) hidden
+
 fr: %d favori(s) masqué(s) par le verrou de vente
 tr: %d favorite(s) hidden by the sell lock
 
@@ -875,6 +878,9 @@ tr: The colours no part adjusts, by hue family: each swatch dyes all of its fami
 fr: Le corps seul
 tr: Body only
 
+fr: Les items étoilés dans le storage disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
+tr: Items starred in storage disappear from an NPC's sell list, and “Add all to cart” no longer takes them. The shop's checkbox toggles the same setting.
+
 fr: Libérer le faucon
 tr: Release falcon
 
@@ -901,6 +907,12 @@ tr: Map Drops (%d)
 
 fr: Marquer 10 000 points en un seul tir de Roggle.
 tr: Score 10,000 points in a single Roggle shot.
+
+fr: Masquer les favoris du storage
+tr: Hide storage favorites
+
+fr: Masquer les favoris du storage à la vente chez un PNJ
+tr: Hide storage favorites when selling to an NPC
 
 fr: Meilleur du jour :
 tr: Today's best:
@@ -976,6 +988,12 @@ tr: For a computer with two graphics cards, often a laptop: the integrated chip 
 
 fr: Quitter le Mado Gear
 tr: Dismount Mado Gear
+
+fr: Retire de la liste les items étoilés dans le storage ; « Tout ajouter au panier » ne les prend plus.
+tr: Removes items starred in storage from the list; “Add all to cart” no longer takes them.
+
+fr: Retirer de la liste de vente ce qui est déjà au panier
+tr: Remove from the sell list what is already in the cart
 
 fr: Retirer le cart
 tr: Remove cart
@@ -4584,6 +4602,12 @@ tr: green
 fr: violet
 tr: purple
 
+fr: x%d (%d au panier)
+tr: x%d (%d in cart)
+
+fr: x%d (au panier)
+tr: x%d (in cart)
+
 fr: « Nouvelle partie » pour rejouer.
 tr: “New game” to play again.
 
@@ -5900,6 +5924,9 @@ tr: Step cleared
 
 fr: Éteint, les bulles des salons ouverts par les joueurs disparaissent — et ne se cliquent plus : on n'y entre alors que par l'annuaire des salons.
 tr: When off, the bubbles of chat rooms opened by players disappear — and can no longer be clicked: you can then only join through the chat room directory.
+
+fr: Éteint, une pile entièrement au panier de vente reste à sa place et pâlit. Allumé, elle quitte la liste, et les lignes suivantes remontent.
+tr: Off, a stack that is entirely in the sell cart stays in place and fades. On, it leaves the list, and the following lines move up.
 
 fr: Étend ou ramène le dézoom.
 tr: Extends or restores the zoom-out.

@@ -136,7 +136,8 @@ void TradeStages::Advance(TradeWindows& windows, ro::net::Connection& link, ro::
                              .images = images_,
                              .laphine_book = laphine_book_,
                              .item_reform_book = item_reform_book_,
-                             .item_enchant_book = item_enchant_book_};
+                             .item_enchant_book = item_enchant_book_,
+                             .storage_favorites = storage_favorites_};
   if (in_chat_room) {
     RefuseStoresInChatRoom(windows, context);
   }

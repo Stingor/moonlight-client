@@ -50,6 +50,9 @@ tr: %d correos
 fr: %d décor(s) sont livrés avec le jeu : ils apparaissent tout seuls, rien à installer.
 tr: %d fondo(s) vienen con el juego: aparecen solos, no hay nada que instalar.
 
+fr: %d favori(s) du storage masqué(s)
+tr: %d favorito(s) del storage oculto(s)
+
 fr: %d favori(s) masqué(s) par le verrou de vente
 tr: %d favorito(s) ocultado(s) por el bloqueo de venta
 
@@ -875,6 +878,9 @@ tr: Los colores que ninguna pieza ajusta, por familia de tono: cada muestra tiñ
 fr: Le corps seul
 tr: Solo el cuerpo
 
+fr: Les items étoilés dans le storage disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
+tr: Los items marcados con estrella en el storage desaparecen de la lista de venta de un PNJ, y «Añadir todo al carrito» ya no los toma. La casilla de la tienda cambia el mismo ajuste.
+
 fr: Libérer le faucon
 tr: Liberar el halcón
 
@@ -901,6 +907,12 @@ tr: Drops de mapa (%d)
 
 fr: Marquer 10 000 points en un seul tir de Roggle.
 tr: Consigue 10 000 puntos en un solo tiro de Roggle.
+
+fr: Masquer les favoris du storage
+tr: Ocultar favoritos del storage
+
+fr: Masquer les favoris du storage à la vente chez un PNJ
+tr: Ocultar los favoritos del storage al vender a un PNJ
 
 fr: Meilleur du jour :
 tr: Mejor del día:
@@ -976,6 +988,12 @@ tr: Para un equipo con dos tarjetas gráficas, a menudo un portátil: el chip in
 
 fr: Quitter le Mado Gear
 tr: Bajar del Mado Gear
+
+fr: Retire de la liste les items étoilés dans le storage ; « Tout ajouter au panier » ne les prend plus.
+tr: Quita de la lista los items marcados con estrella en el storage; «Añadir todo al carrito» ya no los toma.
+
+fr: Retirer de la liste de vente ce qui est déjà au panier
+tr: Quitar de la lista de venta lo que ya está en el carrito
 
 fr: Retirer le cart
 tr: Quitar el cart
@@ -4584,6 +4602,12 @@ tr: verde
 fr: violet
 tr: violeta
 
+fr: x%d (%d au panier)
+tr: x%d (%d en el carrito)
+
+fr: x%d (au panier)
+tr: x%d (en el carrito)
+
 fr: « Nouvelle partie » pour rejouer.
 tr: «Nueva partida» para volver a jugar.
 
@@ -5900,6 +5924,9 @@ tr: Etapa superada
 
 fr: Éteint, les bulles des salons ouverts par les joueurs disparaissent — et ne se cliquent plus : on n'y entre alors que par l'annuaire des salons.
 tr: Desactivado, las burbujas de las salas abiertas por los jugadores desaparecen — y ya no se pueden pulsar: solo se entra entonces por el directorio de salas.
+
+fr: Éteint, une pile entièrement au panier de vente reste à sa place et pâlit. Allumé, elle quitte la liste, et les lignes suivantes remontent.
+tr: Desactivado, una pila que está entera en el carrito de venta se queda en su sitio y se atenúa. Activado, sale de la lista y las líneas siguientes suben.
 
 fr: Étend ou ramène le dézoom.
 tr: Amplía o restablece el alejamiento.
