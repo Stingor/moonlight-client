@@ -340,6 +340,37 @@ TEST_CASE("Quêtes : la raison dite par 0x0F3B habille le retrait qui suit", "[n
   CHECK_FALSE(result.ending.has_value());
 }
 
+TEST_CASE("Quêtes : une chasse effacée chasses pleines a été rendue", "[net][quest]") {
+  constexpr std::int16_t kPoringTotal = 10;
+  constexpr std::int16_t kPlantTotal = 5;
+  const auto erase_after = [](std::int16_t plants_killed) {
+    QuestLog log;
+    AddHunting(log);
+    ro::proto::QuestHuntProgress progress;
+    progress.entries = {
+        {.quest_id = kQuestId, .hunt_id = kHuntId, .total = kPoringTotal, .killed = kPoringTotal},
+        {.quest_id = kQuestId,
+         .hunt_id = kHuntId + 1,
+         .total = kPlantTotal,
+         .killed = plants_killed}};
+    REQUIRE(ApplyQuestFrame(FrameOf(ro::proto::EncodeQuestHuntProgress(progress)), log).outcome ==
+            FrameOutcome::kApplied);
+    REQUIRE(ApplyQuestFrame(FrameOf(EndingFrame(kQuestId, kErasedReason, 0)), log).outcome ==
+            FrameOutcome::kApplied);
+    return ApplyQuestFrame(FrameOf(ro::proto::EncodeQuestRemoved({.quest_id = kQuestId})), log)
+        .ending;
+  };
+
+  const std::optional<ro::sim::QuestEnding> rendered = erase_after(kPlantTotal);
+  REQUIRE(rendered.has_value());
+  CHECK(rendered->reason == ro::sim::QuestEndReason::kCompleted);
+
+  // Une chasse encore ouverte : l'effacement est un abandon.
+  const std::optional<ro::sim::QuestEnding> dropped = erase_after(kPlantTotal - 1);
+  REQUIRE(dropped.has_value());
+  CHECK(dropped->reason == ro::sim::QuestEndReason::kErased);
+}
+
 TEST_CASE("Quêtes : la raison se prend même quand la quête n'est plus au journal", "[net][quest]") {
   QuestLog log;
   REQUIRE(ApplyQuestFrame(FrameOf(EndingFrame(kQuestId, kCompletedReason, 0)), log).outcome ==

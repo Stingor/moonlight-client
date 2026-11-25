@@ -173,6 +173,16 @@ QuestFrameResult ApplyQuestFrame(const Frame& frame, sim::QuestLog& log) {
       // 🔴 LA RAISON SE PREND MÊME QUAND LE RETRAIT N'ABOUTIT PAS : elle ne vaut
       // que pour ce retrait-ci, et ne doit pas habiller le suivant.
       result.ending = log.TakeEnding(removed->quest_id);
+      // UNE CHASSE EFFACÉE CHASSES PLEINES A ÉTÉ RENDUE : les scripts récompensent
+      // ainsi, en effaçant la quête que la chasse a remplie, et le serveur, qui
+      // ne la voit pas achevée, dit l'effacement.
+      if (result.ending.has_value() && result.ending->reason == sim::QuestEndReason::kErased) {
+        const sim::QuestRecord* leaving = log.Find(removed->quest_id);
+        if (leaving != nullptr && !leaving->hunts.empty() &&
+            std::ranges::all_of(leaving->hunts, &sim::QuestHunt::done)) {
+          result.ending->reason = sim::QuestEndReason::kCompleted;
+        }
+      }
       result.deleted = removed->quest_id;
       if (log.Remove(removed->quest_id)) {
         result.removed = removed->quest_id;
