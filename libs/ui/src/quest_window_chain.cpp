@@ -233,16 +233,15 @@ struct LookWords {
 void DrawProgress(const QuestChainView& chain) {
   std::array<char, kLineBytes> line{};
   std::snprintf(line.data(), line.size(), core::Tr("%zu / %zu étapes achevées"), chain.done,
-                chain.steps.size());
+                chain.total);
   ColoredParagraph(FaintInk(), line.data());
   const ImVec2 corner = ImGui::GetCursorScreenPos();
   const float width = ImGui::GetContentRegionAvail().x;
   const Painter paint(ImGui::GetWindowDrawList(), corner, Scale());
-  const bool all_done = !chain.steps.empty() && chain.done == chain.steps.size();
+  const bool all_done = chain.total > 0 && chain.done == chain.total;
   quest_paint::PaintBar(
       paint, 0.0F, 0.0F, width / Scale(), kProgressBarHeight,
-      chain.steps.empty() ? 0.0F
-                          : static_cast<float>(chain.done) / static_cast<float>(chain.steps.size()),
+      chain.total == 0 ? 0.0F : static_cast<float>(chain.done) / static_cast<float>(chain.total),
       PaperBar(all_done ? kProgressBarDone : kProgressBar));
   ImGui::Dummy(ImVec2(width, Px(kProgressBarHeight + kBlockGap)));
 }
@@ -252,7 +251,7 @@ void DrawProgress(const QuestChainView& chain) {
 void DrawSuggestion(QuestWindowState& state, const QuestChainView& chain, bool staff_tools,
                     const SkinArt& skin, QuestWindowAction& action) {
   if (chain.suggestions.empty()) {
-    if (!chain.steps.empty() && chain.done == chain.steps.size()) {
+    if (chain.total > 0 && chain.done == chain.total) {
       ColoredParagraph(ToneInk(SkinTone::kGood), core::Tr("Parcours achevé : bravo !"));
     }
     return;
@@ -326,10 +325,11 @@ void DrawLegend() {
 
 // ── UNE ÉTAPE DÉPLIÉE ───────────────────────────────────────────────────────
 
-// DES ÉTAPES NOMMÉES, chacune sa petite station : un clic déplie celle-ci.
+// DES ÉTAPES NOMMÉES, chacune sa petite station : un clic déplie celle-ci, et
+// ouvre d'abord son affiche quand ce parcours l'emprunte à une autre.
 // `started` : une étape commencée compte comme faite.
 void DrawStepList(QuestWindowState& state, const QuestChainView& chain,
-                  std::span<const std::size_t> ranks, bool started) {
+                  std::span<const std::size_t> ranks, bool started, QuestWindowAction& action) {
   const float height = ImGui::GetTextLineHeight();
   const float radius = Px(kLegendDotRadius);
   for (const std::size_t rank : ranks) {
@@ -352,8 +352,17 @@ void DrawStepList(QuestWindowState& state, const QuestChainView& chain,
                 step.title);
     const bool hovered = ImGui::IsItemHovered();
     DecorateLink(hovered);
+    if (step.home_entry_id != 0 && !step.episode.empty()) {
+      ImGui::SameLine();
+      ColoredText(FaintInk(), step.episode);
+    }
     if (hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
       state.chain_step_open = Owned(step.key);
+      if (step.home_entry_id != 0) {
+        state.selected_recommended = step.home_entry_id;
+        state.scroll_to_chain_step = true;
+        action.read_recommended = step.home_entry_id;
+      }
     }
   }
 }
@@ -376,11 +385,11 @@ void DrawStepCard(QuestWindowState& state, std::uint32_t entry_id, const QuestCh
     } else {
       ColoredParagraph(FaintInk(), core::Tr("Demande :"));
     }
-    DrawStepList(state, chain, step.after, false);
+    DrawStepList(state, chain, step.after, false, action);
   }
   if (!step.after_started.empty()) {
     ColoredParagraph(FaintInk(), core::Tr("Demande d'avoir commencé :"));
-    DrawStepList(state, chain, step.after_started, true);
+    DrawStepList(state, chain, step.after_started, true, action);
   }
   if (step.base_level > 0) {
     std::snprintf(line.data(), line.size(), core::Tr("Niveau de base %d ou plus"), step.base_level);
@@ -599,7 +608,11 @@ void DrawLine(QuestWindowState& state, std::uint32_t entry_id, const QuestChainV
       if (!names.empty()) {
         names += ", ";
       }
-      names += Owned(chain.steps[before].title);
+      const QuestChainStepView& departure = chain.steps[before];
+      names += Owned(departure.title);
+      if (departure.home_entry_id != 0 && !departure.episode.empty()) {
+        names += " (" + Owned(departure.episode) + ")";
+      }
     }
     std::array<char, kLineBytes> departs{};
     std::snprintf(departs.data(), departs.size(), core::Tr("Part de : %s"), names.c_str());

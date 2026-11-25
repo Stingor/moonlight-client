@@ -124,7 +124,8 @@ std::string QuestStage::ReaderStanding(const QuestLinkTarget& target) const {
     }
     std::vector<std::uint32_t> active;
     std::vector<std::uint32_t> finished;
-    static_cast<void>(ChainFacts(0, active, finished));
+    std::vector<std::string> marks;
+    static_cast<void>(ChainFacts(active, finished, marks));
     return std::ranges::contains(finished, target.quest_id)
                ? Tr("Pour vous : achevée")
                : Tr("Pour vous : pas dans votre journal");
@@ -135,15 +136,25 @@ std::string QuestStage::ReaderStanding(const QuestLinkTarget& target) const {
   const QuestChain& chain = *target.entry->chain;
   std::vector<std::uint32_t> active;
   std::vector<std::uint32_t> finished;
+  std::vector<std::string> marks;
   const std::vector<QuestStepStatus> status =
-      QuestChainStatus(chain, ChainFacts(target.entry->entry_id, active, finished));
-  // UNE AFFICHE ENTIÈRE : combien d'étapes sont faites.
+      QuestChainStatus(chain, ChainFacts(active, finished, marks));
+  // UNE AFFICHE ENTIÈRE : combien de ses étapes sont faites, sans celles
+  // qu'elle emprunte.
   if (target.step == nullptr) {
-    const auto done = static_cast<std::size_t>(std::ranges::count_if(
-        status, [](const QuestStepStatus& step) { return step.state == QuestStepState::kDone; }));
+    std::size_t done = 0;
+    std::size_t total = 0;
+    for (std::size_t rank = 0; rank < status.size(); ++rank) {
+      if (chain.steps[rank].home_entry_id == 0) {
+        ++total;
+        if (status[rank].state == QuestStepState::kDone) {
+          ++done;
+        }
+      }
+    }
     std::array<char, kStandingBytes> line{};
     std::snprintf(line.data(), line.size(), Tr("Pour vous : %zu / %zu étapes achevées"), done,
-                  status.size());
+                  total);
     return line.data();
   }
   const std::optional<std::size_t> rank = chain.RankOf(target.step->key);

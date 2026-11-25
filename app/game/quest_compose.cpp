@@ -321,12 +321,13 @@ const ro::ui::QuestChainView* QuestStage::ComposeChainOf(std::uint32_t entry_id)
   if (entry == nullptr || !entry->chain.has_value()) {
     return nullptr;
   }
-  const QuestChainFacts facts = ChainFacts(entry_id, chain_active_, chain_finished_);
+  const QuestChainFacts facts = ChainFacts(chain_active_, chain_finished_, chain_marks_);
   return &ComposeQuestChain(*entry->chain, facts, chain_);
 }
 
-QuestChainFacts QuestStage::ChainFacts(std::uint32_t entry_id, std::vector<std::uint32_t>& active,
-                                       std::vector<std::uint32_t>& finished) const {
+QuestChainFacts QuestStage::ChainFacts(std::vector<std::uint32_t>& active,
+                                       std::vector<std::uint32_t>& finished,
+                                       std::vector<std::string>& marks) const {
   active.clear();
   for (const ro::sim::QuestRecord& quest : log_.quests()) {
     active.push_back(quest.quest_id);
@@ -347,10 +348,10 @@ QuestChainFacts QuestStage::ChainFacts(std::uint32_t entry_id, std::vector<std::
       }
     }
   }
-  std::span<const std::string> marks;
+  marks.clear();
   if (kept != nullptr) {
-    if (const auto found = kept->chain_marks.find(entry_id); found != kept->chain_marks.end()) {
-      marks = found->second;
+    for (const auto& poster : kept->chain_marks) {
+      marks.insert(marks.end(), poster.second.begin(), poster.second.end());
     }
   }
   return QuestChainFacts{

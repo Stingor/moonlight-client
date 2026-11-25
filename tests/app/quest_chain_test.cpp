@@ -222,3 +222,31 @@ TEST_CASE("parcours : on propose d'abord ce qui est en cours, puis ce qui est di
   CHECK(suggested[1] == 1);
   CHECK(suggested[2] == 5);
 }
+
+TEST_CASE("parcours : une étape empruntée juge ce qui l'attend sans compter dans l'avancée",
+          "[quest_chain]") {
+  QuestChain chain;
+  chain.steps = {
+      QuestChainStep{.key = "ring", .quests = {50}, .after = {"onward"}},
+      QuestChainStep{.key = "onward", .quests = {10}, .home_entry_id = 113},
+  };
+  chain.lines = {moonclient::QuestChainLine{.title = "Roi sage", .stops = {{0}}}};
+  moonclient::QuestChainBuffers buffers;
+  // RIEN DE CONNU : l'empruntée serait disponible, mais ne se propose pas ici.
+  const QuestChainFacts nothing;
+  const ro::ui::QuestChainView& locked = moonclient::ComposeQuestChain(chain, nothing, buffers);
+  CHECK(locked.total == 1);
+  CHECK(locked.done == 0);
+  CHECK(locked.suggestions.empty());
+  CHECK(locked.steps[1].home_entry_id == 113);
+  // ACHEVÉE SUR SON AFFICHE : elle ouvre celle qui l'attend.
+  const std::vector<std::uint32_t> finished = {10};
+  const QuestChainFacts home_done{.finished_quests = finished};
+  const ro::ui::QuestChainView& open = moonclient::ComposeQuestChain(chain, home_done, buffers);
+  CHECK(open.done == 0);
+  REQUIRE(open.suggestions.size() == 1);
+  CHECK(open.suggestions[0] == 0);
+  REQUIRE(open.lines.size() == 1);
+  REQUIRE(open.lines[0].departs_from.size() == 1);
+  CHECK(open.lines[0].departs_from[0] == 1);
+}

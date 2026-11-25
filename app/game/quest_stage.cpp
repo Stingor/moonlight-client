@@ -576,10 +576,13 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   }
   if (answer.chain_mark.has_value() && !character_.empty()) {
     const ro::ui::QuestChainMark& mark = *answer.chain_mark;
-    std::vector<std::string>& keys = Kept().chain_marks[mark.entry_id];
-    std::erase(keys, mark.step_key);
+    // UNE MARQUE S'ÔTE DE TOUTES LES AFFICHES : elles se lisent toutes ensemble,
+    // et la clé a pu être marquée sous une autre que celle-ci.
+    for (auto& poster : Kept().chain_marks) {
+      std::erase(poster.second, mark.step_key);
+    }
     if (mark.marked) {
-      keys.push_back(mark.step_key);
+      Kept().chain_marks[mark.entry_id].push_back(mark.step_key);
     }
     remember_asked_ = true;
   }

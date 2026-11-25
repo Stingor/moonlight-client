@@ -6,7 +6,7 @@
 // Une ligne est une suite d'ARRÊTS ; un arrêt tient une ou plusieurs étapes que
 // le joueur fait dans l'ordre qu'il veut. Ce qu'une étape demande est dit par
 // `after` et `needs`, indépendamment des lignes : une étape peut attendre une
-// étape d'une autre ligne (une CORRESPONDANCE).
+// étape d'une autre ligne (une CORRESPONDANCE), voire d'une autre affiche.
 //
 // Le serveur ne connaît pas les parcours : l'état d'une étape se DÉDUIT de ses
 // quêtes — au journal, achevées —, de ce que le joueur a marqué lui-même, et de
@@ -56,6 +56,11 @@ struct QuestChainStep {
   std::vector<std::string> after_started;
   // Le niveau de base qu'elle demande ; zéro : aucun.
   int base_level = 0;
+  // L'AFFICHE QUI LA PORTE, quand ce parcours l'emprunte à une autre parce
+  // qu'une de ses étapes l'attend ; zéro : elle est de ce parcours. Une étape
+  // empruntée n'est sur aucune ligne et ne compte ni dans l'avancée ni dans les
+  // suggestions : elle ne sert qu'à juger ce qui l'attend.
+  std::uint32_t home_entry_id = 0;
 };
 
 struct QuestChainLine {
@@ -70,7 +75,8 @@ struct QuestChainLine {
 struct QuestChain {
   std::string title;
   std::vector<QuestChainLine> lines;
-  // Dans l'ordre du fichier : celui des suggestions, à état égal.
+  // Dans l'ordre du fichier : celui des suggestions, à état égal. Les étapes
+  // empruntées viennent après celles du parcours.
   std::vector<QuestChainStep> steps;
 
   // Le rang de l'étape de cette clé ; rien si le parcours ne la connaît pas.

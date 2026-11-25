@@ -233,6 +233,9 @@ struct QuestChainStepView {
   bool level_short = false;
   // La quête qu'elle a au journal : le lien l'y ouvre. Zéro : aucune.
   std::uint32_t journal_quest_id = 0;
+  // L'affiche qui la porte, quand ce parcours l'emprunte : elle n'est sur
+  // aucune de ses lignes, et un clic mène à cette affiche. Zéro : la sienne.
+  std::uint32_t home_entry_id = 0;
 };
 
 struct QuestChainLineView {
@@ -256,7 +259,9 @@ struct QuestChainView {
   std::span<const std::size_t> line_of_step;
   // Les étapes à proposer, la meilleure d'abord : en cours, puis ouvertes.
   std::span<const std::size_t> suggestions;
+  // Ses étapes achevées, sur combien ; les étapes empruntées n'y comptent pas.
   std::size_t done = 0;
+  std::size_t total = 0;
 };
 
 // UNE AFFICHE RECOMMANDÉE : elle invite à commencer un contenu, et n'est pas

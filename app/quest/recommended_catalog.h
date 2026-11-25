@@ -45,7 +45,10 @@ class RecommendedCatalog {
   // `language` : comme pour le catalogue des quêtes. Refuse un texte qui n'est
   // pas du YAML ou dont `version` n'est pas 1 ; une affiche mal formée est
   // écartée seule — parcours compris : un arrêt qui nomme une étape inconnue,
-  // une couleur illisible.
+  // une couleur illisible. Une étape qui en attend une d'une autre affiche
+  // l'emprunte (`QuestChainStep::home_entry_id`) ; aucune affiche ne la
+  // portant, ou une clé d'étape déjà prise par une affiche précédente, et
+  // l'affiche est écartée.
   [[nodiscard]] static ro::core::Result<RecommendedCatalog> Parse(std::string_view yaml_text,
                                                                   std::string_view language);
 

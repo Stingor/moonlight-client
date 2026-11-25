@@ -96,12 +96,16 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
   }
 
   std::size_t done = 0;
+  std::size_t total = 0;
   into.steps.reserve(count);
   for (std::size_t rank = 0; rank < count; ++rank) {
     const QuestChainStep& step = chain.steps[rank];
     const QuestStepStatus& known = status[rank];
-    if (known.state == QuestStepState::kDone) {
-      ++done;
+    if (step.home_entry_id == 0) {
+      ++total;
+      if (known.state == QuestStepState::kDone) {
+        ++done;
+      }
     }
     ro::ui::QuestChainStepView row{
         .key = step.key,
@@ -122,7 +126,8 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
         .after_started = into.rank_lists.emplace_back(RanksOf(chain, step.after_started)),
         .started_done = known.started_done,
         .base_level = step.base_level,
-        .level_short = known.level_short};
+        .level_short = known.level_short,
+        .home_entry_id = step.home_entry_id};
     if (step.npc.has_value()) {
       row.npc = ro::ui::QuestNpcView{
           .label =
@@ -179,12 +184,15 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
   }
 
   into.suggestions = QuestChainSuggestions(status);
+  std::erase_if(into.suggestions,
+                [&](std::size_t rank) { return chain.steps[rank].home_entry_id != 0; });
   into.view = ro::ui::QuestChainView{.title = chain.title,
                                      .steps = into.steps,
                                      .lines = into.lines,
                                      .line_of_step = into.line_of_step,
                                      .suggestions = into.suggestions,
-                                     .done = done};
+                                     .done = done,
+                                     .total = total};
   return into.view;
 }
 

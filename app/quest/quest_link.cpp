@@ -150,15 +150,31 @@ QuestLinkTarget ResolveQuestLink(const QuestLinkKey& key, const QuestLinkBook& b
     target.name = entry->title;
     return target;
   }
-  if (!entry->chain.has_value()) {
+  // L'ÉTAPE SE CHERCHE SUR L'AFFICHE QUI LA PORTE : celle du lien quand elle y
+  // est en propre, sinon celle qui l'a — une étape empruntée, ou un lien plus
+  // ancien que le partage des parcours entre affiches.
+  const auto own_step = [&](const RecommendedQuest& candidate) -> const QuestChainStep* {
+    if (!candidate.chain.has_value()) {
+      return nullptr;
+    }
+    const std::optional<std::size_t> rank = candidate.chain->RankOf(key.step);
+    if (!rank.has_value() || candidate.chain->steps[*rank].home_entry_id != 0) {
+      return nullptr;
+    }
+    return &candidate.chain->steps[*rank];
+  };
+  const RecommendedQuest* home = entry;
+  const QuestChainStep* step = own_step(*entry);
+  const std::vector<RecommendedQuest>& entries = book.recommended->entries();
+  for (auto other = entries.begin(); step == nullptr && other != entries.end(); ++other) {
+    home = &*other;
+    step = own_step(*other);
+  }
+  if (step == nullptr) {
     return target;
   }
-  const std::optional<std::size_t> rank = entry->chain->RankOf(key.step);
-  if (!rank.has_value()) {
-    return target;
-  }
-  target.entry = entry;
-  target.step = &entry->chain->steps[*rank];
+  target.entry = home;
+  target.step = step;
   target.name = target.step->title;
   return target;
 }
@@ -205,7 +221,7 @@ std::optional<QuestLinkKey> RecommendedStepOfQuest(std::uint32_t quest_id,
       continue;
     }
     for (const QuestChainStep& step : entry.chain->steps) {
-      if (std::ranges::contains(step.quests, quest_id)) {
+      if (step.home_entry_id == 0 && std::ranges::contains(step.quests, quest_id)) {
         return QuestLinkKey{
             .kind = QuestLinkKind::kRecommended, .id = entry.entry_id, .step = step.key};
       }

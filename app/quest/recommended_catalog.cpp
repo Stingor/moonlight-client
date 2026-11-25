@@ -4,8 +4,10 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -122,17 +124,92 @@ QuestChain ReadChain(const YAML::Node& node, std::string_view language,
     }
     chain.lines.push_back(std::move(line));
   }
-  // Une étape qui en demande une inconnue serait fermée pour toujours.
-  for (const QuestChainStep& step : chain.steps) {
-    for (const std::vector<std::string>* keys : {&step.after, &step.after_started}) {
-      for (const std::string& key : *keys) {
-        if (!chain.RankOf(key).has_value()) {
-          throw YAML::BadConversion(node.Mark());
+  return chain;
+}
+
+// L'ÉTAPE QU'UNE AUTRE AFFICHE PORTE EN PROPRE sous cette clé ; nullptr : aucune.
+[[nodiscard]] const QuestChainStep* OwnStepElsewhere(const std::vector<RecommendedQuest>& entries,
+                                                     const std::vector<bool>& dropped,
+                                                     std::size_t asking, std::string_view key,
+                                                     std::uint32_t& home_entry_id) {
+  for (std::size_t other = 0; other < entries.size(); ++other) {
+    if (other == asking || dropped[other] || !entries[other].chain.has_value()) {
+      continue;
+    }
+    for (const QuestChainStep& step : entries[other].chain->steps) {
+      if (step.home_entry_id == 0 && step.key == key) {
+        home_entry_id = entries[other].entry_id;
+        return &step;
+      }
+    }
+  }
+  return nullptr;
+}
+
+// LES ÉTAPES QU'UN PARCOURS ATTEND SUR UNE AUTRE AFFICHE, empruntées à celle-ci.
+// Une affiche est écartée quand une de ses étapes en attend une que nulle
+// affiche ne porte — elle serait fermée pour toujours —, ou porte la clé d'une
+// étape d'une affiche précédente : une marque ou un lien ne saurait laquelle.
+// Rend le nombre d'affiches écartées.
+std::size_t BorrowSteps(std::vector<RecommendedQuest>& entries) {
+  std::vector<bool> dropped(entries.size(), false);
+  for (std::size_t asking = 0; asking < entries.size(); ++asking) {
+    if (!entries[asking].chain.has_value()) {
+      continue;
+    }
+    for (std::size_t before = 0; before < asking && !dropped[asking]; ++before) {
+      if (dropped[before] || !entries[before].chain.has_value()) {
+        continue;
+      }
+      dropped[asking] =
+          std::ranges::any_of(entries[asking].chain->steps, [&](const QuestChainStep& step) {
+            return entries[before].chain->RankOf(step.key).has_value();
+          });
+    }
+  }
+  std::vector<std::vector<QuestChainStep>> borrowed(entries.size());
+  for (std::size_t asking = 0; asking < entries.size(); ++asking) {
+    if (dropped[asking] || !entries[asking].chain.has_value()) {
+      continue;
+    }
+    const QuestChain& chain = *entries[asking].chain;
+    for (const QuestChainStep& step : chain.steps) {
+      for (const std::vector<std::string>* keys : {&step.after, &step.after_started}) {
+        for (const std::string& key : *keys) {
+          if (chain.RankOf(key).has_value() ||
+              std::ranges::contains(borrowed[asking], key, &QuestChainStep::key)) {
+            continue;
+          }
+          std::uint32_t home_entry_id = 0;
+          const QuestChainStep* found =
+              OwnStepElsewhere(entries, dropped, asking, key, home_entry_id);
+          if (found == nullptr) {
+            dropped[asking] = true;
+            break;
+          }
+          QuestChainStep& copy = borrowed[asking].emplace_back(*found);
+          copy.home_entry_id = home_entry_id;
         }
       }
     }
   }
-  return chain;
+  for (std::size_t asking = 0; asking < entries.size(); ++asking) {
+    if (!dropped[asking] && entries[asking].chain.has_value()) {
+      std::ranges::move(borrowed[asking], std::back_inserter(entries[asking].chain->steps));
+    }
+  }
+  std::size_t kept = 0;
+  for (std::size_t rank = 0; rank < entries.size(); ++rank) {
+    if (!dropped[rank]) {
+      if (kept != rank) {
+        entries[kept] = std::move(entries[rank]);
+      }
+      ++kept;
+    }
+  }
+  const std::size_t dropped_count = entries.size() - kept;
+  entries.resize(kept);
+  return dropped_count;
 }
 
 RecommendedQuest ReadEntry(std::uint32_t entry_id, const YAML::Node& node,
@@ -191,6 +268,7 @@ ro::core::Result<RecommendedCatalog> RecommendedCatalog::Parse(std::string_view 
       }
     }
   }
+  catalog.skipped_ += BorrowSteps(catalog.entries_);
   return catalog;
 }
 

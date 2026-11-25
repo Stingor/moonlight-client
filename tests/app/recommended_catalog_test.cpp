@@ -3,6 +3,7 @@
 
 #include "quest/recommended_catalog.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -10,6 +11,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -181,7 +183,48 @@ TEST_CASE("un parcours se lit avec ses étapes et ses lignes", "[recommended_cat
   CHECK(chain.LineOf(1) == std::optional<std::size_t>{0});
 }
 
-TEST_CASE("le parcours du Nouveau Monde livré place chaque étape sur une ligne",
+TEST_CASE("une étape attendue sur une autre affiche s'emprunte à celle-ci",
+          "[recommended_catalog]") {
+  constexpr const char* kShared = R"(version: 1
+language: en
+recommended:
+  1:
+    title: "Premier"
+    chain:
+      steps: { start: { title: Start, quests: [10] } }
+      lines: [ { color: "000000", stops: [start] } ]
+  2:
+    title: "Suite"
+    chain:
+      steps: { next: { title: Next, after: [start] } }
+      lines: [ { color: "000000", stops: [next] } ]
+  3:
+    title: "Clé reprise"
+    chain:
+      steps: { start: { title: Again } }
+      lines: [ { color: "000000", stops: [start] } ]
+)";
+  auto catalog = RecommendedCatalog::Parse(kShared, "fr");
+  REQUIRE(catalog.has_value());
+  // UNE CLÉ DÉJÀ PORTÉE par une affiche précédente écarte la suivante.
+  CHECK(catalog->skipped() == 1);
+  CHECK(catalog->Find(3) == nullptr);
+  const auto* first = catalog->Find(1);
+  REQUIRE(first != nullptr);
+  CHECK(first->chain->steps.size() == 1);
+  const auto* second = catalog->Find(2);
+  REQUIRE(second != nullptr);
+  const moonclient::QuestChain& chain = *second->chain;
+  REQUIRE(chain.steps.size() == 2);
+  CHECK(chain.steps[0].home_entry_id == 0);
+  // L'EMPRUNTÉE vient après, sur aucune ligne, avec son affiche.
+  CHECK(chain.steps[1].key == "start");
+  CHECK(chain.steps[1].home_entry_id == 1);
+  CHECK(chain.steps[1].quests == std::vector<std::uint32_t>{10});
+  CHECK_FALSE(chain.LineOf(1).has_value());
+}
+
+TEST_CASE("les parcours livrés placent chacune de leurs étapes sur une ligne",
           "[recommended_catalog]") {
   const std::filesystem::path path = std::filesystem::path(__FILE__).parent_path() / ".." / ".." /
                                      "dist" / "data" / "yaml_files" / "recommended_quests.yml";
@@ -192,17 +235,30 @@ TEST_CASE("le parcours du Nouveau Monde livré place chaque étape sur une ligne
   for (const char* language : {"fr", "en", "es"}) {
     auto catalog = RecommendedCatalog::Parse(text.str(), language);
     REQUIRE(catalog.has_value());
-    const auto* entry = catalog->Find(113);
-    REQUIRE(entry != nullptr);
-    REQUIRE(entry->chain.has_value());
-    const moonclient::QuestChain& chain = *entry->chain;
-    CHECK_FALSE(chain.title.empty());
-    CHECK(chain.steps.size() == 17);
-    for (std::size_t rank = 0; rank < chain.steps.size(); ++rank) {
-      INFO(chain.steps[rank].key);
-      CHECK(chain.LineOf(rank).has_value());
-      CHECK_FALSE(chain.steps[rank].hint.empty());
-      CHECK(chain.steps[rank].npc.has_value());
+    CHECK(catalog->skipped() == 0);
+    // CHAQUE ÉPISODE PORTE SES ÉTAPES : 13.1 ne déroule plus celles de 13.2,
+    // 13.3 ni 14.3.
+    for (const auto& [entry_id, own_steps] :
+         {std::pair{113U, 7U}, std::pair{132U, 3U}, std::pair{133U, 3U}, std::pair{143U, 4U}}) {
+      INFO(entry_id);
+      const auto* entry = catalog->Find(entry_id);
+      REQUIRE(entry != nullptr);
+      REQUIRE(entry->chain.has_value());
+      CHECK(std::ranges::count(entry->chain->steps, 0U,
+                               &moonclient::QuestChainStep::home_entry_id) == own_steps);
+    }
+    for (const auto& entry : catalog->entries()) {
+      if (!entry.chain.has_value()) {
+        continue;
+      }
+      const moonclient::QuestChain& chain = *entry.chain;
+      CHECK_FALSE(chain.title.empty());
+      for (std::size_t rank = 0; rank < chain.steps.size(); ++rank) {
+        INFO(entry.entry_id << " " << chain.steps[rank].key);
+        CHECK(chain.LineOf(rank).has_value() == (chain.steps[rank].home_entry_id == 0));
+        CHECK_FALSE(chain.steps[rank].hint.empty());
+        CHECK(chain.steps[rank].npc.has_value());
+      }
     }
   }
 }

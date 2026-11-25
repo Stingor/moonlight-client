@@ -221,11 +221,13 @@ class QuestStage {
   // LE PARCOURS DE L'AFFICHE CHOISIE, composé pour ce personnage ; nullptr si
   // elle n'en a pas.
   [[nodiscard]] const ro::ui::QuestChainView* ComposeChainOf(std::uint32_t entry_id);
-  // CE QUE L'ON SAIT DU PERSONNAGE pour le parcours de cette affiche : les
-  // faits pointent dans `active` et `finished`, remplis ici.
-  [[nodiscard]] QuestChainFacts ChainFacts(std::uint32_t entry_id,
-                                           std::vector<std::uint32_t>& active,
-                                           std::vector<std::uint32_t>& finished) const;
+  // CE QUE L'ON SAIT DU PERSONNAGE pour un parcours : les faits pointent dans
+  // `active`, `finished` et `marks`, remplis ici. Les marques sont celles de
+  // toutes les affiches : une clé d'étape n'en désigne qu'une dans le fichier,
+  // et un parcours emprunte les étapes d'autres affiches.
+  [[nodiscard]] QuestChainFacts ChainFacts(std::vector<std::uint32_t>& active,
+                                           std::vector<std::uint32_t>& finished,
+                                           std::vector<std::string>& marks) const;
   // OÙ CE JOUEUR EN EST de ce qu'un lien désigne, en une ligne déjà traduite.
   [[nodiscard]] std::string ReaderStanding(const QuestLinkTarget& target) const;
   // L'AVANCÉE DES PARCOURS se redemande au serveur quand un parcours se montre,
@@ -322,6 +324,7 @@ class QuestStage {
   QuestChainBuffers chain_;
   std::vector<std::uint32_t> chain_active_;
   std::vector<std::uint32_t> chain_finished_;
+  std::vector<std::string> chain_marks_;
   ro::ui::QuestRowView selected_row_;
   ro::ui::QuestWindowView view_;
   std::deque<std::string> tracker_texts_;
