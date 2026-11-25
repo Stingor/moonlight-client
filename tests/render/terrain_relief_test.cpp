@@ -8,6 +8,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/formats/gat.h"
 #include "ro/formats/gnd.h"
 #include "ro/render/lightmap_atlas.h"
 #include "ro/render/terrain_mesh.h"
@@ -226,6 +227,34 @@ TEST_CASE("Sol arrondi : un acteur suit le sol dessiné, sauf au-dessus du terra
   // Elle passe vingt unités au-dessus, sur un pont : l'acteur garde le pont.
   const float bridge = flat + 20.0F;
   CHECK(ro::render::RoundedStandingHeight(gnd, bridge, world[0], world[1]) == bridge);
+}
+
+TEST_CASE("Grille de marche : une cellule enterrée sous le sol dessiné remonte dessus",
+          "[render][relief]") {
+  // Un sol plat à zéro, dont le cube (1, 1) est troué. Dans la grille, deux
+  // cellules à 42 sous le sol — l'une sous un carreau, l'autre sous le trou —,
+  // et une à 20 au-dessus, comme un pont.
+  const GndMap gnd = BuildRelief(
+      2, 2, [](std::int32_t, std::int32_t) { return 0.0F; },
+      [](std::int32_t, std::int32_t) { return 0.0F; }, false,
+      [](std::int32_t x, std::int32_t y) { return x == 1 && y == 1; });
+  constexpr std::int32_t kSide = 4;
+  constexpr float kBuried = 42.0F;
+  constexpr float kBridge = -20.0F;
+  std::vector<ro::formats::GatCell> cells(kSide * kSide);
+  const auto at = [](std::int32_t x, std::int32_t y) {
+    return static_cast<std::size_t>(y * kSide + x);
+  };
+  cells[at(1, 0)].corner_height = {kBuried, kBuried, kBuried, kBuried};
+  cells[at(3, 3)].corner_height = {kBuried, kBuried, kBuried, kBuried};
+  cells[at(0, 1)].corner_height = {kBridge, kBridge, kBridge, kBridge};
+  auto gat = ro::formats::GatMap::Assemble(kSide, kSide, std::move(cells));
+  REQUIRE(gat.has_value());
+
+  CHECK(ro::render::SeatBuriedWalkCells(gnd, {}, *gat) == 1);
+  CHECK(gat->at(1, 0).corner_height == std::array<float, 4>{0.0F, 0.0F, 0.0F, 0.0F});
+  CHECK(gat->at(3, 3).corner_height[0] == kBuried);
+  CHECK(gat->at(0, 1).corner_height[0] == kBridge);
 }
 
 TEST_CASE("Sol arrondi : le maillage découpe chaque cube en grille", "[render][relief]") {

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -15,6 +16,7 @@
 #include "ro/render/map_fog.h"
 #include "ro/render/map_sky.h"
 #include "ro/render/terrain_mesh.h"
+#include "ro/render/terrain_relief.h"
 #include "ro/sim/world.h"
 #include "ro/vfs/encoding.h"
 
@@ -127,6 +129,14 @@ ro::core::Result<MapStage> LoadMapStage(ro::vfs::Vfs& vfs, std::string_view map_
       }
       ro::mapedit::LiftWalkHeights(stage.scene.ground_edits, stage.scene.gnd.width(),
                                    stage.scene.gnd.height(), *gat);
+      if (const std::size_t seated =
+              ro::render::SeatBuriedWalkCells(stage.scene.gnd, stage.scene.invisible_tiles, *gat);
+          seated > 0) {
+        ro::core::LogInfo(
+            "grille de marche de {} : {} cellule(s) sous le sol dessiné, reposée(s) "
+            "dessus",
+            map_name, seated);
+      }
       stage.ground_light = ro::render::BuildGroundLight(stage.scene.gnd, *gat);
       stage.ground_laid_light = ro::render::BuildGroundLight(
           stage.scene.gnd, *gat, ro::render::GroundLightTerms::kLaidLightOnly);
@@ -236,6 +246,8 @@ bool ReshapeStageGround(MapStage& stage, std::span<const ro::mapedit::GroundEdit
     }
     ro::mapedit::LiftWalkHeights(stage.scene.ground_edits, stage.scene.gnd.width(),
                                  stage.scene.gnd.height(), gat);
+    static_cast<void>(
+        ro::render::SeatBuriedWalkCells(stage.scene.gnd, stage.scene.invisible_tiles, gat));
   }
   stage.ground_mesh_stale = true;
   return true;

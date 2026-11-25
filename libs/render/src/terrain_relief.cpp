@@ -1,7 +1,9 @@
 #include "ro/render/terrain_relief.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <optional>
 #include <span>
 
@@ -247,6 +249,38 @@ float RoundedStandingHeight(const formats::GndMap& gnd, float walkable_height, f
     return walkable_height;
   }
   return walkable_height + (RoundedGroundHeightAt(gnd, world_x, world_z, invisible_tiles) - flat);
+}
+
+std::size_t SeatBuriedWalkCells(const formats::GndMap& gnd,
+                                std::span<const std::uint8_t> invisible_tiles,
+                                formats::GatMap& gat) {
+  constexpr std::int32_t kCellsPerCube = 2;
+  std::size_t seated = 0;
+  for (std::int32_t cell_y = 0; cell_y < gat.height(); ++cell_y) {
+    for (std::int32_t cell_x = 0; cell_x < gat.width(); ++cell_x) {
+      const std::int32_t cube_x = cell_x / kCellsPerCube;
+      const std::int32_t cube_y = cell_y / kCellsPerCube;
+      if (!IsInside(gnd, cube_x, cube_y) || !HasDrawnTop(gnd, cube_x, cube_y, invisible_tiles)) {
+        continue;
+      }
+      const auto centre_x = static_cast<float>(cell_x);
+      const auto centre_y = static_cast<float>(cell_y);
+      // Dans le repère du monde, qui monte : enterrée, la grille est plus BAS.
+      const float ground = CellPositionAt(gnd, centre_x, centre_y)[1];
+      const float sink = ground - WalkableHeightAt(gat, centre_x, centre_y);
+      if (sink <= kWalkOnTerrainTolerance) {
+        continue;
+      }
+      // Le fichier compte vers le bas : monter de `sink`, c'est le retrancher.
+      std::array<float, 4> heights = gat.at(cell_x, cell_y).corner_height;
+      for (float& height : heights) {
+        height -= sink;
+      }
+      gat.SetCornerHeights(cell_x, cell_y, heights);
+      ++seated;
+    }
+  }
+  return seated;
 }
 
 }  // namespace ro::render

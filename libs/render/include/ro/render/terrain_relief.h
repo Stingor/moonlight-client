@@ -1,9 +1,11 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 
+#include "ro/formats/gat.h"
 #include "ro/formats/gnd.h"
 
 namespace ro::render {
@@ -86,5 +88,19 @@ inline constexpr float kWalkOnTerrainTolerance = 0.5F;
 [[nodiscard]] float RoundedStandingHeight(const formats::GndMap& gnd, float walkable_height,
                                           float world_x, float world_z,
                                           std::span<const std::uint8_t> invisible_tiles = {});
+
+// LES CELLULES DE LA GRILLE ENTERRÉES SOUS LE SOL DESSINÉ, reposées dessus : une
+// cellule dont le centre passe plus de `kWalkOnTerrainTolerance` sous le dessus
+// visible de son cube monte d'un bloc jusqu'à lui, ses quatre coins ensemble.
+// Un acteur posé dessous serait caché par le carreau, et la caméra qui le suit
+// passerait sous le plancher : sur 1@adv, dix cellules marchables sont à 42
+// unités sous le carrelage d'une pièce. Une grille AU-DESSUS du sol — un pont,
+// une plateforme — ne bouge pas, ni une cellule sous un trou de la carte.
+//
+// 🔴 LES TYPES NE BOUGENT JAMAIS : la marchabilité reste celle du serveur, qui
+// ne lit pas les hauteurs. Rend le nombre de cellules reposées.
+std::size_t SeatBuriedWalkCells(const formats::GndMap& gnd,
+                                std::span<const std::uint8_t> invisible_tiles,
+                                formats::GatMap& gat);
 
 }  // namespace ro::render
