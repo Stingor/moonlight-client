@@ -25,6 +25,10 @@ constexpr std::string_view kStoreSearchPath = "basic_interface\\search_store.bmp
 constexpr std::string_view kQuestIconPrefix = "basic_interface\\quest_";
 // L'icône de la grande carte : la sorte de quête (l'effet), puis la couleur.
 constexpr std::string_view kQuestKindPrefix = "minimap\\Quest_";
+// Une marque SANS COULEUR prend l'icône de sa sorte dans cette couleur-ci : les
+// skins n'en dessinent aucune pour la couleur nulle, et c'est celle-là qui porte
+// le « ! » rouge d'une quête à prendre.
+constexpr std::uint16_t kQuestKindColorOfUncolored = 1;
 constexpr std::array<std::string_view, ro::ui::kMinimapQuestArrowCount> kQuestArrows = {
     "basic_interface\\quest_arrow1.bmp", "basic_interface\\quest_arrow2.bmp",
     "basic_interface\\quest_arrow3.bmp", "basic_interface\\quest_arrow4.bmp"};
@@ -154,18 +158,22 @@ const ro::ui::MinimapView& MinimapComposer::Compose(const MinimapSources& from) 
 void MinimapComposer::ComposeQuests(const MinimapSources& from) {
   quests_.clear();
   if (from.image_at) {
-    // Une marque sans couleur ne se montre qu'au-dessus du PNJ, et une marque
-    // retirée n'a plus de case.
+    // Une marque retirée n'a plus de case. Une marque SANS COULEUR se montre
+    // aussi : toute carte a ici sa vue de dessus, donc une marque ne flotte
+    // jamais au milieu de rien, et le joueur cherche sur la minimap le PNJ qui
+    // offre une quête.
     for (const auto& entry : from.world->quest_markers().all()) {
       const ro::sim::QuestMarker& marker = entry.second;
-      if (marker.color == ro::sim::kQuestMarkerNoColor || !marker.placed()) continue;
+      if (!marker.placed()) continue;
       std::string path(kQuestIconPrefix);
       path += std::to_string(marker.color);
       path += kBitmapExtension;
+      const std::uint16_t kind_color =
+          marker.color == ro::sim::kQuestMarkerNoColor ? kQuestKindColorOfUncolored : marker.color;
       std::string kind(kQuestKindPrefix);
       kind += std::to_string(marker.effect);
       kind += '_';
-      kind += std::to_string(marker.color);
+      kind += std::to_string(kind_color);
       kind += kBitmapExtension;
       quests_.push_back({.cell = {marker.cell_x, marker.cell_y},
                          .image = from.image_at(path),

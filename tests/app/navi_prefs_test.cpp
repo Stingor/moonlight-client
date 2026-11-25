@@ -184,7 +184,8 @@ TEST_CASE("Minimap : une marque de quête prend l'icône de sa COULEUR, pas de s
                              {.cell_x = 154, .cell_y = 101, .effect = 0, .color = kYellow});
   world.quest_markers().Tell(kPurpleNpc,
                              {.cell_x = 40, .cell_y = 60, .effect = 7, .color = kPurple});
-  // Sans couleur : au-dessus du PNJ seulement. Retirée : nulle part.
+  // Sans couleur : sur la carte aussi, avec l'icône de sa sorte en couleur un.
+  // Retirée : nulle part.
   world.quest_markers().Tell(kUncolouredNpc, {.cell_x = 80, .cell_y = 80, .effect = 2, .color = 0});
   world.quest_markers().Tell(
       kRemovedNpc,
@@ -206,15 +207,18 @@ TEST_CASE("Minimap : une marque de quête prend l'icône de sa COULEUR, pas de s
   const auto path_of = [&asked](const ro::ui::SkinImage& image) {
     return asked.at(static_cast<std::size_t>(image.id) - 1);
   };
-  REQUIRE(view.quests.size() == 2);
-  // Rangées par PNJ : le jaune, puis le violet.
+  REQUIRE(view.quests.size() == 3);
+  // Rangées par PNJ : le jaune, le violet, puis celui sans couleur.
   CHECK(view.quests[0].cell.x == 154);
   CHECK(view.quests[0].cell.y == 101);
   CHECK(path_of(view.quests[0].image) == "basic_interface\\quest_1.bmp");
   CHECK(path_of(view.quests[1].image) == "basic_interface\\quest_3.bmp");
+  CHECK(view.quests[2].cell.x == 80);
+  CHECK(path_of(view.quests[2].image) == "basic_interface\\quest_0.bmp");
   // Et l'icône de la grande carte : la sorte de quête, puis la couleur.
   CHECK(path_of(view.quests[0].kind_image) == "minimap\\Quest_0_1.bmp");
   CHECK(path_of(view.quests[1].kind_image) == "minimap\\Quest_7_3.bmp");
+  CHECK(path_of(view.quests[2].kind_image) == "minimap\\Quest_2_1.bmp");
   // Les quatre flèches du collage au bord : gauche, droite, haut, bas.
   CHECK(path_of(view.quest_arrows[0]) == "basic_interface\\quest_arrow1.bmp");
   CHECK(path_of(view.quest_arrows[1]) == "basic_interface\\quest_arrow2.bmp");

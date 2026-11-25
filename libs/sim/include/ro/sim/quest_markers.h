@@ -7,7 +7,7 @@ namespace ro::sim {
 
 // L'effet qui RETIRE la marque d'un PNJ (`QTYPE_NONE` du serveur).
 inline constexpr std::uint16_t kQuestMarkerRemovedEffect = 9999;
-// La couleur d'une marque que la minimap ne montre pas.
+// La couleur nulle : le serveur n'en choisit aucune pour cette marque.
 inline constexpr std::uint16_t kQuestMarkerNoColor = 0;
 // La case d'une marque retirée : hors de toute carte.
 inline constexpr std::int16_t kQuestMarkerNoCell = -1;
