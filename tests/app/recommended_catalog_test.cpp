@@ -239,7 +239,9 @@ TEST_CASE("les parcours livrés placent chacune de leurs étapes sur une ligne",
     // CHAQUE ÉPISODE PORTE SES ÉTAPES : 13.1 ne déroule plus celles de 13.2,
     // 13.3 ni 14.3.
     for (const auto& [entry_id, own_steps] :
-         {std::pair{113U, 7U}, std::pair{132U, 3U}, std::pair{133U, 3U}, std::pair{143U, 4U}}) {
+         {std::pair{113U, 7U}, std::pair{132U, 3U}, std::pair{133U, 3U}, std::pair{141U, 5U},
+          std::pair{142U, 7U}, std::pair{143U, 4U}, std::pair{99U, 11U}, std::pair{98U, 7U},
+          std::pair{97U, 8U}, std::pair{96U, 8U}, std::pair{86U, 9U}, std::pair{80U, 8U}}) {
       INFO(entry_id);
       const auto* entry = catalog->Find(entry_id);
       REQUIRE(entry != nullptr);

@@ -409,6 +409,103 @@ recommended:
       es: |-
         ^3275f0Requisitos^000000
         Nivel base 100 o superior
+    chain:
+      title:
+        fr: Le parcours de Bifrost
+        en: The Bifrost journey
+        es: El recorrido de Bifrost
+      steps:
+        theore:
+          title: Theore's Request # À VÉRIFIER : arc absent de la liste iRO, nom tiré de l'en-tête du script
+          episode: "14.1"
+          hint:
+            fr: Le chercheur Theore désespère de son rapport ; enquêtez pour lui de Splendide jusqu'à Mora.
+            en: Researcher Theore despairs over his report; investigate for him from Splendide all the way to Mora.
+            es: El investigador Theore se desespera con su informe; investiga por él desde Splendide hasta Mora.
+          npc: { sprite: "982", map: mid_camp, x: 148, y: 222 }
+          quests: [11182, 11183, 11184, 11185, 11186, 11187, 11188, 11189, 11190, 11191, 11192,
+                   11193, 11194, 11195, 11196, 11197, 11198, 11199, 11200, 11201, 11202, 11203,
+                   11204, 11205, 11206, 11207, 11208]
+          finished_by: [11208]
+          variable: ep14_1_bs
+          done_at: 19
+          base_level: 100
+          # Le camp de l'expédition ne s'atteint qu'une fois la faille franchie.
+          after: [onward]
+        mistwood:
+          title: Wandering Guardian
+          episode: "14.1"
+          hint:
+            fr: |-
+              Traversez en groupe la Forêt brumeuse qui mène à Mora, et retrouvez Loki.
+              Le gardien errant qui s'y cache attend votre aide.
+            en: |-
+              Cross the Hazy Forest that leads to Mora with a party, and find Loki.
+              The wandering guardian hiding there awaits your help.
+            es: |-
+              Cruza en grupo el Bosque brumoso que lleva a Mora y encuentra a Loki.
+              El guardián errante que se oculta allí espera tu ayuda.
+          npc: { sprite: "447", map: bif_fild01, x: 158, y: 340 }
+          quests: [7212, 7213]
+          finished_by: [7213]
+          variable: ep14_1_mistwoods
+          done_at: 10
+          base_level: 98
+        research_tools:
+          title: Find the Research Tools
+          episode: "14.1"
+          hint:
+            fr: Un chercheur Raffle de Mora a perdu ses outils de recherche ; une ombre noire rôde au village.
+            en: A Raffle researcher in Mora has lost his research tools; a black shadow prowls the village.
+            es: Un investigador Raffle de Mora ha perdido sus herramientas de investigación; una sombra negra merodea por el pueblo.
+          npc: { sprite: "522", map: mora, x: 31, y: 138 }
+          quests: [5016, 5017, 5018, 5019, 5020, 5021, 5022, 5023, 5024, 5025, 5026, 5027, 5028]
+          finished_by: [5028]
+          variable: ep14_1_muk
+          done_at: 15
+          base_level: 100
+        lope:
+          title: Helping Lope and Euridi
+          episode: "14.1"
+          hint:
+            fr: Euridi attend son fiancé Lope, disparu dans la Forêt brumeuse.
+            en: Euridi is waiting for her fiancé Lope, who vanished in the Hazy Forest.
+            es: Euridi espera a su prometido Lope, desaparecido en el Bosque brumoso.
+          npc: { sprite: "521", map: mora, x: 117, y: 66 }
+          quests: [1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117]
+          finished_by: [1117]
+          variable: ep14_1_rope
+          done_at: 11
+          base_level: 100
+        knights:
+          title: Knights of the Neighborhood
+          episode: "14.1"
+          hint:
+            fr: L'Ordre des chevaliers du voisinage veut vous former, puis vous envoie chercher les indices de Lope.
+            en: The Order of the Neighborhood Knights wants to train you, then sends you after Lope's clues.
+            es: La Orden de los caballeros del vecindario quiere entrenarte y luego te envía a buscar las pistas de Lope.
+          npc: { sprite: "522", map: mora, x: 114, y: 163 }
+          quests: [1118]
+          finished_by: [1118]
+          # La même variable que l'histoire de Lope et Euridi, qui s'achève à 11 :
+          # les chevaliers la poursuivent de 12 à 13.
+          variable: ep14_1_rope
+          started_at: 12
+          done_at: 13
+          after: [lope]
+      lines:
+      - key: theore_report
+        title: { fr: Ligne du rapport de Theore, en: Theore's report line, es: Línea del informe de Theore }
+        color: "1D9E75"
+        stops: [theore]
+      - key: hazy_forest
+        title: { fr: Ligne de la Forêt brumeuse, en: Hazy Forest line, es: Línea del Bosque brumoso }
+        color: "7F77DD"
+        stops: [mistwood, research_tools]
+      - key: euridi
+        title: { fr: Ligne de Lope et Euridi, en: Lope and Euridi line, es: Línea de Lope y Euridi }
+        color: "D4537E"
+        stops: [lope, knights]
   142:
     title:
       fr: "Épisode 14.2 : Eclage"
@@ -443,6 +540,144 @@ recommended:
       es: |-
         ^3275f0Requisitos^000000
         Haber cruzado Bifrost
+    chain:
+      title:
+        fr: Le parcours d'Eclage
+        en: The Eclage journey
+        es: El recorrido de Eclage
+      steps:
+        ecl_entrance:
+          title: Eclage Entrance Quest
+          episode: "14.2"
+          hint:
+            fr: Remplissez les formulaires d'admission du garde de l'entrée pour entrer dans Eclage.
+            en: Fill out the entrance guard's admission forms to enter Eclage.
+            es: Rellena los formularios de admisión del guardia de la entrada para entrar en Eclage.
+          npc: { sprite: 4_M_FAIRYSOLDIER, map: ecl_fild01, x: 94, y: 322 }
+          quests: [11310, 11311]
+          finished_by: [11311]
+          variable: ep14_2_oliver
+          done_at: 3
+        wolf_hood:
+          title: Oliver Wolf Hood Quest
+          episode: "14.2"
+          hint:
+            fr: Le pont d'Eclage est cassé ; aidez le charpentier fée à le réparer.
+            en: The Eclage bridge is broken; help the fairy carpenter repair it.
+            es: El puente de Eclage está roto; ayuda al carpintero hada a repararlo.
+          npc: { sprite: 4_M_FAIRYKID2, map: eclage, x: 102, y: 32 }
+          quests: [11312, 11313, 11314, 11315, 11316, 11317, 11318, 11319, 11320, 11321, 11322,
+                   11323, 11324, 11325, 11326, 11327, 11328, 11329, 11330, 11331, 11332, 11333,
+                   11334, 11335, 11336, 11337]
+          finished_by: [11337]
+          # La même variable que l'entrée d'Eclage, qui s'achève à 3 : l'histoire
+          # d'Oliver la poursuit de 4 à 30.
+          variable: ep14_2_oliver
+          started_at: 4
+          done_at: 30
+          base_level: 120
+          after: [ecl_entrance]
+        pranks:
+          title: Troublesome Fairies
+          episode: "14.2"
+          hint:
+            fr: Trois jeunes fées d'Eclage se jouent des tours ; démêlez leur complot.
+            en: Three young fairies of Eclage are playing tricks on each other; untangle their conspiracy.
+            es: Tres jóvenes hadas de Eclage se gastan bromas; desenreda su conspiración.
+          npc: { sprite: 4_F_FAIRYKID6, map: ecl_in02, x: 160, y: 36 }
+          quests: [4254, 4255, 4256, 4257, 4258, 4259, 4260, 4261, 4262, 4263, 4264, 4265]
+          finished_by: [4265]
+          base_level: 120
+          # Eclage ne s'ouvre qu'une fois les formulaires de l'entrée remplis.
+          after: [ecl_entrance]
+        big_beautiful:
+          title: Wanted to be Big and Beautiful
+          episode: "14.2"
+          hint:
+            fr: Wuhari rêve de devenir grand et beau ; aidez-le à trouver comment.
+            en: Wuhari dreams of becoming big and beautiful; help him find out how.
+            es: Wuhari sueña con hacerse grande y hermoso; ayúdale a descubrir cómo.
+          npc: { sprite: 4_M_FAIRYKID6, map: eclage, x: 282, y: 255 }
+          quests: [14118, 14119, 14120, 14121, 14122, 14123, 14125, 14126, 14127, 14128, 14131,
+                   14133, 14134, 14135, 14136, 14137, 14138, 14139, 14140, 14141]
+          variable: ep14_2_big
+          done_at: 26
+          base_level: 120
+          after: [ecl_entrance]
+        light_dark:
+          title: Light & Darkness
+          episode: "14.2"
+          hint:
+            fr: |-
+              Un prisonnier attend au fond de la prison d'Eclage.
+              Le garde n'en ouvre la porte qu'à qui travaille pour le roi.
+            en: |-
+              A prisoner waits deep in the Eclage prison.
+              The guard only opens its door to those who work for the king.
+            es: |-
+              Un prisionero espera en lo más hondo de la prisión de Eclage.
+              El guardia solo abre la puerta a quien trabaja para el rey.
+          npc: { sprite: 4_M_FAIRYSOLDIER2, map: ecl_in02, x: 98, y: 32 }
+          quests: [12280, 12281, 12282, 12283, 12284, 12285, 12286, 12287, 12288, 12289, 12290,
+                   12291, 12292, 12293, 12294, 12295, 12296, 12297, 12298, 12299, 12300, 12301]
+          # La prison s'ouvre à ep14_2_mylord 7, la demande du maire Kardui, au
+          # milieu d'Encounter in a Strange Land.
+          variable: ep14_2_etran
+          done_at: 44
+          after_started: [strange_land]
+        strange_land:
+          title: Encounter in a Strange Land
+          episode: "14.2"
+          hint:
+            fr: Trois voyageurs venus de Midgard bavardent à l'auberge d'Eclage ; joignez-vous à eux, jusqu'au maire Kardui.
+            en: Three travellers from Midgard are chatting at the Eclage inn; join them, all the way to Mayor Kardui.
+            es: Tres viajeros llegados de Midgard charlan en la posada de Eclage; únete a ellos, hasta el alcalde Kardui.
+          npc: { sprite: 4_F_DOGTRAVELER, map: ecl_in01, x: 32, y: 52 }
+          quests: [7411, 7412, 7413, 7414, 7415, 7416, 7417, 7418, 7419, 7420, 7421, 7422, 7423,
+                   7424, 7425, 7426, 7427]
+          finished_by: [7427]
+          variable: ep14_2_mylord
+          done_at: 13
+          base_level: 99
+          after: [ecl_entrance]
+        chief_of_staff:
+          title: The Last of the Chief of Staff # À VÉRIFIER : suite sans nom iRO, titre de sa dernière quête
+          episode: "14.2"
+          hint:
+            fr: |-
+              Le maire Kardui vous confie l'enquête sur Avant, le savant en magie, et l'Orbe.
+              Elle passe par l'intérieur d'Eclage et finit sur la trace de la cheffe d'état-major.
+            en: |-
+              Mayor Kardui entrusts you with the inquiry into Avant, the scholar of magics, and the Orb.
+              It goes through the Eclage Interior and ends on the trail of the chief of staff.
+            es: |-
+              El alcalde Kardui te confía la investigación sobre Avant, el erudito en magia, y el Orbe.
+              Pasa por el interior de Eclage y termina tras la pista de la jefa de estado mayor.
+          npc: { sprite: 4_M_FARIYKING, map: ecl_in03, x: 41, y: 90 }
+          quests: [7434, 7435, 7436, 7437, 7438, 7439, 7440, 7441, 7442, 7443, 7444, 7445, 7446,
+                   7447, 7448, 7449, 7450, 7451, 7452, 7453]
+          finished_by: [7453]
+          # La même variable qu'Encounter in a Strange Land, qui s'achève à 13 :
+          # la suite la reprend à 14 et finit à 33 ; le Bassin de flammes de
+          # l'épisode 14.3 la passe ensuite à 34.
+          variable: ep14_2_mylord
+          started_at: 14
+          done_at: 33
+          base_level: 120
+          after: [strange_land]
+      lines:
+      - key: eclage_gate
+        title: { fr: Ligne de l'entrée, en: Entrance line, es: Línea de la entrada }
+        color: "888780"
+        stops: [ecl_entrance, wolf_hood]
+      - key: pranksters
+        title: { fr: Ligne des fées farceuses, en: Prankster fairies line, es: Línea de las hadas traviesas }
+        color: "D4537E"
+        stops: [pranks, big_beautiful, light_dark]
+      - key: kardui
+        title: { fr: Ligne du maire Kardui, en: Mayor Kardui line, es: Línea del alcalde Kardui }
+        color: "7F77DD"
+        stops: [strange_land, chief_of_staff]
   143:
     title:
       fr: "Épisode 14.3 : La bataille décisive"
@@ -581,6 +816,175 @@ recommended:
         ^3275f0Requisitos^000000
         Nivel base 140 o superior
         Tener la insignia del Grupo Eden
+    chain:
+      title:
+        fr: Le parcours de Phantasmagorika
+        en: The Phantasmagorika journey
+        es: El recorrido de Phantasmagorika
+      steps:
+        eden_recruit:
+          title: To Phantasmagorika!
+          episode: "15.1"
+          hint:
+            fr: |-
+              La commandante du groupe Eden veut vous parler des fouilles de Phantasmagorika.
+              Portez l'insigne du groupe Eden.
+            en: |-
+              The Eden Group commander wants to talk to you about the Phantasmagorika excavation.
+              Carry the Eden Group Mark.
+            es: |-
+              La comandante del Grupo Eden quiere hablarte de las excavaciones de Phantasmagorika.
+              Lleva la insignia del Grupo Eden.
+          npc: { sprite: 4_F_EDEN_OFFICER, map: moc_para01, x: 38, y: 175 }
+          quests: [7607, 7608]
+          finished_by: [7608]
+          variable: ep15_1_atnad
+          done_at: 4
+          base_level: 140
+        atnad_team:
+          title: To Phantasmagorika!
+          episode: "15.1"
+          hint:
+            fr: Inscrivez-vous à Verus sous le nom de l'équipe Atnad, puis secondez le docteur Ian Atnad jusqu'à sa dernière exploration.
+            en: Register in Verus under the Atnad team's name, then assist Dr. Ian Atnad up to his last exploration.
+            es: Inscríbete en Verus con el nombre del equipo Atnad y ayuda al doctor Ian Atnad hasta su última exploración.
+          npc: { sprite: 4_F_HUWOMAN, map: verus04, x: 182, y: 168 }
+          quests: [7609, 7610, 7619, 7620, 7621, 7622, 7623, 7624, 7625, 7626, 7627]
+          variable: ep15_1_atnad
+          started_at: 5
+          done_at: 19
+          after: [eden_recruit]
+        memory_player:
+          title: To Phantasmagorika!
+          episode: "15.2"
+          hint:
+            fr: Explorez les installations de recherche, rapportez la pièce mystérieuse et faites parler les Memory Records au tourne-disque de la commandante Arquien.
+            en: Explore the research facilities, bring back the mysterious piece and make the Memory Records speak on Commander Arquien's record player.
+            es: Explora las instalaciones de investigación, trae la pieza misteriosa y haz hablar a los Memory Records en el tocadiscos de la comandante Arquien.
+          npc: { sprite: 4_M_IAN, map: verus04, x: 144, y: 193 }
+          quests: [7642, 7643, 7644, 7645, 7646, 7647, 7648, 7649]
+          variable: ep15_1_atnad
+          started_at: 20
+          done_at: 30
+          after: [atnad_team]
+        research_records:
+          title: Collect Memory Records of Research Facilities
+          episode: "15.2"
+          hint:
+            fr: Chaque jour, cinq Memory Records des installations de recherche pour le tourne-disque de la commandante Arquien.
+            en: Every day, five research facility Memory Records for Commander Arquien's record player.
+            es: Cada día, cinco Memory Records de las instalaciones de investigación para el tocadiscos de la comandante Arquien.
+          npc: { sprite: 4_F_EDEN_MASTER, map: verus04, x: 172, y: 149 }
+          quests: [7650, 7654]
+          # Quotidienne : chaque écoute fait monter ep15_2_permit d'un cran,
+          # de 1 jusqu'à 5. L'histoire ne reprend qu'à 5.
+          variable: ep15_2_permit
+          started_at: 2
+          done_at: 5
+          after: [memory_player]
+        lab_records:
+          title: Collect Memory Records of Laboratories
+          episode: "15.2"
+          hint:
+            fr: Puis cinq Memory Records des laboratoires, à faire écouter un jour où les installations de recherche ont tout dit.
+            en: Then five laboratory Memory Records, played on a day after the research facilities have told everything.
+            es: Luego cinco Memory Records de los laboratorios, para escucharlos cuando las instalaciones de investigación lo hayan contado todo.
+          npc: { sprite: 4_F_EDEN_MASTER, map: verus04, x: 172, y: 149 }
+          quests: [7652, 7655]
+          # Quotidienne : seule l'écoute faite à ep15_2_permit 5 le pose à 6 ;
+          # avant, l'étape ne se voit qu'à ses quêtes au journal.
+          variable: ep15_2_permit
+          started_at: 6
+          done_at: 6
+          after: [research_records]
+        rekenber_hq:
+          title: To Phantasmagorika!
+          episode: "15.2"
+          hint:
+            fr: "Un visiteur attend à la tente des fouilles : le président de Rekenber vous convoque à son quartier général de Lighthalzen."
+            en: "A visitor is waiting at the excavation tent: the Rekenber chairman summons you to his headquarters in Lighthalzen."
+            es: "Un visitante espera en la tienda de la excavación: el presidente de Rekenber te convoca a su cuartel general de Lighthalzen."
+          npc: { sprite: 4_M_IAN, map: verus04, x: 144, y: 193 }
+          variable: ep15_1_atnad
+          started_at: 31
+          done_at: 34
+          after: [lab_records]
+        central_lab:
+          title: Central Laboratory
+          episode: "15.2"
+          hint:
+            fr: Un explorateur de la civilisation ouvre, pour votre groupe, une faille du temps vers le laboratoire central.
+            en: A civilization explorer opens a crack in time to the Central Laboratory for your party.
+            es: Un explorador de la civilización abre para tu grupo una grieta en el tiempo hacia el laboratorio central.
+          npc: { sprite: 4_LGTSCIENCE, map: verus01, x: 149, y: 155 }
+          quests: [12346, 12347]
+          finished_by: [12346]
+          after: [atnad_team]
+        phantasmagorika_road:
+          title: To Phantasmagorika!
+          episode: "15.1"
+          hint:
+            fr: La guide Elisha, près de Juno, ne sait pas comment s'inscrire ; Leitner, à Lighthalzen, le saura peut-être.
+            en: Guide Elisha, near Juno, doesn't know how to register; Leitner, in Lighthalzen, might.
+            es: La guía Elisha, cerca de Juno, no sabe cómo inscribirse; Leitner, en Lighthalzen, quizá lo sepa.
+          npc: { sprite: 4_F_ZONDAGIRL, map: yuno_fild07, x: 216, y: 157 }
+          quests: [11363, 11364, 11365, 11366]
+          finished_by: [11366]
+          variable: ep15_1_elb
+          done_at: 5
+          after: [eden_recruit]
+        traces:
+          title: Looking for the Traces
+          episode: "15.1"
+          hint:
+            fr: Alph, Du, Maggi, Mark et Tamarin cherchent dans Verus les traces de ceux qui y vivaient.
+            en: Alph, Du, Maggi, Mark and Tamarin search Verus for traces of those who lived there.
+            es: Alph, Du, Maggi, Mark y Tamarin buscan en Verus las huellas de quienes vivían allí.
+          npc: { sprite: 4_M_BLACKMAN, map: verus04, x: 117, y: 219 }
+          quests: [11367, 11368, 11369, 11370, 11371, 11372, 11373, 11374, 11375]
+          finished_by: [11375]
+          variable: ep15_1_elb
+          started_at: 6
+          done_at: 15
+          after: [phantasmagorika_road]
+        vestige:
+          title: Vestige
+          episode: "15.2"
+          hint:
+            fr: Du a trouvé l'entrée d'un bunker sous Verus ; suivez la bande jusqu'à la porte de la dernière salle.
+            en: Du has found the entrance to a bunker beneath Verus; follow the gang to the door of the last room.
+            es: Du ha encontrado la entrada de un búnker bajo Verus; sigue a la pandilla hasta la puerta de la última sala.
+          npc: { sprite: 4_M_REDMAN, map: verus01, x: 221, y: 65 }
+          quests: [11381, 11382, 11383, 11384, 11385, 11386, 11387, 11388, 11389]
+          finished_by: [11389]
+          variable: ep15_2_bslast
+          done_at: 9
+          after: [atnad_team, traces]
+        last_room:
+          title: The Last Room
+          episode: "15.2"
+          hint:
+            fr: En groupe, Mark ouvre la dernière salle ; Fruit, à Verus, récompense qui en revient.
+            en: With a party, Mark opens the last room; Fruit, in Verus, rewards those who come back.
+            es: En grupo, Mark abre la última sala; Fruit, en Verus, recompensa a quien vuelve de ella.
+          npc: { sprite: 4_M_BLUEMAN, map: un_myst, x: 163, y: 38 }
+          # Instance répétable : 11379 est son délai, 11380 sa chasse, effacée
+          # à la récompense. Aucune quête ne reste achevée.
+          quests: [11379, 11380]
+          after: [vestige]
+      lines:
+      - key: atnad_line
+        title: { fr: Ligne de l'équipe Atnad, en: Atnad team line, es: Línea del equipo Atnad }
+        color: "1D9E75"
+        stops: [eden_recruit, atnad_team, memory_player, research_records, lab_records, rekenber_hq]
+      - key: laboratory
+        title: { fr: Ligne du laboratoire, en: Laboratory line, es: Línea del laboratorio }
+        color: "7F77DD"
+        stops: [central_lab]
+      - key: traces_line
+        title: { fr: Ligne des traces, en: Traces line, es: Línea de las huellas }
+        color: "D85A30"
+        stops: [phantasmagorika_road, traces, vestige, last_room]
   98:
     title:
       fr: "Épisode 16.1 : Le banquet des héros"
@@ -619,6 +1023,112 @@ recommended:
         ^3275f0Requisitos^000000
         Haber visitado el campamento de la expedición
         Nivel base 100 o superior
+    chain:
+      title:
+        fr: Le parcours du banquet royal
+        en: The Royal Banquet journey
+        es: El recorrido del banquete real
+      steps:
+        # Une seule variable, ep16_royal, porte tout l'épisode, de 1 à 24 :
+        # chaque étape en prend une tranche, `started_at` à la première valeur
+        # qu'elle pose et `done_at` à la dernière.
+        banquet_invite:
+          title: Invitation to Royal Banquet
+          episode: "16.1"
+          hint:
+            fr: Le messager royal de Prontera remet aux héros de l'expédition leur invitation au château.
+            en: The royal messenger in Prontera hands the expedition's heroes their invitation to the castle.
+            es: El mensajero real de Prontera entrega a los héroes de la expedición su invitación al castillo.
+          npc: { sprite: 4_M_ZONDAOYAJI, map: prontera, x: 121, y: 72 }
+          quests: [7681, 7682, 7685]
+          variable: ep16_royal
+          done_at: 3
+          base_level: 100
+          after: [onward]
+        banquet_hall:
+          title: Participating in the Banquet
+          episode: "16.1"
+          hint:
+            fr: "Dans la salle du banquet, un mouvement suspect, puis Nyhill introuvable : retrouvez-le avec Skia."
+            en: "In the banquet hall, a suspicious movement, then Nyhill goes missing: find him with Skia."
+            es: "En la sala del banquete, un movimiento sospechoso y luego Nyhill desaparece: encuéntralo con Skia."
+          npc: { sprite: HIDDEN_WARP_NPC, map: prt_cas, x: 177, y: 164 }
+          quests: [7687, 7688, 7689, 7690, 7691]
+          variable: ep16_royal
+          started_at: 4
+          done_at: 7
+          after: [banquet_invite]
+        blessing_ritual:
+          title: Ritual of Blessing
+          episode: "16.1"
+          hint:
+            fr: Le mage de la cour Nillem vous conduit au rituel de bénédiction, depuis la bibliothèque du château.
+            en: Court Mage Nillem takes you to the Ritual of Blessing, through the castle library.
+            es: El mago de la corte Nillem te lleva al ritual de bendición, desde la biblioteca del castillo.
+          npc: { sprite: 4_M_RUSMAN1, map: prt_cas_q, x: 26, y: 30 }
+          quests: [7692, 7693]
+          variable: ep16_royal
+          started_at: 8
+          done_at: 10
+          after: [banquet_hall]
+        royal_memories:
+          title: Past Memories of the Royal Family
+          episode: "16.1"
+          hint:
+            fr: "Le portail est hors d'usage : consultez les archives du bibliothécaire, puis sortez à pied des Souvenirs de la famille royale."
+            en: "The gate is out of order: look at the librarian's records, then walk out of the Past Memories of the Royal Family."
+            es: "El portal no funciona: consulta los archivos del bibliotecario y sal a pie de los Recuerdos de la familia real."
+          npc: { sprite: 4_M_JOB_WIZARD, map: prt_lib, x: 91, y: 85 }
+          quests: [7694, 7695]
+          variable: ep16_royal
+          started_at: 11
+          done_at: 14
+          after: [blessing_ritual]
+        nerius_tea:
+          title: Invitation from the Nerius
+          episode: "16.1"
+          hint:
+            fr: La dame Nerius vous invite à prendre le thé, puis la famille Heine demande à vous voir.
+            en: The Nerius lady invites you for tea, then the Heine family asks to see you.
+            es: La dama Nerius te invita a tomar el té y después la familia Heine pide verte.
+          npc: { sprite: 4_M_RUSMAN1, map: prt_cas_q, x: 26, y: 30 }
+          quests: [7696, 7697, 7698]
+          variable: ep16_royal
+          started_at: 15
+          done_at: 17
+          after: [royal_memories]
+        consciousness:
+          title: Room of Consciousness
+          episode: "16.1"
+          hint:
+            fr: "Nillem tord la dimension jusqu'à la Salle de la conscience : le cœur d'Ymir y a disparu."
+            en: Nillem twists the dimension all the way to the Room of Consciousness, where Ymir's Heart has vanished.
+            es: Nillem retuerce la dimensión hasta la Sala de la conciencia, donde ha desaparecido el corazón de Ymir.
+          npc: { sprite: 4_M_JOB_WIZARD, map: prt_cas_q, x: 28, y: 28 }
+          quests: [7699, 7700, 7701]
+          variable: ep16_royal
+          started_at: 18
+          done_at: 21
+          after: [nerius_tea]
+        past_truth:
+          title: Who Knows the Truth
+          episode: "16.1"
+          hint:
+            fr: Parcourez la Prontera d'autrefois avec Nillem, puis rapportez la vérité aux Heine.
+            en: Explore the Prontera of the past with Nillem, then bring the truth back to the Heines.
+            es: Recorre la Prontera del pasado con Nillem y lleva después la verdad a los Heine.
+          npc: { sprite: 4_M_JOB_WIZARD, map: prt_lib_q, x: 91, y: 85 }
+          quests: [7702, 7703]
+          variable: ep16_royal
+          started_at: 22
+          done_at: 24
+          after: [consciousness]
+      lines:
+      - key: royal_banquet
+        title: { fr: Ligne du banquet, en: Banquet line, es: Línea del banquete }
+        color: "7F77DD"
+        stops: [banquet_invite, banquet_hall, blessing_ritual, royal_memories, nerius_tea,
+                consciousness, past_truth]
   97:
     title:
       fr: "Épisode 16.2 : Terra Gloria"
@@ -647,16 +1157,143 @@ recommended:
         ¡Únete a ellos para recuperar el símbolo real desaparecido!
     - fr: |-
         ^3275f0Conditions^000000
-        Avoir achevé l'épisode 16.1
+        Avoir été reçu par la famille Heine (épisode 16.1)
         Niveau de base 100 ou plus
       en: |-
         ^3275f0Prerequisites^000000
-        Episode 16.1 complete
+        Received by the Heine family (Episode 16.1)
         Base level 100 or higher
       es: |-
         ^3275f0Requisitos^000000
-        Haber completado el episodio 16.1
+        Haber sido recibido por la familia Heine (episodio 16.1)
         Nivel base 100 o superior
+    chain:
+      title:
+        fr: Le parcours de Terra Gloria
+        en: The Terra Gloria journey
+        es: El recorrido de Terra Gloria
+      steps:
+        # terra_gloria_main porte l'épisode de 1 à 25 ; chaque étape en prend
+        # une tranche. Nihil ne reçoit qu'à ep16_royal 17, la fin de la
+        # rencontre avec les Heine, et non à la fin de 16.1.
+        secret_action:
+          title: Secret Action
+          episode: "16.2"
+          hint:
+            fr: Nihil et Spica vous confient la traque de la servante qui a drogué Nihil, jusqu'à Lighthalzen.
+            en: Nihil and Spica send you after the maid who drugged Nihil, all the way to Lighthalzen.
+            es: Nihil y Spica te encargan perseguir a la sirvienta que drogó a Nihil, hasta Lighthalzen.
+          npc: { sprite: 4_EP16_NIHIL, map: prt_cas_q, x: 21, y: 39 }
+          quests: [7731, 7732, 7733, 7734]
+          variable: terra_gloria_main
+          done_at: 7
+          after: [nerius_tea]
+        sightseeing:
+          title: Secret Action 2
+          episode: "16.2"
+          hint:
+            fr: Crux vous attend à l'aéroport de Juno ; Philopontess, à Lighthalzen.
+            en: Crux is waiting for you at the Juno airport; Philopontess, in Lighthalzen.
+            es: Crux te espera en el aeropuerto de Juno; Philopontess, en Lighthalzen.
+          npc: { sprite: 4_EP16_CRUX, map: y_airport, x: 168, y: 41 }
+          quests: [7735, 7736]
+          variable: terra_gloria_main
+          started_at: 8
+          done_at: 9
+          after: [secret_action]
+        rebel_negotiation:
+          title: Together with Rebel
+          episode: "16.2"
+          hint:
+            fr: Suivez Lazy d'Einbroch à Einbech, jusqu'à l'entrée invisible du repaire des Rebellions.
+            en: Follow Lazy from Einbroch to Einbech, all the way to the invisible entrance of the Rebellion hideout.
+            es: Sigue a Lazy de Einbroch a Einbech, hasta la entrada invisible de la guarida de los Rebellions.
+          npc: { sprite: 4_M_LAZY, map: einbroch, x: 239, y: 269 }
+          quests: [7737, 14595, 14596, 14597, 14598]
+          variable: terra_gloria_main
+          started_at: 10
+          done_at: 15
+          after: [sightseeing]
+        leaders:
+          title: Convince the Leaders
+          episode: "16.2"
+          hint:
+            fr: Au deuxième étage du repaire, convainquez les chefs des Rebellions, dont Elena, la commandante de l'USU.
+            en: On the hideout's second floor, convince the Rebellion leaders, Elena the USU commander among them.
+            es: En el segundo piso de la guarida, convence a los jefes de los Rebellions, entre ellos Elena, la comandante de la USU.
+          npc: { sprite: 4_M_LAZY, map: rebel_in, x: 86, y: 61 }
+          quests: [14599, 14602, 14614, 14615]
+          finished_by: [14615]
+          variable: terra_gloria_main
+          started_at: 16
+          done_at: 18
+          after: [rebel_negotiation]
+        # Les chefs ne se laissent convaincre qu'une fois cette ligne menée à
+        # 10 ; elle s'ouvre chez le chef des Rebellions dès terra_gloria_main 16.
+        doubt:
+          title: Doubt
+          episode: "16.2"
+          hint:
+            fr: "Le chef des Rebellions se méfie des Ailes Secrètes : gagnez sa confiance, et celle des dames et d'Erst."
+            en: "The Rebellion leader distrusts the Secret Wings: win his trust, and that of the ladies and Erst."
+            es: "El jefe de los Rebellions desconfía de las Alas Secretas: gánate su confianza, y la de las damas y Erst."
+          npc: { sprite: 4_M_RUPERT, map: rebel_in, x: 122, y: 71 }
+          quests: [11454, 11455, 11456, 11457, 11458, 11459, 11460, 11461, 11462, 14600, 14601,
+                   14613]
+          finished_by: [11462]
+          variable: terra_gloria_lady_part
+          done_at: 10
+          after_started: [leaders]
+        war_base:
+          title: Heart Hunter War Base
+          episode: "16.2"
+          hint:
+            fr: Nihil vous rejoint à Einbroch ; avec les Rebellions, prenez d'assaut la base des Heart Hunters.
+            en: Nihil joins you in Einbroch; with the Rebellion, storm the Heart Hunter war base.
+            es: Nihil se reúne contigo en Einbroch; con los Rebellions, asalta la base de los Heart Hunters.
+          npc: { sprite: 4_EP16_NIHIL, map: ein_in01, x: 269, y: 285 }
+          quests: [7738]
+          variable: terra_gloria_main
+          started_at: 19
+          done_at: 20
+          after: [leaders]
+        werner_lab:
+          title: Find Star of Blessing!
+          episode: "16.2"
+          hint:
+            fr: Au laboratoire de Werner, reprenez l'Étoile de bénédiction, le symbole royal disparu.
+            en: In the Werner laboratory, take back the Star of Blessing, the vanished royal symbol.
+            es: En el laboratorio de Werner, recupera la Estrella de bendición, el símbolo real desaparecido.
+          npc: { sprite: 4_M_ROOKIE, map: slabw01, x: 236, y: 91 }
+          quests: [7739, 7740]
+          variable: terra_gloria_main
+          started_at: 21
+          done_at: 23
+          after: [war_base]
+        homecoming:
+          title: Let's Return
+          episode: "16.2"
+          hint:
+            fr: Rapportez l'Étoile au château de Prontera, puis répondez à la lettre de Tess, au laboratoire.
+            en: Bring the Star back to Prontera castle, then answer Tess's letter, at the laboratory.
+            es: Devuelve la Estrella al castillo de Prontera y responde después a la carta de Tess, en el laboratorio.
+          npc: { sprite: 4_EP16_SKIA, map: prt_cas_q, x: 18, y: 37 }
+          quests: [7741]
+          finished_by: [7741]
+          variable: terra_gloria_main
+          started_at: 24
+          done_at: 25
+          after: [werner_lab]
+      lines:
+      - key: terra_gloria
+        title: { fr: Ligne de Terra Gloria, en: Terra Gloria line, es: Línea de Terra Gloria }
+        color: "D85A30"
+        stops: [secret_action, sightseeing, rebel_negotiation, leaders, war_base, werner_lab,
+                homecoming]
+      - key: second_floor
+        title: { fr: Ligne du deuxième étage, en: Second floor line, es: Línea del segundo piso }
+        color: "1D9E75"
+        stops: [doubt]
   96:
     title:
       fr: "Épisode 17.1 : Illusion"
@@ -695,6 +1332,115 @@ recommended:
       es: |-
         ^3275f0Requisitos^000000
         Haber completado el episodio 16.2
+    chain:
+      title:
+        fr: Le parcours d'Illusion
+        en: The Illusion journey
+        es: El recorrido de Illusion
+      steps:
+        rudus_wall:
+          title: New Area of Operations
+          episode: "17.1"
+          hint:
+            fr: |-
+              Terra Gloria achevé, Nihil vous remercie au château de Prontera.
+              Tes vous attend ensuite au Cat on a Bullet d'Einbroch : la nouvelle zone d'opérations est à Rudus.
+            en: |-
+              With Terra Gloria complete, Nihil thanks you at Prontera Castle.
+              Tes then awaits you at the Cat on a Bullet in Einbroch: the new area of operations is Rudus.
+            es: |-
+              Terminado Terra Gloria, Nihil te da las gracias en el castillo de Prontera.
+              Después, Tes te espera en el Cat on a Bullet de Einbroch: la nueva zona de operaciones está en Rudus.
+          npc: { sprite: 4_M_PHILOFONTES, map: pub_cat, x: 93, y: 105 }
+          quests: [7850, 7851, 7852, 7853, 7854, 7855, 7856, 7857, 7858, 7859, 7860]
+          finished_by: [7860]
+          after: [homecoming]
+        regenschirm:
+          title: Regenschirm Reclamation
+          episode: "17.1"
+          hint:
+            fr: Un invité inattendu du Cat on a Bullet vous envoie reprendre le laboratoire de Regenschirm, à Lighthalzen.
+            en: An unexpected guest at the Cat on a Bullet sends you to reclaim the Regenschirm laboratory, in Lighthalzen.
+            es: Un invitado inesperado del Cat on a Bullet te envía a recuperar el laboratorio de Regenschirm, en Lighthalzen.
+          npc: { sprite: 4_EP17_KAYA, map: pub_cat, x: 163, y: 102 }
+          quests: [7861, 7862, 7863]
+          finished_by: [7862]
+          after: [rudus_wall]
+        change_of_air:
+          title: A Change of Air
+          episode: "17.1"
+          hint:
+            fr: Pendant que Tes analyse les données du laboratoire, Lazy épluche au pub les dossiers de l'Entreprise.
+            en: While Tes analyses the laboratory data, Lazy pores over the Enterprise files at the pub.
+            es: Mientras Tes analiza los datos del laboratorio, Lazy revisa en el pub los informes de la Empresa.
+          npc: { sprite: 4_M_LAZY, map: pub_cat, x: 106, y: 69 }
+          quests: [7864, 17000, 17001, 17002, 17003]
+          finished_by: [17003]
+          after: [regenschirm]
+        rekenber_probe:
+          title: Investigating Rekenber
+          episode: "17.1"
+          hint:
+            fr: Avec Lazy, Kaya et Aas, remontez la liste du personnel de Rekenber, de Lighthalzen jusqu'au champ d'Einbroch.
+            en: With Lazy, Kaya and Aas, work through Rekenber's staff list, from Lighthalzen to the Einbroch field.
+            es: Con Lazy, Kaya y Aas, repasa la lista del personal de Rekenber, de Lighthalzen al campo de Einbroch.
+          npc: { sprite: 4_M_LAZY, map: einbroch, x: 42, y: 208 }
+          quests: [17004, 17005, 17006, 17007, 17008, 17009, 17010, 17011, 17012, 17013, 17014]
+          finished_by: [17014]
+          after: [change_of_air]
+        sealed_os:
+          title: Second Operation
+          episode: "17.1"
+          hint:
+            fr: La deuxième opération vise la mine désaffectée au nord-ouest d'Einbroch, puis le chemin d'Os, où Dien attend son porte-bonheur.
+            en: The second operation targets the abandoned mine north-west of Einbroch, then the way to Os, where Dien awaits her charm.
+            es: La segunda operación apunta a la mina abandonada al noroeste de Einbroch, y luego al camino de Os, donde Dien espera su amuleto.
+          npc: { sprite: CLEAR_NPC, map: ein_fild03, x: 278, y: 269 }
+          quests: [7865, 11596, 11597, 11598, 11599, 11600, 11601, 11602, 11603]
+          finished_by: [11603]
+          after: [rekenber_probe]
+        cor_advance:
+          title: The Advance Squad
+          episode: "17.1"
+          hint:
+            fr: À Cor, l'avant-garde des Rebellions bute sur les ouvriers d'un laboratoire illégal ; Kaya Tos tente de les convaincre.
+            en: In Cor, the Rebellion advance squad runs into the workers of an illegal laboratory; Kaya Tos tries to win them over.
+            es: En Cor, la avanzadilla de los Rebellions se topa con los obreros de un laboratorio ilegal; Kaya Tos intenta convencerlos.
+          npc: { sprite: 4_F_REBELLION3, map: sp_cor, x: 168, y: 81 }
+          quests: [17015, 17016, 17017, 17018]
+          finished_by: [17018]
+          after: [sealed_os]
+        eliumina:
+          title: Innocent Menace
+          episode: "17.1"
+          hint:
+            fr: Une explosion secoue Cor ; suivez Elena, capturez Elyumina dans l'opération de Cor, puis faites-la parler avec Rookie.
+            en: An explosion rocks Cor; follow Elena, capture Elyumina in the Cor operation, then make her talk with Rookie.
+            es: Una explosión sacude Cor; sigue a Elena, captura a Elyumina en la operación de Cor y luego hazla hablar con Rookie.
+          npc: { sprite: 4_F_ELENA, map: sp_cor, x: 110, y: 130 }
+          quests: [17019, 16353, 16354, 16355, 16356, 16357, 16358, 16359, 16360]
+          finished_by: [16360]
+          after: [cor_advance]
+        kaufmann:
+          title: Searching for Kaufmann
+          episode: "17.1"
+          hint:
+            fr: Kaya Tos relance l'enquête ; retrouvez Patrick Kaufmann, des ouvriers de Cor jusqu'à Rudus.
+            en: Kaya Tos relaunches the investigation; find Patrick Kaufmann, from the Cor workers all the way to Rudus.
+            es: Kaya Tos reabre la investigación; encuentra a Patrick Kaufmann, desde los obreros de Cor hasta Rudus.
+          npc: { sprite: 4_EP17_KAYA, map: sp_cor, x: 137, y: 146 }
+          quests: [17020, 17021, 17022, 17023, 17024, 17025, 17026, 17032]
+          finished_by: [17032]
+          after: [cor_advance]
+      lines:
+      - key: illusion
+        title: { fr: Ligne d'Illusion, en: Illusion line, es: Línea de Illusion }
+        color: "D85A30"
+        stops: [rudus_wall, regenschirm, change_of_air, rekenber_probe, sealed_os, cor_advance, eliumina]
+      - key: kaufmann_search
+        title: { fr: Ligne de Kaufmann, en: Kaufmann line, es: Línea de Kaufmann }
+        color: "888780"
+        stops: [kaufmann]
   86:
     title:
       fr: "Épisode 17.2 : L'héritage du sage"
@@ -733,6 +1479,150 @@ recommended:
         ^3275f0Requisitos^000000
         Haber completado el episodio 17.1
         Nivel base 130 o superior
+    chain:
+      title:
+        fr: Le parcours de l'héritage du sage
+        en: The Sage's Legacy journey
+        es: El recorrido del legado del sabio
+      steps:
+        mansion_sewer:
+          title: Mansion Sewer
+          episode: "17.2"
+          hint:
+            fr: Rookie a trouvé l'entrée du manoir de Varmundt ; suivez la canalisation des égouts et ramenez les traînards.
+            en: Rookie has found the way into Varmundt's Mansion; follow the sewer pipe and bring back the stragglers.
+            es: Rookie ha encontrado la entrada a la mansión de Varmundt; sigue la tubería de las alcantarillas y trae de vuelta a los rezagados.
+          npc: { sprite: 4_M_ROOKIE, map: sp_cor, x: 255, y: 285 }
+          quests: [18000, 18001, 11615, 11616, 11617, 11618, 11620]
+          finished_by: [11620]
+          variable: ep17_2_main
+          done_at: 8
+          base_level: 130
+          after: [eliumina]
+        mansion_guest:
+          title: Mansion's Guest
+          episode: "17.2"
+          hint:
+            fr: Le régisseur du manoir vous reçoit en invité ; vérifiez les relais du restaurant, de la berge et du jardin central.
+            en: The mansion manager welcomes you as a guest; check the repeaters at the restaurant, the riverbank and the central garden.
+            es: El administrador de la mansión te recibe como invitado; comprueba los repetidores del restaurante, la ribera y el jardín central.
+          npc: { sprite: 4_EP17_MASTER_A, map: ba_maison, x: 74, y: 150 }
+          quests: [17333, 17334, 17335, 17336, 17337, 17338]
+          finished_by: [17338]
+          variable: ep17_2_main
+          started_at: 9
+          done_at: 15
+          after: [mansion_sewer]
+        managers_story:
+          title: The Story of the Managers
+          episode: "17.2"
+          hint:
+            fr: Tes et Dien examinent au manoir les preuves laissées par les mercenaires ; interrogez les régisseurs pour comprendre ce qui s'y trame.
+            en: At the mansion, Tes and Dien examine the evidence the mercenaries left behind; question the managers to understand what is going on.
+            es: En la mansión, Tes y Dien examinan las pruebas que dejaron los mercenarios; interroga a los administradores para entender qué se trama.
+          npc: { sprite: 4_M_PHILOFONTES, map: ba_in01, x: 206, y: 106 }
+          quests: [17381, 16440, 16441, 16442, 16443, 16444, 16445, 16446, 16447, 16448, 16449, 16450,
+                   16451, 16452, 16453]
+          finished_by: [16452]
+          variable: ep17_2_main
+          started_at: 15
+          done_at: 25
+          after: [mansion_guest]
+        tracking_illusion:
+          title: Tracking Illusion
+          episode: "17.2"
+          hint:
+            fr: Fouillez le domaine avec Rookie, retrouvez Elena et traquez Illusion jusqu'au salon non officiel où Elly attend.
+            en: Search the estate with Rookie, find Elena and track Illusion down to the unofficial lounge where Elly awaits.
+            es: Registra la finca con Rookie, encuentra a Elena y persigue a Illusion hasta el salón no oficial donde espera Elly.
+          npc: { sprite: 4_M_ROOKIE, map: ba_maison, x: 116, y: 67 }
+          quests: [18002, 18013, 18014, 18015, 18016, 18017, 18018]
+          finished_by: [18018]
+          variable: ep17_2_main
+          started_at: 26
+          done_at: 33
+          after: [managers_story]
+        royal_greeting:
+          title: Greeting
+          episode: "17.2"
+          hint:
+            fr: Facultatif, Crux vous mène au château de Prontera saluer Nyhill M. Heine.
+            en: Optional, Crux takes you to Prontera Castle to greet Nyhill M. Heine.
+            es: Opcional, Crux te lleva al castillo de Prontera a saludar a Nyhill M. Heine.
+          npc: { sprite: 4_EP16_CRUX, map: ba_maison, x: 38, y: 219 }
+          quests: [18021, 18020]
+          finished_by: [18020]
+          # L'épisode est achevé à 33 ; 34 à 36 sont un épilogue facultatif.
+          variable: ep17_2_main
+          started_at: 34
+          done_at: 36
+          after: [tracking_illusion]
+        quiet_library:
+          title: Be Quiet in the Library!
+          episode: "17.2"
+          hint:
+            fr: Tamarin ne supporte pas l'odeur des égouts que vous traînez ; débarbouillez-vous, puis direction la bibliothèque du manoir.
+            en: Tamarin cannot stand the sewer smell you carry around; clean yourself up, then head for the mansion library.
+            es: Tamarin no soporta el olor a alcantarilla que llevas encima; lávate y luego ve a la biblioteca de la mansión.
+          npc: { sprite: 4_EP17_TAMARIN, map: ba_maison, x: 70, y: 145 }
+          quests: [11621, 11622, 11623, 11624, 11625, 11626, 11627, 11628, 11629, 11630, 11631,
+                   11632, 11633]
+          # Ouverte à ep17_2_main 10, au deuxième pas de l'étape du manoir.
+          variable: ep17_2_library
+          done_at: 5
+          after_started: [mansion_guest]
+        bathhouse:
+          title: Exploring Bathhouse
+          episode: "17.2"
+          hint:
+            fr: Des disparus dans les bains du manoir ; coupez la chaudière et tendez des pièges au coupable.
+            en: People have gone missing in the mansion baths; shut down the boiler and set traps for the culprit.
+            es: Hay desaparecidos en los baños de la mansión; apaga la caldera y tiende trampas al culpable.
+          npc: { sprite: 4_EP17_BUCKETS, map: ba_in01, x: 384, y: 38 }
+          quests: [17363, 17364, 17365, 17366, 17367, 17368, 17369, 17370, 17371, 17372, 17373,
+                   17374]
+          # Ouverte à ep17_2_main 10, au deuxième pas de l'étape du manoir.
+          variable: ep17_2_bath
+          done_at: 13
+          after_started: [mansion_guest]
+        warehouse:
+          title: Basement Status Check
+          episode: "17.2"
+          hint:
+            fr: Dans l'entrepôt du manoir, Chirp a peur ; trouvez les clés et remontez l'automate en pièces.
+            en: In the mansion warehouse, Chirp is scared; find the keys and put the dismantled automaton back together.
+            es: En el almacén de la mansión, Chirp tiene miedo; encuentra las llaves y vuelve a montar el autómata desmontado.
+          npc: { sprite: 4_EP17_BASKET, map: ba_2whs01, x: 150, y: 51 }
+          quests: [17342, 17343, 17344, 17345, 17346, 17347, 17348, 17349, 17350, 17351, 17352,
+                   17353, 17355, 17358]
+          finished_by: [17358]
+          variable: ep17_2_chirp
+          done_at: 12
+          base_level: 160
+          after_started: [mansion_guest]
+        water_garden:
+          title: Water Garden
+          episode: "17.2"
+          hint:
+            fr: Un empoisonnement au jardin d'eau ; préparez l'antidote, jusqu'à la Silva Papilia.
+            en: A poisoning in the water garden; prepare the antidote, all the way to the Silva Papilia.
+            es: Un envenenamiento en el jardín acuático; prepara el antídoto, hasta la Silva Papilia.
+          npc: { sprite: "20629", map: ba_pw02, x: 42, y: 267 }
+          quests: [16427, 16428, 16429, 16430]
+          finished_by: [16430]
+          variable: ep172_watergarden
+          done_at: 5
+          after_started: [mansion_guest]
+      lines:
+      - key: varmundt
+        title: { fr: Ligne du manoir de Varmundt, en: Varmundt's Mansion line, es: Línea de la mansión de Varmundt }
+        color: "7F77DD"
+        stops: [mansion_sewer, mansion_guest, managers_story, tracking_illusion, royal_greeting]
+      - key: mansion_stories
+        title: { fr: Ligne des histoires du manoir, en: Mansion stories line, es: Línea de las historias de la mansión }
+        color: "D4537E"
+        stops:
+        - [quiet_library, bathhouse, warehouse, water_garden]
   80:
     title:
       fr: "Épisode 18 : La direction de la prière"
@@ -774,6 +1664,136 @@ recommended:
         ^3275f0Requisitos^000000
         Haber completado el episodio 17.2
         Nivel base 170 o superior
+    chain:
+      title:
+        fr: Le parcours de la direction de la prière
+        en: The Direction of Prayer journey
+        es: El recorrido de la dirección de la plegaria
+      steps:
+        towards_rachel:
+          title: Towards Rachel
+          episode: "18"
+          hint:
+            fr: Elly part avec vous pour Rachel ; un prêtre nerveux vous mène au temple, où se prépare un coup monté.
+            en: Elly travels with you to Rachel; a nervous priest leads you to the temple, where a plot is being staged.
+            es: Elly viaja contigo a Rachel; un sacerdote nervioso te lleva al templo, donde se prepara un montaje.
+          npc: { sprite: 4_EP17_TABLET, map: ba_in01, x: 26, y: 266 }
+          quests: [8681, 8682, 8683, 8684, 8685, 8686, 8687]
+          variable: ep18_main
+          done_at: 8
+          base_level: 170
+          after: [tracking_illusion]
+        nirens_request:
+          title: Niren's Request
+          episode: "18"
+          hint:
+            fr: La grande prêtresse Niren a besoin de vous ; questionnez la garde du temple, puis les habitants de Rachel.
+            en: High Priestess Niren needs you; question the temple guards, then the people of Rachel.
+            es: La suma sacerdotisa Niren te necesita; interroga a la guardia del templo y luego a los habitantes de Rachel.
+          npc: { sprite: 4_M_RASWORD, map: ra_temin, x: 173, y: 40 }
+          quests: [11696, 11697, 11698, 11699, 11700, 11701, 11702, 11703]
+          variable: ep18_main
+          started_at: 8
+          done_at: 16
+          after: [towards_rachel]
+        gray_children:
+          title: Gray Children
+          episode: "18"
+          hint:
+            fr: Aidez Maram et Miriam à réunir leurs provisions auprès des marchands de Rachel.
+            en: Help Maram and Miriam gather their supplies from the merchants of Rachel.
+            es: Ayuda a Maram y Miriam a reunir sus provisiones con los mercaderes de Rachel.
+          npc: { sprite: 4_EP18_MARAM, map: rachel, x: 70, y: 147 }
+          quests: [11704, 11705, 11706, 11707, 11708, 11709, 11710, 11711, 11712, 11713, 11714,
+                   11715, 11716]
+          variable: ep18_main
+          started_at: 16
+          done_at: 29
+          after: [nirens_request]
+        maze_of_oz:
+          title: Maze of Oz
+          episode: "18"
+          hint:
+            fr: Traversez le labyrinthe d'Oz jusqu'à la forêt du Loup gris, et suivez Maram jusqu'au village.
+            en: Cross the Maze of Oz to the Gray Wolf Forest, and follow Maram to the village.
+            es: Cruza el laberinto de Oz hasta el bosque del Lobo Gris y sigue a Maram hasta la aldea.
+          npc: { sprite: 4_EP18_MERCHANT, map: ra_fild11, x: 354, y: 235 }
+          quests: [11717, 11719, 11720, 11721, 11722, 11723, 11724]
+          finished_by: [11724]
+          variable: ep18_main
+          started_at: 29
+          done_at: 36
+          after: [gray_children]
+        wolf_tournament:
+          title: Gray Wolf Forest Tournament
+          episode: "18"
+          hint:
+            fr: |-
+              Gagnez la confiance du village du Loup gris : ses quêtes rapportent la réputation qu'il faut pour être admis au tournoi.
+              Puis recueillez l'avis des villageois.
+            en: |-
+              Earn the Gray Wolf village's trust: its quests bring the reputation you need to be admitted to the tournament.
+              Then gather the villagers' opinions.
+            es: |-
+              Gánate la confianza de la aldea del Lobo Gris: sus misiones dan la reputación necesaria para entrar en el torneo.
+              Luego recoge la opinión de los aldeanos.
+          npc: { sprite: 4_EP18_IMRIL, map: wolfvill, x: 143, y: 113 }
+          quests: [18082, 16567, 16568, 16569, 16570, 16571, 16572]
+          # ep18_main passe de 36 à 37 quand la réputation du village atteint
+          # 1000, à la remise d'une de ses quêtes.
+          variable: ep18_main
+          started_at: 36
+          done_at: 41
+          after: [maze_of_oz]
+        source_of_weapons:
+          title: Source of Weapons
+          episode: "18"
+          hint:
+            fr: D'où viennent les armes du village ? Remontez la piste de Rachel à Veins, jusqu'à la base de Thor Gunsu.
+            en: Where do the village's weapons come from? Follow the trail from Rachel to Veins, all the way to the Thor Gunsu Base.
+            es: ¿De dónde salen las armas de la aldea? Sigue la pista de Rachel a Veins, hasta la base de Thor Gunsu.
+          npc: { sprite: 4_EP18_SUAD, map: wolfvill, x: 144, y: 151 }
+          quests: [16573, 16574, 16575, 16576, 16577, 16578, 16579, 16580]
+          variable: ep18_main
+          started_at: 41
+          done_at: 48
+          after: [wolf_tournament]
+        wolf_among_sheep:
+          title: Wolf Among Sheep
+          episode: "18"
+          hint:
+            fr: La révolte gronde au village ; démasquez le loup infiltré au Rassemblement des loups.
+            en: Rebellion is brewing in the village; unmask the wolf in disguise at the Gathering Place of Wolves.
+            es: La rebelión se gesta en la aldea; desenmascara al lobo infiltrado en el Lugar de Reunión de los Lobos.
+          npc: { sprite: 4_EP18_SUAD, map: wolfvill, x: 140, y: 112 }
+          quests: [17517, 17518, 17519, 17520, 17521]
+          variable: ep18_main
+          started_at: 48
+          done_at: 53
+          after: [source_of_weapons]
+        high_priest_villa:
+          title: Direction of Prayer
+          episode: "18"
+          hint:
+            fr: Niren vous envoie à la villa du grand prêtre ; rendez compte ensuite à Miriam et à Elly, au temple.
+            en: Niren sends you to the High Priest's Villa; then report to Miriam and Elly at the temple.
+            es: Niren te envía a la villa del sumo sacerdote; después informa a Miriam y a Elly en el templo.
+          npc: { sprite: 4_F_MADAME, map: rachel, x: 116, y: 200 }
+          quests: [17525, 18083, 18084, 18085]
+          finished_by: [18085]
+          variable: ep18_main
+          started_at: 53
+          done_at: 57
+          after: [wolf_among_sheep]
+      lines:
+      - key: prayer
+        title: { fr: Ligne de la prière, en: Prayer line, es: Línea de la plegaria }
+        color: "1D9E75"
+        stops: [towards_rachel, nirens_request, gray_children, maze_of_oz]
+      - key: gray_wolf
+        title: { fr: Ligne du Loup gris, en: Gray Wolf line, es: Línea del Lobo Gris }
+        color: "D85A30"
+        stops: [wolf_tournament, source_of_weapons, wolf_among_sheep, high_priest_villa]
   75:
     title:
       fr: "Épisode 19 : La terre des fleurs de neige"
