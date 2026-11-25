@@ -20060,50 +20060,110 @@ quests:
     title: Story of Brian
     summary: Listen to Brian's story
     description: Ah... How many days have passed since I came here...? Do you happen to know what day it is today?
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11160:
     title: Story of John
     summary: Continue your conversation with John
     description: Well.....There's nothing... wrong....no worries....
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11161:
     title: Story of Tyler
     summary: Continue your conversation with Tyler
     description: If you are busy, could you stratch my back? It itches so much that I feel like I got bitten from an insect. I doubt there is a bug big enough to bite me on the back.
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11162:
     title: Story of Rose
     summary: Continue your conversation with Rose
     description: Tell him there is no problem at all except that I am too good at my job.
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11163:
     title: Story of Bain
     summary: Continue your conversation with Bain
     description: Frede asked you to come? Just tell him I'm doing well. Simple, isn't it?
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11164:
     title: Story of Lash
     summary: Continue your conversation with Lash
     description: Well, if you wanna know about my current situation, can you not notice that I'm healthy with my arms which seem firm as stone? Just tell them what you saw! Hahahahahahahh!
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11165:
     title: Delivery to Brian
     summary: Delivery Completed to Brian
     description: After nagging Frede, I realized that I should look at myself. Hahaha. Tell Frede that I will go back to the village as soon as I get recovered.
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11166:
     title: Delivery to John
     summary: Delivery Completed John
     description: '...... Thanks, mate...'
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11167:
     title: Delivery to Tyler
     summary: Delivery Completed to Tyler
     description: Gosh!!! I was running out of Bradium almost! Thanks a lot!
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11168:
     title: Delivery to Rose
     summary: Delivery Completed to Rose
     description: Soon I will go back to the village. We can meet up and hang out then~
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11169:
     title: Delivery to Bain
     summary: Delivery Completed to Bain
     description: Thanks very much~ See you next time~
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11170:
     title: Delivery to Lash
     summary: Delivery Completed to Lash
     description: Ohhhhh!!!! What a big favor from you! I could've finished my precious life here if you hadn't helped me!
+    npc:
+      sprite: 4_MAN_PIOM
+      map: dic_in01
+      x: 165
+      y: 104
   11171:
     title: Request from Frede
     summary: Talk with him again
