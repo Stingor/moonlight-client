@@ -355,6 +355,10 @@ struct QuestAtlasRowView {
   std::span<const QuestAtlasHuntView> hunts;
   // L'étape qu'elle a au journal : « Voir au journal » l'y ouvre. Zéro : aucune.
   std::uint32_t journal_quest_id = 0;
+  // Sa page sur iRO Wiki, que le bouton du détail ouvre ; vide : pas de bouton.
+  std::string_view wiki_address;
+  // L'adresse mène à la page de son épisode, faute d'une page à elle.
+  bool wiki_whole_episode = false;
 };
 
 // UNE RÉGION, sous son en-tête : une ville, un camp, les instances.

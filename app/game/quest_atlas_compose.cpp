@@ -126,6 +126,8 @@ void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& fact
         .cell_x = giver.cell_x,
         .cell_y = giver.cell_y};
   }
+  into.wiki_address = entry.wiki_address;
+  into.wiki_whole_episode = entry.wiki_whole_episode;
   // UNE CHASSE PAR MONSTRE ET PAR NOMBRE : deux étapes qui demandent la même
   // ne se lisent qu'une fois.
   std::vector<ro::ui::QuestAtlasHuntView>& hunts = atlas_hunt_lists_.emplace_back();

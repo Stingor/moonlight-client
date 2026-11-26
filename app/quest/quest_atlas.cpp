@@ -16,6 +16,7 @@ constexpr std::size_t kHuntMob = 0;
 constexpr std::size_t kHuntCount = 1;
 constexpr std::size_t kHuntName = 2;
 constexpr std::size_t kHuntFields = 3;
+constexpr std::string_view kWikiScheme = "https://";
 
 AtlasQuest ReadQuest(std::uint32_t first_quest_id, const YAML::Node& node) {
   if (!node.IsMap() || !node["steps"] || !node["steps"].IsSequence()) {
@@ -114,6 +115,57 @@ ro::core::Result<QuestAtlas> QuestAtlas::Parse(std::string_view yaml_text) {
   // UNE ÉTAPE QUE DEUX ENTRÉES REVENDIQUENT reste à la première.
   std::ranges::stable_sort(atlas.step_index_, {}, &std::pair<std::uint32_t, std::size_t>::first);
   return atlas;
+}
+
+ro::core::Result<std::size_t> QuestAtlas::AttachWiki(std::string_view yaml_text) {
+  YAML::Node whole;
+  try {
+    whole = YAML::Load(std::string(yaml_text));
+  } catch (const YAML::Exception& failure) {
+    return ro::core::Fail(ro::core::ErrorCode::kCorruptData,
+                          std::string("pages du wiki : YAML illisible : ") + failure.what());
+  }
+  if (!whole.IsMap()) {
+    return ro::core::Fail(ro::core::ErrorCode::kCorruptData,
+                          "pages du wiki : le fichier n'est pas un objet");
+  }
+  const int read_version = quest_yaml::SchemaVersion(whole);
+  if (read_version != kSupportedVersion) {
+    return ro::core::Fail(ro::core::ErrorCode::kUnsupportedVersion,
+                          "pages du wiki : version " + std::to_string(read_version) + " non gérée");
+  }
+  // ⚠ LE CLIENT N'OUVRE QUE DU « https:// » : une base qui mènerait ailleurs
+  // refuse le fichier entier plutôt que d'écrire des liens.
+  const std::string base = whole["base"] ? whole["base"].as<std::string>(std::string()) : "";
+  if (!base.starts_with(kWikiScheme)) {
+    return ro::core::Fail(ro::core::ErrorCode::kCorruptData,
+                          "pages du wiki : `base` n'est pas une adresse https://");
+  }
+  std::size_t attached = 0;
+  for (const auto& [key, whole_episode] :
+       {std::pair{"quests", false}, std::pair{"episodes", true}}) {
+    const YAML::Node links = whole[key];
+    if (!links || !links.IsMap()) {
+      continue;
+    }
+    for (const auto& entry : links) {
+      try {
+        const auto first_quest_id = entry.first.as<std::uint32_t>();
+        const auto found =
+            std::ranges::lower_bound(quests_, first_quest_id, {}, &AtlasQuest::first_quest_id);
+        const auto path = entry.second.as<std::string>();
+        if (found == quests_.end() || found->first_quest_id != first_quest_id || path.empty()) {
+          continue;
+        }
+        found->wiki_address = base + path;
+        found->wiki_whole_episode = whole_episode;
+        ++attached;
+      } catch (const YAML::Exception&) {
+        continue;
+      }
+    }
+  }
+  return attached;
 }
 
 const AtlasRegion* QuestAtlas::FindRegion(std::string_view key) const {

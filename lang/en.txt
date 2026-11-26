@@ -4515,6 +4515,15 @@ tr: Show in the log
 fr: L'étape en cours, dans l'onglet de vos quêtes
 tr: The current step, in your quests tab
 
+fr: iRO Wiki
+tr: iRO Wiki
+
+fr: La page de son épisode sur iRO Wiki, en anglais
+tr: The page of its episode on iRO Wiki
+
+fr: Sa page sur iRO Wiki, en anglais
+tr: Its page on iRO Wiki
+
 fr: À chasser
 tr: To hunt
 

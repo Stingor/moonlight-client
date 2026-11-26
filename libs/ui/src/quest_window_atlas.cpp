@@ -328,6 +328,18 @@ void DrawAtlasDetail(const QuestAtlasRowView& row, bool staff_tools, const SkinA
     }
     SkinTooltip(core::Tr("L'étape en cours, dans l'onglet de vos quêtes"));
   }
+  if (!row.wiki_address.empty()) {
+    if (row.journal_quest_id != 0) {
+      ImGui::SameLine();
+    }
+    // ⚠ PAR L'ADRESSE SUIVIE DU JOURNAL : le guichet qui ouvre les liens d'une
+    // description décide seul qu'elle s'ouvre, et en garde les gardes.
+    if (SkinSmallButton(core::Tr("iRO Wiki"), skin)) {
+      action.followed_address = std::string(row.wiki_address);
+    }
+    SkinTooltip(row.wiki_whole_episode ? core::Tr("La page de son épisode sur iRO Wiki, en anglais")
+                                       : core::Tr("Sa page sur iRO Wiki, en anglais"));
+  }
   ImGui::Dummy(ImVec2(0.0F, Px(kBlockGap)));
   DrawNpc(row.npc, staff_tools, skin, action);
   if (!row.hunts.empty()) {

@@ -549,6 +549,20 @@ void LoadQuestAtlas(ro::vfs::Vfs& vfs, GamePieces& pieces) {
   }
   ro::core::LogInfo("quêtes : {} à l'atlas en {} région(s), {} écartée(s)", atlas->quests().size(),
                     atlas->regions().size(), atlas->skipped());
+  // LES PAGES D'iRO WIKI sont un plus : sans elles, l'atlas est entier.
+  if (const auto wiki = vfs.Read(kQuestWikiPath); wiki) {
+    const auto attached = atlas->AttachWiki(
+        std::string_view(reinterpret_cast<const char*>(wiki->data()), wiki->size()));
+    if (attached) {
+      ro::core::LogInfo("quêtes : {} quête(s) de l'atlas ont leur page d'iRO Wiki", *attached);
+    } else {
+      ro::core::LogWarning("quêtes : {} — {}", kQuestWikiPath,
+                           ro::core::Describe(attached.error()));
+    }
+  } else {
+    ro::core::LogInfo("quêtes : {} absent — l'atlas n'aura pas de lien vers iRO Wiki",
+                      kQuestWikiPath);
+  }
   *pieces.quest_atlas = std::move(*atlas);
   pieces.quest_atlas_problem.clear();
 }

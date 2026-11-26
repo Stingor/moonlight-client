@@ -4515,6 +4515,15 @@ tr: Ver en el diario
 fr: L'étape en cours, dans l'onglet de vos quêtes
 tr: La etapa en curso, en la pestaña de tus misiones
 
+fr: iRO Wiki
+tr: iRO Wiki
+
+fr: La page de son épisode sur iRO Wiki, en anglais
+tr: La página de su episodio en iRO Wiki, en inglés
+
+fr: Sa page sur iRO Wiki, en anglais
+tr: Su página en iRO Wiki, en inglés
+
 fr: À chasser
 tr: Por cazar
 

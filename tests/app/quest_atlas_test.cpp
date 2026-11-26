@@ -1,6 +1,6 @@
 // L'ATLAS DES QUÊTES : ses régions dans l'ordre du fichier, les étapes et les
-// chasses d'une quête, la recherche par étape, les entrées mal formées, et le
-// fichier livré avec le client.
+// chasses d'une quête, la recherche par étape, les entrées mal formées, les
+// pages d'iRO Wiki posées dessus, et les fichiers livrés avec le client.
 
 #include "quest/quest_atlas.h"
 
@@ -90,14 +90,56 @@ TEST_CASE("un atlas d'une autre version se refuse", "[quest_atlas]") {
   CHECK_FALSE(QuestAtlas::Parse("[1, 2]").has_value());
 }
 
-TEST_CASE("l'atlas livré avec le client se relit en entier", "[quest_atlas]") {
+TEST_CASE("les pages d'iRO Wiki se posent sur les quêtes qu'elles nomment", "[quest_atlas]") {
+  auto atlas = QuestAtlas::Parse(kSample);
+  REQUIRE(atlas.has_value());
+  const auto attached = atlas->AttachWiki(R"(version: 1
+base: "https://irowiki.org/wiki/"
+quests:
+  7012: "rayan-moore#etape-2"
+  7013: "pas-une-premiere-etape"
+  9999: "hors-de-l-atlas"
+episodes:
+  7200: "ash-vacuum"
+)");
+  REQUIRE(attached.has_value());
+  // UNE ÉTAPE SUIVANTE NE NOMME PAS SA QUÊTE, et une quête hors de l'atlas
+  // s'ignore.
+  CHECK(*attached == 2);
+  CHECK(atlas->Find(7012)->wiki_address == "https://irowiki.org/wiki/rayan-moore#etape-2");
+  CHECK_FALSE(atlas->Find(7012)->wiki_whole_episode);
+  CHECK(atlas->Find(7200)->wiki_address == "https://irowiki.org/wiki/ash-vacuum");
+  CHECK(atlas->Find(7200)->wiki_whole_episode);
+  CHECK(atlas->Find(7100)->wiki_address.empty());
+}
+
+TEST_CASE("des pages d'iRO Wiki hors de « https:// » se refusent", "[quest_atlas]") {
+  auto atlas = QuestAtlas::Parse(kSample);
+  REQUIRE(atlas.has_value());
+  CHECK_FALSE(
+      atlas->AttachWiki("version: 1\nbase: \"file:///C:/\"\nquests: {7012: \"x\"}\n").has_value());
+  CHECK_FALSE(atlas->AttachWiki("version: 1\nquests: {7012: \"x\"}\n").has_value());
+  CHECK_FALSE(atlas->AttachWiki("version: 2\nbase: \"https://a/\"\n").has_value());
+  CHECK(atlas->Find(7012)->wiki_address.empty());
+}
+
+namespace {
+
+[[nodiscard]] std::string ShippedTable(const char* name) {
   const std::filesystem::path path = std::filesystem::path(__FILE__).parent_path() / ".." / ".." /
-                                     "dist" / "data" / "yaml_files" / "quest_atlas.yml";
+                                     "dist" / "data" / "yaml_files" / name;
   std::ifstream file(path, std::ios::binary);
-  REQUIRE(file.good());
   std::ostringstream text;
   text << file.rdbuf();
-  auto atlas = QuestAtlas::Parse(text.str());
+  return text.str();
+}
+
+}  // namespace
+
+TEST_CASE("l'atlas livré avec le client se relit en entier", "[quest_atlas]") {
+  const std::string text = ShippedTable("quest_atlas.yml");
+  REQUIRE_FALSE(text.empty());
+  auto atlas = QuestAtlas::Parse(text);
   REQUIRE(atlas.has_value());
   CHECK(atlas->skipped() == 0);
   REQUIRE_FALSE(atlas->quests().empty());
@@ -107,4 +149,8 @@ TEST_CASE("l'atlas livré avec le client se relit en entier", "[quest_atlas]") {
   }
   // CHAQUE QUÊTE SOUS UNE RÉGION, une seule fois.
   CHECK(listed == atlas->quests().size());
+  // LES PAGES D'iRO WIKI LIVRÉES nomment des quêtes de cet atlas.
+  const auto attached = atlas->AttachWiki(ShippedTable("quest_wiki.yml"));
+  REQUIRE(attached.has_value());
+  CHECK(*attached > 0);
 }

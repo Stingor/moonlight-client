@@ -7,6 +7,10 @@
 //
 // Les titres et les descriptions n'y sont pas : ils restent au catalogue des
 // quêtes, sous l'identifiant de la première étape.
+//
+// LA PAGE D'iRO WIKI d'une quête d'épisode se lit à part, dans
+// `data\yaml_files\quest_wiki.yml` (`scripts/yaml_tables/quest_wiki.py`), et
+// se pose sur l'atlas déjà lu : `AttachWiki`.
 
 #include <cstddef>
 #include <cstdint>
@@ -21,6 +25,7 @@
 namespace moonclient {
 
 inline constexpr std::string_view kQuestAtlasPath = "data\\yaml_files\\quest_atlas.yml";
+inline constexpr std::string_view kQuestWikiPath = "data\\yaml_files\\quest_wiki.yml";
 
 // La région des cartes d'instance ; son nom se traduit au client.
 inline constexpr std::string_view kAtlasInstanceRegion = "instances";
@@ -58,6 +63,12 @@ struct AtlasQuest {
   std::vector<std::uint32_t> steps;
   // Les chasses de toutes ses étapes, étape par étape.
   std::vector<AtlasHunt> hunts;
+  // L'adresse entière de sa page sur iRO Wiki ; vide : le wiki n'en a pas de
+  // sûre.
+  std::string wiki_address;
+  // Vrai quand l'adresse est celle de la page de son épisode, faute d'une page
+  // à elle.
+  bool wiki_whole_episode = false;
 };
 
 class QuestAtlas {
@@ -81,6 +92,12 @@ class QuestAtlas {
   [[nodiscard]] const AtlasQuest* Find(std::uint32_t first_quest_id) const;
   // L'entrée qui compte cette étape parmi les siennes ; nullptr sinon.
   [[nodiscard]] const AtlasQuest* FindByStep(std::uint32_t quest_id) const;
+
+  // POSE LES PAGES D'iRO WIKI de `quest_wiki.yml` sur les entrées qu'elles
+  // nomment par leur première étape. Rend combien en ont reçu une. Refuse un
+  // texte qui n'est pas du YAML, dont `version` n'est pas 1, ou sans `base`
+  // en « https:// » ; une entrée qui ne nomme aucune quête de l'atlas s'ignore.
+  [[nodiscard]] ro::core::Result<std::size_t> AttachWiki(std::string_view yaml_text);
 
   [[nodiscard]] std::size_t skipped() const noexcept { return skipped_; }
 
