@@ -29,6 +29,7 @@ add_library(ro_vfs STATIC
     src/item_properties.cpp
     src/item_stacking.cpp
     src/item_table.cpp
+    src/item_trade_rules.cpp
     src/indoor_maps.cpp
     src/item_words.cpp
     src/job_names.cpp

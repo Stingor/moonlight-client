@@ -202,6 +202,9 @@ void InventoryView::Apply(const ro::ui::InventoryWindowAction& asked, ro::net::C
       sent = ro::net::RequestFavorite(link, item->client_slot, !item->favorite);
       break;
     case ro::ui::ItemVerb::kToStorage: {
+      if (storage_refuses_ && storage_refuses_(*item)) {
+        return;
+      }
       // ⚠ LA CASE EST CELLE DU SAC, et le serveur lui retranche DEUX là où il
       // n'en retranche qu'un à celle du storage.
       const int amount = std::clamp(asked.amount, 1, static_cast<int>(item->amount));

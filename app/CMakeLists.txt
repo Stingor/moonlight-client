@@ -1107,6 +1107,7 @@ add_library(moonclient_items STATIC
     items/storage_cells_cache.cpp
     items/storage_tab_names.cpp
     items/pickup_refusal.cpp
+    items/storage_refusal.cpp
     items/transfer_hold.cpp
     items/warp_memo_report.cpp
     items/card_insert_line.cpp
@@ -1115,7 +1116,7 @@ add_library(moonclient_items STATIC
     items/view_equip_rows.cpp)
 
 target_link_libraries(moonclient_items
-    PUBLIC ro_core ro_sim ro_ui
+    PUBLIC ro_core ro_sim ro_ui ro_vfs
     PRIVATE yaml-cpp::yaml-cpp ro_warnings)
 
 target_include_directories(moonclient_items PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

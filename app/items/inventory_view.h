@@ -84,6 +84,12 @@ class InventoryView {
   // Facultatif.
   void SeeUseGate(ItemUseGate gate) { use_gate_ = std::move(gate); }
 
+  // LE JUGE DU DÉPÔT AU STORAGE : rend vrai quand il retient le dépôt, et c'est
+  // lui qui le dit au joueur. Facultatif.
+  void SeeStorageGuard(std::function<bool(const ro::sim::InventoryItem&)> refuses) {
+    storage_refuses_ = std::move(refuses);
+  }
+
   InventoryView(const ro::vfs::ItemTable* items, const ro::vfs::ItemWords* words,
                 ro::render::ItemIcons* icons);
 
@@ -137,6 +143,7 @@ class InventoryView {
   InventoryMailDesk mail_;
   InventoryPetDesk pet_;
   ItemUseGate use_gate_;
+  std::function<bool(const ro::sim::InventoryItem&)> storage_refuses_;
 
   // L'item se propose-t-il au pet ?
   [[nodiscard]] bool OffersToPet(const ro::sim::InventoryItem& item) const {

@@ -54,6 +54,9 @@ void CartView::Apply(const ro::ui::CartWindowAction& asked, ro::net::Connection&
   if (item == nullptr) {
     return;
   }
+  if (asked.verb == ro::ui::CartVerb::kToStorage && storage_refuses_ && storage_refuses_(*item)) {
+    return;
+  }
   const int amount = std::clamp(asked.amount, 1, static_cast<int>(item->amount));
   // ⚠ LA CASE EST CELLE DE LA CHARRETTE dans les deux sens : le serveur lui
   // retranche deux comme à celle du sac, et c'est le contenant d'où l'objet PART

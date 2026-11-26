@@ -972,6 +972,7 @@ add_executable(ro_tests
     vfs/item_stacking_test.cpp
     vfs/item_info_text_test.cpp
     vfs/item_table_test.cpp
+    vfs/item_trade_rules_test.cpp
     vfs/indoor_maps_test.cpp
     vfs/item_words_test.cpp
     vfs/map_music_table_test.cpp
@@ -1357,6 +1358,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/item_subcategory_test.cpp
         app/storage_costume_tab_test.cpp
         app/move_rooms_test.cpp
+        app/storage_refusal_test.cpp
         app/shortcut_file_test.cpp
         app/skill_tables_test.cpp
         app/status_view_test.cpp

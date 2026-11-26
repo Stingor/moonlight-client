@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -7,6 +8,7 @@
 
 #include "ro/net/connection.h"
 #include "ro/render/item_icons.h"
+#include "ro/sim/inventory.h"
 #include "ro/sim/world_fwd.h"
 #include "ro/ui/cart_window.h"
 #include "ro/vfs/item_table.h"
@@ -26,6 +28,12 @@ class CartView {
  public:
   // LES NOMS DES FORGERONS, confiés une fois la description ouverte.
   void SeeCreators(CreatorNames creators) noexcept { creators_ = creators; }
+
+  // LE JUGE DU DÉPÔT AU STORAGE : rend vrai quand il retient le dépôt, et c'est
+  // lui qui le dit au joueur. Facultatif.
+  void SeeStorageGuard(std::function<bool(const ro::sim::InventoryItem&)> refuses) {
+    storage_refuses_ = std::move(refuses);
+  }
 
   CartView(const ro::vfs::ItemTable* items, const ro::vfs::ItemWords* words,
            ro::render::ItemIcons* icons);
@@ -51,6 +59,7 @@ class CartView {
              const ro::sim::World& world);
 
  private:
+  std::function<bool(const ro::sim::InventoryItem&)> storage_refuses_;
   const ro::vfs::ItemTable* items_;
   const ro::vfs::ItemWords* words_;
   CreatorNames creators_;

@@ -3283,6 +3283,9 @@ tr: These behaviors only apply in PvP and WoE. A named player is added from thei
 fr: Ces prix sont élevés. Les confirmer ?
 tr: These prices are high. Confirm them?
 
+fr: Cet item
+tr: This item
+
 fr: Cet item ne peut pas être joint.
 tr: This item cannot be attached.
 
@@ -8958,6 +8961,15 @@ tr: total: %lld z
 
 fr: vous invite à rejoindre ce groupe.
 tr: invites you to join this party.
+
+fr: {} est un item de quête : il ne peut pas être déposé au storage. Il ne quitte votre inventory qu'en servant à sa quête, ou vendu à un PNJ. Le storage, l'échange, le cart, le courrier et le sol lui sont fermés pour une raison technique : garantir le bon déroulement de la quête.
+tr: {} is a quest item: it cannot be put in storage. It only leaves your inventory by being used for its quest, or sold to an NPC. Storage, trading, the cart, mail and the ground are closed to it for a technical reason: to keep the quest running properly.
+
+fr: {} est un item de quête : il ne peut pas être déposé au storage. Il ne quitte votre inventory qu'en servant à sa quête. Le storage, l'échange, le cart, le courrier et le sol lui sont fermés pour une raison technique : garantir le bon déroulement de la quête.
+tr: {} is a quest item: it cannot be put in storage. It only leaves your inventory by being used for its quest. Storage, trading, the cart, mail and the ground are closed to it for a technical reason: to keep the quest running properly.
+
+fr: {} ne peut pas être déposé au storage.
+tr: {} cannot be put in storage.
 
 fr: {} ne peut pas être envoyé par courrier.
 tr: {} cannot be sent by mail.

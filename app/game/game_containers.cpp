@@ -33,6 +33,7 @@
 #include "game/ui_stage.h"
 #include "game/warp_list_stage.h"
 #include "items/reported_item.h"
+#include "items/storage_refusal.h"
 #include "items/transfer_hold.h"
 #include "options/companion_zones_memory.h"
 #include "quest/quest_npc_node.h"
@@ -181,6 +182,7 @@ void Game::StageContainers() {
 }
 
 void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t now_ms) {
+  pieces_.storage_refusals->SeeTime(now_ms);
   // UNE ÉCHOPPE EN PRÉPARATION GÈLE LES TRANSFERTS : voir `HoldTransfers`. Le
   // refus se dit, sans quoi le geste passerait pour une fenêtre cassée.
   ro::ui::InventoryWindowAction bag_asked = answers.inventory;
