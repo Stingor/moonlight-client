@@ -30,6 +30,9 @@ std::size_t ClipboardOptions::capacity() const noexcept {
 }
 
 void ClipboardOptions::Declare(SettingsFile& into) {
+  // L'HISTORIQUE TIENT À LA MACHINE, comme son fichier : il ne suit aucun
+  // personnage. Changer de profil ne l'éteint donc pas — l'éteindre l'oublie.
+  const SettingsFile::MachineScope machine(into);
   into.Declare(kRecordingKey, &recording_);
   into.Declare(kSavedKey, &saved_);
   into.Declare(kCapacityKey, &capacity_);

@@ -19,6 +19,7 @@
 #include "game/settings_profile_port.h"
 #include "input/hotkey_file.h"
 #include "input/hotkeys.h"
+#include "options/clipboard_options.h"
 #include "support/temp_directory.h"
 
 namespace {
@@ -96,6 +97,21 @@ TEST_CASE("Réglages : la machine ne suit pas le profil", "[app][profils]") {
   file.AssignShared(shared);
   CHECK(fog);
   CHECK(volume == 80);
+}
+
+TEST_CASE("Réglages : l'historique du presse-papiers ne suit pas le profil", "[app][profils]") {
+  // Passer à un personnage dont le profil a l'historique éteint ne doit pas
+  // l'éteindre : l'éteindre l'oublie, et les copies d'avant seraient perdues.
+  const ro::test_support::TempDirectory folder;
+  moonclient::ClipboardOptions clipboard;
+  SettingsFile file(folder.path() / "reglages.yaml");
+  clipboard.Declare(file);
+  file.Load();
+  REQUIRE(clipboard.Change(moonclient::ClipboardOptions::RecordingAsked(true)));
+
+  CHECK_FALSE(file.SharedValues().contains("clipboard_history"));
+  file.AssignShared(file.SharedDefaults());
+  CHECK(clipboard.recording());
 }
 
 TEST_CASE("Réglages : une clé absente du profil reprend son défaut", "[app][profils]") {

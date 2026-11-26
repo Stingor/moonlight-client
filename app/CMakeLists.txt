@@ -762,13 +762,15 @@ target_link_libraries(moonclient_quests
 target_include_directories(moonclient_quests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # L'HISTORIQUE DU PRESSE-PAPIERS, sans fenêtre ni contexte graphique : ce qui
-# se note, ce qui remonte, ce que la capacité et le budget des images retirent.
+# se note, ce qui remonte, ce que la capacité et le budget des images retirent,
+# et ses réglages, qui ne suivent aucun profil.
 add_library(moonclient_clipboard STATIC
     capture/clipboard_history.cpp
-    capture/clipboard_history_file.cpp)
+    capture/clipboard_history_file.cpp
+    options/clipboard_options.cpp)
 
 target_link_libraries(moonclient_clipboard
-    PUBLIC ro_core ro_formats ro_ui
+    PUBLIC ro_core ro_formats ro_ui moonclient_settings moonclient_voiceoptions
     PRIVATE ro_warnings yaml-cpp::yaml-cpp)
 
 target_include_directories(moonclient_clipboard PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -2231,7 +2233,6 @@ add_executable(moonclient
     options/broadcast_balloon_options.cpp
     options/bubble_samples.cpp
     options/window_title_options.cpp
-    options/clipboard_options.cpp
     options/minimap_panel_options.cpp
     options/quest_tracker_options.cpp
     options/skin_options.cpp
