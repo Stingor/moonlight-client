@@ -9,6 +9,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -85,6 +86,35 @@ TEST_CASE("l'atlas range ses quêtes par région, dans l'ordre du fichier", "[qu
   CHECK(atlas->quests()[atlas->QuestsIn(2)[0]].first_quest_id == 7200);
 }
 
+TEST_CASE("une quête remplacée par une quête atteinte est dépassée, de proche en proche",
+          "[quest_atlas]") {
+  // Deux fils parallèles qui se rejoignent, puis un cycle.
+  auto atlas = QuestAtlas::Parse(R"(version: 1
+quests: {}
+replaced_by:
+  1100: [1102]
+  1101: [1103]
+  1102: [1108]
+  1103: [1105]
+  1104: [1106]
+  1108: [1106]
+  1105: [1107]
+  8001: [8002]
+  8002: [8001]
+  8003: "pas une liste"
+)");
+  REQUIRE(atlas.has_value());
+  CHECK(atlas->skipped() == 1);
+  const std::vector<std::uint32_t> finished{1106};
+  CHECK(atlas->Overtaken(finished) == std::vector<std::uint32_t>{1100, 1102, 1104, 1108});
+  // UNE QUÊTE EN COURS dit faites celles qu'elle remplace, pas elle-même.
+  const std::vector<std::uint32_t> active{1103};
+  CHECK(atlas->Overtaken(active) == std::vector<std::uint32_t>{1101});
+  const std::vector<std::uint32_t> looped{8001};
+  CHECK(atlas->Overtaken(looped) == std::vector<std::uint32_t>{8001, 8002});
+  CHECK(atlas->Overtaken(std::vector<std::uint32_t>{1100}).empty());
+}
+
 TEST_CASE("un atlas d'une autre version se refuse", "[quest_atlas]") {
   CHECK_FALSE(QuestAtlas::Parse("version: 2\nquests: {}\n").has_value());
   CHECK_FALSE(QuestAtlas::Parse("[1, 2]").has_value());
@@ -149,6 +179,11 @@ TEST_CASE("l'atlas livré avec le client se relit en entier", "[quest_atlas]") {
   }
   // CHAQUE QUÊTE SOUS UNE RÉGION, une seule fois.
   CHECK(listed == atlas->quests().size());
+  // LE PARCOURS D'ALONIE n'achève que ses deux dernières étapes ; elles disent
+  // faites toutes celles qu'il a remplacées.
+  const std::vector<std::uint32_t> alonie_finished{1106, 1107};
+  CHECK(atlas->Overtaken(alonie_finished) ==
+        std::vector<std::uint32_t>{1100, 1101, 1102, 1103, 1104, 1105, 1108});
   // LES PAGES D'iRO WIKI LIVRÉES nomment des quêtes de cet atlas.
   const auto attached = atlas->AttachWiki(ShippedTable("quest_wiki.yml"));
   REQUIRE(attached.has_value());

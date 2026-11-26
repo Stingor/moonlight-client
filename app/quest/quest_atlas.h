@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -93,6 +94,11 @@ class QuestAtlas {
   // L'entrée qui compte cette étape parmi les siennes ; nullptr sinon.
   [[nodiscard]] const AtlasQuest* FindByStep(std::uint32_t quest_id) const;
 
+  // LES QUÊTES DÉPASSÉES : celles qu'une quête de `reached` (en cours ou
+  // achevée) a remplacées, de proche en proche. Le serveur EFFACE une quête
+  // qu'il remplace : seule cette remontée la sait faite. Rangées, sans doublon.
+  [[nodiscard]] std::vector<std::uint32_t> Overtaken(std::span<const std::uint32_t> reached) const;
+
   // POSE LES PAGES D'iRO WIKI de `quest_wiki.yml` sur les entrées qu'elles
   // nomment par leur première étape. Rend combien en ont reçu une. Refuse un
   // texte qui n'est pas du YAML, dont `version` n'est pas 1, ou sans `base`
@@ -108,6 +114,8 @@ class QuestAtlas {
   std::vector<std::vector<std::size_t>> by_region_;
   // Étape -> rang de son entrée dans `quests_`, rangé par étape.
   std::vector<std::pair<std::uint32_t, std::size_t>> step_index_;
+  // (remplaçante, remplacée), rangé par remplaçante.
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> replacing_;
   std::size_t skipped_ = 0;
 };
 

@@ -71,6 +71,14 @@ QuestStage::AtlasFacts QuestStage::AtlasFactsNow() const {
       }
     }
   }
+  // DÉPASSÉES : une étape qu'un `changequest` a remplacée n'est plus nulle part
+  // au serveur ; une quête atteinte qui la remplace la dit faite.
+  if (atlas_ != nullptr) {
+    std::vector<std::uint32_t> reached = facts.active;
+    reached.insert(reached.end(), facts.finished.begin(), facts.finished.end());
+    const std::vector<std::uint32_t> overtaken = atlas_->Overtaken(reached);
+    facts.finished.insert(facts.finished.end(), overtaken.begin(), overtaken.end());
+  }
   std::ranges::sort(facts.active);
   std::ranges::sort(facts.finished);
   return facts;

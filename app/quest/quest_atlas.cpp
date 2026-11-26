@@ -114,6 +114,22 @@ ro::core::Result<QuestAtlas> QuestAtlas::Parse(std::string_view yaml_text) {
   }
   // UNE ÉTAPE QUE DEUX ENTRÉES REVENDIQUENT reste à la première.
   std::ranges::stable_sort(atlas.step_index_, {}, &std::pair<std::uint32_t, std::size_t>::first);
+  if (const YAML::Node replaced_by = whole["replaced_by"]; replaced_by && replaced_by.IsMap()) {
+    for (const auto& entry : replaced_by) {
+      try {
+        const auto replaced = entry.first.as<std::uint32_t>();
+        if (!entry.second.IsSequence()) {
+          throw YAML::BadConversion(entry.second.Mark());
+        }
+        for (const YAML::Node& replacing : entry.second) {
+          atlas.replacing_.emplace_back(replacing.as<std::uint32_t>(), replaced);
+        }
+      } catch (const YAML::Exception&) {
+        ++atlas.skipped_;
+      }
+    }
+  }
+  std::ranges::sort(atlas.replacing_);
   return atlas;
 }
 
@@ -183,6 +199,26 @@ const AtlasQuest* QuestAtlas::FindByStep(std::uint32_t quest_id) const {
   const auto found = std::ranges::lower_bound(step_index_, quest_id, {},
                                               &std::pair<std::uint32_t, std::size_t>::first);
   return found != step_index_.end() && found->first == quest_id ? &quests_[found->second] : nullptr;
+}
+
+std::vector<std::uint32_t> QuestAtlas::Overtaken(std::span<const std::uint32_t> reached) const {
+  std::vector<std::uint32_t> overtaken;
+  std::vector<std::uint32_t> pending(reached.begin(), reached.end());
+  while (!pending.empty()) {
+    const std::uint32_t replacing = pending.back();
+    pending.pop_back();
+    const auto [first, last] = std::ranges::equal_range(
+        replacing_, replacing, {}, &std::pair<std::uint32_t, std::uint32_t>::first);
+    for (auto edge = first; edge != last; ++edge) {
+      // ⚠ UN CYCLE DE REMPLACEMENTS s'arrête à la quête déjà vue.
+      if (std::ranges::find(overtaken, edge->second) == overtaken.end()) {
+        overtaken.push_back(edge->second);
+        pending.push_back(edge->second);
+      }
+    }
+  }
+  std::ranges::sort(overtaken);
+  return overtaken;
 }
 
 }  // namespace moonclient
