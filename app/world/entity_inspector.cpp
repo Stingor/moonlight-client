@@ -1,11 +1,20 @@
 #include "world/entity_inspector.h"
 
+#include <string_view>
 #include <utility>
+
+#include <SDL3/SDL.h>
 
 #include "ro/core/log.h"
 
 namespace moonclient {
 namespace {
+
+// LA SOURCE D'UN PNJ, telle que le serveur la range dans la fiche : la clé, et
+// le seul schéma qu'on accepte d'ouvrir. ⚠ L'ADRESSE VIENT DU SERVEUR et part au
+// système : tout ce qui n'est pas une adresse de VSCode est ignoré.
+constexpr std::string_view kSourceUrlKey = "Source VSCode";
+constexpr std::string_view kSourceUrlScheme = "vscode://";
 
 using ro::ui::EntityInspectorPhase;
 
@@ -53,7 +62,15 @@ void EntityInspector::Note(const ro::net::EntityPropsReply& reply) {
   }
   view_.phase = PhaseOf(reply.status);
   view_.rows.clear();
+  view_.source_url.clear();
   for (const ro::net::EntityProp& prop : reply.props) {
+    // L'adresse de la source devient le bouton, pas une ligne du tableau.
+    if (prop.key == kSourceUrlKey) {
+      if (prop.value.starts_with(kSourceUrlScheme)) {
+        view_.source_url = prop.value;
+      }
+      continue;
+    }
     view_.rows.push_back(ro::ui::EntityInspectorRow{.key = prop.key, .value = prop.value});
   }
 }
@@ -72,6 +89,10 @@ void EntityInspector::Advance(ro::ui::EntityInspectorWindowState& state,
   }
   if (answer.refresh && view_.phase != EntityInspectorPhase::kAsking) {
     Ask(now_ms);
+  }
+  if (answer.open_source && !view_.source_url.empty() && !SDL_OpenURL(view_.source_url.c_str())) {
+    ro::core::LogWarning("inspecteur : {} n'a pas pu s'ouvrir ({})", view_.source_url,
+                         SDL_GetError());
   }
   if (view_.phase == EntityInspectorPhase::kAsking &&
       now_ms - asked_ms_ >= kEntityInspectorWaitMs) {

@@ -4338,6 +4338,9 @@ tr: Open in browser
 fr: Ouvrir le carnet
 tr: Open the log
 
+fr: Ouvrir la source
+tr: Open source file
+
 fr: Où le trouver
 tr: Where to find it
 

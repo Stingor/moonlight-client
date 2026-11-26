@@ -45,6 +45,9 @@ struct EntityInspectorView {
   std::string subject;
   EntityInspectorPhase phase = EntityInspectorPhase::kAsking;
   std::vector<EntityInspectorRow> rows;
+  // L'adresse `vscode://` du script d'un PNJ, à la ligne de son en-tête. Vide :
+  // pas de bouton « Ouvrir la source ».
+  std::string source_url;
 };
 
 struct EntityInspectorWindowState {
@@ -56,6 +59,9 @@ struct EntityInspectorWindowState {
 struct EntityInspectorAnswer {
   // Redemander au serveur.
   bool refresh = false;
+  // Ouvrir `source_url`. ⚠ `ui` NE L'OUVRE PAS : lancer un programme du système
+  // se décide chez `app`.
+  bool open_source = false;
 };
 
 [[nodiscard]] EntityInspectorAnswer DrawEntityInspectorWindow(EntityInspectorWindowState& state,

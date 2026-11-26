@@ -4338,6 +4338,9 @@ tr: Abrir en el navegador
 fr: Ouvrir le carnet
 tr: Abrir el cuaderno
 
+fr: Ouvrir la source
+tr: Abrir el archivo fuente
+
 fr: Où le trouver
 tr: Dónde encontrarlo
 

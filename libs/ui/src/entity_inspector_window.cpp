@@ -96,6 +96,12 @@ void DrawFooter(EntityInspectorWindowState& state, const EntityInspectorView& vi
     }
     ImGui::SameLine();
   }
+  if (!view.source_url.empty()) {
+    if (SkinButton(core::Tr("Ouvrir la source"), art)) {
+      answer.open_source = true;
+    }
+    ImGui::SameLine();
+  }
   const char* const close = core::Tr("Fermer");
   ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0F, ImGui::GetContentRegionAvail().x -
                                                                    SkinButtonWidth(close, art)));

@@ -103,6 +103,24 @@ TEST_CASE("Inspecteur : la réponse d'une autre entité est jetée", "[app][enti
   CHECK(probe.inspector.view().rows[1].value == "Alice");
 }
 
+TEST_CASE("Inspecteur : la source VSCode devient le bouton, et lui seul",
+          "[app][entity_inspector]") {
+  constexpr const char* kUrl = "vscode://vscode-remote/ssh-remote+pv-serv/srv/moon/npc.txt:42:1";
+  Inspecting probe;
+  EntityPropsReply reply = Found(kPlayer);
+  reply.props.push_back({.key = "Source VSCode", .value = kUrl});
+  probe.inspector.Note(reply);
+  CHECK(probe.inspector.view().source_url == kUrl);
+  // L'adresse n'est pas une ligne du tableau.
+  CHECK(probe.inspector.view().rows.size() == 2);
+
+  // Une adresse qui n'est pas de VSCode ne s'ouvrira jamais.
+  reply.props.back().value = "file:///C:/Windows/System32/calc.exe";
+  probe.inspector.Note(reply);
+  CHECK(probe.inspector.view().source_url.empty());
+  CHECK(probe.inspector.view().rows.size() == 2);
+}
+
 TEST_CASE("Inspecteur : le refus et l'entité introuvable se disent", "[app][entity_inspector]") {
   Inspecting probe;
   EntityPropsReply reply;
