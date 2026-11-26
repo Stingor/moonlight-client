@@ -113,7 +113,7 @@ const ro::render::IconTexture* NpcTalkView::MonsterVignette(std::uint32_t monste
 }
 
 const ro::ui::NpcDialogView* NpcTalkView::Refresh(const ro::sim::World& world, std::uint32_t now_ms,
-                                                  bool menu_search) {
+                                                  bool menu_search, bool staff) {
   now_ms_ = now_ms;
   if (!world.npc_dialog().has_value()) {
     // ⚠ LES VIGNETTES MEURENT AVEC LA CONVERSATION : chacune tient une texture,
@@ -146,6 +146,7 @@ const ro::ui::NpcDialogView* NpcTalkView::Refresh(const ro::sim::World& world, s
   view_.menu = dialog.menu;
   view_.text_limit = ro::net::kNpcTextAnswerMaxBytes;
   view_.menu_search = menu_search;
+  view_.copyable = staff;
   return &view_;
 }
 

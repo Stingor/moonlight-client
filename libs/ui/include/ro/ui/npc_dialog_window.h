@@ -73,6 +73,9 @@ struct NpcDialogView {
   std::size_t text_limit = 0;
   // Le champ de recherche des longs menus, que le joueur peut couper.
   bool menu_search = true;
+  // LE LECTEUR EST DU STAFF : Ctrl enfoncé sur le texte, la page devient un
+  // champ où l'on sélectionne et copie ce que le PNJ a dit.
+  bool copyable = false;
   // Ce que le menu d'un item sait d'avance : vote shop, album.
   ItemLinkFacts link_facts;
 };
@@ -99,6 +102,15 @@ struct NpcDialogWindowState {
   // PAR LE HAUT : déposer le joueur à la FIN d'une liste de monstres le fait
   // remonter pour comprendre ce qu'il lit.
   std::uint32_t scrolled_page = 0;
+
+  // LA PAGE EN TEXTE COPIABLE (voir `NpcDialogView::copyable`) : son texte sans
+  // balises, lu une fois par page et par nombre de lignes, et si le champ a le
+  // clavier — c'est ce qui le garde Ctrl relâché.
+  std::string plain;
+  std::uint32_t plain_page = 0;
+  std::size_t plain_lines = 0;
+  bool plain_read = false;
+  bool plain_selecting = false;
 
   std::array<char, 64> menu_filter = {};
   // L'option que le clavier vise, comptée parmi les VISIBLES. Moins un : la

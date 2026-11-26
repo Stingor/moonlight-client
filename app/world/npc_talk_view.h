@@ -47,9 +47,11 @@ class NpcTalkView {
   // comme dans le monde.
   //
   // `menu_search` est le réglage du joueur : la couche `ui` ne lit aucun
-  // fichier, et ce qu'elle montre lui est donc passé.
+  // fichier, et ce qu'elle montre lui est donc passé. `staff` rend la page
+  // copiable sous Ctrl.
   [[nodiscard]] const ro::ui::NpcDialogView* Refresh(const ro::sim::World& world,
-                                                     std::uint32_t now_ms, bool menu_search);
+                                                     std::uint32_t now_ms, bool menu_search,
+                                                     bool staff);
 
   // Ce que le menu d'un item sait d'avance : vote shop, album. ⚠ À POSER APRÈS
   // `Refresh`, qui remet la vue à zéro.

@@ -431,7 +431,8 @@ void Game::DrawInterface(std::uint32_t now_ms) {
   // LE DIALOGUE, CROISÉ AVANT LE DESSIN : son texte vient du monde, le nom de
   // son PNJ de l'acteur, et ses icônes des accessoires.
   const UiStage::NpcTalk talk{
-      .view = dialogue_->Refresh(world_, now_ms, settings_->options().npc_menu_search()),
+      .view = dialogue_->Refresh(world_, now_ms, settings_->options().npc_menu_search(),
+                                 Rights().staff_tools),
       .art = dialogue_->art(),
       // L'APERÇU DE L'ÉTAT SURVOLÉ. ⚠ COMPOSÉ ICI parce qu'il croise la table de
       // l'installation et les icônes, que `ui` ne voit ni l'une ni l'autre.

@@ -22,6 +22,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "npc_dialog_copy.h"
 #include "ui_text.h"
 
 namespace ro::ui {
@@ -297,11 +298,12 @@ void DrawBody(NpcDialogWindowState& state, const NpcDialogView& view, const NpcD
   ImGui::BeginChild("texte", ImVec2(0.0F, height), ImGuiChildFlags_None);
   const float wrap = std::max(ImGui::GetContentRegionAvail().x, 1.0F);
   RelayOut(state, view, media, wrap);
-  const ImVec2 origin = ImGui::GetCursorScreenPos();
-  DrawFragments(state, media, origin, answer);
-  // Réserve la hauteur du contenu : c'est elle qui donne son ascenseur au
-  // défilement, puisque rien n'est posé par des widgets.
-  ImGui::Dummy(ImVec2(wrap, state.laid.height));
+  if (!DrawCopyableDialog(state, view, media.words, state.laid.height)) {
+    DrawFragments(state, media, ImGui::GetCursorScreenPos(), answer);
+    // Réserve la hauteur du contenu : c'est elle qui donne son ascenseur au
+    // défilement, puisque rien n'est posé par des widgets.
+    ImGui::Dummy(ImVec2(wrap, state.laid.height));
+  }
   // 🔴 L'ASCENSEUR DE L'ENFANT, PEINT ICI — tant qu'il est la fenêtre courante.
   // Sans cette ligne, la page défile SANS RIEN MONTRER : la palette rend les
   // pièces d'ImGui transparentes, puisqu'on les peint nous-mêmes.
