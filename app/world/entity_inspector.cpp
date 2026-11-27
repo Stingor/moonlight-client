@@ -1,5 +1,6 @@
 #include "world/entity_inspector.h"
 
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -30,6 +31,22 @@ using ro::ui::EntityInspectorPhase;
   return EntityInspectorPhase::kMissing;
 }
 
+// L'adresse ouvrable que porte la fiche, ou une chaîne vide.
+[[nodiscard]] std::string SourceUrlOf(const ro::net::EntityPropsReply& reply) {
+  for (const ro::net::EntityProp& prop : reply.props) {
+    if (prop.key == kSourceUrlKey && prop.value.starts_with(kSourceUrlScheme)) {
+      return prop.value;
+    }
+  }
+  return {};
+}
+
+void OpenSource(const std::string& url) {
+  if (!SDL_OpenURL(url.c_str())) {
+    ro::core::LogWarning("inspecteur : {} n'a pas pu s'ouvrir ({})", url, SDL_GetError());
+  }
+}
+
 }  // namespace
 
 void EntityInspector::Open(ro::ui::EntityInspectorWindowState& state, std::uint32_t gid,
@@ -49,11 +66,31 @@ ro::net::FrameOutcome EntityInspector::ApplyFrame(const ro::net::Frame& frame) {
     return frame.opcode == ro::net::kEntityPropsReplyOpcode ? ro::net::FrameOutcome::kUndecodable
                                                             : ro::net::FrameOutcome::kUnhandled;
   }
+  const bool asked_source = source_gid_ != 0 && reply->gid == source_gid_;
+  if (asked_source) {
+    source_gid_ = 0;
+    if (const std::string url = SourceUrlOf(*reply); !url.empty()) {
+      OpenSource(url);
+    } else {
+      // Refus, PNJ disparu, ou serveur qui ne sait pas où est le fichier.
+      ro::core::LogWarning("inspecteur : le serveur ne donne aucune source pour le PNJ {}",
+                           reply->gid);
+    }
+  }
   if (gid_ == 0 || reply->gid != gid_) {
-    return ro::net::FrameOutcome::kIgnored;
+    return asked_source ? ro::net::FrameOutcome::kApplied : ro::net::FrameOutcome::kIgnored;
   }
   Note(*reply);
   return ro::net::FrameOutcome::kApplied;
+}
+
+void EntityInspector::AskSource(ro::net::Connection& link, std::uint32_t npc_id) {
+  if (auto sent = ro::net::RequestEntityProps(link, npc_id); !sent) {
+    ro::core::LogWarning("inspecteur : demande de source non émise — {}",
+                         ro::core::Describe(sent.error()));
+    return;
+  }
+  source_gid_ = npc_id;
 }
 
 void EntityInspector::Note(const ro::net::EntityPropsReply& reply) {
@@ -62,13 +99,10 @@ void EntityInspector::Note(const ro::net::EntityPropsReply& reply) {
   }
   view_.phase = PhaseOf(reply.status);
   view_.rows.clear();
-  view_.source_url.clear();
+  view_.source_url = SourceUrlOf(reply);
   for (const ro::net::EntityProp& prop : reply.props) {
     // L'adresse de la source devient le bouton, pas une ligne du tableau.
     if (prop.key == kSourceUrlKey) {
-      if (prop.value.starts_with(kSourceUrlScheme)) {
-        view_.source_url = prop.value;
-      }
       continue;
     }
     view_.rows.push_back(ro::ui::EntityInspectorRow{.key = prop.key, .value = prop.value});
@@ -90,9 +124,8 @@ void EntityInspector::Advance(ro::ui::EntityInspectorWindowState& state,
   if (answer.refresh && view_.phase != EntityInspectorPhase::kAsking) {
     Ask(now_ms);
   }
-  if (answer.open_source && !view_.source_url.empty() && !SDL_OpenURL(view_.source_url.c_str())) {
-    ro::core::LogWarning("inspecteur : {} n'a pas pu s'ouvrir ({})", view_.source_url,
-                         SDL_GetError());
+  if (answer.open_source && !view_.source_url.empty()) {
+    OpenSource(view_.source_url);
   }
   if (view_.phase == EntityInspectorPhase::kAsking &&
       now_ms - asked_ms_ >= kEntityInspectorWaitMs) {

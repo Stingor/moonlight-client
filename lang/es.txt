@@ -4365,6 +4365,9 @@ tr: Abrir el cuaderno
 fr: Ouvrir la source
 tr: Abrir el archivo fuente
 
+fr: Ouvrir le script de ce PNJ dans VSCode, à sa ligne
+tr: Abrir el script de este PNJ en VSCode, en su línea
+
 fr: Où le trouver
 tr: Dónde encontrarlo
 

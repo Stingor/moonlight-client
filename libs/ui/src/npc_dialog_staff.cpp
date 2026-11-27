@@ -1,4 +1,4 @@
-#include "npc_dialog_copy.h"
+#include "npc_dialog_staff.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -7,7 +7,10 @@
 
 #include <imgui.h>
 
+#include "ro/core/i18n.h"
+#include "ro/ui/bug_report_window.h"
 #include "ro/ui/npc_dialog_text.h"
+#include "ro/ui/skinned_window.h"
 
 namespace ro::ui {
 namespace {
@@ -40,7 +43,7 @@ void ReadPlainText(NpcDialogWindowState& state, const NpcDialogView& view,
 
 bool DrawCopyableDialog(NpcDialogWindowState& state, const NpcDialogView& view,
                         const DialogVocabulary& words, float content_height) {
-  if (!view.copyable) {
+  if (!view.staff) {
     return false;
   }
   if (state.plain_page != view.page) {
@@ -66,6 +69,22 @@ bool DrawCopyableDialog(NpcDialogWindowState& state, const NpcDialogView& view,
   state.plain_selecting = ImGui::IsItemActive();
   ImGui::PopID();
   return true;
+}
+
+// ⚠ UN BOUTON SE RELIT PAR SON RANG DE POSE : le rapport de bug, s'il est
+// posé, prend le premier, et la source le suivant.
+void PoseDialogTitleActions(const NpcDialogWindowState& state, const NpcDialogView& view) {
+  PoseBugReportButton(state.bug_report);
+  if (view.staff) {
+    SetNextWindowTitleAction(core::Tr("Ouvrir la source"),
+                             core::Tr("Ouvrir le script de ce PNJ dans VSCode, à sa ligne"), true);
+  }
+}
+
+void ReadDialogTitleActions(const NpcDialogWindowState& state, const NpcDialogView& view,
+                            NpcDialogAnswer& answer) {
+  answer.report_bug = state.bug_report && TitleActionClicked(0);
+  answer.open_source = view.staff && TitleActionClicked(state.bug_report ? 1 : 0);
 }
 
 }  // namespace ro::ui

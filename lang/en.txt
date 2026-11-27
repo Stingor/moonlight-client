@@ -4365,6 +4365,9 @@ tr: Open the log
 fr: Ouvrir la source
 tr: Open source file
 
+fr: Ouvrir le script de ce PNJ dans VSCode, à sa ligne
+tr: Open this NPC's script in VSCode, at its line
+
 fr: Où le trouver
 tr: Where to find it
 

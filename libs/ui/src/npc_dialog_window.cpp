@@ -22,7 +22,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
-#include "npc_dialog_copy.h"
+#include "npc_dialog_staff.h"
 #include "ui_text.h"
 
 namespace ro::ui {
@@ -627,7 +627,7 @@ NpcDialogAnswer DrawNpcDialogWindow(NpcDialogWindowState& state, const NpcDialog
   // laquelle il FAUT répondre n'a rien à faire repliée en barre de titre. Le
   // joueur l'y laisserait sans savoir que le script l'attend, et rien à l'écran
   // ne le lui dirait. Le client d'origine n'en donne pas non plus.
-  PoseBugReportButton(state.bug_report);
+  PoseDialogTitleActions(state, view);
   if (!BeginSkinnedWindow(state.title.c_str(), &open, art, SkinnedTitle::kDescription,
                           ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
                               ImGuiWindowFlags_NoCollapse)) {
@@ -637,7 +637,7 @@ NpcDialogAnswer DrawNpcDialogWindow(NpcDialogWindowState& state, const NpcDialog
     }
     return answer;
   }
-  answer.report_bug = state.bug_report && TitleActionClicked(0);
+  ReadDialogTitleActions(state, view, answer);
 
   // ── La disposition à PIED FIXE ────────────────────────────────────────────
   // Texte (souple, défilement interne), menu (borné, défilement interne),

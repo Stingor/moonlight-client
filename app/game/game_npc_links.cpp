@@ -24,6 +24,7 @@
 #include "game/setting_destination_open.h"
 #include "game/ui_window_rounds.h"
 #include "options/setting_links.h"
+#include "world/entity_inspector.h"
 
 namespace moonclient {
 
@@ -35,6 +36,11 @@ void Game::FollowNpcDialogLink(const ro::ui::NpcDialogAnswer& answer, std::uint3
   // UNE RECETTE AUSSI, par son skill et ses composants.
   if (answer.hovered.kind == ro::ui::DialogTargetKind::kRecipe && craft_atlas_.has_value()) {
     craft_atlas_->NoteHoveredRecipe(answer.hovered.id);
+  }
+  // « OUVRIR LA SOURCE » DE LA BARRE DE TITRE : la fiche du PNJ qui parle,
+  // demandée au serveur, ouvre son script à son arrivée.
+  if (answer.open_source && world_.npc_dialog().has_value()) {
+    pieces_.entity_inspector->AskSource(link_, world_.npc_dialog()->npc_id);
   }
   // ── LE VOCABULAIRE DU CLIENT ──────────────────────────────────────────────
   switch (answer.followed) {

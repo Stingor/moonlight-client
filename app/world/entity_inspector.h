@@ -55,6 +55,12 @@ class EntityInspector {
   // Émet la demande en attente, s'il y en a une.
   void SendRequest(ro::net::Connection& link);
 
+  // « OUVRIR LA SOURCE » SANS LA FENÊTRE : demande la fiche de `npc_id`, et
+  // ouvre son adresse VSCode quand la réponse arrive. ⚠ INDÉPENDANT DE
+  // L'ENTITÉ INSPECTÉE : la fenêtre peut montrer une autre entité pendant ce
+  // temps, et la réponse sert aux deux si elles coïncident.
+  void AskSource(ro::net::Connection& link, std::uint32_t npc_id);
+
   [[nodiscard]] const ro::ui::EntityInspectorView& view() const noexcept { return view_; }
   [[nodiscard]] std::uint32_t gid() const noexcept { return gid_; }
 
@@ -67,6 +73,8 @@ class EntityInspector {
   std::string map_name_;
   std::uint32_t asked_ms_ = 0;
   std::optional<std::uint32_t> pending_request_;
+  // Le PNJ dont la source est demandée. Zéro : aucun.
+  std::uint32_t source_gid_ = 0;
   ro::ui::EntityInspectorView view_;
 };
 

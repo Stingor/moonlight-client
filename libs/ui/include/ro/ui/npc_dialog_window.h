@@ -73,9 +73,10 @@ struct NpcDialogView {
   std::size_t text_limit = 0;
   // Le champ de recherche des longs menus, que le joueur peut couper.
   bool menu_search = true;
-  // LE LECTEUR EST DU STAFF : Ctrl enfoncé sur le texte, la page devient un
-  // champ où l'on sélectionne et copie ce que le PNJ a dit.
-  bool copyable = false;
+  // LE LECTEUR EST DU STAFF. Ctrl enfoncé sur le texte, la page devient un
+  // champ où l'on sélectionne et copie ce que le PNJ a dit ; et la barre de
+  // titre porte « Ouvrir la source ».
+  bool staff = false;
   // Ce que le menu d'un item sait d'avance : vote shop, album.
   ItemLinkFacts link_facts;
 };
@@ -103,7 +104,7 @@ struct NpcDialogWindowState {
   // remonter pour comprendre ce qu'il lit.
   std::uint32_t scrolled_page = 0;
 
-  // LA PAGE EN TEXTE COPIABLE (voir `NpcDialogView::copyable`) : son texte sans
+  // LA PAGE EN TEXTE COPIABLE (voir `NpcDialogView::staff`) : son texte sans
   // balises, lu une fois par page et par nombre de lignes, et si le champ a le
   // clavier — c'est ce qui le garde Ctrl relâché.
   std::string plain;
@@ -199,6 +200,9 @@ struct NpcDialogAnswer {
   NpcDialogIntent intent = NpcDialogIntent::kNothing;
   // « Signaler un bug » : `app` compose le contexte du PNJ qui parle.
   bool report_bug = false;
+  // « Ouvrir la source » : `app` demande au serveur l'adresse du script du PNJ
+  // qui parle, et l'ouvre à son arrivée.
+  bool open_source = false;
   // Le rang choisi dans `options`, à PARTIR DE ZÉRO — une position d'affichage,
   // pas le rang du protocole.
   std::size_t option_index = 0;

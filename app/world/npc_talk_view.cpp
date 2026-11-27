@@ -146,7 +146,7 @@ const ro::ui::NpcDialogView* NpcTalkView::Refresh(const ro::sim::World& world, s
   view_.menu = dialog.menu;
   view_.text_limit = ro::net::kNpcTextAnswerMaxBytes;
   view_.menu_search = menu_search;
-  view_.copyable = staff;
+  view_.staff = staff;
   return &view_;
 }
 

@@ -163,7 +163,7 @@ add_library(ro_ui STATIC
     src/seat_layout.cpp
     src/web_door.cpp
     src/login_window.cpp
-    src/npc_dialog_copy.cpp
+    src/npc_dialog_staff.cpp
     src/npc_dialog_layout.cpp
     src/npc_dialog_parse.cpp
     src/npc_dialog_window.cpp
