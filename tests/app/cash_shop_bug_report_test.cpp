@@ -69,6 +69,7 @@ TEST_CASE("Rapport de la boutique : sans la case, le panier n'est pas payable",
   view.purchase = CashShopPurchaseNote::kRefused;
   view.refusal = "Points \"insuffisants\"";
   CashShopWindowState window;
+  window.use_event_points = false;
   window.cart.push_back(CashShopCartLine{.item_id = kHatId, .amount = 1, .price = kHatPrice});
 
   const moonclient::BugReportContext report = CashShopBugReport(window, view);

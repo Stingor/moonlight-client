@@ -128,8 +128,8 @@ struct CashShopWindowState {
   // Tri : 0 = nom, 1 = identifiant, 2 = coût.
   int sort = 0;
   bool ascending = true;
-  // Dépenser d'abord les points d'événement.
-  bool use_event_points = false;
+  // Dépenser d'abord les points d'événement — cochée par défaut.
+  bool use_event_points = true;
   ImGuiTextFilter filter;
   std::vector<CashShopCartLine> cart;
 

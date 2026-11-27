@@ -85,6 +85,11 @@ TEST_CASE("Boutique : les points d'événement ne se dépensent qu'au plus le to
   CHECK(CashShopSpendable(10, 5, true) == 15);
 }
 
+TEST_CASE("Boutique : les points d'événement se dépensent tant qu'on ne décoche pas",
+          "[ui][cash_shop]") {
+  CHECK(CashShopWindowState{}.use_event_points);
+}
+
 TEST_CASE("Boutique : ouverte sur un item, elle pose son onglet, son nom et le panier",
           "[ui][cash_shop]") {
   CashShopWindowState state;
