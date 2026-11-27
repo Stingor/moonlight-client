@@ -13,7 +13,7 @@ namespace moonclient {
 // Une case : toute demande d'échange reçue se refuse d'elle-même, sans que la
 // boîte ne paraisse. C'est le `/notrade` (`/nt`) du client du joueur, décoché
 // par défaut, et retenu d'une partie à l'autre comme chez lui.
-inline constexpr int kDealRefusalRowBase = 9300;
+inline constexpr int kDealRefusalRowBase = 9600;
 
 enum class DealRefusalRow : int {
   kRefuseDeals = 0,

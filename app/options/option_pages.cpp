@@ -16,8 +16,10 @@ static_assert(kMakeItemRowBase + static_cast<int>(MakeItemRow::kCount) <= kWeapo
               "la plage de la fabrication chevauche celle du refine");
 static_assert(kMapSignRowBase + static_cast<int>(MapSignRow::kCount) <= kPartyFriendRowBase,
               "la plage du bandeau de carte chevauche celle de la fenêtre Groupe / Amis");
-static_assert(kBalloonRowBase + static_cast<int>(BalloonRow::kCount) <= kDealRefusalRowBase,
-              "la plage du refus des échanges chevauche celle des bulles d'annonce");
+static_assert(kClipboardRowBase + static_cast<int>(ClipboardRow::kCount) <= kDealRefusalRowBase,
+              "la plage du refus des échanges chevauche celle du presse-papiers");
+static_assert(kSignboardRowBase + static_cast<int>(SignboardRow::kCount) <= kVoiceRowBase,
+              "la plage de la voix chevauche celle des enseignes");
 static_assert(kGreyWorldRowBase + static_cast<int>(GreyWorldRow::kCount) <= kCallRowBase,
               "la plage de l'appel d'urgence chevauche celle de GreyWorld");
 static_assert(kSpriteSoundRowBase + static_cast<int>(SpriteSoundRow::kCount) <= kMvpTrackerRowBase,
