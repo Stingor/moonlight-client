@@ -17,6 +17,7 @@
 #include "ro/ui/skin_widgets.h"
 
 #include "card_album_parts.h"
+#include "grid_fit.h"
 #include "ui_popup.h"
 #include "ui_scale.h"
 
@@ -646,10 +647,8 @@ void DrawBook(CardAlbumWindowState& state, const CardAlbumView& view, const Skin
   ArtSize(&layout.art_width, &layout.art_height);
   layout.cell_width = layout.art_width + 2.0F * margin;
   layout.cell_height = layout.art_height + 2.0F * margin + layout.name_height;
-  layout.columns =
-      std::max(1, static_cast<int>(std::floor((inner_width + gap) / (layout.cell_width + gap))));
-  layout.rows =
-      std::max(1, static_cast<int>(std::floor((inner_height + gap) / (layout.cell_height + gap))));
+  layout.columns = CellsThatFit(inner_width, layout.cell_width, gap, 1);
+  layout.rows = CellsThatFit(inner_height, layout.cell_height, gap, 1);
   layout.per_page = layout.columns * layout.rows;
   layout.per_spread = 2 * layout.per_page;
   state.per_spread = layout.per_spread;

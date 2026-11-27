@@ -17,6 +17,7 @@
 #include "ro/ui/trade_widgets.h"
 #include "ro/ui/wheel_gate.h"
 
+#include "grid_fit.h"
 #include "ui_scale.h"
 #include "ui_text.h"
 
@@ -529,8 +530,7 @@ void DrawGrid(CashShopWindowState& state, const CashShopView& view, const SkinAr
   state.chrome_width = window_width - inner.x;
   state.chrome_height = window_height - inner.y;
   state.snap_known = true;
-  const int columns =
-      std::max(1, static_cast<int>((inner.x + geometry.gap) / (geometry.width + geometry.gap)));
+  const int columns = CellsThatFit(inner.x, geometry.width, geometry.gap, 1);
 
   // 🔴 UN ONGLET PEUT COMPTER DES MILLIERS DE CARTES : seules les rangées
   // visibles se dessinent, sans quoi la fenêtre coûterait des milliers

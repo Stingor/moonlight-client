@@ -13,6 +13,7 @@
 #include <string>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -309,4 +310,33 @@ TEST_CASE("Album : les macarons du staff se dessinent sous Ctrl et Maj", "[ui][a
   CHECK(probe.Frame().verb == CardAlbumVerb::kNothing);
   io.AddKeyEvent(ImGuiMod_Shift, false);
   CHECK(probe.Frame().verb == CardAlbumVerb::kNothing);
+}
+
+// 🔴 LA FENÊTRE CALÉE MONTRE TOUT CE QU'ELLE A RÉSERVÉ. ImGui tronque sa taille
+// à l'entier après le calage : sous une échelle au pas non entier, la grille
+// perdait une colonne et une rangée, laissant une bande vide d'une pochette.
+TEST_CASE("Album : à toute échelle, la grille remplit la fenêtre calée", "[ui][album]") {
+  constexpr std::array<float, 4> kScales = {1.0F, 1.1F, 1.25F, 1.5F};
+  constexpr float kGapPixels = 10.0F;  // l'interstice d'origine entre pochettes
+  constexpr int kSettleFrames = 4;
+  for (const float scale : kScales) {
+    CAPTURE(scale);
+    AlbumProbe probe;
+    probe.ui.SetInterfaceScale(scale);
+    probe.state.open = true;
+    for (int frame = 0; frame < kSettleFrames; ++frame) {
+      (void)probe.Frame();
+    }
+    REQUIRE(probe.state.snap_ready);
+    const ImGuiWindow* window = ImGui::FindWindowByName("###card_album");
+    REQUIRE(window != nullptr);
+    // Ce que le calage a réservé, relu sur la taille finale de la fenêtre.
+    const float gap = kGapPixels * scale;
+    const ImVec2 step = probe.state.cell_step;
+    const float grid_width = (window->SizeFull.x - probe.state.chrome.x) * 0.5F;
+    const float grid_height = window->SizeFull.y - probe.state.chrome.y;
+    const int columns = static_cast<int>((grid_width + gap) / step.x + 0.5F);
+    const int rows = static_cast<int>((grid_height + gap) / step.y + 0.5F);
+    CHECK(probe.state.per_spread == 2 * columns * rows);
+  }
 }
