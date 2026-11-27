@@ -139,6 +139,15 @@ void Game::StageContainers() {
   // sépare le coffre personnel de celui de la guilde.
   // ⚠ SES FAVORIS DESCENDENT AVEC : ils vivent dans les réglages, qui savent
   // les écrire, et la vue ne fait que les lire.
+  //
+  // ⚠ LE FILTRE SE VIDE AVANT LA COMPOSITION, pas après : sinon la première
+  // image du coffre ouvert serait filtrée par ce qu'on cherchait dans l'autre.
+  const StorageGlance storage_before{windows_.storage->open, windows_.storage_view->open_shelf};
+  const StorageGlance storage_now{world_.storage_open(), world_.open_storage_id()};
+  if (StorageFilterResets(settings_->options().storage_filter_kept(), storage_before,
+                          storage_now)) {
+    windows_.storage->filter[0] = '\0';
+  }
   storage_->Refresh(world_, windows_.storage->tab, windows_.storage->filter,
                     &settings_->storage_favorites(), windows_.storage->sub_category,
                     &settings_->storage_tab_names());

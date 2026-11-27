@@ -344,12 +344,12 @@ class GameOptions {
   [[nodiscard]] bool unlock_notice() const noexcept { return unlock_notice_; }
   [[nodiscard]] bool skill_fail_shown() const noexcept { return skill_fail_shown_; }
 
-  // Ce que le joueur a demande de son sac. Pousse dans l'etat de la fenetre
-  // par `GameSettings::Refresh` : `ui` ne lit aucun reglage elle-meme.
+  // Poussés dans la fenêtre par `GameSettings::Refresh` : `ui` ne lit aucun réglage.
   [[nodiscard]] bool inventory_filter_shown() const noexcept { return inventory_filter_; }
   [[nodiscard]] bool cart_filter_shown() const noexcept { return cart_filter_; }
   [[nodiscard]] bool cart_size_locked() const noexcept { return cart_locked_; }
   [[nodiscard]] bool storage_filter_shown() const noexcept { return storage_filter_; }
+  [[nodiscard]] bool storage_filter_kept() const noexcept { return storage_filter_kept_; }
   [[nodiscard]] bool inventory_storage_button() const noexcept { return inventory_storage_button_; }
   [[nodiscard]] bool cart_storage_button() const noexcept { return cart_storage_button_; }
   [[nodiscard]] bool storage_peer_buttons() const noexcept { return storage_peer_buttons_; }
@@ -450,14 +450,14 @@ class GameOptions {
   bool minimal_effects_ = false;
   bool sky_effects_shown_ = true;  // ⚠ à nous, le client ne l'a pas
   std::string language_{kDefaultLanguage};
-  // Le champ de filtre est MASQUE par defaut : il coute une ligne a une fenetre
-  // qui en a peu.
+  // Le champ de filtre est masqué par défaut : il coûte une ligne.
   bool inventory_filter_ = false;
   bool cart_filter_ = false;
   bool cart_locked_ = false;
   // ⚠ VRAI PAR DÉFAUT, seul des trois : c'est la fenêtre où l'on cherche, et
   // celle dont les lignes sont les plus nombreuses.
   bool storage_filter_ = true;
+  bool storage_filter_kept_ = true;  // il survit à l'ouverture d'un autre coffre
   bool inventory_storage_button_ = false;
   bool cart_storage_button_ = false;
   bool storage_peer_buttons_ = false;

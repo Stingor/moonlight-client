@@ -214,6 +214,9 @@ enum class GameOption : std::uint8_t {
   kCartFilter,
   kCartLockSize,
   kStorageFilter,
+  // ⚠ SANS ELLE, OUVRIR UN AUTRE COFFRE VIDE LE FILTRE : ce qu'on cherchait dans
+  // l'un y cacherait ce qu'on vient prendre dans l'autre.
+  kStorageFilterKept,
   // LA DISPOSITION DES ONGLETS, une par fenêtre. ⚠ LE MÊME SENS POUR LES TROIS
   // — « verticaux » —, avec un défaut qui diverge : debout dans le sac et la
   // charrette comme au client, couchés dans le coffre dont les colonnes se

@@ -1373,6 +1373,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/cast_skill_cases_test.cpp
         app/unit_tick_extras_test.cpp
         app/storage_favorites_test.cpp
+        app/storage_filter_reset_test.cpp
         app/storage_cells_cache_test.cpp
         app/craft_book_test.cpp
         app/craft_odds_test.cpp

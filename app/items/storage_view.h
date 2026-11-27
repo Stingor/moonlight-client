@@ -21,6 +21,26 @@
 
 namespace moonclient {
 
+// CE QU'UNE IMAGE VOIT DU COFFRE : la session est-elle ouverte, et sur lequel.
+struct StorageGlance {
+  bool open = false;
+  std::uint8_t shelf = ro::ui::kNoShelfOpen;
+};
+
+// LE FILTRE SE VIDE-T-IL ? Seulement quand le joueur ne le garde pas, et qu'un
+// AUTRE coffre vient de s'ouvrir : une session qui commence, ou un coffre qui en
+// remplace un autre sous la même session.
+//
+// ⚠ `before` EST L'IMAGE PRÉCÉDENTE, que la fenêtre porte encore au moment où
+// l'on compose la suivante.
+[[nodiscard]] constexpr bool StorageFilterResets(bool kept, StorageGlance before,
+                                                 StorageGlance now) noexcept {
+  if (kept || !now.open) {
+    return false;
+  }
+  return !before.open || before.shelf != now.shelf;
+}
+
 // LE COFFRE, VU DE LA PARTIE.
 //
 // ⚠ IL CROISE LES MÊMES QUATRE SOURCES QUE SES DEUX SŒURS, et de la même façon :

@@ -10786,6 +10786,12 @@ tr: Keep the client's duration
 fr: Garder les lignes tapées d'une partie à l'autre
 tr: Keep typed lines between sessions
 
+fr: Garder le filtre d'un storage à l'autre
+tr: Keep the filter from one storage to another
+
+fr: Ce qu'on a tapé dans le filtre y reste quand on ouvre un autre storage.\n\nDécoche pour qu'il se vide à chaque ouverture : ce qu'on cherchait dans l'un ne cachera plus ce qu'on vient prendre dans l'autre.
+tr: What you typed in the filter stays when you open another storage.\n\nUntick to have it cleared at each opening: what you were looking for in one will no longer hide what you came to take from the other.
+
 fr: Garment
 tr: Garment
 

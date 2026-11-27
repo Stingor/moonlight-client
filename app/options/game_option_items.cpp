@@ -178,6 +178,14 @@ void GameOptions::ComposeItemWindowRows() {
                 "la fenêtre où l'on cherche, donc la seule des trois où il est posé "
                 "d'avance."),
              nullptr, storage_filter_));
+  // ⚠ SANS CHAMP, IL N'Y A RIEN À GARDER : un filtre masqué se vide déjà.
+  storage_rows_.push_back(
+      Toggle(GameOption::kStorageFilterKept, Tr("Garder le filtre d'un storage à l'autre"),
+             Tr("Ce qu'on a tapé dans le filtre y reste quand on ouvre un autre storage."
+                "\n\nDécoche pour qu'il se vide à chaque ouverture : ce qu'on cherchait "
+                "dans l'un ne cachera plus ce qu'on vient prendre dans l'autre."),
+             nullptr, storage_filter_kept_));
+  storage_rows_.back().disabled = !storage_filter_;
   storage_rows_.push_back(
       Toggle(GameOption::kStorageTypeTabs, Tr("Filtres par type d'item"),
              Tr("Les DIX onglets du storage — Tout, favoris, consos, armes, armures, "

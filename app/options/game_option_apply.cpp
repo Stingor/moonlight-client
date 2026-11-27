@@ -360,6 +360,7 @@ void GameOptions::Apply(GameOption which, const OptionTargets& to) {
     case GameOption::kCartStorageButton:
     case GameOption::kCartHoverDescription:
     case GameOption::kStorageFilter:
+    case GameOption::kStorageFilterKept:
     case GameOption::kStoragePeerButtons:
     case GameOption::kStorageHoverDescription:
     case GameOption::kCharacterHoverDescription:

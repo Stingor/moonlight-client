@@ -68,6 +68,7 @@ constexpr const char* kInventoryFilterKey = "bag_filter";
 constexpr const char* kCartFilterKey = "cart_filter";
 constexpr const char* kCartSizeKey = "cart_size_locked";
 constexpr const char* kStorageFilterKey = "storage_filter";
+constexpr const char* kStorageFilterKeptKey = "storage_filter_kept";
 constexpr const char* kInventoryStorageButtonKey = "bag_button_storage";
 constexpr const char* kCartStorageButtonKey = "cart_button_storage";
 // ⚠ LES DEUX CLÉS AU-DESSUS GARDENT LEUR NOM D'ORIGINE, alors qu'elles
@@ -551,6 +552,7 @@ void GameOptions::Declare(SettingsFile& into) {
   into.Declare(kCartSizeKey, &cart_locked_);
   page(OptionSection::kStorage);
   into.Declare(kStorageFilterKey, &storage_filter_);
+  into.Declare(kStorageFilterKeptKey, &storage_filter_kept_);
   page(OptionSection::kInventory);
   into.Declare(kInventoryStorageButtonKey, &inventory_storage_button_);
   page(OptionSection::kCart);
