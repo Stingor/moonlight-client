@@ -170,6 +170,8 @@ const char* ItemTabLabel(ItemTab tab) {
       return core::Tr("Costumes");
     case ItemTab::kCash:
       return core::Tr("Cash");
+    case ItemTab::kPetEgg:
+      return core::Tr("Œufs");
   }
   return "";
 }

@@ -1,0 +1,75 @@
+// LES TUILES DES ONGLETS D'OBJETS, debout et couchées.
+
+#include <array>
+#include <cstddef>
+
+#include "ro/render/skin_pieces.h"
+#include "ro/ui/inventory_window.h"
+
+namespace ro::ui {
+namespace {
+
+using render::SkinPiece;
+
+struct TabLook {
+  SkinPiece on;
+  SkinPiece off;
+};
+
+const std::array<TabLook, kItemTabCount>& TabLooks() {
+  static const std::array<TabLook, kItemTabCount> looks = {
+      TabLook{SkinPiece::kTabAllOn, SkinPiece::kTabAllOff},
+      TabLook{SkinPiece::kTabConsumableOn, SkinPiece::kTabConsumableOff},
+      TabLook{SkinPiece::kTabEquipmentOn, SkinPiece::kTabEquipmentOff},
+      TabLook{SkinPiece::kTabAmmoOn, SkinPiece::kTabAmmoOff},
+      TabLook{SkinPiece::kTabEtcOn, SkinPiece::kTabEtcOff},
+      TabLook{SkinPiece::kTabCardOn, SkinPiece::kTabCardOff},
+      TabLook{SkinPiece::kTabFavoriteOn, SkinPiece::kTabFavoriteOff},
+      TabLook{SkinPiece::kTabWeaponOn, SkinPiece::kTabWeaponOff},
+      TabLook{SkinPiece::kTabArmorOn, SkinPiece::kTabArmorOff},
+      // ⚠ L'APPARAT REPREND LA TUILE DE L'ÉQUIPEMENT, et ce n'est pas un repli :
+      // `tab_cos` EST la tuile d'apparat, que le client donne aussi à l'onglet
+      // « Equip » du sac. Deux onglets, une image — et deux fenêtres qui ne les
+      // montrent jamais ensemble.
+      TabLook{SkinPiece::kTabEquipmentOn, SkinPiece::kTabEquipmentOff},
+      TabLook{SkinPiece::kTabCashOn, SkinPiece::kTabCashOff},
+      // Le cadre vierge des coffres : l'icône d'œuf se pose dessus.
+      TabLook{SkinPiece::kTabStorageOn, SkinPiece::kTabStorageOff},
+  };
+  return looks;
+}
+
+// Les mêmes, couchés. ⚠ L'ORDRE EST CELUI DE `ItemTab`, comme au-dessus : les
+// deux tables s'indexent par le même rang, et les désaccorder donnerait à un
+// onglet l'image de son voisin dans une seule des deux dispositions.
+const std::array<TabLook, kItemTabCount>& LyingTabLooks() {
+  static const std::array<TabLook, kItemTabCount> looks = {
+      TabLook{SkinPiece::kTabHAllOn, SkinPiece::kTabHAllOff},
+      TabLook{SkinPiece::kTabHConsumableOn, SkinPiece::kTabHConsumableOff},
+      TabLook{SkinPiece::kTabHEquipmentOn, SkinPiece::kTabHEquipmentOff},
+      TabLook{SkinPiece::kTabHAmmoOn, SkinPiece::kTabHAmmoOff},
+      TabLook{SkinPiece::kTabHEtcOn, SkinPiece::kTabHEtcOff},
+      TabLook{SkinPiece::kTabHCardOn, SkinPiece::kTabHCardOff},
+      TabLook{SkinPiece::kTabHFavoriteOn, SkinPiece::kTabHFavoriteOff},
+      TabLook{SkinPiece::kTabHWeaponOn, SkinPiece::kTabHWeaponOff},
+      TabLook{SkinPiece::kTabHArmorOn, SkinPiece::kTabHArmorOff},
+      TabLook{SkinPiece::kTabHEquipmentOn, SkinPiece::kTabHEquipmentOff},
+      TabLook{SkinPiece::kTabHCashOn, SkinPiece::kTabHCashOff},
+      TabLook{SkinPiece::kTabHStorageOn, SkinPiece::kTabHStorageOff},
+  };
+  return looks;
+}
+
+}  // namespace
+
+render::SkinPiece ItemTabPiece(ItemTab tab, bool active) {
+  const TabLook& look = TabLooks()[static_cast<std::size_t>(tab)];
+  return active ? look.on : look.off;
+}
+
+render::SkinPiece ItemTabPieceLying(ItemTab tab, bool active) {
+  const TabLook& look = LyingTabLooks()[static_cast<std::size_t>(tab)];
+  return active ? look.on : look.off;
+}
+
+}  // namespace ro::ui

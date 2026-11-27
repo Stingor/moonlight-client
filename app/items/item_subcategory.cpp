@@ -200,13 +200,14 @@ SubCategoryKind SubCategoryKindOf(ro::ui::ItemTab tab) {
     case ro::ui::ItemTab::kConsumable:
     case ro::ui::ItemTab::kEtc:
     case ro::ui::ItemTab::kCash:
+    case ro::ui::ItemTab::kPetEgg:
     case ro::ui::ItemTab::kFavorite:
       // ⚠ « TOUT » ET « FAVORIS » N'EN ONT PAS, et c'est délibéré : ils mêlent
       // les familles, donc une liste de sous-types y mêlerait des types d'arme
       // et des emplacements sans qu'aucun ne dise de quoi il parle.
       return SubCategoryKind::kNone;
     case ro::ui::ItemTab::kEquipment:
-      // ⚠ LE COFFRE NE LE MONTRE PAS : ses dix onglets séparent les armes des
+      // ⚠ LE COFFRE NE LE MONTRE PAS : ses onze onglets séparent les armes des
       // armures, et cet onglet-ci n'appartient qu'aux deux fenêtres à grille, qui
       // n'ont pas de sous-type. Le cas reste écrit pour que l'ajout d'un onglet
       // au coffre ne passe pas en silence.

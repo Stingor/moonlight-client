@@ -42,6 +42,9 @@ constexpr float kTabBridgeOverlapPixels = 2.0F;
 constexpr ImU32 kTabBodyColor = IM_COL32(255, 255, 255, 255);
 constexpr ImU32 kFavoriteTabBodyColor = IM_COL32(0xD1, 0xDC, 0xE8, 255);
 
+// Ce qu'une icône posée sur un cadre d'onglet laisse de chaque bord.
+constexpr float kTabIconInsetPixels = 2.0F;
+
 // Ce qu'on affiche à la place d'une icône absente.
 constexpr const char* kMissingIcon = "?";
 
@@ -49,54 +52,6 @@ struct TabLook {
   SkinPiece on;
   SkinPiece off;
 };
-
-const std::array<TabLook, kItemTabCount>& TabLooks() {
-  static const std::array<TabLook, kItemTabCount> looks = {
-      TabLook{SkinPiece::kTabAllOn, SkinPiece::kTabAllOff},
-      TabLook{SkinPiece::kTabConsumableOn, SkinPiece::kTabConsumableOff},
-      TabLook{SkinPiece::kTabEquipmentOn, SkinPiece::kTabEquipmentOff},
-      TabLook{SkinPiece::kTabAmmoOn, SkinPiece::kTabAmmoOff},
-      TabLook{SkinPiece::kTabEtcOn, SkinPiece::kTabEtcOff},
-      TabLook{SkinPiece::kTabCardOn, SkinPiece::kTabCardOff},
-      TabLook{SkinPiece::kTabFavoriteOn, SkinPiece::kTabFavoriteOff},
-      TabLook{SkinPiece::kTabWeaponOn, SkinPiece::kTabWeaponOff},
-      TabLook{SkinPiece::kTabArmorOn, SkinPiece::kTabArmorOff},
-      // ⚠ L'APPARAT REPREND LA TUILE DE L'ÉQUIPEMENT, et ce n'est pas un repli :
-      // `tab_cos` EST la tuile d'apparat, que le client donne aussi à l'onglet
-      // « Equip » du sac. Deux onglets, une image — et deux fenêtres qui ne les
-      // montrent jamais ensemble.
-      TabLook{SkinPiece::kTabEquipmentOn, SkinPiece::kTabEquipmentOff},
-      TabLook{SkinPiece::kTabCashOn, SkinPiece::kTabCashOff},
-  };
-  return looks;
-}
-
-// Les mêmes, couchés. ⚠ L'ORDRE EST CELUI DE `ItemTab`, comme au-dessus : les
-// deux tables s'indexent par le même rang, et les désaccorder donnerait à un
-// onglet l'image de son voisin dans une seule des deux dispositions.
-const std::array<TabLook, kItemTabCount>& LyingTabLooks() {
-  static const std::array<TabLook, kItemTabCount> looks = {
-      TabLook{SkinPiece::kTabHAllOn, SkinPiece::kTabHAllOff},
-      TabLook{SkinPiece::kTabHConsumableOn, SkinPiece::kTabHConsumableOff},
-      TabLook{SkinPiece::kTabHEquipmentOn, SkinPiece::kTabHEquipmentOff},
-      TabLook{SkinPiece::kTabHAmmoOn, SkinPiece::kTabHAmmoOff},
-      TabLook{SkinPiece::kTabHEtcOn, SkinPiece::kTabHEtcOff},
-      TabLook{SkinPiece::kTabHCardOn, SkinPiece::kTabHCardOff},
-      TabLook{SkinPiece::kTabHFavoriteOn, SkinPiece::kTabHFavoriteOff},
-      TabLook{SkinPiece::kTabHWeaponOn, SkinPiece::kTabHWeaponOff},
-      TabLook{SkinPiece::kTabHArmorOn, SkinPiece::kTabHArmorOff},
-      TabLook{SkinPiece::kTabHEquipmentOn, SkinPiece::kTabHEquipmentOff},
-      TabLook{SkinPiece::kTabHCashOn, SkinPiece::kTabHCashOff},
-  };
-  return looks;
-}
-
-// LA TABLE DE LA DISPOSITION DEMANDÉE. ⚠ LES DEUX S'INDEXENT PAR LE MÊME RANG —
-// celui de `ItemTab` —, et c'est ce qui permet de choisir la table sans toucher
-// au reste du dessin.
-const std::array<TabLook, kItemTabCount>& TabLooksFor(bool lying) {
-  return lying ? LyingTabLooks() : TabLooks();
-}
 
 // LES DEUX TUILES D'UN ONGLET, une fois la disposition ET le fond des favoris
 // tranchés.
@@ -109,7 +64,8 @@ const std::array<TabLook, kItemTabCount>& TabLooksFor(bool lying) {
     return look.lying ? TabLook{SkinPiece::kTabHFavoritePlainOn, SkinPiece::kTabHFavoritePlainOff}
                       : TabLook{SkinPiece::kTabFavoritePlainOn, SkinPiece::kTabFavoritePlainOff};
   }
-  return TabLooksFor(look.lying)[static_cast<std::size_t>(tab)];
+  return look.lying ? TabLook{ItemTabPieceLying(tab, true), ItemTabPieceLying(tab, false)}
+                    : TabLook{ItemTabPiece(tab, true), ItemTabPiece(tab, false)};
 }
 
 // CE QU'UN ONGLET A PRIS, et ce qui s'est passé dessus.
@@ -137,7 +93,8 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   const SkinImage& image = art.Get(active ? pieces.on : pieces.off);
   // ⚠ L'ART PEUT MANQUER même quand on le demande : une installation incomplète
   // n'a pas de tuile. On retombe alors sur le libellé, qui se lit toujours.
-  const bool tile = look.images && image.usable();
+  const bool egg_icon = tab == ItemTab::kPetEgg;
+  const bool tile = look.images && image.usable() && (!egg_icon || look.pet_egg_icon.usable());
   const char* const label = ItemTabLabel(tab);
 
   float length = ImGui::GetFrameHeight();
@@ -160,6 +117,12 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   if (tile) {
     into->AddImage(image.id, drawn.min, drawn.max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
                    PaintedTint(art.look().item_tab_tint));
+    if (egg_icon) {
+      const ImVec2 middle((drawn.min.x + drawn.max.x) * 0.5F, (drawn.min.y + drawn.max.y) * 0.5F);
+      const float half = std::min(size.x, size.y) * 0.5F - kTabIconInsetPixels;
+      into->AddImage(look.pet_egg_icon.id, ImVec2(middle.x - half, middle.y - half),
+                     ImVec2(middle.x + half, middle.y + half));
+    }
   } else {
     into->AddRectFilled(drawn.min, drawn.max, active ? art.look().active_tab : art.look().idle_tab);
     // Le libellé est centré sur les deux axes. Debout, la bande a été taillée
@@ -212,16 +175,6 @@ void NoteTab(const TabDrawn& drawn, ItemTab tab, bool active, TabStripResult& re
 }
 
 }  // namespace
-
-render::SkinPiece ItemTabPiece(ItemTab tab, bool active) {
-  const TabLook& look = TabLooks()[static_cast<std::size_t>(tab)];
-  return active ? look.on : look.off;
-}
-
-render::SkinPiece ItemTabPieceLying(ItemTab tab, bool active) {
-  const TabLook& look = LyingTabLooks()[static_cast<std::size_t>(tab)];
-  return active ? look.on : look.off;
-}
 
 // L'identité ImGui de l'invite de quantité. ⚠ JAMAIS TRADUITE : c'est une clé,
 // pas un texte, et la changer de langue en ferait un autre surgissant.

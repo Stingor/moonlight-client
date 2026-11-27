@@ -153,6 +153,9 @@ struct StorageWindowView {
   // LES SOUS-TYPES PRÉSENTS, sous l'onglet — voir `sub_category`. ⚠ DES VUES,
   // qui ne valent que pour l'image, comme celles des coffres.
   std::span<const StorageSubCategoryView> sub_categories;
+  // L'ICÔNE DE L'ONGLET DES ŒUFS, posée par l'appelant. Vide, l'onglet écrit son
+  // libellé.
+  SkinImage pet_egg_tab_icon;
   // Le personnage pousse-t-il une charrette ? Sans elle, rien à proposer.
   bool cart_available = false;
   // ⚠ L'ÉTAT DES DEUX AUTRES, pour que chaque raccourci dise ce que le clic VA

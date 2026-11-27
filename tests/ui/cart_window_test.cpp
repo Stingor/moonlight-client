@@ -15,10 +15,11 @@ TEST_CASE("Charrette : six onglets, et pas celui des favoris", "[ui][charrette]"
   const auto tabs = CartTabs();
   CHECK(tabs.size() == 6);
   CHECK(std::ranges::find(tabs, ItemTab::kFavorite) == tabs.end());
-  // ⚠ NI AUCUN DES QUATRE DU COFFRE : il sépare les armes des armures et sort le
-  // cash des consommables ; la charrette garde le découpage du client.
+  // ⚠ NI AUCUN DES CINQ DU COFFRE : il sépare les armes des armures, sort le
+  // cash des consommables et les œufs du divers ; la charrette garde le
+  // découpage du client.
   for (const ItemTab absent :
-       {ItemTab::kWeapon, ItemTab::kArmor, ItemTab::kCostume, ItemTab::kCash}) {
+       {ItemTab::kWeapon, ItemTab::kArmor, ItemTab::kCostume, ItemTab::kCash, ItemTab::kPetEgg}) {
     CHECK(std::ranges::find(tabs, absent) == tabs.end());
   }
 

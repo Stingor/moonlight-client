@@ -163,8 +163,9 @@ inline constexpr std::uint16_t kItemBoundToOwner = 2;
 // commodité : c'est un fait que le fil porte. Une fenêtre qui la calculerait
 // elle-même la recalculerait dans chacune — le sac, la charrette, le coffre —
 // et les trois dériveraient.
-// 🔴 SEPT FAMILLES ET NON CINQ, parce que le COFFRE sépare ce que le sac
-// réunit : les armes des armures, le cash des consommables. Ranger la famille
+// 🔴 HUIT FAMILLES ET NON CINQ, parce que le COFFRE sépare ce que le sac
+// réunit : les armes des armures, le cash des consommables, les œufs du
+// divers. Ranger la famille
 // grossière ici aurait obligé le coffre à refaire le tri sur les types — un
 // second découpage, qui dériverait du premier à la première divergence.
 //
@@ -181,6 +182,10 @@ enum class ItemCategory : std::uint8_t {
   // L'objet de boutique — le serveur lui donne son propre type, et le coffre son
   // propre onglet. Le sac, lui, le range avec les consommables.
   kCash,
+  // L'ŒUF DE FAMILIER. Le serveur Moonlight l'envoie sous son propre type, au
+  // lieu de le replier sur l'armure comme rAthena : le coffre lui donne son
+  // onglet, le sac le range avec le divers (`ItemCategoryIsEtc`).
+  kPetEgg,
   // ⚠ « AUCUNE DES AUTRES » EXISTE, et il faut la nommer : le serveur envoie des
   // types que ces listes ne couvrent pas, et les forcer dans « divers » les
   // ferait apparaître là où ils n'ont rien à faire. Ils ne se voient que dans
@@ -199,6 +204,11 @@ enum class ItemCategory : std::uint8_t {
 // « Conso » : les consommables ET les objets de boutique, que le client mêle.
 [[nodiscard]] constexpr bool ItemCategoryIsUsable(ItemCategory family) noexcept {
   return family == ItemCategory::kConsumable || family == ItemCategory::kCash;
+}
+
+// « Etc » : le divers ET les œufs, que le sac réunit et que le coffre sépare.
+[[nodiscard]] constexpr bool ItemCategoryIsEtc(ItemCategory family) noexcept {
+  return family == ItemCategory::kEtc || family == ItemCategory::kPetEgg;
 }
 
 // « Equip » : les armes ET les armures — protections, apparat et ombre compris.

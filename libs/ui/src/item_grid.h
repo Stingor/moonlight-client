@@ -224,6 +224,10 @@ struct TabStripLook {
   // ⚠ LE PONT DE L'ONGLET ACTIF SUIT : il prolonge le corps de la tuile, et un
   // pont gris-bleu sous un cœur blanc se verrait comme un défaut.
   bool favorite_tinted = true;
+  // L'ICÔNE POSÉE SUR L'ONGLET DES ŒUFS, que l'installation ne dessine pas : il
+  // n'a que le cadre vierge des coffres. Sans elle, l'onglet retombe sur son
+  // libellé — un cadre vide ne dirait pas ce qu'il range.
+  SkinImage pet_egg_icon;
 };
 
 // L'ÉPAISSEUR DE LA BANDE : sa largeur si elle est debout, sa hauteur si elle

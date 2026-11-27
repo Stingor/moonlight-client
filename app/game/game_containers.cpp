@@ -148,6 +148,7 @@ void Game::StageContainers() {
   // rangée, et c'est le monde qui les tient.
   windows_.storage_view->shelves = storage_->shelves();
   windows_.storage_view->sub_categories = storage_->sub_categories();
+  windows_.storage_view->pet_egg_tab_icon = storage_->pet_egg_tab_icon();
   windows_.storage_view->open_shelf = world_.open_storage_id();
   windows_.storage_view->cart_available = bag_->cart_available();
   // ⚠ NI CELLE-CI : la banque s'ouvre sur la RÉPONSE du serveur, qui bascule.

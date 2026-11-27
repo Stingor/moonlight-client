@@ -13372,6 +13372,9 @@ tr: Ojo
 fr: Œuf vierge : rien à éclore.
 tr: Huevo vacío: nada que eclosionar.
 
+fr: Œufs
+tr: Huevos
+
 fr: —
 tr: —
 

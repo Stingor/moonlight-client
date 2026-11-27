@@ -27,12 +27,13 @@ namespace {
 
 using render::SkinPiece;
 
-// LES DIX ONGLETS DU COFFRE.
+// LES ONZE ONGLETS DU COFFRE.
 //
 // 🔴 CE NE SONT PAS LES SEPT DU SAC. Le coffre est la fenêtre où l'on CHERCHE :
 // six cents lignes oubliées, et « Équipement » y mêle les dagues, les armures et
 // les accessoires. Il sépare donc les ARMES des ARMURES, isole l'APPARAT — qui
-// n'est pas un type mais un emplacement — et sort le CASH des consommables.
+// n'est pas un type mais un emplacement —, sort le CASH des consommables et les
+// ŒUFS du divers.
 //
 // ⚠ LES FAVORIS SONT EN SECOND, juste après « Tout », et non en queue comme dans
 // le sac — un favori de
@@ -44,9 +45,10 @@ using render::SkinPiece;
 // 🔴 LES FAVORIS SONT À NOUS. Le serveur n'en marque aucun dans un coffre — sa
 // structure n'a pas le champ —, et sans cela l'onglet n'aurait rien à montrer.
 // La liste est dans un fichier du joueur.
-constexpr std::array<ItemTab, 10> kStorageTabs = {
-    ItemTab::kAll,     ItemTab::kFavorite, ItemTab::kConsumable, ItemTab::kWeapon, ItemTab::kArmor,
-    ItemTab::kCostume, ItemTab::kCard,     ItemTab::kAmmo,       ItemTab::kCash,   ItemTab::kEtc};
+constexpr std::array<ItemTab, 11> kStorageTabs = {
+    ItemTab::kAll,   ItemTab::kFavorite, ItemTab::kConsumable, ItemTab::kWeapon,
+    ItemTab::kArmor, ItemTab::kCostume,  ItemTab::kCard,       ItemTab::kAmmo,
+    ItemTab::kCash,  ItemTab::kPetEgg,   ItemTab::kEtc};
 
 // L'identité de la table, gardée à part de la fenêtre : c'est elle qui porte
 // l'ordre et la largeur des colonnes dans `imgui.ini`.
@@ -492,8 +494,10 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
   // catégories : décocher la bande des catégories ne doit pas faire pivoter les
   // coffres. Le réglage continue de décider de LEUR orientation quand elle n'est
   // plus là — c'est ce que dit son infobulle, et c'est ce que fait le client.
-  const TabStripLook tabs_look{
-      .lying = !state.tabs_vertical, .images = state.tab_images, .favorite_tinted = false};
+  const TabStripLook tabs_look{.lying = !state.tabs_vertical,
+                               .images = state.tab_images,
+                               .favorite_tinted = false,
+                               .pet_egg_icon = view.pet_egg_tab_icon};
   const float tabs_thickness =
       state.type_tabs ? ItemTabsThickness(art, kStorageTabs, tabs_look) : 0.0F;
   // La bande des catégories est-elle RÉELLEMENT debout ? (Elle est désactivable ;

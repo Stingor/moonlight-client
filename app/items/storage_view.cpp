@@ -24,6 +24,10 @@ namespace {
 // texte que le joueur relit : la traduire la rendrait inconnue de lui.
 constexpr const char* kOpenStorageCommand = "@storage";
 
+// L'ŒUF QUE L'ONGLET DES ŒUFS MONTRE : celui du Poring, le premier de la table
+// et le plus reconnaissable.
+constexpr std::uint32_t kPetEggTabIconItemId = 9001;
+
 // LE COFFRE QU'UNE BASCULE OUVRE : le PRINCIPAL quand le personnage y a droit,
 // le premier de sa liste sinon.
 //
@@ -70,6 +74,9 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
       creators_.Want(creator);
     }
   }
+
+  pet_egg_tab_icon_ =
+      icons_ == nullptr ? ro::ui::SkinImage{} : SizedSkinImageOf(icons_->Get(kPetEggTabIconItemId));
 
   // ⚠ DES VUES SUR LE MONDE, refaites à chaque image : la liste du monde change
   // à chaque ouverture, et une vue gardée d'une image à l'autre pendrait.

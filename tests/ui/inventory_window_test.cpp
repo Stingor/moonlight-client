@@ -206,7 +206,7 @@ TEST_CASE("Badge : une case sans place ne fait pas divergir le calcul", "[ui][sa
   CHECK(ItemBadgeFontSize(kBase, 0.0F, 30.0F) == kBase);
 }
 
-TEST_CASE("Onglets : les onze ont un libellé et deux images distinctes", "[ui][sac]") {
+TEST_CASE("Onglets : les douze ont un libellé et deux images distinctes", "[ui][sac]") {
   for (std::size_t rank = 0; rank < kItemTabCount; ++rank) {
     const ItemTab tab = static_cast<ItemTab>(rank);
     const char* label = ItemTabLabel(tab);

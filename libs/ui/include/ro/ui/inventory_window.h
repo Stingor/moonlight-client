@@ -62,8 +62,9 @@ inline constexpr ImU32 kItemOverweightText = IM_COL32(230, 60, 60, 255);
 // TOUS LES ONGLETS QUE LES TROIS FENÊTRES D'OBJETS SAVENT MONTRER.
 //
 // ⚠ AUCUNE NE LES MONTRE TOUS. Le sac et la charrette prennent les SEPT du
-// client ; le coffre en prend DIX, qui séparent ce que les autres réunissent —
-// armes, armures et apparat au lieu d'« équipement », cash au lieu de conso. La
+// client ; le coffre en prend ONZE, qui séparent ce que les autres réunissent —
+// armes, armures et apparat au lieu d'« équipement », cash au lieu de conso,
+// œufs à part du divers. La
 // liste se DONNE donc au dessin plutôt que de se déduire d'un compte qu'aucune
 // ne partage.
 //
@@ -77,7 +78,7 @@ enum class ItemTab : std::uint8_t {
   kEtc,
   kCard,
   kFavorite,
-  // ── LES QUATRE QUE SEUL LE COFFRE MONTRE ──────────────────────────────────
+  // ── LES CINQ QUE SEUL LE COFFRE MONTRE ────────────────────────────────────
   //
   // ⚠ AJOUTÉS EN QUEUE, jamais insérés : les tables d'art de `item_grid` et le
   // découpage des familles s'indexent par ce rang, et glisser une valeur au
@@ -88,13 +89,16 @@ enum class ItemTab : std::uint8_t {
   // reste de type « armure » sur le fil. Cet onglet se filtre au masque.
   kCostume,
   kCash,
+  // ⚠ L'INSTALLATION N'A PAS DE TUILE POUR LUI : il prend le cadre vierge des
+  // onglets de coffre, et l'icône d'un œuf posée dessus (`TabStripLook`).
+  kPetEgg,
 };
 
 // 🔴 IL SE DÉRIVE DU DERNIER ÉNUMÉRATEUR, ET C'EST UN PIÈGE CONNU : les tables
 // d'art de `item_grid` sont dimensionnées par lui, et un compte resté sur
 // l'avant-dernier les laisserait trop courtes — le dessin lirait hors de la
 // table. Ajouter un onglet, c'est déplacer ce nom.
-inline constexpr std::size_t kItemTabCount = static_cast<std::size_t>(ItemTab::kCash) + 1;
+inline constexpr std::size_t kItemTabCount = static_cast<std::size_t>(ItemTab::kPetEgg) + 1;
 
 // Une case de la grille.
 struct InventoryCellView {

@@ -20,11 +20,11 @@
 namespace ro::sim {
 namespace {
 
-// CE QUI NE S'EMPILE PAS, par les types que le fil porte : armure, arme,
-// armure de familier (`item_data::isStackable`, `src/map/itemdb.cpp`). L'œuf et
-// l'équipement d'ombre, que le serveur tient aussi pour non empilables,
-// arrivent repliés sur l'armure ou l'arme (`itemtype()`).
-constexpr std::array<std::uint16_t, 3> kUnstackableTypes = {4, 5, 8};
+// CE QUI NE S'EMPILE PAS, par les types que le fil porte : armure, arme, œuf,
+// armure de familier (`item_data::isStackable`, `src/map/itemdb.cpp`).
+// L'équipement d'ombre, que le serveur tient aussi pour non empilable, arrive
+// replié sur l'armure ou l'arme (`itemtype()`).
+constexpr std::array<std::uint16_t, 4> kUnstackableTypes = {4, 5, 7, 8};
 
 [[nodiscard]] bool TypeStacks(std::uint16_t type) noexcept {
   return std::ranges::find(kUnstackableTypes, type) == kUnstackableTypes.end();

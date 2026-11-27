@@ -13372,6 +13372,9 @@ tr: Eye
 fr: Œuf vierge : rien à éclore.
 tr: Blank egg: nothing to hatch.
 
+fr: Œufs
+tr: Eggs
+
 fr: —
 tr: —
 

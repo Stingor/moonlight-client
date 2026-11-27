@@ -95,6 +95,8 @@ std::string_view ItemDbTypeOfCategory(ro::sim::ItemCategory category) {
       return "Card";
     case ro::sim::ItemCategory::kCash:
       return "Cash";
+    case ro::sim::ItemCategory::kPetEgg:
+      return "PetEgg";
     case ro::sim::ItemCategory::kOther:
       break;
   }

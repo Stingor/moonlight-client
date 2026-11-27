@@ -107,14 +107,15 @@ TEST_CASE("Coffre : DIX onglets, et ce ne sont pas les sept du sac", "[ui][coffr
   // ⚠ LA CHARRETTE, ELLE, N'EN A PAS : elle n'a rien où retenir non
   // plus, et surtout aucun onglet où montrer.
   const auto tabs = StorageTabs();
-  CHECK(tabs.size() == 10);
+  CHECK(tabs.size() == 11);
   CHECK(std::ranges::find(tabs, ItemTab::kFavorite) != tabs.end());
 
-  // 🔴 LES QUATRE QU'IL EST SEUL À MONTRER. C'est la fenêtre où l'on CHERCHE :
+  // 🔴 LES CINQ QU'IL EST SEUL À MONTRER. C'est la fenêtre où l'on CHERCHE :
   // « Équipement » y mêlerait les dagues, les armures et les accessoires devant
-  // six cents lignes oubliées. Il les sépare, et sort le cash des consommables.
+  // six cents lignes oubliées. Il les sépare, sort le cash des consommables et
+  // les œufs du divers.
   for (const ItemTab wanted :
-       {ItemTab::kWeapon, ItemTab::kArmor, ItemTab::kCostume, ItemTab::kCash}) {
+       {ItemTab::kWeapon, ItemTab::kArmor, ItemTab::kCostume, ItemTab::kCash, ItemTab::kPetEgg}) {
     CHECK(std::ranges::count(tabs, wanted) == 1);
   }
   // ⚠ ET IL N'A PAS D'ONGLET « ÉQUIPEMENT » : les trois qui le remplacent le

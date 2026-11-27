@@ -31,7 +31,8 @@ constexpr std::array<std::uint8_t, 3> kConsumableTypes = {0, 1, 2};
 constexpr std::array<std::uint8_t, 4> kWeaponTypes = {5, 8, 9, 0xF};
 constexpr std::array<std::uint8_t, 5> kArmorTypes = {4, 0xB, 0xC, 0xD, 0xE};
 constexpr std::array<std::uint8_t, 4> kAmmoTypes = {10, 0x10, 0x11, 0x13};
-constexpr std::array<std::uint8_t, 2> kEtcTypes = {3, 7};
+constexpr std::array<std::uint8_t, 1> kEtcTypes = {3};
+constexpr std::array<std::uint8_t, 1> kPetEggTypes = {7};
 constexpr std::array<std::uint8_t, 1> kCardTypes = {6};
 constexpr std::array<std::uint8_t, 1> kCashTypes = {0x12};
 
@@ -56,6 +57,9 @@ ItemCategory ItemCategoryOf(const InventoryItem& item) noexcept {
   }
   if (TypeIsOneOf(item.type, kEtcTypes)) {
     return ItemCategory::kEtc;
+  }
+  if (TypeIsOneOf(item.type, kPetEggTypes)) {
+    return ItemCategory::kPetEgg;
   }
   if (TypeIsOneOf(item.type, kCardTypes)) {
     return ItemCategory::kCard;

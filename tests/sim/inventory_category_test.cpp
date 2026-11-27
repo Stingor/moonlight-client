@@ -50,8 +50,11 @@ TEST_CASE("Famille d'un objet : les sept listes du serveur", "[sim][sac]") {
   CHECK(FamilyOf(0xE) == ItemCategory::kArmor);
 
   CHECK(FamilyOf(3) == ItemCategory::kEtc);
-  CHECK(FamilyOf(7) == ItemCategory::kEtc);
   CHECK(FamilyOf(6) == ItemCategory::kCard);
+
+  // L'ŒUF A SA FAMILLE : le serveur l'envoie sous son type, et le coffre lui
+  // donne un onglet.
+  CHECK(FamilyOf(7) == ItemCategory::kPetEgg);
 }
 
 TEST_CASE("Famille d'un objet : le gros grain regroupe ce que le sac réunit", "[sim][sac]") {
@@ -66,6 +69,12 @@ TEST_CASE("Famille d'un objet : le gros grain regroupe ce que le sac réunit", "
   CHECK(ItemCategoryIsGear(ItemCategory::kArmor));
   CHECK_FALSE(ItemCategoryIsGear(ItemCategory::kAmmo));
   CHECK_FALSE(ItemCategoryIsGear(ItemCategory::kCard));
+
+  // « Etc » prend les œufs, que le coffre sépare.
+  CHECK(ItemCategoryIsEtc(ItemCategory::kEtc));
+  CHECK(ItemCategoryIsEtc(ItemCategory::kPetEgg));
+  CHECK_FALSE(ItemCategoryIsEtc(ItemCategory::kCard));
+  CHECK_FALSE(ItemCategoryIsGear(ItemCategory::kPetEgg));
 }
 
 TEST_CASE("Famille d'un objet : munitions et cartes QUITTENT « divers »", "[sim][sac]") {

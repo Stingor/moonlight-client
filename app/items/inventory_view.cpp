@@ -106,7 +106,9 @@ bool ItemBelongsToTab(const InventoryItem& item, const ItemCellsAsk& ask) {
     case ItemTab::kAmmo:
       return family == ItemCategory::kAmmo;
     case ItemTab::kEtc:
-      return family == ItemCategory::kEtc;
+      // ⚠ LES ŒUFS SUIVENT LA FENÊTRE, comme le cash : le sac les range avec le
+      // divers, le coffre leur donne un onglet.
+      return ask.fine_tabs ? family == ItemCategory::kEtc : ro::sim::ItemCategoryIsEtc(family);
     case ItemTab::kCard:
       return family == ItemCategory::kCard;
     case ItemTab::kFavorite:
@@ -120,6 +122,8 @@ bool ItemBelongsToTab(const InventoryItem& item, const ItemCellsAsk& ask) {
       return costume;
     case ItemTab::kCash:
       return family == ItemCategory::kCash;
+    case ItemTab::kPetEgg:
+      return family == ItemCategory::kPetEgg;
   }
   return false;
 }
