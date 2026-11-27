@@ -178,25 +178,44 @@ void DrawClose(MemorialDungeonWindowState& state, const SkinArt& art) {
   }
 }
 
-// Le bouton et sa confirmation. Rend vrai au « oui ».
-[[nodiscard]] bool DrawDestroy(const MemorialDungeonView& view, const SkinArt& art) {
+// Le bouton et sa confirmation. La boîte accepte Entrée : son « oui » est le
+// geste que le joueur vient de demander par le bouton.
+[[nodiscard]] MemorialDungeonWindowAction DrawDestroy(MemorialDungeonWindowState& state,
+                                                      const MemorialDungeonView& view,
+                                                      const SkinArt& art) {
+  MemorialDungeonWindowAction action;
   if (view.destroy == MemorialDestroyGate::kHidden) {
-    return false;
+    return action;
   }
   const char* blocker = DestroyBlocker(view.destroy);
   ImGui::BeginDisabled(blocker != nullptr);
   if (SkinButton(core::Tr("Détruire l'instance"), art)) {
-    AskModal(kDestroyQuestionId);
+    if (view.destroy_confirmed) {
+      state.stop_confirming_ticked = false;
+      AskModal(kDestroyQuestionId);
+    } else {
+      action.destroy = true;
+    }
   }
   ImGui::EndDisabled();
   SkinTooltip(blocker != nullptr
                   ? blocker
                   : core::Tr("Détruit l'instance pour tout le groupe. Sa progression est perdue."));
-  return DrawModalBox(kDestroyQuestionId,
-                      core::Tr("Détruire l'instance ? Toute sa progression sera perdue, pour "
-                               "tous ses membres."),
-                      core::Tr("Détruire"), core::Tr("Annuler"), art) == ModalAnswer::kYes &&
-         DestroyBlocker(view.destroy) == nullptr;
+  const ModalCheck stop_confirming{
+      core::Tr("Ne plus afficher ce message"),
+      core::Tr("Le bouton détruira l'instance dès le clic. La question se rallume dans les "
+               "options, section Interface."),
+      &state.stop_confirming_ticked};
+  const ModalAnswer answer = DrawModalBox(
+      kDestroyQuestionId,
+      core::Tr("Détruire l'instance ? Toute sa progression sera perdue, pour "
+               "tous ses membres."),
+      core::Tr("Détruire"), core::Tr("Annuler"), art, ModalEnter::kYes, stop_confirming);
+  if (answer == ModalAnswer::kYes && DestroyBlocker(view.destroy) == nullptr) {
+    action.destroy = true;
+    action.stop_confirming = state.stop_confirming_ticked;
+  }
+  return action;
 }
 
 }  // namespace
@@ -301,7 +320,7 @@ MemorialDungeonWindowAction DrawMemorialDungeonWindow(MemorialDungeonWindowState
   }
   ImGui::Separator();
   if (view.destroy != MemorialDestroyGate::kHidden) {
-    action.destroy = DrawDestroy(view, art);
+    action = DrawDestroy(state, view, art);
     ImGui::SameLine();
   }
   DrawClose(state, art);

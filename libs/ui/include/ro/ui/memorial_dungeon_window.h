@@ -68,6 +68,8 @@ struct MemorialDungeonView {
   std::optional<std::int64_t> idle_seconds_left;
   std::uint32_t idle_timeout_s = 0;
   MemorialDestroyGate destroy = MemorialDestroyGate::kHidden;
+  // FAUX : le bouton détruit dès le clic, sans boîte de confirmation.
+  bool destroy_confirmed = true;
 };
 
 struct MemorialDungeonWindowState {
@@ -77,11 +79,15 @@ struct MemorialDungeonWindowState {
   // à l'image précédente.
   bool was_collapsed = false;
   std::string title;
+  // La case « ne plus afficher » de la confirmation, décochée à chaque question.
+  bool stop_confirming_ticked = false;
 };
 
 struct MemorialDungeonWindowAction {
   // Le joueur a confirmé la destruction.
   bool destroy = false;
+  // Il l'a confirmée case cochée : les suivantes partiront sans question.
+  bool stop_confirming = false;
 };
 
 // LE NOM DE LA DIFFICULTÉ, celui du menu où le chef de groupe la choisit ;

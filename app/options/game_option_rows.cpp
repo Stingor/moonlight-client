@@ -199,6 +199,7 @@ void GameOptions::Refresh(bool a_panel_is_open, int shown_bar, bool searching) {
                 "déverrouillé sans l'avoir sous les yeux."),
              nullptr, unlock_notice_));
   display_rows_.back().heading = Tr("Pose de l'interface");
+  pages_.confirmations->ComposeInto(display_rows_);
 
   // ⚠ LE JEU LES SÉPARE, NOUS LES RASSEMBLONS, et c'est un écart assumé : `gamesettings.lub` range
   // « Display Effects » dans son onglet EFFECT et « /mineffect » dans ETC, avec /emblem et /font.

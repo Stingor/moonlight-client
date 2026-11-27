@@ -28,6 +28,7 @@ class BugReportOptions;
 class CallOptions;
 class CardAlbumOptions;
 class ClipboardOptions;
+class ConfirmationOptions;
 class CastBarOptions;
 class ChatWebOptions;
 struct CompanionZonesMemory;
@@ -132,6 +133,8 @@ struct OptionPages {
   Held<CallOptions> call;
   // `/notrade` : les demandes d'échange refusées d'office.
   Held<DealRefusalOptions> deal_refusal;
+  // Les questions qu'une case « Ne plus afficher » a fait taire.
+  Held<ConfirmationOptions> confirmations;
   // Les liens, les images et les mentions du chat.
   Held<ChatWebOptions> chat_web;
   // `/notalkmsg` et `/notalkmsg2`.

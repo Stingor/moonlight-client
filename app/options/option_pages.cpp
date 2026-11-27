@@ -20,6 +20,9 @@ static_assert(kClipboardRowBase + static_cast<int>(ClipboardRow::kCount) <= kDea
               "la plage du refus des échanges chevauche celle du presse-papiers");
 static_assert(kSignboardRowBase + static_cast<int>(SignboardRow::kCount) <= kVoiceRowBase,
               "la plage de la voix chevauche celle des enseignes");
+static_assert(kDealRefusalRowBase + static_cast<int>(DealRefusalRow::kCount) <=
+                  kConfirmationRowBase,
+              "la plage des confirmations chevauche celle du refus des échanges");
 static_assert(kGreyWorldRowBase + static_cast<int>(GreyWorldRow::kCount) <= kCallRowBase,
               "la plage de l'appel d'urgence chevauche celle de GreyWorld");
 static_assert(kSpriteSoundRowBase + static_cast<int>(SpriteSoundRow::kCount) <= kMvpTrackerRowBase,
@@ -135,6 +138,8 @@ void OptionPages::Declare(SettingsFile& into) {
   DeclareOn(into, OptionSection::kMvpTracker, mvp_tracker);
   into.Section("Les échanges");
   DeclareOn(into, OptionSection::kGameplay, deal_refusal);
+  into.Section("Les confirmations");
+  DeclareOn(into, OptionSection::kInterface, confirmations);
   into.Section("Le champ de bataille");
   DeclareOn(into, OptionSection::kGameplay, battleground);
   into.Section("La fiche du pet");
@@ -197,7 +202,7 @@ bool OptionPages::ChangeSetting(const ro::ui::OptionsWindowAction& asked) {
          mvp_tracker->Change(asked) || battleground->Change(asked) || pet->Change(asked) ||
          quest_tracker->Change(asked) || chat_web->Change(asked) || talk_filter->Change(asked) ||
          portrait->Change(asked) || balloons->Change(asked) || signboards->Change(asked) ||
-         deal_refusal->Change(asked) || voice->Change(asked);
+         deal_refusal->Change(asked) || confirmations->Change(asked) || voice->Change(asked);
 }
 
 void OptionPages::ComposeChatExtras(std::vector<ro::ui::OptionRowView>& rows) {

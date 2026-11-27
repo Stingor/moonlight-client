@@ -242,7 +242,7 @@ void NotePopupsAtFrameStart() { g_popup_at_frame_start = AnyPopupOpen(); }
 bool PopupTakesEscape() { return g_popup_at_frame_start || AnyPopupOpen(); }
 
 ModalAnswer DrawModalBox(const char* id, const char* question, const char* yes, const char* no,
-                         const SkinArt& art, ModalEnter enter) {
+                         const SkinArt& art, ModalEnter enter, const ModalCheck& check) {
   const OpenedBox box = BeginBox(id, art);
   ModalAnswer answer = ModalAnswer::kWaiting;
   if (box.open) {
@@ -250,6 +250,13 @@ ModalAnswer DrawModalBox(const char* id, const char* question, const char* yes, 
     ImGui::TextUnformatted(question);
     ImGui::PopTextWrapPos();
     ImGui::Dummy(ImVec2(0.0F, Px(kQuestionGapPixels)));
+    if (check.ticked != nullptr) {
+      ImGui::Checkbox(check.label, check.ticked);
+      if (check.tooltip != nullptr) {
+        SkinTooltip(check.tooltip);
+      }
+      ImGui::Dummy(ImVec2(0.0F, Px(kQuestionGapPixels)));
+    }
 
     answer = DrawAnswerButtons(yes, no, art);
     // ⚠ ÉCHAP VAUT « NON », jamais « rien » : une boîte modale qu'on ne peut pas

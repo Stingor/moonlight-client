@@ -521,6 +521,12 @@ tr: Complementarios
 fr: Compte les joueurs connectés.
 tr: Cuenta los jugadores conectados.
 
+fr: Confirmations
+tr: Confirmaciones
+
+fr: Confirmer la destruction d'une instance
+tr: Confirmar antes de destruir una instancia
+
 fr: Conservateur
 tr: Conservador
 
@@ -709,6 +715,9 @@ tr: El mismo tinte de cabeza, visto sobre este cuerpo: vale en todas partes.
 
 fr: La tête sur le corps que tu portes.
 tr: La cabeza sobre el cuerpo que llevas.
+
+fr: Le bouton détruira l'instance dès le clic. La question se rallume dans les options, section Interface.
+tr: El botón destruirá la instancia al hacer clic. La pregunta se vuelve a activar en las opciones, sección Interfaz.
 
 fr: Le changement prendra effet au prochain lancement du jeu.
 tr: El cambio se aplicará la próxima vez que se inicie el juego.
@@ -932,6 +941,9 @@ tr: Montura de tienda
 fr: Monté
 tr: Montado
 
+fr: Ne plus afficher ce message
+tr: No volver a mostrar este mensaje
+
 fr: Niveau maximal
 tr: Nivel máximo
 
@@ -1000,6 +1012,9 @@ tr: Quitar el cart
 
 fr: Réessaie dans 10 secondes.
 tr: Inténtalo de nuevo en 10 segundos.
+
+fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
+tr: Una pregunta precede la destrucción de una instancia. Desmarca para que el botón la destruya al hacer clic.
 
 fr: pour vos prochaines parties
 tr: para tus próximas partidas

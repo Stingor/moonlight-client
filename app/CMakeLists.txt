@@ -2227,6 +2227,7 @@ add_executable(moonclient
     options/description_options.cpp
     options/option_pages.cpp
     options/deal_refusal_options.cpp
+    options/confirmation_options.cpp
     options/pet_options.cpp
     options/bug_report_options.cpp
     options/menu_icons_options.cpp

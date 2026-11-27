@@ -125,3 +125,39 @@ TEST_CASE("Boîte modale : Échap vaut non, et la referme", "[ui][modale]") {
   CHECK(OneFrame(ui) == ModalAnswer::kWaiting);
   CHECK_FALSE(BoxShown());
 }
+
+TEST_CASE("Boîte modale : Entrée ne vaut oui que si la question l'accepte", "[ui][modale]") {
+  const auto answer_to_enter = [](ro::ui::ModalEnter enter) {
+    ro::ui::UiContext ui;
+    ui.BeginFrame(kViewport, kFrameSeconds);
+    AskModal(kBoxId);
+    static_cast<void>(DrawModalBox(kBoxId, kQuestion, "Oui", "Non", kNoArt, enter));
+    ui.EndFrame();
+    ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, true);
+    ui.BeginFrame(kViewport, kFrameSeconds);
+    const ModalAnswer answer = DrawModalBox(kBoxId, kQuestion, "Oui", "Non", kNoArt, enter);
+    ui.EndFrame();
+    return answer;
+  };
+  CHECK(answer_to_enter(ro::ui::ModalEnter::kIgnored) == ModalAnswer::kWaiting);
+  CHECK(answer_to_enter(ro::ui::ModalEnter::kYes) == ModalAnswer::kYes);
+}
+
+TEST_CASE("Boîte modale : sa case n'est pas touchée tant qu'on ne la clique pas", "[ui][modale]") {
+  // ⚠ L'APPELANT LIT LA CASE AU « OUI » : une boîte qui la remettrait d'elle-même
+  // à zéro, ou la cocherait, déciderait à la place du joueur.
+  ro::ui::UiContext ui;
+  bool ticked = true;
+  const ro::ui::ModalCheck check{.label = "Ne plus demander", .ticked = &ticked};
+  ui.BeginFrame(kViewport, kFrameSeconds);
+  AskModal(kBoxId);
+  static_cast<void>(
+      DrawModalBox(kBoxId, kQuestion, "Oui", "Non", kNoArt, ro::ui::ModalEnter::kYes, check));
+  ui.EndFrame();
+  ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, true);
+  ui.BeginFrame(kViewport, kFrameSeconds);
+  CHECK(DrawModalBox(kBoxId, kQuestion, "Oui", "Non", kNoArt, ro::ui::ModalEnter::kYes, check) ==
+        ModalAnswer::kYes);
+  ui.EndFrame();
+  CHECK(ticked);
+}

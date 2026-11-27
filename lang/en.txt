@@ -521,6 +521,12 @@ tr: Complementary
 fr: Compte les joueurs connectés.
 tr: Counts the players online.
 
+fr: Confirmations
+tr: Confirmations
+
+fr: Confirmer la destruction d'une instance
+tr: Confirm before destroying an instance
+
 fr: Conservateur
 tr: Curator
 
@@ -709,6 +715,9 @@ tr: The same head dye, seen on this body: it applies everywhere.
 
 fr: La tête sur le corps que tu portes.
 tr: The head on the body you wear.
+
+fr: Le bouton détruira l'instance dès le clic. La question se rallume dans les options, section Interface.
+tr: The button will destroy the instance on click. The question can be turned back on in the options, Interface section.
 
 fr: Le changement prendra effet au prochain lancement du jeu.
 tr: The change takes effect the next time the game starts.
@@ -932,6 +941,9 @@ tr: Shop mount
 fr: Monté
 tr: Mounted
 
+fr: Ne plus afficher ce message
+tr: Don't show this message again
+
 fr: Niveau maximal
 tr: Maximum level
 
@@ -1000,6 +1012,9 @@ tr: Remove cart
 
 fr: Réessaie dans 10 secondes.
 tr: Please try again in 10 seconds.
+
+fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
+tr: A question comes before an instance is destroyed. Untick to have the button destroy it on click.
 
 fr: pour vos prochaines parties
 tr: for your next runs

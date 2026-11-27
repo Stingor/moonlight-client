@@ -48,6 +48,17 @@ enum class ModalEnter : std::uint8_t {
   kYes,
 };
 
+// UNE CASE SOUS LA QUESTION, au-dessus des boutons — « ne plus demander ».
+//
+// ⚠ ELLE NE DÉCIDE RIEN SEULE : la boîte ne fait que la cocher et la décocher,
+// et l'appelant ne la lit qu'au « oui ». Cochée puis « non », elle n'a rien dit.
+// `label` et `tooltip` sont DÉJÀ TRADUITS ; un `ticked` nul n'en dessine aucune.
+struct ModalCheck {
+  const char* label = nullptr;
+  const char* tooltip = nullptr;
+  bool* ticked = nullptr;
+};
+
 // Ouvre la boîte. Sûre à appeler pendant le dessin d'autre chose : elle ne fait
 // que poser l'état que l'appel suivant consomme.
 void AskModal(const char* id);
@@ -58,7 +69,8 @@ void AskModal(const char* id);
 // que partout dans cette couche.
 [[nodiscard]] ModalAnswer DrawModalBox(const char* id, const char* question, const char* yes,
                                        const char* no, const SkinArt& art,
-                                       ModalEnter enter = ModalEnter::kIgnored);
+                                       ModalEnter enter = ModalEnter::kIgnored,
+                                       const ModalCheck& check = {});
 
 // LA BOÎTE QUI NE DEMANDE RIEN : elle DIT, et un seul bouton en prend acte.
 //
