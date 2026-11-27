@@ -19,7 +19,7 @@
 
 #include "game/game.h"
 #include "game/ui_window_rounds.h"
-#include "items/storage_refusal.h"
+#include "items/item_move_refusal.h"
 #include "options/option_targets.h"
 
 namespace moonclient {
@@ -102,10 +102,14 @@ void Game::ApplyItemTransfer(const ro::ui::ItemTransferAsk& asked) {
   if (between_bag_and_cart && world_.storage_open()) {
     return;
   }
-  // LE REFUS DU STORAGE SE DIT AVANT DE DEMANDER COMBIEN : demander une quantité
-  // pour la refuser ensuite ferait un geste de trop.
+  // LE REFUS SE DIT AVANT DE DEMANDER COMBIEN : demander une quantité pour la
+  // refuser ensuite ferait un geste de trop.
   if (asked.to == ItemHolder::kStorage && asked.from != ItemHolder::kStorage &&
-      pieces_.storage_refusals->Refuses(*item, world_)) {
+      pieces_.move_refusals->Refuses(*item, ItemMove::kStorage, world_)) {
+    return;
+  }
+  if (asked.to == ItemHolder::kCart && asked.from == ItemHolder::kInventory &&
+      pieces_.move_refusals->Refuses(*item, ItemMove::kCart, world_)) {
     return;
   }
   const bool ask_how_many = item->amount > 1;

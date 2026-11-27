@@ -29,6 +29,8 @@ struct ItemTradeRules {
   std::uint16_t override_group_level = kTradeOverrideDefault;
   bool no_drop = false;
   bool no_trade = false;
+  // L'échange reste permis avec le conjoint.
+  bool trade_partner = false;
   bool no_sell = false;
   bool no_cart = false;
   bool no_storage = false;

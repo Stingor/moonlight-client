@@ -72,6 +72,8 @@ class TradeStages {
   void SeeStorageFavorites(const StorageFavorites* favorites) noexcept {
     storage_favorites_ = favorites;
   }
+  // Les gestes que le serveur refusera. Même règle : une adresse donnée une fois.
+  void SeeMoveRefusals(ItemMoveRefusals* refusals) noexcept { move_refusals_ = refusals; }
 
   // Une partie commence : rien de la précédente ne survit.
   void StartSession();
@@ -172,6 +174,7 @@ class TradeStages {
   const ItemEnchantBook* item_enchant_book_ = nullptr;
   const ro::vfs::ServerDb* server_db_ = nullptr;
   const StorageFavorites* storage_favorites_ = nullptr;
+  ItemMoveRefusals* move_refusals_ = nullptr;
   const ro::sim::BannedWords* banned_ = nullptr;
   ro::render::GameImages* images_ = nullptr;
   NpcShopStage npc_shop_;

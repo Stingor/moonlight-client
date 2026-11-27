@@ -46,6 +46,7 @@ constexpr std::string_view kTrueText = "true";
         const bool raised = core::AsciiEqualsFolded(pair.value, kTrueText);
         bool* const flag = pair.key == "NoDrop"           ? &rules.no_drop
                            : pair.key == "NoTrade"        ? &rules.no_trade
+                           : pair.key == "TradePartner"   ? &rules.trade_partner
                            : pair.key == "NoSell"         ? &rules.no_sell
                            : pair.key == "NoCart"         ? &rules.no_cart
                            : pair.key == "NoStorage"      ? &rules.no_storage

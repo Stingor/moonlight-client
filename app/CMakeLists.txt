@@ -1107,7 +1107,7 @@ add_library(moonclient_items STATIC
     items/storage_cells_cache.cpp
     items/storage_tab_names.cpp
     items/pickup_refusal.cpp
-    items/storage_refusal.cpp
+    items/item_move_refusal.cpp
     items/transfer_hold.cpp
     items/warp_memo_report.cpp
     items/card_insert_line.cpp

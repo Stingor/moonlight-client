@@ -357,8 +357,11 @@ void DealStage::FollowWindow(DealWindows& windows, const TradeContext& context) 
             context.world.inventory().Find(answer.offer->client_slot);
         held != nullptr) {
       const std::int32_t amount = std::min(answer.offer->amount, deal_.MostAddable(*held));
-      if (const ro::sim::DealAddFault fault = deal_.CheckAdd(*held, amount);
-          fault != ro::sim::DealAddFault::kNone) {
+      if (context.move_refusals != nullptr &&
+          context.move_refusals->Refuses(*held, ItemMove::kTrade, context.world)) {
+        last_refusal_.clear();
+      } else if (const ro::sim::DealAddFault fault = deal_.CheckAdd(*held, amount);
+                 fault != ro::sim::DealAddFault::kNone) {
         last_refusal_ = DealAddFaultText(fault);
       } else if (auto sent =
                      ro::net::OfferDealItem(context.link, deal_, *held, amount, context.now_ms);

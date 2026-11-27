@@ -117,6 +117,7 @@ class HomunculusStage;
 struct ItemBooks;
 class ItemEnchantBook;
 class ItemObtainToast;
+class ItemMoveRefusals;
 class ItemPickupReport;
 class ItemReformBook;
 class ItemSheetEditorStage;
@@ -128,7 +129,6 @@ class MapSprites;
 class MemorialStage;
 class MercenaryStage;
 class MinigameStage;
-class StorageRefusals;
 class MusicPlayerStage;
 class MvpTrackerStage;
 class NightLightView;
@@ -223,8 +223,9 @@ struct GamePieces {
   // Les charrettes des marchands, même règle : lues à la première naissance de
   // chaque type.
   Held<ActorCarts> carts;
-  // LES REFUS DU STORAGE que le client connaît d'avance, dits au joueur.
-  Held<StorageRefusals> storage_refusals;
+  // LES GESTES QUE LE SERVEUR REFUSERA — storage, cart, sol, échange,
+  // courrier —, que le client connaît d'avance et dit au joueur.
+  Held<ItemMoveRefusals> move_refusals;
   // LES SPRITES DE DÉCOR du document d'édition de la carte : voir
   // `world/map_sprites.h`. Composés par la garde-robe, sans elle rien.
   Held<MapSprites> map_sprites;

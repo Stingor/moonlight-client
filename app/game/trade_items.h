@@ -17,6 +17,7 @@
 #include "ro/vfs/server_db.h"
 
 #include "items/creator_names.h"
+#include "items/item_move_refusal.h"
 #include "items/storage_favorites.h"
 
 namespace moonclient {
@@ -114,6 +115,8 @@ struct TradeContext {
   // LES ÉTOILES DU COFFRE, que la boutique d'un PNJ peut taire à la vente. Nulles :
   // rien ne se tait.
   const StorageFavorites* storage_favorites = nullptr;
+  // LES GESTES QUE LE SERVEUR REFUSERA, dits d'avance. Nuls : il jugera seul.
+  ItemMoveRefusals* move_refusals = nullptr;
 };
 
 // Les couleurs des lignes de conversation, celles des commerces : cyan pour ce

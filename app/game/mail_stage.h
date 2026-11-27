@@ -65,6 +65,9 @@ class MailStage {
   void SeeItemProperties(const ro::vfs::ItemProperties* properties) noexcept {
     item_properties_ = properties;
   }
+  // Les gestes que le serveur refusera : une pièce jointe interdite se refuse
+  // d'avance. Nuls : il jugera seul.
+  void SeeMoveRefusals(ItemMoveRefusals* refusals) noexcept { move_refusals_ = refusals; }
 
   // Une partie commence : rien de la précédente ne survit.
   void StartSession();
@@ -169,6 +172,7 @@ class MailStage {
 
   ro::sim::Mailbox mailbox_;
   const ro::vfs::ItemProperties* item_properties_ = nullptr;
+  ItemMoveRefusals* move_refusals_ = nullptr;
   MailWriteFlow flow_;
   std::uint32_t news_said_ = 0;
   std::uint32_t write_seq_seen_ = 0;

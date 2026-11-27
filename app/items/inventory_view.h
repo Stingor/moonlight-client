@@ -22,6 +22,7 @@
 
 #include "items/creator_names.h"
 #include "items/item_layout.h"
+#include "items/item_move_refusal.h"
 #include "items/item_use_gate.h"
 #include "items/reported_item.h"
 #include "items/storage_favorites.h"
@@ -84,10 +85,11 @@ class InventoryView {
   // Facultatif.
   void SeeUseGate(ItemUseGate gate) { use_gate_ = std::move(gate); }
 
-  // LE JUGE DU DÉPÔT AU STORAGE : rend vrai quand il retient le dépôt, et c'est
-  // lui qui le dit au joueur. Facultatif.
-  void SeeStorageGuard(std::function<bool(const ro::sim::InventoryItem&)> refuses) {
-    storage_refuses_ = std::move(refuses);
+  // LE JUGE DES GESTES QUE LE SERVEUR REFUSERA — storage, cart, sol : rend
+  // vrai quand il retient le geste, et c'est lui qui le dit au joueur.
+  // Facultatif.
+  void SeeMoveGuard(std::function<bool(const ro::sim::InventoryItem&, ItemMove)> refuses) {
+    move_refuses_ = std::move(refuses);
   }
 
   InventoryView(const ro::vfs::ItemTable* items, const ro::vfs::ItemWords* words,
@@ -143,7 +145,7 @@ class InventoryView {
   InventoryMailDesk mail_;
   InventoryPetDesk pet_;
   ItemUseGate use_gate_;
-  std::function<bool(const ro::sim::InventoryItem&)> storage_refuses_;
+  std::function<bool(const ro::sim::InventoryItem&, ItemMove)> move_refuses_;
 
   // L'item se propose-t-il au pet ?
   [[nodiscard]] bool OffersToPet(const ro::sim::InventoryItem& item) const {

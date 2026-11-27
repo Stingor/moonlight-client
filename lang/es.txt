@@ -3286,6 +3286,12 @@ tr: Estos precios son altos. ¿Confirmarlos?
 fr: Cet item
 tr: Este item
 
+fr: C'est un item de quête : il ne quitte votre inventory qu'en servant à sa quête, ou vendu à un PNJ. Le storage, l'échange, le cart, le courrier et le sol lui sont fermés pour une raison technique : garantir le bon déroulement de la quête.
+tr: Es un item de misión: solo sale de tu inventory al usarse en su misión, o vendido a un PNJ. El storage, el intercambio, el cart, el correo y el suelo le están cerrados por una razón técnica: garantizar el buen desarrollo de la misión.
+
+fr: C'est un item de quête : il ne quitte votre inventory qu'en servant à sa quête. Le storage, l'échange, le cart, le courrier et le sol lui sont fermés pour une raison technique : garantir le bon déroulement de la quête.
+tr: Es un item de misión: solo sale de tu inventory al usarse en su misión. El storage, el intercambio, el cart, el correo y el suelo le están cerrados por una razón técnica: garantizar el buen desarrollo de la misión.
+
 fr: Cet item ne peut pas être joint.
 tr: Este item no se puede adjuntar.
 
@@ -8962,14 +8968,17 @@ tr: total: %lld z
 fr: vous invite à rejoindre ce groupe.
 tr: te invita a unirte a esta party.
 
-fr: {} est un item de quête : il ne peut pas être déposé au storage. Il ne quitte votre inventory qu'en servant à sa quête, ou vendu à un PNJ. Le storage, l'échange, le cart, le courrier et le sol lui sont fermés pour une raison technique : garantir le bon déroulement de la quête.
-tr: {} es un item de misión: no se puede guardar en el storage. Solo sale de tu inventory al usarse en su misión, o vendido a un PNJ. El storage, el intercambio, el cart, el correo y el suelo le están cerrados por una razón técnica: garantizar el buen desarrollo de la misión.
-
-fr: {} est un item de quête : il ne peut pas être déposé au storage. Il ne quitte votre inventory qu'en servant à sa quête. Le storage, l'échange, le cart, le courrier et le sol lui sont fermés pour une raison technique : garantir le bon déroulement de la quête.
-tr: {} es un item de misión: no se puede guardar en el storage. Solo sale de tu inventory al usarse en su misión. El storage, el intercambio, el cart, el correo y el suelo le están cerrados por una razón técnica: garantizar el buen desarrollo de la misión.
+fr: {} ne peut pas être échangé.
+tr: {} no se puede intercambiar.
 
 fr: {} ne peut pas être déposé au storage.
 tr: {} no se puede guardar en el storage.
+
+fr: {} ne peut pas être jeté.
+tr: {} no se puede tirar.
+
+fr: {} ne peut pas être mis dans le cart.
+tr: {} no se puede poner en el cart.
 
 fr: {} ne peut pas être envoyé par courrier.
 tr: {} no se puede enviar por correo.

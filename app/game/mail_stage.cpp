@@ -327,6 +327,10 @@ void MailStage::Attach(std::uint16_t client_slot, int amount, const TradeContext
   if (held == nullptr) {
     return;
   }
+  if (context.move_refusals != nullptr &&
+      context.move_refusals->Refuses(*held, ItemMove::kMail, context.world)) {
+    return;
+  }
   // Le poids restant borne l'ajout, quel que soit le geste qui l'a demandé.
   // Plus rien ne passe : rien ne part, et la phrase dit le poids.
   const std::int64_t limit = context.world.session().mail_attachment_weight_max;
@@ -706,7 +710,8 @@ void MailStage::Advance(MailWindows& windows, ro::net::Connection& link, ro::sim
                              .creators = creators,
                              .items = items_,
                              .now_ms = now_ms,
-                             .item_properties = item_properties_};
+                             .item_properties = item_properties_,
+                             .move_refusals = move_refusals_};
   mailbox_.SetMostAttachAmount(world.session().item_amount_max);
   hovered_ = {};
   mailbox_.ExpireSilent(now_ms);

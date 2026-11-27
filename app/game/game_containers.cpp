@@ -32,8 +32,8 @@
 #include "game/ui_answers.h"
 #include "game/ui_stage.h"
 #include "game/warp_list_stage.h"
+#include "items/item_move_refusal.h"
 #include "items/reported_item.h"
-#include "items/storage_refusal.h"
 #include "items/transfer_hold.h"
 #include "options/companion_zones_memory.h"
 #include "quest/quest_npc_node.h"
@@ -182,7 +182,7 @@ void Game::StageContainers() {
 }
 
 void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t now_ms) {
-  pieces_.storage_refusals->SeeTime(now_ms);
+  pieces_.move_refusals->SeeTime(now_ms);
   // UNE ÉCHOPPE EN PRÉPARATION GÈLE LES TRANSFERTS : voir `HoldTransfers`. Le
   // refus se dit, sans quoi le geste passerait pour une fenêtre cassée.
   ro::ui::InventoryWindowAction bag_asked = answers.inventory;
@@ -212,7 +212,9 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
       WorldTakesClicks(MouseRouteOf(world_, grimoire_, world_mouse_.engagement, now_ms))) {
     const std::uint16_t slot = answers.dropped_item->client_slot;
     const ro::sim::InventoryItem* const item = world_.inventory().Find(slot);
-    if (item != nullptr && item->amount > 1) {
+    if (item != nullptr && pieces_.move_refusals->Refuses(*item, ItemMove::kDrop, world_)) {
+      // Refusé d'avance : la question de quantité ne se pose pas.
+    } else if (item != nullptr && item->amount > 1) {
       windows_.inventory->asking_slot = slot;
       windows_.inventory->asked_amount = 1;
       windows_.inventory->asking_verb = ro::ui::ItemVerb::kDrop;

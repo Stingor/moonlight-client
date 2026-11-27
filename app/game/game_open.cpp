@@ -61,7 +61,7 @@
 #include "game/ui_window_rounds.h"
 #include "game/whisper_stage.h"
 #include "items/doll_effects.h"
-#include "items/storage_refusal.h"
+#include "items/item_move_refusal.h"
 #include "loading/loading_plans.h"
 #include "loading/loading_presenter.h"
 #include "mvp/mvp_tracker_stage.h"
@@ -633,14 +633,16 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
           },
       .refuses = [this](ro::sim::World& world) { return pieces_.pet->RefusesAccessory(world); }});
   cart_->SeeCreators(creators);
-  pieces_.storage_refusals->SeeTables(
+  pieces_.move_refusals->SeeTables(
       vfs_, pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().items : nullptr);
-  bag_->SeeStorageGuard([this](const ro::sim::InventoryItem& item) {
-    return pieces_.storage_refusals->Refuses(item, world_);
+  bag_->SeeMoveGuard([this](const ro::sim::InventoryItem& item, ItemMove move) {
+    return pieces_.move_refusals->Refuses(item, move, world_);
   });
   cart_->SeeStorageGuard([this](const ro::sim::InventoryItem& item) {
-    return pieces_.storage_refusals->Refuses(item, world_);
+    return pieces_.move_refusals->Refuses(item, ItemMove::kStorage, world_);
   });
+  pieces_.trade->SeeMoveRefusals(&*pieces_.move_refusals);
+  pieces_.mail->SeeMoveRefusals(&*pieces_.move_refusals);
   storage_->SeeCreators(creators);
   card_insert_->SeeCreators(creators);
   character_->SeeCreators(creators);

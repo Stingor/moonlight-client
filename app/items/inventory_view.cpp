@@ -202,7 +202,7 @@ void InventoryView::Apply(const ro::ui::InventoryWindowAction& asked, ro::net::C
       sent = ro::net::RequestFavorite(link, item->client_slot, !item->favorite);
       break;
     case ro::ui::ItemVerb::kToStorage: {
-      if (storage_refuses_ && storage_refuses_(*item)) {
+      if (move_refuses_ && move_refuses_(*item, ItemMove::kStorage)) {
         return;
       }
       // ⚠ LA CASE EST CELLE DU SAC, et le serveur lui retranche DEUX là où il
@@ -212,6 +212,9 @@ void InventoryView::Apply(const ro::ui::InventoryWindowAction& asked, ro::net::C
       break;
     }
     case ro::ui::ItemVerb::kToCart: {
+      if (move_refuses_ && move_refuses_(*item, ItemMove::kCart)) {
+        return;
+      }
       // Jamais plus que ce qu'il y a, jamais moins d'un.
       const int amount = std::clamp(asked.amount, 1, static_cast<int>(item->amount));
       sent = ro::net::RequestInventoryToCart(link, item->client_slot, amount);
@@ -222,6 +225,9 @@ void InventoryView::Apply(const ro::ui::InventoryWindowAction& asked, ro::net::C
       // peut venir d'ailleurs — un raccourci, un glisser hors de la fenêtre —
       // et le garde-fou ne vaut que s'il est au dernier endroit qui émet.
       if (drop_locked_) {
+        return;
+      }
+      if (move_refuses_ && move_refuses_(*item, ItemMove::kDrop)) {
         return;
       }
       // Jamais plus que ce qu'il y a, jamais moins d'un.

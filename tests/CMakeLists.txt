@@ -1358,7 +1358,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/item_subcategory_test.cpp
         app/storage_costume_tab_test.cpp
         app/move_rooms_test.cpp
-        app/storage_refusal_test.cpp
+        app/item_move_refusal_test.cpp
         app/shortcut_file_test.cpp
         app/skill_tables_test.cpp
         app/status_view_test.cpp
