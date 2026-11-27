@@ -282,7 +282,7 @@ Body:
     Script: |
       itemheal rand(325,405),rand(40,60); sc_end SC_POISON; sc_end SC_SILENCE; sc_end SC_BLIND; sc_end SC_CONFUSION; sc_end SC_CURSE; sc_end SC_Hallucination;
   - Id: 528
-    AegisName: Monster's_Feed
+    AegisName: Monsters_Feed
     Name: Monster's Feed
     Type: Healing
     Buy: 60
@@ -402,7 +402,7 @@ Body:
     Script: |
       itemheal rand(270,330),0;
   - Id: 540
-    AegisName: Falcon's_Feed
+    AegisName: Falcons_Feed
     Name: Falcon Food
     Type: Healing
     Buy: 2000
@@ -411,7 +411,7 @@ Body:
     Script: |
       itemheal rand(185,225),0;
   - Id: 541
-    AegisName: Pecopeco's_Feed
+    AegisName: Pecopecos_Feed
     Name: PecoPeco Food
     Type: Healing
     Buy: 3000
@@ -832,7 +832,7 @@ Body:
     Script: |
       itemheal rand(15,20),0; itemskill "PR_MAGNIFICAT",3;
   - Id: 586
-    AegisName: Mother's_Cake
+    AegisName: Mothers_Cake
     Name: Mother's Cake
     Type: Healing
     Buy: 20
@@ -2329,7 +2329,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 904
-    AegisName: Scorpion's_Tail
+    AegisName: Scorpions_Tail
     Name: Scorpion Tail
     Category: Collectible
     Buy: 124
@@ -2449,7 +2449,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 919
-    AegisName: Animal's_Skin
+    AegisName: Animals_Skin
     Name: Animal Skin
     Category: Collectible
     Buy: 36
@@ -2601,7 +2601,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 940
-    AegisName: Grasshopper's_Leg
+    AegisName: Grasshoppers_Leg
     Name: Grasshopper's Leg
     Category: Collectible
     Buy: 36
@@ -2649,7 +2649,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 946
-    AegisName: Snail's_Shell
+    AegisName: Snails_Shell
     Name: Snail's Shell
     Category: Collectible
     Buy: 64
@@ -2665,7 +2665,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 948
-    AegisName: Bear's_Foot
+    AegisName: Bears_Foot
     Name: Bear's Footskin
     Category: Collectible
     Buy: 174
@@ -3193,7 +3193,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 1015
-    AegisName: Thin_N'_Long_Tongue
+    AegisName: Thin_N_Long_Tongue
     Name: Tongue
     Category: Collectible
     Buy: 528
@@ -3297,7 +3297,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 1028
-    AegisName: Wild_Boar's_Mane
+    AegisName: Wild_Boars_Mane
     Name: Mane
     Category: Collectible
     Buy: 196
@@ -3305,7 +3305,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 1029
-    AegisName: Tiger's_Skin
+    AegisName: Tigers_Skin
     Name: Tiger Skin
     Category: Collectible
     Buy: 548
@@ -3393,7 +3393,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 1040
-    AegisName: Elder_Pixie's_Beard
+    AegisName: Elder_Pixies_Beard
     Name: Elder Pixie's Moustache
     Category: Collectible
     Buy: 232
@@ -3704,7 +3704,7 @@ Body:
     Category: Quest
     Weight: 1200
   - Id: 1084
-    AegisName: Kapra's_Pass
+    AegisName: Kapras_Pass
     Name: Kafra Pass
     Category: Quest
     Weight: 10
@@ -5850,7 +5850,7 @@ Body:
     Script: |
       bonus bIgnoreDefRace,RC_DemiHuman; bonus bIgnoreDefRace,RC_PLAYER_HUMAN; bonus2 bSubRace,RC_DemiHuman,10; bonus2 bSubRace,RC_PLAYER_HUMAN,10; bonus2 bSubRace,RC_Demon,-10;
   - Id: 1229
-    AegisName: Mama's_Knife
+    AegisName: Mamas_Knife
     Name: Kitchen Knife
     Type: Weapon
     SubType: Dagger
@@ -6181,7 +6181,7 @@ Body:
     Script: |
       bonus bAtkEle,Ele_Earth;
   - Id: 1249
-    AegisName: Fisherman's_Dagger
+    AegisName: Fishermans_Dagger
     Name: Fisherman's Dagger
     Type: Weapon
     SubType: Dagger
@@ -9325,7 +9325,7 @@ Body:
     Script: |
       bonus bAtkEle,Ele_Wind; bonus2 bAddEff,Eff_Silence,200; bonus3 bAutoSpell,"MG_THUNDERSTORM",3,100;
   - Id: 1469
-    AegisName: Longinus's_Spear
+    AegisName: Longinuss_Spear
     Name: Longinus's Spear
     Type: Weapon
     SubType: 2hSpear
@@ -10783,7 +10783,7 @@ Body:
     Script: |
       bonus bAtkEle,Ele_Dark; bonus2 bAddEle,Ele_Holy,5; bonus2 bAddEle,Ele_Water,7; bonus2 bAddEle,Ele_Earth,7; bonus2 bAddEle,Ele_Fire,7; bonus2 bAddEle,Ele_Wind,7;
   - Id: 1558
-    AegisName: Girl's_Diary
+    AegisName: Girls_Diary
     Name: "Girl's Diary [1]"
     Type: Weapon
     SubType: Book
@@ -11763,7 +11763,7 @@ Body:
     Script: |
       bonus bMatk,120; bonus bInt,3; bonus bMaxHP,400;
   - Id: 1621
-    AegisName: Hypnotist's_Staff
+    AegisName: Hypnotists_Staff
     Name: "Hypnotist's Staff [1]"
     Type: Weapon
     SubType: Staff
@@ -11781,7 +11781,7 @@ Body:
     Script: |
       bonus bMatk,120; bonus bInt,1;
   - Id: 1622
-    AegisName: Hypnotist's_Staff_
+    AegisName: Hypnotists_Staff_
     Name: "Hypnotist's Staff [2]"
     Type: Weapon
     SubType: Staff
@@ -12175,7 +12175,7 @@ Body:
     Script: |
       bonus bMatk,170; bonus bInt,1; bonus bDex,1; bonus bAtkEle,Ele_Undead; bonus bMatkRate,20; .@r = getrefine(); bonus3 bAutoSpellWhenHit,"NPC_WIDECURSE",5,10+.@r; if(.@r>=9){ bonus bMatkRate,3; bonus bMaxSP,300; }
   - Id: 1646
-    AegisName: La'cryma_Stick
+    AegisName: Lacryma_Stick
     Name: "La'cryma Stick [2]"
     Type: Weapon
     SubType: Staff
@@ -12742,7 +12742,7 @@ Body:
     Script: |
       bonus bMatk,180; bonus bFixedCastRate,-getrefine();
   - Id: 1680
-    AegisName: Crimson_One-Handed_Staff
+    AegisName: Scarlet_Rod
     Name: "Crimson One-Handed Staff [2]"
     Type: Weapon
     SubType: Staff
@@ -16078,7 +16078,7 @@ Body:
     Script: |
       bonus2 bAddEff,Eff_Bleeding,300;
   - Id: 1970
-    AegisName: Queen's_Whip
+    AegisName: Queens_Whip
     Name: Queen's Whip
     Type: Weapon
     SubType: Whip
@@ -16186,7 +16186,7 @@ Body:
     Script: |
       bonus2 bAddClass,Class_All,50;
   - Id: 1976
-    AegisName: Queen's_Whip_
+    AegisName: Queens_Whip_
     Name: "Queen's Whip [2]"
     Type: Weapon
     SubType: Whip
@@ -16982,7 +16982,7 @@ Body:
     UnEquipScript: |
       heal -1000,0;
   - Id: 2024
-    AegisName: Infinity_Two-handed_Stick
+    AegisName: D_Staff_Of_Infinite
     Name: "Infinity Two-handed Stick [1]"
     Type: Weapon
     SubType: 2hStaff
@@ -17000,7 +17000,7 @@ Body:
     Script: |
       bonus bMatk,170;
   - Id: 2025
-    AegisName: Crimson_Two-Handed_Staff
+    AegisName: Scarlet_Staff
     Name: "Crimson Two-Handed Staff [2]"
     Type: Weapon
     SubType: 2hStaff
@@ -17055,7 +17055,7 @@ Body:
     Script: |
       bonus bMatk,320; bonus bInt,5; .@r = getrefine(); bonus bMatkRate,(.@r/2); bonus bDelayrate,(.@r*-1); bonus bUnbreakableWeapon;
   - Id: 2030
-    AegisName: Unity_Two-Handed_Staff
+    AegisName: Union_Twohand_Staff
     Name: "Unity Two-Handed Staff [1]"
     Type: Weapon
     SubType: 2hStaff
@@ -17417,7 +17417,7 @@ Body:
     Script: |
       bonus2 bSubSize,Size_Large,5;
   - Id: 2115
-    AegisName: Valkyrja's_Shield
+    AegisName: Valkyrjas_Shield
     Name: "Valkyrja's Shield [1]"
     Type: Armor
     Buy: 113000
@@ -17432,7 +17432,7 @@ Body:
     Script: |
       bonus2 bSubEle,Ele_Water,20; bonus2 bSubEle,Ele_Fire,20; bonus2 bSubEle,Ele_Dark,20; bonus2 bSubEle,Ele_Undead,20; bonus bMdef,5;
   - Id: 2116
-    AegisName: Angel's_Safeguard
+    AegisName: Angels_Safeguard
     Name: "Angelic Guard [1]"
     Type: Armor
     Buy: 83000
@@ -17741,7 +17741,7 @@ Body:
     Script: |
       bonus bAgi,2; bonus2 bSubEle,Ele_Neutral,10; bonus3 bAutoSpellWhenHit,"PR_KYRIE",10,10; bonus bMdef,1;
   - Id: 2137
-    AegisName: Valkyrja's_Shield_C
+    AegisName: Valkyrjas_Shield_C
     Name: Neo Valkyrja's Shield
     Type: Armor
     Buy: 53000
@@ -18383,7 +18383,7 @@ Body:
     Script: |
       bonus bMdef,10; bonus bVit,20; bonus2 bSubRace,RC_All,30; bonus bUnbreakableShield; autobonus2 "{ sc_end SC_STUN; sc_end SC_SLEEP; sc_end SC_CURSE; sc_end SC_STONE; sc_end SC_POISON; sc_end SC_BLIND; sc_end SC_SILENCE; sc_end SC_BLEEDING; sc_end SC_CONFUSION; sc_end SC_FREEZE; bonus2 bResEff,Eff_Stun,10000; bonus2 bResEff,Eff_Sleep,10000; bonus2 bResEff,Eff_Curse,10000; bonus2 bResEff,Eff_Stone,10000; bonus2 bResEff,Eff_Poison,10000; bonus2 bResEff,Eff_Blind,10000; bonus2 bResEff,Eff_Silence,10000; bonus2 bResEff,Eff_Bleeding,10000; bonus2 bResEff,Eff_Confusion,10000; bonus2 bResEff,Eff_Freeze,10000; }",10,60000,BF_SHORT;
   - Id: 2183
-    AegisName: Impr_Angel's_Safeguard
+    AegisName: Impr_Angels_Safeguard
     Name: "Advanced Angelic Guard [1]"
     Type: Armor
     Buy: 133000
@@ -18590,7 +18590,7 @@ Body:
     Locations: {Head_Mid: true}
     View: 3
   - Id: 2205
-    AegisName: Diver's_Goggles
+    AegisName: Divers_Goggles
     Name: Diver Goggles
     Type: Armor
     Buy: 200
@@ -18971,7 +18971,7 @@ Body:
     Script: |
       bonus bInt,2;
   - Id: 2236
-    AegisName: Santa's_Hat
+    AegisName: Santas_Hat
     Name: Santa Hat
     Type: Armor
     Buy: 3500
@@ -19053,7 +19053,7 @@ Body:
     Script: |
       bonus2 bResEff,Eff_Blind,1500;
   - Id: 2244
-    AegisName: Big_Sis'_Ribbon
+    AegisName: Big_Sis_Ribbon
     Name: Big Ribbon
     Type: Armor
     Buy: 6500
@@ -19091,7 +19091,7 @@ Body:
     Script: |
       bonus bUnbreakableHelm;
   - Id: 2247
-    AegisName: Oldman's_Romance
+    AegisName: Oldmans_Romance
     Name: Romantic Gent
     Type: Armor
     Buy: 9500
@@ -19754,7 +19754,7 @@ Body:
     Locations: {Armor: true}
     Refineable: true
   - Id: 2306
-    AegisName: Adventurere's_Suit_
+    AegisName: Adventureres_Suit_
     Name: "Adventurer's Suit [1]"
     Type: Armor
     Buy: 69000
@@ -20362,7 +20362,7 @@ Body:
     Jobs: {Novice: true, SuperNovice: true}
     Locations: {Armor: true}
   - Id: 2353
-    AegisName: Odin's_Blessing
+    AegisName: Odins_Blessing
     Name: "Odin's Blessing [1]"
     Type: Armor
     Buy: 93000
@@ -20375,7 +20375,7 @@ Body:
     EquipLevelMin: 65
     Refineable: true
   - Id: 2354
-    AegisName: Goibne's_Armor
+    AegisName: Goibnes_Armor
     Name: Goibne's Armor
     Type: Armor
     Buy: 61000
@@ -20389,7 +20389,7 @@ Body:
     Script: |
       bonus bVit,2; bonus bMaxHPrate,10;
   - Id: 2355
-    AegisName: Angel's_Protection
+    AegisName: Angels_Protection
     Name: "Angelic Protection [1]"
     Type: Armor
     Buy: 77000
@@ -20907,7 +20907,7 @@ Body:
     Script: |
       bonus bStr,2; bonus bVit,2; bonus bMaxHP,200; bonus3 bAutoSpellWhenHit,"MO_CALLSPIRITS",5,20; bonus bMdef,1;
   - Id: 2393
-    AegisName: N_Adventurer's_Suit
+    AegisName: N_Adventurers_Suit
     Name: "Novice Adventurer's Suit [1]"
     Type: Armor
     Buy: 109000
@@ -21201,7 +21201,7 @@ Body:
     Script: |
       bonus bAgi,2; bonus2 bAddItemGroupHealRate,IG_Potion,20;
   - Id: 2418
-    AegisName: Vidar's_Boots
+    AegisName: Vidars_Boots
     Name: Vidar's Boots
     Type: Armor
     Buy: 17000
@@ -21215,7 +21215,7 @@ Body:
     Script: |
       bonus bMaxHPrate,9; bonus bMaxSPrate,9;
   - Id: 2419
-    AegisName: Goibne's_Combat_Boots
+    AegisName: Goibnes_Combat_Boots
     Name: Goibne's Greaves
     Type: Armor
     Buy: 17000
@@ -21229,7 +21229,7 @@ Body:
     Script: |
       bonus bMdef,3; bonus bMaxHPrate,5; bonus bMaxSPrate,5;
   - Id: 2420
-    AegisName: Angel's_Arrival
+    AegisName: Angels_Arrival
     Name: "Angel's Reincarnation [1]"
     Type: Armor
     Buy: 29000
@@ -22129,7 +22129,7 @@ Body:
     Script: |
       bonus bAgi,2; bonus2 bAddItemGroupHealRate,IG_Potion,20;
   - Id: 2489
-    AegisName: Vidar's_Boots_
+    AegisName: Vidars_Boots_
     Name: "Vidar's Boots [1]"
     Type: Armor
     Buy: 45000
@@ -22169,7 +22169,7 @@ Body:
     Script: |
       bonus bMdef,getrefine(); if(getallrefine()>=12){ bonus bSpeedRate,25; }
   - Id: 2493
-    AegisName: Goibne's_Combat_Boots_
+    AegisName: Goibne_Combat_Boots_
     Name: "Goibne's Greaves [1]"
     Type: Armor
     Buy: 45000
@@ -22384,7 +22384,7 @@ Body:
     Script: |
       bonus2 bSubEle,Ele_Neutral,20;
   - Id: 2511
-    AegisName: Skeleton's_Cape
+    AegisName: Skeletons_Cape
     Name: Skeleton Manteau
     Type: Armor
     Buy: 7000
@@ -22466,7 +22466,7 @@ Body:
     Script: |
       bonus bFlee,15; bonus bFlee2,5;
   - Id: 2517
-    AegisName: Vali's_Manteau
+    AegisName: Valis_Manteau
     Name: Vali's Manteau
     Type: Armor
     Buy: 22000
@@ -22480,7 +22480,7 @@ Body:
     Script: |
       bonus2 bSubEle,Ele_Neutral,15;
   - Id: 2518
-    AegisName: Morpheus's_Shawl
+    AegisName: Morpheuss_Shawl
     Name: Morpheus's Shawl
     Type: Armor
     Buy: 17000
@@ -22494,7 +22494,7 @@ Body:
     Script: |
       bonus bMaxSPrate,10; bonus bMdef,3;
   - Id: 2519
-    AegisName: Morrigane's_Manteau
+    AegisName: Morriganes_Manteau
     Name: Morrigane's Manteau
     Type: Armor
     Buy: 17000
@@ -22508,7 +22508,7 @@ Body:
     Script: |
       bonus bLuk,2; bonus bFlee2,8;
   - Id: 2520
-    AegisName: Goibne's_Shoulder_Arms
+    AegisName: Goibnes_Shoulder_Arms
     Name: Goibne's Spaulders
     Type: Armor
     Buy: 17000
@@ -22522,7 +22522,7 @@ Body:
     Script: |
       bonus bLongAtkDef,10; bonus bMdef,2; bonus bVit,1;
   - Id: 2521
-    AegisName: Angel's_Warmth
+    AegisName: Angels_Warmth
     Name: "Angelic Cardigan [1]"
     Type: Armor
     Buy: 37000
@@ -22911,7 +22911,7 @@ Body:
     Script: |
       bonus bMaxHPrate,5; bonus2 bSubRace,RC_DemiHuman,5; bonus2 bSubRace,RC_PLAYER_HUMAN,5;
   - Id: 2550
-    AegisName: Fisher's_Muffler
+    AegisName: Fishers_Muffler
     Name: Fisher's Muffler
     Type: Armor
     Buy: 2000
@@ -23516,7 +23516,7 @@ Body:
     Script: |
       bonus2 bSubRace,RC_Undead,5; bonus2 bSubRace,RC_DemiHuman,-5; /*Gold PC Room: bonus bFlee,20;*/
   - Id: 2599
-    AegisName: Goibne's_Shoulder_Arms_
+    AegisName: Goibne_Shoulder_Arms_
     Name: "Goibne's Spaulders [1]"
     Type: Armor
     Buy: 57000
@@ -23704,7 +23704,7 @@ Body:
     Script: |
       bonus bInt,1;
   - Id: 2618
-    AegisName: Matyr's_Flea_Guard
+    AegisName: Matyrs_Flea_Guard
     Name: Matyr's Leash
     Type: Armor
     Buy: 1500
@@ -23984,7 +23984,7 @@ Body:
     Script: |
       bonus bStr,2;
   - Id: 2642
-    AegisName: Serin's_Gold_Ring
+    AegisName: Serins_Gold_Ring
     Name: Serin's Gold Ring
     Type: Armor
     Buy: 500
@@ -23992,7 +23992,7 @@ Body:
     Locations: {Both_Accessory: true}
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 2643
-    AegisName: Serin's_Gold_Ring_
+    AegisName: Serins_Gold_Ring_
     Name: Serin's Gold Ring
     Type: Armor
     Buy: 500
@@ -24044,7 +24044,7 @@ Body:
     Script: |
       bonus bAllStats,5;
   - Id: 2648
-    AegisName: Morpheus's_Ring
+    AegisName: Morpheuss_Ring
     Name: Morpheus's Ring
     Type: Armor
     Buy: 500
@@ -24056,7 +24056,7 @@ Body:
     Script: |
       bonus bInt,1; bonus bMaxSPrate,5;
   - Id: 2649
-    AegisName: Morpheus's_Armlet
+    AegisName: Morpheuss_Armlet
     Name: Morpheus's Bracelet
     Type: Armor
     Buy: 500
@@ -24068,7 +24068,7 @@ Body:
     Script: |
       bonus bInt,1; bonus bMaxSPrate,5;
   - Id: 2650
-    AegisName: Morrigane's_Belt
+    AegisName: Morriganes_Belt
     Name: Morrigane's Belt
     Type: Armor
     Buy: 500
@@ -24080,7 +24080,7 @@ Body:
     Script: |
       bonus bBaseAtk,5; bonus bCritical,3;
   - Id: 2651
-    AegisName: Morrigane's_Pendant
+    AegisName: Morriganes_Pendant
     Name: Morrigane's Pendant
     Type: Armor
     Buy: 500
@@ -24112,7 +24112,7 @@ Body:
     Locations: {Both_Accessory: true}
     EquipLevelMin: 90
   - Id: 2654
-    AegisName: Shinobi's_Sash
+    AegisName: Shinobis_Sash
     Name: Shinobi Sash
     Type: Armor
     Buy: 1500
@@ -24270,7 +24270,7 @@ Body:
     Script: |
       bonus bHit,5; bonus bCritical,5; bonus bDex,1;
   - Id: 2668
-    AegisName: Women's_Glory
+    AegisName: Womens_Glory
     Name: Woman Glory
     Type: Armor
     Buy: 500
@@ -25498,7 +25498,7 @@ Body:
     Script: |
       autobonus "{ bonus bAspdRate,2; }",10,10000,0,"{ specialeffect2 EF_POTION_BERSERK; }";
   - Id: 2781
-    AegisName: Aumdura's_Grace
+    AegisName: Aumduras_Grace
     Name: "Aumdura's Benefit [1]"
     Type: Armor
     Buy: 6500
@@ -26091,7 +26091,7 @@ Body:
     Sell: 250
     Locations: {Both_Accessory: true}
   - Id: 2833
-    AegisName: Odin's_Recall
+    AegisName: Odins_Recall
     Name: Odin's Recall
     Type: Armor
     Buy: 500
@@ -26838,7 +26838,7 @@ Body:
     Script: |
       bonus2 bSkillAtk,"BA_MUSICALSTRIKE",150; bonus2 bSkillUseSP,"BA_MUSICALSTRIKE",-60; bonus bVariableCastrate,-50;
   - Id: 2900
-    AegisName: Morrigane's_Belt_
+    AegisName: Morriganes_Belt_
     Name: "Morrigane's Belt [1]"
     Type: Armor
     Buy: 5500
@@ -26849,7 +26849,7 @@ Body:
     Locations: {Both_Accessory: true}
     EquipLevelMin: 61
   - Id: 2901
-    AegisName: Morrigane's_Pendant_
+    AegisName: Morriganes_Pendant_
     Name: "Morrigane's Pendant [1]"
     Type: Armor
     Buy: 5500
@@ -26862,7 +26862,7 @@ Body:
     Script: |
       bonus bStr,2;
   - Id: 2902
-    AegisName: Morpheus's_Ring_
+    AegisName: Morpheuss_Ring_
     Name: "Morpheus's Ring [1]"
     Type: Armor
     Buy: 5500
@@ -26875,7 +26875,7 @@ Body:
     Script: |
       bonus bInt,1;
   - Id: 2903
-    AegisName: Morpheus's_Armlet_
+    AegisName: Morpheuss_Armlet_
     Name: "Morpheus's Armlet [1]"
     Type: Armor
     Buy: 5500
@@ -33686,7 +33686,7 @@ Body:
     Script: |
       bonus bLuk,1;
   - Id: 4546
-    AegisName: Val'khiri_Card
+    AegisName: Light_Up_Card5
     Name: Val'khiri Card
     Type: Card
     Buy: 20
@@ -37846,7 +37846,7 @@ Body:
     Refineable: true
     View: 97
   - Id: 5012
-    AegisName: Ph.D_Hat
+    AegisName: PhD_Hat
     Name: Ph.D Hat
     Type: Armor
     Buy: 9500
@@ -37892,7 +37892,7 @@ Body:
     Locations: {Head_Top: true}
     View: 101
   - Id: 5016
-    AegisName: Boy's_Cap
+    AegisName: Boys_Cap
     Name: Boy's Cap
     Type: Armor
     Buy: 6500
@@ -38235,7 +38235,7 @@ Body:
     EquipLevelMin: 20
     View: 128
   - Id: 5044
-    AegisName: Devil's_Wing
+    AegisName: Devils_Wing
     Name: Evil Wing Ears
     Type: Armor
     Buy: 6500
@@ -38518,7 +38518,7 @@ Body:
     Script: |
       bonus bAgi,1;
   - Id: 5068
-    AegisName: Ear_Of_Devil's_Wing
+    AegisName: Ear_Of_Devils_Wing
     Name: Evil Wing Ears
     Type: Armor
     Buy: 2200
@@ -38597,7 +38597,7 @@ Body:
     Script: |
       bonus bDex,2;
   - Id: 5074
-    AegisName: Ear_Of_Angel's_Wing
+    AegisName: Ear_Of_Angels_Wing
     Name: Angel Wing Ears
     Type: Armor
     Buy: 2200
@@ -39237,7 +39237,7 @@ Body:
     Script: |
       bonus bSPrecovRate,3;
   - Id: 5126
-    AegisName: Morpheus's_Hood
+    AegisName: Morpheuss_Hood
     Name: Morpheus's Hood
     Type: Armor
     Buy: 3500
@@ -39251,7 +39251,7 @@ Body:
     Script: |
       bonus bInt,2;
   - Id: 5127
-    AegisName: Morrigane's_Helm
+    AegisName: Morriganes_Helm
     Name: Morrigane's Helm
     Type: Armor
     Buy: 12500
@@ -39265,7 +39265,7 @@ Body:
     Script: |
       bonus bLuk,2; bonus bBaseAtk,3;
   - Id: 5128
-    AegisName: Goibne's_Helmet
+    AegisName: Goibnes_Helmet
     Name: Goibne's Helm
     Type: Armor
     Buy: 24500
@@ -39369,7 +39369,7 @@ Body:
     Script: |
       bonus bMaxSP,50;
   - Id: 5136
-    AegisName: Santa's_Hat_
+    AegisName: Santas_Hat_
     Name: Antonio's Santa Hat
     Type: Armor
     Buy: 9500
@@ -41637,7 +41637,7 @@ Body:
     Script: |
       bonus2 bSubRace,RC_DemiHuman,5; bonus2 bSubRace,RC_PLAYER_HUMAN,5;
   - Id: 5307
-    AegisName: Carmen_Miranda's_Hat
+    AegisName: Carmen_Mirandas_Hat
     Name: "Carmen Miranda's Hat [1]"
     Type: Armor
     Buy: 19500
@@ -42154,7 +42154,7 @@ Body:
     Refineable: true
     View: 360
   - Id: 5347
-    AegisName: Ph.D_Hat_
+    AegisName: PhD_Hat_
     Name: "Ph.D Hat [1]"
     Type: Armor
     Buy: 19500
@@ -42166,7 +42166,7 @@ Body:
     Refineable: true
     View: 98
   - Id: 5348
-    AegisName: Big_Sis'_Ribbon_
+    AegisName: Big_Sis_Ribbon_
     Name: "Big Ribbon [1]"
     Type: Armor
     Buy: 16500
@@ -42180,7 +42180,7 @@ Body:
     Script: |
       bonus bMdef,3;
   - Id: 5349
-    AegisName: Boy's_Cap_
+    AegisName: Boys_Cap_
     Name: "Boy's Cap [1]"
     Type: Armor
     Buy: 16500
@@ -43138,7 +43138,7 @@ Body:
     Script: |
       bonus bStr,2; bonus bInt,2; bonus bMdef,5; bonus2 bSubEle,Ele_Fire,10; bonus2 bSubEle,Ele_Water,-10; bonus2 bAddEle,Ele_Earth,10; bonus2 bMagicAtkEle,Ele_Fire,10; bonus3 bAutoSpell,"WZ_METEOR",3,50;
   - Id: 5421
-    AegisName: Ifrit's_Ear
+    AegisName: Ifrits_Ear
     Name: Ears Of Ifrit
     Type: Armor
     Buy: 200
@@ -43326,7 +43326,7 @@ Body:
     Script: |
       bonus bInt,1; bonus bMaxSP,80; bonus bMdef,3; .@r = getrefine(); if(.@r>5) { bonus bMdef,.@r-5; bonus bMaxSP,(.@r-5)*10; }
   - Id: 5436
-    AegisName: Bride's_Corolla
+    AegisName: Brides_Corolla
     Name: Bride's Corolla
     Type: Armor
     Buy: 3500
@@ -43891,7 +43891,7 @@ Body:
     Script: |
       bonus bStr,2; bonus bMaxHP,300;
   - Id: 5479
-    AegisName: Shaman's_Hair_Ornament
+    AegisName: Shamans_Hair_Ornament
     Name: Shaman's Hair Decoration
     Type: Armor
     Buy: 3500
@@ -44058,7 +44058,7 @@ Body:
     Script: |
       bonus bStr,2; bonus2 bSubEle,Ele_Fire,10;
   - Id: 5492
-    AegisName: Boy's_Cap_I
+    AegisName: Boys_Cap_I
     Name: Student Cap
     Type: Armor
     Buy: 15500
@@ -44172,7 +44172,7 @@ Body:
     Script: |
       bonus bMdef,3; skill "MG_FROSTDIVER",3;
   - Id: 5501
-    AegisName: Pirate's_Pride
+    AegisName: Pirates_Pride
     Name: Pirate's Pride
     Type: Armor
     Buy: 18500
@@ -44185,7 +44185,7 @@ Body:
     Script: |
       bonus2 bAddRace2,RC2_Ninja,5; bonus2 bSubRace2,RC2_Ninja,5;
   - Id: 5502
-    AegisName: Necromencer's_Hood
+    AegisName: Necromencers_Hood
     Name: Necromancer's Hood
     Type: Armor
     Buy: 6500
@@ -44543,7 +44543,7 @@ Body:
     Script: |
       bonus bAgi,1;
   - Id: 5529
-    AegisName: Evil's_Bone_Hat
+    AegisName: Evils_Bone_Hat
     Name: "Satanic Bone Helm [1]"
     Type: Armor
     Buy: 34500
@@ -45205,7 +45205,7 @@ Body:
     Script: |
       bonus bAgi,2;
   - Id: 5579
-    AegisName: Wanderer's_Sakkat
+    AegisName: Wanderers_Sakkat
     Name: "Wanderer's Sakkat [1]"
     Type: Armor
     Buy: 16500
@@ -45376,7 +45376,7 @@ Body:
     Script: |
       bonus bUnbreakableHelm;
   - Id: 5592
-    AegisName: Sigrun's_Wing
+    AegisName: Sigrun_Wing
     Name: Sigrun's Wings
     Type: Armor
     Buy: 4200
@@ -48179,7 +48179,7 @@ Body:
     Script: |
       bonus bAllStats,5; bonus bSpeedRate,25;
   - Id: 5810
-    AegisName: Ph.D_Hat_V
+    AegisName: PhD_Hat_V
     Name: Ph.D Hat V
     Type: Armor
     Buy: 9500
@@ -48217,7 +48217,7 @@ Body:
     Script: |
       bonus3 bAddEffWhenHit,Eff_Bleeding,500,ATF_TARGET|ATF_SELF; bonus3 bAddEffWhenHit,Eff_Silence,500,ATF_TARGET|ATF_SELF; bonus3 bAddEffWhenHit,Eff_Confusion,500,ATF_TARGET|ATF_SELF; bonus3 bAddEffWhenHit,Eff_Curse,500,ATF_TARGET|ATF_SELF; bonus3 bAddEffWhenHit,Eff_Blind,500,ATF_TARGET|ATF_SELF;
   - Id: 5813
-    AegisName: Red_Ph.D_Hat
+    AegisName: Red_PhD_Hat
     Name: Red Ph.D Hat
     Type: Armor
     Buy: 500
@@ -49855,7 +49855,7 @@ Body:
     Sell: 5
     Weight: 10
   - Id: 6070
-    AegisName: Shaman's_Old_Paper
+    AegisName: Shamans_Old_Paper
     Name: Shaman's Document
     Weight: 10
   - Id: 6071
@@ -49867,11 +49867,11 @@ Body:
     Name: Bijofnil Feather
     Weight: 10
   - Id: 6073
-    AegisName: Dragon's_Mane
+    AegisName: Dragons_Mane
     Name: Dragon's Mane
     Flags: {BuyingStore: true}
   - Id: 6074
-    AegisName: Bazett's_Order
+    AegisName: Bazetts_Order
     Name: Bazett's Order
     Trade: {NoDrop: true, NoTrade: true, NoGuildStorage: true}
   - Id: 6075
@@ -50179,7 +50179,7 @@ Body:
     Weight: 30
     Flags: {BuyingStore: true}
   - Id: 6124
-    AegisName: Wolf's_Flute
+    AegisName: Wolfs_Flute
     Name: Wolf Flute
     Category: Skill necessity
     Buy: 10
@@ -51372,7 +51372,7 @@ Body:
     AegisName: Amatsu_Bead_Ree
     Name: Amatsu Bead Ree
   - Id: 6375
-    AegisName: Amatsu_Bead_!
+    AegisName: Amatsu_Bead_
     Name: Amatsu Bead !
   - Id: 6376
     AegisName: KVM_Badge
@@ -52809,7 +52809,7 @@ Body:
     Script: |
       bonus bMaxSP,10;
   - Id: 6719
-    AegisName: Jitterbug's_Tooth
+    AegisName: Tooth_Of_Jitterbug
     Name: Jitterbug's Tooth
     Buy: 10
     Sell: 5
@@ -53556,7 +53556,7 @@ Body:
     Sell: 5
     Weight: 10
   - Id: 6893
-    AegisName: Human's_Cookbook
+    AegisName: Human_Cookbook
     Name: Human's Cookbook
     Buy: 10
     Sell: 5
@@ -54202,7 +54202,7 @@ Body:
     Weight: 20
     Flags: {BuyingStore: true}
   - Id: 7017
-    AegisName: Executioner's_Mitten
+    AegisName: Executioners_Mitten
     Name: Executioner's Mitten
     Category: Valuable
     Buy: 4500
@@ -54218,7 +54218,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7019
-    AegisName: Loki's_Whispers
+    AegisName: Lokis_Whispers
     Name: Loki's Whispers
     Category: Valuable
     Buy: 20
@@ -54226,7 +54226,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7020
-    AegisName: Mother's_Nightmare
+    AegisName: Mothers_Nightmare
     Name: Mother's Nightmare
     Category: Valuable
     Buy: 20
@@ -54266,7 +54266,7 @@ Body:
     Weight: 40
     Flags: {BuyingStore: true}
   - Id: 7025
-    AegisName: Lucifer's_Lament
+    AegisName: Lucifers_Lament
     Name: Lucifer's Lament
     Category: Quest
     Buy: 30000
@@ -54415,7 +54415,7 @@ Body:
     Buy: 1
     Weight: 10
   - Id: 7047
-    AegisName: Alice's_Apron
+    AegisName: Alices_Apron
     Name: Alice's Apron
     Category: Collectible
     Buy: 2424
@@ -54819,7 +54819,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7106
-    AegisName: Goat's_Horn
+    AegisName: Goats_Horn
     Name: Antelope Horn
     Category: Collectible
     Buy: 672
@@ -54827,7 +54827,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7107
-    AegisName: Gaoat's_Skin
+    AegisName: Gaoats_Skin
     Name: Antelope Skin
     Category: Collectible
     Buy: 756
@@ -54883,7 +54883,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7114
-    AegisName: Tutankhamen's_Mask
+    AegisName: Tutankhamens_Mask
     Name: Masque of Tutankhamen
     Category: Collectible
     Buy: 10
@@ -54891,7 +54891,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7115
-    AegisName: Harpy's_Feather
+    AegisName: Harpys_Feather
     Name: Harpy Feather
     Category: Collectible
     Buy: 1142
@@ -54899,7 +54899,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7116
-    AegisName: Harpy's_Claw
+    AegisName: Harpys_Claw
     Name: Harpy Talon
     Category: Collectible
     Buy: 1210
@@ -54955,7 +54955,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7123
-    AegisName: Dragon's_Skin
+    AegisName: Dragons_Skin
     Name: Dragon Skin
     Category: Collectible
     Buy: 1025
@@ -54971,7 +54971,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7125
-    AegisName: Scropion's_Nipper
+    AegisName: Scropions_Nipper
     Name: Scorpion Claw
     Category: Collectible
     Buy: 706
@@ -55189,7 +55189,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7155
-    AegisName: Poison_Toad's_Skin
+    AegisName: Poison_Toads_Skin
     Name: Poisonous Toad Skin
     Category: Collectible
     Buy: 280
@@ -55221,7 +55221,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7159
-    AegisName: Tengu's_Nose
+    AegisName: Tengus_Nose
     Name: Tengu Nose
     Category: Collectible
     Buy: 400
@@ -55229,14 +55229,14 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7160
-    AegisName: Lord's_Passable_Ticket
+    AegisName: Lords_Passable_Ticket
     Name: Feudal Lord Permit
     Category: Quest
     Buy: 1
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7161
-    AegisName: Black_Bear's_Skin
+    AegisName: Black_Bears_Skin
     Name: Black Bear Skin
     Category: Collectible
     Buy: 384
@@ -55359,12 +55359,12 @@ Body:
     Name: Royal Certificate
     Weight: 10
   - Id: 7177
-    AegisName: Part_Of_Star's_Sob
+    AegisName: Part_Of_Stars_Sob
     Name: Crumb of Sobbing Starlight
     Category: Quest
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 7178
-    AegisName: Star's_Sob
+    AegisName: Stars_Sob
     Name: Sobbing Starlight
     Category: Quest
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -55373,7 +55373,7 @@ Body:
     Name: Proof of Donation
     Weight: 10
   - Id: 7180
-    AegisName: Introduction_Of_Mr.Han
+    AegisName: Introduction_Of_MrHan
     Name: Hahn Sukbong's Recommendation
     Weight: 10
   - Id: 7181
@@ -55579,7 +55579,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7209
-    AegisName: Dullahan's_Helm
+    AegisName: Dullahans_Helm
     Name: Helm of Dullahan
     Category: Collectible
     Buy: 1350
@@ -56161,7 +56161,7 @@ Body:
     Weight: 800
     Flags: {BuyingStore: true}
   - Id: 7304
-    AegisName: Witch's_Spell_Book
+    AegisName: Witchs_Spell_Book
     Name: Witch's Spell Scroll
     Category: Quest
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -56181,7 +56181,7 @@ Body:
     Category: Quest
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 7308
-    AegisName: Witch's_Potion
+    AegisName: Witchs_Potion
     Name: Witch's Tonic
     Category: Quest
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -56445,7 +56445,7 @@ Body:
     Sell: 10
     Weight: 10
   - Id: 7351
-    AegisName: Friend's_Diary
+    AegisName: Friends_Diary
     Name: Friend's Diary
     Category: Quest
     Buy: 20
@@ -57046,7 +57046,7 @@ Body:
     Weight: 10
     Flags: {BuyingStore: true}
   - Id: 7458
-    AegisName: Baphomet's_Horn
+    AegisName: Baphomets_Horn
     Name: Fortune Horn
     Buy: 2
     Sell: 1
@@ -57355,7 +57355,7 @@ Body:
     Sell: 500
     Weight: 100
   - Id: 7518
-    AegisName: Women's_Medal
+    AegisName: Womens_Medal
     Name: Women's Medal
     Weight: 10
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -57769,7 +57769,7 @@ Body:
     Sell: 10
     Weight: 10
   - Id: 7594
-    AegisName: Sonia's_Letter
+    AegisName: Sonias_Letter
     Name: Sonia's Letter
     Buy: 20
     Sell: 10
@@ -59193,7 +59193,7 @@ Body:
     Sell: 5
     Weight: 10
   - Id: 7920
-    AegisName: Hero's_Arsenal
+    AegisName: Heros_Arsenal
     Name: He's Arsenal
   - Id: 7921
     AegisName: Essence_Of_Dragon
@@ -59247,7 +59247,7 @@ Body:
     Sell: 5
     Weight: 10
   - Id: 7930
-    AegisName: Cowking's_Nose_Ring
+    AegisName: Cowkings_Nose_Ring
     Name: Devil's Cattle Ring
     Weight: 1000
   - Id: 7931
@@ -59774,7 +59774,7 @@ Body:
     Buy: 20
     Sell: 10
   - Id: 9024
-    AegisName: Bapho_Jr._Egg
+    AegisName: Bapho_Jr_Egg
     Name: Bapho Jr. Egg
     Type: Petegg
     Buy: 20
@@ -60527,7 +60527,7 @@ Body:
     Buy: 20000
     Sell: 10000
   - Id: 10006
-    AegisName: Queen's_Hair_Ornament
+    AegisName: Queens_Hair_Ornament
     Name: Queen's Hair Ornament
     Type: Petarmor
     Buy: 20000
@@ -60683,7 +60683,7 @@ Body:
     Buy: 20000
     Sell: 10000
   - Id: 10032
-    AegisName: Queen's_Coronet
+    AegisName: Queens_Coronet
     Name: Queen's Coronet
     Type: Petarmor
     Buy: 20000
@@ -62161,7 +62161,7 @@ Body:
     Script: |
       itemheal rand(50,70),rand(10,12);
   - Id: 11713
-    AegisName: Julia's_Candy
+    AegisName: Julias_Candy
     Name: Julia's Candy
     Type: Healing
     Weight: 30
@@ -63586,7 +63586,7 @@ Body:
     Script: |
       percentheal 50,50; sc_start SC_CONFUSION,10000,0,1000,0;
   - Id: 12136
-    AegisName: Women's_Bundle
+    AegisName: Womens_Bundle
     Name: Women's Bundle
     Type: Usable
     Weight: 100
@@ -65375,7 +65375,7 @@ Body:
     Script: |
       getitem 7940,100;
   - Id: 12342
-    AegisName: Manuk's_Opportunity
+    AegisName: Manuks_Opportunity
     Name: Manuk's Opportunity
     Type: Usable
     Weight: 50
@@ -65384,7 +65384,7 @@ Body:
     Script: |
       specialeffect2 EF_POTION_BERSERK; sc_start SC_MANU_ATK,600000,10;
   - Id: 12343
-    AegisName: Manuk's_Courage
+    AegisName: Manuks_Courage
     Name: Manuk's Courage
     Type: Usable
     Weight: 50
@@ -65393,7 +65393,7 @@ Body:
     Script: |
       specialeffect2 EF_GUARD; sc_start SC_MANU_DEF,600000,10;
   - Id: 12344
-    AegisName: Pinguicula's_fruit_Jam
+    AegisName: Pinguiculas_fruit_Jam
     Name: Pinguicula's Fruit Jam
     Type: Usable
     Weight: 50
@@ -65402,7 +65402,7 @@ Body:
     Script: |
       specialeffect2 EF_POTION_BERSERK; sc_start SC_SPL_ATK,600000,10;
   - Id: 12345
-    AegisName: Luciola's_Honey_Jam
+    AegisName: Luciolas_Honey_Jam
     Name: Luciola's Honey Jam
     Type: Usable
     Weight: 50
@@ -65425,7 +65425,7 @@ Body:
     Script: |
       itemskill "ALL_REVERSEORCISH",1;
   - Id: 12348
-    AegisName: Manuk's_Faith
+    AegisName: Manuks_Faith
     Name: Manuk's Faith
     Type: Usable
     Weight: 50
@@ -65434,7 +65434,7 @@ Body:
     Script: |
       specialeffect2 EF_POTION_BERSERK; sc_start SC_MANU_MATK,600000,10;
   - Id: 12349
-    AegisName: Cornus'_Tears
+    AegisName: Cornus_Tears
     Name: Cornus' Tears
     Type: Usable
     Weight: 50
@@ -65639,7 +65639,7 @@ Body:
     Script: |
       pet;
   - Id: 12370
-    AegisName: Gril's_Naivety
+    AegisName: Grils_Naivety
     Name: Girl's Naivety
     Type: Usable
     Buy: 20000
@@ -65667,7 +65667,7 @@ Body:
     Script: |
       pet;
   - Id: 12373
-    AegisName: Boy's_Naivety
+    AegisName: Boys_Naivety
     Name: Boy's Pure Heart
     Type: Usable
     Buy: 20000
@@ -65724,7 +65724,7 @@ Body:
     Script: |
       percentheal 50,50;
   - Id: 12379
-    AegisName: Pope's_Cookie
+    AegisName: Popes_Cookie
     Name: Pope Cookie
     Type: Usable
     Buy: 10
@@ -68872,9 +68872,11 @@ Body:
     Name: Juicy Fruit
     Type: Usable
     Category: Pet item
-    Buy: 2
-    Sell: 1
+    Buy: 20000
+    Sell: 10000
     Weight: 100
+    Script: |
+      pet;
   - Id: 12790
     AegisName: Change_Name_Card
     Name: Character Name Change Coupon
@@ -74962,7 +74964,7 @@ Body:
     Script: |
       bonus2 bAddEle,Ele_Undead,40; bonus2 bMagicAddEle,Ele_Undead,40;
   - Id: 13420
-    AegisName: Honglyun's_Sword
+    AegisName: Honglyuns_Sword
     Name: "Honglyun's Sword [1]"
     Type: Weapon
     SubType: 1hSword
@@ -82143,7 +82145,7 @@ Body:
     Script: |
       getitem 12204,20;
   - Id: 14240
-    AegisName: Hwergelmir's_Tonic_Box_20
+    AegisName: Dex_Dish20_Box
     Name: Hwergelmir's Tonic 20 Box
     Type: Cash
     Buy: 20
@@ -82655,7 +82657,7 @@ Body:
     Script: |
       getitem 5420,1;
   - Id: 14301
-    AegisName: Ifrit's_Ear_Box
+    AegisName: Ifrits_Ear_Box
     Name: Ears Of Ifrit Box
     Type: Cash
     Buy: 20
@@ -82869,7 +82871,7 @@ Body:
     Script: |
       getitem 14600,50;
   - Id: 14351
-    AegisName: Tyr's_Blessing20_Box
+    AegisName: Tyr_Blessing_Box20
     Name: Tyr's Blessing 20 Box
     Type: Cash
     Buy: 20
@@ -82878,7 +82880,7 @@ Body:
     Script: |
       getitem 14601,20;
   - Id: 14352
-    AegisName: Tyr's_Blessing50_Box
+    AegisName: Tyr_Blessing_Box50
     Name: Tyr's Blessing 50 Box
     Type: Cash
     Buy: 20
@@ -83155,7 +83157,7 @@ Body:
     Script: |
       rentitem 13308,86400;
   - Id: 14432
-    AegisName: Odin's_Blessing_Box
+    AegisName: Odins_Blessing_Box
     Name: Neo Odin's Blessing Box
     Type: Usable
     Buy: 20
@@ -83191,7 +83193,7 @@ Body:
     Script: |
       rentitem 5492,86400;
   - Id: 14436
-    AegisName: Ulle's_Cap_Box
+    AegisName: Ulle_Cap_Box_I
     Name: Neo Ulle's Cap Box
     Type: Usable
     Buy: 20
@@ -83209,7 +83211,7 @@ Body:
     Script: |
       rentitem 5494,86400;
   - Id: 14438
-    AegisName: Honglyun's_Sword_Box
+    AegisName: Honglyuns_Sword_Box
     Name: Honglyun's Sword Box
     Type: Cash
     Buy: 20
@@ -83272,7 +83274,7 @@ Body:
     Script: |
       getitem 5500,1;
   - Id: 14447
-    AegisName: Pirate's_Pride_Box
+    AegisName: Pirates_Pride_Box
     Name: Pirate's Pride Box
     Type: Cash
     Buy: 20
@@ -83281,7 +83283,7 @@ Body:
     Script: |
       getitem 5501,1;
   - Id: 14448
-    AegisName: Necromencer's_Hood_Box
+    AegisName: Necromencers_Hood_Box
     Name: Necromancer's Hood Box
     Type: Cash
     Buy: 20
@@ -84230,7 +84232,7 @@ Body:
     Script: |
       specialeffect2 EF_SPELLBREAKER; bonus_script "{ bonus bUseSPrate,-10; bonus bMaxSPrate,10; }",1800;
   - Id: 14601
-    AegisName: Tyr's_Blessing
+    AegisName: Tyrs_Blessing
     Name: Tyr's Blessing
     Type: Usable
     Weight: 10
@@ -84526,7 +84528,7 @@ Body:
     Sell: 5
     Weight: 10
   - Id: 14689
-    AegisName: Sealed_Kiel-D-01_Scroll
+    AegisName: Sealed_Kiel_Scroll
     Name: Sealed Kiel-D-01 Scroll
     Type: Cash
     Buy: 10
@@ -84791,7 +84793,7 @@ Body:
     Script: |
       bonus bStr,1; bonus bMdef,3; bonus2 bIgnoreDefRaceRate,RC_DemiHuman,10; bonus2 bIgnoreDefRaceRate,RC_PLAYER_HUMAN,10; bonus2 bIgnoreDefRaceRate,RC_Brute,10; bonus3 bAutoSpellWhenHit,"NPC_WIDEBLEEDING",1,10;
   - Id: 15001
-    AegisName: Odin's_Blessing_I
+    AegisName: Odins_Blessing_I
     Name: Odin's Blessing
     Type: Armor
     Buy: 85000
@@ -85649,7 +85651,7 @@ Body:
     Script: |
       bonus2 bExpAddRace,RC_All,10;
   - Id: 15068
-    AegisName: Im_Angel's_Protection
+    AegisName: Im_Angels_Protection
     Name: "Advanced Angelic Protection [1]"
     Type: Armor
     Buy: 141000
@@ -86136,7 +86138,7 @@ Body:
     Script: |
       bonus bMaxHP,70; bonus bFlee,5;
   - Id: 15151
-    AegisName: White_Eco-Shirt
+    AegisName: White_Eco_Shirt
     Name: "White Eco-Shirt [1]"
     Type: Armor
     Buy: 141000
@@ -86315,7 +86317,7 @@ Body:
     Script: |
       .@r = getrefine(); bonus bflee,5*(.@r/2); if (.@r>=9) bonus2 bSkillAtk,"NJ_KUNAI",20;
   - Id: 15179
-    AegisName: Mine_Worker's_Vest
+    AegisName: Mine_Worker_Vest
     Name: Mine Worker's Vest
     Type: Armor
     Buy: 101000
@@ -87627,7 +87629,7 @@ Body:
     Script: |
       bonus bUseSPrate,getrefine()*-1;
   - Id: 16033
-    AegisName: Robot's_Arm
+    AegisName: Robots_Arm
     Name: "Robot's Mechanical Arm [2]"
     Type: Weapon
     SubType: Mace
@@ -88087,7 +88089,7 @@ Body:
     Script: |
       getitem 5528,1;
   - Id: 16135
-    AegisName: Evil's_Bone_Hat_Box
+    AegisName: Evils_Bone_Hat_Box
     Name: Satanic Bone Helm Box
     Type: Cash
     Buy: 20
@@ -88305,7 +88307,7 @@ Body:
     Name: Knight Gift Box
     Type: Usable
   - Id: 16250
-    AegisName: Valkyrie's_Gift_Box
+    AegisName: Valkyriee_Gift
     Name: Valkyrie's Gift Box
     Type: Cash
     Buy: 10
@@ -88854,14 +88856,14 @@ Body:
     Script: |
       getitem 5591,1;
   - Id: 16362
-    AegisName: Sigrun's_Wing_Box
+    AegisName: Sigruns_Wing_Box
     Name: Sigrun's Wing Box
     Type: Cash
     Weight: 10
     Script: |
       getitem 5592,1;
   - Id: 16363
-    AegisName: FSigrun's_Wing_Box
+    AegisName: FSigruns_Wing_Box
     Name: FSigrun's Wing Box
     Type: Cash
     Weight: 10
@@ -89174,7 +89176,7 @@ Body:
     Script: |
       rentitem 5280,604800;
   - Id: 16423
-    AegisName: Episode_13.1_Key_Package
+    AegisName: F_Pet_Egg_Scroll3
     Name: Episode 13.1 Key Package
     Type: Usable
     Buy: 20
@@ -89453,7 +89455,7 @@ Body:
     Script: |
       getitem 12503,10;
   - Id: 16508
-    AegisName: Hwergelmir's_Tonic_Box_10
+    AegisName: E_Dex_Dish_Box
     Name: Hwergelmir's Tonic Box (10)
     Type: Cash
     Buy: 20
@@ -95003,7 +95005,7 @@ Body:
     Script: |
       bonus bAllStats,1; bonus bIntravision; bonus2 bSubRace,RC_DemiHuman,5; bonus2 bSubRace,RC_PLAYER_HUMAN,5; bonus2 bAddEff,Eff_Curse,50;
   - Id: 18518
-    AegisName: Ear_Of_Angel's_Wing_
+    AegisName: Ear_Of_Angels_Wing_
     Name: "Angel Wing Ears [1]"
     Type: Armor
     Buy: 11200
@@ -95017,7 +95019,7 @@ Body:
     Script: |
       bonus bStr,1;
   - Id: 18519
-    AegisName: Ear_Of_Devil's_Wing_
+    AegisName: Ear_Of_Devils_Wing_
     Name: "Evil Wing Ears [1]"
     Type: Armor
     Buy: 11200
@@ -100142,7 +100144,7 @@ Body:
     Script: |
       bonus bLuk,1; bonus3 bAutoSpell,"AL_BLESSING",3,100;
   - Id: 19085
-    AegisName: Sigrun's_Wings_
+    AegisName: Sigruns_Wings_
     Name: "Sigrun's Wings [1]"
     Type: Armor
     Buy: 9200
@@ -100374,7 +100376,7 @@ Body:
     Script: |
       bonus bAspd,1; bonus bDelayrate,-1;
   - Id: 19128
-    AegisName: Ifrit's_Ear_
+    AegisName: Ifrits_Ear_
     Name: "Ears Of Ifrit [1]"
     Type: Armor
     Buy: 5200
@@ -100547,7 +100549,7 @@ Body:
     Script: |
       bonus2 bAddMonsterDropItem,909,2000; bonus2 bExpAddRace,RC_All,5; bonus2 bDropAddRace,RC_All,5;
   - Id: 19144
-    AegisName: Ferlock's_Hat
+    AegisName: Felock_Cap_
     Name: "Ferlock's Hat [1]"
     Type: Armor
     Buy: 13500
@@ -104007,7 +104009,7 @@ Body:
     Script: |
       bonus bMaxHPrate,3; bonus bMaxSPrate,3;
   - Id: 19781
-    AegisName: C_Ear_Of_Angel's_Wing_
+    AegisName: C_Ear_Of_Angels_Wing_
     Name: Costume Angel Wing Ears
     Type: Armor
     Buy: 10
@@ -104031,7 +104033,7 @@ Body:
     Locations: {Costume_Head: true}
     View: 25
   - Id: 19784
-    AegisName: C_Morrigane's_Helm
+    AegisName: C_Morriganes_Helm
     Name: Costume Morrigane's Helm
     Type: Armor
     Buy: 10
@@ -104621,7 +104623,7 @@ Body:
     Locations: {Costume_Head: true}
     View: 156
   - Id: 19864
-    AegisName: C_Dokebi's_Wig
+    AegisName: C_Afro_Wig
     Name: Costume Dokebi's Wig
     Type: Armor
     Buy: 20
@@ -105421,7 +105423,7 @@ Body:
     Locations: {Costume_Head: true}
     View: 25
   - Id: 19982
-    AegisName: C_Santa's_Hat
+    AegisName: C_Santas_Hat
     Name: Costume Santa Hat
     Type: Armor
     Locations: {Costume_Head: true}
@@ -105877,7 +105879,7 @@ Body:
     Locations: {Costume_Head: true}
     View: 147
   - Id: 20050
-    AegisName: C_Ph.D_Hat
+    AegisName: C_PhD_Hat
     Name: Costume Ph.D Hat
     Type: Armor
     Locations: {Costume_Head: true}
@@ -106066,7 +106068,7 @@ Body:
     Locations: {Costume_Head: true}
     View: 1104
   - Id: 20080
-    AegisName: C_Shaman's_Hair_Orna
+    AegisName: C_Shamans_Hair_Orna
     Name: Costume Shaman Hair Ornament
     Type: Armor
     Locations: {Costume_Head: true}
@@ -106718,19 +106720,19 @@ Body:
     Locations: {Costume_Head: true}
     View: 250
   - Id: 20187
-    AegisName: C_Fricca's_Circlet
+    AegisName: C_Fricca_Circlet
     Name: Costume Fricca's Circlet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 251
   - Id: 20188
-    AegisName: C_Morpheus's_Hood
+    AegisName: C_Morpheus_Hood
     Name: Costume Morpheus's Hood
     Type: Armor
     Locations: {Costume_Head: true}
     View: 256
   - Id: 20189
-    AegisName: C_Goibne's_Helm
+    AegisName: C_Goibne_Helmet
     Name: Costume Goibne's Helm
     Type: Armor
     Locations: {Costume_Head: true}
@@ -107286,7 +107288,7 @@ Body:
     Locations: {Costume_Head: true}
     View: 952
   - Id: 20280
-    AegisName: C_Well-Chewed_Pencil
+    AegisName: C_Pencil_In_Mouth
     Name: Costume Well-Chewed Pencil
     Type: Armor
     Locations: {Costume_Head: true}
@@ -109696,7 +109698,7 @@ Body:
     Script: |
       bonus2 bExpAddRace,RC_All,10;
   - Id: 20710
-    AegisName: Impr_Angel's_Warmth
+    AegisName: Impr_Angels_Warmth
     Name: "Advanced Angelic Cardigan [1]"
     Type: Armor
     Buy: 57000
@@ -110188,7 +110190,7 @@ Body:
     Script: |
       .@r = getrefine(); bonus bFlee,20; if (.@r>=9) { bonus bLongAtkRate,10; } else if (.@r>=7) { bonus bLongAtkRate,5; }
   - Id: 20822
-    AegisName: Mine_Worker's_Backpack
+    AegisName: Mine_Worker_Backpack
     Name: Mine Worker's Backpack
     Type: Armor
     Buy: 32000
@@ -110261,7 +110263,7 @@ Body:
     Refineable: true
     View: 8
   - Id: 20834
-    AegisName: Drifter's_Cape
+    AegisName: Manteau_Of_Vagabond
     Name: Drifter's Cape
     Type: Armor
     Buy: 2000
@@ -110839,7 +110841,7 @@ Body:
     Script: |
       bonus2 bSkillUseSP,"KN_AUTOCOUNTER",2; bonus2 bSkillUseSP,"LK_PARRYING",25;
   - Id: 21014
-    AegisName: Infinity_Two-Handed_Sword
+    AegisName: D_Sword_Of_Infinite
     Name: "Infinity Two-Handed Sword [1]"
     Type: Weapon
     SubType: 2hSword
@@ -110855,7 +110857,7 @@ Body:
     EquipLevelMin: 100
     Refineable: true
   - Id: 21015
-    AegisName: Crimson_Two-Handed_Sword
+    AegisName: Scarlet_Twohand_Sword
     Name: "Crimson Two-Handed Sword [2]"
     Type: Weapon
     SubType: 2hSword
@@ -111279,7 +111281,7 @@ Body:
     Script: |
       bonus bMaxHPrate,12; bonus bMaxSPrate,12; .@r = getrefine(); bonus bDef,.@r; bonus bMdef,.@r;
   - Id: 22015
-    AegisName: Impr_Angel's_Arrival
+    AegisName: Impr_Angels_Arrival
     Name: "Advanced Angel's Reincarnation [1]"
     Type: Armor
     Buy: 45000
@@ -111555,7 +111557,7 @@ Body:
     Script: |
       bonus2 bHPRegenRate,2,10000;
   - Id: 22077
-    AegisName: Red_Eco-Friendly_Shoes
+    AegisName: Red_Eco_Boots
     Name: "Red Eco-Friendly Shoes [1]"
     Type: Armor
     Buy: 45000
@@ -112498,7 +112500,7 @@ Body:
     Script: |
       sc_start SC_SLOWDOWN,5000,100;
   - Id: 22547
-    AegisName: Anti-Payne_Moment
+    AegisName: Anodyne_B
     Name: Anti-Payne Moment
     Type: Usable
     Category: Supportive
@@ -112619,7 +112621,7 @@ Body:
   - Id: 22567
     AegisName: Squad_Prize
     Name: Expedition Award Box
-    Type: Healing
+    Type: Usable
     Buy: 20
     Sell: 10
     Weight: 100
@@ -113053,35 +113055,35 @@ Body:
     Type: Healing
     Category: Quest
     Script: |
-      warp "un_bk_q",98,143; if (callfunc("F_time_limit_recorder") == 1) { recorder_quest_type = 1; }
+      warp "un_bk_q",98,143;
   - Id: 22692
     AegisName: Record_Fragment2
     Name: Record Fragment
     Type: Healing
     Category: Quest
     Script: |
-      warp "un_bk_q",45,276; if (callfunc("F_time_limit_recorder") == 1) { recorder_quest_type = 2; }
+      warp "un_bk_q",45,276;
   - Id: 22693
     AegisName: Record_Fragment3
     Name: Record Fragment
     Type: Healing
     Category: Quest
     Script: |
-      warp "un_bk_q",217,346; if (callfunc("F_time_limit_recorder") == 1) { recorder_quest_type = 3; }
+      warp "un_bk_q",217,346;
   - Id: 22694
     AegisName: Record_Fragment4
     Name: Record Fragment
     Type: Healing
     Category: Quest
     Script: |
-      warp "un_bk_q",273,235; if (callfunc("F_time_limit_recorder") == 1) { recorder_quest_type = 4; }
+      warp "un_bk_q",273,235;
   - Id: 22695
     AegisName: Record_Fragment5
     Name: Record Fragment
     Type: Healing
     Category: Quest
     Script: |
-      warp "un_bk_q",275,290; if (callfunc("F_time_limit_recorder") == 1) { recorder_quest_type = 5; }
+      warp "un_bk_q",275,290;
   - Id: 22699
     AegisName: Test_Reagent
     Name: Test Reagent
@@ -113175,7 +113177,7 @@ Body:
     Buy: 10
     Sell: 5
   - Id: 22721
-    AegisName: "?_Box"
+    AegisName: Question_Box
     Name: "? Box"
     Type: Cash
     Buy: 10
@@ -113587,7 +113589,7 @@ Body:
     Script: |
       getitem callfunc("F_Rand",6228,6232,22813,19937,17314, 6635),1;
   - Id: 22813
-    AegisName: Bearer's_Shadow_Box
+    AegisName: Bearers_Shadow_Box
     Name: Bearer's Shadow Box
     Type: Usable
     Buy: 10
@@ -113969,7 +113971,7 @@ Body:
     Script: |
       getitem 22869,10;
   - Id: 22887
-    AegisName: PC-Room_Box
+    AegisName: 2015GoldPCBox
     Name: PC-Room Box
     Type: Usable
     Buy: 20
@@ -113978,7 +113980,7 @@ Body:
     Script: |
       getitem 12531,1; getitem callfunc("F_Rand",6230,6234,22654),1;
   - Id: 22888
-    AegisName: New_Year's_Scroll
+    AegisName: 2015_New_Year_Scroll
     Name: New Year's Scroll
     Type: Usable
     Buy: 10
@@ -113987,7 +113989,7 @@ Body:
     Script: |
       getitem callfunc("F_Rand",6238,6239,6228,6232,24240,24241,24242,17474),1;
   - Id: 22893
-    AegisName: New_Year's_Shadow_Cube
+    AegisName: New_Year_Shadow_Cube
     Name: New Year's Shadow Cube
     Type: Usable
     Buy: 20
@@ -116166,7 +116168,7 @@ Body:
     Script: |
       bonus bMaxHPrate,8; if((eaclass()&EAJ_BASEMASK) == EAJ_MERCHANT){ bonus bLongAtkDef,30; }
   - Id: 27013
-    AegisName: Kick_&_Kick_Card
+    AegisName: KickAndKick_Card
     Name: Kick & Kick Card
     Type: Card
     Buy: 20
@@ -117548,7 +117550,7 @@ Body:
     Script: |
       bonus2 bSubDefEle,Ele_Fire,30;
   - Id: 27326
-    AegisName: Morocc's_Minion_Card
+    AegisName: MinionOfMorocc_Card
     Name: Morocc's Minion Card
     Type: Card
     Buy: 20
@@ -118401,7 +118403,7 @@ Body:
     EquipLevelMin: 100
     Refineable: true
   - Id: 28106
-    AegisName: Crimson_Two-Handed_Axe
+    AegisName: Scarlet_Twohand_Axe
     Name: "Crimson Two-Handed Axe [2]"
     Type: Weapon
     SubType: 2hAxe
@@ -118438,7 +118440,7 @@ Body:
     Script: |
       bonus bAtk,pow(min(getrefine(),10),2)*9/4; bonus bUnbreakableWeapon;
   - Id: 28110
-    AegisName: Unity_Two-Handed_Axe
+    AegisName: Union_Twohand_Axe
     Name: "Unity Two-Handed Axe [1]"
     Type: Weapon
     SubType: 2hAxe
@@ -118455,7 +118457,7 @@ Body:
     Script: |
       bonus bBaseAtk,pow(getrefine(),2)*125/100;
   - Id: 28116
-    AegisName: Mine_Worker's_Pickaxe
+    AegisName: Mine_Worker_Pickax
     Name: "Mine Worker's Pickaxe [2]"
     Type: Weapon
     SubType: 2hAxe
@@ -119873,7 +119875,7 @@ Body:
     Script: |
       bonus bStr,3; if (readparam(bStr) >= 100) { bonus bBaseAtk,30; }
   - Id: 28510
-    AegisName: Vampire's_Servant
+    AegisName: Vampires_Servant
     Name: "A Vampire's Servant [1]"
     Type: Armor
     Buy: 6500
@@ -120527,7 +120529,7 @@ Body:
          bonus bDelayrate,-20;
       }
   - Id: 28900
-    AegisName: Guardsmen's_Shield
+    AegisName: ShieldOfGuardsman
     Name: "Guardsmen's Shield [1]"
     Type: Armor
     Buy: 103000
@@ -125078,7 +125080,7 @@ Body:
     Locations: {Costume_Head: true}
     View: 1527
   - Id: 31379
-    AegisName: C_Wind-Up_Key
+    AegisName: C_Drama_Clockwork
     Name: C Wind-Up Key
     Type: Armor
     Locations: {Costume_Head: true}
@@ -129844,6 +129846,8 @@ Body:
     AegisName: Ep20_Fatty_Icegangu
     Name: Chubby Ice Gangu
     Type: Usable
+    Buy: 20000
+    Sell: 10000
     Weight: 50
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -163110,8 +163114,8 @@ Body:
     Flags: {BuyingStore: true}
   - Id: 1000364
     AegisName: MD_Airboat_Ore
-    Name: Ymir Ore
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Name: Contaminated Stone
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1000366
     AegisName: MD_Geffen_Win
     Name: Geffen Arena Championship

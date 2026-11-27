@@ -50,7 +50,7 @@ Body:
     Modes: {Detector: true}
     Drops:
       - {Item: Boody_Red, Rate: 70}
-      - {Item: Scorpion's_Tail, Rate: 5500}
+      - {Item: Scorpions_Tail, Rate: 5500}
       - {Item: Elunium_Stone, Rate: 57}
       - {Item: Solid_Shell, Rate: 210}
       - {Item: Fine_Grit, Rate: 100}
@@ -382,8 +382,8 @@ Body:
       - {Item: Claw_Of_Wolves, Rate: 9000}
       - {Item: Mantle_, Rate: 10}
       - {Item: Meat, Rate: 650}
-      - {Item: Monster's_Feed, Rate: 1050}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Monsters_Feed, Rate: 1050}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Strawberry, Rate: 600}
       - {Item: Wolf_Card, Rate: 1, StealProtected: true}
   - Id: 1014
@@ -755,7 +755,7 @@ Body:
       - {Item: Amulet, Rate: 20}
       - {Item: Ninja_Suit, Rate: 1}
       - {Item: Adventure_Suit, Rate: 100}
-      - {Item: Girl's_Diary, Rate: 5}
+      - {Item: Girls_Diary, Rate: 5}
       - {Item: Munak_Card, Rate: 1, StealProtected: true}
   - Id: 1028
     AegisName: SOLDIER_SKELETON
@@ -1606,7 +1606,7 @@ Body:
     Ai: 01
     Modes: {Detector: true}
     Drops:
-      - {Item: Grasshopper's_Leg, Rate: 9000}
+      - {Item: Grasshoppers_Leg, Rate: 9000}
       - {Item: Guitar_Of_Vast_Land, Rate: 10}
       - {Item: Green_Feeler, Rate: 4}
       - {Item: Javelin_, Rate: 80}
@@ -1752,7 +1752,7 @@ Body:
     Ai: 17
     Drops:
       - {Item: Raccoon_Leaf, Rate: 5500}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Sweet_Potato, Rate: 800}
       - {Item: Cat_Hairband, Rate: 1}
       - {Item: Raccoondog_Doll, Rate: 2}
@@ -1822,7 +1822,7 @@ Body:
     Modes: {Detector: true}
     Drops:
       - {Item: Boody_Red, Rate: 60}
-      - {Item: Grasshopper's_Leg, Rate: 6500}
+      - {Item: Grasshoppers_Leg, Rate: 6500}
       - {Item: Scell, Rate: 400}
       - {Item: Elunium_Stone, Rate: 49}
       - {Item: Singing_Plant, Rate: 20}
@@ -1900,9 +1900,9 @@ Body:
     DamageMotion: 192
     Ai: 17
     Drops:
-      - {Item: Bear's_Foot, Rate: 9000}
+      - {Item: Bears_Foot, Rate: 9000}
       - {Item: Poo_Poo_Hat, Rate: 5}
-      - {Item: Animal's_Skin, Rate: 5000}
+      - {Item: Animals_Skin, Rate: 5000}
       - {Item: Stuffed_Doll, Rate: 80}
       - {Item: Sweet_Potato, Rate: 1500}
       - {Item: Honey, Rate: 450}
@@ -1975,7 +1975,7 @@ Body:
       - {Item: Candy_Striper, Rate: 1000}
       - {Item: Red_Herb, Rate: 1000}
       - {Item: Apple, Rate: 1000}
-      - {Item: Santa's_Hat, Rate: 100}
+      - {Item: Santas_Hat, Rate: 100}
       - {Item: Apple, Rate: 7}
       - {Item: Poring__Card, Rate: 1, StealProtected: true}
   - Id: 1063
@@ -2247,7 +2247,7 @@ Body:
       - {Item: Crystal_Blue, Rate: 30}
       - {Item: Worm_Peelings, Rate: 5500}
       - {Item: Garlet, Rate: 400}
-      - {Item: Monster's_Feed, Rate: 500}
+      - {Item: Monsters_Feed, Rate: 500}
       - {Item: Red_Herb, Rate: 650}
       - {Item: Insect_Feeler, Rate: 450}
       - {Item: Earthworm_The_Dude, Rate: 20}
@@ -2789,11 +2789,11 @@ Body:
     Ai: 21
     Modes: {Detector: true}
     Drops:
-      - {Item: Oldman's_Romance, Rate: 50}
-      - {Item: Grasshopper's_Leg, Rate: 8000}
+      - {Item: Oldmans_Romance, Rate: 50}
+      - {Item: Grasshoppers_Leg, Rate: 8000}
       - {Item: Azure_Jewel, Rate: 1000}
       - {Item: Grasshopper_Doll, Rate: 1500}
-      - {Item: Angel's_Arrival, Rate: 1000}
+      - {Item: Angels_Arrival, Rate: 1000}
       - {Item: Light_Granule, Rate: 500}
       - {Item: Guitar_Of_Gentle_Breeze, Rate: 10}
       - {Item: Vocal_Card, Rate: 1, StealProtected: true}
@@ -2824,7 +2824,7 @@ Body:
     Ai: 21
     Class: Boss
     Drops:
-      - {Item: Big_Sis'_Ribbon, Rate: 50}
+      - {Item: Big_Sis_Ribbon, Rate: 50}
       - {Item: Honey, Rate: 2000}
       - {Item: Bluish_Green_Jewel, Rate: 1000}
       - {Item: Light_Granule, Rate: 500}
@@ -2862,7 +2862,7 @@ Body:
       - {Item: Snowy_Horn, Rate: 200}
       - {Item: Unripe_Apple, Rate: 50}
       - {Item: Scarlet_Jewel, Rate: 1000}
-      - {Item: Angel's_Safeguard, Rate: 1000}
+      - {Item: Angels_Safeguard, Rate: 1000}
       - {Item: Light_Granule, Rate: 500}
       - {Item: Apple, Rate: 8000}
       - {Item: Apple_Juice, Rate: 4000}
@@ -2934,7 +2934,7 @@ Body:
       - {Item: Claw_Of_Wolves, Rate: 8000}
       - {Item: Golden_Jewel, Rate: 1500}
       - {Item: Star_Dust_Blade, Rate: 100}
-      - {Item: Angel's_Warmth, Rate: 1000}
+      - {Item: Angels_Warmth, Rate: 1000}
       - {Item: Light_Granule, Rate: 500}
       - {Item: Monster_Juice, Rate: 50}
       - {Item: Vagabond_Wolf_Card, Rate: 10, StealProtected: true}
@@ -2971,7 +2971,7 @@ Body:
       - {Item: Light_Granule, Rate: 500}
       - {Item: Four_Leaf_Clover, Rate: 30}
       - {Item: Rainbow_Carrot, Rate: 50}
-      - {Item: Angel's_Protection, Rate: 1000}
+      - {Item: Angels_Protection, Rate: 1000}
       - {Item: Eclipse_Card, Rate: 10, StealProtected: true}
   - Id: 1094
     AegisName: AMBERNITE
@@ -3002,7 +3002,7 @@ Body:
     Modes: {Detector: true}
     Drops:
       - {Item: Crystal_Blue, Rate: 50}
-      - {Item: Snail's_Shell, Rate: 9000}
+      - {Item: Snails_Shell, Rate: 9000}
       - {Item: Garlet, Rate: 1200}
       - {Item: Shell, Rate: 3000}
       - {Item: Solid_Shell, Rate: 2}
@@ -3282,7 +3282,7 @@ Body:
       - {Item: Sparkling_Dust, Rate: 200}
       - {Item: Starsand_Of_Witch, Rate: 4850}
       - {Item: Star_Sparkling, Rate: 3}
-      - {Item: Crimson_One-Handed_Staff, Rate: 1000}
+      - {Item: Scarlet_Rod, Rate: 1000}
       - {Item: Star_Crumb, Rate: 30}
       - {Item: Old_Magic_Book, Rate: 15}
       - {Item: Old_Broom, Rate: 20}
@@ -3317,7 +3317,7 @@ Body:
     Drops:
       - {Item: Porcupine_Spike, Rate: 9000}
       - {Item: Coat_, Rate: 5}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Glaive_, Rate: 10}
       - {Item: Spear_, Rate: 15}
       - {Item: Pike_, Rate: 20}
@@ -3350,7 +3350,7 @@ Body:
       - {Item: Acorn, Rate: 9000}
       - {Item: Hood_, Rate: 20}
       - {Item: Fluff, Rate: 3000}
-      - {Item: Animal's_Skin, Rate: 2500}
+      - {Item: Animals_Skin, Rate: 2500}
       - {Item: Sweet_Potato, Rate: 500}
       - {Item: Sandals_, Rate: 25}
       - {Item: Strawberry, Rate: 600}
@@ -3451,8 +3451,8 @@ Body:
     Ai: 03
     Drops:
       - {Item: Phracon, Rate: 85}
-      - {Item: Animal's_Skin, Rate: 5500}
-      - {Item: Adventurere's_Suit_, Rate: 80}
+      - {Item: Animals_Skin, Rate: 5500}
+      - {Item: Adventureres_Suit_, Rate: 80}
       - {Item: Wolf_Blood, Rate: 200}
       - {Item: Cotton_Shirt, Rate: 200}
       - {Item: Asura_, Rate: 1}
@@ -3739,7 +3739,7 @@ Body:
     Class: Boss
     Modes: {Mvp: true}
     MvpDrops:
-      - {Item: Tiger's_Skin, Rate: 5000}
+      - {Item: Tigers_Skin, Rate: 5000}
       - {Item: Tiger_Footskin, Rate: 1000}
       - {Item: Flame_Heart, Rate: 3000}
     Drops:
@@ -3962,7 +3962,7 @@ Body:
     Drops:
       - {Item: Great_Nature, Rate: 30}
       - {Item: Coal, Rate: 150}
-      - {Item: Elder_Pixie's_Beard, Rate: 5500}
+      - {Item: Elder_Pixies_Beard, Rate: 5500}
       - {Item: Elven_Ears, Rate: 1}
       - {Item: Cap_, Rate: 10}
       - {Item: Sparkling_Dust, Rate: 100}
@@ -4841,9 +4841,9 @@ Body:
     DamageMotion: 360
     Ai: 09
     Drops:
-      - {Item: Matyr's_Flea_Guard, Rate: 10}
-      - {Item: Monster's_Feed, Rate: 5000}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Matyrs_Flea_Guard, Rate: 10}
+      - {Item: Monsters_Feed, Rate: 5000}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Pet_Food, Rate: 400}
       - {Item: Elunium_Stone, Rate: 100}
       - {Item: Grape, Rate: 200}
@@ -4885,11 +4885,11 @@ Body:
       - {Item: Old_Blue_Box, Rate: 3000}
       - {Item: Old_Violet_Box, Rate: 2000}
     Drops:
-      - {Item: Queen's_Hair_Ornament, Rate: 500}
+      - {Item: Queens_Hair_Ornament, Rate: 500}
       - {Item: Safety_Ring, Rate: 200}
       - {Item: Tiara, Rate: 200}
       - {Item: Armlet_Of_Obedience, Rate: 500}
-      - {Item: Mother's_Nightmare, Rate: 10}
+      - {Item: Mothers_Nightmare, Rate: 10}
       - {Item: Elunium, Rate: 3500}
       - {Item: Dea_Staff, Rate: 100}
       - {Item: Maya_Card, Rate: 1, StealProtected: true}
@@ -5252,7 +5252,7 @@ Body:
       - {Item: Crystal_Jewel__, Rate: 5000}
     Drops:
       - {Item: Broken_Pharaoh_Symbol, Rate: 5820}
-      - {Item: Tutankhamen's_Mask, Rate: 2500}
+      - {Item: Tutankhamens_Mask, Rate: 2500}
       - {Item: Solar_Sword, Rate: 100}
       - {Item: Holy_Robe, Rate: 150}
       - {Item: Gemmed_Crown, Rate: 500}
@@ -5327,7 +5327,7 @@ Body:
       - {Item: Crystal_Jewel, Rate: 1000}
       - {Item: Star_Crumb, Rate: 4000}
     Drops:
-      - {Item: Thin_N'_Long_Tongue, Rate: 9700}
+      - {Item: Thin_N_Long_Tongue, Rate: 9700}
       - {Item: Forturn_Sword, Rate: 500}
       - {Item: Sucsamad, Rate: 150}
       - {Item: Jaws_Of_Ant, Rate: 5000}
@@ -5544,7 +5544,7 @@ Body:
       - {Item: Fine_Sand, Rate: 350}
       - {Item: Sparkling_Dust, Rate: 200}
       - {Item: Katar_Of_Thornbush, Rate: 1}
-      - {Item: Hypnotist's_Staff_, Rate: 5}
+      - {Item: Hypnotists_Staff_, Rate: 5}
       - {Item: Sand_Man_Card, Rate: 1, StealProtected: true}
   - Id: 1166
     AegisName: SAVAGE
@@ -5574,7 +5574,7 @@ Body:
     DamageMotion: 384
     Ai: 17
     Drops:
-      - {Item: Wild_Boar's_Mane, Rate: 9000}
+      - {Item: Wild_Boars_Mane, Rate: 9000}
       - {Item: Grape, Rate: 300}
       - {Item: Animal_Blood, Rate: 2}
       - {Item: Eagle_Eyes, Rate: 1}
@@ -5607,7 +5607,7 @@ Body:
     DamageMotion: 576
     Ai: 01
     Drops:
-      - {Item: Animal's_Skin, Rate: 9000}
+      - {Item: Animals_Skin, Rate: 9000}
       - {Item: Axe_, Rate: 100}
       - {Item: Meat, Rate: 500}
       - {Item: Savage_Meat, Rate: 1}
@@ -5746,9 +5746,9 @@ Body:
     Ai: 17
     Drops:
       - {Item: Rat_Tail, Rate: 9000}
-      - {Item: Animal's_Skin, Rate: 3000}
+      - {Item: Animals_Skin, Rate: 3000}
       - {Item: Feather, Rate: 800}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Ora_Ora, Rate: 2}
       - {Item: Tarou_Card, Rate: 1, StealProtected: true}
   - Id: 1176
@@ -6546,12 +6546,12 @@ Body:
     DamageMotion: 768
     Ai: 13
     Drops:
-      - {Item: Executioner's_Mitten, Rate: 5}
+      - {Item: Executioners_Mitten, Rate: 5}
       - {Item: White_Herb, Rate: 1800}
       - {Item: Rose_Quartz, Rate: 1500}
       - {Item: Tights_, Rate: 8}
       - {Item: Earring_, Rate: 1}
-      - {Item: Queen's_Whip, Rate: 100}
+      - {Item: Queens_Whip, Rate: 100}
       - {Item: Masquerade, Rate: 3}
       - {Item: Zherlthsh_Card, Rate: 1, StealProtected: true}
   - Id: 1201
@@ -6583,8 +6583,8 @@ Body:
     Ai: 13
     Modes: {Detector: true}
     Drops:
-      - {Item: Thin_N'_Long_Tongue, Rate: 3880}
-      - {Item: Executioner's_Mitten, Rate: 3}
+      - {Item: Thin_N_Long_Tongue, Rate: 3880}
+      - {Item: Executioners_Mitten, Rate: 3}
       - {Item: White_Herb, Rate: 1800}
       - {Item: Oil_Bottle, Rate: 300}
       - {Item: Frozen_Heart, Rate: 10}
@@ -6619,8 +6619,8 @@ Body:
     DamageMotion: 600
     Ai: 13
     Drops:
-      - {Item: Thin_N'_Long_Tongue, Rate: 3880}
-      - {Item: Executioner's_Mitten, Rate: 4}
+      - {Item: Thin_N_Long_Tongue, Rate: 3880}
+      - {Item: Executioners_Mitten, Rate: 4}
       - {Item: White_Herb, Rate: 1800}
       - {Item: Oridecon, Rate: 150}
       - {Item: Electric_Wire, Rate: 100}
@@ -6655,7 +6655,7 @@ Body:
     Ai: 21
     Class: Boss
     Drops:
-      - {Item: Loki's_Whispers, Rate: 1}
+      - {Item: Lokis_Whispers, Rate: 1}
       - {Item: Biotite, Rate: 1500}
       - {Item: Runstone_Mystic, Rate: 300}
       - {Item: Oridecon, Rate: 243}
@@ -6874,7 +6874,7 @@ Body:
     Ai: 09
     Drops:
       - {Item: Claw_Of_Rat, Rate: 4656}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Blue_Jewel, Rate: 80}
       - {Item: Glass_Bead, Rate: 110}
       - {Item: Lemon, Rate: 250}
@@ -7197,7 +7197,7 @@ Body:
     DamageMotion: 384
     Ai: 21
     Drops:
-      - {Item: Wild_Boar's_Mane, Rate: 6000}
+      - {Item: Wild_Boars_Mane, Rate: 6000}
       - {Item: Grape, Rate: 150}
       - {Item: Animal_Blood, Rate: 3}
       - {Item: Eagle_Eyes, Rate: 2}
@@ -7357,7 +7357,7 @@ Body:
       - {Item: Yoyo_Tail, Rate: 6000}
       - {Item: Cacao, Rate: 500}
       - {Item: Yellow_Herb, Rate: 130}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Monkey_Doll, Rate: 7}
       - {Item: Strawberry, Rate: 500}
       - {Item: Orange, Rate: 1000}
@@ -7659,7 +7659,7 @@ Body:
       - {Item: White_Herb, Rate: 800}
       - {Item: Feather, Rate: 1000}
       - {Item: Panda_Cap, Rate: 1}
-      - {Item: Bear's_Foot, Rate: 5000}
+      - {Item: Bears_Foot, Rate: 5000}
       - {Item: White_Jewel, Rate: 30}
       - {Item: Elunium_Stone, Rate: 90}
       - {Item: Sasquatch_Card, Rate: 1, StealProtected: true}
@@ -7733,7 +7733,7 @@ Body:
       - {Item: Gift_Box, Rate: 10}
       - {Item: Dirk_, Rate: 10}
       - {Item: Buckler_, Rate: 5}
-      - {Item: Santa's_Hat, Rate: 10}
+      - {Item: Santas_Hat, Rate: 10}
       - {Item: Goblin_Card, Rate: 1, StealProtected: true}
   - Id: 1246
     AegisName: COOKIE_XMAS
@@ -7797,7 +7797,7 @@ Body:
     Ai: 01
     Modes: {IgnoreMagic: true, IgnoreMelee: true, IgnoreMisc: true, IgnoreRanged: true}
     Drops:
-      - {Item: Santa's_Hat_, Rate: 1000}
+      - {Item: Santas_Hat_, Rate: 1000}
       - {Item: Santa_Beard, Rate: 1000}
       - {Item: Branch_Of_Dead_Tree, Rate: 3000}
       - {Item: Fire_Cracker_Xmas, Rate: 10000}
@@ -8318,8 +8318,8 @@ Body:
       - {Item: Fruit_Shell, Rate: 120}
       - {Item: Thief_Clothes_, Rate: 1}
       - {Item: Rotten_Fish, Rate: 35}
-      - {Item: Monster's_Feed, Rate: 600}
-      - {Item: Big_Sis'_Ribbon, Rate: 2}
+      - {Item: Monsters_Feed, Rate: 600}
+      - {Item: Big_Sis_Ribbon, Rate: 2}
       - {Item: Wild_Rose_Card, Rate: 1, StealProtected: true}
   - Id: 1262
     AegisName: MUTANT_DRAGON
@@ -8823,7 +8823,7 @@ Body:
     DamageMotion: 480
     Ai: 17
     Drops:
-      - {Item: Alice's_Apron, Rate: 3000}
+      - {Item: Alices_Apron, Rate: 3000}
       - {Item: Old_Broom, Rate: 40}
       - {Item: Chrystal_Pumps, Rate: 3}
       - {Item: Rotha_Shield, Rate: 2}
@@ -9047,7 +9047,7 @@ Body:
       - {Item: Fire_Scroll_1_5, Rate: 250}
       - {Item: Blue_Potion, Rate: 40}
       - {Item: Cold_Scroll_1_5, Rate: 250}
-      - {Item: Ph.D_Hat, Rate: 1}
+      - {Item: PhD_Hat, Rate: 1}
       - {Item: Sageworm_Card, Rate: 1, StealProtected: true}
   - Id: 1282
     AegisName: KOBOLD_ARCHER
@@ -9264,7 +9264,7 @@ Body:
       - {Item: Oridecon_Stone, Rate: 300}
       - {Item: Gold, Rate: 100}
       - {Item: Oridecon, Rate: 150}
-      - {Item: Queen's_Hair_Ornament, Rate: 1}
+      - {Item: Queens_Hair_Ornament, Rate: 1}
       - {Item: Cookbook10, Rate: 2}
       - {Item: Maya_Puple_Card, Rate: 10, StealProtected: true}
   - Id: 1290
@@ -9888,7 +9888,7 @@ Body:
     DamageMotion: 192
     Ai: 21
     Drops:
-      - {Item: Bear's_Foot, Rate: 4550}
+      - {Item: Bears_Foot, Rate: 4550}
       - {Item: Poo_Poo_Hat, Rate: 8}
       - {Item: Stuffed_Doll, Rate: 120}
       - {Item: Honey, Rate: 500}
@@ -10075,7 +10075,7 @@ Body:
     DamageMotion: 384
     Ai: 21
     Drops:
-      - {Item: Wild_Boar's_Mane, Rate: 3500}
+      - {Item: Wild_Boars_Mane, Rate: 3500}
       - {Item: Grape, Rate: 290}
       - {Item: Animal_Blood, Rate: 6}
       - {Item: Eagle_Eyes, Rate: 1}
@@ -11138,7 +11138,7 @@ Body:
     Drops:
       - {Item: Fruit_Of_Mastela, Rate: 1500}
       - {Item: Chrystal_Pumps, Rate: 3}
-      - {Item: Boy's_Naivety, Rate: 1}
+      - {Item: Boys_Naivety, Rate: 1}
       - {Item: Diamond_Ring, Rate: 250}
       - {Item: Horn_Of_Succubus, Rate: 1}
       - {Item: Staff_Of_Soul, Rate: 1}
@@ -11209,8 +11209,8 @@ Body:
     DamageMotion: 336
     Ai: 03
     Drops:
-      - {Item: Goat's_Horn, Rate: 4559}
-      - {Item: Gaoat's_Skin, Rate: 2500}
+      - {Item: Goats_Horn, Rate: 4559}
+      - {Item: Gaoats_Skin, Rate: 2500}
       - {Item: Empty_Bottle, Rate: 5000}
       - {Item: Red_Herb, Rate: 500}
       - {Item: Blue_Herb, Rate: 1000}
@@ -11363,8 +11363,8 @@ Body:
     Ai: 04
     Modes: {Detector: true}
     Drops:
-      - {Item: Harpy's_Feather, Rate: 4850}
-      - {Item: Harpy's_Claw, Rate: 2500}
+      - {Item: Harpys_Feather, Rate: 4850}
+      - {Item: Harpys_Claw, Rate: 2500}
       - {Item: Yellow_Herb, Rate: 1500}
       - {Item: Yellow_Herb, Rate: 800}
       - {Item: Izidor, Rate: 20}
@@ -11539,10 +11539,10 @@ Body:
     DamageMotion: 192
     Ai: 04
     Drops:
-      - {Item: Bear's_Foot, Rate: 5000}
-      - {Item: Animal's_Skin, Rate: 5000}
+      - {Item: Bears_Foot, Rate: 5000}
+      - {Item: Animals_Skin, Rate: 5000}
       - {Item: Nice_Sweet_Potato, Rate: 2500}
-      - {Item: Odin's_Blessing, Rate: 10}
+      - {Item: Odins_Blessing, Rate: 10}
       - {Item: Grizzly_Card, Rate: 1, StealProtected: true}
   - Id: 1382
     AegisName: DIABOLIC
@@ -11641,7 +11641,7 @@ Body:
     DamageMotion: 384
     Ai: 13
     Drops:
-      - {Item: Dragon's_Skin, Rate: 4074}
+      - {Item: Dragons_Skin, Rate: 4074}
       - {Item: Dragon_Canine, Rate: 5335}
       - {Item: Dragon_Train, Rate: 3880}
       - {Item: Dragon_Scale, Rate: 3589}
@@ -11675,7 +11675,7 @@ Body:
     DamageMotion: 336
     Ai: 13
     Drops:
-      - {Item: Dragon's_Skin, Rate: 4074}
+      - {Item: Dragons_Skin, Rate: 4074}
       - {Item: Dragon_Canine, Rate: 5335}
       - {Item: Dragon_Train, Rate: 3880}
       - {Item: Dragon_Scale, Rate: 3589}
@@ -11713,7 +11713,7 @@ Body:
       - {Item: Grit, Rate: 5335}
       - {Item: Great_Nature, Rate: 2500}
       - {Item: Oridecon_Stone, Rate: 300}
-      - {Item: Hypnotist's_Staff_, Rate: 5}
+      - {Item: Hypnotists_Staff_, Rate: 5}
       - {Item: Fine_Sand, Rate: 1200}
       - {Item: Sleeper_Card, Rate: 1, StealProtected: true}
   - Id: 1387
@@ -11744,8 +11744,8 @@ Body:
     DamageMotion: 576
     Ai: 04
     Drops:
-      - {Item: Scropion's_Nipper, Rate: 4365}
-      - {Item: Scorpion's_Tail, Rate: 5500}
+      - {Item: Scropions_Nipper, Rate: 4365}
+      - {Item: Scorpions_Tail, Rate: 5500}
       - {Item: Red_Gemstone, Rate: 150}
       - {Item: Panacea, Rate: 2500}
       - {Item: Flame_Heart, Rate: 850}
@@ -12167,7 +12167,7 @@ Body:
       - {Item: Broken_Shuriken, Rate: 5335}
       - {Item: Ninja_Suit, Rate: 2}
       - {Item: Smoke_Powder, Rate: 700}
-      - {Item: Shinobi's_Sash, Rate: 100}
+      - {Item: Shinobis_Sash, Rate: 100}
       - {Item: Thief_Clothes_, Rate: 1}
       - {Item: Black_Mask, Rate: 2000}
       - {Item: Murasame_, Rate: 5}
@@ -12203,7 +12203,7 @@ Body:
     DamageMotion: 864
     Ai: 01
     Drops:
-      - {Item: Poison_Toad's_Skin, Rate: 5500}
+      - {Item: Poison_Toads_Skin, Rate: 5500}
       - {Item: Poison_Powder, Rate: 2400}
       - {Item: Gold_Ring, Rate: 4}
       - {Item: Green_Herb, Rate: 540}
@@ -12318,7 +12318,7 @@ Body:
     Ai: 04
     Modes: {Detector: true}
     Drops:
-      - {Item: Tengu's_Nose, Rate: 3500}
+      - {Item: Tengus_Nose, Rate: 3500}
       - {Item: Broken_Wine_Vessel, Rate: 5500}
       - {Item: Fruit_Of_Mastela, Rate: 150}
       - {Item: Huuma_Giant_Wheel_, Rate: 5}
@@ -12641,7 +12641,7 @@ Body:
     DamageMotion: 420
     Ai: 17
     Drops:
-      - {Item: Black_Bear's_Skin, Rate: 4462}
+      - {Item: Black_Bears_Skin, Rate: 4462}
       - {Item: Mystery_Iron_Bit, Rate: 3500}
       - {Item: Royal_Jelly, Rate: 400}
       - {Item: Honey, Rate: 900}
@@ -12687,7 +12687,7 @@ Body:
       - {Item: Taegeuk_Plate, Rate: 5820}
       - {Item: Sword_Of_Grave_Keeper, Rate: 5100}
       - {Item: Hell_Fire, Rate: 80}
-      - {Item: Ph.D_Hat, Rate: 80}
+      - {Item: PhD_Hat, Rate: 80}
       - {Item: Gae_Bolg, Rate: 500}
       - {Item: Pill, Rate: 900}
       - {Item: Sway_Apron, Rate: 2000}
@@ -14934,7 +14934,7 @@ Body:
     DamageMotion: 480
     Ai: 04
     Drops:
-      - {Item: Dullahan's_Helm, Rate: 3200}
+      - {Item: Dullahans_Helm, Rate: 3200}
       - {Item: Dullahan_Armor, Rate: 4850}
       - {Item: An_Eye_Of_Dullahan, Rate: 1}
       - {Item: Manteau, Rate: 13}
@@ -14975,7 +14975,7 @@ Body:
       - {Item: Striped_Socks, Rate: 3000}
       - {Item: Bat_Cage, Rate: 5044}
       - {Item: Elunium, Rate: 100}
-      - {Item: Loki's_Whispers, Rate: 1}
+      - {Item: Lokis_Whispers, Rate: 1}
       - {Item: Lunatic_Brooch, Rate: 5}
       - {Item: Yellow_Powder, Rate: 300}
       - {Item: Sabah_Cloth, Rate: 1, StealProtected: true}
@@ -15053,7 +15053,7 @@ Body:
       - {Item: Rusty_Cleaver, Rate: 2000}
       - {Item: Mr_Scream, Rate: 50}
       - {Item: Oridecon, Rate: 100}
-      - {Item: Mama's_Knife, Rate: 3}
+      - {Item: Mamas_Knife, Rate: 3}
       - {Item: Ginnungagap, Rate: 1}
       - {Item: Bloody_Murderer_Card, Rate: 1, StealProtected: true}
   - Id: 1508
@@ -18251,7 +18251,7 @@ Body:
       - {Item: Single_Cell, Rate: 3000}
       - {Item: Dew_Laden_Moss, Rate: 2}
       - {Item: Fluorescent_Liquid, Rate: 30}
-      - {Item: Pecopeco's_Feed, Rate: 10000}
+      - {Item: Pecopecos_Feed, Rate: 10000}
       - {Item: Porcellio_Card, Rate: 1, StealProtected: true}
   - Id: 1620
     AegisName: NOXIOUS
@@ -18582,7 +18582,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: Meat, Rate: 1000}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Hill_Wind_Card, Rate: 1, StealProtected: true}
   - Id: 1630
     AegisName: BACSOJIN_
@@ -18972,7 +18972,7 @@ Body:
     Drops:
       - {Item: Armlet_Of_Prisoner, Rate: 1500}
       - {Item: Carnium, Rate: 1}
-      - {Item: La'cryma_Stick, Rate: 200}
+      - {Item: Lacryma_Stick, Rate: 200}
       - {Item: High_Weapon_Box, Rate: 5}
       - {Item: Will_Of_Warrior, Rate: 200}
       - {Item: Pair_Of_Red_Ribbon, Rate: 1}
@@ -19216,7 +19216,7 @@ Body:
       - {Item: Goast_Chill, Rate: 10000}
       - {Item: Grave_, Rate: 9000}
       - {Item: Brionac, Rate: 3500}
-      - {Item: Longinus's_Spear, Rate: 3000}
+      - {Item: Longinuss_Spear, Rate: 3000}
       - {Item: Dragon_Slayer, Rate: 2500}
       - {Item: Skewer, Rate: 1500}
       - {Item: B_Seyren_Card, Rate: 1, StealProtected: true}
@@ -19522,7 +19522,7 @@ Body:
     Drops:
       - {Item: Armlet_Of_Prisoner, Rate: 2000}
       - {Item: Forturn_Sword, Rate: 1}
-      - {Item: Adventurere's_Suit_, Rate: 40}
+      - {Item: Adventureres_Suit_, Rate: 40}
       - {Item: Chain_Mail_, Rate: 2}
       - {Item: Ring_Of_Rogue, Rate: 1}
       - {Item: Coward_, Rate: 10}
@@ -20440,9 +20440,9 @@ Body:
     DamageMotion: 360
     Ai: 04
     Drops:
-      - {Item: Harpy's_Feather, Rate: 4000}
-      - {Item: Harpy's_Claw, Rate: 3000}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Harpys_Feather, Rate: 4000}
+      - {Item: Harpys_Claw, Rate: 3000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Blue_Herb, Rate: 10}
       - {Item: Hill_Wind_Card, Rate: 1, StealProtected: true}
   - Id: 1681
@@ -20685,7 +20685,7 @@ Body:
       - {Item: Reptile_Tongue, Rate: 1000}
       - {Item: Leaflet_Of_Hinal, Rate: 1000}
       - {Item: Green_Herb, Rate: 1000}
-      - {Item: Monster's_Feed, Rate: 2000}
+      - {Item: Monsters_Feed, Rate: 2000}
       - {Item: Aloebera, Rate: 10}
       - {Item: Melon, Rate: 500}
       - {Item: Green_Iguana_Card, Rate: 1, StealProtected: true}
@@ -21051,7 +21051,7 @@ Body:
       - {Item: Bookclip_In_Memory, Rate: 300}
       - {Item: Legend_Of_Kafra01, Rate: 50}
       - {Item: Bloody_Page, Rate: 500}
-      - {Item: Vidar's_Boots, Rate: 10}
+      - {Item: Vidars_Boots, Rate: 10}
       - {Item: Cookbook08, Rate: 2}
       - {Item: Cookbook09, Rate: 1}
       - {Item: Deathword_Card, Rate: 1, StealProtected: true}
@@ -21284,7 +21284,7 @@ Body:
       - {Item: Crystal_Jewel__, Rate: 100}
       - {Item: Piece_Of_Memory_Blue, Rate: 10000}
       - {Item: Old_Card_Album, Rate: 10}
-      - {Item: Goibne's_Shoulder_Arms, Rate: 1000}
+      - {Item: Goibnes_Shoulder_Arms, Rate: 1000}
       - {Item: Tha_Odium_Card, Rate: 10, StealProtected: true}
   - Id: 1705
     AegisName: THA_DESPERO
@@ -21322,7 +21322,7 @@ Body:
       - {Item: Crystal_Jewel__, Rate: 100}
       - {Item: Piece_Of_Memory_Red, Rate: 10000}
       - {Item: Old_Card_Album, Rate: 10}
-      - {Item: Goibne's_Combat_Boots, Rate: 1000}
+      - {Item: Goibnes_Combat_Boots, Rate: 1000}
       - {Item: Tha_Despero_Card, Rate: 10, StealProtected: true}
   - Id: 1706
     AegisName: THA_MAERO
@@ -21360,7 +21360,7 @@ Body:
       - {Item: Crystal_Jewel__, Rate: 100}
       - {Item: Piece_Of_Memory_Purple, Rate: 10000}
       - {Item: Old_Card_Album, Rate: 10}
-      - {Item: Goibne's_Armor, Rate: 1000}
+      - {Item: Goibnes_Armor, Rate: 1000}
       - {Item: Tha_Maero_Card, Rate: 10, StealProtected: true}
   - Id: 1707
     AegisName: THA_DOLOR
@@ -21397,7 +21397,7 @@ Body:
       - {Item: Crystal_Jewel__, Rate: 100}
       - {Item: Piece_Of_Memory_Green, Rate: 10000}
       - {Item: Old_Card_Album, Rate: 10}
-      - {Item: Goibne's_Helmet, Rate: 1000}
+      - {Item: Goibnes_Helmet, Rate: 1000}
       - {Item: Tha_Dolor_Card, Rate: 10, StealProtected: true}
   - Id: 1708
     AegisName: THANATOS
@@ -21438,7 +21438,7 @@ Body:
       - {Item: Crystal_Jewel__, Rate: 2000}
     Drops:
       - {Item: Treasure_Box, Rate: 1000}
-      - {Item: Morrigane's_Manteau, Rate: 1000}
+      - {Item: Morriganes_Manteau, Rate: 1000}
       - {Item: Piece_Of_Bone_Armor, Rate: 5000}
       - {Item: Full_Plate_Armor_, Rate: 5000}
       - {Item: Grave_, Rate: 5000}
@@ -21652,7 +21652,7 @@ Body:
     Drops:
       - {Item: Strawberry, Rate: 2200}
       - {Item: Dragon_Canine, Rate: 1000}
-      - {Item: Dragon's_Skin, Rate: 1000}
+      - {Item: Dragons_Skin, Rate: 1000}
       - {Item: Dragon_Scale, Rate: 2000}
       - {Item: Dragonball_Red, Rate: 800}
       - {Item: Flame_Heart, Rate: 20}
@@ -21836,8 +21836,8 @@ Body:
       - {Item: Old_Blue_Box, Rate: 5000}
       - {Item: Crystal_Jewel__, Rate: 2000}
     Drops:
-      - {Item: Morpheus's_Armlet, Rate: 1000}
-      - {Item: Morpheus's_Ring, Rate: 1000}
+      - {Item: Morpheuss_Armlet, Rate: 1000}
+      - {Item: Morpheuss_Ring, Rate: 1000}
       - {Item: Treasure_Box, Rate: 5000}
       - {Item: Scale_Of_Red_Dragon, Rate: 3589}
       - {Item: Int_Dish10, Rate: 1000}
@@ -21876,11 +21876,11 @@ Body:
     Ai: 21
     Class: Boss
     Drops:
-      - {Item: Dragon's_Skin, Rate: 4000}
+      - {Item: Dragons_Skin, Rate: 4000}
       - {Item: Dragon_Canine, Rate: 4000}
       - {Item: Tri_Headed_Dragon_Head, Rate: 3880}
-      - {Item: Morpheus's_Hood, Rate: 500}
-      - {Item: Morrigane's_Helm, Rate: 500}
+      - {Item: Morpheuss_Hood, Rate: 500}
+      - {Item: Morriganes_Helm, Rate: 500}
       - {Item: Vit_Dish10, Rate: 300}
       - {Item: Fricca_Circlet, Rate: 500}
       - {Item: Hydro_Card, Rate: 10, StealProtected: true}
@@ -22239,11 +22239,11 @@ Body:
     Drops:
       - {Item: Pocket_Watch__, Rate: 3000}
       - {Item: Old_Violet_Box, Rate: 3000}
-      - {Item: Morrigane's_Pendant, Rate: 1000}
+      - {Item: Morriganes_Pendant, Rate: 1000}
       - {Item: Glittering_Clothes, Rate: 1000}
       - {Item: Survival_Rod_, Rate: 500}
       - {Item: Counter_Dagger, Rate: 500}
-      - {Item: Morrigane's_Belt, Rate: 1000}
+      - {Item: Morriganes_Belt, Rate: 1000}
       - {Item: Kiel_Card, Rate: 1, StealProtected: true}
   - Id: 1735
     AegisName: ALICEL
@@ -22281,7 +22281,7 @@ Body:
       - {Item: Smoke_Powder, Rate: 200}
       - {Item: Drill_Katar, Rate: 5}
       - {Item: Elunium, Rate: 10}
-      - {Item: Vali's_Manteau, Rate: 20}
+      - {Item: Valis_Manteau, Rate: 20}
       - {Item: Alicel_Card, Rate: 1, StealProtected: true}
   - Id: 1736
     AegisName: ALIOT
@@ -22350,9 +22350,9 @@ Body:
     Ai: 17
     Drops:
       - {Item: Brigan, Rate: 4000}
-      - {Item: Morpheus's_Shawl, Rate: 10}
+      - {Item: Morpheuss_Shawl, Rate: 10}
       - {Item: Rosary_, Rate: 10}
-      - {Item: Alice's_Apron, Rate: 5}
+      - {Item: Alices_Apron, Rate: 5}
       - {Item: Imperial_Cooking_Kits, Rate: 50}
       - {Item: Sway_Apron, Rate: 1}
       - {Item: Orleans_Server, Rate: 5}
@@ -22853,7 +22853,7 @@ Body:
       - {Item: Divine_Cross, Rate: 25}
       - {Item: Rune_Of_Darkness, Rate: 1000}
       - {Item: Silk_Robe_, Rate: 100}
-      - {Item: Odin's_Blessing, Rate: 100}
+      - {Item: Odins_Blessing, Rate: 100}
       - {Item: Skeggiold_Card, Rate: 10, StealProtected: true}
   - Id: 1755
     AegisName: SKEGGIOLD_
@@ -22891,7 +22891,7 @@ Body:
       - {Item: Divine_Cross, Rate: 25}
       - {Item: Rune_Of_Darkness, Rate: 1000}
       - {Item: Silk_Robe_, Rate: 100}
-      - {Item: Odin's_Blessing, Rate: 100}
+      - {Item: Odins_Blessing, Rate: 100}
       - {Item: Skeggiold_Card, Rate: 10, StealProtected: true}
   - Id: 1756
     AegisName: G_HYDRO
@@ -23181,7 +23181,7 @@ Body:
     Drops:
       - {Item: Valhalla_Flower, Rate: 500}
       - {Item: Old_Violet_Box, Rate: 100}
-      - {Item: Valkyrja's_Shield, Rate: 500}
+      - {Item: Valkyrjas_Shield, Rate: 500}
   - Id: 1766
     AegisName: EM_ANGELING
     Name: Angeling
@@ -23800,7 +23800,7 @@ Body:
     Ai: 07
     Drops:
       - {Item: Rotten_Meat, Rate: 3000}
-      - {Item: Animal's_Skin, Rate: 3000}
+      - {Item: Animals_Skin, Rate: 3000}
       - {Item: Wind_Of_Verdure, Rate: 50}
       - {Item: Combo_Battle_Glove, Rate: 2}
       - {Item: Roween_Card, Rate: 1, StealProtected: true}
@@ -23835,7 +23835,7 @@ Body:
     Class: Boss
     Drops:
       - {Item: Rotten_Meat, Rate: 3000}
-      - {Item: Animal's_Skin, Rate: 3000}
+      - {Item: Animals_Skin, Rate: 3000}
       - {Item: Rough_Wind, Rate: 10}
       - {Item: Ulfhedinn, Rate: 5}
       - {Item: Galion_Card, Rate: 10, StealProtected: true}
@@ -25478,7 +25478,7 @@ Body:
     Drops:
       - {Item: Great_Nature, Rate: 30}
       - {Item: Coal, Rate: 150}
-      - {Item: Elder_Pixie's_Beard, Rate: 5500}
+      - {Item: Elder_Pixies_Beard, Rate: 5500}
       - {Item: Elven_Ears, Rate: 1}
       - {Item: Carnium, Rate: 10}
       - {Item: Thorny_Buckler, Rate: 3}
@@ -26150,7 +26150,7 @@ Body:
       - {Item: Acorn, Rate: 9000}
       - {Item: Hood_, Rate: 20}
       - {Item: Fluff, Rate: 3000}
-      - {Item: Animal's_Skin, Rate: 2500}
+      - {Item: Animals_Skin, Rate: 2500}
       - {Item: Sweet_Potato, Rate: 500}
       - {Item: Sandals_, Rate: 25}
       - {Item: Sweet_Bean, Rate: 600}
@@ -26364,12 +26364,12 @@ Body:
     Ai: 21
     Modes: {Detector: true}
     Drops:
-      - {Item: Monster's_Feed, Rate: 5000}
+      - {Item: Monsters_Feed, Rate: 5000}
       - {Item: Tooth_Blade, Rate: 10}
       - {Item: Wild_Beast_Claw, Rate: 10}
       - {Item: Skel_Bone, Rate: 4500}
       - {Item: Well_Dried_Bone, Rate: 20}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Pet_Food, Rate: 400}
       - {Item: Hell_Poodle_Card, Rate: 1, StealProtected: true}
   - Id: 1867
@@ -30361,7 +30361,7 @@ Body:
     DamageMotion: 336
     Ai: 21
     Drops:
-      - {Item: Cowking's_Nose_Ring, Rate: 10000}
+      - {Item: Cowkings_Nose_Ring, Rate: 10000}
   - Id: 2010
     AegisName: G_MAJORUROS
     Name: Ox
@@ -30489,8 +30489,8 @@ Body:
     DamageMotion: 504
     Ai: 03
     Drops:
-      - {Item: Dragon's_Mane, Rate: 3000}
-      - {Item: Dragon's_Skin, Rate: 100}
+      - {Item: Dragons_Mane, Rate: 3000}
+      - {Item: Dragons_Skin, Rate: 100}
       - {Item: Dragon_Canine, Rate: 100}
       - {Item: Dragon_Train, Rate: 1000}
       - {Item: Dragon_Scale, Rate: 1000}
@@ -31001,7 +31001,7 @@ Body:
     Ai: 21
     Class: Boss
     Drops:
-      - {Item: Pope's_Cookie, Rate: 5000}
+      - {Item: Popes_Cookie, Rate: 5000}
   - Id: 2031
     AegisName: DANDELION_H
     Name: Dandelion
@@ -31028,7 +31028,7 @@ Body:
     Ai: 21
     Class: Boss
     Drops:
-      - {Item: Pope's_Cookie, Rate: 5000}
+      - {Item: Popes_Cookie, Rate: 5000}
   - Id: 2032
     AegisName: GUARDIAN_FOREST
     Name: Forest Guardian
@@ -31679,7 +31679,7 @@ Body:
       - {Item: Tooth_Of_Ancient_Fish, Rate: 500}
       - {Item: Lip_Of_Ancient_Fish, Rate: 500}
       - {Item: Scalpel, Rate: 1}
-      - {Item: Fisherman's_Dagger, Rate: 5}
+      - {Item: Fishermans_Dagger, Rate: 5}
       - {Item: Piranha_Card, Rate: 1, StealProtected: true}
   - Id: 2071
     AegisName: HEADLESS_MULE
@@ -31750,7 +31750,7 @@ Body:
     Drops:
       - {Item: Leopard_Skin, Rate: 3000}
       - {Item: Leopard_Talon, Rate: 2000}
-      - {Item: Animal's_Skin, Rate: 1000}
+      - {Item: Animals_Skin, Rate: 1000}
       - {Item: Oridecon_Stone, Rate: 40}
       - {Item: Jaguar_Card, Rate: 1, StealProtected: true}
   - Id: 2073
@@ -34673,7 +34673,7 @@ Body:
       - {Item: Crystal_Blue, Rate: 15}
       - {Item: Worm_Peelings, Rate: 2750}
       - {Item: Garlet, Rate: 200}
-      - {Item: Monster's_Feed, Rate: 250}
+      - {Item: Monsters_Feed, Rate: 250}
       - {Item: Insect_Feeler, Rate: 225}
       - {Item: Earthworm_The_Dude, Rate: 10}
       - {Item: Low_Coin_Pocket, Rate: 2, StealProtected: true}
@@ -38561,7 +38561,7 @@ Body:
     Drops:
       - {Item: Brigan, Rate: 1000}
       - {Item: Beautiful_Flower, Rate: 1000}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Insideout_Shirt, Rate: 100}
       - {Item: Engkanto_Card, Rate: 1, StealProtected: true}
   - Id: 2311
@@ -41877,7 +41877,7 @@ Body:
       - {Item: Old_Blue_Box, Rate: 3000}
       - {Item: Old_Violet_Box, Rate: 4000}
       - {Item: Old_Card_Album, Rate: 500}
-      - {Item: Hypnotist's_Staff_, Rate: 100}
+      - {Item: Hypnotists_Staff_, Rate: 100}
       - {Item: Ascendant_Crown, Rate: 1000}
       - {Item: Destruction_Rod, Rate: 2}
   - Id: 2443
@@ -44797,8 +44797,8 @@ Body:
       - {Item: Claw_Of_Wolves, Rate: 9000}
       - {Item: Mantle_, Rate: 10}
       - {Item: Wing_Of_Fly, Rate: 650}
-      - {Item: Monster's_Feed, Rate: 150}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Monsters_Feed, Rate: 150}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Strawberry, Rate: 600}
       - {Item: Wolf_Card, Rate: 1, StealProtected: true}
   - Id: 2614
@@ -44909,8 +44909,8 @@ Body:
       - {Item: Fruit_Shell, Rate: 120}
       - {Item: Thief_Clothes_, Rate: 1}
       - {Item: Rotten_Fish, Rate: 35}
-      - {Item: Monster's_Feed, Rate: 600}
-      - {Item: Big_Sis'_Ribbon, Rate: 2}
+      - {Item: Monsters_Feed, Rate: 600}
+      - {Item: Big_Sis_Ribbon, Rate: 2}
       - {Item: Wild_Rose_Card, Rate: 1, StealProtected: true}
   - Id: 2617
     AegisName: C5_WICKED_NYMPH
@@ -45694,9 +45694,9 @@ Body:
     Ai: 17
     Drops:
       - {Item: Rat_Tail, Rate: 9000}
-      - {Item: Animal's_Skin, Rate: 3000}
+      - {Item: Animals_Skin, Rate: 3000}
       - {Item: Feather, Rate: 800}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Ora_Ora, Rate: 2}
       - {Item: Tarou_Card, Rate: 1, StealProtected: true}
   - Id: 2639
@@ -46280,7 +46280,7 @@ Body:
     Ai: 17
     Drops:
       - {Item: Raccoon_Leaf, Rate: 5500}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Sweet_Potato, Rate: 800}
       - {Item: Cat_Hairband, Rate: 1}
       - {Item: Raccoondog_Doll, Rate: 2}
@@ -46320,7 +46320,7 @@ Body:
       - {Item: Grit, Rate: 5335}
       - {Item: Great_Nature, Rate: 2500}
       - {Item: Oridecon_Stone, Rate: 300}
-      - {Item: Hypnotist's_Staff_, Rate: 5}
+      - {Item: Hypnotists_Staff_, Rate: 5}
       - {Item: Fine_Sand, Rate: 1200}
       - {Item: Sleeper_Card, Rate: 1, StealProtected: true}
   - Id: 2656
@@ -46356,7 +46356,7 @@ Body:
       - {Item: Grit, Rate: 5335}
       - {Item: Great_Nature, Rate: 2500}
       - {Item: Oridecon_Stone, Rate: 300}
-      - {Item: Hypnotist's_Staff_, Rate: 5}
+      - {Item: Hypnotists_Staff_, Rate: 5}
       - {Item: Fine_Sand, Rate: 1200}
       - {Item: Sleeper_Card, Rate: 1, StealProtected: true}
   - Id: 2657
@@ -46644,7 +46644,7 @@ Body:
       - {Item: Broken_Shuriken, Rate: 5335}
       - {Item: Ninja_Suit, Rate: 2}
       - {Item: Smoke_Powder, Rate: 700}
-      - {Item: Shinobi's_Sash, Rate: 100}
+      - {Item: Shinobis_Sash, Rate: 100}
       - {Item: Thief_Clothes_, Rate: 1}
       - {Item: Black_Mask, Rate: 2000}
       - {Item: Murasame_, Rate: 5}
@@ -46867,7 +46867,7 @@ Body:
     Modes: {ChangeTargetMelee: true, ChangeTargetChase: true, Detector: true}
     Drops:
       - {Item: Boody_Red, Rate: 70}
-      - {Item: Scorpion's_Tail, Rate: 5500}
+      - {Item: Scorpions_Tail, Rate: 5500}
       - {Item: Elunium_Stone, Rate: 57}
       - {Item: Solid_Shell, Rate: 210}
       - {Item: Wing_Of_Fly, Rate: 100}
@@ -46902,7 +46902,7 @@ Body:
     DamageMotion: 576
     Ai: 01
     Drops:
-      - {Item: Animal's_Skin, Rate: 9000}
+      - {Item: Animals_Skin, Rate: 9000}
       - {Item: Axe_, Rate: 100}
       - {Item: Meat, Rate: 500}
       - {Item: Wing_Of_Fly, Rate: 1}
@@ -46939,7 +46939,7 @@ Body:
     DamageMotion: 384
     Ai: 17
     Drops:
-      - {Item: Wild_Boar's_Mane, Rate: 9000}
+      - {Item: Wild_Boars_Mane, Rate: 9000}
       - {Item: Grape, Rate: 300}
       - {Item: Animal_Blood, Rate: 2}
       - {Item: Eagle_Eyes, Rate: 1}
@@ -46976,7 +46976,7 @@ Body:
     DamageMotion: 384
     Ai: 17
     Drops:
-      - {Item: Wild_Boar's_Mane, Rate: 9000}
+      - {Item: Wild_Boars_Mane, Rate: 9000}
       - {Item: Grape, Rate: 300}
       - {Item: Animal_Blood, Rate: 2}
       - {Item: Eagle_Eyes, Rate: 1}
@@ -47019,7 +47019,7 @@ Body:
       - {Item: Fine_Sand, Rate: 350}
       - {Item: Sparkling_Dust, Rate: 200}
       - {Item: Katar_Of_Thornbush, Rate: 1}
-      - {Item: Hypnotist's_Staff_, Rate: 5}
+      - {Item: Hypnotists_Staff_, Rate: 5}
       - {Item: Sand_Man_Card, Rate: 1, StealProtected: true}
   - Id: 2675
     AegisName: C5_SALAMANDER
@@ -47125,7 +47125,7 @@ Body:
     Ai: 07
     Drops:
       - {Item: Rotten_Meat, Rate: 3000}
-      - {Item: Animal's_Skin, Rate: 3000}
+      - {Item: Animals_Skin, Rate: 3000}
       - {Item: Wind_Of_Verdure, Rate: 50}
       - {Item: Combo_Battle_Glove, Rate: 2}
       - {Item: Roween_Card, Rate: 1, StealProtected: true}
@@ -47229,7 +47229,7 @@ Body:
     Ai: 01
     Modes: {Detector: true}
     Drops:
-      - {Item: Grasshopper's_Leg, Rate: 9000}
+      - {Item: Grasshoppers_Leg, Rate: 9000}
       - {Item: Wing_Of_Fly, Rate: 10000}
       - {Item: Green_Feeler, Rate: 4}
       - {Item: Javelin_, Rate: 80}
@@ -48103,7 +48103,7 @@ Body:
     DamageMotion: 864
     Ai: 01
     Drops:
-      - {Item: Poison_Toad's_Skin, Rate: 5500}
+      - {Item: Poison_Toads_Skin, Rate: 5500}
       - {Item: Poison_Powder, Rate: 2400}
       - {Item: Gold_Ring, Rate: 4}
       - {Item: Green_Herb, Rate: 540}
@@ -48293,7 +48293,7 @@ Body:
       - {Item: Tooth_Of_Ancient_Fish, Rate: 500}
       - {Item: Lip_Of_Ancient_Fish, Rate: 500}
       - {Item: Scalpel, Rate: 1}
-      - {Item: Fisherman's_Dagger, Rate: 5}
+      - {Item: Fishermans_Dagger, Rate: 5}
       - {Item: Piranha_Card, Rate: 1, StealProtected: true}
   - Id: 2710
     AegisName: C2_PINGUICULA_D
@@ -49901,7 +49901,7 @@ Body:
     Modes: {Detector: true}
     Drops:
       - {Item: Boody_Red, Rate: 60}
-      - {Item: Grasshopper's_Leg, Rate: 6500}
+      - {Item: Grasshoppers_Leg, Rate: 6500}
       - {Item: Scell, Rate: 400}
       - {Item: Elunium_Stone, Rate: 49}
       - {Item: Singing_Plant, Rate: 20}
@@ -50632,7 +50632,7 @@ Body:
       - {Item: Striped_Socks, Rate: 3000}
       - {Item: Bat_Cage, Rate: 5044}
       - {Item: Elunium, Rate: 100}
-      - {Item: Loki's_Whispers, Rate: 1}
+      - {Item: Lokis_Whispers, Rate: 1}
       - {Item: Lunatic_Brooch, Rate: 5}
       - {Item: Sabah_Cloth, Rate: 1}
       - {Item: Loli_Ruri_Card, Rate: 1, StealProtected: true}
@@ -50843,7 +50843,7 @@ Body:
     DamageMotion: 192
     Ai: 21
     Drops:
-      - {Item: Bear's_Foot, Rate: 4550}
+      - {Item: Bears_Foot, Rate: 4550}
       - {Item: Poo_Poo_Hat, Rate: 8}
       - {Item: Stuffed_Doll, Rate: 120}
       - {Item: Honey, Rate: 500}
@@ -51064,7 +51064,7 @@ Body:
     Drops:
       - {Item: Great_Nature, Rate: 30}
       - {Item: Coal, Rate: 150}
-      - {Item: Elder_Pixie's_Beard, Rate: 5500}
+      - {Item: Elder_Pixies_Beard, Rate: 5500}
       - {Item: Elven_Ears, Rate: 1}
       - {Item: Carnium, Rate: 10}
       - {Item: Thorny_Buckler, Rate: 3}
@@ -51687,9 +51687,9 @@ Body:
     DamageMotion: 360
     Ai: 04
     Drops:
-      - {Item: Harpy's_Feather, Rate: 4000}
-      - {Item: Harpy's_Claw, Rate: 3000}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Harpys_Feather, Rate: 4000}
+      - {Item: Harpys_Claw, Rate: 3000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Blue_Herb, Rate: 10}
       - {Item: Hill_Wind_Card, Rate: 1, StealProtected: true}
   - Id: 2804
@@ -51722,9 +51722,9 @@ Body:
     DamageMotion: 360
     Ai: 04
     Drops:
-      - {Item: Harpy's_Feather, Rate: 4000}
-      - {Item: Harpy's_Claw, Rate: 3000}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Harpys_Feather, Rate: 4000}
+      - {Item: Harpys_Claw, Rate: 3000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Blue_Herb, Rate: 10}
       - {Item: Hill_Wind_Card, Rate: 1, StealProtected: true}
   - Id: 2805
@@ -51795,8 +51795,8 @@ Body:
     Ai: 04
     Modes: {Detector: true}
     Drops:
-      - {Item: Harpy's_Feather, Rate: 4850}
-      - {Item: Harpy's_Claw, Rate: 2500}
+      - {Item: Harpys_Feather, Rate: 4850}
+      - {Item: Harpys_Claw, Rate: 2500}
       - {Item: Yellow_Herb, Rate: 1500}
       - {Item: Yellow_Herb, Rate: 800}
       - {Item: Izidor, Rate: 20}
@@ -51833,8 +51833,8 @@ Body:
     Ai: 04
     Modes: {Detector: true}
     Drops:
-      - {Item: Harpy's_Feather, Rate: 4850}
-      - {Item: Harpy's_Claw, Rate: 2500}
+      - {Item: Harpys_Feather, Rate: 4850}
+      - {Item: Harpys_Claw, Rate: 2500}
       - {Item: Yellow_Herb, Rate: 1500}
       - {Item: Yellow_Herb, Rate: 800}
       - {Item: Izidor, Rate: 20}
@@ -51874,7 +51874,7 @@ Body:
       - {Item: Reptile_Tongue, Rate: 1000}
       - {Item: Leaflet_Of_Hinal, Rate: 1000}
       - {Item: Green_Herb, Rate: 1000}
-      - {Item: Monster's_Feed, Rate: 2000}
+      - {Item: Monsters_Feed, Rate: 2000}
       - {Item: Aloebera, Rate: 10}
       - {Item: Melon, Rate: 500}
       - {Item: Green_Iguana_Card, Rate: 1, StealProtected: true}
@@ -52127,8 +52127,8 @@ Body:
     DamageMotion: 336
     Ai: 03
     Drops:
-      - {Item: Goat's_Horn, Rate: 4559}
-      - {Item: Gaoat's_Skin, Rate: 2500}
+      - {Item: Goats_Horn, Rate: 4559}
+      - {Item: Gaoats_Skin, Rate: 2500}
       - {Item: Empty_Bottle, Rate: 5000}
       - {Item: Red_Herb, Rate: 500}
       - {Item: Blue_Herb, Rate: 1000}
@@ -52165,8 +52165,8 @@ Body:
     DamageMotion: 336
     Ai: 03
     Drops:
-      - {Item: Goat's_Horn, Rate: 4559}
-      - {Item: Gaoat's_Skin, Rate: 2500}
+      - {Item: Goats_Horn, Rate: 4559}
+      - {Item: Gaoats_Skin, Rate: 2500}
       - {Item: Empty_Bottle, Rate: 5000}
       - {Item: Red_Herb, Rate: 500}
       - {Item: Blue_Herb, Rate: 1000}
@@ -52612,7 +52612,7 @@ Body:
     Class: Boss
     Drops:
       - {Item: Rotten_Meat, Rate: 3000}
-      - {Item: Animal's_Skin, Rate: 3000}
+      - {Item: Animals_Skin, Rate: 3000}
       - {Item: Rough_Wind, Rate: 10}
       - {Item: Ulfhedinn, Rate: 5}
       - {Item: Galion_Card, Rate: 10, StealProtected: true}
@@ -53382,8 +53382,8 @@ Body:
     DamageMotion: 504
     Ai: 03
     Drops:
-      - {Item: Dragon's_Mane, Rate: 3000}
-      - {Item: Dragon's_Skin, Rate: 100}
+      - {Item: Dragons_Mane, Rate: 3000}
+      - {Item: Dragons_Skin, Rate: 100}
       - {Item: Dragon_Canine, Rate: 100}
       - {Item: Dragon_Train, Rate: 1000}
       - {Item: Dragon_Scale, Rate: 1000}
@@ -53607,8 +53607,8 @@ Body:
     Modes: {ChangeTargetMelee: true}
     Drops:
       - {Item: Phracon, Rate: 85}
-      - {Item: Animal's_Skin, Rate: 5500}
-      - {Item: Adventurere's_Suit_, Rate: 80}
+      - {Item: Animals_Skin, Rate: 5500}
+      - {Item: Adventureres_Suit_, Rate: 80}
       - {Item: Wing_Of_Fly, Rate: 200}
       - {Item: Cotton_Shirt, Rate: 200}
       - {Item: Asura_, Rate: 5}
@@ -53644,8 +53644,8 @@ Body:
     Modes: {ChangeTargetMelee: true}
     Drops:
       - {Item: Phracon, Rate: 85}
-      - {Item: Animal's_Skin, Rate: 5500}
-      - {Item: Adventurere's_Suit_, Rate: 80}
+      - {Item: Animals_Skin, Rate: 5500}
+      - {Item: Adventureres_Suit_, Rate: 80}
       - {Item: Wing_Of_Fly, Rate: 200}
       - {Item: Cotton_Shirt, Rate: 200}
       - {Item: Asura_, Rate: 5}
@@ -53718,7 +53718,7 @@ Body:
       - {Item: Bookclip_In_Memory, Rate: 300}
       - {Item: Legend_Of_Kafra01, Rate: 50}
       - {Item: Bloody_Page, Rate: 500}
-      - {Item: Vidar's_Boots, Rate: 10}
+      - {Item: Vidars_Boots, Rate: 10}
       - {Item: Cookbook08, Rate: 2}
       - {Item: Cookbook09, Rate: 1}
       - {Item: Deathword_Card, Rate: 1, StealProtected: true}
@@ -53753,7 +53753,7 @@ Body:
       - {Item: Bookclip_In_Memory, Rate: 300}
       - {Item: Legend_Of_Kafra01, Rate: 50}
       - {Item: Bloody_Page, Rate: 500}
-      - {Item: Vidar's_Boots, Rate: 10}
+      - {Item: Vidars_Boots, Rate: 10}
       - {Item: Cookbook08, Rate: 2}
       - {Item: Cookbook09, Rate: 1}
       - {Item: Deathword_Card, Rate: 1, StealProtected: true}
@@ -53788,7 +53788,7 @@ Body:
       - {Item: Bookclip_In_Memory, Rate: 300}
       - {Item: Legend_Of_Kafra01, Rate: 50}
       - {Item: Bloody_Page, Rate: 500}
-      - {Item: Vidar's_Boots, Rate: 10}
+      - {Item: Vidars_Boots, Rate: 10}
       - {Item: Cookbook08, Rate: 2}
       - {Item: Cookbook09, Rate: 1}
       - {Item: Deathword_Card, Rate: 1, StealProtected: true}
@@ -54072,7 +54072,7 @@ Body:
     Drops:
       - {Item: Acorn, Rate: 9000}
       - {Item: Fluff, Rate: 10000}
-      - {Item: Animal's_Skin, Rate: 10000}
+      - {Item: Animals_Skin, Rate: 10000}
       - {Item: Sweet_Potato, Rate: 10000}
       - {Item: Wing_Of_Fly, Rate: 10000}
       - {Item: Sandals_, Rate: 25}
@@ -54106,7 +54106,7 @@ Body:
     Ai: 17
     Drops:
       - {Item: Fluff, Rate: 3333}
-      - {Item: Animal's_Skin, Rate: 3333}
+      - {Item: Animals_Skin, Rate: 3333}
       - {Item: Acorn, Rate: 10000}
       - {Item: Wing_Of_Fly, Rate: 2500}
       - {Item: Sweet_Potato, Rate: 500}
@@ -54437,7 +54437,7 @@ Body:
     Drops:
       - {Item: Porcupine_Spike, Rate: 9000}
       - {Item: Coat_, Rate: 5}
-      - {Item: Animal's_Skin, Rate: 5500}
+      - {Item: Animals_Skin, Rate: 5500}
       - {Item: Glaive_, Rate: 10}
       - {Item: Spear_, Rate: 15}
       - {Item: Pike_, Rate: 20}
@@ -54654,9 +54654,9 @@ Body:
     DamageMotion: 192
     Ai: 17
     Drops:
-      - {Item: Bear's_Foot, Rate: 9000}
+      - {Item: Bears_Foot, Rate: 9000}
       - {Item: Poo_Poo_Hat, Rate: 5}
-      - {Item: Animal's_Skin, Rate: 5000}
+      - {Item: Animals_Skin, Rate: 5000}
       - {Item: Wing_Of_Fly, Rate: 80}
       - {Item: Sweet_Potato, Rate: 1500}
       - {Item: Honey, Rate: 450}
@@ -55413,7 +55413,7 @@ Body:
     Modes: {Detector: true}
     Drops:
       - {Item: Crystal_Blue, Rate: 50}
-      - {Item: Snail's_Shell, Rate: 9000}
+      - {Item: Snails_Shell, Rate: 9000}
       - {Item: Garlet, Rate: 1200}
       - {Item: Shell, Rate: 3000}
       - {Item: Wing_Of_Fly, Rate: 2}
@@ -55524,9 +55524,9 @@ Body:
     Ai: 17
     Drops:
       - {Item: Brigan, Rate: 4000}
-      - {Item: Morpheus's_Shawl, Rate: 10}
+      - {Item: Morpheuss_Shawl, Rate: 10}
       - {Item: Rosary_, Rate: 10}
-      - {Item: Alice's_Apron, Rate: 5}
+      - {Item: Alices_Apron, Rate: 5}
       - {Item: Imperial_Cooking_Kits, Rate: 50}
       - {Item: Sway_Apron, Rate: 1}
       - {Item: Orleans_Server, Rate: 5}
@@ -55568,7 +55568,7 @@ Body:
       - {Item: Smoke_Powder, Rate: 200}
       - {Item: Drill_Katar, Rate: 5}
       - {Item: Elunium, Rate: 10}
-      - {Item: Vali's_Manteau, Rate: 20}
+      - {Item: Valis_Manteau, Rate: 20}
       - {Item: Alicel_Card, Rate: 1, StealProtected: true}
   - Id: 2910
     AegisName: C5_ALARM
@@ -57496,7 +57496,7 @@ Body:
       - {Item: Old_Blue_Box, Rate: 200}
       - {Item: Branch_Of_Dead_Tree, Rate: 200}
       - {Item: Fruit_Of_Mastela, Rate: 200}
-      - {Item: Morocc's_Minion_Card, Rate: 1, StealProtected: true}
+      - {Item: MinionOfMorocc_Card, Rate: 1, StealProtected: true}
   - Id: 3000
     AegisName: EP14_MORS_BOSSB
     Name: Morocc Necromancer
@@ -57528,7 +57528,7 @@ Body:
       - {Item: PrizeOfHero, Rate: 5000}
       - {Item: PrizeOfHero, Rate: 5000}
       - {Item: Fruit_Of_Mastela, Rate: 200}
-      - {Item: Morocc's_Minion_Card, Rate: 1, StealProtected: true}
+      - {Item: MinionOfMorocc_Card, Rate: 1, StealProtected: true}
   - Id: 3001
     AegisName: EP14_MORS_MOB1
     Name: Morroc's Ghoul
@@ -58686,7 +58686,7 @@ Body:
       - {Item: Magic_Card_Album, Rate: 800}
       - {Item: Gigantic_Bow, Rate: 100}
       - {Item: Bow_Of_Storm, Rate: 100}
-      - {Item: Jitterbug's_Tooth, Rate: 7000}
+      - {Item: Tooth_Of_Jitterbug, Rate: 7000}
       - {Item: Pendant_Of_Harmony, Rate: 400}
       - {Item: Pendant_Of_Chaos, Rate: 400}
       - {Item: Awaken_Pere_Card, Rate: 1, StealProtected: true}
@@ -59214,8 +59214,8 @@ Body:
       - {Item: Ukulele_Of_Newoz, Rate: 250}
       - {Item: Winged_Ring_Of_Newoz, Rate: 500}
       - {Item: Harden_Breastplate, Rate: 500}
-      - {Item: Jitterbug's_Tooth, Rate: 5000}
-      - {Item: Jitterbug's_Tooth, Rate: 1000}
+      - {Item: Tooth_Of_Jitterbug, Rate: 5000}
+      - {Item: Tooth_Of_Jitterbug, Rate: 1000}
       - {Item: Jitterbug_Card, Rate: 1, StealProtected: true}
   - Id: 3109
     AegisName: JITTERBUG2
@@ -59250,8 +59250,8 @@ Body:
       - {Item: Floral_Mic_Of_Igu, Rate: 250}
       - {Item: Floral_Bracelet_Of_Igu, Rate: 500}
       - {Item: Frozen_Breastplate, Rate: 500}
-      - {Item: Jitterbug's_Tooth, Rate: 5000}
-      - {Item: Jitterbug's_Tooth, Rate: 1000}
+      - {Item: Tooth_Of_Jitterbug, Rate: 5000}
+      - {Item: Tooth_Of_Jitterbug, Rate: 1000}
       - {Item: Jitterbug_Card, Rate: 1, StealProtected: true}
   - Id: 3122
     AegisName: CHARLESTON1
@@ -59342,7 +59342,7 @@ Body:
     Drops:
       - {Item: Pilebuncker_P, Rate: 200}
       - {Item: Tornado_Axe, Rate: 200}
-      - {Item: Robot's_Arm, Rate: 100}
+      - {Item: Robots_Arm, Rate: 100}
       - {Item: Giant_Blade, Rate: 200}
       - {Item: Supplement_Part_Agi, Rate: 400}
       - {Item: Upgrade_Part_Booster, Rate: 200}
@@ -59481,7 +59481,7 @@ Body:
     Drops:
       - {Item: Distorted_Iron_Plate, Rate: 500}
       - {Item: Iron, Rate: 100}
-      - {Item: Kick_&_Kick_Card, Rate: 1, StealProtected: true}
+      - {Item: KickAndKick_Card, Rate: 1, StealProtected: true}
   - Id: 3139
     AegisName: MG_ZOMBIE_H
     Name: Corrupted Steward
@@ -60159,6 +60159,31 @@ Body:
     WalkSpeed: 200
     DamageMotion: 768
     Modes: {NoRandomWalk: true, IgnoreMagic: true, IgnoreMelee: true, IgnoreMisc: true, IgnoreRanged: true, KnockBackImmune: true}
+  - Id: 3161
+    AegisName: BOMB
+    Name: Bomb
+    Level: 130
+    Hp: 20083
+    Attack: 5028
+    Attack2: 8500
+    Defense: 35
+    MagicDefense: 22
+    Str: 126
+    Agi: 127
+    Vit: 62
+    Int: 57
+    Dex: 109
+    Luk: 34
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Element: Dark
+    ElementLevel: 3
+    AttackDelay: 500
+    AttackMotion: 360
+    DamageMotion: 360
+    Drops:
+      - {Item: White_Slim_Potion, Rate: 500}
   - Id: 3162
     AegisName: ELEPHANT
     Name: Elephant
@@ -60872,7 +60897,7 @@ Body:
     Modes: {Aggressive: true, KnockBackImmune: true}
     Drops:
       - {Item: Rotten_Meat, Rate: 1500}
-      - {Item: Animal's_Skin, Rate: 1500}
+      - {Item: Animals_Skin, Rate: 1500}
       - {Item: Rough_Wind, Rate: 5}
       - {Item: Ulfhedinn, Rate: 3}
   - Id: 3199
@@ -63351,7 +63376,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: Raccoon_Leaf, Rate: 2750}
-      - {Item: Animal's_Skin, Rate: 2750}
+      - {Item: Animals_Skin, Rate: 2750}
       - {Item: Sweet_Potato, Rate: 400}
       - {Item: Cat_Hairband, Rate: 1}
       - {Item: Raccoondog_Doll, Rate: 1}
@@ -63426,9 +63451,9 @@ Body:
     DamageMotion: 192
     Ai: 04
     Drops:
-      - {Item: Bear's_Foot, Rate: 4500}
+      - {Item: Bears_Foot, Rate: 4500}
       - {Item: Poo_Poo_Hat, Rate: 3}
-      - {Item: Animal's_Skin, Rate: 2500}
+      - {Item: Animals_Skin, Rate: 2500}
       - {Item: Wing_Of_Fly, Rate: 500}
       - {Item: Sweet_Potato, Rate: 750}
       - {Item: Honey, Rate: 225}
@@ -63505,8 +63530,8 @@ Body:
       - {Item: Claw_Of_Wolves, Rate: 4500}
       - {Item: Mantle_, Rate: 5}
       - {Item: Wing_Of_Fly, Rate: 500}
-      - {Item: Monster's_Feed, Rate: 525}
-      - {Item: Animal's_Skin, Rate: 2750}
+      - {Item: Monsters_Feed, Rate: 525}
+      - {Item: Animals_Skin, Rate: 2750}
       - {Item: Strawberry, Rate: 300}
       - {Item: Wolf_Card, Rate: 1, StealProtected: true}
   - Id: 3397
@@ -63878,7 +63903,7 @@ Body:
     Modes: {Detector: true}
     Drops:
       - {Item: Boody_Red, Rate: 35}
-      - {Item: Scorpion's_Tail, Rate: 2750}
+      - {Item: Scorpions_Tail, Rate: 2750}
       - {Item: Elunium_Stone, Rate: 29}
       - {Item: Solid_Shell, Rate: 105}
       - {Item: Wing_Of_Fly, Rate: 500}
@@ -63954,7 +63979,7 @@ Body:
     Modes: {Detector: true}
     Drops:
       - {Item: Boody_Red, Rate: 30}
-      - {Item: Grasshopper's_Leg, Rate: 3250}
+      - {Item: Grasshoppers_Leg, Rate: 3250}
       - {Item: Scell, Rate: 200}
       - {Item: Elunium_Stone, Rate: 25}
       - {Item: Singing_Plant, Rate: 10}
@@ -63997,7 +64022,7 @@ Body:
       - {Item: Fine_Sand, Rate: 175}
       - {Item: Sparkling_Dust, Rate: 100}
       - {Item: Katar_Of_Thornbush, Rate: 1}
-      - {Item: Hypnotist's_Staff_, Rate: 3}
+      - {Item: Hypnotists_Staff_, Rate: 3}
       - {Item: Sand_Man_Card, Rate: 1, StealProtected: true}
   - Id: 3410
     AegisName: MIN_RAGGLER
@@ -64110,7 +64135,7 @@ Body:
       - {Item: Reptile_Tongue, Rate: 500}
       - {Item: Leaflet_Of_Hinal, Rate: 500}
       - {Item: Green_Herb, Rate: 500}
-      - {Item: Monster's_Feed, Rate: 1000}
+      - {Item: Monsters_Feed, Rate: 1000}
       - {Item: Aloebera, Rate: 5}
       - {Item: Melon, Rate: 250}
       - {Item: Green_Iguana_Card, Rate: 1, StealProtected: true}
@@ -64447,7 +64472,7 @@ Body:
     Ai: 04
     Class: Boss
     Drops:
-      - {Item: Big_Sis'_Ribbon, Rate: 25}
+      - {Item: Big_Sis_Ribbon, Rate: 25}
       - {Item: Shattered_Rune, Rate: 10000}
       - {Item: Bluish_Green_Jewel, Rate: 500}
       - {Item: Light_Granule, Rate: 250}
@@ -64489,7 +64514,7 @@ Body:
       - {Item: Claw_Of_Wolves, Rate: 4000}
       - {Item: Golden_Jewel, Rate: 750}
       - {Item: Star_Dust_Blade, Rate: 50}
-      - {Item: Angel's_Warmth, Rate: 500}
+      - {Item: Angels_Warmth, Rate: 500}
       - {Item: Light_Granule, Rate: 250}
       - {Item: Shattered_Rune, Rate: 10000}
       - {Item: IFN_V_Wolf_Card, Rate: 1, StealProtected: true}
@@ -64525,11 +64550,11 @@ Body:
     Class: Boss
     Modes: {Detector: true}
     Drops:
-      - {Item: Oldman's_Romance, Rate: 25}
-      - {Item: Grasshopper's_Leg, Rate: 4000}
+      - {Item: Oldmans_Romance, Rate: 25}
+      - {Item: Grasshoppers_Leg, Rate: 4000}
       - {Item: Azure_Jewel, Rate: 500}
       - {Item: Shattered_Rune, Rate: 10000}
-      - {Item: Angel's_Arrival, Rate: 500}
+      - {Item: Angels_Arrival, Rate: 500}
       - {Item: Light_Granule, Rate: 250}
       - {Item: Guitar_Of_Gentle_Breeze, Rate: 5}
       - {Item: IFN_Vocal_Card, Rate: 1, StealProtected: true}
@@ -64570,7 +64595,7 @@ Body:
       - {Item: Light_Granule, Rate: 250}
       - {Item: Four_Leaf_Clover, Rate: 1}
       - {Item: Rainbow_Carrot, Rate: 25}
-      - {Item: Angel's_Protection, Rate: 500}
+      - {Item: Angels_Protection, Rate: 500}
       - {Item: IFN_Eclipse_Card, Rate: 1, StealProtected: true}
   - Id: 3425
     AegisName: MIN_CHIMERA
@@ -64644,7 +64669,7 @@ Body:
     Class: Boss
     Modes: {Mvp: true}
     MvpDrops:
-      - {Item: Tiger's_Skin, Rate: 5000}
+      - {Item: Tigers_Skin, Rate: 5000}
       - {Item: Tiger_Footskin, Rate: 1000}
       - {Item: Flame_Heart, Rate: 3000}
     Drops:
@@ -64739,7 +64764,7 @@ Body:
       - {Item: Crystal_Jewel, Rate: 1000}
       - {Item: Star_Crumb, Rate: 4000}
     Drops:
-      - {Item: Thin_N'_Long_Tongue, Rate: 4850}
+      - {Item: Thin_N_Long_Tongue, Rate: 4850}
       - {Item: Forturn_Sword, Rate: 250}
       - {Item: Sucsamad, Rate: 75}
       - {Item: Shattered_Rune, Rate: 10000}
@@ -66256,7 +66281,7 @@ Body:
     DamageMotion: 432
     Ai: 03
     Drops:
-      - {Item: Animal's_Skin, Rate: 2000}
+      - {Item: Animals_Skin, Rate: 2000}
       - {Item: Orange, Rate: 2000}
       - {Item: Hunter_Wolf_Card, Rate: 1, StealProtected: true}
   - Id: 3501
@@ -69174,7 +69199,7 @@ Body:
       - {Item: Elemental_Origin, Rate: 150}
       - {Item: Steak, Rate: 30}
       - {Item: Roasted_Beef, Rate: 30, StealProtected: true}
-      - {Item: Mine_Worker's_Pickaxe, Rate: 10, StealProtected: true}
+      - {Item: Mine_Worker_Pickax, Rate: 10, StealProtected: true}
       - {Item: Elite_Scimitar_Buffalo_Bandit_Card, Rate: 1, StealProtected: true}
   - Id: 3750
     AegisName: ILL_DRAINLIAR
@@ -69431,7 +69456,7 @@ Body:
     Modes: {IgnoreMisc: true}
     Drops:
       - {Item: Dark_Red_Jewel, Rate: 2000}
-      - {Item: Vampire's_Servant, Rate: 100}
+      - {Item: Vampires_Servant, Rate: 100}
       - {Item: Torn_Diary, Rate: 3000}
       - {Item: Bradium, Rate: 100}
       - {Item: Carnium, Rate: 100}
@@ -69482,7 +69507,7 @@ Body:
       - {Item: Cape_Of_Ancient_Lord_, Rate: 80}
       - {Item: Ring_, Rate: 80}
       - {Item: Book_Of_The_Apocalypse, Rate: 80}
-      - {Item: Vampire's_Servant, Rate: 100}
+      - {Item: Vampires_Servant, Rate: 100}
       - {Item: Ill_Dracula_Card, Rate: 1, StealProtected: true}
   - Id: 3758
     AegisName: ILL_MOONLIGHT
@@ -69874,7 +69899,7 @@ Body:
     Drops:
       - {Item: Brown_Rat_Tail, Rate: 3000}
       - {Item: Meat, Rate: 500}
-      - {Item: Monster's_Feed, Rate: 150, StealProtected: true}
+      - {Item: Monsters_Feed, Rate: 150, StealProtected: true}
       - {Item: Hippie_Rope, Rate: 10, StealProtected: true}
       - {Item: Brown_Rat_Card, Rate: 1, StealProtected: true}
   - Id: 3790
@@ -71211,8 +71236,8 @@ Body:
       - {Item: Fragment_Of_Rock, Rate: 2425}
       - {Item: Golden_Jewel, Rate: 500}
       - {Item: Runstone_Rare, Rate: 100}
-      - {Item: Goibne's_Armor, Rate: 100}
-      - {Item: Goibne's_Shoulder_Arms, Rate: 100}
+      - {Item: Goibnes_Armor, Rate: 100}
+      - {Item: Goibnes_Shoulder_Arms, Rate: 100}
       - {Item: Token_Of_Bigstone, Rate: 1250}
       - {Item: Ancient_Tao_Gunka_Card, Rate: 1, StealProtected: true}
   - Id: 20274
@@ -71379,8 +71404,8 @@ Body:
       - {Item: Shoulder_Protection, Rate: 2250}
       - {Item: Elder_Branch, Rate: 50}
       - {Item: Great_Leaf, Rate: 500}
-      - {Item: Goibne's_Combat_Boots, Rate: 100}
-      - {Item: Goibne's_Helmet, Rate: 100}
+      - {Item: Goibnes_Combat_Boots, Rate: 100}
+      - {Item: Goibnes_Helmet, Rate: 100}
       - {Item: Token_Of_Wootan, Rate: 1250}
       - {Item: Ancient_W_Deffend_Card, Rate: 1, StealProtected: true}
   - Id: 20278
@@ -71693,7 +71718,7 @@ Body:
       - {Item: Yggdrasilberry, Rate: 5000}
       - {Item: Seed_Of_Yggdrasil, Rate: 5000}
     Drops:
-      - {Item: Tiger's_Skin, Rate: 3000}
+      - {Item: Tigers_Skin, Rate: 3000}
       - {Item: EP17_1_EVT02, Rate: 2500}
       - {Item: EP17_1_EVT01, Rate: 100}
       - {Item: EP17_1_EVT39, Rate: 1000}
@@ -72097,7 +72122,7 @@ Body:
     Drops:
       - {Item: Fluorescent_Liquid, Rate: 1250}
       - {Item: Solid_Shell, Rate: 800}
-      - {Item: Dragon's_Skin, Rate: 1000}
+      - {Item: Dragons_Skin, Rate: 1000}
       - {Item: Azure_Jewel, Rate: 50}
       - {Item: EP17_1_EVT39, Rate: 5}
       - {Item: Shadowdecon_Ore, Rate: 70}
@@ -72135,7 +72160,7 @@ Body:
     Drops:
       - {Item: Fluorescent_Liquid, Rate: 2500}
       - {Item: Solid_Shell, Rate: 800}
-      - {Item: Dragon's_Skin, Rate: 1000}
+      - {Item: Dragons_Skin, Rate: 1000}
       - {Item: Azure_Jewel, Rate: 50}
       - {Item: EP17_1_EVT39, Rate: 10}
       - {Item: Shadowdecon_Ore, Rate: 100}
@@ -72668,7 +72693,7 @@ Body:
     Ai: 21
     Modes: {Aggressive: true}
     Drops:
-      - {Item: Dragon's_Skin, Rate: 1015}
+      - {Item: Dragons_Skin, Rate: 1015}
       - {Item: Dragon_Canine, Rate: 1334}
       - {Item: Dragon_Train, Rate: 920}
       - {Item: Shadowdecon_Ore, Rate: 80}
@@ -72707,7 +72732,7 @@ Body:
     Ai: 21
     Modes: {Aggressive: true}
     Drops:
-      - {Item: Dragon's_Skin, Rate: 1016}
+      - {Item: Dragons_Skin, Rate: 1016}
       - {Item: Dragon_Canine, Rate: 1334}
       - {Item: Dragon_Train, Rate: 820}
       - {Item: Shadowdecon_Ore, Rate: 80}
@@ -73188,7 +73213,7 @@ Body:
     Ai: 09
     Drops:
       - {Item: Brigan, Rate: 500}
-      - {Item: Alice's_Apron, Rate: 20}
+      - {Item: Alices_Apron, Rate: 20}
       - {Item: Imperial_Cooking_Kits, Rate: 5}
   - Id: 20394
     AegisName: MD_GH_BLOODY_KNIGHT
@@ -73753,7 +73778,7 @@ Body:
     Drops:
       - {Item: Brigan, Rate: 5000}
       - {Item: Fragment_Of_Crystal, Rate: 2500}
-      - {Item: Morpheus's_Ring, Rate: 100}
+      - {Item: Morpheuss_Ring, Rate: 100}
       - {Item: Yggdrasilberry, Rate: 50}
       - {Item: Seed_Of_Yggdrasil, Rate: 50}
       - {Item: Chaos_Acolyte_Card, Rate: 1, StealProtected: true}
@@ -73788,7 +73813,7 @@ Body:
     Drops:
       - {Item: Brigan, Rate: 5000}
       - {Item: Fragment_Of_Crystal, Rate: 3500}
-      - {Item: Morpheus's_Hood, Rate: 100}
+      - {Item: Morpheuss_Hood, Rate: 100}
       - {Item: Seed_Of_Yggdrasil, Rate: 50}
       - {Item: Yggdrasilberry, Rate: 50}
       - {Item: Chaos_Acolyte_Card, Rate: 1, StealProtected: true}
@@ -73825,7 +73850,7 @@ Body:
       - {Item: Fragment_Of_Crystal, Rate: 3500}
       - {Item: Yggdrasilberry, Rate: 50}
       - {Item: Seed_Of_Yggdrasil, Rate: 50}
-      - {Item: Morpheus's_Shawl, Rate: 100}
+      - {Item: Morpheuss_Shawl, Rate: 100}
       - {Item: Chaos_Acolyte_Card, Rate: 1, StealProtected: true}
   - Id: 20524
     AegisName: ILL_CECILIA
@@ -73860,7 +73885,7 @@ Body:
       - {Item: Fragment_Of_Crystal, Rate: 3500}
       - {Item: Yggdrasilberry, Rate: 50}
       - {Item: Seed_Of_Yggdrasil, Rate: 50}
-      - {Item: Morpheus's_Armlet, Rate: 100}
+      - {Item: Morpheuss_Armlet, Rate: 100}
       - {Item: Chaos_Acolyte_Card, Rate: 1, StealProtected: true}
   - Id: 20525
     AegisName: ILL_BAPHOMET_J
@@ -75820,7 +75845,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: Shadowdecon, Rate: 6}
-      - {Item: Dragon's_Skin, Rate: 750}
+      - {Item: Dragons_Skin, Rate: 750}
       - {Item: Dragon_Train, Rate: 500}
       - {Item: Posionous_Canine, Rate: 500}
       - {Item: Abyss_itembox, Rate: 5}
@@ -78292,7 +78317,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: Claw_Of_Rat, Rate: 2328}
-      - {Item: Monster's_Feed, Rate: 500}
+      - {Item: Monsters_Feed, Rate: 500}
       - {Item: Lemon, Rate: 125}
       - {Item: Ep172_1h_Dagger, Rate: 3, RandomOptionGroup: AUTO_IMP_MAGIC_2}
       - {Item: EP17_2_Cramp_Card, Rate: 1, StealProtected: true}
@@ -78471,7 +78496,7 @@ Body:
     Ai: 04
     Modes: {Detector: true}
     Drops:
-      - {Item: Dragon's_Skin, Rate: 1000}
+      - {Item: Dragons_Skin, Rate: 1000}
       - {Item: Fluorescent_Liquid, Rate: 250}
       - {Item: Ep172_1h_Shotgun, Rate: 5, RandomOptionGroup: AUTO_IMP_MELEE_2}
       - {Item: Zelunium_Ore, Rate: 150}
@@ -79905,7 +79930,7 @@ Body:
       - {Item: Gill, Rate: 300}
       - {Item: Deepsea_Fish_Tail, Rate: 2500}
       - {Item: Mistic_Frozen, Rate: 50}
-      - {Item: Morrigane's_Pendant, Rate: 10}
+      - {Item: Morriganes_Pendant, Rate: 10}
       - {Item: Elunium_Stone, Rate: 25}
       - {Item: E_Abyss1, Rate: 250}
       - {Item: ILL_Sword_Fish_Card, Rate: 1, StealProtected: true}
@@ -79986,7 +80011,7 @@ Body:
       - {Item: Meat, Rate: 300}
       - {Item: Mistic_Frozen, Rate: 50}
       - {Item: Rotten_Deepseafish, Rate: 2500}
-      - {Item: Morrigane's_Helm, Rate: 10}
+      - {Item: Morriganes_Helm, Rate: 10}
       - {Item: E_Abyss1, Rate: 250}
       - {Item: ILL_Phen_Card, Rate: 1, StealProtected: true}
   - Id: 20810
@@ -80023,7 +80048,7 @@ Body:
       - {Item: Nipper, Rate: 1500}
       - {Item: Solid_Shell, Rate: 1500}
       - {Item: Deep_Sea_Crab, Rate: 2500}
-      - {Item: Morrigane's_Belt, Rate: 50}
+      - {Item: Morriganes_Belt, Rate: 50}
       - {Item: Death_Guidance, Rate: 50}
       - {Item: E_Abyss1, Rate: 250}
       - {Item: ILL_King_Dramoh_Card, Rate: 1, StealProtected: true}
@@ -80068,7 +80093,7 @@ Body:
       - {Item: Mistic_Frozen, Rate: 500}
       - {Item: Shadowdecon, Rate: 50}
       - {Item: IL_Kraken_Leg, Rate: 3000}
-      - {Item: Morrigane's_Manteau, Rate: 300}
+      - {Item: Morriganes_Manteau, Rate: 300}
       - {Item: E_Abyss1, Rate: 1000}
       - {Item: ILL_Kraken_Card, Rate: 1, StealProtected: true}
   - Id: 20843
@@ -80110,8 +80135,8 @@ Body:
     Drops:
       - {Item: Crown_Of_Witch, Rate: 3000}
       - {Item: Mistic_Frozen, Rate: 300}
-      - {Item: Morrigane's_Pendant, Rate: 50}
-      - {Item: Morrigane's_Belt, Rate: 50}
+      - {Item: Morriganes_Pendant, Rate: 50}
+      - {Item: Morriganes_Belt, Rate: 50}
       - {Item: Shadowdecon, Rate: 50}
       - {Item: E_Abyss1, Rate: 1000}
       - {Item: ILL_Abysmal_Witch_Card, Rate: 1, StealProtected: true}
@@ -80762,7 +80787,7 @@ Body:
     Drops:
       - {Item: MD_Airboat_Card, Rate: 1, StealProtected: true}
       - {Item: MD_Airboat_Tokken, Rate: 250}
-      - {Item: MD_Airboat_Ore, Rate: 100}
+      - {Item: MD_Airboat_Tokken, Rate: 100}
   - Id: 20887
     AegisName: MD_AIRBOAT_PORING
     Name: Melted Poring
@@ -80798,7 +80823,7 @@ Body:
     Drops:
       - {Item: MD_Airboat_Card5, Rate: 1, StealProtected: true}
       - {Item: MD_Airboat_Tokken, Rate: 250}
-      - {Item: MD_Airboat_Ore, Rate: 100}
+      - {Item: MD_Airboat_Tokken, Rate: 100}
   - Id: 20888
     AegisName: MD_AIRBOAT_WORM
     Name: Grave Worm
@@ -80835,7 +80860,7 @@ Body:
     Drops:
       - {Item: MD_Airboat_Card2, Rate: 1, StealProtected: true}
       - {Item: MD_Airboat_Tokken, Rate: 250}
-      - {Item: MD_Airboat_Ore, Rate: 100}
+      - {Item: MD_Airboat_Tokken, Rate: 100}
   - Id: 20889
     AegisName: MD_AIRBOAT_LEECH
     Name: Brain Sucker
@@ -80872,7 +80897,7 @@ Body:
     Drops:
       - {Item: MD_Airboat_Card3, Rate: 1, StealProtected: true}
       - {Item: MD_Airboat_Tokken, Rate: 250}
-      - {Item: MD_Airboat_Ore, Rate: 100}
+      - {Item: MD_Airboat_Tokken, Rate: 100}
   - Id: 20890
     AegisName: MD_AIRBOAT_MOS
     Name: Mosquilo
@@ -80908,7 +80933,7 @@ Body:
     Drops:
       - {Item: MD_Airboat_Card4, Rate: 1, StealProtected: true}
       - {Item: MD_Airboat_Tokken, Rate: 250}
-      - {Item: MD_Airboat_Ore, Rate: 100}
+      - {Item: MD_Airboat_Tokken, Rate: 100}
   - Id: 20891
     AegisName: MD_AIRBOAT_BOSS
     Name: Unidentified Creature
@@ -81400,7 +81425,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: Fresh_Pear, Rate: 2100}
-      - {Item: Animal's_Skin, Rate: 1600}
+      - {Item: Animals_Skin, Rate: 1600}
       - {Item: Yellow_Live, Rate: 300}
       - {Item: Great_Nature, Rate: 50}
       - {Item: Shadowdecon_Ore, Rate: 150}
@@ -81438,7 +81463,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: Turn_Yellow_Leaf, Rate: 2100}
-      - {Item: Animal's_Skin, Rate: 1600}
+      - {Item: Animals_Skin, Rate: 1600}
       - {Item: Shoot, Rate: 300}
       - {Item: Shadowdecon_Ore, Rate: 150}
       - {Item: Zelunium_Ore, Rate: 150}
@@ -81712,7 +81737,7 @@ Body:
     DamageMotion: 480
     Ai: 04
     Drops:
-      - {Item: Dragon's_Skin, Rate: 2000}
+      - {Item: Dragons_Skin, Rate: 2000}
       - {Item: Reptile_Stone, Rate: 1600}
       - {Item: Dragon_Train, Rate: 2000}
       - {Item: Shadowdecon_Ore, Rate: 150}
@@ -84426,7 +84451,7 @@ Body:
     Ai: 04
     Modes: {Detector: true}
     Drops:
-      - {Item: Grasshopper's_Leg, Rate: 5000}
+      - {Item: Grasshoppers_Leg, Rate: 5000}
       - {Item: Grasshopper_Doll, Rate: 15}
       - {Item: Zelunium_Ore, Rate: 130}
       - {Item: Shadowdecon_Ore, Rate: 130}
@@ -85029,8 +85054,8 @@ Body:
     DamageMotion: 336
     Ai: 04
     Drops:
-      - {Item: Goat's_Horn, Rate: 2280}
-      - {Item: Gaoat's_Skin, Rate: 1250}
+      - {Item: Goats_Horn, Rate: 2280}
+      - {Item: Gaoats_Skin, Rate: 1250}
       - {Item: Red_Herb, Rate: 250}
       - {Item: Blue_Herb, Rate: 500}
       - {Item: Zelunium_Ore, Rate: 80}
@@ -85063,7 +85088,7 @@ Body:
     DamageMotion: 240
     Ai: 04
     Drops:
-      - {Item: Animal's_Skin, Rate: 1000}
+      - {Item: Animals_Skin, Rate: 1000}
       - {Item: Orange, Rate: 500}
       - {Item: Zelunium_Ore, Rate: 90}
       - {Item: Shadowdecon_Ore, Rate: 90}
@@ -85274,7 +85299,7 @@ Body:
       - {Item: Meteorite_Dust, Rate: 5000}
       - {Item: Meteorite_Dust, Rate: 5000}
       - {Item: Meteorite_Fragment, Rate: 1000}
-      - {Item: Mother's_Nightmare, Rate: 10}
+      - {Item: Mothers_Nightmare, Rate: 10}
       - {Item: Maya_Card, Rate: 1, StealProtected: true}
   - Id: 21331
     AegisName: MD_T_PHREEONI
@@ -86691,7 +86716,7 @@ Body:
       - {Item: IL_Twins_Hat, Rate: 750}
       - {Item: IL_Twins_Shovel, Rate: 850}
       - {Item: Coal, Rate: 200}
-      - {Item: Elder_Pixie's_Beard, Rate: 4000}
+      - {Item: Elder_Pixies_Beard, Rate: 4000}
       - {Item: Dry_Sand, Rate: 2000}
       - {Item: Shell_Of_Cognition, Rate: 2000}
       - {Item: ILL_Giearth_Card, Rate: 1, StealProtected: true}
@@ -86812,7 +86837,7 @@ Body:
       - {Item: IL_Twins_Leg, Rate: 10000}
       - {Item: Shadowdecon, Rate: 100}
       - {Item: Shell_Of_Cognition, Rate: 2000}
-      - {Item: Mother's_Nightmare, Rate: 10}
+      - {Item: Mothers_Nightmare, Rate: 10}
       - {Item: ILL_Maya_Card, Rate: 1, StealProtected: true}
   - Id: 21502
     AegisName: BAPHOMET2
@@ -87668,7 +87693,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: EP19_Thin_Nipper, Rate: 2437}
-      - {Item: Scropion's_Nipper, Rate: 2750}
+      - {Item: Scropions_Nipper, Rate: 2750}
       - {Item: Solid_Shell, Rate: 750}
       - {Item: Nipper, Rate: 2250}
       - {Item: One_E_Dollocaris_Card, Rate: 1, StealProtected: true}
@@ -87703,7 +87728,7 @@ Body:
     Ai: 04
     Drops:
       - {Item: EP19_Thin_Nipper, Rate: 2437}
-      - {Item: Scropion's_Nipper, Rate: 2750}
+      - {Item: Scropions_Nipper, Rate: 2750}
       - {Item: Nipper, Rate: 2750}
       - {Item: Solid_Shell, Rate: 1000}
       - {Item: Eyes_Dollocaris_Card, Rate: 1, StealProtected: true}
@@ -88301,7 +88326,7 @@ Body:
     Drops:
       - {Item: Sticky_Mucus, Rate: 1418}
       - {Item: Ep20_Ice_Bearskin, Rate: 3121}
-      - {Item: Animal's_Skin, Rate: 1986}
+      - {Item: Animals_Skin, Rate: 1986}
       - {Item: Icebear_Card, Rate: 1, StealProtected: true}
   - Id: 21972
     AegisName: EP20_JORMUNGUARD1
