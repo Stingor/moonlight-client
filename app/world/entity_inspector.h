@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -31,6 +32,13 @@ namespace moonclient {
 // d'attendre toujours.
 inline constexpr std::uint32_t kEntityInspectorWaitMs = 5000;
 
+// L'ADRESSE QUI OUVRE LA SOURCE À UNE LIGNE DE DIALOGUE : celle de l'extension
+// VSCode du staff, qui reçoit l'adresse de la source (`source_url`, donnée par
+// le serveur) et le texte affiché, puis cherche le `mes` qui l'a dit. Le texte
+// est borné à `kSpokenLineMaxBytes`, sans couper un caractère.
+inline constexpr std::size_t kSpokenLineMaxBytes = 200;
+[[nodiscard]] std::string SpokenLineUrl(std::string_view source_url, std::string_view spoken_line);
+
 class EntityInspector {
  public:
   // Inspecte l'entité `gid` : la fenêtre s'ouvre et la demande part à l'image.
@@ -59,7 +67,10 @@ class EntityInspector {
   // ouvre son adresse VSCode quand la réponse arrive. ⚠ INDÉPENDANT DE
   // L'ENTITÉ INSPECTÉE : la fenêtre peut montrer une autre entité pendant ce
   // temps, et la réponse sert aux deux si elles coïncident.
-  void AskSource(ro::net::Connection& link, std::uint32_t npc_id);
+  //
+  // `spoken_line` non vide : la ligne du dialogue visée. L'adresse ouverte est
+  // alors celle de l'extension VSCode, qui cherche ce `mes` dans le script.
+  void AskSource(ro::net::Connection& link, std::uint32_t npc_id, std::string spoken_line = {});
 
   [[nodiscard]] const ro::ui::EntityInspectorView& view() const noexcept { return view_; }
   [[nodiscard]] std::uint32_t gid() const noexcept { return gid_; }
@@ -75,6 +86,7 @@ class EntityInspector {
   std::optional<std::uint32_t> pending_request_;
   // Le PNJ dont la source est demandée. Zéro : aucun.
   std::uint32_t source_gid_ = 0;
+  std::string source_line_;
   ro::ui::EntityInspectorView view_;
 };
 

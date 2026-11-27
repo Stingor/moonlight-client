@@ -232,6 +232,9 @@ struct DialogFragment {
   int source = -1;
   DialogMedia media = DialogMedia::kNone;
   std::uint32_t monster_id = 0;
+  // La ligne de la page dont il vient, par son rang : une ligne repliée en
+  // donne plusieurs à l'écran.
+  int page_line = 0;
 };
 
 // CE QUE LA MISE EN PAGE A DEMANDÉ HORS D'ELLE, et ce qu'on lui a répondu.

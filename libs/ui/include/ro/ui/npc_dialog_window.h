@@ -74,8 +74,9 @@ struct NpcDialogView {
   // Le champ de recherche des longs menus, que le joueur peut couper.
   bool menu_search = true;
   // LE LECTEUR EST DU STAFF. Ctrl enfoncé sur le texte, la page devient un
-  // champ où l'on sélectionne et copie ce que le PNJ a dit ; et la barre de
-  // titre porte « Ouvrir la source ».
+  // champ où l'on sélectionne et copie ce que le PNJ a dit ; Alt+clic sur une
+  // ligne ouvre la source à son `mes` ; et la barre de titre porte « Ouvrir la
+  // source ».
   bool staff = false;
   // Ce que le menu d'un item sait d'avance : vote shop, album.
   ItemLinkFacts link_facts;
@@ -203,6 +204,9 @@ struct NpcDialogAnswer {
   // « Ouvrir la source » : `app` demande au serveur l'adresse du script du PNJ
   // qui parle, et l'ouvre à son arrivée.
   bool open_source = false;
+  // ALT+CLIC SUR UNE LIGNE, pour le staff : son texte tel qu'il s'affiche.
+  // Non vide, `app` ouvre la source au `mes` qui l'a dit.
+  std::string spoken_line;
   // Le rang choisi dans `options`, à PARTIR DE ZÉRO — une position d'affichage,
   // pas le rang du protocole.
   std::size_t option_index = 0;

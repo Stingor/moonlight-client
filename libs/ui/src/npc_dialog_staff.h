@@ -10,17 +10,21 @@
 //   souris, et Ctrl+C copie. Le champ reste tant qu'il a le clavier — Ctrl
 //   relâché, la sélection ne disparaît pas sous la souris —, et un clic ailleurs
 //   rend la page peinte.
+// - ALT+CLIC SUR UNE LIGNE : la source s'ouvre au `mes` qui l'a dite.
 // - « OUVRIR LA SOURCE », dans la barre de titre, à côté du rapport de bug.
 
 #include "ro/ui/npc_dialog_window.h"
 
 namespace ro::ui {
 
-// Pose le champ si la page doit l'être, et dit si elle l'a été : le dessin
-// ordinaire n'a alors pas lieu. `content_height` est la hauteur de la page
-// disposée, que le champ reprend pour garder l'ascenseur de la zone du texte.
-[[nodiscard]] bool DrawCopyableDialog(NpcDialogWindowState& state, const NpcDialogView& view,
-                                      const DialogVocabulary& words, float content_height);
+// Le corps du dialogue pour le staff, à appeler dans la zone du texte avant de
+// la peindre : le champ copiable s'il le faut — et la fonction dit alors vrai,
+// le dessin ordinaire n'ayant pas lieu —, sinon le geste Alt+clic.
+// `content_height` est la hauteur de la page disposée, que le champ reprend
+// pour garder l'ascenseur de la zone du texte.
+[[nodiscard]] bool DrawStaffDialogBody(NpcDialogWindowState& state, const NpcDialogView& view,
+                                       const DialogVocabulary& words, float content_height,
+                                       NpcDialogAnswer* answer);
 
 // LES BOUTONS DE LA BARRE DE TITRE — rapport de bug, puis source —, à poser
 // AVANT `BeginSkinnedWindow`, et à relire entre le `Begin` et le `End`.

@@ -1,5 +1,8 @@
 #include "world/entity_inspector.h"
 
+#include <algorithm>
+#include <cctype>
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -41,6 +44,28 @@ using ro::ui::EntityInspectorPhase;
   return {};
 }
 
+// L'adresse que l'extension du staff écoute (`publisher.nom`, sans casse).
+constexpr std::string_view kSpokenLineUrlPrefix = "vscode://stingor.moonlight-language-support/mes";
+constexpr unsigned char kUtf8ContinuationMask = 0xC0;
+constexpr unsigned char kUtf8ContinuationBits = 0x80;
+
+// Tout octet hors des caractères non réservés d'une adresse s'écrit `%XX`.
+void AppendPercentEncoded(std::string& into, std::string_view text) {
+  constexpr std::string_view kHex = "0123456789ABCDEF";
+  constexpr unsigned kHighNibbleShift = 4;
+  constexpr unsigned kLowNibbleMask = 0x0F;
+  for (const char c : text) {
+    const auto byte = static_cast<unsigned char>(c);
+    if (std::isalnum(byte) != 0 || c == '-' || c == '_' || c == '.' || c == '~') {
+      into += c;
+      continue;
+    }
+    into += '%';
+    into += kHex[byte >> kHighNibbleShift];
+    into += kHex[byte & kLowNibbleMask];
+  }
+}
+
 void OpenSource(const std::string& url) {
   if (!SDL_OpenURL(url.c_str())) {
     ro::core::LogWarning("inspecteur : {} n'a pas pu s'ouvrir ({})", url, SDL_GetError());
@@ -70,7 +95,7 @@ ro::net::FrameOutcome EntityInspector::ApplyFrame(const ro::net::Frame& frame) {
   if (asked_source) {
     source_gid_ = 0;
     if (const std::string url = SourceUrlOf(*reply); !url.empty()) {
-      OpenSource(url);
+      OpenSource(source_line_.empty() ? url : SpokenLineUrl(url, source_line_));
     } else {
       // Refus, PNJ disparu, ou serveur qui ne sait pas où est le fichier.
       ro::core::LogWarning("inspecteur : le serveur ne donne aucune source pour le PNJ {}",
@@ -84,13 +109,31 @@ ro::net::FrameOutcome EntityInspector::ApplyFrame(const ro::net::Frame& frame) {
   return ro::net::FrameOutcome::kApplied;
 }
 
-void EntityInspector::AskSource(ro::net::Connection& link, std::uint32_t npc_id) {
+void EntityInspector::AskSource(ro::net::Connection& link, std::uint32_t npc_id,
+                                std::string spoken_line) {
   if (auto sent = ro::net::RequestEntityProps(link, npc_id); !sent) {
     ro::core::LogWarning("inspecteur : demande de source non émise — {}",
                          ro::core::Describe(sent.error()));
     return;
   }
   source_gid_ = npc_id;
+  source_line_ = std::move(spoken_line);
+}
+
+std::string SpokenLineUrl(std::string_view source_url, std::string_view spoken_line) {
+  std::size_t kept = std::min(spoken_line.size(), kSpokenLineMaxBytes);
+  // Pas au milieu d'un caractère : un octet de suite UTF-8 commence par 10.
+  while (kept > 0 && kept < spoken_line.size() &&
+         (static_cast<unsigned char>(spoken_line[kept]) & kUtf8ContinuationMask) ==
+             kUtf8ContinuationBits) {
+    --kept;
+  }
+  std::string url{kSpokenLineUrlPrefix};
+  url += "?source=";
+  AppendPercentEncoded(url, source_url);
+  url += "&text=";
+  AppendPercentEncoded(url, spoken_line.substr(0, kept));
+  return url;
 }
 
 void EntityInspector::Note(const ro::net::EntityPropsReply& reply) {

@@ -39,10 +39,39 @@ void ReadPlainText(NpcDialogWindowState& state, const NpcDialogView& view,
   state.plain_read = true;
 }
 
+// ALT+CLIC SUR UNE LIGNE : son texte affiché part dans la réponse, pour que
+// `app` ouvre la source à ce `mes`. La main le montre dès qu'Alt est tenu.
+void PickSpokenLine(const NpcDialogWindowState& state, const NpcDialogView& view,
+                    const DialogVocabulary& words, NpcDialogAnswer& answer) {
+  const ImGuiIO& io = ImGui::GetIO();
+  if (!io.KeyAlt || io.KeyCtrl || !ImGui::IsWindowHovered()) {
+    return;
+  }
+  const ImVec2 origin = ImGui::GetCursorScreenPos();
+  for (const DialogFragment& fragment : state.laid.fragments) {
+    const ImVec2 at(origin.x + fragment.left, origin.y + fragment.top);
+    if (!ImGui::IsMouseHoveringRect(at, ImVec2(at.x + fragment.width, at.y + fragment.height))) {
+      continue;
+    }
+    ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+    if (!ImGui::IsMouseClicked(ImGuiMouseButton_Left) || fragment.page_line < 0 ||
+        static_cast<std::size_t>(fragment.page_line) >= view.lines.size()) {
+      return;
+    }
+    answer.spoken_line.clear();
+    for (const DialogRun& run :
+         ParseDialogLine(view.lines[static_cast<std::size_t>(fragment.page_line)], words)) {
+      answer.spoken_line += run.text;
+    }
+    return;
+  }
+}
+
 }  // namespace
 
-bool DrawCopyableDialog(NpcDialogWindowState& state, const NpcDialogView& view,
-                        const DialogVocabulary& words, float content_height) {
+bool DrawStaffDialogBody(NpcDialogWindowState& state, const NpcDialogView& view,
+                         const DialogVocabulary& words, float content_height,
+                         NpcDialogAnswer* answer) {
   if (!view.staff) {
     return false;
   }
@@ -54,6 +83,7 @@ bool DrawCopyableDialog(NpcDialogWindowState& state, const NpcDialogView& view,
   const bool held =
       ImGui::GetIO().KeyCtrl && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
   if (!held && !state.plain_selecting) {
+    PickSpokenLine(state, view, words, *answer);
     return false;
   }
   ReadPlainText(state, view, words);

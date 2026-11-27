@@ -298,7 +298,7 @@ void DrawBody(NpcDialogWindowState& state, const NpcDialogView& view, const NpcD
   ImGui::BeginChild("texte", ImVec2(0.0F, height), ImGuiChildFlags_None);
   const float wrap = std::max(ImGui::GetContentRegionAvail().x, 1.0F);
   RelayOut(state, view, media, wrap);
-  if (!DrawCopyableDialog(state, view, media.words, state.laid.height)) {
+  if (!DrawStaffDialogBody(state, view, media.words, state.laid.height, answer)) {
     DrawFragments(state, media, ImGui::GetCursorScreenPos(), answer);
     // Réserve la hauteur du contenu : c'est elle qui donne son ascenseur au
     // défilement, puisque rien n'est posé par des widgets.

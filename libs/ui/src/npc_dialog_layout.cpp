@@ -34,10 +34,14 @@ class Placer {
 
   void Run(std::span<const std::string> lines) {
     std::vector<DialogRun> runs;
-    for (const std::string& line : lines) {
-      runs = ParseDialogLine(line, metrics_.words);
+    for (std::size_t page_line = 0; page_line < lines.size(); ++page_line) {
+      runs = ParseDialogLine(lines[page_line], metrics_.words);
+      const std::size_t first = into_->fragments.size();
       for (const DialogRun& run : runs) {
         Place(run);
+      }
+      for (std::size_t rank = first; rank < into_->fragments.size(); ++rank) {
+        into_->fragments[rank].page_line = static_cast<int>(page_line);
       }
       EndLine();
     }

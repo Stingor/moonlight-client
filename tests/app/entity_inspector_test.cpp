@@ -121,6 +121,18 @@ TEST_CASE("Inspecteur : la source VSCode devient le bouton, et lui seul",
   CHECK(probe.inspector.view().rows.size() == 2);
 }
 
+TEST_CASE("Inspecteur : l'adresse d'une ligne de dialogue porte la source et le texte",
+          "[app][entity_inspector]") {
+  CHECK(moonclient::SpokenLineUrl("vscode://file/G:/m/a.npc:12:1", "Bonjour, l'ami !") ==
+        "vscode://stingor.moonlight-language-support/mes"
+        "?source=vscode%3A%2F%2Ffile%2FG%3A%2Fm%2Fa.npc%3A12%3A1"
+        "&text=Bonjour%2C%20l%27ami%20%21");
+  // Borné sans couper un caractère : « é » tient sur deux octets.
+  const std::string long_line = std::string(moonclient::kSpokenLineMaxBytes - 1, 'a') + "é";
+  const std::string url = moonclient::SpokenLineUrl("vscode://file/x", long_line);
+  CHECK(url.ends_with("&text=" + std::string(moonclient::kSpokenLineMaxBytes - 1, 'a')));
+}
+
 TEST_CASE("Inspecteur : le refus et l'entité introuvable se disent", "[app][entity_inspector]") {
   Inspecting probe;
   EntityPropsReply reply;

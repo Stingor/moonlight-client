@@ -39,8 +39,9 @@ void Game::FollowNpcDialogLink(const ro::ui::NpcDialogAnswer& answer, std::uint3
   }
   // « OUVRIR LA SOURCE » DE LA BARRE DE TITRE : la fiche du PNJ qui parle,
   // demandée au serveur, ouvre son script à son arrivée.
-  if (answer.open_source && world_.npc_dialog().has_value()) {
-    pieces_.entity_inspector->AskSource(link_, world_.npc_dialog()->npc_id);
+  // ALT+CLIC SUR UNE LIGNE : la même demande, ouverte au `mes` qui l'a dite.
+  if ((answer.open_source || !answer.spoken_line.empty()) && world_.npc_dialog().has_value()) {
+    pieces_.entity_inspector->AskSource(link_, world_.npc_dialog()->npc_id, answer.spoken_line);
   }
   // ── LE VOCABULAIRE DU CLIENT ──────────────────────────────────────────────
   switch (answer.followed) {
