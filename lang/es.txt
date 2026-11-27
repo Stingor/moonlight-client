@@ -24820,8 +24820,8 @@ tr: Código de color
 fr: Le code de cette couleur. Copie-le, ou colle un autre code à sa place : 0xRRGGBB, #RRGGBB ou RRGGBB.
 tr: El código de este color. Cópialo, o pega otro código en su lugar: 0xRRGGBB, #RRGGBB o RRGGBB.
 
-fr: %%d dose(s), +%d %% par dose
-tr: %%d dosis, +%d %% por dosis
+fr: %%d dose(s), +%d %%%% par dose
+tr: %%d dosis, +%d %%%% por dosis
 
 fr: (aucune arme dans l'inventory)
 tr: (ningún arma en el inventario)

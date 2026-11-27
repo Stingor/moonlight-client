@@ -128,8 +128,11 @@ void DrawBlessing(GradeEnchantWindowState& state, const GradeEnchantView& view, 
   ImGui::PushID(kBlessingId);
   DrawCountedItem(state, view.blessing, view.blessing_owned,
                   view.blessing_per_step * state.blessing_steps, action);
+  // ⚠ CE TEXTE EST LU DEUX FOIS COMME UN FORMAT : par `Printed`, puis par le
+  // curseur. Le signe pour cent s'y écrit donc `%%%%` ; un `%` seul devant
+  // « par » ferait lire au curseur une conversion `% p`.
   const std::string format =
-      core::Printed(core::Tr("%%d dose(s), +%d %% par dose"), view.blessing_bonus_percent);
+      core::Printed(core::Tr("%%d dose(s), +%d %%%% par dose"), view.blessing_bonus_percent);
   ImGui::SetNextItemWidth(-FLT_MIN);
   if (view.waiting) {
     ImGui::BeginDisabled();
