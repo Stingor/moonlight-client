@@ -62,11 +62,6 @@ constexpr float kCardNameMarginPixels = 4.0F;
 constexpr float kCardNameMarginBothPixels = 8.0F;
 constexpr float kCardNameLeastScale = 0.55F;
 
-// ── LES COULEURS DE LA CARTE : celles de l'habillage (`SkinLook::card`…) ────
-constexpr ImVec4 kBlackText(0.0F, 0.0F, 0.0F, 1.0F);
-constexpr ImVec4 kBoughtColor(0.4F, 1.0F, 0.4F, 1.0F);
-constexpr ImVec4 kRefusedColor(1.0F, 0.4F, 0.4F, 1.0F);
-
 constexpr int kDollDirections = 8;
 
 // Le compte d'une ligne de panier, hors de laquelle le serveur refuse.
@@ -158,22 +153,22 @@ constexpr std::array<const char*, 3> kSortLabels = {core::TrText("Nom"), core::T
 void DrawHeader(CashShopWindowState& state, const CashShopView& view, const SkinArt& art) {
   const int currency_bytes = static_cast<int>(view.currency.size());
   const int event_bytes = static_cast<int>(view.event_points_label.size());
-  ImGui::TextColored(kBlackText, "%.*s: %u", currency_bytes, view.currency.data(),
+  ImGui::TextColored(TradeInk(kTradeBlackText), "%.*s: %u", currency_bytes, view.currency.data(),
                      view.vote_points);
   ImGui::SameLine();
-  ImGui::TextColored(kBlackText, " | %.*s: %u", event_bytes, view.event_points_label.data(),
-                     view.event_points);
+  ImGui::TextColored(TradeInk(kTradeBlackText), " | %.*s: %u", event_bytes,
+                     view.event_points_label.data(), view.event_points);
   ImGui::SameLine();
   // L'identifiant ne dépend pas du libellé, qui peut manquer.
   const std::string use_label = std::string(view.use_event_points_label) + "###cs_use_event";
   static_cast<void>(SkinCheckBox(use_label.c_str(), &state.use_event_points, art));
   if (view.purchase == CashShopPurchaseNote::kBought) {
     ImGui::SameLine();
-    ImGui::TextColored(kBoughtColor, " | %s", core::Tr("Achat OK"));
+    ImGui::TextColored(TradeInk(kTradeDoneText), " | %s", core::Tr("Achat OK"));
   } else if (view.purchase == CashShopPurchaseNote::kRefused) {
     ImGui::SameLine();
-    ImGui::TextColored(kRefusedColor, " | %.*s", static_cast<int>(view.refusal.size()),
-                       view.refusal.data());
+    ImGui::TextColored(TradeInk(kTradeRefusedText), " | %.*s",
+                       static_cast<int>(view.refusal.size()), view.refusal.data());
   }
   ImGui::Separator();
 }
@@ -604,7 +599,7 @@ void DrawCart(CashShopWindowState& state, const CashShopView& view, const SkinAr
     }
     ImGui::SameLine();
     ImGui::AlignTextToFramePadding();
-    ImGui::TextColored(kBlackText, core::Tr("%lld pts"),
+    ImGui::TextColored(TradeInk(kTradeBlackText), core::Tr("%lld pts"),
                        static_cast<long long>(line.price) * line.amount);
     ImGui::SameLine();
     const float right = ImGui::GetContentRegionMax().x - step;

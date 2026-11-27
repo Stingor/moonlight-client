@@ -431,6 +431,9 @@ bool SkinSmallToggleButton(const char* label, bool active, const SkinArt& art, I
   return PaintedButton(label, art, kSmallLook, size, active);
 }
 
+// L'épaisseur du cadre de l'art des cases à cocher, en pixels de l'image.
+constexpr float kCheckBoxFramePixels = 1.0F;
+
 bool SkinCheckBox(const char* label, bool* ticked, const SkinArt& art) {
   const SkinImage& empty = art.Get(render::SkinPiece::kCheckBoxEmpty);
   const SkinImage& full = art.Get(render::SkinPiece::kCheckBoxTicked);
@@ -466,6 +469,16 @@ bool SkinCheckBox(const char* label, bool* ticked, const SkinArt& art) {
   into->AddImage(*ticked ? full.id : empty.id, ImVec2(at.x, box_top),
                  ImVec2(at.x + box.x, box_top + box.y), ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
                  PaintedTint(art.look().check_tint, disabled));
+  // 🔴 SOUS UNE TEINTE, LE CREUX D'UNE CASE VIDE PREND LA COULEUR DES CHAMPS.
+  // L'art de la case vide est un carré blanc dans son cadre : une teinte grise
+  // de thème sombre en fait un carré plein, qui se lit « cochée ». Sans teinte,
+  // l'art du jeu reste tel quel.
+  if (!*ticked && art.look().check_tint != IM_COL32_WHITE) {
+    const float frame = kCheckBoxFramePixels * scale;
+    into->AddRectFilled(ImVec2(at.x + frame, box_top + frame),
+                        ImVec2(at.x + box.x - frame, box_top + box.y - frame),
+                        PaintedTint(art.look().input, disabled));
+  }
   if (text.x > 0.0F) {
     into->AddText(ImVec2(at.x + box.x + gap, RowTextTop(at.y, row, text.y)),
                   ImGui::GetColorU32(disabled ? ImGuiCol_TextDisabled : ImGuiCol_Text), label,
