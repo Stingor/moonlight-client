@@ -66522,8 +66522,8 @@ Body:
     Drops:
       - {Item: Black_Mask, Rate: 3000}
       - {Item: Silver_Bracelet, Rate: 3000}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 800}
   - Id: 3511
     AegisName: POPE_MD_E_BELIEVER_1
@@ -66559,8 +66559,8 @@ Body:
       - {Item: White_Mask, Rate: 3000}
       - {Item: Bloody_Page, Rate: 1000}
       - {Item: Ice_Heart, Rate: 2000}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
   - Id: 3512
     AegisName: POPE_MD_E_BELIEVER_2
@@ -66596,8 +66596,8 @@ Body:
       - {Item: Petite_DiablOfs_Wing, Rate: 1000}
       - {Item: White_Mask, Rate: 2000}
       - {Item: Clattering_Skull, Rate: 2000}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
   - Id: 3513
     AegisName: POPE_MD_E_DOG
@@ -66634,8 +66634,8 @@ Body:
       - {Item: Sharpened_Cuspid, Rate: 2000}
       - {Item: Hot_Hair, Rate: 1000}
       - {Item: Skel_Bone, Rate: 800}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
   - Id: 3514
     AegisName: POPE_MD_E_BISHOP
@@ -66672,9 +66672,9 @@ Body:
       - {Item: Dream_Piece, Rate: 10000}
       - {Item: Bishop_Necklace, Rate: 100}
       - {Item: Ice_Heart, Rate: 1000}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
-      - {Item: Center_Potion_B, Rate: 100}
+      - {Item: Center_Potion, Rate: 100}
   - Id: 3515
     AegisName: POPE_MD_E_ICICLE
     Name: Frozen Heart
@@ -66735,9 +66735,9 @@ Body:
       - {Item: Dandelion_Ring, Rate: 500}
       - {Item: Frozen_Rose, Rate: 50}
       - {Item: Ice_Heart, Rate: 1000}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
-      - {Item: Center_Potion_B, Rate: 100}
+      - {Item: Center_Potion, Rate: 100}
       - {Item: Elemental_Water, Rate: 100, StealProtected: true}
   - Id: 3517
     AegisName: POPE_MD_E_TITAN
@@ -66800,8 +66800,8 @@ Body:
     Drops:
       - {Item: Black_Mask, Rate: 3000}
       - {Item: Silver_Bracelet, Rate: 3000}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
   - Id: 3519
     AegisName: POPE_MD_H_BELIEVER_1
@@ -66837,8 +66837,8 @@ Body:
       - {Item: White_Mask, Rate: 3000}
       - {Item: Bloody_Page, Rate: 1000}
       - {Item: Ice_Heart, Rate: 2000}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
   - Id: 3520
     AegisName: POPE_MD_H_BELIEVER_2
@@ -66874,8 +66874,8 @@ Body:
       - {Item: Petite_DiablOfs_Wing, Rate: 1000}
       - {Item: White_Mask, Rate: 2000}
       - {Item: Clattering_Skull, Rate: 2000}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
   - Id: 3521
     AegisName: POPE_MD_H_DOG
@@ -66912,8 +66912,8 @@ Body:
       - {Item: Sharpened_Cuspid, Rate: 2000}
       - {Item: Hot_Hair, Rate: 1000}
       - {Item: Skel_Bone, Rate: 800}
-      - {Item: Center_Potion_B, Rate: 100}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: Center_Potion, Rate: 100}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
   - Id: 3522
     AegisName: POPE_MD_H_BISHOP
@@ -66950,9 +66950,9 @@ Body:
       - {Item: Dream_Piece, Rate: 10000}
       - {Item: Bishop_Necklace, Rate: 100}
       - {Item: Ice_Heart, Rate: 1000}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
-      - {Item: Center_Potion_B, Rate: 100}
+      - {Item: Center_Potion, Rate: 100}
   - Id: 3523
     AegisName: POPE_MD_H_ICICLE
     Name: Frozen Heart
@@ -67011,9 +67011,9 @@ Body:
       - {Item: Dandelion_Ring, Rate: 100}
       - {Item: Frozen_Rose, Rate: 50}
       - {Item: Ice_Heart, Rate: 1000}
-      - {Item: White_Potion_B, Rate: 500}
+      - {Item: White_Potion, Rate: 500}
       - {Item: White_Potion, Rate: 1000}
-      - {Item: Center_Potion_B, Rate: 100}
+      - {Item: Center_Potion, Rate: 100}
       - {Item: Elemental_Water, Rate: 100, StealProtected: true}
   - Id: 3525
     AegisName: POPE_MD_H_TITAN
