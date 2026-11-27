@@ -81,9 +81,17 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
       settings_->options().pages().pick_precision->floor_shift());
 
   // L'APERÇU DE LA MINIMAP, peint avant que l'image ne lie sa cible : la passe
-  // emprunte les renderers de la carte, et ne se refait qu'au changement.
+  // emprunte les renderers de la carte, et ne se refait qu'au changement. La
+  // minimap en cases de GreyWorld passe devant, et l'aperçu ne se peint alors
+  // pas.
+  const ro::render::GreyWorldLook& minimap_grey_world =
+      settings_->options().pages().grey_world->look();
   if (const ro::ui::MinimapLayout& minimap = shell_.layouts().minimap();
-      minimap.shown && minimap.settings.rendered_map) {
+      minimap.shown && ro::render::GreyWorldPaintsMinimap(minimap_grey_world) &&
+      stage_->gat.has_value()) {
+    grey_world_minimap_.Refresh(stage_->name, stage_->scene.gnd, *stage_->gat,
+                                stage_->blocked_cells, minimap_grey_world);
+  } else if (minimap.shown && minimap.settings.rendered_map) {
     const ro::sim::WalkMap* walk = PlannedMapOf(*stage_);
     minimap_preview_.Refresh(stage_->name,
                              {.terrain_uploads = terrain_.uploads(),

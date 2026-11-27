@@ -38,6 +38,9 @@ namespace ro::render {
 //   4. APLATIR — le relief ramené à une seule altitude, au chargement de la
 //      carte.
 //
+// Et la MINIMAP EN CASES, qui montre la carte entière aux couleurs du
+// quadrillage au lieu de son image.
+//
 // ⚠ PAS LE BROUILLARD : il a déjà sa bascule, et une seconde case pour un même
 // état n'aurait rien qui les tienne d'accord.
 
@@ -107,6 +110,9 @@ struct GreyWorldLook {
   // flotte ou s'enfonce. Aplatir en gardant le décor est un état CASSÉ, qu'on
   // ne rend pas atteignable. Voir `GreyWorldHidesModels`.
   bool flatten = false;
+  // LA MINIMAP EN CASES : la carte entière, une case par cellule, aux couleurs
+  // du quadrillage posées sur celle du sol. Voir `ComposeGreyWorldMinimap`.
+  bool minimap_cells = false;
   // Demi-côté, en cellules, du carré dessiné autour du joueur.
   std::int32_t radius_cells = 24;
   // Le carreau plein et son joint : le vrai greyworld.
@@ -134,6 +140,7 @@ struct GreyWorldLook {
 [[nodiscard]] bool GreyWorldShowsGrid(const GreyWorldLook& look) noexcept;
 [[nodiscard]] bool GreyWorldPaintsGround(const GreyWorldLook& look) noexcept;
 [[nodiscard]] bool GreyWorldFlattens(const GreyWorldLook& look) noexcept;
+[[nodiscard]] bool GreyWorldPaintsMinimap(const GreyWorldLook& look) noexcept;
 
 // La couleur du sol uni, en trois canaux 0..1 — ce que `TerrainStages` attend.
 // ⚠ L'ALPHA NE PEINT PAS : la passe du terrain est opaque.
@@ -179,6 +186,36 @@ void ComposeGreyWorldCells(const formats::GndMap& gnd, const formats::GatMap& ga
                            std::span<const mapedit::BlockedCell> blocked_cells,
                            std::int32_t center_x, std::int32_t center_y, const GreyWorldLook& look,
                            std::vector<GroundQuad>& quads);
+
+// ── LA MINIMAP EN CASES ─────────────────────────────────────────────────────
+//
+// Le plus grand côté de l'image, en pixels : celui de l'aperçu rendu, que la
+// minimap montre de la même façon.
+inline constexpr std::int32_t kGreyWorldMinimapLongestSidePx = 1024;
+
+// Le côté d'une case, en pixels, pour une grille de `cells_width` ×
+// `cells_height` : le plus grand qui tienne sous `kGreyWorldMinimapLongestSidePx`,
+// un au moins. ⚠ PLUSIEURS PIXELS PAR CASE : la minimap échantillonne son
+// image en linéaire, et une case d'un seul pixel s'y fondrait dans ses voisines.
+[[nodiscard]] std::int32_t GreyWorldMinimapCellPx(std::int32_t cells_width,
+                                                  std::int32_t cells_height) noexcept;
+
+// LA CARTE ENTIÈRE EN CASES, pour la minimap : chaque cellule prend la couleur
+// de sa famille, POSÉE SUR CELLE DU SOL selon son alpha — la minimap montre
+// ainsi le terrain tel que le quadrillage le peint sur le sol uni. Le résultat
+// est opaque, sauf au-dessus du vide (`GroundHasSurface`), qui reste
+// transparent.
+//
+// 🔴 L'IMAGE COUVRE EXACTEMENT LA GRILLE, le nord en haut : la première rangée
+// de pixels est la cellule de plus grand Y, comme sur le bitmap de la minimap
+// et l'aperçu rendu. Ni la portée ni « Cases dessinées » ne s'y appliquent :
+// la minimap montre toute la carte.
+//
+// Les familles sont celles du quadrillage : la grille lue, et ce que le
+// document y bloque. Vide pour une grille vide.
+[[nodiscard]] formats::Image ComposeGreyWorldMinimap(
+    const formats::GndMap& gnd, const formats::GatMap& gat,
+    std::span<const mapedit::BlockedCell> blocked_cells, const GreyWorldLook& look);
 
 // ── APLATIR ─────────────────────────────────────────────────────────────────
 //

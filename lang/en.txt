@@ -17761,6 +17761,12 @@ tr: Flatten the terrain
 fr: Met toute la carte à une seule altitude — la moyenne de son relief — comme le fait un GRF greyworld, sols et personnages ensemble.\nLes décors ne sont alors plus chargés du tout : ils garderaient leur hauteur d'origine et flotteraient au-dessus du sol. Les effets de la carte, eux, suivent le sol.\nTout cela est figé au chargement de la carte : cocher ou décocher la recharge sur place, sans rien demander au serveur. Le jeu marque un temps d'arrêt, tu ne bouges pas.\nLe niveau de l'eau n'est pas touché : sur une carte qui en a, le sol peut passer dessous.
 tr: Puts the whole map at a single altitude - the average of its relief - the way a greyworld GRF does, ground and characters together.\nDecor is then not loaded at all: it would keep its original height and float above the ground. The map's effects, for their part, follow the ground.\nAll of this is settled when the map loads: ticking or unticking reloads it on the spot, without asking the server anything. The game pauses for a moment, you do not move.\nThe water level is untouched: on a map that has water, the ground may end up below it.
 
+fr: Minimap en cellules
+tr: Minimap as cells
+
+fr: La minimap montre toute la carte case par case, aux couleurs du quadrillage posées sur la couleur du sol, à la place de son image.\nLa portée et « Cases dessinées » ne s'y appliquent pas : on y voit chaque mur de la carte.
+tr: The minimap shows the whole map cell by cell, in the grid colours laid over the ground colour, instead of its picture.\nRange and "Cells drawn" do not apply to it: every wall of the map shows.
+
 fr: '%lld' d'expérience de base obtenus.
 tr: '%lld' Base Experience acquired.
 

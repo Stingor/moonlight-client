@@ -18,6 +18,7 @@
 
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
+#include "ro/render/grey_world.h"
 #include "ro/sim/movement.h"
 #include "ro/sim/navi_search.h"
 
@@ -32,6 +33,7 @@
 #include "game/ui_window_rounds.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "options/battleground_options.h"
+#include "options/grey_world_options.h"
 #include "quest/quest_npc_node.h"
 #include "world/battlefield_view.h"
 #include "world/map_stage.h"
@@ -358,7 +360,12 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
     sources.battle_mates_shown =
         settings_->options().pages().battleground->settings().minimap_mates;
     sources.battle_mate_color = BattleSideColor(world_.battlefield().own_side());
-    if (minimap_layout.settings.rendered_map) {
+    // LA MINIMAP EN CASES DE GREYWORLD D'ABORD, puis l'aperçu rendu : voir
+    // `GreyWorldMinimap`.
+    if (ro::render::GreyWorldPaintsMinimap(settings_->options().pages().grey_world->look()) &&
+        stage_.has_value() && stage_->gat.has_value()) {
+      sources.rendered_map = grey_world_minimap_.image();
+    } else if (minimap_layout.settings.rendered_map) {
       sources.rendered_map = minimap_preview_.image();
     }
     sources.image_at = image_at;

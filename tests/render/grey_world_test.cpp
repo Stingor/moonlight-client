@@ -29,6 +29,7 @@ using ro::mapedit::MapEdit;
 using ro::render::CellFamily;
 using ro::render::CellFamilyOf;
 using ro::render::ComposeGreyWorldCells;
+using ro::render::ComposeGreyWorldMinimap;
 using ro::render::ComposeGreyWorldTile;
 using ro::render::FlatReliefLevel;
 using ro::render::GreyWorldCellFill;
@@ -41,7 +42,9 @@ using ro::render::GreyWorldHidesModels;
 using ro::render::GreyWorldHidesWater;
 using ro::render::GreyWorldIsPainted;
 using ro::render::GreyWorldLook;
+using ro::render::GreyWorldMinimapCellPx;
 using ro::render::GreyWorldPaintsGround;
+using ro::render::GreyWorldPaintsMinimap;
 using ro::render::GreyWorldShowsGrid;
 using ro::render::GreyWorldTexturePath;
 using ro::render::GroundHasSurface;
@@ -545,4 +548,103 @@ TEST_CASE("GreyWorld : marchable éteint, les cases du document restent des obst
   CHECK(quads.size() == 4);
   CHECK(Paints(gnd, quads, kAddedWallX, kAddedWallY));
   CHECK(Paints(gnd, quads, kAddedFenceX, kAddedFenceY));
+}
+
+namespace {
+
+// Huit cases sous le plafond de 1 024 pixels : 128 pixels chacune.
+constexpr std::int32_t kEightCellsPx = 128;
+constexpr std::size_t kRgba = 4;
+
+// Le pixel au milieu de la cellule (x, y) de la minimap en cases.
+[[nodiscard]] std::array<std::uint8_t, 4> MinimapPixel(const ro::formats::Image& image,
+                                                       std::int32_t cells_height,
+                                                       std::int32_t cell_x, std::int32_t cell_y) {
+  const std::int32_t cell_px = image.height / cells_height;
+  const std::int32_t row = (cells_height - 1 - cell_y) * cell_px + cell_px / 2;
+  const std::int32_t column = cell_x * cell_px + cell_px / 2;
+  const auto at = (static_cast<std::size_t>(row) * static_cast<std::size_t>(image.width) +
+                   static_cast<std::size_t>(column)) *
+                  kRgba;
+  return {image.pixels[at], image.pixels[at + 1], image.pixels[at + 2], image.pixels[at + 3]};
+}
+
+}  // namespace
+
+TEST_CASE("GreyWorld : la minimap en cases suit l'interrupteur et son levier",
+          "[render][greyworld]") {
+  GreyWorldLook look;
+  look.minimap_cells = true;
+  CHECK_FALSE(GreyWorldPaintsMinimap(look));
+  look.enabled = true;
+  CHECK(GreyWorldPaintsMinimap(look));
+  look.minimap_cells = false;
+  CHECK_FALSE(GreyWorldPaintsMinimap(look));
+}
+
+TEST_CASE("GreyWorld : une case de minimap tient plusieurs pixels, sous le plafond",
+          "[render][greyworld]") {
+  CHECK(GreyWorldMinimapCellPx(kCellsPerSide, kCellsPerSide) == kEightCellsPx);
+  CHECK(GreyWorldMinimapCellPx(400, 300) == 2);
+  // Une carte plus grande que le plafond garde un pixel par case.
+  CHECK(GreyWorldMinimapCellPx(2000, 10) == 1);
+  CHECK(GreyWorldMinimapCellPx(0, 0) == 1);
+}
+
+TEST_CASE("GreyWorld : la minimap en cases couvre la grille, le nord en haut",
+          "[render][greyworld]") {
+  const GndMap gnd = FourByFourGnd();
+  const GatMap gat = FlatGat();
+  GreyWorldLook look = EnabledLook();
+  // Des couleurs opaques se lisent telles quelles ; une marche transparente
+  // laisse le sol.
+  look.walk_color = 0x00FFFFFFU;
+  look.wall_color = 0xFF0000FFU;
+  look.snipe_color = 0xFF00FF00U;
+  look.ground_color = 0xFF404040U;
+  const ro::formats::Image image = ComposeGreyWorldMinimap(gnd, gat, {}, look);
+  REQUIRE(image.width == kCellsPerSide * kEightCellsPx);
+  REQUIRE(image.height == kCellsPerSide * kEightCellsPx);
+
+  using Pixel = std::array<std::uint8_t, 4>;
+  const Pixel ground{0x40, 0x40, 0x40, 0xFF};
+  CHECK(MinimapPixel(image, kCellsPerSide, 2, 2) == Pixel{0xFF, 0x00, 0x00, 0xFF});
+  CHECK(MinimapPixel(image, kCellsPerSide, 5, 2) == Pixel{0x00, 0xFF, 0x00, 0xFF});
+  CHECK(MinimapPixel(image, kCellsPerSide, 0, 0) == ground);
+  // LE REPÈRE : la rangée miroir du mur est marchable. Une image posée le sud
+  // en haut y mettrait le mur.
+  CHECK(MinimapPixel(image, kCellsPerSide, 2, kCellsPerSide - 1 - 2) == ground);
+  // Le vide reste transparent.
+  CHECK(MinimapPixel(image, kCellsPerSide, 6, 6)[3] == 0);
+}
+
+TEST_CASE("GreyWorld : la minimap en cases pose la couleur sur le sol selon son alpha",
+          "[render][greyworld]") {
+  const GndMap gnd = FourByFourGnd();
+  const GatMap gat = FlatGat();
+  GreyWorldLook look = EnabledLook();
+  // Un blanc à moitié transparent sur du noir : un gris moyen, opaque.
+  look.walk_color = 0x80FFFFFFU;
+  look.ground_color = 0xFF000000U;
+  const ro::formats::Image image = ComposeGreyWorldMinimap(gnd, gat, {}, look);
+  const std::array<std::uint8_t, 4> walk = MinimapPixel(image, kCellsPerSide, 0, 0);
+  CHECK(walk[0] == 0x80);
+  CHECK(walk[1] == 0x80);
+  CHECK(walk[2] == 0x80);
+  CHECK(walk[3] == 0xFF);
+}
+
+TEST_CASE("GreyWorld : la minimap en cases peint ce que le document bloque",
+          "[render][greyworld]") {
+  const GndMap gnd = FourByFourGnd();
+  const GatMap gat = FlatGat();
+  const MapEdit document = BlockingDocument();
+  GreyWorldLook look = EnabledLook();
+  look.wall_color = 0xFF0000FFU;
+  const ro::formats::Image blocked =
+      ComposeGreyWorldMinimap(gnd, gat, document.blocked_cells(), look);
+  const ro::formats::Image file = ComposeGreyWorldMinimap(gnd, gat, {}, look);
+  const std::array<std::uint8_t, 4> wall{0xFF, 0x00, 0x00, 0xFF};
+  CHECK(MinimapPixel(blocked, kCellsPerSide, kAddedWallX, kAddedWallY) == wall);
+  CHECK(MinimapPixel(file, kCellsPerSide, kAddedWallX, kAddedWallY) != wall);
 }

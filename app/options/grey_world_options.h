@@ -12,7 +12,7 @@ namespace moonclient {
 
 // ── GREYWORLD, DANS « GAMEPLAY » ────────────────────────────────────────────
 //
-// Un bloc repliable qui range quatre leviers, chacun sous son intertitre.
+// Un bloc repliable qui range ses leviers, chacun sous son intertitre.
 // Ce n'est pas de l'habillage — c'est ce que le joueur VOIT du terrain sur
 // lequel il se bat.
 //
@@ -38,6 +38,7 @@ enum class GreyWorldRow : int {
   kGroundColor,
   kStaffGround,
   kFlatten,
+  kMinimap,
   kCount,
 };
 

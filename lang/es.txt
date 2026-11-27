@@ -17761,6 +17761,12 @@ tr: Aplanar el relieve
 fr: Met toute la carte à une seule altitude — la moyenne de son relief — comme le fait un GRF greyworld, sols et personnages ensemble.\nLes décors ne sont alors plus chargés du tout : ils garderaient leur hauteur d'origine et flotteraient au-dessus du sol. Les effets de la carte, eux, suivent le sol.\nTout cela est figé au chargement de la carte : cocher ou décocher la recharge sur place, sans rien demander au serveur. Le jeu marque un temps d'arrêt, tu ne bouges pas.\nLe niveau de l'eau n'est pas touché : sur une carte qui en a, le sol peut passer dessous.
 tr: Pone todo el mapa a una sola altitud - la media de su relieve - como hace un GRF greyworld, suelo y personajes a la vez.\nLos decorados dejan entonces de cargarse por completo: conservarían su altura original y flotarían sobre el suelo. Los efectos del mapa, en cambio, siguen al suelo.\nTodo esto queda fijado al cargar el mapa: marcar o desmarcar lo recarga en el acto, sin pedir nada al servidor. El juego se detiene un instante, no te mueves.\nEl nivel del agua no se toca: en un mapa que la tenga, el suelo puede quedar por debajo.
 
+fr: Minimap en cellules
+tr: Minimapa en celdas
+
+fr: La minimap montre toute la carte case par case, aux couleurs du quadrillage posées sur la couleur du sol, à la place de son image.\nLa portée et « Cases dessinées » ne s'y appliquent pas : on y voit chaque mur de la carte.
+tr: El minimapa muestra todo el mapa celda a celda, con los colores de la cuadrícula sobre el color del suelo, en lugar de su imagen.\nEl alcance y «Celdas dibujadas» no se aplican: se ve cada muro del mapa.
+
 fr: '%lld' d'expérience de base obtenus.
 tr: '%lld' de experiencia base obtenidos.
 

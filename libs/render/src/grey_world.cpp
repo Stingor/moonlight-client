@@ -95,6 +95,10 @@ bool GreyWorldPaintsGround(const GreyWorldLook& look) noexcept {
 
 bool GreyWorldFlattens(const GreyWorldLook& look) noexcept { return look.enabled && look.flatten; }
 
+bool GreyWorldPaintsMinimap(const GreyWorldLook& look) noexcept {
+  return look.enabled && look.minimap_cells;
+}
+
 std::array<float, 3> GreyWorldGroundColor(const GreyWorldLook& look) noexcept {
   const std::array<std::uint8_t, 4> bytes = SkillAreaColorBytes(look.ground_color);
   return {static_cast<float>(bytes[0]) / kChannelFull, static_cast<float>(bytes[1]) / kChannelFull,
@@ -196,6 +200,77 @@ void ComposeGreyWorldCells(const formats::GndMap& gnd, const formats::GatMap& ga
       }
     }
   }
+}
+
+std::int32_t GreyWorldMinimapCellPx(std::int32_t cells_width, std::int32_t cells_height) noexcept {
+  const std::int32_t longest = std::max(cells_width, cells_height);
+  if (longest <= 0) {
+    return 1;
+  }
+  return std::max(kGreyWorldMinimapLongestSidePx / longest, 1);
+}
+
+formats::Image ComposeGreyWorldMinimap(const formats::GndMap& gnd, const formats::GatMap& gat,
+                                       std::span<const mapedit::BlockedCell> blocked_cells,
+                                       const GreyWorldLook& look) {
+  formats::Image image;
+  if (gat.width() <= 0 || gat.height() <= 0) {
+    return image;
+  }
+  const WalkGrid grid{gat, blocked_cells};
+  const std::array<std::uint8_t, 4> ground = SkillAreaColorBytes(look.ground_color);
+  const auto over_ground = [&ground](std::uint32_t packed) {
+    const std::array<std::uint8_t, 4> color = SkillAreaColorBytes(packed);
+    const float alpha = static_cast<float>(color[kAlphaByte]) / kChannelFull;
+    std::array<std::uint8_t, 4> mixed{};
+    for (std::size_t channel = 0; channel < kAlphaByte; ++channel) {
+      mixed[channel] = static_cast<std::uint8_t>(
+          std::lround(static_cast<float>(color[channel]) * alpha +
+                      static_cast<float>(ground[channel]) * (1.0F - alpha)));
+    }
+    mixed[kAlphaByte] = kOpaque;
+    return mixed;
+  };
+  const std::array<std::uint8_t, 4> walk = over_ground(look.walk_color);
+  const std::array<std::uint8_t, 4> wall = over_ground(look.wall_color);
+  const std::array<std::uint8_t, 4> snipe = over_ground(look.snipe_color);
+  // Comme le quadrillage : un sol sans aucune face du dessus est un fichier mal
+  // lu, et l'on peint alors tout plutôt que rien.
+  const bool ground_known = std::ranges::any_of(
+      gnd.cubes(), [](const formats::GndCube& cube) { return cube.tile_up >= 0; });
+
+  const std::int32_t cell_px = GreyWorldMinimapCellPx(gat.width(), gat.height());
+  image.width = gat.width() * cell_px;
+  image.height = gat.height() * cell_px;
+  image.pixels.assign(static_cast<std::size_t>(image.width) *
+                          static_cast<std::size_t>(image.height) * kPixelChannels,
+                      0);
+  for (std::int32_t y = 0; y < gat.height(); ++y) {
+    // Le nord en haut : la cellule de plus grand Y sur la première rangée.
+    const std::int32_t first_row = (gat.height() - 1 - y) * cell_px;
+    for (std::int32_t x = 0; x < gat.width(); ++x) {
+      if (ground_known && !GroundHasSurface(gnd, x, y)) {
+        continue;
+      }
+      const CellFamily family = FamilyIn(grid, x, y);
+      const std::array<std::uint8_t, 4>& color = family == CellFamily::kWall        ? wall
+                                                 : family == CellFamily::kSnipeable ? snipe
+                                                                                    : walk;
+      for (std::int32_t row = first_row; row < first_row + cell_px; ++row) {
+        const std::size_t row_start =
+            (static_cast<std::size_t>(row) * static_cast<std::size_t>(image.width) +
+             static_cast<std::size_t>(x * cell_px)) *
+            kPixelChannels;
+        for (std::int32_t column = 0; column < cell_px; ++column) {
+          std::ranges::copy(
+              color, image.pixels.begin() +
+                         static_cast<std::ptrdiff_t>(row_start + static_cast<std::size_t>(column) *
+                                                                     kPixelChannels));
+        }
+      }
+    }
+  }
+  return image;
 }
 
 std::optional<float> FlatReliefLevel(const formats::GndMap& gnd) {

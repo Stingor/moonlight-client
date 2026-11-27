@@ -76,6 +76,8 @@ class GameRendering {
   // LA CARTE VUE DU ZÉNITH que montre la minimap, peinte avec les renderers
   // ci-dessus.
   MinimapPreview minimap_preview_;
+  // La même carte en cases, quand GreyWorld la demande : elle passe devant.
+  GreyWorldMinimap grey_world_minimap_;
 };
 
 }  // namespace moonclient

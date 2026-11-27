@@ -29,6 +29,7 @@ constexpr const char* kGroundColorKey = "greyworld_neck_ground";
 constexpr const char* kWalkColorKey = "greyworld_neck_walk";
 constexpr const char* kWallColorKey = "greyworld_neck_block";
 constexpr const char* kSnipeColorKey = "greyworld_neck_snipe";
+constexpr const char* kMinimapKey = "greyworld_minimap";
 
 [[nodiscard]] int IdOf(GreyWorldRow row) { return kGreyWorldRowBase + static_cast<int>(row); }
 
@@ -52,6 +53,7 @@ void GreyWorldOptions::Declare(SettingsFile& into) {
   into.Declare(kWalkColorKey, &look_.walk_color);
   into.Declare(kWallColorKey, &look_.wall_color);
   into.Declare(kSnipeColorKey, &look_.snipe_color);
+  into.Declare(kMinimapKey, &look_.minimap_cells);
 }
 
 void GreyWorldOptions::ComposeInto(std::vector<OptionRowView>& rows) {
@@ -224,7 +226,9 @@ void GreyWorldOptions::ComposeInto(std::vector<OptionRowView>& rows) {
                                .kind = OptionKind::kColor,
                                .color = look_.ground_color,
                                .indented = true,
-                               .disabled = off || !look_.flat_ground});
+                               // ⚠ LA MINIMAP EN CASES LA LIT AUSSI : c'est le
+                               // fond sur lequel elle pose ses couleurs.
+                               .disabled = off || (!look_.flat_ground && !look_.minimap_cells)});
   if (look_.flat_ground && staff_ground_wins_) {
     rows.push_back(OptionRowView{
         .id = IdOf(GreyWorldRow::kStaffGround),
@@ -246,6 +250,17 @@ void GreyWorldOptions::ComposeInto(std::vector<OptionRowView>& rows) {
       .kind = OptionKind::kToggle,
       .on = look_.flatten,
       .disabled = off});
+
+  rows.push_back(OptionRowView{
+      .id = IdOf(GreyWorldRow::kMinimap),
+      .label = Tr("Minimap en cellules"),
+      .help = Tr("La minimap montre toute la carte case par case, aux couleurs du quadrillage "
+                 "posées sur la couleur du sol, à la place de son image.\nLa portée et « Cases "
+                 "dessinées » ne s'y appliquent pas : on y voit chaque mur de la carte."),
+      .kind = OptionKind::kToggle,
+      .on = look_.minimap_cells,
+      .disabled = off});
+  rows.back().heading = Tr("Minimap");
 }
 
 bool GreyWorldOptions::Change(const ro::ui::OptionsWindowAction& asked) {
@@ -302,6 +317,9 @@ bool GreyWorldOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GreyWorldRow::kFlatten:
       look_.flatten = asked.on;
+      break;
+    case GreyWorldRow::kMinimap:
+      look_.minimap_cells = asked.on;
       break;
     case GreyWorldRow::kIntro:
     case GreyWorldRow::kStaffGround:
