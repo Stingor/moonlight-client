@@ -8,6 +8,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/chat_line.h"
+
 #include "chat/chat_history_file.h"
 #include "support/temp_directory.h"
 
@@ -80,7 +82,7 @@ TEST_CASE("Historique : une ligne sans type valable est ignorée", "[app][histor
   // ⚠ IGNORÉE, PAS RATTACHÉE D'OFFICE À UN TYPE PAR DÉFAUT : elle ne sait plus
   // dans quel onglet aller, et la poser partout serait pire que de ne pas la
   // poser. Une ligne aux anciennes clés n'a pas de type ; un numéro hors des
-  // vingt-huit cases n'en désigne aucun.
+  // cases (`kChatTypeCount`) n'en désigne aucun.
   const ro::test_support::TempDirectory folder;
   folder.WriteText(std::filesystem::path("savedata") / "chat_history.yml",
                    "recipients: [Bob]\n"
@@ -88,12 +90,14 @@ TEST_CASE("Historique : une ligne sans type valable est ignorée", "[app][histor
                    "  - genre: parole\n"
                    "    time: \"21:00:00\"\n"
                    "    text: ancienne\n"
-                   "  - type: 28\n"
-                   "    time: \"21:00:01\"\n"
-                   "    text: hors bornes\n"
-                   "  - type: 4\n"
-                   "    time: \"21:00:02\"\n"
-                   "    text: gardee\n");
+                   "  - type: " +
+                       std::to_string(ro::sim::kChatTypeCount) +
+                       "\n"
+                       "    time: \"21:00:01\"\n"
+                       "    text: hors bornes\n"
+                       "  - type: 4\n"
+                       "    time: \"21:00:02\"\n"
+                       "    text: gardee\n");
 
   const PastChat read = LoadChatHistory(folder.path());
   REQUIRE(read.lines.size() == 1);
