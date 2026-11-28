@@ -38,6 +38,8 @@ struct AttendanceDayView {
   int day = 0;
   AttendanceDayLook look = AttendanceDayLook::kAhead;
   bool milestone = false;
+  // Les points d'event que le jour crédite au compte ; zéro sans.
+  int event_points = 0;
   std::span<const AttendanceRewardView> rewards;
 };
 

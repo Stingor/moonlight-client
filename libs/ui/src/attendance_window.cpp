@@ -46,6 +46,7 @@ constexpr ImU32 kCellFillClaimed = IM_COL32(30, 55, 38, 235);
 constexpr ImU32 kCellFillOut = IM_COL32(28, 28, 30, 200);
 constexpr ImU32 kBorderPlain = IM_COL32(90, 92, 105, 255);
 constexpr ImU32 kBorderMilestone = IM_COL32(222, 178, 70, 255);
+constexpr ImU32 kEventInk = IM_COL32(240, 200, 90, 255);
 constexpr ImU32 kTodayRgb = IM_COL32(120, 200, 255, 0);
 constexpr ImU32 kMarkGame = IM_COL32(110, 210, 120, 255);
 constexpr ImU32 kMarkWeb = IM_COL32(120, 170, 255, 255);
@@ -84,6 +85,10 @@ void DrawDayTooltip(const AttendanceDayView& day) {
   if (day.milestone) {
     ImGui::SameLine();
     ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kBorderMilestone), "%s", core::Tr("palier"));
+  }
+  if (day.event_points > 0) {
+    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kEventInk), core::Tr("%d points d'event"),
+                       day.event_points);
   }
   for (const AttendanceRewardView& reward : day.rewards) {
     const std::string amount = core::Printed(core::Tr("x%d"), reward.amount);
@@ -154,6 +159,18 @@ void DrawDayCell(const AttendanceDayView& day, AttendanceWindowAction& action) {
     draw->AddText(
         ImVec2(high.x - size.x - Px(kMarkInset), high.y - size.y - Px(kMarkInset) * kHalf),
         out ? kOutInk : kAmountInk, amount.c_str());
+  }
+
+  // LES POINTS D'EVENT se lisent en bas à gauche, en or ; au centre
+  // quand le jour ne donne pas d'item.
+  if (day.event_points > 0) {
+    const std::string points = core::Printed(core::Tr("%d pts d'event"), day.event_points);
+    const ImVec2 size = ImGui::CalcTextSize(points.c_str());
+    const ImVec2 at =
+        day.rewards.empty()
+            ? ImVec2(low.x + (side - size.x) * kHalf, low.y + (side - size.y) * kHalf)
+            : ImVec2(low.x + Px(kMarkInset), high.y - size.y - Px(kMarkInset) * kHalf);
+    draw->AddText(at, out ? kOutInk : kEventInk, points.c_str());
   }
 
   // UN JOUR PRIS porte une pastille, verte en jeu ; pris sur le site, il le dit.

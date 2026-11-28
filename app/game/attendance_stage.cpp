@@ -192,26 +192,33 @@ void AttendanceStage::Compose(ro::ui::AttendanceView& view, const AttendanceLook
                                                             : ro::ui::SkinImage{}},
         .amount = reward.amount});
   }
-  // UNE CASE PAR JOUR DU CYCLE : ses items sont contigus dans le calendrier.
+  // UNE CASE PAR JOUR DU CYCLE : ses items sont contigus dans le calendrier,
+  // et ses points d'event, un bloc sans item, se comptent à part.
   days_.clear();
   for (int day = 1; day <= state.cycle_length; ++day) {
     std::size_t first = rewards_.size();
     std::size_t count = 0;
     bool milestone = false;
+    int event_points = 0;
     for (std::size_t i = 0; i < state.rewards.size(); ++i) {
       if (state.rewards[i].day != day) {
+        continue;
+      }
+      milestone = milestone || state.rewards[i].milestone;
+      if (state.rewards[i].event_points) {
+        event_points += state.rewards[i].amount;
         continue;
       }
       if (count == 0) {
         first = i;
       }
       ++count;
-      milestone = milestone || state.rewards[i].milestone;
     }
     days_.push_back(ro::ui::AttendanceDayView{
         .day = day,
         .look = LookOf(ro::sim::DayStateOf(state, static_cast<std::uint8_t>(day))),
         .milestone = milestone,
+        .event_points = event_points,
         .rewards = std::span<const ro::ui::AttendanceRewardView>(rewards_).subspan(first, count)});
   }
   cycle_dates_ = AttendanceCycleDates(state.cycle_start_yyyymmdd, state.cycle_length);

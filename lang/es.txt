@@ -25732,3 +25732,9 @@ tr: web
 
 fr: x%d
 tr: x%d
+
+fr: %d points d'event
+tr: %d puntos de evento
+
+fr: %d pts d'event
+tr: %d pts de evento

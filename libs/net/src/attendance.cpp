@@ -18,6 +18,7 @@ constexpr std::uint8_t kLastResult =
     static_cast<std::uint8_t>(sim::AttendanceResult::kClaimedByMail);
 
 constexpr std::uint8_t kMilestoneFlag = 0x01;
+constexpr std::uint8_t kEventPointsFlag = 0x02;
 
 [[nodiscard]] sim::AttendanceSnapshot SnapshotOf(const proto::ZcMoonlightAttendance& packet) {
   sim::AttendanceSnapshot state;
@@ -35,10 +36,12 @@ constexpr std::uint8_t kMilestoneFlag = 0x01;
   state.cycle_start_yyyymmdd = packet.cycleStart;
   state.rewards.reserve(packet.entries.size());
   for (const proto::ZcMoonlightAttendanceSub& entry : packet.entries) {
-    state.rewards.push_back(sim::AttendanceReward{.day = entry.day,
-                                                  .milestone = (entry.flags & kMilestoneFlag) != 0,
-                                                  .item_id = entry.itemId,
-                                                  .amount = entry.amount});
+    state.rewards.push_back(
+        sim::AttendanceReward{.day = entry.day,
+                              .milestone = (entry.flags & kMilestoneFlag) != 0,
+                              .event_points = (entry.flags & kEventPointsFlag) != 0,
+                              .item_id = entry.itemId,
+                              .amount = entry.amount});
   }
   return state;
 }

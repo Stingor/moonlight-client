@@ -27,10 +27,12 @@ enum class AttendanceResult : std::uint8_t {
   kClaimedByMail = 4,
 };
 
-// UN ITEM DU CALENDRIER. Un jour à plusieurs items en a plusieurs.
+// UN BLOC DU CALENDRIER : un item, ou des points d'event crédités au
+// compte de jeu (`item_id` nul, `amount` points). Un jour en a un par récompense.
 struct AttendanceReward {
   std::uint8_t day = 0;
   bool milestone = false;
+  bool event_points = false;
   std::uint32_t item_id = 0;
   std::uint16_t amount = 0;
 };

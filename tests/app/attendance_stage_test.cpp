@@ -139,3 +139,20 @@ TEST_CASE("Présence : la réclamation part une fois", "[app][attendance]") {
   CHECK(bench.windows.view.days[0].look == AttendanceDayLook::kClaimedInGame);
   CHECK_FALSE(bench.windows.view.can_claim);
 }
+
+TEST_CASE("Présence : les points d'event se comptent à part des items", "[app][attendance]") {
+  Bench bench;
+  ro::proto::ZcMoonlightAttendance packet = PacketOf(0, false, /*open=*/true);
+  // LE BLOC DES POINTS vient avant les items du jour, sans item.
+  packet.entries.insert(packet.entries.begin() + 1,
+                        {.day = 7, .flags = 0x03, .itemId = 0, .amount = 2});
+  bench.Apply(packet);
+  bench.Advance();
+  const ro::ui::AttendanceView& view = bench.windows.view;
+  REQUIRE(view.days.size() == 28);
+  CHECK(view.days[6].event_points == 2);
+  CHECK(view.days[6].milestone);
+  REQUIRE(view.days[6].rewards.size() == 2);
+  CHECK(view.days[6].rewards[0].item.item_id == kManual);
+  CHECK(view.days[0].event_points == 0);
+}
