@@ -419,15 +419,24 @@ void DealHurt(SurvivorsField& field, SurvivorsFoe& foe, SurvivorsDamage damage,
 // Le prix d'une salve ne fait pas passer sous cette part des PV max.
 constexpr std::int64_t kHpCostFloorDivisor = 2;
 
-// LE PRIX D'UNE SALVE : `cost_pct` % des PV actuels du héros, arrondis vers le
+// LE PRIX D'UNE SALVE, en PV : `cost_pct` % des PV actuels du héros, arrondis vers le
 // bas, sans jamais le faire descendre sous la moitié de ses PV max : un héros
 // déjà en deçà ne paie rien.
-void PayHpCost(SurvivorsHero& hero, std::int32_t cost_pct) {
-  if (cost_pct <= 0) return;
+[[nodiscard]] std::int32_t HpCostOf(const SurvivorsHero& hero, std::int32_t cost_pct) {
+  if (cost_pct <= 0) return 0;
   const std::int64_t cost =
       std::int64_t{hero.hp} * std::min(cost_pct, kMostSelfHpCostPct) / kPercent;
   const std::int64_t floor = std::min<std::int64_t>(hero.hp, hero.max_hp / kHpCostFloorDivisor);
-  hero.hp = static_cast<std::int32_t>(std::max<std::int64_t>(std::int64_t{hero.hp} - cost, floor));
+  return static_cast<std::int32_t>(
+      std::clamp<std::int64_t>(std::int64_t{hero.hp} - floor, 0, cost));
+}
+
+// LE PRIX QUI FRAPPE : la salve gagne à chaque coup `damage_pct` % des PV
+// qu'elle coûte. Un héros sous la moitié de ses PV ne paie rien, et ne gagne
+// rien.
+[[nodiscard]] std::int32_t CostDamage(std::int32_t cost, std::int32_t damage_pct) {
+  if (cost <= 0 || damage_pct <= 0) return 0;
+  return static_cast<std::int32_t>(std::int64_t{cost} * damage_pct / kPercent);
 }
 
 }  // namespace
@@ -505,7 +514,9 @@ void FireSkills(SurvivorsField& field) {
     if (rule_level == nullptr || rule_level->amount == 0) continue;
     // Le coup de l'arme joue ce que ses cartes lui ajoutent.
     const bool weapon = IsWeaponSkill(*rule);
-    const SkillLevel played = weapon ? WeaponLevelOf(field, *rule, *rule_level) : *rule_level;
+    SkillLevel played = weapon ? WeaponLevelOf(field, *rule, *rule_level) : *rule_level;
+    const std::int32_t cost = HpCostOf(field.hero, played.self_hp_cost_pct);
+    played.damage = SaturatedAdd(played.damage, CostDamage(cost, played.hp_cost_damage_pct));
     const SkillLevel* level = &played;
     // Un réflexe part d'un coup reçu, une dévotion du coup qu'un allié reçoit ;
     // une posture se tient même sans frapper.
@@ -572,7 +583,7 @@ void FireSkills(SurvivorsField& field) {
     if (fired) {
       field.hero.skills[index].ready_step =
           weapon ? WeaponReadyAfter(field, *level) : ReadyAfter(field, *level);
-      PayHpCost(field.hero, level->self_hp_cost_pct);
+      field.hero.hp -= cost;
     }
   }
 }

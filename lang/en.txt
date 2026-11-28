@@ -1067,6 +1067,9 @@ tr: For %s
 fr: Pour une machine à deux cartes graphiques, souvent un portable : la puce intégrée ménage la batterie, la carte dédiée dessine plus vite. C'est le réglage de Windows pour ce jeu, celui de Paramètres, Affichage, Graphiques. Sur un PC de bureau, c'est en général la carte reliée à l'écran qui dessine.
 tr: For a computer with two graphics cards, often a laptop: the integrated chip saves battery, the dedicated card draws faster. This is the Windows setting for this game, the one under Settings, Display, Graphics. On a desktop PC, the card connected to the screen usually does the drawing.
 
+fr: PV payés, ajoutés aux coups
+tr: HP paid, added to the blows
+
 fr: Quitter le Mado Gear
 tr: Dismount Mado Gear
 

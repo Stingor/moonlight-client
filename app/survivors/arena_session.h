@@ -29,6 +29,7 @@
 #include "survivors/arena_music.h"
 #include "survivors/arena_numbers.h"
 #include "survivors/arena_scene.h"
+#include "survivors/arena_stun_stars.h"
 #include "survivors/hero_frame_sound.h"
 #include "survivors/horde_composer.h"
 #include "survivors/horde_poses.h"
@@ -173,6 +174,7 @@ class ArenaSession {
   ArenaEffects effects_;
   ArenaCarts carts_;
   ArenaFalcons falcons_;
+  ArenaStunStars stun_stars_;
   ArenaNumbers numbers_;
   HordePoses poses_;
   ArenaCamera camera_;

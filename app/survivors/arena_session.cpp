@@ -41,6 +41,7 @@ ArenaSession::ArenaSession(ro::vfs::Vfs& vfs, ro::render::ActorWardrobe& wardrob
       effects_(vfs, wardrobe.catalog(), rules),
       carts_(vfs),
       falcons_(vfs),
+      stun_stars_(vfs),
       camera_(rules.spawn_frame),
       rules_(rules) {}
 
@@ -200,6 +201,11 @@ void ArenaSession::Compose(const ArenaFrameFacts& facts, const GraphicsOptions& 
     hero_sounds_.push_back(std::move(*heard));
   }
   composer_.AppendCompanions(carts_.drawn());
+  // LES ÉTOILES des monstres étourdis, au-dessus de leurs têtes.
+  stun_stars_.Compose(
+      field, shown, [this](glm::vec2 cell) { return scene_.GroundAtCell(cell); },
+      static_cast<std::uint32_t>(facts.presentation_ms));
+  composer_.AppendCompanions(stun_stars_.drawn());
   // LES FAUCONS planent au-dessus de leurs héros, et piquent sur leurs coups.
   falcons_.Compose(
       field, facts.news->casts, faded_,

@@ -248,6 +248,11 @@ constexpr std::int64_t kReflexLeastRestMs = 1000;
        level.reflex_below_hp_pct > kWholeHpPct)) {
     return Refuse(at + "de réflexe sans durée, sans recharge, ou de seuil hors de [1, 100] %");
   }
+  // Le prix qui frappe suppose un prix.
+  if (level.hp_cost_damage_pct < 0 ||
+      (level.hp_cost_damage_pct > 0 && level.self_hp_cost_pct <= 0)) {
+    return Refuse(at + "dégâts tirés des PV payés sans prix en PV, ou négatifs");
+  }
   // Une dévotion détourne une part des coups, jamais tous, à portée ; elle seule
   // en détourne.
   if (skill.archetype == SkillArchetype::kDevotion &&

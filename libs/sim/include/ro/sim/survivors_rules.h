@@ -236,6 +236,9 @@ struct SkillLevel {
   // coûte, sans le faire descendre sous la moitié de ses PV max ; au plus
   // kMostSelfHpCostPct.
   std::int32_t self_hp_cost_pct = 0;
+  // LE PRIX QUI FRAPPE : chaque coup de la salve ajoute à ses dégâts cette
+  // part, en %, des PV que la salve coûte ; rien sous le plancher du prix.
+  std::int32_t hp_cost_damage_pct = 0;
   // Dévotion : la part, en %, des coups d'un allié à portée que le héros prend
   // sur lui.
   std::int32_t devotion_pct = 0;

@@ -118,6 +118,8 @@ enum class SurvivorsCodexFigureLabel : std::uint8_t {
   kStanceReflect,
   // Ajouté en fin : la part des coups des alliés qu'une dévotion prend.
   kDevotion,
+  // Ajouté en fin : la part des PV payés qui s'ajoute aux coups.
+  kCostDamage,
 };
 
 // Une ligne de chiffres : une valeur par niveau pour un sort, une seule

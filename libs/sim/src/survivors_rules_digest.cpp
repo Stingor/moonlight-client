@@ -64,7 +64,7 @@ void PutSkillLevel(FnvDigest& digest, const SkillLevel& level) {
          level.cone_half_steps, level.block_hp, level.stance_bonus, level.poison_ms,
          level.poison_tick_damage, level.reflex_below_hp_pct, level.reflex_sheathes,
          level.summon_class, level.leash_units, level.heal_pct, level.stun_ms,
-         level.self_hp_cost_pct, level.devotion_pct);
+         level.self_hp_cost_pct, level.hp_cost_damage_pct, level.devotion_pct);
 }
 
 void PutBehaviour(FnvDigest& digest, const FoeBehaviour& behaviour) {

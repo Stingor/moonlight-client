@@ -539,3 +539,29 @@ TEST_CASE("Croisé survivors : le coup renvoyé se dit renvoyé", "[sim][survivo
   CHECK(std::ranges::count_if(news.hits,
                               [](const ro::sim::SurvivorsHit& hit) { return hit.reflected; }) == 1);
 }
+
+TEST_CASE("Croisé survivors : Sacrifice frappe d'autant plus fort qu'il coûte",
+          "[sim][survivors]") {
+  // Les dégâts de Sacrifice sur un monstre robuste, pour un Croisé à `hp` PV,
+  // et les PV qu'il lui reste ensuite.
+  const auto strike_at = [](std::int32_t hp) {
+    SurvivorsRun run = BareCrusader();
+    SurvivorsField& field = run.field_for_tests();
+    field.hero.hp = hp;
+    Give(field, kSacrificeId);
+    const ro::sim::FieldPoint ahead =
+        field.hero.position + ro::sim::FieldPoint{ro::sim::CellTenths(kArmTenths), 0};
+    const std::size_t rank = PlaceSteady(field, ahead);
+    Disarm(field, rank);
+    for (std::uint32_t step = 0; step < kStepsToLand; ++step) (void)StepOnce(run);
+    return std::pair{kSteadyFoeHp - field.foes[rank].hp, field.hero.hp};
+  };
+  const std::int32_t max_hp = BareCrusader().field().hero.max_hp;
+  const auto [full_damage, full_left] = strike_at(max_hp);
+  const auto [half_damage, half_left] = strike_at(max_hp / 2);
+  REQUIRE(half_damage > 0);
+  // Plein, il paie, et frappe plus fort ; à la moitié, il ne paie rien.
+  CHECK(full_left < max_hp);
+  CHECK(full_damage > half_damage);
+  CHECK(half_left == max_hp / 2);
+}

@@ -77,6 +77,8 @@ constexpr std::uint8_t kSacrificeHits = 3;
 constexpr std::uint32_t kSacrificeIntervalMs = 150;
 constexpr std::int32_t kSacrificeReachTenths = 30;
 constexpr std::int32_t kSacrificeHpCostPct = 9;
+// Chaque coup gagne une fois et demie les PV que la salve a coûtés.
+constexpr std::int32_t kSacrificeCostDamagePct = 150;
 
 // Un niveau de Holy Cross : deux coups de `damage`, à `reach_tenths` dixièmes
 // de case, qui aveuglent.
@@ -326,15 +328,17 @@ constexpr std::array<SkillLevel, 1> kReflectDamageLevels{{
      .stance_bonus = 50},
 }};
 
-// Sacrifice : le Croisé paie de sa vie des coups plus lourds que tous les
-// siens.
+// Sacrifice : le Croisé paie de sa vie des coups d'autant plus lourds qu'ils
+// lui coûtent ; sous la moitié de ses PV, il ne paie rien et frappe de sa
+// seule base.
 constexpr std::array<SkillLevel, 1> kSacrificeLevels{{
-    {.damage = 240,
+    {.damage = 160,
      .cooldown_ms = 1600,
      .amount = kSacrificeHits,
      .interval_ms = kSacrificeIntervalMs,
      .reach_units = CellTenths(kSacrificeReachTenths),
-     .self_hp_cost_pct = kSacrificeHpCostPct},
+     .self_hp_cost_pct = kSacrificeHpCostPct,
+     .hp_cost_damage_pct = kSacrificeCostDamagePct},
 }};
 
 constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvolvedSkillCount>

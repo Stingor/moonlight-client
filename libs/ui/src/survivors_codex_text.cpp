@@ -215,6 +215,8 @@ namespace {
       return core::Tr("Renvoi des coups au contact");
     case kDevotion:
       return core::Tr("Coups des alliés pris sur soi");
+    case kCostDamage:
+      return core::Tr("PV payés, ajoutés aux coups");
   }
   return "";
 }
