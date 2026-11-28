@@ -95,37 +95,124 @@ inline constexpr float kAlphaScale = 255.0F;
 inline constexpr ImU32 kAlphaMask = IM_COL32(0, 0, 0, 255);
 
 // ── LES COULEURS ────────────────────────────────────────────────────────────
+//
+// 🔴 DEUX PALETTES, et c'est le papier de l'habillage qui choisit : des
+// couleurs choisies pour un fond sombre faisaient un trou noir dans un skin
+// clair ou sépia. Ce qui se lit sur une pastille sombre ou sur un bouton bleu
+// (`pill_text`, `button_text`) reste blanc dans les deux.
+struct Palette {
+  ImU32 text = 0;
+  ImU32 quiet = 0;
+  ImU32 shadow = 0;
+  ImU32 gold = 0;
+  ImU32 gold_deep = 0;
+  ImU32 cyan = 0;
+  ImU32 green = 0;
+  ImU32 blue = 0;
+  ImU32 red = 0;
+  ImU32 tick = 0;
+  ImU32 card_top = 0;
+  ImU32 card_bottom = 0;
+  ImU32 cell = 0;
+  ImU32 cell_milestone_top = 0;
+  ImU32 cell_milestone_bottom = 0;
+  ImU32 cell_border = 0;
+  ImU32 claimed_veil = 0;
+  ImU32 out_veil = 0;
+  ImU32 pill = 0;
+  ImU32 track_ahead = 0;
+  ImU32 track_out = 0;
+  ImU32 button = 0;
+  ImU32 button_top = 0;
+  ImU32 button_collect = 0;
+  ImU32 button_collect_top = 0;
+  ImU32 button_off = 0;
+  ImU32 icon_plain = 0;
+  ImU32 icon_dim = 0;
+  ImU32 icon_gone = 0;
+  ImU32 pill_text = 0;
+  ImU32 pill_accent = 0;
+  ImU32 button_text = 0;
+  ImU32 points_text = 0;
+};
 
-inline constexpr ImU32 kText = IM_COL32(228, 230, 238, 255);
-inline constexpr ImU32 kQuiet = IM_COL32(150, 156, 174, 255);
-inline constexpr ImU32 kShadow = IM_COL32(0, 0, 0, 200);
-inline constexpr ImU32 kGold = IM_COL32(238, 196, 92, 255);
-inline constexpr ImU32 kGoldDeep = IM_COL32(120, 88, 30, 255);
-inline constexpr ImU32 kCyan = IM_COL32(110, 205, 255, 255);
-inline constexpr ImU32 kGreen = IM_COL32(104, 206, 128, 255);
-inline constexpr ImU32 kBlue = IM_COL32(120, 160, 255, 255);
-inline constexpr ImU32 kRed = IM_COL32(214, 96, 84, 255);
-inline constexpr ImU32 kTick = IM_COL32(16, 24, 18, 255);
+inline constexpr Palette kDarkPalette{
+    .text = IM_COL32(228, 230, 238, 255),
+    .quiet = IM_COL32(150, 156, 174, 255),
+    .shadow = IM_COL32(0, 0, 0, 200),
+    .gold = IM_COL32(238, 196, 92, 255),
+    .gold_deep = IM_COL32(120, 88, 30, 255),
+    .cyan = IM_COL32(110, 205, 255, 255),
+    .green = IM_COL32(104, 206, 128, 255),
+    .blue = IM_COL32(120, 160, 255, 255),
+    .red = IM_COL32(214, 96, 84, 255),
+    .tick = IM_COL32(16, 24, 18, 255),
+    .card_top = IM_COL32(44, 52, 82, 250),
+    .card_bottom = IM_COL32(26, 30, 46, 250),
+    .cell = IM_COL32(36, 40, 56, 240),
+    .cell_milestone_top = IM_COL32(70, 56, 30, 245),
+    .cell_milestone_bottom = IM_COL32(40, 34, 26, 245),
+    .cell_border = IM_COL32(72, 78, 100, 255),
+    .claimed_veil = IM_COL32(10, 14, 20, 150),
+    .out_veil = IM_COL32(12, 12, 14, 170),
+    .pill = IM_COL32(8, 10, 16, 215),
+    .track_ahead = IM_COL32(70, 76, 98, 255),
+    .track_out = IM_COL32(74, 42, 44, 255),
+    .button = IM_COL32(52, 128, 196, 255),
+    .button_top = IM_COL32(86, 170, 236, 255),
+    .button_collect = IM_COL32(70, 92, 190, 255),
+    .button_collect_top = IM_COL32(110, 134, 236, 255),
+    .button_off = IM_COL32(58, 62, 78, 255),
+    .icon_plain = IM_COL32(255, 255, 255, 255),
+    .icon_dim = IM_COL32(255, 255, 255, 110),
+    .icon_gone = IM_COL32(150, 150, 150, 70),
+    .pill_text = IM_COL32(236, 238, 244, 255),
+    .pill_accent = IM_COL32(110, 205, 255, 255),
+    .button_text = IM_COL32(244, 246, 250, 255),
+    .points_text = IM_COL32(244, 236, 214, 255),
+};
 
-inline constexpr ImU32 kCardTop = IM_COL32(44, 52, 82, 250);
-inline constexpr ImU32 kCardBottom = IM_COL32(26, 30, 46, 250);
-inline constexpr ImU32 kCell = IM_COL32(36, 40, 56, 240);
-inline constexpr ImU32 kCellMilestoneTop = IM_COL32(70, 56, 30, 245);
-inline constexpr ImU32 kCellMilestoneBottom = IM_COL32(40, 34, 26, 245);
-inline constexpr ImU32 kCellBorder = IM_COL32(72, 78, 100, 255);
-inline constexpr ImU32 kClaimedVeil = IM_COL32(10, 14, 20, 150);
-inline constexpr ImU32 kOutVeil = IM_COL32(12, 12, 14, 170);
-inline constexpr ImU32 kPill = IM_COL32(8, 10, 16, 215);
-inline constexpr ImU32 kTrackAhead = IM_COL32(70, 76, 98, 255);
-inline constexpr ImU32 kTrackOut = IM_COL32(74, 42, 44, 255);
-inline constexpr ImU32 kButton = IM_COL32(52, 128, 196, 255);
-inline constexpr ImU32 kButtonTop = IM_COL32(86, 170, 236, 255);
-inline constexpr ImU32 kButtonCollect = IM_COL32(70, 92, 190, 255);
-inline constexpr ImU32 kButtonCollectTop = IM_COL32(110, 134, 236, 255);
-inline constexpr ImU32 kButtonOff = IM_COL32(58, 62, 78, 255);
-inline constexpr ImU32 kIconPlain = IM_COL32(255, 255, 255, 255);
-inline constexpr ImU32 kIconDim = IM_COL32(255, 255, 255, 110);
-inline constexpr ImU32 kIconGone = IM_COL32(150, 150, 150, 70);
+// SUR UN PAPIER CLAIR : des cartes crème, une encre sombre, des teintes plus
+// profondes pour qu'elles se lisent sur le blanc, et des voiles clairs.
+inline constexpr Palette kLightPalette{
+    .text = IM_COL32(40, 44, 58, 255),
+    .quiet = IM_COL32(108, 110, 124, 255),
+    .shadow = IM_COL32(255, 255, 255, 0),
+    .gold = IM_COL32(168, 112, 16, 255),
+    .gold_deep = IM_COL32(236, 200, 120, 255),
+    .cyan = IM_COL32(18, 128, 190, 255),
+    .green = IM_COL32(44, 150, 72, 255),
+    .blue = IM_COL32(60, 98, 210, 255),
+    .red = IM_COL32(186, 58, 48, 255),
+    .tick = IM_COL32(255, 255, 255, 255),
+    .card_top = IM_COL32(255, 252, 244, 250),
+    .card_bottom = IM_COL32(238, 231, 216, 250),
+    .cell = IM_COL32(250, 247, 240, 245),
+    .cell_milestone_top = IM_COL32(252, 236, 188, 250),
+    .cell_milestone_bottom = IM_COL32(238, 214, 158, 250),
+    .cell_border = IM_COL32(196, 186, 166, 255),
+    .claimed_veil = IM_COL32(255, 255, 255, 150),
+    .out_veil = IM_COL32(226, 222, 216, 190),
+    .pill = IM_COL32(54, 58, 74, 220),
+    .track_ahead = IM_COL32(214, 206, 190, 255),
+    .track_out = IM_COL32(230, 188, 182, 255),
+    .button = IM_COL32(44, 116, 186, 255),
+    .button_top = IM_COL32(78, 156, 226, 255),
+    .button_collect = IM_COL32(66, 86, 182, 255),
+    .button_collect_top = IM_COL32(100, 124, 226, 255),
+    .button_off = IM_COL32(206, 200, 190, 255),
+    .icon_plain = IM_COL32(255, 255, 255, 255),
+    .icon_dim = IM_COL32(255, 255, 255, 120),
+    .icon_gone = IM_COL32(160, 160, 160, 80),
+    .pill_text = IM_COL32(244, 246, 250, 255),
+    .pill_accent = IM_COL32(130, 214, 255, 255),
+    .button_text = IM_COL32(250, 250, 252, 255),
+    .points_text = IM_COL32(64, 44, 8, 255),
+};
+
+[[nodiscard]] inline const Palette& PaletteFor(ImU32 paper) {
+  return PaperIsDark(paper) ? kDarkPalette : kLightPalette;
+}
 
 // ── LE PINCEAU ──────────────────────────────────────────────────────────────
 
@@ -144,13 +231,15 @@ inline constexpr ImU32 kIconGone = IM_COL32(150, 150, 150, 70);
 // à chaque coordonnée.
 class Painter {
  public:
-  Painter(ImDrawList* into, ImVec2 origin) : into_(into), origin_(origin), scale_(Scale()) {}
+  Painter(ImDrawList* into, ImVec2 origin, const Palette& colors)
+      : into_(into), origin_(origin), scale_(Scale()), colors_(&colors) {}
 
   [[nodiscard]] ImVec2 At(float x, float y) const {
     return ImVec2(origin_.x + x * scale_, origin_.y + y * scale_);
   }
   [[nodiscard]] ImDrawList* into() const { return into_; }
   [[nodiscard]] float scale() const { return scale_; }
+  [[nodiscard]] const Palette& colors() const { return *colors_; }
 
   void Fill(float x, float y, float w, float h, ImU32 color, float round = 0.0F) const {
     into_->AddRectFilled(At(x, y), At(x + w, y + h), color, round * scale_);
@@ -172,7 +261,7 @@ class Painter {
   }
   // Une ombre d'un pixel : le texte se lit sur l'icône comme sur le fond.
   void TextShadow(float x, float y, std::string_view text, float size, ImU32 color) const {
-    Text(x + 1.0F, y + 1.0F, text, size, kShadow);
+    Text(x + 1.0F, y + 1.0F, text, size, colors_->shadow);
     Text(x, y, text, size, color);
   }
   void TextRight(float right, float y, std::string_view text, float size, ImU32 color) const {
@@ -192,7 +281,7 @@ class Painter {
   }
   void Icon(const SkinImage& icon, float x, float y, float side, ImU32 tint) const {
     if (!icon.usable()) {
-      Frame(x, y, side, side, WithAlpha(kQuiet, kHalf), kRoundSmall, kBorder);
+      Frame(x, y, side, side, WithAlpha(colors_->quiet, kHalf), kRoundSmall, kBorder);
       return;
     }
     into_->AddImage(icon.id, At(x, y), At(x + side, y + side), ImVec2(0.0F, 0.0F),
@@ -203,7 +292,8 @@ class Painter {
     into_->AddCircleFilled(At(cx, cy), kMarkRadius * scale_, color);
     const std::array<ImVec2, 3> tick = {At(cx - 3.5F, cy), At(cx - 1.0F, cy + 2.5F),
                                         At(cx + 3.5F, cy - 2.5F)};
-    into_->AddPolyline(tick.data(), static_cast<int>(tick.size()), kTick, 0, kBorderThick * scale_);
+    into_->AddPolyline(tick.data(), static_cast<int>(tick.size()), colors_->tick, 0,
+                       kBorderThick * scale_);
   }
   // Une étoile à cinq branches, en éventail depuis son centre : un palier.
   void Star(float cx, float cy, float radius, ImU32 color) const {
@@ -238,6 +328,7 @@ class Painter {
   ImDrawList* into_;
   ImVec2 origin_;
   float scale_;
+  const Palette* colors_;
 };
 
 }  // namespace ro::ui::attendance
