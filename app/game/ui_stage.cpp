@@ -97,7 +97,6 @@
 #include "game/database_windows.h"
 #include "game/hud_rounds.h"
 #include "game/mail_stage.h"
-#include "game/memorial_stage.h"
 #include "game/minigame_stage.h"
 #include "game/navigation_windows.h"
 #include "game/party_windows.h"
@@ -517,8 +516,8 @@ UiStage::Answers UiStage::Draw(
   DrawNavigationWindows(windows.navigation);
   DrawMvpTrackerWindows(windows.mvp_tracker);
   DrawBattlegroundWindows(windows.battleground);
-  windows.memorial->answer =
-      ro::ui::DrawMemorialDungeonWindow(windows.memorial->window, windows.memorial->view, skin_);
+  DrawMemorialWindows(windows.memorial);
+  DrawAttendanceWindows(windows.attendance);
   // LA BOUTIQUE DE VOTE, avant la description qu'on ouvre depuis ses cartes.
   if (windows.cash_shop->view != nullptr) {
     windows.cash_shop->answer =
@@ -708,7 +707,8 @@ UiStage::Answers UiStage::Draw(
   RegisterNavigationEscapes(windows.navigation);
   RegisterMvpTrackerEscapes(windows.mvp_tracker);
   RegisterBattlegroundEscapes(windows.battleground);
-  escape_.Register(ro::ui::kMemorialDungeonWindowId, &windows.memorial->window.open);
+  RegisterMemorialEscapes(windows.memorial);
+  RegisterAttendanceEscapes(windows.attendance);
   RegisterRankingEscapes(windows.ranking_board);
   RegisterPartyBookingEscapes(windows.party_booking);
   escape_.Register(ro::ui::kMusicPlayerId, &windows.music_player->window.open);

@@ -11,6 +11,7 @@
 
 add_library(ro_net STATIC
     src/achievement.cpp
+    src/attendance.cpp
     src/action.cpp
     src/character_select_return.cpp
     src/cheat_report.cpp

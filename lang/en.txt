@@ -25651,3 +25651,84 @@ tr: Remove your mark: the quest is to do again
 
 fr: Le serveur ne sait pas toujours qu'une quête est faite. Cette marque reste sur cet ordinateur, pour ce personnage.
 tr: The server does not always know a quest is done. This mark stays on this computer, for this character.
+
+fr: +%d
+tr: +%d
+
+fr: (au plus %d dans ce cycle)
+tr: (at most %d this cycle)
+
+fr: Clic droit : description de l'item
+tr: Right click: item description
+
+fr: Cycle du %02u/%02u au %02u/%02u
+tr: Cycle from %02u/%02u to %02u/%02u
+
+fr: Déjà réclamé aujourd'hui
+tr: Already claimed today
+
+fr: En attente du serveur…
+tr: Waiting for the server…
+
+fr: Hors d'atteinte : il ne reste plus assez de jours dans ce cycle
+tr: Out of reach: not enough days left in this cycle
+
+fr: J%d
+tr: D%d
+
+fr: Jour %d
+tr: Day %d
+
+fr: Jour suivant dans %u h %02u min
+tr: Next day in %u h %02u min
+
+fr: Jour suivant dans %u min
+tr: Next day in %u min
+
+fr: La présence n'est pas ouverte sur ce serveur.
+tr: Attendance is not open on this server.
+
+fr: Le cycle s'ouvrira à la première réclamation.
+tr: The cycle will start with the first claim.
+
+fr: Le jour est déjà réclamé.
+tr: Today is already claimed.
+
+fr: Réclamable aujourd'hui
+tr: Claimable today
+
+fr: Réclamations par le site : %d / %d restantes
+tr: Website claims: %d / %d left
+
+fr: Réclamation…
+tr: Claiming…
+
+fr: Réclamer le jour
+tr: Claim today
+
+fr: Réclamé en jeu
+tr: Claimed in game
+
+fr: Réclamé sur le site
+tr: Claimed on the website
+
+fr: Récompense du jour %d envoyée par RODEX : l'inventory n'avait pas la place.
+tr: Day %d reward sent by RODEX: the inventory had no room.
+
+fr: Récompense du jour %d reçue.
+tr: Day %d reward received.
+
+fr: Récompenses obtenues : %d / %d
+tr: Rewards obtained: %d / %d
+
+fr: Un cycle dure 28 jours à partir de la première réclamation. Chaque réclamation donne le jour suivant ; un jour manqué est perdu. Le site permet de réclamer sans se connecter, quelques fois par cycle.
+tr: A cycle lasts 28 days from the first claim. Each claim gives the next day; a missed day is lost. The website lets you claim without logging in, a few times per cycle.
+
+fr: palier
+tr: milestone
+
+fr: site
+tr: website
+
+fr: x%d
+tr: x%d

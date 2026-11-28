@@ -45,6 +45,7 @@ add_library(ro_proto STATIC
     src/map_edit_packets.cpp
     src/navigation_packets.cpp
     src/npc_shop_packets.cpp
+    src/attendance_packets.cpp
     src/autospell_packets.cpp
     src/progress_packets.cpp
     src/stop_attack_packet.cpp

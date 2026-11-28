@@ -55,6 +55,7 @@
 #include "character/equip_window_compose.h"
 #include "game/achievement_stage.h"
 #include "game/adoption_stage.h"
+#include "game/attendance_stage.h"
 #include "game/battleground_stage.h"
 #include "game/braces_filled.h"
 #include "game/cart_choice_stage.h"
@@ -419,6 +420,11 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
           pieces_.memorial->ApplyFrame(received, static_cast<std::int64_t>(std::time(nullptr)));
       outcome == ro::net::FrameOutcome::kUnhandled) {
     outcome = instanced;
+  }
+  // LA PRÉSENCE : son état, et le calendrier qui va avec.
+  if (const ro::net::FrameOutcome attended = pieces_.attendance->ApplyFrame(received, now_ms);
+      outcome == ro::net::FrameOutcome::kUnhandled) {
+    outcome = attended;
   }
   // ET CE QUE LE SERVEUR DIT DU NÔTRE. ⚠ CHAQUE ANNONCE DE L'ÉQUIPEMENT
   // PARLE, même quand la valeur ne change pas : c'est la réponse au clic.

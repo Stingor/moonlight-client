@@ -55,6 +55,7 @@
 
 #include "capture/clipboard_desk.h"
 #include "game/achievement_stage.h"
+#include "game/attendance_stage.h"
 #include "game/battleground_stage.h"
 #include "game/cash_shop_windows.h"
 #include "game/chat_room_stage.h"

@@ -127,6 +127,7 @@ class MapEditSync;
 class MapSignStage;
 class MapSprites;
 class MemorialStage;
+class AttendanceStage;
 class MercenaryStage;
 class MinigameStage;
 class MusicPlayerStage;
@@ -615,6 +616,8 @@ struct GamePieces {
   Held<BattlegroundStage> battleground;
   // L'INSTANCE (« Memorial Dungeon ») : voir `MemorialStage`.
   Held<MemorialStage> memorial;
+  // LA PRÉSENCE : voir `AttendanceStage`.
+  Held<AttendanceStage> attendance;
   // LES CLASSEMENTS ET LES AVIS D'ÉTOILE : voir `RankNotices`.
   Held<RankNotices> rank_notices;
   // LE TABLEAU DES CLASSEMENTS : voir `RankingBoard`.

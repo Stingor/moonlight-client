@@ -9,6 +9,7 @@
 #include "ro/vfs/cash_shop_words.h"
 
 #include "game/achievement_stage.h"
+#include "game/attendance_stage.h"
 #include "game/battleground_stage.h"
 #include "game/cash_shop_windows.h"
 #include "game/hud_rounds.h"
@@ -98,6 +99,7 @@ MenuIconFacts MenuIconFactsOf(const ro::sim::World& world, const UiStage::Window
   open_when(MenuCommand::kPetWindow, windows.pet->open);
   open_when(MenuCommand::kRankingBoard, windows.ranking_board->window.open);
   open_when(MenuCommand::kReputation, windows.reputation->window.open);
+  open_when(MenuCommand::kAttendance, windows.attendance->window.open);
   open_when(MenuCommand::kMarket, windows.trade->market.state.open);
   open_when(MenuCommand::kDatabase, windows.monster_sheet->database.state.open);
   open_when(MenuCommand::kRojeweled, windows.minigames->rojeweled.open);
@@ -183,6 +185,9 @@ void ApplyMenuCommand(MenuCommand command, const MenuIconTargets& to) {
       break;
     case MenuCommand::kRankingBoard:
       ToggleRankingBoard(to.windows->ranking_board);
+      break;
+    case MenuCommand::kAttendance:
+      to.windows->attendance->toggle_asked = true;
       break;
     case MenuCommand::kReputation:
       ToggleReputationWindow(to.windows->reputation);

@@ -382,13 +382,13 @@ class Game : public Screen,
   void FollowCraftGestures(const CraftGestures& asked, std::uint32_t now_ms);  // `game_craft.cpp`
   void AdvanceQuests(std::uint32_t now_ms);           // le journal et le suivi : `game_quests.cpp`
   void AdvanceMemorialDungeon(std::uint32_t now_ms);  // l'instance : `game_memorial.cpp`
+  void AdvanceAttendance(std::uint32_t now_ms);       // la présence : `game_attendance.cpp`
   // UN OBJET TIRÉ D'UN CONTENANT ET LÂCHÉ DANS UN AUTRE.
   //
-  // 🔴 LES SIX SENS PASSENT PAR ICI, et c'est ce qui les garde d'accord : une
-  // fenêtre voit le lâcher, elle ne sait pas quel paquet il appelle. Le couple
-  // (d'où, vers où) décide, et chaque cas arme LA MÊME question de quantité que
-  // le menu contextuel du contenant d'origine — sinon deux chemins mèneraient au
-  // même transfert avec deux comportements.
+  // 🔴 LES SIX SENS PASSENT PAR ICI, et c'est ce qui les garde d'accord : une fenêtre voit le
+  // lâcher, elle ne sait pas quel paquet il appelle. Le couple (d'où, vers où) décide, et chaque
+  // cas arme LA MÊME question de quantité que le menu contextuel du contenant d'origine — sinon
+  // deux chemins mèneraient au même transfert avec deux comportements.
   //
   // ⚠ UNE SEULE PAR IMAGE : le joueur n'a qu'une souris (`ReceivedTransfer`).
   void ApplyItemTransfer(const ro::ui::ItemTransferAsk& asked);

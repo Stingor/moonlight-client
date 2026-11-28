@@ -121,6 +121,7 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
   AdvanceMvpTracker(now_ms);
   AdvanceQuests(now_ms);           // Le journal et le suivi, après le réseau qui avance les succès.
   AdvanceMemorialDungeon(now_ms);  // L'instance : `game_memorial.cpp`.
+  AdvanceAttendance(now_ms);       // La présence : `game_attendance.cpp`.
   // 🔴 LE CHAMP DE BATAILLE AUSSI, LIAISON FERMÉE COMPRISE : sa file survit aux
   // cartes, ses fenêtres suivent la file, et ce qu'elles demandent part d'ici.
   pieces_.battleground->Advance(

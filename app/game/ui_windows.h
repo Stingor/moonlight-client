@@ -97,6 +97,7 @@ struct ClipboardRound;
 struct EntityInspectorRound;
 struct MailWindows;
 struct MemorialWindows;
+struct AttendanceWindows;
 struct MinigameWindows;
 struct MusicPlayerWindows;
 struct MvpTrackerWindows;
@@ -317,6 +318,7 @@ struct UiWindows {
   Held<TrackerWindows> tracker;            // Le suivi commun aux succès, de même.
   Held<MvpTrackerWindows> mvp_tracker;     // Le carnet MVP : `ui_stage_mvp_tracker.cpp`.
   Held<MemorialWindows> memorial;          // L'instance : `game/memorial_stage.h`.
+  Held<AttendanceWindows> attendance;      // La présence : `game/attendance_stage.h`.
   Held<BattlegroundWindows> battleground;  // Voir `ui_stage_battleground.cpp`.
   Held<RankingBoardWindows> ranking_board;  // Voir `ui_stage_ranking.cpp`.
   Held<ReputationWindows> reputation;       // Voir `world/reputation_board.h`.

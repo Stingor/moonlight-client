@@ -36,6 +36,7 @@
 #include "chat/emoji_catalog.h"
 #include "chat/emotion_catalog.h"
 #include "game/achievement_stage.h"
+#include "game/attendance_stage.h"
 #include "game/battleground_stage.h"
 #include "game/cash_shop_stage.h"
 #include "game/cash_shop_windows.h"
@@ -602,6 +603,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   // LA FILE DU CHAMP DE BATAILLE repart hors file : le serveur redit ce qu'il tient.
   pieces_.battleground->StartSession(windows_.battleground);
   pieces_.memorial->StartSession(windows_.memorial);
+  pieces_.attendance->StartSession(windows_.attendance);
   // LA RECHERCHE DE GROUPE : le serveur oublie l'annonce d'un personnage qui part.
   pieces_.party_booking->StartSession();
   pieces_.party_booking->SeePlaces(vfs_);

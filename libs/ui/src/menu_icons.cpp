@@ -49,7 +49,7 @@ constexpr std::array<MenuIconEntry, kMenuCommandCount> kCatalogue = {{
     {kCashShop, "shop", true, false},
     {kShortcut, "keyboard", true, false},
     {kSocialNetwork, "sns", false, false},
-    {kAttendance, "attendance", false, false},
+    {kAttendance, "attendance", true, false},
     {kAdventurerAgency, "adventurerAgency", false, false},
     {kReputation, "repute", true, false},
     {kAdventureGuide, "adventureguide", false, false},

@@ -56,6 +56,7 @@
 #include "debug/glide_watch.h"
 #include "game/achievement_stage.h"
 #include "game/adoption_stage.h"
+#include "game/attendance_stage.h"
 #include "game/battleground_stage.h"
 #include "game/cart_choice_stage.h"
 #include "game/cash_shop_stage.h"

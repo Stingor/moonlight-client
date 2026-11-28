@@ -10,6 +10,7 @@
 
 add_library(ro_sim STATIC
     src/achievement_book.cpp
+    src/attendance.cpp
     src/barter.cpp
     src/laphine.cpp
     src/item_reform.cpp

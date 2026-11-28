@@ -1,0 +1,141 @@
+// L'ÉTAGE DE LA PRÉSENCE contre un serveur en boucle locale : l'ouverture
+// demandée par le serveur, l'icône qui redemande l'état, la réclamation qui
+// part une fois, et la vue composée par jour.
+
+#include "game/attendance_stage.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "ro/net/connection.h"
+#include "ro/proto/map_packets.h"
+
+#include "support/loopback_link.h"
+#include "support/loopback_server.h"
+#include "support/net_frames.h"
+
+using moonclient::AttendanceLooks;
+using moonclient::AttendanceStage;
+using moonclient::AttendanceWindows;
+using ro::net::FrameOutcome;
+using ro::test::LoopbackServer;
+using ro::test_support::FrameOf;
+using ro::ui::AttendanceDayLook;
+
+namespace {
+
+using Bytes = std::vector<std::uint8_t>;
+
+constexpr int kSilenceMs = 150;
+constexpr std::uint32_t kPotion = 547;
+constexpr std::uint32_t kManual = 12208;
+constexpr std::uint32_t kGum = 12210;
+
+[[nodiscard]] ro::proto::ZcMoonlightAttendance PacketOf(std::uint8_t claimed, bool today,
+                                                        bool open) {
+  ro::proto::ZcMoonlightAttendance packet;
+  packet.open = open ? 1 : 0;
+  packet.cycleLength = 28;
+  packet.claimedDays = claimed;
+  packet.claimedToday = today ? 1 : 0;
+  packet.daysLeft = 28;
+  packet.webChargesLeft = 3;
+  packet.webChargesMax = 3;
+  packet.secondsUntilReset = 3600;
+  packet.cycleStart = 20261128;
+  packet.entries = {{.day = 1, .flags = 0, .itemId = kPotion, .amount = 20},
+                    {.day = 7, .flags = 1, .itemId = kManual, .amount = 2},
+                    {.day = 7, .flags = 1, .itemId = kGum, .amount = 1}};
+  return packet;
+}
+
+struct Bench {
+  LoopbackServer server;
+  ro::net::Connection link;
+  AttendanceStage stage;
+  AttendanceWindows windows;
+  AttendanceLooks looks{.name_of = [](std::uint32_t item_id) { return std::to_string(item_id); },
+                        .icon_of = {}};
+
+  Bench() : link(Connect(server)) { stage.StartSession(windows); }
+
+  static ro::net::Connection Connect(LoopbackServer& listening) {
+    REQUIRE(listening.listening());
+    return ro::test::Connect(listening);
+  }
+
+  void Apply(const ro::proto::ZcMoonlightAttendance& packet) {
+    REQUIRE(stage.ApplyFrame(FrameOf(ro::proto::Encode(packet)), 0) == FrameOutcome::kApplied);
+  }
+
+  void Advance() { stage.Advance(windows, link, true, looks, 0); }
+
+  [[nodiscard]] bool Silent() { return server.Receive(1, kSilenceMs).empty(); }
+};
+
+}  // namespace
+
+TEST_CASE("Présence : le serveur ouvre la fenêtre, et la vue suit le calendrier",
+          "[app][attendance]") {
+  Bench bench;
+  bench.Advance();
+  CHECK_FALSE(bench.windows.window.open);
+  bench.Apply(PacketOf(0, false, /*open=*/true));
+  bench.Advance();
+  REQUIRE(bench.windows.window.open);
+  const ro::ui::AttendanceView& view = bench.windows.view;
+  REQUIRE(view.known);
+  REQUIRE(view.days.size() == 28);
+  CHECK(view.days[0].look == AttendanceDayLook::kToday);
+  CHECK(view.days[0].rewards.size() == 1);
+  CHECK(view.days[0].rewards[0].item.name == "547");
+  CHECK(view.days[6].milestone);
+  CHECK(view.days[6].rewards.size() == 2);
+  CHECK(view.days[1].rewards.empty());
+  CHECK(view.can_claim);
+  CHECK(view.cycle_dates == "Cycle du 28/11 au 25/12");
+  // UN SIMPLE ÉTAT ne rouvre pas une fenêtre que le joueur a fermée.
+  bench.windows.window.open = false;
+  bench.Apply(PacketOf(0, false, /*open=*/false));
+  bench.Advance();
+  CHECK_FALSE(bench.windows.window.open);
+}
+
+TEST_CASE("Présence : l'icône redemande l'état au serveur", "[app][attendance]") {
+  Bench bench;
+  bench.windows.toggle_asked = true;
+  bench.Advance();
+  CHECK(bench.windows.window.open);
+  CHECK(bench.server.Receive(3) == Bytes{0x68, 0x0A, 0x05});
+  bench.windows.toggle_asked = true;
+  bench.Advance();
+  CHECK_FALSE(bench.windows.window.open);
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Présence : la réclamation part une fois", "[app][attendance]") {
+  Bench bench;
+  bench.Apply(PacketOf(0, false, /*open=*/true));
+  bench.Advance();
+  bench.windows.answer.claim = true;
+  bench.Advance();
+  CHECK(bench.server.Receive(2) == Bytes{0xEF, 0x0A});
+  CHECK(bench.windows.view.waiting);
+  // UN SECOND CLIC PENDANT L'ATTENTE ne repart pas.
+  bench.windows.answer.claim = true;
+  bench.Advance();
+  CHECK(bench.Silent());
+  // LA RÉPONSE dit la récompense reçue.
+  ro::proto::ZcMoonlightAttendance answer = PacketOf(1, true, /*open=*/false);
+  answer.result = 1;
+  bench.Apply(answer);
+  bench.Advance();
+  CHECK(bench.windows.view.notice == "Récompense du jour 1 reçue.");
+  CHECK(bench.windows.view.notice_good);
+  CHECK(bench.windows.view.days[0].look == AttendanceDayLook::kClaimedInGame);
+  CHECK_FALSE(bench.windows.view.can_claim);
+}
