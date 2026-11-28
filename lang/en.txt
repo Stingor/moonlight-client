@@ -25756,3 +25756,9 @@ tr: Show in Recommended
 
 fr: L'étape du parcours recommandé qui porte cette quête.
 tr: The step of the recommended path that holds this quest.
+
+fr: Bonus du jour, reçu :
+tr: Today's bonus, received:
+
+fr: Bonus du jour, compris dans la réclamation :
+tr: Today's bonus, included in the claim:

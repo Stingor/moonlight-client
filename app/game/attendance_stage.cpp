@@ -38,6 +38,39 @@ constexpr std::uint32_t kSecondsPerHour = 3600;
   return ro::ui::AttendanceDayLook::kAhead;
 }
 
+// LES BLOCS D'UN JOUR : ses items, contigus dans le calendrier, et ses points
+// d'event, un bloc sans item, comptés à part. Le jour 0 est le bonus de la
+// date d'aujourd'hui.
+struct DayBlocks {
+  std::size_t first = 0;
+  std::size_t count = 0;
+  bool milestone = false;
+  int event_points = 0;
+};
+
+[[nodiscard]] DayBlocks BlocksOf(const ro::sim::AttendanceSnapshot& state, int day) {
+  DayBlocks blocks{.first = state.rewards.size()};
+  for (std::size_t i = 0; i < state.rewards.size(); ++i) {
+    const ro::sim::AttendanceReward& reward = state.rewards[i];
+    if (reward.day != day) {
+      continue;
+    }
+    blocks.milestone = blocks.milestone || reward.milestone;
+    if (reward.event_points) {
+      blocks.event_points += reward.amount;
+      continue;
+    }
+    if (blocks.count == 0) {
+      blocks.first = i;
+    }
+    ++blocks.count;
+  }
+  return blocks;
+}
+
+// Le jour des blocs du bonus de date dans le calendrier du serveur.
+constexpr int kBonusDay = 0;
+
 [[nodiscard]] bool GoodResult(ro::sim::AttendanceResult result) {
   return result == ro::sim::AttendanceResult::kClaimed ||
          result == ro::sim::AttendanceResult::kClaimedByMail;
@@ -192,35 +225,22 @@ void AttendanceStage::Compose(ro::ui::AttendanceView& view, const AttendanceLook
                                                             : ro::ui::SkinImage{}},
         .amount = reward.amount});
   }
-  // UNE CASE PAR JOUR DU CYCLE : ses items sont contigus dans le calendrier,
-  // et ses points d'event, un bloc sans item, se comptent à part.
+  const std::span<const ro::ui::AttendanceRewardView> all(rewards_);
+  // UNE CASE PAR JOUR DU CYCLE.
   days_.clear();
   for (int day = 1; day <= state.cycle_length; ++day) {
-    std::size_t first = rewards_.size();
-    std::size_t count = 0;
-    bool milestone = false;
-    int event_points = 0;
-    for (std::size_t i = 0; i < state.rewards.size(); ++i) {
-      if (state.rewards[i].day != day) {
-        continue;
-      }
-      milestone = milestone || state.rewards[i].milestone;
-      if (state.rewards[i].event_points) {
-        event_points += state.rewards[i].amount;
-        continue;
-      }
-      if (count == 0) {
-        first = i;
-      }
-      ++count;
-    }
+    const DayBlocks blocks = BlocksOf(state, day);
     days_.push_back(ro::ui::AttendanceDayView{
         .day = day,
         .look = LookOf(ro::sim::DayStateOf(state, static_cast<std::uint8_t>(day))),
-        .milestone = milestone,
-        .event_points = event_points,
-        .rewards = std::span<const ro::ui::AttendanceRewardView>(rewards_).subspan(first, count)});
+        .milestone = blocks.milestone,
+        .event_points = blocks.event_points,
+        .rewards = all.subspan(blocks.first, blocks.count)});
   }
+  // LE BONUS DE LA DATE, que la réclamation du jour donne en plus.
+  const DayBlocks bonus = BlocksOf(state, kBonusDay);
+  view.bonus = all.subspan(bonus.first, bonus.count);
+  view.bonus_event_points = bonus.event_points;
   cycle_dates_ = AttendanceCycleDates(state.cycle_start_yyyymmdd, state.cycle_length);
   countdown_ = AttendanceCountdown(attendance_.SecondsUntilReset(now_ms));
   view.days = days_;

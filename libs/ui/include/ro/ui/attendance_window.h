@@ -49,6 +49,10 @@ struct AttendanceView {
   // La présence est fermée sur ce serveur.
   bool closed = false;
   std::span<const AttendanceDayView> days;
+  // Le bonus de la date d'aujourd'hui (Noël…), que la réclamation du jour
+  // donne en plus : ses items et ses points d'event. Vides sans bonus.
+  std::span<const AttendanceRewardView> bonus;
+  int bonus_event_points = 0;
   int claimed_days = 0;
   int cycle_length = 0;
   // Le dernier jour encore atteignable.

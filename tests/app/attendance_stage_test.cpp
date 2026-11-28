@@ -156,3 +156,23 @@ TEST_CASE("Présence : les points d'event se comptent à part des items", "[app]
   CHECK(view.days[6].rewards[0].item.item_id == kManual);
   CHECK(view.days[0].event_points == 0);
 }
+
+TEST_CASE("Présence : le bonus de la date se lit au jour 0", "[app][attendance]") {
+  Bench bench;
+  ro::proto::ZcMoonlightAttendance packet = PacketOf(0, false, /*open=*/true);
+  // LE BONUS vient en tête : ses points, puis ses items.
+  packet.entries.insert(packet.entries.begin(),
+                        {{.day = 0, .flags = 0x02, .itemId = 0, .amount = 10},
+                         {.day = 0, .flags = 0, .itemId = kGum, .amount = 1}});
+  bench.Apply(packet);
+  bench.Advance();
+  const ro::ui::AttendanceView& view = bench.windows.view;
+  CHECK(view.bonus_event_points == 10);
+  REQUIRE(view.bonus.size() == 1);
+  CHECK(view.bonus[0].item.item_id == kGum);
+  // LES JOURS DU CYCLE n'en héritent rien.
+  REQUIRE(view.days.size() == 28);
+  CHECK(view.days[0].rewards.size() == 1);
+  CHECK(view.days[0].rewards[0].item.item_id == kPotion);
+  CHECK(view.days[0].event_points == 0);
+}

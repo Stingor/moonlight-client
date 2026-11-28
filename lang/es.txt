@@ -25756,3 +25756,9 @@ tr: Ver en Recomendadas
 
 fr: L'étape du parcours recommandé qui porte cette quête.
 tr: La etapa del recorrido recomendado que contiene esta misión.
+
+fr: Bonus du jour, reçu :
+tr: Bonificación del día, recibida:
+
+fr: Bonus du jour, compris dans la réclamation :
+tr: Bonificación del día, incluida en la reclamación:

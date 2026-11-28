@@ -197,6 +197,29 @@ void DrawDayCell(const AttendanceDayView& day, AttendanceWindowAction& action) {
   ImGui::PopID();
 }
 
+// LE BONUS DU JOUR, en or au-dessus de la grille : ce que la réclamation
+// d'aujourd'hui donne en plus de sa case.
+void DrawBonus(const AttendanceView& view, AttendanceWindowAction& action) {
+  if (view.bonus.empty() && view.bonus_event_points == 0) {
+    return;
+  }
+  const ImVec4 gold = ImGui::ColorConvertU32ToFloat4(kEventInk);
+  ImGui::TextColored(gold, "%s",
+                     view.claimed_today ? core::Tr("Bonus du jour, reçu :")
+                                        : core::Tr("Bonus du jour, compris dans la réclamation :"));
+  if (view.bonus_event_points > 0) {
+    ImGui::TextColored(gold, core::Tr("%d points d'event"), view.bonus_event_points);
+  }
+  for (const AttendanceRewardView& reward : view.bonus) {
+    const std::string amount = core::Printed(core::Tr("x%d"), reward.amount);
+    const TradeItemGesture gesture = DrawTradeItem(reward.item, amount);
+    if (gesture.describe || gesture.menu) {
+      action.describe_item_id = reward.item.item_id;
+    }
+  }
+  ImGui::Separator();
+}
+
 void DrawGrid(const AttendanceView& view, AttendanceWindowAction& action) {
   int column = 0;
   for (const AttendanceDayView& day : view.days) {
@@ -270,6 +293,7 @@ AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
                                       "est perdu. Le site permet de réclamer sans se connecter, "
                                       "quelques fois par cycle."));
     ImGui::Separator();
+    DrawBonus(view, action);
     DrawGrid(view, action);
     DrawFooter(view, art, action);
   }
