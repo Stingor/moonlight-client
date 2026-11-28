@@ -8,6 +8,7 @@
 
 #include "ro/sim/actor.h"
 #include "ro/sim/movement.h"
+#include "ro/sim/style.h"
 
 namespace ro::sim {
 
@@ -27,9 +28,15 @@ struct Departure {
 // Le client ne le détruit pas tout de suite : il lui retire son identifiant —
 // plus rien ne le désigne ni ne le vise — et le laisse s'effacer. Le monde, lui,
 // l'a déjà oublié ; c'est cette COPIE qui se dessine le temps du fondu.
+//
+// 🔴 ELLE EMPORTE SES COULEURS. Le livre des styles oublie un joueur parti à
+// l'instant où la copie naît : sans les siennes, elle s'effacerait dans
+// l'apparence native.
 struct FadingActor {
   Actor actor;
   std::uint32_t since_ms = 0;
+  StyleVariants styles;
+  std::vector<StyleLayerRecipe> style_layers;
 };
 
 // Ce que les départs laissent, pas encore pris en charge, du plus ancien au plus
@@ -44,8 +51,17 @@ class Departures {
   void Note(std::uint32_t effect_id, FractionalCell cell, std::uint32_t since_ms) {
     Keep(pending_, Departure{effect_id, cell, since_ms});
   }
-  void Fade(const Actor& actor, std::uint32_t since_ms) {
-    Keep(fading_, FadingActor{actor, since_ms});
+  // Les couleurs se prennent dans `book` AVANT que le départ ne les y efface.
+  void Fade(const Actor& actor, const StyleBook& book, std::uint32_t since_ms) {
+    FadingActor copy{.actor = actor, .since_ms = since_ms};
+    if (const StyleVariants* variants = book.Find(actor.id); variants != nullptr) {
+      copy.styles = *variants;
+    }
+    if (const std::vector<StyleLayerRecipe>* layers = book.FindLayers(actor.id);
+        layers != nullptr) {
+      copy.style_layers = *layers;
+    }
+    Keep(fading_, std::move(copy));
   }
 
   [[nodiscard]] std::span<const Departure> pending() const noexcept { return pending_; }

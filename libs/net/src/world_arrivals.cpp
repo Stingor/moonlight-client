@@ -46,7 +46,7 @@ void NoteVanishEffect(sim::World& world, std::uint32_t actor_id, std::uint8_t va
   // SORTI DE VUE, il s'efface au lieu de disparaître d'un coup : une copie se
   // dessine le temps du fondu, que plus rien ne désigne.
   if (vanish_type == kVanishOutOfSight) {
-    world.departures().Fade(*leaving, now_ms);
+    world.departures().Fade(*leaving, world.styles(), now_ms);
     return;
   }
   // ⚠ LA DÉCONNEXION NE REGARDE PAS L'INVISIBILITÉ, la téléportation si : c'est

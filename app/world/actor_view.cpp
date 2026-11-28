@@ -370,8 +370,10 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
   // une copie qui s'efface et que plus rien ne désigne — ni nom, ni jauge, ni
   // clic. `leaving_alpha` multiplie son opacité ; `leaving_sight` dit qu'il
   // s'efface parce qu'il est sorti de vue.
+  // `departing` : la copie d'un acteur sorti de vue, qui porte ses couleurs.
   const auto compose = [&](const ro::sim::Actor& actor, std::uint32_t scene_id,
-                           std::uint8_t leaving_alpha, bool leaving_sight) {
+                           std::uint8_t leaving_alpha, bool leaving_sight,
+                           const ro::sim::FadingActor* departing) {
     const std::uint32_t id = actor.id;
     // Qui se cache ne se voit pas, sauf à garder sa place : voir `ConcealmentOf`.
     const Concealment concealment = ConcealmentOf(actor, world);
@@ -415,7 +417,11 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
     // décide de la variante. `Dress` y pose l'identifiant ET les trois
     // numéros que la recette impose.
     if (styles != nullptr && wardrobe != nullptr) {
-      styles->Dress(id, look, *wardrobe, world.styles());
+      if (departing != nullptr) {
+        styles->DressDeparting(*departing, look, *wardrobe);
+      } else {
+        styles->Dress(id, look, *wardrobe, world.styles());
+      }
     }
     ro::render::ActorOutfit* outfit = wardrobe != nullptr ? wardrobe->OutfitFor(look) : nullptr;
     if (outfit == nullptr) {
@@ -696,7 +702,7 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
         .scale = scale});
   };
   for (const auto& [id, actor] : world.actors()) {
-    compose(actor, id, static_cast<std::uint8_t>(kOpaqueAlpha), false);
+    compose(actor, id, static_cast<std::uint8_t>(kOpaqueAlpha), false, nullptr);
   }
   // LES ACTEURS SORTIS DE VUE, qui s'effacent encore. Le monde les a oubliés :
   // ils se dessinent sans identifiant, puis s'en vont au bout du fondu.
@@ -705,7 +711,7 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
   });
   for (const ro::sim::FadingActor& fading : scene.fading) {
     const std::uint32_t since = now_ms > fading.since_ms ? now_ms - fading.since_ms : 0;
-    compose(fading.actor, 0, ro::render::LeaveAlphaAt(since, scene.leave_fade_ms), true);
+    compose(fading.actor, 0, ro::render::LeaveAlphaAt(since, scene.leave_fade_ms), true, &fading);
   }
   // LES CADAVRES, de même, au fondu du cadavre — compté depuis la fin de
   // l'agonie, d'où l'agonie nulle.
@@ -717,7 +723,7 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
   for (const ro::sim::FadingActor& corpse : scene.corpses) {
     const std::uint32_t since = now_ms > corpse.since_ms ? now_ms - corpse.since_ms : 0;
     compose(corpse.actor, 0, ro::render::VanishAlphaAt(kAgonyOver, since, scene.corpse_fade_ms),
-            false);
+            false, nullptr);
   }
   scene.union_hovers.ForgetUnseen();
   census.drawn = scene.drawn.size();

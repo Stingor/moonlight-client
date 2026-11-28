@@ -32,6 +32,14 @@ void ActorStyles::DressAbsent(std::uint32_t char_id, ro::render::ActorLook& look
             shown && !absent->layers.empty() ? &absent->layers : nullptr, look, wardrobe);
 }
 
+void ActorStyles::DressDeparting(const ro::sim::FadingActor& departing, ro::render::ActorLook& look,
+                                 ro::render::ActorWardrobe& wardrobe) {
+  const std::uint32_t gid = departing.actor.id;
+  departing_dressed_.insert(gid);
+  DressFrom(departing_applied_, gid, departing.styles.empty() ? nullptr : &departing.styles,
+            departing.style_layers.empty() ? nullptr : &departing.style_layers, look, wardrobe);
+}
+
 void ActorStyles::DressFrom(std::map<std::uint32_t, std::uint32_t>& applied, std::uint32_t holder,
                             const ro::sim::StyleVariants* variants,
                             const std::vector<ro::sim::StyleLayerRecipe>* layers,
@@ -139,6 +147,16 @@ void ActorStyles::Sweep(ro::render::ActorWardrobe& wardrobe, const ro::sim::Styl
     Release(applied->second);
     applied = absent_applied_.erase(applied);
   }
+  // Une copie rend le sien quand son fondu l'a emportée.
+  for (auto applied = departing_applied_.begin(); applied != departing_applied_.end();) {
+    if (departing_dressed_.contains(applied->first)) {
+      ++applied;
+      continue;
+    }
+    Release(applied->second);
+    applied = departing_applied_.erase(applied);
+  }
+  departing_dressed_.clear();
   for (auto interned = interned_.begin(); interned != interned_.end();) {
     if (interned->second.bearers != 0) {
       ++interned;

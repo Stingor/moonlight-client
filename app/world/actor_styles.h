@@ -3,12 +3,14 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <vector>
 
 #include "ro/render/actor_wardrobe.h"
 #include "ro/render/palette_ramps.h"
 #include "ro/render/sprite_catalog.h"
 #include "ro/render/style_set.h"
+#include "ro/sim/departures.h"
 #include "ro/sim/style.h"
 
 namespace moonclient {
@@ -88,6 +90,15 @@ class ActorStyles {
   void DressAbsent(std::uint32_t char_id, ro::render::ActorLook& look,
                    ro::render::ActorWardrobe& wardrobe, const ro::sim::StyleBook& book);
 
+  // HABILLE LA COPIE D'UN JOUEUR SORTI DE VUE des couleurs qu'elle emporte : le
+  // livre ne le connaît déjà plus.
+  //
+  // ⚠ UN TROISIÈME ESPACE, par gid : le joueur peut rentrer en vue avant la fin
+  // du fondu, et sa copie ne doit pas lui prendre son identifiant. Le balayage
+  // rend celui d'une copie qui n'a pas été habillée depuis le précédent.
+  void DressDeparting(const ro::sim::FadingActor& departing, ro::render::ActorLook& look,
+                      ro::render::ActorWardrobe& wardrobe);
+
   // Oublie les acteurs dont le livre ne parle plus, et rend à la garde-robe les
   // identifiants que plus personne ne porte. ⚠ APRÈS LA COMPOSITION :
   // `ForgetStyle` invalide les tenues du style, et une composition en cours,
@@ -124,6 +135,10 @@ class ActorStyles {
   std::map<std::uint32_t, std::uint32_t> applied_;
   // Ce que chaque tête hors de vue porte, par char_id.
   std::map<std::uint32_t, std::uint32_t> absent_applied_;
+  // Ce que chaque copie sortie de vue porte, par gid, et celles habillées
+  // depuis le dernier balayage.
+  std::map<std::uint32_t, std::uint32_t> departing_applied_;
+  std::set<std::uint32_t> departing_dressed_;
   // ⚠ UN STYLE SANS PORTEUR Y RESTE JUSQU'AU BALAYAGE : un acteur qui reprend
   // la même recette avant retrouve le même identifiant.
   std::map<std::uint32_t, Interned> interned_;

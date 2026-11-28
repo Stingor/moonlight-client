@@ -125,6 +125,30 @@ TEST_CASE("Départ : sortir de vue laisse une copie qui s'efface, et aucun effet
   CHECK(world.departures().fading().empty());
 }
 
+TEST_CASE("Départ : la copie qui s'efface garde les couleurs que le livre oublie",
+          "[net][arrival]") {
+  constexpr std::uint32_t kBodyKey = 0xB0D1;
+  constexpr std::int16_t kShiftedHue = 120;
+  World world;
+  REQUIRE(ApplyFrame(FrameOf(Encode(IdleUnit(kPlayerId, CellPosition{20, 30, 0}))), world, 0) ==
+          FrameOutcome::kApplied);
+  ro::sim::StyleRecipe recipe;
+  recipe.ramps[0].hue = kShiftedHue;
+  world.styles().BeginBatchFor(kPlayerId);
+  world.styles().Remember(kPlayerId, kBodyKey, recipe, true);
+  world.styles().RememberLayers(kPlayerId, {ro::sim::StyleLayerRecipe{}});
+
+  Vanish(world, kPlayerId, 0, 1000);
+
+  CHECK(world.styles().Find(kPlayerId) == nullptr);
+  REQUIRE(world.departures().fading().size() == 1);
+  const ro::sim::FadingActor& copy = world.departures().fading().front();
+  const ro::sim::StyleRecipe* kept = copy.styles.For(kBodyKey);
+  REQUIRE(kept != nullptr);
+  CHECK(kept->ramps[0].hue == kShiftedHue);
+  CHECK(copy.style_layers.size() == 1);
+}
+
 TEST_CASE("Départ : un invisible téléporté ne laisse rien", "[net][arrival]") {
   World world;
 
