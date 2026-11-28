@@ -575,6 +575,9 @@ tr: Desactiva o restablece los efectos.
 fr: Coups : %d
 tr: Movimientos: %d
 
+fr: Coups des alliés pris sur soi
+tr: Golpes de los aliados recibidos por ti
+
 fr: Coûte des PV actuels
 tr: Cuesta PV actuales
 
@@ -691,6 +694,9 @@ tr: Arena lanzada ante ti ciega a la horda.
 
 fr: Déclencher les deux pouvoirs d'un plateau de Roggle.
 tr: Activa los dos poderes de un tablero de Roggle.
+
+fr: En équipe, vous prenez sur vous une part des coups de vos coéquipiers proches.
+tr: En equipo, recibes en tu lugar una parte de los golpes de tus compañeros cercanos.
 
 fr: Fenêtre d'équipement du jeu
 tr: Ventana de equipo del juego
@@ -4538,6 +4544,9 @@ tr: Ninguna misión del atlas coincide.
 
 fr: Choisissez une quête de l'atlas.
 tr: Elige una misión del atlas.
+
+fr: Vous payez de vos PV trois coups terribles sur le monstre à portée de bras.
+tr: Pagas con tus PV tres golpes terribles contra el monstruo al alcance de la mano.
 
 fr: À faire
 tr: Por hacer

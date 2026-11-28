@@ -44,7 +44,7 @@ struct SkillRow {
 using Label = SurvivorsCodexFigureLabel;
 using Unit = SurvivorsCodexUnit;
 using Level = ro::sim::SkillLevel;
-constexpr std::array<SkillRow, 17> kSkillRows{{
+constexpr std::array<SkillRow, 18> kSkillRows{{
     {Label::kDamage, Unit::kPlain, [](const Level& level) -> std::int64_t { return level.damage; }},
     {Label::kCooldown, Unit::kMs,
      [](const Level& level) -> std::int64_t { return level.cooldown_ms; }},
@@ -71,6 +71,8 @@ constexpr std::array<SkillRow, 17> kSkillRows{{
     {Label::kStun, Unit::kMs, [](const Level& level) -> std::int64_t { return level.stun_ms; }},
     {Label::kHpCost, Unit::kPercent,
      [](const Level& level) -> std::int64_t { return level.self_hp_cost_pct; }},
+    {Label::kDevotion, Unit::kPercent,
+     [](const Level& level) -> std::int64_t { return level.devotion_pct; }},
 }};
 
 // LA LIGNE DU BONUS D'UNE POSTURE : son libellé et son unité suivent la

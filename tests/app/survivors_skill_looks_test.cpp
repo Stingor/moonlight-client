@@ -71,7 +71,7 @@ constexpr std::uint32_t kDrawsTried = 24;
     SkillArchetype archetype;
     moonclient::SkillBearer bearer;
   };
-  constexpr std::array<Row, 15> kRows = {{
+  constexpr std::array<Row, 16> kRows = {{
       {SkillArchetype::kOrbit, moonclient::SkillBearer::kHero},
       {SkillArchetype::kHoming, moonclient::SkillBearer::kHero},
       {SkillArchetype::kLinear, moonclient::SkillBearer::kHero},
@@ -88,6 +88,7 @@ constexpr std::uint32_t kDrawsTried = 24;
       // Le coup d'un allié tombe sur son monstre, un soin sur le héros soigné.
       {SkillArchetype::kSummon, moonclient::SkillBearer::kGround},
       {SkillArchetype::kMend, moonclient::SkillBearer::kGround},
+      {SkillArchetype::kDevotion, moonclient::SkillBearer::kHero},
   }};
   for (const Row& row : kRows) {
     if (row.archetype == archetype) return row.bearer;
@@ -176,7 +177,7 @@ TEST_CASE("Apparence des skills : les trois replis rendent exactement 22, 32 et 
 TEST_CASE("Apparence des skills : chaque évolution a sa ligne, sans repli", "[app][survivors]") {
   const ro::sim::SurvivorsRules& rules = ro::sim::ShippedSurvivorsRules();
   const moonclient::ArenaSkillLooks looks(rules);
-  REQUIRE(rules.evolutions.size() == 48);
+  REQUIRE(rules.evolutions.size() == 49);
   for (const ro::sim::EvolutionRule& evolution : rules.evolutions) {
     INFO("évolution " << evolution.evolved_skill_id);
     const moonclient::SkillLook* look = looks.Find(evolution.evolved_skill_id);

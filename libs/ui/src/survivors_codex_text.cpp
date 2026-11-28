@@ -213,6 +213,8 @@ namespace {
       return core::Tr("Coûte des PV actuels");
     case kStanceReflect:
       return core::Tr("Renvoi des coups au contact");
+    case kDevotion:
+      return core::Tr("Coups des alliés pris sur soi");
   }
   return "";
 }

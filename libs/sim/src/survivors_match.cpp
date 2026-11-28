@@ -83,6 +83,9 @@ void AppendSurvivorsNews(SurvivorsNews& into, SurvivorsNews&& more) {
   for (std::size_t index = 0; index < into.dodged_by_hero.size(); ++index) {
     into.dodged_by_hero[index] += more.dodged_by_hero[index];
   }
+  for (std::size_t index = 0; index < into.devoted_by_hero.size(); ++index) {
+    into.devoted_by_hero[index] += more.devoted_by_hero[index];
+  }
   into.dropped += more.dropped;
   Extend(into.cards_found, std::move(more.cards_found));
   Extend(into.revives, std::move(more.revives));

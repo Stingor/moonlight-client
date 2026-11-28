@@ -123,7 +123,7 @@ TEST_CASE("Règles survivors : la table livrée porte le ruleset 2", "[sim][surv
 
   // Le détail du catalogue est épinglé dans survivors_catalogue_test.cpp.
   REQUIRE(shipped.classes.size() == 6U);
-  REQUIRE(shipped.skills.size() == 116U);
+  REQUIRE(shipped.skills.size() == 118U);
   REQUIRE(shipped.cards.size() == 37U);
   REQUIRE(shipped.foes.size() == 116U);
   REQUIRE(shipped.waves.size() == 18U);

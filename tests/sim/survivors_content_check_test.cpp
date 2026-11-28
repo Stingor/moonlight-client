@@ -177,7 +177,7 @@ TEST_CASE("Contenu survivors : le ruleset 3 emploie chaque mécanique d'une arè
   // une vague, le recul, le rebond, l'aveuglement, la malédiction, le poison,
   // l'union, et les invocations qui marchent, soignent ou échangent leur place,
   // sous un groupe exclusif.
-  constexpr std::size_t kArchetypeCount = 15;
+  constexpr std::size_t kArchetypeCount = 16;
   bool walking_summon = false;
   bool healing_summon = false;
   bool swapping_summon = false;

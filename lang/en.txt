@@ -575,6 +575,9 @@ tr: Turns the effects off or back on.
 fr: Coups : %d
 tr: Moves: %d
 
+fr: Coups des alliés pris sur soi
+tr: Allies' blows taken on yourself
+
 fr: Coûte des PV actuels
 tr: Costs current HP
 
@@ -691,6 +694,9 @@ tr: Sand thrown ahead of you blinds the horde.
 
 fr: Déclencher les deux pouvoirs d'un plateau de Roggle.
 tr: Trigger both powers of a Roggle board.
+
+fr: En équipe, vous prenez sur vous une part des coups de vos coéquipiers proches.
+tr: In a team, you take on yourself a share of the blows dealt to nearby teammates.
 
 fr: Fenêtre d'équipement du jeu
 tr: Game equipment window
@@ -4538,6 +4544,9 @@ tr: No atlas quest matches.
 
 fr: Choisissez une quête de l'atlas.
 tr: Choose a quest from the atlas.
+
+fr: Vous payez de vos PV trois coups terribles sur le monstre à portée de bras.
+tr: You pay with your HP for three terrible blows on the monster within arm's reach.
 
 fr: À faire
 tr: To do

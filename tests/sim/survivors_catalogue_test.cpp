@@ -165,7 +165,7 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   // Le Croisé, monté sur son Peco Peco, Paladin une fois rené : hors
   // classement.
   CHECK(shipped.classes[5].job_id == 14);
-  CHECK(shipped.classes[5].skill_pool.size() == 9U);
+  CHECK(shipped.classes[5].skill_pool.size() == 10U);
   CHECK(shipped.classes[5].card_pool.size() == 18U);
   CHECK(shipped.classes[5].lent_cards.size() == 6U);
   CHECK(shipped.classes[5].evolved_job_id == 14);
@@ -173,9 +173,9 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   CHECK(shipped.classes[5].reborn_job_id == 4015);
   CHECK(shipped.classes[5].reborn_mounted_job_id == 4022);
   CHECK(shipped.classes[5].free_play_only);
-  CHECK(shipped.skills.size() == 116U);
+  CHECK(shipped.skills.size() == 118U);
   CHECK(shipped.cards.size() == 37U);
-  CHECK(shipped.evolutions.size() == 48U);
+  CHECK(shipped.evolutions.size() == 49U);
   // La prairie, le désert de Morroc, les neiges de Lutie, puis le labo.
   CHECK(shipped.foes.size() == 116U);
   CHECK(shipped.waves.size() == 18U);
@@ -484,7 +484,7 @@ TEST_CASE("Catalogue survivors : les skills neufs, les évolutions et les cartes
     SkillArchetype archetype;
     std::uint16_t partner_skill_id = 0;
   };
-  constexpr std::array<PinnedEvolution, 48> kPinnedEvolutions{{
+  constexpr std::array<PinnedEvolution, 49> kPinnedEvolutions{{
       {19, 4019, 83, SkillArchetype::kClusterBlast},
       {10, 4009, 81, SkillArchetype::kOrbit},
       {18, 4072, 80, SkillArchetype::kRing},
@@ -537,13 +537,14 @@ TEST_CASE("Catalogue survivors : les skills neufs, les évolutions et les cartes
       {8001, 4216, 8004, SkillArchetype::kSummon},
       {8005, 4216, 8008, SkillArchetype::kSummon},
       // Le Croisé : Holy Cross, Grand Cross, l'union de Shield Boomerang et de
-      // Shield Charge, Heal, Auto Guard, Reflect Shield.
+      // Shield Charge, Heal, Auto Guard, Reflect Shield, Devotion.
       {253, 4358, 367, SkillArchetype::kTargetStrike},
       {254, 4565, 2321, SkillArchetype::kStorm},
       {251, 0, 480, SkillArchetype::kTargetStrike, 250},
       {28, 4319, 369, SkillArchetype::kMend},
       {249, 4572, 2318, SkillArchetype::kReflex},
       {252, 4116, 2311, SkillArchetype::kStance},
+      {255, 4354, 368, SkillArchetype::kTargetStrike},
   }};
   REQUIRE(Shipped().evolutions.size() == kPinnedEvolutions.size());
   for (std::size_t index = 0; index < kPinnedEvolutions.size(); ++index) {

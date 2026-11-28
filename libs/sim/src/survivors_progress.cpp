@@ -126,7 +126,8 @@ struct OfferCandidate {
 
 // Les offres possibles, skills puis cartes, dans l'ordre des réserves : un
 // possédé sous son niveau maximal, un nouveau tant qu'un emplacement est libre.
-// Un Id banni ou verrouillé n'y entre pas, ni un skill dont le héros possède
+// Un Id banni ou verrouillé n'y entre pas, ni un skill de coop dans une partie
+// seule, ni un skill dont le héros possède
 // l'évolué, qu'il en soit le premier skill ou le second d'une union, ni un
 // nouveau d'un groupe exclusif dont il tient déjà un skill.
 [[nodiscard]] std::vector<OfferCandidate> OfferCandidates(SurvivorsField& field) {
@@ -160,7 +161,7 @@ struct OfferCandidate {
   for (const std::uint16_t skill_id : hero_class.skill_pool) {
     const SurvivorsSkillRule* rule = FindSkill(rules, skill_id);
     if (rule == nullptr || Banished(field, skill_id) || Locked(field, skill_id)) continue;
-    if (spent(skill_id)) continue;
+    if (spent(skill_id) || (rule->coop_only && field.allies.empty())) continue;
     if (const OwnedSkill* owned = OwnedSkillOf(hero, skill_id); owned != nullptr) {
       if (std::size_t{owned->level} < rule->levels.size()) {
         candidates.push_back(

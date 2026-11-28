@@ -130,6 +130,53 @@ namespace {
                                     kWholeChance);
 }
 
+// Le coéquipier qui protège le héros en scène, et la part qu'il en prend.
+struct Devotion {
+  std::size_t hero_index = 0;
+  std::int32_t pct = 0;  // nulle : personne ne le protège
+};
+
+// LE PROTECTEUR : le premier coéquipier, par index, debout, touchable, au-dessus
+// d'un PV, qui tient une dévotion dont la portée atteint le héros en scène.
+[[nodiscard]] Devotion DevotionFor(const SurvivorsField& field) {
+  for (std::size_t index = 0; index < HeroCount(field); ++index) {
+    if (index == field.stage) continue;
+    const SurvivorsHero& guard = HeroAt(field, index);
+    if (guard.down || guard.hp <= 1 || field.step < guard.invulnerable_until_step) continue;
+    for (const OwnedSkill& owned : guard.skills) {
+      const SurvivorsSkillRule* rule = FindSkill(*field.rules, owned.skill_id);
+      if (rule == nullptr || rule->archetype != SkillArchetype::kDevotion) continue;
+      const SkillLevel* level = LevelOf(*rule, owned);
+      if (level == nullptr) continue;
+      const std::int64_t reach = level->reach_units;
+      if (DistanceSquared(guard.position, field.hero.position) <= reach * reach) {
+        return {.hero_index = index, .pct = level->devotion_pct};
+      }
+    }
+  }
+  return {};
+}
+
+// LA DÉVOTION : le protecteur prend sur lui sa part du coup `damage`, avant
+// toute armure, au plus ce qui le laisse à un PV ; elle compte comme une
+// blessure à son nom. Rend ce qui reste au héros en scène.
+[[nodiscard]] std::int32_t Devote(SurvivorsField& field, std::int32_t damage) {
+  if (field.allies.empty() || field.rules == nullptr) return damage;
+  const Devotion devotion = DevotionFor(field);
+  if (devotion.pct <= 0) return damage;
+  SurvivorsHero& guard = HeroRef(field, devotion.hero_index);
+  const auto share = static_cast<std::int32_t>(std::clamp<std::int64_t>(
+      std::int64_t{damage} * devotion.pct / kPercent, 0, std::int64_t{guard.hp} - 1));
+  if (share == 0) return damage;
+  guard.hp -= share;
+  field.news.hero_hurt = SaturatedAdd(field.news.hero_hurt, share);
+  field.news.hurt_by_hero[devotion.hero_index] =
+      SaturatedAdd(field.news.hurt_by_hero[devotion.hero_index], share);
+  field.news.devoted_by_hero[devotion.hero_index] =
+      SaturatedAdd(field.news.devoted_by_hero[devotion.hero_index], share);
+  return damage - share;
+}
+
 }  // namespace
 
 bool HurtHero(SurvivorsField& field, std::int32_t damage) {
@@ -140,6 +187,7 @@ bool HurtHero(SurvivorsField& field, std::int32_t damage) {
     ++field.news.dodged_by_hero[field.stage];
     return false;
   }
+  damage = Devote(field, damage);
   const std::int32_t armor = hero.stats.Of(SurvivorsStat::kArmor);
   // En 64 bits : une armure négative ne fait pas déborder la soustraction.
   const std::int32_t taken = static_cast<std::int32_t>(std::clamp<std::int64_t>(

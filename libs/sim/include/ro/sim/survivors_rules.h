@@ -88,6 +88,11 @@ enum class SkillArchetype : std::uint8_t {
   // SOIN : le héros debout le plus blessé à `reach_units`, lui compris, reprend
   // `heal_pct` % de ses PV max, à la recharge. Rien ne part sans blessé.
   kMend,
+  // LA DÉVOTION : passive, elle ne tire rien. Un coup que prend un autre héros
+  // debout à `reach_units` du héros qui la tient se partage : `devotion_pct` %
+  // en reviennent à ce protecteur, que cette part ne fait jamais tomber, et
+  // l'allié n'encaisse que le reste.
+  kDevotion,
 };
 // Vrai pour un coup lancé de loin : projectile, tir guidé ou éclats visés. Les
 // frappes, les zones posées et les aires autour du héros n'en sont pas.
@@ -231,6 +236,9 @@ struct SkillLevel {
   // coûte, sans le faire descendre sous la moitié de ses PV max ; au plus
   // kMostSelfHpCostPct.
   std::int32_t self_hp_cost_pct = 0;
+  // Dévotion : la part, en %, des coups d'un allié à portée que le héros prend
+  // sur lui.
+  std::int32_t devotion_pct = 0;
 };
 
 // La vitesse d'un tir en sous-unités par pas, tronquée vers zéro : celle du
@@ -264,6 +272,9 @@ struct SurvivorsSkillRule {
   // 2 à la première évolution du héros. Son nom et son icône sont ceux de
   // l'objet, côté app.
   std::span<const std::uint16_t> weapon_item_ids;
+  // LA COOP SEULE : le skill n'est offert qu'à une équipe ; une partie seule ne
+  // le voit jamais aux offres.
+  bool coop_only = false;
 };
 
 // Vrai pour le coup de l'arme d'une classe.

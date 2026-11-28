@@ -183,6 +183,9 @@ struct SurvivorsNews {
   std::array<std::int32_t, kMostHeroes> hurt_by_hero = {};
   // Les coups que chaque héros a esquivés.
   std::array<std::uint32_t, kMostHeroes> dodged_by_hero = {};
+  // Les PV que chaque héros a pris sur lui à la place d'un coéquipier, par sa
+  // dévotion : déjà comptés dans `hurt_by_hero`.
+  std::array<std::int32_t, kMostHeroes> devoted_by_hero = {};
   std::uint32_t dropped = 0;  // nouvelles écartées par les plafonds
   std::vector<SurvivorsCardNews> cards_found;
   std::vector<SurvivorsReviveNews> revives;

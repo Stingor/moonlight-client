@@ -36,12 +36,6 @@ constexpr std::uint32_t kSwapVeilMs = 600;
 // La part des PV d'un héros, en millièmes, qui départage les blessés.
 constexpr std::int64_t kHealthPerMille = 1000;
 
-// Le héros `hero_index`, en écriture.
-[[nodiscard]] SurvivorsHero& HeroRef(SurvivorsField& field, std::size_t hero_index) {
-  if (hero_index == field.stage) return field.hero;
-  return field.allies[(hero_index == 0 ? field.stage : hero_index) - 1U].hero;
-}
-
 // Les alliés de toute l'équipe.
 [[nodiscard]] std::size_t TeamSummons(const SurvivorsField& field) {
   std::size_t count = 0;
@@ -225,6 +219,11 @@ void Strike(SurvivorsField& field, SurvivorsSummon& summon, const SurvivorsSkill
 }
 
 }  // namespace
+
+SurvivorsHero& HeroRef(SurvivorsField& field, std::size_t hero_index) {
+  if (hero_index == field.stage) return field.hero;
+  return field.allies[(hero_index == 0 ? field.stage : hero_index) - 1U].hero;
+}
 
 bool FireSummon(SurvivorsField& field, std::uint8_t slot, const SurvivorsSkillRule& rule,
                 const SkillLevel& level) {

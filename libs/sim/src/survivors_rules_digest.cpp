@@ -55,15 +55,16 @@ void PutNumbers(FnvDigest& digest, std::span<const Number> numbers) {
 }
 
 void PutSkillLevel(FnvDigest& digest, const SkillLevel& level) {
-  PutAll(
-      digest, level.damage, level.cooldown_ms, level.amount, level.interval_ms, level.reach_units,
-      level.speed_units_per_s, level.hit_radius_units, level.life_ms, level.rest_ms,
-      level.period_ms, level.rehit_ms, level.pierce, level.chill_ms, level.area_radius_units,
-      level.splash_pct, level.length_units, level.zone_hits, level.knockback_units, level.freeze_ms,
-      level.bounces, level.bounce_pct, level.bounce_reach_units, level.freeze_from_wave,
-      level.blind_ms, level.curse_ms, level.cone_half_steps, level.block_hp, level.stance_bonus,
-      level.poison_ms, level.poison_tick_damage, level.reflex_below_hp_pct, level.reflex_sheathes,
-      level.summon_class, level.leash_units, level.heal_pct, level.stun_ms, level.self_hp_cost_pct);
+  PutAll(digest, level.damage, level.cooldown_ms, level.amount, level.interval_ms,
+         level.reach_units, level.speed_units_per_s, level.hit_radius_units, level.life_ms,
+         level.rest_ms, level.period_ms, level.rehit_ms, level.pierce, level.chill_ms,
+         level.area_radius_units, level.splash_pct, level.length_units, level.zone_hits,
+         level.knockback_units, level.freeze_ms, level.bounces, level.bounce_pct,
+         level.bounce_reach_units, level.freeze_from_wave, level.blind_ms, level.curse_ms,
+         level.cone_half_steps, level.block_hp, level.stance_bonus, level.poison_ms,
+         level.poison_tick_damage, level.reflex_below_hp_pct, level.reflex_sheathes,
+         level.summon_class, level.leash_units, level.heal_pct, level.stun_ms,
+         level.self_hp_cost_pct, level.devotion_pct);
 }
 
 void PutBehaviour(FnvDigest& digest, const FoeBehaviour& behaviour) {
@@ -208,7 +209,7 @@ std::uint64_t SurvivorsRulesDigest(const SurvivorsRules& rules) {
   PutEach(digest, rules.classes, [&](const ClassRule& rule) { PutClass(digest, rule); });
   PutEach(digest, rules.skills, [&](const SurvivorsSkillRule& rule) {
     PutAll(digest, rule.skill_id, rule.archetype, rule.target, rule.element, rule.stance_stat,
-           rule.cone_behind, rule.exclusive_group);
+           rule.cone_behind, rule.exclusive_group, rule.coop_only);
     PutEach(digest, rule.levels, [&](const SkillLevel& level) { PutSkillLevel(digest, level); });
     PutNumbers(digest, rule.weapon_item_ids);
   });

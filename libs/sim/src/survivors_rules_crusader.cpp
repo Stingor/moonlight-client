@@ -72,6 +72,12 @@ constexpr std::uint32_t kReflectShieldLifeMs = 9000;
 constexpr std::int32_t kReflectDamageSplashCells = 2;
 constexpr std::int32_t kReflectDamageSplashPct = 60;
 
+// Sacrifice : trois coups au contact, chaque salve au prix d'une part des PV.
+constexpr std::uint8_t kSacrificeHits = 3;
+constexpr std::uint32_t kSacrificeIntervalMs = 150;
+constexpr std::int32_t kSacrificeReachTenths = 30;
+constexpr std::int32_t kSacrificeHpCostPct = 9;
+
 // Un niveau de Holy Cross : deux coups de `damage`, à `reach_tenths` dixièmes
 // de case, qui aveuglent.
 [[nodiscard]] constexpr SkillLevel Cross(std::int32_t damage, std::uint32_t cooldown_ms,
@@ -148,6 +154,13 @@ constexpr std::int32_t kReflectDamageSplashPct = 60;
 [[nodiscard]] constexpr SkillLevel Stance(std::uint32_t life_ms, std::uint32_t cooldown_ms,
                                           std::int32_t bonus) noexcept {
   return SkillLevel{.cooldown_ms = cooldown_ms, .life_ms = life_ms, .stance_bonus = bonus};
+}
+
+// Un niveau de dévotion : `devotion_pct` % des coups des alliés à `reach_cells`
+// cases.
+[[nodiscard]] constexpr SkillLevel Devote(std::int32_t devotion_pct,
+                                          std::int32_t reach_cells) noexcept {
+  return SkillLevel{.reach_units = Cells(reach_cells), .devotion_pct = devotion_pct};
 }
 
 // Cross(dégâts de chaque coup, recharge en ms, portée en dixièmes).
@@ -258,6 +271,18 @@ constexpr std::array<SkillLevel, kMostSkillLevels> kSpearQuickenLevels{{
     Stance(8000, 11000, 30),
 }};
 
+// Devote(part détournée en %, portée en cases).
+constexpr std::array<SkillLevel, kMostSkillLevels> kDevotionLevels{{
+    Devote(10, 5),
+    Devote(12, 5),
+    Devote(14, 6),
+    Devote(16, 6),
+    Devote(18, 6),
+    Devote(20, 7),
+    Devote(23, 7),
+    Devote(26, 8),
+}};
+
 // ── Les évolués : un niveau chacun, que seul un coffre donne ──────────────
 
 // Pressure : la lumière sacrée écrase le plus fort.
@@ -299,6 +324,17 @@ constexpr std::array<SkillLevel, 1> kReflectDamageLevels{{
      .area_radius_units = Cells(kReflectDamageSplashCells),
      .splash_pct = kReflectDamageSplashPct,
      .stance_bonus = 50},
+}};
+
+// Sacrifice : le Croisé paie de sa vie des coups plus lourds que tous les
+// siens.
+constexpr std::array<SkillLevel, 1> kSacrificeLevels{{
+    {.damage = 240,
+     .cooldown_ms = 1600,
+     .amount = kSacrificeHits,
+     .interval_ms = kSacrificeIntervalMs,
+     .reach_units = CellTenths(kSacrificeReachTenths),
+     .self_hp_cost_pct = kSacrificeHpCostPct},
 }};
 
 constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvolvedSkillCount>
@@ -374,6 +410,15 @@ constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvol
          .element = SurvivorsElement::kNeutral,
          .levels = kReflectShieldLevels,
          .stance_stat = SurvivorsStat::kReflectPct},
+        {.skill_id = kDevotionId,
+         .key = "devotion",
+         .description = core::TrText(
+             "En équipe, vous prenez sur vous une part des coups de vos coéquipiers proches."),
+         .archetype = SkillArchetype::kDevotion,
+         .target = TargetRule::kNearest,
+         .element = SurvivorsElement::kNeutral,
+         .levels = kDevotionLevels,
+         .coop_only = true},
         {.skill_id = kPressureId,
          .key = "pressure",
          .description = core::TrText("La lumière sacrée écrase le monstre le plus fort."),
@@ -418,6 +463,14 @@ constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvol
          .element = SurvivorsElement::kNeutral,
          .levels = kReflectDamageLevels,
          .stance_stat = SurvivorsStat::kReflectPct},
+        {.skill_id = kSacrificeId,
+         .key = "sacrifice",
+         .description = core::TrText(
+             "Vous payez de vos PV trois coups terribles sur le monstre à portée de bras."),
+         .archetype = SkillArchetype::kTargetStrike,
+         .target = TargetRule::kNearest,
+         .element = SurvivorsElement::kNeutral,
+         .levels = kSacrificeLevels},
     }};
 
 constexpr std::array<EvolutionRule, kCrusaderEvolvedSkillCount> kCrusaderEvolutions{{
@@ -435,13 +488,14 @@ constexpr std::array<EvolutionRule, kCrusaderEvolvedSkillCount> kCrusaderEvoluti
     {.skill_id = kReflectShieldId,
      .card_item_id = kIsisCardId,
      .evolved_skill_id = kReflectDamageId},
+    {.skill_id = kDevotionId, .card_item_id = kGeminiCardId, .evolved_skill_id = kSacrificeId},
 }};
 
 constexpr std::array<std::uint16_t, 3> kCrusaderStarterSkills{kHolyCrossId, kShieldChargeId,
                                                               kShieldBoomerangId};
 constexpr std::array<std::uint16_t, kCrusaderPoolSkillCount> kCrusaderSkillPool{
-    kHolyCrossId, kShieldChargeId, kShieldBoomerangId, kGrandCrossId,   kHealId,
-    kAutoGuardId, kDefenderId,     kSpearQuickenId,    kReflectShieldId};
+    kHolyCrossId, kShieldChargeId, kShieldBoomerangId, kGrandCrossId,    kHealId,
+    kAutoGuardId, kDefenderId,     kSpearQuickenId,    kReflectShieldId, kDevotionId};
 
 // Seyren Windsor : ses coups portent plus, comme Hornet.
 constexpr std::array<std::int32_t, kMostCardLevels> kSeyrenLevels{6, 12, 18, 24, 30};

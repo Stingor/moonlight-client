@@ -36,6 +36,18 @@ namespace {
   return std::nullopt;
 }
 
+// Le premier effet que l'annonce du skill fait naître, d'après sa suite : celui
+// d'un skill qui ne frappe pas, comme Devotion ; rien sans annonce d'effet.
+[[nodiscard]] std::optional<std::uint32_t> AnnouncedSuiteEffectOf(std::uint16_t skill_id) {
+  for (const ro::render::SkillSuiteStep& step :
+       ro::render::SkillSuiteOf(skill_id, ro::render::SkillSuiteMoment::kAnnounced)) {
+    if (step.kind == ro::render::SkillSuiteKind::kEffect && step.effect_id != 0) {
+      return step.effect_id;
+    }
+  }
+  return std::nullopt;
+}
+
 // L'amorce d'un piège, celle de la mine pour les pièges qui n'en ont pas ; rien
 // pour un skill qui n'est pas un piège.
 [[nodiscard]] std::optional<std::uint32_t> TrapPrimerOf(std::uint16_t skill_id) {
@@ -201,6 +213,7 @@ namespace {
     case ro::sim::SkillArchetype::kCone:
     case ro::sim::SkillArchetype::kStance:
     case ro::sim::SkillArchetype::kReflex:
+    case ro::sim::SkillArchetype::kDevotion:
       return SkillBearer::kHero;
     // Un allié porte ses coups : son effet tombe sur le monstre qu'il frappe. Un
     // soin tombe sur le héros soigné, qui n'est pas toujours le lanceur.
@@ -419,6 +432,8 @@ SkillLook SkillLookOf(const ro::sim::SurvivorsSkillRule& skill) {
   } else if (const std::optional<std::uint32_t> fallback = FallbackEffectOf(shown)) {
     look.effect_id = *fallback;
     look.fallback = true;
+  } else if (const std::optional<std::uint32_t> announced = AnnouncedSuiteEffectOf(shown)) {
+    look.effect_id = *announced;
   }
   const std::int32_t hit = ro::render::SkillHitEffect(shown, true, true);
   look.hit_effect_id = hit >= 0 ? static_cast<std::uint32_t>(hit) : kPlainHitEffect;

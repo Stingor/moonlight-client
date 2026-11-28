@@ -246,11 +246,16 @@ void AdvanceVote(SurvivorsField& field, std::span<const SurvivorsTeamInput> inpu
 // de ReviveRule.
 void RaiseHero(SurvivorsField& field);
 
+// survivors_summons.cpp. Le héros `hero_index`, en écriture : celui en scène ou
+// l'équipement d'un coéquipier.
+[[nodiscard]] SurvivorsHero& HeroRef(SurvivorsField& field, std::size_t hero_index);
+
 // survivors_hero.cpp. `damage` moins l'armure du héros, au moins 1, retiré de
 // ses PV et compté dans `hero_hurt` ; rien pendant l'invulnérabilité d'une
-// relève ou d'un réflexe. Debout, le coup peut déclencher son réflexe
-// (TriggerReflex). PV à 0 : une vie de réserve le relève (ReviveRule) et rend
-// faux ; sans vie, kOver, kFell, et vrai.
+// relève ou d'un réflexe. En coop, un coéquipier qui tient une dévotion en
+// prend d'abord sa part (SkillArchetype::kDevotion). Debout, le coup peut
+// déclencher son réflexe (TriggerReflex). PV à 0 : une vie de réserve le relève
+// (ReviveRule) et rend faux ; sans vie, kOver, kFell, et vrai.
 bool HurtHero(SurvivorsField& field, std::int32_t damage);
 // survivors_skills.cpp. Le réflexe du héros en scène part, s'il en a un de prêt
 // et que ses PV sont sous son seuil : invulnérable dès ce pas et pendant

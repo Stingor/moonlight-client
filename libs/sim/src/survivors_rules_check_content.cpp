@@ -248,6 +248,15 @@ constexpr std::int64_t kReflexLeastRestMs = 1000;
        level.reflex_below_hp_pct > kWholeHpPct)) {
     return Refuse(at + "de réflexe sans durée, sans recharge, ou de seuil hors de [1, 100] %");
   }
+  // Une dévotion détourne une part des coups, jamais tous, à portée ; elle seule
+  // en détourne.
+  if (skill.archetype == SkillArchetype::kDevotion &&
+      (level.devotion_pct <= 0 || level.devotion_pct >= kWholeHpPct || level.reach_units <= 0)) {
+    return Refuse(at + "de dévotion de part hors de [1, 99] %, ou sans portée");
+  }
+  if (level.devotion_pct != 0 && skill.archetype != SkillArchetype::kDevotion) {
+    return Refuse(at + "part détournée hors d'une dévotion");
+  }
   // Un poison a une durée et des dégâts, et seuls ces coups le posent.
   if ((level.poison_ms == 0) != (level.poison_tick_damage <= 0)) {
     return Refuse(at + "de poison sans durée ou sans dégâts");

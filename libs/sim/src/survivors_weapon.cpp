@@ -84,6 +84,7 @@ SkillLevel WeaponLevelOf(const SurvivorsField& field, const SurvivorsSkillRule& 
     case SkillArchetype::kReflex:
     case SkillArchetype::kSummon:
     case SkillArchetype::kMend:
+    case SkillArchetype::kDevotion:
       break;
   }
   return played;

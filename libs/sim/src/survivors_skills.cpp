@@ -507,8 +507,12 @@ void FireSkills(SurvivorsField& field) {
     const bool weapon = IsWeaponSkill(*rule);
     const SkillLevel played = weapon ? WeaponLevelOf(field, *rule, *rule_level) : *rule_level;
     const SkillLevel* level = &played;
-    // Un réflexe part d'un coup reçu ; une posture se tient même sans frapper.
-    if (rule->archetype == SkillArchetype::kReflex) continue;
+    // Un réflexe part d'un coup reçu, une dévotion du coup qu'un allié reçoit ;
+    // une posture se tient même sans frapper.
+    if (rule->archetype == SkillArchetype::kReflex ||
+        rule->archetype == SkillArchetype::kDevotion) {
+      continue;
+    }
     if (rule->archetype == SkillArchetype::kStance) {
       TendStance(field, index, *rule, *level);
       continue;
@@ -558,9 +562,10 @@ void FireSkills(SurvivorsField& field) {
       case SkillArchetype::kMend:
         fired = FireMend(field, *rule, *level);
         break;
-      case SkillArchetype::kOrbit:   // tournée plus haut
-      case SkillArchetype::kStance:  // tenue plus haut
-      case SkillArchetype::kReflex:  // écarté plus haut
+      case SkillArchetype::kOrbit:     // tournée plus haut
+      case SkillArchetype::kStance:    // tenue plus haut
+      case SkillArchetype::kReflex:    // écarté plus haut
+      case SkillArchetype::kDevotion:  // écartée plus haut
         break;
     }
     // Sans salve, le skill attend : il tire au premier pas où il le peut.

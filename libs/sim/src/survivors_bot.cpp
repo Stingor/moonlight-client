@@ -618,11 +618,11 @@ const SurvivorsBotProfile& MerchantBotProfile() {
 
 const SurvivorsBotProfile& CrusaderBotProfile() {
   // Ses coups de départ, puis Reflect Shield, ce qui le fait encaisser et
-  // rendre, Grand Cross, le soin et la parade ; Shield Charge, qui fait son
-  // union avec Shield Boomerang, est déjà tenu. Les autres postures viennent en
-  // dernier.
-  static constexpr std::array<std::uint16_t, 9> kSkillOrder{253, 251, 250, 252, 254,
-                                                            28,  249, 257, 258};
+  // rendre, la dévotion en équipe, Grand Cross, le soin et la parade ; Shield
+  // Charge, qui fait son union avec Shield Boomerang, est déjà tenu. Les autres
+  // postures viennent en dernier.
+  static constexpr std::array<std::uint16_t, 10> kSkillOrder{253, 251, 250, 252, 255,
+                                                             254, 28,  249, 257, 258};
   // Les cartes qui ouvrent ses évolutions d'abord, puis le Peco Peco et les
   // passifs du Magicien.
   static constexpr std::array<std::uint16_t, 18> kCardOrder{4358, 4565, 4319, 4572, 4116, 4354,

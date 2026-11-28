@@ -1,6 +1,7 @@
-// LE CROISÉ, ÉTAPE 2 : il renvoie les coups reçus au contact, son bouclier
-// étourdit, sa croix aveugle, et Grand Cross lui coûte une part de ses PV,
-// sans le faire passer sous la moitié de ses PV max.
+// LE CROISÉ : il renvoie les coups reçus au contact, son bouclier étourdit, sa
+// croix aveugle, et Grand Cross lui coûte une part de ses PV, sans le faire
+// passer sous la moitié de ses PV max. En équipe, sa dévotion prend sur lui une
+// part des coups de ses coéquipiers proches.
 
 #include <algorithm>
 #include <cstddef>
@@ -93,6 +94,92 @@ void Disarm(SurvivorsField& field, std::size_t rank) {
 void Give(SurvivorsField& field, std::uint16_t skill_id) {
   field.hero.skills.push_back(
       ro::sim::OwnedSkill{.skill_id = skill_id, .level = 1, .ready_step = field.step});
+}
+
+// LA DÉVOTION, en coop à deux : le Croisé en tête, un Magicien allié.
+constexpr std::uint16_t kMageClassId = 1;
+constexpr std::uint16_t kFireBoltId = 19;
+constexpr std::uint16_t kDevotionId = 255;
+constexpr std::uint16_t kSacrificeId = 368;
+constexpr std::uint8_t kDevotionTopLevel = 8;
+constexpr std::int32_t kDevotionTopPct = 26;
+constexpr std::int32_t kDevotionTopReachCells = 8;
+constexpr std::int32_t kNearCells = 3;
+constexpr std::size_t kCrusaderIndex = 0;
+constexpr std::size_t kMageIndex = 1;
+constexpr std::uint8_t kPlentyOfRerolls = 60;
+// À portée de bras : sous la portée de Sacrifice.
+constexpr std::int32_t kArmTenths = 15;
+
+[[nodiscard]] ro::sim::SurvivorsStart TeamStart() {
+  ro::sim::SurvivorsStart start{.seed = kSeed,
+                                .class_id = kCrusaderClassId,
+                                .arena_id = kPlainsArenaId,
+                                .first_skill_id = kHolyCrossId};
+  start.allies.push_back(
+      ro::sim::SurvivorsAllyStart{.class_id = kMageClassId, .first_skill_id = kFireBoltId});
+  return start;
+}
+
+// Le Croisé, qui tient sa dévotion au plus haut niveau, et le Magicien à
+// `mage_cells` cases de lui, sous un monstre robuste qui le touche. Aucun n'a
+// d'autre skill ni d'armure. Le Croisé reste en scène.
+[[nodiscard]] SurvivorsRun GuardedMage(std::int32_t mage_cells) {
+  auto run = SurvivorsRun::Start(Rules(), TeamStart());
+  REQUIRE(run.has_value());
+  SurvivorsField& field = run->field_for_tests();
+  field.foes.clear();
+  field.hero.skills = {ro::sim::OwnedSkill{
+      .skill_id = kDevotionId, .level = kDevotionTopLevel, .ready_step = field.step}};
+  SetStat(field.hero, SurvivorsStat::kArmor, 0);
+  const ro::sim::FieldPoint crusader_at = field.hero.position;
+  run->PutHeroOnStage(kMageIndex);
+  field.hero.skills.clear();
+  field.hero.position = crusader_at + ro::sim::FieldPoint{ro::sim::Cells(mage_cells), 0};
+  field.hero.previous_position = field.hero.position;
+  SetStat(field.hero, SurvivorsStat::kArmor, 0);
+  (void)PlaceSteady(field, field.hero.position);
+  run->PutHeroOnStage(kCrusaderIndex);
+  return std::move(*run);
+}
+
+// Un pas de toute l'équipe, sans montée de niveau ni gemme : rend ses nouvelles.
+[[nodiscard]] ro::sim::SurvivorsNews StepTeamOnce(SurvivorsRun& run) {
+  SurvivorsField& field = run.field_for_tests();
+  for (std::size_t index = 0; index < ro::sim::HeroCount(field); ++index) {
+    run.PutHeroOnStage(index);
+    field.hero.exp = 0;
+  }
+  run.PutHeroOnStage(kCrusaderIndex);
+  field.gems.clear();
+  (void)run.TakeNews();
+  run.Step(ro::sim::SurvivorsInput{});
+  return run.TakeNews();
+}
+
+// Vrai si une offre de Devotion sort d'une montée de niveau, en relançant le
+// tirage tant qu'une relance reste.
+[[nodiscard]] bool DevotionOffered(ro::sim::SurvivorsStart start) {
+  start.loadout.rerolls = kPlentyOfRerolls;
+  auto run = SurvivorsRun::Start(Rules(), start);
+  REQUIRE(run.has_value());
+  SurvivorsField& field = run->field_for_tests();
+  field.foes.clear();
+  field.gems.push_back(ro::sim::SurvivorsGem{.position = field.hero.position,
+                                             .previous_position = field.hero.position,
+                                             .exp = ro::sim::TeamExpToNext(field) * 2,
+                                             .pull_units = 0});
+  run->Step(ro::sim::SurvivorsInput{});
+  REQUIRE(field.phase == ro::sim::SurvivorsPhase::kChoosing);
+  for (;;) {
+    for (const ro::sim::SurvivorsOffer& offer : field.offers) {
+      if (offer.id == kDevotionId) return true;
+    }
+    if (!run->Answer(
+            ro::sim::SurvivorsAnswer{.kind = ro::sim::AnswerKind::kReroll, .offer_index = 0})) {
+      return false;
+    }
+  }
 }
 
 }  // namespace
@@ -308,4 +395,87 @@ TEST_CASE("Croisé survivors : Randel et Paladin Randel portent leurs cartes au 
     REQUIRE(holders.size() == 1U);
     CHECK(holders.front()->class_id == kCrusaderClassId);
   }
+}
+
+TEST_CASE("Croisé survivors : la dévotion prend sa part des coups d'un allié proche",
+          "[sim][survivors]") {
+  SurvivorsRun run = GuardedMage(kNearCells);
+  const ro::sim::SurvivorsNews news = StepTeamOnce(run);
+  const std::int32_t mage_hurt = news.hurt_by_hero[kMageIndex];
+  const std::int32_t crusader_hurt = news.hurt_by_hero[kCrusaderIndex];
+  REQUIRE(mage_hurt > 0);
+  // Sans armure, le coup entier se partage : la part du Croisé, puis le reste.
+  const std::int32_t blow = mage_hurt + crusader_hurt;
+  CHECK(crusader_hurt == blow * kDevotionTopPct / kWholeChancePct);
+  CHECK(crusader_hurt > 0);
+  CHECK(news.devoted_by_hero[kCrusaderIndex] == crusader_hurt);
+  CHECK(news.devoted_by_hero[kMageIndex] == 0);
+  CHECK(news.hero_hurt == blow);
+}
+
+TEST_CASE("Croisé survivors : hors de portée, la dévotion ne prend rien", "[sim][survivors]") {
+  SurvivorsRun run = GuardedMage(kDevotionTopReachCells + kNearCells);
+  const ro::sim::SurvivorsNews news = StepTeamOnce(run);
+  CHECK(news.hurt_by_hero[kMageIndex] > 0);
+  CHECK(news.hurt_by_hero[kCrusaderIndex] == 0);
+  CHECK(news.devoted_by_hero[kCrusaderIndex] == 0);
+}
+
+TEST_CASE("Croisé survivors : la dévotion ne fait jamais tomber le Croisé", "[sim][survivors]") {
+  SECTION("à deux PV, il n'en donne qu'un") {
+    SurvivorsRun run = GuardedMage(kNearCells);
+    run.field_for_tests().hero.hp = 2;
+    const ro::sim::SurvivorsNews news = StepTeamOnce(run);
+    CHECK(news.devoted_by_hero[kCrusaderIndex] == 1);
+    CHECK(ro::sim::HeroAt(run.field(), kCrusaderIndex).hp == 1);
+    CHECK_FALSE(ro::sim::HeroAt(run.field(), kCrusaderIndex).down);
+  }
+  SECTION("à un PV, il ne protège plus") {
+    SurvivorsRun run = GuardedMage(kNearCells);
+    run.field_for_tests().hero.hp = 1;
+    const ro::sim::SurvivorsNews news = StepTeamOnce(run);
+    CHECK(news.hurt_by_hero[kMageIndex] > 0);
+    CHECK(news.devoted_by_hero[kCrusaderIndex] == 0);
+  }
+  SECTION("à terre, il ne protège plus personne") {
+    SurvivorsRun run = GuardedMage(kNearCells);
+    run.field_for_tests().hero.down = true;
+    const ro::sim::SurvivorsNews news = StepTeamOnce(run);
+    CHECK(news.hurt_by_hero[kMageIndex] > 0);
+    CHECK(news.devoted_by_hero[kCrusaderIndex] == 0);
+  }
+}
+
+TEST_CASE("Croisé survivors : la dévotion n'est offerte qu'à une équipe", "[sim][survivors]") {
+  const ro::sim::SurvivorsSkillRule* devotion = ro::sim::FindSkill(Rules(), kDevotionId);
+  REQUIRE(devotion != nullptr);
+  CHECK(devotion->coop_only);
+  CHECK(devotion->archetype == ro::sim::SkillArchetype::kDevotion);
+  ro::sim::SurvivorsStart solo = TeamStart();
+  solo.allies.clear();
+  CHECK_FALSE(DevotionOffered(solo));
+  CHECK(DevotionOffered(TeamStart()));
+}
+
+TEST_CASE("Croisé survivors : Gemini-S58 fait de Devotion Sacrifice, qui coûte des PV",
+          "[sim][survivors]") {
+  const ro::sim::EvolutionRule* evolution = ro::sim::FindEvolutionOf(Rules(), kDevotionId);
+  REQUIRE(evolution != nullptr);
+  CHECK(evolution->card_item_id == kGeminiCardId);
+  CHECK(evolution->evolved_skill_id == kSacrificeId);
+  const ro::sim::SurvivorsSkillRule* sacrifice = ro::sim::FindSkill(Rules(), kSacrificeId);
+  REQUIRE(sacrifice != nullptr);
+  CHECK_FALSE(sacrifice->coop_only);
+  // Sacrifice frappe, et chaque salve coûte une part des PV actuels.
+  SurvivorsRun run = BareCrusader();
+  SurvivorsField& field = run.field_for_tests();
+  Give(field, kSacrificeId);
+  const ro::sim::FieldPoint ahead =
+      field.hero.position + ro::sim::FieldPoint{ro::sim::CellTenths(kArmTenths), 0};
+  const std::size_t rank = PlaceSteady(field, ahead);
+  Disarm(field, rank);
+  const std::int32_t hp_before = field.hero.hp;
+  for (std::uint32_t step = 0; step < kStepsToLand; ++step) (void)StepOnce(run);
+  CHECK(field.hero.hp < hp_before);
+  CHECK(field.foes[rank].hp < kSteadyFoeHp);
 }
