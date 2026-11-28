@@ -10601,9 +10601,19 @@ quests:
   7206:
     title: The new days of Cheshire
     description: You will find a member of the Cat Paw if you look in the middle of the ^0000FFKamidal Tunnel^000000. ^0000FF At West side of Skaraba Hall entrance there is a marked box of goods.^000000. Please move it. The location of where you need to move it will be on the box.
+    npc:
+      sprite: CLEAR_NPC
+      map: dic_dun01
+      x: 274
+      y: 114
   7207:
     title: Cheshire's box
     description: You found the box that Cheshire was talking about the Kamidal Tunnel. On the bottom side of the box in small letters, it says ^0000FF In front of Bifrost's Crack^000000. Must pass this to Cheshire who can be anywhere in Bifrost.
+    npc:
+      sprite: 4_M_CATMAN1
+      map: bif_fild01
+      x: 335
+      y: 168
   7208:
     title: And tomorrow, too, please?
     description: Agreed to help transport the loaded box to Cheshire once a day to Kamidal Tunnel. When it is time, go get the box.
@@ -10622,9 +10632,19 @@ quests:
   7212:
     title: Finding Loki
     description: By chance, you met someone named Loki in the forest and is looking for someone. Jarani(name?) with the purple hair. What does this mean? If you discover should you let Loki know?
+    npc:
+      sprite: 4_M_ROKI2
+      map: 1@mist
+      x: 183
+      y: 304
   7213:
     title: Wandering Protector
     description: The thing that Loki was looking for was the Guardian of Niddhog who was wandering around the fog aimlessly. Once out of the forest, agreed to meet in Mora Village.
+    npc:
+      sprite: 4_F_NYDHOG
+      map: mora
+      x: 46
+      y: 152
   7214:
     title: Advanced Training at Comodo
     summary: Find Romeo in Comodo
@@ -11642,6 +11662,11 @@ quests:
     summary: Asking for directions after waiting
     description: After talking with the chief of staff, requested to meet with King of Lapines Mayor Jun. Once the wait is over, let's ask the Eclage guard again for more directions.
     cooldown: true
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: ecl_in01
+      x: 82
+      y: 70
   7417:
     title: Kardui's request
     summary: Working for Eclage
@@ -20966,6 +20991,11 @@ quests:
     summary: Wait a minute
     description: After filling out your name, occupation, and level, submit the documents to the Immigration Officer.
     cooldown: true
+    npc:
+      sprite: 4_M_FAIRYKID4
+      map: ecl_fild01
+      x: 111
+      y: 320
   11311:
     title: Eclage's Entrance
     summary: Talk with the security guard
@@ -25218,30 +25248,65 @@ quests:
     title: A suspicious prisoner
     summary: A suspicious prisoner
     description: It seems that a suspicious prisoner is in jail. Wouldn't be nice to hear about his story for once?
+    npc:
+      sprite: 4_m_fairyscholar_dirty
+      map: ecl_in02
+      x: 146
+      y: 114
   12281:
     title: An unwanted favor
     summary: An unwanted favor
     description: Clever asks for 1 ^000099Grape Extract Herb Tea^000000. It is a big favor coming from a prisoner, but try to obtain it when possible.
+    npc:
+      sprite: 4_m_fairyscholar_dirty
+      map: ecl_in02
+      x: 146
+      y: 114
   12282:
     title: Gossip king Clever
     summary: Gossip king Clever
     description: Clever knows lots of gossip stories. Since his knowledge may be helpful for future adventures, let's listen to them. There may be very useful information.
+    npc:
+      sprite: 4_m_fairyscholar_dirty
+      map: ecl_in02
+      x: 146
+      y: 114
   12283:
     title: The rift researcher
     summary: The rift researcher
-    description: There is a young Dona named ^000099Hielle^000000 who is known to carry out research related to rift fragments. Look for the researcher.
+    description: There is a young Dona named ^000099<NAVI>Hiel<INFO>ecl_in04,109,215,2,101,0</INFO></NAVI>^000000 who is known to carry out research related to rift fragments. Look for the researcher.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER2
+      map: ecl_in02
+      x: 133
+      y: 115
   12284:
     title: A cat merchant's source of information
     summary: A cat merchant's source of information
     description: Among cat merchants, there is a cat that is supposed to know a lot about Midgard research on rifts. Look for ^000099Midgard Post^000000 known for its activity.
+    npc:
+      sprite: 4_CAT_SAILOR2
+      map: mid_camp
+      x: 173
+      y: 257
   12285:
     title: A way to calm down a cat
     summary: A way to calm down a cat
-    description: If the cat is stopped from fighting, it may be possible to gain useful information. How can it be calmed down? Did they say that they could not get their monthly salary of ^000099Malangdo Canned Specialties^000000?
+    description: If the cat is stopped from fighting, it may be possible to gain useful information. How can it be calmed down? Did they say that they could not get their monthly salary of ^000099<ITEM>[Malangdo Canned Specialties]<INFO>12636</INFO></ITEM>^000000?
+    npc:
+      sprite: 4_CAT_SAILOR2
+      map: mid_camp
+      x: 173
+      y: 257
   12286:
     title: Information traded for some canned foods
     summary: Information traded for some canned foods
-    description: It is told that ^0000991 Dark Debris, 2 of each red/yellow/blue gemstones^000000 are needed for activating the rift fragment. It seems that Hiel is having a hard time obtaining them…
+    description: It is told that ^0000991 <ITEM>[Fragment of Darkness]<INFO>7798</INFO></ITEM>, 2 of each <ITEM>[Red Gemstone]<INFO>716</INFO></ITEM>/<ITEM>[Yellow Gemstone]<INFO>715</INFO></ITEM>/<ITEM>[Blue Gemstone]<INFO>717</INFO></ITEM>^000000 are needed for activating the rift fragment. It seems that Hiel is having a hard time obtaining them…
+    npc:
+      sprite: 4_m_fairyscholar
+      map: ecl_in04
+      x: 109
+      y: 215
   12287:
     title: A weird experience
     summary: A weird experience
@@ -25250,10 +25315,20 @@ quests:
     title: A successful experience
     summary: A successful experience
     description: With Hiel's current arrangement, it doesn't seem like it will react properly. Try touching the experimental setup to activate it.
+    npc:
+      sprite: 4_m_fairyscholar
+      map: ecl_in04
+      x: 109
+      y: 215
   12289:
     title: Another visitation
     summary: Another visitation
-    description: The identities found through the rift reaction must be actual figures from history. Ask Clever the historian about them.
+    description: The identities found through the rift reaction must be actual figures from history. Ask <NAVI>Clever<INFO>ecl_in02,146,114,2,101,0</INFO></NAVI> the historian about them.
+    npc:
+      sprite: 4_m_fairyscholar_dirty
+      map: ecl_in02
+      x: 146
+      y: 114
   12290:
     title: Clever's historical documents
     summary: Clever's historical documents
@@ -25261,15 +25336,30 @@ quests:
   12291:
     title: Hidden historical documents (?)
     summary: Hidden historical documents (?)
-    description: According to Clever's drawn diagram, the document doesn't seem too hidden. Rather, it seems well presented on the shelves. Look for places where books are organized in Eclage.
+    description: According to <NAVI>Clever<INFO>ecl_in02,146,114,2,101,0</INFO></NAVI>'s drawn diagram, the document doesn't seem too hidden. Rather, it seems well presented on the shelves. Look for places where books are organized in Eclage.
+    npc:
+      sprite: 1_ETC_01
+      map: ecl_in01
+      x: 82
+      y: 80
   12292:
     title: The unknown ones
     summary: The unknown ones
     description: Individuals responsible for constructing the Home Tree and restoring the land of Bifrost are not the Elder's Assembly, but two unknown Dona's. Ask Clever about two Donas named Etran and Robert.
+    npc:
+      sprite: 4_m_fairyscholar_dirty
+      map: ecl_in02
+      x: 146
+      y: 114
   12293:
     title: Figures in history
     summary: Figures in history
-    description: Clever asked to directly talk with the historical figures of the past through the rift device. Not sure if it is possible, but go visit Hiel.
+    description: <NAVI>Clever<INFO>ecl_in02,146,114,2,101,0</INFO></NAVI> asked to directly talk with the historical figures of the past through the rift device. Not sure if it is possible, but go visit <NAVI>Hiel<INFO>ecl_in04,109,215,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 4_m_fairyscholar
+      map: ecl_in04
+      x: 109
+      y: 215
   12294:
     title: Tour of Eclage
     summary: Tour of Eclage
@@ -25278,10 +25368,20 @@ quests:
     title: Error
     summary: Error
     description: Robert suddenly vanished. Go back to Hiel to figure out if something went wrong with the rift device.
+    npc:
+      sprite: 4_m_fairyscholar
+      map: ecl_in04
+      x: 109
+      y: 215
   12296:
     title: Fun times with the reactor
     summary: Fun times with the reactor
-    description: Use Hiel's rift reactor to explore various areas of Eclage. There may be a place where Etran appears.
+    description: Use <NAVI>Hiel<INFO>ecl_in04,109,215,2,101,0</INFO></NAVI>'s rift reactor to explore various areas of Eclage. There may be a place where Etran appears.
+    npc:
+      sprite: 1_ETC_01
+      map: ecl_tdun01
+      x: 60
+      y: 56
   12297:
     title: Encountering Etran
     summary: Encountering Etran
