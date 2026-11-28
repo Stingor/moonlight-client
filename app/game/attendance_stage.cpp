@@ -213,8 +213,15 @@ void AttendanceStage::Advance(AttendanceWindows& windows, ro::net::Connection& l
     described_ = answer.describe_item_id;
   }
   // MINUIT, FENÊTRE OUVERTE : une seule redemande par état reçu.
-  if (windows.window.open && attendance_.state().has_value() &&
-      attendance_.SecondsUntilReset(now_ms) == 0 && reset_asked_for_ != attendance_.state_seq()) {
+  //
+  // 🔴 SEULEMENT UN COMPTE À REBOURS QUI A COURU : une présence fermée en
+  // annonce zéro, et la redemander à chaque réponse bouclait. Le serveur
+  // répond fenêtre à ouvrir : elle se rouvrait sous la croix et sous Échap.
+  const std::optional<ro::sim::AttendanceSnapshot>& known = attendance_.state();
+  const bool countdown_ran = known.has_value() && known->seconds_until_reset > 0 &&
+                             known->result != ro::sim::AttendanceResult::kClosed;
+  if (windows.window.open && countdown_ran && attendance_.SecondsUntilReset(now_ms) == 0 &&
+      reset_asked_for_ != attendance_.state_seq()) {
     reset_asked_for_ = attendance_.state_seq();
     Request(link, link_ready);
   }

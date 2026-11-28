@@ -73,6 +73,7 @@ struct Bench {
   }
 
   void Advance() { stage.Advance(windows, link, true, looks, 0); }
+  void AdvanceAt(std::uint32_t now_ms) { stage.Advance(windows, link, true, looks, now_ms); }
 
   [[nodiscard]] bool Silent() { return server.Receive(1, kSilenceMs).empty(); }
 };
@@ -228,4 +229,42 @@ TEST_CASE("Présence : avant l'ouverture, la date et l'aperçu du premier mois",
   bench.Apply(packet);
   bench.Advance();
   CHECK_FALSE(bench.windows.view.preview);
+}
+
+TEST_CASE("Présence : fermée, la fenêtre se ferme et ne redemande rien", "[app][attendance]") {
+  Bench bench;
+  // FERMÉE : un compte à rebours nul, que le serveur envoie fenêtre à ouvrir.
+  ro::proto::ZcMoonlightAttendance closed = PacketOf(0, false, /*open=*/true);
+  closed.result = 3;
+  closed.secondsUntilReset = 0;
+  bench.Apply(closed);
+  bench.Advance();
+  REQUIRE(bench.windows.window.open);
+  // 🔴 AUCUNE REDEMANDE : elle bouclait, et chaque réponse rouvrait la fenêtre.
+  for (int frame = 0; frame < 5; ++frame) {
+    bench.Advance();
+  }
+  CHECK(bench.Silent());
+  // LA CROIX OU ÉCHAP baissent l'interrupteur : elle reste fermée.
+  bench.windows.window.open = false;
+  for (int frame = 0; frame < 5; ++frame) {
+    bench.Advance();
+  }
+  CHECK_FALSE(bench.windows.window.open);
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Présence : à minuit, une seule redemande", "[app][attendance]") {
+  Bench bench;
+  ro::proto::ZcMoonlightAttendance packet = PacketOf(1, true, /*open=*/true);
+  packet.secondsUntilReset = 1;
+  bench.Apply(packet);
+  bench.AdvanceAt(0);
+  CHECK(bench.Silent());
+  // LE COMPTE À REBOURS A COURU : l'état se redemande, une fois.
+  bench.AdvanceAt(2000);
+  CHECK(bench.server.Receive(3) == Bytes{0x68, 0x0A, 0x05});
+  bench.AdvanceAt(3000);
+  bench.AdvanceAt(4000);
+  CHECK(bench.Silent());
 }
