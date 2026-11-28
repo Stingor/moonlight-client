@@ -267,7 +267,13 @@ void SurvivorsMode::FollowCoopFrame(SurvivorsStage& stage, const SurvivorsContex
 
 const char* SurvivorsMode::TeamNotice(const SurvivorsStage& stage,
                                       std::uint64_t now_ms) const noexcept {
+  if (meeting_.holding() && meeting_rule_ != nullptr) {
+    return ro::core::TrText("Restez près de la cuve : le Croisé en brise la vitre…");
+  }
   if (meeting_.TellingAt(stage.presentation_ms()) && meeting_rule_ != nullptr) {
+    if (meeting_rule_->feat_key == kCrusaderMeetingFeat) {
+      return ro::core::TrText("Le Croisé est sorti de sa cuve : sa classe est débloquée.");
+    }
     if (meeting_rule_->feat_key == kMerchantMeetingFeat) {
       return ro::core::TrText("L'Alchemist a vu vos zeny : sa classe est débloquée.");
     }

@@ -36,6 +36,13 @@ struct SurvivorsMeetingRule {
   // Les zeny de la partie que le héros doit porter pour qu'il le suive ; 0 :
   // rien n'est demandé.
   std::uint32_t zeny_wanted = 0;
+  // LE CAPTIF : non vide, il attend dans la pièce du sol généré de cette clé
+  // la plus proche de sa place, et non sur une case praticable ; le héros le
+  // rejoint de `reach_cells` cases, et doit y rester `hold_ms` pour qu'il en
+  // sorte. Il s'éloigne : l'attente recommence.
+  std::string_view piece_key;
+  std::int32_t reach_cells = 0;  // 0 : kMeetingReachCells
+  std::uint64_t hold_ms = 0;
 };
 // L'arène où le Voleur attend.
 inline constexpr std::string_view kMeetingArenaKey = "midgard_plains";
@@ -45,9 +52,16 @@ inline constexpr std::uint64_t kArcherLeavesAtRunMs = 300000;
 // Le Marchand attend sur la neige, et ne suit qu'un héros qui a de quoi payer.
 inline constexpr std::string_view kMerchantMeetingArenaKey = "lutie_snowfield";
 inline constexpr std::uint32_t kMerchantZenyWanted = 150;
+// Le Croisé, captif d'une cuve du Laboratoire : le héros qui reste trois
+// secondes contre la vitre l'en fait sortir.
+inline constexpr std::string_view kCrusaderMeetingArenaKey = "lighthalzen_biolab";
+inline constexpr std::string_view kCrusaderTankPieceKey = "tank";
+inline constexpr std::int32_t kCrusaderTankReachCells = 4;
+inline constexpr std::uint64_t kCrusaderTankHoldMs = 3000;
 // Le Voleur, à 150 cases vers le nord-est ; l'Archer, à une centaine vers le
-// sud-ouest ; le Marchand, à une centaine vers le sud-est.
-inline constexpr std::array<SurvivorsMeetingRule, 3> kShippedMeetings{{
+// sud-ouest ; le Marchand, à une centaine vers le sud-est ; la cuve du Croisé,
+// à une centaine vers le nord-ouest.
+inline constexpr std::array<SurvivorsMeetingRule, 4> kShippedMeetings{{
     {.class_key = "thief",
      .feat_key = kMeetingFeat,
      .arena_key = kMeetingArenaKey,
@@ -65,6 +79,14 @@ inline constexpr std::array<SurvivorsMeetingRule, 3> kShippedMeetings{{
      .east_cells = 70,
      .north_cells = -75,
      .zeny_wanted = kMerchantZenyWanted},
+    {.class_key = "crusader",
+     .feat_key = kCrusaderMeetingFeat,
+     .arena_key = kCrusaderMeetingArenaKey,
+     .east_cells = -70,
+     .north_cells = 70,
+     .piece_key = kCrusaderTankPieceKey,
+     .reach_cells = kCrusaderTankReachCells,
+     .hold_ms = kCrusaderTankHoldMs},
 }};
 // La rencontre de cette classe, ou rien.
 [[nodiscard]] const SurvivorsMeetingRule* MeetingOfClass(std::string_view class_key) noexcept;
@@ -90,7 +112,8 @@ inline constexpr std::uint64_t kMeetingNoticeMs = 6000;
 
 // LA PLACE DU CORPS de la rencontre `meeting` sur le sol généré `ground`, pour
 // un héros parti de `start` : son décalage, ou la case praticable la plus
-// proche. Rien sur un sol borné, ou sans case praticable à portée.
+// proche ; pour un captif, le milieu de la pièce de sa clé la plus proche.
+// Rien sur un sol borné, ou sans case ni pièce à portée.
 //
 // Elle interroge une copie du sol : celui de la partie garde son cache intact.
 [[nodiscard]] std::optional<ro::sim::FieldPoint> MeetingPlaceOf(
@@ -110,14 +133,21 @@ class SurvivorsMeeting {
  public:
   void Clear() noexcept { *this = SurvivorsMeeting{}; }
   // Il attend en `at`, jusqu'à l'heure de partie `leaves_at_run_ms` (0 : toute
-  // la partie), un héros qui porte `zeny_wanted` zeny de la partie.
-  void Place(ro::sim::FieldPoint at, std::uint64_t leaves_at_run_ms,
-             std::uint32_t zeny_wanted = 0) noexcept;
+  // la partie), un héros qui porte `zeny_wanted` zeny de la partie, à
+  // `reach_cells` cases (0 : kMeetingReachCells) et pendant `hold_ms`.
+  void Place(ro::sim::FieldPoint at, std::uint64_t leaves_at_run_ms, std::uint32_t zeny_wanted = 0,
+             std::int32_t reach_cells = 0, std::uint64_t hold_ms = 0) noexcept;
   // Le héros est à `hero`, à l'heure de partie `run_ms`, avec `hero_zeny` zeny
   // de la partie : vrai à l'image où il le rejoint, une seule fois, s'il porte
-  // la somme demandée. L'heure passée, il est parti sans lui.
+  // la somme demandée et s'est tenu à portée sans en sortir le temps demandé.
+  // L'heure passée, il est parti sans lui.
   [[nodiscard]] bool Follow(ro::sim::FieldPoint hero, std::uint64_t run_ms, std::uint64_t now_ms,
                             std::uint32_t hero_zeny = 0) noexcept;
+  // Vrai tant que le héros se tient à portée d'un captif qui n'est pas encore
+  // sorti.
+  [[nodiscard]] bool holding() const noexcept {
+    return hold_ms_ > 0 && near_since_ms_.has_value() && !met_ms_.has_value();
+  }
   // Les zeny qui manquent encore au héros qui en porte `hero_zeny`.
   [[nodiscard]] std::uint32_t ZenyMissing(std::uint32_t hero_zeny) const noexcept {
     return hero_zeny < zeny_wanted_ ? zeny_wanted_ - hero_zeny : 0;
@@ -135,6 +165,10 @@ class SurvivorsMeeting {
   std::optional<std::uint64_t> left_ms_;
   std::uint64_t leaves_at_run_ms_ = 0;
   std::uint32_t zeny_wanted_ = 0;
+  std::int32_t reach_cells_ = kMeetingReachCells;
+  std::uint64_t hold_ms_ = 0;
+  // L'instant où le héros est entré à portée, sans en ressortir depuis.
+  std::optional<std::uint64_t> near_since_ms_;
 };
 
 }  // namespace moonclient

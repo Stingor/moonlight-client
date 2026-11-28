@@ -196,6 +196,9 @@ tr: %s: %d ea.
 fr: %s : %s
 tr: %s: %s
 
+fr: %s : captif d'une cuve du Laboratoire, il sort pour le héros qui reste contre la vitre, en partie libre, seul.
+tr: %s: held captive in a Laboratory tank, he breaks out for the hero who stays against the glass, in a free run, alone.
+
 fr: %s : en attente
 tr: %s: waiting
 
@@ -464,6 +467,9 @@ tr: Chance of a fourth offer on level up.
 fr: Chance de critique : certains coups comptent double.
 tr: Critical chance: some blows count double.
 
+fr: Chant de bataille
+tr: Battle Hymn
+
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Each Gold you pick up brings you more Zeny.
 
@@ -701,6 +707,12 @@ tr: In a team, you take on yourself a share of the blows dealt to nearby teammat
 fr: Fenêtre d'équipement du jeu
 tr: Game equipment window
 
+fr: Garde inébranlable
+tr: Unshakable Guard
+
+fr: Grand Paladin
+tr: Grand Paladin
+
 fr: Générique
 tr: Generic
 
@@ -736,6 +748,9 @@ tr: The change takes effect the next time the game starts.
 
 fr: Le Croisé du troisième étage : il charge, puis frappe le sol d'une croix de lumière.
 tr: The third floor's Crusader: he charges, then strikes the ground with a cross of light.
+
+fr: Le Croisé est sorti de sa cuve : sa classe est débloquée.
+tr: The Crusader has broken out of his tank: his class is unlocked.
 
 fr: Les couleurs d'origine sont décalées ensemble : la pièce garde ses reflets et ses ombres colorées. Un gris reste gris.
 tr: The original colors are shifted together: the part keeps its highlights and its colored shadows. A grey stays grey.
@@ -917,6 +932,9 @@ tr: Row by row
 fr: Loup
 tr: Wolf
 
+fr: Lumière première
+tr: First Light
+
 fr: Lâche sur une pièce pour copier. Maj : lier.
 tr: Drop on a part to copy. Shift: link.
 
@@ -931,6 +949,9 @@ tr: Map Drops (%d)
 
 fr: Marquer 10 000 points en un seul tir de Roggle.
 tr: Score 10,000 points in a single Roggle shot.
+
+fr: Martyr
+tr: Martyr
 
 fr: Masquer les favoris du storage
 tr: Hide storage favorites
@@ -964,6 +985,30 @@ tr: Maximum level
 
 fr: Noir
 tr: Black
+
+fr: Obtenir chacun des skills évolués du Paladin, au fil des parties.
+tr: Obtain each of the Paladin's evolved skills, across runs.
+
+fr: Obtenir Gospel dans une partie de Survivants de Midgard.
+tr: Obtain Gospel in a Midgard Survivors run.
+
+fr: Obtenir Pressure dans une partie de Survivants de Midgard.
+tr: Obtain Pressure in a Midgard Survivors run.
+
+fr: Obtenir Prestige dans une partie de Survivants de Midgard.
+tr: Obtain Prestige in a Midgard Survivors run.
+
+fr: Obtenir Ray of Genesis dans une partie de Survivants de Midgard.
+tr: Obtain Ray of Genesis in a Midgard Survivors run.
+
+fr: Obtenir Reflect Damage dans une partie de Survivants de Midgard.
+tr: Obtain Reflect Damage in a Midgard Survivors run.
+
+fr: Obtenir Sacrifice dans une partie de Survivants de Midgard.
+tr: Obtain Sacrifice in a Midgard Survivors run.
+
+fr: Obtenir Shield Chain dans une partie de Survivants de Midgard.
+tr: Obtain Shield Chain in a Midgard Survivors run.
 
 fr: On vous propose un échange.
 tr: Someone is offering you a trade.
@@ -1010,6 +1055,9 @@ tr: Board:
 fr: Poids (dixièmes)
 tr: Weight (tenths)
 
+fr: Poids de la foi
+tr: Weight of Faith
+
 fr: Portée (cases)
 tr: Range (cells)
 
@@ -1022,6 +1070,9 @@ tr: For a computer with two graphics cards, often a laptop: the integrated chip 
 fr: Quitter le Mado Gear
 tr: Dismount Mado Gear
 
+fr: Rempart volant
+tr: Flying Rampart
+
 fr: Renvoi %d %%
 tr: Reflect %d %%
 
@@ -1030,6 +1081,9 @@ tr: Reflect: part of the melee blows dealt to you returns to the attacker.
 
 fr: Renvoi des coups au contact
 tr: Reflects melee blows
+
+fr: Restez près de la cuve : le Croisé en brise la vitre…
+tr: Stay near the tank: the Crusader is breaking its glass…
 
 fr: Retire de la liste les items étoilés dans le storage ; « Tout ajouter au panier » ne les prend plus.
 tr: Removes items starred in storage from the list; “Add all to cart” no longer takes them.
@@ -1042,6 +1096,9 @@ tr: Remove cart
 
 fr: Réessaie dans 10 secondes.
 tr: Please try again in 10 seconds.
+
+fr: Tirer le Croisé de sa cuve au Laboratoire, en partie libre, seul
+tr: Free the Crusader from his tank in the Laboratory, in a free run, alone
 
 fr: Un gardien croisé, qui charge bouclier en avant.
 tr: A crusader guardian, who charges shield first.
@@ -6056,6 +6113,9 @@ tr: Labels
 
 fr: Étourdit
 tr: Stuns
+
+fr: Œil pour œil
+tr: An Eye for an Eye
 
 fr: — choisi au lecteur
 tr: — chosen in the player

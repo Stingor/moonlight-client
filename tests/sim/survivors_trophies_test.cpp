@@ -157,6 +157,23 @@ constexpr std::array<EvolvedOfClass, 10> kMerchantEvolved{{
     {.skill_id = 8008, .trophy = MinigameTrophy::kSurvivorsBloodLust},
 }};
 
+// Les trophées du Croisé, après ceux de l'Alchemist, et ses évolués dans le
+// même ordre ; le dernier rang est « Grand Paladin ».
+constexpr std::size_t kFirstCrusaderRank = 71;
+constexpr std::array<std::string_view, 8> kCrusaderKeys = {
+    "survivors_pressure",  "survivors_ray_of_genesis", "survivors_shield_chain",
+    "survivors_gospel",    "survivors_prestige",       "survivors_reflect_damage",
+    "survivors_sacrifice", "survivors_grand_paladin"};
+constexpr std::array<EvolvedOfClass, 7> kCrusaderEvolved{{
+    {.skill_id = 367, .trophy = MinigameTrophy::kSurvivorsPressure},
+    {.skill_id = 2321, .trophy = MinigameTrophy::kSurvivorsRayOfGenesis},
+    {.skill_id = 480, .trophy = MinigameTrophy::kSurvivorsShieldChain},
+    {.skill_id = 369, .trophy = MinigameTrophy::kSurvivorsGospel},
+    {.skill_id = 2318, .trophy = MinigameTrophy::kSurvivorsPrestige},
+    {.skill_id = 2311, .trophy = MinigameTrophy::kSurvivorsReflectDamage},
+    {.skill_id = 368, .trophy = MinigameTrophy::kSurvivorsSacrifice},
+}};
+
 // Les boss finals des deux arènes livrées.
 constexpr std::array<ro::sim::BossRule, 1> kBaphometFight{{{.foe_id = 1039, .final = true}}};
 constexpr std::array<ro::sim::BossRule, 1> kPharaohFight{{{.foe_id = 1157, .final = true}}};
@@ -205,6 +222,7 @@ void PlayThief(SurvivorsField& field) { PlayClass(field, "thief"); }
 
 void PlayArcher(SurvivorsField& field) { PlayClass(field, "archer"); }
 void PlayMerchant(SurvivorsField& field) { PlayClass(field, "merchant"); }
+void PlayCrusader(SurvivorsField& field) { PlayClass(field, "crusader"); }
 
 }  // namespace
 
@@ -236,7 +254,13 @@ TEST_CASE("Trophées survivors : ceux du Voleur, puis ceux de l'Archer, ferment 
   CHECK(kFirstThiefRank + kThiefKeys.size() == kFirstArcherRank);
   const auto catalog = ro::sim::MinigameTrophies();
   CHECK(kFirstArcherRank + kArcherKeys.size() == kFirstMerchantRank);
-  REQUIRE(catalog.size() == kFirstMerchantRank + kMerchantKeys.size());
+  CHECK(kFirstMerchantRank + kMerchantKeys.size() == kFirstCrusaderRank);
+  REQUIRE(catalog.size() == kFirstCrusaderRank + kCrusaderKeys.size());
+  for (std::size_t index = 0; index < kCrusaderKeys.size(); ++index) {
+    const ro::sim::MinigameTrophyText& text = catalog[kFirstCrusaderRank + index];
+    CHECK(std::string_view(text.key) == kCrusaderKeys[index]);
+    CHECK(static_cast<std::size_t>(text.trophy) == kFirstCrusaderRank + index);
+  }
   for (std::size_t index = 0; index < kMerchantKeys.size(); ++index) {
     const ro::sim::MinigameTrophyText& text = catalog[kFirstMerchantRank + index];
     CHECK(std::string_view(text.key) == kMerchantKeys[index]);
@@ -706,4 +730,43 @@ TEST_CASE(
   const Trophies earned = RecordSurvivors(record, second);
   CHECK(Holds(earned, MinigameTrophy::kSurvivorsGrandAlchemist));
   CHECK_FALSE(Holds(earned, MinigameTrophy::kSurvivorsGrandArcher));
+}
+
+TEST_CASE("Trophées survivors : chaque évolué du Croisé a le sien, et Grand Paladin les veut tous",
+          "[sim][survivors]") {
+  const ro::sim::SurvivorsRules& rules = ro::sim::ShippedSurvivorsRules();
+  const auto crusader = std::ranges::find_if(rules.classes, [](const auto& hero_class) {
+    return std::string_view(hero_class.key) == "crusader";
+  });
+  REQUIRE(crusader != rules.classes.end());
+  std::size_t evolved_count = 0;
+  for (const ro::sim::EvolutionRule& evolution : rules.evolutions) {
+    if (std::ranges::find(crusader->skill_pool, evolution.skill_id) == crusader->skill_pool.end()) {
+      continue;
+    }
+    ++evolved_count;
+    const auto listed =
+        std::ranges::find(kCrusaderEvolved, evolution.evolved_skill_id, &EvolvedOfClass::skill_id);
+    REQUIRE(listed != kCrusaderEvolved.end());
+    CHECK(EarnedBy([&evolution](SurvivorsField& field) {
+            field.hero.skills.push_back(OwnedSkill{.skill_id = evolution.evolved_skill_id});
+          }) == Trophies{listed->trophy});
+  }
+  CHECK(evolved_count == kCrusaderEvolved.size());
+
+  MinigameRecord record;
+  SurvivorsRun first = Fresh();
+  PlayCrusader(first.field_for_tests());
+  for (std::size_t index = 0; index + 1 < kCrusaderEvolved.size(); ++index) {
+    first.field_for_tests().hero.skills.push_back(
+        OwnedSkill{.skill_id = kCrusaderEvolved[index].skill_id});
+  }
+  CHECK_FALSE(Holds(RecordSurvivors(record, first), MinigameTrophy::kSurvivorsGrandPaladin));
+  SurvivorsRun second = Fresh();
+  PlayCrusader(second.field_for_tests());
+  second.field_for_tests().hero.skills.push_back(
+      OwnedSkill{.skill_id = kCrusaderEvolved.back().skill_id});
+  const Trophies earned = RecordSurvivors(record, second);
+  CHECK(Holds(earned, MinigameTrophy::kSurvivorsGrandPaladin));
+  CHECK_FALSE(Holds(earned, MinigameTrophy::kSurvivorsGrandAlchemist));
 }

@@ -176,3 +176,61 @@ TEST_CASE("Rencontre : l'Archer repart à 5:00 de partie, rejoint ou non", "[app
   CHECK(meeting.BodyAt(kMetMs + moonclient::kMeetingFarewellMs / 2).has_value());
   CHECK_FALSE(meeting.BodyAt(kMetMs + moonclient::kMeetingFarewellMs).has_value());
 }
+
+TEST_CASE("Rencontre : le Croisé attend au Laboratoire, captif d'une cuve", "[app][survivors]") {
+  const ro::sim::ArenaRule& lab = ArenaNamed(moonclient::kCrusaderMeetingArenaKey);
+  const SurvivorsSave fresh;
+  const ro::sim::ClassRule* awaiting =
+      moonclient::ClassAwaitingMeeting(Rules(), lab, SurvivorsRunBoard{}, fresh);
+  REQUIRE(awaiting != nullptr);
+  CHECK(std::string_view(awaiting->key) == "crusader");
+  CHECK(moonclient::ClassAwaitingMeeting(Rules(), lab, SurvivorsRunBoard{.coop = true}, fresh) ==
+        nullptr);
+  SurvivorsSave met = fresh;
+  moonclient::InscribeFeat(met, moonclient::kCrusaderMeetingFeat);
+  CHECK(moonclient::ClassAwaitingMeeting(Rules(), lab, SurvivorsRunBoard{}, met) == nullptr);
+
+  // Au milieu d'une cuve, et non sur une case praticable.
+  const ro::sim::ClassRule& mage = Rules().classes.front();
+  auto run = ro::sim::SurvivorsRun::Start(
+      Rules(), ro::sim::SurvivorsStart{.seed = kSeed,
+                                       .class_id = mage.class_id,
+                                       .arena_id = lab.arena_id,
+                                       .first_skill_id = mage.starter_skills.front()});
+  REQUIRE(run.has_value());
+  const ro::sim::SurvivorsField& field = run->field();
+  const moonclient::SurvivorsMeetingRule& crusader = *moonclient::MeetingOfClass("crusader");
+  const std::optional<ro::sim::FieldPoint> place =
+      moonclient::MeetingPlaceOf(field.ground, field.hero.position, crusader);
+  REQUIRE(place.has_value());
+  CHECK(place == moonclient::MeetingPlaceOf(field.ground, field.hero.position, crusader));
+  CHECK_FALSE(field.ground.Passable(place->x / ro::sim::kSubunitsPerCell,
+                                    place->y / ro::sim::kSubunitsPerCell));
+}
+
+TEST_CASE("Rencontre : le captif ne sort que pour le héros resté contre la vitre",
+          "[app][survivors]") {
+  constexpr ro::sim::FieldPoint kTank = ro::sim::CellCenter(100, 100);
+  const moonclient::SurvivorsMeetingRule& crusader = *moonclient::MeetingOfClass("crusader");
+  REQUIRE(crusader.hold_ms > 0);
+  SurvivorsMeeting meeting;
+  meeting.Place(kTank, crusader.leaves_at_run_ms, crusader.zeny_wanted, crusader.reach_cells,
+                crusader.hold_ms);
+  const ro::sim::FieldPoint near =
+      kTank + ro::sim::FieldPoint{ro::sim::Cells(crusader.reach_cells), 0};
+  const ro::sim::FieldPoint far =
+      kTank + ro::sim::FieldPoint{ro::sim::Cells(crusader.reach_cells) + 1, 0};
+  CHECK_FALSE(meeting.holding());
+  CHECK_FALSE(meeting.Follow(near, kMetMs, kMetMs));
+  CHECK(meeting.holding());
+  CHECK_FALSE(meeting.Follow(near, kMetMs, kMetMs + crusader.hold_ms - 1));
+  // Il s'éloigne : l'attente recommence.
+  CHECK_FALSE(meeting.Follow(far, kMetMs, kMetMs + crusader.hold_ms));
+  CHECK_FALSE(meeting.holding());
+  const std::uint64_t back_ms = kMetMs + crusader.hold_ms + 1;
+  CHECK_FALSE(meeting.Follow(near, kMetMs, back_ms));
+  CHECK_FALSE(meeting.Follow(near, kMetMs, back_ms + crusader.hold_ms - 1));
+  CHECK(meeting.Follow(near, kMetMs, back_ms + crusader.hold_ms));
+  CHECK_FALSE(meeting.holding());
+  CHECK(meeting.TellingAt(back_ms + crusader.hold_ms));
+}

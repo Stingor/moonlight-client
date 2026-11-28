@@ -384,7 +384,8 @@ void SurvivorsMode::PoseMeeting(const SurvivorsStage& stage, const SurvivorsCont
   const std::optional<ro::sim::FieldPoint> place =
       MeetingPlaceOf(field.ground, field.hero.position, *meeting);
   if (!place.has_value()) return;
-  meeting_.Place(*place, meeting->leaves_at_run_ms, meeting->zeny_wanted);
+  meeting_.Place(*place, meeting->leaves_at_run_ms, meeting->zeny_wanted, meeting->reach_cells,
+                 meeting->hold_ms);
   meeting_rule_ = meeting;
   arena_->SetStrangerLook(MeetingBodyLook(*awaiting));
   const ro::ui::SkinImage job_icon = SkinImageAt(

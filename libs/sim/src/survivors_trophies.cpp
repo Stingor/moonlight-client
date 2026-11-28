@@ -85,6 +85,18 @@ constexpr std::array<EvolvedTrophy, survivors::kMerchantEvolvedSkillCount> kMerc
     {survivors::kBloodLustId, MinigameTrophy::kSurvivorsBloodLust},
 }};
 
+// Ceux des évolués du Croisé. Sacrifice, évolué de la dévotion, ne s'obtient
+// qu'en équipe.
+constexpr std::array<EvolvedTrophy, survivors::kCrusaderEvolvedSkillCount> kCrusaderTrophies{{
+    {survivors::kPressureId, MinigameTrophy::kSurvivorsPressure},
+    {survivors::kRayOfGenesisId, MinigameTrophy::kSurvivorsRayOfGenesis},
+    {survivors::kShieldChainId, MinigameTrophy::kSurvivorsShieldChain},
+    {survivors::kGospelId, MinigameTrophy::kSurvivorsGospel},
+    {survivors::kPrestigeId, MinigameTrophy::kSurvivorsPrestige},
+    {survivors::kReflectDamageId, MinigameTrophy::kSurvivorsReflectDamage},
+    {survivors::kSacrificeId, MinigameTrophy::kSurvivorsSacrifice},
+}};
+
 // Les trophées d'un skill de base porté à son plus haut niveau.
 constexpr std::array<EvolvedTrophy, 3> kTopLevelTrophies{{
     {survivors::kFireBallId, MinigameTrophy::kSurvivorsFireBall},
@@ -231,6 +243,12 @@ std::vector<MinigameTrophy> RecordSurvivors(MinigameRecord& record, const Surviv
   }
   EarnMinigameTrophy(record, MinigameTrophy::kSurvivorsGrandAlchemist,
                      HoldsAllEvolvedOf(record, field, survivors::MerchantClass().skill_pool),
+                     fresh);
+  for (const EvolvedTrophy& evolved : kCrusaderTrophies) {
+    EarnMinigameTrophy(record, evolved.trophy, Owns(field, evolved.skill_id), fresh);
+  }
+  EarnMinigameTrophy(record, MinigameTrophy::kSurvivorsGrandPaladin,
+                     HoldsAllEvolvedOf(record, field, survivors::CrusaderClass().skill_pool),
                      fresh);
   return fresh;
 }

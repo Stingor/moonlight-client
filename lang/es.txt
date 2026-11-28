@@ -196,6 +196,9 @@ tr: %s: %d ud.
 fr: %s : %s
 tr: %s: %s
 
+fr: %s : captif d'une cuve du Laboratoire, il sort pour le héros qui reste contre la vitre, en partie libre, seul.
+tr: %s: cautivo en un tanque del Laboratorio, sale para el héroe que se queda junto al cristal, en partida libre, solo.
+
 fr: %s : en attente
 tr: %s: esperando
 
@@ -464,6 +467,9 @@ tr: Probabilidad de una cuarta oferta al subir de nivel.
 fr: Chance de critique : certains coups comptent double.
 tr: Probabilidad de crítico: algunos golpes cuentan el doble.
 
+fr: Chant de bataille
+tr: Himno de batalla
+
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Cada Gold que recoges te da más Zeny.
 
@@ -701,6 +707,12 @@ tr: En equipo, recibes en tu lugar una parte de los golpes de tus compañeros ce
 fr: Fenêtre d'équipement du jeu
 tr: Ventana de equipo del juego
 
+fr: Garde inébranlable
+tr: Guardia inquebrantable
+
+fr: Grand Paladin
+tr: Gran Paladín
+
 fr: Générique
 tr: Genérico
 
@@ -736,6 +748,9 @@ tr: El cambio se aplicará la próxima vez que se inicie el juego.
 
 fr: Le Croisé du troisième étage : il charge, puis frappe le sol d'une croix de lumière.
 tr: El Cruzado del tercer piso: carga y luego golpea el suelo con una cruz de luz.
+
+fr: Le Croisé est sorti de sa cuve : sa classe est débloquée.
+tr: El Cruzado ha salido de su tanque: su clase está desbloqueada.
 
 fr: Les couleurs d'origine sont décalées ensemble : la pièce garde ses reflets et ses ombres colorées. Un gris reste gris.
 tr: Los colores originales se desplazan juntos: la pieza conserva sus brillos y sus sombras de color. Un gris sigue gris.
@@ -917,6 +932,9 @@ tr: Fila por fila
 fr: Loup
 tr: Lobo
 
+fr: Lumière première
+tr: Luz primera
+
 fr: Lâche sur une pièce pour copier. Maj : lier.
 tr: Suelta sobre una pieza para copiar. Mayús: enlazar.
 
@@ -931,6 +949,9 @@ tr: Drops de mapa (%d)
 
 fr: Marquer 10 000 points en un seul tir de Roggle.
 tr: Consigue 10 000 puntos en un solo tiro de Roggle.
+
+fr: Martyr
+tr: Mártir
 
 fr: Masquer les favoris du storage
 tr: Ocultar favoritos del storage
@@ -964,6 +985,30 @@ tr: Nivel máximo
 
 fr: Noir
 tr: Negro
+
+fr: Obtenir chacun des skills évolués du Paladin, au fil des parties.
+tr: Obtén cada una de las habilidades evolucionadas del Paladín, a lo largo de las partidas.
+
+fr: Obtenir Gospel dans une partie de Survivants de Midgard.
+tr: Obtén Gospel en una partida de Supervivientes de Midgard.
+
+fr: Obtenir Pressure dans une partie de Survivants de Midgard.
+tr: Obtén Pressure en una partida de Supervivientes de Midgard.
+
+fr: Obtenir Prestige dans une partie de Survivants de Midgard.
+tr: Obtén Prestige en una partida de Supervivientes de Midgard.
+
+fr: Obtenir Ray of Genesis dans une partie de Survivants de Midgard.
+tr: Obtén Ray of Genesis en una partida de Supervivientes de Midgard.
+
+fr: Obtenir Reflect Damage dans une partie de Survivants de Midgard.
+tr: Obtén Reflect Damage en una partida de Supervivientes de Midgard.
+
+fr: Obtenir Sacrifice dans une partie de Survivants de Midgard.
+tr: Obtén Sacrifice en una partida de Supervivientes de Midgard.
+
+fr: Obtenir Shield Chain dans une partie de Survivants de Midgard.
+tr: Obtén Shield Chain en una partida de Supervivientes de Midgard.
 
 fr: On vous propose un échange.
 tr: Alguien te propone un intercambio.
@@ -1010,6 +1055,9 @@ tr: Tablero:
 fr: Poids (dixièmes)
 tr: Peso (décimas)
 
+fr: Poids de la foi
+tr: Peso de la fe
+
 fr: Portée (cases)
 tr: Alcance (celdas)
 
@@ -1022,6 +1070,9 @@ tr: Para un equipo con dos tarjetas gráficas, a menudo un portátil: el chip in
 fr: Quitter le Mado Gear
 tr: Bajar del Mado Gear
 
+fr: Rempart volant
+tr: Muralla voladora
+
 fr: Renvoi %d %%
 tr: Reflejo %d %%
 
@@ -1030,6 +1081,9 @@ tr: Reflejo: parte de los golpes cuerpo a cuerpo que recibes vuelve a quien golp
 
 fr: Renvoi des coups au contact
 tr: Refleja los golpes cuerpo a cuerpo
+
+fr: Restez près de la cuve : le Croisé en brise la vitre…
+tr: Quédate cerca del tanque: el Cruzado está rompiendo el cristal…
 
 fr: Retire de la liste les items étoilés dans le storage ; « Tout ajouter au panier » ne les prend plus.
 tr: Quita de la lista los items marcados con estrella en el storage; «Añadir todo al carrito» ya no los toma.
@@ -1042,6 +1096,9 @@ tr: Quitar el cart
 
 fr: Réessaie dans 10 secondes.
 tr: Inténtalo de nuevo en 10 segundos.
+
+fr: Tirer le Croisé de sa cuve au Laboratoire, en partie libre, seul
+tr: Sacar al Cruzado de su tanque en el Laboratorio, en partida libre, solo
 
 fr: Un gardien croisé, qui charge bouclier en avant.
 tr: Un guardián cruzado, que carga con el escudo por delante.
@@ -6056,6 +6113,9 @@ tr: Etiquetas
 
 fr: Étourdit
 tr: Aturde
+
+fr: Œil pour œil
+tr: Ojo por ojo
 
 fr: — choisi au lecteur
 tr: — elegida en el reproductor

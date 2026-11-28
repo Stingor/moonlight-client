@@ -86,6 +86,9 @@ const char* SurvivorsFeatGoal(std::string_view feat_key) {
   if (feat_key == "merchant_met") {
     return core::Tr("Rejoindre l'Alchemist sur la neige avec des zeny de la partie, seul");
   }
+  if (feat_key == "crusader_met") {
+    return core::Tr("Tirer le Croisé de sa cuve au Laboratoire, en partie libre, seul");
+  }
   return "";
 }
 

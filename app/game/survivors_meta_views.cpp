@@ -79,6 +79,11 @@ void SurvivorsViews::ComposeClassChoices(const ro::sim::SurvivorsRules& rules,
           ro::core::Tr("%s : il attend sur la neige un héros qui porte %u zeny, en partie libre, "
                        "seul."),
           ClassName(class_rule, tables), static_cast<unsigned>(kMerchantZenyWanted)));
+    } else if (feat == kCrusaderMeetingFeat) {
+      class_hints_.push_back(ro::core::Printed(
+          ro::core::Tr("%s : captif d'une cuve du Laboratoire, il sort pour le héros qui reste "
+                       "contre la vitre, en partie libre, seul."),
+          ClassName(class_rule, tables)));
     } else {
       class_hints_.push_back(
           minutes == 0
