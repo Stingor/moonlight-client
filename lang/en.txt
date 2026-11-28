@@ -728,6 +728,9 @@ tr: The button will destroy the instance on click. The question can be turned ba
 fr: Le changement prendra effet au prochain lancement du jeu.
 tr: The change takes effect the next time the game starts.
 
+fr: Le Croisé du troisième étage : il charge, puis frappe le sol d'une croix de lumière.
+tr: The third floor's Crusader: he charges, then strikes the ground with a cross of light.
+
 fr: Les couleurs d'origine sont décalées ensemble : la pièce garde ses reflets et ses ombres colorées. Un gris reste gris.
 tr: The original colors are shifted together: the part keeps its highlights and its colored shadows. A grey stays grey.
 
@@ -1033,6 +1036,9 @@ tr: Remove cart
 
 fr: Réessaie dans 10 secondes.
 tr: Please try again in 10 seconds.
+
+fr: Un gardien croisé, qui charge bouclier en avant.
+tr: A crusader guardian, who charges shield first.
 
 fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
 tr: A question comes before an instance is destroyed. Untick to have the button destroy it on click.

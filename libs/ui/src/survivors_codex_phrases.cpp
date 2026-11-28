@@ -19,7 +19,7 @@ namespace {
 
 using core::TrText;
 
-constexpr std::array<SurvivorsCodexPhraseRow, 187> kPhrases{{
+constexpr std::array<SurvivorsCodexPhraseRow, 189> kPhrases{{
     // ── Les monstres communs ──
     {"1063", TrText("Le premier venu : petit, rapide et fragile.")},                 // Lunatic
     {"1007", TrText("Une larve lente, qui vient en nombre dès le départ.")},         // Fabre
@@ -151,6 +151,7 @@ constexpr std::array<SurvivorsCodexPhraseRow, 187> kPhrases{{
     {"1636", TrText("Un gardien forgeron que rien ne repousse.")},              // Howard Alt-Eisen
     {"1638", TrText("Une gardienne archère, qui décoche de loin.")},            // Cecil Damon
     {"1639", TrText("Une gardienne sorcière, qui lance ses sorts de loin.")},   // Kathryne Keyron
+    {"2221", TrText("Un gardien croisé, qui charge bouclier en avant.")},       // Randel
     {"1681", TrText("Le robot du premier étage : il appelle des Metalings.")},  // Gemini-S58
     {"1658",
      TrText("La chercheuse devenue MVP : elle charge après une annonce.")},  // Egnigem Cenia MVP
@@ -161,6 +162,8 @@ constexpr std::array<SurvivorsCodexPhraseRow, 187> kPhrases{{
     {"1641",
      TrText(
          "Il bondit vers le héros, et s'éloigne dès qu'on le touche.")},  // Assassin Cross Eremes
+    {"2235", TrText("Le Croisé du troisième étage : il charge, puis frappe le sol d'une croix de "
+                    "lumière.")},  // Paladin Randel
     {"1646", TrText("L'un des deux MVP du labo : charge, appelle ses chevaliers, et Bowling Bash "
                     "tombe en cercles. Sa chute est la victoire.")},  // Lord Knight Seyren
     {"1651", TrText("L'un des deux MVP du labo : Storm Gust gèle le héros, Meteor Storm tombe plus "

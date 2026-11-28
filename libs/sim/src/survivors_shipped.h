@@ -328,7 +328,7 @@ inline constexpr std::size_t kSnowFoeCount = 19;
 // survivors_rules_lab.cpp : les monstres propres au labo de Lighthalzen, ses
 // vagues, ses boss et ses événements, et les jeux de boss dont la partie tire
 // le sien. ShippedFoes les met après ceux de la neige.
-inline constexpr std::size_t kLabFoeCount = 26;
+inline constexpr std::size_t kLabFoeCount = 28;
 [[nodiscard]] std::span<const FoeRule> LabFoes();
 [[nodiscard]] ArenaContent LabContent();
 [[nodiscard]] std::span<const std::span<const BossRule>> LabBossDraws();

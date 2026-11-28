@@ -636,6 +636,8 @@ const SurvivorsBotProfile& CrusaderBotProfile() {
                                             .edge_margin_units = Cells(20),
                                             .heal_below_pct = 50,
                                             .steady_steps = 5,
+                                            .retreat_below_pct = 40,
+                                            .retreat_radius_units = Cells(6),
                                             .branch_above_pct = kBotBranchAbovePct};
   return kProfile;
 }

@@ -728,6 +728,9 @@ tr: El botón destruirá la instancia al hacer clic. La pregunta se vuelve a act
 fr: Le changement prendra effet au prochain lancement du jeu.
 tr: El cambio se aplicará la próxima vez que se inicie el juego.
 
+fr: Le Croisé du troisième étage : il charge, puis frappe le sol d'une croix de lumière.
+tr: El Cruzado del tercer piso: carga y luego golpea el suelo con una cruz de luz.
+
 fr: Les couleurs d'origine sont décalées ensemble : la pièce garde ses reflets et ses ombres colorées. Un gris reste gris.
 tr: Los colores originales se desplazan juntos: la pieza conserva sus brillos y sus sombras de color. Un gris sigue gris.
 
@@ -1033,6 +1036,9 @@ tr: Quitar el cart
 
 fr: Réessaie dans 10 secondes.
 tr: Inténtalo de nuevo en 10 segundos.
+
+fr: Un gardien croisé, qui charge bouclier en avant.
+tr: Un guardián cruzado, que carga con el escudo por delante.
 
 fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
 tr: Una pregunta precede la destrucción de una instancia. Desmarca para que el botón la destruya al hacer clic.

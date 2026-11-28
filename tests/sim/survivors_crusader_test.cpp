@@ -264,3 +264,48 @@ TEST_CASE("Croisé survivors : Gemini-S58 porte la carte du renvoi, Isis ouvre R
   REQUIRE(holders.size() == 1U);
   CHECK(holders.front()->class_id == kCrusaderClassId);
 }
+
+TEST_CASE("Croisé survivors : Randel et Paladin Randel portent leurs cartes au Laboratoire",
+          "[sim][survivors]") {
+  constexpr std::uint16_t kLabArenaId = 5;
+  constexpr std::uint16_t kRandelId = 2221;
+  constexpr std::uint16_t kPaladinRandelId = 2235;
+  constexpr std::uint16_t kRandelCardId = 4572;
+  constexpr std::uint16_t kPaladinRandelCardId = 4565;
+  constexpr std::uint32_t kNightMs = 13 * 60000;
+  const ro::sim::FoeRule* randel = ro::sim::FindFoe(Rules(), kRandelId);
+  const ro::sim::FoeRule* paladin = ro::sim::FindFoe(Rules(), kPaladinRandelId);
+  REQUIRE(randel != nullptr);
+  REQUIRE(paladin != nullptr);
+  CHECK(randel->rank == ro::sim::FoeRank::kCommon);
+  CHECK(randel->card_item_id == kRandelCardId);
+  CHECK(randel->element == ro::sim::SurvivorsElement::kHoly);
+  CHECK(paladin->rank == ro::sim::FoeRank::kMiniBoss);
+  CHECK(paladin->card_item_id == kPaladinRandelCardId);
+  const ro::sim::ArenaRule* lab = ro::sim::FindArena(Rules(), kLabArenaId);
+  REQUIRE(lab != nullptr);
+  // Randel naît dans les vagues de la nuit, dont une élite peut être tirée.
+  bool randel_in_night = false;
+  for (const ro::sim::WaveRule& wave : lab->waves) {
+    if (wave.from_ms < kNightMs) continue;
+    for (std::size_t index = 0; index < wave.foe_ids.size(); ++index) {
+      randel_in_night =
+          randel_in_night || (wave.foe_ids[index] == kRandelId && wave.weights[index] > 0);
+    }
+  }
+  CHECK(randel_in_night);
+  // Paladin Randel est l'un des candidats d'un créneau de mini-boss.
+  bool paladin_slotted = false;
+  for (const ro::sim::BossSlotRule& slot : lab->boss_slots) {
+    for (const ro::sim::BossRule& boss : slot.candidates) {
+      paladin_slotted = paladin_slotted || boss.foe_id == kPaladinRandelId;
+    }
+  }
+  CHECK(paladin_slotted);
+  // Leurs cartes ne tombent que pour une équipe qui compte un Croisé.
+  for (const std::uint16_t card : {kRandelCardId, kPaladinRandelCardId}) {
+    const auto holders = ro::sim::ClassesHoldingCard(Rules(), card);
+    REQUIRE(holders.size() == 1U);
+    CHECK(holders.front()->class_id == kCrusaderClassId);
+  }
+}

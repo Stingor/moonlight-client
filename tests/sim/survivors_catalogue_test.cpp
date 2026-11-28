@@ -123,7 +123,7 @@ constexpr std::array<PinnedFoe, 46> kPinnedFoes{{
 
 TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][survivors]") {
   const SurvivorsRules& shipped = Shipped();
-  CHECK(shipped.ruleset_version == 12);
+  CHECK(shipped.ruleset_version == 13);
   CHECK(shipped.run_ms == 900000U);
   const ro::core::Result<void> checked = ro::sim::CheckSurvivorsRules(shipped);
   INFO((checked ? std::string_view{} : std::string_view{checked.error().detail}));
@@ -177,7 +177,7 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   CHECK(shipped.cards.size() == 37U);
   CHECK(shipped.evolutions.size() == 48U);
   // La prairie, le désert de Morroc, les neiges de Lutie, puis le labo.
-  CHECK(shipped.foes.size() == 114U);
+  CHECK(shipped.foes.size() == 116U);
   CHECK(shipped.waves.size() == 18U);
   CHECK(shipped.events.empty());
   REQUIRE(shipped.bosses.size() == 1U);

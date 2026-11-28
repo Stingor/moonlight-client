@@ -44,6 +44,9 @@ constexpr std::uint16_t kEremesGuileId = 1635;
 constexpr std::uint16_t kHowardAltEisenId = 1636;
 constexpr std::uint16_t kCecilDamonId = 1638;
 constexpr std::uint16_t kKathryneKeyronId = 1639;
+// Les Croisés du troisième étage : Randel, et Paladin Randel, mini-boss.
+constexpr std::uint16_t kRandelId = 2221;
+constexpr std::uint16_t kPaladinRandelId = 2235;
 // Les mini-boss : le robot du premier étage, le MVP du deuxième, et trois des
 // gardiens à 99.
 constexpr std::uint16_t kGeminiId = 1681;
@@ -205,6 +208,9 @@ constexpr std::array<FoeRule, kLabFoeCount> kLabFoes{{
     Common(kHowardAltEisenId, 83, kMedium, kWater, 160, 180, 16, 76, 18, kKnockbackImmune),
     Common(kCecilDamonId, 82, kMedium, kWind, 100, 180, 10, 76, 15, kArcher),
     Common(kKathryneKeyronId, 92, kMedium, kGhost, 110, 150, 11, 1152, 16, kCaster),
+    // Randel charge comme Seyren ; il porte la carte d'Auto Guard.
+    WithCard(Common(kRandelId, 92, kMedium, kHoly, 120, 170, 13, 76, 15, kKnightCharge),
+             kRandelCardId),
     // Les mini-boss et les MVP : PV fixes, marche de leur BossRule.
     WithCard(Boss(FoeRank::kMiniBoss, kGeminiId, 72, kMedium, kWater, 900, 200, 12, 1872, 25),
              kGeminiCardId),
@@ -212,6 +218,8 @@ constexpr std::array<FoeRule, kLabFoeCount> kLabFoes{{
     Boss(FoeRank::kMiniBoss, kWhitesmithHowardId, 99, kMedium, kWater, 1400, 100, 14, 76, 40),
     Boss(FoeRank::kMiniBoss, kHighPriestMargarethaId, 99, kMedium, kHoly, 1800, 125, 12, 1152, 50),
     Boss(FoeRank::kMiniBoss, kAssassinCrossEremesId, 99, kMedium, kPoison, 1200, 100, 10, 76, 40),
+    WithCard(Boss(FoeRank::kMiniBoss, kPaladinRandelId, 99, kMedium, kHoly, 1600, 100, 13, 76, 45),
+             kPaladinRandelCardId),
     Boss(FoeRank::kBoss, kLordKnightSeyrenId, 99, kMedium, kFire, 11000, 100, 35, 76, 0,
          kBossImmunities),
     Boss(FoeRank::kBoss, kHighWizardKathryneId, 99, kMedium, kGhost, 9500, 150, 30, 1152, 0,
@@ -259,12 +267,13 @@ constexpr std::array<std::uint32_t, 4> kWave11Weights{25, 30, 25, 20};
 constexpr std::array<std::uint16_t, 4> kWave12Foes{kSeyrenWindsorId, kCecilDamonId, kArmeyerDinzeId,
                                                    kEremesGuileId};
 constexpr std::array<std::uint32_t, 4> kWave12Weights{25, 30, 25, 20};
-constexpr std::array<std::uint16_t, 5> kWave13Foes{
-    kSeyrenWindsorId, kEremesGuileId, kHowardAltEisenId, kCecilDamonId, kKathryneKeyronId};
-constexpr std::array<std::uint32_t, 5> kWave13Weights{25, 20, 20, 20, 15};
-constexpr std::array<std::uint16_t, 4> kWave14Foes{kHowardAltEisenId, kSeyrenWindsorId,
-                                                   kKathryneKeyronId, kEremesGuileId};
-constexpr std::array<std::uint32_t, 4> kWave14Weights{30, 25, 25, 20};
+constexpr std::array<std::uint16_t, 6> kWave13Foes{kSeyrenWindsorId,  kEremesGuileId,
+                                                   kHowardAltEisenId, kCecilDamonId,
+                                                   kKathryneKeyronId, kRandelId};
+constexpr std::array<std::uint32_t, 6> kWave13Weights{25, 20, 20, 20, 15, 10};
+constexpr std::array<std::uint16_t, 5> kWave14Foes{kHowardAltEisenId, kSeyrenWindsorId,
+                                                   kKathryneKeyronId, kEremesGuileId, kRandelId};
+constexpr std::array<std::uint32_t, 5> kWave14Weights{30, 25, 25, 20, 15};
 
 [[nodiscard]] constexpr WaveRule Wave(std::uint32_t from_ms, std::span<const std::uint16_t> foe_ids,
                                       std::span<const std::uint32_t> weights, std::uint16_t floor,
@@ -407,6 +416,24 @@ constexpr std::array<BossMoveRule, 2> kMargarethaMoves{{
      .damage = 15},
 }};
 
+// Paladin Randel, le Croisé du troisième étage : il charge bouclier en avant,
+// puis frappe le sol d'une croix de lumière sous le héros.
+constexpr std::array<BossMoveRule, 2> kPaladinRandelMoves{{
+    {.kind = BossMoveKind::kCharge,
+     .first_ms = 6000,
+     .period_ms = 7000,
+     .telegraph_ms = 600,
+     .effect_ms = 400,
+     .reach_units = Cells(6)},
+    {.kind = BossMoveKind::kQuake,
+     .first_ms = 9000,
+     .period_ms = 9000,
+     .telegraph_ms = 1000,
+     .count = 1,
+     .radius_units = CellTenths(35),
+     .damage = 30},
+}};
+
 // Eremes, l'assassin : il bondit, et s'éloigne quand on le touche.
 constexpr std::array<BossMoveRule, 2> kEremesMoves{{
     {.kind = BossMoveKind::kLeap,
@@ -517,6 +544,8 @@ constexpr BossRule kMargaretha{.foe_id = kHighPriestMargarethaId,
                                .moves = kMargarethaMoves};
 constexpr BossRule kEremes{
     .foe_id = kAssassinCrossEremesId, .walk_ms_per_cell = 110, .moves = kEremesMoves};
+constexpr BossRule kPaladinRandel{
+    .foe_id = kPaladinRandelId, .walk_ms_per_cell = 140, .moves = kPaladinRandelMoves};
 
 // Un mini-boss toutes les deux minutes de 3:00 à 11:00, tiré parmi les
 // candidats de son créneau (le premier est celui qui y paraissait seul), puis
@@ -527,8 +556,9 @@ constexpr std::array<BossRule, 3> kAt5{
 constexpr std::array<BossRule, 2> kAt7{{At(kHoward, 7 * kMinuteMs), At(kEgnigem, 7 * kMinuteMs)}};
 constexpr std::array<BossRule, 2> kAt9{
     {At(kMargaretha, 9 * kMinuteMs), At(kHoward, 9 * kMinuteMs)}};
-constexpr std::array<BossRule, 2> kAt11{
-    {At(kEremes, 11 * kMinuteMs), At(kMargaretha, 11 * kMinuteMs)}};
+constexpr std::array<BossRule, 3> kAt11{{At(kEremes, 11 * kMinuteMs),
+                                         At(kMargaretha, 11 * kMinuteMs),
+                                         At(kPaladinRandel, 11 * kMinuteMs)}};
 constexpr std::array<BossSlotRule, 5> kLabSlots{{
     {.candidates = kAt3},
     {.candidates = kAt5},
