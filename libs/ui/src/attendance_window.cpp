@@ -496,16 +496,18 @@ void DrawFooter(const Painter& p, const AttendanceView& view, float y) {
          kQuiet);
   const Painter::Hit hit =
       p.Zone("##rules", cx - kHelpRadius, cy - kHelpRadius, 2.0F * kHelpRadius, 2.0F * kHelpRadius);
-  if (hit.hovered && BeginSkinTooltip(ImGui::GetFontSize() * kHelpWrapEm)) {
-    ImGui::TextWrapped("%s", core::Tr("Un cycle dure 28 jours à partir de la première réclamation. "
-                                      "Chaque réclamation donne le jour suivant ; un jour manqué "
-                                      "est perdu. Le site permet de réclamer sans se connecter, "
-                                      "quelques fois par cycle."));
-    EndSkinTooltip();
+  // ⚠ REPLIÉE À LA LARGEUR DES BULLES DU JEU : un `TextWrapped` dans une bulle
+  // sans largeur la repliait à un caractère par ligne.
+  if (hit.hovered) {
+    SkinTooltipFormat("%s", core::Tr("Un cycle dure 28 jours à partir de la première réclamation. "
+                                     "Chaque réclamation donne le jour suivant ; un jour manqué "
+                                     "est perdu. Le site permet de réclamer sans se connecter, "
+                                     "quelques fois par cycle."));
   }
   const float text_x = kPad + 2.0F * kHelpRadius + kGap;
   const float text_y = cy - kTextSmall * kHalf;
-  if (!view.notice.empty()) {
+  // EN APERÇU, le mot « fermée » du serveur ne dit rien de plus que l'en-tête.
+  if (!view.notice.empty() && !view.preview) {
     p.Text(text_x, text_y, view.notice, kTextSmall, view.notice_good ? kGreen : kRed);
   } else if (!view.preview && view.reachable_days < view.cycle_length) {
     p.Text(text_x, text_y,
@@ -571,6 +573,15 @@ AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
   }
   const ImGuiViewport* screen = ImGui::GetMainViewport();
   ImGui::SetNextWindowPos(screen->GetCenter(), ImGuiCond_FirstUseEver, ImVec2(kHalf, kHalf));
+  // 🔴 LA LARGEUR SE POSE : un dessin à positions fixes ne fait pas grandir la
+  // fenêtre habillée, qui restait étroite et coupait le calendrier. La hauteur
+  // suit le contenu.
+  const bool drawn = view.known && (!view.closed || view.preview);
+  if (drawn) {
+    ImGui::SetNextWindowSize(
+        ImVec2(kWidth * Scale() + 2.0F * ImGui::GetStyle().WindowPadding.x, 0.0F),
+        ImGuiCond_Always);
+  }
   const std::string title = std::string(core::Tr("Présence")) + "###" + kAttendanceWindowId;
   if (!BeginSkinnedWindow(title.c_str(), &state.open, art, SkinnedTitle::kBar,
                           ImGuiWindowFlags_AlwaysAutoResize)) {

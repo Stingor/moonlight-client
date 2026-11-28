@@ -70,7 +70,6 @@ inline constexpr float kStarRadius = 5.0F;
 inline constexpr float kStarInner = 0.45F;
 inline constexpr int kStarPoints = 5;
 inline constexpr float kHelpRadius = 8.0F;
-inline constexpr float kHelpWrapEm = 26.0F;
 // Un libellé de bouton plus long passe à la petite taille.
 inline constexpr std::size_t kLongLabel = 18;
 // Ce qu'on retire d'un nom trop long à chaque essai, et ce qui le remplace.
