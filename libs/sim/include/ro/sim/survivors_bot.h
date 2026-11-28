@@ -42,6 +42,10 @@ struct SurvivorsBotProfile {
   // visible comme tout objet ; en deçà, il l'évite comme une menace annoncée.
   // 0 : jamais.
   std::int32_t branch_above_pct = 0;
+  // LE GROUPE : en équipe, plus loin que cette distance du coéquipier debout le
+  // plus proche, il revient vers lui, d'autant plus fort qu'il s'en écarte,
+  // comme d'un bord. 0 : il va où il veut.
+  std::int32_t group_radius_units = 0;
 };
 
 class SurvivorsBot {

@@ -11,6 +11,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/survivors_bot.h"
 #include "ro/sim/survivors_geometry.h"
 #include "ro/sim/survivors_news.h"
 #include "ro/sim/survivors_rules.h"
@@ -478,4 +479,40 @@ TEST_CASE("Croisé survivors : Gemini-S58 fait de Devotion Sacrifice, qui coûte
   for (std::uint32_t step = 0; step < kStepsToLand; ++step) (void)StepOnce(run);
   CHECK(field.hero.hp < hp_before);
   CHECK(field.foes[rank].hp < kSteadyFoeHp);
+}
+
+TEST_CASE("Croisé survivors : en équipe, son robot revient près du coéquipier",
+          "[sim][survivors]") {
+  constexpr std::int32_t kFarCells = 10;
+  constexpr std::uint8_t kTolerance = 4;
+  const ro::sim::SurvivorsBotProfile& profile = ro::sim::CrusaderBotProfile();
+  REQUIRE(profile.group_radius_units > 0);
+  REQUIRE(profile.group_radius_units < ro::sim::Cells(kFarCells));
+  // Le Magicien à `mage_cells` cases à l'est, rien d'autre autour.
+  const auto steer_with_mage_at = [&](std::int32_t mage_cells) {
+    SurvivorsRun run = GuardedMage(mage_cells);
+    SurvivorsField& field = run.field_for_tests();
+    field.foes.clear();
+    field.gems.clear();
+    field.plants.clear();
+    field.pickups.clear();
+    ro::sim::SurvivorsBot bot(profile);
+    return bot.Steer(field).heading;
+  };
+  const std::uint8_t east = ro::sim::HeadingOf(ro::sim::FieldPoint{1, 0}, 0);
+  const std::uint8_t far = steer_with_mage_at(kFarCells);
+  REQUIRE(far != ro::sim::kNoHeading);
+  const auto gap =
+      static_cast<std::uint8_t>((far - east + ro::sim::kHeadingSteps) % ro::sim::kHeadingSteps);
+  CHECK(std::min<std::uint8_t>(gap, static_cast<std::uint8_t>(ro::sim::kHeadingSteps - gap)) <=
+        kTolerance);
+  // Assez près, il ne bouge pas pour lui.
+  CHECK(steer_with_mage_at(kNearCells) == ro::sim::kNoHeading);
+  // Seul, aucun coéquipier ne l'attire.
+  SurvivorsRun alone = BareCrusader();
+  alone.field_for_tests().gems.clear();
+  alone.field_for_tests().plants.clear();
+  alone.field_for_tests().pickups.clear();
+  ro::sim::SurvivorsBot bot(profile);
+  CHECK(bot.Steer(alone.field()).heading == ro::sim::kNoHeading);
 }

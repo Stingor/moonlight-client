@@ -159,7 +159,7 @@ void PutBot(FnvDigest& digest, const SurvivorsBotProfile& profile) {
          profile.retreat_below_pct, profile.retreat_radius_units);
   PutNumbers(digest, profile.area_skills);
   PutAll(digest, profile.area_skills_wanted, profile.starter_level_before_area,
-         profile.branch_above_pct);
+         profile.branch_above_pct, profile.group_radius_units);
 }
 
 void PutCaps(FnvDigest& digest, const SurvivorsCaps& caps) {

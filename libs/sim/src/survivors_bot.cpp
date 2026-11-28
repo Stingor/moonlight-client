@@ -161,6 +161,30 @@ struct Push {
   return pull;
 }
 
+// Le retour au groupe : vers le coéquipier debout le plus proche, le premier
+// par index à égalité, de ce qui dépasse `radius`. Rien seul, ni sans rayon.
+[[nodiscard]] Push GroupPull(const SurvivorsField& field, std::int32_t radius) {
+  Push pull;
+  if (radius <= 0 || field.allies.empty()) return pull;
+  const FieldPoint hero = field.hero.position;
+  std::optional<FieldPoint> nearest;
+  std::int64_t nearest_squared = std::numeric_limits<std::int64_t>::max();
+  for (std::size_t index = 0; index < HeroCount(field); ++index) {
+    if (index == field.stage) continue;
+    const SurvivorsHero& mate = HeroAt(field, index);
+    if (mate.down) continue;
+    const std::int64_t squared = DistanceSquared(mate.position, hero);
+    if (squared < nearest_squared) {
+      nearest_squared = squared;
+      nearest = mate.position;
+    }
+  }
+  if (!nearest) return pull;
+  const std::int64_t beyond = Distance(*nearest, hero) - radius;
+  if (beyond > 0) pull.Add(Toward(hero, *nearest, ToUnits(beyond)));
+  return pull;
+}
+
 // Vrai si aucun monstre de `near_foes` ne se tient sur le segment de `from`
 // à `to`, élargi de son rayon et de celui du héros.
 [[nodiscard]] bool ClearPath(const SurvivorsField& field, std::span<const std::uint32_t> near_foes,
@@ -338,6 +362,11 @@ SurvivorsInput SurvivorsBot::Steer(const SurvivorsField& field) {
   const Push edge = EdgePull(field, profile_.edge_margin_units);
   sum.x += edge.x;
   sum.y += edge.y;
+
+  // LE GROUPE.
+  const Push group = GroupPull(field, profile_.group_radius_units);
+  sum.x += group.x;
+  sum.y += group.y;
 
   // LE DÉSIR, sans monstre à portée de panique : le coffre visible, la
   // Meat sous le seuil, l'objet visible le plus proche, la plante visible la
@@ -620,7 +649,8 @@ const SurvivorsBotProfile& CrusaderBotProfile() {
   // Ses coups de départ, puis Reflect Shield, ce qui le fait encaisser et
   // rendre, la dévotion en équipe, Grand Cross, le soin et la parade ; Shield
   // Charge, qui fait son union avec Shield Boomerang, est déjà tenu. Les autres
-  // postures viennent en dernier.
+  // postures viennent en dernier. En équipe, il reste à quatre cases du
+  // coéquipier le plus proche, sous sa dévotion.
   static constexpr std::array<std::uint16_t, 10> kSkillOrder{253, 251, 250, 252, 255,
                                                              254, 28,  249, 257, 258};
   // Les cartes qui ouvrent ses évolutions d'abord, puis le Peco Peco et les
@@ -638,7 +668,8 @@ const SurvivorsBotProfile& CrusaderBotProfile() {
                                             .steady_steps = 5,
                                             .retreat_below_pct = 40,
                                             .retreat_radius_units = Cells(6),
-                                            .branch_above_pct = kBotBranchAbovePct};
+                                            .branch_above_pct = kBotBranchAbovePct,
+                                            .group_radius_units = Cells(4)};
   return kProfile;
 }
 
