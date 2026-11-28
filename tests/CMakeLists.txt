@@ -825,6 +825,7 @@ add_executable(ro_tests
     ui/laphine_window_test.cpp
     ui/item_reform_window_test.cpp
     ui/item_enchant_window_test.cpp
+    ui/attendance_window_test.cpp
     ui/grade_enchant_window_test.cpp
     ui/deal_window_test.cpp
     ui/mail_window_test.cpp

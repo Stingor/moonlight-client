@@ -3,79 +3,64 @@
 #include "ro/ui/attendance_window.h"
 
 #include <algorithm>
-#include <cmath>
+#include <cstddef>
+#include <span>
 #include <string>
+#include <string_view>
 
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
 #include "ro/core/printed.h"
 #include "ro/ui/skin_tooltip.h"
-#include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "attendance_paint.h"
 #include "ui_scale.h"
-#include "ui_text.h"
 
 namespace ro::ui {
 namespace {
 
-// Une semaine par rang : 28 jours font quatre rangs.
-constexpr int kDaysPerRow = 7;
+using namespace attendance;
 
-// Les mesures d'une case, en pixels d'interface avant mise à l'échelle.
-constexpr float kCellSide = 58.0F;
-constexpr float kCellGap = 6.0F;
-constexpr float kCellRounding = 5.0F;
-constexpr float kIconSide = 24.0F;
-constexpr float kBorderThin = 1.0F;
-constexpr float kBorderThick = 2.0F;
-// La marque d'un jour pris : une coche dans le coin haut droit.
-constexpr float kMarkInset = 4.0F;
-constexpr float kMarkRadius = 4.0F;
-
-// LE PULS DE LA CASE DU JOUR : une période, et l'amplitude de l'alpha.
-constexpr double kPulsePeriodS = 1.2;
-constexpr float kPulseLow = 0.45F;
-constexpr float kPulseHigh = 1.0F;
-constexpr float kHalf = 0.5F;
-constexpr double kTwoPi = 6.283185307179586;
-
-constexpr ImU32 kCellFill = IM_COL32(40, 42, 52, 235);
-constexpr ImU32 kCellFillClaimed = IM_COL32(30, 55, 38, 235);
-constexpr ImU32 kCellFillOut = IM_COL32(28, 28, 30, 200);
-constexpr ImU32 kBorderPlain = IM_COL32(90, 92, 105, 255);
-constexpr ImU32 kBorderMilestone = IM_COL32(222, 178, 70, 255);
-constexpr ImU32 kEventInk = IM_COL32(240, 200, 90, 255);
-constexpr ImU32 kTodayRgb = IM_COL32(120, 200, 255, 0);
-constexpr ImU32 kMarkGame = IM_COL32(110, 210, 120, 255);
-constexpr ImU32 kMarkWeb = IM_COL32(120, 170, 255, 255);
-constexpr ImU32 kDayInk = IM_COL32(220, 220, 225, 255);
-constexpr ImU32 kAmountInk = IM_COL32(255, 255, 255, 255);
-constexpr ImU32 kOutInk = IM_COL32(120, 120, 125, 255);
-constexpr ImU32 kIconDimmed = IM_COL32(255, 255, 255, 90);
-constexpr ImU32 kIconPlain = IM_COL32(255, 255, 255, 255);
-constexpr ImU32 kAlphaMask = IM_COL32(0, 0, 0, 255);
-constexpr float kAlphaScale = 255.0F;
-
-constexpr ImVec4 kQuietInk{0.62F, 0.62F, 0.66F, 1.0F};
-constexpr ImVec4 kGoodInk{0.45F, 0.85F, 0.50F, 1.0F};
-constexpr ImVec4 kBadInk{0.95F, 0.45F, 0.35F, 1.0F};
-
-[[nodiscard]] float Pulse() {
-  const double phase = ImGui::GetTime() / kPulsePeriodS * kTwoPi;
-  const float wave = (static_cast<float>(std::sin(phase)) + 1.0F) * kHalf;
-  return kPulseLow + (kPulseHigh - kPulseLow) * wave;
-}
-
-[[nodiscard]] ImU32 WithAlpha(ImU32 rgb, float alpha) {
-  const auto a = static_cast<ImU32>(std::clamp(alpha, 0.0F, 1.0F) * kAlphaScale);
-  return (rgb & ~kAlphaMask) | (a << IM_COL32_A_SHIFT);
-}
+// ── CE QUE LA VUE DIT ───────────────────────────────────────────────────────
 
 [[nodiscard]] bool Claimed(AttendanceDayLook look) {
   return look == AttendanceDayLook::kClaimedInGame || look == AttendanceDayLook::kClaimedOnWeb ||
          look == AttendanceDayLook::kToCollect;
+}
+
+[[nodiscard]] const AttendanceDayView* DayOf(const AttendanceView& view, int day) {
+  for (const AttendanceDayView& candidate : view.days) {
+    if (candidate.day == day) {
+      return &candidate;
+    }
+  }
+  return nullptr;
+}
+
+[[nodiscard]] std::string AmountText(int amount) { return core::Printed(core::Tr("x%d"), amount); }
+
+[[nodiscard]] std::string PointsText(int points) {
+  return core::Printed(core::Tr("+%d pts"), points);
+}
+
+// Le texte coupé au bord, par la fin.
+[[nodiscard]] std::string Fitted(const Painter& p, std::string text, float size, float width) {
+  if (p.TextWidth(text, size) <= width) {
+    return text;
+  }
+  while (text.size() > kTrimStep &&
+         p.TextWidth(std::string(text) + std::string(kEllipsis), size) > width) {
+    text.erase(text.size() - kTrimStep);
+  }
+  return text + std::string(kEllipsis);
+}
+
+// ── LA BULLE D'UN JOUR ──────────────────────────────────────────────────────
+
+void SayColored(ImU32 color, const char* text) {
+  ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(color), "%s", text);
 }
 
 void DrawDayTooltip(const AttendanceDayView& day) {
@@ -85,214 +70,498 @@ void DrawDayTooltip(const AttendanceDayView& day) {
   ImGui::Text(core::Tr("Jour %d"), day.day);
   if (day.milestone) {
     ImGui::SameLine();
-    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kBorderMilestone), "%s", core::Tr("palier"));
+    SayColored(kGold, core::Tr("palier"));
   }
   if (day.event_points > 0) {
-    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kEventInk), core::Tr("%d points d'event"),
+    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kGold), core::Tr("%d points d'event"),
                        day.event_points);
   }
   for (const AttendanceRewardView& reward : day.rewards) {
-    const std::string amount = core::Printed(core::Tr("x%d"), reward.amount);
-    static_cast<void>(DrawTradeItem(reward.item, amount));
+    static_cast<void>(DrawTradeItem(reward.item, AmountText(reward.amount)));
   }
   switch (day.look) {
     case AttendanceDayLook::kClaimedInGame:
-      ImGui::TextColored(kGoodInk, "%s", core::Tr("Réclamé en jeu"));
+      SayColored(kGreen, core::Tr("Réclamé en jeu"));
       break;
     case AttendanceDayLook::kClaimedOnWeb:
-      ImGui::TextColored(kGoodInk, "%s", core::Tr("Réclamé sur le site"));
+      SayColored(kBlue, core::Tr("Réclamé sur le site"));
       break;
     case AttendanceDayLook::kToCollect:
-      ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kMarkWeb), "%s",
-                         core::Tr("Réclamé sur le site : à récupérer ici"));
+      SayColored(kBlue, core::Tr("Réclamé sur le site : à récupérer ici"));
       break;
     case AttendanceDayLook::kToday:
-      ImGui::TextColored(kGoodInk, "%s", core::Tr("Réclamable aujourd'hui"));
+      SayColored(kCyan, core::Tr("Réclamable aujourd'hui"));
       break;
     case AttendanceDayLook::kAhead:
       break;
     case AttendanceDayLook::kOutOfReach:
-      ImGui::TextColored(
-          kBadInk, "%s",
-          core::Tr("Hors d'atteinte : il ne reste plus assez de jours dans ce cycle"));
+      SayColored(kRed, core::Tr("Hors d'atteinte : il ne reste plus assez de jours dans ce cycle"));
       break;
   }
-  ImGui::TextColored(kQuietInk, "%s", core::Tr("Clic droit : description de l'item"));
+  SayColored(kQuiet, core::Tr("Clic droit : description de l'item"));
   EndSkinTooltip();
 }
 
-// Une case : son cadre, le premier item du jour et sa quantité, le numéro du
-// jour, et la marque d'un jour pris.
-void DrawDayCell(const AttendanceDayView& day, AttendanceWindowAction& action) {
-  const float side = Px(kCellSide);
-  ImGui::PushID(day.day);
-  const ImVec2 low = ImGui::GetCursorScreenPos();
-  const bool clicked = ImGui::InvisibleButton("##day", ImVec2(side, side));
-  const bool hovered = ImGui::IsItemHovered();
-  const bool right_clicked = ImGui::IsItemClicked(ImGuiMouseButton_Right);
-  const ImVec2 high(low.x + side, low.y + side);
-  ImDrawList* draw = ImGui::GetWindowDrawList();
+// ── L'EN-TÊTE ET LA FRISE ───────────────────────────────────────────────────
 
-  const bool out = day.look == AttendanceDayLook::kOutOfReach;
-  const ImU32 fill = Claimed(day.look) ? kCellFillClaimed : out ? kCellFillOut : kCellFill;
-  draw->AddRectFilled(low, high, fill, Px(kCellRounding));
-  const ImU32 border = day.milestone ? kBorderMilestone : kBorderPlain;
-  draw->AddRect(low, high, border, Px(kCellRounding), 0,
-                Px(day.milestone ? kBorderThick : kBorderThin));
-  if (day.look == AttendanceDayLook::kToday) {
-    draw->AddRect(low, high, WithAlpha(kTodayRgb, Pulse()), Px(kCellRounding), 0, Px(kBorderThick));
+void DrawHeader(const Painter& p, const AttendanceView& view, float y) {
+  const std::string title =
+      view.preview
+          ? std::string(view.opens_on)
+          : core::Printed(core::Tr("Jour %d sur %d"),
+                          std::min(view.claimed_days, view.cycle_length), view.cycle_length);
+  p.TextShadow(kPad, y, title, kTextTitle, view.preview ? kGold : kText);
+  const float second_line = y + kTextTitle + kInset + 1.0F;
+  if (!view.preview && !view.cycle_dates.empty()) {
+    p.Text(kPad, second_line, view.cycle_dates, kTextSmall, kQuiet);
   }
-
-  const std::string label = core::Printed(core::Tr("J%d"), day.day);
-  draw->AddText(ImVec2(low.x + Px(kMarkInset), low.y + Px(kMarkInset) * kHalf),
-                out ? kOutInk : kDayInk, label.c_str());
-
-  if (!day.rewards.empty()) {
-    const AttendanceRewardView& first = day.rewards.front();
-    const float icon = Px(kIconSide);
-    const ImVec2 icon_low(low.x + (side - icon) * kHalf, low.y + (side - icon) * kHalf);
-    if (first.item.icon.usable()) {
-      draw->AddImage(first.item.icon.id, icon_low, ImVec2(icon_low.x + icon, icon_low.y + icon),
-                     ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
-                     out || Claimed(day.look) ? kIconDimmed : kIconPlain);
-    }
-    std::string amount = core::Printed(core::Tr("x%d"), first.amount);
-    if (day.rewards.size() > 1) {
-      amount += " " + core::Printed(core::Tr("+%d"), static_cast<int>(day.rewards.size() - 1));
-    }
-    const ImVec2 size = ImGui::CalcTextSize(amount.c_str());
-    draw->AddText(
-        ImVec2(high.x - size.x - Px(kMarkInset), high.y - size.y - Px(kMarkInset) * kHalf),
-        out ? kOutInk : kAmountInk, amount.c_str());
+  const float right = kWidth - kPad;
+  if (!view.preview && !view.countdown.empty()) {
+    p.TextRight(right, y + kLineGap, view.countdown, kTextSmall, kQuiet);
   }
-
-  // LES POINTS D'EVENT se lisent en bas à gauche, en or ; au centre
-  // quand le jour ne donne pas d'item.
-  if (day.event_points > 0) {
-    const std::string points = core::Printed(core::Tr("%d pts d'event"), day.event_points);
-    const ImVec2 size = ImGui::CalcTextSize(points.c_str());
-    const ImVec2 at =
-        day.rewards.empty()
-            ? ImVec2(low.x + (side - size.x) * kHalf, low.y + (side - size.y) * kHalf)
-            : ImVec2(low.x + Px(kMarkInset), high.y - size.y - Px(kMarkInset) * kHalf);
-    draw->AddText(at, out ? kOutInk : kEventInk, points.c_str());
-  }
-
-  // UN JOUR PRIS porte une pastille, verte en jeu ; pris sur le site, il le dit.
-  if (day.look == AttendanceDayLook::kClaimedInGame) {
-    const float radius = Px(kMarkRadius);
-    draw->AddCircleFilled(ImVec2(high.x - radius - Px(kMarkInset), low.y + radius + Px(kMarkInset)),
-                          radius, kMarkGame);
-  } else if (day.look == AttendanceDayLook::kClaimedOnWeb ||
-             day.look == AttendanceDayLook::kToCollect) {
-    // À RÉCUPÉRER, la case pulse en bleu jusqu'au clic.
-    if (day.look == AttendanceDayLook::kToCollect) {
-      draw->AddRect(low, high, WithAlpha(kMarkWeb, Pulse()), Px(kCellRounding), 0,
-                    Px(kBorderThick));
-    }
-    const char* web = core::Tr("site");
-    const ImVec2 size = ImGui::CalcTextSize(web);
-    draw->AddText(ImVec2(high.x - size.x - Px(kMarkInset), low.y + Px(kMarkInset) * kHalf),
-                  kMarkWeb, web);
-  }
-
-  if (hovered) {
-    DrawDayTooltip(day);
-  }
-  if (clicked && day.look == AttendanceDayLook::kToday) {
-    action.claim = true;
-  }
-  if (right_clicked && !day.rewards.empty()) {
-    action.describe_item_id = day.rewards.front().item.item_id;
-  }
-  ImGui::PopID();
-}
-
-// LE BONUS DU JOUR, en or au-dessus de la grille : ce que la réclamation
-// d'aujourd'hui donne en plus de sa case.
-void DrawBonus(const AttendanceView& view, AttendanceWindowAction& action) {
-  if (view.bonus.empty() && view.bonus_event_points == 0) {
+  // LES CHARGES DU SITE en pastilles, pleines ou vides.
+  if (view.web_charges_max <= 0) {
     return;
   }
-  const ImVec4 gold = ImGui::ColorConvertU32ToFloat4(kEventInk);
-  ImGui::TextColored(gold, "%s",
-                     view.claimed_today ? core::Tr("Bonus du jour, reçu :")
-                                        : core::Tr("Bonus du jour, compris dans la réclamation :"));
-  if (view.bonus_event_points > 0) {
-    ImGui::TextColored(gold, core::Tr("%d points d'event"), view.bonus_event_points);
+  float x = right;
+  for (int i = view.web_charges_max - 1; i >= 0; --i) {
+    x -= kPipStep;
+    const bool full = i < view.web_charges_left;
+    p.into()->AddCircleFilled(p.At(x + kPipRadius, second_line + kTextSmall * kHalf),
+                              kPipRadius * p.scale(), full ? kBlue : WithAlpha(kQuiet, kFaint));
   }
-  for (const AttendanceRewardView& reward : view.bonus) {
-    const std::string amount = core::Printed(core::Tr("x%d"), reward.amount);
-    const TradeItemGesture gesture = DrawTradeItem(reward.item, amount);
-    if (gesture.describe || gesture.menu) {
-      action.describe_item_id = reward.item.item_id;
-    }
-  }
-  ImGui::Separator();
+  p.TextRight(x - kInset, second_line, core::Tr("Réclamations par le site"), kTextSmall, kQuiet);
 }
 
-void DrawGrid(const AttendanceView& view, AttendanceWindowAction& action) {
-  int column = 0;
+[[nodiscard]] ImU32 TrackColor(AttendanceDayLook look) {
+  switch (look) {
+    case AttendanceDayLook::kClaimedInGame:
+      return kGreen;
+    case AttendanceDayLook::kClaimedOnWeb:
+      return kBlue;
+    case AttendanceDayLook::kToCollect:
+      return WithAlpha(kBlue, Pulse());
+    case AttendanceDayLook::kToday:
+      return WithAlpha(kCyan, Pulse());
+    case AttendanceDayLook::kAhead:
+      return kTrackAhead;
+    case AttendanceDayLook::kOutOfReach:
+      return kTrackOut;
+  }
+  return kTrackAhead;
+}
+
+// LA FRISE : un segment par jour, les paliers plus hauts, cerclés d'or et
+// numérotés dessous.
+void DrawTrack(const Painter& p, const AttendanceView& view, float y) {
+  if (view.days.empty()) {
+    return;
+  }
+  const auto count = static_cast<float>(view.days.size());
+  const float bar = (kInner - (count - 1.0F) * kTrackGap) / count;
+  float x = kPad;
   for (const AttendanceDayView& day : view.days) {
-    if (column != 0) {
-      ImGui::SameLine(0.0F, Px(kCellGap));
+    const float h = day.milestone ? kTrackBarMilestone : kTrackBar;
+    const float top = y + (kTrackBarMilestone - h) * kHalf;
+    p.Fill(x, top, bar, h, TrackColor(day.look), kRoundSmall * kHalf);
+    if (day.milestone) {
+      p.Frame(x, top, bar, h, kGold, kRoundSmall * kHalf, kBorder);
+      const std::string number = std::to_string(day.day);
+      p.Text(x + (bar - p.TextWidth(number, kTextTiny)) * kHalf, y + kTrackBarMilestone + 1.0F,
+             number, kTextTiny, kGold);
     }
-    DrawDayCell(day, action);
-    column = (column + 1) % kDaysPerRow;
-    if (column == 0) {
-      ImGui::Dummy(ImVec2(0.0F, Px(kCellGap) - ImGui::GetStyle().ItemSpacing.y));
-    }
+    x += bar + kTrackGap;
   }
 }
 
-void DrawFooter(const AttendanceView& view, const SkinArt& art, AttendanceWindowAction& action) {
-  ImGui::Text(core::Tr("Récompenses obtenues : %d / %d"), view.claimed_days, view.cycle_length);
-  if (view.reachable_days < view.cycle_length) {
-    ImGui::SameLine();
-    ImGui::TextColored(kBadInk, core::Tr("(au plus %d dans ce cycle)"), view.reachable_days);
+// ── LA CARTE « AUJOURD'HUI » ────────────────────────────────────────────────
+
+struct ButtonLook {
+  bool enabled = false;
+  // Le liseré pulse : le bouton appelle le clic.
+  bool calling = false;
+  ImU32 top = kButtonTop;
+  ImU32 bottom = kButton;
+};
+
+// Un bouton peint : un dégradé, un liseré qui pulse quand il appelle le clic.
+[[nodiscard]] bool HeroButton(const Painter& p, const char* id, float x, float y,
+                              std::string_view label, ButtonLook look) {
+  const Painter::Hit hit = p.Zone(id, x, y, kHeroButtonWidth, kHeroButtonHeight);
+  if (look.enabled) {
+    p.Gradient(x, y, kHeroButtonWidth, kHeroButtonHeight, hit.hovered ? look.top : look.bottom,
+               look.bottom);
+  } else {
+    p.Fill(x, y, kHeroButtonWidth, kHeroButtonHeight, kButtonOff, kRound);
   }
-  if (!view.cycle_dates.empty()) {
-    ImGui::TextColored(kQuietInk, "%.*s", static_cast<int>(view.cycle_dates.size()),
-                       view.cycle_dates.data());
+  p.Frame(x, y, kHeroButtonWidth, kHeroButtonHeight,
+          look.calling ? WithAlpha(kText, Pulse()) : WithAlpha(kText, kFaint), kRound,
+          kBorderThick);
+  const float size = label.size() > kLongLabel ? kTextSmall : kTextBody;
+  const std::string fitted = Fitted(p, std::string(label), size, kHeroButtonWidth - 2.0F * kInset);
+  p.TextShadow(x + (kHeroButtonWidth - p.TextWidth(fitted, size)) * kHalf,
+               y + (kHeroButtonHeight - size) * kHalf, fitted, size, look.enabled ? kText : kQuiet);
+  return look.enabled && hit.clicked;
+}
+
+// Les items d'un jour en grand, leurs noms à côté.
+void DrawHeroRewards(const Painter& p, const AttendanceDayView& day, float x, float y,
+                     float width) {
+  float icon_x = x;
+  for (const AttendanceRewardView& reward : day.rewards) {
+    p.Icon(reward.item.icon, icon_x, y, kHeroIcon, kIconPlain);
+    icon_x += kHeroIcon + kInset;
   }
-  ImGui::TextColored(kQuietInk, core::Tr("Réclamations par le site : %d / %d restantes"),
-                     view.web_charges_left, view.web_charges_max);
-  if (!view.notice.empty()) {
-    ImGui::TextColored(view.notice_good ? kGoodInk : kBadInk, "%.*s",
-                       static_cast<int>(view.notice.size()), view.notice.data());
+  const float text_x = icon_x + kInset;
+  const float text_width = x + width - text_x;
+  float text_y = y;
+  if (day.event_points > 0) {
+    p.Text(text_x, text_y, core::Printed(core::Tr("%d points d'event"), day.event_points),
+           kTextBody, kGold);
+    text_y += kTextBody + kLineGap;
   }
-  ImGui::Separator();
-  ImGui::BeginDisabled(!view.can_claim);
-  const char* claim_label = view.waiting         ? core::Tr("Réclamation…")
-                            : view.claimed_today ? core::Tr("Déjà réclamé aujourd'hui")
-                                                 : core::Tr("Réclamer le jour");
-  if (SkinButton(claim_label, art)) {
-    action.claim = true;
-  }
-  ImGui::EndDisabled();
-  // CE QUE LE SITE A RÉCLAMÉ se récupère ici, au personnage qui clique.
-  if (view.web_pending > 0) {
-    ImGui::SameLine();
-    ImGui::BeginDisabled(!view.can_collect);
-    const std::string collect = core::Printed(core::Tr("Récupérer (%d)"), view.web_pending);
-    if (SkinButton(collect.c_str(), art)) {
-      action.collect = true;
+  for (const AttendanceRewardView& reward : day.rewards) {
+    std::string line(reward.item.name);
+    if (reward.amount > 1) {
+      line += "  " + AmountText(reward.amount);
     }
-    ImGui::EndDisabled();
+    p.Text(text_x, text_y, Fitted(p, line, kTextBody, text_width), kTextBody, kText);
+    text_y += kTextBody + kLineGap;
+  }
+}
+
+[[nodiscard]] std::string HeroTitle(const AttendanceView& view, const AttendanceHero& hero) {
+  switch (hero.mode) {
+    case AttendanceHeroMode::kPreview:
+      return core::Printed(core::Tr("Dès l'ouverture : jour %d"), hero.day);
+    case AttendanceHeroMode::kClaim:
+    case AttendanceHeroMode::kWaiting:
+      return core::Printed(core::Tr("Aujourd'hui : jour %d"), hero.day);
+    case AttendanceHeroMode::kTomorrow:
+      return core::Printed(core::Tr("Demain : jour %d"), hero.day);
+    case AttendanceHeroMode::kComplete:
+      return view.claimed_days >= view.cycle_length
+                 ? std::string(core::Tr("Cycle complet : bravo !"))
+                 : std::string(core::Tr("Plus aucun jour à prendre dans ce cycle"));
+  }
+  return {};
+}
+
+[[nodiscard]] std::string HeroLabel(AttendanceHeroMode mode) {
+  switch (mode) {
+    case AttendanceHeroMode::kClaim:
+      return core::Tr("Réclamer");
+    case AttendanceHeroMode::kWaiting:
+      return core::Tr("Réclamation…");
+    case AttendanceHeroMode::kTomorrow:
+    case AttendanceHeroMode::kComplete:
+      return core::Tr("Reçu aujourd'hui");
+    case AttendanceHeroMode::kPreview:
+      return core::Tr("Bientôt");
+  }
+  return {};
+}
+
+struct HeroAnswer {
+  bool claim = false;
+  bool collect = false;
+};
+
+[[nodiscard]] HeroAnswer DrawHero(const Painter& p, const AttendanceView& view,
+                                  const AttendanceHero& hero, float y) {
+  HeroAnswer answer;
+  const float x = kPad;
+  const AttendanceDayView* day = DayOf(view, hero.day);
+  const bool milestone = day != nullptr && day->milestone;
+  p.Gradient(x, y, kInner, kHeroHeight, kCardTop, kCardBottom);
+  p.Frame(x, y, kInner, kHeroHeight, kCellBorder, kRound, kBorder);
+  // UN LISERÉ à gauche : d'or quand le jour montré est un palier.
+  p.Fill(x, y, kAccent, kHeroHeight, milestone ? kGold : kCyan, kRoundSmall);
+
+  const float body_x = x + kAccent + kGap + 2.0F;
+  const float button_x = x + kInner - kHeroButtonWidth - kGap - kInset;
+  p.TextShadow(body_x, y + kGap, HeroTitle(view, hero), kTextHero, milestone ? kGold : kText);
+  const float body_y = y + kGap + kTextHero + kGap;
+  if (day != nullptr) {
+    DrawHeroRewards(p, *day, body_x, body_y, button_x - body_x - kGap);
+  } else {
+    p.Text(body_x, body_y, core::Tr("Le cycle suivant s'ouvre à votre prochaine réclamation."),
+           kTextSmall, kQuiet);
+  }
+
+  // LE BOUTON. Avec ce que le site a réclamé, un second dessous.
+  const bool collect = view.web_pending > 0;
+  const float button_y = collect ? y + (kHeroHeight - 2.0F * kHeroButtonHeight - kInset) * kHalf
+                                 : y + (kHeroHeight - kHeroButtonHeight) * kHalf;
+  const bool claimable = hero.mode == AttendanceHeroMode::kClaim && view.can_claim;
+  answer.claim = HeroButton(p, "##claim", button_x, button_y, HeroLabel(hero.mode),
+                            ButtonLook{.enabled = claimable, .calling = claimable});
+  if (collect) {
+    const std::string label = core::Printed(core::Tr("Récupérer (%d)"), view.web_pending);
+    answer.collect =
+        HeroButton(p, "##collect", button_x, button_y + kHeroButtonHeight + kInset, label,
+                   ButtonLook{.enabled = view.can_collect,
+                              .calling = view.can_collect,
+                              .top = kButtonCollectTop,
+                              .bottom = kButtonCollect});
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && BeginSkinTooltip()) {
       ImGui::TextUnformatted(
           core::Tr("Les récompenses réclamées sur le site vont au personnage connecté."));
       EndSkinTooltip();
     }
   }
-  if (!view.countdown.empty()) {
-    ImGui::SameLine();
-    ImGui::TextColored(kQuietInk, "%.*s", static_cast<int>(view.countdown.size()),
-                       view.countdown.data());
+  return answer;
+}
+
+// Une ligne sous la carte : une étoile, un libellé, des points, des icônes.
+void DrawStrip(const Painter& p, float y, ImU32 star, std::string_view label, ImU32 ink, int points,
+               std::span<const AttendanceRewardView> rewards) {
+  float x = kPad + kInset;
+  p.Star(x + kStarRadius, y + kStripHeight * kHalf, kStarRadius + 1.0F, star);
+  x += 2.0F * kStarRadius + kGap;
+  const float text_y = y + (kStripHeight - kTextBody) * kHalf;
+  p.Text(x, text_y, label, kTextBody, ink);
+  x += p.TextWidth(label, kTextBody) + kGap;
+  if (points > 0) {
+    x += p.Pill(x, text_y, PointsText(points), kTextSmall, kGoldDeep, kText) + kInset;
+  }
+  for (const AttendanceRewardView& reward : rewards) {
+    p.Icon(reward.item.icon, x, y + (kStripHeight - kStripIcon) * kHalf, kStripIcon, kIconPlain);
+    x += kStripIcon + kInset;
+    if (reward.amount > 1) {
+      x += p.Pill(x, text_y, AmountText(reward.amount), kTextTiny, kPill, kText) + kInset;
+    }
   }
 }
 
+// LE BONUS DE LA DATE et LE PROCHAIN PALIER, une ligne chacun. Rend la hauteur
+// prise.
+[[nodiscard]] float DrawStrips(const Painter& p, const AttendanceView& view,
+                               const AttendanceHero& hero, float y) {
+  float used = 0.0F;
+  if (!view.bonus.empty() || view.bonus_event_points > 0) {
+    const char* label = view.claimed_today
+                            ? core::Tr("Bonus du jour, reçu :")
+                            : core::Tr("Bonus du jour, compris dans la réclamation :");
+    DrawStrip(p, y, kGold, label, kGold, view.bonus_event_points, view.bonus);
+    used += kStripHeight;
+  }
+  if (const AttendanceDayView* next = DayOf(view, hero.next_milestone); next != nullptr) {
+    const std::string label =
+        hero.claims_to_milestone <= 1
+            ? core::Printed(core::Tr("Prochain palier : jour %d, à la prochaine réclamation"),
+                            next->day)
+            : core::Printed(core::Tr("Prochain palier : jour %d, dans %d réclamations"), next->day,
+                            hero.claims_to_milestone);
+    DrawStrip(p, y + used, kGoldDeep, label, kQuiet, next->event_points, next->rewards);
+    used += kStripHeight;
+  }
+  return used;
+}
+
+// ── LA GRILLE ───────────────────────────────────────────────────────────────
+
+void DrawCellRewards(const Painter& p, const AttendanceDayView& day, float x, float y, float w) {
+  const bool out = day.look == AttendanceDayLook::kOutOfReach;
+  const ImU32 tint = out ? kIconGone : Claimed(day.look) ? kIconDim : kIconPlain;
+  // UNE ICÔNE pour un jour, deux côte à côte pour un palier ; les suivants se
+  // comptent dans une pastille.
+  const std::size_t shown = std::min<std::size_t>(day.rewards.size(), day.milestone ? 2 : 1);
+  const float count = static_cast<float>(shown);
+  const float icons_width = count * kCellIcon + std::max(0.0F, count - 1.0F) * kCellIconGap;
+  float icon_x = x + (w - icons_width) * kHalf;
+  const float icon_y = y + kCellIconTop;
+  for (std::size_t i = 0; i < shown; ++i) {
+    const AttendanceRewardView& reward = day.rewards[i];
+    p.Icon(reward.item.icon, icon_x, icon_y, kCellIcon, tint);
+    if (reward.amount > 1) {
+      const std::string amount = AmountText(reward.amount);
+      p.Pill(icon_x + kCellIcon - p.PillWidth(amount, kTextTiny) + kGap,
+             icon_y + kCellIcon - kInset, amount, kTextTiny, kPill, out ? kQuiet : kText);
+    }
+    icon_x += kCellIcon + kCellIconGap;
+  }
+  if (day.rewards.size() > shown) {
+    const std::string more =
+        core::Printed(core::Tr("+%d"), static_cast<int>(day.rewards.size() - shown));
+    p.Pill(x + kInset, y + kCellHeight - kTextTiny - 2.0F * kPillPadY - kInset, more, kTextTiny,
+           kPill, kCyan);
+  }
+}
+
+void DrawCellState(const Painter& p, const AttendanceDayView& day, float x, float y, float w) {
+  const float h = kCellHeight;
+  switch (day.look) {
+    case AttendanceDayLook::kClaimedInGame:
+    case AttendanceDayLook::kClaimedOnWeb:
+      p.Fill(x, y, w, h, kClaimedVeil, kRound);
+      p.Check(x + w * kHalf, y + h * kHalf + kInset,
+              day.look == AttendanceDayLook::kClaimedOnWeb ? kBlue : kGreen);
+      break;
+    case AttendanceDayLook::kToCollect: {
+      p.Fill(x, y, w, h, kClaimedVeil, kRound);
+      p.Frame(x, y, w, h, WithAlpha(kBlue, Pulse()), kRound, kBorderThick);
+      const char* label = core::Tr("à récupérer");
+      p.Pill(x + (w - p.PillWidth(label, kTextTiny)) * kHalf,
+             y + h - kTextTiny - 2.0F * kPillPadY - kInset, label, kTextTiny, kButtonCollect,
+             kText);
+      break;
+    }
+    case AttendanceDayLook::kToday:
+      p.Frame(x - 2.0F, y - 2.0F, w + 4.0F, h + 4.0F, WithAlpha(kCyan, Pulse() * kHalf), kRound,
+              2.0F * kBorderThick);
+      p.Frame(x, y, w, h, WithAlpha(kCyan, Pulse()), kRound, kBorderThick);
+      break;
+    case AttendanceDayLook::kAhead:
+      break;
+    case AttendanceDayLook::kOutOfReach:
+      p.Fill(x, y, w, h, kOutVeil, kRound);
+      p.into()->AddLine(p.At(x + kGap, y + h - kGap), p.At(x + w - kGap, y + kGap),
+                        WithAlpha(kRed, kHalf), kBorderThick * p.scale());
+      break;
+  }
+}
+
+void DrawCell(const Painter& p, const AttendanceDayView& day, float x, float y, float w,
+              bool can_claim, AttendanceWindowAction& action) {
+  const float h = kCellHeight;
+  const bool out = day.look == AttendanceDayLook::kOutOfReach;
+  if (day.milestone) {
+    p.Gradient(x, y, w, h, kCellMilestoneTop, kCellMilestoneBottom);
+    p.Frame(x, y, w, h, kGold, kRound, kBorderThick);
+  } else {
+    p.Fill(x, y, w, h, kCell, kRound);
+    p.Frame(x, y, w, h, kCellBorder, kRound, kBorder);
+  }
+  // LE NUMÉRO, l'étoile d'un palier, et ses points en pastille à droite.
+  float label_x = x + kInset + 1.0F;
+  if (day.milestone) {
+    p.Star(label_x + kStarRadius, y + kInset + kStarRadius + 1.0F, kStarRadius, kGold);
+    label_x += 2.0F * kStarRadius + kLineGap;
+  }
+  p.TextShadow(label_x, y + kInset, core::Printed(core::Tr("J%d"), day.day), kTextSmall,
+               out ? kQuiet : kText);
+  if (day.event_points > 0) {
+    const std::string points = PointsText(day.event_points);
+    p.Pill(x + w - p.PillWidth(points, kTextTiny) - kInset, y + kInset, points, kTextTiny,
+           kGoldDeep, kText);
+  }
+  DrawCellRewards(p, day, x, y, w);
+  DrawCellState(p, day, x, y, w);
+
+  const std::string id = "##day" + std::to_string(day.day);
+  const Painter::Hit hit = p.Zone(id.c_str(), x, y, w, h);
+  if (hit.hovered) {
+    DrawDayTooltip(day);
+  }
+  if (hit.clicked && day.look == AttendanceDayLook::kToday && can_claim) {
+    action.claim = true;
+  }
+  if (hit.right_clicked && !day.rewards.empty()) {
+    action.describe_item_id = day.rewards.front().item.item_id;
+  }
+}
+
+// Une semaine par rang ; le palier, dernier jour de la semaine, prend deux
+// places. Rend la hauteur prise.
+[[nodiscard]] float DrawGrid(const Painter& p, const AttendanceView& view, float y,
+                             AttendanceWindowAction& action) {
+  float x = kPad;
+  float row_y = y;
+  int column = 0;
+  for (const AttendanceDayView& day : view.days) {
+    const float w = day.milestone ? kMilestoneWidth : kCellWidth;
+    DrawCell(p, day, x, row_y, w, view.can_claim, action);
+    x += w + kCellGap;
+    if (++column == kDaysPerWeek) {
+      column = 0;
+      x = kPad;
+      row_y += kCellHeight + kCellGap;
+    }
+  }
+  if (column != 0) {
+    row_y += kCellHeight + kCellGap;
+  }
+  return row_y - y;
+}
+
+// ── LE PIED ─────────────────────────────────────────────────────────────────
+
+void DrawFooter(const Painter& p, const AttendanceView& view, float y) {
+  // LA RÈGLE, dans la bulle d'un « ? » : elle ne prend pas la place du calendrier.
+  const float cx = kPad + kHelpRadius;
+  const float cy = y + kFooterHeight * kHalf;
+  p.into()->AddCircle(p.At(cx, cy), kHelpRadius * p.scale(), kQuiet, 0, kBorder * p.scale());
+  p.Text(cx - p.TextWidth("?", kTextSmall) * kHalf, cy - kTextSmall * kHalf, "?", kTextSmall,
+         kQuiet);
+  const Painter::Hit hit =
+      p.Zone("##rules", cx - kHelpRadius, cy - kHelpRadius, 2.0F * kHelpRadius, 2.0F * kHelpRadius);
+  if (hit.hovered && BeginSkinTooltip(ImGui::GetFontSize() * kHelpWrapEm)) {
+    ImGui::TextWrapped("%s", core::Tr("Un cycle dure 28 jours à partir de la première réclamation. "
+                                      "Chaque réclamation donne le jour suivant ; un jour manqué "
+                                      "est perdu. Le site permet de réclamer sans se connecter, "
+                                      "quelques fois par cycle."));
+    EndSkinTooltip();
+  }
+  const float text_x = kPad + 2.0F * kHelpRadius + kGap;
+  const float text_y = cy - kTextSmall * kHalf;
+  if (!view.notice.empty()) {
+    p.Text(text_x, text_y, view.notice, kTextSmall, view.notice_good ? kGreen : kRed);
+  } else if (!view.preview && view.reachable_days < view.cycle_length) {
+    p.Text(text_x, text_y,
+           core::Printed(core::Tr("Jours manqués : au plus %d récompenses dans ce cycle"),
+                         view.reachable_days),
+           kTextSmall, kRed);
+  }
+}
+
+// FERMÉE SANS APERÇU, ou en attente : un mot, et ce que le site a réclamé, qui
+// reste dû et se récupère même présence fermée.
+[[nodiscard]] AttendanceWindowAction DrawQuiet(const AttendanceView& view) {
+  AttendanceWindowAction action;
+  SayColored(kQuiet, view.known ? core::Tr("La présence n'est pas ouverte sur ce serveur.")
+                                : core::Tr("En attente du serveur…"));
+  if (view.web_pending > 0) {
+    ImGui::BeginDisabled(!view.can_collect);
+    const std::string collect = core::Printed(core::Tr("Récupérer (%d)"), view.web_pending);
+    action.collect = ImGui::Button(collect.c_str()) && view.can_collect;
+    ImGui::EndDisabled();
+  }
+  return action;
+}
+
 }  // namespace
+
+AttendanceHero AttendanceHeroOf(const AttendanceView& view) {
+  AttendanceHero hero;
+  if (view.preview) {
+    hero.mode = AttendanceHeroMode::kPreview;
+    hero.day = view.days.empty() ? 0 : view.days.front().day;
+  } else {
+    const int next = view.claimed_days + 1;
+    if (next > view.reachable_days || next > view.cycle_length) {
+      hero.mode = AttendanceHeroMode::kComplete;
+    } else if (view.claimed_today) {
+      hero.mode = AttendanceHeroMode::kTomorrow;
+      hero.day = next;
+    } else {
+      hero.mode = view.waiting ? AttendanceHeroMode::kWaiting : AttendanceHeroMode::kClaim;
+      hero.day = next;
+    }
+  }
+  // LE PROCHAIN PALIER après le jour montré, s'il est encore atteignable.
+  const int from = hero.day == 0 ? view.claimed_days : hero.day;
+  const int limit = view.preview ? view.cycle_length : view.reachable_days;
+  const int taken = view.preview ? 0 : view.claimed_days;
+  for (const AttendanceDayView& day : view.days) {
+    if (day.milestone && day.day > from && day.day <= limit) {
+      hero.next_milestone = day.day;
+      hero.claims_to_milestone = day.day - taken;
+      break;
+    }
+  }
+  return hero;
+}
 
 AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
                                             const AttendanceView& view, const SkinArt& art) {
@@ -303,51 +572,37 @@ AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
   const ImGuiViewport* screen = ImGui::GetMainViewport();
   ImGui::SetNextWindowPos(screen->GetCenter(), ImGuiCond_FirstUseEver, ImVec2(kHalf, kHalf));
   const std::string title = std::string(core::Tr("Présence")) + "###" + kAttendanceWindowId;
-  const bool begun = BeginSkinnedWindow(title.c_str(), &state.open, art, SkinnedTitle::kBar,
-                                        ImGuiWindowFlags_AlwaysAutoResize);
-  if (!begun) {
+  if (!BeginSkinnedWindow(title.c_str(), &state.open, art, SkinnedTitle::kBar,
+                          ImGuiWindowFlags_AlwaysAutoResize)) {
     EndSkinnedWindow();
     return action;
   }
-  if (!view.known) {
-    ImGui::TextColored(kQuietInk, "%s", core::Tr("En attente du serveur…"));
-  } else if (view.closed) {
-    if (view.preview) {
-      // AVANT L'OUVERTURE : sa date, et le calendrier qui l'attend.
-      ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kEventInk), "%.*s",
-                         static_cast<int>(view.opens_on.size()), view.opens_on.data());
-      ImGui::TextColored(kQuietInk, "%s", core::Tr("Voici le calendrier du premier mois."));
-      ImGui::Separator();
-      DrawGrid(view, action);
-    } else {
-      ImGui::TextColored(kQuietInk, "%s",
-                         core::Tr("La présence n'est pas ouverte sur ce serveur."));
-    }
-    // CE QUE LE SITE A RÉCLAMÉ RESTE DÛ : il se récupère même présence fermée.
-    if (view.web_pending > 0) {
-      ImGui::BeginDisabled(!view.can_collect);
-      const std::string collect = core::Printed(core::Tr("Récupérer (%d)"), view.web_pending);
-      if (SkinButton(collect.c_str(), art)) {
-        action.collect = true;
-      }
-      ImGui::EndDisabled();
-    }
-  } else {
-    ImGui::TextWrapped("%s", core::Tr("Un cycle dure 28 jours à partir de la première réclamation. "
-                                      "Chaque réclamation donne le jour suivant ; un jour manqué "
-                                      "est perdu. Le site permet de réclamer sans se connecter, "
-                                      "quelques fois par cycle."));
-    ImGui::Separator();
-    DrawBonus(view, action);
-    DrawGrid(view, action);
-    DrawFooter(view, art, action);
+  if (!view.known || (view.closed && !view.preview)) {
+    action = DrawQuiet(view);
+    EndSkinnedWindow();
+    return action;
   }
-  if (!view.can_claim) {
-    action.claim = false;
-  }
-  if (!view.can_collect) {
-    action.collect = false;
-  }
+
+  const AttendanceHero hero = AttendanceHeroOf(view);
+  const Painter p(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
+  float y = kPad;
+  DrawHeader(p, view, y);
+  y += kHeaderHeight;
+  DrawTrack(p, view, y);
+  y += kTrackHeight;
+  const HeroAnswer answer = DrawHero(p, view, hero, y);
+  y += kHeroHeight + kGap;
+  y += DrawStrips(p, view, hero, y);
+  y += kGap * kHalf;
+  y += DrawGrid(p, view, y, action);
+  DrawFooter(p, view, y);
+  y += kFooterHeight + kPad;
+  // LA PLACE DU DESSIN, que la fenêtre épouse.
+  ImGui::SetCursorScreenPos(p.At(0.0F, 0.0F));
+  ImGui::Dummy(ImVec2(kWidth * p.scale(), y * p.scale()));
+
+  action.claim = (action.claim || answer.claim) && view.can_claim;
+  action.collect = answer.collect && view.can_collect;
   EndSkinnedWindow();
   return action;
 }

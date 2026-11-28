@@ -25724,17 +25724,11 @@ tr: The server does not always know a quest is done. This mark stays on this com
 fr: +%d
 tr: +%d
 
-fr: (au plus %d dans ce cycle)
-tr: (at most %d this cycle)
-
 fr: Clic droit : description de l'item
 tr: Right click: item description
 
 fr: Cycle du %02u/%02u au %02u/%02u
 tr: Cycle from %02u/%02u to %02u/%02u
-
-fr: Déjà réclamé aujourd'hui
-tr: Already claimed today
 
 fr: En attente du serveur…
 tr: Waiting for the server…
@@ -25766,14 +25760,8 @@ tr: Today is already claimed.
 fr: Réclamable aujourd'hui
 tr: Claimable today
 
-fr: Réclamations par le site : %d / %d restantes
-tr: Website claims: %d / %d left
-
 fr: Réclamation…
 tr: Claiming…
-
-fr: Réclamer le jour
-tr: Claim today
 
 fr: Réclamé en jeu
 tr: Claimed in game
@@ -25787,26 +25775,17 @@ tr: Day %d reward sent by RODEX: the inventory had no room.
 fr: Récompense du jour %d reçue.
 tr: Day %d reward received.
 
-fr: Récompenses obtenues : %d / %d
-tr: Rewards obtained: %d / %d
-
 fr: Un cycle dure 28 jours à partir de la première réclamation. Chaque réclamation donne le jour suivant ; un jour manqué est perdu. Le site permet de réclamer sans se connecter, quelques fois par cycle.
 tr: A cycle lasts 28 days from the first claim. Each claim gives the next day; a missed day is lost. The website lets you claim without logging in, a few times per cycle.
 
 fr: palier
 tr: milestone
 
-fr: site
-tr: website
-
 fr: x%d
 tr: x%d
 
 fr: %d points d'event
 tr: %d event points
-
-fr: %d pts d'event
-tr: %d event pts
 
 fr: Étape %zu sur %zu
 tr: Step %zu of %zu
@@ -25841,5 +25820,50 @@ tr: Website rewards collected; part of them went by RODEX, for lack of room.
 fr: La présence ouvre le %02u/%02u.
 tr: Attendance opens on %02u/%02u.
 
-fr: Voici le calendrier du premier mois.
-tr: Here is the calendar of the first month.
+fr: +%d pts
+tr: +%d pts
+
+fr: Aujourd'hui : jour %d
+tr: Today: day %d
+
+fr: Bientôt
+tr: Soon
+
+fr: Cycle complet : bravo !
+tr: Cycle complete: well done!
+
+fr: Demain : jour %d
+tr: Tomorrow: day %d
+
+fr: Dès l'ouverture : jour %d
+tr: On opening: day %d
+
+fr: Jour %d sur %d
+tr: Day %d of %d
+
+fr: Jours manqués : au plus %d récompenses dans ce cycle
+tr: Missed days: at most %d rewards this cycle
+
+fr: Le cycle suivant s'ouvre à votre prochaine réclamation.
+tr: The next cycle starts with your next claim.
+
+fr: Plus aucun jour à prendre dans ce cycle
+tr: No day left to take this cycle
+
+fr: Prochain palier : jour %d, dans %d réclamations
+tr: Next milestone: day %d, in %d claims
+
+fr: Prochain palier : jour %d, à la prochaine réclamation
+tr: Next milestone: day %d, at the next claim
+
+fr: Reçu aujourd'hui
+tr: Received today
+
+fr: Réclamations par le site
+tr: Website claims
+
+fr: Réclamer
+tr: Claim
+
+fr: à récupérer
+tr: to collect

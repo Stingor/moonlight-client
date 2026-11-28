@@ -11,10 +11,15 @@ namespace ro::ui {
 
 // ── LA PRÉSENCE ─────────────────────────────────────────────────────────────
 //
-// Le calendrier d'un cycle de présence en grille de sept jours sur quatre
-// rangs : ce que chaque jour donne, ce qui est pris (en jeu ou sur le site), la
-// case du jour, et ce que les jours manqués ont mis hors d'atteinte. Dessous,
-// le bouton qui réclame, le temps jusqu'au jour suivant et les charges du site.
+// Un dessin à positions fixes, de haut en bas :
+//   - l'en-tête : où en est le cycle, ses dates, le temps jusqu'au jour
+//     suivant, les charges du site ;
+//   - la frise des 28 jours : pris, du jour, à venir, perdus, paliers en or ;
+//   - la carte « Aujourd'hui » : la récompense à prendre en grand, et le
+//     bouton qui la réclame (ou ce que demain donne, une fois le jour pris) ;
+//   - le prochain palier ;
+//   - la grille, une semaine par rang : six cases, puis le palier, deux fois
+//     plus large.
 //
 // ⚠ ELLE NE POSSÈDE RIEN : `app` compose la vue et envoie la réclamation.
 
@@ -91,6 +96,32 @@ struct AttendanceWindowAction {
   // Clic droit sur une récompense : sa description.
   std::uint32_t describe_item_id = 0;
 };
+
+// CE QUE LA CARTE « AUJOURD'HUI » MONTRE.
+enum class AttendanceHeroMode : std::uint8_t {
+  // Avant l'ouverture : le premier jour, et quand.
+  kPreview,
+  // Le jour se réclame.
+  kClaim,
+  // La réclamation est partie.
+  kWaiting,
+  // Le jour est pris : ce que demain donne.
+  kTomorrow,
+  // Les 28 jours sont pris, ou plus rien n'est atteignable.
+  kComplete,
+};
+
+struct AttendanceHero {
+  AttendanceHeroMode mode = AttendanceHeroMode::kComplete;
+  // Le jour que la carte montre ; zéro en `kComplete`.
+  int day = 0;
+  // Le prochain palier encore atteignable après lui, et combien de
+  // réclamations y mènent ; zéro s'il n'y en a plus.
+  int next_milestone = 0;
+  int claims_to_milestone = 0;
+};
+
+[[nodiscard]] AttendanceHero AttendanceHeroOf(const AttendanceView& view);
 
 [[nodiscard]] AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
                                                           const AttendanceView& view,

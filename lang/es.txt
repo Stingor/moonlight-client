@@ -25724,17 +25724,11 @@ tr: El servidor no siempre sabe que una misión está hecha. Esta marca se queda
 fr: +%d
 tr: +%d
 
-fr: (au plus %d dans ce cycle)
-tr: (como máximo %d en este ciclo)
-
 fr: Clic droit : description de l'item
 tr: Clic derecho: descripción del item
 
 fr: Cycle du %02u/%02u au %02u/%02u
 tr: Ciclo del %02u/%02u al %02u/%02u
-
-fr: Déjà réclamé aujourd'hui
-tr: Ya reclamado hoy
 
 fr: En attente du serveur…
 tr: Esperando al servidor…
@@ -25766,14 +25760,8 @@ tr: El día ya está reclamado.
 fr: Réclamable aujourd'hui
 tr: Reclamable hoy
 
-fr: Réclamations par le site : %d / %d restantes
-tr: Reclamaciones por la web: %d / %d restantes
-
 fr: Réclamation…
 tr: Reclamando…
-
-fr: Réclamer le jour
-tr: Reclamar el día
 
 fr: Réclamé en jeu
 tr: Reclamado en el juego
@@ -25787,26 +25775,17 @@ tr: Recompensa del día %d enviada por RODEX: el inventory no tenía sitio.
 fr: Récompense du jour %d reçue.
 tr: Recompensa del día %d recibida.
 
-fr: Récompenses obtenues : %d / %d
-tr: Recompensas obtenidas: %d / %d
-
 fr: Un cycle dure 28 jours à partir de la première réclamation. Chaque réclamation donne le jour suivant ; un jour manqué est perdu. Le site permet de réclamer sans se connecter, quelques fois par cycle.
 tr: Un ciclo dura 28 días desde la primera reclamación. Cada reclamación da el día siguiente; un día perdido no se recupera. La web permite reclamar sin conectarse, unas pocas veces por ciclo.
 
 fr: palier
 tr: hito
 
-fr: site
-tr: web
-
 fr: x%d
 tr: x%d
 
 fr: %d points d'event
 tr: %d puntos de evento
-
-fr: %d pts d'event
-tr: %d pts de evento
 
 fr: Étape %zu sur %zu
 tr: Etapa %zu de %zu
@@ -25841,5 +25820,50 @@ tr: Recompensas de la web recogidas; una parte se envió por RODEX, por falta de
 fr: La présence ouvre le %02u/%02u.
 tr: La asistencia abre el %02u/%02u.
 
-fr: Voici le calendrier du premier mois.
-tr: Este es el calendario del primer mes.
+fr: +%d pts
+tr: +%d pts
+
+fr: Aujourd'hui : jour %d
+tr: Hoy: día %d
+
+fr: Bientôt
+tr: Pronto
+
+fr: Cycle complet : bravo !
+tr: Ciclo completo: ¡bien hecho!
+
+fr: Demain : jour %d
+tr: Mañana: día %d
+
+fr: Dès l'ouverture : jour %d
+tr: En la apertura: día %d
+
+fr: Jour %d sur %d
+tr: Día %d de %d
+
+fr: Jours manqués : au plus %d récompenses dans ce cycle
+tr: Días perdidos: como máximo %d recompensas en este ciclo
+
+fr: Le cycle suivant s'ouvre à votre prochaine réclamation.
+tr: El siguiente ciclo empieza con tu próxima reclamación.
+
+fr: Plus aucun jour à prendre dans ce cycle
+tr: No queda ningún día por tomar en este ciclo
+
+fr: Prochain palier : jour %d, dans %d réclamations
+tr: Próximo hito: día %d, en %d reclamaciones
+
+fr: Prochain palier : jour %d, à la prochaine réclamation
+tr: Próximo hito: día %d, en la próxima reclamación
+
+fr: Reçu aujourd'hui
+tr: Recibido hoy
+
+fr: Réclamations par le site
+tr: Reclamaciones por la web
+
+fr: Réclamer
+tr: Reclamar
+
+fr: à récupérer
+tr: por recoger
