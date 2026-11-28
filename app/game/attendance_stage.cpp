@@ -28,6 +28,8 @@ constexpr std::uint32_t kSecondsPerHour = 3600;
       return ro::ui::AttendanceDayLook::kClaimedInGame;
     case ro::sim::AttendanceDayState::kClaimedOnWeb:
       return ro::ui::AttendanceDayLook::kClaimedOnWeb;
+    case ro::sim::AttendanceDayState::kToCollect:
+      return ro::ui::AttendanceDayLook::kToCollect;
     case ro::sim::AttendanceDayState::kToday:
       return ro::ui::AttendanceDayLook::kToday;
     case ro::sim::AttendanceDayState::kAhead:
@@ -73,7 +75,9 @@ constexpr int kBonusDay = 0;
 
 [[nodiscard]] bool GoodResult(ro::sim::AttendanceResult result) {
   return result == ro::sim::AttendanceResult::kClaimed ||
-         result == ro::sim::AttendanceResult::kClaimedByMail;
+         result == ro::sim::AttendanceResult::kClaimedByMail ||
+         result == ro::sim::AttendanceResult::kCollected ||
+         result == ro::sim::AttendanceResult::kCollectedByMail;
 }
 
 }  // namespace
@@ -93,6 +97,11 @@ std::string AttendanceResultText(ro::sim::AttendanceResult result, int day) {
       return ro::core::Tr("Le jour est déjà réclamé.");
     case ro::sim::AttendanceResult::kClosed:
       return ro::core::Tr("La présence n'est pas ouverte sur ce serveur.");
+    case ro::sim::AttendanceResult::kCollected:
+      return ro::core::Tr("Récompenses du site récupérées par ce personnage.");
+    case ro::sim::AttendanceResult::kCollectedByMail:
+      return ro::core::Tr(
+          "Récompenses du site récupérées ; une partie est partie par RODEX, faute de place.");
   }
   return {};
 }
@@ -186,6 +195,11 @@ void AttendanceStage::Advance(AttendanceWindows& windows, ro::net::Connection& l
       ro::core::LogError("réclamation de présence refusée : {}", ro::core::Describe(sent.error()));
     }
   }
+  if (answer.collect && link_ready) {
+    if (const auto sent = ro::net::CollectAttendance(link, attendance_); !sent) {
+      ro::core::LogError("récupération de présence refusée : {}", ro::core::Describe(sent.error()));
+    }
+  }
   if (answer.describe_item_id != 0) {
     described_ = answer.describe_item_id;
   }
@@ -249,6 +263,8 @@ void AttendanceStage::Compose(ro::ui::AttendanceView& view, const AttendanceLook
   view.reachable_days = ro::sim::ReachableDays(state);
   view.claimed_today = state.claimed_today;
   view.can_claim = attendance_.CanClaim();
+  view.web_pending = state.web_pending_count;
+  view.can_collect = attendance_.CanCollect();
   view.waiting = attendance_.waiting();
   view.web_charges_left = state.web_charges_left;
   view.web_charges_max = state.web_charges_max;

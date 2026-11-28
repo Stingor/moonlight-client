@@ -29,7 +29,15 @@ struct AttendanceClaimRequest {
   static constexpr std::size_t kWireSize = 2;
 };
 
+// « Je récupère ici ce que j'ai réclamé sur le site » : 0F70, sans champ.
+struct AttendanceCollectRequest {
+  static constexpr std::uint16_t kOpcode = 0x0F70;
+  static constexpr std::size_t kWireSize = 2;
+};
+
 [[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(const AttendanceOpenRequest& request);
 [[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(const AttendanceClaimRequest& request);
+[[nodiscard]] core::Result<std::vector<std::uint8_t>> Encode(
+    const AttendanceCollectRequest& request);
 
 }  // namespace ro::proto

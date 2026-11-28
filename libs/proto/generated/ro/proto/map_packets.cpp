@@ -12374,6 +12374,8 @@ bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightAttendance& packet) 
   packet.webChargesLeft = static_cast<std::uint8_t>(reader.U8());
   packet.webChargesMax = static_cast<std::uint8_t>(reader.U8());
   packet.webClaimedMask = static_cast<std::uint32_t>(reader.U32());
+  packet.webPendingMask = static_cast<std::uint32_t>(reader.U32());
+  packet.webPendingCount = static_cast<std::uint8_t>(reader.U8());
   packet.secondsUntilReset = static_cast<std::uint32_t>(reader.U32());
   packet.cycleStart = static_cast<std::uint32_t>(reader.U32());
   if (reader.remaining() % ZcMoonlightAttendanceSub::kWireSize != 0) {
@@ -12403,6 +12405,8 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightAttendance& packet) {
   writer.U8(static_cast<std::uint8_t>(packet.webChargesLeft));
   writer.U8(static_cast<std::uint8_t>(packet.webChargesMax));
   writer.U32(static_cast<std::uint32_t>(packet.webClaimedMask));
+  writer.U32(static_cast<std::uint32_t>(packet.webPendingMask));
+  writer.U8(static_cast<std::uint8_t>(packet.webPendingCount));
   writer.U32(static_cast<std::uint32_t>(packet.secondsUntilReset));
   writer.U32(static_cast<std::uint32_t>(packet.cycleStart));
   for (const ZcMoonlightAttendanceSub& element : packet.entries) {
@@ -12412,6 +12416,25 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightAttendance& packet) {
       !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
     return {};
   }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightAttendanceCollect& /*packet*/) {
+  if (frame.size() != CzMoonlightAttendanceCollect::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightAttendanceCollect::kOpcode) {
+    return false;
+  }
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightAttendanceCollect& /*packet*/) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightAttendanceCollect::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightAttendanceCollect::kOpcode);
   return out;
 }
 

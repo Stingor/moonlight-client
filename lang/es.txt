@@ -25762,3 +25762,18 @@ tr: Bonificación del día, recibida:
 
 fr: Bonus du jour, compris dans la réclamation :
 tr: Bonificación del día, incluida en la reclamación:
+
+fr: Réclamé sur le site : à récupérer ici
+tr: Reclamado en la web: recógelo aquí
+
+fr: Récupérer (%d)
+tr: Recoger (%d)
+
+fr: Les récompenses réclamées sur le site vont au personnage connecté.
+tr: Las recompensas reclamadas en la web van al personaje conectado.
+
+fr: Récompenses du site récupérées par ce personnage.
+tr: Recompensas de la web recogidas por este personaje.
+
+fr: Récompenses du site récupérées ; une partie est partie par RODEX, faute de place.
+tr: Recompensas de la web recogidas; una parte se envió por RODEX, por falta de sitio.

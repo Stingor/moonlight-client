@@ -5235,7 +5235,7 @@ struct ZcMoonlightAttendanceSub {
 struct ZcMoonlightAttendance {
   static constexpr std::uint16_t kOpcode = 0x0f6f;
   // Taille sur le fil SANS la queue variable, qui la porte elle-même.
-  static constexpr std::size_t kWireSize = 24;
+  static constexpr std::size_t kWireSize = 29;
 
   std::uint8_t open = 0;
   std::uint8_t result = 0;
@@ -5246,9 +5246,18 @@ struct ZcMoonlightAttendance {
   std::uint8_t webChargesLeft = 0;
   std::uint8_t webChargesMax = 0;
   std::uint32_t webClaimedMask = 0;
+  std::uint32_t webPendingMask = 0;
+  std::uint8_t webPendingCount = 0;
   std::uint32_t secondsUntilReset = 0;
   std::uint32_t cycleStart = 0;
   std::vector<ZcMoonlightAttendanceSub> entries;
+};
+
+// PACKET_CZ_MOONLIGHT_ATTENDANCE_COLLECT
+struct CzMoonlightAttendanceCollect {
+  static constexpr std::uint16_t kOpcode = 0x0f70;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 2;
 };
 
 // PACKET_ZC_MOONLIGHT_INSTANCE_INFO
@@ -8890,6 +8899,8 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightNpcAbort& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStaffTrace& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightAttendance& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame,
+                          CzMoonlightAttendanceCollect& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightInstanceInfo& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightMarketReq& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightMarket& packet);
@@ -9540,6 +9551,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightNpcAbort& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStaffTrace& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightAttendance& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightAttendanceCollect& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightInstanceInfo& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightMarketReq& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightMarket& packet);

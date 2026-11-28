@@ -25,6 +25,10 @@ enum class AttendanceResult : std::uint8_t {
   kClosed = 3,
   // Réclamé, mais le sac n'avait pas la place : parti par RODEX.
   kClaimedByMail = 4,
+  // Ce que le site avait réclamé est récupéré par ce personnage ; une part
+  // est partie par RODEX faute de place, ou non.
+  kCollected = 5,
+  kCollectedByMail = 6,
 };
 
 // UN BLOC DU CALENDRIER : un item, ou des points d'event crédités au
@@ -51,6 +55,11 @@ struct AttendanceSnapshot {
   std::uint8_t web_charges_max = 0;
   // Bit `d - 1` : la récompense du jour `d` a été réclamée sur le site.
   std::uint32_t web_claimed_mask = 0;
+  // Bit `d - 1` : la récompense du jour `d`, réclamée sur le site, attend
+  // d'être récupérée en jeu.
+  std::uint32_t web_pending_mask = 0;
+  // Toutes les récompenses du site qui attendent, cycles passés compris.
+  std::uint8_t web_pending_count = 0;
   std::uint32_t seconds_until_reset = 0;
   // AAAAMMJJ ; zéro sans cycle ouvert.
   std::uint32_t cycle_start_yyyymmdd = 0;
@@ -61,6 +70,8 @@ struct AttendanceSnapshot {
 enum class AttendanceDayState : std::uint8_t {
   kClaimedInGame,
   kClaimedOnWeb,
+  // Réclamée sur le site, elle attend d'être récupérée en jeu.
+  kToCollect,
   // La prochaine, réclamable maintenant.
   kToday,
   // Encore atteignable dans la fenêtre du cycle.
@@ -93,6 +104,8 @@ class Attendance {
   [[nodiscard]] bool CanClaim() const noexcept;
   [[nodiscard]] bool waiting() const noexcept { return waiting_; }
   void MarkClaimSent() noexcept { waiting_ = true; }
+  // Vrai si un clic peut récupérer ce que le site a réclamé.
+  [[nodiscard]] bool CanCollect() const noexcept;
 
   // Les secondes jusqu'au jour suivant, décomptées depuis la réception.
   [[nodiscard]] std::uint32_t SecondsUntilReset(std::uint32_t now_ms) const noexcept;

@@ -74,7 +74,8 @@ constexpr ImVec4 kBadInk{0.95F, 0.45F, 0.35F, 1.0F};
 }
 
 [[nodiscard]] bool Claimed(AttendanceDayLook look) {
-  return look == AttendanceDayLook::kClaimedInGame || look == AttendanceDayLook::kClaimedOnWeb;
+  return look == AttendanceDayLook::kClaimedInGame || look == AttendanceDayLook::kClaimedOnWeb ||
+         look == AttendanceDayLook::kToCollect;
 }
 
 void DrawDayTooltip(const AttendanceDayView& day) {
@@ -100,6 +101,10 @@ void DrawDayTooltip(const AttendanceDayView& day) {
       break;
     case AttendanceDayLook::kClaimedOnWeb:
       ImGui::TextColored(kGoodInk, "%s", core::Tr("Réclamé sur le site"));
+      break;
+    case AttendanceDayLook::kToCollect:
+      ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kMarkWeb), "%s",
+                         core::Tr("Réclamé sur le site : à récupérer ici"));
       break;
     case AttendanceDayLook::kToday:
       ImGui::TextColored(kGoodInk, "%s", core::Tr("Réclamable aujourd'hui"));
@@ -178,7 +183,13 @@ void DrawDayCell(const AttendanceDayView& day, AttendanceWindowAction& action) {
     const float radius = Px(kMarkRadius);
     draw->AddCircleFilled(ImVec2(high.x - radius - Px(kMarkInset), low.y + radius + Px(kMarkInset)),
                           radius, kMarkGame);
-  } else if (day.look == AttendanceDayLook::kClaimedOnWeb) {
+  } else if (day.look == AttendanceDayLook::kClaimedOnWeb ||
+             day.look == AttendanceDayLook::kToCollect) {
+    // À RÉCUPÉRER, la case pulse en bleu jusqu'au clic.
+    if (day.look == AttendanceDayLook::kToCollect) {
+      draw->AddRect(low, high, WithAlpha(kMarkWeb, Pulse()), Px(kCellRounding), 0,
+                    Px(kBorderThick));
+    }
     const char* web = core::Tr("site");
     const ImVec2 size = ImGui::CalcTextSize(web);
     draw->AddText(ImVec2(high.x - size.x - Px(kMarkInset), low.y + Px(kMarkInset) * kHalf),
@@ -259,6 +270,21 @@ void DrawFooter(const AttendanceView& view, const SkinArt& art, AttendanceWindow
     action.claim = true;
   }
   ImGui::EndDisabled();
+  // CE QUE LE SITE A RÉCLAMÉ se récupère ici, au personnage qui clique.
+  if (view.web_pending > 0) {
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!view.can_collect);
+    const std::string collect = core::Printed(core::Tr("Récupérer (%d)"), view.web_pending);
+    if (SkinButton(collect.c_str(), art)) {
+      action.collect = true;
+    }
+    ImGui::EndDisabled();
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && BeginSkinTooltip()) {
+      ImGui::TextUnformatted(
+          core::Tr("Les récompenses réclamées sur le site vont au personnage connecté."));
+      EndSkinTooltip();
+    }
+  }
   if (!view.countdown.empty()) {
     ImGui::SameLine();
     ImGui::TextColored(kQuietInk, "%.*s", static_cast<int>(view.countdown.size()),
@@ -287,6 +313,15 @@ AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
     ImGui::TextColored(kQuietInk, "%s", core::Tr("En attente du serveur…"));
   } else if (view.closed) {
     ImGui::TextColored(kQuietInk, "%s", core::Tr("La présence n'est pas ouverte sur ce serveur."));
+    // CE QUE LE SITE A RÉCLAMÉ RESTE DÛ : il se récupère même présence fermée.
+    if (view.web_pending > 0) {
+      ImGui::BeginDisabled(!view.can_collect);
+      const std::string collect = core::Printed(core::Tr("Récupérer (%d)"), view.web_pending);
+      if (SkinButton(collect.c_str(), art)) {
+        action.collect = true;
+      }
+      ImGui::EndDisabled();
+    }
   } else {
     ImGui::TextWrapped("%s", core::Tr("Un cycle dure 28 jours à partir de la première réclamation. "
                                       "Chaque réclamation donne le jour suivant ; un jour manqué "
@@ -299,6 +334,9 @@ AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
   }
   if (!view.can_claim) {
     action.claim = false;
+  }
+  if (!view.can_collect) {
+    action.collect = false;
   }
   EndSkinnedWindow();
   return action;

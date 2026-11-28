@@ -15,6 +15,7 @@ namespace {
 
 constexpr std::string_view kOpenHandler = "clif_parse_open_ui";
 constexpr std::string_view kClaimHandler = "clif_parse_attendance_request";
+constexpr std::string_view kCollectHandler = "clif_parse_moonlight_attendance_collect";
 
 // Le type d'interface, juste après l'opcode.
 constexpr std::array<std::uint16_t, 1> kOpenOffsets = {2};
@@ -36,6 +37,10 @@ core::Result<std::vector<std::uint8_t>> Encode(const AttendanceOpenRequest& /*re
 
 core::Result<std::vector<std::uint8_t>> Encode(const AttendanceClaimRequest& /*request*/) {
   return EncodeOpcodeOnly<AttendanceClaimRequest>(kClaimHandler, "la réclamation de présence");
+}
+
+core::Result<std::vector<std::uint8_t>> Encode(const AttendanceCollectRequest& /*request*/) {
+  return EncodeOpcodeOnly<AttendanceCollectRequest>(kCollectHandler, "la récupération de présence");
 }
 
 }  // namespace ro::proto

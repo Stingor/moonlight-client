@@ -22,6 +22,9 @@ std::uint8_t ReachableDays(const AttendanceSnapshot& state) noexcept {
 AttendanceDayState DayStateOf(const AttendanceSnapshot& state, std::uint8_t day) noexcept {
   if (day >= 1 && day <= state.claimed_days) {
     const std::uint32_t bit = 1U << static_cast<unsigned>(day - 1);
+    if ((state.web_pending_mask & bit) != 0) {
+      return AttendanceDayState::kToCollect;
+    }
     return (state.web_claimed_mask & bit) != 0 ? AttendanceDayState::kClaimedOnWeb
                                                : AttendanceDayState::kClaimedInGame;
   }
@@ -49,6 +52,10 @@ bool Attendance::CanClaim() const noexcept {
          state_->result != AttendanceResult::kClosed &&
          DayStateOf(*state_, static_cast<std::uint8_t>(state_->claimed_days + 1)) ==
              AttendanceDayState::kToday;
+}
+
+bool Attendance::CanCollect() const noexcept {
+  return state_.has_value() && !waiting_ && state_->web_pending_count > 0;
 }
 
 std::uint32_t Attendance::SecondsUntilReset(std::uint32_t now_ms) const noexcept {

@@ -24,4 +24,8 @@ core::Result<void> RequestAttendance(Connection& link);
 // rejette : le serveur répondrait « déjà réclamé ».
 core::Result<void> ClaimAttendance(Connection& link, sim::Attendance& attendance);
 
+// « Je récupère ici ce que j'ai réclamé sur le site. » Tout va au personnage
+// qui envoie ; refuse d'émettre quand rien n'attend.
+core::Result<void> CollectAttendance(Connection& link, sim::Attendance& attendance);
+
 }  // namespace ro::net

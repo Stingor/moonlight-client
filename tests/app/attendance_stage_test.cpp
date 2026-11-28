@@ -176,3 +176,33 @@ TEST_CASE("Présence : le bonus de la date se lit au jour 0", "[app][attendance]
   CHECK(view.days[0].rewards[0].item.item_id == kPotion);
   CHECK(view.days[0].event_points == 0);
 }
+
+TEST_CASE("Présence : ce que le site a réclamé se récupère ici, une fois", "[app][attendance]") {
+  Bench bench;
+  ro::proto::ZcMoonlightAttendance packet = PacketOf(2, true, /*open=*/true);
+  packet.webClaimedMask = 0x2;
+  packet.webPendingMask = 0x2;
+  packet.webPendingCount = 1;
+  bench.Apply(packet);
+  bench.Advance();
+  CHECK(bench.windows.view.days[0].look == AttendanceDayLook::kClaimedInGame);
+  CHECK(bench.windows.view.days[1].look == AttendanceDayLook::kToCollect);
+  CHECK(bench.windows.view.web_pending == 1);
+  REQUIRE(bench.windows.view.can_collect);
+  bench.windows.answer.collect = true;
+  bench.Advance();
+  CHECK(bench.server.Receive(2) == Bytes{0x70, 0x0F});
+  // UN SECOND CLIC PENDANT L'ATTENTE ne repart pas.
+  bench.windows.answer.collect = true;
+  bench.Advance();
+  CHECK(bench.Silent());
+  // LA RÉPONSE : plus rien n'attend, la case est prise sur le site.
+  ro::proto::ZcMoonlightAttendance answer = PacketOf(2, true, /*open=*/false);
+  answer.result = 5;
+  answer.webClaimedMask = 0x2;
+  bench.Apply(answer);
+  bench.Advance();
+  CHECK(bench.windows.view.days[1].look == AttendanceDayLook::kClaimedOnWeb);
+  CHECK(bench.windows.view.notice == "Récompenses du site récupérées par ce personnage.");
+  CHECK_FALSE(bench.windows.view.can_collect);
+}

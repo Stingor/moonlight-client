@@ -15,7 +15,7 @@ namespace {
 
 // Le dernier résultat que le serveur écrive ; au-delà, un simple état.
 constexpr std::uint8_t kLastResult =
-    static_cast<std::uint8_t>(sim::AttendanceResult::kClaimedByMail);
+    static_cast<std::uint8_t>(sim::AttendanceResult::kCollectedByMail);
 
 constexpr std::uint8_t kMilestoneFlag = 0x01;
 constexpr std::uint8_t kEventPointsFlag = 0x02;
@@ -32,6 +32,8 @@ constexpr std::uint8_t kEventPointsFlag = 0x02;
   state.web_charges_left = packet.webChargesLeft;
   state.web_charges_max = packet.webChargesMax;
   state.web_claimed_mask = packet.webClaimedMask;
+  state.web_pending_mask = packet.webPendingMask;
+  state.web_pending_count = packet.webPendingCount;
   state.seconds_until_reset = packet.secondsUntilReset;
   state.cycle_start_yyyymmdd = packet.cycleStart;
   state.rewards.reserve(packet.entries.size());
@@ -68,6 +70,17 @@ core::Result<void> ClaimAttendance(Connection& link, sim::Attendance& attendance
     return core::Fail(core::ErrorCode::kInvalidArgument, "aucun jour de présence à réclamer");
   }
   core::Result<void> sent = SendEncoded(link, proto::Encode(proto::AttendanceClaimRequest{}));
+  if (sent) {
+    attendance.MarkClaimSent();
+  }
+  return sent;
+}
+
+core::Result<void> CollectAttendance(Connection& link, sim::Attendance& attendance) {
+  if (!attendance.CanCollect()) {
+    return core::Fail(core::ErrorCode::kInvalidArgument, "aucune récompense du site à récupérer");
+  }
+  core::Result<void> sent = SendEncoded(link, proto::Encode(proto::AttendanceCollectRequest{}));
   if (sent) {
     attendance.MarkClaimSent();
   }

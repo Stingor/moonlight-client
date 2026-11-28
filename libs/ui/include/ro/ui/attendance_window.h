@@ -24,6 +24,8 @@ inline constexpr const char* kAttendanceWindowId = "attendance";
 enum class AttendanceDayLook : std::uint8_t {
   kClaimedInGame,
   kClaimedOnWeb,
+  // Réclamée sur le site, à récupérer en jeu.
+  kToCollect,
   kToday,
   kAhead,
   kOutOfReach,
@@ -59,6 +61,9 @@ struct AttendanceView {
   int reachable_days = 0;
   bool claimed_today = false;
   bool can_claim = false;
+  // Les récompenses du site qui attendent d'être récupérées ici.
+  int web_pending = 0;
+  bool can_collect = false;
   // La réclamation est partie, la réponse n'est pas venue.
   bool waiting = false;
   int web_charges_left = 0;
@@ -77,6 +82,8 @@ struct AttendanceWindowState {
 
 struct AttendanceWindowAction {
   bool claim = false;
+  // Récupérer ici ce que le site a réclamé.
+  bool collect = false;
   // Clic droit sur une récompense : sa description.
   std::uint32_t describe_item_id = 0;
 };
