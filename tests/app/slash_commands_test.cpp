@@ -212,8 +212,21 @@ TEST_CASE("Le serveur donne ses alias et ses formes") {
   const auto mapmove =
       std::ranges::find(commands, std::string_view("mapmove"), &moonclient::ServerAtCommand::name);
   REQUIRE(mapmove != commands.end());
-  CHECK(mapmove->aliases.find("warp") != std::string_view::npos);
+  CHECK(mapmove->aliases.find("rura") != std::string_view::npos);
   CHECK_FALSE(mapmove->params.empty());
+  // « @warp » est lié par un script NPC, ouvert à tous : il quitte les alias
+  // de mapmove pour devenir sa propre commande.
+  CHECK(mapmove->aliases.find("warp") == std::string_view::npos);
+  CHECK(std::ranges::contains(commands, std::string_view("warp"),
+                              &moonclient::ServerAtCommand::name));
+}
+
+TEST_CASE("Les commandes liées par un script NPC se proposent") {
+  const auto commands = moonclient::ServerAtCommands();
+  const auto deepsearchid = std::ranges::find(commands, std::string_view("deepsearchid"),
+                                              &moonclient::ServerAtCommand::name);
+  REQUIRE(deepsearchid != commands.end());
+  CHECK(deepsearchid->min_group_level == 0);
 }
 
 TEST_CASE("Le menu des macros puise dans la même liste") {
