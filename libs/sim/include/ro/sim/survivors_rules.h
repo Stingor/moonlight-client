@@ -140,8 +140,9 @@ enum class SurvivorsStat : std::uint8_t {
   kWeaponDelayCutPct,
   kWeaponPierce,
   kWeaponSplitChancePct,
-  // LE RENVOI : la part, en %, des dégâts qu'un monstre inflige au contact au
-  // héros, qui lui revient (jamais celle d'un tir), sous kWholeChancePct.
+  // LE RENVOI : la part, en %, du coup qu'un monstre porte au contact au
+  // héros, qui lui revient (jamais celle d'un tir), sous kWholeChancePct, à la
+  // force kReflectStrengthPct.
   kReflectPct,
 };
 inline constexpr std::size_t kSurvivorsStatCount = 25;
@@ -149,6 +150,11 @@ static_assert(static_cast<std::size_t>(SurvivorsStat::kReflectPct) + 1 == kSurvi
 // Une chance se tire sur 100. CheckSurvivorsRules refuse une carte qui en sortirait, une
 // posture qui la majorerait, et des cartes d'esquive qui rendraient un héros intouchable.
 inline constexpr std::int32_t kWholeChancePct = 100;
+// LA FORCE DU RENVOI : le monstre qui touche reçoit `kReflectPct` % de son coup
+// AVANT l'armure du héros, multipliés par kReflectStrengthPct %. Les contacts de
+// la horde sont faibles devant les coups du héros : sans elle, le renvoi ne
+// pèserait rien.
+inline constexpr std::int32_t kReflectStrengthPct = 3000;
 // LE REBOND DU COUP DE L'ARME : sur le monstre le plus proche du touché, à
 // kWeaponSplitReachCells cases au plus, pour kWeaponSplitDamagePct % des
 // dégâts de base ; un seul saut par coup.

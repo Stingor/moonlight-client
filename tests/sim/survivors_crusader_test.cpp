@@ -191,11 +191,31 @@ TEST_CASE("Croisé survivors : le coup reçu au contact revient à qui l'a port�
   SurvivorsRun run = BareCrusader();
   SurvivorsField& field = run.field_for_tests();
   SetStat(field.hero, SurvivorsStat::kReflectPct, kHalfPct);
+  // Sans armure, la blessure est le coup entier, que le renvoi relit.
+  SetStat(field.hero, SurvivorsStat::kArmor, 0);
   const std::size_t rank = PlaceSteady(field, field.hero.position);
   const ro::sim::SurvivorsNews news = StepOnce(run);
-  const std::int32_t taken = news.hurt_by_hero[0];
-  REQUIRE(taken > 0);
-  CHECK(field.foes[rank].hp == kSteadyFoeHp - std::max(taken * kHalfPct / kWholeChancePct, 1));
+  const std::int32_t blow = news.hurt_by_hero[0];
+  REQUIRE(blow > 0);
+  CHECK(field.foes[rank].hp ==
+        kSteadyFoeHp - std::max(blow * kHalfPct / kWholeChancePct * ro::sim::kReflectStrengthPct /
+                                    kWholeChancePct,
+                                1));
+}
+
+TEST_CASE("Croisé survivors : l'armure n'affaiblit pas le renvoi", "[sim][survivors]") {
+  const auto reflected_with_armor = [](std::int32_t armor) {
+    SurvivorsRun run = BareCrusader();
+    SurvivorsField& field = run.field_for_tests();
+    SetStat(field.hero, SurvivorsStat::kReflectPct, kHalfPct);
+    SetStat(field.hero, SurvivorsStat::kArmor, armor);
+    const std::size_t rank = PlaceSteady(field, field.hero.position);
+    const ro::sim::SurvivorsNews news = StepOnce(run);
+    REQUIRE(news.hurt_by_hero[0] > 0);
+    return kSteadyFoeHp - field.foes[rank].hp;
+  };
+  constexpr std::int32_t kThickArmor = 1000;
+  CHECK(reflected_with_armor(kThickArmor) == reflected_with_armor(0));
 }
 
 TEST_CASE("Croisé survivors : un coup esquivé ne revient pas", "[sim][survivors]") {

@@ -257,17 +257,18 @@ void Riposte(SurvivorsField& field, SurvivorsFoe& foe) {
   return nullptr;
 }
 
-// LE RENVOI : le monstre qui vient de blesser le héros au contact de `taken`
-// PV en reçoit `kReflectPct` %, au moins un, de l'élément Neutre, compté au
-// héros. Une posture de renvoi dont le niveau porte une aire l'éclabousse en
-// plus autour du monstre. Sans renvoi, ou sans blessure (esquive,
-// invulnérabilité), rien.
-void Reflect(SurvivorsField& field, SurvivorsFoe& foe, std::int32_t taken) {
+// LE RENVOI : le monstre dont le coup `blow`, avant l'armure, vient de blesser
+// le héros au contact en reçoit `kReflectPct` %, à la force
+// kReflectStrengthPct, au moins un, de l'élément Neutre, compté au héros. Une
+// posture de renvoi dont le niveau porte une aire l'éclabousse en plus autour
+// du monstre. Sans renvoi, ou sans blessure (esquive, invulnérabilité), rien.
+void Reflect(SurvivorsField& field, SurvivorsFoe& foe, std::int32_t blow, bool landed) {
   const std::int32_t pct =
       std::clamp(field.hero.stats.Of(SurvivorsStat::kReflectPct), 0, kWholeChancePct);
-  if (pct == 0 || taken <= 0 || foe.hp <= 0) return;
-  const auto amount = static_cast<std::int32_t>(
-      std::max<std::int64_t>(std::int64_t{taken} * pct / kWholeChancePct, 1));
+  if (pct == 0 || !landed || blow <= 0 || foe.hp <= 0) return;
+  const auto amount = static_cast<std::int32_t>(std::clamp<std::int64_t>(
+      std::int64_t{blow} * pct / kWholeChancePct * kReflectStrengthPct / kWholeChancePct, 1,
+      std::numeric_limits<std::int32_t>::max()));
   const OwnedSkill* stance = ReflectStance(field);
   const std::uint16_t skill_id = stance != nullptr ? stance->skill_id : std::uint16_t{0};
   const FieldPoint at = foe.position;
@@ -312,7 +313,7 @@ void TouchHero(SurvivorsField& field) {
     Riposte(field, foe);
     const std::int32_t hurt_before = field.news.hurt_by_hero[field.stage];
     const bool fell = HurtHero(field, touch);
-    Reflect(field, foe, field.news.hurt_by_hero[field.stage] - hurt_before);
+    Reflect(field, foe, touch, field.news.hurt_by_hero[field.stage] != hurt_before);
     if (fell || field.hero.down) return;
   }
 }
