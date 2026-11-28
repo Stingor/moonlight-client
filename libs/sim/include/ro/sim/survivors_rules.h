@@ -430,6 +430,8 @@ struct ClassRule {
   // HORS CLASSEMENT : la classe ne joue qu'en partie libre ; ni la partie
   // classée ni le défi ne la prennent.
   bool free_play_only = false;
+  // Le bouclier de la main gauche, sur tous ses corps, côté app ; 0 : aucun.
+  std::uint16_t shield_item_id = 0;
 };
 
 // Vrai quand un héros de ce niveau est rené.

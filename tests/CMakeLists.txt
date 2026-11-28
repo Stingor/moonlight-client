@@ -1212,6 +1212,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/arena_meter_test.cpp
         app/arena_effect_budget_test.cpp
         app/arena_zone_ground_test.cpp
+        app/arena_devotion_links_test.cpp
         app/arena_card_cues_test.cpp
         app/arena_revive_effect_test.cpp
         app/arena_sound_budget_test.cpp

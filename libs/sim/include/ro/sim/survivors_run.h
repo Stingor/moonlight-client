@@ -309,6 +309,11 @@ struct SurvivorsField {
 // Le héros `hero_index`, où qu'il soit. Son niveau et son EXP sont à jour entre
 // deux pas.
 [[nodiscard]] const SurvivorsHero& HeroAt(const SurvivorsField& field, std::size_t hero_index);
+// LE PROTECTEUR du héros `ward_index` : le coéquipier dont la dévotion prend à
+// cet instant une part des coups qu'il reçoit (SkillArchetype::kDevotion) ;
+// rien pour un héros seul, à terre, ou que personne n'atteint.
+[[nodiscard]] std::optional<std::size_t> DevotionGuardOf(const SurvivorsField& field,
+                                                         std::size_t ward_index);
 // La classe du héros `hero_index`.
 [[nodiscard]] const ClassRule* ClassAt(const SurvivorsField& field, std::size_t hero_index);
 // Les tirs du héros `hero_index`, pour le dessin.

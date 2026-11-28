@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <optional>
 
 #include "ro/sim/survivors_geometry.h"
 #include "ro/sim/survivors_ground.h"
@@ -136,11 +137,14 @@ struct Devotion {
   std::int32_t pct = 0;  // nulle : personne ne le protège
 };
 
-// LE PROTECTEUR : le premier coéquipier, par index, debout, touchable, au-dessus
-// d'un PV, qui tient une dévotion dont la portée atteint le héros en scène.
-[[nodiscard]] Devotion DevotionFor(const SurvivorsField& field) {
+// LE PROTECTEUR du héros `ward_index` : le premier coéquipier, par index,
+// debout, touchable, au-dessus d'un PV, qui tient une dévotion dont la portée
+// l'atteint.
+[[nodiscard]] Devotion DevotionFor(const SurvivorsField& field, std::size_t ward_index) {
+  if (field.allies.empty() || field.rules == nullptr) return {};
+  const FieldPoint ward = HeroAt(field, ward_index).position;
   for (std::size_t index = 0; index < HeroCount(field); ++index) {
-    if (index == field.stage) continue;
+    if (index == ward_index) continue;
     const SurvivorsHero& guard = HeroAt(field, index);
     if (guard.down || guard.hp <= 1 || field.step < guard.invulnerable_until_step) continue;
     for (const OwnedSkill& owned : guard.skills) {
@@ -149,7 +153,7 @@ struct Devotion {
       const SkillLevel* level = LevelOf(*rule, owned);
       if (level == nullptr) continue;
       const std::int64_t reach = level->reach_units;
-      if (DistanceSquared(guard.position, field.hero.position) <= reach * reach) {
+      if (DistanceSquared(guard.position, ward) <= reach * reach) {
         return {.hero_index = index, .pct = level->devotion_pct};
       }
     }
@@ -162,7 +166,7 @@ struct Devotion {
 // blessure à son nom. Rend ce qui reste au héros en scène.
 [[nodiscard]] std::int32_t Devote(SurvivorsField& field, std::int32_t damage) {
   if (field.allies.empty() || field.rules == nullptr) return damage;
-  const Devotion devotion = DevotionFor(field);
+  const Devotion devotion = DevotionFor(field, field.stage);
   if (devotion.pct <= 0) return damage;
   SurvivorsHero& guard = HeroRef(field, devotion.hero_index);
   const auto share = static_cast<std::int32_t>(std::clamp<std::int64_t>(
@@ -268,7 +272,9 @@ void Reflect(SurvivorsField& field, SurvivorsFoe& foe, std::int32_t taken) {
   const std::uint16_t skill_id = stance != nullptr ? stance->skill_id : std::uint16_t{0};
   const FieldPoint at = foe.position;
   const std::uint32_t serial = foe.serial;
+  const std::size_t hits_before = field.news.hits.size();
   HurtFoe(field, foe, SurvivorsDamage{.amount = amount}, skill_id);
+  if (field.news.hits.size() > hits_before) field.news.hits.back().reflected = true;
   if (stance == nullptr) return;
   const SurvivorsSkillRule* rule = FindSkill(*field.rules, stance->skill_id);
   const SkillLevel* level = rule != nullptr ? LevelOf(*rule, *stance) : nullptr;
@@ -326,3 +332,14 @@ void Regenerate(SurvivorsField& field) {
 }
 
 }  // namespace ro::sim::survivors
+
+namespace ro::sim {
+
+std::optional<std::size_t> DevotionGuardOf(const SurvivorsField& field, std::size_t ward_index) {
+  if (ward_index >= HeroCount(field) || HeroAt(field, ward_index).down) return std::nullopt;
+  const survivors::Devotion devotion = survivors::DevotionFor(field, ward_index);
+  if (devotion.pct <= 0) return std::nullopt;
+  return devotion.hero_index;
+}
+
+}  // namespace ro::sim

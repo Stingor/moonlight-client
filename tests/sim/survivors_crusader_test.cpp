@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <utility>
 
 #include <catch2/catch_test_macros.hpp>
@@ -515,4 +516,26 @@ TEST_CASE("Croisé survivors : en équipe, son robot revient près du coéquipie
   alone.field_for_tests().pickups.clear();
   ro::sim::SurvivorsBot bot(profile);
   CHECK(bot.Steer(alone.field()).heading == ro::sim::kNoHeading);
+}
+
+TEST_CASE("Croisé survivors : DevotionGuardOf nomme le protecteur d'un coéquipier proche",
+          "[sim][survivors]") {
+  const SurvivorsRun near = GuardedMage(kNearCells);
+  CHECK(ro::sim::DevotionGuardOf(near.field(), kMageIndex) ==
+        std::optional<std::size_t>{kCrusaderIndex});
+  CHECK_FALSE(ro::sim::DevotionGuardOf(near.field(), kCrusaderIndex).has_value());
+  const SurvivorsRun far = GuardedMage(kDevotionTopReachCells + kNearCells);
+  CHECK_FALSE(ro::sim::DevotionGuardOf(far.field(), kMageIndex).has_value());
+  CHECK_FALSE(ro::sim::DevotionGuardOf(BareCrusader().field(), 0).has_value());
+}
+
+TEST_CASE("Croisé survivors : le coup renvoyé se dit renvoyé", "[sim][survivors]") {
+  SurvivorsRun run = BareCrusader();
+  SurvivorsField& field = run.field_for_tests();
+  SetStat(field.hero, SurvivorsStat::kReflectPct, kHalfPct);
+  (void)PlaceSteady(field, field.hero.position);
+  const ro::sim::SurvivorsNews news = StepOnce(run);
+  REQUIRE(news.hurt_by_hero[0] > 0);
+  CHECK(std::ranges::count_if(news.hits,
+                              [](const ro::sim::SurvivorsHit& hit) { return hit.reflected; }) == 1);
 }

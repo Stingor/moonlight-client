@@ -30,6 +30,7 @@
 #include "effects/effect_node_view.h"
 #include "effects/effect_view.h"
 #include "survivors/arena_card_cues.h"
+#include "survivors/arena_devotion_links.h"
 #include "survivors/arena_effect_plan.h"
 #include "survivors/arena_trap_models.h"
 #include "survivors/arena_zone_grounds.h"
@@ -272,6 +273,8 @@ class ArenaEffects {
   std::vector<std::string> heard_;
   std::vector<std::uint32_t> weather_;
   bool weather_raised_ = false;
+  // Le trait de chaque héros que protège une dévotion.
+  ArenaDevotionLinks devotion_links_;
 };
 
 }  // namespace moonclient

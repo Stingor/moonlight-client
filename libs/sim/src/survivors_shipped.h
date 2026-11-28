@@ -183,6 +183,7 @@ inline constexpr std::uint16_t kKnifeItemId = 1201;
 inline constexpr std::uint16_t kJurItemId = 1250;  // un katar
 inline constexpr std::uint16_t kSwordItemId = 1101;
 inline constexpr std::uint16_t kJavelinItemId = 1401;
+inline constexpr std::uint16_t kGuardItemId = 2101;
 inline constexpr std::uint16_t kAxeItemId = 1301;
 inline constexpr std::uint16_t kHollgrehennHammerItemId = 1535;  // une masse
 inline constexpr std::uint16_t kBowItemId = 1701;

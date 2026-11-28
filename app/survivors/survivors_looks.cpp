@@ -370,6 +370,7 @@ ro::render::ActorLook HeroLook(const ro::render::ActorLook& player,
   look.weapon = body.evolved && hero_class.evolved_weapon_item_id != 0
                     ? hero_class.evolved_weapon_item_id
                     : hero_class.weapon_item_id;
+  look.shield = hero_class.shield_item_id;
   look.robe = player.robe;
   look.hair_palette = player.hair_palette;
   // La couleur de vêtement du serveur se traduit par métier : elle vaut sur le
@@ -386,7 +387,8 @@ ro::render::ActorLook MeetingBodyLook(const ro::sim::ClassRule& hero_class) noex
                                .job = hero_class.job_id,
                                .sex = kMeetingSexMale,
                                .hair = kMeetingHair,
-                               .weapon = hero_class.weapon_item_id};
+                               .weapon = hero_class.weapon_item_id,
+                               .shield = hero_class.shield_item_id};
 }
 
 std::size_t HeroAttackAnimation(const ro::render::SpriteCatalog& catalog,

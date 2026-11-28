@@ -29,6 +29,7 @@ struct SurvivorsHit {
   std::uint8_t hero_index = 0;  // le héros qui l'a porté ; 0 en solo
   bool critical = false;        // un critique : `amount` compte déjà double
   bool poison_tick = false;     // un tic de poison, et non un coup
+  bool reflected = false;       // un renvoi : le coup que le monstre portait lui revient
 };
 struct SurvivorsFall {
   std::uint32_t foe_serial = 0;

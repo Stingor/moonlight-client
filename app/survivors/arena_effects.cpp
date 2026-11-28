@@ -245,6 +245,7 @@ void ArenaEffects::Shift(glm::vec3 world_delta, glm::ivec2 origin_cells) {
 void ArenaEffects::Restart() {
   effects_.Forget();
   nodes_.Forget();
+  devotion_links_.Reset();
   if (stage_ != nullptr) nodes_.NoticeWorld(EffectScatterWorldOf(*stage_));
   flames_.clear();
   shots_.clear();
@@ -485,6 +486,7 @@ void ArenaEffects::Advance(const ro::sim::SurvivorsNews& news, const ro::sim::Su
   KeepOrbs(orbs, ground_of, now_ms);
   KeepRareGlows(field, ground_of, now_ms);
   KeepZoneGrounds(field, ground_of, now_ms);
+  devotion_links_.Keep(field, ground_of, nodes_, switches_.shown);
   budget_.set_reserves_held(switches_.shown && !switches_.reduced);
   budget_.BeginFrame(LivingSeen(sight), living());
   // LES SORTS ET LES FLAMMES DES MURS AU RANG DU HÉROS, devant les impacts : le

@@ -273,3 +273,19 @@ TEST_CASE("Apparences du mode : chaque corps qu'une classe montre a son sprite, 
     }
   }
 }
+
+TEST_CASE("Apparences du mode : le Croisé porte son bouclier, les autres classes aucun",
+          "[app][survivors]") {
+  constexpr std::uint32_t kGuardItem = 2101;
+  const ro::render::ActorLook player{.player = true, .sex = 0, .hair = kHair};
+  for (const ro::sim::ClassRule& hero_class : ro::sim::ShippedSurvivorsRules().classes) {
+    INFO(hero_class.key);
+    const std::uint32_t expected = std::string_view(hero_class.key) == "crusader" ? kGuardItem : 0U;
+    for (const std::uint16_t job : {hero_class.job_id, hero_class.mounted_job_id,
+                                    hero_class.reborn_job_id, hero_class.reborn_mounted_job_id}) {
+      if (job == 0) continue;
+      INFO(job);
+      CHECK(moonclient::HeroLook(player, hero_class, {.job = job}).shield == expected);
+    }
+  }
+}

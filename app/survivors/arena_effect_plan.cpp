@@ -267,9 +267,12 @@ void CollectArenaLaunches(const ro::sim::SurvivorsNews& news, const ro::sim::Sur
   for (const ro::sim::SurvivorsHit& hit : news.hits) {
     // Un tic de poison n'est pas un coup : il n'a que son chiffre.
     if (hit.poison_tick) continue;
+    // Un renvoi sans posture, celui d'une carte, n'a pas de skill : il montre
+    // l'éclat d'un coup simple sur le monstre qui touchait.
     const SkillLook* look = looks.Find(hit.skill_id);
-    if (look == nullptr) continue;
-    out.push_back(ArenaLaunch{.effect_id = switches.reduced ? kPlainHitEffect : look->hit_effect_id,
+    if (look == nullptr && !hit.reflected) continue;
+    const bool plain = switches.reduced || look == nullptr;
+    out.push_back(ArenaLaunch{.effect_id = plain ? kPlainHitEffect : look->hit_effect_id,
                               .kind = ArenaLaunchKind::kOnGround,
                               .at = hit.at,
                               .rank = HitRank(hit, field.hero.position, struck_serials)});
