@@ -302,17 +302,10 @@ FrameOutcome ApplySpokenFrame(const Frame& frame, sim::World& world, const sim::
 
     case kPlayerChatOpcode:
       return Decoded<proto::ZcNotifyPlayerchat>(frame, [&](const auto& packet) {
-        // Le même paquet porte deux choses : l'écho de sa propre parole, que le
-        // serveur préfixe du nom, et ce qu'il écrit au joueur, qui ne vient de
-        // personne. C'est le préfixe qui les sépare — et sans lui, une réponse
-        // de commande paraîtrait au-dessus de la tête du joueur.
-        //
-        // ⚠ LE PRÉFIXE SE RECONNAÎT AVANT LE MASQUE : un nom qui porte un mot
-        // interdit reste le nôtre.
+        // Sa propre parole, ou ce que le serveur lui écrit : voir
+        // `IsOwnPlayerChat`.
         const std::string said = core::Utf8FromWire(packet.Message);
-        const std::string prefix =
-            world.player_name() + std::string(proto::ChatRequest::kNameSeparator);
-        const bool mine = !world.player_name().empty() && said.starts_with(prefix);
+        const bool mine = IsOwnPlayerChat(said, world.player_name());
         // ⚠ LES DEUX SOUS LA CASE « CHAT PUBLIC » : c'est le paquet de la
         // parole publique, et le client d'origine range ses deux usages ensemble.
         world.RecordChat(mine ? sim::ChatKind::kSelf : sim::ChatKind::kServer,

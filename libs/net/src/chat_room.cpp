@@ -155,9 +155,7 @@ FrameOutcome ClaimChatRoomLine(const Frame& frame, sim::ChatRoom& room, const si
     case kPlayerChatOpcode:
       return Decoded<proto::ZcNotifyPlayerchat>(frame, [&](const auto& packet) {
         std::string said = core::Utf8FromWire(packet.Message);
-        const std::string prefix =
-            world.player_name() + std::string(proto::ChatRequest::kNameSeparator);
-        const bool mine = !world.player_name().empty() && said.starts_with(prefix);
+        const bool mine = IsOwnPlayerChat(said, world.player_name());
         room.RecordLine(mine ? sim::ChatKind::kSelf : sim::ChatKind::kServer,
                         mine ? world.player_id() : 0, sim::BannedWords::MaskWith(banned, said),
                         kChatRoomOwnSpeechColor, now_ms);

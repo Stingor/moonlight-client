@@ -6,8 +6,39 @@
 #include <utility>
 
 #include "ro/core/text.h"
+#include "ro/proto/manual_packets.h"
 
 namespace ro::net {
+namespace {
+
+// La tête d'une phrase de `@me`, avant le nom ; un espace sépare le nom du
+// texte.
+constexpr std::string_view kEmoteLead = "* :";
+constexpr std::string_view kEmoteNameEnd = " ";
+
+// `said` commence-t-il par `lead`, puis `name`, puis `after` ?
+[[nodiscard]] bool StartsWithParts(std::string_view said, std::string_view lead,
+                                   std::string_view name, std::string_view after) {
+  if (!said.starts_with(lead)) {
+    return false;
+  }
+  said.remove_prefix(lead.size());
+  if (!said.starts_with(name)) {
+    return false;
+  }
+  said.remove_prefix(name.size());
+  return said.starts_with(after);
+}
+
+}  // namespace
+
+bool IsOwnPlayerChat(std::string_view said, std::string_view player_name) {
+  if (player_name.empty()) {
+    return false;
+  }
+  return StartsWithParts(said, {}, player_name, proto::ChatRequest::kNameSeparator) ||
+         StartsWithParts(said, kEmoteLead, player_name, kEmoteNameEnd);
+}
 
 AuthoredText ReadAuthoredText(const Frame& frame, std::string_view message) {
   AuthoredText read;

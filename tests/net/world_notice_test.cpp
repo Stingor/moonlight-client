@@ -525,6 +525,32 @@ TEST_CASE("Traduction : la réponse du paquet de parole se range sous « Chat pu
   CHECK(world.chat_lines()[1].type == ro::sim::ChatType::kPublicChat);
 }
 
+TEST_CASE("Traduction : le @me du joueur est sa parole, au-dessus de sa tête", "[net][update]") {
+  World world;
+  world.set_player_id(kThePlayer);
+  world.set_player_name("Alice");
+
+  constexpr std::uint16_t kPlayerChatOpcode = 0x008E;
+  const auto said = [](std::string_view message) {
+    std::vector<std::uint8_t> frame;
+    PutU16(frame, kPlayerChatOpcode);
+    PutU16(frame, 0);
+    PutText(frame, message, message.size() + 1);
+    const auto length = static_cast<std::uint16_t>(frame.size());
+    frame[2] = static_cast<std::uint8_t>(length & 0xFF);
+    frame[3] = static_cast<std::uint8_t>(length >> 8);
+    return frame;
+  };
+  CHECK(ApplyFrame(FrameOf(said("* :Alice danse: *")), world, 0) == FrameOutcome::kApplied);
+  // ⚠ UN AUTRE NOM QUI COMMENCE COMME LE SIEN n'est pas le sien.
+  CHECK(ApplyFrame(FrameOf(said("* :Alicette danse: *")), world, 0) == FrameOutcome::kApplied);
+
+  REQUIRE(world.chat_lines().size() == 2);
+  CHECK(world.chat_lines()[0].kind == ro::sim::ChatKind::kSelf);
+  CHECK(world.chat_lines()[0].speaker_id == kThePlayer);
+  CHECK(world.chat_lines()[1].kind == ro::sim::ChatKind::kServer);
+}
+
 TEST_CASE("Traduction : le clan n'est pas la guilde", "[net][update]") {
   // ⚠ UN PERSONNAGE PEUT TENIR LES DEUX À LA FOIS : on entre dans un clan par sa
   // CLASSE, sans en choisir les membres. Les mêler donnerait un onglet

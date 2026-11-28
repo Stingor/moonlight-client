@@ -34,4 +34,14 @@ struct AuthoredText {
 // `message` : la phrase telle qu'elle a voyagé, avant toute conversion.
 [[nodiscard]] AuthoredText ReadAuthoredText(const Frame& frame, std::string_view message);
 
+// CETTE PHRASE DE `ZC_NOTIFY_PLAYERCHAT` EST-ELLE LA PAROLE DU JOUEUR ? Le
+// paquet porte aussi ce que le serveur écrit au joueur, qui ne vient de personne
+// et ne doit pas paraître au-dessus de sa tête. Deux formes sont la sienne :
+// « Nom : texte », l'écho de ce qu'il a dit, et « * :Nom texte: * », celle de
+// `@me`.
+//
+// ⚠ À JUGER SUR LA PHRASE AVANT LE MASQUE : un nom qui porte un mot interdit
+// reste le sien.
+[[nodiscard]] bool IsOwnPlayerChat(std::string_view said, std::string_view player_name);
+
 }  // namespace ro::net
