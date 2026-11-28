@@ -99,10 +99,12 @@ class QuestAtlas {
   // qu'il remplace : seule cette remontée la sait faite. Rangées, sans doublon.
   [[nodiscard]] std::vector<std::uint32_t> Overtaken(std::span<const std::uint32_t> reached) const;
 
-  // POSE LES PAGES D'iRO WIKI de `quest_wiki.yml` sur les entrées qu'elles
-  // nomment par leur première étape. Rend combien en ont reçu une. Refuse un
-  // texte qui n'est pas du YAML, dont `version` n'est pas 1, ou sans `base`
-  // en « https:// » ; une entrée qui ne nomme aucune quête de l'atlas s'ignore.
+  // POSE LES PAGES D'iRO WIKI de `quest_wiki.yml` sur les entrées dont elles
+  // nomment une étape ; deux pages pour une entrée : celle de la quête avant
+  // celle de l'épisode, puis celle de la première étape. Rend combien en ont
+  // reçu une. Refuse un texte qui n'est pas du YAML, dont `version` n'est pas 1,
+  // ou sans `base` en « https:// » ; une entrée qui ne nomme aucune étape de
+  // l'atlas s'ignore.
   [[nodiscard]] ro::core::Result<std::size_t> AttachWiki(std::string_view yaml_text);
 
   [[nodiscard]] std::size_t skipped() const noexcept { return skipped_; }

@@ -1,7 +1,10 @@
 #include "quest/quest_atlas.h"
 
 #include <algorithm>
+#include <compare>
+#include <optional>
 #include <utility>
+#include <vector>
 
 #include <yaml-cpp/yaml.h>
 
@@ -157,7 +160,16 @@ ro::core::Result<std::size_t> QuestAtlas::AttachWiki(std::string_view yaml_text)
     return ro::core::Fail(ro::core::ErrorCode::kCorruptData,
                           "pages du wiki : `base` n'est pas une adresse https://");
   }
-  std::size_t attached = 0;
+  // UNE ÉTAPE NOMME SA QUÊTE, et la meilleure page l'emporte : celle de la
+  // quête avant celle de son épisode, puis celle de la première étape, puis
+  // celle de la plus petite.
+  struct Pick {
+    bool whole_episode = true;
+    bool later_step = true;
+    std::uint32_t step = 0;
+    auto operator<=>(const Pick&) const = default;
+  };
+  std::vector<std::optional<Pick>> picked(quests_.size());
   for (const auto& [key, whole_episode] :
        {std::pair{"quests", false}, std::pair{"episodes", true}}) {
     const YAML::Node links = whole[key];
@@ -166,22 +178,29 @@ ro::core::Result<std::size_t> QuestAtlas::AttachWiki(std::string_view yaml_text)
     }
     for (const auto& entry : links) {
       try {
-        const auto first_quest_id = entry.first.as<std::uint32_t>();
-        const auto found =
-            std::ranges::lower_bound(quests_, first_quest_id, {}, &AtlasQuest::first_quest_id);
+        const auto quest_id = entry.first.as<std::uint32_t>();
         const auto path = entry.second.as<std::string>();
-        if (found == quests_.end() || found->first_quest_id != first_quest_id || path.empty()) {
+        const AtlasQuest* const owner = FindByStep(quest_id);
+        if (owner == nullptr || path.empty()) {
           continue;
         }
-        found->wiki_address = base + path;
-        found->wiki_whole_episode = whole_episode;
-        ++attached;
+        const Pick pick{.whole_episode = whole_episode,
+                        .later_step = quest_id != owner->first_quest_id,
+                        .step = quest_id};
+        const auto rank = static_cast<std::size_t>(owner - quests_.data());
+        if (picked[rank].has_value() && *picked[rank] <= pick) {
+          continue;
+        }
+        picked[rank] = pick;
+        quests_[rank].wiki_address = base + path;
+        quests_[rank].wiki_whole_episode = whole_episode;
       } catch (const YAML::Exception&) {
         continue;
       }
     }
   }
-  return attached;
+  return static_cast<std::size_t>(std::ranges::count_if(
+      picked, [](const std::optional<Pick>& pick) { return pick.has_value(); }));
 }
 
 const AtlasRegion* QuestAtlas::FindRegion(std::string_view key) const {

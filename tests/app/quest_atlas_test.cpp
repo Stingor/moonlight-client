@@ -133,7 +133,7 @@ episodes:
   7200: "ash-vacuum"
 )");
   REQUIRE(attached.has_value());
-  // UNE ÉTAPE SUIVANTE NE NOMME PAS SA QUÊTE, et une quête hors de l'atlas
+  // LA PREMIÈRE ÉTAPE L'EMPORTE sur une suivante, et une quête hors de l'atlas
   // s'ignore.
   CHECK(*attached == 2);
   CHECK(atlas->Find(7012)->wiki_address == "https://irowiki.org/wiki/rayan-moore#etape-2");
@@ -141,6 +141,24 @@ episodes:
   CHECK(atlas->Find(7200)->wiki_address == "https://irowiki.org/wiki/ash-vacuum");
   CHECK(atlas->Find(7200)->wiki_whole_episode);
   CHECK(atlas->Find(7100)->wiki_address.empty());
+}
+
+TEST_CASE("la page d'une étape suivante se pose sur sa quête, avant celle de l'épisode",
+          "[quest_atlas]") {
+  auto atlas = QuestAtlas::Parse(kSample);
+  REQUIRE(atlas.has_value());
+  const auto attached = atlas->AttachWiki(R"(version: 1
+base: "https://irowiki.org/wiki/"
+quests:
+  7015: "derniere-etape"
+  7013: "deuxieme-etape"
+episodes:
+  7012: "son-episode"
+)");
+  REQUIRE(attached.has_value());
+  CHECK(*attached == 1);
+  CHECK(atlas->Find(7012)->wiki_address == "https://irowiki.org/wiki/deuxieme-etape");
+  CHECK_FALSE(atlas->Find(7012)->wiki_whole_episode);
 }
 
 TEST_CASE("des pages d'iRO Wiki hors de « https:// » se refusent", "[quest_atlas]") {
