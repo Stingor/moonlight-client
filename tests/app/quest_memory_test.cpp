@@ -37,6 +37,7 @@ TEST_CASE("Mémoire des quêtes : ce qu'on écrit se relit tel quel", "[app][que
   kept.chain_marks[113] = {"guardian", "onward"};
   // Une affiche sans marque ne s'écrit pas.
   kept.chain_marks[99] = {};
+  kept.atlas_marks = {11009, 2041};
   written.Remember(kept);
   REQUIRE(moonclient::SaveQuestMemory(folder.path(), written));
 
@@ -50,6 +51,7 @@ TEST_CASE("Mémoire des quêtes : ce qu'on écrit se relit tel quel", "[app][que
   CHECK(back->seen_recommended == kept.seen_recommended);
   REQUIRE(back->chain_marks.size() == 1);
   CHECK(back->chain_marks.at(113) == kept.chain_marks.at(113));
+  CHECK(back->atlas_marks == kept.atlas_marks);
   CHECK(back->received_unix_s == kept.received_unix_s);
   REQUIRE(back->history.size() == 1);
   CHECK(back->history.front().title == "« Rançon » : la tortue");

@@ -162,6 +162,11 @@ struct QuestRowView {
   std::string_view reward_base_exp;
   std::string_view reward_job_exp;
   std::span<const QuestRewardView> reward_items;
+  // Sa page sur iRO Wiki, celle de la quête de l'atlas dont elle est une étape ;
+  // vide : pas de bouton.
+  std::string_view wiki_address;
+  // L'adresse mène à la page de son épisode, faute d'une page à elle.
+  bool wiki_whole_episode = false;
   // Le catalogue ne connaît pas cette quête : le détail le dit.
   bool unknown = false;
 };
@@ -313,7 +318,8 @@ enum class QuestAtlasLook : std::uint8_t {
   kToDo,
   // Une de ses étapes est au journal.
   kInProgress,
-  // Une de ses étapes est achevée, et aucune n'est au journal.
+  // Une de ses étapes est achevée, ou le joueur l'a marquée faite, et aucune
+  // n'est au journal.
   kDone,
 };
 
@@ -343,6 +349,10 @@ struct QuestAtlasRowView {
   SkinImage icon;
   std::string_view icon_label;
   QuestAtlasLook look = QuestAtlasLook::kToDo;
+  // Faite parce que le joueur l'a marquée lui-même, le serveur n'en sachant
+  // rien ; et il peut poser ou ôter cette marque (ni au journal, ni prouvée).
+  bool marked = false;
+  bool markable = false;
   // Ses étapes, et combien sont achevées.
   std::size_t steps = 0;
   std::size_t steps_done = 0;
@@ -499,6 +509,12 @@ struct QuestChainMark {
   bool marked = false;
 };
 
+// LA MARQUE D'UNE QUÊTE DE L'ATLAS : « je l'ai déjà faite », posée ou ôtée.
+struct QuestAtlasMark {
+  std::uint32_t entry_id = 0;
+  bool marked = false;
+};
+
 struct QuestWindowAction {
   // Le joueur vient de choisir cette quête (elle n'est plus « nouvelle »).
   std::optional<std::uint32_t> selected;
@@ -530,6 +546,8 @@ struct QuestWindowAction {
   std::optional<std::uint32_t> open_quest;
   // Une étape de parcours marquée ou démarquée par le joueur.
   std::optional<QuestChainMark> chain_mark;
+  // Une quête de l'atlas marquée ou démarquée par le joueur.
+  std::optional<QuestAtlasMark> atlas_mark;
   // Un Maj+clic sur une ligne, une affiche ou une étape : son lien dans le chat.
   std::optional<QuestShareAsk> share;
   // Tout l'historique.

@@ -234,6 +234,8 @@ class QuestStage {
   struct AtlasFacts {
     std::vector<std::uint32_t> active;
     std::vector<std::uint32_t> finished;
+    // Les étapes que le joueur a marquées faites lui-même.
+    std::vector<std::uint32_t> marked;
   };
   [[nodiscard]] AtlasFacts AtlasFactsNow() const;
   // CE QU'UNE LIGNE COMPOSE : son état seul (sa région est repliée), de quoi la

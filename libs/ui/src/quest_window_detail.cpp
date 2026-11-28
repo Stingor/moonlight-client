@@ -569,6 +569,7 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
     DrawDeadline(row);
   }
   DrawNpc(row.npc, view.staff_tools, skin, action);
+  DrawWikiButton(row.wiki_address, row.wiki_whole_episode, skin, action);
   if (row.unknown) {
     ColoredParagraph(FaintInk(), core::Tr("Cette quête n'est pas dans le catalogue."));
   }

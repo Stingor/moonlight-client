@@ -178,6 +178,10 @@ void DrawAtlasRows(QuestWindowState& state, const QuestWindowView& view, const Q
                    QuestWindowAction& action);
 void DrawAtlasDetail(const QuestAtlasRowView& row, bool staff_tools, const SkinArt& skin,
                      QuestWindowAction& action, PaneRequests& requests);
+// LE BOUTON DE LA PAGE D'iRO WIKI, au détail de l'atlas comme du journal ;
+// rien sans adresse.
+void DrawWikiButton(std::string_view address, bool whole_episode, const SkinArt& skin,
+                    QuestWindowAction& action);
 
 // LA COLONNE DE GAUCHE : filtres, groupes, lignes ou historique.
 void DrawListColumn(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,

@@ -50,6 +50,10 @@ struct RememberedQuests {
   // LES ÉTAPES DE PARCOURS qu'il a marquées achevées lui-même, par affiche :
   // ce que le serveur ne sait pas toujours d'une étape faite autrement.
   std::map<std::uint32_t, std::vector<std::string>> chain_marks;
+  // LES QUÊTES DE L'ATLAS qu'il a marquées faites lui-même, par une étape
+  // (la première à la pose) : une entrée que l'atlas regroupe autrement la
+  // retrouve par n'importe laquelle.
+  std::vector<std::uint32_t> atlas_marks;
   // Quand le client a vu chacune arriver, en secondes Unix.
   std::unordered_map<std::uint32_t, std::int64_t> received_unix_s;
   // Les plus récentes en dernier.

@@ -64,6 +64,7 @@ QuestStage::AtlasFacts QuestStage::AtlasFactsNow() const {
     facts.finished = standing->finished_quests;
   }
   if (const RememberedQuests* kept = memory_.Of(character_); kept != nullptr) {
+    facts.marked = kept->atlas_marks;
     for (const QuestHistoryEntry& left : kept->history) {
       if (left.ending.has_value() && (left.ending->reason == ro::sim::QuestEndReason::kCompleted ||
                                       left.ending->reason == ro::sim::QuestEndReason::kReplaced)) {
@@ -81,6 +82,7 @@ QuestStage::AtlasFacts QuestStage::AtlasFactsNow() const {
   }
   std::ranges::sort(facts.active);
   std::ranges::sort(facts.finished);
+  std::ranges::sort(facts.marked);
   return facts;
 }
 
@@ -89,6 +91,7 @@ void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& fact
   into = ro::ui::QuestAtlasRowView{};
   into.entry_id = entry.first_quest_id;
   into.steps = entry.steps.size();
+  bool marked = false;
   for (const std::uint32_t step : entry.steps) {
     if (Holds(facts.finished, step)) {
       ++into.steps_done;
@@ -96,11 +99,20 @@ void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& fact
     if (into.journal_quest_id == 0 && Holds(facts.active, step)) {
       into.journal_quest_id = step;
     }
+    marked = marked || Holds(facts.marked, step);
   }
+  // LA MARQUE DU JOUEUR NE VAUT QU'À DÉFAUT DU SERVEUR : une quête au journal
+  // ou prouvée faite ne la lit pas, et ne l'offre pas.
   if (into.journal_quest_id != 0) {
     into.look = ro::ui::QuestAtlasLook::kInProgress;
   } else if (into.steps_done > 0) {
     into.look = ro::ui::QuestAtlasLook::kDone;
+  } else {
+    into.markable = true;
+    into.marked = marked;
+    if (marked) {
+      into.look = ro::ui::QuestAtlasLook::kDone;
+    }
   }
   if (depth == AtlasRowDepth::kCounted) {
     return;

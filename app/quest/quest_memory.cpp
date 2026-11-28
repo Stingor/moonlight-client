@@ -33,6 +33,7 @@ constexpr const char* kUntrackedField = "untracked";
 constexpr const char* kSeenField = "seen";
 constexpr const char* kSeenRecommendedField = "recommended_read";
 constexpr const char* kChainMarksField = "chain_marks";
+constexpr const char* kAtlasMarksField = "atlas_marks";
 constexpr const char* kReceivedField = "received";
 constexpr const char* kHistoryField = "history";
 constexpr const char* kQuestField = "quest";
@@ -51,7 +52,9 @@ constexpr const char* kFileHeader =
     "#\n"
     "# Sous « characters », pour chacun : les quêtes suivies à l'écran, celles\n"
     "# qu'il a cessé de suivre, celles qu'il a regardées, les recommandations qu'il\n"
-    "# a lues, l'instant où chacune est arrivée (« received » : quête → secondes\n"
+    "# a lues, les étapes de parcours et les quêtes de l'atlas qu'il a marquées\n"
+    "# faites lui-même (« chain_marks », « atlas_marks »), l'instant où chacune\n"
+    "# est arrivée (« received » : quête → secondes\n"
     "# Unix), l'historique des quêtes sorties du journal, et la fenêtre telle\n"
     "# qu'il l'a laissée — onglet (0 en cours, 1 suspendues, 2 historique,\n"
     "# 3 recommandées, 4 en attente, 5 atlas), ordre (0 récentes, 1 temps\n"
@@ -148,6 +151,7 @@ void WriteIds(YAML::Emitter& out, const char* field, const std::vector<std::uint
       }
     }
   }
+  ReadIds(entry[kAtlasMarksField], kept.atlas_marks);
   if (const YAML::Node received = entry[kReceivedField]; received && received.IsMap()) {
     for (const auto& pair : received) {
       const auto quest_id = pair.first.as<std::uint32_t>(0);
@@ -271,6 +275,7 @@ std::string QuestMemoryText(const QuestMemory& from) {
       out << YAML::EndSeq;
     }
     out << YAML::EndMap;
+    WriteIds(out, kAtlasMarksField, kept.atlas_marks);
     // Rangées par identifiant : un fichier qui se réécrit dans le même ordre se
     // compare d'un coup d'œil.
     const std::map<std::uint32_t, std::int64_t> received(kept.received_unix_s.begin(),

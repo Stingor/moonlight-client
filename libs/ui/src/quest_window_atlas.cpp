@@ -95,25 +95,25 @@ void ToggleRegion(QuestWindowState& state, std::string_view key) {
 }
 
 // La pastille d'une quête en cours ou faite ; rien pour une quête à faire.
-[[nodiscard]] const char* LookText(QuestAtlasLook look) {
-  switch (look) {
+[[nodiscard]] const char* LookText(const QuestAtlasRowView& row) {
+  switch (row.look) {
     case QuestAtlasLook::kToDo:
       return "";
     case QuestAtlasLook::kInProgress:
       return core::Tr("En cours");
     case QuestAtlasLook::kDone:
-      return core::Tr("Faite");
+      return row.marked ? core::Tr("Faite (marquée)") : core::Tr("Faite");
   }
   return "";
 }
 
 // Rend la largeur de la pastille, zéro pour une quête à faire.
-float PaintLook(const Painter& paint, float right, float top, QuestAtlasLook look) {
-  const char* const text = LookText(look);
+float PaintLook(const Painter& paint, float right, float top, const QuestAtlasRowView& row) {
+  const char* const text = LookText(row);
   if (*text == '\0') {
     return 0.0F;
   }
-  const bool done = look == QuestAtlasLook::kDone;
+  const bool done = row.look == QuestAtlasLook::kDone;
   const ImU32 fill = PaperColor(done ? kDoneFill : kInProgressFill);
   const float width = PillWidth(paint, text, kPillTextSize);
   static_cast<void>(PaintPill(paint, right - width, top, text, kPillTextSize, fill,
@@ -183,7 +183,7 @@ void DrawAtlasRow(QuestWindowState& state, const QuestAtlasRowView& row, const Q
   const float pill_top =
       kRowTitleTop +
       std::trunc((paint.TextHeight(kRowTitleSize) - PillHeight(paint, kPillTextSize)) * 0.5F);
-  const float pill_width = PaintLook(paint, right, pill_top, row.look);
+  const float pill_width = PaintLook(paint, right, pill_top, row);
   const float title_room =
       right - kRowTextLeft - (pill_width > 0.0F ? pill_width + kRowColumnGap : 0.0F);
   paint.Text(kRowTextLeft, kRowTitleTop,
@@ -242,9 +242,23 @@ void DrawAtlasHunt(const QuestAtlasHuntView& hunt, std::size_t rank, QuestWindow
                     row.steps);
       return line.data();
     case QuestAtlasLook::kDone:
-      return core::Tr("Faite");
+      return row.marked ? core::Tr("Faite, d'après votre marque") : core::Tr("Faite");
   }
   return {};
+}
+
+// « DÉJÀ FAITE » : le serveur ne sait pas toujours qu'une quête est faite. La
+// marque reste à ce client, pour ce personnage.
+void DrawMarkButton(const QuestAtlasRowView& row, const SkinArt& skin, QuestWindowAction& action) {
+  if (!row.markable) {
+    return;
+  }
+  if (SkinSmallButton(row.marked ? core::Tr("Pas encore faite") : core::Tr("Déjà faite"), skin)) {
+    action.atlas_mark = QuestAtlasMark{.entry_id = row.entry_id, .marked = !row.marked};
+  }
+  SkinTooltip(row.marked ? core::Tr("Ôter votre marque : la quête redevient à faire")
+                         : core::Tr("Le serveur ne sait pas toujours qu'une quête est faite. "
+                                    "Cette marque reste sur cet ordinateur, pour ce personnage."));
 }
 
 [[nodiscard]] ImU32 StandingInk(QuestAtlasLook look) {
@@ -260,6 +274,20 @@ void DrawAtlasHunt(const QuestAtlasHuntView& hunt, std::size_t rank, QuestWindow
 }
 
 }  // namespace
+
+void DrawWikiButton(std::string_view address, bool whole_episode, const SkinArt& skin,
+                    QuestWindowAction& action) {
+  if (address.empty()) {
+    return;
+  }
+  // ⚠ PAR L'ADRESSE SUIVIE DU JOURNAL : le guichet qui ouvre les liens d'une
+  // description décide seul qu'elle s'ouvre, et en garde les gardes.
+  if (SkinSmallButton(core::Tr("iRO Wiki"), skin)) {
+    action.followed_address = std::string(address);
+  }
+  SkinTooltip(whole_episode ? core::Tr("La page de son épisode sur iRO Wiki, en anglais")
+                            : core::Tr("Sa page sur iRO Wiki, en anglais"));
+}
 
 void DrawAtlasFilterRow(QuestWindowState& state, const SkinArt& skin) {
   for (std::size_t rank = 0; rank < kQuestAtlasFilterCount; ++rank) {
@@ -322,24 +350,17 @@ void DrawAtlasDetail(const QuestAtlasRowView& row, bool staff_tools, const SkinA
   }
   ColoredParagraph(FaintInk(), line.data());
   ColoredParagraph(StandingInk(row.look), StandingText(row));
+  DrawMarkButton(row, skin, action);
   if (row.journal_quest_id != 0) {
     if (SkinSmallButton(core::Tr("Voir au journal"), skin)) {
       action.open_quest = row.journal_quest_id;
     }
     SkinTooltip(core::Tr("L'étape en cours, dans l'onglet de vos quêtes"));
   }
-  if (!row.wiki_address.empty()) {
-    if (row.journal_quest_id != 0) {
-      ImGui::SameLine();
-    }
-    // ⚠ PAR L'ADRESSE SUIVIE DU JOURNAL : le guichet qui ouvre les liens d'une
-    // description décide seul qu'elle s'ouvre, et en garde les gardes.
-    if (SkinSmallButton(core::Tr("iRO Wiki"), skin)) {
-      action.followed_address = std::string(row.wiki_address);
-    }
-    SkinTooltip(row.wiki_whole_episode ? core::Tr("La page de son épisode sur iRO Wiki, en anglais")
-                                       : core::Tr("Sa page sur iRO Wiki, en anglais"));
+  if (!row.wiki_address.empty() && row.journal_quest_id != 0) {
+    ImGui::SameLine();
   }
+  DrawWikiButton(row.wiki_address, row.wiki_whole_episode, skin, action);
   ImGui::Dummy(ImVec2(0.0F, Px(kBlockGap)));
   DrawNpc(row.npc, staff_tools, skin, action);
   if (!row.hunts.empty()) {

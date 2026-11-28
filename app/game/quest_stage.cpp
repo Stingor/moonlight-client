@@ -588,6 +588,24 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
     }
     remember_asked_ = true;
   }
+  if (answer.atlas_mark.has_value() && !character_.empty() && atlas_ != nullptr) {
+    if (const AtlasQuest* entry = atlas_->FindByStep(answer.atlas_mark->entry_id);
+        entry != nullptr) {
+      // UNE MARQUE S'ÔTE PAR TOUTES SES ÉTAPES : elle a pu être posée sous une
+      // autre, quand l'atlas regroupait autrement.
+      std::erase_if(Kept().atlas_marks, [entry](std::uint32_t step) {
+        return std::ranges::contains(entry->steps, step);
+      });
+      if (answer.atlas_mark->marked) {
+        Kept().atlas_marks.push_back(entry->first_quest_id);
+      }
+      // LE RELEVÉ DES QUÊTES QUE LE SERVEUR NE SAIT PAS FAITES.
+      ro::core::LogInfo("quêtes : {} « {} » {} par le joueur", entry->first_quest_id,
+                        TitleOf(entry->first_quest_id),
+                        answer.atlas_mark->marked ? "marquée faite" : "démarquée");
+      remember_asked_ = true;
+    }
+  }
   if (answer.toggle_active.has_value()) {
     if (const ro::sim::QuestRecord* quest = log_.Find(*answer.toggle_active); quest != nullptr) {
       // ⚠ L'ÉTAT NE CHANGE QU'À LA RÉPONSE DU SERVEUR (0x02B7), comme au client.

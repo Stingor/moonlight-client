@@ -143,6 +143,11 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
                                     .cell_x = npc->cell_x,
                                     .cell_y = npc->cell_y};
   }
+  if (const AtlasQuest* entry = atlas_ != nullptr ? atlas_->FindByStep(quest_id) : nullptr;
+      entry != nullptr) {
+    into.wiki_address = entry->wiki_address;
+    into.wiki_whole_episode = entry->wiki_whole_episode;
+  }
   if (info != nullptr) {
     if (info->reward_base_exp > 0) {
       into.reward_base_exp = texts_.emplace_back(Grouped(info->reward_base_exp));
