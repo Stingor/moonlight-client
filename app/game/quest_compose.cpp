@@ -143,6 +143,16 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
                                     .cell_x = npc->cell_x,
                                     .cell_y = npc->cell_y};
   }
+  if (const std::optional<QuestPlace> place = PlaceOf(quest_id, info); place.has_value()) {
+    into.place = ro::ui::QuestNpcView{
+        .label = texts_.emplace_back(BracesFilled(
+            "{} ({}, {})",
+            {place->map_name, std::to_string(place->cell_x), std::to_string(place->cell_y)})),
+        .map_name = texts_.emplace_back(place->map_name),
+        .cell_x = place->cell_x,
+        .cell_y = place->cell_y,
+        .cell = true};
+  }
   if (const AtlasQuest* entry = atlas_ != nullptr ? atlas_->FindByStep(quest_id) : nullptr;
       entry != nullptr) {
     into.wiki_address = entry->wiki_address;
@@ -567,7 +577,7 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
         .completed = ObjectivesMet(*quest) || (waiting && time_left.expired),
         .flash = flash,
         .lines = lines,
-        .can_guide = NpcOf(quest->quest_id, info).has_value()});
+        .can_guide = GuideOf(quest->quest_id, info).has_value()});
   }
   tracker_total_ = tracked.size();
   if (tracked.size() > tracker_entries_.size()) {

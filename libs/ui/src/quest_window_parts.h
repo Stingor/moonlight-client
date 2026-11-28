@@ -167,7 +167,7 @@ struct PaneRequests {
 // (`QuestWindowState::row_menu`).
 [[nodiscard]] bool RowMenuAsked();
 
-// LE LIEU D'UN PNJ, pour « Y aller » ; rien sans carte.
+// LE LIEU D'UN PNJ, ou la case d'un lieu, pour « Y aller » ; rien sans carte.
 [[nodiscard]] std::optional<RichPlace> NpcPlace(const std::optional<QuestNpcView>& npc);
 
 // LE TEXTE D'UNE LISTE VIDE, gris, centré sous le haut de la liste.
@@ -213,7 +213,7 @@ void BoldText(std::string_view text, ImU32 color, float wrap);
 void ColoredParagraph(ImU32 color, std::string_view text);
 // LE FILET qui ouvre une section, puis son titre.
 void SectionHeading(const char* title);
-// Le PNJ, « Y aller », et pour le staff « S'y téléporter ».
+// Le PNJ ou le lieu, « Y aller », et pour le staff « S'y téléporter ».
 void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
              QuestWindowAction& action);
 // DES LIGNES BALISÉES, aux liens actifs : un lieu guide, une adresse remonte, un

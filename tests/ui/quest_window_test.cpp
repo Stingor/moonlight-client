@@ -288,6 +288,37 @@ TEST_CASE("Quêtes : une quête complète se détaille, et « Y aller » guide v
   CHECK(history_guide->map == "prt_fild03");
 }
 
+TEST_CASE("Quêtes : le lieu d'une quête se montre sous son PNJ, et « Y aller » vise la case",
+          "[ui][quetes]") {
+  QuestProbe probe;
+  probe.Fill();
+  probe.rows[0].place = ro::ui::QuestNpcView{.label = "ecl_tdun01 (60, 56)",
+                                             .map_name = "ecl_tdun01",
+                                             .cell_x = 60,
+                                             .cell_y = 56,
+                                             .cell = true};
+  probe.state.selected = kPoringQuest;
+  probe.view.selected = &probe.rows[0];
+  probe.Settle();
+  ImGuiWindow* detail = Child("##quetes_detail");
+  REQUIRE(detail != nullptr);
+  const ImGuiID place_go =
+      ImGui::GetIDWithSeed("Y aller", nullptr, detail->GetID(ro::ui::kQuestPlaceRowId));
+  const std::optional<ImVec2> go = FindHovered(probe, *detail, place_go);
+  REQUIRE(go.has_value());
+  const Click click = ClickAt(probe, *go);
+  const std::optional<ro::ui::RichPlace>& guide =
+      click.released.guide_to.has_value() ? click.released.guide_to : click.pressed.guide_to;
+  REQUIRE(guide.has_value());
+  CHECK(guide->map == "ecl_tdun01");
+  CHECK(guide->x == 60);
+  CHECK(guide->y == 56);
+  CHECK(guide->target == ro::ui::RichPlaceTarget::kCell);
+  CHECK_FALSE(guide->open_window);
+  // Le PNJ garde son bouton, et le guidage vers lui.
+  REQUIRE(FindHovered(probe, *detail, detail->GetID("Y aller")).has_value());
+}
+
 TEST_CASE("Quêtes : « S'y téléporter » ne se montre qu'au staff, et vise le PNJ", "[ui][quetes]") {
   QuestProbe probe;
   probe.Fill();

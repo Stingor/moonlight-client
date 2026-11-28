@@ -37,6 +37,14 @@ QuestInfo ReadQuest(std::uint32_t quest_id, const YAML::Node& node, std::string_
     place.cell_y = npc["y"].as<int>(0);
     quest.npc = std::move(place);
   }
+  if (const YAML::Node place = node["place"]; place && place.IsMap()) {
+    QuestPlace where{.map_name = place["map"].as<std::string>(std::string()),
+                     .cell_x = place["x"].as<int>(0),
+                     .cell_y = place["y"].as<int>(0)};
+    if (!where.map_name.empty()) {
+      quest.place = std::move(where);
+    }
+  }
   if (const YAML::Node rewards = node["rewards"]; rewards && rewards.IsMap()) {
     quest.reward_base_exp = rewards["base_exp"].as<std::uint64_t>(0);
     quest.reward_job_exp = rewards["job_exp"].as<std::uint64_t>(0);

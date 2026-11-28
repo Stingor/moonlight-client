@@ -154,6 +154,8 @@ class QuestStage {
   // LE STAFF POSE CE PNJ SUR LA QUÊTE : le delta du disque le retient, et le
   // journal le montre aussitôt. Faux si l'écriture a échoué.
   bool PoseNpc(std::uint32_t quest_id, const QuestNpcPlace& place);
+  // LE STAFF ASSIGNE CE LIEU À LA QUÊTE, de même.
+  bool PosePlace(std::uint32_t quest_id, const QuestPlace& place);
 
   // ── LES LIENS DE QUÊTE (`quest/quest_link.h`) ───────────────────────────
   // Ce que ce joueur connaît, qui nomme un lien et décide qu'il en est un.
@@ -206,6 +208,12 @@ class QuestStage {
   [[nodiscard]] std::string CatalogTitle(std::uint32_t quest_id) const;
   // Le PNJ de la quête : celui que le staff a posé, sinon celui du catalogue.
   [[nodiscard]] std::optional<QuestNpc> NpcOf(std::uint32_t quest_id, const QuestInfo* info) const;
+  // Le lieu de la quête : celui que le staff a assigné, sinon celui du catalogue.
+  [[nodiscard]] std::optional<QuestPlace> PlaceOf(std::uint32_t quest_id,
+                                                  const QuestInfo* info) const;
+  // Où « Y aller » mène depuis le suivi : le lieu, sinon le PNJ.
+  [[nodiscard]] std::optional<ro::ui::RichPlace> GuideOf(std::uint32_t quest_id,
+                                                         const QuestInfo* info) const;
   // ── LA RETOUCHE D'UNE QUÊTE, au staff : `quest_edit.cpp` ─────────────────
   // Les textes du catalogue, et ceux que le journal montre — retouches comprises.
   [[nodiscard]] QuestTexts CatalogTexts(std::uint32_t quest_id) const;

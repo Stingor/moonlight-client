@@ -3,9 +3,12 @@
 // LES RETOUCHES DES QUÊTES faites depuis le jeu par le staff : un delta de
 // `quests.yml`, dans `savedata\quest_delta.yml`.
 //
-// Deux gestes l'écrivent : « Poser sur la quête choisie », au menu d'un NPC,
-// qui donne son nœud `npc:` à une quête ; et « Modifier la quête », au journal,
-// qui retouche son titre, son résumé ou sa description — balises comprises.
+// Trois gestes l'écrivent : « Poser sur la quête choisie », au menu d'un NPC,
+// qui donne son nœud `npc:` à une quête ; « Assigner cette place », au
+// Ctrl+Alt+clic droit d'un modèle ou du sol (`game/quest_place_menu.h`), qui
+// lui donne son nœud `place:` ;
+// et « Modifier la quête », au journal, qui retouche son titre, son résumé ou
+// sa description — balises comprises.
 //
 // Le client ne touche jamais à `quests.yml` : il écrit le delta, et le journal
 // préfère ses retouches au catalogue dès qu'elles sont posées. Le script
@@ -22,6 +25,7 @@
 #include <string_view>
 #include <vector>
 
+#include "quest/quest_catalog.h"
 #include "quest/quest_npc_node.h"
 
 namespace moonclient {
@@ -46,17 +50,20 @@ struct QuestDeltaEntry {
   std::optional<std::string> summary;
   std::optional<std::string> description;
   std::optional<QuestNpcPlace> npc;
+  std::optional<QuestPlace> place;
 
   [[nodiscard]] bool retouches_text() const noexcept {
     return title.has_value() || summary.has_value() || description.has_value();
   }
-  [[nodiscard]] bool empty() const noexcept { return !retouches_text() && !npc.has_value(); }
+  [[nodiscard]] bool empty() const noexcept {
+    return !retouches_text() && !npc.has_value() && !place.has_value();
+  }
 };
 
 [[nodiscard]] std::filesystem::path QuestDeltaPath(const std::filesystem::path& client_root);
 
 // Les entrées d'un texte, rangées par quête. Un texte illisible ne donne rien,
-// une entrée sans retouche ni carte non plus : le delta est un outil, pas une
+// une entrée sans retouche, PNJ ni lieu non plus : le delta est un outil, pas une
 // donnée du jeu.
 [[nodiscard]] std::vector<QuestDeltaEntry> ParseQuestDelta(std::string_view text);
 
@@ -72,12 +79,16 @@ struct QuestDeltaEntry {
 void PutQuestNpc(std::vector<QuestDeltaEntry>& entries, std::uint32_t quest_id,
                  const QuestNpcPlace& place);
 
+// LE LIEU ASSIGNÉ à la quête : il remplace celui d'avant, le reste demeure.
+void PutQuestPlace(std::vector<QuestDeltaEntry>& entries, std::uint32_t quest_id,
+                   const QuestPlace& place);
+
 // LES TEXTES RETOUCHÉS : seul ce qui diffère de `catalog` est retenu, et ce qui
 // lui revient égal est oublié. Une entrée qui n'a plus rien disparaît.
 void PutQuestTexts(std::vector<QuestDeltaEntry>& entries, std::uint32_t quest_id,
                    std::string_view language, const QuestTexts& wanted, const QuestTexts& catalog);
 
-// Les retouches de texte de la quête oubliées ; son PNJ posé reste.
+// Les retouches de texte de la quête oubliées ; son PNJ et son lieu restent.
 void ForgetQuestTexts(std::vector<QuestDeltaEntry>& entries, std::uint32_t quest_id);
 
 // Le delta du disque ; vide s'il manque.

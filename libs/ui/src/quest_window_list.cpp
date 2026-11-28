@@ -447,7 +447,7 @@ void DrawRow(QuestWindowState& state, const QuestRowView& row, const QuestArt& a
     state.row_menu = QuestRowMenu{.armed = true,
                                   .target = QuestShareAsk{.quest_id = row.quest_id},
                                   .label = Owned(row.title),
-                                  .place = NpcPlace(row.npc),
+                                  .place = NpcPlace(row.place ? row.place : row.npc),
                                   .trackable = !row.waiting,
                                   .tracked = row.tracked};
   }

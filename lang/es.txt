@@ -5073,6 +5073,27 @@ tr: Misión « %s »: NPC puesto (%s, %d, %d), en savedata\\quest_delta.yml.
 fr: Quête « %s » : le delta des NPC n'a pas pu s'écrire.
 tr: Misión « %s »: el delta de los NPC no pudo escribirse.
 
+fr: Assigner cette place à « %s »
+tr: Asignar este lugar a « %s »
+
+fr: Assigner cette place à la quête choisie
+tr: Asignar este lugar a la misión elegida
+
+fr: La case (%s, %d, %d) devient le lieu de la quête choisie dans le journal : le delta savedata\\quest_delta.yml la retient, et le journal la montre aussitôt. scripts/yaml_tables/apply_quest_delta.py la fusionne dans quests.yml.
+tr: La celda (%s, %d, %d) pasa a ser el lugar de la misión elegida en el diario: el delta savedata\\quest_delta.yml la guarda, y el diario la muestra enseguida. scripts/yaml_tables/apply_quest_delta.py la fusiona en quests.yml.
+
+fr: Quête « %s » : lieu assigné (%s, %d, %d), dans savedata\\quest_delta.yml.
+tr: Misión « %s »: lugar asignado (%s, %d, %d), en savedata\\quest_delta.yml.
+
+fr: Quête « %s » : le delta des quêtes n'a pas pu s'écrire.
+tr: Misión « %s »: el delta de las misiones no pudo escribirse.
+
+fr: Lieu :
+tr: Lugar:
+
+fr: Guider le personnage jusqu'au lieu
+tr: Guiar al personaje hasta el lugar
+
 fr: Copier le GID
 tr: Copiar el GID
 

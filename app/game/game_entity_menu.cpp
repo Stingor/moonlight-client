@@ -128,8 +128,14 @@ void Game::AdvanceEntityMenu(std::uint32_t now_ms) {
     menu_gestures_.ground_ask.reset();
     return;
   }
-  // LE MENU D'UN MODÈLE DE LA CARTE : sa ligne choisie va à l'éditeur.
-  if (menu_model_.has_value() && answer.chosen != 0) {
+  // LE MENU D'UN MODÈLE DE LA CARTE : sa ligne choisie va à l'éditeur, sauf
+  // celle qui assigne la case à une quête.
+  if ((menu_model_.has_value() || menu_ground_.has_value()) && answer.chosen != 0 &&
+      PlayQuestPlace(answer.chosen, menu_quest_place_, *pieces_.quests, world_, now_ms)) {
+    answer.chosen = 0;
+    menu_model_.reset();
+    menu_ground_.reset();
+  } else if (menu_model_.has_value() && answer.chosen != 0) {
     PlayMapModelVerb(std::exchange(answer.chosen, 0));
   } else if (menu_ground_.has_value() && answer.chosen != 0) {
     PlayMapGroundVerb(std::exchange(answer.chosen, 0));

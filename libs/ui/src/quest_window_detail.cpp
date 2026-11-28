@@ -208,9 +208,12 @@ std::optional<RichPlace> NpcPlace(const std::optional<QuestNpcView>& npc) {
   if (!npc.has_value() || npc->map_name.empty()) {
     return std::nullopt;
   }
-  // Le PNJ, sans ouvrir la navigation : le journal reste devant.
-  return RichPlace{
-      .map = Owned(npc->map_name), .x = npc->cell_x, .y = npc->cell_y, .open_window = false};
+  // Le PNJ ou la case, sans ouvrir la navigation : le journal reste devant.
+  return RichPlace{.map = Owned(npc->map_name),
+                   .x = npc->cell_x,
+                   .y = npc->cell_y,
+                   .target = npc->cell ? RichPlaceTarget::kCell : RichPlaceTarget::kNpc,
+                   .open_window = false};
 }
 
 void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
@@ -220,29 +223,35 @@ void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const S
   }
   const QuestNpcView& npc = *place;
   ImGui::AlignTextToFramePadding();
-  ColoredParagraph(FaintInk(), core::Tr("PNJ :"));
+  ColoredParagraph(FaintInk(), npc.cell ? core::Tr("Lieu :") : core::Tr("PNJ :"));
   ImGui::SameLine();
   ImGui::AlignTextToFramePadding();
   Unformatted(npc.label);
   if (npc.map_name.empty()) {
     return;
   }
+  // ⚠ LE PNJ ET LE LIEU se montrent l'un sous l'autre, aux mêmes boutons :
+  // ceux du lieu vivent sous leur propre identifiant.
+  if (npc.cell) {
+    ImGui::PushID(kQuestPlaceRowId);
+  }
   FollowSmallButton(core::Tr("Y aller"), skin);
   if (SkinSmallButton(core::Tr("Y aller"), skin)) {
-    // Le PNJ de la quête, sans ouvrir la navigation : le journal reste devant.
-    action.guide_to = RichPlace{
-        .map = Owned(npc.map_name), .x = npc.cell_x, .y = npc.cell_y, .open_window = false};
+    action.guide_to = NpcPlace(place);
   }
-  SkinTooltip(core::Tr("Guider le personnage jusqu'au PNJ"));
-  if (!staff_tools) {
-    return;
+  SkinTooltip(npc.cell ? core::Tr("Guider le personnage jusqu'au lieu")
+                       : core::Tr("Guider le personnage jusqu'au PNJ"));
+  if (staff_tools) {
+    FollowSmallButton(core::Tr("S'y téléporter"), skin);
+    if (SkinSmallButton(core::Tr("S'y téléporter"), skin)) {
+      action.warp_to = RichPlace{
+          .map = Owned(npc.map_name), .x = npc.cell_x, .y = npc.cell_y, .open_window = false};
+    }
+    SkinTooltip(core::Tr("Commande du staff : @warp map,x,y."));
   }
-  FollowSmallButton(core::Tr("S'y téléporter"), skin);
-  if (SkinSmallButton(core::Tr("S'y téléporter"), skin)) {
-    action.warp_to = RichPlace{
-        .map = Owned(npc.map_name), .x = npc.cell_x, .y = npc.cell_y, .open_window = false};
+  if (npc.cell) {
+    ImGui::PopID();
   }
-  SkinTooltip(core::Tr("Commande du staff : @warp map,x,y."));
 }
 
 namespace {
@@ -580,6 +589,7 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
     DrawDeadline(row);
   }
   DrawNpc(row.npc, view.staff_tools, skin, action);
+  DrawNpc(row.place, view.staff_tools, skin, action);
   DrawWikiButton(row.wiki_address, row.wiki_whole_episode, skin, action);
   if (row.chain_entry_id != 0) {
     if (SkinSmallButton(core::Tr("Voir dans les recommandées"), skin)) {

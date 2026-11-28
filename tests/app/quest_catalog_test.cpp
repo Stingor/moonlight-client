@@ -36,8 +36,10 @@ quests:
   1002:
     title: { fr: "Titre", en: "Title", es: "Titulo" }
     icon: dq
+    place: { map: ecl_tdun01, x: 60, y: 56 }
   1003:
     title: { fr: "Seulement fr" }
+    place: { map: "", x: 1, y: 1 }
   1004:
     title: { de: "Premier venu" }
   1005:
@@ -73,6 +75,20 @@ TEST_CASE("un texte nu se lit tel quel et tout le reste se range", "[quest_catal
   CHECK(quest->reward_items[0].item_id == 12636);
   CHECK(quest->reward_items[0].count == 20);
   CHECK(catalog->Find(9999) == nullptr);
+}
+
+TEST_CASE("le nœud place donne un lieu sans PNJ ; sans carte, rien", "[quest_catalog]") {
+  const auto catalog = QuestCatalog::Parse(kSample, "fr");
+  REQUIRE(catalog.has_value());
+  const auto* reached = catalog->Find(1002);
+  REQUIRE(reached != nullptr);
+  CHECK_FALSE(reached->npc.has_value());
+  REQUIRE(reached->place.has_value());
+  CHECK(reached->place->map_name == "ecl_tdun01");
+  CHECK(reached->place->cell_x == 60);
+  CHECK(reached->place->cell_y == 56);
+  CHECK_FALSE(catalog->Find(1003)->place.has_value());
+  CHECK_FALSE(catalog->Find(1001)->place.has_value());
 }
 
 TEST_CASE("une chaîne {fr,en,es} se résout selon la langue demandée", "[quest_catalog]") {

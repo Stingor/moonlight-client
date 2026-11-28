@@ -1,7 +1,7 @@
 #pragma once
 
 // LE CATALOGUE DES QUÊTES : ce que le journal affiche d'une quête (titre,
-// résumé, description, PNJ, récompenses) et la façon dont les quêtes se
+// résumé, description, PNJ, lieu, récompenses) et la façon dont les quêtes se
 // rangent en catégories. Il se lit dans `data\yaml_files\quests.yml`.
 
 #include <cstddef>
@@ -24,6 +24,14 @@ struct QuestNpc {
   int cell_y = 0;
 };
 
+// UN LIEU À ATTEINDRE, sans PNJ à y trouver : le nœud `place:` — la carte et
+// la case que le guidage vise elle-même.
+struct QuestPlace {
+  std::string map_name;
+  int cell_x = 0;
+  int cell_y = 0;
+};
+
 struct QuestRewardItem {
   std::uint32_t item_id = 0;
   std::uint32_t count = 0;
@@ -38,6 +46,7 @@ struct QuestInfo {
   // Clé d'icône, vide si la quête n'en a pas.
   std::string icon;
   std::optional<QuestNpc> npc;
+  std::optional<QuestPlace> place;
   std::uint64_t reward_base_exp = 0;
   std::uint64_t reward_job_exp = 0;
   std::vector<QuestRewardItem> reward_items;

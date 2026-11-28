@@ -1,4 +1,5 @@
-// LE DELTA DES QUÊTES : les PNJ posés et les textes retouchés par le staff,
+// LE DELTA DES QUÊTES : les PNJ posés, les lieux assignés et les textes
+// retouchés par le staff,
 // leur relecture, et ce qu'une retouche égale au catalogue devient.
 
 #include "quest/quest_delta.h"
@@ -11,6 +12,7 @@
 
 using moonclient::QuestDeltaEntry;
 using moonclient::QuestNpcPlace;
+using moonclient::QuestPlace;
 using moonclient::QuestTexts;
 
 namespace {
@@ -103,10 +105,41 @@ TEST_CASE("Delta des quêtes : le texte se relit tel quel, balises et lignes com
   CHECK(read[1].npc->cell_y == 254);
 }
 
+TEST_CASE("Delta des quêtes : un lieu assigné se relit, à côté du PNJ et sans lui",
+          "[app][quetes]") {
+  std::vector<QuestDeltaEntry> entries;
+  moonclient::PutQuestPlace(entries, kFirstQuest,
+                            QuestPlace{.map_name = "ecl_tdun01", .cell_x = 60, .cell_y = 56});
+  moonclient::PutQuestNpc(entries, kSecondQuest, Place(188));
+  moonclient::PutQuestPlace(entries, kSecondQuest,
+                            QuestPlace{.map_name = "mid_camp", .cell_x = 1, .cell_y = 2});
+  // Le lieu assigné de nouveau remplace le précédent.
+  moonclient::PutQuestPlace(entries, kSecondQuest,
+                            QuestPlace{.map_name = "mid_camp", .cell_x = 3, .cell_y = 4});
+  const std::vector<QuestDeltaEntry> read =
+      moonclient::ParseQuestDelta(moonclient::QuestDeltaText(entries));
+  REQUIRE(read.size() == 2);
+  CHECK_FALSE(read[0].npc.has_value());
+  REQUIRE(read[0].place.has_value());
+  CHECK(read[0].place->map_name == "ecl_tdun01");
+  CHECK(read[0].place->cell_x == 60);
+  CHECK(read[0].place->cell_y == 56);
+  REQUIRE(read[1].npc.has_value());
+  REQUIRE(read[1].place.has_value());
+  CHECK(read[1].place->cell_x == 3);
+  CHECK(read[1].place->cell_y == 4);
+
+  // Oublier les textes garde le lieu.
+  moonclient::ForgetQuestTexts(entries, kFirstQuest);
+  REQUIRE(moonclient::FindQuestDelta(entries, kFirstQuest) != nullptr);
+  CHECK(moonclient::FindQuestDelta(entries, kFirstQuest)->place.has_value());
+}
+
 TEST_CASE("Delta des quêtes : un texte vidé, illisible ou sans retouche ne donne rien",
           "[app][quetes]") {
   CHECK(moonclient::ParseQuestDelta("version: 1\nquests: {}\n").empty());
   CHECK(moonclient::ParseQuestDelta("quests: [").empty());
   CHECK(
       moonclient::ParseQuestDelta("quests:\n  2148:\n    npc: {sprite: S, x: 1, y: 2}\n").empty());
+  CHECK(moonclient::ParseQuestDelta("quests:\n  2148:\n    place: {x: 1, y: 2}\n").empty());
 }

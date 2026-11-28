@@ -28,6 +28,7 @@
 #include "game/game_pieces.h"
 #include "game/game_settings.h"
 #include "game/interface_sound.h"
+#include "game/quest_place_menu.h"
 #include "game/ui_stage_fwd.h"
 #include "game/ui_windows.h"
 #include "voice/voice_mode.h"
@@ -133,6 +134,8 @@ class GameFoundation {
   // LE POINT DU SOL que vise le menu quand il propose de coller le modèle copié,
   // dans le repère du RSW : voir `Game::OpenMapGroundMenu`.
   std::optional<std::array<float, 3>> menu_ground_;
+  // LA CASE QUE CES DEUX MENUS PROPOSENT d'assigner à la quête choisie.
+  std::optional<PendingQuestPlace> menu_quest_place_;
   // L'instant de la demande d'ouverture. ⚠ ELLE PÉRIT : l'interface peut ne pas
   // être dessinée — la veille la cache —, et un menu qui surgirait au réveil
   // viserait une entité cliquée il y a longtemps.

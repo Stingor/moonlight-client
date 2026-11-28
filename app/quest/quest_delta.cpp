@@ -28,7 +28,8 @@ constexpr std::string_view kNpcOnlyDeltaFileName = "quest_npc_delta.yml";
 
 constexpr std::string_view kDeltaHeader =
     "# LES RETOUCHES DES QUÊTES faites depuis le jeu par le staff : « Poser sur la\n"
-    "# quête choisie » (menu d'un NPC, « Outils du staff ») et « Modifier la quête »\n"
+    "# quête choisie » (menu d'un NPC, « Outils du staff »), « Assigner cette place »\n"
+    "# (Ctrl+Alt+clic droit d'un modèle ou du sol) et « Modifier la quête »\n"
     "# (journal des quêtes). Le client les montre déjà ; dist/data/yaml_files/quests.yml\n"
     "# ne les porte qu'après la fusion :\n"
     "#\n"
@@ -99,6 +100,14 @@ std::vector<QuestDeltaEntry> ParseQuestDelta(std::string_view text) {
           read.npc = std::move(place);
         }
       }
+      if (const YAML::Node place = entry["place"]; place && place.IsMap()) {
+        QuestPlace where{.map_name = place["map"].as<std::string>(std::string()),
+                         .cell_x = place["x"].as<int>(0),
+                         .cell_y = place["y"].as<int>(0)};
+        if (!where.map_name.empty()) {
+          read.place = std::move(where);
+        }
+      }
       if (read.quest_id != 0 && !read.empty()) {
         EntryFor(entries, read.quest_id) = std::move(read);
       }
@@ -143,6 +152,13 @@ std::string QuestDeltaText(const std::vector<QuestDeltaEntry>& entries) {
       out << YAML::Key << "y" << YAML::Value << entry.npc->cell_y;
       out << YAML::EndMap;
     }
+    if (entry.place.has_value()) {
+      out << YAML::Key << "place" << YAML::Value << YAML::BeginMap;
+      out << YAML::Key << "map" << YAML::Value << entry.place->map_name;
+      out << YAML::Key << "x" << YAML::Value << entry.place->cell_x;
+      out << YAML::Key << "y" << YAML::Value << entry.place->cell_y;
+      out << YAML::EndMap;
+    }
     out << YAML::EndMap;
   }
   out << YAML::EndMap << YAML::EndMap;
@@ -158,6 +174,11 @@ const QuestDeltaEntry* FindQuestDelta(const std::vector<QuestDeltaEntry>& entrie
 void PutQuestNpc(std::vector<QuestDeltaEntry>& entries, std::uint32_t quest_id,
                  const QuestNpcPlace& place) {
   EntryFor(entries, quest_id).npc = place;
+}
+
+void PutQuestPlace(std::vector<QuestDeltaEntry>& entries, std::uint32_t quest_id,
+                   const QuestPlace& place) {
+  EntryFor(entries, quest_id).place = place;
 }
 
 void PutQuestTexts(std::vector<QuestDeltaEntry>& entries, std::uint32_t quest_id,

@@ -2126,6 +2126,7 @@ add_executable(moonclient
     game/game_sky.cpp
     game/game_grey_world.cpp
     game/game_map_editor.cpp
+    game/game_map_ground_menu.cpp
     world/model_library_desk.cpp
     world/model_previews.cpp
     game/game_map_ground.cpp
@@ -2319,6 +2320,8 @@ add_executable(moonclient
     game/quest_compose.cpp
     game/quest_links.cpp
     game/quest_edit.cpp
+    game/quest_place_menu.cpp
+    game/quest_places.cpp
     game/quest_stage.cpp
     game/tracker_stage.cpp
     game/ui_stage_quests.cpp

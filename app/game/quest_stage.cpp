@@ -260,35 +260,12 @@ std::string QuestStage::CatalogTitle(std::uint32_t quest_id) const {
   return info != nullptr ? info->title : std::string();
 }
 
-std::optional<QuestNpc> QuestStage::NpcOf(std::uint32_t quest_id, const QuestInfo* info) const {
-  if (const QuestDeltaEntry* posed = FindQuestDelta(delta_, quest_id);
-      posed != nullptr && posed->npc.has_value()) {
-    return QuestNpc{.sprite = posed->npc->sprite,
-                    .map_name = posed->npc->map_name,
-                    .cell_x = posed->npc->cell_x,
-                    .cell_y = posed->npc->cell_y};
-  }
-  return info != nullptr ? info->npc : std::nullopt;
-}
-
 QuestStage::ChosenQuest QuestStage::Chosen(const QuestWindows& windows) const {
   const std::uint32_t quest_id = windows.window.selected;
   if (quest_id == 0) {
     return {};
   }
   return ChosenQuest{.quest_id = quest_id, .title = TitleOf(quest_id)};
-}
-
-bool QuestStage::PoseNpc(std::uint32_t quest_id, const QuestNpcPlace& place) {
-  // ⚠ RELU AVANT D'ÉCRIRE : un autre client, sur la même installation, a pu
-  // poser les siens depuis.
-  std::vector<QuestDeltaEntry> entries = LoadQuestDelta(client_root_);
-  PutQuestNpc(entries, quest_id, place);
-  if (!SaveQuestDelta(client_root_, entries)) {
-    return false;
-  }
-  delta_ = std::move(entries);
-  return true;
 }
 
 std::string QuestStage::TitleOf(std::uint32_t quest_id) const {
@@ -520,9 +497,9 @@ void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanel
   }
   if (asked.guide.has_value() && asked.guide->kind == ro::ui::TrackerKind::kQuest) {
     const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(asked.guide->key) : nullptr;
-    if (const std::optional<QuestNpc> npc = NpcOf(asked.guide->key, info); npc.has_value()) {
-      guide_ = ro::ui::RichPlace{
-          .map = npc->map_name, .x = npc->cell_x, .y = npc->cell_y, .open_window = false};
+    if (std::optional<ro::ui::RichPlace> guided = GuideOf(asked.guide->key, info);
+        guided.has_value()) {
+      guide_ = std::move(guided);
     }
   }
   if (asked.untrack.has_value() && asked.untrack->kind == ro::ui::TrackerKind::kQuest) {

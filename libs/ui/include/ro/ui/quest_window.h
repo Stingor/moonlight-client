@@ -114,13 +114,18 @@ struct QuestRewardView {
   std::uint32_t count = 0;
 };
 
-// LE PNJ D'UNE QUÊTE : là où le guidage mène.
+// L'identifiant sous lequel vivent les boutons du lieu, à côté de ceux du PNJ.
+inline constexpr const char* kQuestPlaceRowId = "##lieu";
+
+// LE PNJ D'UNE QUÊTE, ou son lieu : là où le guidage mène.
 struct QuestNpcView {
   // « prt_fild03 (365, 255) », déjà composé, et le nom affiché de la carte.
   std::string_view label;
   std::string_view map_name;
   std::int32_t cell_x = 0;
   std::int32_t cell_y = 0;
+  // UN LIEU, sans PNJ : le guidage vise la case elle-même.
+  bool cell = false;
 };
 
 // UNE QUÊTE DU JOURNAL.
@@ -158,6 +163,8 @@ struct QuestRowView {
   // L'échéance en clair, « 2026/10/07 18:00 » ; vide : sans limite.
   std::string_view deadline;
   std::optional<QuestNpcView> npc;
+  // Le lieu à atteindre, `cell` posé ; il prime sur le PNJ pour « Y aller ».
+  std::optional<QuestNpcView> place;
   // « 1 500 » ; vide : pas de récompense de ce genre.
   std::string_view reward_base_exp;
   std::string_view reward_job_exp;
