@@ -153,6 +153,9 @@ struct SurvivorsFoe {
   // poursuivre. Maudit tant que `step < curse_until_step`.
   std::uint32_t blind_until_step = 0;
   std::uint32_t curse_until_step = 0;
+  // Étourdi tant que `step < stun_until_step` : immobile, sans contact ni acte,
+  // sans pour autant compter pour gelé.
+  std::uint32_t stun_until_step = 0;
   // Un recul en cours : le monstre glisse au cap `knock_heading` tant qu'il
   // lui reste des sous-unités, à la place de sa marche.
   std::uint8_t knock_heading = 0;
@@ -303,6 +306,8 @@ struct SurvivorsStrike {
   std::int32_t bounce_reach_units = 0;
   std::uint32_t poison_ms = 0;
   std::int32_t poison_tick_damage = 0;
+  std::uint32_t blind_ms = 0;
+  std::uint32_t stun_ms = 0;
 };
 // Un éclat d'aire en chute : celui d'un skill, visé sur un monstre, ou une nova
 // posée sur le héros. Aucune promesse : une aire ne se répartit pas entre ses

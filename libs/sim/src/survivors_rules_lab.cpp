@@ -206,7 +206,8 @@ constexpr std::array<FoeRule, kLabFoeCount> kLabFoes{{
     Common(kCecilDamonId, 82, kMedium, kWind, 100, 180, 10, 76, 15, kArcher),
     Common(kKathryneKeyronId, 92, kMedium, kGhost, 110, 150, 11, 1152, 16, kCaster),
     // Les mini-boss et les MVP : PV fixes, marche de leur BossRule.
-    Boss(FoeRank::kMiniBoss, kGeminiId, 72, kMedium, kWater, 900, 200, 12, 1872, 25),
+    WithCard(Boss(FoeRank::kMiniBoss, kGeminiId, 72, kMedium, kWater, 900, 200, 12, 1872, 25),
+             kGeminiCardId),
     Boss(FoeRank::kMiniBoss, kEgnigemCeniaMvpId, 79, kMedium, kFire, 1000, 100, 12, 1008, 30),
     Boss(FoeRank::kMiniBoss, kWhitesmithHowardId, 99, kMedium, kWater, 1400, 100, 14, 76, 40),
     Boss(FoeRank::kMiniBoss, kHighPriestMargarethaId, 99, kMedium, kHoly, 1800, 125, 12, 1152, 50),

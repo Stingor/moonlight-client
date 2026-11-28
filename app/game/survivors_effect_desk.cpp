@@ -163,6 +163,8 @@ ro::ui::SurvivorsEffectFigure FigureOfStat(ro::sim::SurvivorsStat stat) noexcept
       return Figure::kWeaponPierce;
     case ro::sim::SurvivorsStat::kWeaponSplitChancePct:
       return Figure::kWeaponSplitChancePct;
+    case ro::sim::SurvivorsStat::kReflectPct:
+      return Figure::kReflectPct;
   }
   return Figure::kDamagePct;
 }

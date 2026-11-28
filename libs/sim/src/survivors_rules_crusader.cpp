@@ -57,18 +57,34 @@ constexpr std::int32_t kHealReachCells = 6;
 // Auto Guard : le bouclier qui pare, sous ce seuil de PV.
 constexpr std::int32_t kGuardBelowHpPct = 60;
 
+// Holy Cross aveugle ; le bouclier étourdit.
+constexpr std::uint32_t kHolyCrossBlindMs = 1500;
+constexpr std::uint32_t kShieldStunMs = 800;
+constexpr std::uint32_t kShieldChainStunMs = 1000;
+
+// Grand Cross coûte une part des PV actuels (Q4), sans faire passer sous la
+// moitié des PV max.
+constexpr std::int32_t kGrandCrossHpCostPct = 10;
+
+// Reflect Shield : la posture du renvoi, plus longue que celle de Defender.
+constexpr std::uint32_t kReflectShieldLifeMs = 9000;
+// Reflect Damage : le renvoi éclabousse autour du monstre qui frappe.
+constexpr std::int32_t kReflectDamageSplashCells = 2;
+constexpr std::int32_t kReflectDamageSplashPct = 60;
+
 // Un niveau de Holy Cross : deux coups de `damage`, à `reach_tenths` dixièmes
-// de case.
+// de case, qui aveuglent.
 [[nodiscard]] constexpr SkillLevel Cross(std::int32_t damage, std::uint32_t cooldown_ms,
                                          std::int32_t reach_tenths) noexcept {
   return SkillLevel{.damage = damage,
                     .cooldown_ms = cooldown_ms,
                     .amount = kHolyCrossHits,
                     .interval_ms = kHolyCrossIntervalMs,
-                    .reach_units = CellTenths(reach_tenths)};
+                    .reach_units = CellTenths(reach_tenths),
+                    .blind_ms = kHolyCrossBlindMs};
 }
 
-// Un niveau de Shield Charge : `amount` coups de `damage`.
+// Un niveau de Shield Charge : `amount` coups de `damage`, qui étourdissent.
 [[nodiscard]] constexpr SkillLevel Charge(std::uint8_t amount, std::int32_t damage,
                                           std::uint32_t cooldown_ms) noexcept {
   return SkillLevel{.damage = damage,
@@ -76,7 +92,8 @@ constexpr std::int32_t kGuardBelowHpPct = 60;
                     .amount = amount,
                     .interval_ms = kShieldChargeIntervalMs,
                     .reach_units = CellTenths(kShieldChargeReachTenths),
-                    .knockback_units = CellTenths(kShieldChargeKnockbackTenths)};
+                    .knockback_units = CellTenths(kShieldChargeKnockbackTenths),
+                    .stun_ms = kShieldStunMs};
 }
 
 // Un niveau de bouclier lancé : `amount` boucliers de `damage`, qui rebondissent
@@ -94,7 +111,8 @@ constexpr std::int32_t kGuardBelowHpPct = 60;
 }
 
 // Un niveau de Grand Cross : `waves` vagues de `damage`, de rayon
-// `radius_tenths` dixièmes de case, autour du héros.
+// `radius_tenths` dixièmes de case, autour du héros, au prix d'une part de ses
+// PV.
 [[nodiscard]] constexpr SkillLevel GrandCross(std::uint8_t waves, std::int32_t damage,
                                               std::uint32_t cooldown_ms,
                                               std::int32_t radius_tenths) noexcept {
@@ -102,7 +120,8 @@ constexpr std::int32_t kGuardBelowHpPct = 60;
                     .cooldown_ms = cooldown_ms,
                     .amount = waves,
                     .interval_ms = kGrandCrossWaveMs,
-                    .area_radius_units = CellTenths(radius_tenths)};
+                    .area_radius_units = CellTenths(radius_tenths),
+                    .self_hp_cost_pct = kGrandCrossHpCostPct};
 }
 
 // Un niveau de soin : `heal_pct` % des PV max du plus blessé.
@@ -116,6 +135,12 @@ constexpr std::int32_t kGuardBelowHpPct = 60;
                                          std::int32_t below_hp_pct) noexcept {
   return SkillLevel{
       .cooldown_ms = cooldown_ms, .life_ms = life_ms, .reflex_below_hp_pct = below_hp_pct};
+}
+
+// Le niveau `level`, qui étourdit `stun_ms`.
+[[nodiscard]] constexpr SkillLevel Stunning(SkillLevel level, std::uint32_t stun_ms) noexcept {
+  level.stun_ms = stun_ms;
+  return level;
 }
 
 // Un niveau de posture : `bonus` à sa statistique pendant `life_ms`, toutes les
@@ -209,6 +234,18 @@ constexpr std::array<SkillLevel, kMostSkillLevels> kDefenderLevels{{
     Stance(10000, 12000, 6),
 }};
 
+// Reflect Shield(durée en ms, recharge en ms, renvoi en %).
+constexpr std::array<SkillLevel, kMostSkillLevels> kReflectShieldLevels{{
+    Stance(kReflectShieldLifeMs, 17000, 10),
+    Stance(kReflectShieldLifeMs, 16500, 14),
+    Stance(kReflectShieldLifeMs, 16000, 18),
+    Stance(kReflectShieldLifeMs, 15500, 22),
+    Stance(kReflectShieldLifeMs, 15000, 26),
+    Stance(kReflectShieldLifeMs, 14500, 30),
+    Stance(kReflectShieldLifeMs, 14000, 35),
+    Stance(kReflectShieldLifeMs, 13000, 40),
+}};
+
 // Spear Quicken(durée en ms, recharge en ms, recharges raccourcies en %).
 constexpr std::array<SkillLevel, kMostSkillLevels> kSpearQuickenLevels{{
     Stance(5000, 15000, 12),
@@ -238,9 +275,10 @@ constexpr std::array<SkillLevel, 1> kRayOfGenesisLevels{{
      .area_radius_units = Cells(4)},
 }};
 
-// Shield Chain : l'union des deux coups de bouclier, une rafale qui rebondit.
+// Shield Chain : l'union des deux coups de bouclier, une rafale qui rebondit
+// et étourdit.
 constexpr std::array<SkillLevel, 1> kShieldChainLevels{{
-    Throw(3, 72, 1000, 3),
+    Stunning(Throw(3, 72, 1000, 3), kShieldChainStunMs),
 }};
 
 // Gospel : le chant de bataille soigne largement le plus blessé.
@@ -251,6 +289,16 @@ constexpr std::array<SkillLevel, 1> kGospelLevels{{
 // Prestige : la parade dure, et vient plus tôt.
 constexpr std::array<SkillLevel, 1> kPrestigeLevels{{
     Guard(2000, 9000, 70),
+}};
+
+// Reflect Damage : le renvoi le plus fort, qui éclabousse la horde autour du
+// monstre qui frappe.
+constexpr std::array<SkillLevel, 1> kReflectDamageLevels{{
+    {.cooldown_ms = 12000,
+     .life_ms = 10000,
+     .area_radius_units = Cells(kReflectDamageSplashCells),
+     .splash_pct = kReflectDamageSplashPct,
+     .stance_bonus = 50},
 }};
 
 constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvolvedSkillCount>
@@ -317,6 +365,15 @@ constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvol
          .element = SurvivorsElement::kNeutral,
          .levels = kSpearQuickenLevels,
          .stance_stat = SurvivorsStat::kCooldownPct},
+        {.skill_id = kReflectShieldId,
+         .key = "reflect_shield",
+         .description = core::TrText(
+             "Par moments, votre bouclier renvoie une part des coups qu'on vous porte au contact."),
+         .archetype = SkillArchetype::kStance,
+         .target = TargetRule::kNearest,
+         .element = SurvivorsElement::kNeutral,
+         .levels = kReflectShieldLevels,
+         .stance_stat = SurvivorsStat::kReflectPct},
         {.skill_id = kPressureId,
          .key = "pressure",
          .description = core::TrText("La lumière sacrée écrase le monstre le plus fort."),
@@ -352,6 +409,15 @@ constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvol
          .target = TargetRule::kNearest,
          .element = SurvivorsElement::kNeutral,
          .levels = kPrestigeLevels},
+        {.skill_id = kReflectDamageId,
+         .key = "reflect_damage",
+         .description = core::TrText(
+             "Par moments, les coups qu'on vous porte reviennent, et blessent la horde autour."),
+         .archetype = SkillArchetype::kStance,
+         .target = TargetRule::kNearest,
+         .element = SurvivorsElement::kNeutral,
+         .levels = kReflectDamageLevels,
+         .stance_stat = SurvivorsStat::kReflectPct},
     }};
 
 constexpr std::array<EvolutionRule, kCrusaderEvolvedSkillCount> kCrusaderEvolutions{{
@@ -366,13 +432,16 @@ constexpr std::array<EvolutionRule, kCrusaderEvolvedSkillCount> kCrusaderEvoluti
      .partner_skill_id = kShieldChargeId},
     {.skill_id = kHealId, .card_item_id = kFreezerCardId, .evolved_skill_id = kGospelId},
     {.skill_id = kAutoGuardId, .card_item_id = kRandelCardId, .evolved_skill_id = kPrestigeId},
+    {.skill_id = kReflectShieldId,
+     .card_item_id = kIsisCardId,
+     .evolved_skill_id = kReflectDamageId},
 }};
 
 constexpr std::array<std::uint16_t, 3> kCrusaderStarterSkills{kHolyCrossId, kShieldChargeId,
                                                               kShieldBoomerangId};
 constexpr std::array<std::uint16_t, kCrusaderPoolSkillCount> kCrusaderSkillPool{
-    kHolyCrossId, kShieldChargeId, kShieldBoomerangId, kGrandCrossId,
-    kHealId,      kAutoGuardId,    kDefenderId,        kSpearQuickenId};
+    kHolyCrossId, kShieldChargeId, kShieldBoomerangId, kGrandCrossId,   kHealId,
+    kAutoGuardId, kDefenderId,     kSpearQuickenId,    kReflectShieldId};
 
 // Seyren Windsor : ses coups portent plus, comme Hornet.
 constexpr std::array<std::int32_t, kMostCardLevels> kSeyrenLevels{6, 12, 18, 24, 30};
@@ -384,6 +453,8 @@ constexpr std::array<std::int32_t, kMostCardLevels> kFreezerLevels{30, 60, 90, 1
 constexpr std::array<std::int32_t, kMostCardLevels> kIsisLevels{1, 2, 3, 4, 5};
 // Randel : une part des coups le manque.
 constexpr std::array<std::int32_t, kMostCardLevels> kRandelLevels{5, 10, 15, 20, 25};
+// Gemini-S58 : une part des coups au contact revient à qui frappe.
+constexpr std::array<std::int32_t, kMostCardLevels> kGeminiLevels{5, 10, 15, 20, 25};
 constexpr std::array<CardRule, kCrusaderCardCount> kCrusaderCards{{
     {.card_item_id = kSeyrenCardId,
      .key = "seyren_windsor_card",
@@ -410,17 +481,24 @@ constexpr std::array<CardRule, kCrusaderCardCount> kCrusaderCards{{
      .description = core::TrText("Chance d'esquive : certains coups le manquent."),
      .stat = SurvivorsStat::kDodgePct,
      .per_level = kRandelLevels},
+    {.card_item_id = kGeminiCardId,
+     .key = "gemini_s58_card",
+     .description = core::TrText(
+         "Renvoi : une part des coups qu'on vous porte au contact revient à qui frappe."),
+     .stat = SurvivorsStat::kReflectPct,
+     .per_level = kGeminiLevels},
 }};
 
 // Les cartes du Magicien qui n'ouvrent rien chez lui, le Peco Peco qui le
 // monte, puis les siennes, qu'il prête à ses coéquipiers.
-constexpr std::array<std::uint16_t, 17> kCrusaderCardPool{
-    kSeyrenCardId,    kPupaCardId,          kPaladinRandelCardId, kPoringCardId, kFreezerCardId,
-    kThiefBugCardId,  kIsisCardId,          kMasteringCardId,     kRandelCardId, kGolemCardId,
-    kPecoPecoCardId,  kBaphometCardId,      kSmokieCardId,        kMantisCardId, kOrcSkeletonCardId,
-    kNightmareCardId, kGoldenThiefBugCardId};
+constexpr std::array<std::uint16_t, 18> kCrusaderCardPool{
+    kSeyrenCardId,         kPupaCardId,     kPaladinRandelCardId, kPoringCardId,
+    kFreezerCardId,        kThiefBugCardId, kIsisCardId,          kMasteringCardId,
+    kRandelCardId,         kGolemCardId,    kPecoPecoCardId,      kBaphometCardId,
+    kSmokieCardId,         kMantisCardId,   kOrcSkeletonCardId,   kNightmareCardId,
+    kGoldenThiefBugCardId, kGeminiCardId};
 constexpr std::array<std::uint16_t, kCrusaderCardCount> kCrusaderLentCards{
-    kSeyrenCardId, kPaladinRandelCardId, kFreezerCardId, kIsisCardId, kRandelCardId};
+    kSeyrenCardId, kPaladinRandelCardId, kFreezerCardId, kIsisCardId, kRandelCardId, kGeminiCardId};
 
 constexpr ClassRule kCrusader{.class_id = kCrusaderClassId,
                               .key = "crusader",

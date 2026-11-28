@@ -248,6 +248,8 @@ template <typename Rule, typename IdOf>
   if (stat == SurvivorsStat::kWeaponPierce) return static_cast<std::int32_t>(kMostShotHits - 1);
   // Une recharge ne se raccourcit pas de plus que toute sa durée.
   if (stat == SurvivorsStat::kWeaponDelayCutPct) return kWholeChancePct;
+  // Un coup ne revient pas plus fort qu'il n'a frappé.
+  if (stat == SurvivorsStat::kReflectPct) return kWholeChancePct;
   if (stat == SurvivorsStat::kRangedDamagePct || stat == SurvivorsStat::kSproutPct ||
       stat == SurvivorsStat::kZenyPct || stat == SurvivorsStat::kSummonDamagePct) {
     return kMostStatBonus;

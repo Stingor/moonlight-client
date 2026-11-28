@@ -205,6 +205,14 @@ namespace {
       return core::Tr("PV en plus");
     case kTouchBoost:
       return core::Tr("Contact en plus");
+    case kBlind:
+      return core::Tr("Aveugle");
+    case kStun:
+      return core::Tr("Étourdit");
+    case kHpCost:
+      return core::Tr("Coûte des PV actuels");
+    case kStanceReflect:
+      return core::Tr("Renvoi des coups au contact");
   }
   return "";
 }

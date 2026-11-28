@@ -94,7 +94,9 @@ namespace {
                                             .bounce_pct = level.bounce_pct,
                                             .bounce_reach_units = level.bounce_reach_units,
                                             .poison_ms = level.poison_ms,
-                                            .poison_tick_damage = level.poison_tick_damage});
+                                            .poison_tick_damage = level.poison_tick_damage,
+                                            .blind_ms = level.blind_ms,
+                                            .stun_ms = level.stun_ms});
     PublishCast(field.news, SurvivorsCast{.skill_id = rule.skill_id,
                                           .kind = CastKind::kStrike,
                                           .from = field.hero.position,
@@ -248,8 +250,10 @@ void SpinOrbit(SurvivorsField& field, std::uint8_t slot, const SurvivorsSkillRul
   return SurvivorsStatus{.freeze_ms = strike.freeze_ms,
                          .knockback_units = strike.knockback_units,
                          .knock_heading = HeadingAway(field.hero.position, foe, field.hero.facing),
+                         .blind_ms = strike.blind_ms,
                          .poison_ms = strike.poison_ms,
-                         .poison_tick_damage = strike.poison_tick_damage};
+                         .poison_tick_damage = strike.poison_tick_damage,
+                         .stun_ms = strike.stun_ms};
 }
 
 // Un glaçage compte au récapitulatif quand il fait passer un monstre encore en
@@ -412,6 +416,20 @@ void DealHurt(SurvivorsField& field, SurvivorsFoe& foe, SurvivorsDamage damage,
   }
 }
 
+// Le prix d'une salve ne fait pas passer sous cette part des PV max.
+constexpr std::int64_t kHpCostFloorDivisor = 2;
+
+// LE PRIX D'UNE SALVE : `cost_pct` % des PV actuels du héros, arrondis vers le
+// bas, sans jamais le faire descendre sous la moitié de ses PV max : un héros
+// déjà en deçà ne paie rien.
+void PayHpCost(SurvivorsHero& hero, std::int32_t cost_pct) {
+  if (cost_pct <= 0) return;
+  const std::int64_t cost =
+      std::int64_t{hero.hp} * std::min(cost_pct, kMostSelfHpCostPct) / kPercent;
+  const std::int64_t floor = std::min<std::int64_t>(hero.hp, hero.max_hp / kHpCostFloorDivisor);
+  hero.hp = static_cast<std::int32_t>(std::max<std::int64_t>(std::int64_t{hero.hp} - cost, floor));
+}
+
 }  // namespace
 
 void TickPoison(SurvivorsField& field) {
@@ -549,6 +567,7 @@ void FireSkills(SurvivorsField& field) {
     if (fired) {
       field.hero.skills[index].ready_step =
           weapon ? WeaponReadyAfter(field, *level) : ReadyAfter(field, *level);
+      PayHpCost(field.hero, level->self_hp_cost_pct);
     }
   }
 }

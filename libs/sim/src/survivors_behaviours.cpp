@@ -343,9 +343,9 @@ void Steer(SurvivorsField& field, SurvivorsFoe& foe) {
   if (rule == nullptr) return;
   const FoeBehaviour& behaviour = rule->behaviour;
   const FoeAct act = ActOf(behaviour);
-  // Gelé ou repoussé : l'acte annoncé se perd et la charge s'arrête ; le recul
+  // Gelé, étourdi ou repoussé : l'acte annoncé se perd et la charge s'arrête ; le recul
   // et le gel se jouent dans MoveHorde.
-  if (Frozen(field, foe) || foe.knock_left_units > 0) {
+  if (Frozen(field, foe) || Stunned(field, foe) || foe.knock_left_units > 0) {
     foe.telegraph_until_step = 0;
     if (act == FoeAct::kCharge) foe.act_until_step = std::min(foe.act_until_step, field.step);
     return;

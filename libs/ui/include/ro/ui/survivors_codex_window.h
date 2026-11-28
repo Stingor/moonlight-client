@@ -110,6 +110,12 @@ enum class SurvivorsCodexFigureLabel : std::uint8_t {
   // Les élites : ce qui s'ajoute à un monstre ordinaire (XP par `kExpBoost`).
   kHpBoost,
   kTouchBoost,
+  // Ajoutés en fin : l'aveuglement, l'étourdissement et le prix en PV d'un
+  // sort, et le renvoi d'une posture.
+  kBlind,
+  kStun,
+  kHpCost,
+  kStanceReflect,
 };
 
 // Une ligne de chiffres : une valeur par niveau pour un sort, une seule

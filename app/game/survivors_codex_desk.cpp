@@ -44,7 +44,7 @@ struct SkillRow {
 using Label = SurvivorsCodexFigureLabel;
 using Unit = SurvivorsCodexUnit;
 using Level = ro::sim::SkillLevel;
-constexpr std::array<SkillRow, 14> kSkillRows{{
+constexpr std::array<SkillRow, 17> kSkillRows{{
     {Label::kDamage, Unit::kPlain, [](const Level& level) -> std::int64_t { return level.damage; }},
     {Label::kCooldown, Unit::kMs,
      [](const Level& level) -> std::int64_t { return level.cooldown_ms; }},
@@ -67,6 +67,10 @@ constexpr std::array<SkillRow, 14> kSkillRows{{
      [](const Level& level) -> std::int64_t { return level.bounces; }},
     {Label::kSplash, Unit::kPercent,
      [](const Level& level) -> std::int64_t { return level.splash_pct; }},
+    {Label::kBlind, Unit::kMs, [](const Level& level) -> std::int64_t { return level.blind_ms; }},
+    {Label::kStun, Unit::kMs, [](const Level& level) -> std::int64_t { return level.stun_ms; }},
+    {Label::kHpCost, Unit::kPercent,
+     [](const Level& level) -> std::int64_t { return level.self_hp_cost_pct; }},
 }};
 
 // LA LIGNE DU BONUS D'UNE POSTURE : son libellé et son unité suivent la
@@ -105,6 +109,8 @@ struct StanceRow {
       return {Label::kExpBoost, Unit::kPercent};
     case Stat::kRangedDamagePct:
       return {Label::kStanceDamage, Unit::kPercent};
+    case Stat::kReflectPct:
+      return {Label::kStanceReflect, Unit::kPercent};
     // Aucune posture ne les majore : seule une carte les porte.
     case Stat::kCritPct:
     case Stat::kDodgePct:

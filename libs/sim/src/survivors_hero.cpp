@@ -192,6 +192,48 @@ void Riposte(SurvivorsField& field, SurvivorsFoe& foe) {
   static_cast<void>(ApplyStatus(field, foe, SurvivorsStatus{.freeze_ms = kRiposteFreezeMs}));
 }
 
+// La posture de renvoi tenue par le héros en scène : la première de ses
+// skills qui majore le renvoi, active à ce pas ; nullptr sans elle.
+[[nodiscard]] const OwnedSkill* ReflectStance(const SurvivorsField& field) {
+  for (const OwnedSkill& owned : field.hero.skills) {
+    const SurvivorsSkillRule* rule = FindSkill(*field.rules, owned.skill_id);
+    if (rule != nullptr && rule->archetype == SkillArchetype::kStance &&
+        rule->stance_stat == SurvivorsStat::kReflectPct && field.step < owned.stance_until_step) {
+      return &owned;
+    }
+  }
+  return nullptr;
+}
+
+// LE RENVOI : le monstre qui vient de blesser le héros au contact de `taken`
+// PV en reçoit `kReflectPct` %, au moins un, de l'élément Neutre, compté au
+// héros. Une posture de renvoi dont le niveau porte une aire l'éclabousse en
+// plus autour du monstre. Sans renvoi, ou sans blessure (esquive,
+// invulnérabilité), rien.
+void Reflect(SurvivorsField& field, SurvivorsFoe& foe, std::int32_t taken) {
+  const std::int32_t pct =
+      std::clamp(field.hero.stats.Of(SurvivorsStat::kReflectPct), 0, kWholeChancePct);
+  if (pct == 0 || taken <= 0 || foe.hp <= 0) return;
+  const auto amount = static_cast<std::int32_t>(
+      std::max<std::int64_t>(std::int64_t{taken} * pct / kWholeChancePct, 1));
+  const OwnedSkill* stance = ReflectStance(field);
+  const std::uint16_t skill_id = stance != nullptr ? stance->skill_id : std::uint16_t{0};
+  const FieldPoint at = foe.position;
+  const std::uint32_t serial = foe.serial;
+  HurtFoe(field, foe, SurvivorsDamage{.amount = amount}, skill_id);
+  if (stance == nullptr) return;
+  const SurvivorsSkillRule* rule = FindSkill(*field.rules, stance->skill_id);
+  const SkillLevel* level = rule != nullptr ? LevelOf(*rule, *stance) : nullptr;
+  if (level == nullptr || level->area_radius_units <= 0 || level->splash_pct <= 0) return;
+  SplashAround(field, SurvivorsSplash{.center = at,
+                                      .spared_serial = serial,
+                                      .damage = amount,
+                                      .radius_units = level->area_radius_units,
+                                      .splash_pct = level->splash_pct,
+                                      .skill_id = stance->skill_id,
+                                      .element = SurvivorsElement::kNeutral});
+}
+
 }  // namespace
 
 void TouchHero(SurvivorsField& field) {
@@ -202,8 +244,8 @@ void TouchHero(SurvivorsField& field) {
     // tout monstre à PV nuls. C'est cet ordre qui empêche un monstre tué ce pas
     // de frapper.
     if (foe.hp <= 0 || foe.touch_ready_step > field.step) continue;
-    // Un monstre gelé ou caché ne touche pas.
-    if (Frozen(field, foe) || Hidden(field, foe)) continue;
+    // Un monstre gelé, étourdi ou caché ne touche pas.
+    if (Frozen(field, foe) || Stunned(field, foe) || Hidden(field, foe)) continue;
     const FoeRule* rule = FoeRuleOf(rules, foe);
     // Un monstre sans dégâts de contact ne blesse pas : le minimum d'un PV ne
     // vaut que pour un contact que l'armure absorbe.
@@ -214,7 +256,10 @@ void TouchHero(SurvivorsField& field) {
     foe.touch_ready_step = field.step + StepsOf(rule->touch_interval_ms);
     const std::int32_t touch = TouchDamageOf(field, foe, *rule);
     Riposte(field, foe);
-    if (HurtHero(field, touch) || field.hero.down) return;
+    const std::int32_t hurt_before = field.news.hurt_by_hero[field.stage];
+    const bool fell = HurtHero(field, touch);
+    Reflect(field, foe, field.news.hurt_by_hero[field.stage] - hurt_before);
+    if (fell || field.hero.down) return;
   }
 }
 

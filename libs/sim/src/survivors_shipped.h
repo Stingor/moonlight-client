@@ -134,6 +134,8 @@ inline constexpr std::uint16_t kRayOfGenesisId = 2321;
 inline constexpr std::uint16_t kShieldChainId = 480;
 inline constexpr std::uint16_t kGospelId = 369;
 inline constexpr std::uint16_t kPrestigeId = 2318;
+inline constexpr std::uint16_t kReflectShieldId = 252;
+inline constexpr std::uint16_t kReflectDamageId = 2311;
 
 inline constexpr std::uint16_t kHornetCardId = 4019;
 inline constexpr std::uint16_t kChonchonCardId = 4009;
@@ -167,6 +169,7 @@ inline constexpr std::uint16_t kPaladinRandelCardId = 4565;
 inline constexpr std::uint16_t kFreezerCardId = 4319;
 inline constexpr std::uint16_t kIsisCardId = 4116;
 inline constexpr std::uint16_t kRandelCardId = 4572;
+inline constexpr std::uint16_t kGeminiCardId = 4354;
 // Les cartes du coup de l'arme, dans la réserve de toutes les classes.
 inline constexpr std::uint16_t kMantisCardId = 4079;
 inline constexpr std::uint16_t kOrcSkeletonCardId = 4085;
@@ -284,9 +287,9 @@ inline constexpr std::size_t kHomunculusSkillCount = 8;
 [[nodiscard]] std::span<const SurvivorsSkillRule> HomunculusSkills();
 
 // survivors_rules_crusader.cpp : le Croisé, sur le même plan, après le Marchand.
-inline constexpr std::size_t kCrusaderPoolSkillCount = 8;
-inline constexpr std::size_t kCrusaderEvolvedSkillCount = 5;
-inline constexpr std::size_t kCrusaderCardCount = 5;
+inline constexpr std::size_t kCrusaderPoolSkillCount = 9;
+inline constexpr std::size_t kCrusaderEvolvedSkillCount = 6;
+inline constexpr std::size_t kCrusaderCardCount = 6;
 [[nodiscard]] const ClassRule& CrusaderClass();
 [[nodiscard]] std::span<const CardRule> CrusaderCards();
 [[nodiscard]] std::span<const SurvivorsSkillRule> CrusaderSkills();

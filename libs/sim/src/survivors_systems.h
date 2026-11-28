@@ -269,7 +269,8 @@ struct SurvivorsDamage {
 [[nodiscard]] SurvivorsDamage DamageAgainst(const SurvivorsField& field, std::int32_t base,
                                             SurvivorsElement attack, const SurvivorsFoe& foe);
 // Ce qu'un coup inflige en plus des dégâts : un gel, un recul au cap
-// `knock_heading`, un aveuglement, une malédiction et un poison.
+// `knock_heading`, un aveuglement, une malédiction, un poison et un
+// étourdissement.
 struct SurvivorsStatus {
   std::uint32_t freeze_ms = 0;
   std::int32_t knockback_units = 0;
@@ -278,6 +279,7 @@ struct SurvivorsStatus {
   std::uint32_t curse_ms = 0;
   std::uint32_t poison_ms = 0;
   std::int32_t poison_tick_damage = 0;
+  std::uint32_t stun_ms = 0;
 };
 // survivors_skills.cpp. Double le coup s'il est critique : le premier après un
 // réflexe qui le promet, sinon par un Chance du flux du combat, tiré pour un

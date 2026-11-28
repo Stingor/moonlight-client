@@ -331,6 +331,7 @@ add_executable(ro_tests
     sim/survivors_thief_test.cpp
     sim/survivors_merchant_test.cpp
     sim/survivors_weapon_test.cpp
+    sim/survivors_crusader_test.cpp
     sim/survivors_dodge_test.cpp
     sim/survivors_snow_test.cpp
     sim/survivors_lab_test.cpp

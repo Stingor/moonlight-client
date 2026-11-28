@@ -206,6 +206,11 @@ constexpr std::int64_t kReflexLeastRestMs = 1000;
                   "de posture sans bonus, sans durée, plus longue que sa recharge, ou sur "
                   "les PV max, une chance, le vol de vie, les relèves, les plantes ou les zeny");
   }
+  // Le prix d'une salve en PV reste une part, jamais toute la vie.
+  if (level.self_hp_cost_pct < 0 || level.self_hp_cost_pct > kMostSelfHpCostPct) {
+    return Refuse(at + "coûte " + std::to_string(level.self_hp_cost_pct) + " % des PV, de 0 à " +
+                  std::to_string(kMostSelfHpCostPct));
+  }
   // Une invocation montre une classe, en tient au moins une, frappe ou soigne
   // à une portée, à un rythme ; un allié qui marche a sa laisse.
   if (skill.archetype == SkillArchetype::kSummon &&

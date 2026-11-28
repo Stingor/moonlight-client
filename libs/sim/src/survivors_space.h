@@ -307,11 +307,16 @@ inline constexpr std::int32_t kBranchDropCells = 2;
   return field.step < foe.freeze_until_step;
 }
 
-// Un monstre qui marche à ce pas : ni immobile par sa règle, ni gelé. Un
+// Étourdi : il ne marche, ne frappe ni n'agit, sans compter pour gelé.
+[[nodiscard]] inline bool Stunned(const SurvivorsField& field, const SurvivorsFoe& foe) noexcept {
+  return field.step < foe.stun_until_step;
+}
+
+// Un monstre qui marche à ce pas : ni immobile par sa règle, ni gelé, ni étourdi. Un
 // monstre qui ne marche pas compte comme immobile à la séparation et à la
 // poussée du héros.
 [[nodiscard]] inline bool Walks(const SurvivorsField& field, const SurvivorsFoe& foe) noexcept {
-  return foe.units_per_step > 0 && !Frozen(field, foe);
+  return foe.units_per_step > 0 && !Frozen(field, foe) && !Stunned(field, foe);
 }
 
 // ── Les comportements ──────────────────────────────────────────────────────

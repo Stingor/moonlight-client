@@ -356,6 +356,9 @@ tr: Otro recurso
 fr: Avant
 tr: Antes
 
+fr: Aveugle
+tr: Ciega
+
 fr: Balayage (°)
 tr: Barrido (°)
 
@@ -571,6 +574,9 @@ tr: Desactiva o restablece los efectos.
 
 fr: Coups : %d
 tr: Movimientos: %d
+
+fr: Coûte des PV actuels
+tr: Cuesta PV actuales
 
 fr: Critique +%d %%
 tr: Crítico +%d %%
@@ -971,11 +977,17 @@ tr: Abre la ficha
 fr: Ouvre la fiche de l'item à l'édition : nom, ressource, teinte de l'icône, description. Le changement part en bon de travail.
 tr: Abre la ficha del item para editarla: nombre, recurso, tinte del icono, descripción. El cambio sale como orden de trabajo.
 
+fr: Par moments, les coups qu'on vous porte reviennent, et blessent la horde autour.
+tr: A ratos, los golpes que recibes vuelven y hieren a la horda alrededor.
+
 fr: Par moments, un venin mortel : vos dégâts explosent.
 tr: A ratos, un veneno mortal: tu daño se dispara.
 
 fr: Par moments, vos lames s'enduisent : vos dégâts augmentent.
 tr: A ratos, tus hojas se impregnan: tu daño aumenta.
+
+fr: Par moments, votre bouclier renvoie une part des coups qu'on vous porte au contact.
+tr: A ratos, tu escudo refleja parte de los golpes cuerpo a cuerpo que recibes.
 
 fr: Par moments, vous filez : votre vitesse de marche augmente.
 tr: A ratos, sales disparado: tu velocidad de marcha aumenta.
@@ -1000,6 +1012,15 @@ tr: Para un equipo con dos tarjetas gráficas, a menudo un portátil: el chip in
 
 fr: Quitter le Mado Gear
 tr: Bajar del Mado Gear
+
+fr: Renvoi %d %%
+tr: Reflejo %d %%
+
+fr: Renvoi : une part des coups qu'on vous porte au contact revient à qui frappe.
+tr: Reflejo: parte de los golpes cuerpo a cuerpo que recibes vuelve a quien golpea.
+
+fr: Renvoi des coups au contact
+tr: Refleja los golpes cuerpo a cuerpo
 
 fr: Retire de la liste les items étoilés dans le storage ; « Tout ajouter au panier » ne les prend plus.
 tr: Quita de la lista los items marcados con estrella en el storage; «Añadir todo al carrito» ya no los toma.
@@ -6017,6 +6038,9 @@ tr: Amplía o restablece el alejamiento.
 
 fr: Étiquettes
 tr: Etiquetas
+
+fr: Étourdit
+tr: Aturde
 
 fr: — choisi au lecteur
 tr: — elegida en el reproductor

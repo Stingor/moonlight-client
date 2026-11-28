@@ -32,6 +32,7 @@ using survivors::InsideSpawnFrame;
 using survivors::kPercent;
 using survivors::LargestFoeRadius;
 using survivors::SegmentDistanceSquared;
+using survivors::Stunned;
 
 // Seize caps candidats : un sur quatre.
 constexpr std::uint8_t kCandidateStride = 4;
@@ -328,7 +329,7 @@ SurvivorsInput SurvivorsBot::Steer(const SurvivorsField& field) {
     if (distance_squared >= threat * threat) continue;
     const std::int64_t distance = Distance(foe.position, hero);
     std::int64_t length = (threat - distance) * ContactOf(rules, foe) / kFleeDivisor;
-    if (Hidden(field, foe) || Frozen(field, foe)) length /= kHarmlessDivisor;
+    if (Hidden(field, foe) || Frozen(field, foe) || Stunned(field, foe)) length /= kHarmlessDivisor;
     flee.Add(Toward(foe.position, hero, ToUnits(length)));
   }
 
@@ -616,15 +617,17 @@ const SurvivorsBotProfile& MerchantBotProfile() {
 }
 
 const SurvivorsBotProfile& CrusaderBotProfile() {
-  // Ses coups de départ, puis Grand Cross, le soin et la parade ; Shield
-  // Charge, qui fait son union avec Shield Boomerang, est déjà tenu. Les
-  // postures viennent en dernier.
-  static constexpr std::array<std::uint16_t, 8> kSkillOrder{253, 251, 250, 254, 28, 249, 257, 258};
+  // Ses coups de départ, puis Reflect Shield, ce qui le fait encaisser et
+  // rendre, Grand Cross, le soin et la parade ; Shield Charge, qui fait son
+  // union avec Shield Boomerang, est déjà tenu. Les autres postures viennent en
+  // dernier.
+  static constexpr std::array<std::uint16_t, 9> kSkillOrder{253, 251, 250, 252, 254,
+                                                            28,  249, 257, 258};
   // Les cartes qui ouvrent ses évolutions d'abord, puis le Peco Peco et les
   // passifs du Magicien.
-  static constexpr std::array<std::uint16_t, 17> kCardOrder{4358, 4565, 4319, 4572, 4116, 4031,
-                                                            4003, 4197, 4147, 4016, 4001, 4072,
-                                                            4079, 4085, 4127, 4044, 4128};
+  static constexpr std::array<std::uint16_t, 18> kCardOrder{4358, 4565, 4319, 4572, 4116, 4354,
+                                                            4031, 4003, 4197, 4147, 4016, 4001,
+                                                            4072, 4079, 4085, 4127, 4044, 4128};
   static const SurvivorsBotProfile kProfile{.skill_order = kSkillOrder,
                                             .card_order = kCardOrder,
                                             .threat_radius_units = Cells(3),

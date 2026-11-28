@@ -190,6 +190,9 @@ SurvivorsFigureText SurvivorsEffectFigureText(SurvivorsEffectFigure figure, std:
     case SurvivorsEffectFigure::kWeaponSplitChancePct:
       std::snprintf(out, size, core::Tr("Rebond de l'arme %d %%"), shown);
       break;
+    case SurvivorsEffectFigure::kReflectPct:
+      std::snprintf(out, size, core::Tr("Renvoi %d %%"), shown);
+      break;
   }
   return text;
 }

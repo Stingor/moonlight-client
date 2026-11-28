@@ -356,6 +356,9 @@ tr: Other resource
 fr: Avant
 tr: Before
 
+fr: Aveugle
+tr: Blinds
+
 fr: Balayage (°)
 tr: Sweep (°)
 
@@ -571,6 +574,9 @@ tr: Turns the effects off or back on.
 
 fr: Coups : %d
 tr: Moves: %d
+
+fr: Coûte des PV actuels
+tr: Costs current HP
 
 fr: Critique +%d %%
 tr: Critical +%d %%
@@ -971,11 +977,17 @@ tr: Opens the sheet
 fr: Ouvre la fiche de l'item à l'édition : nom, ressource, teinte de l'icône, description. Le changement part en bon de travail.
 tr: Opens the item's sheet for editing: name, resource, icon tint, description. The change goes out as a work order.
 
+fr: Par moments, les coups qu'on vous porte reviennent, et blessent la horde autour.
+tr: At times, the blows dealt to you return, and wound the horde around.
+
 fr: Par moments, un venin mortel : vos dégâts explosent.
 tr: At times, a deadly venom: your damage soars.
 
 fr: Par moments, vos lames s'enduisent : vos dégâts augmentent.
 tr: At times, your blades are coated: your damage increases.
+
+fr: Par moments, votre bouclier renvoie une part des coups qu'on vous porte au contact.
+tr: At times, your shield reflects part of the melee blows dealt to you.
 
 fr: Par moments, vous filez : votre vitesse de marche augmente.
 tr: At times, you dash: your walking speed increases.
@@ -1000,6 +1012,15 @@ tr: For a computer with two graphics cards, often a laptop: the integrated chip 
 
 fr: Quitter le Mado Gear
 tr: Dismount Mado Gear
+
+fr: Renvoi %d %%
+tr: Reflect %d %%
+
+fr: Renvoi : une part des coups qu'on vous porte au contact revient à qui frappe.
+tr: Reflect: part of the melee blows dealt to you returns to the attacker.
+
+fr: Renvoi des coups au contact
+tr: Reflects melee blows
 
 fr: Retire de la liste les items étoilés dans le storage ; « Tout ajouter au panier » ne les prend plus.
 tr: Removes items starred in storage from the list; “Add all to cart” no longer takes them.
@@ -6017,6 +6038,9 @@ tr: Extends or restores the zoom-out.
 
 fr: Étiquettes
 tr: Labels
+
+fr: Étourdit
+tr: Stuns
 
 fr: — choisi au lecteur
 tr: — chosen in the player

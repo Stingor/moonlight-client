@@ -135,10 +135,12 @@ enum class SurvivorsStat : std::uint8_t {
   kWeaponDelayCutPct,
   kWeaponPierce,
   kWeaponSplitChancePct,
+  // LE RENVOI : la part, en %, des dégâts qu'un monstre inflige au contact au
+  // héros, qui lui revient (jamais celle d'un tir), sous kWholeChancePct.
+  kReflectPct,
 };
-inline constexpr std::size_t kSurvivorsStatCount = 24;
-static_assert(static_cast<std::size_t>(SurvivorsStat::kWeaponSplitChancePct) + 1 ==
-              kSurvivorsStatCount);
+inline constexpr std::size_t kSurvivorsStatCount = 25;
+static_assert(static_cast<std::size_t>(SurvivorsStat::kReflectPct) + 1 == kSurvivorsStatCount);
 // Une chance se tire sur 100. CheckSurvivorsRules refuse une carte qui en sortirait, une
 // posture qui la majorerait, et des cartes d'esquive qui rendraient un héros intouchable.
 inline constexpr std::int32_t kWholeChancePct = 100;
@@ -156,6 +158,8 @@ inline constexpr std::int32_t kWeaponSpreadTenths = 5;
 // Le vol de vie d'une carte, et les relèves qu'elle donne, au plus.
 inline constexpr std::int32_t kMostLifeStealPct = 25;
 inline constexpr std::int32_t kMostCardLives = 3;
+// Le plus fort prix en PV d'une salve.
+inline constexpr std::int32_t kMostSelfHpCostPct = 50;
 // LES STATISTIQUES QU'UN LOADOUT PEUT PORTER, les premières de l'énumération :
 // ce sont elles que les journaux écrivent. Les suivantes ne viennent que des
 // cartes et des postures, et un journal écrit avant elles se relit toujours.
@@ -220,6 +224,13 @@ struct SkillLevel {
   std::int32_t leash_units = 0;
   // Soin : la part, en %, des PV max rendue.
   std::int32_t heal_pct = 0;
+  // L'ÉTOURDISSEMENT : le monstre commun touché ne marche, ne frappe ni n'agit
+  // pendant ce temps, sans compter pour gelé.
+  std::uint32_t stun_ms = 0;
+  // LE PRIX DU COUP : la part, en %, des PV ACTUELS du héros que chaque salve lui
+  // coûte, sans le faire descendre sous la moitié de ses PV max ; au plus
+  // kMostSelfHpCostPct.
+  std::int32_t self_hp_cost_pct = 0;
 };
 
 // La vitesse d'un tir en sous-unités par pas, tronquée vers zéro : celle du
