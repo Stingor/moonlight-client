@@ -280,15 +280,15 @@ inline constexpr std::uint32_t kDemonstrationFallbackEffect = 302;
 inline constexpr std::uint32_t kAcidDemonstrationEffect = 537;
 inline constexpr std::uint32_t kStrikeSparkFallbackEffect = 1;
 
-// LE CROISÉ : la parade et le chant de bataille n'ont rien aux tables que lit
-// le mode, et Ray of Genesis y est une unité au sol. La parade emprunte la
-// lueur de Reflect Shield, le chant celle du soin, et Ray of Genesis la croix
-// de Grand Cross.
+// LE CROISÉ : la parade n'a rien aux tables que lit le mode, et emprunte la
+// lueur de Reflect Shield. Le chant de bataille montre les bulles que son
+// unité au sol entretient, et Ray of Genesis l'effet que le client pose sur la
+// case qu'il vise.
 inline constexpr std::uint16_t kAutoGuardSkill = 249;
 inline constexpr std::uint16_t kGospelSkill = 369;
+inline constexpr std::uint32_t kGospelUnit = 179;
 inline constexpr std::uint16_t kRayOfGenesisSkill = 2321;
 inline constexpr std::uint16_t kReflectShieldBorrowed = 252;
-inline constexpr std::uint16_t kGrandCrossBorrowed = 254;
 
 // MAGNUM BREAK a deux effets : ses anneaux, à l'annonce, et l'anneau de choc de
 // chaque victime, au coup. Le lancer du mode montre les anneaux.

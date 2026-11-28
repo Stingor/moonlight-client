@@ -409,3 +409,17 @@ TEST_CASE("Apparence des skills : chaque piège armé pose le modèle d'une unit
     CHECK_FALSE(ro::render::SkillUnitModelPath(*unit_id).empty());
   }
 }
+
+TEST_CASE("Apparence des skills : Ray of Genesis et Gospel montrent leurs propres effets du jeu",
+          "[app][survivors]") {
+  // La croix posée sur la case visée, et les bulles du chant sous son unité.
+  constexpr std::uint32_t kRayOfGenesisCellEffect = 1424;
+  constexpr std::uint32_t kGospelBubblesEffect = 370;
+  const moonclient::SkillLook ray =
+      moonclient::SkillLookOf(SkillRule(moonclient::kRayOfGenesisSkill));
+  CHECK(ray.effect_id == kRayOfGenesisCellEffect);
+  CHECK_FALSE(ray.fallback);
+  const moonclient::SkillLook gospel = moonclient::SkillLookOf(SkillRule(moonclient::kGospelSkill));
+  CHECK(gospel.effect_id == kGospelBubblesEffect);
+  CHECK_FALSE(gospel.fallback);
+}

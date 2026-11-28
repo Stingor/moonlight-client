@@ -8,6 +8,7 @@
 
 #include "ro/render/attack_sound.h"
 #include "ro/render/effect_node_pattern_table.h"
+#include "ro/render/ground_skill_visual.h"
 #include "ro/render/skill_effect_table.h"
 #include "ro/render/skill_hit_effect.h"
 #include "ro/render/skill_suite_table.h"
@@ -34,6 +35,29 @@ namespace {
     return announced->effect_id;
   }
   return std::nullopt;
+}
+
+// L'effet que le client pose sur la case visée d'un skill lancé au sol, le
+// premier de son répartiteur ; rien pour un skill qu'il ne lance pas au sol.
+[[nodiscard]] std::optional<std::uint32_t> GroundCastEffectOf(std::uint16_t skill_id) {
+  for (const ro::render::GroundSkillVisualEntry& entry :
+       ro::render::GeneratedGroundSkillPacketTables().dispatcher) {
+    if (entry.skill_id == skill_id && entry.bearer == ro::render::GroundSkillVisualBearer::kCell &&
+        entry.effect_id != 0) {
+      return entry.effect_id;
+    }
+  }
+  return std::nullopt;
+}
+
+// Le visuel que l'unité au sol d'un skill entretient, quand le mode n'en pose
+// pas : les bulles du chant de bataille, montrées à chaque soin.
+[[nodiscard]] std::optional<std::uint32_t> OwnUnitEffectOf(std::uint16_t skill_id) {
+  if (skill_id != kGospelSkill) return std::nullopt;
+  const ro::render::SkillUnitVisualEntry* visual = ro::render::SkillUnitVisual(kGospelUnit);
+  return visual != nullptr && visual->effect_id != 0
+             ? std::optional<std::uint32_t>(visual->effect_id)
+             : std::nullopt;
 }
 
 // Le premier effet que l'annonce du skill fait naître, d'après sa suite : celui
@@ -162,12 +186,9 @@ namespace {
     case kSlimPotionPitcherSkill:
     case kTouchOfHealSkill:
     case kMentalChangeSkill:
-    case kGospelSkill:
       return kHealBorrowed;
     case kAutoGuardSkill:
       return kReflectShieldBorrowed;
-    case kRayOfGenesisSkill:
-      return kGrandCrossBorrowed;
     case kCartCannonSkill:
     case kBioExplosionSkill:
       return kFireBallBorrowed;
@@ -434,6 +455,10 @@ SkillLook SkillLookOf(const ro::sim::SurvivorsSkillRule& skill) {
   } else if (const std::optional<std::uint32_t> fallback = FallbackEffectOf(shown)) {
     look.effect_id = *fallback;
     look.fallback = true;
+  } else if (const std::optional<std::uint32_t> on_cell = GroundCastEffectOf(shown)) {
+    look.effect_id = *on_cell;
+  } else if (const std::optional<std::uint32_t> unit = OwnUnitEffectOf(shown)) {
+    look.effect_id = *unit;
   } else if (const std::optional<std::uint32_t> announced = AnnouncedSuiteEffectOf(shown)) {
     look.effect_id = *announced;
   }
