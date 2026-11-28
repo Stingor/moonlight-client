@@ -25777,3 +25777,9 @@ tr: Website rewards collected by this character.
 
 fr: Récompenses du site récupérées ; une partie est partie par RODEX, faute de place.
 tr: Website rewards collected; part of them went by RODEX, for lack of room.
+
+fr: La présence ouvre le %02u/%02u.
+tr: Attendance opens on %02u/%02u.
+
+fr: Voici le calendrier du premier mois.
+tr: Here is the calendar of the first month.

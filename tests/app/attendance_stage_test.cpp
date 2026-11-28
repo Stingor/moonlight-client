@@ -206,3 +206,26 @@ TEST_CASE("Présence : ce que le site a réclamé se récupère ici, une fois", 
   CHECK(bench.windows.view.notice == "Récompenses du site récupérées par ce personnage.");
   CHECK_FALSE(bench.windows.view.can_collect);
 }
+
+TEST_CASE("Présence : avant l'ouverture, la date et l'aperçu du premier mois",
+          "[app][attendance]") {
+  Bench bench;
+  ro::proto::ZcMoonlightAttendance packet = PacketOf(0, false, /*open=*/true);
+  packet.result = 3;
+  packet.cycleStart = 20261201;
+  bench.Apply(packet);
+  bench.Advance();
+  const ro::ui::AttendanceView& view = bench.windows.view;
+  CHECK(view.closed);
+  CHECK(view.preview);
+  CHECK(view.opens_on == "La présence ouvre le 01/12.");
+  REQUIRE(view.days.size() == 28);
+  CHECK(view.days[0].look == AttendanceDayLook::kAhead);
+  CHECK(view.days[6].milestone);
+  CHECK_FALSE(view.can_claim);
+  // FERMÉE SANS DATE : pas d'aperçu.
+  packet.cycleStart = 0;
+  bench.Apply(packet);
+  bench.Advance();
+  CHECK_FALSE(bench.windows.view.preview);
+}

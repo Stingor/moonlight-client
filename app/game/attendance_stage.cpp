@@ -128,6 +128,15 @@ std::string AttendanceCycleDates(std::uint32_t cycle_start_yyyymmdd, int cycle_l
                            static_cast<unsigned>(last.day()), static_cast<unsigned>(last.month()));
 }
 
+std::string AttendanceOpening(std::uint32_t opens_on_yyyymmdd) {
+  const std::uint32_t month = opens_on_yyyymmdd % kDateYearScale / kDateMonthScale;
+  const std::uint32_t day = opens_on_yyyymmdd % kDateMonthScale;
+  if (opens_on_yyyymmdd == 0 || month == 0 || day == 0) {
+    return {};
+  }
+  return ro::core::Printed(ro::core::Tr("La présence ouvre le %02u/%02u."), day, month);
+}
+
 std::string AttendanceCountdown(std::uint32_t seconds) {
   const std::uint32_t hours = seconds / kSecondsPerHour;
   const std::uint32_t minutes = seconds % kSecondsPerHour / kSecondsPerMinute;
@@ -224,6 +233,10 @@ void AttendanceStage::Compose(ro::ui::AttendanceView& view, const AttendanceLook
   const ro::sim::AttendanceSnapshot& state = *known;
   view.known = true;
   view.closed = state.result == ro::sim::AttendanceResult::kClosed;
+  // FERMÉE AVANT L'OUVERTURE, le serveur envoie la date et l'édition à venir.
+  opens_on_ = view.closed ? AttendanceOpening(state.cycle_start_yyyymmdd) : std::string();
+  view.preview = view.closed && !opens_on_.empty() && !state.rewards.empty();
+  view.opens_on = opens_on_;
   // 🔴 LES NOMS D'ABORD, EN UNE FOIS : les vues d'item les pointent, et un
   // vecteur qui grandirait les laisserait pendre.
   names_.clear();
@@ -246,7 +259,9 @@ void AttendanceStage::Compose(ro::ui::AttendanceView& view, const AttendanceLook
     const DayBlocks blocks = BlocksOf(state, day);
     days_.push_back(ro::ui::AttendanceDayView{
         .day = day,
-        .look = LookOf(ro::sim::DayStateOf(state, static_cast<std::uint8_t>(day))),
+        // EN APERÇU, rien n'est pris ni réclamable : tout est à venir.
+        .look = view.preview ? ro::ui::AttendanceDayLook::kAhead
+                             : LookOf(ro::sim::DayStateOf(state, static_cast<std::uint8_t>(day))),
         .milestone = blocks.milestone,
         .event_points = blocks.event_points,
         .rewards = all.subspan(blocks.first, blocks.count)});

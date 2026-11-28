@@ -312,7 +312,17 @@ AttendanceWindowAction DrawAttendanceWindow(AttendanceWindowState& state,
   if (!view.known) {
     ImGui::TextColored(kQuietInk, "%s", core::Tr("En attente du serveur…"));
   } else if (view.closed) {
-    ImGui::TextColored(kQuietInk, "%s", core::Tr("La présence n'est pas ouverte sur ce serveur."));
+    if (view.preview) {
+      // AVANT L'OUVERTURE : sa date, et le calendrier qui l'attend.
+      ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kEventInk), "%.*s",
+                         static_cast<int>(view.opens_on.size()), view.opens_on.data());
+      ImGui::TextColored(kQuietInk, "%s", core::Tr("Voici le calendrier du premier mois."));
+      ImGui::Separator();
+      DrawGrid(view, action);
+    } else {
+      ImGui::TextColored(kQuietInk, "%s",
+                         core::Tr("La présence n'est pas ouverte sur ce serveur."));
+    }
     // CE QUE LE SITE A RÉCLAMÉ RESTE DÛ : il se récupère même présence fermée.
     if (view.web_pending > 0) {
       ImGui::BeginDisabled(!view.can_collect);

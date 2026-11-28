@@ -50,6 +50,10 @@ struct AttendanceView {
   bool known = false;
   // La présence est fermée sur ce serveur.
   bool closed = false;
+  // Fermée parce qu'elle n'a pas encore ouvert : `opens_on` dit quand, déjà
+  // écrit, et `days` montre l'édition à venir, en aperçu.
+  bool preview = false;
+  std::string_view opens_on;
   std::span<const AttendanceDayView> days;
   // Le bonus de la date d'aujourd'hui (Noël…), que la réclamation du jour
   // donne en plus : ses items et ses points d'event. Vides sans bonus.

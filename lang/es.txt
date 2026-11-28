@@ -25777,3 +25777,9 @@ tr: Recompensas de la web recogidas por este personaje.
 
 fr: Récompenses du site récupérées ; une partie est partie par RODEX, faute de place.
 tr: Recompensas de la web recogidas; una parte se envió por RODEX, por falta de sitio.
+
+fr: La présence ouvre le %02u/%02u.
+tr: La asistencia abre el %02u/%02u.
+
+fr: Voici le calendrier du premier mois.
+tr: Este es el calendario del primer mes.

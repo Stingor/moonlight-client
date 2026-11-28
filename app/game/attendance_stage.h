@@ -50,6 +50,9 @@ struct AttendanceLooks {
 [[nodiscard]] std::string AttendanceCycleDates(std::uint32_t cycle_start_yyyymmdd,
                                                int cycle_length);
 
+// « La présence ouvre le 01/12 » ; vide pour une date nulle ou fausse.
+[[nodiscard]] std::string AttendanceOpening(std::uint32_t opens_on_yyyymmdd);
+
 // « Jour suivant dans 3 h 12 min ».
 [[nodiscard]] std::string AttendanceCountdown(std::uint32_t seconds);
 
@@ -87,6 +90,7 @@ class AttendanceStage {
   std::vector<ro::ui::AttendanceRewardView> rewards_;
   std::vector<ro::ui::AttendanceDayView> days_;
   std::string cycle_dates_;
+  std::string opens_on_;
   std::string countdown_;
   std::string notice_;
   bool notice_good_ = false;
