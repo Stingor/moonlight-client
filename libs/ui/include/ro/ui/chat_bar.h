@@ -97,9 +97,9 @@ enum class ChatBarEnter {
 
 // LE JOUEUR EST-IL PASSÉ AILLEURS, et la barre se replie-t-elle ?
 //
-// `went_elsewhere` dit qu'un clic est tombé hors de la fenêtre de conversation
-// et de ce qu'elle a ouvert — le sol, une autre fenêtre —, ou qu'un champ d'une
-// autre fenêtre tient le clavier. Dépliée dans ce cas, la barre confisquerait
+// `went_elsewhere` dit qu'un clic est tombé sur le sol — le personnage part,
+// et une autre fenêtre ne compte pas —, ou qu'un champ de texte d'une autre
+// fenêtre tient le clavier. Dépliée dans ce cas, la barre confisquerait
 // chaque lettre au jeu, et le joueur perdrait ses raccourcis pour un champ
 // qu'il ne regarde plus.
 //

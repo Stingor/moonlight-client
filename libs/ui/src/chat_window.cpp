@@ -108,20 +108,28 @@ bool BelongsToChat(const ImGuiWindow* window, const ImGuiWindow* chat) {
   return false;
 }
 
-// LE JOUEUR EST-IL PASSÉ AILLEURS ? Un clic hors de la conversation — sur le
-// sol, aucune fenêtre n'est survolée —, ou un champ d'une autre fenêtre qui
-// tient le clavier. Voir `ChatBarFoldsOnLeave`.
+// LE JOUEUR EST-IL PASSÉ AILLEURS ? Un clic sur le sol — aucune fenêtre n'est
+// survolée —, ou un champ de texte d'une autre fenêtre qui tient le clavier.
+// Voir `ChatBarFoldsOnLeave`.
+//
+// ⚠ UN CLIC SUR UNE AUTRE FENÊTRE NE COMPTE PAS : le joueur y pose un lien,
+// range son sac, lit une description, et revient écrire.
+//
+// ⚠ L'ÉLÉMENT ACTIF DOIT ÊTRE UN CHAMP DE TEXTE, et non n'importe quoi tenu à
+// la souris : `WantTextInput` date de l'image d'avant, quand la barre écrivait
+// encore, et une case de sac tenue pendant un Maj + clic passerait sinon pour
+// un champ qui prend le clavier.
 bool WentElsewhereThan(const ImGuiWindow* chat) {
   const ImGuiContext& context = *ImGui::GetCurrentContext();
   if (chat == nullptr) {
     return false;
   }
   for (int button = 0; button < ImGuiMouseButton_COUNT; ++button) {
-    if (ImGui::IsMouseClicked(button) && !BelongsToChat(context.HoveredWindow, chat)) {
+    if (ImGui::IsMouseClicked(button) && context.HoveredWindow == nullptr) {
       return true;
     }
   }
-  return context.ActiveId != 0 && ImGui::GetIO().WantTextInput &&
+  return context.ActiveId != 0 && context.InputTextState.ID == context.ActiveId &&
          !BelongsToChat(context.ActiveIdWindow, chat);
 }
 
