@@ -167,6 +167,15 @@ struct QuestRowView {
   std::string_view wiki_address;
   // L'adresse mène à la page de son épisode, faute d'une page à elle.
   bool wiki_whole_episode = false;
+  // L'ÉTAPE DES RECOMMANDÉES QUI LA PORTE : le détail y mène, et son titre
+  // précède celui de la quête quand il en diffère. Affiche nulle : aucune.
+  std::string_view chain_step_title;
+  std::uint32_t chain_entry_id = 0;
+  std::string_view chain_step_key;
+  // SON RANG DANS UNE SUITE DE QUÊTES qui se remplacent une à une, de 1 à
+  // `step_count` ; zéro : rien de sûr à montrer.
+  std::size_t step_rank = 0;
+  std::size_t step_count = 0;
   // Le catalogue ne connaît pas cette quête : le détail le dit.
   bool unknown = false;
 };
@@ -509,6 +518,12 @@ struct QuestChainMark {
   bool marked = false;
 };
 
+// UNE ÉTAPE DE PARCOURS À MONTRER, par son affiche et sa clé.
+struct QuestChainStepAsk {
+  std::uint32_t entry_id = 0;
+  std::string step_key;
+};
+
 // LA MARQUE D'UNE QUÊTE DE L'ATLAS : « je l'ai déjà faite », posée ou ôtée.
 struct QuestAtlasMark {
   std::uint32_t entry_id = 0;
@@ -544,6 +559,8 @@ struct QuestWindowAction {
   // Montrer cette quête : le lien vers l'étape suivante d'une ligne d'historique,
   // ou celui d'une étape de parcours en cours.
   std::optional<std::uint32_t> open_quest;
+  // Montrer cette étape des recommandées : celle qui porte la quête choisie.
+  std::optional<QuestChainStepAsk> open_chain_step;
   // Une étape de parcours marquée ou démarquée par le joueur.
   std::optional<QuestChainMark> chain_mark;
   // Une quête de l'atlas marquée ou démarquée par le joueur.

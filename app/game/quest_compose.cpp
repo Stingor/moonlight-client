@@ -147,6 +147,25 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
       entry != nullptr) {
     into.wiki_address = entry->wiki_address;
     into.wiki_whole_episode = entry->wiki_whole_episode;
+    if (entry->linear) {
+      const auto step = std::ranges::find(entry->steps, quest_id);
+      into.step_rank = static_cast<std::size_t>(step - entry->steps.begin()) + 1;
+      into.step_count = entry->steps.size();
+    }
+  }
+  if (recommended_ != nullptr) {
+    if (const std::optional<QuestLinkKey> key = RecommendedStepOfQuest(quest_id, *recommended_);
+        key.has_value()) {
+      const QuestLinkTarget target = ResolveQuestLink(*key, link_book());
+      if (target.step != nullptr) {
+        into.chain_entry_id = key->id;
+        into.chain_step_key = target.step->key;
+        // UNE ÉTAPE DU MÊME NOM que la quête n'apprend rien au titre.
+        if (target.step->title != into.title) {
+          into.chain_step_title = target.step->title;
+        }
+      }
+    }
   }
   if (info != nullptr) {
     if (info->reward_base_exp > 0) {

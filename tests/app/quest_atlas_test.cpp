@@ -13,6 +13,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+using moonclient::AtlasQuest;
 using moonclient::QuestAtlas;
 
 namespace {
@@ -115,6 +116,40 @@ replaced_by:
   CHECK(atlas->Overtaken(std::vector<std::uint32_t>{1100}).empty());
 }
 
+TEST_CASE("une quête est linéaire quand chaque étape ne remplace que la précédente",
+          "[quest_atlas]") {
+  // 100 : une chaîne simple. 200 : 201 a deux remplaçantes. 300 : 302 remplace
+  // aussi une quête hors de l'entrée. 400 : une étape seule. 500 : un trou.
+  auto atlas = QuestAtlas::Parse(R"(version: 1
+quests:
+  100: {region: r, steps: [100, 101, 102]}
+  200: {region: r, steps: [200, 201, 202]}
+  300: {region: r, steps: [300, 301, 302]}
+  400: {region: r, steps: [400]}
+  500: {region: r, steps: [500, 501, 502]}
+replaced_by:
+  100: [101]
+  101: [102]
+  200: [201]
+  201: [202, 203]
+  300: [301]
+  301: [302]
+  999: [302]
+  500: [501]
+)");
+  REQUIRE(atlas.has_value());
+  const auto linear = [&](std::uint32_t first_quest_id) {
+    const AtlasQuest* quest = atlas->Find(first_quest_id);
+    REQUIRE(quest != nullptr);
+    return quest->linear;
+  };
+  CHECK(linear(100));
+  CHECK_FALSE(linear(200));
+  CHECK_FALSE(linear(300));
+  CHECK_FALSE(linear(400));
+  CHECK_FALSE(linear(500));
+}
+
 TEST_CASE("un atlas d'une autre version se refuse", "[quest_atlas]") {
   CHECK_FALSE(QuestAtlas::Parse("version: 2\nquests: {}\n").has_value());
   CHECK_FALSE(QuestAtlas::Parse("[1, 2]").has_value());
@@ -202,6 +237,14 @@ TEST_CASE("l'atlas livré avec le client se relit en entier", "[quest_atlas]") {
   const std::vector<std::uint32_t> alonie_finished{1106, 1107};
   CHECK(atlas->Overtaken(alonie_finished) ==
         std::vector<std::uint32_t>{1100, 1101, 1102, 1103, 1104, 1105, 1108});
+  // LIGHT & DARKNESS se suit d'une étape à l'autre ; le parcours d'Alonie se
+  // dédouble.
+  const AtlasQuest* light_dark = atlas->Find(12280);
+  REQUIRE(light_dark != nullptr);
+  CHECK(light_dark->linear);
+  const AtlasQuest* alonie = atlas->FindByStep(1100);
+  REQUIRE(alonie != nullptr);
+  CHECK_FALSE(alonie->linear);
   // LES PAGES D'iRO WIKI LIVRÉES nomment des quêtes de cet atlas.
   const auto attached = atlas->AttachWiki(ShippedTable("quest_wiki.yml"));
   REQUIRE(attached.has_value());

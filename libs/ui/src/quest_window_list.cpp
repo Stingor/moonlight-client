@@ -6,7 +6,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
-#include <numbers>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -78,17 +77,7 @@ constexpr ImU32 kRowHoverVeil = IM_COL32(0x9C, 0xB8, 0xEA, 0x2C);
 constexpr ImU32 kControlHoverVeil = IM_COL32(0x9C, 0xB8, 0xEA, 0x70);
 constexpr float kControlRounding = 3.0F;
 
-// LE CADENAS DESSINÉ, quand l'installation n'en a pas l'art : un corps, et
-// une anse fermée (suspendue) ou levée (active).
-constexpr float kPadlockBodyLeft = 5.0F;
-constexpr float kPadlockBodyTop = 8.0F;
-constexpr float kPadlockBodyWidth = 10.0F;
-constexpr float kPadlockBodyHeight = 8.0F;
-constexpr float kPadlockShackleRadius = 3.5F;
-constexpr float kPadlockShackleThickness = 1.6F;
-constexpr float kPadlockOpenLift = 3.0F;
-constexpr float kPadlockRounding = 1.5F;
-constexpr int kPadlockSegments = 10;
+// L'encre du cadenas dessiné, levé (active) ou fermé (suspendue).
 constexpr ImU32 kPadlockOpenInk = IM_COL32(0x7A, 0x8C, 0xAE, 0xFF);
 constexpr ImU32 kPadlockClosedInk = IM_COL32(0xD9, 0x8A, 0x1E, 0xFF);
 
@@ -149,22 +138,6 @@ void Toggle(std::vector<std::string>& keys, std::string_view key) {
 
 // La largeur disponible, en pixels d'art.
 [[nodiscard]] float ArtWidth() { return ImGui::GetContentRegionAvail().x / Scale(); }
-
-void PaintPadlock(const Painter& paint, float x, float y, bool open) {
-  const ImU32 ink = PaperColor(open ? kPadlockOpenInk : kPadlockClosedInk);
-  const float scale = paint.scale();
-  ImDrawList* const into = paint.into();
-  into->AddRectFilled(
-      paint.At(x + kPadlockBodyLeft, y + kPadlockBodyTop),
-      paint.At(x + kPadlockBodyLeft + kPadlockBodyWidth, y + kPadlockBodyTop + kPadlockBodyHeight),
-      ink, kPadlockRounding * scale);
-  const float lift = open ? kPadlockOpenLift : 0.0F;
-  const ImVec2 middle =
-      paint.At(x + kPadlockBodyLeft + kPadlockBodyWidth * 0.5F, y + kPadlockBodyTop - lift);
-  into->PathArcTo(middle, kPadlockShackleRadius * scale, std::numbers::pi_v<float>,
-                  2.0F * std::numbers::pi_v<float>, kPadlockSegments);
-  into->PathStroke(ink, ImDrawFlags_None, kPadlockShackleThickness * scale);
-}
 
 // ── LA BARRE DE FILTRES ─────────────────────────────────────────────────────
 
@@ -351,7 +324,8 @@ void PaintLock(const Painter& paint, const QuestArt& art, const QuestRowView& ro
   if (image.usable()) {
     PaintFittedOnPaper(paint, image, left, kRowControlsTop, kLockWidth, kLockHeight);
   } else {
-    PaintPadlock(paint, left, kRowControlsTop, row.active);
+    quest_paint::PaintPadlock(paint, left, kRowControlsTop, row.active,
+                              PaperColor(row.active ? kPadlockOpenInk : kPadlockClosedInk));
   }
 }
 
@@ -369,17 +343,36 @@ void PaintRowContent(const Painter& paint, const QuestArt& art, const QuestRowVi
                TimeColor(row));
     title_right -= time_width + kRowColumnGap;
   }
+  if (row.step_rank != 0) {
+    const std::string rank = StepRankText(row);
+    const float rank_width = paint.TextWidth(rank, kRowTextSize);
+    const float drop =
+        std::trunc((paint.TextHeight(kRowTitleSize) - paint.TextHeight(kRowTextSize)) * 0.5F);
+    paint.Text(title_right - rank_width, kRowTitleTop + drop, rank, kRowTextSize, FaintInk());
+    title_right -= rank_width + kRowColumnGap;
+  }
   const char* const fresh = core::Tr("Nouveau");
   const float pill_room = row.fresh ? PillWidth(paint, fresh, kPillTextSize) + kRowColumnGap : 0.0F;
+  float title_left = kRowTextLeft;
+  // L'ÉTAPE DES RECOMMANDÉES précède le titre, estompée, sans lui prendre plus
+  // de la moitié de la place.
+  if (!row.chain_step_title.empty()) {
+    std::string prefix(row.chain_step_title);
+    prefix += kChainPathStep;
+    const std::string fitted = quest_paint::FitToWidth(
+        paint, prefix, kRowTitleSize, false, (title_right - title_left - pill_room) * 0.5F);
+    paint.Text(title_left, kRowTitleTop, fitted, kRowTitleSize, FaintInk());
+    title_left += paint.TextWidth(fitted, kRowTitleSize);
+  }
   const std::string title = quest_paint::FitToWidth(paint, row.title, kRowTitleSize, true,
-                                                    title_right - kRowTextLeft - pill_room);
-  paint.Text(kRowTextLeft, kRowTitleTop, title, kRowTitleSize, PaperInk(kRowTitleText), true);
+                                                    title_right - title_left - pill_room);
+  paint.Text(title_left, kRowTitleTop, title, kRowTitleSize, PaperInk(kRowTitleText), true);
   if (row.fresh) {
     const float pill_top =
         kRowTitleTop +
         std::trunc((paint.TextHeight(kRowTitleSize) - PillHeight(paint, kPillTextSize)) * 0.5F);
     static_cast<void>(
-        PaintPill(paint, kRowTextLeft + paint.TextWidth(title, kRowTitleSize, true) + kRowColumnGap,
+        PaintPill(paint, title_left + paint.TextWidth(title, kRowTitleSize, true) + kRowColumnGap,
                   pill_top, fresh, kPillTextSize, kFreshFill, kFreshText));
   }
   const float lower_room = track_left - kRowColumnGap - kRowTextLeft;

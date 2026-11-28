@@ -25747,3 +25747,12 @@ tr: %d event points
 
 fr: %d pts d'event
 tr: %d event pts
+
+fr: Étape %zu sur %zu
+tr: Step %zu of %zu
+
+fr: Voir dans les recommandées
+tr: Show in Recommended
+
+fr: L'étape du parcours recommandé qui porte cette quête.
+tr: The step of the recommended path that holds this quest.

@@ -25747,3 +25747,12 @@ tr: %d puntos de evento
 
 fr: %d pts d'event
 tr: %d pts de evento
+
+fr: Étape %zu sur %zu
+tr: Etapa %zu de %zu
+
+fr: Voir dans les recommandées
+tr: Ver en Recomendadas
+
+fr: L'étape du parcours recommandé qui porte cette quête.
+tr: La etapa del recorrido recomendado que contiene esta misión.

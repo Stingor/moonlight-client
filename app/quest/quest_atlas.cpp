@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <compare>
 #include <optional>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -20,6 +21,35 @@ constexpr std::size_t kHuntCount = 1;
 constexpr std::size_t kHuntName = 2;
 constexpr std::size_t kHuntFields = 3;
 constexpr std::string_view kWikiScheme = "https://";
+
+using QuestPair = std::pair<std::uint32_t, std::uint32_t>;
+
+// Vrai si `key` n'a qu'une paire dans `sorted`, et qu'elle le lie à `partner`.
+[[nodiscard]] bool OnlyPartnerIs(std::span<const QuestPair> sorted, std::uint32_t key,
+                                 std::uint32_t partner) {
+  const auto [first, last] = std::ranges::equal_range(sorted, key, {}, &QuestPair::first);
+  return last - first == 1 && first->second == partner;
+}
+
+// UNE ENTRÉE EST LINÉAIRE quand chaque étape n'est remplacée que par la
+// suivante, et que la suivante ne remplace qu'elle. `replacing` : (remplaçante,
+// remplacée), rangé.
+void MarkLinear(std::vector<AtlasQuest>& quests, std::span<const QuestPair> replacing) {
+  std::vector<QuestPair> replaced_by;
+  replaced_by.reserve(replacing.size());
+  for (const auto& [replacing_id, replaced_id] : replacing) {
+    replaced_by.emplace_back(replaced_id, replacing_id);
+  }
+  std::ranges::sort(replaced_by);
+  for (AtlasQuest& quest : quests) {
+    quest.linear = quest.steps.size() > 1;
+    for (std::size_t rank = 0; quest.linear && rank + 1 < quest.steps.size(); ++rank) {
+      const std::uint32_t here = quest.steps[rank];
+      const std::uint32_t next = quest.steps[rank + 1];
+      quest.linear = OnlyPartnerIs(replaced_by, here, next) && OnlyPartnerIs(replacing, next, here);
+    }
+  }
+}
 
 AtlasQuest ReadQuest(std::uint32_t first_quest_id, const YAML::Node& node) {
   if (!node.IsMap() || !node["steps"] || !node["steps"].IsSequence()) {
@@ -133,6 +163,7 @@ ro::core::Result<QuestAtlas> QuestAtlas::Parse(std::string_view yaml_text) {
     }
   }
   std::ranges::sort(atlas.replacing_);
+  MarkLinear(atlas.quests_, atlas.replacing_);
   return atlas;
 }
 

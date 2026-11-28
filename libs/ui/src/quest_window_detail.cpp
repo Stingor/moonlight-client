@@ -555,9 +555,20 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
     return;
   }
   const QuestRowView& row = *view.selected;
+  if (!row.chain_step_title.empty()) {
+    std::string path(row.chain_step_title);
+    path += kChainPathStep;
+    ColoredParagraph(FaintInk(), path);
+  }
   ImGui::PushFont(nullptr, kDetailTitleSize);
   BoldText(row.title, PaperInk(kDetailTitleText), ImGui::GetContentRegionAvail().x);
   ImGui::PopFont();
+  if (row.step_rank != 0) {
+    std::array<char, kLineBytes> rank{};
+    std::snprintf(rank.data(), rank.size(), core::Tr("Étape %zu sur %zu"), row.step_rank,
+                  row.step_count);
+    ColoredParagraph(FaintInk(), rank.data());
+  }
   ImGui::Dummy(ImVec2(0.0F, Px(kBlockGap)));
   ImGui::PushFont(nullptr, kDetailBodySize);
   ImGui::PushStyleColor(ImGuiCol_Text, BodyInk());
@@ -570,6 +581,13 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
   }
   DrawNpc(row.npc, view.staff_tools, skin, action);
   DrawWikiButton(row.wiki_address, row.wiki_whole_episode, skin, action);
+  if (row.chain_entry_id != 0) {
+    if (SkinSmallButton(core::Tr("Voir dans les recommandées"), skin)) {
+      action.open_chain_step = QuestChainStepAsk{.entry_id = row.chain_entry_id,
+                                                 .step_key = std::string(row.chain_step_key)};
+    }
+    SkinTooltip(core::Tr("L'étape du parcours recommandé qui porte cette quête."));
+  }
   if (row.unknown) {
     ColoredParagraph(FaintInk(), core::Tr("Cette quête n'est pas dans le catalogue."));
   }

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <string>
 #include <string_view>
 
@@ -100,6 +101,33 @@ inline void PaintBar(const Painter& paint, float x, float y, float width, float 
   }
   paint.Fill(x, y, width, height, colors.background);
   paint.Fill(x, y, std::floor(width * std::clamp(fraction, 0.0F, 1.0F)), height, colors.fill);
+}
+
+// LE CADENAS DESSINÉ, quand l'installation n'en a pas l'art : un corps, et
+// une anse fermée (suspendue) ou levée (active).
+inline constexpr float kPadlockBodyLeft = 5.0F;
+inline constexpr float kPadlockBodyTop = 8.0F;
+inline constexpr float kPadlockBodyWidth = 10.0F;
+inline constexpr float kPadlockBodyHeight = 8.0F;
+inline constexpr float kPadlockShackleRadius = 3.5F;
+inline constexpr float kPadlockShackleThickness = 1.6F;
+inline constexpr float kPadlockOpenLift = 3.0F;
+inline constexpr float kPadlockRounding = 1.5F;
+inline constexpr int kPadlockSegments = 10;
+
+inline void PaintPadlock(const Painter& paint, float x, float y, bool open, ImU32 ink) {
+  const float scale = paint.scale();
+  ImDrawList* const into = paint.into();
+  into->AddRectFilled(
+      paint.At(x + kPadlockBodyLeft, y + kPadlockBodyTop),
+      paint.At(x + kPadlockBodyLeft + kPadlockBodyWidth, y + kPadlockBodyTop + kPadlockBodyHeight),
+      ink, kPadlockRounding * scale);
+  const float lift = open ? kPadlockOpenLift : 0.0F;
+  const ImVec2 middle =
+      paint.At(x + kPadlockBodyLeft + kPadlockBodyWidth * 0.5F, y + kPadlockBodyTop - lift);
+  into->PathArcTo(middle, kPadlockShackleRadius * scale, std::numbers::pi_v<float>,
+                  2.0F * std::numbers::pi_v<float>, kPadlockSegments);
+  into->PathStroke(ink, ImDrawFlags_None, kPadlockShackleThickness * scale);
 }
 
 }  // namespace ro::ui::quest_paint

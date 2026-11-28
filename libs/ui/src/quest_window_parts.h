@@ -74,6 +74,13 @@ inline constexpr ImU32 kRuleColor = IM_COL32(0xD6, 0xDB, 0xE6, 0xFF);
 
 // Le filtre qui laisse tout passer, celui de l'état par défaut.
 inline constexpr std::string_view kAllCategory = "all";
+// Entre l'étape des recommandées et le titre de la quête qu'elle porte.
+inline constexpr std::string_view kChainPathStep = " › ";
+
+// « 18/22 » : le rang d'une quête dans sa suite. Voir `QuestRowView::step_rank`.
+[[nodiscard]] inline std::string StepRankText(const QuestRowView& row) {
+  return std::to_string(row.step_rank) + "/" + std::to_string(row.step_count);
+}
 // La colonne de la liste.
 inline constexpr float kListWidth = 360.0F;
 // Les tailles de texte : le titre d'une ligne, son résumé et ce qui l'entoure,

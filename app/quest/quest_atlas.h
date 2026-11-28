@@ -70,6 +70,9 @@ struct AtlasQuest {
   // Vrai quand l'adresse est celle de la page de son épisode, faute d'une page
   // à elle.
   bool wiki_whole_episode = false;
+  // SES ÉTAPES SE SUIVENT UNE À UNE : chacune est remplacée par la suivante, et
+  // par elle seule. Alors seulement le rang d'une étape dit où l'on en est.
+  bool linear = false;
 };
 
 class QuestAtlas {
