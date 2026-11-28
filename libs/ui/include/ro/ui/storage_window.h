@@ -154,8 +154,9 @@ struct StorageWindowView {
   // qui ne valent que pour l'image, comme celles des coffres.
   std::span<const StorageSubCategoryView> sub_categories;
   // L'ICÔNE DE L'ONGLET DES ŒUFS, posée par l'appelant. Vide, l'onglet écrit son
-  // libellé.
+  // libellé. La seconde est la même, éteinte, pour l'onglet au repos.
   SkinImage pet_egg_tab_icon;
+  SkinImage pet_egg_tab_icon_idle;
   // Le personnage pousse-t-il une charrette ? Sans elle, rien à proposer.
   bool cart_available = false;
   // ⚠ L'ÉTAT DES DEUX AUTRES, pour que chaque raccourci dise ce que le clic VA

@@ -45,11 +45,15 @@ std::optional<formats::Image> ReadImage(vfs::Vfs& vfs, const std::string& path, 
 }
 
 // Charge un bitmap du jeu dans une texture, ou laisse la case vide.
+// `greyed` : l'image éteinte en niveaux de gris, après sa teinte.
 void LoadInto(vfs::Vfs& vfs, const std::string& path, IconTexture& into, bool on_paper = false,
-              formats::IconTint tint = formats::IconTint::kNone) {
+              formats::IconTint tint = formats::IconTint::kNone, bool greyed = false) {
   auto image = ReadImage(vfs, path, on_paper, tint);
   if (!image) {
     return;
+  }
+  if (greyed) {
+    formats::ApplyIconGreyscale(*image);
   }
   // ⚠ AU PLUS PROCHE, comme le client : le bitmap fait vingt-quatre pixels dans
   // une case de trente-deux. Interpolée, l'icône se ramollit visiblement.
@@ -118,6 +122,7 @@ const std::vector<std::uint32_t>& ItemIcons::CollectionItems() {
 
 void ItemIcons::Clear() {
   loaded_.clear();
+  greyed_.clear();
   collections_.clear();
   illustrations_.clear();
   previews_.clear();
@@ -156,20 +161,27 @@ const IconTexture& ItemIcons::PreviewCollection(const std::string& resource) {
   return art;
 }
 
-const IconTexture& ItemIcons::Get(std::uint32_t item_id) {
-  const auto known = loaded_.find(item_id);
-  if (known != loaded_.end()) {
+const IconTexture& ItemIcons::Get(std::uint32_t item_id) { return Icon(item_id, /*greyed=*/false); }
+
+const IconTexture& ItemIcons::GetGreyed(std::uint32_t item_id) {
+  return Icon(item_id, /*greyed=*/true);
+}
+
+const IconTexture& ItemIcons::Icon(std::uint32_t item_id, bool greyed) {
+  auto& cache = greyed ? greyed_ : loaded_;
+  const auto known = cache.find(item_id);
+  if (known != cache.end()) {
     return known->second;
   }
   // ⚠ LA CASE SE POSE D'ABORD, ET VIDE. C'est elle qui retient l'absence : sans
   // cela, une icône manquante se redemanderait à chaque image.
-  IconTexture& icon = loaded_[item_id];
+  IconTexture& icon = cache[item_id];
   if (vfs_ == nullptr || items_ == nullptr) {
     return icon;
   }
   const vfs::ItemEntry* const entry = items_->Find(item_id);
   LoadInto(*vfs_, ItemIconPath(*items_, item_id), icon, /*on_paper=*/false,
-           entry != nullptr ? entry->tint : formats::IconTint::kNone);
+           entry != nullptr ? entry->tint : formats::IconTint::kNone, greyed);
   return icon;
 }
 

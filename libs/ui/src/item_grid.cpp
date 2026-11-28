@@ -45,6 +45,13 @@ constexpr ImU32 kFavoriteTabBodyColor = IM_COL32(0xD1, 0xDC, 0xE8, 255);
 // Ce qu'une icône posée sur un cadre d'onglet laisse de chaque bord.
 constexpr float kTabIconInsetPixels = 2.0F;
 
+// LE CADRE VIERGE DES COFFRES, en texels de son image : un filet d'un texel, et
+// un corps TRANSPARENT là où les autres onglets ont le leur peint en blanc. Au
+// repos, le cadre s'arrête deux texels avant son bord ouvert — le côté de la
+// table —, ouvert il va jusqu'au bord.
+constexpr float kBlankTabFrameTexels = 1.0F;
+constexpr float kBlankTabIdleShortfallTexels = 2.0F;
+
 // Ce qu'on affiche à la place d'une icône absente.
 constexpr const char* kMissingIcon = "?";
 
@@ -66,6 +73,22 @@ struct TabLook {
   }
   return look.lying ? TabLook{ItemTabPieceLying(tab, true), ItemTabPieceLying(tab, false)}
                     : TabLook{ItemTabPiece(tab, true), ItemTabPiece(tab, false)};
+}
+
+// LE CORPS DU CADRE VIERGE, peint sous lui comme celui des autres onglets l'est
+// dans leur image : sans lui, le fond sombre de la fenêtre passerait au travers.
+//
+// ⚠ UN RECTANGLE RENTRÉ D'UN TEXEL SUFFIT : ses coins tombent sur le filet
+// arrondi, que l'image peint par-dessus.
+void DrawBlankTabBody(ImDrawList* into, ImVec2 min, ImVec2 max, float texel, bool active,
+                      bool lying, ImU32 body) {
+  const float frame = kBlankTabFrameTexels * texel;
+  const float open_side =
+      active ? 0.0F : (kBlankTabIdleShortfallTexels + kBlankTabFrameTexels) * texel;
+  const ImVec2 from(min.x + frame, min.y + frame);
+  const ImVec2 to =
+      lying ? ImVec2(max.x - frame, max.y - open_side) : ImVec2(max.x - open_side, max.y - frame);
+  into->AddRectFilled(from, to, body);
 }
 
 // CE QU'UN ONGLET A PRIS, et ce qui s'est passé dessus.
@@ -115,12 +138,19 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   const bool hovered = ImGui::IsItemHovered();
   ImDrawList* const into = ImGui::GetWindowDrawList();
   if (tile) {
+    if (egg_icon) {
+      DrawBlankTabBody(into, drawn.min, drawn.max, size.x / static_cast<float>(image.width), active,
+                       look.lying,
+                       PaintedTint(MultiplyTint(kTabBodyColor, art.look().item_tab_tint)));
+    }
     into->AddImage(image.id, drawn.min, drawn.max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
                    PaintedTint(art.look().item_tab_tint));
     if (egg_icon) {
+      const SkinImage& icon =
+          active || !look.pet_egg_icon_idle.usable() ? look.pet_egg_icon : look.pet_egg_icon_idle;
       const ImVec2 middle((drawn.min.x + drawn.max.x) * 0.5F, (drawn.min.y + drawn.max.y) * 0.5F);
       const float half = std::min(size.x, size.y) * 0.5F - kTabIconInsetPixels;
-      into->AddImage(look.pet_egg_icon.id, ImVec2(middle.x - half, middle.y - half),
+      into->AddImage(icon.id, ImVec2(middle.x - half, middle.y - half),
                      ImVec2(middle.x + half, middle.y + half));
     }
   } else {

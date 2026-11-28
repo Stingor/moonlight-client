@@ -77,6 +77,9 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
 
   pet_egg_tab_icon_ =
       icons_ == nullptr ? ro::ui::SkinImage{} : SizedSkinImageOf(icons_->Get(kPetEggTabIconItemId));
+  pet_egg_tab_icon_idle_ = icons_ == nullptr
+                               ? ro::ui::SkinImage{}
+                               : SizedSkinImageOf(icons_->GetGreyed(kPetEggTabIconItemId));
 
   // ⚠ DES VUES SUR LE MONDE, refaites à chaque image : la liste du monde change
   // à chaque ouverture, et une vue gardée d'une image à l'autre pendrait.

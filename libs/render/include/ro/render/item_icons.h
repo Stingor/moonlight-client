@@ -59,6 +59,10 @@ class ItemIcons {
   // L'icône porte la teinte que la table donne à l'objet (`ItemEntry::tint`).
   [[nodiscard]] const IconTexture& Get(std::uint32_t item_id);
 
+  // LA MÊME ICÔNE, ÉTEINTE en niveaux de gris : celle qu'un onglet au repos
+  // pose sur son cadre, comme les onglets dont l'image porte déjà le dessin.
+  [[nodiscard]] const IconTexture& GetGreyed(std::uint32_t item_id);
+
   // L'ICÔNE D'UNE RESSOURCE (en CP949) SOUS UNE TEINTE, pour l'aperçu d'une
   // fiche qu'on édite : ni la ressource ni la teinte ne sont encore celles de
   // la table. Rend une icône inutilisable quand l'installation n'a pas ce
@@ -128,10 +132,13 @@ class ItemIcons {
   [[nodiscard]] std::uint64_t generation() const noexcept { return generation_; }
 
  private:
+  [[nodiscard]] const IconTexture& Icon(std::uint32_t item_id, bool greyed);
+
   vfs::Vfs* vfs_ = nullptr;
   const vfs::ItemTable* items_ = nullptr;
   const vfs::CardIllustrations* cards_ = nullptr;
   std::unordered_map<std::uint32_t, IconTexture> loaded_;
+  std::unordered_map<std::uint32_t, IconTexture> greyed_;
   std::unordered_map<std::uint32_t, IconTexture> collections_;
   std::unordered_map<std::uint32_t, IconTexture> illustrations_;
   std::map<std::pair<std::string, formats::IconTint>, IconTexture> previews_;

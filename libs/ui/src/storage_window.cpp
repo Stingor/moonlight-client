@@ -497,7 +497,8 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
   const TabStripLook tabs_look{.lying = !state.tabs_vertical,
                                .images = state.tab_images,
                                .favorite_tinted = false,
-                               .pet_egg_icon = view.pet_egg_tab_icon};
+                               .pet_egg_icon = view.pet_egg_tab_icon,
+                               .pet_egg_icon_idle = view.pet_egg_tab_icon_idle};
   const float tabs_thickness =
       state.type_tabs ? ItemTabsThickness(art, kStorageTabs, tabs_look) : 0.0F;
   // La bande des catégories est-elle RÉELLEMENT debout ? (Elle est désactivable ;

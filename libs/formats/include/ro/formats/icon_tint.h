@@ -75,6 +75,11 @@ inline constexpr std::array<IconTintShade, 8> kIconTintShades = {{
 // couleur, et c'est elle que le téléversement repeint.
 void ApplyIconTint(Image& image, IconTint tint);
 
+// ÉTEINT L'IMAGE : chaque pixel visible prend le gris de sa luminance, comme
+// les dessins d'un onglet d'objets au repos. Un pixel transparent ne change
+// pas, ni l'alpha d'aucun.
+void ApplyIconGreyscale(Image& image);
+
 // La luminance, sur 1, qui prend la couleur pleine de la teinte. Au-dessus de
 // la moitié : le dos de carte est clair, et une teinte posée au milieu
 // l'aurait délavé.

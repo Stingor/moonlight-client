@@ -75,8 +75,12 @@ class StorageView {
     return shelves_;
   }
   [[nodiscard]] ro::ui::StorageTally tally() const noexcept { return tally_; }
-  // L'icône de l'onglet des œufs, vide quand l'installation ne l'a pas.
+  // L'icône de l'onglet des œufs, vide quand l'installation ne l'a pas, et la
+  // même éteinte pour l'onglet au repos.
   [[nodiscard]] ro::ui::SkinImage pet_egg_tab_icon() const noexcept { return pet_egg_tab_icon_; }
+  [[nodiscard]] ro::ui::SkinImage pet_egg_tab_icon_idle() const noexcept {
+    return pet_egg_tab_icon_idle_;
+  }
   // LES SOUS-TYPES PRÉSENTS sous l'onglet courant, triés par clé. ⚠ REFAITS À
   // CHAQUE CHANGEMENT DE LANGUE : leurs libellés sont traduits, et un texte
   // traduit ne survit pas au catalogue qui l'a donné.
@@ -134,6 +138,7 @@ class StorageView {
   std::vector<ro::ui::InventoryCellView> cells_;
   ro::ui::StorageTally tally_;
   ro::ui::SkinImage pet_egg_tab_icon_;
+  ro::ui::SkinImage pet_egg_tab_icon_idle_;
   std::string name_;
 };
 

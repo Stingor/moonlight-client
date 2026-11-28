@@ -9,6 +9,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+using ro::formats::ApplyIconGreyscale;
 using ro::formats::ApplyIconTint;
 using ro::formats::IconTint;
 using ro::formats::IconTintFromWord;
@@ -71,4 +72,23 @@ TEST_CASE("Teinte d'icône : sans teinte, rien ne change", "[formats][teinte]") 
   const Image before = image;
   ApplyIconTint(image, IconTint::kNone);
   CHECK(image.pixels == before.pixels);
+}
+
+TEST_CASE("Icône éteinte : chaque pixel visible prend le gris de sa luminance",
+          "[formats][teinte]") {
+  Image image;
+  image.width = 2;
+  image.height = 1;
+  image.pixels = {200, 100, 50, 255, 255, 0, 255, 0};
+  ApplyIconGreyscale(image);
+  // 0,299 × 200 + 0,587 × 100 + 0,114 × 50 = 124,2.
+  CHECK(image.pixels[0] == 124);
+  CHECK(image.pixels[1] == 124);
+  CHECK(image.pixels[2] == 124);
+  CHECK(image.pixels[3] == 255);
+  // Le pixel effacé garde son magenta et son alpha nul.
+  CHECK(image.pixels[4] == 255);
+  CHECK(image.pixels[5] == 0);
+  CHECK(image.pixels[6] == 255);
+  CHECK(image.pixels[7] == 0);
 }

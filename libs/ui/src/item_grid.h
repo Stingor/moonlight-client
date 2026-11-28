@@ -227,7 +227,12 @@ struct TabStripLook {
   // L'ICÔNE POSÉE SUR L'ONGLET DES ŒUFS, que l'installation ne dessine pas : il
   // n'a que le cadre vierge des coffres. Sans elle, l'onglet retombe sur son
   // libellé — un cadre vide ne dirait pas ce qu'il range.
+  //
+  // ⚠ DEUX ICÔNES, COMME LES AUTRES ONGLETS ONT DEUX IMAGES : en couleurs pour
+  // l'onglet ouvert, en gris au repos. Sans la grise, l'onglet au repos garde
+  // la couleur plutôt que de retomber sur son libellé.
   SkinImage pet_egg_icon;
+  SkinImage pet_egg_icon_idle;
 };
 
 // L'ÉPAISSEUR DE LA BANDE : sa largeur si elle est debout, sa hauteur si elle

@@ -27,6 +27,13 @@ constexpr std::size_t kAlphaRank = 3;
   return static_cast<std::uint8_t>(std::lround(std::clamp(value, 0.0F, kChannelMost)));
 }
 
+// La luminance d'un pixel RGBA, sur 1.
+[[nodiscard]] float LumaOf(const std::uint8_t* pixel) {
+  return (kRedWeight * static_cast<float>(pixel[0]) + kGreenWeight * static_cast<float>(pixel[1]) +
+          kBlueWeight * static_cast<float>(pixel[2])) /
+         kChannelMost;
+}
+
 }  // namespace
 
 std::optional<IconTint> IconTintFromWord(std::string_view word) noexcept {
@@ -65,13 +72,23 @@ void ApplyIconTint(Image& image, IconTint tint) {
     if (pixel[kAlphaRank] == 0) {
       continue;
     }
-    const float luma =
-        (kRedWeight * static_cast<float>(pixel[0]) + kGreenWeight * static_cast<float>(pixel[1]) +
-         kBlueWeight * static_cast<float>(pixel[2])) /
-        kChannelMost;
+    const float luma = LumaOf(pixel);
     pixel[0] = Ramp(shade->red, luma);
     pixel[1] = Ramp(shade->green, luma);
     pixel[2] = Ramp(shade->blue, luma);
+  }
+}
+
+void ApplyIconGreyscale(Image& image) {
+  for (std::size_t at = 0; at + kRgbaBytes <= image.pixels.size(); at += kRgbaBytes) {
+    std::uint8_t* const pixel = &image.pixels[at];
+    if (pixel[kAlphaRank] == 0) {
+      continue;
+    }
+    const auto grey = static_cast<std::uint8_t>(std::lround(LumaOf(pixel) * kChannelMost));
+    pixel[0] = grey;
+    pixel[1] = grey;
+    pixel[2] = grey;
   }
 }
 
