@@ -268,3 +268,15 @@ TEST_CASE("Quêtes : la bulle de suivi compte les tués, puis dit « terminé »
   ranged.level_max = 20;
   CHECK(moonclient::HuntBalloonLine(ranged) == "Poring Lv.10~Lv.20 [ 1 / 5 ]");
 }
+
+TEST_CASE("Quêtes : la recherche de l'atlas lit chaque étape d'une chaîne", "[app][quetes]") {
+  const QuestCatalog catalog = Catalog();
+  const moonclient::AtlasQuest chain{.first_quest_id = 10, .steps = {10, 30, 20}};
+  // « apple » n'est que dans la dernière étape, qui n'a pas de ligne à elle.
+  CHECK(moonclient::AtlasMatches(chain, &catalog, "Prontera", "apple"));
+  CHECK(moonclient::AtlasMatches(chain, &catalog, "Prontera", "middle"));
+  CHECK(moonclient::AtlasMatches(chain, &catalog, "Prontera", "prontera"));
+  CHECK_FALSE(moonclient::AtlasMatches(chain, &catalog, "Prontera", "tomorrow"));
+  // Sans catalogue, le texte des étapes ne se lit pas.
+  CHECK_FALSE(moonclient::AtlasMatches(chain, nullptr, "Prontera", "apple"));
+}

@@ -18,24 +18,6 @@ namespace {
   return std::ranges::binary_search(sorted, quest_id);
 }
 
-// LA RECHERCHE DE L'ATLAS lit, en plus du texte de la première étape, le PNJ,
-// sa carte, la région et les monstres à chasser.
-[[nodiscard]] bool AtlasMatches(const AtlasQuest& entry, const QuestInfo* info,
-                                std::string_view region_label, std::string_view needle) {
-  if (needle.empty() ||
-      QuestMatches(ro::sim::QuestRecord{.quest_id = entry.first_quest_id}, info, needle) ||
-      QuestTextContains(region_label, needle)) {
-    return true;
-  }
-  if (entry.giver.has_value() && (QuestTextContains(entry.giver->name, needle) ||
-                                  QuestTextContains(entry.giver->map_name, needle))) {
-    return true;
-  }
-  return std::ranges::any_of(entry.hunts, [needle](const AtlasHunt& hunt) {
-    return QuestTextContains(hunt.mob_name, needle);
-  });
-}
-
 [[nodiscard]] bool Passes(ro::ui::QuestAtlasFilter filter, ro::ui::QuestAtlasLook look) {
   switch (filter) {
     case ro::ui::QuestAtlasFilter::kAll:
@@ -197,7 +179,7 @@ void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
       const AtlasQuest& entry = atlas_->quests()[quest_rank];
       const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(entry.first_quest_id) : nullptr;
       if (!QuestInCategory(info, catalog_, state.category) ||
-          !AtlasMatches(entry, info, label_of(region), search)) {
+          !AtlasMatches(entry, catalog_, label_of(region), search)) {
         continue;
       }
       ro::ui::QuestAtlasRowView row;

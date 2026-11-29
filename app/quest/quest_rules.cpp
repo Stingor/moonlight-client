@@ -388,6 +388,25 @@ bool QuestMatches(const QuestRecord& quest, const QuestInfo* info, std::string_v
   });
 }
 
+bool AtlasMatches(const AtlasQuest& entry, const QuestCatalog* catalog,
+                  std::string_view region_label, std::string_view needle) {
+  if (needle.empty() || QuestTextContains(region_label, needle)) {
+    return true;
+  }
+  if (catalog != nullptr && std::ranges::any_of(entry.steps, [&](std::uint32_t step) {
+        return QuestMatches(QuestRecord{.quest_id = step}, catalog->Find(step), needle);
+      })) {
+    return true;
+  }
+  if (entry.giver.has_value() && (QuestTextContains(entry.giver->name, needle) ||
+                                  QuestTextContains(entry.giver->map_name, needle))) {
+    return true;
+  }
+  return std::ranges::any_of(entry.hunts, [needle](const AtlasHunt& hunt) {
+    return QuestTextContains(hunt.mob_name, needle);
+  });
+}
+
 std::string_view QuestGroupKey(const QuestInfo* info, const QuestCatalog* catalog) {
   if (info == nullptr || catalog == nullptr) {
     return kQuestOtherCategory;

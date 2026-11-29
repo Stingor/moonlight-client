@@ -14,6 +14,7 @@
 #include "ro/sim/quest_log.h"
 #include "ro/ui/quest_window.h"
 
+#include "quest/quest_atlas.h"
 #include "quest/quest_catalog.h"
 
 namespace moonclient {
@@ -96,6 +97,12 @@ inline constexpr std::int64_t kQuestUrgentSeconds = 3600;
 // trouve tout.
 [[nodiscard]] bool QuestMatches(const ro::sim::QuestRecord& quest, const QuestInfo* info,
                                 std::string_view needle);
+
+// LA RECHERCHE DE L'ATLAS lit le texte de CHAQUE étape d'une entrée — une étape
+// du milieu d'une chaîne n'a pas de ligne à elle —, puis le PNJ, sa carte, la
+// région et les monstres à chasser. Une recherche vide trouve tout.
+[[nodiscard]] bool AtlasMatches(const AtlasQuest& entry, const QuestCatalog* catalog,
+                                std::string_view region_label, std::string_view needle);
 
 // LE FILTRE DE CATÉGORIE : « all » prend tout ; une quête que le catalogue ne
 // connaît pas relève de « etc ».
