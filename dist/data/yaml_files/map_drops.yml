@@ -73,7 +73,7 @@ Body:
       - {Item: Ep18_Amethyst_Fragment, Rate: 20000}
       - {Item: Pontifex_Courage, Rate: 10000}
       - {Item: Pontifex_Wisdom, Rate: 10000}
-      - {Item: Vila_Basement_Key, Rate: 1000}
+      - {Item: Vila_Basement_Key, Rate: 10000}
   - Map: "1@advs"
     Monster: EP18_MD_HEARTHUNTER_L
     Drops:
@@ -154,7 +154,7 @@ Body:
       - {Item: Ep18_Amethyst_Fragment, Rate: 20000}
       - {Item: Pontifex_Courage, Rate: 10000}
       - {Item: Pontifex_Wisdom, Rate: 10000}
-      - {Item: Vila_Basement_Key, Rate: 1000}
+      - {Item: Vila_Basement_Key, Rate: 10000}
   - Map: "1@slug"
     Monster: MD_EP20_FALLENANGEL
     Drops:
