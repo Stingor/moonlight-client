@@ -11741,7 +11741,12 @@ quests:
   7427:
     title: At times like this, face it straight on!
     summary: Talk with Kardui
-    description: The truth behind Lapine's anxiety and fear toward Kardui could no longer be elucidated. Shouldn't this at least be communicated to the individual of interest? It might be possible to hear about the reason behind it all..
+    description: The truth behind Lapine's anxiety and fear toward <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI> could no longer be elucidated. Shouldn't this at least be communicated to the individual of interest? It might be possible to hear about the reason behind it all..
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7428:
     title: Yai of the wild
     summary: 10 Horns of Hillslion, 10 Mystic Horns, 10 Horse Hooves
@@ -11773,14 +11778,24 @@ quests:
     title: Kardui's big brother
     summary: Deliver the letter
     description: Kardui sends a letter to his big brother. Kardui's brother lives on the top flower of Biforst Tower. Let's deliver it to him.
+    npc:
+      sprite: 4_m_fariy_hisie
+      map: ecl_tdun04
+      x: 32
+      y: 35
   7435:
     title: Time for reading the letter
     summary: Wait until he is done reading the letter
     description: Hisie asked for some time to read the letter. It only takes a couple of minutes, so let's wait a bit.
     cooldown: true
+    npc:
+      sprite: 4_m_fariy_hisie
+      map: ecl_tdun04
+      x: 32
+      y: 35
   7436:
     title: Avant the Scholar of Magics
-    description: In Kardui's letter, there was not only an introduction but also a request to look for his father, Avant the Scholar of Magics. Help Hisie to find out more about the scholar from within Eclage.
+    description: In <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI>'s letter, there was not only an introduction but also a request to look for his father, Avant the Scholar of Magics. Help Hisie to find out more about the scholar from within Eclage.
   7437:
     title: Shnayim's favor
     summary: 10 Dust Balls, 10 Leaf Bookmarks
