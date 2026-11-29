@@ -25915,3 +25915,15 @@ tr: Reclamar
 
 fr: à récupérer
 tr: por recoger
+
+fr: Étapes
+tr: Etapas
+
+fr: faite
+tr: hecha
+
+fr: en cours
+tr: en curso
+
+fr: Donnée par :
+tr: Dada por:

@@ -47,6 +47,12 @@ struct AtlasGiver {
   int cell_y = 0;
 };
 
+// LE PNJ QUI POSE UNE ÉTAPE SUIVANTE, d'après les scripts du serveur.
+struct AtlasStepGiver {
+  std::uint32_t quest_id = 0;
+  AtlasGiver giver;
+};
+
 // UNE CHASSE D'UNE ÉTAPE : le monstre, combien en abattre, et son nom.
 struct AtlasHunt {
   std::uint32_t quest_id = 0;
@@ -62,6 +68,8 @@ struct AtlasQuest {
   std::optional<AtlasGiver> giver;
   // Toutes ses étapes, dans l'ordre ; la première en tête.
   std::vector<std::uint32_t> steps;
+  // Le PNJ qui pose chacune des étapes suivantes, quand un PNJ placé la donne.
+  std::vector<AtlasStepGiver> step_givers;
   // Les chasses de toutes ses étapes, étape par étape.
   std::vector<AtlasHunt> hunts;
   // L'adresse entière de sa page sur iRO Wiki ; vide : le wiki n'en a pas de
@@ -73,6 +81,10 @@ struct AtlasQuest {
   // SES ÉTAPES SE SUIVENT UNE À UNE : chacune est remplacée par la suivante, et
   // par elle seule. Alors seulement le rang d'une étape dit où l'on en est.
   bool linear = false;
+
+  // LE PNJ QUI POSE CETTE ÉTAPE : `giver` pour la première, celui de
+  // `step_givers` pour une suivante ; nullptr quand on ne le sait pas.
+  [[nodiscard]] const AtlasGiver* GiverOfStep(std::uint32_t quest_id) const;
 };
 
 class QuestAtlas {

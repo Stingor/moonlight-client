@@ -27,6 +27,8 @@ quests:
     region: "payon"
     giver: {name: "Rayan Moore", map: "pay_in01", x: 68, y: 185}
     steps: [7012, 7013, 7015]
+    givers:
+      7015: {name: "Clerk", map: "payon", x: 10, y: 20}
     hunts:
       7013: [[1002, 20, "Poring"], [1031, 5, "Poporing"]]
   7100:
@@ -55,6 +57,13 @@ TEST_CASE("une quête de l'atlas se lit avec son PNJ, ses étapes et ses chasses
   CHECK(quest->giver->cell_x == 68);
   CHECK(quest->giver->cell_y == 185);
   CHECK(quest->steps.size() == 3);
+  // LE PNJ DE CHAQUE ÉTAPE : celui de la quête pour la première, le sien pour
+  // une suivante, aucun pour une étape qu'aucun PNJ placé ne pose.
+  CHECK(quest->GiverOfStep(7012) == &*quest->giver);
+  REQUIRE(quest->GiverOfStep(7015) != nullptr);
+  CHECK(quest->GiverOfStep(7015)->name == "Clerk");
+  CHECK(quest->GiverOfStep(7015)->cell_y == 20);
+  CHECK(quest->GiverOfStep(7013) == nullptr);
   REQUIRE(quest->hunts.size() == 2);
   CHECK(quest->hunts[0].quest_id == 7013);
   CHECK(quest->hunts[0].mob_id == 1002);

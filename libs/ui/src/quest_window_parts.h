@@ -183,8 +183,8 @@ void PaintRowBack(const Painter& paint, const QuestArt& art, float width, float 
 void DrawAtlasFilterRow(QuestWindowState& state, const SkinArt& skin);
 void DrawAtlasRows(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
                    QuestWindowAction& action);
-void DrawAtlasDetail(const QuestAtlasRowView& row, bool staff_tools, const SkinArt& skin,
-                     QuestWindowAction& action, PaneRequests& requests);
+void DrawAtlasDetail(QuestWindowState& state, const QuestAtlasRowView& row, bool staff_tools,
+                     const SkinArt& skin, QuestWindowAction& action, PaneRequests& requests);
 // LE BOUTON DE LA PAGE D'iRO WIKI, au détail de l'atlas comme du journal ;
 // rien sans adresse.
 void DrawWikiButton(std::string_view address, bool whole_episode, const SkinArt& skin,
@@ -214,8 +214,11 @@ void ColoredParagraph(ImU32 color, std::string_view text);
 // LE FILET qui ouvre une section, puis son titre.
 void SectionHeading(const char* title);
 // Le PNJ ou le lieu, « Y aller », et pour le staff « S'y téléporter ».
+// `lead` remplace l'intitulé « PNJ : » ou « Lieu : » ; nul : celui-là.
 void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
-             QuestWindowAction& action);
+             QuestWindowAction& action, const char* lead = nullptr);
+// LES RÉCOMPENSES d'une quête : expérience, puis les items et leurs gestes.
+void DrawRewards(const QuestRowView& row, QuestWindowAction& action, PaneRequests& requests);
 // DES LIGNES BALISÉES, aux liens actifs : un lieu guide, une adresse remonte, un
 // objet ou un monstre a les gestes de tout lien de son genre — ils s'écrivent
 // dans `action.item`. Le clic droit d'un objet, d'un monstre ou d'un lieu arme

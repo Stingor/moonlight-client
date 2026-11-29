@@ -273,6 +273,104 @@ void DrawMarkButton(const QuestAtlasRowView& row, const SkinArt& skin, QuestWind
   return FaintInk();
 }
 
+[[nodiscard]] bool SamePlace(const std::optional<QuestNpcView>& left,
+                             const std::optional<QuestNpcView>& right) {
+  return left.has_value() && right.has_value() && left->map_name == right->map_name &&
+         left->cell_x == right->cell_x && left->cell_y == right->cell_y;
+}
+
+// LES ÉTAPES DE LA QUÊTE, une par bouton radio : le choix montre la sienne
+// dessous. L'état de chacune suit son titre.
+void DrawAtlasSteps(QuestWindowState& state, const QuestAtlasRowView& row, const SkinArt& skin) {
+  SectionHeading(core::Tr("Étapes"));
+  std::array<char, kLineBytes> line{};
+  for (std::size_t rank = 0; rank < row.step_list.size(); ++rank) {
+    const QuestAtlasStepView& step = row.step_list[rank];
+    ImGui::PushID(static_cast<int>(step.quest_id));
+    std::snprintf(line.data(), line.size(), "%zu. %s", rank + 1, Owned(step.title).c_str());
+    if (SkinRadio(line.data(), step.quest_id == row.shown_step, skin)) {
+      state.selected_atlas_step = step.quest_id;
+    }
+    if (step.look != QuestAtlasLook::kToDo) {
+      ImGui::SameLine();
+      ColoredParagraph(StandingInk(step.look), step.look == QuestAtlasLook::kDone
+                                                   ? core::Tr("faite")
+                                                   : core::Tr("en cours"));
+    }
+    ImGui::PopID();
+  }
+}
+
+// L'ÉTAPE MONTRÉE : tout ce que l'on en sait, chaque lieu, monstre et item
+// cliquable. Une quête d'une seule étape n'en répète ni le titre ni le PNJ.
+void DrawAtlasStep(const QuestAtlasRowView& row, bool staff_tools, const SkinArt& skin,
+                   QuestWindowAction& action, PaneRequests& requests) {
+  if (row.step == nullptr) {
+    return;
+  }
+  const QuestRowView& step = *row.step;
+  const bool several = row.step_list.size() > 1;
+  ImGui::PushID("##etape");
+  if (several) {
+    const auto shown =
+        std::ranges::find(row.step_list, row.shown_step, &QuestAtlasStepView::quest_id);
+    std::array<char, kLineBytes> line{};
+    std::snprintf(line.data(), line.size(), core::Tr("Étape %zu sur %zu"),
+                  static_cast<std::size_t>(shown - row.step_list.begin()) + 1,
+                  row.step_list.size());
+    SectionHeading(line.data());
+    BoldText(step.title, PaperInk(kDetailTitleText), ImGui::GetContentRegionAvail().x);
+  }
+  if (!step.summary.empty()) {
+    ColoredParagraph(FaintInk(), step.summary);
+  }
+  if (row.shown_step != row.entry_id) {
+    ImGui::PushID("##poseur");
+    DrawNpc(row.step_giver, staff_tools, skin, action, core::Tr("Donnée par :"));
+    ImGui::PopID();
+  }
+  // LE PNJ DU CATALOGUE ne se répète pas quand il est celui qui la pose.
+  const std::optional<QuestNpcView>& giver =
+      row.shown_step != row.entry_id ? row.step_giver : row.npc;
+  if (!SamePlace(step.npc, giver)) {
+    DrawNpc(step.npc, staff_tools, skin, action);
+  }
+  DrawNpc(step.place, staff_tools, skin, action);
+  if (row.journal_quest_id == row.shown_step && several) {
+    if (SkinSmallButton(core::Tr("Voir au journal"), skin)) {
+      action.open_quest = row.shown_step;
+    }
+    SkinTooltip(core::Tr("L'étape en cours, dans l'onglet de vos quêtes"));
+  }
+  if (step.chain_entry_id != 0) {
+    if (SkinSmallButton(core::Tr("Voir dans les recommandées"), skin)) {
+      action.open_chain_step = QuestChainStepAsk{.entry_id = step.chain_entry_id,
+                                                 .step_key = std::string(step.chain_step_key)};
+    }
+    SkinTooltip(core::Tr("L'étape du parcours recommandé qui porte cette quête."));
+  }
+  if (staff_tools) {
+    if (SkinSmallButton(core::Tr("Modifier"), skin)) {
+      action.edit_quest = step.quest_id;
+    }
+    SkinTooltip(
+        core::Tr("Retoucher le titre, le résumé et la description de cette quête, "
+                 "balises comprises."));
+  }
+  if (!row.hunts.empty()) {
+    SectionHeading(core::Tr("À chasser"));
+    for (std::size_t rank = 0; rank < row.hunts.size(); ++rank) {
+      DrawAtlasHunt(row.hunts[rank], rank, action, requests);
+    }
+  }
+  DrawRewards(step, action, requests);
+  if (!step.description.empty()) {
+    SectionHeading(core::Tr("Description"));
+    DrawMarkedLines("##atlas_description", step.description, action, requests);
+  }
+  ImGui::PopID();
+}
+
 }  // namespace
 
 void DrawWikiButton(std::string_view address, bool whole_episode, const SkinArt& skin,
@@ -333,8 +431,8 @@ void DrawAtlasRows(QuestWindowState& state, const QuestWindowView& view, const Q
   }
 }
 
-void DrawAtlasDetail(const QuestAtlasRowView& row, bool staff_tools, const SkinArt& skin,
-                     QuestWindowAction& action, PaneRequests& requests) {
+void DrawAtlasDetail(QuestWindowState& state, const QuestAtlasRowView& row, bool staff_tools,
+                     const SkinArt& skin, QuestWindowAction& action, PaneRequests& requests) {
   ImGui::PushFont(nullptr, kDetailTitleSize);
   BoldText(row.title, PaperInk(kDetailTitleText), ImGui::GetContentRegionAvail().x);
   ImGui::PopFont();
@@ -363,16 +461,10 @@ void DrawAtlasDetail(const QuestAtlasRowView& row, bool staff_tools, const SkinA
   DrawWikiButton(row.wiki_address, row.wiki_whole_episode, skin, action);
   ImGui::Dummy(ImVec2(0.0F, Px(kBlockGap)));
   DrawNpc(row.npc, staff_tools, skin, action);
-  if (!row.hunts.empty()) {
-    SectionHeading(core::Tr("À chasser"));
-    for (std::size_t rank = 0; rank < row.hunts.size(); ++rank) {
-      DrawAtlasHunt(row.hunts[rank], rank, action, requests);
-    }
+  if (row.step_list.size() > 1) {
+    DrawAtlasSteps(state, row, skin);
   }
-  if (!row.description.empty()) {
-    SectionHeading(core::Tr("Description"));
-    DrawMarkedLines("##atlas_description", row.description, action, requests);
-  }
+  DrawAtlasStep(row, staff_tools, skin, action, requests);
   ImGui::PopStyleColor();
   ImGui::PopFont();
 }

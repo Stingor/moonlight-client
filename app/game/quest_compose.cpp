@@ -100,16 +100,15 @@ void QuestStage::LoadArt() {
 
 // ── LA FENÊTRE ─────────────────────────────────────────────────────────────
 
-void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistoryEntry* left,
-                            std::int64_t now_unix_s, ro::ui::QuestRowView& into) {
-  const std::uint32_t quest_id = quest != nullptr ? quest->quest_id : left->quest_id;
+void QuestStage::ComposeQuestFacts(std::uint32_t quest_id, std::string_view fallback_title,
+                                   ro::ui::QuestRowView& into) {
   const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(quest_id) : nullptr;
   into = ro::ui::QuestRowView{};
   into.quest_id = quest_id;
   if (info != nullptr && !info->title.empty()) {
     into.title = info->title;
-  } else if (left != nullptr && !left->title.empty()) {
-    into.title = left->title;
+  } else if (!fallback_title.empty()) {
+    into.title = fallback_title;
   } else {
     into.title = texts_.emplace_back(TitleOf(quest_id));
   }
@@ -195,6 +194,14 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
     }
     into.reward_items = rewards;
   }
+}
+
+void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistoryEntry* left,
+                            std::int64_t now_unix_s, ro::ui::QuestRowView& into) {
+  const std::uint32_t quest_id = quest != nullptr ? quest->quest_id : left->quest_id;
+  ComposeQuestFacts(quest_id, left != nullptr ? std::string_view(left->title) : std::string_view(),
+                    into);
+  const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(quest_id) : nullptr;
   if (quest == nullptr) {
     // UNE QUÊTE SORTIE DU JOURNAL n'a plus d'état de jeu : titre et texte seuls.
     return;
@@ -398,6 +405,7 @@ void QuestStage::ComposeWindow(const QuestWindows& windows, std::int64_t now_uni
   history_.clear();
   categories_.clear();
   atlas_hunt_lists_.clear();
+  atlas_step_lists_.clear();
   atlas_rows_.clear();
   atlas_groups_.clear();
   view_ = ro::ui::QuestWindowView{};

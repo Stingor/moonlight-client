@@ -13,7 +13,8 @@
 #  regions : clé (la ville, « instances », ou la carte elle-même) -> le nom
 #            affiché ; vide pour « instances », que le client traduit ;
 #  quests  : la première étape -> region, giver (name, map, x, y : le PNJ qui
-#            la donne), steps (toutes ses étapes, dans l'ordre), hunts (étape ->
+#            la donne), steps (toutes ses étapes, dans l'ordre), givers (étape
+#            suivante -> le PNJ qui la pose, mêmes champs), hunts (étape ->
 #            [[monstre, nombre, nom], …]) ;
 #  replaced_by : quête -> les quêtes qu'un `changequest` pose à sa place. Le
 #            serveur efface la quête remplacée : elle n'est jamais achevée, et
@@ -106,6 +107,14 @@ quests:
     region: "alberta"
     giver: {name: "Alonie", map: "alberta", x: 120, y: 206}
     steps: [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108]
+    givers:
+      1101: {name: "Alonie", map: "alberta", x: 120, y: 206}
+      1102: {name: "Alonie", map: "alberta", x: 120, y: 206}
+      1103: {name: "Alonie", map: "alberta", x: 120, y: 206}
+      1105: {name: "Alonie", map: "alberta", x: 120, y: 206}
+      1106: {name: "Alonie", map: "alberta", x: 120, y: 206}
+      1107: {name: "Alonie", map: "alberta", x: 120, y: 206}
+      1108: {name: "Alonie", map: "alberta", x: 120, y: 206}
     hunts:
       1100: [[1178, 20, "Zerom"]]
       1101: [[1164, 20, "Requiem"]]
@@ -120,6 +129,15 @@ quests:
     region: "mora"
     giver: {name: "Euridi", map: "mora", x: 117, y: 66}
     steps: [1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117]
+    givers:
+      1110: {name: "Pitt", map: "mora", x: 65, y: 145}
+      1111: {name: "Euridi", map: "mora", x: 117, y: 66}
+      1112: {name: "Pitt", map: "mora", x: 65, y: 145}
+      1113: {name: "Euridi", map: "mora", x: 117, y: 66}
+      1114: {name: "Pitt", map: "mora", x: 65, y: 145}
+      1115: {name: "Euridi's Friend", map: "mora", x: 115, y: 68}
+      1116: {name: "Lope", map: "bif_fild01", x: 132, y: 338}
+      1117: {name: "Euridi", map: "mora", x: 117, y: 66}
   1118:
     region: "mora"
     giver: {name: "Knights Head", map: "mora", x: 114, y: 163}
@@ -132,18 +150,49 @@ quests:
     region: "malangdo"
     giver: {name: "Gobonge", map: "malangdo", x: 175, y: 206}
     steps: [1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154, 1155]
+    givers:
+      1149: {name: "Awfully Suspious Dealer", map: "malangdo", x: 171, y: 163}
+      1151: {name: "Awfully Suspious Dealer", map: "malangdo", x: 171, y: 163}
+      1152: {name: "Gobonge", map: "malangdo", x: 175, y: 206}
+      1153: {name: "Gobonge", map: "malangdo", x: 175, y: 206}
+      1154: {name: "Patrol Leader", map: "malangdo", x: 125, y: 147}
+      1155: {name: "Patrol Leader", map: "malangdo", x: 125, y: 147}
   1174:
     region: "malaya"
     giver: {name: "Old Legend Teller", map: "malaya", x: 285, y: 332}
     steps: [1174, 1175, 1176, 1177, 1178, 1179]
+    givers:
+      1175: {name: "Old Man's Granddaughter", map: "malaya", x: 304, y: 100}
+      1176: {name: "Old Legend Teller", map: "malaya", x: 285, y: 332}
+      1177: {name: "Malaya Immigrant", map: "ma_fild02", x: 40, y: 240}
+      1178: {name: "Malaya Immigrant", map: "ma_fild01", x: 165, y: 237}
+      1179: {name: "Bakonawa Intro Helper", map: "sec_in02", x: 10, y: 16}
   1180:
     region: "malaya"
     giver: {name: "Village Chief", map: "malaya", x: 283, y: 265}
     steps: [1180, 1181, 1182, 1183, 1184, 1185, 1186, 1187, 1188, 1189, 1190, 1191, 1192, 1193]
+    givers:
+      1181: {name: "Missing Person's Father", map: "malaya", x: 269, y: 267}
+      1182: {name: "Missing Person's Friend", map: "malaya", x: 265, y: 274}
+      1183: {name: "Missing Person's Son", map: "malaya", x: 270, y: 278}
+      1184: {name: "Missing Person's Mother", map: "malaya", x: 265, y: 284}
+      1185: {name: "Village Chief", map: "malaya", x: 283, y: 265}
+      1186: {name: "Young Fortune Teller", map: "malaya", x: 289, y: 364}
+      1187: {name: "Young Fortune Teller", map: "malaya", x: 289, y: 364}
+      1188: {name: "Village Chief", map: "malaya", x: 283, y: 265}
   1214:
     region: "eclage"
     giver: {name: "Professor Worm", map: "ecl_tdun04", x: 26, y: 39}
     steps: [1214, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1223, 1224, 1225, 1226, 1227, 1228]
+    givers:
+      1216: {name: "Professor Worm", map: "ecl_tdun04", x: 26, y: 39}
+      1217: {name: "Professor Worm", map: "ecl_tdun04", x: 26, y: 39}
+      1223: {name: "Professor Worm", map: "ecl_tdun04", x: 26, y: 39}
+      1224: {name: "Diary Frog No.3", map: "ecl_tdun03", x: 21, y: 69}
+      1225: {name: "Diary Frog No. 6", map: "ecl_tdun01", x: 23, y: 79}
+      1226: {name: "Diary Frog No. 6", map: "ecl_tdun01", x: 23, y: 79}
+      1227: {name: "Diary Frog No. 30", map: "ecl_fild01", x: 173, y: 95}
+      1228: {name: "Diary Frog No. 30", map: "ecl_fild01", x: 173, y: 95}
   1261:
     region: "dali"
     giver: {name: "Interdimensional Device", map: "dali02", x: 40, y: 134}
@@ -156,6 +205,19 @@ quests:
     region: "moro_vol"
     giver: {name: "Base Investigator", map: "moro_vol", x: 131, y: 103}
     steps: [1264, 1265, 1266, 1267, 1268, 1269, 1270, 1271, 1272, 1273, 1274, 1275, 1297]
+    givers:
+      1265: {name: "Base Investigator", map: "moro_vol", x: 131, y: 103}
+      1266: {name: "Scout", map: "moro_vol", x: 234, y: 301}
+      1267: {name: "Scout", map: "moro_vol", x: 234, y: 301}
+      1268: {name: "Base Investigator", map: "moro_vol", x: 131, y: 103}
+      1269: {name: "Base Investigator", map: "moro_vol", x: 131, y: 103}
+      1270: {name: "Doom Prayers Leader", map: "moro_vol", x: 91, y: 197}
+      1271: {name: "Doom Prayers Leader", map: "moro_vol", x: 91, y: 197}
+      1272: {name: "Doom Prayers Leader", map: "moro_vol", x: 91, y: 197}
+      1273: {name: "Doom Prayers Leader", map: "moro_vol", x: 91, y: 197}
+      1274: {name: "Doom Prayers Second-in-command", map: "moro_vol", x: 95, y: 195}
+      1275: {name: "Doom Prayers Second-in-command", map: "moro_vol", x: 95, y: 195}
+      1297: {name: "Base Investigator", map: "moro_vol", x: 131, y: 103}
   1298:
     region: "harboro1"
     giver: {name: "Frail Ghast", map: "rockrdg2", x: 295, y: 328}
@@ -200,22 +262,87 @@ quests:
     region: "einbech"
     giver: {name: "Guildsman", map: "ein_in01", x: 18, y: 28}
     steps: [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016]
+    givers:
+      2001: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2002: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2003: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2004: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2005: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2006: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2007: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2008: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2009: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2010: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2011: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2012: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2013: {name: "Guildsman", map: "ein_in01", x: 201, y: 27}
+      2014: {name: "Guildsman", map: "ein_in01", x: 18, y: 28}
+      2015: {name: "Blacksmith Guildsman", map: "ein_in01", x: 24, y: 41}
+      2016: {name: "Guildsman", map: "ein_in01", x: 18, y: 28}
   2017:
     region: "cmd_fild07"
     giver: {name: "Rogue Guildsman", map: "in_rogue", x: 363, y: 122}
     steps: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027]
+    givers:
+      2018: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2019: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2020: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2021: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2022: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2023: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2024: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2025: {name: "Mr. Smith", map: "in_rogue", x: 376, y: 23}
+      2026: {name: "Hermanthorn Jr", map: "in_rogue", x: 272, y: 135}
+      2027: {name: "Rogue Guildsman", map: "in_rogue", x: 363, y: 122}
   2028:
     region: "aldebaran"
     giver: {name: "Alchemist Guildsman", map: "alde_alche", x: 27, y: 185}
     steps: [2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040]
+    givers:
+      2029: {name: "Alchemist Guildsman", map: "alde_alche", x: 27, y: 185}
+      2030: {name: "Alchemist Guildsman", map: "alde_alche", x: 27, y: 185}
+      2031: {name: "Alchemist Guildsman", map: "alde_alche", x: 27, y: 185}
+      2032: {name: "Fastidious Alchemist", map: "alde_alche", x: 175, y: 107}
+      2033: {name: "Studying Man", map: "alde_alche", x: 13, y: 15}
+      2034: {name: "Studying Man", map: "alde_alche", x: 13, y: 15}
+      2035: {name: "Studying Man", map: "alde_alche", x: 13, y: 15}
+      2036: {name: "Experiment Expert", map: "alde_alche", x: 79, y: 19}
+      2037: {name: "Experiment Expert", map: "alde_alche", x: 79, y: 19}
+      2038: {name: "Chief Researcher", map: "alde_alche", x: 145, y: 19}
+      2039: {name: "Chief Researcher", map: "alde_alche", x: 145, y: 19}
+      2040: {name: "Master Alchemist", map: "alde_alche", x: 101, y: 184}
   2041:
     region: "yuno"
     giver: {name: "Staff of the Academy", map: "yuno_in03", x: 154, y: 35}
     steps: [2041, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059, 2060, 2061, 2062]
+    givers:
+      2043: {name: "Staff of the Academy", map: "yuno_in03", x: 154, y: 35}
+      2044: {name: "Staff of the Academy", map: "yuno_in03", x: 154, y: 35}
+      2045: {name: "Staff of the Academy", map: "yuno_in03", x: 154, y: 35}
+      2046: {name: "Written Test Professor", map: "yuno_in03", x: 105, y: 177}
+      2047: {name: "Practical Examination P", map: "yuno_in03", x: 169, y: 180}
+      2048: {name: "Practical Examination P", map: "yuno_in03", x: 169, y: 180}
+      2049: {name: "Practical Examination P", map: "yuno_in03", x: 169, y: 180}
+      2050: {name: "History Professor", map: "yuno_in03", x: 62, y: 176}
+      2051: {name: "History Professor", map: "yuno_in03", x: 62, y: 176}
+      2052: {name: "History Professor", map: "yuno_in03", x: 62, y: 176}
+      2053: {name: "Biology Professor", map: "yuno_in03", x: 32, y: 102}
+      2054: {name: "Biology Professor", map: "yuno_in03", x: 32, y: 102}
+      2056: {name: "Biology Professor", map: "yuno_in03", x: 32, y: 102}
+      2057: {name: "Biology Professor", map: "yuno_in03", x: 32, y: 102}
+      2058: {name: "Biology Professor", map: "yuno_in03", x: 32, y: 102}
+      2059: {name: "Biology Professor", map: "yuno_in03", x: 32, y: 102}
+      2060: {name: "Physics Professor", map: "yuno_in03", x: 244, y: 31}
+      2061: {name: "Physics Professor", map: "yuno_in03", x: 244, y: 31}
+      2062: {name: "Physics Professor", map: "yuno_in03", x: 244, y: 31}
   2063:
     region: "moc_ruins"
     giver: {name: "Book-Touching Man", map: "moc_ruins", x: 137, y: 70}
     steps: [2063, 2064, 2065, 2066, 2067, 2068]
+    givers:
+      2064: {name: "Library Curator", map: "prt_in", x: 179, y: 92}
+      2067: {name: "Monsterous Man", map: "cave", x: 22, y: 186}
+      2068: {name: "Book-Touching Man", map: "moc_ruins", x: 137, y: 70}
   2069:
     region: "bat_room"
     giver: {name: "Tierra Gorge Officer", map: "bat_room", x: 124, y: 178}
@@ -228,30 +355,90 @@ quests:
     region: "einbech"
     giver: {name: "Buender Hikeman", map: "einbech", x: 165, y: 105}
     steps: [2071, 2072, 2073, 2074, 2075, 2076, 2077, 2078]
+    givers:
+      2072: {name: "Buender Hikeman", map: "einbech", x: 165, y: 105}
+      2073: {name: "Sick Old Man", map: "ein_in01", x: 231, y: 163}
+      2074: {name: "Sick Old Man", map: "ein_in01", x: 231, y: 163}
+      2075: {name: "Sick Old Man", map: "ein_in01", x: 231, y: 163}
+      2076: {name: "Sick Old Man", map: "ein_in01", x: 231, y: 163}
+      2077: {name: "Drunken Man", map: "airplane", x: 31, y: 77}
+      2078: {name: "Sick Old Man", map: "ein_in01", x: 231, y: 163}
   2079:
     region: "einbroch"
     giver: {name: "Crewman", map: "airplane", x: 47, y: 61}
     steps: [2079, 2080, 2081, 2082, 2083, 2084, 2085]
+    givers:
+      2080: {name: "Elle Cherno", map: "ein_in01", x: 261, y: 241}
+      2081: {name: "Tarsha Cherno", map: "ein_in01", x: 125, y: 99}
+      2082: {name: "Crewman", map: "airplane", x: 47, y: 61}
+      2084: {name: "Tarsha Cherno", map: "ein_in01", x: 125, y: 99}
+      2085: {name: "Elle Cherno", map: "ein_in01", x: 261, y: 241}
   2086:
     region: "lighthalzen"
     giver: {name: "Elder", map: "lighthalzen", x: 346, y: 263}
     steps: [2086, 2087, 2088, 2089, 2090, 2091, 2092, 2093, 2094, 2095]
+    givers:
+      2087: {name: "Elder", map: "lighthalzen", x: 346, y: 263}
+      2088: {name: "Representative", map: "lhz_in01", x: 114, y: 181}
+      2089: {name: "Representative", map: "lhz_in01", x: 27, y: 247}
+      2090: {name: "Mad Scientist", map: "lhz_in01", x: 273, y: 121}
+      2091: {name: "", map: "lhz_que01", x: 99, y: 74}
+      2092: {name: "Elder", map: "lighthalzen", x: 346, y: 263}
+      2093: {name: "Elder", map: "lighthalzen", x: 346, y: 263}
+      2095: {name: "Secretary Slierre", map: "lhz_in01", x: 286, y: 226}
   2109:
     region: "rachel"
     giver: {name: "Sincere Follower Urstia", map: "rachel", x: 157, y: 183}
     steps: [2109, 2110, 2111, 2112, 2113]
+    givers:
+      2110: {name: "Man Stuck in Ice", map: "ice_dun02", x: 120, y: 105}
+      2111: {name: "Hamion", map: "rachel", x: 265, y: 98}
+      2112: {name: "Hamion", map: "rachel", x: 265, y: 98}
+      2113: {name: "Man Stuck in Ice", map: "ice_dun02", x: 120, y: 105}
   2114:
     region: "rachel"
     giver: {name: "High Priest Zhed", map: "ra_temin", x: 277, y: 159}
     steps: [2114, 2115, 2116, 2117, 2118, 2119, 2120, 2121, 2122, 2123, 2124, 2125, 2126, 2127, 2128, 60211, 60212, 60213]
+    givers:
+      2116: {name: "High Priest Zhed", map: "ra_temin", x: 277, y: 159}
+      2117: {name: "Drunken Man", map: "ve_in", x: 233, y: 116}
+      2121: {name: "Guard", map: "que_thor", x: 145, y: 66}
+      2122: {name: "Sahedi", map: "thor_camp", x: 250, y: 104}
+      2124: {name: "Colonel Vito", map: "thor_camp", x: 159, y: 74}
+      2126: {name: "Colonel Vito", map: "thor_camp", x: 159, y: 74}
+      2127: {name: "Colonel Vito", map: "thor_camp", x: 159, y: 74}
+      60211: {name: "Sahedi", map: "thor_camp", x: 250, y: 104}
+      60212: {name: "Drunken Man", map: "ve_in", x: 233, y: 116}
   2129:
     region: "moc_ruins"
     giver: {name: "Foreign Merchant", map: "moc_ruins", x: 77, y: 167}
     steps: [2129, 2130, 2131, 2132, 2133, 2134, 2135, 2136, 2137, 2138, 2139, 2140, 2141, 2142]
+    givers:
+      2130: {name: "Foreign Merchant", map: "moc_ruins", x: 101, y: 133}
+      2131: {name: "Foreign Merchant", map: "moc_ruins", x: 77, y: 167}
+      2132: {name: "High Priest Zhed", map: "ra_temin", x: 277, y: 159}
+      2133: {name: "Niren", map: "ra_temple", x: 165, y: 57}
+      2134: {name: "High Priest Zhed", map: "ra_temin", x: 277, y: 159}
+      2135: {name: "Niren", map: "ra_temple", x: 165, y: 57}
+      2136: {name: "Pope", map: "ra_temsky", x: 99, y: 99}
+      2137: {name: "Niren", map: "ra_temple", x: 165, y: 57}
+      2138: {name: "Ishmael", map: "ra_fild03", x: 139, y: 355}
+      2139: {name: "Ishmael", map: "ra_fild03", x: 139, y: 355}
+      2140: {name: "Niren", map: "ra_temple", x: 165, y: 57}
+      2142: {name: "Niren", map: "ra_temple", x: 165, y: 57}
   2147:
     region: "mid_camp"
     giver: {name: "Monster Scholar", map: "mid_camp", x: 188, y: 254}
     steps: [2147, 2148, 2149, 2150, 2151, 2152, 2153, 2154, 2155, 2156, 2157]
+    givers:
+      2148: {name: "Monster Scholar", map: "mid_camp", x: 188, y: 254}
+      2149: {name: "Monster Scholar", map: "mid_camp", x: 188, y: 254}
+      2150: {name: "Botanist", map: "mid_camp", x: 240, y: 270}
+      2151: {name: "Botanist", map: "mid_camp", x: 240, y: 270}
+      2152: {name: "Botanist", map: "mid_camp", x: 240, y: 270}
+      2153: {name: "Botanist", map: "mid_camp", x: 45, y: 148}
+      2154: {name: "Monster Scholar", map: "mid_camp", x: 188, y: 254}
+      2157: {name: "Monster Scholar", map: "mid_camp", x: 188, y: 254}
     hunts:
       2150: [[1995, 30, "Pinguicula"]]
       2151: [[1992, 10, "Cornus"]]
@@ -276,14 +463,32 @@ quests:
     region: "splendide"
     giver: {name: "High Laphine", map: "spl_in01", x: 30, y: 324}
     steps: [2183, 2184, 2185, 2186]
+    givers:
+      2184: {name: "High Laphine", map: "spl_in01", x: 30, y: 324}
+      2185: {name: "High Laphine", map: "spl_in01", x: 30, y: 324}
+      2186: {name: "High Laphine", map: "spl_in01", x: 30, y: 324}
   2192:
     region: "brasilis"
     giver: {name: "Candy Maker", map: "brasilis", x: 187, y: 162}
     steps: [2192, 2193, 2194, 2195, 2196, 2197, 2198, 2199, 2200]
+    givers:
+      2193: {name: "Cherto", map: "bra_in01", x: 95, y: 179}
+      2194: {name: "Strange Kid", map: "brasilis", x: 203, y: 64}
+      2195: {name: "Cherto", map: "bra_in01", x: 95, y: 179}
+      2196: {name: "Mage Paje", map: "brasilis", x: 56, y: 224}
+      2197: {name: "Toucan", map: "bra_fild01", x: 75, y: 83}
+      2198: {name: "Jaguar", map: "bra_fild01", x: 34, y: 184}
+      2200: {name: "Strange Kid", map: "brasilis", x: 203, y: 64}
   2201:
     region: "brasilis"
     giver: {name: "Botanist Karmen", map: "brasilis", x: 203, y: 286}
     steps: [2201, 2202, 2203, 2204, 2205, 2206, 2207]
+    givers:
+      2202: {name: "Brasilis Girl", map: "brasilis", x: 270, y: 145}
+      2203: {name: "Recluse", map: "bra_dun02", x: 67, y: 205}
+      2205: {name: "Brasilis Girl", map: "brasilis", x: 270, y: 145}
+      2206: {name: "Recluse", map: "bra_dun02", x: 67, y: 205}
+      2207: {name: "Brasilis Girl", map: "brasilis", x: 270, y: 145}
   2208:
     region: "brasilis"
     giver: {name: "Pedro", map: "brasilis", x: 185, y: 246}
@@ -292,6 +497,16 @@ quests:
     region: "malaya"
     giver: {name: "Guard", map: "malaya", x: 305, y: 281}
     steps: [2271, 2272, 2273, 2274, 2275, 2276, 2277, 2278, 2279, 2280]
+    givers:
+      2272: {name: "Port Malaya Villager", map: "malaya", x: 276, y: 288}
+      2273: {name: "Totoy", map: "ma_in01", x: 47, y: 101}
+      2274: {name: "Master of Hunting", map: "malaya", x: 290, y: 152}
+      2275: {name: "Master of Hunting", map: "malaya", x: 290, y: 152}
+      2276: {name: "", map: "malaya", x: 291, y: 152}
+      2277: {name: "Guard Leader", map: "malaya", x: 290, y: 340}
+      2278: {name: "Dog", map: "ma_fild02", x: 312, y: 259}
+      2279: {name: "Totoy", map: "ma_in01", x: 47, y: 101}
+      2280: {name: "Totoy", map: "ma_in01", x: 47, y: 101}
   2281:
     region: "malaya"
     giver: {name: "Guard Leader", map: "malaya", x: 290, y: 340}
@@ -300,22 +515,50 @@ quests:
     region: "moc_prydn1"
     giver: {name: "Suspicious Cat", map: "moc_prydn1", x: 94, y: 98}
     steps: [2289, 2290]
+    givers:
+      2290: {name: "Suspicious Cat", map: "moc_prydn1", x: 94, y: 98}
   2291:
     region: "moc_prydn1"
     giver: {name: "Suspicious Cat", map: "moc_prydn1", x: 94, y: 98}
     steps: [2291, 2292]
+    givers:
+      2292: {name: "Suspicious Cat", map: "moc_prydn1", x: 94, y: 98}
   3000:
     region: "comodo"
     giver: {name: "Wandering Bard", map: "comodo", x: 226, y: 123}
     steps: [3000, 3001, 3002, 3003, 3004]
+    givers:
+      3001: {name: "Wandering Bard", map: "comodo", x: 226, y: 123}
+      3002: {name: "Wandering Bard", map: "comodo", x: 226, y: 123}
+      3003: {name: "Wandering Bard", map: "comodo", x: 226, y: 123}
+      3004: {name: "Wandering Bard", map: "comodo", x: 226, y: 123}
   3006:
     region: "prontera"
     giver: {name: "Crusader", map: "prt_church", x: 95, y: 127}
     steps: [3006, 3007, 3008, 3009, 3010, 3011, 3012, 3013, 3014, 3015]
+    givers:
+      3012: {name: "Crusader", map: "prt_church", x: 95, y: 127}
+      3013: {name: "Crusader", map: "prt_church", x: 95, y: 127}
   3016:
     region: "prt_monk"
     giver: {name: "Guarding Monk", map: "prt_monk", x: 59, y: 247}
     steps: [3016, 3017, 3018, 3019, 3020, 3021, 3022, 3023, 3024, 3025, 3026, 3027, 3028, 3029, 3031, 3032]
+    givers:
+      3017: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3018: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3019: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3020: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3021: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3022: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3023: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3024: {name: "Sensei Moohae", map: "monk_in", x: 99, y: 58}
+      3025: {name: "Touha", map: "prt_monk", x: 251, y: 255}
+      3026: {name: "Touha", map: "prt_monk", x: 251, y: 255}
+      3027: {name: "Boohae", map: "prt_monk", x: 57, y: 179}
+      3028: {name: "Boohae", map: "prt_monk", x: 57, y: 179}
+      3029: {name: "Hyunmoo", map: "job_monk", x: 225, y: 180}
+      3031: {name: "Tomoon", map: "monk_test", x: 319, y: 139}
+      3032: {name: "Tomoon", map: "monk_test", x: 319, y: 139}
   3040:
     region: "prt_monk"
     giver: {name: "Friar Patrick", map: "monk_test", x: 309, y: 146}
@@ -324,6 +567,8 @@ quests:
     region: "prt_monk"
     giver: {name: "Friar Patrick", map: "monk_test", x: 309, y: 146}
     steps: [3042, 3043]
+    givers:
+      3043: {name: "Rust Blackhand", map: "prt_monk", x: 261, y: 91}
   3045:
     region: "prt_monk"
     giver: {name: "Friar Patrick", map: "monk_test", x: 309, y: 146}
@@ -332,30 +577,93 @@ quests:
     region: "morocc"
     giver: {name: "Chief Balrog", map: "morocc", x: 159, y: 113}
     steps: [3050, 3051, 3052, 3053, 3055, 3056]
+    givers:
+      3051: {name: "Chief Balrog", map: "morocc", x: 159, y: 113}
+      3052: {name: "Chief Balrog", map: "morocc", x: 159, y: 113}
+      3053: {name: "Chief Balrog", map: "morocc", x: 159, y: 113}
+      3056: {name: "Chief Balrog", map: "morocc", x: 159, y: 113}
   3060:
     region: "veins"
     giver: {name: "Kid", map: "veins", x: 327, y: 185}
     steps: [3060, 3061, 3062, 3063, 3064, 3065, 3066, 3067, 3068, 3069, 3070, 3071, 3072, 3073, 3074, 3075, 3076, 3077, 3078, 3079, 3080, 3081, 3082, 3083]
+    givers:
+      3061: {name: "Little Curdie", map: "que_thor", x: 36, y: 66}
+      3062: {name: "Kid", map: "veins", x: 327, y: 185}
+      3063: {name: "Young Town Native", map: "veins", x: 221, y: 120}
+      3064: {name: "Lockenlock", map: "veins", x: 181, y: 166}
+      3065: {name: "Ivory", map: "veins", x: 227, y: 127}
+      3066: {name: "Ivory", map: "veins", x: 227, y: 127}
+      3067: {name: "Saraman", map: "veins", x: 115, y: 59}
+      3068: {name: "Saraman", map: "veins", x: 115, y: 59}
+      3069: {name: "Camel", map: "veins", x: 78, y: 226}
+      3070: {name: "Saraman", map: "veins", x: 115, y: 59}
+      3071: {name: "Silk Sand Camel", map: "ve_fild07", x: 235, y: 42}
+      3072: {name: "Silk Sand Camel", map: "ve_fild07", x: 235, y: 42}
+      3073: {name: "Silk Sand Camel", map: "ve_fild07", x: 235, y: 42}
+      3074: {name: "Silk Sand Camel", map: "ve_fild07", x: 235, y: 42}
+      3075: {name: "Silk Sand Camel", map: "ve_fild07", x: 235, y: 42}
+      3076: {name: "Silk Sand Camel", map: "ve_fild07", x: 235, y: 42}
+      3077: {name: "Saraman", map: "veins", x: 115, y: 59}
+      3078: {name: "Ivory", map: "veins", x: 227, y: 127}
+      3079: {name: "Lockenlock", map: "veins", x: 181, y: 166}
+      3080: {name: "Little Curdie", map: "que_thor", x: 36, y: 66}
+      3081: {name: "Lockenlock", map: "veins", x: 181, y: 166}
+      3082: {name: "Lockenlock", map: "veins", x: 181, y: 166}
+      3083: {name: "Little Curdie", map: "que_thor", x: 36, y: 66}
   3085:
     region: "mid_camp"
     giver: {name: "Hibba Agip", map: "mid_campin", x: 90, y: 121}
     steps: [3085, 3086, 3087, 3088, 3089, 3090, 3091]
+    givers:
+      3086: {name: "Staff Officer Abidal", map: "mid_campin", x: 94, y: 118}
+      3087: {name: "Hibba Agip", map: "mid_campin", x: 90, y: 121}
+      3088: {name: "Expedition Messenger", map: "mid_camp", x: 206, y: 286}
+      3089: {name: "Hibba Agip", map: "mid_campin", x: 90, y: 121}
+      3090: {name: "Staff Officer Abidal", map: "mid_campin", x: 94, y: 118}
+      3091: {name: "Expedition Scout", map: "man_fild01", x: 315, y: 95}
   3092:
     region: "mid_camp"
     giver: {name: "Staff Officer Abidal", map: "mid_campin", x: 94, y: 118}
     steps: [3092, 3093, 3094]
+    givers:
+      3093: {name: "Hibba Agip", map: "mid_campin", x: 90, y: 121}
+      3094: {name: "Nuria", map: "ra_temple", x: 122, y: 174}
   3100:
     region: "comodo"
     giver: {name: "Muff", map: "comodo", x: 224, y: 187}
     steps: [3100, 3101, 3102, 3103, 3104, 3105, 3106, 3107, 3108, 3109]
+    givers:
+      3103: {name: "Muff", map: "comodo", x: 224, y: 187}
   3110:
     region: "moc_ruins"
     giver: {name: "Ibrahim", map: "moc_ruins", x: 152, y: 147}
     steps: [3110, 3111, 3112, 3113, 3114, 3115, 3116, 3117, 3118]
+    givers:
+      3111: {name: "Leblo", map: "geffen", x: 128, y: 153}
+      3112: {name: "Wola", map: "payon_in03", x: 167, y: 149}
+      3113: {name: "Wola", map: "payon_in03", x: 167, y: 149}
+      3114: {name: "Wola", map: "payon_in03", x: 167, y: 149}
+      3115: {name: "Leblo", map: "geffen", x: 128, y: 153}
+      3116: {name: "Rogue Investigator", map: "in_rogue", x: 366, y: 46}
   3119:
     region: "prontera"
     giver: {name: "Chief Officer", map: "prontera", x: 148, y: 326}
     steps: [3119, 3120, 3121, 3122, 3123, 3124, 3125, 3126, 3127, 3128, 3129, 3130, 3131, 3132, 3133, 3134]
+    givers:
+      3120: {name: "Chief Officer", map: "prontera", x: 148, y: 326}
+      3121: {name: "Valdes", map: "prt_in", x: 168, y: 18}
+      3122: {name: "Valdes", map: "prt_in", x: 168, y: 18}
+      3123: {name: "Marybell", map: "in_rogue", x: 359, y: 116}
+      3124: {name: "Moonho Ahn", map: "payon", x: 244, y: 62}
+      3125: {name: "Moonho Ahn", map: "payon", x: 244, y: 62}
+      3126: {name: "Marybell", map: "in_rogue", x: 359, y: 116}
+      3127: {name: "Suspicious Man", map: "moc_ruins", x: 90, y: 67}
+      3128: {name: "Suspicious Man", map: "moc_ruins", x: 90, y: 67}
+      3129: {name: "Marybell", map: "in_rogue", x: 359, y: 116}
+      3130: {name: "Gooho Ahn", map: "payon", x: 192, y: 176}
+      3131: {name: "Gooho Ahn", map: "payon", x: 192, y: 176}
+      3132: {name: "Marybell", map: "in_rogue", x: 359, y: 116}
+      3134: {name: "Louis", map: "z_agit", x: 97, y: 101}
   3135:
     region: "mid_camp"
     giver: {name: "Yggdrasil Gatekeeper", map: "nyd_dun02", x: 100, y: 201}
@@ -604,10 +912,25 @@ quests:
     region: "hugel"
     giver: {name: "Hunter Guildsman", map: "hu_in01", x: 386, y: 373}
     steps: [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009, 4010, 4011, 4012, 4013]
+    givers:
+      4001: {name: "Hunter Guildsman", map: "hu_in01", x: 386, y: 373}
+      4002: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4003: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4004: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4005: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4006: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4007: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4008: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4009: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4010: {name: "Guild Receptionist", map: "hu_in01", x: 382, y: 382}
+      4011: {name: "Hunter", map: "payon_in03", x: 131, y: 7}
+      4013: {name: "Hunter", map: "payon_in03", x: 131, y: 7}
   4133:
     region: "brasilis"
     giver: {name: "Shaman", map: "brasilis", x: 315, y: 334}
     steps: [4133, 4135]
+    givers:
+      4135: {name: "Shaman", map: "brasilis", x: 315, y: 334}
   4134:
     region: "brasilis"
     giver: {name: "Shaman", map: "brasilis", x: 315, y: 334}
@@ -704,6 +1027,11 @@ quests:
     region: "geffen"
     giver: {name: "Roda Frog", map: "gef_fild07", x: 108, y: 161}
     steps: [5000, 5001, 5002, 5003, 5004]
+    givers:
+      5001: {name: "Roda Frog", map: "gef_fild07", x: 108, y: 161}
+      5002: {name: "Roda Frog", map: "gef_fild07", x: 108, y: 161}
+      5003: {name: "Roda Frog", map: "gef_fild07", x: 108, y: 161}
+      5004: {name: "Roda Frog", map: "gef_fild07", x: 108, y: 161}
     hunts:
       5001: [[1037, 50, "Side Winder"]]
       5004: [[1099, 50, "Argiope"]]
@@ -731,10 +1059,16 @@ quests:
     region: "mora"
     giver: {name: "Raffle Researcher", map: "mora", x: 31, y: 138}
     steps: [5023, 5028]
+    givers:
+      5028: {name: "Raffle Researcher", map: "mora", x: 31, y: 138}
   5024:
     region: "mora"
     giver: {name: "Raffle Researcher", map: "mora", x: 31, y: 138}
     steps: [5024, 5025, 5026, 5027]
+    givers:
+      5025: {name: "Raffle Researcher", map: "mora", x: 31, y: 138}
+      5026: {name: "Raffle Researcher", map: "mora", x: 31, y: 138}
+      5027: {name: "Raffle Researcher", map: "mora", x: 31, y: 138}
   5029:
     region: "mora"
     giver: {name: "Raffle Researcher", map: "mora", x: 31, y: 138}
@@ -751,10 +1085,25 @@ quests:
     region: "dewata"
     giver: {name: "Memo", map: "dewata", x: 109, y: 262}
     steps: [5035, 5036, 5037, 5038, 5039, 5040, 5041, 5042, 5043, 5044, 5045, 5046, 5047, 5048, 5049, 5050, 5051]
+    givers:
+      5036: {name: "Lero", map: "dew_fild01", x: 114, y: 275}
+      5037: {name: "Poby", map: "dew_fild01", x: 259, y: 48}
+      5038: {name: "Lero", map: "dew_fild01", x: 114, y: 275}
+      5039: {name: "Poby", map: "dew_fild01", x: 259, y: 48}
+      5040: {name: "Lero", map: "dew_fild01", x: 114, y: 275}
+      5041: {name: "Memo", map: "dewata", x: 109, y: 262}
+      5042: {name: "Lero", map: "dew_fild01", x: 114, y: 275}
+      5043: {name: "Memo", map: "dewata", x: 109, y: 262}
+      5044: {name: "Memo", map: "dewata", x: 109, y: 262}
+      5045: {name: "Memo", map: "dewata", x: 109, y: 262}
+      5046: {name: "Lero", map: "dew_fild01", x: 114, y: 275}
   5052:
     region: "dewata"
     giver: {name: "Gatti", map: "dew_fild01", x: 127, y: 240}
     steps: [5052, 5053, 5054]
+    givers:
+      5053: {name: "Gatti", map: "dew_fild01", x: 127, y: 240}
+      5054: {name: "Gatti", map: "dew_fild01", x: 127, y: 240}
   5057:
     region: "moc_para01"
     giver: {name: "Mission [71 - 85]", map: "moc_para01", x: 44, y: 38}
@@ -1035,6 +1384,8 @@ quests:
     region: "verus04"
     giver: {name: "Police Officer Piffs", map: "verus04", x: 202, y: 258}
     steps: [5313, 5317]
+    givers:
+      5317: {name: "Police Officer Piffs", map: "verus04", x: 202, y: 258}
   5314:
     region: "verus04"
     giver: {name: "Police Officer Salgran", map: "verus03", x: 36, y: 113}
@@ -1057,6 +1408,11 @@ quests:
     region: "un_bk_q"
     giver: {name: "Bunker Sayhu", map: "un_bk_q", x: 103, y: 147}
     steps: [5341, 5351, 5358, 5363, 5366]
+    givers:
+      5351: {name: "Mechanician Mugeosi", map: "un_bk_q", x: 56, y: 286}
+      5358: {name: "Bioengineer Ebrik", map: "un_bk_q", x: 220, y: 350}
+      5363: {name: "Nurse Lapplad", map: "un_bk_q", x: 276, y: 243}
+      5366: {name: "Transportation Executive Ernon", map: "un_bk_q", x: 279, y: 294}
   5342:
     region: "un_bk_q"
     giver: {name: "Bunker Sayhu", map: "un_bk_q", x: 103, y: 147}
@@ -1065,10 +1421,15 @@ quests:
     region: "un_bk_q"
     giver: {name: "Bioengineer Touring", map: "un_bk_q", x: 213, y: 303}
     steps: [5343, 5344, 5345, 5346, 5347]
+    givers:
+      5347: {name: "Bioengineer Touring", map: "un_bk_q", x: 213, y: 303}
   5348:
     region: "un_bk_q"
     giver: {name: "Mechanician Al", map: "un_bk_q", x: 82, y: 323}
     steps: [5348, 5349, 5350]
+    givers:
+      5349: {name: "Facilities manager Remodeling", map: "un_bk_q", x: 347, y: 217}
+      5350: {name: "Chemical Substance Specialist Karsten", map: "un_bk_q", x: 86, y: 121}
   5352:
     region: "un_bk_q"
     giver: {name: "Mechanician Mugeosi", map: "un_bk_q", x: 56, y: 286}
@@ -1129,6 +1490,8 @@ quests:
     region: "prontera"
     giver: {name: "Butler for the Richards", map: "prt_cas_q", x: 80, y: 80}
     steps: [5402, 5403]
+    givers:
+      5403: {name: "Po Richard", map: "prt_cas_q", x: 93, y: 74}
   5404:
     region: "prontera"
     giver: {name: "Helper for the Royal Richard", map: "prt_cas_q", x: 120, y: 100}
@@ -1309,6 +1672,10 @@ quests:
     region: "prt_q"
     giver: {name: "Pron Dungeon Helper", map: "prt_q", x: 5, y: 5}
     steps: [5448, 5449, 5450, 5451]
+    givers:
+      5449: {name: "Pron Dungeon Helper", map: "prt_q", x: 5, y: 5}
+      5450: {name: "Pron Dungeon Helper", map: "prt_q", x: 5, y: 5}
+      5451: {name: "Pron Dungeon Helper", map: "prt_q", x: 5, y: 5}
   5452:
     region: "prt_q"
     giver: {name: "Chief Guard", map: "prt_q", x: 156, y: 324}
@@ -1397,6 +1764,9 @@ quests:
     region: "einbech"
     giver: {name: "Arivero Yurhik", map: "einbech", x: 212, y: 212}
     steps: [5731, 5733, 5737]
+    givers:
+      5733: {name: "Arivero Yurhik", map: "lighthalzen", x: 135, y: 233}
+      5737: {name: "Arivero Yurhik", map: "einbroch", x: 262, y: 42}
   5732:
     region: "einbech"
     giver: {name: "Arivero Yurhik", map: "rebel_in", x: 78, y: 66}
@@ -1569,6 +1939,8 @@ quests:
     region: "icas_in"
     giver: {name: "Private Holly", map: "icas_in", x: 33, y: 53}
     steps: [5980, 5982]
+    givers:
+      5982: {name: "Private Holly", map: "icas_in", x: 33, y: 53}
   5981:
     region: "icas_in"
     giver: {name: "Private Holly", map: "icas_in", x: 33, y: 53}
@@ -1596,6 +1968,9 @@ quests:
     region: "morocc"
     giver: {name: "Kid", map: "morocc_in", x: 174, y: 30}
     steps: [6005, 6006, 6007, 6008]
+    givers:
+      6006: {name: "Kid", map: "morocc_in", x: 174, y: 30}
+      6008: {name: "Monk Spirit", map: "job_soul", x: 30, y: 35}
   6010:
     region: "aldebaran"
     giver: {name: "Tzerero", map: "aldeba_in", x: 223, y: 167}
@@ -1604,10 +1979,19 @@ quests:
     region: "amatsu"
     giver: {name: "Kuuga Gai", map: "que_ng", x: 30, y: 65}
     steps: [6015, 6016, 6017, 6018]
+    givers:
+      6016: {name: "Suspicious Man", map: "einbroch", x: 184, y: 194}
+      6017: {name: "Suspicious Man", map: "einbroch", x: 184, y: 194}
+      6018: {name: "Kuuga Gai", map: "que_ng", x: 30, y: 65}
   6020:
     region: "amatsu"
     giver: {name: "Master Miller", map: "que_ng", x: 152, y: 167}
     steps: [6020, 6021, 6022, 6023, 6024]
+    givers:
+      6021: {name: "Wise Bull Horn", map: "payon", x: 184, y: 65}
+      6022: {name: "Wise Bull Horn", map: "payon", x: 184, y: 65}
+      6023: {name: "Wise Bull Horn", map: "payon", x: 184, y: 65}
+      6024: {name: "Wise Bull Horn", map: "payon", x: 184, y: 65}
   6025:
     region: "bat_room"
     giver: {name: "KVM Mercenary Officer", map: "bat_room", x: 164, y: 178}
@@ -1616,18 +2000,52 @@ quests:
     region: "comodo"
     giver: {name: "Aile", map: "job_duncer", x: 43, y: 93}
     steps: [7000, 7001, 7002, 7003, 7004, 7005, 7006]
+    givers:
+      7001: {name: "Aile", map: "job_duncer", x: 43, y: 93}
+      7002: {name: "Aile", map: "job_duncer", x: 43, y: 93}
+      7003: {name: "Aile", map: "job_duncer", x: 43, y: 93}
+      7004: {name: "Aile", map: "job_duncer", x: 43, y: 93}
+      7005: {name: "Bijou", map: "job_duncer", x: 95, y: 93}
   7007:
     region: "payon"
     giver: {name: "Moohyun", map: "payon", x: 215, y: 102}
     steps: [7007, 7008, 7009, 7010, 7011]
+    givers:
+      7008: {name: "Wandering Master", map: "comodo", x: 172, y: 230}
+      7009: {name: "Wandering Master", map: "comodo", x: 172, y: 230}
+      7010: {name: "Cheehee", map: "job_star", x: 161, y: 33}
+      7011: {name: "Cheehee", map: "job_star", x: 161, y: 33}
   7012:
     region: "mid_camp"
     giver: {name: "Pursuit Party Leader", map: "mid_campin", x: 68, y: 185}
     steps: [7012, 7013, 7014, 7015, 7016, 7017, 7018, 7019, 7020, 7021, 7022, 7023, 7024, 7025, 7026, 7027, 7028, 7029, 7030, 7034, 7035, 7036]
+    givers:
+      7013: {name: "Mr. Kidd", map: "mid_camp", x: 199, y: 311}
+      7014: {name: "Pursuit Party Leader", map: "mid_campin", x: 68, y: 185}
+      7015: {name: "Mr. Kidd", map: "mid_camp", x: 199, y: 311}
+      7016: {name: "Rin", map: "que_job01", x: 84, y: 17}
+      7018: {name: "Rin", map: "que_job01", x: 84, y: 17}
+      7019: {name: "Mr. Kidd", map: "mid_camp", x: 199, y: 311}
+      7021: {name: "Corpse", map: "que_dan01", x: 49, y: 36}
+      7022: {name: "Mr. Kidd", map: "mid_camp", x: 199, y: 311}
+      7023: {name: "Pursuit Party Leader", map: "mid_campin", x: 68, y: 185}
+      7024: {name: "Defaria", map: "mid_camp", x: 256, y: 272}
+      7025: {name: "Defaria", map: "mid_camp", x: 256, y: 272}
+      7026: {name: "Defaria", map: "mid_camp", x: 256, y: 272}
+      7028: {name: "Mr. Kidd", map: "mid_camp", x: 199, y: 311}
+      7029: {name: "Man", map: "que_dan02", x: 115, y: 53}
+      7030: {name: "Mr. Kidd", map: "mid_camp", x: 199, y: 311}
+      7035: {name: "Pursuit Party Leader", map: "mid_campin", x: 68, y: 185}
+      7036: {name: "Manager", map: "mid_camp", x: 191, y: 206}
   7037:
     region: "mid_camp"
     giver: {name: "Pursuit Party Leader", map: "mid_campin", x: 68, y: 185}
     steps: [7037, 7038, 7039, 7040, 7041]
+    givers:
+      7038: {name: "Defaria", map: "mid_camp", x: 256, y: 272}
+      7039: {name: "Defaria", map: "mid_camp", x: 256, y: 272}
+      7040: {name: "Defaria", map: "mid_camp", x: 256, y: 272}
+      7041: {name: "Pursuit Party Leader", map: "mid_campin", x: 68, y: 185}
   7042:
     region: "mid_camp"
     giver: {name: "Breeder Taab", map: "mid_camp", x: 143, y: 306}
@@ -1672,6 +2090,16 @@ quests:
     region: "splendide"
     giver: {name: "Splendide Guard", map: "spl_in01", x: 32, y: 306}
     steps: [7056, 7057, 7058, 7059, 7060, 7061, 7062, 7063, 7064, 7065, 7066, 7067, 7068, 7069, 7070, 7071]
+    givers:
+      7059: {name: "Splendide Guard", map: "spl_in01", x: 32, y: 306}
+      7061: {name: "Villager", map: "manuk", x: 278, y: 177}
+      7062: {name: "Snorren", map: "man_in01", x: 175, y: 59}
+      7063: {name: "Splendide Guard", map: "spl_in01", x: 32, y: 306}
+      7065: {name: "Snorren", map: "man_in01", x: 17, y: 128}
+      7066: {name: "Luik", map: "man_in01", x: 19, y: 126}
+      7068: {name: "Snorren", map: "man_in01", x: 17, y: 128}
+      7070: {name: "Snorren", map: "man_in01", x: 175, y: 59}
+      7071: {name: "Splendide Guard", map: "spl_in01", x: 32, y: 306}
   7074:
     region: "manuk"
     giver: {name: "Manuk Galtun", map: "manuk", x: 252, y: 116}
@@ -1694,18 +2122,29 @@ quests:
     region: "mid_camp"
     giver: {name: "Pet Breeder", map: "mid_camp", x: 146, y: 306}
     steps: [7077, 7078]
+    givers:
+      7078: {name: "Pet Breeder", map: "mid_camp", x: 146, y: 306}
   7079:
     region: "manuk"
     giver: {name: "Manuk Engineer", map: "man_in01", x: 378, y: 276}
     steps: [7079, 7080]
+    givers:
+      7080: {name: "Manuk Engineer", map: "man_in01", x: 378, y: 276}
   7081:
     region: "splendide"
     giver: {name: "Laphine Craftsman", map: "spl_in01", x: 97, y: 313}
     steps: [7081, 7082]
+    givers:
+      7082: {name: "Laphine Craftsman", map: "spl_in01", x: 97, y: 313}
   7128:
     region: "moc_para01"
     giver: {name: "Instructor Boya", map: "moc_para01", x: 25, y: 35}
     steps: [7128, 7129, 7130, 7131, 7132]
+    givers:
+      7129: {name: "Talking Dog", map: "moc_fild11", x: 180, y: 253}
+      7130: {name: "Talking Dog", map: "moc_fild11", x: 180, y: 253}
+      7131: {name: "Talking Dog", map: "moc_fild11", x: 180, y: 253}
+      7132: {name: "Talking Dog", map: "moc_fild11", x: 180, y: 253}
     hunts:
       7129: [[1009, 10, "Condor"]]
       7130: [[1107, 10, "Baby Desert Wolf"]]
@@ -1714,6 +2153,11 @@ quests:
     region: "moc_para01"
     giver: {name: "Instructor Boya", map: "moc_para01", x: 25, y: 35}
     steps: [7133, 7134, 7135, 7136, 7137]
+    givers:
+      7134: {name: "Timid Cat", map: "prt_sewb1", x: 131, y: 262}
+      7135: {name: "Timid Cat", map: "prt_sewb1", x: 131, y: 262}
+      7136: {name: "Timid Cat", map: "prt_sewb1", x: 131, y: 262}
+      7137: {name: "Timid Cat", map: "prt_sewb1", x: 131, y: 262}
     hunts:
       7134: [[1051, 10, "Thief Bug"]]
       7135: [[1175, 10, "Tarou"]]
@@ -1722,6 +2166,10 @@ quests:
     region: "moc_para01"
     giver: {name: "Instructor Boya", map: "moc_para01", x: 25, y: 35}
     steps: [7138, 7139, 7140, 7141]
+    givers:
+      7139: {name: "Eden Member Karl", map: "pay_arche", x: 41, y: 136}
+      7140: {name: "Eden Member Karl", map: "pay_arche", x: 41, y: 136}
+      7141: {name: "Eden Member Karl", map: "pay_arche", x: 41, y: 136}
     hunts:
       7139: [[1076, 15, "Skeleton"]]
       7140: [[1031, 10, "Poporing"]]
@@ -1729,6 +2177,11 @@ quests:
     region: "moc_para01"
     giver: {name: "Instructor Boya", map: "moc_para01", x: 25, y: 35}
     steps: [7142, 7143, 7144, 7145, 7146]
+    givers:
+      7143: {name: "Eden Member Cloud", map: "anthell01", x: 29, y: 264}
+      7144: {name: "Eden Member Cloud", map: "anthell01", x: 29, y: 264}
+      7145: {name: "Eden Member Cloud", map: "anthell01", x: 29, y: 264}
+      7146: {name: "Eden Member Cloud", map: "anthell01", x: 29, y: 264}
     hunts:
       7143: [[1160, 15, "Piere"]]
       7144: [[1095, 15, "Andre"]]
@@ -1737,6 +2190,11 @@ quests:
     region: "moc_para01"
     giver: {name: "Instructor Boya", map: "moc_para01", x: 25, y: 35}
     steps: [7147, 7148, 7149, 7150, 7151]
+    givers:
+      7148: {name: "Eden Member Hooksha", map: "in_orcs01", x: 38, y: 175}
+      7149: {name: "Eden Member Hooksha", map: "in_orcs01", x: 38, y: 175}
+      7150: {name: "Eden Member Hooksha", map: "in_orcs01", x: 38, y: 175}
+      7151: {name: "Eden Member Hooksha", map: "in_orcs01", x: 38, y: 175}
     hunts:
       7148: [[1686, 10, "Orc Baby"]]
       7149: [[1023, 10, "Orc Warrior"]]
@@ -1745,6 +2203,10 @@ quests:
     region: "moc_para01"
     giver: {name: "Instructor Boya", map: "moc_para01", x: 25, y: 35}
     steps: [7152, 7153, 7154, 7155]
+    givers:
+      7153: {name: "Eden Member Hooksha", map: "in_orcs01", x: 38, y: 175}
+      7154: {name: "Eden Member Hooksha", map: "in_orcs01", x: 38, y: 175}
+      7155: {name: "Eden Member Hooksha", map: "in_orcs01", x: 38, y: 175}
     hunts:
       7153: [[1153, 20, "Orc Zombie"]]
       7154: [[1152, 20, "Orc Skeleton"]]
@@ -1752,6 +2214,10 @@ quests:
     region: "moc_para01"
     giver: {name: "Instructor Boya", map: "moc_para01", x: 25, y: 35}
     steps: [7156, 7157, 7158, 7159]
+    givers:
+      7157: {name: "Eden Member Callandiva", map: "iz_dun04", x: 43, y: 46}
+      7158: {name: "Eden Member Callandiva", map: "iz_dun04", x: 43, y: 46}
+      7159: {name: "Eden Member Callandiva", map: "iz_dun04", x: 43, y: 46}
     hunts:
       7157: [[1264, 15, "Merman"]]
       7158: [[1065, 10, "Strouf"]]
@@ -1759,14 +2225,22 @@ quests:
     region: "mid_camp"
     giver: {name: "Guard Aello", map: "mid_campin", x: 93, y: 114}
     steps: [7182, 7183, 7184]
+    givers:
+      7184: {name: "Guard Captain Avalanche", map: "man_in01", x: 315, y: 52}
   7185:
     region: "mid_camp"
     giver: {name: "Inspector Doha", map: "mid_campin", x: 168, y: 170}
     steps: [7185, 7186]
+    givers:
+      7186: {name: "Inspector Doha", map: "mid_campin", x: 168, y: 170}
   7187:
     region: "dicastes01"
     giver: {name: "Shay", map: "dic_in01", x: 245, y: 119}
     steps: [7187, 7191, 7192, 7193]
+    givers:
+      7191: {name: "Shay", map: "dic_in01", x: 245, y: 119}
+      7192: {name: "BK", map: "dic_fild01", x: 231, y: 174}
+      7193: {name: "Shay", map: "dic_in01", x: 245, y: 119}
   7188:
     region: "dicastes01"
     giver: {name: "Walking Knit", map: "dicastes01", x: 207, y: 210}
@@ -1786,6 +2260,8 @@ quests:
     region: "dicastes01"
     giver: {name: "Shay", map: "dic_in01", x: 245, y: 119}
     steps: [7197, 7198]
+    givers:
+      7198: {name: "Adventurer Clerk", map: "dic_in01", x: 42, y: 264}
   7199:
     region: "dicastes01"
     giver: {name: "Secret Adjutant", map: "dic_in01", x: 294, y: 276}
@@ -1862,6 +2338,11 @@ quests:
     region: "comodo"
     giver: {name: "Instructor Romeo", map: "um_fild01", x: 34, y: 280}
     steps: [7218, 7222, 7228, 7232, 7237]
+    givers:
+      7222: {name: "Dispatched Instructor", map: "glast_01", x: 195, y: 131}
+      7228: {name: "Dispatched Instructor", map: "ein_fild08", x: 172, y: 359}
+      7232: {name: "Dispatched Instructor", map: "ice_dun01", x: 154, y: 13}
+      7237: {name: "Dispatched Instructor", map: "mid_camp", x: 212, y: 229}
   7219:
     region: "moc_para01"
     giver: {name: "Instructor Ur", map: "moc_para01", x: 23, y: 35}
@@ -1944,10 +2425,14 @@ quests:
     region: "moc_para01"
     giver: {name: "Blacksmith Thorn", map: "moc_para01", x: 111, y: 83}
     steps: [7240, 7241]
+    givers:
+      7241: {name: "Blacksmith Thorn", map: "moc_para01", x: 111, y: 83}
   7242:
     region: "malangdo"
     giver: {name: "Expert Cat", map: "malangdo", x: 165, y: 223}
     steps: [7242, 7243]
+    givers:
+      7243: {name: "[Meow Team] Charo", map: "malangdo", x: 211, y: 203}
   7244:
     region: "malangdo"
     giver: {name: "[Meow Team] Roku", map: "malangdo", x: 215, y: 201}
@@ -1956,6 +2441,8 @@ quests:
     region: "malangdo"
     giver: {name: "[Meow Team] Charo", map: "malangdo", x: 211, y: 203}
     steps: [7246, 7247]
+    givers:
+      7247: {name: "Cat Detective", map: "malangdo", x: 172, y: 178}
   7249:
     region: "malangdo"
     giver: {name: "Cat Detective", map: "malangdo", x: 172, y: 178}
@@ -1996,6 +2483,8 @@ quests:
     region: "malangdo"
     giver: {name: "Cat Detective", map: "malangdo", x: 172, y: 178}
     steps: [7258, 7259]
+    givers:
+      7259: {name: "[Meow Team] Charo", map: "malangdo", x: 211, y: 203}
   7260:
     region: "malangdo"
     giver: {name: "Cleanyang", map: "mal_in02", x: 76, y: 63}
@@ -2316,6 +2805,12 @@ quests:
     region: "eclage"
     giver: {name: "Traveler Chiba", map: "ecl_in01", x: 35, y: 51}
     steps: [7413, 7414, 7415, 7416, 7417, 7421, 7422]
+    givers:
+      7415: {name: "Eclage Guard", map: "ecl_in01", x: 82, y: 70}
+      7416: {name: "Chief of Staff", map: "ecl_in03", x: 245, y: 93}
+      7417: {name: "Mayor Jun Kardui", map: "ecl_in03", x: 41, y: 90}
+      7421: {name: "Eclage Guard", map: "ecl_in01", x: 82, y: 70}
+      7422: {name: "Mayor Jun Kardui", map: "ecl_in03", x: 41, y: 90}
   7418:
     region: "eclage"
     giver: {name: "Eclage Guard", map: "ecl_in01", x: 82, y: 70}
@@ -2344,34 +2839,60 @@ quests:
     region: "eclage"
     giver: {name: "Resting Laphine", map: "ecl_in03", x: 244, y: 57}
     steps: [7426, 7427]
+    givers:
+      7427: {name: "Traveler Fome", map: "ecl_in01", x: 32, y: 52}
   7428:
     region: "eclage"
     giver: {name: "Eclage Guard", map: "ecl_in01", x: 82, y: 70}
     steps: [7428, 7429]
+    givers:
+      7429: {name: "Eclage Guard", map: "ecl_in01", x: 82, y: 70}
   7430:
     region: "eclage"
     giver: {name: "Eclage Messenger Roy", map: "ecl_fild01", x: 205, y: 86}
     steps: [7430, 7431]
+    givers:
+      7431: {name: "Eclage Messenger Roy", map: "ecl_fild01", x: 205, y: 86}
   7432:
     region: "eclage"
     giver: {name: "Eclage Guard Leo", map: "eclage", x: 112, y: 40}
     steps: [7432, 7433]
+    givers:
+      7433: {name: "Eclage Guard Leo", map: "eclage", x: 112, y: 40}
   7434:
     region: "eclage"
     giver: {name: "Mayor Jun Kardui", map: "ecl_in03", x: 41, y: 90}
     steps: [7434, 7435, 7436, 7437, 7438, 7439]
+    givers:
+      7435: {name: "Hisie", map: "ecl_tdun04", x: 32, y: 35}
+      7436: {name: "Hisie", map: "ecl_tdun04", x: 32, y: 35}
+      7437: {name: "Chief of Staff", map: "ecl_in03", x: 245, y: 93}
+      7438: {name: "Chief of Staff", map: "ecl_in03", x: 245, y: 93}
+      7439: {name: "Hisie", map: "ecl_tdun04", x: 32, y: 35}
   7440:
     region: "eclage"
     giver: {name: "Eclage Guard", map: "ecl_in01", x: 82, y: 70}
     steps: [7440, 7441, 7442, 7443, 7444]
+    givers:
+      7441: {name: "Hisie", map: "ecl_tdun04", x: 32, y: 35}
+      7443: {name: "Mayor Jun Kardui", map: "ecl_in03", x: 41, y: 90}
   7445:
     region: "eclage"
     giver: {name: "Hisie", map: "ecl_tdun04", x: 32, y: 35}
     steps: [7445, 7446, 7447]
+    givers:
+      7446: {name: "Chief of Staff", map: "ecl_in03", x: 245, y: 93}
+      7447: {name: "Chief of Staff", map: "ecl_in03", x: 245, y: 93}
   7448:
     region: "eclage"
     giver: {name: "Mayor Jun Kardui", map: "ecl_in03", x: 41, y: 90}
     steps: [7448, 7449, 7450, 7451, 7452, 7453]
+    givers:
+      7449: {name: "Chief of Staff", map: "ecl_in03", x: 245, y: 93}
+      7450: {name: "Chief of Staff", map: "ecl_in03", x: 245, y: 93}
+      7451: {name: "Hisie", map: "1@ecl", x: 144, y: 27}
+      7452: {name: "Mayor Jun Kardui", map: "ecl_in03", x: 41, y: 90}
+      7453: {name: "Dead Laphine", map: "bif_fild02", x: 311, y: 91}
   7568:
     region: "dali"
     giver: {name: "Historian Shep", map: "dali02", x: 134, y: 119}
@@ -2586,6 +3107,8 @@ quests:
     region: "verus04"
     giver: {name: "Machinist Lloyd", map: "verus03", x: 103, y: 177}
     steps: [7628, 7629]
+    givers:
+      7629: {name: "Machinist Lloyd", map: "verus03", x: 103, y: 177}
   7641:
     region: "verus04"
     giver: {name: "Ian Atnad", map: "verus04", x: 144, y: 193}
@@ -2920,6 +3443,8 @@ quests:
     region: "payon"
     giver: {name: "Muyeon", map: "payon_in03", x: 33, y: 95}
     steps: [7780, 7781]
+    givers:
+      7781: {name: "Shimmering Portal", map: "pay_dun03", x: 140, y: 46}
   7782:
     region: "pay_d03_i"
     giver: {name: "Scholar Chunghae", map: "pay_d03_i", x: 149, y: 45}
@@ -3096,6 +3621,8 @@ quests:
     region: "sp_cor"
     giver: {name: "Juslan", map: "sp_cor", x: 155, y: 94}
     steps: [7867, 7868]
+    givers:
+      7868: {name: "Juslan", map: "sp_cor", x: 155, y: 94}
   7879:
     region: "einbech"
     giver: {name: "Apprentice Researcher Sally", map: "einbech", x: 143, y: 244}
@@ -3172,70 +3699,203 @@ quests:
     region: "cmd_fild07"
     giver: {name: "Test Guide", map: "in_moc_16", x: 21, y: 165}
     steps: [8000, 8001, 8002, 8003, 8004, 8005, 8006, 8007, 8008]
+    givers:
+      8001: {name: "Guildsman", map: "in_moc_16", x: 19, y: 33}
+      8002: {name: "Guildsman", map: "in_moc_16", x: 25, y: 90}
+      8005: {name: "Barcardi", map: "in_moc_16", x: 87, y: 48}
+      8007: {name: "Guildmaster", map: "in_moc_16", x: 149, y: 80}
+      8008: {name: "Guildsman", map: "in_moc_16", x: 19, y: 33}
   8009:
     region: "prontera"
     giver: {name: "High Bishop", map: "prt_church", x: 16, y: 41}
     steps: [8009, 8010, 8011, 8012, 8013, 8014, 8015, 8016]
+    givers:
+      8010: {name: "High Bishop", map: "prt_church", x: 16, y: 41}
+      8011: {name: "High Bishop", map: "prt_church", x: 16, y: 41}
+      8012: {name: "Peter S. Alberto", map: "job_prist", x: 24, y: 187}
+      8014: {name: "Sister Cecilia", map: "prt_church", x: 27, y: 24}
+      8015: {name: "Sister Cecilia", map: "prt_church", x: 27, y: 24}
+      8016: {name: "High Bishop", map: "prt_church", x: 16, y: 41}
   8017:
     region: "einbech"
     giver: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
     steps: [8017, 8018, 8019, 8020, 8021, 8022, 8023, 8024, 8025, 8026, 8027, 8028, 8029, 8030, 8031]
+    givers:
+      8019: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
+      8021: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
+      8023: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
+      8025: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
+      8027: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
+      8029: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
+      8030: {name: "Liotzburg", map: "einbroch", x: 132, y: 84}
+      8031: {name: "Zelmeto", map: "ein_in01", x: 67, y: 242}
   8032:
     region: "airplane_01"
     giver: {name: "Airship Captain", map: "airplane_01", x: 238, y: 154}
     steps: [8032, 8033, 8034, 8035]
+    givers:
+      8033: {name: "Airship Captain", map: "airplane", x: 236, y: 163}
+      8034: {name: "Airship Captain", map: "airplane", x: 236, y: 163}
+      8035: {name: "Airship Captain", map: "airplane_01", x: 238, y: 154}
   8036:
     region: "einbroch"
     giver: {name: "Hallen", map: "airplane", x: 236, y: 63}
     steps: [8036, 8037, 8038, 8039, 8040, 8041, 8042, 8043]
+    givers:
+      8037: {name: "Kaci", map: "airplane", x: 33, y: 69}
+      8038: {name: "Kaci", map: "airplane", x: 33, y: 69}
+      8039: {name: "Hallen", map: "airplane", x: 236, y: 63}
+      8040: {name: "Hallen", map: "airplane", x: 236, y: 63}
+      8041: {name: "Hallen", map: "airplane", x: 236, y: 63}
+      8042: {name: "Hallen", map: "airplane", x: 236, y: 63}
   8044:
     region: "yuno"
     giver: {name: "Euslan", map: "yuno", x: 111, y: 156}
     steps: [8044, 8045, 8046, 8047, 8048, 8049, 8050, 8051, 8052]
+    givers:
+      8045: {name: "Kaci", map: "airplane", x: 33, y: 69}
+      8046: {name: "Airship Captain", map: "airplane", x: 236, y: 163}
+      8047: {name: "Euslan", map: "yuno", x: 111, y: 156}
+      8048: {name: "Eukran", map: "que_bingo", x: 53, y: 190}
+      8049: {name: "Young Man", map: "odin_tem01", x: 130, y: 134}
+      8051: {name: "Young Man", map: "odin_tem01", x: 130, y: 134}
+      8052: {name: "Young Man", map: "odin_tem01", x: 130, y: 134}
   8053:
     region: "hugel"
     giver: {name: "Allen Schuwell", map: "hu_in01", x: 387, y: 245}
     steps: [8053, 8054, 8055, 8056]
+    givers:
+      8054: {name: "Postell Schuwell", map: "hu_fild06", x: 34, y: 123}
+      8055: {name: "Allen Schuwell", map: "hu_in01", x: 387, y: 245}
+      8056: {name: "Allen Schuwell", map: "hu_in01", x: 387, y: 245}
   8057:
     region: "hugel"
     giver: {name: "Manainne", map: "hugel", x: 191, y: 172}
     steps: [8057, 8058, 8059, 8060, 8061, 8062, 8063]
+    givers:
+      8058: {name: "Manainne", map: "hugel", x: 191, y: 172}
+      8059: {name: "El Schatt", map: "hugel", x: 196, y: 164}
+      8060: {name: "Perfitz", map: "hugel", x: 100, y: 103}
+      8061: {name: "El Schatt", map: "hugel", x: 196, y: 164}
+      8062: {name: "Manainne", map: "hugel", x: 191, y: 172}
+      8063: {name: "A Spirit", map: "niflheim", x: 90, y: 106}
   8064:
     region: "hugel"
     giver: {name: "Cellette Lavit", map: "hu_in01", x: 15, y: 372}
     steps: [8064, 8065, 8066, 8067, 8068, 8069, 8070, 8071, 8072, 8073, 8074, 8075]
+    givers:
+      8065: {name: "Cellette Lavit", map: "hu_in01", x: 15, y: 372}
+      8066: {name: "Cellette Lavit", map: "hu_in01", x: 15, y: 372}
+      8067: {name: "Cellette Lavit", map: "hu_in01", x: 15, y: 372}
+      8068: {name: "Neha", map: "hugel", x: 76, y: 134}
+      8069: {name: "Maewan", map: "hugel", x: 87, y: 139}
+      8070: {name: "Layoma", map: "hugel", x: 84, y: 125}
+      8071: {name: "Erjan", map: "hugel", x: 102, y: 161}
+      8072: {name: "Neha", map: "hugel", x: 76, y: 134}
+      8073: {name: "Maewan", map: "hugel", x: 87, y: 139}
+      8074: {name: "Layoma", map: "hugel", x: 84, y: 125}
+      8075: {name: "Erjan", map: "hugel", x: 102, y: 161}
   8076:
     region: "einbech"
     giver: {name: "Klitzer", map: "ein_in01", x: 200, y: 101}
     steps: [8076, 8077, 8078, 8079, 8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 8088]
+    givers:
+      8077: {name: "Calla", map: "ein_in01", x: 31, y: 138}
+      8078: {name: "Megass", map: "ein_in01", x: 21, y: 147}
+      8079: {name: "Klitzer", map: "ein_in01", x: 200, y: 101}
+      8080: {name: "Calla", map: "ein_in01", x: 31, y: 138}
+      8081: {name: "Klitzer", map: "ein_in01", x: 200, y: 101}
+      8082: {name: "Kaijeta", map: "ein_in01", x: 191, y: 102}
+      8083: {name: "Satra", map: "ein_in01", x: 31, y: 151}
+      8084: {name: "Satra", map: "ein_in01", x: 31, y: 151}
+      8085: {name: "Satra", map: "ein_in01", x: 31, y: 151}
+      8086: {name: "Klitzer", map: "ein_in01", x: 200, y: 101}
+      8087: {name: "Kaijeta", map: "ein_in01", x: 191, y: 102}
+      8088: {name: "Klitzer", map: "ein_in01", x: 200, y: 101}
   8089:
     region: "morocc"
     giver: {name: "Vincent", map: "ra_in01", x: 384, y: 246}
     steps: [8089, 8090, 8091, 8092, 8093, 8094, 8095, 8096, 8097, 8098, 8099]
+    givers:
+      8090: {name: "Logan", map: "rachel", x: 114, y: 232}
+      8091: {name: "Manson", map: "ra_in01", x: 372, y: 200}
+      8092: {name: "Jenny", map: "rachel", x: 48, y: 237}
+      8093: {name: "Idle Merchant", map: "rachel", x: 120, y: 47}
+      8094: {name: "Suspicious Man", map: "ra_fild01", x: 245, y: 325}
+      8095: {name: "Vincent", map: "ra_in01", x: 384, y: 246}
+      8096: {name: "Kid", map: "rachel", x: 263, y: 32}
+      8097: {name: "Vincent", map: "ra_in01", x: 384, y: 246}
+      8098: {name: "Jenny", map: "rachel", x: 48, y: 237}
+      8099: {name: "Vincent", map: "ra_in01", x: 384, y: 246}
   8100:
     region: "rachel"
     giver: {name: "High Priest Zhed", map: "ra_temin", x: 277, y: 159}
     steps: [8100, 8101, 8102, 8103, 8104, 8105]
+    givers:
+      8101: {name: "Pope", map: "ra_temsky", x: 99, y: 99}
+      8102: {name: "High Priest Zhed", map: "ra_temin", x: 277, y: 159}
+      8104: {name: "High Priest Zhed", map: "ra_temin", x: 277, y: 159}
   8106:
     region: "morocc"
     giver: {name: "Mr. Shendar", map: "ra_in01", x: 250, y: 19}
     steps: [8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 8115, 8116, 8117, 8118, 8119, 8120, 8121, 8122]
+    givers:
+      8107: {name: "Lachellen", map: "rachel", x: 73, y: 244}
+      8108: {name: "Katinshuell", map: "ra_in01", x: 235, y: 194}
+      8109: {name: "Mr. Shendar", map: "ra_in01", x: 250, y: 19}
+      8111: {name: "Lachellen", map: "rachel", x: 73, y: 244}
+      8113: {name: "Mr. Shendar", map: "ra_in01", x: 250, y: 19}
+      8115: {name: "Katinshuell", map: "ra_in01", x: 235, y: 194}
+      8116: {name: "Lachellen", map: "rachel", x: 73, y: 244}
+      8117: {name: "Grandma", map: "rachel", x: 266, y: 35}
+      8118: {name: "Mr. Shendar", map: "ra_in01", x: 250, y: 19}
+      8120: {name: "Katinshuell", map: "ra_in01", x: 235, y: 194}
+      8121: {name: "Katinshuell", map: "ra_in01", x: 235, y: 194}
+      8122: {name: "Katinshuell", map: "ra_in01", x: 235, y: 194}
   8123:
     region: "ayothaya"
     giver: {name: "Einon", map: "ayothaya", x: 196, y: 265}
     steps: [8123, 8124, 8125, 8126]
+    givers:
+      8124: {name: "Cook", map: "ayo_in01", x: 145, y: 163}
+      8125: {name: "Cook", map: "ayo_in01", x: 145, y: 163}
+      8126: {name: "Cook", map: "ayo_in01", x: 145, y: 163}
   8127:
     region: "ama_test"
     giver: {name: "Grandma", map: "ama_test", x: 50, y: 93}
     steps: [8127, 8128, 8129, 8130]
+    givers:
+      8128: {name: "Coach", map: "ama_test", x: 50, y: 100}
+      8129: {name: "Coach", map: "ama_test", x: 50, y: 100}
+      8130: {name: "Coach", map: "ama_test", x: 50, y: 100}
   8131:
     region: "amatsu"
     giver: {name: "Gate Soldier", map: "amatsu", x: 164, y: 174}
     steps: [8131, 8132, 8133, 8134, 8135]
+    givers:
+      8132: {name: "Lord of Palace", map: "ama_in02", x: 200, y: 176}
+      8133: {name: "Kouji", map: "amatsu", x: 189, y: 166}
+      8134: {name: "Kitsune Mask", map: "ama_in01", x: 180, y: 173}
+      8135: {name: "Grandma", map: "ama_in01", x: 22, y: 111}
   8196:
     region: "mid_camp"
     giver: {name: "Research Official", map: "mid_campin", x: 376, y: 120}
     steps: [8196, 8197, 8198, 8199, 8200, 8201, 8202, 8203, 8204, 8205, 8206, 8207, 8208, 8209, 8210]
+    givers:
+      8197: {name: "Ryosen", map: "mid_camp", x: 165, y: 245}
+      8198: {name: "Ryosen", map: "mid_camp", x: 165, y: 245}
+      8199: {name: "Research Official", map: "mid_campin", x: 376, y: 120}
+      8200: {name: "Ryosen", map: "mid_camp", x: 165, y: 245}
+      8201: {name: "Hansenne", map: "mid_camp", x: 222, y: 218}
+      8202: {name: "Hansenne", map: "mid_camp", x: 222, y: 218}
+      8203: {name: "Hue", map: "mid_camp", x: 247, y: 255}
+      8204: {name: "Hue", map: "mid_camp", x: 247, y: 255}
+      8205: {name: "Ryosen", map: "mid_camp", x: 165, y: 245}
+      8206: {name: "Research Official", map: "mid_campin", x: 376, y: 120}
+      8207: {name: "Research Official", map: "mid_campin", x: 376, y: 120}
+      8208: {name: "Hansenne", map: "mid_camp", x: 222, y: 218}
+      8209: {name: "Hue", map: "mid_camp", x: 247, y: 255}
+      8210: {name: "Ryosen", map: "mid_camp", x: 165, y: 245}
   8240:
     region: "instances"
     steps: [8240]
@@ -3259,10 +3919,14 @@ quests:
     region: "mid_camp"
     giver: {name: "Arunafeltz Linguist", map: "mid_campin", x: 168, y: 82}
     steps: [8245, 8246]
+    givers:
+      8246: {name: "Rune-Midgarts Magician", map: "mid_camp", x: 147, y: 256}
   8247:
     region: "mid_camp"
     giver: {name: "Rune-Midgarts Magician", map: "mid_camp", x: 147, y: 256}
     steps: [8247, 8248]
+    givers:
+      8248: {name: "Arunafeltz Linguist", map: "mid_campin", x: 168, y: 82}
   8249:
     region: "mid_camp"
     giver: {name: "Schwarzwald Mechanic", map: "mid_camp", x: 197, y: 237}
@@ -3323,14 +3987,20 @@ quests:
     region: "geffen"
     giver: {name: "Magician Nillem", map: "glast_01", x: 191, y: 273}
     steps: [8541, 8542]
+    givers:
+      8542: {name: "Magician Nillem", map: "glast_01", x: 191, y: 273}
   8544:
     region: "geffen"
     giver: {name: "Magician Nillem", map: "glast_01", x: 191, y: 273}
     steps: [8544, 8545]
+    givers:
+      8545: {name: "Magician Nillem", map: "glast_01", x: 191, y: 273}
   8547:
     region: "geffen"
     giver: {name: "Magician Nillem", map: "glast_01", x: 191, y: 273}
     steps: [8547, 8548]
+    givers:
+      8548: {name: "Magician Nillem", map: "glast_01", x: 191, y: 273}
   8550:
     region: "yuno"
     giver: {name: "Lily Blanc", map: "yuno_fild03", x: 38, y: 146}
@@ -3459,6 +4129,8 @@ quests:
     region: "niflheim"
     giver: {name: "Tired looking dead", map: "niflheim", x: 164, y: 102}
     steps: [8650, 8652]
+    givers:
+      8652: {name: "Tired looking dead", map: "niflheim", x: 164, y: 102}
   8651:
     region: "niflheim"
     giver: {name: "Tired looking dead", map: "niflheim", x: 164, y: 102}
@@ -3467,6 +4139,8 @@ quests:
     region: "niflheim"
     giver: {name: "Tired looking dead", map: "niflheim", x: 164, y: 102}
     steps: [8653, 8655]
+    givers:
+      8655: {name: "Tired looking dead", map: "niflheim", x: 164, y: 102}
   8654:
     region: "niflheim"
     giver: {name: "Tired looking dead", map: "niflheim", x: 164, y: 102}
@@ -3495,6 +4169,9 @@ quests:
     region: "rachel"
     giver: {name: "Masked Girl", map: "rachel", x: 182, y: 176}
     steps: [8682, 8683, 8684, 8685]
+    givers:
+      8683: {name: "Crowd", map: "rachel", x: 184, y: 171}
+      8684: {name: "Crowd", map: "rachel", x: 184, y: 171}
   8686:
     region: "rachel"
     giver: {name: "", map: "ra_temple", x: 30, y: 142}
@@ -3647,14 +4324,22 @@ quests:
     region: "icas_in"
     giver: {name: "Moryara", map: "jor_tail", x: 48, y: 241}
     steps: [8784, 8785, 8786]
+    givers:
+      8785: {name: "Moryara", map: "jor_tail", x: 48, y: 241}
+      8786: {name: "Moryara", map: "jor_tail", x: 48, y: 241}
   8787:
     region: "icas_in"
     giver: {name: "Zoryara", map: "icas_in", x: 241, y: 66}
     steps: [8787, 8788, 8789]
+    givers:
+      8788: {name: "Zoryara", map: "icas_in", x: 241, y: 66}
+      8789: {name: "Zoryara", map: "icas_in", x: 241, y: 66}
   8790:
     region: "icas_in"
     giver: {name: "Pabuyasavigand", map: "jor_nest", x: 235, y: 57}
     steps: [8790, 8791]
+    givers:
+      8791: {name: "Pabuyasavigand", map: "jor_nest", x: 235, y: 57}
   8792:
     region: "icas_in"
     giver: {name: "Pabuyasavigand", map: "jor_nest", x: 235, y: 57}
@@ -3679,10 +4364,15 @@ quests:
     region: "icas_in"
     giver: {name: "Sidrgand", map: "jor_nest", x: 239, y: 244}
     steps: [8797, 8798]
+    givers:
+      8798: {name: "Sidrgand", map: "jor_nest", x: 239, y: 244}
   8799:
     region: "icas_in"
     giver: {name: "Yamurisnigand", map: "jor_nest", x: 277, y: 257}
     steps: [8799, 8800, 8801]
+    givers:
+      8800: {name: "Yamurisnigand", map: "jor_nest", x: 277, y: 257}
+      8801: {name: "Yamurisnigand", map: "jor_nest", x: 277, y: 257}
   8802:
     region: "icas_in"
     giver: {name: "Yamurisnigand", map: "jor_nest", x: 277, y: 257}
@@ -3779,10 +4469,28 @@ quests:
     region: "prontera"
     giver: {name: "Chivalry Captain", map: "prt_in", x: 88, y: 101}
     steps: [9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012]
+    givers:
+      9001: {name: "Sir Andrew", map: "prt_in", x: 75, y: 107}
+      9002: {name: "Sir Andrew", map: "prt_in", x: 75, y: 107}
+      9003: {name: "Sir Andrew", map: "prt_in", x: 75, y: 107}
+      9004: {name: "Sir Siracuse", map: "prt_in", x: 71, y: 91}
+      9005: {name: "Sir Windsor", map: "prt_in", x: 79, y: 94}
+      9006: {name: "Sir Windsor", map: "prt_in", x: 79, y: 94}
+      9008: {name: "Lady Amy", map: "prt_in", x: 69, y: 107}
+      9009: {name: "Lady Amy", map: "prt_in", x: 69, y: 107}
+      9010: {name: "Sir Edmond", map: "prt_in", x: 70, y: 99}
+      9011: {name: "Warp", map: "job_knt", x: 143, y: 57}
+      9012: {name: "Sir Gray", map: "prt_in", x: 87, y: 92}
   9013:
     region: "geffen"
     giver: {name: "Wizard Guildsman", map: "gef_tower", x: 111, y: 37}
     steps: [9013, 9014, 9015, 9016, 9017, 9018]
+    givers:
+      9014: {name: "Wizard Guildsman", map: "gef_tower", x: 111, y: 37}
+      9015: {name: "Wizard Guildsman", map: "gef_tower", x: 111, y: 37}
+      9016: {name: "Gloomy Wizard", map: "gef_tower", x: 102, y: 24}
+      9017: {name: "Gloomy Wizard", map: "gef_tower", x: 102, y: 24}
+      9018: {name: "Room of Fire", map: "job_wiz", x: 1, y: 6}
   9028:
     region: "brasilis"
     giver: {name: "Lucia", map: "brasilis", x: 192, y: 133}
@@ -3795,14 +4503,27 @@ quests:
     region: "brasilis"
     giver: {name: "Angelo", map: "brasilis", x: 297, y: 307}
     steps: [9030, 9031, 9032]
+    givers:
+      9032: {name: "Angelo", map: "brasilis", x: 297, y: 307}
   9155:
     region: "dewata"
     giver: {name: "Tribal Chief Paiko", map: "dew_in01", x: 15, y: 49}
     steps: [9155, 9156, 9157]
+    givers:
+      9156: {name: "Tribal Chief Paiko", map: "dew_in01", x: 15, y: 49}
+      9157: {name: "Tribal Chief Paiko", map: "dew_in01", x: 15, y: 49}
   9158:
     region: "dewata"
     giver: {name: "Tribal Chief Paiko", map: "dew_in01", x: 15, y: 49}
     steps: [9158, 9159, 9160, 9161, 9162, 9163, 9164, 9165]
+    givers:
+      9159: {name: "Jaty Tribe Warrior", map: "dew_fild01", x: 78, y: 288}
+      9160: {name: "Tribal Chief Paiko", map: "dew_in01", x: 15, y: 49}
+      9161: {name: "Tribe Manager", map: "dew_fild01", x: 185, y: 300}
+      9162: {name: "Tribal Chief Paiko", map: "dew_in01", x: 15, y: 49}
+      9163: {name: "Gatekeeper of Krakatau", map: "dewata", x: 235, y: 56}
+      9164: {name: "Tribal Chief Paiko", map: "dew_in01", x: 15, y: 49}
+      9165: {name: "Borobudur Temple Manager", map: "dewata", x: 78, y: 192}
   9167:
     region: "moc_para01"
     giver: {name: "Tutorial Instructor", map: "moc_para01", x: 34, y: 178}
@@ -3815,6 +4536,8 @@ quests:
     region: "moc_para01"
     giver: {name: "Tutorial Instructor", map: "moc_para01", x: 34, y: 178}
     steps: [9169, 9170]
+    givers:
+      9170: {name: "Tutorial Instructor", map: "moc_para01", x: 34, y: 178}
   9171:
     region: "moc_para01"
     giver: {name: "Tutorial Instructor", map: "moc_para01", x: 34, y: 178}
@@ -3843,14 +4566,32 @@ quests:
     region: "eclage"
     giver: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
     steps: [9225, 9226, 9227, 9228, 9229, 9230, 9231, 9232, 9233, 9234, 9235, 9236, 9237, 9238, 9239, 9262]
+    givers:
+      9227: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
+      9228: {name: "Father Dames", map: "ecl_in04", x: 85, y: 110}
+      9229: {name: "Mother Rosa", map: "ecl_in04", x: 77, y: 104}
+      9231: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
+      9232: {name: "Cruyan", map: "eclage", x: 164, y: 102}
+      9233: {name: "Balumin", map: "ecl_fild01", x: 98, y: 299}
+      9234: {name: "Wandering Merchant", map: "eclage", x: 222, y: 131}
+      9235: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
+      9236: {name: "Daughter Luen", map: "ecl_in04", x: 208, y: 194}
+      9237: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
+      9238: {name: "Father Dames", map: "ecl_in04", x: 85, y: 110}
+      9239: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
+      9262: {name: "Cruyan", map: "eclage", x: 164, y: 102}
   9240:
     region: "eclage"
     giver: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
     steps: [9240, 9241, 9242, 9243]
+    givers:
+      9241: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
   9244:
     region: "eclage"
     giver: {name: "Mother Rosa", map: "ecl_in04", x: 77, y: 104}
     steps: [9244, 9245, 9246, 9247]
+    givers:
+      9245: {name: "Mother Rosa", map: "ecl_in04", x: 77, y: 104}
   9248:
     region: "eclage"
     giver: {name: "", map: "ecl_in04", x: 81, y: 106}
@@ -3879,6 +4620,8 @@ quests:
     region: "eclage"
     giver: {name: "A foreign substance", map: "ecl_in04", x: 80, y: 105}
     steps: [9257, 9258]
+    givers:
+      9258: {name: "Daughter Luen", map: "ecl_in04", x: 78, y: 108}
   9259:
     region: "eclage"
     giver: {name: "Cruyan", map: "eclage", x: 164, y: 102}
@@ -3901,10 +4644,14 @@ quests:
     region: "instances"
     giver: {name: "Receptionist", map: "1@gef", x: 122, y: 58}
     steps: [9294, 9295]
+    givers:
+      9295: {name: "Geffen Academy Master", map: "1@ge_st", x: 102, y: 49}
   9307:
     region: "instances"
     giver: {name: "Fenrir", map: "1@ge_st", x: 114, y: 50}
     steps: [9307, 9308]
+    givers:
+      9308: {name: "Fenrir", map: "1@ge_st", x: 114, y: 50}
   9309:
     region: "gonryun"
     giver: {name: "Warp Agent", map: "gonryun", x: 165, y: 129}
@@ -3933,6 +4680,8 @@ quests:
     region: "gonryun"
     giver: {name: "Warp Agent", map: "gonryun", x: 165, y: 129}
     steps: [9315, 9316]
+    givers:
+      9316: {name: "Warp Agent", map: "gonryun", x: 165, y: 129}
   9318:
     region: "moro_vol"
     giver: {name: "Senior Tracker", map: "moro_cav", x: 61, y: 69}
@@ -3957,6 +4706,8 @@ quests:
     region: "prt_q"
     giver: {name: "Fortress Entry Warp Portal", map: "prt_q", x: 243, y: 75}
     steps: [9418, 9419]
+    givers:
+      9419: {name: "Scientist Doyeon", map: "prt_q", x: 249, y: 79}
   9427:
     region: "prt_q"
     giver: {name: "Scientist Doyeon", map: "prt_q", x: 249, y: 79}
@@ -4015,10 +4766,39 @@ quests:
     region: "aldebaran"
     giver: {name: "Promotional Staff", map: "aldebaran", x: 127, y: 138}
     steps: [10057, 10058, 10059, 10060, 10061, 10062, 10063, 10064, 10065, 10066, 10067, 10068, 10069, 10070, 10071, 10072, 10073, 10074, 10075, 10076, 10077, 10078]
+    givers:
+      10058: {name: "Promotional Staff", map: "aldebaran", x: 127, y: 138}
+      10059: {name: "Promotional Staff", map: "aldebaran", x: 127, y: 138}
+      10060: {name: "Promotional Staff", map: "geffen", x: 90, y: 67}
+      10061: {name: "Promotional Staff", map: "geffen", x: 90, y: 67}
+      10062: {name: "Promotional Staff", map: "geffen", x: 90, y: 67}
+      10066: {name: "Sikaiz", map: "lhz_in01", x: 132, y: 259}
+      10067: {name: "Sikaiz", map: "lhz_in01", x: 132, y: 259}
+      10068: {name: "Sikaiz", map: "lhz_in01", x: 132, y: 259}
+      10070: {name: "Sikaiz", map: "lhz_in01", x: 132, y: 259}
+      10071: {name: "Sikaiz", map: "lhz_in01", x: 132, y: 259}
+      10072: {name: "Alliance Manager", map: "ra_temple", x: 119, y: 113}
+      10073: {name: "Sikaiz", map: "lhz_in01", x: 132, y: 259}
+      10074: {name: "Sikaiz", map: "lhz_in01", x: 132, y: 259}
+      10075: {name: "Officer A", map: "lhz_in01", x: 32, y: 22}
+      10076: {name: "Officer A", map: "lhz_in01", x: 32, y: 22}
+      10077: {name: "Munkenro", map: "moc_fild22b", x: 230, y: 197}
+      10078: {name: "Munkenro", map: "moc_fild22b", x: 230, y: 197}
   10079:
     region: "alberta"
     giver: {name: "Iromo's Mother", map: "alberta_in", x: 120, y: 93}
     steps: [10079, 10080, 10081, 10082, 10083, 10084, 10085, 10086, 10087, 10088, 10089]
+    givers:
+      10080: {name: "Iromo", map: "alberta_in", x: 131, y: 95}
+      10081: {name: "Little Boy", map: "alberta", x: 45, y: 106}
+      10082: {name: "Little Boy", map: "alberta", x: 45, y: 106}
+      10083: {name: "Little Boy", map: "alberta", x: 45, y: 106}
+      10084: {name: "Iromo", map: "alberta_in", x: 131, y: 95}
+      10085: {name: "Iromo", map: "alberta_in", x: 131, y: 95}
+      10086: {name: "Iromo", map: "alberta_in", x: 131, y: 95}
+      10087: {name: "Iromo", map: "alberta_in", x: 131, y: 95}
+      10088: {name: "Iromo", map: "alberta_in", x: 131, y: 95}
+      10089: {name: "Iromo", map: "alberta_in", x: 131, y: 95}
   10102:
     region: "moc_para01"
     giver: {name: "Mission [71 - 85]", map: "moc_para01", x: 44, y: 38}
@@ -4043,14 +4823,36 @@ quests:
     region: "hugel"
     giver: {name: "Alex", map: "hu_in01", x: 19, y: 161}
     steps: [11000, 11001, 11002, 11003, 11004, 11005, 11006, 11007, 11008]
+    givers:
+      11001: {name: "Alex", map: "hu_in01", x: 19, y: 161}
+      11002: {name: "Alex", map: "hu_in01", x: 19, y: 161}
+      11003: {name: "Laura", map: "hu_in01", x: 14, y: 11}
+      11004: {name: "Laura", map: "hu_in01", x: 14, y: 11}
+      11005: {name: "Laura", map: "hu_in01", x: 14, y: 11}
+      11006: {name: "Laura", map: "hu_in01", x: 14, y: 11}
+      11007: {name: "Laura", map: "hu_in01", x: 14, y: 11}
+      11008: {name: "Ashe", map: "hu_in01", x: 162, y: 85}
   11009:
     region: "einbech"
     giver: {name: "Morriphen", map: "ein_in01", x: 16, y: 36}
     steps: [11009, 11010, 11011, 11012, 11013, 11014, 11015, 11016]
+    givers:
+      11010: {name: "Siria", map: "hu_in01", x: 326, y: 307}
+      11011: {name: "Dono", map: "lighthalzen", x: 88, y: 79}
+      11012: {name: "Dono", map: "lighthalzen", x: 88, y: 79}
+      11013: {name: "Makkie", map: "lhz_in03", x: 193, y: 28}
+      11014: {name: "Dono", map: "lighthalzen", x: 88, y: 79}
+      11015: {name: "Morriphen", map: "ein_in01", x: 16, y: 36}
+      11016: {name: "Siria", map: "hu_in01", x: 326, y: 307}
   11017:
     region: "yuno"
     giver: {name: "Scholar", map: "yuno_in04", x: 190, y: 125}
     steps: [11017, 11018, 11019, 11020, 11021, 11022]
+    givers:
+      11019: {name: "Scholar", map: "yuno_in04", x: 190, y: 125}
+      11020: {name: "Scholar", map: "yuno_in04", x: 190, y: 125}
+      11021: {name: "Scholar", map: "yuno_in04", x: 190, y: 125}
+      11022: {name: "Scholar", map: "yuno_in04", x: 190, y: 125}
   11029:
     region: "alberta"
     giver: {name: "Grandpa Turtle", map: "alberta_in", x: 23, y: 104}
@@ -4059,18 +4861,53 @@ quests:
     region: "prontera"
     giver: {name: "Erious", map: "prt_in", x: 161, y: 20}
     steps: [11038, 11039, 11040, 11041, 11042, 11043]
+    givers:
+      11039: {name: "Billik", map: "umbala", x: 215, y: 181}
+      11040: {name: "Feylin", map: "niflheim", x: 153, y: 215}
+      11041: {name: "Feylin", map: "niflheim", x: 153, y: 215}
+      11042: {name: "Feylin", map: "niflheim", x: 153, y: 215}
+      11043: {name: "Feylin", map: "niflheim", x: 153, y: 215}
   11044:
     region: "louyang"
     giver: {name: "Doctor", map: "lou_in02", x: 265, y: 69}
     steps: [11044, 11045, 11046, 11047, 11048, 11049, 11050, 11051, 11052, 11053, 11054, 11055, 11056, 11057]
+    givers:
+      11045: {name: "Tool Shop Master", map: "lou_in02", x: 248, y: 166}
+      11046: {name: "Storage Keeper", map: "lou_in02", x: 201, y: 166}
+      11047: {name: "Storage Keeper", map: "lou_in02", x: 201, y: 166}
+      11048: {name: "Storage Keeper", map: "lou_in02", x: 201, y: 166}
+      11049: {name: "Storage Keeper", map: "lou_in02", x: 201, y: 166}
+      11050: {name: "Storage Keeper", map: "lou_in02", x: 201, y: 166}
+      11051: {name: "City Hall Officer", map: "lou_in02", x: 210, y: 47}
+      11052: {name: "City Hall Officer", map: "lou_in02", x: 210, y: 47}
+      11053: {name: "City Hall Officer", map: "lou_in02", x: 210, y: 47}
+      11054: {name: "City Hall Officer", map: "lou_in02", x: 210, y: 47}
+      11055: {name: "Studying Officer", map: "lou_in02", x: 156, y: 38}
+      11056: {name: "Storage Keeper", map: "lou_in02", x: 201, y: 166}
+      11057: {name: "Doctor", map: "lou_in02", x: 265, y: 69}
   11070:
     region: "louyang"
     giver: {name: "Poison King", map: "lou_in02", x: 123, y: 39}
     steps: [11070, 11071, 11072, 11073, 11074, 11075, 11076, 11077, 11078, 11079, 11080, 11081, 11082, 11083]
+    givers:
+      11071: {name: "Employee", map: "lou_in02", x: 253, y: 45}
+      11072: {name: "Employee", map: "lou_in02", x: 253, y: 45}
+      11073: {name: "Employee", map: "lou_in02", x: 253, y: 45}
+      11074: {name: "Lady", map: "lou_fild01", x: 224, y: 348}
+      11075: {name: "Employee", map: "lou_in02", x: 253, y: 45}
+      11076: {name: "Employee", map: "lou_in02", x: 253, y: 45}
+      11078: {name: "Poison King", map: "lou_in02", x: 123, y: 39}
+      11079: {name: "Poison King", map: "lou_in02", x: 123, y: 39}
+      11081: {name: "Poison King", map: "lou_in02", x: 123, y: 39}
+      11082: {name: "Lord", map: "lou_in01", x: 99, y: 158}
+      11083: {name: "Poison King", map: "lou_in02", x: 123, y: 39}
   11084:
     region: "mid_camp"
     giver: {name: "Marian", map: "mid_camp", x: 222, y: 283}
     steps: [11084, 11085, 11086]
+    givers:
+      11085: {name: "Instructor", map: "mid_camp", x: 261, y: 284}
+      11086: {name: "Receptionist Brink", map: "mid_campin", x: 106, y: 122}
   11087:
     region: "mid_camp"
     giver: {name: "Post", map: "mid_camp", x: 267, y: 263}
@@ -4079,14 +4916,26 @@ quests:
     region: "mid_camp"
     giver: {name: "Instructor", map: "mid_camp", x: 261, y: 284}
     steps: [11091, 11092, 11093, 11094, 11095, 11096, 11097, 11098]
+    givers:
+      11092: {name: "Marian", map: "mid_camp", x: 222, y: 283}
+      11093: {name: "Instructor", map: "mid_camp", x: 261, y: 284}
+      11094: {name: "Jan", map: "mid_camp", x: 160, y: 298}
+      11095: {name: "Instructor", map: "mid_camp", x: 261, y: 284}
+      11096: {name: "Gerard", map: "mid_camp", x: 30, y: 168}
+      11097: {name: "Instructor", map: "mid_camp", x: 261, y: 284}
+      11098: {name: "Alberto", map: "man_fild01", x: 80, y: 248}
   11099:
     region: "mid_camp"
     giver: {name: "Instructor", map: "mid_camp", x: 261, y: 284}
     steps: [11099, 11100]
+    givers:
+      11100: {name: "Otto", map: "mid_camp", x: 123, y: 290}
   11101:
     region: "mid_camp"
     giver: {name: "Bazett Teablack", map: "mid_camp", x: 283, y: 198}
     steps: [11101, 11102]
+    givers:
+      11102: {name: "Bazett Teablack", map: "mid_camp", x: 283, y: 198}
   11104:
     region: "mid_camp"
     giver: {name: "Bazett Teablack", map: "mid_camp", x: 283, y: 198}
@@ -4147,14 +4996,39 @@ quests:
     region: "dicastes01"
     giver: {name: "Frede", map: "dic_in01", x: 165, y: 104}
     steps: [11171, 11172, 11173, 11174, 11175, 11176]
+    givers:
+      11172: {name: "Frede", map: "dic_in01", x: 165, y: 104}
+      11173: {name: "Frede", map: "dic_in01", x: 165, y: 104}
+      11174: {name: "Bouy", map: "dic_in01", x: 349, y: 129}
+      11175: {name: "Bouy", map: "dic_in01", x: 349, y: 129}
+      11176: {name: "Bouy", map: "dic_in01", x: 349, y: 129}
   11182:
     region: "mid_camp"
     giver: {name: "Theore", map: "mid_camp", x: 148, y: 222}
     steps: [11182, 11183, 11184, 11185, 11186, 11187, 11188, 11194, 11200]
+    givers:
+      11183: {name: "Theore", map: "mid_camp", x: 148, y: 222}
+      11186: {name: "Theore", map: "mid_camp", x: 148, y: 222}
+      11187: {name: "Tired-looking Fairy", map: "splendide", x: 183, y: 117}
+      11188: {name: "Kusmi", map: "splendide", x: 119, y: 138}
+      11194: {name: "Theodore", map: "splendide", x: 304, y: 295}
+      11200: {name: "Pauchon", map: "splendide", x: 168, y: 301}
   11189:
     region: "splendide"
     giver: {name: "Kusmi", map: "splendide", x: 119, y: 138}
     steps: [11189, 11190, 11191, 11192, 11195, 11196, 11197, 11198, 11201, 11202, 11203, 11204]
+    givers:
+      11190: {name: "Kusmi", map: "splendide", x: 119, y: 138}
+      11191: {name: "Laphine Soldier", map: "splendide", x: 262, y: 376}
+      11192: {name: "Kusmi", map: "splendide", x: 119, y: 138}
+      11195: {name: "Theodore", map: "splendide", x: 304, y: 295}
+      11196: {name: "Theodore", map: "splendide", x: 304, y: 295}
+      11197: {name: "Laphine Soldier", map: "splendide", x: 262, y: 376}
+      11198: {name: "Theodore", map: "splendide", x: 304, y: 295}
+      11201: {name: "Pauchon", map: "splendide", x: 168, y: 301}
+      11202: {name: "Pauchon", map: "splendide", x: 168, y: 301}
+      11203: {name: "Laphine Soldier", map: "splendide", x: 262, y: 376}
+      11204: {name: "Pauchon", map: "splendide", x: 168, y: 301}
   11193:
     region: "mora"
     giver: {name: "Rondo", map: "mora", x: 35, y: 119}
@@ -4171,58 +5045,164 @@ quests:
     region: "mora"
     giver: {name: "Warehouse Manager", map: "mora", x: 185, y: 163}
     steps: [11206, 11207, 11208]
+    givers:
+      11207: {name: "Jones", map: "mora", x: 55, y: 124}
+      11208: {name: "Jones", map: "mora", x: 55, y: 124}
   11209:
     region: "malangdo"
     giver: {name: "Tomas", map: "mal_in02", x: 22, y: 62}
     steps: [11209, 11210, 11211, 11212, 11213, 11214, 11215, 11216, 11217, 11218, 11219, 11220, 11236, 11237, 11238, 11239]
+    givers:
+      11210: {name: "President of Meeting", map: "mal_in02", x: 182, y: 61}
+      11211: {name: "Scottfold", map: "mal_in02", x: 178, y: 66}
+      11212: {name: "Koon", map: "mal_in02", x: 177, y: 58}
+      11213: {name: "Linguist Devore", map: "mal_in02", x: 174, y: 64}
+      11214: {name: "Geologist Mali", map: "mal_in02", x: 179, y: 57}
+      11215: {name: "Brie", map: "mal_in02", x: 181, y: 55}
+      11216: {name: "Brie", map: "mal_in02", x: 181, y: 55}
+      11217: {name: "Rican", map: "mal_in01", x: 114, y: 169}
+      11218: {name: "Rican", map: "mal_in01", x: 114, y: 169}
+      11219: {name: "Dry Machine", map: "mal_in01", x: 116, y: 168}
+      11220: {name: "Rican", map: "mal_in01", x: 114, y: 169}
+      11236: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
+      11237: {name: "Linguist Devore", map: "mal_in02", x: 174, y: 64}
+      11238: {name: "Rican", map: "mal_in01", x: 114, y: 169}
+      11239: {name: "Rican", map: "mal_in01", x: 114, y: 169}
   11221:
     region: "malangdo"
     giver: {name: "Geologist Mali", map: "mal_in02", x: 179, y: 57}
     steps: [11221, 11222, 11223, 11224, 11240, 11241, 11242, 11243]
+    givers:
+      11222: {name: "Bob", map: "mal_in02", x: 140, y: 94}
+      11224: {name: "Bob", map: "mal_in02", x: 140, y: 94}
+      11240: {name: "Geologist Mali", map: "mal_in02", x: 179, y: 57}
+      11241: {name: "Bob", map: "mal_in02", x: 140, y: 94}
+      11243: {name: "Geologist Mali", map: "mal_in02", x: 179, y: 57}
   11225:
     region: "malangdo"
     giver: {name: "Geologist Mali", map: "mal_in02", x: 179, y: 57}
     steps: [11225, 11226, 11227, 11228]
+    givers:
+      11226: {name: "Linguist Devore", map: "mal_in02", x: 174, y: 64}
+      11227: {name: "Star Candy", map: "mal_dun01", x: 133, y: 125}
+      11228: {name: "Linguist Devore", map: "mal_in02", x: 174, y: 64}
   11229:
     region: "malangdo"
     giver: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
     steps: [11229, 11230, 11231, 11232, 11233, 11234, 11235]
+    givers:
+      11230: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
+      11231: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
+      11232: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
+      11233: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
+      11234: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
   11244:
     region: "malangdo"
     giver: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
     steps: [11244, 11245]
+    givers:
+      11245: {name: "Biscuit", map: "mal_dun01", x: 136, y: 122}
   11284:
     region: "malaya"
     giver: {name: "Nurse", map: "malaya", x: 55, y: 72}
     steps: [11284, 11285, 11286, 11287, 11288, 11289, 11290, 11291, 11292, 11293, 11294, 11295, 11296, 11297, 11298, 11299, 11300, 11301, 11302, 11303, 11304, 11305, 11306, 11307, 11308, 11309]
+    givers:
+      11285: {name: "Nurse", map: "malaya", x: 55, y: 72}
+      11287: {name: "Nurse", map: "malaya", x: 55, y: 72}
+      11288: {name: "Village Woman", map: "malaya", x: 64, y: 78}
+      11289: {name: "Nurse", map: "malaya", x: 55, y: 72}
+      11290: {name: "Village Man", map: "malaya", x: 62, y: 37}
+      11291: {name: "Nurse", map: "malaya", x: 55, y: 72}
+      11292: {name: "Dr. Boon", map: "malaya", x: 210, y: 200}
+      11294: {name: "Nurse", map: "malaya", x: 55, y: 72}
+      11297: {name: "Nurse", map: "malaya", x: 55, y: 72}
+      11298: {name: "Bent Old Lady", map: "malaya", x: 114, y: 183}
+      11299: {name: "Bent Old Lady", map: "malaya", x: 114, y: 183}
+      11300: {name: "Nurse", map: "malaya", x: 55, y: 72}
+      11301: {name: "Nurse", map: "ma_dun01", x: 35, y: 108}
+      11302: {name: "Suspicious Wooden Stick", map: "ma_dun01", x: 152, y: 23}
+      11303: {name: "Nurse", map: "ma_dun01", x: 147, y: 10}
+      11305: {name: "Bent Old Lady", map: "malaya", x: 114, y: 183}
+      11306: {name: "Bent Shaman", map: "malaya", x: 276, y: 367}
+      11308: {name: "Suspicious Wooden Stick", map: "ma_dun01", x: 152, y: 23}
+      11309: {name: "Bangungot Gate", map: "sec_in02", x: 27, y: 30}
   11310:
     region: "eclage"
     giver: {name: "Security Guard", map: "ecl_fild01", x: 94, y: 322}
     steps: [11310, 11311]
+    givers:
+      11311: {name: "Immigration Officer", map: "ecl_fild01", x: 111, y: 320}
   11312:
     region: "eclage"
     giver: {name: "Fairy Carpenter", map: "eclage", x: 102, y: 32}
     steps: [11312, 11313, 11314, 11315, 11316, 11317, 11318, 11319, 11320, 11321, 11322, 11323, 11324, 11325, 11326, 11327, 11328, 11329, 11330, 11331, 11332, 11333, 11334, 11335, 11336, 11337]
+    givers:
+      11313: {name: "Fairy Carpenter", map: "eclage", x: 102, y: 32}
+      11314: {name: "Golie", map: "ecl_fild01", x: 192, y: 94}
+      11315: {name: "Fairy Carpenter", map: "eclage", x: 102, y: 32}
+      11316: {name: "Glaces", map: "eclage", x: 283, y: 275}
+      11317: {name: "Yube", map: "eclage", x: 191, y: 200}
+      11318: {name: "Glaces", map: "eclage", x: 283, y: 275}
+      11319: {name: "Murah", map: "ecl_in01", x: 73, y: 51}
+      11320: {name: "Shul", map: "eclage", x: 265, y: 166}
+      11321: {name: "Tato", map: "eclage", x: 137, y: 169}
+      11322: {name: "Yube", map: "eclage", x: 191, y: 200}
+      11323: {name: "Yube", map: "eclage", x: 191, y: 200}
+      11324: {name: "Glaces", map: "eclage", x: 283, y: 275}
+      11325: {name: "Moreng", map: "eclage", x: 266, y: 216}
+      11326: {name: "Moreng", map: "eclage", x: 266, y: 216}
+      11327: {name: "Old Man", map: "ecl_in01", x: 60, y: 71}
+      11328: {name: "Traveler", map: "ecl_fild01", x: 97, y: 315}
+      11329: {name: "Sack Merchant", map: "ecl_in01", x: 70, y: 88}
+      11330: {name: "Moreng", map: "eclage", x: 266, y: 216}
+      11331: {name: "Glaces", map: "eclage", x: 283, y: 275}
+      11332: {name: "Yube", map: "ecl_in04", x: 182, y: 224}
+      11333: {name: "Yube", map: "ecl_in04", x: 182, y: 224}
+      11334: {name: "Delivery Man", map: "ecl_in01", x: 44, y: 53}
+      11335: {name: "Yube", map: "ecl_in04", x: 182, y: 224}
+      11336: {name: "Oliver", map: "ecl_in04", x: 179, y: 226}
   11349:
     region: "morocc"
     giver: {name: "Piled Rags", map: "morocc", x: 138, y: 238}
     steps: [11349, 11350, 11351, 11352, 11353]
+    givers:
+      11350: {name: "Piled Rags", map: "morocc", x: 138, y: 238}
+      11351: {name: "Piled Rags", map: "morocc", x: 138, y: 238}
+      11352: {name: "Tamarin", map: "moc_ruins", x: 106, y: 140}
+      11353: {name: "Tamarin", map: "dali", x: 112, y: 69}
   11354:
     region: "moro_vol"
     giver: {name: "Tamarin", map: "moro_vol", x: 132, y: 140}
     steps: [11354, 11355, 11356, 11357, 11358]
+    givers:
+      11355: {name: "Barget Tiblack", map: "moro_vol", x: 142, y: 131}
+      11356: {name: "Barget Tiblack", map: "moro_vol", x: 142, y: 131}
+      11357: {name: "Tamarin", map: "moro_vol", x: 132, y: 140}
+      11358: {name: "Tamarin", map: "moro_vol", x: 198, y: 179}
   11359:
     region: "moro_vol"
     giver: {name: "Barget Tiblack", map: "moro_vol", x: 142, y: 131}
     steps: [11359, 11360, 11361, 11362]
+    givers:
+      11360: {name: "Instructor Rugen", map: "moro_vol", x: 105, y: 71}
+      11361: {name: "Intoxicated Patient", map: "moro_vol", x: 104, y: 70}
+      11362: {name: "Instructor Rugen", map: "moro_vol", x: 105, y: 71}
   11363:
     region: "yuno"
     giver: {name: "Guide Elisha", map: "yuno_fild07", x: 216, y: 157}
     steps: [11363, 11364, 11365, 11366]
+    givers:
+      11364: {name: "Leitner", map: "lhz_in01", x: 75, y: 209}
+      11365: {name: "Guide Elisha", map: "yuno_fild07", x: 216, y: 157}
+      11366: {name: "Guide Scarlet", map: "verus04", x: 119, y: 220}
   11367:
     region: "verus04"
     giver: {name: "Du", map: "verus03", x: 46, y: 23}
     steps: [11367, 11368, 11369, 11370, 11371, 11372, 11373, 11374, 11375]
+    givers:
+      11372: {name: "Du", map: "verus03", x: 46, y: 23}
+      11374: {name: "Mark", map: "verus03", x: 88, y: 237}
+      11375: {name: "Tamarin", map: "verus03", x: 51, y: 256}
   11376:
     region: "yuno"
     giver: {name: "Guide Elisha", map: "yuno_fild07", x: 216, y: 157}
@@ -4243,6 +5223,14 @@ quests:
     region: "verus04"
     giver: {name: "Du", map: "verus01", x: 221, y: 65}
     steps: [11381, 11382, 11383, 11384, 11385, 11386, 11387, 11388, 11389]
+    givers:
+      11382: {name: "Fruit", map: "verus01", x: 151, y: 173}
+      11383: {name: "Mark", map: "un_bunker", x: 100, y: 96}
+      11384: {name: "Alph", map: "un_bunker", x: 363, y: 171}
+      11385: {name: "Alph", map: "un_bunker", x: 388, y: 86}
+      11386: {name: "Verity", map: "un_myst", x: 27, y: 208}
+      11388: {name: "Du", map: "un_myst", x: 100, y: 190}
+      11389: {name: "Weird piece", map: "un_myst", x: 333, y: 206}
   11394:
     region: "prontera"
     giver: {name: "Royal Chef", map: "prt_cas", x: 213, y: 177}
@@ -4251,10 +5239,28 @@ quests:
     region: "prontera"
     giver: {name: "Royal Head Chef", map: "prt_cas", x: 309, y: 200}
     steps: [11395, 11396, 11397, 11398, 11399, 11413, 11414, 11415, 11416, 11417, 11418, 11419, 11420]
+    givers:
+      11396: {name: "Royal Sauce Master", map: "prt_cas", x: 319, y: 211}
+      11397: {name: "Royal Sauce Master", map: "prt_cas", x: 319, y: 211}
+      11398: {name: "Royal Head Chef", map: "prt_cas", x: 309, y: 200}
+      11413: {name: "Grilled Griffon", map: "prt_cas", x: 358, y: 124}
+      11414: {name: "Tamarin", map: "prt_cas", x: 361, y: 142}
+      11415: {name: "Dyu Rianne", map: "prt_cas", x: 111, y: 235}
+      11416: {name: "Magi Steen", map: "prt_cas", x: 111, y: 234}
+      11417: {name: "Mark Ishar", map: "prt_cas", x: 82, y: 268}
+      11418: {name: "Alice Ishar", map: "prt_cas", x: 83, y: 270}
+      11419: {name: "Tamarin", map: "prt_cas", x: 361, y: 142}
+      11420: {name: "Dishwasher", map: "prt_cas", x: 302, y: 205}
   11400:
     region: "prontera"
     giver: {name: "Queen", map: "prt_cas_q", x: 93, y: 129}
     steps: [11400, 11401, 11402, 11403, 11404, 11405, 11406, 11407, 11408, 11409, 11410, 11411, 11412]
+    givers:
+      11401: {name: "Queen", map: "prt_cas_q", x: 93, y: 129}
+      11402: {name: "Bodyguard", map: "prt_cas_q", x: 85, y: 127}
+      11403: {name: "Scarlet Jaha", map: "prt_cas", x: 73, y: 244}
+      11404: {name: "Lidion Geoborg", map: "prt_cas", x: 82, y: 240}
+      11405: {name: "Scarlet Jaha", map: "prt_cas", x: 73, y: 244}
   11421:
     region: "prontera"
     giver: {name: "Royal Sauce Master", map: "prt_cas", x: 319, y: 211}
@@ -4283,40 +5289,78 @@ quests:
     region: "prontera"
     giver: {name: "Royal Sauce Master", map: "prt_cas", x: 319, y: 211}
     steps: [11428, 11429, 11430, 11431]
+    givers:
+      11429: {name: "Royal Sauce Master", map: "prt_cas", x: 319, y: 211}
+      11430: {name: "Royal Sauce Master", map: "prt_cas", x: 319, y: 211}
+      11431: {name: "Royal Sauce Master", map: "prt_cas", x: 319, y: 211}
   11435:
     region: "lasagna"
     giver: {name: "Vigilante Guide", map: "lasagna", x: 174, y: 160}
     steps: [11435, 11436, 11437, 11438, 11439, 11440, 11441, 11442, 11443, 11444, 11445]
+    givers:
+      11436: {name: "Chief Peperoncino", map: "lasagna", x: 235, y: 198}
+      11437: {name: "Vigilante Olio", map: "lasagna", x: 233, y: 197}
+      11438: {name: "Chief Peperoncino", map: "lasagna", x: 235, y: 198}
+      11439: {name: "Chief Peperoncino", map: "lasa_in01", x: 59, y: 90}
+      11440: {name: "Basilisk Prisoner", map: "lasa_in01", x: 61, y: 91}
+      11441: {name: "Jindou", map: "lasa_in01", x: 64, y: 92}
+      11442: {name: "Basilisk Prisoner", map: "lasa_in01", x: 61, y: 91}
+      11443: {name: "Chief Peperoncino", map: "lasagna", x: 235, y: 198}
+      11444: {name: "Tali", map: "lasagna", x: 77, y: 263}
+      11445: {name: "Tali", map: "lasagna", x: 77, y: 263}
   11454:
     region: "einbech"
     giver: {name: "Rebellion leader", map: "rebel_in", x: 122, y: 71}
     steps: [11454, 11455, 11456, 11457, 11458, 11459, 11460, 11461, 11462]
+    givers:
+      11456: {name: "Dien", map: "rebel_in", x: 164, y: 88}
+      11457: {name: "Dien", map: "rebel_in", x: 164, y: 88}
+      11458: {name: "Special Force commander", map: "rebel_in", x: 210, y: 89}
+      11459: {name: "Rebellion leader", map: "rebel_in", x: 122, y: 71}
+      11460: {name: "Rebellion Guard leader", map: "rebel_in", x: 119, y: 68}
+      11461: {name: "Rebellion leader", map: "rebel_in", x: 122, y: 71}
+      11462: {name: "Dien", map: "rebel_in", x: 121, y: 69}
   11463:
     region: "einbech"
     giver: {name: "Dien", map: "rebel_in", x: 164, y: 88}
     steps: [11463, 11464]
+    givers:
+      11464: {name: "Dien", map: "rebel_in", x: 164, y: 88}
   11465:
     region: "einbech"
     giver: {name: "Rebellion Guard leader", map: "rebel_in", x: 162, y: 87}
     steps: [11465, 11466]
+    givers:
+      11466: {name: "Rebellion Guard leader", map: "rebel_in", x: 162, y: 87}
     hunts:
       11465: [[3628, 1, "Heart Hunter Ebel"]]
   11467:
     region: "einbech"
     giver: {name: "Rebellion Guard leader", map: "rebel_in", x: 162, y: 87}
     steps: [11467, 11468]
+    givers:
+      11468: {name: "Rebellion Guard leader", map: "rebel_in", x: 162, y: 87}
     hunts:
       11467: [[3626, 1, "Upgraded Heart Hunter"]]
   11469:
     region: "einbech"
     giver: {name: "Rebellion Guard leader", map: "rebel_in", x: 162, y: 87}
     steps: [11469, 11470]
+    givers:
+      11470: {name: "Rebellion Guard leader", map: "rebel_in", x: 162, y: 87}
     hunts:
       11469: [[3627, 5, "Heart Hunter Guard"]]
   11556:
     region: "einbroch"
     giver: {name: "Coughing young man", map: "einbroch", x: 149, y: 242}
     steps: [11556, 11557, 11558, 11559, 11560, 11561, 11562]
+    givers:
+      11557: {name: "Teddy Bear", map: "ein_dun01", x: 198, y: 79}
+      11558: {name: "Teddy Bear", map: "ein_dun01", x: 189, y: 85}
+      11559: {name: "Steven", map: "ein_d02_i", x: 170, y: 193}
+      11560: {name: "Steven", map: "ein_d02_i", x: 170, y: 193}
+      11561: {name: "Coughing young man", map: "einbroch", x: 149, y: 242}
+      11562: {name: "Steven", map: "ein_d02_i", x: 170, y: 193}
   11563:
     region: "ein_d02_i"
     giver: {name: "Steven", map: "ein_d02_i", x: 170, y: 193}
@@ -4333,6 +5377,8 @@ quests:
     region: "ein_d02_i"
     giver: {name: "Gloomy Teddy Bear", map: "ein_d02_i", x: 168, y: 206}
     steps: [11567, 11568]
+    givers:
+      11568: {name: "Gloomy Teddy Bear", map: "ein_d02_i", x: 168, y: 206}
   11569:
     region: "ein_d02_i"
     giver: {name: "Gloomy Teddy Bear", map: "ein_d02_i", x: 168, y: 206}
@@ -4349,10 +5395,14 @@ quests:
     region: "einbech"
     giver: {name: "Rebellion Crew", map: "rebel_in", x: 68, y: 41}
     steps: [11596, 11599, 11602]
+    givers:
+      11602: {name: "Rebellion Crew", map: "rebel_in", x: 68, y: 41}
   11600:
     region: "instances"
     giver: {name: "Dien", map: "1@os_b", x: 259, y: 360}
     steps: [11600, 11601]
+    givers:
+      11601: {name: "Dien", map: "1@os_b", x: 259, y: 360}
   11603:
     region: "gonryun"
     giver: {name: "Warp Agent", map: "gonryun", x: 165, y: 129}
@@ -4361,10 +5411,26 @@ quests:
     region: "sp_cor"
     giver: {name: "???????????????", map: "ba_pw02", x: 90, y: 93}
     steps: [11615, 11616, 11617, 11618, 11620]
+    givers:
+      11616: {name: "???????????????", map: "ba_pw02", x: 90, y: 93}
+      11618: {name: "Alp", map: "ba_pw01", x: 87, y: 290}
+      11620: {name: "Lasis", map: "ba_in01", x: 20, y: 319}
   11621:
     region: "ba_maison"
     giver: {name: "Tamarin", map: "ba_maison", x: 70, y: 145}
     steps: [11621, 11622, 11623, 11624, 11625, 11626, 11627, 11628, 11629, 11630, 11631, 11632, 11633]
+    givers:
+      11622: {name: "Fountain", map: "ba_maison", x: 85, y: 111}
+      11624: {name: "Mansion Manager ��", map: "ba_lib", x: 157, y: 19}
+      11625: {name: "Mansion Manager ��", map: "ba_lib", x: 157, y: 19}
+      11626: {name: "Mansion Manager ��", map: "ba_lib", x: 157, y: 19}
+      11627: {name: "Mansion Manager ��", map: "ba_lib", x: 157, y: 19}
+      11628: {name: "Mansion Manager ��", map: "ba_lib", x: 157, y: 19}
+      11629: {name: "Mark", map: "ba_lib", x: 84, y: 85}
+      11630: {name: "Magi", map: "ba_lib", x: 112, y: 266}
+      11631: {name: "Alp", map: "ba_lib", x: 293, y: 234}
+      11632: {name: "Tamarin", map: "ba_lib", x: 96, y: 208}
+      11633: {name: "Oliver", map: "ba_lib", x: 199, y: 233}
   11634:
     region: "ba_maison"
     giver: {name: "Mansion Manager ��", map: "ba_lib", x: 157, y: 19}
@@ -4393,6 +5459,13 @@ quests:
     region: "rachel"
     giver: {name: "Guard Dent", map: "ra_temin", x: 173, y: 40}
     steps: [11696, 11697, 11698, 11699, 11700, 11701, 11702]
+    givers:
+      11697: {name: "Guard Neil", map: "ra_temin", x: 174, y: 38}
+      11698: {name: "Priest Freya", map: "ra_temin", x: 172, y: 36}
+      11699: {name: "Niren", map: "ra_temin", x: 213, y: 87}
+      11700: {name: "Guard Neil", map: "ra_temin", x: 174, y: 38}
+      11701: {name: "Villager", map: "rachel", x: 137, y: 135}
+      11702: {name: "Villager", map: "rachel", x: 105, y: 134}
   11703:
     region: "rachel"
     giver: {name: "Villager", map: "rachel", x: 69, y: 117}
@@ -4433,10 +5506,14 @@ quests:
     region: "rachel"
     giver: {name: "Dumplings", map: "rachel", x: 108, y: 74}
     steps: [11712, 11713]
+    givers:
+      11713: {name: "Mark", map: "rachel", x: 122, y: 120}
   11714:
     region: "rachel"
     giver: {name: "Maram", map: "rachel", x: 70, y: 147}
     steps: [11714, 11715]
+    givers:
+      11715: {name: "Merchant", map: "rachel", x: 107, y: 102}
   11716:
     region: "rachel"
     giver: {name: "Box", map: "rachel", x: 41, y: 132}
@@ -4533,18 +5610,51 @@ quests:
     region: "icas_in"
     giver: {name: "Miriam", map: "icas_in", x: 132, y: 201}
     steps: [11794, 11795, 11796, 11797, 11798, 11799, 11800, 11801, 11802, 11803, 11804, 11805, 11806, 11807, 11808, 11809, 11810, 11811]
+    givers:
+      11796: {name: "Miriam", map: "icas_in", x: 132, y: 201}
+      11798: {name: "Hellock", map: "jor_tail", x: 211, y: 63}
+      11799: {name: "Helock", map: "aldebaran", x: 102, y: 103}
+      11800: {name: "copy officer", map: "prontera", x: 254, y: 309}
+      11801: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11802: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11803: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11804: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11805: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11806: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11807: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11808: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11809: {name: "Helock", map: "aldebaran", x: 102, y: 103}
+      11811: {name: "Friederike", map: "icas_in", x: 32, y: 123}
   11812:
     region: "icas_in"
     giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
     steps: [11812, 11813, 11814]
+    givers:
+      11813: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+      11814: {name: "Friederike", map: "icas_in", x: 32, y: 123}
   11815:
     region: "icas_in"
     giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
     steps: [11815, 11816, 11817, 11818, 11819, 11820, 11821, 11822, 11823, 11824, 11825, 11826, 11827, 11828, 11829]
+    givers:
+      11816: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
+      11817: {name: "Hunting trap", map: "jor_back1", x: 300, y: 272}
+      11818: {name: "Hunting trap", map: "jor_back2", x: 346, y: 203}
+      11819: {name: "Hunting trap", map: "jor_back2", x: 260, y: 294}
+      11820: {name: "Surr", map: "jor_back2", x: 255, y: 312}
+      11821: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+      11823: {name: "Surr", map: "jor_back2", x: 255, y: 312}
+      11825: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11826: {name: "Suspicious Trace", map: "jor_ab01", x: 223, y: 107}
+      11827: {name: "Suspicious Trace", map: "jor_ab01", x: 104, y: 270}
+      11829: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
   11830:
     region: "icas_in"
     giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
     steps: [11830, 11831, 11833]
+    givers:
+      11831: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+      11833: {name: "Friederike", map: "icas_in", x: 32, y: 123}
   11832:
     region: "icas_in"
     giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
@@ -4557,26 +5667,62 @@ quests:
     region: "icas_in"
     giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
     steps: [11835, 11836, 11837, 11838, 11839, 11840, 11841, 11842, 11843, 11844, 11845, 11846, 11847, 11848, 11849, 11850]
+    givers:
+      11836: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11837: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11838: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11839: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11840: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11841: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11842: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11843: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11844: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11845: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11846: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11847: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11848: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
+      11849: {name: "Ominous trail", map: "jor_ab01", x: 163, y: 253}
+      11850: {name: "Friederike", map: "icas_in", x: 32, y: 123}
   11851:
     region: "icas_in"
     giver: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
     steps: [11851, 11852, 11853]
+    givers:
+      11852: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
+      11853: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
   11854:
     region: "icas_in"
     giver: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
     steps: [11854, 11855, 11856, 11857, 11858, 11859]
+    givers:
+      11859: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
   11928:
     region: "icas_in"
     giver: {name: "Iwin Courier", map: "icecastle", x: 109, y: 241}
     steps: [11928, 11929, 11930, 11931, 11932, 11933, 11934, 11935, 11936, 11937, 11938, 11939, 11940, 11941, 11942, 11943]
+    givers:
+      11935: {name: "Chacoco", map: "icecastle", x: 65, y: 159}
+      11937: {name: "Iwin Courier", map: "icecastle", x: 109, y: 241}
+      11938: {name: "Iwin Guard", map: "icas_in", x: 113, y: 38}
+      11939: {name: "Iwin Guard", map: "icecastle", x: 24, y: 130}
+      11940: {name: "Cocopo", map: "icecastle", x: 20, y: 128}
+      11941: {name: "Fluff", map: "jor_back1", x: 310, y: 245}
+      11942: {name: "Fluff", map: "jor_back1", x: 222, y: 392}
+      11943: {name: "Fluff", map: "jor_back2", x: 8, y: 242}
   11944:
     region: "icas_in"
     giver: {name: "Fluff", map: "jor_back3", x: 95, y: 324}
     steps: [11944, 11945, 11946, 11947]
+    givers:
+      11945: {name: "Cocopo", map: "jor_back4", x: 101, y: 265}
+      11946: {name: "Rorohu", map: "1@slug", x: 52, y: 61}
+      11947: {name: "Rorohu", map: "1@slug", x: 67, y: 334}
   11948:
     region: "icas_in"
     giver: {name: "Cocopo", map: "jor_back4", x: 101, y: 265}
     steps: [11948, 11949]
+    givers:
+      11949: {name: "Rorohu", map: "1@slug", x: 52, y: 61}
   11950:
     region: "instances"
     giver: {name: "Rorohu", map: "1@slug", x: 67, y: 334}
@@ -4609,10 +5755,23 @@ quests:
     region: "lighthalzen"
     giver: {name: "Maku", map: "lighthalzen", x: 337, y: 232}
     steps: [12000, 12001, 12002, 12003, 12004, 12005, 12006]
+    givers:
+      12001: {name: "Digotz", map: "lhz_in02", x: 201, y: 210}
+      12002: {name: "Maku", map: "lighthalzen", x: 337, y: 232}
+      12003: {name: "Digotz", map: "lhz_in02", x: 201, y: 210}
+      12004: {name: "Passionate Student", map: "yuno_in04", x: 96, y: 106}
+      12005: {name: "Passionate Student", map: "yuno_in04", x: 96, y: 106}
+      12006: {name: "Digotz", map: "lhz_in02", x: 201, y: 210}
   12007:
     region: "lighthalzen"
     giver: {name: "Old Man", map: "lighthalzen", x: 141, y: 162}
     steps: [12007, 12008, 12009, 12010, 12011, 12012, 12013]
+    givers:
+      12008: {name: "Young Man", map: "lhz_in01", x: 174, y: 258}
+      12009: {name: "Young Man", map: "lhz_in01", x: 174, y: 258}
+      12010: {name: "Laboratory Guard", map: "einbroch", x: 55, y: 52}
+      12011: {name: "Young Man", map: "lhz_in01", x: 174, y: 258}
+      12012: {name: "Man", map: "airplane_01", x: 96, y: 48}
   12014:
     region: "lighthalzen"
     giver: {name: "Fishbone", map: "lighthalzen", x: 341, y: 224}
@@ -4621,22 +5780,48 @@ quests:
     region: "lighthalzen"
     giver: {name: "Ordinary Man", map: "lighthalzen", x: 179, y: 170}
     steps: [12015, 12016, 12017, 12018, 12019, 12020, 12021, 12022, 12023]
+    givers:
+      12016: {name: "Ordinary Man", map: "lighthalzen", x: 179, y: 170}
+      12017: {name: "Ordinary Man", map: "lighthalzen", x: 179, y: 170}
+      12018: {name: "Dismal Guy", map: "yuno_fild04", x: 165, y: 245}
+      12019: {name: "Mr. President", map: "yuno_pre", x: 69, y: 79}
+      12020: {name: "Kafra Employee", map: "aldeba_in", x: 155, y: 240}
+      12021: {name: "Wounded Man", map: "lhz_fild02", x: 228, y: 214}
+      12022: {name: "Kafra Employee", map: "aldeba_in", x: 155, y: 240}
+      12023: {name: "Mr. President", map: "yuno_pre", x: 69, y: 79}
   12024:
     region: "yuno"
     giver: {name: "Mr. President", map: "yuno_pre", x: 69, y: 79}
     steps: [12024, 12025, 12026, 12027, 12028]
+    givers:
+      12025: {name: "Mysterious Woman", map: "lhz_fild01", x: 66, y: 219}
+      12026: {name: "Researcher", map: "lhz_in01", x: 285, y: 169}
+      12027: {name: "Researcher", map: "lhz_in01", x: 285, y: 169}
+      12028: {name: "Mysterious Woman", map: "lhz_fild01", x: 66, y: 219}
   12029:
     region: "ayothaya"
     giver: {name: "Powerful-Looking Woman", map: "ayothaya", x: 233, y: 105}
     steps: [12029, 12030, 12031, 12032, 12033, 12034]
+    givers:
+      12030: {name: "Fisherman", map: "ayothaya", x: 253, y: 99}
+      12031: {name: "Powerful-Looking Woman", map: "ayothaya", x: 233, y: 105}
+      12032: {name: "Old Man", map: "ayothaya", x: 193, y: 171}
   12035:
     region: "ayothaya"
     giver: {name: "Dusit", map: "ayothaya", x: 83, y: 132}
     steps: [12035, 12036, 12037, 12038, 12039]
+    givers:
+      12036: {name: "Shaman", map: "ayo_in01", x: 181, y: 193}
+      12037: {name: "Shaman", map: "ayo_in01", x: 181, y: 193}
+      12038: {name: "Shaman", map: "ayo_in01", x: 181, y: 193}
+      12039: {name: "Shaman", map: "ayo_in01", x: 181, y: 193}
   12040:
     region: "hugel"
     giver: {name: "Kurupe", map: "hugel", x: 56, y: 104}
     steps: [12040, 12041, 12042]
+    givers:
+      12041: {name: "Burupu", map: "hu_fild06", x: 217, y: 270}
+      12042: {name: "Burupu", map: "hu_fild06", x: 217, y: 270}
   12043:
     region: "hugel"
     giver: {name: "Booboo the Cow", map: "hugel", x: 68, y: 99}
@@ -4645,6 +5830,10 @@ quests:
     region: "hugel"
     giver: {name: "Torpy", map: "hugel", x: 107, y: 67}
     steps: [12044, 12045, 12046, 12047, 12048]
+    givers:
+      12045: {name: "Torpy's Mom", map: "hu_fild06", x: 190, y: 367}
+      12046: {name: "Torpy", map: "hugel", x: 107, y: 67}
+      12048: {name: "Strange Man", map: "hugel", x: 100, y: 174}
   12059:
     region: "geffen"
     giver: {name: "Dimensional Gorge Piece", map: "gef_fild10", x: 242, y: 202}
@@ -5054,6 +6243,10 @@ quests:
     region: "mora"
     giver: {name: "Elephantine", map: "mora", x: 133, y: 80}
     steps: [12230, 12241, 12242, 12253]
+    givers:
+      12241: {name: "Bow-wow", map: "mora", x: 119, y: 103}
+      12242: {name: "Woof-grrr", map: "mora", x: 124, y: 108}
+      12253: {name: "Soul Guide", map: "mora", x: 170, y: 101}
   12231:
     region: "mora"
     giver: {name: "Bow-wow", map: "mora", x: 119, y: 103}
@@ -5166,6 +6359,22 @@ quests:
     region: "eclage"
     giver: {name: "Clever", map: "ecl_in02", x: 146, y: 114}
     steps: [12280, 12281, 12282, 12283, 12284, 12285, 12286, 12287, 12288, 12289, 12290, 12291, 12292, 12293, 12294, 12295, 12296, 12297, 12298, 12299, 12300, 12301]
+    givers:
+      12281: {name: "Clever", map: "ecl_in02", x: 146, y: 114}
+      12282: {name: "Clever", map: "ecl_in02", x: 146, y: 114}
+      12283: {name: "Clever", map: "ecl_in02", x: 146, y: 114}
+      12284: {name: "Hiel", map: "ecl_in04", x: 109, y: 215}
+      12285: {name: "Ford", map: "mid_camp", x: 179, y: 258}
+      12286: {name: "Shelby", map: "mid_camp", x: 173, y: 257}
+      12287: {name: "Hiel", map: "ecl_in04", x: 109, y: 215}
+      12288: {name: "Hiel", map: "ecl_in04", x: 109, y: 215}
+      12289: {name: "Hiel", map: "ecl_in04", x: 109, y: 215}
+      12290: {name: "Clever", map: "ecl_in02", x: 146, y: 114}
+      12291: {name: "Clever", map: "ecl_in02", x: 146, y: 114}
+      12293: {name: "Clever", map: "ecl_in02", x: 146, y: 114}
+      12294: {name: "Hiel", map: "ecl_in04", x: 109, y: 215}
+      12296: {name: "Hiel", map: "ecl_in04", x: 109, y: 215}
+      12299: {name: "Hiel", map: "ecl_in04", x: 109, y: 215}
   12316:
     region: "gonryun"
     giver: {name: "Warp Agent", map: "gonryun", x: 165, y: 129}
@@ -5194,6 +6403,8 @@ quests:
     region: "instances"
     giver: {name: "Hugin", map: "2@gl_k", x: 158, y: 241}
     steps: [12322, 12335]
+    givers:
+      12335: {name: "Hugin", map: "2@gl_k2", x: 158, y: 241}
   12325:
     region: "dali"
     giver: {name: "Magic Scholar", map: "dali", x: 80, y: 60}
@@ -5896,6 +7107,8 @@ quests:
     region: "moc_para01"
     giver: {name: "Rohtert", map: "moc_para01", x: 41, y: 95}
     steps: [13046, 13048]
+    givers:
+      13048: {name: "Rohtert", map: "moc_para01", x: 41, y: 95}
     hunts:
       13046: [[1991, 1, "Tendrilion"]]
       13048: [[1991, 1, "Tendrilion"]]
@@ -5903,10 +7116,16 @@ quests:
     region: "moc_para01"
     giver: {name: "Rohtert", map: "moc_para01", x: 41, y: 95}
     steps: [13047, 13049]
+    givers:
+      13049: {name: "Rohtert", map: "moc_para01", x: 41, y: 95}
   13050:
     region: "eclage"
     giver: {name: "Fili", map: "ecl_fild01", x: 190, y: 93}
     steps: [13050, 13055, 13059, 13060]
+    givers:
+      13055: {name: "Fili", map: "ecl_fild01", x: 190, y: 93}
+      13059: {name: "Fili", map: "ecl_fild01", x: 190, y: 93}
+      13060: {name: "Fili", map: "ecl_fild01", x: 190, y: 93}
   13051:
     region: "eclage"
     giver: {name: "Fili", map: "ecl_fild01", x: 190, y: 93}
@@ -5939,14 +7158,20 @@ quests:
     region: "eclage"
     giver: {name: "New Oz", map: "ecl_tdun03", x: 68, y: 80}
     steps: [13061, 13062]
+    givers:
+      13062: {name: "New Oz", map: "ecl_tdun03", x: 68, y: 80}
   13063:
     region: "eclage"
     giver: {name: "New Oz", map: "ecl_tdun03", x: 68, y: 80}
     steps: [13063, 13064]
+    givers:
+      13064: {name: "New Oz", map: "ecl_tdun03", x: 68, y: 80}
   13065:
     region: "eclage"
     giver: {name: "New Oz", map: "ecl_tdun03", x: 68, y: 80}
     steps: [13065, 13066]
+    givers:
+      13066: {name: "New Oz", map: "ecl_tdun03", x: 68, y: 80}
   13067:
     region: "moc_para01"
     giver: {name: "Mingmin", map: "moc_para01", x: 17, y: 95}
@@ -6437,6 +7662,9 @@ quests:
     region: "verus04"
     giver: {name: "Krotzel", map: "verus02", x: 79, y: 31}
     steps: [13195, 13196, 13197]
+    givers:
+      13196: {name: "Krotzel", map: "verus02", x: 79, y: 31}
+      13197: {name: "Krotzel", map: "verus02", x: 79, y: 31}
   13198:
     region: "verus04"
     giver: {name: "Krotzel", map: "verus02", x: 79, y: 31}
@@ -6481,6 +7709,11 @@ quests:
     region: "eclage"
     giver: {name: "Wuhuru", map: "ecl_in02", x: 149, y: 117}
     steps: [14119, 14120, 14121, 14122, 14123]
+    givers:
+      14120: {name: "Wuhuru", map: "ecl_in02", x: 149, y: 117}
+      14121: {name: "Wuhuru", map: "ecl_in02", x: 149, y: 117}
+      14122: {name: "Wuhuru", map: "ecl_in02", x: 149, y: 117}
+      14123: {name: "Wuhuru", map: "ecl_in02", x: 149, y: 117}
   14125:
     region: "eclage"
     giver: {name: "Wuhari", map: "eclage", x: 282, y: 255}
@@ -6489,10 +7722,23 @@ quests:
     region: "eclage"
     giver: {name: "Masione", map: "eclage", x: 200, y: 272}
     steps: [14126, 14127, 14128, 14131, 14133, 14134, 14135, 14136, 14137]
+    givers:
+      14127: {name: "Goatie", map: "eclage", x: 163, y: 228}
+      14128: {name: "Svery", map: "eclage", x: 170, y: 195}
+      14131: {name: "Wuhari", map: "eclage", x: 282, y: 255}
+      14133: {name: "Wuhari", map: "eclage", x: 282, y: 255}
+      14134: {name: "Svery", map: "eclage", x: 170, y: 195}
+      14135: {name: "Goatie", map: "eclage", x: 163, y: 228}
+      14136: {name: "Pompe", map: "eclage", x: 126, y: 151}
+      14137: {name: "Giranni", map: "ecl_fild01", x: 70, y: 285}
   14138:
     region: "eclage"
     giver: {name: "A Laphine corpse", map: "ecl_fild01", x: 269, y: 165}
     steps: [14138, 14139, 14140, 14141]
+    givers:
+      14139: {name: "Giranni", map: "ecl_fild01", x: 70, y: 285}
+      14140: {name: "Wuhuru", map: "ecl_in02", x: 149, y: 117}
+      14141: {name: "Wuhari", map: "eclage", x: 282, y: 255}
   14154:
     region: "lasagna"
     giver: {name: "Sous Chef", map: "conch_in", x: 186, y: 57}
@@ -6601,6 +7847,8 @@ quests:
     region: "prontera"
     giver: {name: "Maid", map: "prt_cas", x: 322, y: 216}
     steps: [14491, 14494]
+    givers:
+      14494: {name: "Maid", map: "prt_cas", x: 322, y: 216}
   14492:
     region: "prontera"
     giver: {name: "Jurgen Wigner", map: "prt_cas_q", x: 95, y: 9}
@@ -6617,6 +7865,8 @@ quests:
     region: "prontera"
     giver: {name: "Wolf Roegenburg", map: "prt_cas_q", x: 96, y: 186}
     steps: [14496, 14502]
+    givers:
+      14502: {name: "Wolf Roegenburg", map: "prt_cas_q", x: 96, y: 186}
   14497:
     region: "prontera"
     giver: {name: "Isaac Wigner", map: "prt_cas_q", x: 94, y: 7}
@@ -6639,6 +7889,8 @@ quests:
     region: "prontera"
     giver: {name: "Isaac Wigner", map: "prt_cas_q", x: 94, y: 7}
     steps: [14501, 14503]
+    givers:
+      14503: {name: "Isaac Wigner", map: "prt_cas_q", x: 94, y: 7}
   14504:
     region: "prontera"
     giver: {name: "Wolf Roegenburg", map: "prt_cas_q", x: 96, y: 186}
@@ -6711,6 +7963,8 @@ quests:
     region: "lasagna"
     giver: {name: "Boatswain", map: "conch_in", x: 181, y: 61}
     steps: [14535, 14545]
+    givers:
+      14545: {name: "Eggling", map: "lasagna", x: 205, y: 325}
   14536:
     region: "lasagna"
     giver: {name: "Purser", map: "conch_in", x: 65, y: 58}
@@ -6727,6 +7981,8 @@ quests:
     region: "lasagna"
     giver: {name: "Stello", map: "conch_in", x: 24, y: 62}
     steps: [14539, 14548]
+    givers:
+      14548: {name: "Captain Gamberi", map: "conch_in", x: 26, y: 64}
   14540:
     region: "lasagna"
     giver: {name: "Eggling", map: "lasagna", x: 205, y: 325}
@@ -6735,14 +7991,20 @@ quests:
     region: "lasagna"
     giver: {name: "Vigilante", map: "lasagna", x: 298, y: 84}
     steps: [14541, 14549]
+    givers:
+      14549: {name: "Vigilante", map: "lasagna", x: 298, y: 84}
   14542:
     region: "lasagna"
     giver: {name: "Vigilante", map: "lasa_dun01", x: 153, y: 103}
     steps: [14542, 14550]
+    givers:
+      14550: {name: "Vigilante", map: "lasa_dun01", x: 153, y: 103}
   14543:
     region: "lasagna"
     giver: {name: "Tartufi", map: "lasa_dun_q", x: 162, y: 158}
     steps: [14543, 14553]
+    givers:
+      14553: {name: "Tartufi", map: "lasa_dun03", x: 162, y: 158}
     hunts:
       14543: [[3502, 20, "Scout Basilisk"]]
       14553: [[3504, 20, "Combat Basilisk"]]
@@ -6852,10 +8114,14 @@ quests:
     region: "lasagna"
     giver: {name: "Kalu", map: "lasagna", x: 226, y: 181}
     steps: [14574, 14577]
+    givers:
+      14577: {name: "Kalu", map: "lasagna", x: 226, y: 181}
   14575:
     region: "lasagna"
     giver: {name: "Panna", map: "lasa_dun02", x: 55, y: 153}
     steps: [14575, 14578]
+    givers:
+      14578: {name: "Panna", map: "lasa_dun02", x: 55, y: 153}
   14576:
     region: "lasagna"
     giver: {name: "Kalu", map: "lasagna", x: 226, y: 181}
@@ -6868,6 +8134,8 @@ quests:
     region: "lasagna"
     giver: {name: "Captain Gamberi", map: "conch_in", x: 26, y: 64}
     steps: [14580, 14582]
+    givers:
+      14582: {name: "Chief Peperoncino", map: "lasa_in01", x: 179, y: 60}
   14581:
     region: "lasagna"
     giver: {name: "Recorder", map: "conch_in", x: 96, y: 29}
@@ -6884,6 +8152,8 @@ quests:
     region: "rachel"
     giver: {name: "Dream", map: "rachel", x: 176, y: 145}
     steps: [14585, 14587]
+    givers:
+      14587: {name: "Dream", map: "rachel", x: 176, y: 145}
   14586:
     region: "rachel"
     giver: {name: "Dream", map: "rachel", x: 176, y: 145}
@@ -6956,6 +8226,8 @@ quests:
     region: "einbech"
     giver: {name: "Rookie", map: "rebel_in", x: 88, y: 61}
     steps: [14603, 14606]
+    givers:
+      14606: {name: "Rookie", map: "rebel_in", x: 88, y: 61}
     hunts:
       14603: [[1617, 10, "Old Stove"]]
       14606: [[1617, 10, "Old Stove"]]
@@ -6963,6 +8235,8 @@ quests:
     region: "einbech"
     giver: {name: "Rookie", map: "rebel_in", x: 88, y: 61}
     steps: [14604, 14607]
+    givers:
+      14607: {name: "Rookie", map: "rebel_in", x: 88, y: 61}
     hunts:
       14604: [[1617, 10, "Old Stove"]]
       14607: [[1617, 10, "Old Stove"]]
@@ -6970,6 +8244,8 @@ quests:
     region: "einbech"
     giver: {name: "Rookie", map: "rebel_in", x: 88, y: 61}
     steps: [14605, 14608]
+    givers:
+      14608: {name: "Rookie", map: "rebel_in", x: 88, y: 61}
     hunts:
       14605: [[1615, 5, "Obsidian"], [1614, 5, "Mineral"]]
       14608: [[1615, 5, "Obsidian"], [1614, 5, "Mineral"]]
@@ -6981,6 +8257,8 @@ quests:
     region: "einbech"
     giver: {name: "Master", map: "rebel_in", x: 108, y: 36}
     steps: [14610, 14611]
+    givers:
+      14611: {name: "Master", map: "rebel_in", x: 108, y: 36}
     hunts:
       14610: [[3629, 5, "Grudge of Broken Gun"]]
       14611: [[3629, 5, "Grudge of Broken Gun"]]
@@ -7132,6 +8410,8 @@ quests:
     region: "instances"
     giver: {name: "Vrid", map: "1@dth3", x: 64, y: 74}
     steps: [15005, 15007, 15008]
+    givers:
+      15008: {name: "Vrid", map: "1@dth3", x: 64, y: 74}
   15006:
     region: "moro_vol"
     giver: {name: "Wandering Old Man", map: "moro_cav", x: 45, y: 60}
@@ -7140,6 +8420,8 @@ quests:
     region: "dali"
     giver: {name: "Dimensional Device", map: "dali02", x: 142, y: 81}
     steps: [15050, 15051]
+    givers:
+      15051: {name: "Dimensional Device", map: "dali02", x: 142, y: 81}
   15110:
     region: "ice_d03_i"
     giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
@@ -7176,6 +8458,8 @@ quests:
     region: "einbech"
     giver: {name: "Elena Volkova", map: "rebel_in", x: 70, y: 78}
     steps: [16009, 16060]
+    givers:
+      16060: {name: "Elena Volkova", map: "rebel_in", x: 70, y: 78}
   16010:
     region: "einbech"
     giver: {name: "Elena Volkova", map: "rebel_in", x: 70, y: 78}
@@ -7224,6 +8508,9 @@ quests:
     region: "einbech"
     giver: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
     steps: [16021, 16022, 16023]
+    givers:
+      16022: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
+      16023: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
   16024:
     region: "prontera"
     giver: {name: "Librarian in charge of juveniles", map: "prt_in", x: 165, y: 89}
@@ -7232,6 +8519,8 @@ quests:
     region: "einbech"
     giver: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
     steps: [16025, 16026]
+    givers:
+      16026: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
     hunts:
       16025: [[1616, 30, "Pitman"]]
       16026: [[1620, 20, "Noxious"], [1621, 20, "Venomous"]]
@@ -7239,6 +8528,11 @@ quests:
     region: "einbech"
     giver: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
     steps: [16027, 16028, 16029, 16030, 16031]
+    givers:
+      16028: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
+      16029: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
+      16030: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
+      16031: {name: "Jana Levedeva", map: "rebel_in", x: 109, y: 54}
   16032:
     region: "einbech"
     giver: {name: "Milo River", map: "rebel_in", x: 108, y: 27}
@@ -7299,10 +8593,14 @@ quests:
     region: "einbroch"
     giver: {name: "Flower Girl", map: "einbroch", x: 167, y: 160}
     steps: [16046, 16051]
+    givers:
+      16051: {name: "Flower Girl", map: "einbroch", x: 167, y: 160}
   16047:
     region: "einbroch"
     giver: {name: "Flower Girl", map: "einbroch", x: 167, y: 160}
     steps: [16047, 16052]
+    givers:
+      16052: {name: "Flower Girl", map: "einbroch", x: 167, y: 160}
   16048:
     region: "einbroch"
     giver: {name: "Huge Tree", map: "einbroch", x: 162, y: 153}
@@ -7323,6 +8621,8 @@ quests:
     region: "einbech"
     giver: {name: "Mason Bender", map: "rebel_in", x: 19, y: 48}
     steps: [16054, 16059]
+    givers:
+      16059: {name: "Mason Bender", map: "rebel_in", x: 19, y: 48}
   16055:
     region: "einbech"
     giver: {name: "Mason Bender", map: "rebel_in", x: 19, y: 48}
@@ -7367,6 +8667,8 @@ quests:
     region: "harboro1"
     giver: {name: "Curious Coyote", map: "rockrdg1", x: 195, y: 183}
     steps: [16085, 16088]
+    givers:
+      16088: {name: "Absorbed Coyote", map: "rockrdg1", x: 266, y: 219}
   16087:
     region: "harboro1"
     giver: {name: "Cactus Girl", map: "rockrdg1", x: 305, y: 200}
@@ -7475,6 +8777,8 @@ quests:
     region: "instances"
     giver: {name: "Box", map: "1@cor", x: 222, y: 236}
     steps: [16355, 16356]
+    givers:
+      16356: {name: "Box", map: "1@cor", x: 220, y: 170}
   16357:
     region: "instances"
     giver: {name: "Elena Volkova", map: "1@cor", x: 138, y: 221}
@@ -7495,6 +8799,8 @@ quests:
     region: "sp_cor"
     giver: {name: "Rebellion", map: "sp_cor", x: 113, y: 130}
     steps: [16361, 16362]
+    givers:
+      16362: {name: "Rebellion", map: "sp_cor", x: 113, y: 130}
   16363:
     region: "instances"
     giver: {name: "Elena Volkova", map: "1@cor", x: 138, y: 221}
@@ -7503,6 +8809,9 @@ quests:
     region: "sp_cor"
     giver: {name: "Farmhand", map: "sp_cor", x: 246, y: 97}
     steps: [16364, 16365, 16366]
+    givers:
+      16365: {name: "Farmhand", map: "sp_cor", x: 246, y: 97}
+      16366: {name: "Farmhand", map: "sp_cor", x: 246, y: 97}
   16367:
     region: "sp_cor"
     giver: {name: "Farmhand", map: "sp_cor", x: 246, y: 97}
@@ -7631,14 +8940,32 @@ quests:
     region: "ba_maison"
     giver: {name: "Philofontes", map: "ba_in01", x: 206, y: 106}
     steps: [16440, 16441, 16446, 16447, 16448, 16449, 16450, 16451, 16452, 16453]
+    givers:
+      16441: {name: "Dien", map: "ba_in01", x: 203, y: 103}
+      16446: {name: "Rookie", map: "ba_in01", x: 202, y: 108}
+      16447: {name: "Ridsh", map: "ba_in01", x: 208, y: 110}
+      16448: {name: "Kaya Toss", map: "ba_in01", x: 207, y: 102}
+      16449: {name: "Rookie", map: "ba_in01", x: 202, y: 108}
+      16450: {name: "Kaya Toss", map: "ba_maison", x: 103, y: 92}
+      16451: {name: "Kaya Toss", map: "ba_maison", x: 103, y: 92}
+      16452: {name: "Kaya Toss", map: "ba_maison", x: 103, y: 92}
+      16453: {name: "Adore", map: "ba_maison", x: 249, y: 161}
   16442:
     region: "ba_maison"
     giver: {name: "Dien", map: "ba_in01", x: 203, y: 103}
     steps: [16442, 16443, 16444, 16445]
+    givers:
+      16443: {name: "Dien", map: "ba_in01", x: 203, y: 103}
+      16444: {name: "Dien", map: "ba_in01", x: 203, y: 103}
+      16445: {name: "Dien", map: "ba_in01", x: 203, y: 103}
   16461:
     region: "dali"
     giver: {name: "Princess of Remorse", map: "dali", x: 124, y: 88}
     steps: [16461, 16462, 16463, 16464]
+    givers:
+      16462: {name: "Princess of Remorse", map: "dali", x: 124, y: 88}
+      16463: {name: "Princess of Remorse", map: "dali", x: 79, y: 112}
+      16464: {name: "Princess of Remorse", map: "dali02", x: 78, y: 116}
   16469:
     region: "instances"
     giver: {name: "", map: "1@spa2", x: 52, y: 258}
@@ -7679,6 +9006,8 @@ quests:
     region: "einbroch"
     giver: {name: "Yulma", map: "pub_cat", x: 94, y: 43}
     steps: [16528, 16540]
+    givers:
+      16540: {name: "Secret Wing Researcher", map: "sp_rudus4", x: 192, y: 204}
   16529:
     region: "einbroch"
     giver: {name: "Ansuriya", map: "pub_cat", x: 86, y: 33}
@@ -7707,6 +9036,8 @@ quests:
     region: "einbroch"
     giver: {name: "Ansuriya", map: "pub_cat", x: 86, y: 33}
     steps: [16535, 16545]
+    givers:
+      16545: {name: "Something", map: "amicitia1", x: 57, y: 242}
   16536:
     region: "einbroch"
     giver: {name: "Gerbena", map: "pub_cat", x: 89, y: 32}
@@ -7919,6 +9250,8 @@ quests:
     region: "instances"
     giver: {name: "Juncea", map: "1@jorlab", x: 58, y: 67}
     steps: [16659, 16660, 16661]
+    givers:
+      16661: {name: "Juncea", map: "1@jorlab", x: 58, y: 67}
   16662:
     region: "icas_in"
     giver: {name: "Arolong", map: "jor_nest", x: 66, y: 260}
@@ -8015,6 +9348,8 @@ quests:
     region: "lighthalzen"
     giver: {name: "Lazy", map: "lighthalzen", x: 108, y: 163}
     steps: [17007, 17008]
+    givers:
+      17008: {name: "Staff", map: "lhz_in01", x: 107, y: 137}
   17009:
     region: "lighthalzen"
     giver: {name: "Staff", map: "lhz_in01", x: 163, y: 258}
@@ -8071,6 +9406,12 @@ quests:
     region: "sp_cor"
     giver: {name: "Researcher", map: "sp_cor", x: 224, y: 77}
     steps: [17022, 17023, 17024, 17025, 17026, 17032]
+    givers:
+      17023: {name: "Worker", map: "sp_cor", x: 151, y: 180}
+      17024: {name: "Worker", map: "sp_cor", x: 70, y: 263}
+      17025: {name: "Suspicious Evidence", map: "sp_rudus", x: 227, y: 351}
+      17026: {name: "Discarded Person", map: "sp_rudus", x: 15, y: 280}
+      17032: {name: "Suspicious Evidence", map: "sp_rudus", x: 55, y: 137}
   17033:
     region: "sp_cor"
     giver: {name: "Aas", map: "sp_cor", x: 135, y: 147}
@@ -8151,6 +9492,10 @@ quests:
     region: "ba_maison"
     giver: {name: "Junk", map: "ba_2whs02", x: 31, y: 50}
     steps: [17350, 17351, 17352, 17353, 17355]
+    givers:
+      17351: {name: "Junk", map: "ba_2whs02", x: 31, y: 50}
+      17352: {name: "Junk", map: "ba_2whs02", x: 129, y: 82}
+      17353: {name: "Junk", map: "ba_2whs02", x: 239, y: 124}
   17358:
     region: "ba_maison"
     giver: {name: "Chirp", map: "ba_2whs01", x: 150, y: 51}
@@ -8347,6 +9692,8 @@ quests:
     region: "wolfvill"
     giver: {name: "Goods", map: "wolfvill", x: 131, y: 257}
     steps: [17519, 17520, 17521]
+    givers:
+      17520: {name: "Ordinary Person", map: "rachel", x: 169, y: 245}
   17522:
     region: "rachel"
     giver: {name: "Ordinary Person", map: "rachel", x: 169, y: 245}
@@ -8371,10 +9718,23 @@ quests:
     region: "icas_in"
     giver: {name: "Lehar", map: "jor_back3", x: 99, y: 315}
     steps: [17620, 17621, 17622, 17623, 17624, 17625, 17626, 17627, 17628, 17629, 17630, 17631]
+    givers:
+      17621: {name: "Rgan", map: "jor_dun02", x: 254, y: 168}
+      17622: {name: "Rgan Priest", map: "jor_nest", x: 185, y: 49}
+      17623: {name: "Rgan Bishop", map: "jor_nest", x: 196, y: 202}
+      17624: {name: "Rgan Bishop", map: "jor_nest", x: 115, y: 187}
+      17625: {name: "Rgan Bishop", map: "jor_nest", x: 53, y: 244}
+      17628: {name: "Rgan", map: "jor_dun02", x: 254, y: 168}
+      17629: {name: "Rgan Priest", map: "jor_nest", x: 23, y: 58}
+      17631: {name: "Rgan Priest", map: "jor_nest", x: 23, y: 58}
   17632:
     region: "icas_in"
     giver: {name: "Chime", map: "jor_nest", x: 82, y: 163}
     steps: [17632, 17633, 17634, 17635, 17636]
+    givers:
+      17633: {name: "Chime", map: "jor_nest", x: 82, y: 163}
+      17635: {name: "Rgan Security", map: "jor_dun02", x: 153, y: 239}
+      17636: {name: "Human", map: "jor_dun02", x: 148, y: 264}
   17637:
     region: "icas_in"
     giver: {name: "Rope", map: "jor_nest", x: 22, y: 255}
@@ -8391,10 +9751,19 @@ quests:
     region: "icas_in"
     giver: {name: "Horuru", map: "icas_in", x: 247, y: 116}
     steps: [17640, 17641, 17642, 17643, 17644, 17645, 17646]
+    givers:
+      17641: {name: "Horuru", map: "icas_in", x: 247, y: 116}
+      17642: {name: "Juncea", map: "icas_in", x: 243, y: 120}
+      17643: {name: "Lazy", map: "icas_in", x: 246, y: 119}
+      17644: {name: "Lazy", map: "icas_in", x: 246, y: 119}
+      17645: {name: "Iwin Recon", map: "jor_que", x: 271, y: 88}
+      17646: {name: "Lehar", map: "jor_que", x: 146, y: 252}
   17647:
     region: "icas_in"
     giver: {name: "Intermediate Rgan", map: "jor_que", x: 131, y: 148}
     steps: [17647, 17648]
+    givers:
+      17648: {name: "Lehar", map: "jor_que", x: 32, y: 37}
   17649:
     region: "instances"
     giver: {name: "", map: "1@jorchs", x: 36, y: 257}
@@ -8403,6 +9772,8 @@ quests:
     region: "icas_in"
     giver: {name: "Horuru", map: "icas_in", x: 32, y: 184}
     steps: [17650, 17661]
+    givers:
+      17661: {name: "Marked place", map: "jor_back2", x: 222, y: 123}
   17651:
     region: "icas_in"
     giver: {name: "", map: "icecastle", x: 27, y: 126}
@@ -8419,10 +9790,20 @@ quests:
     region: "icas_in"
     giver: {name: "Lehar", map: "jor_nest", x: 39, y: 272}
     steps: [17691, 17692, 17693, 17694, 17695]
+    givers:
+      17692: {name: "Lehar", map: "jor_nest", x: 39, y: 272}
+      17693: {name: "Rgan Shaman", map: "jor_root1", x: 32, y: 34}
+      17694: {name: "Lehar", map: "jor_safty2", x: 78, y: 357}
+      17695: {name: "Argan Bishop", map: "jor_safty2", x: 75, y: 360}
   17696:
     region: "icas_in"
     giver: {name: "Lazy", map: "jor_safty2", x: 77, y: 362}
     steps: [17696, 17697, 17698, 17699, 17700, 17719]
+    givers:
+      17697: {name: "Rgan", map: "jor_sanct", x: 162, y: 86}
+      17698: {name: "Rgan", map: "jor_sanct", x: 162, y: 86}
+      17699: {name: "Rgan", map: "jor_sanct", x: 162, y: 86}
+      17700: {name: "Rgan", map: "jor_sanct", x: 185, y: 128}
   17701:
     region: "icas_in"
     giver: {name: "Rgan", map: "jor_sanct", x: 42, y: 105}
@@ -8431,6 +9812,9 @@ quests:
     region: "icas_in"
     giver: {name: "Sarekgand", map: "jor_sanct", x: 157, y: 171}
     steps: [17702, 17704, 17705]
+    givers:
+      17704: {name: "Supervisor", map: "jor_sanct", x: 22, y: 283}
+      17705: {name: "Miriam", map: "jor_safty2", x: 190, y: 38}
   17703:
     region: "icas_in"
     giver: {name: "Supervisor", map: "jor_sanct", x: 22, y: 283}
@@ -8459,6 +9843,10 @@ quests:
     region: "icas_in"
     giver: {name: "Iwin Soldier", map: "icecastle", x: 46, y: 164}
     steps: [17712, 17713, 17714, 17715]
+    givers:
+      17713: {name: "Nadyagand", map: "icas_in2", x: 30, y: 121}
+      17714: {name: "Iwin Soldier", map: "icas_in2", x: 34, y: 117}
+      17715: {name: "Nadyagand", map: "icas_in2", x: 30, y: 121}
   17716:
     region: "icas_in"
     giver: {name: "Iwin Soldier", map: "icas_in2", x: 34, y: 117}
@@ -8539,6 +9927,8 @@ quests:
     region: "yuno"
     giver: {name: "Lumin", map: "thana_step", x: 154, y: 367}
     steps: [18026, 18027]
+    givers:
+      18027: {name: "Lumin", map: "thana_step", x: 154, y: 367}
   18028:
     region: "yuno"
     giver: {name: "Lumin", map: "thana_step", x: 154, y: 367}
@@ -8547,10 +9937,24 @@ quests:
     region: "moscovia"
     giver: {name: "Anna", map: "mosk_in", x: 148, y: 274}
     steps: [18060, 18061, 18062, 18063, 18064, 18065, 18066, 18067, 18068, 18069]
+    givers:
+      18061: {name: "Anna", map: "mosk_in", x: 148, y: 274}
+      18062: {name: "Landlord", map: "mosk_in", x: 135, y: 191}
+      18063: {name: "Victor", map: "mosk_in", x: 147, y: 202}
+      18066: {name: "Victor", map: "mosk_in", x: 147, y: 202}
+      18068: {name: "Victor", map: "mosk_in", x: 147, y: 202}
   18070:
     region: "moscovia"
     giver: {name: "Baba Yaga, the Horrible", map: "mosk_in", x: 215, y: 46}
     steps: [18070, 18071, 18072, 18073, 18074, 18075, 18076, 18077, 18078, 18079]
+    givers:
+      18071: {name: "Baba Yaga, the Horrible", map: "mosk_in", x: 215, y: 46}
+      18072: {name: "Baba Yaga, the Horrible", map: "mosk_in", x: 215, y: 46}
+      18073: {name: "Baba Yaga, the Horrible", map: "mosk_in", x: 215, y: 46}
+      18075: {name: "Baba Yaga, the Horrible", map: "mosk_in", x: 215, y: 46}
+      18076: {name: "A Little Girl", map: "moscovia", x: 252, y: 203}
+      18077: {name: "Csar Alexsay III", map: "mosk_in", x: 131, y: 92}
+      18078: {name: "Baba Yaga, the Horrible", map: "mosk_in", x: 215, y: 46}
   18082:
     region: "wolfvill"
     giver: {name: "Imril", map: "wolfvill", x: 143, y: 113}
@@ -8579,6 +9983,26 @@ quests:
     region: "moscovia"
     giver: {name: "Berbayeff", map: "moscovia", x: 171, y: 71}
     steps: [18100, 18101, 18102, 18103, 18104, 18105, 18106, 18107, 18108, 18109, 18110, 18111, 18112, 18113, 18114, 18115, 18116, 18117, 18118, 18119, 18120]
+    givers:
+      18101: {name: "Berbayeff", map: "moscovia", x: 171, y: 71}
+      18102: {name: "Berbayeff", map: "moscovia", x: 171, y: 71}
+      18103: {name: "Mr. Ibanoff", map: "moscovia", x: 135, y: 49}
+      18104: {name: "Mr. Ibanoff", map: "moscovia", x: 135, y: 49}
+      18105: {name: "Mr. Ibanoff", map: "moscovia", x: 135, y: 49}
+      18106: {name: "Mr. Ibanoff", map: "moscovia", x: 135, y: 49}
+      18107: {name: "Mr. Ibanoff", map: "mosk_ship", x: 98, y: 110}
+      18108: {name: "Mr. Ibanoff", map: "mosk_ship", x: 98, y: 110}
+      18110: {name: "Aged Stranger", map: "mosk_fild01", x: 86, y: 104}
+      18111: {name: "Aged Stranger", map: "mosk_fild01", x: 86, y: 104}
+      18112: {name: "Mr. Ibanoff", map: "moscovia", x: 135, y: 49}
+      18113: {name: "Csar Alexsay III", map: "mosk_in", x: 131, y: 92}
+      18114: {name: "Mr. Ibanoff", map: "moscovia", x: 135, y: 49}
+      18115: {name: "Mr. Ibanoff", map: "mosk_ship", x: 98, y: 110}
+      18116: {name: "Mr. Ibanoff", map: "mosk_ship", x: 98, y: 110}
+      18117: {name: "Aged Stranger", map: "mosk_fild01", x: 86, y: 104}
+      18118: {name: "Aged Stranger", map: "mosk_fild01", x: 86, y: 104}
+      18119: {name: "Aged Stranger", map: "mosk_fild01", x: 86, y: 104}
+      18120: {name: "Aged Stranger", map: "mosk_fild01", x: 86, y: 104}
   18121:
     region: "moscovia"
     giver: {name: "Irina", map: "moscovia", x: 211, y: 93}
@@ -8839,6 +10263,8 @@ quests:
     region: "icas_in"
     giver: {name: "Dive Iwin", map: "icecastle", x: 141, y: 212}
     steps: [23103, 23104, 23105]
+    givers:
+      23104: {name: "Cororo", map: "jor_twice", x: 235, y: 111}
   23106:
     region: "icas_in"
     giver: {name: "White Cat", map: "jor_twice", x: 162, y: 246}

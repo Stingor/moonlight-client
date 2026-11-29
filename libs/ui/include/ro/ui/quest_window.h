@@ -359,6 +359,14 @@ struct QuestAtlasHuntView {
   std::uint32_t count = 0;
 };
 
+// UNE ÉTAPE D'UNE QUÊTE DE L'ATLAS, dans la liste de son détail.
+struct QuestAtlasStepView {
+  std::uint32_t quest_id = 0;
+  std::string_view title;
+  // Achevée, au journal, ou à faire.
+  QuestAtlasLook look = QuestAtlasLook::kToDo;
+};
+
 struct QuestAtlasRowView {
   // Sa première étape : la clé de la ligne, et celle de son lien dans le chat.
   std::uint32_t entry_id = 0;
@@ -377,10 +385,18 @@ struct QuestAtlasRowView {
   std::size_t steps_done = 0;
 
   // ── LE DÉTAIL ─────────────────────────────────────────────────────────────
-  // La description de l'étape au journal, à défaut de la première, balisage
-  // du jeu compris.
-  std::span<const std::string> description;
+  // Le PNJ qui donne la quête : celui de sa première étape.
   std::optional<QuestNpcView> npc;
+  // Toutes ses étapes, dans l'ordre.
+  std::span<const QuestAtlasStepView> step_list;
+  // L'ÉTAPE QUE LE DÉTAIL MONTRE : celle que le joueur a choisie, à défaut
+  // celle au journal, à défaut la première. `step` porte ce que le catalogue
+  // en sait, comme au journal (titre, résumé, description, PNJ, lieu,
+  // récompenses) ; `step_giver` est le PNJ qui la pose, d'après les scripts du
+  // serveur ; `hunts`, ses chasses.
+  std::uint32_t shown_step = 0;
+  const QuestRowView* step = nullptr;
+  std::optional<QuestNpcView> step_giver;
   std::span<const QuestAtlasHuntView> hunts;
   // L'étape qu'elle a au journal : « Voir au journal » l'y ouvre. Zéro : aucune.
   std::uint32_t journal_quest_id = 0;
@@ -497,6 +513,9 @@ struct QuestWindowState {
   // d'état, et les régions DÉPLIÉES — repliées par défaut, sinon des milliers
   // de lignes s'ouvriraient d'un coup. Une recherche les déplie toutes.
   std::uint32_t selected_atlas = 0;
+  // L'étape choisie dans le détail de l'atlas ; zéro, ou une étape d'une autre
+  // quête : celle au journal, à défaut la première.
+  std::uint32_t selected_atlas_step = 0;
   QuestAtlasFilter atlas_filter = QuestAtlasFilter::kAll;
   std::vector<std::string> unfolded_regions;
   // L'étape que la souris survolait à l'image précédente : ce qu'elle demande
@@ -574,6 +593,8 @@ struct QuestWindowAction {
   // Montrer cette quête de l'atlas, par sa première étape : celle qui compte la
   // quête choisie. Zéro : rien.
   std::uint32_t open_atlas = 0;
+  // L'étape qu'y montrer ; zéro : celle au journal, à défaut la première.
+  std::uint32_t open_atlas_step = 0;
   // Une étape de parcours marquée ou démarquée par le joueur.
   std::optional<QuestChainMark> chain_mark;
   // Une quête de l'atlas marquée ou démarquée par le joueur.

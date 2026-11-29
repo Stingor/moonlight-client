@@ -51,6 +51,13 @@ void MarkLinear(std::vector<AtlasQuest>& quests, std::span<const QuestPair> repl
   }
 }
 
+[[nodiscard]] AtlasGiver ReadGiver(const YAML::Node& giver) {
+  return AtlasGiver{.name = giver["name"].as<std::string>(std::string()),
+                    .map_name = giver["map"].as<std::string>(),
+                    .cell_x = giver["x"].as<int>(0),
+                    .cell_y = giver["y"].as<int>(0)};
+}
+
 AtlasQuest ReadQuest(std::uint32_t first_quest_id, const YAML::Node& node) {
   if (!node.IsMap() || !node["steps"] || !node["steps"].IsSequence()) {
     throw YAML::BadConversion(node.Mark());
@@ -59,10 +66,7 @@ AtlasQuest ReadQuest(std::uint32_t first_quest_id, const YAML::Node& node) {
   quest.first_quest_id = first_quest_id;
   quest.region = node["region"].as<std::string>(std::string());
   if (const YAML::Node giver = node["giver"]; giver && giver.IsMap()) {
-    quest.giver = AtlasGiver{.name = giver["name"].as<std::string>(std::string()),
-                             .map_name = giver["map"].as<std::string>(),
-                             .cell_x = giver["x"].as<int>(0),
-                             .cell_y = giver["y"].as<int>(0)};
+    quest.giver = ReadGiver(giver);
   }
   for (const YAML::Node& step : node["steps"]) {
     quest.steps.push_back(step.as<std::uint32_t>());
@@ -71,6 +75,15 @@ AtlasQuest ReadQuest(std::uint32_t first_quest_id, const YAML::Node& node) {
   // désignerait un autre titre.
   if (quest.steps.empty() || quest.steps.front() != first_quest_id) {
     throw YAML::BadConversion(node.Mark());
+  }
+  if (const YAML::Node givers = node["givers"]; givers && givers.IsMap()) {
+    for (const auto& step : givers) {
+      if (!step.second.IsMap()) {
+        throw YAML::BadConversion(step.second.Mark());
+      }
+      quest.step_givers.push_back(AtlasStepGiver{.quest_id = step.first.as<std::uint32_t>(),
+                                                 .giver = ReadGiver(step.second)});
+    }
   }
   if (const YAML::Node hunts = node["hunts"]; hunts && hunts.IsMap()) {
     for (const auto& step : hunts) {
@@ -90,6 +103,14 @@ AtlasQuest ReadQuest(std::uint32_t first_quest_id, const YAML::Node& node) {
 }
 
 }  // namespace
+
+const AtlasGiver* AtlasQuest::GiverOfStep(std::uint32_t quest_id) const {
+  if (quest_id == first_quest_id) {
+    return giver.has_value() ? &*giver : nullptr;
+  }
+  const auto found = std::ranges::find(step_givers, quest_id, &AtlasStepGiver::quest_id);
+  return found != step_givers.end() ? &found->giver : nullptr;
+}
 
 ro::core::Result<QuestAtlas> QuestAtlas::Parse(std::string_view yaml_text) {
   YAML::Node whole;

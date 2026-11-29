@@ -702,3 +702,66 @@ TEST_CASE("Quêtes : l'atlas déplie une région au clic, choisit une quête et 
   static_cast<void>(ClickAt(probe, *done));
   CHECK(probe.state.atlas_filter == ro::ui::QuestAtlasFilter::kDone);
 }
+
+TEST_CASE(
+    "Quêtes : le détail de l'atlas liste ses étapes, et guide vers le PNJ qui pose la choisie",
+    "[ui][quetes]") {
+  constexpr std::uint32_t kFirstStep = 7434;
+  constexpr std::uint32_t kMiddleStep = 7436;
+  QuestProbe probe;
+  std::array<ro::ui::QuestAtlasStepView, 3> steps = {
+      ro::ui::QuestAtlasStepView{.quest_id = kFirstStep,
+                                 .title = "Kardui's big brother",
+                                 .look = ro::ui::QuestAtlasLook::kDone},
+      ro::ui::QuestAtlasStepView{.quest_id = 7435, .title = "Time for reading the letter"},
+      ro::ui::QuestAtlasStepView{.quest_id = kMiddleStep, .title = "Avant the Scholar of Magics"}};
+  const ro::ui::QuestRowView shown{.quest_id = kMiddleStep, .title = "Avant the Scholar of Magics"};
+  ro::ui::QuestAtlasRowView row{
+      .entry_id = kFirstStep,
+      .title = "Kardui's big brother",
+      .steps = steps.size(),
+      .npc = ro::ui::QuestNpcView{.label = "Mayor Jun Kardui · ecl_in03 (41, 90)",
+                                  .map_name = "ecl_in03",
+                                  .cell_x = 41,
+                                  .cell_y = 90},
+      .step_list = steps,
+      .shown_step = kMiddleStep,
+      .step = &shown,
+      .step_giver = ro::ui::QuestNpcView{.label = "Hisie · ecl_tdun04 (32, 35)",
+                                         .map_name = "ecl_tdun04",
+                                         .cell_x = 32,
+                                         .cell_y = 35}};
+  probe.Fill();
+  probe.state.tab = QuestTab::kAtlas;
+  probe.view.tab = QuestTab::kAtlas;
+  probe.state.selected_atlas = kFirstStep;
+  probe.view.selected_atlas = &row;
+  probe.Settle();
+  ImGuiWindow* detail = Child("##quetes_detail");
+  REQUIRE(detail != nullptr);
+
+  // UN CLIC SUR UNE ÉTAPE la choisit.
+  const ImGuiID first_radio =
+      ImGui::GetIDWithSeed("1. Kardui's big brother", nullptr,
+                           ImGui::GetIDWithSeed(static_cast<int>(kFirstStep), detail->ID));
+  const std::optional<ImVec2> first = FindHovered(probe, *detail, first_radio);
+  REQUIRE(first.has_value());
+  static_cast<void>(ClickAt(probe, *first));
+  CHECK(probe.state.selected_atlas_step == kFirstStep);
+
+  // « Y ALLER » sous « Donnée par » mène au PNJ qui pose l'étape montrée, pas à
+  // celui de la quête.
+  const ImGuiID giver_go = ImGui::GetIDWithSeed(
+      "Y aller", nullptr,
+      ImGui::GetIDWithSeed("##poseur", nullptr,
+                           ImGui::GetIDWithSeed("##etape", nullptr, detail->ID)));
+  const std::optional<ImVec2> go = FindHovered(probe, *detail, giver_go);
+  REQUIRE(go.has_value());
+  const Click click = ClickAt(probe, *go);
+  const std::optional<ro::ui::RichPlace>& guide =
+      click.released.guide_to.has_value() ? click.released.guide_to : click.pressed.guide_to;
+  REQUIRE(guide.has_value());
+  CHECK(guide->map == "ecl_tdun04");
+  CHECK(guide->x == 32);
+  CHECK(guide->y == 35);
+}

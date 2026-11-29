@@ -2,8 +2,11 @@
 // rangées par région, et où le personnage en est. Voir `quest_stage.h`.
 
 #include <algorithm>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "ro/core/i18n.h"
 
@@ -68,8 +71,24 @@ QuestStage::AtlasFacts QuestStage::AtlasFactsNow() const {
   return facts;
 }
 
+std::optional<ro::ui::QuestNpcView> QuestStage::NpcViewOf(const AtlasGiver* giver) {
+  if (giver == nullptr) {
+    return std::nullopt;
+  }
+  const std::string where =
+      BracesFilled("{} ({}, {})",
+                   {giver->map_name, std::to_string(giver->cell_x), std::to_string(giver->cell_y)});
+  return ro::ui::QuestNpcView{
+      .label = texts_.emplace_back(
+          giver->name.empty() ? where : BracesFilled("{} · {}", {giver->name, where})),
+      .map_name = giver->map_name,
+      .cell_x = giver->cell_x,
+      .cell_y = giver->cell_y};
+}
+
 void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& facts,
-                                 AtlasRowDepth depth, ro::ui::QuestAtlasRowView& into) {
+                                 AtlasRowDepth depth, std::uint32_t chosen_step,
+                                 ro::ui::QuestAtlasRowView& into) {
   into = ro::ui::QuestAtlasRowView{};
   into.entry_id = entry.first_quest_id;
   into.steps = entry.steps.size();
@@ -116,24 +135,36 @@ void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& fact
   if (depth != AtlasRowDepth::kDetailed) {
     return;
   }
-  if (entry.giver.has_value()) {
-    const AtlasGiver& giver = *entry.giver;
-    const std::string where =
-        BracesFilled("{} ({}, {})",
-                     {giver.map_name, std::to_string(giver.cell_x), std::to_string(giver.cell_y)});
-    into.npc = ro::ui::QuestNpcView{
-        .label = texts_.emplace_back(
-            giver.name.empty() ? where : BracesFilled("{} · {}", {giver.name, where})),
-        .map_name = giver.map_name,
-        .cell_x = giver.cell_x,
-        .cell_y = giver.cell_y};
-  }
+  into.npc = NpcViewOf(entry.giver.has_value() ? &*entry.giver : nullptr);
   into.wiki_address = entry.wiki_address;
   into.wiki_whole_episode = entry.wiki_whole_episode;
-  // UNE CHASSE PAR MONSTRE ET PAR NOMBRE : deux étapes qui demandent la même
-  // ne se lisent qu'une fois.
+  // L'ÉTAPE MONTRÉE : celle que le joueur a choisie, à défaut celle au
+  // journal, à défaut la première.
+  into.shown_step = std::ranges::contains(entry.steps, chosen_step) ? chosen_step
+                    : into.journal_quest_id != 0                    ? into.journal_quest_id
+                                                                    : entry.first_quest_id;
+  std::vector<ro::ui::QuestAtlasStepView>& steps = atlas_step_lists_.emplace_back();
+  for (const std::uint32_t step : entry.steps) {
+    ro::ui::QuestAtlasLook look = ro::ui::QuestAtlasLook::kToDo;
+    if (Holds(facts.active, step)) {
+      look = ro::ui::QuestAtlasLook::kInProgress;
+    } else if (Holds(facts.finished, step)) {
+      look = ro::ui::QuestAtlasLook::kDone;
+    }
+    steps.push_back(ro::ui::QuestAtlasStepView{
+        .quest_id = step, .title = texts_.emplace_back(TitleOf(step)), .look = look});
+  }
+  into.step_list = steps;
+  ComposeQuestFacts(into.shown_step, std::string_view(), atlas_step_row_);
+  into.step = &atlas_step_row_;
+  into.step_giver = NpcViewOf(entry.GiverOfStep(into.shown_step));
+  // UNE CHASSE PAR MONSTRE ET PAR NOMBRE : deux lignes de l'étape qui
+  // demandent la même ne se lisent qu'une fois.
   std::vector<ro::ui::QuestAtlasHuntView>& hunts = atlas_hunt_lists_.emplace_back();
   for (const AtlasHunt& hunt : entry.hunts) {
+    if (hunt.quest_id != into.shown_step) {
+      continue;
+    }
     const bool seen = std::ranges::any_of(hunts, [&hunt](const ro::ui::QuestAtlasHuntView& shown) {
       return shown.mob_id == hunt.mob_id && shown.count == hunt.count;
     });
@@ -143,13 +174,6 @@ void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& fact
     }
   }
   into.hunts = hunts;
-  // LA DESCRIPTION DE L'ÉTAPE EN COURS, à défaut celle de la première.
-  const std::uint32_t told =
-      into.journal_quest_id != 0 ? into.journal_quest_id : entry.first_quest_id;
-  if (const QuestInfo* step = catalog_ != nullptr ? catalog_->Find(told) : nullptr;
-      step != nullptr) {
-    into.description = description_lists_.emplace_back(QuestTextLines(step->description));
-  }
 }
 
 void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
@@ -187,7 +211,7 @@ void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
       if (entry.first_quest_id == state.selected_atlas) {
         depth = AtlasRowDepth::kDetailed;
       }
-      ComposeAtlasRow(entry, facts, depth, row);
+      ComposeAtlasRow(entry, facts, depth, state.selected_atlas_step, row);
       if (Passes(state.atlas_filter, row.look)) {
         atlas_rows_.push_back(row);
       }
@@ -216,7 +240,8 @@ void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
     view_.selected_atlas = &*chosen;
   } else if (const AtlasQuest* entry = atlas_->Find(state.selected_atlas); entry != nullptr) {
     // CHOISIE MAIS CACHÉE par un filtre ou la recherche : son détail reste.
-    ComposeAtlasRow(*entry, facts, AtlasRowDepth::kDetailed, selected_atlas_row_);
+    ComposeAtlasRow(*entry, facts, AtlasRowDepth::kDetailed, state.selected_atlas_step,
+                    selected_atlas_row_);
     view_.selected_atlas = &selected_atlas_row_;
   }
 }

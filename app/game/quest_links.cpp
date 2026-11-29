@@ -78,7 +78,8 @@ void QuestStage::OpenOnRecommended(QuestWindows& windows, std::uint32_t entry_id
   }
 }
 
-void QuestStage::OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id) {
+void QuestStage::OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id,
+                             std::uint32_t step_quest_id) {
   ro::ui::QuestWindowState& state = windows.window;
   // ⚠ UN SAUT QUITTE LA RECHERCHE ET LES FILTRES : il mène à la fiche, et sa
   // ligne doit être dans la liste pour venir en vue.
@@ -87,6 +88,7 @@ void QuestStage::OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id
   state.atlas_filter = ro::ui::QuestAtlasFilter::kAll;
   state.tab = ro::ui::QuestTab::kAtlas;
   state.selected_atlas = first_quest_id;
+  state.selected_atlas_step = step_quest_id;
   state.scroll_to_selected = true;
   state.raise = true;
   state.open = true;

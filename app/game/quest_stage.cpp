@@ -546,7 +546,7 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
     OpenOnRecommended(windows, answer.open_chain_step->entry_id, answer.open_chain_step->step_key);
   }
   if (answer.open_atlas != 0) {
-    OpenOnAtlas(windows, answer.open_atlas);
+    OpenOnAtlas(windows, answer.open_atlas, answer.open_atlas_step);
   }
   if (answer.share.has_value()) {
     share_ = answer.share->entry_id != 0

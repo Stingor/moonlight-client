@@ -25915,3 +25915,15 @@ tr: Claim
 
 fr: à récupérer
 tr: to collect
+
+fr: Étapes
+tr: Steps
+
+fr: faite
+tr: done
+
+fr: en cours
+tr: in progress
+
+fr: Donnée par :
+tr: Given by:

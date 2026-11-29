@@ -178,7 +178,8 @@ class QuestStage {
 
  private:
   void OpenOnRecommended(QuestWindows& windows, std::uint32_t entry_id, std::string_view step_key);
-  void OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id);
+  void OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id,
+                   std::uint32_t step_quest_id = 0);
   void Restore(QuestWindows& windows, const ro::sim::World& world, std::int64_t now_unix_s);
   void Remember(const QuestWindows& windows);
   [[nodiscard]] RememberedQuests& Kept();
@@ -232,6 +233,11 @@ class QuestStage {
   void ChooseFirstWhenNone(QuestWindows& windows);
   void ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistoryEntry* left,
                   std::int64_t now_unix_s, ro::ui::QuestRowView& into);
+  // CE QUE L'ON SAIT D'UNE QUÊTE hors de l'état de jeu : catalogue, retouches
+  // du staff, atlas et recommandées. `fallback_title` sert quand le catalogue
+  // ne la nomme pas ; vide : son numéro.
+  void ComposeQuestFacts(std::uint32_t quest_id, std::string_view fallback_title,
+                         ro::ui::QuestRowView& into);
   void ComposeRecommended(const ro::ui::QuestWindowState& state);
   void ComposeHistory(const ro::ui::QuestWindowState& state, std::int64_t now_unix_s);
   [[nodiscard]] ro::ui::QuestRecommendedView RecommendedRow(const RecommendedQuest& entry);
@@ -250,8 +256,11 @@ class QuestStage {
   // CE QU'UNE LIGNE COMPOSE : son état seul (sa région est repliée), de quoi la
   // montrer, ou tout son détail (elle est choisie).
   enum class AtlasRowDepth : std::uint8_t { kCounted, kListed, kDetailed };
+  // Le PNJ d'une quête de l'atlas, nommé et placé ; aucun sans PNJ.
+  [[nodiscard]] std::optional<ro::ui::QuestNpcView> NpcViewOf(const AtlasGiver* giver);
+  // `chosen_step` : l'étape que le détail montre, si elle en est une.
   void ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& facts, AtlasRowDepth depth,
-                       ro::ui::QuestAtlasRowView& into);
+                       std::uint32_t chosen_step, ro::ui::QuestAtlasRowView& into);
   // LE PARCOURS DE L'AFFICHE CHOISIE, composé pour ce personnage ; nullptr si
   // elle n'en a pas.
   [[nodiscard]] const ro::ui::QuestChainView* ComposeChainOf(std::uint32_t entry_id);
@@ -357,6 +366,9 @@ class QuestStage {
   std::vector<ro::ui::QuestRecommendedView> recommended_rows_;
   ro::ui::QuestRecommendedView selected_recommended_;
   std::deque<std::vector<ro::ui::QuestAtlasHuntView>> atlas_hunt_lists_;
+  std::deque<std::vector<ro::ui::QuestAtlasStepView>> atlas_step_lists_;
+  // L'étape que montre le détail de l'atlas : une seule ligne est détaillée.
+  ro::ui::QuestRowView atlas_step_row_;
   std::vector<ro::ui::QuestAtlasRowView> atlas_rows_;
   std::vector<ro::ui::QuestAtlasGroupView> atlas_groups_;
   ro::ui::QuestAtlasRowView selected_atlas_row_;

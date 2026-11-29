@@ -217,13 +217,16 @@ std::optional<RichPlace> NpcPlace(const std::optional<QuestNpcView>& npc) {
 }
 
 void DrawNpc(const std::optional<QuestNpcView>& place, bool staff_tools, const SkinArt& skin,
-             QuestWindowAction& action) {
+             QuestWindowAction& action, const char* lead) {
   if (!place.has_value()) {
     return;
   }
   const QuestNpcView& npc = *place;
   ImGui::AlignTextToFramePadding();
-  ColoredParagraph(FaintInk(), npc.cell ? core::Tr("Lieu :") : core::Tr("PNJ :"));
+  if (lead == nullptr) {
+    lead = npc.cell ? core::Tr("Lieu :") : core::Tr("PNJ :");
+  }
+  ColoredParagraph(FaintInk(), lead);
   ImGui::SameLine();
   ImGui::AlignTextToFramePadding();
   Unformatted(npc.label);
@@ -449,6 +452,8 @@ void DrawRewardItem(const QuestRewardView& reward, std::size_t rank, QuestWindow
   ImGui::PopID();
 }
 
+}  // namespace
+
 void DrawRewards(const QuestRowView& row, QuestWindowAction& action, PaneRequests& requests) {
   if (row.reward_base_exp.empty() && row.reward_job_exp.empty() && row.reward_items.empty()) {
     return;
@@ -469,6 +474,8 @@ void DrawRewards(const QuestRowView& row, QuestWindowAction& action, PaneRequest
     DrawRewardItem(row.reward_items[rank], rank, action, requests);
   }
 }
+
+namespace {
 
 // ── UNE AFFICHE RECOMMANDÉE ─────────────────────────────────────────────────
 
@@ -555,7 +562,7 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
     if (view.selected_atlas == nullptr) {
       DrawNothingChosen(art.detail_empty, core::Tr("Choisissez une quête de l'atlas."));
     } else {
-      DrawAtlasDetail(*view.selected_atlas, view.staff_tools, skin, action, requests);
+      DrawAtlasDetail(state, *view.selected_atlas, view.staff_tools, skin, action, requests);
     }
     return;
   }
@@ -597,6 +604,7 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
     }
     if (SkinSmallButton(core::Tr("Voir dans l'atlas"), skin)) {
       action.open_atlas = row.atlas_entry_id;
+      action.open_atlas_step = row.quest_id;
     }
     SkinTooltip(core::Tr("La fiche de l'atlas qui compte cette quête parmi ses étapes."));
   }
