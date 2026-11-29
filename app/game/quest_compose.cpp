@@ -51,6 +51,56 @@ constexpr std::string_view kBitmapExtension = ".bmp";
   return "";
 }
 
+// LA QUÊTE OÙ L'ON EN EST dans une étape : celle du journal, sinon celle qui
+// suit sa dernière quête achevée, sinon sa première.
+[[nodiscard]] std::uint32_t CurrentQuestOf(const QuestChainStep& step,
+                                           const QuestChainFacts& facts) {
+  for (const std::uint32_t quest_id : step.quests) {
+    if (std::ranges::contains(facts.active_quests, quest_id)) {
+      return quest_id;
+    }
+  }
+  for (std::size_t rank = step.quests.size(); rank > 0; --rank) {
+    if (std::ranges::contains(facts.finished_quests, step.quests[rank - 1])) {
+      return rank < step.quests.size() ? step.quests[rank] : step.quests[rank - 1];
+    }
+  }
+  return step.quests.empty() ? 0 : step.quests.front();
+}
+
+// LES FICHES DE L'ATLAS de chaque étape composée : celles qui comptent l'une de
+// ses quêtes, dans l'ordre de ses quêtes, celle où l'on en est d'abord.
+void AttachAtlasLinks(const QuestChain& chain, const QuestAtlas& atlas, const QuestCatalog* catalog,
+                      const QuestChainFacts& facts, QuestChainBuffers& into) {
+  for (std::size_t rank = 0; rank < chain.steps.size() && rank < into.steps.size(); ++rank) {
+    const QuestChainStep& step = chain.steps[rank];
+    if (step.home_entry_id != 0) {
+      continue;
+    }
+    std::vector<ro::ui::QuestAtlasLinkView>& links = into.atlas_lists.emplace_back();
+    const std::uint32_t current = CurrentQuestOf(step, facts);
+    for (const std::uint32_t quest_id : step.quests) {
+      const AtlasQuest* entry = atlas.FindByStep(quest_id);
+      if (entry == nullptr || std::ranges::contains(links, entry->first_quest_id,
+                                                    &ro::ui::QuestAtlasLinkView::first_quest_id)) {
+        continue;
+      }
+      const QuestInfo* info = catalog != nullptr ? catalog->Find(entry->first_quest_id) : nullptr;
+      const bool holds_current = std::ranges::contains(entry->steps, current);
+      ro::ui::QuestAtlasLinkView link{
+          .first_quest_id = entry->first_quest_id,
+          .step_quest_id = holds_current ? current : quest_id,
+          .title = info != nullptr ? std::string_view(info->title) : std::string_view()};
+      if (holds_current) {
+        links.insert(links.begin(), link);
+      } else {
+        links.push_back(link);
+      }
+    }
+    into.steps[rank].atlas = links;
+  }
+}
+
 }  // namespace
 
 // ── L'ART ──────────────────────────────────────────────────────────────────
@@ -361,7 +411,11 @@ const ro::ui::QuestChainView* QuestStage::ComposeChainOf(std::uint32_t entry_id)
     return nullptr;
   }
   const QuestChainFacts facts = ChainFacts(chain_active_, chain_finished_, chain_marks_);
-  return &ComposeQuestChain(*entry->chain, facts, chain_);
+  const ro::ui::QuestChainView& view = ComposeQuestChain(*entry->chain, facts, chain_);
+  if (atlas_ != nullptr) {
+    AttachAtlasLinks(*entry->chain, *atlas_, catalog_, facts, chain_);
+  }
+  return &view;
 }
 
 QuestChainFacts QuestStage::ChainFacts(std::vector<std::uint32_t>& active,
@@ -596,7 +650,8 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
         .completed = ObjectivesMet(*quest) || (waiting && time_left.expired),
         .flash = flash,
         .lines = lines,
-        .can_guide = GuideOf(quest->quest_id, info).has_value()});
+        .can_guide = GuideOf(quest->quest_id, info).has_value(),
+        .in_atlas = atlas_ != nullptr && atlas_->FindByStep(quest->quest_id) != nullptr});
   }
   tracker_total_ = tracked.size();
   if (tracked.size() > tracker_entries_.size()) {

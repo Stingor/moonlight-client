@@ -508,6 +508,12 @@ void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanel
   if (asked.share.has_value() && asked.share->kind == ro::ui::TrackerKind::kQuest) {
     share_ = QuestLinkKey{.kind = QuestLinkKind::kQuest, .id = asked.share->key};
   }
+  if (asked.atlas.has_value() && asked.atlas->kind == ro::ui::TrackerKind::kQuest &&
+      atlas_ != nullptr) {
+    if (const AtlasQuest* entry = atlas_->FindByStep(asked.atlas->key); entry != nullptr) {
+      OpenOnAtlas(windows, entry->first_quest_id, asked.atlas->key);
+    }
+  }
 }
 
 void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net::Connection& link,

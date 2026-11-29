@@ -105,6 +105,7 @@ void QuestChainBuffers::Clear() {
   stop_lists.clear();
   hint_lists.clear();
   texts.clear();
+  atlas_lists.clear();
   line_of_step.clear();
   suggestions.clear();
 }

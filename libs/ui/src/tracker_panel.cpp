@@ -421,7 +421,8 @@ float DrawSection(const Painter& paint, TrackerPanelState& state, const TrackerS
   return nullptr;
 }
 
-// LE MENU D'UNE ENTRÉE : l'ouvrir, y aller, ne plus la suivre. Une entrée
+// LE MENU D'UNE ENTRÉE : l'ouvrir, y aller, la voir dans l'atlas, ne plus la
+// suivre. Une entrée
 // disparue pendant que le menu est ouvert le referme.
 void DrawEntryMenuItems(const TrackerEntry* entry, TrackerTarget target,
                         TrackerPanelAction& action) {
@@ -437,6 +438,9 @@ void DrawEntryMenuItems(const TrackerEntry* entry, TrackerTarget target,
   }
   if (entry->can_guide && ImGui::Selectable(core::Tr("Y aller"))) {
     action.guide = target;
+  }
+  if (entry->in_atlas && ImGui::Selectable(core::Tr("Voir dans l'atlas"))) {
+    action.atlas = target;
   }
   if (target.kind == TrackerKind::kQuest && ImGui::Selectable(core::Tr("Lien dans le chat"))) {
     action.share = target;

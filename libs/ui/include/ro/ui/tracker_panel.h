@@ -101,6 +101,8 @@ struct TrackerEntry {
   std::span<const TrackerLine> lines;
   // Un lieu où guider : la flèche « aller » s'affiche.
   bool can_guide = false;
+  // Une fiche de l'atlas la compte : son menu propose de l'y voir.
+  bool in_atlas = false;
 };
 
 struct TrackerSection {
@@ -149,6 +151,8 @@ struct TrackerPanelAction {
   // Son lien dans le chat : Maj+clic sur son titre, ou son menu. Une quête
   // seulement.
   std::optional<TrackerTarget> share;
+  // Ouvrir l'atlas sur sa fiche (menu de l'entrée). Une quête seulement.
+  std::optional<TrackerTarget> atlas;
   std::optional<TrackerLook> look;
   // Le joueur l'a traîné ici.
   std::optional<TrackerPlace> moved;

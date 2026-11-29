@@ -25996,3 +25996,12 @@ tr: Copy the aegis name
 
 fr: Le nom interne du serveur, celui de ses scripts : Red_Potion, PORING.
 tr: The server's internal name, the one its scripts use: Red_Potion, PORING.
+
+fr: Ses fiches dans l'atlas
+tr: Its Atlas entries
+
+fr: La fiche de l'atlas où vous en êtes ; clic droit : toutes celles que l'étape traverse.
+tr: The Atlas entry you are at; right-click: every entry this step goes through.
+
+fr: La fiche de l'atlas qui compte les quêtes de cette étape.
+tr: The Atlas entry that holds this step's quests.

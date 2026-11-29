@@ -230,6 +230,15 @@ enum class QuestStepLook : std::uint8_t {
   kLocked,
 };
 
+// UNE FICHE DE L'ATLAS qu'une étape recommandée traverse : l'ouvrir sur la
+// quête de l'étape qu'elle compte.
+struct QuestAtlasLinkView {
+  std::uint32_t first_quest_id = 0;
+  std::uint32_t step_quest_id = 0;
+  // Le titre de la fiche ; vide : le catalogue ne le connaît pas.
+  std::string_view title;
+};
+
 struct QuestChainStepView {
   std::string_view key;
   std::string_view title;
@@ -262,6 +271,9 @@ struct QuestChainStepView {
   bool side = false;
   // La quête qu'elle a au journal : le lien l'y ouvre. Zéro : aucune.
   std::uint32_t journal_quest_id = 0;
+  // Les fiches de l'atlas qui comptent ses quêtes, celle où l'on en est
+  // d'abord ; vide : aucune.
+  std::span<const QuestAtlasLinkView> atlas;
   // L'affiche qui la porte, quand ce parcours l'emprunte : elle n'est sur
   // aucune de ses lignes, et un clic mène à cette affiche. Zéro : la sienne.
   std::uint32_t home_entry_id = 0;

@@ -18,6 +18,7 @@
 #include "ro/core/i18n.h"
 #include "ro/ui/chat_link_offer.h"
 #include "ro/ui/skin_palette.h"
+#include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_widgets.h"
 
 #include "quest_window_parts.h"
@@ -369,6 +370,37 @@ void DrawStepList(QuestWindowState& state, const QuestChainView& chain,
   }
 }
 
+// « VOIR DANS L'ATLAS » : la fiche où l'on en est ; quand l'étape en traverse
+// plusieurs, un clic droit les propose toutes.
+void DrawAtlasLinks(std::span<const QuestAtlasLinkView> links, const SkinArt& skin,
+                    QuestWindowAction& action) {
+  const auto open = [&action](const QuestAtlasLinkView& link) {
+    action.open_atlas = link.first_quest_id;
+    action.open_atlas_step = link.step_quest_id;
+  };
+  if (SkinSmallButton(core::Tr("Voir dans l'atlas"), skin)) {
+    open(links.front());
+  }
+  SkinTooltip(links.size() > 1
+                  ? core::Tr("La fiche de l'atlas où vous en êtes ; clic droit : toutes celles "
+                             "que l'étape traverse.")
+                  : core::Tr("La fiche de l'atlas qui compte les quêtes de cette étape."));
+  if (links.size() > 1 && BeginSkinPopupContextItem("##fiches_atlas")) {
+    ImGui::TextDisabled("%s", core::Tr("Ses fiches dans l'atlas"));
+    ImGui::Separator();
+    for (const QuestAtlasLinkView& link : links) {
+      ImGui::PushID(static_cast<int>(link.first_quest_id));
+      const std::string label =
+          link.title.empty() ? std::to_string(link.first_quest_id) : std::string(link.title);
+      if (ImGui::Selectable(label.c_str())) {
+        open(link);
+      }
+      ImGui::PopID();
+    }
+    EndSkinPopup();
+  }
+}
+
 void DrawStepCard(QuestWindowState& state, std::uint32_t entry_id, const QuestChainView& chain,
                   const QuestChainStepView& step, ImU32 color, bool staff_tools,
                   const SkinArt& skin, QuestWindowAction& action, PaneRequests& requests) {
@@ -410,6 +442,13 @@ void DrawStepCard(QuestWindowState& state, std::uint32_t entry_id, const QuestCh
     if (SkinSmallButton(core::Tr("Ouvrir dans le journal"), skin)) {
       action.open_quest = step.journal_quest_id;
     }
+    buttons = true;
+  }
+  if (!step.atlas.empty()) {
+    if (buttons) {
+      ImGui::SameLine();
+    }
+    DrawAtlasLinks(step.atlas, skin, action);
     buttons = true;
   }
   if (step.markable) {
