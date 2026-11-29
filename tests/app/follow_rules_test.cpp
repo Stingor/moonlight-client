@@ -112,6 +112,29 @@ TEST_CASE("Suivi : un pas par seconde, strictement au-delà", "[app][suivi]") {
         FollowStep::kWalk);
 }
 
+TEST_CASE("Suivi : à côté du joueur, le personnage ne marche plus", "[app][suivi]") {
+  // Le serveur n'admet qu'un personnage par case : sur la case du joueur ou
+  // sur une voisine, un nouveau pas ferait osciller le personnage.
+  const auto step_from = [](std::int32_t offset_x, std::int32_t offset_y) {
+    World world;
+    Actor self = Spawned(kSelf, ActorKind::kPlayer, "Moi");
+    self.position.x = static_cast<std::uint16_t>(kRogueX + offset_x);
+    self.position.y = static_cast<std::uint16_t>(kRogueY + offset_y);
+    world.Spawn(self);
+    world.set_player_id(kSelf);
+    world.Spawn(Rogue());
+    FollowState state = Following();
+    return AdvanceFollow(state, world, nullptr, At(kStart)).step;
+  };
+  CHECK(step_from(0, 0) == FollowStep::kNothing);
+  CHECK(step_from(1, 0) == FollowStep::kNothing);
+  CHECK(step_from(-1, 1) == FollowStep::kNothing);
+  CHECK(step_from(1, -1) == FollowStep::kNothing);
+  // Deux cases plus loin, il repart.
+  CHECK(step_from(2, 0) == FollowStep::kWalk);
+  CHECK(step_from(-1, -2) == FollowStep::kWalk);
+}
+
 TEST_CASE("Suivi : le bouton gauche l'arrête, appuyé ou tenu", "[app][suivi]") {
   const World world = Peopled();
   FollowState state = Following();

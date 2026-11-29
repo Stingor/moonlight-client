@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstdlib>
 #include <string_view>
 #include <utility>
 
@@ -32,6 +34,13 @@ namespace {
   cell.x = static_cast<std::uint16_t>(std::max(0L, std::lround(at.x)));
   cell.y = static_cast<std::uint16_t>(std::max(0L, std::lround(at.y)));
   return cell;
+}
+
+// Le plus grand écart des deux axes, en cases.
+[[nodiscard]] std::int32_t ChebyshevCells(ro::sim::CellPosition from, ro::sim::CellPosition to) {
+  const std::int32_t dx = std::abs(static_cast<std::int32_t>(from.x) - to.x);
+  const std::int32_t dy = std::abs(static_cast<std::int32_t>(from.y) - to.y);
+  return std::max(dx, dy);
 }
 
 }  // namespace
@@ -98,6 +107,10 @@ FollowDecision AdvanceFollow(FollowState& state, const ro::sim::World& world,
   const bool sitting = self != nullptr && self->posture == ro::sim::Posture::kSitting;
   if (sitting || tick.in_chat_room) {
     return {.step = FollowStep::kTurn, .cell = cell};
+  }
+  if (self != nullptr &&
+      ChebyshevCells(CurrentCell(*self, walk, tick.now_ms), cell) <= kFollowArrivedCells) {
+    return {};
   }
   if (walk != nullptr && !walk->Passable(cell.x, cell.y)) {
     const std::optional<ro::sim::CellPosition> nearest =

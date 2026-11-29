@@ -38,6 +38,12 @@ inline constexpr std::uint32_t kFollowStepMs = 1000;
 // qui se franchit, cherchée jusqu'à ce nombre d'anneaux autour d'elle.
 inline constexpr std::int32_t kFollowNearestRing = 4;
 
+// À ce nombre de cases du joueur suivi ou moins, en Chebyshev, le personnage
+// est arrivé et ne marche plus. Le serveur n'admet qu'un personnage par case :
+// viser la case même ferait repousser le personnage sur une voisine, puis le
+// renverrait dessus au pas suivant, sans fin.
+inline constexpr std::int32_t kFollowArrivedCells = 1;
+
 // CE QUE LE SUIVI RETIENT, d'une image à l'autre. Un état d'ENTRÉE, comme
 // l'engagement de la souris : le serveur n'en sait rien.
 struct FollowState {
@@ -116,7 +122,8 @@ struct FollowDecision {
 // précédent date de plus de `kFollowStepMs`. Le pas vise la case où le joueur
 // se trouve à cet instant : assis ou en salon, le personnage se tourne vers
 // elle ; sinon il y marche, ou à la case franchissable la plus proche — et
-// sans case franchissable, il ne fait rien. Sans grille, la case part telle
+// sans case franchissable, il ne fait rien. Déjà à `kFollowArrivedCells` de
+// lui ou moins, il ne marche pas. Sans grille, la case part telle
 // quelle, et le serveur tranche.
 //
 // ⚠ L'ÉTAT N'EST PAS VIDÉ à l'arrêt : l'appelant y met fin, après avoir lu le
