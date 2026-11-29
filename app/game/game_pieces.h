@@ -128,6 +128,7 @@ class MapSignStage;
 class MapSprites;
 class MemorialStage;
 class AttendanceStage;
+class MotdStage;
 class MercenaryStage;
 class MinigameStage;
 class MusicPlayerStage;
@@ -618,6 +619,8 @@ struct GamePieces {
   Held<MemorialStage> memorial;
   // LA PRÉSENCE : voir `AttendanceStage`.
   Held<AttendanceStage> attendance;
+  // L'ENCART D'ACCUEIL : voir `MotdStage`.
+  Held<MotdStage> motd;
   // LES CLASSEMENTS ET LES AVIS D'ÉTOILE : voir `RankNotices`.
   Held<RankNotices> rank_notices;
   // LE TABLEAU DES CLASSEMENTS : voir `RankingBoard`.

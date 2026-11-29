@@ -81,6 +81,10 @@ inline constexpr std::string_view kChatRoomLeaveCommand = "/q";
 // clavier partagé.
 inline constexpr std::string_view kMacroWindowCommand = "/macros";
 
+// ROUVRE L'ENCART D'ACCUEIL : l'accueil, même masqué, et toutes les
+// nouveautés. Il ouvre, il ne bascule pas.
+inline constexpr std::string_view kMotdCommand = "/motd";
+
 // LES COMMANDES QUI OUVRENT L'ATLAS DES RECETTES.
 //
 // 🔴 ELLES OUVRENT, ELLES NE BASCULENT PAS : une commande TAPÉE est une demande

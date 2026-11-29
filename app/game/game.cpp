@@ -122,6 +122,7 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
   AdvanceQuests(now_ms);           // Le journal et le suivi, après le réseau qui avance les succès.
   AdvanceMemorialDungeon(now_ms);  // L'instance : `game_memorial.cpp`.
   AdvanceAttendance(now_ms);       // La présence : `game_attendance.cpp`.
+  AdvanceMotd(now_ms);             // L'accueil : `game_motd.cpp`.
   // 🔴 LE CHAMP DE BATAILLE AUSSI, LIAISON FERMÉE COMPRISE : sa file survit aux
   // cartes, ses fenêtres suivent la file, et ce qu'elles demandent part d'ici.
   pieces_.battleground->Advance(
@@ -146,8 +147,7 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
           .own_char_id = ticket_.character_id,
           .now_ms = now_ms,
           .link_facts = ItemLinkFactsNow()});
-  // SES AVIS DANS LE CHAT, sur le canal du champ de bataille ; ses sons, comme
-  // ceux de l'interface.
+  // SES AVIS DANS LE CHAT, sur le canal du champ de bataille ; ses sons, comme ceux de l'interface.
   for (std::string& notice : pieces_.battleground->TakeNotices()) {
     world_.RecordChat(ro::sim::ChatKind::kServer, ro::sim::ChatType::kBattlefield, 0,
                       std::move(notice), now_ms);

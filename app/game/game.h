@@ -188,8 +188,7 @@ class Game : public Screen,
   // dans une fonction avec quarante variables locales.
   void PumpEvents(std::uint32_t now_ms);
   [[nodiscard]] ro::core::Result<void> PumpNetwork(std::uint32_t now_ms);
-  // L'HABIT DU GM : sur notre personnage, et dit au serveur. Voir
-  // `GmOutfitAnnouncer`.
+  // L'HABIT DU GM : sur notre personnage, et dit au serveur. Voir `GmOutfitAnnouncer`.
   void FollowGmOutfit();
   // CE QUI VIT HORS DU MONDE LIT LA TRAME APRÈS LUI, et rend l'issue retenue :
   // voir `game_frame_beyond_world.cpp`.
@@ -383,6 +382,7 @@ class Game : public Screen,
   void AdvanceQuests(std::uint32_t now_ms);           // le journal et le suivi : `game_quests.cpp`
   void AdvanceMemorialDungeon(std::uint32_t now_ms);  // l'instance : `game_memorial.cpp`
   void AdvanceAttendance(std::uint32_t now_ms);       // la présence : `game_attendance.cpp`
+  void AdvanceMotd(std::uint32_t now_ms);             // l'accueil : `game_motd.cpp`
   // UN OBJET TIRÉ D'UN CONTENANT ET LÂCHÉ DANS UN AUTRE.
   //
   // 🔴 LES SIX SENS PASSENT PAR ICI, et c'est ce qui les garde d'accord : une fenêtre voit le

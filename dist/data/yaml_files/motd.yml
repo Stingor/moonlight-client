@@ -1,0 +1,103 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  L'accueil et les nouveautés
+#
+#  Lu par moonclient pour son encart d'accueil (app/motd/motd_table.h). Il
+#  remplace les annonces de bienvenue que le serveur écrivait dans la
+#  conversation à chaque connexion : l'historique de la conversation reprend
+#  ainsi là où le joueur l'avait laissé.
+#
+#  ── Où ce fichier doit vivre chez le joueur ─────────────────────────────────
+#      <jeu>\data\yaml_files\motd.yml
+#  livré par la mise à jour. C'est de la donnée de client, pas un réglage du
+#  joueur : ce qu'il a vu se retient dans savedata\accueil.yml.
+#
+#  ⚠ CE QUI NE CHANGE QU'AVEC UNE VERSION. L'état du serveur à la connexion —
+#  WoE ou event en cours — reste au serveur.
+#
+#  ── L'accueil ───────────────────────────────────────────────────────────────
+#  welcome   Les lignes de bienvenue, dans l'ordre. Une ligne s'écrit nue, ou
+#            en table { text: …, color: "RRGGBB" }. La couleur garde sa teinte,
+#            mais sa clarté suit le skin du joueur : elle reste lisible sur un
+#            corps de fenêtre clair comme sur un sombre.
+#            🔴 LE JOUEUR PEUT LE MASQUER « TANT QU'IL NE CHANGE PAS » : toute
+#            retouche d'une ligne, dans n'importe quelle langue, le fait
+#            reparaître une fois chez tout le monde.
+#
+#  ── Une nouveauté ───────────────────────────────────────────────────────────
+#  id          🔴 STABLE ET UNIQUE : c'est ce que le client retient comme vu.
+#              Le changer remontre la nouveauté à tout le monde.
+#  date        « AAAA-MM-JJ ». Les plus récentes paraissent en tête.
+#  title       Le titre.
+#  text        Ce qu'il faut en savoir, en deux ou trois phrases.
+#  expires     « AAAA-MM-JJ », facultatif : passé ce jour, la nouveauté ne
+#              paraît plus d'elle-même. /motd la montre encore.
+#  command     Facultatif : la ligne qu'un bouton tape dans la conversation,
+#              comme si le joueur l'avait écrite — « /navi », « /atlas »… Le
+#              meilleur moyen de faire essayer ce qu'on présente.
+#  button      Le libellé de ce bouton ; absent, « Essayer ».
+#  icon_item   Facultatif : l'id de l'item dont l'icône accompagne la nouveauté.
+#
+#  Une nouveauté ne paraît d'elle-même qu'une fois, et l'encart en montre trois
+#  au plus. Une nouveauté mal formée est écartée et dite au journal.
+#
+#  ── Les textes ──────────────────────────────────────────────────────────────
+#  Une table par langue : { fr: "…", en: "…", es: "…" }. Une langue absente
+#  retombe sur le français. Une simple chaîne vaut pour le français seul.
+#
+#  🔴 TOUTE VALEUR DE TEXTE SE MET ENTRE GUILLEMETS : sans eux, un « : » dans
+#  une phrase en fait une paire clé/valeur, et le texte s'affiche vide.
+#
+#  ── version ─────────────────────────────────────────────────────────────────
+#  La version du schéma. Le client refuse une version qu'il ne connaît pas.
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+
+welcome:
+  - color: "FF4040"
+    text:
+      fr: "Bienvenue sur Moonlight-Destiny (PEGI 18 - BAD LANGUAGE - FEAR - DRUGS - VIOLENCE) !"
+      en: "Welcome to Moonlight-Destiny (PEGI 18 - BAD LANGUAGE - FEAR - DRUGS - VIOLENCE)!"
+      es: "¡Bienvenido a Moonlight-Destiny (PEGI 18 - BAD LANGUAGE - FEAR - DRUGS - VIOLENCE)!"
+  - color: "77ABC9"
+    text:
+      fr: "Tous les soirs, event exp de 19h à 20h, de 23h à 00h et de 02h à 03h !"
+      en: "Every evening, exp event from 7 to 8 pm, 11 pm to midnight and 2 to 3 am!"
+      es: "¡Todas las noches, evento de exp de 19 a 20 h, de 23 a 00 h y de 02 a 03 h!"
+  - color: "77ABC9"
+    text:
+      fr: "Toutes les heures, Event Tarot (sauf si le PNJ de l'event drop est là) !"
+      en: "Every hour, Tarot Event (unless the drop event NPC is around)!"
+      es: "¡Cada hora, Evento Tarot (salvo si el PNJ del evento de drop está presente)!"
+  - color: "77ABC9"
+    text:
+      fr: "Parfois, à 15 et 45 min, un Thief Bug apparaît dans une ville !"
+      en: "Sometimes, at 15 and 45 past the hour, a Thief Bug spawns in a town!"
+      es: "¡A veces, a los 15 y 45 minutos, aparece un Thief Bug en una ciudad!"
+  - color: "77ABC9"
+    text:
+      fr: "Event drop tous les jours vers 17h (si le PNJ est satisfait) !"
+      en: "Drop event every day around 5 pm (if the NPC is satisfied)!"
+      es: "¡Evento de drop todos los días hacia las 17 h (si el PNJ queda satisfecho)!"
+  - color: "77ABC9"
+    text:
+      fr: "De 21h30 à 23h30 (sauf jour de WoE), Battleground Happy Hours : récompenses doublées !"
+      en: "From 9:30 to 11:30 pm (except on WoE days), Battleground Happy Hours: double rewards!"
+      es: "De 21:30 a 23:30 h (salvo días de WoE), Battleground Happy Hours: ¡recompensas dobles!"
+  - color: "FFFF00"
+    text:
+      fr: "WoE le mercredi, le samedi et le dimanche, de 21h30 à 22h30 !"
+      en: "WoE on Wednesday, Saturday and Sunday, from 9:30 to 10:30 pm!"
+      es: "¡WoE los miércoles, sábados y domingos, de 21:30 a 22:30 h!"
+
+news:
+  - id: "2026-11-29-encart-accueil"
+    date: "2026-11-29"
+    expires: "2027-01-31"
+    title:
+      fr: "L'encart d'accueil"
+      en: "The welcome panel"
+      es: "El panel de bienvenida"
+    text:
+      fr: "Les messages de connexion ne remplissent plus la conversation : son historique reprend là où vous l'aviez laissé. L'accueil et les nouveautés du client paraissent ici, et chaque nouveauté ne se montre qu'une fois. Gardez la souris dessus pour le retenir ; /motd le rouvre à tout moment."
+      en: "Login messages no longer fill the chat: its history picks up where you left it. The welcome message and the client's news appear here, and each piece of news shows only once. Keep the mouse over the panel to hold it; /motd reopens it at any time."
+      es: "Los mensajes de conexión ya no llenan el chat: su historial continúa donde lo dejaste. La bienvenida y las novedades del cliente aparecen aquí, y cada novedad solo se muestra una vez. Deja el ratón encima para retenerlo; /motd lo vuelve a abrir en cualquier momento."

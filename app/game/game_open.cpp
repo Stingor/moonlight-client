@@ -65,6 +65,7 @@
 #include "items/item_move_refusal.h"
 #include "loading/loading_plans.h"
 #include "loading/loading_presenter.h"
+#include "motd/motd_stage.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "options/commands_page.h"
 #include "options/context_menu_options.h"
@@ -606,6 +607,10 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   pieces_.battleground->StartSession(windows_.battleground);
   pieces_.memorial->StartSession(windows_.memorial);
   pieces_.attendance->StartSession(windows_.attendance);
+  // L'ACCUEIL, relu à chaque partie : la mise à jour a pu le changer. Il paraît
+  // de lui-même s'il a du neuf à dire.
+  pieces_.motd->See(client_root_, LoadMotdTable(*vfs_));
+  pieces_.motd->StartSession(windows_.motd, MotdToday());
   // LA RECHERCHE DE GROUPE : le serveur oublie l'annonce d'un personnage qui part.
   pieces_.party_booking->StartSession();
   pieces_.party_booking->SeePlaces(vfs_);
@@ -753,6 +758,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
       .macro_window = &windows_.macros->open,
       .craft_atlas = &windows_.craft_atlas->state,
       .ranking_board_asked = &windows_.ranking_board->open_asked,
+      .motd_asked = &windows_.motd->open_asked,
       .market = &pieces_.trade->market(),
       .database = &database_,
       .block_list = &windows_.whispers->blocks,

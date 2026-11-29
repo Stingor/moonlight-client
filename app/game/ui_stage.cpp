@@ -636,8 +636,7 @@ UiStage::Answers UiStage::Draw(
 
   // ⚠ LES FENÊTRES SE DÉCLARENT ICI, ET NON DANS LEUR DESSIN. Une fenêtre ne
   // connaît pas la pile ; l'étage, lui, sait ce qu'il a ouvert et tient les
-  // interrupteurs. C'est la même division que partout : `ui` dessine, `app`
-  // route.
+  // interrupteurs. C'est la même division que partout : `ui` dessine, `app` route.
   // 🔴 L'ÉTABLI, LE JOURNAL ET LES TRAMES SORTENT DE LA PILE, et c'est voulu
   // deux fois : ce sont des fenêtres d'atelier qu'on garde ouvertes en jouant,
   // donc aucun Échap destiné au menu ne doit les refermer par surprise — et
@@ -759,6 +758,7 @@ UiStage::Answers UiStage::Draw(
   // filme, bandeau compris.
   ro::ui::DrawItemObtainToast(obtained, obtained_look, skin_, obtained_grip, &*answers.obtained);
   ro::ui::DrawShortcutWheel(windows.shortcut_wheel, shortcut_bars, shortcuts);
+  DrawMotdWindows(windows.motd);  // L'accueil, sur les fenêtres : `ui_stage_motd.cpp`.
   if (!windows.unlocked_hud.empty()) {
     const ro::ui::UnlockNoticeAnswer notice = ro::ui::DrawUnlockNotice(windows.unlocked_hud);
     answers.lock_hud = notice.lock_all;

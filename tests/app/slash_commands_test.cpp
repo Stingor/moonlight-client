@@ -56,7 +56,7 @@ constexpr auto kExactWords = std::to_array<std::string_view>({
     moonclient::kSoundCommandLong,      moonclient::kEffectsShownCommand,
     moonclient::kMinEffectCommand,      moonclient::kMinEffectAltCommand,
     moonclient::kSkyEffectsCommand,     moonclient::kMacroWindowCommand,
-    moonclient::kSaveChatCommand,
+    moonclient::kSaveChatCommand,       moonclient::kMotdCommand,
 });
 
 // L'ORACLE : la ligne est-elle prise par un lecteur de commande du client ?

@@ -71,6 +71,7 @@
 #include "game/trade_windows.h"
 #include "game/ui_window_rounds.h"
 #include "game/whisper_stage.h"
+#include "motd/motd_stage.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "party/party_booking_board.h"
 #include "world/broadcast_balloons.h"

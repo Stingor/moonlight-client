@@ -236,6 +236,9 @@ fr: %s a été placé dans la fenêtre d'échange d'équipement.
 tr: %s se ha colocado en la ventana de intercambio de equipo.
 fr: %s a été retiré de la fenêtre d'échange d'équipement.
 tr: %s se ha retirado de la ventana de intercambio de equipo.
+fr: /motd rouvre cet encart.
+tr: /motd vuelve a abrir este panel.
+
 fr: 1 h / min
 tr: 1 h / min
 
@@ -379,6 +382,9 @@ tr: Nv. base %d
 
 fr: Basic Info : replier ou déplier
 tr: Basic Info: plegar o desplegar
+
+fr: Bienvenue
+tr: Bienvenida
 
 fr: Bille offerte
 tr: Bola de regalo
@@ -920,6 +926,9 @@ tr: Solo el cuerpo
 fr: Les items étoilés dans le storage disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Los items marcados con estrella en el storage desaparecen de la lista de venta de un PNJ, y «Añadir todo al carrito» ya no los toma. La casilla de la tienda cambia el mismo ajuste.
 
+fr: Les nouveautés
+tr: Novedades
+
 fr: Libérer le faucon
 tr: Liberar el halcón
 
@@ -964,6 +973,9 @@ tr: Ocultar los objetos de misión al vender a un PNJ
 
 fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Los objetos de misión desaparecen de la lista de venta de un PNJ, y «Añadir todo al carrito» ya no los toma. La casilla de la tienda cambia el mismo ajuste.
+
+fr: Ne plus afficher l'accueil tant qu'il ne change pas
+tr: No volver a mostrar la bienvenida mientras no cambie
 
 fr: Retire de la liste les items de quête ; « Tout ajouter au panier » ne les prend plus.
 tr: Quita de la lista los objetos de misión; «Añadir todo al carrito» ya no los toma.
@@ -1111,6 +1123,9 @@ tr: Quitar de la lista de venta lo que ya está en el carrito
 
 fr: Retirer le cart
 tr: Quitar el cart
+
+fr: Rouvre l'accueil et les nouveautés du client.
+tr: Vuelve a abrir la bienvenida y las novedades del cliente.
 
 fr: Réessaie dans 10 secondes.
 tr: Inténtalo de nuevo en 10 segundos.

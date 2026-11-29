@@ -236,6 +236,9 @@ fr: %s a été placé dans la fenêtre d'échange d'équipement.
 tr: %s has been placed in the Swap Equipment window.
 fr: %s a été retiré de la fenêtre d'échange d'équipement.
 tr: %s has been removed from the Swap Equipment window.
+fr: /motd rouvre cet encart.
+tr: /motd reopens this panel.
+
 fr: 1 h / min
 tr: 1 h / min
 
@@ -379,6 +382,9 @@ tr: Base Lv. %d
 
 fr: Basic Info : replier ou déplier
 tr: Basic Info: collapse or expand
+
+fr: Bienvenue
+tr: Welcome
 
 fr: Bille offerte
 tr: Free ball
@@ -920,6 +926,9 @@ tr: Body only
 fr: Les items étoilés dans le storage disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Items starred in storage disappear from an NPC's sell list, and “Add all to cart” no longer takes them. The shop's checkbox toggles the same setting.
 
+fr: Les nouveautés
+tr: What's new
+
 fr: Libérer le faucon
 tr: Release falcon
 
@@ -964,6 +973,9 @@ tr: Hide quest items when selling to an NPC
 
 fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Quest items disappear from an NPC's sell list, and "Add all to cart" no longer takes them. The shop's checkbox toggles the same setting.
+
+fr: Ne plus afficher l'accueil tant qu'il ne change pas
+tr: Don't show the welcome message again until it changes
 
 fr: Retire de la liste les items de quête ; « Tout ajouter au panier » ne les prend plus.
 tr: Removes quest items from the list; "Add all to cart" no longer takes them.
@@ -1111,6 +1123,9 @@ tr: Remove from the sell list what is already in the cart
 
 fr: Retirer le cart
 tr: Remove cart
+
+fr: Rouvre l'accueil et les nouveautés du client.
+tr: Reopens the welcome message and the client's news.
 
 fr: Réessaie dans 10 secondes.
 tr: Please try again in 10 seconds.

@@ -86,6 +86,7 @@
 #include "items/item_reform_book.h"
 #include "items/item_sheet_editor_stage.h"
 #include "items/laphine_book.h"
+#include "motd/motd_stage.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "options/commands_page.h"
 #include "party/party_booking_board.h"

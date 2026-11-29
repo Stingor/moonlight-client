@@ -97,6 +97,9 @@ struct ChatDispatch {
   // LE TABLEAU DES CLASSEMENTS, dont `/ranking` demande l'ouverture. Nul : la
   // commande se tait.
   bool* ranking_board_asked = nullptr;
+  // L'ENCART D'ACCUEIL, dont `/motd` demande l'ouverture. Nul : la commande se
+  // tait.
+  bool* motd_asked = nullptr;
   // LE MARCHÉ, dont `/marche` demande l'ouverture. Nul : la commande se tait.
   MarketStage* market = nullptr;
   // LA BASE DE DONNÉES, que `/db` ouvre. Nulle : la commande se tait.

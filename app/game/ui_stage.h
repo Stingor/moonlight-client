@@ -106,6 +106,7 @@ struct MailWindows;
 struct MvpTrackerWindows;
 struct MemorialWindows;
 struct AttendanceWindows;
+struct MotdWindows;
 struct NavigationWindows;
 struct PartyBookingWindows;
 struct QuestWindows;
@@ -384,6 +385,7 @@ class UiStage {
   void RegisterMemorialEscapes(MemorialWindows& memorial);
   void DrawAttendanceWindows(AttendanceWindows& attendance);  // `ui_stage_attendance.cpp`
   void RegisterAttendanceEscapes(AttendanceWindows& attendance);
+  void DrawMotdWindows(MotdWindows& motd);                // `ui_stage_motd.cpp`
   void DrawRankingWindows(RankingBoardWindows& ranking);  // `ui_stage_ranking.cpp`
   void DrawFairPlayNotice(FairPlayBox& box);              // `ui_stage_fair_play.cpp`
   void RegisterRankingEscapes(RankingBoardWindows& ranking);

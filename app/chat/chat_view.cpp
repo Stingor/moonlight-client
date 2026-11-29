@@ -680,6 +680,13 @@ void SubmitChat(const ChatDispatch& to, const std::string& line, std::uint32_t s
     }
     return;
   }
+  // L'ENCART D'ACCUEIL. Même règle : la ligne se prend sans lui.
+  if (line == kMotdCommand) {
+    if (to.motd_asked != nullptr) {
+      *to.motd_asked = true;
+    }
+    return;
+  }
   // LE MARCHÉ, LA BASE DE DONNÉES ET LES JOUEURS BLOQUÉS. Même règle : la
   // ligne se prend sans eux.
   if (FollowOpeningCommand(line, to.market, to.database, to.block_list)) {
