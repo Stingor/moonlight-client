@@ -8,6 +8,7 @@
 #include <imgui_internal.h>
 
 #include "party_grid_parts.h"
+#include "ui_hover.h"
 #include "ui_popup.h"
 #include "ui_scale.h"
 
@@ -194,12 +195,14 @@ PartyGridAnswer DrawPartyGrid(const PartyGridView& view, PartyGridLook& look, Pa
     // invisible qui laisse le curseur ImGui sous lui.
     const ImVec2 window = ImGui::GetWindowPos();
     ImDrawList* into = ImGui::GetWindowDrawList();
+    const bool reached = MouseReachesCurrentWindow();
     for (std::size_t rank = 0; rank < shown.size(); ++rank) {
       const ImVec2 top_left = PartyGridTileAt(layout, window, rank);
       const ImVec2 bottom_right(top_left.x + layout.tile_width, top_left.y + layout.tile_height);
       // Un test de rectangle et non un survol ImGui : verrouillé, le cadre est
       // sourd, et la grille répond « sur qui ? » sans prendre le clic au jeu.
-      const bool here = ImRect(top_left, bottom_right).Contains(mouse);
+      // Mais pas à travers une fenêtre posée par-dessus.
+      const bool here = reached && ImRect(top_left, bottom_right).Contains(mouse);
       if (here) {
         hovered = shown[rank];
       }

@@ -18,6 +18,7 @@
 
 #include "card_album_parts.h"
 #include "grid_fit.h"
+#include "ui_hover.h"
 #include "ui_popup.h"
 #include "ui_scale.h"
 
@@ -455,7 +456,7 @@ void DrawPocket(CardAlbumWindowState& state, const CardAlbumView& view, ImDrawLi
 
   // Une carte du sac passe au-dessus de SA pochette : le dire, en vert, pendant
   // qu'il est encore temps. Le dépôt lui-même se prend sur toute la fenêtre.
-  if (dragging && CarriedHandCard() == pocket.card_id &&
+  if (dragging && CarriedHandCard() == pocket.card_id && MouseReachesCurrentWindow() &&
       ImGui::IsMouseHoveringRect(p0, ImVec2(p1.x, at.y + layout.cell_height))) {
     into->AddRect(ImVec2(p0.x - 1.0F, p0.y - 1.0F), ImVec2(p1.x + 1.0F, p1.y + 1.0F), kDropWelcome,
                   pocket_round, 0, Px(2.5F));

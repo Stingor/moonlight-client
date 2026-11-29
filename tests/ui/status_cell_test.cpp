@@ -17,6 +17,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/ui/ui_context.h"
+
 using ro::ui::OrderStatusCells;
 using ro::ui::PaintStatusSweep;
 using ro::ui::PlaceStatusRow;
@@ -209,4 +211,45 @@ TEST_CASE("Balayage : rien à peindre au premier instant", "[ui][etats]") {
   PaintStatusSweep(most.into, kTopLeft, kBottomRight, 0.75F, IM_COL32(0, 0, 0, 160));
   CHECK(quarter.into.VtxBuffer.Size < half.into.VtxBuffer.Size);
   CHECK(half.into.VtxBuffer.Size < most.into.VtxBuffer.Size);
+}
+
+TEST_CASE("Case d'état : pas d'infobulle à travers une fenêtre posée dessus", "[ui][etats]") {
+  // 🔴 LE TEST DE RECTANGLE IGNORE L'EMPILEMENT : l'infobulle d'un état du cadre
+  // de cible se posait à travers le panneau ouvert par-dessus. Le cadre est
+  // SOURD, comme un HUD verrouillé : c'est le cas qu'un `IsWindowHovered` rate.
+  constexpr ro::ui::Viewport kViewport{.width_px = 640.0F, .height_px = 480.0F};
+  constexpr float kFrameSeconds = 1.0F / 60.0F;
+  const ImVec2 frame_at(100.0F, 100.0F);
+  const ImVec2 frame_size(200.0F, 200.0F);
+  const ImVec2 cell_low(120.0F, 120.0F);
+  const ImVec2 cell_high(140.0F, 140.0F);
+  ro::ui::UiContext ui;
+  StatusCellView cell = Lasting(4000);
+  cell.name = "Bénédiction";
+  cell.abbreviation = "BL";
+
+  const auto frame = [&](bool covered) {
+    ui.BeginFrame(kViewport, kFrameSeconds);
+    ImGui::SetNextWindowPos(frame_at);
+    ImGui::SetNextWindowSize(frame_size);
+    ImGui::Begin("cadre", nullptr, ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoDecoration);
+    static_cast<void>(
+        ro::ui::DrawStatusCell(cell, cell_low, cell_high, ro::ui::StatusCellStyle{}, true));
+    ImGui::End();
+    if (covered) {
+      ImGui::SetNextWindowPos(frame_at);
+      ImGui::SetNextWindowSize(frame_size);
+      ImGui::Begin("couvercle");
+      ImGui::End();
+    }
+    ui.EndFrame();
+    const ImGuiWindow* tip = ImGui::FindWindowByName("##Tooltip_00");
+    return tip != nullptr && tip->Active;
+  };
+
+  ui.SetPointer(130.0F, 130.0F, false);
+  static_cast<void>(frame(false));
+  REQUIRE(frame(false));
+  static_cast<void>(frame(true));
+  CHECK_FALSE(frame(true));
 }

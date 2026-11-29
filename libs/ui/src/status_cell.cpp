@@ -10,6 +10,7 @@
 #include "ro/core/i18n.h"
 #include "ro/ui/skin_palette.h"
 
+#include "ui_hover.h"
 #include "ui_scale.h"
 #include "ui_text.h"
 
@@ -314,7 +315,8 @@ bool DrawStatusCell(const StatusCellView& cell, ImVec2 top_left, ImVec2 bottom_r
     PaintOutlined(*into, font, style.countdown_pixels, at, written, style.alpha);
   }
 
-  if (tooltip && ImGui::IsMouseHoveringRect(top_left, bottom_right)) {
+  if (tooltip && MouseReachesCurrentWindow() &&
+      ImGui::IsMouseHoveringRect(top_left, bottom_right)) {
     DrawStatusTooltip(cell);
   }
   return true;

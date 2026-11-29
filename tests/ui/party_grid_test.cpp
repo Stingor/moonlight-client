@@ -331,3 +331,42 @@ TEST_CASE("Grille de groupe : cliquable, le clic gauche cible et le droit ouvre 
   CHECK(state.menu_offline);
   CHECK(state.menu_name == "Parti");
 }
+
+TEST_CASE("Grille de groupe : une tuile sous une autre fenêtre n'est pas survolée",
+          "[ui][party_grid]") {
+  // 🔴 LA GRILLE SE SURVOLE PAR UN TEST DE RECTANGLE, parce que verrouillée elle
+  // est sourde. Sans garde, une fenêtre ouverte par-dessus laissait passer
+  // l'infobulle de la tuile et le sort de soutien jusqu'au membre de dessous.
+  ro::ui::UiContext ui;
+  PartyGridState state;
+  ro::ui::HudGrip grip;
+  const Party party;
+  PartyGridLook look;
+  look.shown = true;
+  look.locked = true;
+  look.rect.x = 100.0F;
+  look.rect.y = 100.0F;
+  const PartyGridLayout layout = PartyGridLayoutOf(look, party.tiles.size(), 1.0F);
+  const ImVec2 at = ro::ui::PartyGridTileAt(layout, ImVec2(look.rect.x, look.rect.y), 1);
+  ui.SetPointer(at.x + layout.tile_width / 2.0F, at.y + layout.tile_height / 2.0F, false);
+
+  const auto frame = [&](bool covered) {
+    const ro::ui::AlignGrid grid;
+    ui.BeginFrame(kViewport, kFrameSeconds);
+    PartyGridAnswer answer = ro::ui::DrawPartyGrid(party.View(), look, state, grid, grip);
+    if (covered) {
+      ImGui::SetNextWindowPos(ImVec2(look.rect.x, look.rect.y));
+      ImGui::SetNextWindowSize(ImVec2(layout.frame_width, layout.frame_height));
+      ImGui::Begin("couvercle");
+      ImGui::End();
+    }
+    ui.EndFrame();
+    return answer;
+  };
+
+  REQUIRE(frame(false).hovered_account_id == kNearAccount);
+  static_cast<void>(frame(true));
+  const PartyGridAnswer covered = frame(true);
+  CHECK(covered.hovered_account_id == 0);
+  CHECK(covered.cast_account_id == 0);
+}

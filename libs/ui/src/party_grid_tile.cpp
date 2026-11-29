@@ -15,6 +15,7 @@
 #include "ro/ui/status_cell.h"
 
 #include "party_grid_parts.h"
+#include "ui_hover.h"
 
 namespace ro::ui::party_grid {
 namespace {
@@ -107,7 +108,8 @@ float DrawTileStatuses(const PartyGridTileView& member, const PartyGridLook& loo
     const ImVec2 at = places[rank];
     const ImVec2 far_corner(at.x + side, at.y + side);
     DrawStatusCell(member.statuses[order[rank]], at, far_corner, style, true);
-    if (status_hovered != nullptr && ImGui::IsMouseHoveringRect(at, far_corner)) {
+    if (status_hovered != nullptr && MouseReachesCurrentWindow() &&
+        ImGui::IsMouseHoveringRect(at, far_corner)) {
       *status_hovered = true;
     }
     edge = std::min(edge, at.x);

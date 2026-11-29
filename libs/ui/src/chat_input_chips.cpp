@@ -9,6 +9,8 @@
 
 #include "ro/ui/chat_frame.h"
 
+#include "ui_hover.h"
+
 namespace ro::ui {
 namespace {
 
@@ -101,7 +103,8 @@ ChatLinkAsk PaintInputLinkChips(const ChatInputState& state, std::span<const Cha
   const ImVec2 clip_min(field_at.x + kChipBleedPixels, field_at.y + kChipBleedPixels);
   const ImVec2 clip_max(field_at.x + field_size.x - kChipBleedPixels,
                         field_at.y + field_size.y - kChipBleedPixels);
-  const bool over_field = ImGui::IsMouseHoveringRect(clip_min, clip_max);
+  const bool over_field =
+      MouseReachesCurrentWindow() && ImGui::IsMouseHoveringRect(clip_min, clip_max);
 
   const std::string_view whole(text);
   const std::vector<FieldRow> rows = FieldRows(text, wrap_width);
