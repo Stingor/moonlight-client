@@ -66,6 +66,7 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
       .icons_generation = icons_ == nullptr ? 0 : icons_->generation(),
       .creators_revision = creators_.revision(),
       .language_serial = ro::core::LanguageSerial(),
+      .server_db_known = server_db_ != nullptr && server_db_->known(),
   };
   if (cells_cache_.NeedsRebuild(inputs)) {
     ComposeCells(world, tab, filter, sub_category);
@@ -80,6 +81,12 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
   pet_egg_tab_icon_idle_ = icons_ == nullptr
                                ? ro::ui::SkinImage{}
                                : SizedSkinImageOf(icons_->GetGreyed(kPetEggTabIconItemId));
+  const bool quest_icon_wanted = quest_tab_ && icons_ != nullptr;
+  quest_tab_icon_ =
+      quest_icon_wanted ? SizedSkinImageOf(icons_->Get(kQuestTabIconItemId)) : ro::ui::SkinImage{};
+  quest_tab_icon_idle_ = quest_icon_wanted
+                             ? SizedSkinImageOf(icons_->GetGreyed(kQuestTabIconItemId))
+                             : ro::ui::SkinImage{};
 
   // ⚠ DES VUES SUR LE MONDE, refaites à chaque image : la liste du monde change
   // à chaque ouverture, et une vue gardée d'une image à l'autre pendrait.
@@ -119,11 +126,20 @@ void StorageView::ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab,
   // liste-ci, l'onglet ne pourrait rien montrer et le drapeau venu du fil
   // ferait disparaître des objets vers un onglet vide.
   creators_pending_.clear();
+  // 🔴 LES OBJETS DE QUÊTE N'ENTRENT PLUS AU COFFRE, mais ceux qu'on y a déposés
+  // avant y restent. L'onglet « Quête » les regroupe tant qu'il en reste un, et
+  // c'est la base du serveur qui les reconnaît : le coffre n'a pas de sac de
+  // quête où leur place le dirait.
+  quest_tab_ = std::ranges::any_of(storage.items(), [&](const ro::sim::InventoryItem& item) {
+    return ro::vfs::IsQuestItem(server_db_, item.item_id);
+  });
   BuildItemCells(storage,
                  ItemCellsAsk{.tab = tab,
                               .filter = filter,
                               .favorites_tab = true,
                               .fine_tabs = true,
+                              .quest_tab = quest_tab_,
+                              .quest_marks = quest_tab_ ? server_db_ : nullptr,
                               .client_favorites = favorites_,
                               .storage_facts = &world.storage_facts(),
                               .creators = creators_,

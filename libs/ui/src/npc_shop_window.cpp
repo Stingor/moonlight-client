@@ -341,6 +341,24 @@ void DrawSellList(NpcShopWindowState& state, const NpcShopView& view, const Skin
         core::Tr("Retire de la liste les items étoilés dans le storage ; « Tout ajouter "
                  "au panier » ne les prend plus."));
   }
+  ImGui::SameLine();
+  bool hide_quest_items = state.hide_quest_items;
+  if (SkinCheckBox(core::Tr("Masquer les items de quête"), &hide_quest_items, art)) {
+    action.toggle_quest_items = true;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltip(
+        core::Tr("Retire de la liste les items de quête ; « Tout ajouter au panier » ne "
+                 "les prend plus."));
+  }
+  if (view.hidden_quest_items > 0) {
+    ImGui::SameLine();
+    ImGui::AlignTextToFramePadding();
+    std::array<char, kHintBytes> hidden{};
+    std::snprintf(hidden.data(), hidden.size(), core::Tr("%d item(s) de quête masqué(s)"),
+                  view.hidden_quest_items);
+    DrawTradeHint(hidden.data());
+  }
   if (view.hidden_favorites > 0) {
     ImGui::SameLine();
     ImGui::AlignTextToFramePadding();

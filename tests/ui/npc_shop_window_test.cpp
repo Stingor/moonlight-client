@@ -314,7 +314,7 @@ TEST_CASE("Boutique PNJ : la fenêtre se dessine avec sa liste, son panier et so
   CHECK_FALSE(closed.close);
 }
 
-TEST_CASE("Boutique PNJ : l'onglet de vente se dessine, favoris masqués comptés",
+TEST_CASE("Boutique PNJ : l'onglet de vente se dessine, favoris et items de quête masqués comptés",
           "[ui][npc_shop]") {
   ro::ui::UiContext ui;
   const ro::ui::SkinArt art;
@@ -331,13 +331,17 @@ TEST_CASE("Boutique PNJ : l'onglet de vente se dessine, favoris masqués compté
   view.sells = sells;
   view.sells_listed = true;
   view.hidden_favorites = 2;
+  view.hidden_quest_items = 3;
   view.unit = "z";
   NpcShopWindowState state;
   ro::ui::OpenNpcShopOn(state, 1, false);
+  // La case des items de quête est cochée d'usine : on protège d'abord.
+  CHECK(state.hide_quest_items);
   ui.BeginFrame(kViewport, kFrameSeconds);
   const NpcShopWindowAction drawn = ro::ui::DrawNpcShopWindow(state, view, art);
   ui.EndFrame();
   CHECK_FALSE(drawn.close);
+  CHECK_FALSE(drawn.toggle_quest_items);
   CHECK(state.tab == NpcShopTab::kSell);
 }
 

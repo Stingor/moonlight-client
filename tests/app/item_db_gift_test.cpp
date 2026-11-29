@@ -147,6 +147,13 @@ TEST_CASE("Type et don : la catégorie que la base porte", "[app][item_db_gift]"
   CHECK(Holds(ItemDbBlockOf(box), "^0000CCType :^000000 Consommable (Conteneur)"));
   const ServerItem both{.type = "Usable", .category = "Quest", .flags = {"NoConsume"}};
   CHECK(Holds(ItemDbBlockOf(both), "^0000CCType :^000000 Consommable — Quest (Non consommé)"));
+  // Un objet du sac de quête : le drapeau le dit, et la catégorie qui le nomme
+  // en tête se tait.
+  const ServerItem quest{.type = "Etc", .category = "Quest", .flags = {"QuestItem"}};
+  CHECK(Holds(ItemDbBlockOf(quest), "^0000CCType :^000000 Divers (Item de quête)"));
+  const ServerItem collectible{.type = "Etc", .category = "Collectible", .flags = {"QuestItem"}};
+  CHECK(Holds(ItemDbBlockOf(collectible),
+              "^0000CCType :^000000 Divers — Collectible (Item de quête)"));
 }
 
 TEST_CASE("Type et don : un don conditionnel ne dit rien", "[app][item_db_gift]") {

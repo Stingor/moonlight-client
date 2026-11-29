@@ -30,6 +30,8 @@ struct StorageCellsInputs {
   std::uint64_t creators_revision = 0;
   // `core::LanguageSerial` : les libellés des sous-types sont traduits.
   std::size_t language_serial = 0;
+  // La base du serveur est-elle lue ? Elle dit les objets de quête du coffre.
+  bool server_db_known = false;
 };
 
 // LA PORTE DES CASES DU COFFRE : dit quand elles sont à refaire.
@@ -61,6 +63,7 @@ class StorageCellsCache {
   std::uint64_t icons_generation_ = 0;
   std::uint64_t creators_revision_ = 0;
   std::size_t language_serial_ = 0;
+  bool server_db_known_ = false;
 };
 
 }  // namespace moonclient

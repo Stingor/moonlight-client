@@ -27,6 +27,8 @@ namespace moonclient {
 // liste de vente bascule aussi : les étoiles du coffre s'y taisent-elles ?
 // Éteinte par défaut. Enfin, une pile déjà toute au panier de vente pâlit dans la
 // liste, ou la quitte : pâlir par défaut, la ligne ne bouge pas sous la souris.
+// Et les objets de quête s'y taisent-ils ? Allumée par défaut : un PNJ en
+// rachète beaucoup pour rien, et la quête est perdue.
 inline constexpr int kShopRowBase = 7200;
 
 enum class ShopRow : int {
@@ -35,6 +37,7 @@ enum class ShopRow : int {
   kConfirmSellAll,
   kHideStorageFavorites,
   kHideSoldInCart,
+  kHideQuestItems,
   kCount,
 };
 
@@ -48,6 +51,7 @@ class ShopOptions {
   [[nodiscard]] bool confirm_sell_all() const noexcept { return confirm_sell_all_; }
   [[nodiscard]] bool hide_storage_favorites() const noexcept { return hide_storage_favorites_; }
   [[nodiscard]] bool hide_sold_in_cart() const noexcept { return hide_sold_in_cart_; }
+  [[nodiscard]] bool hide_quest_items() const noexcept { return hide_quest_items_; }
 
   // ⚠ AVANT LA LECTURE DU FICHIER : la valeur présente ici est le défaut.
   void Declare(SettingsFile& into);
@@ -73,6 +77,7 @@ class ShopOptions {
   bool confirm_sell_all_ = true;
   bool hide_storage_favorites_ = false;
   bool hide_sold_in_cart_ = false;
+  bool hide_quest_items_ = true;
 };
 
 }  // namespace moonclient

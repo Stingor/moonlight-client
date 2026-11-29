@@ -12,6 +12,7 @@
 #include "ro/ui/storage_window.h"
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/item_words.h"
+#include "ro/vfs/server_db.h"
 
 #include "items/creator_names.h"
 #include "items/item_subcategory.h"
@@ -58,6 +59,13 @@ class StorageView {
   StorageView(const ro::vfs::ItemTable* items, const ro::vfs::ItemWords* words,
               ro::render::ItemIcons* icons);
 
+  // LA BASE DU SERVEUR, lue ou non : c'est elle qui dit les objets de quête
+  // que le coffre tient encore. Son adresse ne bouge pas de la partie.
+  void SeeServerDb(const ro::vfs::ServerDb* db) noexcept {
+    server_db_ = db;
+    cells_cache_.Forget();
+  }
+
   // ⚠ `favorites` EST LA LISTE DU JOUEUR, et elle vit dans les réglages : c'est
   // là qu'on sait l'écrire. La vue ne fait que la LIRE — un onglet qui rangerait
   // lui-même aurait deux vérités à tenir d'accord avec le fichier.
@@ -80,6 +88,14 @@ class StorageView {
   [[nodiscard]] ro::ui::SkinImage pet_egg_tab_icon() const noexcept { return pet_egg_tab_icon_; }
   [[nodiscard]] ro::ui::SkinImage pet_egg_tab_icon_idle() const noexcept {
     return pet_egg_tab_icon_idle_;
+  }
+  // L'ONGLET « QUÊTE » : vrai tant que le coffre tient un objet que la base du
+  // serveur marque, et faux tant qu'elle n'est pas lue. Ses deux icônes, vides
+  // sans lui.
+  [[nodiscard]] bool quest_tab() const noexcept { return quest_tab_; }
+  [[nodiscard]] ro::ui::SkinImage quest_tab_icon() const noexcept { return quest_tab_icon_; }
+  [[nodiscard]] ro::ui::SkinImage quest_tab_icon_idle() const noexcept {
+    return quest_tab_icon_idle_;
   }
   // LES SOUS-TYPES PRÉSENTS sous l'onglet courant, triés par clé. ⚠ REFAITS À
   // CHAQUE CHANGEMENT DE LANGUE : leurs libellés sont traduits, et un texte
@@ -139,6 +155,10 @@ class StorageView {
   ro::ui::StorageTally tally_;
   ro::ui::SkinImage pet_egg_tab_icon_;
   ro::ui::SkinImage pet_egg_tab_icon_idle_;
+  const ro::vfs::ServerDb* server_db_ = nullptr;
+  bool quest_tab_ = false;
+  ro::ui::SkinImage quest_tab_icon_;
+  ro::ui::SkinImage quest_tab_icon_idle_;
   std::string name_;
 };
 

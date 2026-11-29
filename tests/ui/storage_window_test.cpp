@@ -209,6 +209,7 @@ struct StorageProbe {
   ro::ui::UiContext ui;
   ro::ui::SkinArt art = WholeArt();
   ro::ui::StorageWindowState state;
+  ro::ui::StorageWindowView view;
   std::vector<InventoryCellView> cells = WellStocked(6);
   ro::ui::StorageTally tally{.item_count = 6, .capacity = 600, .shown_count = 6};
 
@@ -217,7 +218,7 @@ struct StorageProbe {
   // Une image, et ce que la fenetre y a repondu.
   ro::ui::StorageWindowAction Frame() {
     ui.BeginFrame(kViewport, kFrameSeconds);
-    ro::ui::StorageWindowAction action = ro::ui::DrawStorageWindow(state, {}, cells, tally, art);
+    ro::ui::StorageWindowAction action = ro::ui::DrawStorageWindow(state, view, cells, tally, art);
     ui.EndFrame();
     return action;
   }
@@ -358,6 +359,21 @@ TEST_CASE("Coffre : sans bande de categories, la vue repasse a Tout", "[ui][coff
   probe.state.type_tabs = false;
   probe.Settle();
   CHECK(probe.state.tab == ItemTab::kAll);
+}
+
+TEST_CASE("Coffre : l'onglet Quete ne vit que tant qu'il reste un objet de quete", "[ui][coffre]") {
+  // Ouvert sur un coffre qui en tient, il reste celui que le joueur a choisi.
+  StorageProbe kept;
+  kept.state.tab = ItemTab::kQuest;
+  kept.view.quest_tab = true;
+  kept.Settle();
+  CHECK(kept.state.tab == ItemTab::kQuest);
+
+  // 🔴 LE DERNIER RETIRE, L'ONGLET DISPARAIT ET LA VUE REPASSE A « TOUT » : la
+  // table resterait sinon vide sous un onglet que la bande ne montre plus.
+  kept.view.quest_tab = false;
+  kept.Settle();
+  CHECK(kept.state.tab == ItemTab::kAll);
 }
 
 TEST_CASE("Coffre : son pied ne lui donne pas d'ascenseur", "[ui][coffre][habillage]") {

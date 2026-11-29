@@ -40,10 +40,6 @@ constexpr int kInventoryBaseSize = 200;
 // pour lui.
 constexpr std::uint32_t kNoEquipLocation = 0;
 
-// L'OBJET QUE L'ONGLET DU SAC DE QUÊTE MONTRE : l'insigne du groupe Eden, celui
-// que les quêtes font porter et que les joueurs reconnaissent.
-constexpr std::uint32_t kQuestTabIconItemId = 6219;
-
 // LES DEUX TYPES QUI OFFRENT LE SERTISSAGE RAPIDE, tels que le fil les porte :
 // l'armure et l'arme, et elles seules. Le serveur refuse de toute façon une
 // carte sur tout autre type.
@@ -316,7 +312,7 @@ void BuildItemCells(const ro::sim::Inventory& holder, const ItemCellsAsk& ask,
     if (!ShownInBag(item.worn_at)) {
       continue;
     }
-    const bool in_quest_bag = ask.quest_tab && holder.InQuestBag(item.client_slot);
+    const bool in_quest_bag = ask.InQuestTab(holder, item);
     if (!ItemBelongsToTab(item, ask, in_quest_bag)) {
       continue;
     }

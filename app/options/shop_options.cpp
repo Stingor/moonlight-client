@@ -14,6 +14,7 @@ constexpr const char* kSignboardsShownKey = "shops_signboards_shown";
 constexpr const char* kConfirmSellAllKey = "npc_shop_confirm_sell_all";
 constexpr const char* kHideStorageFavoritesKey = "npc_shop_hide_storage_favorites";
 constexpr const char* kHideSoldInCartKey = "npc_shop_hide_sold_in_cart";
+constexpr const char* kHideQuestItemsKey = "npc_shop_hide_quest_items";
 
 [[nodiscard]] int IdOf(ShopRow row) { return kShopRowBase + static_cast<int>(row); }
 
@@ -24,6 +25,7 @@ void ShopOptions::Declare(SettingsFile& into) {
   into.Declare(kConfirmSellAllKey, &confirm_sell_all_);
   into.Declare(kHideStorageFavoritesKey, &hide_storage_favorites_);
   into.Declare(kHideSoldInCartKey, &hide_sold_in_cart_);
+  into.Declare(kHideQuestItemsKey, &hide_quest_items_);
 }
 
 void ShopOptions::DeclareSignboards(SettingsFile& into) {
@@ -55,6 +57,14 @@ void ShopOptions::ComposeInto(std::vector<ro::ui::OptionRowView>& rows) const {
                  "bascule le même réglage."),
       .kind = ro::ui::OptionKind::kToggle,
       .on = hide_storage_favorites_});
+  rows.push_back(ro::ui::OptionRowView{
+      .id = IdOf(ShopRow::kHideQuestItems),
+      .label = Tr("Masquer les items de quête à la vente chez un PNJ"),
+      .help = Tr("Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout "
+                 "ajouter au panier » ne les prend plus. La case de la boutique bascule le même "
+                 "réglage."),
+      .kind = ro::ui::OptionKind::kToggle,
+      .on = hide_quest_items_});
   rows.push_back(ro::ui::OptionRowView{
       .id = IdOf(ShopRow::kHideSoldInCart),
       .label = Tr("Retirer de la liste de vente ce qui est déjà au panier"),
@@ -96,6 +106,9 @@ bool ShopOptions::Change(const ro::ui::OptionsWindowAction& asked) {
     case ShopRow::kHideSoldInCart:
       hide_sold_in_cart_ = asked.on;
       break;
+    case ShopRow::kHideQuestItems:
+      hide_quest_items_ = asked.on;
+      break;
     case ShopRow::kCount:
       break;
   }
@@ -119,6 +132,9 @@ bool ShopOptions::Toggle(ShopRow row) {
     case ShopRow::kHideSoldInCart:
       hide_sold_in_cart_ = !hide_sold_in_cart_;
       return hide_sold_in_cart_;
+    case ShopRow::kHideQuestItems:
+      hide_quest_items_ = !hide_quest_items_;
+      return hide_quest_items_;
     case ShopRow::kCount:
       break;
   }

@@ -38,6 +38,7 @@
 #include "ro/sim/world.h"
 #include "ro/ui/link_notice.h"
 #include "ro/ui/staff_item_grant.h"
+#include "ro/vfs/server_db.h"
 
 #include "character/staff_view.h"
 #include "chat/copied_place.h"
@@ -590,6 +591,20 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
       const StorageFavorites& kept = settings_->storage_favorites();
       std::erase_if(shop.cart, [&kept](const ro::ui::NpcShopCartLine& line) {
         return kept.Has(line.item_id);
+      });
+    }
+  }
+  // LA CASE « OBJETS DE QUÊTE », de même : ceux qu'elle tait sortent du panier.
+  if (ro::ui::NpcShopWindowState& shop = windows_.trade->npc_shop.state;
+      windows_.trade->npc_shop.answer.toggle_quest_items) {
+    const bool hide = !shop.hide_quest_items;
+    settings_->SetRowSwitch(kShopRowBase + static_cast<int>(ShopRow::kHideQuestItems), hide,
+                            OptionsTargets(), now_ms);
+    shop.hide_quest_items = hide;
+    if (hide && shop.tab == ro::ui::NpcShopTab::kSell) {
+      const ro::vfs::ServerDb* const db = database_.db();
+      std::erase_if(shop.cart, [db](const ro::ui::NpcShopCartLine& line) {
+        return ro::vfs::IsQuestItem(db, line.item_id);
       });
     }
   }

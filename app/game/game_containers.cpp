@@ -152,6 +152,11 @@ void Game::StageContainers() {
                           storage_now)) {
     windows_.storage->filter[0] = '\0';
   }
+  // UN COFFRE OUVERT DEMANDE LA BASE DU SERVEUR : c'est elle qui dit les objets
+  // de quête qu'il tient encore, et donc s'il montre leur onglet.
+  if (world_.storage_open()) {
+    database_.Read();
+  }
   storage_->Refresh(world_, windows_.storage->tab, windows_.storage->filter,
                     &settings_->storage_favorites(), windows_.storage->sub_category,
                     &settings_->storage_tab_names());
@@ -163,6 +168,9 @@ void Game::StageContainers() {
   windows_.storage_view->sub_categories = storage_->sub_categories();
   windows_.storage_view->pet_egg_tab_icon = storage_->pet_egg_tab_icon();
   windows_.storage_view->pet_egg_tab_icon_idle = storage_->pet_egg_tab_icon_idle();
+  windows_.storage_view->quest_tab = storage_->quest_tab();
+  windows_.storage_view->quest_tab_icon = storage_->quest_tab_icon();
+  windows_.storage_view->quest_tab_icon_idle = storage_->quest_tab_icon_idle();
   windows_.storage_view->open_shelf = world_.open_storage_id();
   windows_.storage_view->cart_available = bag_->cart_available();
   // ⚠ NI CELLE-CI : la banque s'ouvre sur la RÉPONSE du serveur, qui bascule.

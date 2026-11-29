@@ -19,6 +19,7 @@
 #include "ro/vfs/item_name.h"
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/item_words.h"
+#include "ro/vfs/server_db.h"
 
 #include "items/creator_names.h"
 #include "items/item_layout.h"
@@ -28,6 +29,11 @@
 #include "items/storage_favorites.h"
 
 namespace moonclient {
+
+// L'OBJET QUE L'ONGLET « QUÊTE » MONTRE, au sac comme au coffre : l'insigne du
+// groupe Eden, celui que les quêtes font porter et que les joueurs
+// reconnaissent.
+inline constexpr std::uint32_t kQuestTabIconItemId = 6219;
 
 // LE COURRIER EN COURS D'ÉCRITURE, VU DU SAC : ce qu'il retient de chaque case
 // — joint ou en route —, son juge de l'usage d'un item, et où part « Joindre
@@ -229,13 +235,29 @@ struct ItemCellsAsk {
   // ⚠ NE VAUT QUE POUR LE SAC, et seulement sur ses favoris : c'est le bouton de
   // tri de son pied.
   bool sorted = false;
-  // LE CONTENANT A-T-IL UN ONGLET POUR SON SAC DE QUÊTE ? Le sac oui, chez un
-  // serveur qui en a un ; la charrette et le coffre jamais.
+  // LE CONTENANT A-T-IL UN ONGLET « QUÊTE » ? Le sac, chez un serveur qui a un
+  // sac de quête ; le coffre, tant qu'il tient des objets de quête ; la
+  // charrette jamais.
   //
   // 🔴 CE QUI S'Y RANGE QUITTE TOUS LES AUTRES ONGLETS, « Tout » compris, et rien
-  // d'autre n'y entre : l'onglet montre un contenant, que le serveur remplit
-  // seul. Les favoris n'y changent rien — un objet du sac de quête y reste.
+  // d'autre n'y entre. Les favoris n'y changent rien : un objet de quête y reste.
   bool quest_tab = false;
+  // QUI DIT L'OBJET DE QUÊTE. Nul : sa PLACE, dans le sac de quête du contenant.
+  // Pour le coffre, qui n'a pas de sac de quête, c'est la base du serveur, par
+  // son drapeau.
+  const ro::vfs::ServerDb* quest_marks = nullptr;
+
+  // Cet objet-là se range-t-il sous l'onglet « Quête » ?
+  [[nodiscard]] bool InQuestTab(const ro::sim::Inventory& holder,
+                                const ro::sim::InventoryItem& item) const {
+    if (!quest_tab) {
+      return false;
+    }
+    if (quest_marks == nullptr) {
+      return holder.InQuestBag(item.client_slot);
+    }
+    return ro::vfs::IsQuestItem(quest_marks, item.item_id);
+  }
   // LES FAVORIS DU COFFRE, quand c'est le coffre.
   //
   // 🔴 ILS SONT À NOUS : le serveur ne connaît aucun favori dans un coffre — sa

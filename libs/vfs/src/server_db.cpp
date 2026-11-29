@@ -469,6 +469,20 @@ std::vector<ServerSpawn> SpawnsOf(const YAML::Node& places) {
 
 }  // namespace
 
+bool IsQuestItem(const ServerItem& item) {
+  return std::ranges::any_of(item.flags, [](const std::string& flag) {
+    return core::AsciiEqualsFolded(flag, kServerQuestItemFlag);
+  });
+}
+
+bool IsQuestItem(const ServerDb* db, std::uint32_t item_id) {
+  if (db == nullptr || !db->known()) {
+    return false;
+  }
+  const ServerItem* const item = db->FindItem(item_id);
+  return item != nullptr && IsQuestItem(*item);
+}
+
 core::Result<ServerDb> ParseServerDb(std::string_view item_db_text, std::string_view mob_db_text,
                                      std::string_view context_text, std::string_view status_db_text,
                                      std::string_view map_drop_db_text) {

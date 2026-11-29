@@ -5,6 +5,7 @@
 #include <cfloat>
 #include <cstdio>
 #include <numeric>
+#include <span>
 #include <string>
 
 #include <imgui_internal.h>
@@ -49,6 +50,13 @@ constexpr std::array<ItemTab, 11> kStorageTabs = {
     ItemTab::kAll,   ItemTab::kFavorite, ItemTab::kConsumable, ItemTab::kWeapon,
     ItemTab::kArmor, ItemTab::kCostume,  ItemTab::kCard,       ItemTab::kAmmo,
     ItemTab::kCash,  ItemTab::kPetEgg,   ItemTab::kEtc};
+
+// LES MÊMES, PLUS LES OBJETS DE QUÊTE, tant que le coffre en tient. En dernier,
+// comme dans le sac.
+constexpr std::array<ItemTab, 12> kStorageTabsWithQuest = {
+    ItemTab::kAll,   ItemTab::kFavorite, ItemTab::kConsumable, ItemTab::kWeapon,
+    ItemTab::kArmor, ItemTab::kCostume,  ItemTab::kCard,       ItemTab::kAmmo,
+    ItemTab::kCash,  ItemTab::kPetEgg,   ItemTab::kEtc,        ItemTab::kQuest};
 
 // L'identité de la table, gardée à part de la fenêtre : c'est elle qui porte
 // l'ordre et la largeur des colonnes dans `imgui.ini`.
@@ -498,9 +506,17 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
                                .images = state.tab_images,
                                .favorite_tinted = false,
                                .pet_egg_icon = view.pet_egg_tab_icon,
-                               .pet_egg_icon_idle = view.pet_egg_tab_icon_idle};
-  const float tabs_thickness =
-      state.type_tabs ? ItemTabsThickness(art, kStorageTabs, tabs_look) : 0.0F;
+                               .pet_egg_icon_idle = view.pet_egg_tab_icon_idle,
+                               .quest_icon = view.quest_tab_icon,
+                               .quest_icon_idle = view.quest_tab_icon_idle};
+  const std::span<const ItemTab> tabs = view.quest_tab
+                                            ? std::span<const ItemTab>(kStorageTabsWithQuest)
+                                            : std::span<const ItemTab>(kStorageTabs);
+  // Le dernier objet de quête retiré emporte l'onglet : la vue revient à « Tout ».
+  if (state.tab == ItemTab::kQuest && !view.quest_tab) {
+    state.tab = ItemTab::kAll;
+  }
+  const float tabs_thickness = state.type_tabs ? ItemTabsThickness(art, tabs, tabs_look) : 0.0F;
   // La bande des catégories est-elle RÉELLEMENT debout ? (Elle est désactivable ;
   // sans ce test, la rangée s'indenterait derrière une bande jamais dessinée.)
   const bool standing_cats = state.type_tabs && state.tabs_vertical;
@@ -535,8 +551,7 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
     if (shelf_column_left) {
       ImGui::Indent(shelf_thickness);
     }
-    state.tab =
-        DrawItemTabs(kStorageTabs, state.tab, art, tabs_look, tabs_thickness, table_height).chosen;
+    state.tab = DrawItemTabs(tabs, state.tab, art, tabs_look, tabs_thickness, table_height).chosen;
     if (shelf_column_left) {
       ImGui::Unindent(shelf_thickness);
     }

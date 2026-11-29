@@ -116,6 +116,8 @@ struct NpcShopView {
   // Combien de lignes la case « favoris du coffre » retire de la liste : des
   // objets que le joueur a étoilés dans son coffre, et qu'il garde sans doute.
   int hidden_storage_favorites = 0;
+  // Combien de lignes la case « objets de quête » retire de la liste.
+  int hidden_quest_items = 0;
   // CE QUE LE SERVEUR MASQUE de lui-même, déjà écrit par `app` : sans cette
   // ligne, une carte ou une arme raffinée absente de la liste se lirait comme
   // une panne.
@@ -163,6 +165,9 @@ struct NpcShopWindowState {
   // étoilés dans le coffre. C'est `app` qui les retire ; la case ne fait que
   // demander la bascule.
   bool hide_storage_favorites = false;
+  // Réglage du joueur, descendu par `app` : la liste de vente tait les objets
+  // de quête. Comme pour les favoris du coffre, c'est `app` qui les retire.
+  bool hide_quest_items = true;
   // Réglage du joueur, descendu par `app` : une pile dont tout est au panier de
   // vente quitte la liste au lieu d'y pâlir.
   bool hide_sold_in_cart = false;
@@ -201,6 +206,9 @@ struct NpcShopWindowAction {
   // La case « favoris du coffre » a été cochée ou décochée : `app` renverse le
   // réglage.
   bool toggle_storage_favorites = false;
+  // La case « objets de quête » a été cochée ou décochée : `app` renverse le
+  // réglage.
+  bool toggle_quest_items = false;
   // UN ITEM DU SAC A ÉTÉ LÂCHÉ SUR LA VENTE, mais le PNJ ne l'achète pas —
   // ou il est porté : `app` le dit.
   bool drop_refused = false;

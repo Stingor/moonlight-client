@@ -1,20 +1,29 @@
-// L'ONGLET DU SAC DE QUÊTE : ce que le serveur y tient ne paraît que là, et
-// rien d'autre n'y entre.
+// L'ONGLET « QUÊTE » : ce que le serveur tient dans le sac de quête ne paraît
+// que là, et rien d'autre n'y entre. Au coffre, qui n'a pas de sac de quête,
+// c'est le drapeau de la base qui désigne ce que l'onglet regroupe.
 //
-// ⚠ `ItemBelongsToTab` vit dans l'exécutable : c'est le verdict qu'il lit en
-// premier, `QuestBagVerdict`, qui se tient ici.
+// ⚠ `ItemBelongsToTab` vit dans l'exécutable : ce sont les deux questions qu'il
+// pose en premier, `InQuestTab` puis `QuestBagVerdict`, qui se tiennent ici.
 
 #include <cstdint>
 #include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/inventory.h"
 #include "ro/ui/inventory_window.h"
+#include "ro/vfs/server_db.h"
 
 #include "items/inventory_view.h"
+#include "options/shop_options.h"
 
 using moonclient::ItemCellsAsk;
+using ro::sim::InventoryItem;
 using ro::ui::ItemTab;
+using ro::vfs::ServerItem;
 
 namespace {
 
@@ -23,7 +32,72 @@ namespace {
   return ItemCellsAsk{.tab = tab, .favorites_tab = true, .quest_tab = true};
 }
 
+// 7041, « Fine Grit » : un objet de quête ; 909, « Jellopy » : un objet ordinaire.
+constexpr std::uint32_t kQuestItemId = 7041;
+constexpr std::uint32_t kOrdinaryItemId = 909;
+// Un objet que la base ne connaît pas.
+constexpr std::uint32_t kUnknownItemId = 65000;
+
+[[nodiscard]] ro::vfs::ServerDb QuestMarks() {
+  std::vector<ServerItem> items = {
+      ServerItem{.item_id = kOrdinaryItemId},
+      ServerItem{.item_id = kQuestItemId, .flags = {std::string(ro::vfs::kServerQuestItemFlag)}},
+  };
+  return ro::vfs::ServerDb::Known(std::move(items), {}, {});
+}
+
 }  // namespace
+
+TEST_CASE("Onglet « Quête » : la base reconnaît son drapeau, sans égard à la casse", "[app][sac]") {
+  CHECK(ro::vfs::IsQuestItem(ServerItem{.flags = {"QuestItem"}}));
+  CHECK(ro::vfs::IsQuestItem(ServerItem{.flags = {"Container", "questitem"}}));
+  CHECK_FALSE(ro::vfs::IsQuestItem(ServerItem{.flags = {"Container"}}));
+  CHECK_FALSE(ro::vfs::IsQuestItem(ServerItem{}));
+
+  // Par identifiant : faux sans base, base non lue, ou objet inconnu.
+  const ro::vfs::ServerDb marks = QuestMarks();
+  CHECK(ro::vfs::IsQuestItem(&marks, kQuestItemId));
+  CHECK_FALSE(ro::vfs::IsQuestItem(&marks, kOrdinaryItemId));
+  CHECK_FALSE(ro::vfs::IsQuestItem(&marks, kUnknownItemId));
+  CHECK_FALSE(ro::vfs::IsQuestItem(nullptr, kQuestItemId));
+  const ro::vfs::ServerDb unread;
+  CHECK_FALSE(ro::vfs::IsQuestItem(&unread, kQuestItemId));
+}
+
+TEST_CASE("Vente au PNJ : les items de quête sont masqués d'usine", "[app][sac]") {
+  CHECK(moonclient::ShopOptions{}.hide_quest_items());
+}
+
+TEST_CASE("Onglet « Quête » du coffre : c'est la base qui désigne ce qu'il regroupe",
+          "[app][coffre]") {
+  const ro::vfs::ServerDb marks = QuestMarks();
+  const ro::sim::Inventory storage;
+  const ItemCellsAsk ask{.tab = ItemTab::kQuest, .quest_tab = true, .quest_marks = &marks};
+  CHECK(ask.InQuestTab(storage, InventoryItem{.item_id = kQuestItemId}));
+  CHECK_FALSE(ask.InQuestTab(storage, InventoryItem{.item_id = kOrdinaryItemId}));
+  // Un objet que la base ignore n'y entre pas.
+  CHECK_FALSE(ask.InQuestTab(storage, InventoryItem{.item_id = kUnknownItemId}));
+  // Sans onglet — le coffre ne tient plus aucun objet de quête —, rien n'y va.
+  const ItemCellsAsk without{.tab = ItemTab::kAll, .quest_marks = &marks};
+  CHECK_FALSE(without.InQuestTab(storage, InventoryItem{.item_id = kQuestItemId}));
+}
+
+TEST_CASE("Onglet « Quête » du sac : c'est la place qui décide, pas le drapeau", "[app][sac]") {
+  // Le sac de quête commence à la place 202 et en compte 400 ; la place 2 est
+  // la première du sac ordinaire.
+  constexpr std::uint16_t kFirstQuestSlot = 202;
+  constexpr int kQuestSlots = 400;
+  constexpr std::uint16_t kFirstOrdinarySlot = 2;
+  ro::sim::Inventory bag;
+  bag.SetQuestBag(kFirstQuestSlot, kQuestSlots);
+  const ItemCellsAsk ask = BagWithQuestTab(ItemTab::kQuest);
+  CHECK(ask.InQuestTab(bag,
+                       InventoryItem{.client_slot = kFirstQuestSlot, .item_id = kOrdinaryItemId}));
+  // 🔴 UN OBJET DE QUÊTE QUI A DÉBORDÉ dans le sac ordinaire reste sous les
+  // onglets ordinaires : le compte de l'onglet est celui du sac de quête.
+  CHECK_FALSE(ask.InQuestTab(
+      bag, InventoryItem{.client_slot = kFirstOrdinarySlot, .item_id = kQuestItemId}));
+}
 
 TEST_CASE("Sac de quête : ce qu'il tient ne paraît que sous son onglet", "[app][sac]") {
   constexpr bool kInQuestBag = true;

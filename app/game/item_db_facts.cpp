@@ -283,6 +283,10 @@ constexpr std::uint8_t kBonusCommandLevel = 1;
   if (packed == "noconsume") {
     return Tr("Non consommé");
   }
+  // Le serveur le range dans le sac de quête.
+  if (packed == "questitem") {
+    return Tr("Item de quête");
+  }
   return nullptr;
 }
 
@@ -395,8 +399,10 @@ std::string QualifiedKind(std::string_view kind, const ServerItem& item) {
   for (const std::string& flag : item.flags) {
     if (const char* const label = FlagLabel(flag); label != nullptr) {
       qualifiers.emplace_back(label);
-      // Le drapeau le dit en clair, et traduit : la catégorie se tait.
-      if (Packed(category) == Packed(flag)) {
+      // Le drapeau le dit en clair, et traduit : la catégorie se tait, qu'elle
+      // le nomme en entier (« Container ») ou en tête (« Quest » de
+      // « QuestItem »).
+      if (Packed(flag).starts_with(Packed(category))) {
         category.clear();
       }
     }

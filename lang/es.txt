@@ -956,6 +956,21 @@ tr: Mártir
 fr: Masquer les favoris du storage
 tr: Ocultar favoritos del storage
 
+fr: Masquer les items de quête
+tr: Ocultar objetos de misión
+
+fr: Masquer les items de quête à la vente chez un PNJ
+tr: Ocultar los objetos de misión al vender a un PNJ
+
+fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
+tr: Los objetos de misión desaparecen de la lista de venta de un PNJ, y «Añadir todo al carrito» ya no los toma. La casilla de la tienda cambia el mismo ajuste.
+
+fr: Retire de la liste les items de quête ; « Tout ajouter au panier » ne les prend plus.
+tr: Quita de la lista los objetos de misión; «Añadir todo al carrito» ya no los toma.
+
+fr: %d item(s) de quête masqué(s)
+tr: %d objeto(s) de misión oculto(s)
+
 fr: Masquer les favoris du storage à la vente chez un PNJ
 tr: Ocultar los favoritos del storage al vender a un PNJ
 
@@ -20793,6 +20808,9 @@ tr: Invocación
 
 fr: Non consommé
 tr: No se consume
+
+fr: Item de quête
+tr: Objeto de misión
 
 fr: donne %u × %s
 tr: da %u × %s

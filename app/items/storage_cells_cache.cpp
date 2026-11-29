@@ -11,12 +11,12 @@ bool StorageCellsCache::NeedsRebuild(const StorageCellsInputs& now) {
   // ⚠ LES FAVORIS SE COMPARENT PAR CONTENU, pas par adresse ni par compte : la
   // liste se recharge d'un fichier, et un objet neuf garderait l'adresse d'un
   // ancien comme un compte repartirait de zéro.
-  const bool same = built_ && now.storage_revision == storage_revision_ && now.tab == tab_ &&
-                    now.filter == filter_ && now.sub_category == sub_category_ &&
-                    now.facts_generation == facts_generation_ &&
-                    now.icons_generation == icons_generation_ &&
-                    now.creators_revision == creators_revision_ &&
-                    now.language_serial == language_serial_ && favorites == favorites_;
+  const bool same =
+      built_ && now.storage_revision == storage_revision_ && now.tab == tab_ &&
+      now.filter == filter_ && now.sub_category == sub_category_ &&
+      now.facts_generation == facts_generation_ && now.icons_generation == icons_generation_ &&
+      now.creators_revision == creators_revision_ && now.language_serial == language_serial_ &&
+      now.server_db_known == server_db_known_ && favorites == favorites_;
   if (same) {
     return false;
   }
@@ -30,6 +30,7 @@ bool StorageCellsCache::NeedsRebuild(const StorageCellsInputs& now) {
   icons_generation_ = now.icons_generation;
   creators_revision_ = now.creators_revision;
   language_serial_ = now.language_serial;
+  server_db_known_ = now.server_db_known;
   return true;
 }
 

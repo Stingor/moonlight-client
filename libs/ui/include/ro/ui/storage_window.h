@@ -157,6 +157,13 @@ struct StorageWindowView {
   // libellé. La seconde est la même, éteinte, pour l'onglet au repos.
   SkinImage pet_egg_tab_icon;
   SkinImage pet_egg_tab_icon_idle;
+  // LE COFFRE TIENT-IL DES OBJETS DE QUÊTE ? Ils n'y entrent plus, mais ceux
+  // déposés avant y restent : l'onglet « Quête » les regroupe pour qu'on les en
+  // retire, et ne paraît que tant qu'il en reste. Ses deux icônes suivent la
+  // règle de celles des œufs.
+  bool quest_tab = false;
+  SkinImage quest_tab_icon;
+  SkinImage quest_tab_icon_idle;
   // Le personnage pousse-t-il une charrette ? Sans elle, rien à proposer.
   bool cart_available = false;
   // ⚠ L'ÉTAT DES DEUX AUTRES, pour que chaque raccourci dise ce que le clic VA

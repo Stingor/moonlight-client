@@ -956,6 +956,21 @@ tr: Martyr
 fr: Masquer les favoris du storage
 tr: Hide storage favorites
 
+fr: Masquer les items de quête
+tr: Hide quest items
+
+fr: Masquer les items de quête à la vente chez un PNJ
+tr: Hide quest items when selling to an NPC
+
+fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
+tr: Quest items disappear from an NPC's sell list, and "Add all to cart" no longer takes them. The shop's checkbox toggles the same setting.
+
+fr: Retire de la liste les items de quête ; « Tout ajouter au panier » ne les prend plus.
+tr: Removes quest items from the list; "Add all to cart" no longer takes them.
+
+fr: %d item(s) de quête masqué(s)
+tr: %d quest item(s) hidden
+
 fr: Masquer les favoris du storage à la vente chez un PNJ
 tr: Hide storage favorites when selling to an NPC
 
@@ -20793,6 +20808,9 @@ tr: Summoning
 
 fr: Non consommé
 tr: Not consumed
+
+fr: Item de quête
+tr: Quest item
 
 fr: donne %u × %s
 tr: gives %u × %s

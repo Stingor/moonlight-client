@@ -124,6 +124,18 @@ struct ServerItem {
   std::string unequip_script;
 };
 
+// Le drapeau de `Flags` qui range un objet dans le sac de quête du serveur.
+inline constexpr std::string_view kServerQuestItemFlag = "QuestItem";
+
+// L'objet porte-t-il ce drapeau ? Sans égard à la casse, comme le serveur lit
+// ses clés.
+[[nodiscard]] bool IsQuestItem(const ServerItem& item);
+
+class ServerDb;
+// L'objet de cet identifiant le porte-t-il ? Faux tant que la base n'est pas
+// lue, et pour un objet qu'elle ignore.
+[[nodiscard]] bool IsQuestItem(const ServerDb* db, std::uint32_t item_id);
+
 // UNE LIGNE DE BUTIN, au taux ÉCRIT dans la base, en centièmes de pour cent.
 struct ServerDrop {
   std::uint32_t item_id = 0;

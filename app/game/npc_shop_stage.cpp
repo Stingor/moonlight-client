@@ -14,6 +14,7 @@
 #include "ro/sim/npc_shop_cart.h"
 #include "ro/sim/player_status.h"
 #include "ro/sim/world.h"
+#include "ro/vfs/server_db.h"
 #include "ro/vfs/trade_words.h"
 
 #include "game/database_compose.h"
@@ -554,6 +555,7 @@ void NpcShopStage::Compose(const ro::ui::NpcShopWindowState& state, const TradeC
   sells_.clear();
   view_.hidden_favorites = 0;
   view_.hidden_storage_favorites = 0;
+  view_.hidden_quest_items = 0;
   // LES ÉTOILES DU COFFRE se taisent de la même façon, à la demande du joueur :
   // un objet qu'il garde au coffre, il ne veut sans doute pas le vendre.
   const StorageFavorites* kept = state.hide_storage_favorites ? context.storage_favorites : nullptr;
@@ -567,6 +569,12 @@ void NpcShopStage::Compose(const ro::ui::NpcShopWindowState& state, const TradeC
     }
     if (kept != nullptr && kept->Has(item->item_id)) {
       ++view_.hidden_storage_favorites;
+      continue;
+    }
+    // LES OBJETS DE QUÊTE se taisent de même, à moins que le joueur ne le
+    // refuse : un PNJ en rachète beaucoup pour rien, et la quête est perdue.
+    if (state.hide_quest_items && ro::vfs::IsQuestItem(context.server_db, item->item_id)) {
+      ++view_.hidden_quest_items;
       continue;
     }
     sell_names_.push_back(context.items.NameOf(*item, context.creators));
