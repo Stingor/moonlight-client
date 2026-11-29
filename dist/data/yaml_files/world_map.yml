@@ -468,7 +468,7 @@ worlds:
       - [100, "lasa_fild02", 1027, 437, 1202, 609, "Ravioli Forest", "11"]
     dungeons:
       - [1, 1107, 543, 1112, 547, "Dragon Nest", "15~150"]
-  - title: "Isgard"
+  - title: "Issgard"
     image: "WorldMap_Isgard.jpg"
     areas:
       - [100, "icecastle", 998, 789, 1114, 905, "Town", ""]
