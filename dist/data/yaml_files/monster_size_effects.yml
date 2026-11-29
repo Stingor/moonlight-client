@@ -6,6 +6,8 @@
 #  (https://github.com/llchrisll/ROenglishRE, travaux de zackdreaver poursuivis
 #  par llchrisll) de la table de Gravity. Sa licence en permet la distribution
 #  et la modification ; ce dépôt ne la revendique pas comme sienne.
+#  Quelques tailles propres au serveur Moonlight s'y ajoutent : voir
+#  MOONLIGHT_SIZES dans le script.
 #
 #  Fichier produit par scripts/yaml_tables/monster_size_effects.py. Ne pas
 #  éditer à la main :
@@ -791,6 +793,7 @@ monsters:
   22155: {size: 1, effects: [2364, 1618]}  # MAGIC_CIRCLE_PLANT, EF_BLACK_BUBBLE2
   22183: {size: 1, effects: [2402]}  # EF_GLOW_ORANGE
   22184: {size: 1, effects: [2401]}  # EF_RECT_UP_ORANGE
+  22185: {size: 0.5, effects: []}
   22195: {size: 1.4, effects: []}
   22199: {size: 1.4, effects: []}
   22200: {size: 1, effects: [1617]}  # EF_BLACK_BUBBLE1
