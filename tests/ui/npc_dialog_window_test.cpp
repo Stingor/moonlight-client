@@ -55,6 +55,8 @@ struct DialogProbe {
   std::vector<std::string> lines = {"Bonjour, aventurier."};
   std::vector<std::string_view> options;
   NpcDialogView view;
+  // Une fenêtre posée par-dessus tout le dialogue, à sa place et à sa taille.
+  bool covered = false;
 
   NpcDialogAnswer Frame() {
     view.lines = lines;
@@ -63,6 +65,15 @@ struct DialogProbe {
     view.options = options;
     ui.BeginFrame(kViewport, kFrameSeconds);
     NpcDialogAnswer answer = ro::ui::DrawNpcDialogWindow(state, view, art, media);
+    if (covered) {
+      const ImGuiWindow* dialog = ImGui::FindWindowByName("Kafra###npc_dialog");
+      if (dialog != nullptr) {
+        ImGui::SetNextWindowPos(dialog->Pos, ImGuiCond_Always);
+        ImGui::SetNextWindowSize(dialog->Size, ImGuiCond_Always);
+      }
+      ImGui::Begin("couvercle");
+      ImGui::End();
+    }
     ui.EndFrame();
     return answer;
   }
@@ -316,4 +327,28 @@ TEST_CASE("Dialogue : la mise en page ne se refait qu'au changement de page", "[
   ++probe.view.page;
   probe.Settle();
   CHECK(probe.state.laid.fragments.size() > placed);
+}
+
+TEST_CASE("Dialogue : un lien sous une autre fenêtre n'est pas survolé", "[ui][npc]") {
+  // 🔴 LE TEST DE RECTANGLE IGNORE L'EMPILEMENT : une fenêtre ouverte par-dessus
+  // laissait l'infobulle et le clic traverser jusqu'aux liens du dialogue.
+  DialogProbe probe;
+  probe.view.name = "Kafra";
+  probe.view.prompt = NpcDialogPrompt::kClose;
+  probe.lines = {"<MOBL>1002:0:Poring</MOBL>"};
+  probe.Settle();
+  const ImGuiWindow* dialog = ImGui::FindWindowByName("Kafra###npc_dialog");
+  REQUIRE(dialog != nullptr);
+  REQUIRE_FALSE(dialog->DC.ChildWindows.empty());
+  REQUIRE_FALSE(probe.state.laid.fragments.empty());
+  const ImVec2 origin = dialog->DC.ChildWindows.front()->DC.CursorStartPos;
+  const ro::ui::DialogFragment& link = probe.state.laid.fragments.front();
+  ImGui::GetIO().AddMousePosEvent(origin.x + link.left + link.width * 0.5F,
+                                  origin.y + link.top + link.height * 0.5F);
+  probe.Settle();
+  REQUIRE(probe.Frame().hovered.valid());
+
+  probe.covered = true;
+  probe.Settle();
+  CHECK_FALSE(probe.Frame().hovered.valid());
 }

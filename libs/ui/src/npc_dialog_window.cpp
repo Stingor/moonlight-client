@@ -205,6 +205,9 @@ void DrawFragments(NpcDialogWindowState& state, const NpcDialogArt& media, ImVec
   // milliers, tous empilés dans la même liste de dessin à chaque image.
   const float view_top = ImGui::GetWindowPos().y;
   const float view_bottom = view_top + ImGui::GetWindowSize().y;
+  // 🔴 LE TEST DE RECTANGLE IGNORE L'EMPILEMENT : sans cette garde, une fenêtre
+  // ouverte par-dessus laisse passer survol, infobulle et clic jusqu'aux liens.
+  const bool window_hovered = ImGui::IsWindowHovered();
 
   for (const DialogFragment& fragment : state.laid.fragments) {
     const ImVec2 at(origin.x + fragment.left, origin.y + fragment.top);
@@ -215,7 +218,7 @@ void DrawFragments(NpcDialogWindowState& state, const NpcDialogArt& media, ImVec
       continue;
     }
     const ImVec2 corner(at.x + fragment.width, at.y + fragment.height);
-    const bool hovered = ImGui::IsMouseHoveringRect(at, corner);
+    const bool hovered = window_hovered && ImGui::IsMouseHoveringRect(at, corner);
     const DialogTarget* const target =
         fragment.target >= 0 && fragment.target < static_cast<int>(state.laid.targets.size())
             ? &state.laid.targets[static_cast<std::size_t>(fragment.target)]
@@ -266,8 +269,9 @@ void DrawFragments(NpcDialogWindowState& state, const NpcDialogArt& media, ImVec
     const float underline_top = at.y + font_size;
     into->AddLine(ImVec2(underline_left, underline_top), ImVec2(corner.x, underline_top),
                   LinkColor());
-    const bool over = ImGui::IsMouseHoveringRect(ImVec2(underline_left, at.y),
-                                                 ImVec2(corner.x, underline_top + 2.0F));
+    const bool over =
+        window_hovered && ImGui::IsMouseHoveringRect(ImVec2(underline_left, at.y),
+                                                     ImVec2(corner.x, underline_top + 2.0F));
     if (!over) {
       continue;
     }
@@ -755,15 +759,10 @@ NpcDialogAnswer DrawNpcDialogWindow(NpcDialogWindowState& state, const NpcDialog
     }
     placed = true;
   }
-  // UN MENU SE RÉPOND DÉJÀ AU CLIC ET À ENTRÉE, et le client officiel offre
-  // quand même « OK ». Sans lui, un joueur qui a navigué aux flèches ne voit
-  // qu'« Annuler » et croit la liste inerte : rien d'autre ne dit que la ligne
-  // surlignée est un choix en attente de validation.
-  //
-  // ⚠ GRISÉ QUAND LE FILTRE NE LAISSE AUCUNE LIGNE, plutôt que retiré : un
-  // bouton qui va et vient au rythme de la frappe ferait glisser « Annuler »
-  // sous le curseur, où le clic suivant l'atteindrait.
-  //
+  // UN MENU SE RÉPOND DÉJÀ AU CLIC ET À ENTRÉE, mais sans « OK » un joueur qui a
+  // navigué aux flèches ne voit qu'« Annuler » et croit la liste inerte.
+  // ⚠ GRISÉ QUAND LE FILTRE NE LAISSE AUCUNE LIGNE, plutôt que retiré : un bouton
+  // qui va et vient au fil de la frappe ferait glisser « Annuler » sous le curseur.
   // ⚠ LE CLAVIER NE PASSE PAS PAR ICI : Entrée est lue dans la liste, seule à
   // savoir ce que le filtre laisse voir.
   if (view.prompt == NpcDialogPrompt::kMenu) {
