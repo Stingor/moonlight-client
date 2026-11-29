@@ -17,12 +17,12 @@ version: 1
 mode: Prerenewal
 factions:
   - id: 3
-    name: "Grey Wolf Village"
+    name: "Gray Wolf Village"
     least: -5000
     most: 5000
     shown: always
   - id: 4
-    name: "Isgard"
+    name: "Issgard"
     least: -3000
     most: 3000
     shown: always
@@ -36,5 +36,5 @@ groups:
     name: "Arunafeltz"
     factions: [3]
   - id: 3
-    name: "Isgard"
+    name: "Issgard"
     factions: [4, 5]
