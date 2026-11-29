@@ -118,6 +118,41 @@ std::string DatabaseStage::ItemName(std::uint32_t item_id) const {
   return "#" + std::to_string(item_id);
 }
 
+std::optional<std::string> DatabaseStage::TakeCopy() {
+  if (!copy_.has_value()) {
+    return std::nullopt;
+  }
+  const bool item = copy_->target.kind == ro::ui::DatabaseKind::kItem;
+  const std::uint32_t id = copy_->target.id;
+  const bool aegis = copy_->copied == ro::ui::ChatLinkGesture::kCopyAegisName;
+  if (copy_->copied == ro::ui::ChatLinkGesture::kCopyId) {
+    copy_.reset();
+    return std::to_string(id);
+  }
+  // Le nom que le joueur lit n'attend pas la base quand le client le connaît.
+  if (const ro::vfs::ItemTable* table = items_.table();
+      item && !aegis && table != nullptr && table->Find(id) != nullptr) {
+    copy_.reset();
+    return items_.NameOf(id);
+  }
+  Load();
+  if (loading_.valid()) {
+    return std::nullopt;  // la base se lit encore
+  }
+  copy_.reset();
+  if (!db_.known()) {
+    return std::nullopt;
+  }
+  const auto chosen = [aegis](const auto* found) -> std::optional<std::string> {
+    if (found == nullptr) {
+      return std::nullopt;
+    }
+    const std::string& text = aegis ? found->aegis_name : found->name;
+    return text.empty() ? std::nullopt : std::optional<std::string>(text);
+  };
+  return item ? chosen(db_.FindItem(id)) : chosen(db_.FindMonster(id));
+}
+
 void DatabaseStage::OpenAsked(DatabaseWindows& windows) {
   if (std::exchange(windows.toggle_asked, false)) {
     if (windows.state.open) {

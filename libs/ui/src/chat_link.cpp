@@ -88,6 +88,24 @@ void GuideEntry(ChatLinkAsk& asked, const MvpLinkMenuFacts& facts) {
   }
 }
 
+// LES NOMS D'UN OBJET OU D'UN MONSTRE, copiés nus pour un script ou une
+// commande. ⚠ L'IDENTIFIANT ET LE NOM AEGIS SONT CEUX DE LA BASE : une classe
+// de sprite n'en a pas.
+void CopyEntries(ChatLinkGesture& gesture, bool database_id) {
+  if (database_id && ImGui::MenuItem(core::Tr("Copier l'ID"))) {
+    gesture = ChatLinkGesture::kCopyId;
+  }
+  if (ImGui::MenuItem(core::Tr("Copier le nom"))) {
+    gesture = ChatLinkGesture::kCopyName;
+  }
+  if (database_id) {
+    if (ImGui::MenuItem(core::Tr("Copier le nom aegis"))) {
+      gesture = ChatLinkGesture::kCopyAegisName;
+    }
+    SkinTooltip(core::Tr("Le nom interne du serveur, celui de ses scripts : Red_Potion, PORING."));
+  }
+}
+
 // Les entrées d'un lien de MONSTRE.
 //
 // ⚠ LE NOM D'UN MVP DU CARNET EN PROPOSE DAVANTAGE, et lui seul : ses faits
@@ -166,6 +184,7 @@ void MonsterEntries(ChatLinkAsk& asked, const MvpLinkMenuFacts* facts, std::stri
       asked.gesture = ChatLinkGesture::kStaffNaviTag;
     }
     SkinTooltip(core::Tr("Le lien qui cherche ce monstre dans la navigation, là où il apparaît."));
+    CopyEntries(asked.gesture, database_id);
   }
 }
 
@@ -496,6 +515,7 @@ void DrawItemLinkEntries(ChatLinkGesture& gesture, std::uint32_t item_id,
     SkinTooltip(
         core::Tr("Le lien de cet item, à coller dans un texte du jeu : "
                  "<ITEM>[nom]<INFO>id</INFO></ITEM>."));
+    CopyEntries(gesture, /*database_id=*/true);
   }
 }
 

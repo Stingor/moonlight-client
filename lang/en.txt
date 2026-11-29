@@ -25927,3 +25927,12 @@ tr: in progress
 
 fr: Donnée par :
 tr: Given by:
+
+fr: Copier l'ID
+tr: Copy the ID
+
+fr: Copier le nom aegis
+tr: Copy the aegis name
+
+fr: Le nom interne du serveur, celui de ses scripts : Red_Potion, PORING.
+tr: The server's internal name, the one its scripts use: Red_Potion, PORING.

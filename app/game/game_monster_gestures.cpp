@@ -104,6 +104,19 @@ void Game::FollowMonsterGesture(ro::ui::ChatLinkGesture gesture, const MonsterLi
         ImGui::SetClipboardText(MonsterSearchNaviTag(monster.name).c_str());
       }
       break;
+    case ro::ui::ChatLinkGesture::kCopyId:
+    case ro::ui::ChatLinkGesture::kCopyName:
+    case ro::ui::ChatLinkGesture::kCopyAegisName:
+      // Le nom que le lien porte ; sans lui, celui de la base.
+      if (!Rights().staff_tools) {
+        break;
+      }
+      if (gesture == ro::ui::ChatLinkGesture::kCopyName && !monster.name.empty()) {
+        ImGui::SetClipboardText(monster.name.c_str());
+      } else if (database_id != 0) {
+        database_.AskCopy({.kind = ro::ui::DatabaseKind::kMonster, .id = database_id}, gesture);
+      }
+      break;
     case ro::ui::ChatLinkGesture::kNothing:
     case ro::ui::ChatLinkGesture::kMenu:
     case ro::ui::ChatLinkGesture::kOpenDatabase:
@@ -183,6 +196,9 @@ void Game::FollowNaviSearchLink(const ro::ui::ChatLinkAsk& asked, const NaviSear
     case ro::ui::ChatLinkGesture::kStaffWarp:
     case ro::ui::ChatLinkGesture::kStaffNaviTag:
     case ro::ui::ChatLinkGesture::kStaffTag:
+    case ro::ui::ChatLinkGesture::kCopyId:
+    case ro::ui::ChatLinkGesture::kCopyName:
+    case ro::ui::ChatLinkGesture::kCopyAegisName:
     case ro::ui::ChatLinkGesture::kVoteShop:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:

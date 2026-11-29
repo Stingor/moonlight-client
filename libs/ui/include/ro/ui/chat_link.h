@@ -269,6 +269,12 @@ enum class ChatLinkGesture : std::uint8_t {
   // Le staff : la balise d'un objet (`<ITEM>`) ou d'un monstre (`<MOBL>`). Offerte
   // selon `ItemLinkFacts::staff_tags`.
   kStaffTag,
+  // Le staff : l'identifiant, le nom lisible et le nom aegis — celui des
+  // scripts du serveur — d'un objet ou d'un monstre, copiés nus. Offerts avec
+  // `kStaffTag`.
+  kCopyId,
+  kCopyName,
+  kCopyAegisName,
 
   // ── CE QU'UN ITEM EN VENTE AU VOTE SHOP PROPOSE EN PLUS ──────────────────
   //

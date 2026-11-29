@@ -185,6 +185,9 @@ void Game::FollowMvpLink(const ro::ui::ChatLinkAsk& asked, const MvpLink& link,
     case ro::ui::ChatLinkGesture::kStaffWarp:
     case ro::ui::ChatLinkGesture::kStaffNaviTag:
     case ro::ui::ChatLinkGesture::kStaffTag:
+    case ro::ui::ChatLinkGesture::kCopyId:
+    case ro::ui::ChatLinkGesture::kCopyName:
+    case ro::ui::ChatLinkGesture::kCopyAegisName:
     case ro::ui::ChatLinkGesture::kVoteShop:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:

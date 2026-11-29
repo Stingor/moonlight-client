@@ -492,6 +492,13 @@ void Game::FollowItemGesture(ro::ui::ChatLinkGesture gesture, const ItemGestureT
         ImGui::SetClipboardText(ItemTagOf(item.item_id, *pieces_.wardrobe, {}).c_str());
       }
       break;
+    case ro::ui::ChatLinkGesture::kCopyId:
+    case ro::ui::ChatLinkGesture::kCopyName:
+    case ro::ui::ChatLinkGesture::kCopyAegisName:
+      if (Rights().staff_tools) {
+        database_.AskCopy({.kind = ro::ui::DatabaseKind::kItem, .id = item.item_id}, gesture);
+      }
+      break;
     case ro::ui::ChatLinkGesture::kNothing:
     case ro::ui::ChatLinkGesture::kMenu:
     case ro::ui::ChatLinkGesture::kTryStyle:
@@ -581,6 +588,9 @@ void Game::FollowStyleLink(const ChatLinkTarget& aimed, ro::ui::ChatLinkGesture 
     case ro::ui::ChatLinkGesture::kStaffWarp:
     case ro::ui::ChatLinkGesture::kStaffNaviTag:
     case ro::ui::ChatLinkGesture::kStaffTag:
+    case ro::ui::ChatLinkGesture::kCopyId:
+    case ro::ui::ChatLinkGesture::kCopyName:
+    case ro::ui::ChatLinkGesture::kCopyAegisName:
     case ro::ui::ChatLinkGesture::kWhisperWindow:
     case ro::ui::ChatLinkGesture::kInviteParty:
     case ro::ui::ChatLinkGesture::kInviteGuild:

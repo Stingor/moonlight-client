@@ -6,7 +6,10 @@
 // fiche joue à cette même image.
 
 #include <optional>
+#include <string>
 #include <utility>
+
+#include <imgui.h>
 
 #include "ro/ui/database_window.h"
 
@@ -74,6 +77,10 @@ void Game::AdvanceDatabase(std::uint32_t now_ms) {
   }
 
   database_.Advance(windows, DatabaseContextNow(now_ms));
+  // UN NOM DEMANDÉ PAR UN MENU, copié quand la base l'a lu.
+  if (const std::optional<std::string> copied = database_.TakeCopy(); copied.has_value()) {
+    ImGui::SetClipboardText(copied->c_str());
+  }
   // LA FICHE D'UN OBJET SE DÉCORE COMME LA DESCRIPTION : boutique, Atlas,
   // staff, et le pantin de sa pièce.
   if (DescriptionView* const shown = database_.item_sheet(); shown != nullptr) {

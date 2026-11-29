@@ -775,6 +775,9 @@ DescriptionWindowAction DrawDescriptionWindow(DescriptionWindowState& state,
     DrawDescriptionPanels(state, view, art, ImVec2(window_at.x, bottom), window_size.x, in_front,
                           "decrit", action);
   }
+  // 🔴 LE MENU S'OUVRE HORS DE LA FENÊTRE, et suit pourtant son habillage : sans
+  // ce prêt, il prendrait celui d'origine, clair sous un thème sombre.
+  const LentSkinArt lent(art);
   FinishItemSheetLinks(state, view, ItemSheetHost::kDescriptionWindow, action);
   return action;
 }

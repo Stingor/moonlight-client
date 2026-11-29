@@ -22,6 +22,7 @@
 #include "ro/net/connection.h"
 #include "ro/sim/market.h"
 #include "ro/sim/world_fwd.h"
+#include "ro/ui/chat_link.h"
 #include "ro/ui/database_window.h"
 #include "ro/vfs/map_display_names.h"
 #include "ro/vfs/server_db.h"
@@ -88,6 +89,17 @@ class DatabaseStage {
   // aperçu au survol en dépend. Lancée au premier appel, elle se décode à côté
   // de la boucle ; chaque appel suivant relève le résultat quand il est prêt.
   void Read() { Load(); }
+
+  // CE QU'UN MENU COPIE — `kCopyId`, `kCopyName`, `kCopyAegisName` —, demandé
+  // tout de suite et rendu par `TakeCopy` dès qu'il se lit : l'identifiant
+  // aussitôt, le nom lisible d'un objet de la table du client, le reste de la
+  // base, que la demande fait lire. ⚠ UNE SEULE DEMANDE : la dernière gagne.
+  void AskCopy(ro::ui::DatabaseTarget target, ro::ui::ChatLinkGesture copied) {
+    copy_ = AskedCopy{.target = target, .copied = copied};
+  }
+  // Le texte prêt, une fois ; rien en attendant la base, ni pour un nom qu'elle
+  // ignore — la demande est alors oubliée.
+  [[nodiscard]] std::optional<std::string> TakeCopy();
 
   // La base, lue ; nulle tant qu'elle ne l'est pas.
   [[nodiscard]] const ro::vfs::ServerDb* db() const noexcept {
@@ -159,6 +171,11 @@ class DatabaseStage {
   std::optional<ro::ui::DatabaseTarget> asked_target_;
   std::optional<std::string> asked_query_;
   std::optional<ro::sim::MarketOffer> go_to_;
+  struct AskedCopy {
+    ro::ui::DatabaseTarget target;
+    ro::ui::ChatLinkGesture copied = ro::ui::ChatLinkGesture::kCopyId;
+  };
+  std::optional<AskedCopy> copy_;
 
   // ── LA LECTURE, à la première demande ─────────────────────────────────────
   bool load_started_ = false;

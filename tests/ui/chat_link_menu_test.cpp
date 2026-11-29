@@ -354,6 +354,40 @@ TEST_CASE("Monstre : le staff copie ses balises <MOBL> et <NAVI>", "[ui][chat]")
   staff.Open();
   CHECK_FALSE(staff.Shows("Copier la balise <MOBL>"));
   CHECK(staff.Shows("Copier la balise <NAVI>"));
+  // Ni identifiant ni nom aegis pour elle ; son nom, oui.
+  CHECK_FALSE(staff.Shows("Copier l'ID"));
+  CHECK_FALSE(staff.Shows("Copier le nom aegis"));
+  CHECK(staff.Shows("Copier le nom"));
+}
+
+TEST_CASE("Monstre et item : le staff copie l'identifiant, le nom et le nom aegis", "[ui][chat]") {
+  MenuBench player;
+  player.kind = ChatLinkKind::kMonster;
+  player.label = "Baphomet";
+  player.Open();
+  CHECK_FALSE(player.Shows("Copier l'ID"));
+  CHECK_FALSE(player.Shows("Copier le nom aegis"));
+  for (const ChatLinkKind kind : {ChatLinkKind::kMonster, ChatLinkKind::kItem}) {
+    MenuBench staff;
+    staff.kind = kind;
+    staff.label = "Baphomet";
+    staff.link_facts.staff_tags = true;
+    staff.Open();
+    CHECK(staff.Before("Copier l'ID", "Copier le nom aegis"));
+    REQUIRE(staff.Hover("Copier l'ID"));
+    staff.Click();
+    CHECK(staff.answered.gesture == ChatLinkGesture::kCopyId);
+    staff.open_asked = true;
+    staff.Open();
+    REQUIRE(staff.Hover("Copier le nom"));
+    staff.Click();
+    CHECK(staff.answered.gesture == ChatLinkGesture::kCopyName);
+    staff.open_asked = true;
+    staff.Open();
+    REQUIRE(staff.Hover("Copier le nom aegis"));
+    staff.Click();
+    CHECK(staff.answered.gesture == ChatLinkGesture::kCopyAegisName);
+  }
 }
 
 TEST_CASE("Pseudo : le carnet MVP s'invite entre le groupe et la guilde", "[ui][chat][mvp]") {
