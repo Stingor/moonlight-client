@@ -316,6 +316,16 @@ void QuestStage::ComposeRecommended(const ro::ui::QuestWindowState& state) {
       seen_as.description += block;
       seen_as.description += '\n';
     }
+    // LES ÉTAPES DE SON PARCOURS aussi : « Encounter in a Strange Land » trouve
+    // l'affiche de l'épisode 14.2.
+    if (entry.chain.has_value()) {
+      for (const QuestChainStep& step : entry.chain->steps) {
+        if (step.home_entry_id == 0) {
+          seen_as.description += step.title;
+          seen_as.description += '\n';
+        }
+      }
+    }
     if (entry.npc.has_value()) {
       seen_as.npc = entry.npc;
     }

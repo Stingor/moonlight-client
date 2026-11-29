@@ -182,6 +182,27 @@ void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
     return;
   }
   const std::string_view search(state.search.data());
+  // LES QUÊTES DES ÉTAPES RECOMMANDÉES dont le nom répond à la recherche : une
+  // entrée de l'atlas répond aussi par le nom de l'arc qui la porte, que le
+  // titre de ses quêtes ne dit pas.
+  std::vector<std::uint32_t> named_by_arc;
+  if (!search.empty() && recommended_ != nullptr) {
+    for (const RecommendedQuest& poster : recommended_->entries()) {
+      if (!poster.chain.has_value()) {
+        continue;
+      }
+      for (const QuestChainStep& step : poster.chain->steps) {
+        if (step.home_entry_id == 0 && QuestTextContains(step.title, search)) {
+          named_by_arc.insert(named_by_arc.end(), step.quests.begin(), step.quests.end());
+        }
+      }
+    }
+  }
+  const auto arc_named = [&named_by_arc](const AtlasQuest& entry) {
+    return std::ranges::any_of(entry.steps, [&named_by_arc](std::uint32_t quest_id) {
+      return std::ranges::contains(named_by_arc, quest_id);
+    });
+  };
   const AtlasFacts facts = AtlasFactsNow();
   const auto label_of = [](const AtlasRegion& region) -> std::string_view {
     if (region.key == kAtlasInstanceRegion) {
@@ -203,7 +224,7 @@ void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
       const AtlasQuest& entry = atlas_->quests()[quest_rank];
       const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(entry.first_quest_id) : nullptr;
       if (!QuestInCategory(info, catalog_, state.category) ||
-          !AtlasMatches(entry, catalog_, label_of(region), search)) {
+          (!AtlasMatches(entry, catalog_, label_of(region), search) && !arc_named(entry))) {
         continue;
       }
       ro::ui::QuestAtlasRowView row;
