@@ -20,6 +20,7 @@
 
 #include "afk/afk_settings.h"
 #include "chat/chat_history_file.h"
+#include "chat/chat_tab_view.h"
 #include "options/bubble_text_options.h"
 #include "options/display_options.h"
 #include "options/option_pages_all.h"
@@ -656,8 +657,11 @@ void GameOptions::Change(const ro::ui::OptionsWindowAction& asked, const OptionT
       bubbles_.border_color = asked.color;
       break;
     case GameOption::kChatForgetHistory:
-      // Rien à écrire : c'est un GESTE, pas une valeur. Il part au moteur par
-      // le chemin qui POUSSE, comme la musique qu'on relance.
+      // Un GESTE, pas une valeur : il agit ICI, sur le clic, et jamais dans
+      // `Apply`, que `ApplyAll` rejoue pour toute l'énumération.
+      if (to.chat != nullptr) {
+        to.chat->ForgetPast();
+      }
       break;
     case GameOption::kChatClientColors:
       // ⚠ LES TROIS D'UN COUP, et seulement les trois : ce bouton rend les

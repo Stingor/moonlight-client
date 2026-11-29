@@ -19,7 +19,6 @@
 #include "ro/ui/ui_context.h"
 
 #include "chat/chat_history_file.h"
-#include "chat/chat_tab_view.h"
 #include "effects/effect_view.h"
 #include "game/gpu_preference_store.h"
 #include "game/ui_stage.h"
@@ -421,12 +420,10 @@ void GameOptions::Apply(GameOption which, const OptionTargets& to) {
       // qu'on leur enverrait serait une seconde copie à tenir à jour.
       break;
     case GameOption::kChatForgetHistory:
-      // 🔴 SEUL DANS SON CAS, jamais à la fin d'un groupe de chutes :
-      // un étiquetage de plus au-dessus, et c'est une couleur qu'on change qui
-      // effacerait l'historique.
-      if (to.chat != nullptr) {
-        to.chat->ForgetPast();
-      }
+      // 🔴 RIEN ICI : c'est un GESTE, et `ApplyAll` parcourt toute
+      // l'énumération — à l'entrée en jeu, à chaque profil posé. Effacer ici
+      // viderait l'historique à chaque partie, juste après l'avoir relu.
+      // L'effacement vit dans `GameOptions::Change`, que seul le clic atteint.
       break;
     case GameOption::kChatKeptPerKind:
       // Celui-ci, LUI, se pousse : le tampon vit dans le monde, pas dans la
