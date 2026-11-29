@@ -78,6 +78,7 @@
 #include "world/music_player_stage.h"
 #include "world/ranking_board.h"
 #include "world/reputation_board.h"
+#include "world/server_events_stage.h"
 
 namespace moonclient {
 

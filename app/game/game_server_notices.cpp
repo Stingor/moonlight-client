@@ -1,5 +1,6 @@
-// L'ENCART D'ACCUEIL, dans la boucle de la partie : son étage avance, et le
-// bouton d'une nouveauté tape sa ligne dans la conversation.
+// CE QUE LE SERVEUR DIT AU JOUEUR HORS DE LA CONVERSATION, dans la boucle de
+// la partie : l'encart d'accueil, dont le bouton d'une nouveauté tape sa ligne
+// dans la conversation, et les pastilles des événements en cours.
 
 #include <cstdint>
 #include <optional>
@@ -11,10 +12,11 @@
 #include "game/trade_stages.h"
 #include "game/ui_windows.h"
 #include "motd/motd_stage.h"
+#include "world/server_events_stage.h"
 
 namespace moonclient {
 
-void Game::AdvanceMotd(std::uint32_t now_ms) {
+void Game::AdvanceServerNotices(std::uint32_t now_ms) {
   const TradeItems& items = pieces_.trade->items();
   const MotdLooks looks{
       .icon_of = [&items](std::uint32_t item_id) { return items.IconOf(item_id); }};
@@ -25,6 +27,11 @@ void Game::AdvanceMotd(std::uint32_t now_ms) {
       command.has_value() && chat_dispatch_.has_value()) {
     SubmitChat(*chat_dispatch_, *command, now_ms);
   }
+  // 🔴 LES PASTILLES SE COMPOSENT À CHAQUE IMAGE : leur compte à rebours tourne
+  // sur l'horloge du client, entre deux paroles du serveur.
+  pieces_.server_events->Compose(
+      windows_.server_events,
+      pieces_.map_display_names->has_value() ? &**pieces_.map_display_names : nullptr, now_ms);
 }
 
 }  // namespace moonclient

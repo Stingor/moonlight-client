@@ -464,6 +464,12 @@ tr: This item is not in the table: the order will create its entry.
 fr: Cette ressource ne s'écrit pas en CP949, l'encodage des archives.
 tr: This resource cannot be written in CP949, the archive encoding.
 
+fr: Champ de bataille : les badges gagnés sont multipliés ({}).
+tr: Battleground: badges earned are multiplied ({}).
+
+fr: Champ de bataille : les badges gagnés sont multipliés.
+tr: Battleground: badges earned are multiplied.
+
 fr: Chance d'esquive : certains coups le manquent.
 tr: Dodge chance: some blows miss him.
 
@@ -710,6 +716,12 @@ tr: Trigger both powers of a Roggle board.
 fr: En équipe, vous prenez sur vous une part des coups de vos coéquipiers proches.
 tr: In a team, you take on yourself a share of the blows dealt to nearby teammates.
 
+fr: Event drop
+tr: Drop event
+
+fr: Event exp
+tr: Exp event
+
 fr: Fenêtre d'équipement du jeu
 tr: Game equipment window
 
@@ -719,14 +731,32 @@ tr: Unshakable Guard
 fr: Grand Paladin
 tr: Grand Paladin
 
+fr: Guerre de guilde en cours : le château {} est en jeu.
+tr: Guild war under way: the castle {} is at stake.
+
+fr: Guerre de guilde en cours.
+tr: Guild war under way.
+
 fr: Générique
 tr: Generic
+
+fr: Happy Hour BG
+tr: BG Happy Hour
 
 fr: Hautes performances
 tr: High performance
 
+fr: Invasion
+tr: Invasion
+
 fr: Jaune
 tr: Yellow
+
+fr: L'expérience de base et de job est multipliée ({}).
+tr: Base and job experience are multiplied ({}).
+
+fr: L'expérience de base et de job est multipliée.
+tr: Base and job experience are multiplied.
 
 fr: L'icône d'une carte vient de sa ressource : l'installation porte un dos de carte par couleur. Une teinte ne s'y pose pas, elle n'en donnerait pas la couleur.
 tr: A card's icon comes from its resource: the installation has one card back per color. A tint does not apply to it, it would not give that color.
@@ -757,6 +787,12 @@ tr: The third floor's Crusader: he charges, then strikes the ground with a cross
 
 fr: Le Croisé est sorti de sa cuve : sa classe est débloquée.
 tr: The Crusader has broken out of his tank: his class is unlocked.
+
+fr: Les chances de drop des cards, des items communs et des équipements sont multipliées ({}).
+tr: Drop chances for cards, common items and equipment are multiplied ({}).
+
+fr: Les chances de drop des cards, des items communs et des équipements sont multipliées.
+tr: Drop chances for cards, common items and equipment are multiplied.
 
 fr: Les couleurs d'origine sont décalées ensemble : la pièce garde ses reflets et ses ombres colorées. Un gris reste gris.
 tr: The original colors are shifted together: the part keeps its highlights and its colored shadows. A grey stays grey.
@@ -974,6 +1010,12 @@ tr: Hide quest items when selling to an NPC
 fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Quest items disappear from an NPC's sell list, and "Add all to cart" no longer takes them. The shop's checkbox toggles the same setting.
 
+fr: Morts-vivants et démons envahissent le monde : anéantissez la source du mal !
+tr: Undead and demons are invading the world: wipe out the source of evil!
+
+fr: Morts-vivants et démons envahissent {} : anéantissez la source du mal !
+tr: Undead and demons are invading {}: wipe out the source of evil!
+
 fr: Ne plus afficher l'accueil tant qu'il ne change pas
 tr: Don't show the welcome message again until it changes
 
@@ -1138,6 +1180,9 @@ tr: A crusader guardian, who charges shield first.
 
 fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
 tr: A question comes before an instance is destroyed. Untick to have the button destroy it on click.
+
+fr: WoE
+tr: WoE
 
 fr: pour vos prochaines parties
 tr: for your next runs

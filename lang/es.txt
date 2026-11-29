@@ -464,6 +464,12 @@ tr: Este item no está en la tabla: la orden creará su ficha.
 fr: Cette ressource ne s'écrit pas en CP949, l'encodage des archives.
 tr: Este recurso no se puede escribir en CP949, la codificación de los archivos.
 
+fr: Champ de bataille : les badges gagnés sont multipliés ({}).
+tr: Campo de batalla: las insignias ganadas se multiplican ({}).
+
+fr: Champ de bataille : les badges gagnés sont multipliés.
+tr: Campo de batalla: las insignias ganadas se multiplican.
+
 fr: Chance d'esquive : certains coups le manquent.
 tr: Probabilidad de esquiva: algunos golpes no le alcanzan.
 
@@ -710,6 +716,12 @@ tr: Activa los dos poderes de un tablero de Roggle.
 fr: En équipe, vous prenez sur vous une part des coups de vos coéquipiers proches.
 tr: En equipo, recibes en tu lugar una parte de los golpes de tus compañeros cercanos.
 
+fr: Event drop
+tr: Evento de drop
+
+fr: Event exp
+tr: Evento de exp
+
 fr: Fenêtre d'équipement du jeu
 tr: Ventana de equipo del juego
 
@@ -719,14 +731,32 @@ tr: Guardia inquebrantable
 fr: Grand Paladin
 tr: Gran Paladín
 
+fr: Guerre de guilde en cours : le château {} est en jeu.
+tr: Guerra de clanes en curso: el castillo {} está en juego.
+
+fr: Guerre de guilde en cours.
+tr: Guerra de clanes en curso.
+
 fr: Générique
 tr: Genérico
+
+fr: Happy Hour BG
+tr: Happy Hour BG
 
 fr: Hautes performances
 tr: Alto rendimiento
 
+fr: Invasion
+tr: Invasión
+
 fr: Jaune
 tr: Amarillo
+
+fr: L'expérience de base et de job est multipliée ({}).
+tr: La experiencia de base y de job se multiplica ({}).
+
+fr: L'expérience de base et de job est multipliée.
+tr: La experiencia de base y de job se multiplica.
 
 fr: L'icône d'une carte vient de sa ressource : l'installation porte un dos de carte par couleur. Une teinte ne s'y pose pas, elle n'en donnerait pas la couleur.
 tr: El icono de una carta viene de su recurso: la instalación tiene un dorso de carta por color. Un tinte no se le aplica, no daría ese color.
@@ -757,6 +787,12 @@ tr: El Cruzado del tercer piso: carga y luego golpea el suelo con una cruz de lu
 
 fr: Le Croisé est sorti de sa cuve : sa classe est débloquée.
 tr: El Cruzado ha salido de su tanque: su clase está desbloqueada.
+
+fr: Les chances de drop des cards, des items communs et des équipements sont multipliées ({}).
+tr: Las probabilidades de drop de cards, items comunes y equipamiento se multiplican ({}).
+
+fr: Les chances de drop des cards, des items communs et des équipements sont multipliées.
+tr: Las probabilidades de drop de cards, items comunes y equipamiento se multiplican.
 
 fr: Les couleurs d'origine sont décalées ensemble : la pièce garde ses reflets et ses ombres colorées. Un gris reste gris.
 tr: Los colores originales se desplazan juntos: la pieza conserva sus brillos y sus sombras de color. Un gris sigue gris.
@@ -974,6 +1010,12 @@ tr: Ocultar los objetos de misión al vender a un PNJ
 fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Los objetos de misión desaparecen de la lista de venta de un PNJ, y «Añadir todo al carrito» ya no los toma. La casilla de la tienda cambia el mismo ajuste.
 
+fr: Morts-vivants et démons envahissent le monde : anéantissez la source du mal !
+tr: No muertos y demonios invaden el mundo: ¡aniquilad la fuente del mal!
+
+fr: Morts-vivants et démons envahissent {} : anéantissez la source du mal !
+tr: No muertos y demonios invaden {}: ¡aniquilad la fuente del mal!
+
 fr: Ne plus afficher l'accueil tant qu'il ne change pas
 tr: No volver a mostrar la bienvenida mientras no cambie
 
@@ -1138,6 +1180,9 @@ tr: Un guardián cruzado, que carga con el escudo por delante.
 
 fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
 tr: Una pregunta precede la destrucción de una instancia. Desmarca para que el botón la destruya al hacer clic.
+
+fr: WoE
+tr: WoE
 
 fr: pour vos prochaines parties
 tr: para tus próximas partidas

@@ -84,6 +84,7 @@
 #include "world/npc_illustration_stage.h"
 #include "world/player_report.h"
 #include "world/rank_notices.h"
+#include "world/server_events_stage.h"
 #include "world/staff_roster.h"
 
 namespace moonclient {
@@ -425,6 +426,11 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
   if (const ro::net::FrameOutcome attended = pieces_.attendance->ApplyFrame(received, now_ms);
       outcome == ro::net::FrameOutcome::kUnhandled) {
     outcome = attended;
+  }
+  // LES ÉVÉNEMENTS EN COURS : l'état entier, à chaque changement.
+  if (const ro::net::FrameOutcome told = pieces_.server_events->ApplyFrame(received, now_ms);
+      outcome == ro::net::FrameOutcome::kUnhandled) {
+    outcome = told;
   }
   // ET CE QUE LE SERVEUR DIT DU NÔTRE. ⚠ CHAQUE ANNONCE DE L'ÉQUIPEMENT
   // PARLE, même quand la valeur ne change pas : c'est la réponse au clic.

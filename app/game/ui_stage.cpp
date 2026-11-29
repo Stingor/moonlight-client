@@ -758,7 +758,7 @@ UiStage::Answers UiStage::Draw(
   // filme, bandeau compris.
   ro::ui::DrawItemObtainToast(obtained, obtained_look, skin_, obtained_grip, &*answers.obtained);
   ro::ui::DrawShortcutWheel(windows.shortcut_wheel, shortcut_bars, shortcuts);
-  DrawMotdWindows(windows.motd);  // L'accueil, sur les fenêtres : `ui_stage_motd.cpp`.
+  DrawServerNotices(windows);  // L'accueil, les événements : `ui_stage_server_notices.cpp`.
   if (!windows.unlocked_hud.empty()) {
     const ro::ui::UnlockNoticeAnswer notice = ro::ui::DrawUnlockNotice(windows.unlocked_hud);
     answers.lock_hud = notice.lock_all;

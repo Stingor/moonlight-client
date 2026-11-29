@@ -194,6 +194,9 @@ constexpr std::size_t kMaxFrameSize = 0xFFFF;
                                                    ZcMoonlightAttendanceSub& value);
 [[maybe_unused]] void WriteZcMoonlightAttendanceSub(ByteWriter& writer,
                                                     const ZcMoonlightAttendanceSub& value);
+[[maybe_unused]] void ReadZcMoonlightEventsSub(ByteReader& reader, ZcMoonlightEventsSub& value);
+[[maybe_unused]] void WriteZcMoonlightEventsSub(ByteWriter& writer,
+                                                const ZcMoonlightEventsSub& value);
 [[maybe_unused]] void ReadMoonlightMarketItemId(ByteReader& reader, MoonlightMarketItemId& value);
 [[maybe_unused]] void WriteMoonlightMarketItemId(ByteWriter& writer,
                                                  const MoonlightMarketItemId& value);
@@ -1198,6 +1201,22 @@ void WriteZcMoonlightAttendanceSub(ByteWriter& writer, const ZcMoonlightAttendan
   writer.U8(static_cast<std::uint8_t>(value.flags));
   writer.U32(static_cast<std::uint32_t>(value.itemId));
   writer.U16(static_cast<std::uint16_t>(value.amount));
+}
+
+void ReadZcMoonlightEventsSub(ByteReader& reader, ZcMoonlightEventsSub& value) {
+  value.kind = static_cast<std::uint8_t>(reader.U8());
+  value.flags = static_cast<std::uint8_t>(reader.U8());
+  value.secondsLeft = static_cast<std::uint32_t>(reader.U32());
+  value.value = static_cast<std::uint16_t>(reader.U16());
+  value.detail = reader.FixedString(32);
+}
+
+void WriteZcMoonlightEventsSub(ByteWriter& writer, const ZcMoonlightEventsSub& value) {
+  writer.U8(static_cast<std::uint8_t>(value.kind));
+  writer.U8(static_cast<std::uint8_t>(value.flags));
+  writer.U32(static_cast<std::uint32_t>(value.secondsLeft));
+  writer.U16(static_cast<std::uint16_t>(value.value));
+  writer.FixedString(value.detail, 32);
 }
 
 void ReadMoonlightMarketItemId(ByteReader& reader, MoonlightMarketItemId& value) {
@@ -12435,6 +12454,44 @@ std::vector<std::uint8_t> Encode(const CzMoonlightAttendanceCollect& /*packet*/)
   out.reserve(CzMoonlightAttendanceCollect::kWireSize);
   ByteWriter writer(out);
   writer.U16(CzMoonlightAttendanceCollect::kOpcode);
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightEvents& packet) {
+  if (frame.size() < ZcMoonlightEvents::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightEvents::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  if (reader.remaining() % ZcMoonlightEventsSub::kWireSize != 0) {
+    reader.Invalidate();
+  } else {
+    packet.entries.resize(reader.remaining() / ZcMoonlightEventsSub::kWireSize);
+    for (ZcMoonlightEventsSub& element : packet.entries) {
+      ReadZcMoonlightEventsSub(reader, element);
+    }
+  }
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightEvents& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightEvents::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightEvents::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  for (const ZcMoonlightEventsSub& element : packet.entries) {
+    WriteZcMoonlightEventsSub(writer, element);
+  }
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
   return out;
 }
 

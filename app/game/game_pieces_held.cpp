@@ -122,6 +122,7 @@
 #include "world/rank_notices.h"
 #include "world/ranking_board.h"
 #include "world/reputation_board.h"
+#include "world/server_events_stage.h"
 #include "world/skill_refusal_report.h"
 #include "world/sleep_bubbles_view.h"
 #include "world/staff_roster.h"

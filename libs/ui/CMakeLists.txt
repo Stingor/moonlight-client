@@ -308,6 +308,7 @@ add_library(ro_ui STATIC
     src/staff_skill_id.cpp
     src/unlock_notice.cpp
     src/motd_window.cpp
+    src/server_event_badges.cpp
     src/quick_cast_look.cpp
     src/camera_hud.cpp
     src/zone_capture.cpp

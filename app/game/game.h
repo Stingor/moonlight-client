@@ -382,7 +382,7 @@ class Game : public Screen,
   void AdvanceQuests(std::uint32_t now_ms);           // le journal et le suivi : `game_quests.cpp`
   void AdvanceMemorialDungeon(std::uint32_t now_ms);  // l'instance : `game_memorial.cpp`
   void AdvanceAttendance(std::uint32_t now_ms);       // la présence : `game_attendance.cpp`
-  void AdvanceMotd(std::uint32_t now_ms);             // l'accueil : `game_motd.cpp`
+  void AdvanceServerNotices(std::uint32_t now_ms);    // `game_server_notices.cpp`
   // UN OBJET TIRÉ D'UN CONTENANT ET LÂCHÉ DANS UN AUTRE.
   //
   // 🔴 LES SIX SENS PASSENT PAR ICI, et c'est ce qui les garde d'accord : une fenêtre voit le

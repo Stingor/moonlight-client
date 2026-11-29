@@ -385,7 +385,7 @@ class UiStage {
   void RegisterMemorialEscapes(MemorialWindows& memorial);
   void DrawAttendanceWindows(AttendanceWindows& attendance);  // `ui_stage_attendance.cpp`
   void RegisterAttendanceEscapes(AttendanceWindows& attendance);
-  void DrawMotdWindows(MotdWindows& motd);                // `ui_stage_motd.cpp`
+  void DrawServerNotices(Windows& windows);               // `ui_stage_server_notices.cpp`
   void DrawRankingWindows(RankingBoardWindows& ranking);  // `ui_stage_ranking.cpp`
   void DrawFairPlayNotice(FairPlayBox& box);              // `ui_stage_fair_play.cpp`
   void RegisterRankingEscapes(RankingBoardWindows& ranking);

@@ -85,6 +85,7 @@
 #include "world/entity_inspector.h"
 #include "world/player_report.h"
 #include "world/ranking_board.h"
+#include "world/server_events_stage.h"
 
 namespace moonclient {
 
@@ -611,6 +612,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   // de lui-même s'il a du neuf à dire.
   pieces_.motd->See(client_root_, LoadMotdTable(*vfs_));
   pieces_.motd->StartSession(windows_.motd, MotdToday());
+  pieces_.server_events->StartSession();
   // LA RECHERCHE DE GROUPE : le serveur oublie l'annonce d'un personnage qui part.
   pieces_.party_booking->StartSession();
   pieces_.party_booking->SeePlaces(vfs_);

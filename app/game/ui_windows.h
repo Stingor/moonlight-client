@@ -99,6 +99,7 @@ struct MailWindows;
 struct MemorialWindows;
 struct AttendanceWindows;
 struct MotdWindows;
+struct ServerEventsWindows;
 struct MinigameWindows;
 struct MusicPlayerWindows;
 struct MvpTrackerWindows;
@@ -313,15 +314,16 @@ struct UiWindows {
   Held<MailWindows> mail;
   // LES SALONS : le formulaire, la salle, l'invite. Voir `ui_stage_chat_room.cpp`.
   Held<ChatRoomWindows> chat_room;
-  Held<WhisperWindows> whispers;           // Les conversations 1:1 : `ui_stage_whisper.cpp`.
-  Held<AchievementWindows> achievements;   // La fenêtre, la bannière : `ui_stage_achievements.cpp`.
-  Held<QuestWindows> quests;               // Le journal : `ui_stage_quests.cpp`.
-  Held<TrackerWindows> tracker;            // Le suivi commun aux succès, de même.
-  Held<MvpTrackerWindows> mvp_tracker;     // Le carnet MVP : `ui_stage_mvp_tracker.cpp`.
-  Held<MemorialWindows> memorial;          // L'instance : `game/memorial_stage.h`.
-  Held<AttendanceWindows> attendance;      // La présence : `game/attendance_stage.h`.
-  Held<MotdWindows> motd;                  // L'accueil : `motd/motd_stage.h`.
-  Held<BattlegroundWindows> battleground;  // Voir `ui_stage_battleground.cpp`.
+  Held<WhisperWindows> whispers;          // Les conversations 1:1 : `ui_stage_whisper.cpp`.
+  Held<AchievementWindows> achievements;  // La fenêtre, la bannière : `ui_stage_achievements.cpp`.
+  Held<QuestWindows> quests;              // Le journal : `ui_stage_quests.cpp`.
+  Held<TrackerWindows> tracker;           // Le suivi commun aux succès, de même.
+  Held<MvpTrackerWindows> mvp_tracker;    // Le carnet MVP : `ui_stage_mvp_tracker.cpp`.
+  Held<MemorialWindows> memorial;         // L'instance : `game/memorial_stage.h`.
+  Held<AttendanceWindows> attendance;     // La présence : `game/attendance_stage.h`.
+  Held<MotdWindows> motd;                 // L'accueil : `motd/motd_stage.h`.
+  Held<ServerEventsWindows> server_events;  // Les événements : `world/server_events_stage.h`.
+  Held<BattlegroundWindows> battleground;   // Voir `ui_stage_battleground.cpp`.
   Held<RankingBoardWindows> ranking_board;  // Voir `ui_stage_ranking.cpp`.
   Held<ReputationWindows> reputation;       // Voir `world/reputation_board.h`.
   Held<PartyBookingWindows> party_booking;  // Voir `ui_stage_party_booking.cpp`.
