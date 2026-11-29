@@ -238,6 +238,15 @@ struct CurrencyPool {
   return {};
 }
 
+// Les places qu'un contenant de `capacity` places garde libres quand `held` sont
+// occupées. Zéro pour un contenant plein, débordé ou absent.
+[[nodiscard]] std::uint64_t SlotsLeft(int capacity, std::size_t held) {
+  if (capacity <= 0 || held >= static_cast<std::size_t>(capacity)) {
+    return 0;
+  }
+  return static_cast<std::uint64_t>(static_cast<std::size_t>(capacity) - held);
+}
+
 // Ce que le panier demande au sac : une pile qui reste sous le plafond, et assez
 // de cases libres pour ce qui n'a pas encore sa place.
 [[nodiscard]] BarterCartCheck CheckBag(const Barter& barter, std::span<const BarterCartLine> cart,
@@ -268,10 +277,13 @@ struct CurrencyPool {
   if (capacity <= 0) {
     return {};
   }
-  const std::uint64_t free_slots =
-      held.size() >= static_cast<std::size_t>(capacity)
-          ? 0
-          : static_cast<std::uint64_t>(static_cast<std::size_t>(capacity) - held.size());
+  // ⚠ LE SAC DE QUÊTE COMPTE DANS LA PLACE LIBRE, et la somme est une borne
+  // HAUTE : ce client ne sait pas dans lequel des deux le serveur rangera un
+  // article qu'il ne porte pas encore. Ne compter que le sac ordinaire arrêterait
+  // ici l'achat d'un objet de quête par un sac plein, que le serveur accepte ;
+  // sous cette borne, c'est lui qui tranche.
+  const std::uint64_t free_slots = SlotsLeft(capacity, inventory.ordinary_size()) +
+                                   SlotsLeft(inventory.quest_capacity(), inventory.quest_size());
   if (slots_needed > free_slots) {
     return Refuse(BarterCartRefusal::kBagFull, last_new_line,
                   barter.FindItem(cart[last_new_line].shop_index)->item_id);

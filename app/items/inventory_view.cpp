@@ -40,6 +40,10 @@ constexpr int kInventoryBaseSize = 200;
 // pour lui.
 constexpr std::uint32_t kNoEquipLocation = 0;
 
+// L'OBJET QUE L'ONGLET DU SAC DE QUÊTE MONTRE : l'insigne du groupe Eden, celui
+// que les quêtes font porter et que les joueurs reconnaissent.
+constexpr std::uint32_t kQuestTabIconItemId = 6219;
+
 // LES DEUX TYPES QUI OFFRENT LE SERTISSAGE RAPIDE, tels que le fil les porte :
 // l'armure et l'arme, et elles seules. Le serveur refuse de toute façon une
 // carte sur tout autre type.
@@ -60,8 +64,13 @@ constexpr std::uint8_t kWireWeaponType = 5;
 
 }  // namespace
 
-bool ItemBelongsToTab(const InventoryItem& item, const ItemCellsAsk& ask) {
+bool ItemBelongsToTab(const InventoryItem& item, const ItemCellsAsk& ask, bool in_quest_bag) {
   const ro::ui::ItemTab tab = ask.tab;
+  // 🔴 LE SAC DE QUÊTE PASSE AVANT LES FAVORIS : un favori qu'il tient y reste,
+  // sans quoi son onglet ne montrerait plus ce que son compte annonce.
+  if (const std::optional<bool> decided = ask.QuestBagVerdict(in_quest_bag); decided.has_value()) {
+    return *decided;
+  }
   // 🔴 LE FAVORI SE DÉPLACE, IL NE SE DOUBLE PAS. Un objet marqué favori quitte
   // tous les autres onglets, « Tout » compris — c'est le dessin du client, et
   // c'est ce qui rend l'onglet utile : il ne répète pas ce qu'on voit ailleurs.
@@ -124,6 +133,9 @@ bool ItemBelongsToTab(const InventoryItem& item, const ItemCellsAsk& ask) {
       return family == ItemCategory::kCash;
     case ItemTab::kPetEgg:
       return family == ItemCategory::kPetEgg;
+    case ItemTab::kQuest:
+      // Tranché en tête : seul ce que le serveur tient dans le sac de quête.
+      return false;
   }
   return false;
 }
@@ -304,7 +316,8 @@ void BuildItemCells(const ro::sim::Inventory& holder, const ItemCellsAsk& ask,
     if (!ShownInBag(item.worn_at)) {
       continue;
     }
-    if (!ItemBelongsToTab(item, ask)) {
+    const bool in_quest_bag = ask.quest_tab && holder.InQuestBag(item.client_slot);
+    if (!ItemBelongsToTab(item, ask, in_quest_bag)) {
       continue;
     }
     std::string name;
@@ -341,6 +354,7 @@ void BuildItemCells(const ro::sim::Inventory& holder, const ItemCellsAsk& ask,
                     (ro::sim::ItemCategoryIsGear(family) || family == ItemCategory::kAmmo);
     cell.worn = item.equipped();
     cell.favorite = ask.FavoriteOf(item.item_id, item.favorite);
+    cell.in_quest_bag = in_quest_bag;
     // ⚠ IL VIENT DE LA TABLE DU CLIENT, pas du fil : le serveur n'envoie que
     // les cartes posées, et une pièce à deux emplacements vides est
     // indiscernable d'une pièce qui n'en a aucun.
@@ -398,14 +412,31 @@ void InventoryView::Refresh(bool open, const ro::sim::World& world, ItemTab tab,
   cart_available_ = world.cart().capacity() > 0;
   const ro::sim::PlayerStatus& status = world.player_status();
   const ro::sim::Inventory& bag = world.inventory();
+  // ⚠ DEUX COMPTES, UN PAR CONTENANT : ce que le serveur tient dans le sac de
+  // quête n'occupe aucune place du sac ordinaire.
   tally_ = ro::ui::InventoryTally{
       .weight = status.weight,
       .max_weight = status.max_weight,
       .overweight_percent = status.overweight_percent,
       .zeny = status.zeny,
-      .item_count = static_cast<int>(bag.size()),
+      .item_count = static_cast<int>(bag.ordinary_size()),
       .max_items = bag.capacity() > 0 ? bag.capacity() : kInventoryBaseSize,
+      .quest_count = static_cast<int>(bag.quest_size()),
+      .quest_max = bag.quest_capacity(),
   };
+  quest_bag_ = bag.quest_capacity() > 0;
+  // ⚠ L'ICÔNE NE SE DEMANDE QUE POUR UN ONGLET QUI EXISTE : chez un serveur sans
+  // sac de quête, rien ne la montrerait.
+  const bool icon_wanted = quest_bag_ && icons_ != nullptr;
+  quest_tab_icon_ =
+      icon_wanted ? SizedSkinImageOf(icons_->Get(kQuestTabIconItemId)) : ro::ui::SkinImage{};
+  quest_tab_icon_idle_ =
+      icon_wanted ? SizedSkinImageOf(icons_->GetGreyed(kQuestTabIconItemId)) : ro::ui::SkinImage{};
+  // ⚠ RELEVÉE SAC FERMÉ AUSSI : le gain arrive le plus souvent fenêtre fermée,
+  // et c'est en l'ouvrant que le joueur doit trouver la pastille déjà posée.
+  quest_news_lit_ =
+      quest_news_.Notice(bag.last_quest_obtained_seq(), open && tab == ItemTab::kQuest) &&
+      quest_bag_;
   if (!open) {
     cells_.clear();
     return;
@@ -419,6 +450,7 @@ void InventoryView::Refresh(bool open, const ro::sim::World& world, ItemTab tab,
                               .filter = filter,
                               .favorites_tab = true,
                               .sorted = sorted && tab == ItemTab::kFavorite,
+                              .quest_tab = quest_bag_,
                               .creators = creators_},
                  items_, words_, icons_, names_, cells_);
   // L'ACCESSOIRE DE PET : `BuildItemCells` sert aussi les contenants d'où l'on

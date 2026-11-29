@@ -207,11 +207,16 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
 
     // ⚠ SÉPARÉ DES AUTRES : ce n'est pas un geste sur le monde mais un rangement,
     // et le serveur le retient d'une session à l'autre.
-    ImGui::Separator();
-    if (ImGui::MenuItem(cell.favorite ? core::Tr("Retirer des favoris")
-                                      : core::Tr("Ajouter aux favoris"))) {
-      action.verb = ItemVerb::kToggleFavorite;
-      action.slot = cell.client_slot;
+    //
+    // ⚠ PAS POUR UN OBJET DU SAC DE QUÊTE : son onglet est celui de son
+    // contenant, et l'entrée ne le déplacerait nulle part.
+    if (!cell.in_quest_bag) {
+      ImGui::Separator();
+      if (ImGui::MenuItem(cell.favorite ? core::Tr("Retirer des favoris")
+                                        : core::Tr("Ajouter aux favoris"))) {
+        action.verb = ItemVerb::kToggleFavorite;
+        action.slot = cell.client_slot;
+      }
     }
     EndSkinPopup();
   }

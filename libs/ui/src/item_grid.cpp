@@ -16,6 +16,7 @@
 #include "ro/ui/skin_widgets.h"
 
 #include "item_drag.h"
+#include "notice_dot.h"
 #include "ui_text.h"
 
 namespace ro::ui {
@@ -44,6 +45,10 @@ constexpr ImU32 kFavoriteTabBodyColor = IM_COL32(0xD1, 0xDC, 0xE8, 255);
 
 // Ce qu'une icône posée sur un cadre d'onglet laisse de chaque bord.
 constexpr float kTabIconInsetPixels = 2.0F;
+
+// La pastille d'un onglet, aux trois quarts de celle d'une icône du menu : un
+// onglet est plus étroit qu'elle, et la pastille entière lui mangerait son image.
+constexpr float kTabNoticeDotScale = 0.75F;
 
 // LE CADRE VIERGE DES COFFRES, en texels de son image : un filet d'un texel, et
 // un corps TRANSPARENT là où les autres onglets ont le leur peint en blanc. Au
@@ -116,8 +121,12 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   const SkinImage& image = art.Get(active ? pieces.on : pieces.off);
   // ⚠ L'ART PEUT MANQUER même quand on le demande : une installation incomplète
   // n'a pas de tuile. On retombe alors sur le libellé, qui se lit toujours.
-  const bool egg_icon = tab == ItemTab::kPetEgg;
-  const bool tile = look.images && image.usable() && (!egg_icon || look.pet_egg_icon.usable());
+  //
+  // ⚠ ET UN CADRE VIERGE SANS SON ICÔNE NE DIT PAS CE QU'IL RANGE : il retombe
+  // sur le libellé lui aussi.
+  const BlankTabIcons icons = IconsOnBlankTab(tab, look);
+  const bool blank_frame = icons.lit != nullptr;
+  const bool tile = look.images && image.usable() && (!blank_frame || icons.lit->usable());
   const char* const label = ItemTabLabel(tab);
 
   float length = ImGui::GetFrameHeight();
@@ -138,16 +147,15 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   const bool hovered = ImGui::IsItemHovered();
   ImDrawList* const into = ImGui::GetWindowDrawList();
   if (tile) {
-    if (egg_icon) {
+    if (blank_frame) {
       DrawBlankTabBody(into, drawn.min, drawn.max, size.x / static_cast<float>(image.width), active,
                        look.lying,
                        PaintedTint(MultiplyTint(kTabBodyColor, art.look().item_tab_tint)));
     }
     into->AddImage(image.id, drawn.min, drawn.max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
                    PaintedTint(art.look().item_tab_tint));
-    if (egg_icon) {
-      const SkinImage& icon =
-          active || !look.pet_egg_icon_idle.usable() ? look.pet_egg_icon : look.pet_egg_icon_idle;
+    if (blank_frame) {
+      const SkinImage& icon = active || !icons.idle->usable() ? *icons.lit : *icons.idle;
       const ImVec2 middle((drawn.min.x + drawn.max.x) * 0.5F, (drawn.min.y + drawn.max.y) * 0.5F);
       const float half = std::min(size.x, size.y) * 0.5F - kTabIconInsetPixels;
       into->AddImage(icon.id, ImVec2(middle.x - half, middle.y - half),
@@ -165,6 +173,11 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   // Le survol éclaircit, comme la case d'un objet — jamais le bleu du thème.
   if (hovered && !active) {
     into->AddRectFilled(drawn.min, drawn.max, kItemHoverVeil);
+  }
+  // LA PASTILLE DU SAC DE QUÊTE, par-dessus tout le reste. ⚠ PAS SUR L'ONGLET
+  // OUVERT : le joueur regarde déjà ce qu'elle annonce.
+  if (tab == ItemTab::kQuest && look.quest_news && !active) {
+    PaintNoticeDot(into, ImVec2(drawn.max.x, drawn.min.y), kTabNoticeDotScale);
   }
   // ⚠ L'INFOBULLE NE DIT QUE CE QUE LA TUILE TAIT : en mode texte, le nom est
   // déjà écrit sur l'onglet, et la répéter au survol serait du bruit.

@@ -246,3 +246,69 @@ TEST_CASE("Règles du serveur : le poids des pièces jointes d'un courrier", "[n
   REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.session().mail_attachment_weight_max == 0);
 }
+
+TEST_CASE("Règles du serveur : le sac de quête se pose par sa paire, dans le sac du monde",
+          "[net][rules]") {
+  // Le serveur Moonlight : la place 202 ouvre quatre cents places de quête.
+  constexpr std::int32_t kFirstQuestSlot = 202;
+  constexpr std::int32_t kQuestSlots = 400;
+  constexpr std::uint16_t kLastOrdinarySlot = 201;
+  ro::sim::World world;
+  // Sans annonce : pas de sac de quête.
+  CHECK(world.inventory().quest_capacity() == 0);
+  CHECK_FALSE(world.inventory().InQuestBag(static_cast<std::uint16_t>(kFirstQuestSlot)));
+
+  // ⚠ L'ORDRE DES DEUX CLÉS N'EST PAS FIXÉ : le nombre de places d'abord.
+  ZcMoonlightServerRules told;
+  told.rules = {Rule(ServerRuleKey::kQuestBagSlots, kQuestSlots),
+                Rule(ServerRuleKey::kViewCells, kMoonlightViewCells),
+                Rule(ServerRuleKey::kQuestBagFirstSlot, kFirstQuestSlot)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().quest_capacity() == kQuestSlots);
+  CHECK(world.inventory().InQuestBag(static_cast<std::uint16_t>(kFirstQuestSlot)));
+  CHECK_FALSE(world.inventory().InQuestBag(kLastOrdinarySlot));
+  CHECK(world.session().view_cells == kMoonlightViewCells);
+}
+
+TEST_CASE("Règles du serveur : une paire incomplète ou insensée laisse le sac de quête",
+          "[net][rules]") {
+  constexpr std::int32_t kFirstQuestSlot = 202;
+  constexpr std::int32_t kQuestSlots = 400;
+  // Un numéro de case tient sur seize bits : au-delà, ce n'en est pas un.
+  constexpr std::int32_t kBeyondAnySlot = 70'000;
+  ro::sim::World world;
+  ZcMoonlightServerRules told;
+  told.rules = {Rule(ServerRuleKey::kQuestBagFirstSlot, kFirstQuestSlot),
+                Rule(ServerRuleKey::kQuestBagSlots, kQuestSlots)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  REQUIRE(world.inventory().quest_capacity() == kQuestSlots);
+
+  const auto kept = [&world, &told](ZcMoonlightServerRulesEntry one,
+                                    ZcMoonlightServerRulesEntry two) {
+    told.rules = {one, two};
+    REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+    return world.inventory().quest_capacity() == kQuestSlots &&
+           world.inventory().InQuestBag(static_cast<std::uint16_t>(kFirstQuestSlot));
+  };
+  // Une clé seule : l'autre moitié manque.
+  told.rules = {Rule(ServerRuleKey::kQuestBagSlots, 1)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().quest_capacity() == kQuestSlots);
+  // Un nombre de places négatif, une première place nulle, négative ou hors
+  // d'un numéro de case.
+  CHECK(kept(Rule(ServerRuleKey::kQuestBagFirstSlot, kFirstQuestSlot),
+             Rule(ServerRuleKey::kQuestBagSlots, -1)));
+  CHECK(kept(Rule(ServerRuleKey::kQuestBagFirstSlot, 0),
+             Rule(ServerRuleKey::kQuestBagSlots, kQuestSlots)));
+  CHECK(kept(Rule(ServerRuleKey::kQuestBagFirstSlot, -1),
+             Rule(ServerRuleKey::kQuestBagSlots, kQuestSlots)));
+  CHECK(kept(Rule(ServerRuleKey::kQuestBagFirstSlot, kBeyondAnySlot),
+             Rule(ServerRuleKey::kQuestBagSlots, kQuestSlots)));
+
+  // ⚠ ZÉRO PLACE SE GARDE : le serveur dit qu'il n'a plus de sac de quête.
+  told.rules = {Rule(ServerRuleKey::kQuestBagFirstSlot, kFirstQuestSlot),
+                Rule(ServerRuleKey::kQuestBagSlots, 0)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.inventory().quest_capacity() == 0);
+  CHECK_FALSE(world.inventory().InQuestBag(static_cast<std::uint16_t>(kFirstQuestSlot)));
+}

@@ -205,7 +205,9 @@ std::optional<int> StaffFreeBagSlots(const ro::sim::Inventory& bag) {
   if (bag.capacity() <= 0) {
     return std::nullopt;
   }
-  return std::max(bag.capacity() - static_cast<int>(bag.size()), 0);
+  // ⚠ LES PLACES DU SAC ORDINAIRE : sa capacité ne compte pas le sac de quête,
+  // donc ce qui s'y range ne lui prend rien.
+  return std::max(bag.capacity() - static_cast<int>(bag.ordinary_size()), 0);
 }
 
 void SendStaffItemReset(ro::ui::SessionRights rights, ro::net::Connection& link,

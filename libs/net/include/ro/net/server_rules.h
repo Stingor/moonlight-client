@@ -81,6 +81,14 @@ enum class ServerRuleKey : std::uint16_t {
   // LE POIDS QUE LES PIÈCES JOINTES D'UN COURRIER PORTENT AU PLUS
   // (`mail_attachment_weight`). Zéro : aucune limite. Négatif : ignoré.
   kMailAttachmentWeightMax = 32,
+  // LE SAC DE QUÊTE : sa première place, numérotée comme dans les trames
+  // d'objets, et ce qu'il contient au plus. Rangé dans le sac du monde
+  // (`sim::Inventory::SetQuestBag`), pas dans les réglages de session.
+  // ⚠ ELLES NE VALENT QU'ENSEMBLE, DANS LA MÊME TRAME. Zéro place : le serveur
+  // n'a pas de sac de quête. Une première place hors d'un numéro de case, ou un
+  // nombre de places négatif, fait ignorer la paire.
+  kQuestBagFirstSlot = 33,
+  kQuestBagSlots = 34,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

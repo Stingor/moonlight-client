@@ -14,6 +14,7 @@
 #include "ro/ui/window_bounds.h"
 
 #include "achievement_paint.h"
+#include "notice_dot.h"
 #include "ui_scale.h"
 
 namespace ro::ui {
@@ -81,13 +82,6 @@ constexpr ImU32 kFallbackText = IM_COL32(235, 240, 255, 255);
 constexpr float kFallbackRounding = 4.0F;
 // Le survol, sur le carré de secours seulement : un bitmap du jeu n'en a pas.
 constexpr ImU32 kFallbackHover = IM_COL32(255, 255, 255, 40);
-
-// LA PASTILLE D'UN ÉTAT EN COURS, dans le coin haut-droit de l'icône : un rond
-// rouge cerné de blanc, comme une notification. En pixels d'interface.
-constexpr float kDotRadiusPixels = 4.0F;
-constexpr float kDotRingPixels = 1.0F;
-constexpr ImU32 kDotFill = IM_COL32(220, 50, 40, 255);
-constexpr ImU32 kDotRing = IM_COL32(255, 255, 255, 255);
 
 // Un octet de SUITE en UTF-8 s'écrit `10xxxxxx`.
 constexpr unsigned kUtf8LeadMask = 0xC0U;
@@ -169,14 +163,9 @@ void DrawTooltip(const MenuIconView& icon, const SkinArt& art) {
              : ImVec2(kMenuIconFallbackSide * scale, kMenuIconFallbackSide * scale);
 }
 
-// LA PASTILLE, posée DANS le coin haut-droit de la case : elle ne déborde pas
-// sur la voisine, et le cadre de l'icône ne la rogne pas.
+// LA PASTILLE D'UN ÉTAT EN COURS, posée dans le coin haut-droit de la case.
 void PaintDot(ImDrawList* into, ImVec2 cell, float width, float scale) {
-  const float radius = kDotRadiusPixels * scale;
-  const float ring = kDotRingPixels * scale;
-  const ImVec2 center(cell.x + width - radius - ring, cell.y + radius + ring);
-  into->AddCircleFilled(center, radius + ring, kDotRing);
-  into->AddCircleFilled(center, radius, kDotFill);
+  PaintNoticeDot(into, ImVec2(cell.x + width, cell.y), scale);
 }
 
 // Peint une icône dans son cadre. `held` : le doigt appuie dessus.

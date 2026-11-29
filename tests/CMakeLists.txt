@@ -304,6 +304,7 @@ add_executable(ro_tests
     sim/mailbox_test.cpp
     sim/equip_location_test.cpp
     sim/inventory_category_test.cpp
+    sim/inventory_quest_bag_test.cpp
     sim/movement_test.cpp
     sim/walk_continuity_test.cpp
     sim/mvp_tracker_test.cpp
@@ -1362,6 +1363,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/item_layout_test.cpp
         app/item_subcategory_test.cpp
         app/storage_costume_tab_test.cpp
+        app/quest_bag_tab_test.cpp
         app/move_rooms_test.cpp
         app/item_move_refusal_test.cpp
         app/shortcut_file_test.cpp

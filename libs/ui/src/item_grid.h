@@ -233,7 +233,26 @@ struct TabStripLook {
   // la couleur plutôt que de retomber sur son libellé.
   SkinImage pet_egg_icon;
   SkinImage pet_egg_icon_idle;
+  // L'ICÔNE POSÉE SUR L'ONGLET DU SAC DE QUÊTE, sur le même cadre vierge et aux
+  // mêmes conditions : sans elle, l'onglet retombe sur son libellé.
+  SkinImage quest_icon;
+  SkinImage quest_icon_idle;
+  // UN GAIN EST ENTRÉ DANS LE SAC DE QUÊTE SANS QUE LE JOUEUR L'AIT REGARDÉ : son
+  // onglet porte une pastille tant qu'il n'est pas ouvert. C'est ce qui dit où
+  // est passé un objet que « Tout » ne montre pas.
+  bool quest_news = false;
 };
+
+// LES DEUX ICÔNES QU'UN ONGLET SANS TUILE POSE SUR LE CADRE VIERGE — en couleurs
+// pour l'onglet ouvert, en gris au repos. Nulles pour un onglet que
+// l'installation dessine.
+//
+// ⚠ CE SONT DES VUES DANS `look` : elles ne lui survivent pas.
+struct BlankTabIcons {
+  const SkinImage* lit = nullptr;
+  const SkinImage* idle = nullptr;
+};
+[[nodiscard]] BlankTabIcons IconsOnBlankTab(ItemTab tab, const TabStripLook& look);
 
 // L'ÉPAISSEUR DE LA BANDE : sa largeur si elle est debout, sa hauteur si elle
 // est couchée. C'est l'axe IMPOSÉ — l'autre se déduit, onglet par onglet, du

@@ -5,9 +5,11 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 
 #include "ro/proto/map_packets.h"
+#include "ro/sim/inventory.h"
 #include "ro/sim/session_settings.h"
 #include "ro/sim/world.h"
 
@@ -34,6 +36,25 @@ struct SplitZenyMaxes {
   Int64Halves bank;
   Int64Halves pocket;
 };
+
+// LE SAC DE QUÊTE, tel que la trame l'a dit : deux clés qui ne valent qu'ensemble.
+struct QuestBagRule {
+  std::optional<std::int32_t> first_slot;
+  std::optional<std::int32_t> slots;
+};
+
+// Le sac de quête que la paire annonce, posé si elle est COMPLÈTE et sensée ;
+// sinon le sac garde ce qu'il avait.
+void KeepQuestBag(sim::Inventory& bag, const QuestBagRule& rule) {
+  if (!rule.first_slot.has_value() || !rule.slots.has_value()) {
+    return;
+  }
+  if (*rule.slots < 0 || *rule.first_slot <= 0 ||
+      *rule.first_slot > std::numeric_limits<std::uint16_t>::max()) {
+    return;
+  }
+  bag.SetQuestBag(static_cast<std::uint16_t>(*rule.first_slot), *rule.slots);
+}
 
 // Le plafond qu'une paire de moitiés compose, posé s'il est COMPLET et
 // strictement positif ; sinon le champ garde ce qu'il avait.
@@ -64,7 +85,7 @@ void KeepPositive(int& field, std::int32_t value) {
   }
 }
 
-void Keep(sim::SessionSettings& session, SplitZenyMaxes& split,
+void Keep(sim::SessionSettings& session, SplitZenyMaxes& split, QuestBagRule& quest_bag,
           const proto::ZcMoonlightServerRulesEntry& rule) {
   switch (static_cast<ServerRuleKey>(rule.key)) {
     case ServerRuleKey::kViewCells:
@@ -191,6 +212,12 @@ void Keep(sim::SessionSettings& session, SplitZenyMaxes& split,
         session.mail_attachment_weight_max = rule.value;
       }
       return;
+    case ServerRuleKey::kQuestBagFirstSlot:
+      quest_bag.first_slot = rule.value;
+      return;
+    case ServerRuleKey::kQuestBagSlots:
+      quest_bag.slots = rule.value;
+      return;
   }
   // Une clé que ce client ne connaît pas : le serveur en a ajouté une.
 }
@@ -206,11 +233,13 @@ FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world) {
   }
   return Decoded<proto::ZcMoonlightServerRules>(frame, [&world](const auto& packet) {
     SplitZenyMaxes split;
+    QuestBagRule quest_bag;
     for (const proto::ZcMoonlightServerRulesEntry& rule : packet.rules) {
-      Keep(world.session(), split, rule);
+      Keep(world.session(), split, quest_bag, rule);
     }
     KeepComposed(world.session().bank_zeny_max, split.bank);
     KeepComposed(world.session().zeny_max, split.pocket);
+    KeepQuestBag(world.inventory(), quest_bag);
     return FrameOutcome::kApplied;
   });
 }

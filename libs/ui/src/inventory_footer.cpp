@@ -234,8 +234,15 @@ void DrawFooter(const SkinArt& art, ItemTab tab, InventoryTally tally, ImVec2 to
   }
 
   // Ligne 2 — combien d'objets, sur combien de places.
+  //
+  // ⚠ CELLES DU CONTENANT QUE L'ONGLET MONTRE : le sac de quête a les siennes,
+  // et les écrire sous les autres onglets ferait prendre un sac plein pour un
+  // sac où il reste de la place.
+  const bool quest_bag = tab == ItemTab::kQuest;
   std::array<char, 32> count = {};
-  std::snprintf(count.data(), count.size(), "%d/%d", tally.item_count, tally.max_items);
+  std::snprintf(count.data(), count.size(), "%d/%d",
+                quest_bag ? tally.quest_count : tally.item_count,
+                quest_bag ? tally.quest_max : tally.max_items);
   x = top_left.x + kFooterInsetPixels;
   x += DrawFooterIcon(into, art.Get(SkinPiece::kCountIcon), x, second_y) + kFooterIconGapPixels;
   into->AddText(ImVec2(x, second_y - line_height * 0.5F), ordinary, count.data());

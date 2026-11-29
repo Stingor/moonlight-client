@@ -299,6 +299,9 @@ void Inventory::RecordObtained(const InventoryItem& picked, std::uint32_t at_ms)
   ++pickup_arrivals_;
   obtained_.push_back(ObtainedItem{
       .seq = rank, .arrival = pickup_arrivals_, .obtained_ms = at_ms, .picked = picked});
+  if (InQuestBag(picked.client_slot)) {
+    quest_obtained_seq_ = rank;
+  }
 }
 
 std::span<const ObtainedItem> Inventory::obtained() const noexcept { return obtained_; }
@@ -392,6 +395,29 @@ void Inventory::SetCapacity(int slots) {
   ++revision_;
 }
 
+void Inventory::SetQuestBag(std::uint16_t first_slot, int slots) {
+  // ⚠ UN NOMBRE NÉGATIF N'EST PAS UN SAC : il vaut « aucun », comme zéro.
+  const int kept = std::max(slots, 0);
+  if (first_slot == quest_first_slot_ && kept == quest_capacity_) {
+    return;
+  }
+  quest_first_slot_ = first_slot;
+  quest_capacity_ = kept;
+  ++revision_;
+}
+
+std::size_t Inventory::ordinary_size() const noexcept {
+  if (quest_capacity_ <= 0) {
+    return items_.size();
+  }
+  // Les objets sont rangés par numéro de case : ceux d'avant la frontière sont
+  // tous en tête.
+  const auto frontier = std::lower_bound(
+      items_.begin(), items_.end(), quest_first_slot_,
+      [](const InventoryItem& item, std::uint16_t slot) { return item.client_slot < slot; });
+  return static_cast<std::size_t>(frontier - items_.begin());
+}
+
 void Inventory::SetLoad(std::int64_t weight, std::int64_t max_weight) {
   if (weight == weight_ && max_weight == max_weight_) {
     return;
@@ -422,6 +448,8 @@ void Inventory::Forget() {
   // va avec lui, à la différence d'un coffre qu'on referme et qui existe encore.
   Clear();
   capacity_ = 0;
+  quest_first_slot_ = 0;
+  quest_capacity_ = 0;
   weight_ = 0;
   max_weight_ = 0;
 }

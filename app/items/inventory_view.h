@@ -50,6 +50,33 @@ struct InventoryPetDesk {
   std::function<bool(ro::sim::World&)> refuses;
 };
 
+// LE TÉMOIN DE LA PASTILLE DE L'ONGLET « QUÊTE » : ce que le joueur a déjà vu
+// des gains du sac de quête.
+//
+// 🔴 REGARDER L'ONGLET, C'EST AVOIR VU. La pastille s'allume au premier gain que
+// le serveur range dans le sac de quête et s'éteint dès que son onglet est
+// montré — pas à l'ouverture du sac sur un autre onglet, où l'item reste
+// introuvable.
+struct QuestTabNews {
+  // Le rang du dernier gain de quête que le joueur a vu.
+  std::uint64_t seen_seq = 0;
+
+  // Y A-T-IL UN GAIN QU'IL N'A PAS VU ? `last_gain_seq` est le rang du dernier
+  // gain rangé dans le sac de quête (`sim::Inventory::last_quest_obtained_seq`),
+  // `looking` dit que l'onglet est montré à cette image.
+  [[nodiscard]] bool Notice(std::uint64_t last_gain_seq, bool looking) noexcept {
+    // ⚠ LE RANG A RECULÉ : c'est une autre session, et le témoin d'avant ne
+    // désigne plus rien. Le garder tairait tout ce qui suivra.
+    if (last_gain_seq < seen_seq) {
+      seen_seq = 0;
+    }
+    if (looking) {
+      seen_seq = last_gain_seq;
+    }
+    return last_gain_seq > seen_seq;
+  }
+};
+
 // LE SAC, VU DE LA PARTIE.
 //
 // ⚠ IL CROISE QUATRE SOURCES QUE RIEN NE RELIE : le sac du serveur — des
@@ -118,6 +145,17 @@ class InventoryView {
   // que la fenêtre sache si elle peut proposer d'y ranger.
   [[nodiscard]] bool cart_available() const noexcept { return cart_available_; }
 
+  // LE SERVEUR A-T-IL UN SAC DE QUÊTE ? Relevé au rafraîchissement, avec les
+  // deux icônes que son onglet pose sur le cadre vierge — vides sans lui.
+  [[nodiscard]] bool quest_bag() const noexcept { return quest_bag_; }
+  [[nodiscard]] ro::ui::SkinImage quest_tab_icon() const noexcept { return quest_tab_icon_; }
+  [[nodiscard]] ro::ui::SkinImage quest_tab_icon_idle() const noexcept {
+    return quest_tab_icon_idle_;
+  }
+  // UN ITEM EST ENTRÉ DANS LE SAC DE QUÊTE depuis que le joueur a regardé son
+  // onglet : celui-ci porte une pastille.
+  [[nodiscard]] bool quest_news() const noexcept { return quest_news_lit_; }
+
   [[nodiscard]] std::span<const ro::ui::InventoryCellView> cells() const noexcept { return cells_; }
   [[nodiscard]] ro::ui::InventoryTally tally() const noexcept { return tally_; }
 
@@ -141,6 +179,11 @@ class InventoryView {
   // emet, c'est donc elle qui doit le connaitre.
   bool drop_locked_ = false;
   bool cart_available_ = false;
+  bool quest_bag_ = false;
+  ro::ui::SkinImage quest_tab_icon_;
+  ro::ui::SkinImage quest_tab_icon_idle_;
+  QuestTabNews quest_news_;
+  bool quest_news_lit_ = false;
   std::function<bool()> deal_holds_items_;
   InventoryMailDesk mail_;
   InventoryPetDesk pet_;
@@ -186,6 +229,13 @@ struct ItemCellsAsk {
   // ⚠ NE VAUT QUE POUR LE SAC, et seulement sur ses favoris : c'est le bouton de
   // tri de son pied.
   bool sorted = false;
+  // LE CONTENANT A-T-IL UN ONGLET POUR SON SAC DE QUÊTE ? Le sac oui, chez un
+  // serveur qui en a un ; la charrette et le coffre jamais.
+  //
+  // 🔴 CE QUI S'Y RANGE QUITTE TOUS LES AUTRES ONGLETS, « Tout » compris, et rien
+  // d'autre n'y entre : l'onglet montre un contenant, que le serveur remplit
+  // seul. Les favoris n'y changent rien — un objet du sac de quête y reste.
+  bool quest_tab = false;
   // LES FAVORIS DU COFFRE, quand c'est le coffre.
   //
   // 🔴 ILS SONT À NOUS : le serveur ne connaît aucun favori dans un coffre — sa
@@ -213,6 +263,23 @@ struct ItemCellsAsk {
   [[nodiscard]] bool FavoriteOf(std::uint32_t item_id, bool told_by_server) const {
     return client_favorites == nullptr ? told_by_server : client_favorites->Has(item_id);
   }
+
+  // CE QUE LE SAC DE QUÊTE DÉCIDE D'UN OBJET, avant toute autre règle d'onglet.
+  // Vide : il ne décide rien, et la famille de l'objet tranche.
+  //
+  // 🔴 L'ONGLET MONTRE LE SAC DE QUÊTE TOUT ENTIER, ET LUI SEUL. Ce que le
+  // serveur y tient ne paraît sous aucun autre onglet, et rien d'autre n'y
+  // entre. ⚠ SANS CET ONGLET (`quest_tab` faux), la place de l'objet ne dit
+  // rien : il se range par sa famille, comme les autres.
+  [[nodiscard]] std::optional<bool> QuestBagVerdict(bool in_quest_bag) const {
+    if (quest_tab && in_quest_bag) {
+      return tab == ro::ui::ItemTab::kQuest;
+    }
+    if (tab == ro::ui::ItemTab::kQuest) {
+      return false;
+    }
+    return std::nullopt;
+  }
   // Les noms des forgerons : un item forgé se cherche aussi par eux.
   CreatorNames creators;
   // LES FORGERONS QUE `creators` N'A PAS SU NOMMER, quand l'appelant garde ses
@@ -229,7 +296,12 @@ struct ItemCellsAsk {
 // ⚠ `favorites_tab` DIT SI LE CONTENANT EN A UN. Le sac oui, la charrette non —
 // et sans ce drapeau un objet de charrette marqué favori par le serveur
 // disparaîtrait de TOUS ses onglets, vers un onglet qui n'existe pas.
-[[nodiscard]] bool ItemBelongsToTab(const ro::sim::InventoryItem& item, const ItemCellsAsk& ask);
+//
+// 🔴 `in_quest_bag` PASSE AVANT TOUT, favoris compris : l'objet que le serveur
+// tient dans le sac de quête ne paraît que sous cet onglet-là, quand le
+// contenant en a un (`quest_tab`). C'est sa PLACE qui le dit, pas sa famille.
+[[nodiscard]] bool ItemBelongsToTab(const ro::sim::InventoryItem& item, const ItemCellsAsk& ask,
+                                    bool in_quest_bag = false);
 
 // LES CASES D'UN CONTENANT, croisées avec l'installation.
 //

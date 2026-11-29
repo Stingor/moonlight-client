@@ -207,10 +207,11 @@ SubCategoryKind SubCategoryKindOf(ro::ui::ItemTab tab) {
       // et des emplacements sans qu'aucun ne dise de quoi il parle.
       return SubCategoryKind::kNone;
     case ro::ui::ItemTab::kEquipment:
-      // ⚠ LE COFFRE NE LE MONTRE PAS : ses onze onglets séparent les armes des
-      // armures, et cet onglet-ci n'appartient qu'aux deux fenêtres à grille, qui
-      // n'ont pas de sous-type. Le cas reste écrit pour que l'ajout d'un onglet
-      // au coffre ne passe pas en silence.
+    case ro::ui::ItemTab::kQuest:
+      // ⚠ LE COFFRE NE LES MONTRE PAS : ses onze onglets séparent les armes des
+      // armures, et le sac de quête n'est qu'au sac. Ces onglets-ci n'appartiennent
+      // qu'aux fenêtres à grille, qui n'ont pas de sous-type. Les cas restent
+      // écrits pour que l'ajout d'un onglet au coffre ne passe pas en silence.
       return SubCategoryKind::kNone;
   }
   return SubCategoryKind::kNone;

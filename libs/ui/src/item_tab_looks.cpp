@@ -6,6 +6,8 @@
 #include "ro/render/skin_pieces.h"
 #include "ro/ui/inventory_window.h"
 
+#include "item_grid.h"
+
 namespace ro::ui {
 namespace {
 
@@ -35,6 +37,8 @@ const std::array<TabLook, kItemTabCount>& TabLooks() {
       TabLook{SkinPiece::kTabCashOn, SkinPiece::kTabCashOff},
       // Le cadre vierge des coffres : l'icône d'œuf se pose dessus.
       TabLook{SkinPiece::kTabStorageOn, SkinPiece::kTabStorageOff},
+      // Le même cadre vierge pour le sac de quête, sous son icône.
+      TabLook{SkinPiece::kTabStorageOn, SkinPiece::kTabStorageOff},
   };
   return looks;
 }
@@ -56,6 +60,7 @@ const std::array<TabLook, kItemTabCount>& LyingTabLooks() {
       TabLook{SkinPiece::kTabHEquipmentOn, SkinPiece::kTabHEquipmentOff},
       TabLook{SkinPiece::kTabHCashOn, SkinPiece::kTabHCashOff},
       TabLook{SkinPiece::kTabHStorageOn, SkinPiece::kTabHStorageOff},
+      TabLook{SkinPiece::kTabHStorageOn, SkinPiece::kTabHStorageOff},
   };
   return looks;
 }
@@ -70,6 +75,16 @@ render::SkinPiece ItemTabPiece(ItemTab tab, bool active) {
 render::SkinPiece ItemTabPieceLying(ItemTab tab, bool active) {
   const TabLook& look = LyingTabLooks()[static_cast<std::size_t>(tab)];
   return active ? look.on : look.off;
+}
+
+BlankTabIcons IconsOnBlankTab(ItemTab tab, const TabStripLook& look) {
+  if (tab == ItemTab::kPetEgg) {
+    return {.lit = &look.pet_egg_icon, .idle = &look.pet_egg_icon_idle};
+  }
+  if (tab == ItemTab::kQuest) {
+    return {.lit = &look.quest_icon, .idle = &look.quest_icon_idle};
+  }
+  return {};
 }
 
 }  // namespace ro::ui

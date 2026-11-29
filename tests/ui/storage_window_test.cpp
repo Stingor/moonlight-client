@@ -153,10 +153,13 @@ TEST_CASE("Coffre : chaque onglet couche a SON image, sauf UNE paire", "[ui][cof
   // tuile d'APPARAT, et le client la donne aussi a l'onglet « Equip » du sac. Les
   // deux onglets existent, mais aucune fenetre ne les montre ENSEMBLE — le sac
   // n'a pas « Costumes », le coffre n'a pas « Equip ».
+  //
+  // ⚠ LE SAC DE QUÊTE N'EST PAS UN ONGLET DU COFFRE : il reprend le cadre vierge
+  // des œufs, sous une autre icône, dans la seule fenêtre du sac.
   std::vector<SkinPiece> seen;
   for (std::size_t rank = 0; rank < kItemTabCount; ++rank) {
     const auto tab = static_cast<ItemTab>(rank);
-    if (tab == ItemTab::kCostume) {
+    if (tab == ItemTab::kCostume || tab == ItemTab::kQuest) {
       continue;
     }
     seen.push_back(ItemTabPieceLying(tab, true));

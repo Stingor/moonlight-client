@@ -553,6 +553,39 @@ class Inventory {
   void SetCapacity(int slots);
   [[nodiscard]] int capacity() const noexcept { return capacity_; }
 
+  // ── LE SAC DE QUÊTE ───────────────────────────────────────────────────────
+  //
+  // LES PLACES QUE LE SERVEUR RÉSERVE AUX OBJETS DE QUÊTE, à la suite du sac
+  // ordinaire : de `first_slot` jusqu'au bout, `slots` au plus. Elles ne se
+  // comptent pas dans `capacity()`, qui reste celle du sac ordinaire.
+  //
+  // 🔴 C'EST LA PLACE D'UN OBJET QUI DIT OÙ IL EST, et c'est le serveur qui la
+  // choisit. Ce client ne sait pas ce qu'est un objet de quête : il lit un
+  // numéro de case, que toute trame d'objet porte déjà.
+  //
+  // ⚠ ZÉRO PLACE VEUT DIRE « PAS DE SAC DE QUÊTE » — un serveur qui n'en a pas,
+  // ou qui n'a encore rien dit. Tout le contenant est alors ordinaire.
+  void SetQuestBag(std::uint16_t first_slot, int slots);
+  [[nodiscard]] int quest_capacity() const noexcept { return quest_capacity_; }
+  [[nodiscard]] bool InQuestBag(std::uint16_t client_slot) const noexcept {
+    return quest_capacity_ > 0 && client_slot >= quest_first_slot_;
+  }
+
+  // COMBIEN DE PLACES SONT OCCUPÉES de chaque côté de la frontière. Leur somme
+  // est `size()` ; sans sac de quête, tout est ordinaire.
+  [[nodiscard]] std::size_t ordinary_size() const noexcept;
+  [[nodiscard]] std::size_t quest_size() const noexcept { return size() - ordinary_size(); }
+
+  // LE RANG DU DERNIER GAIN RANGÉ DANS LE SAC DE QUÊTE, dans la numérotation de
+  // `last_obtained_seq`. Zéro tant qu'aucun n'y est entré.
+  //
+  // ⚠ RETENU À PART, et non relu dans l'anneau des gains : celui-ci écrête, et
+  // un gain de quête poussé dehors par une rafale ne laisserait plus de trace.
+  // Comme les journaux, ni un relistage ni `Forget()` ne le remettent à zéro.
+  [[nodiscard]] std::uint64_t last_quest_obtained_seq() const noexcept {
+    return quest_obtained_seq_;
+  }
+
   // LA CHARGE, en dixièmes d'unité comme le serveur la compte.
   //
   // ⚠ SEULE LA CHARRETTE SE PÈSE. Ce que porte le PERSONNAGE est un fait de sa
@@ -581,8 +614,13 @@ class Inventory {
   std::uint64_t refused_seen_ = 0;
   std::uint64_t dropped_seen_ = 0;
   std::uint64_t removed_seen_ = 0;
+  // Le rang du dernier gain que le serveur a rangé dans le sac de quête.
+  std::uint64_t quest_obtained_seq_ = 0;
   std::uint32_t revision_ = 0;
   int capacity_ = 0;
+  // Le sac de quête : sa première place et ce qu'il contient au plus.
+  std::uint16_t quest_first_slot_ = 0;
+  int quest_capacity_ = 0;
   std::int64_t weight_ = 0;
   std::int64_t max_weight_ = 0;
   bool filling_ = false;

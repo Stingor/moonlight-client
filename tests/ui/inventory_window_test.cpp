@@ -94,6 +94,17 @@ struct BagProbe {
   }
 };
 
+// LE NOMBRE DE SOMMETS PEINTS À LA DERNIÈRE IMAGE, toutes fenêtres confondues,
+// sans GPU. ⚠ LA BANDE D'ONGLETS EST UN ENFANT du sac : ses sommets ne sont pas
+// dans la liste de la fenêtre.
+[[nodiscard]] int PaintedVertices() {
+  int total = 0;
+  for (const ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
+    total += window->DrawList->VtxBuffer.Size;
+  }
+  return total;
+}
+
 // Balaie la barre de titre jusqu'à survoler le bouton « Vider ». Faux s'il n'y
 // est pas.
 [[nodiscard]] bool HoverWipe(BagProbe& probe) {
@@ -206,7 +217,44 @@ TEST_CASE("Badge : une case sans place ne fait pas divergir le calcul", "[ui][sa
   CHECK(ItemBadgeFontSize(kBase, 0.0F, 30.0F) == kBase);
 }
 
-TEST_CASE("Onglets : les douze ont un libellé et deux images distinctes", "[ui][sac]") {
+TEST_CASE("Sac : l'onglet du sac de quête n'existe que chez un serveur qui en a un", "[ui][sac]") {
+  // 🔴 RESTÉ OUVERT D'UN SERVEUR À L'AUTRE, IL RETOMBE SUR « Tout » : la bande ne
+  // le montre plus, et la grille resterait vide sans qu'aucun onglet ne soit
+  // actif.
+  BagProbe gone;
+  gone.state.tab = ItemTab::kQuest;
+  gone.view.quest_bag = false;
+  gone.Settle();
+  CHECK(gone.state.tab == ItemTab::kAll);
+
+  // Chez un serveur qui en a un, il reste celui que le joueur a ouvert.
+  BagProbe kept;
+  kept.state.tab = ItemTab::kQuest;
+  kept.view.quest_bag = true;
+  kept.Settle();
+  CHECK(kept.state.tab == ItemTab::kQuest);
+}
+
+TEST_CASE("Sac : un gain du sac de quête pose une pastille sur son onglet fermé", "[ui][sac]") {
+  BagProbe probe;
+  probe.view.quest_bag = true;
+  probe.Settle();
+  const int plain = PaintedVertices();
+
+  probe.view.quest_news = true;
+  probe.Settle();
+  CHECK(PaintedVertices() > plain);
+
+  // ⚠ PAS SUR L'ONGLET OUVERT : le joueur regarde déjà ce qu'elle annonce.
+  probe.state.tab = ItemTab::kQuest;
+  probe.Settle();
+  const int looking = PaintedVertices();
+  probe.view.quest_news = false;
+  probe.Settle();
+  CHECK(PaintedVertices() == looking);
+}
+
+TEST_CASE("Onglets : les treize ont un libellé et deux images distinctes", "[ui][sac]") {
   for (std::size_t rank = 0; rank < kItemTabCount; ++rank) {
     const ItemTab tab = static_cast<ItemTab>(rank);
     const char* label = ItemTabLabel(tab);
@@ -218,7 +266,8 @@ TEST_CASE("Onglets : les douze ont un libellé et deux images distinctes", "[ui]
   }
 }
 
-TEST_CASE("Onglets : aucun n'emprunte l'image d'un autre, sauf l'apparat", "[ui][sac]") {
+TEST_CASE("Onglets : aucun n'emprunte l'image d'un autre, sauf l'apparat et le cadre vierge",
+          "[ui][sac]") {
   // Deux onglets à la même image seraient indiscernables, et l'erreur se lit
   // mal dans une table de vingt-deux pièces.
   //
@@ -226,11 +275,18 @@ TEST_CASE("Onglets : aucun n'emprunte l'image d'un autre, sauf l'apparat", "[ui]
   // celle qu'il donne à l'onglet « Equip » du sac. Les deux onglets la portent
   // donc, et aucune fenêtre ne les montre ensemble — le sac n'a pas
   // « Costumes », le coffre n'a pas « Equip ».
+  //
+  // ⚠ ET LE CADRE VIERGE SERT DEUX ONGLETS QUE L'INSTALLATION NE DESSINE PAS, les
+  // œufs du coffre et le sac de quête du sac : c'est l'icône posée dessus qui
+  // les distingue, et aucune fenêtre ne les montre ensemble non plus.
   for (std::size_t first = 0; first < kItemTabCount; ++first) {
     for (std::size_t second = first + 1; second < kItemTabCount; ++second) {
       const auto one = static_cast<ItemTab>(first);
       const auto other = static_cast<ItemTab>(second);
       if (one == ItemTab::kEquipment && other == ItemTab::kCostume) {
+        continue;
+      }
+      if (one == ItemTab::kPetEgg && other == ItemTab::kQuest) {
         continue;
       }
       CHECK(ItemTabPiece(one, true) != ItemTabPiece(other, true));

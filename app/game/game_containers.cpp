@@ -57,6 +57,10 @@ void Game::StageContainers() {
                 settings_->options().inventory_sorted() && !windows_.inventory->size_locked,
                 windows_.inventory->free_layout ? &settings_->item_layout() : nullptr);
   windows_.inventory_view->cart_available = bag_->cart_available();
+  windows_.inventory_view->quest_bag = bag_->quest_bag();
+  windows_.inventory_view->quest_tab_icon = bag_->quest_tab_icon();
+  windows_.inventory_view->quest_tab_icon_idle = bag_->quest_tab_icon_idle();
+  windows_.inventory_view->quest_news = bag_->quest_news();
   StageCardInsert();
   // Les mots tenus par `ItemWords` suivent la langue avant que les fenêtres qui
   // les écrivent ne se composent.

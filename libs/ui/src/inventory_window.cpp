@@ -46,6 +46,12 @@ constexpr std::array<ItemTab, 7> kInventoryTabs = {
     ItemTab::kAll, ItemTab::kConsumable, ItemTab::kEquipment, ItemTab::kAmmo,
     ItemTab::kEtc, ItemTab::kCard,       ItemTab::kFavorite};
 
+// LES MÊMES, PLUS LE SAC DE QUÊTE, chez un serveur qui en a un. ⚠ EN DERNIER :
+// les sept du client gardent leur place, et qui ne connaît qu'eux les retrouve.
+constexpr std::array<ItemTab, 8> kInventoryTabsWithQuest = {
+    ItemTab::kAll, ItemTab::kConsumable, ItemTab::kEquipment, ItemTab::kAmmo,
+    ItemTab::kEtc, ItemTab::kCard,       ItemTab::kFavorite,  ItemTab::kQuest};
+
 // LES RANGS DE POSE DES RACCOURCIS DE LA BARRE DE TITRE, ceux que relit
 // `TitleActionClicked`.
 constexpr int kCartRank = 0;
@@ -172,6 +178,9 @@ const char* ItemTabLabel(ItemTab tab) {
       return core::Tr("Cash");
     case ItemTab::kPetEgg:
       return core::Tr("Œufs");
+    // ── CELUI DU SAC DE QUÊTE ─────────────────────────────────────────────
+    case ItemTab::kQuest:
+      return core::Tr("Quête");
   }
   return "";
 }
@@ -324,10 +333,24 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
 
   // ⚠ SEULE DES TROIS À PRENDRE UN LÂCHER SUR SES ONGLETS : elle est seule à
   // savoir ce que cela veut dire — ranger dans les favoris, ou les en sortir.
-  const TabStripLook tabs_look{.lying = !state.tabs_vertical, .images = true, .takes_drops = true};
-  const float tabs_thickness = ItemTabsThickness(art, kInventoryTabs, tabs_look);
+  const TabStripLook tabs_look{.lying = !state.tabs_vertical,
+                               .images = true,
+                               .takes_drops = true,
+                               .quest_icon = view.quest_tab_icon,
+                               .quest_icon_idle = view.quest_tab_icon_idle,
+                               .quest_news = view.quest_news};
+  // ⚠ L'ONGLET DU SAC DE QUÊTE N'EXISTE QUE SI LE SERVEUR EN A UN, et celui qui
+  // était ouvert chez un serveur qui en avait un retombe sur « Tout » : la bande
+  // ne montrerait sinon aucun onglet actif, au-dessus d'une grille vide.
+  const std::span<const ItemTab> tabs = view.quest_bag
+                                            ? std::span<const ItemTab>(kInventoryTabsWithQuest)
+                                            : std::span<const ItemTab>(kInventoryTabs);
+  if (state.tab == ItemTab::kQuest && !view.quest_bag) {
+    state.tab = ItemTab::kAll;
+  }
+  const float tabs_thickness = ItemTabsThickness(art, tabs, tabs_look);
   const TabStripResult strip =
-      DrawItemTabs(kInventoryTabs, state.tab, art, tabs_look, tabs_thickness, -footer_height);
+      DrawItemTabs(tabs, state.tab, art, tabs_look, tabs_thickness, -footer_height);
   const ItemTab chosen = strip.chosen;
   // 🔴 LÂCHER SUR UN ONGLET RANGE, et le sens se lit sur les DEUX : l'onglet où
   // l'on lâche, et ce que l'objet est déjà. Tirer un favori sur « Favoris » ne
@@ -337,7 +360,13 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
   if (strip.dropped_slot != 0) {
     const auto found =
         std::ranges::find(cells, strip.dropped_slot, &InventoryCellView::client_slot);
-    if (found != cells.end()) {
+    // ⚠ UN OBJET DU SAC DE QUÊTE NE SE RANGE NULLE PART AILLEURS : c'est le
+    // serveur qui l'y tient, et le marquer favori ne le déplacerait pas.
+    //
+    // ⚠ ET RIEN NE SE RANGE DANS LE SAC DE QUÊTE : lâcher sur son onglet ne fait
+    // rien. Lu comme un rangement, le geste aurait ôté sa marque à un favori qui
+    // ne peut de toute façon pas y entrer.
+    if (found != cells.end() && !found->in_quest_bag && strip.dropped_on != ItemTab::kQuest) {
       const bool wanted = strip.dropped_on == ItemTab::kFavorite;
       if (found->favorite != wanted) {
         action.verb = ItemVerb::kToggleFavorite;

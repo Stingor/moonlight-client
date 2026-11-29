@@ -92,13 +92,24 @@ enum class ItemTab : std::uint8_t {
   // ⚠ L'INSTALLATION N'A PAS DE TUILE POUR LUI : il prend le cadre vierge des
   // onglets de coffre, et l'icône d'un œuf posée dessus (`TabStripLook`).
   kPetEgg,
+  // ── CELUI QUE SEUL LE SAC MONTRE, et seulement chez un serveur qui en a un ──
+  //
+  // LE SAC DE QUÊTE : les places que le serveur réserve aux objets de quête,
+  // hors du sac ordinaire et de son compte.
+  //
+  // 🔴 C'EST UN DÉPLACEMENT, comme les favoris : ce qui s'y range quitte tous
+  // les autres onglets, « Tout » compris, et rien d'autre n'y entre. L'onglet
+  // montre un contenant, pas une famille.
+  //
+  // ⚠ PAS DE TUILE NON PLUS : le cadre vierge, et une icône posée dessus.
+  kQuest,
 };
 
 // 🔴 IL SE DÉRIVE DU DERNIER ÉNUMÉRATEUR, ET C'EST UN PIÈGE CONNU : les tables
 // d'art de `item_grid` sont dimensionnées par lui, et un compte resté sur
 // l'avant-dernier les laisserait trop courtes — le dessin lirait hors de la
 // table. Ajouter un onglet, c'est déplacer ce nom.
-inline constexpr std::size_t kItemTabCount = static_cast<std::size_t>(ItemTab::kPetEgg) + 1;
+inline constexpr std::size_t kItemTabCount = static_cast<std::size_t>(ItemTab::kQuest) + 1;
 
 // Une case de la grille.
 struct InventoryCellView {
@@ -155,6 +166,9 @@ struct InventoryCellView {
   // Rangée dans l'onglet des favoris. ⚠ C'EST UN FAIT DU SERVEUR, qui le
   // retient d'une session à l'autre — pas un réglage d'affichage.
   bool favorite = false;
+  // RANGÉE DANS LE SAC DE QUÊTE. ⚠ ELLE N'A PAS DE FAVORI À OFFRIR : son onglet
+  // est celui de son contenant, et la marquer ne la déplacerait nulle part.
+  bool in_quest_bag = false;
   // Combien de cartes la pièce peut recevoir.
   //
   // ⚠ LE NOM COMPOSÉ LE PORTE DÉJÀ, sous la forme « [2] ». Ce champ existe pour
@@ -181,10 +195,15 @@ struct InventoryTally {
   // serveur (0x0ADE) et n'est PAS une constante : chaque installation le règle.
   std::int64_t overweight_percent = 0;
   std::int64_t zeny = 0;
+  // LES PLACES OCCUPÉES DU SAC ORDINAIRE, et ce qu'il peut contenir. ⚠ Le sac de
+  // quête ne s'y compte pas : il a ses deux nombres à lui.
   int item_count = 0;
-  // Ce que le sac peut contenir. ⚠ L'EXTENSION N'EST PAS DÉCODÉE : tant qu'on
-  // ne lit pas le paquet qui l'annonce, c'est la taille de base.
   int max_items = 0;
+  // LE SAC DE QUÊTE : ses places occupées, et ce qu'il contient au plus. Le pied
+  // les écrit à la place des deux précédents quand c'est son onglet qui est
+  // ouvert. Zéro place : le serveur n'en a pas.
+  int quest_count = 0;
+  int quest_max = 0;
 };
 
 // LE GESTE DEMANDÉ SUR UN OBJET.
@@ -290,6 +309,22 @@ struct InventoryWindowView {
   // LE STAFF PEUT VIDER SON SAC : un bouton « Vider » paraît dans la barre de
   // titre. Faux, il n'existe pas.
   bool staff_tools = false;
+  // LE SERVEUR A-T-IL UN SAC DE QUÊTE ? Alors la bande montre son onglet, en
+  // dernier. Faux, il n'existe pas : un onglet qui resterait toujours vide ne
+  // dirait rien au joueur.
+  bool quest_bag = false;
+  // L'ICÔNE POSÉE SUR L'ONGLET DU SAC DE QUÊTE, que l'installation ne dessine
+  // pas : en couleurs pour l'onglet ouvert, en gris au repos. Sans elle, l'onglet
+  // retombe sur son libellé.
+  SkinImage quest_tab_icon;
+  SkinImage quest_tab_icon_idle;
+  // UN ITEM VIENT D'ENTRER DANS LE SAC DE QUÊTE, et le joueur n'a pas rouvert son
+  // onglet depuis : il porte une pastille rouge.
+  //
+  // 🔴 C'EST CE QUI DIT OÙ L'ITEM EST PASSÉ. « Tout » ne montre pas le sac de
+  // quête : sans ce signe, un item reçu d'un PNJ paraîtrait n'être arrivé nulle
+  // part.
+  bool quest_news = false;
 };
 
 // Ce que la fenêtre garde d'une image à l'autre.

@@ -597,6 +597,34 @@ TEST_CASE("Troc : les cases du sac se comptent avant que les devises partent", "
               BarterCartRefusal::kBagFull);
 }
 
+TEST_CASE("Troc : le sac de quête compte dans la place libre, et dans elle seule",
+          "[sim][barter]") {
+  // Le sac ordinaire tient deux places, numérotées 2 et 3 ; le sac de quête
+  // commence à la place 4 et en tient une.
+  constexpr std::uint16_t kFirstQuestSlot = 4;
+  constexpr int kOneQuestSlot = 1;
+  Inventory bag;
+  bag.SetCapacity(2);
+  bag.SetQuestBag(kFirstQuestSlot, kOneQuestSlot);
+  bag.Put(Jellopies(2, 40));
+  bag.Put(Knife(3, 0));
+  Barter barter = OpenShop();
+  REQUIRE(barter.PutInCart(kHerbIndex, 1));
+
+  // 🔴 LE SAC ORDINAIRE EST PLEIN, MAIS L'ARTICLE PEUT ÊTRE UN OBJET DE QUÊTE :
+  // ce client ne le sait pas, et le serveur le rangerait dans l'autre sac.
+  CHECK(CheckBarterCart(barter, bag, Carrying(0, 10000, 0)).passed());
+
+  // Ce que le sac de quête porte ne prend aucune place ordinaire : son objet
+  // posé, les deux sacs sont pleins et l'article ne tient plus nulle part.
+  bag.Put(Jellopies(kFirstQuestSlot, 1));
+  CHECK(CheckBarterCart(barter, bag, Carrying(0, 10000, 0)).refusal == BarterCartRefusal::kBagFull);
+
+  // Une place ordinaire rendue suffit de nouveau.
+  REQUIRE(bag.Take(3, 1));
+  CHECK(CheckBarterCart(barter, bag, Carrying(0, 10000, 0)).passed());
+}
+
 TEST_CASE("Troc : la pile au sac reste sous le plafond du serveur", "[sim][barter]") {
   Inventory bag;
   bag.Put(Jellopies(2, 30000));
