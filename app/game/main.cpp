@@ -268,7 +268,9 @@ int Run(int argc, char** argv) {
   ro::core::RearmCrashReporter("avec la fenêtre");
   ro::core::LogForeignModules("après la fenêtre");
   // 🔴 LE PATCH PASSE ENTRE LA FENÊTRE ET LES ARCHIVES : il les réécrit.
-  if (launch->patcher.has_value()) {
+  if (launch->skip_patch) {
+    ro::core::LogInfo("démarrage : mise à jour sautée (--no-patch)");
+  } else if (launch->patcher.has_value()) {
     auto ended = moonclient::patcher::UpdateInstall(shell, *launch->patcher);
     if (!ended) {
       return ReportError(ended.error());

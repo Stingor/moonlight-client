@@ -13,6 +13,9 @@ constexpr std::string_view kFolderMarker = "--dossier";
 constexpr std::string_view kArchivesMarker = "--archives";
 constexpr std::string_view kCaptureMarker = "--capture";
 
+// L'option sans valeur que lit aussi la construction livrée.
+constexpr std::string_view kNoPatchMarker = "--no-patch";
+
 constexpr int kUsageExitCode = 2;
 
 // Lit les options d'essai, ou rend faux sur une option inconnue ou sans valeur.
@@ -21,7 +24,7 @@ constexpr int kUsageExitCode = 2;
     // ⚠ UN ARGUMENT VIDE N'EST PAS UN ARGUMENT : un raccourci qui passe `""`
     // n'obtiendrait sinon que le mode d'emploi, sur une sortie que personne ne
     // lit.
-    if (args[index].empty()) {
+    if (args[index].empty() || args[index] == kNoPatchMarker) {
       continue;
     }
     if (index + 1 >= args.size() || args[index + 1].empty()) {
@@ -55,6 +58,10 @@ int Usage() {
       "  Le dossier du jeu est celui de l'exécutable, et le serveur celui\n"
       "  que moonclient.yml, à côté de lui, déclare en PREMIER.\n"
       "\n"
+      "Option d'essai :\n"
+      "  --no-patch           démarre sans mise à jour : ni miroir interrogé,\n"
+      "                       ni fichier du jeu réécrit\n"
+      "\n"
       "Options d'essai, construction Debug seulement :\n"
       "  --dossier <chemin>   le dossier du jeu : moonclient.yml, réglages,\n"
       "                       skin déposé ; l'exécutable n'y est pas\n"
@@ -68,8 +75,16 @@ int Usage() {
 
 std::optional<Launch> ParseLaunch([[maybe_unused]] std::span<const std::string_view> args) {
   Launch launch;
-  // 🔴 LA CONSTRUCTION LIVRÉE NE LIT AUCUN ARGUMENT. Le joueur lance par un
-  // double-clic ; ce qu'un raccourci ajouterait ne doit rien changer à ce
+  // ⚠ `--no-patch` SE LIT DANS TOUTES LES CONSTRUCTIONS : on essaie le binaire
+  // livré dans l'installation même, sans que la mise à jour n'y remette les
+  // fichiers du miroir. L'option ne fait que retrancher une étape.
+  for (const std::string_view arg : args) {
+    if (arg == kNoPatchMarker) {
+      launch.skip_patch = true;
+    }
+  }
+  // 🔴 LA CONSTRUCTION LIVRÉE NE LIT AUCUNE AUTRE OPTION. Le joueur lance par
+  // un double-clic ; ce qu'un raccourci ajouterait ne doit rien changer à ce
   // qu'il obtient.
   if constexpr (ro::core::kDevTools) {
     if (!ParseDevOptions(args, launch)) {

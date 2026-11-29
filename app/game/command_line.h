@@ -19,8 +19,8 @@ inline constexpr int kDefaultHeight = 900;
 //
 // 🔴 LE JOUEUR LANCE SANS ARGUMENT, et la construction livrée n'en lit aucun :
 // le dossier du jeu est celui de l'exécutable, et son `moonclient.yml` déclare
-// le serveur, les archives et la mise à jour. Seule la construction Debug
-// accepte les options d'essai — voir `Usage`.
+// le serveur, les archives et la mise à jour. Hors `--no-patch`, seule la
+// construction Debug accepte les options d'essai — voir `Usage`.
 struct Launch {
   // Le dossier du jeu : `moonclient.yml`, les réglages, le skin déposé.
   // Vide : celui de l'exécutable. Rempli par l'appelant, qui lit le disque.
@@ -32,6 +32,8 @@ struct Launch {
   std::filesystem::path archive_folder;
   // Où enregistrer le flux du serveur de zone ; vide pour ne rien enregistrer.
   std::filesystem::path capture_file;
+  // Vrai : on démarre sans mise à jour, même si `moonclient.yml` en déclare une.
+  bool skip_patch = false;
 
   // Ce que `moonclient.yml` déclare, lu par l'appelant : les serveurs dans
   // l'ordre du fichier, et le serveur test à sonder.
