@@ -34,6 +34,9 @@ struct QuestChainStep {
   // Ce qu'on y fait, en une ou deux lignes, balisage du jeu compris.
   std::string hint;
   std::optional<QuestNpc> npc;
+  // LE PNJ À VOIR SELON L'AVANCÉE, par valeur croissante de `variable` : chacun
+  // vaut de sa valeur jusqu'à la suivante. Il ne sert qu'à une étape en cours.
+  std::vector<std::pair<std::int32_t, QuestNpc>> guide;
   // LES QUÊTES DE L'ÉTAPE : l'une au journal, et l'étape est en cours.
   std::vector<std::uint32_t> quests;
   // L'une d'elles achevée, et l'étape l'est. Vide : celles de `quests`.
@@ -142,6 +145,10 @@ struct QuestStepStatus {
 // L'ÉTAT DE CHAQUE ÉTAPE, au rang de `chain.steps`.
 [[nodiscard]] std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
                                                             const QuestChainFacts& facts);
+
+// LE PNJ QUE CETTE ÉTAPE FAIT VOIR : celui de son `guide` pour la valeur que le
+// serveur a dite, sinon son PNJ de départ ; nullptr : aucun.
+[[nodiscard]] const QuestNpc* GuideNpcOf(const QuestChainStep& step, const QuestChainFacts& facts);
 
 // LES VARIABLES D'ÉPISODE que ce parcours lit, chacune une fois, ajoutées à
 // `into` si elles n'y sont pas déjà.

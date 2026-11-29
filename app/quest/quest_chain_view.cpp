@@ -150,14 +150,17 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
         .level_short = known.level_short,
         .side = step.side,
         .home_entry_id = step.home_entry_id};
-    if (step.npc.has_value()) {
+    // EN COURS, l'étape montre le PNJ de l'avancée ; sinon celui du départ.
+    const QuestNpc* npc = known.state == QuestStepState::kInProgress
+                              ? GuideNpcOf(step, facts)
+                              : (step.npc.has_value() ? &*step.npc : nullptr);
+    if (npc != nullptr) {
       row.npc = ro::ui::QuestNpcView{
-          .label =
-              into.texts.emplace_back(step.npc->map_name + " (" + std::to_string(step.npc->cell_x) +
-                                      ", " + std::to_string(step.npc->cell_y) + ")"),
-          .map_name = step.npc->map_name,
-          .cell_x = step.npc->cell_x,
-          .cell_y = step.npc->cell_y};
+          .label = into.texts.emplace_back(npc->map_name + " (" + std::to_string(npc->cell_x) +
+                                           ", " + std::to_string(npc->cell_y) + ")"),
+          .map_name = npc->map_name,
+          .cell_x = npc->cell_x,
+          .cell_y = npc->cell_y};
     }
     for (const std::uint32_t quest_id : step.quests) {
       if (std::ranges::contains(facts.active_quests, quest_id)) {

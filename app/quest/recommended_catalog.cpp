@@ -44,6 +44,26 @@ constexpr int kSupportedVersion = 1;
   return ids;
 }
 
+// « 14: { map, x, y } » par valeur de la variable, rangés par valeur croissante.
+[[nodiscard]] std::vector<std::pair<std::int32_t, QuestNpc>> ReadGuide(const YAML::Node& node) {
+  std::vector<std::pair<std::int32_t, QuestNpc>> guide;
+  if (!node) {
+    return guide;
+  }
+  if (!node.IsMap()) {
+    throw YAML::BadConversion(node.Mark());
+  }
+  for (const auto& entry : node) {
+    std::optional<QuestNpc> npc = ReadNpc(entry.second);
+    if (!npc.has_value()) {
+      throw YAML::BadConversion(entry.second.Mark());
+    }
+    guide.emplace_back(entry.first.as<std::int32_t>(), std::move(*npc));
+  }
+  std::ranges::sort(guide, {}, &std::pair<std::int32_t, QuestNpc>::first);
+  return guide;
+}
+
 [[nodiscard]] std::vector<std::string> ReadKeys(const YAML::Node& node) {
   std::vector<std::string> keys;
   if (node && node.IsSequence()) {
@@ -86,6 +106,7 @@ QuestChain ReadChain(const YAML::Node& node, std::string_view language,
     step.episode = step_node["episode"].as<std::string>(std::string());
     step.hint = Text(step_node["hint"], language, file_language);
     step.npc = ReadNpc(step_node["npc"]);
+    step.guide = ReadGuide(step_node["guide"]);
     step.quests = ReadIds(step_node["quests"]);
     step.finished_by = ReadIds(step_node["finished_by"]);
     step.variable = step_node["variable"].as<std::string>(std::string());

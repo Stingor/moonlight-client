@@ -11,6 +11,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -184,6 +185,41 @@ TEST_CASE("un parcours se lit avec ses étapes et ses lignes", "[recommended_cat
   CHECK(chain.lines[0].stops[0] == std::vector<std::size_t>{0});
   CHECK(chain.lines[0].stops[1] == std::vector<std::size_t>{1});
   CHECK(chain.LineOf(1) == std::optional<std::size_t>{0});
+}
+
+TEST_CASE("le guide d'une étape se lit par valeur croissante", "[recommended_catalog]") {
+  constexpr const char* kGuided = R"(version: 1
+language: en
+recommended:
+  1:
+    title: "Guidée"
+    chain:
+      steps:
+        walk:
+          title: Walk
+          variable: ep_walk
+          guide:
+            20: { map: late, x: 1, y: 2 }
+            5: { map: early, x: 3, y: 4 }
+      lines: [ { color: "000000", stops: [walk] } ]
+)";
+  auto catalog = RecommendedCatalog::Parse(kGuided, "fr");
+  REQUIRE(catalog.has_value());
+  const auto* entry = catalog->Find(1);
+  REQUIRE(entry != nullptr);
+  const auto& guide = entry->chain->steps[0].guide;
+  REQUIRE(guide.size() == 2);
+  CHECK(guide[0].first == 5);
+  CHECK(guide[0].second.map_name == "early");
+  CHECK(guide[1].first == 20);
+  CHECK(guide[1].second.cell_y == 2);
+  // Une entrée sans lieu écarte l'affiche plutôt que de guider vers nulle part.
+  constexpr std::string_view kLatePlace = "{ map: late, x: 1, y: 2 }";
+  std::string broken = kGuided;
+  broken.replace(broken.find(kLatePlace), kLatePlace.size(), "nowhere");
+  auto refused = RecommendedCatalog::Parse(broken, "fr");
+  REQUIRE(refused.has_value());
+  CHECK(refused->skipped() == 1);
 }
 
 TEST_CASE("une étape attendue sur une autre affiche s'emprunte à celle-ci",

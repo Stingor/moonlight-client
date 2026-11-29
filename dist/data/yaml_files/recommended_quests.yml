@@ -665,6 +665,35 @@ recommended:
               Luego te confía la investigación sobre Avant, el erudito en magia, y el Orbe, que termina tras la pista del jefe de estado mayor.
               Esta segunda mitad pide el nivel base 120.
           npc: { sprite: 4_F_DOGTRAVELER, map: ecl_in01, x: 32, y: 52 }
+          # Le PNJ dont le script fait passer ep14_2_mylord à la valeur suivante.
+          # À 7, trois habitants à aider, et à 10, des rumeurs à recueillir : on
+          # en nomme un seul.
+          guide:
+            3: { map: ecl_in01, x: 82, y: 70 }      # Eclage Guard
+            4: { map: ecl_in03, x: 245, y: 93 }     # Chief of Staff
+            5: { map: ecl_in01, x: 82, y: 70 }      # Eclage Guard
+            6: { map: ecl_in03, x: 41, y: 90 }      # Mayor Jun Kardui
+            7: { map: ecl_in01, x: 82, y: 70 }      # Eclage Guard
+            8: { map: ecl_in03, x: 41, y: 90 }      # Mayor Jun Kardui
+            9: { map: ecl_in03, x: 245, y: 93 }     # Chief of Staff
+            10: { map: ecl_in01, x: 32, y: 52 }     # Traveler Fome
+            11: { map: ecl_in03, x: 41, y: 90 }     # Mayor Jun Kardui
+            14: { map: ecl_tdun04, x: 32, y: 35 }   # Hisie
+            16: { map: ecl_in03, x: 245, y: 93 }    # Chief of Staff
+            18: { map: ecl_tdun04, x: 32, y: 35 }   # Hisie
+            19: { map: eclage, x: 307, y: 237 }     # Normal Yai
+            20: { map: ecl_in03, x: 41, y: 90 }     # Mayor Jun Kardui
+            21: { map: eclage, x: 307, y: 237 }     # Normal Yai, vers le laboratoire
+            22: { map: que_avan01, x: 25, y: 41 }   # Hisie
+            23: { map: ecl_in03, x: 41, y: 90 }     # Mayor Jun Kardui
+            24: { map: ecl_tdun04, x: 32, y: 35 }   # Hisie
+            25: { map: ecl_in03, x: 245, y: 93 }    # Chief of Staff
+            26: { map: ecl_in03, x: 41, y: 90 }     # Mayor Jun Kardui
+            27: { map: ecl_in03, x: 245, y: 93 }    # Chief of Staff
+            29: { map: ecl_hub01, x: 130, y: 15 }   # l'entrée fermée de l'instance
+            30: { map: ecl_in03, x: 41, y: 90 }     # Mayor Jun Kardui
+            31: { map: bif_fild02, x: 311, y: 91 }  # Dead Laphine
+            32: { map: ecl_in03, x: 41, y: 90 }     # Mayor Jun Kardui
           quests: [7411, 7412, 7413, 7414, 7415, 7416, 7417, 7418, 7419, 7420, 7421, 7422, 7423,
                    7424, 7425, 7426, 7427, 7434, 7435, 7436, 7437, 7438, 7439, 7440, 7441, 7442,
                    7443, 7444, 7445, 7446, 7447, 7448, 7449, 7450, 7451, 7452, 7453]

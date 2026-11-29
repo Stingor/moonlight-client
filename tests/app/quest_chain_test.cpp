@@ -209,6 +209,38 @@ TEST_CASE("parcours : la vue dit d'où part une ligne, son avancée, et ce qui s
   CHECK(view.line_of_step[4] == chain.lines.size());
 }
 
+TEST_CASE("parcours : en cours, l'étape montre le PNJ de son avancée", "[quest_chain]") {
+  QuestChain chain = SampleChain();
+  QuestChainStep& step = chain.steps[1];
+  step.npc = moonclient::QuestNpc{.map_name = "depart"};
+  // Par valeur croissante, comme la lecture du fichier le rend.
+  step.guide = {{10, moonclient::QuestNpc{.map_name = "dix", .cell_x = 4, .cell_y = 5}},
+                {20, moonclient::QuestNpc{.map_name = "vingt"}}};
+  const std::vector<std::uint32_t> finished = {11};
+  std::vector<std::pair<std::string, std::int32_t>> variables = {{"ep_a", 15}};
+  const QuestChainFacts facts{.finished_quests = finished, .variables = variables};
+  moonclient::QuestChainBuffers buffers;
+  const auto shown = [&]() -> std::string {
+    const ro::ui::QuestChainView& view = moonclient::ComposeQuestChain(chain, facts, buffers);
+    return view.steps[1].npc.has_value() ? std::string(view.steps[1].npc->map_name) : "";
+  };
+  // Chaque PNJ vaut de sa valeur jusqu'à la suivante.
+  CHECK(shown() == "dix");
+  CHECK(moonclient::ComposeQuestChain(chain, facts, buffers).steps[1].npc->label == "dix (4, 5)");
+  variables[0].second = 20;
+  CHECK(shown() == "vingt");
+  // Sous la première valeur, le PNJ de départ.
+  variables[0].second = 5;
+  CHECK(shown() == "depart");
+  // Achevée, l'étape redit d'où elle part.
+  variables[0].second = 100;
+  CHECK(shown() == "depart");
+  // Variable inconnue : le PNJ de départ.
+  variables.clear();
+  const QuestChainFacts unknown{.finished_quests = finished, .variables = variables};
+  CHECK(moonclient::GuideNpcOf(step, unknown) == &*step.npc);
+}
+
 TEST_CASE("parcours : on propose d'abord ce qui est en cours, puis ce qui est disponible",
           "[quest_chain]") {
   const QuestChain chain = SampleChain();

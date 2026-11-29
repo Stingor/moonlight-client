@@ -160,6 +160,21 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
   return status;
 }
 
+const QuestNpc* GuideNpcOf(const QuestChainStep& step, const QuestChainFacts& facts) {
+  const QuestNpc* shown = step.npc.has_value() ? &*step.npc : nullptr;
+  const std::optional<std::int32_t> value = VariableOf(facts, step.variable);
+  if (!value.has_value()) {
+    return shown;
+  }
+  for (const auto& [from_value, npc] : step.guide) {
+    if (from_value > *value) {
+      break;
+    }
+    shown = &npc;
+  }
+  return shown;
+}
+
 void CollectQuestChainVariables(const QuestChain& chain, std::vector<std::string>& into) {
   for (const QuestChainStep& step : chain.steps) {
     if (!step.variable.empty() && !std::ranges::contains(into, step.variable)) {
