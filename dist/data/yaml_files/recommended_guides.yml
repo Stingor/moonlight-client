@@ -1,0 +1,496 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Le PNJ à voir dans une étape recommandée en cours, selon sa variable
+#
+#  Tiré des scripts que le serveur charge (moon/scripts_moon.conf) : pour chaque
+#  valeur, le PNJ dont une branche « variable == valeur » la fait avancer. Les
+#  plages viennent de recommended_quests.yml.
+#
+#  Fichier produit par scripts/yaml_tables/recommended_guides.py. Ne pas éditer
+#  à la main :
+#      python scripts/yaml_tables/recommended_guides.py --serveur <dépôt moonlight>
+#
+#  guides : affiche -> étape -> valeur -> { map, x, y, name } ; chaque PNJ vaut
+#           de sa valeur jusqu'à la suivante.
+#
+#  Lu par moonclient (app/quest/recommended_catalog.h). Absent, une étape en
+#  cours montre son PNJ de départ.
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: 1
+guides:
+  113:
+    onward:
+      1: {map: aldebaran, x: 127, y: 138, name: "Promotional Staff"}
+      3: {map: geffen, x: 90, y: 67, name: "Promotional Staff"}
+      9: {map: lhz_in01, x: 132, y: 259, name: "Sikaiz"}
+      15: {map: ra_temple, x: 119, y: 113, name: "Alliance Manager"}
+      16: {map: lhz_in01, x: 132, y: 259, name: "Sikaiz"}
+      18: {map: lhz_in01, x: 32, y: 22, name: "Officer A"}
+      20: {map: moc_fild22b, x: 230, y: 197, name: "Munkenro"}
+    new_surroundings:
+      1: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+      3: {map: mid_campin, x: 106, y: 122, name: "Receptionist Brink"}
+      4: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+      7: {map: mid_camp, x: 267, y: 263, name: "Post"}
+      8: {map: mid_camp, x: 267, y: 258, name: "Post"}
+      10: {map: mid_campin, x: 291, y: 128}
+      11: {map: mid_campin, x: 295, y: 128, name: "Lucas"}
+      12: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+      13: {map: mid_camp, x: 222, y: 283, name: "Marian"}
+      14: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+      15: {map: mid_camp, x: 160, y: 298, name: "Jan"}
+      16: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+      17: {map: mid_camp, x: 30, y: 168, name: "Gerard"}
+      18: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+      19: {map: man_fild01, x: 80, y: 248, name: "Alberto"}
+      20: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+      23: {map: mid_camp, x: 123, y: 290, name: "Otto"}
+      24: {map: mid_camp, x: 261, y: 284, name: "Instructor"}
+    attitude:
+      2: {map: mid_camp, x: 188, y: 254, name: "Monster Scholar"}
+      4: {map: mid_camp, x: 240, y: 270, name: "Botanist"}
+      7: {map: mid_camp, x: 49, y: 154}
+      8: {map: mid_camp, x: 52, y: 148, name: "Dirt"}
+      9: {map: mid_camp, x: 45, y: 148, name: "Botanist"}
+      10: {map: mid_camp, x: 188, y: 254, name: "Monster Scholar"}
+      11: {map: man_fild01, x: 92, y: 230, name: "Frozen Tree"}
+      13: {map: mid_camp, x: 188, y: 254, name: "Monster Scholar"}
+    tripartite:
+      1: {map: mid_camp, x: 165, y: 245, name: "Ryosen"}
+      4: {map: mid_camp, x: 247, y: 255, name: "Hue"}
+      6: {map: mid_camp, x: 222, y: 218, name: "Hansenne"}
+      8: {map: mid_camp, x: 165, y: 245, name: "Ryosen"}
+      10: {map: mid_campin, x: 376, y: 120, name: "Research Official"}
+      11: {map: mid_camp, x: 165, y: 245, name: "Ryosen"}
+      12: {map: mid_camp, x: 222, y: 218, name: "Hansenne"}
+      13: {map: spl_fild02, x: 314, y: 165, name: "School of Fish"}
+      14: {map: mid_camp, x: 222, y: 218, name: "Hansenne"}
+      15: {map: mid_camp, x: 247, y: 255, name: "Hue"}
+      18: {map: mid_camp, x: 165, y: 245, name: "Ryosen"}
+      19: {map: mid_campin, x: 376, y: 120, name: "Research Official"}
+      22: {map: mid_camp, x: 222, y: 218, name: "Hansenne"}
+      24: {map: mid_camp, x: 247, y: 255, name: "Hue"}
+      25: {map: mid_camp, x: 165, y: 245, name: "Ryosen"}
+      26: {map: mid_campin, x: 376, y: 120, name: "Research Official"}
+    rayan:
+      1: {map: mid_camp, x: 199, y: 311, name: "Mr. Kidd"}
+      2: {map: mid_campin, x: 68, y: 185, name: "Pursuit Party Leader"}
+      3: {map: mid_camp, x: 199, y: 311, name: "Mr. Kidd"}
+      4: {map: que_job01, x: 82, y: 95, name: "Bar Master"}
+      5: {map: que_job01, x: 84, y: 17, name: "Rin"}
+      7: {map: hu_fild04, x: 235, y: 103, name: "Heap of Earth"}
+      8: {map: que_job01, x: 84, y: 17, name: "Rin"}
+      9: {map: mid_camp, x: 199, y: 311, name: "Mr. Kidd"}
+      10: {map: que_dan01, x: 49, y: 36, name: "Corpse"}
+      11: {map: mid_camp, x: 199, y: 311, name: "Mr. Kidd"}
+      13: {map: mid_campin, x: 68, y: 185, name: "Pursuit Party Leader"}
+      15: {map: mid_camp, x: 256, y: 272, name: "Defaria"}
+      17: {map: que_dan02, x: 21, y: 37}
+      18: {map: mid_camp, x: 199, y: 311, name: "Mr. Kidd"}
+      19: {map: que_dan02, x: 115, y: 53, name: "Man"}
+      20: {map: mid_camp, x: 199, y: 311, name: "Mr. Kidd"}
+      21: {map: que_job01, x: 144, y: 54, name: "Rin"}
+      29: {map: mid_campin, x: 68, y: 185, name: "Pursuit Party Leader"}
+      30: {map: mid_camp, x: 191, y: 206, name: "Manager"}
+      31: {map: mid_campin, x: 68, y: 185, name: "Pursuit Party Leader"}
+    report:
+      1: {map: mid_campin, x: 94, y: 118, name: "Staff Officer Abidal"}
+      2: {map: mid_campin, x: 90, y: 121, name: "Hibba Agip"}
+      3: {map: mid_camp, x: 206, y: 286, name: "Expedition Messenger"}
+      4: {map: mid_campin, x: 90, y: 121, name: "Hibba Agip"}
+      9: {map: ra_temple, x: 122, y: 174, name: "Nuria"}
+      13: {map: mid_campin, x: 90, y: 121, name: "Hibba Agip"}
+  132:
+    ring:
+      1: {map: mid_campin, x: 168, y: 82, name: "Arunafeltz Linguist"}
+      4: {map: mid_camp, x: 147, y: 256, name: "Rune-Midgarts Magician"}
+      6: {map: mid_campin, x: 168, y: 82, name: "Arunafeltz Linguist"}
+      7: {map: mid_camp, x: 197, y: 237, name: "Schwarzwald Mechanic"}
+      8: {map: mid_camp, x: 147, y: 256, name: "Rune-Midgarts Magician"}
+      11: {map: mid_camp, x: 197, y: 237, name: "Schwarzwald Mechanic"}
+    two_tribes:
+      1: {map: spl_in01, x: 32, y: 306, name: "Splendide Guard"}
+      2: {map: spl_fild02, x: 45, y: 214, name: "????"}
+      3: {map: spl_fild02, x: 328, y: 323, name: "????"}
+      4: {map: spl_fild01, x: 341, y: 109, name: "????"}
+      5: {map: spl_fild01, x: 375, y: 109, name: "to_dun01"}
+      6: {map: nyd_dun01, x: 58, y: 223, name: "Petrified Sapha"}
+      7: {map: spl_in01, x: 32, y: 306, name: "Splendide Guard"}
+      9: {map: nyd_dun01, x: 58, y: 223, name: "Petrified Sapha"}
+      10: {map: manuk, x: 278, y: 177, name: "Villager"}
+      11: {map: man_in01, x: 175, y: 59, name: "Snorren"}
+      13: {map: spl_in01, x: 32, y: 306, name: "Splendide Guard"}
+      14: {map: spl_fild01, x: 357, y: 44, name: "???"}
+      15: {map: spl_fild01, x: 312, y: 79, name: "???"}
+      16: {map: spl_fild01, x: 329, y: 29, name: "???"}
+      17: {map: man_in01, x: 175, y: 59, name: "Snorren"}
+      18: {map: man_in01, x: 17, y: 128, name: "Snorren"}
+      19: {map: man_in01, x: 22, y: 126, name: "Captured Laphine"}
+      20: {map: man_in01, x: 19, y: 126, name: "Luik"}
+      21: {map: nyd_dun01, x: 58, y: 223, name: "Petrified Sapha"}
+      22: {map: man_in01, x: 17, y: 128, name: "Snorren"}
+      23: {map: nyd_dun01, x: 58, y: 223, name: "Petrified Sapha"}
+      24: {map: man_in01, x: 175, y: 59, name: "Snorren"}
+      25: {map: spl_in01, x: 32, y: 306, name: "Splendide Guard"}
+      26: {map: spl_in02, x: 236, y: 92, name: "Arc"}
+    guardian:
+      2: {map: mid_camp, x: 271, y: 299, name: "Historian Magnifier"}
+      3: {map: prt_in, x: 171, y: 94, name: "Assistant Naomi"}
+      4: {map: mid_camp, x: 271, y: 299, name: "Historian Magnifier"}
+      5: {map: splendide, x: 198, y: 178, name: "Grumbling Soldier"}
+      7: {map: mid_campin, x: 90, y: 121, name: "Hibba Agip"}
+      51: {map: spl_in01, x: 109, y: 60, name: "Commander Lebiordirr"}
+      52: {map: man_in01, x: 311, y: 57, name: "Neat Etorr"}
+      61: {map: mid_camp, x: 271, y: 299, name: "Historian Magnifier"}
+      81: {map: spl_in01, x: 109, y: 60, name: "Commander Lebiordirr"}
+      82: {map: man_in01, x: 311, y: 57, name: "Neat Etorr"}
+      91: {map: spl_in01, x: 104, y: 56, name: "Aide Arioss"}
+      92: {map: man_in01, x: 291, y: 62, name: "Laphine Prisoner"}
+      101: {map: spl_in01, x: 104, y: 56, name: "Aide Arioss"}
+      102: {map: man_in01, x: 291, y: 62, name: "Laphine Prisoner"}
+      111: {map: nyd_dun02, x: 100, y: 201, name: "Yggdrasil Gatekeeper"}
+      121: {map: spl_in01, x: 104, y: 56, name: "Aide Arioss"}
+  133:
+    sapha:
+      4: {map: man_in01, x: 315, y: 52, name: "Guard Captain Avalanche"}
+      5: {map: dic_in01, x: 42, y: 264, name: "Adventurer Clerk"}
+    doha:
+      1: {map: mid_campin, x: 168, y: 170, name: "Inspector Doha"}
+      3: {map: dic_in01, x: 245, y: 119, name: "Shay"}
+      5: {map: dic_fild01, x: 231, y: 174, name: "BK"}
+      9: {map: dic_in01, x: 245, y: 119, name: "Shay"}
+      12: {map: dic_in01, x: 42, y: 264, name: "Adventurer Clerk"}
+      13: {map: dic_in01, x: 300, y: 280, name: "Minister Ahat"}
+      16: {map: dic_in01, x: 294, y: 276, name: "Secret Adjutant"}
+      18: {map: dic_in01, x: 300, y: 280, name: "Minister Ahat"}
+      19: {map: dic_in01, x: 158, y: 188, name: "Jarute HesLanta"}
+      22: {map: mid_campin, x: 168, y: 170, name: "Inspector Doha"}
+      23: {map: mid_camp, x: 216, y: 246}
+    frede:
+      1: {map: dic_in01, x: 165, y: 104, name: "Frede"}
+      5: {map: dic_in01, x: 349, y: 129, name: "Bouy"}
+      8: {map: dic_in01, x: 165, y: 104, name: "Frede"}
+  141:
+    theore:
+      1: {map: mid_camp, x: 148, y: 222, name: "Theore"}
+      10: {map: splendide, x: 119, y: 138, name: "Kusmi"}
+      15: {map: mora, x: 55, y: 124, name: "Jones"}
+      17: {map: splendide, x: 121, y: 260, name: "Daphrer"}
+      18: {map: mid_camp, x: 148, y: 222, name: "Theore"}
+    mistwood:
+      3: {map: mora, x: 46, y: 152, name: "Flower Smelling Lady"}
+      4: {map: mora, x: 48, y: 152, name: "Sharp Eyed Man"}
+    research_tools:
+      1: {map: mora, x: 31, y: 138, name: "Raffle Researcher"}
+    lope:
+      1: {map: mora, x: 65, y: 145, name: "Pitt"}
+      2: {map: mora, x: 117, y: 66, name: "Euridi"}
+      3: {map: mora, x: 65, y: 145, name: "Pitt"}
+      4: {map: mora, x: 117, y: 66, name: "Euridi"}
+      5: {map: mora, x: 65, y: 145, name: "Pitt"}
+      6: {map: mora, x: 115, y: 68, name: "Euridi's Friend"}
+      7: {map: bif_fild01, x: 132, y: 338, name: "Lope"}
+      9: {map: mora, x: 117, y: 66, name: "Euridi"}
+      10: {map: mora, x: 115, y: 68, name: "Euridi's Friend"}
+    knights:
+      12: {map: mora, x: 114, y: 163, name: "Knights Head"}
+  142:
+    ecl_entrance:
+      1: {map: ecl_fild01, x: 111, y: 320, name: "Immigration Officer"}
+      2: {map: ecl_fild01, x: 94, y: 322, name: "Security Guard"}
+    wolf_hood:
+      4: {map: eclage, x: 102, y: 32, name: "Fairy Carpenter"}
+      5: {map: ecl_fild01, x: 192, y: 94, name: "Golie"}
+      6: {map: eclage, x: 102, y: 32, name: "Fairy Carpenter"}
+      7: {map: eclage, x: 283, y: 275, name: "Glaces"}
+      8: {map: eclage, x: 191, y: 200, name: "Yube"}
+      9: {map: eclage, x: 283, y: 275, name: "Glaces"}
+      10: {map: ecl_in01, x: 73, y: 51, name: "Murah"}
+      11: {map: eclage, x: 265, y: 166, name: "Shul"}
+      12: {map: eclage, x: 137, y: 169, name: "Tato"}
+      13: {map: eclage, x: 191, y: 200, name: "Yube"}
+      15: {map: eclage, x: 283, y: 275, name: "Glaces"}
+      16: {map: eclage, x: 266, y: 216, name: "Moreng"}
+      18: {map: ecl_in01, x: 60, y: 71, name: "Old Man"}
+      19: {map: ecl_fild01, x: 97, y: 315, name: "Traveler"}
+      20: {map: ecl_in01, x: 70, y: 88, name: "Sack Merchant"}
+      21: {map: eclage, x: 266, y: 216, name: "Moreng"}
+      22: {map: eclage, x: 283, y: 275, name: "Glaces"}
+      23: {map: ecl_in04, x: 182, y: 224, name: "Yube"}
+      25: {map: ecl_in01, x: 44, y: 53, name: "Delivery Man"}
+      26: {map: ecl_in04, x: 182, y: 224, name: "Yube"}
+      27: {map: ecl_in04, x: 179, y: 226, name: "Oliver"}
+      28: {map: eclage, x: 292, y: 265}
+      29: {map: ecl_in04, x: 226, y: 231, name: "Du Lian"}
+    big_beautiful:
+      2: {map: ecl_in02, x: 149, y: 117, name: "Wuhuru"}
+      7: {map: eclage, x: 282, y: 255, name: "Wuhari"}
+      10: {map: eclage, x: 163, y: 228, name: "Goatie"}
+      11: {map: eclage, x: 170, y: 195, name: "Svery"}
+      14: {map: eclage, x: 282, y: 255, name: "Wuhari"}
+      17: {map: eclage, x: 170, y: 195, name: "Svery"}
+      18: {map: eclage, x: 163, y: 228, name: "Goatie"}
+      20: {map: ecl_fild01, x: 70, y: 285, name: "Giranni"}
+      21: {map: ecl_fild01, x: 269, y: 165, name: "A Laphine corpse"}
+      22: {map: ecl_fild01, x: 70, y: 285, name: "Giranni"}
+      23: {map: ecl_in02, x: 149, y: 117, name: "Wuhuru"}
+      24: {map: eclage, x: 282, y: 255, name: "Wuhari"}
+    light_dark:
+      2: {map: ecl_in02, x: 133, y: 115, name: "Prison Guard"}
+      3: {map: ecl_in02, x: 146, y: 114, name: "Clever"}
+      8: {map: ecl_in02, x: 133, y: 115, name: "Prison Guard"}
+      9: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      13: {map: mid_camp, x: 173, y: 257, name: "Shelby"}
+      14: {map: mid_camp, x: 179, y: 258, name: "Ford"}
+      15: {map: mid_camp, x: 173, y: 257, name: "Shelby"}
+      16: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      19: {map: ecl_in04, x: 105, y: 216, name: "Hiel's Workshop"}
+      20: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      21: {map: ecl_in02, x: 146, y: 114, name: "Clever"}
+      23: {map: ecl_in01, x: 82, y: 80, name: "Monthly Eclage"}
+      25: {map: ecl_in02, x: 146, y: 114, name: "Clever"}
+      26: {map: ecl_in02, x: 133, y: 115}
+      27: {map: ecl_in02, x: 146, y: 114, name: "Clever"}
+      29: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      30: {map: eclage, x: 291, y: 301}
+      31: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      32: {map: ecl_tdun01, x: 60, y: 56}
+      34: {map: ecl_fild01, x: 183, y: 94}
+      35: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      36: {map: ecl_in04, x: 105, y: 216, name: "Hiel's Workshop"}
+      37: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      38: {map: ecl_in04, x: 105, y: 216, name: "Hiel's Workshop"}
+      39: {map: ecl_tdun01, x: 60, y: 56}
+      41: {map: ecl_in04, x: 109, y: 215, name: "Hiel"}
+      42: {map: ecl_in02, x: 146, y: 114, name: "Clever"}
+      43: {map: ecl_in04, x: 105, y: 216, name: "Hiel's Workshop"}
+    strange_land:
+      2: {map: ecl_in01, x: 32, y: 52, name: "Traveler Fome"}
+      3: {map: ecl_in01, x: 82, y: 70, name: "Eclage Guard"}
+      4: {map: ecl_in03, x: 245, y: 93, name: "Chief of Staff"}
+      5: {map: ecl_in01, x: 82, y: 70, name: "Eclage Guard"}
+      6: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+      7: {map: ecl_in01, x: 82, y: 70, name: "Eclage Guard"}
+      8: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+      9: {map: ecl_in03, x: 245, y: 93, name: "Chief of Staff"}
+      10: {map: ecl_in01, x: 32, y: 52, name: "Traveler Fome"}
+      11: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+      14: {map: ecl_tdun04, x: 32, y: 35, name: "Hisie"}
+      16: {map: ecl_in03, x: 245, y: 93, name: "Chief of Staff"}
+      18: {map: ecl_tdun04, x: 32, y: 35, name: "Hisie"}
+      19: {map: eclage, x: 307, y: 237, name: "Normal Yai"}
+      20: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+      21: {map: que_avan01, x: 18, y: 38, name: "Desk"}
+      22: {map: que_avan01, x: 25, y: 41, name: "Hisie"}
+      23: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+      24: {map: ecl_tdun04, x: 32, y: 35, name: "Hisie"}
+      25: {map: ecl_in03, x: 245, y: 93, name: "Chief of Staff"}
+      26: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+      27: {map: ecl_in03, x: 245, y: 93, name: "Chief of Staff"}
+      30: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+      31: {map: bif_fild02, x: 311, y: 91, name: "Dead Laphine"}
+      32: {map: ecl_in03, x: 41, y: 90, name: "Mayor Jun Kardui"}
+  143:
+    dimensional:
+      1: {map: morocc, x: 138, y: 238, name: "Piled Rags"}
+      5: {map: moc_ruins, x: 106, y: 140, name: "Tamarin"}
+      7: {map: dali, x: 112, y: 69, name: "Tamarin"}
+      8: {map: dali02, x: 90, y: 62, name: "Sand Mound"}
+      9: {map: moro_vol, x: 132, y: 140, name: "Tamarin"}
+      15: {map: moro_vol, x: 142, y: 131, name: "Barget Tiblack"}
+      17: {map: moro_vol, x: 132, y: 140, name: "Tamarin"}
+      18: {map: moro_vol, x: 198, y: 179, name: "Tamarin"}
+      19: {map: moro_vol, x: 142, y: 131, name: "Barget Tiblack"}
+      20: {map: moro_vol, x: 105, y: 71, name: "Instructor Rugen"}
+      21: {map: moro_vol, x: 104, y: 70, name: "Intoxicated Patient"}
+      22: {map: moro_vol, x: 105, y: 71, name: "Instructor Rugen"}
+      23: {map: moro_vol, x: 142, y: 131, name: "Barget Tiblack"}
+  99:
+    eden_recruit:
+      1: {map: moc_para01, x: 133, y: 170, name: "Commander Arquien"}
+    atnad_team:
+      9: {map: verus03, x: 103, y: 177, name: "Machinist Lloyd"}
+      12: {map: verus04, x: 179, y: 165, name: "Commander Louis"}
+      14: {map: verus03, x: 107, y: 177, name: "Luke Lapez"}
+      17: {map: verus04, x: 144, y: 193, name: "Ian Atnad"}
+    memory_player:
+      21: {map: moc_para01, x: 133, y: 170, name: "Commander Arquien"}
+      23: {map: verus02, x: 60, y: 30, name: "Strewn paper"}
+      24: {map: verus04, x: 170, y: 150, name: "Record player"}
+    rekenber_hq:
+      31: {map: lhz_in01, x: 270, y: 257, name: "Rekenber Chairman"}
+      32: {map: lhz_in01, x: 272, y: 255, name: "Ian Atnad"}
+      33: {map: lhz_in01, x: 267, y: 257, name: "Chief Secretary"}
+    traces:
+      6: {map: verus04, x: 116, y: 226, name: "Fountain"}
+      7: {map: verus04, x: 95, y: 238, name: "Sundries"}
+      8: {map: verus04, x: 79, y: 249, name: "Tree"}
+      9: {map: verus04, x: 62, y: 255, name: "Signboard"}
+      10: {map: verus03, x: 46, y: 23, name: "Du"}
+      11: {map: verus03, x: 44, y: 65, name: "Fountain"}
+      12: {map: verus03, x: 88, y: 237, name: "Mark"}
+      13: {map: verus03, x: 51, y: 256, name: "Tamarin"}
+      14: {map: verus03, x: 35, y: 254, name: "Maggi"}
+    vestige:
+      2: {map: un_bunker, x: 100, y: 96, name: "Mark"}
+      3: {map: un_bunker, x: 363, y: 171, name: "Alph"}
+      4: {map: un_bunker, x: 388, y: 86, name: "Alph"}
+      5: {map: un_myst, x: 27, y: 208, name: "Verity"}
+      6: {map: un_myst, x: 56, y: 206}
+      7: {map: un_myst, x: 100, y: 190, name: "Du"}
+  98:
+    banquet_hall:
+      5: {map: prt_cas, x: 183, y: 164}
+      6: {map: prt_cas, x: 25, y: 35, name: "Skia Nerius"}
+    blessing_ritual:
+      9: {map: prt_lib, x: 85, y: 82, name: "Ian Walther"}
+    royal_memories:
+      11: {map: prt_lib, x: 76, y: 80, name: "Lindt the Librarian"}
+      13: {map: prt_pri00, x: 58, y: 128, name: "Overwatcher Terketh"}
+    nerius_tea:
+      15: {map: prt_cas_q, x: 18, y: 136, name: "Spica Nerius"}
+      16: {map: prt_cas_q, x: 19, y: 85, name: "Kronecker G. Heine"}
+    consciousness:
+      18: {map: prt_lib_q, x: 91, y: 85, name: "Nillem"}
+    past_truth:
+      22: {map: prt_lib, x: 80, y: 79, name: "Kronecker G. Heine"}
+      23: {map: prt_cas_q, x: 21, y: 83, name: "Friedrich S. Heine"}
+  97:
+    secret_action:
+      1: {map: prt_cas_q, x: 23, y: 36, name: "Spica Nerius"}
+      2: {map: prt_cas_q, x: 21, y: 39, name: "Nihil M. Heine"}
+      3: {map: lhz_airport, x: 189, y: 39, name: "Crux"}
+      4: {map: lighthalzen, x: 186, y: 293}
+      6: {map: prt_cas_q, x: 21, y: 39, name: "Nihil M. Heine"}
+    sightseeing:
+      8: {map: lhz_in02, x: 239, y: 148, name: "Philopontess"}
+    rebel_negotiation:
+      10: {map: einbech, x: 46, y: 208, name: "Lazy"}
+      12: {map: einbech, x: 76, y: 131, name: "Lazy"}
+      13: {map: einbech, x: 217, y: 82, name: "Lazy"}
+      14: {map: rebel_in, x: 21, y: 45, name: "Lazy"}
+    leaders:
+      16: {map: rebel_in, x: 86, y: 61, name: "Lazy"}
+      17: {map: rebel_in, x: 65, y: 46, name: "Rebellion Squadder"}
+    doubt:
+      2: {map: rebel_in, x: 164, y: 88, name: "Dien"}
+      4: {map: rebel_in, x: 210, y: 89, name: "Special Force commander"}
+      5: {map: rebel_in, x: 122, y: 71, name: "Rebellion leader"}
+      6: {map: rebel_in, x: 119, y: 68, name: "Rebellion Guard leader"}
+      7: {map: rebel_in, x: 122, y: 71, name: "Rebellion leader"}
+      8: {map: rebel_in, x: 121, y: 69, name: "Dien"}
+      9: {map: rebel_in, x: 122, y: 71, name: "Rebellion leader"}
+    homecoming:
+      24: {map: que_swat, x: 145, y: 57, name: "Philopontess"}
+  86:
+    mansion_sewer:
+      1: {map: sp_cor, x: 255, y: 285, name: "Rookie"}
+      2: {map: ba_pw02, x: 90, y: 93, name: "???????????????"}
+      4: {map: ba_pw01, x: 14, y: 115}
+      5: {map: ba_pw01, x: 87, y: 290, name: "Alp"}
+      6: {map: ba_in01, x: 20, y: 319, name: "Lasis"}
+      7: {map: ba_maison, x: 70, y: 145, name: "Tamarin"}
+    mansion_guest:
+      9: {map: ba_maison, x: 74, y: 150, name: "Mansion Manager ¥á"}
+      10: {map: ba_maison, x: 146, y: 109, name: "Tasty"}
+      12: {map: ba_maison, x: 334, y: 143, name: "Repeater"}
+      13: {map: ba_maison, x: 245, y: 206, name: "Gabriel"}
+      14: {map: ba_maison, x: 74, y: 150, name: "Mansion Manager ¥á"}
+    managers_story:
+      15: {map: ba_in01, x: 206, y: 106, name: "Philofontes"}
+      16: {map: ba_in01, x: 203, y: 103, name: "Dien"}
+      17: {map: ba_in01, x: 202, y: 108, name: "Rookie"}
+      18: {map: ba_in01, x: 208, y: 110, name: "Ridsh"}
+      19: {map: ba_in01, x: 207, y: 102, name: "Kaya Toss"}
+      20: {map: ba_in01, x: 202, y: 108, name: "Rookie"}
+      21: {map: ba_maison, x: 103, y: 92, name: "Kaya Toss"}
+      24: {map: ba_in01, x: 207, y: 102, name: "Kaya Toss"}
+    tracking_illusion:
+      26: {map: ba_maison, x: 150, y: 47}
+      27: {map: ba_maison, x: 303, y: 141, name: "Elena Bolkova"}
+      28: {map: ba_in01, x: 20, y: 145, name: "Elena Bolkova"}
+      29: {map: ba_in01, x: 15, y: 147, name: "Elyumina"}
+      30: {map: ba_in01, x: 51, y: 157, name: "Est"}
+      32: {map: ba_in01, x: 26, y: 266, name: "Smart Elly"}
+    royal_greeting:
+      34: {map: prt_cas, x: 138, y: 342}
+      35: {map: prt_cas, x: 325, y: 263, name: "Nyhill M. Heine"}
+    quiet_library:
+      1: {map: ba_maison, x: 85, y: 111, name: "Fountain"}
+      2: {map: ba_in01, x: 211, y: 183}
+      3: {map: ba_lib, x: 157, y: 19, name: "Mansion Manager ¥â"}
+    bathhouse:
+      1: {map: ba_bath, x: 165, y: 43, name: "Shrine"}
+      2: {map: ba_bath, x: 286, y: 68, name: "Boiler"}
+      3: {map: ba_bath, x: 270, y: 94}
+      4: {map: ba_bath, x: 165, y: 43, name: "Shrine"}
+      5: {map: ba_bath, x: 203, y: 58}
+      6: {map: ba_bath, x: 55, y: 55}
+      7: {map: ba_bath, x: 306, y: 121}
+      8: {map: ba_bath, x: 21, y: 276}
+      9: {map: ba_bath, x: 155, y: 305}
+      10: {map: ba_bath, x: 286, y: 298}
+    warehouse:
+      1: {map: ba_2whs01, x: 150, y: 51, name: "Chirp"}
+      2: {map: ba_2whs01, x: 276, y: 290, name: "Lock"}
+      3: {map: ba_2whs01, x: 150, y: 51, name: "Chirp"}
+      5: {map: ba_2whs01, x: 276, y: 290, name: "Lock"}
+      6: {map: ba_2whs02, x: 37, y: 312}
+      7: {map: ba_2whs02, x: 31, y: 50, name: "Junk"}
+      8: {map: ba_2whs02, x: 129, y: 82, name: "Junk"}
+      9: {map: ba_2whs02, x: 239, y: 124, name: "Junk"}
+      10: {map: ba_2whs02, x: 37, y: 312}
+      11: {map: ba_2whs01, x: 150, y: 51, name: "Chirp"}
+    water_garden:
+      1: {map: ba_maison, x: 169, y: 270, name: "Need"}
+      2: {map: ba_maison, x: 239, y: 47, name: "Seihyu"}
+      4: {map: ba_maison, x: 234, y: 51, name: "Elyumina"}
+  80:
+    towards_rachel:
+      1: {map: rachel, x: 182, y: 176, name: "Masked Girl"}
+      2: {map: rachel, x: 184, y: 171, name: "Crowd"}
+      4: {map: ra_temple, x: 30, y: 142}
+      7: {map: ra_temin, x: 173, y: 40, name: "Guard Dent"}
+    nirens_request:
+      8: {map: ra_temin, x: 174, y: 38, name: "Guard Neil"}
+      9: {map: ra_temin, x: 172, y: 36, name: "Priest Freya"}
+      10: {map: ra_temin, x: 213, y: 87, name: "Niren"}
+      11: {map: ra_temin, x: 174, y: 38, name: "Guard Neil"}
+      12: {map: rachel, x: 137, y: 135, name: "Villager"}
+      13: {map: rachel, x: 105, y: 134, name: "Villager"}
+      14: {map: rachel, x: 69, y: 117, name: "Villager"}
+      15: {map: rachel, x: 70, y: 147, name: "Maram"}
+    gray_children:
+      16: {map: rachel, x: 70, y: 147, name: "Maram"}
+      17: {map: rachel, x: 87, y: 122, name: "Merchant"}
+      18: {map: rachel, x: 107, y: 102, name: "Merchant"}
+      23: {map: rachel, x: 108, y: 74, name: "Dumplings"}
+      24: {map: rachel, x: 122, y: 120, name: "Mark"}
+      25: {map: rachel, x: 70, y: 147, name: "Maram"}
+      26: {map: rachel, x: 107, y: 102, name: "Merchant"}
+      27: {map: rachel, x: 41, y: 132, name: "Box"}
+      28: {map: ra_fild11, x: 354, y: 235, name: "Merchant"}
+    maze_of_oz:
+      29: {map: ra_fild10, x: 179, y: 176, name: "Merchant"}
+      31: {map: gw_fild01, x: 273, y: 339}
+      32: {map: gw_fild01, x: 35, y: 102, name: "Maram"}
+      33: {map: gw_fild01, x: 41, y: 103, name: "Suad"}
+      34: {map: gw_fild01, x: 35, y: 102, name: "Maram"}
+      35: {map: wolfvill, x: 143, y: 113, name: "Imril"}
+    wolf_tournament:
+      36: {map: wolfvill, x: 143, y: 113, name: "Imril"}
+      37: {map: wolfvill, x: 180, y: 179, name: "Village Boy"}
+      38: {map: wolfvill, x: 146, y: 148}
+    source_of_weapons:
+      41: {map: wolfvill, x: 146, y: 148}
+      43: {map: rachel, x: 75, y: 44, name: "Bearded Jack"}
+      44: {map: veins, x: 293, y: 282, name: "Dandelion"}
+      45: {map: que_thr, x: 133, y: 53, name: "Maram"}
+      47: {map: wolfvill, x: 143, y: 110, name: "Maram"}
+    wolf_among_sheep:
+      48: {map: wolfvill, x: 131, y: 257, name: "Goods"}
+      50: {map: rachel, x: 169, y: 245, name: "Ordinary Person"}
+      52: {map: rachel, x: 116, y: 200, name: "Niren"}
+    high_priest_villa:
+      53: {map: oz_dun01, x: 223, y: 116, name: "Appointment Point"}
+      55: {map: ra_temin, x: 256, y: 130, name: "Temple Knight"}

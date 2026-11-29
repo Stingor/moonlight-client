@@ -294,6 +294,43 @@ ro::core::Result<RecommendedCatalog> RecommendedCatalog::Parse(std::string_view 
   return catalog;
 }
 
+ro::core::Result<std::size_t> RecommendedCatalog::ApplyGuides(std::string_view yaml_text) {
+  YAML::Node whole;
+  try {
+    whole = YAML::Load(std::string(yaml_text));
+  } catch (const YAML::Exception& failure) {
+    return ro::core::Fail(ro::core::ErrorCode::kCorruptData,
+                          std::string("guides : YAML illisible : ") + failure.what());
+  }
+  if (!whole.IsMap() || quest_yaml::SchemaVersion(whole) != kSupportedVersion) {
+    return ro::core::Fail(ro::core::ErrorCode::kUnsupportedVersion, "guides : version non gérée");
+  }
+  std::size_t guided = 0;
+  const YAML::Node guides = whole["guides"];
+  if (!guides || !guides.IsMap()) {
+    return guided;
+  }
+  for (RecommendedQuest& entry : entries_) {
+    const YAML::Node steps = guides[std::to_string(entry.entry_id)];
+    if (!entry.chain.has_value() || !steps || !steps.IsMap()) {
+      continue;
+    }
+    for (QuestChainStep& step : entry.chain->steps) {
+      const YAML::Node guide = steps[step.key];
+      if (step.home_entry_id != 0 || !step.guide.empty() || !guide) {
+        continue;
+      }
+      try {
+        step.guide = ReadGuide(guide);
+      } catch (const YAML::Exception&) {
+        continue;
+      }
+      guided += step.guide.empty() ? 0 : 1;
+    }
+  }
+  return guided;
+}
+
 const RecommendedQuest* RecommendedCatalog::Find(std::uint32_t entry_id) const {
   const auto found = std::ranges::find(entries_, entry_id, &RecommendedQuest::entry_id);
   return found != entries_.end() ? &*found : nullptr;

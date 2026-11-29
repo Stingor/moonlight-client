@@ -222,6 +222,67 @@ recommended:
   CHECK(refused->skipped() == 1);
 }
 
+TEST_CASE("les guides relevés s'ajoutent sans écraser un guide écrit à la main",
+          "[recommended_catalog]") {
+  constexpr const char* kSteps = R"(version: 1
+language: en
+recommended:
+  1:
+    title: "Deux étapes"
+    chain:
+      steps:
+        hand:
+          title: Hand
+          variable: ep_hand
+          guide: { 1: { map: written, x: 1, y: 1 } }
+        found:
+          title: Found
+          variable: ep_found
+      lines: [ { color: "000000", stops: [hand, found] } ]
+)";
+  constexpr const char* kGuides = R"(version: 1
+guides:
+  1:
+    hand:
+      1: {map: relevee, x: 2, y: 2}
+    found:
+      4: {map: relevee, x: 3, y: 5, name: "Mayor"}
+    unknown:
+      1: {map: nowhere, x: 0, y: 0}
+  9:
+    hand:
+      1: {map: nowhere, x: 0, y: 0}
+)";
+  auto catalog = RecommendedCatalog::Parse(kSteps, "fr");
+  REQUIRE(catalog.has_value());
+  const auto guided = catalog->ApplyGuides(kGuides);
+  REQUIRE(guided.has_value());
+  CHECK(*guided == 1);
+  const auto& steps = catalog->Find(1)->chain->steps;
+  REQUIRE(steps[0].guide.size() == 1);
+  CHECK(steps[0].guide[0].second.map_name == "written");
+  REQUIRE(steps[1].guide.size() == 1);
+  CHECK(steps[1].guide[0].first == 4);
+  CHECK(steps[1].guide[0].second.cell_y == 5);
+  CHECK_FALSE(catalog->ApplyGuides("version: 2\nguides: {}\n").has_value());
+}
+
+TEST_CASE("les guides livrés avec le client se relisent", "[recommended_catalog]") {
+  const std::filesystem::path root = std::filesystem::path(__FILE__).parent_path() / ".." / "..";
+  const auto read = [](const std::filesystem::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    std::ostringstream text;
+    text << file.rdbuf();
+    return text.str();
+  };
+  const std::filesystem::path tables = root / "dist" / "data" / "yaml_files";
+  auto catalog = RecommendedCatalog::Parse(read(tables / "recommended_quests.yml"), "fr");
+  REQUIRE(catalog.has_value());
+  const auto guided = catalog->ApplyGuides(read(tables / "recommended_guides.yml"));
+  REQUIRE(guided.has_value());
+  CHECK(*guided > 0);
+}
+
 TEST_CASE("une étape attendue sur une autre affiche s'emprunte à celle-ci",
           "[recommended_catalog]") {
   constexpr const char* kShared = R"(version: 1

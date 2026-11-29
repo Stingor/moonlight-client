@@ -525,6 +525,18 @@ void LoadRecommendedCatalog(ro::vfs::Vfs& vfs, GamePieces& pieces) {
   }
   ro::core::LogInfo("quêtes : {} recommandation(s), {} écartée(s)", catalog->entries().size(),
                     catalog->skipped());
+  // LES GUIDES, à part : absents, une étape en cours montre son PNJ de départ.
+  if (const auto guides = vfs.Read(kRecommendedGuidesPath); !guides) {
+    ro::core::LogWarning("quêtes : {} illisible ({}) — aucun guide", kRecommendedGuidesPath,
+                         ro::core::Describe(guides.error()));
+  } else if (const auto guided = catalog->ApplyGuides(
+                 std::string_view(reinterpret_cast<const char*>(guides->data()), guides->size()));
+             !guided) {
+    ro::core::LogWarning("quêtes : {} — {}", kRecommendedGuidesPath,
+                         ro::core::Describe(guided.error()));
+  } else {
+    ro::core::LogInfo("quêtes : {} étape(s) recommandée(s) guidée(s)", *guided);
+  }
   *pieces.recommended_catalog = std::move(*catalog);
 }
 

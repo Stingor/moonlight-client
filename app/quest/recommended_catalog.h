@@ -22,6 +22,8 @@ namespace moonclient {
 
 inline constexpr std::string_view kRecommendedCatalogPath =
     "data\\yaml_files\\recommended_quests.yml";
+inline constexpr std::string_view kRecommendedGuidesPath =
+    "data\\yaml_files\\recommended_guides.yml";
 
 struct RecommendedQuest {
   // La clé de l'affiche dans le fichier ; elle ne désigne aucune quête.
@@ -51,6 +53,12 @@ class RecommendedCatalog {
   // l'affiche est écartée.
   [[nodiscard]] static ro::core::Result<RecommendedCatalog> Parse(std::string_view yaml_text,
                                                                   std::string_view language);
+
+  // LES GUIDES RELEVÉS dans les scripts du serveur (`recommended_guides.yml`) :
+  // chaque étape qu'ils nomment reçoit le sien, sauf celle qui en porte déjà un
+  // écrit à la main. Une affiche ou une étape inconnue ne compte pas ; une
+  // entrée mal formée ne guide pas son étape. Rend le nombre d'étapes guidées.
+  ro::core::Result<std::size_t> ApplyGuides(std::string_view yaml_text);
 
   // Dans l'ordre du fichier.
   [[nodiscard]] const std::vector<RecommendedQuest>& entries() const noexcept { return entries_; }

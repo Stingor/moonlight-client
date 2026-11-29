@@ -665,9 +665,10 @@ recommended:
               Luego te confía la investigación sobre Avant, el erudito en magia, y el Orbe, que termina tras la pista del jefe de estado mayor.
               Esta segunda mitad pide el nivel base 120.
           npc: { sprite: 4_F_DOGTRAVELER, map: ecl_in01, x: 32, y: 52 }
-          # Le PNJ dont le script fait passer ep14_2_mylord à la valeur suivante.
-          # À 7, trois habitants à aider, et à 10, des rumeurs à recueillir : on
-          # en nomme un seul.
+          # Écrit à la main, il prime sur recommended_guides.yml : à 21, Normal Yai
+          # fait entrer au laboratoire, et à 29 l'instance s'ouvre par l'entrée
+          # fermée, ce que le relevé des scripts ne voit pas. À 7, trois
+          # habitants à aider, et à 10, des rumeurs à recueillir : on en nomme un.
           guide:
             3: { map: ecl_in01, x: 82, y: 70 }      # Eclage Guard
             4: { map: ecl_in03, x: 245, y: 93 }     # Chief of Staff
