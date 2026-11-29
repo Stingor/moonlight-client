@@ -115,6 +115,11 @@ void DrawTradePrice(std::int64_t base_price, std::int64_t price, ImVec4 color,
 // consigne trop longue ne se rogne pas.
 void DrawTradeHint(std::string_view text);
 
+// À LA SUITE DE L'ÉLÉMENT PRÉCÉDENT quand `width` y tient, sinon à la ligne.
+// Un texte qui revient à la ligne, posé à côté d'un élément proche du bord,
+// n'aurait que quelques pixels : il s'écrirait une lettre par ligne.
+void SameLineIfRoom(float width);
+
 // La place que réserve, sous une liste, le pied d'une fenêtre de commerce : un
 // filet puis une ligne de boutons. Comptée au pixel près, sans quoi la fenêtre
 // déborde et s'offre un ascenseur qui n'a rien à faire défiler.

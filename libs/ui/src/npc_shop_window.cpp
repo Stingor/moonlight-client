@@ -326,9 +326,10 @@ void DrawSellList(NpcShopWindowState& state, const NpcShopView& view, const Skin
                       : core::Tr("Ajoute tout ce qui est vendable ; la boutique se fermera après "
                                  "la vente."));
     }
-    ImGui::SameLine();
+    const char* kinds_label = core::Tr("Ajouter par type");
+    SameLineIfRoom(ImGui::CalcTextSize(kinds_label).x + SkinComboChromeWidth(art));
     DrawSellKinds(state, view, art);
-    ImGui::SameLine();
+    SameLineIfRoom(SkinCheckBoxWidth(core::Tr("Masquer les favoris du storage"), art));
   }
   // LA CASE EST LÀ MÊME QUAND ELLE A TOUT RETIRÉ : sinon, plus moyen de la
   // décocher.
@@ -341,7 +342,7 @@ void DrawSellList(NpcShopWindowState& state, const NpcShopView& view, const Skin
         core::Tr("Retire de la liste les items étoilés dans le storage ; « Tout ajouter "
                  "au panier » ne les prend plus."));
   }
-  ImGui::SameLine();
+  SameLineIfRoom(SkinCheckBoxWidth(core::Tr("Masquer les items de quête"), art));
   bool hide_quest_items = state.hide_quest_items;
   if (SkinCheckBox(core::Tr("Masquer les items de quête"), &hide_quest_items, art)) {
     action.toggle_quest_items = true;
@@ -351,30 +352,23 @@ void DrawSellList(NpcShopWindowState& state, const NpcShopView& view, const Skin
         core::Tr("Retire de la liste les items de quête ; « Tout ajouter au panier » ne "
                  "les prend plus."));
   }
-  if (view.hidden_quest_items > 0) {
-    ImGui::SameLine();
+  // Chaque compte suit la ligne s'il y tient entier, sinon passe dessous.
+  const auto draw_hidden = [](int hidden_count, const std::string& hidden) {
+    if (hidden_count <= 0) {
+      return;
+    }
+    SameLineIfRoom(ImGui::CalcTextSize(hidden.c_str()).x);
     ImGui::AlignTextToFramePadding();
-    std::array<char, kHintBytes> hidden{};
-    std::snprintf(hidden.data(), hidden.size(), core::Tr("%d item(s) de quête masqué(s)"),
-                  view.hidden_quest_items);
-    DrawTradeHint(hidden.data());
-  }
-  if (view.hidden_favorites > 0) {
-    ImGui::SameLine();
-    ImGui::AlignTextToFramePadding();
-    std::array<char, kHintBytes> hidden{};
-    std::snprintf(hidden.data(), hidden.size(),
-                  core::Tr("%d favori(s) masqué(s) par le verrou de vente"), view.hidden_favorites);
-    DrawTradeHint(hidden.data());
-  }
-  if (view.hidden_storage_favorites > 0) {
-    ImGui::SameLine();
-    ImGui::AlignTextToFramePadding();
-    std::array<char, kHintBytes> hidden{};
-    std::snprintf(hidden.data(), hidden.size(), core::Tr("%d favori(s) du storage masqué(s)"),
-                  view.hidden_storage_favorites);
-    DrawTradeHint(hidden.data());
-  }
+    DrawTradeHint(hidden);
+  };
+  draw_hidden(view.hidden_quest_items,
+              core::Printed(core::Tr("%d item(s) de quête masqué(s)"), view.hidden_quest_items));
+  draw_hidden(view.hidden_favorites,
+              core::Printed(core::Tr("%d favori(s) masqué(s) par le verrou de vente"),
+                            view.hidden_favorites));
+  draw_hidden(
+      view.hidden_storage_favorites,
+      core::Printed(core::Tr("%d favori(s) du storage masqué(s)"), view.hidden_storage_favorites));
   if (!view.server_filter_note.empty()) {
     DrawTradeHint(view.server_filter_note);
   }

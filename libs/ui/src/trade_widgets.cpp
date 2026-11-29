@@ -220,6 +220,13 @@ void DrawTradeHint(std::string_view text) {
   ImGui::PopStyleColor();
 }
 
+void SameLineIfRoom(float width) {
+  ImGui::SameLine();
+  if (ImGui::GetContentRegionAvail().x < width) {
+    ImGui::NewLine();
+  }
+}
+
 float TradeFooterHeight(const SkinArt& art) {
   // L'interligne sous la liste, le filet et son interligne, puis la ligne la
   // plus haute du pied : le bouton habillé ou le texte aligné sur un cadre.
