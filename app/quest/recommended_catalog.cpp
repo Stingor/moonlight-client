@@ -31,6 +31,7 @@ constexpr int kSupportedVersion = 1;
   place.map_name = npc["map"].as<std::string>(std::string());
   place.cell_x = npc["x"].as<int>(0);
   place.cell_y = npc["y"].as<int>(0);
+  place.name = npc["name"].as<std::string>(std::string());
   return place;
 }
 
@@ -44,9 +45,10 @@ constexpr int kSupportedVersion = 1;
   return ids;
 }
 
-// « 14: { map, x, y } » par valeur de la variable, rangés par valeur croissante.
-[[nodiscard]] std::vector<std::pair<std::int32_t, QuestNpc>> ReadGuide(const YAML::Node& node) {
-  std::vector<std::pair<std::int32_t, QuestNpc>> guide;
+// « 14: { map, x, y } » ou « 14: [{ map, x, y }, …] » par valeur de la
+// variable, rangés par valeur croissante ; une liste vide : PNJ inconnu.
+[[nodiscard]] std::vector<QuestGuideStop> ReadGuide(const YAML::Node& node) {
+  std::vector<QuestGuideStop> guide;
   if (!node) {
     return guide;
   }
@@ -54,13 +56,24 @@ constexpr int kSupportedVersion = 1;
     throw YAML::BadConversion(node.Mark());
   }
   for (const auto& entry : node) {
-    std::optional<QuestNpc> npc = ReadNpc(entry.second);
-    if (!npc.has_value()) {
-      throw YAML::BadConversion(entry.second.Mark());
+    QuestGuideStop& stop = guide.emplace_back();
+    stop.from_value = entry.first.as<std::int32_t>();
+    const auto read_one = [&stop](const YAML::Node& place) {
+      std::optional<QuestNpc> npc = ReadNpc(place);
+      if (!npc.has_value()) {
+        throw YAML::BadConversion(place.Mark());
+      }
+      stop.npcs.push_back(std::move(*npc));
+    };
+    if (entry.second.IsSequence()) {
+      for (const YAML::Node& place : entry.second) {
+        read_one(place);
+      }
+    } else {
+      read_one(entry.second);
     }
-    guide.emplace_back(entry.first.as<std::int32_t>(), std::move(*npc));
   }
-  std::ranges::sort(guide, {}, &std::pair<std::int32_t, QuestNpc>::first);
+  std::ranges::sort(guide, {}, &QuestGuideStop::from_value);
   return guide;
 }
 

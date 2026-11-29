@@ -25,6 +25,14 @@
 
 namespace moonclient {
 
+// UN ARRÊT DU GUIDE d'une étape : à partir de cette valeur de sa variable, et
+// jusqu'à l'arrêt suivant, les PNJ qui la font avancer. Aucun : les scripts du
+// serveur n'en nomment pas à ce point.
+struct QuestGuideStop {
+  std::int32_t from_value = 0;
+  std::vector<QuestNpc> npcs;
+};
+
 struct QuestChainStep {
   // La clé de l'étape dans son parcours ; celle de `after` et des marques.
   std::string key;
@@ -34,9 +42,9 @@ struct QuestChainStep {
   // Ce qu'on y fait, en une ou deux lignes, balisage du jeu compris.
   std::string hint;
   std::optional<QuestNpc> npc;
-  // LE PNJ À VOIR SELON L'AVANCÉE, par valeur croissante de `variable` : chacun
-  // vaut de sa valeur jusqu'à la suivante. Il ne sert qu'à une étape en cours.
-  std::vector<std::pair<std::int32_t, QuestNpc>> guide;
+  // LES PNJ À VOIR SELON L'AVANCÉE, par valeur croissante de `variable`. Le
+  // guide ne sert qu'à une étape en cours.
+  std::vector<QuestGuideStop> guide;
   // LES QUÊTES DE L'ÉTAPE : l'une au journal, et l'étape est en cours.
   std::vector<std::uint32_t> quests;
   // L'une d'elles achevée, et l'étape l'est. Vide : celles de `quests`.
@@ -146,9 +154,20 @@ struct QuestStepStatus {
 [[nodiscard]] std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
                                                             const QuestChainFacts& facts);
 
-// LE PNJ QUE CETTE ÉTAPE FAIT VOIR : celui de son `guide` pour la valeur que le
-// serveur a dite, sinon son PNJ de départ ; nullptr : aucun.
-[[nodiscard]] const QuestNpc* GuideNpcOf(const QuestChainStep& step, const QuestChainFacts& facts);
+// LA QUÊTE OÙ L'ON EN EST dans une étape : celle du journal, sinon celle qui
+// suit sa dernière quête achevée, sinon sa première ; zéro : elle n'en a pas.
+[[nodiscard]] std::uint32_t CurrentQuestOfStep(const QuestChainStep& step,
+                                               const QuestChainFacts& facts);
+
+// LA VALEUR DE SA VARIABLE que le serveur a dite ; rien : pas de variable, ou
+// pas encore dite.
+[[nodiscard]] std::optional<std::int32_t> QuestStepVariable(const QuestChainStep& step,
+                                                            const QuestChainFacts& facts);
+
+// L'ARRÊT DE SON GUIDE pour cette valeur ; nullptr : valeur inconnue, ou sous
+// le premier arrêt — l'étape montre alors son PNJ de départ.
+[[nodiscard]] const QuestGuideStop* GuideStopOf(const QuestChainStep& step,
+                                                const QuestChainFacts& facts);
 
 // LES VARIABLES D'ÉPISODE que ce parcours lit, chacune une fois, ajoutées à
 // `into` si elles n'y sont pas déjà.

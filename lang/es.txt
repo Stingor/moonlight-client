@@ -26005,3 +26005,36 @@ tr: La ficha del atlas en la que estás; clic derecho: todas las que recorre la 
 
 fr: La fiche de l'atlas qui compte les quêtes de cette étape.
 tr: La ficha del atlas que cuenta las misiones de esta etapa.
+
+fr: %s = %s — commencée à %d, achevée à %d
+tr: %s = %s — empezada en %d, terminada en %d
+
+fr: Aucun PNJ connu à ce point de l'étape
+tr: Ningún PNJ conocido en este punto de la etapa
+
+fr: Aucun PNJ connu à ce point de l'étape : les scripts du serveur n'en nomment pas.
+tr: Ningún PNJ conocido en este punto de la etapa: los scripts del servidor no nombran ninguno.
+
+fr: L'étape dans l'onglet « Recommandées » ; clic droit : la suivre.
+tr: La etapa en la pestaña «Recomendadas»; clic derecho: seguirla.
+
+fr: Le panneau de suivi montre l'étape, où vous en êtes et le PNJ à voir.
+tr: El panel de seguimiento muestra la etapa, dónde estás y el PNJ que ver.
+
+fr: Ou aussi :
+tr: O también:
+
+fr: Parcours recommandés en cours
+tr: Recorridos recomendados en curso
+
+fr: Quête %zu sur %zu
+tr: Misión %zu de %zu
+
+fr: Quête {} sur {}
+tr: Misión {} de {}
+
+fr: Quête {} sur {} : {}
+tr: Misión {} de {}: {}
+
+fr: Variables d'épisode :
+tr: Variables de episodio:

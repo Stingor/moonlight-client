@@ -28,6 +28,8 @@ struct QuestChainBuffers {
   std::deque<std::string> texts;
   // Les fiches de l'atlas de chaque étape, que `QuestStage` pose après coup.
   std::deque<std::vector<ro::ui::QuestAtlasLinkView>> atlas_lists;
+  std::deque<std::vector<ro::ui::QuestNpcView>> npc_lists;
+  std::vector<std::string> variables;
   std::vector<std::size_t> line_of_step;
   std::vector<std::size_t> suggestions;
 

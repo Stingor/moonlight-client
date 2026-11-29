@@ -249,6 +249,57 @@ void DrawProgress(const QuestChainView& chain) {
 
 // L'ÉTAPE À FAIRE MAINTENANT : la première suggestion, dans une carte bordée,
 // avec son PNJ et de quoi la déplier.
+// LES PNJ DE L'ÉTAPE : le premier, puis les autres qui la font aussi avancer ;
+// ou le fait qu'aucun n'est nommé à ce point.
+void DrawStepNpcs(const QuestChainStepView& step, bool staff_tools, const SkinArt& skin,
+                  QuestWindowAction& action) {
+  if (step.npc_unknown) {
+    ColoredParagraph(FaintInk(), core::Tr("Aucun PNJ connu à ce point de l'étape : les scripts "
+                                          "du serveur n'en nomment pas."));
+    return;
+  }
+  DrawNpc(step.npc, staff_tools, skin, action);
+  if (step.other_npcs.empty()) {
+    return;
+  }
+  ColoredParagraph(FaintInk(), core::Tr("Ou aussi :"));
+  for (std::size_t rank = 0; rank < step.other_npcs.size(); ++rank) {
+    ImGui::PushID(static_cast<int>(rank));
+    DrawNpc(step.other_npcs[rank], staff_tools, skin, action);
+    ImGui::PopID();
+  }
+}
+
+// OÙ L'ON EN EST dans une étape en cours : son rang, puis la quête elle-même.
+void DrawStepProgress(const QuestChainStepView& step) {
+  if (step.current_rank == 0) {
+    return;
+  }
+  std::array<char, kLineBytes> line{};
+  std::snprintf(line.data(), line.size(), core::Tr("Quête %zu sur %zu"), step.current_rank,
+                step.quest_count);
+  ColoredParagraph(FaintInk(), line.data());
+  if (!step.current_title.empty()) {
+    BoldText(step.current_title, PaperInk(kDetailTitleText), 0.0F);
+  }
+  if (!step.current_summary.empty()) {
+    ColoredParagraph(FaintInk(), step.current_summary);
+  }
+}
+
+// POUR LE STAFF : la variable qui suit l'étape, sa valeur et sa plage.
+void DrawStepVariable(const QuestChainStepView& step, bool staff_tools) {
+  if (!staff_tools || step.variable.empty()) {
+    return;
+  }
+  const std::string value =
+      step.variable_value.has_value() ? std::to_string(*step.variable_value) : std::string("?");
+  std::array<char, kLineBytes> line{};
+  std::snprintf(line.data(), line.size(), core::Tr("%s = %s — commencée à %d, achevée à %d"),
+                Owned(step.variable).c_str(), value.c_str(), step.started_at, step.done_at);
+  ColoredParagraph(FaintInk(), line.data());
+}
+
 void DrawSuggestion(QuestWindowState& state, const QuestChainView& chain, bool staff_tools,
                     const SkinArt& skin, QuestWindowAction& action) {
   // LES ANNEXES qui restent n'empêchent pas un parcours d'être achevé.
@@ -274,7 +325,8 @@ void DrawSuggestion(QuestWindowState& state, const QuestChainView& chain, bool s
     ImGui::SameLine();
     ColoredParagraph(FaintInk(), step.episode);
   }
-  DrawNpc(step.npc, staff_tools, skin, action);
+  DrawStepProgress(step);
+  DrawStepNpcs(step, staff_tools, skin, action);
   if (step.journal_quest_id != 0) {
     if (SkinSmallButton(core::Tr("Ouvrir dans le journal"), skin)) {
       action.open_quest = step.journal_quest_id;
@@ -436,7 +488,9 @@ void DrawStepCard(QuestWindowState& state, std::uint32_t entry_id, const QuestCh
     ColoredParagraph(FaintInk(), core::Tr("Histoire annexe : le jeu ne la demande pas pour "
                                           "continuer, et elle ne compte pas dans l'avancée."));
   }
-  DrawNpc(step.npc, staff_tools, skin, action);
+  DrawStepProgress(step);
+  DrawStepNpcs(step, staff_tools, skin, action);
+  DrawStepVariable(step, staff_tools);
   bool buttons = false;
   if (step.journal_quest_id != 0) {
     if (SkinSmallButton(core::Tr("Ouvrir dans le journal"), skin)) {
@@ -449,6 +503,18 @@ void DrawStepCard(QuestWindowState& state, std::uint32_t entry_id, const QuestCh
       ImGui::SameLine();
     }
     DrawAtlasLinks(step.atlas, skin, action);
+    buttons = true;
+  }
+  // UNE ÉTAPE À FAIRE SE SUIT dans le panneau, comme une quête du journal.
+  if (step.look != QuestStepLook::kDone && step.home_entry_id == 0) {
+    if (buttons) {
+      ImGui::SameLine();
+    }
+    if (SkinSmallButton(step.tracked ? core::Tr("Ne plus suivre") : core::Tr("Suivre"), skin)) {
+      action.chain_track = QuestChainMark{
+          .entry_id = entry_id, .step_key = Owned(step.key), .marked = !step.tracked};
+    }
+    SkinTooltip(core::Tr("Le panneau de suivi montre l'étape, où vous en êtes et le PNJ à voir."));
     buttons = true;
   }
   if (step.markable) {
@@ -701,6 +767,14 @@ void DrawChain(QuestWindowState& state, std::uint32_t entry_id, const QuestChain
   ImGui::PushID("##parcours");
   SectionHeading(chain.title.empty() ? core::Tr("Parcours") : Owned(chain.title).c_str());
   DrawProgress(chain);
+  // POUR LE STAFF : les variables d'épisode du parcours, telles que le serveur
+  // les a dites.
+  if (staff_tools && !chain.variables.empty()) {
+    ColoredParagraph(FaintInk(), core::Tr("Variables d'épisode :"));
+    for (const std::string& variable : chain.variables) {
+      ColoredParagraph(FaintInk(), variable);
+    }
+  }
   DrawSuggestion(state, chain, staff_tools, skin, action);
   DrawLegend();
   // CE QUE LA SOURIS SURVOLAIT À L'IMAGE PRÉCÉDENTE s'éclaire ; le survol de

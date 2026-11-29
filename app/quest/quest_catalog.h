@@ -22,6 +22,8 @@ struct QuestNpc {
   std::string map_name;
   int cell_x = 0;
   int cell_y = 0;
+  // Le nom que le joueur lit ; vide : non dit.
+  std::string name;
 };
 
 // UN LIEU À ATTEINDRE, sans PNJ à y trouver : le nœud `place:` — la carte et

@@ -247,6 +247,23 @@ struct QuestChainStepView {
   // Ce qu'on y fait, balisage du jeu compris.
   std::span<const std::string> hint;
   std::optional<QuestNpcView> npc;
+  // EN COURS : les autres PNJ qui la font aussi avancer à ce point.
+  std::span<const QuestNpcView> other_npcs;
+  // EN COURS, les scripts du serveur ne nomment aucun PNJ à ce point : la
+  // carte le dit plutôt que d'en montrer un faux.
+  bool npc_unknown = false;
+  // EN COURS : la quête où l'on en est, et son rang parmi les quêtes de
+  // l'étape, à partir de 1 ; zéro : on ne le sait pas.
+  std::string_view current_title;
+  std::string_view current_summary;
+  std::size_t current_rank = 0;
+  std::size_t quest_count = 0;
+  // POUR LE STAFF : la variable qui suit l'étape, la valeur que le serveur a
+  // dite, et sa plage ; vide : aucune variable.
+  std::string_view variable;
+  std::optional<std::int32_t> variable_value;
+  std::int32_t started_at = 0;
+  std::int32_t done_at = 0;
   QuestStepLook look = QuestStepLook::kLocked;
   // D'où l'on sait qu'elle est achevée, déjà traduit ; vide : de ses quêtes, ou
   // elle ne l'est pas.
@@ -274,6 +291,8 @@ struct QuestChainStepView {
   // Les fiches de l'atlas qui comptent ses quêtes, celle où l'on en est
   // d'abord ; vide : aucune.
   std::span<const QuestAtlasLinkView> atlas;
+  // Le panneau de suivi la montre.
+  bool tracked = false;
   // L'affiche qui la porte, quand ce parcours l'emprunte : elle n'est sur
   // aucune de ses lignes, et un clic mène à cette affiche. Zéro : la sienne.
   std::uint32_t home_entry_id = 0;
@@ -300,6 +319,9 @@ struct QuestChainView {
   std::span<const std::size_t> line_of_step;
   // Les étapes à proposer, la meilleure d'abord : en cours, puis ouvertes.
   std::span<const std::size_t> suggestions;
+  // POUR LE STAFF : chaque variable d'épisode que le parcours lit, avec la
+  // valeur que le serveur a dite — « ep14_2_mylord = 24 », ou « ? ».
+  std::span<const std::string> variables;
   // Ses étapes achevées, sur combien ; ni les étapes empruntées ni les annexes
   // n'y comptent.
   std::size_t done = 0;
@@ -425,11 +447,26 @@ struct QuestAtlasGroupView {
   std::span<const QuestAtlasRowView> rows;
 };
 
+// UNE ÉTAPE RECOMMANDÉE EN COURS, en tête de l'onglet « En cours » : le serveur
+// efface les quêtes de bien des étapes à mesure, et le journal ne la montre pas.
+struct QuestJourneyView {
+  std::uint32_t entry_id = 0;
+  std::string_view step_key;
+  std::string_view title;
+  // Le titre de son affiche : « Épisode 14.2 : Eclage ».
+  std::string_view poster;
+  // « Quête 15 sur 37 : Avant's back » ; vide : on ne sait pas où l'on en est.
+  std::string_view progress;
+  bool tracked = false;
+};
+
 struct QuestWindowView {
   // L'onglet pour lequel cette vue a été composée. ⚠ C'EST LUI QUI CHOISIT CE
   // QUE LE CORPS MONTRE, pas l'état : un clic sur un onglet change l'état avant
   // le dessin, et la vue de l'ancien onglet se peindrait sous le nouveau.
   QuestTab tab = QuestTab::kActive;
+  // « En cours » : les étapes recommandées en cours, avant les quêtes.
+  std::span<const QuestJourneyView> journeys;
   std::span<const QuestGroupView> groups;
   std::span<const QuestHistoryView> history;
   std::span<const QuestRecommendedView> recommended;
@@ -609,6 +646,8 @@ struct QuestWindowAction {
   std::uint32_t open_atlas_step = 0;
   // Une étape de parcours marquée ou démarquée par le joueur.
   std::optional<QuestChainMark> chain_mark;
+  // Une étape de parcours suivie (`marked`) ou plus suivie dans le panneau.
+  std::optional<QuestChainMark> chain_track;
   // Une quête de l'atlas marquée ou démarquée par le joueur.
   std::optional<QuestAtlasMark> atlas_mark;
   // Un Maj+clic sur une ligne, une affiche ou une étape : son lien dans le chat.

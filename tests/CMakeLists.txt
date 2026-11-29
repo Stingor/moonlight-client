@@ -1430,6 +1430,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/quest_rules_test.cpp
         app/recommended_catalog_test.cpp
         app/quest_chain_test.cpp
+        app/quest_chain_attach_test.cpp
         app/quest_link_test.cpp
         app/clipboard_history_test.cpp
         app/clipboard_history_file_test.cpp

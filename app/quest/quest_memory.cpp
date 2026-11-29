@@ -33,6 +33,7 @@ constexpr const char* kUntrackedField = "untracked";
 constexpr const char* kSeenField = "seen";
 constexpr const char* kSeenRecommendedField = "recommended_read";
 constexpr const char* kChainMarksField = "chain_marks";
+constexpr const char* kChainTrackedField = "chain_tracked";
 constexpr const char* kAtlasMarksField = "atlas_marks";
 constexpr const char* kReceivedField = "received";
 constexpr const char* kHistoryField = "history";
@@ -53,7 +54,8 @@ constexpr const char* kFileHeader =
     "# Sous « characters », pour chacun : les quêtes suivies à l'écran, celles\n"
     "# qu'il a cessé de suivre, celles qu'il a regardées, les recommandations qu'il\n"
     "# a lues, les étapes de parcours et les quêtes de l'atlas qu'il a marquées\n"
-    "# faites lui-même (« chain_marks », « atlas_marks »), l'instant où chacune\n"
+    "# faites lui-même (« chain_marks », « atlas_marks »), les étapes de parcours\n"
+    "# qu'il suit (« chain_tracked »), l'instant où chacune\n"
     "# est arrivée (« received » : quête → secondes\n"
     "# Unix), l'historique des quêtes sorties du journal, et la fenêtre telle\n"
     "# qu'il l'a laissée — onglet (0 en cours, 1 suspendues, 2 historique,\n"
@@ -129,6 +131,43 @@ void WriteIds(YAML::Emitter& out, const char* field, const std::vector<std::uint
   out << YAML::EndSeq;
 }
 
+// Affiche -> clés d'étape, sans doublon ni clé vide.
+void ReadStepKeys(const YAML::Node& listed,
+                  std::map<std::uint32_t, std::vector<std::string>>& into) {
+  if (!listed || !listed.IsMap()) {
+    return;
+  }
+  for (const auto& poster : listed) {
+    const auto entry_id = poster.first.as<std::uint32_t>(0);
+    if (entry_id == 0 || !poster.second.IsSequence()) {
+      continue;
+    }
+    std::vector<std::string>& keys = into[entry_id];
+    for (const YAML::Node& key : poster.second) {
+      std::string read = key.as<std::string>(std::string());
+      if (!read.empty() && !std::ranges::contains(keys, read)) {
+        keys.push_back(std::move(read));
+      }
+    }
+  }
+}
+
+void WriteStepKeys(YAML::Emitter& out, const char* field,
+                   const std::map<std::uint32_t, std::vector<std::string>>& keys_of) {
+  out << YAML::Key << field << YAML::Value << YAML::BeginMap;
+  for (const auto& [entry_id, keys] : keys_of) {
+    if (keys.empty()) {
+      continue;
+    }
+    out << YAML::Key << entry_id << YAML::Value << YAML::Flow << YAML::BeginSeq;
+    for (const std::string& key : keys) {
+      out << key;
+    }
+    out << YAML::EndSeq;
+  }
+  out << YAML::EndMap;
+}
+
 [[nodiscard]] RememberedQuests ReadOne(const YAML::Node& entry) {
   RememberedQuests kept;
   kept.character = entry[kCharacterField].as<std::string>(std::string());
@@ -136,21 +175,8 @@ void WriteIds(YAML::Emitter& out, const char* field, const std::vector<std::uint
   ReadIds(entry[kUntrackedField], kept.untracked);
   ReadIds(entry[kSeenField], kept.seen);
   ReadIds(entry[kSeenRecommendedField], kept.seen_recommended);
-  if (const YAML::Node marks = entry[kChainMarksField]; marks && marks.IsMap()) {
-    for (const auto& poster : marks) {
-      const auto entry_id = poster.first.as<std::uint32_t>(0);
-      if (entry_id == 0 || !poster.second.IsSequence()) {
-        continue;
-      }
-      std::vector<std::string>& keys = kept.chain_marks[entry_id];
-      for (const YAML::Node& key : poster.second) {
-        std::string read = key.as<std::string>(std::string());
-        if (!read.empty() && !std::ranges::contains(keys, read)) {
-          keys.push_back(std::move(read));
-        }
-      }
-    }
-  }
+  ReadStepKeys(entry[kChainMarksField], kept.chain_marks);
+  ReadStepKeys(entry[kChainTrackedField], kept.chain_tracked);
   ReadIds(entry[kAtlasMarksField], kept.atlas_marks);
   if (const YAML::Node received = entry[kReceivedField]; received && received.IsMap()) {
     for (const auto& pair : received) {
@@ -263,18 +289,8 @@ std::string QuestMemoryText(const QuestMemory& from) {
     WriteIds(out, kUntrackedField, kept.untracked);
     WriteIds(out, kSeenField, kept.seen);
     WriteIds(out, kSeenRecommendedField, kept.seen_recommended);
-    out << YAML::Key << kChainMarksField << YAML::Value << YAML::BeginMap;
-    for (const auto& [entry_id, keys] : kept.chain_marks) {
-      if (keys.empty()) {
-        continue;
-      }
-      out << YAML::Key << entry_id << YAML::Value << YAML::Flow << YAML::BeginSeq;
-      for (const std::string& key : keys) {
-        out << key;
-      }
-      out << YAML::EndSeq;
-    }
-    out << YAML::EndMap;
+    WriteStepKeys(out, kChainMarksField, kept.chain_marks);
+    WriteStepKeys(out, kChainTrackedField, kept.chain_tracked);
     WriteIds(out, kAtlasMarksField, kept.atlas_marks);
     // Rangées par identifiant : un fichier qui se réécrit dans le même ordre se
     // compare d'un coup d'œil.

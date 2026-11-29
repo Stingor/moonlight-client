@@ -492,6 +492,11 @@ void QuestStage::ChooseFirstWhenNone(QuestWindows& windows) {
 }
 
 void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanelAction& asked) {
+  // ⚠ UNE ÉTAPE SUIVIE porte une clé qui n'est pas une quête : elle se traite
+  // avant, et seule.
+  if (FollowJourneyTracker(windows, asked)) {
+    return;
+  }
   if (asked.open.has_value() && asked.open->kind == ro::ui::TrackerKind::kQuest) {
     OpenOn(windows, asked.open->key);
   }
@@ -576,6 +581,10 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
       Kept().chain_marks[mark.entry_id].push_back(mark.step_key);
     }
     remember_asked_ = true;
+  }
+  if (answer.chain_track.has_value() && !character_.empty()) {
+    TrackJourney(answer.chain_track->entry_id, answer.chain_track->step_key,
+                 answer.chain_track->marked);
   }
   if (answer.atlas_mark.has_value() && !character_.empty() && atlas_ != nullptr) {
     if (const AtlasQuest* entry = atlas_->FindByStep(answer.atlas_mark->entry_id);
@@ -668,6 +677,12 @@ bool QuestStage::ChainShown(const QuestWindows& windows) const {
   // L'ATLAS LIT LES QUÊTES ACHEVÉES comme un parcours : la même demande les
   // rafraîchit.
   if (state.open && state.tab == ro::ui::QuestTab::kAtlas && atlas_ != nullptr) {
+    return true;
+  }
+  // LES ÉTAPES RECOMMANDÉES EN COURS se jugent sur l'avancée : l'onglet « En
+  // cours » les liste, et le panneau montre celles que le joueur suit.
+  if (recommended_ != nullptr &&
+      ((state.open && state.tab == ro::ui::QuestTab::kActive) || !tracked_journeys_.empty())) {
     return true;
   }
   if (!state.open || state.tab != ro::ui::QuestTab::kRecommended || recommended_ == nullptr) {

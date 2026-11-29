@@ -26005,3 +26005,36 @@ tr: The Atlas entry you are at; right-click: every entry this step goes through.
 
 fr: La fiche de l'atlas qui compte les quêtes de cette étape.
 tr: The Atlas entry that holds this step's quests.
+
+fr: %s = %s — commencée à %d, achevée à %d
+tr: %s = %s — started at %d, done at %d
+
+fr: Aucun PNJ connu à ce point de l'étape
+tr: No known NPC at this point of the step
+
+fr: Aucun PNJ connu à ce point de l'étape : les scripts du serveur n'en nomment pas.
+tr: No known NPC at this point of the step: the server's scripts name none.
+
+fr: L'étape dans l'onglet « Recommandées » ; clic droit : la suivre.
+tr: The step in the "Recommended" tab; right-click: track it.
+
+fr: Le panneau de suivi montre l'étape, où vous en êtes et le PNJ à voir.
+tr: The tracker shows the step, where you are and the NPC to see.
+
+fr: Ou aussi :
+tr: Or also:
+
+fr: Parcours recommandés en cours
+tr: Recommended journeys in progress
+
+fr: Quête %zu sur %zu
+tr: Quest %zu of %zu
+
+fr: Quête {} sur {}
+tr: Quest {} of {}
+
+fr: Quête {} sur {} : {}
+tr: Quest {} of {}: {}
+
+fr: Variables d'épisode :
+tr: Episode variables:

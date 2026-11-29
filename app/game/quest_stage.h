@@ -279,6 +279,16 @@ class QuestStage {
   [[nodiscard]] bool ChainShown(const QuestWindows& windows) const;
   void ComposeTracker(const ro::sim::World& world, const ro::ui::TrackerLook& look,
                       std::int64_t now_unix_s, std::uint32_t now_ms);
+  // LES ÉTAPES RECOMMANDÉES EN COURS (`quest_journeys.cpp`) : leur liste en tête
+  // de « En cours », leur compte, le suivi de celles que le joueur suit — au
+  // plus `most` entrées —, et ses gestes sur elles. Le geste du panneau rend
+  // vrai quand il visait une étape suivie.
+  void ComposeJourneys(const ro::ui::QuestWindowState& state);
+  void ComposeTrackedJourneys(std::size_t most);
+  [[nodiscard]] bool FollowJourneyTracker(QuestWindows& windows,
+                                          const ro::ui::TrackerPanelAction& asked);
+  void TrackJourney(std::uint32_t entry_id, std::string_view step_key, bool tracked);
+  [[nodiscard]] bool JourneyTracked(std::uint32_t entry_id, std::string_view step_key) const;
 
   const QuestCatalog* catalog_ = nullptr;
   std::string catalog_problem_;
@@ -377,6 +387,20 @@ class QuestStage {
   std::vector<std::uint32_t> chain_active_;
   std::vector<std::uint32_t> chain_finished_;
   std::vector<std::string> chain_marks_;
+  // LES ÉTAPES RECOMMANDÉES EN COURS, pour « En cours ».
+  std::vector<ro::ui::QuestJourneyView> journeys_;
+  std::deque<std::string> journey_texts_;
+  // LES ÉTAPES SUIVIES, dans l'ordre du panneau : le rang d'une étape fait sa
+  // clé de suivi. Avec, pour chacune, où guider et la fiche de l'atlas.
+  struct TrackedJourney {
+    std::uint32_t entry_id = 0;
+    std::string step_key;
+    std::optional<ro::ui::RichPlace> place;
+    std::uint32_t atlas_entry = 0;
+    std::uint32_t atlas_step = 0;
+  };
+  std::vector<TrackedJourney> tracked_journeys_;
+  QuestChainBuffers journey_chain_;
   ro::ui::QuestRowView selected_row_;
   ro::ui::QuestWindowView view_;
   std::deque<std::string> tracker_texts_;

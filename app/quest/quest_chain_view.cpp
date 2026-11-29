@@ -91,6 +91,42 @@ namespace {
   return tally;
 }
 
+// « Hisie · ecl_tdun04 (32, 35) », ou sans nom quand il n'est pas dit.
+[[nodiscard]] ro::ui::QuestNpcView NpcView(const QuestNpc& npc, std::deque<std::string>& texts) {
+  std::string label = npc.name.empty() ? std::string() : npc.name + " · ";
+  label +=
+      npc.map_name + " (" + std::to_string(npc.cell_x) + ", " + std::to_string(npc.cell_y) + ")";
+  return ro::ui::QuestNpcView{.label = texts.emplace_back(std::move(label)),
+                              .map_name = npc.map_name,
+                              .cell_x = npc.cell_x,
+                              .cell_y = npc.cell_y};
+}
+
+// LES PNJ QU'UNE ÉTAPE MONTRE : en cours, ceux de son guide à la valeur dite —
+// aucun s'il n'en nomme pas —, sinon son PNJ de départ.
+void PlaceNpcs(const QuestChainStep& step, const QuestStepStatus& known,
+               const QuestChainFacts& facts, QuestChainBuffers& into,
+               ro::ui::QuestChainStepView& row) {
+  const QuestGuideStop* stop =
+      known.state == QuestStepState::kInProgress ? GuideStopOf(step, facts) : nullptr;
+  if (stop == nullptr) {
+    if (step.npc.has_value()) {
+      row.npc = NpcView(*step.npc, into.texts);
+    }
+    return;
+  }
+  if (stop->npcs.empty()) {
+    row.npc_unknown = true;
+    return;
+  }
+  row.npc = NpcView(stop->npcs.front(), into.texts);
+  std::vector<ro::ui::QuestNpcView>& others = into.npc_lists.emplace_back();
+  for (std::size_t rank = 1; rank < stop->npcs.size(); ++rank) {
+    others.push_back(NpcView(stop->npcs[rank], into.texts));
+  }
+  row.other_npcs = others;
+}
+
 }  // namespace
 
 ro::ui::QuestChainTally TallyQuestChain(const QuestChain& chain, const QuestChainFacts& facts) {
@@ -106,6 +142,8 @@ void QuestChainBuffers::Clear() {
   hint_lists.clear();
   texts.clear();
   atlas_lists.clear();
+  npc_lists.clear();
+  variables.clear();
   line_of_step.clear();
   suggestions.clear();
 }
@@ -151,18 +189,11 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
         .level_short = known.level_short,
         .side = step.side,
         .home_entry_id = step.home_entry_id};
-    // EN COURS, l'étape montre le PNJ de l'avancée ; sinon celui du départ.
-    const QuestNpc* npc = known.state == QuestStepState::kInProgress
-                              ? GuideNpcOf(step, facts)
-                              : (step.npc.has_value() ? &*step.npc : nullptr);
-    if (npc != nullptr) {
-      row.npc = ro::ui::QuestNpcView{
-          .label = into.texts.emplace_back(npc->map_name + " (" + std::to_string(npc->cell_x) +
-                                           ", " + std::to_string(npc->cell_y) + ")"),
-          .map_name = npc->map_name,
-          .cell_x = npc->cell_x,
-          .cell_y = npc->cell_y};
-    }
+    PlaceNpcs(step, known, facts, into, row);
+    row.variable = step.variable;
+    row.variable_value = QuestStepVariable(step, facts);
+    row.started_at = step.started_at;
+    row.done_at = step.done_at;
     for (const std::uint32_t quest_id : step.quests) {
       if (std::ranges::contains(facts.active_quests, quest_id)) {
         row.journal_quest_id = quest_id;
@@ -215,11 +246,21 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
   into.suggestions = QuestChainSuggestions(chain, status);
   std::erase_if(into.suggestions,
                 [&](std::size_t rank) { return chain.steps[rank].home_entry_id != 0; });
+  std::vector<std::string> names;
+  CollectQuestChainVariables(chain, names);
+  for (const std::string& name : names) {
+    const auto told =
+        std::ranges::find(facts.variables, name, &std::pair<std::string, std::int32_t>::first);
+    into.variables.push_back(
+        name + " = " +
+        (told != facts.variables.end() ? std::to_string(told->second) : std::string("?")));
+  }
   into.view = ro::ui::QuestChainView{.title = chain.title,
                                      .steps = into.steps,
                                      .lines = into.lines,
                                      .line_of_step = into.line_of_step,
                                      .suggestions = into.suggestions,
+                                     .variables = into.variables,
                                      .done = tally.done,
                                      .total = tally.total};
   return into.view;

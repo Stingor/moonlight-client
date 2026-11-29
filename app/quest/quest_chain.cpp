@@ -160,17 +160,36 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
   return status;
 }
 
-const QuestNpc* GuideNpcOf(const QuestChainStep& step, const QuestChainFacts& facts) {
-  const QuestNpc* shown = step.npc.has_value() ? &*step.npc : nullptr;
+std::uint32_t CurrentQuestOfStep(const QuestChainStep& step, const QuestChainFacts& facts) {
+  for (const std::uint32_t quest_id : step.quests) {
+    if (std::ranges::contains(facts.active_quests, quest_id)) {
+      return quest_id;
+    }
+  }
+  for (std::size_t rank = step.quests.size(); rank > 0; --rank) {
+    if (std::ranges::contains(facts.finished_quests, step.quests[rank - 1])) {
+      return rank < step.quests.size() ? step.quests[rank] : step.quests[rank - 1];
+    }
+  }
+  return step.quests.empty() ? 0 : step.quests.front();
+}
+
+std::optional<std::int32_t> QuestStepVariable(const QuestChainStep& step,
+                                              const QuestChainFacts& facts) {
+  return VariableOf(facts, step.variable);
+}
+
+const QuestGuideStop* GuideStopOf(const QuestChainStep& step, const QuestChainFacts& facts) {
   const std::optional<std::int32_t> value = VariableOf(facts, step.variable);
   if (!value.has_value()) {
-    return shown;
+    return nullptr;
   }
-  for (const auto& [from_value, npc] : step.guide) {
-    if (from_value > *value) {
+  const QuestGuideStop* shown = nullptr;
+  for (const QuestGuideStop& stop : step.guide) {
+    if (stop.from_value > *value) {
       break;
     }
-    shown = &npc;
+    shown = &stop;
   }
   return shown;
 }

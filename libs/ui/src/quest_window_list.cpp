@@ -498,12 +498,15 @@ void DrawGroupHeader(QuestWindowState& state, const QuestGroupView& group) {
 
 void DrawQuestRows(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
                    const SkinArt& skin, QuestWindowAction& action) {
+  DrawJourneyRows(view, action);
   std::size_t total = 0;
   for (const QuestGroupView& group : view.groups) {
     total += group.rows.size();
   }
   if (total == 0) {
-    DrawEmptyText(EmptyText(state, view));
+    if (view.journeys.empty()) {
+      DrawEmptyText(EmptyText(state, view));
+    }
     return;
   }
   for (const QuestGroupView& group : view.groups) {

@@ -200,7 +200,8 @@ recommended:
           variable: ep_walk
           guide:
             20: { map: late, x: 1, y: 2 }
-            5: { map: early, x: 3, y: 4 }
+            5: [{ map: early, x: 3, y: 4, name: "Hisie" }, { map: other, x: 5, y: 6 }]
+            30: []
       lines: [ { color: "000000", stops: [walk] } ]
 )";
   auto catalog = RecommendedCatalog::Parse(kGuided, "fr");
@@ -208,11 +209,18 @@ recommended:
   const auto* entry = catalog->Find(1);
   REQUIRE(entry != nullptr);
   const auto& guide = entry->chain->steps[0].guide;
-  REQUIRE(guide.size() == 2);
-  CHECK(guide[0].first == 5);
-  CHECK(guide[0].second.map_name == "early");
-  CHECK(guide[1].first == 20);
-  CHECK(guide[1].second.cell_y == 2);
+  REQUIRE(guide.size() == 3);
+  // UN PNJ SEUL OU UNE LISTE : les deux formes se lisent ; vide, PNJ inconnu.
+  CHECK(guide[0].from_value == 5);
+  REQUIRE(guide[0].npcs.size() == 2);
+  CHECK(guide[0].npcs[0].map_name == "early");
+  CHECK(guide[0].npcs[0].name == "Hisie");
+  CHECK(guide[0].npcs[1].map_name == "other");
+  CHECK(guide[1].from_value == 20);
+  REQUIRE(guide[1].npcs.size() == 1);
+  CHECK(guide[1].npcs[0].cell_y == 2);
+  CHECK(guide[2].from_value == 30);
+  CHECK(guide[2].npcs.empty());
   // Une entrée sans lieu écarte l'affiche plutôt que de guider vers nulle part.
   constexpr std::string_view kLatePlace = "{ map: late, x: 1, y: 2 }";
   std::string broken = kGuided;
@@ -260,10 +268,11 @@ guides:
   CHECK(*guided == 1);
   const auto& steps = catalog->Find(1)->chain->steps;
   REQUIRE(steps[0].guide.size() == 1);
-  CHECK(steps[0].guide[0].second.map_name == "written");
+  CHECK(steps[0].guide[0].npcs.at(0).map_name == "written");
   REQUIRE(steps[1].guide.size() == 1);
-  CHECK(steps[1].guide[0].first == 4);
-  CHECK(steps[1].guide[0].second.cell_y == 5);
+  CHECK(steps[1].guide[0].from_value == 4);
+  CHECK(steps[1].guide[0].npcs.at(0).cell_y == 5);
+  CHECK(steps[1].guide[0].npcs.at(0).name == "Mayor");
   CHECK_FALSE(catalog->ApplyGuides("version: 2\nguides: {}\n").has_value());
 }
 

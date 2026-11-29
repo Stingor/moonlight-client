@@ -214,31 +214,51 @@ TEST_CASE("parcours : en cours, l'étape montre le PNJ de son avancée", "[quest
   QuestChainStep& step = chain.steps[1];
   step.npc = moonclient::QuestNpc{.map_name = "depart"};
   // Par valeur croissante, comme la lecture du fichier le rend.
-  step.guide = {{10, moonclient::QuestNpc{.map_name = "dix", .cell_x = 4, .cell_y = 5}},
-                {20, moonclient::QuestNpc{.map_name = "vingt"}}};
+  step.guide = {moonclient::QuestGuideStop{
+                    .from_value = 10,
+                    .npcs = {moonclient::QuestNpc{
+                                 .map_name = "dix", .cell_x = 4, .cell_y = 5, .name = "Hisie"},
+                             moonclient::QuestNpc{.map_name = "autre"}}},
+                moonclient::QuestGuideStop{.from_value = 20,
+                                           .npcs = {moonclient::QuestNpc{.map_name = "vingt"}}},
+                moonclient::QuestGuideStop{.from_value = 30}};
   const std::vector<std::uint32_t> finished = {11};
   std::vector<std::pair<std::string, std::int32_t>> variables = {{"ep_a", 15}};
   const QuestChainFacts facts{.finished_quests = finished, .variables = variables};
   moonclient::QuestChainBuffers buffers;
-  const auto shown = [&]() -> std::string {
-    const ro::ui::QuestChainView& view = moonclient::ComposeQuestChain(chain, facts, buffers);
-    return view.steps[1].npc.has_value() ? std::string(view.steps[1].npc->map_name) : "";
+  const auto row = [&]() -> const ro::ui::QuestChainStepView& {
+    return moonclient::ComposeQuestChain(chain, facts, buffers).steps[1];
   };
-  // Chaque PNJ vaut de sa valeur jusqu'à la suivante.
+  const auto shown = [&]() -> std::string {
+    return row().npc.has_value() ? std::string(row().npc->map_name) : "";
+  };
+  // Chaque arrêt vaut de sa valeur jusqu'au suivant ; ses autres PNJ suivent.
   CHECK(shown() == "dix");
-  CHECK(moonclient::ComposeQuestChain(chain, facts, buffers).steps[1].npc->label == "dix (4, 5)");
+  CHECK(row().npc->label == "Hisie · dix (4, 5)");
+  REQUIRE(row().other_npcs.size() == 1);
+  CHECK(row().other_npcs[0].map_name == "autre");
+  // POUR LE STAFF : la variable, sa valeur et sa plage.
+  CHECK(row().variable == "ep_a");
+  CHECK(row().variable_value == std::optional<std::int32_t>{15});
+  CHECK(row().done_at == 100);
   variables[0].second = 20;
   CHECK(shown() == "vingt");
-  // Sous la première valeur, le PNJ de départ.
+  CHECK(row().other_npcs.empty());
+  // UN ARRÊT SANS PNJ le dit, plutôt que de garder celui d'avant.
+  variables[0].second = 35;
+  CHECK(shown().empty());
+  CHECK(row().npc_unknown);
+  // Sous le premier arrêt, le PNJ de départ.
   variables[0].second = 5;
   CHECK(shown() == "depart");
+  CHECK_FALSE(row().npc_unknown);
   // Achevée, l'étape redit d'où elle part.
   variables[0].second = 100;
   CHECK(shown() == "depart");
-  // Variable inconnue : le PNJ de départ.
+  // Variable inconnue : aucun arrêt, le PNJ de départ.
   variables.clear();
   const QuestChainFacts unknown{.finished_quests = finished, .variables = variables};
-  CHECK(moonclient::GuideNpcOf(step, unknown) == &*step.npc);
+  CHECK(moonclient::GuideStopOf(step, unknown) == nullptr);
 }
 
 TEST_CASE("parcours : on propose d'abord ce qui est en cours, puis ce qui est disponible",

@@ -178,6 +178,10 @@ void DrawEmptyText(const char* text);
 void PaintRowBack(const Painter& paint, const QuestArt& art, float width, float height,
                   bool selected, bool hovered);
 
+// LES ÉTAPES RECOMMANDÉES EN COURS, en tête de l'onglet « En cours »
+// (`quest_window_journeys.cpp`) ; rien sans étape.
+void DrawJourneyRows(const QuestWindowView& view, QuestWindowAction& action);
+
 // L'ATLAS : le filtre d'état sous la recherche, les régions et leurs lignes, et
 // le détail de la quête choisie (`quest_window_atlas.cpp`).
 void DrawAtlasFilterRow(QuestWindowState& state, const SkinArt& skin);

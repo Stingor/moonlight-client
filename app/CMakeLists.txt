@@ -773,6 +773,7 @@ add_library(moonclient_quests STATIC
     quest/quest_atlas.cpp
     quest/quest_catalog.cpp
     quest/quest_chain.cpp
+    quest/quest_chain_attach.cpp
     quest/quest_chain_view.cpp
     quest/quest_delta.cpp
     quest/quest_link.cpp
@@ -2346,6 +2347,7 @@ add_executable(moonclient
     game/quest_atlas_compose.cpp
     game/quest_authoring.cpp
     game/quest_compose.cpp
+    game/quest_journeys.cpp
     game/quest_links.cpp
     game/quest_edit.cpp
     game/quest_place_menu.cpp
