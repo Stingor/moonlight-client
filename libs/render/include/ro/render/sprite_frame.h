@@ -219,11 +219,8 @@ inline constexpr float kWalkFramesPerWorldUnit = 0.37F * 4.0F;
                                                       std::size_t frame_index,
                                                       bool apply_rotation = false);
 
-// L'ancre de RÉFÉRENCE d'une image : la première de la liste.
-//
-// ⚠ Pour une action de rang inférieur à huit — le premier groupe, celui des
-// poses au repos — l'ancre se lit sur l'IMAGE 0 et non sur l'image courante.
-// Sans cela les pièces rapportées VIBRENT pendant l'animation d'attente.
+// L'ancre de RÉFÉRENCE d'une image : la première de la liste, lue sur l'image
+// demandée quelle que soit l'action — repos compris.
 [[nodiscard]] std::optional<formats::ActAnchor> FrameAnchor(const formats::ActAnimation& animation,
                                                             std::size_t action_index,
                                                             std::size_t frame_index);

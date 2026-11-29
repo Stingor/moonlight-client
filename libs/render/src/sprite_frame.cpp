@@ -139,14 +139,14 @@ std::optional<formats::ActAnchor> FrameAnchor(const formats::ActAnimation& anima
     return std::nullopt;
   }
   const formats::ActAction& action = animation.actions()[action_index];
-  // Premier groupe d'actions, celui des poses au repos : l'ancre de référence
-  // est celle de l'image 0. Prendre celle de l'image courante ferait vibrer
-  // les pièces rapportées pendant l'animation d'attente.
-  const std::size_t anchor_frame = action_index < kDirectionCount ? 0 : frame_index;
-  if (anchor_frame >= action.frames.size()) {
+  // L'ancre est celle de l'image AFFICHÉE, au repos comme ailleurs : les trois
+  // images de repos d'un joueur sont les orientations du regard, et le corps
+  // comme la tête y déplacent leur ancre. Une tête dont l'écart d'ancre d'une
+  // orientation à l'autre ne suit pas celui du corps décrocherait sinon du cou.
+  if (frame_index >= action.frames.size()) {
     return std::nullopt;
   }
-  const formats::ActFrame& frame = action.frames[anchor_frame];
+  const formats::ActFrame& frame = action.frames[frame_index];
   if (frame.anchors.empty()) {
     return std::nullopt;
   }

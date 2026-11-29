@@ -182,10 +182,9 @@ TEST_CASE("Quad : un calque sans image est écarté", "[render][sprite]") {
   CHECK(quads.size() == 1);
 }
 
-TEST_CASE("Ancre : au repos, elle se lit sur l'IMAGE 0", "[render][sprite]") {
-  // Sans cette règle, les pièces rapportées VIBRENT pendant l'animation
-  // d'attente : elles suivraient une ancre qui bouge d'une image à l'autre
-  // alors que le jeu, lui, garde celle de la première.
+TEST_CASE("Ancre : elle se lit sur l'image affichée, au repos comme ailleurs", "[render][sprite]") {
+  // Au repos, les images 1 et 2 d'un joueur sont le regard tourné : corps et
+  // tête y déplacent leur ancre, et la tête doit suivre celle de l'image vue.
   ActFrameSpec first{.layers = {ActLayerSpec{.frame_index = 0}}};
   first.anchors = {ActAnchorSpec{.x = 10, .y = 20}};
   ActFrameSpec second{.layers = {ActLayerSpec{.frame_index = 0}}};
@@ -197,13 +196,14 @@ TEST_CASE("Ancre : au repos, elle se lit sur l'IMAGE 0", "[render][sprite]") {
   options.speeds.assign(9, 6.0F);
   const ActAnimation animation = AnimationOf(options);
 
-  // Action au repos, image 1 : l'ancre reste celle de l'image 0.
-  const auto resting = FrameAnchor(animation, 0, 1);
-  REQUIRE(resting.has_value());
-  CHECK(resting->x == 10);
+  const auto resting_ahead = FrameAnchor(animation, 0, 0);
+  REQUIRE(resting_ahead.has_value());
+  CHECK(resting_ahead->x == 10);
 
-  // Action 8, image 1 : l'ancre suit bien l'image courante — c'est ce qui
-  // empêche la tête de décrocher du cou pendant la marche et le combat.
+  const auto resting_turned = FrameAnchor(animation, 0, 1);
+  REQUIRE(resting_turned.has_value());
+  CHECK(resting_turned->x == 77);
+
   const auto moving = FrameAnchor(animation, 8, 1);
   REQUIRE(moving.has_value());
   CHECK(moving->x == 77);
