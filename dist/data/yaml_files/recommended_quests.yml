@@ -664,18 +664,18 @@ recommended:
           base_level: 99
           after: [ecl_entrance]
         chief_of_staff:
-          title: The Last of the Chief of Staff # À VÉRIFIER : suite sans nom iRO, titre de sa dernière quête
+          title: Kardui's Big Brother # suite sans nom iRO : titre de sa première quête
           episode: "14.2"
           hint:
             fr: |-
               Le maire Kardui vous confie l'enquête sur Avant, le savant en magie, et l'Orbe.
-              Elle passe par l'intérieur d'Eclage et finit sur la trace de la cheffe d'état-major.
+              Elle passe par l'intérieur d'Eclage et finit sur la trace du chef d'état-major.
             en: |-
               Mayor Kardui entrusts you with the inquiry into Avant, the scholar of magics, and the Orb.
               It goes through the Eclage Interior and ends on the trail of the chief of staff.
             es: |-
               El alcalde Kardui te confía la investigación sobre Avant, el erudito en magia, y el Orbe.
-              Pasa por el interior de Eclage y termina tras la pista de la jefa de estado mayor.
+              Pasa por el interior de Eclage y termina tras la pista del jefe de estado mayor.
           npc: { sprite: 4_M_FARIYKING, map: ecl_in03, x: 41, y: 90 }
           quests: [7434, 7435, 7436, 7437, 7438, 7439, 7440, 7441, 7442, 7443, 7444, 7445, 7446,
                    7447, 7448, 7449, 7450, 7451, 7452, 7453]
