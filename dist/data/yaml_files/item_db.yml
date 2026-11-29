@@ -114569,16 +114569,18 @@ Body:
     AegisName: Abyss_itembox
     Name: Dragon Treasure
     Type: Usable
-    Flags: {Container: true, QuestItem: true}
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Weight: 100
+    Flags: {Container: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
       getgroupitem(IG_ABYSS_ITEMBOX);
   - Id: 23986
     AegisName: Odin_itembox
     Name: Odin Relic
     Type: Usable
-    Flags: {Container: true, QuestItem: true}
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Weight: 100
+    Flags: {Container: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
       getgroupitem(IG_ODIN_ITEMBOX);
   - Id: 23992
