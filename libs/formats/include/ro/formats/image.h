@@ -108,7 +108,10 @@ void QuantizeToEffectTextureDepth(Image& image);
 //
 // Trois parts, et l'image d'origine se retrouve à l'identique posée sur du
 // blanc :
-//   · le FOND, ce qui reste presque blanc en partant des bords, tombe ;
+//   · le FOND, ce qui reste presque blanc en partant des bords, tombe — et avec
+//     lui le papier que l'objet enferme : l'intérieur d'un anneau, l'espace
+//     entre un arc et sa corde. Celui-là se reconnaît à sa taille, à son blanc
+//     pur et plat, et à ce qu'il n'enferme rien ;
 //   · le LISERÉ qui le borde perd du blanc à proportion de sa blancheur, et sa
 //     couleur en est nettoyée — sans quoi un halo clair cernerait l'objet ;
 //   · une OMBRE ISOLÉE, un amas de gris peu saturé que seul le fond entoure, se
@@ -117,7 +120,8 @@ void QuantizeToEffectTextureDepth(Image& image);
 //
 // ⚠ UN GRIS QUI TOUCHE L'OBJET RESTE OPAQUE : c'est une partie claire de
 // l'objet — l'acier d'une jambière, la face d'une pièce —, et la traiter en
-// ombre la viderait.
+// ombre la viderait. De même un blanc enfermé qui porte des traits — le visage
+// d'une figurine, les étoiles d'un chapeau — est le corps de l'objet.
 //
 // Un pixel déjà transparent — le magenta du client — compte comme du fond.
 void MattePaperBackground(Image& image);

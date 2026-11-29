@@ -385,6 +385,71 @@ TEST_CASE("Détourage : le liseré perd son blanc, et l'image revient sur du bla
   CHECK(shown <= kFringe + 1);
 }
 
+namespace {
+
+// UN ANNEAU de trait sombre, d'un pixel d'épaisseur, qui enferme son intérieur.
+constexpr int kRingSide = 12;
+constexpr int kRingFirst = 1;
+constexpr int kRingLast = 10;
+
+[[nodiscard]] Paper RingOnPaper() {
+  Paper paper(kRingSide, kRingSide);
+  for (int at = kRingFirst; at <= kRingLast; ++at) {
+    paper.Paint(at, kRingFirst, kDark);
+    paper.Paint(at, kRingLast, kDark);
+    paper.Paint(kRingFirst, at, kDark);
+    paper.Paint(kRingLast, at, kDark);
+  }
+  return paper;
+}
+
+}  // namespace
+
+TEST_CASE("Détourage : le papier qu'un anneau enferme tombe aussi", "[formats][matte]") {
+  // L'INTÉRIEUR D'UN ANNEAU N'EST PAS RELIÉ AUX BORDS : c'est pourtant le papier,
+  // qui ferait une tache blanche sur un panneau sombre.
+  Paper paper = RingOnPaper();
+  MattePaperBackground(paper.image);
+  CHECK(paper.At(5, 5)[3] == 0);
+  CHECK(paper.At(kRingFirst, 5)[3] == 255);
+}
+
+TEST_CASE("Détourage : un blanc enfermé qui porte un trait reste opaque", "[formats][matte]") {
+  // ⚠ LE VISAGE D'UNE FIGURINE : un blanc enfermé, mais qui porte des yeux. Il
+  // est le corps de l'objet, et le vider le noircirait.
+  Paper paper = RingOnPaper();
+  paper.Paint(5, 5, kDark);
+  MattePaperBackground(paper.image);
+  CHECK(paper.At(3, 3)[3] == 255);
+  CHECK(paper.At(3, 3)[0] == 255);
+}
+
+TEST_CASE("Détourage : un petit blanc enfermé reste opaque", "[formats][matte]") {
+  // UN REFLET : quelques pixels blancs dans l'objet, trop peu pour être du papier.
+  Paper paper(kRingSide * 2, kRingSide * 2);
+  for (int y = 2; y <= 6; ++y) {
+    for (int x = 2; x <= 6; ++x) {
+      paper.Paint(x, y, kDark);
+    }
+  }
+  paper.Paint(4, 4, 255);
+  MattePaperBackground(paper.image);
+  CHECK(paper.At(4, 4)[3] == 255);
+}
+
+TEST_CASE("Détourage : un blanc enfermé modelé reste opaque", "[formats][matte]") {
+  // LE TISSU BLANC D'UN GANT : enfermé et vide, mais d'un blanc nuancé.
+  constexpr std::uint8_t kShaded = 245;
+  Paper paper = RingOnPaper();
+  for (int y = kRingFirst + 1; y < kRingLast; ++y) {
+    for (int x = kRingFirst + 1; x < kRingLast; ++x) {
+      paper.Paint(x, y, kShaded);
+    }
+  }
+  MattePaperBackground(paper.image);
+  CHECK(paper.At(5, 5)[3] == 255);
+}
+
 TEST_CASE("Retourné pour un papier sombre : le blanc tombe, un trait noir devient blanc",
           "[formats][matte]") {
   // UN CADRE D'INTERFACE : du blanc, un trait noir, et le magenta du client.

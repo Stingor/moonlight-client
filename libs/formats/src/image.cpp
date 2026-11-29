@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "ro/core/ascii.h"
 #include "ro/core/ink.h"
@@ -100,8 +101,134 @@ constexpr std::size_t kPixelBytes = 4;
 constexpr std::size_t kAlphaByte = 3;
 constexpr std::size_t kColorBytes = 3;
 
+// LE PAPIER ENFERMÉ PAR L'OBJET — l'intérieur d'un anneau, entre un arc et sa
+// corde : assez grand, d'un blanc pur et plat en son cœur, et vide. Un blanc
+// peint par l'objet porte un modelé, ou des traits — les yeux d'une figurine,
+// les motifs d'un chapeau — qui sont autant d'îlots en lui.
+constexpr std::size_t kHoleImageShare = 25;  // au moins 1/25 de l'image
+constexpr std::size_t kFlatCorePercent = 70;
+constexpr std::size_t kFullPercent = 100;
+
 [[nodiscard]] int WhitenessGap(const std::uint8_t* pixel) {
   return kChannelMax - std::min({pixel[0], pixel[1], pixel[2]});
+}
+
+[[nodiscard]] bool PaperLike(const std::uint8_t* pixel) {
+  return pixel[kAlphaByte] == 0 || WhitenessGap(pixel) <= kPaperGap;
+}
+
+// Les quatre voisins d'un pixel, dans les bornes de l'image.
+template <typename Visit>
+void ForEachSide(std::size_t index, std::size_t width, std::size_t height, Visit&& visit) {
+  const std::size_t x = index % width;
+  const std::size_t y = index / width;
+  if (x > 0) {
+    visit(index - 1);
+  }
+  if (x + 1 < width) {
+    visit(index + 1);
+  }
+  if (y > 0) {
+    visit(index - width);
+  }
+  if (y + 1 < height) {
+    visit(index + width);
+  }
+}
+
+// Vrai quand un pixel étranger à `region` ne rejoint pas le bord de l'image
+// sans la traverser : un îlot que la région enferme.
+[[nodiscard]] bool EnclosesAnything(const std::vector<std::uint8_t>& region, std::size_t width,
+                                    std::size_t height) {
+  const std::size_t count = width * height;
+  std::vector<std::uint8_t> reached(count, 0);
+  std::vector<std::size_t> pending;
+  const auto reach = [&](std::size_t index) {
+    if (region[index] == 0 && reached[index] == 0) {
+      reached[index] = 1;
+      pending.push_back(index);
+    }
+  };
+  for (std::size_t x = 0; x < width; ++x) {
+    reach(x);
+    reach((height - 1) * width + x);
+  }
+  for (std::size_t y = 0; y < height; ++y) {
+    reach(y * width);
+    reach(y * width + width - 1);
+  }
+  while (!pending.empty()) {
+    const std::size_t index = pending.back();
+    pending.pop_back();
+    ForEachSide(index, width, height, reach);
+  }
+  for (std::size_t index = 0; index < count; ++index) {
+    if (region[index] == 0 && reached[index] == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Ajoute au fond le papier que l'objet enferme. Voir `kHoleImageShare`.
+void AddEnclosedPaper(const std::uint8_t* pixels, std::size_t width, std::size_t height,
+                      std::vector<std::uint8_t>& background) {
+  const std::size_t count = width * height;
+  const std::size_t hole_least = count / kHoleImageShare;
+  const auto pixel_at = [pixels](std::size_t index) { return pixels + index * kPixelBytes; };
+  std::vector<std::uint8_t> seen(count, 0);
+  std::vector<std::uint8_t> region(count, 0);
+  std::vector<std::size_t> component;
+  std::vector<std::size_t> pending;
+  for (std::size_t start = 0; start < count; ++start) {
+    if (seen[start] != 0 || background[start] != 0 || !PaperLike(pixel_at(start))) {
+      continue;
+    }
+    component.clear();
+    seen[start] = 1;
+    pending.push_back(start);
+    while (!pending.empty()) {
+      const std::size_t index = pending.back();
+      pending.pop_back();
+      component.push_back(index);
+      ForEachSide(index, width, height, [&](std::size_t next) {
+        if (seen[next] == 0 && PaperLike(pixel_at(next))) {
+          seen[next] = 1;
+          pending.push_back(next);
+        }
+      });
+    }
+    if (component.size() < hole_least) {
+      continue;
+    }
+    for (const std::size_t index : component) {
+      region[index] = 1;
+    }
+    // LE CŒUR : les pixels dont les quatre voisins sont de la région. Le liseré
+    // qui la borde se mêle à l'objet, et ne dit rien du papier.
+    std::size_t core = 0;
+    std::size_t core_white = 0;
+    for (const std::size_t index : component) {
+      bool inner = true;
+      ForEachSide(index, width, height,
+                  [&](std::size_t next) { inner = inner && region[next] != 0; });
+      if (inner) {
+        ++core;
+        if (WhitenessGap(pixel_at(index)) == 0) {
+          ++core_white;
+        }
+      }
+    }
+    const bool flat = core > 0 && core_white * kFullPercent >= core * kFlatCorePercent;
+    if (flat && !EnclosesAnything(region, width, height)) {
+      for (const std::size_t index : component) {
+        background[index] = 1;
+      }
+    }
+    for (const std::size_t index : component) {
+      region[index] = 0;
+    }
+  }
 }
 
 [[nodiscard]] bool ShadowGrey(const std::uint8_t* pixel) {
@@ -171,7 +298,7 @@ void MattePaperBackground(Image& image) {
   std::vector<std::size_t> pending;
   const auto spread_paper = [&](std::size_t index) {
     const std::uint8_t* pixel = pixel_at(index);
-    if (background[index] == 0 && (pixel[kAlphaByte] == 0 || WhitenessGap(pixel) <= kPaperGap)) {
+    if (background[index] == 0 && PaperLike(pixel)) {
       background[index] = 1;
       pending.push_back(index);
     }
@@ -185,26 +312,14 @@ void MattePaperBackground(Image& image) {
     spread_paper(y * width + width - 1);
   }
   const auto for_each_side = [width, height](std::size_t index, auto&& visit) {
-    const std::size_t x = index % width;
-    const std::size_t y = index / width;
-    if (x > 0) {
-      visit(index - 1);
-    }
-    if (x + 1 < width) {
-      visit(index + 1);
-    }
-    if (y > 0) {
-      visit(index - width);
-    }
-    if (y + 1 < height) {
-      visit(index + width);
-    }
+    ForEachSide(index, width, height, visit);
   };
   while (!pending.empty()) {
     const std::size_t index = pending.back();
     pending.pop_back();
     for_each_side(index, spread_paper);
   }
+  AddEnclosedPaper(pixels, width, height, background);
 
   // LES OMBRES ISOLÉES : un amas de gris d'ombre que seul le fond entoure.
   std::vector<std::uint8_t> shadow(count, 0);
