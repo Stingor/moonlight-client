@@ -11872,7 +11872,12 @@ quests:
   7444:
     title: What Avant was researching
     summary: Deliver the research materials to Kardui
-    description: Avant was researching on the methods to extract the Orb's magic power. Since this is dangerous information, the research materials should immediately be returned to Kardui.
+    description: Avant was researching on the methods to extract the Orb's magic power. Since this is dangerous information, the research materials should immediately be returned to <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7445:
     title: Avant's back
     summary: Talk with the chief of staff
