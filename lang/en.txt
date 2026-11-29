@@ -25820,6 +25820,12 @@ tr: Show in Recommended
 fr: L'étape du parcours recommandé qui porte cette quête.
 tr: The step of the recommended path that holds this quest.
 
+fr: Voir dans l'atlas
+tr: Show in Atlas
+
+fr: La fiche de l'atlas qui compte cette quête parmi ses étapes.
+tr: The atlas entry that counts this quest among its steps.
+
 fr: Bonus du jour, reçu :
 tr: Today's bonus, received:
 

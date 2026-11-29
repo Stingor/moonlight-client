@@ -364,6 +364,29 @@ TEST_CASE("Quêtes : « Modifier » ne se montre qu'au staff, et vise la quête 
   CHECK(asked == std::optional<std::uint32_t>(kPoringQuest));
 }
 
+TEST_CASE("Quêtes : « Voir dans l'atlas » ne se montre qu'à une étape de l'atlas, et y mène",
+          "[ui][quetes]") {
+  constexpr std::uint32_t kAtlasFirstStep = 7012;
+  QuestProbe probe;
+  probe.Fill();
+  probe.state.selected = kPoringQuest;
+  probe.view.selected = &probe.rows[0];
+  probe.Settle();
+  ImGuiWindow* detail = Child("##quetes_detail");
+  REQUIRE(detail != nullptr);
+  CHECK_FALSE(FindHovered(probe, *detail, detail->GetID("Voir dans l'atlas")).has_value());
+
+  probe.rows[0].atlas_entry_id = kAtlasFirstStep;
+  probe.Settle();
+  const std::optional<ImVec2> atlas =
+      FindHovered(probe, *detail, detail->GetID("Voir dans l'atlas"));
+  REQUIRE(atlas.has_value());
+  const Click click = ClickAt(probe, *atlas);
+  const std::uint32_t asked =
+      click.released.open_atlas != 0 ? click.released.open_atlas : click.pressed.open_atlas;
+  CHECK(asked == kAtlasFirstStep);
+}
+
 TEST_CASE("Quêtes : le menu d'un lieu de la description est celui de tout lieu", "[ui][quetes]") {
   QuestProbe probe;
   probe.Fill();

@@ -157,6 +157,7 @@ void QuestStage::ComposeRow(const ro::sim::QuestRecord* quest, const QuestHistor
       entry != nullptr) {
     into.wiki_address = entry->wiki_address;
     into.wiki_whole_episode = entry->wiki_whole_episode;
+    into.atlas_entry_id = entry->first_quest_id;
     if (entry->linear) {
       const auto step = std::ranges::find(entry->steps, quest_id);
       into.step_rank = static_cast<std::size_t>(step - entry->steps.begin()) + 1;

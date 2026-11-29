@@ -591,6 +591,15 @@ void DrawDetail(QuestWindowState& state, const QuestWindowView& view, const Ques
   DrawNpc(row.npc, view.staff_tools, skin, action);
   DrawNpc(row.place, view.staff_tools, skin, action);
   DrawWikiButton(row.wiki_address, row.wiki_whole_episode, skin, action);
+  if (row.atlas_entry_id != 0) {
+    if (!row.wiki_address.empty()) {
+      ImGui::SameLine();
+    }
+    if (SkinSmallButton(core::Tr("Voir dans l'atlas"), skin)) {
+      action.open_atlas = row.atlas_entry_id;
+    }
+    SkinTooltip(core::Tr("La fiche de l'atlas qui compte cette quête parmi ses étapes."));
+  }
   if (row.chain_entry_id != 0) {
     if (SkinSmallButton(core::Tr("Voir dans les recommandées"), skin)) {
       action.open_chain_step = QuestChainStepAsk{.entry_id = row.chain_entry_id,

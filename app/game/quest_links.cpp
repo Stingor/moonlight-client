@@ -78,6 +78,21 @@ void QuestStage::OpenOnRecommended(QuestWindows& windows, std::uint32_t entry_id
   }
 }
 
+void QuestStage::OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id) {
+  ro::ui::QuestWindowState& state = windows.window;
+  // ⚠ UN SAUT QUITTE LA RECHERCHE ET LES FILTRES : il mène à la fiche, et sa
+  // ligne doit être dans la liste pour venir en vue.
+  state.search.fill('\0');
+  state.category = "all";
+  state.atlas_filter = ro::ui::QuestAtlasFilter::kAll;
+  state.tab = ro::ui::QuestTab::kAtlas;
+  state.selected_atlas = first_quest_id;
+  state.scroll_to_selected = true;
+  state.raise = true;
+  state.open = true;
+  windows.news_lit = false;
+}
+
 std::optional<PendingChatLink> QuestStage::FollowLink(QuestWindows& windows, std::string_view key,
                                                       ro::ui::ChatLinkGesture gesture) {
   const std::optional<QuestLinkKey> read = ParseQuestLinkKey(key);

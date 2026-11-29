@@ -178,6 +178,7 @@ class QuestStage {
 
  private:
   void OpenOnRecommended(QuestWindows& windows, std::uint32_t entry_id, std::string_view step_key);
+  void OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id);
   void Restore(QuestWindows& windows, const ro::sim::World& world, std::int64_t now_unix_s);
   void Remember(const QuestWindows& windows);
   [[nodiscard]] RememberedQuests& Kept();

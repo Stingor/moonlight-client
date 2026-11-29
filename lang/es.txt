@@ -25820,6 +25820,12 @@ tr: Ver en Recomendadas
 fr: L'étape du parcours recommandé qui porte cette quête.
 tr: La etapa del recorrido recomendado que contiene esta misión.
 
+fr: Voir dans l'atlas
+tr: Ver en el atlas
+
+fr: La fiche de l'atlas qui compte cette quête parmi ses étapes.
+tr: La ficha del atlas que cuenta esta misión entre sus etapas.
+
 fr: Bonus du jour, reçu :
 tr: Bonificación del día, recibida:
 

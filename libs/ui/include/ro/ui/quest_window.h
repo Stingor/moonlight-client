@@ -174,6 +174,9 @@ struct QuestRowView {
   std::string_view wiki_address;
   // L'adresse mène à la page de son épisode, faute d'une page à elle.
   bool wiki_whole_episode = false;
+  // LA QUÊTE DE L'ATLAS dont elle est une étape, par sa première étape ;
+  // zéro : l'atlas ne la compte pas, pas de bouton.
+  std::uint32_t atlas_entry_id = 0;
   // L'ÉTAPE DES RECOMMANDÉES QUI LA PORTE : le détail y mène, et son titre
   // précède celui de la quête quand il en diffère. Affiche nulle : aucune.
   std::string_view chain_step_title;
@@ -568,6 +571,9 @@ struct QuestWindowAction {
   std::optional<std::uint32_t> open_quest;
   // Montrer cette étape des recommandées : celle qui porte la quête choisie.
   std::optional<QuestChainStepAsk> open_chain_step;
+  // Montrer cette quête de l'atlas, par sa première étape : celle qui compte la
+  // quête choisie. Zéro : rien.
+  std::uint32_t open_atlas = 0;
   // Une étape de parcours marquée ou démarquée par le joueur.
   std::optional<QuestChainMark> chain_mark;
   // Une quête de l'atlas marquée ou démarquée par le joueur.
