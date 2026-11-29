@@ -652,55 +652,47 @@ recommended:
           title: Encounter in a Strange Land
           episode: "14.2"
           hint:
-            fr: Trois voyageurs venus de Midgard bavardent à l'auberge d'Eclage ; joignez-vous à eux, jusqu'au maire Kardui.
-            en: Three travellers from Midgard are chatting at the Eclage inn; join them, all the way to Mayor Kardui.
-            es: Tres viajeros llegados de Midgard charlan en la posada de Eclage; únete a ellos, hasta el alcalde Kardui.
+            fr: |-
+              Trois voyageurs venus de Midgard bavardent à l'auberge d'Eclage ; joignez-vous à eux, jusqu'au maire Kardui.
+              Il vous confie ensuite l'enquête sur Avant, le savant en magie, et l'Orbe, qui finit sur la trace du chef d'état-major.
+              Cette seconde moitié demande le niveau de base 120.
+            en: |-
+              Three travellers from Midgard are chatting at the Eclage inn; join them, all the way to Mayor Kardui.
+              He then entrusts you with the inquiry into Avant, the scholar of magics, and the Orb, which ends on the trail of the chief of staff.
+              This second half requires base level 120.
+            es: |-
+              Tres viajeros llegados de Midgard charlan en la posada de Eclage; únete a ellos, hasta el alcalde Kardui.
+              Luego te confía la investigación sobre Avant, el erudito en magia, y el Orbe, que termina tras la pista del jefe de estado mayor.
+              Esta segunda mitad pide el nivel base 120.
           npc: { sprite: 4_F_DOGTRAVELER, map: ecl_in01, x: 32, y: 52 }
           quests: [7411, 7412, 7413, 7414, 7415, 7416, 7417, 7418, 7419, 7420, 7421, 7422, 7423,
-                   7424, 7425, 7426, 7427]
-          finished_by: [7427]
-          variable: ep14_2_mylord
-          done_at: 13
-          base_level: 99
-          after: [ecl_entrance]
-        chief_of_staff:
-          title: Kardui's Big Brother # suite sans nom iRO : titre de sa première quête
-          episode: "14.2"
-          hint:
-            fr: |-
-              Le maire Kardui vous confie l'enquête sur Avant, le savant en magie, et l'Orbe.
-              Elle passe par l'intérieur d'Eclage et finit sur la trace du chef d'état-major.
-            en: |-
-              Mayor Kardui entrusts you with the inquiry into Avant, the scholar of magics, and the Orb.
-              It goes through the Eclage Interior and ends on the trail of the chief of staff.
-            es: |-
-              El alcalde Kardui te confía la investigación sobre Avant, el erudito en magia, y el Orbe.
-              Pasa por el interior de Eclage y termina tras la pista del jefe de estado mayor.
-          npc: { sprite: 4_M_FARIYKING, map: ecl_in03, x: 41, y: 90 }
-          quests: [7434, 7435, 7436, 7437, 7438, 7439, 7440, 7441, 7442, 7443, 7444, 7445, 7446,
-                   7447, 7448, 7449, 7450, 7451, 7452, 7453]
+                   7424, 7425, 7426, 7427, 7434, 7435, 7436, 7437, 7438, 7439, 7440, 7441, 7442,
+                   7443, 7444, 7445, 7446, 7447, 7448, 7449, 7450, 7451, 7452, 7453]
           finished_by: [7453]
-          # La même variable qu'Encounter in a Strange Land, qui s'achève à 13 :
-          # la suite la reprend à 14 et finit à 33 ; le Bassin de flammes de
+          # Le maire Kardui ne passe ep14_2_mylord de 13 à 14 qu'au niveau de
+          # base 120 ; la quête finit à 33, et le Bassin de flammes de
           # l'épisode 14.3 la passe ensuite à 34.
           variable: ep14_2_mylord
-          started_at: 14
           done_at: 33
-          base_level: 120
-          after: [strange_land]
+          base_level: 99
+          after: [ecl_entrance]
       lines:
       - key: eclage_gate
         title: { fr: Ligne de l'entrée, en: Entrance line, es: Línea de la entrada }
         color: "888780"
         stops: [ecl_entrance, wolf_hood]
-      - key: pranksters
-        title: { fr: Ligne des fées farceuses, en: Prankster fairies line, es: Línea de las hadas traviesas }
+      # Troublesome Fairies et Wanted to be Big and Beautiful n'attendent que
+      # l'entrée : un seul arrêt, dans l'ordre que l'on veut.
+      - key: young_fairies
+        title: { fr: Ligne des jeunes fées, en: Young fairies line, es: Línea de las hadas jóvenes }
         color: "D4537E"
-        stops: [pranks, big_beautiful, light_dark]
+        stops: [[pranks, big_beautiful]]
+      # Le garde de la prison n'ouvre Light & Darkness qu'au milieu d'Encounter
+      # in a Strange Land, sans rien demander d'autre.
       - key: kardui
         title: { fr: Ligne du maire Kardui, en: Mayor Kardui line, es: Línea del alcalde Kardui }
         color: "7F77DD"
-        stops: [strange_land, chief_of_staff]
+        stops: [strange_land, light_dark]
   143:
     title:
       fr: "Épisode 14.3 : La bataille décisive"
