@@ -11750,7 +11750,14 @@ quests:
   7428:
     title: Yai of the wild
     summary: 10 Horns of Hillslion, 10 Mystic Horns, 10 Horse Hooves
-    description: Obtain items for the Yai for the Eclage guard Minuel who stands post every day and night.
+    description: |-
+      Obtain items for the Yai for the Eclage guard Minuel who stands post every day and night.
+      (10 <ITEM>[Horn of Hillslion]<INFO>6032</INFO></ITEM>, 10 <ITEM>[Mystic Horn]<INFO>6023</INFO></ITEM>, 10 <ITEM>[Horseshoe]<INFO>944</INFO></ITEM>)
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: ecl_in01
+      x: 82
+      y: 70
   7429:
     title: Wild recent trend!
     summary: Check with Minuel after some time
@@ -11796,14 +11803,29 @@ quests:
   7436:
     title: Avant the Scholar of Magics
     description: In <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI>'s letter, there was not only an introduction but also a request to look for his father, Avant the Scholar of Magics. Help Hisie to find out more about the scholar from within Eclage.
+    npc:
+      sprite: 4_F_FAIRY
+      map: ecl_in03
+      x: 245
+      y: 93
   7437:
     title: Shnayim's favor
     summary: 10 Dust Balls, 10 Leaf Bookmarks
-    description: Could not obtain Avant's info but instead got a strange request from Shnayim. Asked to gather experimental ingredients for the scholar of magics he sponsors. They are 10 Dust Balls, 10 Leaf Bookmarks.
+    description: Could not obtain Avant's info but instead got a strange request from <NAVI>Shnayim<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI>. Asked to gather experimental ingredients for the scholar of magics he sponsors. They are 10 <ITEM>[Dustball]<INFO>6561</INFO></ITEM>, 10 <ITEM>[Leaf Bookmark]<INFO>6560</INFO></ITEM>.
+    npc:
+      sprite: 4_F_FAIRY
+      map: ecl_in03
+      x: 245
+      y: 93
   7438:
     title: Secret sponsorship
     summary: Search for information
-    description: Shnayim did not share even a bit about the scholar of magics he sponsors, and asks to forget about even finding out about it. Is there anyone that knows?
+    description: <NAVI>Shnayim<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> did not share even a bit about the scholar of magics he sponsors, and asks to forget about even finding out about it. Is there anyone that knows?
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: ecl_in01
+      x: 82
+      y: 70
   7439:
     title: The scholar of magics sponsored by Shnayim
     summary: Search for information
@@ -11811,19 +11833,42 @@ quests:
   7440:
     title: Minuel's witness
     summary: Talk with Hisie
-    description: Eclage guard Minuel stated that Shnayim often travels east, in the opposite direction from his Yai. Discuss with Hisie.
+    description: Eclage guard <NAVI>Minuel<INFO>ecl_in01,82,70,2,101,0</INFO></NAVI> stated that <NAVI>Shnayim<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> often travels east, in the opposite direction from his Yai. Discuss with <NAVI>Hisie<INFO>ecl_tdun04,32,35,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 4_m_fariy_hisie
+      map: ecl_tdun04
+      x: 32
+      y: 35
   7441:
     title: Mail is here!
     summary: 10 Dustballs, 10 Leaf Bookmarks
-    description: Planned to visit the scholar of magic's Yai as if Shnayim is sending a mail. Hisie will confirm whether that person is Avant. Hisie will provide the information at the crossroads in front of Eclage.
+    description: Planned to visit the scholar of magic's Yai as if <NAVI>Shnayim<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> is sending a mail. <NAVI>Hisie<INFO>ecl_tdun04,32,35,2,101,0</INFO></NAVI> will confirm whether that person is Avant. <NAVI>Hisie<INFO>ecl_tdun04,32,35,2,101,0</INFO></NAVI> will provide the information at the crossroads in front of Eclage.
+    npc:
+      sprite: 4_m_fariy_hisie
+      map: ecl_tdun04
+      x: 32
+      y: 35
+    place:
+      map: eclage
+      x: 277
+      y: 302
   7442:
     title: The identity of the scholar of magics
     summary: Talk with Kardui
-    description: The scholar of magics found through the strategy was indeed Avant. Must tell this to Kardui.
+    description: The scholar of magics found through the strategy was indeed Avant. Must tell this to <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI>.
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7443:
     title: Interfere with the research!
     summary: Interfereing Avant's research
     description: A small revenge. Kardui and Hisie want to know what Avant is researching and want to interfere it. Could this be a small revenge of the brothers?
+    place:
+      map: eclage
+      x: 311
+      y: 247
   7444:
     title: What Avant was researching
     summary: Deliver the research materials to Kardui
