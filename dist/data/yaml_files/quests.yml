@@ -11671,32 +11671,67 @@ quests:
     title: Kardui's request
     summary: Working for Eclage
     description: Mayor Jun did not listen to my sincere stories, but instead stated that he would listen to more of it if I were to contribute to Eclage more significantly. Let's take care of the Lapines in Eclage that need help.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: ecl_in01
+      x: 82
+      y: 70
   7418:
     title: For Eclage 1
     summary: 5 Horns of Hillslion, 5 Mystic Horns, 5 Horse's Hooves
-    description: Obtain ingredients to decorate Yai for the Eclage guard who is too busy. Horns of Hillslion, Mystic Horns, Horse's Hooves, 5 of each, would be sufficient.
+    description: Obtain ingredients to decorate Yai for the Eclage guard who is too busy. <ITEM>[Horn of Hillslion]<INFO>6032</INFO></ITEM>, <ITEM>[Mystic Horn]<INFO>6023</INFO></ITEM>, <ITEM>[Horseshoe]<INFO>944</INFO></ITEM>, 5 of each, would be sufficient.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: ecl_in01
+      x: 82
+      y: 70
   7419:
     title: For Eclage 2
     summary: Splendide Contact Officer and Mailbox
-    description: Decided to deliver mails from Splendide Contact Officer as a favor for Roy the messenger who was having trouble at the edge of Bifrost due to communications getting cut off.
+    description: Decided to deliver mails from Splendide <NAVI>Contact Officer<INFO>splendide,267,368,2,101,0</INFO></NAVI> as a favor for <NAVI>Roy<INFO>ecl_fild01,205,86,2,101,0</INFO></NAVI> the messenger who was having trouble at the edge of Bifrost due to communications getting cut off.
+    npc:
+      sprite: 4_M_FAIRYKID5
+      map: splendide
+      x: 267
+      y: 368
   7420:
     title: For Eclage 3
     summary: 3 Pinguicula's Pickled Fruits, 3 Luciola's Honey Jam
-    description: For Leo who loves sweets, get him Splendide-made Pinguicula's Pickled Fruits and Luciola's Honey Jam. Pickled fruits and honey jam can be obtained using coins at the advanced base.
+    description: For <NAVI>Leo<INFO>eclage,112,40,2,101,0</INFO></NAVI> who loves sweets, get him Splendide-made 3 <ITEM>[Pinguicula's Fruit Jam]<INFO>12344</INFO></ITEM> and 3 <ITEM>[Luciola's Honey Jam]<INFO>12345</INFO></ITEM>. Pickled fruits and honey jam can be obtained using coins at the advanced base.
+    npc:
+      sprite: 4_M_FAIRYSOLDIER2
+      map: eclage
+      x: 112
+      y: 40
   7421:
     title: That's enough
     summary: Talking with Kardui
-    description: While working on various jobs, Kardui's page reached me. Must go and meet Kardui. His office will be on the top floor when following the spiral road.
+    description: While working on various jobs, <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI>'s page reached me. Must go and meet <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI>. His office will be on the top floor when following the spiral road.
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7422:
     title: Kardui's gift
     summary: Receiving the gift through Shnayim
-    description: Kardui stated that he prepared a gift that can be picked up from Chief of Staff Shnayim. What could it be..
+    description: <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI> stated that he prepared a gift that can be picked up from Chief of Staff Shnayim. What could it be..
+    npc:
+      sprite: 4_F_FAIRY
+      map: ecl_in03
+      x: 245
+      y: 93
   7423:
     title: A rumor about the King 1
-    description: During the conversation with Leo, unsettling things about Kardui were told. He didn't seem to get into the details but it was very concerning.
+    description: During the conversation with <NAVI>Leo<INFO>eclage,112,40,2,101,0</INFO></NAVI>, unsettling things about <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI> were told. He didn't seem to get into the details but it was very concerning.
+    npc:
+      sprite: 4_F_FAIRYKID4
+      map: ecl_in03
+      x: 245
+      y: 54
   7424:
     title: A rumor about the King 2
-    description: Fome shared something unexpected. It was that Lapines have been subtly disliking Kardui. This was similar to what Leo seemed to keep to himself before.
+    description: <NAVI>Fome<INFO>ecl_in01,32,52,2,101,0</INFO></NAVI> shared something unexpected. It was that Lapines have been subtly disliking <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI>. This was similar to what Leo seemed to keep to himself before.
   7425:
     title: A rumor about the King 3
     description: Connection between Cenes's despotism and Kardui was made through talking with the Lapines. It is not too serious, but it is certain that the current king Kardui is being considered in a way similar to how Cenes was.
@@ -25386,22 +25421,51 @@ quests:
     title: Encountering Etran
     summary: Encountering Etran
     description: The location where Etran can be reached was found. It would be a good chance to confirm whether he was responsible for restoring the land.
+    place:
+      map: ecl_fild01
+      x: 185
+      y: 91
   12298:
     title: Two wishes
     summary: Two wishes
     description: Deliver Etran's necklace to Robert. Obtain Home Tree's golden leaf. Two favors were asked. Ask Hiel about the method to obtain a Home Tree leaf.
+    npc:
+      sprite: 4_m_fairyscholar
+      map: ecl_in04
+      x: 109
+      y: 215
   12299:
     title: Revisiting Robert
     summary: Revisiting Robert
     description: It is prohibited to injure Home Tree by obtaining a leaf. However, if the creator himself provides one, it may be okay. However, wasn't Robert just abandoned in front of Home Tree last time?
+    npc:
+      sprite: 1_ETC_01
+      map: ecl_in04
+      x: 105
+      y: 216
   12300:
     title: Revisitng Etran
     summary: Revisiting Etran
     description: Show Home Tree's leaf and encourage Etran. Although Robert's refusal to receive the necklace was critical...
+    npc:
+      sprite: 1_ETC_01
+      map: ecl_tdun01
+      x: 60
+      y: 56
   12301:
     title: Two remaining friends
     summary: Two remaining friends
-    description: Robert and Etran will carry out their destinies until the end. Until the land of the past (although present for them…) becomes the abundant land of the present. Talk with Hiel and Clever who made the encounters possible.
+    description: |-
+      Robert and Etran will carry out their destinies until the end. Until the land of the past (although present for them…) becomes the abundant land of the present. Talk with <NAVI>Hiel<INFO>ecl_in04,109,215,2,101,0</INFO></NAVI> and <NAVI>Clever<INFO>ecl_in02,146,114,2,101,0</INFO></NAVI> who made the encounters possible.
+
+      At the very end, you can go back to <NAVI>Hiel<INFO>ecl_in04,109,215,2,101,0</INFO></NAVI> to enchant your necklace (<URL>Keepsake Enchants<INFO>https://irowiki.org/wiki/Ettlang_Keepsake_Enchants</INFO></URL>)
+
+      <NAVI>Hiel's Workshop<INFO>ecl_in04,105,216,2,101,0</INFO></NAVI> close the quests line.
+    npc:
+      sprite: 4_m_fairyscholar
+      map: ecl_in04
+      x: 109
+      y: 215
   12302:
     title: Salim Hamid
     summary: Talk with the merchant trainer
