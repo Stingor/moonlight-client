@@ -10,6 +10,7 @@
 #include "ro/net/connection.h"
 #include "ro/net/frame_tally.h"
 #include "ro/sim/actor.h"
+#include "ro/sim/quest_log.h"
 #include "ro/sim/world.h"
 
 #include "debug/debug_json.h"
@@ -120,4 +121,30 @@ TEST_CASE("Console : état, acteurs filtrés, acteur, trames par AID", "[app][de
   CHECK(Has(Ask(sources, "6 frames opcode=0x0087"), "\"opcode\":\"0x0087\""));
 
   CHECK(Has(Ask(sources, "7 nope"), "\"ok\":false"));
+}
+
+TEST_CASE("Console : journal des quêtes, achevées et variables d'épisode", "[app][debug]") {
+  ro::sim::World world;
+  ro::net::FrameTally frames;
+  ro::sim::QuestLog quests;
+  DebugSources sources{.world = &world, .frames = &frames};
+  // SANS JOURNAL, la méthode le dit plutôt que de rendre une liste vide.
+  CHECK(Has(Ask(sources, "1 quests"), "\"ok\":false"));
+
+  sources.quests = &quests;
+  quests.Add(ro::sim::QuestRecord{.quest_id = 7448, .active = true});
+  // L'AVANCÉE PAS ENCORE DITE : null, et non des variables à zéro.
+  CHECK(Has(Ask(sources, "2 quests"), "\"standing\":null"));
+  CHECK(Has(Ask(sources, "3 quests"), "\"quest_id\":7448,\"active\":true"));
+
+  quests.SetStanding(ro::sim::QuestStanding{
+      .finished_quests = {7427}, .variables = {{"ep14_2_mylord", 24}, {"ep15_1_atnad", 3}}});
+  const std::string all = Ask(sources, "4 quests");
+  CHECK(Has(all, "\"finished_quests\":[7427]"));
+  CHECK(Has(all, "\"ep14_2_mylord\":24"));
+  CHECK(Has(all, "\"ep15_1_atnad\":3"));
+  // LE PRÉFIXE ne garde que les variables qui commencent ainsi.
+  const std::string eclage = Ask(sources, "5 quests variable=ep14_2");
+  CHECK(Has(eclage, "\"ep14_2_mylord\":24"));
+  CHECK_FALSE(Has(eclage, "ep15_1_atnad"));
 }

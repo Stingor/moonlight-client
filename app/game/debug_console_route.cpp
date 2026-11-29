@@ -5,13 +5,20 @@
 
 #include "ro/sim/world.h"
 
+#include "debug/debug_console.h"
+#include "debug/glide_watch.h"
+#include "game/companion_ai_stage.h"
+#include "game/game_pieces.h"
+#include "game/quest_stage.h"
+
 namespace moonclient {
 
-void ServeDebugConsole(DebugConsole& console, ro::ui::StaffToolsState& staff_tools,
-                       bool staff_allowed, const ro::sim::World& world,
-                       const ro::net::FrameTally& frames, const CompanionAiStage& companions,
-                       const GlideWatch& glide_watch, std::uint32_t now_ms) {
+void ServeDebugConsole(GamePieces& pieces, ro::ui::StaffToolsState& staff_tools, bool staff_allowed,
+                       const ro::sim::World& world, const ro::net::FrameTally& frames,
+                       std::uint32_t now_ms) {
   using ro::sim::AiCompanion;
+  const CompanionAiStage& companions = *pieces.companion_ai;
+  DebugConsole& console = *pieces.debug_console;
   const std::array<DebugCompanion, 2> seen = {
       DebugCompanion{.name = "homunculus",
                      .actor_id = companions.actor_of(AiCompanion::kHomunculus),
@@ -23,7 +30,8 @@ void ServeDebugConsole(DebugConsole& console, ro::ui::StaffToolsState& staff_too
                 DebugSources{.world = &world,
                              .frames = &frames,
                              .companions = seen,
-                             .glide_watch = &glide_watch,
+                             .glide_watch = &*pieces.glide_watch,
+                             .quests = &pieces.quests->log(),
                              .now_ms = now_ms});
   const std::optional<std::uint16_t> port = console.port();
   staff_tools.debug_console_port = port.has_value() ? *port : 0;

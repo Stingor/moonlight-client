@@ -263,7 +263,7 @@ void WriteActorSummary(JsonWriter& out, const ro::sim::World& world, const Actor
 }
 
 void WriteHelp(JsonWriter& out) {
-  constexpr std::array<std::array<const char*, 2>, 9> kMethods = {{
+  constexpr std::array<std::array<const char*, 2>, 10> kMethods = {{
       {"help", "cette liste"},
       {"state", "carte, personnage, rayon de vue du serveur, nombre d'acteurs"},
       {"actors",
@@ -275,6 +275,9 @@ void WriteHelp(JsonWriter& out) {
       {"frames", "trames reçues récentes ; limit=N, opcode=0x0080, aid=N (cherché dans la tête)"},
       {"frame_tally", "verdicts des trames par opcode depuis la connexion"},
       {"log", "dernières lignes du journal ; limit=N, level=debug|info|warning|error"},
+      {"quests",
+       "journal des quêtes, quêtes achevées et variables d'épisode dites par le serveur ; "
+       "variable=préfixe"},
   }};
   out.BeginArray();
   for (const auto& [name, what] : kMethods) {
@@ -539,6 +542,39 @@ void WriteLog(JsonWriter& out, const DebugRequest& request) {
   out.EndArray();
 }
 
+// LES QUÊTES : le journal, puis l'avancée que le serveur a dite à la demande —
+// null tant qu'il ne l'a pas dite. `variable=` ne garde que les variables dont
+// le nom commence ainsi.
+void WriteQuests(JsonWriter& out, const DebugRequest& request, const ro::sim::QuestLog& quests) {
+  const std::string_view prefix = request.TextParam("variable");
+  out.BeginObject().Key("journal").BeginArray();
+  for (const ro::sim::QuestRecord& record : quests.quests()) {
+    out.BeginObject()
+        .Key("quest_id")
+        .Int(record.quest_id)
+        .Key("active")
+        .Bool(record.active)
+        .EndObject();
+  }
+  out.EndArray().Key("standing");
+  const std::optional<ro::sim::QuestStanding>& standing = quests.standing();
+  if (!standing.has_value()) {
+    out.Null().EndObject();
+    return;
+  }
+  out.BeginObject().Key("finished_quests").BeginArray();
+  for (const std::uint32_t quest_id : standing->finished_quests) {
+    out.Int(quest_id);
+  }
+  out.EndArray().Key("variables").BeginObject();
+  for (const auto& [name, value] : standing->variables) {
+    if (name.starts_with(prefix)) {
+      out.Key(name).Int(value);
+    }
+  }
+  out.EndObject().EndObject().EndObject();
+}
+
 [[nodiscard]] std::string Failure(std::int64_t id, std::string_view message) {
   JsonWriter out;
   out.BeginObject()
@@ -581,6 +617,11 @@ std::string AnswerDebugRequest(const DebugRequest& request, const DebugSources& 
     WriteFrameTally(out, sources);
   } else if (method == "log") {
     WriteLog(out, request);
+  } else if (method == "quests") {
+    if (sources.quests == nullptr) {
+      return Failure(request.id, "aucun journal de quêtes");
+    }
+    WriteQuests(out, request, *sources.quests);
   } else {
     return Failure(request.id, "méthode inconnue ; « help » les liste");
   }

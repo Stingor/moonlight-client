@@ -7,6 +7,7 @@
 
 #include "ro/net/frame_tally.h"
 #include "ro/sim/companion_ai.h"
+#include "ro/sim/quest_log.h"
 #include "ro/sim/world_fwd.h"
 
 #include "debug/debug_request.h"
@@ -36,6 +37,8 @@ struct DebugSources {
   const ro::net::FrameTally* frames = nullptr;
   std::span<const DebugCompanion> companions;
   const GlideWatch* glide_watch = nullptr;
+  // Le journal des quêtes et l'avancée que le serveur a dite ; nullptr : aucun.
+  const ro::sim::QuestLog* quests = nullptr;
   std::uint32_t now_ms = 0;
 };
 
