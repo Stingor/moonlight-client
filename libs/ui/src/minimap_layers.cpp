@@ -41,6 +41,12 @@ constexpr std::size_t kQuestArrowLeft = 0;
 constexpr std::size_t kQuestArrowRight = 1;
 constexpr std::size_t kQuestArrowUp = 2;
 constexpr std::size_t kQuestArrowDown = 3;
+// La destination d'une quête suivie : un anneau et son point, cernés de sombre.
+constexpr float kTrackedShare = 0.9F;
+constexpr float kTrackedLeast = 5.0F;
+constexpr float kTrackedRingWidth = 2.0F;
+constexpr float kTrackedHaloWidth = 4.0F;
+constexpr float kTrackedDotShare = 0.3F;
 constexpr float kMemoShare = 0.8F;
 constexpr float kMemoLeast = 4.0F;
 // La tombe d'un MVP : un losange de la taille d'une épingle, doré pour un
@@ -78,6 +84,9 @@ constexpr float kDegreesPerHalfTurn = 180.0F;
 constexpr float kHalf = 0.5F;
 
 constexpr ImU32 kMemoFallback = IM_COL32(255, 210, 60, 235);
+// Le cyan du suivi, distinct de l'ambre du guidage, et son liséré sombre.
+constexpr ImU32 kTrackedColor = IM_COL32(0x5A, 0xE6, 0xFF, 0xF0);
+constexpr ImU32 kTrackedDark = IM_COL32(0x08, 0x18, 0x20, 0xC0);
 constexpr ImU32 kGuildHalo = IM_COL32(255, 255, 255, 170);
 constexpr ImU32 kPartyHalo = IM_COL32(255, 255, 255, 150);
 // L'ambre du guidage, doublé d'un liséré sombre : une ligne claire seule
@@ -328,6 +337,47 @@ void DrawQuests(ImDrawList* into, const MinimapFrame& frame, const MinimapView& 
   }
 }
 
+// LES DESTINATIONS DE CE QUE LE JOUEUR SUIT : un anneau à la case du PNJ, collé
+// au bord hors du cadrage — on y va. Interactive, chacune est un item, comme
+// une commodité : elle se nomme au survol et guide au clic.
+void DrawTracked(ImDrawList* into, const MinimapFrame& frame, const MinimapView& view, float half,
+                 bool interactive, MinimapAnswer& answer) {
+  const float ring = AtLeast(half * kTrackedShare, kTrackedLeast);
+  const float dot = ring * kTrackedDotShare;
+  const ImVec2 saved = ImGui::GetCursorScreenPos();
+  for (std::size_t rank = 0; rank < view.tracked.size(); ++rank) {
+    const MinimapTracked& tracked = view.tracked[rank];
+    const ImVec2 at = ClampToFrame(frame,
+                                   CellOnMinimapUnbounded(frame, static_cast<float>(tracked.cell.x),
+                                                          static_cast<float>(tracked.cell.y)),
+                                   ring);
+    into->AddCircle(at, ring, kTrackedDark, 0, kTrackedHaloWidth);
+    into->AddCircle(at, ring, kTrackedColor, 0, kTrackedRingWidth);
+    into->AddCircleFilled(at, dot + kDotRing, kTrackedDark);
+    into->AddCircleFilled(at, dot, kTrackedColor);
+    if (!interactive) {
+      continue;
+    }
+    ImGui::SetCursorScreenPos(ImVec2(at.x - ring, at.y - ring));
+    ImGui::PushID(static_cast<int>(rank));
+    static_cast<void>(ImGui::InvisibleButton("##mm_tracked", ImVec2(ring * 2.0F, ring * 2.0F)));
+    if (ImGui::IsItemHovered()) {
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+      std::string tip(tracked.label);
+      if (!tip.empty()) {
+        tip.push_back('\n');
+      }
+      tip += core::Tr("Clic : y guider");
+      SkinTooltipFormat("%s", tip.c_str());
+    }
+    if (ImGui::IsItemClicked()) {
+      answer.guide_to = tracked.cell;
+    }
+    ImGui::PopID();
+  }
+  ImGui::SetCursorScreenPos(saved);
+}
+
 // LES TOMBES DES MVP CONNUS DU GROUPE : une couche de plus, sans réglage ici —
 // `app` a déjà filtré. ⚠ HORS DU CADRAGE, UNE TOMBE EST OMISE, et non collée au
 // bord comme le boss : elle informe d'un lieu, pas d'une direction. La couleur
@@ -566,6 +616,7 @@ void DrawMinimapLayers(const MinimapFrame& frame, const MinimapView& view,
     DrawMemos(into, frame, view, half, interactive);
     if (settings.show_quests) {
       DrawQuests(into, frame, view, interactive);
+      DrawTracked(into, frame, view, half, interactive, answer);
     }
     DrawMates(into, frame, view, settings, half);
     DrawBattleMates(into, frame, view, half, interactive);

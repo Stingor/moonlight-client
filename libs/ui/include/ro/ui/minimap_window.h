@@ -133,6 +133,14 @@ struct MinimapQuest {
 // droite, haut, bas.
 inline constexpr std::size_t kMinimapQuestArrowCount = 4;
 
+// LA DESTINATION D'UNE QUÊTE OU D'UNE ÉTAPE QUE LE JOUEUR SUIT : un anneau à la
+// case de son PNJ. Survolée, elle dit ce qu'elle sert ; cliquée, elle y guide.
+// Hors du cadrage, elle se colle au bord : c'est une direction à prendre.
+struct MinimapTracked {
+  MinimapCell cell;
+  std::string_view label;
+};
+
 // Un marqueur posé par le joueur.
 struct MinimapMemo {
   MinimapCell cell;
@@ -194,6 +202,9 @@ struct MinimapView {
   std::span<const MinimapQuest> quests;
   // Gauche, droite, haut, bas : voir `kMinimapQuestArrowCount`.
   std::array<SkinImage, kMinimapQuestArrowCount> quest_arrows;
+  // Les destinations de ce que le joueur suit, sur CETTE carte ; le réglage des
+  // marques de quête les éteint avec elles.
+  std::span<const MinimapTracked> tracked;
   // Le boss révélé ; hors du cadrage, son icône se colle au bord pour en donner
   // la direction.
   std::optional<MinimapCell> boss;

@@ -129,6 +129,20 @@ void QuestStage::ComposeTrackedJourneys(std::size_t most, std::uint32_t now_ms) 
         tracked.atlas_entry = row.atlas.front().first_quest_id;
         tracked.atlas_step = row.atlas.front().step_quest_id;
       }
+      // TOUS SES PNJ se marquent sur la minimap : n'importe lequel la fait avancer.
+      const auto marks_place = [this, &chain, &rank](const ro::ui::QuestNpcView& npc) {
+        tracked_places_.push_back(
+            TrackedPlace{.map_name = std::string(npc.map_name),
+                         .cell_x = npc.cell_x,
+                         .cell_y = npc.cell_y,
+                         .label = chain.steps[*rank].title + "\n" + std::string(npc.label)});
+      };
+      if (row.npc.has_value()) {
+        marks_place(*row.npc);
+      }
+      for (const ro::ui::QuestNpcView& other : row.other_npcs) {
+        marks_place(other);
+      }
       std::vector<ro::ui::TrackerLine>& lines = tracker_line_lists_.emplace_back();
       if (std::string progress = ProgressText(row); !progress.empty()) {
         lines.push_back(ro::ui::TrackerLine{

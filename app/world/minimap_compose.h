@@ -25,6 +25,17 @@ namespace moonclient {
 // Une image du jeu, par son chemin sous la racine des skins, en UTF-8.
 using MinimapImageAt = std::function<ro::ui::SkinImage(std::string_view)>;
 
+// UNE DESTINATION DE CE QUE LE JOUEUR SUIT — le PNJ d'une quête, celui d'une
+// étape recommandée —, sur n'importe quelle carte : la minimap ne garde que
+// celles de la sienne.
+struct MinimapTrackedPlace {
+  std::string_view map_name;
+  int cell_x = 0;
+  int cell_y = 0;
+  // Ce qu'on y fait, pour l'infobulle.
+  std::string_view label;
+};
+
 // Ce que la minimap lit, rassemblé : tout vient d'ailleurs et rien n'est à elle.
 struct MinimapSources {
   const ro::sim::World* world = nullptr;
@@ -50,6 +61,9 @@ struct MinimapSources {
   std::span<const ro::ui::MinimapTomb> tombs;
   // Le boss qu'un Convex Mirror révèle, quand le serveur en donne la case.
   std::optional<ro::sim::BossCell> boss;
+  // Les destinations de ce que le joueur suit, toutes cartes confondues.
+  // RECOPIÉES : les textes peuvent mourir avec l'appel.
+  std::span<const MinimapTrackedPlace> tracked;
   // LES COÉQUIPIERS DU CHAMP DE BATAILLE, que le monde tient : montrés quand le
   // réglage le veut, tous dans la couleur de notre camp.
   bool battle_mates_shown = false;
@@ -70,6 +84,7 @@ class MinimapComposer {
  private:
   void ComposeTown(const MinimapSources& from);
   void ComposeQuests(const MinimapSources& from);
+  void ComposeTracked(const MinimapSources& from);
   void ComposeMates(const MinimapSources& from);
   void ComposeBattleMates(const MinimapSources& from);
   void ComposeRoute(const MinimapSources& from);
@@ -81,6 +96,9 @@ class MinimapComposer {
   std::vector<ro::ui::MinimapTownIcon> town_;
   std::vector<ro::ui::MinimapTownIcon> portals_;
   std::vector<ro::ui::MinimapQuest> quests_;
+  // Les libellés des destinations suivies, recopiés : la vue les désigne.
+  std::vector<std::string> tracked_labels_;
+  std::vector<ro::ui::MinimapTracked> tracked_;
   std::vector<ro::ui::MinimapMate> party_;
   std::vector<ro::ui::MinimapMate> guild_;
   // Les noms des coéquipiers, recopiés : la vue les désigne jusqu'au dessin.

@@ -155,6 +155,19 @@ class QuestStage {
   [[nodiscard]] std::size_t tracker_total() const noexcept { return tracker_total_; }
   // Une action du panneau sur une quête.
   void FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanelAction& asked);
+  // OÙ MÈNE CE QUE LE PANNEAU MONTRE, pour la minimap : le lieu ou le PNJ de
+  // chaque quête suivie, les PNJ de chaque étape suivie, quelle qu'en soit la
+  // carte. Composé par `Advance`.
+  struct TrackedPlace {
+    std::string map_name;
+    int cell_x = 0;
+    int cell_y = 0;
+    // Ce qu'on y fait : le titre de la quête ou de l'étape, puis son PNJ.
+    std::string label;
+  };
+  [[nodiscard]] std::span<const TrackedPlace> tracked_places() const noexcept {
+    return tracked_places_;
+  }
 
   [[nodiscard]] const ro::sim::QuestLog& log() const noexcept { return log_; }
 
@@ -450,6 +463,7 @@ class QuestStage {
   std::deque<std::string> tracker_texts_;
   std::deque<std::vector<ro::ui::TrackerLine>> tracker_line_lists_;
   std::vector<ro::ui::TrackerEntry> tracker_entries_;
+  std::vector<TrackedPlace> tracked_places_;
   std::string tracker_more_;
   std::size_t tracker_total_ = 0;
 };

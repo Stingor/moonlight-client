@@ -1,10 +1,13 @@
 #include "world/minimap_compose.h"
 
+#include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "ro/core/i18n.h"
 #include "ro/sim/movement.h"
@@ -122,6 +125,7 @@ const ro::ui::MinimapView& MinimapComposer::Compose(const MinimapSources& from) 
 
   ComposeTown(from);
   ComposeQuests(from);
+  ComposeTracked(from);
   ComposeMates(from);
   ComposeBattleMates(from);
   ComposeRoute(from);
@@ -181,6 +185,35 @@ void MinimapComposer::ComposeQuests(const MinimapSources& from) {
     }
   }
   view_.quests = quests_;
+}
+
+void MinimapComposer::ComposeTracked(const MinimapSources& from) {
+  tracked_labels_.clear();
+  tracked_.clear();
+  // DEUX SUIVIS QUI MÈNENT À LA MÊME CASE n'y posent qu'une marque, qui les
+  // nomme tous les deux. Les libellés d'abord, tous : la vue garde des
+  // `string_view` dessus, et une réallocation au milieu les rendrait caducs.
+  std::vector<ro::ui::MinimapCell> cells;
+  for (const MinimapTrackedPlace& place : from.tracked) {
+    if (place.map_name != map_name_) {
+      continue;
+    }
+    const auto same = std::ranges::find_if(cells, [&place](const ro::ui::MinimapCell& cell) {
+      return cell.x == place.cell_x && cell.y == place.cell_y;
+    });
+    if (same == cells.end()) {
+      cells.push_back({place.cell_x, place.cell_y});
+      tracked_labels_.emplace_back(place.label);
+      continue;
+    }
+    std::string& label = tracked_labels_[static_cast<std::size_t>(same - cells.begin())];
+    label += '\n';
+    label += place.label;
+  }
+  for (std::size_t rank = 0; rank < cells.size(); ++rank) {
+    tracked_.push_back({.cell = cells[rank], .label = tracked_labels_[rank]});
+  }
+  view_.tracked = tracked_;
 }
 
 void MinimapComposer::ComposeTown(const MinimapSources& from) {

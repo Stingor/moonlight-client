@@ -4,9 +4,11 @@
 // retour sur le disque, un fichier abîmé ou hors bornes rend les défauts plutôt
 // qu'un client qui refuse de démarrer, et la vue de la minimap montre les
 // portails du graphe, le groupe sur la carte courante seulement, les marques de
-// quête par leur couleur, les coéquipiers du champ de bataille, et oriente la flèche du joueur dans
-// la convention que la fenêtre attend.
+// quête par leur couleur, les destinations de ce que le joueur suit, les
+// coéquipiers du champ de bataille, et oriente la flèche du joueur dans la
+// convention que la fenêtre attend.
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -29,6 +31,7 @@ using moonclient::LoadNaviPrefs;
 using moonclient::MinimapComposer;
 using moonclient::MinimapFacingDegrees;
 using moonclient::MinimapSources;
+using moonclient::MinimapTrackedPlace;
 using moonclient::NaviMemo;
 using moonclient::NaviPrefs;
 using moonclient::SaveNaviPrefs;
@@ -273,4 +276,38 @@ TEST_CASE("Minimap : les coéquipiers du champ, nous exceptés, dans la couleur 
   const ro::ui::MinimapView& next = composer.Compose(sources);
   REQUIRE(next.battle_mates.size() == 1);
   CHECK(next.battle_mates[0].name == "Sigrun");
+}
+
+TEST_CASE("Minimap : les destinations suivies de la carte courante seules, une marque par case",
+          "[app][navigation]") {
+  ro::sim::World world;
+  world.EnterMap("ecl_tdun04", 30, 30);
+  const std::array<MinimapTrackedPlace, 4> places = {
+      MinimapTrackedPlace{
+          .map_name = "ecl_tdun04", .cell_x = 32, .cell_y = 35, .label = "Encounter · Hisie"},
+      MinimapTrackedPlace{.map_name = "ecl_in03", .cell_x = 245, .cell_y = 93, .label = "Ailleurs"},
+      MinimapTrackedPlace{
+          .map_name = "ecl_tdun04", .cell_x = 32, .cell_y = 35, .label = "Avant's back"},
+      MinimapTrackedPlace{
+          .map_name = "ecl_tdun04", .cell_x = 10, .cell_y = 12, .label = "Autre PNJ"}};
+  MinimapSources sources;
+  sources.world = &world;
+  sources.cells_width = 100;
+  sources.cells_height = 100;
+  sources.tracked = places;
+  MinimapComposer composer;
+  const ro::ui::MinimapView& view = composer.Compose(sources);
+  REQUIRE(view.tracked.size() == 2);
+  CHECK(view.tracked[0].cell.x == 32);
+  CHECK(view.tracked[0].cell.y == 35);
+  // DEUX SUIVIS À LA MÊME CASE : une marque, qui les nomme tous les deux.
+  CHECK(view.tracked[0].label == "Encounter · Hisie\nAvant's back");
+  CHECK(view.tracked[1].cell.x == 10);
+  CHECK(view.tracked[1].label == "Autre PNJ");
+
+  // SUR L'AUTRE CARTE, sa seule destination.
+  world.EnterMap("ecl_in03", 1, 1);
+  const ro::ui::MinimapView& next = composer.Compose(sources);
+  REQUIRE(next.tracked.size() == 1);
+  CHECK(next.tracked[0].label == "Ailleurs");
 }

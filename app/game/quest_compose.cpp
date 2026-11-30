@@ -550,6 +550,7 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
   tracker_texts_.clear();
   tracker_line_lists_.clear();
   tracker_entries_.clear();
+  tracked_places_.clear();
   tracker_more_.clear();
   tracker_total_ = 0;
   const RememberedQuests* kept = memory_.Of(character_);
@@ -596,6 +597,13 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
     if (flashing != flash_until_ms_.end()) {
       flash = QuestFlashShare(flashing->second, now_ms);
     }
+    const std::optional<ro::ui::RichPlace> guided = GuideOf(quest->quest_id, info);
+    if (guided.has_value()) {
+      tracked_places_.push_back(TrackedPlace{.map_name = guided->map,
+                                             .cell_x = guided->x,
+                                             .cell_y = guided->y,
+                                             .label = TitleOf(quest->quest_id)});
+    }
     tracker_entries_.push_back(ro::ui::TrackerEntry{
         .key = quest->quest_id,
         .name = tracker_texts_.emplace_back(TitleOf(quest->quest_id)),
@@ -607,7 +615,7 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
         .completed = ObjectivesMet(*quest) || (waiting && time_left.expired),
         .flash = flash,
         .lines = lines,
-        .can_guide = GuideOf(quest->quest_id, info).has_value(),
+        .can_guide = guided.has_value(),
         .in_atlas = atlas_ != nullptr && atlas_->FindByStep(quest->quest_id) != nullptr});
   }
   tracker_total_ = tracked.size() + journeys_shown;

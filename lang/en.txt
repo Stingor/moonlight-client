@@ -26044,3 +26044,6 @@ tr: Step "{}" completed: tracking moves on to "{}".
 
 fr: Étape « {} » achevée.
 tr: Step "{}" completed.
+
+fr: Clic : y guider
+tr: Click: guide me there

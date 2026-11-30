@@ -26044,3 +26044,6 @@ tr: Etapa «{}» completada: el seguimiento pasa a «{}».
 
 fr: Étape « {} » achevée.
 tr: Etapa «{}» completada.
+
+fr: Clic : y guider
+tr: Clic: guiarme allí

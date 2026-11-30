@@ -13,6 +13,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <imgui.h>
 
@@ -27,6 +28,7 @@
 #include "game/bug_report_context.h"
 #include "game/game.h"
 #include "game/navigation_windows.h"
+#include "game/quest_stage.h"
 #include "game/skin_image_of.h"
 #include "game/trade_stages.h"
 #include "game/ui_stage.h"
@@ -350,6 +352,16 @@ void Game::AdvanceNavigation(std::uint32_t now_ms) {
     sources.boss = navi_.guidance.boss;
     sources.guide = minimap_layout.settings.show_route ? &navi_.guide : nullptr;
     sources.memos = navi_.MemosOn(here);
+    // CE QUE LE JOUEUR SUIT, toutes cartes confondues : la minimap garde les
+    // destinations de la sienne.
+    std::vector<MinimapTrackedPlace> tracked;
+    for (const QuestStage::TrackedPlace& place : pieces_.quests->tracked_places()) {
+      tracked.push_back(MinimapTrackedPlace{.map_name = place.map_name,
+                                            .cell_x = place.cell_x,
+                                            .cell_y = place.cell_y,
+                                            .label = place.label});
+    }
+    sources.tracked = tracked;
     sources.store_search = &pieces_.trade->store_search().search();
     // LES TOMBES DU CARNET DE CHASSE, que son interrupteur et son réglage
     // éteignent ensemble.

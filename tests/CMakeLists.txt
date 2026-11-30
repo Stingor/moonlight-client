@@ -877,6 +877,7 @@ add_executable(ro_tests
     ui/lobby_quit_test.cpp
     ui/minimap_window_test.cpp
     ui/minimap_edges_test.cpp
+    ui/minimap_tracked_test.cpp
     ui/world_map_window_test.cpp
     ui/minimap_battle_mates_test.cpp
     ui/modal_box_test.cpp
