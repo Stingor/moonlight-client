@@ -55,6 +55,7 @@ add_library(moonclient_effect_nodes STATIC
     effects/effect_node_compose_facing.cpp
     effects/effect_node_compose_multi.cpp
     effects/effect_node_compose_shapes.cpp
+    effects/effect_node_flames.cpp
     effects/effect_node_sow.cpp
     effects/effect_node_sow_clocked.cpp
     effects/effect_node_sow_waves.cpp

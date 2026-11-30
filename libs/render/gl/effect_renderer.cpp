@@ -10,6 +10,7 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "ro/core/log.h"
 #include "ro/render/dye_shader.h"
 #include "ro/render/effect_laid.h"
 #include "ro/render/effect_panel_depth.h"
@@ -286,6 +287,7 @@ EffectRenderer::EffectRenderer() = default;
 
 EffectRenderer::EffectRenderer(EffectRenderer&& other) noexcept
     : program_(std::move(other.program_)),
+      flames_(std::move(other.flames_)),
       textures_(std::move(other.textures_)),
       vertex_array_(other.vertex_array_),
       vertex_buffer_(other.vertex_buffer_),
@@ -304,6 +306,7 @@ EffectRenderer& EffectRenderer::operator=(EffectRenderer&& other) noexcept {
   if (this != &other) {
     Release();
     program_ = std::move(other.program_);
+    flames_ = std::move(other.flames_);
     textures_ = std::move(other.textures_);
     vertex_array_ = other.vertex_array_;
     vertex_buffer_ = other.vertex_buffer_;
@@ -342,6 +345,14 @@ core::Result<EffectRenderer> EffectRenderer::Create() {
 
   EffectRenderer renderer;
   renderer.program_ = std::move(*program);
+  // LES FLAMMES SONT FACULTATIVES : un pilote qui refuse leur nuanceur ne doit
+  // pas emporter tous les autres effets avec lui.
+  if (auto flames = FlameRenderer::Create(); flames) {
+    renderer.flames_ = std::move(*flames);
+  } else {
+    core::LogWarning("effets : les flammes ne se peignent pas — {}",
+                     core::Describe(flames.error()));
+  }
   glGenVertexArrays(1, &renderer.vertex_array_);
   glGenBuffers(1, &renderer.vertex_buffer_);
 

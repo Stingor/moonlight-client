@@ -18,6 +18,7 @@
 #include "ro/render/effect_node_world.h"
 #include "ro/render/effect_scene.h"
 #include "ro/render/effect_screen_quad.h"
+#include "ro/render/flame_renderer.h"
 #include "ro/render/gl_program.h"
 #include "ro/render/gl_texture.h"
 #include "ro/render/scene_fog.h"
@@ -196,6 +197,19 @@ class EffectRenderer {
   void DrawScreenQuads(std::span<const DrawnScreenQuads> lots, float viewport_width,
                        float viewport_height);
 
+  // Peint les FLAMMES CALCULÉES, sans texture : voir `flame_renderer.h`. Elles
+  // passent par ce renderer pour que quiconque peint des effets les peigne
+  // aussi — un nœud qui se dessine en flamme ne rend ni sprite ni quad.
+  //
+  // ⚠ SANS LEUR NUANCEUR, RIEN NE SE PEINT : une carte graphique qui le refuse
+  // garde tous ses autres effets.
+  void DrawFlames(const Camera& camera, std::span<const DrawnFlame> flames, float aspect_ratio,
+                  const SceneFog& fog = SceneFog()) {
+    if (flames_.has_value()) {
+      flames_->Draw(camera, flames, aspect_ratio, fog);
+    }
+  }
+
   // Oublie les textures dont plus aucun effet joué ne se sert.
   void ForgetUnusedTextures();
   // OUBLIE TOUTES LES TEXTURES, rangées par chemin : le skin a changé, et un
@@ -231,6 +245,8 @@ class EffectRenderer {
   };
 
   GlProgram program_;
+  // Vide quand le nuanceur des flammes ne s'est pas lié : voir `DrawFlames`.
+  std::optional<FlameRenderer> flames_;
   std::map<std::string, CachedTexture, std::less<>> textures_;
   unsigned int vertex_array_ = 0;
   unsigned int vertex_buffer_ = 0;

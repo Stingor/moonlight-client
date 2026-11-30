@@ -26,6 +26,7 @@
 #include "ro/render/effect_ring_flight.h"
 #include "ro/render/effect_trail_history.h"
 #include "ro/render/element_glow.h"
+#include "ro/render/flame.h"
 #include "ro/render/wand_orb.h"
 
 #include "effects/effect_node_view.h"
@@ -90,8 +91,11 @@ bool EffectNodesInPlay::Sow(const std::string& sprite_path, const ro::render::Ef
                             glm::vec3 ground_position, std::size_t count,
                             float owner_facing_degrees,
                             const std::optional<glm::vec3>& target_position) {
-  const ro::render::LoadedActorSprite* charge = LoadedSprite(sprite_path);
-  if (charge == nullptr) {
+  // UNE FLAMME CALCULÉE NE LIT AUCUN SPRITE : le fichier peut manquer à
+  // l'installation sans qu'elle s'éteigne. Voir `ro/render/flame.h`.
+  const ro::render::LoadedActorSprite* charge =
+      seed.calculated_flame ? nullptr : LoadedSprite(sprite_path);
+  if (charge == nullptr && !seed.calculated_flame) {
     return false;
   }
   // OÙ LE NŒUD NAÎT ET CE QU'IL VISE : un vol retourné part de la cible.
@@ -104,7 +108,7 @@ bool EffectNodesInPlay::Sow(const std::string& sprite_path, const ro::render::Ef
   // l'action peut se tirer.
   const auto images_de_l_action = [charge, &seed](std::int32_t action) {
     const auto rang = static_cast<std::size_t>(std::max(action, 0));
-    return rang < charge->animation.actions().size()
+    return charge != nullptr && rang < charge->animation.actions().size()
                ? charge->animation.actions()[rang].frames.size()
                : seed.texture_count;
   };
@@ -184,7 +188,9 @@ bool EffectNodesInPlay::Sow(const std::string& sprite_path, const ro::render::Ef
       pooled.node.sprite_scale_step = seed.sprite_scale_step_share * pooled.node.sprite_scale /
                                       static_cast<float>(pooled.node.life_ticks);
     }
-    pooled.resource_paths = {sprite_path};
+    if (charge != nullptr) {
+      pooled.resource_paths = {sprite_path};
+    }
     // Les nœuds se DISPERSENT en cercle autour du point, chacun selon l'angle
     // qu'il a tiré : les poser tous au même endroit ferait une seule image
     // épaisse au lieu d'une nuée.
@@ -601,6 +607,7 @@ bool EffectNodesInPlay::PlaySeedsDueAt(std::span<const ro::render::EffectNodePat
     }
     ro::render::EffectNodeSeed seed =
         ro::render::EffectNodeSeedFromPattern(pattern, remainder, tick, param);
+    seed.calculated_flame = ro::render::EffectIsDrawnAsFlame(pattern.effect_id);
     // LA CADENCE DU SEMEUR : le second paramètre de son objet du RSW, tronqué,
     // un tic au moins — un aussi sans semeur. Voir
     // `EffectNodePattern::sprite_frame_hold_from_instance`.

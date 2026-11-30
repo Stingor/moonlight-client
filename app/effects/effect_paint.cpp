@@ -127,6 +127,9 @@ void PaintEffectsUnderStr(EffectsInPlay& effects, EffectNodesInPlay& nodes,
                           const EffectPainters& to) {
   PaintWorldQuads(effects.LaidOnGround(), to, true);
   PaintNodeSprites(nodes, to, true);
+  // LES FLAMMES CALCULÉES des torches, avec les sprites des nœuds : leur mot de
+  // rendu les range sous les `.str`. Voir `ro/render/flame.h`.
+  to.effects->DrawFlames(*to.camera, nodes.flames().drawn(), to.aspect_ratio, to.fog);
   PaintClassSprites(effects, *to.sprites, *to.camera, to.aspect_ratio, to.fog, false, true);
   PaintWorldQuads(nodes.WorldQuads(), to, true);
 }

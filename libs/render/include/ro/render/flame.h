@@ -1,0 +1,148 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+#include <glm/glm.hpp>
+
+namespace ro::render {
+
+// ── LA FLAMME CALCULÉE ──────────────────────────────────────────────────────
+//
+// La flamme d'une torche ne se lit dans aucun fichier : sa forme, sa couleur et
+// son mouvement se calculent par fragment, d'un bruit qui monte. Ce fichier
+// porte ce qui ne dépend pas de la carte graphique — quel effet se dessine
+// ainsi, la géométrie de son panneau, et la vie d'une flamme d'une image à
+// l'autre. Le nuanceur vit dans `flame_renderer.h`.
+
+// L'EFFET DES TORCHES. Ses nœuds gardent leur vie, leur semeur et leur
+// porteur ; seul leur dessin est une flamme calculée, et ils ne lisent donc
+// aucun sprite.
+inline constexpr std::uint32_t kTorchEffect = 47;
+
+[[nodiscard]] constexpr bool EffectIsDrawnAsFlame(std::uint32_t effect_id) noexcept {
+  return effect_id == kTorchEffect;
+}
+
+// LA FLAMME AU REPOS, en pixels de sprite à l'échelle un — sept par unité du
+// monde, voir `kSpritePixelsPerWorldUnit`.
+//
+// 🔴 LES CARTES ONT POSÉ LEURS TORCHES POUR UNE FLAMME DE CETTE EMPREINTE : cent
+// douze pixels de la base à la pointe, quarante-huit de large, la base cinq
+// pixels SOUS le point du nœud et l'axe six pixels à sa gauche. Une flamme
+// d'une autre empreinte quitterait sa vasque sur quatre mille cinq cents
+// objets.
+inline constexpr float kFlameHeightPixels = 112.0F;
+inline constexpr float kFlameHalfWidthPixels = 24.0F;
+inline constexpr float kFlameBaseDropPixels = 5.0F;
+inline constexpr float kFlameAxisShiftPixels = -6.0F;
+
+// LE PANNEAU D'UNE FLAMME, en HAUTEURS DE FLAMME autour du milieu de sa base :
+// il déborde largement de la flamme elle-même, parce qu'il porte aussi sa
+// lueur, un disque doux centré un peu sous sa mi-hauteur.
+inline constexpr float kFlamePanelHalfWidth = 1.5F;
+inline constexpr float kFlamePanelBelowBase = 1.05F;
+inline constexpr float kFlamePanelAboveBase = 1.95F;
+
+// UNE FLAMME À PEINDRE.
+struct DrawnFlame {
+  // Le point du nœud, dans notre repère : celui dont le panneau se mesure.
+  glm::vec3 anchor{0.0F, 0.0F, 0.0F};
+  // L'échelle du nœud — le premier paramètre de l'objet du RSW pour une torche
+  // de carte. Elle règle la taille, et le caractère : une petite flamme est
+  // calme comme celle d'une bougie, une grande s'agite.
+  float scale = 1.0F;
+  // DE ZÉRO, ÉTEINTE, À UN, PLEINE : une flamme qui prend ou qui meurt est plus
+  // courte, plus étroite et plus pâle.
+  float strength = 1.0F;
+  // CE QUI DISTINGUE DEUX FLAMMES : sans elle, toutes les torches d'un couloir
+  // battraient ensemble.
+  std::uint32_t seed = 0;
+  // L'HEURE DE LA FLAMME, en secondes : le bruit monte avec elle.
+  double clock_seconds = 0.0;
+  // Si le brouillard de la carte la prend.
+  bool fogged = true;
+};
+
+// Les quatre coins du panneau d'une flamme à cette échelle, en pixels de sprite
+// autour du point du nœud, l'ordonnée vers le BAS : de quoi les passer à
+// `BillboardCorners`. Dans l'ordre haut-gauche, haut-droit, bas-droit,
+// bas-gauche.
+[[nodiscard]] std::array<glm::vec2, 4> FlamePanelPixels(float scale);
+
+// Les mêmes coins dans le repère de la flamme, en hauteurs de flamme :
+// l'origine au milieu de la base, l'ordonnée vers le HAUT.
+[[nodiscard]] std::array<glm::vec2, 4> FlamePanelLocals();
+
+// LA GRAINE D'UNE FLAMME POSÉE LÀ : la même à chaque image et à chaque semis,
+// une autre pour la torche voisine.
+[[nodiscard]] std::uint32_t FlameSeedAt(glm::vec3 anchor);
+
+// L'ALLURE D'UNE FLAMME DE CETTE ÉCHELLE : de combien son heure avance par
+// seconde. Une petite flamme bat plus vite qu'une grande.
+[[nodiscard]] float FlamePace(float scale);
+
+// CE QU'UN NŒUD VIVANT DEMANDE À UNE IMAGE : une flamme allumée là.
+struct BurningFlame {
+  glm::vec3 anchor{0.0F, 0.0F, 0.0F};
+  float scale = 1.0F;
+  // L'acteur qui la porte, zéro pour une flamme posée.
+  std::uint32_t bearer_id = 0;
+  bool fogged = true;
+};
+
+// UNE FLAMME NE S'ALLUME NI NE S'ÉTEINT D'UN COUP : elle prend en
+// `kFlameKindleSeconds`, et meurt en `kFlameDieDownSeconds`.
+inline constexpr float kFlameKindleSeconds = 0.35F;
+inline constexpr float kFlameDieDownSeconds = 0.6F;
+// ET UNE FLAMME POSÉE TIENT ENCORE UN MOMENT sans nœud pour la nourrir.
+//
+// 🔴 C'EST CE QUI LA GARDE ALLUMÉE ENTRE DEUX SEMIS. Le semeur d'une carte
+// relance l'effet à sa cadence, et le nœud vit deux cent cinquante tics : une
+// torche semée tous les deux cent quatre-vingts pas — il y en a — resterait
+// éteinte une demi-seconde à chaque tour. Une flamme PORTÉE ne tient pas : son
+// porteur parti, elle resterait en l'air.
+inline constexpr std::uint32_t kFlameLingerMs = 700;
+
+// À moins de cet écart, en unités du monde, deux demandes désignent la même
+// flamme : les semis successifs d'un même semeur tombent au même point.
+inline constexpr float kFlameSamePlaceWorld = 0.25F;
+
+// LES FLAMMES ALLUMÉES, d'une image à l'autre.
+//
+// Les nœuds disent où une flamme brûle ; ceci en fait UNE flamme par endroit,
+// qui prend, tient et meurt. Deux nœuds au même point — le semis suivant naît
+// avant que le précédent ne meure — ne font qu'une flamme.
+class LitFlames {
+ public:
+  // Ce que les nœuds vivants demandent à l'instant `now_ms`.
+  void Step(std::span<const BurningFlame> burning, std::uint32_t now_ms);
+
+  // Les flammes à peindre depuis le dernier `Step`.
+  [[nodiscard]] std::span<const DrawnFlame> drawn() const noexcept { return drawn_; }
+
+  // Tout s'éteint sur-le-champ : la carte change.
+  void Clear();
+  // Le monde se déplace, et les flammes posées avec lui.
+  void Shift(glm::vec3 world_delta);
+
+ private:
+  struct Ember {
+    DrawnFlame flame;
+    std::uint32_t bearer_id = 0;
+    // Le dernier instant où un nœud l'a nourrie.
+    std::uint32_t fed_ms = 0;
+    bool fed = false;
+  };
+
+  [[nodiscard]] Ember* Find(const BurningFlame& asked);
+
+  std::vector<Ember> embers_;
+  std::vector<DrawnFlame> drawn_;
+  std::uint32_t last_ms_ = 0;
+  bool started_ = false;
+};
+
+}  // namespace ro::render

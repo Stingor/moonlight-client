@@ -166,11 +166,13 @@ struct EffectVerdict {
   // Vrai quand une de nos tables procédurales connaît cet identifiant.
   bool knows_pattern = false;
   // Ce que la troupe a composé sur toute sa vie : les sprites posés, les quads
-  // du monde, les cases de terrain peintes, les quads d'écran.
+  // du monde, les cases de terrain peintes, les quads d'écran, les flammes
+  // calculées.
   std::size_t node_sprites = 0;
   std::size_t node_quads = 0;
   std::size_t ground_cells = 0;
   std::size_t screen_quads = 0;
+  std::size_t node_flames = 0;
   // Combien de nœuds la composition a écartés, faute d'image ou faute de quad.
   // Ce sont les deux comptes que la troupe tient d'elle-même.
   std::size_t nodes_without_texture = 0;
@@ -185,7 +187,7 @@ struct EffectVerdict {
   // Ce que l'essai a produit, tout confondu. C'est le seul chiffre qui réponde
   // à « est-ce que cela se voit ».
   [[nodiscard]] std::size_t shown() const noexcept {
-    return file_quads + node_sprites + node_quads + ground_cells + screen_quads;
+    return file_quads + node_sprites + node_quads + ground_cells + screen_quads + node_flames;
   }
   [[nodiscard]] bool shows() const noexcept { return shown() != 0; }
 

@@ -120,6 +120,7 @@ add_library(ro_render STATIC
     src/ailment_sprites.cpp
     src/image_diff.cpp
     src/lightmap_atlas.cpp
+    src/flame.cpp
     src/map_effect_maker.cpp
     src/map_effect_math.cpp
     src/map_effect_table.cpp
@@ -646,6 +647,7 @@ add_library(ro_render_gl STATIC
     gl/actor_vignette.cpp
     gl/emotion_icons.cpp
     gl/dye_shader.cpp
+    gl/flame_renderer.cpp
     gl/fog_shader.cpp
     gl/game_images.cpp
     gl/item_icons.cpp

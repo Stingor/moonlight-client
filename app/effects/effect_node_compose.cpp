@@ -172,6 +172,7 @@ std::span<const ro::render::DrawnActor> EffectNodesInPlay::Drawn(std::uint32_t n
   world_quads_.clear();
   ground_cell_lots_.clear();
   ground_cells_.clear();
+  flames_.BeginFrame();
   // ⚠ DEUX FAÇONS DE SORTIR SANS RIEN RENDRE, et elles accusent des pièces
   // opposées : une texture que la fenêtre n'a pas chargée, ou une figure qui ne
   // rend aucun quad. Les compter coûte deux entiers et évite de deviner.
@@ -648,10 +649,16 @@ std::span<const ro::render::DrawnActor> EffectNodesInPlay::Drawn(std::uint32_t n
           draw_gate_.HatDyeFor(pooled.sown_by_effect_id, pooled.anchor_id, pooled.from_hat);
       continue;
     }
+    // LA FLAMME CALCULÉE prend la place du sprite : le nœud d'une torche ne rend
+    // ni image ni quad. Voir `effect_node_flames.h`.
+    if (flames_.Take(pooled, weight)) {
+      continue;
+    }
     // LE SPRITE, dernier cas de la boucle : il ne compose pas des quads du
     // MONDE mais une image d'ACT, et il vit donc avec les autres figures.
     ComposeNodeAsSprite(pooled, camera, weight);
   }
+  flames_.EndFrame(now_ms);
   // Les pointeurs se prennent APRÈS que la liste a fini de grandir : les
   // prendre au fil des ajouts les laisserait pendre à la première
   // réallocation. C'est vrai des quads d'anneau comme des acteurs composés.
@@ -685,7 +692,7 @@ std::span<const ro::render::DrawnActor> EffectNodesInPlay::Drawn(std::uint32_t n
   // mouvement, un rayon nul accuse le semis, un âge qui ne monte pas accuse
   // l'horloge.
   if (!pool_.nodes().empty() && world_quads_.empty() && composed_.empty() &&
-      ground_cells_.empty()) {
+      ground_cells_.empty() && flames_.drawn().empty()) {
     ++silent_frames_;
     // ⚠ ET SEULEMENT SI RIEN N'A JAMAIS ÉTÉ COMPOSÉ. Une troupe se tait
     // légitimement à la fin d'un effet — la jupe de l'anneau de Heal se referme

@@ -354,6 +354,9 @@ struct EffectNodeSeed {
   // LE CYCLE DE SON INSTANCE, quand son âge reboucle. Voir
   // `EffectNodeFadesWithACyclingInstance`.
   EffectInstanceCycle instance_cycle{};
+  // LE NŒUD SE DESSINE EN FLAMME CALCULÉE, et ne lit donc aucun sprite : voir
+  // `ro/render/flame.h`.
+  bool calculated_flame = false;
 };
 
 // TIRE D'AVANCE, DANS L'ORDRE DU BÂTISSEUR, tout ce que ce semis tirera, et le

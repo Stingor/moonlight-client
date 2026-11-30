@@ -519,6 +519,7 @@ void EffectNodesInPlay::Shift(glm::vec3 world_delta) {
     if (request.place == ro::render::EffectSpawnPlace::kAtPoint) request.position += world_delta;
   }
   if (local_player_position_.has_value()) *local_player_position_ += world_delta;
+  flames_.Shift(world_delta);
 }
 
 void EffectNodesInPlay::FollowActor(std::uint32_t actor_id, glm::vec3 ground_position,

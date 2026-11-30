@@ -38,6 +38,7 @@
 #include "effects/effect_draw_gate.h"
 #include "effects/effect_ground_scope.h"
 #include "effects/effect_node_command.h"
+#include "effects/effect_node_flames.h"
 #include "effects/effect_node_placements.h"
 #include "effects/effect_node_sowing.h"
 #include "effects/projectile_casters.h"
@@ -296,6 +297,8 @@ class EffectNodesInPlay {
   [[nodiscard]] std::span<const ro::render::DrawnWorldQuads> WorldQuads() const noexcept {
     return world_quads_;
   }
+  // LES FLAMMES CALCULÉES du dernier `Drawn` : voir `effect_node_flames.h`.
+  [[nodiscard]] const EffectNodeFlames& flames() const noexcept { return flames_; }
 
   // LES CASES DE TERRAIN du dernier `Drawn`, à part des quads du monde : sans
   // géométrie encore, seul celui qui tient la carte peut la leur donner.
@@ -722,7 +725,7 @@ class EffectNodesInPlay {
   std::uint64_t textures_revision_ = 0;
   ro::render::EffectNodePool pool_;
   std::vector<ro::render::ComposedActor> composed_;
-
+  EffectNodeFlames flames_;
   // Voir `effect_node_placements.h`.
   using ComposedPlacement = EffectComposedPlacement;
   std::vector<ComposedPlacement> placements_;
@@ -738,7 +741,6 @@ class EffectNodesInPlay {
   // pointeurs ne se prennent qu'une fois la liste finie de grandir.
   std::vector<std::vector<ro::render::EffectGroundCellPaint>> ground_cell_lots_;
   std::vector<DrawnGroundCells> ground_cells_;
-
   using ScreenNodeInPlay = EffectScreenNodeInPlay;
   std::vector<ScreenNodeInPlay> screen_nodes_;
   EffectDrawGate draw_gate_;

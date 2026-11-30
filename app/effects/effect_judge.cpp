@@ -187,6 +187,7 @@ void Observe(std::span<const ro::render::PooledEffectNode> nodes, FigureTrace& t
     for (const DrawnGroundCells& lot : nodes.GroundCells()) {
       verdict.ground_cells += lot.cells.size();
     }
+    verdict.node_flames += nodes.flames().drawn().size();
     // ⚠ LES DEUX PASSES D'ÉCRAN : celle du voile et de la brume est à part, et
     // ne compter que l'autre les déclarait muets.
     for (const bool over_world : {false, true}) {
@@ -414,14 +415,15 @@ bool WriteEffectJudgement(const EffectJudgement& judgement, const std::filesyste
   // ⚠ LA DURÉE N'EST PAS DANS LE RAPPORT, et c'est ce qui le rend comparable :
   // elle change à chaque exécution sans que rien n'ait bougé, et un `diff` la
   // montrerait à chaque fois. Elle se lit sur la sortie de la commande.
-  file << "   id ét verdict  fichier sprites   monde  cases  écran  "
+  file << "   id ét verdict  fichier sprites   monde  cases  écran flammes  "
           "fonction du client / fichier\n";
   for (const EffectVerdict& verdict : judgement.verdicts) {
     file << std::format(
-        "{:5} {:>2} {:7} {:9} {:7} {:7} {:6} {:6}  {}{}{}\n", verdict.effect_id,
+        "{:5} {:>2} {:7} {:9} {:7} {:7} {:6} {:6} {:7}  {}{}{}\n", verdict.effect_id,
         verdict.stage == 0 ? std::string("-") : std::to_string(verdict.stage),
         verdict.shows() ? "oui" : (verdict.silent() ? "MUET" : "-"), verdict.file_quads,
         verdict.node_sprites, verdict.node_quads, verdict.ground_cells, verdict.screen_quads,
+        verdict.node_flames,
         verdict.client_function.empty() ? std::string_view("-") : verdict.client_function,
         verdict.file.empty() ? "" : "  ", verdict.file);
     if (verdict.cause == SilentBecause::kNoQuad) {
@@ -508,6 +510,8 @@ std::vector<EffectTickSample> TraceEffectTicks(ro::vfs::Vfs& vfs, std::uint16_t 
     for (const DrawnGroundCells& lot : nodes.GroundCells()) {
       pris.quads += lot.cells.size();
     }
+    // Une flamme calculée est un panneau : elle compte pour un.
+    pris.quads += nodes.flames().drawn().size();
     for (const bool over_world : {false, true}) {
       for (const ro::render::DrawnScreenQuads& lot :
            nodes.ScreenQuads(camera, kJudgeViewportWidth, kJudgeViewportHeight, over_world)) {
