@@ -702,7 +702,7 @@ quests:
     steps: [3409]
   3410:
     region: "iz_d04_i"
-    giver: {name: "Jerrymon", map: "iz_d04_i", x: 127, y: 228}
+    giver: {name: "Sirood", map: "iz_d04_i", x: 125, y: 226}
     steps: [3410]
   3411:
     region: "iz_d04_i"
@@ -1873,35 +1873,35 @@ quests:
     steps: [5909]
   5932:
     region: "rachel"
-    giver: {name: "Hari", map: "rachel", x: 212, y: 52}
+    giver: {name: "", map: "rachel", x: 169, y: 79}
     steps: [5932]
   5933:
     region: "rachel"
-    giver: {name: "", map: "rachel", x: 66, y: 135}
+    giver: {name: "Abused Child", map: "rachel", x: 180, y: 80}
     steps: [5933]
   5934:
     region: "rachel"
-    giver: {name: "", map: "rachel", x: 66, y: 135}
+    giver: {name: "Mejai", map: "rachel", x: 70, y: 135}
     steps: [5934]
   5935:
     region: "rachel"
-    giver: {name: "", map: "rachel", x: 66, y: 135}
+    giver: {name: "Mejai", map: "rachel", x: 70, y: 135}
     steps: [5935]
   5936:
     region: "rachel"
-    giver: {name: "", map: "rachel", x: 66, y: 135}
+    giver: {name: "Half Flower", map: "rachel", x: 72, y: 133}
     steps: [5936]
   5937:
     region: "rachel"
-    giver: {name: "", map: "rachel", x: 176, y: 80}
+    giver: {name: "Mejai", map: "rachel", x: 70, y: 135}
     steps: [5937]
   5938:
     region: "rachel"
-    giver: {name: "", map: "rachel", x: 176, y: 80}
+    giver: {name: "Mejai", map: "rachel", x: 70, y: 135}
     steps: [5938, 5939, 5940, 5941]
   5942:
     region: "rachel"
-    giver: {name: "", map: "rachel", x: 176, y: 80}
+    giver: {name: "Mejai", map: "rachel", x: 70, y: 135}
     steps: [5942]
   5972:
     region: "icas_in"
@@ -1951,15 +1951,15 @@ quests:
     steps: [5983]
   5984:
     region: "icas_in"
-    giver: {name: "Lunch Appearance", map: "jor_back2", x: 250, y: 30}
+    giver: {name: "Young man in question", map: "jor_back2", x: 250, y: 30}
     steps: [5984]
   5985:
     region: "icas_in"
-    giver: {name: "Lunch Appearance", map: "jor_back2", x: 250, y: 30}
+    giver: {name: "Young man in question", map: "jor_back2", x: 250, y: 30}
     steps: [5985]
   5986:
     region: "icas_in"
-    giver: {name: "Lunch Appearance", map: "jor_back2", x: 250, y: 30}
+    giver: {name: "Lunch", map: "jor_back2", x: 250, y: 30}
     steps: [5986, 5987, 5988, 5989, 5990, 5991, 5992, 5993, 5994, 5995]
   6000:
     region: "instances"
@@ -4062,8 +4062,8 @@ quests:
     giver: {name: "Luina", map: "ba_maison", x: 311, y: 206}
     steps: [8588]
   8589:
-    region: "ba_maison"
-    giver: {name: "Luina", map: "ba_maison", x: 311, y: 206}
+    region: "instances"
+    giver: {name: "Silk", map: "1@lost", x: 161, y: 315}
     steps: [8589]
   8590:
     region: "ba_maison"
@@ -4170,15 +4170,16 @@ quests:
     giver: {name: "Masked Girl", map: "rachel", x: 182, y: 176}
     steps: [8682, 8683, 8684, 8685]
     givers:
-      8683: {name: "Crowd", map: "rachel", x: 184, y: 171}
-      8684: {name: "Crowd", map: "rachel", x: 184, y: 171}
+      8683: {name: "Nervous Priest", map: "rachel", x: 183, y: 170}
+      8684: {name: "Nervous Priest", map: "rachel", x: 183, y: 170}
+      8685: {name: "Nervous Priest", map: "ra_temple", x: 72, y: 54}
   8686:
     region: "rachel"
-    giver: {name: "", map: "ra_temple", x: 30, y: 142}
+    giver: {name: "Nervous Priest", map: "ra_temple", x: 30, y: 142}
     steps: [8686]
   8687:
     region: "rachel"
-    giver: {name: "", map: "ra_temple", x: 30, y: 142}
+    giver: {name: "Nervous Priest", map: "ra_temple", x: 30, y: 142}
     steps: [8687]
   8688:
     region: "wolfvill"
@@ -4214,15 +4215,15 @@ quests:
     steps: [8696, 8697]
   8698:
     region: "morocc"
-    giver: {name: "", map: "ra_in01", x: 386, y: 44}
+    giver: {name: "Employee", map: "ra_in01", x: 388, y: 59}
     steps: [8698]
   8699:
     region: "rachel"
-    giver: {name: "", map: "ra_fild11", x: 350, y: 236}
+    giver: {name: "Horim", map: "ra_fild11", x: 350, y: 236}
     steps: [8699]
   8700:
     region: "rachel"
-    giver: {name: "", map: "ra_fild10", x: 379, y: 282}
+    giver: {name: "Horim", map: "ra_fild10", x: 375, y: 293}
     steps: [8700]
   8701:
     region: "oz_dun01"
@@ -4230,11 +4231,11 @@ quests:
     steps: [8701]
   8702:
     region: "wolfvill"
-    giver: {name: "", map: "gw_fild01", x: 275, y: 338}
+    giver: {name: "Horim", map: "gw_fild01", x: 272, y: 342}
     steps: [8702]
   8703:
     region: "wolfvill"
-    giver: {name: "", map: "gw_fild01", x: 36, y: 99}
+    giver: {name: "Horim", map: "gw_fild01", x: 36, y: 99}
     steps: [8703]
   8718:
     region: "wolfvill"
@@ -4262,7 +4263,7 @@ quests:
     steps: [8723]
   8724:
     region: "cmd_fild07"
-    giver: {name: "", map: "ant_d02_i", x: 65, y: 246}
+    giver: {name: "Briashen", map: "ant_d02_i", x: 44, y: 258}
     steps: [8724]
   8725:
     region: "cmd_fild07"
@@ -4270,11 +4271,11 @@ quests:
     steps: [8725]
   8726:
     region: "cmd_fild07"
-    giver: {name: "", map: "ant_d02_i", x: 86, y: 189}
+    giver: {name: "Rwella", map: "ant_d02_i", x: 86, y: 189}
     steps: [8726]
   8727:
     region: "cmd_fild07"
-    giver: {name: "", map: "ant_d02_i", x: 86, y: 189}
+    giver: {name: "Rwella", map: "ant_d02_i", x: 86, y: 189}
     steps: [8727]
   8728:
     region: "cmd_fild07"
@@ -5476,7 +5477,7 @@ quests:
     steps: [11704]
   11705:
     region: "rachel"
-    giver: {name: "Maram", map: "rachel", x: 70, y: 147}
+    giver: {name: "Miriam", map: "rachel", x: 62, y: 144}
     steps: [11705]
   11706:
     region: "rachel"
@@ -5488,19 +5489,19 @@ quests:
     steps: [11707]
   11708:
     region: "rachel"
-    giver: {name: "Merchant", map: "rachel", x: 107, y: 102}
+    giver: {name: "Miriam", map: "rachel", x: 117, y: 104}
     steps: [11708]
   11709:
     region: "rachel"
-    giver: {name: "Merchant", map: "rachel", x: 107, y: 102}
+    giver: {name: "Maram", map: "rachel", x: 119, y: 103}
     steps: [11709]
   11710:
     region: "rachel"
-    giver: {name: "Merchant", map: "rachel", x: 107, y: 102}
+    giver: {name: "Merchant", map: "rachel", x: 137, y: 85}
     steps: [11710]
   11711:
     region: "rachel"
-    giver: {name: "Merchant", map: "rachel", x: 107, y: 102}
+    giver: {name: "Miriam", map: "rachel", x: 120, y: 79}
     steps: [11711]
   11712:
     region: "rachel"
@@ -5513,7 +5514,7 @@ quests:
     giver: {name: "Maram", map: "rachel", x: 70, y: 147}
     steps: [11714, 11715]
     givers:
-      11715: {name: "Merchant", map: "rachel", x: 107, y: 102}
+      11715: {name: "Merchant", map: "rachel", x: 137, y: 85}
   11716:
     region: "rachel"
     giver: {name: "Box", map: "rachel", x: 41, y: 132}
@@ -5528,7 +5529,7 @@ quests:
     steps: [11719]
   11720:
     region: "instances"
-    giver: {name: "Tamarin", map: "1@oz", x: 59, y: 171}
+    giver: {name: "Maram", map: "1@oz", x: 21, y: 189}
     steps: [11720]
   11721:
     region: "wolfvill"
@@ -5540,7 +5541,7 @@ quests:
     steps: [11722]
   11723:
     region: "wolfvill"
-    giver: {name: "Suad", map: "gw_fild01", x: 41, y: 103}
+    giver: {name: "Imril", map: "gw_fild01", x: 37, y: 105}
     steps: [11723]
   11724:
     region: "wolfvill"
@@ -5608,21 +5609,22 @@ quests:
     steps: [11739]
   11794:
     region: "icas_in"
-    giver: {name: "Miriam", map: "icas_in", x: 132, y: 201}
+    giver: {name: "Maram", map: "icas_in", x: 130, y: 201}
     steps: [11794, 11795, 11796, 11797, 11798, 11799, 11800, 11801, 11802, 11803, 11804, 11805, 11806, 11807, 11808, 11809, 11810, 11811]
     givers:
-      11796: {name: "Miriam", map: "icas_in", x: 132, y: 201}
+      11795: {name: "Maram", map: "icas_in", x: 130, y: 201}
+      11796: {name: "Lehar", map: "icas_in", x: 136, y: 197}
       11798: {name: "Hellock", map: "jor_tail", x: 211, y: 63}
       11799: {name: "Helock", map: "aldebaran", x: 102, y: 103}
       11800: {name: "copy officer", map: "prontera", x: 254, y: 309}
       11801: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
-      11802: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
-      11803: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
-      11804: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
-      11805: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
-      11806: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
-      11807: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
-      11808: {name: "Suitcase", map: "prt_cas", x: 20, y: 32}
+      11802: {name: "Saint", map: "prt_cas", x: 18, y: 32}
+      11803: {name: "Luggage", map: "prt_cas", x: 15, y: 31}
+      11804: {name: "Luggage", map: "prt_cas", x: 16, y: 27}
+      11805: {name: "Luggage", map: "prt_cas", x: 26, y: 27}
+      11806: {name: "Luggage", map: "prt_cas", x: 23, y: 36}
+      11807: {name: "Luggage", map: "prt_cas", x: 22, y: 30}
+      11808: {name: "Elise", map: "prt_cas", x: 21, y: 31}
       11809: {name: "Helock", map: "aldebaran", x: 102, y: 103}
       11811: {name: "Friederike", map: "icas_in", x: 32, y: 123}
   11812:
@@ -5634,10 +5636,10 @@ quests:
       11814: {name: "Friederike", map: "icas_in", x: 32, y: 123}
   11815:
     region: "icas_in"
-    giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+    giver: {name: "Surr", map: "icas_in", x: 27, y: 116}
     steps: [11815, 11816, 11817, 11818, 11819, 11820, 11821, 11822, 11823, 11824, 11825, 11826, 11827, 11828, 11829]
     givers:
-      11816: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
+      11816: {name: "Tataring", map: "icas_in", x: 27, y: 122}
       11817: {name: "Hunting trap", map: "jor_back1", x: 300, y: 272}
       11818: {name: "Hunting trap", map: "jor_back2", x: 346, y: 203}
       11819: {name: "Hunting trap", map: "jor_back2", x: 260, y: 294}
@@ -5650,22 +5652,22 @@ quests:
       11829: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
   11830:
     region: "icas_in"
-    giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+    giver: {name: "Surr", map: "icas_in", x: 27, y: 116}
     steps: [11830, 11831, 11833]
     givers:
-      11831: {name: "Friederike", map: "icas_in", x: 32, y: 123}
-      11833: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+      11831: {name: "Surr", map: "icas_in", x: 27, y: 116}
+      11833: {name: "Surr", map: "icas_in", x: 27, y: 116}
   11832:
     region: "icas_in"
-    giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+    giver: {name: "Surr", map: "icas_in", x: 27, y: 116}
     steps: [11832]
   11834:
     region: "icas_in"
-    giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+    giver: {name: "Surr", map: "icas_in", x: 27, y: 116}
     steps: [11834]
   11835:
     region: "icas_in"
-    giver: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+    giver: {name: "Surr", map: "icas_in", x: 27, y: 116}
     steps: [11835, 11836, 11837, 11838, 11839, 11840, 11841, 11842, 11843, 11844, 11845, 11846, 11847, 11848, 11849, 11850]
     givers:
       11836: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
@@ -5682,25 +5684,29 @@ quests:
       11847: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
       11848: {name: "Alp", map: "jor_ab01", x: 115, y: 14}
       11849: {name: "Ominous trail", map: "jor_ab01", x: 163, y: 253}
-      11850: {name: "Friederike", map: "icas_in", x: 32, y: 123}
+      11850: {name: "Surr", map: "icas_in", x: 27, y: 116}
   11851:
     region: "icas_in"
-    giver: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
+    giver: {name: "Tataring", map: "icas_in", x: 27, y: 122}
     steps: [11851, 11852, 11853]
     givers:
-      11852: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
-      11853: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
+      11852: {name: "Tataring", map: "icas_in", x: 27, y: 122}
+      11853: {name: "Tataring", map: "icas_in", x: 27, y: 122}
   11854:
     region: "icas_in"
-    giver: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
+    giver: {name: "Tataring", map: "icas_in", x: 27, y: 122}
     steps: [11854, 11855, 11856, 11857, 11858, 11859]
     givers:
-      11859: {name: "End of Pit", map: "jor_ab02", x: 28, y: 254}
+      11859: {name: "Tataring", map: "icas_in", x: 27, y: 122}
   11928:
     region: "icas_in"
     giver: {name: "Iwin Courier", map: "icecastle", x: 109, y: 241}
     steps: [11928, 11929, 11930, 11931, 11932, 11933, 11934, 11935, 11936, 11937, 11938, 11939, 11940, 11941, 11942, 11943]
     givers:
+      11930: {name: "Cocopo", map: "icas_in", x: 32, y: 116}
+      11931: {name: "Cocopo", map: "icas_in", x: 30, y: 120}
+      11932: {name: "Cocopo", map: "icas_in", x: 36, y: 117}
+      11933: {name: "Cocopo", map: "icas_in", x: 28, y: 119}
       11935: {name: "Chacoco", map: "icecastle", x: 65, y: 159}
       11937: {name: "Iwin Courier", map: "icecastle", x: 109, y: 241}
       11938: {name: "Iwin Guard", map: "icas_in", x: 113, y: 38}
@@ -5716,7 +5722,7 @@ quests:
     givers:
       11945: {name: "Cocopo", map: "jor_back4", x: 101, y: 265}
       11946: {name: "Rorohu", map: "1@slug", x: 52, y: 61}
-      11947: {name: "Rorohu", map: "1@slug", x: 67, y: 334}
+      11947: {name: "Cocopo", map: "1@slug", x: 66, y: 336}
   11948:
     region: "icas_in"
     giver: {name: "Cocopo", map: "jor_back4", x: 101, y: 265}
@@ -5725,7 +5731,7 @@ quests:
       11949: {name: "Rorohu", map: "1@slug", x: 52, y: 61}
   11950:
     region: "instances"
-    giver: {name: "Rorohu", map: "1@slug", x: 67, y: 334}
+    giver: {name: "Cocopo", map: "1@slug", x: 66, y: 336}
     steps: [11950]
   11951:
     region: "icas_in"
@@ -6623,91 +6629,95 @@ quests:
     steps: [12461]
   12470:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12470]
   12471:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12471]
   12472:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12472]
   12473:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12473]
   12474:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12474]
   12475:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12475]
   12476:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12476]
   12477:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12477]
   12478:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Silvano", map: "prt_maze01", x: 101, y: 25}
     steps: [12478, 12479, 12480, 12481]
   12482:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Irene", map: "prt_maze01", x: 97, y: 26}
     steps: [12482]
   12483:
-    region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    region: "prontera"
+    giver: {name: "Esmeralda", map: "prontera", x: 212, y: 320}
     steps: [12483]
   12484:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Esmeralda", map: "prt_maze01", x: 101, y: 26}
     steps: [12484, 12485, 12486, 12487]
+    givers:
+      12485: {name: "Esmeralda", map: "prt_maze01", x: 101, y: 26}
+      12486: {name: "Esmeralda", map: "prt_maze01", x: 101, y: 26}
+      12487: {name: "Esmeralda", map: "prt_maze01", x: 101, y: 26}
   12488:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Trace of Andrea", map: "prt_mz03_i", x: 107, y: 104}
     steps: [12488]
   12489:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Esmeralda", map: "prt_maze01", x: 101, y: 26}
     steps: [12489]
   12490:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Andrea", map: "prt_maze01", x: 97, y: 21}
     steps: [12490]
   12491:
     region: "aldebaran"
-    giver: {name: "", map: "prt_maze01", x: 99, y: 27}
+    giver: {name: "Anes", map: "prt_maze01", x: 97, y: 25}
     steps: [12491]
   12492:
     region: "prt_fild05"
-    giver: {name: "", map: "prt_fild01", x: 137, y: 365}
+    giver: {name: "Esmeralda", map: "prt_fild01", x: 141, y: 367}
     steps: [12492]
   12494:
     region: "geffen"
     giver: {name: "Oscar", map: "glast_01", x: 143, y: 288}
     steps: [12494]
   12497:
-    region: "ba_maison"
-    giver: {name: "", map: "ba_maison", x: 120, y: 320}
+    region: "instances"
+    giver: {name: "", map: "1@herbs", x: 85, y: 56}
     steps: [12497]
   12498:
     region: "ba_maison"
-    giver: {name: "", map: "ba_maison", x: 120, y: 320}
+    giver: {name: "", map: "ba_maison", x: 120, y: 321}
     steps: [12498]
   12499:
     region: "instances"
-    giver: {name: "", map: "1@herbs", x: 297, y: 264}
+    giver: {name: "", map: "1@herbs", x: 85, y: 77}
     steps: [12499]
   12500:
     region: "instances"
-    giver: {name: "", map: "1@herbs", x: 297, y: 264}
+    giver: {name: "", map: "1@herbs", x: 85, y: 77}
     steps: [12500]
   12513:
     region: "e_tower"
@@ -6719,31 +6729,33 @@ quests:
     steps: [12514]
   12515:
     region: "instances"
-    giver: {name: "", map: "3@ch_t", x: 40, y: 93}
+    giver: {name: "", map: "3@ch_t", x: 156, y: 86}
     steps: [12515]
   12516:
     region: "instances"
-    giver: {name: "", map: "3@ch_t", x: 156, y: 73}
+    giver: {name: "", map: "3@ch_t", x: 156, y: 86}
     steps: [12516, 12517]
+    givers:
+      12517: {name: "", map: "3@ch_t", x: 156, y: 86}
   12518:
     region: "instances"
     giver: {name: "", map: "3@ch_t", x: 32, y: 17}
     steps: [12518]
   12519:
     region: "instances"
-    giver: {name: "", map: "1@ch_t", x: 355, y: 221}
+    giver: {name: "", map: "2@ch_t", x: 91, y: 95}
     steps: [12519]
   12520:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 79, y: 260}
+    giver: {name: "Aira", map: "wolfvill", x: 79, y: 260}
     steps: [12520]
   12521:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 79, y: 260}
+    giver: {name: "Aira", map: "wolfvill", x: 79, y: 260}
     steps: [12521]
   12522:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 79, y: 260}
+    giver: {name: "Aira", map: "wolfvill", x: 79, y: 260}
     steps: [12522]
   12531:
     region: "wolfvill"
@@ -6751,15 +6763,15 @@ quests:
     steps: [12531]
   12532:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 53, y: 234}
+    giver: {name: "Hazar", map: "wolfvill", x: 50, y: 234}
     steps: [12532]
   12533:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 53, y: 234}
+    giver: {name: "Hazar", map: "wolfvill", x: 50, y: 234}
     steps: [12533]
   12534:
     region: "wolfvill"
-    giver: {name: "", map: "gw_fild01", x: 115, y: 130}
+    giver: {name: "Transport Cart", map: "gw_fild01", x: 115, y: 130}
     steps: [12534]
   12535:
     region: "wolfvill"
@@ -6767,19 +6779,19 @@ quests:
     steps: [12535]
   12536:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 76, y: 210}
+    giver: {name: "Hazar", map: "wolfvill", x: 75, y: 214}
     steps: [12536]
   12537:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 76, y: 210}
+    giver: {name: "Hazar", map: "wolfvill", x: 75, y: 214}
     steps: [12537]
   12538:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 76, y: 210}
+    giver: {name: "Hazar", map: "wolfvill", x: 75, y: 214}
     steps: [12538]
   12539:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 76, y: 210}
+    giver: {name: "Hazar", map: "wolfvill", x: 75, y: 214}
     steps: [12539]
   12560:
     region: "icas_in"
@@ -6807,147 +6819,147 @@ quests:
     steps: [12591]
   12592:
     region: "aldebaran"
-    giver: {name: "Dimensional barrier", map: "xmas_fild01", x: 158, y: 246}
+    giver: {name: "Oscar", map: "t_garden", x: 119, y: 46}
     steps: [12592]
   12593:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 116, y: 47}
+    giver: {name: "Oscar", map: "t_garden", x: 119, y: 46}
     steps: [12593]
   12594:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 116, y: 47}
+    giver: {name: "Oscar", map: "t_garden", x: 119, y: 46}
     steps: [12594]
   12595:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 118, y: 91}
+    giver: {name: "Leticia", map: "t_garden", x: 118, y: 91}
     steps: [12595]
   12596:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 118, y: 91}
+    giver: {name: "Leticia", map: "t_garden", x: 118, y: 91}
     steps: [12596]
   12597:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 166, y: 217}
+    giver: {name: "Rigel", map: "t_garden", x: 166, y: 217}
     steps: [12597]
   12598:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 105, y: 118}
+    giver: {name: "Diluvio", map: "t_garden", x: 97, y: 114}
     steps: [12598]
   12599:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 105, y: 118}
+    giver: {name: "Terremotus", map: "t_garden", x: 100, y: 117}
     steps: [12599]
   12600:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 105, y: 118}
+    giver: {name: "Serpens", map: "t_garden", x: 103, y: 120}
     steps: [12600]
   12601:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 105, y: 118}
+    giver: {name: "Procella", map: "t_garden", x: 106, y: 123}
     steps: [12601]
   12602:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 105, y: 118}
+    giver: {name: "Ardor", map: "t_garden", x: 109, y: 126}
     steps: [12602]
   12618:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 116, y: 47}
+    giver: {name: "Oscar", map: "t_garden", x: 119, y: 46}
     steps: [12618]
   12620:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 118, y: 91}
+    giver: {name: "Leticia", map: "t_garden", x: 118, y: 91}
     steps: [12620]
   12621:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12621]
   12622:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12622]
   12623:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12623]
   12624:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12624]
   12625:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12625]
   12626:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12626]
   12627:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12627]
   12628:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12628]
   12629:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12629]
   12630:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12630]
   12631:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12631]
   12632:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12632]
   12633:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12633]
   12634:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12634]
   12635:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12635]
   12636:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12636]
   12637:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12637]
   12638:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12638]
   12639:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12639]
   12640:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12640]
   12641:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12641]
   12642:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12642]
   12643:
     region: "aldebaran"
-    giver: {name: "", map: "t_garden", x: 134, y: 115}
+    giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12643]
   13002:
     region: "moc_para01"
@@ -8320,7 +8332,7 @@ quests:
     steps: [14661]
   14662:
     region: "gef_d01_i"
-    giver: {name: "Wizard", map: "gef_d01_i", x: 191, y: 96}
+    giver: {name: "Dracula", map: "gef_d01_i", x: 189, y: 98}
     steps: [14662]
   14663:
     region: "gef_d01_i"
@@ -8424,35 +8436,37 @@ quests:
       15051: {name: "Dimensional Device", map: "dali02", x: 142, y: 81}
   15110:
     region: "ice_d03_i"
-    giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15110]
   15111:
     region: "ice_d03_i"
-    giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15111]
   15112:
     region: "ice_d03_i"
-    giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15112, 15113]
+    givers:
+      15113: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
   15115:
     region: "ice_d03_i"
-    giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15115]
   15116:
     region: "ice_d03_i"
-    giver: {name: "dream", map: "ice_d03_i", x: 149, y: 24}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15116]
   15117:
     region: "ice_d03_i"
-    giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15117]
   15118:
     region: "ice_d03_i"
-    giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15118]
   15119:
     region: "ice_d03_i"
-    giver: {name: "cine1", map: "ice_d03_i", x: 152, y: 43}
+    giver: {name: "Zeith", map: "ice_d03_i", x: 155, y: 43}
     steps: [15119]
   16009:
     region: "einbech"
@@ -8947,7 +8961,7 @@ quests:
       16448: {name: "Kaya Toss", map: "ba_in01", x: 207, y: 102}
       16449: {name: "Rookie", map: "ba_in01", x: 202, y: 108}
       16450: {name: "Kaya Toss", map: "ba_maison", x: 103, y: 92}
-      16451: {name: "Kaya Toss", map: "ba_maison", x: 103, y: 92}
+      16451: {name: "Dien", map: "ba_maison", x: 100, y: 90}
       16452: {name: "Kaya Toss", map: "ba_maison", x: 103, y: 92}
       16453: {name: "Adore", map: "ba_maison", x: 249, y: 161}
   16442:
@@ -8961,11 +8975,14 @@ quests:
   16461:
     region: "dali"
     giver: {name: "Princess of Remorse", map: "dali", x: 124, y: 88}
-    steps: [16461, 16462, 16463, 16464]
+    steps: [16461, 16462, 16464]
     givers:
       16462: {name: "Princess of Remorse", map: "dali", x: 124, y: 88}
-      16463: {name: "Princess of Remorse", map: "dali", x: 79, y: 112}
       16464: {name: "Princess of Remorse", map: "dali02", x: 78, y: 116}
+  16463:
+    region: "dali"
+    giver: {name: "Princess of Remorse", map: "dali", x: 79, y: 112}
+    steps: [16463]
   16469:
     region: "instances"
     giver: {name: "", map: "1@spa2", x: 52, y: 258}
@@ -9136,35 +9153,35 @@ quests:
     steps: [16567]
   16568:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Suad", map: "wolfvill", x: 144, y: 151}
     steps: [16568]
   16569:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Suad", map: "wolfvill", x: 144, y: 151}
     steps: [16569]
   16570:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Suad", map: "wolfvill", x: 144, y: 151}
     steps: [16570]
   16571:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Suad", map: "wolfvill", x: 144, y: 151}
     steps: [16571]
   16572:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Passionate Youth", map: "wolfvill", x: 145, y: 146}
     steps: [16572]
   16573:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Suad", map: "wolfvill", x: 144, y: 151}
     steps: [16573]
   16574:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Miriam", map: "wolfvill", x: 148, y: 153}
     steps: [16574]
   16575:
     region: "wolfvill"
-    giver: {name: "", map: "wolfvill", x: 146, y: 148}
+    giver: {name: "Radical Young Man", map: "wolfvill", x: 143, y: 145}
     steps: [16575]
   16576:
     region: "rachel"
@@ -9180,11 +9197,11 @@ quests:
     steps: [16578]
   16579:
     region: "instances"
-    giver: {name: "Maram", map: "1@tcamp", x: 82, y: 100}
+    giver: {name: "Miriam", map: "1@tcamp", x: 34, y: 100}
     steps: [16579]
   16580:
     region: "instances"
-    giver: {name: "Maram", map: "1@tcamp", x: 82, y: 100}
+    giver: {name: "Maram", map: "1@tcamp", x: 32, y: 102}
     steps: [16580]
   16581:
     region: "rachel"
@@ -9208,15 +9225,15 @@ quests:
     steps: [16585]
   16636:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 124, y: 204}
+    giver: {name: "Lazy", map: "jor_nest", x: 127, y: 207}
     steps: [16636]
   16637:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 124, y: 204}
+    giver: {name: "Lazy", map: "jor_nest", x: 127, y: 207}
     steps: [16637]
   16638:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 124, y: 204}
+    giver: {name: "Lazy", map: "jor_nest", x: 127, y: 207}
     steps: [16638]
   16639:
     region: "icas_in"
@@ -9224,33 +9241,47 @@ quests:
     steps: [16639, 16640]
   16641:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 43, y: 141}
+    giver: {name: "Pile of Papers", map: "jor_nest", x: 21, y: 195}
     steps: [16641, 16642]
   16643:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 43, y: 141}
+    giver: {name: "Pile of Papers", map: "jor_nest", x: 21, y: 195}
     steps: [16643, 16644]
   16645:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 124, y: 204}
+    giver: {name: "Pile of Papers", map: "jor_nest", x: 21, y: 195}
     steps: [16645]
   16646:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 124, y: 204}
+    giver: {name: "Lazy", map: "jor_nest", x: 127, y: 207}
     steps: [16646, 16647, 16648, 16649, 16650, 16651, 16652]
+    givers:
+      16647: {name: "Juncea", map: "jor_nest", x: 31, y: 140}
+      16648: {name: "Jaerorong", map: "icas_in", x: 245, y: 197}
+      16649: {name: "Juncea", map: "jor_nest", x: 31, y: 140}
+      16650: {name: "Juncea", map: "jor_nest", x: 31, y: 140}
+      16651: {name: "Juncea", map: "jor_nest", x: 31, y: 140}
+      16652: {name: "Juncea", map: "jor_nest", x: 31, y: 140}
   16653:
     region: "icas_in"
-    giver: {name: "", map: "jor_nest", x: 177, y: 176}
+    giver: {name: "Juncea", map: "jor_nest", x: 31, y: 140}
     steps: [16653, 16654]
+    givers:
+      16654: {name: "Lazy", map: "icas_in", x: 245, y: 197}
   16655:
     region: "icas_in"
-    giver: {name: "", map: "icas_in", x: 255, y: 200}
+    giver: {name: "Miriam", map: "icas_in", x: 249, y: 199}
     steps: [16655, 16656, 16657, 16658]
+    givers:
+      16656: {name: "Unnoticed Box", map: "jor_nest", x: 19, y: 190}
+      16657: {name: "Empty Test Tube", map: "jor_nest", x: 20, y: 194}
+      16658: {name: "Unnoticed Box", map: "jor_nest", x: 19, y: 190}
   16659:
-    region: "instances"
-    giver: {name: "Juncea", map: "1@jorlab", x: 58, y: 67}
+    region: "icas_in"
+    giver: {name: "Rgan", map: "jor_nest", x: 24, y: 185}
     steps: [16659, 16660, 16661]
     givers:
+      16660: {name: "Juncea", map: "jor_dun03", x: 57, y: 63}
       16661: {name: "Juncea", map: "1@jorlab", x: 58, y: 67}
   16662:
     region: "icas_in"
@@ -9262,7 +9293,7 @@ quests:
     steps: [16663]
   16691:
     region: "icas_in"
-    giver: {name: "", map: "icas_in", x: 258, y: 196}
+    giver: {name: "Leon", map: "icas_in", x: 262, y: 202}
     steps: [16691]
   16692:
     region: "jor_safty1"
@@ -9278,43 +9309,43 @@ quests:
     steps: [16694]
   16695:
     region: "icas_in"
-    giver: {name: "", map: "icas_in", x: 258, y: 196}
+    giver: {name: "Leon", map: "icas_in", x: 262, y: 202}
     steps: [16695]
   16696:
     region: "icas_in"
-    giver: {name: "Vellgunde", map: "icas_in", x: 260, y: 217}
+    giver: {name: "Horuru", map: "icas_in", x: 259, y: 219}
     steps: [16696]
   16697:
     region: "icas_in"
-    giver: {name: "Vellgunde", map: "icas_in", x: 260, y: 217}
+    giver: {name: "Horuru", map: "icas_in", x: 259, y: 219}
     steps: [16697]
   16698:
     region: "icas_in"
-    giver: {name: "Vellgunde", map: "icas_in", x: 260, y: 217}
+    giver: {name: "Horuru", map: "icas_in", x: 259, y: 219}
     steps: [16698]
   16699:
     region: "icas_in"
-    giver: {name: "Vellgunde", map: "icas_in", x: 260, y: 217}
+    giver: {name: "Horuru", map: "icas_in", x: 113, y: 41}
     steps: [16699]
   16700:
     region: "icas_in"
-    giver: {name: "Vellgunde", map: "icas_in", x: 260, y: 217}
+    giver: {name: "Horuru", map: "icas_in", x: 259, y: 219}
     steps: [16700]
   16701:
     region: "icas_in"
-    giver: {name: "", map: "icecastle", x: 202, y: 168}
+    giver: {name: "Vellgunde", map: "icas_in", x: 260, y: 205}
     steps: [16701]
   16702:
     region: "instances"
-    giver: {name: "Bagot", map: "1@20cn2", x: 30, y: 21}
+    giver: {name: "", map: "1@20cn2", x: 33, y: 15}
     steps: [16702]
   16703:
     region: "icas_in"
-    giver: {name: "", map: "icas_in", x: 258, y: 196}
+    giver: {name: "Miriam", map: "icas_in", x: 259, y: 200}
     steps: [16703]
   16704:
     region: "icas_in"
-    giver: {name: "", map: "icas_in", x: 258, y: 196}
+    giver: {name: "Lazy", map: "icas_in", x: 263, y: 200}
     steps: [16704]
   17000:
     region: "einbroch"
@@ -9482,7 +9513,7 @@ quests:
     steps: [17347]
   17348:
     region: "ba_maison"
-    giver: {name: "", map: "ba_2whs01", x: 222, y: 257}
+    giver: {name: "Emergency Key", map: "ba_2whs01", x: 110, y: 218}
     steps: [17348]
   17349:
     region: "ba_maison"
@@ -9490,15 +9521,16 @@ quests:
     steps: [17349]
   17350:
     region: "ba_maison"
-    giver: {name: "Junk", map: "ba_2whs02", x: 31, y: 50}
+    giver: {name: "Head", map: "ba_2whs02", x: 37, y: 312}
     steps: [17350, 17351, 17352, 17353, 17355]
     givers:
       17351: {name: "Junk", map: "ba_2whs02", x: 31, y: 50}
       17352: {name: "Junk", map: "ba_2whs02", x: 129, y: 82}
       17353: {name: "Junk", map: "ba_2whs02", x: 239, y: 124}
+      17355: {name: "Head", map: "ba_2whs02", x: 37, y: 312}
   17358:
     region: "ba_maison"
-    giver: {name: "Chirp", map: "ba_2whs01", x: 150, y: 51}
+    giver: {name: "Head", map: "ba_2whs02", x: 37, y: 312}
     steps: [17358]
   17359:
     region: "ba_maison"
@@ -9530,7 +9562,7 @@ quests:
     steps: [17365]
   17366:
     region: "ba_maison"
-    giver: {name: "Shrine", map: "ba_bath", x: 165, y: 43}
+    giver: {name: "Rookie", map: "ba_bath", x: 270, y: 94}
     steps: [17366]
   17367:
     region: "ba_maison"
@@ -9538,31 +9570,31 @@ quests:
     steps: [17367]
   17368:
     region: "ba_maison"
-    giver: {name: "", map: "ba_bath", x: 203, y: 58}
+    giver: {name: "Rookie", map: "ba_bath", x: 203, y: 58}
     steps: [17368]
   17369:
     region: "ba_maison"
-    giver: {name: "", map: "ba_bath", x: 55, y: 55}
+    giver: {name: "Marked Position", map: "ba_bath", x: 55, y: 55}
     steps: [17369]
   17370:
     region: "ba_maison"
-    giver: {name: "", map: "ba_bath", x: 306, y: 121}
+    giver: {name: "Marked Position", map: "ba_bath", x: 306, y: 121}
     steps: [17370]
   17371:
     region: "ba_maison"
-    giver: {name: "", map: "ba_bath", x: 21, y: 276}
+    giver: {name: "Marked Position", map: "ba_bath", x: 21, y: 276}
     steps: [17371]
   17372:
     region: "ba_maison"
-    giver: {name: "", map: "ba_bath", x: 155, y: 305}
+    giver: {name: "Marked Position", map: "ba_bath", x: 155, y: 305}
     steps: [17372]
   17373:
     region: "ba_maison"
-    giver: {name: "", map: "ba_bath", x: 286, y: 298}
+    giver: {name: "Unknown Creature", map: "ba_bath", x: 286, y: 298}
     steps: [17373]
   17374:
     region: "ba_maison"
-    giver: {name: "Boiler", map: "ba_bath", x: 286, y: 68}
+    giver: {name: "Unknown Creature", map: "ba_bath", x: 286, y: 298}
     steps: [17374]
   17375:
     region: "ba_maison"
@@ -9682,7 +9714,7 @@ quests:
     steps: [17516]
   17517:
     region: "wolfvill"
-    giver: {name: "Maram", map: "wolfvill", x: 143, y: 110}
+    giver: {name: "Suad", map: "wolfvill", x: 140, y: 112}
     steps: [17517]
   17518:
     region: "wolfvill"
@@ -9690,17 +9722,17 @@ quests:
     steps: [17518]
   17519:
     region: "wolfvill"
-    giver: {name: "Goods", map: "wolfvill", x: 131, y: 257}
+    giver: {name: "Lamacus", map: "wolfvill", x: 131, y: 252}
     steps: [17519, 17520, 17521]
     givers:
       17520: {name: "Ordinary Person", map: "rachel", x: 169, y: 245}
   17522:
     region: "rachel"
-    giver: {name: "Ordinary Person", map: "rachel", x: 169, y: 245}
+    giver: {name: "Priest", map: "rachel", x: 167, y: 244}
     steps: [17522, 17524]
   17523:
     region: "rachel"
-    giver: {name: "Ordinary Person", map: "rachel", x: 169, y: 245}
+    giver: {name: "Priest", map: "rachel", x: 167, y: 244}
     steps: [17523, 17526]
   17525:
     region: "rachel"
@@ -9708,7 +9740,7 @@ quests:
     steps: [17525]
   17527:
     region: "rachel"
-    giver: {name: "Ordinary Person", map: "rachel", x: 169, y: 245}
+    giver: {name: "Priest", map: "rachel", x: 167, y: 244}
     steps: [17527]
   17619:
     region: "icas_in"
@@ -9716,25 +9748,29 @@ quests:
     steps: [17619]
   17620:
     region: "icas_in"
-    giver: {name: "Lehar", map: "jor_back3", x: 99, y: 315}
+    giver: {name: "Horuru", map: "jor_back3", x: 99, y: 318}
     steps: [17620, 17621, 17622, 17623, 17624, 17625, 17626, 17627, 17628, 17629, 17630, 17631]
     givers:
-      17621: {name: "Rgan", map: "jor_dun02", x: 254, y: 168}
+      17621: {name: "Miriam", map: "jor_dun02", x: 263, y: 170}
       17622: {name: "Rgan Priest", map: "jor_nest", x: 185, y: 49}
       17623: {name: "Rgan Bishop", map: "jor_nest", x: 196, y: 202}
       17624: {name: "Rgan Bishop", map: "jor_nest", x: 115, y: 187}
       17625: {name: "Rgan Bishop", map: "jor_nest", x: 53, y: 244}
-      17628: {name: "Rgan", map: "jor_dun02", x: 254, y: 168}
+      17626: {name: "Juncea", map: "jor_nest", x: 22, y: 141}
+      17627: {name: "Juncea", map: "jor_nest", x: 22, y: 141}
+      17628: {name: "Miriam", map: "jor_dun02", x: 263, y: 170}
       17629: {name: "Rgan Priest", map: "jor_nest", x: 23, y: 58}
-      17631: {name: "Rgan Priest", map: "jor_nest", x: 23, y: 58}
+      17630: {name: "Juncea", map: "jor_nest", x: 22, y: 141}
+      17631: {name: "Bagot", map: "jor_nest", x: 26, y: 142}
   17632:
     region: "icas_in"
-    giver: {name: "Chime", map: "jor_nest", x: 82, y: 163}
+    giver: {name: "Juncea", map: "jor_nest", x: 22, y: 141}
     steps: [17632, 17633, 17634, 17635, 17636]
     givers:
       17633: {name: "Chime", map: "jor_nest", x: 82, y: 163}
+      17634: {name: "Lazy", map: "jor_nest", x: 24, y: 252}
       17635: {name: "Rgan Security", map: "jor_dun02", x: 153, y: 239}
-      17636: {name: "Human", map: "jor_dun02", x: 148, y: 264}
+      17636: {name: "Miriam", map: "jor_dun02", x: 150, y: 269}
   17637:
     region: "icas_in"
     giver: {name: "Rope", map: "jor_nest", x: 22, y: 255}
@@ -9745,19 +9781,19 @@ quests:
     steps: [17638]
   17639:
     region: "icas_in"
-    giver: {name: "Aurelie Petit", map: "icas_in", x: 34, y: 189}
+    giver: {name: "Horuru", map: "icecastle", x: 27, y: 126}
     steps: [17639]
   17640:
     region: "icas_in"
-    giver: {name: "Horuru", map: "icas_in", x: 247, y: 116}
+    giver: {name: "Horuru", map: "icecastle", x: 27, y: 126}
     steps: [17640, 17641, 17642, 17643, 17644, 17645, 17646]
     givers:
       17641: {name: "Horuru", map: "icas_in", x: 247, y: 116}
-      17642: {name: "Juncea", map: "icas_in", x: 243, y: 120}
-      17643: {name: "Lazy", map: "icas_in", x: 246, y: 119}
-      17644: {name: "Lazy", map: "icas_in", x: 246, y: 119}
+      17642: {name: "Vellgunde", map: "icas_in", x: 244, y: 117}
+      17643: {name: "Juncea", map: "icas_in", x: 243, y: 120}
+      17644: {name: "Aurelie", map: "icas_in", x: 249, y: 113}
       17645: {name: "Iwin Recon", map: "jor_que", x: 271, y: 88}
-      17646: {name: "Lehar", map: "jor_que", x: 146, y: 252}
+      17646: {name: "Miriam", map: "jor_que", x: 144, y: 253}
   17647:
     region: "icas_in"
     giver: {name: "Intermediate Rgan", map: "jor_que", x: 131, y: 148}
@@ -9776,28 +9812,38 @@ quests:
       17661: {name: "Marked place", map: "jor_back2", x: 222, y: 123}
   17651:
     region: "icas_in"
-    giver: {name: "", map: "icecastle", x: 27, y: 126}
+    giver: {name: "Horuru", map: "icecastle", x: 27, y: 126}
     steps: [17651, 17652, 17653, 17654, 17655, 17656, 17657, 17658, 17659, 17660]
+    givers:
+      17652: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17653: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17654: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17655: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17656: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17657: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17658: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17659: {name: "Horuru", map: "icecastle", x: 27, y: 126}
+      17660: {name: "Horuru", map: "icecastle", x: 27, y: 126}
   17662:
     region: "icas_in"
-    giver: {name: "", map: "icecastle", x: 27, y: 126}
+    giver: {name: "Horuru", map: "icecastle", x: 27, y: 126}
     steps: [17662]
   17690:
     region: "icas_in"
-    giver: {name: "", map: "icecastle", x: 27, y: 126}
+    giver: {name: "Horuru", map: "icecastle", x: 27, y: 126}
     steps: [17690]
   17691:
     region: "icas_in"
-    giver: {name: "Lehar", map: "jor_nest", x: 39, y: 272}
+    giver: {name: "Lazy", map: "jor_nest", x: 36, y: 274}
     steps: [17691, 17692, 17693, 17694, 17695]
     givers:
-      17692: {name: "Lehar", map: "jor_nest", x: 39, y: 272}
+      17692: {name: "Horuru", map: "jor_nest", x: 40, y: 274}
       17693: {name: "Rgan Shaman", map: "jor_root1", x: 32, y: 34}
-      17694: {name: "Lehar", map: "jor_safty2", x: 78, y: 357}
-      17695: {name: "Argan Bishop", map: "jor_safty2", x: 75, y: 360}
+      17694: {name: "Lazy", map: "jor_safty2", x: 77, y: 362}
+      17695: {name: "Miriam", map: "jor_safty2", x: 81, y: 359}
   17696:
     region: "icas_in"
-    giver: {name: "Lazy", map: "jor_safty2", x: 77, y: 362}
+    giver: {name: "Horuru", map: "jor_safty2", x: 81, y: 362}
     steps: [17696, 17697, 17698, 17699, 17700, 17719]
     givers:
       17697: {name: "Rgan", map: "jor_sanct", x: 162, y: 86}
@@ -9825,11 +9871,11 @@ quests:
     steps: [17706]
   17707:
     region: "icas_in"
-    giver: {name: "", map: "jor_maze", x: 140, y: 68}
+    giver: {name: "Shaky Wall", map: "jor_maze", x: 140, y: 72}
     steps: [17707, 17708]
   17709:
     region: "icas_in"
-    giver: {name: "", map: "jor_back1", x: 365, y: 226}
+    giver: {name: "Lehar", map: "jor_back1", x: 365, y: 226}
     steps: [17709]
   17710:
     region: "icas_in"
@@ -9845,11 +9891,11 @@ quests:
     steps: [17712, 17713, 17714, 17715]
     givers:
       17713: {name: "Nadyagand", map: "icas_in2", x: 30, y: 121}
-      17714: {name: "Iwin Soldier", map: "icas_in2", x: 34, y: 117}
+      17714: {name: "Horuru", map: "icas_in2", x: 31, y: 116}
       17715: {name: "Nadyagand", map: "icas_in2", x: 30, y: 121}
   17716:
     region: "icas_in"
-    giver: {name: "Iwin Soldier", map: "icas_in2", x: 34, y: 117}
+    giver: {name: "Lazy", map: "icas_in2", x: 32, y: 120}
     steps: [17716]
   17717:
     region: "icas_in"
@@ -9869,7 +9915,7 @@ quests:
     steps: [18001]
   18002:
     region: "ba_maison"
-    giver: {name: "", map: "ba_maison", x: 106, y: 65}
+    giver: {name: "Rookie", map: "ba_maison", x: 116, y: 67}
     steps: [18002]
   18013:
     region: "ba_maison"
@@ -9905,7 +9951,7 @@ quests:
     steps: [18020]
   18021:
     region: "ba_maison"
-    giver: {name: "", map: "ba_maison", x: 33, y: 220}
+    giver: {name: "Crux", map: "ba_maison", x: 38, y: 219}
     steps: [18021]
   18022:
     region: "ba_maison"
@@ -9965,11 +10011,11 @@ quests:
     steps: [18083]
   18084:
     region: "instances"
-    giver: {name: "adv_demigod_boss", map: "1@adv", x: 1, y: 1}
+    giver: {name: "Miriam", map: "1@adv", x: 121, y: 321}
     steps: [18084]
   18085:
     region: "rachel"
-    giver: {name: "Temple Knight", map: "ra_temin", x: 256, y: 130}
+    giver: {name: "Miriam", map: "ra_temin", x: 254, y: 117}
     steps: [18085]
   18086:
     region: "wolfvill"
@@ -10009,7 +10055,7 @@ quests:
     steps: [18121]
   18122:
     region: "prontera"
-    giver: {name: "", map: "prt_cas", x: 322, y: 336}
+    giver: {name: "Nihil", map: "prt_cas", x: 331, y: 343}
     steps: [18122]
   18123:
     region: "ba_maison"
@@ -10017,11 +10063,11 @@ quests:
     steps: [18123]
   18124:
     region: "air_if"
-    giver: {name: "Navigator Ginger", map: "air_if", x: 46, y: 71}
+    giver: {name: "Lehar", map: "air_if", x: 32, y: 63}
     steps: [18124]
   18125:
     region: "icas_in"
-    giver: {name: "Navigator Ginger", map: "jor_tail", x: 216, y: 51}
+    giver: {name: "Lehar", map: "jor_tail", x: 221, y: 53}
     steps: [18125]
   18126:
     region: "icas_in"
@@ -10029,11 +10075,11 @@ quests:
     steps: [18126]
   18127:
     region: "icas_in"
-    giver: {name: "Lehar", map: "icas_in", x: 141, y: 216}
+    giver: {name: "Guardian Leon", map: "icas_in", x: 138, y: 220}
     steps: [18127]
   18128:
     region: "icas_in"
-    giver: {name: "Lehar", map: "icas_in", x: 141, y: 216}
+    giver: {name: "Guardian Leon", map: "icas_in", x: 138, y: 220}
     steps: [18128]
   18129:
     region: "air_if"
@@ -10069,7 +10115,7 @@ quests:
     steps: [18136]
   18137:
     region: "icas_in"
-    giver: {name: "Miriam", map: "icas_in", x: 48, y: 252}
+    giver: {name: "Maram", map: "icas_in", x: 262, y: 179}
     steps: [18137]
   18138:
     region: "icas_in"
@@ -10105,15 +10151,15 @@ quests:
     steps: [18145]
   18146:
     region: "ba_maison"
-    giver: {name: "", map: "ba_in01", x: 375, y: 102}
+    giver: {name: "Smart Ellie", map: "ba_in01", x: 384, y: 114}
     steps: [18146]
   18147:
     region: "prontera"
-    giver: {name: "", map: "prt_cas", x: 309, y: 287}
+    giver: {name: "Crux", map: "prt_cas", x: 320, y: 270}
     steps: [18147]
   18220:
     region: "icas_in"
-    giver: {name: "", map: "jor_safty2", x: 309, y: 150}
+    giver: {name: "Miriam", map: "jor_safty2", x: 300, y: 148}
     steps: [18220]
   18221:
     region: "icas_in"
@@ -10121,7 +10167,7 @@ quests:
     steps: [18221]
   18222:
     region: "icas_in"
-    giver: {name: "", map: "jor_safty2", x: 70, y: 249}
+    giver: {name: "Lehar", map: "jor_safty2", x: 75, y: 258}
     steps: [18222]
   18223:
     region: "icas_in"
@@ -10161,7 +10207,7 @@ quests:
     steps: [18231]
   18232:
     region: "icas_in"
-    giver: {name: "White Cat", map: "jor_twig", x: 142, y: 153}
+    giver: {name: "Leon", map: "jor_twig", x: 138, y: 157}
     steps: [18232]
   18233:
     region: "instances"
@@ -10193,11 +10239,11 @@ quests:
     steps: [18239]
   18240:
     region: "icas_in"
-    giver: {name: "", map: "jor_back1", x: 365, y: 222}
+    giver: {name: "Nyar", map: "jor_back1", x: 364, y: 222}
     steps: [18240]
   19158:
     region: "icas_in"
-    giver: {name: "", map: "icas_in", x: 258, y: 196}
+    giver: {name: "Lazy", map: "icas_in", x: 263, y: 200}
     steps: [19158]
   19159:
     region: "icas_in"
@@ -10249,7 +10295,7 @@ quests:
     steps: [21008]
   23100:
     region: "icas_in"
-    giver: {name: "", map: "icas_in", x: 226, y: 257}
+    giver: {name: "Lehar", map: "icas_in", x: 226, y: 255}
     steps: [23100]
   23101:
     region: "icas_in"
@@ -10265,46 +10311,50 @@ quests:
     steps: [23103, 23104, 23105]
     givers:
       23104: {name: "Cororo", map: "jor_twice", x: 235, y: 111}
+      23105: {name: "Leon", map: "jor_twice", x: 238, y: 330}
   23106:
     region: "icas_in"
-    giver: {name: "White Cat", map: "jor_twice", x: 162, y: 246}
+    giver: {name: "Leon", map: "jor_twice", x: 158, y: 243}
     steps: [23106]
   23108:
     region: "instances"
-    giver: {name: "Jormungand Guardian", map: "1@twig", x: 135, y: 69}
+    giver: {name: "Leon", map: "1@twig", x: 119, y: 149}
     steps: [23108]
   23109:
     region: "jor_safty1"
     giver: {name: "Aurelie", map: "jor_safty1", x: 328, y: 150}
     steps: [23109]
   23110:
-    region: "jor_safty1"
-    giver: {name: "Aurelie", map: "jor_safty1", x: 328, y: 150}
+    region: "icas_in"
+    giver: {name: "Aurelie", map: "jor_twice", x: 161, y: 243}
     steps: [23110]
   23111:
     region: "icas_in"
     giver: {name: "Cororo", map: "jor_twice", x: 235, y: 111}
     steps: [23111]
   23112:
-    region: "jor_safty1"
-    giver: {name: "Aurelie", map: "jor_safty1", x: 328, y: 150}
+    region: "icas_in"
+    giver: {name: "Aurelie", map: "jor_twice", x: 161, y: 243}
     steps: [23112]
   23113:
     region: "icas_in"
-    giver: {name: "Leon", map: "jor_maze", x: 137, y: 69}
+    giver: {name: "Lehar", map: "jor_maze", x: 142, y: 70}
     steps: [23113]
   23114:
     region: "icas_in"
-    giver: {name: "Leon", map: "jor_maze", x: 137, y: 69}
+    giver: {name: "Lehar", map: "jor_maze", x: 142, y: 70}
     steps: [23114]
   23115:
     region: "icas_in"
-    giver: {name: "Leon", map: "jor_maze", x: 137, y: 69}
+    giver: {name: "Lehar", map: "jor_maze", x: 142, y: 70}
     steps: [23115]
   23116:
     region: "icas_in"
-    giver: {name: "Leon", map: "jor_maze", x: 137, y: 69}
+    giver: {name: "Lehar", map: "jor_maze", x: 142, y: 70}
     steps: [23116, 23117, 23118]
+    givers:
+      23117: {name: "Hoton Lokengand", map: "jor_maze", x: 52, y: 238}
+      23118: {name: "Miriam", map: "jor_maze", x: 150, y: 33}
   69990:
     region: "geffen"
     giver: {name: "Suspicious Looking Man", map: "geffen_in", x: 82, y: 62}
