@@ -82,6 +82,7 @@ void QuestStage::StartSession() {
   standing_ask_.Reset();
   journey_marks_.clear();
   journey_stamp_.reset();
+  journey_done_quests_.clear();
   journey_flashes_.clear();
 }
 
@@ -678,6 +679,7 @@ void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net
   base_level_ = base_level > 0 && base_level <= std::numeric_limits<int>::max()
                     ? static_cast<int>(base_level)
                     : 0;
+  map_name_ = world.map_name();
   Restore(windows, world, now_unix_s);
   Follow(windows, tracker, link, now_ms);
   AskStanding(windows, link, world, now_ms);

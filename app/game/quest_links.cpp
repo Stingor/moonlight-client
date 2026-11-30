@@ -86,6 +86,7 @@ void QuestStage::OpenOnAtlas(QuestWindows& windows, std::uint32_t first_quest_id
   state.search.fill('\0');
   state.category = "all";
   state.atlas_filter = ro::ui::QuestAtlasFilter::kAll;
+  state.atlas_here = false;
   state.tab = ro::ui::QuestTab::kAtlas;
   state.selected_atlas = first_quest_id;
   state.selected_atlas_step = step_quest_id;

@@ -26047,3 +26047,9 @@ tr: Step "{}" completed.
 
 fr: Clic : y guider
 tr: Click: guide me there
+
+fr: Sur cette carte
+tr: On this map
+
+fr: Seulement les quêtes dont le PNJ à voir est sur la carte où vous êtes.
+tr: Only the quests whose NPC to see is on the map you are on.

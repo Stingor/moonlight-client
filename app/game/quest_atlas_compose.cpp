@@ -57,6 +57,10 @@ QuestStage::AtlasFacts QuestStage::AtlasFactsNow() const {
       }
     }
   }
+  // ET CE QUE LES PARCOURS PROUVENT : une étape recommandée que sa variable dit
+  // achevée sait toutes ses quêtes faites, quand le serveur les a effacées.
+  facts.finished.insert(facts.finished.end(), journey_done_quests_.begin(),
+                        journey_done_quests_.end());
   // DÉPASSÉES : une étape qu'un `changequest` a remplacée n'est plus nulle part
   // au serveur ; une quête atteinte qui la remplace la dit faite.
   if (atlas_ != nullptr) {
@@ -182,28 +186,21 @@ void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
     return;
   }
   const std::string_view search(state.search.data());
-  // LES QUÊTES DES ÉTAPES RECOMMANDÉES dont le nom répond à la recherche : une
-  // entrée de l'atlas répond aussi par le nom de l'arc qui la porte, que le
-  // titre de ses quêtes ne dit pas.
-  std::vector<std::uint32_t> named_by_arc;
-  if (!search.empty() && recommended_ != nullptr) {
-    for (const RecommendedQuest& poster : recommended_->entries()) {
-      if (!poster.chain.has_value()) {
-        continue;
-      }
-      for (const QuestChainStep& step : poster.chain->steps) {
-        if (step.home_entry_id == 0 && QuestTextContains(step.title, search)) {
-          named_by_arc.insert(named_by_arc.end(), step.quests.begin(), step.quests.end());
-        }
-      }
-    }
-  }
-  const auto arc_named = [&named_by_arc](const AtlasQuest& entry) {
-    return std::ranges::any_of(entry.steps, [&named_by_arc](std::uint32_t quest_id) {
-      return std::ranges::contains(named_by_arc, quest_id);
-    });
-  };
+  // UNE ENTRÉE RÉPOND AUSSI PAR LE NOM DE L'ARC qui la porte, que le titre de
+  // ses quêtes ne dit pas.
+  const std::vector<std::uint32_t> named_by_arc = recommended_ != nullptr
+                                                      ? QuestsNamedByArc(*recommended_, search)
+                                                      : std::vector<std::uint32_t>();
   const AtlasFacts facts = AtlasFactsNow();
+  // « SUR CETTE CARTE » : le PNJ à voir pour la quête — celui de l'étape qui
+  // suit celle du journal, sinon celui qui la donne — se tient où est le
+  // joueur. Une carte inconnue n'en garde aucune.
+  const auto here = [this, &facts](const AtlasQuest& entry) {
+    const auto held = std::ranges::find_if(
+        entry.steps, [&facts](std::uint32_t step) { return Holds(facts.active, step); });
+    const AtlasGiver* to_see = entry.GiverToSee(held != entry.steps.end() ? *held : 0);
+    return to_see != nullptr && to_see->map_name == map_name_;
+  };
   const auto label_of = [](const AtlasRegion& region) -> std::string_view {
     if (region.key == kAtlasInstanceRegion) {
       return ro::core::Tr("Instances");
@@ -217,14 +214,18 @@ void QuestStage::ComposeAtlas(const ro::ui::QuestWindowState& state) {
     const AtlasRegion& region = atlas_->regions()[region_rank];
     const std::size_t first = atlas_rows_.size();
     // UNE RÉGION REPLIÉE ne montre que son compte : ses lignes ne composent que
-    // leur état, que le filtre lit. Une recherche les déplie toutes.
-    const bool shown = !search.empty() || std::ranges::find(state.unfolded_regions, region.key) !=
-                                              state.unfolded_regions.end();
+    // leur état, que le filtre lit. Une recherche les déplie toutes, « Sur
+    // cette carte » aussi.
+    const bool shown =
+        !search.empty() || state.atlas_here ||
+        std::ranges::find(state.unfolded_regions, region.key) != state.unfolded_regions.end();
     for (const std::size_t quest_rank : atlas_->QuestsIn(region_rank)) {
       const AtlasQuest& entry = atlas_->quests()[quest_rank];
       const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(entry.first_quest_id) : nullptr;
       if (!QuestInCategory(info, catalog_, state.category) ||
-          (!AtlasMatches(entry, catalog_, label_of(region), search) && !arc_named(entry))) {
+          (!AtlasMatches(entry, catalog_, label_of(region), search) &&
+           !AtlasNamedByArc(entry, named_by_arc)) ||
+          (state.atlas_here && !here(entry))) {
         continue;
       }
       ro::ui::QuestAtlasRowView row;

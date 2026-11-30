@@ -566,6 +566,10 @@ struct QuestWindowState {
   // quête : celle au journal, à défaut la première.
   std::uint32_t selected_atlas_step = 0;
   QuestAtlasFilter atlas_filter = QuestAtlasFilter::kAll;
+  // « SUR CETTE CARTE » : l'atlas ne garde que les quêtes dont le PNJ à voir
+  // est sur la carte où se tient le joueur, toutes régions dépliées. ⚠ NE SE
+  // RETIENT PAS d'une partie à l'autre : la carte aura changé.
+  bool atlas_here = false;
   std::vector<std::string> unfolded_regions;
   // L'étape que la souris survolait à l'image précédente : ce qu'elle demande
   // et ce qu'elle ouvre s'éclairent. Vide : aucune.

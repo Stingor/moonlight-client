@@ -3,6 +3,9 @@
 
 #include "quest/quest_rules.h"
 
+#include <cstdint>
+#include <vector>
+
 #include <catch2/catch_test_macros.hpp>
 
 using moonclient::QuestCatalog;
@@ -279,4 +282,58 @@ TEST_CASE("Quêtes : la recherche de l'atlas lit chaque étape d'une chaîne", "
   CHECK_FALSE(moonclient::AtlasMatches(chain, &catalog, "Prontera", "tomorrow"));
   // Sans catalogue, le texte des étapes ne se lit pas.
   CHECK_FALSE(moonclient::AtlasMatches(chain, nullptr, "Prontera", "apple"));
+}
+
+TEST_CASE("Quêtes : le nom d'un arc désigne les quêtes de ses étapes", "[app][quetes]") {
+  // Deux affiches : l'arc « Strange Land » porte trois quêtes, et la seconde
+  // affiche l'emprunte — elle ne le nomme pas une seconde fois.
+  constexpr const char* kPosters = R"(version: 1
+language: en
+recommended:
+  142:
+    title: "Eclage"
+    chain:
+      steps:
+        strange_land:
+          title: "Encounter in a Strange Land"
+          quests: [7413, 7411, 7412]
+        light_dark:
+          title: "Light and Dark"
+          quests: [7430, 7411]
+      lines:
+      - key: main
+        color: "1D9E75"
+        stops: [strange_land, light_dark]
+  143:
+    title: "Suite"
+    chain:
+      steps:
+        dimensional:
+          title: "Dimensional Travel"
+          quests: [7500]
+          after: [strange_land]
+      lines:
+      - key: main
+        color: "1D9E75"
+        stops: [dimensional]
+)";
+  auto posters = moonclient::RecommendedCatalog::Parse(kPosters, "en");
+  REQUIRE(posters.has_value());
+  // RANGÉES, sans doublon, sans tenir compte de la casse.
+  CHECK(moonclient::QuestsNamedByArc(*posters, "strange land") ==
+        std::vector<std::uint32_t>{7411, 7412, 7413});
+  CHECK(moonclient::QuestsNamedByArc(*posters, "Light") == std::vector<std::uint32_t>{7411, 7430});
+  // DEUX ARCS répondent à « nd » : leurs quêtes réunies, 7411 une seule fois.
+  CHECK(moonclient::QuestsNamedByArc(*posters, "nd") ==
+        std::vector<std::uint32_t>{7411, 7412, 7413, 7430});
+  // SANS RECHERCHE, ou un nom qu'aucun arc ne porte : rien.
+  CHECK(moonclient::QuestsNamedByArc(*posters, "").empty());
+  CHECK(moonclient::QuestsNamedByArc(*posters, "Eclage").empty());
+
+  const std::vector<std::uint32_t> named = moonclient::QuestsNamedByArc(*posters, "strange");
+  const moonclient::AtlasQuest inside{.first_quest_id = 7410, .steps = {7410, 7412}};
+  const moonclient::AtlasQuest outside{.first_quest_id = 7430, .steps = {7430, 7431}};
+  CHECK(moonclient::AtlasNamedByArc(inside, named));
+  CHECK_FALSE(moonclient::AtlasNamedByArc(outside, named));
+  CHECK_FALSE(moonclient::AtlasNamedByArc(inside, {}));
 }

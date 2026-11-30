@@ -26047,3 +26047,9 @@ tr: Etapa «{}» completada.
 
 fr: Clic : y guider
 tr: Clic: guiarme allí
+
+fr: Sur cette carte
+tr: En este mapa
+
+fr: Seulement les quêtes dont le PNJ à voir est sur la carte où vous êtes.
+tr: Solo las misiones cuyo PNJ que hay que ver está en el mapa donde estás.

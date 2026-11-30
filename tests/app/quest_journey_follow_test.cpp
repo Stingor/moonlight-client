@@ -159,3 +159,35 @@ TEST_CASE("suivi des étapes : à défaut de suite sur sa ligne, une étape qui 
   // UN RELEVÉ D'UN AUTRE PARCOURS ne dit rien.
   CHECK(moonclient::NextStepAfter(chain, std::vector<QuestStepMark>(3), kA) == std::nullopt);
 }
+
+TEST_CASE("suivi des étapes : une étape achevée sait toutes ses quêtes faites, pas une marque",
+          "[quest_journey]") {
+  QuestChain chain = TwoLines();
+  chain.steps[kA].quests = {1, 11, 12};
+  constexpr std::uint32_t kOtherPoster = 7;
+  // a ACHEVÉE PAR SA VARIABLE : ses trois quêtes, effacées ou non par le serveur.
+  std::vector<std::uint32_t> done;
+  moonclient::CollectQuestsOfDoneSteps(chain, Marks(chain, {{"ep_a", 10}}), done);
+  CHECK(done == std::vector<std::uint32_t>{1, 11, 12});
+  // EN COURS, elle ne prouve rien.
+  done.clear();
+  moonclient::CollectQuestsOfDoneSteps(chain, Marks(chain, {{"ep_a", 5}}), done);
+  CHECK(done.empty());
+  // b AU JOURNAL prouve a, qu'elle demande : la déduction vaut preuve.
+  chain.steps[kA].variable.clear();
+  moonclient::CollectQuestsOfDoneSteps(chain, Marks(chain, {}, {2}), done);
+  CHECK(done == std::vector<std::uint32_t>{1, 11, 12});
+  // MARQUÉE PAR LE JOUEUR : sa marque ne vaut que pour le parcours.
+  done.clear();
+  const std::vector<std::string> marked = {"a"};
+  moonclient::CollectQuestsOfDoneSteps(
+      chain, moonclient::MarkQuestChain(chain, QuestChainFacts{.marked_steps = marked}), done);
+  CHECK(done.empty());
+  // EMPRUNTÉE À UNE AUTRE AFFICHE : son affiche la relève.
+  chain.steps[kA].home_entry_id = kOtherPoster;
+  moonclient::CollectQuestsOfDoneSteps(chain, Marks(chain, {}, {}, {1}), done);
+  CHECK(done.empty());
+  // UN RELEVÉ D'UN AUTRE PARCOURS ne dit rien.
+  moonclient::CollectQuestsOfDoneSteps(chain, std::vector<QuestStepMark>(2), done);
+  CHECK(done.empty());
+}

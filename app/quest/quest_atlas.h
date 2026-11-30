@@ -85,6 +85,13 @@ struct AtlasQuest {
   // LE PNJ QUI POSE CETTE ÉTAPE : `giver` pour la première, celui de
   // `step_givers` pour une suivante ; nullptr quand on ne le sait pas.
   [[nodiscard]] const AtlasGiver* GiverOfStep(std::uint32_t quest_id) const;
+
+  // LE PNJ À VOIR MAINTENANT. Avec une étape au journal : celui qui pose
+  // l'étape qui la suit dans l'ordre, à défaut celui qui a posé celle-là, à
+  // défaut celui qui donne la quête. Sans étape au journal — `journal_quest_id`
+  // nul, ou d'une autre quête — : celui qui donne la quête. nullptr : aucun
+  // n'est connu.
+  [[nodiscard]] const AtlasGiver* GiverToSee(std::uint32_t journal_quest_id) const;
 };
 
 class QuestAtlas {

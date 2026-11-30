@@ -16,6 +16,7 @@
 
 #include "quest/quest_atlas.h"
 #include "quest/quest_catalog.h"
+#include "quest/recommended_catalog.h"
 
 namespace moonclient {
 
@@ -103,6 +104,15 @@ inline constexpr std::int64_t kQuestUrgentSeconds = 3600;
 // région et les monstres à chasser. Une recherche vide trouve tout.
 [[nodiscard]] bool AtlasMatches(const AtlasQuest& entry, const QuestCatalog* catalog,
                                 std::string_view region_label, std::string_view needle);
+
+// LES QUÊTES QU'UN NOM D'ARC DÉSIGNE : celles des étapes recommandées dont le
+// titre répond à la recherche, rangées et sans doublon. L'atlas y répond aussi :
+// le titre de ses quêtes ne dit pas l'arc qui les porte. Vide sans recherche ;
+// une étape empruntée à une autre affiche ne compte pas, son affiche la nomme.
+[[nodiscard]] std::vector<std::uint32_t> QuestsNamedByArc(const RecommendedCatalog& recommended,
+                                                          std::string_view needle);
+// Cette entrée de l'atlas compte-t-elle une de ces quêtes ? `named` est rangé.
+[[nodiscard]] bool AtlasNamedByArc(const AtlasQuest& entry, std::span<const std::uint32_t> named);
 
 // LE FILTRE DE CATÉGORIE : « all » prend tout ; une quête que le catalogue ne
 // connaît pas relève de « etc ».

@@ -28,6 +28,9 @@ namespace {
 // ── LE FILTRE D'ÉTAT ────────────────────────────────────────────────────────
 
 constexpr float kFilterGap = 3.0F;
+// « Sur cette carte » se tient à l'écart des quatre états : il s'y ajoute, il
+// n'en est pas un.
+constexpr float kHereGap = 10.0F;
 
 [[nodiscard]] const char* FilterLabel(QuestAtlasFilter filter) {
   switch (filter) {
@@ -386,6 +389,11 @@ void DrawAtlasFilterRow(QuestWindowState& state, const SkinArt& skin) {
     }
   }
   SkinTooltip(core::Tr("Ce que le serveur sait de vos quêtes achevées"));
+  ImGui::SameLine(0.0F, Px(kHereGap));
+  if (SkinSmallToggleButton(core::Tr("Sur cette carte"), state.atlas_here, skin)) {
+    state.atlas_here = !state.atlas_here;
+  }
+  SkinTooltip(core::Tr("Seulement les quêtes dont le PNJ à voir est sur la carte où vous êtes."));
 }
 
 void DrawAtlasRows(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
@@ -398,8 +406,9 @@ void DrawAtlasRows(QuestWindowState& state, const QuestWindowView& view, const Q
     DrawEmptyText(core::Tr("Aucune quête de l'atlas ne correspond."));
     return;
   }
-  // UNE RECHERCHE DÉPLIE TOUT : on cherche une quête, pas une région.
-  const bool searching = state.search[0] != '\0';
+  // UNE RECHERCHE DÉPLIE TOUT : on cherche une quête, pas une région. « Sur
+  // cette carte » de même : il reste peu de lignes.
+  const bool searching = state.search[0] != '\0' || state.atlas_here;
   for (const QuestAtlasGroupView& group : view.atlas_groups) {
     // LA QUÊTE À AMENER EN VUE DÉPLIE SA RÉGION.
     if (state.scroll_to_selected && !Unfolded(state, group.key) &&

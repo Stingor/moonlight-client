@@ -405,6 +405,10 @@ class QuestStage {
   };
   std::map<std::uint32_t, std::vector<QuestStepMark>> journey_marks_;
   std::optional<JourneyStamp> journey_stamp_;
+  // LES QUÊTES QUE CES RELEVÉS SAVENT ACHEVÉES — toutes celles d'une étape
+  // achevée —, rangées : l'atlas les tient pour faites, le serveur en ayant
+  // souvent effacé la trace.
+  std::vector<std::uint32_t> journey_done_quests_;
   // Monte à chaque étape que le joueur marque ou démarque.
   std::uint64_t chain_marks_revision_ = 0;
   // L'ÉCLAT D'UNE ÉTAPE SUIVIE qui avance ou qui prend la suite.
@@ -416,6 +420,8 @@ class QuestStage {
   std::vector<JourneyFlash> journey_flashes_;
   // Le niveau de base du personnage, relu à chaque image ; inconnu : zéro.
   int base_level_ = 0;
+  // La carte où il se tient, relue de même ; vide tant qu'on ne la connaît pas.
+  std::string map_name_;
 
   // ── CE QUI SE COMPOSE À CHAQUE IMAGE ─────────────────────────────────────
   // ⚠ LES VUES POINTENT DEDANS. Les textes et les listes d'une ligne vivent

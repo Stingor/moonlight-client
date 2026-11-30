@@ -324,6 +324,7 @@ void QuestStage::WatchJourneys(ro::sim::World& world, std::uint32_t now_ms) {
   // LE PREMIER RELEVÉ D'UNE PARTIE n'a pas d'avant : il ne fait pas de nouvelle.
   const bool first = !journey_stamp_.has_value();
   journey_stamp_ = stamp;
+  journey_done_quests_.clear();
   const QuestChainFacts facts = ChainFacts(chain_active_, chain_finished_, chain_marks_);
   for (const RecommendedQuest& poster : recommended_->entries()) {
     if (!poster.chain.has_value()) {
@@ -348,8 +349,10 @@ void QuestStage::WatchJourneys(ro::sim::World& world, std::uint32_t now_ms) {
       }
     }
     PassTrackedJourneysOn(poster, marks, news, world, now_ms);
+    CollectQuestsOfDoneSteps(chain, marks, journey_done_quests_);
     before = std::move(marks);
   }
+  std::ranges::sort(journey_done_quests_);
 }
 
 }  // namespace moonclient

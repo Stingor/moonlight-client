@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <compare>
+#include <iterator>
 #include <optional>
 #include <span>
 #include <utility>
@@ -110,6 +111,21 @@ const AtlasGiver* AtlasQuest::GiverOfStep(std::uint32_t quest_id) const {
   }
   const auto found = std::ranges::find(step_givers, quest_id, &AtlasStepGiver::quest_id);
   return found != step_givers.end() ? &found->giver : nullptr;
+}
+
+const AtlasGiver* AtlasQuest::GiverToSee(std::uint32_t journal_quest_id) const {
+  const AtlasGiver* const first = giver.has_value() ? &*giver : nullptr;
+  const auto held = std::ranges::find(steps, journal_quest_id);
+  if (journal_quest_id == 0 || held == steps.end()) {
+    return first;
+  }
+  if (const auto next = std::next(held); next != steps.end()) {
+    if (const AtlasGiver* const poses_next = GiverOfStep(*next); poses_next != nullptr) {
+      return poses_next;
+    }
+  }
+  const AtlasGiver* const posed_held = GiverOfStep(journal_quest_id);
+  return posed_held != nullptr ? posed_held : first;
 }
 
 ro::core::Result<QuestAtlas> QuestAtlas::Parse(std::string_view yaml_text) {

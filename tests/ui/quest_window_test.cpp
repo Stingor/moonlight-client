@@ -701,6 +701,15 @@ TEST_CASE("Quêtes : l'atlas déplie une région au clic, choisit une quête et 
   REQUIRE(done.has_value());
   static_cast<void>(ClickAt(probe, *done));
   CHECK(probe.state.atlas_filter == ro::ui::QuestAtlasFilter::kDone);
+
+  // « SUR CETTE CARTE » se bascule à côté, sans toucher à l'état choisi.
+  const std::optional<ImVec2> here = FindHovered(probe, *window, window->GetID("Sur cette carte"));
+  REQUIRE(here.has_value());
+  static_cast<void>(ClickAt(probe, *here));
+  CHECK(probe.state.atlas_here);
+  CHECK(probe.state.atlas_filter == ro::ui::QuestAtlasFilter::kDone);
+  static_cast<void>(ClickAt(probe, *here));
+  CHECK_FALSE(probe.state.atlas_here);
 }
 
 TEST_CASE(

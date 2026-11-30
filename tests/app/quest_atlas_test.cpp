@@ -76,6 +76,29 @@ TEST_CASE("une quête de l'atlas se lit avec son PNJ, ses étapes et ses chasses
   CHECK(atlas->Find(7013) == nullptr);
 }
 
+TEST_CASE("le PNJ à voir d'une quête de l'atlas suit l'étape qu'on a au journal", "[quest_atlas]") {
+  auto atlas = QuestAtlas::Parse(kSample);
+  REQUIRE(atlas.has_value());
+  const AtlasQuest* quest = atlas->Find(7012);
+  REQUIRE(quest != nullptr);
+  const moonclient::AtlasGiver* const first = &*quest->giver;
+  // PAS COMMENCÉE, ou une étape d'une autre quête : celui qui la donne.
+  CHECK(quest->GiverToSee(0) == first);
+  CHECK(quest->GiverToSee(7100) == first);
+  // AU JOURNAL : celui qui pose l'étape suivante.
+  REQUIRE(quest->GiverToSee(7013) != nullptr);
+  CHECK(quest->GiverToSee(7013)->name == "Clerk");
+  // LA SUIVANTE N'A PAS DE PNJ CONNU : celui qui a posé celle du journal.
+  CHECK(quest->GiverToSee(7012) == first);
+  // LA DERNIÈRE : celui qui l'a posée.
+  CHECK(quest->GiverToSee(7015)->name == "Clerk");
+  // AUCUN PNJ CONNU : rien.
+  const AtlasQuest* bare = atlas->Find(7100);
+  REQUIRE(bare != nullptr);
+  CHECK(bare->GiverToSee(0) == nullptr);
+  CHECK(bare->GiverToSee(7100) == nullptr);
+}
+
 TEST_CASE("l'atlas range ses quêtes par région, dans l'ordre du fichier", "[quest_atlas]") {
   auto atlas = QuestAtlas::Parse(kSample);
   REQUIRE(atlas.has_value());

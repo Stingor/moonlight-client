@@ -52,6 +52,14 @@ struct QuestJourneyNews {
                                                       std::span<const QuestStepMark> before,
                                                       std::span<const QuestStepMark> after);
 
+// LES QUÊTES QU'UN RELEVÉ SAIT ACHEVÉES : toutes celles d'une étape achevée,
+// ajoutées à `into` sans ordre. Le serveur efface bien des quêtes d'une étape
+// en la finissant : seule l'étape les sait faites. ⚠ PAS CELLES D'UNE ÉTAPE QUE
+// LE JOUEUR A MARQUÉE LUI-MÊME : sa marque ne vaut que pour le parcours. Ni
+// celles d'une étape empruntée : son affiche les relève.
+void CollectQuestsOfDoneSteps(const QuestChain& chain, std::span<const QuestStepMark> marks,
+                              std::vector<std::uint32_t>& into);
+
 // L'ÉTAPE QUI PREND LA SUITE d'une étape achevée : sur sa ligne, la première
 // qui reste à faire à son arrêt ou aux suivants ; à défaut, une étape d'une
 // autre ligne qui l'attendait. Parmi plusieurs : en cours avant disponible,

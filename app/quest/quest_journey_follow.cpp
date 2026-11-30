@@ -78,6 +78,20 @@ QuestJourneyNews CompareQuestChainMarks(const QuestChain& chain,
   return news;
 }
 
+void CollectQuestsOfDoneSteps(const QuestChain& chain, std::span<const QuestStepMark> marks,
+                              std::vector<std::uint32_t>& into) {
+  if (marks.size() != chain.steps.size()) {
+    return;
+  }
+  for (std::size_t rank = 0; rank < chain.steps.size(); ++rank) {
+    const QuestChainStep& step = chain.steps[rank];
+    if (step.home_entry_id == 0 && marks[rank].state == QuestStepState::kDone &&
+        marks[rank].proof != QuestStepProof::kMarked) {
+      into.insert(into.end(), step.quests.begin(), step.quests.end());
+    }
+  }
+}
+
 std::optional<std::size_t> NextStepAfter(const QuestChain& chain,
                                          std::span<const QuestStepMark> marks,
                                          std::size_t finished_rank) {

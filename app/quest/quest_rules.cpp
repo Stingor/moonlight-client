@@ -407,6 +407,34 @@ bool AtlasMatches(const AtlasQuest& entry, const QuestCatalog* catalog,
   });
 }
 
+std::vector<std::uint32_t> QuestsNamedByArc(const RecommendedCatalog& recommended,
+                                            std::string_view needle) {
+  std::vector<std::uint32_t> named;
+  if (needle.empty()) {
+    return named;
+  }
+  for (const RecommendedQuest& poster : recommended.entries()) {
+    if (!poster.chain.has_value()) {
+      continue;
+    }
+    for (const QuestChainStep& step : poster.chain->steps) {
+      if (step.home_entry_id == 0 && QuestTextContains(step.title, needle)) {
+        named.insert(named.end(), step.quests.begin(), step.quests.end());
+      }
+    }
+  }
+  std::ranges::sort(named);
+  const auto repeated = std::ranges::unique(named);
+  named.erase(repeated.begin(), repeated.end());
+  return named;
+}
+
+bool AtlasNamedByArc(const AtlasQuest& entry, std::span<const std::uint32_t> named) {
+  return std::ranges::any_of(entry.steps, [named](std::uint32_t quest_id) {
+    return std::ranges::binary_search(named, quest_id);
+  });
+}
+
 std::string_view QuestGroupKey(const QuestInfo* info, const QuestCatalog* catalog) {
   if (info == nullptr || catalog == nullptr) {
     return kQuestOtherCategory;
