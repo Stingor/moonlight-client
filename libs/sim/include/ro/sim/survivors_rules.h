@@ -238,6 +238,10 @@ struct SkillLevel {
   // L'ÉTOURDISSEMENT : le monstre commun touché ne marche, ne frappe ni n'agit
   // pendant ce temps, sans compter pour gelé.
   std::uint32_t stun_ms = 0;
+  // LE CHOC d'une frappe qui étourdit : les monstres communs tangibles à ce
+  // rayon du monstre frappé sont étourdis `stun_ms`, sans être blessés, même
+  // quand la frappe le tue.
+  std::int32_t stun_radius_units = 0;
   // LE PRIX DU COUP : la part, en %, des PV ACTUELS du héros que chaque salve lui
   // coûte, sans le faire descendre sous la moitié de ses PV max ; au plus
   // kMostSelfHpCostPct.

@@ -308,6 +308,44 @@ TEST_CASE("Croisé survivors : le bouclier étourdit un monstre commun, jamais u
   }
 }
 
+TEST_CASE("Croisé survivors : le choc du bouclier étourdit les voisins, même quand il tue",
+          "[sim][survivors]") {
+  SurvivorsRun run = BareCrusader();
+  SurvivorsField& field = run.field_for_tests();
+  Give(field, kShieldChargeId);
+  // Une cible qu'un coup tue, un voisin à une case d'elle, et un monstre loin.
+  const ro::sim::FieldPoint target_at =
+      field.hero.position + ro::sim::FieldPoint{ro::sim::Cells(1), 0};
+  REQUIRE(ro::test_support::PlaceFoe(field, kSteadyFoeId, target_at) != 0U);
+  field.foes.back().hp = 1;
+  field.foes.back().units_per_step = 0;
+  const std::uint32_t target_serial = field.foes.back().serial;
+  const std::size_t neighbour =
+      PlaceSteady(field, target_at + ro::sim::FieldPoint{0, ro::sim::Cells(1)});
+  constexpr std::int32_t kFarCells = 6;
+  const std::size_t far =
+      PlaceSteady(field, target_at + ro::sim::FieldPoint{0, ro::sim::Cells(kFarCells)});
+  const std::uint32_t neighbour_serial = field.foes[neighbour].serial;
+  const std::uint32_t far_serial = field.foes[far].serial;
+  bool target_killed = false;
+  for (std::uint32_t step = 0; step < kStepsToLand && !target_killed; ++step) {
+    const ro::sim::SurvivorsNews news = StepOnce(run);
+    target_killed = std::ranges::any_of(news.falls, [&](const ro::sim::SurvivorsFall& fall) {
+      return fall.foe_serial == target_serial;
+    });
+  }
+  REQUIRE(target_killed);
+  const auto foe_of = [&](std::uint32_t serial) -> const ro::sim::SurvivorsFoe& {
+    const auto found = std::ranges::find(field.foes, serial, &ro::sim::SurvivorsFoe::serial);
+    REQUIRE(found != field.foes.end());
+    return *found;
+  };
+  const ro::sim::SurvivorsFoe& shocked = foe_of(neighbour_serial);
+  CHECK(shocked.stun_until_step > field.step);
+  CHECK(shocked.hp == kSteadyFoeHp);
+  CHECK(foe_of(far_serial).stun_until_step == 0U);
+}
+
 TEST_CASE("Croisé survivors : Holy Cross aveugle le monstre qu'elle tranche", "[sim][survivors]") {
   SurvivorsRun run = BareCrusader();
   SurvivorsField& field = run.field_for_tests();

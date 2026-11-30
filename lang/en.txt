@@ -25666,8 +25666,8 @@ tr: Max HP increased.
 fr: Une croix sacrée frappe deux fois le monstre à portée de bras.
 tr: A holy cross strikes the monster within arm's reach twice.
 
-fr: Un coup de bouclier repousse le monstre à portée de bras.
-tr: A shield blow pushes back the monster within arm's reach.
+fr: Un coup de bouclier repousse et étourdit le monstre au contact, et ses voisins.
+tr: A shield blow knocks back and stuns the monster in contact, and its neighbours.
 
 fr: Votre bouclier lancé rebondit de monstre en monstre.
 tr: Your thrown shield bounces from monster to monster.

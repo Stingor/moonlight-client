@@ -96,7 +96,8 @@ namespace {
                                             .poison_ms = level.poison_ms,
                                             .poison_tick_damage = level.poison_tick_damage,
                                             .blind_ms = level.blind_ms,
-                                            .stun_ms = level.stun_ms});
+                                            .stun_ms = level.stun_ms,
+                                            .stun_radius_units = level.stun_radius_units});
     PublishCast(field.news, SurvivorsCast{.skill_id = rule.skill_id,
                                           .kind = CastKind::kStrike,
                                           .from = field.hero.position,
@@ -313,6 +314,20 @@ void Bounce(SurvivorsField& field, const SurvivorsStrike& strike, const Survivor
     Chill(field, *next, strike.chill_ms);
     struck[struck_count++] = next->serial;
     from = next->position;
+  }
+}
+
+// LE CHOC d'une frappe tombée en `center` sur le monstre `struck_serial` :
+// les autres monstres tangibles à `stun_radius_units` sont étourdis, sans
+// dégâts. ApplyStatus écarte les boss.
+void Shock(SurvivorsField& field, const SurvivorsStrike& strike, FieldPoint center,
+           std::uint32_t struck_serial) {
+  if (strike.stun_ms == 0 || strike.stun_radius_units <= 0) return;
+  GatherNearby(field, center, strike.stun_radius_units);
+  for (const std::uint32_t index : field.nearby) {
+    SurvivorsFoe& foe = field.foes[index];
+    if (foe.serial == struck_serial) continue;
+    (void)ApplyStatus(field, foe, SurvivorsStatus{.stun_ms = strike.stun_ms});
   }
 }
 
@@ -601,8 +616,10 @@ void LandStrikes(SurvivorsField& field) {
     // Un monstre déjà mort ce pas, ou caché depuis le lancer : la frappe se
     // perd aussi.
     if (!Tangible(field, *foe)) continue;
+    const FieldPoint center = foe->position;
     HurtFoe(field, *foe, DamageAgainst(field, strike.base_damage, strike.element, *foe),
             strike.skill_id, StrikeStatus(field, strike, *foe));
+    Shock(field, strike, center, strike.foe_serial);
     Chill(field, *foe, strike.chill_ms);
     Bounce(field, strike, *foe);
     SplitWeaponHit(field, strike.skill_id, strike.base_damage, strike.element, *foe);

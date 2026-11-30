@@ -145,7 +145,8 @@ constexpr std::int64_t kReflexLeastRestMs = 1000;
 
 [[nodiscard]] core::Result<void> CheckLevelContent(const SurvivorsSkillRule& skill,
                                                    const SkillLevel& level, const std::string& at) {
-  if (auto checked = CheckMeasures<6>(at, {{{"aire", level.area_radius_units},
+  if (auto checked = CheckMeasures<7>(at, {{{"aire", level.area_radius_units},
+                                            {"choc", level.stun_radius_units},
                                             {"longueur", level.length_units},
                                             {"recul", level.knockback_units},
                                             {"portée de rebond", level.bounce_reach_units},
@@ -171,6 +172,10 @@ constexpr std::int64_t kReflexLeastRestMs = 1000;
   if (IsZone(skill.archetype) && level.life_ms == 0) return Refuse(at + "de zone sans vie");
   if (skill.archetype == SkillArchetype::kLinear && Stalls(level.speed_units_per_s)) {
     return Refuse(at + "de projectile droit à moins d'une sous-unité par pas");
+  }
+  // Le choc étourdit : sans étourdissement, il ne ferait rien.
+  if (level.stun_radius_units > 0 && level.stun_ms == 0) {
+    return Refuse(at + "de choc sans étourdissement");
   }
   // Un rebond cherche un monstre non touché à sa portée, et retient chacun.
   if (level.bounces > 0 && level.bounce_reach_units == 0) {

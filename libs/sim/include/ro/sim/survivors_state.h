@@ -308,6 +308,7 @@ struct SurvivorsStrike {
   std::int32_t poison_tick_damage = 0;
   std::uint32_t blind_ms = 0;
   std::uint32_t stun_ms = 0;
+  std::int32_t stun_radius_units = 0;  // le choc, autour du monstre frappé
 };
 // Un éclat d'aire en chute : celui d'un skill, visé sur un monstre, ou une nova
 // posée sur le héros. Aucune promesse : une aire ne se répartit pas entre ses

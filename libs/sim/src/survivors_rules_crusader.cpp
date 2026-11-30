@@ -61,6 +61,8 @@ constexpr std::int32_t kGuardBelowHpPct = 60;
 constexpr std::uint32_t kHolyCrossBlindMs = 1500;
 constexpr std::uint32_t kShieldStunMs = 800;
 constexpr std::uint32_t kShieldChainStunMs = 1000;
+// Le choc du bouclier étourdit aussi autour du monstre qu'il frappe.
+constexpr std::int32_t kShieldShockTenths = 20;
 
 // Grand Cross coûte une part des PV actuels (Q4), sans faire passer sous la
 // moitié des PV max.
@@ -92,7 +94,8 @@ constexpr std::int32_t kSacrificeCostDamagePct = 150;
                     .blind_ms = kHolyCrossBlindMs};
 }
 
-// Un niveau de Shield Charge : `amount` coups de `damage`, qui étourdissent.
+// Un niveau de Shield Charge : `amount` coups de `damage`, qui étourdissent le
+// monstre frappé et ceux qui l'entourent.
 [[nodiscard]] constexpr SkillLevel Charge(std::uint8_t amount, std::int32_t damage,
                                           std::uint32_t cooldown_ms) noexcept {
   return SkillLevel{.damage = damage,
@@ -101,7 +104,8 @@ constexpr std::int32_t kSacrificeCostDamagePct = 150;
                     .interval_ms = kShieldChargeIntervalMs,
                     .reach_units = CellTenths(kShieldChargeReachTenths),
                     .knockback_units = CellTenths(kShieldChargeKnockbackTenths),
-                    .stun_ms = kShieldStunMs};
+                    .stun_ms = kShieldStunMs,
+                    .stun_radius_units = CellTenths(kShieldShockTenths)};
 }
 
 // Un niveau de bouclier lancé : `amount` boucliers de `damage`, qui rebondissent
@@ -353,7 +357,8 @@ constexpr std::array<SurvivorsSkillRule, kCrusaderPoolSkillCount + kCrusaderEvol
          .levels = kHolyCrossLevels},
         {.skill_id = kShieldChargeId,
          .key = "shield_charge",
-         .description = core::TrText("Un coup de bouclier repousse le monstre à portée de bras."),
+         .description = core::TrText(
+             "Un coup de bouclier repousse et étourdit le monstre au contact, et ses voisins."),
          .archetype = SkillArchetype::kTargetStrike,
          .target = TargetRule::kNearest,
          .element = SurvivorsElement::kNeutral,
