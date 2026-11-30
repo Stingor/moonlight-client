@@ -28,8 +28,6 @@
 
 namespace ro::ui::quest_window {
 
-// L'épaisseur du filet d'une section.
-constexpr float kRulePixels = 1.0F;
 // La pastille d'état, à côté de laquelle se lit « Objectifs remplis ». Son
 // texte prend l'état du thème : réussite, secondaire, avertissement.
 constexpr ImU32 kActiveFill = IM_COL32(0xD8, 0xEF, 0xDC, 0xFF);

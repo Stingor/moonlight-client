@@ -16,6 +16,7 @@
 #include "ro/ui/skin_tooltip.h"
 
 #include "quest_paint.h"
+#include "ui_scale.h"
 #include "ui_strings.h"
 
 // LES PIÈCES QUE LES TROIS FICHIERS DU JOURNAL DES QUÊTES SE PARTAGENT : sa
@@ -93,6 +94,25 @@ inline constexpr float kDetailBodySize = 13.0F;
 // L'icône de catégorie, dans une ligne comme dans un en-tête de groupe.
 inline constexpr float kIconWidth = 26.0F;
 inline constexpr float kIconHeight = 29.0F;
+// UNE LIGNE DE LISTE, au journal, à l'historique comme à l'atlas : où tombent
+// son icône et son texte, la marge de sa colonne de droite, et l'écart entre
+// deux de ses pièces.
+inline constexpr float kRowIconLeft = 6.0F;
+inline constexpr float kRowTextLeft = 38.0F;
+inline constexpr float kRowRightPad = 8.0F;
+inline constexpr float kRowColumnGap = 6.0F;
+// Un trait d'un pixel : un filet, un souligné.
+inline constexpr float kRulePixels = 1.0F;
+
+// La largeur disponible, en pixels d'art.
+[[nodiscard]] inline float ArtWidth() { return ImGui::GetContentRegionAvail().x / Scale(); }
+
+// La souris est-elle sur ce rectangle d'art, dans la fenêtre courante ?
+[[nodiscard]] inline bool Pointed(const Painter& paint, float x, float y, float width,
+                                  float height) {
+  return ImGui::IsWindowHovered() &&
+         ImGui::IsMouseHoveringRect(paint.At(x, y), paint.At(x + width, y + height));
+}
 
 // Une pastille : la marge autour de son texte, et l'arrondi de ses coins.
 inline constexpr float kPillPaddingX = 4.0F;
@@ -172,6 +192,9 @@ struct PaneRequests {
 
 // LE TEXTE D'UNE LISTE VIDE, gris, centré sous le haut de la liste.
 void DrawEmptyText(const char* text);
+// CE QU'UNE LISTE VIDE DIT, selon l'onglet, la recherche et le filtre. ⚠ DÉJÀ
+// TRADUIT.
+[[nodiscard]] const char* EmptyListText(const QuestWindowState& state, const QuestWindowView& view);
 
 // Le fond d'une ligne : l'art étiré à la largeur, sinon un aplat et son filet ;
 // puis le voile du survol. Tous posés sur le papier.
@@ -181,6 +204,11 @@ void PaintRowBack(const Painter& paint, const QuestArt& art, float width, float 
 // LES ÉTAPES RECOMMANDÉES EN COURS, en tête de l'onglet « En cours »
 // (`quest_window_journeys.cpp`) ; rien sans étape.
 void DrawJourneyRows(const QuestWindowView& view, QuestWindowAction& action);
+
+// L'HISTORIQUE (`quest_window_history.cpp`) : une ligne par quête sortie du
+// journal, ou ce que dit la liste vide.
+void DrawHistoryRows(QuestWindowState& state, const QuestWindowView& view, const QuestArt& art,
+                     const SkinArt& skin, QuestWindowAction& action);
 
 // L'ATLAS : le filtre d'état sous la recherche, les régions et leurs lignes, et
 // le détail de la quête choisie (`quest_window_atlas.cpp`).

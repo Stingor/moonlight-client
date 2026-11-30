@@ -54,14 +54,9 @@ constexpr ImU32 kRegionFill = IM_COL32(0xE4, 0xEA, 0xF5, 0xFF);
 constexpr ImU32 kRegionHoverFill = IM_COL32(0xD5, 0xDF, 0xF1, 0xFF);
 
 constexpr float kRowHeight = 40.0F;
-constexpr float kRowIconLeft = 6.0F;
 constexpr float kRowIconTop = 5.0F;
-constexpr float kRowTextLeft = 38.0F;
 constexpr float kRowTitleTop = 5.0F;
 constexpr float kRowPlaceTop = 22.0F;
-constexpr float kRowRightPad = 8.0F;
-constexpr float kRowColumnGap = 6.0F;
-constexpr float kRulePixels = 1.0F;
 
 // LES PASTILLES D'ÉTAT, choisies pour du papier blanc.
 constexpr ImU32 kInProgressFill = IM_COL32(0xD6, 0xE4, 0xFA, 0xFF);
@@ -73,13 +68,6 @@ constexpr ImU32 kDoneInk = IM_COL32(0x1E, 0x6B, 0x2E, 0xFF);
 
 // Assez pour « En cours : 12 étapes sur 30 achevées » dans toute langue.
 constexpr std::size_t kLineBytes = 160;
-
-[[nodiscard]] float ArtWidth() { return ImGui::GetContentRegionAvail().x / Scale(); }
-
-[[nodiscard]] bool Pointed(const Painter& paint, float x, float y, float width, float height) {
-  return ImGui::IsWindowHovered() &&
-         ImGui::IsMouseHoveringRect(paint.At(x, y), paint.At(x + width, y + height));
-}
 
 [[nodiscard]] bool Unfolded(const QuestWindowState& state, std::string_view key) {
   return std::ranges::find(state.unfolded_regions, key) != state.unfolded_regions.end();
