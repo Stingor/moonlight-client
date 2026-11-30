@@ -6861,10 +6861,25 @@ quests:
     region: "aldebaran"
     giver: {name: "Ardor", map: "t_garden", x: 109, y: 126}
     steps: [12602]
+  12611:
+    region: "instances"
+    steps: [12611]
+  12612:
+    region: "instances"
+    giver: {name: "", map: "1@ba_go", x: 54, y: 55}
+    steps: [12612]
+  12617:
+    region: "aldebaran"
+    giver: {name: "Hall of Life", map: "t_garden", x: 172, y: 235}
+    steps: [12617]
   12618:
     region: "aldebaran"
     giver: {name: "Oscar", map: "t_garden", x: 119, y: 46}
     steps: [12618]
+  12619:
+    region: "aldebaran"
+    giver: {name: "Hall of Life", map: "t_garden", x: 172, y: 235}
+    steps: [12619]
   12620:
     region: "aldebaran"
     giver: {name: "Leticia", map: "t_garden", x: 118, y: 91}

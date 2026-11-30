@@ -26850,11 +26850,13 @@ quests:
     icon: nq
     summary: Resets at 4 AM
     description: Were you satisfied with your interview with the guard today? Thanks to you, I'll definitely get a key. If you have time tomorrow, please stop by.
+    cooldown: true
   12612:
     title: Reward received
     icon: nq
-    summary: Reset at 04 AM on Monday
+    summary: Resets at 4 AM
     description: You defeated the best prisoner in the dimension and received the reward, right? Regardless, you can always enter the prison, but you will not receive any additional compensation until the reward record disappears, so be careful when using the key.
+    cooldown: true
   12613:
     title: Spring's Divine Beast
     icon: dq
@@ -26888,8 +26890,9 @@ quests:
   12619:
     title: Take a break
     icon: nq
-    summary: Reset after 1 hour
+    summary: Reset after 1 minute
     description: It is recommended to enter the dimensional prison only once per hour. Take a break and come back when you have time. Don't forget the keys...
+    cooldown: true
   12620:
     title: Meeting with Spirits
     icon: nq
