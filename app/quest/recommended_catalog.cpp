@@ -125,6 +125,11 @@ QuestChain ReadChain(const YAML::Node& node, std::string_view language,
     step.variable = step_node["variable"].as<std::string>(std::string());
     step.done_at = step_node["done_at"].as<std::int32_t>(1);
     step.started_at = step_node["started_at"].as<std::int32_t>(1);
+    if (const YAML::Node detours = step_node["detours"]; detours && detours.IsSequence()) {
+      for (const YAML::Node& value : detours) {
+        step.detours.push_back(value.as<std::int32_t>());
+      }
+    }
     step.after = ReadKeys(step_node["after"]);
     step.after_started = ReadKeys(step_node["after_started"]);
     step.needs = step_node["needs"].as<std::size_t>(0);
@@ -338,7 +343,9 @@ ro::core::Result<std::size_t> RecommendedCatalog::ApplyGuides(std::string_view y
       } catch (const YAML::Exception&) {
         continue;
       }
-      guided += step.guide.empty() ? 0 : 1;
+      if (!step.guide.empty()) {
+        ++guided;
+      }
     }
   }
   return guided;

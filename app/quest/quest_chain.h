@@ -59,6 +59,10 @@ struct QuestChainStep {
   // ne dit rien et l'étape se juge sur ses quêtes : un script peut la poser
   // avant d'en vérifier les prérequis.
   std::int32_t started_at = 1;
+  // LES VALEURS AU-DESSUS DE `done_at` OÙ ELLE EST ENCORE EN COURS : un script
+  // numérote parfois ses embranchements hors de la suite — 61, 71, 101… —
+  // avant de revenir finir sous `done_at`.
+  std::vector<std::int32_t> detours;
   // Les étapes qu'elle attend, par clé, et combien d'entre elles suffisent.
   // Zéro : toutes.
   std::vector<std::string> after;

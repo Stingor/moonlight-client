@@ -350,3 +350,19 @@ TEST_CASE("parcours : l'avancée seule compte comme la vue, et dit une étape en
   CHECK(tally.started);
   CHECK_FALSE(moonclient::TallyQuestChain(chain, QuestChainFacts{}).started);
 }
+
+TEST_CASE("parcours : un détour au-dessus de sa fin laisse l'étape en cours", "[quest_chain]") {
+  QuestChain chain = SampleChain();
+  // L'étape finit à 100, mais ses scripts passent par 161 et 171 avant d'y venir.
+  chain.steps[1].detours = {161, 171};
+  std::vector<std::pair<std::string, std::int32_t>> variables = {{"ep_a", 161}};
+  CHECK(QuestChainStatus(chain, QuestChainFacts{.variables = variables})[1].state ==
+        QuestStepState::kInProgress);
+  variables[0].second = 100;
+  CHECK(QuestChainStatus(chain, QuestChainFacts{.variables = variables})[1].state ==
+        QuestStepState::kDone);
+  // AU-DESSUS DE LA FIN, hors détour : achevée, comme toute valeur passée la fin.
+  variables[0].second = 162;
+  CHECK(QuestChainStatus(chain, QuestChainFacts{.variables = variables})[1].state ==
+        QuestStepState::kDone);
+}

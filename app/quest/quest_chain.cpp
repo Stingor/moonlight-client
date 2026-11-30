@@ -92,7 +92,7 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
     if (const std::optional<std::int32_t> value = VariableOf(facts, step.variable);
         value.has_value() && *value > 0 && *value >= step.started_at) {
       told[rank] = true;
-      if (*value >= step.done_at) {
+      if (*value >= step.done_at && !std::ranges::contains(step.detours, *value)) {
         status[rank].state = QuestStepState::kDone;
         status[rank].proof = QuestStepProof::kQuest;
       } else {

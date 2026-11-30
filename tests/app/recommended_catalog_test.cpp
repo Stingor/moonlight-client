@@ -373,3 +373,25 @@ TEST_CASE("les parcours livrés placent chacune de leurs étapes sur une ligne",
     }
   }
 }
+
+TEST_CASE("les détours d'une étape se lisent", "[recommended_catalog]") {
+  constexpr const char* kDetoured = R"(version: 1
+language: en
+recommended:
+  1:
+    title: "Affiche"
+    chain:
+      steps:
+        a: { title: A, variable: ep_a, done_at: 14, detours: [61, 62] }
+        b: { title: B, variable: ep_b, done_at: 5 }
+      lines: [ { color: "000000", stops: [a, b] } ]
+)";
+  auto catalog = RecommendedCatalog::Parse(kDetoured, "en");
+  REQUIRE(catalog.has_value());
+  const auto* poster = catalog->Find(1);
+  REQUIRE(poster != nullptr);
+  REQUIRE(poster->chain.has_value());
+  REQUIRE(poster->chain->steps.size() == 2);
+  CHECK(poster->chain->steps[0].detours == std::vector<std::int32_t>{61, 62});
+  CHECK(poster->chain->steps[1].detours.empty());
+}

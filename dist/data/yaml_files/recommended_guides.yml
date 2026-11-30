@@ -109,6 +109,16 @@ guides:
       4: [{map: mid_campin, x: 90, y: 121, name: "Hibba Agip"}]
       9: [{map: prt_cas, x: 108, y: 265, name: "Laur"}, {map: ra_temple, x: 122, y: 174, name: "Nuria"}, {map: lhz_in01, x: 110, y: 174, name: "Gerhart"}]
       13: [{map: mid_campin, x: 90, y: 121, name: "Hibba Agip"}]
+      61: [{map: mid_campin, x: 94, y: 118, name: "Staff Officer Abidal"}]
+      101: [{map: ra_temple, x: 122, y: 174, name: "Nuria"}, {map: lhz_in01, x: 110, y: 174, name: "Gerhart"}]
+      102: [{map: lhz_in01, x: 110, y: 174, name: "Gerhart"}]
+      103: [{map: ra_temple, x: 122, y: 174, name: "Nuria"}]
+      111: [{map: prt_cas, x: 108, y: 265, name: "Laur"}, {map: lhz_in01, x: 110, y: 174, name: "Gerhart"}]
+      112: [{map: lhz_in01, x: 110, y: 174, name: "Gerhart"}]
+      113: [{map: prt_cas, x: 108, y: 265, name: "Laur"}]
+      121: [{map: prt_cas, x: 108, y: 265, name: "Laur"}, {map: ra_temple, x: 122, y: 174, name: "Nuria"}]
+      122: [{map: ra_temple, x: 122, y: 174, name: "Nuria"}]
+      123: [{map: prt_cas, x: 108, y: 265, name: "Laur"}]
   132:
     ring:
       1: [{map: mid_campin, x: 168, y: 82, name: "Arunafeltz Linguist"}]

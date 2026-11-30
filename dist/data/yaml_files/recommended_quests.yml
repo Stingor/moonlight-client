@@ -57,7 +57,8 @@ recommended:
         Nivel base 70 o superior
     # Le parcours, relevé sur les scripts du serveur (moon/rathena/quests/,
     # moon/instances/) : `variable` et `done_at` sont ceux que les scripts posent
-    # en fin d'étape ; `after`, `after_started` et `base_level`, ce qu'ils
+    # en fin d'étape ; `detours`, les valeurs au-dessus de `done_at` où l'étape
+    # est encore en cours ; `after`, `after_started` et `base_level`, ce qu'ils
     # vérifient avant de la donner ; `side`, une histoire annexe : aucune étape
     # principale ne l'attend, et le Warp Agent tient l'épisode fini sans elle.
     chain:
@@ -149,6 +150,9 @@ recommended:
           finished_by: [3094]
           variable: ep13_1_edq
           done_at: 14
+          # Les rapports à porter aux trois royaumes se numérotent hors de la
+          # suite, avant le retour à 13 puis 14.
+          detours: [61, 62, 71, 72, 101, 102, 103, 111, 112, 113, 121, 122, 123]
           after: [new_surroundings, attitude, tripartite, rayan]
           needs: 1
         fairy:
