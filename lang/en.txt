@@ -26038,3 +26038,9 @@ tr: Quest {} of {}: {}
 
 fr: Variables d'épisode :
 tr: Episode variables:
+
+fr: Étape « {} » achevée : le suivi passe à « {} ».
+tr: Step "{}" completed: tracking moves on to "{}".
+
+fr: Étape « {} » achevée.
+tr: Step "{}" completed.

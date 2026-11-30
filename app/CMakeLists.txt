@@ -776,10 +776,12 @@ add_library(moonclient_quests STATIC
     quest/quest_chain_attach.cpp
     quest/quest_chain_view.cpp
     quest/quest_delta.cpp
+    quest/quest_journey_follow.cpp
     quest/quest_link.cpp
     quest/quest_memory.cpp
     quest/quest_npc_node.cpp
     quest/quest_rules.cpp
+    quest/quest_standing_ask.cpp
     quest/recommended_catalog.cpp
     quest/tracker_memory.cpp)
 
@@ -2352,6 +2354,7 @@ add_executable(moonclient
     game/quest_edit.cpp
     game/quest_place_menu.cpp
     game/quest_places.cpp
+    game/quest_standing.cpp
     game/quest_stage.cpp
     game/tracker_stage.cpp
     game/ui_stage_quests.cpp

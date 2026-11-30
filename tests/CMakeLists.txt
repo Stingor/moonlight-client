@@ -1425,9 +1425,11 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/quest_atlas_test.cpp
         app/quest_authoring_test.cpp
         app/quest_delta_test.cpp
+        app/quest_journey_follow_test.cpp
         app/quest_memory_test.cpp
         app/quest_npc_node_test.cpp
         app/quest_rules_test.cpp
+        app/quest_standing_ask_test.cpp
         app/recommended_catalog_test.cpp
         app/quest_chain_test.cpp
         app/quest_chain_attach_test.cpp

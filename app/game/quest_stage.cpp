@@ -21,11 +21,9 @@
 namespace moonclient {
 namespace {
 
-// La couleur des nouvelles des quêtes dans la conversation : le jaune du
-// client, dans le canal d'information des quêtes.
-constexpr std::uint32_t kQuestChatColor = 0xFFFF00;
-// Et celle des lignes de la bulle de suivi, en haut de l'écran : le même jaune.
-constexpr std::uint32_t kHuntBalloonColor = 0xFFFF00;
+// La couleur des lignes de la bulle de suivi, en haut de l'écran : le jaune des
+// nouvelles des quêtes.
+constexpr std::uint32_t kHuntBalloonColor = kQuestChatColor;
 
 // L'heure du mur, celle des échéances que le serveur envoie.
 [[nodiscard]] std::int64_t UnixNow() { return static_cast<std::int64_t>(std::time(nullptr)); }
@@ -81,10 +79,10 @@ void QuestStage::StartSession() {
   bug_report_.reset();
   // UNE PARTIE NEUVE redemande l'avancée : le serveur l'a peut-être changée
   // entre deux parties, et c'est peut-être un autre personnage.
-  standing_asked_revision_.reset();
-  standing_heard_revision_ = 0;
-  chain_was_shown_ = false;
-  standing_wanted_ = false;
+  standing_ask_.Reset();
+  journey_marks_.clear();
+  journey_stamp_.reset();
+  journey_flashes_.clear();
 }
 
 // ── LA MÉMOIRE ─────────────────────────────────────────────────────────────
@@ -338,7 +336,7 @@ ro::net::FrameOutcome QuestStage::ApplyFrame(const ro::net::Frame& frame, QuestW
     return result.outcome;
   }
   if (result.standing) {
-    standing_heard_revision_ = log_.revision();
+    standing_ask_.NoteHeard(log_.revision());
     return result.outcome;
   }
   const std::int64_t now_unix_s = UnixNow();
@@ -580,6 +578,7 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
     if (mark.marked) {
       Kept().chain_marks[mark.entry_id].push_back(mark.step_key);
     }
+    ++chain_marks_revision_;
     remember_asked_ = true;
   }
   if (answer.chain_track.has_value() && !character_.empty()) {
@@ -672,69 +671,6 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   was_open_ = state.open;
 }
 
-bool QuestStage::ChainShown(const QuestWindows& windows) const {
-  const ro::ui::QuestWindowState& state = windows.window;
-  // L'ATLAS LIT LES QUÊTES ACHEVÉES comme un parcours : la même demande les
-  // rafraîchit.
-  if (state.open && state.tab == ro::ui::QuestTab::kAtlas && atlas_ != nullptr) {
-    return true;
-  }
-  // LES ÉTAPES RECOMMANDÉES EN COURS se jugent sur l'avancée : l'onglet « En
-  // cours » les liste, et le panneau montre celles que le joueur suit.
-  if (recommended_ != nullptr &&
-      ((state.open && state.tab == ro::ui::QuestTab::kActive) || !tracked_journeys_.empty())) {
-    return true;
-  }
-  if (!state.open || state.tab != ro::ui::QuestTab::kRecommended || recommended_ == nullptr) {
-    return false;
-  }
-  const RecommendedQuest* entry = recommended_->Find(state.selected_recommended);
-  return entry != nullptr && entry->chain.has_value();
-}
-
-void QuestStage::AskStanding(const QuestWindows& windows, ro::net::Connection& link,
-                             std::uint32_t now_ms) {
-  // UNE DEMANDE PAR SECONDE ET DEMIE AU PLUS : le serveur en refuse davantage.
-  constexpr std::uint32_t kLeastAskGapMs = 1500;
-  const bool shown = ChainShown(windows);
-  if (shown && !chain_was_shown_) {
-    standing_wanted_ = true;
-  }
-  chain_was_shown_ = shown;
-  // ⚠ UN SERVEUR QUI NE SERT PAS L'AVANCÉE ne connaît pas la demande, et la
-  // refuserait en coupant la session : on attend sa première réponse, qu'il
-  // envoie de lui-même à la première annonce d'interface de la session.
-  if (!shown || !link.is_open() || !log_.standing().has_value()) {
-    return;
-  }
-  const std::uint64_t revision = log_.revision();
-  if (revision != standing_heard_revision_ &&
-      (!standing_asked_revision_.has_value() || revision != *standing_asked_revision_)) {
-    standing_wanted_ = true;
-  }
-  if (!standing_wanted_ ||
-      (standing_asked_revision_.has_value() &&
-       static_cast<std::uint32_t>(now_ms - standing_asked_ms_) < kLeastAskGapMs)) {
-    return;
-  }
-  if (standing_variables_.empty() && recommended_ != nullptr) {
-    for (const RecommendedQuest& entry : recommended_->entries()) {
-      if (entry.chain.has_value()) {
-        CollectQuestChainVariables(*entry.chain, standing_variables_);
-      }
-    }
-  }
-  if (const ro::core::Result<void> sent = ro::net::RequestQuestStanding(link, standing_variables_);
-      !sent) {
-    ro::core::LogWarning("quêtes : avancée des parcours non demandée — {}",
-                         ro::core::Describe(sent.error()));
-    return;
-  }
-  standing_asked_revision_ = revision;
-  standing_asked_ms_ = now_ms;
-  standing_wanted_ = false;
-}
-
 void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net::Connection& link,
                          ro::sim::World& world, std::int64_t now_unix_s, std::uint32_t now_ms) {
   track_new_quests_ = tracker.look.track_new_quests;
@@ -744,7 +680,8 @@ void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net
                     : 0;
   Restore(windows, world, now_unix_s);
   Follow(windows, tracker, link, now_ms);
-  AskStanding(windows, link, now_ms);
+  AskStanding(windows, link, world, now_ms);
+  WatchJourneys(world, now_ms);
   FollowEditor(windows);
   SayReadyWaits(windows, world, now_unix_s, now_ms);
   std::erase_if(flash_until_ms_, [now_ms](const auto& flash) {

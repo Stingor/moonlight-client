@@ -560,7 +560,7 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
       log_.quests(), kept->tracked, catalog_, world.map_name(), look.current_map_first);
   const auto most = static_cast<std::size_t>(std::max(look.most_quests, 0));
   // LES ÉTAPES SUIVIES D'ABORD : le serveur n'en montre souvent aucune quête.
-  ComposeTrackedJourneys(most);
+  ComposeTrackedJourneys(most, now_ms);
   const std::size_t journeys_shown = tracker_entries_.size();
   for (const ro::sim::QuestRecord* quest : tracked) {
     if (tracker_entries_.size() >= most) {
@@ -594,9 +594,7 @@ void QuestStage::ComposeTracker(const ro::sim::World& world, const ro::ui::Track
     const auto flashing = std::ranges::find(flash_until_ms_, quest->quest_id,
                                             &std::pair<std::uint32_t, std::uint32_t>::first);
     if (flashing != flash_until_ms_.end()) {
-      flash = std::clamp(static_cast<float>(static_cast<std::int32_t>(flashing->second - now_ms)) /
-                             static_cast<float>(kQuestFlashMs),
-                         0.0F, 1.0F);
+      flash = QuestFlashShare(flashing->second, now_ms);
     }
     tracker_entries_.push_back(ro::ui::TrackerEntry{
         .key = quest->quest_id,

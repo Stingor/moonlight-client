@@ -34,6 +34,7 @@ constexpr const char* kSeenField = "seen";
 constexpr const char* kSeenRecommendedField = "recommended_read";
 constexpr const char* kChainMarksField = "chain_marks";
 constexpr const char* kChainTrackedField = "chain_tracked";
+constexpr const char* kChainUntrackedField = "chain_untracked";
 constexpr const char* kAtlasMarksField = "atlas_marks";
 constexpr const char* kReceivedField = "received";
 constexpr const char* kHistoryField = "history";
@@ -55,7 +56,8 @@ constexpr const char* kFileHeader =
     "# qu'il a cessé de suivre, celles qu'il a regardées, les recommandations qu'il\n"
     "# a lues, les étapes de parcours et les quêtes de l'atlas qu'il a marquées\n"
     "# faites lui-même (« chain_marks », « atlas_marks »), les étapes de parcours\n"
-    "# qu'il suit (« chain_tracked »), l'instant où chacune\n"
+    "# qu'il suit (« chain_tracked ») et celles qu'il a cessé de suivre\n"
+    "# (« chain_untracked »), l'instant où chacune\n"
     "# est arrivée (« received » : quête → secondes\n"
     "# Unix), l'historique des quêtes sorties du journal, et la fenêtre telle\n"
     "# qu'il l'a laissée — onglet (0 en cours, 1 suspendues, 2 historique,\n"
@@ -177,6 +179,7 @@ void WriteStepKeys(YAML::Emitter& out, const char* field,
   ReadIds(entry[kSeenRecommendedField], kept.seen_recommended);
   ReadStepKeys(entry[kChainMarksField], kept.chain_marks);
   ReadStepKeys(entry[kChainTrackedField], kept.chain_tracked);
+  ReadStepKeys(entry[kChainUntrackedField], kept.chain_untracked);
   ReadIds(entry[kAtlasMarksField], kept.atlas_marks);
   if (const YAML::Node received = entry[kReceivedField]; received && received.IsMap()) {
     for (const auto& pair : received) {
@@ -291,6 +294,7 @@ std::string QuestMemoryText(const QuestMemory& from) {
     WriteIds(out, kSeenRecommendedField, kept.seen_recommended);
     WriteStepKeys(out, kChainMarksField, kept.chain_marks);
     WriteStepKeys(out, kChainTrackedField, kept.chain_tracked);
+    WriteStepKeys(out, kChainUntrackedField, kept.chain_untracked);
     WriteIds(out, kAtlasMarksField, kept.atlas_marks);
     // Rangées par identifiant : un fichier qui se réécrit dans le même ordre se
     // compare d'un coup d'œil.

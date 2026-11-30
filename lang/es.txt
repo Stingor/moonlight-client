@@ -26038,3 +26038,9 @@ tr: Misión {} de {}: {}
 
 fr: Variables d'épisode :
 tr: Variables de episodio:
+
+fr: Étape « {} » achevée : le suivi passe à « {} ».
+tr: Etapa «{}» completada: el seguimiento pasa a «{}».
+
+fr: Étape « {} » achevée.
+tr: Etapa «{}» completada.

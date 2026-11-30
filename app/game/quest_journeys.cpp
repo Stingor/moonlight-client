@@ -4,13 +4,18 @@
 // suivi montre celles que le joueur suit.
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ro/core/i18n.h"
+#include "ro/sim/world.h"
 
 #include "game/braces_filled.h"
 #include "game/quest_stage.h"
@@ -36,6 +41,12 @@ constexpr std::uint32_t kJourneyTrackerKeyBase = 0xF0000000U;
   }
   return BracesFilled(ro::core::Tr("Quête {} sur {} : {}"),
                       {rank, count, PlainQuestText(row.current_title)});
+}
+
+[[nodiscard]] bool HoldsStep(const std::map<std::uint32_t, std::vector<std::string>>& steps,
+                             std::uint32_t entry_id, std::string_view step_key) {
+  const auto found = steps.find(entry_id);
+  return found != steps.end() && std::ranges::contains(found->second, step_key);
 }
 
 }  // namespace
@@ -83,7 +94,7 @@ void QuestStage::ComposeJourneys(const ro::ui::QuestWindowState& state) {
   }
 }
 
-void QuestStage::ComposeTrackedJourneys(std::size_t most) {
+void QuestStage::ComposeTrackedJourneys(std::size_t most, std::uint32_t now_ms) {
   tracked_journeys_.clear();
   const RememberedQuests* kept = memory_.Of(character_);
   if (kept == nullptr || recommended_ == nullptr) {
@@ -131,14 +142,20 @@ void QuestStage::ComposeTrackedJourneys(std::size_t most) {
             .text = tracker_texts_.emplace_back(
                 BracesFilled("- {}", {ro::core::Tr("Aucun PNJ connu à ce point de l'étape")}))});
       }
+      const auto flashing =
+          std::ranges::find_if(journey_flashes_, [entry_id, &key](const JourneyFlash& flash) {
+            return flash.entry_id == entry_id && flash.step_key == key;
+          });
       const auto key_rank = static_cast<std::uint32_t>(tracked_journeys_.size() - 1);
-      tracker_entries_.push_back(
-          ro::ui::TrackerEntry{.key = kJourneyTrackerKeyBase + key_rank,
-                               .name = tracker_texts_.emplace_back(chain.steps[*rank].title),
-                               .completed = row.look == ro::ui::QuestStepLook::kDone,
-                               .lines = lines,
-                               .can_guide = tracked.place.has_value(),
-                               .in_atlas = tracked.atlas_entry != 0});
+      tracker_entries_.push_back(ro::ui::TrackerEntry{
+          .key = kJourneyTrackerKeyBase + key_rank,
+          .name = tracker_texts_.emplace_back(chain.steps[*rank].title),
+          .completed = row.look == ro::ui::QuestStepLook::kDone,
+          .flash = flashing != journey_flashes_.end() ? QuestFlashShare(flashing->until_ms, now_ms)
+                                                      : 0.0F,
+          .lines = lines,
+          .can_guide = tracked.place.has_value(),
+          .in_atlas = tracked.atlas_entry != 0});
     }
   }
 }
@@ -188,21 +205,137 @@ bool QuestStage::FollowJourneyTracker(QuestWindows& windows,
 }
 
 void QuestStage::TrackJourney(std::uint32_t entry_id, std::string_view step_key, bool tracked) {
-  std::vector<std::string>& keys = Kept().chain_tracked[entry_id];
-  std::erase(keys, step_key);
-  if (tracked) {
-    keys.emplace_back(step_key);
-  }
+  RememberedQuests& kept = Kept();
+  std::vector<std::string>& followed = kept.chain_tracked[entry_id];
+  std::vector<std::string>& dropped = kept.chain_untracked[entry_id];
+  std::erase(followed, step_key);
+  std::erase(dropped, step_key);
+  (tracked ? followed : dropped).emplace_back(step_key);
   remember_asked_ = true;
 }
 
 bool QuestStage::JourneyTracked(std::uint32_t entry_id, std::string_view step_key) const {
   const RememberedQuests* kept = memory_.Of(character_);
-  if (kept == nullptr) {
-    return false;
+  return kept != nullptr && HoldsStep(kept->chain_tracked, entry_id, step_key);
+}
+
+bool QuestStage::JourneyUntracked(std::uint32_t entry_id, std::string_view step_key) const {
+  const RememberedQuests* kept = memory_.Of(character_);
+  return kept != nullptr && HoldsStep(kept->chain_untracked, entry_id, step_key);
+}
+
+// ── CE QUE L'AVANCÉE CHANGE AU SUIVI ───────────────────────────────────────
+
+void QuestStage::FlashJourney(std::uint32_t entry_id, std::string_view step_key,
+                              std::uint32_t now_ms) {
+  std::erase_if(journey_flashes_, [entry_id, step_key](const JourneyFlash& flash) {
+    return flash.entry_id == entry_id && flash.step_key == step_key;
+  });
+  journey_flashes_.push_back(JourneyFlash{
+      .entry_id = entry_id, .step_key = std::string(step_key), .until_ms = now_ms + kQuestFlashMs});
+}
+
+void QuestStage::FollowJourneyUnasked(std::uint32_t entry_id, std::string_view step_key,
+                                      std::uint32_t now_ms) {
+  // LE RÉGLAGE DES QUÊTES REÇUES vaut ici, et ce que le joueur a cessé de suivre
+  // ne se reprend pas.
+  if (!track_new_quests_ || JourneyTracked(entry_id, step_key) ||
+      JourneyUntracked(entry_id, step_key)) {
+    return;
   }
-  const auto found = kept->chain_tracked.find(entry_id);
-  return found != kept->chain_tracked.end() && std::ranges::contains(found->second, step_key);
+  Kept().chain_tracked[entry_id].emplace_back(step_key);
+  FlashJourney(entry_id, step_key, now_ms);
+  remember_asked_ = true;
+}
+
+void QuestStage::PassTrackedJourneysOn(const RecommendedQuest& poster,
+                                       std::span<const QuestStepMark> marks,
+                                       const QuestJourneyNews& news, ro::sim::World& world,
+                                       std::uint32_t now_ms) {
+  RememberedQuests& kept = Kept();
+  const auto tracked = kept.chain_tracked.find(poster.entry_id);
+  if (tracked == kept.chain_tracked.end()) {
+    return;
+  }
+  const QuestChain& chain = *poster.chain;
+  std::vector<std::string>& keys = tracked->second;
+  for (std::size_t at = 0; at < keys.size();) {
+    const std::optional<std::size_t> rank = chain.RankOf(keys[at]);
+    if (!rank.has_value() || marks[*rank].state != QuestStepState::kDone) {
+      ++at;
+      continue;
+    }
+    std::optional<std::size_t> next = NextStepAfter(chain, marks, *rank);
+    if (next.has_value() && (std::ranges::contains(keys, chain.steps[*next].key) ||
+                             JourneyUntracked(poster.entry_id, chain.steps[*next].key))) {
+      next.reset();
+    }
+    // ACHEVÉE SOUS LES YEUX DU JOUEUR, la conversation dit pourquoi le panneau
+    // change ; achevée avant cette partie, il change sans rien dire.
+    if (std::ranges::contains(news.finished, *rank)) {
+      const std::string& title = chain.steps[*rank].title;
+      world.RecordChat(
+          ro::sim::ChatKind::kServer, ro::sim::ChatType::kQuestInfo, 0,
+          next.has_value()
+              ? BracesFilled(ro::core::Tr("Étape « {} » achevée : le suivi passe à « {} »."),
+                             {title, chain.steps[*next].title})
+              : BracesFilled(ro::core::Tr("Étape « {} » achevée."), {title}),
+          now_ms, kQuestChatColor);
+    }
+    if (next.has_value()) {
+      // À SA PLACE dans le panneau.
+      keys[at] = chain.steps[*next].key;
+      FlashJourney(poster.entry_id, keys[at], now_ms);
+      ++at;
+    } else {
+      keys.erase(keys.begin() + static_cast<std::ptrdiff_t>(at));
+    }
+    remember_asked_ = true;
+  }
+}
+
+void QuestStage::WatchJourneys(ro::sim::World& world, std::uint32_t now_ms) {
+  std::erase_if(journey_flashes_, [now_ms](const JourneyFlash& flash) {
+    return static_cast<std::int32_t>(flash.until_ms - now_ms) <= 0;
+  });
+  if (recommended_ == nullptr || character_.empty() || !log_.standing().has_value()) {
+    return;
+  }
+  const JourneyStamp stamp{.log_revision = log_.revision(),
+                           .marks_revision = chain_marks_revision_,
+                           .base_level = base_level_};
+  if (journey_stamp_ == stamp) {
+    return;
+  }
+  // LE PREMIER RELEVÉ D'UNE PARTIE n'a pas d'avant : il ne fait pas de nouvelle.
+  const bool first = !journey_stamp_.has_value();
+  journey_stamp_ = stamp;
+  const QuestChainFacts facts = ChainFacts(chain_active_, chain_finished_, chain_marks_);
+  for (const RecommendedQuest& poster : recommended_->entries()) {
+    if (!poster.chain.has_value()) {
+      continue;
+    }
+    const QuestChain& chain = *poster.chain;
+    std::vector<QuestStepMark> marks = MarkQuestChain(chain, facts);
+    std::vector<QuestStepMark>& before = journey_marks_[poster.entry_id];
+    const QuestJourneyNews news =
+        first ? QuestJourneyNews{} : CompareQuestChainMarks(chain, before, marks);
+    for (const std::size_t rank : news.unseen) {
+      FollowJourneyUnasked(poster.entry_id, chain.steps[rank].key, now_ms);
+    }
+    for (const std::size_t rank : news.advanced) {
+      const std::string& key = chain.steps[rank].key;
+      if (JourneyTracked(poster.entry_id, key)) {
+        FlashJourney(poster.entry_id, key, now_ms);
+      } else if (!marks[rank].in_journal) {
+        // ELLE AVANCE SANS QUE LE JOURNAL LA MONTRE : commencée avant cette
+        // partie, c'est maintenant que le joueur y est.
+        FollowJourneyUnasked(poster.entry_id, key, now_ms);
+      }
+    }
+    PassTrackedJourneysOn(poster, marks, news, world, now_ms);
+    before = std::move(marks);
+  }
 }
 
 }  // namespace moonclient

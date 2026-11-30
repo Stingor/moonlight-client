@@ -9,10 +9,12 @@
 // `data\yaml_files\quests.yml` ; suspendre ou reprendre passe par un verbe de
 // `net`, et l'état ne change qu'à la réponse du serveur.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <deque>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -37,8 +39,10 @@
 #include "quest/quest_catalog.h"
 #include "quest/quest_chain_view.h"
 #include "quest/quest_delta.h"
+#include "quest/quest_journey_follow.h"
 #include "quest/quest_link.h"
 #include "quest/quest_memory.h"
+#include "quest/quest_standing_ask.h"
 #include "quest/recommended_catalog.h"
 #include "quest/tracker_memory.h"
 
@@ -46,6 +50,16 @@ namespace moonclient {
 
 // L'ÉCLAT D'UNE QUÊTE QUI AVANCE dans le panneau de suivi, en millisecondes.
 inline constexpr std::uint32_t kQuestFlashMs = 1500;
+
+// Où en est un éclat qui s'éteint à `until_ms`, de 1 à 0.
+[[nodiscard]] inline float QuestFlashShare(std::uint32_t until_ms, std::uint32_t now_ms) {
+  const auto left_ms = static_cast<std::int32_t>(until_ms - now_ms);
+  return std::clamp(static_cast<float>(left_ms) / static_cast<float>(kQuestFlashMs), 0.0F, 1.0F);
+}
+
+// La couleur des nouvelles des quêtes dans la conversation : le jaune du
+// client, dans le canal d'information des quêtes.
+inline constexpr std::uint32_t kQuestChatColor = 0xFFFF00;
 
 // LES PIÈCES DES QUÊTES, telles que `UiStage::Windows` les porte.
 struct QuestWindows {
@@ -273,9 +287,11 @@ class QuestStage {
                                            std::vector<std::string>& marks) const;
   // OÙ CE JOUEUR EN EST de ce qu'un lien désigne, en une ligne déjà traduite.
   [[nodiscard]] std::string ReaderStanding(const QuestLinkTarget& target) const;
-  // L'AVANCÉE DES PARCOURS se redemande au serveur quand un parcours ou l'atlas
-  // se montre, puis chaque fois que le journal bouge tant qu'il reste montré.
-  void AskStanding(const QuestWindows& windows, ro::net::Connection& link, std::uint32_t now_ms);
+  // L'AVANCÉE DES PARCOURS (`quest_standing.cpp`) se redemande au serveur tant
+  // qu'un parcours, l'atlas ou une étape suivie se montre, quand
+  // `QuestStandingAsk` le dit.
+  void AskStanding(const QuestWindows& windows, ro::net::Connection& link,
+                   const ro::sim::World& world, std::uint32_t now_ms);
   [[nodiscard]] bool ChainShown(const QuestWindows& windows) const;
   void ComposeTracker(const ro::sim::World& world, const ro::ui::TrackerLook& look,
                       std::int64_t now_unix_s, std::uint32_t now_ms);
@@ -284,11 +300,24 @@ class QuestStage {
   // plus `most` entrées —, et ses gestes sur elles. Le geste du panneau rend
   // vrai quand il visait une étape suivie.
   void ComposeJourneys(const ro::ui::QuestWindowState& state);
-  void ComposeTrackedJourneys(std::size_t most);
+  void ComposeTrackedJourneys(std::size_t most, std::uint32_t now_ms);
   [[nodiscard]] bool FollowJourneyTracker(QuestWindows& windows,
                                           const ro::ui::TrackerPanelAction& asked);
+  // LE GESTE DU JOUEUR : suivre, ou cesser de suivre — ce que le suivi d'office
+  // respecte ensuite.
   void TrackJourney(std::uint32_t entry_id, std::string_view step_key, bool tracked);
   [[nodiscard]] bool JourneyTracked(std::uint32_t entry_id, std::string_view step_key) const;
+  [[nodiscard]] bool JourneyUntracked(std::uint32_t entry_id, std::string_view step_key) const;
+  // CE QUE L'AVANCÉE CHANGE AU SUIVI, chaque fois qu'elle bouge : une étape en
+  // cours que le journal ne montre pas se suit d'office, une étape suivie qui
+  // avance s'éclaire, et une étape suivie achevée passe la main à sa suite.
+  void WatchJourneys(ro::sim::World& world, std::uint32_t now_ms);
+  void FollowJourneyUnasked(std::uint32_t entry_id, std::string_view step_key,
+                            std::uint32_t now_ms);
+  void PassTrackedJourneysOn(const RecommendedQuest& poster, std::span<const QuestStepMark> marks,
+                             const QuestJourneyNews& news, ro::sim::World& world,
+                             std::uint32_t now_ms);
+  void FlashJourney(std::uint32_t entry_id, std::string_view step_key, std::uint32_t now_ms);
 
   const QuestCatalog* catalog_ = nullptr;
   std::string catalog_problem_;
@@ -348,15 +377,30 @@ class QuestStage {
   // ── L'AVANCÉE DES PARCOURS ───────────────────────────────────────────────
   // Les variables d'épisode que les parcours lisent, demandées au serveur.
   std::vector<std::string> standing_variables_;
-  // La révision du journal à la dernière demande, et celle que la dernière
-  // réponse a laissée : une réponse monte la révision, elle ne doit pas
-  // relancer la demande.
-  std::optional<std::uint64_t> standing_asked_revision_;
-  std::uint64_t standing_heard_revision_ = 0;
-  std::uint32_t standing_asked_ms_ = 0;
-  bool chain_was_shown_ = false;
-  // Une demande est due, que la cadence a retenue.
-  bool standing_wanted_ = false;
+  // Quand la redemander.
+  QuestStandingAsk standing_ask_;
+  // ── LE SUIVI DES ÉTAPES RECOMMANDÉES ─────────────────────────────────────
+  // LE DERNIER RELEVÉ DE CHAQUE PARCOURS, par affiche, et ce dont il dépend :
+  // il se refait quand cela bouge. ⚠ RIEN TANT QUE LE SERVEUR N'A PAS DIT
+  // L'AVANCÉE de cette partie : jugé sur le journal seul, tout paraîtrait
+  // commencer d'un coup à sa première réponse.
+  struct JourneyStamp {
+    std::uint64_t log_revision = 0;
+    std::uint64_t marks_revision = 0;
+    int base_level = 0;
+    [[nodiscard]] bool operator==(const JourneyStamp&) const = default;
+  };
+  std::map<std::uint32_t, std::vector<QuestStepMark>> journey_marks_;
+  std::optional<JourneyStamp> journey_stamp_;
+  // Monte à chaque étape que le joueur marque ou démarque.
+  std::uint64_t chain_marks_revision_ = 0;
+  // L'ÉCLAT D'UNE ÉTAPE SUIVIE qui avance ou qui prend la suite.
+  struct JourneyFlash {
+    std::uint32_t entry_id = 0;
+    std::string step_key;
+    std::uint32_t until_ms = 0;
+  };
+  std::vector<JourneyFlash> journey_flashes_;
   // Le niveau de base du personnage, relu à chaque image ; inconnu : zéro.
   int base_level_ = 0;
 
