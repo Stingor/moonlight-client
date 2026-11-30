@@ -73026,6 +73026,19 @@ Body:
     Ai: 04
     Class: Boss
     Modes: {CastSensorIdle: true, Mvp: true}
+    MvpDrops:
+      - {Item: Yggdrasilberry, Rate: 5000}
+      - {Item: Magic_Card_Album, Rate: 2000}
+      - {Item: Old_Card_Album, Rate: 3000}
+    Drops:
+      - {Item: Yggdrasilberry, Rate: 8000}
+      - {Item: Old_Violet_Box, Rate: 10000}
+      - {Item: Old_Card_Album, Rate: 3000}
+      - {Item: Magic_Card_Album, Rate: 500}
+      - {Item: Temporal_Crystal, Rate: 4000}
+      - {Item: GH_Cursed_Crystal, Rate: 5000}
+      - {Item: GH_Cursed_Crystal, Rate: 1500}
+      - {Item: Schmidt_Card, Rate: 1, StealProtected: true}
   - Id: 20387
     AegisName: MD_GH_KING_SCHMIDT_H
     Name: Cursed King
@@ -73053,6 +73066,19 @@ Body:
     Ai: 04
     Class: Boss
     Modes: {CastSensorIdle: true, Mvp: true}
+    MvpDrops:
+      - {Item: Yggdrasilberry, Rate: 5000}
+      - {Item: Magic_Card_Album, Rate: 2000}
+      - {Item: Old_Card_Album, Rate: 3000}
+    Drops:
+      - {Item: Yggdrasilberry, Rate: 8000}
+      - {Item: Old_Violet_Box, Rate: 10000}
+      - {Item: Old_Card_Album, Rate: 6000}
+      - {Item: Magic_Card_Album, Rate: 1000}
+      - {Item: Temporal_Crystal, Rate: 4000}
+      - {Item: GH_Cursed_Gemstone, Rate: 5000}
+      - {Item: GH_Cursed_Gemstone, Rate: 1500}
+      - {Item: Schmidt_Card, Rate: 1, StealProtected: true}
   - Id: 20388
     AegisName: MD_GH_KHALITZBURG
     Name: Mad Knight
@@ -87982,6 +88008,12 @@ Body:
     AttackDelay: 872
     AttackMotion: 1344
     DamageMotion: 432
+  - Id: 21810
+    AegisName: 20TH_GATE_GREEN_S
+    Name: NPC
+  - Id: 21812
+    AegisName: 20TH_GATE_PURPLE_S
+    Name: NPC
   - Id: 21853
     AegisName: EP19_MD_BOX1
     Name: Suspicious Storage Stone
@@ -89252,6 +89284,250 @@ Body:
   - Id: 22007
     AegisName: EP20_NPC_LASGAND
     Name: EP20_NPC_LASGAND
+  - Id: 22174
+    AegisName: MD_PRI_RIGEL
+    Name: Rigel
+    Level: 275
+    Hp: 10985810
+    Attack: 24998
+    Attack2: 37102
+    Defense: 77
+    MagicDefense: 44
+    Str: 515
+    Agi: 330
+    Vit: 413
+    Int: 408
+    Dex: 584
+    Luk: 580
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    ElementLevel: 2
+    WalkSpeed: 120
+    AttackDelay: 678
+    AttackMotion: 374
+    ClientAttackMotion: 374
+    DamageMotion: 376
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 22175
+    AegisName: MD_PRI_RIGEL_AC
+    Name: Rigel
+    Level: 275
+    Hp: 10985810
+    Attack: 24998
+    Attack2: 37102
+    Defense: 77
+    MagicDefense: 44
+    Str: 515
+    Agi: 330
+    Vit: 413
+    Int: 408
+    Dex: 584
+    Luk: 580
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    ElementLevel: 2
+    WalkSpeed: 120
+    AttackDelay: 678
+    AttackMotion: 374
+    ClientAttackMotion: 374
+    DamageMotion: 376
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 22176
+    AegisName: MD_PRI_RIGEL_ACS
+    Name: Rigel's Illusion
+    Level: 275
+    Hp: 152908
+    Attack: 24998
+    Attack2: 37102
+    Defense: 77
+    MagicDefense: 44
+    Str: 515
+    Agi: 330
+    Vit: 413
+    Int: 408
+    Dex: 584
+    Luk: 580
+    AttackRange: 10
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    ElementLevel: 2
+    WalkSpeed: 1000
+    AttackDelay: 678
+    AttackMotion: 374
+    ClientAttackMotion: 374
+    DamageMotion: 376
+    Ai: 21
+    Class: Boss
+    Modes: {CanMove: false}
+  - Id: 22177
+    AegisName: MD_PRI_DRAGON_1
+    Name: Floral Pegasus
+    Level: 275
+    Hp: 10102584
+    Attack: 45409
+    Attack2: 67733
+    Defense: 77
+    MagicDefense: 44
+    Str: 486
+    Agi: 390
+    Vit: 386
+    Int: 311
+    Dex: 552
+    Luk: 520
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 8
+    Size: Large
+    Race: Angel
+    Element: Poison
+    WalkSpeed: 130
+    AttackDelay: 930
+    AttackMotion: 874
+    ClientAttackMotion: 568
+    DamageMotion: 376
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Spring, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Spring, Rate: 2000}
+      - {Item: Energy_Of_Spring, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Spring_Material_1, Rate: 500}
+      - {Item: Spring_Material_2, Rate: 500}
+      - {Item: Spring_Material_3, Rate: 500}
+  - Id: 22178
+    AegisName: MD_PRI_DRAGON_2
+    Name: Coral Marine
+    Level: 275
+    Hp: 10102584
+    Attack: 43805
+    Attack2: 65408
+    Defense: 77
+    MagicDefense: 44
+    Str: 324
+    Agi: 303
+    Vit: 330
+    Int: 445
+    Dex: 521
+    Luk: 520
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 8
+    Size: Large
+    Race: Fish
+    Element: Earth
+    WalkSpeed: 130
+    AttackDelay: 930
+    AttackMotion: 874
+    ClientAttackMotion: 568
+    DamageMotion: 376
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Summer, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Summer, Rate: 2000}
+      - {Item: Energy_Of_Summer, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Summer_Material_1, Rate: 500}
+      - {Item: Summer_Material_2, Rate: 500}
+      - {Item: Summer_Material_3, Rate: 500}
+  - Id: 22179
+    AegisName: MD_PRI_DRAGON_3
+    Name: Maple Tree
+    Level: 275
+    Hp: 10102584
+    Attack: 35450
+    Attack2: 52830
+    Defense: 77
+    MagicDefense: 44
+    Str: 415
+    Agi: 213
+    Vit: 241
+    Int: 485
+    Dex: 532
+    Luk: 525
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 8
+    Size: Large
+    Race: Plant
+    Element: Wind
+    WalkSpeed: 130
+    AttackDelay: 680
+    AttackMotion: 874
+    ClientAttackMotion: 568
+    DamageMotion: 376
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Autumn, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Autumn, Rate: 2000}
+      - {Item: Energy_Of_Autumn, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Autumn_Material_1, Rate: 500}
+      - {Item: Autumn_Material_2, Rate: 500}
+      - {Item: Autumn_Material_3, Rate: 500}
+  - Id: 22180
+    AegisName: MD_PRI_DRAGON_4
+    Name: Monarch Penguin
+    Level: 275
+    Hp: 10102584
+    Attack: 45786
+    Attack2: 68299
+    Defense: 77
+    MagicDefense: 44
+    Str: 486
+    Agi: 390
+    Vit: 386
+    Int: 311
+    Dex: 552
+    Luk: 515
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 8
+    Size: Large
+    Race: Dragon
+    Element: Water
+    WalkSpeed: 130
+    AttackDelay: 870
+    AttackMotion: 874
+    ClientAttackMotion: 568
+    DamageMotion: 376
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Winter, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Winter, Rate: 2000}
+      - {Item: Energy_Of_Winter, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Winter_Material_1, Rate: 500}
+      - {Item: Winter_Material_2, Rate: 500}
+      - {Item: Winter_Material_3, Rate: 500}
   - Id: 22185
     AegisName: DARK_LORD2
     Name: Dark Lord
