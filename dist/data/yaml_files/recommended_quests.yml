@@ -280,7 +280,11 @@ recommended:
           # Le Gardien ouvre le nid à ins_nyd 131 ou 132, puis au-delà de 199 ;
           # aucune valeur n'est posée entre 133 et 199. Toucher la porte pose 1
           # sans condition : l'étape ne commence qu'à 2, chez Hibba Agip, une
-          # fois le rapport rendu.
+          # fois le rapport rendu. Achevée veut dire « la porte s'ouvre » : 200 à
+          # 203 ne sont donc pas des détours. Au retour du nid (203), le récit se
+          # clôt chez Etorr (132) ou chez le commandant Lebiordirr, qui ramène à
+          # 121 : la porte s'y referme, et l'étape redevient en cours jusqu'à la
+          # récompense de l'aide Arioss (131).
           variable: ins_nyd
           started_at: 2
           done_at: 131
