@@ -132,6 +132,30 @@ TEST_CASE("Serveurs : le serveur test retenu qui ne répond plus ramène à la p
   CHECK_FALSE(offer.current().test);
 }
 
+TEST_CASE("Serveurs : --serveur impose la production ou le serveur test, sans la mémoire",
+          "[app][servers]") {
+  using moonclient::ServerTarget;
+  const std::vector<ServerEntry> listed = {{.name = "Local", .address = "127.0.0.1", .port = 6900},
+                                           kProductionOnly.front()};
+  // La production, même quand le fichier liste un serveur local en premier et
+  // que le serveur test est retenu.
+  const auto live =
+      OfferServers(listed, kLocalTest, true, "127.0.0.1:6900", kSite, ServerTarget::kLive);
+  CHECK(live.chosen == 1);
+  CHECK_FALSE(live.current().test);
+  // 🔴 LE SERVEUR TEST IMPOSÉ S'OFFRE MÊME MUET : la sonde ne l'a pas vu.
+  const auto test =
+      OfferServers(kProductionOnly, kLocalTest, false, "", kSite, ServerTarget::kTest);
+  REQUIRE(test.entries.size() == 2);
+  CHECK(test.chosen == 1);
+  CHECK(test.current().probed);
+  // Listé dans le fichier, il n'est pas ajouté une seconde fois.
+  const auto listed_test = OfferServers(listed, kLocalTest, false, "moonlight-destiny.fr:16900",
+                                        kSite, ServerTarget::kTest);
+  CHECK(listed_test.entries.size() == 2);
+  CHECK(listed_test.chosen == 0);
+}
+
 TEST_CASE("Serveurs : la clé retenue est hôte:port, et se relit", "[app][servers]") {
   const ServerChoice probed = ComposeServerChoices(kProductionOnly, kLocalTest, true, kSite).back();
   CHECK(moonclient::ServerMemoryKey(probed.address) == "127.0.0.1:6900");

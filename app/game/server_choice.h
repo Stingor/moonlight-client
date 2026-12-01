@@ -72,6 +72,20 @@ struct ServerChoice {
                                           std::string_view remembered,
                                           const ServerAddress& test_server, bool test_detected);
 
+// LE SERVEUR QU'IMPOSE LE LANCEMENT, par `--serveur` : voir `game/command_line.h`.
+//
+// ⚠ UNE PRÉSÉLECTION, PAS UN VERROU : le sélecteur reste offert, et le choix
+// imposé ne se retient pas — seul celui du joueur s'écrit dans ses réglages.
+enum class ServerTarget {
+  // Le serveur retenu, sinon le premier : `PreferredServer`.
+  kRemembered,
+  // Le premier serveur qui n'est pas TEST : la production.
+  kLive,
+  // Le serveur test, PROPOSÉ MÊME SI LA SONDE NE L'A PAS VU : on le lance
+  // peut-être en même temps que le client.
+  kTest,
+};
+
 // CE QUE L'ÉCRAN DE CONNEXION PROPOSE : la liste, et le rang choisi.
 //
 // ⚠ JAMAIS VIDE : `moonclient.yml` déclare au moins un serveur, et le
@@ -84,11 +98,12 @@ struct ServerOffer {
 };
 
 // LA LISTE ET SA PRÉSÉLECTION, d'un seul geste : `ComposeServerChoices` puis
-// `PreferredServer`.
+// `PreferredServer`, à moins que `target` n'impose le serveur.
 [[nodiscard]] ServerOffer OfferServers(std::span<const ServerEntry> listed,
                                        const ServerAddress& test_server, bool test_detected,
                                        std::string_view remembered,
-                                       std::string_view default_web_origin);
+                                       std::string_view default_web_origin,
+                                       ServerTarget target = ServerTarget::kRemembered);
 
 // Faut-il un sélecteur ? Pas pour un serveur seul : l'écran reste nu.
 [[nodiscard]] inline bool OffersServerChoice(std::span<const ServerChoice> choices) {

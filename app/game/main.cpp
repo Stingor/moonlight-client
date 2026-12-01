@@ -209,9 +209,10 @@ moonclient::ServerOffer ChooseServer(moonclient::ClientShell& shell,
       probe.Detected(std::chrono::milliseconds(moonclient::lobby::kTestServerProbeMs));
   ro::core::LogInfo("serveur test {}:{} : {}", launch.test_server.host, launch.test_server.port,
                     detected ? "détecté" : "absent");
-  moonclient::ServerOffer offer = moonclient::OfferServers(
-      launch.servers, launch.test_server, detected,
-      shell.settings().options().login_memory().server, moonclient::web::kWebLoginOrigin);
+  moonclient::ServerOffer offer =
+      moonclient::OfferServers(launch.servers, launch.test_server, detected,
+                               shell.settings().options().login_memory().server,
+                               moonclient::web::kWebLoginOrigin, launch.server_target);
   const moonclient::ServerChoice& server = offer.current();
   ro::core::LogInfo("serveur : {} — {}:{}{} (sur {} proposé(s))",
                     server.probed ? "serveur test" : server.name, server.address.host,

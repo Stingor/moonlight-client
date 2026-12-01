@@ -13,8 +13,12 @@ constexpr std::string_view kFolderMarker = "--dossier";
 constexpr std::string_view kArchivesMarker = "--archives";
 constexpr std::string_view kCaptureMarker = "--capture";
 
-// L'option sans valeur que lit aussi la construction livrée.
+// Les options que lit aussi la construction livrée : l'une sans valeur, l'autre
+// suivie de `live` ou `test`.
 constexpr std::string_view kNoPatchMarker = "--no-patch";
+constexpr std::string_view kServerMarker = "--serveur";
+constexpr std::string_view kLiveServerValue = "live";
+constexpr std::string_view kTestServerValue = "test";
 
 constexpr int kUsageExitCode = 2;
 
@@ -25,6 +29,11 @@ constexpr int kUsageExitCode = 2;
     // n'obtiendrait sinon que le mode d'emploi, sur une sortie que personne ne
     // lit.
     if (args[index].empty() || args[index] == kNoPatchMarker) {
+      continue;
+    }
+    // Déjà lue par `ParseShippedOptions`, valeur comprise.
+    if (args[index] == kServerMarker) {
+      ++index;
       continue;
     }
     if (index + 1 >= args.size() || args[index + 1].empty()) {
@@ -46,6 +55,30 @@ constexpr int kUsageExitCode = 2;
   return true;
 }
 
+// Lit les options de toutes les constructions, ou rend faux sur un `--serveur`
+// sans valeur reconnue.
+bool ParseShippedOptions(std::span<const std::string_view> args, Launch& launch) {
+  for (std::size_t index = 0; index < args.size(); ++index) {
+    if (args[index] == kNoPatchMarker) {
+      launch.skip_patch = true;
+      continue;
+    }
+    if (args[index] != kServerMarker) {
+      continue;
+    }
+    const std::string_view value = index + 1 < args.size() ? args[index + 1] : std::string_view();
+    if (value == kLiveServerValue) {
+      launch.server_target = ServerTarget::kLive;
+    } else if (value == kTestServerValue) {
+      launch.server_target = ServerTarget::kTest;
+    } else {
+      return false;
+    }
+    ++index;
+  }
+  return true;
+}
+
 }  // namespace
 
 int Usage() {
@@ -58,9 +91,11 @@ int Usage() {
       "  Le dossier du jeu est celui de l'exécutable, et le serveur celui\n"
       "  que moonclient.yml, à côté de lui, déclare en PREMIER.\n"
       "\n"
-      "Option d'essai :\n"
+      "Options d'essai :\n"
       "  --no-patch           démarre sans mise à jour : ni miroir interrogé,\n"
       "                       ni fichier du jeu réécrit\n"
+      "  --serveur live|test  l'écran de connexion présélectionne la\n"
+      "                       production, ou le serveur test même muet\n"
       "\n"
       "Options d'essai, construction Debug seulement :\n"
       "  --dossier <chemin>   le dossier du jeu : moonclient.yml, réglages,\n"
@@ -75,13 +110,13 @@ int Usage() {
 
 std::optional<Launch> ParseLaunch([[maybe_unused]] std::span<const std::string_view> args) {
   Launch launch;
-  // ⚠ `--no-patch` SE LIT DANS TOUTES LES CONSTRUCTIONS : on essaie le binaire
-  // livré dans l'installation même, sans que la mise à jour n'y remette les
-  // fichiers du miroir. L'option ne fait que retrancher une étape.
-  for (const std::string_view arg : args) {
-    if (arg == kNoPatchMarker) {
-      launch.skip_patch = true;
-    }
+  // ⚠ `--no-patch` ET `--serveur` SE LISENT DANS TOUTES LES CONSTRUCTIONS : on
+  // essaie le binaire livré dans l'installation même, sans que la mise à jour
+  // n'y remette les fichiers du miroir, sur le serveur voulu. Ni l'une ni
+  // l'autre n'ouvre rien que l'écran de connexion n'offre déjà : la première
+  // retranche une étape, la seconde présélectionne.
+  if (!ParseShippedOptions(args, launch)) {
+    return std::nullopt;
   }
   // 🔴 LA CONSTRUCTION LIVRÉE NE LIT AUCUNE AUTRE OPTION. Le joueur lance par
   // un double-clic ; ce qu'un raccourci ajouterait ne doit rien changer à ce

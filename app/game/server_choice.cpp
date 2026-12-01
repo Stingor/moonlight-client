@@ -72,10 +72,27 @@ std::size_t PreferredServer(std::span<const ServerChoice> choices, std::string_v
 
 ServerOffer OfferServers(std::span<const ServerEntry> listed, const ServerAddress& test_server,
                          bool test_detected, std::string_view remembered,
-                         std::string_view default_web_origin) {
-  ServerOffer offer{
-      .entries = ComposeServerChoices(listed, test_server, test_detected, default_web_origin)};
-  offer.chosen = PreferredServer(offer.entries, remembered, test_server, test_detected);
+                         std::string_view default_web_origin, ServerTarget target) {
+  const bool offer_test = test_detected || target == ServerTarget::kTest;
+  ServerOffer offer{.entries =
+                        ComposeServerChoices(listed, test_server, offer_test, default_web_origin)};
+  const auto rank_of = [&offer](const auto& wanted) {
+    const auto found = std::ranges::find_if(offer.entries, wanted);
+    return found == offer.entries.end() ? std::size_t{0}
+                                        : static_cast<std::size_t>(found - offer.entries.begin());
+  };
+  switch (target) {
+    case ServerTarget::kRemembered:
+      offer.chosen = PreferredServer(offer.entries, remembered, test_server, test_detected);
+      break;
+    case ServerTarget::kLive:
+      offer.chosen = rank_of([](const ServerChoice& one) { return !one.test; });
+      break;
+    case ServerTarget::kTest:
+      offer.chosen = rank_of(
+          [&test_server](const ServerChoice& one) { return SameServer(one.address, test_server); });
+      break;
+  }
   return offer;
 }
 
