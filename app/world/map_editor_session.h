@@ -61,6 +61,12 @@ enum class NudgeDirection : std::uint8_t { kLeft, kRight, kUp, kDown };
 // bornes que le document relit.
 [[nodiscard]] ro::ui::MapEditorEffect ShownEffect(const ro::mapedit::AddedEffect& effect);
 [[nodiscard]] ro::mapedit::AddedEffect DocumentEffect(const ro::ui::MapEditorEffect& shown);
+// LE DESSIN D'UNE FLAMME, du document au panneau et retour : rien veut dire
+// « non réglé », et le retour ramène chaque facteur dans ses bornes.
+void ShowFlame(const std::optional<ro::mapedit::FlameLook>& look, bool& tuned,
+               ro::ui::MapEditorFlame& shown);
+[[nodiscard]] std::optional<ro::mapedit::FlameLook> DocumentFlame(
+    bool tuned, const ro::ui::MapEditorFlame& shown);
 // UN EFFET NEUF de numéro `number` à `position`, dans le repère du RSW, à la
 // cadence et aux paramètres d'un semeur ordinaire.
 [[nodiscard]] ro::mapedit::AddedEffect NewEffect(std::int32_t number,

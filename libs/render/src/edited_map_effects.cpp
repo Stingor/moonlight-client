@@ -1,6 +1,7 @@
 #include "ro/render/edited_map_effects.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <string_view>
 #include <utility>
@@ -15,13 +16,24 @@ namespace {
 // Le nom d'un objet que le document ajoute : il ne vient d'aucun RSW.
 constexpr std::string_view kAddedEffectName = "map_edit";
 
+// Le dessin d'une flamme levée à `position`, quand il est réglé et demandé.
+void NoteFlame(const std::optional<mapedit::FlameLook>& look, const std::array<float, 3>& position,
+               std::vector<PlacedFlameLook>* flame_looks) {
+  if (flame_looks != nullptr && look.has_value()) {
+    flame_looks->push_back(
+        PlacedFlameLook{.position = {position[0], position[1], position[2]}, .look = *look});
+  }
+}
+
 // Ajoute à `objects` les effets `added` qui se lèvent à cette nuit.
 void RaiseAdded(std::span<const mapedit::AddedEffect> added, float night, std::optional<float> hour,
-                std::vector<formats::RswEffect>& objects) {
+                std::vector<formats::RswEffect>& objects,
+                std::vector<PlacedFlameLook>* flame_looks) {
   for (const mapedit::AddedEffect& effect : added) {
     if (effect.night_only && !LitAtNight(effect.hours, night, hour)) {
       continue;
     }
+    NoteFlame(effect.flame, effect.position, flame_looks);
     objects.push_back(formats::RswEffect{.name = std::string(kAddedEffectName),
                                          .position = effect.position,
                                          .number = effect.number,
@@ -58,7 +70,8 @@ float NightGlow(const std::optional<mapedit::LitHours>& hours, float night,
 
 std::vector<formats::RswEffect> ActiveMapEffects(std::span<const formats::RswEffect> map_objects,
                                                  const mapedit::MapEdit& document, float night,
-                                                 std::optional<float> hour) {
+                                                 std::optional<float> hour,
+                                                 std::vector<PlacedFlameLook>* flame_looks) {
   std::vector<formats::RswEffect> objects;
   objects.reserve(map_objects.size() + document.effects().size());
   for (std::size_t rank = 0; rank < map_objects.size(); ++rank) {
@@ -69,22 +82,24 @@ std::vector<formats::RswEffect> ActiveMapEffects(std::span<const formats::RswEff
         continue;
       }
       object.position = edit->position.value_or(object.position);
+      NoteFlame(edit->flame, object.position, flame_looks);
     }
     objects.push_back(std::move(object));
   }
-  RaiseAdded(document.effects(), night, hour, objects);
+  RaiseAdded(document.effects(), night, hour, objects, flame_looks);
   return objects;
 }
 
 std::vector<formats::RswEffect> SceneMapEffects(const MapScene& scene,
                                                 const mapedit::MapEdit& document,
                                                 const mapedit::MapEdit& model_book, float night,
-                                                std::optional<float> hour) {
+                                                std::optional<float> hour,
+                                                std::vector<PlacedFlameLook>* flame_looks) {
   std::vector<formats::RswEffect> objects =
-      ActiveMapEffects(scene.rsw.effects(), document, night, hour);
+      ActiveMapEffects(scene.rsw.effects(), document, night, hour, flame_looks);
   RaiseAdded(mapedit::ModelEffectsOn(model_book, scene.rsw.models(), scene.model_keys,
                                      scene.hidden_models, scene.unlit_models),
-             night, hour, objects);
+             night, hour, objects, flame_looks);
   return objects;
 }
 

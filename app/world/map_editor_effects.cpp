@@ -56,7 +56,40 @@ ro::ui::MapEditorEffect ShownEffect(const ro::mapedit::AddedEffect& effect) {
     shown.glow_flicker = effect.glow->flicker;
     shown.glow_shadow = effect.glow->shadow;
   }
+  ShowFlame(effect.flame, shown.flame_tuned, shown.flame);
   return shown;
+}
+
+void ShowFlame(const std::optional<ro::mapedit::FlameLook>& look, bool& tuned,
+               ro::ui::MapEditorFlame& shown) {
+  tuned = look.has_value();
+  const ro::mapedit::FlameLook from = look.value_or(ro::mapedit::FlameLook());
+  shown = ro::ui::MapEditorFlame{.height = from.height,
+                                 .width = from.width,
+                                 .agitation = from.agitation,
+                                 .hue_degrees = from.hue_degrees,
+                                 .saturation = from.saturation,
+                                 .embers = from.embers,
+                                 .halo = from.halo};
+}
+
+std::optional<ro::mapedit::FlameLook> DocumentFlame(bool tuned,
+                                                    const ro::ui::MapEditorFlame& shown) {
+  if (!tuned) {
+    return std::nullopt;
+  }
+  using ro::mapedit::kFlameLookAmountMost;
+  using ro::mapedit::kFlameLookShapeLeast;
+  using ro::mapedit::kFlameLookShapeMost;
+  return ro::mapedit::FlameLook{
+      .height = std::clamp(shown.height, kFlameLookShapeLeast, kFlameLookShapeMost),
+      .width = std::clamp(shown.width, kFlameLookShapeLeast, kFlameLookShapeMost),
+      .agitation = std::clamp(shown.agitation, 0.0F, kFlameLookAmountMost),
+      .hue_degrees = std::clamp(shown.hue_degrees, -ro::mapedit::kFlameLookHueMost,
+                                ro::mapedit::kFlameLookHueMost),
+      .saturation = std::clamp(shown.saturation, 0.0F, ro::mapedit::kFlameLookSaturationMost),
+      .embers = std::clamp(shown.embers, 0.0F, kFlameLookAmountMost),
+      .halo = std::clamp(shown.halo, 0.0F, kFlameLookAmountMost)};
 }
 
 ro::mapedit::AddedEffect DocumentEffect(const ro::ui::MapEditorEffect& shown) {
@@ -74,6 +107,7 @@ ro::mapedit::AddedEffect DocumentEffect(const ro::ui::MapEditorEffect& shown) {
                                           .flicker = shown.glow_flicker,
                                           .shadow = shown.glow_shadow};
   }
+  effect.flame = DocumentFlame(shown.flame_tuned, shown.flame);
   return effect;
 }
 

@@ -26053,3 +26053,30 @@ tr: On this map
 
 fr: Seulement les quêtes dont le PNJ à voir est sur la carte où vous êtes.
 tr: Only the quests whose NPC to see is on the map you are on.
+
+fr: Flamme réglée
+tr: Tuned flame
+
+fr: La forme, l'agitation, la couleur, les braises et la lueur de la flamme, en facteurs de la flamme ordinaire. La taille reste le premier paramètre.
+tr: The shape, liveliness, colour, embers and glow of the flame, as factors of the ordinary flame. The size stays the first parameter.
+
+fr: Hauteur de la flamme
+tr: Flame height
+
+fr: Largeur de la flamme
+tr: Flame width
+
+fr: Agitation
+tr: Liveliness
+
+fr: Teinte
+tr: Hue
+
+fr: Vivacité
+tr: Vividness
+
+fr: Braises
+tr: Embers
+
+fr: Lueur de la flamme
+tr: Flame glow

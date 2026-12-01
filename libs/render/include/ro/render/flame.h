@@ -7,6 +7,8 @@
 
 #include <glm/glm.hpp>
 
+#include "ro/mapedit/flame_look.h"
+
 namespace ro::render {
 
 // ── LA FLAMME CALCULÉE ──────────────────────────────────────────────────────
@@ -42,9 +44,18 @@ inline constexpr float kFlameAxisShiftPixels = -6.0F;
 // LE PANNEAU D'UNE FLAMME, en HAUTEURS DE FLAMME autour du milieu de sa base :
 // il déborde largement de la flamme elle-même, parce qu'il porte aussi sa
 // lueur, un disque doux centré un peu sous sa mi-hauteur.
+//
+// ⚠ UNE FLAMME RÉGLÉE TRAPUE DÉBORDERAIT CETTE LARGEUR : le panneau s'élargit
+// alors à `kFlamePanelHalfWidths` de ses demi-largeurs, la place que sa
+// turbulence et son balancement réclament.
 inline constexpr float kFlamePanelHalfWidth = 1.5F;
+inline constexpr float kFlamePanelHalfWidths = 4.0F;
 inline constexpr float kFlamePanelBelowBase = 1.05F;
 inline constexpr float kFlamePanelAboveBase = 1.95F;
+
+// LA DEMI-LARGEUR D'UNE FLAMME AINSI RÉGLÉE, en hauteurs de la même flamme :
+// celle de la flamme ordinaire, que la carrure élargit et l'élancement amincit.
+[[nodiscard]] float FlameHalfWidthRatio(const mapedit::FlameLook& look);
 
 // UNE FLAMME À PEINDRE.
 struct DrawnFlame {
@@ -64,17 +75,30 @@ struct DrawnFlame {
   double clock_seconds = 0.0;
   // Si le brouillard de la carte la prend.
   bool fogged = true;
+  // CE QUE L'ÉDITEUR EN A FAIT : sa forme, sa couleur, ses braises.
+  mapedit::FlameLook look;
 };
 
-// Les quatre coins du panneau d'une flamme à cette échelle, en pixels de sprite
-// autour du point du nœud, l'ordonnée vers le BAS : de quoi les passer à
-// `BillboardCorners`. Dans l'ordre haut-gauche, haut-droit, bas-droit,
-// bas-gauche.
-[[nodiscard]] std::array<glm::vec2, 4> FlamePanelPixels(float scale);
+// Les quatre coins du panneau d'une flamme à cette échelle et à ce réglage, en
+// pixels de sprite autour du point du nœud, l'ordonnée vers le BAS : de quoi
+// les passer à `BillboardCorners`. Dans l'ordre haut-gauche, haut-droit,
+// bas-droit, bas-gauche.
+//
+// ⚠ LA BASE NE BOUGE PAS QUAND L'ÉLANCEMENT CHANGE : la flamme grandit vers le
+// haut, et reste dans sa vasque.
+[[nodiscard]] std::array<glm::vec2, 4> FlamePanelPixels(float scale,
+                                                        const mapedit::FlameLook& look = {});
 
 // Les mêmes coins dans le repère de la flamme, en hauteurs de flamme :
 // l'origine au milieu de la base, l'ordonnée vers le HAUT.
-[[nodiscard]] std::array<glm::vec2, 4> FlamePanelLocals();
+[[nodiscard]] std::array<glm::vec2, 4> FlamePanelLocals(const mapedit::FlameLook& look = {});
+
+// LE RÉGLAGE D'UNE FLAMME POSÉE À UNE PLACE : de quoi le retrouver depuis le
+// nœud qui y brûle.
+struct PlacedFlameLook {
+  glm::vec3 position{0.0F, 0.0F, 0.0F};
+  mapedit::FlameLook look;
+};
 
 // LA GRAINE D'UNE FLAMME POSÉE LÀ : la même à chaque image et à chaque semis,
 // une autre pour la torche voisine.
@@ -91,6 +115,7 @@ struct BurningFlame {
   // L'acteur qui la porte, zéro pour une flamme posée.
   std::uint32_t bearer_id = 0;
   bool fogged = true;
+  mapedit::FlameLook look;
 };
 
 // UNE FLAMME NE S'ALLUME NI NE S'ÉTEINT D'UN COUP : elle prend en

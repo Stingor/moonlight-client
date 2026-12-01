@@ -26053,3 +26053,30 @@ tr: En este mapa
 
 fr: Seulement les quêtes dont le PNJ à voir est sur la carte où vous êtes.
 tr: Solo las misiones cuyo PNJ que hay que ver está en el mapa donde estás.
+
+fr: Flamme réglée
+tr: Llama ajustada
+
+fr: La forme, l'agitation, la couleur, les braises et la lueur de la flamme, en facteurs de la flamme ordinaire. La taille reste le premier paramètre.
+tr: La forma, la agitación, el color, las brasas y el resplandor de la llama, como factores de la llama normal. El tamaño sigue siendo el primer parámetro.
+
+fr: Hauteur de la flamme
+tr: Altura de la llama
+
+fr: Largeur de la flamme
+tr: Anchura de la llama
+
+fr: Agitation
+tr: Agitación
+
+fr: Teinte
+tr: Tono
+
+fr: Vivacité
+tr: Viveza
+
+fr: Braises
+tr: Brasas
+
+fr: Lueur de la flamme
+tr: Resplandor de la llama

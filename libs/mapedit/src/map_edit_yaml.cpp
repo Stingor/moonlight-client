@@ -285,6 +285,13 @@ core::Result<EffectEdit> EffectEditFrom(const YAML::Node& entry, std::string_vie
     }
     edit.glow = lit;
   }
+  if (const YAML::Node flame = entry["flame"]) {
+    FlameLook look;
+    if (std::string refusal = detail::ReadFlame(flame, where, look); !refusal.empty()) {
+      return std::unexpected(Refused(map_name, std::move(refusal)));
+    }
+    edit.flame = look;
+  }
   return edit;
 }
 
@@ -584,6 +591,7 @@ std::string RevisedMapEditToYaml(const MapEdit& edit, std::string_view map_name,
     }
     text += HoursText(effect.hours);
     text += detail::GlowText(effect.glow);
+    text += detail::FlameText(effect.flame);
     text += std::format("    why: {}\n", DoubleQuoted(effect.why));
   }
   if (!edit.lights().empty()) {

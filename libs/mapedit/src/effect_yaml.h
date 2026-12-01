@@ -22,6 +22,13 @@ namespace ro::mapedit::detail {
 // La lueur d'un effet, sous sa clé ; rien sans lueur.
 [[nodiscard]] std::string GlowText(const std::optional<EffectGlow>& glow);
 
+// Le dessin d'une flamme, chaque facteur dans ses bornes ; les champs absents
+// gardent le défaut de `FlameLook`.
+[[nodiscard]] std::string ReadFlame(const YAML::Node& flame, const std::string& where,
+                                    FlameLook& look);
+// Le dessin d'une flamme, sous sa clé ; rien sans réglage.
+[[nodiscard]] std::string FlameText(const std::optional<FlameLook>& flame);
+
 // Un effet : numéro, position et raison sont dus.
 [[nodiscard]] std::string ReadEffect(const YAML::Node& entry, const std::string& where,
                                      AddedEffect& effect);

@@ -6,6 +6,7 @@
 
 #include "ro/formats/rsw.h"
 #include "ro/mapedit/map_edit.h"
+#include "ro/render/flame.h"
 #include "ro/render/scene_light.h"
 
 namespace ro::render {
@@ -36,9 +37,13 @@ inline constexpr float kEffectNightThreshold = 0.5F;
 // seulement » se lèvent tant que `night` atteint le seuil. Un objet ajouté se
 // lève comme un objet du RSW : son numéro, sa place, sa cadence, ses
 // paramètres. Une plage d'heures se juge à `hour` : voir `LitAtNight`.
+//
+// LE DESSIN DES FLAMMES qu'ils portent, quand on le demande : un par objet levé
+// que l'éditeur a réglé, à sa place dans le repère du RSW. Voir
+// `mapedit::FlameLook`.
 [[nodiscard]] std::vector<formats::RswEffect> ActiveMapEffects(
     std::span<const formats::RswEffect> map_objects, const mapedit::MapEdit& document, float night,
-    std::optional<float> hour = std::nullopt);
+    std::optional<float> hour = std::nullopt, std::vector<PlacedFlameLook>* flame_looks = nullptr);
 
 // LES OBJETS D'EFFET DE LA CARTE AFFICHÉE : ceux d'`ActiveMapEffects`, puis
 // ceux que ses modèles portent selon le document des effets de modèle
@@ -46,7 +51,8 @@ inline constexpr float kEffectNightThreshold = 0.5F;
 // docs/adr/0129.
 [[nodiscard]] std::vector<formats::RswEffect> SceneMapEffects(
     const MapScene& scene, const mapedit::MapEdit& document, const mapedit::MapEdit& model_book,
-    float night, std::optional<float> hour = std::nullopt);
+    float night, std::optional<float> hour = std::nullopt,
+    std::vector<PlacedFlameLook>* flame_looks = nullptr);
 
 // Les deux listes portent-elles les mêmes objets, champ par champ ? Une liste
 // qui change se relève ; une liste égale se laisse vivre.

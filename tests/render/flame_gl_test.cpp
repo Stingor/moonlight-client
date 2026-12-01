@@ -120,3 +120,43 @@ TEST_CASE("Flamme : une flamme éteinte ne peint rien", "[render][flame][snapsho
   CHECK(core.red == 0);
   CHECK(core.green == 0);
 }
+
+TEST_CASE("Flamme : la teinte réglée la verdit", "[render][flame][snapshot]") {
+  auto context = ro::render::GlContext::CreateHeadless(kSide, kSide);
+  if (!context) SKIP("pas de contexte OpenGL : " + ro::core::Describe(context.error()));
+  ro::render::DrawnFlame flame = Torch(1.0F);
+  flame.look.hue_degrees = 120.0F;
+  const ro::formats::Image image = Painted(**context, flame, kBlack);
+  // Le pixel le plus clair, toutes couleurs confondues : le cœur.
+  Pixel core;
+  for (int y = 0; y < image.height; ++y) {
+    for (int x = 0; x < image.width; ++x) {
+      const Pixel pixel = At(image, x, y);
+      if (pixel.red + pixel.green + pixel.blue > core.red + core.green + core.blue) {
+        core = pixel;
+      }
+    }
+  }
+  CHECK(core.green > core.red + 20);
+}
+
+TEST_CASE("Flamme : sans lueur réglée, rien ne se peint hors du corps",
+          "[render][flame][snapshot]") {
+  auto context = ro::render::GlContext::CreateHeadless(kSide, kSide);
+  if (!context) SKIP("pas de contexte OpenGL : " + ro::core::Describe(context.error()));
+  // La bande de droite de l'image : hors du corps et des braises, dans la lueur.
+  constexpr int kBandFrom = kSide * 3 / 4;
+  const auto band_red = [](const ro::formats::Image& image) {
+    int sum = 0;
+    for (int y = 0; y < image.height; ++y) {
+      for (int x = kBandFrom; x < image.width; ++x) {
+        sum += At(image, x, y).red;
+      }
+    }
+    return sum;
+  };
+  CHECK(band_red(Painted(**context, Torch(1.0F), kBlack)) > 0);
+  ro::render::DrawnFlame dark = Torch(1.0F);
+  dark.look.halo = 0.0F;
+  CHECK(band_red(Painted(**context, dark, kBlack)) == 0);
+}

@@ -151,6 +151,35 @@ TEST_CASE("le nœud d'une torche se dessine en flamme, sans image ni quad", "[ef
   CHECK(nodes.flames().drawn()[0].strength == 1.0F);
 }
 
+TEST_CASE("une torche prend le réglage que l'éditeur pose à sa place", "[effect_torch]") {
+  // Le réglage se pose AU SOL : le nœud se dresse au-dessus de son objet.
+  const TempDirectory client;
+  ro::vfs::Vfs vfs = MountBare(client);
+  moonclient::EffectNodesInPlay nodes(vfs);
+  const glm::vec3 tuned_place{40.0F, 12.0F, -8.0F};
+  const glm::vec3 plain_place{90.0F, 12.0F, -8.0F};
+  const ro::mapedit::FlameLook blue{.hue_degrees = -160.0F, .embers = 0.0F};
+  nodes.flames().SetLooks({ro::render::PlacedFlameLook{.position = tuned_place, .look = blue}});
+  REQUIRE(nodes.PlayProcedural(kTorchEffect, tuned_place, std::nullopt, 0.0F, 0, 1, 0, 0,
+                               kSphinxScale));
+  REQUIRE(nodes.PlayProcedural(kTorchEffect, plain_place, std::nullopt, 0.0F, 0, 1, 0, 0,
+                               kSphinxScale));
+  const ro::render::Camera camera;
+  static_cast<void>(nodes.Drawn(kStartMs, camera));
+  static_cast<void>(Beat(nodes, kStartMs, 2));
+
+  const std::span<const ro::render::DrawnFlame> flames = nodes.flames().drawn();
+  REQUIRE(flames.size() == 2);
+  const auto at = [&flames](float world_x) {
+    return std::ranges::find_if(
+        flames, [world_x](const ro::render::DrawnFlame& f) { return f.anchor.x == world_x; });
+  };
+  REQUIRE(at(tuned_place.x) != flames.end());
+  REQUIRE(at(plain_place.x) != flames.end());
+  CHECK(at(tuned_place.x)->look == blue);
+  CHECK(at(plain_place.x)->look == ro::mapedit::FlameLook{});
+}
+
 TEST_CASE("deux semis d'une même torche ne font qu'une flamme", "[effect_torch]") {
   // 🔴 LE SEMEUR D'UNE CARTE RELANCE L'EFFET AVANT QUE LE NŒUD PRÉCÉDENT NE
   // MEURE — tous les 125 pas pour une vie de 250 tics. Les deux nœuds vivent

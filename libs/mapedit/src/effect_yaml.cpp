@@ -1,6 +1,8 @@
 #include "effect_yaml.h"
 
+#include <array>
 #include <format>
+#include <string_view>
 #include <utility>
 
 #include "ground_yaml.h"
@@ -25,11 +27,67 @@ std::string EffectFieldsText(const AddedEffect& effect) {
   }
   text += HoursText(effect.hours);
   text += GlowText(effect.glow);
+  text += FlameText(effect.flame);
   text += std::format("{}why: {}\n", kEntryIndent, DoubleQuoted(effect.why));
   return text;
 }
 
+// UN FACTEUR DU DESSIN D'UNE FLAMME : sa clé, le champ qu'elle remplit, et ses
+// bornes.
+struct FlameField {
+  std::string_view key;
+  float FlameLook::* field;
+  float least;
+  float most;
+};
+
+constexpr std::array<FlameField, 7> kFlameFields = {{
+    {"height", &FlameLook::height, kFlameLookShapeLeast, kFlameLookShapeMost},
+    {"width", &FlameLook::width, kFlameLookShapeLeast, kFlameLookShapeMost},
+    {"agitation", &FlameLook::agitation, 0.0F, kFlameLookAmountMost},
+    {"hue", &FlameLook::hue_degrees, -kFlameLookHueMost, kFlameLookHueMost},
+    {"saturation", &FlameLook::saturation, 0.0F, kFlameLookSaturationMost},
+    {"embers", &FlameLook::embers, 0.0F, kFlameLookAmountMost},
+    {"halo", &FlameLook::halo, 0.0F, kFlameLookAmountMost},
+}};
+
 }  // namespace
+
+std::string ReadFlame(const YAML::Node& flame, const std::string& where, FlameLook& look) {
+  look = FlameLook();
+  if (!flame.IsMap()) {
+    return where + " : « flame » n'est pas une table";
+  }
+  for (const FlameField& field : kFlameFields) {
+    const YAML::Node value = flame[std::string(field.key)];
+    if (!value) {
+      continue;
+    }
+    const float read = value.as<float>();
+    // ⚠ NaN ÉCHOUE AUX DEUX COMPARAISONS, et il est refusé avec le reste.
+    if (!(read >= field.least && read <= field.most)) {
+      return std::format("{} : « flame.{} » sort de [{}, {}]", where, field.key, field.least,
+                         field.most);
+    }
+    look.*field.field = read;
+  }
+  return {};
+}
+
+std::string FlameText(const std::optional<FlameLook>& flame) {
+  if (!flame.has_value()) {
+    return {};
+  }
+  // CE QUI S'ÉCARTE DU DÉFAUT s'écrit ; la clé seule dit qu'elle est réglée.
+  const FlameLook ordinary;
+  std::string fields;
+  for (const FlameField& field : kFlameFields) {
+    if ((*flame).*field.field != ordinary.*field.field) {
+      fields += std::format("      {}: {}\n", field.key, (*flame).*field.field);
+    }
+  }
+  return fields.empty() ? std::string("    flame: {}\n") : "    flame:\n" + fields;
+}
 
 std::string ReadGlow(const YAML::Node& glow, const std::string& where, EffectGlow& lit) {
   lit = EffectGlow();
@@ -114,6 +172,13 @@ std::string ReadEffect(const YAML::Node& entry, const std::string& where, AddedE
       return refusal;
     }
     effect.glow = lit;
+  }
+  if (const YAML::Node flame = entry["flame"]) {
+    FlameLook look;
+    if (std::string refusal = ReadFlame(flame, where, look); !refusal.empty()) {
+      return refusal;
+    }
+    effect.flame = look;
   }
   return {};
 }

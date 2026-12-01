@@ -19,6 +19,7 @@
 #include "ro/ui/wheel_drag.h"
 
 #include "imgui.h"
+#include "map_editor_names_font.h"
 
 namespace ro::ui {
 namespace {
@@ -37,6 +38,8 @@ struct WhyField {
   WhyBuffer& text;
   std::optional<std::size_t>& of;
   bool& typing;
+  // La police des noms de fichiers : voir `MapEditorPanelState::names_font`.
+  ImFont* font = nullptr;
 };
 
 // Ce que les champs d'une lumière ont fait à l'image.
@@ -86,7 +89,11 @@ LightFieldsResult DrawLightFields(MapEditorLight& light, std::size_t chosen, Map
     std::copy_n(light.why.begin(), kept, why.text.begin());
     why.of = chosen;
   }
-  static_cast<void>(ImGui::InputText(core::Tr("Pourquoi"), why.text.data(), why.text.size()));
+  {
+    // La raison cite souvent un fichier au nom coréen.
+    const NamesFont names(why.font);
+    static_cast<void>(ImGui::InputText(core::Tr("Pourquoi"), why.text.data(), why.text.size()));
+  }
   why.typing = ImGui::IsItemActive();
   if (ImGui::IsItemDeactivatedAfterEdit()) {
     light.why = std::string(why.text.data(), strnlen(why.text.data(), why.text.size()));
@@ -114,9 +121,13 @@ void DrawLights(const MapEditorView& view, MapEditorPanelState& panel,
   for (std::size_t slot = 0; slot < view.lights.size(); ++slot) {
     const MapEditorLight& light = view.lights[slot];
     const bool chosen = view.selected_light == slot;
-    if (ImGui::Selectable(
-            LightLabel(core::Tr("Lumière"), slot, light, view.map_cubes, "lumiere").c_str(),
-            chosen)) {
+    bool clicked = false;
+    {
+      const NamesFont names(panel.names_font);
+      clicked = ImGui::Selectable(
+          LightLabel(core::Tr("Lumière"), slot, light, view.map_cubes, "lumiere").c_str(), chosen);
+    }
+    if (clicked) {
       intents.emplace_back(map_editor::SelectLight{chosen ? std::nullopt : std::optional(slot)});
     }
     DrawMapEditorRowMenu(
@@ -138,9 +149,9 @@ void DrawLights(const MapEditorView& view, MapEditorPanelState& panel,
   // Ses glissières portent les noms de celles du modèle : un autre espace d'ID.
   ImGui::PushID("lumiere");
   map_editor::SetLight set{.slot = slot, .light = view.lights[slot], .released = false};
-  const LightFieldsResult fields =
-      DrawLightFields(set.light, slot, view.map_cubes,
-                      WhyField{panel.light_why, panel.light_why_of, panel.light_why_typing}, art);
+  const LightFieldsResult fields = DrawLightFields(
+      set.light, slot, view.map_cubes,
+      WhyField{panel.light_why, panel.light_why_of, panel.light_why_typing, panel.names_font}, art);
   if (fields.changed || fields.released || fields.toggled) {
     set.released = fields.released || fields.toggled || !ImGui::IsAnyItemActive();
     intents.emplace_back(std::move(set));
@@ -180,10 +191,15 @@ void DrawModelLights(const MapEditorView& view, MapEditorPanelState& panel,
   SkinTooltip(core::Tr("Ses effets de modèle ne s'y lèvent pas non plus."));
   for (const MapEditorModelLight& shown : view.model_lights) {
     const bool chosen = view.selected_model_light == shown.slot;
-    if (ImGui::Selectable(LightLabel(core::Tr("Lumière de modèle"), shown.slot, shown.light,
-                                     view.map_cubes, "lumiere_modele")
-                              .c_str(),
-                          chosen)) {
+    bool clicked = false;
+    {
+      const NamesFont names(panel.names_font);
+      clicked = ImGui::Selectable(LightLabel(core::Tr("Lumière de modèle"), shown.slot, shown.light,
+                                             view.map_cubes, "lumiere_modele")
+                                      .c_str(),
+                                  chosen);
+    }
+    if (clicked) {
       intents.emplace_back(
           map_editor::SelectModelLight{chosen ? std::nullopt : std::optional(shown.slot)});
     }
@@ -196,9 +212,11 @@ void DrawModelLights(const MapEditorView& view, MapEditorPanelState& panel,
   }
   ImGui::PushID("lumiere_modele");
   map_editor::SetModelLight set{.slot = chosen->slot, .light = chosen->light, .released = false};
-  const LightFieldsResult fields = DrawLightFields(
-      set.light, chosen->slot, view.map_cubes,
-      WhyField{panel.model_light_why, panel.model_light_why_of, panel.model_light_why_typing}, art);
+  const LightFieldsResult fields =
+      DrawLightFields(set.light, chosen->slot, view.map_cubes,
+                      WhyField{panel.model_light_why, panel.model_light_why_of,
+                               panel.model_light_why_typing, panel.names_font},
+                      art);
   if (fields.changed || fields.released || fields.toggled) {
     set.released = fields.released || fields.toggled || !ImGui::IsAnyItemActive();
     intents.emplace_back(std::move(set));

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -76,6 +77,12 @@ class BackdropEffects {
                        float aspect_ratio, float viewport_width, float viewport_height,
                        const ro::render::SceneFog& fog,
                        std::vector<ro::formats::RswEffect> map_objects);
+
+  // LE DESSIN QUE L'ÉDITEUR A DONNÉ AUX FLAMMES DE LA VILLE, dans notre repère :
+  // voir `EffectNodeFlames::SetLooks`.
+  void SetFlameLooks(std::vector<ro::render::PlacedFlameLook> looks) {
+    nodes_.flames().SetLooks(std::move(looks));
+  }
 
   // La portée des effets de la ville, que la page « Graphics » règle : voir
   // `MapEffects::SetReachUnits`.

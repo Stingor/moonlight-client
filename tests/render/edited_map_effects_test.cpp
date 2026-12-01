@@ -99,3 +99,37 @@ TEST_CASE("Effets du document : une plage d'heures prime sur la nuit quand le ci
   CHECK(ro::render::NightGlow(document.effects()[0].hours, 1.0F, 12.0F) == 0.0F);
   CHECK(ro::render::NightGlow(std::nullopt, 0.25F, 12.0F) == 0.25F);
 }
+
+TEST_CASE("Effets du document : le dessin d'une flamme suit son objet levé", "[render][mapedit]") {
+  // Une torche du RSW retouchée et déplacée, une torche ajoutée, une torche
+  // ajoutée de nuit seulement, une torche sans réglage.
+  const std::vector<ro::formats::RswEffect> map_objects = {
+      ro::formats::RswEffect{.position = {1.0F, 2.0F, 3.0F}, .number = 47}};
+  const ro::mapedit::FlameLook tall{.height = 2.0F};
+  const ro::mapedit::FlameLook green{.hue_degrees = 120.0F};
+  ro::mapedit::MapEdit document;
+  document.SetEffectEdit(ro::mapedit::EffectEdit{.effect_index = 0,
+                                                 .number = 47,
+                                                 .origin = {1.0F, 2.0F, 3.0F},
+                                                 .position = std::array<float, 3>{5.0F, 2.0F, 3.0F},
+                                                 .flame = tall,
+                                                 .why = "déplacée"});
+  document.AddEffect(
+      AddedEffect{.number = 47, .position = {9.0F, 0.0F, 9.0F}, .flame = green, .why = "verte"});
+  document.AddEffect(AddedEffect{.number = 47,
+                                 .position = {20.0F, 0.0F, 20.0F},
+                                 .night_only = true,
+                                 .flame = green,
+                                 .why = "la nuit"});
+  document.AddEffect(AddedEffect{.number = 47, .position = {30.0F, 0.0F, 30.0F}, .why = "simple"});
+
+  std::vector<ro::render::PlacedFlameLook> looks;
+  static_cast<void>(ActiveMapEffects(map_objects, document, 0.0F, std::nullopt, &looks));
+  // Le jour : la torche de nuit ne se lève pas, et sans réglage rien ne se note.
+  REQUIRE(looks.size() == 2);
+  // La retouchée se trouve à sa place NOUVELLE.
+  CHECK(looks[0].position == glm::vec3{5.0F, 2.0F, 3.0F});
+  CHECK(looks[0].look == tall);
+  CHECK(looks[1].position == glm::vec3{9.0F, 0.0F, 9.0F});
+  CHECK(looks[1].look == green);
+}

@@ -170,3 +170,48 @@ TEST_CASE("Lumières : « sans ombre » et une lueur sans vacillement se relisen
   CHECK_FALSE(reread->lights()[0].shadow);
   CHECK_FALSE(reread->effects()[0].glow->flicker);
 }
+
+TEST_CASE("Flamme : son dessin se relit, sur un effet ajouté comme sur une retouche", "[mapedit]") {
+  MapEdit edit;
+  const ro::mapedit::FlameLook tall_blue{.height = 1.8F,
+                                         .width = 0.7F,
+                                         .agitation = 2.0F,
+                                         .hue_degrees = -160.0F,
+                                         .saturation = 0.5F,
+                                         .embers = 0.0F,
+                                         .halo = 2.5F};
+  edit.AddEffect(ro::mapedit::AddedEffect{.number = 47,
+                                          .position = {1.0F, 2.0F, 3.0F},
+                                          .emit_speed = 125.0F,
+                                          .param = {0.6F, 1.0F, 0.0F, 0.0F},
+                                          .flame = tall_blue,
+                                          .why = "la flamme bleue de l'autel"});
+  // RÉGLÉE SANS RIEN CHANGER : elle se relit réglée, et non oubliée.
+  edit.SetEffectEdit(ro::mapedit::EffectEdit{.effect_index = 3,
+                                             .number = 47,
+                                             .origin = {10.0F, -5.0F, 20.0F},
+                                             .flame = ro::mapedit::FlameLook{},
+                                             .why = "torche du couloir"});
+  const std::string text = ro::mapedit::MapEditToYaml(edit, "in_sphinx1");
+  auto reread = ro::mapedit::ParseMapEdit(text, "in_sphinx1");
+  REQUIRE(reread.has_value());
+  CHECK(*reread == edit);
+  REQUIRE(reread->effects()[0].flame.has_value());
+  CHECK(reread->effects()[0].flame->hue_degrees == -160.0F);
+  REQUIRE(reread->EffectEditAt(3) != nullptr);
+  CHECK(reread->EffectEditAt(3)->flame.has_value());
+}
+
+TEST_CASE("Flamme : un facteur hors de ses bornes est refusé", "[mapedit]") {
+  // Une flamme sans hauteur n'est plus une flamme ; une teinte au-delà d'un
+  // demi-tour est la même qu'une autre, écrite deux fois.
+  for (const char* const field :
+       {"height: 0", "width: 3.5", "agitation: -1", "hue: 200", "saturation: 2", "embers: 4"}) {
+    const std::string text = std::string(
+                                 "version: 1\nmap: 'prontera'\nmodels: []\neffects:\n"
+                                 "  - number: 47\n    position: [0, 0, 0]\n"
+                                 "    flame:\n      ") +
+                             field + "\n    why: \"x\"\n";
+    CHECK_FALSE(ro::mapedit::ParseMapEdit(text, "prontera").has_value());
+  }
+}

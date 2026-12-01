@@ -2,12 +2,14 @@
 // que ses semeurs lancent.
 
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "ro/render/edited_map_effects.h"
 #include "ro/render/edited_map_sounds.h"
 #include "ro/render/grey_world.h"
 #include "ro/render/map_effect_lots.h"
+#include "ro/render/map_effect_math.h"
 #include "ro/sim/actor.h"
 
 #include "game/game.h"
@@ -86,9 +88,20 @@ void Game::FollowMapEffects(bool relief_moved) {
   // précédente le veut. La liste qui change — un document retouché, la nuit
   // qui tombe ou se lève — se relève, comme tout ce qui s'était posé sur un
   // relief qui vient de bouger.
-  std::vector<ro::formats::RswEffect> wanted = ro::render::SceneMapEffects(
-      stage_->scene, map_edits_.Document(stage_->name),
-      map_edits_.Document(ro::mapedit::kModelLightsDocument), effect_night_, effect_hour_);
+  std::vector<ro::render::PlacedFlameLook> flame_looks;
+  std::vector<ro::formats::RswEffect> wanted =
+      ro::render::SceneMapEffects(stage_->scene, map_edits_.Document(stage_->name),
+                                  map_edits_.Document(ro::mapedit::kModelLightsDocument),
+                                  effect_night_, effect_hour_, &flame_looks);
+  // LE DESSIN DES FLAMMES suit le document à chaque image : un réglage changé
+  // dans l'éditeur se voit sans relever la carte, que ses objets n'ont pas bougé.
+  if (effect_nodes_.has_value()) {
+    const ro::render::MapEffectFrame frame{stage_->scene.gnd.width(), stage_->scene.gnd.height()};
+    for (ro::render::PlacedFlameLook& placed : flame_looks) {
+      placed.position = frame.ToWorld(placed.position);
+    }
+    effect_nodes_->flames().SetLooks(std::move(flame_looks));
+  }
   if (!map_effects_raised_) {
     // ⚠ UNE CARTE NEUVE PART DE RIEN : la cheminée d'un acteur quitté n'y a pas sa place.
     map_effects_.Raise(stage_->scene.effect_table, wanted, stage_->scene.gnd.width(),

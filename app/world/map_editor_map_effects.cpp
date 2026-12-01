@@ -61,6 +61,7 @@ void MapEditorSession::ViewMapEffects(const ro::render::MapScene& scene,
         row.glow_flicker = retouch->glow->flicker;
         row.glow_shadow = retouch->glow->shadow;
       }
+      ShowFlame(retouch->flame, row.flame_tuned, row.flame);
       row.why = retouch->why;
     }
     view.map_effects.push_back(std::move(row));
@@ -163,11 +164,13 @@ MapEditorSession::Outcome MapEditorSession::SetMapEffect(
                                            .flicker = set.effect.glow_flicker,
                                            .shadow = set.effect.glow_shadow};
   }
+  retouch.flame = DocumentFlame(set.effect.flame_tuned, set.effect.flame);
   ro::mapedit::MapEdit after = before;
   // Une raison seule ne garde pas la retouche : elle reçoit d'office une raison
   // générique, voir `WithReasons`.
   const bool changes_nothing = !retouch.position.has_value() && !retouch.hidden &&
-                               !retouch.night_only && !retouch.glow.has_value();
+                               !retouch.night_only && !retouch.glow.has_value() &&
+                               !retouch.flame.has_value();
   if (changes_nothing) {
     after.RemoveEffectEdit(set.index);
   } else {
@@ -272,6 +275,7 @@ MapEditorSession::Outcome MapEditorSession::DuplicateMapEffect(const ro::render:
                                         .flicker = shown.glow_flicker,
                                         .shadow = shown.glow_shadow};
   }
+  copy.flame = DocumentFlame(shown.flame_tuned, shown.flame);
   after.AddEffect(std::move(copy));
   store.Set(map_name_, WithReasons(after));
   ChooseEffect(after.effects().size() - 1);

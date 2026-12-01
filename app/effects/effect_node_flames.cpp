@@ -16,8 +16,19 @@ bool EffectNodeFlames::Take(const ro::render::PooledEffectNode& pooled, float we
       .anchor = ro::render::EffectNodeDrawnPosition(pooled, weight),
       .scale = ro::render::EffectNodeDrawnBetweenTicks(pooled, weight).sprite_scale,
       .bearer_id = pooled.anchor_id,
-      .fogged = ro::render::EffectLotIsFogged(pooled.node.render_word)});
+      .fogged = ro::render::EffectLotIsFogged(pooled.node.render_word),
+      .look = LookAt(pooled.ground_position)});
   return true;
+}
+
+ro::mapedit::FlameLook EffectNodeFlames::LookAt(glm::vec3 place) const {
+  for (const ro::render::PlacedFlameLook& placed : looks_) {
+    const glm::vec2 apart{placed.position.x - place.x, placed.position.z - place.z};
+    if (glm::dot(apart, apart) < kFlameLookReachWorld * kFlameLookReachWorld) {
+      return placed.look;
+    }
+  }
+  return {};
 }
 
 void EffectNodeFlames::Forget() {

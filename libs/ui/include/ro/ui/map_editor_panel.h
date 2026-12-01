@@ -66,6 +66,18 @@ struct MapEditorModelLight {
   MapEditorLight light;
 };
 
+// LE DESSIN D'UNE FLAMME CALCULÉE, en facteurs de la flamme ordinaire : voir
+// `mapedit::FlameLook`, dont il porte les champs.
+struct MapEditorFlame {
+  float height = 1.0F;
+  float width = 1.0F;
+  float agitation = 1.0F;
+  float hue_degrees = 0.0F;
+  float saturation = 1.0F;
+  float embers = 1.0F;
+  float halo = 1.0F;
+};
+
 // UN EFFET DE CARTE DU DOCUMENT, tel que le panneau le montre et le rend :
 // numéro, position dans le repère du RSW, cadence et paramètres comme le RSW
 // les porte ; et sa lueur, quand il en a une.
@@ -81,6 +93,10 @@ struct MapEditorEffect {
   float glow_range = 50.0F;
   bool glow_flicker = true;
   bool glow_shadow = true;
+  // LE DESSIN DE SA FLAMME, réglé ou non : seul un effet qui se dessine en
+  // flamme calculée le lit.
+  bool flame_tuned = false;
+  MapEditorFlame flame;
   std::string why;
 };
 
@@ -109,6 +125,8 @@ struct MapEditorMapEffect {
   float glow_range = 50.0F;
   bool glow_flicker = true;
   bool glow_shadow = true;
+  bool flame_tuned = false;
+  MapEditorFlame flame;
   std::string why;
 };
 

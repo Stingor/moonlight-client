@@ -11,6 +11,7 @@
 #include "ro/core/error.h"
 #include "ro/formats/rsm.h"
 #include "ro/formats/rsw.h"
+#include "ro/mapedit/flame_look.h"
 #include "ro/mapedit/map_sprite.h"
 
 namespace ro::mapedit {
@@ -202,6 +203,9 @@ struct AddedEffect {
   bool night_only = false;
   std::optional<LitHours> hours;
   std::optional<EffectGlow> glow;
+  // LE DESSIN DE SA FLAMME, pour un effet qui se dessine en flamme calculée ;
+  // rien la laisse ordinaire. Voir `FlameLook`.
+  std::optional<FlameLook> flame;
   std::string why;
 
   friend bool operator==(const AddedEffect&, const AddedEffect&) = default;
@@ -233,6 +237,7 @@ struct EffectEdit {
   bool night_only = false;
   std::optional<LitHours> hours;
   std::optional<EffectGlow> glow;
+  std::optional<FlameLook> flame;
   std::string why;
 
   friend bool operator==(const EffectEdit&, const EffectEdit&) = default;

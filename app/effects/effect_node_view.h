@@ -297,9 +297,9 @@ class EffectNodesInPlay {
   [[nodiscard]] std::span<const ro::render::DrawnWorldQuads> WorldQuads() const noexcept {
     return world_quads_;
   }
-  // LES FLAMMES CALCULÉES du dernier `Drawn` : voir `effect_node_flames.h`.
+  // LES FLAMMES CALCULÉES du dernier `Drawn`, et leurs réglages : voir `effect_node_flames.h`.
   [[nodiscard]] const EffectNodeFlames& flames() const noexcept { return flames_; }
-
+  [[nodiscard]] EffectNodeFlames& flames() noexcept { return flames_; }
   // LES CASES DE TERRAIN du dernier `Drawn`, à part des quads du monde : sans
   // géométrie encore, seul celui qui tient la carte peut la leur donner.
   [[nodiscard]] std::span<const DrawnGroundCells> GroundCells() const noexcept {

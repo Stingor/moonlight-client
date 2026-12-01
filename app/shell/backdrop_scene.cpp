@@ -4,9 +4,11 @@
 #include <optional>
 #include <span>
 #include <utility>
+#include <vector>
 
 #include "ro/core/log.h"
 #include "ro/render/edited_map_effects.h"
+#include "ro/render/map_effect_math.h"
 #include "ro/render/terrain_mesh.h"
 
 #include "shell/backdrop_camera.h"
@@ -121,12 +123,19 @@ void BackdropScene::Draw(float aspect_ratio, std::uint32_t elapsed_ms,
   effects_->SetMapEffectReach(MapEffectReachOf(graphics));
   // LES OBJETS D'EFFET DE LA VILLE : ceux du RSW, de son document et de ses
   // modèles, comme en partie, à la nuit de cette image.
-  effects_->DrawAfterActors(
-      stage, scene, *sounds_, drops_, lit_.sprites(), LookAt(), aspect_ratio, viewport_width,
-      viewport_height, frame.fog,
+  std::vector<ro::render::PlacedFlameLook> flame_looks;
+  std::vector<ro::formats::RswEffect> map_objects =
       ro::render::SceneMapEffects(stage.scene, lit_.document(), lit_.model_book(),
                                   ro::render::NightStrength(frame.sky.light, lit_.closed_to_sky()),
-                                  frame.sky.hour));
+                                  frame.sky.hour, &flame_looks);
+  // ET LE DESSIN QUE L'ÉDITEUR A DONNÉ À SES FLAMMES, dans notre repère.
+  const ro::render::MapEffectFrame native{stage.scene.gnd.width(), stage.scene.gnd.height()};
+  for (ro::render::PlacedFlameLook& placed : flame_looks) {
+    placed.position = native.ToWorld(placed.position);
+  }
+  effects_->SetFlameLooks(std::move(flame_looks));
+  effects_->DrawAfterActors(stage, scene, *sounds_, drops_, lit_.sprites(), LookAt(), aspect_ratio,
+                            viewport_width, viewport_height, frame.fog, std::move(map_objects));
 }
 
 void BackdropScene::DrawBehindBodies(const ro::render::Camera& camera, float aspect_ratio,

@@ -193,3 +193,38 @@ TEST_CASE("les flammes posées se déplacent avec le monde, et s'oublient d'un c
   lit.Step({}, 2000);
   CHECK(lit.drawn().empty());
 }
+
+TEST_CASE("une flamme élancée grandit vers le haut et garde sa base", "[flame]") {
+  // 🔴 LA BASE NE BOUGE PAS : une flamme réglée plus haute resterait sinon
+  // suspendue au-dessus de sa vasque.
+  const ro::mapedit::FlameLook tall{.height = 2.0F};
+  const glm::vec2 base = PixelsOfLocal({0.0F, 0.0F}, 1.0F);
+  const std::array<glm::vec2, 4> plain = ro::render::FlamePanelPixels(1.0F);
+  const std::array<glm::vec2, 4> grown = ro::render::FlamePanelPixels(1.0F, tall);
+  // Le haut du panneau monte de deux fois sa hauteur au-dessus de la base.
+  CHECK(base.y - grown[0].y == Catch::Approx(2.0F * (base.y - plain[0].y)));
+  // Et la demi-largeur, comptée en hauteurs, s'amincit de moitié.
+  CHECK(ro::render::FlameHalfWidthRatio(tall) ==
+        Catch::Approx(ro::render::FlameHalfWidthRatio({}) / 2.0F));
+}
+
+TEST_CASE("une flamme trapue élargit son panneau au lieu d'en sortir", "[flame]") {
+  const ro::mapedit::FlameLook squat{.height = 0.5F, .width = 3.0F};
+  const std::array<glm::vec2, 4> locals = ro::render::FlamePanelLocals(squat);
+  // Le panneau tient plusieurs demi-largeurs de flamme, de part et d'autre.
+  CHECK(locals[1].x >= ro::render::kFlamePanelHalfWidths * ro::render::FlameHalfWidthRatio(squat));
+  CHECK(locals[1].x > ro::render::kFlamePanelHalfWidth);
+  // Une flamme ordinaire garde le panneau de toujours.
+  CHECK(ro::render::FlamePanelLocals()[1].x == Catch::Approx(ro::render::kFlamePanelHalfWidth));
+}
+
+TEST_CASE("une flamme garde le réglage que son nœud lui donne", "[flame]") {
+  LitFlames lit;
+  const ro::mapedit::FlameLook green{.hue_degrees = 120.0F};
+  BurningFlame asked = TorchAt({0.0F, 0.0F, 0.0F});
+  asked.look = green;
+  const std::array<BurningFlame, 1> burning = {asked};
+  lit.Step(burning, 0);
+  REQUIRE(lit.drawn().size() == 1);
+  CHECK(lit.drawn()[0].look == green);
+}

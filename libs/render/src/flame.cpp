@@ -31,23 +31,37 @@ constexpr double kMillisecondsPerSecond = 1000.0;
 
 }  // namespace
 
-std::array<glm::vec2, 4> FlamePanelPixels(float scale) {
-  const float height = kFlameHeightPixels * scale;
+float FlameHalfWidthRatio(const mapedit::FlameLook& look) {
+  return kFlameHalfWidthPixels * look.width / (kFlameHeightPixels * look.height);
+}
+
+namespace {
+
+// La demi-largeur du panneau, en hauteurs de flamme.
+[[nodiscard]] float PanelHalfWidth(const mapedit::FlameLook& look) {
+  return std::max(kFlamePanelHalfWidth, kFlamePanelHalfWidths * FlameHalfWidthRatio(look));
+}
+
+}  // namespace
+
+std::array<glm::vec2, 4> FlamePanelPixels(float scale, const mapedit::FlameLook& look) {
+  const float height = kFlameHeightPixels * scale * look.height;
   const float axis = kFlameAxisShiftPixels * scale;
   const float base = kFlameBaseDropPixels * scale;
-  const float left = axis - kFlamePanelHalfWidth * height;
-  const float right = axis + kFlamePanelHalfWidth * height;
+  const float half_width = PanelHalfWidth(look);
+  const float left = axis - half_width * height;
+  const float right = axis + half_width * height;
   const float top = base - kFlamePanelAboveBase * height;
   const float bottom = base + kFlamePanelBelowBase * height;
   return {glm::vec2{left, top}, glm::vec2{right, top}, glm::vec2{right, bottom},
           glm::vec2{left, bottom}};
 }
 
-std::array<glm::vec2, 4> FlamePanelLocals() {
-  return {glm::vec2{-kFlamePanelHalfWidth, kFlamePanelAboveBase},
-          glm::vec2{kFlamePanelHalfWidth, kFlamePanelAboveBase},
-          glm::vec2{kFlamePanelHalfWidth, -kFlamePanelBelowBase},
-          glm::vec2{-kFlamePanelHalfWidth, -kFlamePanelBelowBase}};
+std::array<glm::vec2, 4> FlamePanelLocals(const mapedit::FlameLook& look) {
+  const float half_width = PanelHalfWidth(look);
+  return {glm::vec2{-half_width, kFlamePanelAboveBase}, glm::vec2{half_width, kFlamePanelAboveBase},
+          glm::vec2{half_width, -kFlamePanelBelowBase},
+          glm::vec2{-half_width, -kFlamePanelBelowBase}};
 }
 
 std::uint32_t FlameSeedAt(glm::vec3 anchor) {
@@ -107,6 +121,7 @@ void LitFlames::Step(std::span<const BurningFlame> burning, std::uint32_t now_ms
     ember->flame.anchor = asked.anchor;
     ember->flame.scale = asked.scale;
     ember->flame.fogged = asked.fogged;
+    ember->flame.look = asked.look;
   }
 
   for (Ember& ember : embers_) {
