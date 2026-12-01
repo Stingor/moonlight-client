@@ -2,6 +2,8 @@
 // chaque image. Voir `quest_stage.h`.
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -376,10 +378,20 @@ const ro::ui::QuestChainView* QuestStage::ComposeChainOf(std::uint32_t entry_id)
 QuestChainFacts QuestStage::ChainFacts(std::vector<std::uint32_t>& active,
                                        std::vector<std::uint32_t>& finished,
                                        std::vector<std::string>& marks) const {
+  // LES QUÊTES AU JOURNAL, celles d'attente en fin : les deux spans des faits
+  // en sont les deux morceaux.
   active.clear();
+  std::size_t to_do = 0;
   for (const ro::sim::QuestRecord& quest : log_.quests()) {
-    active.push_back(quest.quest_id);
+    const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(quest.quest_id) : nullptr;
+    if (IsWaitingQuest(info)) {
+      active.push_back(quest.quest_id);
+    } else {
+      active.insert(active.begin() + static_cast<std::ptrdiff_t>(to_do), quest.quest_id);
+      ++to_do;
+    }
   }
+  const std::span<const std::uint32_t> journal(active);
   // LES QUÊTES ACHEVÉES : celles que le serveur dit, et celles que ce client a
   // vues sortir du journal achevées — ou remplacées par l'étape suivante.
   finished.clear();
@@ -403,7 +415,8 @@ QuestChainFacts QuestStage::ChainFacts(std::vector<std::uint32_t>& active,
     }
   }
   return QuestChainFacts{
-      .active_quests = active,
+      .active_quests = journal.first(to_do),
+      .waiting_quests = journal.subspan(to_do),
       .finished_quests = finished,
       .marked_steps = marks,
       .variables = standing.has_value()

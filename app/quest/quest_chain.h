@@ -127,8 +127,12 @@ enum class QuestStepProof : std::uint8_t {
 
 // CE QUE L'ON SAIT DU PERSONNAGE.
 struct QuestChainFacts {
-  // Les quêtes au journal.
+  // Les quêtes au journal, sans celles d'attente.
   std::span<const std::uint32_t> active_quests;
+  // LES QUÊTES D'ATTENTE au journal (`cooldown` au catalogue) : le délai d'une
+  // instance répétable court, donc elle a été faite. Elles ne mettent aucune
+  // étape en cours ; une étape qui n'a qu'elles au journal est achevée.
+  std::span<const std::uint32_t> waiting_quests;
   // Les quêtes achevées : dites par le serveur, ou vues sortir du journal.
   std::span<const std::uint32_t> finished_quests;
   // Les étapes que le joueur a marquées achevées, par clé.

@@ -1,7 +1,9 @@
 #include "quest/quest_chain_view.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <optional>
+#include <span>
 #include <string_view>
 #include <utility>
 
@@ -194,9 +196,14 @@ const ro::ui::QuestChainView& ComposeQuestChain(const QuestChain& chain,
     row.variable_value = QuestStepVariable(step, facts);
     row.started_at = step.started_at;
     row.done_at = step.done_at;
-    for (const std::uint32_t quest_id : step.quests) {
-      if (std::ranges::contains(facts.active_quests, quest_id)) {
-        row.journal_quest_id = quest_id;
+    // Le lien du journal : la quête à faire, sinon celle dont le délai court.
+    for (const std::span<const std::uint32_t> journal :
+         {facts.active_quests, facts.waiting_quests}) {
+      const auto found = std::ranges::find_if(step.quests, [journal](std::uint32_t quest_id) {
+        return std::ranges::contains(journal, quest_id);
+      });
+      if (found != step.quests.end()) {
+        row.journal_quest_id = *found;
         break;
       }
     }

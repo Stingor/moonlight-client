@@ -85,7 +85,7 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
   // CE QUI SE VOIT : la variable de l'étape, quand le serveur l'a dite et qu'elle
   // a bougé ; sinon une quête achevée, qui l'emporte sur une quête au journal
   // (le serveur peut redonner une quête de l'étape à qui l'a finie), qui
-  // l'emporte sur la marque du joueur.
+  // l'emporte sur une quête d'attente, qui l'emporte sur la marque du joueur.
   std::vector<bool> told(count, false);
   for (std::size_t rank = 0; rank < count; ++rank) {
     const QuestChainStep& step = chain.steps[rank];
@@ -107,6 +107,9 @@ std::vector<QuestStepStatus> QuestChainStatus(const QuestChain& chain,
       status[rank].proof = QuestStepProof::kQuest;
     } else if (AnyIn(step.quests, facts.active_quests)) {
       status[rank].state = QuestStepState::kInProgress;
+    } else if (AnyIn(step.quests, facts.waiting_quests)) {
+      status[rank].state = QuestStepState::kDone;
+      status[rank].proof = QuestStepProof::kQuest;
     } else if (std::ranges::contains(facts.marked_steps, step.key)) {
       status[rank].state = QuestStepState::kDone;
       status[rank].proof = QuestStepProof::kMarked;

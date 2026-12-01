@@ -155,6 +155,24 @@ TEST_CASE("parcours : la marque du joueur achève, une quête au journal l'empor
   CHECK(status[2].state == QuestStepState::kInProgress);
 }
 
+TEST_CASE("parcours : une quête d'attente au journal dit l'étape faite, pas en cours",
+          "[quest_chain]") {
+  // Une instance répétable : 70 est son délai, posé à l'entrée ; 71 sa chasse,
+  // effacée à la récompense.
+  QuestChain chain;
+  chain.steps = {QuestChainStep{.key = "room", .quests = {70, 71}, .side = true}};
+  const std::vector<std::uint32_t> waiting = {70};
+  auto status = QuestChainStatus(chain, QuestChainFacts{.waiting_quests = waiting});
+  CHECK(status[0].state == QuestStepState::kDone);
+  CHECK(status[0].proof == QuestStepProof::kQuest);
+  CHECK(QuestChainSuggestions(chain, status).empty());
+  // Dans l'instance, la chasse au journal la met en cours.
+  const std::vector<std::uint32_t> hunting = {71};
+  status =
+      QuestChainStatus(chain, QuestChainFacts{.active_quests = hunting, .waiting_quests = waiting});
+  CHECK(status[0].state == QuestStepState::kInProgress);
+}
+
 TEST_CASE("parcours : commencée suffit, et le niveau ferme une étape", "[quest_chain]") {
   const QuestChain chain = SampleChain();
   const std::vector<std::uint32_t> finished = {11};
