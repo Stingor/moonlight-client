@@ -67,6 +67,8 @@ class MotdStage {
 
   // La ligne qu'un bouton de nouveauté a demandé de taper ; consommée.
   [[nodiscard]] std::optional<std::string> TakeCommand();
+  // L'adresse qu'un bouton de nouveauté a demandé d'ouvrir ; consommée.
+  [[nodiscard]] std::optional<std::string> TakeAddress();
 
   [[nodiscard]] const MotdMemory& memory() const noexcept { return memory_; }
 
@@ -90,6 +92,7 @@ class MotdStage {
   std::vector<bool> fresh_;
   bool was_open_ = false;
   std::optional<std::string> command_;
+  std::optional<std::string> address_;
   // LA COMPOSITION : ce que la vue pointe.
   std::vector<ro::ui::MotdLineView> welcome_view_;
   std::vector<ro::ui::MotdNewsView> news_view_;

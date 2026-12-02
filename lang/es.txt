@@ -10810,6 +10810,9 @@ tr: Esq.P
 fr: Essayer
 tr: Probar
 
+fr: Lire la suite
+tr: Leer más
+
 fr: Essayer dans l'éditeur
 tr: Probar en el editor
 

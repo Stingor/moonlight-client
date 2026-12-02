@@ -49,9 +49,13 @@ struct MotdNews {
   YamlText title;
   YamlText text;
   // La ligne que le bouton tape dans la conversation, comme si le joueur
-  // l'avait écrite. Vide : pas de bouton.
+  // l'avait écrite.
   std::string command;
-  // Le libellé du bouton ; vide, le libellé par défaut.
+  // L'adresse en « https:// » que le bouton ouvre dans le navigateur.
+  // 🔴 L'UN OU L'AUTRE : une nouveauté qui porte les deux est écartée. Sans
+  // aucun des deux, pas de bouton.
+  std::string url;
+  // Le libellé du bouton ; vide, le libellé par défaut, qui suit son geste.
   YamlText button;
   // L'item dont l'icône accompagne la nouveauté ; zéro, aucune.
   std::uint32_t icon_item_id = 0;
@@ -61,7 +65,8 @@ class MotdTable {
  public:
   // Le texte de `motd.yml`. Refuse un texte qui n'est pas du YAML ou dont la
   // version n'est pas gérée. Une nouveauté mal formée — sans id, sans date
-  // lisible, sans titre, ou dont l'id se répète — est écartée et dite au
+  // lisible, sans titre, avec une adresse qui n'est pas en « https:// » ou à
+  // côté d'une commande, ou dont l'id se répète — est écartée et dite au
   // journal ; les autres restent.
   [[nodiscard]] static ro::core::Result<MotdTable> Parse(std::string_view yaml_text);
 

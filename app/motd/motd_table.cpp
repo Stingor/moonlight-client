@@ -22,6 +22,8 @@ constexpr std::size_t kSecondDashAt = 7;
 // « RRGGBB », en hexadécimal, un « # » devant admis.
 constexpr std::size_t kColorDigits = 6;
 constexpr int kHexBase = 16;
+// Le début de la seule adresse qu'un bouton ouvre.
+constexpr std::string_view kWebAddressPrefix = "https://";
 
 ro::core::Error Refused(std::string detail) {
   return ro::core::Error{ro::core::ErrorCode::kCorruptData,
@@ -102,6 +104,16 @@ void ReadWelcome(const YAML::Node& listed, std::vector<MotdWelcomeLine>& into) {
   }
   news.text = ReadYamlText(entry["text"]);
   news.command = ScalarIn(entry["command"]);
+  news.url = ScalarIn(entry["url"]);
+  // ⚠ LE NAVIGATEUR DU SYSTÈME OUVRE AUSSI UN FICHIER OU UN PROGRAMME : seule
+  // une page web en https passe.
+  if (!news.url.empty() && !news.url.starts_with(kWebAddressPrefix)) {
+    return std::unexpected(
+        std::format("« {} » : l'adresse n'est pas en {}", news.id, kWebAddressPrefix));
+  }
+  if (!news.url.empty() && !news.command.empty()) {
+    return std::unexpected(std::format("« {} » : « command » et « url » à la fois", news.id));
+  }
   news.button = ReadYamlText(entry["button"]);
   if (const YAML::Node icon = entry["icon_item"]; icon && icon.IsScalar()) {
     news.icon_item_id = icon.as<std::uint32_t>(0);

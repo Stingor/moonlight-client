@@ -34,7 +34,12 @@
 #  command     Facultatif : la ligne qu'un bouton tape dans la conversation,
 #              comme si le joueur l'avait écrite — « /navi », « /atlas »… Le
 #              meilleur moyen de faire essayer ce qu'on présente.
-#  button      Le libellé de ce bouton ; absent, « Essayer ».
+#  url         Facultatif : la page qu'un bouton ouvre dans le navigateur —
+#              un post du forum, par exemple. Elle commence par « https:// ».
+#              🔴 C'EST « command » OU « url », PAS LES DEUX : une nouveauté
+#              qui porte les deux est écartée.
+#  button      Le libellé de ce bouton ; absent, « Essayer » pour une
+#              commande, « Lire la suite » pour une page.
 #  icon_item   Facultatif : l'id de l'item dont l'icône accompagne la nouveauté.
 #
 #  Une nouveauté ne paraît d'elle-même qu'une fois, et l'encart en montre trois

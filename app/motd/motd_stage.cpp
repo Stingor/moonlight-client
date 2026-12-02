@@ -36,6 +36,7 @@ void MotdStage::StartSession(MotdWindows& windows, std::string_view today) {
   windows.open_asked = false;
   was_open_ = false;
   command_.reset();
+  address_.reset();
 
   const bool welcome = !welcome_wording_.empty() && memory_.welcome_hidden != welcome_wording_;
   std::vector<std::size_t> shown;
@@ -99,6 +100,8 @@ void MotdStage::FollowAnswer(MotdWindows& windows) {
     const MotdNews& news = table_.news()[shown_[*answer.button_of]];
     if (!news.command.empty()) {
       command_ = news.command;
+    } else if (!news.url.empty()) {
+      address_ = news.url;
     }
   }
 }
@@ -142,9 +145,12 @@ void MotdStage::Compose(MotdWindows& windows, const MotdLooks& looks) {
     if (news.icon_item_id != 0 && looks.icon_of) {
       view.icon = looks.icon_of(news.icon_item_id);
     }
-    if (!news.command.empty()) {
-      view.button = news.button.empty() ? std::string_view(ro::core::Tr("Essayer"))
-                                        : news.button.In(language);
+    if (!news.button.empty() && (!news.command.empty() || !news.url.empty())) {
+      view.button = news.button.In(language);
+    } else if (!news.command.empty()) {
+      view.button = ro::core::Tr("Essayer");
+    } else if (!news.url.empty()) {
+      view.button = ro::core::Tr("Lire la suite");
     }
     news_view_.push_back(view);
   }
@@ -158,6 +164,10 @@ void MotdStage::Compose(MotdWindows& windows, const MotdLooks& looks) {
 
 std::optional<std::string> MotdStage::TakeCommand() {
   return std::exchange(command_, std::nullopt);
+}
+
+std::optional<std::string> MotdStage::TakeAddress() {
+  return std::exchange(address_, std::nullopt);
 }
 
 }  // namespace moonclient

@@ -10810,6 +10810,9 @@ tr: P.Dodge
 fr: Essayer
 tr: Try
 
+fr: Lire la suite
+tr: Read more
+
 fr: Essayer dans l'éditeur
 tr: Try in the editor
 

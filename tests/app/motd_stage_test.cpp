@@ -243,6 +243,66 @@ TEST_CASE("Accueil : /motd rouvre tout, sans fondu, et le bouton tape sa ligne",
   stage.Advance(windows, {}, kStartMs);
   CHECK(stage.TakeCommand() == "/navi");
   CHECK_FALSE(stage.TakeCommand().has_value());
+  CHECK_FALSE(stage.TakeAddress().has_value());
+}
+
+TEST_CASE("Accueil : une adresse en https donne un bouton qui l'ouvre, et rien d'autre",
+          "[app][accueil]") {
+  const TempDirectory folder;
+  MotdStage stage;
+  MotdWindows windows;
+  stage.See(folder.path(), TableOf(R"(
+version: 1
+news:
+  - id: "forum"
+    date: "2026-11-30"
+    title: "Le post du forum"
+    url: "https://forum.example/viewtopic.php?t=12"
+  - id: "nommee"
+    date: "2026-11-29"
+    title: "Bouton nommé"
+    url: "https://forum.example/t=13"
+    button: { fr: "Voir le post", en: "See the post" }
+)"));
+  stage.StartSession(windows, kToday);
+  stage.Advance(windows, {}, kStartMs);
+  REQUIRE(windows.view.news.size() == 2);
+  CHECK(windows.view.news[0].button == "Lire la suite");
+  CHECK(windows.view.news[1].button == "Voir le post");
+
+  windows.answer.button_of = 0;
+  stage.Advance(windows, {}, kStartMs);
+  CHECK(stage.TakeAddress() == "https://forum.example/viewtopic.php?t=12");
+  CHECK_FALSE(stage.TakeAddress().has_value());
+  CHECK_FALSE(stage.TakeCommand().has_value());
+}
+
+TEST_CASE("Accueil : une adresse hors https, ou à côté d'une commande, écarte la nouveauté",
+          "[app][accueil]") {
+  const MotdTable table = TableOf(R"(
+version: 1
+news:
+  - id: "http"
+    date: "2026-11-01"
+    title: "En clair"
+    url: "http://forum.example/"
+  - id: "fichier"
+    date: "2026-11-01"
+    title: "Un fichier"
+    url: "file:///C:/Windows/System32/calc.exe"
+  - id: "les-deux"
+    date: "2026-11-01"
+    title: "Les deux"
+    command: "/navi"
+    url: "https://forum.example/"
+  - id: "bonne"
+    date: "2026-11-01"
+    title: "Bonne"
+    url: "https://forum.example/"
+)");
+  REQUIRE(table.news().size() == 1);
+  CHECK(table.news()[0].id == "bonne");
+  CHECK(table.refused().size() == 3);
 }
 
 TEST_CASE("Accueil : le fondu suit la lecture, et la retient", "[app][accueil]") {
