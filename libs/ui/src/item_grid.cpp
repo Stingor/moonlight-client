@@ -143,8 +143,9 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   drawn.max = ImVec2(drawn.min.x + size.x, drawn.min.y + size.y);
   ImGui::PushID(static_cast<int>(rank));
   ImGui::InvisibleButton("onglet", size);
-  drawn.clicked = ImGui::IsItemClicked();
-  const bool hovered = ImGui::IsItemHovered();
+  const bool own_pixel = OwnsTabPixel(drawn.max, look.lying, kTabOverlapPixels);
+  drawn.clicked = ImGui::IsItemClicked() && own_pixel;
+  const bool hovered = ImGui::IsItemHovered() && own_pixel;
   ImDrawList* const into = ImGui::GetWindowDrawList();
   if (tile) {
     if (blank_frame) {
@@ -202,7 +203,10 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
 }
 
 // Ce qu'un onglet dessiné apprend au résultat de la bande.
-void NoteTab(const TabDrawn& drawn, ItemTab tab, bool active, TabStripResult& result) {
+void NoteTab(const TabDrawn& drawn, ItemTab tab, bool active, TabStripResult& result, bool badge) {
+  if (badge && tab == ItemTab::kFavorite) {
+    DrawItemTabBadge(drawn.min, drawn.max);
+  }
   if (drawn.clicked) {
     result.chosen = tab;
   }
@@ -503,7 +507,8 @@ TabStripResult DrawItemTabs(std::span<const ItemTab> tabs, ItemTab current, cons
       }
       first = false;
       const bool active = tab == current;
-      NoteTab(DrawOneTab(tab, active, art, look, thickness), tab, active, result);
+      NoteTab(DrawOneTab(tab, active, art, look, thickness), tab, active, result,
+              look.favorite_badge);
     }
     ImGui::PopStyleVar();
     return result;
@@ -517,7 +522,8 @@ TabStripResult DrawItemTabs(std::span<const ItemTab> tabs, ItemTab current, cons
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0F, kTabOverlapPixels));
     for (const ItemTab tab : tabs) {
       const bool active = tab == current;
-      NoteTab(DrawOneTab(tab, active, art, look, thickness), tab, active, result);
+      NoteTab(DrawOneTab(tab, active, art, look, thickness), tab, active, result,
+              look.favorite_badge);
     }
     ImGui::PopStyleVar();
   }

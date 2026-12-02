@@ -114,6 +114,11 @@ TEST_CASE("@itemreset : la commande nue, et seulement pour le staff", "[app][cha
   CHECK(StaffItemResetCommand(kPlayer).empty());
 }
 
+TEST_CASE("@storeall : le bouton Ranger du staff, rien sans le droit", "[app][chat][staff]") {
+  CHECK(moonclient::StaffStoreAllCommand(kStaff) == "@storeall");
+  CHECK(moonclient::StaffStoreAllCommand(kPlayer).empty());
+}
+
 TEST_CASE("@item : la pile du serveur borne la demande", "[app][chat][staff]") {
   constexpr int kMoonlightItemAmountMax = 99'999;
   CHECK(StaffItemCommand(StaffItemGrant{.item_id = kIronOre, .amount = 50'000},

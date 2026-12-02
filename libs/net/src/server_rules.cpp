@@ -218,6 +218,20 @@ void Keep(sim::SessionSettings& session, SplitZenyMaxes& split, QuestBagRule& qu
     case ServerRuleKey::kQuestBagSlots:
       quest_bag.slots = rule.value;
       return;
+    case ServerRuleKey::kStorageAmountMax:
+      if (rule.value > 0) {
+        session.storage_amount_max = rule.value;
+      }
+      return;
+    case ServerRuleKey::kStorageFavorites:
+      session.storage_favorites_served = rule.value > 0;
+      return;
+    case ServerRuleKey::kStoragePartitionMax:
+      // ⚠ BORNÉ À UN OCTET : la partition voyage sur un seul.
+      if (rule.value > 0) {
+        session.storage_partition_max = std::min(rule.value, 255);
+      }
+      return;
   }
   // Une clé que ce client ne connaît pas : le serveur en a ajouté une.
 }

@@ -139,6 +139,7 @@ add_library(ro_net STATIC
     src/manner_points.cpp
     src/storage_facts.cpp
     src/storage_list.cpp
+    src/storage_partitions.cpp
     src/whisper.cpp
     src/whisper_blocks.cpp
     src/world_notice.cpp

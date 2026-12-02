@@ -273,6 +273,12 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
                  "porté, les favoris et l'œuf du familier sorti. Irréversible, et sans "
                  "confirmation."),
         true);
+    // « RANGER », À GAUCHE DE « VIDER » : posé après lui, il prend le rang suivant.
+    SetNextWindowTitleAction(
+        core::Tr("Ranger"),
+        core::Tr("Ranger l'inventory dans le storage (@storeall)\nDépose tous les items non "
+                 "portés dans la partition affichée du storage, sans confirmation."),
+        true);
   }
   // ⚠ L'INFOBULLE EST LE SEUL ANNONCEUR : la puce ne change pas d'aspect en
   // devenant cliquable, et c'est le dessin du client.
@@ -312,6 +318,9 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
   }
   if (view.staff_tools && TitleActionClicked(wipe_rank)) {
     action.staff_wipe = true;
+  }
+  if (view.staff_tools && TitleActionClicked(wipe_rank + 1)) {
+    action.staff_store_all = true;
   }
   if (!body_shown) {
     EndSkinnedWindow();

@@ -1,9 +1,11 @@
 #pragma once
 
 #include <cstdint>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ro/net/connection.h"
@@ -82,6 +84,32 @@ class StorageView {
   [[nodiscard]] std::span<const ro::ui::StorageShelfView> shelves() const noexcept {
     return shelves_;
   }
+  // L'ONGLET OUVERT : le coffre du serveur, ou la partition affichée quand les
+  // onglets sont des partitions.
+  [[nodiscard]] std::uint8_t open_shelf() const noexcept { return open_shelf_; }
+  // LES ONGLETS SONT-ILS LES PARTITIONS DU COFFRE ? Vrai quand le serveur les
+  // sert (règle `kStoragePartitionMax`) et n'annonce plus qu'un coffre — le
+  // sien, pas celui de la guilde. ⚠ Le coffre de guilde n'en a pas.
+  [[nodiscard]] bool partition_shelves() const noexcept { return partition_shelves_; }
+  // LE BANC : le raw puis les partitions, avec ce qu'elles portent ; vide quand
+  // le serveur ne sert pas le gestionnaire. Et son dernier refus, traduit.
+  [[nodiscard]] std::span<const ro::ui::StoragePartitionRow> bench_rows() const noexcept {
+    return bench_rows_;
+  }
+  [[nodiscard]] std::string_view bench_refusal() const noexcept { return bench_refusal_; }
+  // LA PASTILLE DE L'ONGLET DES FAVORIS : une pile vient de devenir favorite et
+  // l'onglet n'a pas été ouvert depuis.
+  [[nodiscard]] bool favorite_badge() const noexcept { return favorite_badge_; }
+  // LA REPRISE DES FAVORIS LOCAUX : vrai la première fois seulement, une fois par
+  // partie, pour que `app` l'envoie dès que le serveur dit les garder (lot 5, F1).
+  [[nodiscard]] bool TakeFavoriteImportTurn() noexcept {
+    return !std::exchange(favorite_import_done_, true);
+  }
+  // LES OBJETS DONT UNE PILE EST FAVORITE, quand le serveur les garde : la vente
+  // au PNJ s'en sert pour ne pas vendre ce qu'on garde.
+  [[nodiscard]] const std::set<std::uint32_t>& served_favorite_ids() const noexcept {
+    return served_favorite_ids_;
+  }
   [[nodiscard]] ro::ui::StorageTally tally() const noexcept { return tally_; }
   // L'icône de l'onglet des œufs, vide quand l'installation ne l'a pas, et la
   // même éteinte pour l'onglet au repos.
@@ -130,7 +158,12 @@ class StorageView {
   // Les cases, leurs sous-types, leurs valeurs et le compte : tout ce que la
   // porte `cells_cache_` garde d'une image à l'autre.
   void ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab, std::string_view filter,
-                    int sub_category);
+                    int sub_category, int partition);
+  // Les onglets quand ce sont des partitions : 0 (« non classé ») jusqu'au
+  // plafond du serveur, avec les noms et icônes du joueur par numéro.
+  void ShelvePartitions(const ro::sim::World& world, const StorageTabNames* tab_names);
+  // La pastille des favoris et la liste des objets favoris servis.
+  void NoteFavorites(const ro::sim::World& world, ro::ui::ItemTab tab);
 
   // ⚠ UN POINTEUR ET NON UNE COPIE : la liste est écrite ailleurs — au clic
   // suivant — et une copie montrerait l'étoile d'avant jusqu'au prochain
@@ -151,6 +184,22 @@ class StorageView {
   std::vector<std::uint32_t> creators_pending_;
   std::vector<std::string> names_;
   std::vector<ro::ui::StorageShelfView> shelves_;
+  // Les noms par défaut des partitions — « Non classé », « Partition 3 » —, que
+  // les onglets regardent : `StorageShelfView::name` n'est qu'une vue.
+  std::vector<std::string> partition_names_;
+  std::uint8_t open_shelf_ = ro::ui::kNoShelfOpen;
+  bool partition_shelves_ = false;
+  std::vector<ro::ui::StoragePartitionRow> bench_rows_;
+  // La pastille : le nombre de piles favorites à l'image d'avant, et si le coffre
+  // était ouvert. ⚠ UNE OUVERTURE NE L'ALLUME PAS, seul un ajout le fait.
+  int favorite_piles_seen_ = 0;
+  bool favorite_watch_armed_ = false;
+  bool favorite_badge_ = false;
+  bool favorite_import_done_ = false;
+  std::set<std::uint32_t> served_favorite_ids_;
+  std::string bench_refusal_;
+  // Le compte de réponses du gestionnaire déjà lu : un refus se dit une fois.
+  std::uint32_t bench_answers_seen_ = 0;
   std::vector<ro::ui::InventoryCellView> cells_;
   ro::ui::StorageTally tally_;
   ro::ui::SkinImage pet_egg_tab_icon_;

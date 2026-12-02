@@ -595,6 +595,36 @@ TEST_CASE("Coffre : la course de l'ascenseur mene a la derniere ligne",
   CHECK(std::ranges::max(at_bottom) == kManyRows);
 }
 
+TEST_CASE("Coffre : 3 600 puis 10 000 lignes, la derniere reste atteignable",
+          "[ui][coffre][defilement][grand]") {
+  // 🔴 LE PLAFOND DU COFFRE MONTE : la table doit mener a la derniere ligne et
+  // ne trier qu'une fois tant que rien ne bouge, quel que soit le nombre de
+  // lignes. Le decoupeur ne pose que les lignes visibles ; la hauteur des
+  // autres, elle, compte entiere dans la course.
+  for (const int rows : {3600, 10000}) {
+    CAPTURE(rows);
+    StorageProbe probe;
+    probe.cells = WellStocked(rows);
+    probe.tally = {.item_count = rows, .capacity = rows, .shown_count = rows};
+    probe.Settle();
+    REQUIRE(probe.state.order.size() == static_cast<std::size_t>(rows));
+    const std::uint64_t sorted_for = probe.state.sorted_for;
+    const ImVec2 point = FindRowPoint(probe);
+    REQUIRE(point.x >= 0.0F);
+
+    ScrollRowsTo(probe.state, kFarBelowPixels);
+    probe.Settle();
+    const std::vector<std::uint16_t> at_bottom = SweepRows(probe, point.x);
+    REQUIRE(Contiguous(at_bottom));
+    CHECK(std::ranges::max(at_bottom) == rows);
+
+    // Faire defiler ne change pas l'empreinte : le tri n'a aucune raison d'etre
+    // refait.
+    CHECK(probe.state.sorted_for == sorted_for);
+    CHECK(probe.state.order.size() == static_cast<std::size_t>(rows));
+  }
+}
+
 TEST_CASE("Coffre : un menu ouvert survit a sa ligne qui sort de la vue",
           "[ui][coffre][defilement]") {
   // 🔴 SEULES LES LIGNES VISIBLES SE POSENT, et le menu d'une ligne se pose AVEC

@@ -4733,6 +4733,93 @@ struct ZcMoonlightCookMastery {
   std::int16_t mastery = 0;
 };
 
+// PACKET_CZ_MOONLIGHT_STORAGE_PARTITION_SELECT
+struct CzMoonlightStoragePartitionSelect {
+  static constexpr std::uint16_t kOpcode = 0x0f72;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 5;
+
+  std::int16_t packetLength = 0;
+  std::uint8_t partition = 0;
+};
+
+// PACKET_CZ_MOONLIGHT_STORAGE_PARTITION_MOVE
+struct CzMoonlightStoragePartitionMove {
+  static constexpr std::uint16_t kOpcode = 0x0f73;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 7;
+
+  std::int16_t packetLength = 0;
+  std::uint16_t index = 0;
+  std::uint8_t partition = 0;
+};
+
+// PACKET_ZC_MOONLIGHT_STORAGE_PARTITIONS
+struct ZcMoonlightStoragePartitions {
+  static constexpr std::uint16_t kOpcode = 0x0f74;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 8;
+
+  std::uint8_t active = 0;
+  std::uint8_t flags = 0;
+  std::uint16_t count = 0;
+};
+
+// PACKET_ZC_MOONLIGHT_STORAGE_PARTITION_DEFS
+struct ZcMoonlightStoragePartitionDefs {
+  static constexpr std::uint16_t kOpcode = 0x0f75;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 6;
+
+  std::uint8_t result = 0;
+  std::uint8_t count = 0;
+};
+
+// PACKET_CZ_MOONLIGHT_STORAGE_PARTITION_EDIT
+struct CzMoonlightStoragePartitionEdit {
+  static constexpr std::uint16_t kOpcode = 0x0f76;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 37;
+
+  std::int16_t packetLength = 0;
+  std::uint8_t op = 0;
+  std::uint8_t id = 0;
+  std::uint8_t order = 0;
+  std::uint16_t size = 0;
+  std::uint32_t icon_item_id = 0;
+  std::string name;
+};
+
+// PACKET_CZ_MOONLIGHT_STORAGE_FAVORITE
+struct CzMoonlightStorageFavorite {
+  static constexpr std::uint16_t kOpcode = 0x0f77;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 7;
+
+  std::int16_t packetLength = 0;
+  std::uint16_t index = 0;
+  std::uint8_t favorite = 0;
+};
+
+// PACKET_ZC_MOONLIGHT_STORAGE_FAVORITE
+struct ZcMoonlightStorageFavorite {
+  static constexpr std::uint16_t kOpcode = 0x0f78;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 7;
+
+  std::uint16_t index = 0;
+  std::uint8_t favorite = 0;
+};
+
+// PACKET_CZ_MOONLIGHT_STORAGE_FAVORITE_IMPORT
+struct CzMoonlightStorageFavoriteImport {
+  static constexpr std::uint16_t kOpcode = 0x0f79;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 6;
+
+  std::uint16_t count = 0;
+};
+
 // PACKET_CZ_MOONLIGHT_OPEN_STORAGE
 struct CzMoonlightOpenStorage {
   static constexpr std::uint16_t kOpcode = 0x0f1d;
@@ -8883,6 +8970,20 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightJump& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightJump& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightCookMastery& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame,
+                          CzMoonlightStoragePartitionSelect& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame,
+                          CzMoonlightStoragePartitionMove& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame,
+                          ZcMoonlightStoragePartitions& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame,
+                          ZcMoonlightStoragePartitionDefs& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame,
+                          CzMoonlightStoragePartitionEdit& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightStorageFavorite& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStorageFavorite& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame,
+                          CzMoonlightStorageFavoriteImport& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightOpenStorage& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStorageList& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightReqMobinfo& packet);
@@ -9536,6 +9637,14 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightJump& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightJump& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightCookMastery& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightStoragePartitionSelect& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightStoragePartitionMove& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStoragePartitions& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStoragePartitionDefs& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightStoragePartitionEdit& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightStorageFavorite& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStorageFavorite& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightStorageFavoriteImport& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightOpenStorage& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStorageList& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightReqMobinfo& packet);

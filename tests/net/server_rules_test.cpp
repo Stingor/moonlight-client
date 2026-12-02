@@ -228,6 +228,33 @@ TEST_CASE("Règles du serveur : la plus grande pile d'un objet", "[net][rules]")
   CHECK(world.session().item_amount_max == kMoonlightItemAmountMax);
 }
 
+TEST_CASE("Règles du serveur : la plus grande pile du coffre de compte", "[net][rules]") {
+  constexpr std::int32_t kMoonlightItemAmountMax = 99'999;
+  constexpr std::int32_t kMoonlightStorageAmountMax = 9'999'999;
+  ro::sim::World world;
+  // Non dite : le coffre suit la pile du sac.
+  CHECK(world.session().storage_amount_max == 0);
+  CHECK(world.session().StorageAmountMax() == SessionSettings::kDefaultItemAmountMax);
+
+  ZcMoonlightServerRules told;
+  told.rules = {Rule(ServerRuleKey::kItemAmountMax, kMoonlightItemAmountMax)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().StorageAmountMax() == kMoonlightItemAmountMax);
+
+  told.rules = {Rule(ServerRuleKey::kStorageAmountMax, kMoonlightStorageAmountMax)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().StorageAmountMax() == kMoonlightStorageAmountMax);
+  // Le sac garde la sienne.
+  CHECK(world.session().item_amount_max == kMoonlightItemAmountMax);
+
+  // Nul ou négatif : ignoré.
+  told.rules = {Rule(ServerRuleKey::kStorageAmountMax, 0)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  told.rules = {Rule(ServerRuleKey::kStorageAmountMax, -1)};
+  REQUIRE(ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(world.session().StorageAmountMax() == kMoonlightStorageAmountMax);
+}
+
 TEST_CASE("Règles du serveur : le poids des pièces jointes d'un courrier", "[net][rules]") {
   constexpr std::int32_t kMoonlightMailWeight = 2000;
   ro::sim::World world;

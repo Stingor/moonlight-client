@@ -89,6 +89,15 @@ enum class ServerRuleKey : std::uint16_t {
   // nombre de places négatif, fait ignorer la paire.
   kQuestBagFirstSlot = 33,
   kQuestBagSlots = 34,
+  // LA PLUS GRANDE PILE DU COFFRE DE COMPTE (`MAX_STORAGE_AMOUNT`). Un plafond
+  // nul ou négatif est ignoré ; sans elle, le coffre suit `kItemAmountMax`.
+  kStorageAmountMax = 35,
+  // LE PLUS GRAND NUMÉRO DE PARTITION DU COFFRE (`MAX_STORAGE_PARTITION`), et la
+  // preuve que le serveur sert `CZ 0x0F72` / `0x0F73`. Nul ou négatif : ignoré.
+  kStoragePartitionMax = 36,
+  // LES FAVORIS DU COFFRE SONT AU SERVEUR, par pile : la preuve qu'il sert
+  // `CZ 0x0F77` / `0x0F79` et `ZC 0x0F78`.
+  kStorageFavorites = 37,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

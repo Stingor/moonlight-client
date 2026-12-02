@@ -62,6 +62,16 @@ class GameSettings {
   // est un geste isolé, il n'y a pas de rafale à amortir.
   void ToggleStorageFavorite(std::uint32_t item_id);
 
+  // 🔴 QUAND LE SERVEUR GARDE LES FAVORIS PAR PILE (lot 5, F1), la liste locale
+  // n'est plus qu'une REPRISE : rendue une fois, puis le fichier se renomme en
+  // `.migre` (gardé, pas effacé). Vide si le fichier n'existe pas ou a déjà
+  // servi.
+  [[nodiscard]] std::vector<std::uint32_t> TakeStorageFavoritesToImport();
+  // La liste se refait alors du coffre que le serveur a montré — les objets
+  // dont une pile est favorite —, en mémoire seulement : c'est elle que la vente
+  // au PNJ lit pour ne pas vendre ce qu'on garde.
+  void MirrorStorageFavorites(const std::set<std::uint32_t>& item_ids);
+
   // LE NOM ET L'ICÔNE QUE LE JOUEUR DONNE À SES COFFRES. ⚠ ENTIÈREMENT CLIENT :
   // le serveur appelle le sien « Storage Alt 3 » et n'en saura jamais rien.
   [[nodiscard]] const StorageTabNames& storage_tab_names() const noexcept {

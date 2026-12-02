@@ -105,4 +105,8 @@ void SendStaffMonster(std::string_view monster, int amount, ro::ui::SessionRight
 void SendStaffItemReset(ro::ui::SessionRights rights, ro::net::Connection& link,
                         const ro::sim::World& world);
 
+// LE `@storeall` DU BOUTON « Ranger » de l'inventaire, sous la même garde.
+void SendStaffStoreAll(ro::ui::SessionRights rights, ro::net::Connection& link,
+                       const ro::sim::World& world);
+
 }  // namespace moonclient

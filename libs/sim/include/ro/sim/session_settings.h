@@ -93,6 +93,19 @@ struct SessionSettings {
   // dépôt d'échange, un troc ou une demande du staff peut porter. Le défaut est
   // celui d'un rAthena d'usine.
   std::int32_t item_amount_max = kDefaultItemAmountMax;
+  // LA PLUS GRANDE PILE DU COFFRE DE COMPTE (`MAX_STORAGE_AMOUNT` du serveur),
+  // qui peut dépasser celle du sac. ZÉRO : le serveur ne l'a pas dite, et le
+  // coffre suit `item_amount_max` (voir `StorageAmountMax`). Le coffre de
+  // guilde reste à `item_amount_max`.
+  std::int32_t storage_amount_max = 0;
+  // 🔴 LE PLUS GRAND NUMÉRO DE PARTITION DU COFFRE (`MAX_STORAGE_PARTITION`), PREUVE
+  // que le serveur sert les partitions : zéro, aucune demande de partition ne
+  // part, et le coffre garde ses onglets de serveur.
+  int storage_partition_max = 0;
+  // 🔴 LE SERVEUR GARDE LES FAVORIS DU COFFRE PAR PILE (lot 5, F1) : la liste
+  // locale par identifiant ne sert plus que de reprise, une fois, et l'étoile
+  // vient du drapeau de la liste du coffre.
+  bool storage_favorites_served = false;
   // LE POIDS QUE LES PIÈCES JOINTES D'UN COURRIER PORTENT AU PLUS, dans l'unité
   // de `ro::sim::MailAddedWeight`. ZÉRO : le serveur ne limite rien, ou ne l'a
   // pas dit — aucun nombre ne se cite alors.
@@ -155,6 +168,12 @@ struct SessionSettings {
   static constexpr std::int32_t kDefaultItemAmountMax = 30'000;
   // La taxe entière : le vendeur ne touche rien.
   static constexpr int kMaxVendingTaxPermyriad = 10'000;
+
+  // La plus grande pile du coffre de compte, ou celle du sac tant que le
+  // serveur ne l'a pas dite.
+  [[nodiscard]] std::int32_t StorageAmountMax() const noexcept {
+    return storage_amount_max > 0 ? storage_amount_max : item_amount_max;
+  }
 
   // La portée du jeu, ou la vue tant que le serveur ne l'a pas dite.
   [[nodiscard]] int GameAreaCells() const noexcept {

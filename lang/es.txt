@@ -26080,3 +26080,114 @@ tr: Brasas
 
 fr: Lueur de la flamme
 tr: Resplandor de la llama
+
+fr: %d partitions au plus : supprimez-en une pour en créer une autre.
+tr: %d particiones como máximo: elimina una para crear otra.
+
+fr: %s : %d / %d cases
+tr: %s: %d / %d casillas
+
+fr: (%d à %d)
+tr: (%d a %d)
+
+fr: (le vrac en cède %d)
+tr: (Sin clasificar puede ceder %d)
+
+fr: @storage N ouvre la partition N, @storeall N y range votre inventory.
+tr: @storage N abre la partición N, @storeall N guarda allí tu inventory.
+
+fr: Cette partition n'existe plus.
+tr: Esta partición ya no existe.
+
+fr: Choisissez une partition pour la modifier.
+tr: Elige una partición para modificarla.
+
+fr: Comment ça marche ?
+tr: ¿Cómo funciona?
+
+fr: Confirmer la suppression
+tr: Confirmar la eliminación
+
+fr: Créer : une partition prend une taille sur le vrac, en cases. Jusqu'à %d partitions.
+tr: Crear: una partición toma su tamaño, en casillas, de Sin clasificar. Hasta %d particiones.
+
+fr: Dans le storage :
+tr: En el storage:
+
+fr: Descendre
+tr: Bajar
+
+fr: Le serveur a refusé cette opération.
+tr: El servidor rechazó esta operación.
+
+fr: Le vrac n'a pas assez de cases libres pour cette taille.
+tr: Sin clasificar no tiene suficientes casillas libres para este tamaño.
+
+fr: Les partitions sont indisponibles pour le moment : réessayez plus tard.
+tr: Las particiones no están disponibles por ahora: inténtalo más tarde.
+
+fr: Monter
+tr: Subir
+
+fr: Monter / Descendre : l'ordre des onglets du storage.
+tr: Subir / Bajar: el orden de las pestañas del storage.
+
+fr: Nouvelle
+tr: Nueva
+
+fr: Ouvrez le storage pour gérer ses partitions.
+tr: Abre el storage para gestionar sus particiones.
+
+fr: Partition
+tr: Partición
+
+fr: Partitions
+tr: Particiones
+
+fr: Partitions du storage
+tr: Particiones del storage
+
+fr: Redimensionner
+tr: Redimensionar
+
+fr: Redimensionner : jamais sous ce qu'elle contient, jamais au-delà de ce que le vrac peut céder.
+tr: Redimensionar: nunca por debajo de lo que contiene, nunca más allá de lo que Sin clasificar puede ceder.
+
+fr: Ses items retourneront dans le vrac.
+tr: Sus items volverán a Sin clasificar.
+
+fr: Supprimer : ses items retournent dans le vrac. Rien ne se perd.
+tr: Eliminar: sus items vuelven a Sin clasificar. No se pierde nada.
+
+fr: Taille : un vrai quota. Une partition pleine refuse un item neuf, mais une pile déjà là grossit encore.
+tr: Tamaño: una cuota real. Una partición llena rechaza un item nuevo, pero una pila que ya está allí sigue creciendo.
+
+fr: Trop d'opérations à la suite : attendez un instant.
+tr: Demasiadas operaciones seguidas: espera un momento.
+
+fr: Une partition ne peut pas être plus petite que ce qu'elle contient.
+tr: Una partición no puede ser más pequeña que lo que contiene.
+
+fr: Votre storage est un disque, et ses partitions le découpent sans rien déplacer : chaque item reste dans le storage, il porte seulement la marque d'une partition.
+tr: Tu storage es un disco, y sus particiones lo dividen sin mover nada: cada item se queda en el storage, solo lleva la marca de una partición.
+
+fr: Vous avez déjà le nombre maximal de partitions.
+tr: Ya tienes el número máximo de particiones.
+
+fr: Vrac
+tr: Sin clasificar
+
+fr: Vrac : ce que vous n'avez rangé nulle part. Il prend toute la place que les partitions laissent libre.
+tr: Sin clasificar: lo que no has guardado en ninguna parte. Ocupa todo el espacio que dejan libre las particiones.
+
+fr: glissez un item du storage sur un onglet pour l'y ranger.
+tr: arrastra un item del storage a una pestaña para guardarlo allí.
+
+fr: un clic sur un onglet montre sa partition ; vos dépôts y vont.
+tr: un clic en una pestaña muestra su partición; tus depósitos van allí.
+
+fr: Saisissez l'id d'un item pour prendre son icône.
+tr: Escribe el id de un item para tomar su icono.
+
+fr: Ranger l'inventory dans le storage (@storeall)\nDépose tous les items non portés dans la partition affichée du storage, sans confirmation.
+tr: Guardar el inventory en el storage (@storeall)\nDeposita todos los items no equipados en la partición mostrada del storage, sin confirmación.

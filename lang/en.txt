@@ -26080,3 +26080,114 @@ tr: Embers
 
 fr: Lueur de la flamme
 tr: Flame glow
+
+fr: %d partitions au plus : supprimez-en une pour en créer une autre.
+tr: %d partitions at most: delete one to create another.
+
+fr: %s : %d / %d cases
+tr: %s: %d / %d slots
+
+fr: (%d à %d)
+tr: (%d to %d)
+
+fr: (le vrac en cède %d)
+tr: (Unsorted can give %d)
+
+fr: @storage N ouvre la partition N, @storeall N y range votre inventory.
+tr: @storage N opens partition N, @storeall N stores your inventory there.
+
+fr: Cette partition n'existe plus.
+tr: This partition no longer exists.
+
+fr: Choisissez une partition pour la modifier.
+tr: Choose a partition to edit it.
+
+fr: Comment ça marche ?
+tr: How does it work?
+
+fr: Confirmer la suppression
+tr: Confirm deletion
+
+fr: Créer : une partition prend une taille sur le vrac, en cases. Jusqu'à %d partitions.
+tr: Create: a partition takes its size, in slots, from Unsorted. Up to %d partitions.
+
+fr: Dans le storage :
+tr: In the storage:
+
+fr: Descendre
+tr: Move down
+
+fr: Le serveur a refusé cette opération.
+tr: The server refused this operation.
+
+fr: Le vrac n'a pas assez de cases libres pour cette taille.
+tr: Unsorted does not have enough free slots for this size.
+
+fr: Les partitions sont indisponibles pour le moment : réessayez plus tard.
+tr: Partitions are unavailable for now: try again later.
+
+fr: Monter
+tr: Move up
+
+fr: Monter / Descendre : l'ordre des onglets du storage.
+tr: Move up / Move down: the order of the storage tabs.
+
+fr: Nouvelle
+tr: New
+
+fr: Ouvrez le storage pour gérer ses partitions.
+tr: Open the storage to manage its partitions.
+
+fr: Partition
+tr: Partition
+
+fr: Partitions
+tr: Partitions
+
+fr: Partitions du storage
+tr: Storage partitions
+
+fr: Redimensionner
+tr: Resize
+
+fr: Redimensionner : jamais sous ce qu'elle contient, jamais au-delà de ce que le vrac peut céder.
+tr: Resize: never below what it holds, never beyond what Unsorted can give.
+
+fr: Ses items retourneront dans le vrac.
+tr: Its items will go back to Unsorted.
+
+fr: Supprimer : ses items retournent dans le vrac. Rien ne se perd.
+tr: Delete: its items go back to Unsorted. Nothing is lost.
+
+fr: Taille : un vrai quota. Une partition pleine refuse un item neuf, mais une pile déjà là grossit encore.
+tr: Size: a real quota. A full partition refuses a new item, but a stack already there still grows.
+
+fr: Trop d'opérations à la suite : attendez un instant.
+tr: Too many operations in a row: wait a moment.
+
+fr: Une partition ne peut pas être plus petite que ce qu'elle contient.
+tr: A partition cannot be smaller than what it holds.
+
+fr: Votre storage est un disque, et ses partitions le découpent sans rien déplacer : chaque item reste dans le storage, il porte seulement la marque d'une partition.
+tr: Your storage is a disk, and its partitions divide it without moving anything: each item stays in the storage, it only carries a partition's mark.
+
+fr: Vous avez déjà le nombre maximal de partitions.
+tr: You already have the maximum number of partitions.
+
+fr: Vrac
+tr: Unsorted
+
+fr: Vrac : ce que vous n'avez rangé nulle part. Il prend toute la place que les partitions laissent libre.
+tr: Unsorted: what you have not filed anywhere. It takes all the room the partitions leave free.
+
+fr: glissez un item du storage sur un onglet pour l'y ranger.
+tr: drag an item from the storage onto a tab to file it there.
+
+fr: un clic sur un onglet montre sa partition ; vos dépôts y vont.
+tr: clicking a tab shows its partition; your deposits go there.
+
+fr: Saisissez l'id d'un item pour prendre son icône.
+tr: Type an item's id to take its icon.
+
+fr: Ranger l'inventory dans le storage (@storeall)\nDépose tous les items non portés dans la partition affichée du storage, sans confirmation.
+tr: Store the inventory in the storage (@storeall)\nDeposits every item not worn into the storage's shown partition, without confirmation.

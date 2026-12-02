@@ -41,7 +41,7 @@ constexpr std::array<std::uint16_t, 475> kOffsets = {{
 }};
 
 // Triée par opcode : la recherche est dichotomique.
-constexpr std::array<Entry, 453> kParsed = {{
+constexpr std::array<Entry, 458> kParsed = {{
     Entry{0x0072, "clif_parse_UseSkillToId", 0, 3},
     Entry{0x007d, "clif_parse_LoadEndAck", 3, 0},
     Entry{0x007e, "clif_parse_UseSkillToPosMoreInfo", 3, 5},
@@ -495,6 +495,11 @@ constexpr std::array<Entry, 453> kParsed = {{
     Entry{0x0f6b, "clif_parse_moonlight_quest_progress_req", 475, 0},
     Entry{0x0f6d, "clif_parse_moonlight_npc_abort", 475, 0},
     Entry{0x0f70, "clif_parse_moonlight_attendance_collect", 475, 0},
+    Entry{0x0f72, "clif_parse_moonlight_storage_partition_select", 475, 0},
+    Entry{0x0f73, "clif_parse_moonlight_storage_partition_move", 475, 0},
+    Entry{0x0f76, "clif_parse_moonlight_storage_partition_edit", 475, 0},
+    Entry{0x0f77, "clif_parse_moonlight_storage_favorite", 475, 0},
+    Entry{0x0f79, "clif_parse_moonlight_storage_favorite_import", 475, 0},
 }};
 
 }  // namespace

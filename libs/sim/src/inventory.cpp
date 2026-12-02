@@ -163,6 +163,77 @@ bool Inventory::SetFavorite(std::uint16_t client_slot, bool favorite) {
   return true;
 }
 
+bool Inventory::SetPartition(std::uint16_t client_slot, std::uint8_t partition) {
+  const auto found = LowerBoundBySlot(items_, client_slot);
+  if (found == items_.end() || found->client_slot != client_slot) {
+    return false;
+  }
+  if (found->partition != partition) {
+    found->partition = partition;
+    ++revision_;
+  }
+  return true;
+}
+
+void Inventory::ClearPartitions() {
+  for (InventoryItem& item : items_) {
+    item.partition = 0;
+  }
+  ++revision_;
+}
+
+void Inventory::SetPartitionDefs(std::vector<StoragePartitionDef> defs, std::uint8_t result) {
+  std::ranges::stable_sort(defs, {}, &StoragePartitionDef::order);
+  partition_defs_ = std::move(defs);
+  // 🔴 LA PARTITION AFFICHÉE A PU DISPARAÎTRE (R5) : le serveur dépose alors au
+  // vrac, et l'onglet doit le dire.
+  if (active_partition_ != 0 && PartitionDef(active_partition_) == nullptr) {
+    active_partition_ = 0;
+  }
+  partition_result_ = result;
+  partition_defs_known_ = true;
+  ++partition_answers_;
+  ++revision_;
+}
+
+const StoragePartitionDef* Inventory::PartitionDef(std::uint8_t id) const noexcept {
+  for (const StoragePartitionDef& def : partition_defs_) {
+    if (def.id == id) {
+      return &def;
+    }
+  }
+  return nullptr;
+}
+
+int Inventory::PartitionUsed(std::uint8_t id) const noexcept {
+  int used = 0;
+  for (const InventoryItem& item : items_) {
+    if (item.partition == id) {
+      ++used;
+    }
+  }
+  return used;
+}
+
+int Inventory::PartitionCapacity(std::uint8_t id) const noexcept {
+  if (id != 0) {
+    const StoragePartitionDef* const def = PartitionDef(id);
+    return def == nullptr ? 0 : def->size;
+  }
+  int allotted = 0;
+  for (const StoragePartitionDef& def : partition_defs_) {
+    allotted += def.size;
+  }
+  return std::max(0, capacity_ - allotted);
+}
+
+void Inventory::SetActivePartition(std::uint8_t partition) {
+  if (active_partition_ != partition) {
+    active_partition_ = partition;
+    ++revision_;
+  }
+}
+
 namespace {
 
 // Les six mutations ci-dessous ne different que par ce qu'elles ecrivent : la

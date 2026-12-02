@@ -11186,6 +11186,236 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightCookMastery& packet) {
   return out;
 }
 
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightStoragePartitionSelect& packet) {
+  if (frame.size() != CzMoonlightStoragePartitionSelect::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightStoragePartitionSelect::kOpcode) {
+    return false;
+  }
+  packet.packetLength = static_cast<std::int16_t>(reader.I16());
+  packet.partition = static_cast<std::uint8_t>(reader.U8());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightStoragePartitionSelect& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightStoragePartitionSelect::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightStoragePartitionSelect::kOpcode);
+  writer.I16(static_cast<std::int16_t>(packet.packetLength));
+  writer.U8(static_cast<std::uint8_t>(packet.partition));
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightStoragePartitionMove& packet) {
+  if (frame.size() != CzMoonlightStoragePartitionMove::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightStoragePartitionMove::kOpcode) {
+    return false;
+  }
+  packet.packetLength = static_cast<std::int16_t>(reader.I16());
+  packet.index = static_cast<std::uint16_t>(reader.U16());
+  packet.partition = static_cast<std::uint8_t>(reader.U8());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightStoragePartitionMove& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightStoragePartitionMove::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightStoragePartitionMove::kOpcode);
+  writer.I16(static_cast<std::int16_t>(packet.packetLength));
+  writer.U16(static_cast<std::uint16_t>(packet.index));
+  writer.U8(static_cast<std::uint8_t>(packet.partition));
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStoragePartitions& packet) {
+  if (frame.size() < ZcMoonlightStoragePartitions::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightStoragePartitions::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.active = static_cast<std::uint8_t>(reader.U8());
+  packet.flags = static_cast<std::uint8_t>(reader.U8());
+  packet.count = static_cast<std::uint16_t>(reader.U16());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightStoragePartitions& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightStoragePartitions::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightStoragePartitions::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U8(static_cast<std::uint8_t>(packet.active));
+  writer.U8(static_cast<std::uint8_t>(packet.flags));
+  writer.U16(static_cast<std::uint16_t>(packet.count));
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStoragePartitionDefs& packet) {
+  if (frame.size() < ZcMoonlightStoragePartitionDefs::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightStoragePartitionDefs::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.result = static_cast<std::uint8_t>(reader.U8());
+  packet.count = static_cast<std::uint8_t>(reader.U8());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightStoragePartitionDefs& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightStoragePartitionDefs::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightStoragePartitionDefs::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U8(static_cast<std::uint8_t>(packet.result));
+  writer.U8(static_cast<std::uint8_t>(packet.count));
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightStoragePartitionEdit& packet) {
+  if (frame.size() != CzMoonlightStoragePartitionEdit::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightStoragePartitionEdit::kOpcode) {
+    return false;
+  }
+  packet.packetLength = static_cast<std::int16_t>(reader.I16());
+  packet.op = static_cast<std::uint8_t>(reader.U8());
+  packet.id = static_cast<std::uint8_t>(reader.U8());
+  packet.order = static_cast<std::uint8_t>(reader.U8());
+  packet.size = static_cast<std::uint16_t>(reader.U16());
+  packet.icon_item_id = static_cast<std::uint32_t>(reader.U32());
+  packet.name = reader.FixedString(24);
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightStoragePartitionEdit& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightStoragePartitionEdit::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightStoragePartitionEdit::kOpcode);
+  writer.I16(static_cast<std::int16_t>(packet.packetLength));
+  writer.U8(static_cast<std::uint8_t>(packet.op));
+  writer.U8(static_cast<std::uint8_t>(packet.id));
+  writer.U8(static_cast<std::uint8_t>(packet.order));
+  writer.U16(static_cast<std::uint16_t>(packet.size));
+  writer.U32(static_cast<std::uint32_t>(packet.icon_item_id));
+  writer.FixedString(packet.name, 24);
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightStorageFavorite& packet) {
+  if (frame.size() != CzMoonlightStorageFavorite::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightStorageFavorite::kOpcode) {
+    return false;
+  }
+  packet.packetLength = static_cast<std::int16_t>(reader.I16());
+  packet.index = static_cast<std::uint16_t>(reader.U16());
+  packet.favorite = static_cast<std::uint8_t>(reader.U8());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightStorageFavorite& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightStorageFavorite::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightStorageFavorite::kOpcode);
+  writer.I16(static_cast<std::int16_t>(packet.packetLength));
+  writer.U16(static_cast<std::uint16_t>(packet.index));
+  writer.U8(static_cast<std::uint8_t>(packet.favorite));
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStorageFavorite& packet) {
+  if (frame.size() < ZcMoonlightStorageFavorite::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightStorageFavorite::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.index = static_cast<std::uint16_t>(reader.U16());
+  packet.favorite = static_cast<std::uint8_t>(reader.U8());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightStorageFavorite& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightStorageFavorite::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightStorageFavorite::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U16(static_cast<std::uint16_t>(packet.index));
+  writer.U8(static_cast<std::uint8_t>(packet.favorite));
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, CzMoonlightStorageFavoriteImport& packet) {
+  if (frame.size() < CzMoonlightStorageFavoriteImport::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != CzMoonlightStorageFavoriteImport::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.count = static_cast<std::uint16_t>(reader.U16());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const CzMoonlightStorageFavoriteImport& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(CzMoonlightStorageFavoriteImport::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(CzMoonlightStorageFavoriteImport::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U16(static_cast<std::uint16_t>(packet.count));
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
 bool Decode(std::span<const std::uint8_t> frame, CzMoonlightOpenStorage& packet) {
   if (frame.size() != CzMoonlightOpenStorage::kWireSize) {
     return false;

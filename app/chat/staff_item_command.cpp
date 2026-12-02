@@ -38,6 +38,13 @@ std::string StaffItemResetCommand(ro::ui::SessionRights rights) {
   return "@itemreset";
 }
 
+std::string StaffStoreAllCommand(ro::ui::SessionRights rights) {
+  if (!rights.staff_tools) {
+    return {};
+  }
+  return "@storeall";
+}
+
 std::string StaffMonsterCommand(std::string_view monster, int amount,
                                 ro::ui::SessionRights rights) {
   if (!rights.staff_tools || monster.empty() || amount <= 0) {

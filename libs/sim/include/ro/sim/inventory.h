@@ -116,6 +116,14 @@ struct InventoryItem {
   // donc bien un fait du monde et non un réglage d'affichage.
   bool favorite = false;
 
+  // LA PARTITION DU COFFRE où le joueur a rangé cette case — 0, non classé.
+  // Un fait du monde, gardé par le serveur (`ZC 0x0F74`) : seul le coffre de
+  // compte en porte, les autres contenants la laissent à zéro.
+  //
+  // ⚠ UN DÉPÔT ÉCRASE LA CASE (`Put`) et la remet à zéro ; le serveur redit sa
+  // marque juste derrière.
+  std::uint8_t partition = 0;
+
   [[nodiscard]] bool equipped() const noexcept { return worn_at != 0; }
   [[nodiscard]] bool rented() const noexcept { return rental_until_unix_s != 0; }
 };
@@ -360,6 +368,21 @@ struct RefusedPickup {
 // deux relevés de l'appelant, qui lit à chaque image.
 inline constexpr std::size_t kRefusedPickupsKept = 8;
 
+// UNE PARTITION DU COFFRE, telle que le serveur la définit (`ZC 0x0F75`). Le
+// joueur la crée, la nomme, la décore, la redimensionne et l'ordonne ; le raw
+// (partition 0) n'en a pas — il reçoit ce que rien ne classe.
+struct StoragePartitionDef {
+  std::uint8_t id = 0;
+  // Le rang d'affichage, 0 en tête.
+  std::uint8_t order = 0;
+  // LE QUOTA DE CASES, que le serveur applique : une case neuve n'y entre que
+  // s'il en reste.
+  std::uint16_t size = 0;
+  // Un identifiant d'objet, 0 : aucune icône.
+  std::uint32_t icon_item_id = 0;
+  std::string name;
+};
+
 // UN CONTENANT : le sac, la charrette ou un coffre.
 //
 // ⚠ IL SE REMPLIT EN PLUSIEURS PAQUETS, et il faut le savoir : le serveur
@@ -420,6 +443,42 @@ class Inventory {
   // n'annonce le favori que par ce chemin ; ouvrir l'objet en écriture
   // inviterait à corriger tout le reste sans qu'il le sache.
   bool SetFavorite(std::uint16_t client_slot, bool favorite);
+
+  // ── LES PARTITIONS DU COFFRE (`ZC 0x0F74`) ────────────────────────────────
+  //
+  // Le serveur range le coffre en partitions sans déplacer un objet : une
+  // MARQUE par case, et la partition affichée, où vont les dépôts. Seul le
+  // coffre de compte s'en sert.
+  //
+  // La marque d'une case. Faux si la case est vide.
+  bool SetPartition(std::uint16_t client_slot, std::uint8_t partition);
+  // Toutes les cases retombent à zéro : une liste neuve de marques commence.
+  void ClearPartitions();
+  // La partition affichée, telle que le serveur la tient.
+  void SetActivePartition(std::uint8_t partition);
+  [[nodiscard]] std::uint8_t active_partition() const noexcept { return active_partition_; }
+
+  // ── LE GESTIONNAIRE DE PARTITIONS (`ZC 0x0F75`) ──────────────────────────
+  //
+  // Les définitions, triées par rang, et le verdict de la dernière opération
+  // (`result`, 0 = rien à signaler). ⚠ ELLES SURVIVENT À `BeginFill` : le
+  // serveur les envoie juste avant la liste, et les redit après chaque
+  // opération.
+  void SetPartitionDefs(std::vector<StoragePartitionDef> defs, std::uint8_t result);
+  [[nodiscard]] std::span<const StoragePartitionDef> partition_defs() const noexcept {
+    return partition_defs_;
+  }
+  [[nodiscard]] const StoragePartitionDef* PartitionDef(std::uint8_t id) const noexcept;
+  // Le serveur a-t-il dit ses définitions ? Faux : il ne sert pas le gestionnaire.
+  [[nodiscard]] bool partition_defs_known() const noexcept { return partition_defs_known_; }
+  // Le verdict de la dernière opération, et un compteur qui avance à chaque
+  // réponse : l'appelant montre un refus une fois, pas à chaque image.
+  [[nodiscard]] std::uint8_t partition_result() const noexcept { return partition_result_; }
+  [[nodiscard]] std::uint32_t partition_answers() const noexcept { return partition_answers_; }
+  // Les cases occupées d'une partition, raw compris.
+  [[nodiscard]] int PartitionUsed(std::uint8_t id) const noexcept;
+  // Son quota ; pour le raw, la capacité du coffre moins la somme des tailles.
+  [[nodiscard]] int PartitionCapacity(std::uint8_t id) const noexcept;
 
   // ── CE QUE LES ACCUSÉS DU SERVEUR CHANGENT SUR UN OBJET EN PLACE ───────────
   //
@@ -623,6 +682,13 @@ class Inventory {
   int quest_capacity_ = 0;
   std::int64_t weight_ = 0;
   std::int64_t max_weight_ = 0;
+  // La partition affichée du coffre. ⚠ ELLE SURVIT À `BeginFill` : le serveur la
+  // garde d'une ouverture à l'autre, et la redit après chaque liste.
+  std::uint8_t active_partition_ = 0;
+  std::vector<StoragePartitionDef> partition_defs_;
+  std::uint32_t partition_answers_ = 0;
+  std::uint8_t partition_result_ = 0;
+  bool partition_defs_known_ = false;
   bool filling_ = false;
 };
 

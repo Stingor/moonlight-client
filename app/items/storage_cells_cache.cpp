@@ -16,7 +16,8 @@ bool StorageCellsCache::NeedsRebuild(const StorageCellsInputs& now) {
       now.filter == filter_ && now.sub_category == sub_category_ &&
       now.facts_generation == facts_generation_ && now.icons_generation == icons_generation_ &&
       now.creators_revision == creators_revision_ && now.language_serial == language_serial_ &&
-      now.server_db_known == server_db_known_ && favorites == favorites_;
+      now.server_db_known == server_db_known_ && now.partition == partition_ &&
+      favorites == favorites_;
   if (same) {
     return false;
   }
@@ -31,6 +32,7 @@ bool StorageCellsCache::NeedsRebuild(const StorageCellsInputs& now) {
   creators_revision_ = now.creators_revision;
   language_serial_ = now.language_serial;
   server_db_known_ = now.server_db_known;
+  partition_ = now.partition;
   return true;
 }
 

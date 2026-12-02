@@ -181,6 +181,15 @@ void DragItemFrom(const InventoryCellView& cell, ItemHolder mine, ImVec2 padding
 // `same` ouvre cette porte, et il est faux partout ailleurs.
 [[nodiscard]] ItemTransferAsk AcceptItemDrop(ItemHolder mine, bool same = false);
 
+// LA SOURIS EST-ELLE SUR UN PIXEL À CET ONGLET, et non sur celui qu'il partage
+// avec le suivant ? 🔴 LES ONGLETS SE CHEVAUCHENT (`overlap`, négatif), et sur ce
+// pixel les deux se disaient survolés : deux infobulles fondues en une. Le
+// pixel commun va au suivant, celui qui est posé par-dessus.
+[[nodiscard]] inline bool OwnsTabPixel(ImVec2 max, bool lying, float overlap) {
+  const ImVec2 mouse = ImGui::GetIO().MousePos;
+  return lying ? mouse.x < max.x + overlap : mouse.y < max.y + overlap;
+}
+
 // L'INFOBULLE D'UNE CASE : son nom, et sa quantité s'il y en a plus d'un.
 //
 // 🔴 SA MARGE SE PASSE, elle ne se prend pas au style. Une infobulle est une
@@ -224,6 +233,9 @@ struct TabStripLook {
   // ⚠ LE PONT DE L'ONGLET ACTIF SUIT : il prolonge le corps de la tuile, et un
   // pont gris-bleu sous un cœur blanc se verrait comme un défaut.
   bool favorite_tinted = true;
+  // LA PASTILLE ROUGE DE L'ONGLET DES FAVORIS : un objet vient d'y entrer, et le
+  // joueur n'est pas encore allé voir. C'est l'appelant qui sait quand l'éteindre.
+  bool favorite_badge = false;
   // L'ICÔNE POSÉE SUR L'ONGLET DES ŒUFS, que l'installation ne dessine pas : il
   // n'a que le cadre vierge des coffres. Sans elle, l'onglet retombe sur son
   // libellé — un cadre vide ne dirait pas ce qu'il range.
@@ -300,6 +312,10 @@ struct TabStripResult {
 // ⚠ `length` NE VAUT QUE POUR LA BANDE DEBOUT : c'est la hauteur de son enfant,
 // celle de la grille qu'elle longe. La rangée couchée, elle, tient sur une ligne
 // du flux et se fabrique sa hauteur à partir de `thickness`.
+// LA PASTILLE ROUGE D'UN ONGLET, au coin haut-droit de sa tuile : quelque chose
+// y est arrivé que le joueur n'a pas encore vu (voir `TabStripLook::favorite_badge`).
+void DrawItemTabBadge(ImVec2 tile_min, ImVec2 tile_max);
+
 [[nodiscard]] TabStripResult DrawItemTabs(std::span<const ItemTab> tabs, ItemTab current,
                                           const SkinArt& art, TabStripLook look, float thickness,
                                           float length);

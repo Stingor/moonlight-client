@@ -32,6 +32,9 @@ struct StorageCellsInputs {
   std::size_t language_serial = 0;
   // La base du serveur est-elle lue ? Elle dit les objets de quête du coffre.
   bool server_db_known = false;
+  // LA PARTITION MONTRÉE, ou -1 quand les onglets ne sont pas des partitions et
+  // que tout le coffre se voit.
+  int partition = -1;
 };
 
 // LA PORTE DES CASES DU COFFRE : dit quand elles sont à refaire.
@@ -64,6 +67,7 @@ class StorageCellsCache {
   std::uint64_t creators_revision_ = 0;
   std::size_t language_serial_ = 0;
   bool server_db_known_ = false;
+  int partition_ = -1;
 };
 
 }  // namespace moonclient

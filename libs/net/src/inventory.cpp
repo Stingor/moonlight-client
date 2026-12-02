@@ -173,6 +173,11 @@ void AddToHolder(sim::Inventory& holder, sim::InventoryItem arriving) {
     // Une pile portée qu'on complète — des flèches rachetées — reste portée :
     // aucun accusé de pose ne suit.
     arriving.worn_at = already->worn_at;
+    // 🔴 ET UNE PILE DU COFFRE GARDE SON FAVORI ET SA PARTITION (R5) : l'ajout ne
+    // porte ni l'un ni l'autre. Remis à zéro, l'étoile s'éteignait à chaque dépôt
+    // sur la pile — et la protection à la vente tombait avec elle.
+    arriving.favorite = arriving.favorite || already->favorite;
+    arriving.partition = already->partition;
   }
   holder.Put(std::move(arriving));
 }

@@ -12,6 +12,7 @@
 #include "ro/ui/skin_popup.h"
 
 #include "item_grid.h"
+#include "table_cells.h"
 #include "transfer_freeze.h"
 
 namespace ro::ui {
@@ -158,6 +159,7 @@ void DrawRowMenu(const InventoryCellView& cell, StorageWindowState& state,
   if (ImGui::MenuItem(cell.favorite ? core::Tr("Retirer des favoris")
                                     : core::Tr("Ajouter aux favoris"))) {
     action.toggle_favorite_id = cell.item_id;
+    action.toggle_favorite_slot = cell.client_slot;
   }
   EndSkinPopup();
 }
@@ -198,6 +200,7 @@ void DrawStorageRow(const InventoryCellView& cell, StorageWindowState& state,
       // client : une ligne de coffre se clique à gauche, une case de sac se
       // double-clique.
       action.toggle_favorite_id = cell.item_id;
+      action.toggle_favorite_slot = cell.client_slot;
     } else if (ImGui::GetIO().KeyShift || cell.amount <= 1) {
       // ⚠ LE VERBE DÉCIDE MÊME QUAND IL EST `kNothing` : l'appelant lit alors
       // une place NULLE, et sait qu'il n'y avait nulle part où retirer.
@@ -269,15 +272,16 @@ void DrawStorageRow(const InventoryCellView& cell, StorageWindowState& state,
     }
   }
   if (ImGui::TableSetColumnIndex(StorageColumnRank(StorageColumn::kAmount))) {
-    ImGui::Text("%d", cell.amount);
+    // Coupée par une colonne que le joueur a rétrécie, elle se lit entière au
+    // survol.
+    CellText(std::to_string(cell.amount));
   }
   if (ImGui::TableSetColumnIndex(StorageColumnRank(StorageColumn::kValue))) {
     // ⚠ UN TIRET ET NON UN ZÉRO quand le serveur n'a rien dit : « zéro zeny »
     // est un prix, « je ne sais pas » n'en est pas un. Les deux se ressemblent
     // à l'œil et n'ont pas le même sens devant un coffre qu'on trie.
     if (cell.value > 0) {
-      const std::string amount = GroupThousands(cell.value);
-      ImGui::Text("%s%s", amount.c_str(), std::string(kZenySuffix).c_str());
+      CellText(GroupThousands(cell.value) + std::string(kZenySuffix));
     } else {
       ImGui::TextDisabled("%s", kUnknownValue);
     }

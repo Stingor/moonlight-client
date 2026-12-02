@@ -210,9 +210,11 @@ std::optional<int> StaffFreeBagSlots(const ro::sim::Inventory& bag) {
   return std::max(bag.capacity() - static_cast<int>(bag.ordinary_size()), 0);
 }
 
-void SendStaffItemReset(ro::ui::SessionRights rights, ro::net::Connection& link,
-                        const ro::sim::World& world) {
-  const std::string command = StaffItemResetCommand(rights);
+namespace {
+
+// UNE LIGNE DE STAFF AU SERVEUR ; vide (sans le droit), rien ne part.
+void SendStaffLine(const std::string& command, ro::net::Connection& link,
+                   const ro::sim::World& world) {
   if (command.empty()) {
     return;
   }
@@ -220,6 +222,18 @@ void SendStaffItemReset(ro::ui::SessionRights rights, ro::net::Connection& link,
     ro::core::LogWarning("commande de staff « {} » non émise : {}", command,
                          ro::core::Describe(sent.error()));
   }
+}
+
+}  // namespace
+
+void SendStaffItemReset(ro::ui::SessionRights rights, ro::net::Connection& link,
+                        const ro::sim::World& world) {
+  SendStaffLine(StaffItemResetCommand(rights), link, world);
+}
+
+void SendStaffStoreAll(ro::ui::SessionRights rights, ro::net::Connection& link,
+                       const ro::sim::World& world) {
+  SendStaffLine(StaffStoreAllCommand(rights), link, world);
 }
 
 }  // namespace moonclient

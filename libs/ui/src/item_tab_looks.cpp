@@ -1,7 +1,10 @@
 // LES TUILES DES ONGLETS D'OBJETS, debout et couchées.
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
+
+#include <imgui.h>
 
 #include "ro/render/skin_pieces.h"
 #include "ro/ui/inventory_window.h"
@@ -85,6 +88,17 @@ BlankTabIcons IconsOnBlankTab(ItemTab tab, const TabStripLook& look) {
     return {.lit = &look.quest_icon, .idle = &look.quest_icon_idle};
   }
   return {};
+}
+
+// LA PASTILLE : un disque rouge cerclé de sombre, au coin haut-droit de la tuile.
+void DrawItemTabBadge(ImVec2 tile_min, ImVec2 tile_max) {
+  constexpr ImU32 kBadgeColor = IM_COL32(222, 46, 46, 255);
+  constexpr ImU32 kBadgeRim = IM_COL32(40, 8, 8, 255);
+  const float radius = std::max(3.0F, (tile_max.x - tile_min.x) * 0.16F);
+  const ImVec2 at(tile_max.x - radius - 1.0F, tile_min.y + radius + 1.0F);
+  ImDrawList* const into = ImGui::GetWindowDrawList();
+  into->AddCircleFilled(at, radius + 1.0F, kBadgeRim);
+  into->AddCircleFilled(at, radius, kBadgeColor);
 }
 
 }  // namespace ro::ui

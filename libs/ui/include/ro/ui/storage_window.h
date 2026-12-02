@@ -114,6 +114,11 @@ struct StorageShelfView {
   // pas rend une image vide, et le menu doit pouvoir dire « introuvable pour cet
   // id » plutôt que « glissez-y un objet ». Deux silences différents.
   std::uint32_t icon_item_id = 0;
+  // UNE PARTITION, GARDÉE PAR LE SERVEUR (lot 5 ter) : chaque envoi y est une
+  // écriture en base. Le menu part alors de `held_name`, son nom au serveur, et
+  // n'envoie qu'à la fin de la saisie (R5).
+  bool server_held = false;
+  std::string_view held_name;
 };
 
 // UNE ENTRÉE DU COMBO DES SOUS-TYPES.
@@ -124,6 +129,19 @@ struct StorageShelfView {
 struct StorageSubCategoryView {
   int key = -1;
   std::string_view label;
+};
+
+// UNE LIGNE DU BANC — le gestionnaire de partitions : une partition, ou le raw
+// (id 0), avec ce qu'elle porte et ce qu'elle peut porter.
+//
+// ⚠ `ui` NE SAIT PAS CE QU'EST UN QUOTA : elle reçoit deux nombres et un nom,
+// et rend des gestes. C'est le serveur qui décide.
+struct StoragePartitionRow {
+  std::uint8_t id = 0;
+  std::string_view name;
+  int used = 0;
+  int size = 0;
+  std::uint32_t icon_item_id = 0;
 };
 
 // « Aucun coffre ouvert », le même que celui du serveur. ⚠ CE N'EST PAS ZÉRO :
@@ -150,6 +168,10 @@ struct StorageWindowView {
   // unique n'offre aucun choix et prend une ligne à la table.
   std::span<const StorageShelfView> shelves;
   std::uint8_t open_shelf = kNoShelfOpen;
+  // LES ONGLETS SONT-ILS DES PARTITIONS DU COFFRE ? Alors un objet DU COFFRE
+  // lâché sur un onglet s'y range (`partition_to`), au lieu de lui prêter son
+  // icône ; un objet venu d'ailleurs la lui prête toujours.
+  bool partition_shelves = false;
   // LES SOUS-TYPES PRÉSENTS, sous l'onglet — voir `sub_category`. ⚠ DES VUES,
   // qui ne valent que pour l'image, comme celles des coffres.
   std::span<const StorageSubCategoryView> sub_categories;
@@ -162,6 +184,9 @@ struct StorageWindowView {
   // retire, et ne paraît que tant qu'il en reste. Ses deux icônes suivent la
   // règle de celles des œufs.
   bool quest_tab = false;
+  // LA PASTILLE ROUGE DE L'ONGLET DES FAVORIS : un objet vient de devenir favori,
+  // et le joueur n'a pas encore ouvert l'onglet. `app` la pose et l'éteint.
+  bool favorite_badge = false;
   SkinImage quest_tab_icon;
   SkinImage quest_tab_icon_idle;
   // Le personnage pousse-t-il une charrette ? Sans elle, rien à proposer.
@@ -176,6 +201,18 @@ struct StorageWindowView {
   // CE QUE LE MENU D'UNE CASE SAIT D'AVANCE — album, vote shop, droits du staff —,
   // comme celui de tout lien d'objet. ⚠ DES VUES, qui ne valent que pour l'image.
   ItemLinkFacts link_facts;
+
+  // ── LE BANC : le gestionnaire de partitions (lot 5 ter) ──────────────────
+  //
+  // Le raw en tête, puis les partitions dans leur ordre. Vide : le serveur ne
+  // sert pas le gestionnaire, et le bouton ne paraît pas.
+  std::span<const StoragePartitionRow> bench_rows;
+  // La capacité du coffre, et combien de partitions il peut porter au plus.
+  int bench_capacity = 0;
+  int bench_partition_max = 0;
+  // LE DERNIER REFUS DU SERVEUR, traduit, vide si la dernière opération est
+  // passée. ⚠ UNE VUE, posée par `app`.
+  std::string_view bench_refusal;
 };
 
 // Ce que la fenêtre garde d'une image à l'autre.
@@ -271,7 +308,9 @@ struct StorageWindowState {
   // coffre ne doivent pas se voler leur saisie, et `ui` ne possède rien de
   // global. Moins de zéro : personne ne renomme.
   int naming_shelf = -1;
-  char shelf_name[24] = {};
+  // ⚠ 24 CARACTÈRES ET NON 24 OCTETS : un accent en prend deux en UTF-8, et le
+  // serveur en garde 23 en CP1252 (R5).
+  char shelf_name[24 * 3] = {};
   // L'IDENTIFIANT D'OBJET QU'ON EST EN TRAIN DE TAPER, pour l'icône d'un coffre.
   //
   // ⚠ UN TAMPON DE SAISIE, comme le nom au-dessus : il part de ce que le coffre
@@ -299,6 +338,19 @@ struct StorageWindowState {
   // ⚠ OPT-IN, comme chez ses deux sœurs : ce sont des AJOUTS à la barre du
   // client, pas des pièces de son dessin.
   bool peer_buttons = false;
+
+  // ── LE BANC ──────────────────────────────────────────────────────────────
+  bool bench_open = false;
+  // La partition dont le panneau d'édition est ouvert ; -1 si aucune.
+  int bench_selected = -1;
+  // Les champs du panneau d'édition, et ceux de la création.
+  char bench_name[24 * 3] = {};
+  int bench_size = 0;
+  int bench_icon = 0;
+  char bench_new_name[24 * 3] = {};
+  int bench_new_size = 50;
+  // ⚠ SUPPRIMER SE CONFIRME : le premier clic arme, le second supprime.
+  bool bench_confirm_delete = false;
 };
 
 // CE QU'ON PEUT FAIRE D'UN OBJET DU COFFRE : l'en sortir, et refermer.
@@ -313,6 +365,17 @@ enum class StorageVerb : std::uint8_t {
   // 🔴 FERMER EST UN VERBE, pas un effet d'affichage : le serveur doit
   // l'apprendre. La fenêtre ne disparaît qu'à sa réponse.
   kClose,
+};
+
+// CE QU'ON PEUT FAIRE DANS LE BANC.
+enum class StorageBenchVerb : std::uint8_t {
+  kNothing,
+  kCreate,
+  kDelete,
+  kResize,
+  kRename,
+  kIcon,
+  kOrder,
 };
 
 struct StorageWindowAction {
@@ -361,6 +424,10 @@ struct StorageWindowAction {
   // ⚠ ET C'EST `app` QUI BASCULE : la liste vit dans un fichier du joueur, et
   // la fenêtre ne sait rien écrire.
   std::uint32_t toggle_favorite_id = 0;
+  // LA PILE DONT IL VEUT BASCULER LE FAVORI, quand le serveur les garde par pile
+  // (lot 5, F1) ; zéro si aucune. Posée avec `toggle_favorite_id`, c'est `app`
+  // qui choisit lequel des deux sert.
+  std::uint16_t toggle_favorite_slot = 0;
 
   // ── CE QUE LE JOUEUR VIENT DE FAIRE D'UN ONGLET DE COFFRE ─────────────────
   //
@@ -375,6 +442,22 @@ struct StorageWindowAction {
   // l'icône se posent chacun de son côté, et deux intentions ne partent pas dans
   // la même image. Les enchaîner aurait perdu la première.
   int reset_shelf = -1;
+  // UNE CASE DU COFFRE LÂCHÉE SUR UN ONGLET-PARTITION : la case, et la partition
+  // où la ranger ; moins de zéro si aucune. ⚠ RIEN NE BOUGE DANS LE COFFRE, seule
+  // la marque change — c'est `app` qui le demande au serveur.
+  std::uint16_t partition_slot = 0;
+  int partition_to = -1;
+  // UN ITEM DE L'INVENTORY OU DU CART LÂCHÉ SUR UN ONGLET-PARTITION : le dépôt
+  // (`received`) y va, et la partition où il va ; moins de zéro sinon.
+  // 🔴 `app` CHOISIT LA PARTITION AVANT DE DÉPOSER : le serveur range un dépôt
+  // dans la partition active, et les deux trames partent dans cet ordre.
+  int deposit_partition = -1;
+
+  // UNE OPÉRATION DU BANC, que `app` envoie au serveur. ⚠ LE NOM SE LIT DANS
+  // L'ÉTAT (`bench_name`, `bench_new_name`), comme celui d'un onglet.
+  StorageBenchVerb bench_verb = StorageBenchVerb::kNothing;
+  std::uint8_t bench_id = 0;
+  int bench_value = 0;  // la taille, l'icône ou le rang, selon le verbe
 
   // Les raccourcis de barre de titre vers les deux autres fenêtres d'objets.
   bool toggle_inventory = false;

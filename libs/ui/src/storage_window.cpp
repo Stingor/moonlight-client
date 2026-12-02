@@ -18,6 +18,7 @@
 #include "ro/ui/skinned_window.h"
 
 #include "item_grid.h"
+#include "storage_bench.h"
 #include "storage_rows.h"
 #include "storage_shelves.h"
 #include "table_cells.h"
@@ -60,15 +61,21 @@ constexpr std::array<ItemTab, 12> kStorageTabsWithQuest = {
 
 // L'identité de la table, gardée à part de la fenêtre : c'est elle qui porte
 // l'ordre et la largeur des colonnes dans `imgui.ini`.
-constexpr const char* kTableId = "lignes";
+//
+// ⚠ « _v2 » : les piles du coffre ont grandi (sept chiffres), et `imgui.ini`
+// garde la largeur qu'une colonne avait — l'ancienne, trop étroite, l'aurait
+// emporté sur la nouvelle. Changer l'identité repart des largeurs d'ici ; le
+// joueur perd l'ordre de colonnes qu'il avait choisi, une fois.
+constexpr const char* kTableId = "lignes_v2";
 
 // Les largeurs de départ des colonnes étroites, en pixels d'art. La colonne de
 // l'objet, elle, prend ce qui reste.
 constexpr float kSlotColumnPixels = 54.0F;
 constexpr float kItemIdColumnPixels = 60.0F;
-// La valeur d'une pile tient sept chiffres et son « z » : une pile de mille
-// pièces d'un objet cher passe le million.
-constexpr float kValueColumnPixels = 72.0F;
+// La valeur d'une pile, écrite au plus large qu'on lui laisse : une pile de
+// 9 999 999 d'un objet à dix mille zeny passe les onze chiffres. Au-delà, la
+// cellule coupe et se lit entière au survol.
+constexpr const char* kWidestStackValue = "99,999,999,999z";
 
 // Le mélange d'une empreinte. ⚠ PAS UN HACHAGE POUR COMPARER DES OBJETS : c'est
 // un témoin de CHANGEMENT, et une collision ne coûte qu'un tri différé d'une
@@ -162,9 +169,12 @@ void SetupColumns(const StorageWindowState& state) {
   ImGui::TableSetupColumn(
       StorageColumnLabel(StorageColumn::kAmount),
       ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_PreferSortDescending,
-      SortedAmountColumnWidth(StorageColumnLabel(StorageColumn::kAmount)));
+      SortedAmountColumnWidth(StorageColumnLabel(StorageColumn::kAmount),
+                              kWidestStorageStackAmount));
   ImGui::TableSetupColumn(StorageColumnLabel(StorageColumn::kValue),
-                          fixed | (state.value_column ? 0 : off), kValueColumnPixels);
+                          fixed | (state.value_column ? 0 : off),
+                          std::max(SortedHeaderWidth(StorageColumnLabel(StorageColumn::kValue)),
+                                   WidestText({kWidestStackValue})));
   ImGui::TableHeadersRow();
 }
 
@@ -230,8 +240,8 @@ constexpr std::array<const char*, 7> kStorageShortcuts = {
 //
 // ⚠ NI POIDS NI BOURSE. Un coffre ne pèse rien pour celui qui le remplit, et
 // c'est bien pour cela qu'on s'en sert.
-void DrawFooter(const SkinArt& art, StorageTally tally, float footer_height,
-                StorageWindowAction& action) {
+void DrawFooter(StorageWindowState& state, const StorageWindowView& view, const SkinArt& art,
+                StorageTally tally, float footer_height, StorageWindowAction& action) {
   const ImVec2 window_at = ImGui::GetWindowPos();
   const ImVec2 window_size = ImGui::GetWindowSize();
   const float top = window_at.y + window_size.y - footer_height;
@@ -271,8 +281,18 @@ void DrawFooter(const SkinArt& art, StorageTally tally, float footer_height,
   // LE MARQUEUR D'AIDE, JUSTE À GAUCHE DU BOUTON — la même place que dans le
   // sac, où il précède le groupe d'interrupteurs. L'œil la retrouve d'une
   // fenêtre à l'autre.
-  FooterHelp(kStorageHelpTitle, kStorageShortcuts,
-             ImVec2(button_x - kFooterHelpGapPixels - FooterHelpWidth(), middle));
+  const float help_x = button_x - kFooterHelpGapPixels - FooterHelpWidth();
+  FooterHelp(kStorageHelpTitle, kStorageShortcuts, ImVec2(help_x, middle));
+  // LE BANC, à gauche de l'aide : il ne paraît que si le serveur sert le
+  // gestionnaire de partitions (lot 5 ter).
+  if (!view.bench_rows.empty()) {
+    const char* const bench = core::Tr("Partitions");
+    const float bench_width = SkinSmallButtonWidth(bench, art);
+    if (FooterButton(bench, art, ImVec2(help_x - kFooterHelpGapPixels - bench_width, middle),
+                     bench_width)) {
+      state.bench_open = !state.bench_open;
+    }
+  }
 }
 
 // L'invite du coffre : la question partagée, avec la destination qu'elle vise.
@@ -505,6 +525,7 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
   const TabStripLook tabs_look{.lying = !state.tabs_vertical,
                                .images = state.tab_images,
                                .favorite_tinted = false,
+                               .favorite_badge = view.favorite_badge,
                                .pet_egg_icon = view.pet_egg_tab_icon,
                                .pet_egg_icon_idle = view.pet_egg_tab_icon_idle,
                                .quest_icon = view.quest_tab_icon,
@@ -598,11 +619,18 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
   // ⚠ APRÈS `EndTable`, et pour la même raison que l'enfant des grilles : la
   // cible se pose sur le DERNIER élément soumis, et la table n'en est un
   // qu'une fois refermée.
-  action.received = AcceptItemDrop(ItemHolder::kStorage);
+  //
+  // ⚠ SANS ÉCRASER UN LÂCHER SUR UN ONGLET-PARTITION, déjà rendu par la rangée.
+  if (const ItemTransferAsk dropped = AcceptItemDrop(ItemHolder::kStorage);
+      dropped.client_slot != 0) {
+    action.received = dropped;
+  }
 
-  DrawFooter(art, tally, footer_height, action);
+  DrawFooter(state, view, art, tally, footer_height, action);
   DrawTakePrompt(cells, state, action, art);
   EndSkinnedWindow();
+  // LE BANC, fenêtre à part : il se dessine hors de celle du coffre.
+  DrawStoragePartitionBench(state, view, art, action);
   // ⚠ UN FILTRE MASQUÉ SE VIDE, comme dans le sac : sinon il continuerait de
   // cacher des objets sans que rien ne l'explique.
   if (!state.filter_shown) {

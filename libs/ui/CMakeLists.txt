@@ -255,6 +255,7 @@ add_library(ro_ui STATIC
     src/inventory_window.cpp
     src/cart_window.cpp
     src/storage_rows.cpp
+    src/storage_bench.cpp
     src/storage_shelves.cpp
     src/storage_window.cpp
     src/transfer_freeze.cpp

@@ -7,10 +7,13 @@
 // peut venir de deux fenêtres. Les objets tirés de l'un à l'autre vivent dans
 // `game_item_drag.cpp`.
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 
 #include "ro/core/i18n.h"
+#include "ro/core/log.h"
+#include "ro/net/storage_partitions.h"
 #include "ro/ui/bank_window.h"
 #include "ro/ui/companion_ai_window.h"
 #include "ro/ui/companion_tactic_window.h"
@@ -33,6 +36,7 @@
 #include "game/ui_stage.h"
 #include "game/warp_list_stage.h"
 #include "items/item_move_refusal.h"
+#include "items/move_rooms.h"
 #include "items/reported_item.h"
 #include "items/transfer_hold.h"
 #include "options/companion_zones_memory.h"
@@ -171,7 +175,38 @@ void Game::StageContainers() {
   windows_.storage_view->quest_tab = storage_->quest_tab();
   windows_.storage_view->quest_tab_icon = storage_->quest_tab_icon();
   windows_.storage_view->quest_tab_icon_idle = storage_->quest_tab_icon_idle();
-  windows_.storage_view->open_shelf = world_.open_storage_id();
+  // ⚠ L'ONGLET OUVERT EST CELUI DE LA VUE : un coffre du serveur, ou la partition
+  // affichée quand les onglets en sont.
+  windows_.storage_view->open_shelf = storage_->open_shelf();
+  windows_.storage_view->partition_shelves = storage_->partition_shelves();
+  // LE BANC : ses lignes, la capacité du coffre, et le dernier refus du serveur.
+  windows_.storage_view->bench_rows = storage_->bench_rows();
+  windows_.storage_view->bench_capacity = world_.storage().capacity();
+  windows_.storage_view->bench_partition_max = world_.session().storage_partition_max;
+  windows_.storage_view->bench_refusal = storage_->bench_refusal();
+  windows_.storage_view->favorite_badge = storage_->favorite_badge();
+  // LES FAVORIS DU COFFRE, PAR PILE, SONT AU SERVEUR (lot 5, F1) : la liste locale
+  // part une fois en reprise, puis se refait de ce que le serveur montre.
+  //
+  // 🔴 SEULEMENT LE COFFRE DE COMPTE, OUVERT ET REMPLI (R5). Le coffre de guilde
+  // n'a pas de favoris au serveur : son miroir aurait effacé la liste, et la
+  // protection à la vente avec elle. Et la reprise attend que le coffre soit là :
+  // partie plus tôt, le fichier était renommé pour un import que rien ne garantit.
+  const bool account_storage_shown =
+      world_.storage_open() && !world_.storage().filling() && !IsGuildStorage(world_.storage());
+  if (world_.session().storage_favorites_served && account_storage_shown) {
+    if (storage_->TakeFavoriteImportTurn()) {
+      const std::vector<std::uint32_t> ids = settings_->TakeStorageFavoritesToImport();
+      if (!ids.empty()) {
+        const ro::core::Result<void> sent = ro::net::RequestStorageFavoriteImport(link_, ids);
+        if (!sent) {
+          ro::core::LogWarning("coffre : reprise des favoris non émise — {}",
+                               ro::core::Describe(sent.error()));
+        }
+      }
+    }
+    settings_->MirrorStorageFavorites(storage_->served_favorite_ids());
+  }
   windows_.storage_view->cart_available = bag_->cart_available();
   // ⚠ NI CELLE-CI : la banque s'ouvre sur la RÉPONSE du serveur, qui bascule.
   // Voir `ro/net/bank.h` — il n'y a pas de « rafraîchir », redemander le solde
@@ -214,6 +249,25 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   if (pieces_.trade->PreparingStore() && HoldTransfers(bag_asked, cart_asked, storage_asked)) {
     world_.RecordChat(ro::sim::ChatKind::kServer, 0,
                       ro::core::Tr("Échoppe en préparation : les transferts sont gelés."), now_ms);
+  }
+  // UN ITEM LÂCHÉ SUR UN ONGLET-PARTITION : la partition d'abord, le dépôt
+  // ensuite. 🔴 DANS CET ORDRE, et ici : le serveur range un dépôt dans la
+  // partition active, et `ApplyItemTransfer` peut déposer dans cette image même.
+  // ⚠ LA PARTITION ACTIVE CHANGE AUSSI ICI, sans attendre la réponse : la place
+  // du dépôt (`StorageRoomIn`) se mesure sur elle. Un refus du serveur la recale.
+  if (storage_asked.deposit_partition >= 0 && storage_asked.received.client_slot != 0 &&
+      world_.storage().partition_defs_known()) {
+    const auto partition = static_cast<std::uint8_t>(storage_asked.deposit_partition);
+    if (world_.storage().active_partition() != partition) {
+      const ro::core::Result<void> sent = ro::net::RequestStoragePartition(link_, partition);
+      if (!sent) {
+        ro::core::LogWarning("coffre : choix de partition non émis — {}",
+                             ro::core::Describe(sent.error()));
+        storage_asked.received = {};
+      } else {
+        world_.storage().SetActivePartition(partition);
+      }
+    }
   }
   ApplyItemTransfer(ReceivedTransfer(bag_asked, cart_asked, storage_asked));
   bag_->Apply(bag_asked, link_, world_);
@@ -261,21 +315,105 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   // LE FAVORI D'UN OBJET DE COFFRE : un geste qui ne parle pas au serveur — il
   // n'en connaît aucun ici — et que les réglages écrivent dans leur fichier.
   if (answers.storage->toggle_favorite_id != 0) {
-    settings_->ToggleStorageFavorite(answers.storage->toggle_favorite_id);
+    // 🔴 PAR PILE, AU SERVEUR, quand il les garde : la pile, et son état inverse.
+    const ro::sim::InventoryItem* const pile =
+        world_.storage().Find(answers.storage->toggle_favorite_slot);
+    // ⚠ LE COFFRE DE GUILDE GARDE LA LISTE LOCALE : le serveur n'y tient aucun
+    // favori, et ignore la demande (R5).
+    const bool served =
+        world_.session().storage_favorites_served && !IsGuildStorage(world_.storage());
+    if (served && pile != nullptr) {
+      const ro::core::Result<void> sent =
+          ro::net::RequestStorageFavorite(link_, pile->client_slot, !pile->favorite);
+      if (!sent) {
+        ro::core::LogWarning("coffre : favori non émis — {}", ro::core::Describe(sent.error()));
+      }
+    } else if (!served) {
+      settings_->ToggleStorageFavorite(answers.storage->toggle_favorite_id);
+    }
   }
   // LE NOM ET L'ICÔNE D'UN COFFRE : deux gestes qui ne parlent pas au serveur.
   // ⚠ LE NOM SE LIT DANS LE TAMPON DE LA FENÊTRE, où la saisie vit : l'action
   // ne dit que LEQUEL des coffres vient d'être renommé.
+  // 🔴 SAUF POUR UNE PARTITION : son nom et son icône sont au SERVEUR (lot 5 ter),
+  // qui les garde d'un PC à l'autre. Le raw (0) n'a pas de définition : il garde
+  // les siens ici.
+  const auto server_shelf = [&](int shelf) { return storage_->partition_shelves() && shelf > 0; };
+  const auto edit_partition = [&](const ro::net::StoragePartitionEdit& edit) {
+    const ro::core::Result<void> sent = ro::net::RequestStoragePartitionEdit(link_, edit);
+    if (!sent) {
+      ro::core::LogWarning("coffre : partition non modifiée — {}",
+                           ro::core::Describe(sent.error()));
+    }
+  };
   if (answers.storage->renamed_shelf >= 0) {
-    settings_->NameStorageShelf(static_cast<std::uint8_t>(answers.storage->renamed_shelf),
-                                windows_.storage->shelf_name);
+    if (server_shelf(answers.storage->renamed_shelf)) {
+      edit_partition({.op = ro::net::StoragePartitionOp::kRename,
+                      .id = static_cast<std::uint8_t>(answers.storage->renamed_shelf),
+                      .name = windows_.storage->shelf_name});
+    } else {
+      settings_->NameStorageShelf(static_cast<std::uint8_t>(answers.storage->renamed_shelf),
+                                  windows_.storage->shelf_name);
+    }
   }
   if (answers.storage->decorated_shelf >= 0) {
-    settings_->DecorateStorageShelf(static_cast<std::uint8_t>(answers.storage->decorated_shelf),
-                                    answers.storage->decorate_item_id);
+    if (server_shelf(answers.storage->decorated_shelf)) {
+      edit_partition({.op = ro::net::StoragePartitionOp::kIcon,
+                      .id = static_cast<std::uint8_t>(answers.storage->decorated_shelf),
+                      .icon_item_id = answers.storage->decorate_item_id});
+    } else {
+      settings_->DecorateStorageShelf(static_cast<std::uint8_t>(answers.storage->decorated_shelf),
+                                      answers.storage->decorate_item_id);
+    }
+  }
+  // LE BANC : chaque geste est une opération du serveur, qui répond par la liste.
+  if (answers.storage->bench_verb != ro::ui::StorageBenchVerb::kNothing) {
+    ro::net::StoragePartitionEdit edit{.id = answers.storage->bench_id};
+    const auto value = answers.storage->bench_value;
+    switch (answers.storage->bench_verb) {
+      case ro::ui::StorageBenchVerb::kCreate:
+        edit.op = ro::net::StoragePartitionOp::kCreate;
+        edit.size = static_cast<std::uint16_t>(std::max(0, value));
+        edit.name = windows_.storage->bench_new_name;
+        break;
+      case ro::ui::StorageBenchVerb::kDelete:
+        edit.op = ro::net::StoragePartitionOp::kDelete;
+        break;
+      case ro::ui::StorageBenchVerb::kResize:
+        edit.op = ro::net::StoragePartitionOp::kResize;
+        edit.size = static_cast<std::uint16_t>(std::max(0, value));
+        break;
+      case ro::ui::StorageBenchVerb::kRename:
+        edit.op = ro::net::StoragePartitionOp::kRename;
+        edit.name = windows_.storage->bench_name;
+        break;
+      case ro::ui::StorageBenchVerb::kIcon:
+        edit.op = ro::net::StoragePartitionOp::kIcon;
+        edit.icon_item_id = static_cast<std::uint32_t>(std::max(0, value));
+        break;
+      case ro::ui::StorageBenchVerb::kOrder:
+        edit.op = ro::net::StoragePartitionOp::kOrder;
+        edit.order = static_cast<std::uint8_t>(std::max(0, value));
+        break;
+      case ro::ui::StorageBenchVerb::kNothing:
+        break;
+    }
+    edit_partition(edit);
+    // ⚠ LE NOM SE VIDE UNE FOIS PARTI, et pas avant : la demande le lit dans le
+    // tampon. Un double clic créait deux partitions (R5).
+    if (answers.storage->bench_verb == ro::ui::StorageBenchVerb::kCreate) {
+      windows_.storage->bench_new_name[0] = '\0';
+    }
   }
   if (answers.storage->reset_shelf >= 0) {
-    settings_->ForgetStorageShelf(static_cast<std::uint8_t>(answers.storage->reset_shelf));
+    if (server_shelf(answers.storage->reset_shelf)) {
+      // « Tout oublier » d'une partition : son icône seule. Son nom, elle le garde —
+      // un onglet sans nom ne se reconnaîtrait plus dans le gestionnaire.
+      edit_partition({.op = ro::net::StoragePartitionOp::kIcon,
+                      .id = static_cast<std::uint8_t>(answers.storage->reset_shelf)});
+    } else {
+      settings_->ForgetStorageShelf(static_cast<std::uint8_t>(answers.storage->reset_shelf));
+    }
   }
   // LE RETRAIT N'AVAIT NULLE PART OÙ ALLER. ⚠ DIT DANS LA CONVERSATION, là où le
   // joueur lit déjà tous les refus : un clic qui ne fait rien et ne dit rien
@@ -303,6 +441,9 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   // Le « Vider » du staff : le droit se relit ici, au geste.
   if (answers.inventory->staff_wipe) {
     SendStaffItemReset(Rights(), link_, world_);
+  }
+  if (answers.inventory->staff_store_all) {
+    SendStaffStoreAll(Rights(), link_, world_);
   }
   if (answers.cart->toggle_inventory || answers.storage->toggle_inventory) {
     windows_.inventory->open = !windows_.inventory->open;

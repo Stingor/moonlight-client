@@ -101,8 +101,11 @@ void DrawShelfMenu(const StorageShelfView& shelf, StorageWindowState& state, con
   // ⚠ LE NOM DU SERVEUR SERT DE FILIGRANE : laisser le champ vide, c'est le
   // garder, et le filigrane le dit sans qu'une ligne de plus l'explique.
   ImGui::SetNextItemWidth(field_width);
-  if (ImGui::InputTextWithHint(core::Tr("Nom"), std::string(shelf.name).c_str(), state.shelf_name,
-                               sizeof(state.shelf_name))) {
+  // 🔴 UNE PARTITION DU SERVEUR NE S'ÉCRIT QU'À LA FIN DE LA SAISIE (R5) : à
+  // chaque touche, « Potions » faisait sept écritures en base.
+  const bool name_typed = ImGui::InputTextWithHint(core::Tr("Nom"), std::string(shelf.name).c_str(),
+                                                   state.shelf_name, sizeof(state.shelf_name));
+  if (shelf.server_held ? ImGui::IsItemDeactivatedAfterEdit() : name_typed) {
     action.renamed_shelf = static_cast<int>(shelf.id);
   }
 
@@ -111,7 +114,9 @@ void DrawShelfMenu(const StorageShelfView& shelf, StorageWindowState& state, con
   // au milieu d'une fenêtre qui n'en porte aucun. Le libellé se pose alors à la
   // main, à la droite du tout — la place que le champ lui donnait.
   ImGui::SetNextItemWidth(field_width);
-  bool icon_changed = ImGui::InputInt("##icone", &state.shelf_icon, /*step=*/0, /*step_fast=*/0);
+  const bool icon_typed =
+      ImGui::InputInt("##icone", &state.shelf_icon, /*step=*/0, /*step_fast=*/0);
+  bool icon_changed = shelf.server_held ? ImGui::IsItemDeactivatedAfterEdit() : icon_typed;
   // ⚠ CARRÉS ET DE MÊME TAILLE : « - » est plus étroit que « + », et deux
   // boutons de largeurs différentes se liraient comme deux gestes différents.
   const float step_side = SkinSmallButtonHeight(art);
@@ -145,8 +150,13 @@ void DrawShelfMenu(const StorageShelfView& shelf, StorageWindowState& state, con
   // l'installation n'a pas, et l'icône. Le deuxième se lirait « le réglage n'a
   // pas pris » s'il ressemblait au premier — alors que c'est l'identifiant qui
   // est faux.
+  //
+  // ⚠ SUR UNE PARTITION, un item lâché sur l'onglet S'Y RANGE (storage) ou S'Y
+  // DÉPOSE (inventory, cart) : l'icône ne se choisit que par son identifiant.
   if (shelf.icon_item_id == 0) {
-    ImGui::TextDisabled("%s", core::Tr("Glissez-y un item pour prendre son icône."));
+    ImGui::TextDisabled("%s", shelf.server_held
+                                  ? core::Tr("Saisissez l'id d'un item pour prendre son icône.")
+                                  : core::Tr("Glissez-y un item pour prendre son icône."));
   } else if (shelf.icon.usable()) {
     ImGui::Image(shelf.icon.id, ImVec2(shelf.icon.width, shelf.icon.height));
   } else {
@@ -247,8 +257,9 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
     const ImVec2 at = ImGui::GetCursorScreenPos();
     const ImVec2 corner(at.x + tile.x, at.y + tile.y);
     ImGui::InvisibleButton("coffre", tile);
-    const bool hovered = ImGui::IsItemHovered();
-    if (ImGui::IsItemClicked() && !active) {
+    const bool own_pixel = OwnsTabPixel(corner, lying, kShelfTabOverlapPixels);
+    const bool hovered = ImGui::IsItemHovered() && own_pixel;
+    if (ImGui::IsItemClicked() && own_pixel && !active) {
       action.chose_shelf = static_cast<int>(shelf.id);
     }
     if (const SkinImage& shown = active ? open_tile : shut_tile; shown.usable()) {
@@ -298,8 +309,25 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
           dropped != nullptr && dropped->DataSize == static_cast<int>(sizeof(ItemDrag))) {
         ItemDrag carried;
         std::memcpy(&carried, dropped->Data, sizeof(carried));
-        action.decorated_shelf = static_cast<int>(shelf.id);
-        action.decorate_item_id = carried.item_id;
+        // 🔴 SUR UN ONGLET-PARTITION, UN OBJET DU COFFRE S'Y RANGE : c'est le
+        // geste qu'on attend d'un onglet de classement. L'icône se choisit alors
+        // dans le menu du clic droit, ou en lâchant un objet du sac.
+        if (view.partition_shelves && carried.from == ItemHolder::kStorage) {
+          if (!active) {
+            action.partition_slot = carried.client_slot;
+            action.partition_to = static_cast<int>(shelf.id);
+          }
+        } else if (view.partition_shelves &&
+                   (carried.from == ItemHolder::kInventory || carried.from == ItemHolder::kCart)) {
+          // 🔴 UN ITEM DE L'INVENTORY OU DU CART S'Y DÉPOSE, comme lâché sur la
+          // fenêtre, mais dans CETTE partition : `app` la choisit d'abord.
+          action.received = ItemTransferAsk{
+              .from = carried.from, .to = ItemHolder::kStorage, .client_slot = carried.client_slot};
+          action.deposit_partition = static_cast<int>(shelf.id);
+        } else {
+          action.decorated_shelf = static_cast<int>(shelf.id);
+          action.decorate_item_id = carried.item_id;
+        }
       }
       ImGui::EndDragDropTarget();
     }
@@ -311,8 +339,11 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
       // ⚠ LE TAMPON PART DU NOM DU JOUEUR, pas de celui du serveur : on corrige
       // ce qu'on a écrit, et une page blanche est ce qu'on obtient quand on n'a
       // rien écrit.
-      const std::size_t fits = std::min(shelf.own_name.size(), sizeof(state.shelf_name) - 1);
-      std::memcpy(state.shelf_name, shelf.own_name.data(), fits);
+      // 🔴 SAUF POUR UNE PARTITION : son nom est au serveur, et le menu part de
+      // lui (R5) — vide, le champ effaçait le nom au premier envoi.
+      const std::string_view start = shelf.server_held ? shelf.held_name : shelf.own_name;
+      const std::size_t fits = std::min(start.size(), sizeof(state.shelf_name) - 1);
+      std::memcpy(state.shelf_name, start.data(), fits);
       state.shelf_name[fits] = '\0';
       state.shelf_icon = static_cast<int>(shelf.icon_item_id);
       ImGui::OpenPopup("nommer");

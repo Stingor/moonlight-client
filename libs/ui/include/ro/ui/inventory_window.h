@@ -501,6 +501,8 @@ struct InventoryWindowAction {
   // LE BOUTON « Vider » DU STAFF. ⚠ UNE INTENTION : c'est `app` qui relit le
   // droit au geste et qui sait ce que le serveur attend.
   bool staff_wipe = false;
+  // LE BOUTON « Ranger » DU STAFF (`@storeall`), sur le même modèle.
+  bool staff_store_all = false;
   // La PUCE de la barre de titre a été cliquée : le joueur veut les réglages de
   // CETTE fenêtre. ⚠ C'est `app` qui sait laquelle — `ui` ne connaît pas les
   // sections du panneau.

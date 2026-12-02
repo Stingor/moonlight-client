@@ -177,6 +177,8 @@ add_executable(ro_tests
     net/cart_choice_test.cpp
     net/storage_facts_test.cpp
     net/storage_list_test.cpp
+    net/storage_partitions_test.cpp
+    net/storage_fill_test.cpp
     net/chat_channels_test.cpp
     net/chat_room_test.cpp
     net/chat_target_test.cpp
@@ -304,6 +306,7 @@ add_executable(ro_tests
     sim/mailbox_test.cpp
     sim/equip_location_test.cpp
     sim/inventory_category_test.cpp
+    sim/inventory_partition_test.cpp
     sim/inventory_quest_bag_test.cpp
     sim/movement_test.cpp
     sim/walk_continuity_test.cpp

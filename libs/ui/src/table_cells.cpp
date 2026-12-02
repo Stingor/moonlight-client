@@ -80,7 +80,11 @@ float AmountColumnWidth(std::string_view header) {
 }
 
 float SortedAmountColumnWidth(std::string_view header) {
-  return std::max(SortedHeaderWidth(header), TextWidth(kWidestStackAmount));
+  return SortedAmountColumnWidth(header, kWidestStackAmount);
+}
+
+float SortedAmountColumnWidth(std::string_view header, std::string_view widest) {
+  return std::max(SortedHeaderWidth(header), TextWidth(widest));
 }
 
 bool OverflowsCell(std::string_view text) {

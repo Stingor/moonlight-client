@@ -9,6 +9,7 @@
 #include "ro/net/chat_target.h"
 #include "ro/net/inventory.h"
 #include "ro/net/storage_list.h"
+#include "ro/net/storage_partitions.h"
 #include "ro/sim/storage_facts.h"
 #include "ro/sim/storage_shelf.h"
 #include "ro/sim/world.h"
@@ -19,6 +20,32 @@
 
 namespace moonclient {
 namespace {
+
+// CE QUE LE SERVEUR A REFUSÉ, dit au joueur (`e_storage_partition_result`).
+[[nodiscard]] std::string BenchRefusalText(std::uint8_t result) {
+  switch (static_cast<ro::net::StoragePartitionResult>(result)) {
+    case ro::net::StoragePartitionResult::kOk:
+      return {};
+    case ro::net::StoragePartitionResult::kClosed:
+      return ro::core::Tr("Ouvrez le storage pour gérer ses partitions.");
+    case ro::net::StoragePartitionResult::kNoSlot:
+      return ro::core::Tr("Vous avez déjà le nombre maximal de partitions.");
+    case ro::net::StoragePartitionResult::kNoSpace:
+      return ro::core::Tr("Le vrac n'a pas assez de cases libres pour cette taille.");
+    case ro::net::StoragePartitionResult::kBelowContent:
+      return ro::core::Tr("Une partition ne peut pas être plus petite que ce qu'elle contient.");
+    case ro::net::StoragePartitionResult::kUnknown:
+      return ro::core::Tr("Cette partition n'existe plus.");
+    case ro::net::StoragePartitionResult::kUnavailable:
+      return ro::core::Tr(
+          "Les partitions sont indisponibles pour le moment : réessayez plus tard.");
+    case ro::net::StoragePartitionResult::kBusy:
+      return ro::core::Tr("Trop d'opérations à la suite : attendez un instant.");
+    case ro::net::StoragePartitionResult::kInvalid:
+      break;
+  }
+  return ro::core::Tr("Le serveur a refusé cette opération.");
+}
 
 // ⚠ PAS TRADUITE, ET SURTOUT PAS. C'est une commande que le SERVEUR lit, pas un
 // texte que le joueur relit : la traduire la rendrait inconnue de lui.
@@ -53,7 +80,29 @@ StorageView::StorageView(const ro::vfs::ItemTable* items, const ro::vfs::ItemWor
 void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std::string_view filter,
                           const StorageFavorites* favorites, int sub_category,
                           const StorageTabNames* tab_names) {
-  favorites_ = favorites;
+  // 🔴 QUAND LE SERVEUR GARDE LES FAVORIS PAR PILE (lot 5, F1), L'ÉTOILE EST LA
+  // SIENNE : `FavoriteOf` lit alors le drapeau de la liste. La liste locale ne
+  // sert plus que de reprise, une fois.
+  // ⚠ SAUF AU COFFRE DE GUILDE (R5) : le serveur n'y garde aucun favori, et la
+  // liste locale y sert toujours.
+  favorites_ = world.session().storage_favorites_served && !IsGuildStorage(world.storage())
+                   ? nullptr
+                   : favorites;
+  NoteFavorites(world, tab);
+  // 🔴 LES ONGLETS SONT LES PARTITIONS DU COFFRE quand le serveur les sert et
+  // n'annonce plus que lui : les coffres alternatifs l'ont rejoint (lot 8), et
+  // leurs numéros sont devenus ceux des partitions. Le coffre de guilde n'en a
+  // pas : il garde la vue entière.
+  // ⚠ ET QUAND IL A DIT SES DÉFINITIONS (R5) : sans elles, il n'y aurait que
+  // l'onglet du vrac, et les items marqués ailleurs seraient introuvables.
+  partition_shelves_ = world.session().storage_partition_max > 0 &&
+                       world.storage().partition_defs_known() &&
+                       world.storage_shelves().size() <= 1 && !IsGuildStorage(world.storage());
+  // 🔴 L'ONGLET DES FAVORIS MONTRE TOUT LE COFFRE, toutes partitions (R5) : sa
+  // pastille compte tout le coffre, et un favori rangé ailleurs doit s'y voir.
+  const int shown_partition = partition_shelves_ && tab != ro::ui::ItemTab::kFavorite
+                                  ? static_cast<int>(world.storage().active_partition())
+                                  : -1;
   // ⚠ TOUT CE QUI ENTRE DANS UNE CASE est nommé ici : la porte ne refait les
   // cases que si l'une de ces entrées a bougé.
   const StorageCellsInputs inputs{
@@ -67,9 +116,10 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
       .creators_revision = creators_.revision(),
       .language_serial = ro::core::LanguageSerial(),
       .server_db_known = server_db_ != nullptr && server_db_->known(),
+      .partition = shown_partition,
   };
   if (cells_cache_.NeedsRebuild(inputs)) {
-    ComposeCells(world, tab, filter, sub_category);
+    ComposeCells(world, tab, filter, sub_category, shown_partition);
   } else {
     for (const std::uint32_t creator : creators_pending_) {
       creators_.Want(creator);
@@ -91,6 +141,12 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
   // ⚠ DES VUES SUR LE MONDE, refaites à chaque image : la liste du monde change
   // à chaque ouverture, et une vue gardée d'une image à l'autre pendrait.
   shelves_.clear();
+  bench_rows_.clear();
+  if (partition_shelves_) {
+    ShelvePartitions(world, tab_names);
+    return;
+  }
+  open_shelf_ = world.open_storage_id();
   shelves_.reserve(world.storage_shelves().size());
   for (const ro::sim::StorageShelf& shelf : world.storage_shelves()) {
     // ⚠ LE NOM DU JOUEUR L'EMPORTE, et un nom vide rend celui du serveur : c'est
@@ -118,8 +174,105 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
   }
 }
 
+void StorageView::NoteFavorites(const ro::sim::World& world, ro::ui::ItemTab tab) {
+  const ro::sim::Inventory& storage = world.storage();
+  int piles = 0;
+  served_favorite_ids_.clear();
+  for (const ro::sim::InventoryItem& item : storage.items()) {
+    const bool favorite = favorites_ == nullptr ? item.favorite : favorites_->Has(item.item_id);
+    if (favorite) {
+      ++piles;
+      served_favorite_ids_.insert(item.item_id);
+    }
+  }
+  // ⚠ UNE LISTE QUI ARRIVE N'EST PAS UN AJOUT : le compte repart d'elle. Seul
+  // un coffre ouvert et rempli compare d'une image à l'autre.
+  if (!world.storage_open() || storage.filling()) {
+    favorite_watch_armed_ = false;
+  } else if (!favorite_watch_armed_) {
+    favorite_watch_armed_ = true;
+  } else if (piles > favorite_piles_seen_) {
+    favorite_badge_ = true;
+  }
+  favorite_piles_seen_ = piles;
+  if (tab == ro::ui::ItemTab::kFavorite || !world.storage_open()) {
+    favorite_badge_ = false;
+  }
+}
+
+void StorageView::ShelvePartitions(const ro::sim::World& world, const StorageTabNames* tab_names) {
+  const ro::sim::Inventory& storage = world.storage();
+  open_shelf_ = storage.active_partition();
+
+  // LE BANC : le raw, qui prend le reste du coffre, puis chaque partition à sa
+  // taille. ⚠ LES NOMS SONT DES VUES SUR LE MONDE, qui ne bougent pas de l'image.
+  bench_rows_.clear();
+  if (storage.partition_defs_known()) {
+    bench_rows_.push_back(ro::ui::StoragePartitionRow{
+        .id = 0, .used = storage.PartitionUsed(0), .size = storage.PartitionCapacity(0)});
+    for (const ro::sim::StoragePartitionDef& def : storage.partition_defs()) {
+      bench_rows_.push_back(ro::ui::StoragePartitionRow{.id = def.id,
+                                                        .name = def.name,
+                                                        .used = storage.PartitionUsed(def.id),
+                                                        .size = def.size,
+                                                        .icon_item_id = def.icon_item_id});
+    }
+  }
+  // LE VERDICT DE LA DERNIÈRE OPÉRATION, une fois par réponse.
+  if (storage.partition_answers() != bench_answers_seen_) {
+    bench_answers_seen_ = storage.partition_answers();
+    bench_refusal_ = BenchRefusalText(storage.partition_result());
+  }
+  // 🔴 LE RAW, PUIS LES PARTITIONS QUE LE JOUEUR A CRÉÉES, dans l'ordre qu'il
+  // leur a donné (lot 5 ter). Le serveur les définit — nom, icône, taille — et
+  // le joueur les gère dans le banc ; aucune n'apparaît d'office.
+  //
+  // ⚠ LES NOMS SE REFONT ICI, et avant les vues : une vue sur une chaîne d'un
+  // tableau qui grandit pendrait.
+  partition_names_.clear();
+  partition_names_.reserve(storage.partition_defs().size() + 1);
+  // 🔴 L'ONGLET ÉCRIT LE NUMÉRO, et le nom va dans l'infobulle : un cadre
+  // d'onglet fait la taille d'une icône, et un nom de partition n'y tient pas.
+  // Une icône choisie, elle, prend toute la place.
+  const StorageTabName* const raw = tab_names == nullptr ? nullptr : tab_names->Of(0);
+  partition_names_.emplace_back(raw != nullptr && !raw->name.empty()
+                                    ? std::string(raw->name)
+                                    : std::string(ro::core::Tr("Vrac")));
+  for (const ro::sim::StoragePartitionDef& def : storage.partition_defs()) {
+    partition_names_.push_back(!def.name.empty() ? def.name
+                                                 : std::string(ro::core::Tr("Partition")) + " " +
+                                                       std::to_string(static_cast<int>(def.id)));
+  }
+  shelves_.reserve(partition_names_.size());
+
+  // Le raw n'a pas de définition : son nom et son icône restent au joueur, ici.
+  ro::ui::StorageShelfView raw_view{.id = 0, .name = partition_names_[0]};
+  if (raw != nullptr) {
+    raw_view.icon_item_id = raw->icon_item_id;
+    if (raw->icon_item_id != 0 && icons_ != nullptr) {
+      raw_view.icon = SizedSkinImageOf(icons_->Get(raw->icon_item_id));
+    }
+  }
+  shelves_.push_back(raw_view);
+
+  std::size_t rank = 1;
+  for (const ro::sim::StoragePartitionDef& def : storage.partition_defs()) {
+    // ⚠ GARDÉE PAR LE SERVEUR : le menu de l'onglet part de son nom, et n'envoie
+    // qu'à la fin de la saisie, pas à chaque touche (R5).
+    ro::ui::StorageShelfView view{.id = def.id,
+                                  .name = partition_names_[rank++],
+                                  .icon_item_id = def.icon_item_id,
+                                  .server_held = true,
+                                  .held_name = def.name};
+    if (def.icon_item_id != 0 && icons_ != nullptr) {
+      view.icon = SizedSkinImageOf(icons_->Get(def.icon_item_id));
+    }
+    shelves_.push_back(view);
+  }
+}
+
 void StorageView::ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab,
-                               std::string_view filter, int sub_category) {
+                               std::string_view filter, int sub_category, int partition) {
   const ro::sim::Inventory& storage = world.storage();
   // 🔴 SES FAVORIS SONT À NOUS. Le serveur n'en marque aucun dans un coffre —
   // sa structure n'a pas le champ —, alors qu'il retient ceux du sac. Sans cette
@@ -147,6 +300,17 @@ void StorageView::ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab,
                  items_, words_, icons_, names_, cells_);
   // La place du sac et de la charrette, qui borne ce qu'on y retire.
   NoteMoveRooms(cells_, storage, world);
+
+  // LA PARTITION MONTRÉE : seules ses cases restent. ⚠ COMME POUR LES SOUS-TYPES,
+  // LES NOMS NE BOUGENT PAS — chaque case garde sa vue sur `names_`.
+  if (partition >= 0) {
+    const auto elsewhere = [&](const ro::ui::InventoryCellView& cell) {
+      const ro::sim::InventoryItem* const item = storage.Find(cell.client_slot);
+      return item == nullptr || item->partition != partition;
+    };
+    const auto removed = std::ranges::remove_if(cells_, elsewhere);
+    cells_.erase(removed.begin(), removed.end());
+  }
 
   // ── LES SOUS-TYPES, PUIS LE FILTRE QU'ILS OFFRENT ──────────────────────────
   //
@@ -201,9 +365,14 @@ void StorageView::ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab,
   }
 
   name_ = storage.name();
+  // 🔴 AVEC LES PARTITIONS, LE PIED DIT CELLE QUI EST AFFICHÉE : ce qu'elle porte
+  // sur son quota (le raw : le reste du coffre). Le coffre entier ne dirait pas
+  // si un dépôt y tient encore.
+  const bool partitioned = partition >= 0 && storage.partition_defs_known();
+  const auto shown = static_cast<std::uint8_t>(std::max(partition, 0));
   tally_ = ro::ui::StorageTally{
-      .item_count = static_cast<int>(storage.size()),
-      .capacity = storage.capacity(),
+      .item_count = partitioned ? storage.PartitionUsed(shown) : static_cast<int>(storage.size()),
+      .capacity = partitioned ? storage.PartitionCapacity(shown) : storage.capacity(),
       // ⚠ CE QUE L'ONGLET ET LE FILTRE LAISSENT VOIR, qui n'est pas le compte du
       // coffre : un coffre plein dont l'onglet ne rend rien se lit autrement
       // qu'un coffre vide.
@@ -230,10 +399,28 @@ void StorageView::Apply(const ro::ui::StorageWindowAction& asked, ro::net::Conne
   // ⚠ CHANGER DE COFFRE N'EST PAS UN VERBE D'OBJET, et c'est pourquoi il se lit
   // AVANT la garde de case : il ne désigne rien de ce que la fenêtre montre.
   if (asked.chose_shelf >= 0) {
-    const ro::core::Result<void> sent =
-        ro::net::RequestOpenStorage(link, static_cast<std::uint8_t>(asked.chose_shelf));
+    // 🔴 UN ONGLET-PARTITION N'OUVRE RIEN : il dit au serveur où iront les dépôts,
+    // et la table ne montre plus que ses cases.
+    const auto shelf = static_cast<std::uint8_t>(asked.chose_shelf);
+    const ro::core::Result<void> sent = partition_shelves_
+                                            ? ro::net::RequestStoragePartition(link, shelf)
+                                            : ro::net::RequestOpenStorage(link, shelf);
     if (!sent) {
       ro::core::LogWarning("coffre : ouverture non émise — {}", ro::core::Describe(sent.error()));
+    }
+    return;
+  }
+  // RANGER UNE CASE DANS UNE PARTITION : rien ne bouge dans le coffre, seule la
+  // marque change. ⚠ SEULEMENT QUAND LES ONGLETS EN SONT : sinon le serveur ne
+  // connaît pas la trame.
+  if (asked.partition_to >= 0 && asked.partition_slot != 0) {
+    if (!partition_shelves_ || world.storage().Find(asked.partition_slot) == nullptr) {
+      return;
+    }
+    const ro::core::Result<void> sent = ro::net::RequestMoveToStoragePartition(
+        link, asked.partition_slot, static_cast<std::uint8_t>(asked.partition_to));
+    if (!sent) {
+      ro::core::LogWarning("coffre : rangement non émis — {}", ro::core::Describe(sent.error()));
     }
     return;
   }

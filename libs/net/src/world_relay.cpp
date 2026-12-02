@@ -31,6 +31,7 @@
 #include "ro/net/snap.h"
 #include "ro/net/storage_facts.h"
 #include "ro/net/storage_list.h"
+#include "ro/net/storage_partitions.h"
 #include "ro/net/style_outfits.h"
 #include "ro/net/talkbox.h"
 #include "ro/net/target_info.h"
@@ -132,6 +133,23 @@ FrameOutcome RelayFrame(const Frame& frame, sim::World& world, std::uint32_t now
   // Il suit la liste du coffre, et lui seul les porte — voir
   // ro/net/storage_facts.h.
   if (const FrameOutcome outcome = ApplyStorageFactsFrame(frame, world);
+      outcome != FrameOutcome::kUnhandled) {
+    return outcome;
+  }
+  // LES PARTITIONS DU COFFRE : la marque de chaque case et la partition
+  // affichée. Elles suivent la liste du coffre — voir ro/net/storage_partitions.h.
+  if (const FrameOutcome outcome = ApplyStoragePartitionsFrame(frame, world);
+      outcome != FrameOutcome::kUnhandled) {
+    return outcome;
+  }
+  // LES DÉFINITIONS DES PARTITIONS et le verdict de la dernière opération du
+  // gestionnaire — voir ro/net/storage_partitions.h.
+  if (const FrameOutcome outcome = ApplyStoragePartitionDefsFrame(frame, world);
+      outcome != FrameOutcome::kUnhandled) {
+    return outcome;
+  }
+  // LE FAVORI D'UNE PILE DU COFFRE — voir ro/net/storage_partitions.h.
+  if (const FrameOutcome outcome = ApplyStorageFavoriteFrame(frame, world);
       outcome != FrameOutcome::kUnhandled) {
     return outcome;
   }

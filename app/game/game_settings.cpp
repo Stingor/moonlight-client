@@ -1,6 +1,10 @@
 #include "game/game_settings.h"
 
+#include <filesystem>
+#include <set>
+#include <system_error>
 #include <utility>
+#include <vector>
 
 #include "ro/audio/voice_devices.h"
 #include "ro/core/i18n.h"
@@ -89,6 +93,30 @@ void GameSettings::PlaceItem(std::uint32_t item_id, int cell, std::uint32_t sitt
 void GameSettings::ToggleStorageFavorite(std::uint32_t item_id) {
   storage_favorites_.Toggle(item_id);
   static_cast<void>(SaveStorageFavorites(client_root_, storage_favorites_));
+}
+
+std::vector<std::uint32_t> GameSettings::TakeStorageFavoritesToImport() {
+  const std::filesystem::path path = StorageFavoritesPath(client_root_);
+  std::error_code missing;
+  if (!std::filesystem::exists(path, missing)) {
+    return {};
+  }
+  std::vector<std::uint32_t> ids(storage_favorites_.ids().begin(), storage_favorites_.ids().end());
+  std::filesystem::path done = path;
+  done.replace_extension(".migre");
+  std::error_code renamed;
+  std::filesystem::rename(path, done, renamed);
+  return ids;
+}
+
+void GameSettings::MirrorStorageFavorites(const std::set<std::uint32_t>& item_ids) {
+  if (item_ids == storage_favorites_.ids()) {
+    return;
+  }
+  storage_favorites_.Clear();
+  for (const std::uint32_t item_id : item_ids) {
+    storage_favorites_.Add(item_id);
+  }
 }
 
 bool GameSettings::ToggleBlockedNpc(std::uint32_t id, std::string_view name) {
