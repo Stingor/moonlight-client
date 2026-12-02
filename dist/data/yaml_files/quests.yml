@@ -11761,8 +11761,13 @@ quests:
   7429:
     title: Wild recent trend!
     summary: Check with Minuel after some time
-    description: The items collected by Minuel seemed to have created a sensation among the Yai decorations. Let's obtain the times regularly to keep the trend going.
+    description: The items collected by <NAVI>Minuel<INFO>ecl_in01,82,70,2,101,0</INFO></NAVI> seemed to have created a sensation among the Yai decorations. Let's obtain the times regularly to keep the trend going.
     cooldown: true
+    npc:
+      sprite: 4_M_FAIRYSOLDIER
+      map: ecl_in01
+      x: 82
+      y: 70
   7430:
     title: Deliveryman that runs through space
     summary: Splendide Contact Office, Mailbox
@@ -11881,11 +11886,16 @@ quests:
   7445:
     title: Avant's back
     summary: Talk with the chief of staff
-    description: Researched the force behind Avant's research on the Orb. The most likely culpril is Avant's sponsor, the chief of staff. Approach the chief of staff to reveal the truth.
+    description: Researched the force behind Avant's research on the Orb. The most likely culpril is Avant's sponsor, the chief of staff. Approach the <NAVI>Chief of Staff<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> to reveal the truth.
   7446:
     title: Unfruitful conversation
     summary: Report to Kardui
-    description: Talked with Shnayim the chief of staff, but nothing was gained. He states that he might also have been tricked by Avant. The chief of staff was actually upset that Kardui only increased the defenses surrounding the Orb.
+    description: Talked with <NAVI>Shnayim<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> the chief of staff, but nothing was gained. He states that he might also have been tricked by Avant. The chief of staff was actually upset that <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI> only increased the defenses surrounding the Orb.
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7447:
     title: Dilemma surrounding the Orb
     summary: Report to Kardui
@@ -11893,27 +11903,57 @@ quests:
   7448:
     title: Something's not right
     summary: Surveillance of the chief of staff
-    description: After discussing with Kardui and Hisie, it is decided that the chief of staff is indeed the most suspicious. What is the reason behind his resistance toward Kardui's actions toward the Orb?
+    description: After discussing with <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI> and <NAVI>Hisie<INFO>ecl_tdun04,32,35,2,101,0</INFO></NAVI>, it is decided that the <NAVI>Chief of Staff<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> is indeed the most suspicious. What is the reason behind his resistance toward Kardui's actions toward the Orb?
+    npc:
+      sprite: 4_F_FAIRY
+      map: ecl_in03
+      x: 245
+      y: 93
   7449:
     title: Temptation toward the Orb
     summary: Report to Kardui
-    description: The chief of staff asked to go to the Orb's lighting room to discuss it. I decided to let Kardui know about this after telling him to give me some time to think about it.
+    description: The chief of staff asked to go to the Orb's lighting room to discuss it. I decided to let <NAVI>Kardui<INFO>ecl_in03,41,90,2,101,0</INFO></NAVI> know about this after telling him to give me some time to think about it.
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7450:
     title: Orb's lighting room
     summary: Hold hands with the chief of staff
-    description: Not sure why the chief of staff kept trying to lure me into the Orb's lighting room, but decided to go there even just to figure out why. Let's go along with what he wants for now.
+    description: Not sure why the <NAVI>Chief of Staff<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> kept trying to lure me into the Orb's lighting room, but decided to go there even just to figure out why. Let's go along with what he wants for now.
+    npc:
+      sprite: 4_F_FAIRY
+      map: ecl_in03
+      x: 245
+      y: 93
   7451:
     title: Betrayal
     summary: Report to Kardui
-    description: Everything is so confusing. The monster battled in the lighting room was not a subordinate of the King of Demons. They controlled me without my knowledge. Shnayim the chief of staff betrayed all!
+    description: Everything is so confusing. The monster battled in the lighting room was not a subordinate of the King of Demons. They controlled me without my knowledge. <NAVI>Shnayim<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> the chief of staff betrayed all!
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7452:
     title: Find the chief of staff!
     summary: Survey Northern Bifrost
-    description: Shnayim the chief of staff, who was responsible for all these occurrences, has hidden his whereabouts. According to Hisie's sources, residual magic force was faintly felt in Bifrost.
+    description: <NAVI>Shnayim<INFO>ecl_in03,245,93,2,101,0</INFO></NAVI> the chief of staff, who was responsible for all these occurrences, has hidden his whereabouts. According to Hisie's sources, residual magic force was faintly felt in Bifrost.
+    npc:
+      sprite: 4_fairydeadleaf
+      map: bif_fild02
+      x: 311
+      y: 91
   7453:
     title: The last of the chief of staff
     summary: Report to Kardui
     description: The road from the north to the south in Bifrost. It used to be an open path but is currently blocked by a huge rift in the south. On the way to the rift, the chief of staff's corpse was found.
+    npc:
+      sprite: 4_m_fariyking
+      map: ecl_in03
+      x: 41
+      y: 90
   7454:
     title: Dessert Class-Handmade Chocolate
     description: 'Learn how to make a Handmade Chocolate from the Dessert Class. Ingredient: 5 White Chocolate, 1 Milk for White / 5 Chocolate, 1 Milk for Black'
