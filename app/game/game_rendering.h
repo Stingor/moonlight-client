@@ -44,6 +44,7 @@ class GameRendering {
   // effets se composent après le sol qu'elles éclairent. Voir docs/adr/0120.
   std::vector<ro::render::PointLight> effect_lights_;
   ro::render::TextureGlowCache effect_glows_;
+  ro::render::SpriteGlowCache effect_sprite_glows_;
   // LES LUMIÈRES QUE PORTENT LES ACTEURS de l'image, de la composition même.
   SceneActorLights actor_lights_;
   // LE VIDE SOUS LE MONDE, assombri par l'heure ; créé à la première nuit.

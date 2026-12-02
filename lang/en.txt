@@ -14986,8 +14986,8 @@ tr: Opens a listener on 127.0.0.1: a tool on this machine — the MCP bridge in 
 fr: En lecture seule : rien ne part vers le serveur, rien ne change dans le jeu.
 tr: Read-only: nothing is sent to the server, nothing changes in the game.
 
-fr: Éteinte à chaque lancement. Seule cette machine peut s'y brancher.
-tr: Off at every launch. Only this machine can connect to it.
+fr: Retenue d'un lancement à l'autre. Seule cette machine peut s'y brancher.
+tr: Kept from one launch to the next. Only this machine can connect to it.
 
 fr: Écoute impossible : %s
 tr: Cannot listen: %s

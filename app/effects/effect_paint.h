@@ -66,9 +66,11 @@ void PaintEffectsLast(EffectsInPlay& effects, EffectNodesInPlay& nodes, const Ef
 
 // LES LUMIÈRES DES EFFETS que cette image vient de peindre, rangées dans `out`
 // qu'elle vide d'abord : les fichiers des trois files, ce qu'une méthode nommée
-// couche au sol, et les quads du monde des nœuds. Voir docs/adr/0120.
-void GatherEffectLights(const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
+// couche au sol, les quads du monde des nœuds, et les sprites des nœuds et des
+// classes. Voir docs/adr/0120.
+void GatherEffectLights(EffectsInPlay& effects, const EffectNodesInPlay& nodes,
                         const ro::render::Camera& camera, ro::render::TextureGlowCache& glows,
+                        ro::render::SpriteGlowCache& sprite_glows,
                         std::vector<ro::render::PointLight>& out);
 
 }  // namespace moonclient

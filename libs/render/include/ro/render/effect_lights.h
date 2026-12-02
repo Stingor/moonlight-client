@@ -10,9 +10,11 @@
 #include <glm/glm.hpp>
 
 #include "ro/formats/image.h"
+#include "ro/render/actor_sprite.h"
 #include "ro/render/effect_renderer.h"
 #include "ro/render/point_lights.h"
 #include "ro/render/sprite_billboard.h"
+#include "ro/render/sprite_renderer.h"
 
 namespace ro::render {
 
@@ -54,6 +56,26 @@ class TextureGlowCache {
   std::map<std::string, TextureGlow, std::less<>> glows_;
 };
 
+// LES LUEURS DES IMAGES DE SPRITE, par image : un sprite d'effet n'a pas de
+// chemin de texture, sa clé d'image l'identifie. Une image se décode une fois.
+//
+// ⚠ LA CLÉ TIENT DES ADRESSES : un sprite oublié peut laisser la sienne à un
+// suivant. Le cache s'oublie donc avec la carte, comme les sprites qu'il lit.
+class SpriteGlowCache {
+ public:
+  [[nodiscard]] const TextureGlow& Of(const SpriteImageKey& key);
+
+  void Clear() noexcept { glows_.clear(); }
+  [[nodiscard]] std::size_t size() const noexcept { return glows_.size(); }
+
+ private:
+  struct KeyOrder {
+    [[nodiscard]] bool operator()(const SpriteImageKey& left,
+                                  const SpriteImageKey& right) const noexcept;
+  };
+  std::map<SpriteImageKey, TextureGlow, KeyOrder> glows_;
+};
+
 // L'intensité d'une couche pleine, opaque, d'une texture qui luit pleinement,
 // à sa taille de pleine lueur.
 inline constexpr float kEffectLightGain = 1.2F;
@@ -85,6 +107,11 @@ inline constexpr float kEffectLightMinStrength = 0.05F;
 // texture, teintée de sa couleur et pesée par son alpha et sa taille de
 // l'instant. La lumière se tient au centre pondéré de ces couches.
 //
+// UN QUAD DU MONDE EST ADDITIF PAR SA FIGURE OU PAR SON SEAU : le mot de rendu
+// d'un nœud neuf impose le mélange ordinaire à tout ce qu'il peint, et la
+// colonne de Fire Pillar, que sa figure veut additive, se peint ainsi sans
+// cesser d'être une flamme.
+//
 // LA TEINTURE D'UN EFFET TEINT SA LUMIÈRE comme ses texels, et un effet
 // assombri n'éclaire plus : il ne s'ajoute plus au fond.
 //
@@ -94,6 +121,22 @@ inline constexpr float kEffectLightMinStrength = 0.05F;
 void EffectLightsOf(std::span<const DrawnEffect> effects,
                     std::span<const DrawnWorldQuads> world_lots, const BillboardBasis& basis,
                     TextureGlowCache& glows, std::vector<PointLight>& out);
+
+// LES LUMIÈRES DES SPRITES D'EFFET DE L'IMAGE — les nœuds et les classes qui
+// se peignent en sprite : la boule de feu de Sight, la sphère de Ruwach —,
+// ajoutées à `out`. Chaque calque luit de son image, teinté de sa couleur et
+// de celle de son sprite, et pesé par sa taille de l'instant, comme une couche
+// d'effet.
+//
+// UN SPRITE ÉCLAIRE QUEL QUE SOIT SON MÉLANGE : le mot de rendu d'un nœud neuf
+// impose le mélange ordinaire, si bien que le mélange ne dit rien de ce que
+// l'image figure. Sa lueur en décide : une fumée sombre n'éclaire pas.
+//
+// DES SPRITES QUI SE CHEVAUCHENT N'ONT QU'UNE LUMIÈRE : la traînée d'une boule
+// de feu éclaire avec elle, au lieu de prendre toutes les places du jeu. Des
+// sprites séparés — les boules de Sight — éclairent chacun.
+void EffectSpriteLightsOf(std::span<const DrawnActor> sprites, const BillboardBasis& basis,
+                          SpriteGlowCache& glows, std::vector<PointLight>& out);
 
 // LA PLACE DES EFFETS dans le jeu de l'image : au plus tant de lumières, les
 // plus proches de l'œil. Le reste reste aux lumières du document.

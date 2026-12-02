@@ -57,22 +57,12 @@ const ActorLightSpec* ActorLightCatalogue::OfJob(std::uint32_t job) const {
 
 void ActorLightsOf(std::span<const ActorLightBearer> bearers, const ActorLightCatalogue& catalogue,
                    double time_ms, std::vector<PointLight>& out) {
-  const std::span<const OptionLight> states = OptionLightCatalogue();
   for (const ActorLightBearer& bearer : bearers) {
     if (bearer.opacity < kActorLightMinOpacity) {
       continue;
     }
-    // Chaque lumière d'un même porteur a son rang : la lampe et les feux de
-    // Sight ne battent pas ensemble.
-    std::size_t slot = static_cast<std::size_t>(bearer.seed) * (states.size() + 1);
     if (const ActorLightSpec* spec = catalogue.OfJob(bearer.job); spec != nullptr) {
-      out.push_back(LightOf(*spec, bearer, slot, time_ms));
-    }
-    for (const OptionLight& state : states) {
-      ++slot;
-      if ((bearer.option & state.option_mask) != 0) {
-        out.push_back(LightOf(state.light, bearer, slot, time_ms));
-      }
+      out.push_back(LightOf(*spec, bearer, static_cast<std::size_t>(bearer.seed), time_ms));
     }
   }
 }

@@ -14986,8 +14986,8 @@ tr: Abre una escucha en 127.0.0.1: una herramienta de esta máquina — el puent
 fr: En lecture seule : rien ne part vers le serveur, rien ne change dans le jeu.
 tr: Solo lectura: nada se envía al servidor, nada cambia en el juego.
 
-fr: Éteinte à chaque lancement. Seule cette machine peut s'y brancher.
-tr: Apagada en cada inicio. Solo esta máquina puede conectarse.
+fr: Retenue d'un lancement à l'autre. Seule cette machine peut s'y brancher.
+tr: Se conserva de un inicio al siguiente. Solo esta máquina puede conectarse.
 
 fr: Écoute impossible : %s
 tr: Escucha imposible: %s

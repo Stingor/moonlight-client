@@ -206,8 +206,9 @@ void PaintEffectsLast(EffectsInPlay& effects, EffectNodesInPlay& nodes, const Ef
   }
 }
 
-void GatherEffectLights(const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
+void GatherEffectLights(EffectsInPlay& effects, const EffectNodesInPlay& nodes,
                         const ro::render::Camera& camera, ro::render::TextureGlowCache& glows,
+                        ro::render::SpriteGlowCache& sprite_glows,
                         std::vector<ro::render::PointLight>& out) {
   out.clear();
   const ro::render::BillboardBasis basis = ro::render::MakeBillboardBasis(camera);
@@ -217,6 +218,16 @@ void GatherEffectLights(const EffectsInPlay& effects, const EffectNodesInPlay& n
   }
   ro::render::EffectLightsOf({}, effects.LaidOnGround(), basis, glows, out);
   ro::render::EffectLightsOf({}, nodes.WorldQuads(), basis, glows, out);
+  // Les sprites d'une image se réunissent tous avant d'éclairer : la traînée
+  // d'une boule de feu peut tomber dans un autre lot que sa tête.
+  std::vector<ro::render::DrawnActor> sprites;
+  for (const EffectNodesInPlay::SpriteNodeBatch& lot : nodes.SpriteBatches()) {
+    sprites.insert(sprites.end(), lot.actors.begin(), lot.actors.end());
+  }
+  for (const EffectClassesInPlay::SpriteBatch& lot : effects.Classes().SpriteBatches()) {
+    sprites.insert(sprites.end(), lot.actors.begin(), lot.actors.end());
+  }
+  ro::render::EffectSpriteLightsOf(sprites, basis, sprite_glows, out);
 }
 
 }  // namespace moonclient

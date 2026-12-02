@@ -238,6 +238,7 @@ constexpr const char* kFixedCameraKey = "camera_fixed";
 constexpr const char* kExpandedZoomKey = "camera_zoom_extended";
 constexpr const char* kStaffSoundZonesKey = "staff_zones_sound";
 constexpr const char* kStaffGmOutfitKey = "staff_gm_outfit";
+constexpr const char* kStaffDebugConsoleKey = "staff_debug_console";
 constexpr const char* kStaffPickBoxesKey = "staff_zones_clickable";
 constexpr const char* kStaffPickFloorForcedKey = "staff_zones_floor_forced";
 constexpr const char* kStaffPickFloorPixelsKey = "staff_zones_floor_px";
@@ -657,6 +658,7 @@ void GameOptions::Declare(SettingsFile& into) {
   DeclareStaffCamera(into, staff_tools_);
   into.Declare(kStaffSoundZonesKey, &staff_tools_.sound_zones);
   into.Declare(kStaffGmOutfitKey, &staff_tools_.gm_outfit);
+  into.Declare(kStaffDebugConsoleKey, &staff_tools_.debug_console);
   into.Declare(kStaffPickBoxesKey, &staff_tools_.picking.boxes_shown);
   into.Declare(kStaffPickFloorForcedKey, &staff_tools_.picking.actor_floor_forced);
   into.Declare(kStaffPickFloorPixelsKey, &staff_tools_.picking.actor_floor_pixels);

@@ -15,7 +15,11 @@
 namespace ro::render {
 
 // LA LUMIÈRE QU'UN ACTEUR PORTE, et qui le suit : la lampe d'un casque, la
-// flamme d'un monstre de feu, les feux de Sight. Voir docs/adr/0120.
+// flamme d'un monstre de feu. Voir docs/adr/0120.
+//
+// Les feux de Sight et la sphère de Ruwach n'en sont pas : ils éclairent par
+// leurs propres sprites, qui tournent autour du lanceur — voir
+// `EffectSpriteLightsOf`.
 struct ActorLightSpec {
   // Sa couleur, intensité comprise : au-delà de un, elle sature.
   glm::vec3 color{0.0F};
@@ -39,16 +43,8 @@ struct SpriteLight {
   ActorLightSpec light;
 };
 
-// UN ÉTAT QUI ÉCLAIRE TANT QU'IL EST PORTÉ, désigné par son bit d'option
-// (e_option, avec les valeurs de src/map/status.hpp).
-struct OptionLight {
-  std::uint32_t option_mask = 0;
-  ActorLightSpec light;
-};
-
-// Les catalogues : voir actor_light_catalogue.cpp.
+// Le catalogue : voir actor_light_catalogue.cpp.
 [[nodiscard]] std::span<const SpriteLight> SpriteLightCatalogue();
-[[nodiscard]] std::span<const OptionLight> OptionLightCatalogue();
 
 // LES LUMIÈRES DE MONSTRE, rangées par CLASSE : le catalogue des sprites lu à
 // travers la table des classes, une fois. Le nom d'un sprite s'y compare sans
@@ -73,9 +69,8 @@ class ActorLightCatalogue {
 struct ActorLightBearer {
   // Ce qui décale son vacillement de celui de ses voisins : son identifiant.
   std::uint32_t seed = 0;
-  // La classe sous laquelle il se MONTRE, et son mot d'option.
+  // La classe sous laquelle il se MONTRE.
   std::uint32_t job = 0;
-  std::uint32_t option = 0;
   // Ses pieds dans le monde, soulèvement compris.
   glm::vec3 feet_world{0.0F};
   // L'opacité de son corps, de zéro à un : sa lumière s'éteint avec lui quand
@@ -89,8 +84,7 @@ struct ActorLightBearer {
 inline constexpr float kActorLightMinOpacity = 0.02F;
 
 // LES LUMIÈRES DES ACTEURS DE L'IMAGE, ajoutées à `out` : celle de sa classe,
-// puis celle de chaque état qu'il porte. Chacune se tient à sa hauteur
-// au-dessus de ses pieds, de sa couleur fois son opacité, vacillement compris à
+// à sa hauteur au-dessus de ses pieds, de sa couleur fois son opacité, vacillement compris à
 // l'instant `time_ms`.
 void ActorLightsOf(std::span<const ActorLightBearer> bearers, const ActorLightCatalogue& catalogue,
                    double time_ms, std::vector<PointLight>& out);

@@ -1078,6 +1078,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/effect_node_hat_dye_test.cpp
         app/effect_client_draws_test.cpp
         app/effect_torch_test.cpp
+        app/effect_spell_lights_test.cpp
         app/effect_named_sounds_test.cpp
         app/song_music_test.cpp
         app/music_catalogue_test.cpp

@@ -696,7 +696,6 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
     scene.light_bearers.push_back(ro::render::ActorLightBearer{
         .seed = id,
         .job = look.job,
-        .option = actor.option,
         .feet_world = feet,
         .opacity = static_cast<float>(tint[kTintAlpha]) / static_cast<float>(kOpaqueAlpha),
         .scale = scale});

@@ -26,7 +26,7 @@ void ServeDebugConsole(GamePieces& pieces, ro::ui::StaffToolsState& staff_tools,
       DebugCompanion{.name = "mercenary",
                      .actor_id = companions.actor_of(AiCompanion::kMercenary),
                      .brain = &companions.brain_of(AiCompanion::kMercenary)}};
-  console.Serve(staff_tools.debug_console && staff_allowed,
+  console.Serve(staff_tools.look.debug_console && staff_allowed,
                 DebugSources{.world = &world,
                              .frames = &frames,
                              .companions = seen,

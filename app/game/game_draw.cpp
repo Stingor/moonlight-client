@@ -508,7 +508,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // LES LUMIÈRES DES SORTS QUI VIENNENT DE SE PEINDRE, pour l'image suivante.
   effect_lights_.clear();
   if (settings_->options().graphics().effect_lights()) {
-    GatherEffectLights(*effects_, *effect_nodes_, camera_, effect_glows_, effect_lights_);
+    GatherEffectLights(*effects_, *effect_nodes_, camera_, effect_glows_, effect_sprite_glows_,
+                       effect_lights_);
   }
   if (const std::optional<std::uint32_t> quake = effects_->TakeScreenQuake()) {
     aim_.shake.Request(*quake);

@@ -274,15 +274,16 @@ constexpr std::array<const char*, 3> kDebugConsoleHelp = {
                  "tools/moonclient_mcp — lit alors l'état du client : acteurs, positions, IA "
                  "des compagnons, trames reçues, journal."),
     core::TrText("En lecture seule : rien ne part vers le serveur, rien ne change dans le jeu."),
-    core::TrText("Éteinte à chaque lancement. Seule cette machine peut s'y brancher."),
+    core::TrText("Retenue d'un lancement à l'autre. Seule cette machine peut s'y brancher."),
 };
 
 void DrawDebugConsole(StaffToolsState& state, const SkinArt& art) {
   ImGui::SeparatorText(core::Tr("Console de mise au point"));
-  static_cast<void>(SkinCheckBox(core::Tr("Ouvrir la console (MCP)"), &state.debug_console, art));
+  static_cast<void>(
+      SkinCheckBox(core::Tr("Ouvrir la console (MCP)"), &state.look.debug_console, art));
   ImGui::SameLine();
   SkinHelpMarker(core::Tr("Ouvrir la console (MCP)"), kDebugConsoleHelp);
-  if (!state.debug_console) {
+  if (!state.look.debug_console) {
     return;
   }
   if (!state.debug_console_failure.empty()) {

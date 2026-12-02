@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <tuple>
+#include <vector>
 
 #include "ro/render/effect_dye.h"
 #include "ro/render/effect_laid.h"
@@ -60,6 +63,12 @@ class GlowSum {
     weighted_size_ += layer.half_size_world * weight;
     weight_ += weight;
   }
+
+  [[nodiscard]] bool empty() const noexcept { return weight_ <= 0.0F; }
+  // Le centre et le demi-diamètre moyen des couches déjà réunies : à ne lire
+  // que d'une somme qui n'est pas vide.
+  [[nodiscard]] glm::vec3 Centre() const noexcept { return weighted_centre_ / weight_; }
+  [[nodiscard]] float HalfSize() const noexcept { return weighted_size_ / weight_; }
 
   void Emit(std::vector<PointLight>& out) const {
     glm::vec3 color = emission_ * kEffectLightGain;
@@ -210,12 +219,82 @@ void EffectLightsOf(std::span<const DrawnEffect> effects,
     for (const EffectWorldQuad& quad : lot.quads) {
       if (const EffectRenderBlend blend =
               EffectWorldQuadBlend(quad.blend_source, quad.blend_destination, lot.render_word);
-          !AddsLight(blend.source, blend.destination)) {
+          !AddsLight(blend.source, blend.destination) &&
+          !AddsLight(quad.blend_source, quad.blend_destination)) {
         continue;
       }
       sum.Add(LayerOf(glow, quad.tint, 1.0F, quad.corners, lot.dye));
     }
     sum.Emit(out);
+  }
+}
+
+bool SpriteGlowCache::KeyOrder::operator()(const SpriteImageKey& left,
+                                           const SpriteImageKey& right) const noexcept {
+  const auto rank = [](const SpriteImageKey& key) {
+    return std::tuple(std::bit_cast<std::uintptr_t>(key.sprite),
+                      std::bit_cast<std::uintptr_t>(key.palette), key.section, key.image_index,
+                      key.palette_serial, std::bit_cast<std::uintptr_t>(key.tint));
+  };
+  return rank(left) < rank(right);
+}
+
+const TextureGlow& SpriteGlowCache::Of(const SpriteImageKey& key) {
+  auto found = glows_.find(key);
+  if (found == glows_.end()) {
+    found = glows_.emplace(key, GlowOfImage(ResolveImage(key))).first;
+  }
+  return found->second;
+}
+
+void EffectSpriteLightsOf(std::span<const DrawnActor> sprites, const BillboardBasis& basis,
+                          SpriteGlowCache& glows, std::vector<PointLight>& out) {
+  std::vector<GlowSum> lights;
+  for (const DrawnActor& drawn : sprites) {
+    if (drawn.actor == nullptr || Darkened(drawn.dye)) {
+      continue;
+    }
+    const ComposedActor& composed = *drawn.actor;
+    const std::size_t layers = std::min(composed.quads.size(), composed.sources.size());
+    for (std::size_t rank = 0; rank < layers; ++rank) {
+      const TextureGlow& glow = glows.Of(composed.sources[rank]);
+      if (glow.strength <= 0.0F) {
+        continue;
+      }
+      const SpriteQuad& quad = composed.quads[rank];
+      // Les coins tels que le sprite les peint : grandis depuis les pieds,
+      // écrasés en hauteur, puis décalés à l'écran.
+      std::array<glm::vec2, 4> pixels = quad.corners;
+      for (glm::vec2& corner : pixels) {
+        corner *= drawn.scale;
+        corner.y *= drawn.height_scale;
+        corner += drawn.screen_offset_pixels;
+      }
+      std::array<std::uint8_t, 4> tint{};
+      for (std::size_t channel = 0; channel < tint.size(); ++channel) {
+        tint[channel] = static_cast<std::uint8_t>(
+            (static_cast<unsigned>(quad.tint[channel]) * drawn.tint[channel]) /
+            static_cast<unsigned>(kChannelMax));
+      }
+      const LayerGlow layer = LayerOf(
+          glow, tint, 1.0F, BillboardCorners(pixels, drawn.ground_position, basis), drawn.dye);
+      const auto overlapping = std::ranges::find_if(lights, [&layer](const GlowSum& light) {
+        return glm::distance(light.Centre(), layer.centre) <=
+               light.HalfSize() + layer.half_size_world;
+      });
+      if (overlapping != lights.end()) {
+        overlapping->Add(layer);
+        continue;
+      }
+      GlowSum light;
+      light.Add(layer);
+      if (!light.empty()) {
+        lights.push_back(light);
+      }
+    }
+  }
+  for (const GlowSum& light : lights) {
+    light.Emit(out);
   }
 }
 

@@ -28,10 +28,6 @@ constexpr std::uint32_t kElusiveSkeletonWorker = 2660;
 constexpr std::uint32_t kJakk = 1130;
 constexpr std::uint32_t kPoring = 1002;
 constexpr std::uint32_t kUnlistedJob = 99999;
-constexpr std::uint32_t kMage = 2;
-constexpr std::uint32_t kOptionSight = 0x1;
-constexpr std::uint32_t kOptionRuwach = 0x2000;
-constexpr std::uint32_t kOptionHide = 0x2;
 constexpr float kLampHeightWorld = 13.0F;
 constexpr float kLampRangeWorld = 45.0F;
 constexpr double kNoonMs = 0.0;
@@ -47,9 +43,8 @@ constexpr double kNoonMs = 0.0;
   return ActorLightCatalogue::FromClassSprites(classes);
 }
 
-[[nodiscard]] ActorLightBearer Bearer(std::uint32_t job, std::uint32_t option = 0) {
-  return ActorLightBearer{
-      .seed = 7, .job = job, .option = option, .feet_world = glm::vec3(10.0F, 2.0F, 30.0F)};
+[[nodiscard]] ActorLightBearer Bearer(std::uint32_t job) {
+  return ActorLightBearer{.seed = 7, .job = job, .feet_world = glm::vec3(10.0F, 2.0F, 30.0F)};
 }
 
 [[nodiscard]] std::vector<PointLight> LightsOf(const ActorLightBearer& bearer) {
@@ -119,34 +114,6 @@ TEST_CASE("Lumières d'acteur : une flamme vacille sans dépasser sa couleur",
     CHECK(out[0].color.r <= pumpkin->color.r + 1e-5F);
     CHECK(out[0].color.r >= pumpkin->color.r * (1.0F - ro::render::kFlickerDepth) - 1e-5F);
   }
-}
-
-TEST_CASE("Lumières d'acteur : Sight éclaire en orangé, Ruwach en bleuté, tant qu'ils tiennent",
-          "[render][actor_lights]") {
-  CHECK(LightsOf(Bearer(kMage)).empty());
-  CHECK(LightsOf(Bearer(kMage, kOptionHide)).empty());
-
-  const std::vector<PointLight> sight = LightsOf(Bearer(kMage, kOptionSight));
-  REQUIRE(sight.size() == 1);
-  CHECK(sight[0].color.r > sight[0].color.b);
-  CHECK(sight[0].world_position.y > 2.0F);
-  // Une lumière par lanceur : elle porte une ombre douce, comme un sort.
-  CHECK(sight[0].casts_shadow);
-  CHECK(sight[0].shadow_depth == Approx(ro::render::kEffectShadowDepth));
-
-  const std::vector<PointLight> ruwach = LightsOf(Bearer(kMage, kOptionRuwach));
-  REQUIRE(ruwach.size() == 1);
-  CHECK(ruwach[0].color.b > ruwach[0].color.r);
-
-  CHECK(LightsOf(Bearer(kMage, kOptionSight | kOptionRuwach)).size() == 2);
-}
-
-TEST_CASE("Lumières d'acteur : un monstre qui porte un état porte les deux lumières",
-          "[render][actor_lights]") {
-  const std::vector<PointLight> lights = LightsOf(Bearer(kSkeletonWorker, kOptionSight));
-  REQUIRE(lights.size() == 2);
-  CHECK_FALSE(lights[0].casts_shadow);
-  CHECK(lights[1].casts_shadow);
 }
 
 TEST_CASE("Lumières d'acteur : au plus douze, les plus proches, après le reste du jeu",

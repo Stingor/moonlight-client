@@ -12,8 +12,8 @@
 
 namespace moonclient {
 
-// LES LUMIÈRES QUE PORTENT LES ACTEURS DE L'IMAGE : la lampe d'un monstre, les
-// feux de Sight. Voir docs/adr/0120.
+// LES LUMIÈRES QUE PORTENT LES ACTEURS DE L'IMAGE : la lampe d'un monstre, la
+// flamme d'une créature de feu. Voir docs/adr/0120.
 //
 // Le catalogue des monstres se lit à travers la table des classes une fois,
 // et de nouveau quand on lui en donne une autre.

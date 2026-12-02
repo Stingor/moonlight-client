@@ -149,6 +149,10 @@ struct StaffToolsLook {
   // L'HABIT DU GM sur notre personnage, pour l'administrateur seul. Voir
   // `StaffToolsState::admin`.
   bool gm_outfit = false;
+  // LA CONSOLE DE MISE AU POINT, retenue d'un lancement à l'autre : un outil
+  // qui la cherche la trouve ouverte dès le démarrage. Elle n'écoute que sous
+  // un compte du staff.
+  bool debug_console = false;
 
   // Engendrée : un champ ajouté entre de lui-même dans le relevé.
   friend bool operator==(const StaffToolsLook&, const StaffToolsLook&) = default;
@@ -233,10 +237,8 @@ struct StaffToolsState {
   std::uint8_t trace_families = 0;
   std::optional<std::uint8_t> trace_asked;
 
-  // LA CONSOLE DE MISE AU POINT, allumée par sa case. ⚠ PAS DANS `look` : elle
-  // n'est pas retenue, et chaque lancement la trouve éteinte.
-  bool debug_console = false;
-  // Ce qu'elle dit d'elle-même, posé par l'appelant avant le dessin : le port
+  // Ce que dit d'elle-même la console de mise au point — sa case est dans
+  // `look` —, posé par l'appelant avant le dessin : le port
   // écouté (zéro, aucun), un pont branché, la panne de l'écoute.
   int debug_console_port = 0;
   bool debug_console_connected = false;
