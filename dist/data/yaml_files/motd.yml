@@ -95,6 +95,17 @@ welcome:
       es: "¡WoE los miércoles, sábados y domingos, de 21:30 a 22:30 h!"
 
 news:
+  - id: "2026-12-02-partitions-storage"
+    date: "2026-12-02"
+    expires: "2027-01-31"
+    title:
+      fr: "Le storage se range en partitions"
+      en: "The storage sorts into partitions"
+      es: "El storage se ordena en particiones"
+    text:
+      fr: "Le bouton « Partitions », au pied du storage, découpe vos cases en onglets à votre nom : glissez-y un item pour l'y ranger, et vos dépôts vont dans l'onglet ouvert. @storage N ouvre la partition N, @storeall N y range votre inventory. Vos favoris sont gardés par le serveur, et le bouton « Grouper » réunit en une ligne les armes et armures identiques."
+      en: "The “Partitions” button, at the bottom of the storage, splits your slots into tabs you name: drag an item onto one to file it there, and your deposits go to the open tab. @storage N opens partition N, @storeall N files your inventory there. Your favorites are kept by the server, and the “Group” button gathers identical weapons and armor into one line."
+      es: "El botón «Particiones», al pie del storage, divide tus casillas en pestañas con el nombre que elijas: arrastra un objeto a una para guardarlo ahí, y tus depósitos van a la pestaña abierta. @storage N abre la partición N, @storeall N guarda ahí tu inventario. El servidor guarda tus favoritos, y el botón «Agrupar» reúne en una línea las armas y armaduras idénticas."
   - id: "2026-11-29-encart-accueil"
     date: "2026-11-29"
     expires: "2027-01-31"
