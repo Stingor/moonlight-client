@@ -52,7 +52,57 @@ constexpr std::uint32_t kRefusalColor = 0xFF0000;
   return "";
 }
 
+// Une ligne du détail : le geste, et ce que le serveur en dit.
+void AppendGesture(std::string& details, const char* gesture, bool forbidden) {
+  if (!details.empty()) {
+    details += '\n';
+  }
+  details += BracesFilled(ro::core::Tr("{} : {}"),
+                          {gesture, forbidden ? ro::core::Tr("interdit") : ro::core::Tr("permis")});
+}
+
+[[nodiscard]] bool AnyRestriction(const ro::vfs::ItemTradeRules& rules) {
+  return rules.no_drop || rules.no_trade || rules.no_sell || rules.no_cart || rules.no_storage ||
+         rules.no_guild_storage || rules.no_mail || rules.no_auction;
+}
+
 }  // namespace
+
+std::optional<ItemTradeNotice> ItemTradeNoticeOf(const ro::vfs::ItemTradeRules* rules,
+                                                 std::uint8_t group_level) {
+  if (rules == nullptr || !AnyRestriction(*rules)) {
+    return std::nullopt;
+  }
+  ItemTradeNotice notice;
+  if (rules->no_trade) {
+    notice.label = rules->trade_partner ? ro::core::Tr("Échangeable avec le conjoint seulement")
+                                        : ro::core::Tr("Non échangeable");
+  } else {
+    notice.label = ro::core::Tr("Usage restreint");
+  }
+  AppendGesture(
+      notice.details,
+      rules->trade_partner ? ro::core::Tr("Échanger (hors conjoint)") : ro::core::Tr("Échanger"),
+      rules->no_trade);
+  AppendGesture(notice.details, ro::core::Tr("Jeter au sol"), rules->no_drop);
+  AppendGesture(notice.details, ro::core::Tr("Vendre à un PNJ"), rules->no_sell);
+  AppendGesture(notice.details, ro::core::Tr("Mettre dans le cart"), rules->no_cart);
+  AppendGesture(notice.details, ro::core::Tr("Déposer au storage"), rules->no_storage);
+  AppendGesture(notice.details, ro::core::Tr("Déposer au storage de guilde"),
+                rules->no_guild_storage);
+  AppendGesture(notice.details, ro::core::Tr("Envoyer par courrier"), rules->no_mail);
+  AppendGesture(notice.details, ro::core::Tr("Mettre aux enchères"), rules->no_auction);
+  if (rules->BoundToBag()) {
+    notice.details += "\n\n";
+    notice.details += ro::core::Tr(
+        "C'est un item de quête : il ne quitte ton inventory qu'en servant à sa quête.");
+  }
+  if (!rules->Binds(group_level)) {
+    notice.details += "\n\n";
+    notice.details += ro::core::Tr("Ton compte passe outre ces interdictions.");
+  }
+  return notice;
+}
 
 std::optional<std::string> ItemMoveRefusalOf(const ro::vfs::ItemTradeRules* rules, ItemMove move,
                                              std::uint8_t group_level, std::string_view item_name) {
@@ -92,6 +142,13 @@ const ro::vfs::ItemTradeTable& ItemMoveRefusals::Table() {
     }
   }
   return *table_;
+}
+
+const ro::vfs::ItemTradeRules* ItemMoveRefusals::RulesOf(std::uint32_t item_id) {
+  if (vfs_ == nullptr || item_id == 0) {
+    return nullptr;
+  }
+  return Table().Find(item_id);
 }
 
 bool ItemMoveRefusals::Refuses(const ro::sim::InventoryItem& item, ItemMove move,

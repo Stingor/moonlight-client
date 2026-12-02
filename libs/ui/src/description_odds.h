@@ -67,6 +67,10 @@ void DrawViewIdLine(DescriptionDollState& doll, const DescriptionView& view);
 // que la molette prend.
 void ShowDollOver(DescriptionDollState& doll, ImGuiID wheel_id);
 
+// « Non échangeable », en rouge, sur sa propre ligne. Rien sans interdiction.
+// `detailed` : son survol détaille chaque geste — la fenêtre, pas l'aperçu.
+void DrawTradeNotice(const DescriptionView& view, const SkinArt& art, bool detailed);
+
 // Les mêmes données en fin d'aperçu, en simples listes.
 void DrawPreviewInstance(const DescriptionView& view);
 // Les rangées que ce dessin occupera, un séparateur comptant pour une : le texte

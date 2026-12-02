@@ -298,6 +298,7 @@ void DrawPreviewBody(const DescriptionView& view, const SkinArt& art, float wide
   // ⚠ L'IDENTIFIANT EN CLAIR, ET NON LE LIEN : une infobulle ne se clique pas,
   // un lien y serait mort. La fenêtre, qui se clique, fait l'inverse.
   ImGui::TextDisabled(core::Tr("ID : %u"), view.item_id);
+  DrawTradeNotice(view, art, /*detailed=*/false);
 
   std::span<const std::string> lines = view.lines;
   if (!lines.empty() && IsDatabaseLinkLine(lines.front())) {
@@ -562,6 +563,7 @@ void DrawItemBody(DescriptionDollState* doll, int* staff_amount, const Descripti
       SkinTooltip(view.craft_tip);
     }
   }
+  DrawTradeNotice(view, art, /*detailed=*/true);
   if (view.staff_item && staff_amount != nullptr) {
     DrawStaffItemRow(view, art, *staff_amount, action);
   }

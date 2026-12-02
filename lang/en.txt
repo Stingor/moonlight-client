@@ -26218,3 +26218,51 @@ tr: Identical items are grouped. Click to separate them.
 
 fr: Les items qui ne s'empilent pas — armes, armures, œufs — et ne diffèrent en rien se montrent en une ligne : « Knife x10 ».\n\nUn retrait sur cette ligne prend les exemplaires dans l'ordre du storage, un par case de l'inventory. Le bouton « Grouper » du pied du storage fait la même chose.
 tr: Items that don't stack — weapons, armor, eggs — and differ in nothing are shown on one line: "Knife x10".\n\nTaking from that line withdraws the copies in storage order, one per inventory slot. The "Group" button in the storage footer does the same.
+
+fr: Non échangeable
+tr: Not tradable
+
+fr: Échangeable avec le conjoint seulement
+tr: Tradable with your spouse only
+
+fr: Usage restreint
+tr: Restricted use
+
+fr: {} : {}
+tr: {}: {}
+
+fr: interdit
+tr: forbidden
+
+fr: permis
+tr: allowed
+
+fr: Échanger (hors conjoint)
+tr: Trade (except spouse)
+
+fr: Jeter au sol
+tr: Drop on the ground
+
+fr: Vendre à un PNJ
+tr: Sell to an NPC
+
+fr: Mettre dans le cart
+tr: Put in the cart
+
+fr: Déposer au storage
+tr: Put in storage
+
+fr: Déposer au storage de guilde
+tr: Put in guild storage
+
+fr: Envoyer par courrier
+tr: Send by mail
+
+fr: Mettre aux enchères
+tr: Put up for auction
+
+fr: C'est un item de quête : il ne quitte ton inventory qu'en servant à sa quête.
+tr: This is a quest item: it only leaves your inventory by serving its quest.
+
+fr: Ton compte passe outre ces interdictions.
+tr: Your account bypasses these restrictions.

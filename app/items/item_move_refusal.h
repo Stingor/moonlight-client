@@ -41,6 +41,25 @@ enum class ItemMove : std::uint8_t {
                                                            ItemMove move, std::uint8_t group_level,
                                                            std::string_view item_name);
 
+// ── CE QUE LA FICHE D'UN OBJET DIT DE SES INTERDICTIONS ─────────────────────
+//
+// Le texte du jeu ne dit nulle part qu'un objet ne s'échange pas : on le
+// découvre au refus. La fiche le dit donc d'avance, d'une ligne rouge dont le
+// survol détaille chaque geste, permis ou interdit.
+//
+// ⚠ ON N'ANNONCE QUE LE NÉGATIF. Un objet sans interdiction n'a pas de ligne :
+// des milliers d'objets qui diraient « échangeable » ne diraient rien.
+struct ItemTradeNotice {
+  // « Non échangeable », ou la restriction qui en tient lieu.
+  std::string label;
+  // Un geste par ligne, puis ce qui vaut pour l'objet de quête ou le compte.
+  std::string details;
+};
+
+// Rien pour un objet sans interdiction, ou dont rien n'est connu.
+[[nodiscard]] std::optional<ItemTradeNotice> ItemTradeNoticeOf(const ro::vfs::ItemTradeRules* rules,
+                                                               std::uint8_t group_level);
+
 class ItemMoveRefusals {
  public:
   // Les tables, confiées au début de chaque session. La table des interdictions
@@ -56,6 +75,10 @@ class ItemMoveRefusals {
   // joueur.
   [[nodiscard]] bool Refuses(const ro::sim::InventoryItem& item, ItemMove move,
                              ro::sim::World& world);
+
+  // Les interdictions de cet objet, nulles s'il n'en porte pas. ⚠ NULLES AUSSI
+  // AVANT `SeeTables` : la table ne se lit qu'une fois, et pas encore vide.
+  [[nodiscard]] const ro::vfs::ItemTradeRules* RulesOf(std::uint32_t item_id);
 
  private:
   [[nodiscard]] const ro::vfs::ItemTradeTable& Table();

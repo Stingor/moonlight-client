@@ -22,6 +22,7 @@
 #include "game/trade_stages.h"
 #include "game/ui_window_rounds.h"
 #include "items/doll_effects.h"
+#include "items/item_move_refusal.h"
 #include "options/description_options.h"
 
 namespace moonclient {
@@ -62,6 +63,9 @@ void Game::DecorateItemSheet(DescriptionView& sheet, std::uint32_t item_id) {
       offer.has_value()) {
     sheet.NoteVoteShopTag(ro::core::Printed(ro::core::Tr("Vote Shop : %d pts"), offer->price));
   }
+  // « NON ÉCHANGEABLE », lu dans la table qui juge aussi les gestes.
+  sheet.NoteTradeNotice(
+      ItemTradeNoticeOf(pieces_.move_refusals->RulesOf(item_id), world_.group_level()));
   // LA LIGNE « @item », pour le staff seulement.
   sheet.NoteStaff(Rights().staff_tools, pieces_.item_properties->IsStackable(item_id),
                   StaffFreeBagSlots(world_.inventory()), world_.session().item_amount_max);

@@ -33,6 +33,7 @@
 #include "items/creator_names.h"
 #include "items/item_doll.h"
 #include "items/item_facts_asker.h"
+#include "items/item_move_refusal.h"
 
 namespace moonclient {
 
@@ -103,6 +104,10 @@ class DescriptionView {
   // LE BOUTON DU VOTE SHOP de l'item montré, APRÈS `Refresh` — qui l'efface. Un
   // texte vide : l'item n'est pas au catalogue, ou le catalogue n'est pas là.
   void NoteVoteShopTag(std::string label);
+
+  // LA LIGNE ROUGE DES INTERDICTIONS, APRÈS `Refresh` — qui l'efface. Rien :
+  // l'objet n'en porte pas, ou la table n'est pas là.
+  void NoteTradeNotice(std::optional<ItemTradeNotice> notice);
 
   // LA LIGNE « @item » DU STAFF, APRÈS `Refresh` — qui l'efface. ⚠ LA PIÈCE
   // PORTÉE d'une comparaison ne la reçoit jamais : on demande l'item décrit.
@@ -240,6 +245,7 @@ class DescriptionView {
   std::string craft_label_;
   std::string craft_tip_;
   std::string vote_shop_label_;
+  ItemTradeNotice trade_notice_;
   const ro::vfs::PackageItems* packages_ = nullptr;
   const ro::vfs::MonsterList* monsters_ = nullptr;
   void RefreshOdds(std::uint32_t item_id);

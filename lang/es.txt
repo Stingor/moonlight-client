@@ -26218,3 +26218,51 @@ tr: Los ítems idénticos están agrupados. Haz clic para separarlos.
 
 fr: Les items qui ne s'empilent pas — armes, armures, œufs — et ne diffèrent en rien se montrent en une ligne : « Knife x10 ».\n\nUn retrait sur cette ligne prend les exemplaires dans l'ordre du storage, un par case de l'inventory. Le bouton « Grouper » du pied du storage fait la même chose.
 tr: Los ítems que no se apilan — armas, armaduras, huevos — y no difieren en nada se muestran en una línea: «Knife x10».\n\nRetirar de esa línea toma los ejemplares en el orden del storage, uno por casilla del inventory. El botón «Agrupar» del pie del storage hace lo mismo.
+
+fr: Non échangeable
+tr: No intercambiable
+
+fr: Échangeable avec le conjoint seulement
+tr: Intercambiable solo con tu cónyuge
+
+fr: Usage restreint
+tr: Uso restringido
+
+fr: {} : {}
+tr: {}: {}
+
+fr: interdit
+tr: prohibido
+
+fr: permis
+tr: permitido
+
+fr: Échanger (hors conjoint)
+tr: Intercambiar (salvo cónyuge)
+
+fr: Jeter au sol
+tr: Tirar al suelo
+
+fr: Vendre à un PNJ
+tr: Vender a un PNJ
+
+fr: Mettre dans le cart
+tr: Meter en el cart
+
+fr: Déposer au storage
+tr: Guardar en el storage
+
+fr: Déposer au storage de guilde
+tr: Guardar en el storage de gremio
+
+fr: Envoyer par courrier
+tr: Enviar por correo
+
+fr: Mettre aux enchères
+tr: Subastar
+
+fr: C'est un item de quête : il ne quitte ton inventory qu'en servant à sa quête.
+tr: Es un item de misión: solo sale de tu inventory al servir a su misión.
+
+fr: Ton compte passe outre ces interdictions.
+tr: Tu cuenta ignora estas restricciones.

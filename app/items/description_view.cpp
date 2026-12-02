@@ -601,4 +601,10 @@ void DescriptionView::NoteVoteShopTag(std::string label) {
   view_.vote_shop_label = vote_shop_label_.empty() ? nullptr : vote_shop_label_.c_str();
 }
 
+void DescriptionView::NoteTradeNotice(std::optional<ItemTradeNotice> notice) {
+  trade_notice_ = notice.has_value() ? std::move(*notice) : ItemTradeNotice{};
+  view_.trade_notice = trade_notice_.label;
+  view_.trade_notice_details = trade_notice_.details;
+}
+
 }  // namespace moonclient

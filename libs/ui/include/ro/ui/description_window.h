@@ -330,6 +330,13 @@ struct DescriptionView {
   // arrivé : une absence ne prouve rien, on n'annonce que le POSITIF.
   const char* vote_shop_label = nullptr;
 
+  // 🔴 « NON ÉCHANGEABLE », EN ROUGE : ce que le serveur interdit de faire de
+  // l'objet, que son texte ne dit nulle part. Dans la fenêtre, son survol
+  // détaille chaque geste ; l'aperçu, qui ne se survole pas, n'en garde que la
+  // ligne. Vide : aucune interdiction connue — on n'annonce que le NÉGATIF.
+  std::string_view trade_notice;
+  std::string_view trade_notice_details;
+
   // LE STAFF PEUT SE FAIRE DONNER L'ITEM : la ligne « Staff : [N] [@item] »
   // paraît sous les boutons. Faux, elle n'existe pas. ⚠ FAUX AUSSI POUR LA
   // PIÈCE PORTÉE d'une comparaison : on demande l'item qu'on décrit.

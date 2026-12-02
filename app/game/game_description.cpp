@@ -40,6 +40,7 @@
 #include "game/ui_answers.h"
 #include "game/ui_stage.h"
 #include "game/ui_window_rounds.h"
+#include "items/item_move_refusal.h"
 #include "options/bug_report_options.h"
 #include "options/description_options.h"
 #include "world/player_report.h"
@@ -213,6 +214,8 @@ void Game::StageDescriptions(std::uint32_t now_ms) {
     database_.Read();
   }
   description_preview_->Refresh(world_, hovered_item_, hovered_holder_, hovered_slot_);
+  description_preview_->NoteTradeNotice(
+      ItemTradeNoticeOf(pieces_.move_refusals->RulesOf(hovered_item_), world_.group_level()));
   skill_description_->Refresh(windows_.skill_description->skill_id, world_);
   skill_description_->NoteStaffWarp(Rights().staff_tools);
 }

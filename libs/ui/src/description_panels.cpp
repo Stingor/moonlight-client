@@ -12,7 +12,9 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "ro/ui/skin_look.h"
 #include "ro/ui/skin_palette.h"
+#include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skinned_window.h"
 
 #include "description_odds.h"
@@ -383,6 +385,20 @@ void DrawPreviewInstance(const DescriptionView& view) {
     for (const DescriptionOptionRow& option : view.options) {
       ImGui::TextUnformatted(OptionLabel(option, false).c_str());
     }
+  }
+}
+
+void DrawTradeNotice(const DescriptionView& view, const SkinArt& art, bool detailed) {
+  // Le rouge d'un avertissement, éclairci ou foncé selon le papier de la fiche.
+  constexpr ImU32 kTradeNoticeInk = IM_COL32(0xD0, 0x20, 0x20, 255);
+  if (view.trade_notice.empty()) {
+    return;
+  }
+  ColoredText(ReadableOn(kTradeNoticeInk, art.look().paper), view.trade_notice);
+  if (detailed && !view.trade_notice_details.empty() &&
+      ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+    SkinTooltipFormat("%.*s", static_cast<int>(view.trade_notice_details.size()),
+                      view.trade_notice_details.data());
   }
 }
 

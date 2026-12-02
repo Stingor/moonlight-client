@@ -12,6 +12,7 @@
 
 using moonclient::ItemMove;
 using moonclient::ItemMoveRefusalOf;
+using moonclient::ItemTradeNoticeOf;
 using ro::vfs::ItemTradeRules;
 
 namespace {
@@ -91,4 +92,50 @@ TEST_CASE("un objet échangeable avec le conjoint n'est pas retenu", "[app][item
 TEST_CASE("le niveau de groupe qui passe outre n'est pas refusé", "[app][item_move_refusal]") {
   const ItemTradeRules rules = QuestBound();
   CHECK_FALSE(ItemMoveRefusalOf(&rules, ItemMove::kDrop, kAdminGroup, "Rgan Scroll").has_value());
+}
+
+TEST_CASE("la fiche ne dit rien d'un objet sans interdiction", "[app][item_move_refusal]") {
+  CHECK_FALSE(ItemTradeNoticeOf(nullptr, kPlayerGroup).has_value());
+  const ItemTradeRules none;
+  CHECK_FALSE(ItemTradeNoticeOf(&none, kPlayerGroup).has_value());
+}
+
+TEST_CASE("la fiche dit « Non échangeable » et détaille chaque geste", "[app][item_move_refusal]") {
+  ItemTradeRules rules;
+  rules.no_trade = true;
+  rules.no_mail = true;
+  const auto notice = ItemTradeNoticeOf(&rules, kPlayerGroup);
+  REQUIRE(notice.has_value());
+  CHECK(notice->label == "Non échangeable");
+  CHECK(notice->details.starts_with("Échanger : interdit\nJeter au sol : permis\n"));
+  CHECK(notice->details.find("Envoyer par courrier : interdit") != std::string::npos);
+  CHECK(notice->details.find("Déposer au storage : permis") != std::string::npos);
+  CHECK(notice->details.find("passe outre") == std::string::npos);
+}
+
+TEST_CASE("la fiche nomme la restriction quand l'objet reste échangeable",
+          "[app][item_move_refusal]") {
+  ItemTradeRules storage_only;
+  storage_only.no_storage = true;
+  const auto restricted = ItemTradeNoticeOf(&storage_only, kPlayerGroup);
+  REQUIRE(restricted.has_value());
+  CHECK(restricted->label == "Usage restreint");
+
+  ItemTradeRules partner;
+  partner.no_trade = true;
+  partner.trade_partner = true;
+  const auto married = ItemTradeNoticeOf(&partner, kPlayerGroup);
+  REQUIRE(married.has_value());
+  CHECK(married->label == "Échangeable avec le conjoint seulement");
+}
+
+TEST_CASE("la fiche d'un objet de quête le dit, et le compte qui passe outre aussi",
+          "[app][item_move_refusal]") {
+  const ItemTradeRules rules = QuestBound();
+  const auto player = ItemTradeNoticeOf(&rules, kPlayerGroup);
+  REQUIRE(player.has_value());
+  CHECK(player->details.find("item de quête") != std::string::npos);
+  const auto admin = ItemTradeNoticeOf(&rules, kAdminGroup);
+  REQUIRE(admin.has_value());
+  CHECK(admin->details.ends_with("Ton compte passe outre ces interdictions."));
 }
