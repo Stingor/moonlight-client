@@ -11008,8 +11008,8 @@ tr: Conservar las líneas escritas de una sesión a otra
 fr: Garder le filtre d'un storage à l'autre
 tr: Conservar el filtro de un storage a otro
 
-fr: Ce qu'on a tapé dans le filtre y reste quand on ouvre un autre storage.\n\nDécoche pour qu'il se vide à chaque ouverture : ce qu'on cherchait dans l'un ne cachera plus ce qu'on vient prendre dans l'autre.
-tr: Lo que escribiste en el filtro se queda al abrir otro storage.\n\nDesmarca para que se vacíe en cada apertura: lo que buscabas en uno ya no ocultará lo que vienes a sacar del otro.
+fr: Ce qu'on a tapé dans le filtre y reste quand on ouvre un autre storage, et il cherche alors dans toutes les partitions.\n\nDécoche pour qu'il se vide à chaque ouverture : ce qu'on cherchait dans l'un ne cachera plus ce qu'on vient prendre dans l'autre. Il ne cherche plus que dans la partition ouverte.
+tr: Lo que escribiste en el filtro se queda al abrir otro storage, y entonces busca en todas las particiones.\n\nDesmarca para que se vacíe en cada apertura: lo que buscabas en uno ya no ocultará lo que vienes a sacar del otro. Entonces solo busca en la partición abierta.
 
 fr: Garment
 tr: Garment

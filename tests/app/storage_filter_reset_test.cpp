@@ -64,3 +64,34 @@ TEST_CASE("Filtre du coffre : gardé, le guet ne le vide pas mais suit le coffre
   // Le réglage décoché en cours de route : le coffre vu reste le second.
   CHECK_FALSE(watch.Resets(false, kOnSecond));
 }
+
+namespace {
+
+constexpr std::uint8_t kActivePartition = 3;
+
+}  // namespace
+
+TEST_CASE("Partition montrée : un filtre gardé et rempli cherche dans tout le coffre",
+          "[app][coffre]") {
+  using moonclient::kEveryPartition;
+  using moonclient::ShownStoragePartition;
+  using ro::ui::ItemTab;
+  CHECK(ShownStoragePartition(true, ItemTab::kAll, true, "potion", kActivePartition) ==
+        kEveryPartition);
+  // Vide, il ne cherche rien : l'onglet reste la partition active.
+  CHECK(ShownStoragePartition(true, ItemTab::kAll, true, "", kActivePartition) == kActivePartition);
+  // Pas gardé, il ne filtre que la partition active.
+  CHECK(ShownStoragePartition(true, ItemTab::kAll, false, "potion", kActivePartition) ==
+        kActivePartition);
+}
+
+TEST_CASE("Partition montrée : les favoris et un coffre sans partition voient tout",
+          "[app][coffre]") {
+  using moonclient::kEveryPartition;
+  using moonclient::ShownStoragePartition;
+  using ro::ui::ItemTab;
+  CHECK(ShownStoragePartition(true, ItemTab::kFavorite, false, "", kActivePartition) ==
+        kEveryPartition);
+  CHECK(ShownStoragePartition(false, ItemTab::kAll, false, "", kActivePartition) ==
+        kEveryPartition);
+}

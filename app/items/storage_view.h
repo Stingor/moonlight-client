@@ -45,6 +45,30 @@ struct StorageGlance {
   return !before.open || before.shelf != now.shelf;
 }
 
+// « TOUTES LES PARTITIONS » : aucune case n'est écartée pour sa partition.
+inline constexpr int kEveryPartition = -1;
+
+// LA PARTITION DONT LES CASES SE MONTRENT, ou `kEveryPartition`.
+//
+// 🔴 L'ONGLET DES FAVORIS MONTRE TOUT LE COFFRE (R5) : sa pastille compte tout
+// le coffre, et un favori rangé ailleurs doit s'y voir.
+//
+// 🔴 UN FILTRE GARDÉ CHERCHE DANS TOUT LE COFFRE. Le joueur qui le garde d'un
+// coffre à l'autre cherche un objet, pas un rangement : le borner à la partition
+// active lui cacherait celui qu'il a rangé ailleurs. Le serveur rend une case
+// par son numéro, quelle que soit la partition active.
+[[nodiscard]] constexpr int ShownStoragePartition(bool partition_shelves, ro::ui::ItemTab tab,
+                                                  bool filter_kept, std::string_view filter,
+                                                  std::uint8_t active_partition) noexcept {
+  if (!partition_shelves || tab == ro::ui::ItemTab::kFavorite) {
+    return kEveryPartition;
+  }
+  if (filter_kept && !filter.empty()) {
+    return kEveryPartition;
+  }
+  return static_cast<int>(active_partition);
+}
+
 // LE COFFRE DE L'IMAGE PRÉCÉDENTE, que chaque image compare au sien.
 //
 // 🔴 LE NUMÉRO DU COFFRE, JAMAIS L'ONGLET MONTRÉ. Quand les onglets sont les
@@ -101,7 +125,11 @@ class StorageView {
 
   // LE FILTRE SE VIDE-T-IL À CETTE IMAGE ? Voir `StorageFilterWatch`. Appelé
   // une fois par image, AVANT `Refresh`.
+  //
+  // ⚠ LE RÉGLAGE EST RETENU POUR `Refresh` : gardé, le filtre cherche dans
+  // toutes les partitions. Voir `ShownStoragePartition`.
   [[nodiscard]] bool FilterResets(bool kept, StorageGlance now) noexcept {
+    filter_kept_ = kept;
     return filter_watch_.Resets(kept, now);
   }
 
@@ -215,6 +243,7 @@ class StorageView {
   StorageCellsCache cells_cache_;
   bool group_alike_ = false;
   StorageFilterWatch filter_watch_;
+  bool filter_kept_ = false;
   StorageAlikeGroups alike_;
   // Les forgerons que la dernière composition n'a pas su nommer : leur demande
   // se répète à chaque image, comme quand tout se recomposait.

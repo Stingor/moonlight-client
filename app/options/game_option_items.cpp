@@ -181,9 +181,11 @@ void GameOptions::ComposeItemWindowRows() {
   // ⚠ SANS CHAMP, IL N'Y A RIEN À GARDER : un filtre masqué se vide déjà.
   storage_rows_.push_back(
       Toggle(GameOption::kStorageFilterKept, Tr("Garder le filtre d'un storage à l'autre"),
-             Tr("Ce qu'on a tapé dans le filtre y reste quand on ouvre un autre storage."
+             Tr("Ce qu'on a tapé dans le filtre y reste quand on ouvre un autre storage, "
+                "et il cherche alors dans toutes les partitions."
                 "\n\nDécoche pour qu'il se vide à chaque ouverture : ce qu'on cherchait "
-                "dans l'un ne cachera plus ce qu'on vient prendre dans l'autre."),
+                "dans l'un ne cachera plus ce qu'on vient prendre dans l'autre. Il ne "
+                "cherche plus que dans la partition ouverte."),
              nullptr, storage_filter_kept_));
   storage_rows_.back().disabled = !storage_filter_;
   storage_rows_.push_back(

@@ -98,11 +98,10 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
   partition_shelves_ = world.session().storage_partition_max > 0 &&
                        world.storage().partition_defs_known() &&
                        world.storage_shelves().size() <= 1 && !IsGuildStorage(world.storage());
-  // 🔴 L'ONGLET DES FAVORIS MONTRE TOUT LE COFFRE, toutes partitions (R5) : sa
-  // pastille compte tout le coffre, et un favori rangé ailleurs doit s'y voir.
-  const int shown_partition = partition_shelves_ && tab != ro::ui::ItemTab::kFavorite
-                                  ? static_cast<int>(world.storage().active_partition())
-                                  : -1;
+  // L'ONGLET DES FAVORIS ET UN FILTRE GARDÉ voient tout le coffre : voir
+  // `ShownStoragePartition`.
+  const int shown_partition = ShownStoragePartition(partition_shelves_, tab, filter_kept_, filter,
+                                                    world.storage().active_partition());
   // ⚠ TOUT CE QUI ENTRE DANS UNE CASE est nommé ici : la porte ne refait les
   // cases que si l'une de ces entrées a bougé.
   const StorageCellsInputs inputs{
