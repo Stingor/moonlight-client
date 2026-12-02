@@ -261,6 +261,7 @@ void DrawFooter(StorageWindowState& state, const StorageWindowView& view, const 
   const bool full = tally.capacity > 0 && tally.item_count >= tally.capacity;
   into->AddText(ImVec2(x, middle - ImGui::GetTextLineHeight() * 0.5F),
                 full ? kItemOverweightText : art.look().text, line.data());
+  const float count_end = x + ImGui::CalcTextSize(line.data()).x;
 
   // 🔴 « QUITTER » N'EST PAS « FERMER LA FENÊTRE » — c'est la même chose, et
   // c'est bien le problème : les deux doivent le dire au serveur. Le bouton du
@@ -285,13 +286,31 @@ void DrawFooter(StorageWindowState& state, const StorageWindowView& view, const 
   FooterHelp(kStorageHelpTitle, kStorageShortcuts, ImVec2(help_x, middle));
   // LE BANC, à gauche de l'aide : il ne paraît que si le serveur sert le
   // gestionnaire de partitions (lot 5 ter).
+  float left_of = help_x;
   if (!view.bench_rows.empty()) {
     const char* const bench = core::Tr("Partitions");
     const float bench_width = SkinSmallButtonWidth(bench, art);
-    if (FooterButton(bench, art, ImVec2(help_x - kFooterHelpGapPixels - bench_width, middle),
-                     bench_width)) {
+    left_of -= kFooterHelpGapPixels + bench_width;
+    if (FooterButton(bench, art, ImVec2(left_of, middle), bench_width)) {
       state.bench_open = !state.bench_open;
     }
+  }
+  // LE REGROUPEMENT DES ITEMS IDENTIQUES : le libellé dit ce que le clic fera.
+  // ⚠ SEULEMENT S'IL TIENT À DROITE DU COMPTE, qu'il recouvrirait sur une
+  // fenêtre étroite : le réglage reste alors dans le panneau.
+  const char* const group = state.group_alike ? core::Tr("Dégrouper") : core::Tr("Grouper");
+  const float group_width = SkinSmallButtonWidth(group, art);
+  left_of -= kFooterHelpGapPixels + group_width;
+  if (left_of < count_end + kFooterHelpGapPixels) {
+    return;
+  }
+  if (FooterButton(group, art, ImVec2(left_of, middle), group_width)) {
+    action.toggle_group_alike = true;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltip(state.group_alike
+                    ? core::Tr("Les items identiques sont groupés. Cliquer pour les séparer.")
+                    : core::Tr("Cliquer pour grouper les items identiques qui ne s'empilent pas."));
   }
 }
 

@@ -271,6 +271,9 @@ struct StorageWindowState {
   // lignes oubliées.
   bool value_column = true;
   bool total_value = true;
+  // LES ITEMS IDENTIQUES QUI NE S'EMPILENT PAS, en une ligne : recopié du
+  // réglage, que le bouton du pied demande de renverser.
+  bool group_alike = false;
   bool item_id_column = false;
   bool card_slots_column = false;
 
@@ -464,6 +467,8 @@ struct StorageWindowAction {
   bool toggle_cart = false;
   // La puce de la barre de titre a été cliquée. Voir `InventoryWindowAction`.
   bool settings_asked = false;
+  // Le bouton « Grouper » du pied : `app` renverse le réglage.
+  bool toggle_group_alike = false;
   std::uint16_t slot = 0;
   int amount = 1;
   std::uint16_t hovered_slot = 0;

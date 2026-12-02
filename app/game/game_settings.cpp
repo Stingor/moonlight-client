@@ -198,6 +198,7 @@ void GameSettings::Refresh(UiStage::Windows& windows, std::uint32_t now_ms) {
   windows.storage->card_slots_column = options_.storage_card_slots_column();
   windows.storage->value_column = options_.storage_value_column();
   windows.storage->total_value = options_.storage_total_value();
+  windows.storage->group_alike = options_.storage_group_alike();
   windows.inventory->storage_button = options_.inventory_storage_button();
   windows.cart->storage_button = options_.cart_storage_button();
   // ⚠ CHAQUE FENÊTRE SAIT SI L'AUTRE EST OUVERTE, et c'est l'étage qui le lui

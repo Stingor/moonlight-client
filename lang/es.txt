@@ -26203,3 +26203,18 @@ tr: Solo este mapa
 
 fr: Toutes les cartes
 tr: Todos los mapas
+
+fr: Cliquer pour grouper les items identiques qui ne s'empilent pas.
+tr: Haz clic para agrupar los ítems idénticos que no se apilan.
+
+fr: Dégrouper
+tr: Desagrupar
+
+fr: Grouper les items identiques
+tr: Agrupar ítems idénticos
+
+fr: Les items identiques sont groupés. Cliquer pour les séparer.
+tr: Los ítems idénticos están agrupados. Haz clic para separarlos.
+
+fr: Les items qui ne s'empilent pas — armes, armures, œufs — et ne diffèrent en rien se montrent en une ligne : « Knife x10 ».\n\nUn retrait sur cette ligne prend les exemplaires dans l'ordre du storage, un par case de l'inventory. Le bouton « Grouper » du pied du storage fait la même chose.
+tr: Los ítems que no se apilan — armas, armaduras, huevos — y no difieren en nada se muestran en una línea: «Knife x10».\n\nRetirar de esa línea toma los ejemplares en el orden del storage, uno por casilla del inventory. El botón «Agrupar» del pie del storage hace lo mismo.

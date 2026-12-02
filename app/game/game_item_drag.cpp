@@ -112,7 +112,11 @@ void Game::ApplyItemTransfer(const ro::ui::ItemTransferAsk& asked) {
       pieces_.move_refusals->Refuses(*item, ItemMove::kCart, world_)) {
     return;
   }
-  const bool ask_how_many = item->amount > 1;
+  // ⚠ UNE LIGNE REGROUPÉE DU COFFRE se demande comme une pile : elle compte ses
+  // exemplaires, chacun d'une case.
+  const bool ask_how_many =
+      item->amount > 1 ||
+      (asked.from == ItemHolder::kStorage && storage_->AlikeSlots(asked.client_slot).size() > 1);
 
   switch (asked.from) {
     case ItemHolder::kInventory: {

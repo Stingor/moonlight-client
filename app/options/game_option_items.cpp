@@ -205,6 +205,13 @@ void GameOptions::ComposeItemWindowRows() {
                 "en tapant un identifiant d'item, ou en glissant l'item sur l'onglet."),
              nullptr, storage_shelf_row_));
   storage_rows_.push_back(
+      Toggle(GameOption::kStorageGroupAlike, Tr("Grouper les items identiques"),
+             Tr("Les items qui ne s'empilent pas — armes, armures, œufs — et ne diffèrent "
+                "en rien se montrent en une ligne : « Knife x10 ».\n\nUn retrait sur cette "
+                "ligne prend les exemplaires dans l'ordre du storage, un par case de "
+                "l'inventory. Le bouton « Grouper » du pied du storage fait la même chose."),
+             nullptr, storage_group_alike_));
+  storage_rows_.push_back(
       Toggle(GameOption::kStorageTotalValue, Tr("Valeur estimée du storage"),
              Tr("La somme des prix de revente des items AFFICHÉS, au-dessus de la "
                 "liste.\n\nElle suit donc l'onglet, le sous-type et le filtre : c'est ce "

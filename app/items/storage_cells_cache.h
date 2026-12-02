@@ -35,6 +35,11 @@ struct StorageCellsInputs {
   // LA PARTITION MONTRÉE, ou -1 quand les onglets ne sont pas des partitions et
   // que tout le coffre se voit.
   int partition = -1;
+  // LES OBJETS IDENTIQUES SE FONDENT-ILS en une ligne ? Et la place libre, en
+  // cases, du sac et du cart qui borne le retrait d'une telle ligne.
+  bool group_alike = false;
+  int bag_free_cells = -1;
+  int cart_free_cells = -1;
 };
 
 // LA PORTE DES CASES DU COFFRE : dit quand elles sont à refaire.
@@ -68,6 +73,9 @@ class StorageCellsCache {
   std::size_t language_serial_ = 0;
   bool server_db_known_ = false;
   int partition_ = -1;
+  bool group_alike_ = false;
+  int bag_free_cells_ = -1;
+  int cart_free_cells_ = -1;
 };
 
 }  // namespace moonclient

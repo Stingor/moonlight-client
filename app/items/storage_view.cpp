@@ -117,6 +117,11 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
       .language_serial = ro::core::LanguageSerial(),
       .server_db_known = server_db_ != nullptr && server_db_->known(),
       .partition = shown_partition,
+      .group_alike = group_alike_,
+      // ⚠ SEULEMENT QUAND ELLE SERT : sans regroupement, un sac qui bouge ne
+      // refait pas le coffre.
+      .bag_free_cells = group_alike_ ? FreeCellsOf(world.inventory()) : -1,
+      .cart_free_cells = group_alike_ ? FreeCellsOf(world.cart()) : -1,
   };
   if (cells_cache_.NeedsRebuild(inputs)) {
     ComposeCells(world, tab, filter, sub_category, shown_partition);
@@ -312,6 +317,16 @@ void StorageView::ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab,
     cells_.erase(removed.begin(), removed.end());
   }
 
+  // LES OBJETS IDENTIQUES EN UNE LIGNE, quand le joueur le demande. ⚠ APRÈS LA
+  // PLACE DES DESTINATIONS, que la ligne regroupée borne à ses cases libres.
+  if (group_alike_) {
+    alike_.Fold(cells_, storage,
+                AlikeRooms{.bag_free_cells = FreeCellsOf(world.inventory()),
+                           .cart_free_cells = FreeCellsOf(world.cart())});
+  } else {
+    alike_.Clear();
+  }
+
   // ── LES SOUS-TYPES, PUIS LE FILTRE QU'ILS OFFRENT ──────────────────────────
   //
   // 🔴 LA LISTE SE BÂTIT AVANT LE FILTRAGE, jamais après : bâtie sur les lignes
@@ -417,10 +432,20 @@ void StorageView::Apply(const ro::ui::StorageWindowAction& asked, ro::net::Conne
     if (!partition_shelves_ || world.storage().Find(asked.partition_slot) == nullptr) {
       return;
     }
-    const ro::core::Result<void> sent = ro::net::RequestMoveToStoragePartition(
-        link, asked.partition_slot, static_cast<std::uint8_t>(asked.partition_to));
-    if (!sent) {
-      ro::core::LogWarning("coffre : rangement non émis — {}", ro::core::Describe(sent.error()));
+    // Une ligne regroupée part entière, case par case.
+    const std::span<const std::uint16_t> alike = alike_.SlotsOf(asked.partition_slot);
+    const std::span<const std::uint16_t> slots =
+        alike.empty() ? std::span<const std::uint16_t>(&asked.partition_slot, 1) : alike;
+    for (const std::uint16_t slot : slots) {
+      if (world.storage().Find(slot) == nullptr) {
+        continue;
+      }
+      const ro::core::Result<void> sent = ro::net::RequestMoveToStoragePartition(
+          link, slot, static_cast<std::uint8_t>(asked.partition_to));
+      if (!sent) {
+        ro::core::LogWarning("coffre : rangement non émis — {}", ro::core::Describe(sent.error()));
+        return;
+      }
     }
     return;
   }
@@ -431,6 +456,29 @@ void StorageView::Apply(const ro::ui::StorageWindowAction& asked, ro::net::Conne
   // laisse tout le temps au coffre de se vider autrement — ou de se fermer.
   const ro::sim::InventoryItem* item = world.storage().Find(asked.slot);
   if (item == nullptr) {
+    return;
+  }
+  // UNE LIGNE REGROUPÉE : un exemplaire par case, les premières d'abord.
+  if (const std::span<const std::uint16_t> alike = alike_.SlotsOf(asked.slot); !alike.empty()) {
+    int left = std::clamp(asked.amount, 1, static_cast<int>(alike.size()));
+    for (const std::uint16_t slot : alike) {
+      if (left == 0) {
+        break;
+      }
+      const ro::sim::InventoryItem* const copy = world.storage().Find(slot);
+      if (copy == nullptr) {
+        continue;
+      }
+      const ro::core::Result<void> sent =
+          asked.verb == ro::ui::StorageVerb::kToCart
+              ? ro::net::RequestStorageToCart(link, copy->client_slot, copy->amount)
+              : ro::net::RequestStorageToInventory(link, copy->client_slot, copy->amount);
+      if (!sent) {
+        ro::core::LogWarning("coffre : demande non émise — {}", ro::core::Describe(sent.error()));
+        return;
+      }
+      --left;
+    }
     return;
   }
   const int amount = std::clamp(asked.amount, 1, static_cast<int>(item->amount));

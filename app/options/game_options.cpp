@@ -231,6 +231,9 @@ void GameOptions::Change(const ro::ui::OptionsWindowAction& asked, const OptionT
     case GameOption::kStorageFilterKept:
       storage_filter_kept_ = asked.on;
       break;
+    case GameOption::kStorageGroupAlike:
+      storage_group_alike_ = asked.on;
+      break;
     case GameOption::kInventoryTabsVertical:
       inventory_tabs_vertical_ = asked.on;
       break;

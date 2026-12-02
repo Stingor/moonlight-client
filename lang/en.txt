@@ -26203,3 +26203,18 @@ tr: This map only
 
 fr: Toutes les cartes
 tr: All maps
+
+fr: Cliquer pour grouper les items identiques qui ne s'empilent pas.
+tr: Click to group identical items that don't stack.
+
+fr: Dégrouper
+tr: Ungroup
+
+fr: Grouper les items identiques
+tr: Group identical items
+
+fr: Les items identiques sont groupés. Cliquer pour les séparer.
+tr: Identical items are grouped. Click to separate them.
+
+fr: Les items qui ne s'empilent pas — armes, armures, œufs — et ne diffèrent en rien se montrent en une ligne : « Knife x10 ».\n\nUn retrait sur cette ligne prend les exemplaires dans l'ordre du storage, un par case de l'inventory. Le bouton « Grouper » du pied du storage fait la même chose.
+tr: Items that don't stack — weapons, armor, eggs — and differ in nothing are shown on one line: "Knife x10".\n\nTaking from that line withdraws the copies in storage order, one per inventory slot. The "Group" button in the storage footer does the same.

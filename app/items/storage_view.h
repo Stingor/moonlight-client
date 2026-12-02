@@ -18,6 +18,7 @@
 
 #include "items/creator_names.h"
 #include "items/item_subcategory.h"
+#include "items/storage_alike.h"
 #include "items/storage_cells_cache.h"
 #include "items/storage_favorites.h"
 #include "items/storage_tab_names.h"
@@ -76,6 +77,16 @@ class StorageView {
   void Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std::string_view filter,
                const StorageFavorites* favorites, int sub_category,
                const StorageTabNames* tab_names);
+
+  // LES OBJETS IDENTIQUES SE FONDENT-ILS en une ligne ? Réglage du joueur, lu
+  // avant chaque `Refresh`. Voir `StorageAlikeGroups`.
+  void GroupAlike(bool on) noexcept { group_alike_ = on; }
+
+  // LES CASES DU SERVEUR QUE LA LIGNE `shown_slot` REGROUPE, la plus petite
+  // d'abord ; vide quand elle n'en regroupe pas.
+  [[nodiscard]] std::span<const std::uint16_t> AlikeSlots(std::uint16_t shown_slot) const {
+    return alike_.SlotsOf(shown_slot);
+  }
 
   [[nodiscard]] std::span<const ro::ui::InventoryCellView> cells() const noexcept { return cells_; }
   // LES COFFRES QU'ON PEUT OUVRIR, traduits pour la fenêtre. ⚠ REFAITS À CHAQUE
@@ -179,6 +190,8 @@ class StorageView {
   // QUAND CE QU'ILS LISENT A CHANGÉ : un coffre de milliers d'objets coûterait
   // sinon des millisecondes par image. `cells_cache_` en tient la porte.
   StorageCellsCache cells_cache_;
+  bool group_alike_ = false;
+  StorageAlikeGroups alike_;
   // Les forgerons que la dernière composition n'a pas su nommer : leur demande
   // se répète à chaque image, comme quand tout se recomposait.
   std::vector<std::uint32_t> creators_pending_;

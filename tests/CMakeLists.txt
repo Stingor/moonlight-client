@@ -1389,6 +1389,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/storage_favorites_test.cpp
         app/storage_filter_reset_test.cpp
         app/storage_cells_cache_test.cpp
+        app/storage_alike_test.cpp
         app/craft_book_test.cpp
         app/craft_odds_test.cpp
         app/craft_atlas_view_test.cpp

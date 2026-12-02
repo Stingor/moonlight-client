@@ -350,6 +350,7 @@ class GameOptions {
   [[nodiscard]] bool cart_size_locked() const noexcept { return cart_locked_; }
   [[nodiscard]] bool storage_filter_shown() const noexcept { return storage_filter_; }
   [[nodiscard]] bool storage_filter_kept() const noexcept { return storage_filter_kept_; }
+  [[nodiscard]] bool storage_group_alike() const noexcept { return storage_group_alike_; }
   [[nodiscard]] bool inventory_storage_button() const noexcept { return inventory_storage_button_; }
   [[nodiscard]] bool cart_storage_button() const noexcept { return cart_storage_button_; }
   [[nodiscard]] bool storage_peer_buttons() const noexcept { return storage_peer_buttons_; }
@@ -454,10 +455,10 @@ class GameOptions {
   bool inventory_filter_ = false;
   bool cart_filter_ = false;
   bool cart_locked_ = false;
-  // ⚠ VRAI PAR DÉFAUT, seul des trois : c'est la fenêtre où l'on cherche, et
-  // celle dont les lignes sont les plus nombreuses.
+  // ⚠ VRAI PAR DÉFAUT, seul des trois : la fenêtre où l'on cherche, aux lignes nombreuses.
   bool storage_filter_ = true;
   bool storage_filter_kept_ = true;  // il survit à l'ouverture d'un autre coffre
+  bool storage_group_alike_ = false;
   bool inventory_storage_button_ = false;
   bool cart_storage_button_ = false;
   bool storage_peer_buttons_ = false;
@@ -492,9 +493,8 @@ class GameOptions {
   bool storage_value_column_ = true;
   bool storage_total_value_ = true;
   bool inventory_locked_ = false;
-  // ⚠ LE LÂCHER EST LIBRE PAR DÉFAUT : un verrou qu'on n'a pas demandé et qui
-  // refuse un geste ordinaire se prend pour une panne. La vente, elle, est
-  // verrouillée d'usine — c'est le choix du joueur.
+  // ⚠ LE LÂCHER EST LIBRE PAR DÉFAUT : un verrou non demandé se prend pour une
+  // panne. La vente, elle, est verrouillée d'usine — c'est le choix du joueur.
   bool inventory_drop_lock_ = false;
   bool inventory_sell_lock_ = true;
   bool inventory_sort_ = false;

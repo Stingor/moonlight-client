@@ -61,6 +61,9 @@ TEST_CASE("Cases du coffre : chaque entrée qui bouge les fait refaire", "[app][
       [](StorageCellsInputs& in) { ++in.icons_generation; },
       [](StorageCellsInputs& in) { ++in.creators_revision; },
       [](StorageCellsInputs& in) { ++in.language_serial; },
+      [](StorageCellsInputs& in) { in.group_alike = true; },
+      [](StorageCellsInputs& in) { in.bag_free_cells = 3; },
+      [](StorageCellsInputs& in) { in.cart_free_cells = 3; },
   };
   StorageCellsCache cache;
   REQUIRE(cache.NeedsRebuild(Steady(&favorites, "pot")));

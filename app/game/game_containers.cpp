@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <span>
 #include <string>
 
 #include "ro/core/i18n.h"
@@ -161,6 +162,7 @@ void Game::StageContainers() {
   if (world_.storage_open()) {
     database_.Read();
   }
+  storage_->GroupAlike(settings_->options().storage_group_alike());
   storage_->Refresh(world_, windows_.storage->tab, windows_.storage->filter,
                     &settings_->storage_favorites(), windows_.storage->sub_category,
                     &settings_->storage_tab_names());
@@ -323,10 +325,22 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
     const bool served =
         world_.session().storage_favorites_served && !IsGuildStorage(world_.storage());
     if (served && pile != nullptr) {
-      const ro::core::Result<void> sent =
-          ro::net::RequestStorageFavorite(link_, pile->client_slot, !pile->favorite);
-      if (!sent) {
-        ro::core::LogWarning("coffre : favori non émis — {}", ro::core::Describe(sent.error()));
+      // Une ligne regroupée bascule toutes ses cases, qui partagent le favori.
+      const std::uint16_t shown_slot = answers.storage->toggle_favorite_slot;
+      const std::span<const std::uint16_t> alike = storage_->AlikeSlots(shown_slot);
+      const std::span<const std::uint16_t> slots =
+          alike.empty() ? std::span<const std::uint16_t>(&shown_slot, 1) : alike;
+      for (const std::uint16_t slot : slots) {
+        const ro::sim::InventoryItem* const copy = world_.storage().Find(slot);
+        if (copy == nullptr) {
+          continue;
+        }
+        const ro::core::Result<void> sent =
+            ro::net::RequestStorageFavorite(link_, copy->client_slot, !pile->favorite);
+        if (!sent) {
+          ro::core::LogWarning("coffre : favori non émis — {}", ro::core::Describe(sent.error()));
+          break;
+        }
       }
     } else if (!served) {
       settings_->ToggleStorageFavorite(answers.storage->toggle_favorite_id);
@@ -524,6 +538,10 @@ void Game::ApplyContainerSwitches(const UiStage::Answers& answers, std::uint32_t
   }
   if (answers.storage->settings_asked) {
     GameSettings::OpenOptionsAt(windows_, OptionSection::kStorage);
+  }
+  if (answers.storage->toggle_group_alike) {
+    settings_->SetSwitch(GameOption::kStorageGroupAlike, !windows_.storage->group_alike,
+                         OptionsTargets(), now_ms);
   }
 }
 
