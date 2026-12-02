@@ -48,10 +48,23 @@ namespace ro::mapedit {
 // LES EFFETS DE MODÈLE DE `book` SUR LA CARTE, dans le repère du RSW : comme
 // `ModelLightsOn`, pour chaque pose dont le fichier en porte. Une pose masquée
 // ou éteinte n'en lève aucun. Voir docs/adr/0129.
+//
+// ⚠ UN EFFET RÉSERVÉ À CERTAINES CARTES ne se lève que sur la carte `map_name`
+// qu'il nomme ; une carte sans nom n'en lève aucun. Voir `ModelEffect::maps`.
 [[nodiscard]] std::vector<AddedEffect> ModelEffectsOn(const MapEdit& book,
                                                       std::span<const formats::RswModel> models,
                                                       std::span<const std::string> model_keys,
                                                       std::span<const std::size_t> hidden,
-                                                      std::span<const std::size_t> unlit);
+                                                      std::span<const std::size_t> unlit,
+                                                      std::string_view map_name);
+
+// L'effet de modèle se lève-t-il sur la carte `map_name` ? La comparaison
+// ignore la casse ASCII et une extension « .rsw ».
+[[nodiscard]] bool ModelEffectOnMap(const ModelEffect& carried, std::string_view map_name);
+
+// LA LISTE DES CARTES écrite à la main — « gonryun, pay_dun00 » — en noms
+// rangés, minuscules, sans doublon ni extension ; et retour.
+[[nodiscard]] std::vector<std::string> ParseMapList(std::string_view text);
+[[nodiscard]] std::string MapListText(const std::vector<std::string>& maps);
 
 }  // namespace ro::mapedit

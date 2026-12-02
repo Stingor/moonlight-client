@@ -60,7 +60,11 @@ void MapEditorSession::ViewModelEffects(const ro::render::MapScene& scene,
     }
     ro::ui::MapEditorEffect shown = ShownEffect(carried[slot].effect);
     shown.position = ro::mapedit::ModelLightPosition(*pose, carried[slot].effect.position);
-    view.model_effects.push_back(ro::ui::MapEditorModelEffect{.slot = slot, .effect = shown});
+    shown.on_maps = ro::mapedit::MapListText(carried[slot].maps);
+    view.model_effects.push_back(ro::ui::MapEditorModelEffect{
+        .slot = slot,
+        .effect = shown,
+        .on_this_map = ro::mapedit::ModelEffectOnMap(carried[slot], map_name_)});
   }
   view.selected_model_effect = ChosenModelEffect(scene, store);
 }
@@ -138,6 +142,7 @@ MapEditorSession::Outcome MapEditorSession::ApplyModelEffect(
   ro::mapedit::ModelEffect carried = before.model_effects()[set.slot];
   const std::array<float, 3> offset = carried.effect.position;
   carried.effect = DocumentEffect(set.effect);
+  carried.maps = ro::mapedit::ParseMapList(set.effect.on_maps);
   // LA POSITION NE SE RECONVERTIT QUE SI ELLE A BOUGÉ : l'aller et retour par
   // la pose arrondirait l'écart d'un effet dont on ne règle que la cadence.
   carried.effect.position = set.effect.position == ro::mapedit::ModelLightPosition(*pose, offset)

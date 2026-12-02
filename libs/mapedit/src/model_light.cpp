@@ -3,8 +3,11 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 namespace ro::mapedit {
 namespace {
@@ -180,8 +183,76 @@ std::vector<AddedEffect> ModelEffectsOn(const MapEdit& book,
                                         std::span<const formats::RswModel> models,
                                         std::span<const std::string> model_keys,
                                         std::span<const std::size_t> hidden,
-                                        std::span<const std::size_t> unlit) {
-  return CarriedOn(book.model_effects(), &ModelEffect::effect, models, model_keys, hidden, unlit);
+                                        std::span<const std::size_t> unlit,
+                                        std::string_view map_name) {
+  std::vector<ModelEffect> here;
+  here.reserve(book.model_effects().size());
+  for (const ModelEffect& carried : book.model_effects()) {
+    if (ModelEffectOnMap(carried, map_name)) {
+      here.push_back(carried);
+    }
+  }
+  return CarriedOn(here, &ModelEffect::effect, models, model_keys, hidden, unlit);
+}
+
+namespace {
+
+// Le nom d'une carte tel que la liste le range : minuscules ASCII, sans
+// blancs autour ni extension.
+constexpr std::string_view kMapExtension = ".rsw";
+
+[[nodiscard]] std::string MapKey(std::string_view name) {
+  const std::size_t first = name.find_first_not_of(" \t");
+  if (first == std::string_view::npos) {
+    return {};
+  }
+  name = name.substr(first, name.find_last_not_of(" \t") - first + 1);
+  std::string key(name);
+  std::ranges::transform(key, key.begin(), [](char letter) {
+    return letter >= 'A' && letter <= 'Z' ? static_cast<char>(letter - 'A' + 'a') : letter;
+  });
+  if (key.ends_with(kMapExtension)) {
+    key.resize(key.size() - kMapExtension.size());
+  }
+  return key;
+}
+
+}  // namespace
+
+bool ModelEffectOnMap(const ModelEffect& carried, std::string_view map_name) {
+  if (carried.maps.empty()) {
+    return true;
+  }
+  const std::string key = MapKey(map_name);
+  return !key.empty() && std::ranges::any_of(carried.maps, [&key](const std::string& map) {
+    return MapKey(map) == key;
+  });
+}
+
+std::vector<std::string> ParseMapList(std::string_view text) {
+  std::vector<std::string> maps;
+  std::size_t start = 0;
+  while (start <= text.size()) {
+    const std::size_t end = std::min(text.find_first_of(",; ", start), text.size());
+    std::string key = MapKey(text.substr(start, end - start));
+    if (!key.empty() && std::ranges::find(maps, key) == maps.end()) {
+      maps.push_back(std::move(key));
+    }
+    start = end + 1;
+  }
+  std::ranges::sort(maps);
+  return maps;
+}
+
+std::string MapListText(const std::vector<std::string>& maps) {
+  std::string text;
+  for (const std::string& map : maps) {
+    if (!text.empty()) {
+      text += ", ";
+    }
+    text += map;
+  }
+  return text;
 }
 
 }  // namespace ro::mapedit

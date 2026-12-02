@@ -63,7 +63,7 @@ TEST_CASE("Effet de modèle : chaque pose du fichier le lève, sauf masquée ou 
   const std::vector<std::size_t> hidden = {2};
   const std::vector<std::size_t> unlit = {3};
   const std::vector<AddedEffect> effects =
-      ro::mapedit::ModelEffectsOn(BrazierBook(), models, keys, hidden, unlit);
+      ro::mapedit::ModelEffectsOn(BrazierBook(), models, keys, hidden, unlit, "prontera");
   REQUIRE(effects.size() == 2);
   CheckNear(effects[0].position, {5.0F, -15.0F, 0.0F});
   CHECK(effects[0].number == 47);
@@ -84,6 +84,42 @@ TEST_CASE("Effet de modèle : le document commun les écrit et les relit à l'id
   book.AddModelLight(
       ro::mapedit::ModelLight{.model_file = "decor\\torche.rsm",
                               .light = ro::mapedit::AddedLight{.range = 30.0F, .why = "sa lueur"}});
+  const std::string text = ro::mapedit::MapEditToYaml(book, kModelLightsDocument);
+  auto reread = ro::mapedit::ParseMapEdit(text, kModelLightsDocument);
+  REQUIRE(reread.has_value());
+  CHECK(*reread == book);
+}
+
+TEST_CASE("Effet de modèle : réservé à certaines cartes, il ne se lève que sur elles",
+          "[mapedit]") {
+  // 🔴 LE BRASERO DE PAYON PORTE DÉJÀ SES FLAMMES dans le RSW d'origine : un
+  // effet de modèle pour gonryun ne doit pas lui en poser une seconde.
+  MapEdit book = BrazierBook();
+  ModelEffect carried = book.model_effects()[0];
+  carried.maps = {"gonryun"};
+  book.SetModelEffect(0, carried);
+  const std::vector<ro::formats::RswModel> models = {Pose({}, {})};
+  const std::vector<std::string> keys = {ro::mapedit::ModelFileKey("prontera\\brasero.rsm")};
+  CHECK(ro::mapedit::ModelEffectsOn(book, models, keys, {}, {}, "gonryun").size() == 1);
+  // La casse et l'extension ne comptent pas.
+  CHECK(ro::mapedit::ModelEffectsOn(book, models, keys, {}, {}, "Gonryun.rsw").size() == 1);
+  CHECK(ro::mapedit::ModelEffectsOn(book, models, keys, {}, {}, "pay_dun00").empty());
+  // Une scène sans nom n'en lève aucun de réservé.
+  CHECK(ro::mapedit::ModelEffectsOn(book, models, keys, {}, {}, "").empty());
+  // Sans liste, il vaut partout.
+  CHECK(ro::mapedit::ModelEffectsOn(BrazierBook(), models, keys, {}, {}, "pay_dun00").size() == 1);
+}
+
+TEST_CASE("Effet de modèle : sa liste de cartes se range et se relit", "[mapedit]") {
+  CHECK(ro::mapedit::ParseMapList(" Pay_Dun00, gonryun.rsw ; gonryun,, ") ==
+        std::vector<std::string>{"gonryun", "pay_dun00"});
+  CHECK(ro::mapedit::ParseMapList("").empty());
+  CHECK(ro::mapedit::MapListText({"gonryun", "pay_dun00"}) == "gonryun, pay_dun00");
+
+  MapEdit book = BrazierBook();
+  ModelEffect carried = book.model_effects()[0];
+  carried.maps = {"gonryun", "pay_dun00"};
+  book.SetModelEffect(0, carried);
   const std::string text = ro::mapedit::MapEditToYaml(book, kModelLightsDocument);
   auto reread = ro::mapedit::ParseMapEdit(text, kModelLightsDocument);
   REQUIRE(reread.has_value());

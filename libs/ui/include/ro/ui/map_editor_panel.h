@@ -97,6 +97,9 @@ struct MapEditorEffect {
   // flamme calculée le lit.
   bool flame_tuned = false;
   MapEditorFlame flame;
+  // LES SEULES CARTES OÙ IL SE LÈVE, « gonryun, pay_dun00 » ; vide : toutes. Un
+  // effet de modèle seulement le lit.
+  std::string on_maps;
   std::string why;
 };
 
@@ -106,6 +109,8 @@ struct MapEditorEffect {
 struct MapEditorModelEffect {
   std::size_t slot = 0;
   MapEditorEffect effect;
+  // Se lève-t-il sur la carte affichée ? Faux pour un effet réservé à d'autres.
+  bool on_this_map = true;
 };
 
 // UN EFFET DE LA CARTE — un objet d'effet du RSW —, tel que le panneau le
@@ -661,6 +666,10 @@ struct MapEditorPanelState {
   std::array<char, kWhyCapacity> model_effect_why{};
   std::optional<std::size_t> model_effect_why_of;
   bool model_effect_why_typing = false;
+  // La liste des cartes de l'effet de modèle désigné, saisie comme sa raison.
+  std::array<char, kWhyCapacity> model_effect_maps{};
+  std::optional<std::size_t> model_effect_maps_of;
+  bool model_effect_maps_typing = false;
   // La raison du relief, comme celle d'un modèle.
   std::array<char, kWhyCapacity> ground_why{};
   bool ground_why_typing = false;

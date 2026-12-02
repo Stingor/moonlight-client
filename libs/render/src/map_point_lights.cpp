@@ -74,7 +74,7 @@ std::vector<ro::mapedit::AddedLight> SceneLights(const ro::mapedit::MapEdit& edi
       model_book, scene.rsw.models(), scene.model_keys, scene.hidden_models, scene.unlit_models);
   lights.insert(lights.end(), carried.begin(), carried.end());
   AddGlows(ro::mapedit::ModelEffectsOn(model_book, scene.rsw.models(), scene.model_keys,
-                                       scene.hidden_models, scene.unlit_models),
+                                       scene.hidden_models, scene.unlit_models, scene.name),
            lights);
   return lights;
 }

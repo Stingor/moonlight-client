@@ -472,6 +472,51 @@ void DrawEffects(const MapEditorView& view, MapEditorPanelState& panel,
   ImGui::PopID();
 }
 
+// LES CARTES OÙ L'EFFET DE MODÈLE DÉSIGNÉ SE LÈVE : une liste saisie comme sa
+// raison, et le bouton qui la réduit à la carte affichée. Vrai quand elle a
+// changé.
+bool ModelEffectMapsField(const MapEditorView& view, MapEditorPanelState& panel, std::size_t slot,
+                          MapEditorEffect& effect, const SkinArt& art) {
+  const std::string_view typed(
+      panel.model_effect_maps.data(),
+      strnlen(panel.model_effect_maps.data(), panel.model_effect_maps.size()));
+  if (panel.model_effect_maps_of != slot ||
+      (!panel.model_effect_maps_typing && typed != effect.on_maps)) {
+    panel.model_effect_maps.fill('\0');
+    const std::size_t kept = std::min(effect.on_maps.size(), panel.model_effect_maps.size() - 1);
+    std::copy_n(effect.on_maps.begin(), kept, panel.model_effect_maps.begin());
+    panel.model_effect_maps_of = slot;
+  }
+  static_cast<void>(ImGui::InputText(core::Tr("Cartes"), panel.model_effect_maps.data(),
+                                     panel.model_effect_maps.size()));
+  panel.model_effect_maps_typing = ImGui::IsItemActive();
+  bool changed = false;
+  if (ImGui::IsItemDeactivatedAfterEdit()) {
+    effect.on_maps =
+        std::string(panel.model_effect_maps.data(),
+                    strnlen(panel.model_effect_maps.data(), panel.model_effect_maps.size()));
+    changed = true;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltipFormat("%s",
+                      core::Tr("Les seules cartes où cet effet se lève, séparées par des "
+                               "virgules ; vide : sur toutes. Une carte d'origine qui pose "
+                               "déjà ses flammes sur ce modèle n'en reçoit pas une seconde."));
+  }
+  if (SkinButton(core::Tr("Cette carte seulement"), art)) {
+    effect.on_maps = view.map_name;
+    changed = true;
+  }
+  ImGui::SameLine();
+  ImGui::BeginDisabled(effect.on_maps.empty());
+  if (SkinButton(core::Tr("Toutes les cartes"), art)) {
+    effect.on_maps.clear();
+    changed = true;
+  }
+  ImGui::EndDisabled();
+  return changed;
+}
+
 void DrawModelEffects(const MapEditorView& view, MapEditorPanelState& panel,
                       std::vector<MapEditorIntent>& intents, const SkinArt& art) {
   ImGui::SeparatorText(core::Tr("Effets de ce type de modèle"));
@@ -492,10 +537,14 @@ void DrawModelEffects(const MapEditorView& view, MapEditorPanelState& panel,
                "carte."));
   for (const MapEditorModelEffect& shown : view.model_effects) {
     const std::array<float, 3> cells = CellsOfNative(shown.effect.position, view.map_cubes);
+    // UN EFFET RÉSERVÉ À D'AUTRES CARTES se liste quand même, pour qu'on le règle,
+    // et le dit.
+    const std::string elsewhere =
+        shown.on_this_map ? std::string() : std::format(" ({})", core::Tr("pas sur cette carte"));
     const std::string label =
-        std::format("{} {} — #{} — {:.1f} {:.1f} {:.1f}{}##effet_modele{}",
+        std::format("{} {} — #{} — {:.1f} {:.1f} {:.1f}{}{}##effet_modele{}",
                     core::Tr("Effet de modèle"), shown.slot, shown.effect.number, cells[0],
-                    cells[1], cells[2], WhyTag(shown.effect.why), shown.slot);
+                    cells[1], cells[2], elsewhere, WhyTag(shown.effect.why), shown.slot);
     const bool chosen = view.selected_model_effect == shown.slot;
     if (NamedSelectable(label, chosen, panel.names_font)) {
       intents.emplace_back(
@@ -515,8 +564,9 @@ void DrawModelEffects(const MapEditorView& view, MapEditorPanelState& panel,
                        WhyField{panel.model_effect_why, panel.model_effect_why_of,
                                 panel.model_effect_why_typing, panel.names_font},
                        art);
-  if (fields.changed || fields.released || fields.toggled) {
-    set.released = fields.released || fields.toggled || !ImGui::IsAnyItemActive();
+  const bool maps_changed = ModelEffectMapsField(view, panel, chosen->slot, set.effect, art);
+  if (fields.changed || fields.released || fields.toggled || maps_changed) {
+    set.released = fields.released || fields.toggled || maps_changed || !ImGui::IsAnyItemActive();
     intents.emplace_back(std::move(set));
   }
   if (SkinButton(core::Tr("Retirer l'effet de modèle"), art)) {

@@ -98,7 +98,7 @@ std::vector<formats::RswEffect> SceneMapEffects(const MapScene& scene,
   std::vector<formats::RswEffect> objects =
       ActiveMapEffects(scene.rsw.effects(), document, night, hour, flame_looks);
   RaiseAdded(mapedit::ModelEffectsOn(model_book, scene.rsw.models(), scene.model_keys,
-                                     scene.hidden_models, scene.unlit_models),
+                                     scene.hidden_models, scene.unlit_models, scene.name),
              night, hour, objects, flame_looks);
   return objects;
 }

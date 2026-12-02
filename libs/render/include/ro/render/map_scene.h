@@ -174,6 +174,9 @@ struct MapScene {
   // Parmi elles, celles qui s'animent : le .rsw le demande ET un nœud du modèle
   // a de quoi tourner.
   std::size_t animated_instance_count = 0;
+  // LE NOM DE LA CARTE DEMANDÉE, sans extension : un effet de modèle réservé à
+  // certaines cartes le lit. Une carte clonée par resnametable garde le sien.
+  std::string name;
 };
 
 // Le chemin du fichier de sol d'une carte, le clonage appliqué.

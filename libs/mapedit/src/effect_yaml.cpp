@@ -5,6 +5,8 @@
 #include <string_view>
 #include <utility>
 
+#include "ro/mapedit/model_light.h"
+
 #include "ground_yaml.h"
 #include "light_yaml.h"
 
@@ -211,6 +213,17 @@ std::string ReadModelEffects(const YAML::Node& whole, std::string_view map_name,
     if (std::string refusal = ReadEffect(effects[rank], where, carried.effect); !refusal.empty()) {
       return refusal;
     }
+    if (const YAML::Node maps = effects[rank]["maps"]) {
+      if (!maps.IsSequence()) {
+        return where + " : « maps » n'est pas une liste";
+      }
+      for (const YAML::Node& map : maps) {
+        carried.maps.push_back(map.as<std::string>());
+      }
+      // RANGÉE COMME L'ÉDITEUR L'ÉCRIT : un document relu se compare à
+      // l'identique.
+      carried.maps = ParseMapList(MapListText(carried.maps));
+    }
     edit.AddModelEffect(std::move(carried));
   }
   return {};
@@ -223,6 +236,13 @@ std::string ModelEffectsYaml(const MapEdit& edit) {
   std::string text = "model_effects:\n";
   for (const ModelEffect& carried : edit.model_effects()) {
     text += std::format("{}file: {}\n", kEntryOpening, SingleQuoted(carried.model_file));
+    if (!carried.maps.empty()) {
+      std::string names;
+      for (const std::string& map : carried.maps) {
+        names += (names.empty() ? "" : ", ") + SingleQuoted(map);
+      }
+      text += std::format("{}maps: [{}]\n", kEntryIndent, names);
+    }
     text += EffectFieldsText(carried.effect);
   }
   return text;

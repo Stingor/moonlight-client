@@ -220,6 +220,10 @@ struct ModelEffect {
   // Le fichier, relatif à data\model\, en UTF-8 ; voir `ModelFileKey`.
   std::string model_file;
   AddedEffect effect;
+  // LES SEULES CARTES OÙ IL SE LÈVE, en minuscules et sans extension ; vide :
+  // sur toutes. Un brasero que la carte d'origine accompagne déjà de ses
+  // flammes n'en reçoit pas une seconde.
+  std::vector<std::string> maps;
 
   friend bool operator==(const ModelEffect&, const ModelEffect&) = default;
 };

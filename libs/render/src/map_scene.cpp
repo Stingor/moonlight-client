@@ -631,6 +631,7 @@ MapScene AssembleMapScene(vfs::Vfs& vfs, std::string_view map_name, formats::Gnd
       .atlas = std::move(atlas),
       .light = light,
   };
+  scene.name = std::string(map_name);
   KeepModelKeys(scene, 0);
 
   // L'APLATISSEMENT AVANT LE MAILLAGE, qui se bâtit sur les hauteurs. Les objets

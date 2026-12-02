@@ -26191,3 +26191,15 @@ tr: Escribe el id de un item para tomar su icono.
 
 fr: Ranger l'inventory dans le storage (@storeall)\nDépose tous les items non portés dans la partition affichée du storage, sans confirmation.
 tr: Guardar el inventory en el storage (@storeall)\nDeposita todos los items no equipados en la partición mostrada del storage, sin confirmación.
+
+fr: pas sur cette carte
+tr: no en este mapa
+
+fr: Les seules cartes où cet effet se lève, séparées par des virgules ; vide : sur toutes. Une carte d'origine qui pose déjà ses flammes sur ce modèle n'en reçoit pas une seconde.
+tr: Los únicos mapas donde aparece este efecto, separados por comas; vacío: en todos. Un mapa original que ya pone sus llamas sobre este modelo no recibe unas segundas.
+
+fr: Cette carte seulement
+tr: Solo este mapa
+
+fr: Toutes les cartes
+tr: Todos los mapas
