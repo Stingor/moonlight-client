@@ -41,17 +41,26 @@ inline constexpr float kFlameHalfWidthPixels = 24.0F;
 inline constexpr float kFlameBaseDropPixels = 5.0F;
 inline constexpr float kFlameAxisShiftPixels = -6.0F;
 
-// LE PANNEAU D'UNE FLAMME, en HAUTEURS DE FLAMME autour du milieu de sa base :
-// il déborde largement de la flamme elle-même, parce qu'il porte aussi sa
-// lueur, un disque doux centré un peu sous sa mi-hauteur.
+// 🔴 LA FLAMME EST UN VOLUME DEBOUT DANS LE MONDE, et non un panneau tourné vers
+// l'écran : vue de haut elle est ronde, de biais elle garde sa profondeur. Le
+// nuanceur la calcule le long de chaque rayon, dans une BOÎTE qui l'entoure.
 //
-// ⚠ UNE FLAMME RÉGLÉE TRAPUE DÉBORDERAIT CETTE LARGEUR : le panneau s'élargit
-// alors à `kFlamePanelHalfWidths` de ses demi-largeurs, la place que sa
+// La boîte se mesure en HAUTEURS DE FLAMME autour du milieu de sa base. Elle
+// déborde largement de la flamme, parce qu'elle porte aussi sa lueur, une
+// sphère douce centrée un peu sous sa mi-hauteur.
+//
+// ⚠ UNE FLAMME RÉGLÉE TRAPUE DÉBORDERAIT CETTE LARGEUR : la boîte s'élargit
+// alors à `kFlameBoxHalfWidths` de ses demi-largeurs, la place que sa
 // turbulence et son balancement réclament.
-inline constexpr float kFlamePanelHalfWidth = 1.5F;
-inline constexpr float kFlamePanelHalfWidths = 4.0F;
-inline constexpr float kFlamePanelBelowBase = 1.05F;
-inline constexpr float kFlamePanelAboveBase = 1.95F;
+inline constexpr float kFlameBoxHalfWidth = 1.5F;
+inline constexpr float kFlameBoxHalfWidths = 4.0F;
+inline constexpr float kFlameBoxBelowBase = 1.05F;
+inline constexpr float kFlameBoxAboveBase = 1.95F;
+
+// DEBOUT, UNE FLAMME SE RACCOURCIT À L'ÉCRAN d'autant que la caméra plonge, là
+// où le sprite d'origine se tenait face à elle : elle gagne cette part de
+// hauteur pour garder sa taille sous la caméra du jeu.
+inline constexpr float kFlameStandingStretch = 1.3F;
 
 // LA DEMI-LARGEUR D'UNE FLAMME AINSI RÉGLÉE, en hauteurs de la même flamme :
 // celle de la flamme ordinaire, que la carrure élargit et l'élancement amincit.
@@ -79,19 +88,28 @@ struct DrawnFlame {
   mapedit::FlameLook look;
 };
 
-// Les quatre coins du panneau d'une flamme à cette échelle et à ce réglage, en
-// pixels de sprite autour du point du nœud, l'ordonnée vers le BAS : de quoi
-// les passer à `BillboardCorners`. Dans l'ordre haut-gauche, haut-droit,
-// bas-droit, bas-gauche.
+// LE VOLUME D'UNE FLAMME DANS LE MONDE : le milieu de sa base, sa hauteur en
+// unités du monde, et la demi-largeur de sa boîte en hauteurs de flamme.
+struct FlameVolume {
+  glm::vec3 base{0.0F, 0.0F, 0.0F};
+  float height = 0.0F;
+  float box_half_width = kFlameBoxHalfWidth;
+  // La demi-largeur de la flamme elle-même, en hauteurs de flamme debout.
+  float half_width = 0.0F;
+};
+
+// Le volume d'une flamme dressée au point `anchor` du nœud, à cette échelle et à
+// ce réglage.
+//
+// 🔴 SA BASE TOMBE OÙ LE SPRITE D'ORIGINE POSAIT LA SIENNE sous la caméra du
+// jeu : cinq pixels sous le nœud, six à sa gauche — la gauche de l'écran à son
+// cap de départ, l'ouest du monde. Les torches des cartes ont été posées pour
+// elle.
 //
 // ⚠ LA BASE NE BOUGE PAS QUAND L'ÉLANCEMENT CHANGE : la flamme grandit vers le
 // haut, et reste dans sa vasque.
-[[nodiscard]] std::array<glm::vec2, 4> FlamePanelPixels(float scale,
-                                                        const mapedit::FlameLook& look = {});
-
-// Les mêmes coins dans le repère de la flamme, en hauteurs de flamme :
-// l'origine au milieu de la base, l'ordonnée vers le HAUT.
-[[nodiscard]] std::array<glm::vec2, 4> FlamePanelLocals(const mapedit::FlameLook& look = {});
+[[nodiscard]] FlameVolume FlameVolumeOf(glm::vec3 anchor, float scale,
+                                        const mapedit::FlameLook& look = {});
 
 // LE RÉGLAGE D'UNE FLAMME POSÉE À UNE PLACE : de quoi le retrouver depuis le
 // nœud qui y brûle.

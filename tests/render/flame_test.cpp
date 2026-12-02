@@ -21,16 +21,8 @@ using ro::render::LitFlames;
 // L'échelle des torches d'in_sphinx1, la plus répandue des cartes.
 constexpr float kSphinxScale = 0.6F;
 
-// Où tombe, en pixels de sprite autour du point du nœud, un point du repère de
-// la flamme : le panneau est un rectangle, et ses coins disent la règle.
-glm::vec2 PixelsOfLocal(glm::vec2 local, float scale) {
-  const std::array<glm::vec2, 4> pixels = ro::render::FlamePanelPixels(scale);
-  const std::array<glm::vec2, 4> locals = ro::render::FlamePanelLocals();
-  const float across = (local.x - locals[0].x) / (locals[1].x - locals[0].x);
-  const float down = (local.y - locals[0].y) / (locals[3].y - locals[0].y);
-  return {pixels[0].x + across * (pixels[1].x - pixels[0].x),
-          pixels[0].y + down * (pixels[3].y - pixels[0].y)};
-}
+// Sept pixels de sprite font une unité du monde.
+constexpr float kPixelsPerWorldUnit = 7.0F;
 
 BurningFlame TorchAt(glm::vec3 anchor, std::uint32_t bearer_id = 0) {
   return BurningFlame{.anchor = anchor, .scale = kSphinxScale, .bearer_id = bearer_id};
@@ -54,28 +46,29 @@ TEST_CASE("seul l'effet des torches se dessine en flamme calculée", "[flame]") 
   CHECK_FALSE(ro::render::EffectIsDrawnAsFlame(44));
 }
 
-TEST_CASE("la base de la flamme tombe cinq pixels sous le nœud, son axe six à gauche", "[flame]") {
+TEST_CASE("la base de la flamme tombe cinq pixels sous le nœud, six à l'ouest", "[flame]") {
   // 🔴 C'EST L'EMPREINTE POUR LAQUELLE LES CARTES ONT POSÉ LEURS TORCHES : une
   // base ailleurs, et la flamme quitte sa vasque.
-  const glm::vec2 base = PixelsOfLocal({0.0F, 0.0F}, 1.0F);
-  CHECK(base.x == Catch::Approx(-6.0F));
-  CHECK(base.y == Catch::Approx(5.0F));
-  // La pointe au repos, une hauteur de flamme plus haut : l'ordonnée DESCEND.
-  const glm::vec2 tip = PixelsOfLocal({0.0F, 1.0F}, 1.0F);
-  CHECK(tip.x == Catch::Approx(-6.0F));
-  CHECK(tip.y == Catch::Approx(5.0F - 112.0F));
+  const glm::vec3 anchor{10.0F, 20.0F, 30.0F};
+  const ro::render::FlameVolume volume = ro::render::FlameVolumeOf(anchor, 1.0F);
+  CHECK(volume.base.x == Catch::Approx(anchor.x - 6.0F / kPixelsPerWorldUnit));
+  CHECK(volume.base.y == Catch::Approx(anchor.y - 5.0F / kPixelsPerWorldUnit));
+  CHECK(volume.base.z == Catch::Approx(anchor.z));
+  // Debout, elle s'élance pour garder sa taille sous la caméra du jeu.
+  CHECK(volume.height ==
+        Catch::Approx(112.0F / kPixelsPerWorldUnit * ro::render::kFlameStandingStretch));
 }
 
-TEST_CASE("l'échelle du nœud grandit tout le panneau autour du nœud", "[flame]") {
-  const std::array<glm::vec2, 4> whole = ro::render::FlamePanelPixels(1.0F);
-  const std::array<glm::vec2, 4> sphinx = ro::render::FlamePanelPixels(kSphinxScale);
-  for (std::size_t corner = 0; corner < whole.size(); ++corner) {
-    CHECK(sphinx[corner].x == Catch::Approx(whole[corner].x * kSphinxScale));
-    CHECK(sphinx[corner].y == Catch::Approx(whole[corner].y * kSphinxScale));
-  }
-  // Le panneau déborde la flamme : il porte sa lueur.
-  CHECK(whole[1].x - whole[0].x > 2.0F * ro::render::kFlameHalfWidthPixels);
-  CHECK(whole[3].y - whole[0].y > ro::render::kFlameHeightPixels);
+TEST_CASE("l'échelle du nœud grandit tout le volume autour du nœud", "[flame]") {
+  const glm::vec3 anchor{0.0F, 0.0F, 0.0F};
+  const ro::render::FlameVolume whole = ro::render::FlameVolumeOf(anchor, 1.0F);
+  const ro::render::FlameVolume sphinx = ro::render::FlameVolumeOf(anchor, kSphinxScale);
+  CHECK(sphinx.height == Catch::Approx(whole.height * kSphinxScale));
+  CHECK(sphinx.base.x == Catch::Approx(whole.base.x * kSphinxScale));
+  CHECK(sphinx.base.y == Catch::Approx(whole.base.y * kSphinxScale));
+  // La boîte déborde la flamme : elle porte sa lueur.
+  CHECK(whole.box_half_width > 2.0F * whole.half_width);
+  CHECK(whole.box_half_width == Catch::Approx(ro::render::kFlameBoxHalfWidth));
 }
 
 TEST_CASE("deux torches voisines n'ont pas la même graine, un même point toujours", "[flame]") {
@@ -198,24 +191,20 @@ TEST_CASE("une flamme élancée grandit vers le haut et garde sa base", "[flame]
   // 🔴 LA BASE NE BOUGE PAS : une flamme réglée plus haute resterait sinon
   // suspendue au-dessus de sa vasque.
   const ro::mapedit::FlameLook tall{.height = 2.0F};
-  const glm::vec2 base = PixelsOfLocal({0.0F, 0.0F}, 1.0F);
-  const std::array<glm::vec2, 4> plain = ro::render::FlamePanelPixels(1.0F);
-  const std::array<glm::vec2, 4> grown = ro::render::FlamePanelPixels(1.0F, tall);
-  // Le haut du panneau monte de deux fois sa hauteur au-dessus de la base.
-  CHECK(base.y - grown[0].y == Catch::Approx(2.0F * (base.y - plain[0].y)));
+  const ro::render::FlameVolume plain = ro::render::FlameVolumeOf({}, 1.0F);
+  const ro::render::FlameVolume grown = ro::render::FlameVolumeOf({}, 1.0F, tall);
+  CHECK(grown.base == plain.base);
+  CHECK(grown.height == Catch::Approx(2.0F * plain.height));
   // Et la demi-largeur, comptée en hauteurs, s'amincit de moitié.
-  CHECK(ro::render::FlameHalfWidthRatio(tall) ==
-        Catch::Approx(ro::render::FlameHalfWidthRatio({}) / 2.0F));
+  CHECK(grown.half_width == Catch::Approx(plain.half_width / 2.0F));
 }
 
-TEST_CASE("une flamme trapue élargit son panneau au lieu d'en sortir", "[flame]") {
+TEST_CASE("une flamme trapue élargit sa boîte au lieu d'en sortir", "[flame]") {
   const ro::mapedit::FlameLook squat{.height = 0.5F, .width = 3.0F};
-  const std::array<glm::vec2, 4> locals = ro::render::FlamePanelLocals(squat);
-  // Le panneau tient plusieurs demi-largeurs de flamme, de part et d'autre.
-  CHECK(locals[1].x >= ro::render::kFlamePanelHalfWidths * ro::render::FlameHalfWidthRatio(squat));
-  CHECK(locals[1].x > ro::render::kFlamePanelHalfWidth);
-  // Une flamme ordinaire garde le panneau de toujours.
-  CHECK(ro::render::FlamePanelLocals()[1].x == Catch::Approx(ro::render::kFlamePanelHalfWidth));
+  const ro::render::FlameVolume volume = ro::render::FlameVolumeOf({}, 1.0F, squat);
+  // La boîte tient plusieurs demi-largeurs de flamme, de part et d'autre.
+  CHECK(volume.box_half_width >= ro::render::kFlameBoxHalfWidths * volume.half_width);
+  CHECK(volume.box_half_width > ro::render::kFlameBoxHalfWidth);
 }
 
 TEST_CASE("une flamme garde le réglage que son nœud lui donne", "[flame]") {

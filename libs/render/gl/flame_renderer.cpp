@@ -11,7 +11,6 @@
 #include <glad/glad.h>
 
 #include "ro/render/fog_shader.h"
-#include "ro/render/sprite_billboard.h"
 
 namespace ro::render {
 namespace {
@@ -59,13 +58,14 @@ float Rising(vec2 point, int rate, ivec2 shift, int whole, float part) {
 }
 )GLSL";
 
-// LA FORME est celle du panneau face à l'écran, LA PROFONDEUR celle d'un
-// panneau debout au même endroit : voir `sprite_billboard.h`.
+// LE VOLUME SE DESSINE PAR SA BOÎTE : chaque sommet est un coin dans le monde,
+// et porte de quoi retrouver sa flamme — sa base, sa hauteur, sa boîte.
 constexpr std::string_view kVertexShader = R"GLSL(
 layout(location = 0) in vec3 a_position;
-layout(location = 1) in vec3 a_depth_position;
-// Le point dans le repère de la flamme, en hauteurs de flamme.
-layout(location = 2) in vec2 a_local;
+// Le milieu de la base de la flamme, dans le monde.
+layout(location = 1) in vec3 a_base;
+// Sa hauteur en unités du monde, puis la demi-largeur de sa boîte en hauteurs.
+layout(location = 2) in vec2 a_frame;
 // L'heure de la flamme : ses secondes entières, puis leur fraction.
 layout(location = 3) in vec2 a_clock;
 // La graine, l'échelle, la force, et un pour une flamme que le brouillard prend.
@@ -78,17 +78,20 @@ layout(location = 6) in vec2 a_tone;
 
 uniform mat4 u_view_projection;
 
-out vec2 v_local;
+out vec3 v_world;
+flat out vec3 v_base;
+flat out vec2 v_frame;
 // Les secondes entières, puis les deux décalages de treillis tirés de la graine.
 flat out ivec3 v_lattice;
 // La fraction de seconde, la vigueur, la force, et la part de braises.
 flat out vec4 v_traits;
-// Le balancement d'ensemble, autour de zéro, puis le battement de la lueur,
-// de zéro à un : ils ne dépendent que de l'heure. Puis la demi-largeur, et le
-// facteur des braises.
+// Le balancement d'ensemble sur les deux axes du sol, autour de zéro, puis la
+// demi-largeur, et le facteur des braises.
 flat out vec4 v_beat;
 // Le cosinus et le sinus du tour de teinte, la vivacité, le facteur de lueur.
 flat out vec4 v_tone;
+// Le battement de la lueur, de zéro à un.
+flat out float v_flicker;
 out float v_fog_kept;
 
 const float kRadiansPerDegree = 0.0174533;
@@ -101,6 +104,7 @@ const ivec2 kSeedStart = ivec2(3, 5);
 const int kSwayRate = 1;
 const int kFlickerRate = 5;
 const ivec2 kSwayShift = ivec2(211, 17);
+const ivec2 kSwayAcrossShift = ivec2(223, 29);
 const ivec2 kFlickerShift = ivec2(307, 71);
 // UNE PETITE FLAMME EST CALME : à l'échelle d'une bougie elle ne garde que
 // cette part de l'agitation d'une grande.
@@ -113,10 +117,10 @@ const float kSparkScale = 0.6;
 
 void main() {
     vec4 drawn = u_view_projection * vec4(a_position, 1.0);
-    vec4 upright = u_view_projection * vec4(a_depth_position, 1.0);
-    float z = upright.w > 0.0001 ? upright.z * drawn.w / upright.w : drawn.z;
-    gl_Position = vec4(drawn.xy, z, drawn.w);
-    v_local = a_local;
+    gl_Position = drawn;
+    v_world = a_position;
+    v_base = a_base;
+    v_frame = a_frame;
     int seed = int(a_traits.x + 0.5);
     v_lattice = ivec3(int(a_clock.x + 0.5), seed * kSeedStride + kSeedStart);
     float vigor = mix(kCalmVigor, 1.0, smoothstep(kCalmScale, kLivelyScale, a_traits.y)) *
@@ -126,8 +130,10 @@ void main() {
     vec2 still = vec2(0.5, 0.0);
     v_beat = vec4(
         Rising(still, kSwayRate, v_lattice.yz + kSwayShift, v_lattice.x, a_clock.y),
-        Rising(still, kFlickerRate, v_lattice.yz + kFlickerShift, v_lattice.x, a_clock.y) + 0.5,
+        Rising(still, kSwayRate, v_lattice.yz + kSwayAcrossShift, v_lattice.x, a_clock.y),
         a_look.x, a_look.z);
+    v_flicker =
+        Rising(still, kFlickerRate, v_lattice.yz + kFlickerShift, v_lattice.x, a_clock.y) + 0.5;
     float turn = a_tone.x * kRadiansPerDegree;
     v_tone = vec4(cos(turn), sin(turn), a_tone.y, a_look.w);
     v_fog_kept = mix(1.0, FogKeptPart(drawn.w), a_traits.w);
@@ -135,21 +141,48 @@ void main() {
 )GLSL";
 
 constexpr std::string_view kFragmentShader = R"GLSL(
-in vec2 v_local;
+in vec3 v_world;
+flat in vec3 v_base;
+flat in vec2 v_frame;
 flat in ivec3 v_lattice;
 flat in vec4 v_traits;
 flat in vec4 v_beat;
 flat in vec4 v_tone;
+flat in float v_flicker;
 in float v_fog_kept;
+
+// L'œil, dans le monde, et l'angle qu'un pixel d'écran couvre.
+uniform vec3 u_eye;
+uniform float u_pixel_angle;
+uniform mat4 u_view_projection;
 
 out vec4 frag_color;
 
-// ── la boîte du corps : hors d'elle, seule la lueur se calcule. Elle tient
-// au moins tant de demi-largeurs, pour une flamme réglée trapue ──────────────
+// ── la boîte, en hauteurs de flamme : seule sa face d'entrée se peint ───────
+const float kBoxBelow = 1.05;
+const float kBoxAbove = 1.95;
+const float kFaceTolerance = 0.002;
+
+// ── le corps : hors de sa boîte, seuls la lueur et les braises se calculent.
+// Elle tient au moins tant de demi-largeurs, pour une flamme réglée trapue ──
 const float kBodyHalfWidth = 0.8;
 const float kBodyHalfWidths = 3.7;
 const float kBodyBottom = -0.1;
 const float kBodyTop = 1.55;
+
+// ── le rayon traverse le corps en tant de pas, et s'arrête dès qu'il ne voit
+// plus au travers ───────────────────────────────────────────────────────────
+const int kSteps = 44;
+const float kOpaqueEnough = 0.02;
+// 🔴 UNE FLAMME ÉMET PLUS QU'ELLE N'ARRÊTE : son enveloppe orangée laisse voir
+// le cœur jaune qu'elle entoure. Par hauteur de flamme traversée, ce qu'elle
+// éteint de ce qui est derrière elle, et ce qu'elle rayonne.
+const float kAbsorption = 6.0;
+const float kEmission = 7.0;
+// Le motif du décalage des pas, d'un pixel à l'autre.
+const float kJitterSpread = 52.9829189;
+const float kJitterAcross = 0.06711056;
+const float kJitterAlong = 0.00583715;
 
 // ── une flamme qui prend : sa hauteur et sa largeur à force nulle, et la
 // force à laquelle elle a fini de paraître ──────────────────────────────────
@@ -162,7 +195,6 @@ const float kBendCells = 1.4;
 const int kBendRate = 2;
 const float kBendReach = 1.0;
 const float kBendPower = 1.4;
-// Le balancement d'ensemble, lui, arrive tout tiré du nuanceur de sommets.
 const float kSwayReach = 0.4;
 const float kLeanTop = 1.6;
 
@@ -170,12 +202,13 @@ const float kLeanTop = 1.6;
 const float kBaseWidth = 0.85;
 const float kBellyHeight = 0.12;
 const float kTaperPower = 1.35;
-// Le pied s'arrondit : son bord bas est une parabole, plus basse au milieu.
+// Le pied s'arrondit : son bord bas est un bol, plus bas au milieu.
 const float kFootRound = 0.10;
 const float kFootDrop = 0.04;
 const float kFootSoftness = 0.05;
 
-// ── la turbulence : trois octaves qui ne montent pas à la même allure ───────
+// ── la turbulence : trois octaves en volume, qui ne montent pas à la même
+// allure ─────────────────────────────────────────────────────────────────────
 const float kGrainAcross = 1.6;
 const float kGrainAlong = 2.2;
 const int kOctaves = 3;
@@ -189,23 +222,16 @@ const float kTurbulenceTop = 1.5;
 const float kTongueFadeFrom = 1.0;
 const float kTongueFadeTo = 1.45;
 
-// ── les veines : des stries plus sombres qui montent dans le corps, pleines
-// à partir de la seconde hauteur ────────────────────────────────────────────
-const float kStreakAcross = 3.0;
-const float kStreakAlong = 1.3;
-const int kStreakRate = 4;
-const float kStreakDepth = 0.7;
-const float kStreakFrom = 0.05;
-const float kStreakFull = 0.5;
-
 // ── chaque nappe de bruit lit son propre coin du treillis ───────────────────
 const ivec2 kBendShift = ivec2(101, 0);
+const ivec2 kBendAcrossShift = ivec2(131, 41);
 const ivec2 kOctaveShift = ivec2(31, 57);
-const ivec2 kStreakShift = ivec2(401, 91);
 const ivec2 kSparkShift = ivec2(0, 977);
+// Le pas du treillis d'une tranche à la suivante, dans la profondeur.
+const int kDepthStride = 7919;
 
 // ── la chaleur, de zéro au bord à un dans le cœur ───────────────────────────
-const float kEdgeSoftness = 0.09;
+const float kEdgeSoftness = 0.06;
 const float kHeatGain = 1.2;
 // Elle retombe vers la pointe, entre ces deux hauteurs.
 const float kCoolAtTop = 0.5;
@@ -229,10 +255,9 @@ const vec3 kPale = vec3(1.0, 0.97, 0.68);
 const float kRedHeat = 0.18;
 const float kOrangeHeat = 0.42;
 const float kYellowHeat = 0.68;
-// Ce que la flamme recouvre de ce qui est derrière elle : son cœur presque
-// tout, son bord un peu moins, et le reste s'ajoute.
-const float kCoverAtEdge = 0.75;
-const float kCoverAtCore = 0.95;
+// Ce que la flamme recouvre au plus de ce qui est derrière elle : le reste de
+// sa lumière s'y ajoute.
+const float kCover = 0.92;
 
 // ── les braises : chaque place en lâche une par seconde, ou aucune ──────────
 const int kSparkSlots = 3;
@@ -242,9 +267,8 @@ const float kSparkSize = 0.014;
 // Une braise ne tombe jamais sous cette part d'un pixel : elle scintillerait.
 const float kSparkPixels = 0.7;
 const vec3 kSparkColor = vec3(1.0, 0.72, 0.3);
-const float kSparkHalfWidth = 0.6;
 const float kSparkBirthHeight = 0.55;
-// Où elle naît en travers, en demi-largeurs, et de combien elle s'écarte.
+// Où elle naît autour de l'axe, en demi-largeurs, et de combien elle s'écarte.
 const float kSparkSpread = 1.2;
 const float kSparkDrift = 0.7;
 // Sa montée sur sa seconde de vie, tirée entre deux bornes, et qui s'accélère.
@@ -258,7 +282,7 @@ const float kSparkAppears = 0.08;
 const float kSparkFadePower = 1.5;
 const float kFullTurn = 6.2832;
 
-// ── la lueur : un disque large et un éclat serré, qui battent avec la flamme
+// ── la lueur : une sphère large et un éclat serré, qui battent avec la flamme
 const float kHaloCentre = 0.45;
 const float kHaloRadius = 1.5;
 const float kHaloKindled = 0.6;
@@ -276,10 +300,38 @@ float Flowing(vec2 point, int rate, ivec2 shift) {
     return Rising(point, rate, v_lattice.yz + shift, v_lattice.x, v_traits.x);
 }
 
+// LE MÊME EN VOLUME : deux tranches du bruit plan, mêlées dans la profondeur.
+float Flowing3(vec3 point, int rate, ivec2 shift) {
+    float slab = floor(point.z);
+    float within = point.z - slab;
+    float ease = within * within * (3.0 - 2.0 * within);
+    ivec2 near = shift + ivec2(int(slab) * kDepthStride, 0);
+    return mix(Flowing(point.xy, rate, near), Flowing(point.xy, rate, near + ivec2(kDepthStride, 0)),
+               ease);
+}
+
 // Ce qu'un bruit dont la case mesure `cell` hauteurs de flamme garde de son
 // relief quand un pixel en couvre `pixel` : rien sous deux pixels par case.
 float Kept(float cell, float pixel) {
     return clamp(cell / (2.0 * pixel) - 0.5, 0.0, 1.0);
+}
+
+// L'entrée et la sortie d'un rayon dans une boîte alignée sur les axes ; une
+// sortie avant l'entrée : il la manque.
+vec2 Slab(vec3 origin, vec3 way, vec3 low, vec3 high) {
+    vec3 inverse = 1.0 / way;
+    vec3 near = (low - origin) * inverse;
+    vec3 far = (high - origin) * inverse;
+    vec3 enter = min(near, far);
+    vec3 leave = max(near, far);
+    return vec2(max(max(enter.x, enter.y), enter.z), min(min(leave.x, leave.y), leave.z));
+}
+
+// Le carré de la distance d'un point au rayon, et rien s'il est derrière l'œil.
+float SquaredReach(vec3 point, vec3 origin, vec3 way, out float along) {
+    vec3 toward = point - origin;
+    along = dot(toward, way);
+    return dot(toward, toward) - along * along;
 }
 
 vec3 ColorOfHeat(float heat) {
@@ -312,74 +364,104 @@ vec3 Toned(vec3 color) {
 void main() {
     float vigor = v_traits.y;
     float strength = v_traits.z;
-    ivec2 seed = v_lattice.yz;
     float half_width = v_beat.z;
-    float body_half_width = max(kBodyHalfWidth, kBodyHalfWidths * half_width);
-    // Ce qu'un pixel d'écran couvre, en hauteurs de flamme : de quoi effacer le
-    // détail qu'il ne peut pas montrer, au lieu de le laisser fourmiller.
-    float pixel = max(fwidth(v_local.y), 0.00001);
+    float height = v_frame.x;
+    float box_half_width = v_frame.y;
     float grown = mix(kKindleHeight, 1.0, strength);
     float wide = mix(kKindleWidth, 1.0, strength);
 
-    vec3 color = vec3(0.0);
-    float cover = 0.0;
-
-    if (abs(v_local.x) < body_half_width && v_local.y > kBodyBottom && v_local.y < kBodyTop * grown) {
-        float h = v_local.y / grown;
-        float fine = pixel / grown;
-        float lean = clamp(h, 0.0, kLeanTop);
-        float bend = Flowing(vec2(0.5, h * kBendCells), kBendRate, kBendShift) * 2.0 *
-                     half_width * kBendReach * pow(lean, kBendPower) * vigor;
-        float sway = v_beat.x * 2.0 * half_width * kSwayReach * lean * lean;
-        float x = v_local.x - bend - sway;
-        float across = x / (half_width * wide);
-
-        float tall = clamp(h, 0.0, 1.0);
-        float envelope = (kBaseWidth + (1.0 - kBaseWidth) * smoothstep(0.0, kBellyHeight, h)) *
-                         (1.0 - pow(tall, kTaperPower));
-
-        vec2 grain = vec2(x / half_width * kGrainAcross, h * kGrainAlong);
-        // La case du grain est plus étroite que haute : c'est sa largeur qui
-        // décide de ce qu'un pixel peut en montrer.
-        float grain_cell = min(1.0 / kGrainAlong, half_width / kGrainAcross);
-        float turbulence = 0.0;
-        float frequency = 1.0;
-        float weight = 0.5;
-        for (int octave = 0; octave < kOctaves; ++octave) {
-            turbulence += Flowing(grain * frequency, kOctaveRates[octave], kOctaveShift * octave) *
-                          weight * Kept(grain_cell / frequency, fine);
-            frequency *= 2.0;
-            weight *= 0.5;
-        }
-        turbulence /= kOctaveWeights;
-
-        float field = envelope - abs(across) +
-                      turbulence * 2.0 *
-                          (kTurbulenceAtBase + kTurbulenceRise * clamp(h, 0.0, kTurbulenceTop)) *
-                          vigor;
-        float foot_line = kFootRound * across * across - kFootDrop;
-        field *= smoothstep(0.0, kFootSoftness, h - foot_line) *
-                 (1.0 - smoothstep(kTongueFadeFrom, kTongueFadeTo, h));
-
-        float streak = Flowing(vec2(x / half_width * kStreakAcross, h * kStreakAlong),
-                               kStreakRate, kStreakShift) + 0.5;
-        float veined = 1.0 - kStreakDepth * Kept(half_width / kStreakAcross, fine) *
-                                 (1.0 - streak) * smoothstep(kStreakFrom, kStreakFull, h);
-
-        float heat = clamp(field * kHeatGain, 0.0, 1.0) *
-                     (1.0 - kCoolAtTop * smoothstep(kCoolFrom, kCoolTo, h));
-        heat = clamp(heat + kCoreBoost * smoothstep(kCoreFrom, kCoreTo, field) * (1.0 - tall),
-                     0.0, 1.0);
-        float foot = smoothstep(0.0, kFootHeight, h);
-        heat *= veined * mix(kFootHeat, 1.0, foot);
-
-        float alpha = smoothstep(0.0, kEdgeSoftness, field) *
-                      smoothstep(0.0, kKindleShown, strength) * mix(kFootAlpha, 1.0, foot);
-        cover = alpha * mix(kCoverAtEdge, kCoverAtCore, heat);
-        color = ColorOfHeat(heat) * alpha;
+    // LE RAYON, dans le repère de la flamme : son origine au milieu de la base,
+    // les distances en hauteurs de flamme.
+    vec3 way = normalize(v_world - u_eye);
+    vec3 origin = (u_eye - v_base) / height;
+    vec2 box = Slab(origin, way, vec3(-box_half_width, -kBoxBelow, -box_half_width),
+                    vec3(box_half_width, kBoxAbove, box_half_width));
+    // ⚠ SEULE LA FACE D'ENTRÉE PEINT : la face de sortie, derrière, peindrait
+    // une seconde fois la même flamme. Un œil dans la boîte n'en voit rien.
+    float here = length(v_world - u_eye) / height;
+    if (box.x <= 0.0 || here > box.x + kFaceTolerance * (1.0 + here)) {
+        discard;
     }
 
-    if (v_traits.w > 0.0 && abs(v_local.x) < kSparkHalfWidth && v_local.y > kSparkBirthHeight) {
+    vec3 color = vec3(0.0);
+    float transmitted = 1.0;
+    float body_half_width = max(kBodyHalfWidth, kBodyHalfWidths * half_width);
+    vec2 body = Slab(origin, way, vec3(-body_half_width, kBodyBottom, -body_half_width),
+                     vec3(body_half_width, kBodyTop * grown, body_half_width));
+    if (body.y > max(body.x, 0.0)) {
+        float start = max(body.x, 0.0);
+        float step_length = (body.y - start) / float(kSteps);
+        // UN DÉCALAGE PAR PIXEL efface les stries que des pas égaux laisseraient
+        // en travers de la flamme. ⚠ RÉPARTI ET NON TIRÉ : un tirage laisse un
+        // grain de sable, un motif régulier se fond dans la lumière émise.
+        float jitter = fract(kJitterSpread *
+                             fract(dot(gl_FragCoord.xy, vec2(kJitterAcross, kJitterAlong))));
+        float shown = smoothstep(0.0, kKindleShown, strength);
+        float grain_cell = min(1.0 / kGrainAlong, half_width / kGrainAcross);
+        for (int sample_rank = 0; sample_rank < kSteps; ++sample_rank) {
+            float t = start + (float(sample_rank) + jitter) * step_length;
+            vec3 q = origin + way * t;
+            float h = q.y / grown;
+            float lean = clamp(h, 0.0, kLeanTop);
+            vec2 bend = vec2(Flowing(vec2(0.5, h * kBendCells), kBendRate, kBendShift),
+                             Flowing(vec2(0.5, h * kBendCells), kBendRate, kBendAcrossShift)) *
+                        2.0 * half_width * kBendReach * pow(lean, kBendPower) * vigor;
+            vec2 sway = v_beat.xy * 2.0 * half_width * kSwayReach * lean * lean;
+            vec2 axis = q.xz - bend - sway;
+            float across = length(axis) / (half_width * wide);
+            float tall = clamp(h, 0.0, 1.0);
+            float envelope = (kBaseWidth + (1.0 - kBaseWidth) * smoothstep(0.0, kBellyHeight, h)) *
+                             (1.0 - pow(tall, kTaperPower));
+            float amplitude =
+                2.0 * (kTurbulenceAtBase + kTurbulenceRise * clamp(h, 0.0, kTurbulenceTop)) * vigor;
+            // ⚠ UN ÉCHANTILLON QUE LA TURBULENCE LA PLUS FORTE N'ATTEINDRAIT PAS
+            // ne paie pas son bruit : c'est le cas de presque tout le pourtour.
+            if (envelope - across + 0.5 * amplitude <= 0.0) {
+                continue;
+            }
+            float fine = t * u_pixel_angle / grown;
+            vec3 grain = vec3(axis.x / half_width * kGrainAcross, h * kGrainAlong,
+                              axis.y / half_width * kGrainAcross);
+            float turbulence = 0.0;
+            float frequency = 1.0;
+            float weight = 0.5;
+            for (int octave = 0; octave < kOctaves; ++octave) {
+                turbulence += Flowing3(grain * frequency, kOctaveRates[octave],
+                                       kOctaveShift * octave) *
+                              weight * Kept(grain_cell / frequency, fine);
+                frequency *= 2.0;
+                weight *= 0.5;
+            }
+            turbulence /= kOctaveWeights;
+            float field = envelope - across + turbulence * amplitude;
+            float foot_line = kFootRound * across * across - kFootDrop;
+            field *= smoothstep(0.0, kFootSoftness, h - foot_line) *
+                     (1.0 - smoothstep(kTongueFadeFrom, kTongueFadeTo, h));
+            if (field <= 0.0) {
+                continue;
+            }
+            float heat = clamp(field * kHeatGain, 0.0, 1.0) *
+                         (1.0 - kCoolAtTop * smoothstep(kCoolFrom, kCoolTo, h));
+            heat = clamp(heat + kCoreBoost * smoothstep(kCoreFrom, kCoreTo, field) * (1.0 - tall),
+                         0.0, 1.0);
+            float foot = smoothstep(0.0, kFootHeight, h);
+            heat *= mix(kFootHeat, 1.0, foot);
+            float density =
+                smoothstep(0.0, kEdgeSoftness, field) * mix(kFootAlpha, 1.0, foot) * shown;
+            float matter = density * step_length;
+            color += transmitted * kEmission * matter * ColorOfHeat(heat);
+            transmitted *= exp(-kAbsorption * matter);
+            if (transmitted < kOpaqueEnough) {
+                break;
+            }
+        }
+    }
+    float cover = (1.0 - transmitted) * kCover;
+
+    // LES BRAISES, des points dans le volume : chaque rayon mesure sa distance à
+    // chacune.
+    if (v_traits.w > 0.0) {
+        ivec2 seed = v_lattice.yz;
         for (int slot = 0; slot < kSparkSlots; ++slot) {
             // Chaque place bat sa seconde avec son propre retard.
             float late = Hash(seed + kSparkShift + ivec2(slot));
@@ -389,26 +471,43 @@ void main() {
             if (Hash(draw + ivec2(0, 1)) > kSparkChance * v_beat.w) {
                 continue;
             }
-            float start = (Hash(draw + ivec2(0, 2)) - 0.5) * half_width * kSparkSpread;
-            float drift = (Hash(draw + ivec2(0, 3)) - 0.5) * kSparkDrift;
+            vec2 start = (vec2(Hash(draw + ivec2(0, 2)), Hash(draw + ivec2(0, 5))) - 0.5) *
+                         half_width * kSparkSpread;
+            vec2 drift = (vec2(Hash(draw + ivec2(0, 3)), Hash(draw + ivec2(0, 6))) - 0.5) *
+                         kSparkDrift;
             float climb = kSparkClimbLow + kSparkClimbSpan * Hash(draw + ivec2(0, 4));
-            vec2 place = vec2(start + drift * age * age +
-                                  kSparkWobble * sin(age * kSparkWobbleTurns + late * kFullTurn),
-                              kSparkBirthHeight + climb * age * (1.0 + kSparkClimbGain * age));
-            float size = max(kSparkSize, kSparkPixels * pixel);
-            vec2 apart = v_local - place;
-            color += kSparkColor * exp(-dot(apart, apart) / (size * size)) *
-                     pow(1.0 - age, kSparkFadePower) * smoothstep(0.0, kSparkAppears, age) *
-                     v_traits.w;
+            float wobble = kSparkWobble * sin(age * kSparkWobbleTurns + late * kFullTurn);
+            vec2 ground = start + drift * age * age + vec2(wobble, 0.0);
+            vec3 place = vec3(ground.x, kSparkBirthHeight + climb * age * (1.0 + kSparkClimbGain * age),
+                              ground.y);
+            float along = 0.0;
+            float reach = SquaredReach(place, origin, way, along);
+            if (along <= 0.0) {
+                continue;
+            }
+            float size = max(kSparkSize, kSparkPixels * along * u_pixel_angle);
+            color += kSparkColor * exp(-reach / (size * size)) * pow(1.0 - age, kSparkFadePower) *
+                     smoothstep(0.0, kSparkAppears, age) * v_traits.w;
         }
     }
 
-    float radius = length(vec2(v_local.x, v_local.y - kHaloCentre * grown));
+    // LA LUEUR, une sphère douce : sa force suit la distance du rayon à son
+    // centre.
+    float along = 0.0;
+    float radius =
+        sqrt(max(SquaredReach(vec3(0.0, kHaloCentre * grown, 0.0), origin, way, along), 0.0));
     float halo = clamp(1.0 - radius / (kHaloRadius * mix(kHaloKindled, 1.0, strength)), 0.0, 1.0);
     float gleam = clamp(1.0 - radius / kGleamRadius, 0.0, 1.0);
     color += kHaloColor * (halo * halo * kHaloStrength + gleam * gleam * gleam * kGleamStrength) *
-             (kHaloSteady + (1.0 - kHaloSteady) * v_beat.y) * strength * v_tone.w;
+             (kHaloSteady + (1.0 - kHaloSteady) * v_flicker) * strength * v_tone.w;
     color = Toned(color);
+
+    // 🔴 LA PROFONDEUR EST CELLE DU CŒUR DE LA FLAMME, et non celle de la boîte :
+    // la boîte porte la lueur et déborde largement, si bien qu'un pilier ou un
+    // mur posé devant la torche, mais derrière la face de la boîte, ne la
+    // cacherait plus. Le point du rayon le plus proche du cœur en tient lieu.
+    vec4 heart = u_view_projection * vec4(u_eye + way * (max(along, 0.0) * height), 1.0);
+    gl_FragDepth = clamp(0.5 * heart.z / heart.w + 0.5, 0.0, 1.0);
 
     // LE BROUILLARD L'ÉTEINT au lieu de la teindre : une flamme lointaine se
     // fond dans le brouillard déjà peint derrière elle.
@@ -421,10 +520,22 @@ void main() {
 }
 )GLSL";
 
-constexpr std::size_t kVerticesPerFlame = 6;
-// Les six sommets d'un panneau, pris dans ses quatre coins : deux triangles
-// qui partagent la diagonale du premier au troisième.
-constexpr std::array<std::size_t, kVerticesPerFlame> kPanelVertexOrder = {0, 1, 2, 0, 2, 3};
+// LES DOUZE TRIANGLES D'UNE BOÎTE, par ses huit coins : le bit 0 dit l'est, le
+// bit 1 le haut, le bit 2 le nord. Leur sens ne compte pas : le nuanceur ne
+// garde que la face d'entrée du rayon.
+constexpr std::size_t kBoxCorners = 8;
+constexpr std::size_t kVerticesPerFlame = 36;
+constexpr std::array<std::size_t, kVerticesPerFlame> kBoxVertexOrder = {
+    0, 1, 3, 0, 3, 2,  // ouest-est, au sud
+    4, 6, 7, 4, 7, 5,  // au nord
+    0, 4, 5, 0, 5, 1,  // en bas
+    2, 3, 7, 2, 7, 6,  // en haut
+    0, 2, 6, 0, 6, 4,  // à l'ouest
+    1, 5, 7, 1, 7, 3,  // à l'est
+};
+constexpr std::size_t kEastBit = 1;
+constexpr std::size_t kUpBit = 2;
+constexpr std::size_t kNorthBit = 4;
 
 // LES SECONDES ENTIÈRES SE REPLIENT avant de passer par un flottant, qui ne
 // compte exactement que jusqu'à seize millions : quarante-huit jours.
@@ -439,9 +550,8 @@ float SquaredDistance(const glm::vec3& left, const glm::vec3& right) {
 
 struct FlameRenderer::FlameVertex {
   glm::vec3 position;
-  // D'où le sommet prend sa profondeur, et rien d'autre.
-  glm::vec3 depth_position;
-  glm::vec2 local;
+  glm::vec3 base;
+  glm::vec2 frame;
   glm::vec2 clock;
   glm::vec4 traits;
   // Voir `a_look` et `a_tone`.
@@ -508,27 +618,18 @@ core::Result<FlameRenderer> FlameRenderer::Create() {
   glBindVertexArray(renderer.vertex_array_);
   glBindBuffer(GL_ARRAY_BUFFER, renderer.vertex_buffer_);
   const auto stride = static_cast<GLsizei>(sizeof(FlameVertex));
-  glEnableVertexAttribArray(0);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride,
-                        reinterpret_cast<void*>(offsetof(FlameVertex, position)));
-  glEnableVertexAttribArray(1);
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride,
-                        reinterpret_cast<void*>(offsetof(FlameVertex, depth_position)));
-  glEnableVertexAttribArray(2);
-  glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        reinterpret_cast<void*>(offsetof(FlameVertex, local)));
-  glEnableVertexAttribArray(3);
-  glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride,
-                        reinterpret_cast<void*>(offsetof(FlameVertex, clock)));
-  glEnableVertexAttribArray(4);
-  glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, stride,
-                        reinterpret_cast<void*>(offsetof(FlameVertex, traits)));
-  glEnableVertexAttribArray(5);
-  glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, stride,
-                        reinterpret_cast<void*>(offsetof(FlameVertex, look)));
-  glEnableVertexAttribArray(6);
-  glVertexAttribPointer(6, 2, GL_FLOAT, GL_FALSE, stride,
-                        reinterpret_cast<void*>(offsetof(FlameVertex, tone)));
+  const auto attribute = [stride](GLuint location, GLint size, std::size_t offset) {
+    glEnableVertexAttribArray(location);
+    glVertexAttribPointer(location, size, GL_FLOAT, GL_FALSE, stride,
+                          reinterpret_cast<void*>(offset));
+  };
+  attribute(0, 3, offsetof(FlameVertex, position));
+  attribute(1, 3, offsetof(FlameVertex, base));
+  attribute(2, 2, offsetof(FlameVertex, frame));
+  attribute(3, 2, offsetof(FlameVertex, clock));
+  attribute(4, 4, offsetof(FlameVertex, traits));
+  attribute(5, 4, offsetof(FlameVertex, look));
+  attribute(6, 2, offsetof(FlameVertex, tone));
   glBindVertexArray(0);
   return renderer;
 }
@@ -544,7 +645,6 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
   if (ordered_.empty() || vertex_array_ == 0) {
     return;
   }
-  const BillboardBasis basis = MakeBillboardBasis(camera);
   const glm::vec3 eye = camera.Position();
   // De la plus LOINTAINE à la plus proche : elles se recouvrent à demi.
   std::ranges::stable_sort(ordered_, [&eye](const DrawnFlame* left, const DrawnFlame* right) {
@@ -554,21 +654,26 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
   vertices_.clear();
   for (const DrawnFlame* flame : ordered_) {
     const mapedit::FlameLook& look = flame->look;
-    const std::array<glm::vec2, 4> locals = FlamePanelLocals(look);
-    const std::array<glm::vec2, 4> pixels = FlamePanelPixels(flame->scale, look);
-    const std::array<glm::vec3, 4> corners = BillboardCorners(pixels, flame->anchor, basis);
-    const std::array<glm::vec3, 4> depth_corners =
-        BillboardDepthCorners(pixels, flame->anchor, basis);
+    const FlameVolume volume = FlameVolumeOf(flame->anchor, flame->scale, look);
+    std::array<glm::vec3, kBoxCorners> corners{};
+    for (std::size_t corner = 0; corner < kBoxCorners; ++corner) {
+      const float east = (corner & kEastBit) != 0 ? 1.0F : -1.0F;
+      const float north = (corner & kNorthBit) != 0 ? 1.0F : -1.0F;
+      const float up = (corner & kUpBit) != 0 ? kFlameBoxAboveBase : -kFlameBoxBelowBase;
+      corners[corner] = volume.base + volume.height * glm::vec3{east * volume.box_half_width, up,
+                                                                north * volume.box_half_width};
+    }
     const double whole_seconds = std::floor(flame->clock_seconds);
     const glm::vec2 clock{static_cast<float>(std::fmod(whole_seconds, kClockWrapSeconds)),
                           static_cast<float>(flame->clock_seconds - whole_seconds)};
     const glm::vec4 traits{static_cast<float>(flame->seed), flame->scale,
                            std::min(flame->strength, 1.0F), flame->fogged ? 1.0F : 0.0F};
-    const glm::vec4 shape{FlameHalfWidthRatio(look), look.agitation, look.embers, look.halo};
+    const glm::vec4 shape{volume.half_width, look.agitation, look.embers, look.halo};
     const glm::vec2 tone{look.hue_degrees, look.saturation};
-    for (const std::size_t corner : kPanelVertexOrder) {
-      vertices_.push_back(FlameVertex{corners[corner], depth_corners[corner], locals[corner], clock,
-                                      traits, shape, tone});
+    const glm::vec2 frame{volume.height, volume.box_half_width};
+    for (const std::size_t corner : kBoxVertexOrder) {
+      vertices_.push_back(
+          FlameVertex{corners[corner], volume.base, frame, clock, traits, shape, tone});
     }
   }
 
@@ -582,12 +687,22 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
   // ajoute se règlent ainsi par fragment, d'un seul mélange.
   glEnable(GL_DEPTH_TEST);
   glDepthMask(GL_FALSE);
+  glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
   glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+
+  // L'ANGLE D'UN PIXEL, de quoi effacer le détail qu'il ne peut pas montrer.
+  std::array<GLint, 4> viewport{};
+  glGetIntegerv(GL_VIEWPORT, viewport.data());
+  const float viewport_height = static_cast<float>(std::max(viewport[3], 1));
+  const float pixel_angle =
+      2.0F * std::tan(glm::radians(camera.fov_degrees) / 2.0F) / viewport_height;
 
   program_.Use();
   program_.SetMatrix4("u_view_projection",
                       camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix());
+  program_.SetVector3("u_eye", eye);
+  program_.SetFloat("u_pixel_angle", pixel_angle);
   SetFogUniforms(program_, fog);
   glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertices_.size()));
 

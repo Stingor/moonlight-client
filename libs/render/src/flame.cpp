@@ -35,33 +35,17 @@ float FlameHalfWidthRatio(const mapedit::FlameLook& look) {
   return kFlameHalfWidthPixels * look.width / (kFlameHeightPixels * look.height);
 }
 
-namespace {
-
-// La demi-largeur du panneau, en hauteurs de flamme.
-[[nodiscard]] float PanelHalfWidth(const mapedit::FlameLook& look) {
-  return std::max(kFlamePanelHalfWidth, kFlamePanelHalfWidths * FlameHalfWidthRatio(look));
-}
-
-}  // namespace
-
-std::array<glm::vec2, 4> FlamePanelPixels(float scale, const mapedit::FlameLook& look) {
-  const float height = kFlameHeightPixels * scale * look.height;
-  const float axis = kFlameAxisShiftPixels * scale;
-  const float base = kFlameBaseDropPixels * scale;
-  const float half_width = PanelHalfWidth(look);
-  const float left = axis - half_width * height;
-  const float right = axis + half_width * height;
-  const float top = base - kFlamePanelAboveBase * height;
-  const float bottom = base + kFlamePanelBelowBase * height;
-  return {glm::vec2{left, top}, glm::vec2{right, top}, glm::vec2{right, bottom},
-          glm::vec2{left, bottom}};
-}
-
-std::array<glm::vec2, 4> FlamePanelLocals(const mapedit::FlameLook& look) {
-  const float half_width = PanelHalfWidth(look);
-  return {glm::vec2{-half_width, kFlamePanelAboveBase}, glm::vec2{half_width, kFlamePanelAboveBase},
-          glm::vec2{half_width, -kFlamePanelBelowBase},
-          glm::vec2{-half_width, -kFlamePanelBelowBase}};
+FlameVolume FlameVolumeOf(glm::vec3 anchor, float scale, const mapedit::FlameLook& look) {
+  constexpr float kPixelsPerWorldUnit = 7.0F;
+  const float pixels = scale / kPixelsPerWorldUnit;
+  const float half_width = FlameHalfWidthRatio(look) / kFlameStandingStretch;
+  return FlameVolume{
+      .base =
+          anchor + glm::vec3{kFlameAxisShiftPixels * pixels, -kFlameBaseDropPixels * pixels, 0.0F},
+      .height = kFlameHeightPixels * pixels * look.height * kFlameStandingStretch,
+      // La boîte suit la demi-largeur RÉGLÉE, rapportée à la hauteur debout.
+      .box_half_width = std::max(kFlameBoxHalfWidth, kFlameBoxHalfWidths * half_width),
+      .half_width = half_width};
 }
 
 std::uint32_t FlameSeedAt(glm::vec3 anchor) {
