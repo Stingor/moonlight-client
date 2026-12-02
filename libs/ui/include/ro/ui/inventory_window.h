@@ -183,6 +183,10 @@ struct InventoryCellView {
   // « gratuit ». La colonne écrit alors un tiret plutôt qu'un zéro, qui se
   // lirait comme un prix.
   std::int64_t value = 0;
+  // LA PARTITION DU COFFRE OÙ LA PILE EST RANGÉE, zéro pour le vrac. ⚠ UN
+  // NUMÉRO ET NON UN NOM : le nom vit dans l'onglet, que la vue refait à chaque
+  // image, et une case gardée d'une image à l'autre pendrait dessus.
+  std::uint8_t partition = 0;
 };
 
 // Ce que le pied annonce. Groupé plutôt qu'en six paramètres voisins : ils se

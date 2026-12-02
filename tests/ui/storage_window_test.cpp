@@ -180,7 +180,8 @@ TEST_CASE("Coffre : chaque onglet couche a SON image, sauf UNE paire", "[ui][cof
 TEST_CASE("Coffre : chaque colonne a son libelle, et aucun n'est vide", "[ui][coffre]") {
   for (const StorageColumn column :
        {StorageColumn::kSlot, StorageColumn::kItem, StorageColumn::kItemId,
-        StorageColumn::kCardSlots, StorageColumn::kAmount}) {
+        StorageColumn::kCardSlots, StorageColumn::kAmount, StorageColumn::kValue,
+        StorageColumn::kPartition}) {
     const std::string_view label = StorageColumnLabel(column);
     CHECK_FALSE(label.empty());
   }
@@ -668,6 +669,54 @@ TEST_CASE("Coffre : un menu ouvert survit a sa ligne qui sort de la vue",
   REQUIRE(g.OpenPopupStack[0].Window != nullptr);
   CHECK(g.OpenPopupStack[0].Window->Active);
   CHECK(probe.state.held_slot == menu_slot);
+}
+
+namespace {
+
+// LA TABLE DU COFFRE, retrouvée par son nombre de colonnes : aucune autre table
+// n'est ouverte dans ces essais.
+[[nodiscard]] const ImGuiTable* StorageTable() {
+  ImGuiContext& g = *ImGui::GetCurrentContext();
+  for (int index = 0; index < g.Tables.GetMapSize(); ++index) {
+    const ImGuiTable* const table = g.Tables.TryGetMapData(index);
+    if (table != nullptr && table->ColumnsCount == ro::ui::kStorageColumnCount) {
+      return table;
+    }
+  }
+  return nullptr;
+}
+
+[[nodiscard]] bool PartitionColumnEnabled() {
+  const ImGuiTable* const table = StorageTable();
+  REQUIRE(table != nullptr);
+  return table->Columns[static_cast<int>(StorageColumn::kPartition)].IsEnabled;
+}
+
+}  // namespace
+
+TEST_CASE("Coffre : la colonne Partition ne parait que sur plusieurs partitions", "[ui][coffre]") {
+  StorageProbe probe;
+  const std::array<ro::ui::StorageShelfView, 2> shelves = {
+      ro::ui::StorageShelfView{.id = 0, .name = "Vrac"},
+      ro::ui::StorageShelfView{.id = 2, .name = "Partition 2", .own_name = "Potions"}};
+  probe.view.shelves = shelves;
+  probe.view.partition_shelves = true;
+  probe.cells[1].partition = 2;
+  probe.Settle();
+  CHECK_FALSE(PartitionColumnEnabled());
+
+  probe.view.partition_column = true;
+  probe.Settle();
+  CHECK(PartitionColumnEnabled());
+}
+
+TEST_CASE("Coffre : l'empreinte du tri suit la PARTITION", "[ui][coffre]") {
+  // Ranger une pile ailleurs ne retire pas sa ligne d'une vue qui montre tout
+  // le coffre : seul ce champ bouge, et un tri par partition doit se refaire.
+  std::array<InventoryCellView, 2> before = {CellOf(1, 501, 10), CellOf(2, 502, 3)};
+  std::array<InventoryCellView, 2> after = before;
+  after[0].partition = 2;
+  CHECK(StorageRowsFingerprint(before) != StorageRowsFingerprint(after));
 }
 
 TEST_CASE("Coffre : deux lignes echangees ne rendent pas la meme empreinte", "[ui][coffre]") {

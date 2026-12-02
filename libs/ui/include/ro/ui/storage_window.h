@@ -48,16 +48,21 @@ enum class StorageColumn : int {
   kItemId,
   kCardSlots,
   kAmount,
-  // CE QUE LA PILE SE REVEND. ⚠ EN DERNIER, et l'ordre de déclaration est figé :
+  // CE QUE LA PILE SE REVEND.
+  kValue,
+  // LA PARTITION OÙ LA PILE EST RANGÉE. Elle ne paraît que quand la table montre
+  // plusieurs partitions à la fois : voir `StorageWindowView::partition_column`.
+  //
+  // ⚠ UNE COLONNE NEUVE VA EN DERNIER, et l'ordre de déclaration est figé :
   // l'insérer au milieu décalerait les rangs que le tri et le remplissage
   // nomment, et chaque colonne écrirait dans celle de sa voisine.
-  kValue,
+  kPartition,
 };
 
 // ⚠ IL SE DÉDUIT DU DERNIER ÉNUMÉRATEUR, et il faut le RELIRE en ajoutant une
 // colonne : la table en déclare autant qu'il annonce, et une de plus fait tomber
 // ImGui sur une assertion — « TableSetupColumn(): called too many times! ».
-inline constexpr int kStorageColumnCount = static_cast<int>(StorageColumn::kValue) + 1;
+inline constexpr int kStorageColumnCount = static_cast<int>(StorageColumn::kPartition) + 1;
 
 // Ce que le pied annonce.
 struct StorageTally {
@@ -172,6 +177,13 @@ struct StorageWindowView {
   // lâché sur un onglet s'y range (`partition_to`), au lieu de lui prêter son
   // icône ; un objet venu d'ailleurs la lui prête toujours.
   bool partition_shelves = false;
+  // LA TABLE MONTRE-T-ELLE PLUSIEURS PARTITIONS ? — l'onglet des favoris, ou un
+  // filtre gardé qui cherche dans tout le coffre. La colonne de la partition
+  // paraît alors, et chaque ligne y écrit le nom de l'onglet où elle est rangée.
+  //
+  // ⚠ CE N'EST PAS UN RÉGLAGE : sur une seule partition, la colonne répéterait
+  // partout le nom de l'onglet ouvert.
+  bool partition_column = false;
   // LES SOUS-TYPES PRÉSENTS, sous l'onglet — voir `sub_category`. ⚠ DES VUES,
   // qui ne valent que pour l'image, comme celles des coffres.
   std::span<const StorageSubCategoryView> sub_categories;

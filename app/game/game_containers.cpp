@@ -179,6 +179,7 @@ void Game::StageContainers() {
   // affichée quand les onglets en sont.
   windows_.storage_view->open_shelf = storage_->open_shelf();
   windows_.storage_view->partition_shelves = storage_->partition_shelves();
+  windows_.storage_view->partition_column = storage_->partition_column();
   // LE BANC : ses lignes, la capacité du coffre, et le dernier refus du serveur.
   windows_.storage_view->bench_rows = storage_->bench_rows();
   windows_.storage_view->bench_capacity = world_.storage().capacity();

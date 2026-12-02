@@ -153,6 +153,9 @@ class StorageView {
   // sert (règle `kStoragePartitionMax`) et n'annonce plus qu'un coffre — le
   // sien, pas celui de la guilde. ⚠ Le coffre de guilde n'en a pas.
   [[nodiscard]] bool partition_shelves() const noexcept { return partition_shelves_; }
+  // LA TABLE MONTRE-T-ELLE PLUSIEURS PARTITIONS ? Voir
+  // `ro::ui::StorageWindowView::partition_column`.
+  [[nodiscard]] bool partition_column() const noexcept { return partition_column_; }
   // LE BANC : le raw puis les partitions, avec ce qu'elles portent ; vide quand
   // le serveur ne sert pas le gestionnaire. Et son dernier refus, traduit.
   [[nodiscard]] std::span<const ro::ui::StoragePartitionRow> bench_rows() const noexcept {
@@ -255,6 +258,7 @@ class StorageView {
   std::vector<std::string> partition_names_;
   std::uint8_t open_shelf_ = ro::ui::kNoShelfOpen;
   bool partition_shelves_ = false;
+  bool partition_column_ = false;
   std::vector<ro::ui::StoragePartitionRow> bench_rows_;
   // La pastille : le nombre de piles favorites à l'image d'avant, et si le coffre
   // était ouvert. ⚠ UNE OUVERTURE NE L'ALLUME PAS, seul un ajout le fait.

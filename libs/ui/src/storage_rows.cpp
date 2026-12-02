@@ -286,6 +286,18 @@ void DrawStorageRow(const InventoryCellView& cell, StorageWindowState& state,
       ImGui::TextDisabled("%s", kUnknownValue);
     }
   }
+  if (ImGui::TableSetColumnIndex(StorageColumnRank(StorageColumn::kPartition))) {
+    CellText(std::string(StoragePartitionLabel(view, cell.partition)));
+  }
+}
+
+std::string_view StoragePartitionLabel(const StorageWindowView& view, std::uint8_t partition) {
+  for (const StorageShelfView& shelf : view.shelves) {
+    if (shelf.id == partition) {
+      return shelf.own_name.empty() ? shelf.name : shelf.own_name;
+    }
+  }
+  return {};
 }
 
 }  // namespace ro::ui

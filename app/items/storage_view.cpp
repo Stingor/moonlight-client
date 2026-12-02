@@ -102,6 +102,7 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
   // `ShownStoragePartition`.
   const int shown_partition = ShownStoragePartition(partition_shelves_, tab, filter_kept_, filter,
                                                     world.storage().active_partition());
+  partition_column_ = partition_shelves_ && shown_partition == kEveryPartition;
   // ⚠ TOUT CE QUI ENTRE DANS UNE CASE est nommé ici : la porte ne refait les
   // cases que si l'une de ces entrées a bougé.
   const StorageCellsInputs inputs{
@@ -305,6 +306,12 @@ void StorageView::ComposeCells(const ro::sim::World& world, ro::ui::ItemTab tab,
   // La place du sac et de la charrette, qui borne ce qu'on y retire.
   NoteMoveRooms(cells_, storage, world);
 
+  // LA PARTITION DE CHAQUE CASE, que la colonne écrit quand la table en montre
+  // plusieurs.
+  for (ro::ui::InventoryCellView& cell : cells_) {
+    const ro::sim::InventoryItem* const item = storage.Find(cell.client_slot);
+    cell.partition = item == nullptr ? 0 : item->partition;
+  }
   // LA PARTITION MONTRÉE : seules ses cases restent. ⚠ COMME POUR LES SOUS-TYPES,
   // LES NOMS NE BOUGENT PAS — chaque case garde sa vue sur `names_`.
   if (partition >= 0) {

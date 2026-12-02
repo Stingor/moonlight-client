@@ -106,6 +106,9 @@ void MixInto(std::uint64_t& into, std::uint64_t value) {
   if (column == StorageColumnRank(StorageColumn::kValue)) {
     return by(left.value, right.value);
   }
+  if (column == StorageColumnRank(StorageColumn::kPartition)) {
+    return by(left.partition, right.partition);
+  }
   // Par défaut, le NOM. ⚠ Comparé tel quel, donc dans l'ordre des octets : un
   // tri qui suivrait la langue demanderait une collation, et le client
   // d'origine n'en a pas non plus.
@@ -144,15 +147,18 @@ void SortRows(StorageWindowState& state, std::span<const InventoryCellView> cell
 
 // Les colonnes, TOUTES déclarées, dans l'ordre figé de `StorageColumn`.
 //
-// 🔴 TROIS SE MONTRENT DEPUIS LE PANNEAU, et de là SEULEMENT. Le menu d'en-tête
+// 🔴 QUATRE SE MONTRENT DEPUIS LE PANNEAU, et de là SEULEMENT. Le menu d'en-tête
 // d'ImGui retient son choix dans `imgui.ini` : le laisser faire donnerait deux
 // réglages pour la même colonne, dans deux fichiers, et celui qu'on vient de
 // poser disparaîtrait au démarrage suivant. `Disabled` les retire de la table
 // ET de son menu — il n'y a qu'un endroit où les demander.
 //
+// ⚠ CELLE DE LA PARTITION, ELLE, SUIT LA VUE : voir
+// `StorageWindowView::partition_column`.
+//
 // ⚠ L'ORDRE DES COLONNES, LUI, RESTE AU JOUEUR : les en-têtes se glissent, et
 // `Reorderable` ne se dispute avec rien.
-void SetupColumns(const StorageWindowState& state) {
+void SetupColumns(const StorageWindowState& state, const StorageWindowView& view) {
   const auto fixed = ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_PreferSortDescending;
   const auto off = ImGuiTableColumnFlags_Disabled;
   ImGui::TableSetupScrollFreeze(0, 1);
@@ -175,6 +181,14 @@ void SetupColumns(const StorageWindowState& state) {
                           fixed | (state.value_column ? 0 : off),
                           std::max(SortedHeaderWidth(StorageColumnLabel(StorageColumn::kValue)),
                                    WidestText({kWidestStackValue})));
+  // Large du plus long nom d'onglet, pour qu'aucun ne se coupe à l'ouverture.
+  float partition_width = SortedHeaderWidth(StorageColumnLabel(StorageColumn::kPartition));
+  for (const StorageShelfView& shelf : view.shelves) {
+    partition_width =
+        std::max(partition_width, WidestText({StoragePartitionLabel(view, shelf.id)}));
+  }
+  ImGui::TableSetupColumn(StorageColumnLabel(StorageColumn::kPartition),
+                          fixed | (view.partition_column ? 0 : off), partition_width);
   ImGui::TableHeadersRow();
 }
 
@@ -350,6 +364,8 @@ const char* StorageColumnLabel(StorageColumn column) {
       // RAPPORTE si on la vend, pas ce qu'elle a coûté — un objet se rachète au
       // tiers. C'est le mot du client.
       return core::Tr("Prix revente");
+    case StorageColumn::kPartition:
+      return core::Tr("Partition");
   }
   return "";
 }
@@ -364,6 +380,9 @@ std::uint64_t StorageRowsFingerprint(std::span<const InventoryCellView> cells) {
     // ⚠ LA QUANTITÉ EN FAIT PARTIE : un retrait partiel la change sans retirer
     // la ligne, et un tri par quantité resterait sinon celui d'avant.
     MixInto(mixed, static_cast<std::uint64_t>(cell.amount));
+    // ⚠ LA PARTITION AUSSI : ranger une pile ailleurs la change sans retirer la
+    // ligne d'une vue qui les montre toutes.
+    MixInto(mixed, cell.partition);
   }
   return mixed;
 }
@@ -627,7 +646,7 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
       ImGui::TableResetSettings(ImGui::GetCurrentTable());
       state.reset_columns = false;
     }
-    SetupColumns(state);
+    SetupColumns(state, view);
     SortRows(state, cells);
     DrawVisibleRows(cells, state, view, action);
     PaintWindowScrollbar(art);
