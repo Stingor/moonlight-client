@@ -45,6 +45,23 @@ struct StorageGlance {
   return !before.open || before.shelf != now.shelf;
 }
 
+// LE COFFRE DE L'IMAGE PRÉCÉDENTE, que chaque image compare au sien.
+//
+// 🔴 LE NUMÉRO DU COFFRE, JAMAIS L'ONGLET MONTRÉ. Quand les onglets sont les
+// partitions, la fenêtre montre la partition active alors que le serveur
+// annonce toujours le même coffre : comparer l'une à l'autre verrait un autre
+// coffre s'ouvrir à chaque image, et viderait le filtre sous les doigts du
+// joueur. Changer de partition ne change pas de coffre.
+struct StorageFilterWatch {
+  StorageGlance seen;
+
+  [[nodiscard]] constexpr bool Resets(bool kept, StorageGlance now) noexcept {
+    const bool resets = StorageFilterResets(kept, seen, now);
+    seen = now;
+    return resets;
+  }
+};
+
 // LE COFFRE, VU DE LA PARTIE.
 //
 // ⚠ IL CROISE LES MÊMES QUATRE SOURCES QUE SES DEUX SŒURS, et de la même façon :
@@ -81,6 +98,12 @@ class StorageView {
   // LES OBJETS IDENTIQUES SE FONDENT-ILS en une ligne ? Réglage du joueur, lu
   // avant chaque `Refresh`. Voir `StorageAlikeGroups`.
   void GroupAlike(bool on) noexcept { group_alike_ = on; }
+
+  // LE FILTRE SE VIDE-T-IL À CETTE IMAGE ? Voir `StorageFilterWatch`. Appelé
+  // une fois par image, AVANT `Refresh`.
+  [[nodiscard]] bool FilterResets(bool kept, StorageGlance now) noexcept {
+    return filter_watch_.Resets(kept, now);
+  }
 
   // LES CASES DU SERVEUR QUE LA LIGNE `shown_slot` REGROUPE, la plus petite
   // d'abord ; vide quand elle n'en regroupe pas.
@@ -191,6 +214,7 @@ class StorageView {
   // sinon des millisecondes par image. `cells_cache_` en tient la porte.
   StorageCellsCache cells_cache_;
   bool group_alike_ = false;
+  StorageFilterWatch filter_watch_;
   StorageAlikeGroups alike_;
   // Les forgerons que la dernière composition n'a pas su nommer : leur demande
   // se répète à chaque image, comme quand tout se recomposait.

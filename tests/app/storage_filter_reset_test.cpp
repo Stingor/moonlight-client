@@ -41,3 +41,26 @@ TEST_CASE("Filtre du coffre : pas gardé, il survit tant que le même coffre res
   CHECK_FALSE(StorageFilterResets(false, kOnFirst, kClosed));
   CHECK_FALSE(StorageFilterResets(false, kClosed, kClosed));
 }
+
+// Les partitions sont des onglets d'UN coffre : le serveur annonce le même
+// numéro quelle que soit la partition montrée. Comparer la partition au numéro
+// verrait un autre coffre à chaque image, et le filtre se viderait sous les
+// doigts.
+TEST_CASE("Filtre du coffre : le guet ne voit que le numéro du coffre, image après image",
+          "[app][coffre]") {
+  moonclient::StorageFilterWatch watch;
+  CHECK(watch.Resets(false, kOnFirst));
+  CHECK_FALSE(watch.Resets(false, kOnFirst));
+  CHECK_FALSE(watch.Resets(false, kOnFirst));
+  CHECK(watch.Resets(false, kOnSecond));
+  CHECK_FALSE(watch.Resets(false, kClosed));
+  CHECK(watch.Resets(false, kOnSecond));
+}
+
+TEST_CASE("Filtre du coffre : gardé, le guet ne le vide pas mais suit le coffre", "[app][coffre]") {
+  moonclient::StorageFilterWatch watch;
+  CHECK_FALSE(watch.Resets(true, kOnFirst));
+  CHECK_FALSE(watch.Resets(true, kOnSecond));
+  // Le réglage décoché en cours de route : le coffre vu reste le second.
+  CHECK_FALSE(watch.Resets(false, kOnSecond));
+}
