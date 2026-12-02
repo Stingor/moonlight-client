@@ -1636,8 +1636,8 @@ tr: %s damage
 fr: %s dégâts subis
 tr: %s damage taken
 
-fr: %s est dans les favoris, que l'échange ne prend pas.
-tr: %s is in your favorites, which the exchange does not take.
+fr: %s est un équipement favori, que l'échange ne prend pas.
+tr: %s is a favorite piece of equipment, which the exchange does not take.
 
 fr: %s est hors de vue : suivi arrêté.
 tr: %s is out of sight: no longer following.
@@ -3726,8 +3726,8 @@ tr: Compare###equipement_vu_comparer
 fr: Compteur de dégâts
 tr: Damage meter
 
-fr: Compté sans les items portés ni les favoris, que l'échange ne prend pas.
-tr: Counted without equipped items or favorites, which the exchange does not take.
+fr: Compté sans les items portés ni l'équipement favori, que l'échange ne prend pas.
+tr: Counted without equipped items or favorite equipment, which the exchange does not take.
 
 fr: Condition
 tr: Requirement

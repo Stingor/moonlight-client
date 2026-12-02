@@ -275,8 +275,8 @@ enum class BarterCartRefusal : std::uint8_t {
   kOverWeight,
   // La devise manque, mais le joueur la PORTE : il suffit de l'ôter.
   kCurrencyWorn,
-  // La devise manque, mais le joueur l'a rangée dans ses FAVORIS, que le serveur
-  // écarte (`hide_fav_sell`).
+  // La devise manque, mais le joueur a rangé cet ÉQUIPEMENT dans ses favoris, que
+  // le serveur écarte (`hide_fav_sell`). Une pile favorite, elle, paie.
   kCurrencyFavorite,
   kNotEnoughCurrency,
   // Étendu : le zeny du panier dépasse celui du personnage.
@@ -331,14 +331,12 @@ using BarterUnitWeight = std::function<std::optional<std::uint32_t>(std::uint32_
 // que le serveur n'a pas encore dite ne refuse rien.
 //
 // ⚠ LES DEVISES SE COMPTENT COMME LE SERVEUR LES CHERCHE, besoins de toutes les
-// lignes cumulés, sans les objets portés, les favoris ni le non-identifié : une
-// devise qui
-// s'empile se prend dans la PREMIÈRE pile qui convient, et seulement là ; une
-// devise qui ne s'empile pas se prend exemplaire par exemplaire, au raffinement
-// exigé OU PLUS HAUT. Le compte est nécessaire, pas suffisant : le serveur sert
-// les lignes dans l'ordre et peut prendre, pour une devise « quelconque », un
-// exemplaire raffiné qu'une ligne suivante exigeait. Il le dit alors par son
-// code.
+// lignes cumulés, sans les objets portés, l'équipement favori ni le
+// non-identifié : une devise qui s'empile se prend dans la PREMIÈRE pile qui convient, et seulement
+// là ; une devise qui ne s'empile pas se prend exemplaire par exemplaire, au raffinement exigé OU
+// PLUS HAUT. Le compte est nécessaire, pas suffisant : le serveur sert les lignes dans l'ordre et
+// peut prendre, pour une devise « quelconque », un exemplaire raffiné qu'une ligne suivante
+// exigeait. Il le dit alors par son code.
 [[nodiscard]] BarterCartCheck CheckBarterCart(const Barter& barter, const Inventory& inventory,
                                               const PlayerStatus& status,
                                               const BarterUnitWeight& unit_weight = {});
@@ -353,8 +351,8 @@ using BarterUnitWeight = std::function<std::optional<std::uint32_t>(std::uint32_
 // ── CE QUE LE JOUEUR TIENT D'UNE DEVISE ─────────────────────────────────────
 //
 // Ce qu'une fenêtre montre à côté du prix : le compte de `CheckBarterCart`, pour
-// UN besoin de cette devise à ce raffinement — sans les objets portés ni les
-// favoris, la première pile qui convient pour ce qui s'empile, les exemplaires
+// UN besoin de cette devise à ce raffinement — sans les objets portés ni
+// l'équipement favori, la première pile qui convient pour ce qui s'empile, les exemplaires
 // au raffinement exigé ou plus haut pour ce qui ne s'empile pas.
 struct BarterCurrencyHolding {
   std::uint64_t usable = 0;

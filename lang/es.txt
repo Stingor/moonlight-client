@@ -1636,8 +1636,8 @@ tr: %s de daño
 fr: %s dégâts subis
 tr: %s de daño recibido
 
-fr: %s est dans les favoris, que l'échange ne prend pas.
-tr: %s está en favoritos, que el intercambio no toma.
+fr: %s est un équipement favori, que l'échange ne prend pas.
+tr: %s es un equipo favorito, que el intercambio no toma.
 
 fr: %s est hors de vue : suivi arrêté.
 tr: %s está fuera de vista: seguimiento detenido.
@@ -3726,8 +3726,8 @@ tr: Comparar###equipement_vu_comparer
 fr: Compteur de dégâts
 tr: Medidor de daño
 
-fr: Compté sans les items portés ni les favoris, que l'échange ne prend pas.
-tr: Contado sin los items equipados ni los favoritos, que el intercambio no toma.
+fr: Compté sans les items portés ni l'équipement favori, que l'échange ne prend pas.
+tr: Contado sin los items equipados ni el equipo favorito, que el intercambio no toma.
 
 fr: Condition
 tr: Condición

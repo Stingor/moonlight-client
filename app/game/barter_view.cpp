@@ -128,7 +128,7 @@ std::string BarterRefusalText(BarterCartRefusal refusal, std::string_view item_n
       return GameOr(words, TradeWord::kBarterEquipped,
                     Printed(ro::core::Tr("%s est porté : ôtez-le d'abord."), name.c_str()));
     case BarterCartRefusal::kCurrencyFavorite:
-      return Printed(ro::core::Tr("%s est dans les favoris, que l'échange ne prend pas."),
+      return Printed(ro::core::Tr("%s est un équipement favori, que l'échange ne prend pas."),
                      name.c_str());
     case BarterCartRefusal::kNotEnoughCurrency:
       return Printed(ro::core::Tr("Pas assez de %s."), name.c_str());

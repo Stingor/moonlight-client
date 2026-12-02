@@ -98,8 +98,8 @@ void DrawPrice(const BarterPriceView& price, std::int64_t needed, ItemLinkMenu& 
                      HeldText(price.held).c_str());
   if (ImGui::IsItemHovered()) {
     SkinTooltip(
-        core::Tr("Compté sans les items portés ni les favoris, que l'échange ne prend "
-                 "pas."));
+        core::Tr("Compté sans les items portés ni l'équipement favori, que l'échange ne "
+                 "prend pas."));
   }
   if (price.may_take_higher_refine) {
     ImGui::SameLine();

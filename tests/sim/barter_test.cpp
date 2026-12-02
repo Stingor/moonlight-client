@@ -7,7 +7,7 @@
 //     le revendique ;
 //   · un changement de carte n'a RIEN à dire au serveur ;
 //   · les devises se comptent cumulées sur tout le panier, sans ce que le joueur
-//     porte ni ses favoris, à la première pile pour ce qui s'empile, au
+//     porte ni son équipement favori, à la première pile pour ce qui s'empile, au
 //     raffinement exigé ou plus haut pour ce qui ne s'empile pas.
 
 #include "ro/sim/barter.h"
@@ -509,6 +509,24 @@ TEST_CASE("Troc : une devise portée ou favorite ne compte pas, et on dit pourqu
   CHECK(CheckBarterCart(barter, favored, status).refusal == BarterCartRefusal::kCurrencyFavorite);
 }
 
+TEST_CASE("Troc : une pile favorite paie, comme une autre", "[sim][barter]") {
+  Barter barter = OpenShop();
+  REQUIRE(barter.PutInCart(kHerbIndex, 3));
+  const PlayerStatus status = Carrying(0, 10000, 5000);
+
+  // Le favori protège de la vente, pas du troc : la Poussière d'Etel rangée en
+  // favori doit pouvoir payer un échange.
+  Inventory bag;
+  InventoryItem favorite = Jellopies(2, 30);
+  favorite.favorite = true;
+  bag.Put(favorite);
+  CHECK(CheckBarterCart(barter, bag, status).passed());
+  CHECK(ro::sim::HoldBarterCurrency(bag, kJellopyId, ro::sim::kBarterAnyRefine).usable == 30);
+
+  REQUIRE(barter.PutInCart(kHerbIndex, 1));
+  CHECK(CheckBarterCart(barter, bag, status).refusal == BarterCartRefusal::kNotEnoughCurrency);
+}
+
 TEST_CASE("Troc étendu : le zeny du panier se compte à part", "[sim][barter]") {
   Barter barter = OpenShop();
   Inventory bag;
@@ -528,7 +546,7 @@ TEST_CASE("Troc étendu : le zeny du panier se compte à part", "[sim][barter]")
 TEST_CASE("Troc : ce qu'on tient d'une devise se compte comme le panier la compte",
           "[sim][barter]") {
   Inventory bag;
-  // Ce qui s'empile : la PREMIÈRE pile, hors favoris.
+  // Ce qui s'empile : la PREMIÈRE pile, favorite ou non.
   InventoryItem favorite = Jellopies(2, 50);
   favorite.favorite = true;
   bag.Put(favorite);
@@ -536,7 +554,7 @@ TEST_CASE("Troc : ce qu'on tient d'une devise se compte comme le panier la compt
   bag.Put(Jellopies(4, 30));
   const ro::sim::BarterCurrencyHolding jellopies =
       ro::sim::HoldBarterCurrency(bag, kJellopyId, ro::sim::kBarterAnyRefine);
-  CHECK(jellopies.usable == 12);
+  CHECK(jellopies.usable == 50);
   CHECK_FALSE(jellopies.may_take_higher_refine);
 
   // Ce qui ne s'empile pas : au raffinement exigé ou plus haut, hors ce qu'on

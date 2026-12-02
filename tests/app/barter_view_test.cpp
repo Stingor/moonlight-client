@@ -253,7 +253,8 @@ TEST_CASE("Troc simple : chaque devise dit ce que le joueur en tient", "[app][ba
   barter.TellOpening(BarterGeneration::kSimple, SimpleShop());
   Inventory bag;
   bag.Put(Jellopies(2, 35));
-  // ⚠ LES FAVORIS NE COMPTENT PAS : l'échange ne les prend pas.
+  // ⚠ SEULE LA PREMIÈRE PILE COMPTE, favorite ou non : l'échange n'en prend pas
+  // d'autre.
   InventoryItem favorite = Jellopies(3, 50);
   favorite.favorite = true;
   bag.Put(favorite);

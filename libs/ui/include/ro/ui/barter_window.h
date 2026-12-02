@@ -50,7 +50,7 @@ struct BarterPriceView {
   // Ce qu'il faut pour UN exemplaire de l'article.
   std::int64_t amount = 0;
   // CE QUE LE JOUEUR TIENT, compté comme le serveur le cherche : sans ce qu'il
-  // porte, sans ses favoris.
+  // porte, sans son équipement favori.
   std::int64_t held = 0;
   // Un exemplaire tenu est raffiné plus haut que l'exigence : l'échange peut le
   // prendre. La confirmation le dit.

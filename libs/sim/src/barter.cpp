@@ -99,6 +99,13 @@ struct CurrencyPool {
   return !item.favorite || pool.with_favorites;
 }
 
+// UNE PILE FAVORITE PAIE : le favori protège de la vente, pas du troc, que le
+// joueur confirme en voyant ce qui part. Seul l'équipement favori reste écarté.
+[[nodiscard]] CurrencyPool StackPool(CurrencyPool pool) noexcept {
+  pool.with_favorites = true;
+  return pool;
+}
+
 [[nodiscard]] bool RefineFits(std::uint16_t required, std::uint8_t held) noexcept {
   return required == kBarterAnyRefine || held == required;
 }
@@ -111,7 +118,8 @@ struct CurrencyPool {
   std::vector<std::uint64_t> taken(held.size(), 0);
   for (const CurrencyNeed& need : needs) {
     const auto stack = std::ranges::find_if(held, [&](const InventoryItem& item) {
-      return Counts(item, need.item_id, pool) && RefineFits(need.refine_level, item.refine_level);
+      return Counts(item, need.item_id, StackPool(pool)) &&
+             RefineFits(need.refine_level, item.refine_level);
     });
     if (stack == held.end()) {
       return false;
@@ -565,7 +573,8 @@ BarterCurrencyHolding HoldBarterCurrency(const Inventory& inventory, std::uint32
   }
   if (TypeStacks(any_copy->type)) {
     const auto stack = std::ranges::find_if(held, [&](const InventoryItem& item) {
-      return Counts(item, item_id, CurrencyPool{}) && RefineFits(refine_level, item.refine_level);
+      return Counts(item, item_id, StackPool(CurrencyPool{})) &&
+             RefineFits(refine_level, item.refine_level);
     });
     if (stack != held.end()) {
       holding.usable = static_cast<std::uint64_t>(stack->amount);
