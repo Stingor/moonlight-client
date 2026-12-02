@@ -351,3 +351,5 @@ maps:
   - verus01  # Laboratory-OPTATIO
   - xmas_dun01  # Toy Factory Warehouse
   - xmas_dun02  # Toy Monitoring Room
+  - 1@f_lake  # Lake of fire
+  - t_garden
