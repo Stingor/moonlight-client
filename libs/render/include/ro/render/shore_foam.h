@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "ro/formats/gnd.h"
+#include "ro/render/water_depth_map.h"
 #include "ro/render/water_plane.h"
 
 namespace ro::render {
@@ -32,7 +33,7 @@ namespace ro::render {
 
 // Les sous-carreaux par côté d'un cube de bord. Ceux du sol arrondi : la
 // profondeur échantillonnée y tombe alors sur les sommets mêmes du terrain.
-inline constexpr std::int32_t kShoreFoamSubdivisions = 4;
+inline constexpr std::int32_t kShoreFoamSubdivisions = kWaterDepthSubdivisions;
 
 // JUSQU'OÙ L'ÉCUME S'AVANCE SUR L'EAU, en unités du monde depuis le rivage —
 // un cube en compte dix. Au-delà, les rouleaux se sont éteints.
@@ -82,6 +83,9 @@ struct ShoreFoamZone {
 struct ShoreFoam {
   std::vector<ShoreFoamVertex> vertices;
   std::vector<ShoreFoamZone> zones;
+  // LA GRILLE DES PROFONDEURS sur laquelle la rive s'est mesurée. La nappe y
+  // prend sa teinte : elle se rebâtit avec le sol, comme l'écume.
+  WaterDepthMap depth_map;
 
   [[nodiscard]] bool empty() const noexcept { return vertices.empty(); }
 };

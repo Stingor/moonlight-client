@@ -36,6 +36,7 @@ enum class GraphicsRow : int {
   kMapEffectsUnbounded,
   kRoundedGround,
   kShoreFoam,
+  kWaterDepth,
   kDayNightCycle,
   kFixedSky,
   kFixedSkyHour,
@@ -126,6 +127,10 @@ class GraphicsOptions {
   // le sol. Allumée par défaut ; le client d'origine n'en a pas. Voir
   // `ro/render/shore_foam.h`.
   [[nodiscard]] bool shore_foam() const noexcept { return shore_foam_; }
+  // LA PROFONDEUR DE L'EAU : claire et transparente sur un haut-fond, sombre et
+  // opaque au large, au lieu de l'opacité unique du client. Allumée par défaut.
+  // Voir `ro/render/water_depth_map.h`.
+  [[nodiscard]] bool water_depth() const noexcept { return water_depth_; }
   // LE CYCLE JOUR ET NUIT : le soleil, puis la lune, suivent l'heure qu'il fait
   // sur le serveur, en plein air. Éteint par défaut : le client d'origine garde
   // la lumière de la carte à toute heure.
@@ -211,6 +216,7 @@ class GraphicsOptions {
   bool map_effects_unbounded_ = false;
   bool rounded_ground_ = true;
   bool shore_foam_ = true;
+  bool water_depth_ = true;
   bool day_night_cycle_ = false;
   bool fixed_sky_ = false;
   float fixed_sky_hour_ = kNoonSkyHour;

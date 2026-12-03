@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string_view>
+#include <utility>
 
 #include <glad/glad.h>
 
@@ -145,6 +146,19 @@ core::Result<GlProgram> WaterRenderer::LinkShoreFoamProgram() {
 
 core::Result<void> WaterRenderer::UploadShoreFoam(const ShoreFoam& shore_foam) {
   foam_zones_ = shore_foam.zones;
+  // La grille des profondeurs d'abord, même sans rivage : une nappe sans écume
+  // a encore une profondeur. Vide, elle efface celle de la carte d'avant.
+  depth_tint_ = DepthTint{};
+  if (const WaterDepthMap& map = shore_foam.depth_map; !map.empty()) {
+    auto texture = GlTexture::Upload(WaterDepthImage(map), GlTexture::Filtering::kAtlas);
+    if (!texture) {
+      return std::unexpected(texture.error());
+    }
+    depth_tint_.texture = std::move(*texture);
+    depth_tint_.first = {static_cast<float>(map.first_column), static_cast<float>(map.first_row)};
+    depth_tint_.size = {static_cast<float>(map.columns), static_cast<float>(map.rows)};
+    depth_tint_.row_zero_z = map.row_zero_z;
+  }
   if (shore_foam.vertices.empty()) {
     return {};
   }

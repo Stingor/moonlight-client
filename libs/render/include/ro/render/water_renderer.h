@@ -58,6 +58,9 @@ class WaterRenderer {
   // L'écume du rivage se dessine-t-elle ? Oui par défaut. Le réglage du joueur
   // se pose à chaque image, avant `Draw`.
   void set_shore_foam_shown(bool shown) noexcept { shore_foam_shown_ = shown; }
+  // La nappe prend-elle sa teinte et sa transparence de la profondeur ? Oui
+  // par défaut ; sinon l'opacité unique du client. Se pose comme l'écume.
+  void set_depth_tint_shown(bool shown) noexcept { depth_tint_shown_ = shown; }
 
   // `elapsed_ms` est l'âge de la scène : il décide de l'image montrée et de la
   // phase de la houle. `sky_light` : ce que l'heure et la nuit de la carte
@@ -96,6 +99,17 @@ class WaterRenderer {
   unsigned int foam_vertex_array_ = 0;
   unsigned int foam_vertex_buffer_ = 0;
   bool shore_foam_shown_ = true;
+
+  // LA GRILLE DES PROFONDEURS sur la carte graphique, et son emprise en points.
+  // Elle vient avec l'écume : voir `ShoreFoam::depth_map`.
+  struct DepthTint {
+    GlTexture texture;
+    glm::vec2 first{0.0F};
+    glm::vec2 size{0.0F};
+    float row_zero_z = 0.0F;
+  };
+  DepthTint depth_tint_;
+  bool depth_tint_shown_ = true;
 };
 
 }  // namespace ro::render

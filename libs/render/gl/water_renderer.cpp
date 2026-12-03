@@ -31,14 +31,18 @@ uniform float u_wave_pitch;
 uniform float u_phase_degrees;
 
 out vec2 v_texture_uv;
+out vec2 v_world_xz;
+out float v_wave;
 out float v_fog_kept;
 
 void main() {
     v_texture_uv = a_texture_uv;
+    v_world_xz = a_position.xz;
     // RETRANCHÉE, ET NON AJOUTÉE : l'axe vertical du fichier descend, celui de
     // la scène monte. Le signe ne se voit pas à l'œil — il vaut une demi-période
     // de phase — mais l'inverser rendrait fausse la comparaison avec le client.
     float wave = u_wave_height * cos(radians(a_wave_step * u_wave_pitch + u_phase_degrees));
+    v_wave = wave;
     gl_Position = u_view_projection * vec4(a_position.x, a_position.y - wave, a_position.z, 1.0);
     v_fog_kept = FogKeptPart(gl_Position.w);
 }
@@ -50,9 +54,18 @@ void main() {
 //
 // LA NUIT, ELLE, LA TOUCHE : l'heure et la nuit de la carte l'assombrissent du
 // même facteur que la couleur du sol, un en plein jour.
+//
+// LA PROFONDEUR, quand le joueur la demande, remplace l'opacité unique du
+// client : l'eau est claire et presque transparente sur un haut-fond, sombre et
+// opaque au large. La part d'eau profonde suit la loi de Beer-Lambert, `1 −
+// e^(−d / kDepthFalloff)`. La profondeur se lit dans la grille de
+// `WaterDepthMap`, moins la vague de l'instant. Là où la grille ne mesure rien
+// — un trou, ou hors de son emprise —, l'eau garde l'opacité du client.
 constexpr std::string_view kFragmentShader = R"GLSL(
 #version 330 core
 in vec2 v_texture_uv;
+in vec2 v_world_xz;
+in float v_wave;
 in float v_fog_kept;
 
 uniform sampler2D u_texture;
@@ -60,14 +73,51 @@ uniform float u_opacity;
 // Ce que l'heure et la nuit laissent de la lumière : voir `WaterRenderer::Draw`.
 uniform vec3 u_sky_light;
 
+uniform bool u_depth_tint;
+uniform sampler2D u_depth_map;
+// L'emprise de la grille, en points : son premier point et son nombre.
+uniform vec2 u_depth_first;
+uniform vec2 u_depth_size;
+uniform float u_depth_row_zero_z;
+uniform float u_depth_spacing;
+uniform float u_depth_range;
+
 out vec4 frag_color;
+
+// En unités du fichier : la profondeur où l'eau a pris 63 % de sa teinte de
+// large.
+const float kDepthFalloff = 8.0;
+const float kShallowOpacity = 0.25;
+const float kDeepOpacity = 0.9;
+// Ce que la profondeur fait de la couleur de la texture : éclaircie et verdie
+// sur le sable, assombrie et bleuie au large.
+const vec3 kShallowTint = vec3(1.08, 1.16, 1.1);
+const vec3 kDeepTint = vec3(0.5, 0.64, 0.82);
+// Sous ce poids, le texel ne mesure rien qui vaille.
+const float kMeasuredFloor = 0.01;
 
 void main() {
     // L'alpha vient du réglage, pas de la texture : les images d'eau sont des
     // JPEG, donc opaques. Sans lui, la nappe cacherait le fond au lieu de le
     // voiler.
     vec3 color = texture(u_texture, v_texture_uv).rgb * u_sky_light;
-    frag_color = vec4(Fogged(color, v_fog_kept), u_opacity);
+    float opacity = u_opacity;
+    if (u_depth_tint) {
+        // Le point de grille sous le fragment, puis le centre de son texel.
+        vec2 point = vec2(v_world_xz.x, u_depth_row_zero_z - v_world_xz.y) / u_depth_spacing;
+        vec2 uv = (point - u_depth_first + 0.5) / u_depth_size;
+        vec2 texel = texture(u_depth_map, uv).rg;
+        bool inside = all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)));
+        float measured = inside ? texel.g : 0.0;
+        if (measured > kMeasuredFloor) {
+            // La grille est prémultipliée : voir `WaterDepthImage`.
+            float depth = max(texel.r / texel.g * u_depth_range - v_wave, 0.0);
+            float deep = 1.0 - exp(-depth / kDepthFalloff);
+            color = mix(color, color * mix(kShallowTint, kDeepTint, deep), measured);
+            opacity = mix(opacity, mix(kShallowOpacity, kDeepOpacity, deep), measured);
+        }
+    }
+    frag_color = vec4(Fogged(color, v_fog_kept), opacity);
 }
 )GLSL";
 
@@ -83,7 +133,9 @@ WaterRenderer::WaterRenderer(WaterRenderer&& other) noexcept
       foam_zones_(std::move(other.foam_zones_)),
       foam_vertex_array_(other.foam_vertex_array_),
       foam_vertex_buffer_(other.foam_vertex_buffer_),
-      shore_foam_shown_(other.shore_foam_shown_) {
+      shore_foam_shown_(other.shore_foam_shown_),
+      depth_tint_(std::move(other.depth_tint_)),
+      depth_tint_shown_(other.depth_tint_shown_) {
   other.vertex_array_ = 0;
   other.vertex_buffer_ = 0;
   other.foam_vertex_array_ = 0;
@@ -102,6 +154,8 @@ WaterRenderer& WaterRenderer::operator=(WaterRenderer&& other) noexcept {
     std::swap(foam_vertex_array_, other.foam_vertex_array_);
     std::swap(foam_vertex_buffer_, other.foam_vertex_buffer_);
     shore_foam_shown_ = other.shore_foam_shown_;
+    depth_tint_ = std::move(other.depth_tint_);
+    depth_tint_shown_ = other.depth_tint_shown_;
   }
   return *this;
 }
@@ -228,6 +282,17 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
   program_.SetFloat("u_opacity", kWaterOpacity);
   program_.SetVector3("u_sky_light", sky_light);
   SetFogUniforms(program_, fog);
+  const bool depth_tinted = depth_tint_shown_ && depth_tint_.texture.valid();
+  program_.SetInt("u_depth_tint", depth_tinted ? 1 : 0);
+  if (depth_tinted) {
+    depth_tint_.texture.Bind(1);
+    program_.SetInt("u_depth_map", 1);
+    program_.SetVector2("u_depth_first", depth_tint_.first);
+    program_.SetVector2("u_depth_size", depth_tint_.size);
+    program_.SetFloat("u_depth_row_zero_z", depth_tint_.row_zero_z);
+    program_.SetFloat("u_depth_spacing", kWaterDepthSpacing);
+    program_.SetFloat("u_depth_range", kWaterDepthRange);
+  }
 
   glBindVertexArray(vertex_array_);
   for (const WaterZoneMesh& zone : zones_) {

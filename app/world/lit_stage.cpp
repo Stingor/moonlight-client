@@ -174,6 +174,7 @@ LitFrame LitStage::Begin(const GraphicsOptions& graphics, bool fog_shown,
                          ro::core::Describe(rounded.error()));
   }
   water_.set_shore_foam_shown(graphics.shore_foam());
+  water_.set_depth_tint_shown(graphics.water_depth());
   LitFrame frame;
   frame.fog_shown = fog_shown;
   frame.fog = FogOf(*stage_, fog_shown);

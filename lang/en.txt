@@ -21121,6 +21121,12 @@ tr: Shore foam
 fr: Une frange d'écume blanche borde l'eau là où elle touche le sol, et des rouleaux viennent s'y briser. La ligne avance et recule avec la houle.\n\nLe client d'origine n'en dessine pas.
 tr: A fringe of white foam lines the water where it meets the ground, and rollers break against it. The line moves in and out with the swell.\n\nThe original client draws none.
 
+fr: Profondeur de l'eau
+tr: Water depth
+
+fr: L'eau s'éclaircit et devient presque transparente sur les haut-fonds, puis s'assombrit et se fait opaque vers le large. Le fond de sable d'une plage se devine sous la surface.\n\nLe client d'origine donne à toute son eau la même transparence.
+tr: Water brightens and turns almost transparent over shallows, then darkens and grows opaque towards the open sea. A beach's sandy bottom shows beneath the surface.\n\nThe original client gives all its water the same transparency.
+
 fr: Impossible d'utiliser un skill sous %s.
 tr: Can't use a skill under %s.
 

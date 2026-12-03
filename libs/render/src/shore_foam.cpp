@@ -15,50 +15,13 @@ namespace {
 using formats::GndMap;
 using formats::GndWaterZone;
 
-// Les coins d'un cube dans l'ordre du GND : proche-gauche, proche-droit,
-// fond-gauche, fond-droit.
-constexpr std::size_t kNearLeft = 0;
-constexpr std::size_t kNearRight = 1;
-constexpr std::size_t kBackLeft = 2;
-constexpr std::size_t kBackRight = 3;
-
-// LE SOL PLAT : les deux triangles du terrain, coupés par la diagonale qui va
-// du coin du fond à gauche au coin proche à droite — celle que pose le
-// maillage. Une interpolation bilinéaire s'en écarterait au milieu du cube.
-float FlatGroundAt(const std::array<float, 4>& h, float across, float along) {
-  if (across + along >= 1.0F) {
-    // Le triangle du fond : fond-gauche, fond-droit, proche-droit.
-    return h[kBackRight] + (across - 1.0F) * (h[kBackRight] - h[kBackLeft]) +
-           (along - 1.0F) * (h[kBackRight] - h[kNearRight]);
-  }
-  // Le triangle proche : fond-gauche, proche-droit, proche-gauche.
-  return h[kNearLeft] + across * (h[kNearRight] - h[kNearLeft]) +
-         along * (h[kBackLeft] - h[kNearLeft]);
-}
-
-float RoundedGroundAt(const CubeRelief& relief, float across, float along) {
-  return ReliefHeightIn(relief, across, along);
-}
-
-// Vrai si le cube a un dessus que le terrain dessine : ni sans carreau, ni
-// troué par une texture toute transparente.
-bool CubeHasTop(const GndMap& gnd, std::span<const std::uint8_t> invisible_tiles,
-                std::int32_t cube_x, std::int32_t cube_y) {
-  const std::int32_t tile = gnd.at(cube_x, cube_y).tile_up;
-  const auto rank = static_cast<std::size_t>(tile);
-  return tile >= 0 && !(rank < invisible_tiles.size() && invisible_tiles[rank] != 0);
-}
-
-// LA RIVE MESURÉE : la grille commune des profondeurs, de quatre points par côté
-// de cube, et pour chaque point le point du rivage le plus proche.
-//
-// Les indices de point sont GLOBAUX : le point (i, j) tombe dans le cube
-// (i / N, j / N), et la dernière colonne d'un cube est la première du suivant.
-// C'est ce partage qui rend la distance continue d'un cube à l'autre.
+// LA RIVE MESURÉE : pour chaque point de la grille des profondeurs, le point
+// du rivage le plus proche. La grille est commune à toute la carte, et c'est ce
+// partage qui rend la distance continue d'un cube à l'autre.
 class ShoreField {
  public:
-  ShoreField(const GndMap& gnd, const WaterCover& cover,
-             std::span<const std::uint8_t> invisible_tiles, std::int32_t ground_subdivisions);
+  // ⚠ `map` doit survivre au champ, qui la lit sans la copier.
+  explicit ShoreField(const WaterDepthMap& map);
 
   // La distance signée au rivage du point (i, j), en unités du monde, et la
   // pente moyenne du fond qui y mène.
@@ -75,23 +38,18 @@ class ShoreField {
   };
 
   [[nodiscard]] std::size_t IndexOf(std::int32_t i, std::int32_t j) const {
-    return static_cast<std::size_t>(j - first_j_) * static_cast<std::size_t>(columns_) +
-           static_cast<std::size_t>(i - first_i_);
+    return map_.IndexOf(i, j);
   }
-  void FillDepths(const GndMap& gnd, const WaterCover& cover,
-                  std::span<const std::uint8_t> invisible_tiles, std::int32_t ground_subdivisions,
-                  std::int32_t last_cube_x, std::int32_t last_cube_y);
   void SeedCrossings();
   // Propose à `target` le rivage le plus proche de `source`.
   void Offer(std::size_t target, std::int32_t i, std::int32_t j, std::size_t source);
   void Propagate();
 
+  const WaterDepthMap& map_;
   std::int32_t first_i_ = 0;
   std::int32_t first_j_ = 0;
   std::int32_t columns_ = 0;
   std::int32_t rows_ = 0;
-  // Sous la nappe au repos, en unités du fichier ; NaN sur un trou de la carte.
-  std::vector<float> depth_;
   std::vector<Point> nearest_;
   std::vector<float> nearest_squared_;
 };
@@ -100,78 +58,17 @@ class ShoreField {
 // rivage d'un cube de bord soit trouvé même s'il passe dans le cube voisin.
 constexpr std::int32_t kMarginCubes = 2;
 constexpr float kNoCrossing = std::numeric_limits<float>::max();
-// Le pas de la grille, en unités du monde.
-constexpr float kSampleSpacing = kWorldUnitsPerCube / static_cast<float>(kShoreFoamSubdivisions);
 
-ShoreField::ShoreField(const GndMap& gnd, const WaterCover& cover,
-                       std::span<const std::uint8_t> invisible_tiles,
-                       std::int32_t ground_subdivisions) {
-  std::int32_t low_x = gnd.width();
-  std::int32_t low_y = gnd.height();
-  std::int32_t high_x = -1;
-  std::int32_t high_y = -1;
-  for (const WaterCube& cube : cover.cubes) {
-    low_x = std::min(low_x, cube.cube_x);
-    low_y = std::min(low_y, cube.cube_y);
-    high_x = std::max(high_x, cube.cube_x);
-    high_y = std::max(high_y, cube.cube_y);
-  }
-  low_x = std::max(0, low_x - kMarginCubes);
-  low_y = std::max(0, low_y - kMarginCubes);
-  high_x = std::min(gnd.width() - 1, high_x + kMarginCubes);
-  high_y = std::min(gnd.height() - 1, high_y + kMarginCubes);
-
-  first_i_ = low_x * kShoreFoamSubdivisions;
-  first_j_ = low_y * kShoreFoamSubdivisions;
-  columns_ = (high_x - low_x + 1) * kShoreFoamSubdivisions + 1;
-  rows_ = (high_y - low_y + 1) * kShoreFoamSubdivisions + 1;
-  const auto count = static_cast<std::size_t>(columns_) * static_cast<std::size_t>(rows_);
-  depth_.assign(count, std::numeric_limits<float>::quiet_NaN());
-  nearest_.assign(count, Point{});
-  nearest_squared_.assign(count, kNoCrossing);
-
-  FillDepths(gnd, cover, invisible_tiles, ground_subdivisions, high_x, high_y);
+ShoreField::ShoreField(const WaterDepthMap& map)
+    : map_(map),
+      first_i_(map.first_column),
+      first_j_(map.first_row),
+      columns_(map.columns),
+      rows_(map.rows) {
+  nearest_.assign(map.depth.size(), Point{});
+  nearest_squared_.assign(map.depth.size(), kNoCrossing);
   SeedCrossings();
   Propagate();
-}
-
-void ShoreField::FillDepths(const GndMap& gnd, const WaterCover& cover,
-                            std::span<const std::uint8_t> invisible_tiles,
-                            std::int32_t ground_subdivisions, std::int32_t last_cube_x,
-                            std::int32_t last_cube_y) {
-  const bool rounded = ground_subdivisions > kFlatGroundSubdivisions;
-  constexpr float kStep = 1.0F / static_cast<float>(kShoreFoamSubdivisions);
-  const std::int32_t first_cube_x = first_i_ / kShoreFoamSubdivisions;
-  const std::int32_t first_cube_y = first_j_ / kShoreFoamSubdivisions;
-  // Rangée par rangée puis colonne par colonne : le cube suivant récrit l'arête
-  // qu'il partage avec le précédent, et le point d'arête appartient ainsi au
-  // cube où il tombe par division. Un trou n'écrit rien, et laisse l'arête à
-  // son voisin.
-  for (std::int32_t y = first_cube_y; y <= last_cube_y; ++y) {
-    for (std::int32_t x = first_cube_x; x <= last_cube_x; ++x) {
-      if (!CubeHasTop(gnd, invisible_tiles, x, y)) {
-        continue;
-      }
-      const std::size_t cube_rank =
-          static_cast<std::size_t>(y) * static_cast<std::size_t>(gnd.width()) +
-          static_cast<std::size_t>(x);
-      const float level = cover.zones[cover.zone_by_cube[cube_rank]].level;
-      const std::array<float, 4>& corners = gnd.at(x, y).corner_height;
-      const std::optional<CubeRelief> relief =
-          rounded ? std::optional<CubeRelief>(CubeReliefOf(gnd, x, y, invisible_tiles))
-                  : std::nullopt;
-      for (std::int32_t row = 0; row <= kShoreFoamSubdivisions; ++row) {
-        for (std::int32_t column = 0; column <= kShoreFoamSubdivisions; ++column) {
-          const float across = static_cast<float>(column) * kStep;
-          const float along = static_cast<float>(row) * kStep;
-          const float height = relief.has_value() ? RoundedGroundAt(*relief, across, along)
-                                                  : FlatGroundAt(corners, across, along);
-          depth_[IndexOf(x * kShoreFoamSubdivisions + column, y * kShoreFoamSubdivisions + row)] =
-              height - level;
-        }
-      }
-    }
-  }
 }
 
 void ShoreField::SeedCrossings() {
@@ -181,8 +78,8 @@ void ShoreField::SeedCrossings() {
                             std::int32_t next_j) {
     const std::size_t from = IndexOf(i, j);
     const std::size_t to = IndexOf(next_i, next_j);
-    const float a = depth_[from];
-    const float b = depth_[to];
+    const float a = map_.depth[from];
+    const float b = map_.depth[to];
     if (std::isnan(a) || std::isnan(b) || (a > 0.0F) == (b > 0.0F)) {
       return;
     }
@@ -260,14 +157,14 @@ void ShoreField::Propagate() {
 
 ShoreField::Reading ShoreField::At(std::int32_t i, std::int32_t j) const {
   const std::size_t here = IndexOf(i, j);
-  const float depth = depth_[here];
+  const float depth = map_.depth[here];
   if (std::isnan(depth) || nearest_squared_[here] == kNoCrossing) {
     return {};
   }
-  const float distance = std::sqrt(nearest_squared_[here]) * kSampleSpacing;
+  const float distance = std::sqrt(nearest_squared_[here]) * kWaterDepthSpacing;
   // Au ras du rivage, la profondeur et la distance tendent ensemble vers zéro :
   // leur quotient ne se lit plus qu'à un quart de pas.
-  constexpr float kClosestRead = kSampleSpacing / 4.0F;
+  constexpr float kClosestRead = kWaterDepthSpacing / 4.0F;
   const float slope = std::abs(depth) / std::max(distance, kClosestRead);
   return {.distance = std::min(depth > 0.0F ? distance : -distance, kShoreFoamFar),
           .slope = std::clamp(slope, kShoreFoamMinSlope, kShoreFoamMaxSlope)};
@@ -289,7 +186,9 @@ ShoreFoam BuildShoreFoam(const GndMap& gnd, const WaterCover& cover,
   if (cover.cubes.empty()) {
     return foam;
   }
-  const ShoreField field(gnd, cover, invisible_tiles, ground_subdivisions);
+  WaterDepthMap depth_map =
+      BuildWaterDepthMap(gnd, cover, invisible_tiles, ground_subdivisions, kMarginCubes);
+  const ShoreField field(depth_map);
   const bool rounded = ground_subdivisions > kFlatGroundSubdivisions;
   const float depth = static_cast<float>(gnd.height()) * kWorldUnitsPerCube;
   constexpr std::int32_t kSide = kShoreFoamSubdivisions + 1;
@@ -317,8 +216,8 @@ ShoreFoam BuildShoreFoam(const GndMap& gnd, const WaterCover& cover,
       for (std::int32_t column = 0; column < kSide; ++column) {
         const float across = static_cast<float>(column) * kStep;
         const float along = static_cast<float>(row) * kStep;
-        const float ground = relief.has_value() ? RoundedGroundAt(*relief, across, along)
-                                                : FlatGroundAt(corners, across, along);
+        const float ground = relief.has_value() ? ReliefHeightIn(*relief, across, along)
+                                                : FlatGroundHeightIn(corners, across, along);
         const ShoreField::Reading shore =
             field.At(x * kShoreFoamSubdivisions + column, y * kShoreFoamSubdivisions + row);
         ShoreFoamVertex& vertex = grid[static_cast<std::size_t>(row * kSide + column)];
@@ -379,6 +278,7 @@ ShoreFoam BuildShoreFoam(const GndMap& gnd, const WaterCover& cover,
     });
     foam.vertices.insert(foam.vertices.end(), vertices.begin(), vertices.end());
   }
+  foam.depth_map = std::move(depth_map);
   return foam;
 }
 

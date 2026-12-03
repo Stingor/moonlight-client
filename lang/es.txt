@@ -21121,6 +21121,12 @@ tr: Espuma de la orilla
 fr: Une frange d'écume blanche borde l'eau là où elle touche le sol, et des rouleaux viennent s'y briser. La ligne avance et recule avec la houle.\n\nLe client d'origine n'en dessine pas.
 tr: Una franja de espuma blanca bordea el agua donde toca el suelo, y las olas rompen contra ella. La línea avanza y retrocede con el oleaje.\n\nEl cliente original no dibuja ninguna.
 
+fr: Profondeur de l'eau
+tr: Profundidad del agua
+
+fr: L'eau s'éclaircit et devient presque transparente sur les haut-fonds, puis s'assombrit et se fait opaque vers le large. Le fond de sable d'une plage se devine sous la surface.\n\nLe client d'origine donne à toute son eau la même transparence.
+tr: El agua se aclara y se vuelve casi transparente en los bajíos, y luego se oscurece y se hace opaca hacia mar adentro. El fondo de arena de una playa se adivina bajo la superficie.\n\nEl cliente original da a toda su agua la misma transparencia.
+
 fr: Impossible d'utiliser un skill sous %s.
 tr: No puedes usar un skill bajo %s.
 
