@@ -7,12 +7,16 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 namespace {
 
+using ro::render::FoliageSwayShare;
 using ro::render::FoliageWindOffset;
 using ro::render::FoliageWindSeconds;
+using ro::render::ModelHeightShare;
 using ro::render::ModelSwaysInWind;
+using ro::render::StandsUpsideDown;
 namespace foliage_wind = ro::render::foliage_wind;
 
 // Les noms du RSW, en CP949. ⚠ Un échappement hexadécimal avale tous les
@@ -112,4 +116,29 @@ TEST_CASE("Le nuanceur reçoit les constantes du témoin", "[foliage_wind]") {
   const std::string glsl = ro::render::FoliageWindGlsl();
   CHECK(glsl.find("const float kGustUnits") != std::string::npos);
   CHECK(glsl.find("vec3 FoliageWindOffset(vec3 world)") != std::string::npos);
+  CHECK(glsl.find("const float kRootedShare") != std::string::npos);
+}
+
+TEST_CASE("Le pied reste planté, la cime ondule", "[foliage_wind]") {
+  CHECK(FoliageSwayShare(0.0F) == 0.0F);
+  CHECK(FoliageSwayShare(foliage_wind::kRootedShare) == 0.0F);
+  CHECK(FoliageSwayShare(1.0F) == 1.0F);
+  constexpr float kHalfway = 0.65F;
+  CHECK(FoliageSwayShare(kHalfway) > 0.0F);
+  CHECK(FoliageSwayShare(kHalfway) < 1.0F);
+}
+
+TEST_CASE("La hauteur d'un sommet se lit dans l'emprise du maillage", "[foliage_wind]") {
+  constexpr float kLow = -4.0F;
+  constexpr float kHigh = 16.0F;
+  CHECK(ModelHeightShare(kLow, kLow, kHigh, false) == 0.0F);
+  CHECK(ModelHeightShare(kHigh, kLow, kHigh, false) == 1.0F);
+  CHECK(ModelHeightShare(kLow, kLow, kHigh, true) == 1.0F);
+  // Un maillage plat est tout entier pied.
+  CHECK(ModelHeightShare(kLow, kLow, kLow, false) == 0.0F);
+}
+
+TEST_CASE("Une pose retournée se reconnaît", "[foliage_wind]") {
+  CHECK_FALSE(StandsUpsideDown(glm::mat4(1.0F)));
+  CHECK(StandsUpsideDown(glm::scale(glm::mat4(1.0F), glm::vec3(1.0F, -1.0F, 1.0F))));
 }

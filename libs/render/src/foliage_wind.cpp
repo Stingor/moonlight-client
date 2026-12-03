@@ -1,5 +1,6 @@
 #include "ro/render/foliage_wind.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -106,6 +107,10 @@ vec3 FoliageWindOffset(vec3 world) {
     vec2 sway = direction * (kGustUnits * gust + kFlutterUnits * flutter) * u_wind;
     return vec3(sway.x, 0.0, sway.y);
 }
+
+float FoliageSwayShare(float height_share) {
+    return smoothstep(kRootedShare, 1.0, height_share);
+}
 )GLSL";
 
 }  // namespace
@@ -147,6 +152,7 @@ std::string FoliageWindGlsl() {
   text += std::format("const float kFlutterPeriodSeconds = {};\n", Glsl(kFlutterPeriodSeconds));
   text += std::format("const float kFlutterRadiansPerUnitX = {};\n", Glsl(kFlutterRadiansPerUnitX));
   text += std::format("const float kFlutterRadiansPerUnitZ = {};\n", Glsl(kFlutterRadiansPerUnitZ));
+  text += std::format("const float kRootedShare = {};\n", Glsl(kRootedShare));
   text += kWindBody;
   return text;
 }
@@ -161,6 +167,23 @@ glm::vec3 FoliageWindOffset(const glm::vec3& world, float wind_seconds, float st
                world.z * kFlutterRadiansPerUnitZ);
   const glm::vec2 sway = direction * (kGustUnits * gust + kFlutterUnits * flutter) * strength;
   return {sway.x, 0.0F, sway.y};
+}
+
+float FoliageSwayShare(float height_share) {
+  const float share = std::clamp((height_share - kRootedShare) / (1.0F - kRootedShare), 0.0F, 1.0F);
+  return share * share * (3.0F - 2.0F * share);
+}
+
+bool StandsUpsideDown(const glm::mat4& instance) {
+  return (instance * glm::vec4(0.0F, 1.0F, 0.0F, 0.0F)).y < 0.0F;
+}
+
+float ModelHeightShare(float model_y, float low_y, float high_y, bool upside_down) {
+  if (!(high_y > low_y)) {
+    return 0.0F;
+  }
+  const float share = std::clamp((model_y - low_y) / (high_y - low_y), 0.0F, 1.0F);
+  return upside_down ? 1.0F - share : share;
 }
 
 }  // namespace ro::render

@@ -31,6 +31,10 @@ struct ModelVertex {
   std::array<float, 3> position{};
   std::array<float, 2> texture_uv{};
   std::array<float, 3> normal{};
+  // La hauteur du sommet dans son modèle posé, de zéro au pied à un à la cime :
+  // ce que le vent en balance, voir `foliage_wind.h`. La cuisson la pose ; un
+  // sommet de gréement, qui ne connaît que son nœud, garde la cime.
+  float height_share = 1.0F;
 };
 
 // Un lot de dessin : les sommets partageant une texture sont contigus.

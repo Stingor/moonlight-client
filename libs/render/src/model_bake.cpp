@@ -3,17 +3,21 @@
 #include <algorithm>
 #include <cstddef>
 
+#include "ro/render/foliage_wind.h"
+
 namespace ro::render {
 namespace {
 
 [[nodiscard]] ModelVertex Placed(const ModelVertex& vertex, const glm::mat4& transform,
-                                 const glm::mat3& linear) {
+                                 const glm::mat3& linear, const ModelMesh& mesh, bool upside_down) {
   const glm::vec4 world =
       transform * glm::vec4(vertex.position[0], vertex.position[1], vertex.position[2], 1.0F);
   const glm::vec3 normal = linear * glm::vec3(vertex.normal[0], vertex.normal[1], vertex.normal[2]);
   return ModelVertex{.position = {world.x, world.y, world.z},
                      .texture_uv = vertex.texture_uv,
-                     .normal = {normal.x, normal.y, normal.z}};
+                     .normal = {normal.x, normal.y, normal.z},
+                     .height_share = ModelHeightShare(vertex.position[1], mesh.bounds_min[1],
+                                                      mesh.bounds_max[1], upside_down)};
 }
 
 }  // namespace
@@ -49,9 +53,11 @@ BakedModel BakeInstances(const ModelMesh& mesh, std::span<const glm::mat4> trans
     for (std::size_t pose = 0; pose < transforms.size(); ++pose) {
       const glm::mat4& transform = transforms[pose];
       const glm::mat3 linear(transform);
+      const bool upside_down = StandsUpsideDown(transform);
       for (std::uint32_t offset = 0; offset < surface.vertex_count; ++offset) {
         const std::uint32_t vertex = surface.first_vertex + offset;
-        baked.vertices.push_back(Placed(mesh.vertices[vertex], transform, linear));
+        baked.vertices.push_back(
+            Placed(mesh.vertices[vertex], transform, linear, mesh, upside_down));
         const std::size_t face = vertex / kVerticesPerFace;
         const bool both = face >= mesh.two_sided.size() || mesh.two_sided[face] != 0;
         baked.sides.push_back(both ? FaceSide::kBoth : single_sides[pose]);

@@ -4,6 +4,7 @@
 #include <array>
 #include <memory>
 
+#include "ro/render/foliage_wind.h"
 #include "ro/render/scene_cutout.h"
 
 namespace ro::render {
@@ -74,7 +75,19 @@ struct PrimSource {
   glm::mat4 transform{1.0F};
   // Le rang des grandeurs de texture de la part : vide pour un maillage posé.
   std::optional<std::size_t> lot_base;
+  // Le maillage posé, qui donne au vent la hauteur de chaque sommet : nul pour
+  // une part du gréement, dont les sommets gardent la leur.
+  const ModelMesh* mesh = nullptr;
+  bool upside_down = false;
 };
+
+[[nodiscard]] float HeightShareIn(const PrimSource& source, const ModelVertex& local) {
+  if (source.mesh == nullptr) {
+    return local.height_share;
+  }
+  return ModelHeightShare(local.position[1], source.mesh->bounds_min[1], source.mesh->bounds_max[1],
+                          source.upside_down);
+}
 
 // Vrai pour une suite que `only_textures` laisse passer : voir `EmitVeiledPose`.
 [[nodiscard]] bool Selected(std::span<const std::uint8_t> only_textures,
@@ -127,7 +140,8 @@ void EmitPrims(const PrimSource& source, const VeiledPose& pose, const FaceRule&
         vertices.push_back(
             ModelVertex{.position = {world[corner].x, world[corner].y, world[corner].z},
                         .texture_uv = local.texture_uv,
-                        .normal = {normal.x, normal.y, normal.z}});
+                        .normal = {normal.x, normal.y, normal.z},
+                        .height_share = HeightShareIn(source, local)});
       }
     }
     const auto count = static_cast<std::uint32_t>(vertices.size()) - first;
@@ -170,7 +184,9 @@ void EmitVeiledPose(const VeiledPose& pose, const ModelInstances& model,
     EmitPrims(PrimSource{.vertices = model.mesh.vertices,
                          .two_sided = model.mesh.two_sided,
                          .prims = model.mesh.prims,
-                         .transform = instance},
+                         .transform = instance,
+                         .mesh = &model.mesh,
+                         .upside_down = StandsUpsideDown(instance)},
               pose, rule, normal_transform, view_projection, vertices, prims, only_textures);
     return;
   }

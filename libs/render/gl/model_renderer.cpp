@@ -34,6 +34,7 @@ layout(location = 1) in vec2 a_texture_uv;
 layout(location = 2) in vec3 a_normal;
 // Le côté que la face du sommet montre : voir `FaceSide`.
 layout(location = 3) in uint a_side;
+layout(location = 4) in float a_height_share;
 
 uniform mat4 u_view_projection;
 // Un pour une pose animée en qui le côté montré s'inverse — voir
@@ -79,7 +80,7 @@ void main() {
                         sine * centered.x + cosine * centered.y) * u_texture_scale +
                    0.5 + u_texture_offset;
     vec4 world = u_model * u_node * vec4(a_position, 1.0);
-    world.xyz += FoliageWindOffset(world.xyz);
+    world.xyz += FoliageWindOffset(world.xyz) * FoliageSwayShare(a_height_share);
     v_world_position = world.xyz;
     gl_Position = u_view_projection * world;
     v_fog_kept = FogKeptPart(gl_Position.w);
@@ -163,8 +164,9 @@ void main() {
 }
 )GLSL";
 
-// L'emplacement du côté de chaque sommet, voir `a_side`.
+// L'emplacement du côté de chaque sommet, voir `a_side`, puis de sa hauteur.
 constexpr GLuint kSideAttribute = 3;
+constexpr GLuint kHeightAttribute = 4;
 
 // Les côtés d'un gréement : ceux de ses faces pour une pose qui montre le sens
 // trigonométrique ; le nuancier les retourne pour les autres.
@@ -261,6 +263,9 @@ ModelRenderer::VertexStore ModelRenderer::UploadVertices(const std::vector<Model
   glEnableVertexAttribArray(2);
   glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, stride,
                         reinterpret_cast<void*>(offsetof(ModelVertex, normal)));
+  glEnableVertexAttribArray(kHeightAttribute);
+  glVertexAttribPointer(kHeightAttribute, 1, GL_FLOAT, GL_FALSE, stride,
+                        reinterpret_cast<void*>(offsetof(ModelVertex, height_share)));
 
   // LE CÔTÉ DE CHAQUE SOMMET, dans un tampon à part : double faute d'en dire.
   glBindBuffer(GL_ARRAY_BUFFER, store.side_buffer);
@@ -570,7 +575,6 @@ void ModelRenderer::Use(const glm::mat4& view_projection, const SceneLight& ligh
   program_.SetInt("u_one_sided", stages.one_sided ? 1 : 0);
   program_.SetFloat("u_smoothing", stages.smoothed ? smoothing_ : 0.0F);
   program_.SetInt("u_flip_sides", 0);
-  program_.SetFloat("u_wind", 0.0F);
   program_.SetFloat("u_wind_seconds", wind_seconds_);
   SetFogUniforms(program_, fog);
   SetSunShadowUniforms(program_, sun);

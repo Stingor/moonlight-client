@@ -120,3 +120,27 @@ TEST_CASE("Cuisson : sans pose figée, rien à cuire", "[render][model]") {
   CHECK(baked.vertices.empty());
   CHECK(baked.runs.empty());
 }
+
+TEST_CASE("Cuisson : la hauteur va de zéro au pied à un à la cime", "[render][model]") {
+  // Un tronc : le sommet du bas au pied, celui du haut à la cime.
+  constexpr float kTopY = 20.0F;
+  ModelMesh mesh;
+  for (const float y : {0.0F, kTopY / 2.0F, kTopY}) {
+    mesh.vertices.push_back(ModelVertex{.position = {0.0F, y, 0.0F}});
+  }
+  mesh.surfaces = {
+      ModelSurface{.texture_index = 0, .first_vertex = 0, .vertex_count = kTriangleVertices}};
+  mesh.bounds_min = {0.0F, 0.0F, 0.0F};
+  mesh.bounds_max = {0.0F, kTopY, 0.0F};
+  // DEBOUT, puis RETOURNÉ : l'axe du maillage descend alors dans le monde, et
+  // son pied est en haut de son emprise.
+  const std::vector<glm::mat4> poses = {glm::mat4(1.0F),
+                                        glm::scale(glm::mat4(1.0F), glm::vec3(1, -1, 1))};
+  const BakedModel baked = BakeInstances(mesh, poses, kFirstFamily);
+  REQUIRE(baked.vertices.size() == kTriangleVertices * 2);
+  CHECK(baked.vertices[0].height_share == 0.0F);
+  CHECK(baked.vertices[1].height_share == Approx(0.5F));
+  CHECK(baked.vertices[2].height_share == 1.0F);
+  CHECK(baked.vertices[3].height_share == 1.0F);
+  CHECK(baked.vertices[5].height_share == 0.0F);
+}
