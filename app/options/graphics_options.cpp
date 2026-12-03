@@ -49,6 +49,7 @@ constexpr std::uint32_t kLongestSkillGestureFloorMs = 1000;
 constexpr const char* kMsaaKey = "render_msaa";
 constexpr const char* kRenderScaleKey = "render_scale";
 constexpr const char* kDecorFilterKey = "render_filtering_scenery";
+constexpr const char* kSpriteSmoothingKey = "render_smoothing_sprites";
 constexpr const char* kFrameInterpolationKey = "render_frame_interpolation";
 constexpr const char* kSpinBlurKey = "render_motion_blur";
 constexpr const char* kSpinBlurStrengthKey = "render_motion_blur_strength";
@@ -182,6 +183,11 @@ ro::render::ModelTextureFilter GraphicsOptions::decor_filter() const {
                                         .anisotropy = std::max(anisotropy, 1)};
 }
 
+float GraphicsOptions::sprite_smoothing() const noexcept {
+  return std::clamp(sprite_smoothing_, ro::render::kEffectRange.lowest,
+                    ro::render::kEffectRange.highest);
+}
+
 void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kLightmapsKey, &lightmaps_);
   into.Declare(kColdLightKey, &cold_light_);
@@ -212,6 +218,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
     into.Declare(kDecorFilterKey, &decor_filter_rank_);
     into.Declare(kSunShadowsKey, &sun_shadows_);
   }
+  into.Declare(kSpriteSmoothingKey, &sprite_smoothing_);
   into.Declare(kFrameInterpolationKey, &frame_interpolation_);
   into.Declare(kSpinBlurKey, &spin_blur_.enabled);
   into.Declare(kSpinBlurStrengthKey, &spin_blur_.strength);
@@ -439,6 +446,14 @@ void GraphicsOptions::Compose() {
          "jamais : ses planches de motifs en sortiraient en damier."),
       decor_names_,
       std::clamp(decor_filter_rank_, 0, static_cast<int>(kDecorAnisotropy.size()) - 1)));
+  rows_.push_back(Slider(GraphicsRow::kSpriteSmoothing, Tr("Lissage des personnages"),
+                         sprite_smoothing(), ro::render::kEffectRange));
+  rows_.back().help =
+      Tr("Personnages et monstres, quand ils sont agrandis à l'écran. À zéro, "
+         "comme le client d'origine : chaque point du dessin s'étale en un dégradé flou. Plus "
+         "haut, les aplats restent nets et les contours en escalier deviennent des diagonales "
+         "et des courbes — yeux, mèches, silhouettes. Le dessin n'y gagne aucun détail : il "
+         "est redessiné, pas inventé. Les effets de lumière ne sont jamais lissés.");
   rows_.push_back(
       Toggle(GraphicsRow::kFrameInterpolation, Tr("Interpolation d'images"),
              Tr("Le jeu avance par pas de 16 ms, soit 60 fois par seconde. Sur un écran plus "
@@ -613,6 +628,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
     case GraphicsRow::kDecorFilter:
       decor_filter_rank_ =
           std::clamp(asked.chosen, 0, static_cast<int>(kDecorAnisotropy.size()) - 1);
+      break;
+    case GraphicsRow::kSpriteSmoothing:
+      sprite_smoothing_ = asked.value;
       break;
     case GraphicsRow::kFrameInterpolation:
       frame_interpolation_ = asked.on;

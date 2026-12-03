@@ -26281,3 +26281,9 @@ tr: This is a quest item: it only leaves your inventory by serving its quest.
 
 fr: Ton compte passe outre ces interdictions.
 tr: Your account bypasses these restrictions.
+
+fr: Lissage des personnages
+tr: Character smoothing
+
+fr: Personnages et monstres, quand ils sont agrandis à l'écran. À zéro, comme le client d'origine : chaque point du dessin s'étale en un dégradé flou. Plus haut, les aplats restent nets et les contours en escalier deviennent des diagonales et des courbes — yeux, mèches, silhouettes. Le dessin n'y gagne aucun détail : il est redessiné, pas inventé. Les effets de lumière ne sont jamais lissés.
+tr: Characters and monsters, when they are magnified on screen. At zero, like the original client: each dot of the drawing spreads into a blurry gradient. Higher, flat areas stay crisp and stair-stepped outlines become diagonals and curves — eyes, locks of hair, silhouettes. The drawing gains no detail: it is redrawn, not invented. Light effects are never smoothed.

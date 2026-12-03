@@ -11,6 +11,7 @@
 #include "ro/render/dye_shader.h"
 #include "ro/render/fog_shader.h"
 #include "ro/render/point_light_shader.h"
+#include "ro/render/sprite_smoothing.h"
 #include "ro/render/sun_shadow_map.h"
 
 namespace ro::render {
@@ -121,7 +122,8 @@ out vec4 frag_color;
 
 void main() {
     // La teinture d'un sprite né d'un effet de chapeau : voir `dye_shader.h`.
-    vec4 texel = Dyed(texture(u_texture, v_texture_uv) * v_tint);
+    // Elle se pose sur l'image déjà lissée : voir `sprite_smoothing.h`.
+    vec4 texel = Dyed(SmoothedTexel(u_texture, v_texture_uv) * v_tint);
     // Les sprites palettisés n'ont qu'un alpha binaire : rejeter les texels
     // vides évite qu'ils n'écrivent quoi que ce soit, et le mélange traite les
     // bords adoucis des images BGRA.
@@ -240,6 +242,7 @@ SpriteRenderer::SpriteRenderer(SpriteRenderer&& other) noexcept
       layer_draws_(std::move(other.layer_draws_)),
       batch_tally_(other.batch_tally_),
       tally_(other.tally_),
+      smoothing_(other.smoothing_),
       tallied_images_(std::move(other.tallied_images_)) {
   other.vertex_array_ = 0;
   other.vertex_buffer_ = 0;
@@ -258,6 +261,7 @@ SpriteRenderer& SpriteRenderer::operator=(SpriteRenderer&& other) noexcept {
     layer_draws_ = std::move(other.layer_draws_);
     batch_tally_ = other.batch_tally_;
     tally_ = other.tally_;
+    smoothing_ = other.smoothing_;
     tallied_images_ = std::move(other.tallied_images_);
     other.vertex_array_ = 0;
     other.vertex_buffer_ = 0;
@@ -283,8 +287,9 @@ core::Result<SpriteRenderer> SpriteRenderer::Create() {
       WithPointLights(
           WithFog(WithSunShadow(kVertexShader, kSunShadowSpriteVertexGlsl), kFogVertexGlsl),
           kPointLightGlsl),
-      WithDye(
-          WithFog(WithSunShadow(kFragmentShader, kSunShadowSpriteFragmentGlsl), kFogFragmentGlsl)));
+      WithFog(WithDye(WithFog(WithSunShadow(kFragmentShader, kSunShadowSpriteFragmentGlsl),
+                              kFogFragmentGlsl)),
+              SpriteSmoothingGlsl()));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -468,6 +473,9 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
       }
       ++batch_tally_.draw_calls;
       SetDyeUniforms(program_, lot.dye, lot.darkened);
+      // UN CALQUE ADDITIF NE SE LISSE PAS : ses dégradés de lumière n'ont pas
+      // de contour, et le lissage les réduirait en aplats.
+      program_.SetFloat("u_smoothing", lot.additive ? 0.0F : smoothing_);
       glBlendFunc(GL_SRC_ALPHA, lot.additive && !lot.darkened ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
       prepared_[first].texture->Bind(0);
       glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first * kVerticesPerQuad),
@@ -763,6 +771,7 @@ void SpriteRenderer::DrawDepth(const glm::mat4& light_view_projection, const glm
   // LA SILHOUETTE COUPE OÙ COUPE CELLE DES CORPS : voir `kSpriteDepthAlphaFloor`.
   program_.SetFloat("u_alpha_floor", kSpriteDepthAlphaFloor);
   SetDyeUniforms(program_, nullptr, false);
+  program_.SetFloat("u_smoothing", 0.0F);
   for (std::size_t first = 0; first < prepared_.size();) {
     std::size_t end = first + 1;
     while (end < prepared_.size() && prepared_[end].texture == prepared_[first].texture) {

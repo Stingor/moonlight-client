@@ -675,6 +675,7 @@ add_executable(ro_tests
     render/ground_height_test.cpp
     render/ground_light_test.cpp
     render/post_fx_test.cpp
+    render/sprite_smoothing_test.cpp
     render/spin_blur_test.cpp
     render/ground_pick_test.cpp
     render/ground_quad_test.cpp

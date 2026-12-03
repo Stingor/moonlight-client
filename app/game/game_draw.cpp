@@ -245,6 +245,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
                 stages, fog, sun, points);
   models_.SetTextureFilter(graphics.decor_filter());
   ground_unit_models_.SetTextureFilter(graphics.decor_filter());
+  sprites_.SetSmoothing(graphics.sprite_smoothing());
   // LES FACES À TEXTURE MÊLÉE attendent la passe translucide, plus bas.
   if (models_shown) {
     models_.Draw(camera_, sky.light, aspect_ratio_, ro::render::ModelStages{.blended_apart = true},

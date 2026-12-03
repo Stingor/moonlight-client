@@ -337,6 +337,11 @@ class SpriteRenderer {
   // SPR/ACT posé sur son porteur — ne passe jamais par les quads d'effet.
   void SetColorTally(EffectColorTally* tally) noexcept { tally_ = tally; }
 
+  // LE LISSAGE DES CALQUES QUI RECOUVRENT, de zéro (l'image filtrée telle
+  // quelle) à un : voir `sprite_smoothing.h`. Il vaut pour les appels
+  // suivants, jusqu'au prochain réglage.
+  void SetSmoothing(float strength) noexcept { smoothing_ = strength; }
+
  private:
   void Release() noexcept;
   // Rend la texture d'une image, en la téléversant à la première demande.
@@ -383,6 +388,7 @@ class SpriteRenderer {
   std::vector<LayerDraw> layer_draws_;
   BatchTally batch_tally_;
   EffectColorTally* tally_ = nullptr;
+  float smoothing_ = 0.0F;
   // LES IMAGES QU'UNE MESURE A LUES, décodées une fois : la mesure garde la
   // moyenne de chacune sous son adresse, qui doit donc rester la même.
   std::map<SpriteImageKey, formats::Image> tallied_images_;
