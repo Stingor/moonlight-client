@@ -34,6 +34,7 @@ enum class GraphicsRow : int {
   kSunShadows,
   kAmbientOcclusion,
   kEffectLights,
+  kEffectBloom,
   kMapEffectsUnbounded,
   kRoundedGround,
   kShoreFoam,
@@ -120,6 +121,9 @@ class GraphicsOptions {
   // L'OCCLUSION AMBIANTE, BORNÉE : zéro, rien ; un, les creux du décor au plus
   // sombre. Voir `ro/render/ambient_occlusion.h`.
   [[nodiscard]] float ambient_occlusion() const noexcept;
+  // LE HALO DES EFFETS, BORNÉ : zéro, rien ; un, le halo entier. Voir
+  // `ro/render/bloom.h`.
+  [[nodiscard]] float effect_bloom() const noexcept;
   // LES SORTS ÉCLAIRENT : un effet joué porte une lumière ponctuelle, tirée de
   // ses textures claires. Voir docs/adr/0120.
   [[nodiscard]] bool effect_lights() const noexcept { return effect_lights_; }
@@ -228,6 +232,7 @@ class GraphicsOptions {
   bool cold_light_ = false;
   bool sun_shadows_ = false;
   float ambient_occlusion_ = 0.0F;
+  float effect_bloom_ = 0.0F;
   bool effect_lights_ = true;
   bool map_effects_unbounded_ = false;
   bool rounded_ground_ = true;

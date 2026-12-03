@@ -311,6 +311,7 @@ ScenePostProcess& ScenePostProcess::operator=(ScenePostProcess&& other) noexcept
     color_program_ = std::move(other.color_program_);
     fxaa_program_ = std::move(other.fxaa_program_);
     spin_program_ = std::move(other.spin_program_);
+    bloom_ = std::move(other.bloom_);
     vertex_array_ = std::exchange(other.vertex_array_, 0);
     scene_framebuffer_ = std::exchange(other.scene_framebuffer_, 0);
     scene_color_texture_ = std::exchange(other.scene_color_texture_, 0);
@@ -385,6 +386,10 @@ core::Result<ScenePostProcess> ScenePostProcess::Create() {
   post.color_program_ = std::move(*color);
   post.fxaa_program_ = std::move(*fxaa);
   post.spin_program_ = std::move(*spin);
+  // ⚠ UN HALO REFUSÉ N'EMPÊCHE PAS LE RESTE : la scène se peint sans lui.
+  if (auto bloom = BloomPass::Create(); bloom) {
+    post.bloom_ = std::move(*bloom);
+  }
   // ⚠ UN TABLEAU DE SOMMETS VIDE, MAIS IL EN FAUT UN : le profil « core »
   // refuse de dessiner sans, même quand le nuanceur ne lit aucun attribut.
   glGenVertexArrays(1, &post.vertex_array_);
@@ -473,7 +478,7 @@ bool ScenePostProcess::Begin(int output_width, int output_height, const SceneTar
   if (!EnsureScene(width, height, samples)) {
     return false;
   }
-  glBindFramebuffer(GL_FRAMEBUFFER, scene_framebuffer_);
+  bloom_.Prepare(scene_framebuffer_, width, height, samples, look.glow);
   glViewport(0, 0, width, height);
   active_ = true;
   return true;
@@ -501,7 +506,7 @@ void ScenePostProcess::DrawSpin(unsigned int source, const SpinBlurFrame& spin) 
 }
 
 void ScenePostProcess::Present(const PostFxSettings& settings, std::uint32_t now_ms,
-                               const SpinBlurFrame& spin) {
+                               const SpinBlurFrame& spin, float bloom) {
   if (!active_) {
     return;
   }
@@ -525,6 +530,8 @@ void ScenePostProcess::Present(const PostFxSettings& settings, std::uint32_t now
     source_framebuffer = resolve_framebuffer_;
     source_texture = resolved_color_;
   }
+  // LE HALO DES EFFETS, dans la scène résolue : tout ce qui suit le relit.
+  bloom_.Apply(scene_framebuffer_, source_framebuffer, bloom);
 
   const bool same_size = scene_width_ == output.width() && scene_height_ == output.height();
   // LE FLOU DE ROTATION PASSE EN PREMIER. Seul, il peint droit dans la sortie ;

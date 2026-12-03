@@ -22,6 +22,7 @@ constexpr const char* kLightmapsKey = "shadows_of_the_map";
 constexpr const char* kColdLightKey = "light_cold";
 constexpr const char* kSunShadowsKey = "render_shadows_of_the_sun";
 constexpr const char* kAmbientOcclusionKey = "render_ambient_occlusion";
+constexpr const char* kEffectBloomKey = "render_effect_bloom";
 constexpr const char* kEffectLightsKey = "light_from_effects";
 constexpr const char* kMapEffectsUnboundedKey = "effects_of_the_map_at_any_distance";
 constexpr const char* kRoundedGroundKey = "ground_rounded";
@@ -169,7 +170,8 @@ ro::render::SceneTargetLook GraphicsOptions::scene_target() const {
       RankIn(kRenderScalePercents, render_scale_percent_))];
   return ro::render::SceneTargetLook{
       .samples = kMsaaSamples[static_cast<std::size_t>(RankIn(kMsaaSamples, msaa_samples_))],
-      .render_scale = static_cast<float>(percent) / static_cast<float>(kPercent)};
+      .render_scale = static_cast<float>(percent) / static_cast<float>(kPercent),
+      .glow = effect_bloom() > 0.0F};
 }
 
 ro::render::SpinBlurSettings GraphicsOptions::spin_blur() const {
@@ -188,6 +190,11 @@ ro::render::ModelTextureFilter GraphicsOptions::decor_filter() const {
 
 float GraphicsOptions::ambient_occlusion() const noexcept {
   return std::clamp(ambient_occlusion_, ro::render::kEffectRange.lowest,
+                    ro::render::kEffectRange.highest);
+}
+
+float GraphicsOptions::effect_bloom() const noexcept {
+  return std::clamp(effect_bloom_, ro::render::kEffectRange.lowest,
                     ro::render::kEffectRange.highest);
 }
 
@@ -233,6 +240,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
     into.Declare(kSunShadowsKey, &sun_shadows_);
   }
   into.Declare(kAmbientOcclusionKey, &ambient_occlusion_);
+  into.Declare(kEffectBloomKey, &effect_bloom_);
   into.Declare(kSpriteSmoothingKey, &sprite_smoothing_);
   into.Declare(kDecorSmoothingKey, &decor_smoothing_);
   into.Declare(kFrameInterpolationKey, &frame_interpolation_);
@@ -294,6 +302,14 @@ void GraphicsOptions::Compose() {
                             "et de Ruwach, éclairent aussi autour d'eux.\n\nLe client d'origine "
                             "ne le fait pas."),
                          nullptr, effect_lights_));
+  rows_.push_back(Slider(GraphicsRow::kEffectBloom, Tr("Halo des effets"), effect_bloom(),
+                         ro::render::kEffectRange));
+  rows_.back().help =
+      Tr("La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, "
+         "Magnus Exorcismus, Warp Portal et les flammes des sorts brillent. Seule la "
+         "lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages "
+         "et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte "
+         "graphique travaille davantage.");
   rows_.push_back(Toggle(GraphicsRow::kMapEffectsUnbounded, Tr("Effets de carte à toute distance"),
                          Tr("Les effets que la carte pose — torches, flammes des braseros, "
                             "lucioles, vapeurs, fumées et vent — vivent sur toute la carte, et "
@@ -598,6 +614,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kAmbientOcclusion:
       ambient_occlusion_ = asked.value;
+      break;
+    case GraphicsRow::kEffectBloom:
+      effect_bloom_ = asked.value;
       break;
     case GraphicsRow::kEffectLights:
       effect_lights_ = asked.on;

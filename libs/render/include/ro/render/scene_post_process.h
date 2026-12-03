@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "ro/core/error.h"
+#include "ro/render/bloom_pass.h"
 #include "ro/render/gl_program.h"
 #include "ro/render/post_fx.h"
 #include "ro/render/spin_blur.h"
@@ -18,6 +19,8 @@ struct SceneTargetLook {
   // se peint plus grande puis se réduit — du suréchantillonnage ; en dessous,
   // plus petite puis s'agrandit, pour soulager la carte graphique.
   float render_scale = 1.0F;
+  // LA LUEUR DES EFFETS, que le halo relit : voir `BloomPass`.
+  bool glow = false;
 };
 
 // LE MONDE PEINT À PART, PUIS REPEINT DANS LA SORTIE.
@@ -62,8 +65,10 @@ class ScenePostProcess {
   // ⚠ LE TAMPON ET LA ZONE D'AFFICHAGE LIÉS À L'ENTRÉE SONT CEUX DE LA SORTIE,
   // et ils le restent à la sortie : ce qui se peint ensuite — noms, jauges,
   // interface — tombe à sa place.
-  void Present(const PostFxSettings& settings, std::uint32_t now_ms,
-               const SpinBlurFrame& spin = {});
+  //
+  // `bloom` : l'intensité du halo des effets, de zéro à un.
+  void Present(const PostFxSettings& settings, std::uint32_t now_ms, const SpinBlurFrame& spin = {},
+               float bloom = 0.0F);
 
   // Le plus d'échantillons par pixel que la carte graphique accepte.
   [[nodiscard]] int max_samples() const noexcept { return max_samples_; }
@@ -85,6 +90,7 @@ class ScenePostProcess {
   GlProgram color_program_;
   GlProgram fxaa_program_;
   GlProgram spin_program_;
+  BloomPass bloom_;
   unsigned int vertex_array_ = 0;
 
   // La scène : son tampon, sa couleur et sa profondeur. Multi-échantillonnée,
