@@ -43,7 +43,7 @@ namespace moonclient {
 // ── « @storeall » : LE STAFF RANGE SON SAC DANS LE STORAGE ──────────────────
 //
 // Le serveur ouvre le storage et y dépose tout l'inventaire non porté, dans la
-// partition active ; le premier refus se dit au chat.
+// partition 0 (non classé) ; le premier refus se dit au chat.
 //
 // La commande, VIDE SANS LE DROIT du staff, relu au geste comme pour `@item`.
 [[nodiscard]] std::string StaffStoreAllCommand(ro::ui::SessionRights rights);
