@@ -108,6 +108,8 @@ const vec3 kShallowTint = vec3(1.08, 1.16, 1.1);
 const vec3 kDeepTint = vec3(0.5, 0.64, 0.82);
 // Sous ce poids, le texel ne mesure rien qui vaille.
 const float kMeasuredFloor = 0.01;
+// Sous cette opacité, la nappe ne montre rien : la couleur ne s'y divise plus.
+const float kVisibleOpacityFloor = 0.01;
 
 // En unités du monde : l'épaisseur d'un anneau à sa naissance et en fin de vie.
 const float kRingWidthYoung = 0.35;
@@ -171,7 +173,7 @@ void main() {
     vec4 mirrored = WaterReflectionAt(vec3(v_world_xz.x, v_world_y, v_world_xz.y));
     float blended = mix(opacity, 1.0, mirrored.a);
     vec3 shown = (fogged * opacity * (1.0 - mirrored.a) + mirrored.rgb * mirrored.a) /
-                 max(blended, kMeasuredFloor);
+                 max(blended, kVisibleOpacityFloor);
     frag_color = vec4(shown, blended);
 }
 )GLSL";
@@ -397,7 +399,10 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
 
 bool WaterRenderer::PrepareReflection(const Camera& camera, float aspect_ratio,
                                       const glm::mat4& view_projection) const {
-  if (reflection_ <= 0.0F) {
+  // ⚠ EN PERSPECTIVE SEULEMENT : une vue orthogonale — l'aperçu de carte — n'a
+  // pas d'œil d'où partir, et sa profondeur ne se convertit pas en distance de
+  // la même façon.
+  if (reflection_ <= 0.0F || camera.orthographic()) {
     return false;
   }
   if (scene_copy_ == nullptr) {

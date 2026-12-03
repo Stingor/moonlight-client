@@ -509,8 +509,7 @@ void ModelRenderer::DrawRange(const Batch& batch, std::int32_t texture_index,
                     texture != nullptr
                         ? batch.alpha_references[static_cast<std::size_t>(texture_index)]
                         : kBlendedCutoutAlphaReference);
-  const bool sways = texture_index >= 0 && rank < batch.swaying.size() && batch.swaying[rank] != 0;
-  program_.SetFloat("u_wind", sways ? wind_strength_ : 0.0F);
+  SetWindOf(batch, texture_index);
   glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first_vertex), static_cast<GLsizei>(vertex_count));
 }
 
@@ -784,6 +783,7 @@ void ModelRenderer::DrawVeiled(const Camera& camera, const SceneLight& light, fl
     SetTextureMotion(
         prim.motion.has_value() && *prim.motion < motions.size() ? motions[*prim.motion] : still);
     static_cast<void>(BindTexture(*batch, prim.texture_index, filtered));
+    SetWindOf(*batch, prim.texture_index);
     glDrawArrays(GL_TRIANGLES, static_cast<GLint>(prim.first_vertex),
                  static_cast<GLsizei>(prim.vertex_count));
   }

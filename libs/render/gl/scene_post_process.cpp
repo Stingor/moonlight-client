@@ -539,6 +539,9 @@ void ScenePostProcess::Present(const PostFxSettings& settings, std::uint32_t now
   // L'EFFET MAQUETTE après lui : le halo se floute avec le reste.
   tilt_shift_.Apply(source_texture, source_framebuffer, scene_width_, scene_height_,
                     finish.tilt_shift);
+  // Tous deux peignent à la taille de la scène : la sortie reprend la sienne,
+  // que le flou de rotation, seul, ne repose pas.
+  glViewport(output.box[0], output.box[1], output.width(), output.height());
 
   const bool same_size = scene_width_ == output.width() && scene_height_ == output.height();
   // LE FLOU DE ROTATION PASSE EN PREMIER. Seul, il peint droit dans la sortie ;

@@ -94,6 +94,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
                                 stage_->blocked_cells, minimap_grey_world);
   } else if (minimap.shown && minimap.settings.rendered_map) {
     const ro::sim::WalkMap* walk = PlannedMapOf(*stage_);
+    // L'APERÇU SE PEINT SANS VENT : peint une fois, il figerait les feuilles en
+    // plein balancement. Le vent de l'image se repose plus bas.
+    models_.SetWind(0.0F, 0.0F);
     minimap_preview_.Refresh(stage_->name,
                              {.terrain_uploads = terrain_.uploads(),
                               .model_uploads = models_.uploads(),

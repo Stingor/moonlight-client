@@ -264,6 +264,14 @@ class ModelRenderer {
   // Lie la texture et son échantillonneur ; rend la texture liée, nulle pour le
   // repli.
   const GlTexture* BindTexture(const Batch& batch, std::int32_t texture_index, bool filtered) const;
+  // Pose le vent d'une texture : le sien si elle ondule, aucun sinon. Toute
+  // passe qui dessine un feuillage, voilé compris, passe par là.
+  void SetWindOf(const Batch& batch, std::int32_t texture_index) const {
+    const auto rank = static_cast<std::size_t>(texture_index);
+    const bool sways =
+        texture_index >= 0 && rank < batch.swaying.size() && batch.swaying[rank] != 0;
+    program_.SetFloat("u_wind", sways ? wind_strength_ : 0.0F);
+  }
   // `blended_apart` saute une texture mêlée : voir `ModelStages::blended_apart`.
   void DrawRange(const Batch& batch, std::int32_t texture_index, std::uint32_t first_vertex,
                  std::uint32_t vertex_count, bool filtered, bool blended_apart) const;
