@@ -21,6 +21,8 @@
 #include "ro/render/fog_shader.h"
 #include "ro/render/sprite_billboard.h"
 
+#include "scene_glow.h"
+
 namespace ro::render {
 namespace {
 
@@ -160,23 +162,6 @@ void main() {
 
 constexpr std::size_t kVerticesPerQuad = 6;
 
-// LA SCÈNE ET SA LUEUR, en écriture le temps des effets.
-constexpr std::array<GLenum, 2> kSceneAndGlow = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
-constexpr GLuint kGlowDrawBuffer = 1;
-
-// Vrai quand le tampon lié porte une lueur : la cible de la scène, quand le
-// halo des effets est demandé. La fenêtre n'en a jamais.
-bool GlowAttached() {
-  GLint framebuffer = 0;
-  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &framebuffer);
-  if (framebuffer == 0) {
-    return false;
-  }
-  GLint kind = GL_NONE;
-  glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1,
-                                        GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, &kind);
-  return kind != GL_NONE;
-}
 // L'alpha le plus haut qu'un sommet porte.
 constexpr std::uint8_t kOpaqueAlpha = 255;
 
@@ -263,10 +248,7 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, DepthTest dept
   }
   glDepthMask(GL_FALSE);
   glEnable(GL_BLEND);
-  const bool glowing = GlowAttached();
-  if (glowing) {
-    glDrawBuffers(static_cast<GLsizei>(kSceneAndGlow.size()), kSceneAndGlow.data());
-  }
+  const bool glowing = scene_glow::Open();
 
   program_.Use();
   program_.SetMatrix4("u_view_projection", view_projection);
@@ -300,7 +282,7 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, DepthTest dept
     glBlendFunc(prepared_[first].blend_source, prepared_[first].blend_destination);
     if (glowing) {
       const GLboolean adds = prepared_[first].blend_destination == GL_ONE ? GL_TRUE : GL_FALSE;
-      glColorMaski(kGlowDrawBuffer, adds, adds, adds, adds);
+      glColorMaski(scene_glow::kDrawBuffer, adds, adds, adds, adds);
     }
     glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first * kVerticesPerQuad),
                  static_cast<GLsizei>((end - first) * kVerticesPerQuad));
@@ -308,8 +290,7 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, DepthTest dept
   }
 
   if (glowing) {
-    glColorMaski(kGlowDrawBuffer, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    glDrawBuffer(GL_COLOR_ATTACHMENT0);
+    scene_glow::Close();
   }
   glDisable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

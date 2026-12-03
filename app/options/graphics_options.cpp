@@ -306,7 +306,7 @@ void GraphicsOptions::Compose() {
                          ro::render::kEffectRange));
   rows_.back().help =
       Tr("La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, "
-         "Magnus Exorcismus, Warp Portal et les flammes des sorts brillent. Seule la "
+         "Magnus Exorcismus, Warp Portal et les torches brillent. Seule la "
          "lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages "
          "et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte "
          "graphique travaille davantage.");

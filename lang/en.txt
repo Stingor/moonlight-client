@@ -26309,5 +26309,5 @@ tr: Gently darkens the hollows of the scenery: the foot of walls, under trees an
 fr: Halo des effets
 tr: Effect glow
 
-fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les flammes des sorts brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
-tr: The light of spells spills around them, like a glare too bright for the eye: Storm Gust, Magnus Exorcismus, Warp Portal and spell flames shine. Only the light that effects ADD to the picture gets it; scenery, characters and smoke get none.\n\nThe original client has none, and the graphics card works harder.
+fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les torches brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
+tr: The light of spells spills around them, like a glare too bright for the eye: Storm Gust, Magnus Exorcismus, Warp Portal and torches shine. Only the light that effects ADD to the picture gets it; scenery, characters and smoke get none.\n\nThe original client has none, and the graphics card works harder.

@@ -12,6 +12,8 @@
 
 #include "ro/render/fog_shader.h"
 
+#include "scene_glow.h"
+
 namespace ro::render {
 namespace {
 
@@ -156,7 +158,9 @@ uniform vec3 u_eye;
 uniform float u_pixel_angle;
 uniform mat4 u_view_projection;
 
-out vec4 frag_color;
+layout(location = 0) out vec4 frag_color;
+// LA LUEUR : une flamme n'ajoute que de la lumière, elle y entre entière.
+layout(location = 1) out vec4 glow_color;
 
 // ── la boîte, en hauteurs de flamme : seule sa face d'entrée se peint ───────
 const float kBoxBelow = 1.05;
@@ -517,6 +521,7 @@ void main() {
         discard;
     }
     frag_color = vec4(color, cover);
+    glow_color = frag_color;
 }
 )GLSL";
 
@@ -704,7 +709,11 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
   program_.SetVector3("u_eye", eye);
   program_.SetFloat("u_pixel_angle", pixel_angle);
   SetFogUniforms(program_, fog);
+  const bool glowing = scene_glow::Open();
   glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertices_.size()));
+  if (glowing) {
+    scene_glow::Close();
+  }
 
   glDisable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

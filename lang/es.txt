@@ -26309,5 +26309,5 @@ tr: Oscurece suavemente los huecos del decorado: el pie de los muros, debajo de 
 fr: Halo des effets
 tr: Halo de los efectos
 
-fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les flammes des sorts brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
-tr: La luz de los hechizos desborda a su alrededor, como un destello demasiado vivo: Storm Gust, Magnus Exorcismus, Warp Portal y las llamas de los hechizos brillan. Solo la luz que los efectos AÑADEN a la imagen lo recibe; el decorado, los personajes y el humo no tienen ninguno.\n\nEl cliente original no lo tiene, y la tarjeta gráfica trabaja más.
+fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les torches brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
+tr: La luz de los hechizos desborda a su alrededor, como un destello demasiado vivo: Storm Gust, Magnus Exorcismus, Warp Portal y las antorchas brillan. Solo la luz que los efectos AÑADEN a la imagen lo recibe; el decorado, los personajes y el humo no tienen ninguno.\n\nEl cliente original no lo tiene, y la tarjeta gráfica trabaja más.
