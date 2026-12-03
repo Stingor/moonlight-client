@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <vector>
 
@@ -15,6 +16,8 @@
 #include "ro/render/water_plane.h"
 
 namespace ro::render {
+
+class WaterSceneCopy;
 
 // Dessine la nappe d'eau d'une carte.
 //
@@ -34,7 +37,7 @@ namespace ro::render {
 // transparent pour écrire sa profondeur en prend la teinte entière.
 class WaterRenderer {
  public:
-  WaterRenderer() = default;
+  WaterRenderer();
   WaterRenderer(const WaterRenderer&) = delete;
   WaterRenderer& operator=(const WaterRenderer&) = delete;
   WaterRenderer(WaterRenderer&& other) noexcept;
@@ -62,6 +65,10 @@ class WaterRenderer {
   // La nappe prend-elle sa teinte et sa transparence de la profondeur ? Oui
   // par défaut ; sinon l'opacité unique du client. Se pose comme l'écume.
   void set_depth_tint_shown(bool shown) noexcept { depth_tint_shown_ = shown; }
+  // L'intensité des reflets, de zéro (aucun, par défaut) à un : voir
+  // `ro/render/water_reflection.h`. Se pose comme l'écume. Ils ne se peignent
+  // que dans la cible de la scène, la seule dont la profondeur se copie.
+  void set_reflection(float strength) noexcept { reflection_ = strength; }
 
   // `elapsed_ms` est l'âge de la scène : il décide de l'image montrée et de la
   // phase de la houle. `sky_light` : ce que l'heure et la nuit de la carte
@@ -114,6 +121,13 @@ class WaterRenderer {
   };
   DepthTint depth_tint_;
   bool depth_tint_shown_ = true;
+
+  // Les reflets relisent la scène copiée juste avant la nappe ; la copie se
+  // refait à chaque `Draw`, d'où `mutable`.
+  [[nodiscard]] bool PrepareReflection(const Camera& camera, float aspect_ratio,
+                                       const glm::mat4& view_projection) const;
+  float reflection_ = 0.0F;
+  mutable std::unique_ptr<WaterSceneCopy> scene_copy_;
 };
 
 }  // namespace ro::render

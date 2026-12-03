@@ -164,6 +164,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   const bool water_shown = !ro::render::GreyWorldHidesWater(grey_world);
   water_.set_shore_foam_shown(graphics.shore_foam());
   water_.set_depth_tint_shown(graphics.water_depth());
+  water_.set_reflection(graphics.water_reflection());
   // Les unités posées au sol : ce sont des modèles, et elles ne se téléversent
   // que lorsque l'ensemble posé a bougé. Leur horloge à elles les tient figées
   // jusqu'à ce qu'elles se déclenchent. Elles se PEIGNENT plus bas, sur le

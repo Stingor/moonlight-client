@@ -37,6 +37,7 @@ constexpr const char* kRoundedGroundKey = "ground_rounded";
 constexpr const char* kShoreFoamKey = "water_shore_foam";
 constexpr const char* kWaterDepthKey = "water_depth_tint";
 constexpr const char* kWaterRipplesKey = "water_ripples";
+constexpr const char* kWaterReflectionKey = "render_water_reflection";
 constexpr const char* kDayNightCycleKey = "cycle_day_night";
 constexpr const char* kFixedSkyKey = "cycle_day_night_fixed";
 constexpr const char* kFixedSkyHourKey = "cycle_day_night_hour";
@@ -160,13 +161,18 @@ float GraphicsOptions::foliage_wind() const noexcept {
                     ro::render::kEffectRange.highest);
 }
 
+float GraphicsOptions::water_reflection() const noexcept {
+  return std::clamp(water_reflection_, ro::render::kEffectRange.lowest,
+                    ro::render::kEffectRange.highest);
+}
+
 ro::render::SceneFinish GraphicsOptions::scene_finish() const noexcept {
   return {.effect_bloom = effect_bloom(), .tilt_shift = tilt_shift()};
 }
 
 bool GraphicsOptions::scene_passes_wanted() const {
   return post_fx().enabled || ambient_occlusion() > 0.0F || effect_bloom() > 0.0F ||
-         tilt_shift() > 0.0F;
+         tilt_shift() > 0.0F || water_reflection() > 0.0F;
 }
 
 float GraphicsOptions::sprite_smoothing() const noexcept {
@@ -214,6 +220,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kEffectBloomKey, &effect_bloom_);
   into.Declare(kTiltShiftKey, &tilt_shift_);
   into.Declare(kFoliageWindKey, &foliage_wind_);
+  into.Declare(kWaterReflectionKey, &water_reflection_);
   into.Declare(kSpriteSmoothingKey, &sprite_smoothing_);
   into.Declare(kDecorSmoothingKey, &decor_smoothing_);
   into.Declare(kFrameInterpolationKey, &frame_interpolation_);
@@ -326,6 +333,13 @@ void GraphicsOptions::Compose() {
                             "traînée d'anneaux suit qui y marche.\n\nLe client d'origine n'en "
                             "dessine pas."),
                          nullptr, water_ripples_));
+  rows_.push_back(Slider(GraphicsRow::kWaterReflection, Tr("Reflets dans l'eau"),
+                         water_reflection(), ro::render::kEffectRange));
+  rows_.back().help =
+      Tr("La berge, les arbres, les maisons et les personnages se mirent dans l'eau. "
+         "Le reflet se cherche dans l'image déjà peinte : ce qui sort de l'écran ne "
+         "s'y reflète pas, et le reflet s'efface vers les bords.\n\nLe client "
+         "d'origine n'en a pas, et la carte graphique travaille davantage.");
   rows_.push_back(Toggle(GraphicsRow::kDayNightCycle, Tr("Cycle jour/nuit"),
                          Tr("Le soleil, puis la lune, suivent l'heure qu'il fait sur le serveur : "
                             "lumière du matin, du midi et du soir, puis une nuit plus sombre et "
@@ -529,6 +543,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kTiltShift:
       tilt_shift_ = asked.value;
+      break;
+    case GraphicsRow::kWaterReflection:
+      water_reflection_ = asked.value;
       break;
     case GraphicsRow::kFoliageWind:
       foliage_wind_ = asked.value;

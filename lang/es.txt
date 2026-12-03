@@ -26323,3 +26323,9 @@ tr: Vegetación al viento
 
 fr: Les feuilles des arbres, des buissons, des lianes et des herbes ondulent au vent ; les troncs restent immobiles, et les ombres des feuilles bougent avec elles.\n\nLe client d'origine ne le fait pas.
 tr: Las hojas de los árboles, los arbustos, las enredaderas y la hierba ondean al viento; los troncos quedan quietos, y las sombras de las hojas se mueven con ellas.\n\nEl cliente original no lo hace.
+
+fr: Reflets dans l'eau
+tr: Reflejos en el agua
+
+fr: La berge, les arbres, les maisons et les personnages se mirent dans l'eau. Le reflet se cherche dans l'image déjà peinte : ce qui sort de l'écran ne s'y reflète pas, et le reflet s'efface vers les bords.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
+tr: La orilla, los árboles, las casas y los personajes se reflejan en el agua. El reflejo se busca en la imagen ya pintada: lo que queda fuera de la pantalla no se refleja, y el reflejo se desvanece hacia los bordes.\n\nEl cliente original no los tiene, y la tarjeta gráfica trabaja más.

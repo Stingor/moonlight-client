@@ -42,6 +42,7 @@ enum class GraphicsRow : int {
   kShoreFoam,
   kWaterDepth,
   kWaterRipples,
+  kWaterReflection,
   kDayNightCycle,
   kFixedSky,
   kFixedSkyHour,
@@ -133,7 +134,7 @@ class GraphicsOptions {
   // Ce qui s'ajoute à la scène avant le post-traitement.
   [[nodiscard]] ro::render::SceneFinish scene_finish() const noexcept;
   // Vrai quand une passe demande la cible de la scène : post-traitement,
-  // occlusion, halo ou maquette.
+  // occlusion, halo, maquette ou reflets.
   [[nodiscard]] bool scene_passes_wanted() const;
   // LES SORTS ÉCLAIRENT : un effet joué porte une lumière ponctuelle, tirée de
   // ses textures claires. Voir docs/adr/0120.
@@ -156,6 +157,8 @@ class GraphicsOptions {
   // LES RIDES : des anneaux qui s'élargissent autour de qui se tient ou marche
   // dans l'eau. Allumées par défaut. Voir `ro/render/water_ripples.h`.
   [[nodiscard]] bool water_ripples() const noexcept { return water_ripples_; }
+  // LES REFLETS DANS L'EAU, BORNÉS : voir `ro/render/water_reflection.h`.
+  [[nodiscard]] float water_reflection() const noexcept;
   // LE CYCLE JOUR ET NUIT : le soleil, puis la lune, suivent l'heure qu'il fait
   // sur le serveur, en plein air. Éteint par défaut : le client d'origine garde
   // la lumière de la carte à toute heure.
@@ -246,6 +249,7 @@ class GraphicsOptions {
   float effect_bloom_ = 0.0F;
   float tilt_shift_ = 0.0F;
   float foliage_wind_ = 0.0F;
+  float water_reflection_ = 0.0F;
   bool effect_lights_ = true;
   bool map_effects_unbounded_ = false;
   bool rounded_ground_ = true;

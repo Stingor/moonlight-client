@@ -7,7 +7,10 @@
 #include <glad/glad.h>
 
 #include "ro/render/fog_shader.h"
+#include "ro/render/water_reflection.h"
 #include "ro/render/water_ripples.h"
+
+#include "water_scene_copy.h"
 
 namespace ro::render {
 namespace {
@@ -33,6 +36,7 @@ uniform float u_phase_degrees;
 
 out vec2 v_texture_uv;
 out vec2 v_world_xz;
+out float v_world_y;
 out float v_wave;
 out float v_fog_kept;
 
@@ -44,6 +48,7 @@ void main() {
     // de phase — mais l'inverser rendrait fausse la comparaison avec le client.
     float wave = u_wave_height * cos(radians(a_wave_step * u_wave_pitch + u_phase_degrees));
     v_wave = wave;
+    v_world_y = a_position.y - wave;
     gl_Position = u_view_projection * vec4(a_position.x, a_position.y - wave, a_position.z, 1.0);
     v_fog_kept = FogKeptPart(gl_Position.w);
 }
@@ -66,6 +71,7 @@ constexpr std::string_view kFragmentShader = R"GLSL(
 #version 330 core
 in vec2 v_texture_uv;
 in vec2 v_world_xz;
+in float v_world_y;
 in float v_wave;
 in float v_fog_kept;
 
@@ -158,7 +164,15 @@ void main() {
         color = mix(color, u_sky_light, ripple * kRippleWhiten);
         opacity = min(1.0, opacity + ripple * kRippleOpacity);
     }
-    frag_color = vec4(Fogged(color, v_fog_kept), opacity);
+    // LE REFLET se mêle À L'IMAGE, pas à la seule couleur de l'eau : sa part
+    // `a` remplace d'autant ce que l'eau et le fond montraient ensemble. La
+    // couleur relue est déjà embrumée, comme la scène d'où elle vient.
+    vec3 fogged = Fogged(color, v_fog_kept);
+    vec4 mirrored = WaterReflectionAt(vec3(v_world_xz.x, v_world_y, v_world_xz.y));
+    float blended = mix(opacity, 1.0, mirrored.a);
+    vec3 shown = (fogged * opacity * (1.0 - mirrored.a) + mirrored.rgb * mirrored.a) /
+                 max(blended, kMeasuredFloor);
+    frag_color = vec4(shown, blended);
 }
 )GLSL";
 
@@ -168,6 +182,8 @@ constexpr std::size_t kShaderRippleSlots = 48;
 static_assert(kShaderRippleSlots == kMaxWaterRipples);
 
 }  // namespace
+
+WaterRenderer::WaterRenderer() = default;
 
 WaterRenderer::WaterRenderer(WaterRenderer&& other) noexcept
     : program_(std::move(other.program_)),
@@ -181,7 +197,9 @@ WaterRenderer::WaterRenderer(WaterRenderer&& other) noexcept
       foam_vertex_buffer_(other.foam_vertex_buffer_),
       shore_foam_shown_(other.shore_foam_shown_),
       depth_tint_(std::move(other.depth_tint_)),
-      depth_tint_shown_(other.depth_tint_shown_) {
+      depth_tint_shown_(other.depth_tint_shown_),
+      reflection_(other.reflection_),
+      scene_copy_(std::move(other.scene_copy_)) {
   other.vertex_array_ = 0;
   other.vertex_buffer_ = 0;
   other.foam_vertex_array_ = 0;
@@ -202,6 +220,8 @@ WaterRenderer& WaterRenderer::operator=(WaterRenderer&& other) noexcept {
     shore_foam_shown_ = other.shore_foam_shown_;
     depth_tint_ = std::move(other.depth_tint_);
     depth_tint_shown_ = other.depth_tint_shown_;
+    reflection_ = other.reflection_;
+    scene_copy_ = std::move(other.scene_copy_);
   }
   return *this;
 }
@@ -222,8 +242,9 @@ WaterRenderer::~WaterRenderer() {
 }
 
 core::Result<WaterRenderer> WaterRenderer::Create() {
-  auto program = GlProgram::Link(WithFog(kVertexShader, kFogVertexGlsl),
-                                 WithFog(kFragmentShader, kFogFragmentGlsl));
+  auto program =
+      GlProgram::Link(WithFog(kVertexShader, kFogVertexGlsl),
+                      WithFog(WithFog(kFragmentShader, kFogFragmentGlsl), WaterReflectionGlsl()));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -347,6 +368,8 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
     program_.SetVector3Array("u_ripples", drawn_ripples);
     program_.SetFloat("u_ripple_max_radius", kRippleMaxRadius);
   }
+  const bool mirrored = PrepareReflection(camera, aspect_ratio, view_projection);
+  program_.SetFloat("u_reflection", mirrored ? reflection_ : 0.0F);
 
   glBindVertexArray(vertex_array_);
   for (const WaterZoneMesh& zone : zones_) {
@@ -370,6 +393,33 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
 
   glDepthMask(GL_TRUE);
   glDisable(GL_BLEND);
+}
+
+bool WaterRenderer::PrepareReflection(const Camera& camera, float aspect_ratio,
+                                      const glm::mat4& view_projection) const {
+  if (reflection_ <= 0.0F) {
+    return false;
+  }
+  if (scene_copy_ == nullptr) {
+    scene_copy_ = std::make_unique<WaterSceneCopy>();
+  }
+  if (!scene_copy_->Capture()) {
+    return false;
+  }
+  constexpr int kSceneColorUnit = 2;
+  constexpr int kSceneDepthUnit = 3;
+  glActiveTexture(GL_TEXTURE0 + kSceneColorUnit);
+  glBindTexture(GL_TEXTURE_2D, scene_copy_->color_texture());
+  glActiveTexture(GL_TEXTURE0 + kSceneDepthUnit);
+  glBindTexture(GL_TEXTURE_2D, scene_copy_->depth_texture());
+  glActiveTexture(GL_TEXTURE0);
+  program_.SetInt("u_scene_color", kSceneColorUnit);
+  program_.SetInt("u_scene_depth", kSceneDepthUnit);
+  program_.SetMatrix4("u_reflect_view_projection", view_projection);
+  const glm::mat4 projection = camera.ProjectionMatrix(aspect_ratio);
+  program_.SetVector2("u_reflect_depth_terms", glm::vec2(projection[2][2], projection[3][2]));
+  program_.SetVector3("u_reflect_eye", camera.Position());
+  return true;
 }
 
 }  // namespace ro::render

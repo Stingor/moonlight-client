@@ -26323,3 +26323,9 @@ tr: Foliage in the wind
 
 fr: Les feuilles des arbres, des buissons, des lianes et des herbes ondulent au vent ; les troncs restent immobiles, et les ombres des feuilles bougent avec elles.\n\nLe client d'origine ne le fait pas.
 tr: The leaves of trees, bushes, vines and grass sway in the wind; trunks stay still, and the shadows of the leaves move with them.\n\nThe original client does not do this.
+
+fr: Reflets dans l'eau
+tr: Reflections in the water
+
+fr: La berge, les arbres, les maisons et les personnages se mirent dans l'eau. Le reflet se cherche dans l'image déjà peinte : ce qui sort de l'écran ne s'y reflète pas, et le reflet s'efface vers les bords.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
+tr: The shore, trees, houses and characters are mirrored in the water. The reflection is sought in the image already painted: what lies off screen is not reflected, and the reflection fades towards the edges.\n\nThe original client has none, and the graphics card works harder.

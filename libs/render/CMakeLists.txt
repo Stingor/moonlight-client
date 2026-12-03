@@ -92,6 +92,7 @@ add_library(ro_render STATIC
     src/bloom.cpp
     src/tilt_shift.cpp
     src/foliage_wind.cpp
+    src/water_reflection.cpp
     src/boss_badge.cpp
     src/battle_score_hud.cpp
     src/battlefield_art.cpp
@@ -683,7 +684,8 @@ add_library(ro_render_gl STATIC
     gl/terrain_renderer.cpp
     gl/void_shade.cpp
     gl/water_renderer.cpp
-    gl/water_renderer_foam.cpp)
+    gl/water_renderer_foam.cpp
+    gl/water_scene_copy.cpp)
 add_library(ro::render_gl ALIAS ro_render_gl)
 
 target_link_libraries(ro_render_gl
