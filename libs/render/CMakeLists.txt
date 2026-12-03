@@ -192,7 +192,7 @@ add_library(ro_render STATIC
     src/style_set.cpp
     src/post_fx.cpp
     src/post_fx_reference.cpp
-    src/sprite_smoothing.cpp
+    src/texel_smoothing.cpp
     src/spin_blur.cpp
     src/sprite_action_frames.cpp
     src/window_layer.cpp

@@ -15,6 +15,7 @@
 #include "ro/render/point_light_shader.h"
 #include "ro/render/scene_cutout.h"
 #include "ro/render/sun_shadow_map.h"
+#include "ro/render/texel_smoothing.h"
 #include "ro/render/texture_bleed.h"
 
 namespace ro::render {
@@ -133,7 +134,7 @@ void main() {
     // l'autre : la normale géométrique montrerait chaque sous-carreau en facette.
     vec3 surface_normal = dot(v_shape_normal, v_shape_normal) > 0.0 ? normalize(v_shape_normal)
                                                                     : PointSurfaceNormal();
-    vec4 texel = texture(u_texture, v_texture_uv);
+    vec4 texel = SmoothedTexel(u_texture, v_texture_uv);
     // Les textures RO emploient le magenta comme couleur de transparence ; le
     // rejet franc évite d'avoir à trier les faces en profondeur. Son seuil
     // dépend du fichier de la texture : voir SceneCutoutOf.
@@ -228,7 +229,8 @@ core::Result<TerrainRenderer> TerrainRenderer::Create() {
       WithPointLights(WithFog(WithSunShadow(kVertexShader, kSunShadowVertexGlsl), kFogVertexGlsl),
                       kPointLightVertexGlsl),
       WithPointLights(
-          WithFog(WithSunShadow(kFragmentShader, kSunShadowFragmentGlsl), kFogFragmentGlsl),
+          WithFog(WithFog(WithSunShadow(kFragmentShader, kSunShadowFragmentGlsl), kFogFragmentGlsl),
+                  TexelSmoothingGlsl()),
           kPointLightFragmentGlsl, kPointLightGlsl));
   if (!program) {
     return std::unexpected(program.error());
@@ -478,6 +480,7 @@ void TerrainRenderer::DrawSurfaces(const glm::mat4& view_projection, const Scene
   program_.SetFloat("u_shadowmap_strength", stages.shadowmap ? lightmap_present : 0.0F);
   program_.SetFloat("u_lightmap_strength", stages.lightmap ? lightmap_present : 0.0F);
   program_.SetFloat("u_cold_light", stages.cold_light ? 1.0F : 0.0F);
+  program_.SetFloat("u_smoothing", stages.smoothing);
   program_.SetFloat("u_tile_color_strength", stages.tile_color ? 1.0F : 0.0F);
   const std::array<float, 3> flat = stages.flat_color.value_or(std::array<float, 3>{});
   program_.SetFloat("u_flat_strength", stages.flat_color.has_value() ? 1.0F : 0.0F);

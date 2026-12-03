@@ -1,4 +1,4 @@
-#include "ro/render/sprite_smoothing.h"
+#include "ro/render/texel_smoothing.h"
 
 #include <algorithm>
 #include <cmath>
@@ -9,7 +9,7 @@
 namespace ro::render {
 namespace {
 
-using namespace sprite_smoothing;
+using namespace texel_smoothing;
 
 // LE CALCUL, tel que le nuanceur l'écrit. Le témoin plus bas en est la copie,
 // ligne pour ligne : une retouche de l'un se reporte dans l'autre.
@@ -25,8 +25,12 @@ float SmoothingDistance(vec4 left, vec4 right) {
            kAlphaWeight * abs(left.a - right.a);
 }
 
-vec4 SmoothingFetch(sampler2D source, ivec2 at, ivec2 last) {
-    return texelFetch(source, clamp(at, ivec2(0), last), 0);
+// ⚠ PAS DE `%` SUR UN ENTIER NÉGATIF : GLSL n'en dit pas le résultat.
+vec4 SmoothingFetch(sampler2D source, ivec2 at, ivec2 size) {
+    ivec2 kept = u_smoothing_edges == kRepeatedEdges
+                     ? at - size * ivec2(floor(vec2(at) / vec2(size)))
+                     : clamp(at, ivec2(0), size - ivec2(1));
+    return texelFetch(source, kept, 0);
 }
 
 // La part d'un pixel au-delà de la droite `line = 0.5`, quand `line` gagne
@@ -50,25 +54,25 @@ vec4 SmoothedTexel(sampler2D source, vec2 uv) {
     if (weight <= 0.0) {
         return filtered;
     }
-    ivec2 last = size - ivec2(1);
+
     ivec2 center = ivec2(floor(at));
     vec2 offset = fract(at) - vec2(0.5);
     ivec2 across = ivec2(offset.x < 0.0 ? -1 : 1, 0);
     ivec2 along = ivec2(0, offset.y < 0.0 ? -1 : 1);
     vec2 corner = abs(offset);
 
-    vec4 e = SmoothingFetch(source, center, last);
-    vec4 f = SmoothingFetch(source, center + across, last);
-    vec4 h = SmoothingFetch(source, center + along, last);
-    vec4 i = SmoothingFetch(source, center + across + along, last);
-    vec4 b = SmoothingFetch(source, center - along, last);
-    vec4 d = SmoothingFetch(source, center - across, last);
-    vec4 c = SmoothingFetch(source, center + across - along, last);
-    vec4 g = SmoothingFetch(source, center - across + along, last);
-    vec4 f4 = SmoothingFetch(source, center + 2 * across + along, last);
-    vec4 h5 = SmoothingFetch(source, center + across + 2 * along, last);
-    vec4 i4 = SmoothingFetch(source, center + 2 * across, last);
-    vec4 i5 = SmoothingFetch(source, center + 2 * along, last);
+    vec4 e = SmoothingFetch(source, center, size);
+    vec4 f = SmoothingFetch(source, center + across, size);
+    vec4 h = SmoothingFetch(source, center + along, size);
+    vec4 i = SmoothingFetch(source, center + across + along, size);
+    vec4 b = SmoothingFetch(source, center - along, size);
+    vec4 d = SmoothingFetch(source, center - across, size);
+    vec4 c = SmoothingFetch(source, center + across - along, size);
+    vec4 g = SmoothingFetch(source, center - across + along, size);
+    vec4 f4 = SmoothingFetch(source, center + 2 * across + along, size);
+    vec4 h5 = SmoothingFetch(source, center + across + 2 * along, size);
+    vec4 i4 = SmoothingFetch(source, center + 2 * across, size);
+    vec4 i5 = SmoothingFetch(source, center + 2 * along, size);
 
     float e_f = SmoothingDistance(e, f);
     float e_h = SmoothingDistance(e, h);
@@ -132,9 +136,17 @@ float Distance(const Texel& left, const Texel& right) {
          kAlphaWeight * std::abs(left.a - right.a);
 }
 
-Texel Fetch(const formats::Image& image, glm::ivec2 at) {
-  const int column = std::clamp(at.x, 0, image.width - 1);
-  const int row = std::clamp(at.y, 0, image.height - 1);
+int Kept(int at, int size, TexelEdges edges) {
+  if (edges == TexelEdges::kRepeated) {
+    const int turn = at % size;
+    return turn < 0 ? turn + size : turn;
+  }
+  return std::clamp(at, 0, size - 1);
+}
+
+Texel Fetch(const formats::Image& image, glm::ivec2 at, TexelEdges edges) {
+  const int column = Kept(at.x, image.width, edges);
+  const int row = Kept(at.y, image.height, edges);
   const std::size_t first = (static_cast<std::size_t>(row) * static_cast<std::size_t>(image.width) +
                              static_cast<std::size_t>(column)) *
                             kRgbaChannels;
@@ -144,16 +156,16 @@ Texel Fetch(const formats::Image& image, glm::ivec2 at) {
   return {channel(0), channel(1), channel(2), channel(3)};
 }
 
-// Le filtrage linéaire d'une texture bornée à ses bords.
-Texel Filtered(const formats::Image& image, glm::vec2 at) {
+// Le filtrage linéaire, aux bords que la texture se donne.
+Texel Filtered(const formats::Image& image, glm::vec2 at, TexelEdges edges) {
   const glm::vec2 from = at - glm::vec2(0.5F);
   const glm::vec2 base = glm::floor(from);
   const glm::vec2 share = from - base;
   const glm::ivec2 origin(base);
-  const Texel top =
-      glm::mix(Fetch(image, origin), Fetch(image, origin + glm::ivec2(1, 0)), share.x);
-  const Texel bottom = glm::mix(Fetch(image, origin + glm::ivec2(0, 1)),
-                                Fetch(image, origin + glm::ivec2(1, 1)), share.x);
+  const Texel top = glm::mix(Fetch(image, origin, edges),
+                             Fetch(image, origin + glm::ivec2(1, 0), edges), share.x);
+  const Texel bottom = glm::mix(Fetch(image, origin + glm::ivec2(0, 1), edges),
+                                Fetch(image, origin + glm::ivec2(1, 1), edges), share.x);
   return glm::mix(top, bottom, share.y);
 }
 
@@ -163,7 +175,7 @@ float Coverage(float line, float spread) {
 
 }  // namespace
 
-std::string SpriteSmoothingGlsl() {
+std::string TexelSmoothingGlsl() {
   std::string text;
   const auto line = [&text](std::string_view type, std::string_view name,
                             const std::string& value) {
@@ -183,16 +195,18 @@ std::string SpriteSmoothingGlsl() {
   line("float", "kOnsetMagnification", Glsl(kOnsetMagnification));
   line("float", "kFullMagnification", Glsl(kFullMagnification));
   line("float", "kSmallestFootprint", Glsl(kSmallestFootprint));
-  text += "uniform float u_smoothing;\n";
+  text += std::format("const int kRepeatedEdges = {};\n", static_cast<int>(TexelEdges::kRepeated));
+  text += "uniform float u_smoothing;\nuniform int u_smoothing_edges;\n";
   text += kSmoothingBody;
   return text;
 }
 
 std::array<float, 4> SmoothedTexelReference(const formats::Image& image, glm::vec2 uv,
-                                            glm::vec2 texels_per_pixel, float strength) {
+                                            glm::vec2 texels_per_pixel, float strength,
+                                            TexelEdges edges) {
   const glm::vec2 size(static_cast<float>(image.width), static_cast<float>(image.height));
   const glm::vec2 at = uv * size;
-  const Texel filtered = Filtered(image, at);
+  const Texel filtered = Filtered(image, at, edges);
   const glm::vec2 footprint = glm::max(texels_per_pixel, glm::vec2(kSmallestFootprint));
   const auto out = [](const Texel& color) {
     return std::array<float, 4>{color.r, color.g, color.b, color.a};
@@ -213,18 +227,18 @@ std::array<float, 4> SmoothedTexelReference(const formats::Image& image, glm::ve
   const glm::vec2 corner = glm::abs(offset);
   constexpr int kTwice = 2;
 
-  const Texel e = Fetch(image, center);
-  const Texel f = Fetch(image, center + across);
-  const Texel h = Fetch(image, center + along);
-  const Texel i = Fetch(image, center + across + along);
-  const Texel b = Fetch(image, center - along);
-  const Texel d = Fetch(image, center - across);
-  const Texel c = Fetch(image, center + across - along);
-  const Texel g = Fetch(image, center - across + along);
-  const Texel f4 = Fetch(image, center + kTwice * across + along);
-  const Texel h5 = Fetch(image, center + across + kTwice * along);
-  const Texel i4 = Fetch(image, center + kTwice * across);
-  const Texel i5 = Fetch(image, center + kTwice * along);
+  const Texel e = Fetch(image, center, edges);
+  const Texel f = Fetch(image, center + across, edges);
+  const Texel h = Fetch(image, center + along, edges);
+  const Texel i = Fetch(image, center + across + along, edges);
+  const Texel b = Fetch(image, center - along, edges);
+  const Texel d = Fetch(image, center - across, edges);
+  const Texel c = Fetch(image, center + across - along, edges);
+  const Texel g = Fetch(image, center - across + along, edges);
+  const Texel f4 = Fetch(image, center + kTwice * across + along, edges);
+  const Texel h5 = Fetch(image, center + across + kTwice * along, edges);
+  const Texel i4 = Fetch(image, center + kTwice * across, edges);
+  const Texel i5 = Fetch(image, center + kTwice * along, edges);
 
   const float e_f = Distance(e, f);
   const float e_h = Distance(e, h);

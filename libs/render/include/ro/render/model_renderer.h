@@ -46,6 +46,9 @@ struct ModelStages {
   // derrière. ⚠ UN APPELANT QUI LE POSE DOIT APPELER `DrawVeiled`, sans quoi ces
   // faces disparaissent ; un autre les garde opaques.
   bool blended_apart = false;
+  // LE LISSAGE DES TEXTURES, à l'intensité que `SetSmoothing` a posée. La passe
+  // d'ombre s'en passe : elle ne lit que l'alpha.
+  bool smoothed = true;
 };
 
 // Dessine les modèles du décor.
@@ -162,6 +165,10 @@ class ModelRenderer {
   // se fait tant qu'il ne change pas. Les niveaux réduits se génèrent la
   // première fois qu'on les demande, puis pour chaque texture qui arrive.
   void SetTextureFilter(const ModelTextureFilter& filter);
+
+  // LE LISSAGE DES TEXTURES agrandies, de zéro (l'image d'origine) à un : voir
+  // `TexelSmoothingGlsl`.
+  void SetSmoothing(float strength) noexcept { smoothing_ = strength; }
 
   // Le plus d'échantillons anisotropes que la carte graphique accepte ; un
   // quand elle ne le sait pas.
@@ -287,6 +294,7 @@ class ModelRenderer {
   int max_anisotropy_ = 1;
   // Vrai quand chaque texture téléversée porte ses niveaux réduits.
   bool mipmaps_complete_ = true;
+  float smoothing_ = 0.0F;
 };
 
 }  // namespace ro::render

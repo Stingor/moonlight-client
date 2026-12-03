@@ -50,6 +50,7 @@ constexpr const char* kMsaaKey = "render_msaa";
 constexpr const char* kRenderScaleKey = "render_scale";
 constexpr const char* kDecorFilterKey = "render_filtering_scenery";
 constexpr const char* kSpriteSmoothingKey = "render_smoothing_sprites";
+constexpr const char* kDecorSmoothingKey = "render_smoothing_scenery";
 constexpr const char* kFrameInterpolationKey = "render_frame_interpolation";
 constexpr const char* kSpinBlurKey = "render_motion_blur";
 constexpr const char* kSpinBlurStrengthKey = "render_motion_blur_strength";
@@ -188,6 +189,11 @@ float GraphicsOptions::sprite_smoothing() const noexcept {
                     ro::render::kEffectRange.highest);
 }
 
+float GraphicsOptions::decor_smoothing() const noexcept {
+  return std::clamp(decor_smoothing_, ro::render::kEffectRange.lowest,
+                    ro::render::kEffectRange.highest);
+}
+
 void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kLightmapsKey, &lightmaps_);
   into.Declare(kColdLightKey, &cold_light_);
@@ -219,6 +225,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
     into.Declare(kSunShadowsKey, &sun_shadows_);
   }
   into.Declare(kSpriteSmoothingKey, &sprite_smoothing_);
+  into.Declare(kDecorSmoothingKey, &decor_smoothing_);
   into.Declare(kFrameInterpolationKey, &frame_interpolation_);
   into.Declare(kSpinBlurKey, &spin_blur_.enabled);
   into.Declare(kSpinBlurStrengthKey, &spin_blur_.strength);
@@ -454,6 +461,15 @@ void GraphicsOptions::Compose() {
          "haut, les aplats restent nets et les contours en escalier deviennent des diagonales "
          "et des courbes — yeux, mèches, silhouettes. Le dessin n'y gagne aucun détail : il "
          "est redessiné, pas inventé. Les effets de lumière ne sont jamais lissés.");
+  rows_.push_back(Slider(GraphicsRow::kDecorSmoothing, Tr("Lissage du décor"), decor_smoothing(),
+                         ro::render::kEffectRange));
+  rows_.back().help =
+      Tr("Le sol des cartes et les modèles 3D — arbres, maisons, rochers —, quand ils "
+         "sont agrandis à l'écran. À zéro, comme le client d'origine. Plus haut, les "
+         "aplats restent nets et les contours en escalier des textures deviennent des "
+         "diagonales. Le gain dépend de la texture : un dessin franc s'affine, un motif "
+         "fin comme l'herbe peut sembler plus granuleux. Rien ne change de loin, où la "
+         "texture n'est pas agrandie.");
   rows_.push_back(
       Toggle(GraphicsRow::kFrameInterpolation, Tr("Interpolation d'images"),
              Tr("Le jeu avance par pas de 16 ms, soit 60 fois par seconde. Sur un écran plus "
@@ -631,6 +647,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kSpriteSmoothing:
       sprite_smoothing_ = asked.value;
+      break;
+    case GraphicsRow::kDecorSmoothing:
+      decor_smoothing_ = asked.value;
       break;
     case GraphicsRow::kFrameInterpolation:
       frame_interpolation_ = asked.on;

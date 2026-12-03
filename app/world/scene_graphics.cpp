@@ -7,6 +7,7 @@ namespace moonclient {
 ro::render::TerrainStages TerrainStagesOf(const GraphicsOptions& graphics, bool lightmap_hidden) {
   ro::render::TerrainStages stages;
   stages.cold_light = graphics.cold_light();
+  stages.smoothing = graphics.decor_smoothing();
   const bool lightmaps = graphics.lightmaps() && !lightmap_hidden;
   stages.shadowmap = lightmaps;
   stages.lightmap = lightmaps;

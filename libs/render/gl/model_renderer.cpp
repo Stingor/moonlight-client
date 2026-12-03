@@ -17,6 +17,7 @@
 #include "ro/render/point_light_shader.h"
 #include "ro/render/scene_cutout.h"
 #include "ro/render/sun_shadow_map.h"
+#include "ro/render/texel_smoothing.h"
 #include "ro/render/veiled_prims.h"
 
 namespace ro::render {
@@ -152,7 +153,7 @@ void main() {
     if (textureLod(u_texture, v_texture_uv, 0.0).a * u_opacity < u_alpha_reference) {
         discard;
     }
-    vec4 color = texture(u_texture, v_texture_uv);
+    vec4 color = SmoothedTexel(u_texture, v_texture_uv);
     vec3 light = mix(v_shaded_light, v_light, SunVisibility()) +
                  PointSurfaceLighting(surface_normal);
     frag_color = vec4(Fogged(color.rgb * light, v_fog_kept),
@@ -197,34 +198,6 @@ enum SamplerRank : std::size_t {
   return repeats ? kSharpRepeated : kSharpClamped;
 }
 
-// LES TEXTURES QU'UN NŒUD ANIME, dans l'ordre de celles du modèle.
-//
-// Le jeu les échantillonne en répétition — leurs coordonnées glissent — et
-// borne toutes les autres à leurs bords. Seule la seconde famille anime ses
-// textures.
-[[nodiscard]] std::vector<std::uint8_t> AnimatedTextures(const ModelInstances& model) {
-  std::vector<std::uint8_t> animated(model.mesh.textures.size(), 0);
-  if (!model.rig.second_family()) {
-    return animated;
-  }
-  for (const ModelRigPart& part : model.rig.parts) {
-    const SecondFamilyNode& node = model.rig.second_nodes[part.node];
-    for (std::size_t lot = 0; lot < part.surfaces.size() && lot < part.node_textures.size();
-         ++lot) {
-      const std::int32_t slot = part.node_textures[lot];
-      const bool moves = std::ranges::any_of(
-          node.texture_animations, [slot](const formats::RsmTextureAnimation& animation) {
-            return animation.texture_index == slot && !animation.keys.empty();
-          });
-      const auto texture = static_cast<std::size_t>(part.surfaces[lot].texture_index);
-      if (moves && texture < animated.size()) {
-        animated[texture] = 1;
-      }
-    }
-  }
-  return animated;
-}
-
 }  // namespace
 
 ModelRenderer::ModelRenderer(ModelRenderer&& other) noexcept { *this = std::move(other); }
@@ -247,6 +220,7 @@ ModelRenderer& ModelRenderer::operator=(ModelRenderer&& other) noexcept {
     std::swap(filter_, other.filter_);
     std::swap(max_anisotropy_, other.max_anisotropy_);
     std::swap(mipmaps_complete_, other.mipmaps_complete_);
+    std::swap(smoothing_, other.smoothing_);
   }
   return *this;
 }
@@ -322,7 +296,8 @@ core::Result<ModelRenderer> ModelRenderer::Create() {
       WithPointLights(WithFog(WithSunShadow(kVertexShader, kSunShadowVertexGlsl), kFogVertexGlsl),
                       kPointLightVertexGlsl),
       WithPointLights(
-          WithFog(WithSunShadow(kFragmentShader, kSunShadowFragmentGlsl), kFogFragmentGlsl),
+          WithFog(WithFog(WithSunShadow(kFragmentShader, kSunShadowFragmentGlsl), kFogFragmentGlsl),
+                  TexelSmoothingGlsl()),
           kPointLightFragmentGlsl, kPointLightGlsl));
   if (!program) {
     return std::unexpected(program.error());
@@ -503,6 +478,8 @@ const GlTexture* ModelRenderer::BindTexture(const Batch& batch, std::int32_t tex
   const bool repeats =
       texture != nullptr && index < batch.repeats.size() && batch.repeats[index] != 0;
   glBindSampler(0, samplers_[SamplerRankOf(filtered, repeats)]);
+  program_.SetInt("u_smoothing_edges",
+                  static_cast<int>(repeats ? TexelEdges::kRepeated : TexelEdges::kClamped));
   return texture;
 }
 
@@ -577,6 +554,7 @@ void ModelRenderer::Use(const glm::mat4& view_projection, const SceneLight& ligh
   program_.SetVector3("u_daylight", light.daylight);
   program_.SetFloat("u_light_strength", stages.light ? 1.0F : 0.0F);
   program_.SetInt("u_one_sided", stages.one_sided ? 1 : 0);
+  program_.SetFloat("u_smoothing", stages.smoothed ? smoothing_ : 0.0F);
   program_.SetInt("u_flip_sides", 0);
   SetFogUniforms(program_, fog);
   SetSunShadowUniforms(program_, sun);
@@ -610,9 +588,10 @@ void ModelRenderer::DrawDepth(const glm::mat4& light_view_projection, const Mode
                               const ModelOpacities* casting) const {
   // LES DEUX CÔTÉS D'UNE FACE PORTENT OMBRE, et une face mêlée aussi, découpée
   // à son seuil : un feuillage ombre le sol par ses seules feuilles.
-  DrawOpaque(light_view_projection, SceneLight(),
-             ModelStages{.light = true, .one_sided = false, .blended_apart = false}, clock,
-             SceneFog(), casting, SunShadowView(), PointLightSet());
+  DrawOpaque(
+      light_view_projection, SceneLight(),
+      ModelStages{.light = true, .one_sided = false, .blended_apart = false, .smoothed = false},
+      clock, SceneFog(), casting, SunShadowView(), PointLightSet());
 }
 
 void ModelRenderer::DrawOpaque(const glm::mat4& view_projection, const SceneLight& light,

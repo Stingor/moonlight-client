@@ -11,8 +11,8 @@
 #include "ro/render/dye_shader.h"
 #include "ro/render/fog_shader.h"
 #include "ro/render/point_light_shader.h"
-#include "ro/render/sprite_smoothing.h"
 #include "ro/render/sun_shadow_map.h"
+#include "ro/render/texel_smoothing.h"
 
 namespace ro::render {
 namespace {
@@ -122,7 +122,7 @@ out vec4 frag_color;
 
 void main() {
     // La teinture d'un sprite né d'un effet de chapeau : voir `dye_shader.h`.
-    // Elle se pose sur l'image déjà lissée : voir `sprite_smoothing.h`.
+    // Elle se pose sur l'image déjà lissée : voir `texel_smoothing.h`.
     vec4 texel = Dyed(SmoothedTexel(u_texture, v_texture_uv) * v_tint);
     // Les sprites palettisés n'ont qu'un alpha binaire : rejeter les texels
     // vides évite qu'ils n'écrivent quoi que ce soit, et le mélange traite les
@@ -289,7 +289,7 @@ core::Result<SpriteRenderer> SpriteRenderer::Create() {
           kPointLightGlsl),
       WithFog(WithDye(WithFog(WithSunShadow(kFragmentShader, kSunShadowSpriteFragmentGlsl),
                               kFogFragmentGlsl)),
-              SpriteSmoothingGlsl()));
+              TexelSmoothingGlsl()));
   if (!program) {
     return std::unexpected(program.error());
   }

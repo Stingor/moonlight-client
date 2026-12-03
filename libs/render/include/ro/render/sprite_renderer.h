@@ -338,7 +338,7 @@ class SpriteRenderer {
   void SetColorTally(EffectColorTally* tally) noexcept { tally_ = tally; }
 
   // LE LISSAGE DES CALQUES QUI RECOUVRENT, de zéro (l'image filtrée telle
-  // quelle) à un : voir `sprite_smoothing.h`. Il vaut pour les appels
+  // quelle) à un : voir `texel_smoothing.h`. Il vaut pour les appels
   // suivants, jusqu'au prochain réglage.
   void SetSmoothing(float strength) noexcept { smoothing_ = strength; }
 

@@ -1,5 +1,6 @@
-#include "ro/render/sprite_smoothing.h"
+#include "ro/render/texel_smoothing.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -62,7 +63,7 @@ const glm::vec2 kAwayFromTheEdge(0.05F);
 
 }  // namespace
 
-TEST_CASE("Lissage des sprites : une image unie ne bouge pas", "[render][smoothing]") {
+TEST_CASE("Lissage des textures : une image unie ne bouge pas", "[render][smoothing]") {
   const Image flat = Flat();
   for (const glm::vec2 inside : {kTowardTheEdge, kNearTheCenter, kAwayFromTheEdge}) {
     const auto color = SmoothedTexelReference(flat, UvAt(kEdgeColumn, kEdgeRow, inside),
@@ -72,7 +73,7 @@ TEST_CASE("Lissage des sprites : une image unie ne bouge pas", "[render][smoothi
   }
 }
 
-TEST_CASE("Lissage des sprites : le coin sur l'arête prend la couleur d'en face",
+TEST_CASE("Lissage des textures : le coin sur l'arête prend la couleur d'en face",
           "[render][smoothing]") {
   const Image stairs = Staircase();
   const auto toward = SmoothedTexelReference(stairs, UvAt(kEdgeColumn, kEdgeRow, kTowardTheEdge),
@@ -89,7 +90,7 @@ TEST_CASE("Lissage des sprites : le coin sur l'arête prend la couleur d'en face
   }
 }
 
-TEST_CASE("Lissage des sprites : sans grossissement ni intensité, l'image filtrée",
+TEST_CASE("Lissage des textures : sans grossissement ni intensité, l'image filtrée",
           "[render][smoothing]") {
   const Image stairs = Staircase();
   const glm::vec2 uv = UvAt(kEdgeColumn, kEdgeRow, kTowardTheEdge);
@@ -107,10 +108,44 @@ TEST_CASE("Lissage des sprites : sans grossissement ni intensité, l'image filtr
   }
 }
 
-TEST_CASE("Lissage des sprites : le nuanceur reçoit chaque constante", "[render][smoothing]") {
-  const std::string glsl = ro::render::SpriteSmoothingGlsl();
+TEST_CASE("Lissage des textures : le nuanceur reçoit chaque constante", "[render][smoothing]") {
+  const std::string glsl = ro::render::TexelSmoothingGlsl();
   CHECK(glsl.find("uniform float u_smoothing;") != std::string::npos);
   CHECK(glsl.find("vec4 SmoothedTexel(sampler2D source, vec2 uv)") != std::string::npos);
   CHECK(glsl.find("const float kSlopedLineGain = ") != std::string::npos);
   CHECK(glsl.find("const float kFullMagnification = ") != std::string::npos);
+  CHECK(glsl.find("uniform int u_smoothing_edges;") != std::string::npos);
+  CHECK(glsl.find("const int kRepeatedEdges = 1;") != std::string::npos);
+}
+
+TEST_CASE("Lissage des textures : une texture répétée lit le bord opposé", "[render][smoothing]") {
+  // Rouge partout, sauf la dernière colonne, bleue : elle ne touche la
+  // première que si la texture se répète.
+  Image striped = Flat();
+  constexpr int kLastColumn = kSide - 1;
+  for (int row = 0; row < kSide; ++row) {
+    const auto first = static_cast<std::ptrdiff_t>(row * kSide + kLastColumn) *
+                       static_cast<std::ptrdiff_t>(kBlue.size());
+    std::copy(kBlue.begin(), kBlue.end(), striped.pixels.begin() + first);
+  }
+  using ro::render::TexelEdges;
+  const glm::vec2 uv = UvAt(0, kEdgeRow, kAwayFromTheEdge);
+  const auto clamped =
+      SmoothedTexelReference(striped, uv, kMagnifiedFourTimes, 0.0F, TexelEdges::kClamped);
+  const auto repeated =
+      SmoothedTexelReference(striped, uv, kMagnifiedFourTimes, 0.0F, TexelEdges::kRepeated);
+  CHECK(clamped[2] == Catch::Approx(0.0F));
+  CHECK(repeated[2] > 0.0F);
+
+  // Un tour de plus retombe au même point, lissage compris.
+  const glm::vec2 one_turn_later = uv + glm::vec2(1.0F, 0.0F);
+  for (const float strength : {0.0F, 1.0F}) {
+    const auto here =
+        SmoothedTexelReference(striped, uv, kMagnifiedFourTimes, strength, TexelEdges::kRepeated);
+    const auto there = SmoothedTexelReference(striped, one_turn_later, kMagnifiedFourTimes,
+                                              strength, TexelEdges::kRepeated);
+    for (std::size_t channel = 0; channel < here.size(); ++channel) {
+      CHECK(there[channel] == Catch::Approx(here[channel]));
+    }
+  }
 }

@@ -26287,3 +26287,9 @@ tr: Suavizado de personajes
 
 fr: Personnages et monstres, quand ils sont agrandis à l'écran. À zéro, comme le client d'origine : chaque point du dessin s'étale en un dégradé flou. Plus haut, les aplats restent nets et les contours en escalier deviennent des diagonales et des courbes — yeux, mèches, silhouettes. Le dessin n'y gagne aucun détail : il est redessiné, pas inventé. Les effets de lumière ne sont jamais lissés.
 tr: Personajes y monstruos, cuando se amplían en pantalla. En cero, como el cliente original: cada punto del dibujo se extiende en un degradado borroso. Más alto, las zonas planas se mantienen nítidas y los contornos escalonados se vuelven diagonales y curvas — ojos, mechones, siluetas. El dibujo no gana ningún detalle: se redibuja, no se inventa. Los efectos de luz nunca se suavizan.
+
+fr: Lissage du décor
+tr: Suavizado del decorado
+
+fr: Le sol des cartes et les modèles 3D — arbres, maisons, rochers —, quand ils sont agrandis à l'écran. À zéro, comme le client d'origine. Plus haut, les aplats restent nets et les contours en escalier des textures deviennent des diagonales. Le gain dépend de la texture : un dessin franc s'affine, un motif fin comme l'herbe peut sembler plus granuleux. Rien ne change de loin, où la texture n'est pas agrandie.
+tr: El suelo de los mapas y los modelos 3D — árboles, casas, rocas — cuando se amplían en pantalla. En cero, como el cliente original. Más alto, las zonas planas siguen nítidas y los contornos escalonados de las texturas se vuelven diagonales. La mejora depende de la textura: un dibujo marcado se afina, un motivo fino como la hierba puede parecer más granulado. De lejos nada cambia, porque la textura no está ampliada.

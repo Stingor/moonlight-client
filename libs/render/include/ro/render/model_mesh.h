@@ -267,6 +267,14 @@ struct ModelInstances {
   std::int32_t shade_type = 0;
 };
 
+// LES TEXTURES QU'UN NŒUD ANIME : un par texture de `mesh.textures`, dans
+// leur ordre, et zéro pour les autres.
+//
+// Le jeu les échantillonne en répétition — leurs coordonnées glissent — et
+// borne toutes les autres à leurs bords. Seule la seconde famille anime ses
+// textures.
+[[nodiscard]] std::vector<std::uint8_t> AnimatedTextures(const ModelInstances& model);
+
 // LES NŒUDS D'UN MODÈLE TELS QUE LE MAILLAGE LES POSE : pour chaque nœud, la
 // matrice qui porte un sommet du repère du nœud — celui du fichier — dans le
 // repère du maillage — celui de `ModelMesh::vertices` —, et ses sommets ainsi

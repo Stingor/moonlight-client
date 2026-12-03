@@ -55,6 +55,7 @@ enum class GraphicsRow : int {
   kRenderScale,
   kDecorFilter,
   kSpriteSmoothing,
+  kDecorSmoothing,
   kFrameInterpolation,
   kSpinBlur,
   kSpinBlurStrength,
@@ -185,8 +186,10 @@ class GraphicsOptions {
   // la fiche 0008.
   [[nodiscard]] ro::render::ModelTextureFilter decor_filter() const;
   // LE LISSAGE DES PERSONNAGES, BORNÉ : zéro, le filtrage du client d'origine ;
-  // un, les contours agrandis redessinés. Voir `ro/render/sprite_smoothing.h`.
+  // un, les contours agrandis redessinés. Voir `ro/render/texel_smoothing.h`.
   [[nodiscard]] float sprite_smoothing() const noexcept;
+  // LE LISSAGE DU DÉCOR, sol et modèles, borné comme celui des personnages.
+  [[nodiscard]] float decor_smoothing() const noexcept;
   // L'INTERPOLATION D'IMAGES : ce qui avance par tics de seize millisecondes se
   // peint entre deux tics, au lieu de sauter de l'un à l'autre. Voir
   // `ro/render/tick_blend.h`. Allumée par défaut ; seul le dessin en dépend.
@@ -241,6 +244,7 @@ class GraphicsOptions {
   int render_scale_percent_ = 100;
   int decor_filter_rank_ = 0;
   float sprite_smoothing_ = 0.0F;
+  float decor_smoothing_ = 0.0F;
   bool frame_interpolation_ = true;
   ro::render::PostFxSettings post_fx_;
   ro::render::SpinBlurSettings spin_blur_;

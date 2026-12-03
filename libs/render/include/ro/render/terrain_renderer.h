@@ -50,6 +50,9 @@ struct TerrainStages {
   // jaune d'une lanterne sort cyan, et la carte vire au bleu. Un GOÛT de joueur,
   // pas un étage : éteinte, la lumière est celle que la carte a peinte.
   bool cold_light = false;
+  // LE LISSAGE DES TEXTURES agrandies, de zéro (l'image d'origine) à un : voir
+  // `TexelSmoothingGlsl`. Un goût de joueur, comme la lumière froide.
+  float smoothing = 0.0F;
 
   // LE SOL UNI, et ce n'est PAS un étage de plus : c'est une SUBSTITUTION.
   //

@@ -9,8 +9,9 @@
 
 namespace ro::render {
 
-// LE LISSAGE DES SPRITES : un pixel art agrandi qui garde ses aplats nets et
-// dont les contours en escalier deviennent des diagonales.
+// LE LISSAGE DES TEXTURES AGRANDIES : une image qui garde ses aplats nets et
+// dont les contours en escalier deviennent des diagonales. Les sprites, le sol
+// et les modèles s'en servent, chacun sous son propre réglage.
 //
 // Chaque pixel de l'écran tombe dans un quart d'un texel `E`. Ce quart touche
 // deux voisins, `F` à côté et `H` au-dessus ou en dessous. Quand une arête
@@ -26,12 +27,12 @@ namespace ro::render {
 //
 // `strength` mêle ce résultat à l'échantillon linéaire ordinaire : zéro laisse
 // l'image d'origine au bit près, un la donne entièrement lissée. Le lissage
-// s'efface aussi quand le sprite n'est pas agrandi : un texel plus petit qu'un
+// s'efface aussi quand la texture n'est pas agrandie : un texel plus petit qu'un
 // pixel n'a pas de coin à repeindre.
 //
 // 🔴 UNE SEULE SOURCE pour le nuanceur et pour son témoin : les constantes
 // ci-dessous s'écrivent dans le texte GLSL à sa compilation.
-namespace sprite_smoothing {
+namespace texel_smoothing {
 
 // La couleur se compare en luminance et en deux chrominances, comme un signal
 // vidéo d'avant le HD.
@@ -72,17 +73,28 @@ inline constexpr float kFullMagnification = 2.0F;
 // divise pas par zéro.
 inline constexpr float kSmallestFootprint = 1.0e-4F;
 
-}  // namespace sprite_smoothing
+}  // namespace texel_smoothing
+
+// CE QUE LE LISSAGE LIT AU-DELÀ DU BORD DE LA TEXTURE : le texel du bord, ou
+// celui du bord opposé pour une texture qui se répète. Il suit l'échantillonneur
+// de la texture, sans quoi un motif répété se raccorderait mal à chaque tour.
+enum class TexelEdges : int {
+  kClamped = 0,
+  kRepeated = 1,
+};
 
 // Le texte GLSL de `SmoothedTexel(sampler2D, vec2)`, à insérer dans un
-// nuanceur de fragments qui déclare `uniform float u_smoothing`.
-[[nodiscard]] std::string SpriteSmoothingGlsl();
+// nuanceur de fragments. Il déclare ses deux uniformes : `u_smoothing`,
+// l'intensité, et `u_smoothing_edges`, un `TexelEdges`. ⚠ TOUS DEUX VALENT ZÉRO
+// tant que personne ne les pose : pas de lissage, bords bornés.
+[[nodiscard]] std::string TexelSmoothingGlsl();
 
 // LE TÉMOIN DU NUANCEUR, calculé par le processeur : la couleur que
-// `SmoothedTexel` rend en `uv` d'une image RGBA bornée à ses bords, quand un
-// pixel d'écran couvre `texels_per_pixel` texels. Canaux de zéro à un.
+// `SmoothedTexel` rend en `uv` d'une image RGBA, quand un pixel d'écran couvre
+// `texels_per_pixel` texels. Canaux de zéro à un.
 [[nodiscard]] std::array<float, 4> SmoothedTexelReference(const formats::Image& image, glm::vec2 uv,
                                                           glm::vec2 texels_per_pixel,
-                                                          float strength);
+                                                          float strength,
+                                                          TexelEdges edges = TexelEdges::kClamped);
 
 }  // namespace ro::render

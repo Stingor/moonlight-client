@@ -639,4 +639,27 @@ bool ShowsCounterClockwise(const glm::mat4& instance, std::int32_t rsm_version) 
   return IsSecondFamily(rsm_version) == InstanceMirrored(instance, rsm_version);
 }
 
+std::vector<std::uint8_t> AnimatedTextures(const ModelInstances& model) {
+  std::vector<std::uint8_t> animated(model.mesh.textures.size(), 0);
+  if (!model.rig.second_family()) {
+    return animated;
+  }
+  for (const ModelRigPart& part : model.rig.parts) {
+    const SecondFamilyNode& node = model.rig.second_nodes[part.node];
+    for (std::size_t lot = 0; lot < part.surfaces.size() && lot < part.node_textures.size();
+         ++lot) {
+      const std::int32_t slot = part.node_textures[lot];
+      const bool moves = std::ranges::any_of(
+          node.texture_animations, [slot](const formats::RsmTextureAnimation& animation) {
+            return animation.texture_index == slot && !animation.keys.empty();
+          });
+      const auto texture = static_cast<std::size_t>(part.surfaces[lot].texture_index);
+      if (moves && texture < animated.size()) {
+        animated[texture] = 1;
+      }
+    }
+  }
+  return animated;
+}
+
 }  // namespace ro::render
