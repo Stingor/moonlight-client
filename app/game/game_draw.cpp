@@ -159,6 +159,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   model_clock_.Advance(stage_->scene.models, now_ms, ModelClockBlendOf(graphics));
   const bool models_shown = !ro::render::GreyWorldHidesModels(grey_world);
   const bool water_shown = !ro::render::GreyWorldHidesWater(grey_world);
+  water_.set_shore_foam_shown(graphics.shore_foam());
   // Les unités posées au sol : ce sont des modèles, et elles ne se téléversent
   // que lorsque l'ensemble posé a bougé. Leur horloge à elles les tient figées
   // jusqu'à ce qu'elles se déclenchent. Elles se PEIGNENT plus bas, sur le

@@ -542,6 +542,7 @@ void RebuildSceneGround(MapScene& scene, std::int32_t subdivisions) {
   }
   scene.ground_subdivisions = subdivisions;
   scene.terrain = BuildTerrainMesh(scene.gnd, scene.atlas, scene.invisible_tiles, subdivisions);
+  RebuildSceneShoreFoam(scene);
 }
 
 mapedit::MapEditReport ReshapeSceneGround(MapScene& scene,
@@ -567,6 +568,13 @@ mapedit::MapEditReport ReshapeSceneGround(MapScene& scene,
 void RebuildSceneTerrain(MapScene& scene) {
   scene.terrain =
       BuildTerrainMesh(scene.gnd, scene.atlas, scene.invisible_tiles, scene.ground_subdivisions);
+  RebuildSceneShoreFoam(scene);
+}
+
+void RebuildSceneShoreFoam(MapScene& scene) {
+  scene.shore_foam =
+      BuildShoreFoam(scene.gnd, WaterCoverOf(scene.gnd, scene.rsw, scene.invisible_tiles),
+                     scene.invisible_tiles, scene.ground_subdivisions);
 }
 
 core::Result<MapScene> LoadMapScene(vfs::Vfs& vfs, std::string_view map_name,
@@ -668,6 +676,7 @@ MapScene AssembleMapScene(vfs::Vfs& vfs, std::string_view map_name, formats::Gnd
   // carte trouée se couvre d'une nappe par-dessus le vide.
   core::BeginLoadStep(progress, core::LoadStep::kWater);
   scene.water = BuildWaterPlane(scene.gnd, scene.rsw, scene.invisible_tiles);
+  RebuildSceneShoreFoam(scene);
   scene.water_animations = LoadWaterAnimations(vfs, scene.water, scene.missing_water_textures);
   core::EndLoadStep(progress);
   // Le décor est chargé APRÈS le terrain : s'il échoue, la carte reste

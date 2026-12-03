@@ -598,6 +598,7 @@ add_library(ro_render STATIC
     src/sprite_catalog_pet.cpp
     src/sprite_tables.cpp
     src/item_view_names.cpp
+    src/shore_foam.cpp
     src/shown_job.cpp
     src/sprite_frame.cpp
     src/terrain_faces.cpp
@@ -671,7 +672,8 @@ add_library(ro_render_gl STATIC
     gl/sun_shadow_pass.cpp
     gl/terrain_renderer.cpp
     gl/void_shade.cpp
-    gl/water_renderer.cpp)
+    gl/water_renderer.cpp
+    gl/water_renderer_foam.cpp)
 add_library(ro::render_gl ALIAS ro_render_gl)
 
 target_link_libraries(ro_render_gl

@@ -35,6 +35,7 @@ enum class GraphicsRow : int {
   kEffectLights,
   kMapEffectsUnbounded,
   kRoundedGround,
+  kShoreFoam,
   kDayNightCycle,
   kFixedSky,
   kFixedSkyHour,
@@ -121,6 +122,10 @@ class GraphicsOptions {
   // LE SOL ARRONDI : chaque cube du sol découpé en sous-carreaux posés sur une
   // surface lisse, les falaises gardées. Voir docs/adr/0122.
   [[nodiscard]] bool rounded_ground() const noexcept { return rounded_ground_; }
+  // L'ÉCUME DU RIVAGE : une frange blanche, et des rouleaux, là où l'eau touche
+  // le sol. Allumée par défaut ; le client d'origine n'en a pas. Voir
+  // `ro/render/shore_foam.h`.
+  [[nodiscard]] bool shore_foam() const noexcept { return shore_foam_; }
   // LE CYCLE JOUR ET NUIT : le soleil, puis la lune, suivent l'heure qu'il fait
   // sur le serveur, en plein air. Éteint par défaut : le client d'origine garde
   // la lumière de la carte à toute heure.
@@ -205,6 +210,7 @@ class GraphicsOptions {
   bool effect_lights_ = true;
   bool map_effects_unbounded_ = false;
   bool rounded_ground_ = true;
+  bool shore_foam_ = true;
   bool day_night_cycle_ = false;
   bool fixed_sky_ = false;
   float fixed_sky_hour_ = kNoonSkyHour;

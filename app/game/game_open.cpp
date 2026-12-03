@@ -215,8 +215,8 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   }
   terrain_ = std::move(*terrain);
   ro::core::BeginLoadStep(loading->progress(), ro::core::LoadStep::kUpload);
-  if (auto uploaded = terrain_.Upload(stage_->scene.terrain, stage_->scene.terrain_textures,
-                                      stage_->scene.atlas.image);
+  const ro::render::MapScene& scene = stage_->scene;
+  if (auto uploaded = terrain_.Upload(scene.terrain, scene.terrain_textures, scene.atlas.image);
       !uploaded) {
     return std::unexpected(uploaded.error());
   }
@@ -227,7 +227,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
     return std::unexpected(water.error());
   }
   water_ = std::move(*water);
-  if (auto uploaded = water_.Upload(stage_->scene.water, stage_->scene.water_animations);
+  if (auto uploaded = water_.Upload(scene.water, scene.shore_foam, scene.water_animations);
       !uploaded) {
     return std::unexpected(uploaded.error());
   }

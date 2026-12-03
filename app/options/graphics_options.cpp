@@ -24,6 +24,7 @@ constexpr const char* kSunShadowsKey = "render_shadows_of_the_sun";
 constexpr const char* kEffectLightsKey = "light_from_effects";
 constexpr const char* kMapEffectsUnboundedKey = "effects_of_the_map_at_any_distance";
 constexpr const char* kRoundedGroundKey = "ground_rounded";
+constexpr const char* kShoreFoamKey = "water_shore_foam";
 constexpr const char* kDayNightCycleKey = "cycle_day_night";
 constexpr const char* kFixedSkyKey = "cycle_day_night_fixed";
 constexpr const char* kFixedSkyHourKey = "cycle_day_night_hour";
@@ -186,6 +187,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kEffectLightsKey, &effect_lights_);
   into.Declare(kMapEffectsUnboundedKey, &map_effects_unbounded_);
   into.Declare(kRoundedGroundKey, &rounded_ground_);
+  into.Declare(kShoreFoamKey, &shore_foam_);
   into.Declare(kDayNightCycleKey, &day_night_cycle_);
   into.Declare(kFixedSkyKey, &fixed_sky_);
   into.Declare(kFixedSkyHourKey, &fixed_sky_hour_);
@@ -274,6 +276,11 @@ void GraphicsOptions::Compose() {
                             "personnages suivent le sol dessiné.\n\nLe client d'origine dessine "
                             "le sol en facettes, et la carte graphique travaille un peu plus."),
                          nullptr, rounded_ground_));
+  rows_.push_back(Toggle(GraphicsRow::kShoreFoam, Tr("Écume du rivage"),
+                         Tr("Une frange d'écume blanche borde l'eau là où elle touche le sol, et "
+                            "des rouleaux viennent s'y briser. La ligne avance et recule avec la "
+                            "houle.\n\nLe client d'origine n'en dessine pas."),
+                         nullptr, shore_foam_));
   rows_.push_back(Toggle(GraphicsRow::kDayNightCycle, Tr("Cycle jour/nuit"),
                          Tr("Le soleil, puis la lune, suivent l'heure qu'il fait sur le serveur : "
                             "lumière du matin, du midi et du soir, puis une nuit plus sombre et "
@@ -536,6 +543,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kRoundedGround:
       rounded_ground_ = asked.on;
+      break;
+    case GraphicsRow::kShoreFoam:
+      shore_foam_ = asked.on;
       break;
     case GraphicsRow::kDayNightCycle:
       day_night_cycle_ = asked.on;

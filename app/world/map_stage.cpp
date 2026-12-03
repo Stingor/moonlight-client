@@ -203,7 +203,7 @@ std::array<float, 3> GroundPositionAt(const MapStage& stage, float cell_x, float
 }
 
 ro::core::Result<void> SyncStageGround(MapStage& stage, ro::render::TerrainRenderer& terrain,
-                                       bool rounded) {
+                                       ro::render::WaterRenderer& water, bool rounded) {
   const std::int32_t wanted =
       rounded ? ro::render::kRoundedGroundSubdivisions : ro::render::kFlatGroundSubdivisions;
   if (stage.scene.ground_subdivisions == wanted) {
@@ -214,6 +214,10 @@ ro::core::Result<void> SyncStageGround(MapStage& stage, ro::render::TerrainRende
   if (auto uploaded = terrain.Upload(stage.scene.terrain, stage.scene.terrain_textures,
                                      stage.scene.atlas.image);
       !uploaded) {
+    return std::unexpected(uploaded.error());
+  }
+  // L'écume suit le sol dessiné : voir `ro::render::BuildShoreFoam`.
+  if (auto uploaded = water.UploadShoreFoam(stage.scene.shore_foam); !uploaded) {
     return std::unexpected(uploaded.error());
   }
   ro::core::LogInfo("carte {} : sol {}, {} sommets, rebâti en {} ms", stage.name,
@@ -290,7 +294,8 @@ bool RemeshesWhileStroking(const MapStage& stage) {
   return !stage.ground_mesh_ms.has_value() || *stage.ground_mesh_ms <= kLiveGroundRemeshMs;
 }
 
-ro::core::Result<void> RemeshStageGround(MapStage& stage, ro::render::TerrainRenderer& terrain) {
+ro::core::Result<void> RemeshStageGround(MapStage& stage, ro::render::TerrainRenderer& terrain,
+                                         ro::render::WaterRenderer& water) {
   if (!stage.ground_mesh_stale) {
     return {};
   }
@@ -304,6 +309,9 @@ ro::core::Result<void> RemeshStageGround(MapStage& stage, ro::render::TerrainRen
   }
   auto uploaded =
       terrain.Upload(stage.scene.terrain, stage.scene.terrain_textures, stage.scene.atlas.image);
+  if (uploaded) {
+    uploaded = water.UploadShoreFoam(stage.scene.shore_foam);
+  }
   stage.ground_mesh_ms =
       std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
   if (!uploaded) {
@@ -390,7 +398,9 @@ ro::core::Result<void> UploadStage(const MapStage& stage, ro::render::TerrainRen
   // pas » : c'est justement le cas qui mord. Sans ce téléversement, une carte
   // sèche garde la nappe de la précédente — sur gonryun, la mer d'à côté
   // flottait entre les plateaux.
-  if (auto uploaded = water.Upload(stage.scene.water, stage.scene.water_animations); !uploaded) {
+  if (auto uploaded =
+          water.Upload(stage.scene.water, stage.scene.shore_foam, stage.scene.water_animations);
+      !uploaded) {
     return std::unexpected(uploaded.error());
   }
   ro::core::EndLoadStep(progress);

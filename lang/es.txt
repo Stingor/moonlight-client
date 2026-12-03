@@ -21115,6 +21115,12 @@ tr: Suelo redondeado
 fr: Les dunes, les collines et les talus s'arrondissent au lieu de se plier en arêtes droites : chaque carreau du sol se découpe en seize, posés sur une surface lisse. Les falaises restent nettes, et les personnages suivent le sol dessiné.\n\nLe client d'origine dessine le sol en facettes, et la carte graphique travaille un peu plus.
 tr: Las dunas, las colinas y los taludes se redondean en lugar de plegarse en aristas rectas: cada baldosa del suelo se divide en dieciséis, colocadas sobre una superficie lisa. Los acantilados siguen nítidos, y los personajes siguen el suelo dibujado.\n\nEl cliente original dibuja el suelo en facetas, y la tarjeta gráfica trabaja un poco más.
 
+fr: Écume du rivage
+tr: Espuma de la orilla
+
+fr: Une frange d'écume blanche borde l'eau là où elle touche le sol, et des rouleaux viennent s'y briser. La ligne avance et recule avec la houle.\n\nLe client d'origine n'en dessine pas.
+tr: Una franja de espuma blanca bordea el agua donde toca el suelo, y las olas rompen contra ella. La línea avanza y retrocede con el oleaje.\n\nEl cliente original no dibuja ninguna.
+
 fr: Impossible d'utiliser un skill sous %s.
 tr: No puedes usar un skill bajo %s.
 

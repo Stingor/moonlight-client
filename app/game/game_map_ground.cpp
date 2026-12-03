@@ -95,7 +95,7 @@ void Game::FollowMapGround() {
   const bool live = RemeshesWhileStroking(*stage_);
   const bool stroking = map_editor_.stroking_ground();
   if (stage_->ground_mesh_stale && (live || !stroking)) {
-    if (auto remeshed = RemeshStageGround(*stage_, terrain_); !remeshed) {
+    if (auto remeshed = RemeshStageGround(*stage_, terrain_, water_); !remeshed) {
       ro::core::LogError("édition de {} : le sol ne se téléverse pas — {}", stage_->name,
                          ro::core::Describe(remeshed.error()));
     } else if (!stroking && stage_->ground_mesh_ms.has_value()) {

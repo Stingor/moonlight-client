@@ -744,6 +744,7 @@ add_executable(ro_tests
     render/item_drop_test.cpp
     render/vanish_fade_test.cpp
     render/afterimage_blur_test.cpp
+    render/shore_foam_test.cpp
     render/water_plane_test.cpp
     render/window_fit_test.cpp
     ui/status_bar_test.cpp

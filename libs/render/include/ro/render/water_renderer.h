@@ -10,6 +10,7 @@
 #include "ro/render/gl_program.h"
 #include "ro/render/gl_texture.h"
 #include "ro/render/scene_fog.h"
+#include "ro/render/shore_foam.h"
 #include "ro/render/water_plane.h"
 
 namespace ro::render {
@@ -41,12 +42,22 @@ class WaterRenderer {
 
   [[nodiscard]] static core::Result<WaterRenderer> Create();
 
-  // Téléverse la nappe et ses animations.
+  // Téléverse la nappe, son écume et ses animations.
   //
   // Une animation dont il manque des images se dessine quand même, avec ce
   // qu'elle a : une eau figée vaut mieux qu'un trou dans la carte.
-  [[nodiscard]] core::Result<void> Upload(const WaterPlane& plane,
+  //
+  // ⚠ L'ÉCUME N'EST PAS FACULTATIVE ICI : une carte sans rivage en passe une
+  // vide, sans quoi elle garderait l'écume de la carte d'avant.
+  [[nodiscard]] core::Result<void> Upload(const WaterPlane& plane, const ShoreFoam& shore_foam,
                                           const std::vector<WaterAnimation>& animations);
+
+  // Téléverse l'écume seule, quand le sol a changé sous une nappe qui reste.
+  [[nodiscard]] core::Result<void> UploadShoreFoam(const ShoreFoam& shore_foam);
+
+  // L'écume du rivage se dessine-t-elle ? Oui par défaut. Le réglage du joueur
+  // se pose à chaque image, avant `Draw`.
+  void set_shore_foam_shown(bool shown) noexcept { shore_foam_shown_ = shown; }
 
   // `elapsed_ms` est l'âge de la scène : il décide de l'image montrée et de la
   // phase de la houle. `sky_light` : ce que l'heure et la nuit de la carte
@@ -67,11 +78,24 @@ class WaterRenderer {
 
   [[nodiscard]] const GlTexture* FrameOf(std::int32_t type, int frame) const;
 
+  [[nodiscard]] static core::Result<GlProgram> LinkShoreFoamProgram();
+
+  // Dessine l'écume, l'état de mélange de la nappe déjà posé. Voir
+  // water_renderer_foam.cpp.
+  void DrawShoreFoam(const glm::mat4& view_projection, std::uint32_t elapsed_ms,
+                     const SceneFog& fog, const glm::vec3& sky_light) const;
+
   GlProgram program_;
   std::vector<UploadedAnimation> animations_;
   std::vector<WaterZoneMesh> zones_;
   unsigned int vertex_array_ = 0;
   unsigned int vertex_buffer_ = 0;
+
+  GlProgram foam_program_;
+  std::vector<ShoreFoamZone> foam_zones_;
+  unsigned int foam_vertex_array_ = 0;
+  unsigned int foam_vertex_buffer_ = 0;
+  bool shore_foam_shown_ = true;
 };
 
 }  // namespace ro::render

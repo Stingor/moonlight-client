@@ -24,6 +24,7 @@
 #include "ro/render/map_smoke.h"
 #include "ro/render/model_mesh.h"
 #include "ro/render/scene_light.h"
+#include "ro/render/shore_foam.h"
 #include "ro/render/terrain_mesh.h"
 #include "ro/render/water_plane.h"
 #include "ro/vfs/res_name_table.h"
@@ -125,6 +126,9 @@ struct MapScene {
   // souterrains. `water_animations` porte un jeu d'images par TYPE employé.
   WaterPlane water;
   std::vector<WaterAnimation> water_animations;
+  // L'ÉCUME DU RIVAGE de cette nappe, sur le sol tel qu'il se dessine : elle
+  // se rebâtit avec lui. Voir `BuildShoreFoam`.
+  ShoreFoam shore_foam;
 
   // Ce que le client peint AU-DELÀ des bords, quand la carte flotte et qu'on
   // les voit. Vide quand la table du ciel ne cite pas la carte : le fond est
@@ -261,8 +265,13 @@ mapedit::MapEditReport ReshapeSceneGround(MapScene& scene,
                                           std::span<const mapedit::GroundEdit> edits);
 
 // REBÂTIT LE MAILLAGE DU SOL sur les hauteurs que `scene.gnd` porte, au
-// découpage du moment. À téléverser ensuite au renderer.
+// découpage du moment, et l'écume du rivage avec lui. À téléverser ensuite au
+// renderer.
 void RebuildSceneTerrain(MapScene& scene);
+
+// REBÂTIT L'ÉCUME DU RIVAGE sur le sol du moment : ses hauteurs et son
+// découpage. Ce que font aussi `RebuildSceneGround` et `RebuildSceneTerrain`.
+void RebuildSceneShoreFoam(MapScene& scene);
 
 // L'ÉDITION DE `map_name` dans l'installation : voir docs/adr/0118. Une carte
 // sans document n'en a aucune ; un document illisible n'en donne aucune, et le

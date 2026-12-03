@@ -76,17 +76,16 @@ std::vector<GndWaterZone> WaterZonesOf(const GndMap& gnd, const RswScene& rsw) {
   return {};
 }
 
-WaterPlane BuildWaterPlane(const GndMap& gnd, const RswScene& rsw,
-                           std::span<const std::uint8_t> invisible_tiles) {
-  WaterPlane plane;
-  const std::vector<GndWaterZone> zones = WaterZonesOf(gnd, rsw);
-  if (zones.empty() || gnd.width() <= 0 || gnd.height() <= 0) {
-    return plane;
+WaterCover WaterCoverOf(const GndMap& gnd, const RswScene& rsw,
+                        std::span<const std::uint8_t> invisible_tiles) {
+  WaterCover cover;
+  cover.zones = WaterZonesOf(gnd, rsw);
+  if (cover.zones.empty() || gnd.width() <= 0 || gnd.height() <= 0) {
+    return cover;
   }
-
+  const std::vector<GndWaterZone>& zones = cover.zones;
   const std::int32_t width = gnd.width();
   const std::int32_t height = gnd.height();
-  const float depth = static_cast<float>(height) * kWorldUnitsPerCube;
 
   // La découpe en zones est celle du GND — et elle ne vaut QUE si c'est lui qui
   // a donné les zones. Une nappe venue du RSW n'en a qu'une, qui couvre tout ;
@@ -118,17 +117,15 @@ WaterPlane BuildWaterPlane(const GndMap& gnd, const RswScene& rsw,
     return index >= 0 && tile < invisible_tiles.size() && invisible_tiles[tile] != 0;
   };
 
-  // Les sommets sont rassemblés par zone : chacune a sa texture et sa houle,
-  // donc son propre appel de dessin.
-  std::vector<std::vector<WaterVertex>> by_zone(zones.size());
-
+  cover.zone_by_cube.reserve(static_cast<std::size_t>(width) * static_cast<std::size_t>(height));
   for (std::int32_t y = 0; y < height; ++y) {
     for (std::int32_t x = 0; x < width; ++x) {
+      const std::size_t zone_index = zone_of(x, y);
+      cover.zone_by_cube.push_back(static_cast<std::uint32_t>(zone_index));
       const GndCube& cube = gnd.at(x, y);
       if (cube.tile_up == kNoTile || invisible(cube.tile_up)) {
         continue;
       }
-      const std::size_t zone_index = zone_of(x, y);
       const GndWaterZone& zone = zones[zone_index];
 
       // Le CREUX de la houle : sous lui, l'eau ne descend jamais. Un cube dont
@@ -140,47 +137,69 @@ WaterPlane BuildWaterPlane(const GndMap& gnd, const RswScene& rsw,
       const float trough = zone.level - zone.wave_height;
       const bool all_above =
           std::ranges::none_of(cube.corner_height, [trough](float h) { return h > trough; });
-      if (all_above) {
-        continue;
+      if (!all_above) {
+        cover.cubes.push_back(WaterCube{.cube_x = x, .cube_y = y, .zone = zone_index});
       }
-
-      const float left = static_cast<float>(x) * kWorldUnitsPerCube;
-      const float right = left + kWorldUnitsPerCube;
-      const float z_back = depth - static_cast<float>(y) * kWorldUnitsPerCube;
-      const float z_front = z_back + kWorldUnitsPerCube;
-
-      // La texture pave par carrés de quatre cubes. Le bord droit prend
-      // `(x & 3) + 1` et NON `(x + 1) & 3` : c'est ce qui fait que le dernier
-      // cube d'un carré va jusqu'à un, et que le premier du suivant repart de
-      // zéro sans couture.
-      const float u_low = static_cast<float>(x % kWaterTileCubes) / kWaterTileCubes;
-      const float u_high = u_low + 1.0F / kWaterTileCubes;
-      const float v_low = static_cast<float>(y % kWaterTileCubes) / kWaterTileCubes;
-      const float v_high = v_low + 1.0F / kWaterTileCubes;
-
-      // LA DIAGONALE DE CHAQUE COIN, en indices de cube. Le bord AVANT est une
-      // rangée plus près de l'observateur, donc une rangée de MOINS : l'axe Z
-      // du monde remonte les rangées du fichier.
-      const auto step = [](std::int32_t cube_x, std::int32_t cube_y) {
-        return static_cast<float>(cube_x + cube_y);
-      };
-      // L'ALTITUDE AU REPOS, houle éteinte. Négative, comme tout le terrain :
-      // le fichier compte vers le bas, la scène vers le haut. La houle s'y
-      // ajoute au dessin, où la phase change à chaque image.
-      const float rest = -zone.level;
-      const WaterVertex back_left{{left, rest, z_back}, {u_low, v_high}, step(x, y)};
-      const WaterVertex back_right{{right, rest, z_back}, {u_high, v_high}, step(x + 1, y)};
-      const WaterVertex front_left{{left, rest, z_front}, {u_low, v_low}, step(x, y - 1)};
-      const WaterVertex front_right{{right, rest, z_front}, {u_high, v_low}, step(x + 1, y - 1)};
-
-      std::vector<WaterVertex>& out = by_zone[zone_index];
-      out.push_back(back_left);
-      out.push_back(back_right);
-      out.push_back(front_left);
-      out.push_back(back_right);
-      out.push_back(front_right);
-      out.push_back(front_left);
     }
+  }
+  return cover;
+}
+
+WaterPlane BuildWaterPlane(const GndMap& gnd, const RswScene& rsw,
+                           std::span<const std::uint8_t> invisible_tiles) {
+  WaterPlane plane;
+  const WaterCover cover = WaterCoverOf(gnd, rsw, invisible_tiles);
+  if (cover.cubes.empty()) {
+    return plane;
+  }
+  const std::vector<GndWaterZone>& zones = cover.zones;
+  const float depth = static_cast<float>(gnd.height()) * kWorldUnitsPerCube;
+
+  // Les sommets sont rassemblés par zone : chacune a sa texture et sa houle,
+  // donc son propre appel de dessin.
+  std::vector<std::vector<WaterVertex>> by_zone(zones.size());
+
+  for (const WaterCube& water_cube : cover.cubes) {
+    const std::int32_t x = water_cube.cube_x;
+    const std::int32_t y = water_cube.cube_y;
+    const GndWaterZone& zone = zones[water_cube.zone];
+
+    const float left = static_cast<float>(x) * kWorldUnitsPerCube;
+    const float right = left + kWorldUnitsPerCube;
+    const float z_back = depth - static_cast<float>(y) * kWorldUnitsPerCube;
+    const float z_front = z_back + kWorldUnitsPerCube;
+
+    // La texture pave par carrés de quatre cubes. Le bord droit prend
+    // `(x & 3) + 1` et NON `(x + 1) & 3` : c'est ce qui fait que le dernier
+    // cube d'un carré va jusqu'à un, et que le premier du suivant repart de
+    // zéro sans couture.
+    const float u_low = static_cast<float>(x % kWaterTileCubes) / kWaterTileCubes;
+    const float u_high = u_low + 1.0F / kWaterTileCubes;
+    const float v_low = static_cast<float>(y % kWaterTileCubes) / kWaterTileCubes;
+    const float v_high = v_low + 1.0F / kWaterTileCubes;
+
+    // LA DIAGONALE DE CHAQUE COIN, en indices de cube. Le bord AVANT est une
+    // rangée plus près de l'observateur, donc une rangée de MOINS : l'axe Z
+    // du monde remonte les rangées du fichier.
+    const auto step = [](std::int32_t cube_x, std::int32_t cube_y) {
+      return static_cast<float>(cube_x + cube_y);
+    };
+    // L'ALTITUDE AU REPOS, houle éteinte. Négative, comme tout le terrain :
+    // le fichier compte vers le bas, la scène vers le haut. La houle s'y
+    // ajoute au dessin, où la phase change à chaque image.
+    const float rest = -zone.level;
+    const WaterVertex back_left{{left, rest, z_back}, {u_low, v_high}, step(x, y)};
+    const WaterVertex back_right{{right, rest, z_back}, {u_high, v_high}, step(x + 1, y)};
+    const WaterVertex front_left{{left, rest, z_front}, {u_low, v_low}, step(x, y - 1)};
+    const WaterVertex front_right{{right, rest, z_front}, {u_high, v_low}, step(x + 1, y - 1)};
+
+    std::vector<WaterVertex>& out = by_zone[water_cube.zone];
+    out.push_back(back_left);
+    out.push_back(back_right);
+    out.push_back(front_left);
+    out.push_back(back_right);
+    out.push_back(front_right);
+    out.push_back(front_left);
   }
 
   for (std::size_t index = 0; index < zones.size(); ++index) {

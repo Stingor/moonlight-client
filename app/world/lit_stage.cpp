@@ -138,7 +138,8 @@ ro::core::Result<MapStage> LitStage::MountPrepared() {
   spare_models_ready_ = false;
   background_ = BackgroundOf(*stage_);
   model_clock_.Rebase(outgoing.scene.models, stage_->scene.models);
-  if (auto uploaded = water_.Upload(stage_->scene.water, stage_->scene.water_animations);
+  if (auto uploaded = water_.Upload(stage_->scene.water, stage_->scene.shore_foam,
+                                    stage_->scene.water_animations);
       !uploaded) {
     return std::unexpected(uploaded.error());
   }
@@ -167,10 +168,12 @@ LitFrame LitStage::Begin(const GraphicsOptions& graphics, bool fog_shown,
                          std::uint32_t elapsed_ms) {
   // LE SOL ARRONDI comme en partie. Un refus de la carte graphique laisse le sol
   // d'avant : la scène reste debout.
-  if (auto rounded = SyncStageGround(*stage_, terrain_, graphics.rounded_ground()); !rounded) {
+  if (auto rounded = SyncStageGround(*stage_, terrain_, water_, graphics.rounded_ground());
+      !rounded) {
     ro::core::LogWarning("scène éclairée : sol non rebâti — {}",
                          ro::core::Describe(rounded.error()));
   }
+  water_.set_shore_foam_shown(graphics.shore_foam());
   LitFrame frame;
   frame.fog_shown = fog_shown;
   frame.fog = FogOf(*stage_, fog_shown);

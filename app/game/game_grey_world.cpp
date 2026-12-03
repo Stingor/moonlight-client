@@ -13,8 +13,8 @@ ro::core::Result<void> Game::FollowMapRelief() {
     return followed;
   }
   // ⚠ APRÈS GREYWORLD, qui relit la carte avec son sol d'origine.
-  if (auto rounded =
-          SyncStageGround(*stage_, terrain_, settings_->options().graphics().rounded_ground());
+  if (auto rounded = SyncStageGround(*stage_, terrain_, water_,
+                                     settings_->options().graphics().rounded_ground());
       !rounded) {
     return rounded;
   }

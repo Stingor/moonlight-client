@@ -133,6 +133,7 @@ struct MapStageRead {
 // celle du téléversement.
 [[nodiscard]] ro::core::Result<void> SyncStageGround(MapStage& stage,
                                                      ro::render::TerrainRenderer& terrain,
+                                                     ro::render::WaterRenderer& water,
                                                      bool rounded);
 
 // LE RELIEF SELON L'ÉDITION : quand `edits` diffère de ce que la scène porte,
@@ -180,7 +181,8 @@ inline constexpr double kLiveGroundRemeshMs = 33.0;
 // reçoivent du sol, téléverse, et mesure ce que cela a coûté. Rien quand le
 // maillage est à jour. L'erreur rendue est celle du téléversement.
 [[nodiscard]] ro::core::Result<void> RemeshStageGround(MapStage& stage,
-                                                       ro::render::TerrainRenderer& terrain);
+                                                       ro::render::TerrainRenderer& terrain,
+                                                       ro::render::WaterRenderer& water);
 
 // LE NOM DU JEU, que le joueur voit dans la barre de titre.
 //

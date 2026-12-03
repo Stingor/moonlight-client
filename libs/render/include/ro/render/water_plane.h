@@ -116,6 +116,28 @@ struct WaterAnimation {
 [[nodiscard]] std::vector<formats::GndWaterZone> WaterZonesOf(const formats::GndMap& gnd,
                                                               const formats::RswScene& rsw);
 
+// LES CUBES QUE L'EAU PEUT ATTEINDRE, chacun avec sa zone : ce que la nappe
+// et l'écume du rivage se partagent, pour ne jamais en juger différemment.
+// Voir `BuildWaterPlane` pour la règle, et pour `invisible_tiles`.
+struct WaterCube {
+  std::int32_t cube_x = 0;
+  std::int32_t cube_y = 0;
+  // Rang dans `WaterCover::zones`.
+  std::size_t zone = 0;
+};
+
+struct WaterCover {
+  std::vector<formats::GndWaterZone> zones;
+  // Rangée par rangée, puis colonne par colonne.
+  std::vector<WaterCube> cubes;
+  // LA ZONE DE CHAQUE CUBE DE LA CARTE, rangée par rangée, qu'il ait de l'eau
+  // ou non : le rivage se mesure aussi sur la terre ferme. Vide sans eau.
+  std::vector<std::uint32_t> zone_by_cube;
+};
+
+[[nodiscard]] WaterCover WaterCoverOf(const formats::GndMap& gnd, const formats::RswScene& rsw,
+                                      std::span<const std::uint8_t> invisible_tiles = {});
+
 // Bâtit la nappe : un quadrilatère par cube que l'eau peut atteindre.
 //
 // ⚠ « PEUT ATTEINDRE », PAS « ATTEINT » : le cube est retenu dès qu'un de ses

@@ -78,9 +78,16 @@ WaterRenderer::WaterRenderer(WaterRenderer&& other) noexcept
       animations_(std::move(other.animations_)),
       zones_(std::move(other.zones_)),
       vertex_array_(other.vertex_array_),
-      vertex_buffer_(other.vertex_buffer_) {
+      vertex_buffer_(other.vertex_buffer_),
+      foam_program_(std::move(other.foam_program_)),
+      foam_zones_(std::move(other.foam_zones_)),
+      foam_vertex_array_(other.foam_vertex_array_),
+      foam_vertex_buffer_(other.foam_vertex_buffer_),
+      shore_foam_shown_(other.shore_foam_shown_) {
   other.vertex_array_ = 0;
   other.vertex_buffer_ = 0;
+  other.foam_vertex_array_ = 0;
+  other.foam_vertex_buffer_ = 0;
 }
 
 WaterRenderer& WaterRenderer::operator=(WaterRenderer&& other) noexcept {
@@ -90,6 +97,11 @@ WaterRenderer& WaterRenderer::operator=(WaterRenderer&& other) noexcept {
     zones_ = std::move(other.zones_);
     std::swap(vertex_array_, other.vertex_array_);
     std::swap(vertex_buffer_, other.vertex_buffer_);
+    foam_program_ = std::move(other.foam_program_);
+    foam_zones_ = std::move(other.foam_zones_);
+    std::swap(foam_vertex_array_, other.foam_vertex_array_);
+    std::swap(foam_vertex_buffer_, other.foam_vertex_buffer_);
+    shore_foam_shown_ = other.shore_foam_shown_;
   }
   return *this;
 }
@@ -101,6 +113,12 @@ WaterRenderer::~WaterRenderer() {
   if (vertex_array_ != 0) {
     glDeleteVertexArrays(1, &vertex_array_);
   }
+  if (foam_vertex_buffer_ != 0) {
+    glDeleteBuffers(1, &foam_vertex_buffer_);
+  }
+  if (foam_vertex_array_ != 0) {
+    glDeleteVertexArrays(1, &foam_vertex_array_);
+  }
 }
 
 core::Result<WaterRenderer> WaterRenderer::Create() {
@@ -109,14 +127,22 @@ core::Result<WaterRenderer> WaterRenderer::Create() {
   if (!program) {
     return std::unexpected(program.error());
   }
+  auto foam_program = LinkShoreFoamProgram();
+  if (!foam_program) {
+    return std::unexpected(foam_program.error());
+  }
   WaterRenderer renderer;
   renderer.program_ = std::move(*program);
+  renderer.foam_program_ = std::move(*foam_program);
   return renderer;
 }
 
-core::Result<void> WaterRenderer::Upload(const WaterPlane& plane,
+core::Result<void> WaterRenderer::Upload(const WaterPlane& plane, const ShoreFoam& shore_foam,
                                          const std::vector<WaterAnimation>& animations) {
   zones_ = plane.zones;
+  if (auto uploaded = UploadShoreFoam(shore_foam); !uploaded) {
+    return uploaded;
+  }
 
   animations_.clear();
   animations_.reserve(animations.size());
@@ -195,9 +221,9 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
   // cohérente, et en éliminer ferait disparaître des morceaux de nappe.
   glDisable(GL_CULL_FACE);
 
+  const glm::mat4 view_projection = camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix();
   program_.Use();
-  program_.SetMatrix4("u_view_projection",
-                      camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix());
+  program_.SetMatrix4("u_view_projection", view_projection);
   program_.SetInt("u_texture", 0);
   program_.SetFloat("u_opacity", kWaterOpacity);
   program_.SetVector3("u_sky_light", sky_light);
@@ -217,6 +243,11 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
                  static_cast<GLsizei>(zone.vertex_count));
   }
   glBindVertexArray(0);
+
+  // 🔴 APRÈS TOUTE LA NAPPE : l'écume se pose sur l'eau, jamais dessous.
+  if (shore_foam_shown_) {
+    DrawShoreFoam(view_projection, elapsed_ms, fog, sky_light);
+  }
 
   glDepthMask(GL_TRUE);
   glDisable(GL_BLEND);
