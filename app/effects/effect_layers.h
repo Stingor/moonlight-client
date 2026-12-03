@@ -37,11 +37,13 @@ namespace moonclient {
 //
 // `fog` va à ce que le client peint sous le brouillard : les cases de terrain,
 // et les nœuds dont le mot de rendu le demande. Voir `EffectLotIsFogged`.
+// `lighting` va à la matière des nœuds et des classes : voir `EffectLighting`.
 void DrawEffectLayers(EffectsInPlay& effects, EffectNodesInPlay& nodes, ActorSounds& sounds,
                       ActorFootprints& footprints, ItemDrops& drops, const SoundStage& scene,
                       ro::render::SpriteRenderer& sprites,
                       ro::render::EffectRenderer& effect_renderer,
                       ro::render::GroundQuadRenderer& ground_quads, float aspect_ratio,
-                      float viewport_width, float viewport_height, const ro::render::SceneFog& fog);
+                      float viewport_width, float viewport_height, const ro::render::SceneFog& fog,
+                      const ro::render::EffectLighting& lighting = ro::render::EffectLighting());
 
 }  // namespace moonclient

@@ -19,6 +19,7 @@
 #include "ro/render/effect_scene.h"
 #include "ro/render/effect_texture_touchup.h"
 #include "ro/render/fog_shader.h"
+#include "ro/render/point_light_shader.h"
 #include "ro/render/sprite_billboard.h"
 
 #include "scene_glow.h"
@@ -80,6 +81,10 @@ GLenum BlendFactorOf(std::int32_t blend, GLenum fallback) {
   }
 }
 
+// Les facteurs qu'un fichier tait : une addition, que l'alpha de la source pèse.
+constexpr GLenum kSilentSourceBlend = GL_SRC_ALPHA;
+constexpr GLenum kSilentDestinationBlend = GL_ONE;
+
 // Le même panneau que pour un sprite : la FORME face à l'écran, la PROFONDEUR
 // d'un panneau debout au même endroit. Voir sprite_billboard.h.
 constexpr std::string_view kVertexShader = R"GLSL(
@@ -93,16 +98,31 @@ layout(location = 4) in float a_fogged;
 // Un pour un quad APLATI au premier plan : sa texture se pose sans correction
 // de perspective, comme sur un sommet dont la profondeur est la même partout.
 layout(location = 5) in float a_affine;
+// Un pour un quad de MATIÈRE, zéro pour une lueur : voir `EffectLighting`.
+layout(location = 6) in float a_lit;
 
 uniform mat4 u_view_projection;
+// Ce que l'heure du ciel laisse de la lumière de midi : voir `SceneLight::daylight`.
+uniform vec3 u_daylight;
+
+// LA LUMIÈRE PONCTUELLE D'UN SOMMET D'EFFET se lit à sa place, sans avancer
+// vers la lumière : aucun effet ne se dessine dans une carte d'ombre, il ne
+// peut donc pas s'y ombrer lui-même.
+const float kEffectPointPull = 0.0;
 
 out vec2 v_texture_uv;
 noperspective out vec2 v_texture_uv_affine;
 flat out float v_affine;
 out vec4 v_tint;
 out float v_fog_kept;
+// Le facteur de lumière du sommet : un pour une lueur.
+out vec3 v_light;
 
 void main() {
+    // LA LUMIÈRE PONCTUELLE S'AJOUTE AU FACTEUR DU JOUR, comme sur un sprite :
+    // la nuit ne l'assombrit pas.
+    v_light = a_lit > 0.5 ? u_daylight + PointLightingPulled(a_position, kEffectPointPull)
+                          : vec3(1.0);
     v_texture_uv = a_texture_uv;
     v_texture_uv_affine = a_texture_uv;
     v_affine = a_affine;
@@ -135,6 +155,7 @@ noperspective in vec2 v_texture_uv_affine;
 flat in float v_affine;
 in vec4 v_tint;
 in float v_fog_kept;
+in vec3 v_light;
 
 uniform sampler2D u_texture;
 
@@ -155,12 +176,15 @@ void main() {
     if (color.a < kAlphaReference) {
         discard;
     }
-    frag_color = vec4(Fogged(color.rgb, v_fog_kept), color.a);
+    frag_color = vec4(Fogged(color.rgb * v_light, v_fog_kept), color.a);
     glow_color = frag_color;
 }
 )GLSL";
 
 constexpr std::size_t kVerticesPerQuad = 6;
+
+// L'emplacement de `a_lit`.
+constexpr GLuint kLitAttribute = 6;
 
 // L'alpha le plus haut qu'un sommet porte.
 constexpr std::uint8_t kOpaqueAlpha = 255;
@@ -184,7 +208,16 @@ struct EffectRenderer::EffectVertex {
   float fogged;
   // Voir `a_affine`.
   float affine = 0.0F;
+  // Voir `a_lit`.
+  float lit = 0.0F;
 };
+
+bool EffectBlendReceivesLight(std::int32_t source_blend, std::int32_t destination_blend) {
+  const GLenum source = BlendFactorOf(source_blend, kSilentSourceBlend);
+  const GLenum destination = BlendFactorOf(destination_blend, kSilentDestinationBlend);
+  return (source == GL_SRC_ALPHA || source == GL_ONE) &&
+         (destination == GL_ONE_MINUS_SRC_ALPHA || destination == GL_ZERO);
+}
 
 // Un quad prêt à dessiner : sa géométrie, sa texture, et son mélange à lui.
 struct EffectRenderer::PreparedQuad {
@@ -215,7 +248,7 @@ void EffectRenderer::Dye(PreparedQuad& prepared, const EffectDye& dye) {
 // profondeur qu'on n'éprouve pas, le mélange par quad, la remise en état — est
 // une décision, et la dédoubler la ferait diverger au premier changement.
 void EffectRenderer::PaintQuads(const glm::mat4& view_projection, DepthTest depth_test,
-                                const SceneFog& fog) {
+                                const SceneFog& fog, const EffectLighting& lighting) {
   if (prepared_.empty()) {
     return;
   }
@@ -254,6 +287,8 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, DepthTest dept
   program_.SetMatrix4("u_view_projection", view_projection);
   program_.SetInt("u_texture", 0);
   SetFogUniforms(program_, fog);
+  program_.SetVector3("u_daylight", lighting.daylight);
+  SetPointLightUniforms(program_, lighting.points != nullptr ? *lighting.points : PointLightSet());
 
   // ⚠ LES QUADS VOISINS D'UNE MÊME TEXTURE ET D'UN MÊME MÉLANGE PARTENT
   // ENSEMBLE : l'ordre de dessin ne change pas, seul le nombre d'appels baisse.
@@ -353,8 +388,9 @@ void EffectRenderer::Release() noexcept {
 }
 
 core::Result<EffectRenderer> EffectRenderer::Create() {
-  auto program = GlProgram::Link(WithFog(kVertexShader, kFogVertexGlsl),
-                                 WithDye(WithFog(kFragmentShader, kFogFragmentGlsl)));
+  auto program =
+      GlProgram::Link(WithPointLights(WithFog(kVertexShader, kFogVertexGlsl), kPointLightGlsl),
+                      WithDye(WithFog(kFragmentShader, kFogFragmentGlsl)));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -393,6 +429,9 @@ core::Result<EffectRenderer> EffectRenderer::Create() {
   glEnableVertexAttribArray(5);
   glVertexAttribPointer(5, 1, GL_FLOAT, GL_FALSE, stride,
                         reinterpret_cast<void*>(offsetof(EffectVertex, affine)));
+  glEnableVertexAttribArray(kLitAttribute);
+  glVertexAttribPointer(kLitAttribute, 1, GL_FLOAT, GL_FALSE, stride,
+                        reinterpret_cast<void*>(offsetof(EffectVertex, lit)));
   glBindVertexArray(0);
   return renderer;
 }
@@ -528,7 +567,8 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
 }
 
 void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnWorldQuads> lots,
-                                    float aspect_ratio, const SceneFog& fog) {
+                                    float aspect_ratio, const SceneFog& fog,
+                                    const EffectLighting& lighting) {
   if (lots.empty()) {
     return;
   }
@@ -613,14 +653,21 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
       // LE SEAU DÉCIDE AUSSI DU BROUILLARD (`EffectLotIsFogged`), et un quad
       // aplati passe HORS DU BROUILLARD : sa profondeur n'en est plus une.
       const float fog_factor = !in_front && EffectLotIsFogged(lot->render_word) ? 1.0F : 0.0F;
+      // LA MATIÈRE S'ÉCLAIRE, la lueur non ; et ce qu'« assombrir » peint en
+      // alpha reste une lueur teinte.
+      const float lit =
+          !prepared.darkened && EffectBlendReceivesLight(blend_mode.source, blend_mode.destination)
+              ? 1.0F
+              : 0.0F;
       for (std::size_t vertex = 0; vertex < kEffectQuadVertexCount; ++vertex) {
         const std::size_t corner = kEffectQuadVertexCorners[vertex];
         vertices_.push_back(EffectVertex{(*placed)[vertex].position, quad.texture_uv[corner],
                                          quad.tint, (*placed)[vertex].depth_position, fog_factor,
-                                         in_front ? 1.0F : 0.0F});
+                                         in_front ? 1.0F : 0.0F, lit});
       }
     }
-    PaintQuads(camera_transform, depth_tested_pass ? DepthTest::kOn : DepthTest::kOff, fog);
+    PaintQuads(camera_transform, depth_tested_pass ? DepthTest::kOn : DepthTest::kOff, fog,
+               lighting);
   };
   paint(true);
   paint(false);

@@ -377,8 +377,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // `shaded` : ce qui se tient au sol, que l'ombre du soleil assombrit et que
   // l'heure du ciel baisse. ⚠ L'HEURE SEULEMENT QUAND LE CIEL EN A UNE : la nuit
   // du serveur, elle, n'assombrit pas les corps, comme dans le jeu. Les lumières
-  // ponctuelles n'éclairent qu'eux aussi : ni halos, ni effets, ni nombres.
+  // ponctuelles n'éclairent qu'eux et la matière des effets : voir `EffectLighting`.
   const glm::vec3 body_daylight = sky.body_shown ? sky.light.daylight : glm::vec3(1.0F);
+  const ro::render::EffectLighting effect_lighting{.daylight = body_daylight, .points = &points};
   const auto paint = [this, &fog, &sun, &body_daylight, &points](
                          std::span<const ro::render::DrawnActor> actors_to_draw,
                          ro::render::SpriteRenderer::DepthWrite depth,
@@ -412,7 +413,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
     }
     // Et les sprites que leur mot range dans la même file : l'ombre d'un
     // costume, que le corps recouvre.
-    PaintClassSpritesBehindActors(*effects_, sprites_, camera_, aspect_ratio_, fog);
+    PaintClassSpritesBehindActors(*effects_, sprites_, camera_, aspect_ratio_, fog,
+                                  effect_lighting);
   }
   // LES MODÈLES AVANT LES SPRITES : ce sont des volumes, qui écrivent leur
   // profondeur, et un sprite qui passe derrière doit s'y couper.
@@ -524,7 +526,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   effects_->NoticeDrawGate(world_, &party_);
   DrawEffectLayers(*effects_, *effect_nodes_, *actor_sounds_, footprints_, drops_, scene, sprites_,
                    effect_renderer_, pieces_.effect_ground, aspect_ratio_,
-                   static_cast<float>(size_.width), static_cast<float>(size_.height), fog);
+                   static_cast<float>(size_.width), static_cast<float>(size_.height), fog,
+                   effect_lighting);
   // LES LUMIÈRES DES SORTS QUI VIENNENT DE SE PEINDRE, pour l'image suivante.
   effect_lights_.clear();
   if (settings_->options().graphics().effect_lights()) {

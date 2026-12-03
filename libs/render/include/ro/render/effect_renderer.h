@@ -21,6 +21,7 @@
 #include "ro/render/flame_renderer.h"
 #include "ro/render/gl_program.h"
 #include "ro/render/gl_texture.h"
+#include "ro/render/point_lights.h"
 #include "ro/render/scene_fog.h"
 
 namespace ro::render {
@@ -115,6 +116,27 @@ struct DrawnWorldQuads {
   std::optional<EffectDye> dye;
 };
 
+// LA LUMIÈRE QU'UN EFFET DE MATIÈRE REÇOIT : celle d'un sprite, ni plus ni
+// moins — le facteur de l'heure, et les lumières ponctuelles qui s'y ajoutent
+// sans que la nuit les baisse. Ni la lumière cuite de la carte, ni l'ombre du
+// soleil : les corps n'en reçoivent pas non plus, et un rocher plus sombre que
+// le monstre qu'il traverse jurerait autant qu'un rocher clair dans la nuit.
+//
+// ⚠ SEULS LES QUADS MÉLANGÉS PAR LEUR ALPHA S'ÉCLAIRENT : une lueur additive
+// EST de la lumière, et la nuit ne l'éteint pas. Voir `EffectBlendReceivesLight`.
+struct EffectLighting {
+  glm::vec3 daylight{1.0F};
+  // Nul : aucune lumière ponctuelle. ⚠ L'APPELANT LE GARDE EN VIE pendant le dessin.
+  const PointLightSet* points = nullptr;
+};
+
+// Vrai quand un quad de ce mélange — deux facteurs de Direct3D, zéro pour
+// celui que le fichier tait — est de la MATIÈRE : il recouvre le fond par son
+// alpha, ou le remplace. Une addition, une multiplication par le fond, ou un
+// facteur qui lit la destination n'en sont pas.
+[[nodiscard]] bool EffectBlendReceivesLight(std::int32_t source_blend,
+                                            std::int32_t destination_blend);
+
 // UN LOT DE QUADS D'ÉCRAN, et l'image qu'ils partagent.
 //
 // La QUATRIÈME voie du client (ADR 0022) : ses sommets sortent déjà
@@ -178,8 +200,11 @@ class EffectRenderer {
   // `fog` ne prend que les lots dont le mot de rendu se vide sous le
   // brouillard : voir `EffectLotIsFogged`. Un effet en fichier et la voie
   // d'écran n'en reçoivent jamais.
+  //
+  // `lighting` n'éclaire que les quads de matière : voir `EffectLighting`.
   void DrawWorldQuads(const Camera& camera, std::span<const DrawnWorldQuads> lots,
-                      float aspect_ratio, const SceneFog& fog = SceneFog());
+                      float aspect_ratio, const SceneFog& fog = SceneFog(),
+                      const EffectLighting& lighting = EffectLighting());
 
   // Dessine des quads déjà posés EN PIXELS, dans l'ordre donné.
   //
@@ -234,7 +259,8 @@ class EffectRenderer {
   // Rend la texture d'un chemin, en la téléversant à la première demande.
   [[nodiscard]] const GlTexture* TextureFor(const std::string& path, const formats::Image& image);
   // Téléverse `vertices_` et peint `prepared_`, un lot de mélange à la fois.
-  void PaintQuads(const glm::mat4& view_projection, DepthTest depth_test, const SceneFog& fog);
+  void PaintQuads(const glm::mat4& view_projection, DepthTest depth_test, const SceneFog& fog,
+                  const EffectLighting& lighting = EffectLighting());
   // Pose sur un quad la teinture de son effet, et le mélange qu'elle impose.
   static void Dye(PreparedQuad& prepared, const EffectDye& dye);
 

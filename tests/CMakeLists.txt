@@ -1487,6 +1487,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         render/game_images_test.cpp
         render/sun_shadow_map_test.cpp
         render/effect_dye_gl_test.cpp
+        render/effect_lighting_gl_test.cpp
         render/flame_gl_test.cpp
         render/point_light_stage_test.cpp
         render/shadow_sight_test.cpp

@@ -38,8 +38,8 @@ void DrawEffectLayers(EffectsInPlay& effects, EffectNodesInPlay& nodes, ActorSou
                       ro::render::SpriteRenderer& sprites,
                       ro::render::EffectRenderer& effect_renderer,
                       ro::render::GroundQuadRenderer& ground_quads, float aspect_ratio,
-                      float viewport_width, float viewport_height,
-                      const ro::render::SceneFog& fog) {
+                      float viewport_width, float viewport_height, const ro::render::SceneFog& fog,
+                      const ro::render::EffectLighting& lighting) {
   // 🔴 LA TROUPE APPREND SA CARTE AVANT DE BATTRE, et c'est ce qui manquait : un
   // nœud qui rebondit cherche le sol à chaque tic, et sans réponse il le
   // traverse — les pièces d'`EF_COIN` ne sonnaient pas pour cette seule raison.
@@ -188,7 +188,8 @@ void DrawEffectLayers(EffectsInPlay& effects, EffectNodesInPlay& nodes, ActorSou
                                 .aspect_ratio = aspect_ratio,
                                 .viewport_width = viewport_width,
                                 .viewport_height = viewport_height,
-                                .fog = fog};
+                                .fog = fog,
+                                .lighting = lighting};
   PaintEffectsUnderStr(effects, nodes, painters);
   PaintStrEffects(effects, nodes, played, painters);
   // ET LES SONS DE LA TROUPE, juste après le battement qui les a fait avoir :

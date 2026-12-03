@@ -44,6 +44,27 @@ void PlaceGroundCells(const DrawnGroundCells& lot, const ro::formats::GndMap& gn
   }
 }
 
+// UN LOT DE SPRITES D'EFFET. LA MATIÈRE S'ÉCLAIRE comme un corps, sans l'ombre
+// du soleil ; une lueur additive garde sa pleine force. Voir
+// `ro::render::EffectLighting`.
+void PaintEffectSpriteLot(ro::render::SpriteRenderer& sprites, const ro::render::Camera& camera,
+                          std::span<const ro::render::DrawnActor> actors, float aspect_ratio,
+                          bool additive, bool depth_tested, const ro::render::SceneFog& fog,
+                          const ro::render::EffectLighting& lighting) {
+  using Sprites = ro::render::SpriteRenderer;
+  const Sprites::DepthTest depth_test =
+      depth_tested ? Sprites::DepthTest::kOn : Sprites::DepthTest::kOff;
+  if (additive) {
+    sprites.Draw(camera, actors, aspect_ratio, Sprites::Blending::kAdditive,
+                 Sprites::DepthWrite::kOff, depth_test, fog);
+    return;
+  }
+  sprites.Draw(camera, actors, aspect_ratio, Sprites::Blending::kOver, Sprites::DepthWrite::kOff,
+               depth_test, fog, Sprites::DrawOrder::kFarthestFirst,
+               Sprites::BodySilhouette::kIgnored, ro::render::SunShadowView(), lighting.daylight,
+               lighting.points != nullptr ? *lighting.points : ro::render::PointLightSet());
+}
+
 // Les SPRITES des nœuds du lot demandé : ceux qui passent sous les `.str`, ou
 // les autres.
 void PaintNodeSprites(EffectNodesInPlay& nodes, const EffectPainters& to, bool before_str) {
@@ -51,13 +72,8 @@ void PaintNodeSprites(EffectNodesInPlay& nodes, const EffectPainters& to, bool b
     if (lot.paints_before_str != before_str) {
       continue;
     }
-    to.sprites->Draw(*to.camera, lot.actors, to.aspect_ratio,
-                     lot.additive ? ro::render::SpriteRenderer::Blending::kAdditive
-                                  : ro::render::SpriteRenderer::Blending::kOver,
-                     ro::render::SpriteRenderer::DepthWrite::kOff,
-                     lot.depth_tested ? ro::render::SpriteRenderer::DepthTest::kOn
-                                      : ro::render::SpriteRenderer::DepthTest::kOff,
-                     to.fog);
+    PaintEffectSpriteLot(*to.sprites, *to.camera, lot.actors, to.aspect_ratio, lot.additive,
+                         lot.depth_tested, to.fog, to.lighting);
   }
 }
 
@@ -65,18 +81,14 @@ void PaintNodeSprites(EffectNodesInPlay& nodes, const EffectPainters& to, bool b
 // les autres. Ceux qui passent sous les corps se peignent ailleurs, avant eux.
 void PaintClassSprites(EffectsInPlay& effects, ro::render::SpriteRenderer& sprites,
                        const ro::render::Camera& camera, float aspect_ratio,
-                       const ro::render::SceneFog& fog, bool behind_actors, bool before_str) {
+                       const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting,
+                       bool behind_actors, bool before_str) {
   for (const EffectClassesInPlay::SpriteBatch& lot : effects.Classes().SpriteBatches()) {
     if (lot.behind_actors != behind_actors || (!behind_actors && lot.before_str != before_str)) {
       continue;
     }
-    sprites.Draw(camera, lot.actors, aspect_ratio,
-                 lot.additive ? ro::render::SpriteRenderer::Blending::kAdditive
-                              : ro::render::SpriteRenderer::Blending::kOver,
-                 ro::render::SpriteRenderer::DepthWrite::kOff,
-                 lot.depth_tested ? ro::render::SpriteRenderer::DepthTest::kOn
-                                  : ro::render::SpriteRenderer::DepthTest::kOff,
-                 fog);
+    PaintEffectSpriteLot(sprites, camera, lot.actors, aspect_ratio, lot.additive, lot.depth_tested,
+                         fog, lighting);
   }
 }
 
@@ -91,7 +103,7 @@ void PaintWorldQuads(std::span<const ro::render::DrawnWorldQuads> lots, const Ef
     }
   }
   if (!kept.empty()) {
-    to.effects->DrawWorldQuads(*to.camera, kept, to.aspect_ratio, to.fog);
+    to.effects->DrawWorldQuads(*to.camera, kept, to.aspect_ratio, to.fog, to.lighting);
   }
 }
 
@@ -130,14 +142,16 @@ void PaintEffectsUnderStr(EffectsInPlay& effects, EffectNodesInPlay& nodes,
   // LES FLAMMES CALCULÉES des torches, avec les sprites des nœuds : leur mot de
   // rendu les range sous les `.str`. Voir `ro/render/flame.h`.
   to.effects->DrawFlames(*to.camera, nodes.flames().drawn(), to.aspect_ratio, to.fog);
-  PaintClassSprites(effects, *to.sprites, *to.camera, to.aspect_ratio, to.fog, false, true);
+  PaintClassSprites(effects, *to.sprites, *to.camera, to.aspect_ratio, to.fog, to.lighting, false,
+                    true);
   PaintWorldQuads(nodes.WorldQuads(), to, true);
 }
 
 void PaintClassSpritesBehindActors(EffectsInPlay& effects, ro::render::SpriteRenderer& sprites,
                                    const ro::render::Camera& camera, float aspect_ratio,
-                                   const ro::render::SceneFog& fog) {
-  PaintClassSprites(effects, sprites, camera, aspect_ratio, fog, true, true);
+                                   const ro::render::SceneFog& fog,
+                                   const ro::render::EffectLighting& lighting) {
+  PaintClassSprites(effects, sprites, camera, aspect_ratio, fog, lighting, true, true);
 }
 
 void PaintStrEffects(EffectsInPlay& effects, EffectNodesInPlay& nodes,
@@ -150,7 +164,8 @@ void PaintStrEffects(EffectsInPlay& effects, EffectNodesInPlay& nodes,
   PaintNodeSprites(nodes, to, false);
   // ET LES SPRITES DES CLASSES D'EFFET que leur mot range après les `.str`,
   // composés au même battement qu'eux.
-  PaintClassSprites(effects, *to.sprites, *to.camera, to.aspect_ratio, to.fog, false, false);
+  PaintClassSprites(effects, *to.sprites, *to.camera, to.aspect_ratio, to.fog, to.lighting, false,
+                    false);
 }
 
 void PaintEffectsLast(EffectsInPlay& effects, EffectNodesInPlay& nodes, const EffectPainters& to) {

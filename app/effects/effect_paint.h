@@ -45,15 +45,18 @@ struct EffectPainters {
   float viewport_width = 0.0F;
   float viewport_height = 0.0F;
   ro::render::SceneFog fog;
+  // La lumière de la matière des effets : voir `ro::render::EffectLighting`.
+  ro::render::EffectLighting lighting;
 };
 
 // Ce qui passe SOUS les fichiers `.str`.
 // LES SPRITES DE CLASSE QUI PASSENT SOUS LES CORPS — la file du sol : à peindre
 // AVANT les acteurs, qui les recouvrent. Ce sont ceux de l'image précédente,
 // comme les fichiers qui passent derrière les corps.
-void PaintClassSpritesBehindActors(EffectsInPlay& effects, ro::render::SpriteRenderer& sprites,
-                                   const ro::render::Camera& camera, float aspect_ratio,
-                                   const ro::render::SceneFog& fog);
+void PaintClassSpritesBehindActors(
+    EffectsInPlay& effects, ro::render::SpriteRenderer& sprites, const ro::render::Camera& camera,
+    float aspect_ratio, const ro::render::SceneFog& fog,
+    const ro::render::EffectLighting& lighting = ro::render::EffectLighting());
 
 void PaintEffectsUnderStr(EffectsInPlay& effects, EffectNodesInPlay& nodes,
                           const EffectPainters& to);
