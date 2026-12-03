@@ -26311,3 +26311,9 @@ tr: Effect glow
 
 fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les torches brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
 tr: The light of spells spills around them, like a glare too bright for the eye: Storm Gust, Magnus Exorcismus, Warp Portal and torches shine. Only the light that effects ADD to the picture gets it; scenery, characters and smoke get none.\n\nThe original client has none, and the graphics card works harder.
+
+fr: Effet maquette
+tr: Miniature effect
+
+fr: Le haut et le bas de l'image se floutent et une bande reste nette autour du personnage : la ville paraît une maquette photographiée de près.\n\nLe client d'origine n'en a pas.
+tr: The top and bottom of the picture blur while a band stays sharp around the character: the town looks like a scale model photographed up close.\n\nThe original client has none.

@@ -23,6 +23,7 @@ constexpr const char* kColdLightKey = "light_cold";
 constexpr const char* kSunShadowsKey = "render_shadows_of_the_sun";
 constexpr const char* kAmbientOcclusionKey = "render_ambient_occlusion";
 constexpr const char* kEffectBloomKey = "render_effect_bloom";
+constexpr const char* kTiltShiftKey = "render_tilt_shift";
 constexpr const char* kEffectLightsKey = "light_from_effects";
 constexpr const char* kMapEffectsUnboundedKey = "effects_of_the_map_at_any_distance";
 constexpr const char* kRoundedGroundKey = "ground_rounded";
@@ -198,6 +199,19 @@ float GraphicsOptions::effect_bloom() const noexcept {
                     ro::render::kEffectRange.highest);
 }
 
+float GraphicsOptions::tilt_shift() const noexcept {
+  return std::clamp(tilt_shift_, ro::render::kEffectRange.lowest, ro::render::kEffectRange.highest);
+}
+
+ro::render::SceneFinish GraphicsOptions::scene_finish() const noexcept {
+  return {.effect_bloom = effect_bloom(), .tilt_shift = tilt_shift()};
+}
+
+bool GraphicsOptions::scene_passes_wanted() const {
+  return post_fx().enabled || ambient_occlusion() > 0.0F || effect_bloom() > 0.0F ||
+         tilt_shift() > 0.0F;
+}
+
 float GraphicsOptions::sprite_smoothing() const noexcept {
   return std::clamp(sprite_smoothing_, ro::render::kEffectRange.lowest,
                     ro::render::kEffectRange.highest);
@@ -241,6 +255,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   }
   into.Declare(kAmbientOcclusionKey, &ambient_occlusion_);
   into.Declare(kEffectBloomKey, &effect_bloom_);
+  into.Declare(kTiltShiftKey, &tilt_shift_);
   into.Declare(kSpriteSmoothingKey, &sprite_smoothing_);
   into.Declare(kDecorSmoothingKey, &decor_smoothing_);
   into.Declare(kFrameInterpolationKey, &frame_interpolation_);
@@ -310,6 +325,12 @@ void GraphicsOptions::Compose() {
          "lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages "
          "et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte "
          "graphique travaille davantage.");
+  rows_.push_back(Slider(GraphicsRow::kTiltShift, Tr("Effet maquette"), tilt_shift(),
+                         ro::render::kEffectRange));
+  rows_.back().help =
+      Tr("Le haut et le bas de l'image se floutent et une bande reste nette autour "
+         "du personnage : la ville paraît une maquette photographiée de près.\n\nLe "
+         "client d'origine n'en a pas.");
   rows_.push_back(Toggle(GraphicsRow::kMapEffectsUnbounded, Tr("Effets de carte à toute distance"),
                          Tr("Les effets que la carte pose — torches, flammes des braseros, "
                             "lucioles, vapeurs, fumées et vent — vivent sur toute la carte, et "
@@ -617,6 +638,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kEffectBloom:
       effect_bloom_ = asked.value;
+      break;
+    case GraphicsRow::kTiltShift:
+      tilt_shift_ = asked.value;
       break;
     case GraphicsRow::kEffectLights:
       effect_lights_ = asked.on;

@@ -90,6 +90,7 @@ add_library(ro_render STATIC
     src/attack_animation.cpp
     src/attack_sound.cpp
     src/bloom.cpp
+    src/tilt_shift.cpp
     src/boss_badge.cpp
     src/battle_score_hud.cpp
     src/battlefield_art.cpp
@@ -645,6 +646,7 @@ add_library(ro_render_gl STATIC
     gl/actor_model_renderer.cpp
     gl/ambient_occlusion_pass.cpp
     gl/bloom_pass.cpp
+    gl/tilt_shift_pass.cpp
     gl/effect_renderer.cpp
     gl/gl_context.cpp
     gl/gl_program.cpp

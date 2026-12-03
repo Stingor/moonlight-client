@@ -35,6 +35,7 @@ enum class GraphicsRow : int {
   kAmbientOcclusion,
   kEffectLights,
   kEffectBloom,
+  kTiltShift,
   kMapEffectsUnbounded,
   kRoundedGround,
   kShoreFoam,
@@ -124,6 +125,13 @@ class GraphicsOptions {
   // LE HALO DES EFFETS, BORNÉ : zéro, rien ; un, le halo entier. Voir
   // `ro/render/bloom.h`.
   [[nodiscard]] float effect_bloom() const noexcept;
+  // L'EFFET MAQUETTE, BORNÉ : voir `ro/render/tilt_shift.h`.
+  [[nodiscard]] float tilt_shift() const noexcept;
+  // Ce qui s'ajoute à la scène avant le post-traitement.
+  [[nodiscard]] ro::render::SceneFinish scene_finish() const noexcept;
+  // Vrai quand une passe demande la cible de la scène : post-traitement,
+  // occlusion, halo ou maquette.
+  [[nodiscard]] bool scene_passes_wanted() const;
   // LES SORTS ÉCLAIRENT : un effet joué porte une lumière ponctuelle, tirée de
   // ses textures claires. Voir docs/adr/0120.
   [[nodiscard]] bool effect_lights() const noexcept { return effect_lights_; }
@@ -233,6 +241,7 @@ class GraphicsOptions {
   bool sun_shadows_ = false;
   float ambient_occlusion_ = 0.0F;
   float effect_bloom_ = 0.0F;
+  float tilt_shift_ = 0.0F;
   bool effect_lights_ = true;
   bool map_effects_unbounded_ = false;
   bool rounded_ground_ = true;

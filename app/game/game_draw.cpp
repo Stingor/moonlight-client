@@ -109,9 +109,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   const ro::render::PostFxSettings post_fx = graphics.post_fx();
   const ro::render::DrawableSize surface = gl_->drawable_size();
   if (!scene_post_.Begin(surface.width, surface.height, graphics.scene_target(),
-                         post_fx.enabled || spin_blur_frame_.active() ||
-                             graphics.ambient_occlusion() > 0.0F ||
-                             graphics.effect_bloom() > 0.0F)) {
+                         graphics.scene_passes_wanted() || spin_blur_frame_.active())) {
     gl_->BindForDisplay();
   }
   // 🔴 ET REPEINT DANS LA FENÊTRE À CHAQUE SORTIE, erreur comprise : ce qui se
@@ -119,7 +117,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // tomberait sinon dans une cible que personne ne montre.
   const auto present_scene = [this, &post_fx, &graphics, now_ms]() {
     gl_->BindForDisplay();
-    scene_post_.Present(post_fx, now_ms, spin_blur_frame_, graphics.effect_bloom());
+    scene_post_.Present(post_fx, now_ms, spin_blur_frame_, graphics.scene_finish());
   };
   // LA COUCHE AU-DESSUS DU MONDE s'ouvre ici, avant toute sortie anticipée :
   // son HUD de l'image précédente ne doit pas survivre à une image sans lui.

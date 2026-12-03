@@ -51,8 +51,8 @@ class BackdropLens {
   // Le post-traitement de l'image en cours, lu par `Begin` : la même image se
   // repeint avec les réglages qui l'ont ouverte.
   ro::render::PostFxSettings post_fx_;
-  // L'intensité du halo des effets, lue par `Begin` avec le post-traitement.
-  float bloom_ = 0.0F;
+  // Ce qui s'ajoute à la scène, lu par `Begin` avec le post-traitement.
+  ro::render::SceneFinish finish_;
   bool pieces_tried_ = false;
 };
 

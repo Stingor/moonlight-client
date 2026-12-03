@@ -30,18 +30,17 @@ void BackdropLens::EnsurePieces() {
 void BackdropLens::Begin(ro::render::GlContext& gl, const GraphicsOptions& graphics) {
   EnsurePieces();
   post_fx_ = graphics.post_fx();
-  bloom_ = graphics.effect_bloom();
+  finish_ = graphics.scene_finish();
   const ro::render::DrawableSize surface = gl.drawable_size();
   if (!post_.Begin(surface.width, surface.height, graphics.scene_target(),
-                   post_fx_.enabled || graphics.ambient_occlusion() > 0.0F ||
-                       graphics.effect_bloom() > 0.0F)) {
+                   graphics.scene_passes_wanted())) {
     gl.BindForDisplay();
   }
 }
 
 void BackdropLens::Finish(ro::render::GlContext& gl, std::uint32_t now_ms) {
   gl.BindForDisplay();
-  post_.Present(post_fx_, now_ms, {}, bloom_);
+  post_.Present(post_fx_, now_ms, {}, finish_);
   const ro::render::DrawableSize surface = gl.drawable_size();
   tint_.Draw(ro::render::ScreenTintLook{.vignette = kBackdropVignette}, surface.width,
              surface.height, now_ms);

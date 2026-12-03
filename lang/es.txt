@@ -26311,3 +26311,9 @@ tr: Halo de los efectos
 
 fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les torches brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
 tr: La luz de los hechizos desborda a su alrededor, como un destello demasiado vivo: Storm Gust, Magnus Exorcismus, Warp Portal y las antorchas brillan. Solo la luz que los efectos AÑADEN a la imagen lo recibe; el decorado, los personajes y el humo no tienen ninguno.\n\nEl cliente original no lo tiene, y la tarjeta gráfica trabaja más.
+
+fr: Effet maquette
+tr: Efecto maqueta
+
+fr: Le haut et le bas de l'image se floutent et une bande reste nette autour du personnage : la ville paraît une maquette photographiée de près.\n\nLe client d'origine n'en a pas.
+tr: La parte de arriba y la de abajo de la imagen se difuminan y una franja queda nítida alrededor del personaje: la ciudad parece una maqueta fotografiada de cerca.\n\nEl cliente original no lo tiene.

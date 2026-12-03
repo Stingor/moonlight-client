@@ -414,6 +414,7 @@ add_executable(ro_tests
     render/ailment_sprites_test.cpp
     render/ambient_occlusion_test.cpp
     render/bloom_test.cpp
+    render/tilt_shift_test.cpp
     render/actor_model_test.cpp
     render/model_vignette_test.cpp
     render/tick_blend_test.cpp

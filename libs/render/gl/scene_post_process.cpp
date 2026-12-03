@@ -312,6 +312,7 @@ ScenePostProcess& ScenePostProcess::operator=(ScenePostProcess&& other) noexcept
     fxaa_program_ = std::move(other.fxaa_program_);
     spin_program_ = std::move(other.spin_program_);
     bloom_ = std::move(other.bloom_);
+    tilt_shift_ = std::move(other.tilt_shift_);
     vertex_array_ = std::exchange(other.vertex_array_, 0);
     scene_framebuffer_ = std::exchange(other.scene_framebuffer_, 0);
     scene_color_texture_ = std::exchange(other.scene_color_texture_, 0);
@@ -389,6 +390,9 @@ core::Result<ScenePostProcess> ScenePostProcess::Create() {
   // ⚠ UN HALO REFUSÉ N'EMPÊCHE PAS LE RESTE : la scène se peint sans lui.
   if (auto bloom = BloomPass::Create(); bloom) {
     post.bloom_ = std::move(*bloom);
+  }
+  if (auto tilt_shift = TiltShiftPass::Create(); tilt_shift) {
+    post.tilt_shift_ = std::move(*tilt_shift);
   }
   // ⚠ UN TABLEAU DE SOMMETS VIDE, MAIS IL EN FAUT UN : le profil « core »
   // refuse de dessiner sans, même quand le nuanceur ne lit aucun attribut.
@@ -506,7 +510,7 @@ void ScenePostProcess::DrawSpin(unsigned int source, const SpinBlurFrame& spin) 
 }
 
 void ScenePostProcess::Present(const PostFxSettings& settings, std::uint32_t now_ms,
-                               const SpinBlurFrame& spin, float bloom) {
+                               const SpinBlurFrame& spin, const SceneFinish& finish) {
   if (!active_) {
     return;
   }
@@ -531,7 +535,10 @@ void ScenePostProcess::Present(const PostFxSettings& settings, std::uint32_t now
     source_texture = resolved_color_;
   }
   // LE HALO DES EFFETS, dans la scène résolue : tout ce qui suit le relit.
-  bloom_.Apply(scene_framebuffer_, source_framebuffer, bloom);
+  bloom_.Apply(scene_framebuffer_, source_framebuffer, finish.effect_bloom);
+  // L'EFFET MAQUETTE après lui : le halo se floute avec le reste.
+  tilt_shift_.Apply(source_texture, source_framebuffer, scene_width_, scene_height_,
+                    finish.tilt_shift);
 
   const bool same_size = scene_width_ == output.width() && scene_height_ == output.height();
   // LE FLOU DE ROTATION PASSE EN PREMIER. Seul, il peint droit dans la sortie ;

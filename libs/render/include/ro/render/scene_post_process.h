@@ -7,6 +7,7 @@
 #include "ro/render/gl_program.h"
 #include "ro/render/post_fx.h"
 #include "ro/render/spin_blur.h"
+#include "ro/render/tilt_shift_pass.h"
 
 namespace ro::render {
 
@@ -21,6 +22,15 @@ struct SceneTargetLook {
   float render_scale = 1.0F;
   // LA LUEUR DES EFFETS, que le halo relit : voir `BloomPass`.
   bool glow = false;
+};
+
+// CE QUI S'AJOUTE À LA SCÈNE avant le post-traitement, chaque part de zéro
+// à un : zéro, rien.
+struct SceneFinish {
+  // Le halo des effets : voir `bloom.h`.
+  float effect_bloom = 0.0F;
+  // L'effet maquette : voir `tilt_shift.h`.
+  float tilt_shift = 0.0F;
 };
 
 // LE MONDE PEINT À PART, PUIS REPEINT DANS LA SORTIE.
@@ -66,9 +76,9 @@ class ScenePostProcess {
   // et ils le restent à la sortie : ce qui se peint ensuite — noms, jauges,
   // interface — tombe à sa place.
   //
-  // `bloom` : l'intensité du halo des effets, de zéro à un.
+  // `finish` : ce qui s'ajoute à la scène avant le post-traitement.
   void Present(const PostFxSettings& settings, std::uint32_t now_ms, const SpinBlurFrame& spin = {},
-               float bloom = 0.0F);
+               const SceneFinish& finish = {});
 
   // Le plus d'échantillons par pixel que la carte graphique accepte.
   [[nodiscard]] int max_samples() const noexcept { return max_samples_; }
@@ -91,6 +101,7 @@ class ScenePostProcess {
   GlProgram fxaa_program_;
   GlProgram spin_program_;
   BloomPass bloom_;
+  TiltShiftPass tilt_shift_;
   unsigned int vertex_array_ = 0;
 
   // La scène : son tampon, sa couleur et sa profondeur. Multi-échantillonnée,
