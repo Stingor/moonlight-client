@@ -103,12 +103,14 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   }
 
   // LE MONDE, DANS SA CIBLE À LUI quand la page « Graphics » en demande une —
-  // MSAA, échelle de rendu, post-traitement, flou de rotation ; droit dans la fenêtre sinon.
+  // MSAA, échelle de rendu, post-traitement, flou de rotation, occlusion ambiante ; droit dans
+  // la fenêtre sinon.
   const GraphicsOptions& graphics = settings_->options().graphics();
   const ro::render::PostFxSettings post_fx = graphics.post_fx();
   const ro::render::DrawableSize surface = gl_->drawable_size();
-  if (!scene_post_.Begin(surface.width, surface.height, graphics.scene_target(),
-                         post_fx.enabled || spin_blur_frame_.active())) {
+  if (!scene_post_.Begin(
+          surface.width, surface.height, graphics.scene_target(),
+          post_fx.enabled || spin_blur_frame_.active() || graphics.ambient_occlusion() > 0.0F)) {
     gl_->BindForDisplay();
   }
   // 🔴 ET REPEINT DANS LA FENÊTRE À CHAQUE SORTIE, erreur comprise : ce qui se
@@ -253,6 +255,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
     models_.Draw(camera_, sky.light, aspect_ratio_, ro::render::ModelStages{.blended_apart = true},
                  &model_clock_, fog, pieces_.decor_veil->opacities(), sun, points);
   }
+  // LES CREUX DU SOL ET DES MODÈLES, avant tout ce qui se peint par-dessus.
+  ambient_occlusion_.Apply(camera_.ProjectionMatrix(aspect_ratio_), graphics.ambient_occlusion());
 
   // LA CASE QUE LE CADRE MARQUE : figée sous l'emprise d'une unité au sol.
   const bool over_unit =

@@ -26299,3 +26299,9 @@ tr: Suavizado del decorado
 
 fr: Le sol des cartes et les modèles 3D — arbres, maisons, rochers —, quand ils sont agrandis à l'écran. À zéro, comme le client d'origine. Plus haut, les aplats restent nets et les contours en escalier des textures deviennent des diagonales. Le gain dépend de la texture : un dessin franc s'affine, un motif fin comme l'herbe peut sembler plus granuleux. Rien ne change de loin, où la texture n'est pas agrandie.
 tr: El suelo de los mapas y los modelos 3D — árboles, casas, rocas — cuando se amplían en pantalla. En cero, como el cliente original. Más alto, las zonas planas siguen nítidas y los contornos escalonados de las texturas se vuelven diagonales. La mejora depende de la textura: un dibujo marcado se afina, un motivo fino como la hierba puede parecer más granulado. De lejos nada cambia, porque la textura no está ampliada.
+
+fr: Occlusion ambiante
+tr: Oclusión ambiental
+
+fr: Assombrit doucement les creux du décor : le pied des murs, le dessous des arbres et des auvents, le creux entre deux rochers. Les maisons et les rochers semblent posés dans la carte plutôt que dessus. Les personnages et les effets ne s'assombrissent pas.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
+tr: Oscurece suavemente los huecos del decorado: el pie de los muros, debajo de los árboles y los toldos, el hueco entre dos rocas. Las casas y las rocas parecen asentadas en el mapa en lugar de puestas encima. Los personajes y los efectos no se oscurecen.\n\nEl cliente original no la tiene, y la tarjeta gráfica trabaja más.

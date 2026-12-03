@@ -27,6 +27,7 @@
 #include "ro/vfs/vfs.h"
 
 #include "options/graphics_options.h"
+#include "world/ambient_occlusion_stage.h"
 #include "world/map_stage.h"
 
 namespace moonclient {
@@ -259,6 +260,7 @@ class LitStage {
   // montage : elle part de la première image de la carte.
   ro::render::ModelClock model_clock_;
   ro::render::ModelRenderer models_;
+  AmbientOcclusionStage occlusion_;
   ro::render::SpriteRenderer sprites_;
   // ⚠ POSÉE DÈS LA CONSTRUCTION ET NON À VIDE : un écran sans carte l'emploie
   // pour effacer, et quatre zéros y donneraient un noir transparent.

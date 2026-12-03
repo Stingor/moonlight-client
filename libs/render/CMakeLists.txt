@@ -85,6 +85,7 @@ add_library(ro_render STATIC
     src/actor_sprite.cpp
     src/actor_wardrobe.cpp
     src/actor_wardrobe_style.cpp
+    src/ambient_occlusion.cpp
     src/armed_skill.cpp
     src/attack_animation.cpp
     src/attack_sound.cpp
@@ -641,6 +642,7 @@ find_package(glad CONFIG REQUIRED)
 
 add_library(ro_render_gl STATIC
     gl/actor_model_renderer.cpp
+    gl/ambient_occlusion_pass.cpp
     gl/effect_renderer.cpp
     gl/gl_context.cpp
     gl/gl_program.cpp

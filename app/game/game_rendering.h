@@ -18,6 +18,7 @@
 #include "ro/render/water_ripples.h"
 
 #include "world/actor_lights_view.h"
+#include "world/ambient_occlusion_stage.h"
 #include "world/minimap_preview.h"
 
 namespace moonclient {
@@ -53,6 +54,8 @@ class GameRendering {
   bool void_shade_refused_ = false;
   // LE MONDE PEINT À PART, repeint à travers la page « Graphics ».
   ro::render::ScenePostProcess scene_post_;
+  // LES CREUX DU DÉCOR ASSOMBRIS, après le sol et les modèles.
+  AmbientOcclusionStage ambient_occlusion_;
   // LA VITESSE DE ROTATION DE LA CAMÉRA, d'une image à l'autre, que le flou de
   // mouvement suit.
   ro::render::CameraSpinMeter spin_meter_;

@@ -31,7 +31,8 @@ void BackdropLens::Begin(ro::render::GlContext& gl, const GraphicsOptions& graph
   EnsurePieces();
   post_fx_ = graphics.post_fx();
   const ro::render::DrawableSize surface = gl.drawable_size();
-  if (!post_.Begin(surface.width, surface.height, graphics.scene_target(), post_fx_.enabled)) {
+  if (!post_.Begin(surface.width, surface.height, graphics.scene_target(),
+                   post_fx_.enabled || graphics.ambient_occlusion() > 0.0F)) {
     gl.BindForDisplay();
   }
 }

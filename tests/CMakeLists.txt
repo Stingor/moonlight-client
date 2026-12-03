@@ -412,6 +412,7 @@ add_executable(ro_tests
     sim/skill_side_effects_test.cpp
     render/actor_layers_test.cpp
     render/ailment_sprites_test.cpp
+    render/ambient_occlusion_test.cpp
     render/actor_model_test.cpp
     render/model_vignette_test.cpp
     render/tick_blend_test.cpp

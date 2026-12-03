@@ -21,6 +21,7 @@ using ro::ui::OptionRowView;
 constexpr const char* kLightmapsKey = "shadows_of_the_map";
 constexpr const char* kColdLightKey = "light_cold";
 constexpr const char* kSunShadowsKey = "render_shadows_of_the_sun";
+constexpr const char* kAmbientOcclusionKey = "render_ambient_occlusion";
 constexpr const char* kEffectLightsKey = "light_from_effects";
 constexpr const char* kMapEffectsUnboundedKey = "effects_of_the_map_at_any_distance";
 constexpr const char* kRoundedGroundKey = "ground_rounded";
@@ -185,6 +186,11 @@ ro::render::ModelTextureFilter GraphicsOptions::decor_filter() const {
                                         .anisotropy = std::max(anisotropy, 1)};
 }
 
+float GraphicsOptions::ambient_occlusion() const noexcept {
+  return std::clamp(ambient_occlusion_, ro::render::kEffectRange.lowest,
+                    ro::render::kEffectRange.highest);
+}
+
 float GraphicsOptions::sprite_smoothing() const noexcept {
   return std::clamp(sprite_smoothing_, ro::render::kEffectRange.lowest,
                     ro::render::kEffectRange.highest);
@@ -226,6 +232,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
     into.Declare(kDecorFilterKey, &decor_filter_rank_);
     into.Declare(kSunShadowsKey, &sun_shadows_);
   }
+  into.Declare(kAmbientOcclusionKey, &ambient_occlusion_);
   into.Declare(kSpriteSmoothingKey, &sprite_smoothing_);
   into.Declare(kDecorSmoothingKey, &decor_smoothing_);
   into.Declare(kFrameInterpolationKey, &frame_interpolation_);
@@ -272,6 +279,14 @@ void GraphicsOptions::Compose() {
       nullptr, sun_shadows_));
   rows_.back().indented = true;
   rows_.back().disabled = !lightmaps_;
+  rows_.push_back(Slider(GraphicsRow::kAmbientOcclusion, Tr("Occlusion ambiante"),
+                         ambient_occlusion(), ro::render::kEffectRange));
+  rows_.back().help =
+      Tr("Assombrit doucement les creux du décor : le pied des murs, le dessous des arbres "
+         "et des auvents, le creux entre deux rochers. Les maisons et les rochers semblent "
+         "posés dans la carte plutôt que dessus. Les personnages et les effets ne "
+         "s'assombrissent pas.\n\nLe client d'origine n'en a pas, et la carte graphique "
+         "travaille davantage.");
   rows_.push_back(Toggle(GraphicsRow::kEffectLights, Tr("Les sorts éclairent"),
                          Tr("Un sort de feu, de foudre ou de lumière éclaire le sol, le décor et "
                             "les personnages autour de lui, de la couleur de ses flammes. Les "
@@ -580,6 +595,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kSunShadows:
       sun_shadows_ = asked.on;
+      break;
+    case GraphicsRow::kAmbientOcclusion:
+      ambient_occlusion_ = asked.value;
       break;
     case GraphicsRow::kEffectLights:
       effect_lights_ = asked.on;

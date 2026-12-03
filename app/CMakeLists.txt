@@ -1077,6 +1077,7 @@ target_include_directories(moonclient_bubbleoptions PUBLIC ${CMAKE_CURRENT_SOURC
 # verrait qu'en comparant deux écrans. Un banc le voit.
 add_library(moonclient_graphics STATIC
     options/graphics_options.cpp
+    world/ambient_occlusion_stage.cpp
     world/closed_maps.cpp
     world/map_edit_store.cpp
     world/map_edit_sync.cpp

@@ -32,6 +32,7 @@ enum class GraphicsRow : int {
   kLightmaps = 0,
   kColdLight,
   kSunShadows,
+  kAmbientOcclusion,
   kEffectLights,
   kMapEffectsUnbounded,
   kRoundedGround,
@@ -116,6 +117,9 @@ class GraphicsOptions {
   // carte, sur toute carte. Éteintes par défaut : le client d'origine n'en a pas.
   [[nodiscard]] bool sun_shadows() const noexcept { return sun_shadows_; }
   [[nodiscard]] bool real_time_shadows() const noexcept { return lightmaps_ && sun_shadows_; }
+  // L'OCCLUSION AMBIANTE, BORNÉE : zéro, rien ; un, les creux du décor au plus
+  // sombre. Voir `ro/render/ambient_occlusion.h`.
+  [[nodiscard]] float ambient_occlusion() const noexcept;
   // LES SORTS ÉCLAIRENT : un effet joué porte une lumière ponctuelle, tirée de
   // ses textures claires. Voir docs/adr/0120.
   [[nodiscard]] bool effect_lights() const noexcept { return effect_lights_; }
@@ -223,6 +227,7 @@ class GraphicsOptions {
   bool lightmaps_ = true;
   bool cold_light_ = false;
   bool sun_shadows_ = false;
+  float ambient_occlusion_ = 0.0F;
   bool effect_lights_ = true;
   bool map_effects_unbounded_ = false;
   bool rounded_ground_ = true;

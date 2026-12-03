@@ -209,10 +209,12 @@ void LitStage::Paint(LitFrame& frame, const ro::render::Camera& camera, float as
                 frame.sun, frame.points);
   decor_filter_ = graphics.decor_filter();
   models_.SetTextureFilter(decor_filter_);
+  models_.SetSmoothing(graphics.decor_smoothing());
   // Les faces à texture mêlée attendent la passe translucide, après les corps.
   models_.Draw(camera, frame.sky.light, aspect_ratio,
                ro::render::ModelStages{.blended_apart = true}, &model_clock_, frame.fog,
                veil.opacities, frame.sun, frame.points);
+  occlusion_.Apply(camera.ProjectionMatrix(aspect_ratio), graphics.ambient_occlusion());
   layers.DrawBehindBodies(camera, aspect_ratio, frame);
 
   using ro::render::SpriteRenderer;
