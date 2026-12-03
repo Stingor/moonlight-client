@@ -21127,6 +21127,12 @@ tr: Profundidad del agua
 fr: L'eau s'éclaircit et devient presque transparente sur les haut-fonds, puis s'assombrit et se fait opaque vers le large. Le fond de sable d'une plage se devine sous la surface.\n\nLe client d'origine donne à toute son eau la même transparence.
 tr: El agua se aclara y se vuelve casi transparente en los bajíos, y luego se oscurece y se hace opaca hacia mar adentro. El fondo de arena de una playa se adivina bajo la superficie.\n\nEl cliente original da a toda su agua la misma transparencia.
 
+fr: Rides dans l'eau
+tr: Ondas en el agua
+
+fr: Des anneaux s'élargissent autour de qui se tient dans l'eau, et une traînée d'anneaux suit qui y marche.\n\nLe client d'origine n'en dessine pas.
+tr: Unos anillos se ensanchan alrededor de quien está en el agua, y una estela de anillos sigue a quien camina por ella.\n\nEl cliente original no dibuja ninguno.
+
 fr: Impossible d'utiliser un skill sous %s.
 tr: No puedes usar un skill bajo %s.
 

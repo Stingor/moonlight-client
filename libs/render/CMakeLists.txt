@@ -601,6 +601,7 @@ add_library(ro_render STATIC
     src/item_view_names.cpp
     src/shore_foam.cpp
     src/water_depth_map.cpp
+    src/water_ripples.cpp
     src/shown_job.cpp
     src/sprite_frame.cpp
     src/terrain_faces.cpp

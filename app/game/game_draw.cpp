@@ -438,7 +438,13 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // la profondeur qu'ils ont écrite, elle recouvre ce qui est SOUS sa surface — les pieds
   // de qui patauge, son ombre, les marques au sol. Puis cheminées et émetteurs, dessus.
   if (water_shown) {
-    water_.Draw(camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight);
+    if (graphics.water_ripples()) {
+      water_ripples_.Update(scene_actors_.drawn, stage_->scene.shore_foam.depth_map, now_ms);
+    } else {
+      water_ripples_.Clear();
+    }
+    water_.Draw(camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight,
+                water_ripples_.Gathered(now_ms));
   }
   DrawMapEffects();
   // LES HALOS ET LES RÉMANENCES, sur l'eau mais DERRIÈRE tout corps, dont ils évitent la

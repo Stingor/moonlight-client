@@ -15,6 +15,7 @@
 #include "ro/render/terrain_renderer.h"
 #include "ro/render/void_shade.h"
 #include "ro/render/water_renderer.h"
+#include "ro/render/water_ripples.h"
 
 #include "world/actor_lights_view.h"
 #include "world/minimap_preview.h"
@@ -61,6 +62,8 @@ class GameRendering {
   // LA NAPPE D'EAU. Vide sur une carte qui n'en a pas, et elle ne dessine alors
   // rien : la plupart des souterrains sont dans ce cas.
   ro::render::WaterRenderer water_;
+  // LES RIDES sous qui se tient dans l'eau, suivies d'une image à l'autre.
+  ro::render::WaterRipples water_ripples_;
   // LES CHEMINÉES (44), LES ÉMETTEURS (974) ET LES ANNEAUX DE VENT (2343) de la
   // carte. Ils ne repartent qu'avec la scène, comme l'horloge des modèles.
   ro::render::MapEffects map_effects_;

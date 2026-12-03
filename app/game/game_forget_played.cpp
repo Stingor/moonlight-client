@@ -26,6 +26,7 @@ void Game::ForgetWhatPlayed() {
     effects_->Forget();
   }
   effect_lights_.clear();
+  water_ripples_.Clear();
   effect_sprite_glows_.Clear();
   if (effect_nodes_.has_value()) {
     effect_nodes_->Forget();

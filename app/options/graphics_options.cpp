@@ -26,6 +26,7 @@ constexpr const char* kMapEffectsUnboundedKey = "effects_of_the_map_at_any_dista
 constexpr const char* kRoundedGroundKey = "ground_rounded";
 constexpr const char* kShoreFoamKey = "water_shore_foam";
 constexpr const char* kWaterDepthKey = "water_depth_tint";
+constexpr const char* kWaterRipplesKey = "water_ripples";
 constexpr const char* kDayNightCycleKey = "cycle_day_night";
 constexpr const char* kFixedSkyKey = "cycle_day_night_fixed";
 constexpr const char* kFixedSkyHourKey = "cycle_day_night_hour";
@@ -202,6 +203,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kRoundedGroundKey, &rounded_ground_);
   into.Declare(kShoreFoamKey, &shore_foam_);
   into.Declare(kWaterDepthKey, &water_depth_);
+  into.Declare(kWaterRipplesKey, &water_ripples_);
   into.Declare(kDayNightCycleKey, &day_night_cycle_);
   into.Declare(kFixedSkyKey, &fixed_sky_);
   into.Declare(kFixedSkyHourKey, &fixed_sky_hour_);
@@ -303,6 +305,11 @@ void GraphicsOptions::Compose() {
          "et se fait opaque vers le large. Le fond de sable d'une plage se devine sous la "
          "surface.\n\nLe client d'origine donne à toute son eau la même transparence."),
       nullptr, water_depth_));
+  rows_.push_back(Toggle(GraphicsRow::kWaterRipples, Tr("Rides dans l'eau"),
+                         Tr("Des anneaux s'élargissent autour de qui se tient dans l'eau, et une "
+                            "traînée d'anneaux suit qui y marche.\n\nLe client d'origine n'en "
+                            "dessine pas."),
+                         nullptr, water_ripples_));
   rows_.push_back(Toggle(GraphicsRow::kDayNightCycle, Tr("Cycle jour/nuit"),
                          Tr("Le soleil, puis la lune, suivent l'heure qu'il fait sur le serveur : "
                             "lumière du matin, du midi et du soir, puis une nuit plus sombre et "
@@ -588,6 +595,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kWaterDepth:
       water_depth_ = asked.on;
+      break;
+    case GraphicsRow::kWaterRipples:
+      water_ripples_ = asked.on;
       break;
     case GraphicsRow::kDayNightCycle:
       day_night_cycle_ = asked.on;

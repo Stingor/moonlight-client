@@ -21127,6 +21127,12 @@ tr: Water depth
 fr: L'eau s'éclaircit et devient presque transparente sur les haut-fonds, puis s'assombrit et se fait opaque vers le large. Le fond de sable d'une plage se devine sous la surface.\n\nLe client d'origine donne à toute son eau la même transparence.
 tr: Water brightens and turns almost transparent over shallows, then darkens and grows opaque towards the open sea. A beach's sandy bottom shows beneath the surface.\n\nThe original client gives all its water the same transparency.
 
+fr: Rides dans l'eau
+tr: Water ripples
+
+fr: Des anneaux s'élargissent autour de qui se tient dans l'eau, et une traînée d'anneaux suit qui y marche.\n\nLe client d'origine n'en dessine pas.
+tr: Rings spread out around anyone standing in water, and a trail of rings follows anyone wading through it.\n\nThe original client draws none.
+
 fr: Impossible d'utiliser un skill sous %s.
 tr: Can't use a skill under %s.
 

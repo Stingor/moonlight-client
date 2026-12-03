@@ -7,6 +7,7 @@
 #include <glad/glad.h>
 
 #include "ro/render/fog_shader.h"
+#include "ro/render/water_ripples.h"
 
 namespace ro::render {
 namespace {
@@ -82,6 +83,12 @@ uniform float u_depth_row_zero_z;
 uniform float u_depth_spacing;
 uniform float u_depth_range;
 
+// LES RIDES : chaque anneau par sa position (x, z) dans le monde et son âge,
+// de 0 à 1. Voir `WaterRipples`.
+uniform int u_ripple_count;
+uniform vec3 u_ripples[48];
+uniform float u_ripple_max_radius;
+
 out vec4 frag_color;
 
 // En unités du fichier : la profondeur où l'eau a pris 63 % de sa teinte de
@@ -95,6 +102,35 @@ const vec3 kShallowTint = vec3(1.08, 1.16, 1.1);
 const vec3 kDeepTint = vec3(0.5, 0.64, 0.82);
 // Sous ce poids, le texel ne mesure rien qui vaille.
 const float kMeasuredFloor = 0.01;
+
+// En unités du monde : l'épaisseur d'un anneau à sa naissance et en fin de vie.
+const float kRingWidthYoung = 0.35;
+const float kRingWidthOld = 1.1;
+// Le second anneau, plus fin, suit le premier à cette part de son rayon.
+const float kInnerRingShare = 0.6;
+const float kInnerRingStrength = 0.5;
+// Ce qu'un anneau plein éclaircit l'eau, et ce qu'il lui ajoute d'opacité.
+const float kRippleWhiten = 0.45;
+const float kRippleOpacity = 0.2;
+
+// L'anneau grandit vite puis ralentit, comme une onde qui s'amortit, et
+// s'efface au carré de ce qui lui reste à vivre.
+float RippleAt(vec2 point) {
+    float sum = 0.0;
+    for (int index = 0; index < u_ripple_count; ++index) {
+        vec3 ring = u_ripples[index];
+        float age = ring.z;
+        float radius = u_ripple_max_radius * sqrt(age);
+        float from_center = distance(point, ring.xy);
+        float width = mix(kRingWidthYoung, kRingWidthOld, age);
+        float outer = 1.0 - smoothstep(0.0, width, abs(from_center - radius));
+        float inner = 1.0 - smoothstep(0.0, width * kInnerRingShare,
+                                       abs(from_center - radius * kInnerRingShare));
+        float fade = (1.0 - age) * (1.0 - age);
+        sum += (outer + inner * kInnerRingStrength) * fade;
+    }
+    return min(sum, 1.0);
+}
 
 void main() {
     // L'alpha vient du réglage, pas de la texture : les images d'eau sont des
@@ -117,9 +153,19 @@ void main() {
             opacity = mix(opacity, mix(kShallowOpacity, kDeepOpacity, deep), measured);
         }
     }
+    if (u_ripple_count > 0) {
+        float ripple = RippleAt(v_world_xz);
+        color = mix(color, u_sky_light, ripple * kRippleWhiten);
+        opacity = min(1.0, opacity + ripple * kRippleOpacity);
+    }
     frag_color = vec4(Fogged(color, v_fog_kept), opacity);
 }
 )GLSL";
+
+// 🔴 LE TABLEAU DU SHADER A LA TAILLE DE `kMaxWaterRipples`, écrite en toutes
+// lettres : un GLSL ne lit pas une constante C++.
+constexpr std::size_t kShaderRippleSlots = 48;
+static_assert(kShaderRippleSlots == kMaxWaterRipples);
 
 }  // namespace
 
@@ -258,7 +304,8 @@ const GlTexture* WaterRenderer::FrameOf(std::int32_t type, int frame) const {
 }
 
 void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t elapsed_ms,
-                         const SceneFog& fog, const glm::vec3& sky_light) const {
+                         const SceneFog& fog, const glm::vec3& sky_light,
+                         std::span<const glm::vec3> ripples) const {
   if (zones_.empty() || vertex_array_ == 0) {
     return;
   }
@@ -292,6 +339,13 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
     program_.SetFloat("u_depth_row_zero_z", depth_tint_.row_zero_z);
     program_.SetFloat("u_depth_spacing", kWaterDepthSpacing);
     program_.SetFloat("u_depth_range", kWaterDepthRange);
+  }
+  const std::span<const glm::vec3> drawn_ripples =
+      ripples.first(std::min(ripples.size(), kShaderRippleSlots));
+  program_.SetInt("u_ripple_count", static_cast<int>(drawn_ripples.size()));
+  if (!drawn_ripples.empty()) {
+    program_.SetVector3Array("u_ripples", drawn_ripples);
+    program_.SetFloat("u_ripple_max_radius", kRippleMaxRadius);
   }
 
   glBindVertexArray(vertex_array_);
