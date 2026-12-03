@@ -13,6 +13,12 @@ namespace {
   return dx * dx + dz * dz;
 }
 
+// Les pieds d'un corps qui vole ne touchent pas l'eau.
+[[nodiscard]] bool Airborne(const DrawnActor& drawn) {
+  const std::optional<float> lift = PaintedLiftPixels(*drawn.actor);
+  return lift.has_value() && *lift * drawn.scale * drawn.height_scale >= kRippleAirborneLiftPixels;
+}
+
 [[nodiscard]] bool InWater(const WaterDepthMap& depth_map, float x, float z) {
   const float depth = WaterDepthAt(depth_map, x, z);
   // Un NaN échoue à toute comparaison : hors de la grille, rien ne ride.
@@ -20,6 +26,23 @@ namespace {
 }
 
 }  // namespace
+
+std::optional<float> PaintedLiftPixels(const ComposedActor& body) {
+  std::optional<float> lowest_y;
+  for (std::size_t index = 0; index < body.quads.size(); ++index) {
+    if (index < body.sources.size() && !HasImage(body.sources[index])) {
+      continue;
+    }
+    // Dans le repère du sprite, Y descend : le bas est le plus grand.
+    for (const glm::vec2& corner : body.quads[index].corners) {
+      lowest_y = std::max(lowest_y.value_or(corner.y), corner.y);
+    }
+  }
+  if (!lowest_y.has_value()) {
+    return std::nullopt;
+  }
+  return -*lowest_y;
+}
 
 float WaterDepthAt(const WaterDepthMap& depth_map, float world_x, float world_z) {
   if (depth_map.empty()) {
@@ -71,7 +94,7 @@ void WaterRipples::Update(std::span<const DrawnActor> actors, const WaterDepthMa
   for (const DrawnActor& drawn : actors) {
     const float x = drawn.ground_position.x;
     const float z = drawn.ground_position.z;
-    if (drawn.actor == nullptr || !InWater(depth_map, x, z)) {
+    if (drawn.actor == nullptr || Airborne(drawn) || !InWater(depth_map, x, z)) {
       continue;
     }
     Source* match = nullptr;

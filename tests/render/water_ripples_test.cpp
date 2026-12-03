@@ -13,10 +13,13 @@
 using ro::render::ComposedActor;
 using ro::render::DrawnActor;
 using ro::render::kMaxWaterRipples;
+using ro::render::kRippleAirborneLiftPixels;
 using ro::render::kRippleIdleIntervalMs;
 using ro::render::kRippleLifetimeMs;
 using ro::render::kRippleTrailStep;
 using ro::render::kWaterDepthSpacing;
+using ro::render::PaintedLiftPixels;
+using ro::render::SpriteQuad;
 using ro::render::WaterDepthAt;
 using ro::render::WaterDepthMap;
 using ro::render::WaterRipples;
@@ -57,7 +60,43 @@ DrawnActor BodyAt(const ComposedActor& body, float x, float z) {
   return drawn;
 }
 
+// Un corps d'un seul calque, sans provenance — il compte donc comme peint —,
+// dont le bas tombe à `lift` pixels au-dessus des pieds.
+ComposedActor BodyLifted(float lift) {
+  constexpr float kHeight = 40.0F;
+  constexpr float kHalfWidth = 10.0F;
+  SpriteQuad quad;
+  quad.corners = {glm::vec2(-kHalfWidth, -lift - kHeight), glm::vec2(kHalfWidth, -lift - kHeight),
+                  glm::vec2(kHalfWidth, -lift), glm::vec2(-kHalfWidth, -lift)};
+  ComposedActor body;
+  body.quads.push_back(quad);
+  return body;
+}
+
 }  // namespace
+
+TEST_CASE("le bas de ce qu'un corps peint se mesure depuis ses pieds", "[water_ripples]") {
+  CHECK(PaintedLiftPixels(BodyLifted(12.0F)) == Catch::Approx(12.0F));
+  CHECK(PaintedLiftPixels(BodyLifted(-3.0F)) == Catch::Approx(-3.0F));
+  CHECK_FALSE(PaintedLiftPixels(ComposedActor()).has_value());
+}
+
+TEST_CASE("un corps qui vole ne ride pas l'eau, sauf rapetissé jusqu'à la toucher",
+          "[water_ripples]") {
+  const WaterDepthMap map = HalfFlooded();
+  const ComposedActor flying = BodyLifted(kRippleAirborneLiftPixels + 2.0F);
+  const ComposedActor wading = BodyLifted(kRippleAirborneLiftPixels - 2.0F);
+  WaterRipples ripples;
+  const std::vector<DrawnActor> in_the_air{BodyAt(flying, kWetX, kMiddleZ)};
+  ripples.Update(in_the_air, map, kFrameMs);
+  CHECK(ripples.rings().empty());
+
+  DrawnActor shrunk = BodyAt(flying, kWetX, kMiddleZ);
+  shrunk.scale = 0.5F;
+  const std::vector<DrawnActor> low{shrunk, BodyAt(wading, kDryX, kMiddleZ)};
+  ripples.Update(low, map, 2 * kFrameMs);
+  CHECK(ripples.rings().size() == 1);
+}
 
 TEST_CASE("WaterDepthAt interpole entre les points de la grille", "[water_ripples]") {
   const WaterDepthMap map = HalfFlooded();

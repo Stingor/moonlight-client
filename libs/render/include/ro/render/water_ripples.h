@@ -1,11 +1,13 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include <glm/glm.hpp>
 
+#include "ro/render/actor_sprite.h"
 #include "ro/render/sprite_renderer.h"
 #include "ro/render/water_depth_map.h"
 
@@ -34,6 +36,9 @@ inline constexpr std::size_t kMaxWaterRipples = 48;
 // La profondeur d'eau sous les pieds, en unités du fichier, à partir de
 // laquelle un corps est réputé dans l'eau.
 inline constexpr float kRippleMinDepth = 0.5F;
+// En pixels de sprite à l'échelle du corps : au-dessus de ses pieds, à partir
+// de cette hauteur, le bas de ce qu'il peint ne touche plus l'eau. Il vole.
+inline constexpr float kRippleAirborneLiftPixels = 10.0F;
 
 struct WaterRipple {
   // Dans le repère du monde.
@@ -50,7 +55,8 @@ class WaterRipples {
   //
   // Un corps se suit d'une image à l'autre par sa PROXIMITÉ : celui de l'image
   // d'avant le plus proche, à moins de `kRippleMatchRadius`. Un acteur sans
-  // corps — un joueur caché, qui ne laisse que son ombre — ne ride rien.
+  // corps — un joueur caché, qui ne laisse que son ombre — ne ride rien, ni
+  // un corps qui vole : voir `PaintedLiftPixels`.
   void Update(std::span<const DrawnActor> actors, const WaterDepthMap& depth_map,
               std::uint32_t now_ms);
 
@@ -84,6 +90,14 @@ class WaterRipples {
   std::vector<WaterRipple> rings_;
   std::uint32_t last_now_ms_ = 0;
 };
+
+// LA HAUTEUR DU BAS DE CE QUE LE CORPS PEINT au-dessus de ses pieds, en pixels
+// de sprite, à l'échelle du fichier : négative quand il descend plus bas
+// qu'eux. Les calques sans image n'y comptent pas. Vide s'il ne peint rien.
+//
+// C'est ainsi qu'on reconnaît qui vole : rien ne le dit ailleurs, et un fantôme
+// ou une sorcière sur son balai ont les pieds de leur sprite posés en l'air.
+[[nodiscard]] std::optional<float> PaintedLiftPixels(const ComposedActor& body);
 
 // La profondeur de l'eau en un point du monde, interpolée entre les quatre
 // points de la grille qui l'entourent. NaN hors de la grille ou sur un trou.
