@@ -139,7 +139,7 @@ class ModelRenderer {
   }
   // CETTE FACE VOIT-ELLE UNE POSE QUI S'ANIME ? Voir `SeesMovingCaster`.
   [[nodiscard]] bool SeesMoving(const ShadowSight& sight, const ModelOpacities* casting) const {
-    return SeesMovingCaster(pose_boxes_, casting, sight);
+    return SeesMovingCaster(pose_boxes_, casting, sight, wind_strength_ > 0.0F);
   }
 
   // LA PASSE TRANSLUCIDE DES POSES VOILÉES, par-dessus tout ce qui est peint :
@@ -170,6 +170,13 @@ class ModelRenderer {
   // `TexelSmoothingGlsl`.
   void SetSmoothing(float strength) noexcept { smoothing_ = strength; }
 
+  // LA VÉGÉTATION AU VENT, de zéro (immobile) à un, à l'heure de son horloge :
+  // voir `foliage_wind.h`.
+  void SetWind(float strength, float wind_seconds) noexcept {
+    wind_strength_ = strength;
+    wind_seconds_ = wind_seconds;
+  }
+
   // Le plus d'échantillons anisotropes que la carte graphique accepte ; un
   // quand elle ne le sait pas.
   [[nodiscard]] int max_anisotropy() const noexcept { return max_anisotropy_; }
@@ -199,6 +206,9 @@ class ModelRenderer {
     // Vrai pour une texture qu'un nœud du modèle anime, dans le même ordre :
     // elle se répète, là où toutes les autres se bornent à leurs bords.
     std::vector<std::uint8_t> repeats;
+    // Vrai pour une texture qui ondule au vent, dans le même ordre ; vide pour
+    // un modèle qui n'est pas un feuillage.
+    std::vector<std::uint8_t> swaying;
     // Les poses figées, cuites : une suite par texture. Voir `BakeInstances`.
     VertexStore baked;
     std::vector<BakedRun> baked_runs;
@@ -295,6 +305,8 @@ class ModelRenderer {
   // Vrai quand chaque texture téléversée porte ses niveaux réduits.
   bool mipmaps_complete_ = true;
   float smoothing_ = 0.0F;
+  float wind_strength_ = 0.0F;
+  float wind_seconds_ = 0.0F;
 };
 
 }  // namespace ro::render

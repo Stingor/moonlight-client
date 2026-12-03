@@ -1,0 +1,74 @@
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <string_view>
+
+#include <glm/glm.hpp>
+
+#include "ro/formats/image.h"
+
+namespace ro::render {
+
+// LA VÉGÉTATION AU VENT : les feuilles des arbres, des buissons, des lianes et
+// des herbes ondulent, le tronc et l'écorce restent immobiles.
+//
+// Seuls les modèles dont le NOM dit un feuillage ondulent (voir
+// `ModelSwaysInWind`), et de ceux-là, seules les textures DÉCOUPÉES : la
+// feuille l'est, l'écorce non. Chaque sommet se déplace à l'horizontale, d'une
+// rafale lente qui traverse la carte et d'un frémissement plus vif ; les deux
+// tiennent leur phase de la position du sommet dans le monde, si bien que deux
+// arbres voisins ne battent pas ensemble. Le soleil et les lumières lisent le
+// même nuanceur : l'ombre des feuilles bouge avec elles.
+//
+// 🔴 UNE SEULE SOURCE pour le nuanceur et pour son témoin : les constantes
+// ci-dessous s'écrivent dans le texte GLSL à sa compilation.
+namespace foliage_wind {
+
+// Le sens du vent, à plat : un vecteur unitaire du plan du sol.
+inline constexpr float kDirectionX = 0.8F;
+inline constexpr float kDirectionZ = 0.6F;
+
+// LA RAFALE : son ampleur, en unités du monde à pleine intensité, sa période,
+// et ce que sa phase tourne par unité parcourue dans le sens du vent.
+inline constexpr float kGustUnits = 0.8F;
+inline constexpr float kGustPeriodSeconds = 4.0F;
+inline constexpr float kGustRadiansPerUnit = 0.02F;
+
+// LE FRÉMISSEMENT : plus petit, plus vif, et qui change d'une feuille à
+// l'autre.
+inline constexpr float kFlutterUnits = 0.3F;
+inline constexpr float kFlutterPeriodSeconds = 0.8F;
+inline constexpr float kFlutterRadiansPerUnitX = 0.15F;
+inline constexpr float kFlutterRadiansPerUnitZ = 0.19F;
+
+// ⚠ L'HORLOGE DU VENT REBOUCLE à ce multiple des deux périodes : un sinus d'un
+// grand nombre de secondes perd sa précision, et un rebouclage qui n'en
+// serait pas un multiple ferait sauter chaque feuille.
+inline constexpr float kClockWrapSeconds = 400.0F;
+
+}  // namespace foliage_wind
+
+// Vrai pour un modèle dont le nom de fichier dit un feuillage : arbre,
+// buisson, liane, herbe, fleur, palmier. Le nom est celui du RSW, en CP949 ;
+// le dossier ne compte pas, et un socle, un pilier, une caisse ou une clôture
+// de bois n'ondulent pas.
+[[nodiscard]] bool ModelSwaysInWind(std::string_view rsm_file);
+
+// Vrai pour une texture découpée, déjà passée à sa couleur clé : au moins un
+// texel vide. C'est une feuille ; l'écorce n'en a pas.
+[[nodiscard]] bool TextureHasHoles(const formats::Image& image);
+
+// L'horloge du vent, rebouclée, en secondes, à l'heure `now_ms` du jeu.
+[[nodiscard]] float FoliageWindSeconds(std::uint64_t now_ms);
+
+// Le texte GLSL à insérer dans un nuanceur de sommets :
+// `FoliageWindOffset(vec3 world)` rend le déplacement d'un sommet, à
+// l'intensité `u_wind` et à l'heure `u_wind_seconds`.
+[[nodiscard]] std::string FoliageWindGlsl();
+
+// LE TÉMOIN DU NUANCEUR, calculé par le processeur.
+[[nodiscard]] glm::vec3 FoliageWindOffset(const glm::vec3& world, float wind_seconds,
+                                          float strength);
+
+}  // namespace ro::render

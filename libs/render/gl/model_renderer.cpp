@@ -14,6 +14,7 @@
 #include "ro/formats/grf.h"
 #include "ro/formats/image.h"
 #include "ro/render/fog_shader.h"
+#include "ro/render/foliage_wind.h"
 #include "ro/render/point_light_shader.h"
 #include "ro/render/scene_cutout.h"
 #include "ro/render/sun_shadow_map.h"
@@ -78,6 +79,7 @@ void main() {
                         sine * centered.x + cosine * centered.y) * u_texture_scale +
                    0.5 + u_texture_offset;
     vec4 world = u_model * u_node * vec4(a_position, 1.0);
+    world.xyz += FoliageWindOffset(world.xyz);
     v_world_position = world.xyz;
     gl_Position = u_view_projection * world;
     v_fog_kept = FogKeptPart(gl_Position.w);
@@ -221,6 +223,8 @@ ModelRenderer& ModelRenderer::operator=(ModelRenderer&& other) noexcept {
     std::swap(max_anisotropy_, other.max_anisotropy_);
     std::swap(mipmaps_complete_, other.mipmaps_complete_);
     std::swap(smoothing_, other.smoothing_);
+    std::swap(wind_strength_, other.wind_strength_);
+    std::swap(wind_seconds_, other.wind_seconds_);
   }
   return *this;
 }
@@ -293,8 +297,10 @@ void ModelRenderer::Release(VertexStore& store) {
 
 core::Result<ModelRenderer> ModelRenderer::Create() {
   auto program = GlProgram::Link(
-      WithPointLights(WithFog(WithSunShadow(kVertexShader, kSunShadowVertexGlsl), kFogVertexGlsl),
-                      kPointLightVertexGlsl),
+      WithFog(WithPointLights(
+                  WithFog(WithSunShadow(kVertexShader, kSunShadowVertexGlsl), kFogVertexGlsl),
+                  kPointLightVertexGlsl),
+              FoliageWindGlsl()),
       WithPointLights(
           WithFog(WithFog(WithSunShadow(kFragmentShader, kSunShadowFragmentGlsl), kFogFragmentGlsl),
                   TexelSmoothingGlsl()),
@@ -414,6 +420,13 @@ core::Result<void> ModelRenderer::Upload(const std::vector<ModelInstances>& mode
         instance_count_ += group.transforms.size();
       }
     }
+    // LES FEUILLES D'UN FEUILLAGE ONDULENT : voir `foliage_wind.h`.
+    if (ModelSwaysInWind(model.rsm_file)) {
+      batch.swaying.reserve(model.textures.size());
+      for (const auto& image : model.textures) {
+        batch.swaying.push_back(image != nullptr && TextureHasHoles(*image) ? 1 : 0);
+      }
+    }
     batches_.push_back(std::move(batch));
     pose_boxes_[model_index] = PoseBoxesOf(model);
   }
@@ -496,6 +509,8 @@ void ModelRenderer::DrawRange(const Batch& batch, std::int32_t texture_index,
                     texture != nullptr
                         ? batch.alpha_references[static_cast<std::size_t>(texture_index)]
                         : kBlendedCutoutAlphaReference);
+  const bool sways = texture_index >= 0 && rank < batch.swaying.size() && batch.swaying[rank] != 0;
+  program_.SetFloat("u_wind", sways ? wind_strength_ : 0.0F);
   glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first_vertex), static_cast<GLsizei>(vertex_count));
 }
 
@@ -556,6 +571,8 @@ void ModelRenderer::Use(const glm::mat4& view_projection, const SceneLight& ligh
   program_.SetInt("u_one_sided", stages.one_sided ? 1 : 0);
   program_.SetFloat("u_smoothing", stages.smoothed ? smoothing_ : 0.0F);
   program_.SetInt("u_flip_sides", 0);
+  program_.SetFloat("u_wind", 0.0F);
+  program_.SetFloat("u_wind_seconds", wind_seconds_);
   SetFogUniforms(program_, fog);
   SetSunShadowUniforms(program_, sun);
   SetPointLightUniforms(program_, points);

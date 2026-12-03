@@ -26317,3 +26317,9 @@ tr: Efecto maqueta
 
 fr: Le haut et le bas de l'image se floutent et une bande reste nette autour du personnage : la ville paraît une maquette photographiée de près.\n\nLe client d'origine n'en a pas.
 tr: La parte de arriba y la de abajo de la imagen se difuminan y una franja queda nítida alrededor del personaje: la ciudad parece una maqueta fotografiada de cerca.\n\nEl cliente original no lo tiene.
+
+fr: Végétation au vent
+tr: Vegetación al viento
+
+fr: Les feuilles des arbres, des buissons, des lianes et des herbes ondulent au vent ; les troncs restent immobiles, et les ombres des feuilles bougent avec elles.\n\nLe client d'origine ne le fait pas.
+tr: Las hojas de los árboles, los arbustos, las enredaderas y la hierba ondean al viento; los troncos quedan quietos, y las sombras de las hojas se mueven con ellas.\n\nEl cliente original no lo hace.

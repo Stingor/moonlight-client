@@ -9,6 +9,8 @@
 
 #include <glm/glm.hpp>
 
+#include "ro/render/foliage_wind.h"
+
 namespace ro::render {
 namespace {
 
@@ -59,6 +61,7 @@ ModelPoseBoxes PoseBoxesOf(const ModelInstances& model) {
 
   ModelPoseBoxes poses;
   poses.still_poses = model.transforms.size();
+  poses.sways = ModelSwaysInWind(model.rsm_file);
   for (const glm::mat4& transform : model.transforms) {
     poses.boxes.push_back(TransformedBox(local, transform));
   }
@@ -92,12 +95,13 @@ bool SightedCasting(std::span<const ModelPoseBoxes> boxes, const ModelOpacities*
 }
 
 bool SeesMovingCaster(std::span<const ModelPoseBoxes> boxes, const ModelOpacities* casting,
-                      const ShadowSight& sight) {
+                      const ShadowSight& sight, bool wind_blows) {
   for (std::size_t model = 0; model < boxes.size(); ++model) {
     const ModelPoseBoxes& poses = boxes[model];
     const std::vector<std::uint8_t>* casts =
         casting != nullptr && model < casting->size() ? &(*casting)[model] : nullptr;
-    for (std::size_t pose = poses.still_poses; pose < poses.boxes.size(); ++pose) {
+    const std::size_t first_moving = wind_blows && poses.sways ? 0 : poses.still_poses;
+    for (std::size_t pose = first_moving; pose < poses.boxes.size(); ++pose) {
       const bool full = casts == nullptr || pose >= casts->size() || (*casts)[pose] == kVeilOpaque;
       if (full && sight.Sees(poses.boxes[pose])) {
         return true;

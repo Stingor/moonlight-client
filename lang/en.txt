@@ -26317,3 +26317,9 @@ tr: Miniature effect
 
 fr: Le haut et le bas de l'image se floutent et une bande reste nette autour du personnage : la ville paraît une maquette photographiée de près.\n\nLe client d'origine n'en a pas.
 tr: The top and bottom of the picture blur while a band stays sharp around the character: the town looks like a scale model photographed up close.\n\nThe original client has none.
+
+fr: Végétation au vent
+tr: Foliage in the wind
+
+fr: Les feuilles des arbres, des buissons, des lianes et des herbes ondulent au vent ; les troncs restent immobiles, et les ombres des feuilles bougent avec elles.\n\nLe client d'origine ne le fait pas.
+tr: The leaves of trees, bushes, vines and grass sway in the wind; trunks stay still, and the shadows of the leaves move with them.\n\nThe original client does not do this.

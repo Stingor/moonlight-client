@@ -17,6 +17,9 @@ struct ModelPoseBoxes {
   // animées groupe par groupe.
   std::vector<WorldBox> boxes;
   std::size_t still_poses = 0;
+  // Vrai pour un feuillage, dont toutes les poses ondulent au vent : voir
+  // `ModelSwaysInWind`.
+  bool sways = false;
 };
 
 // UNE POSE ANIMÉE BOUGE SES NŒUDS hors de l'emprise de son image zéro : la
@@ -34,8 +37,10 @@ bool SightedCasting(std::span<const ModelPoseBoxes> boxes, const ModelOpacities*
                     const ShadowSight& sight, ModelOpacities& into);
 
 // LA MÊME RÉPONSE que `SightedCasting`, sans rien écrire : `sight` voit-elle une
-// pose animée qui porte ombre ? S'arrête à la première.
+// pose animée qui porte ombre ? S'arrête à la première. Quand `wind_blows`,
+// toute pose d'un feuillage compte pour animée.
 [[nodiscard]] bool SeesMovingCaster(std::span<const ModelPoseBoxes> boxes,
-                                    const ModelOpacities* casting, const ShadowSight& sight);
+                                    const ModelOpacities* casting, const ShadowSight& sight,
+                                    bool wind_blows = false);
 
 }  // namespace ro::render

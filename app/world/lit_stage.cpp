@@ -7,6 +7,7 @@
 
 #include "ro/core/log.h"
 #include "ro/render/actor_lights.h"
+#include "ro/render/foliage_wind.h"
 #include "ro/render/map_point_lights.h"
 #include "ro/render/point_shadow_pass.h"
 #include "ro/render/sky_body.h"
@@ -194,6 +195,7 @@ void LitStage::Paint(LitFrame& frame, const ro::render::Camera& camera, float as
                      std::uint32_t elapsed_ms, std::uint32_t now_ms, const LitActors& actors,
                      LitLayers& layers, const LitDecorVeil& veil) {
   painting_casting_ = veil.casting;
+  models_.SetWind(graphics.foliage_wind(), ro::render::FoliageWindSeconds(now_ms));
   frame.sky = SkyOf(graphics, sky_hour);
   frame.sun = DrawSunShadow(frame.sun_shadows, camera, aspect_ratio, frame.sky,
                             actors.sun_casters.value_or(actors.bodies));

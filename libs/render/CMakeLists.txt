@@ -91,6 +91,7 @@ add_library(ro_render STATIC
     src/attack_sound.cpp
     src/bloom.cpp
     src/tilt_shift.cpp
+    src/foliage_wind.cpp
     src/boss_badge.cpp
     src/battle_score_hud.cpp
     src/battlefield_art.cpp

@@ -36,6 +36,7 @@ enum class GraphicsRow : int {
   kEffectLights,
   kEffectBloom,
   kTiltShift,
+  kFoliageWind,
   kMapEffectsUnbounded,
   kRoundedGround,
   kShoreFoam,
@@ -127,6 +128,8 @@ class GraphicsOptions {
   [[nodiscard]] float effect_bloom() const noexcept;
   // L'EFFET MAQUETTE, BORNÉ : voir `ro/render/tilt_shift.h`.
   [[nodiscard]] float tilt_shift() const noexcept;
+  // LA VÉGÉTATION AU VENT, BORNÉE : voir `ro/render/foliage_wind.h`.
+  [[nodiscard]] float foliage_wind() const noexcept;
   // Ce qui s'ajoute à la scène avant le post-traitement.
   [[nodiscard]] ro::render::SceneFinish scene_finish() const noexcept;
   // Vrai quand une passe demande la cible de la scène : post-traitement,
@@ -242,6 +245,7 @@ class GraphicsOptions {
   float ambient_occlusion_ = 0.0F;
   float effect_bloom_ = 0.0F;
   float tilt_shift_ = 0.0F;
+  float foliage_wind_ = 0.0F;
   bool effect_lights_ = true;
   bool map_effects_unbounded_ = false;
   bool rounded_ground_ = true;

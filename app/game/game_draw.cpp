@@ -16,6 +16,7 @@
 #include "ro/net/movement.h"
 #include "ro/render/actor_sprite.h"
 #include "ro/render/edited_map_effects.h"
+#include "ro/render/foliage_wind.h"
 #include "ro/render/ground_cursor.h"
 #include "ro/render/ground_pick.h"
 #include "ro/render/map_point_lights.h"
@@ -108,6 +109,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   const GraphicsOptions& graphics = settings_->options().graphics();
   const ro::render::PostFxSettings post_fx = graphics.post_fx();
   const ro::render::DrawableSize surface = gl_->drawable_size();
+  models_.SetWind(graphics.foliage_wind(), ro::render::FoliageWindSeconds(now_ms));
   if (!scene_post_.Begin(surface.width, surface.height, graphics.scene_target(),
                          graphics.scene_passes_wanted() || spin_blur_frame_.active())) {
     gl_->BindForDisplay();
