@@ -26437,3 +26437,12 @@ tr: La lava ilumina
 
 fr: La lave rougit le sol, le décor et les personnages qui l'entourent, d'autant plus qu'elle est vaste et proche. Elle garde son éclat la nuit et, quand le halo des effets est allumé, elle rayonne.\n\nLe client d'origine la peint comme une eau rouge.
 tr: La lava enrojece el suelo, el decorado y los personajes que la rodean, tanto más cuanto más extensa y cercana es. Conserva su brillo de noche y, cuando el halo de los efectos está encendido, resplandece.\n\nEl cliente original la pinta como un agua roja.
+
+fr: Quête : %s (#%u)
+tr: Misión: %s (#%u)
+
+fr: Quête recommandée : %s (#%u)
+tr: Misión recomendada: %s (#%u)
+
+fr: Atlas des quêtes : %s (#%u)
+tr: Atlas de misiones: %s (#%u)

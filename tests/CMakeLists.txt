@@ -1441,6 +1441,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/achievement_rows_test.cpp
         app/quest_catalog_test.cpp
         app/quest_atlas_test.cpp
+        app/quest_bug_report_test.cpp
         app/quest_authoring_test.cpp
         app/quest_delta_test.cpp
         app/quest_journey_follow_test.cpp

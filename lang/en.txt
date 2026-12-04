@@ -26437,3 +26437,12 @@ tr: Lava gives light
 
 fr: La lave rougit le sol, le décor et les personnages qui l'entourent, d'autant plus qu'elle est vaste et proche. Elle garde son éclat la nuit et, quand le halo des effets est allumé, elle rayonne.\n\nLe client d'origine la peint comme une eau rouge.
 tr: Lava reddens the ground, the scenery and the characters around it, all the more as it is wide and close. It keeps its glow at night and, when the effect glow is on, it radiates.\n\nThe original client paints it as red water.
+
+fr: Quête : %s (#%u)
+tr: Quest: %s (#%u)
+
+fr: Quête recommandée : %s (#%u)
+tr: Recommended quest: %s (#%u)
+
+fr: Atlas des quêtes : %s (#%u)
+tr: Quest atlas: %s (#%u)

@@ -211,7 +211,7 @@ class QuestStage {
   void Remember(const QuestWindows& windows);
   [[nodiscard]] RememberedQuests& Kept();
   void Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net::Connection& link,
-              std::uint32_t now_ms);
+              std::int64_t now_unix_s);
   void OpenOn(QuestWindows& windows, std::uint32_t quest_id);
   // La même, ou sa ligne d'historique si elle a quitté le journal ; rien si elle
   // n'est ni l'un ni l'autre.

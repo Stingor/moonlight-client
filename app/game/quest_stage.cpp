@@ -5,17 +5,16 @@
 
 #include <algorithm>
 #include <ctime>
-#include <format>
 #include <limits>
 #include <utility>
 
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
-#include "ro/net/bug_report.h"
 #include "ro/net/quest_log.h"
 #include "ro/sim/world.h"
 
 #include "game/braces_filled.h"
+#include "quest/quest_bug_report.h"
 #include "quest/quest_rules.h"
 
 namespace moonclient {
@@ -521,8 +520,7 @@ void QuestStage::FollowTracker(QuestWindows& windows, const ro::ui::TrackerPanel
 }
 
 void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net::Connection& link,
-                        std::uint32_t now_ms) {
-  static_cast<void>(now_ms);
+                        std::int64_t now_unix_s) {
   ro::ui::QuestWindowState& state = windows.window;
   if (std::exchange(toggle_asked_, false)) {
     state.open = !state.open;
@@ -533,14 +531,22 @@ void QuestStage::Follow(QuestWindows& windows, TrackerWindows& tracker, ro::net:
   }
   const ro::ui::QuestWindowAction answer = std::exchange(windows.answer, {});
   if (answer.report_bug) {
-    std::string fields =
-        std::format(R"("quest_window":{{"tab":{},"selected":{},"quests":{}}})",
-                    static_cast<int>(state.tab), state.selected, log_.quests().size());
-    bug_report_ = FieldsBugReport(std::string(ro::core::Tr("Journal des quêtes")), fields);
-    bug_report_->category = static_cast<std::uint8_t>(ro::net::BugReportCategory::kQuest);
-    if (state.selected != 0) {
-      bug_report_->label += " — " + TitleOf(state.selected);
-    }
+    const QuestInfo* info = catalog_ != nullptr ? catalog_->Find(state.selected) : nullptr;
+    const QuestDeltaEntry* posed = FindQuestDelta(delta_, state.selected);
+    bug_report_ = QuestBugReport(QuestBugScene{
+        .window = &state,
+        .log = &log_,
+        .catalog = catalog_,
+        .catalog_problem = catalog_problem_,
+        .recommended = recommended_,
+        .atlas = atlas_,
+        .atlas_problem = atlas_problem_,
+        .kept = memory_.Of(character_),
+        .list_received = list_received_,
+        .selected_npc = state.selected != 0 ? NpcOf(state.selected, info) : std::nullopt,
+        .selected_place = state.selected != 0 ? PlaceOf(state.selected, info) : std::nullopt,
+        .selected_retouched = posed != nullptr && !posed->empty(),
+        .now_unix_s = now_unix_s});
   }
   // ⚠ « VUE » NE VAUT QUE POUR UNE QUÊTE DU JOURNAL : une ligne d'historique
   // regardée ne doit pas faire taire la même quête reprise plus tard.
@@ -681,7 +687,7 @@ void QuestStage::Advance(QuestWindows& windows, TrackerWindows& tracker, ro::net
                     : 0;
   map_name_ = world.map_name();
   Restore(windows, world, now_unix_s);
-  Follow(windows, tracker, link, now_ms);
+  Follow(windows, tracker, link, now_unix_s);
   AskStanding(windows, link, world, now_ms);
   WatchJourneys(world, now_ms);
   FollowEditor(windows);

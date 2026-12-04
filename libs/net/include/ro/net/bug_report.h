@@ -39,6 +39,10 @@ enum class BugReportCategory : std::uint8_t {
 
 // Ce que le serveur garde du message.
 inline constexpr std::size_t kBugReportMessageMostBytes = 500;
+// Ce que le serveur garde du contexte. ⚠ IL COUPE SANS RELIRE : un JSON plus
+// long arrive tronqué, donc illisible. Compté en UTF-8, il ne fait que
+// raccourcir au passage en CP1252.
+inline constexpr std::size_t kBugReportContextMostBytes = 1024;
 
 // Envoie le rapport ; le contexte et le message arrivent en UTF-8.
 [[nodiscard]] core::Result<void> SendBugReport(Connection& link, std::uint8_t category,

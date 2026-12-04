@@ -772,6 +772,7 @@ target_include_directories(moonclient_serverevents PUBLIC ${CMAKE_CURRENT_SOURCE
 # de suivi, sur le disque.
 add_library(moonclient_quests STATIC
     quest/quest_atlas.cpp
+    quest/quest_bug_report.cpp
     quest/quest_catalog.cpp
     quest/quest_chain.cpp
     quest/quest_chain_attach.cpp
@@ -787,8 +788,8 @@ add_library(moonclient_quests STATIC
     quest/tracker_memory.cpp)
 
 target_link_libraries(moonclient_quests
-    PUBLIC ro_core ro_render ro_sim ro_ui
-    PRIVATE moonclient_yamltext ro_vfs yaml-cpp::yaml-cpp ro_warnings)
+    PUBLIC ro_core ro_render ro_sim ro_ui moonclient_bugreport
+    PRIVATE moonclient_yamltext ro_net ro_vfs yaml-cpp::yaml-cpp ro_warnings)
 
 target_include_directories(moonclient_quests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
