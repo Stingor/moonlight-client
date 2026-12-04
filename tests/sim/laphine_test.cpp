@@ -3,7 +3,10 @@
 
 #include "ro/sim/laphine.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -97,11 +100,54 @@ TEST_CASE("Laphine : la synthèse veut la quantité de la recette dans la pile",
 
 TEST_CASE("Laphine : les mises en garde n'empêchent rien", "[sim][laphine]") {
   const LaphineRecipe recipe = UpgradeRecipe();
-  CHECK_FALSE(ro::sim::WarnLaphineItem(recipe, Sword(kSwordSlot, 4)).any());
-  CHECK(ro::sim::WarnLaphineItem(recipe, Sword(kSwordSlot, 5)).refined_above_need);
+  constexpr LaphineKind kUpgrade = LaphineKind::kUpgrade;
+  CHECK_FALSE(ro::sim::WarnLaphineItem(recipe, kUpgrade, Sword(kSwordSlot, 4)).any());
+  CHECK(ro::sim::WarnLaphineItem(recipe, kUpgrade, Sword(kSwordSlot, 5)).refined_above_need);
   InventoryItem carded = Sword(kSwordSlot, 4);
   carded.cards[0] = 4001;
-  CHECK(ro::sim::WarnLaphineItem(recipe, carded).has_cards);
+  CHECK(ro::sim::WarnLaphineItem(recipe, kUpgrade, carded).has_cards);
+}
+
+TEST_CASE("Laphine : une amélioration admet un enchantement et le remplace", "[sim][laphine]") {
+  constexpr std::uint32_t kCardId = 4001;
+  constexpr std::uint32_t kStrengthEnchantId = 4700;
+  constexpr std::uint32_t kAgilityEnchantId = 4730;
+  constexpr std::size_t kLowSlot = 2;
+  constexpr std::size_t kHighSlot = 3;
+  LaphineRecipe recipe = UpgradeRecipe();
+  recipe.enchant_card_ids = std::make_shared<const std::vector<std::uint32_t>>(
+      std::vector<std::uint32_t>{kStrengthEnchantId, kAgilityEnchantId});
+
+  InventoryItem enchanted = Sword(kSwordSlot, 5);
+  enchanted.cards[kLowSlot] = kAgilityEnchantId;
+  enchanted.cards[kHighSlot] = kStrengthEnchantId;
+  CHECK(JudgeLaphineItem(recipe, LaphineKind::kUpgrade, enchanted) == LaphineRefusal::kNone);
+  const ro::sim::LaphineWarnings warnings =
+      ro::sim::WarnLaphineItem(recipe, LaphineKind::kUpgrade, enchanted);
+  // Les enchantements se nomment dans l'ordre des cases, et ne passent plus pour des cartes.
+  CHECK(warnings.replaced_enchants ==
+        std::vector<std::uint32_t>{kAgilityEnchantId, kStrengthEnchantId});
+  CHECK_FALSE(warnings.has_cards);
+
+  // Une vraie carte refuse toujours, même à côté d'un enchantement.
+  InventoryItem mixed = enchanted;
+  mixed.cards[0] = kCardId;
+  CHECK(JudgeLaphineItem(recipe, LaphineKind::kUpgrade, mixed) == LaphineRefusal::kCardsForbidden);
+  CHECK(ro::sim::WarnLaphineItem(recipe, LaphineKind::kUpgrade, mixed).replaced_enchants.empty());
+
+  // La marque d'un forgeron aussi.
+  InventoryItem forged = Sword(kSwordSlot, 5);
+  forged.cards[0] = ro::sim::kHighestForgeMark;
+  CHECK(JudgeLaphineItem(recipe, LaphineKind::kUpgrade, forged) == LaphineRefusal::kCardsForbidden);
+
+  // Une recette qui admet les cartes garde tout : rien n'est remplacé.
+  LaphineRecipe admitting = recipe;
+  admitting.cards_allowed = true;
+  CHECK(ro::sim::WarnLaphineItem(admitting, LaphineKind::kUpgrade, enchanted)
+            .replaced_enchants.empty());
+  // Sans liste d'enchantements, la pièce se refuse comme sertie.
+  CHECK(JudgeLaphineItem(UpgradeRecipe(), LaphineKind::kUpgrade, enchanted) ==
+        LaphineRefusal::kCardsForbidden);
 }
 
 TEST_CASE("Laphine : la demande se juge sur tout le dépôt", "[sim][laphine]") {

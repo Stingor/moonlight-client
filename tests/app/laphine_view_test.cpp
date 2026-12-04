@@ -4,7 +4,10 @@
 #include "game/laphine_view.h"
 
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -48,7 +51,11 @@ upgrade:
     least_options: 2
     cards_allowed: true
     targets: [1326, 28725]
+enchant_cards: [4730, 4700]
 )";
+
+constexpr std::uint32_t kStrengthEnchantId = 4700;
+constexpr std::uint32_t kAgilityEnchantId = 4730;
 
 [[nodiscard]] LaphineLooks TestLooks() {
   return LaphineLooks{
@@ -93,6 +100,10 @@ TEST_CASE("Livre du Laphine : la table se lit par espèce", "[app][laphine]") {
   REQUIRE(upgrade->materials.size() == 2);
   CHECK(upgrade->materials[1].item_id == kSwordId);
   CHECK(upgrade->materials[1].amount == 1);
+  // Les enchantements se lisent une fois, triés, et chaque amélioration les partage.
+  REQUIRE(upgrade->enchant_card_ids != nullptr);
+  CHECK(*upgrade->enchant_card_ids ==
+        std::vector<std::uint32_t>{kStrengthEnchantId, kAgilityEnchantId});
 
   // Le déclencheur d'une espèce n'ouvre pas l'autre.
   CHECK(book->Find(LaphineKind::kUpgrade, 9000) == nullptr);
@@ -164,6 +175,35 @@ TEST_CASE("Laphine : la vue sépare le sac et le dépôt", "[app][laphine]") {
   CHECK(second.piles_seq == laphine.piles_seq());
   // La confirmation nomme ce qui part.
   CHECK(second.confirmation.find("+3 #28725") != std::string_view::npos);
+}
+
+TEST_CASE("Laphine : un enchantement se dépose, et sa perte se dit avant l'envoi",
+          "[app][laphine]") {
+  LaphineRecipe recipe = Recipe();
+  recipe.enchant_card_ids = std::make_shared<const std::vector<std::uint32_t>>(
+      std::vector<std::uint32_t>{kStrengthEnchantId, kAgilityEnchantId});
+  const LaphineLooks looks = TestLooks();
+  Inventory bag;
+  InventoryItem enchanted = Piece(kSwordSlot, kSwordId, 0);
+  enchanted.cards[ro::sim::kItemCardSlots - 1] = kStrengthEnchantId;
+  bag.Put(enchanted);
+  Laphine laphine;
+  laphine.TellOpening(LaphineKind::kUpgrade, kStoneId);
+
+  LaphineViewComposer composer;
+  const ro::ui::LaphineView& first = composer.Compose(LaphineScene{
+      .laphine = laphine, .recipe = recipe, .inventory = bag, .looks = looks, .notice = {}});
+  REQUIRE(first.candidates.size() == 1);
+  CHECK(first.candidates[0].refusal.empty());
+  // La marque (!) nomme l'enchantement qui partira.
+  CHECK(first.candidates[0].warning.find("#4700") != std::string_view::npos);
+
+  REQUIRE(laphine.Deposit(kSwordSlot));
+  const ro::ui::LaphineView& second = composer.Compose(LaphineScene{
+      .laphine = laphine, .recipe = recipe, .inventory = bag, .looks = looks, .notice = {}});
+  CHECK(second.blockers.empty());
+  // La confirmation propose le remplacement.
+  CHECK(second.confirmation.find("#4700") != std::string_view::npos);
 }
 
 TEST_CASE("Laphine : une synthèse montre la quantité et une attente se voit", "[app][laphine]") {

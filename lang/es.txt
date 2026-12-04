@@ -23743,6 +23743,12 @@ tr: Tiene una carta engarzada o la pieza está encantada.
 fr: Une pièce sertie ou enchantée n'est pas acceptée.
 tr: No se acepta una pieza con cartas o encantamientos.
 
+fr: Une pièce sertie ou forgée n'est pas acceptée.
+tr: No se acepta una pieza con cartas o con la marca de su creador.
+
+fr: Ses enchantements seront remplacés : %s.
+tr: Sus encantamientos serán reemplazados: %s.
+
 fr: %s, niveau %d\n%s
 tr: %s, nivel %d\n%s
 

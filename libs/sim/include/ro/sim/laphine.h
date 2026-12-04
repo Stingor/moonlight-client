@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <vector>
@@ -53,8 +54,16 @@ struct LaphineRecipe {
   std::uint8_t most_refine = 0;
   // Amélioration : le nombre d'options qu'une pièce doit déjà porter.
   std::uint8_t least_options = 0;
-  // Amélioration : une pièce sertie est-elle admise ?
+  // Amélioration : une case de carte occupée est-elle admise ? Elle l'est alors
+  // telle quelle, et l'amélioration la garde.
+  //
+  // ⚠ SANS CETTE ADMISSION, LE SERVEUR LIT CHAQUE CASE : une vraie carte ou la
+  // marque d'un créateur refuse la pièce, un ENCHANTEMENT l'admet, et
+  // l'amélioration le retire.
   bool cards_allowed = false;
+  // Les objets que le serveur range parmi les enchantements, triés. Partagés par
+  // toutes les recettes d'un même livre ; nul, aucune carte n'en est un.
+  std::shared_ptr<const std::vector<std::uint32_t>> enchant_card_ids;
   std::vector<LaphineMaterial> materials;
 
   [[nodiscard]] const LaphineMaterial* FindMaterial(std::uint32_t item_id) const noexcept;
@@ -78,7 +87,8 @@ enum class LaphineRefusal : std::uint8_t {
   kRefineTooLow,
   kRefineTooHigh,
   kTooFewOptions,
-  // Amélioration seulement : une pièce sertie, que la recette n'admet pas.
+  // Amélioration seulement : une vraie carte ou la marque d'un créateur, que la
+  // recette n'admet pas.
   kCardsForbidden,
 };
 
@@ -86,16 +96,22 @@ enum class LaphineRefusal : std::uint8_t {
 // dépose perdra plus que nécessaire.
 struct LaphineWarnings {
   bool refined_above_need = false;
+  // Des cartes que le dépôt emporte ou garde : jamais vrai quand
+  // `replaced_enchants` les nomme déjà.
   bool has_cards = false;
+  // Les enchantements que l'amélioration retirera, dans l'ordre des cases.
+  std::vector<std::uint32_t> replaced_enchants;
 
-  [[nodiscard]] bool any() const noexcept { return refined_above_need || has_cards; }
+  [[nodiscard]] bool any() const noexcept {
+    return refined_above_need || has_cards || !replaced_enchants.empty();
+  }
 };
 
 // Ce que le serveur dirait de cet objet, avant tout envoi.
 [[nodiscard]] LaphineRefusal JudgeLaphineItem(const LaphineRecipe& recipe, LaphineKind kind,
                                               const InventoryItem& item);
 
-[[nodiscard]] LaphineWarnings WarnLaphineItem(const LaphineRecipe& recipe,
+[[nodiscard]] LaphineWarnings WarnLaphineItem(const LaphineRecipe& recipe, LaphineKind kind,
                                               const InventoryItem& item);
 
 class Laphine {

@@ -3,7 +3,9 @@
 #include "ro/sim/laphine.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
+#include <vector>
 
 #include "ro/sim/inventory.h"
 
@@ -15,8 +17,29 @@ namespace {
       item.options, [](const ItemOption& option) { return option.filled(); }));
 }
 
-[[nodiscard]] bool HoldsAnyCard(const InventoryItem& item) noexcept {
-  return std::ranges::any_of(item.cards, [](std::uint32_t card) { return card != 0; });
+[[nodiscard]] bool IsEnchant(const LaphineRecipe& recipe, std::uint32_t card_id) {
+  return recipe.enchant_card_ids != nullptr &&
+         std::ranges::binary_search(*recipe.enchant_card_ids, card_id);
+}
+
+// Les enchantements que l'amélioration retirera, ou nul si une case porte autre
+// chose : une vraie carte, ou la marque d'un créateur, refusent la pièce.
+[[nodiscard]] std::optional<std::vector<std::uint32_t>> EnchantsOnly(const LaphineRecipe& recipe,
+                                                                     const InventoryItem& item) {
+  if (ItemIsForged(item)) {
+    return std::nullopt;
+  }
+  std::vector<std::uint32_t> enchants;
+  for (const std::uint32_t card_id : item.cards) {
+    if (card_id == 0) {
+      continue;
+    }
+    if (!IsEnchant(recipe, card_id)) {
+      return std::nullopt;
+    }
+    enchants.push_back(card_id);
+  }
+  return enchants;
 }
 
 }  // namespace
@@ -52,18 +75,25 @@ LaphineRefusal JudgeLaphineItem(const LaphineRecipe& recipe, LaphineKind kind,
   if (FilledOptions(item) < recipe.least_options) {
     return LaphineRefusal::kTooFewOptions;
   }
-  // ⚠ LE SERVEUR REGARDE LES QUATRE CASES BRUTES : la marque d'un forgeron y compte
-  // comme une carte.
-  if (!recipe.cards_allowed && HoldsAnyCard(item)) {
+  if (!recipe.cards_allowed && !EnchantsOnly(recipe, item)) {
     return LaphineRefusal::kCardsForbidden;
   }
   return LaphineRefusal::kNone;
 }
 
-LaphineWarnings WarnLaphineItem(const LaphineRecipe& recipe, const InventoryItem& item) {
-  return LaphineWarnings{
+LaphineWarnings WarnLaphineItem(const LaphineRecipe& recipe, LaphineKind kind,
+                                const InventoryItem& item) {
+  LaphineWarnings warnings{
       .refined_above_need = recipe.least_refine != 0 && item.refine_level > recipe.least_refine,
       .has_cards = ItemCardCount(item) > 0};
+  if (kind == LaphineKind::kUpgrade && !recipe.cards_allowed) {
+    if (std::optional<std::vector<std::uint32_t>> enchants = EnchantsOnly(recipe, item);
+        enchants && !enchants->empty()) {
+      warnings.replaced_enchants = std::move(*enchants);
+      warnings.has_cards = false;
+    }
+  }
+  return warnings;
 }
 
 void Laphine::TellOpening(LaphineKind kind, std::uint32_t trigger_item_id) {

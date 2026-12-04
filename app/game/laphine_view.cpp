@@ -4,6 +4,10 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -32,16 +36,39 @@ constexpr std::size_t kSceneTexts = 8;
   return name;
 }
 
-[[nodiscard]] std::string WarningText(const ro::sim::LaphineWarnings& warnings) {
-  std::string text;
-  if (warnings.refined_above_need) {
-    text = ro::core::Tr("Le raffinement est plus haut que nécessaire.");
+// « Ses enchantements seront remplacés : X, Y. » Vide quand il n'y en a aucun.
+[[nodiscard]] std::string ReplacedText(const LaphineScene& scene,
+                                       std::span<const std::uint32_t> enchants) {
+  if (enchants.empty()) {
+    return {};
   }
-  if (warnings.has_cards) {
+  std::string names;
+  for (const std::uint32_t enchant_id : enchants) {
+    if (!names.empty()) {
+      names.append(", ");
+    }
+    names.append(scene.looks.name_of_id(enchant_id));
+  }
+  return Printed(ro::core::Tr("Ses enchantements seront remplacés : %s."), names.c_str());
+}
+
+[[nodiscard]] std::string WarningText(const LaphineScene& scene,
+                                      const ro::sim::LaphineWarnings& warnings) {
+  std::string text;
+  const auto add = [&text](std::string_view line) {
     if (!text.empty()) {
       text.push_back('\n');
     }
-    text.append(ro::core::Tr("Une carte est sertie ou la pièce est enchantée."));
+    text.append(line);
+  };
+  if (warnings.refined_above_need) {
+    add(ro::core::Tr("Le raffinement est plus haut que nécessaire."));
+  }
+  if (warnings.has_cards) {
+    add(ro::core::Tr("Une carte est sertie ou la pièce est enchantée."));
+  }
+  if (!warnings.replaced_enchants.empty()) {
+    add(ReplacedText(scene, warnings.replaced_enchants));
   }
   return text;
 }
@@ -80,7 +107,7 @@ std::string LaphineRefusalText(LaphineRefusal refusal, const ro::sim::LaphineRec
       return Printed(ro::core::Tr("Il faut au moins %d option(s) sur la pièce."),
                      static_cast<int>(recipe.least_options));
     case LaphineRefusal::kCardsForbidden:
-      return ro::core::Tr("Une pièce sertie ou enchantée n'est pas acceptée.");
+      return ro::core::Tr("Une pièce sertie ou forgée n'est pas acceptée.");
   }
   return {};
 }
@@ -116,7 +143,8 @@ ro::ui::LaphineItemView LaphineViewComposer::RowOf(const LaphineScene& scene,
   if (scene.laphine.kind() == LaphineKind::kSynthesis) {
     row.amount = amount;
   }
-  std::string warning = WarningText(ro::sim::WarnLaphineItem(scene.recipe, item));
+  std::string warning =
+      WarningText(scene, ro::sim::WarnLaphineItem(scene.recipe, scene.laphine.kind(), item));
   if (!deposited) {
     const LaphineRefusal refusal =
         ro::sim::JudgeLaphineItem(scene.recipe, scene.laphine.kind(), item);
@@ -157,6 +185,17 @@ void LaphineViewComposer::ComposeTexts(const LaphineScene& scene) {
     confirmation.append(row.item.name);
     if (!row.warning.empty()) {
       confirmation.append(" (!)");
+    }
+    // Le remplacement se propose ici, avant l'envoi : c'est la dernière lecture.
+    if (const ro::sim::InventoryItem* item = scene.inventory.Find(row.client_slot);
+        item != nullptr) {
+      const ro::sim::LaphineWarnings warnings =
+          ro::sim::WarnLaphineItem(scene.recipe, scene.laphine.kind(), *item);
+      if (const std::string replaced = ReplacedText(scene, warnings.replaced_enchants);
+          !replaced.empty()) {
+        confirmation.append("\n   ");
+        confirmation.append(replaced);
+      }
     }
   }
   view_.confirmation = texts_.emplace_back(std::move(confirmation));

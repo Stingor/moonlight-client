@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <exception>
+#include <memory>
 #include <string>
 #include <utility>
 
@@ -26,6 +27,7 @@ constexpr const char* kLeastOptionsField = "least_options";
 constexpr const char* kCardsField = "cards_allowed";
 constexpr const char* kMaterialsField = "materials";
 constexpr const char* kTargetsField = "targets";
+constexpr const char* kEnchantCardsSection = "enchant_cards";
 
 // Une paire `[objet, quantité]` compte deux nœuds.
 constexpr std::size_t kMaterialPairSize = 2;
@@ -78,6 +80,18 @@ void ReadUpgrade(const YAML::Node& section, std::vector<ro::sim::LaphineRecipe>&
   }
 }
 
+[[nodiscard]] std::shared_ptr<const std::vector<std::uint32_t>> ReadEnchantCards(
+    const YAML::Node& section) {
+  std::vector<std::uint32_t> ids;
+  if (section && section.IsSequence()) {
+    for (const YAML::Node& id : section) {
+      ids.push_back(id.as<std::uint32_t>(0));
+    }
+  }
+  std::ranges::sort(ids);
+  return std::make_shared<const std::vector<std::uint32_t>>(std::move(ids));
+}
+
 }  // namespace
 
 ro::core::Result<LaphineBook> LaphineBook::Parse(std::string_view yaml_text) {
@@ -93,6 +107,10 @@ ro::core::Result<LaphineBook> LaphineBook::Parse(std::string_view yaml_text) {
     LaphineBook book;
     ReadSynthesis(root[kSynthesisSection], book.synthesis_);
     ReadUpgrade(root[kUpgradeSection], book.upgrade_);
+    const auto enchant_card_ids = ReadEnchantCards(root[kEnchantCardsSection]);
+    for (ro::sim::LaphineRecipe& recipe : book.upgrade_) {
+      recipe.enchant_card_ids = enchant_card_ids;
+    }
     return book;
   } catch (const std::exception& trouble) {
     return std::unexpected(Refused(std::string("YAML illisible — ") + trouble.what()));
