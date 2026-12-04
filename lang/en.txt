@@ -23740,8 +23740,8 @@ tr: A deposited item is no longer in the inventory.
 fr: Une carte est sertie ou la pièce est enchantée.
 tr: A card is inserted or the piece is enchanted.
 
-fr: Une pièce sertie n'est pas acceptée.
-tr: A piece with cards is not accepted.
+fr: Une pièce sertie ou enchantée n'est pas acceptée.
+tr: A piece with cards or enchantments is not accepted.
 
 fr: %s, niveau %d\n%s
 tr: %s, level %d\n%s

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
 
 #include "ro/core/i18n.h"
 #include "ro/core/printed.h"
@@ -79,7 +80,7 @@ std::string LaphineRefusalText(LaphineRefusal refusal, const ro::sim::LaphineRec
       return Printed(ro::core::Tr("Il faut au moins %d option(s) sur la pièce."),
                      static_cast<int>(recipe.least_options));
     case LaphineRefusal::kCardsForbidden:
-      return ro::core::Tr("Une pièce sertie n'est pas acceptée.");
+      return ro::core::Tr("Une pièce sertie ou enchantée n'est pas acceptée.");
   }
   return {};
 }
@@ -115,12 +116,18 @@ ro::ui::LaphineItemView LaphineViewComposer::RowOf(const LaphineScene& scene,
   if (scene.laphine.kind() == LaphineKind::kSynthesis) {
     row.amount = amount;
   }
+  std::string warning = WarningText(ro::sim::WarnLaphineItem(scene.recipe, item));
   if (!deposited) {
     const LaphineRefusal refusal =
         ro::sim::JudgeLaphineItem(scene.recipe, scene.laphine.kind(), item);
     row.refusal = texts_.emplace_back(LaphineRefusalText(refusal, scene.recipe, amount));
+    // La marque (!) est ce que le joueur survole : sur une pièce refusée, elle dit
+    // la raison du refus, pas une mise en garde sur un dépôt qui n'aura pas lieu.
+    if (refusal != LaphineRefusal::kNone) {
+      warning = row.refusal;
+    }
   }
-  row.warning = texts_.emplace_back(WarningText(ro::sim::WarnLaphineItem(scene.recipe, item)));
+  row.warning = texts_.emplace_back(std::move(warning));
   return row;
 }
 

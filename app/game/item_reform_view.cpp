@@ -54,7 +54,7 @@ std::string ItemReformRefusalText(ItemReformRefusal refusal, const ItemReformRec
       return Printed(ro::core::Tr("Il faut au moins %d option(s) sur la pièce."),
                      recipe != nullptr ? static_cast<int>(recipe->least_options) : 0);
     case ItemReformRefusal::kCardsForbidden:
-      return ro::core::Tr("Une pièce sertie n'est pas acceptée.");
+      return ro::core::Tr("Une pièce sertie ou enchantée n'est pas acceptée.");
     case ItemReformRefusal::kMissingMaterial:
       return Printed(ro::core::Tr("Matériau insuffisant : %s."),
                      std::string(material_name).c_str());

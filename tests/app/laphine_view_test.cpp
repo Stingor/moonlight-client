@@ -147,6 +147,8 @@ TEST_CASE("Laphine : la vue sépare le sac et le dépôt", "[app][laphine]") {
   // La pièce portée se montre, avec sa raison.
   CHECK(first.candidates[1].client_slot == kAxeSlot);
   CHECK_FALSE(first.candidates[1].refusal.empty());
+  // La marque (!) d'une pièce refusée dit la raison du refus.
+  CHECK(first.candidates[1].warning == first.candidates[1].refusal);
   CHECK(first.deposited.empty());
   CHECK(first.accepted.size() == 2);
   CHECK(first.blockers.size() == 1);
