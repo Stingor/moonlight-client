@@ -34,8 +34,12 @@ constexpr std::array<std::string_view, 9> kSwayingLatinWords = {
     "tree", "bush", "grass", "flower", "leaf", "vine", "palm", "plant", "reed"};
 
 // CE QUE LE BOIS FAIT SANS FEUILLES : pilier, socle, caisse, clôture, pièce,
-// souche, chaise, porte, pont, maison, mur.
-constexpr std::array<std::string_view, 11> kStillWords = {
+// souche, chaise, porte, pont, maison, mur, planche, tonneau ou rondin,
+// étagère, table, lampadaire, bol, hache, scie, pierre précieuse, entrée, pied
+// de tronc, support (graphie fautive), habitation, grand champignon. 🔴 나무 DIT
+// AUSSI « BOIS » : sans eux, un ponton ou un tonneau de bois ondulerait comme un
+// arbre.
+constexpr std::array<std::string_view, 25> kStillWords = {
     "\xB1\xE2\xB5\xD5",          // 기둥
     "\xB9\xDE\xC4\xA7",          // 받침
     "\xBB\xF3\xC0\xDA",          // 상자
@@ -47,6 +51,20 @@ constexpr std::array<std::string_view, 11> kStillWords = {
     "\xB4\xD9\xB8\xAE",          // 다리
     "\xC1\xFD",                  // 집
     "\xBA\xAE",                  // 벽
+    "\xC6\xC7",                  // 판
+    "\xC5\xEB",                  // 통
+    "\xBC\xB1\xB9\xDD",          // 선반
+    "\xBD\xC4\xC5\xB9",          // 식탁
+    "\xB0\xA1\xB7\xCE\xB5\xEE",  // 가로등
+    "\xB1\xD7\xB8\xA9",          // 그릇
+    "\xB5\xB5\xB3\xA2",          // 도끼
+    "\xC5\xE9",                  // 톱
+    "\xBA\xB8\xBC\xAE",          // 보석
+    "\xC0\xD4\xB1\xB8",          // 입구
+    "\xB9\xD8\xB5\xD5",          // 밑둥
+    "\xB9\xD9\xC4\xA7",          // 바침
+    "\xB9\xCE\xB0\xA1",          // 민가
+    "\xC5\xAB\xB9\xF6\xBC\xB8",  // 큰버섯
 };
 constexpr std::array<std::string_view, 4> kStillLatinWords = {"pillar", "box", "fence", "stump"};
 

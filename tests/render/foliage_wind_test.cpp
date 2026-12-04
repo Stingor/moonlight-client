@@ -38,6 +38,19 @@ constexpr std::string_view kYunoBush =
 constexpr std::string_view kProntera = "\xC7\xC1\xB7\xD0\xC5\xD7\xB6\xF3";        // 프론테라
 constexpr std::string_view kFloorBlock = "\xB9\xD9\xB4\xDA\xBA\xED\xB7\xB0.rsm";  // 바닥블럭
 
+// 나무 dit aussi « bois » : la planche des pontons de Comodo, un tonneau, et
+// une herbe dont le nom porte un champignon.
+constexpr std::string_view kBeachVillage = "\xC7\xD8\xBA\xAF\xB8\xB6\xC0\xBB";  // 해변마을
+constexpr std::string_view kBeachPlank =
+    "\xC7\xD8\xBA\xAF\xB0\xA1\x5F\xB3\xAA\xB9\xAB\xC6\xC7"
+    "1.rsm";  // 해변가_나무판1
+constexpr std::string_view kBarrel =
+    "\xC8\xD6\xB0\xD6\x5F\xB3\xAA\xB9\xAB\xC5\xEB"
+    "01.rsm";  // 휘겔_나무통01
+constexpr std::string_view kMushroomGrass =
+    "\xB2\xC9\xBB\xF9\xB9\xF6\xBC\xB8\xC7\xAE"
+    "01.rsm";  // 꽃샘버섯풀01
+
 std::string In(std::string_view folder, std::string_view name) {
   return std::string(folder) + "\\" + std::string(name);
 }
@@ -52,6 +65,12 @@ TEST_CASE("Un arbre, un buisson ondulent ; un pilier de bois et un rocher non", 
   CHECK(ModelSwaysInWind(In(kProntera, kYunoBush)));
   CHECK_FALSE(ModelSwaysInWind(In(kTreesFolder, kWoodenPillar)));
   CHECK_FALSE(ModelSwaysInWind(In(kProntera, kFloorBlock)));
+}
+
+TEST_CASE("Un objet de bois n'ondule pas, une herbe au champignon si", "[foliage_wind]") {
+  CHECK_FALSE(ModelSwaysInWind(In(kBeachVillage, kBeachPlank)));
+  CHECK_FALSE(ModelSwaysInWind(In(kBeachVillage, kBarrel)));
+  CHECK(ModelSwaysInWind(In(kTreesFolder, kMushroomGrass)));
 }
 
 TEST_CASE("Le dossier ne compte pas : un rocher rangé avec les arbres reste immobile",
