@@ -52,6 +52,9 @@ add_library(ro_ui STATIC
     src/tracker_panel.cpp
     src/afk_clock.cpp
     src/align_grid.cpp
+    src/armory_piece_row.cpp
+    src/armory_pieces.cpp
+    src/armory_window.cpp
     src/window_magnet.cpp
     src/bank_window.cpp
     src/basic_info_window.cpp

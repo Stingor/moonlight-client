@@ -50,6 +50,9 @@ tr: %d mails
 fr: %d décor(s) sont livrés avec le jeu : ils apparaissent tout seuls, rien à installer.
 tr: %d backdrop(s) ship with the game: they show up on their own, nothing to install.
 
+fr: %d emplacements libres
+tr: %d free slots
+
 fr: %d favori(s) du storage masqué(s)
 tr: %d storage favorite(s) hidden
 
@@ -86,11 +89,20 @@ tr: at least %d per side
 fr: %d par camp au plus
 tr: at most %d per side
 
+fr: %d pièces
+tr: %d pieces
+
+fr: %d pièces sur %d
+tr: %d pieces of %d
+
 fr: %d règles au plus par profil.
 tr: At most %d rules per profile.
 
 fr: %d s
 tr: %d s
+
+fr: %d sets
+tr: %d sets
 
 fr: %d sur %d
 tr: %d of %d
@@ -115,6 +127,12 @@ tr: %d to %d per side
 
 fr: %d-%d min
 tr: %d-%d min
+
+fr: %d/%d pièces
+tr: %d/%d pieces
+
+fr: %d/%d sets
+tr: %d/%d sets
 
 fr: %lld h
 tr: %lld h
@@ -239,6 +257,9 @@ tr: %s has been removed from the Swap Equipment window.
 fr: /motd rouvre cet encart.
 tr: /motd reopens this panel.
 
+fr: 1 emplacement libre
+tr: 1 free slot
+
 fr: 1 h / min
 tr: 1 h / min
 
@@ -275,6 +296,9 @@ tr: Accepts party invitations.
 fr: Accepte ou refuse l'appel d'urgence.
 tr: Accepts or refuses the emergency call.
 
+fr: Accessoires
+tr: Accessories
+
 fr: Achat (zeny)
 tr: Buy (zeny)
 
@@ -289,6 +313,9 @@ tr: Show the server time
 
 fr: Afficher les enseignes des salons de discussion
 tr: Show chat room signboards
+
+fr: Ailleurs
+tr: Elsewhere
 
 fr: Aimante ou libère les fenêtres.
 tr: Snaps windows together, or frees them.
@@ -332,6 +359,9 @@ tr: Cancel order
 fr: Aperçu
 tr: Preview
 
+fr: Armurerie
+tr: Armory
+
 fr: Arsenal
 tr: Arsenal
 
@@ -349,6 +379,9 @@ tr: Above 100 %, the microphone is amplified.
 
 fr: Aucune partie finie
 tr: No finished game
+
+fr: Aucune pièce ne répond à ces filtres.
+tr: No piece matches these filters.
 
 fr: Autorise de nouveau ses chuchotements.
 tr: Allows their whispers again.
@@ -422,6 +455,12 @@ tr: Pending server orders: %zu. Apply them with apply_item_db_delta.py, then @re
 fr: Bons en attente : %zu. À porter par apply_item_info_delta.py, puis relancer le client.
 tr: Pending orders: %zu. Apply them with apply_item_info_delta.py, then restart the client.
 
+fr: Boucliers
+tr: Shields
+
+fr: Capes
+tr: Garments
+
 fr: Carnet (%d)
 tr: Notebook (%d)
 
@@ -485,6 +524,9 @@ tr: Battle Hymn
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Each Gold you pick up brings you more Zeny.
 
+fr: Chez %s
+tr: With %s
+
 fr: Choisis une pièce, puis règle sa couleur.
 tr: Pick a part, then set its color.
 
@@ -517,6 +559,9 @@ tr: Click two neighbouring monsters to swap them.
 
 fr: Cliquez sur la fenêtre pour reprendre.
 tr: Click the window to resume.
+
+fr: Coiffes
+tr: Headgear
 
 fr: Colle la caméra au personnage, ou la laisse rattraper.
 tr: Sticks the camera to the character, or lets it catch up.
@@ -713,8 +758,14 @@ tr: Sand thrown ahead of you blinds the horde.
 fr: Déclencher les deux pouvoirs d'un plateau de Roggle.
 tr: Trigger both powers of a Roggle board.
 
+fr: Décrire
+tr: Describe
+
 fr: En équipe, vous prenez sur vous une part des coups de vos coéquipiers proches.
 tr: In a team, you take on yourself a share of the blows dealt to nearby teammates.
+
+fr: Endroit
+tr: Location
 
 fr: Event drop
 tr: Drop event
@@ -727,6 +778,9 @@ tr: Game equipment window
 
 fr: Garde inébranlable
 tr: Unshakable Guard
+
+fr: Glisser ici une pièce de l'Inventory
+tr: Drag a piece from the Inventory here
 
 fr: Grand Paladin
 tr: Grand Paladin
@@ -746,11 +800,17 @@ tr: BG Happy Hour
 fr: Hautes performances
 tr: High performance
 
+fr: Hors set
+tr: In no set
+
 fr: Invasion
 tr: Invasion
 
 fr: Jaune
 tr: Yellow
+
+fr: L'armurerie est vide.
+tr: The armory is empty.
 
 fr: L'expérience de base et de job est multipliée ({}).
 tr: Base and job experience are multiplied ({}).
@@ -1010,6 +1070,9 @@ tr: Hide quest items when selling to an NPC
 fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Quest items disappear from an NPC's sell list, and "Add all to cart" no longer takes them. The shop's checkbox toggles the same setting.
 
+fr: Menu de l'armurerie
+tr: Armory menu
+
 fr: Morts-vivants et démons envahissent le monde : anéantissez la source du mal !
 tr: Undead and demons are invading the world: wipe out the source of evil!
 
@@ -1018,6 +1081,33 @@ tr: Undead and demons are invading {}: wipe out the source of evil!
 
 fr: Ne plus afficher l'accueil tant qu'il ne change pas
 tr: Don't show the welcome message again until it changes
+
+fr: Où
+tr: Where
+
+fr: Pièces
+tr: Pieces
+
+fr: Place libre
+tr: Empty slot
+
+fr: Portables par %s
+tr: Wearable by %s
+
+fr: Portables par ce personnage
+tr: Wearable by this character
+
+fr: Prendre
+tr: Take
+
+fr: Range dans l'armurerie tout l'équipement de l'Inventory que ce personnage ne porte pas.
+tr: Stores in the armory all the equipment in the Inventory that this character is not wearing.
+
+fr: Ranger l'équipement non porté
+tr: Store unworn equipment
+
+fr: Rangée
+tr: Stored
 
 fr: Retire de la liste les items de quête ; « Tout ajouter au panier » ne les prend plus.
 tr: Removes quest items from the list; "Add all to cart" no longer takes them.
@@ -1169,11 +1259,26 @@ tr: Remove cart
 fr: Rouvre l'accueil et les nouveautés du client.
 tr: Reopens the welcome message and the client's news.
 
+fr: Réception de la liste...
+tr: Receiving the list...
+
 fr: Réessaie dans 10 secondes.
 tr: Please try again in 10 seconds.
 
+fr: Set : %s
+tr: Set: %s
+
+fr: Set, pièce, card sertie
+tr: Set, piece, socketed card
+
+fr: Sets
+tr: Sets
+
 fr: Tirer le Croisé de sa cuve au Laboratoire, en partie libre, seul
 tr: Free the Crusader from his tank in the Laboratory, in a free run, alone
+
+fr: Un autre compte de jeu tient l'armurerie.
+tr: Another game account is holding the armory.
 
 fr: Un gardien croisé, qui charge bouclier en avant.
 tr: A crusader guardian, who charges shield first.
@@ -1183,6 +1288,9 @@ tr: A question comes before an instance is destroyed. Untick to have the button 
 
 fr: WoE
 tr: WoE
+
+fr: ou clic droit dans l'Inventory, puis « Vers l'armurerie »
+tr: or right-click in the Inventory, then "To the armory"
 
 fr: pour vos prochaines parties
 tr: for your next runs
@@ -6194,6 +6302,9 @@ tr: Writes the changed fields: the client's to savedata\\item_info_delta.yml, th
 
 fr: Éleveur de Porings
 tr: Poring Breeder
+
+fr: Équipée
+tr: Equipped
 
 fr: Étape franchie
 tr: Step cleared

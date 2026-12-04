@@ -1,0 +1,297 @@
+// Le cadre de l'armurerie : titre, recherche, onglets, pied. Voir l'en-tête.
+
+#include "ro/ui/armory_window.h"
+
+#include <array>
+#include <cfloat>
+#include <cstdio>
+#include <string>
+
+#include "ro/core/ascii.h"
+#include "ro/core/i18n.h"
+#include "ro/ui/skin_widgets.h"
+#include "ro/ui/skinned_window.h"
+
+#include "armory_parts.h"
+#include "item_grid.h"
+#include "ui_scale.h"
+
+namespace ro::ui {
+namespace {
+
+// Les couleurs des pastilles : vert rangée, bleu sur moi, orange ailleurs, gris
+// pour une place libre.
+constexpr ImU32 kStoredColor = IM_COL32(86, 168, 92, 255);
+constexpr ImU32 kOnMeColor = IM_COL32(74, 136, 220, 255);
+constexpr ImU32 kElsewhereColor = IM_COL32(226, 146, 46, 255);
+constexpr ImU32 kFreeSlotColor = IM_COL32(150, 150, 150, 255);
+// Le liseré sombre qui détache une pastille d'un fond clair.
+constexpr ImU32 kMarkEdgeColor = IM_COL32(0, 0, 0, 120);
+
+// Le texte d'un verdict refusé.
+constexpr ImU32 kRefusalColor = IM_COL32(200, 50, 40, 255);
+
+// L'écart entre deux entrées de la légende, et entre une pastille et son mot.
+constexpr float kLegendGapPixels = 14.0F;
+constexpr float kLegendDotGapPixels = 4.0F;
+
+// LE PIED : les quatre états d'une place, chacun avec sa pastille.
+void DrawLegend(const SkinArt& art, float footer_height) {
+  const ImVec2 window_at = ImGui::GetWindowPos();
+  const ImVec2 window_size = ImGui::GetWindowSize();
+  const float top = window_at.y + window_size.y - footer_height;
+  ImDrawList* const into = ImGui::GetWindowDrawList();
+  DrawFooterBar(into, art, ImVec2(window_at.x, top),
+                ImVec2(window_at.x + window_size.x, window_at.y + window_size.y));
+  const float middle = top + footer_height * 0.5F;
+  const float radius = Px(kArmoryMarkRadiusPixels);
+  float x = window_at.x + Px(kFooterInsetPixels);
+  for (std::size_t rank = 0; rank < kArmoryMarkCount; ++rank) {
+    const auto mark = static_cast<ArmoryMark>(rank);
+    DrawArmoryMark(into, ImVec2(x + radius, middle), radius, mark);
+    x += 2.0F * radius + Px(kLegendDotGapPixels);
+    const char* const label = ArmoryMarkLabel(mark);
+    into->AddText(ImVec2(x, middle - ImGui::GetTextLineHeight() * 0.5F), art.look().text, label);
+    x += ImGui::CalcTextSize(label).x + Px(kLegendGapPixels);
+  }
+}
+
+// Le titre porte les comptes. `###` FIGE L'IDENTITÉ : sans lui, la fenêtre
+// perdrait sa place à chaque pièce rangée.
+void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
+  const int pieces = static_cast<int>(view.pieces.size());
+  const int sets = static_cast<int>(view.sets.size());
+  const std::size_t language = core::LanguageSerial();
+  if (!state.title.empty() && state.title_pieces == pieces && state.title_sets == sets &&
+      state.title_piece_capacity == view.piece_capacity &&
+      state.title_set_capacity == view.set_capacity && state.title_language == language) {
+    return;
+  }
+  state.title_pieces = pieces;
+  state.title_sets = sets;
+  state.title_piece_capacity = view.piece_capacity;
+  state.title_set_capacity = view.set_capacity;
+  state.title_language = language;
+  std::array<char, 64> piece_count = {};
+  std::array<char, 64> set_count = {};
+  // Un plafond inconnu ne s'écrit pas : « 0 » se lirait comme un plafond.
+  if (view.piece_capacity > 0) {
+    std::snprintf(piece_count.data(), piece_count.size(), core::Tr("%d/%d pièces"), pieces,
+                  view.piece_capacity);
+  } else {
+    std::snprintf(piece_count.data(), piece_count.size(), core::Tr("%d pièces"), pieces);
+  }
+  if (view.set_capacity > 0) {
+    std::snprintf(set_count.data(), set_count.size(), core::Tr("%d/%d sets"), sets,
+                  view.set_capacity);
+  } else {
+    std::snprintf(set_count.data(), set_count.size(), core::Tr("%d sets"), sets);
+  }
+  std::array<char, 192> shown = {};
+  std::snprintf(shown.data(), shown.size(), "%s  %s · %s###%s", core::Tr("Armurerie"),
+                piece_count.data(), set_count.data(), kArmoryWindowId);
+  state.title = shown.data();
+}
+
+// CE QUI DIT POURQUOI RIEN NE RÉPOND : un autre compte de jeu tient
+// l'armurerie, la liste arrive encore, le dernier verdict.
+void DrawStatusLines(const ArmoryView& view) {
+  if (view.blocked) {
+    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kRefusalColor), "%s",
+                       core::Tr("Un autre compte de jeu tient l'armurerie."));
+  }
+  if (view.loading) {
+    ImGui::TextDisabled("%s", core::Tr("Réception de la liste..."));
+  }
+  if (!view.notice.empty()) {
+    const std::string notice(view.notice);
+    if (view.notice_tone == ArmoryTone::kRefusal) {
+      ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kRefusalColor), "%s", notice.c_str());
+    } else {
+      ImGui::TextUnformatted(notice.c_str());
+    }
+  }
+}
+
+// LA BARRE D'ONGLETS. Chaque onglet a son identité derrière `###` : le libellé
+// se traduit, l'onglet choisi ne doit pas changer pour autant.
+void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+              float bottom_room, ArmoryWindowAction& action) {
+  if (!BeginSkinTabBar("##armurerie_onglets", art)) {
+    return;
+  }
+  std::array<char, 64> pieces_label = {};
+  std::snprintf(pieces_label.data(), pieces_label.size(), "%s###pieces", core::Tr("Pièces"));
+  if (ImGui::BeginTabItem(pieces_label.data())) {
+    state.tab = ArmoryTab::kPieces;
+    DrawArmoryPiecesTab(state, view, art, bottom_room, action);
+    ImGui::EndTabItem();
+  }
+  EndSkinTabBar();
+}
+
+}  // namespace
+
+ArmoryMark ArmoryMarkOf(ArmoryPlace place) noexcept {
+  switch (place) {
+    case ArmoryPlace::kStored:
+      return ArmoryMark::kStored;
+    case ArmoryPlace::kOnMe:
+      return ArmoryMark::kOnMe;
+    case ArmoryPlace::kElsewhere:
+      return ArmoryMark::kElsewhere;
+  }
+  return ArmoryMark::kStored;
+}
+
+ImU32 ArmoryMarkColor(ArmoryMark mark) noexcept {
+  switch (mark) {
+    case ArmoryMark::kStored:
+      return kStoredColor;
+    case ArmoryMark::kOnMe:
+      return kOnMeColor;
+    case ArmoryMark::kElsewhere:
+      return kElsewhereColor;
+    case ArmoryMark::kFreeSlot:
+      return kFreeSlotColor;
+  }
+  return kFreeSlotColor;
+}
+
+const char* ArmoryMarkLabel(ArmoryMark mark) {
+  switch (mark) {
+    case ArmoryMark::kStored:
+      return core::Tr("Rangée");
+    case ArmoryMark::kOnMe:
+      return core::Tr("Sur moi");
+    case ArmoryMark::kElsewhere:
+      return core::Tr("Ailleurs");
+    case ArmoryMark::kFreeSlot:
+      return core::Tr("Place libre");
+  }
+  return "";
+}
+
+const char* ArmoryFamilyLabel(ArmoryFamily family) {
+  switch (family) {
+    case ArmoryFamily::kHead:
+      return core::Tr("Coiffes");
+    case ArmoryFamily::kWeapon:
+      return core::Tr("Armes");
+    case ArmoryFamily::kArmor:
+      return core::Tr("Armures");
+    case ArmoryFamily::kShield:
+      return core::Tr("Boucliers");
+    case ArmoryFamily::kGarment:
+      return core::Tr("Capes");
+    case ArmoryFamily::kShoes:
+      return core::Tr("Chaussures");
+    case ArmoryFamily::kAccessory:
+      return core::Tr("Accessoires");
+    case ArmoryFamily::kCostume:
+      return core::Tr("Costumes");
+  }
+  return "";
+}
+
+void DrawArmoryMark(ImDrawList* into, ImVec2 center, float radius, ArmoryMark mark) {
+  into->AddCircleFilled(center, radius, ArmoryMarkColor(mark));
+  into->AddCircle(center, radius, kMarkEdgeColor);
+}
+
+const ArmorySetView* FindArmorySet(std::span<const ArmorySetView> sets,
+                                   std::uint16_t set_no) noexcept {
+  for (const ArmorySetView& set : sets) {
+    if (set.set_no == set_no) {
+      return &set;
+    }
+  }
+  return nullptr;
+}
+
+bool ArmoryPieceMatches(const ArmoryPieceView& piece, std::span<const ArmorySetView> sets,
+                        std::string_view needle) {
+  if (needle.empty() || core::AsciiContainsFolded(piece.name, needle)) {
+    return true;
+  }
+  for (const std::string_view card : piece.cards) {
+    if (core::AsciiContainsFolded(card, needle)) {
+      return true;
+    }
+  }
+  for (const std::string_view option : piece.options) {
+    if (core::AsciiContainsFolded(option, needle)) {
+      return true;
+    }
+  }
+  for (const std::uint16_t set_no : piece.set_nos) {
+    if (const ArmorySetView* set = FindArmorySet(sets, set_no);
+        set != nullptr && core::AsciiContainsFolded(set->name, needle)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+std::optional<std::uint32_t> AcceptArmoryPieceDrop() {
+  std::optional<std::uint32_t> dropped_piece;
+  if (!ImGui::BeginDragDropTarget()) {
+    return dropped_piece;
+  }
+  if (const ImGuiPayload* dropped = ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload);
+      dropped != nullptr && dropped->DataSize == static_cast<int>(sizeof(ArmoryPieceDrag))) {
+    dropped_piece = static_cast<const ArmoryPieceDrag*>(dropped->Data)->piece_no;
+  }
+  ImGui::EndDragDropTarget();
+  return dropped_piece;
+}
+
+ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& view,
+                                    const SkinArt& art) {
+  ArmoryWindowAction action;
+  if (!state.open) {
+    state.held_piece.reset();
+    // FERMÉE D'AILLEURS — Échap, un raccourci —, elle rend aussi le verrou :
+    // tant qu'on le tient, aucun autre compte de jeu n'ouvre l'armurerie.
+    if (state.shown) {
+      state.shown = false;
+      action.verb = ArmoryVerb::kClose;
+    }
+    return action;
+  }
+  ComposeTitle(state, view);
+  if (state.raise) {
+    ImGui::SetNextWindowFocus();
+    state.raise = false;
+  }
+  ImGui::SetNextWindowSize(ImVec2(Px(kArmoryFirstWidthPixels), Px(kArmoryFirstHeightPixels)),
+                           ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowSizeConstraints(
+      ImVec2(Px(kArmoryLeastWidthPixels), Px(kArmoryLeastHeightPixels)), ImVec2(FLT_MAX, FLT_MAX));
+  SetNextWindowBulletClickable(core::Tr("Menu de l'armurerie"));
+  state.shown = true;
+  const bool body_shown = BeginSkinnedWindow(state.title.c_str(), &state.open, art);
+  // LA PUCE SE LIT MÊME REPLIÉE : la barre de titre répond sans le corps.
+  if (TitleBulletClicked()) {
+    action.settings_asked = true;
+  }
+  if (body_shown) {
+    const float footer_height = SkinFooterHeight(art);
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    ImGui::InputTextWithHint("##recherche", core::Tr("Set, pièce, card sertie"), state.search,
+                             sizeof(state.search));
+    DrawStatusLines(view);
+    DrawTabs(state, view, art, footer_height, action);
+    DrawLegend(art, footer_height);
+  }
+  EndSkinnedWindow();
+  // La croix : rendre le verrou au serveur.
+  if (!state.open) {
+    state.shown = false;
+    state.held_piece.reset();
+    action.verb = ArmoryVerb::kClose;
+  }
+  return action;
+}
+
+}  // namespace ro::ui

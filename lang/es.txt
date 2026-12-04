@@ -50,6 +50,9 @@ tr: %d correos
 fr: %d décor(s) sont livrés avec le jeu : ils apparaissent tout seuls, rien à installer.
 tr: %d fondo(s) vienen con el juego: aparecen solos, no hay nada que instalar.
 
+fr: %d emplacements libres
+tr: %d ranuras libres
+
 fr: %d favori(s) du storage masqué(s)
 tr: %d favorito(s) del storage oculto(s)
 
@@ -86,11 +89,20 @@ tr: al menos %d por bando
 fr: %d par camp au plus
 tr: como máximo %d por bando
 
+fr: %d pièces
+tr: %d piezas
+
+fr: %d pièces sur %d
+tr: %d piezas de %d
+
 fr: %d règles au plus par profil.
 tr: Como máximo %d reglas por perfil.
 
 fr: %d s
 tr: %d s
+
+fr: %d sets
+tr: %d sets
 
 fr: %d sur %d
 tr: %d de %d
@@ -115,6 +127,12 @@ tr: de %d a %d por bando
 
 fr: %d-%d min
 tr: %d-%d min
+
+fr: %d/%d pièces
+tr: %d/%d piezas
+
+fr: %d/%d sets
+tr: %d/%d sets
 
 fr: %lld h
 tr: %lld h
@@ -239,6 +257,9 @@ tr: %s se ha retirado de la ventana de intercambio de equipo.
 fr: /motd rouvre cet encart.
 tr: /motd vuelve a abrir este panel.
 
+fr: 1 emplacement libre
+tr: 1 ranura libre
+
 fr: 1 h / min
 tr: 1 h / min
 
@@ -275,6 +296,9 @@ tr: Acepta las invitaciones de grupo.
 fr: Accepte ou refuse l'appel d'urgence.
 tr: Acepta o rechaza la llamada de emergencia.
 
+fr: Accessoires
+tr: Accesorios
+
 fr: Achat (zeny)
 tr: Compra (zeny)
 
@@ -289,6 +313,9 @@ tr: Mostrar la hora del servidor
 
 fr: Afficher les enseignes des salons de discussion
 tr: Mostrar los letreros de las salas de chat
+
+fr: Ailleurs
+tr: En otro lugar
 
 fr: Aimante ou libère les fenêtres.
 tr: Imanta o libera las ventanas.
@@ -332,6 +359,9 @@ tr: Anular la orden
 fr: Aperçu
 tr: Vista previa
 
+fr: Armurerie
+tr: Armería
+
 fr: Arsenal
 tr: Arsenal
 
@@ -349,6 +379,9 @@ tr: Por encima del 100 %, el micrófono se amplifica.
 
 fr: Aucune partie finie
 tr: Ninguna partida terminada
+
+fr: Aucune pièce ne répond à ces filtres.
+tr: Ninguna pieza coincide con estos filtros.
 
 fr: Autorise de nouveau ses chuchotements.
 tr: Vuelve a permitir sus susurros.
@@ -422,6 +455,12 @@ tr: Órdenes del servidor pendientes: %zu. Aplicarlas con apply_item_db_delta.py
 fr: Bons en attente : %zu. À porter par apply_item_info_delta.py, puis relancer le client.
 tr: Órdenes pendientes: %zu. Aplicarlas con apply_item_info_delta.py y luego reiniciar el cliente.
 
+fr: Boucliers
+tr: Escudos
+
+fr: Capes
+tr: Capas
+
 fr: Carnet (%d)
 tr: Cuaderno (%d)
 
@@ -485,6 +524,9 @@ tr: Himno de batalla
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Cada Gold que recoges te da más Zeny.
 
+fr: Chez %s
+tr: Con %s
+
 fr: Choisis une pièce, puis règle sa couleur.
 tr: Elige una pieza y ajusta su color.
 
@@ -517,6 +559,9 @@ tr: Haz clic en dos monstruos vecinos para intercambiarlos.
 
 fr: Cliquez sur la fenêtre pour reprendre.
 tr: Haz clic en la ventana para reanudar.
+
+fr: Coiffes
+tr: Cabeza
 
 fr: Colle la caméra au personnage, ou la laisse rattraper.
 tr: Pega la cámara al personaje, o la deja alcanzarlo.
@@ -713,8 +758,14 @@ tr: Arena lanzada ante ti ciega a la horda.
 fr: Déclencher les deux pouvoirs d'un plateau de Roggle.
 tr: Activa los dos poderes de un tablero de Roggle.
 
+fr: Décrire
+tr: Describir
+
 fr: En équipe, vous prenez sur vous une part des coups de vos coéquipiers proches.
 tr: En equipo, recibes en tu lugar una parte de los golpes de tus compañeros cercanos.
+
+fr: Endroit
+tr: Ubicación
 
 fr: Event drop
 tr: Evento de drop
@@ -727,6 +778,9 @@ tr: Ventana de equipo del juego
 
 fr: Garde inébranlable
 tr: Guardia inquebrantable
+
+fr: Glisser ici une pièce de l'Inventory
+tr: Arrastra aquí una pieza del Inventory
 
 fr: Grand Paladin
 tr: Gran Paladín
@@ -746,11 +800,17 @@ tr: Happy Hour BG
 fr: Hautes performances
 tr: Alto rendimiento
 
+fr: Hors set
+tr: Sin set
+
 fr: Invasion
 tr: Invasión
 
 fr: Jaune
 tr: Amarillo
+
+fr: L'armurerie est vide.
+tr: La armería está vacía.
 
 fr: L'expérience de base et de job est multipliée ({}).
 tr: La experiencia de base y de job se multiplica ({}).
@@ -1010,6 +1070,9 @@ tr: Ocultar los objetos de misión al vender a un PNJ
 fr: Les items de quête disparaissent de la liste de vente d'un PNJ, et « Tout ajouter au panier » ne les prend plus. La case de la boutique bascule le même réglage.
 tr: Los objetos de misión desaparecen de la lista de venta de un PNJ, y «Añadir todo al carrito» ya no los toma. La casilla de la tienda cambia el mismo ajuste.
 
+fr: Menu de l'armurerie
+tr: Menú de la armería
+
 fr: Morts-vivants et démons envahissent le monde : anéantissez la source du mal !
 tr: No muertos y demonios invaden el mundo: ¡aniquilad la fuente del mal!
 
@@ -1018,6 +1081,33 @@ tr: No muertos y demonios invaden {}: ¡aniquilad la fuente del mal!
 
 fr: Ne plus afficher l'accueil tant qu'il ne change pas
 tr: No volver a mostrar la bienvenida mientras no cambie
+
+fr: Où
+tr: Dónde
+
+fr: Pièces
+tr: Piezas
+
+fr: Place libre
+tr: Hueco libre
+
+fr: Portables par %s
+tr: Equipables por %s
+
+fr: Portables par ce personnage
+tr: Equipables por este personaje
+
+fr: Prendre
+tr: Tomar
+
+fr: Range dans l'armurerie tout l'équipement de l'Inventory que ce personnage ne porte pas.
+tr: Guarda en la armería todo el equipo del Inventory que este personaje no lleva puesto.
+
+fr: Ranger l'équipement non porté
+tr: Guardar el equipo no puesto
+
+fr: Rangée
+tr: Guardada
 
 fr: Retire de la liste les items de quête ; « Tout ajouter au panier » ne les prend plus.
 tr: Quita de la lista los objetos de misión; «Añadir todo al carrito» ya no los toma.
@@ -1169,11 +1259,26 @@ tr: Quitar el cart
 fr: Rouvre l'accueil et les nouveautés du client.
 tr: Vuelve a abrir la bienvenida y las novedades del cliente.
 
+fr: Réception de la liste...
+tr: Recibiendo la lista...
+
 fr: Réessaie dans 10 secondes.
 tr: Inténtalo de nuevo en 10 segundos.
 
+fr: Set : %s
+tr: Set: %s
+
+fr: Set, pièce, card sertie
+tr: Set, pieza, card engarzada
+
+fr: Sets
+tr: Sets
+
 fr: Tirer le Croisé de sa cuve au Laboratoire, en partie libre, seul
 tr: Sacar al Cruzado de su tanque en el Laboratorio, en partida libre, solo
+
+fr: Un autre compte de jeu tient l'armurerie.
+tr: Otra cuenta de juego tiene la armería abierta.
 
 fr: Un gardien croisé, qui charge bouclier en avant.
 tr: Un guardián cruzado, que carga con el escudo por delante.
@@ -1183,6 +1288,9 @@ tr: Una pregunta precede la destrucción de una instancia. Desmarca para que el 
 
 fr: WoE
 tr: WoE
+
+fr: ou clic droit dans l'Inventory, puis « Vers l'armurerie »
+tr: o clic derecho en el Inventory y luego «A la armería»
 
 fr: pour vos prochaines parties
 tr: para tus próximas partidas
@@ -6194,6 +6302,9 @@ tr: Escribe los campos cambiados: los del cliente en savedata\\item_info_delta.y
 
 fr: Éleveur de Porings
 tr: Criador de Porings
+
+fr: Équipée
+tr: Equipada
 
 fr: Étape franchie
 tr: Etapa superada
