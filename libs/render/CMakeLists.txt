@@ -651,6 +651,7 @@ add_library(ro_render_gl STATIC
     gl/bloom_pass.cpp
     gl/tilt_shift_pass.cpp
     gl/effect_renderer.cpp
+    gl/effect_shadow_depth.cpp
     gl/gl_context.cpp
     gl/gl_program.cpp
     gl/gl_texture.cpp
@@ -675,6 +676,7 @@ add_library(ro_render_gl STATIC
     gl/point_shadow_pass.cpp
     gl/map_preview_paint.cpp
     gl/offscreen_target.cpp
+    gl/scene_light_shader.cpp
     gl/scene_post_process.cpp
     gl/screen_grab.cpp
     gl/screen_tint.cpp

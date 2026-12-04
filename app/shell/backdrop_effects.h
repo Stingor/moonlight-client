@@ -98,6 +98,12 @@ class BackdropEffects {
 
   [[nodiscard]] const EffectsInPlay& in_play() const noexcept { return effects_; }
 
+  // LA MATIÈRE QUI PORTE OMBRE, composée au dernier dessin.
+  [[nodiscard]] ro::render::EffectShadowCasters ShadowCasters() noexcept {
+    return {.renderer = renderer_.has_value() ? &*renderer_ : nullptr,
+            .quads = nodes_.WorldQuads()};
+  }
+
   // LE SKIN A CHANGÉ : un même chemin désigne une autre image, et certaines
   // images d'effet sont des icônes d'objet.
   void ForgetTextures() {

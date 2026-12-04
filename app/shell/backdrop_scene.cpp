@@ -88,7 +88,11 @@ void BackdropScene::Draw(float aspect_ratio, std::uint32_t elapsed_ms,
                      frame.sun_shadows);
   }
   lit_.Paint(frame, camera, aspect_ratio, graphics, sky_hour, elapsed_ms, now_ms,
-             LitActors{.bodies = actors_.drawn, .halos = actors_.behind, .veils = actors_.front},
+             LitActors{.bodies = actors_.drawn,
+                       .halos = actors_.behind,
+                       .veils = actors_.front,
+                       .effects = effects_.has_value() ? effects_->ShadowCasters()
+                                                       : ro::render::EffectShadowCasters()},
              *this);
   // ⚠ LE BALAYAGE APRÈS LE DESSIN DES CORPS, jamais pendant : oublier un style
   // détruit les tenues qui le portaient. Les textures de leurs palettes partent

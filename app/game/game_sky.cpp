@@ -125,7 +125,11 @@ ro::render::SunShadowCasters Game::ShadowCastersOfFrame(
       .actor_lots = {scene_actors_.drawn, companions},
       .actor_model_renderer = actor_models_shown ? &**pieces_.actor_model_renderer : nullptr,
       .actor_models = actor_models_shown ? (*pieces_.actor_models)->drawn()
-                                         : std::span<const ro::render::DrawnActorModel>()};
+                                         : std::span<const ro::render::DrawnActorModel>(),
+      .effects = {.renderer = &effect_renderer_,
+                  .quads = effect_nodes_.has_value()
+                               ? effect_nodes_->WorldQuads()
+                               : std::span<const ro::render::DrawnWorldQuads>()}};
 }
 
 void Game::ShadeVoid(const ro::render::SkyLight& sky) {

@@ -196,8 +196,7 @@ void LitStage::Paint(LitFrame& frame, const ro::render::Camera& camera, float as
   painting_casting_ = veil.casting;
   models_.SetWind(graphics.foliage_wind(), ro::render::FoliageWindSeconds(now_ms));
   frame.sky = SkyOf(graphics, sky_hour);
-  frame.sun = DrawSunShadow(frame.sun_shadows, camera, aspect_ratio, frame.sky,
-                            actors.sun_casters.value_or(actors.bodies));
+  frame.sun = DrawSunShadow(frame.sun_shadows, camera, aspect_ratio, frame.sky, actors);
   if (frame.sun.map != nullptr) {
     frame.stages.shadowmap = false;
   }
@@ -256,20 +255,21 @@ ro::render::SkyLight LitStage::SkyOf(const GraphicsOptions& graphics,
   return ro::render::SkyLight{.light = stage_->scene.light};
 }
 
-ro::render::SunShadowCasters LitStage::ShadowCasters(
-    std::span<const ro::render::DrawnActor> bodies) {
+ro::render::SunShadowCasters LitStage::ShadowCasters(std::span<const ro::render::DrawnActor> bodies,
+                                                     const LitActors& actors) {
   return ro::render::SunShadowCasters{.terrain = &terrain_,
                                       .models = &models_,
                                       .clock = &model_clock_,
                                       .model_casting = painting_casting_,
                                       .sprites = &sprites_,
-                                      .actor_lots = {bodies, {}}};
+                                      .actor_lots = {bodies, {}},
+                                      .effects = actors.effects};
 }
 
 ro::render::SunShadowView LitStage::DrawSunShadow(bool asked, const ro::render::Camera& camera,
                                                   float aspect_ratio,
                                                   const ro::render::SkyLight& sky,
-                                                  std::span<const ro::render::DrawnActor> bodies) {
+                                                  const LitActors& actors) {
   if (!asked) {
     return ro::render::SunShadowView();
   }
@@ -284,9 +284,10 @@ ro::render::SunShadowView LitStage::DrawSunShadow(bool asked, const ro::render::
     sun_map_ = std::move(*created);
   }
   // L'ASTRE DU CIEL porte l'ombre, et la lune la porte plus légère.
-  return ro::render::DrawSunShadow(sun_map_, ShadowCasters(bodies), stage_->scene.terrain,
-                                   sky.CastingLight(), camera, aspect_ratio,
-                                   ro::render::kFullSunShadow * sky.shadow_strength);
+  return ro::render::DrawSunShadow(
+      sun_map_, ShadowCasters(actors.sun_casters.value_or(actors.bodies), actors),
+      stage_->scene.terrain, sky.CastingLight(), camera, aspect_ratio,
+      ro::render::kFullSunShadow * sky.shadow_strength);
 }
 
 ro::render::PointLightSet LitStage::DrawPointLights(const GraphicsOptions& graphics,
@@ -316,7 +317,7 @@ ro::render::PointLightSet LitStage::DrawPointLights(const GraphicsOptions& graph
     point_stage_ = std::move(*created);
   }
   // SANS OMBRE, les lumières éclairent quand même.
-  const ro::render::SunShadowCasters casters = ShadowCasters(actors.bodies);
+  const ro::render::SunShadowCasters casters = ShadowCasters(actors.bodies, actors);
   return ro::render::DrawPointShadows(point_stage_,
                                       graphics.real_time_shadows() ? &casters : nullptr, points,
                                       camera, aspect_ratio);

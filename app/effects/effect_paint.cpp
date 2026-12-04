@@ -61,7 +61,7 @@ void PaintEffectSpriteLot(ro::render::SpriteRenderer& sprites, const ro::render:
   }
   sprites.Draw(camera, actors, aspect_ratio, Sprites::Blending::kOver, Sprites::DepthWrite::kOff,
                depth_test, fog, Sprites::DrawOrder::kFarthestFirst,
-               Sprites::BodySilhouette::kIgnored, ro::render::SunShadowView(), lighting.daylight,
+               Sprites::BodySilhouette::kIgnored, lighting.sun, lighting.light.daylight,
                lighting.points != nullptr ? *lighting.points : ro::render::PointLightSet());
 }
 

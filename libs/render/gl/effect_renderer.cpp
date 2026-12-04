@@ -20,8 +20,11 @@
 #include "ro/render/effect_texture_touchup.h"
 #include "ro/render/fog_shader.h"
 #include "ro/render/point_light_shader.h"
+#include "ro/render/scene_light_shader.h"
 #include "ro/render/sprite_billboard.h"
+#include "ro/render/sun_shadow_map.h"
 
+#include "effect_vertex.h"
 #include "scene_glow.h"
 
 namespace ro::render {
@@ -102,27 +105,19 @@ layout(location = 5) in float a_affine;
 layout(location = 6) in float a_lit;
 
 uniform mat4 u_view_projection;
-// Ce que l'heure du ciel laisse de la lumière de midi : voir `SceneLight::daylight`.
-uniform vec3 u_daylight;
-
-// LA LUMIÈRE PONCTUELLE D'UN SOMMET D'EFFET se lit à sa place, sans avancer
-// vers la lumière : aucun effet ne se dessine dans une carte d'ombre, il ne
-// peut donc pas s'y ombrer lui-même.
-const float kEffectPointPull = 0.0;
 
 out vec2 v_texture_uv;
 noperspective out vec2 v_texture_uv_affine;
 flat out float v_affine;
 out vec4 v_tint;
 out float v_fog_kept;
-// Le facteur de lumière du sommet : un pour une lueur.
-out vec3 v_light;
+flat out float v_lit;
 
 void main() {
-    // LA LUMIÈRE PONCTUELLE S'AJOUTE AU FACTEUR DU JOUR, comme sur un sprite :
-    // la nuit ne l'assombrit pas.
-    v_light = a_lit > 0.5 ? u_daylight + PointLightingPulled(a_position, kEffectPointPull)
-                          : vec3(1.0);
+    v_lit = a_lit;
+    v_world_position = a_position;
+    // Les sommets ne portent pas de normale : le décalage se fait vers le ciel.
+    SunShadowProject(a_position, vec3(0.0, 1.0, 0.0));
     v_texture_uv = a_texture_uv;
     v_texture_uv_affine = a_texture_uv;
     v_affine = a_affine;
@@ -155,9 +150,11 @@ noperspective in vec2 v_texture_uv_affine;
 flat in float v_affine;
 in vec4 v_tint;
 in float v_fog_kept;
-in vec3 v_light;
+flat in float v_lit;
 
 uniform sampler2D u_texture;
+// La position de la caméra : la face éclairée est celle qu'elle voit.
+uniform vec3 u_eye;
 
 layout(location = 0) out vec4 frag_color;
 // LA LUEUR, que le halo des effets relit : voir `BloomPass`. Elle reçoit la
@@ -169,6 +166,7 @@ layout(location = 1) out vec4 glow_color;
 const float kAlphaReference = 1.0 / 255.0;
 
 void main() {
+    vec3 surface_normal = PointSurfaceNormal();
     vec2 uv = v_affine > 0.5 ? v_texture_uv_affine : v_texture_uv;
     vec4 color = texture(u_texture, uv) * v_tint;
     // La teinture d'un effet de chapeau : voir `dye_shader.h`.
@@ -176,7 +174,18 @@ void main() {
     if (color.a < kAlphaReference) {
         discard;
     }
-    frag_color = vec4(Fogged(color.rgb * v_light, v_fog_kept), color.a);
+    vec3 light = vec3(1.0);
+    if (v_lit > 0.5) {
+        // UN QUAD D'EFFET SE MONTRE DES DEUX CÔTÉS, et c'est la face vue qui
+        // s'éclaire : celle d'une pointe tournée vers le soleil, ou son dos.
+        vec3 seen = dot(surface_normal, u_eye - v_world_position) < 0.0 ? -surface_normal
+                                                                         : surface_normal;
+        vec3 sunlit;
+        vec3 shaded;
+        SceneLighting(clamp(dot(seen, u_light_direction), 0.0, 1.0), true, 1.0, sunlit, shaded);
+        light = mix(shaded, sunlit, SunVisibility()) + PointSurfaceLighting(surface_normal);
+    }
+    frag_color = vec4(Fogged(color.rgb * light, v_fog_kept), color.a);
     glow_color = frag_color;
 }
 )GLSL";
@@ -199,18 +208,6 @@ float SquaredDistance(const glm::vec3& left, const glm::vec3& right) {
 }
 
 }  // namespace
-
-struct EffectRenderer::EffectVertex {
-  glm::vec3 position;
-  glm::vec2 texture_uv;
-  std::array<std::uint8_t, 4> tint;
-  glm::vec3 depth_position;
-  float fogged;
-  // Voir `a_affine`.
-  float affine = 0.0F;
-  // Voir `a_lit`.
-  float lit = 0.0F;
-};
 
 bool EffectBlendReceivesLight(std::int32_t source_blend, std::int32_t destination_blend) {
   const GLenum source = BlendFactorOf(source_blend, kSilentSourceBlend);
@@ -247,8 +244,9 @@ void EffectRenderer::Dye(PreparedQuad& prepared, const EffectDye& dye) {
 // Commun aux trois entrées, et il faut qu'il le soit : ce qui suit — la
 // profondeur qu'on n'éprouve pas, le mélange par quad, la remise en état — est
 // une décision, et la dédoubler la ferait diverger au premier changement.
-void EffectRenderer::PaintQuads(const glm::mat4& view_projection, DepthTest depth_test,
-                                const SceneFog& fog, const EffectLighting& lighting) {
+void EffectRenderer::PaintQuads(const glm::mat4& view_projection, const glm::vec3& eye,
+                                DepthTest depth_test, const SceneFog& fog,
+                                const EffectLighting& lighting) {
   if (prepared_.empty()) {
     return;
   }
@@ -287,7 +285,9 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, DepthTest dept
   program_.SetMatrix4("u_view_projection", view_projection);
   program_.SetInt("u_texture", 0);
   SetFogUniforms(program_, fog);
-  program_.SetVector3("u_daylight", lighting.daylight);
+  program_.SetVector3("u_eye", eye);
+  SetSceneLightUniforms(program_, lighting.light);
+  SetSunShadowUniforms(program_, lighting.sun, SunShadowLayer::kWorld);
   SetPointLightUniforms(program_, lighting.points != nullptr ? *lighting.points : PointLightSet());
 
   // ⚠ LES QUADS VOISINS D'UNE MÊME TEXTURE ET D'UN MÊME MÉLANGE PARTENT
@@ -338,6 +338,7 @@ EffectRenderer::EffectRenderer() = default;
 
 EffectRenderer::EffectRenderer(EffectRenderer&& other) noexcept
     : program_(std::move(other.program_)),
+      depth_program_(std::move(other.depth_program_)),
       flames_(std::move(other.flames_)),
       textures_(std::move(other.textures_)),
       vertex_array_(other.vertex_array_),
@@ -357,6 +358,7 @@ EffectRenderer& EffectRenderer::operator=(EffectRenderer&& other) noexcept {
   if (this != &other) {
     Release();
     program_ = std::move(other.program_);
+    depth_program_ = std::move(other.depth_program_);
     flames_ = std::move(other.flames_);
     textures_ = std::move(other.textures_);
     vertex_array_ = other.vertex_array_;
@@ -388,15 +390,27 @@ void EffectRenderer::Release() noexcept {
 }
 
 core::Result<EffectRenderer> EffectRenderer::Create() {
-  auto program =
-      GlProgram::Link(WithPointLights(WithFog(kVertexShader, kFogVertexGlsl), kPointLightGlsl),
-                      WithDye(WithFog(kFragmentShader, kFogFragmentGlsl)));
+  auto program = GlProgram::Link(
+      WithPointLights(WithFog(WithSunShadow(kVertexShader, kSunShadowVertexGlsl), kFogVertexGlsl),
+                      kPointLightVertexGlsl),
+      WithPointLights(
+          WithDye(WithFog(
+              WithFog(WithSunShadow(kFragmentShader, kSunShadowFragmentGlsl), kFogFragmentGlsl),
+              kSceneLightGlsl)),
+          kPointLightFragmentGlsl, kPointLightGlsl));
   if (!program) {
     return std::unexpected(program.error());
   }
 
   EffectRenderer renderer;
   renderer.program_ = std::move(*program);
+  // L'OMBRE DES EFFETS EST FACULTATIVE, comme les flammes.
+  if (auto depth = LinkDepthProgram(); depth) {
+    renderer.depth_program_ = std::move(*depth);
+  } else {
+    core::LogWarning("effets : la matière ne porte pas d'ombre — {}",
+                     core::Describe(depth.error()));
+  }
   // LES FLAMMES SONT FACULTATIVES : un pilote qui refuse leur nuanceur ne doit
   // pas emporter tous les autres effets avec lui.
   if (auto flames = FlameRenderer::Create(); flames) {
@@ -562,7 +576,7 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
       }
     }
   }
-  PaintQuads(camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix(), DepthTest::kOn,
+  PaintQuads(camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix(), eye, DepthTest::kOn,
              SceneFog());
 }
 
@@ -666,7 +680,7 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
                                          in_front ? 1.0F : 0.0F, lit});
       }
     }
-    PaintQuads(camera_transform, depth_tested_pass ? DepthTest::kOn : DepthTest::kOff, fog,
+    PaintQuads(camera_transform, eye, depth_tested_pass ? DepthTest::kOn : DepthTest::kOff, fog,
                lighting);
   };
   paint(true);
@@ -718,7 +732,7 @@ void EffectRenderer::DrawScreenQuads(std::span<const DrawnScreenQuads> lots, flo
   // tout calcule — et c'est pour cela que le HAUT de la fenetre est le
   // troisieme argument et le BAS le quatrieme, a l'envers de l'usage.
   const glm::mat4 screen = glm::ortho(0.0F, viewport_width, viewport_height, 0.0F, -1.0F, 1.0F);
-  PaintQuads(screen, DepthTest::kOff, SceneFog());
+  PaintQuads(screen, glm::vec3(0.0F), DepthTest::kOff, SceneFog());
 }
 
 }  // namespace ro::render

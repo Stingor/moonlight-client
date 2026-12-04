@@ -17,6 +17,7 @@
 #include "ro/render/foliage_wind.h"
 #include "ro/render/point_light_shader.h"
 #include "ro/render/scene_cutout.h"
+#include "ro/render/scene_light_shader.h"
 #include "ro/render/sun_shadow_map.h"
 #include "ro/render/texel_smoothing.h"
 #include "ro/render/veiled_prims.h"
@@ -50,15 +51,6 @@ uniform mat4 u_node;
 uniform vec2 u_texture_offset;
 uniform vec2 u_texture_scale;
 uniform float u_texture_angle;
-uniform vec3 u_light_direction;
-uniform vec3 u_light_ambient;
-// L'ambiante que lit l'éclairement à l'ombre : voir `kBrightestSkyAmbient`.
-uniform vec3 u_shaded_ambient;
-uniform vec3 u_light_diffuse;
-// La nuit de la carte, en facteur : voir `SceneLight::tint`.
-uniform vec3 u_light_tint;
-// Ce que l'heure laisse de la lumière de midi : voir `SceneLight::daylight`.
-uniform vec3 u_daylight;
 // Ce que le .rsm déclare : zéro veut dire « pas d'ombrage ».
 uniform int u_shade_type;
 // Vaut 1 quand l'éclairage s'applique, 0 quand il est coupé pour mesurer.
@@ -94,27 +86,11 @@ void main() {
     // modelé disparaîtrait : les deux pans d'un toit sortiraient identiques.
     float incidence = clamp(dot(normal, u_light_direction), 0.0, 1.0);
 
-    vec3 ambient_factor = (1.0 - u_light_ambient) * u_light_ambient;
-    vec3 ambient = u_light_ambient - ambient_factor + ambient_factor * u_light_diffuse;
-    vec3 diffuse_factor = (1.0 - u_light_diffuse) * u_light_diffuse;
-    vec3 diffuse = u_light_diffuse - diffuse_factor + diffuse_factor * u_light_ambient;
-
-    vec3 lit = min(incidence * diffuse + ambient, 1.0);
-    vec3 ceiling = min(max(u_light_diffuse, u_light_ambient) +
-                       (1.0 - max(u_light_diffuse, u_light_ambient)) *
-                           min(u_light_diffuse, u_light_ambient),
-                       1.0);
     // Un modèle sans ombrage prend le PLAFOND, pas l'incidence : sa texture
     // porte déjà son relief, et l'éclairer par la géométrie le noircirait.
-    vec3 applied = u_shade_type == 0 ? ceiling : min(lit, ceiling);
     // ⚠ LA NUIT S'APPLIQUE MÊME ÉCLAIRAGE COUPÉ : elle teinte la couleur du
     // sommet, quelle qu'en soit l'origine.
-    v_light = clamp(max(applied, vec3(1.0 - u_light_strength)), 0.0, 1.0) * u_light_tint * u_daylight;
-    vec3 shaded_factor = (1.0 - u_shaded_ambient) * u_shaded_ambient;
-    vec3 shaded_ambient = u_shaded_ambient - shaded_factor + shaded_factor * u_light_diffuse;
-    v_shaded_light =
-        clamp(max(min(shaded_ambient, ceiling), vec3(1.0 - u_light_strength)), 0.0, 1.0) *
-        u_light_tint * u_daylight;
+    SceneLighting(incidence, u_shade_type != 0, u_light_strength, v_light, v_shaded_light);
 }
 )GLSL";
 
@@ -302,9 +278,10 @@ void ModelRenderer::Release(VertexStore& store) {
 
 core::Result<ModelRenderer> ModelRenderer::Create() {
   auto program = GlProgram::Link(
-      WithFog(WithPointLights(
-                  WithFog(WithSunShadow(kVertexShader, kSunShadowVertexGlsl), kFogVertexGlsl),
-                  kPointLightVertexGlsl),
+      WithFog(WithPointLights(WithFog(WithFog(WithSunShadow(kVertexShader, kSunShadowVertexGlsl),
+                                              kFogVertexGlsl),
+                                      kSceneLightGlsl),
+                              kPointLightVertexGlsl),
               FoliageWindGlsl()),
       WithPointLights(
           WithFog(WithFog(WithSunShadow(kFragmentShader, kSunShadowFragmentGlsl), kFogFragmentGlsl),
@@ -565,12 +542,7 @@ void ModelRenderer::Use(const glm::mat4& view_projection, const SceneLight& ligh
   program_.Use();
   program_.SetMatrix4("u_view_projection", view_projection);
   program_.SetInt("u_texture", 0);
-  program_.SetVector3("u_light_direction", light.direction);
-  program_.SetVector3("u_light_ambient", light.ambient);
-  program_.SetVector3("u_shaded_ambient", SkyBoundLight(light).ambient);
-  program_.SetVector3("u_light_diffuse", light.diffuse);
-  program_.SetVector3("u_light_tint", light.tint);
-  program_.SetVector3("u_daylight", light.daylight);
+  SetSceneLightUniforms(program_, light);
   program_.SetFloat("u_light_strength", stages.light ? 1.0F : 0.0F);
   program_.SetInt("u_one_sided", stages.one_sided ? 1 : 0);
   program_.SetFloat("u_smoothing", stages.smoothed ? smoothing_ : 0.0F);

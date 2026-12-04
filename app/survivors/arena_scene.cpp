@@ -248,7 +248,10 @@ void ArenaScene::Paint(LitFrame& frame, const ro::render::Camera& camera, float 
   const LitActors actors{.bodies = horde.drawn(),
                          .halos = item_halos_,
                          .sun_casters = horde.sun_casters(),
-                         .carried_lights = carried_lights_};
+                         .carried_lights = carried_lights_,
+                         .effects = overlays.effects != nullptr
+                                        ? overlays.effects->ShadowCasters()
+                                        : ro::render::EffectShadowCasters()};
   BrokenPoseRanks(breakables_, overlays.burst_pieces, hidden_ranks_);
   veil_.Advance(ArenaVeilFrame{.stage = &lit_.stage(),
                                .mount = mounts_,

@@ -118,6 +118,9 @@ const ro::render::LoadedActorSprite* EffectNodesInPlay::LoadedSprite(
 
 const ro::formats::Image& EffectNodesInPlay::TextureFor(const std::string& path) {
   if (vfs_->overlay_revision() != textures_revision_) {
+    // ⚠ LES LOTS DU DERNIER PASSAGE POINTENT DANS LA TABLE, et la passe d'ombre
+    // les relit avant le passage suivant : ils partent avec elle.
+    world_quads_.clear();
     textures_.clear();
     textures_revision_ = vfs_->overlay_revision();
   }

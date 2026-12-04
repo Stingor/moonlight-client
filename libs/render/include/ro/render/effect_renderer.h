@@ -23,6 +23,8 @@
 #include "ro/render/gl_texture.h"
 #include "ro/render/point_lights.h"
 #include "ro/render/scene_fog.h"
+#include "ro/render/scene_light.h"
+#include "ro/render/sun_shadow_map.h"
 
 namespace ro::render {
 
@@ -116,16 +118,23 @@ struct DrawnWorldQuads {
   std::optional<EffectDye> dye;
 };
 
-// LA LUMIÈRE QU'UN EFFET DE MATIÈRE REÇOIT : celle d'un sprite, ni plus ni
-// moins — le facteur de l'heure, et les lumières ponctuelles qui s'y ajoutent
-// sans que la nuit les baisse. Ni la lumière cuite de la carte, ni l'ombre du
-// soleil : les corps n'en reçoivent pas non plus, et un rocher plus sombre que
-// le monstre qu'il traverse jurerait autant qu'un rocher clair dans la nuit.
+// LA LUMIÈRE QU'UN EFFET DE MATIÈRE REÇOIT : celle du décor. Une pointe de
+// terre est un rocher posé sur la carte, et elle s'éclaire comme lui — la
+// lumière de la carte selon la face que la caméra en voit, l'ombre du soleil
+// que le monde porte sur elle, et les lumières ponctuelles qui s'y ajoutent
+// sans que la nuit les baisse.
 //
 // ⚠ SEULS LES QUADS MÉLANGÉS PAR LEUR ALPHA S'ÉCLAIRENT : une lueur additive
-// EST de la lumière, et la nuit ne l'éteint pas. Voir `EffectBlendReceivesLight`.
+// EST de la lumière, et ni la nuit ni l'ombre ne l'éteignent. Voir
+// `EffectBlendReceivesLight`.
+//
+// Par défaut, rien ne change : une lumière pleine, sans ombre ni lumière
+// ponctuelle.
 struct EffectLighting {
-  glm::vec3 daylight{1.0F};
+  SceneLight light;
+  // ⚠ LA COUCHE DU MONDE, celle que lisent les acteurs : un effet ne s'ombre
+  // pas lui-même, et aucun acteur ne l'ombre.
+  SunShadowView sun;
   // Nul : aucune lumière ponctuelle. ⚠ L'APPELANT LE GARDE EN VIE pendant le dessin.
   const PointLightSet* points = nullptr;
 };
@@ -206,6 +215,13 @@ class EffectRenderer {
                       float aspect_ratio, const SceneFog& fog = SceneFog(),
                       const EffectLighting& lighting = EffectLighting());
 
+  // PEINT LA SILHOUETTE DE LA MATIÈRE de `lots` dans la carte d'ombre en
+  // service, vue par `light_view_projection` : ce qu'une lueur additive ou un
+  // quad aplati au premier plan ne font pas. Un texel porte ombre à partir de
+  // la moitié de son alpha, comme celui d'un acteur.
+  void DrawWorldQuadsDepth(const glm::mat4& light_view_projection,
+                           std::span<const DrawnWorldQuads> lots);
+
   // Dessine des quads déjà posés EN PIXELS, dans l'ordre donné.
   //
   // ⚠ AUCUNE CAMÉRA ICI, et ce n'est pas un oubli : ces sommets sont sortis du
@@ -256,11 +272,13 @@ class EffectRenderer {
   struct EffectVertex;
 
   void Release() noexcept;
+  [[nodiscard]] static core::Result<GlProgram> LinkDepthProgram();
   // Rend la texture d'un chemin, en la téléversant à la première demande.
   [[nodiscard]] const GlTexture* TextureFor(const std::string& path, const formats::Image& image);
-  // Téléverse `vertices_` et peint `prepared_`, un lot de mélange à la fois.
-  void PaintQuads(const glm::mat4& view_projection, DepthTest depth_test, const SceneFog& fog,
-                  const EffectLighting& lighting = EffectLighting());
+  // Téléverse `vertices_` et peint `prepared_`, un lot de mélange à la fois ;
+  // la face éclairée est celle que voit `eye`.
+  void PaintQuads(const glm::mat4& view_projection, const glm::vec3& eye, DepthTest depth_test,
+                  const SceneFog& fog, const EffectLighting& lighting = EffectLighting());
   // Pose sur un quad la teinture de son effet, et le mélange qu'elle impose.
   static void Dye(PreparedQuad& prepared, const EffectDye& dye);
 
@@ -271,6 +289,9 @@ class EffectRenderer {
   };
 
   GlProgram program_;
+  // Vide quand son nuanceur ne s'est pas lié : la matière ne porte alors pas
+  // d'ombre. Voir `DrawWorldQuadsDepth`.
+  std::optional<GlProgram> depth_program_;
   // Vide quand le nuanceur des flammes ne s'est pas lié : voir `DrawFlames`.
   std::optional<FlameRenderer> flames_;
   std::map<std::string, CachedTexture, std::less<>> textures_;
@@ -287,6 +308,14 @@ class EffectRenderer {
   EffectColorTally* tally_ = nullptr;
   std::vector<PreparedQuad> prepared_;
   std::vector<EffectVertex> vertices_;
+};
+
+// LA MATIÈRE QUI PORTE OMBRE dans une image, et le renderer qui la peint : voir
+// `EffectRenderer::DrawWorldQuadsDepth`. ⚠ DES VUES, que l'appelant garde en vie
+// pendant la passe d'ombre.
+struct EffectShadowCasters {
+  EffectRenderer* renderer = nullptr;
+  std::span<const DrawnWorldQuads> quads;
 };
 
 }  // namespace ro::render

@@ -38,6 +38,9 @@ SunShadowView DrawSunShadow(SunShadowMap& map, const SunShadowCasters& casters,
   if (casters.actor_model_renderer != nullptr) {
     casters.actor_model_renderer->DrawDepth(frame.view_projection, casters.actor_models);
   }
+  if (casters.effects.renderer != nullptr) {
+    casters.effects.renderer->DrawWorldQuadsDepth(frame.view_projection, casters.effects.quads);
+  }
   map.EndDepthPass();
   return SunShadowView{.map = &map,
                        .view_projection = frame.view_projection,

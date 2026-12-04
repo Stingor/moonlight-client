@@ -375,11 +375,11 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // leur porteur.
   using Silhouette = ro::render::SpriteRenderer::BodySilhouette;
   // `shaded` : ce qui se tient au sol, que l'ombre du soleil assombrit et que
-  // l'heure du ciel baisse. ⚠ L'HEURE SEULEMENT QUAND LE CIEL EN A UNE : la nuit
-  // du serveur, elle, n'assombrit pas les corps, comme dans le jeu. Les lumières
-  // ponctuelles n'éclairent qu'eux et la matière des effets : voir `EffectLighting`.
+  // l'heure du ciel baisse — ⚠ la nuit du serveur n'assombrit pas les corps. La
+  // matière des effets prend la lumière du décor : voir `EffectLighting`.
   const glm::vec3 body_daylight = sky.body_shown ? sky.light.daylight : glm::vec3(1.0F);
-  const ro::render::EffectLighting effect_lighting{.daylight = body_daylight, .points = &points};
+  const ro::render::EffectLighting effect_lighting{
+      .light = sky.light, .sun = sun, .points = &points};
   const auto paint = [this, &fog, &sun, &body_daylight, &points](
                          std::span<const ro::render::DrawnActor> actors_to_draw,
                          ro::render::SpriteRenderer::DepthWrite depth,

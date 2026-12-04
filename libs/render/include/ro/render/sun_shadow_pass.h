@@ -6,6 +6,7 @@
 
 #include "ro/render/actor_model_renderer.h"
 #include "ro/render/camera.h"
+#include "ro/render/effect_renderer.h"
 #include "ro/render/model_renderer.h"
 #include "ro/render/scene_light.h"
 #include "ro/render/sprite_renderer.h"
@@ -36,6 +37,9 @@ struct SunShadowCasters {
   // Les acteurs en modèle — Emperium, gardiens, drapeaux —, dans la même couche.
   ActorModelRenderer* actor_model_renderer = nullptr;
   std::span<const DrawnActorModel> actor_models;
+  // LA MATIÈRE DES EFFETS, dans la même couche : une pointe de terre ombre le
+  // sol, mais ni un acteur ni un autre effet.
+  EffectShadowCasters effects;
 };
 
 // LA PASSE D'OMBRE D'UNE IMAGE : ce que portent `casters`, peint dans `map`,

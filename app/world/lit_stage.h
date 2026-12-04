@@ -51,6 +51,8 @@ struct LitActors {
   // plus `ro::render::kMaxActorLights`, les plus proches de ce que vise la
   // caméra.
   std::span<const ro::render::PointLight> carried_lights;
+  // LA MATIÈRE DES EFFETS QUI PORTE OMBRE, composée à l'image précédente.
+  ro::render::EffectShadowCasters effects;
 };
 
 // LE VOILE DU DÉCOR D'UNE IMAGE : les opacités que la passe opaque applique,
@@ -81,11 +83,11 @@ struct LitFrame {
   // Ce que l'heure retire aux corps : rien sans astre, comme en partie.
   glm::vec3 body_daylight{1.0F};
 
-  // LA LUMIÈRE DE LA MATIÈRE DES EFFETS, celle des corps : voir
+  // LA LUMIÈRE DE LA MATIÈRE DES EFFETS, celle du décor : voir
   // `ro::render::EffectLighting`. ⚠ ELLE PRÊTE `points` : l'image doit vivre
   // pendant le dessin.
   [[nodiscard]] ro::render::EffectLighting effect_lighting() const {
-    return {.daylight = body_daylight, .points = &points};
+    return {.light = sky.light, .sun = sun, .points = &points};
   }
 };
 
@@ -234,9 +236,11 @@ class LitStage {
                                            std::optional<float> sky_hour) const;
   // L'OMBRE DE L'ASTRE, vide quand elle n'est pas demandée ou que la carte
   // graphique a refusé sa carte d'ombre.
-  [[nodiscard]] ro::render::SunShadowView DrawSunShadow(
-      bool asked, const ro::render::Camera& camera, float aspect_ratio,
-      const ro::render::SkyLight& sky, std::span<const ro::render::DrawnActor> bodies);
+  [[nodiscard]] ro::render::SunShadowView DrawSunShadow(bool asked,
+                                                        const ro::render::Camera& camera,
+                                                        float aspect_ratio,
+                                                        const ro::render::SkyLight& sky,
+                                                        const LitActors& actors);
   // LES LUMIÈRES DE LA CARTE, puis celles que portent les corps, leurs ombres
   // peintes quand le joueur a les ombres temps réel ; vide si la carte
   // graphique a refusé leur étage.
@@ -246,9 +250,9 @@ class LitStage {
   // Le vide sous la carte prend l'heure du ciel, et l'astre s'y montre.
   void ShadeVoid(const ro::render::SkyLight& sky, const ro::render::Camera& camera,
                  float aspect_ratio);
-  // Ce qui porte ombre : le sol, le décor et les corps.
+  // Ce qui porte ombre : le sol, le décor, `bodies` et la matière des effets.
   [[nodiscard]] ro::render::SunShadowCasters ShadowCasters(
-      std::span<const ro::render::DrawnActor> bodies);
+      std::span<const ro::render::DrawnActor> bodies, const LitActors& actors);
 
   std::optional<MapStage> stage_;
   ro::render::TerrainRenderer terrain_;

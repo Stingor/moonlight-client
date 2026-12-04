@@ -147,6 +147,11 @@ class ArenaEffects {
   }
   // Ceux d'entre eux qui vivent dans le cadre vu : ce que le plafond compte.
   [[nodiscard]] std::size_t LivingSeen(const ArenaSight& sight) const;
+  // LA MATIÈRE QUI PORTE OMBRE, composée au dernier dessin.
+  [[nodiscard]] ro::render::EffectShadowCasters ShadowCasters() noexcept {
+    return {.renderer = renderer_.has_value() ? &*renderer_ : nullptr,
+            .quads = nodes_.WorldQuads()};
+  }
   // Les nœuds procéduraux vivants de la troupe.
   [[nodiscard]] std::size_t nodes_living() const noexcept { return nodes_.living(); }
   // Les zones dont l'effet au sol est allumé.
