@@ -1751,6 +1751,7 @@ add_library(moonclient_arena STATIC
     survivors/arena_effect_plan.cpp
     survivors/arena_devotion_links.cpp
     survivors/arena_effects.cpp
+    survivors/arena_effects_draw.cpp
     survivors/arena_ground_compose.cpp
     survivors/arena_ground_follow.cpp
     survivors/arena_ground_look.cpp

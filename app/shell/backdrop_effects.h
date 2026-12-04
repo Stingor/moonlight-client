@@ -55,8 +55,11 @@ class BackdropEffects {
 
   // AVANT LES PASSANTS : les effets qui passent derrière les corps. Le lot est
   // celui que l'image précédente a fait vivre, comme dans la partie.
+  // `lighting` éclaire la matière des effets, comme en partie : voir
+  // `ro::render::EffectLighting`.
   void DrawBehindActors(const ro::render::Camera& camera, float aspect_ratio,
-                        const ro::render::SceneFog& fog, ro::render::SpriteRenderer& sprites);
+                        const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting,
+                        ro::render::SpriteRenderer& sprites);
 
   // APRÈS LES PASSANTS ET L'EAU : les effets que la carte pose — émetteurs,
   // fumées, vent —, par-dessus la nappe comme dans la partie.
@@ -75,7 +78,7 @@ class BackdropEffects {
   void DrawAfterActors(MapStage& stage, const SoundStage& scene, ActorSounds& sounds,
                        ItemDrops& drops, ro::render::SpriteRenderer& sprites, glm::vec3 anchor,
                        float aspect_ratio, float viewport_width, float viewport_height,
-                       const ro::render::SceneFog& fog,
+                       const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting,
                        std::vector<ro::formats::RswEffect> map_objects);
 
   // LE DESSIN QUE L'ÉDITEUR A DONNÉ AUX FLAMMES DE LA VILLE, dans notre repère :

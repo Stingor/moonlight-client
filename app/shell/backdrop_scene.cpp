@@ -135,14 +135,16 @@ void BackdropScene::Draw(float aspect_ratio, std::uint32_t elapsed_ms,
   }
   effects_->SetFlameLooks(std::move(flame_looks));
   effects_->DrawAfterActors(stage, scene, *sounds_, drops_, lit_.sprites(), LookAt(), aspect_ratio,
-                            viewport_width, viewport_height, frame.fog, std::move(map_objects));
+                            viewport_width, viewport_height, frame.fog, frame.effect_lighting(),
+                            std::move(map_objects));
 }
 
 void BackdropScene::DrawBehindBodies(const ro::render::Camera& camera, float aspect_ratio,
                                      const LitFrame& frame) {
   // LES EFFETS QUI PASSENT DERRIÈRE LES CORPS, avant eux.
   if (effects_.has_value()) {
-    effects_->DrawBehindActors(camera, aspect_ratio, frame.fog, lit_.sprites());
+    effects_->DrawBehindActors(camera, aspect_ratio, frame.fog, frame.effect_lighting(),
+                               lit_.sprites());
   }
 }
 

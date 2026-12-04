@@ -267,7 +267,7 @@ void ArenaScene::Paint(LitFrame& frame, const ro::render::Camera& camera, float 
   painting_effects_ = nullptr;
   if (overlays.effects != nullptr) {
     overlays.effects->DrawAfterBodies(lit_.sprites(), camera, aspect_ratio, overlays.viewport_width,
-                                      overlays.viewport_height, frame.fog,
+                                      overlays.viewport_height, frame.fog, frame.effect_lighting(),
                                       RendererMs(presentation_ms));
   }
   if (overlays.numbers != nullptr) overlays.numbers->Draw(lit_.sprites(), camera, aspect_ratio);
@@ -317,7 +317,8 @@ glm::vec3 ArenaScene::GroundAtCell(glm::vec2 cell) const {
 void ArenaScene::DrawBehindBodies(const ro::render::Camera& camera, float aspect_ratio,
                                   const LitFrame& frame) {
   if (painting_effects_ != nullptr) {
-    painting_effects_->DrawBehindBodies(camera, aspect_ratio, frame.fog, lit_.sprites());
+    painting_effects_->DrawBehindBodies(camera, aspect_ratio, frame.fog, frame.effect_lighting(),
+                                        lit_.sprites());
   }
 }
 

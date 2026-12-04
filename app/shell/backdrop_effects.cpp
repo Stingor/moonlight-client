@@ -34,6 +34,7 @@ BackdropEffects::BackdropEffects(ro::vfs::Vfs& vfs)
 
 void BackdropEffects::DrawBehindActors(const ro::render::Camera& camera, float aspect_ratio,
                                        const ro::render::SceneFog& fog,
+                                       const ro::render::EffectLighting& lighting,
                                        ro::render::SpriteRenderer& sprites) {
   if (!renderer_.has_value()) {
     return;
@@ -42,7 +43,7 @@ void BackdropEffects::DrawBehindActors(const ro::render::Camera& camera, float a
       !behind.empty()) {
     renderer_->Draw(camera, behind, aspect_ratio);
   }
-  PaintClassSpritesBehindActors(effects_, sprites, camera, aspect_ratio, fog);
+  PaintClassSpritesBehindActors(effects_, sprites, camera, aspect_ratio, fog, lighting);
 }
 
 void BackdropEffects::DrawMapEffects(const MapStage& stage, const ro::render::Camera& camera,
@@ -70,6 +71,7 @@ void BackdropEffects::DrawAfterActors(MapStage& stage, const SoundStage& scene, 
                                       ItemDrops& drops, ro::render::SpriteRenderer& sprites,
                                       glm::vec3 anchor, float aspect_ratio, float viewport_width,
                                       float viewport_height, const ro::render::SceneFog& fog,
+                                      const ro::render::EffectLighting& lighting,
                                       std::vector<ro::formats::RswEffect> map_objects) {
   if (!renderer_.has_value() || !ground_.has_value()) {
     return;
@@ -77,7 +79,7 @@ void BackdropEffects::DrawAfterActors(MapStage& stage, const SoundStage& scene, 
   RaiseSky(stage, anchor);
   AdvanceMapEffects(stage, scene, sounds, anchor, std::move(map_objects));
   DrawEffectLayers(effects_, nodes_, sounds, footprints_, drops, scene, sprites, *renderer_,
-                   *ground_, aspect_ratio, viewport_width, viewport_height, fog);
+                   *ground_, aspect_ratio, viewport_width, viewport_height, fog, lighting);
   // ⚠ LA SECOUSSE SE DÉPOSE ET SE JETTE : la caméra du décor tourne sur son
   // orbite, et rien ne la fait trembler. La laisser en attente la ferait
   // trembler en partie, à la première image.

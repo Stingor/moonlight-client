@@ -120,14 +120,17 @@ class ArenaEffects {
   void FollowHero(glm::vec2 hero_cell);
 
   // AVANT LES CORPS : les annonces et les aires, couchées au sol, et les
-  // effets qui passent derrière les corps.
+  // effets qui passent derrière les corps. `lighting` éclaire la matière des
+  // effets, comme en partie : voir `ro::render::EffectLighting`.
   void DrawBehindBodies(const ro::render::Camera& camera, float aspect_ratio,
-                        const ro::render::SceneFog& fog, ro::render::SpriteRenderer& sprites);
+                        const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting,
+                        ro::render::SpriteRenderer& sprites);
   // APRÈS LES CORPS : fait vivre les deux familles d'effets et les peint, dans
   // l'ordre de la partie.
   void DrawAfterBodies(ro::render::SpriteRenderer& sprites, const ro::render::Camera& camera,
                        float aspect_ratio, float viewport_width, float viewport_height,
-                       const ro::render::SceneFog& fog, std::uint32_t now_ms);
+                       const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting,
+                       std::uint32_t now_ms);
 
   // Fait naître hors champ l'effet de chaque skill nommé, puis l'oublie : la
   // première image de la partie ne lit plus aucun fichier. `far_point` est un

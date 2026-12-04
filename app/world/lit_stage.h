@@ -12,6 +12,7 @@
 #include "ro/core/error.h"
 #include "ro/mapedit/map_edit.h"
 #include "ro/render/camera.h"
+#include "ro/render/effect_renderer.h"
 #include "ro/render/map_sky.h"
 #include "ro/render/model_renderer.h"
 #include "ro/render/point_light_stage.h"
@@ -79,6 +80,13 @@ struct LitFrame {
   ro::render::PointLightSet points;
   // Ce que l'heure retire aux corps : rien sans astre, comme en partie.
   glm::vec3 body_daylight{1.0F};
+
+  // LA LUMIÈRE DE LA MATIÈRE DES EFFETS, celle des corps : voir
+  // `ro::render::EffectLighting`. ⚠ ELLE PRÊTE `points` : l'image doit vivre
+  // pendant le dessin.
+  [[nodiscard]] ro::render::EffectLighting effect_lighting() const {
+    return {.daylight = body_daylight, .points = &points};
+  }
 };
 
 // CE QUE LA SCÈNE QUI COMPOSE GLISSE ENTRE LES PASSES DE LA SCÈNE ÉCLAIRÉE :
