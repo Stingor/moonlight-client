@@ -14,10 +14,14 @@ namespace ro::render {
 // de la scène se copient juste avant l'eau. Pour chaque point de la nappe, le
 // rayon de l'œil se réfléchit sur l'eau, plane et horizontale, puis avance à
 // pas croissants ; chaque pas se projette à l'écran et se compare à la
-// profondeur de la scène. Le premier pas qui passe DERRIÈRE une surface,
-// d'au plus l'épaisseur admise, a touché : quatre bissections affinent le
-// point, et sa couleur se mêle à l'eau. Un rayon qui sort de l'image, ou qui
-// ne touche rien, ne reflète rien : l'eau garde sa couleur.
+// profondeur de la scène. Un pas qui passe DERRIÈRE une surface, alors que le
+// précédent était devant, borne un impact : quatre bissections affinent le
+// point. 🔴 L'IMPACT N'EST RETENU QUE SI LE RAYON TRAVERSE LA SURFACE : au point
+// affiné, il doit la toucher, à la largeur de la bissection près. Un rayon qui
+// passe DERRIÈRE un objet — un cordage, une herbe, un corps — ne le touche pas :
+// il poursuit sa marche, et l'objet ne se reflète ni plusieurs fois, ni à la
+// place de ce qu'il cache. Un rayon qui sort de l'image, ou qui ne touche rien,
+// ne reflète rien : l'eau garde sa couleur.
 //
 // Le reflet s'efface vers les bords de l'image et avec la distance parcourue,
 // pour qu'un reflet qui s'interrompt ne coupe pas net.
@@ -33,9 +37,9 @@ inline constexpr float kFirstStepUnits = 2.0F;
 inline constexpr float kStepGrowth = 1.1F;
 inline constexpr int kRefineSteps = 4;
 
-// L'épaisseur qu'on prête à une surface, en unités de distance à l'œil : un
-// rayon passé derrière elle de plus que cela est passé sous elle, pas dedans.
-inline constexpr float kThicknessUnits = 20.0F;
+// Ce qu'un impact peut manquer la surface, en unités de distance à l'œil, en
+// plus de la largeur de sa bissection : l'arrondi de la profondeur copiée.
+inline constexpr float kHitToleranceUnits = 2.0F;
 
 // La distance parcourue au-delà de laquelle un reflet s'est effacé.
 inline constexpr float kFarthestUnits = 300.0F;
@@ -45,6 +49,10 @@ inline constexpr float kEdgeFadeShare = 0.08F;
 
 // Ce que le reflet prend de l'eau, à pleine intensité et en plein milieu.
 inline constexpr float kReflectionShare = 0.6F;
+
+// L'INTENSITÉ LA PLUS FORTE que la page propose : au-delà, l'eau ne montre
+// presque plus que l'image reflétée.
+inline constexpr float kStrengthMax = 0.5F;
 
 }  // namespace water_reflection
 

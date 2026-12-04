@@ -4,6 +4,8 @@
 #include <cmath>
 
 #include "ro/core/i18n.h"
+#include "ro/render/post_fx.h"
+#include "ro/render/water_reflection.h"
 
 #include "options/display_options.h"
 #include "options/graphics_option_rows.h"
@@ -38,6 +40,9 @@ constexpr const char* kShoreFoamKey = "water_shore_foam";
 constexpr const char* kWaterDepthKey = "water_depth_tint";
 constexpr const char* kWaterRipplesKey = "water_ripples";
 constexpr const char* kWaterReflectionKey = "render_water_reflection";
+// Les reflets se bornent plus bas que les autres effets : voir `kStrengthMax`.
+constexpr ro::render::PostFxRange kWaterReflectionRange{ro::render::kEffectRange.lowest,
+                                                        ro::render::water_reflection::kStrengthMax};
 constexpr const char* kLavaGlowKey = "water_lava_glow";
 constexpr const char* kDayNightCycleKey = "cycle_day_night";
 constexpr const char* kFixedSkyKey = "cycle_day_night_fixed";
@@ -163,8 +168,7 @@ float GraphicsOptions::foliage_wind() const noexcept {
 }
 
 float GraphicsOptions::water_reflection() const noexcept {
-  return std::clamp(water_reflection_, ro::render::kEffectRange.lowest,
-                    ro::render::kEffectRange.highest);
+  return std::clamp(water_reflection_, kWaterReflectionRange.lowest, kWaterReflectionRange.highest);
 }
 
 ro::render::SceneFinish GraphicsOptions::scene_finish() const noexcept {
@@ -336,7 +340,7 @@ void GraphicsOptions::Compose() {
                             "dessine pas."),
                          nullptr, water_ripples_));
   rows_.push_back(Slider(GraphicsRow::kWaterReflection, Tr("Reflets dans l'eau"),
-                         water_reflection(), ro::render::kEffectRange));
+                         water_reflection(), kWaterReflectionRange));
   rows_.back().help =
       Tr("La berge, les arbres, les maisons et les personnages se mirent dans l'eau. "
          "Le reflet se cherche dans l'image déjà peinte : ce qui sort de l'écran ne "

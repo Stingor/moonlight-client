@@ -52,6 +52,7 @@ vec4 WaterReflectionAt(vec3 world) {
     float before = 0.0;
     float travelled = 0.0;
     float step = kFirstStepUnits;
+    bool was_front = true;
     for (int march = 0; march < kMarchSteps; ++march) {
         travelled += step;
         step *= kStepGrowth;
@@ -64,10 +65,9 @@ vec4 WaterReflectionAt(vec3 world) {
             break;
         }
         float behind = ReflectionBehind(clip, uv);
-        if (behind > 0.0) {
-            if (behind > kThicknessUnits) {
-                break;
-            }
+        if (behind <= 0.0) {
+            was_front = true;
+        } else if (was_front) {
             float low = before;
             float high = travelled;
             for (int refine = 0; refine < kRefineSteps; ++refine) {
@@ -82,9 +82,13 @@ vec4 WaterReflectionAt(vec3 world) {
             }
             vec4 hit = u_reflect_view_projection * vec4(world + ray * high, 1.0);
             vec2 hit_uv = hit.xy / hit.w * 0.5 + 0.5;
-            float fade = ReflectionEdgeFade(hit_uv) * (1.0 - clamp(high / kFarthestUnits, 0.0, 1.0));
-            return vec4(texelFetch(u_scene_color, ReflectionTexel(hit_uv), 0).rgb,
-                        u_reflection * kReflectionShare * fade);
+            if (ReflectionBehind(hit, hit_uv) <= high - low + kHitToleranceUnits) {
+                float fade =
+                    ReflectionEdgeFade(hit_uv) * (1.0 - clamp(high / kFarthestUnits, 0.0, 1.0));
+                return vec4(texelFetch(u_scene_color, ReflectionTexel(hit_uv), 0).rgb,
+                            u_reflection * kReflectionShare * fade);
+            }
+            was_front = false;
         }
         before = travelled;
     }
@@ -130,7 +134,7 @@ std::string WaterReflectionGlsl() {
   text += std::format("const float kFirstStepUnits = {};\n", Glsl(kFirstStepUnits));
   text += std::format("const float kStepGrowth = {};\n", Glsl(kStepGrowth));
   text += std::format("const int kRefineSteps = {};\n", kRefineSteps);
-  text += std::format("const float kThicknessUnits = {};\n", Glsl(kThicknessUnits));
+  text += std::format("const float kHitToleranceUnits = {};\n", Glsl(kHitToleranceUnits));
   text += std::format("const float kFarthestUnits = {};\n", Glsl(kFarthestUnits));
   text += std::format("const float kEdgeFadeShare = {};\n", Glsl(kEdgeFadeShare));
   text += std::format("const float kReflectionShare = {};\n", Glsl(kReflectionShare));
@@ -148,6 +152,7 @@ glm::vec4 WaterReflectionReference(const ReflectionScene& scene, const glm::vec3
   float before = 0.0F;
   float travelled = 0.0F;
   float step = kFirstStepUnits;
+  bool was_front = true;
   for (int march = 0; march < kMarchSteps; ++march) {
     travelled += step;
     step *= kStepGrowth;
@@ -160,10 +165,9 @@ glm::vec4 WaterReflectionReference(const ReflectionScene& scene, const glm::vec3
       break;
     }
     const float behind = Behind(scene, clip, uv);
-    if (behind > 0.0F) {
-      if (behind > kThicknessUnits) {
-        break;
-      }
+    if (behind <= 0.0F) {
+      was_front = true;
+    } else if (was_front) {
       float low = before;
       float high = travelled;
       for (int refine = 0; refine < kRefineSteps; ++refine) {
@@ -177,8 +181,12 @@ glm::vec4 WaterReflectionReference(const ReflectionScene& scene, const glm::vec3
       }
       const glm::vec4 hit = scene.view_projection * glm::vec4(world + ray * high, 1.0F);
       const glm::vec2 hit_uv = UvOf(hit);
-      const float fade = EdgeFade(hit_uv) * (1.0F - std::clamp(high / kFarthestUnits, 0.0F, 1.0F));
-      return glm::vec4(scene.color[TexelRank(scene, hit_uv)], strength * kReflectionShare * fade);
+      if (Behind(scene, hit, hit_uv) <= high - low + kHitToleranceUnits) {
+        const float fade =
+            EdgeFade(hit_uv) * (1.0F - std::clamp(high / kFarthestUnits, 0.0F, 1.0F));
+        return glm::vec4(scene.color[TexelRank(scene, hit_uv)], strength * kReflectionShare * fade);
+      }
+      was_front = false;
     }
     before = travelled;
   }

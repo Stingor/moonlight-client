@@ -1,9 +1,11 @@
 #include "ro/render/water_reflection.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <span>
 #include <string>
 
 #include <catch2/catch_test_macros.hpp>
@@ -31,8 +33,20 @@ constexpr float kFloorY = -5.0F;
 const glm::vec3 kWallColor(1.0F, 0.0F, 0.0F);
 const glm::vec3 kFloorColor(0.0F, 0.0F, 1.0F);
 
+// UNE BARRE FINE, face à l'œil, aussi large que le mur : un cordage, une
+// rambarde. Elle se peint devant tout ce qu'elle cache.
+struct Bar {
+  float z = 0.0F;
+  float low_y = 0.0F;
+  float high_y = 0.0F;
+};
+const glm::vec3 kBarColor(0.0F, 1.0F, 0.0F);
+
+// Le point de la nappe dont le rayon réfléchi monte vers le mur.
+const glm::vec3 kWaterPoint(0.0F, 0.0F, -20.0F);
+
 // La scène vue de l'œil, rastérisée par le processeur.
-ReflectionScene Scene() {
+ReflectionScene Scene(std::span<const Bar> bars = {}) {
   ReflectionScene scene;
   scene.width = kWidth;
   scene.height = kHeight;
@@ -61,6 +75,18 @@ ReflectionScene Scene() {
             on_wall.y <= kWallHeight) {
           nearest = to_wall;
           color = kWallColor;
+        }
+      }
+      for (const Bar& bar : bars) {
+        if (way.z >= 0.0F) {
+          continue;
+        }
+        const float to_bar = (bar.z - kEye.z) / way.z;
+        const glm::vec3 on_bar = kEye + way * to_bar;
+        if (to_bar < nearest && std::abs(on_bar.x) <= kWallHalfWidth && on_bar.y >= bar.low_y &&
+            on_bar.y <= bar.high_y) {
+          nearest = to_bar;
+          color = kBarColor;
         }
       }
       if (way.y < 0.0F) {
@@ -120,6 +146,29 @@ TEST_CASE("Un rayon passé loin derrière une surface ne la reflète pas", "[wat
   const float veil_ndc = scene.depth_terms.y / kVeilDistance - scene.depth_terms.x;
   std::ranges::fill(scene.depth, veil_ndc * 0.5F + 0.5F);
   CHECK(WaterReflectionReference(scene, glm::vec3(0.0F, 0.0F, -20.0F), 1.0F).a == 0.0F);
+}
+
+TEST_CASE("Un objet que le rayon contourne par-derrière ne se reflète pas", "[water_reflection]") {
+  // Le rayon touche le mur là où, vu de l'œil, la barre le cache, et passe
+  // derrière elle de moins d'une vingtaine d'unités : il ne la traverse pas.
+  // La reflétée, elle se répéterait sous chaque point d'eau dont le rayon
+  // passe derrière elle.
+  const std::array bars{Bar{.z = -30.0F, .low_y = 20.0F, .high_y = 30.0F}};
+  const ReflectionScene scene = Scene(bars);
+  const glm::vec4 mirrored = WaterReflectionReference(scene, kWaterPoint, 1.0F);
+  CHECK(glm::vec3(mirrored) != kBarColor);
+}
+
+TEST_CASE("Un objet proche de l'œil n'arrête pas le rayon qui passe derrière lui",
+          "[water_reflection]") {
+  // La barre cache le début du rayon, loin devant lui ; passé elle, le rayon
+  // touche le mur à découvert, et le reflète : le haut d'un corps n'est pas
+  // coupé par ce qui se tient devant son pied.
+  const std::array bars{Bar{.z = 0.0F, .low_y = 20.0F, .high_y = 26.0F}};
+  const ReflectionScene scene = Scene(bars);
+  const glm::vec4 mirrored = WaterReflectionReference(scene, kWaterPoint, 1.0F);
+  CHECK(mirrored.a > 0.0F);
+  CHECK(glm::vec3(mirrored) == kWallColor);
 }
 
 TEST_CASE("Le nuanceur reçoit les constantes du témoin", "[water_reflection]") {
