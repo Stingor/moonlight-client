@@ -329,6 +329,19 @@ constexpr std::int64_t kReflexLeastRestMs = 1000;
                     std::to_string(move.slow_ms) + " ms");
     }
   }
+  // La coulée : sur un séisme qui a un rayon, durée, période et dégâts posés
+  // ensemble ; une durée au plus, une période au moins, plus courte qu'elle.
+  if (move.burn_ms != 0 || move.burn_period_ms != 0 || move.burn_damage != 0) {
+    if (move.kind != BossMoveKind::kQuake || move.radius_units <= 0) {
+      return Refuse(at + "coulée hors d'un séisme");
+    }
+    if (move.burn_damage <= 0 || move.burn_ms == 0 || move.burn_ms > kMostBurnMs ||
+        move.burn_period_ms < kLeastBurnPeriodMs || move.burn_period_ms >= move.burn_ms) {
+      return Refuse(at + "coulée de " + std::to_string(move.burn_damage) + " toutes les " +
+                    std::to_string(move.burn_period_ms) + " ms pendant " +
+                    std::to_string(move.burn_ms) + " ms");
+    }
+  }
   return CheckPercents<1>(at, {{{"majoration", move.boost_pct}}});
 }
 
@@ -465,6 +478,21 @@ namespace {
     if (index > 0 && event.at_ms < events[index - 1].at_ms) {
       return Refuse(named + "événements non triés");
     }
+    // L'éruption ne fait naître personne : des séismes seuls, qui tombent.
+    if (event.kind == EventKind::kEruption) {
+      if (event.foe_id != 0 || event.count != 0 || event.piece_id != 0 || event.radius_units != 0) {
+        return Refuse(named + "éruption qui nomme un monstre, une pièce ou un rayon");
+      }
+      if (event.flows.empty()) return Refuse(named + "éruption sans séisme");
+      for (const BossMoveRule& flow : event.flows) {
+        if (flow.kind != BossMoveKind::kQuake || flow.count == 0 || flow.damage <= 0) {
+          return Refuse(named + "éruption dont un coup n'est pas un séisme qui blesse");
+        }
+        if (auto checked = CheckBossMove(rules, flow, named); !checked) return checked;
+      }
+      continue;
+    }
+    if (!event.flows.empty()) return Refuse(named + "des séismes hors d'une éruption");
     if (FindFoe(rules, event.foe_id) == nullptr) {
       return Refuse(named + "monstre inconnu " + std::to_string(event.foe_id));
     }

@@ -24,7 +24,7 @@ namespace moonclient {
 
 // LE TIREUR DONT UN MONSTRE EMPRUNTE LE PROJECTILE, quand le client ne lui en
 // donne aucun : les archers du Laboratoire tirent la flèche d'un arc, ses
-// mages le trait d'une baguette, et Stem Worm crache comme Parasite. Les
+// mages et le Kaho du magma le trait d'une baguette, et Stem Worm crache comme Parasite. Les
 // autres gardent `FoeLook`.
 [[nodiscard]] ro::render::ActorLook FoeShooterLookOf(std::uint16_t foe_id) noexcept;
 

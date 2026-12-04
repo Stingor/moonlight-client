@@ -176,8 +176,9 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   CHECK(shipped.skills.size() == 118U);
   CHECK(shipped.cards.size() == 37U);
   CHECK(shipped.evolutions.size() == 49U);
-  // La prairie, le désert de Morroc, les neiges de Lutie, puis le labo.
-  CHECK(shipped.foes.size() == 116U);
+  // La prairie, le désert de Morroc, les neiges de Lutie, le labo, puis le
+  // donjon de magma.
+  CHECK(shipped.foes.size() == 133U);
   CHECK(shipped.waves.size() == 18U);
   CHECK(shipped.events.empty());
   REQUIRE(shipped.bosses.size() == 1U);
@@ -186,16 +187,24 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
                               [](const ro::sim::BossRule& boss) { return boss.final; }) == 1);
   CHECK(shipped.bosses.back().final);
 
-  // Quatre arènes, toutes des biomes générés, sans carte, toutes classées :
-  // la prairie, puis le désert et la neige, chacun avec son contenu, et le
-  // labo, avec son contenu et ses MVP tirés. Les plantes de la prairie
-  // s'éveillent et se perdent par morceau.
-  REQUIRE(shipped.arenas.size() == 4U);
+  // Cinq arènes, toutes des biomes générés, sans carte : la prairie, puis le
+  // désert et la neige, chacun avec son contenu, et le labo, avec son contenu
+  // et ses MVP tirés, tous classés ; puis le donjon de magma, libre. Les
+  // plantes de la prairie s'éveillent et se perdent par morceau.
+  REQUIRE(shipped.arenas.size() == 5U);
   for (const ro::sim::ArenaRule& arena : shipped.arenas) {
     CHECK(std::string_view{arena.map_name}.empty());
     CHECK(arena.terrain_id != 0);
-    CHECK(arena.ranked);
+    CHECK(arena.ranked == (std::string_view{arena.key} != "nogg_road_magma"));
   }
+  const ro::sim::ArenaRule& magma = shipped.arenas[4];
+  CHECK(magma.arena_id == 6);
+  CHECK(std::string_view{magma.key} == "nogg_road_magma");
+  CHECK(magma.waves.size() == 18U);
+  CHECK(magma.event_acts.size() == 3U);
+  CHECK(magma.boss_slots.size() == 5U);
+  REQUIRE(magma.bosses.size() == 1U);
+  CHECK(magma.bosses.back().foe_id == 1832);  // Ifrit
   CHECK(shipped.arenas[0].ranked);
   CHECK(ro::sim::FirstRankedArena(shipped) == &shipped.arenas[0]);
   CHECK(shipped.arenas[0].arena_id == 2);
@@ -220,7 +229,7 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   CHECK(pharaoh->armor_pct == 40);
   CHECK(ro::sim::ContentOf(shipped, shipped.arenas[0]).waves.data() == shipped.waves.data());
   CHECK(ro::sim::ContentOf(shipped, desert).waves.data() == desert.waves.data());
-  REQUIRE(shipped.terrains.size() == 4U);
+  REQUIRE(shipped.terrains.size() == 5U);
   const ro::sim::ArenaRule& lab = shipped.arenas[3];
   CHECK(lab.arena_id == 5);
   CHECK(std::string_view{lab.key} == "lighthalzen_biolab");
@@ -252,13 +261,20 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
     }
   }
   CHECK(tank_draws == 3U);
-  // Le labo est le seul terrain à salles, et n'a pas de chemins.
+  // Le labo et le magma sont les seuls terrains à salles, sans chemins ; le
+  // magma a les portes les plus larges.
   const ro::sim::TerrainRule& lab_terrain = shipped.terrains[3];
   CHECK(lab_terrain.terrain_id == lab.terrain_id);
   CHECK(std::string_view{lab_terrain.key} == "lighthalzen_biolab");
   CHECK(lab_terrain.rooms);
   CHECK(lab_terrain.door_cells == 8);
   CHECK(lab_terrain.path_period_chunks == 0);
+  const ro::sim::TerrainRule& magma_terrain = shipped.terrains[4];
+  CHECK(magma_terrain.terrain_id == magma.terrain_id);
+  CHECK(std::string_view{magma_terrain.key} == "nogg_road_magma");
+  CHECK(magma_terrain.rooms);
+  CHECK(magma_terrain.door_cells == 12);
+  CHECK(magma_terrain.path_period_chunks == 0);
   for (std::size_t terrain = 0; terrain < 3U; ++terrain)
     CHECK_FALSE(shipped.terrains[terrain].rooms);
   CHECK(shipped.terrains[2].terrain_id == shipped.arenas[2].terrain_id);

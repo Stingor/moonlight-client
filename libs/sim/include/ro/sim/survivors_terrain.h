@@ -163,6 +163,11 @@ struct TerrainPieceRule {
   // monstres et leurs apparitions la traversent. Son emprise reste la place
   // où `app` la dessine, qu'aucun chemin ne touche et qu'aucun semis ne prend.
   bool walkable = false;
+  // UNE MARE DE LAVE : ses cases couvertes sont de LAVE. Personne ne les
+  // traverse à pied, ni le héros ni la horde ; seul un monstre qui traverse
+  // les murs les franchit. Elles sont plates : un tir de monstre y passe, et
+  // rien n'y cache rien. Une mare n'est pas franchissable.
+  bool lava = false;
 };
 
 struct TerrainRule {
@@ -222,12 +227,15 @@ struct TerrainChunk {
   std::array<std::uint8_t, kTerrainChunkArea> path{};
   // Un octet par case, 1 sur un mur de salle (toujours bloqué).
   std::array<std::uint8_t, kTerrainChunkArea> wall{};
+  // Un octet par case, 1 sur la lave d'une mare (toujours bloquée à pied).
+  std::array<std::uint8_t, kTerrainChunkArea> lava{};
   // Dans l'ordre des emplacements ; un repère seul dans un morceau à repère.
   std::vector<PlacedPiece> pieces;
 
   // Faux hors du morceau.
   [[nodiscard]] bool Passable(std::int32_t local_x, std::int32_t local_y) const noexcept;
   [[nodiscard]] bool OnPath(std::int32_t local_x, std::int32_t local_y) const noexcept;
+  [[nodiscard]] bool Lava(std::int32_t local_x, std::int32_t local_y) const noexcept;
   [[nodiscard]] bool operator==(const TerrainChunk&) const = default;
 };
 

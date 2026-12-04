@@ -53,8 +53,9 @@ void Stride(SurvivorsField& field, SurvivorsFoe& foe, std::uint8_t traits, Field
 
 // Vrai si aucun mur ne coupe le segment de `from` à `to` : ses points, pris de
 // demi-case en demi-case au plus le long de son axe le plus long, tombent tous
-// sur des cases praticables.
-[[nodiscard]] bool ClearLine(const SurvivorsGround& ground, FieldPoint from, FieldPoint to) {
+// sur des cases praticables — ou ouvertes, pour qui vole au-dessus de la lave.
+[[nodiscard]] bool ClearLine(const SurvivorsGround& ground, FieldPoint from, FieldPoint to,
+                             bool over_lava) {
   const std::int64_t dx = std::int64_t{to.x} - from.x;
   const std::int64_t dy = std::int64_t{to.y} - from.y;
   const std::int64_t span = std::max(dx < 0 ? -dx : dx, dy < 0 ? -dy : dy);
@@ -62,7 +63,9 @@ void Stride(SurvivorsField& field, SurvivorsFoe& foe, std::uint8_t traits, Field
   for (std::int64_t sample = 1; sample <= samples; ++sample) {
     const auto x = static_cast<std::int32_t>(from.x + dx * sample / samples);
     const auto y = static_cast<std::int32_t>(from.y + dy * sample / samples);
-    if (!ground.Passable(CellOf(x), CellOf(y))) return false;
+    const bool clear =
+        over_lava ? ground.Open(CellOf(x), CellOf(y)) : ground.Passable(CellOf(x), CellOf(y));
+    if (!clear) return false;
   }
   return true;
 }
@@ -75,8 +78,9 @@ void Stride(SurvivorsField& field, SurvivorsFoe& foe, std::uint8_t traits, Field
 [[nodiscard]] bool StrideIfClear(SurvivorsField& field, SurvivorsFoe& foe, std::uint8_t traits,
                                  FieldPoint goal, FieldPoint delta) {
   const FieldPoint at = FoeSlide(field.ground, traits, foe.position, delta);
-  if ((traits & kFoePassesWalls) == 0 &&
-      (!ClearLine(field.ground, foe.position, goal) || SlideBlocked(foe.position, delta, at))) {
+  const bool over_lava = (traits & kFoeCrossesLava) != 0;
+  if ((traits & kFoePassesWalls) == 0 && (!ClearLine(field.ground, foe.position, goal, over_lava) ||
+                                          SlideBlocked(foe.position, delta, at))) {
     return false;
   }
   foe.position = at;

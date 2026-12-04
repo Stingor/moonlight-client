@@ -24442,6 +24442,102 @@ tr: One of the lab's two MVPs: charges, calls his knights, and Bowling Bash fall
 fr: L'un des deux MVP du labo : Storm Gust gèle le héros, Meteor Storm tombe plus loin et plus fort. Sa chute est la victoire.
 tr: One of the lab's two MVPs: Storm Gust freezes the hero, Meteor Storm falls farther and harder. Her fall is victory.
 
+fr: Donjon de magma
+tr: Magma Dungeon
+
+fr: vole au-dessus de la lave
+tr: flies over lava
+
+fr: Éruption
+tr: Eruption
+
+fr: À %s : %d coulées de lave
+tr: At %s: %d lava flows
+
+fr: Une petite flamme vive, la première venue du volcan.
+tr: A small, lively flame, the first to come out of the volcano.
+
+fr: Un brasier vivant, qui encaisse plus qu'il ne frappe.
+tr: A living blaze that takes more than it deals.
+
+fr: Un petit chien de feu qui vient en meute.
+tr: A small fire dog that comes in packs.
+
+fr: Un lutin de terre, présent dès le premier instant.
+tr: An earth goblin, there from the very first moment.
+
+fr: Un petit diable de l'ombre qui vient en meute.
+tr: A little shadow devil that comes in packs.
+
+fr: Un scorpion de feu qui bondit vers le héros.
+tr: A fire scorpion that leaps at the hero.
+
+fr: Un démon de feu qui lance ses sorts de loin.
+tr: A fire demon that casts its spells from afar.
+
+fr: Un oiseau de feu qui survole la horde et les mares de lave.
+tr: A fire bird that flies over the horde and the lava pools.
+
+fr: Un diablotin qui vole au-dessus de la lave ; seuls les murs l'arrêtent.
+tr: An imp that flies over lava; only walls stop it.
+
+fr: Un ours du volcan qui charge après une annonce.
+tr: A volcano bear that charges after a warning.
+
+fr: Un cheval de cauchemar, de l'ombre, qui frappe fort.
+tr: A nightmare horse of shadow that hits hard.
+
+fr: Un colosse de lave que rien ne repousse ; il laisse une flaque brûlante à sa chute.
+tr: A lava colossus nothing can push back; it leaves a burning puddle when it falls.
+
+fr: Le dragon du volcan : il charge, et appelle sa meute d'Explosions.
+tr: The volcano dragon: it charges, and calls its pack of Explosions.
+
+fr: Un bandit du volcan : il bondit, puis s'éloigne dès qu'on le touche.
+tr: A volcano bandit: he leaps, then backs away as soon as he is hit.
+
+fr: Une flamme dansante : ses coulées tombent en cercles annoncés, et des Magmarings la suivent.
+tr: A dancing flame: her lava flows fall in announced circles, and Magmarings follow her.
+
+fr: Il bondit vers le héros, puis la lave coule sous ses pieds.
+tr: It leaps at the hero, then lava flows under their feet.
+
+fr: Le seigneur du volcan : ses coulées grossissent de phase en phase, il charge et appelle diablotins et golems de lave. Sa chute est la victoire.
+tr: The lord of the volcano: his lava flows grow from phase to phase, he charges and calls imps and lava golems. His fall is victory.
+
+fr: Une nuée de Magmarings jaillit de la roche.
+tr: A swarm of Magmarings bursts from the rock.
+
+fr: Des Explosions se posent en anneau, puis le resserrent.
+tr: Explosions settle in a ring, then tighten it.
+
+fr: Un raid de Gigs bondit sur le héros.
+tr: A raid of Gigs leaps on the hero.
+
+fr: Des Knockers prennent le héros en tenaille.
+tr: Knockers catch the hero in a pincer.
+
+fr: Des Diabolics referment un anneau autour du héros.
+tr: Diabolics close a ring around the hero.
+
+fr: Le volcan gronde : la lave coule en cercles annoncés autour du héros, et le sol reste brûlant.
+tr: The volcano rumbles: lava flows in announced circles around the hero, and the ground stays burning.
+
+fr: Une nuée de Fire Imps franchit les mares de lave.
+tr: A swarm of Fire Imps crosses the lava pools.
+
+fr: Des Grizzlys chargent le héros.
+tr: Grizzlies charge the hero.
+
+fr: Des Kahos se posent en anneau et lancent leurs sorts.
+tr: Kahos settle in a ring and cast their spells.
+
+fr: Un raid de Nightmare Terrors fond sur le héros.
+tr: A raid of Nightmare Terrors swoops on the hero.
+
+fr: Des Lava Golems se dressent en anneau, puis le resserrent.
+tr: Lava Golems rise in a ring, then tighten it.
+
 fr: Une nuée d'Anopheles traverse le labo.
 tr: A swarm of Anopheles crosses the lab.
 

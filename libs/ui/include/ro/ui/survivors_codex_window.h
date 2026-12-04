@@ -187,6 +187,7 @@ inline constexpr std::uint8_t kCodexTraitFreezeImmune = 1U << 1U;
 inline constexpr std::uint8_t kCodexTraitPassesWalls = 1U << 2U;
 inline constexpr std::uint8_t kCodexTraitHides = 1U << 3U;
 inline constexpr std::uint8_t kCodexTraitOverHorde = 1U << 4U;
+inline constexpr std::uint8_t kCodexTraitCrossesLava = 1U << 5U;
 struct SurvivorsCodexBehaviour {
   SurvivorsCodexGait gait = SurvivorsCodexGait::kChase;
   std::uint8_t traits = 0;
@@ -223,7 +224,7 @@ struct SurvivorsCodexMove {
 };
 
 // La sorte d'un événement de la chronologie, en miroir des règles, plus les
-// élites et la nuit, puis la tenaille.
+// élites et la nuit, puis la tenaille et l'éruption.
 enum class SurvivorsCodexEventKind : std::uint8_t {
   kSwarm,
   kRaid,
@@ -232,7 +233,8 @@ enum class SurvivorsCodexEventKind : std::uint8_t {
   kTanks,
   kElites,
   kNight,
-  kPincer
+  kPincer,
+  kEruption
 };
 
 struct SurvivorsCodexEntry {

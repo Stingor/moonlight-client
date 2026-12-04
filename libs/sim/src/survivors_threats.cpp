@@ -24,14 +24,15 @@ namespace {
 }
 
 // Un pas d'un tir de monstre : il avance de sa vitesse, s'éteint à la fin de
-// sa vie, hors de l'arène ou sur une case murée, et touche le héros qu'il
-// chevauche, une fois. Faux quand il s'éteint.
+// sa vie, hors de l'arène ou sur une case murée — la lave, plate, le laisse
+// passer —, et touche le héros qu'il chevauche, une fois. Faux quand il
+// s'éteint.
 [[nodiscard]] bool AdvanceFoeShot(SurvivorsField& field, SurvivorsFoeShot& shot) {
   if (field.step >= shot.expires_step) return false;
   shot.previous_position = shot.position;
   shot.position = shot.position + shot.velocity;
   if (!InsideArena(field.ground, shot.position) ||
-      !field.ground.Passable(CellOf(shot.position.x), CellOf(shot.position.y))) {
+      !field.ground.Open(CellOf(shot.position.x), CellOf(shot.position.y))) {
     return false;
   }
   // Un tir touche un seul héros, le premier qu'il chevauche.

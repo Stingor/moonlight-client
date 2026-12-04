@@ -97,11 +97,12 @@ TEST_CASE("Classement survivors : le départ classé est neutre, sur la graine d
   REQUIRE(ranked_arena != nullptr);
   CHECK(ranked_arena->ranked);
   CHECK(start.arena_id == ranked_arena->arena_id);
-  // Chaque arène livrée est classée, et une partie classée s'y joue.
+  // Une partie classée se joue dans chaque arène classée ; une arène libre la
+  // renvoie à la première arène classée.
   for (const ro::sim::ArenaRule& arena : rules.arenas) {
-    CHECK(arena.ranked);
+    const std::uint16_t expected_arena_id = arena.ranked ? arena.arena_id : ranked_arena->arena_id;
     CHECK(RankedStartOf(rules, kServerSeed, start.class_id, arena.arena_id).arena_id ==
-          arena.arena_id);
+          expected_arena_id);
   }
   // Une arène inconnue retombe sur la première.
   CHECK(RankedStartOf(rules, kServerSeed, start.class_id, kUnknownArenaId).arena_id ==

@@ -31,6 +31,9 @@ inline constexpr std::uint8_t kFoeFreezeImmune = 1U << 1U;
 inline constexpr std::uint8_t kFoePassesWalls = 1U << 2U;
 inline constexpr std::uint8_t kFoeHides = 1U << 3U;
 inline constexpr std::uint8_t kFoeOverHorde = 1U << 4U;  // hors de la séparation
+// Il vole au-dessus des mares de lave, que les murs bordent toujours : un mur
+// l'arrête.
+inline constexpr std::uint8_t kFoeCrossesLava = 1U << 5U;
 
 // Ce qu'un monstre fait d'autre que marcher. Un comportement à acte (tir,
 // charge, bond, cachette) se répète toutes les `period_ms`, annoncé
@@ -85,11 +88,21 @@ struct BossMoveRule {
   // `slow_pct` % moins vite pendant `slow_ms`. Il n'est jamais figé.
   std::int32_t slow_pct = 0;
   std::uint32_t slow_ms = 0;
+  // LA COULÉE, sur un séisme seulement : chaque cercle, une fois tombé, laisse
+  // un sol BRÛLANT pendant `burn_ms`. Il blesse de `burn_damage`, au plus une
+  // fois toutes les `burn_period_ms`, le héros qui s'y tient, puis s'éteint.
+  // Il ne ferme aucun passage.
+  std::uint32_t burn_ms = 0;
+  std::uint32_t burn_period_ms = 0;
+  std::int32_t burn_damage = 0;
 };
 
 // Les bornes du gel, que CheckSurvivorsRules impose.
 inline constexpr std::int32_t kMostFrostSlowPct = 50;
 inline constexpr std::uint32_t kMostFrostMs = 3000;
+// Les bornes de la coulée : une durée au plus, une période au moins.
+inline constexpr std::uint32_t kMostBurnMs = 8000;
+inline constexpr std::uint32_t kLeastBurnPeriodMs = 250;
 
 // Un coup qui a besoin d'une espèce : celle qu'il invoque ou qu'il presse.
 [[nodiscard]] constexpr bool NamesFoe(BossMoveKind kind) noexcept {
@@ -102,15 +115,19 @@ inline constexpr std::uint32_t kMostFrostMs = 3000;
 // cède qu'une fois par partie ; sans cuve à portée, l'événement est soldé.
 // LA TENAILLE (kPincer) : deux essaims, l'un sur un côté tiré du cadre,
 // l'autre sur le côté opposé ; la première moitié des `count` sur le premier.
-enum class EventKind : std::uint8_t { kSwarm, kRaid, kRing, kGroup, kTanks, kPincer };
+// L'ÉRUPTION (kEruption) : sans monstre ni boss, chacun des séismes de
+// `flows` tombe une fois autour du héros, comme le coup d'un boss, et laisse
+// sa coulée ; `foe_id` et `count` n'y servent pas.
+enum class EventKind : std::uint8_t { kSwarm, kRaid, kRing, kGroup, kTanks, kPincer, kEruption };
 // Une naissance groupée, une fois, à at_ms.
 struct EventRule {
   std::uint32_t at_ms = 0;
   EventKind kind = EventKind::kGroup;
   std::uint16_t foe_id = 0;
   std::uint8_t count = 0;
-  std::int32_t radius_units = 0;  // anneau, portée des cuves
-  std::uint16_t piece_id = 0;     // les cuves
+  std::int32_t radius_units = 0;        // anneau, portée des cuves
+  std::uint16_t piece_id = 0;           // les cuves
+  std::span<const BossMoveRule> flows;  // l'éruption
 };
 
 // UN ÉVÉNEMENT DE RÉSERVE : ses naissances, chacune `at_ms` APRÈS l'instant

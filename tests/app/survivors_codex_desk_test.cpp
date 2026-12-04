@@ -465,7 +465,8 @@ TEST_CASE("Codex : la chronologie des boss et des événements", "[app][survivor
   CHECK(night.at_ms == moonclient::kArenaNightFallsMs);
   CHECK(night.until_ms == moonclient::kArenaMidnightMs);
   // LA LISTE NOMME CHAQUE LIGNE : un boss par son espèce, un événement par sa
-  // sorte et l'espèce qu'il amène ; les élites et la nuit par leur sorte seule.
+  // sorte et l'espèce qu'il amène ; les élites, la nuit et l'éruption par leur
+  // sorte seule.
   for (const SurvivorsCodexEntry& entry : bosses) {
     if (entry.sheet == SurvivorsCodexSheet::kBoss) {
       CHECK(entry.ro_id != 0);
@@ -473,7 +474,8 @@ TEST_CASE("Codex : la chronologie des boss et des événements", "[app][survivor
     }
     REQUIRE(entry.sheet == SurvivorsCodexSheet::kEvent);
     const bool alone = entry.event_kind == ro::ui::SurvivorsCodexEventKind::kElites ||
-                       entry.event_kind == ro::ui::SurvivorsCodexEventKind::kNight;
+                       entry.event_kind == ro::ui::SurvivorsCodexEventKind::kNight ||
+                       entry.event_kind == ro::ui::SurvivorsCodexEventKind::kEruption;
     CHECK(alone == (entry.event_foe.ro_id == 0));
   }
 }

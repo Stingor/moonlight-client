@@ -81,6 +81,41 @@ constexpr std::size_t kRingEvent = 2;
 constexpr std::size_t kHolyWaterPickup = 5;
 constexpr std::uint16_t kUnknownId = 9999;
 
+// LA COULÉE d'une éruption : un séisme qui laisse un sol brûlant.
+constexpr std::uint32_t kBurnMs = 4000;
+constexpr std::uint32_t kBurnPeriodMs = 500;
+constexpr std::int32_t kBurnDamage = 3;
+constexpr std::array<ro::sim::BossMoveRule, 1> kEruptionFlow{{
+    {.kind = BossMoveKind::kQuake,
+     .period_ms = 6000,
+     .telegraph_ms = 1000,
+     .count = 3,
+     .reach_units = Cells(5),
+     .radius_units = Cells(2),
+     .damage = 10,
+     .burn_ms = kBurnMs,
+     .burn_period_ms = kBurnPeriodMs,
+     .burn_damage = kBurnDamage},
+}};
+constexpr std::array<ro::sim::BossMoveRule, 1> kChargeFlow{{
+    {.kind = BossMoveKind::kCharge,
+     .period_ms = 6000,
+     .telegraph_ms = 1000,
+     .count = 1,
+     .reach_units = Cells(5),
+     .damage = 10},
+}};
+
+// L'événement `event` devenu une éruption de coulées `flows`.
+void MakeEruption(ro::sim::EventRule& event, std::span<const ro::sim::BossMoveRule> flows) {
+  event.kind = EventKind::kEruption;
+  event.foe_id = 0;
+  event.count = 0;
+  event.radius_units = 0;
+  event.piece_id = 0;
+  event.flows = flows;
+}
+
 }  // namespace
 
 TEST_CASE("Contenu survivors : les règles de contenu et le ruleset livré passent",
@@ -118,7 +153,7 @@ TEST_CASE("Contenu survivors : le ruleset 3 emploie chaque mécanique d'une arè
   CHECK(ro::sim::HasFinalBoss(shipped));
   // LE DÉROULÉ TIRÉ porte les événements et les mini-boss : chaque sorte
   // d'événement paraît dans la réserve d'un biome.
-  std::array<bool, 6> event_kinds{};
+  std::array<bool, 7> event_kinds{};
   std::vector<ro::sim::BossRule> bosses(shipped.bosses.begin(), shipped.bosses.end());
   for (const ro::sim::ArenaRule& arena : shipped.arenas) {
     for (const ro::sim::EventActRule& act : arena.event_acts) {
@@ -132,7 +167,7 @@ TEST_CASE("Contenu survivors : le ruleset 3 emploie chaque mécanique d'une arè
       bosses.insert(bosses.end(), slot.candidates.begin(), slot.candidates.end());
     }
   }
-  CHECK(event_kinds == std::array<bool, 6>{true, true, true, true, true, true});
+  CHECK(event_kinds == std::array<bool, 7>{true, true, true, true, true, true, true});
   // Une règle d'objet par sorte, le coffre et la Dead Branch compris.
   constexpr std::array<PickupKind, 8> kRuledKinds{
       PickupKind::kChest, PickupKind::kMeat,      PickupKind::kGold,      PickupKind::kManual,
@@ -168,7 +203,7 @@ TEST_CASE("Contenu survivors : le ruleset 3 emploie chaque mécanique d'une arè
   CHECK(moves == std::array<bool, 7>{true, true, true, true, true, true, true});
   constexpr std::uint8_t kEveryTrait = ro::sim::kFoeKnockbackImmune | ro::sim::kFoeFreezeImmune |
                                        ro::sim::kFoePassesWalls | ro::sim::kFoeHides |
-                                       ro::sim::kFoeOverHorde;
+                                       ro::sim::kFoeOverHorde | ro::sim::kFoeCrossesLava;
   CHECK(traits == kEveryTrait);
   CHECK(pack);
   CHECK(puddle);
@@ -507,6 +542,30 @@ TEST_CASE("Contenu survivors : un coup de boss incohérent est refusé", "[sim][
   CHECK(AcceptedAfter([&](ContentTables& t) {
     frost(t.boss_moves[kQuakeMove], ro::sim::kMostFrostSlowPct, ro::sim::kMostFrostMs);
   }));
+  // LA COULÉE : hors d'un séisme, sans dégâts, au-delà de ses bornes, ou d'une
+  // période aussi longue que sa durée.
+  const auto burn = [](ro::sim::BossMoveRule& move, std::uint32_t burn_ms, std::uint32_t period_ms,
+                       std::int32_t damage) {
+    move.burn_ms = burn_ms;
+    move.burn_period_ms = period_ms;
+    move.burn_damage = damage;
+  };
+  CHECK(RefusedAfter([&](ContentTables& t) {
+    burn(t.boss_moves[kChargeMove], kBurnMs, kBurnPeriodMs, kBurnDamage);
+  }));
+  CHECK(RefusedAfter(
+      [&](ContentTables& t) { burn(t.boss_moves[kQuakeMove], kBurnMs, kBurnPeriodMs, 0); }));
+  CHECK(RefusedAfter([&](ContentTables& t) {
+    burn(t.boss_moves[kQuakeMove], ro::sim::kMostBurnMs + 1, kBurnPeriodMs, kBurnDamage);
+  }));
+  CHECK(RefusedAfter([&](ContentTables& t) {
+    burn(t.boss_moves[kQuakeMove], kBurnMs, ro::sim::kLeastBurnPeriodMs - 1, kBurnDamage);
+  }));
+  CHECK(RefusedAfter(
+      [&](ContentTables& t) { burn(t.boss_moves[kQuakeMove], kBurnMs, kBurnMs, kBurnDamage); }));
+  CHECK(AcceptedAfter([&](ContentTables& t) {
+    burn(t.boss_moves[kQuakeMove], ro::sim::kMostBurnMs, ro::sim::kLeastBurnPeriodMs, kBurnDamage);
+  }));
   // Un script plus long que ce qu'un boss suit.
   ContentTables long_script;
   std::array<ro::sim::BossMoveRule, ro::sim::kMostBossMoves + 1> moves{};
@@ -530,6 +589,17 @@ TEST_CASE("Contenu survivors : un événement ou une élite incohérents sont re
   CHECK(RefusedAfter([](ContentTables& t) { t.events[0].foe_id = kUnknownId; }));
   CHECK(RefusedAfter([](ContentTables& t) { t.events[0].count = 0; }));
   CHECK(RefusedAfter([](ContentTables& t) { t.events[kRingEvent].radius_units = 0; }));
+  // L'ÉRUPTION : sans séisme, d'un autre coup, qui nomme un monstre ; des
+  // séismes sur un autre événement.
+  CHECK(RefusedAfter([](ContentTables& t) { MakeEruption(t.events[0], {}); }));
+  CHECK(RefusedAfter([](ContentTables& t) { MakeEruption(t.events[0], kChargeFlow); }));
+  CHECK(RefusedAfter([](ContentTables& t) {
+    MakeEruption(t.events[0], kEruptionFlow);
+    t.events[0].foe_id = t.foes[kWolfIndex].foe_id;
+    t.events[0].count = 1;
+  }));
+  CHECK(RefusedAfter([](ContentTables& t) { t.events[0].flows = kEruptionFlow; }));
+  CHECK(AcceptedAfter([](ContentTables& t) { MakeEruption(t.events[0], kEruptionFlow); }));
   // Des élites sans majoration de PV naîtraient à zéro PV.
   CHECK(RefusedAfter([](ContentTables& t) { t.rules.elites.hp_pct = 0; }));
   CHECK(RefusedAfter([](ContentTables& t) { t.rules.elites.touch_pct = -1; }));

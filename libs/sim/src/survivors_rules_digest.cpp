@@ -81,19 +81,23 @@ void PutWave(FnvDigest& digest, const WaveRule& wave) {
   PutNumbers(digest, wave.weights);
 }
 
+void PutMove(FnvDigest& digest, const BossMoveRule& move) {
+  PutAll(digest, move.kind, move.from_hp_pct, move.to_hp_pct, move.first_ms, move.period_ms,
+         move.telegraph_ms, move.effect_ms, move.foe_id, move.count, move.reach_units,
+         move.radius_units, move.damage, move.boost_pct, move.slow_pct, move.slow_ms, move.burn_ms,
+         move.burn_period_ms, move.burn_damage);
+}
+
 void PutBoss(FnvDigest& digest, const BossRule& boss) {
   PutAll(digest, boss.at_ms, boss.foe_id, boss.final, boss.walk_ms_per_cell, boss.escort_foe_id,
          boss.escort_count, boss.leaves_after_ms, boss.chest_item_id);
-  PutEach(digest, boss.moves, [&](const BossMoveRule& move) {
-    PutAll(digest, move.kind, move.from_hp_pct, move.to_hp_pct, move.first_ms, move.period_ms,
-           move.telegraph_ms, move.effect_ms, move.foe_id, move.count, move.reach_units,
-           move.radius_units, move.damage, move.boost_pct, move.slow_pct, move.slow_ms);
-  });
+  PutEach(digest, boss.moves, [&](const BossMoveRule& move) { PutMove(digest, move); });
 }
 
 void PutEvent(FnvDigest& digest, const EventRule& event) {
   PutAll(digest, event.at_ms, event.kind, event.foe_id, event.count, event.radius_units,
          event.piece_id);
+  PutEach(digest, event.flows, [&](const BossMoveRule& flow) { PutMove(digest, flow); });
 }
 
 void PutContent(FnvDigest& digest, std::span<const WaveRule> waves,
@@ -145,7 +149,7 @@ void PutTerrain(FnvDigest& digest, const TerrainRule& terrain) {
          terrain.path_period_chunks, terrain.path_width_cells, terrain.path_wiggle_cells,
          terrain.rooms, terrain.door_cells, terrain.corridor_per_mille, terrain.hall_per_mille);
   PutEach(digest, terrain.pieces, [&](const TerrainPieceRule& piece) {
-    PutAll(digest, piece.piece_id, piece.weight, piece.landmark, piece.walkable);
+    PutAll(digest, piece.piece_id, piece.weight, piece.landmark, piece.walkable, piece.lava);
     PutEach(digest, piece.footprint, [&](std::string_view row) { PutText(digest, row); });
   });
 }

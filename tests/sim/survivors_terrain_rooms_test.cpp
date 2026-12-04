@@ -38,16 +38,22 @@ constexpr std::int32_t kFirstChunk = kStartChunk - kWindowChunks / 2;
 constexpr std::int32_t kWindowCells = kWindowChunks * kTerrainChunkCells;
 constexpr std::uint64_t kSeedCount = 40;
 constexpr std::string_view kLabKey = "lighthalzen_biolab";
+constexpr std::string_view kMagmaKey = "nogg_road_magma";
+// Les deux terrains à salles : le labo, et le magma, ses salles larges et ses
+// mares de lave.
+constexpr std::array<std::string_view, 2> kRoomTerrains = {kLabKey, kMagmaKey};
 
-[[nodiscard]] const TerrainRule& Lab() {
+[[nodiscard]] const TerrainRule& TerrainOf(std::string_view key) {
   const std::span<const TerrainRule> terrains = ro::sim::ShippedSurvivorsRules().terrains;
-  const TerrainRule* lab = nullptr;
+  const TerrainRule* found = nullptr;
   for (const TerrainRule& rule : terrains) {
-    if (rule.key == kLabKey) lab = &rule;
+    if (rule.key == key) found = &rule;
   }
-  REQUIRE(lab != nullptr);
-  return *lab;
+  REQUIRE(found != nullptr);
+  return *found;
 }
+
+[[nodiscard]] const TerrainRule& Lab() { return TerrainOf(kLabKey); }
 
 [[nodiscard]] const TerrainPieceRule* PieceOf(const TerrainRule& rule, std::uint16_t piece_id) {
   for (const TerrainPieceRule& piece : rule.pieces) {
@@ -112,78 +118,114 @@ constexpr std::string_view kLabKey = "lighthalzen_biolab";
 
 TEST_CASE("Salles survivors : depuis le départ, l'inondation atteint toute case praticable",
           "[sim][survivors]") {
-  for (std::uint64_t seed = 1; seed <= kSeedCount; ++seed) {
-    INFO("graine " << seed);
-    CHECK(UnreachedFromStart(Lab(), seed) == 0);
+  for (const std::string_view key : kRoomTerrains) {
+    for (std::uint64_t seed = 1; seed <= kSeedCount; ++seed) {
+      INFO(key << ", graine " << seed);
+      CHECK(UnreachedFromStart(TerrainOf(key), seed) == 0);
+    }
   }
 }
 
 TEST_CASE("Salles survivors : murs, couloirs et blocs suivent la règle", "[sim][survivors]") {
-  const TerrainRule& rule = Lab();
-  std::size_t walls = 0;
-  std::size_t corridor_blocks = 0;
-  std::size_t landmarks = 0;
-  for (std::uint64_t seed = 1; seed <= kSeedCount; ++seed) {
-    INFO("graine " << seed);
-    for (std::int32_t row = 0; row < kWindowChunks; ++row) {
-      for (std::int32_t column = 0; column < kWindowChunks; ++column) {
-        const TerrainChunk chunk =
-            GenerateTerrainChunk(rule, seed, kFirstChunk + column, kFirstChunk + row);
-        // Chaque cube du sol est d'un bloc : tout mur ou sans mur, tout chemin
-        // ou sans chemin. Une case de mur est bloquée et n'est pas un chemin.
-        for (std::int32_t y = 0; y < kTerrainChunkCells; y += kTerrainWallCells) {
-          for (std::int32_t x = 0; x < kTerrainChunkCells; x += kTerrainWallCells) {
-            const auto cell = static_cast<std::size_t>(y * kTerrainChunkCells + x);
-            for (std::int32_t dy = 0; dy < kTerrainWallCells; ++dy) {
-              for (std::int32_t dx = 0; dx < kTerrainWallCells; ++dx) {
-                const auto other = static_cast<std::size_t>((y + dy) * kTerrainChunkCells + x + dx);
-                REQUIRE(chunk.wall[other] == chunk.wall[cell]);
-                REQUIRE(chunk.path[other] == chunk.path[cell]);
-                if (chunk.wall[other] != 0U) {
-                  REQUIRE_FALSE(chunk.Passable(x + dx, y + dy));
-                  REQUIRE(chunk.path[other] == 0U);
-                  ++walls;
+  for (const std::string_view key : kRoomTerrains) {
+    const TerrainRule& rule = TerrainOf(key);
+    std::size_t walls = 0;
+    std::size_t corridor_blocks = 0;
+    std::size_t landmarks = 0;
+    std::size_t lava_cells = 0;
+    for (std::uint64_t seed = 1; seed <= kSeedCount; ++seed) {
+      INFO(key << ", graine " << seed);
+      for (std::int32_t row = 0; row < kWindowChunks; ++row) {
+        for (std::int32_t column = 0; column < kWindowChunks; ++column) {
+          const TerrainChunk chunk =
+              GenerateTerrainChunk(rule, seed, kFirstChunk + column, kFirstChunk + row);
+          // Chaque cube du sol est d'un bloc : tout mur ou sans mur, tout chemin
+          // ou sans chemin. Une case de mur est bloquée et n'est pas un chemin.
+          for (std::int32_t y = 0; y < kTerrainChunkCells; y += kTerrainWallCells) {
+            for (std::int32_t x = 0; x < kTerrainChunkCells; x += kTerrainWallCells) {
+              const auto cell = static_cast<std::size_t>(y * kTerrainChunkCells + x);
+              for (std::int32_t dy = 0; dy < kTerrainWallCells; ++dy) {
+                for (std::int32_t dx = 0; dx < kTerrainWallCells; ++dx) {
+                  const auto other =
+                      static_cast<std::size_t>((y + dy) * kTerrainChunkCells + x + dx);
+                  REQUIRE(chunk.wall[other] == chunk.wall[cell]);
+                  REQUIRE(chunk.path[other] == chunk.path[cell]);
+                  if (chunk.wall[other] != 0U) {
+                    REQUIRE_FALSE(chunk.Passable(x + dx, y + dy));
+                    REQUIRE(chunk.path[other] == 0U);
+                    ++walls;
+                  }
                 }
               }
             }
           }
-        }
-        // Un bloc de couloirs : un mur plein, percé de ses seuls chemins.
-        bool block = true;
-        for (std::size_t cell = 0; cell < chunk.wall.size(); ++cell) {
-          block = block && (chunk.wall[cell] != 0U || chunk.path[cell] != 0U);
-        }
-        if (block) {
-          ++corridor_blocks;
-          CHECK(chunk.pieces.empty());
-        }
-        // Aucune pièce ne couvre un mur.
-        for (const PlacedPiece& placed : chunk.pieces) {
-          const TerrainPieceRule* piece = PieceOf(rule, placed.piece_id);
-          REQUIRE(piece != nullptr);
-          if (piece->landmark) ++landmarks;
-          const FootprintSize size = FootprintSizeOf(*piece, placed.quarter);
-          const std::int32_t west = placed.x - chunk.chunk_x * kTerrainChunkCells;
-          const std::int32_t south = placed.y - chunk.chunk_y * kTerrainChunkCells;
-          for (std::int32_t north = 0; north < size.height; ++north) {
-            for (std::int32_t east = 0; east < size.width; ++east) {
-              const auto cell =
-                  static_cast<std::size_t>((south + north) * kTerrainChunkCells + west + east);
+          // Un bloc de couloirs : un mur plein, percé de ses seuls chemins.
+          bool block = true;
+          for (std::size_t cell = 0; cell < chunk.wall.size(); ++cell) {
+            block = block && (chunk.wall[cell] != 0U || chunk.path[cell] != 0U);
+          }
+          if (block) {
+            ++corridor_blocks;
+            CHECK(chunk.pieces.empty());
+          }
+          // UNE CASE DE LAVE est bloquée, hors de tout mur et de tout chemin, et
+          // sous l'emprise d'une mare.
+          std::vector<std::uint8_t> under_pool(chunk.lava.size(), 0U);
+          for (const PlacedPiece& placed : chunk.pieces) {
+            const TerrainPieceRule* piece = PieceOf(rule, placed.piece_id);
+            if (piece == nullptr || !piece->lava) continue;
+            const FootprintSize size = FootprintSizeOf(*piece, placed.quarter);
+            const std::int32_t west = placed.x - chunk.chunk_x * kTerrainChunkCells;
+            const std::int32_t south = placed.y - chunk.chunk_y * kTerrainChunkCells;
+            for (std::int32_t north = 0; north < size.height; ++north) {
+              for (std::int32_t east = 0; east < size.width; ++east) {
+                if (!FootprintCovers(*piece, placed.quarter, east, north)) continue;
+                under_pool[static_cast<std::size_t>((south + north) * kTerrainChunkCells + west +
+                                                    east)] = 1U;
+              }
+            }
+          }
+          for (std::int32_t y = 0; y < kTerrainChunkCells; ++y) {
+            for (std::int32_t x = 0; x < kTerrainChunkCells; ++x) {
+              const auto cell = static_cast<std::size_t>(y * kTerrainChunkCells + x);
+              REQUIRE(chunk.Lava(x, y) == (under_pool[cell] != 0U));
+              if (!chunk.Lava(x, y)) continue;
+              ++lava_cells;
+              REQUIRE_FALSE(chunk.Passable(x, y));
               REQUIRE(chunk.wall[cell] == 0U);
-              if (!piece->landmark) REQUIRE(chunk.path[cell] == 0U);
-              if (FootprintCovers(*piece, placed.quarter, east, north) && !piece->walkable) {
-                REQUIRE_FALSE(chunk.Passable(west + east, south + north));
+              REQUIRE(chunk.path[cell] == 0U);
+            }
+          }
+          // Aucune pièce ne couvre un mur.
+          for (const PlacedPiece& placed : chunk.pieces) {
+            const TerrainPieceRule* piece = PieceOf(rule, placed.piece_id);
+            REQUIRE(piece != nullptr);
+            if (piece->landmark) ++landmarks;
+            const FootprintSize size = FootprintSizeOf(*piece, placed.quarter);
+            const std::int32_t west = placed.x - chunk.chunk_x * kTerrainChunkCells;
+            const std::int32_t south = placed.y - chunk.chunk_y * kTerrainChunkCells;
+            for (std::int32_t north = 0; north < size.height; ++north) {
+              for (std::int32_t east = 0; east < size.width; ++east) {
+                const auto cell =
+                    static_cast<std::size_t>((south + north) * kTerrainChunkCells + west + east);
+                REQUIRE(chunk.wall[cell] == 0U);
+                if (!piece->landmark) REQUIRE(chunk.path[cell] == 0U);
+                if (FootprintCovers(*piece, placed.quarter, east, north) && !piece->walkable) {
+                  REQUIRE_FALSE(chunk.Passable(west + east, south + north));
+                }
               }
             }
           }
         }
       }
     }
+    // L'essai a vu des murs, des blocs et des repères ; au magma, des mares.
+    INFO(key);
+    CHECK(walls > 0);
+    CHECK(corridor_blocks > kSeedCount);
+    CHECK(landmarks > kSeedCount);
+    CHECK((lava_cells > 0) == (key == kMagmaKey));
   }
-  // L'essai a vu des murs, des blocs et des repères.
-  CHECK(walls > 0);
-  CHECK(corridor_blocks > kSeedCount);
-  CHECK(landmarks > kSeedCount);
 }
 
 TEST_CASE("Salles survivors : aucun mur hors d'un terrain à salles", "[sim][survivors]") {
@@ -234,20 +276,22 @@ TEST_CASE("Salles survivors : portes, couloirs et halls bornés", "[sim][survivo
 
 TEST_CASE("Salles survivors : toutes portes, tout bloc ou tout hall restent connexes",
           "[sim][survivors]") {
-  const TerrainRule& shipped = Lab();
   constexpr std::uint64_t kExtremeSeeds = 8;
-  for (const std::uint32_t corridor : {0U, ro::sim::kTerrainPerMille}) {
-    for (const std::uint32_t hall : {0U, ro::sim::kTerrainPerMille}) {
-      for (const std::int32_t door :
-           {ro::sim::kLeastTerrainDoorCells, ro::sim::kMostTerrainDoorCells}) {
-        TerrainRule rule = shipped;
-        rule.corridor_per_mille = corridor;
-        rule.hall_per_mille = hall;
-        rule.door_cells = door;
-        for (std::uint64_t seed = 1; seed <= kExtremeSeeds; ++seed) {
-          INFO("couloirs " << corridor << ", halls " << hall << ", portes " << door << ", graine "
-                           << seed);
-          CHECK(UnreachedFromStart(rule, seed) == 0);
+  for (const std::string_view key : kRoomTerrains) {
+    const TerrainRule& shipped = TerrainOf(key);
+    for (const std::uint32_t corridor : {0U, ro::sim::kTerrainPerMille}) {
+      for (const std::uint32_t hall : {0U, ro::sim::kTerrainPerMille}) {
+        for (const std::int32_t door :
+             {ro::sim::kLeastTerrainDoorCells, ro::sim::kMostTerrainDoorCells}) {
+          TerrainRule rule = shipped;
+          rule.corridor_per_mille = corridor;
+          rule.hall_per_mille = hall;
+          rule.door_cells = door;
+          for (std::uint64_t seed = 1; seed <= kExtremeSeeds; ++seed) {
+            INFO(key << ", couloirs " << corridor << ", halls " << hall << ", portes " << door
+                     << ", graine " << seed);
+            CHECK(UnreachedFromStart(rule, seed) == 0);
+          }
         }
       }
     }

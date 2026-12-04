@@ -71,6 +71,12 @@ bool SurvivorsGround::GeneratedPassable(std::int32_t x, std::int32_t y) const {
   return chunk.Passable(x % kTerrainChunkCells, y % kTerrainChunkCells);
 }
 
+bool SurvivorsGround::GeneratedLava(std::int32_t x, std::int32_t y) const {
+  if (rule_ == nullptr || !InsideWorld(x) || !InsideWorld(y)) return false;
+  const TerrainChunk& chunk = Cached(x / kTerrainChunkCells, y / kTerrainChunkCells);
+  return chunk.Lava(x % kTerrainChunkCells, y % kTerrainChunkCells);
+}
+
 const TerrainChunk* SurvivorsGround::ChunkAt(std::int32_t chunk_x, std::int32_t chunk_y) const {
   if (bounded_ || rule_ == nullptr || !InsideWorldChunks(chunk_x) || !InsideWorldChunks(chunk_y)) {
     return nullptr;

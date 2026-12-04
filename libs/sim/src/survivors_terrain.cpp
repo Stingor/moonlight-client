@@ -149,6 +149,7 @@ void Place(TerrainChunk& chunk, std::span<const TerrainPieceRule> pieces, const 
       const std::size_t cell = LocalCell(west + east, south + north);
       chunk.passable[cell] = 0U;
       chunk.path[cell] = 0U;
+      if (piece.lava) chunk.lava[cell] = 1U;
     }
   }
   chunk.pieces.push_back(PlacedPiece{.piece_id = piece.piece_id,
@@ -488,6 +489,14 @@ bool TerrainChunk::OnPath(std::int32_t local_x, std::int32_t local_y) const noex
     return false;
   }
   return path[LocalCell(local_x, local_y)] != 0U;
+}
+
+bool TerrainChunk::Lava(std::int32_t local_x, std::int32_t local_y) const noexcept {
+  if (local_x < 0 || local_y < 0 || local_x >= kTerrainChunkCells ||
+      local_y >= kTerrainChunkCells) {
+    return false;
+  }
+  return lava[LocalCell(local_x, local_y)] != 0U;
 }
 
 FootprintSize FootprintSizeOf(const TerrainPieceRule& piece, std::uint8_t quarter) noexcept {

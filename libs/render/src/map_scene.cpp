@@ -155,6 +155,31 @@ std::vector<WaterAnimation> LoadWaterAnimations(vfs::Vfs& vfs, const WaterPlane&
   return animations;
 }
 
+// LES IMAGES D'EAU REPRISES d'une scène déjà lue, type par type ; un type
+// qu'elle n'a pas se lit.
+std::vector<WaterAnimation> KeptWaterAnimations(vfs::Vfs& vfs, const MapScene& resources,
+                                                const WaterPlane& plane, std::size_t& missing) {
+  std::vector<WaterAnimation> animations;
+  WaterPlane unread;
+  for (const WaterZoneMesh& zone : plane.zones) {
+    const std::int32_t type = zone.settings.type;
+    if (std::ranges::any_of(animations,
+                            [type](const WaterAnimation& one) { return one.type == type; })) {
+      continue;
+    }
+    const auto kept = std::ranges::find(resources.water_animations, type, &WaterAnimation::type);
+    if (kept != resources.water_animations.end()) {
+      animations.push_back(*kept);
+    } else {
+      unread.zones.push_back(zone);
+    }
+  }
+  for (WaterAnimation& read : LoadWaterAnimations(vfs, unread, missing)) {
+    animations.push_back(std::move(read));
+  }
+  return animations;
+}
+
 // Charge les modèles du décor, une seule fois par fichier .rsm distinct.
 //
 // Une carte pose le même arbre des centaines de fois : prontera compte 1303
@@ -678,7 +703,10 @@ MapScene AssembleMapScene(vfs::Vfs& vfs, std::string_view map_name, formats::Gnd
   core::BeginLoadStep(progress, core::LoadStep::kWater);
   scene.water = BuildWaterPlane(scene.gnd, scene.rsw, scene.invisible_tiles);
   // Les images AVANT l'écume : la lueur de la lave, bâtie avec elle, s'y lit.
-  scene.water_animations = LoadWaterAnimations(vfs, scene.water, scene.missing_water_textures);
+  scene.water_animations =
+      options.resources != nullptr
+          ? KeptWaterAnimations(vfs, *options.resources, scene.water, scene.missing_water_textures)
+          : LoadWaterAnimations(vfs, scene.water, scene.missing_water_textures);
   RebuildSceneShoreFoam(scene);
   core::EndLoadStep(progress);
   // Le décor est chargé APRÈS le terrain : s'il échoue, la carte reste

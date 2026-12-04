@@ -46,6 +46,9 @@ inline constexpr std::int32_t kFileSpacingUnits = Cells(1);
 // Un point d'événement se ramène à la case praticable la plus proche à un
 // anneau au plus ; une case murée plus loin est sautée.
 inline constexpr std::int32_t kEventSearchRing = 1;
+// L'annonce d'une éruption ne vient d'aucun monstre : les numéros de monstre
+// commencent à un.
+inline constexpr std::uint32_t kNoSourceSerial = 0;
 inline constexpr std::uint8_t kQuarterTurn = kHeadingSteps / 4;
 
 // Vrai quand la horde a atteint le plafond des monstres.
@@ -264,6 +267,13 @@ struct Tank {
 // placer, `count` quand l'événement est soldé. Au plafond, rien ne se tire.
 [[nodiscard]] std::size_t SpawnEvent(SurvivorsField& field, const EventRule& event,
                                      std::size_t first) {
+  // L'éruption ne fait naître personne : ses séismes tombent, une fois.
+  if (event.kind == EventKind::kEruption) {
+    for (const BossMoveRule& flow : event.flows) {
+      StrikeQuake(field, field.hero.position, kNoSourceSerial, flow);
+    }
+    return event.count;
+  }
   const FoeRule* rule = FindFoe(*field.rules, event.foe_id);
   if (rule == nullptr || first >= event.count) return event.count;
   if (AtFoeCap(field)) return first;
@@ -279,6 +289,8 @@ struct Tank {
       return SpawnTanks(field, event, *rule, first);
     case EventKind::kPincer:
       return SpawnPincer(field, event, *rule, first);
+    case EventKind::kEruption:
+      break;
   }
   return event.count;
 }

@@ -30,8 +30,9 @@ namespace ro::sim {
 // Le côté du cache d'un sol généré, en morceaux : 16 × 16 morceaux couvrent
 // 512 cases, bien au-delà de ce que la partie interroge autour du héros.
 inline constexpr std::int32_t kGroundCacheSideChunks = 16;
-// Le plus grand côté de cache permis : 64 × 64 morceaux d'environ 2 Kio (cases
-// et chemins), soit environ 8 Mio. Au-delà, le cache coûterait sans rien servir.
+// Le plus grand côté de cache permis : 64 × 64 morceaux d'environ 4 Kio (cases,
+// chemins, murs et lave), soit environ 16 Mio. Au-delà, le cache coûterait sans
+// rien servir.
 inline constexpr std::int32_t kMostGroundCacheSideChunks = 64;
 
 class SurvivorsGround {
@@ -55,6 +56,13 @@ class SurvivorsGround {
   [[nodiscard]] bool Passable(std::int32_t x, std::int32_t y) const {
     if (bounded_) return map_.Passable(x, y);
     return GeneratedPassable(x, y);
+  }
+  // UNE CASE OUVERTE : praticable, ou de lave (`TerrainPieceRule::lava`),
+  // plate. Un tir de monstre y passe, et un monstre qui franchit la lave
+  // (`kFoeCrossesLava`) y vole. Faux hors du sol.
+  [[nodiscard]] bool Open(std::int32_t x, std::int32_t y) const {
+    if (bounded_) return map_.Passable(x, y);
+    return GeneratedPassable(x, y) || GeneratedLava(x, y);
   }
   // En cases : celles de la carte, ou kTerrainWorldCells pour un sol généré.
   [[nodiscard]] std::int32_t width() const noexcept;
@@ -83,6 +91,7 @@ class SurvivorsGround {
   };
 
   [[nodiscard]] bool GeneratedPassable(std::int32_t x, std::int32_t y) const;
+  [[nodiscard]] bool GeneratedLava(std::int32_t x, std::int32_t y) const;
   // Le morceau en cache, généré au besoin ; les coordonnées sont dans le monde.
   [[nodiscard]] const TerrainChunk& Cached(std::int32_t chunk_x, std::int32_t chunk_y) const;
 

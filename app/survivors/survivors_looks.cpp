@@ -312,6 +312,7 @@ ro::render::ActorLook FoeShooterLookOf(std::uint16_t foe_id) noexcept {
   constexpr std::uint16_t kKavachIcarus = 1656;
   constexpr std::uint16_t kKathryneKeyron = 1639;
   constexpr std::uint16_t kLaurellWeinder = 1657;
+  constexpr std::uint16_t kKaho = 1072;
   switch (foe_id) {
     case kStemWorm:
       return FoeLook(kParasite);
@@ -321,6 +322,7 @@ ro::render::ActorLook FoeShooterLookOf(std::uint16_t foe_id) noexcept {
           .player = true, .job = kArrowShooterJob, .weapon = kArrowShooterWeapon};
     case kKathryneKeyron:
     case kLaurellWeinder:
+    case kKaho:
       return ro::render::ActorLook{
           .player = true, .job = kWandShooterJob, .weapon = kWandShooterWeapon};
     default:

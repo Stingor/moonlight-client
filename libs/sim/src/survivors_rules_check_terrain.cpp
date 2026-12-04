@@ -85,6 +85,8 @@ template <typename Rule>
     }
   }
   if (!blocks) return Refuse(named + "emprise sans case bloquée");
+  // Une mare de lave bloque la marche : franchissable, elle ne serait plus rien.
+  if (piece.lava && piece.walkable) return Refuse(named + "mare de lave franchissable");
   const std::int32_t most = piece.landmark ? most_landmark_side_cells : kMostPieceSideCells;
   const FootprintSize size = FootprintSizeOf(piece, 0);
   if (size.width > most || size.height > most) {

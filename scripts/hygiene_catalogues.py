@@ -44,6 +44,12 @@ CATALOGUE_FILES = {
         "`effect_track_burst.h` —, et ce qui reste ne se coupe plus sur une "
         "frontière : le partager par ordre alphabétique ou par taille donnerait "
         "deux noms qui mentent",
+    "app/survivors/arena_piece_solids_survey.cpp":
+        "une entrée par modèle de décor relevé, engendrée par "
+        "`scripts/gen_survivors_piece_solids.py` depuis "
+        "`scripts/survivors_piece_solids.json` : on y cherche LE modèle d'une "
+        "pièce, jamais deux. Chaque biome y ajoute les siens ; le couper par "
+        "biome demanderait au générateur un partage que le relevé ignore",
 }
 
 # Les catalogues des scripts que le dépôt public ne porte pas vivent avec eux,

@@ -313,9 +313,9 @@ constexpr std::array<ElementRow, kSurvivorsElementCount> kElements{{
 
 std::span<const FoeRule> ShippedFoes() {
   // Une table IMMUABLE, assemblée au premier appel : la prairie, le désert,
-  // la neige, puis le labo.
+  // la neige, le labo, puis le magma.
   constexpr std::size_t kAllFoeCount =
-      kPlainsFoeCount + kDesertFoeCount + kSnowFoeCount + kLabFoeCount;
+      kPlainsFoeCount + kDesertFoeCount + kSnowFoeCount + kLabFoeCount + kMagmaFoeCount;
   static const std::array<FoeRule, kAllFoeCount> kAll = [] {
     std::array<FoeRule, kAllFoeCount> all{};
     const std::span<const FoeRule> desert = DesertFoes();
@@ -324,7 +324,9 @@ std::span<const FoeRule> ShippedFoes() {
     out = std::copy_n(desert.begin(), std::min(desert.size(), kDesertFoeCount), out);
     out = std::copy_n(snow.begin(), std::min(snow.size(), kSnowFoeCount), out);
     const std::span<const FoeRule> lab = LabFoes();
-    std::copy_n(lab.begin(), std::min(lab.size(), kLabFoeCount), out);
+    out = std::copy_n(lab.begin(), std::min(lab.size(), kLabFoeCount), out);
+    const std::span<const FoeRule> magma = MagmaFoes();
+    std::copy_n(magma.begin(), std::min(magma.size(), kMagmaFoeCount), out);
     return all;
   }();
   return kAll;
@@ -332,8 +334,10 @@ std::span<const FoeRule> ShippedFoes() {
 
 std::span<const WaveRule> ShippedWaves() { return kWaves; }
 
-// LES ARÈNES SONT DES BIOMES GÉNÉRÉS, sans carte, toutes classées : chacune a
-// son tableau classé et son défi. midgard_plains : le sol généré de la
+// LES ARÈNES SONT DES BIOMES GÉNÉRÉS, sans carte. Une arène classée a son
+// tableau classé et son défi ; une arène libre se joue hors classement.
+// nogg_road_magma : le donjon de magma, libre, en salles larges semées de
+// mares de lave, avec ses coulées et Ifrit (lot 23). midgard_plains : le sol généré de la
 // prairie, sans bord, né au centre du monde, l'arène par défaut (ADR 0134).
 // morroc_desert : le sol généré du désert, avec son bestiaire, ses boss et
 // ses événements (lot 12, Q2). lutie_snowfield : le sol généré des neiges de
@@ -345,11 +349,12 @@ std::span<const WaveRule> ShippedWaves() { return kWaves; }
 // tire de sa graine ses événements et ses mini-boss, le boss final restant fixe
 // (lot 22).
 std::span<const ArenaRule> ShippedArenas() {
-  static const std::array<ArenaRule, 4> kArenas = [] {
+  static const std::array<ArenaRule, 5> kArenas = [] {
     const ArenaContent desert = DesertContent();
     const ArenaContent snow = SnowContent();
     const ArenaContent lab = LabContent();
-    return std::array<ArenaRule, 4>{{
+    const ArenaContent magma = MagmaContent();
+    return std::array<ArenaRule, 5>{{
         {.arena_id = 2,
          .key = "midgard_plains",
          .map_name = "",
@@ -392,6 +397,17 @@ std::span<const ArenaRule> ShippedArenas() {
          .boss_draws = LabBossDraws(),
          .event_acts = LabDraws().event_acts,
          .boss_slots = LabDraws().boss_slots},
+        {.arena_id = 6,
+         .key = "nogg_road_magma",
+         .map_name = "",
+         .start = std::nullopt,
+         .terrain_id = kMagmaTerrainId,
+         .ranked = false,
+         .waves = magma.waves,
+         .bosses = magma.bosses,
+         .events = magma.events,
+         .event_acts = MagmaDraws().event_acts,
+         .boss_slots = MagmaDraws().boss_slots},
     }};
   }();
   return kArenas;

@@ -312,9 +312,11 @@ void RswScene::MoveEffect(std::size_t effect_index, const std::array<float, 3>& 
   }
 }
 
-RswScene RswScene::Assemble(RswSceneHeader header, RswLight light, std::vector<RswModel> models) {
+RswScene RswScene::Assemble(RswSceneHeader header, RswLight light, std::vector<RswModel> models,
+                            RswWater water) {
   RswScene scene;
   scene.header_ = std::move(header);
+  scene.water_ = water;
   scene.light_ = light;
   scene.models_ = std::move(models);
   return scene;

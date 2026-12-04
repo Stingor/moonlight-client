@@ -11,6 +11,7 @@
 
 #include "ro/core/pcg32.h"
 
+#include "survivors/arena_ground_lava.h"
 #include "survivors/arena_ground_paths.h"
 #include "survivors/arena_wall_lamps.h"
 
@@ -142,6 +143,7 @@ class Planner {
         static_cast<std::size_t>(kRingSide) * static_cast<std::size_t>(kRingSide);
     ring_free_.assign(ring_area, 0);
     ring_path_.assign(ring_area, 0);
+    ring_lava_.assign(ring_area, 0);
     const std::int32_t first_x = ro::sim::TerrainChunkOf(origin_.x_cells);
     const std::int32_t first_y = ro::sim::TerrainChunkOf(origin_.y_cells);
     for (std::int32_t row = -kRingChunks; row < kWindowChunks + kRingChunks; ++row) {
@@ -196,6 +198,7 @@ class Planner {
             cover[static_cast<std::size_t>(north * kTerrainChunkCells + east)] != 0U;
         ring_free_[RingIndex(x, y)] = covered ? 0U : passable;
         ring_path_[RingIndex(x, y)] = path;
+        ring_lava_[RingIndex(x, y)] = chunk.Lava(east, north) ? 1U : 0U;
         if (!shown) continue;
         plan_.passable[CellIndex(x, y)] = passable;
         plan_.path[CellIndex(x, y)] = path;
@@ -483,6 +486,9 @@ class Planner {
         cube.color[kTintBgr.size()] = kOpaque;
       }
     }
+    SinkLavaCorners(plan_.cubes, [this](std::int32_t x, std::int32_t y) {
+      return InRing(x, y) && ring_lava_[RingIndex(x, y)] != 0U;
+    });
   }
 
   // LE BLOC DE CHAQUE CUBE, lu dans le tour au bord de la fenêtre.
@@ -758,6 +764,7 @@ class Planner {
   // emprise), de chemin.
   std::vector<std::uint8_t> ring_free_;
   std::vector<std::uint8_t> ring_path_;
+  std::vector<std::uint8_t> ring_lava_;
   // Les lampes d'un biome en panne, sur les murs des morceaux lus.
   WallLampField lamps_;
   GroundPlan plan_;

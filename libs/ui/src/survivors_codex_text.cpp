@@ -291,6 +291,9 @@ CodexText CodexBehaviourText(const SurvivorsCodexBehaviour& behaviour) {
   if ((behaviour.traits & kCodexTraitOverHorde) != 0) {
     Append(text, core::Tr("passe au-dessus de la horde"));
   }
+  if ((behaviour.traits & kCodexTraitCrossesLava) != 0) {
+    Append(text, core::Tr("vole au-dessus de la lave"));
+  }
   return text;
 }
 
@@ -391,6 +394,8 @@ const char* CodexEventKindName(SurvivorsCodexEventKind kind) {
       return core::Tr("Nuit");
     case SurvivorsCodexEventKind::kPincer:
       return core::Tr("Tenaille");
+    case SurvivorsCodexEventKind::kEruption:
+      return core::Tr("Éruption");
   }
   return "";
 }
@@ -418,6 +423,10 @@ CodexText CodexEventText(const SurvivorsCodexEntry& entry) {
       std::snprintf(text.data(), text.size(), core::Tr("À %s : %d %s"), at.data(),
                     static_cast<int>(entry.event_count), CodexLinkName(entry.event_foe));
       break;
+    case SurvivorsCodexEventKind::kEruption:
+      std::snprintf(text.data(), text.size(), core::Tr("À %s : %d coulées de lave"), at.data(),
+                    static_cast<int>(entry.event_count));
+      break;
   }
   return text;
 }
@@ -435,6 +444,7 @@ CodexText CodexEntryName(const SurvivorsCodexEntry& entry) {
   switch (entry.event_kind) {
     case SurvivorsCodexEventKind::kElites:
     case SurvivorsCodexEventKind::kNight:
+    case SurvivorsCodexEventKind::kEruption:
       std::snprintf(text.data(), text.size(), "%s", CodexEventKindName(entry.event_kind));
       break;
     case SurvivorsCodexEventKind::kSwarm:

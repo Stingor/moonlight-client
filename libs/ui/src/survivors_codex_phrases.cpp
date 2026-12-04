@@ -19,7 +19,7 @@ namespace {
 
 using core::TrText;
 
-constexpr std::array<SurvivorsCodexPhraseRow, 189> kPhrases{{
+constexpr std::array<SurvivorsCodexPhraseRow, 217> kPhrases{{
     // ── Les monstres communs ──
     {"1063", TrText("Le premier venu : petit, rapide et fragile.")},                 // Lunatic
     {"1007", TrText("Une larve lente, qui vient en nombre dès le départ.")},         // Fabre
@@ -168,6 +168,32 @@ constexpr std::array<SurvivorsCodexPhraseRow, 189> kPhrases{{
                     "tombe en cercles. Sa chute est la victoire.")},  // Lord Knight Seyren
     {"1651", TrText("L'un des deux MVP du labo : Storm Gust gèle le héros, Meteor Storm tombe plus "
                     "loin et plus fort. Sa chute est la victoire.")},  // High Wizard Kathryne
+    // ── Les monstres du donjon de magma ──
+    {"1836", TrText("Une petite flamme vive, la première venue du volcan.")},         // Magmaring
+    {"1367", TrText("Un brasier vivant, qui encaisse plus qu'il ne frappe.")},        // Blazer
+    {"1383", TrText("Un petit chien de feu qui vient en meute.")},                    // Explosion
+    {"1838", TrText("Un lutin de terre, présent dès le premier instant.")},           // Knocker
+    {"1382", TrText("Un petit diable de l'ombre qui vient en meute.")},               // Diabolic
+    {"1387", TrText("Un scorpion de feu qui bondit vers le héros.")},                 // Gig
+    {"1072", TrText("Un démon de feu qui lance ses sorts de loin.")},                 // Kaho
+    {"1385", TrText("Un oiseau de feu qui survole la horde et les mares de lave.")},  // Sky Deleter
+    {"1837",
+     TrText(
+         "Un diablotin qui vole au-dessus de la lave ; seuls les murs l'arrêtent.")},  // Fire Imp
+    {"1381", TrText("Un ours du volcan qui charge après une annonce.")},               // Grizzly
+    {"1379", TrText("Un cheval de cauchemar, de l'ombre, qui frappe fort.")},  // Nightmare Terror
+    {"1366", TrText("Un colosse de lave que rien ne repousse ; il laisse une flaque brûlante à sa "
+                    "chute.")},  // Lava Golem
+    {"1384",
+     TrText("Le dragon du volcan : il charge, et appelle sa meute d'Explosions.")},  // Deleter
+    {"1839",
+     TrText("Un bandit du volcan : il bondit, puis s'éloigne dès qu'on le touche.")},  // Byorgue
+    {"1833", TrText("Une flamme dansante : ses coulées tombent en cercles annoncés, et des "
+                    "Magmarings la suivent.")},                                       // Kasa
+    {"1831", TrText("Il bondit vers le héros, puis la lave coule sous ses pieds.")},  // Salamander
+    {"1832",
+     TrText("Le seigneur du volcan : ses coulées grossissent de phase en phase, il charge "
+            "et appelle diablotins et golems de lave. Sa chute est la victoire.")},  // Ifrit
     // ── Les plantes ──
     {"1078", TrText("Une plante qui lâche de la viande, pour reprendre des forces.")},  // Red Plant
     {"1081", TrText("Une plante qui lâche de l'or.")},                // Yellow Plant
@@ -257,6 +283,20 @@ constexpr std::array<SurvivorsCodexPhraseRow, 189> kPhrases{{
     {"ring_1655", TrText("Des chercheuses prêtresses se posent en anneau, puis le resserrent.")},
     {"tanks_1657", TrText("Des cuves cèdent : des chercheurs sorciers en sortent.")},
     {"pincer_1653", TrText("Des chercheurs assassins surgissent de deux côtés opposés.")},
+    // ── Les événements du donjon de magma ──
+    {"swarm_1836", TrText("Une nuée de Magmarings jaillit de la roche.")},
+    {"ring_1383", TrText("Des Explosions se posent en anneau, puis le resserrent.")},
+    {"raid_1387", TrText("Un raid de Gigs bondit sur le héros.")},
+    {"pincer_1838", TrText("Des Knockers prennent le héros en tenaille.")},
+    {"ring_1382", TrText("Des Diabolics referment un anneau autour du héros.")},
+    {"eruption_0",
+     TrText("Le volcan gronde : la lave coule en cercles annoncés autour du héros, et le sol "
+            "reste brûlant.")},
+    {"swarm_1837", TrText("Une nuée de Fire Imps franchit les mares de lave.")},
+    {"raid_1381", TrText("Des Grizzlys chargent le héros.")},
+    {"ring_1072", TrText("Des Kahos se posent en anneau et lancent leurs sorts.")},
+    {"raid_1379", TrText("Un raid de Nightmare Terrors fond sur le héros.")},
+    {"ring_1366", TrText("Des Lava Golems se dressent en anneau, puis le resserrent.")},
     {"elites", TrText("Un monstre de la vague, bien plus robuste, qui lâche une Old Blue Box.")},
     {"night", TrText("Le ciel s'assombrit jusqu'à minuit, et les morts-vivants se lèvent.")},
 }};

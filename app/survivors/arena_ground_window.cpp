@@ -16,6 +16,7 @@
 #include "ro/render/terrain_mesh.h"
 #include "ro/vfs/encoding.h"
 
+#include "survivors/arena_ground_lava.h"
 #include "survivors/arena_piece_solids.h"
 #include "survivors/arena_wall_lamps.h"
 
@@ -308,6 +309,19 @@ std::optional<std::size_t> RankOfRole(const BiomeLook& look, GroundTextureRole r
   return std::nullopt;
 }
 
+// LA NAPPE DES MARES d'un terrain qui en a : le type, la houle et le cycle des
+// images de la carte de référence, son niveau sous le sol de l'arène. Une houle
+// plus haute que l'écart mouillerait le sol plat.
+ro::formats::RswWater LavaWaterOf(const ro::sim::TerrainRule& rule,
+                                  const ro::formats::RswScene& reference) {
+  ro::formats::RswWater water = reference.water();
+  water.present =
+      water.present && std::ranges::any_of(rule.pieces, &ro::sim::TerrainPieceRule::lava);
+  water.level = kGroundLavaLevelUnits;
+  water.wave_height = std::clamp(water.wave_height, 0.0F, kGroundLavaLevelUnits / 2.0F);
+  return water;
+}
+
 // Chaque fichier de modèle que le biome cite, une fois.
 std::vector<std::string_view> ModelsCited(const BiomeLook& look) {
   std::vector<std::string_view> cited;
@@ -337,6 +351,7 @@ Result<GroundSources> OpenGroundSources(ro::vfs::Vfs& vfs, const ro::sim::Terrai
   if (!reference_rsw) return std::unexpected(reference_rsw.error());
 
   const ro::formats::RswLight light = reference_rsw->light();
+  const ro::formats::RswWater lava_water = LavaWaterOf(rule, *reference_rsw);
   const ro::render::SceneLight scene_light = ro::render::MakeSceneLight(light);
   std::vector<std::string> texture_paths;
   for (const GroundTextureLook& texture : look.textures) {
@@ -368,7 +383,10 @@ Result<GroundSources> OpenGroundSources(ro::vfs::Vfs& vfs, const ro::sim::Terrai
   }
 
   // LA BIBLIOTHÈQUE : un sol d'un cube qui cite toutes les textures, un décor
-  // qui cite tous les modèles. Ce qu'elle lit, les fenêtres le reprennent.
+  // qui cite tous les modèles, et sous la nappe des mares, s'il y en a, pour en
+  // lire les images. Ce qu'elle lit, les fenêtres le reprennent.
+  ro::formats::GndCube library_cube;
+  if (lava_water.present) library_cube.corner_height.fill(kGroundLavaDepthUnits);
   auto ground =
       ro::formats::GndMap::Assemble(ro::formats::GndParts{.major_version = kGndMajor,
                                                           .minor_version = kGndMinor,
@@ -376,11 +394,11 @@ Result<GroundSources> OpenGroundSources(ro::vfs::Vfs& vfs, const ro::sim::Terrai
                                                           .height = 1,
                                                           .proportion_ratio = kGndProportionRatio,
                                                           .texture_paths = texture_paths,
-                                                          .cubes = {ro::formats::GndCube{}}});
+                                                          .cubes = {library_cube}});
   if (!ground) return std::unexpected(ground.error());
   ro::render::MapScene library = ro::render::AssembleMapScene(
       vfs, look.reference_map, std::move(*ground),
-      ro::formats::RswScene::Assemble(SyntheticHeader(), light, std::move(every_model)),
+      ro::formats::RswScene::Assemble(SyntheticHeader(), light, std::move(every_model), lava_water),
       ro::render::MapSceneOptions{.edit = ro::mapedit::MapEdit(), .progress = progress});
   // LES PAGES DE LA TERRE COMPOSÉE ET LES TACHES RECOMPOSÉES n'ont pas de
   // fichier : leur place d'un texel ne compte pas pour une texture absente.
@@ -446,6 +464,7 @@ Result<GroundSources> OpenGroundSources(ro::vfs::Vfs& vfs, const ro::sim::Terrai
                        .run_seed = run_seed,
                        .look = &look,
                        .light = light,
+                       .lava_water = lava_water,
                        .plan_light = GroundPlanLight{.toward_sun = scene_light.direction,
                                                      .ambient = scene_light.ambient,
                                                      .diffuse = scene_light.diffuse},
@@ -478,7 +497,8 @@ Result<MapStage> AssembleGroundWindow(ro::vfs::Vfs& vfs, const GroundSources& so
   std::vector<ro::formats::RswModel> models = ModelsOf(sources, plan, *gnd);
   ro::render::MapScene scene = ro::render::AssembleMapScene(
       vfs, sources.look->reference_map, std::move(*gnd),
-      ro::formats::RswScene::Assemble(SyntheticHeader(), sources.light, std::move(models)),
+      ro::formats::RswScene::Assemble(SyntheticHeader(), sources.light, std::move(models),
+                                      sources.lava_water),
       ro::render::MapSceneOptions{.ground_subdivisions = ground_subdivisions,
                                   .edit = ro::mapedit::MapEdit(),
                                   .resources = &sources.library});

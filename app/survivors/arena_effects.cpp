@@ -92,6 +92,8 @@ constexpr std::array<std::uint8_t, 4> kQuakeColor = {150, 100, 40, 110};
 // Un séisme qui gèle s'annonce et frappe en bleu de glace.
 constexpr std::array<std::uint8_t, 3> kFrostWarningRgb = {60, 150, 255};
 constexpr std::array<std::uint8_t, 4> kFrostColor = {120, 190, 255, 120};
+// Le sol brûlant d'une coulée, orange vif.
+constexpr std::array<std::uint8_t, 4> kLavaFlowColor = {255, 110, 20, 140};
 // Une annonce sans rayon couvre au moins sa case.
 constexpr std::int32_t kLeastMarkRadius = ro::sim::kSubunitsPerCell / 2;
 
@@ -646,7 +648,11 @@ void ArenaEffects::LayGroundMarks(const ro::sim::SurvivorsField& field) {
   }
   for (const ro::sim::SurvivorsHazard& hazard : field.hazards) {
     if (field.step >= hazard.until_step) continue;
-    const std::array<std::uint8_t, 4>& color = hazard.kind == ro::sim::HazardKind::kPuddle
+    // Le sol brûlant d'une coulée paraît quand le cercle est tombé.
+    const bool lava = hazard.kind == ro::sim::HazardKind::kLavaFlow;
+    if (lava && field.step < hazard.armed_step) continue;
+    const std::array<std::uint8_t, 4>& color = lava ? kLavaFlowColor
+                                               : hazard.kind == ro::sim::HazardKind::kPuddle
                                                    ? kPuddleColor
                                                : hazard.slow_pct > 0 ? kFrostColor
                                                                      : kQuakeColor;

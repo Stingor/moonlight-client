@@ -125,6 +125,11 @@ TEST_CASE("Emprises : le solide de chaque pièce livrée tombe dans son emprise 
     for (const PieceLook& look : biome->pieces) {
       const TerrainPieceRule* rule = RuleOf(terrain, look.key);
       REQUIRE(rule != nullptr);
+      // Une mare n'a pas de modèle : sa lave est la nappe de la carte.
+      if (rule->lava) {
+        CHECK(look.slots.empty());
+        continue;
+      }
       for (std::uint8_t quarter = 0; quarter < kQuarterTurns; ++quarter) {
         std::vector<std::string_view> missing;
         const SolidGrid grid = PieceSolidGrid(

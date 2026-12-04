@@ -450,7 +450,104 @@ constexpr std::array<SeedLook, 3> kLabSeeds{{
     {.model = "흑마법사방\\마법방_책종이1.rsm", .scale = 1.0F, .weight = 2, .lift_units = 0.5F},
 }};
 
-constexpr std::array<BiomeLook, 4> kBiomes{{
+// ── LE DONJON DE MAGMA ──────────────────────────────────────────────────────
+// Les modèles de Nogg Road (mag_dun01..03), de Comodo et du volcan de Thor. Les
+// emprises sont celles de `survivors_rules_terrain.cpp` ; les mares n'ont pas
+// de modèle : leur lave est la nappe de la carte (`arena_ground_lava.h`).
+constexpr std::array<GroundModelChoice, 1> kLavaColumnModel{{
+    {.model = "용암동굴\\유노_용암기둥.rsm", .scale = 1.7F, .weight = 1, .shade_cells = 2.0F},
+}};
+constexpr std::array<GroundModelChoice, 1> kSmallColumnModel{{
+    {.model = "용암동굴\\유노_용암기둥2.rsm", .scale = 1.2F, .weight = 1, .shade_cells = 1.0F},
+}};
+constexpr std::array<GroundModelChoice, 2> kComodoRocks{{
+    {.model = "comodo\\rock_s_04.rsm", .scale = 0.78F, .weight = 2, .shade_cells = 2.0F},
+    {.model = "comodo\\rock_s_05.rsm", .scale = 1.4F, .weight = 1, .shade_cells = 2.0F},
+}};
+constexpr std::array<GroundModelChoice, 2> kVolcanoRocks{{
+    {.model = "토르화산\\용암돌01.rsm", .scale = 0.37F, .weight = 1, .shade_cells = 1.5F},
+    {.model = "토르화산\\용암돌02.rsm", .scale = 0.28F, .weight = 1, .shade_cells = 1.5F},
+}};
+constexpr std::array<GroundModelChoice, 3> kMagmaBoneModels{{
+    {.model = "외부소품\\해골_팔.rsm", .scale = 1.0F, .weight = 2, .shade_cells = 0.4F},
+    {.model = "외부소품\\해골_대가리.rsm", .scale = 1.0F, .weight = 1, .shade_cells = 0.4F},
+    {.model = "외부소품\\해골_몸.rsm", .scale = 1.0F, .weight = 1, .shade_cells = 0.6F},
+}};
+constexpr std::array<GroundModelChoice, 1> kCartModel{{
+    {.model = "외부소품\\수레01.rsm", .scale = 1.0F, .weight = 1, .shade_cells = 1.5F},
+}};
+constexpr std::array<GroundModelChoice, 1> kGreatColumnModel{{
+    {.model = "용암동굴\\유노_용암기둥3.rsm", .scale = 1.35F, .weight = 1, .shade_cells = 4.0F},
+}};
+constexpr std::array<GroundModelChoice, 1> kDragonModel{{
+    {.model = "용암동굴\\유노_드래곤.rsm",
+     .scale = 1.3F,
+     .weight = 1,
+     .shade_cells = 5.0F,
+     .centre_east_cells = 0.42F},
+}};
+
+constexpr std::array<PieceModelSlot, 1> kLavaColumnSlots{
+    {{.east_cells = 1.5F, .north_cells = 1.5F, .models = kLavaColumnModel}}};
+constexpr std::array<PieceModelSlot, 1> kSmallColumnSlots{
+    {{.east_cells = 1.0F, .north_cells = 1.0F, .models = kSmallColumnModel}}};
+constexpr std::array<PieceModelSlot, 1> kComodoRockSlots{
+    {{.east_cells = 2.0F, .north_cells = 2.0F, .models = kComodoRocks}}};
+constexpr std::array<PieceModelSlot, 1> kVolcanoRockSlots{
+    {{.east_cells = 1.5F, .north_cells = 1.5F, .models = kVolcanoRocks}}};
+// Les ossements de 3 × 3 : trois os épars, franchissables.
+constexpr std::array<PieceModelSlot, 3> kMagmaBonesSlots{{
+    {.east_cells = 0.8F, .north_cells = 0.8F, .models = kMagmaBoneModels},
+    {.east_cells = 2.2F, .north_cells = 1.2F, .models = kMagmaBoneModels},
+    {.east_cells = 1.3F, .north_cells = 2.3F, .models = kMagmaBoneModels},
+}};
+constexpr std::array<PieceModelSlot, 1> kCartSlots{
+    {{.east_cells = 1.5F, .north_cells = 2.0F, .models = kCartModel, .any_yaw = false}}};
+constexpr std::array<PieceModelSlot, 1> kGreatColumnSlots{
+    {{.east_cells = 2.0F, .north_cells = 2.0F, .models = kGreatColumnModel}}};
+// Le dragon pétrifié suit le quart de tour de sa pièce, couché d'ouest en est
+// au milieu de ses 7 × 5.
+constexpr std::array<PieceModelSlot, 1> kDragonSlots{
+    {{.east_cells = 3.5F, .north_cells = 2.5F, .models = kDragonModel, .any_yaw = false}}};
+
+constexpr std::array<PieceLook, 13> kMagmaPieces{{
+    {.key = "lava_column", .slots = kLavaColumnSlots},
+    {.key = "small_column", .slots = kSmallColumnSlots},
+    {.key = "comodo_rock", .slots = kComodoRockSlots},
+    {.key = "volcano_rock", .slots = kVolcanoRockSlots},
+    {.key = "magma_bones", .slots = kMagmaBonesSlots},
+    {.key = "cart", .slots = kCartSlots},
+    {.key = "lava_pool", .slots = {}},
+    {.key = "lava_pond", .slots = {}},
+    {.key = "lava_rill", .slots = {}},
+    {.key = "lava_ford", .slots = {}},
+    {.key = "great_column", .slots = kGreatColumnSlots},
+    {.key = "lava_lake", .slots = {}},
+    {.key = "dragon", .slots = kDragonSlots},
+}};
+
+// La roche de `용암던젼_15` se raccorde à elle-même ; le cratère sombre de `16`
+// se pose sous les pièces et les mares ; `08` et `10`, aux bords les plus
+// proches du fond, s'éparpillent. Les portes et les couloirs sont de `12`, les
+// murs de `09`, leur dessus noir comme au labo.
+constexpr std::array<GroundTextureLook, 7> kMagmaTextures{{
+    {.texture = "필드바닥\\용암던젼_15.bmp"},
+    {.texture = "필드바닥\\용암던젼_16.bmp", .role = GroundTextureRole::kPatch},
+    {.texture = "필드바닥\\용암던젼_08.bmp", .role = GroundTextureRole::kScatter},
+    {.texture = "필드바닥\\용암던젼_10.bmp", .role = GroundTextureRole::kScatter},
+    {.texture = "필드바닥\\용암던젼_12.bmp", .role = GroundTextureRole::kPathFull},
+    {.texture = "필드바닥\\용암던젼_09.bmp", .role = GroundTextureRole::kWall},
+    {.texture = "BLACK.BMP", .role = GroundTextureRole::kWallTop},
+}};
+
+// Le semis : des éclats de roche de lave, un os, une épée rouillée.
+constexpr std::array<SeedLook, 3> kMagmaSeeds{{
+    {.model = "용암동굴\\유노_용암돌조각.rsm", .scale = 0.6F, .weight = 4},
+    {.model = "외부소품\\해골_팔.rsm", .scale = 0.8F, .weight = 2},
+    {.model = "글래스트\\글래스트_칼1.rsm", .scale = 0.8F, .weight = 1},
+}};
+
+constexpr std::array<BiomeLook, 5> kBiomes{{
     {.terrain_key = "midgard_plains",
      .reference_map = "prt_fild08",
      .display_name = ro::core::TrText("Prairie de Midgard"),
@@ -500,6 +597,19 @@ constexpr std::array<BiomeLook, 4> kBiomes{{
      .square_paths = true,
      .wall_height_units = 20.0F,
      .darkness = ArenaDarkness::kBlackout},
+    {.terrain_key = "nogg_road_magma",
+     .reference_map = "mag_dun01",
+     .display_name = ro::core::TrText("Donjon de magma"),
+     .sign_background = "dungeon_s2",
+     .field_track = "bgm\\06.mp3",
+     .textures = kMagmaTextures,
+     .pieces = kMagmaPieces,
+     .seeds = kMagmaSeeds,
+     .seeds_per_chunk = 6,
+     .patch_per_mille = 500,
+     .scatter_per_mille = 50,
+     .square_paths = true,
+     .wall_height_units = 20.0F},
 }};
 
 }  // namespace

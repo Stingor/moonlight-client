@@ -45,6 +45,17 @@ static_assert(ro::sim::kFoeFreezeImmune == ro::ui::kCodexTraitFreezeImmune);
 static_assert(ro::sim::kFoePassesWalls == ro::ui::kCodexTraitPassesWalls);
 static_assert(ro::sim::kFoeHides == ro::ui::kCodexTraitHides);
 static_assert(ro::sim::kFoeOverHorde == ro::ui::kCodexTraitOverHorde);
+static_assert(ro::sim::kFoeCrossesLava == ro::ui::kCodexTraitCrossesLava);
+
+// Ce qu'un événement fait naître : ses monstres, ou les cercles de ses coulées
+// pour une éruption.
+[[nodiscard]] std::uint8_t EventCountOf(const ro::sim::EventRule& event) noexcept {
+  if (event.kind != ro::sim::EventKind::kEruption) return event.count;
+  std::uint32_t circles = 0;
+  for (const ro::sim::BossMoveRule& flow : event.flows) circles += flow.count;
+  return static_cast<std::uint8_t>(
+      std::min<std::uint32_t>(circles, std::numeric_limits<std::uint8_t>::max()));
+}
 
 // La sorte d'un événement des règles, dans la chronologie : le Codex range ses
 // élites et sa nuit entre les cuves et la tenaille.
@@ -62,6 +73,8 @@ static_assert(ro::sim::kFoeOverHorde == ro::ui::kCodexTraitOverHorde);
       return ro::ui::SurvivorsCodexEventKind::kTanks;
     case ro::sim::EventKind::kPincer:
       return ro::ui::SurvivorsCodexEventKind::kPincer;
+    case ro::sim::EventKind::kEruption:
+      return ro::ui::SurvivorsCodexEventKind::kEruption;
   }
   return ro::ui::SurvivorsCodexEventKind::kSwarm;
 }
@@ -312,7 +325,7 @@ void CodexBossesOf(const ro::sim::SurvivorsRules& rules, const SurvivorsCodexSee
       entry.at_ms = event.at_ms;
       entry.event_kind = CodexEventKindOf(event.kind);
       entry.event_foe = FoeLink(event.foe_id);
-      entry.event_count = event.count;
+      entry.event_count = EventCountOf(event);
       rows.push_back(TimedEntry{.at_ms = event.at_ms, .entry = entry});
     }
   }

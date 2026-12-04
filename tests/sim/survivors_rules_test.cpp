@@ -125,10 +125,10 @@ TEST_CASE("Règles survivors : la table livrée porte le ruleset 2", "[sim][surv
   REQUIRE(shipped.classes.size() == 6U);
   REQUIRE(shipped.skills.size() == 118U);
   REQUIRE(shipped.cards.size() == 37U);
-  REQUIRE(shipped.foes.size() == 116U);
+  REQUIRE(shipped.foes.size() == 133U);
   REQUIRE(shipped.waves.size() == 18U);
   REQUIRE(shipped.bosses.size() == 1U);
-  REQUIRE(shipped.arenas.size() == 4U);
+  REQUIRE(shipped.arenas.size() == 5U);
 
   // Chaque description est un texte à traduire, jamais vide.
   for (const SurvivorsSkillRule& skill : shipped.skills) {

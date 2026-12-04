@@ -24442,6 +24442,102 @@ tr: Uno de los dos MVP del laboratorio: carga, llama a sus caballeros y Bowling 
 fr: L'un des deux MVP du labo : Storm Gust gèle le héros, Meteor Storm tombe plus loin et plus fort. Sa chute est la victoire.
 tr: Uno de los dos MVP del laboratorio: Storm Gust congela al héroe, Meteor Storm cae más lejos y más fuerte. Su caída es la victoria.
 
+fr: Donjon de magma
+tr: Mazmorra de magma
+
+fr: vole au-dessus de la lave
+tr: vuela sobre la lava
+
+fr: Éruption
+tr: Erupción
+
+fr: À %s : %d coulées de lave
+tr: A las %s: %d coladas de lava
+
+fr: Une petite flamme vive, la première venue du volcan.
+tr: Una llamita viva, la primera en salir del volcán.
+
+fr: Un brasier vivant, qui encaisse plus qu'il ne frappe.
+tr: Una hoguera viva que aguanta más de lo que golpea.
+
+fr: Un petit chien de feu qui vient en meute.
+tr: Un perrito de fuego que llega en manada.
+
+fr: Un lutin de terre, présent dès le premier instant.
+tr: Un duende de tierra, presente desde el primer instante.
+
+fr: Un petit diable de l'ombre qui vient en meute.
+tr: Un diablillo de sombra que llega en manada.
+
+fr: Un scorpion de feu qui bondit vers le héros.
+tr: Un escorpión de fuego que salta hacia el héroe.
+
+fr: Un démon de feu qui lance ses sorts de loin.
+tr: Un demonio de fuego que lanza sus hechizos de lejos.
+
+fr: Un oiseau de feu qui survole la horde et les mares de lave.
+tr: Un pájaro de fuego que sobrevuela la horda y las charcas de lava.
+
+fr: Un diablotin qui vole au-dessus de la lave ; seuls les murs l'arrêtent.
+tr: Un diablillo que vuela sobre la lava; solo los muros lo detienen.
+
+fr: Un ours du volcan qui charge après une annonce.
+tr: Un oso del volcán que embiste tras un aviso.
+
+fr: Un cheval de cauchemar, de l'ombre, qui frappe fort.
+tr: Un caballo de pesadilla, de sombra, que golpea fuerte.
+
+fr: Un colosse de lave que rien ne repousse ; il laisse une flaque brûlante à sa chute.
+tr: Un coloso de lava al que nada hace retroceder; deja un charco ardiente al caer.
+
+fr: Le dragon du volcan : il charge, et appelle sa meute d'Explosions.
+tr: El dragón del volcán: embiste y llama a su manada de Explosions.
+
+fr: Un bandit du volcan : il bondit, puis s'éloigne dès qu'on le touche.
+tr: Un bandido del volcán: salta y se aleja en cuanto lo tocan.
+
+fr: Une flamme dansante : ses coulées tombent en cercles annoncés, et des Magmarings la suivent.
+tr: Una llama danzante: sus coladas caen en círculos anunciados, y la siguen Magmarings.
+
+fr: Il bondit vers le héros, puis la lave coule sous ses pieds.
+tr: Salta hacia el héroe, y luego la lava corre bajo sus pies.
+
+fr: Le seigneur du volcan : ses coulées grossissent de phase en phase, il charge et appelle diablotins et golems de lave. Sa chute est la victoire.
+tr: El señor del volcán: sus coladas crecen de fase en fase, embiste y llama a diablillos y gólems de lava. Su caída es la victoria.
+
+fr: Une nuée de Magmarings jaillit de la roche.
+tr: Un enjambre de Magmarings brota de la roca.
+
+fr: Des Explosions se posent en anneau, puis le resserrent.
+tr: Unos Explosions se colocan en anillo y luego lo estrechan.
+
+fr: Un raid de Gigs bondit sur le héros.
+tr: Una incursión de Gigs salta sobre el héroe.
+
+fr: Des Knockers prennent le héros en tenaille.
+tr: Unos Knockers atrapan al héroe en tenaza.
+
+fr: Des Diabolics referment un anneau autour du héros.
+tr: Unos Diabolics cierran un anillo alrededor del héroe.
+
+fr: Le volcan gronde : la lave coule en cercles annoncés autour du héros, et le sol reste brûlant.
+tr: El volcán ruge: la lava corre en círculos anunciados alrededor del héroe, y el suelo sigue ardiendo.
+
+fr: Une nuée de Fire Imps franchit les mares de lave.
+tr: Un enjambre de Fire Imps cruza las charcas de lava.
+
+fr: Des Grizzlys chargent le héros.
+tr: Unos Grizzlys embisten al héroe.
+
+fr: Des Kahos se posent en anneau et lancent leurs sorts.
+tr: Unos Kahos se colocan en anillo y lanzan sus hechizos.
+
+fr: Un raid de Nightmare Terrors fond sur le héros.
+tr: Una incursión de Nightmare Terrors se abalanza sobre el héroe.
+
+fr: Des Lava Golems se dressent en anneau, puis le resserrent.
+tr: Unos Lava Golems se alzan en anillo y luego lo estrechan.
+
 fr: Une nuée d'Anopheles traverse le labo.
 tr: Un enjambre de Anopheles cruza el laboratorio.
 

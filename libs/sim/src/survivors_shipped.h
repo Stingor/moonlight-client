@@ -228,6 +228,7 @@ inline constexpr std::uint16_t kPlainsTerrainId = 1;
 inline constexpr std::uint16_t kDesertTerrainId = 2;
 inline constexpr std::uint16_t kSnowTerrainId = 3;
 inline constexpr std::uint16_t kLabTerrainId = 4;
+inline constexpr std::uint16_t kMagmaTerrainId = 5;
 // La cuve à monstre du labo, la pièce que rompt EventKind::kTanks.
 inline constexpr std::uint16_t kLabTankPieceId = 1;
 
@@ -336,6 +337,13 @@ inline constexpr std::size_t kLabFoeCount = 28;
 [[nodiscard]] ArenaContent LabContent();
 [[nodiscard]] std::span<const std::span<const BossRule>> LabBossDraws();
 
+// survivors_rules_magma.cpp : les monstres propres au donjon de magma, ses
+// vagues, Ifrit, son MVP final, et ses coulées. ShippedFoes les met après ceux
+// du labo.
+inline constexpr std::size_t kMagmaFoeCount = 17;
+[[nodiscard]] std::span<const FoeRule> MagmaFoes();
+[[nodiscard]] ArenaContent MagmaContent();
+
 // survivors_rules_bosses.cpp : le boss final de la prairie ; ses mini-boss,
 // candidats de ses créneaux, et leurs coups.
 [[nodiscard]] std::span<const BossRule> ShippedBosses();
@@ -359,6 +367,7 @@ struct ArenaDraws {
 [[nodiscard]] ArenaDraws DesertDraws();
 [[nodiscard]] ArenaDraws SnowDraws();
 [[nodiscard]] ArenaDraws LabDraws();
+[[nodiscard]] ArenaDraws MagmaDraws();
 
 // Les trois actes du déroulé : l'après-midi (0–7 min), le crépuscule (7–11)
 // et la nuit (11–15).

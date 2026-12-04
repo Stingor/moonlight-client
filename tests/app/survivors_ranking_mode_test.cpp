@@ -453,7 +453,7 @@ TEST_CASE("Classement survivors : hors d'une poignée de main vérifiée, rien n
 
 TEST_CASE("Classement survivors : une classée sans jeton repart libre sur l'arène demandée",
           "[app][survivors]") {
-  // L'ACCUEIL A RETENU une autre arène que la prairie : une partie classée
+  // L'ACCUEIL A RETENU une autre arène classée que la prairie : une partie classée
   // qui part libre y va, qu'elle n'ait pas de service ou que le serveur refuse
   // son jeton. Il ne classe ici que la prairie, et refuse cette arène.
   const sim::SurvivorsRules& rules = sim::ShippedSurvivorsRules();
@@ -461,7 +461,7 @@ TEST_CASE("Classement survivors : une classée sans jeton repart libre sur l'ar�
   REQUIRE(plains != nullptr);
   const sim::ArenaRule* field = nullptr;
   for (const sim::ArenaRule& arena : rules.arenas) {
-    if (arena.arena_id != plains->arena_id) field = &arena;
+    if (arena.ranked && arena.arena_id != plains->arena_id) field = &arena;
   }
   REQUIRE(field != nullptr);
   const sim::ClassRule& mage = rules.classes.front();

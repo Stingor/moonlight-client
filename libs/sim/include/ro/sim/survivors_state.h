@@ -242,7 +242,8 @@ struct SurvivorsFoeShot {
   std::uint32_t expires_step = 0;
   std::uint32_t from_serial = 0;
 };
-enum class HazardKind : std::uint8_t { kQuake, kPuddle };
+// kLavaFlow : le sol brûlant qu'une coulée laisse où son cercle est tombé.
+enum class HazardKind : std::uint8_t { kQuake, kPuddle, kLavaFlow };
 // Une aire au sol qui blesse le héros : à partir de `armed_step`, jusqu'à
 // `until_step` exclu, au plus une fois toutes les `period_steps` (une seule
 // fois pour une période nulle).

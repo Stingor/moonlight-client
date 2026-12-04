@@ -100,13 +100,37 @@ void Escort(SurvivorsField& field, const BossRule& boss, FieldPoint at) {
   return true;
 }
 
-// LE SÉISME : `count` cercles annoncés, le premier sur le héros, chacun des
-// autres décalé de deux Between dans [−reach, reach] (x puis y) ; chacun
-// blesse une fois le héros qui le chevauche au pas où il frappe. Les tirages
-// ont lieu même au plafond des menaces, qui écarte le cercle et son annonce.
-void Quake(SurvivorsField& field, const SurvivorsFoe& foe, const BossMoveRule& move) {
+// LA COULÉE d'un cercle tombé en `strike_step` : le sol brûle à partir de la
+// période qui suit le coup, jusqu'à `burn_ms` après lui. Rien sans durée, ni
+// au plafond des menaces.
+void LeaveLavaFlow(SurvivorsField& field, const BossMoveRule& move, FieldPoint center,
+                   std::uint32_t strike_step) {
+  if (move.burn_ms == 0 || move.burn_damage <= 0 ||
+      field.hazards.size() >= field.rules->caps.most_hazards) {
+    return;
+  }
+  const std::uint32_t period = std::max<std::uint32_t>(StepsOf(move.burn_period_ms), 1);
+  field.hazards.push_back(SurvivorsHazard{.kind = HazardKind::kLavaFlow,
+                                          .center = center,
+                                          .radius_units = move.radius_units,
+                                          .damage = move.burn_damage,
+                                          .armed_step = Later(strike_step, period),
+                                          .until_step = Later(strike_step, StepsOf(move.burn_ms)),
+                                          .period_steps = period,
+                                          .next_hurt_step = 0});
+}
+
+}  // namespace
+
+// LE SÉISME : `count` cercles annoncés, le premier sur le héros le plus proche
+// de `near`, chacun des autres décalé de deux Between dans [−reach, reach] (x
+// puis y) ; chacun blesse une fois le héros qui le chevauche au pas où il
+// frappe, puis laisse sa coulée. Les tirages ont lieu même au plafond des
+// menaces, qui écarte le cercle et son annonce.
+void StrikeQuake(SurvivorsField& field, FieldPoint near, std::uint32_t source_serial,
+                 const BossMoveRule& move) {
   const std::uint32_t strike_step = Later(field.step, StepsOf(move.telegraph_ms));
-  const FieldPoint hero = NearestStanding(field, foe.position).position;
+  const FieldPoint hero = NearestStanding(field, near).position;
   const std::int32_t reach = std::max(move.reach_units, 0);
   for (std::size_t circle = 0; circle < move.count; ++circle) {
     FieldPoint center = hero;
@@ -127,14 +151,17 @@ void Quake(SurvivorsField& field, const SurvivorsFoe& foe, const BossMoveRule& m
                                             .slow_pct = move.slow_pct,
                                             .slow_ms = move.slow_ms});
     PublishWarning(field.news, SurvivorsWarning{.kind = WarningKind::kQuake,
-                                                .source_serial = foe.serial,
+                                                .source_serial = source_serial,
                                                 .from = center,
                                                 .to = center,
                                                 .radius_units = move.radius_units,
                                                 .strike_step = strike_step,
                                                 .freezes = move.slow_pct > 0});
+    LeaveLavaFlow(field, move, center, strike_step);
   }
 }
+
+namespace {
 
 // LE HURLEMENT : chaque monstre vivant de l'espèce visée marche majoré de
 // `boost_pct` pendant `effect_ms` ; un hurlement plus récent remplace le
@@ -293,7 +320,7 @@ void Hold(SurvivorsField& field, SurvivorsFoe& foe, SurvivorsBossTrack& track, s
     case BossMoveKind::kCharge:
       return StartCharge(field, foe, track, index, move);
     case BossMoveKind::kQuake:
-      Quake(field, foe, move);
+      StrikeQuake(field, foe.position, foe.serial, move);
       return true;
     case BossMoveKind::kHowl:
       Howl(field, move);

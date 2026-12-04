@@ -101,6 +101,22 @@ inline constexpr std::int64_t kMostScaledBonusPct = std::int64_t{1} << 30;
   return at;
 }
 
+// Comme Slide, pour un monstre qui franchit la lave : un axe n'est refusé que
+// sur une case qui n'est pas ouverte (`SurvivorsGround::Open`), un mur.
+[[nodiscard]] inline FieldPoint SlideOpen(const SurvivorsGround& ground, FieldPoint from,
+                                          FieldPoint delta) noexcept {
+  FieldPoint at = from;
+  if (delta.x != 0) {
+    const std::optional<std::int32_t> x = Shifted(at.x, delta.x);
+    if (x && ground.Open(CellOf(*x), CellOf(at.y))) at.x = *x;
+  }
+  if (delta.y != 0) {
+    const std::optional<std::int32_t> y = Shifted(at.y, delta.y);
+    if (y && ground.Open(CellOf(at.x), CellOf(*y))) at.y = *y;
+  }
+  return at;
+}
+
 // Vrai si Slide a refusé un axe que `delta` demandait.
 [[nodiscard]] inline bool SlideBlocked(FieldPoint from, FieldPoint delta, FieldPoint at) noexcept {
   return (delta.x != 0 && at.x == from.x) || (delta.y != 0 && at.y == from.y);
@@ -467,11 +483,13 @@ inline void PublishWarning(SurvivorsNews& news, const SurvivorsWarning& warning)
   }
 }
 
-// Le pas d'un monstre aux traits `traits` : contre les murs, ou au travers
-// s'il les traverse.
+// Le pas d'un monstre aux traits `traits` : contre les murs, au-dessus de la
+// lave s'il la franchit, ou au travers des murs s'il les traverse.
 [[nodiscard]] inline FieldPoint FoeSlide(const SurvivorsGround& ground, std::uint8_t traits,
                                          FieldPoint from, FieldPoint delta) noexcept {
-  return (traits & kFoePassesWalls) != 0 ? Glide(ground, from, delta) : Slide(ground, from, delta);
+  if ((traits & kFoePassesWalls) != 0) return Glide(ground, from, delta);
+  if ((traits & kFoeCrossesLava) != 0) return SlideOpen(ground, from, delta);
+  return Slide(ground, from, delta);
 }
 
 }  // namespace ro::sim::survivors

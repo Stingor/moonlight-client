@@ -40,6 +40,9 @@ struct GroundSources {
   const BiomeLook* look = nullptr;
   // La lumière du RSW de la carte de référence.
   ro::formats::RswLight light;
+  // LA NAPPE DES MARES : celle de la carte de référence, posée sous le sol
+  // (`kGroundLavaLevelUnits`) ; absente d'un terrain sans mare.
+  ro::formats::RswWater lava_water;
   GroundPlanLight plan_light;
   // Les chemins des textures, dans l'ordre de `BiomeLook::textures`, puis les
   // pages de la terre composée ; ceux des modèles, tels que l'installation les
