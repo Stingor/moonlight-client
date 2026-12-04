@@ -28,7 +28,7 @@ const glm::vec3 kEye(0.0F, 100.0F, 100.0F);
 // au-delà, le ciel, à la profondeur la plus lointaine.
 constexpr float kWallZ = -40.0F;
 constexpr float kWallHalfWidth = 30.0F;
-constexpr float kWallHeight = 60.0F;
+constexpr float kWallHeight = 36.0F;
 constexpr float kFloorY = -5.0F;
 const glm::vec3 kWallColor(1.0F, 0.0F, 0.0F);
 const glm::vec3 kFloorColor(0.0F, 0.0F, 1.0F);
@@ -169,6 +169,52 @@ TEST_CASE("Un objet proche de l'œil n'arrête pas le rayon qui passe derrière 
   const glm::vec4 mirrored = WaterReflectionReference(scene, kWaterPoint, 1.0F);
   CHECK(mirrored.a > 0.0F);
   CHECK(glm::vec3(mirrored) == kWallColor);
+}
+
+namespace {
+
+// Le point de la nappe dont le rayon réfléchi franchit, à cette hauteur, le
+// plan face à l'œil qui passe par `plane_z`.
+glm::vec3 WaterPointUnder(float plane_y, float plane_z = kWallZ) {
+  // Le rayon part de (0, 0, z) vers (0, Y, z - D), pour l'œil à (0, Y, D) : il
+  // atteint le plan à la hauteur Y · (z - plan) / (D - z).
+  const float water_z = (plane_y * kEye.z + kEye.y * plane_z) / (kEye.y + plane_y);
+  return {0.0F, 0.0F, water_z};
+}
+
+}  // namespace
+
+TEST_CASE("Le haut d'un mur se reflète jusqu'à son bord", "[water_reflection]") {
+  // Le rayon touche le mur tout près de son faîte : le pas suivant, plus
+  // haut, tombe sur le ciel qui le borde. Le mur se reflète pourtant jusque-là
+  // — c'est le haut d'une tête qui manquait au reflet d'un personnage.
+  const ReflectionScene scene = Scene();
+  for (const float wall_y : {30.0F, 34.0F, 35.0F}) {
+    CAPTURE(wall_y);
+    const glm::vec4 mirrored = WaterReflectionReference(scene, WaterPointUnder(wall_y), 1.0F);
+    CHECK(mirrored.a > 0.0F);
+    CHECK(glm::vec3(mirrored) == kWallColor);
+  }
+}
+
+TEST_CASE("Un rayon passé sous un objet ne reflète pas son bord bas", "[water_reflection]") {
+  // Le rayon franchit le plan de la barre juste sous elle, puis monte derrière
+  // elle et retombe sur son bord bas à moins d'une unité : ce bord se
+  // répétait alors sous chaque point d'eau voisin, en traînée — à côté du
+  // visage reflété d'un personnage, sous ses cheveux plus larges que lui.
+  constexpr Bar kBar{.z = -30.0F, .low_y = 20.0F, .high_y = 30.0F};
+  const std::array bars{kBar};
+  const ReflectionScene scene = Scene(bars);
+  for (const float below : {0.5F, 1.0F, 1.5F}) {
+    CAPTURE(below);
+    const glm::vec4 mirrored =
+        WaterReflectionReference(scene, WaterPointUnder(kBar.low_y - below, kBar.z), 1.0F);
+    CHECK(glm::vec3(mirrored) != kBarColor);
+  }
+  // Juste au-dessus de son bord, le rayon la traverse : elle se reflète.
+  const glm::vec4 mirrored =
+      WaterReflectionReference(scene, WaterPointUnder(kBar.low_y + 1.0F, kBar.z), 1.0F);
+  CHECK(glm::vec3(mirrored) == kBarColor);
 }
 
 TEST_CASE("Le nuanceur reçoit les constantes du témoin", "[water_reflection]") {

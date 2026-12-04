@@ -53,6 +53,8 @@ vec4 WaterReflectionAt(vec3 world) {
     float travelled = 0.0;
     float step = kFirstStepUnits;
     bool was_front = true;
+    vec4 start = u_reflect_view_projection * vec4(world, 1.0);
+    float front_surface = start.w - ReflectionBehind(start, start.xy / start.w * 0.5 + 0.5);
     for (int march = 0; march < kMarchSteps; ++march) {
         travelled += step;
         step *= kStepGrowth;
@@ -65,11 +67,23 @@ vec4 WaterReflectionAt(vec3 world) {
             break;
         }
         float behind = ReflectionBehind(clip, uv);
-        if (behind <= 0.0) {
-            was_front = true;
-        } else if (was_front) {
-            float low = before;
-            float high = travelled;
+        bool crossed = was_front && (behind > 0.0 || clip.w - behind > front_surface);
+        float low = before;
+        float high = travelled;
+        bool bracketed = false;
+        if (crossed) {
+            for (int slice = 1; slice <= kSliceSteps && !bracketed; ++slice) {
+                float at = mix(before, travelled, float(slice) / float(kSliceSteps));
+                vec4 probe = u_reflect_view_projection * vec4(world + ray * at, 1.0);
+                if (ReflectionBehind(probe, probe.xy / probe.w * 0.5 + 0.5) > 0.0) {
+                    high = at;
+                    bracketed = true;
+                } else {
+                    low = at;
+                }
+            }
+        }
+        if (bracketed) {
             for (int refine = 0; refine < kRefineSteps; ++refine) {
                 float middle = 0.5 * (low + high);
                 vec4 probe = u_reflect_view_projection * vec4(world + ray * middle, 1.0);
@@ -82,13 +96,21 @@ vec4 WaterReflectionAt(vec3 world) {
             }
             vec4 hit = u_reflect_view_projection * vec4(world + ray * high, 1.0);
             vec2 hit_uv = hit.xy / hit.w * 0.5 + 0.5;
-            if (ReflectionBehind(hit, hit_uv) <= high - low + kHitToleranceUnits) {
+            float hit_behind = ReflectionBehind(hit, hit_uv);
+            vec4 front = u_reflect_view_projection * vec4(world + ray * low, 1.0);
+            float front_seen =
+                front.w - ReflectionBehind(front, front.xy / front.w * 0.5 + 0.5);
+            float reach = high - low + kHitToleranceUnits;
+            if (hit_behind <= reach && front_seen - (hit.w - hit_behind) <= reach) {
                 float fade =
                     ReflectionEdgeFade(hit_uv) * (1.0 - clamp(high / kFarthestUnits, 0.0, 1.0));
                 return vec4(texelFetch(u_scene_color, ReflectionTexel(hit_uv), 0).rgb,
                             u_reflection * kReflectionShare * fade);
             }
-            was_front = false;
+        }
+        was_front = behind <= 0.0;
+        if (was_front) {
+            front_surface = clip.w - behind;
         }
         before = travelled;
     }
@@ -133,6 +155,7 @@ std::string WaterReflectionGlsl() {
   text += std::format("const int kMarchSteps = {};\n", kMarchSteps);
   text += std::format("const float kFirstStepUnits = {};\n", Glsl(kFirstStepUnits));
   text += std::format("const float kStepGrowth = {};\n", Glsl(kStepGrowth));
+  text += std::format("const int kSliceSteps = {};\n", kSliceSteps);
   text += std::format("const int kRefineSteps = {};\n", kRefineSteps);
   text += std::format("const float kHitToleranceUnits = {};\n", Glsl(kHitToleranceUnits));
   text += std::format("const float kFarthestUnits = {};\n", Glsl(kFarthestUnits));
@@ -153,6 +176,8 @@ glm::vec4 WaterReflectionReference(const ReflectionScene& scene, const glm::vec3
   float travelled = 0.0F;
   float step = kFirstStepUnits;
   bool was_front = true;
+  const glm::vec4 start = scene.view_projection * glm::vec4(world, 1.0F);
+  float front_surface = start.w - Behind(scene, start, UvOf(start));
   for (int march = 0; march < kMarchSteps; ++march) {
     travelled += step;
     step *= kStepGrowth;
@@ -165,11 +190,24 @@ glm::vec4 WaterReflectionReference(const ReflectionScene& scene, const glm::vec3
       break;
     }
     const float behind = Behind(scene, clip, uv);
-    if (behind <= 0.0F) {
-      was_front = true;
-    } else if (was_front) {
-      float low = before;
-      float high = travelled;
+    const bool crossed = was_front && (behind > 0.0F || clip.w - behind > front_surface);
+    float low = before;
+    float high = travelled;
+    bool bracketed = false;
+    if (crossed) {
+      for (int slice = 1; slice <= kSliceSteps && !bracketed; ++slice) {
+        const float at = glm::mix(before, travelled,
+                                  static_cast<float>(slice) / static_cast<float>(kSliceSteps));
+        const glm::vec4 probe = scene.view_projection * glm::vec4(world + ray * at, 1.0F);
+        if (Behind(scene, probe, UvOf(probe)) > 0.0F) {
+          high = at;
+          bracketed = true;
+        } else {
+          low = at;
+        }
+      }
+    }
+    if (bracketed) {
       for (int refine = 0; refine < kRefineSteps; ++refine) {
         const float middle = 0.5F * (low + high);
         const glm::vec4 probe = scene.view_projection * glm::vec4(world + ray * middle, 1.0F);
@@ -181,12 +219,19 @@ glm::vec4 WaterReflectionReference(const ReflectionScene& scene, const glm::vec3
       }
       const glm::vec4 hit = scene.view_projection * glm::vec4(world + ray * high, 1.0F);
       const glm::vec2 hit_uv = UvOf(hit);
-      if (Behind(scene, hit, hit_uv) <= high - low + kHitToleranceUnits) {
+      const float hit_behind = Behind(scene, hit, hit_uv);
+      const glm::vec4 front = scene.view_projection * glm::vec4(world + ray * low, 1.0F);
+      const float front_seen = front.w - Behind(scene, front, UvOf(front));
+      const float reach = high - low + kHitToleranceUnits;
+      if (hit_behind <= reach && front_seen - (hit.w - hit_behind) <= reach) {
         const float fade =
             EdgeFade(hit_uv) * (1.0F - std::clamp(high / kFarthestUnits, 0.0F, 1.0F));
         return glm::vec4(scene.color[TexelRank(scene, hit_uv)], strength * kReflectionShare * fade);
       }
-      was_front = false;
+    }
+    was_front = behind <= 0.0F;
+    if (was_front) {
+      front_surface = clip.w - behind;
     }
     before = travelled;
   }

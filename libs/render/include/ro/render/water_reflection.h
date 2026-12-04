@@ -15,13 +15,22 @@ namespace ro::render {
 // rayon de l'œil se réfléchit sur l'eau, plane et horizontale, puis avance à
 // pas croissants ; chaque pas se projette à l'écran et se compare à la
 // profondeur de la scène. Un pas qui passe DERRIÈRE une surface, alors que le
-// précédent était devant, borne un impact : quatre bissections affinent le
-// point. 🔴 L'IMPACT N'EST RETENU QUE SI LE RAYON TRAVERSE LA SURFACE : au point
-// affiné, il doit la toucher, à la largeur de la bissection près. Un rayon qui
-// passe DERRIÈRE un objet — un cordage, une herbe, un corps — ne le touche pas :
-// il poursuit sa marche, et l'objet ne se reflète ni plusieurs fois, ni à la
-// place de ce qu'il cache. Un rayon qui sort de l'image, ou qui ne touche rien,
-// ne reflète rien : l'eau garde sa couleur.
+// précédent était devant, borne peut-être un impact. 🔴 TOUT COMME UN PAS QUI
+// TOMBE SUR UNE SURFACE PLUS LOINTAINE que celle que voyait le précédent, le
+// ciel par exemple : entre les deux, le rayon a pu franchir le bord d'une
+// silhouette — le haut d'une tête — que le pas, trop long, a enjambé. Le pas
+// se découpe alors en tranches, dont la première qui passe derrière la scène
+// borne l'impact, et quatre bissections affinent le point.
+//
+// 🔴 L'IMPACT N'EST RETENU QUE SI LE RAYON TRAVERSE LA SURFACE : au point
+// affiné, il doit la toucher, à la largeur de la bissection près, ET le
+// dernier point devant elle doit voir la même surface, pas une plus lointaine.
+// Un rayon qui passe DERRIÈRE un objet — un cordage, une herbe, un corps — ne
+// le touche pas, et un rayon passé sous un objet qui remonte derrière lui
+// jusqu'à son bord bas ne l'a pas traversé : il poursuit sa marche, et l'objet
+// ne se reflète ni plusieurs fois, ni en traînée, ni à la place de ce qu'il
+// cache. Un rayon qui sort de l'image, ou qui ne touche rien, ne reflète rien :
+// l'eau garde sa couleur.
 //
 // Le reflet s'efface vers les bords de l'image et avec la distance parcourue,
 // pour qu'un reflet qui s'interrompt ne coupe pas net.
@@ -35,6 +44,9 @@ namespace water_reflection {
 inline constexpr int kMarchSteps = 32;
 inline constexpr float kFirstStepUnits = 2.0F;
 inline constexpr float kStepGrowth = 1.1F;
+// Les tranches d'un pas qui a franchi une surface, puis les bissections de la
+// tranche qui la borne.
+inline constexpr int kSliceSteps = 8;
 inline constexpr int kRefineSteps = 4;
 
 // Ce qu'un impact peut manquer la surface, en unités de distance à l'œil, en
