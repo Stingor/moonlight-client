@@ -19,6 +19,13 @@ bool SunShadowsApply(const GraphicsOptions& graphics, const ro::render::TerrainS
   return graphics.sun_shadows() && stages.shadowmap && !stages.flat_color.has_value() && !indoor;
 }
 
+void SetWaterLook(const GraphicsOptions& graphics, ro::render::WaterRenderer& water) {
+  water.set_shore_foam_shown(graphics.shore_foam());
+  water.set_depth_tint_shown(graphics.water_depth());
+  water.set_reflection(graphics.water_reflection());
+  water.set_lava_glow_shown(graphics.lava_glow());
+}
+
 float MapEffectReachOf(const GraphicsOptions& graphics) {
   return graphics.map_effects_unbounded() ? ro::render::kUnboundedMapEffectReach
                                           : ro::render::kMapEffectReachUnits;

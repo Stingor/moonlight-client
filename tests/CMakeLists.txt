@@ -417,6 +417,7 @@ add_executable(ro_tests
     render/tilt_shift_test.cpp
     render/foliage_wind_test.cpp
     render/water_reflection_test.cpp
+    render/lava_glow_test.cpp
     render/actor_model_test.cpp
     render/model_vignette_test.cpp
     render/tick_blend_test.cpp

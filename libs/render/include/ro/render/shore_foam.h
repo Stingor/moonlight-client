@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "ro/formats/gnd.h"
+#include "ro/render/lava_glow.h"
 #include "ro/render/water_depth_map.h"
 #include "ro/render/water_plane.h"
 
@@ -86,6 +87,10 @@ struct ShoreFoam {
   // LA GRILLE DES PROFONDEURS sur laquelle la rive s'est mesurée. La nappe y
   // prend sa teinte : elle se rebâtit avec le sol, comme l'écume.
   WaterDepthMap depth_map;
+  // LA GRILLE DE LA LUEUR DE LA LAVE, vide sur une carte qui n'en a pas : elle
+  // suit le sol elle aussi, et voyage donc avec l'écume. `BuildShoreFoam` ne
+  // la bâtit pas, il lui manque les images de l'eau : voir `BuildLavaGlowMap`.
+  LavaGlowMap lava_glow;
 
   [[nodiscard]] bool empty() const noexcept { return vertices.empty(); }
 };

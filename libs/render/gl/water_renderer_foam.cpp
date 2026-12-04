@@ -159,6 +159,18 @@ core::Result<void> WaterRenderer::UploadShoreFoam(const ShoreFoam& shore_foam) {
     depth_tint_.size = {static_cast<float>(map.columns), static_cast<float>(map.rows)};
     depth_tint_.row_zero_z = map.row_zero_z;
   }
+  // La lueur de la lave de même : vide, elle éteint celle de la carte d'avant.
+  lava_tint_ = LavaTint{};
+  if (const LavaGlowMap& map = shore_foam.lava_glow; !map.empty()) {
+    auto texture = GlTexture::Upload(LavaGlowImage(map), GlTexture::Filtering::kAtlas);
+    if (!texture) {
+      return std::unexpected(texture.error());
+    }
+    lava_tint_.texture = std::move(*texture);
+    lava_tint_.box = LavaGlowBoxOf(map);
+    lava_tint_.levels = {map.level_low_world, map.level_span_world};
+    lava_tint_.color = map.color;
+  }
   if (shore_foam.vertices.empty()) {
     return {};
   }
@@ -204,6 +216,10 @@ void WaterRenderer::DrawShoreFoam(const glm::mat4& view_projection, std::uint32_
 
   glBindVertexArray(foam_vertex_array_);
   for (const ShoreFoamZone& zone : foam_zones_) {
+    // La lave n'écume pas.
+    if (GlowOf(zone.settings.type).lava()) {
+      continue;
+    }
     // L'image de la nappe à cet instant : l'écume se déchire sur l'eau même
     // qu'elle recouvre. Sans elle, la nappe ne s'est pas dessinée non plus.
     const GlTexture* frame = FrameOf(zone.settings.type, WaterFrameAt(zone.settings, elapsed_ms));

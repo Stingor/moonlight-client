@@ -38,6 +38,7 @@ constexpr const char* kShoreFoamKey = "water_shore_foam";
 constexpr const char* kWaterDepthKey = "water_depth_tint";
 constexpr const char* kWaterRipplesKey = "water_ripples";
 constexpr const char* kWaterReflectionKey = "render_water_reflection";
+constexpr const char* kLavaGlowKey = "water_lava_glow";
 constexpr const char* kDayNightCycleKey = "cycle_day_night";
 constexpr const char* kFixedSkyKey = "cycle_day_night_fixed";
 constexpr const char* kFixedSkyHourKey = "cycle_day_night_hour";
@@ -194,6 +195,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kShoreFoamKey, &shore_foam_);
   into.Declare(kWaterDepthKey, &water_depth_);
   into.Declare(kWaterRipplesKey, &water_ripples_);
+  into.Declare(kLavaGlowKey, &lava_glow_);
   into.Declare(kDayNightCycleKey, &day_night_cycle_);
   into.Declare(kFixedSkyKey, &fixed_sky_);
   into.Declare(kFixedSkyHourKey, &fixed_sky_hour_);
@@ -340,6 +342,12 @@ void GraphicsOptions::Compose() {
          "Le reflet se cherche dans l'image déjà peinte : ce qui sort de l'écran ne "
          "s'y reflète pas, et le reflet s'efface vers les bords.\n\nLe client "
          "d'origine n'en a pas, et la carte graphique travaille davantage.");
+  rows_.push_back(Toggle(GraphicsRow::kLavaGlow, Tr("La lave éclaire"),
+                         Tr("La lave rougit le sol, le décor et les personnages qui "
+                            "l'entourent, d'autant plus qu'elle est vaste et proche. Elle garde "
+                            "son éclat la nuit et, quand le halo des effets est allumé, elle "
+                            "rayonne.\n\nLe client d'origine la peint comme une eau rouge."),
+                         nullptr, lava_glow_));
   rows_.push_back(Toggle(GraphicsRow::kDayNightCycle, Tr("Cycle jour/nuit"),
                          Tr("Le soleil, puis la lune, suivent l'heure qu'il fait sur le serveur : "
                             "lumière du matin, du midi et du soir, puis une nuit plus sombre et "
@@ -567,6 +575,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kWaterRipples:
       water_ripples_ = asked.on;
+      break;
+    case GraphicsRow::kLavaGlow:
+      lava_glow_ = asked.on;
       break;
     case GraphicsRow::kDayNightCycle:
       day_night_cycle_ = asked.on;

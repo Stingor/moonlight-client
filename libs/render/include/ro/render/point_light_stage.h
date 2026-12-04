@@ -16,11 +16,13 @@
 namespace ro::render {
 
 // Les unités de texture des lumières ponctuelles : le tableau de cubes de
-// chaque palier à partir de la première, puis la texture-tampon des lumières.
-// 0 porte la texture, 1 la lightmap, 2 et 3 l'ombre du soleil.
+// chaque palier à partir de la première, puis la texture-tampon des lumières,
+// puis la grille de la lueur de la lave. 0 porte la texture, 1 la lightmap, 2
+// et 3 l'ombre du soleil.
 inline constexpr int kPointShadowFirstTextureUnit = 4;
 inline constexpr int kPointLightBufferTextureUnit =
     kPointShadowFirstTextureUnit + static_cast<int>(kPointShadowTierCount);
+inline constexpr int kLavaGlowTextureUnit = kPointLightBufferTextureUnit + 1;
 
 // CE QU'UN ACTEUR DONNE À VOIR À UNE FACE : s'il change, la face se repeint.
 // La composition est désignée par son adresse, qu'on ne relit pas.

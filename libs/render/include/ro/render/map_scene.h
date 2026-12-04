@@ -271,6 +271,8 @@ void RebuildSceneTerrain(MapScene& scene);
 
 // REBÂTIT L'ÉCUME DU RIVAGE sur le sol du moment : ses hauteurs et son
 // découpage. Ce que font aussi `RebuildSceneGround` et `RebuildSceneTerrain`.
+// La lueur de la lave se rebâtit avec elle, sur les images de
+// `water_animations`.
 void RebuildSceneShoreFoam(MapScene& scene);
 
 // L'ÉDITION DE `map_name` dans l'installation : voir docs/adr/0118. Une carte

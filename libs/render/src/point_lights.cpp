@@ -37,6 +37,7 @@ PointLightSet VisiblePointLights(const PointLightSet& set, const glm::mat4& view
   const WorldFrustum frustum = WorldFrustum::Of(view_projection);
   PointLightSet visible;
   visible.stage = set.stage;
+  visible.lava = set.lava;
   visible.lights.reserve(set.lights.size());
   for (std::size_t rank = 0; rank < set.lights.size(); ++rank) {
     const PointLight& light = set.lights[rank];

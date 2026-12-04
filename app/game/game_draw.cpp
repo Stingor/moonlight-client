@@ -165,9 +165,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   model_clock_.Advance(stage_->scene.models, now_ms, ModelClockBlendOf(graphics));
   const bool models_shown = !ro::render::GreyWorldHidesModels(grey_world);
   const bool water_shown = !ro::render::GreyWorldHidesWater(grey_world);
-  water_.set_shore_foam_shown(graphics.shore_foam());
-  water_.set_depth_tint_shown(graphics.water_depth());
-  water_.set_reflection(graphics.water_reflection());
+  SetWaterLook(graphics, water_);
   // Les unités posées au sol : ce sont des modèles, et elles ne se téléversent
   // que lorsque l'ensemble posé a bougé. Leur horloge à elles les tient figées
   // jusqu'à ce qu'elles se déclenchent. Elles se PEIGNENT plus bas, sur le
@@ -235,7 +233,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
       scene_actors_.light_bearers,
       pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().tables : nullptr,
       graphics.effect_lights(), static_cast<double>(now_ms));
-  const ro::render::PointLightSet points = DrawPointShadowsIfAsked(
+  ro::render::PointLightSet points = DrawPointShadowsIfAsked(
       ro::render::WithActorLights(
           ro::render::WithEffectLights(
               ro::render::MapPointLights(
@@ -248,6 +246,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
               effect_lights_, camera_.look_at),
           carried, camera_.look_at),
       models_shown, companions);
+  // LA LAVE N'ÉCLAIRE QUE PEINTE : une nappe cachée ne rougit rien.
+  points.lava = water_shown ? water_.LavaLightAt(now_ms) : ro::render::LavaLight();
   terrain_.Draw(camera_, sky.light, aspect_ratio_, ClearColorOf(*stage_, background_, fog_shown),
                 stages, fog, sun, points);
   models_.SetTextureFilter(graphics.decor_filter());

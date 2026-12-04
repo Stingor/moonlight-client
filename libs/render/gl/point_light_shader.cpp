@@ -7,9 +7,13 @@
 #include <string>
 #include <string_view>
 
+#include <glad/glad.h>
+
 #include <glm/glm.hpp>
 
 #include "ro/render/fog_shader.h"
+#include "ro/render/gl_texture.h"
+#include "ro/render/lava_glow.h"
 #include "ro/render/point_light_stage.h"
 #include "ro/render/point_shadow.h"
 
@@ -104,6 +108,20 @@ void SetPointLightUniforms(const GlProgram& program, const PointLightSet& set) {
   program.SetFloat("u_point_shadow_clearance", kPointShadowClearanceWorld);
   if (lit) {
     set.stage->Bind();
+  }
+  // LA LUEUR DE LA LAVE. Son lecteur prend son unité même sans elle, et une
+  // hauteur nulle dit au nuanceur de ne rien lire.
+  const LavaLight& lava = set.lava;
+  const bool glows = lava.map != nullptr && lava.map->valid();
+  program.SetInt("u_lava_map", kLavaGlowTextureUnit);
+  program.SetFloat("u_lava_rise", glows ? lava_glow::kRiseWorld : 0.0F);
+  if (glows) {
+    program.SetFloat("u_lava_sink", lava_glow::kSinkWorld);
+    program.SetVector4("u_lava_box", lava.box);
+    program.SetVector2("u_lava_levels", lava.levels);
+    program.SetVector3("u_lava_light", lava.color);
+    lava.map->Bind(kLavaGlowTextureUnit);
+    glActiveTexture(GL_TEXTURE0);
   }
 }
 

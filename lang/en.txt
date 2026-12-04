@@ -26329,3 +26329,9 @@ tr: Reflections in the water
 
 fr: La berge, les arbres, les maisons et les personnages se mirent dans l'eau. Le reflet se cherche dans l'image déjà peinte : ce qui sort de l'écran ne s'y reflète pas, et le reflet s'efface vers les bords.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
 tr: The shore, trees, houses and characters are mirrored in the water. The reflection is sought in the image already painted: what lies off screen is not reflected, and the reflection fades towards the edges.\n\nThe original client has none, and the graphics card works harder.
+
+fr: La lave éclaire
+tr: Lava gives light
+
+fr: La lave rougit le sol, le décor et les personnages qui l'entourent, d'autant plus qu'elle est vaste et proche. Elle garde son éclat la nuit et, quand le halo des effets est allumé, elle rayonne.\n\nLe client d'origine la peint comme une eau rouge.
+tr: Lava reddens the ground, the scenery and the characters around it, all the more as it is wide and close. It keeps its glow at night and, when the effect glow is on, it radiates.\n\nThe original client paints it as red water.

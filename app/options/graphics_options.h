@@ -43,6 +43,7 @@ enum class GraphicsRow : int {
   kWaterDepth,
   kWaterRipples,
   kWaterReflection,
+  kLavaGlow,
   kDayNightCycle,
   kFixedSky,
   kFixedSkyHour,
@@ -159,6 +160,11 @@ class GraphicsOptions {
   [[nodiscard]] bool water_ripples() const noexcept { return water_ripples_; }
   // LES REFLETS DANS L'EAU, BORNÉS : voir `ro/render/water_reflection.h`.
   [[nodiscard]] float water_reflection() const noexcept;
+  // LA LAVE ÉCLAIRE : elle rougit le sol, le décor et les corps qui
+  // l'entourent, garde son éclat la nuit et entre dans le halo des effets.
+  // Allumée par défaut ; le client d'origine n'en fait rien. Voir
+  // `ro/render/lava_glow.h`.
+  [[nodiscard]] bool lava_glow() const noexcept { return lava_glow_; }
   // LE CYCLE JOUR ET NUIT : le soleil, puis la lune, suivent l'heure qu'il fait
   // sur le serveur, en plein air. Éteint par défaut : le client d'origine garde
   // la lumière de la carte à toute heure.
@@ -256,6 +262,7 @@ class GraphicsOptions {
   bool shore_foam_ = true;
   bool water_depth_ = true;
   bool water_ripples_ = true;
+  bool lava_glow_ = true;
   bool day_night_cycle_ = false;
   bool fixed_sky_ = false;
   float fixed_sky_hour_ = kNoonSkyHour;

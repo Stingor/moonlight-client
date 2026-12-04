@@ -572,9 +572,10 @@ void RebuildSceneTerrain(MapScene& scene) {
 }
 
 void RebuildSceneShoreFoam(MapScene& scene) {
+  const WaterCover cover = WaterCoverOf(scene.gnd, scene.rsw, scene.invisible_tiles);
   scene.shore_foam =
-      BuildShoreFoam(scene.gnd, WaterCoverOf(scene.gnd, scene.rsw, scene.invisible_tiles),
-                     scene.invisible_tiles, scene.ground_subdivisions);
+      BuildShoreFoam(scene.gnd, cover, scene.invisible_tiles, scene.ground_subdivisions);
+  scene.shore_foam.lava_glow = BuildLavaGlowMap(scene.gnd, cover, scene.water_animations);
 }
 
 core::Result<MapScene> LoadMapScene(vfs::Vfs& vfs, std::string_view map_name,
@@ -676,8 +677,9 @@ MapScene AssembleMapScene(vfs::Vfs& vfs, std::string_view map_name, formats::Gnd
   // carte trouée se couvre d'une nappe par-dessus le vide.
   core::BeginLoadStep(progress, core::LoadStep::kWater);
   scene.water = BuildWaterPlane(scene.gnd, scene.rsw, scene.invisible_tiles);
-  RebuildSceneShoreFoam(scene);
+  // Les images AVANT l'écume : la lueur de la lave, bâtie avec elle, s'y lit.
   scene.water_animations = LoadWaterAnimations(vfs, scene.water, scene.missing_water_textures);
+  RebuildSceneShoreFoam(scene);
   core::EndLoadStep(progress);
   // Le décor est chargé APRÈS le terrain : s'il échoue, la carte reste
   // affichable, ce qui vaut mieux qu'un écran noir.

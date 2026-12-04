@@ -50,7 +50,22 @@ struct PointShadowSlot {
   std::uint32_t layer = 0;
 };
 
+class GlTexture;
 class PointLightStage;
+
+// LA LUEUR DE LA LAVE DE LA CARTE, telle que les nuanceurs l'ajoutent aux
+// lumières : voir `ro/render/lava_glow.h`. Sans grille, aucune.
+struct LavaLight {
+  // Sa grille sur la carte graphique : `LavaGlowImage`. Elle appartient au
+  // peintre de l'eau, et vaut pour l'image en cours.
+  const GlTexture* map = nullptr;
+  // Où la grille tombe dans le monde : `LavaGlowBoxOf`.
+  glm::vec4 box{0.0F};
+  // L'altitude la plus basse que la grille porte, puis leur étendue.
+  glm::vec2 levels{0.0F};
+  // La lumière au cœur d'une coulée, à l'instant : `LavaLightColorAt`.
+  glm::vec3 color{0.0F};
+};
 
 // LES LUMIÈRES D'UN DESSIN, sans borne de nombre. Un pixel ne paie que celles
 // dont la portée l'atteint.
@@ -62,6 +77,11 @@ struct PointLightSet {
   // CE QUE LES NUANCEURS LISENT : les lumières téléversées et leurs cartes.
   // Sans lui, un dessin ne reçoit aucune lumière ponctuelle.
   const PointLightStage* stage = nullptr;
+  // LA LUEUR DE LA LAVE, qui éclaire même sans aucune lumière ponctuelle.
+  // ⚠ ELLE SE JOINT AU DERNIER ENSEMBLE COMPOSÉ, celui que les renderers
+  // reçoivent : une image sans lumière repart d'un ensemble vide, qui ne la
+  // porterait plus.
+  LavaLight lava;
 };
 
 // Les lumières de `lights` rangées de la plus proche de `eye` à la plus

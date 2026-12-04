@@ -93,6 +93,7 @@ add_library(ro_render STATIC
     src/tilt_shift.cpp
     src/foliage_wind.cpp
     src/water_reflection.cpp
+    src/lava_glow.cpp
     src/boss_badge.cpp
     src/battle_score_hud.cpp
     src/battlefield_art.cpp

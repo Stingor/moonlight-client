@@ -11,6 +11,7 @@
 #include "ro/render/camera.h"
 #include "ro/render/gl_program.h"
 #include "ro/render/gl_texture.h"
+#include "ro/render/point_lights.h"
 #include "ro/render/scene_fog.h"
 #include "ro/render/shore_foam.h"
 #include "ro/render/water_plane.h"
@@ -69,6 +70,15 @@ class WaterRenderer {
   // `ro/render/water_reflection.h`. Se pose comme l'écume. Ils ne se peignent
   // que dans la cible de la scène, la seule dont la profondeur se copie.
   void set_reflection(float strength) noexcept { reflection_ = strength; }
+  // LA LAVE ÉCLAIRE-T-ELLE ? Oui par défaut : elle garde son éclat la nuit et
+  // entre dans le halo des effets, et `LavaLightAt` rend sa lueur. Sinon elle
+  // se peint comme le client la peint. Se pose comme l'écume. Voir
+  // `ro/render/lava_glow.h`.
+  void set_lava_glow_shown(bool shown) noexcept { lava_glow_shown_ = shown; }
+  // LA LUEUR DE LA LAVE à l'âge `elapsed_ms` de la scène, à joindre aux
+  // lumières de l'image : `PointLightSet::lava`. Vide sans lave, ou quand elle
+  // n'éclaire pas.
+  [[nodiscard]] LavaLight LavaLightAt(std::uint32_t elapsed_ms) const;
 
   // `elapsed_ms` est l'âge de la scène : il décide de l'image montrée et de la
   // phase de la houle. `sky_light` : ce que l'heure et la nuit de la carte
@@ -88,9 +98,13 @@ class WaterRenderer {
   struct UploadedAnimation {
     std::int32_t type = 0;
     std::vector<GlTexture> frames;
+    // Leur lueur, nulle pour une eau : voir `LavaGlowOf`.
+    LavaGlow glow;
   };
 
   [[nodiscard]] const GlTexture* FrameOf(std::int32_t type, int frame) const;
+  // La lueur des images du type `type` : une lave quand elle n'est pas nulle.
+  [[nodiscard]] LavaGlow GlowOf(std::int32_t type) const;
 
   [[nodiscard]] static core::Result<GlProgram> LinkShoreFoamProgram();
 
@@ -121,6 +135,17 @@ class WaterRenderer {
   };
   DepthTint depth_tint_;
   bool depth_tint_shown_ = true;
+
+  // LA GRILLE DE LA LUEUR DE LA LAVE sur la carte graphique, et ce que les
+  // nuanceurs en lisent. Elle vient avec l'écume : voir `ShoreFoam::lava_glow`.
+  struct LavaTint {
+    GlTexture texture;
+    glm::vec4 box{0.0F};
+    glm::vec2 levels{0.0F};
+    glm::vec3 color{0.0F};
+  };
+  LavaTint lava_tint_;
+  bool lava_glow_shown_ = true;
 
   // Les reflets relisent la scène copiée juste avant la nappe ; la copie se
   // refait à chaque `Draw`, d'où `mutable`.

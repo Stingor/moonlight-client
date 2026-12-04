@@ -174,9 +174,7 @@ LitFrame LitStage::Begin(const GraphicsOptions& graphics, bool fog_shown,
     ro::core::LogWarning("scène éclairée : sol non rebâti — {}",
                          ro::core::Describe(rounded.error()));
   }
-  water_.set_shore_foam_shown(graphics.shore_foam());
-  water_.set_depth_tint_shown(graphics.water_depth());
-  water_.set_reflection(graphics.water_reflection());
+  SetWaterLook(graphics, water_);
   LitFrame frame;
   frame.fog_shown = fog_shown;
   frame.fog = FogOf(*stage_, fog_shown);
@@ -204,6 +202,7 @@ void LitStage::Paint(LitFrame& frame, const ro::render::Camera& camera, float as
     frame.stages.shadowmap = false;
   }
   frame.points = DrawPointLights(graphics, camera, aspect_ratio, frame.sky, now_ms, actors);
+  frame.points.lava = water_.LavaLightAt(elapsed_ms);
   // ⚠ L'HEURE N'ASSOMBRIT LES CORPS QUE SOUS UN ASTRE, comme en partie.
   frame.body_daylight = frame.sky.body_shown ? frame.sky.light.daylight : glm::vec3(1.0F);
 

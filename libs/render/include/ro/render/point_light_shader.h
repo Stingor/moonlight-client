@@ -29,6 +29,8 @@ namespace ro::render {
 //
 // Cette lumière S'AJOUTE à celle de la carte et multiplie la texture comme
 // elle. ⚠ ELLE N'EST PAS ASSOMBRIE PAR LA NUIT : une torche éclaire la nuit.
+//
+// LA LUEUR DE LA LAVE s'y joint, lue dans sa grille : `LavaLightingAt`.
 inline constexpr std::string_view kPointLightVertexGlsl = R"GLSL(
 out vec3 v_world_position;
 )GLSL";
@@ -207,9 +209,38 @@ float PointVisibility(int first, vec3 light_position, float shadow_depth, vec3 w
     return mix(1.0, lit, shadow_depth);
 }
 
+// LA LUEUR DE LA LAVE, qui s'ajoute aux lumières : voir `ro/render/lava_glow.h`.
+// Sa grille porte, en chaque point de la carte, la part de lave qui l'entoure
+// (rouge), l'altitude de cette lave (vert), de `u_lava_levels.x` à
+// `u_lava_levels.x + u_lava_levels.y`, et si une lave le recouvre (bleu).
+uniform sampler2D u_lava_map;
+// Où la grille tombe dans le monde : `(xz − u_lava_box.xy) × u_lava_box.zw`.
+uniform vec4 u_lava_box;
+uniform vec2 u_lava_levels;
+// La lumière au cœur d'une coulée à l'instant, et la hauteur au-dessus de la
+// lave où elle s'éteint. Zéro : la carte n'a pas de lave qui éclaire.
+uniform vec3 u_lava_light;
+uniform float u_lava_rise;
+// La profondeur sous sa nappe où la lumière de la lave s'est perdue.
+uniform float u_lava_sink;
+
+// LA LAVE EST OPAQUE À SA PROPRE LUMIÈRE : sous sa nappe, son lit ne la reçoit
+// pas. Un creux à sec plus bas qu'elle la reçoit entière.
+vec3 LavaLightingAt(vec3 world_position) {
+    if (u_lava_rise <= 0.0) {
+        return vec3(0.0);
+    }
+    vec3 lava =
+        textureLod(u_lava_map, (world_position.xz - u_lava_box.xy) * u_lava_box.zw, 0.0).rgb;
+    float above = world_position.y - (u_lava_levels.x + u_lava_levels.y * lava.g);
+    float kept = clamp(1.0 - above / u_lava_rise, 0.0, 1.0);
+    float drowned = lava.b * clamp(-above / u_lava_sink, 0.0, 1.0);
+    return u_lava_light * (lava.r * kept * kept * (1.0 - drowned));
+}
+
 // `spin` : voir `PointShadowTaps`.
 vec3 PointLightingOf(vec3 world_position, vec3 surface_normal, float pull, float spin) {
-    vec3 sum = vec3(0.0);
+    vec3 sum = LavaLightingAt(world_position);
     for (int index = 0; index < u_point_count; ++index) {
         int first = index * kPointLightTexels;
         vec4 place = texelFetch(u_point_lights, first);
@@ -252,7 +283,8 @@ inline constexpr std::size_t kPointLightTexels = 3;
 
 // Pose les uniformes des lumières ponctuelles sur le programme EN SERVICE, et
 // lie leurs lumières et leurs cartes d'ombre. Un ensemble vide, ou que son
-// `stage` n'a pas téléversé, n'ajoute aucune lumière.
+// `stage` n'a pas téléversé, n'ajoute aucune lumière. La lueur de la lave de
+// `set` se pose avec elles, qu'il porte des lumières ou non.
 //
 // ⚠ À APPELER POUR TOUT PROGRAMME QUI PORTE `kPointLightGlsl`, même sans
 // lumière : ses lecteurs prennent alors leurs propres unités, et non l'unité

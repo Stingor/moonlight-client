@@ -6,6 +6,7 @@
 #include "ro/render/model_clock.h"
 #include "ro/render/spin_blur.h"
 #include "ro/render/terrain_renderer.h"
+#include "ro/render/water_renderer.h"
 
 #include "options/graphics_options.h"
 #include "world/actor_view.h"
@@ -37,6 +38,10 @@ namespace moonclient {
 // lumière.
 [[nodiscard]] bool SunShadowsApply(const GraphicsOptions& graphics,
                                    const ro::render::TerrainStages& stages, bool indoor);
+
+// LA NAPPE D'EAU que la page demande : l'écume du rivage, la teinte de la
+// profondeur, les reflets, et la lave qui éclaire.
+void SetWaterLook(const GraphicsOptions& graphics, ro::render::WaterRenderer& water);
 
 // LA PORTÉE DES EFFETS DE CARTE : celle du client, ou aucune sous « Effets de
 // carte à toute distance ».

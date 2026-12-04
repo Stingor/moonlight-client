@@ -7,9 +7,11 @@
 #include <glad/glad.h>
 
 #include "ro/render/fog_shader.h"
+#include "ro/render/lava_glow.h"
 #include "ro/render/water_reflection.h"
 #include "ro/render/water_ripples.h"
 
+#include "scene_glow.h"
 #include "water_scene_copy.h"
 
 namespace ro::render {
@@ -67,6 +69,12 @@ void main() {
 // e^(−d / kDepthFalloff)`. La profondeur se lit dans la grille de
 // `WaterDepthMap`, moins la vague de l'instant. Là où la grille ne mesure rien
 // — un trou, ou hors de son emprise —, l'eau garde l'opacité du client.
+//
+// LA LAVE N'EST PAS UNE EAU : ni la profondeur, ni les rides, ni les reflets ne
+// la touchent — voir `WaterRenderer::Draw`. Quand elle éclaire, ses texels
+// chauds luisent d'eux-mêmes, la nuit comprise : ils s'ajoutent à l'image et
+// entrent dans la lueur de la scène. Ses texels froids prennent sa propre
+// lumière. Voir `ro/render/lava_glow.h`.
 constexpr std::string_view kFragmentShader = R"GLSL(
 #version 330 core
 in vec2 v_texture_uv;
@@ -95,7 +103,15 @@ uniform int u_ripple_count;
 uniform vec3 u_ripples[48];
 uniform float u_ripple_max_radius;
 
-out vec4 frag_color;
+// Un quand la nappe est une lave qui éclaire, zéro sinon.
+uniform float u_lava_glow;
+// La lumière que cette lave jette sur ses propres texels froids.
+uniform vec3 u_lava_ember;
+
+layout(location = 0) out vec4 frag_color;
+// LA LUEUR, que le halo des effets relit : voir `BloomPass`. Seule une lave
+// qui éclaire l'a en écriture.
+layout(location = 1) out vec4 glow_color;
 
 // En unités du fichier : la profondeur où l'eau a pris 63 % de sa teinte de
 // large.
@@ -144,7 +160,12 @@ void main() {
     // L'alpha vient du réglage, pas de la texture : les images d'eau sont des
     // JPEG, donc opaques. Sans lui, la nappe cacherait le fond au lieu de le
     // voiler.
-    vec3 color = texture(u_texture, v_texture_uv).rgb * u_sky_light;
+    vec3 surface = texture(u_texture, v_texture_uv).rgb;
+    float heat = u_lava_glow * LavaHeat(surface);
+    // Un texel froid reçoit le ciel, et de sa lave une lueur qui ne l'éclaire
+    // pas au-delà du plein jour ; un texel chaud luit de lui-même.
+    vec3 lit = max(u_sky_light, min(u_sky_light + u_lava_ember, vec3(1.0)));
+    vec3 color = surface * mix(lit, vec3(1.0), heat);
     float opacity = u_opacity;
     if (u_depth_tint) {
         // Le point de grille sous le fragment, puis le centre de son texel.
@@ -172,9 +193,21 @@ void main() {
     vec3 fogged = Fogged(color, v_fog_kept);
     vec4 mirrored = WaterReflectionAt(vec3(v_world_xz.x, v_world_y, v_world_xz.y));
     float blended = mix(opacity, 1.0, mirrored.a);
-    vec3 shown = (fogged * opacity * (1.0 - mirrored.a) + mirrored.rgb * mirrored.a) /
-                 max(blended, kVisibleOpacityFloor);
-    frag_color = vec4(shown, blended);
+    // La couleur, déjà pesée de l'opacité que le mélange lui donnera.
+    vec3 painted = fogged * opacity * (1.0 - mirrored.a) + mirrored.rgb * mirrored.a;
+    // Le brouillard éteint la lueur avec la lave qui la porte.
+    vec3 glowing = surface * (heat * v_fog_kept);
+    if (u_lava_glow > 0.0) {
+        // 🔴 LE MÉLANGE NE REPÈSE PAS CETTE COULEUR — voir `Draw` — : la lueur
+        // des texels chauds S'AJOUTE à l'image, et la lave ne cache rien de
+        // plus que celle du client.
+        frag_color = vec4(painted + glowing * kLavaEmission, blended);
+    } else {
+        frag_color = vec4(painted / max(blended, kVisibleOpacityFloor), blended);
+    }
+    // UNE BRAISE N'A PAS DE BLEU : ajouté à un rouge déjà plein, il ferait
+    // virer le halo au rose.
+    glow_color = vec4(vec3(glowing.rg, 0.0) * kLavaHaloShare, blended);
 }
 )GLSL";
 
@@ -200,6 +233,8 @@ WaterRenderer::WaterRenderer(WaterRenderer&& other) noexcept
       shore_foam_shown_(other.shore_foam_shown_),
       depth_tint_(std::move(other.depth_tint_)),
       depth_tint_shown_(other.depth_tint_shown_),
+      lava_tint_(std::move(other.lava_tint_)),
+      lava_glow_shown_(other.lava_glow_shown_),
       reflection_(other.reflection_),
       scene_copy_(std::move(other.scene_copy_)) {
   other.vertex_array_ = 0;
@@ -222,6 +257,8 @@ WaterRenderer& WaterRenderer::operator=(WaterRenderer&& other) noexcept {
     shore_foam_shown_ = other.shore_foam_shown_;
     depth_tint_ = std::move(other.depth_tint_);
     depth_tint_shown_ = other.depth_tint_shown_;
+    lava_tint_ = std::move(other.lava_tint_);
+    lava_glow_shown_ = other.lava_glow_shown_;
     reflection_ = other.reflection_;
     scene_copy_ = std::move(other.scene_copy_);
   }
@@ -244,9 +281,10 @@ WaterRenderer::~WaterRenderer() {
 }
 
 core::Result<WaterRenderer> WaterRenderer::Create() {
-  auto program =
-      GlProgram::Link(WithFog(kVertexShader, kFogVertexGlsl),
-                      WithFog(WithFog(kFragmentShader, kFogFragmentGlsl), WaterReflectionGlsl()));
+  auto program = GlProgram::Link(
+      WithFog(kVertexShader, kFogVertexGlsl),
+      WithFog(WithFog(WithFog(kFragmentShader, kFogFragmentGlsl), WaterReflectionGlsl()),
+              LavaGlowGlsl()));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -272,6 +310,7 @@ core::Result<void> WaterRenderer::Upload(const WaterPlane& plane, const ShoreFoa
   for (const WaterAnimation& animation : animations) {
     UploadedAnimation uploaded;
     uploaded.type = animation.type;
+    uploaded.glow = LavaGlowOf(animation);
     uploaded.frames.reserve(animation.frames.size());
     for (const formats::Image& frame : animation.frames) {
       // GL_REPEAT, et il n'est pas décoratif : la nappe pave par carrés de
@@ -326,6 +365,21 @@ const GlTexture* WaterRenderer::FrameOf(std::int32_t type, int frame) const {
   return &found->frames[index];
 }
 
+LavaGlow WaterRenderer::GlowOf(std::int32_t type) const {
+  const auto found = std::ranges::find(animations_, type, &UploadedAnimation::type);
+  return found != animations_.end() ? found->glow : LavaGlow();
+}
+
+LavaLight WaterRenderer::LavaLightAt(std::uint32_t elapsed_ms) const {
+  if (!lava_glow_shown_ || !lava_tint_.texture.valid()) {
+    return LavaLight();
+  }
+  return LavaLight{.map = &lava_tint_.texture,
+                   .box = lava_tint_.box,
+                   .levels = lava_tint_.levels,
+                   .color = LavaLightColorAt(lava_tint_.color, elapsed_ms)};
+}
+
 void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t elapsed_ms,
                          const SceneFog& fog, const glm::vec3& sky_light,
                          std::span<const glm::vec3> ripples) const {
@@ -353,7 +407,6 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
   program_.SetVector3("u_sky_light", sky_light);
   SetFogUniforms(program_, fog);
   const bool depth_tinted = depth_tint_shown_ && depth_tint_.texture.valid();
-  program_.SetInt("u_depth_tint", depth_tinted ? 1 : 0);
   if (depth_tinted) {
     depth_tint_.texture.Bind(1);
     program_.SetInt("u_depth_map", 1);
@@ -365,13 +418,14 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
   }
   const std::span<const glm::vec3> drawn_ripples =
       ripples.first(std::min(ripples.size(), kShaderRippleSlots));
-  program_.SetInt("u_ripple_count", static_cast<int>(drawn_ripples.size()));
   if (!drawn_ripples.empty()) {
     program_.SetVector3Array("u_ripples", drawn_ripples);
     program_.SetFloat("u_ripple_max_radius", kRippleMaxRadius);
   }
-  const bool mirrored = PrepareReflection(camera, aspect_ratio, view_projection);
-  program_.SetFloat("u_reflection", mirrored ? reflection_ : 0.0F);
+  // La scène ne se copie que pour une eau : la lave ne mire rien.
+  const bool any_water = std::ranges::any_of(
+      zones_, [this](const WaterZoneMesh& zone) { return !GlowOf(zone.settings.type).lava(); });
+  const bool mirrored = any_water && PrepareReflection(camera, aspect_ratio, view_projection);
 
   glBindVertexArray(vertex_array_);
   for (const WaterZoneMesh& zone : zones_) {
@@ -380,11 +434,38 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
       continue;
     }
     frame->Bind(0);
+    // 🔴 LA LAVE N'EST PAS UNE EAU : ce qui s'ajoute au rendu du client pour
+    // l'eau — la profondeur, les rides, les reflets — ne la touche pas.
+    const LavaGlow glow = GlowOf(zone.settings.type);
+    const bool lava = glow.lava();
+    const bool glowing = lava && lava_glow_shown_;
+    program_.SetInt("u_depth_tint", depth_tinted && !lava ? 1 : 0);
+    program_.SetInt("u_ripple_count", lava ? 0 : static_cast<int>(drawn_ripples.size()));
+    program_.SetFloat("u_reflection", mirrored && !lava ? reflection_ : 0.0F);
+    // Les texels froids d'une lave qui éclaire prennent sa lueur.
+    program_.SetFloat("u_lava_glow", glowing ? 1.0F : 0.0F);
+    program_.SetVector3("u_lava_ember",
+                        glowing ? LavaSelfLightAt(glow, elapsed_ms) : glm::vec3(0.0F));
     program_.SetFloat("u_wave_height", zone.settings.wave_height);
     program_.SetFloat("u_wave_pitch", zone.settings.wave_pitch);
     program_.SetFloat("u_phase_degrees", WaterPhaseAt(zone.settings, elapsed_ms));
+    // 🔴 SEULE UNE LAVE QUI ÉCLAIRE OUVRE LA LUEUR DE LA SCÈNE : une eau y
+    // écrirait du noir, et voilerait le halo de ce qui luit derrière elle.
+    const bool glow_open = glowing && scene_glow::Open();
+    if (glowing) {
+      // Sa couleur sort déjà pesée de son opacité, sa lueur ajoutée : le
+      // mélange la prend telle quelle. L'alpha de la cible se mêle comme
+      // celui d'une eau.
+      glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
     glDrawArrays(GL_TRIANGLES, static_cast<GLint>(zone.first_vertex),
                  static_cast<GLsizei>(zone.vertex_count));
+    if (glowing) {
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
+    if (glow_open) {
+      scene_glow::Close();
+    }
   }
   glBindVertexArray(0);
 

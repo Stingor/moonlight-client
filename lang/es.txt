@@ -26329,3 +26329,9 @@ tr: Reflejos en el agua
 
 fr: La berge, les arbres, les maisons et les personnages se mirent dans l'eau. Le reflet se cherche dans l'image déjà peinte : ce qui sort de l'écran ne s'y reflète pas, et le reflet s'efface vers les bords.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
 tr: La orilla, los árboles, las casas y los personajes se reflejan en el agua. El reflejo se busca en la imagen ya pintada: lo que queda fuera de la pantalla no se refleja, y el reflejo se desvanece hacia los bordes.\n\nEl cliente original no los tiene, y la tarjeta gráfica trabaja más.
+
+fr: La lave éclaire
+tr: La lava ilumina
+
+fr: La lave rougit le sol, le décor et les personnages qui l'entourent, d'autant plus qu'elle est vaste et proche. Elle garde son éclat la nuit et, quand le halo des effets est allumé, elle rayonne.\n\nLe client d'origine la peint comme une eau rouge.
+tr: La lava enrojece el suelo, el decorado y los personajes que la rodean, tanto más cuanto más extensa y cercana es. Conserva su brillo de noche y, cuando el halo de los efectos está encendido, resplandece.\n\nEl cliente original la pinta como un agua roja.
