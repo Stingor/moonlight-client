@@ -332,10 +332,16 @@ vec2 Slab(vec3 origin, vec3 way, vec3 low, vec3 high) {
 }
 
 // Le carré de la distance d'un point au rayon, et rien s'il est derrière l'œil.
+//
+// ⚠ PAR L'ÉCART PERPENDICULAIRE, jamais par la différence de deux carrés :
+// loin de l'œil, deux carrés presque égaux se soustraient en perdant leur
+// signe, et l'exponentielle d'une braise en fait l'infini, que le halo étale en
+// disque blanc.
 float SquaredReach(vec3 point, vec3 origin, vec3 way, out float along) {
     vec3 toward = point - origin;
     along = dot(toward, way);
-    return dot(toward, toward) - along * along;
+    vec3 across = toward - along * way;
+    return dot(across, across);
 }
 
 vec3 ColorOfHeat(float heat) {
