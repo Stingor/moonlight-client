@@ -176,9 +176,16 @@ void DrawLayerSwitch(ArmoryWindowState& state, const ArmorySetView& set,
     if (!ArmorySetOffersLayer(set.kind, layer)) {
       continue;
     }
-    std::snprintf(label.data(), label.size(), "%s · %d###etage%zu",
-                  layer == ArmoryLayer::kCostume ? core::Tr("Costume") : core::Tr("Général"),
-                  tally.layer_pieces[rank], rank);
+    // UN GABARIT PAR ÉTAGE, et non le mot « Costume » que d'autres fenêtres
+    // traduisent à leur façon : l'étage se dit comme le filtre des pièces.
+    const int written = layer == ArmoryLayer::kCostume
+                            ? std::snprintf(label.data(), label.size(), core::Tr("Costume · %d"),
+                                            tally.layer_pieces[rank])
+                            : std::snprintf(label.data(), label.size(), core::Tr("Général · %d"),
+                                            tally.layer_pieces[rank]);
+    const std::size_t used =
+        std::min(static_cast<std::size_t>(std::max(written, 0)), label.size() - 1);
+    std::snprintf(label.data() + used, label.size() - used, "###etage%zu", rank);
     if (!first) {
       ImGui::SameLine();
     }

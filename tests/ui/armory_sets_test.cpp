@@ -693,6 +693,10 @@ TEST_CASE("Armurerie : les sets en trois langues, sans texte manquant", "[ui][ar
     HandMade made;
     static_cast<void>(made.Summary(made.set));
     static_cast<void>(made.Summary(made.costume));
+    // L'étage et le genre Costume se disent comme le filtre des pièces.
+    if (std::string_view(code) == "es") {
+      CHECK(std::string_view(made.Summary(made.costume)).starts_with("Trajes · "));
+    }
     static_cast<void>(made.Summary(made.worn));
     made.set.wearable_here = false;
     static_cast<void>(made.Summary(made.set));

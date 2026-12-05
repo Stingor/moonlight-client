@@ -106,7 +106,7 @@ std::string ArmoryRefusalText(ArmoryResult result) {
           "L'armurerie est déjà ouverte sur un autre de vos comptes de jeu. Fermez-la là-bas "
           "d'abord.");
     case ArmoryResult::kNotOpen:
-      return Tr("L'armurerie n'est pas ouverte : rouvrez la fenêtre.");
+      return Tr("L'armurerie n'est pas ouverte : « Réessayer » la rouvre.");
     case ArmoryResult::kBusy:
       return Tr(
           "Impossible pendant un échange, une échoppe, un courrier en cours de rédaction, avec "

@@ -650,6 +650,12 @@ tr: Costume · %s
 fr: Costume · tout est rangé
 tr: Costume · all stored
 
+fr: Costume · %d
+tr: Costume · %d
+
+fr: Général · %d
+tr: General · %d
+
 fr: Coucher (h)
 tr: Sunset (h)
 
@@ -26714,8 +26720,8 @@ tr: The armory is full.
 fr: L'armurerie n'a pas pu faire ce geste.
 tr: The armory could not perform this action.
 
-fr: L'armurerie n'est pas ouverte : rouvrez la fenêtre.
-tr: The armory is not open: reopen the window.
+fr: L'armurerie n'est pas ouverte : « Réessayer » la rouvre.
+tr: The armory is not open: “Try again” reopens it.
 
 fr: La demande n'a pas pu partir : la connexion au serveur est coupée.
 tr: The request could not be sent: the connection to the server is down.

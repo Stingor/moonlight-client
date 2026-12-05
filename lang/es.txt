@@ -645,10 +645,16 @@ fr: Corps porté
 tr: Cuerpo actual
 
 fr: Costume · %s
-tr: Costume · %s
+tr: Trajes · %s
 
 fr: Costume · tout est rangé
-tr: Costume · todo guardado
+tr: Trajes · todo guardado
+
+fr: Costume · %d
+tr: Trajes · %d
+
+fr: Général · %d
+tr: General · %d
 
 fr: Coucher (h)
 tr: Ocaso (h)
@@ -26714,8 +26720,8 @@ tr: La armería está llena.
 fr: L'armurerie n'a pas pu faire ce geste.
 tr: La armería no ha podido realizar esta acción.
 
-fr: L'armurerie n'est pas ouverte : rouvrez la fenêtre.
-tr: La armería no está abierta: vuelve a abrir la ventana.
+fr: L'armurerie n'est pas ouverte : « Réessayer » la rouvre.
+tr: La armería no está abierta: «Reintentar» la vuelve a abrir.
 
 fr: La demande n'a pas pu partir : la connexion au serveur est coupée.
 tr: La petición no ha podido enviarse: la conexión con el servidor está cortada.
