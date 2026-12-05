@@ -16,8 +16,6 @@
 #include <string>
 #include <utility>
 
-#include "ro/vfs/item_link.h"
-
 #include "chat/chat_setting_link.h"
 #include "game/game.h"
 #include "game/quest_stage.h"
@@ -83,19 +81,13 @@ void Game::FollowNpcDialogLink(const ro::ui::NpcDialogAnswer& answer, std::uint3
   }
   switch (answer.target.kind) {
     case ro::ui::DialogTargetKind::kItem:
-      // 🔴 REPOSER UN LIEN DE SCRIPT NE PASSE PAS PAR LA TABLE DU FIL. Celle-ci
-      // est indexée par un jeton, et le jeton zéro y désigne un AUTRE objet —
-      // celui du premier lien reçu. Un lien de script porte l'objet de
-      // catalogue, sans raffinement ni cartes : il se recompose ici.
-      if (answer.gesture == ro::ui::ChatLinkGesture::kRepost) {
-        PostChatLink(ro::vfs::ItemLink{.item_id = answer.target.id});
-        return;
-      }
-      FollowChatLink(ro::ui::ChatLinkAsk{.gesture = answer.gesture,
-                                         .item_id = answer.target.id,
-                                         .token = answer.target.id,
-                                         .from_input = false},
-                     now_ms);
+      // 🔴 AUCUN GESTE D'UN LIEN DE SCRIPT NE PASSE PAR LA TABLE DU FIL. Celle-ci
+      // est indexée par un jeton de lien reçu, pas par un identifiant d'objet :
+      // y chercher l'objet ne trouve rien, ou un AUTRE objet. Un lien de script
+      // porte l'objet de catalogue, sans raffinement ni cartes : il se suit
+      // comme tel.
+      FollowCatalogItem(ro::ui::ChatLinkAsk{.gesture = answer.gesture, .item_id = answer.target.id},
+                        now_ms);
       return;
     // L'ATLAS DES RECETTES, ouvert sur le produit — ou le lien reposé tel que
     // le script l'a écrit, nom compris.
