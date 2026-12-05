@@ -21,8 +21,11 @@ namespace moonclient {
 // Chaque contexte porte la RÉVISION du client — version, commit, arbre — : sans
 // elle, on ne sait même pas si le défaut signalé est déjà corrigé.
 //
-// ⚠ `npc_gid` EST UN NOM CONTRACTUEL : le serveur le cherche pour ajouter la
-// carte, la place et le script du PNJ. Toutes les autres clés sont libres.
+// ⚠ DEUX NOMS SONT CONTRACTUELS, et toutes les autres clés sont libres :
+//   - `npc_gid` : le serveur y ajoute la carte, la place et le script du PNJ ;
+//   - `"quest_id"`, sa PREMIÈRE occurrence exacte dans un rapport de quête :
+//     le serveur y ajoute `srv_quest`, la quête vue de sa base et du journal
+//     du personnage. `first_quest_id` ou `next_quest_id` ne la remplacent pas.
 struct BugReportContext {
   std::uint8_t category = 0;
   std::string label;
