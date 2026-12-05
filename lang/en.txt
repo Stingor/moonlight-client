@@ -26944,3 +26944,12 @@ tr: Looks
 
 fr: Nom d'un look
 tr: Look name
+
+fr: La collection n'est pas arrivée : refermez puis rouvrez l'armurerie pour la redemander.
+tr: The collection did not arrive: close and reopen the armory to request it again.
+
+fr: {} points
+tr: {} points
+
+fr: {} points, et le titre « {} »
+tr: {} points, and the title "{}"

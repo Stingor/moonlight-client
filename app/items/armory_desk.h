@@ -17,6 +17,10 @@
 #include "ro/ui/armory_window.h"
 #include "ro/vfs/item_link.h"
 
+#include "items/armory_look_studio.h"
+#include "items/armory_look_tiers.h"
+#include "items/armory_look_views.h"
+#include "items/armory_look_vignettes.h"
 #include "items/armory_mannequins.h"
 #include "items/armory_piece_views.h"
 #include "items/armory_set_views.h"
@@ -47,6 +51,10 @@ class ArmoryDesk {
   // LE REFUS QUI VAUT SANS ELLE : ses règles encore attendues, ou dites sans
   // l'armurerie.
   [[nodiscard]] static ArmoryLocalRefusal UnservedRefusal(const ro::sim::World& world) noexcept;
+  // LE SERVEUR SERT-IL LA COLLECTION DE LOOKS ? Sa règle l'annonce, en plus de
+  // celle de l'armurerie : sans elle, l'onglet Looks ne se montre pas et rien
+  // ne la demande.
+  [[nodiscard]] static bool LooksServed(const ro::sim::World& world) noexcept;
 
   // Une trame de l'armurerie ; `kUnhandled` pour toute autre.
   [[nodiscard]] ro::net::FrameOutcome ApplyFrame(const ro::net::Frame& frame, std::uint32_t now_ms);
@@ -87,6 +95,20 @@ class ArmoryDesk {
   // `ArmoryMannequins`. Les toiles se libèrent quand la fenêtre se ferme.
   void ComposeMannequins(const ro::render::ActorLook* body, std::span<const std::uint16_t> drawn);
   [[nodiscard]] const ArmoryMannequins& mannequins() const noexcept { return mannequins_; }
+
+  // L'ATELIER DES PANTINS DE LOOKS, confié une fois : sans lui, les looks
+  // restent sur leur forme d'attente. Voir `ArmoryLookStudio`.
+  void SeeLookStudio(ArmoryLookStudioMaker make) {
+    look_vignettes_.SeeStudioMaker(std::move(make));
+  }
+  // LES PANTINS DES LOOKS, après `Compose` et à chaque image fenêtre ouverte.
+  // `body` : comme pour les mannequins. `looks` : l'état de l'onglet, dont
+  // les relevés de l'image précédente disent s'il s'est dessiné et quels
+  // pantins se sont posés. Voir `ArmoryLookVignettes`.
+  void ComposeLooks(const ro::render::ActorLook* body, const ro::ui::ArmoryLooksState& looks);
+  [[nodiscard]] const ArmoryLookVignettes& look_vignettes() const noexcept {
+    return look_vignettes_;
+  }
 
   // ROUTE CE QUE LA FENÊTRE A DEMANDÉ. ⚠ À CHAQUE IMAGE, fenêtre fermée
   // comprise : c'est aussi ici que les lots s'enchaînent, que la liste
@@ -146,6 +168,18 @@ class ArmoryDesk {
   void ReleaseLock(ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
   // La session tient l'armurerie, la reçoit, ou l'a demandée.
   [[nodiscard]] bool Held() const noexcept;
+  // LA COLLECTION DE LOOKS SE DEMANDE quand l'onglet se dessine, la session
+  // tenant l'armurerie, et seulement si personne ne l'a encore — voir
+  // `kMostLooksTries`. Jamais avant que le joueur n'ouvre l'onglet.
+  void AskLooksIfDue(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                     const ro::sim::World& world, std::uint32_t now_ms);
+  // Ce que le verdict de la demande des looks change à la suivante.
+  void NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms);
+  // La vue de l'onglet, sa liste, ses paliers et son état.
+  void ComposeLooksView(const ArmoryTables& tables);
+  // Tout ce que la collection tient s'oublie : une nouvelle prise de
+  // l'armurerie la redemandera.
+  void ForgetLooks();
   // La liste incomplète se redemande, une fois.
   void ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                           const ro::sim::World& world, std::uint32_t now_ms);
@@ -158,6 +192,22 @@ class ArmoryDesk {
   ArmoryPieceViews pieces_;
   ArmorySetViews sets_;
   ArmoryMannequins mannequins_;
+  ArmoryLookViews looks_;
+  ArmoryLookVignettes look_vignettes_;
+  ro::ui::ArmoryLooksView looks_view_;
+  // Les paliers, tirés des succès, et ce qui les a donnés.
+  std::vector<ArmoryLookTier> look_tiers_;
+  std::vector<ro::ui::ArmoryLookTierView> look_tier_views_;
+  const ro::vfs::AchievementCatalog* tiers_achievements_ = nullptr;
+  const ro::render::TitleTable* tiers_titles_ = nullptr;
+  std::span<const std::uint32_t> tiers_ids_;
+  bool tiers_composed_ = false;
+  // Les demandes de la collection depuis la dernière prise de l'armurerie,
+  // et quand la prochaine peut partir après un refus pour la vitesse.
+  int looks_tries_ = 0;
+  std::optional<std::uint32_t> looks_due_ms_;
+  // Les sprites des looks dont le pantin s'est posé, par image.
+  std::vector<ArmoryLookSprite> drawn_looks_;
   ro::ui::ArmoryView view_;
   // Les tables de la dernière composition : elles nomment la pièce d'une
   // commande. Vides tant que la fenêtre ne s'est pas composée.

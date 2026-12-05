@@ -859,7 +859,9 @@ target_include_directories(moonclient_cardalbum PUBLIC ${CMAKE_CURRENT_SOURCE_DI
 add_library(moonclient_armory STATIC
     items/armory_desk.cpp
     items/armory_look_studio.cpp
+    items/armory_look_tiers.cpp
     items/armory_look_vignettes.cpp
+    items/armory_look_views.cpp
     items/armory_mannequin_canvas.cpp
     items/armory_mannequins.cpp
     items/armory_piece_views.cpp

@@ -1,6 +1,7 @@
 // LE SOCLE DE LA PARTIE ET LA PARTIE, construits : ce qu'elles tiennent de la
 // coquille. Voir `game/game_foundation.h`.
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -10,6 +11,7 @@
 
 #include "game/game.h"
 #include "items/armory_desk.h"
+#include "items/armory_look_studio.h"
 #include "items/armory_mannequin_canvas.h"
 #include "options/armory_options.h"
 #include "options/option_pages.h"
@@ -49,6 +51,25 @@ Game::Game(ClientShell& shell, ro::net::Connection link, ro::sim::World world,
   pieces_.armory->SeeMannequinCanvas(
       [wardrobe = &*pieces_.wardrobe]() -> std::unique_ptr<ArmoryMannequinCanvas> {
         return wardrobe->has_value() ? MakeVignetteMannequinCanvas(**wardrobe) : nullptr;
+      });
+  // LES PANTINS DES LOOKS se peignent dans un atelier à eux, que l'onglet crée
+  // et détruit : voir `ArmoryLookStudio`. Son catalogue se tire de celui de
+  // la garde-robe du jeu, au premier atelier.
+  pieces_.armory->SeeLookStudio(
+      [wardrobe = &*pieces_.wardrobe, vfs = vfs_,
+       make =
+           std::optional<ArmoryLookStudioMaker>()]() mutable -> std::unique_ptr<ArmoryLookStudio> {
+        if (!wardrobe->has_value()) {
+          return nullptr;
+        }
+        if (!make.has_value()) {
+          make = WardrobeLookStudioMaker(
+              *vfs, (*wardrobe)->catalog(),
+              [](ro::render::ActorWardrobe& studio_wardrobe, std::size_t direction) {
+                return MakeVignetteMannequinCanvas(studio_wardrobe, direction);
+              });
+        }
+        return (*make)();
       });
 }
 

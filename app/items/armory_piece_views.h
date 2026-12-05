@@ -9,9 +9,11 @@
 #include <vector>
 
 #include "ro/render/item_icons.h"
+#include "ro/render/title_table.h"
 #include "ro/sim/armory.h"
 #include "ro/sim/inventory.h"
 #include "ro/ui/armory_window.h"
+#include "ro/vfs/achievement_catalog.h"
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/item_words.h"
 #include "ro/vfs/job_names.h"
@@ -36,6 +38,12 @@ struct ArmoryTables {
   // LA BASE DU SERVEUR, lue ou non : c'est elle qui dit qu'une arme prend les
   // deux mains.
   const ro::vfs::ServerDb* server_db = nullptr;
+  // LES PALIERS DE LA COLLECTION DE LOOKS : la base des succès, les titres qui
+  // les nomment, et les succès du groupe des looks (`kArmoryLookAchievementIds`
+  // dans le jeu). Voir `items/armory_look_tiers.h`.
+  const ro::vfs::AchievementCatalog* achievements = nullptr;
+  const ro::render::TitleTable* titles = nullptr;
+  std::span<const std::uint32_t> look_achievements;
 };
 
 // LE NOM COMPOSÉ D'UNE PIÈCE — raffinement, grade, emplacements —, ou un

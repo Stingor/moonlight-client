@@ -34,7 +34,7 @@ constexpr std::size_t kLengthOffset = 2;
 constexpr unsigned kBitsPerByte = 8;
 
 constexpr auto kLastWhere = static_cast<std::uint8_t>(sim::ArmoryWhere::kAway);
-constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kSetStore);
+constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kLooks);
 constexpr auto kLastSetKind = static_cast<std::uint8_t>(sim::ArmorySetLayer::kCostume);
 
 // LES PLACES DE L'ÉTAGE COSTUME : coiffe basse, cape, coiffe haute, coiffe du
@@ -56,11 +56,12 @@ enum class Tail : std::uint8_t { kNone, kName, kPiece };
   }
 }
 
-// L'ouverture, la fermeture et le lot n'ont pas d'argument : le serveur
-// l'ignore et le rend tel quel, et zéro est ce qui retrouve la commande.
+// L'ouverture, la fermeture, le lot et la demande des looks n'ont pas
+// d'argument : le serveur l'ignore et le rend tel quel, et zéro est ce qui
+// retrouve la commande.
 [[nodiscard]] bool TakesArg(sim::ArmoryCommand command) noexcept {
   return command != sim::ArmoryCommand::kOpen && command != sim::ArmoryCommand::kClose &&
-         command != sim::ArmoryCommand::kDepositUnworn;
+         command != sim::ArmoryCommand::kDepositUnworn && command != sim::ArmoryCommand::kLooks;
 }
 
 // UN NOM QUI PEUT PARTIR : de l'UTF-8, sans octet nul, de un à vingt-quatre

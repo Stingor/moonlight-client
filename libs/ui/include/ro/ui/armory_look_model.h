@@ -84,6 +84,9 @@ struct ArmoryLooksView {
   std::uint32_t revision = 0;
   // Le catalogue arrive encore.
   bool loading = false;
+  // LE CATALOGUE N'EST PAS VENU, et plus rien ne le redemandera avant une
+  // nouvelle prise de l'armurerie.
+  bool failed = false;
 };
 
 // LE FILTRE D'ACQUISITION.

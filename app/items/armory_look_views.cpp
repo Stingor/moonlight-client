@@ -1,0 +1,106 @@
+#include "items/armory_look_views.h"
+
+#include <algorithm>
+
+#include "game/skin_image_of.h"
+
+namespace moonclient {
+
+ArmoryLookSprite ArmoryLookSpriteOf(const ro::sim::ArmoryLook& look) noexcept {
+  return ArmoryLookSprite{
+      .slot = look.garment ? ro::ui::ArmoryLookSlot::kGarment : ro::ui::ArmoryLookSlot::kHead,
+      .sprite = look.sprite};
+}
+
+std::string ArmoryLookName(std::uint32_t item_id, const ArmoryTables& tables) {
+  if (tables.items != nullptr) {
+    if (const ro::vfs::ItemEntry* entry = tables.items->Find(item_id);
+        entry != nullptr && !entry->name.empty()) {
+      return entry->name;
+    }
+  }
+  return "#" + std::to_string(item_id);
+}
+
+void ArmoryLookViews::Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTables& tables) {
+  if (composed_ && looks.revision() == seen_list_revision_ && tables.items == seen_items_) {
+    return;
+  }
+  composed_ = true;
+  seen_list_revision_ = looks.revision();
+  seen_items_ = tables.items;
+  ++revision_;
+
+  const std::span<const ro::sim::ArmoryLook> list = looks.looks();
+  // LES NOMS D'ABORD, entiers : les vues les désignent, et un vecteur qui
+  // grandirait encore les déplacerait.
+  names_.clear();
+  names_.reserve(list.size());
+  for (const ro::sim::ArmoryLook& look : list) {
+    names_.push_back(ArmoryLookName(look.item_id, tables));
+  }
+  views_.clear();
+  views_.reserve(list.size());
+  sprites_.clear();
+  sprites_.reserve(list.size());
+  dressed_.clear();
+  icon_cursor_ = 0;
+  for (std::size_t rank = 0; rank < list.size(); ++rank) {
+    const ro::sim::ArmoryLook& look = list[rank];
+    const ArmoryLookSprite sprite = ArmoryLookSpriteOf(look);
+    ro::ui::ArmoryLookView& view = views_.emplace_back();
+    view.item_id = look.item_id;
+    view.name = names_[rank];
+    view.slot = sprite.slot;
+    view.acquired = look.acquired;
+    view.has_sprite = look.sprite != 0;
+    if (!view.has_sprite && icons_read_.contains(look.item_id)) {
+      view.icon = ItemIconImage(tables.icons, look.item_id);
+    }
+    sprites_.push_back(sprite);
+  }
+}
+
+void ArmoryLookViews::Dress(const ArmoryLookVignettes& vignettes,
+                            std::span<const std::uint32_t> drawn, ro::render::ItemIcons* icons) {
+  for (const std::size_t rank : dressed_) {
+    views_[rank].vignette = {};
+  }
+  dressed_.clear();
+  for (const std::uint32_t item_id : drawn) {
+    const auto view =
+        std::ranges::lower_bound(views_, item_id, {}, &ro::ui::ArmoryLookView::item_id);
+    if (view == views_.end() || view->item_id != item_id || !view->has_sprite) {
+      continue;
+    }
+    const auto rank = static_cast<std::size_t>(view - views_.begin());
+    view->vignette = vignettes.ImageOf(sprites_[rank]);
+    dressed_.push_back(rank);
+  }
+
+  if (icons == nullptr) {
+    return;
+  }
+  std::size_t budget = kIconsPerFrame;
+  for (; icon_cursor_ < views_.size() && budget > 0; ++icon_cursor_) {
+    ro::ui::ArmoryLookView& view = views_[icon_cursor_];
+    if (view.has_sprite || view.icon.usable()) {
+      continue;
+    }
+    view.icon = ItemIconImage(icons, view.item_id);
+    icons_read_.insert(view.item_id);
+    --budget;
+  }
+}
+
+void ArmoryLookViews::Forget() {
+  views_.clear();
+  names_.clear();
+  sprites_.clear();
+  dressed_.clear();
+  icon_cursor_ = 0;
+  composed_ = false;
+  ++revision_;
+}
+
+}  // namespace moonclient

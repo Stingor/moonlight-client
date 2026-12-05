@@ -26944,3 +26944,12 @@ tr: Apariencias
 
 fr: Nom d'un look
 tr: Nombre de una apariencia
+
+fr: La collection n'est pas arrivée : refermez puis rouvrez l'armurerie pour la redemander.
+tr: La colección no ha llegado: cierra y vuelve a abrir la armería para pedirla de nuevo.
+
+fr: {} points
+tr: {} puntos
+
+fr: {} points, et le titre « {} »
+tr: {} puntos, y el título «{}»

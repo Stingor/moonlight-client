@@ -1,0 +1,307 @@
+// LA COLLECTION DE LOOKS, VUE DE LA PARTIE — contre un serveur en boucle locale.
+//
+// 🔴 CE BANC TIENT CE QUE L'ONGLET NE PEUT PAS FAIRE SEUL :
+//
+//   · sans la règle du serveur, l'onglet ne se montre pas et rien ne part ;
+//   · la collection ne se demande que quand l'onglet s'est dessiné, la session
+//     tenant l'armurerie, et pas plus que la cadence du serveur n'en sert ;
+//   · une nouvelle prise de l'armurerie la redemande ;
+//   · la vue se compose depuis `sim` : noms, emplacements, acquis, révision,
+//     paliers.
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "ro/net/armory.h"
+#include "ro/net/connection.h"
+#include "ro/render/title_table.h"
+#include "ro/sim/armory.h"
+#include "ro/sim/armory_looks.h"
+#include "ro/sim/equip_location.h"
+#include "ro/sim/world.h"
+#include "ro/vfs/achievement_catalog.h"
+#include "ro/vfs/achievement_database.h"
+
+#include "items/armory_desk.h"
+#include "items/armory_look_tiers.h"
+#include "items/armory_look_views.h"
+#include "support/armory_frames.h"
+#include "support/loopback_link.h"
+#include "support/loopback_server.h"
+#include "support/net_frames.h"
+
+using moonclient::ArmoryDesk;
+using moonclient::ArmoryLookViews;
+using moonclient::ArmoryTables;
+using ro::sim::ArmoryCommand;
+using ro::sim::ArmoryResult;
+using ro::test::LoopbackServer;
+using ro::test_support::ArmoryCommandFrame;
+using ro::test_support::ArmoryEntrySpec;
+using ro::test_support::ArmoryListEndFrame;
+using ro::test_support::ArmoryListFrame;
+using ro::test_support::ArmoryListStartFrame;
+using ro::test_support::ArmoryVerdictFrame;
+using ro::test_support::FrameOf;
+using ro::ui::ArmoryLookSlot;
+using ro::ui::ArmoryLooksView;
+using ro::ui::ArmoryWindowAction;
+using ro::ui::ArmoryWindowState;
+
+namespace {
+
+constexpr std::uint32_t kNowMs = 10'000;
+// Assez court pour qu'un essai qui n'attend RIEN ne traîne pas.
+constexpr int kSilenceMs = 150;
+constexpr std::uint16_t kMaxPieces = 3000;
+constexpr std::uint32_t kSword = 1116;
+constexpr std::uint8_t kWeaponType = 5;
+const std::vector<ArmoryEntrySpec> kOneSword = {
+    {.piece_no = 101, .item_id = kSword, .type = kWeaponType, .location = ro::sim::kEquipWeapon}};
+
+[[nodiscard]] constexpr std::uint8_t Wire(ArmoryCommand command) {
+  return static_cast<std::uint8_t>(command);
+}
+[[nodiscard]] constexpr std::uint8_t Wire(ArmoryResult result) {
+  return static_cast<std::uint8_t>(result);
+}
+
+struct Bench {
+  LoopbackServer server;
+  ro::net::Connection link;
+  ro::sim::World world;
+  ArmoryWindowState state;
+  ArmoryDesk desk;
+  std::uint32_t now_ms = kNowMs;
+
+  explicit Bench(bool looks_served) : link(ro::test::Connect(server)) {
+    world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
+    world.session().server_rules_received = true;
+    world.session().armory_looks_served = looks_served;
+  }
+
+  [[nodiscard]] std::vector<std::uint8_t> Command(int timeout_ms = 2000) {
+    return server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms);
+  }
+  [[nodiscard]] bool Silent() { return Command(kSilenceMs).empty(); }
+  [[nodiscard]] bool Asked(ArmoryCommand command) {
+    return Command() == ArmoryCommandFrame(Wire(command), 0);
+  }
+  void Feed(std::vector<std::uint8_t> bytes) {
+    const ro::net::FrameOutcome outcome = desk.ApplyFrame(FrameOf(std::move(bytes)), now_ms);
+    REQUIRE(
+        (outcome == ro::net::FrameOutcome::kApplied || outcome == ro::net::FrameOutcome::kIgnored));
+  }
+  void LooksVerdict(ArmoryResult result) {
+    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kLooks), .result = Wire(result)}));
+  }
+  // Ouvre la fenêtre, et le serveur donne l'armurerie : une épée rangée.
+  void OpenHeld() {
+    desk.Toggle(state, link, world, now_ms);
+    REQUIRE(Asked(ArmoryCommand::kOpen));
+    const auto total = static_cast<std::uint16_t>(kOneSword.size());
+    Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
+    Feed(ArmoryListFrame(kOneSword));
+    Feed(ArmoryListEndFrame(total));
+    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = total}));
+    REQUIRE(desk.armory().open());
+  }
+  // Une image : l'onglet s'est dessiné ou non, puis le bureau route.
+  void Frame(bool tab_drawn) {
+    state.looks.tab_drawn = tab_drawn;
+    desk.Apply(ArmoryWindowAction{}, state, link, world, now_ms);
+  }
+  [[nodiscard]] const ArmoryLooksView* Looks() {
+    desk.Compose(ArmoryTables{}, world);
+    return desk.view().looks;
+  }
+};
+
+}  // namespace
+
+TEST_CASE("sans la règle du serveur, l'onglet Looks ne se montre pas et rien ne part") {
+  Bench bench(false);
+  bench.OpenHeld();
+  bench.Frame(true);
+  CHECK(bench.Silent());
+  CHECK(bench.Looks() == nullptr);
+  CHECK_FALSE(ArmoryDesk::LooksServed(bench.world));
+}
+
+TEST_CASE("la collection ne se demande qu'à l'onglet dessiné, la session tenant l'armurerie") {
+  Bench bench(true);
+  CHECK(ArmoryDesk::LooksServed(bench.world));
+
+  // L'onglet dessiné avant que l'armurerie ne soit tenue : rien ne part.
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.Frame(true);
+  CHECK(bench.Silent());
+  bench.Feed(ArmoryListStartFrame(1, kMaxPieces, {}));
+  bench.Feed(ArmoryListFrame(kOneSword));
+  bench.Feed(ArmoryListEndFrame(1));
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = 1}));
+
+  // Tenue, mais l'onglet ne s'est pas dessiné : rien ne part.
+  bench.Frame(false);
+  CHECK(bench.Silent());
+  const ArmoryLooksView* looks = bench.Looks();
+  REQUIRE(looks != nullptr);
+  CHECK(looks->loading);
+  CHECK_FALSE(looks->failed);
+
+  // L'onglet se dessine : la demande part, UNE fois.
+  bench.Frame(true);
+  CHECK(bench.Asked(ArmoryCommand::kLooks));
+  bench.Frame(true);
+  CHECK(bench.Silent());
+  CHECK(bench.desk.armory().InFlight(ArmoryCommand::kLooks, 0));
+}
+
+TEST_CASE("une collection qui ne vient pas se redemande une fois, puis l'onglet le dit") {
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  // Le verdict arrive sans liste : la demande se refait, sans rien dire.
+  bench.LooksVerdict(ArmoryResult::kOk);
+  CHECK(bench.desk.notice().empty());
+  bench.Frame(true);
+  CHECK(bench.Asked(ArmoryCommand::kLooks));
+  bench.LooksVerdict(ArmoryResult::kOk);
+  bench.Frame(true);
+  CHECK(bench.Silent());
+  const ArmoryLooksView* looks = bench.Looks();
+  REQUIRE(looks != nullptr);
+  CHECK(looks->failed);
+  CHECK_FALSE(looks->loading);
+
+  // UNE NOUVELLE PRISE la redemande.
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.OpenHeld();
+  CHECK_FALSE(bench.Looks()->failed);
+  bench.Frame(true);
+  CHECK(bench.Asked(ArmoryCommand::kLooks));
+}
+
+TEST_CASE("un refus pour la vitesse attend son pas, en silence, et rend son essai") {
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.LooksVerdict(ArmoryResult::kTooFast);
+  CHECK(bench.desk.notice().empty());
+
+  bench.now_ms += ro::sim::kArmoryLooksCadenceMs - 1;
+  bench.Frame(true);
+  CHECK(bench.Silent());
+  bench.now_ms += 1;
+  bench.Frame(true);
+  CHECK(bench.Asked(ArmoryCommand::kLooks));
+  // L'essai rendu : un verdict sans liste laisse encore une demande.
+  bench.LooksVerdict(ArmoryResult::kOk);
+  bench.Frame(true);
+  CHECK(bench.Asked(ArmoryCommand::kLooks));
+}
+
+TEST_CASE("un autre refus de la demande des looks se dit") {
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.LooksVerdict(ArmoryResult::kFail);
+  CHECK_FALSE(bench.desk.notice().empty());
+}
+
+TEST_CASE("les vues des looks se composent depuis la collection, et seulement quand elle change") {
+  constexpr std::uint32_t kHat = 19500;
+  constexpr std::uint32_t kAura = 19600;
+  constexpr std::uint32_t kCape = 20500;
+  constexpr std::uint16_t kHatSprite = 300;
+  constexpr std::uint16_t kCapeSprite = 60;
+  ro::sim::ArmoryLooks collection;
+  collection.ReceiveChunk(ro::sim::ArmoryLookChunk{
+      .total = 3,
+      .acquired = 1,
+      .first = 0,
+      .looks = {{.item_id = kHat, .sprite = kHatSprite, .acquired = true, .garment = false},
+                {.item_id = kAura, .sprite = 0, .acquired = false, .garment = false},
+                {.item_id = kCape, .sprite = kCapeSprite, .acquired = false, .garment = true}}});
+  REQUIRE(collection.complete());
+
+  ArmoryLookViews views;
+  views.Refresh(collection, ArmoryTables{});
+  const std::uint32_t first_revision = views.revision();
+  REQUIRE(views.looks().size() == 3);
+  const ro::ui::ArmoryLookView& hat = views.looks()[0];
+  CHECK(hat.item_id == kHat);
+  // Sans table des objets, le nom dit au moins l'objet.
+  CHECK(hat.name == "#" + std::to_string(kHat));
+  CHECK(hat.slot == ArmoryLookSlot::kHead);
+  CHECK(hat.acquired);
+  CHECK(hat.has_sprite);
+  CHECK_FALSE(views.looks()[1].has_sprite);
+  CHECK(views.looks()[2].slot == ArmoryLookSlot::kGarment);
+  CHECK_FALSE(views.looks()[2].acquired);
+
+  // La même liste ne recompose rien.
+  views.Refresh(collection, ArmoryTables{});
+  CHECK(views.revision() == first_revision);
+
+  // Un look qui s'ouvre recompose.
+  collection.ReceiveOpened(ro::sim::ArmoryLooksOpened{.acquired = 2, .item_ids = {kCape}});
+  views.Refresh(collection, ArmoryTables{});
+  CHECK(views.revision() != first_revision);
+  CHECK(views.looks()[2].acquired);
+
+  views.Forget();
+  CHECK(views.looks().empty());
+}
+
+TEST_CASE("les paliers se lisent dans la base des succès") {
+  constexpr std::string_view kTable = R"(
+version: 1
+achievements:
+  900001:
+    {name: "Premier look", score: 10, targets: [[0, 1]], reward: {item: 0, title: 0, script: false},
+     dependents: [],
+     window: {summary: s, details: d, gauge: counts, group: LOOKS, major: 1, minor: 0,
+              objectives: [{text: "Acquire"}]}}
+  900002:
+    {name: "Dix looks", score: 20, targets: [[0, 10]], reward: {item: 0, title: 1000, script: false},
+     dependents: [],
+     window: {summary: s, details: d, gauge: counts, group: LOOKS, major: 1, minor: 0,
+              objectives: [{text: "Acquire"}]}}
+)";
+  constexpr std::string_view kTitles = R"(
+version: 1
+titles:
+  1000: Collectionneur
+)";
+  auto database = ro::vfs::AchievementDatabase::Parse(kTable);
+  REQUIRE(database.has_value());
+  const ro::vfs::AchievementCatalog catalog = ro::vfs::AchievementCatalog::Of(*database);
+  auto titles = ro::render::TitleTable::Parse(kTitles);
+  REQUIRE(titles.has_value());
+
+  // Un succès inconnu ne fait pas de palier.
+  constexpr std::array<std::uint32_t, 3> kIds = {900001, 900002, 900099};
+  const std::vector<moonclient::ArmoryLookTier> tiers =
+      moonclient::ArmoryLookTiersOf(&catalog, &*titles, kIds);
+  REQUIRE(tiers.size() == 2);
+  CHECK(tiers[0].threshold == 1);
+  CHECK(tiers[0].name == "Premier look");
+  CHECK(tiers[0].reward == "10 points");
+  CHECK(tiers[1].threshold == 10);
+  CHECK(tiers[1].reward == "20 points, et le titre « Collectionneur »");
+
+  // Sans base, aucun.
+  CHECK(moonclient::ArmoryLookTiersOf(nullptr, &*titles, kIds).empty());
+}

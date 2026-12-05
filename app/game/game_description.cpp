@@ -386,6 +386,13 @@ void Game::ApplyDescriptionAnswers(const UiStage::Answers& answers, std::uint32_
       hovered_holder_ = ro::ui::ItemHolder::kChatLink;
     }
   }
+  // UN LOOK DE LA COLLECTION s'aperçoit par l'objet qui le représente.
+  if (const ro::ui::ArmoryWindowAction& armory = answers.armory;
+      hovered_item_ == 0 && armory.hovered_look.has_value()) {
+    hovered_item_ = *armory.hovered_look;
+    hovered_slot_ = 0;
+    hovered_holder_ = ro::ui::ItemHolder::kInventory;
+  }
 }
 
 void Game::FollowTradeItem(const TradeItemFocus& focus, std::uint32_t now_ms) {

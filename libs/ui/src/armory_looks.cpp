@@ -419,7 +419,11 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
   DrawOwnershipLine(looks, art);
   DrawSlotFilters(looks, art);
   DrawTierBar(looks, view);
-  if (view.looks.empty()) {
+  if (view.looks.empty() && view.failed) {
+    FaintText(
+        core::Tr("La collection n'est pas arrivée : refermez puis rouvrez l'armurerie "
+                 "pour la redemander."));
+  } else if (view.looks.empty()) {
     FaintText(view.loading ? core::Tr("Réception de la collection...")
                            : core::Tr("Le catalogue des looks est vide."));
   } else if (looks.order.empty()) {

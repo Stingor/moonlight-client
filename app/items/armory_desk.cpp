@@ -1,6 +1,7 @@
 #include "items/armory_desk.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
@@ -28,6 +29,12 @@ constexpr std::uint32_t kNoticeMs = 6000;
 // fenêtre le dit et offre de réessayer.
 constexpr int kMostReopenTries = 1;
 
+// LA COLLECTION DE LOOKS se demande deux fois au plus par prise de
+// l'armurerie : la cadence de la commande au serveur en sert deux d'affilée.
+// Au-delà, l'onglet dit qu'elle n'est pas venue. Un refus pour la vitesse
+// rend son essai.
+constexpr int kMostLooksTries = 2;
+
 // LE NOM D'UN SET NEUF se cherche parmi ces rangs au plus : un catalogue de
 // langue qui ne laisse pas de place au rang donnerait le même nom à chacun.
 constexpr int kNewSetNameTries = 100;
@@ -39,6 +46,10 @@ constexpr std::string_view kFallbackSetPrefix = "Set ";
 
 bool ArmoryDesk::Served(const ro::sim::World& world) noexcept {
   return world.session().armory_protocol >= ro::net::kArmoryProtocolPieces;
+}
+
+bool ArmoryDesk::LooksServed(const ro::sim::World& world) noexcept {
+  return Served(world) && world.session().armory_looks_served;
 }
 
 ArmoryLocalRefusal ArmoryDesk::UnservedRefusal(const ro::sim::World& world) noexcept {
@@ -92,6 +103,8 @@ void ArmoryDesk::Open(ro::ui::ArmoryWindowState& state, ro::net::Connection& lin
 void ArmoryDesk::AskOpen(ro::net::Connection& link, const ro::sim::World& world,
                          std::uint32_t now_ms) {
   reopen_tries_ = 0;
+  looks_tries_ = 0;
+  looks_due_ms_.reset();
   Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
 }
 
@@ -106,6 +119,7 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   armory_.Close();
   sent_.clear();
   mannequins_.Release();
+  ForgetLooks();
 }
 
 bool ArmoryDesk::Held() const noexcept {
@@ -144,12 +158,63 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   const bool live = !notice_.text.empty() && now_ms_ - notice_ms_ < kNoticeMs;
   view_.notice = live ? std::string_view(notice_.text) : std::string_view();
   view_.notice_tone = notice_.tone;
+  // SANS LA RÈGLE DU SERVEUR, PAS D'ONGLET : rien ne se compose pour lui.
+  if (LooksServed(world)) {
+    ComposeLooksView(tables);
+    view_.looks = &looks_view_;
+  } else {
+    view_.looks = nullptr;
+  }
+}
+
+void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
+  const ro::sim::ArmoryLooks& looks = armory_.looks();
+  looks_.Refresh(looks, tables);
+  // LES PALIERS NE CHANGENT QU'AVEC LEURS TABLES : la base des succès et les
+  // titres arrivent une fois.
+  if (!tiers_composed_ || tables.achievements != tiers_achievements_ ||
+      tables.titles != tiers_titles_ || tables.look_achievements.data() != tiers_ids_.data() ||
+      tables.look_achievements.size() != tiers_ids_.size()) {
+    tiers_composed_ = true;
+    tiers_achievements_ = tables.achievements;
+    tiers_titles_ = tables.titles;
+    tiers_ids_ = tables.look_achievements;
+    look_tiers_ = ArmoryLookTiersOf(tables.achievements, tables.titles, tables.look_achievements);
+    look_tier_views_.clear();
+    look_tier_views_.reserve(look_tiers_.size());
+    for (const ArmoryLookTier& tier : look_tiers_) {
+      look_tier_views_.push_back(ro::ui::ArmoryLookTierView{
+          .threshold = tier.threshold, .name = tier.name, .reward = tier.reward});
+    }
+  }
+  looks_view_.looks = looks_.looks();
+  looks_view_.tiers = look_tier_views_;
+  looks_view_.revision = looks_.revision();
+  // ÉCHOUÉE : tenue, sans liste ni demande en vol, et sans plus d'essai.
+  looks_view_.failed = armory_.open() && !looks.complete() && !looks.receiving() &&
+                       !armory_.InFlight(ArmoryCommand::kLooks, 0) &&
+                       looks_tries_ >= kMostLooksTries;
+  looks_view_.loading = !looks.complete() && !looks_view_.failed;
 }
 
 void ArmoryDesk::ComposeMannequins(const ro::render::ActorLook* body,
                                    std::span<const std::uint16_t> drawn) {
   mannequins_.Refresh(armory_, body, drawn);
   sets_.Dress(mannequins_);
+}
+
+void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
+                              const ro::ui::ArmoryLooksState& looks) {
+  drawn_looks_.clear();
+  for (const std::uint32_t item_id : looks.vignettes_drawn) {
+    if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(item_id);
+        look != nullptr && look->sprite != 0) {
+      drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
+    }
+  }
+  look_vignettes_.Refresh(body, looks.tab_drawn, drawn_looks_);
+  // Les icônes ne se lisent que pour un onglet qui se montre.
+  looks_.Dress(look_vignettes_, looks.vignettes_drawn, looks.tab_drawn ? tables_.icons : nullptr);
 }
 
 void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
@@ -218,6 +283,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     Refuse(ArmoryLocalRefusal::kNotSent, now_ms);
   }
   ReopenIfIncomplete(state, link, world, now_ms);
+  AskLooksIfDue(state, link, world, now_ms);
 }
 
 void ArmoryDesk::Deposit(std::uint16_t bag_slot, ro::net::Connection& link,
@@ -241,6 +307,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   pieces_.Forget();
   sets_.Forget();
   mannequins_.Release();
+  ForgetLooks();
   sent_.clear();
   notice_ = {};
   reopen_tries_ = 0;
@@ -396,6 +463,14 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
     sent_.erase(sent);
   }
 
+  // LA COLLECTION : son arrivée ne se dit pas, la grille la montre, et un
+  // refus pour la vitesse se rejoue à son pas sans rien dire.
+  if (verdict.command == ArmoryCommand::kLooks) {
+    NoteLooksVerdict(verdict, now_ms);
+    if (verdict.result == ArmoryResult::kOk || verdict.result == ArmoryResult::kTooFast) {
+      return;
+    }
+  }
   if (verdict.command == ArmoryCommand::kOpen && verdict.result == ArmoryResult::kOk &&
       !armory_.list_incomplete()) {
     reopen_tries_ = 0;
@@ -468,6 +543,43 @@ void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,
   }
   ++reopen_tries_;
   Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
+}
+
+void ArmoryDesk::AskLooksIfDue(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                               const ro::sim::World& world, std::uint32_t now_ms) {
+  // ⚠ L'ONGLET S'EST DESSINÉ À L'IMAGE PRÉCÉDENTE : un joueur qui n'ouvre
+  // jamais la collection ne la fait jamais venir.
+  if (!state.open || !state.looks.tab_drawn || !LooksServed(world) || !armory_.open()) {
+    return;
+  }
+  const ro::sim::ArmoryLooks& looks = armory_.looks();
+  if (looks.complete() || looks.receiving() || armory_.InFlight(ArmoryCommand::kLooks, 0) ||
+      looks_tries_ >= kMostLooksTries) {
+    return;
+  }
+  // Le pas d'après un refus pour la vitesse, compté sans débordement.
+  if (looks_due_ms_.has_value() && static_cast<std::int32_t>(now_ms - *looks_due_ms_) < 0) {
+    return;
+  }
+  looks_due_ms_.reset();
+  ++looks_tries_;
+  Send(ArmoryCommand::kLooks, 0, {}, link, world, now_ms);
+}
+
+void ArmoryDesk::NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
+  if (verdict.result != ArmoryResult::kTooFast) {
+    return;
+  }
+  looks_due_ms_ = now_ms + ro::sim::kArmoryLooksCadenceMs;
+  looks_tries_ = std::max(0, looks_tries_ - 1);
+}
+
+void ArmoryDesk::ForgetLooks() {
+  looks_.Forget();
+  look_vignettes_.Release();
+  drawn_looks_.clear();
+  looks_tries_ = 0;
+  looks_due_ms_.reset();
 }
 
 std::string ArmoryDesk::PieceName(std::uint32_t piece_no) const {

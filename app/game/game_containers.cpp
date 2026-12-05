@@ -41,6 +41,7 @@
 #include "game/ui_stage.h"
 #include "game/warp_list_stage.h"
 #include "items/armory_desk.h"
+#include "items/armory_look_tiers.h"
 #include "items/item_move_refusal.h"
 #include "items/move_rooms.h"
 #include "items/reported_item.h"
@@ -261,7 +262,12 @@ void Game::StageContainers() {
                      .icons = pieces_.item_icons->has_value() ? &**pieces_.item_icons : nullptr,
                      .option_names = &*pieces_.random_option_names,
                      .jobs = &*pieces_.job_names,
-                     .server_db = &database_.base()},
+                     .server_db = &database_.base(),
+                     .achievements = pieces_.achievement_catalog->has_value()
+                                         ? &**pieces_.achievement_catalog
+                                         : nullptr,
+                     .titles = pieces_.titles->has_value() ? &**pieces_.titles : nullptr,
+                     .look_achievements = kArmoryLookAchievementIds},
         world_);
     pieces_.armory->ComposeIcons(windows_.armory->pieces_drawn);
     // LE CORPS DES MANNEQUINS : le personnage connecté à pied, son métier
@@ -280,6 +286,8 @@ void Game::StageContainers() {
     }
     pieces_.armory->ComposeMannequins(body.has_value() ? &*body : nullptr,
                                       windows_.armory->mannequins_drawn);
+    // Les pantins des looks portent le même corps.
+    pieces_.armory->ComposeLooks(body.has_value() ? &*body : nullptr, windows_.armory->looks);
   }
   windows_.armory_view = &pieces_.armory->view();
 }

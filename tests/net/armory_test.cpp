@@ -357,7 +357,8 @@ TEST_CASE("Armurerie : la commande, octet pour octet, et ses refus", "[net][armo
   // Un second clic ne la redemande pas.
   CHECK_FALSE(ro::net::RequestArmory(link, session, armory, ArmoryCommand::kWithdraw, 42, kNowMs));
   // Une commande inconnue non plus.
-  constexpr auto kUnknownCommand = static_cast<ArmoryCommand>(9);
+  constexpr auto kUnknownCommand =
+      static_cast<ArmoryCommand>(static_cast<std::uint8_t>(ArmoryCommand::kLooks) + 1);
   CHECK_FALSE(ro::net::RequestArmory(link, session, armory, kUnknownCommand, 0, kNowMs));
 
   // Le dépôt par place, et l'ouverture dont l'argument part nul.
@@ -369,6 +370,12 @@ TEST_CASE("Armurerie : la commande, octet pour octet, et ses refus", "[net][armo
   CHECK(server.Receive(ro::proto::CzMoonlightArmoryCmd::kWireSize) == deposit);
   const std::vector<std::uint8_t> open = {0x7A, 0x0F, 9, 0, 0, 0, 0, 0, 0};
   CHECK(server.Receive(ro::proto::CzMoonlightArmoryCmd::kWireSize) == open);
+
+  // La demande des looks part elle aussi sans argument.
+  REQUIRE(ro::net::RequestArmory(link, session, armory, ArmoryCommand::kLooks, 5, kNowMs));
+  CHECK(armory.InFlight(ArmoryCommand::kLooks, 0));
+  const std::vector<std::uint8_t> looks = {0x7A, 0x0F, 9, 0, 14, 0, 0, 0, 0};
+  CHECK(server.Receive(ro::proto::CzMoonlightArmoryCmd::kWireSize) == looks);
 
   // La fermeture part et fait tout oublier.
   REQUIRE(ro::net::RequestArmory(link, session, armory, ArmoryCommand::kClose, 0, kNowMs));
