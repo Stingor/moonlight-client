@@ -49,10 +49,32 @@ ro::formats::Image WhiteImage() {
   return white;
 }
 
+// Le demi-côté du quad blanc, en unités du monde.
+constexpr float kHalf = 40.0F;
+using QuadCorners = std::array<glm::vec3, 4>;
+// Le quad COUCHÉ, sous la caméra qui plonge : un solide.
+constexpr QuadCorners kLyingQuad = {glm::vec3{-kHalf, 0.0F, -kHalf}, glm::vec3{kHalf, 0.0F, -kHalf},
+                                    glm::vec3{kHalf, 0.0F, kHalf}, glm::vec3{-kHalf, 0.0F, kHalf}};
+
+// Les deux axes de l'écran et l'axe de visée de la caméra par défaut, lus dans
+// sa matrice de vue.
+glm::vec3 ViewRow(int row) {
+  const glm::mat4 view = ro::render::Camera{}.ViewMatrix();
+  return glm::vec3(view[0][row], view[1][row], view[2][row]);
+}
+
+// Le quad DRESSÉ FACE À LA CAMÉRA par défaut, au même endroit : une image.
+QuadCorners FacingQuad() {
+  const glm::vec3 right = ViewRow(0) * kHalf;
+  const glm::vec3 up = ViewRow(1) * kHalf;
+  return {-right - up, right - up, right + up, -right + up};
+}
+
 // Le rouge du pixel du centre après avoir peint le quad blanc dans ce mélange.
 int CentreRedAfterPainting(const ro::render::GlContext& context, std::int32_t blend_source,
                            std::int32_t blend_destination,
-                           const ro::render::EffectLighting& lighting) {
+                           const ro::render::EffectLighting& lighting,
+                           const QuadCorners& corners = kLyingQuad) {
   auto target = ro::render::OffscreenTarget::Create(kSide, kSide);
   REQUIRE(target.has_value());
   target->Bind();
@@ -62,10 +84,8 @@ int CentreRedAfterPainting(const ro::render::GlContext& context, std::int32_t bl
 
   const ro::formats::Image white = WhiteImage();
   const std::string path = "essai\\white.bmp";
-  constexpr float kHalf = 40.0F;
   ro::render::EffectWorldQuad quad;
-  quad.corners = {glm::vec3{-kHalf, 0.0F, -kHalf}, glm::vec3{kHalf, 0.0F, -kHalf},
-                  glm::vec3{kHalf, 0.0F, kHalf}, glm::vec3{-kHalf, 0.0F, kHalf}};
+  quad.corners = corners;
   quad.texture_uv = {glm::vec2{0.0F, 0.0F}, glm::vec2{1.0F, 0.0F}, glm::vec2{1.0F, 1.0F},
                      glm::vec2{0.0F, 1.0F}};
   quad.blend_source = blend_source;
@@ -172,4 +192,48 @@ TEST_CASE("Lumière d'effet : la matière prend la lumière de la carte selon sa
   // UNE SOURCE SOUS LE QUAD n'éclaire pas sa face vue : c'est son dos qu'elle frappe.
   const int from_below = painted_under(glm::vec3(0.0F, -1.0F, 0.0F));
   CHECK(from_below == grazed);
+}
+
+TEST_CASE("Lumière d'effet : un quad tourné vers la caméra est une image",
+          "[render][effect_lighting]") {
+  // L'axe de visée regarde vers les profondeurs négatives de la vue.
+  const glm::vec3 view_forward = -ViewRow(2);
+  ro::render::EffectWorldQuad quad;
+  quad.corners = FacingQuad();
+  CHECK(ro::render::EffectQuadFacesCamera(quad, view_forward));
+  // Retourné, c'est la même image vue de dos.
+  quad.corners = {quad.corners[1], quad.corners[0], quad.corners[3], quad.corners[2]};
+  CHECK(ro::render::EffectQuadFacesCamera(quad, view_forward));
+  // Couché sous une caméra qui plonge de quarante-cinq degrés : un solide.
+  quad.corners = kLyingQuad;
+  CHECK_FALSE(ro::render::EffectQuadFacesCamera(quad, view_forward));
+  // Aplati jusqu'à rien : ni l'un ni l'autre.
+  quad.corners = {glm::vec3(0.0F), glm::vec3(0.0F), glm::vec3(0.0F), glm::vec3(0.0F)};
+  CHECK_FALSE(ro::render::EffectQuadFacesCamera(quad, view_forward));
+}
+
+TEST_CASE("Lumière d'effet : une image ne prend pas la lumière du donjon",
+          "[render][effect_lighting][snapshot]") {
+  auto context = ro::render::GlContext::CreateHeadless(kSide, kSide);
+  if (!context) SKIP("pas de contexte OpenGL : " + ro::core::Describe(context.error()));
+  constexpr float kDungeonAmbient = 0.4F;
+  constexpr float kDungeonDiffuse = 0.3F;
+  const ro::render::EffectLighting dungeon{
+      .light = {.ambient = glm::vec3(kDungeonAmbient), .diffuse = glm::vec3(kDungeonDiffuse)}};
+  const int unlit = CentreRedAfterPainting(**context, ro::render::kEffectRenderBlendSourceAlpha,
+                                           ro::render::kEffectRenderBlendInverseSourceAlpha,
+                                           ro::render::EffectLighting(), FacingQuad());
+  REQUIRE(unlit > kFull / 2);
+  const int picture = CentreRedAfterPainting(**context, ro::render::kEffectRenderBlendSourceAlpha,
+                                             ro::render::kEffectRenderBlendInverseSourceAlpha,
+                                             dungeon, FacingQuad());
+  CHECK(picture == unlit);
+  // L'HEURE, ELLE, l'assombrit comme un corps.
+  const ro::render::EffectLighting night{.light = {.daylight = glm::vec3(kNightDaylight)}};
+  const int at_night =
+      CentreRedAfterPainting(**context, ro::render::kEffectRenderBlendSourceAlpha,
+                             ro::render::kEffectRenderBlendInverseSourceAlpha, night, FacingQuad());
+  const int expected_night = static_cast<int>(kNightDaylight * static_cast<float>(unlit));
+  CHECK(at_night >= expected_night - kLevelTolerance);
+  CHECK(at_night <= expected_night + kLevelTolerance);
 }

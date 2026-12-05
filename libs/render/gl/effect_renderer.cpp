@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -101,7 +102,8 @@ layout(location = 4) in float a_fogged;
 // Un pour un quad APLATI au premier plan : sa texture se pose sans correction
 // de perspective, comme sur un sommet dont la profondeur est la même partout.
 layout(location = 5) in float a_affine;
-// Un pour un quad de MATIÈRE, zéro pour une lueur : voir `EffectLighting`.
+// Zéro pour une lueur, un pour un SOLIDE, deux pour une IMAGE : voir
+// `EffectLighting` et `EffectQuadFacesCamera`.
 layout(location = 6) in float a_lit;
 
 uniform mat4 u_view_projection;
@@ -155,6 +157,8 @@ flat in float v_lit;
 uniform sampler2D u_texture;
 // La position de la caméra : la face éclairée est celle qu'elle voit.
 uniform vec3 u_eye;
+// Ce que l'ombre du soleil laisse à une image : voir `SunShadowView::sprite_shade`.
+uniform vec3 u_sun_shade;
 
 layout(location = 0) out vec4 frag_color;
 // LA LUEUR, que le halo des effets relit : voir `BloomPass`. Elle reçoit la
@@ -175,7 +179,12 @@ void main() {
         discard;
     }
     vec3 light = vec3(1.0);
-    if (v_lit > 0.5) {
+    if (v_lit > 1.5) {
+        // UNE IMAGE s'éclaire comme un corps : l'heure et l'ombre du soleil, pas
+        // la lumière de la carte.
+        light = mix(u_sun_shade, vec3(1.0), SunVisibility()) * u_daylight +
+                PointSurfaceLighting(surface_normal);
+    } else if (v_lit > 0.5) {
         // UN QUAD D'EFFET SE MONTRE DES DEUX CÔTÉS, et c'est la face vue qui
         // s'éclaire : celle d'une pointe tournée vers le soleil, ou son dos.
         vec3 seen = dot(surface_normal, u_eye - v_world_position) < 0.0 ? -surface_normal
@@ -192,8 +201,16 @@ void main() {
 
 constexpr std::size_t kVerticesPerQuad = 6;
 
-// L'emplacement de `a_lit`.
+// L'emplacement de `a_lit`, et ses trois valeurs.
 constexpr GLuint kLitAttribute = 6;
+constexpr float kLitGlow = 0.0F;
+constexpr float kLitSolid = 1.0F;
+constexpr float kLitPicture = 2.0F;
+
+// LE COSINUS AU-DELÀ DUQUEL UN QUAD FAIT FACE À LA CAMÉRA : cinq degrés. Un
+// bâtisseur tourné vers elle arrondit ses angles au degré ; une géométrie posée
+// dans le monde ne s'aligne jamais sur une caméra qui plonge.
+constexpr float kFacingCosine = 0.996F;
 
 // L'alpha le plus haut qu'un sommet porte.
 constexpr std::uint8_t kOpaqueAlpha = 255;
@@ -208,6 +225,13 @@ float SquaredDistance(const glm::vec3& left, const glm::vec3& right) {
 }
 
 }  // namespace
+
+bool EffectQuadFacesCamera(const EffectWorldQuad& quad, const glm::vec3& view_forward) {
+  const glm::vec3 across =
+      glm::cross(quad.corners[1] - quad.corners[0], quad.corners[3] - quad.corners[0]);
+  const float span = glm::length(across);
+  return span > 0.0F && std::abs(glm::dot(across / span, view_forward)) > kFacingCosine;
+}
 
 bool EffectBlendReceivesLight(std::int32_t source_blend, std::int32_t destination_blend) {
   const GLenum source = BlendFactorOf(source_blend, kSilentSourceBlend);
@@ -288,6 +312,7 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, const glm::vec
   program_.SetVector3("u_eye", eye);
   SetSceneLightUniforms(program_, lighting.light);
   SetSunShadowUniforms(program_, lighting.sun, SunShadowLayer::kWorld);
+  program_.SetVector3("u_sun_shade", lighting.sun.sprite_shade);
   SetPointLightUniforms(program_, lighting.points != nullptr ? *lighting.points : PointLightSet());
 
   // ⚠ LES QUADS VOISINS D'UNE MÊME TEXTURE ET D'UN MÊME MÉLANGE PARTENT
@@ -668,11 +693,13 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
       // aplati passe HORS DU BROUILLARD : sa profondeur n'en est plus une.
       const float fog_factor = !in_front && EffectLotIsFogged(lot->render_word) ? 1.0F : 0.0F;
       // LA MATIÈRE S'ÉCLAIRE, la lueur non ; et ce qu'« assombrir » peint en
-      // alpha reste une lueur teinte.
-      const float lit =
-          !prepared.darkened && EffectBlendReceivesLight(blend_mode.source, blend_mode.destination)
-              ? 1.0F
-              : 0.0F;
+      // alpha reste une lueur teinte. Une matière tournée vers la caméra est
+      // une IMAGE — une carte, un papier —, et prend la lumière d'un corps.
+      float lit = kLitGlow;
+      if (!prepared.darkened &&
+          EffectBlendReceivesLight(blend_mode.source, blend_mode.destination)) {
+        lit = EffectQuadFacesCamera(quad, view_forward) ? kLitPicture : kLitSolid;
+      }
       for (std::size_t vertex = 0; vertex < kEffectQuadVertexCount; ++vertex) {
         const std::size_t corner = kEffectQuadVertexCorners[vertex];
         vertices_.push_back(EffectVertex{(*placed)[vertex].position, quad.texture_uv[corner],

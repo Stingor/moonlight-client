@@ -118,11 +118,18 @@ struct DrawnWorldQuads {
   std::optional<EffectDye> dye;
 };
 
-// LA LUMIÈRE QU'UN EFFET DE MATIÈRE REÇOIT : celle du décor. Une pointe de
-// terre est un rocher posé sur la carte, et elle s'éclaire comme lui — la
-// lumière de la carte selon la face que la caméra en voit, l'ombre du soleil
-// que le monde porte sur elle, et les lumières ponctuelles qui s'y ajoutent
-// sans que la nuit les baisse.
+// LA LUMIÈRE QU'UN EFFET DE MATIÈRE REÇOIT, selon ce qu'il est.
+//
+// UN SOLIDE s'éclaire comme le décor : une pointe de terre est un rocher posé
+// sur la carte — la lumière de la carte selon la face que la caméra en voit,
+// l'ombre du soleil que le monde porte sur elle.
+//
+// UNE IMAGE — un quad tourné vers la caméra, voir `EffectQuadFacesCamera` —
+// s'éclaire comme un corps : l'heure et l'ombre du soleil, sans la lumière de
+// la carte. Une carte de tarot n'est pas plus sombre en donjon que le monstre
+// qu'elle frappe.
+//
+// Les lumières ponctuelles s'ajoutent aux deux, sans que la nuit les baisse.
 //
 // ⚠ SEULS LES QUADS MÉLANGÉS PAR LEUR ALPHA S'ÉCLAIRENT : une lueur additive
 // EST de la lumière, et ni la nuit ni l'ombre ne l'éteignent. Voir
@@ -145,6 +152,12 @@ struct EffectLighting {
 // facteur qui lit la destination n'en sont pas.
 [[nodiscard]] bool EffectBlendReceivesLight(std::int32_t source_blend,
                                             std::int32_t destination_blend);
+
+// Vrai quand `quad` fait face à la caméra qui regarde le long de `view_forward`
+// — à cinq degrés près, d'un côté ou de l'autre : c'est une IMAGE, que son
+// bâtisseur a tournée vers elle. Voir `EffectLighting`.
+[[nodiscard]] bool EffectQuadFacesCamera(const EffectWorldQuad& quad,
+                                         const glm::vec3& view_forward);
 
 // UN LOT DE QUADS D'ÉCRAN, et l'image qu'ils partagent.
 //
