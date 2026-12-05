@@ -26878,3 +26878,51 @@ tr: En el Inventory
 
 fr: Ouvre l'armurerie.
 tr: Abre la armería.
+
+fr: Coiffe
+tr: Cabeza
+
+fr: Acquis
+tr: Obtenidos
+
+fr: Acquis par le compte.
+tr: Obtenida por la cuenta.
+
+fr: Manquants
+tr: Faltantes
+
+fr: Acquis d'abord
+tr: Obtenidos primero
+
+fr: %d / %d looks · %.1f %%
+tr: %d / %d apariencias · %.1f %%
+
+fr: Paliers : %d / %d
+tr: Hitos: %d / %d
+
+fr: %d looks · %.*s
+tr: %d apariencias · %.*s
+
+fr: Prochain palier : %.*s, à %d looks (encore %d)
+tr: Próximo hito: %.*s, con %d apariencias (faltan %d)
+
+fr: Tous les paliers sont atteints.
+tr: Todos los hitos alcanzados.
+
+fr: Rangez-le une fois dans l'armurerie pour l'acquérir.
+tr: Guárdalo una vez en la armería para obtenerlo.
+
+fr: Réception de la collection...
+tr: Recibiendo la colección...
+
+fr: Le catalogue des looks est vide.
+tr: El catálogo de apariencias está vacío.
+
+fr: Aucun look ne répond.
+tr: Ninguna apariencia coincide.
+
+fr: Looks
+tr: Apariencias
+
+fr: Nom d'un look
+tr: Nombre de una apariencia

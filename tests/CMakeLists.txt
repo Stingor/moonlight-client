@@ -870,6 +870,7 @@ add_executable(ro_tests
     ui/status_portrait_overlay_test.cpp
     ui/card_album_link_test.cpp
     ui/card_album_window_test.cpp
+    ui/armory_looks_test.cpp
     ui/armory_on_me_test.cpp
     ui/armory_samples.cpp
     ui/armory_sets_test.cpp
@@ -1182,6 +1183,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/pet_staff_words_test.cpp
         app/monster_sheet_test.cpp
         app/armory_desk_test.cpp
+        app/armory_look_vignettes_test.cpp
         app/armory_open_test.cpp
         app/armory_mannequins_test.cpp
         app/card_album_view_test.cpp

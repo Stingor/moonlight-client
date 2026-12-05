@@ -1,0 +1,170 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include <imgui.h>
+
+#include "ro/ui/skin_art.h"
+
+namespace ro::ui {
+
+// LA COLLECTION DE LOOKS : le quatrième onglet de l'armurerie, un catalogue des
+// costumes à la façon de l'album de cards.
+//
+// UN LOOK EST UNE APPARENCE, PAS UN OBJET : deux costumes qui portent le même
+// sprite font un seul look, que ranger l'un ou l'autre ouvre. Un costume sans
+// sprite — une aura, un costume invisible — est un look à lui seul. Un look
+// est ACQUIS au compte Moonlight dès qu'une pièce qui le porte a été rangée une
+// fois dans l'armurerie, et il le reste, même si la pièce ressort.
+//
+// SA VIGNETTE est le personnage connecté coiffé du look ; celle d'un look sans
+// sprite est l'icône de son objet. En couleur s'il est acquis, en silhouette
+// s'il manque. Des PALIERS suivent la collection, comme ceux de l'album.
+//
+// ⚠ `ui` NE POSSÈDE AUCUN ÉTAT DE JEU : `app` compose la vue à chaque image, et
+// l'onglet n'émet que des intentions de consultation — aucun geste n'y change
+// quoi que ce soit.
+
+// L'EMPLACEMENT D'UN LOOK, un filtre chacun : une coiffe de costume tient les
+// trois étages à la fois, il n'y a donc que coiffe ou cape.
+enum class ArmoryLookSlot : std::uint8_t { kHead, kGarment };
+inline constexpr std::size_t kArmoryLookSlotCount = 2;
+
+// Le libellé d'un look de cet emplacement : « Coiffe », « Cape ».
+[[nodiscard]] const char* ArmoryLookSlotLabel(ArmoryLookSlot slot);
+// Le libellé du filtre, au pluriel : « Coiffes », « Capes ».
+[[nodiscard]] const char* ArmoryLookSlotFilterLabel(ArmoryLookSlot slot);
+
+// UN LOOK DU CATALOGUE.
+struct ArmoryLookView {
+  // L'OBJET QUI LE REPRÉSENTE, pour son nom, sa description et son icône. Il
+  // désigne le look dans les intentions et dans le relevé des vignettes.
+  std::uint32_t item_id = 0;
+  // Son nom, prêt à montrer.
+  std::string_view name;
+  ArmoryLookSlot slot = ArmoryLookSlot::kHead;
+  bool acquired = false;
+  // LE LOOK A-T-IL UN SPRITE ? Sans sprite, le pantin ne montrerait rien :
+  // l'icône le remplace.
+  bool has_sprite = true;
+  // LE PANTIN, TOUJOURS EN COULEUR, à la boîte `kArmoryMannequin*Pixels` :
+  // c'est l'onglet qui l'assombrit en silhouette quand le look manque. Vide :
+  // une forme d'attente le remplace.
+  SkinImage vignette;
+  // L'ICÔNE DE L'OBJET, montrée à la place du pantin d'un look sans sprite,
+  // assombrie de même quand il manque.
+  SkinImage icon;
+};
+
+// UN PALIER DE LA COLLECTION : atteint quand le compte a acquis au moins
+// `threshold` looks. Les seuils viennent du serveur, jamais d'ici.
+struct ArmoryLookTierView {
+  int threshold = 0;
+  // Son nom, prêt à montrer.
+  std::string_view name;
+  // Ce qu'il rapporte, déjà écrit ; vide : rien à dire.
+  std::string_view reward;
+};
+
+// CE QUE L'ONGLET SAIT DE LA COLLECTION, posé par l'appelant à chaque image.
+struct ArmoryLooksView {
+  std::span<const ArmoryLookView> looks;
+  // Dans n'importe quel ordre : l'onglet les range par seuil.
+  std::span<const ArmoryLookTierView> tiers;
+  // CHANGE QUAND LE CATALOGUE OU UN LOOK CHANGE : c'est ce qui refait l'ordre
+  // et les comptes, et rien d'autre. Une vignette qui arrive ne la fait pas
+  // bouger.
+  std::uint32_t revision = 0;
+  // Le catalogue arrive encore.
+  bool loading = false;
+};
+
+// LE FILTRE D'ACQUISITION.
+enum class ArmoryLookOwnership : std::uint8_t { kAll, kAcquired, kMissing };
+inline constexpr std::size_t kArmoryLookOwnershipCount = 3;
+
+// LE TRI. Chacun départage par le nom, puis par l'objet.
+enum class ArmoryLookSort : std::uint8_t {
+  kName,
+  // Les coiffes, puis les capes.
+  kSlot,
+  // Les acquis, puis les manquants.
+  kAcquiredFirst,
+};
+inline constexpr std::size_t kArmoryLookSortCount = 3;
+
+// LE TEINT D'UNE SILHOUETTE, multiplié à l'image en couleur : la forme reste,
+// assombrie, sans couleur.
+inline constexpr ImU32 kArmoryLookSilhouetteTint = IM_COL32(0, 0, 0, 150);
+
+// LE BILAN DE LA COLLECTION ENTIÈRE, sans recherche ni filtre.
+struct ArmoryLookTally {
+  int total = 0;
+  int acquired = 0;
+  std::array<int, kArmoryLookSlotCount> slot_total{};
+  std::array<int, kArmoryLookSlotCount> slot_acquired{};
+};
+[[nodiscard]] ArmoryLookTally TallyArmoryLooks(std::span<const ArmoryLookView> looks);
+
+// OÙ EN SONT LES PALIERS pour `acquired` looks acquis : combien sont atteints,
+// et le prochain — nul quand tous le sont.
+struct ArmoryLookTierProgress {
+  int reached = 0;
+  const ArmoryLookTierView* next = nullptr;
+};
+[[nodiscard]] ArmoryLookTierProgress ArmoryLookTierProgressOf(
+    std::span<const ArmoryLookTierView> tiers, int acquired);
+
+// LE LOOK RÉPOND-IL À LA RECHERCHE ? Son nom, à la casse ASCII près. Une
+// recherche vide ne cache rien.
+[[nodiscard]] bool ArmoryLookMatches(const ArmoryLookView& look, std::string_view needle);
+
+// Ce que l'onglet garde d'une image à l'autre, dans l'état de la fenêtre.
+struct ArmoryLooksState {
+  ArmoryLookOwnership ownership = ArmoryLookOwnership::kAll;
+  // L'emplacement filtré ; vide : tous.
+  std::optional<ArmoryLookSlot> slot;
+  ArmoryLookSort sort = ArmoryLookSort::kName;
+
+  // L'ORDRE DES VIGNETTES : des rangs dans `looks`, filtrés et triés, refaits
+  // quand l'un de ce qui les a produits change.
+  std::vector<int> order;
+  // Les comptes des filtres d'acquisition, sous la recherche et l'emplacement.
+  std::array<int, kArmoryLookOwnershipCount> ownership_counts{};
+  // Les acquis et le total de chaque emplacement, sous la recherche seule.
+  std::array<int, kArmoryLookSlotCount> slot_acquired{};
+  std::array<int, kArmoryLookSlotCount> slot_total{};
+  // Le bilan de la collection entière.
+  ArmoryLookTally tally;
+  bool order_ready = false;
+  std::uint32_t order_revision = 0;
+  std::string order_search;
+  ArmoryLookOwnership order_ownership = ArmoryLookOwnership::kAll;
+  std::optional<ArmoryLookSlot> order_slot;
+  ArmoryLookSort order_sort = ArmoryLookSort::kName;
+
+  // LE LOOK QUI SE DESSINE MÊME HORS DE VUE : celui dont le menu est ouvert.
+  // ImGui ferme un menu dont l'objet ne se pose plus.
+  std::optional<std::uint32_t> held_look;
+
+  // ⚠ DEUX RELEVÉS, PAS DES RÉGLAGES, lus par `app` après l'image :
+  // l'onglet s'est-il dessiné — sinon ses pantins se libèrent —, et les looks
+  // À SPRITE dont le pantin s'est posé, par leur objet, dans l'ordre du dessin.
+  // Seuls ceux-là se peignent.
+  bool tab_drawn = false;
+  std::vector<std::uint32_t> vignettes_drawn;
+};
+
+// Refait l'ordre et les comptes si la révision, la recherche, un filtre ou le
+// tri a changé depuis la dernière fois.
+void RefreshArmoryLookOrder(ArmoryLooksState& state, const ArmoryLooksView& view,
+                            std::string_view search);
+
+}  // namespace ro::ui

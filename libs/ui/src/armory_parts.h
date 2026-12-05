@@ -74,6 +74,10 @@ void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
 void DrawArmorySetsTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                        float bottom_room, ArmoryWindowAction& action);
 
+// L'onglet Looks : la collection des costumes. Voir `ro/ui/armory_look_model.h`.
+void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, const SkinArt& art,
+                        float bottom_room, ArmoryWindowAction& action);
+
 // La fiche du set ouvert, sous la barre d'onglets.
 void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                         const SkinArt& art, float bottom_room, ArmoryWindowAction& action);

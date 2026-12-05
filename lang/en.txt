@@ -26878,3 +26878,51 @@ tr: In the Inventory
 
 fr: Ouvre l'armurerie.
 tr: Opens the armory.
+
+fr: Coiffe
+tr: Headgear
+
+fr: Acquis
+tr: Unlocked
+
+fr: Acquis par le compte.
+tr: Unlocked by the account.
+
+fr: Manquants
+tr: Missing
+
+fr: Acquis d'abord
+tr: Unlocked first
+
+fr: %d / %d looks · %.1f %%
+tr: %d / %d looks · %.1f %%
+
+fr: Paliers : %d / %d
+tr: Milestones: %d / %d
+
+fr: %d looks · %.*s
+tr: %d looks · %.*s
+
+fr: Prochain palier : %.*s, à %d looks (encore %d)
+tr: Next milestone: %.*s, at %d looks (%d to go)
+
+fr: Tous les paliers sont atteints.
+tr: All milestones reached.
+
+fr: Rangez-le une fois dans l'armurerie pour l'acquérir.
+tr: Store it once in the armory to unlock it.
+
+fr: Réception de la collection...
+tr: Receiving the collection...
+
+fr: Le catalogue des looks est vide.
+tr: The look catalog is empty.
+
+fr: Aucun look ne répond.
+tr: No look matches.
+
+fr: Looks
+tr: Looks
+
+fr: Nom d'un look
+tr: Look name

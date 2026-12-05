@@ -52,6 +52,8 @@ add_library(ro_ui STATIC
     src/tracker_panel.cpp
     src/afk_clock.cpp
     src/align_grid.cpp
+    src/armory_look_model.cpp
+    src/armory_looks.cpp
     src/armory_on_me.cpp
     src/armory_piece_row.cpp
     src/armory_pieces.cpp

@@ -1,0 +1,431 @@
+// L'onglet Looks de l'armurerie : la collection des costumes, ses filtres, ses
+// paliers et sa grille de vignettes. Le modèle est dans `armory_look_model.cpp`.
+
+#include <algorithm>
+#include <array>
+#include <cfloat>
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include <imgui.h>
+
+#include "ro/core/i18n.h"
+#include "ro/ui/armory_look_model.h"
+#include "ro/ui/skin_popup.h"
+#include "ro/ui/skin_tooltip.h"
+#include "ro/ui/skin_widgets.h"
+
+#include "armory_parts.h"
+#include "ui_scale.h"
+#include "ui_text.h"
+
+namespace ro::ui {
+namespace {
+
+// Le libellé d'un filtre d'acquisition.
+[[nodiscard]] const char* OwnershipLabel(ArmoryLookOwnership ownership) {
+  switch (ownership) {
+    case ArmoryLookOwnership::kAll:
+      return core::Tr("Tous");
+    case ArmoryLookOwnership::kAcquired:
+      return core::Tr("Acquis");
+    case ArmoryLookOwnership::kMissing:
+      return core::Tr("Manquants");
+  }
+  return "";
+}
+// Les tris, dans l'ordre de `ArmoryLookSort`.
+constexpr std::array<const char*, kArmoryLookSortCount> kSortLabels = {
+    core::TrText("Nom"), core::TrText("Emplacement"), core::TrText("Acquis d'abord")};
+// La largeur du choix du tri, en pixels d'art.
+constexpr float kSortComboPixels = 130.0F;
+
+// LA VIGNETTE, en pixels d'art : la boîte du mannequin réduite aux trois
+// quarts, ses proportions gardées.
+constexpr float kVignetteScale = 0.75F;
+constexpr float kTilePaddingPixels = 4.0F;
+constexpr float kTileGapPixels = 6.0F;
+constexpr float kTileRounding = 5.0F;
+constexpr ImU32 kTileFill = IM_COL32(0, 0, 0, 14);
+constexpr ImU32 kTileEdge = IM_COL32(0, 0, 0, 70);
+// Un look acquis : un filet de la couleur d'une pièce rangée.
+constexpr ImU32 kTileEdgeAcquired = IM_COL32(86, 168, 92, 255);
+// La vignette d'une couleur pleine : multipliée par rien.
+constexpr ImU32 kVignetteUntinted = IM_COL32(255, 255, 255, 255);
+
+// LA FORME D'ATTENTE d'une vignette pas encore peinte, en fractions de la
+// boîte : la tête, le buste.
+constexpr ImU32 kWaitingShape = IM_COL32(0, 0, 0, 34);
+constexpr float kHeadCenterY = 0.30F;
+constexpr float kHeadRadius = 0.13F;
+constexpr float kBodyTop = 0.46F;
+constexpr float kBodyBottom = 0.86F;
+constexpr float kBodyHalfWidth = 0.17F;
+// L'icône d'un look sans sprite s'agrandit au plus de tant.
+constexpr float kIconMostZoom = 2.0F;
+
+// LA BARRE DES PALIERS : sa piste, son remplissage, la marque d'un palier
+// atteint et celle d'un palier à venir.
+constexpr float kTierBarPixels = 8.0F;
+constexpr float kTierBarRounding = 3.0F;
+constexpr float kTierMarkHalfWidthPixels = 1.5F;
+constexpr float kTierMarkOverhangPixels = 2.0F;
+constexpr ImU32 kTierBarTrack = IM_COL32(0, 0, 0, 40);
+constexpr ImU32 kTierBarFill = IM_COL32(86, 168, 92, 255);
+constexpr ImU32 kTierMarkReached = IM_COL32(214, 170, 60, 255);
+constexpr ImU32 kTierMarkAhead = IM_COL32(70, 70, 70, 255);
+constexpr float kPercent = 100.0F;
+
+[[nodiscard]] ImVec2 VignetteSize() {
+  return ImVec2(Px(kArmoryMannequinWidthPixels * kVignetteScale),
+                Px(kArmoryMannequinHeightPixels * kVignetteScale));
+}
+
+[[nodiscard]] ImVec2 TileSize() {
+  const ImVec2 vignette = VignetteSize();
+  const float padding = Px(kTilePaddingPixels);
+  return ImVec2(
+      vignette.x + 2.0F * padding,
+      vignette.y + 2.0F * padding + ImGui::GetStyle().ItemSpacing.y + ImGui::GetTextLineHeight());
+}
+
+// LES FILTRES D'ACQUISITION, avec leur compte, puis le tri calé à droite.
+void DrawOwnershipLine(ArmoryLooksState& looks, const SkinArt& art) {
+  std::array<char, 96> label = {};
+  for (std::size_t rank = 0; rank < kArmoryLookOwnershipCount; ++rank) {
+    const auto ownership = static_cast<ArmoryLookOwnership>(rank);
+    std::snprintf(label.data(), label.size(), "%s (%d)###acquisition%zu", OwnershipLabel(ownership),
+                  looks.ownership_counts[rank], rank);
+    if (rank > 0) {
+      ImGui::SameLine();
+    }
+    if (SkinSmallToggleButton(label.data(), looks.ownership == ownership, art)) {
+      looks.ownership = ownership;
+    }
+  }
+  const char* const sort_title = core::Tr("Tri");
+  const float sort_width =
+      ImGui::CalcTextSize(sort_title).x + ImGui::GetStyle().ItemSpacing.x + Px(kSortComboPixels);
+  ImGui::SameLine();
+  if (ImGui::GetContentRegionAvail().x >= sort_width) {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - sort_width);
+  } else {
+    ImGui::NewLine();
+  }
+  ImGui::AlignTextToFramePadding();
+  ImGui::TextUnformatted(sort_title);
+  ImGui::SameLine();
+  ImGui::SetNextItemWidth(Px(kSortComboPixels));
+  int chosen = static_cast<int>(looks.sort);
+  if (SkinCombo("##tri_looks", &chosen, kSortLabels, art)) {
+    looks.sort = static_cast<ArmoryLookSort>(chosen);
+  }
+}
+
+// UN FILTRE PAR EMPLACEMENT, avec ses acquis sur son total. Les boutons passent
+// à la ligne plutôt que de sortir de la fenêtre.
+void DrawSlotFilters(ArmoryLooksState& looks, const SkinArt& art) {
+  const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+  const float gap = ImGui::GetStyle().ItemSpacing.x;
+  std::array<char, 96> label = {};
+  float next_x = 0.0F;
+  for (std::size_t rank = 0; rank <= kArmoryLookSlotCount; ++rank) {
+    // Le rang zéro est « Tout », les emplacements suivent.
+    const bool all = rank == 0;
+    const auto slot = static_cast<ArmoryLookSlot>(all ? 0 : rank - 1);
+    if (all) {
+      std::snprintf(label.data(), label.size(), "%s###emplacement%zu", core::Tr("Tout"), rank);
+    } else {
+      std::snprintf(label.data(), label.size(), "%s %d/%d###emplacement%zu",
+                    ArmoryLookSlotFilterLabel(slot), looks.slot_acquired[rank - 1],
+                    looks.slot_total[rank - 1], rank);
+    }
+    const float width = SkinSmallButtonWidth(label.data(), art);
+    if (rank > 0 && next_x + width <= right) {
+      ImGui::SameLine();
+    }
+    const bool active = all ? !looks.slot.has_value() : looks.slot == slot;
+    if (SkinSmallToggleButton(label.data(), active, art)) {
+      if (all) {
+        looks.slot.reset();
+      } else {
+        looks.slot = slot;
+      }
+    }
+    next_x = ImGui::GetItemRectMax().x + gap;
+  }
+}
+
+// L'infobulle de la barre : chaque palier, atteint ou non, et ce qu'il
+// rapporte.
+void DrawTiersTooltip(std::span<const ArmoryLookTierView> tiers, int acquired) {
+  std::vector<const ArmoryLookTierView*> sorted;
+  sorted.reserve(tiers.size());
+  for (const ArmoryLookTierView& tier : tiers) {
+    sorted.push_back(&tier);
+  }
+  std::ranges::stable_sort(sorted, {}, &ArmoryLookTierView::threshold);
+  if (!BeginSkinTooltip()) {
+    return;
+  }
+  for (const ArmoryLookTierView* tier : sorted) {
+    std::array<char, 160> line = {};
+    std::snprintf(line.data(), line.size(), core::Tr("%d looks · %.*s"), tier->threshold,
+                  static_cast<int>(tier->name.size()), tier->name.data());
+    if (tier->threshold <= acquired) {
+      ColoredText(kTierMarkReached, line.data());
+    } else {
+      FaintText(line.data());
+    }
+    if (!tier->reward.empty()) {
+      ImGui::SameLine();
+      FaintText(tier->reward);
+    }
+  }
+  EndSkinTooltip();
+}
+
+// LE BILAN ET LES PALIERS : les acquis sur le total, la barre où chaque palier
+// a sa marque, et le prochain palier.
+void DrawTierBar(const ArmoryLooksState& looks, const ArmoryLooksView& view) {
+  const ArmoryLookTally& tally = looks.tally;
+  const ArmoryLookTierProgress progress = ArmoryLookTierProgressOf(view.tiers, tally.acquired);
+  const float percent = tally.total > 0 ? kPercent * static_cast<float>(tally.acquired) /
+                                              static_cast<float>(tally.total)
+                                        : 0.0F;
+  std::array<char, 128> left = {};
+  std::snprintf(left.data(), left.size(), core::Tr("%d / %d looks · %.1f %%"), tally.acquired,
+                tally.total, static_cast<double>(percent));
+  ImGui::TextUnformatted(left.data());
+  if (!view.tiers.empty()) {
+    std::array<char, 96> right = {};
+    std::snprintf(right.data(), right.size(), core::Tr("Paliers : %d / %d"), progress.reached,
+                  static_cast<int>(view.tiers.size()));
+    const float right_width = ImGui::CalcTextSize(right.data()).x;
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(
+        std::max(ImGui::GetCursorPosX(),
+                 ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - right_width));
+    ImGui::TextUnformatted(right.data());
+  }
+
+  // L'ÉCHELLE DE LA BARRE : le catalogue, ou le plus haut palier s'il le
+  // dépasse — un palier hors d'atteinte reste au bout.
+  int scale = tally.total;
+  for (const ArmoryLookTierView& tier : view.tiers) {
+    scale = std::max(scale, tier.threshold);
+  }
+  const ImVec2 top = ImGui::GetCursorScreenPos();
+  const float width = ImGui::GetContentRegionAvail().x;
+  const float bar = Px(kTierBarPixels);
+  const float overhang = Px(kTierMarkOverhangPixels);
+  ImGui::InvisibleButton("##paliers", ImVec2(width, bar + 2.0F * overhang));
+  if (ImGui::IsItemHovered() && !view.tiers.empty()) {
+    DrawTiersTooltip(view.tiers, tally.acquired);
+  }
+  ImDrawList* const into = ImGui::GetWindowDrawList();
+  const ImVec2 track_top(top.x, top.y + overhang);
+  const ImVec2 track_end(top.x + width, track_top.y + bar);
+  into->AddRectFilled(track_top, track_end, kTierBarTrack, kTierBarRounding);
+  const auto x_of = [&](int count) {
+    return scale > 0 ? top.x + width * static_cast<float>(count) / static_cast<float>(scale)
+                     : top.x;
+  };
+  if (tally.acquired > 0) {
+    into->AddRectFilled(track_top, ImVec2(x_of(tally.acquired), track_end.y), kTierBarFill,
+                        kTierBarRounding);
+  }
+  const float half = Px(kTierMarkHalfWidthPixels);
+  for (const ArmoryLookTierView& tier : view.tiers) {
+    const float x = std::clamp(x_of(tier.threshold), top.x + half, top.x + width - half);
+    into->AddRectFilled(ImVec2(x - half, top.y), ImVec2(x + half, track_end.y + overhang),
+                        tier.threshold <= tally.acquired ? kTierMarkReached : kTierMarkAhead);
+  }
+
+  if (view.tiers.empty()) {
+    return;
+  }
+  std::array<char, 192> next = {};
+  if (progress.next != nullptr) {
+    std::snprintf(next.data(), next.size(),
+                  core::Tr("Prochain palier : %.*s, à %d looks (encore %d)"),
+                  static_cast<int>(progress.next->name.size()), progress.next->name.data(),
+                  progress.next->threshold, progress.next->threshold - tally.acquired);
+  } else {
+    std::snprintf(next.data(), next.size(), "%s", core::Tr("Tous les paliers sont atteints."));
+  }
+  FaintText(next.data());
+}
+
+// L'infobulle d'un look : son nom, son emplacement, et ce qu'il faut savoir de
+// son acquisition.
+void DrawLookTooltip(const ArmoryLookView& look) {
+  if (!BeginSkinTooltip()) {
+    return;
+  }
+  Unformatted(look.name);
+  FaintText(ArmoryLookSlotLabel(look.slot));
+  if (look.acquired) {
+    ColoredText(kTileEdgeAcquired, core::Tr("Acquis par le compte."));
+  } else {
+    FaintText(core::Tr("Rangez-le une fois dans l'armurerie pour l'acquérir."));
+  }
+  EndSkinTooltip();
+}
+
+// L'ICÔNE D'UN LOOK SANS SPRITE, au milieu de la boîte, agrandie d'un nombre
+// entier de fois pour rester nette.
+void DrawIcon(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left, ImVec2 size,
+              ImU32 tint) {
+  const float fit = std::min(size.x / look.icon.width, size.y / look.icon.height);
+  const float zoom = std::clamp(std::floor(fit), 1.0F, kIconMostZoom);
+  const float width = look.icon.width * zoom;
+  const float height = look.icon.height * zoom;
+  const ImVec2 center(top_left.x + size.x * 0.5F, top_left.y + size.y * 0.5F);
+  into->AddImage(look.icon.id, ImVec2(center.x - width * 0.5F, center.y - height * 0.5F),
+                 ImVec2(center.x + width * 0.5F, center.y + height * 0.5F), ImVec2(0.0F, 0.0F),
+                 ImVec2(1.0F, 1.0F), tint);
+}
+
+// LA VIGNETTE dans sa boîte : le pantin, ses pieds au bas, ou l'icône d'un
+// look sans sprite ; en couleur ou en silhouette. La forme d'attente tient la
+// place d'un pantin pas encore peint.
+void DrawVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left, ImVec2 size) {
+  const ImU32 tint = look.acquired ? kVignetteUntinted : kArmoryLookSilhouetteTint;
+  if (!look.has_sprite) {
+    if (look.icon.usable()) {
+      DrawIcon(into, look, top_left, size, tint);
+    }
+    return;
+  }
+  const ImVec2 far(top_left.x + size.x, top_left.y + size.y);
+  const float middle = top_left.x + size.x * 0.5F;
+  if (look.vignette.usable()) {
+    const float fit = std::min(size.x / look.vignette.width, size.y / look.vignette.height);
+    const float width = std::floor(look.vignette.width * fit);
+    const float height = std::floor(look.vignette.height * fit);
+    into->AddImage(look.vignette.id, ImVec2(middle - width * 0.5F, far.y - height),
+                   ImVec2(middle + width * 0.5F, far.y), ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
+                   tint);
+    return;
+  }
+  const float unit = std::min(size.x, size.y);
+  into->AddCircleFilled(ImVec2(middle, top_left.y + size.y * kHeadCenterY), unit * kHeadRadius,
+                        kWaitingShape);
+  into->AddRectFilled(ImVec2(middle - unit * kBodyHalfWidth, top_left.y + size.y * kBodyTop),
+                      ImVec2(middle + unit * kBodyHalfWidth, top_left.y + size.y * kBodyBottom),
+                      kWaitingShape, unit * kBodyHalfWidth * 0.5F);
+}
+
+// UNE VIGNETTE DE LA GRILLE : le personnage coiffé du look, son nom dessous.
+// Seuls la survoler et son menu répondent : rien n'y change l'état.
+void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
+              ArmoryWindowAction& action) {
+  ImGui::PushID(static_cast<int>(look.item_id));
+  const ImVec2 at = ImGui::GetCursorScreenPos();
+  ImGui::InvisibleButton("##look", size);
+  if (ImGui::IsItemHovered()) {
+    action.hovered_look = look.item_id;
+    DrawLookTooltip(look);
+  }
+  if (BeginSkinPopupContextItem("menu")) {
+    ImGui::TextDisabled("%s", std::string(look.name).c_str());
+    ImGui::Separator();
+    if (ImGui::MenuItem(core::Tr("Décrire"))) {
+      action.describe_id = look.item_id;
+    }
+    EndSkinPopup();
+  }
+  if (ImGui::IsPopupOpen("menu")) {
+    looks.held_look = look.item_id;
+  }
+
+  ImDrawList* const into = ImGui::GetWindowDrawList();
+  const ImVec2 far(at.x + size.x, at.y + size.y);
+  into->AddRectFilled(at, far, kTileFill, kTileRounding);
+  into->AddRect(at, far, look.acquired ? kTileEdgeAcquired : kTileEdge, kTileRounding);
+  const float padding = Px(kTilePaddingPixels);
+  const ImVec2 vignette = VignetteSize();
+  DrawVignette(into, look, ImVec2(at.x + padding, at.y + padding), vignette);
+  if (look.has_sprite) {
+    looks.vignettes_drawn.push_back(look.item_id);
+  }
+  const float name_y = at.y + padding + vignette.y + ImGui::GetStyle().ItemSpacing.y;
+  DrawArmoryClippedText(into, ImVec2(at.x + padding, name_y), size.x - 2.0F * padding,
+                        ImGui::GetColorU32(look.acquired ? ImGuiCol_Text : ImGuiCol_TextDisabled),
+                        look.name);
+  ImGui::PopID();
+}
+
+// LA GRILLE : seules les rangées visibles se posent — le catalogue compte des
+// centaines de looks, et chaque vignette posée se peint.
+void DrawGrid(ArmoryLooksState& looks, const ArmoryLooksView& view, const SkinArt& art,
+              float bottom_room, ArmoryWindowAction& action) {
+  const float height = -(bottom_room + ImGui::GetStyle().ItemSpacing.y);
+  if (!ImGui::BeginChild("##grille_looks", ImVec2(0.0F, height))) {
+    ImGui::EndChild();
+    return;
+  }
+  const ImVec2 tile = TileSize();
+  const float gap = Px(kTileGapPixels);
+  const int columns =
+      std::max(1, static_cast<int>((ImGui::GetContentRegionAvail().x + gap) / (tile.x + gap)));
+  const int count = static_cast<int>(looks.order.size());
+  const int rows = (count + columns - 1) / columns;
+  const float left = ImGui::GetCursorScreenPos().x;
+
+  const std::optional<std::uint32_t> held = looks.held_look;
+  looks.held_look.reset();
+  ImGuiListClipper clipper;
+  clipper.Begin(rows, tile.y + gap);
+  if (held.has_value()) {
+    for (int rank = 0; rank < count; ++rank) {
+      if (view.looks[static_cast<std::size_t>(looks.order[static_cast<std::size_t>(rank)])]
+              .item_id == *held) {
+        clipper.IncludeItemByIndex(rank / columns);
+        break;
+      }
+    }
+  }
+  while (clipper.Step()) {
+    for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+      const float top = ImGui::GetCursorScreenPos().y;
+      for (int column = 0; column < columns; ++column) {
+        const int rank = row * columns + column;
+        if (rank >= count) {
+          break;
+        }
+        ImGui::SetCursorScreenPos(ImVec2(left + static_cast<float>(column) * (tile.x + gap), top));
+        const int look_rank = looks.order[static_cast<std::size_t>(rank)];
+        DrawTile(looks, view.looks[static_cast<std::size_t>(look_rank)], tile, action);
+      }
+      ImGui::SetCursorScreenPos(ImVec2(left, top));
+      ImGui::Dummy(ImVec2(tile.x, tile.y + gap - ImGui::GetStyle().ItemSpacing.y));
+    }
+  }
+  PaintWindowScrollbar(art);
+  ImGui::EndChild();
+}
+
+}  // namespace
+
+void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, const SkinArt& art,
+                        float bottom_room, ArmoryWindowAction& action) {
+  ArmoryLooksState& looks = state.looks;
+  looks.tab_drawn = true;
+  RefreshArmoryLookOrder(looks, view, state.search);
+  DrawOwnershipLine(looks, art);
+  DrawSlotFilters(looks, art);
+  DrawTierBar(looks, view);
+  if (view.looks.empty()) {
+    FaintText(view.loading ? core::Tr("Réception de la collection...")
+                           : core::Tr("Le catalogue des looks est vide."));
+  } else if (looks.order.empty()) {
+    FaintText(core::Tr("Aucun look ne répond."));
+  }
+  DrawGrid(looks, view, art, bottom_room, action);
+}
+
+}  // namespace ro::ui

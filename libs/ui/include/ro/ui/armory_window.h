@@ -12,6 +12,7 @@
 
 #include <imgui.h>
 
+#include "ro/ui/armory_look_model.h"
 #include "ro/ui/skin_art.h"
 
 namespace ro::ui {
@@ -219,14 +220,18 @@ struct ArmoryView {
   // Le dernier verdict, traduit, VIDE quand il n'y a plus rien à dire.
   std::string_view notice;
   ArmoryTone notice_tone = ArmoryTone::kDone;
+  // LA COLLECTION DE LOOKS, NULLE TANT QUE LE SERVEUR NE LA SERT PAS : son
+  // onglet ne se montre alors pas.
+  const ArmoryLooksView* looks = nullptr;
 };
 
 // LES ONGLETS, dans l'ordre où ils se montrent. Ne s'y trouvent que ceux que la
 // fenêtre sait dessiner : un onglet sans contenu ne se montre pas.
 //
 // SUR MOI : les pièces de l'armurerie que le personnage connecté tient,
-// portées d'abord, puis celles de son Inventory.
-enum class ArmoryTab : std::uint8_t { kSets, kPieces, kOnMe };
+// portées d'abord, puis celles de son Inventory. LOOKS : la collection des
+// costumes, quand la vue la porte.
+enum class ArmoryTab : std::uint8_t { kSets, kPieces, kOnMe, kLooks };
 
 // LE TRI DE L'ONGLET PIÈCES. Chacun départage par le nom.
 enum class ArmorySort : std::uint8_t {
@@ -325,6 +330,9 @@ struct ArmoryWindowState {
   // ferme un menu ou lâche un glisser dont l'objet ne se pose plus.
   std::optional<std::uint32_t> held_piece;
 
+  // ── L'onglet Looks ─────────────────────────────────────────────────────────
+  ArmoryLooksState looks;
+
   // Le titre, recomposé quand un compte ou la langue change.
   std::string title;
   int title_pieces = -1;
@@ -388,6 +396,8 @@ struct ArmoryWindowAction {
   std::uint32_t hovered_id = 0;
   // La carte de set sous la souris.
   std::optional<std::uint16_t> hovered_set;
+  // Le look sous la souris, par son objet.
+  std::optional<std::uint32_t> hovered_look;
   // L'objet dont il veut la description, zéro si aucun.
   std::uint32_t describe_id = 0;
   // La puce de la barre de titre : le menu de la fenêtre.

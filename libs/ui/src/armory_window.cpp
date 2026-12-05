@@ -150,6 +150,13 @@ void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
     DrawArmoryOnMeTab(state, view, art, bottom_room, action);
     ImGui::EndTabItem();
   }
+  std::snprintf(label.data(), label.size(), "%s###looks", core::Tr("Looks"));
+  if (view.looks != nullptr &&
+      ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kLooks))) {
+    state.tab = ArmoryTab::kLooks;
+    DrawArmoryLooksTab(state, *view.looks, art, bottom_room, action);
+    ImGui::EndTabItem();
+  }
   EndSkinTabBar();
 }
 
@@ -303,8 +310,11 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
                                     const SkinArt& art) {
   ArmoryWindowAction action;
   state.mannequins_drawn.clear();
+  state.looks.tab_drawn = false;
+  state.looks.vignettes_drawn.clear();
   if (!state.open) {
     state.held_piece.reset();
+    state.looks.held_look.reset();
     // FERMÉE D'AILLEURS — Échap, un raccourci —, elle rend aussi le verrou :
     // tant qu'on le tient, aucun autre compte de jeu n'ouvre l'armurerie.
     if (state.shown) {
@@ -332,8 +342,10 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
   if (body_shown) {
     const float footer_height = SkinFooterHeight(art);
     ImGui::SetNextItemWidth(-FLT_MIN);
-    ImGui::InputTextWithHint("##recherche", core::Tr("Set, pièce, card sertie"), state.search,
-                             sizeof(state.search));
+    ImGui::InputTextWithHint("##recherche",
+                             state.tab == ArmoryTab::kLooks ? core::Tr("Nom d'un look")
+                                                            : core::Tr("Set, pièce, card sertie"),
+                             state.search, sizeof(state.search));
     DrawStatusLines(view);
     DrawTabs(state, view, art, footer_height, action);
     DrawDeleteBox(state, view, art, action);
