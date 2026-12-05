@@ -400,9 +400,6 @@ struct ArmoryWindowAction {
   ArmoryVerb verb = ArmoryVerb::kNothing;
   std::uint32_t piece_no = 0;
   std::uint16_t bag_slot = 0;
-  // LA PIÈCE DÉPOSÉE EST PORTÉE : c'est `app` qui sait s'il faut l'ôter avant,
-  // ou refuser en disant pourquoi.
-  bool deposit_worn = false;
   std::uint16_t set_no = 0;
   ArmoryLayer layer = ArmoryLayer::kGeneral;
   std::uint8_t place = 0;

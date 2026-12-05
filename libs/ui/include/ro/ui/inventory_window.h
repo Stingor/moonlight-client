@@ -138,6 +138,10 @@ struct InventoryCellView {
   bool wearable = false;
   // Portée EN CE MOMENT. Le même geste la retire alors au lieu de la poser.
   bool worn = false;
+  // L'ARMURERIE LA PRENDRAIT : « Vers l'armurerie » et sa zone de dépôt ne
+  // s'offrent qu'à elle. Une location, une munition, l'équipement d'ombre n'y
+  // entrent pas.
+  bool armory_takes = false;
   // UN ACCESSOIRE DE PET : il ne se porte pas sur le personnage, mais le même
   // geste — double-clic ou « Équiper » — le propose au pet sorti.
   bool pet_accessory = false;

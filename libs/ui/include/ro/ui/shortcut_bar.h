@@ -104,6 +104,8 @@ struct ItemDrag {
   // UNE CARTE : lâchée sur une pièce, elle demande le sertissage (voir
   // `ro/ui/card_drop.h`).
   bool card = false;
+  // L'ARMURERIE LA PRENDRAIT : sa zone de dépôt ne s'allume que pour elle.
+  bool armory_takes = false;
 };
 
 // CE QU'ON VIENT DE LÂCHER HORS DE TOUTE FENÊTRE — donc sur le monde.

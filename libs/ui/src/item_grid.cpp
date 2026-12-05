@@ -580,9 +580,8 @@ bool MouseOverWindow(const char* window_id) {
 
 void DragItemFrom(const InventoryCellView& cell, ItemHolder mine, ImVec2 padding,
                   const char* refusal) {
-  // ⚠ LA MARGE SE POUSSE AVANT LE `Begin` : le fantôme est une infobulle, et il
-  // hérite du `WindowPadding` en vigueur AU MOMENT OÙ IL S'OUVRE — celui, nul,
-  // qui rend les tuiles de la grille jointives.
+  // ⚠ LA MARGE SE POUSSE AVANT LE `Begin` : le fantôme, une infobulle, hérite du
+  // `WindowPadding` en vigueur À SON OUVERTURE — le nul des tuiles jointives.
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, padding);
   if (!ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
     ImGui::PopStyleVar();
@@ -592,7 +591,8 @@ void DragItemFrom(const InventoryCellView& cell, ItemHolder mine, ImVec2 padding
                          .client_slot = cell.client_slot,
                          .from = mine,
                          .worn = cell.worn,
-                         .card = cell.card};
+                         .card = cell.card,
+                         .armory_takes = cell.armory_takes};
   ImGui::SetDragDropPayload(kItemDragPayload, &carried, sizeof(carried));
   // L'ICÔNE PUIS LE NOM, comme au client : c'est l'objet qu'on TIENT qu'il faut
   // reconnaître, et un nom seul ne se reconnaît pas d'un coup d'œil.

@@ -69,10 +69,14 @@ struct ArmoryTables {
 [[nodiscard]] std::vector<const ro::sim::InventoryItem*> ArmoryPiecesInBag(
     std::span<const ro::sim::ArmoryPiece> pieces, const ro::sim::Inventory& bag);
 
-// L'ARMURERIE ACCEPTERAIT-ELLE CET OBJET DU SAC dans « Ranger l'équipement non
-// porté » ? Ce que le client sait juger : une pièce d'équipement, seule, non
-// portée, non louée, non favorite, hors de l'équipement d'ombre et des
-// munitions. Le serveur juge le reste, et son verdict dit ce qu'il a rangé.
+// L'ARMURERIE PRENDRAIT-ELLE CET OBJET DU SAC ? Ce que le client sait juger de
+// la règle du serveur : une pièce d'équipement, seule, non louée, hors de
+// l'équipement d'ombre et des munitions — portée ou non, favorite ou non. Le
+// serveur juge le reste : une pièce liée, ce que le storage refuse.
+[[nodiscard]] bool ArmoryTakes(const ro::sim::InventoryItem& item) noexcept;
+
+// ET DANS « RANGER L'ÉQUIPEMENT NON PORTÉ » ? La même, ni portée ni favorite :
+// le serveur laisse les favorites au sac, qui se rangent à la main.
 [[nodiscard]] bool ArmoryTakesUnworn(const ro::sim::InventoryItem& item) noexcept;
 [[nodiscard]] int ArmoryUnwornCount(const ro::sim::Inventory& bag);
 

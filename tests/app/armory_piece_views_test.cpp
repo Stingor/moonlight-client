@@ -97,3 +97,38 @@ TEST_CASE("Armurerie : un objet du sac ne répond que d'une pièce sur moi", "[a
     CHECK(found[1] != nullptr);
   }
 }
+
+TEST_CASE("Armurerie : ce que l'armurerie prend, et ce que le rangement en masse laisse",
+          "[app][armory]") {
+  constexpr std::uint8_t kWeaponType = 5;
+  constexpr std::uint8_t kAmmoType = 10;
+  ro::sim::InventoryItem dagger = Dagger(kFirstSlot, 0);
+  dagger.type = kWeaponType;
+  CHECK(moonclient::ArmoryTakes(dagger));
+  CHECK(moonclient::ArmoryTakesUnworn(dagger));
+  SECTION("portée ou favorite : elle se dépose, le rangement en masse la laisse") {
+    ro::sim::InventoryItem worn = dagger;
+    worn.worn_at = ro::sim::kEquipWeapon;
+    CHECK(moonclient::ArmoryTakes(worn));
+    CHECK_FALSE(moonclient::ArmoryTakesUnworn(worn));
+    ro::sim::InventoryItem favorite = dagger;
+    favorite.favorite = true;
+    CHECK(moonclient::ArmoryTakes(favorite));
+    CHECK_FALSE(moonclient::ArmoryTakesUnworn(favorite));
+  }
+  SECTION("une location, une munition, l'équipement d'ombre n'y entrent pas") {
+    ro::sim::InventoryItem rented = dagger;
+    rented.rental_until_unix_s = 1;
+    CHECK_FALSE(moonclient::ArmoryTakes(rented));
+    ro::sim::InventoryItem arrow = dagger;
+    arrow.type = kAmmoType;
+    arrow.wearable_at = ro::sim::kEquipAmmo;
+    CHECK_FALSE(moonclient::ArmoryTakes(arrow));
+    ro::sim::InventoryItem shadow = dagger;
+    shadow.wearable_at = ro::sim::kEquipShadowWeapon;
+    CHECK_FALSE(moonclient::ArmoryTakes(shadow));
+    ro::sim::InventoryItem pile = dagger;
+    pile.amount = 2;
+    CHECK_FALSE(moonclient::ArmoryTakes(pile));
+  }
+}

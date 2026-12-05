@@ -70,6 +70,8 @@ struct PiecesProbe : ArmoryProbe {
 struct BagSource {
   ImVec2 at{0.0F, 0.0F};
   bool worn = false;
+  // Ce que `app` dit de l'objet : l'armurerie le prendrait.
+  bool armory_takes = true;
 
   void Draw() {
     ImGui::SetNextWindowPos(ImVec2(kArmoryViewport.width_px - 200.0F, 40.0F));
@@ -81,7 +83,8 @@ struct BagSource {
       const ro::ui::ItemDrag carried{.item_id = 1201,
                                      .client_slot = kBagSlot,
                                      .from = ro::ui::ItemHolder::kInventory,
-                                     .worn = worn};
+                                     .worn = worn,
+                                     .armory_takes = armory_takes};
       ImGui::SetDragDropPayload(ro::ui::kItemDragPayload, &carried, sizeof(carried));
       ImGui::TextUnformatted("objet");
       ImGui::EndDragDropSource();
@@ -91,8 +94,9 @@ struct BagSource {
 };
 
 // Tire un objet du sac d'essai et le promène sur la fenêtre jusqu'à une cible
-// qui l'accepte ; rend ce que le lâcher a produit.
-[[nodiscard]] ArmoryWindowAction DropFromBag(PiecesProbe& probe, BagSource& bag) {
+// qui l'accepte ; rend ce que le lâcher a produit, rien si aucune cible ne
+// s'est posée.
+[[nodiscard]] std::optional<ArmoryWindowAction> DropFromBag(PiecesProbe& probe, BagSource& bag) {
   probe.also = [&bag] { bag.Draw(); };
   probe.Settle();
   ImGuiIO& io = ImGui::GetIO();
@@ -109,10 +113,12 @@ struct BagSource {
     static_cast<void>(probe.MoveTo(ImVec2(middle_x, y)));
     over_target = GImGui->DragDropAcceptIdCurr != 0;
   }
-  REQUIRE(over_target);
   io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
   ArmoryWindowAction dropped = probe.Frame();
   probe.also = nullptr;
+  if (!over_target) {
+    return std::nullopt;
+  }
   return dropped;
 }
 
@@ -302,16 +308,21 @@ TEST_CASE("Armurerie : un objet de l'Inventory lâché sur la zone se dépose", 
   PiecesProbe probe(kSmallSample);
   BagSource bag;
   SECTION("un objet du sac") {
-    const ArmoryWindowAction action = DropFromBag(probe, bag);
-    CHECK(action.verb == ArmoryVerb::kDeposit);
-    CHECK(action.bag_slot == kBagSlot);
-    CHECK_FALSE(action.deposit_worn);
+    const std::optional<ArmoryWindowAction> action = DropFromBag(probe, bag);
+    REQUIRE(action.has_value());
+    CHECK(action->verb == ArmoryVerb::kDeposit);
+    CHECK(action->bag_slot == kBagSlot);
   }
-  SECTION("une pièce portée le dit") {
+  SECTION("une pièce portée se dépose aussi") {
     bag.worn = true;
-    const ArmoryWindowAction action = DropFromBag(probe, bag);
-    CHECK(action.verb == ArmoryVerb::kDeposit);
-    CHECK(action.deposit_worn);
+    const std::optional<ArmoryWindowAction> action = DropFromBag(probe, bag);
+    REQUIRE(action.has_value());
+    CHECK(action->verb == ArmoryVerb::kDeposit);
+  }
+  SECTION("ce que l'armurerie refuserait ne trouve pas de cible") {
+    bag.armory_takes = false;
+    const std::optional<ArmoryWindowAction> action = DropFromBag(probe, bag);
+    CHECK_FALSE(action.has_value());
   }
 }
 

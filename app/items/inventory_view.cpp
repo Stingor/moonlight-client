@@ -19,6 +19,7 @@
 
 #include "character/equip_slot_map.h"
 #include "game/skin_image_of.h"
+#include "items/armory_piece_views.h"
 #include "items/mail_withheld.h"
 #include "items/move_rooms.h"
 
@@ -349,6 +350,7 @@ void BuildItemCells(const ro::sim::Inventory& holder, const ItemCellsAsk& ask,
     cell.wearable = item.wearable_at != 0 &&
                     (ro::sim::ItemCategoryIsGear(family) || family == ItemCategory::kAmmo);
     cell.worn = item.equipped();
+    cell.armory_takes = ArmoryTakes(item);
     cell.favorite = ask.FavoriteOf(item.item_id, item.favorite);
     cell.in_quest_bag = in_quest_bag;
     // ⚠ IL VIENT DE LA TABLE DU CLIENT, pas du fil : le serveur n'envoie que

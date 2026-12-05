@@ -338,7 +338,7 @@ TEST_CASE("Armurerie : chaque intention des pièces part avec ce que l'émetteur
   CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kDepositPiece), kOnMeNo));
   CHECK(bench.Piece(kOnMeNo)->pending);
 
-  bench.Do({.verb = ArmoryVerb::kDeposit, .bag_slot = kLooseSlot, .deposit_worn = true});
+  bench.Do({.verb = ArmoryVerb::kDeposit, .bag_slot = kLooseSlot});
   CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kDeposit), kLooseSlot));
 
   bench.Do({.verb = ArmoryVerb::kStoreUnworn});

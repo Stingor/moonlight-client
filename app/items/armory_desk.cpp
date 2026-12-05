@@ -171,8 +171,8 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
            now_ms);
       break;
     case ArmoryVerb::kDeposit:
-      // ⚠ UNE PIÈCE PORTÉE (`deposit_worn`) PART TELLE QUELLE : le serveur l'ôte
-      // avant de la ranger, et refuse en le disant quand elle ne peut pas l'être.
+      // ⚠ UNE PIÈCE PORTÉE PART TELLE QUELLE : le serveur l'ôte avant de la
+      // ranger, et refuse en le disant quand elle ne peut pas l'être.
       Deposit(asked.bag_slot, link, world, now_ms);
       break;
     case ArmoryVerb::kStoreUnworn:

@@ -220,15 +220,26 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
 namespace {
 
 // LA ZONE DE DÉPÔT : un objet de l'Inventory lâché ici entre dans l'armurerie.
+// CE QUE LA ZONE PREND : seul l'Inventory dépose — une pièce du coffre ou de
+// la charrette passe d'abord par lui —, et seulement ce que l'armurerie
+// prendrait, comme `app` l'a dit.
+[[nodiscard]] bool Depositable(const ItemDrag& item) noexcept {
+  return item.from == ItemHolder::kInventory && item.client_slot != 0 && item.armory_takes;
+}
+
 void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction& action) {
   const ImVec2 top_left = ImGui::GetCursorScreenPos();
   const float width = ImGui::GetContentRegionAvail().x;
   ImGui::InvisibleButton("##depot", ImVec2(width, zone_height));
   const ImVec2 bottom_right(top_left.x + width, top_left.y + zone_height);
 
+  // LA ZONE NE S'ALLUME QUE POUR CE QUE L'ARMURERIE PRENDRAIT, venu du sac.
   const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
-  const bool lit =
-      !ArmoryGesturesShut(view) && carried != nullptr && carried->IsDataType(kItemDragPayload);
+  const ItemDrag* const item = carried != nullptr && carried->IsDataType(kItemDragPayload) &&
+                                       carried->DataSize == static_cast<int>(sizeof(ItemDrag))
+                                   ? static_cast<const ItemDrag*>(carried->Data)
+                                   : nullptr;
+  const bool lit = !ArmoryGesturesShut(view) && item != nullptr && Depositable(*item);
   ImDrawList* const into = ImGui::GetWindowDrawList();
   into->AddRectFilled(top_left, bottom_right, kDropZoneFill, kDropZoneRounding);
   into->AddRect(top_left, bottom_right, lit ? kDropZoneEdgeLit : kDropZoneEdge, kDropZoneRounding,
@@ -246,20 +257,15 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
                 ImGui::GetColorU32(ImGuiCol_TextDisabled), second);
   into->PopClipRect();
 
-  // Bloquée, l'armurerie n'accepte rien : la cible ne se pose pas.
-  if (ArmoryGesturesShut(view) || !ImGui::BeginDragDropTarget()) {
+  // Bloquée, l'armurerie n'accepte rien, ni ce qu'elle refuserait : la cible
+  // ne se pose pas.
+  if (!lit || !ImGui::BeginDragDropTarget()) {
     return;
   }
   if (const ImGuiPayload* dropped = ImGui::AcceptDragDropPayload(kItemDragPayload);
-      dropped != nullptr && dropped->DataSize == static_cast<int>(sizeof(ItemDrag))) {
-    // Seul l'Inventory dépose : une pièce du coffre ou de la charrette passe
-    // d'abord par lui.
-    if (const auto& item = *static_cast<const ItemDrag*>(dropped->Data);
-        item.from == ItemHolder::kInventory && item.client_slot != 0) {
-      action.verb = ArmoryVerb::kDeposit;
-      action.bag_slot = item.client_slot;
-      action.deposit_worn = item.worn;
-    }
+      dropped != nullptr) {
+    action.verb = ArmoryVerb::kDeposit;
+    action.bag_slot = item->client_slot;
   }
   ImGui::EndDragDropTarget();
 }

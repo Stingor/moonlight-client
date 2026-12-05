@@ -176,11 +176,15 @@ std::vector<const InventoryItem*> ArmoryPiecesInBag(std::span<const ArmoryPiece>
   return found;
 }
 
-bool ArmoryTakesUnworn(const InventoryItem& item) noexcept {
+bool ArmoryTakes(const InventoryItem& item) noexcept {
   using namespace ro::sim;
   constexpr std::uint32_t kRefused = kEquipAmmo | kEquipShadowMask;
   return ro::vfs::ItemTypeIsDecorated(item.type) && item.amount == 1 && item.wearable_at != 0 &&
-         (item.wearable_at & kRefused) == 0 && !item.equipped() && !item.rented() && !item.favorite;
+         (item.wearable_at & kRefused) == 0 && !item.rented();
+}
+
+bool ArmoryTakesUnworn(const InventoryItem& item) noexcept {
+  return ArmoryTakes(item) && !item.equipped() && !item.favorite;
 }
 
 int ArmoryUnwornCount(const ro::sim::Inventory& bag) {
