@@ -211,6 +211,49 @@ TEST_CASE("un refus pour la vitesse attend son pas, en silence, et rend son essa
   CHECK(bench.Asked(ArmoryCommand::kLooks));
 }
 
+TEST_CASE("la collection arrivée se montre, ne se redemande pas, et s'oublie à la fermeture") {
+  constexpr std::uint32_t kHat = 19500;
+  constexpr std::uint32_t kCape = 20500;
+  const std::vector<ro::test_support::ArmoryLookSpec> looks = {
+      {.item_id = kHat, .sprite = 300, .flags = ro::test_support::kArmoryLookAcquiredWire},
+      {.item_id = kCape, .sprite = 60, .flags = ro::test_support::kArmoryLookGarmentWire}};
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.Feed(ro::test_support::ArmoryLookListFrame(2, 1, 0, looks));
+  bench.Feed(ArmoryVerdictFrame(
+      {.cmd = Wire(ArmoryCommand::kLooks), .result = Wire(ArmoryResult::kOk), .count = 1}));
+  CHECK(bench.desk.notice().empty());
+
+  const ArmoryLooksView* view = bench.Looks();
+  REQUIRE(view != nullptr);
+  CHECK_FALSE(view->loading);
+  CHECK_FALSE(view->failed);
+  REQUIRE(view->looks.size() == 2);
+  CHECK(view->looks[0].item_id == kHat);
+  CHECK(view->looks[0].acquired);
+  CHECK(view->looks[1].slot == ArmoryLookSlot::kGarment);
+  CHECK_FALSE(view->looks[1].acquired);
+  const std::uint32_t revision = view->revision;
+
+  // Entière, elle ne se redemande pas à chaque image de l'onglet.
+  bench.Frame(true);
+  CHECK(bench.Silent());
+
+  // Un geste ouvre la cape : la vue se recompose.
+  const std::array<std::uint32_t, 1> cape = {kCape};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, cape));
+  view = bench.Looks();
+  CHECK(view->revision != revision);
+  CHECK(view->looks[1].acquired);
+
+  // Refermer l'oublie.
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  CHECK(bench.desk.armory().looks().looks().empty());
+}
+
 TEST_CASE("un autre refus de la demande des looks se dit") {
   Bench bench(true);
   bench.OpenHeld();

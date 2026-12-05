@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -237,6 +238,52 @@ inline std::vector<std::uint8_t> ArmorySetFrame(const ArmorySetSpec& set) {
 inline std::vector<std::uint8_t> ArmorySetGoneFrame(std::uint16_t set_no) {
   std::vector<std::uint8_t> bytes = Opened(proto::ZcMoonlightArmorySetGone::kOpcode);
   PutU16(bytes, set_no);
+  return Sealed(std::move(bytes));
+}
+
+// LA COLLECTION DE LOOKS. Les opcodes s'écrivent ici en clair, d'après le
+// plan, et non par les constantes engendrées : une table engendrée de travers
+// ne se verrait pas autrement.
+inline constexpr std::uint16_t kArmoryLookListOpcode = 0x0F84;
+inline constexpr std::uint16_t kArmoryLookOpenedOpcode = 0x0F85;
+inline constexpr std::uint8_t kArmoryLookAcquiredWire = 0x01;
+inline constexpr std::uint8_t kArmoryLookGarmentWire = 0x02;
+
+// UN LOOK DE LA LISTE : [nameid:4][look:2][flags:1].
+struct ArmoryLookSpec {
+  std::uint32_t item_id = 0;
+  std::uint16_t sprite = 0;
+  std::uint8_t flags = 0;
+};
+
+// [op:2][len:2][total:2][acquired:2][first:2][count:2] puis count × 7.
+// `count` vaut le nombre d'entrées, sauf s'il est imposé : une trame qui ment
+// sur son compte.
+inline std::vector<std::uint8_t> ArmoryLookListFrame(
+    std::uint16_t total, std::uint16_t acquired, std::uint16_t first,
+    std::span<const ArmoryLookSpec> looks, std::optional<std::uint16_t> count = std::nullopt) {
+  std::vector<std::uint8_t> bytes = Opened(kArmoryLookListOpcode);
+  PutU16(bytes, total);
+  PutU16(bytes, acquired);
+  PutU16(bytes, first);
+  PutU16(bytes, count.value_or(static_cast<std::uint16_t>(looks.size())));
+  for (const ArmoryLookSpec& look : looks) {
+    PutU32(bytes, look.item_id);
+    PutU16(bytes, look.sprite);
+    bytes.push_back(look.flags);
+  }
+  return Sealed(std::move(bytes));
+}
+
+// [op:2][len:2][acquired:2][count:2] puis count × [nameid:4].
+inline std::vector<std::uint8_t> ArmoryLookOpenedFrame(std::uint16_t acquired,
+                                                       std::span<const std::uint32_t> item_ids) {
+  std::vector<std::uint8_t> bytes = Opened(kArmoryLookOpenedOpcode);
+  PutU16(bytes, acquired);
+  PutU16(bytes, static_cast<std::uint16_t>(item_ids.size()));
+  for (const std::uint32_t item_id : item_ids) {
+    PutU32(bytes, item_id);
+  }
   return Sealed(std::move(bytes));
 }
 

@@ -18,6 +18,7 @@ namespace ro::net {
 static_assert(proto::ZcMoonlightArmoryEntry::kWireSize == kArmoryEntrySize);
 static_assert(proto::ZcMoonlightArmoryListStartHolder::kWireSize == kArmoryHolderNameSize);
 static_assert(proto::ZcMoonlightArmorySetEntry::kWireSize == kArmorySetEntrySize);
+static_assert(proto::ZcMoonlightArmoryLookEntry::kWireSize == kArmoryLookEntrySize);
 static_assert(proto::CzMoonlightArmoryCmdName::kWireSize ==
               proto::CzMoonlightArmoryCmd::kWireSize + kArmorySetNameSize);
 static_assert(proto::CzMoonlightArmoryCmdPiece::kWireSize ==
@@ -36,6 +37,8 @@ constexpr unsigned kBitsPerByte = 8;
 constexpr auto kLastWhere = static_cast<std::uint8_t>(sim::ArmoryWhere::kAway);
 constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kLooks);
 constexpr auto kLastSetKind = static_cast<std::uint8_t>(sim::ArmorySetLayer::kCostume);
+// Les drapeaux qu'un look connaît ; tout autre bit dit une trame mal lue.
+constexpr std::uint8_t kKnownLookFlags = sim::kArmoryLookAcquiredFlag | sim::kArmoryLookGarmentFlag;
 
 // LES PLACES DE L'ÉTAGE COSTUME : coiffe basse, cape, coiffe haute, coiffe du
 // milieu. Les autres n'existent pas à cet étage.
@@ -320,6 +323,51 @@ core::Result<std::uint16_t> DecodeArmorySetGone(std::span<const std::uint8_t> fr
   return packet->set_no;
 }
 
+core::Result<sim::ArmoryLookChunk> DecodeArmoryLookList(std::span<const std::uint8_t> frame) {
+  auto packet = DecodePacket<proto::ZcMoonlightArmoryLookList>(frame);
+  if (!packet) {
+    return std::unexpected(packet.error());
+  }
+  if (packet->looks.size() != packet->count) {
+    return core::Fail(core::ErrorCode::kCorruptData, "nombre de looks contredit");
+  }
+  if (std::size_t{packet->first} + packet->count > packet->total) {
+    return core::Fail(core::ErrorCode::kCorruptData, "morceau de looks au-delà du total");
+  }
+  sim::ArmoryLookChunk chunk{
+      .total = packet->total, .acquired = packet->acquired, .first = packet->first};
+  chunk.looks.reserve(packet->looks.size());
+  for (const proto::ZcMoonlightArmoryLookEntry& entry : packet->looks) {
+    if (entry.nameid == 0) {
+      return core::Fail(core::ErrorCode::kCorruptData, "look sans objet");
+    }
+    if ((entry.flags & ~kKnownLookFlags) != 0) {
+      return core::Fail(core::ErrorCode::kCorruptData, "drapeau de look inconnu");
+    }
+    chunk.looks.push_back(
+        sim::ArmoryLook{.item_id = entry.nameid,
+                        .sprite = entry.look,
+                        .acquired = (entry.flags & sim::kArmoryLookAcquiredFlag) != 0,
+                        .garment = (entry.flags & sim::kArmoryLookGarmentFlag) != 0});
+  }
+  return chunk;
+}
+
+core::Result<sim::ArmoryLooksOpened> DecodeArmoryLooksOpened(std::span<const std::uint8_t> frame) {
+  auto packet = DecodePacket<proto::ZcMoonlightArmoryLook>(frame);
+  if (!packet) {
+    return std::unexpected(packet.error());
+  }
+  if (packet->nameids.size() != packet->count) {
+    return core::Fail(core::ErrorCode::kCorruptData, "nombre de looks ouverts contredit");
+  }
+  if (std::ranges::find(packet->nameids, 0U) != packet->nameids.end()) {
+    return core::Fail(core::ErrorCode::kCorruptData, "look ouvert sans objet");
+  }
+  return sim::ArmoryLooksOpened{.acquired = packet->acquired,
+                                .item_ids = std::move(packet->nameids)};
+}
+
 FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
   const std::size_t holder_count = armory.holder_names().size();
   switch (frame.opcode) {
@@ -413,6 +461,28 @@ FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
       armory.ReceiveSetGone(*set_no);
       return FrameOutcome::kApplied;
     }
+    case proto::ZcMoonlightArmoryLookList::kOpcode: {
+      auto chunk = DecodeArmoryLookList(frame.bytes);
+      if (!chunk) {
+        return FrameOutcome::kUndecodable;
+      }
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
+      armory.ReceiveLookChunk(*chunk);
+      return FrameOutcome::kApplied;
+    }
+    case proto::ZcMoonlightArmoryLook::kOpcode: {
+      auto opened = DecodeArmoryLooksOpened(frame.bytes);
+      if (!opened) {
+        return FrameOutcome::kUndecodable;
+      }
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
+      armory.ReceiveLooksOpened(*opened);
+      return FrameOutcome::kApplied;
+    }
     default:
       return FrameOutcome::kUnhandled;
   }
@@ -427,6 +497,18 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
   }
   if (static_cast<std::uint8_t>(command) > kLastCommand) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie inconnue");
+  }
+  // LA COLLECTION a sa propre règle, et le serveur ne la sert qu'à la
+  // session qui tient l'armurerie.
+  if (command == sim::ArmoryCommand::kLooks) {
+    if (!session.armory_looks_served) {
+      return core::Fail(core::ErrorCode::kUnsupportedVersion,
+                        "le serveur ne sert pas la collection de looks");
+    }
+    if (!armory.open()) {
+      return core::Fail(core::ErrorCode::kInvalidArgument,
+                        "la collection se demande armurerie tenue");
+    }
   }
   if (TailOf(command) == Tail::kName && !SendableSetName(request.set_name)) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "nom de set impossible à envoyer");

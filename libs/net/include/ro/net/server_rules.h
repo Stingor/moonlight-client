@@ -101,6 +101,10 @@ enum class ServerRuleKey : std::uint16_t {
   // LA VERSION DU PROTOCOLE DE L'ARMURERIE, et la preuve que le serveur la sert
   // (`CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F80`). Négative : ignorée.
   kArmory = 38,
+  // LA VERSION DU PROTOCOLE DE LA COLLECTION DE LOOKS, et la preuve que le
+  // serveur la sert (commande `LOOKS`, `ZC 0x0F84` et `0x0F85`). Nulle ou
+  // négative : pas de collection.
+  kArmoryLooks = 39,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

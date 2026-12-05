@@ -14,7 +14,7 @@
 
 namespace ro::net {
 
-// L'ARMURERIE SUR LE FIL — `CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F83`, tous à
+// L'ARMURERIE SUR LE FIL — `CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F85`, tous à
 // longueur écrite.
 //
 //   CZ 0x0F7A commande   [op:2][len:2][cmd:1][arg:4]                  9 octets
@@ -31,11 +31,16 @@ namespace ro::net {
 //   ZC 0x0F81 sets       [op:2][len:2][max_sets:2][count:2] puis count × set
 //   ZC 0x0F82 set        [op:2][len:2] puis un set
 //   ZC 0x0F83 set parti  [op:2][len:2][set_no:2]
+//   ZC 0x0F84 looks      [op:2][len:2][total:2][acquired:2][first:2][count:2]
+//                        puis count × look
+//   ZC 0x0F85 ouverts    [op:2][len:2][acquired:2][count:2]
+//                        puis count × [item_id:4]
 //
 //   entrée (75 octets)   [piece_no:4][where:1][holder:1][flags:1]
 //                        puis EQUIPITEM_INFO (68)
 //   set (111 octets)     [set_no:2][kind:1][order:2][job:2][name:24]
 //                        [pieces:20×4], `pieces[étage × 10 + place]`, 0 : libre
+//   look (7 octets)      [item_id:4][sprite:2][flags:1], 0x01 acquis, 0x02 cape
 //
 // Un morceau porte 436 entrées au plus ; la liste se termine par le nombre
 // d'entrées envoyées, puis vient celle des sets. L'ordre est garanti : les
@@ -43,7 +48,15 @@ namespace ro::net {
 // ses sets, puis son verdict.
 //
 // 🔴 RIEN NE PART AVANT LA RÈGLE `kArmory` DU SERVEUR (`ZC 0x0F38`) : un
-// serveur qui ne la dit pas ne sert pas l'armurerie.
+// serveur qui ne la dit pas ne sert pas l'armurerie. La commande `LOOKS`
+// attend en plus la règle `kArmoryLooks`, et une session qui tient
+// l'armurerie : le serveur la refuserait.
+//
+// LA COLLECTION DE LOOKS (`0x0F84`) arrive en morceaux d'entrées de 7 octets,
+// par objet croissant, puis le verdict de la commande ; les looks qu'un geste
+// ouvre (`0x0F85`) arrivent après ses différences et avant son verdict. Le
+// serveur n'envoie ni l'une ni l'autre à une session qui n'a jamais demandé
+// la collection.
 //
 // ⚠ UNE TRAME MAL FORMÉE N'APPLIQUE RIEN, pas même la partie lisible : une
 // liste à moitié lue passerait pour l'armurerie entière, et un compte qui ment
@@ -60,6 +73,9 @@ inline constexpr std::size_t kArmorySetNameSize = 24;
 inline constexpr std::uint8_t kArmoryWearableFlag = 0x01;
 // La version du protocole qui sert les pièces et les sets.
 inline constexpr int kArmoryProtocolPieces = 1;
+// La version du protocole de la collection de looks (règle `kArmoryLooks`).
+inline constexpr int kArmoryLooksProtocol = 1;
+inline constexpr std::size_t kArmoryLookEntrySize = 7;
 
 // Le début d'une liste, décodé.
 struct ArmoryListStart {
@@ -93,6 +109,13 @@ struct ArmorySetList {
 [[nodiscard]] core::Result<ArmorySetList> DecodeArmorySetList(std::span<const std::uint8_t> frame);
 [[nodiscard]] core::Result<sim::ArmorySet> DecodeArmorySet(std::span<const std::uint8_t> frame);
 [[nodiscard]] core::Result<std::uint16_t> DecodeArmorySetGone(std::span<const std::uint8_t> frame);
+// Un morceau de la collection. Un compte qui ne répond pas à la queue, un
+// morceau au-delà du total ou un drapeau inconnu rendent la trame mal formée.
+[[nodiscard]] core::Result<sim::ArmoryLookChunk> DecodeArmoryLookList(
+    std::span<const std::uint8_t> frame);
+// Les looks qu'un geste vient d'ouvrir. Même réserve sur le compte.
+[[nodiscard]] core::Result<sim::ArmoryLooksOpened> DecodeArmoryLooksOpened(
+    std::span<const std::uint8_t> frame);
 
 // Applique une trame de l'armurerie ; `kUnhandled` pour toute autre.
 [[nodiscard]] FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory);

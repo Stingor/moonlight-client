@@ -8,6 +8,7 @@
 #include <limits>
 #include <optional>
 
+#include "ro/net/armory.h"
 #include "ro/proto/map_packets.h"
 #include "ro/sim/inventory.h"
 #include "ro/sim/session_settings.h"
@@ -230,6 +231,9 @@ void Keep(sim::SessionSettings& session, SplitZenyMaxes& split, QuestBagRule& qu
       if (rule.value >= 0) {
         session.armory_protocol = rule.value;
       }
+      return;
+    case ServerRuleKey::kArmoryLooks:
+      session.armory_looks_served = rule.value >= kArmoryLooksProtocol;
       return;
     case ServerRuleKey::kStoragePartitionMax:
       // ⚠ BORNÉ À UN OCTET : la partition voyage sur un seul.

@@ -371,8 +371,10 @@ TEST_CASE("Armurerie : la commande, octet pour octet, et ses refus", "[net][armo
   const std::vector<std::uint8_t> open = {0x7A, 0x0F, 9, 0, 0, 0, 0, 0, 0};
   CHECK(server.Receive(ro::proto::CzMoonlightArmoryCmd::kWireSize) == open);
 
-  // La demande des looks part elle aussi sans argument.
-  REQUIRE(ro::net::RequestArmory(link, session, armory, ArmoryCommand::kLooks, 5, kNowMs));
+  // La demande des looks part elle aussi sans argument, sa règle annoncée.
+  ro::sim::SessionSettings looks_session = session;
+  looks_session.armory_looks_served = true;
+  REQUIRE(ro::net::RequestArmory(link, looks_session, armory, ArmoryCommand::kLooks, 5, kNowMs));
   CHECK(armory.InFlight(ArmoryCommand::kLooks, 0));
   const std::vector<std::uint8_t> looks = {0x7A, 0x0F, 9, 0, 14, 0, 0, 0, 0};
   CHECK(server.Receive(ro::proto::CzMoonlightArmoryCmd::kWireSize) == looks);
