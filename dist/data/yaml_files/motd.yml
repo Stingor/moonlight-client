@@ -95,6 +95,17 @@ welcome:
       es: "¡WoE los miércoles, sábados y domingos, de 21:30 a 22:30 h!"
 
 news:
+  - id: "2026-12-05-armurerie"
+    date: "2026-12-05"
+    expires: "2027-02-28"
+    title:
+      fr: "L'armurerie : votre équipement, commun à tous vos personnages"
+      en: "The armory: your equipment, shared by all your characters"
+      es: "La armería: tu equipo, común a todos tus personajes"
+    text:
+      fr: "L'armurerie garde votre équipement et vos costumes au compte Moonlight : chaque personnage de chaque compte de jeu y retrouve les mêmes pièces, avec leurs cards, leurs options et leur raffinement. Rangez-les en sets : « Prendre et porter » habille le personnage d'un geste, « Ranger » rend le tout à l'armurerie, et l'onglet « Sur moi » montre ce que vous en tenez. Elle s'ouvre par le bouton « Ouvrir l'armurerie » des options, page Storage, ou par la touche « Armurerie » à lier dans les raccourcis."
+      en: "The armory keeps your equipment and costumes on your Moonlight account: every character of every game account finds the same pieces there, with their cards, options and refine. Sort them into sets: “Take and wear” dresses the character in one move, “Put away” sends it all back to the armory, and the “On me” tab shows what you hold of it. Open it with the “Open the armory” button in the options, Storage page, or with the “Armory” key you can bind in the hotkeys."
+      es: "La armería guarda tu equipo y tus trajes en la cuenta Moonlight: cada personaje de cada cuenta de juego encuentra allí las mismas piezas, con sus cartas, sus opciones y su refinado. Ordénalas en sets: «Tomar y llevar» viste al personaje de un gesto, «Guardar» lo devuelve todo a la armería, y la pestaña «Sobre mí» muestra lo que llevas de ella. Se abre con el botón «Abrir la armería» de las opciones, página Storage, o con la tecla «Armería» que puedes asignar en los atajos."
   - id: "2026-12-02-partitions-storage"
     date: "2026-12-02"
     expires: "2027-01-31"
