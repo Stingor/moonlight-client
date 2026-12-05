@@ -154,6 +154,20 @@ void Armory::ReceiveSetGone(std::uint16_t set_no) {
   }
 }
 
+void Armory::ReceiveLookChunk(const ArmoryLookChunk& chunk) {
+  if (!open_) {
+    return;
+  }
+  looks_.ReceiveChunk(chunk);
+}
+
+void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
+  if (!open_) {
+    return;
+  }
+  looks_.ReceiveOpened(opened);
+}
+
 void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
   last_verdict_ = verdict;
   ++verdict_arrival_;
@@ -178,8 +192,12 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
   } else if (verdict.result == ArmoryResult::kInUse) {
     blocked_ = true;
     open_ = false;
+    looks_.Forget();
   } else if (verdict.result == ArmoryResult::kNotOpen) {
     open_ = false;
+    looks_.Forget();
+  } else if (verdict.command == ArmoryCommand::kLooks) {
+    looks_.ReceiveVerdict(verdict.result == ArmoryResult::kOk);
   }
 
   if (verdict.command != ArmoryCommand::kDepositUnworn || !unworn_running_) {
@@ -215,6 +233,7 @@ void Armory::JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms
       // LE SERVEUR NE DONNE PAS L'ARMURERIE, ou la reprend quand ses listes
       // échouent : la liste d'avant n'est plus suivie.
       ForgetPieces();
+      looks_.Forget();
       open_ = false;
       blocked_ = result == ArmoryResult::kInUse;
       return;
@@ -245,6 +264,7 @@ void Armory::Close() {
   open_abandoned_ = open_abandoned_ || receiving_ || InFlight(ArmoryCommand::kOpen, 0);
   open_due_ms_.reset();
   ForgetPieces();
+  looks_.Forget();
   orders_.clear();
   ++orders_revision_;
   open_ = false;
@@ -261,6 +281,9 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
   std::vector<ArmoryOrder> expired;
   std::erase_if(orders_, [this, now_ms, &expired](const ArmoryOrder& order) {
     if (order.command == ArmoryCommand::kOpen && receiving_) {
+      return false;
+    }
+    if (order.command == ArmoryCommand::kLooks && looks_.receiving()) {
       return false;
     }
     if (!Reached(now_ms, order.sent_ms + kArmoryOrderGraceMs)) {

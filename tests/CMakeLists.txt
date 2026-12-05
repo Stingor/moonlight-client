@@ -279,6 +279,7 @@ add_executable(ro_tests
     sim/status_effects_test.cpp
     sim/status_since_test.cpp
     sim/death_rules_test.cpp
+    sim/armory_look_list_test.cpp
     sim/stat_presets_test.cpp
     sim/stat_raise_run_test.cpp
     sim/style_code_test.cpp

@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+#include "ro/sim/armory_looks.h"
 #include "ro/sim/inventory.h"
 
 namespace ro::sim {
@@ -69,6 +70,9 @@ enum class ArmoryCommand : std::uint8_t {
   kSetWear = 12,
   // Ce que l'émetteur a du set, porté ou au sac, revient à l'armurerie.
   kSetStore = 13,
+  // LA COLLECTION DE LOOKS, entière : sa liste, puis le verdict, dont `count`
+  // dit les looks acquis. Sans argument.
+  kLooks = 14,
 };
 
 // CE QUE LE SERVEUR A JUGÉ, aux valeurs du fil (`e_armory_result`). Une valeur
@@ -140,6 +144,11 @@ inline constexpr std::uint32_t kArmoryOrderGraceMs = 5000;
 // intervalle. Une ouverture refusée pour sa vitesse se rejoue seule, un
 // intervalle après son départ : le serveur l'accepte alors.
 inline constexpr std::uint32_t kArmoryOpenCadenceMs = 5000;
+
+// LA CADENCE DE LA DEMANDE DES LOOKS au serveur : deux d'affilée, puis une
+// par intervalle. Une demande refusée pour sa vitesse attend un intervalle
+// avant de repartir.
+inline constexpr std::uint32_t kArmoryLooksCadenceMs = 5000;
 
 // UNE PIÈCE.
 struct ArmoryPiece {
@@ -280,6 +289,12 @@ class Armory {
   // UNE DIFFÉRENCE : le set est supprimé. Ses pièces restent.
   void ReceiveSetGone(std::uint16_t set_no);
 
+  // LA COLLECTION DE LOOKS : un morceau de sa liste, et les looks qu'un geste
+  // vient d'ouvrir. Voir `ArmoryLooks`. Même réserve : ignorés quand
+  // l'armurerie n'est pas tenue.
+  void ReceiveLookChunk(const ArmoryLookChunk& chunk);
+  void ReceiveLooksOpened(const ArmoryLooksOpened& opened);
+
   // LE VERDICT D'UNE COMMANDE. Il ne touche à aucune pièce ni à aucun set,
   // sauf celui d'une OUVERTURE : rendue autre que réussie ou trop rapide, elle
   // dit que la session ne tient pas l'armurerie — le serveur rend le verrou
@@ -304,7 +319,8 @@ class Armory {
   // qui arrive plus tard ne lève plus rien et se dit comme les autres.
   //
   // ⚠ L'OUVERTURE N'EXPIRE PAS PENDANT QUE SA LISTE ARRIVE : trois mille pièces
-  // prennent leur temps, et le verdict suit la liste. Un lot de « Ranger
+  // prennent leur temps, et le verdict suit la liste. La demande des looks non
+  // plus, pendant que la leur arrive. Un lot de « Ranger
   // l'équipement non porté » qui expire arrête l'enchaînement.
   std::vector<ArmoryOrder> ExpireOrders(std::uint32_t now_ms);
 
@@ -337,6 +353,10 @@ class Armory {
   // Par `set_no` croissant.
   [[nodiscard]] std::span<const ArmorySet> sets() const noexcept { return sets_; }
   [[nodiscard]] const ArmorySet* FindSet(std::uint16_t set_no) const;
+
+  // LA COLLECTION DE LOOKS, vide tant qu'elle n'a pas été demandée. Elle
+  // s'oublie quand la session cesse de tenir l'armurerie.
+  [[nodiscard]] const ArmoryLooks& looks() const noexcept { return looks_; }
 
   // LA SESSION TIENT L'ARMURERIE.
   [[nodiscard]] bool open() const noexcept { return open_; }
@@ -387,6 +407,7 @@ class Armory {
   std::vector<ArmoryPiece> pieces_;
   std::vector<std::string> holder_names_;
   std::vector<ArmorySet> sets_;
+  ArmoryLooks looks_;
   std::vector<ArmoryOrder> orders_;
   std::optional<ArmoryVerdict> last_verdict_;
 
