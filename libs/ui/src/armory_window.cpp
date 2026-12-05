@@ -98,11 +98,29 @@ void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
 }
 
 // CE QUI DIT POURQUOI RIEN NE RÉPOND : un autre compte de jeu tient
-// l'armurerie, la liste arrive encore, le dernier verdict.
-void DrawStatusLines(const ArmoryView& view) {
+// l'armurerie, la session ne la tient pas, sa liste est incomplète ou arrive
+// encore, le dernier verdict. « Réessayer » suit ce qui se répare.
+void DrawStatusLines(const ArmoryView& view, const SkinArt& art, ArmoryWindowAction& action) {
+  const ImVec4 refusal = ImGui::ColorConvertU32ToFloat4(kRefusalColor);
+  const char* why = nullptr;
   if (view.blocked) {
-    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kRefusalColor), "%s",
-                       core::Tr("Un autre compte de jeu tient l'armurerie."));
+    why = core::Tr("Un autre compte de jeu tient l'armurerie.");
+  } else if (view.unheld) {
+    why = core::Tr("L'armurerie ne s'est pas ouverte : rien ne s'y fait pour l'instant.");
+  } else if (view.incomplete) {
+    why = core::Tr("La liste est arrivée incomplète : les gestes attendent une liste entière.");
+  }
+  if (why != nullptr) {
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextColored(refusal, "%s", why);
+  }
+  if (view.retry_offered) {
+    if (why != nullptr) {
+      ImGui::SameLine();
+    }
+    if (SkinSmallButton(core::Tr("Réessayer"), art)) {
+      action.verb = ArmoryVerb::kRetry;
+    }
   }
   if (view.loading) {
     ImGui::TextDisabled("%s", core::Tr("Réception de la liste..."));
@@ -110,7 +128,7 @@ void DrawStatusLines(const ArmoryView& view) {
   if (!view.notice.empty()) {
     const std::string notice(view.notice);
     if (view.notice_tone == ArmoryTone::kRefusal) {
-      ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kRefusalColor), "%s", notice.c_str());
+      ImGui::TextColored(refusal, "%s", notice.c_str());
     } else {
       ImGui::TextUnformatted(notice.c_str());
     }
@@ -177,7 +195,7 @@ void DrawDeleteBox(ArmoryWindowState& state, const ArmoryView& view, const SkinA
                 name.c_str());
   const ModalAnswer answer = DrawModalBox(kDeleteSetModal, question.data(), core::Tr("Supprimer"),
                                           core::Tr("Annuler"), art);
-  if (answer == ModalAnswer::kYes && set != nullptr && !view.blocked) {
+  if (answer == ModalAnswer::kYes && set != nullptr && !ArmoryGesturesShut(view)) {
     action.verb = ArmoryVerb::kDeleteSet;
     action.set_no = set->set_no;
   }
@@ -310,6 +328,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
                                     const SkinArt& art) {
   ArmoryWindowAction action;
   state.mannequins_drawn.clear();
+  state.pieces_drawn.clear();
   state.looks.tab_drawn = false;
   state.looks.vignettes_drawn.clear();
   if (!state.open) {
@@ -346,7 +365,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
                              state.tab == ArmoryTab::kLooks ? core::Tr("Nom d'un look")
                                                             : core::Tr("Set, pièce, card sertie"),
                              state.search, sizeof(state.search));
-    DrawStatusLines(view);
+    DrawStatusLines(view, art, action);
     DrawTabs(state, view, art, footer_height, action);
     DrawDeleteBox(state, view, art, action);
     DrawLegend(art, footer_height);

@@ -199,9 +199,14 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   if (table.order.empty()) {
     ImGui::TableNextRow();
     ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
-    if (view.pieces.empty()) {
-      ImGui::TextDisabled("%s", view.loading ? core::Tr("Réception de la liste...")
-                                             : core::Tr("L'armurerie est vide."));
+    if (view.loading) {
+      ImGui::TextDisabled("%s", core::Tr("Réception de la liste..."));
+    } else if (view.pieces.empty()) {
+      // NON TENUE, ELLE N'EST PAS VIDE pour autant : la ligne d'état dit
+      // pourquoi rien ne se montre.
+      if (!ArmoryGesturesShut(view)) {
+        ImGui::TextDisabled("%s", core::Tr("L'armurerie est vide."));
+      }
     } else {
       ImGui::TextDisabled("%s", table.empty_text);
     }
@@ -222,7 +227,8 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
   const ImVec2 bottom_right(top_left.x + width, top_left.y + zone_height);
 
   const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
-  const bool lit = !view.blocked && carried != nullptr && carried->IsDataType(kItemDragPayload);
+  const bool lit =
+      !ArmoryGesturesShut(view) && carried != nullptr && carried->IsDataType(kItemDragPayload);
   ImDrawList* const into = ImGui::GetWindowDrawList();
   into->AddRectFilled(top_left, bottom_right, kDropZoneFill, kDropZoneRounding);
   into->AddRect(top_left, bottom_right, lit ? kDropZoneEdgeLit : kDropZoneEdge, kDropZoneRounding,
@@ -241,7 +247,7 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
   into->PopClipRect();
 
   // Bloquée, l'armurerie n'accepte rien : la cible ne se pose pas.
-  if (view.blocked || !ImGui::BeginDragDropTarget()) {
+  if (ArmoryGesturesShut(view) || !ImGui::BeginDragDropTarget()) {
     return;
   }
   if (const ImGuiPayload* dropped = ImGui::AcceptDragDropPayload(kItemDragPayload);
@@ -281,7 +287,7 @@ void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
   ImGui::SameLine();
   ImGui::SetCursorPosX(ImGui::GetCursorPosX() +
                        std::max(0.0F, ImGui::GetContentRegionAvail().x - width));
-  ImGui::BeginDisabled(view.blocked || view.unworn_count <= 0);
+  ImGui::BeginDisabled(ArmoryGesturesShut(view) || view.unworn_count <= 0);
   if (SkinSmallButton(store.data(), art)) {
     action.verb = ArmoryVerb::kStoreUnworn;
   }

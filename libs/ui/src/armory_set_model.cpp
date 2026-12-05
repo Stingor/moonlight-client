@@ -43,6 +43,10 @@ constexpr std::array<ArmoryFamily, kArmoryPlaceCount> kPlaceFamilies = {
     ArmoryFamily::kArmor, ArmoryFamily::kShield, ArmoryFamily::kShoes,   ArmoryFamily::kAccessory,
     ArmoryFamily::kHead,  ArmoryFamily::kHead};
 
+// LES PLACES DE L'ÉTAGE COSTUME, un bit par rang : coiffe basse, cape, coiffe
+// haute, coiffe du milieu.
+constexpr std::uint16_t kCostumePlaces = (1U << 0U) | (1U << 2U) | (1U << 8U) | (1U << 9U);
+
 void AppendPart(std::string& line, const char* part) {
   if (!line.empty()) {
     line += kArmoryListSeparator;
@@ -154,8 +158,19 @@ ArmoryMark ArmoryPlaceMark(const ArmoryPieceView* piece) noexcept {
   return piece != nullptr ? ArmoryMarkOf(piece->place) : ArmoryMark::kFreeSlot;
 }
 
-bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer, std::uint8_t place) noexcept {
+bool ArmoryLayerHasPlace(ArmoryLayer layer, std::uint8_t place) noexcept {
   if (place >= kArmoryPlaceCount) {
+    return false;
+  }
+  return layer == ArmoryLayer::kGeneral || ((kCostumePlaces >> place) & 1U) != 0;
+}
+
+bool ArmorySetOffersLayer(ArmoryLayer kind, ArmoryLayer layer) noexcept {
+  return kind == ArmoryLayer::kGeneral || layer == kind;
+}
+
+bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer, std::uint8_t place) noexcept {
+  if (!ArmoryLayerHasPlace(layer, place)) {
     return false;
   }
   if (layer == ArmoryLayer::kCostume) {

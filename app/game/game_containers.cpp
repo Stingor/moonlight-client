@@ -259,6 +259,7 @@ void Game::StageContainers() {
                      .option_names = &*pieces_.random_option_names,
                      .jobs = &*pieces_.job_names},
         world_);
+    pieces_.armory->ComposeIcons(windows_.armory->pieces_drawn);
     // LE CORPS DES MANNEQUINS : le personnage connecté à pied, son métier
     // exercé et ses couleurs, rien sur lui. Une monture, une tête d'orc ou une
     // combinaison sont des états, pas une tenue.

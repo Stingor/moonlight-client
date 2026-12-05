@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -22,10 +23,17 @@ using ro::ui::ArmoryVerb;
 // Combien de temps un compte rendu reste affiché.
 constexpr std::uint32_t kNoticeMs = 6000;
 
-// UNE LISTE ARRIVÉE INCOMPLÈTE se redemande, mais pas sans fin : une liste qui
-// ment deux fois de suite ne guérira pas d'une troisième ouverture, et la
-// cadence d'ouverture du serveur n'en sert que deux d'affilée.
-constexpr int kMostReopenTries = 2;
+// UNE LISTE ARRIVÉE INCOMPLÈTE se redemande une fois : la cadence d'ouverture
+// du serveur n'en sert que deux d'affilée, l'ouverture comprise. Au-delà, la
+// fenêtre le dit et offre de réessayer.
+constexpr int kMostReopenTries = 1;
+
+// LE NOM D'UN SET NEUF se cherche parmi ces rangs au plus : un catalogue de
+// langue qui ne laisse pas de place au rang donnerait le même nom à chacun.
+constexpr int kNewSetNameTries = 100;
+// Le nom de repli, hors catalogue et en ASCII, quand aucun rang ne donne un
+// nom libre : ce préfixe, puis le rang.
+constexpr std::string_view kFallbackSetPrefix = "Set ";
 
 }  // namespace
 
@@ -43,10 +51,12 @@ ro::net::FrameOutcome ArmoryDesk::ApplyFrame(const ro::net::Frame& frame, std::u
 
 void ArmoryDesk::Toggle(ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                         ro::sim::World& world, std::uint32_t now_ms) {
-  // REFERMER : la fenêtre se voit fermée à l'image suivante et rend alors le
-  // verrou, quelle que soit la main qui l'a fermée.
+  // REFERMER rend le verrou tout de suite. La fenêtre, qui ne s'est peut-être
+  // jamais dessinée, n'a plus rien à dire de sa fermeture.
   if (state.open) {
     state.open = false;
+    state.shown = false;
+    ReleaseLock(link, world, now_ms);
     return;
   }
   // 🔴 SANS LA RÈGLE DU SERVEUR, RIEN NE S'OUVRE : la fenêtre ne promettrait
@@ -58,17 +68,44 @@ void ArmoryDesk::Toggle(ro::ui::ArmoryWindowState& state, ro::net::Connection& l
   }
   state.open = true;
   state.raise = true;
-  reopen_tries_ = 0;
-  Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
+  AskOpen(link, world, now_ms);
 }
 
 void ArmoryDesk::Open(ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                       ro::sim::World& world, std::uint32_t now_ms) {
-  if (state.open) {
-    state.raise = true;
+  if (!state.open) {
+    Toggle(state, link, world, now_ms);
     return;
   }
-  Toggle(state, link, world, now_ms);
+  state.raise = true;
+  // OUVERTE SANS ÊTRE TENUE : la demande se refait, comme « Réessayer ».
+  if (!Held()) {
+    AskOpen(link, world, now_ms);
+  }
+}
+
+void ArmoryDesk::AskOpen(ro::net::Connection& link, const ro::sim::World& world,
+                         std::uint32_t now_ms) {
+  reopen_tries_ = 0;
+  Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
+}
+
+void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& world,
+                             std::uint32_t now_ms) {
+  // Un serveur qui ne sert pas l'armurerie n'a donné aucun verrou : il n'y a
+  // rien à rendre, ni rien à dire.
+  if (lock_asked_ && Served(world)) {
+    Send(ArmoryCommand::kClose, 0, {}, link, world, now_ms);
+  }
+  lock_asked_ = false;
+  armory_.Close();
+  sent_.clear();
+  mannequins_.Release();
+}
+
+bool ArmoryDesk::Held() const noexcept {
+  return armory_.open() || armory_.receiving() || armory_.InFlight(ArmoryCommand::kOpen, 0) ||
+         armory_.open_replay_pending();
 }
 
 void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world) {
@@ -87,11 +124,18 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.set_capacity = armory_.max_sets();
   view_.character_name = world.player_name();
   view_.unworn_count = ArmoryUnwornCount(world.inventory());
-  // CHARGE tant que la liste arrive, et dès que l'ouverture est partie : la
-  // fenêtre ne doit pas se dire vide avant d'avoir rien reçu.
-  view_.loading = armory_.receiving() || (armory_.InFlight(ArmoryCommand::kOpen, 0) &&
-                                          !armory_.open() && !armory_.blocked());
+  // CHARGE tant que la liste arrive, et dès que l'ouverture est partie ou
+  // attend de se rejouer : la fenêtre ne doit pas se dire vide avant d'avoir
+  // rien reçu.
+  const bool opening = armory_.InFlight(ArmoryCommand::kOpen, 0) || armory_.open_replay_pending();
+  view_.loading = armory_.receiving() || (opening && !armory_.open() && !armory_.blocked());
   view_.blocked = armory_.blocked();
+  // NI OUVERTE, NI EN RÉCEPTION, NI PRISE AILLEURS, NI DEMANDÉE : refusée ou
+  // restée sans réponse.
+  view_.unheld = !Held() && !armory_.blocked();
+  view_.incomplete = armory_.open() && !armory_.receiving() && armory_.list_incomplete();
+  view_.retry_offered =
+      !opening && !armory_.receiving() && (view_.unheld || view_.blocked || view_.incomplete);
   const bool live = !notice_.text.empty() && now_ms_ - notice_ms_ < kNoticeMs;
   view_.notice = live ? std::string_view(notice_.text) : std::string_view();
   view_.notice_tone = notice_.tone;
@@ -112,14 +156,10 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     case ArmoryVerb::kNothing:
       break;
     case ArmoryVerb::kClose:
-      // RENDRE LE VERROU. Un serveur qui ne sert pas l'armurerie n'en a donné
-      // aucun : il n'y a rien à rendre, ni rien à dire.
-      if (Served(world)) {
-        Send(ArmoryCommand::kClose, 0, {}, link, world, now_ms);
-      }
-      armory_.Close();
-      sent_.clear();
-      mannequins_.Release();
+      ReleaseLock(link, world, now_ms);
+      break;
+    case ArmoryVerb::kRetry:
+      AskOpen(link, world, now_ms);
       break;
     case ArmoryVerb::kWithdraw:
       Withdraw(asked.piece_no, link, world, now_ms);
@@ -152,6 +192,17 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     case ArmoryVerb::kStoreSet:
       SendSetGesture(asked, link, world, now_ms);
       break;
+  }
+
+  // FERMÉE PAR UNE AUTRE MAIN que la croix, la touche ou la fenêtre qui se
+  // voit fermée : le verrou se rend quand même.
+  if (!state.open && lock_asked_) {
+    ReleaseLock(link, world, now_ms);
+  }
+  // L'OUVERTURE REFUSÉE POUR SA VITESSE, à son pas, tant que la fenêtre veut
+  // l'armurerie.
+  if (state.open && armory_.OpenReplayDue(now_ms)) {
+    Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
   }
 
   // L'ENCHAÎNEMENT DES LOTS, à son pas.
@@ -188,6 +239,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   sent_.clear();
   notice_ = {};
   reopen_tries_ = 0;
+  lock_asked_ = false;
   verdict_seen_ = armory_.verdict_arrival();
 }
 
@@ -218,6 +270,9 @@ bool ArmoryDesk::Send(const ro::net::ArmoryRequest& request, ArmorySubject subje
                          ro::core::Describe(sent.error()));
     Refuse(ArmoryLocalRefusal::kNotSent, now_ms);
     return false;
+  }
+  if (command == ArmoryCommand::kOpen) {
+    lock_asked_ = true;
   }
   if (command != ArmoryCommand::kClose) {
     sent_.push_back(Sent{.command = command, .arg = request.arg, .subject = std::move(subject)});
@@ -340,6 +395,11 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
       !armory_.list_incomplete()) {
     reopen_tries_ = 0;
   }
+  // UNE OUVERTURE TROP RAPIDE SE REJOUE SEULE, sans rien dire.
+  if (verdict.command == ArmoryCommand::kOpen && verdict.result == ArmoryResult::kTooFast &&
+      armory_.open_replay_pending()) {
+    return;
+  }
   // LE LOT : sa marche se dit tant qu'il range, son bilan quand il s'arrête.
   // Un refus pour la vitesse se rejoue au pas suivant, sans rien dire.
   if (verdict.command == ArmoryCommand::kDepositUnworn) {
@@ -394,15 +454,11 @@ void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
 void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,
                                     ro::net::Connection& link, const ro::sim::World& world,
                                     std::uint32_t now_ms) {
+  // ⚠ UNE FOIS : au-delà, la fenêtre dit la liste incomplète tant qu'elle
+  // l'est, et « Réessayer » la redemande.
   if (!state.open || !armory_.list_incomplete() || armory_.receiving() ||
-      armory_.InFlight(ArmoryCommand::kOpen, 0)) {
-    return;
-  }
-  if (reopen_tries_ >= kMostReopenTries) {
-    if (reopen_tries_ == kMostReopenTries) {
-      ++reopen_tries_;
-      Refuse(ArmoryLocalRefusal::kListIncomplete, now_ms);
-    }
+      armory_.InFlight(ArmoryCommand::kOpen, 0) || armory_.open_replay_pending() ||
+      reopen_tries_ >= kMostReopenTries) {
     return;
   }
   ++reopen_tries_;
@@ -421,13 +477,29 @@ std::string ArmoryDesk::SetName(std::uint16_t set_no) const {
 
 std::string ArmoryDesk::NewSetName() const {
   const std::span<const ro::sim::ArmorySet> sets = armory_.sets();
-  for (int rank = static_cast<int>(sets.size()) + 1;; ++rank) {
+  const auto taken = [sets](const std::string& name) {
+    return name.empty() || std::ranges::any_of(sets, [&name](const ro::sim::ArmorySet& set) {
+             return set.name == name;
+           });
+  };
+  const int first_rank = static_cast<int>(sets.size()) + 1;
+  for (int rank = first_rank; rank < first_rank + kNewSetNameTries; ++rank) {
     std::string name = ro::ui::ClampArmorySetName(ArmoryNewSetName(rank));
-    if (std::ranges::none_of(sets,
-                             [&name](const ro::sim::ArmorySet& set) { return set.name == name; })) {
+    if (!taken(name)) {
       return name;
     }
   }
+  // LE REPLI, HORS CATALOGUE : un nom distinct par rang, et un rang de plus
+  // qu'il n'y a de sets en laisse toujours un de libre.
+  const int last_rank = first_rank + static_cast<int>(sets.size());
+  std::string name;
+  for (int rank = first_rank; rank <= last_rank; ++rank) {
+    name = std::string(kFallbackSetPrefix) + std::to_string(rank);
+    if (!taken(name)) {
+      break;
+    }
+  }
+  return name;
 }
 
 }  // namespace moonclient

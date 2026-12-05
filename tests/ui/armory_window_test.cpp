@@ -337,6 +337,41 @@ TEST_CASE("Armurerie : ranger l'équipement non porté", "[ui][armory]") {
   // Rien à ranger : le bouton se grise.
   probe.sample.view.unworn_count = 0;
   CHECK_FALSE(sweep());
+  // Ni quand la session ne tient pas l'armurerie, ni quand sa liste est
+  // incomplète : le serveur refuserait, ou la fenêtre mentirait.
+  probe.sample.view.unworn_count = 2;
+  probe.sample.view.unheld = true;
+  CHECK_FALSE(sweep());
+  probe.sample.view.unheld = false;
+  probe.sample.view.incomplete = true;
+  CHECK_FALSE(sweep());
+}
+
+TEST_CASE("Armurerie : non tenue, la fenêtre offre de réessayer", "[ui][armory]") {
+  PiecesProbe probe(kSmallSample);
+  probe.sample.view.unheld = true;
+  probe.sample.view.retry_offered = true;
+  probe.Settle();
+  // LE BOUTON SUIT LA LIGNE D'ÉTAT, sous la recherche : on clique la moitié
+  // haute du corps, sous la barre de titre dont la croix fermerait la fenêtre.
+  const auto retried = [&probe] {
+    constexpr float kAcrossStepPixels = 10.0F;
+    const ImGuiWindow& window = ArmoryProbe::Window();
+    for (float y = window.Pos.y + window.TitleBarHeight + kSweepStepPixels;
+         y < window.Pos.y + window.Size.y * 0.5F; y += kSweepStepPixels) {
+      for (float x = window.Pos.x + kEdgeInsetPixels;
+           x < window.Pos.x + window.Size.x - kEdgeInsetPixels; x += kAcrossStepPixels) {
+        static_cast<void>(probe.MoveTo(ImVec2(x, y)));
+        if (probe.Click().verb == ArmoryVerb::kRetry) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+  CHECK(retried());
+  probe.sample.view.retry_offered = false;
+  CHECK_FALSE(retried());
 }
 
 TEST_CASE("Armurerie : en trois langues, aucun texte ne manque", "[ui][armory]") {
@@ -364,6 +399,14 @@ TEST_CASE("Armurerie : en trois langues, aucun texte ne manque", "[ui][armory]")
     probe.sample.view.loading = true;
     probe.sample.view.notice = "verdict";
     probe.sample.view.notice_tone = ro::ui::ArmoryTone::kRefusal;
+    probe.sample.view.retry_offered = true;
+    probe.Settle();
+    // Non tenue, puis tenue d'une liste incomplète.
+    probe.sample.view.blocked = false;
+    probe.sample.view.unheld = true;
+    probe.Settle();
+    probe.sample.view.unheld = false;
+    probe.sample.view.incomplete = true;
     probe.Settle();
     CHECK(probe.state.title.starts_with(language.title_word));
     // Le survol montre l'infobulle, le clic droit ouvre le menu.

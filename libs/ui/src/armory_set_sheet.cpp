@@ -77,7 +77,7 @@ void DrawHeader(ArmoryWindowState& state, const ArmoryView& view, const ArmorySe
     return;
   }
   ImGui::SameLine();
-  const bool gestures_open = !view.blocked && !set.pending;
+  const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
   if (state.renaming) {
     ImGui::SetNextItemWidth(Px(kRenameFieldPixels));
     const bool entered = ImGui::InputText("##nom", state.rename, sizeof(state.rename),
@@ -162,17 +162,27 @@ void DrawWarnings(const ArmoryWindowState& state, const ArmoryView& view,
   }
 }
 
-// LES DEUX ÉTAGES, chacun avec le compte de ses pièces.
-void DrawLayerSwitch(ArmoryWindowState& state, const ArmorySetTally& tally, const SkinArt& art) {
+// LES ÉTAGES DU SET, chacun avec le compte de ses pièces. Un set Costume n'a
+// que le sien.
+void DrawLayerSwitch(ArmoryWindowState& state, const ArmorySetView& set,
+                     const ArmorySetTally& tally, const SkinArt& art) {
+  if (!ArmorySetOffersLayer(set.kind, state.sheet_layer)) {
+    state.sheet_layer = set.kind;
+  }
   std::array<char, 64> label = {};
+  bool first = true;
   for (std::size_t rank = 0; rank < kArmoryLayerCount; ++rank) {
     const auto layer = static_cast<ArmoryLayer>(rank);
+    if (!ArmorySetOffersLayer(set.kind, layer)) {
+      continue;
+    }
     std::snprintf(label.data(), label.size(), "%s · %d###etage%zu",
                   layer == ArmoryLayer::kCostume ? core::Tr("Costume") : core::Tr("Général"),
                   tally.layer_pieces[rank], rank);
-    if (rank > 0) {
+    if (!first) {
       ImGui::SameLine();
     }
+    first = false;
     if (SkinSmallToggleButton(label.data(), state.sheet_layer == layer, art)) {
       state.sheet_layer = layer;
     }
@@ -217,13 +227,13 @@ void DrawPlaceMenu(const ArmorySetView& set, const ArmorySetPlaceView& declared,
 
 // UNE PLACE : son icône, sa pièce et son état. Elle reçoit une pièce glissée
 // de l'onglet Pièces, et son menu l'ôte.
-void DrawPlace(const ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
+void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                ArmoryLayer layer, std::uint8_t place, ImVec2 at, ImVec2 size,
                ArmoryWindowAction& action) {
   ImGui::PushID(static_cast<int>(static_cast<std::size_t>(layer) * kArmoryPlaceCount + place));
   ImGui::SetCursorScreenPos(at);
   ImGui::InvisibleButton("##place", size);
-  const bool gestures_open = !view.blocked && !set.pending;
+  const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
   const ArmorySetPlaceView* declared = FindArmorySetPlace(set, layer, place);
   const ArmoryPieceView* piece =
       declared != nullptr ? ArmoryPlacePiece(state, view, *declared) : nullptr;
@@ -264,6 +274,7 @@ void DrawPlace(const ArmoryWindowState& state, const ArmoryView& view, const Arm
     InventoryCellView shown;
     shown.icon = piece->icon;
     DrawIcon(into, shown, cell, icon);
+    state.pieces_drawn.push_back(piece->piece_no);
   } else {
     into->AddRect(cell, cell_far, kCellEdge, kCellRounding);
   }
@@ -303,7 +314,9 @@ void DrawPlace(const ArmoryWindowState& state, const ArmoryView& view, const Arm
   ImGui::PopID();
 }
 
-// LES DIX PLACES DE L'ÉTAGE MONTRÉ, autour du mannequin.
+// LES PLACES DE L'ÉTAGE MONTRÉ, autour du mannequin, chacune où la fenêtre
+// d'équipement la met. Une place que l'étage n'a pas reste un vide : elle
+// n'est pas une cible.
 void DrawPlaces(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                 ArmoryWindowAction& action) {
   const ImGuiStyle& style = ImGui::GetStyle();
@@ -321,10 +334,14 @@ void DrawPlaces(ArmoryWindowState& state, const ArmoryView& view, const ArmorySe
   const float right = origin.x + column + gap + mannequin.x + gap;
   for (std::size_t rank = 0; rank < kLeftPlaces.size(); ++rank) {
     const float top = origin.y + static_cast<float>(rank) * pitch;
-    DrawPlace(state, view, set, state.sheet_layer, kLeftPlaces[rank], ImVec2(origin.x, top),
-              ImVec2(column, row), action);
-    DrawPlace(state, view, set, state.sheet_layer, kRightPlaces[rank], ImVec2(right, top),
-              ImVec2(column, row), action);
+    if (ArmoryLayerHasPlace(state.sheet_layer, kLeftPlaces[rank])) {
+      DrawPlace(state, view, set, state.sheet_layer, kLeftPlaces[rank], ImVec2(origin.x, top),
+                ImVec2(column, row), action);
+    }
+    if (ArmoryLayerHasPlace(state.sheet_layer, kRightPlaces[rank])) {
+      DrawPlace(state, view, set, state.sheet_layer, kRightPlaces[rank], ImVec2(right, top),
+                ImVec2(column, row), action);
+    }
   }
   DrawArmoryMannequin(
       state, set, ImVec2(origin.x + column + gap, origin.y + (rows_height - mannequin.y) * 0.5F),
@@ -337,7 +354,7 @@ void DrawPlaces(ArmoryWindowState& state, const ArmoryView& view, const ArmorySe
 // ligne plutôt que de sortir de la fenêtre.
 void DrawGestures(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                   const ArmorySetTally& tally, const SkinArt& art, ArmoryWindowAction& action) {
-  const bool gestures_open = !view.blocked && !set.pending;
+  const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
   const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
   const float gap = ImGui::GetStyle().ItemSpacing.x;
   struct Gesture {
@@ -411,7 +428,7 @@ void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const 
   DrawHeader(state, view, set, tally, art, action);
   if (state.open_set.has_value()) {
     DrawWarnings(state, view, set);
-    DrawLayerSwitch(state, tally, art);
+    DrawLayerSwitch(state, set, tally, art);
     DrawPlaces(state, view, set, action);
     DrawGestures(state, view, set, tally, art, action);
   }

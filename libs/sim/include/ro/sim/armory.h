@@ -136,6 +136,11 @@ inline constexpr std::uint32_t kArmoryUnwornCadenceMs = 1000;
 // millisecondes) et devant le trajet d'un serveur hébergé à la maison.
 inline constexpr std::uint32_t kArmoryOrderGraceMs = 5000;
 
+// LA CADENCE D'OUVERTURE DU SERVEUR : deux ouvertures d'affilée, puis une par
+// intervalle. Une ouverture refusée pour sa vitesse se rejoue seule, un
+// intervalle après son départ : le serveur l'accepte alors.
+inline constexpr std::uint32_t kArmoryOpenCadenceMs = 5000;
+
 // UNE PIÈCE.
 struct ArmoryPiece {
   std::uint32_t piece_no = 0;
@@ -247,6 +252,11 @@ class Armory {
   // LE DÉBUT DE LA LISTE : le serveur vient de donner l'armurerie à cette
   // session. Les pièces et les sets d'avant s'oublient.
   //
+  // ⚠ IGNORÉ APRÈS UNE OUVERTURE ABANDONNÉE — la session a rendu l'armurerie
+  // pendant que son ouverture était en vol — jusqu'à la prochaine ouverture :
+  // cette liste-là répond à une demande retirée, et le serveur a déjà repris
+  // le verrou.
+  //
   // `holder_names` : qui tient une pièce `kAway`, dans l'ordre de leur rang.
   void BeginList(std::uint16_t total, std::uint16_t max_pieces,
                  std::vector<std::string> holder_names);
@@ -273,7 +283,11 @@ class Armory {
   // UNE DIFFÉRENCE : le set est supprimé. Ses pièces restent.
   void ReceiveSetGone(std::uint16_t set_no);
 
-  // LE VERDICT D'UNE COMMANDE. Il ne touche à aucune pièce ni à aucun set.
+  // LE VERDICT D'UNE COMMANDE. Il ne touche à aucune pièce ni à aucun set,
+  // sauf celui d'une OUVERTURE : rendue autre que réussie ou trop rapide, elle
+  // dit que la session ne tient pas l'armurerie — le serveur rend le verrou
+  // quand ses listes échouent —, et la liste s'oublie. Le verdict d'une
+  // ouverture abandonnée ne dit rien de la session.
   void ReceiveVerdict(const ArmoryVerdict& verdict);
 
   // ── Ce que le client envoie ─────────────────────────────────────────────
@@ -282,7 +296,8 @@ class Armory {
   // réponse, et c'est `Close` qui le suit.
   void NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t now_ms);
   // La session rend l'armurerie : tout s'oublie sauf la révision, et la liste
-  // n'est plus suivie.
+  // n'est plus suivie. Rendue pendant que son ouverture était en vol, ce qui
+  // répond à cette ouverture ne compte plus.
   void Close();
   // La session de zone est finie : tout s'oublie sauf la révision.
   void Forget();
@@ -295,6 +310,12 @@ class Armory {
   // prennent leur temps, et le verdict suit la liste. Un lot de « Ranger
   // l'équipement non porté » qui expire arrête l'enchaînement.
   std::vector<ArmoryOrder> ExpireOrders(std::uint32_t now_ms);
+
+  // L'OUVERTURE REFUSÉE POUR SA VITESSE EST-ELLE À REJOUER ? Vrai quand son
+  // intervalle est passé et qu'aucune ouverture n'est en vol.
+  [[nodiscard]] bool OpenReplayDue(std::uint32_t now_ms) const noexcept;
+  // Une ouverture refusée pour sa vitesse attend de se rejouer.
+  [[nodiscard]] bool open_replay_pending() const noexcept { return open_due_ms_.has_value(); }
 
   // Le lot « Ranger l'équipement non porté » s'arrête, même s'il en reste.
   void StopUnworn() noexcept;
@@ -362,6 +383,8 @@ class Armory {
 
  private:
   void Upsert(const ArmoryPiece& piece);
+  // Ce que le verdict d'une ouverture en cours dit de la session.
+  void JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms);
   void ForgetPieces();
 
   std::vector<ArmoryPiece> pieces_;
@@ -382,6 +405,10 @@ class Armory {
   bool blocked_ = false;
   bool receiving_ = false;
   bool list_incomplete_ = false;
+  // Rendue pendant que son ouverture était en vol : ce qui répond à cette
+  // ouverture-là ne vaut plus rien.
+  bool open_abandoned_ = false;
+  std::optional<std::uint32_t> open_due_ms_;
 
   bool unworn_running_ = false;
   std::optional<std::uint32_t> unworn_due_ms_;

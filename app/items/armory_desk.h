@@ -49,13 +49,15 @@ class ArmoryDesk {
   [[nodiscard]] ro::net::FrameOutcome ApplyFrame(const ro::net::Frame& frame, std::uint32_t now_ms);
 
   // OUVRIR — et prendre l'armurerie au serveur — ou refermer, ce qui la lui
-  // rend à l'image suivante. Sans la règle du serveur, rien ne s'ouvre et la
-  // conversation dit pourquoi.
+  // rend AUSSITÔT : interface masquée, la fenêtre ne se dessine pas et ne dirait
+  // jamais qu'elle s'est fermée. Sans la règle du serveur, rien ne s'ouvre et
+  // la conversation dit pourquoi.
   void Toggle(ro::ui::ArmoryWindowState& state, ro::net::Connection& link, ro::sim::World& world,
               std::uint32_t now_ms);
-  // OUVRIR SANS JAMAIS REFERMER : déjà ouverte, la fenêtre passe devant. C'est
-  // le geste du bouton des réglages et de `/armurerie` : une demande tapée ou
-  // cliquée qui fermerait se lirait comme une commande ratée.
+  // OUVRIR SANS JAMAIS REFERMER : déjà ouverte, la fenêtre passe devant, et
+  // redemande l'armurerie si la session ne la tient pas. C'est le geste du
+  // bouton des réglages et de `/armurerie` : une demande tapée ou cliquée qui
+  // fermerait se lirait comme une commande ratée.
   void Open(ro::ui::ArmoryWindowState& state, ro::net::Connection& link, ro::sim::World& world,
             std::uint32_t now_ms);
 
@@ -66,6 +68,10 @@ class ArmoryDesk {
   // rendu.
   void Compose(const ArmoryTables& tables, const ro::sim::World& world);
   [[nodiscard]] const ro::ui::ArmoryView& view() const noexcept { return view_; }
+
+  // LES ICÔNES DES PIÈCES DESSINÉES, après `Compose` et à chaque image fenêtre
+  // ouverte. `drawn` : `ArmoryWindowState::pieces_drawn`.
+  void ComposeIcons(std::span<const std::uint32_t> drawn) { pieces_.LoadIcons(drawn, tables_); }
 
   // LA TOILE DES MANNEQUINS, confiée une fois : sans elle, les sets restent sur
   // leur forme d'attente.
@@ -81,7 +87,8 @@ class ArmoryDesk {
 
   // ROUTE CE QUE LA FENÊTRE A DEMANDÉ. ⚠ À CHAQUE IMAGE, fenêtre fermée
   // comprise : c'est aussi ici que les lots s'enchaînent, que la liste
-  // incomplète se redemande et que les comptes rendus s'éteignent.
+  // incomplète se redemande, qu'une ouverture trop rapide se rejoue, que le
+  // verrou d'une fenêtre fermée se rend et que les comptes rendus s'éteignent.
   void Apply(const ro::ui::ArmoryWindowAction& asked, const ro::ui::ArmoryWindowState& state,
              ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
 
@@ -130,7 +137,13 @@ class ArmoryDesk {
   // Les commandes restées sans réponse au-delà de leur délai de grâce : leur
   // attente se lève, et le joueur le lit.
   void ExpireOrders(std::uint32_t now_ms);
-  // La liste incomplète se redemande, quelques fois au plus.
+  // DEMANDER L'ARMURERIE au serveur, sa liste avec.
+  void AskOpen(ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
+  // RENDRE LE VERROU, s'il a pu être donné, et tout oublier.
+  void ReleaseLock(ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
+  // La session tient l'armurerie, la reçoit, ou l'a demandée.
+  [[nodiscard]] bool Held() const noexcept;
+  // La liste incomplète se redemande, une fois.
   void ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                           const ro::sim::World& world, std::uint32_t now_ms);
   [[nodiscard]] std::string PieceName(std::uint32_t piece_no) const;
@@ -150,6 +163,9 @@ class ArmoryDesk {
   std::vector<Sent> sent_;
   std::uint32_t verdict_seen_ = 0;
   int reopen_tries_ = 0;
+  // UNE OUVERTURE EST PARTIE depuis la dernière fermeture dite au serveur : il
+  // a pu donner le verrou, qu'il faut alors lui rendre.
+  bool lock_asked_ = false;
 
   ArmoryNotice notice_;
   std::uint32_t notice_ms_ = 0;

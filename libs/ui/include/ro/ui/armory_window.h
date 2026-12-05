@@ -217,6 +217,16 @@ struct ArmoryView {
   // UN AUTRE COMPTE DE JEU DU MÊME COMPTE MOONLIGHT TIENT L'ARMURERIE : tous les
   // gestes se grisent.
   bool blocked = false;
+  // LA SESSION NE TIENT PAS L'ARMURERIE — ni ouverte, ni en réception, ni prise
+  // ailleurs : l'ouverture a été refusée ou est restée sans réponse. La fenêtre
+  // le dit et grise ses gestes, que le serveur refuserait tous.
+  bool unheld = false;
+  // LA LISTE EST ARRIVÉE INCOMPLÈTE et ne s'est pas réparée : les gestes se
+  // grisent tant qu'une liste entière n'est pas venue.
+  bool incomplete = false;
+  // « RÉESSAYER » S'OFFRE : la fenêtre n'est pas tenue, ou l'est mal, et aucune
+  // ouverture n'est en vol.
+  bool retry_offered = false;
   // Le dernier verdict, traduit, VIDE quand il n'y a plus rien à dire.
   std::string_view notice;
   ArmoryTone notice_tone = ArmoryTone::kDone;
@@ -292,6 +302,9 @@ struct ArmoryWindowState {
   // ⚠ UN RELEVÉ, PAS UN RÉGLAGE : les sets dont le mannequin s'est dessiné à
   // cette image, lu par `app` pour ne composer que ceux-là.
   std::vector<std::uint16_t> mannequins_drawn;
+  // ⚠ UN RELEVÉ AUSSI : les pièces dont l'icône s'est dessinée à cette image,
+  // lu par `app` pour ne charger que leurs icônes.
+  std::vector<std::uint32_t> pieces_drawn;
 
   // ── L'onglet Pièces ────────────────────────────────────────────────────────
   // La famille filtrée ; vide : toutes.
@@ -347,6 +360,8 @@ enum class ArmoryVerb : std::uint8_t {
   kNothing,
   // La fenêtre se ferme : rendre le verrou.
   kClose,
+  // « Réessayer » : redemander l'armurerie au serveur.
+  kRetry,
   // `piece_no` : la pièce rangée passe dans l'Inventory.
   kWithdraw,
   // `piece_no` : la pièce sur moi revient à l'armurerie.
@@ -412,6 +427,13 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 
 [[nodiscard]] ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& view,
                                                   const SkinArt& art);
+
+// LES GESTES SONT-ILS FERMÉS ? Quand un autre compte de jeu tient l'armurerie,
+// quand la session ne la tient pas, ou quand sa liste est incomplète : le
+// serveur refuserait tout, ou la fenêtre montrerait une liste fausse.
+[[nodiscard]] constexpr bool ArmoryGesturesShut(const ArmoryView& view) noexcept {
+  return view.blocked || view.unheld || view.incomplete;
+}
 
 // LA PIÈCE RÉPOND-ELLE À LA RECHERCHE ? Le nom, les cards serties, les options
 // et les noms de ses sets, à la casse ASCII près. Une recherche vide ne cache

@@ -141,7 +141,8 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
   std::array<char, 96> label = {};
   std::snprintf(label.data(), label.size(), "%s###geste", ArmorySetGestureLabel(gesture));
   ImGui::SetCursorScreenPos(ImVec2(at.x + padding, y));
-  ImGui::BeginDisabled(view.blocked || set.pending || !ArmorySetGestureUseful(gesture, tally));
+  ImGui::BeginDisabled(ArmoryGesturesShut(view) || set.pending ||
+                       !ArmorySetGestureUseful(gesture, tally));
   if (SkinSmallButton(label.data(), art, ImVec2(inner, 0.0F))) {
     PerformArmorySetGesture(gesture, set, state, action);
   }
@@ -177,7 +178,7 @@ void DrawNewCard(const ArmoryView& view, const SkinArt& art, ImVec2 size,
   DrawArmoryClippedText(into, ImVec2(at.x + padding, y), inner, ImGui::GetColorU32(ImGuiCol_Text),
                         core::Tr("Nouveau set"));
   y += line + spacing;
-  ImGui::BeginDisabled(view.blocked || full);
+  ImGui::BeginDisabled(ArmoryGesturesShut(view) || full);
   ImGui::SetCursorScreenPos(ImVec2(at.x + padding, y));
   if (SkinSmallButton(core::Tr("Depuis ce que je porte"), art, ImVec2(inner, 0.0F))) {
     action.verb = ArmoryVerb::kCreateSet;

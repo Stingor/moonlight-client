@@ -71,6 +71,8 @@ constexpr std::uint16_t kSecondSet = 2;
 // et le costume.
 constexpr std::uint32_t kTwoHandedPiece = 2;
 constexpr std::uint32_t kCostumePiece = 8;
+// Les places de l'étage Costume : trois coiffes et la cape.
+constexpr std::size_t kCostumePlaceCount = 4;
 // Le pas horizontal d'un balayage qui clique.
 constexpr float kClickStepPixels = 12.0F;
 constexpr float kDropStepPixels = 20.0F;
@@ -360,6 +362,17 @@ TEST_CASE("Armurerie : le bilan d'un set, son geste et son résumé", "[ui][armo
     CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[0], ArmoryLayer::kCostume, 1));
     CHECK(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kCostume, 9));
     CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kGeneral, 9));
+    // L'ÉTAGE COSTUME N'A QUE LES TROIS COIFFES ET LA CAPE, comme au serveur.
+    for (std::uint8_t place = 0; place < ro::ui::kArmoryPlaceCount; ++place) {
+      INFO(static_cast<int>(place));
+      const bool costume_place = place == 0 || place == 2 || place == 8 || place == 9;
+      CHECK(ro::ui::ArmoryLayerHasPlace(ArmoryLayer::kCostume, place) == costume_place);
+      CHECK(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kCostume, place) == costume_place);
+      CHECK(ro::ui::ArmoryLayerHasPlace(ArmoryLayer::kGeneral, place));
+    }
+    // Un set Costume n'a que son étage.
+    CHECK_FALSE(ro::ui::ArmorySetOffersLayer(ArmoryLayer::kCostume, ArmoryLayer::kGeneral));
+    CHECK(ro::ui::ArmorySetOffersLayer(ArmoryLayer::kGeneral, ArmoryLayer::kCostume));
     CHECK(ro::ui::ArmoryPieceFits(made.pieces[2], ArmoryLayer::kGeneral, 7));
   }
 }
@@ -579,15 +592,25 @@ TEST_CASE("Armurerie : une pièce glissée sur une place compose le set", "[ui][
     CHECK(action.place == ro::ui::kArmoryWeaponPlace);
     CHECK(action.piece_no == kTwoHandedPiece);
   }
-  SECTION("un costume vise les places de l'étage Costume") {
+  SECTION("un costume vise les quatre places de l'étage Costume") {
     probe.Open(kSecondSet);
     probe.state.sheet_layer = ArmoryLayer::kCostume;
     source.carried = {.piece_no = kCostumePiece, .item_id = kCostumePiece, .stored = true};
     const auto [action, targets] = DropOnSheet(probe, source);
-    CHECK(targets == ro::ui::kArmoryPlaceCount);
+    CHECK(targets == kCostumePlaceCount);
     CHECK(action.verb == ArmoryVerb::kSetPlace);
     CHECK(action.layer == ArmoryLayer::kCostume);
     CHECK(action.piece_no == kCostumePiece);
+  }
+  SECTION("un set Costume n'offre que son étage") {
+    probe.Open(kCostumeSet);
+    probe.state.sheet_layer = ArmoryLayer::kGeneral;
+    probe.Settle();
+    CHECK(probe.state.sheet_layer == ArmoryLayer::kCostume);
+    source.carried = {.piece_no = kCostumePiece, .item_id = kCostumePiece, .stored = true};
+    const auto [action, targets] = DropOnSheet(probe, source);
+    CHECK(targets == kCostumePlaceCount);
+    CHECK(probe.state.sheet_layer == ArmoryLayer::kCostume);
   }
   SECTION("à l'étage Général, un costume ne vise rien") {
     probe.Open(kSecondSet);

@@ -5,6 +5,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 #include "ro/render/item_icons.h"
@@ -53,8 +54,8 @@ struct ArmoryTables {
 
 // L'ARMURERIE ACCEPTERAIT-ELLE CET OBJET DU SAC dans « Ranger l'équipement non
 // porté » ? Ce que le client sait juger : une pièce d'équipement, seule, non
-// portée, non louée, hors de l'équipement d'ombre et des munitions. Le serveur
-// juge le reste, et son verdict dit ce qu'il a rangé.
+// portée, non louée, non favorite, hors de l'équipement d'ombre et des
+// munitions. Le serveur juge le reste, et son verdict dit ce qu'il a rangé.
 [[nodiscard]] bool ArmoryTakesUnworn(const ro::sim::InventoryItem& item) noexcept;
 [[nodiscard]] int ArmoryUnwornCount(const ro::sim::Inventory& bag);
 
@@ -63,8 +64,17 @@ class ArmoryPieceViews {
   // Recompose les vues quand l'une de leurs sources a changé : les pièces,
   // les commandes en vol, le sac, la langue ou les tables. Vrai si elles ont
   // été refaites.
+  //
+  // ⚠ ELLE NE LIT AUCUNE ICÔNE : une pièce ne reprend que celle déjà lue pour
+  // son objet. Lire celles de trois mille pièces à l'ouverture gèlerait le jeu
+  // plusieurs centaines de millisecondes ; `LoadIcons` lit celles qu'on voit.
   bool Refresh(const ro::sim::Armory& armory, const ro::sim::Inventory& bag,
                const ArmoryTables& tables);
+
+  // LES ICÔNES DES PIÈCES DESSINÉES, lues si elles ne l'ont pas été. `drawn` :
+  // `ArmoryWindowState::pieces_drawn`. Une pièce qui paraît montre la sienne à
+  // l'image suivante.
+  void LoadIcons(std::span<const std::uint32_t> drawn, const ArmoryTables& tables);
 
   // ⚠ DES VUES SUR CETTE COMPOSITION : elles valent jusqu'au prochain
   // `Refresh` qui recompose.
@@ -99,6 +109,9 @@ class ArmoryPieceViews {
   std::vector<std::string_view> option_views_;
   // LES SETS QUI CITENT CHAQUE PIÈCE, par numéro de pièce puis de set.
   std::vector<std::uint16_t> set_nos_;
+  // LES OBJETS DONT L'ICÔNE A ÉTÉ LUE : une composition les reprend sans rien
+  // relire.
+  std::unordered_set<std::uint32_t> icons_read_;
   Sources sources_;
   bool composed_ = false;
   std::uint32_t revision_ = 0;

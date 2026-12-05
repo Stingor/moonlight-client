@@ -65,6 +65,9 @@ void Armory::ForgetPieces() {
 
 void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces,
                        std::vector<std::string> holder_names) {
+  if (open_abandoned_) {
+    return;
+  }
   ForgetPieces();
   holder_names_ = std::move(holder_names);
   max_pieces_ = max_pieces;
@@ -167,20 +170,23 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
   const auto order = std::ranges::find_if(orders_, [&verdict](const ArmoryOrder& candidate) {
     return candidate.command == verdict.command && candidate.arg == verdict.arg;
   });
+  std::optional<std::uint32_t> sent_ms;
   if (order != orders_.end()) {
+    sent_ms = order->sent_ms;
     orders_.erase(order);
     ++orders_revision_;
   }
 
   // Ce que le verdict dit de la SESSION, jamais des pièces.
-  if (verdict.result == ArmoryResult::kInUse) {
+  if (verdict.command == ArmoryCommand::kOpen) {
+    if (!open_abandoned_) {
+      JudgeOpen(verdict.result, sent_ms);
+    }
+  } else if (verdict.result == ArmoryResult::kInUse) {
     blocked_ = true;
     open_ = false;
   } else if (verdict.result == ArmoryResult::kNotOpen) {
     open_ = false;
-  } else if (verdict.command == ArmoryCommand::kOpen && verdict.result == ArmoryResult::kOk) {
-    open_ = true;
-    blocked_ = false;
   }
 
   if (verdict.command != ArmoryCommand::kDepositUnworn || !unworn_running_) {
@@ -199,9 +205,36 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
   }
 }
 
+void Armory::JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms) {
+  switch (result) {
+    case ArmoryResult::kOk:
+      open_ = true;
+      blocked_ = false;
+      return;
+    case ArmoryResult::kTooFast:
+      // RIEN N'A EU LIEU : la session tient ou ne tient pas, comme avant. Une
+      // ouverture partie d'ici se rejoue à son pas.
+      if (sent_ms.has_value()) {
+        open_due_ms_ = *sent_ms + kArmoryOpenCadenceMs;
+      }
+      return;
+    default:
+      // LE SERVEUR NE DONNE PAS L'ARMURERIE, ou la reprend quand ses listes
+      // échouent : la liste d'avant n'est plus suivie.
+      ForgetPieces();
+      open_ = false;
+      blocked_ = result == ArmoryResult::kInUse;
+      return;
+  }
+}
+
 void Armory::NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t now_ms) {
   if (command == ArmoryCommand::kClose) {
     return;
+  }
+  if (command == ArmoryCommand::kOpen) {
+    open_abandoned_ = false;
+    open_due_ms_.reset();
   }
   orders_.push_back(ArmoryOrder{.command = command, .arg = arg, .sent_ms = now_ms});
   ++orders_revision_;
@@ -216,6 +249,8 @@ void Armory::NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t no
 }
 
 void Armory::Close() {
+  open_abandoned_ = open_abandoned_ || receiving_ || InFlight(ArmoryCommand::kOpen, 0);
+  open_due_ms_.reset();
   ForgetPieces();
   orders_.clear();
   ++orders_revision_;
@@ -251,6 +286,11 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
     StopUnworn();
   }
   return expired;
+}
+
+bool Armory::OpenReplayDue(std::uint32_t now_ms) const noexcept {
+  return open_due_ms_.has_value() && !InFlight(ArmoryCommand::kOpen, 0) &&
+         Reached(now_ms, *open_due_ms_);
 }
 
 void Armory::StopUnworn() noexcept {

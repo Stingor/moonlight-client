@@ -128,7 +128,9 @@ std::string ArmoryRefusalText(ArmoryResult result) {
     case ArmoryResult::kFull:
       return Tr("L'armurerie est pleine.");
     case ArmoryResult::kDuplicate:
-      return Tr("Cette pièce est déjà rangée dans l'armurerie : le dépôt est refusé.");
+      return Tr(
+          "Cette pièce existe déjà ailleurs : le geste est refusé pour ne pas la "
+          "dédoubler.");
     case ArmoryResult::kNoPiece:
       return Tr("Cette pièce n'est plus dans l'armurerie.");
     case ArmoryResult::kPieceAway:
@@ -138,7 +140,7 @@ std::string ArmoryRefusalText(ArmoryResult result) {
     case ArmoryResult::kOverweight:
       return Tr("Vous portez trop de poids pour la prendre.");
     case ArmoryResult::kItemGone:
-      return Tr("La pièce n'est plus à cette place de l'Inventory.");
+      return Tr("Cet item n'existe plus sur le serveur.");
     case ArmoryResult::kUnavailable:
       return Tr("L'armurerie est indisponible pour le moment : réessayez dans un instant.");
     case ArmoryResult::kTooFast:
@@ -219,8 +221,6 @@ std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
       return Tr("Le rangement de l'équipement non porté est déjà en cours.");
     case ArmoryLocalRefusal::kNotSent:
       return Tr("La demande n'a pas pu partir : la connexion au serveur est coupée.");
-    case ArmoryLocalRefusal::kListIncomplete:
-      return Tr("La liste de l'armurerie est arrivée incomplète : fermez et rouvrez la fenêtre.");
     case ArmoryLocalRefusal::kEmptySetName:
       return Tr("Un set a besoin d'un nom.");
     case ArmoryLocalRefusal::kNoAnswer:

@@ -216,7 +216,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         ArmoryWindowAction& action) {
   ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
   ImGui::PushID(static_cast<int>(piece.piece_no));
-  const bool gestures_open = !view.blocked && !piece.pending;
+  const bool gestures_open = !ArmoryGesturesShut(view) && !piece.pending;
   const RowGesture gesture = GestureOf(piece);
 
   // ── La pièce : l'icône, le nom, et dessous ses cards ───────────────────────
@@ -251,6 +251,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   InventoryCellView cell;
   cell.icon = piece.icon;
   DrawIcon(into, cell, ImVec2(cell_at.x, cell_at.y + (row_height - icon_side) * 0.5F), icon_side);
+  state.pieces_drawn.push_back(piece.piece_no);
   const float line = ImGui::GetTextLineHeight();
   const float text_x = cell_at.x + icon_side + ImGui::GetStyle().ItemSpacing.x;
   const float name_top = cell_at.y + (row_height - 2.0F * line) * 0.5F;

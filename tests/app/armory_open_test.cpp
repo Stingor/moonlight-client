@@ -5,6 +5,11 @@
 // 🔴 OUVRIR NE REFERME JAMAIS : une demande tapée ou cliquée qui fermerait la
 // fenêtre se lirait comme une commande ratée. Et sans la règle du serveur, rien
 // ne part et la conversation dit pourquoi.
+//
+// 🔴 UNE FENÊTRE OUVERTE N'EST PAS UNE ARMURERIE TENUE : refusée ou restée sans
+// réponse, l'ouverture laisse une fenêtre qui le dit, grise ses gestes et se
+// redemande. Et refermer rend le verrou tout de suite, que la fenêtre se soit
+// dessinée ou non.
 
 #include <algorithm>
 #include <cstddef>
@@ -19,9 +24,11 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/core/i18n.h"
 #include "ro/net/armory.h"
 #include "ro/net/connection.h"
 #include "ro/sim/armory.h"
+#include "ro/sim/equip_location.h"
 #include "ro/sim/world.h"
 
 #include "chat/opening_commands.h"
@@ -32,6 +39,7 @@
 #include "support/armory_frames.h"
 #include "support/loopback_link.h"
 #include "support/loopback_server.h"
+#include "support/net_frames.h"
 #include "support/temp_directory.h"
 
 using moonclient::ArmoryDesk;
@@ -40,9 +48,22 @@ using moonclient::MotdStage;
 using moonclient::MotdTable;
 using moonclient::MotdWindows;
 using ro::sim::ArmoryCommand;
+using ro::sim::ArmoryResult;
 using ro::test::LoopbackServer;
 using ro::test_support::ArmoryCommandFrame;
+using ro::test_support::ArmoryEntrySpec;
+using ro::test_support::ArmoryListEndFrame;
+using ro::test_support::ArmoryListFrame;
+using ro::test_support::ArmoryListStartFrame;
+using ro::test_support::ArmoryNamedCommandFrame;
+using ro::test_support::ArmorySetListFrame;
+using ro::test_support::ArmorySetSpec;
+using ro::test_support::ArmoryVerdictFrame;
+using ro::test_support::FrameOf;
 using ro::test_support::TempDirectory;
+using ro::ui::ArmoryVerb;
+using ro::ui::ArmoryView;
+using ro::ui::ArmoryWindowAction;
 using ro::ui::ArmoryWindowState;
 
 namespace {
@@ -52,6 +73,23 @@ constexpr std::uint32_t kNowMs = 10'000;
 constexpr int kSilenceMs = 150;
 constexpr std::string_view kArmoryNewsId = "2026-12-05-armurerie";
 constexpr std::string_view kNewsDay = "2026-12-05";
+constexpr std::uint16_t kMaxPieces = 3000;
+constexpr std::uint16_t kMaxSets = 60;
+// Une épée rangée : la liste la plus courte qui se voit.
+constexpr std::uint32_t kSwordPieceNo = 101;
+constexpr std::uint32_t kSword = 1116;
+constexpr std::uint8_t kWeaponType = 5;
+const std::vector<ArmoryEntrySpec> kOneSword = {{.piece_no = kSwordPieceNo,
+                                                 .item_id = kSword,
+                                                 .type = kWeaponType,
+                                                 .location = ro::sim::kEquipWeapon}};
+
+[[nodiscard]] constexpr std::uint8_t Wire(ArmoryCommand command) {
+  return static_cast<std::uint8_t>(command);
+}
+[[nodiscard]] constexpr std::uint8_t Wire(ArmoryResult result) {
+  return static_cast<std::uint8_t>(result);
+}
 
 struct Bench {
   LoopbackServer server;
@@ -59,6 +97,7 @@ struct Bench {
   ro::sim::World world;
   ArmoryWindowState state;
   ArmoryDesk desk;
+  std::uint32_t now_ms = kNowMs;
 
   Bench() : link(ro::test::Connect(server)) {
     world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
@@ -68,7 +107,42 @@ struct Bench {
     return server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms);
   }
   [[nodiscard]] bool Silent() { return Command(kSilenceMs).empty(); }
-  void Open() { desk.Open(state, link, world, kNowMs); }
+  [[nodiscard]] bool Asked(ArmoryCommand command) {
+    return Command() == ArmoryCommandFrame(Wire(command), 0);
+  }
+  void Open() { desk.Open(state, link, world, now_ms); }
+  void Toggle() { desk.Toggle(state, link, world, now_ms); }
+  void Do(const ArmoryWindowAction& asked) { desk.Apply(asked, state, link, world, now_ms); }
+  void Feed(std::vector<std::uint8_t> bytes) {
+    // Ignorée, une trame comprise est une réponse que le client a choisi de taire.
+    const ro::net::FrameOutcome outcome = desk.ApplyFrame(FrameOf(std::move(bytes)), now_ms);
+    REQUIRE(
+        (outcome == ro::net::FrameOutcome::kApplied || outcome == ro::net::FrameOutcome::kIgnored));
+  }
+  void Verdict(ArmoryResult result) {
+    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .result = Wire(result)}));
+  }
+  // Ce que le serveur répond à une ouverture qu'il accepte : la liste, puis
+  // le verdict.
+  void ServeList() {
+    const auto total = static_cast<std::uint16_t>(kOneSword.size());
+    Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
+    Feed(ArmoryListFrame(kOneSword));
+    Feed(ArmoryListEndFrame(total));
+    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = total}));
+  }
+  const ArmoryView& Compose() {
+    desk.Compose(moonclient::ArmoryTables{}, world);
+    return desk.view();
+  }
+};
+
+// LE FRANÇAIS REVIENT à la fin de l'essai, quoi qu'il arrive.
+struct FrenchAfter {
+  FrenchAfter() = default;
+  FrenchAfter(const FrenchAfter&) = delete;
+  FrenchAfter& operator=(const FrenchAfter&) = delete;
+  ~FrenchAfter() { ro::core::UseFrench(); }
 };
 
 // Le fichier de l'accueil que le dépôt livre, à deux dossiers au-dessus de cet
@@ -185,4 +259,173 @@ TEST_CASE("La nouveauté de l'armurerie se lit dans les trois langues, chacune a
     // Plus un mot des réglages : la commande et l'icône suffisent.
     CHECK(text.find("Storage") == std::string_view::npos);
   }
+}
+
+TEST_CASE("Ouvrir l'armurerie : refusée, la fenêtre le dit, grise ses gestes et se redemande",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // Le storage est ouvert : le serveur ne donne pas l'armurerie.
+  bench.Verdict(ArmoryResult::kBusy);
+  // Le refus s'éteint ; la fenêtre, restée ouverte, dit encore pourquoi rien ne
+  // s'y fait.
+  bench.now_ms += 2 * ro::sim::kArmoryOrderGraceMs;
+  bench.Do({});
+  {
+    const ArmoryView& view = bench.Compose();
+    CHECK(bench.state.open);
+    CHECK(view.notice.empty());
+    CHECK(view.unheld);
+    CHECK_FALSE(view.loading);
+    CHECK(ro::ui::ArmoryGesturesShut(view));
+    CHECK(view.retry_offered);
+  }
+  // Retaper la commande la redemande, et la fenêtre charge.
+  bench.Open();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  {
+    const ArmoryView& view = bench.Compose();
+    CHECK(view.loading);
+    CHECK_FALSE(view.unheld);
+    CHECK_FALSE(view.retry_offered);
+  }
+  // « Réessayer » aussi, après un second refus.
+  bench.Verdict(ArmoryResult::kBusy);
+  bench.Do({.verb = ArmoryVerb::kRetry});
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList();
+  const ArmoryView& view = bench.Compose();
+  CHECK_FALSE(view.unheld);
+  CHECK_FALSE(ro::ui::ArmoryGesturesShut(view));
+  CHECK(view.pieces.size() == kOneSword.size());
+}
+
+TEST_CASE("Ouvrir l'armurerie : trop rapide, l'ouverture se rejoue seule à son pas",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.Verdict(ArmoryResult::kTooFast);
+  {
+    const ArmoryView& view = bench.Compose();
+    CHECK(view.loading);
+    CHECK_FALSE(view.unheld);
+    CHECK(view.notice.empty());
+  }
+  bench.now_ms += ro::sim::kArmoryOpenCadenceMs - 1;
+  bench.Do({});
+  CHECK(bench.Silent());
+  bench.now_ms += 1;
+  bench.Do({});
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList();
+  CHECK(bench.desk.armory().open());
+}
+
+TEST_CASE("Ouvrir l'armurerie : sans réponse, la fenêtre le dit au bout du délai de grâce",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs;
+  bench.Do({});
+  const ArmoryView& view = bench.Compose();
+  CHECK(view.unheld);
+  CHECK(view.retry_offered);
+  CHECK(view.notice == "Le serveur n'a pas répondu à temps : réessayez dans un instant.");
+}
+
+TEST_CASE("Refermer l'armurerie rend le verrou tout de suite, fenêtre dessinée ou non",
+          "[app][armory]") {
+  Bench bench;
+  SECTION("par sa touche, interface masquée : ni dessin ni image") {
+    bench.Toggle();
+    REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+    bench.ServeList();
+    bench.Toggle();
+    CHECK_FALSE(bench.state.open);
+    CHECK(bench.Asked(ArmoryCommand::kClose));
+    // La fenêtre revenue ne redit rien.
+    bench.Do({.verb = ArmoryVerb::kClose});
+    CHECK(bench.Silent());
+  }
+  SECTION("par une autre main, qui ne fait que baisser l'interrupteur") {
+    bench.Toggle();
+    REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+    bench.ServeList();
+    bench.state.open = false;
+    bench.Do({});
+    CHECK(bench.Asked(ArmoryCommand::kClose));
+    bench.Do({});
+    CHECK(bench.Silent());
+  }
+  SECTION("pendant que l'ouverture est encore en vol") {
+    bench.Toggle();
+    REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+    bench.Toggle();
+    CHECK(bench.Asked(ArmoryCommand::kClose));
+  }
+}
+
+TEST_CASE("Refermer pendant l'ouverture : la liste qui lui répond ne rouvre rien",
+          "[app][armory]") {
+  Bench bench;
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  // Le serveur répond à l'ouverture, puis rend le verrou à la fermeture.
+  bench.ServeList();
+  CHECK_FALSE(bench.desk.armory().open());
+  CHECK(bench.desk.armory().pieces().empty());
+  // Rouverte, elle charge sans montrer l'ancienne liste comme l'actuelle.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  {
+    const ArmoryView& view = bench.Compose();
+    CHECK(view.loading);
+    CHECK(view.pieces.empty());
+  }
+  bench.ServeList();
+  CHECK(bench.desk.armory().open());
+  CHECK(bench.Compose().pieces.size() == kOneSword.size());
+}
+
+TEST_CASE("Une ouverture qui échoue alors que la session tenait l'armurerie la lui retire",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList();
+  bench.Do({.verb = ArmoryVerb::kRetry});
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // Ses listes ont échoué : le serveur a rendu le verrou.
+  bench.Verdict(ArmoryResult::kFail);
+  CHECK_FALSE(bench.desk.armory().open());
+  const ArmoryView& view = bench.Compose();
+  CHECK(view.pieces.empty());
+  CHECK(view.unheld);
+  CHECK(view.retry_offered);
+}
+
+TEST_CASE("Le nom d'un set neuf se trouve même quand le catalogue n'a pas de place pour le rang",
+          "[app][armory]") {
+  const FrenchAfter french_after;
+  const TempDirectory folder;
+  const std::filesystem::path catalogue = folder.path() / "xx.txt";
+  {
+    std::ofstream written(catalogue, std::ios::binary);
+    written << "fr: Set {}\ntr: Ensemble\n";
+  }
+  REQUIRE(ro::core::LoadLanguage(catalogue, "xx").has_value());
+  Bench bench;
+  bench.Open();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList();
+  bench.Feed(ArmorySetListFrame(
+      kMaxSets, std::vector<ArmorySetSpec>{{.set_no = 1, .order = 1, .name = "Ensemble"}}));
+  bench.Do({.verb = ArmoryVerb::kCreateSet});
+  CHECK(bench.server.Receive(ro::proto::CzMoonlightArmoryCmdName::kWireSize) ==
+        ArmoryNamedCommandFrame(Wire(ArmoryCommand::kSetCreate), 0, "Set 2"));
 }

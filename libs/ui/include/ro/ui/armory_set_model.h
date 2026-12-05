@@ -49,9 +49,18 @@ void RefreshArmoryPieceIndex(ArmoryWindowState& state, const ArmoryView& view);
 // L'état d'une place : celui de sa pièce, ou place libre.
 [[nodiscard]] ArmoryMark ArmoryPlaceMark(const ArmoryPieceView* piece) noexcept;
 
+// L'ÉTAGE A-T-IL CETTE PLACE ? Le Général a ses dix ; le Costume n'a que les
+// trois coiffes et la cape, comme l'équipement de costume du personnage.
+[[nodiscard]] bool ArmoryLayerHasPlace(ArmoryLayer layer, std::uint8_t place) noexcept;
+
+// LES ÉTAGES QU'UN SET OFFRE : un set Costume n'a que le sien, un set Général
+// a les deux.
+[[nodiscard]] bool ArmorySetOffersLayer(ArmoryLayer kind, ArmoryLayer layer) noexcept;
+
 // LA PIÈCE PEUT-ELLE TENIR CETTE PLACE ? Sa famille contre la place : un
-// costume va à l'étage Costume, et l'étage Général prend chaque famille à sa
-// place. Le serveur juge le reste — une coiffe basse posée en haut.
+// costume va à l'une des places de l'étage Costume, et l'étage Général prend
+// chaque famille à sa place. Le serveur juge le reste — une coiffe basse
+// posée en haut.
 [[nodiscard]] bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer,
                                    std::uint8_t place) noexcept;
 

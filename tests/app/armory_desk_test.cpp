@@ -292,13 +292,16 @@ TEST_CASE("Armurerie : la vue d'une pièce se compose depuis sim et le sac", "[a
 
 TEST_CASE("Armurerie : le compte de l'équipement non porté se lit dans le sac", "[app][armory]") {
   Bench bench;
-  // Deux pièces non portées, une portée, et une munition : seules les deux
-  // premières iraient à l'armurerie.
+  // Deux pièces non portées, une portée, une munition et une favorite : seules
+  // les deux premières iraient à l'armurerie, qui laisse les favorites au sac.
   bench.world.inventory().Put(BagItem(2, kSword, kWeaponType, ro::sim::kEquipWeapon, 0, 0));
   bench.world.inventory().Put(BagItem(3, kGuard, kArmorType, ro::sim::kEquipShield, 0, 0));
   bench.world.inventory().Put(
       BagItem(4, kCap, kArmorType, ro::sim::kEquipHeadTop, ro::sim::kEquipHeadTop, 0));
   bench.world.inventory().Put(BagItem(5, kCap, kArmorType, ro::sim::kEquipAmmo, 0, 0));
+  ro::sim::InventoryItem favorite = BagItem(6, kSword, kWeaponType, ro::sim::kEquipWeapon, 0, 0);
+  favorite.favorite = true;
+  bench.world.inventory().Put(favorite);
   bench.OpenWithList();
   CHECK(bench.Compose().unworn_count == 2);
 }
@@ -424,7 +427,8 @@ TEST_CASE("Armurerie : le rangement non porté s'enchaîne par lots et dit son b
   CHECK(bench.Silent());
 }
 
-TEST_CASE("Armurerie : une liste incomplète se redemande, puis se dit", "[app][armory]") {
+TEST_CASE("Armurerie : une liste incomplète se redemande une fois, puis se dit et grise tout",
+          "[app][armory]") {
   Bench bench;
   bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
   REQUIRE_FALSE(bench.Command().empty());
@@ -437,14 +441,22 @@ TEST_CASE("Armurerie : une liste incomplète se redemande, puis se dit", "[app][
   lying_list();
   bench.Do({});
   CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
-  lying_list();
-  bench.Do({});
-  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
+  // ⚠ UNE SEULE REDEMANDE : une troisième ouverture tomberait sous la cadence
+  // du serveur, deux d'affilée.
   lying_list();
   bench.Do({});
   CHECK(bench.Silent());
-  CHECK(bench.Compose().notice ==
-        "La liste de l'armurerie est arrivée incomplète : fermez et rouvrez la fenêtre.");
+  const ro::ui::ArmoryView& view = bench.Compose();
+  CHECK(view.incomplete);
+  CHECK(ro::ui::ArmoryGesturesShut(view));
+  CHECK(view.retry_offered);
+  // L'avis du verdict s'éteint ; la liste, elle, reste dite incomplète.
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs * 2;
+  bench.Do({});
+  CHECK(bench.Compose().incomplete);
+  // « Réessayer » la redemande.
+  bench.Do({.verb = ArmoryVerb::kRetry});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
 }
 
 TEST_CASE("Armurerie : « Vers l'armurerie » et le glisser vers le sac", "[app][armory]") {

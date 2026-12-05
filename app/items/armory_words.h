@@ -58,8 +58,6 @@ enum class ArmoryLocalRefusal : std::uint8_t {
   kUnwornRunning,
   // La connexion n'a pas pris la demande.
   kNotSent,
-  // La liste est arrivée incomplète, et la redemander n'a pas suffi.
-  kListIncomplete,
   // Un nom de set vide, ou fait de blancs seuls.
   kEmptySetName,
   // Une commande est restée sans réponse au-delà de son délai de grâce.

@@ -26678,8 +26678,8 @@ tr: This action is already waiting for the server's answer.
 fr: Ce serveur ne sert pas l'armurerie.
 tr: This server does not offer the armory.
 
-fr: Cette pièce est déjà rangée dans l'armurerie : le dépôt est refusé.
-tr: This piece is already stored in the armory: the deposit is refused.
+fr: Cette pièce existe déjà ailleurs : le geste est refusé pour ne pas la dédoubler.
+tr: This piece already exists elsewhere: the action is refused so it is not duplicated.
 
 fr: Cette pièce est déjà rangée.
 tr: This piece is already stored.
@@ -26720,8 +26720,11 @@ tr: The armory is not open: reopen the window.
 fr: La demande n'a pas pu partir : la connexion au serveur est coupée.
 tr: The request could not be sent: the connection to the server is down.
 
-fr: La liste de l'armurerie est arrivée incomplète : fermez et rouvrez la fenêtre.
-tr: The armory list arrived incomplete: close and reopen the window.
+fr: La liste est arrivée incomplète : les gestes attendent une liste entière.
+tr: The list arrived incomplete: actions wait for a complete list.
+
+fr: L'armurerie ne s'est pas ouverte : rien ne s'y fait pour l'instant.
+tr: The armory did not open: nothing can be done in it for now.
 
 fr: La pièce est dans votre Inventory.
 tr: The piece is in your Inventory.
@@ -26729,8 +26732,8 @@ tr: The piece is in your Inventory.
 fr: La pièce est rangée dans l'armurerie.
 tr: The piece is stored in the armory.
 
-fr: La pièce n'est plus à cette place de l'Inventory.
-tr: The piece is no longer at that Inventory slot.
+fr: Cet item n'existe plus sur le serveur.
+tr: This item no longer exists on the server.
 
 fr: Le rangement de l'équipement non porté est déjà en cours.
 tr: Storing unworn equipment is already under way.

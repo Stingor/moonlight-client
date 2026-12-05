@@ -153,7 +153,7 @@ bool ArmoryTakesUnworn(const InventoryItem& item) noexcept {
   using namespace ro::sim;
   constexpr std::uint32_t kRefused = kEquipAmmo | kEquipShadowMask;
   return ro::vfs::ItemTypeIsDecorated(item.type) && item.amount == 1 && item.wearable_at != 0 &&
-         (item.wearable_at & kRefused) == 0 && !item.equipped() && !item.rented();
+         (item.wearable_at & kRefused) == 0 && !item.equipped() && !item.rented() && !item.favorite;
 }
 
 int ArmoryUnwornCount(const ro::sim::Inventory& bag) {
@@ -196,7 +196,9 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
 
     view.piece_no = piece.piece_no;
     view.item_id = piece.item.item_id;
-    view.icon = ItemIconImage(tables.icons, piece.item.item_id);
+    if (icons_read_.contains(piece.item.item_id)) {
+      view.icon = ItemIconImage(tables.icons, piece.item.item_id);
+    }
     view.family = ArmoryFamilyOf(piece.item.wearable_at);
     view.place = PlaceOf(piece.where);
     view.wearable_here = piece.wearable_here;
@@ -255,6 +257,18 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     view.set_nos = set_nos.subspan(set_starts[rank], set_starts[rank + 1] - set_starts[rank]);
   }
   return true;
+}
+
+void ArmoryPieceViews::LoadIcons(std::span<const std::uint32_t> drawn, const ArmoryTables& tables) {
+  for (const std::uint32_t piece_no : drawn) {
+    const auto view =
+        std::ranges::lower_bound(views_, piece_no, {}, &ro::ui::ArmoryPieceView::piece_no);
+    if (view == views_.end() || view->piece_no != piece_no || view->icon.usable()) {
+      continue;
+    }
+    view->icon = ItemIconImage(tables.icons, view->item_id);
+    icons_read_.insert(view->item_id);
+  }
 }
 
 }  // namespace moonclient
