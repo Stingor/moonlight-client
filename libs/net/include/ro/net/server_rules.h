@@ -98,6 +98,9 @@ enum class ServerRuleKey : std::uint16_t {
   // LES FAVORIS DU COFFRE SONT AU SERVEUR, par pile : la preuve qu'il sert
   // `CZ 0x0F77` / `0x0F79` et `ZC 0x0F78`.
   kStorageFavorites = 37,
+  // LA VERSION DU PROTOCOLE DE L'ARMURERIE, et la preuve que le serveur la sert
+  // (`CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F80`). Négative : ignorée.
+  kArmory = 38,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

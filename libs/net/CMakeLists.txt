@@ -28,6 +28,7 @@ add_library(ro_net STATIC
     src/grade_enchant.cpp
     src/battleground.cpp
     src/book_open.cpp
+    src/armory.cpp
     src/card_album.cpp
     src/moonclient_handshake.cpp
     src/area_damage.cpp

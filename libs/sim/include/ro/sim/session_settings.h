@@ -106,6 +106,9 @@ struct SessionSettings {
   // locale par identifiant ne sert plus que de reprise, une fois, et l'étoile
   // vient du drapeau de la liste du coffre.
   bool storage_favorites_served = false;
+  // 🔴 LA VERSION DU PROTOCOLE DE L'ARMURERIE que le serveur sert, PREUVE qu'il
+  // la sert : zéro, aucune commande d'armurerie ne part.
+  int armory_protocol = 0;
   // LE POIDS QUE LES PIÈCES JOINTES D'UN COURRIER PORTENT AU PLUS, dans l'unité
   // de `ro::sim::MailAddedWeight`. ZÉRO : le serveur ne limite rien, ou ne l'a
   // pas dit — aucun nombre ne se cite alors.

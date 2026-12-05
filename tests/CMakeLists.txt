@@ -146,6 +146,8 @@ add_executable(ro_tests
     net/session_test.cpp
     net/skill_facts_test.cpp
     net/monster_sheet_test.cpp
+    net/armory_test.cpp
+    net/armory_replay_test.cpp
     net/card_album_test.cpp
     net/mvp_tracker_test.cpp
     net/item_facts_test.cpp

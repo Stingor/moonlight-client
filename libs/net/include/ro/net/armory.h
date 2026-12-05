@@ -1,0 +1,98 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "ro/core/error.h"
+#include "ro/net/connection.h"
+#include "ro/net/world_update.h"
+#include "ro/sim/armory.h"
+#include "ro/sim/session_settings.h"
+
+namespace ro::net {
+
+// L'ARMURERIE SUR LE FIL — `CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F80`, tous à
+// longueur écrite.
+//
+//   CZ 0x0F7A commande   [op:2][len:2][cmd:1][arg:4]
+//   ZC 0x0F7B début      [op:2][len:2][total:2][max_pieces:2][holder_count:1]
+//                        puis holder_count × [name:24]
+//   ZC 0x0F7C morceau    [op:2][len:2][count:2] puis count × entrée
+//   ZC 0x0F7D fin        [op:2][len:2][total:2]
+//   ZC 0x0F7E pièce      [op:2][len:2] puis une entrée
+//   ZC 0x0F7F partie     [op:2][len:2][piece_no:4]
+//   ZC 0x0F80 verdict    [op:2][len:2][cmd:1][result:1][arg:4][piece_no:4]
+//                        [count:2][remaining:2]
+//
+//   entrée (75 octets)   [piece_no:4][where:1][holder:1][flags:1]
+//                        puis EQUIPITEM_INFO (68)
+//
+// Un morceau porte 436 entrées au plus ; la liste se termine par le nombre
+// d'entrées envoyées. L'ordre est garanti : les trames d'objets du sac, puis
+// les différences du geste, puis son verdict.
+//
+// 🔴 RIEN NE PART AVANT LA RÈGLE `kArmory` DU SERVEUR (`ZC 0x0F38`) : un
+// serveur qui ne la dit pas ne sert pas l'armurerie.
+//
+// ⚠ UNE TRAME MAL FORMÉE N'APPLIQUE RIEN, pas même la partie lisible : une
+// liste à moitié lue passerait pour l'armurerie entière, et un compte qui ment
+// ou une valeur hors de son domaine disent que la trame n'est pas celle qu'on
+// croit lire.
+
+inline constexpr std::size_t kArmoryHolderNameSize = 24;
+inline constexpr std::size_t kArmoryEntrySize = 75;
+// Le bit 0 des drapeaux d'une entrée : le personnage connecté peut la porter.
+inline constexpr std::uint8_t kArmoryWearableFlag = 0x01;
+// La version du protocole qui sert les pièces.
+inline constexpr int kArmoryProtocolPieces = 1;
+
+// Le début d'une liste, décodé.
+struct ArmoryListStart {
+  std::uint16_t total = 0;
+  std::uint16_t max_pieces = 0;
+  // En UTF-8, dans l'ordre de leur rang.
+  std::vector<std::string> holder_names;
+};
+
+[[nodiscard]] core::Result<ArmoryListStart> DecodeArmoryListStart(
+    std::span<const std::uint8_t> frame);
+// `holder_count` : les noms que le début de la liste a donnés. Un rang au-delà
+// rend la trame mal formée.
+[[nodiscard]] core::Result<std::vector<sim::ArmoryPiece>> DecodeArmoryList(
+    std::span<const std::uint8_t> frame, std::size_t holder_count);
+[[nodiscard]] core::Result<std::uint16_t> DecodeArmoryListEnd(std::span<const std::uint8_t> frame);
+[[nodiscard]] core::Result<sim::ArmoryPiece> DecodeArmoryPiece(std::span<const std::uint8_t> frame,
+                                                               std::size_t holder_count);
+[[nodiscard]] core::Result<std::uint32_t> DecodeArmoryPieceGone(
+    std::span<const std::uint8_t> frame);
+[[nodiscard]] core::Result<sim::ArmoryVerdict> DecodeArmoryVerdict(
+    std::span<const std::uint8_t> frame);
+
+// Applique une trame de l'armurerie ; `kUnhandled` pour toute autre.
+[[nodiscard]] FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory);
+
+// UNE COMMANDE PART, et s'inscrit en vol jusqu'à son verdict.
+//
+// Refusée sans rien envoyer : avant la règle du serveur, une commande inconnue,
+// ou la même commande sur le même argument déjà en vol — un second clic ne la
+// redemande pas. « Ranger l'équipement non porté » est refusé tant que son
+// enchaînement court.
+//
+// `kClose` part toujours, n'attend aucune réponse, et fait oublier la liste.
+//
+// ⚠ ELLE N'APPLIQUE RIEN D'AVANCE : la pièce change quand sa différence arrive.
+[[nodiscard]] core::Result<void> RequestArmory(Connection& link,
+                                               const sim::SessionSettings& session,
+                                               sim::Armory& armory, sim::ArmoryCommand command,
+                                               std::uint32_t arg, std::uint32_t now_ms);
+
+// ENCHAÎNE LE LOT SUIVANT de « Ranger l'équipement non porté » quand il est dû,
+// à appeler à chaque tour. Vrai si un lot est parti.
+[[nodiscard]] core::Result<bool> PumpArmoryUnworn(Connection& link,
+                                                  const sim::SessionSettings& session,
+                                                  sim::Armory& armory, std::uint32_t now_ms);
+
+}  // namespace ro::net

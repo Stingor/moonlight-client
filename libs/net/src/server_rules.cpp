@@ -226,6 +226,11 @@ void Keep(sim::SessionSettings& session, SplitZenyMaxes& split, QuestBagRule& qu
     case ServerRuleKey::kStorageFavorites:
       session.storage_favorites_served = rule.value > 0;
       return;
+    case ServerRuleKey::kArmory:
+      if (rule.value >= 0) {
+        session.armory_protocol = rule.value;
+      }
+      return;
     case ServerRuleKey::kStoragePartitionMax:
       // ⚠ BORNÉ À UN OCTET : la partition voyage sur un seul.
       if (rule.value > 0) {

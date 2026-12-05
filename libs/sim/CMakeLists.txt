@@ -24,6 +24,7 @@ add_library(ro_sim STATIC
     src/long_walk.cpp
     src/buying_store.cpp
     src/buying_store_checks.cpp
+    src/armory.cpp
     src/card_album.cpp
     src/card_composition.cpp
     src/cart_choice.cpp

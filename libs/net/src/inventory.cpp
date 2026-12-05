@@ -11,6 +11,7 @@
 #include "ro/proto/map_packets.h"
 #include "ro/sim/world.h"
 
+#include "equip_item.h"
 #include "frame_apply.h"
 
 namespace ro::net {
@@ -112,7 +113,9 @@ void CopyOptions(const std::array<proto::Itemoptions, 5>& from, sim::InventoryIt
   return item;
 }
 
-[[nodiscard]] sim::InventoryItem ItemFromEquip(const proto::EquipitemInfo& entry) {
+}  // namespace
+
+sim::InventoryItem ItemFromEquip(const proto::EquipitemInfo& entry) {
   sim::InventoryItem item;
   item.client_slot = static_cast<std::uint16_t>(entry.index);
   item.item_id = entry.ITID;
@@ -135,6 +138,8 @@ void CopyOptions(const std::array<proto::Itemoptions, 5>& from, sim::InventoryIt
   item.favorite = (flags & kEquipFavorite) != 0;
   return item;
 }
+
+namespace {
 
 // UN OBJET QUI ENTRE DANS LA CHARRETTE OU LE COFFRE.
 //
