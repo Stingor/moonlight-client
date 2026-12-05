@@ -176,6 +176,9 @@ bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer, std::uint8
   if (layer == ArmoryLayer::kCostume) {
     return piece.family == ArmoryFamily::kCostume;
   }
+  if (place == kArmoryShieldPlace && piece.family == ArmoryFamily::kWeapon) {
+    return !piece.two_handed;
+  }
   return piece.family == kPlaceFamilies[place];
 }
 

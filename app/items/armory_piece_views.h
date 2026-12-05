@@ -16,6 +16,7 @@
 #include "ro/vfs/item_words.h"
 #include "ro/vfs/job_names.h"
 #include "ro/vfs/random_option_names.h"
+#include "ro/vfs/server_db.h"
 
 namespace moonclient {
 
@@ -32,6 +33,9 @@ struct ArmoryTables {
   const ro::vfs::RandomOptionNames* option_names = nullptr;
   // Le job pour lequel un set est fait.
   const ro::vfs::JobNames* jobs = nullptr;
+  // LA BASE DU SERVEUR, lue ou non : c'est elle qui dit qu'une arme prend les
+  // deux mains.
+  const ro::vfs::ServerDb* server_db = nullptr;
 };
 
 // LE NOM COMPOSÉ D'UNE PIÈCE — raffinement, grade, emplacements —, ou un
@@ -42,6 +46,13 @@ struct ArmoryTables {
 // LA FAMILLE D'UNE PIÈCE, d'après où elle se porte. Un costume est un costume
 // quel que soit l'étage qu'il coiffe ; une arme à deux mains est une arme.
 [[nodiscard]] ro::ui::ArmoryFamily ArmoryFamilyOf(std::uint32_t wearable_at) noexcept;
+
+// L'OBJET PREND-IL LES DEUX MAINS ? Sa fiche de la base du serveur le dit,
+// par l'emplacement des deux mains, pour tout porteur. ⚠ PAS LE MASQUE QUE LE SERVEUR ENVOIE : il
+// le compose selon le personnage, et la dague d'un métier à deux armes y
+// déclare les deux mains. Faux tant que la base n'est pas lue, et pour un
+// objet qu'elle ignore : la fenêtre ne prétend rien qu'elle ne sait.
+[[nodiscard]] bool ArmoryTwoHanded(const ro::vfs::ServerDb* db, std::uint32_t item_id);
 
 // LA PIÈCE « SUR MOI », RETROUVÉE DANS LE SAC.
 //
@@ -95,6 +106,8 @@ class ArmoryPieceViews {
     std::size_t language = 0;
     const ro::vfs::ItemTable* items = nullptr;
     const ro::vfs::RandomOptionNames* option_names = nullptr;
+    // La base du serveur lue : les deux mains s'y lisent.
+    bool server_db_known = false;
     bool operator==(const Sources&) const = default;
   };
 

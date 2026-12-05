@@ -359,6 +359,12 @@ TEST_CASE("Armurerie : le bilan d'un set, son geste et son résumé", "[ui][armo
   SECTION("ce qu'une place prend") {
     CHECK(ro::ui::ArmoryPieceFits(made.pieces[0], ArmoryLayer::kGeneral, 1));
     CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[0], ArmoryLayer::kGeneral, 5));
+    // Une arme d'une main vise aussi la main gauche ; le serveur juge le métier.
+    ArmoryPieceView one_hand = made.pieces[0];
+    one_hand.two_handed = false;
+    CHECK(ro::ui::ArmoryPieceFits(one_hand, ArmoryLayer::kGeneral, 5));
+    CHECK(ro::ui::ArmoryPieceFits(one_hand, ArmoryLayer::kGeneral, 1));
+    CHECK_FALSE(ro::ui::ArmoryPieceFits(one_hand, ArmoryLayer::kGeneral, 4));
     CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[0], ArmoryLayer::kCostume, 1));
     CHECK(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kCostume, 9));
     CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kGeneral, 9));

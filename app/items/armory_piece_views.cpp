@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <string_view>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -20,6 +21,9 @@ using ro::sim::ArmoryWhere;
 using ro::sim::InventoryItem;
 using ro::ui::ArmoryFamily;
 using ro::ui::ArmoryPlace;
+
+// L'emplacement de la base du serveur que déclare une arme à deux mains.
+constexpr std::string_view kBothHandsLocation = "Both_Hand";
 
 [[nodiscard]] ArmoryPlace PlaceOf(ArmoryWhere where) noexcept {
   switch (where) {
@@ -135,6 +139,12 @@ ArmoryFamily ArmoryFamilyOf(std::uint32_t wearable_at) noexcept {
   return ArmoryFamily::kArmor;
 }
 
+bool ArmoryTwoHanded(const ro::vfs::ServerDb* db, std::uint32_t item_id) {
+  const ro::vfs::ServerItem* const item =
+      db != nullptr && db->known() ? db->FindItem(item_id) : nullptr;
+  return item != nullptr && std::ranges::contains(item->locations, kBothHandsLocation);
+}
+
 const InventoryItem* ArmoryPieceInBag(const ArmoryPiece& piece, const ro::sim::Inventory& bag) {
   if (piece.where != ArmoryWhere::kOnMe) {
     return nullptr;
@@ -167,7 +177,8 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
                     .bag = bag.revision(),
                     .language = ro::core::LanguageSerial(),
                     .items = tables.items,
-                    .option_names = tables.option_names};
+                    .option_names = tables.option_names,
+                    .server_db_known = tables.server_db != nullptr && tables.server_db->known()};
   if (composed_ && now == sources_) {
     return false;
   }
@@ -202,7 +213,7 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     view.family = ArmoryFamilyOf(piece.item.wearable_at);
     view.place = PlaceOf(piece.where);
     view.wearable_here = piece.wearable_here;
-    view.two_handed = ro::sim::ArmoryPieceTwoHanded(piece);
+    view.two_handed = ArmoryTwoHanded(tables.server_db, piece.item.item_id);
     view.holder = armory.HolderName(piece);
     view.pending = armory.PiecePending(piece.piece_no);
     // SUR MOI : le sac dit si elle est portée, et si un dépôt de sa place est

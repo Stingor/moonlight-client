@@ -59,8 +59,10 @@ void RefreshArmoryPieceIndex(ArmoryWindowState& state, const ArmoryView& view);
 
 // LA PIÈCE PEUT-ELLE TENIR CETTE PLACE ? Sa famille contre la place : un
 // costume va à l'une des places de l'étage Costume, et l'étage Général prend
-// chaque famille à sa place. Le serveur juge le reste — une coiffe basse
-// posée en haut.
+// chaque famille à sa place. La place du bouclier prend aussi une arme d'une
+// main, que tient la main gauche d'un métier à deux armes. Le serveur juge le
+// reste — une coiffe basse posée en haut, une arme à gauche pour un métier
+// qui n'en tient qu'une.
 [[nodiscard]] bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer,
                                    std::uint8_t place) noexcept;
 

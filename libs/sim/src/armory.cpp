@@ -12,9 +12,6 @@ namespace ro::sim {
 
 namespace {
 
-// Les deux mains : une arme qui les prend toutes deux les déclare ensemble.
-constexpr std::uint32_t kBothHands = kEquipWeapon | kEquipShield;
-
 [[nodiscard]] bool NamesPiece(ArmoryCommand command) noexcept {
   return command == ArmoryCommand::kWithdraw || command == ArmoryCommand::kDepositPiece;
 }
@@ -35,10 +32,6 @@ std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcep
     return 0;
   }
   return static_cast<std::uint16_t>(arg & kArmorySetNoMask);
-}
-
-bool ArmoryPieceTwoHanded(const ArmoryPiece& piece) noexcept {
-  return (piece.item.wearable_at & kBothHands) == kBothHands;
 }
 
 void Armory::Upsert(const ArmoryPiece& piece) {

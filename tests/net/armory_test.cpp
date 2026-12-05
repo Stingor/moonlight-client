@@ -122,11 +122,6 @@ TEST_CASE("Armurerie : une entrée se lit champ pour champ", "[net][armory]") {
   CHECK(piece->item.refine_level == kRefine);
   CHECK(piece->item.identified);
   CHECK(piece->item.amount == 1);
-  CHECK(ro::sim::ArmoryPieceTwoHanded(*piece));
-
-  ArmoryPiece shield;
-  shield.item.wearable_at = ro::sim::kEquipShield;
-  CHECK_FALSE(ro::sim::ArmoryPieceTwoHanded(shield));
 }
 
 TEST_CASE("Armurerie : le début de liste donne le plafond et les noms en UTF-8", "[net][armory]") {

@@ -160,9 +160,6 @@ struct ArmoryPiece {
   InventoryItem item;
 };
 
-// UNE ARME À DEUX MAINS : dans un set, elle tient aussi la place du bouclier.
-[[nodiscard]] bool ArmoryPieceTwoHanded(const ArmoryPiece& piece) noexcept;
-
 // LE VERDICT D'UNE COMMANDE, tel que le serveur l'a rendu.
 struct ArmoryVerdict {
   // La commande jugée et son argument, rendus tels quels : c'est ce qui la

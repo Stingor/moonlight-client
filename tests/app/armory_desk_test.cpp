@@ -25,6 +25,7 @@
 #include "ro/sim/armory.h"
 #include "ro/sim/equip_location.h"
 #include "ro/sim/world.h"
+#include "ro/vfs/server_db.h"
 
 #include "support/armory_frames.h"
 #include "support/loopback_link.h"
@@ -152,6 +153,8 @@ struct Bench {
   ro::sim::World world;
   ArmoryWindowState state;
   ArmoryDesk desk;
+  // La base du serveur, non lue tant qu'un essai ne la pose pas.
+  ro::vfs::ServerDb server_db;
   std::uint32_t now_ms = kNowMs;
 
   Bench() : link(ro::test::Connect(server)) {
@@ -175,7 +178,7 @@ struct Bench {
   void Do(ArmoryWindowAction asked) { desk.Apply(asked, state, link, world, now_ms); }
 
   const ro::ui::ArmoryView& Compose() {
-    desk.Compose(ArmoryTables{}, world);
+    desk.Compose(ArmoryTables{.server_db = &server_db}, world);
     return desk.view();
   }
 
@@ -268,7 +271,9 @@ TEST_CASE("Armurerie : la vue d'une pièce se compose depuis sim et le sac", "[a
   REQUIRE(stored != nullptr);
   CHECK(stored->place == ArmoryPlace::kStored);
   CHECK(stored->family == ArmoryFamily::kWeapon);
-  CHECK(stored->two_handed);
+  // Le masque du serveur déclare les deux mains, mais la base n'est pas lue :
+  // la fenêtre ne le prétend pas.
+  CHECK_FALSE(stored->two_handed);
   CHECK(stored->wearable_here);
   CHECK(stored->name == "#" + std::to_string(kTwoHandSword));
   CHECK(stored->set_nos.empty());
@@ -277,6 +282,15 @@ TEST_CASE("Armurerie : la vue d'une pièce se compose depuis sim et le sac", "[a
   REQUIRE(away != nullptr);
   CHECK(away->place == ArmoryPlace::kElsewhere);
   CHECK(away->holder == "Lyra");
+  // La base lue recompose : elle seule dit les deux mains.
+  bench.server_db =
+      ro::vfs::ServerDb::Known({{.item_id = kTwoHandSword, .locations = {"Both_Hand"}},
+                                {.item_id = kSword, .locations = {"Right_Hand"}}},
+                               {}, {});
+  REQUIRE(bench.Piece(kStoredNo) != nullptr);
+  CHECK(bench.Piece(kStoredNo)->two_handed);
+  REQUIRE(bench.Piece(kOnMeNo) != nullptr);
+  CHECK_FALSE(bench.Piece(kOnMeNo)->two_handed);
   CHECK(away->family == ArmoryFamily::kShield);
   CHECK_FALSE(away->wearable_here);
 

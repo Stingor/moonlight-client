@@ -251,13 +251,16 @@ void Game::StageContainers() {
   windows_.inventory_view->armory_open = windows_.armory->open && ArmoryDesk::Served(world_);
   settings_->options().pages().armory->NoteServed(ArmoryDesk::Served(world_));
   if (windows_.armory->open) {
+    // Les deux mains d'une arme se lisent dans la base du serveur.
+    database_.Read();
     pieces_.armory->Compose(
         ArmoryTables{.items = pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().items
                                                             : nullptr,
                      .words = &*pieces_.item_words,
                      .icons = pieces_.item_icons->has_value() ? &**pieces_.item_icons : nullptr,
                      .option_names = &*pieces_.random_option_names,
-                     .jobs = &*pieces_.job_names},
+                     .jobs = &*pieces_.job_names,
+                     .server_db = &database_.base()},
         world_);
     pieces_.armory->ComposeIcons(windows_.armory->pieces_drawn);
     // LE CORPS DES MANNEQUINS : le personnage connecté à pied, son métier
