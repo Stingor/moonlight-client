@@ -68,6 +68,8 @@ QuestStage::AtlasFacts QuestStage::AtlasFactsNow() const {
     reached.insert(reached.end(), facts.finished.begin(), facts.finished.end());
     const std::vector<std::uint32_t> overtaken = atlas_->Overtaken(reached);
     facts.finished.insert(facts.finished.end(), overtaken.begin(), overtaken.end());
+    reached.insert(reached.end(), overtaken.begin(), overtaken.end());
+    facts.bypassed = atlas_->Bypassed(reached);
   }
   std::ranges::sort(facts.active);
   std::ranges::sort(facts.finished);
@@ -95,9 +97,13 @@ void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& fact
                                  ro::ui::QuestAtlasRowView& into) {
   into = ro::ui::QuestAtlasRowView{};
   into.entry_id = entry.first_quest_id;
+  // UNE FIN NON EMPRUNTÉE ne compte pas parmi les étapes à achever.
   into.steps = entry.steps.size();
   bool marked = false;
   for (const std::uint32_t step : entry.steps) {
+    if (Holds(facts.bypassed, step)) {
+      --into.steps;
+    }
     if (Holds(facts.finished, step)) {
       ++into.steps_done;
     }
@@ -155,8 +161,10 @@ void QuestStage::ComposeAtlasRow(const AtlasQuest& entry, const AtlasFacts& fact
     } else if (Holds(facts.finished, step)) {
       look = ro::ui::QuestAtlasLook::kDone;
     }
-    steps.push_back(ro::ui::QuestAtlasStepView{
-        .quest_id = step, .title = texts_.emplace_back(TitleOf(step)), .look = look});
+    steps.push_back(ro::ui::QuestAtlasStepView{.quest_id = step,
+                                               .title = texts_.emplace_back(TitleOf(step)),
+                                               .look = look,
+                                               .bypassed = Holds(facts.bypassed, step)});
   }
   into.step_list = steps;
   ComposeQuestFacts(into.shown_step, std::string_view(), atlas_step_row_);

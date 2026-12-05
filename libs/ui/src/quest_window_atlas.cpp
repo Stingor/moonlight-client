@@ -282,7 +282,11 @@ void DrawAtlasSteps(QuestWindowState& state, const QuestAtlasRowView& row, const
     if (SkinRadio(line.data(), step.quest_id == row.shown_step, skin)) {
       state.selected_atlas_step = step.quest_id;
     }
-    if (step.look != QuestAtlasLook::kToDo) {
+    if (step.bypassed) {
+      ImGui::SameLine();
+      ColoredParagraph(FaintInk(), core::Tr("non empruntée"));
+      SkinTooltip(core::Tr("Une autre fin de la quête a été prise : celle-ci ne sera pas posée."));
+    } else if (step.look != QuestAtlasLook::kToDo) {
       ImGui::SameLine();
       ColoredParagraph(StandingInk(step.look), step.look == QuestAtlasLook::kDone
                                                    ? core::Tr("faite")

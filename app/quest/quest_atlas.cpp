@@ -200,6 +200,11 @@ ro::core::Result<QuestAtlas> QuestAtlas::Parse(std::string_view yaml_text) {
     }
   }
   std::ranges::sort(atlas.replacing_);
+  atlas.replaced_by_.reserve(atlas.replacing_.size());
+  for (const auto& [replacing_id, replaced_id] : atlas.replacing_) {
+    atlas.replaced_by_.emplace_back(replaced_id, replacing_id);
+  }
+  std::ranges::sort(atlas.replaced_by_);
   MarkLinear(atlas.quests_, atlas.replacing_);
   return atlas;
 }
@@ -306,6 +311,58 @@ std::vector<std::uint32_t> QuestAtlas::Overtaken(std::span<const std::uint32_t> 
   }
   std::ranges::sort(overtaken);
   return overtaken;
+}
+
+std::vector<std::uint32_t> QuestAtlas::Ahead(std::uint32_t quest_id) const {
+  std::vector<std::uint32_t> ahead;
+  std::vector<std::uint32_t> pending{quest_id};
+  while (!pending.empty()) {
+    const std::uint32_t replaced = pending.back();
+    pending.pop_back();
+    const auto [first, last] =
+        std::ranges::equal_range(replaced_by_, replaced, {}, &QuestPair::first);
+    for (auto edge = first; edge != last; ++edge) {
+      // ⚠ UN CYCLE DE REMPLACEMENTS s'arrête à la quête déjà vue.
+      if (std::ranges::find(ahead, edge->second) == ahead.end()) {
+        ahead.push_back(edge->second);
+        pending.push_back(edge->second);
+      }
+    }
+  }
+  std::ranges::sort(ahead);
+  return ahead;
+}
+
+std::vector<std::uint32_t> QuestAtlas::Bypassed(std::span<const std::uint32_t> reached) const {
+  std::vector<std::uint32_t> known(reached.begin(), reached.end());
+  std::ranges::sort(known);
+  const auto holds = [&known](std::uint32_t quest_id) {
+    return std::ranges::binary_search(known, quest_id);
+  };
+  std::vector<std::uint32_t> bypassed;
+  // UN EMBRANCHEMENT : les paires d'une même remplacée, contiguës.
+  for (auto fork = replaced_by_.begin(); fork != replaced_by_.end();) {
+    const std::uint32_t replaced = fork->first;
+    const auto fork_end =
+        std::ranges::find_if(fork, replaced_by_.end(),
+                             [replaced](const QuestPair& edge) { return edge.first != replaced; });
+    for (auto taken = fork; taken != fork_end; ++taken) {
+      if (!holds(taken->second)) {
+        continue;
+      }
+      const std::vector<std::uint32_t> ahead = Ahead(taken->second);
+      for (auto other = fork; other != fork_end; ++other) {
+        if (!holds(other->second) && !std::ranges::binary_search(ahead, other->second)) {
+          bypassed.push_back(other->second);
+        }
+      }
+    }
+    fork = fork_end;
+  }
+  std::ranges::sort(bypassed);
+  const auto [tail_first, tail_last] = std::ranges::unique(bypassed);
+  bypassed.erase(tail_first, tail_last);
+  return bypassed;
 }
 
 }  // namespace moonclient

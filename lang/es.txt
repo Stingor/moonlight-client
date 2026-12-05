@@ -26788,3 +26788,9 @@ tr: «{}» está en tu Inventory.
 
 fr: « {} » est rangée dans l'armurerie.
 tr: «{}» está guardada en la armería.
+
+fr: non empruntée
+tr: no tomada
+
+fr: Une autre fin de la quête a été prise : celle-ci ne sera pas posée.
+tr: Se tomó otro final de la misión: este no se dará.

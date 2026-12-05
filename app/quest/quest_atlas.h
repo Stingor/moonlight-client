@@ -121,6 +121,13 @@ class QuestAtlas {
   // qu'il remplace : seule cette remontée la sait faite. Rangées, sans doublon.
   [[nodiscard]] std::vector<std::uint32_t> Overtaken(std::span<const std::uint32_t> reached) const;
 
+  // LES ÉTAPES NON EMPRUNTÉES : les fins exclusives d'un embranchement. Une
+  // quête que plusieurs quêtes remplacent ne l'est qu'une fois — le serveur
+  // l'efface en posant la première — : la sœur d'une quête de `reached`
+  // (atteinte, ou dépassée) que celle-ci ne rejoint pas de proche en proche ne
+  // sera plus posée par ce chemin. Rangées, sans doublon.
+  [[nodiscard]] std::vector<std::uint32_t> Bypassed(std::span<const std::uint32_t> reached) const;
+
   // POSE LES PAGES D'iRO WIKI de `quest_wiki.yml` sur les entrées dont elles
   // nomment une étape ; deux pages pour une entrée : celle de la quête avant
   // celle de l'épisode, puis celle de la première étape. Rend combien en ont
@@ -140,7 +147,12 @@ class QuestAtlas {
   std::vector<std::pair<std::uint32_t, std::size_t>> step_index_;
   // (remplaçante, remplacée), rangé par remplaçante.
   std::vector<std::pair<std::uint32_t, std::uint32_t>> replacing_;
+  // (remplacée, remplaçante), rangé par remplacée.
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> replaced_by_;
   std::size_t skipped_ = 0;
+
+  // Les quêtes qui suivent `quest_id` de remplacement en remplacement, rangées.
+  [[nodiscard]] std::vector<std::uint32_t> Ahead(std::uint32_t quest_id) const;
 };
 
 }  // namespace moonclient

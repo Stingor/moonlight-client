@@ -278,6 +278,8 @@ class QuestStage {
     std::vector<std::uint32_t> finished;
     // Les étapes que le joueur a marquées faites lui-même.
     std::vector<std::uint32_t> marked;
+    // Les fins d'un embranchement que le joueur n'a pas prises.
+    std::vector<std::uint32_t> bypassed;
   };
   [[nodiscard]] AtlasFacts AtlasFactsNow() const;
   // CE QU'UNE LIGNE COMPOSE : son état seul (sa région est repliée), de quoi la

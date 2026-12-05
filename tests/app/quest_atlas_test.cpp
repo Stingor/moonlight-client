@@ -148,6 +148,28 @@ replaced_by:
   CHECK(atlas->Overtaken(std::vector<std::uint32_t>{1100}).empty());
 }
 
+TEST_CASE("la sœur d'une fin prise n'est pas empruntée, sauf si la suite la rejoint",
+          "[quest_atlas]") {
+  // 100 se termine par 101 ou 102. 200 se fait dans les deux ordres : 201 puis
+  // 202, ou 202 puis 201, avant 203.
+  auto atlas = QuestAtlas::Parse(R"(version: 1
+quests: {}
+replaced_by:
+  100: [101, 102]
+  200: [201, 202]
+  201: [202, 203]
+  202: [201, 203]
+)");
+  REQUIRE(atlas.has_value());
+  CHECK(atlas->Bypassed(std::vector<std::uint32_t>{100, 101}) == std::vector<std::uint32_t>{102});
+  CHECK(atlas->Bypassed(std::vector<std::uint32_t>{102}) == std::vector<std::uint32_t>{101});
+  // SANS FIN PRISE, rien n'est écarté.
+  CHECK(atlas->Bypassed(std::vector<std::uint32_t>{100}).empty());
+  // LES DEUX ORDRES se rejoignent : 202 suit 201, rien n'est écarté.
+  CHECK(atlas->Bypassed(std::vector<std::uint32_t>{200, 201}).empty());
+  CHECK(atlas->Bypassed(std::vector<std::uint32_t>{200, 202}).empty());
+}
+
 TEST_CASE("une quête est linéaire quand chaque étape ne remplace que la précédente",
           "[quest_atlas]") {
   // 100 : une chaîne simple. 200 : 201 a deux remplaçantes. 300 : 302 remplace
@@ -277,6 +299,12 @@ TEST_CASE("l'atlas livré avec le client se relit en entier", "[quest_atlas]") {
   const AtlasQuest* alonie = atlas->FindByStep(1100);
   REQUIRE(alonie != nullptr);
   CHECK_FALSE(alonie->linear);
+  // MEET THE DEAD finit par l'échec de Feylin (11042) ou par la réponse d'Elly
+  // (11043) : l'une prise, l'autre n'est pas empruntée.
+  const std::vector<std::uint32_t> failed{11038, 11039, 11040, 11041, 11042};
+  CHECK(atlas->Bypassed(failed) == std::vector<std::uint32_t>{11043});
+  const std::vector<std::uint32_t> answered{11038, 11039, 11040, 11041, 11043};
+  CHECK(atlas->Bypassed(answered) == std::vector<std::uint32_t>{11042});
   // LES PAGES D'iRO WIKI LIVRÉES nomment des quêtes de cet atlas.
   const auto attached = atlas->AttachWiki(ShippedTable("quest_wiki.yml"));
   REQUIRE(attached.has_value());

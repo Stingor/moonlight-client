@@ -26788,3 +26788,9 @@ tr: "{}" is in your Inventory.
 
 fr: « {} » est rangée dans l'armurerie.
 tr: "{}" is stored in the armory.
+
+fr: non empruntée
+tr: not taken
+
+fr: Une autre fin de la quête a été prise : celle-ci ne sera pas posée.
+tr: Another ending of this quest was taken: this one will not be given.

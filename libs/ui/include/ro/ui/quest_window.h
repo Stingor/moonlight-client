@@ -399,6 +399,9 @@ struct QuestAtlasStepView {
   std::string_view title;
   // Achevée, au journal, ou à faire.
   QuestAtlasLook look = QuestAtlasLook::kToDo;
+  // Une fin d'embranchement que le joueur n'a pas prise : elle ne sera pas
+  // posée, et ne compte pas parmi les étapes de la quête.
+  bool bypassed = false;
 };
 
 struct QuestAtlasRowView {
