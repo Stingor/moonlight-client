@@ -178,6 +178,11 @@ struct ActorLookOrder {
 class ActorWardrobe {
  public:
   ActorWardrobe(vfs::Vfs& vfs, SpriteCatalog catalog);
+  // LA MÊME, SUR DES TAILLES D'OFFICE DÉJÀ LUES — ou sans, pour une garde-robe
+  // qui n'habille que des joueurs : les lire coûte plus que tout le reste de la
+  // construction, et une garde-robe éphémère les relirait à chaque naissance.
+  ActorWardrobe(vfs::Vfs& vfs, SpriteCatalog catalog,
+                std::optional<vfs::MonsterSizeEffects> monster_size_effects);
 
   ActorWardrobe(const ActorWardrobe&) = delete;
   ActorWardrobe& operator=(const ActorWardrobe&) = delete;

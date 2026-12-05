@@ -858,6 +858,7 @@ target_include_directories(moonclient_cardalbum PUBLIC ${CMAKE_CURRENT_SOURCE_DI
 # de chaque verdict se vérifient sur un banc, contre un serveur en boucle locale.
 add_library(moonclient_armory STATIC
     items/armory_desk.cpp
+    items/armory_look_studio.cpp
     items/armory_look_vignettes.cpp
     items/armory_mannequin_canvas.cpp
     items/armory_mannequins.cpp

@@ -310,6 +310,12 @@ ActorWardrobe::ActorWardrobe(vfs::Vfs& vfs, SpriteCatalog catalog)
   }
 }
 
+ActorWardrobe::ActorWardrobe(vfs::Vfs& vfs, SpriteCatalog catalog,
+                             std::optional<vfs::MonsterSizeEffects> monster_size_effects)
+    : vfs_(vfs),
+      catalog_(std::move(catalog)),
+      monster_size_effects_(std::move(monster_size_effects)) {}
+
 ActorOutfit* ActorWardrobe::OutfitFor(const ActorLook& look) {
   auto found = outfits_.find(look);
   if (found == outfits_.end()) {

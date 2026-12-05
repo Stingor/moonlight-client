@@ -1,5 +1,6 @@
 #include "items/armory_mannequin_canvas.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -14,10 +15,11 @@ namespace {
 
 class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
  public:
-  explicit VignetteMannequinCanvas(ro::render::ActorWardrobe& wardrobe) : vignette_(wardrobe) {}
+  VignetteMannequinCanvas(ro::render::ActorWardrobe& wardrobe, std::size_t direction)
+      : vignette_(wardrobe), direction_(direction) {}
 
   [[nodiscard]] ro::ui::SkinImage Paint(const ro::render::ActorLook& look) override {
-    const ro::render::IconTexture& drawn = vignette_.Get(ArmoryMannequinPose(look));
+    const ro::render::IconTexture& drawn = vignette_.Get(ArmoryMannequinPose(look, direction_));
     if (!drawn.usable()) {
       return {};
     }
@@ -28,11 +30,13 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
 
  private:
   ro::render::ActorVignette vignette_;
+  std::size_t direction_ = kArmoryMannequinFacing;
 };
 
 }  // namespace
 
-ro::render::ActorVignette::Pose ArmoryMannequinPose(const ro::render::ActorLook& look) {
+ro::render::ActorVignette::Pose ArmoryMannequinPose(const ro::render::ActorLook& look,
+                                                    std::size_t direction) {
   ro::render::ActorVignette::Pose pose;
   pose.look = look;
   // 🔴 LE JEU NE MONTRE L'ARME ET LE BOUCLIER QU'EN GARDE : au repos, ni l'un ni
@@ -40,7 +44,7 @@ ro::render::ActorVignette::Pose ArmoryMannequinPose(const ro::render::ActorLook&
   // en garde, les autres au repos.
   const bool holds = look.weapon != 0 || look.shield != 0;
   pose.animation = holds ? ro::render::kAnimationReady : ro::render::kAnimationIdle;
-  pose.direction = 0;
+  pose.direction = direction;
   pose.animated = false;
   pose.held_frame = 0;
   pose.box.width = static_cast<std::int32_t>(ro::ui::kArmoryMannequinWidthPixels);
@@ -50,10 +54,10 @@ ro::render::ActorVignette::Pose ArmoryMannequinPose(const ro::render::ActorLook&
 }
 
 ro::formats::Image DrawArmoryMannequin(ro::render::ActorWardrobe& wardrobe,
-                                       const ro::render::ActorLook& look) {
+                                       const ro::render::ActorLook& look, std::size_t direction) {
   // ⚠ LE MÊME CHEMIN QUE `ActorVignette::Get` pour une pose figée en pied :
   // l'enveloppe de l'animation, le cadrage de la boîte, l'image imposée.
-  const ro::render::ActorVignette::Pose pose = ArmoryMannequinPose(look);
+  const ro::render::ActorVignette::Pose pose = ArmoryMannequinPose(look, direction);
   ro::render::ActorOutfit* const outfit = wardrobe.OutfitFor(pose.look);
   if (outfit == nullptr) {
     return {};
@@ -66,8 +70,8 @@ ro::formats::Image DrawArmoryMannequin(ro::render::ActorWardrobe& wardrobe,
 }
 
 std::unique_ptr<ArmoryMannequinCanvas> MakeVignetteMannequinCanvas(
-    ro::render::ActorWardrobe& wardrobe) {
-  return std::make_unique<VignetteMannequinCanvas>(wardrobe);
+    ro::render::ActorWardrobe& wardrobe, std::size_t direction) {
+  return std::make_unique<VignetteMannequinCanvas>(wardrobe, direction);
 }
 
 }  // namespace moonclient

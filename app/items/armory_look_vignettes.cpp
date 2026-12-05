@@ -6,6 +6,8 @@
 #include "ro/sim/armory.h"
 #include "ro/sim/equip_location.h"
 
+#include "items/armory_mannequin_canvas.h"
+
 namespace moonclient {
 namespace {
 
@@ -20,6 +22,11 @@ constexpr std::uint32_t kCostumeHeadBits =
     ro::sim::kEquipCostumeHeadTop | ro::sim::kEquipCostumeHeadMid | ro::sim::kEquipCostumeHeadLow;
 
 }  // namespace
+
+std::size_t ArmoryLookDirection(const ArmoryLookSprite& look) noexcept {
+  return look.slot == ro::ui::ArmoryLookSlot::kGarment ? kArmoryLookGarmentDirection
+                                                       : kArmoryMannequinFacing;
+}
 
 ro::render::ActorLook ArmoryLookAppearance(const ArmoryLookSprite& look,
                                            ro::render::ActorLook body) {
@@ -74,6 +81,7 @@ void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_dr
     Shelf& shelf = Place(look);
     shelf.body = *body;
     shelf.seen_frame = frame_;
+    shelf.canvas = MakeCanvas(look);
     shelf.image = shelf.canvas != nullptr ? shelf.canvas->Paint(ArmoryLookAppearance(look, *body))
                                           : ro::ui::SkinImage{};
     ++paints_;
@@ -104,8 +112,30 @@ ArmoryLookVignettes::Shelf& ArmoryLookVignettes::Place(const ArmoryLookSprite& l
   }
   Shelf& shelf = shelves_.emplace_back();
   shelf.look = look;
-  shelf.canvas = make_ ? make_() : nullptr;
   return shelf;
+}
+
+std::unique_ptr<ArmoryMannequinCanvas> ArmoryLookVignettes::MakeCanvas(
+    const ArmoryLookSprite& look) {
+  if (studio_ == nullptr || studio_paints_ >= kPaintsPerStudio) {
+    // L'ANCIEN ATELIER PART AVANT QUE LE NOUVEAU NAISSE : deux garde-robes
+    // pleines à la fois doubleraient le pire.
+    studio_.reset();
+    studio_paints_ = 0;
+    studio_ = make_ ? make_() : nullptr;
+    if (studio_ == nullptr) {
+      return nullptr;
+    }
+    ++studios_;
+  }
+  ++studio_paints_;
+  return studio_->MakeCanvas(ArmoryLookDirection(look));
+}
+
+void ArmoryLookVignettes::Release() noexcept {
+  shelves_.clear();
+  studio_.reset();
+  studio_paints_ = 0;
 }
 
 void ArmoryLookVignettes::Evict() {

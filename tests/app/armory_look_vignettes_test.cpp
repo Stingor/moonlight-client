@@ -10,7 +10,10 @@
 //   · au plus `kPaintsPerFrame` peintures par image, et seulement des looks
 //     dessinés ;
 //   · à 3 500 looks parcourus, le cache ne dépasse jamais `kMostHeld` toiles
-//     au-delà de celles de l'image ; tout se libère quand l'onglet se ferme.
+//     au-delà de celles de l'image ; tout se libère quand l'onglet se ferme ;
+//   · les pantins peignent dans un atelier à eux, jamais plus d'un à la fois,
+//     renouvelé tous les `kPaintsPerStudio` pantins et détruit à la fermeture ;
+//   · une cape se peint de dos, de trois quarts ; une coiffe de face.
 
 #include "items/armory_look_vignettes.h"
 
@@ -18,14 +21,18 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/ui/armory_look_model.h"
 
+#include "items/armory_mannequin_canvas.h"
+
 using moonclient::ArmoryLookAppearance;
 using moonclient::ArmoryLookSprite;
+using moonclient::ArmoryLookStudio;
 using moonclient::ArmoryLookVignettes;
 using moonclient::ArmoryMannequinCanvas;
 using ro::render::ActorLook;
@@ -65,11 +72,17 @@ struct CanvasCounts {
   int made = 0;
   int paints = 0;
   ActorLook last;
+  std::size_t last_direction = 0;
+  // Les ateliers vivants, créés, et le plus grand nombre vivant à la fois.
+  int studios_alive = 0;
+  int studios_made = 0;
+  int most_studios_alive = 0;
 };
 
 class CountingCanvas final : public ArmoryMannequinCanvas {
  public:
-  CountingCanvas(CanvasCounts& counts, int canvas_no) : counts_(counts), canvas_no_(canvas_no) {
+  CountingCanvas(CanvasCounts& counts, int canvas_no, std::size_t direction)
+      : counts_(counts), canvas_no_(canvas_no), direction_(direction) {
     ++counts_.alive;
   }
   ~CountingCanvas() override { --counts_.alive; }
@@ -83,6 +96,7 @@ class CountingCanvas final : public ArmoryMannequinCanvas {
     constexpr float kHeight = 128.0F;
     ++counts_.paints;
     counts_.last = look;
+    counts_.last_direction = direction_;
     return ro::ui::SkinImage{
         .id = static_cast<ImTextureID>(canvas_no_), .width = kWidth, .height = kHeight};
   }
@@ -90,12 +104,35 @@ class CountingCanvas final : public ArmoryMannequinCanvas {
  private:
   CanvasCounts& counts_;
   int canvas_no_ = 0;
+  std::size_t direction_ = 0;
+};
+
+// UN ATELIER D'ESSAI : il compte ses vivants et fait des toiles qui comptent.
+class CountingStudio final : public ArmoryLookStudio {
+ public:
+  explicit CountingStudio(CanvasCounts& counts) : counts_(counts) {
+    ++counts_.studios_alive;
+    ++counts_.studios_made;
+    counts_.most_studios_alive = std::max(counts_.most_studios_alive, counts_.studios_alive);
+  }
+  ~CountingStudio() override { --counts_.studios_alive; }
+  CountingStudio(const CountingStudio&) = delete;
+  CountingStudio& operator=(const CountingStudio&) = delete;
+  CountingStudio(CountingStudio&&) = delete;
+  CountingStudio& operator=(CountingStudio&&) = delete;
+
+  [[nodiscard]] std::unique_ptr<ArmoryMannequinCanvas> MakeCanvas(std::size_t direction) override {
+    ++counts_.made;
+    return std::make_unique<CountingCanvas>(counts_, counts_.made, direction);
+  }
+
+ private:
+  CanvasCounts& counts_;
 };
 
 void SeeCounting(ArmoryLookVignettes& vignettes, CanvasCounts& counts) {
-  vignettes.SeeCanvasMaker([&counts]() -> std::unique_ptr<ArmoryMannequinCanvas> {
-    ++counts.made;
-    return std::make_unique<CountingCanvas>(counts, counts.made);
+  vignettes.SeeStudioMaker([&counts]() -> std::unique_ptr<ArmoryLookStudio> {
+    return std::make_unique<CountingStudio>(counts);
   });
 }
 
@@ -149,12 +186,14 @@ TEST_CASE("Pantins des looks : seuls les looks dessinés se peignent, un par ima
   CHECK(vignettes.ImageOf(hat).usable());
   CHECK_FALSE(vignettes.ImageOf(other).usable());
   CHECK(counts.last.headgears[kTopRank] == kHatSprite);
+  CHECK(counts.last_direction == moonclient::kArmoryMannequinFacing);
   vignettes.Refresh(&body, true, drawn);
   vignettes.Refresh(&body, true, drawn);
   // Le même sprite en coiffe et en cape fait deux looks ; le sprite nul aucun.
   CHECK(counts.paints == 3);
   CHECK(vignettes.held() == 3);
   CHECK(counts.last.robe == kHatSprite);
+  CHECK(counts.last_direction == moonclient::kArmoryLookGarmentDirection);
   CHECK_FALSE(vignettes.ImageOf(bare).usable());
   // Tout est peint : plus rien ne se repeint.
   vignettes.Refresh(&body, true, drawn);
@@ -172,17 +211,23 @@ TEST_CASE("Pantins des looks : seuls les looks dessinés se peignent, un par ima
   vignettes.Refresh(&styled, true, drawn);
   vignettes.Refresh(&styled, true, drawn);
   CHECK(counts.paints == 6);
-  CHECK(counts.made == 3);
+  // Chaque peinture se fait sur une toile neuve ; l'ancienne part avec elle.
+  CHECK(counts.made == 6);
+  CHECK(counts.alive == 3);
+  CHECK(counts.studios_alive == 1);
 
   // L'onglet qui ne se dessine plus libère tout ; sans personnage aussi.
   vignettes.Refresh(&styled, false, drawn);
   CHECK(vignettes.held() == 0);
   CHECK(counts.alive == 0);
+  CHECK(counts.studios_alive == 0);
+  CHECK_FALSE(vignettes.studio_open());
   vignettes.Refresh(&styled, true, drawn);
   REQUIRE(vignettes.held() == 1);
   vignettes.Refresh(nullptr, true, drawn);
   CHECK(vignettes.held() == 0);
   CHECK(counts.alive == 0);
+  CHECK(counts.studios_alive == 0);
 }
 
 TEST_CASE("Pantins des looks : 3 500 looks parcourus, le cache reste borné",
@@ -209,6 +254,7 @@ TEST_CASE("Pantins des looks : 3 500 looks parcourus, le cache reste borné",
     CHECK(static_cast<std::size_t>(counts.alive) == vignettes.held());
   }
   CHECK(most_held <= ArmoryLookVignettes::kMostHeld);
+  CHECK(counts.most_studios_alive == 1);
   // Un défilement rapide ne peint pas ce qu'il traverse : une peinture par
   // image, pas une par look passé.
   CHECK(counts.paints == frames);
@@ -257,4 +303,31 @@ TEST_CASE("Pantins des looks : sans toile, aucun look ne se repeint en boucle",
   vignettes.Refresh(&body, true, drawn);
   CHECK(vignettes.paints() == 1);
   CHECK_FALSE(vignettes.ImageOf(drawn[0]).usable());
+}
+
+TEST_CASE("Pantins des looks : l'atelier se renouvelle au plafond, un seul à la fois",
+          "[app][armory][looks]") {
+  CanvasCounts counts;
+  ArmoryLookVignettes vignettes;
+  SeeCounting(vignettes, counts);
+  const ActorLook body = Body();
+  // UN LOOK DE PLUS PAR IMAGE, tout le catalogue : chacun se peint une fois.
+  for (int rank = 0; rank < kCatalog; ++rank) {
+    const ArmoryLookSprite look = LookOf(rank);
+    vignettes.Refresh(&body, true, std::span(&look, 1));
+    CHECK(counts.studios_alive == 1);
+  }
+  CHECK(counts.paints == kCatalog);
+  const auto per_studio = static_cast<int>(ArmoryLookVignettes::kPaintsPerStudio);
+  CHECK(counts.studios_made == (kCatalog + per_studio - 1) / per_studio);
+  CHECK(vignettes.studios() == static_cast<std::size_t>(counts.studios_made));
+  CHECK(counts.most_studios_alive == 1);
+  // Les toiles des ateliers détruits gardent leur image.
+  CHECK(vignettes.held() <= ArmoryLookVignettes::kMostHeld);
+  CHECK(vignettes.ImageOf(LookOf(kCatalog - 1)).usable());
+
+  vignettes.Release();
+  CHECK(counts.studios_alive == 0);
+  CHECK(counts.alive == 0);
+  CHECK(vignettes.held() == 0);
 }

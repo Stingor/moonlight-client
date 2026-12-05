@@ -11,6 +11,7 @@
 #include "ro/ui/armory_look_model.h"
 #include "ro/ui/skin_art.h"
 
+#include "items/armory_look_studio.h"
 #include "items/armory_mannequins.h"
 
 namespace moonclient {
@@ -35,6 +36,14 @@ struct ArmoryLookSprite {
   friend bool operator==(const ArmoryLookSprite&, const ArmoryLookSprite&) = default;
 };
 
+// LA DIRECTION D'UN PANTIN DE CAPE : de dos, trois quarts vers la gauche. Une
+// cape se porte au dos — de face, un sac ou des ailes ne dépassent que d'un
+// liseré —, et le trois-quarts garde la tête et le visage du personnage.
+inline constexpr std::size_t kArmoryLookGarmentDirection = 3;
+
+// La direction du pantin de ce look : de face, ou celle d'une cape.
+[[nodiscard]] std::size_t ArmoryLookDirection(const ArmoryLookSprite& look) noexcept;
+
 // L'APPARENCE DE `body` COIFFÉ DU LOOK : la règle des mannequins des sets,
 // appliquée à un set dont l'étage Costume ne tient que lui. Une coiffe de
 // costume tient les trois étages, elle se dessine donc au plus haut et vide
@@ -53,9 +62,16 @@ struct ArmoryLookSprite {
 //
 // 🔴 LE CACHE NE TIENT PAS LE CATALOGUE — des milliers de looks. Au-delà de
 // `kMostHeld` toiles, celles qui n'ont pas été dessinées depuis le plus
-// longtemps se libèrent ; celles de l'image en cours restent toujours. Tout se
-// libère quand l'onglet ne se dessine plus — fenêtre fermée, autre onglet — ou
-// sans personnage.
+// longtemps se libèrent ; celles de l'image en cours restent toujours.
+//
+// 🔴 LA GARDE-ROBE NON PLUS : les pantins peignent dans celle d'un atelier
+// (`ArmoryLookStudio`), créé à la première peinture et RENOUVELÉ après
+// `kPaintsPerStudio` peintures — la garde-robe garde chaque tenue qu'elle a
+// composée. Chaque peinture se fait sur une toile NEUVE de l'atelier en cours :
+// une toile d'un atelier détruit ne repeint jamais, elle montre.
+//
+// Tout se libère — toiles et atelier — quand l'onglet ne se dessine plus :
+// fenêtre fermée, autre onglet, ou sans personnage.
 class ArmoryLookVignettes {
  public:
   // Une première peinture charge le sprite du costume et peut coûter des
@@ -64,8 +80,12 @@ class ArmoryLookVignettes {
   // Une grille plein écran en montre plus d'une centaine : au-delà, défiler ne
   // repeint que ce qui revient de loin.
   static constexpr std::size_t kMostHeld = 160;
+  // Les tenues qu'une garde-robe d'atelier compose avant d'être remplacée : la
+  // mémoire des pantins reste bornée, et une nouvelle garde-robe ne relit le
+  // corps qu'une fois par ce nombre de pantins.
+  static constexpr std::size_t kPaintsPerStudio = 160;
 
-  void SeeCanvasMaker(ArmoryMannequinCanvasMaker make) { make_ = std::move(make); }
+  void SeeStudioMaker(ArmoryLookStudioMaker make) { make_ = std::move(make); }
 
   // UNE IMAGE. `body` : le corps du personnage connecté, nul sans personnage.
   // `tab_drawn` : l'onglet s'est dessiné à l'image précédente. `drawn` : les
@@ -77,11 +97,15 @@ class ArmoryLookVignettes {
   // L'image du look, vide tant qu'il n'a pas été peint.
   [[nodiscard]] ro::ui::SkinImage ImageOf(const ArmoryLookSprite& look) const noexcept;
 
-  void Release() noexcept { shelves_.clear(); }
+  // Les toiles d'abord, l'atelier ensuite.
+  void Release() noexcept;
 
-  // Les toiles tenues, et les peintures faites depuis la naissance.
+  // Les toiles tenues, les peintures faites depuis la naissance, les ateliers
+  // créés depuis la naissance, et s'il y en a un en ce moment.
   [[nodiscard]] std::size_t held() const noexcept { return shelves_.size(); }
   [[nodiscard]] std::size_t paints() const noexcept { return paints_; }
+  [[nodiscard]] std::size_t studios() const noexcept { return studios_; }
+  [[nodiscard]] bool studio_open() const noexcept { return studio_ != nullptr; }
 
  private:
   struct Shelf {
@@ -99,13 +123,18 @@ class ArmoryLookVignettes {
   [[nodiscard]] Shelf* Find(const ArmoryLookSprite& look) noexcept;
   [[nodiscard]] const Shelf* Find(const ArmoryLookSprite& look) const noexcept;
   Shelf& Place(const ArmoryLookSprite& look);
+  // Une toile neuve de l'atelier en cours, renouvelé s'il a assez peint.
+  [[nodiscard]] std::unique_ptr<ArmoryMannequinCanvas> MakeCanvas(const ArmoryLookSprite& look);
   void Evict();
 
-  ArmoryMannequinCanvasMaker make_;
+  ArmoryLookStudioMaker make_;
+  std::unique_ptr<ArmoryLookStudio> studio_;
+  std::size_t studio_paints_ = 0;
   // Peu nombreuses : on les parcourt.
   std::vector<Shelf> shelves_;
   std::uint64_t frame_ = 0;
   std::size_t paints_ = 0;
+  std::size_t studios_ = 0;
 };
 
 }  // namespace moonclient
