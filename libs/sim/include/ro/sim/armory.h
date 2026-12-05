@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -14,14 +15,15 @@ namespace ro::sim {
 // L'ARMURERIE : un conteneur d'équipement et de costumes tenu par le serveur au
 // COMPTE Moonlight, commun à tous les personnages de tous ses comptes de jeu.
 // Une PIÈCE y est un exemplaire, désigné sur le fil par son numéro local
-// `piece_no`, que le serveur ne réattribue jamais.
+// `piece_no`, que le serveur ne réattribue jamais. Un SET est un nom et des
+// places, désigné par son numéro local `set_no`, chaque place citant une pièce.
 //
-// 🔴 SEULES LA LISTE ET LES DIFFÉRENCES CHANGENT LES PIÈCES. Le serveur envoie
-// la liste entière une fois, à l'ouverture, en morceaux ; puis une différence
-// par pièce ajoutée, changée ou retirée. Le VERDICT d'une commande ne porte
-// aucun état : il dit si le geste a eu lieu, lève la marque « en vol » de la
-// commande, et c'est tout. Déduire une pièce d'un verdict la mettrait à deux
-// endroits le jour où la différence arrive aussi.
+// 🔴 SEULES LA LISTE ET LES DIFFÉRENCES CHANGENT LES PIÈCES ET LES SETS. Le
+// serveur envoie les listes entières une fois, à l'ouverture ; puis une
+// différence par pièce ou par set ajouté, changé ou retiré. Le VERDICT d'une
+// commande ne porte aucun état : il dit si le geste a eu lieu, lève la marque
+// « en vol » de la commande, et c'est tout. Déduire une pièce d'un verdict la
+// mettrait à deux endroits le jour où la différence arrive aussi.
 //
 // ⚠ UNE SEULE SESSION TIENT L'ARMURERIE À LA FOIS. Tant qu'elle la tient,
 // aucun autre compte de jeu ne la modifie, et les différences suffisent à la
@@ -45,6 +47,28 @@ enum class ArmoryCommand : std::uint8_t {
   kWithdraw = 4,
   // Ranger l'équipement non porté du sac, un LOT à la fois.
   kDepositUnworn = 5,
+
+  // ── Les sets : `arg` porte le `set_no` dans ses seize bits bas, sauf à la
+  // création ─────────────────────────────────────────────────────────────────
+  // `arg` : le genre (`ArmorySetLayer`), et `kArmorySetFromWorn` pour
+  // photographier ce que le personnage porte, sans rien déplacer. Suivie du nom.
+  kSetCreate = 6,
+  // Suivie du nouveau nom.
+  kSetRename = 7,
+  // Aucune pièce ne disparaît.
+  kSetDelete = 8,
+  // `arg` : `ArmorySetArg(set_no, slot)`. Suivie du `piece_no` qui tient
+  // désormais la place.
+  kSetPlace = 9,
+  // `arg` : `ArmorySetArg(set_no, slot)`. La place redevient libre.
+  kSetClear = 10,
+  // Les pièces rangées du set passent dans le sac.
+  kSetTake = 11,
+  // Les mêmes, puis le personnage porte le set ; `kArmorySetWearStoresReplaced`
+  // renvoie à l'armurerie les pièces qu'il remplace.
+  kSetWear = 12,
+  // Ce que l'émetteur a du set, porté ou au sac, revient à l'armurerie.
+  kSetStore = 13,
 };
 
 // CE QUE LE SERVEUR A JUGÉ, aux valeurs du fil (`e_armory_result`). Une valeur
@@ -58,6 +82,8 @@ enum class ArmoryResult : std::uint8_t {
   kInUse = 3,
   // La session ne tient pas l'armurerie.
   kNotOpen = 4,
+  // Échange, échoppe, storage, courrier en rédaction, ou un statut qui
+  // interdit d'agir.
   kBusy = 5,
   kNoPermission = 6,
   kNotEquipment = 7,
@@ -77,6 +103,15 @@ enum class ArmoryResult : std::uint8_t {
   kTooFast = 20,
   kNotInBag = 21,
   kAlreadyStored = 22,
+  // Le personnage ne peut pas changer d'équipement maintenant : mort, statut,
+  // blocage. « Prendre et porter » le rend d'emblée, sans rien sortir.
+  kEquipLocked = 23,
+  kNoSet = 24,
+  kSetsFull = 25,
+  // Un nom vide, mal formé, ou fait de blancs et de caractères invisibles.
+  kBadName = 26,
+  // La place n'existe pas, ou la pièce ne s'y porte pas.
+  kBadPlace = 27,
 };
 
 // OÙ EST UNE PIÈCE, vu du personnage connecté, aux valeurs du fil.
@@ -92,6 +127,14 @@ enum class ArmoryWhere : std::uint8_t {
 // par session : un lot par seconde en régime continu. Le client enchaîne ses
 // lots à ce pas, et n'est donc jamais refusé pour sa vitesse.
 inline constexpr std::uint32_t kArmoryUnwornCadenceMs = 1000;
+
+// LE DÉLAI DE GRÂCE D'UNE COMMANDE. Au-delà, le client lève lui-même son
+// attente : le refus pour la vitesse a sa propre cadence au serveur, deux par
+// seconde, et au-delà le serveur se TAIT. Un `TOO_FAST` peut donc ne jamais
+// arriver, et une commande qui attendrait son verdict griserait son geste pour
+// toujours. Large devant le pire verdict mesuré au banc (une soixantaine de
+// millisecondes) et devant le trajet d'un serveur hébergé à la maison.
+inline constexpr std::uint32_t kArmoryOrderGraceMs = 5000;
 
 // UNE PIÈCE.
 struct ArmoryPiece {
@@ -123,12 +166,17 @@ struct ArmoryVerdict {
   ArmoryResult result = ArmoryResult::kOk;
   std::uint32_t arg = 0;
   // La pièce du geste ; zéro s'il n'en a pas (ouverture, lot, refus d'un dépôt
-  // par place).
+  // par place). ⚠ POUR UNE COMMANDE DE SET, LE `set_no` : celui que la création
+  // vient de donner, celui visé sinon ; zéro après une création refusée.
   std::uint32_t piece_no = 0;
   // À l'ouverture, les entrées de la liste ; pour un lot, les pièces qu'il a
-  // rangées ; un pour un dépôt ou un retrait fait ; zéro sinon.
+  // rangées ; un pour un dépôt ou un retrait fait. Pour un set : les places
+  // photographiées à la création, les pièces déplacées ou habillées par
+  // prendre, porter et ranger. Zéro sinon.
   std::uint16_t count = 0;
-  // Pour un lot, les pièces acceptables restées au sac.
+  // Pour un lot, les pièces acceptables restées au sac. Pour un set : les
+  // pièces portées que l'armurerie refuse à la création, les pièces laissées
+  // par prendre, porter et ranger — absentes, non portables, non identifiées.
   std::uint16_t remaining = 0;
 };
 
@@ -139,12 +187,38 @@ struct ArmoryOrder {
   std::uint32_t sent_ms = 0;
 };
 
-// LES SETS. Leur forme est celle que la fenêtre montre ; leurs paquets
-// n'existent pas encore, et rien ne les remplit tant qu'ils n'existent pas.
-//
-// L'ÉTAT D'UNE PLACE NE S'ENVOIE PAS : il se déduit de la pièce qu'elle désigne.
-enum class ArmorySetLayer : std::uint8_t { kGeneral, kCostume };
+// ── Les sets ────────────────────────────────────────────────────────────────
 
+// LES DEUX ÉTAGES D'UN SET, aux valeurs du fil : c'est aussi son GENRE.
+enum class ArmorySetLayer : std::uint8_t { kGeneral = 0, kCostume = 1 };
+
+// Les places d'un étage, dans l'ordre des bits d'emplacement du serveur, et
+// celles des deux étages ensemble : `slot = étage × 10 + place`.
+inline constexpr std::size_t kArmorySetPlaceCount = 10;
+inline constexpr std::size_t kArmorySetSlotCount = 2 * kArmorySetPlaceCount;
+// Le set n'est fait pour aucun job.
+inline constexpr std::uint16_t kArmoryNoJob = 0xFFFF;
+// Les drapeaux de `arg`, au-dessus de ce qu'il désigne.
+inline constexpr std::uint32_t kArmorySetFromWorn = 0x100;
+inline constexpr std::uint32_t kArmorySetWearStoresReplaced = 0x10000;
+inline constexpr std::uint32_t kArmorySetNoMask = 0xFFFF;
+inline constexpr std::uint32_t kArmorySetSlotShift = 16;
+
+// La place d'un étage, numérotée pour le fil.
+[[nodiscard]] constexpr std::uint32_t ArmorySetSlot(ArmorySetLayer layer,
+                                                    std::uint8_t place) noexcept {
+  return static_cast<std::uint32_t>(static_cast<std::size_t>(layer) * kArmorySetPlaceCount + place);
+}
+// `arg` d'une commande de set : le numéro, et la place pour poser ou ôter.
+[[nodiscard]] constexpr std::uint32_t ArmorySetArg(std::uint16_t set_no,
+                                                   std::uint32_t slot = 0) noexcept {
+  return set_no | (slot << kArmorySetSlotShift);
+}
+// LE SET QUE DÉSIGNE UNE COMMANDE, zéro pour une commande qui n'en désigne
+// aucun — la création n'a pas encore de numéro.
+[[nodiscard]] std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcept;
+
+// L'ÉTAT D'UNE PLACE NE S'ENVOIE PAS : il se déduit de la pièce qu'elle désigne.
 struct ArmorySetPlace {
   ArmorySetLayer layer = ArmorySetLayer::kGeneral;
   // De 0 à 9, dans l'ordre des bits d'emplacement du serveur.
@@ -154,10 +228,15 @@ struct ArmorySetPlace {
 
 struct ArmorySet {
   std::uint16_t set_no = 0;
+  // En UTF-8, 24 octets au plus.
   std::string name;
   ArmorySetLayer kind = ArmorySetLayer::kGeneral;
+  // Le rang dans la grille ; le numéro départage.
   std::uint16_t order = 0;
-  // Les places occupées seules.
+  // La classe du personnage qui l'a photographié, `kArmoryNoJob` sinon.
+  std::uint16_t job = kArmoryNoJob;
+  // Les places occupées seules, dans l'ordre du fil. ⚠ UN NUMÉRO QUE LA LISTE
+  // DES PIÈCES NE CONNAÎT PAS est une pièce disparue.
   std::vector<ArmorySetPlace> places;
 };
 
@@ -166,7 +245,7 @@ class Armory {
   // ── Ce que le serveur envoie ────────────────────────────────────────────
 
   // LE DÉBUT DE LA LISTE : le serveur vient de donner l'armurerie à cette
-  // session. Les pièces d'avant s'oublient.
+  // session. Les pièces et les sets d'avant s'oublient.
   //
   // `holder_names` : qui tient une pièce `kAway`, dans l'ordre de leur rang.
   void BeginList(std::uint16_t total, std::uint16_t max_pieces,
@@ -186,7 +265,15 @@ class Armory {
   // UNE DIFFÉRENCE : la pièce a quitté la liste. Même réserve.
   void ReceivePieceGone(std::uint32_t piece_no);
 
-  // LE VERDICT D'UNE COMMANDE. Il ne touche à aucune pièce.
+  // LA LISTE DES SETS, entière, après la fin de celle des pièces : elle
+  // remplace les sets d'avant. Même réserve.
+  void ReceiveSetList(std::uint16_t max_sets, std::vector<ArmorySet> sets);
+  // UNE DIFFÉRENCE : le set est ajouté, ou remplace celui du même numéro.
+  void ReceiveSet(ArmorySet set);
+  // UNE DIFFÉRENCE : le set est supprimé. Ses pièces restent.
+  void ReceiveSetGone(std::uint16_t set_no);
+
+  // LE VERDICT D'UNE COMMANDE. Il ne touche à aucune pièce ni à aucun set.
   void ReceiveVerdict(const ArmoryVerdict& verdict);
 
   // ── Ce que le client envoie ─────────────────────────────────────────────
@@ -199,6 +286,15 @@ class Armory {
   void Close();
   // La session de zone est finie : tout s'oublie sauf la révision.
   void Forget();
+
+  // LÈVE L'ATTENTE DES COMMANDES RESTÉES SANS VERDICT au-delà de
+  // `kArmoryOrderGraceMs`, et les rend, dans leur ordre de départ. Un verdict
+  // qui arrive plus tard ne lève plus rien et se dit comme les autres.
+  //
+  // ⚠ L'OUVERTURE N'EXPIRE PAS PENDANT QUE SA LISTE ARRIVE : trois mille pièces
+  // prennent leur temps, et le verdict suit la liste. Un lot de « Ranger
+  // l'équipement non porté » qui expire arrête l'enchaînement.
+  std::vector<ArmoryOrder> ExpireOrders(std::uint32_t now_ms);
 
   // Le lot « Ranger l'équipement non porté » s'arrête, même s'il en reste.
   void StopUnworn() noexcept;
@@ -220,7 +316,9 @@ class Armory {
   // LE NOM DE QUI TIENT UNE PIÈCE `kAway`, vide si personne n'est nommé.
   [[nodiscard]] std::string_view HolderName(const ArmoryPiece& piece) const;
 
+  // Par `set_no` croissant.
   [[nodiscard]] std::span<const ArmorySet> sets() const noexcept { return sets_; }
+  [[nodiscard]] const ArmorySet* FindSet(std::uint16_t set_no) const;
 
   // LA SESSION TIENT L'ARMURERIE.
   [[nodiscard]] bool open() const noexcept { return open_; }
@@ -231,12 +329,14 @@ class Armory {
   [[nodiscard]] bool receiving() const noexcept { return receiving_; }
   // LA DERNIÈRE LISTE S'EST TERMINÉE SUR UN COMPTE FAUX.
   [[nodiscard]] bool list_incomplete() const noexcept { return list_incomplete_; }
-  // Le plafond de pièces du compte Moonlight ; zéro tant qu'aucune liste.
+  // Les plafonds du compte Moonlight ; zéro tant que leur liste n'est pas
+  // arrivée.
   [[nodiscard]] int max_pieces() const noexcept { return max_pieces_; }
+  [[nodiscard]] int max_sets() const noexcept { return max_sets_; }
 
-  // CHANGE À CHAQUE LISTE, MORCEAU OU DIFFÉRENCE APPLIQUÉS, et à chaque oubli.
-  // Ne revient jamais en arrière : une vue gardée d'avant ne peut pas
-  // retrouver le même nombre.
+  // CHANGE À CHAQUE LISTE, MORCEAU OU DIFFÉRENCE APPLIQUÉS — de pièces comme
+  // de sets —, et à chaque oubli. Ne revient jamais en arrière : une vue gardée
+  // d'avant ne peut pas retrouver le même nombre.
   [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
 
   // ── Les commandes en vol ────────────────────────────────────────────────
@@ -247,8 +347,10 @@ class Armory {
   [[nodiscard]] bool PiecePending(std::uint32_t piece_no) const noexcept;
   // Un dépôt de cette place du sac attend son verdict.
   [[nodiscard]] bool BagSlotPending(std::uint16_t bag_slot) const noexcept;
-  // CHANGE À CHAQUE COMMANDE PARTIE OU JUGÉE : les marques « en vol » ont
-  // bougé. Distinct de `revision`, qui ne suit que les pièces.
+  // Une commande désignant ce set attend son verdict.
+  [[nodiscard]] bool SetPending(std::uint16_t set_no) const noexcept;
+  // CHANGE À CHAQUE COMMANDE PARTIE, JUGÉE OU EXPIRÉE : les marques « en vol »
+  // ont bougé. Distinct de `revision`, qui ne suit que les listes.
   [[nodiscard]] std::uint32_t orders_revision() const noexcept { return orders_revision_; }
 
   // Le dernier verdict, et son RANG d'arrivée (zéro tant qu'aucun) : deux
@@ -273,6 +375,7 @@ class Armory {
   std::uint32_t verdict_arrival_ = 0;
 
   int max_pieces_ = 0;
+  int max_sets_ = 0;
   int expected_total_ = 0;
   int received_ = 0;
   bool open_ = false;

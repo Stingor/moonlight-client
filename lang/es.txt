@@ -26699,9 +26699,6 @@ tr: Esta pieza no se puede guardar: el storage también la rechazaría.
 fr: Doucement : attendez un instant avant le geste suivant.
 tr: Con calma: espera un momento antes de la siguiente acción.
 
-fr: Impossible pendant un échange, une échoppe ou avec un storage ouvert.
-tr: Imposible durante un intercambio, con una tienda o con un storage abierto.
-
 fr: L'armurerie a refusé ce geste (code {}).
 tr: La armería ha rechazado esta acción (código {}).
 
@@ -26737,9 +26734,6 @@ tr: La pieza ya no está en esa casilla del Inventory.
 
 fr: Le rangement de l'équipement non porté est déjà en cours.
 tr: El guardado del equipo no puesto ya está en curso.
-
-fr: Les sets ne sont pas encore servis par le serveur : seules les pièces se rangent pour l'instant.
-tr: El servidor aún no ofrece los sets: por ahora solo se guardan piezas.
 
 fr: Ouvrir l'armurerie
 tr: Abrir la armería
@@ -26794,3 +26788,81 @@ tr: no tomada
 
 fr: Une autre fin de la quête a été prise : celle-ci ne sera pas posée.
 tr: Se tomó otro final de la misión: este no se dará.
+
+fr: Ce nom de set est refusé : vide, ou fait de blancs et de caractères invisibles.
+tr: Este nombre de set se rechaza: vacío, o hecho de espacios y caracteres invisibles.
+
+fr: Ce set n'existe plus.
+tr: Este set ya no existe.
+
+fr: Cette pièce ne se porte pas à cette place.
+tr: Esta pieza no se lleva en esa casilla.
+
+fr: Impossible pendant un échange, une échoppe, un courrier en cours de rédaction, avec un storage ouvert ou sous un statut qui interdit d'agir.
+tr: Imposible durante un intercambio, con una tienda, mientras se escribe un correo, con un storage abierto o bajo un estado que impide actuar.
+
+fr: La pièce prend sa place dans le set.
+tr: La pieza ocupa su casilla en el set.
+
+fr: La place est libérée.
+tr: La casilla queda libre.
+
+fr: Le nombre maximal de sets est atteint : supprimez-en un d'abord.
+tr: Se ha alcanzado el número máximo de sets: borra uno primero.
+
+fr: Le serveur n'a pas répondu à temps : réessayez dans un instant.
+tr: El servidor no ha respondido a tiempo: inténtalo de nuevo en un momento.
+
+fr: Le set est créé.
+tr: El set está creado.
+
+fr: Le set est porté : {} pièce(s) habillée(s).
+tr: El set está puesto: {} pieza(s) equipada(s).
+
+fr: Le set est renommé.
+tr: El set está renombrado.
+
+fr: Le set est supprimé ; aucune pièce ne l'est.
+tr: El set está borrado; ninguna pieza lo está.
+
+fr: Le set s'appelle désormais « {} ».
+tr: El set se llama ahora «{}».
+
+fr: Le set « {} » est créé.
+tr: El set «{}» está creado.
+
+fr: Le set « {} » est supprimé ; aucune pièce ne l'est.
+tr: El set «{}» está borrado; ninguna pieza lo está.
+
+fr: Set {}
+tr: Set {}
+
+fr: Un set a besoin d'un nom.
+tr: Un set necesita un nombre.
+
+fr: Une place est libérée dans « {} ».
+tr: Una casilla queda libre en «{}».
+
+fr: Votre personnage ne peut pas changer d'équipement en ce moment : rien n'a bougé.
+tr: Tu personaje no puede cambiar de equipo ahora mismo: nada se ha movido.
+
+fr: {} pièce(s) du set laissée(s) de côté : absentes, ailleurs, non portables ou non identifiées.
+tr: {} pieza(s) del set dejada(s) de lado: ausentes, en otro lugar, no equipables o sin identificar.
+
+fr: {} pièce(s) portée(s) n'y entrent pas : l'armurerie les refuse.
+tr: {} pieza(s) puesta(s) no entran: la armería las rechaza.
+
+fr: {} pièce(s) prise(s) dans l'Inventory.
+tr: {} pieza(s) tomada(s) en el Inventory.
+
+fr: « {} » : {} pièce(s) prise(s) dans l'Inventory.
+tr: «{}»: {} pieza(s) tomada(s) en el Inventory.
+
+fr: « {} » : {} pièce(s) rangée(s) dans l'armurerie.
+tr: «{}»: {} pieza(s) guardada(s) en la armería.
+
+fr: « {} » est porté : {} pièce(s) habillée(s).
+tr: «{}» está puesto: {} pieza(s) equipada(s).
+
+fr: « {} » prend sa place dans « {} ».
+tr: «{}» ocupa su casilla en «{}».

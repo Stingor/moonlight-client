@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
 
 #include "ro/core/i18n.h"
 #include "ro/sim/equip_location.h"
@@ -213,17 +214,45 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   card_starts[pieces.size()] = card_texts_.size();
   option_starts[pieces.size()] = option_texts_.size();
 
+  // LES SETS QUI CITENT CHAQUE PIÈCE : des couples (pièce, set) triés, que les
+  // pièces, triées elles aussi, parcourent d'un seul pas.
+  std::vector<std::pair<std::uint32_t, std::uint16_t>> citations;
+  for (const ro::sim::ArmorySet& set : armory.sets()) {
+    for (const ro::sim::ArmorySetPlace& place : set.places) {
+      citations.emplace_back(place.piece_no, set.set_no);
+    }
+  }
+  std::ranges::sort(citations);
+  const auto repeated = std::ranges::unique(citations);
+  citations.erase(repeated.begin(), repeated.end());
+  set_nos_.clear();
+  set_nos_.reserve(citations.size());
+  std::vector<std::size_t> set_starts(pieces.size() + 1, 0);
+  std::size_t cited = 0;
+  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
+    while (cited < citations.size() && citations[cited].first < pieces[rank].piece_no) {
+      ++cited;
+    }
+    set_starts[rank] = set_nos_.size();
+    for (; cited < citations.size() && citations[cited].first == pieces[rank].piece_no; ++cited) {
+      set_nos_.push_back(citations[cited].second);
+    }
+  }
+  set_starts[pieces.size()] = set_nos_.size();
+
   // SECOND PASSAGE : les vues, sur des textes qui ne bougeront plus.
   card_views_.assign(card_texts_.begin(), card_texts_.end());
   option_views_.assign(option_texts_.begin(), option_texts_.end());
   const std::span<const std::string_view> cards = card_views_;
   const std::span<const std::string_view> options = option_views_;
+  const std::span<const std::uint16_t> set_nos = set_nos_;
   for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
     ro::ui::ArmoryPieceView& view = views_[rank];
     view.name = names_[rank];
     view.cards = cards.subspan(card_starts[rank], card_starts[rank + 1] - card_starts[rank]);
     view.options =
         options.subspan(option_starts[rank], option_starts[rank + 1] - option_starts[rank]);
+    view.set_nos = set_nos.subspan(set_starts[rank], set_starts[rank + 1] - set_starts[rank]);
   }
   return true;
 }

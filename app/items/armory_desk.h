@@ -6,6 +6,7 @@
 #include <string_view>
 #include <vector>
 
+#include "ro/net/armory.h"
 #include "ro/net/connection.h"
 #include "ro/net/world_update.h"
 #include "ro/sim/armory.h"
@@ -14,6 +15,7 @@
 #include "ro/vfs/item_link.h"
 
 #include "items/armory_piece_views.h"
+#include "items/armory_set_views.h"
 #include "items/armory_words.h"
 
 namespace moonclient {
@@ -26,13 +28,13 @@ namespace moonclient {
 // route ce que la fenêtre demande, et DIT chaque verdict.
 //
 // 🔴 UN PAQUET NE DÉSIGNE QUE CE QUE SON ÉMETTEUR PORTE : une place de son sac,
-// ou le numéro local d'une pièce. Rien d'autre ne part d'ici.
+// le numéro local d'une pièce ou d'un set, une place de set. Rien d'autre ne
+// part d'ici.
 //
-// ⚠ ELLE N'APPLIQUE RIEN D'AVANCE : une pièce change quand sa différence
-// arrive, et la fenêtre grise le geste d'ici là.
-//
-// ⚠ LES SETS N'ONT PAS ENCORE DE PAQUETS : leurs gestes se refusent en le
-// disant, sans rien envoyer.
+// ⚠ ELLE N'APPLIQUE RIEN D'AVANCE : une pièce ou un set change quand sa
+// différence arrive, et la fenêtre grise le geste d'ici là. Une commande
+// restée sans réponse au-delà de son délai de grâce voit son attente levée,
+// et le joueur le lit.
 class ArmoryDesk {
  public:
   // LE SERVEUR SERT-IL L'ARMURERIE ? Il l'annonce par sa règle : sans elle, la
@@ -84,27 +86,40 @@ class ArmoryDesk {
 
  private:
   // UNE COMMANDE PARTIE, et le nom de ce qu'elle désignait : le verdict ne
-  // rend qu'un numéro, et la pièce a pu disparaître de la liste entre-temps.
+  // rend qu'un numéro, et la pièce ou le set a pu disparaître entre-temps.
   struct Sent {
     ro::sim::ArmoryCommand command = ro::sim::ArmoryCommand::kOpen;
     std::uint32_t arg = 0;
-    std::string piece_name;
+    ArmorySubject subject;
   };
 
   // Envoie, ou dit pourquoi rien n'est parti. Vrai si la commande est partie.
+  bool Send(const ro::net::ArmoryRequest& request, ArmorySubject subject, ro::net::Connection& link,
+            const ro::sim::World& world, std::uint32_t now_ms);
   bool Send(ro::sim::ArmoryCommand command, std::uint32_t arg, std::string piece_name,
             ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
+  // UN GESTE DE SET part avec le numéro du set, sa place et la pièce qui la
+  // tiendra : rien d'autre.
+  void SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net::Connection& link,
+                      const ro::sim::World& world, std::uint32_t now_ms);
   void Report(ArmoryNotice notice, std::uint32_t now_ms);
   void Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms);
   // Ce que le dernier verdict dit, s'il est neuf.
   void ReportVerdict(std::uint32_t now_ms);
+  // Les commandes restées sans réponse au-delà de leur délai de grâce : leur
+  // attente se lève, et le joueur le lit.
+  void ExpireOrders(std::uint32_t now_ms);
   // La liste incomplète se redemande, quelques fois au plus.
   void ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                           const ro::sim::World& world, std::uint32_t now_ms);
   [[nodiscard]] std::string PieceName(std::uint32_t piece_no) const;
+  [[nodiscard]] std::string SetName(std::uint16_t set_no) const;
+  // Le nom d'un set neuf, qu'aucun set ne porte encore.
+  [[nodiscard]] std::string NewSetName() const;
 
   ro::sim::Armory armory_;
   ArmoryPieceViews pieces_;
+  ArmorySetViews sets_;
   ro::ui::ArmoryView view_;
   // Les tables de la dernière composition : elles nomment la pièce d'une
   // commande. Vides tant que la fenêtre ne s'est pas composée.

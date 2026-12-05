@@ -1,7 +1,10 @@
 #include "items/armory_desk.h"
 
 #include <algorithm>
+#include <span>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "ro/core/log.h"
 #include "ro/net/armory.h"
@@ -61,13 +64,15 @@ void ArmoryDesk::Toggle(ro::ui::ArmoryWindowState& state, ro::net::Connection& l
 
 void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world) {
   tables_ = tables;
+  // ⚠ LA RÉVISION DE LA VUE EST CELLE DES PIÈCES : elles se recomposent aussi
+  // quand un set change, puisqu'elles portent les sets qui les citent.
   pieces_.Refresh(armory_, world.inventory(), tables);
+  sets_.Refresh(armory_, tables.jobs);
   view_.pieces = pieces_.pieces();
-  // Les sets n'ont pas encore de paquets : l'onglet montre l'état vide.
-  view_.sets = {};
+  view_.sets = sets_.sets();
   view_.revision = pieces_.revision();
   view_.piece_capacity = armory_.max_pieces();
-  view_.set_capacity = 0;
+  view_.set_capacity = armory_.max_sets();
   view_.character_name = world.player_name();
   view_.unworn_count = ArmoryUnwornCount(world.inventory());
   // CHARGE tant que la liste arrive, et dès que l'ouverture est partie : la
@@ -84,6 +89,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
                        const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                        const ro::sim::World& world, std::uint32_t now_ms) {
   now_ms_ = now_ms;
+  ExpireOrders(now_ms);
   switch (asked.verb) {
     case ArmoryVerb::kNothing:
       break;
@@ -117,8 +123,6 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
         Send(ArmoryCommand::kDepositUnworn, 0, {}, link, world, now_ms);
       }
       break;
-    // 🔴 LES SETS N'ONT PAS ENCORE DE PAQUETS : rien ne part, et le joueur le
-    // lit. Un geste qui ne dirait rien passerait pour fait.
     case ArmoryVerb::kCreateSet:
     case ArmoryVerb::kRenameSet:
     case ArmoryVerb::kDeleteSet:
@@ -127,7 +131,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     case ArmoryVerb::kTakeSet:
     case ArmoryVerb::kWearSet:
     case ArmoryVerb::kStoreSet:
-      Refuse(ArmoryLocalRefusal::kSetsNotServed, now_ms);
+      SendSetGesture(asked, link, world, now_ms);
       break;
   }
 
@@ -160,6 +164,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   state.store_replaced = store_replaced;
   armory_.Forget();
   pieces_.Forget();
+  sets_.Forget();
   sent_.clear();
   notice_ = {};
   reopen_tries_ = 0;
@@ -174,19 +179,20 @@ std::optional<ro::vfs::ItemLink> ArmoryDesk::PieceLink(std::uint32_t piece_no) c
   return ItemLinkOf(piece->item);
 }
 
-bool ArmoryDesk::Send(ArmoryCommand command, std::uint32_t arg, std::string piece_name,
+bool ArmoryDesk::Send(const ro::net::ArmoryRequest& request, ArmorySubject subject,
                       ro::net::Connection& link, const ro::sim::World& world,
                       std::uint32_t now_ms) {
+  const ArmoryCommand command = request.command;
   if (!Served(world)) {
     Refuse(ArmoryLocalRefusal::kNotServed, now_ms);
     return false;
   }
-  if (command != ArmoryCommand::kClose && armory_.InFlight(command, arg)) {
+  if (command != ArmoryCommand::kClose && armory_.InFlight(command, request.arg)) {
     Refuse(ArmoryLocalRefusal::kAlreadyAsked, now_ms);
     return false;
   }
   if (const ro::core::Result<void> sent =
-          ro::net::RequestArmory(link, world.session(), armory_, command, arg, now_ms);
+          ro::net::RequestArmory(link, world.session(), armory_, request, now_ms);
       !sent) {
     ro::core::LogWarning("armurerie : commande {} non émise — {}", static_cast<unsigned>(command),
                          ro::core::Describe(sent.error()));
@@ -194,9 +200,88 @@ bool ArmoryDesk::Send(ArmoryCommand command, std::uint32_t arg, std::string piec
     return false;
   }
   if (command != ArmoryCommand::kClose) {
-    sent_.push_back(Sent{.command = command, .arg = arg, .piece_name = std::move(piece_name)});
+    sent_.push_back(Sent{.command = command, .arg = request.arg, .subject = std::move(subject)});
   }
   return true;
+}
+
+bool ArmoryDesk::Send(ArmoryCommand command, std::uint32_t arg, std::string piece_name,
+                      ro::net::Connection& link, const ro::sim::World& world,
+                      std::uint32_t now_ms) {
+  return Send(ro::net::ArmoryRequest{.command = command, .arg = arg},
+              ArmorySubject{.piece_name = std::move(piece_name)}, link, world, now_ms);
+}
+
+void ArmoryDesk::SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net::Connection& link,
+                                const ro::sim::World& world, std::uint32_t now_ms) {
+  using ro::net::ArmoryRequest;
+  const std::uint16_t set_no = asked.set_no;
+  ArmorySubject subject{.set_name = SetName(set_no)};
+  const std::uint32_t place_arg = ro::sim::ArmorySetArg(
+      set_no, ro::sim::ArmorySetSlot(ArmorySetLayerOf(asked.layer), asked.place));
+  switch (asked.verb) {
+    case ArmoryVerb::kCreateSet: {
+      // UN SET NEUF PORTE UN NOM D'USINE, que le joueur change ensuite : le
+      // serveur refuse un nom vide.
+      std::string name = NewSetName();
+      const std::uint32_t arg = static_cast<std::uint32_t>(ArmorySetLayerOf(asked.layer)) |
+                                (asked.from_worn ? ro::sim::kArmorySetFromWorn : 0U);
+      subject.set_name = name;
+      Send(
+          ArmoryRequest{
+              .command = ArmoryCommand::kSetCreate, .arg = arg, .set_name = std::move(name)},
+          std::move(subject), link, world, now_ms);
+      return;
+    }
+    case ArmoryVerb::kRenameSet: {
+      std::string name = ro::ui::ClampArmorySetName(asked.set_name);
+      if (name.empty()) {
+        Refuse(ArmoryLocalRefusal::kEmptySetName, now_ms);
+        return;
+      }
+      // Le verdict se dit au NOUVEAU nom : c'est lui que le joueur a écrit.
+      subject.set_name = name;
+      Send(
+          ArmoryRequest{
+              .command = ArmoryCommand::kSetRename, .arg = set_no, .set_name = std::move(name)},
+          std::move(subject), link, world, now_ms);
+      return;
+    }
+    case ArmoryVerb::kDeleteSet:
+      Send(ArmoryRequest{.command = ArmoryCommand::kSetDelete, .arg = set_no}, std::move(subject),
+           link, world, now_ms);
+      return;
+    case ArmoryVerb::kSetPlace:
+      subject.piece_name = PieceName(asked.piece_no);
+      Send(
+          ArmoryRequest{
+              .command = ArmoryCommand::kSetPlace, .arg = place_arg, .piece_no = asked.piece_no},
+          std::move(subject), link, world, now_ms);
+      return;
+    case ArmoryVerb::kClearPlace:
+      Send(ArmoryRequest{.command = ArmoryCommand::kSetClear, .arg = place_arg}, std::move(subject),
+           link, world, now_ms);
+      return;
+    case ArmoryVerb::kTakeSet:
+      Send(ArmoryRequest{.command = ArmoryCommand::kSetTake, .arg = set_no}, std::move(subject),
+           link, world, now_ms);
+      return;
+    case ArmoryVerb::kWearSet:
+      // D9 : la case de la fiche, que le réglage du joueur pose à chaque entrée
+      // en jeu, dit où vont les pièces que le set remplace.
+      Send(
+          ArmoryRequest{
+              .command = ArmoryCommand::kSetWear,
+              .arg = set_no | (asked.store_replaced ? ro::sim::kArmorySetWearStoresReplaced : 0U)},
+          std::move(subject), link, world, now_ms);
+      return;
+    case ArmoryVerb::kStoreSet:
+      Send(ArmoryRequest{.command = ArmoryCommand::kSetStore, .arg = set_no}, std::move(subject),
+           link, world, now_ms);
+      return;
+    default:
+      return;
+  }
 }
 
 void ArmoryDesk::Report(ArmoryNotice notice, std::uint32_t now_ms) {
@@ -218,15 +303,16 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   verdict_seen_ = armory_.verdict_arrival();
   const ro::sim::ArmoryVerdict& verdict = *armory_.last_verdict();
 
-  // Le nom retenu au départ : la pièce a pu quitter la liste avant le verdict.
-  std::string piece_name;
+  // Les noms retenus au départ : la pièce ou le set a pu quitter la liste
+  // avant le verdict.
+  ArmorySubject subject;
   if (const auto sent = std::ranges::find_if(sent_,
                                              [&verdict](const Sent& candidate) {
                                                return candidate.command == verdict.command &&
                                                       candidate.arg == verdict.arg;
                                              });
       sent != sent_.end()) {
-    piece_name = std::move(sent->piece_name);
+    subject = std::move(sent->subject);
     sent_.erase(sent);
   }
 
@@ -245,10 +331,26 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
       return;
     }
   }
-  ArmoryNotice notice = ArmoryVerdictNotice(verdict, piece_name);
+  ArmoryNotice notice = ArmoryVerdictNotice(verdict, subject);
   if (!notice.text.empty()) {
     Report(std::move(notice), now_ms);
   }
+}
+
+void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
+  const std::vector<ro::sim::ArmoryOrder> expired = armory_.ExpireOrders(now_ms);
+  if (expired.empty()) {
+    return;
+  }
+  for (const ro::sim::ArmoryOrder& order : expired) {
+    const auto sent = std::ranges::find_if(sent_, [&order](const Sent& candidate) {
+      return candidate.command == order.command && candidate.arg == order.arg;
+    });
+    if (sent != sent_.end()) {
+      sent_.erase(sent);
+    }
+  }
+  Refuse(ArmoryLocalRefusal::kNoAnswer, now_ms);
 }
 
 void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,
@@ -272,6 +374,22 @@ void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,
 std::string ArmoryDesk::PieceName(std::uint32_t piece_no) const {
   const ro::sim::ArmoryPiece* const piece = armory_.Find(piece_no);
   return piece != nullptr ? ArmoryPieceName(piece->item, tables_) : std::string();
+}
+
+std::string ArmoryDesk::SetName(std::uint16_t set_no) const {
+  const ro::sim::ArmorySet* const set = armory_.FindSet(set_no);
+  return set != nullptr ? set->name : std::string();
+}
+
+std::string ArmoryDesk::NewSetName() const {
+  const std::span<const ro::sim::ArmorySet> sets = armory_.sets();
+  for (int rank = static_cast<int>(sets.size()) + 1;; ++rank) {
+    std::string name = ro::ui::ClampArmorySetName(ArmoryNewSetName(rank));
+    if (std::ranges::none_of(sets,
+                             [&name](const ro::sim::ArmorySet& set) { return set.name == name; })) {
+      return name;
+    }
+  }
 }
 
 }  // namespace moonclient

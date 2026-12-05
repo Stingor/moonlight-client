@@ -15,7 +15,7 @@ struct Entry {
 
 // Triée par opcode : la recherche est dichotomique, et un paquet arrive à
 // chaque tour de boucle réseau.
-constexpr std::array<Entry, 1437> kLengths = {{
+constexpr std::array<Entry, 1440> kLengths = {{
     Entry{0x0064, 55},  Entry{0x0065, 17},  Entry{0x0066, 3},   Entry{0x0067, 37},
     Entry{0x0068, 46},  Entry{0x0069, -1},  Entry{0x006a, 23},  Entry{0x006b, -1},
     Entry{0x006c, 3},   Entry{0x006d, 149}, Entry{0x006e, 3},   Entry{0x006f, 2},
@@ -375,7 +375,7 @@ constexpr std::array<Entry, 1437> kLengths = {{
     Entry{0x0f74, -1},  Entry{0x0f75, -1},  Entry{0x0f76, 37},  Entry{0x0f77, 7},
     Entry{0x0f78, -1},  Entry{0x0f79, -1},  Entry{0x0f7a, -1},  Entry{0x0f7b, -1},
     Entry{0x0f7c, -1},  Entry{0x0f7d, -1},  Entry{0x0f7e, -1},  Entry{0x0f7f, -1},
-    Entry{0x0f80, -1},
+    Entry{0x0f80, -1},  Entry{0x0f81, -1},  Entry{0x0f82, -1},  Entry{0x0f83, -1},
 }};
 
 }  // namespace

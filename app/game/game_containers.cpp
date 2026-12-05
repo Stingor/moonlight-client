@@ -251,7 +251,8 @@ void Game::StageContainers() {
                                                             : nullptr,
                      .words = &*pieces_.item_words,
                      .icons = pieces_.item_icons->has_value() ? &**pieces_.item_icons : nullptr,
-                     .option_names = &*pieces_.random_option_names},
+                     .option_names = &*pieces_.random_option_names,
+                     .jobs = &*pieces_.job_names},
         world_);
   }
   windows_.armory_view = &pieces_.armory->view();

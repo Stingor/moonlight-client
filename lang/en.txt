@@ -26699,9 +26699,6 @@ tr: This piece cannot be stored: the storage would refuse it too.
 fr: Doucement : attendez un instant avant le geste suivant.
 tr: Easy: wait a moment before the next action.
 
-fr: Impossible pendant un échange, une échoppe ou avec un storage ouvert.
-tr: Not possible during a trade, while vending, or with a storage open.
-
 fr: L'armurerie a refusé ce geste (code {}).
 tr: The armory refused this action (code {}).
 
@@ -26737,9 +26734,6 @@ tr: The piece is no longer at that Inventory slot.
 
 fr: Le rangement de l'équipement non porté est déjà en cours.
 tr: Storing unworn equipment is already under way.
-
-fr: Les sets ne sont pas encore servis par le serveur : seules les pièces se rangent pour l'instant.
-tr: Sets are not served by the server yet: only pieces can be stored for now.
 
 fr: Ouvrir l'armurerie
 tr: Open the armory
@@ -26794,3 +26788,81 @@ tr: not taken
 
 fr: Une autre fin de la quête a été prise : celle-ci ne sera pas posée.
 tr: Another ending of this quest was taken: this one will not be given.
+
+fr: Ce nom de set est refusé : vide, ou fait de blancs et de caractères invisibles.
+tr: This set name is refused: empty, or made of blanks and invisible characters.
+
+fr: Ce set n'existe plus.
+tr: This set no longer exists.
+
+fr: Cette pièce ne se porte pas à cette place.
+tr: This piece is not worn in this place.
+
+fr: Impossible pendant un échange, une échoppe, un courrier en cours de rédaction, avec un storage ouvert ou sous un statut qui interdit d'agir.
+tr: Not possible during a trade, while vending, while writing a mail, with a storage open, or under a status that forbids acting.
+
+fr: La pièce prend sa place dans le set.
+tr: The piece takes its place in the set.
+
+fr: La place est libérée.
+tr: The place is freed.
+
+fr: Le nombre maximal de sets est atteint : supprimez-en un d'abord.
+tr: The maximum number of sets is reached: delete one first.
+
+fr: Le serveur n'a pas répondu à temps : réessayez dans un instant.
+tr: The server did not answer in time: try again in a moment.
+
+fr: Le set est créé.
+tr: The set is created.
+
+fr: Le set est porté : {} pièce(s) habillée(s).
+tr: The set is worn: {} piece(s) put on.
+
+fr: Le set est renommé.
+tr: The set is renamed.
+
+fr: Le set est supprimé ; aucune pièce ne l'est.
+tr: The set is deleted; none of its pieces are.
+
+fr: Le set s'appelle désormais « {} ».
+tr: The set is now called "{}".
+
+fr: Le set « {} » est créé.
+tr: The set "{}" is created.
+
+fr: Le set « {} » est supprimé ; aucune pièce ne l'est.
+tr: The set "{}" is deleted; none of its pieces are.
+
+fr: Set {}
+tr: Set {}
+
+fr: Un set a besoin d'un nom.
+tr: A set needs a name.
+
+fr: Une place est libérée dans « {} ».
+tr: A place is freed in "{}".
+
+fr: Votre personnage ne peut pas changer d'équipement en ce moment : rien n'a bougé.
+tr: Your character cannot change equipment right now: nothing moved.
+
+fr: {} pièce(s) du set laissée(s) de côté : absentes, ailleurs, non portables ou non identifiées.
+tr: {} piece(s) of the set left aside: missing, elsewhere, not wearable or unidentified.
+
+fr: {} pièce(s) portée(s) n'y entrent pas : l'armurerie les refuse.
+tr: {} worn piece(s) do not go in: the armory refuses them.
+
+fr: {} pièce(s) prise(s) dans l'Inventory.
+tr: {} piece(s) taken into the Inventory.
+
+fr: « {} » : {} pièce(s) prise(s) dans l'Inventory.
+tr: "{}": {} piece(s) taken into the Inventory.
+
+fr: « {} » : {} pièce(s) rangée(s) dans l'armurerie.
+tr: "{}": {} piece(s) stored in the armory.
+
+fr: « {} » est porté : {} pièce(s) habillée(s).
+tr: "{}" is worn: {} piece(s) put on.
+
+fr: « {} » prend sa place dans « {} ».
+tr: "{}" takes its place in "{}".

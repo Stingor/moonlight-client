@@ -24,34 +24,46 @@ struct ArmoryNotice {
 // serveur plus neuf, se dit par un refus générique qui porte son code.
 [[nodiscard]] std::string ArmoryRefusalText(ro::sim::ArmoryResult result);
 
-// CE QUE DIT LE VERDICT D'UNE COMMANDE. `piece_name` : le nom de la pièce que
-// la commande désignait au départ, vide s'il n'est pas connu. Vide aussi en
-// retour quand le verdict n'a rien à dire : une ouverture réussie se voit à la
-// liste qui arrive.
+// CE QUE LA COMMANDE DÉSIGNAIT AU DÉPART, par son nom : le verdict ne rend
+// qu'un numéro, et la pièce ou le set a pu disparaître entre-temps. Vide quand
+// il n'est pas connu.
+struct ArmorySubject {
+  std::string piece_name;
+  std::string set_name;
+};
+
+// CE QUE DIT LE VERDICT D'UNE COMMANDE. Vide quand le verdict n'a rien à
+// dire : une ouverture réussie se voit à la liste qui arrive.
 //
 // ⚠ LE LOT « Ranger l'équipement non porté » SE DIT À PART : voir
 // `ArmoryUnwornText`.
 [[nodiscard]] ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
-                                               std::string_view piece_name);
+                                               const ArmorySubject& subject);
 
 // CE QUE DIT L'ENCHAÎNEMENT DES LOTS. `stored` : les pièces rangées depuis son
 // départ ; `running` : il continue.
 [[nodiscard]] ArmoryNotice ArmoryUnwornText(int stored, bool running);
 
+// LE NOM D'UN SET NEUF, que le joueur renomme ensuite : « Set 3 ». `rank` : le
+// numéro proposé.
+[[nodiscard]] std::string ArmoryNewSetName(int rank);
+
 // LES REFUS QUE LE CLIENT PRONONCE SANS RIEN ENVOYER.
 enum class ArmoryLocalRefusal : std::uint8_t {
   // Le serveur n'a pas annoncé la règle de l'armurerie.
   kNotServed,
-  // La même commande, sur la même pièce, attend déjà sa réponse.
+  // La même commande, sur la même pièce ou le même set, attend déjà sa réponse.
   kAlreadyAsked,
   // Le rangement par lots court déjà.
   kUnwornRunning,
   // La connexion n'a pas pris la demande.
   kNotSent,
-  // Un geste de set : leurs paquets ne sont pas encore servis.
-  kSetsNotServed,
   // La liste est arrivée incomplète, et la redemander n'a pas suffi.
   kListIncomplete,
+  // Un nom de set vide, ou fait de blancs seuls.
+  kEmptySetName,
+  // Une commande est restée sans réponse au-delà de son délai de grâce.
+  kNoAnswer,
 };
 
 [[nodiscard]] std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal);

@@ -14,12 +14,79 @@ using ro::sim::ArmoryCommand;
 using ro::sim::ArmoryResult;
 using ro::ui::ArmoryTone;
 
-// « Nom : raison », ou la raison seule quand la pièce n'est pas nommée.
-[[nodiscard]] std::string Named(std::string_view piece_name, std::string reason) {
-  if (piece_name.empty()) {
+// « Nom : raison », ou la raison seule quand rien n'est nommé.
+[[nodiscard]] std::string Named(std::string_view name, std::string reason) {
+  if (name.empty()) {
     return reason;
   }
-  return BracesFilled(Tr("{} : {}"), {piece_name, reason});
+  return BracesFilled(Tr("{} : {}"), {name, reason});
+}
+
+// La phrase qui nomme, ou celle qui s'en passe.
+[[nodiscard]] std::string NamedOrNot(std::string_view name, std::string_view named_pattern,
+                                     std::string_view bare_pattern, std::string_view value = {}) {
+  if (name.empty()) {
+    return BracesFilled(bare_pattern, {value});
+  }
+  return BracesFilled(named_pattern, {name, value});
+}
+
+// UN GESTE DE SET QUI A LAISSÉ DES PIÈCES le dit après ce qu'il a fait.
+[[nodiscard]] std::string WithLeft(std::string done, std::uint16_t left) {
+  if (left == 0) {
+    return done;
+  }
+  return done + " " +
+         BracesFilled(Tr("{} pièce(s) du set laissée(s) de côté : absentes, ailleurs, non "
+                         "portables ou non identifiées."),
+                      {std::to_string(left)});
+}
+
+[[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {
+  return command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore;
+}
+
+[[nodiscard]] std::string SetDoneText(const ro::sim::ArmoryVerdict& verdict,
+                                      const ArmorySubject& subject) {
+  const std::string_view set = subject.set_name;
+  const std::string count = std::to_string(verdict.count);
+  switch (verdict.command) {
+    case ArmoryCommand::kSetCreate: {
+      std::string text = NamedOrNot(set, Tr("Le set « {} » est créé."), Tr("Le set est créé."));
+      if (verdict.remaining > 0) {
+        text += " " + BracesFilled(Tr("{} pièce(s) portée(s) n'y entrent pas : l'armurerie les "
+                                      "refuse."),
+                                   {std::to_string(verdict.remaining)});
+      }
+      return text;
+    }
+    case ArmoryCommand::kSetRename:
+      return NamedOrNot(set, Tr("Le set s'appelle désormais « {} »."), Tr("Le set est renommé."));
+    case ArmoryCommand::kSetDelete:
+      return NamedOrNot(set, Tr("Le set « {} » est supprimé ; aucune pièce ne l'est."),
+                        Tr("Le set est supprimé ; aucune pièce ne l'est."));
+    case ArmoryCommand::kSetPlace:
+      if (subject.piece_name.empty() || set.empty()) {
+        return Tr("La pièce prend sa place dans le set.");
+      }
+      return BracesFilled(Tr("« {} » prend sa place dans « {} »."), {subject.piece_name, set});
+    case ArmoryCommand::kSetClear:
+      return NamedOrNot(set, Tr("Une place est libérée dans « {} »."), Tr("La place est libérée."));
+    case ArmoryCommand::kSetTake:
+      return WithLeft(NamedOrNot(set, Tr("« {} » : {} pièce(s) prise(s) dans l'Inventory."),
+                                 Tr("{} pièce(s) prise(s) dans l'Inventory."), count),
+                      verdict.remaining);
+    case ArmoryCommand::kSetWear:
+      return WithLeft(NamedOrNot(set, Tr("« {} » est porté : {} pièce(s) habillée(s)."),
+                                 Tr("Le set est porté : {} pièce(s) habillée(s)."), count),
+                      verdict.remaining);
+    case ArmoryCommand::kSetStore:
+      return WithLeft(NamedOrNot(set, Tr("« {} » : {} pièce(s) rangée(s) dans l'armurerie."),
+                                 Tr("{} pièce(s) rangée(s) dans l'armurerie."), count),
+                      verdict.remaining);
+    default:
+      return {};
+  }
 }
 
 }  // namespace
@@ -41,7 +108,9 @@ std::string ArmoryRefusalText(ArmoryResult result) {
     case ArmoryResult::kNotOpen:
       return Tr("L'armurerie n'est pas ouverte : rouvrez la fenêtre.");
     case ArmoryResult::kBusy:
-      return Tr("Impossible pendant un échange, une échoppe ou avec un storage ouvert.");
+      return Tr(
+          "Impossible pendant un échange, une échoppe, un courrier en cours de rédaction, avec "
+          "un storage ouvert ou sous un statut qui interdit d'agir.");
     case ArmoryResult::kNoPermission:
       return Tr("Votre compte n'a pas accès à l'armurerie.");
     case ArmoryResult::kNotEquipment:
@@ -78,17 +147,33 @@ std::string ArmoryRefusalText(ArmoryResult result) {
       return Tr("Cette pièce n'est pas dans votre Inventory.");
     case ArmoryResult::kAlreadyStored:
       return Tr("Cette pièce est déjà rangée.");
+    case ArmoryResult::kEquipLocked:
+      return Tr("Votre personnage ne peut pas changer d'équipement en ce moment : rien n'a bougé.");
+    case ArmoryResult::kNoSet:
+      return Tr("Ce set n'existe plus.");
+    case ArmoryResult::kSetsFull:
+      return Tr("Le nombre maximal de sets est atteint : supprimez-en un d'abord.");
+    case ArmoryResult::kBadName:
+      return Tr("Ce nom de set est refusé : vide, ou fait de blancs et de caractères invisibles.");
+    case ArmoryResult::kBadPlace:
+      return Tr("Cette pièce ne se porte pas à cette place.");
   }
   return BracesFilled(Tr("L'armurerie a refusé ce geste (code {})."),
                       {std::to_string(static_cast<unsigned>(result))});
 }
 
 ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
-                                 std::string_view piece_name) {
+                                 const ArmorySubject& subject) {
+  const bool of_set = IsSetCommand(verdict.command);
   if (verdict.result != ArmoryResult::kOk) {
-    return ArmoryNotice{.text = Named(piece_name, ArmoryRefusalText(verdict.result)),
+    return ArmoryNotice{.text = Named(of_set ? subject.set_name : subject.piece_name,
+                                      ArmoryRefusalText(verdict.result)),
                         .tone = ArmoryTone::kRefusal};
   }
+  if (of_set) {
+    return ArmoryNotice{.text = SetDoneText(verdict, subject)};
+  }
+  const std::string_view piece_name = subject.piece_name;
   switch (verdict.command) {
     case ArmoryCommand::kDeposit:
     case ArmoryCommand::kDepositPiece:
@@ -101,12 +186,9 @@ ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
           .text = piece_name.empty()
                       ? std::string(Tr("La pièce est dans votre Inventory."))
                       : BracesFilled(Tr("« {} » est dans votre Inventory."), {piece_name})};
-    case ArmoryCommand::kOpen:
-    case ArmoryCommand::kClose:
-    case ArmoryCommand::kDepositUnworn:
-      break;
+    default:
+      return {};
   }
-  return {};
 }
 
 ArmoryNotice ArmoryUnwornText(int stored, bool running) {
@@ -123,6 +205,10 @@ ArmoryNotice ArmoryUnwornText(int stored, bool running) {
   return ArmoryNotice{.text = BracesFilled(Tr("{} pièce(s) rangée(s) dans l'armurerie."), {count})};
 }
 
+std::string ArmoryNewSetName(int rank) {
+  return BracesFilled(Tr("Set {}"), {std::to_string(rank)});
+}
+
 std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
   switch (refusal) {
     case ArmoryLocalRefusal::kNotServed:
@@ -133,12 +219,12 @@ std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
       return Tr("Le rangement de l'équipement non porté est déjà en cours.");
     case ArmoryLocalRefusal::kNotSent:
       return Tr("La demande n'a pas pu partir : la connexion au serveur est coupée.");
-    case ArmoryLocalRefusal::kSetsNotServed:
-      return Tr(
-          "Les sets ne sont pas encore servis par le serveur : seules les pièces se rangent "
-          "pour l'instant.");
     case ArmoryLocalRefusal::kListIncomplete:
       return Tr("La liste de l'armurerie est arrivée incomplète : fermez et rouvrez la fenêtre.");
+    case ArmoryLocalRefusal::kEmptySetName:
+      return Tr("Un set a besoin d'un nom.");
+    case ArmoryLocalRefusal::kNoAnswer:
+      return Tr("Le serveur n'a pas répondu à temps : réessayez dans un instant.");
   }
   return {};
 }

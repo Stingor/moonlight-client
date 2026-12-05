@@ -13,6 +13,7 @@
 #include "ro/ui/armory_window.h"
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/item_words.h"
+#include "ro/vfs/job_names.h"
 #include "ro/vfs/random_option_names.h"
 
 namespace moonclient {
@@ -28,6 +29,8 @@ struct ArmoryTables {
   const ro::vfs::ItemWords* words = nullptr;
   ro::render::ItemIcons* icons = nullptr;
   const ro::vfs::RandomOptionNames* option_names = nullptr;
+  // Le job pour lequel un set est fait.
+  const ro::vfs::JobNames* jobs = nullptr;
 };
 
 // LE NOM COMPOSÉ D'UNE PIÈCE — raffinement, grade, emplacements —, ou un
@@ -94,6 +97,8 @@ class ArmoryPieceViews {
   std::vector<std::string> option_texts_;
   std::vector<std::string_view> card_views_;
   std::vector<std::string_view> option_views_;
+  // LES SETS QUI CITENT CHAQUE PIÈCE, par numéro de pièce puis de set.
+  std::vector<std::uint16_t> set_nos_;
   Sources sources_;
   bool composed_ = false;
   std::uint32_t revision_ = 0;

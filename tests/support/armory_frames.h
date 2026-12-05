@@ -5,6 +5,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ro/proto/map_packets.h"
@@ -156,6 +157,86 @@ inline std::vector<std::uint8_t> ArmoryCommandFrame(std::uint8_t cmd, std::uint3
   std::vector<std::uint8_t> bytes = Opened(proto::CzMoonlightArmoryCmd::kOpcode);
   bytes.push_back(cmd);
   PutU32(bytes, arg);
+  return Sealed(std::move(bytes));
+}
+
+// La même, suivie d'un nom de set complété de zéros : créer, renommer.
+inline std::vector<std::uint8_t> ArmoryNamedCommandFrame(std::uint8_t cmd, std::uint32_t arg,
+                                                         std::string_view name) {
+  std::vector<std::uint8_t> bytes = Opened(proto::CzMoonlightArmoryCmd::kOpcode);
+  bytes.push_back(cmd);
+  PutU32(bytes, arg);
+  for (std::size_t at = 0; at < kArmoryNameBytes; ++at) {
+    bytes.push_back(at < name.size() ? static_cast<std::uint8_t>(name[at]) : 0);
+  }
+  return Sealed(std::move(bytes));
+}
+
+// La même, suivie d'un numéro de pièce : poser.
+inline std::vector<std::uint8_t> ArmoryPlaceCommandFrame(std::uint8_t cmd, std::uint32_t arg,
+                                                         std::uint32_t piece_no) {
+  std::vector<std::uint8_t> bytes = Opened(proto::CzMoonlightArmoryCmd::kOpcode);
+  bytes.push_back(cmd);
+  PutU32(bytes, arg);
+  PutU32(bytes, piece_no);
+  return Sealed(std::move(bytes));
+}
+
+// ── Les sets (« Les paquets des sets » du plan) ────────────────────────────
+
+inline constexpr std::size_t kArmorySetSlots = 20;
+inline constexpr std::uint16_t kArmoryNoJobWire = 0xFFFF;
+
+// UN SET, les champs qu'un essai fait varier ; `pieces[slot]`, zéro : libre.
+struct ArmorySetSpec {
+  std::uint16_t set_no = 0;
+  std::uint8_t kind = 0;
+  std::uint16_t order = 0;
+  std::uint16_t job = kArmoryNoJobWire;
+  std::string name;
+  std::vector<std::pair<std::size_t, std::uint32_t>> pieces;
+};
+
+// [set_no:2][kind:1][order:2][job:2][name:24][pieces:20×4], 111 octets.
+inline void PutArmorySet(std::vector<std::uint8_t>& bytes, const ArmorySetSpec& spec) {
+  PutU16(bytes, spec.set_no);
+  bytes.push_back(spec.kind);
+  PutU16(bytes, spec.order);
+  PutU16(bytes, spec.job);
+  for (std::size_t at = 0; at < kArmoryNameBytes; ++at) {
+    bytes.push_back(at < spec.name.size() ? static_cast<std::uint8_t>(spec.name[at]) : 0);
+  }
+  std::vector<std::uint32_t> slots(kArmorySetSlots, 0);
+  for (const auto& [slot, piece_no] : spec.pieces) {
+    slots.at(slot) = piece_no;
+  }
+  for (const std::uint32_t piece_no : slots) {
+    PutU32(bytes, piece_no);
+  }
+}
+
+inline std::vector<std::uint8_t> ArmorySetListFrame(std::uint16_t max_sets,
+                                                    std::span<const ArmorySetSpec> sets,
+                                                    int announced = -1) {
+  std::vector<std::uint8_t> bytes = Opened(proto::ZcMoonlightArmorySetList::kOpcode);
+  PutU16(bytes, max_sets);
+  PutU16(bytes, static_cast<std::uint16_t>(announced < 0 ? sets.size()
+                                                         : static_cast<std::size_t>(announced)));
+  for (const ArmorySetSpec& set : sets) {
+    PutArmorySet(bytes, set);
+  }
+  return Sealed(std::move(bytes));
+}
+
+inline std::vector<std::uint8_t> ArmorySetFrame(const ArmorySetSpec& set) {
+  std::vector<std::uint8_t> bytes = Opened(proto::ZcMoonlightArmorySet::kOpcode);
+  PutArmorySet(bytes, set);
+  return Sealed(std::move(bytes));
+}
+
+inline std::vector<std::uint8_t> ArmorySetGoneFrame(std::uint16_t set_no) {
+  std::vector<std::uint8_t> bytes = Opened(proto::ZcMoonlightArmorySetGone::kOpcode);
+  PutU16(bytes, set_no);
   return Sealed(std::move(bytes));
 }
 

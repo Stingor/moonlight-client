@@ -148,6 +148,8 @@ add_executable(ro_tests
     net/monster_sheet_test.cpp
     net/armory_test.cpp
     net/armory_replay_test.cpp
+    net/armory_set_wire_test.cpp
+    net/armory_capture_replay_test.cpp
     net/card_album_test.cpp
     net/mvp_tracker_test.cpp
     net/item_facts_test.cpp
@@ -1026,6 +1028,10 @@ target_link_libraries(ro_tests
     PRIVATE ro_core ro_formats ro_mapedit ro_net ro_proto ro_sim ro_vfs ro_voice
             ro_render ro_ui ro_test_support
             Catch2::Catch2WithMain ro_warnings)
+# LES CAPTURES RÉELLES que les essais de rejeu relisent (étage 3) : notre
+# protocole joué contre le serveur d'essai, pas des données du jeu.
+target_compile_definitions(ro_tests PRIVATE
+    MOONCLIENT_CAPTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/net/captures")
 
 # 🔴 LES ESSAIS DE `app/` ET DU SON N'EXISTENT QU'AVEC LES COUCHES DE PLATEFORME.
 # Les bibliothèques `moonclient_*` sont définies par `app/CMakeLists.txt`, qui

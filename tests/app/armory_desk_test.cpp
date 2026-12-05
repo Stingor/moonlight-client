@@ -40,13 +40,20 @@ using ro::test_support::ArmoryEntrySpec;
 using ro::test_support::ArmoryListEndFrame;
 using ro::test_support::ArmoryListFrame;
 using ro::test_support::ArmoryListStartFrame;
+using ro::test_support::ArmoryNamedCommandFrame;
 using ro::test_support::ArmoryPieceGoneFrame;
+using ro::test_support::ArmoryPlaceCommandFrame;
+using ro::test_support::ArmorySetFrame;
+using ro::test_support::ArmorySetGoneFrame;
+using ro::test_support::ArmorySetListFrame;
+using ro::test_support::ArmorySetSpec;
 using ro::test_support::ArmoryVerdictFrame;
 using ro::test_support::ArmoryVerdictSpec;
 using ro::test_support::FrameOf;
 using ro::ui::ArmoryFamily;
 using ro::ui::ArmoryPieceView;
 using ro::ui::ArmoryPlace;
+using ro::ui::ArmorySetView;
 using ro::ui::ArmoryTone;
 using ro::ui::ArmoryVerb;
 using ro::ui::ArmoryWindowAction;
@@ -154,6 +161,10 @@ struct Bench {
     return server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms);
   }
   [[nodiscard]] bool Silent() { return Command(kSilenceMs).empty(); }
+  // Une commande à suite : un nom de set, ou une pièce.
+  [[nodiscard]] std::vector<std::uint8_t> CommandOf(std::size_t size) {
+    return server.Receive(size);
+  }
 
   void Feed(std::vector<std::uint8_t> bytes) {
     REQUIRE(desk.ApplyFrame(FrameOf(std::move(bytes)), now_ms) == ro::net::FrameOutcome::kApplied);
@@ -185,7 +196,33 @@ struct Bench {
     }
     return nullptr;
   }
+
+  [[nodiscard]] const ArmorySetView* Set(std::uint16_t set_no) {
+    for (const ArmorySetView& set : Compose().sets) {
+      if (set.set_no == set_no) {
+        return &set;
+      }
+    }
+    return nullptr;
+  }
 };
+
+// Un set de la liste : l'arme à deux mains rangée à sa place, et le bouclier
+// sorti par un autre personnage.
+constexpr std::uint16_t kHuntNo = 3;
+constexpr std::uint16_t kMaxSets = 60;
+constexpr std::uint8_t kWeaponPlace = 1;
+constexpr std::uint8_t kShieldPlace = 5;
+// Un job que la table de l'essai ne nomme pas : les tables sont vides.
+constexpr std::uint16_t kKnightJob = 7;
+
+[[nodiscard]] ArmorySetSpec Hunt() {
+  return ArmorySetSpec{.set_no = kHuntNo,
+                       .order = 1,
+                       .job = kKnightJob,
+                       .name = "Chasse",
+                       .pieces = {{kWeaponPlace, kStoredNo}}};
+}
 
 }  // namespace
 
@@ -360,21 +397,6 @@ TEST_CASE("Armurerie : un autre compte de jeu la tient, et les gestes se grisent
   CHECK(view.notice.starts_with("L'armurerie est déjà ouverte sur un autre"));
 }
 
-TEST_CASE("Armurerie : les gestes des sets ne partent pas, et le disent", "[app][armory]") {
-  Bench bench;
-  bench.OpenWithList();
-  for (const ArmoryVerb verb :
-       {ArmoryVerb::kCreateSet, ArmoryVerb::kRenameSet, ArmoryVerb::kDeleteSet,
-        ArmoryVerb::kSetPlace, ArmoryVerb::kClearPlace, ArmoryVerb::kTakeSet, ArmoryVerb::kWearSet,
-        ArmoryVerb::kStoreSet}) {
-    bench.Do({.verb = verb, .piece_no = kStoredNo, .set_no = 1});
-    CHECK(bench.Compose().notice_tone == ArmoryTone::kRefusal);
-    CHECK(bench.Compose().notice.starts_with("Les sets ne sont pas encore servis"));
-  }
-  CHECK(bench.Silent());
-  CHECK(bench.Compose().sets.empty());
-}
-
 TEST_CASE("Armurerie : le rangement non porté s'enchaîne par lots et dit son bilan",
           "[app][armory]") {
   Bench bench;
@@ -446,4 +468,196 @@ TEST_CASE("Armurerie : la session finie oublie tout, sans un mot au serveur", "[
   CHECK(bench.Compose().notice.empty());
   CHECK(bench.Silent());
   REQUIRE(bench.desk.PieceLink(kStoredNo) == std::nullopt);
+}
+
+TEST_CASE("Armurerie : les sets se composent depuis sim, avec le vrai plafond", "[app][armory]") {
+  Bench bench;
+  bench.OpenWithList();
+  bench.Feed(ArmorySetListFrame(kMaxSets, std::vector<ArmorySetSpec>{Hunt()}));
+  const ro::ui::ArmoryView& view = bench.Compose();
+  CHECK(view.set_capacity == kMaxSets);
+  REQUIRE(view.sets.size() == 1);
+  const ArmorySetView* hunt = bench.Set(kHuntNo);
+  REQUIRE(hunt != nullptr);
+  CHECK(hunt->name == "Chasse");
+  CHECK(hunt->kind == ro::ui::ArmoryLayer::kGeneral);
+  CHECK(hunt->order == 1);
+  // Sans table des jobs, le job ne se nomme pas.
+  CHECK(hunt->job.empty());
+  REQUIRE(hunt->places.size() == 1);
+  CHECK(hunt->places[0].place == kWeaponPlace);
+  CHECK(hunt->places[0].piece_no == kStoredNo);
+  CHECK(hunt->wearable_here);
+  CHECK_FALSE(hunt->pending);
+  // La pièce dit le set qui la cite.
+  REQUIRE(bench.Piece(kStoredNo)->set_nos.size() == 1);
+  CHECK(bench.Piece(kStoredNo)->set_nos[0] == kHuntNo);
+  CHECK(bench.Piece(kAwayNo)->set_nos.empty());
+
+  // Une différence change la vue, et sa révision : le bouclier, que ce
+  // personnage ne peut pas porter, rejoint le set.
+  const std::uint32_t revision = bench.Compose().revision;
+  ArmorySetSpec changed = Hunt();
+  changed.pieces.emplace_back(kShieldPlace, kAwayNo);
+  bench.Feed(ArmorySetFrame(changed));
+  CHECK(bench.Compose().revision != revision);
+  CHECK(bench.Set(kHuntNo)->places.size() == 2);
+  CHECK_FALSE(bench.Set(kHuntNo)->wearable_here);
+  CHECK(bench.Piece(kAwayNo)->set_nos.size() == 1);
+
+  bench.Feed(ArmorySetGoneFrame(kHuntNo));
+  CHECK(bench.Compose().sets.empty());
+  CHECK(bench.Piece(kStoredNo)->set_nos.empty());
+}
+
+TEST_CASE("Armurerie : chaque geste de set part avec ce que l'émetteur désigne", "[app][armory]") {
+  Bench bench;
+  bench.OpenWithList();
+  bench.Feed(ArmorySetListFrame(kMaxSets, std::vector<ArmorySetSpec>{Hunt()}));
+  constexpr std::size_t kNamed = ro::proto::CzMoonlightArmoryCmdName::kWireSize;
+  constexpr std::size_t kPlaced = ro::proto::CzMoonlightArmoryCmdPiece::kWireSize;
+
+  // Créer : un nom d'usine qu'aucun set ne porte, et ce que je porte.
+  bench.Do({.verb = ArmoryVerb::kCreateSet, .from_worn = true});
+  CHECK(bench.CommandOf(kNamed) == ArmoryNamedCommandFrame(Wire(ArmoryCommand::kSetCreate),
+                                                           ro::sim::kArmorySetFromWorn, "Set 2"));
+  // Renommer : sans les blancs des bords.
+  bench.Do({.verb = ArmoryVerb::kRenameSet, .set_no = kHuntNo, .set_name = "  Battue  "});
+  CHECK(bench.CommandOf(kNamed) ==
+        ArmoryNamedCommandFrame(Wire(ArmoryCommand::kSetRename), kHuntNo, "Battue"));
+  // Poser et ôter : le numéro du set, et sa place dans les seize bits hauts.
+  const std::uint32_t weapon_arg = ro::sim::ArmorySetArg(kHuntNo, kWeaponPlace);
+  bench.Do({.verb = ArmoryVerb::kSetPlace,
+            .piece_no = kStoredNo,
+            .set_no = kHuntNo,
+            .layer = ro::ui::ArmoryLayer::kGeneral,
+            .place = kWeaponPlace});
+  CHECK(bench.CommandOf(kPlaced) ==
+        ArmoryPlaceCommandFrame(Wire(ArmoryCommand::kSetPlace), weapon_arg, kStoredNo));
+  const std::uint32_t costume_arg = ro::sim::ArmorySetArg(
+      kHuntNo, ro::sim::ArmorySetSlot(ro::sim::ArmorySetLayer::kCostume, kWeaponPlace + 1));
+  bench.Do({.verb = ArmoryVerb::kClearPlace,
+            .set_no = kHuntNo,
+            .layer = ro::ui::ArmoryLayer::kCostume,
+            .place = kWeaponPlace + 1});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetClear), costume_arg));
+  // Prendre, porter en rangeant ce qu'il remplace, ranger, supprimer.
+  bench.Do({.verb = ArmoryVerb::kTakeSet, .set_no = kHuntNo});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetTake), kHuntNo));
+  CHECK(bench.Set(kHuntNo)->pending);
+  bench.Do({.verb = ArmoryVerb::kWearSet, .set_no = kHuntNo, .store_replaced = true});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetWear),
+                                              kHuntNo | ro::sim::kArmorySetWearStoresReplaced));
+  bench.Do({.verb = ArmoryVerb::kStoreSet, .set_no = kHuntNo});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetStore), kHuntNo));
+  bench.Do({.verb = ArmoryVerb::kDeleteSet, .set_no = kHuntNo});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetDelete), kHuntNo));
+  // Porter sans ranger : le bit est absent.
+  bench.Do({.verb = ArmoryVerb::kWearSet, .set_no = kHuntNo + 1, .store_replaced = false});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetWear), kHuntNo + 1));
+
+  // Un nom vide ne part pas, et le dit.
+  bench.Do({.verb = ArmoryVerb::kRenameSet, .set_no = kHuntNo, .set_name = "   "});
+  CHECK(bench.Silent());
+  CHECK(bench.Compose().notice == "Un set a besoin d'un nom.");
+}
+
+TEST_CASE("Armurerie : les verdicts des sets se disent au nom du set", "[app][armory]") {
+  Bench bench;
+  bench.OpenWithList();
+  bench.Feed(ArmorySetListFrame(kMaxSets, std::vector<ArmorySetSpec>{Hunt()}));
+  const auto verdict = [&bench](ArmoryCommand command, std::uint32_t arg, ArmoryResult result,
+                                std::uint16_t count, std::uint16_t remaining) {
+    bench.Feed(ArmoryVerdictFrame({.cmd = Wire(command),
+                                   .result = Wire(result),
+                                   .arg = arg,
+                                   .piece_no = kHuntNo,
+                                   .count = count,
+                                   .remaining = remaining}));
+  };
+
+  bench.Do({.verb = ArmoryVerb::kTakeSet, .set_no = kHuntNo});
+  REQUIRE_FALSE(bench.Command().empty());
+  verdict(ArmoryCommand::kSetTake, kHuntNo, ArmoryResult::kOk, 2, 1);
+  CHECK(bench.Compose().notice ==
+        "« Chasse » : 2 pièce(s) prise(s) dans l'Inventory. 1 pièce(s) du set laissée(s) de "
+        "côté : absentes, ailleurs, non portables ou non identifiées.");
+  CHECK(bench.Compose().notice_tone == ArmoryTone::kDone);
+  CHECK_FALSE(bench.Set(kHuntNo)->pending);
+
+  // « Prendre et porter » refusé d'emblée : rien n'est sorti.
+  bench.Do({.verb = ArmoryVerb::kWearSet, .set_no = kHuntNo});
+  REQUIRE_FALSE(bench.Command().empty());
+  verdict(ArmoryCommand::kSetWear, kHuntNo, ArmoryResult::kEquipLocked, 0, 0);
+  CHECK(bench.Compose().notice ==
+        "Chasse : Votre personnage ne peut pas changer d'équipement en ce moment : rien n'a "
+        "bougé.");
+  CHECK(bench.Compose().notice_tone == ArmoryTone::kRefusal);
+
+  // La création : au nom envoyé, avec ce que la photo n'a pas pris.
+  bench.Do({.verb = ArmoryVerb::kCreateSet, .from_worn = true});
+  REQUIRE_FALSE(bench.CommandOf(ro::proto::CzMoonlightArmoryCmdName::kWireSize).empty());
+  verdict(ArmoryCommand::kSetCreate, ro::sim::kArmorySetFromWorn, ArmoryResult::kOk, 3, 1);
+  CHECK(bench.Compose().notice ==
+        "Le set « Set 2 » est créé. 1 pièce(s) portée(s) n'y entrent pas : l'armurerie les "
+        "refuse.");
+
+  // Un renommage refusé se dit au nom que le joueur a écrit.
+  bench.Do({.verb = ArmoryVerb::kRenameSet, .set_no = kHuntNo, .set_name = "Battue"});
+  REQUIRE_FALSE(bench.CommandOf(ro::proto::CzMoonlightArmoryCmdName::kWireSize).empty());
+  verdict(ArmoryCommand::kSetRename, kHuntNo, ArmoryResult::kBadName, 0, 0);
+  CHECK(bench.Compose().notice.starts_with("Battue : Ce nom de set est refusé"));
+
+  // Créer et supprimer ont leur cadence : TOO_FAST se dit comme un refus.
+  bench.Do({.verb = ArmoryVerb::kDeleteSet, .set_no = kHuntNo});
+  REQUIRE_FALSE(bench.Command().empty());
+  verdict(ArmoryCommand::kSetDelete, kHuntNo, ArmoryResult::kTooFast, 0, 0);
+  CHECK(bench.Compose().notice ==
+        "Chasse : Doucement : attendez un instant avant le geste suivant.");
+}
+
+TEST_CASE("Armurerie : une commande sans réponse voit son attente levée, et le dit",
+          "[app][armory]") {
+  Bench bench;
+  bench.OpenWithList();
+  bench.Feed(ArmorySetListFrame(kMaxSets, std::vector<ArmorySetSpec>{Hunt()}));
+  bench.Do({.verb = ArmoryVerb::kTakeSet, .set_no = kHuntNo});
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetTake), kHuntNo));
+  CHECK(bench.Set(kHuntNo)->pending);
+
+  // Le serveur se tait : avant le délai de grâce, on attend encore.
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs - 1;
+  bench.Do({});
+  CHECK(bench.Set(kHuntNo)->pending);
+  CHECK(bench.Compose().notice.empty());
+
+  bench.now_ms += 1;
+  bench.Do({});
+  CHECK_FALSE(bench.Set(kHuntNo)->pending);
+  CHECK(bench.Compose().notice ==
+        "Le serveur n'a pas répondu à temps : réessayez dans un instant.");
+  CHECK(bench.Compose().notice_tone == ArmoryTone::kRefusal);
+
+  // Le geste se redemande.
+  bench.Do({.verb = ArmoryVerb::kTakeSet, .set_no = kHuntNo});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kSetTake), kHuntNo));
+}
+
+TEST_CASE("Armurerie : le rangement non porté s'arrête quand un lot ne range rien",
+          "[app][armory]") {
+  Bench bench;
+  bench.OpenWithList();
+  bench.Do({.verb = ArmoryVerb::kStoreUnworn});
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kDepositUnworn), 0));
+  // Cinq pièces restent, mais ce lot n'en a rangé aucune : le suivant buterait
+  // sur les mêmes.
+  bench.Feed(
+      ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kDepositUnworn), .count = 0, .remaining = 5}));
+  CHECK(bench.Compose().notice.starts_with("Rien à ranger"));
+  bench.now_ms += ro::sim::kArmoryUnwornCadenceMs;
+  bench.Do({});
+  CHECK(bench.Silent());
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs;
+  bench.Do({});
+  CHECK(bench.Silent());
 }

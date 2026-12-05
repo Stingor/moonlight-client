@@ -2,6 +2,9 @@
 
 #include "ro/net/armory.h"
 
+#include <algorithm>
+#include <string_view>
+#include <tuple>
 #include <utility>
 
 #include "ro/core/byte_reader.h"
@@ -14,14 +17,62 @@ namespace ro::net {
 
 static_assert(proto::ZcMoonlightArmoryEntry::kWireSize == kArmoryEntrySize);
 static_assert(proto::ZcMoonlightArmoryListStartHolder::kWireSize == kArmoryHolderNameSize);
+static_assert(proto::ZcMoonlightArmorySetEntry::kWireSize == kArmorySetEntrySize);
+static_assert(proto::CzMoonlightArmoryCmdName::kWireSize ==
+              proto::CzMoonlightArmoryCmd::kWireSize + kArmorySetNameSize);
+static_assert(proto::CzMoonlightArmoryCmdPiece::kWireSize ==
+              proto::CzMoonlightArmoryCmd::kWireSize + sizeof(std::uint32_t));
+static_assert(std::tuple_size_v<decltype(proto::ZcMoonlightArmorySetEntry::pieces)> ==
+              sim::kArmorySetSlotCount);
 
 namespace {
 
 // [op:2][len:2] : ce que toutes les trames de l'armurerie ont en tête.
 constexpr std::size_t kHeadSize = 4;
+// Où la longueur s'écrit dans cet en-tête.
+constexpr std::size_t kLengthOffset = 2;
+constexpr unsigned kBitsPerByte = 8;
 
 constexpr auto kLastWhere = static_cast<std::uint8_t>(sim::ArmoryWhere::kAway);
-constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kDepositUnworn);
+constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kSetStore);
+constexpr auto kLastSetKind = static_cast<std::uint8_t>(sim::ArmorySetLayer::kCostume);
+
+// LES PLACES DE L'ÉTAGE COSTUME : coiffe basse, cape, coiffe haute, coiffe du
+// milieu. Les autres n'existent pas à cet étage.
+constexpr std::uint16_t kCostumePlaces = (1U << 0U) | (1U << 2U) | (1U << 8U) | (1U << 9U);
+
+// Ce que la commande porte à la suite de `arg`.
+enum class Tail : std::uint8_t { kNone, kName, kPiece };
+
+[[nodiscard]] Tail TailOf(sim::ArmoryCommand command) noexcept {
+  switch (command) {
+    case sim::ArmoryCommand::kSetCreate:
+    case sim::ArmoryCommand::kSetRename:
+      return Tail::kName;
+    case sim::ArmoryCommand::kSetPlace:
+      return Tail::kPiece;
+    default:
+      return Tail::kNone;
+  }
+}
+
+// L'ouverture, la fermeture et le lot n'ont pas d'argument : le serveur
+// l'ignore et le rend tel quel, et zéro est ce qui retrouve la commande.
+[[nodiscard]] bool TakesArg(sim::ArmoryCommand command) noexcept {
+  return command != sim::ArmoryCommand::kOpen && command != sim::ArmoryCommand::kClose &&
+         command != sim::ArmoryCommand::kDepositUnworn;
+}
+
+// UN NOM QUI PEUT PARTIR : de l'UTF-8, sans octet nul, de un à vingt-quatre
+// octets. Le serveur juge le reste — blancs seuls, caractères invisibles.
+[[nodiscard]] bool SendableSetName(std::string_view name) {
+  if (name.empty() || name.size() > kArmorySetNameSize || name.find('\0') != name.npos) {
+    return false;
+  }
+  const bool ascii = std::ranges::all_of(
+      name, [](char letter) { return static_cast<std::uint8_t>(letter) < 0x80U; });
+  return ascii || core::LooksLikeUtf8(name);
+}
 
 // L'opcode attendu, et une longueur écrite égale à celle de la trame.
 [[nodiscard]] core::Result<void> CheckHead(std::span<const std::uint8_t> frame,
@@ -72,18 +123,74 @@ template <typename Packet>
   return piece;
 }
 
+[[nodiscard]] core::Result<sim::ArmorySet> SetFromEntry(
+    const proto::ZcMoonlightArmorySetEntry& entry) {
+  if (entry.set_no == 0) {
+    return core::Fail(core::ErrorCode::kCorruptData, "set d'armurerie sans numéro");
+  }
+  if (entry.kind > kLastSetKind) {
+    return core::Fail(core::ErrorCode::kCorruptData, "genre de set inconnu");
+  }
+  sim::ArmorySet set;
+  set.set_no = entry.set_no;
+  // Le nom vient de NOTRE saisie, en UTF-8 ; un autre client l'aurait écrit
+  // dans la page de codes du jeu.
+  set.name = core::Utf8FromWire(entry.name);
+  set.kind = static_cast<sim::ArmorySetLayer>(entry.kind);
+  set.order = entry.order;
+  set.job = entry.job;
+  for (std::size_t slot = 0; slot < entry.pieces.size(); ++slot) {
+    if (entry.pieces[slot] == 0) {
+      continue;
+    }
+    const auto layer = static_cast<sim::ArmorySetLayer>(slot / sim::kArmorySetPlaceCount);
+    const auto place = static_cast<std::uint8_t>(slot % sim::kArmorySetPlaceCount);
+    if (layer == sim::ArmorySetLayer::kCostume && ((kCostumePlaces >> place) & 1U) == 0) {
+      return core::Fail(core::ErrorCode::kCorruptData, "place de costume inexistante");
+    }
+    set.places.push_back({.layer = layer, .place = place, .piece_no = entry.pieces[slot]});
+  }
+  return set;
+}
+
+// La commande sur le fil : ses neuf octets, puis sa suite.
+[[nodiscard]] std::vector<std::uint8_t> EncodeRequest(const ArmoryRequest& request,
+                                                      std::uint32_t arg) {
+  proto::CzMoonlightArmoryCmd head;
+  head.cmd = static_cast<std::uint8_t>(request.command);
+  head.arg = arg;
+  std::vector<std::uint8_t> bytes = proto::Encode(head);
+  if (bytes.empty()) {
+    return bytes;
+  }
+  switch (TailOf(request.command)) {
+    case Tail::kNone:
+      return bytes;
+    case Tail::kName:
+      bytes.insert(bytes.end(), request.set_name.begin(), request.set_name.end());
+      bytes.resize(proto::CzMoonlightArmoryCmdName::kWireSize, 0);
+      break;
+    case Tail::kPiece:
+      for (unsigned shift = 0; shift < sizeof(std::uint32_t) * kBitsPerByte;
+           shift += kBitsPerByte) {
+        bytes.push_back(static_cast<std::uint8_t>(request.piece_no >> shift));
+      }
+      break;
+  }
+  bytes[kLengthOffset] = static_cast<std::uint8_t>(bytes.size());
+  bytes[kLengthOffset + 1] = static_cast<std::uint8_t>(bytes.size() >> kBitsPerByte);
+  return bytes;
+}
+
 [[nodiscard]] core::Result<void> SendCommand(Connection& link, sim::Armory& armory,
-                                             sim::ArmoryCommand command, std::uint32_t arg,
+                                             const ArmoryRequest& request, std::uint32_t arg,
                                              std::uint32_t now_ms) {
-  proto::CzMoonlightArmoryCmd request;
-  request.cmd = static_cast<std::uint8_t>(command);
-  request.arg = arg;
-  const std::vector<std::uint8_t> bytes = proto::Encode(request);
+  const std::vector<std::uint8_t> bytes = EncodeRequest(request, arg);
   if (bytes.empty()) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie non encodable");
   }
   link.Send(bytes);
-  armory.NoteSent(command, arg, now_ms);
+  armory.NoteSent(request.command, arg, now_ms);
   return {};
 }
 
@@ -172,6 +279,46 @@ core::Result<sim::ArmoryVerdict> DecodeArmoryVerdict(std::span<const std::uint8_
   };
 }
 
+core::Result<ArmorySetList> DecodeArmorySetList(std::span<const std::uint8_t> frame) {
+  auto packet = DecodePacket<proto::ZcMoonlightArmorySetList>(frame);
+  if (!packet) {
+    return std::unexpected(packet.error());
+  }
+  if (packet->sets.size() != packet->count) {
+    return core::Fail(core::ErrorCode::kCorruptData, "nombre de sets contredit");
+  }
+  ArmorySetList list;
+  list.max_sets = packet->max_sets;
+  list.sets.reserve(packet->sets.size());
+  for (const proto::ZcMoonlightArmorySetEntry& entry : packet->sets) {
+    auto set = SetFromEntry(entry);
+    if (!set) {
+      return std::unexpected(set.error());
+    }
+    list.sets.push_back(std::move(*set));
+  }
+  return list;
+}
+
+core::Result<sim::ArmorySet> DecodeArmorySet(std::span<const std::uint8_t> frame) {
+  auto packet = DecodePacket<proto::ZcMoonlightArmorySet>(frame);
+  if (!packet) {
+    return std::unexpected(packet.error());
+  }
+  return SetFromEntry(packet->set);
+}
+
+core::Result<std::uint16_t> DecodeArmorySetGone(std::span<const std::uint8_t> frame) {
+  auto packet = DecodePacket<proto::ZcMoonlightArmorySetGone>(frame);
+  if (!packet) {
+    return std::unexpected(packet.error());
+  }
+  if (packet->set_no == 0) {
+    return core::Fail(core::ErrorCode::kCorruptData, "set parti sans numéro");
+  }
+  return packet->set_no;
+}
+
 FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
   const std::size_t holder_count = armory.holder_names().size();
   switch (frame.opcode) {
@@ -232,29 +379,64 @@ FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
       armory.ReceiveVerdict(*verdict);
       return FrameOutcome::kApplied;
     }
+    case proto::ZcMoonlightArmorySetList::kOpcode: {
+      auto list = DecodeArmorySetList(frame.bytes);
+      if (!list) {
+        return FrameOutcome::kUndecodable;
+      }
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
+      armory.ReceiveSetList(list->max_sets, std::move(list->sets));
+      return FrameOutcome::kApplied;
+    }
+    case proto::ZcMoonlightArmorySet::kOpcode: {
+      auto set = DecodeArmorySet(frame.bytes);
+      if (!set) {
+        return FrameOutcome::kUndecodable;
+      }
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
+      armory.ReceiveSet(std::move(*set));
+      return FrameOutcome::kApplied;
+    }
+    case proto::ZcMoonlightArmorySetGone::kOpcode: {
+      auto set_no = DecodeArmorySetGone(frame.bytes);
+      if (!set_no) {
+        return FrameOutcome::kUndecodable;
+      }
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
+      armory.ReceiveSetGone(*set_no);
+      return FrameOutcome::kApplied;
+    }
     default:
       return FrameOutcome::kUnhandled;
   }
 }
 
 core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& session,
-                                 sim::Armory& armory, sim::ArmoryCommand command, std::uint32_t arg,
+                                 sim::Armory& armory, const ArmoryRequest& request,
                                  std::uint32_t now_ms) {
+  const sim::ArmoryCommand command = request.command;
   if (session.armory_protocol < kArmoryProtocolPieces) {
     return core::Fail(core::ErrorCode::kUnsupportedVersion, "le serveur ne sert pas l'armurerie");
   }
   if (static_cast<std::uint8_t>(command) > kLastCommand) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie inconnue");
   }
-  // L'ouverture, la fermeture et le lot n'ont pas d'argument : le serveur
-  // l'ignore et le rend tel quel, et zéro est ce qui retrouve la commande.
-  const bool takes_arg = command == sim::ArmoryCommand::kDeposit ||
-                         command == sim::ArmoryCommand::kDepositPiece ||
-                         command == sim::ArmoryCommand::kWithdraw;
-  const std::uint32_t sent_arg = takes_arg ? arg : 0;
+  if (TailOf(command) == Tail::kName && !SendableSetName(request.set_name)) {
+    return core::Fail(core::ErrorCode::kInvalidArgument, "nom de set impossible à envoyer");
+  }
+  if (TailOf(command) == Tail::kPiece && request.piece_no == 0) {
+    return core::Fail(core::ErrorCode::kInvalidArgument, "pose de set sans pièce");
+  }
+  const std::uint32_t sent_arg = TakesArg(command) ? request.arg : 0;
 
   if (command == sim::ArmoryCommand::kClose) {
-    auto sent = SendCommand(link, armory, command, sent_arg, now_ms);
+    auto sent = SendCommand(link, armory, request, sent_arg, now_ms);
     if (sent) {
       armory.Close();
     }
@@ -266,7 +448,14 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
   if (armory.InFlight(command, sent_arg)) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie déjà en vol");
   }
-  return SendCommand(link, armory, command, sent_arg, now_ms);
+  return SendCommand(link, armory, request, sent_arg, now_ms);
+}
+
+core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& session,
+                                 sim::Armory& armory, sim::ArmoryCommand command, std::uint32_t arg,
+                                 std::uint32_t now_ms) {
+  return RequestArmory(link, session, armory, ArmoryRequest{.command = command, .arg = arg},
+                       now_ms);
 }
 
 core::Result<bool> PumpArmoryUnworn(Connection& link, const sim::SessionSettings& session,
@@ -278,7 +467,9 @@ core::Result<bool> PumpArmoryUnworn(Connection& link, const sim::SessionSettings
     armory.StopUnworn();
     return core::Fail(core::ErrorCode::kUnsupportedVersion, "le serveur ne sert pas l'armurerie");
   }
-  if (auto sent = SendCommand(link, armory, sim::ArmoryCommand::kDepositUnworn, 0, now_ms); !sent) {
+  if (auto sent = SendCommand(
+          link, armory, ArmoryRequest{.command = sim::ArmoryCommand::kDepositUnworn}, 0, now_ms);
+      !sent) {
     armory.StopUnworn();
     return std::unexpected(sent.error());
   }

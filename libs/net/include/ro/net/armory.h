@@ -14,10 +14,12 @@
 
 namespace ro::net {
 
-// L'ARMURERIE SUR LE FIL — `CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F80`, tous à
+// L'ARMURERIE SUR LE FIL — `CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F83`, tous à
 // longueur écrite.
 //
-//   CZ 0x0F7A commande   [op:2][len:2][cmd:1][arg:4]
+//   CZ 0x0F7A commande   [op:2][len:2][cmd:1][arg:4]                  9 octets
+//                        … suivie de [name:24] pour créer et renommer 33 octets
+//                        … suivie de [piece_no:4] pour poser          13 octets
 //   ZC 0x0F7B début      [op:2][len:2][total:2][max_pieces:2][holder_count:1]
 //                        puis holder_count × [name:24]
 //   ZC 0x0F7C morceau    [op:2][len:2][count:2] puis count × entrée
@@ -26,13 +28,19 @@ namespace ro::net {
 //   ZC 0x0F7F partie     [op:2][len:2][piece_no:4]
 //   ZC 0x0F80 verdict    [op:2][len:2][cmd:1][result:1][arg:4][piece_no:4]
 //                        [count:2][remaining:2]
+//   ZC 0x0F81 sets       [op:2][len:2][max_sets:2][count:2] puis count × set
+//   ZC 0x0F82 set        [op:2][len:2] puis un set
+//   ZC 0x0F83 set parti  [op:2][len:2][set_no:2]
 //
 //   entrée (75 octets)   [piece_no:4][where:1][holder:1][flags:1]
 //                        puis EQUIPITEM_INFO (68)
+//   set (111 octets)     [set_no:2][kind:1][order:2][job:2][name:24]
+//                        [pieces:20×4], `pieces[étage × 10 + place]`, 0 : libre
 //
 // Un morceau porte 436 entrées au plus ; la liste se termine par le nombre
-// d'entrées envoyées. L'ordre est garanti : les trames d'objets du sac, puis
-// les différences du geste, puis son verdict.
+// d'entrées envoyées, puis vient celle des sets. L'ordre est garanti : les
+// trames d'objets du sac, puis les différences de pièces du geste, celles de
+// ses sets, puis son verdict.
 //
 // 🔴 RIEN NE PART AVANT LA RÈGLE `kArmory` DU SERVEUR (`ZC 0x0F38`) : un
 // serveur qui ne la dit pas ne sert pas l'armurerie.
@@ -44,9 +52,13 @@ namespace ro::net {
 
 inline constexpr std::size_t kArmoryHolderNameSize = 24;
 inline constexpr std::size_t kArmoryEntrySize = 75;
+inline constexpr std::size_t kArmorySetEntrySize = 111;
+// Le nom d'un set sur le fil : 24 octets d'UTF-8 au plus, complétés de zéros,
+// sans terminateur exigé à 24.
+inline constexpr std::size_t kArmorySetNameSize = 24;
 // Le bit 0 des drapeaux d'une entrée : le personnage connecté peut la porter.
 inline constexpr std::uint8_t kArmoryWearableFlag = 0x01;
-// La version du protocole qui sert les pièces.
+// La version du protocole qui sert les pièces et les sets.
 inline constexpr int kArmoryProtocolPieces = 1;
 
 // Le début d'une liste, décodé.
@@ -55,6 +67,12 @@ struct ArmoryListStart {
   std::uint16_t max_pieces = 0;
   // En UTF-8, dans l'ordre de leur rang.
   std::vector<std::string> holder_names;
+};
+
+// La liste des sets, décodée.
+struct ArmorySetList {
+  std::uint16_t max_sets = 0;
+  std::vector<sim::ArmorySet> sets;
 };
 
 [[nodiscard]] core::Result<ArmoryListStart> DecodeArmoryListStart(
@@ -70,20 +88,42 @@ struct ArmoryListStart {
     std::span<const std::uint8_t> frame);
 [[nodiscard]] core::Result<sim::ArmoryVerdict> DecodeArmoryVerdict(
     std::span<const std::uint8_t> frame);
+// Un set refuse un numéro nul ou un genre inconnu ; une place de l'étage
+// Costume que cet étage n'a pas rend la trame mal formée.
+[[nodiscard]] core::Result<ArmorySetList> DecodeArmorySetList(std::span<const std::uint8_t> frame);
+[[nodiscard]] core::Result<sim::ArmorySet> DecodeArmorySet(std::span<const std::uint8_t> frame);
+[[nodiscard]] core::Result<std::uint16_t> DecodeArmorySetGone(std::span<const std::uint8_t> frame);
 
 // Applique une trame de l'armurerie ; `kUnhandled` pour toute autre.
 [[nodiscard]] FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory);
 
+// UNE COMMANDE À ENVOYER.
+struct ArmoryRequest {
+  sim::ArmoryCommand command = sim::ArmoryCommand::kOpen;
+  std::uint32_t arg = 0;
+  // Créer et renommer : le nom, en UTF-8, de un à `kArmorySetNameSize` octets.
+  std::string set_name;
+  // Poser : la pièce qui tient désormais la place.
+  std::uint32_t piece_no = 0;
+};
+
 // UNE COMMANDE PART, et s'inscrit en vol jusqu'à son verdict.
 //
 // Refusée sans rien envoyer : avant la règle du serveur, une commande inconnue,
-// ou la même commande sur le même argument déjà en vol — un second clic ne la
+// un nom vide, trop long ou qui n'est pas de l'UTF-8, une pose sans pièce, ou
+// la même commande sur le même argument déjà en vol — un second clic ne la
 // redemande pas. « Ranger l'équipement non porté » est refusé tant que son
 // enchaînement court.
 //
 // `kClose` part toujours, n'attend aucune réponse, et fait oublier la liste.
 //
-// ⚠ ELLE N'APPLIQUE RIEN D'AVANCE : la pièce change quand sa différence arrive.
+// ⚠ ELLE N'APPLIQUE RIEN D'AVANCE : la pièce ou le set change quand sa
+// différence arrive.
+[[nodiscard]] core::Result<void> RequestArmory(Connection& link,
+                                               const sim::SessionSettings& session,
+                                               sim::Armory& armory, const ArmoryRequest& request,
+                                               std::uint32_t now_ms);
+// La même, pour une commande sans suite.
 [[nodiscard]] core::Result<void> RequestArmory(Connection& link,
                                                const sim::SessionSettings& session,
                                                sim::Armory& armory, sim::ArmoryCommand command,

@@ -1,5 +1,5 @@
-// L'armurerie. Voir l'en-tête pour ce qui change les pièces et ce qui ne les
-// change pas.
+// L'armurerie. Voir l'en-tête pour ce qui change les pièces et les sets, et ce
+// qui ne les change pas.
 
 #include "ro/sim/armory.h"
 
@@ -24,7 +24,18 @@ constexpr std::uint32_t kBothHands = kEquipWeapon | kEquipShield;
   return static_cast<std::int32_t>(now_ms - due_ms) >= 0;
 }
 
+[[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {
+  return command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore;
+}
+
 }  // namespace
+
+std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcept {
+  if (!IsSetCommand(command) || command == ArmoryCommand::kSetCreate) {
+    return 0;
+  }
+  return static_cast<std::uint16_t>(arg & kArmorySetNoMask);
+}
 
 bool ArmoryPieceTwoHanded(const ArmoryPiece& piece) noexcept {
   return (piece.item.wearable_at & kBothHands) == kBothHands;
@@ -44,6 +55,7 @@ void Armory::ForgetPieces() {
   holder_names_.clear();
   sets_.clear();
   max_pieces_ = 0;
+  max_sets_ = 0;
   expected_total_ = 0;
   received_ = 0;
   receiving_ = false;
@@ -98,6 +110,50 @@ void Armory::ReceivePieceGone(std::uint32_t piece_no) {
   const auto at = std::ranges::lower_bound(pieces_, piece_no, {}, &ArmoryPiece::piece_no);
   if (at != pieces_.end() && at->piece_no == piece_no) {
     pieces_.erase(at);
+    ++revision_;
+  }
+}
+
+void Armory::ReceiveSetList(std::uint16_t max_sets, std::vector<ArmorySet> sets) {
+  if (!open_) {
+    return;
+  }
+  // Par numéro ; un numéro répété ne se garde qu'une fois, le dernier venu.
+  std::ranges::stable_sort(sets, {}, &ArmorySet::set_no);
+  std::vector<ArmorySet> kept;
+  kept.reserve(sets.size());
+  for (ArmorySet& set : sets) {
+    if (!kept.empty() && kept.back().set_no == set.set_no) {
+      kept.back() = std::move(set);
+    } else {
+      kept.push_back(std::move(set));
+    }
+  }
+  sets_ = std::move(kept);
+  max_sets_ = max_sets;
+  ++revision_;
+}
+
+void Armory::ReceiveSet(ArmorySet set) {
+  if (!open_) {
+    return;
+  }
+  const auto at = std::ranges::lower_bound(sets_, set.set_no, {}, &ArmorySet::set_no);
+  if (at != sets_.end() && at->set_no == set.set_no) {
+    *at = std::move(set);
+  } else {
+    sets_.insert(at, std::move(set));
+  }
+  ++revision_;
+}
+
+void Armory::ReceiveSetGone(std::uint16_t set_no) {
+  if (!open_) {
+    return;
+  }
+  const auto at = std::ranges::lower_bound(sets_, set_no, {}, &ArmorySet::set_no);
+  if (at != sets_.end() && at->set_no == set_no) {
+    sets_.erase(at);
     ++revision_;
   }
 }
@@ -173,6 +229,30 @@ void Armory::Forget() {
   last_verdict_.reset();
 }
 
+std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
+  std::vector<ArmoryOrder> expired;
+  std::erase_if(orders_, [this, now_ms, &expired](const ArmoryOrder& order) {
+    if (order.command == ArmoryCommand::kOpen && receiving_) {
+      return false;
+    }
+    if (!Reached(now_ms, order.sent_ms + kArmoryOrderGraceMs)) {
+      return false;
+    }
+    expired.push_back(order);
+    return true;
+  });
+  if (expired.empty()) {
+    return expired;
+  }
+  ++orders_revision_;
+  if (std::ranges::any_of(expired, [](const ArmoryOrder& order) {
+        return order.command == ArmoryCommand::kDepositUnworn;
+      })) {
+    StopUnworn();
+  }
+  return expired;
+}
+
 void Armory::StopUnworn() noexcept {
   unworn_running_ = false;
   unworn_due_ms_.reset();
@@ -181,6 +261,11 @@ void Armory::StopUnworn() noexcept {
 bool Armory::UnwornBatchDue(std::uint32_t now_ms) const noexcept {
   return unworn_running_ && unworn_due_ms_.has_value() &&
          !InFlight(ArmoryCommand::kDepositUnworn, 0) && Reached(now_ms, *unworn_due_ms_);
+}
+
+const ArmorySet* Armory::FindSet(std::uint16_t set_no) const {
+  const auto at = std::ranges::lower_bound(sets_, set_no, {}, &ArmorySet::set_no);
+  return at != sets_.end() && at->set_no == set_no ? &*at : nullptr;
 }
 
 const ArmoryPiece* Armory::Find(std::uint32_t piece_no) const {
@@ -206,6 +291,12 @@ bool Armory::PiecePending(std::uint32_t piece_no) const noexcept {
   return std::ranges::any_of(orders_, [piece_no](const ArmoryOrder& order) {
     return NamesPiece(order.command) && order.arg == piece_no;
   });
+}
+
+bool Armory::SetPending(std::uint16_t set_no) const noexcept {
+  return set_no != 0 && std::ranges::any_of(orders_, [set_no](const ArmoryOrder& order) {
+           return ArmoryCommandSet(order.command, order.arg) == set_no;
+         });
 }
 
 bool Armory::BagSlotPending(std::uint16_t bag_slot) const noexcept {
