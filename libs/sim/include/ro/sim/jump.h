@@ -20,10 +20,10 @@ inline constexpr float kJumpCrestUnits = 10.0F;
 
 // LE CORPS SE TASSE AU SOL avant de le quitter, pendant ce temps compté depuis
 // le début du saut.
-inline constexpr std::uint32_t kJumpCrouchMs = 80;
+inline constexpr std::uint32_t kJumpCrouchMs = 110;
 
 // IL RETOMBE CE TEMPS AVANT LA FIN DU SAUT, et l'emploie à amortir sa réception.
-inline constexpr std::uint32_t kJumpLandingMs = 60;
+inline constexpr std::uint32_t kJumpLandingMs = 70;
 
 // L'instant où il touche le sol, depuis le début du saut.
 inline constexpr std::uint32_t kJumpTouchdownMs = kJumpDurationMs - kJumpLandingMs;
@@ -32,8 +32,8 @@ inline constexpr std::uint32_t kJumpTouchdownMs = kJumpDurationMs - kJumpLanding
 inline constexpr std::uint32_t kJumpCrestMs = (kJumpCrouchMs + kJumpTouchdownMs) / 2;
 
 // LA FORME D'UN SAUT : ses temps, sa hauteur et la déformation du corps au bout
-// de chaque phase. Les valeurs par défaut sont celles du jeu ; l'établi du staff
-// en pose d'autres pour les essayer.
+// de chaque phase. Les valeurs par défaut sont celles du jeu, réglées à l'œil
+// par le joueur.
 //
 // ⚠ LA DURÉE TOTALE N'EN EST PAS : elle est fixée par le serveur. Les temps
 // ci-dessous sont pris dedans, et `JumpStretchAt` les ramène à des bornes où
@@ -42,22 +42,22 @@ struct JumpShape {
   float crest_units = kJumpCrestUnits;
   std::uint32_t crouch_ms = kJumpCrouchMs;
   // Le temps que met le corps tassé à s'étirer en quittant le sol.
-  std::uint32_t push_ms = 30;
+  std::uint32_t push_ms = 50;
   std::uint32_t landing_ms = kJumpLandingMs;
   // Le temps que met le corps à s'écraser en touchant le sol ; le reste de la
   // réception le redresse.
   std::uint32_t impact_ms = 20;
   // Les hauteurs du corps, en part de sa hauteur debout : tassé au décollage,
   // étiré en poussant, étiré en retombant, écrasé à la réception.
-  float crouch_height = 0.82F;
+  float crouch_height = 0.75F;
   float push_height = 1.10F;
-  float fall_height = 1.06F;
-  float landing_height = 0.88F;
+  float fall_height = 1.05F;
+  float landing_height = 0.85F;
   // LA LARGEUR SUIT LA HAUTEUR À CETTE PUISSANCE, en sens contraire : 0 laisse
   // la largeur intacte, 1 garde l'aire du sprite.
-  float volume_keeping = 0.6F;
+  float volume_keeping = 0.7F;
   // La part de sa taille que l'ombre perd quand le corps est au sommet.
-  float shadow_shrink_at_crest = 0.45F;
+  float shadow_shrink_at_crest = 0.7F;
 };
 
 // LA DÉFORMATION DU CORPS pendant un saut, ancrée à ses pieds : un pour aucune.

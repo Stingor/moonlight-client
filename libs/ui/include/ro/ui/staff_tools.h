@@ -182,31 +182,6 @@ struct StaffSkyClock {
   [[nodiscard]] float HoursPerMinute() const noexcept;
 };
 
-// LA FORME DU SAUT, réglée sur ce client pour l'essayer : voir
-// `ro::sim::JumpShape`, que `ui` ne voit pas. Hors réglage, l'appelant y pose
-// avant le dessin la forme du jeu, que les curseurs montrent grisés.
-//
-// ⚠ PAS DANS `look` : rien n'est retenu. Une forme trouvée se fixe dans le code.
-struct StaffJumpShape {
-  bool tuned = false;
-  float crest_units = 0.0F;
-  int crouch_ms = 0;
-  int push_ms = 0;
-  int landing_ms = 0;
-  int impact_ms = 0;
-  float crouch_height = 0.0F;
-  float push_height = 0.0F;
-  float fall_height = 0.0F;
-  float landing_height = 0.0F;
-  float volume_keeping = 0.0F;
-  float shadow_shrink_at_crest = 0.0F;
-  // Vrai à l'image où le staff a demandé la forme du jeu : l'appelant la pose.
-  bool reset_asked = false;
-};
-
-// LES VALEURS DE `shape` EN UNE LIGNE, telles qu'on les recopie dans le code.
-[[nodiscard]] std::string JumpShapeLine(const StaffJumpShape& shape);
-
 // LES FAMILLES DU TRACEUR, une case chacune. ⚠ LES MÊMES BITS que
 // `ro::net::kStaffTrace*`, que `ui` ne voit pas : `app` vérifie à la
 // compilation qu'ils coïncident.
@@ -224,7 +199,6 @@ struct StaffToolsState {
   // remonte après, comme `look`.
   QuickCastLook quick_cast;
   StaffSkyClock sky;
-  StaffJumpShape jump;
   // L'ÉDITEUR DE CARTE : sa vue, posée par l'appelant avant le dessin ; ce que
   // le panneau garde de la saisie en cours ; et les intentions de l'image, que
   // l'appelant consomme. Voir `DrawMapEditor`.

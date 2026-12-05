@@ -2067,7 +2067,6 @@ add_executable(moonclient
     world/sound_zone_view.cpp
     world/actor_talk.cpp
     world/actor_view.cpp
-    world/jump_tuning.cpp
     world/member_head.cpp
     world/battle_log.cpp
     world/swing_replay.cpp

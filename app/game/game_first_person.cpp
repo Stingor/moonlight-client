@@ -216,9 +216,7 @@ void Game::FrameFirstPerson(std::uint32_t now_ms) {
   // L'ŒIL SAUTE AVEC LE CORPS. La veille et le vol, eux, gardent leur pose.
   if (!afk_screen_.active() && !free_flight_.active()) {
     first_person_.Aim(
-        camera_, glm::vec3(ground[0],
-                           ground[1] + ro::sim::JumpLiftAt(*self, now_ms, scene_actors_.jump_shape),
-                           ground[2]));
+        camera_, glm::vec3(ground[0], ground[1] + ro::sim::JumpLiftAt(*self, now_ms), ground[2]));
   }
   if (!link_.is_open()) {
     return;

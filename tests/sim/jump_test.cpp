@@ -69,15 +69,16 @@ TEST_CASE("Saut : le corps se tasse, s'étire en l'air et s'écrase à la récep
   CHECK(start.height_scale == Approx(1.0F));
   CHECK(start.width_scale == Approx(1.0F));
 
+  const ro::sim::JumpShape game;
+
   // Au décollage, tassé ET élargi.
-  const JumpStretch crouched = JumpStretchAt(acolyte, kJumpMs + kJumpCrouchMs - 1);
-  CHECK(crouched.height_scale < 0.85F);
+  const JumpStretch crouched = JumpStretchAt(acolyte, kJumpMs + kJumpCrouchMs);
+  CHECK(crouched.height_scale == Approx(game.crouch_height));
   CHECK(crouched.width_scale > 1.0F);
 
   // En poussant, étiré ET affiné.
-  constexpr std::uint32_t kPushedMs = kJumpCrouchMs + 30;
-  const JumpStretch pushed = JumpStretchAt(acolyte, kJumpMs + kPushedMs);
-  CHECK(pushed.height_scale > 1.05F);
+  const JumpStretch pushed = JumpStretchAt(acolyte, kJumpMs + kJumpCrouchMs + game.push_ms);
+  CHECK(pushed.height_scale == Approx(game.push_height));
   CHECK(pushed.width_scale < 1.0F);
 
   // Au sommet, sa forme.
@@ -85,8 +86,8 @@ TEST_CASE("Saut : le corps se tasse, s'étire en l'air et s'écrase à la récep
 
   // En retombant, étiré ; à l'impact, écrasé.
   CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpTouchdownMs - 1).height_scale > 1.0F);
-  constexpr std::uint32_t kImpactedMs = kJumpTouchdownMs + 20;
-  CHECK(JumpStretchAt(acolyte, kJumpMs + kImpactedMs).height_scale < 0.9F);
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpTouchdownMs + game.impact_ms).height_scale ==
+        Approx(game.landing_height));
 
   // Il se redresse à la fin : la forme est continue avec celle d'après le saut.
   CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpDurationMs - 1).height_scale ==
@@ -100,9 +101,8 @@ TEST_CASE("Saut : l'ombre rétrécit avec la hauteur, et seulement en l'air", "[
   const ro::sim::Actor& acolyte = *world.Find(kAcolyteId);
 
   CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpCrouchMs / 2).shadow_scale == 1.0F);
-  const float at_crest = JumpStretchAt(acolyte, kJumpMs + kJumpCrestMs).shadow_scale;
-  CHECK(at_crest < 0.6F);
-  CHECK(at_crest > 0.5F);
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpCrestMs).shadow_scale ==
+        Approx(1.0F - ro::sim::JumpShape().shadow_shrink_at_crest));
   CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpTouchdownMs).shadow_scale == 1.0F);
 }
 
