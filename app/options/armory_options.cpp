@@ -43,9 +43,11 @@ void ArmoryOptions::ComposeInto(std::vector<ro::ui::OptionRowView>& rows) const 
                            "ce qu'il ne peut pas porter reste de côté ; « Ranger » rend à "
                            "l'armurerie ce que le personnage en a, porté ou dans l'Inventory. Une "
                            "pièce entre en la glissant depuis l'Inventory, ou par clic droit puis "
-                           "« Vers l'armurerie ».\n\nUn seul compte de jeu tient l'armurerie à la "
-                           "fois. La touche se règle dans la configuration des raccourcis, sous "
-                           "« Armurerie ».")
+                           "« Vers l'armurerie ». « Ranger l'équipement non porté » laisse les "
+                           "pièces favorites dans l'Inventory : elles se rangent à la main.\n\nUn "
+                           "seul compte de jeu tient l'armurerie à la fois. Elle s'ouvre aussi par "
+                           "/armurerie et par son icône du menu ; la touche se règle dans la "
+                           "configuration des raccourcis, sous « Armurerie ».")
                       : Tr("Ce serveur ne sert pas l'armurerie."),
       .kind = ro::ui::OptionKind::kAction,
       .object = open_key_.empty() ? Tr("Aucune touche") : open_key_.c_str()});

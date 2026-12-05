@@ -121,6 +121,7 @@ constexpr auto kSlashCommands = std::to_array<SlashCommand>({
     Plain("blocage", "blocages blocklist",
           TrText("Ouvre la liste des joueurs bloqués : chuchotements et voix.")),
     Plain("ranking", "", TrText("Ouvre le tableau des classements.")),
+    Plain("armurerie", "armory armeria", TrText("Ouvre l'armurerie.")),
     Plain("motd", "", TrText("Rouvre l'accueil et les nouveautés du client.")),
     Plain("blacksmith", "", TrText("Demande le classement des forgerons.")),
     Plain("alchemist", "", TrText("Demande le classement des alchimistes.")),

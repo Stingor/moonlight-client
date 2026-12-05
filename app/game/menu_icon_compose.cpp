@@ -126,6 +126,8 @@ std::optional<GameAction> ActionOfMenuCommand(MenuCommand command, MenuIconOpene
       return GameAction::kOpenAchievements;
     case MenuCommand::kQuest:
       return GameAction::kOpenQuests;
+    case MenuCommand::kArmory:
+      return GameAction::kOpenArmory;
   }
   return std::nullopt;
 }

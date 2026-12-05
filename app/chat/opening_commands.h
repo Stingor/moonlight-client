@@ -1,7 +1,7 @@
 #pragma once
 
-// LES COMMANDES DE CE CLIENT QUI OUVRENT UNE FENÊTRE : `/marche`, `/db` et
-// `/blocage`. Elles ne partent jamais au serveur, et la ligne se prend même
+// LES COMMANDES DE CE CLIENT QUI OUVRENT UNE FENÊTRE : `/marche`, `/db`,
+// `/blocage` et `/armurerie`. Elles ne partent jamais au serveur, et la ligne se prend même
 // quand la fenêtre manque.
 
 #include <algorithm>
@@ -28,10 +28,22 @@ inline constexpr std::array<std::string_view, 3> kBlockListCommands = {"/blocage
   });
 }
 
+// L'ARMURERIE, sous son nom et ses noms anglais et espagnol, à la casse près.
+// Elle n'a pas de fenêtre ici : sa demande passe par la partie, qui tient la
+// liaison.
+inline constexpr std::array<std::string_view, 3> kArmoryCommands = {"/armurerie", "/armory",
+                                                                    "/armeria"};
+[[nodiscard]] inline bool IsArmoryCommand(std::string_view line) {
+  return std::ranges::any_of(kArmoryCommands, [line](std::string_view command) {
+    return ro::core::EqualsFolded(line, command);
+  });
+}
+
 // Rend vrai quand la ligne était l'une d'elles. `/db <texte>` ouvre la base de
-// données sur cette recherche.
+// données sur cette recherche ; `/armurerie` lève `armory_asked`.
 [[nodiscard]] bool FollowOpeningCommand(std::string_view line, MarketStage* market,
                                         DatabaseStage* database,
-                                        ro::ui::BlockListWindowState* block_list);
+                                        ro::ui::BlockListWindowState* block_list,
+                                        bool* armory_asked);
 
 }  // namespace moonclient

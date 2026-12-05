@@ -94,7 +94,8 @@ constexpr auto kExactWords = std::to_array<std::string_view>({
              moonclient::WhisperBlockCommandKind::kNone ||
          moonclient::IsRankingBoardCommand(line) || moonclient::ReadRankCommand(line).has_value() ||
          moonclient::IsMarketCommand(line) || moonclient::ReadDatabaseCommand(line).has_value() ||
-         moonclient::IsBlockListCommand(line) || moonclient::IsWarpMemoCommand(line) ||
+         moonclient::IsBlockListCommand(line) || moonclient::IsArmoryCommand(line) ||
+         moonclient::IsWarpMemoCommand(line) ||
          moonclient::ReadStatRaiseCommand(line).kind != moonclient::StatRaiseKind::kNone;
 }
 
@@ -156,6 +157,8 @@ TEST_CASE("Chaque commande « / » que le client lit est proposée") {
                     moonclient::kCraftAtlasCommands.end());
   candidates.insert(candidates.end(), moonclient::kBlockListCommands.begin(),
                     moonclient::kBlockListCommands.end());
+  candidates.insert(candidates.end(), moonclient::kArmoryCommands.begin(),
+                    moonclient::kArmoryCommands.end());
   for (const std::string_view word : moonclient::kTalkFilterWords) {
     candidates.push_back(word);
   }

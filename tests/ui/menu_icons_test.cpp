@@ -90,7 +90,7 @@ TEST_CASE("Menu d'icônes : le catalogue suit l'ordre de l'énumération", "[ui]
   CHECK(rank == ro::ui::kMenuCommandCount);
 }
 
-TEST_CASE("Menu d'icônes : vingt-neuf cases montrées, un bouton hors grille, sept « nouveau »",
+TEST_CASE("Menu d'icônes : trente cases montrées, un bouton hors grille, sept « nouveau »",
           "[ui][menu_icons]") {
   std::size_t in_grid = 0;
   std::size_t off_grid = 0;
@@ -102,8 +102,8 @@ TEST_CASE("Menu d'icônes : vingt-neuf cases montrées, un bouton hors grille, s
   }
   // Dix-neuf icônes du jeu, la réputation et la présence comprises, l'album, l'atlas, le carnet
   // MVP, la fiche du pet, le tableau des classements, le Marché, la base de
-  // données et les trois mini-jeux de ce client.
-  constexpr std::size_t kShownOnThisServer = 29;
+  // données, les trois mini-jeux et l'armurerie de ce client.
+  constexpr std::size_t kShownOnThisServer = 30;
   constexpr std::size_t kWithNewsArt = 7;
   CHECK(in_grid == kShownOnThisServer);
   CHECK(off_grid == 1);
@@ -118,16 +118,24 @@ TEST_CASE("Menu d'icônes : vingt-neuf cases montrées, un bouton hors grille, s
 
 TEST_CASE(
     "Menu d'icônes : l'album, l'atlas, le pet, les classements, le Marché, la base de "
-    "données et les mini-jeux viennent APRÈS celles du jeu",
+    "données, les mini-jeux et l'armurerie viennent APRÈS celles du jeu",
     "[ui][menu_icons]") {
   // 🔴 UNE ICÔNE DE CE CLIENT INTERCALÉE DÉCALERAIT CELLES DU JEU, que le joueur
   // a dans l'œil.
   // ⚠ LE BOUTON HORS GRILLE, lui, n'a pas de case : sa place dans la liste
   // ne décale rien, et il vient tout au bout.
   const std::span<const ro::ui::MenuIconEntry> whole = ro::ui::MenuIconCatalogue();
-  REQUIRE_FALSE(whole.empty());
+  REQUIRE(whole.size() > 2);
   CHECK(whole.back().command == MenuCommand::kCashShopButton);
-  const std::span<const ro::ui::MenuIconEntry> with_games = whole.first(whole.size() - 1);
+  // L'ARMURERIE JUSTE AVANT : la dernière venue, sans bitmap du jeu ni « nouveau ».
+  const std::span<const ro::ui::MenuIconEntry> with_armory = whole.first(whole.size() - 1);
+  CHECK(with_armory.back().command == MenuCommand::kArmory);
+  CHECK(with_armory.back().shown);
+  CHECK_FALSE(with_armory.back().has_news_art);
+  CHECK(with_armory.back().stem == "armory");
+  CHECK(std::string(ro::ui::MenuIconLabel(MenuCommand::kArmory)) == "Armurerie");
+  const std::span<const ro::ui::MenuIconEntry> with_games =
+      with_armory.first(with_armory.size() - 1);
   // LES MINI-JEUX EN DERNIER, un par jeu, sans bitmap du jeu ni « nouveau ».
   constexpr std::size_t kGameIcons = 3;
   REQUIRE(with_games.size() > kGameIcons);

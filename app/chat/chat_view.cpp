@@ -687,9 +687,9 @@ void SubmitChat(const ChatDispatch& to, const std::string& line, std::uint32_t s
     }
     return;
   }
-  // LE MARCHÉ, LA BASE DE DONNÉES ET LES JOUEURS BLOQUÉS. Même règle : la
-  // ligne se prend sans eux.
-  if (FollowOpeningCommand(line, to.market, to.database, to.block_list)) {
+  // LE MARCHÉ, LA BASE DE DONNÉES, LES JOUEURS BLOQUÉS ET L'ARMURERIE. Même
+  // règle : la ligne se prend sans eux.
+  if (FollowOpeningCommand(line, to.market, to.database, to.block_list, to.armory_asked)) {
     return;
   }
   // LES CLASSEMENTS : la réponse s'écrit quand elle arrive, ses noms avec —

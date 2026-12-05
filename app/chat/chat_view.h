@@ -100,6 +100,9 @@ struct ChatDispatch {
   // L'ENCART D'ACCUEIL, dont `/motd` demande l'ouverture. Nul : la commande se
   // tait.
   bool* motd_asked = nullptr;
+  // L'ARMURERIE, dont `/armurerie` demande l'ouverture : la partie la sert comme
+  // le bouton des réglages. Nul : la commande se tait.
+  bool* armory_asked = nullptr;
   // LE MARCHÉ, dont `/marche` demande l'ouverture. Nul : la commande se tait.
   MarketStage* market = nullptr;
   // LA BASE DE DONNÉES, que `/db` ouvre. Nulle : la commande se tait.

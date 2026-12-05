@@ -97,6 +97,10 @@ enum class MenuCommand : std::uint8_t {
   kRojeweled,
   kRoggle,
   kSurvivors,
+  // L'ARMURERIE, le storage d'équipement du compte Moonlight. ⚠ MONTRÉE MÊME
+  // QUAND LE SERVEUR NE LA SERT PAS, comme l'album : le clic dit alors pourquoi
+  // rien ne s'ouvre.
+  kArmory,
   // ── HORS DE LA GRILLE ─────────────────────────────────────────────────────
   //
   // LE BOUTON DU VOTE SHOP, posé à part. C'est une icône du jeu,

@@ -53,6 +53,11 @@ class ArmoryDesk {
   // conversation dit pourquoi.
   void Toggle(ro::ui::ArmoryWindowState& state, ro::net::Connection& link, ro::sim::World& world,
               std::uint32_t now_ms);
+  // OUVRIR SANS JAMAIS REFERMER : déjà ouverte, la fenêtre passe devant. C'est
+  // le geste du bouton des réglages et de `/armurerie` : une demande tapée ou
+  // cliquée qui fermerait se lirait comme une commande ratée.
+  void Open(ro::ui::ArmoryWindowState& state, ro::net::Connection& link, ro::sim::World& world,
+            std::uint32_t now_ms);
 
   // Recompose ce que la fenêtre montrera. ⚠ SEULEMENT FENÊTRE OUVERTE : trois
   // mille pièces à nommer pour personne seraient du gaspillage.

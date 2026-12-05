@@ -65,6 +65,7 @@ constexpr std::array<MenuIconEntry, kMenuCommandCount> kCatalogue = {{
     {kRojeweled, "rojeweled", true, false},
     {kRoggle, "roggle", true, false},
     {kSurvivors, "survivors", true, false},
+    {kArmory, "armory", true, false},
     {kCashShopButton, "NC_CashShop", true, false, true},
 }};
 
@@ -452,6 +453,8 @@ const char* MenuIconLabel(MenuCommand command) {
       return core::Tr("Roggle");
     case kSurvivors:
       return core::Tr("Survivants de Midgard");
+    case kArmory:
+      return core::Tr("Armurerie");
     case kCashShopButton:
       return core::Tr("Bouton du Vote Shop");
   }

@@ -93,6 +93,7 @@ constexpr std::array kFactoryIconPlaces = {
     FactoryIconPlace{.stem = "survivors", .x = 36.0F, .y = 305.0F, .hidden = true},
     FactoryIconPlace{.stem = "repute", .x = 68.0F, .y = 305.0F},
     FactoryIconPlace{.stem = "attendance", .x = 100.0F, .y = 305.0F},
+    FactoryIconPlace{.stem = "armory", .x = 132.0F, .y = 305.0F},
     FactoryIconPlace{
         .stem = "NC_CashShop", .x = 254.0F, .y = 14.0F, .across = ro::ui::AnchorSide::kEnd},
 };

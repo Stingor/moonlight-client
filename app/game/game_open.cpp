@@ -744,8 +744,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   // L'onglet retrouvé du fichier, une fois par partie ; la fenêtre le tient ensuite.
   windows_.party->window.tab = settings_->options().pages().party->tab();
 
-  // ⚠ EN DERNIER : il garde l'adresse de presque tout ce qui précède, et rien de
-  // tout cela ne doit encore bouger quand il la prend.
+  // ⚠ EN DERNIER : il garde l'adresse de ce qui précède, qui ne doit plus bouger.
   chat_dispatch_.emplace(ChatDispatch{
       .link = &link_,
       .world = &world_,
@@ -761,6 +760,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
       .craft_atlas = &windows_.craft_atlas->state,
       .ranking_board_asked = &windows_.ranking_board->open_asked,
       .motd_asked = &windows_.motd->open_asked,
+      .armory_asked = &windows_.armory_asked,
       .market = &pieces_.trade->market(),
       .database = &database_,
       .block_list = &windows_.whispers->blocks,

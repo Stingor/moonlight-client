@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <SDL3/SDL.h>
 
@@ -215,12 +216,10 @@ void Game::ApplyCaptureGesture(const UiStage::Answers& answers, std::uint32_t no
       !windows_.card_album->open) {
     card_album_.Toggle(windows_.card_album, link_, now_ms);
   }
-  if (answers.options->changed == ArmoryRowId(ArmoryRow::kOpen)) {
-    if (windows_.armory->open) {
-      windows_.armory->raise = true;
-    } else {
-      pieces_.armory->Toggle(windows_.armory, link_, world_, now_ms);
-    }
+  // LE BOUTON « OUVRIR L'ARMURERIE » et `/armurerie`, par le même chemin.
+  if (std::exchange(windows_.armory_asked, false) ||
+      answers.options->changed == ArmoryRowId(ArmoryRow::kOpen)) {
+    pieces_.armory->Open(windows_.armory, link_, world_, now_ms);
   }
   // CEUX DU CARNET DE CHASSE MVP : « Ouvrir le carnet » ouvre un carnet allumé,
   // il ne referme pas ; « Tout remettre au carnet » ne demande rien.

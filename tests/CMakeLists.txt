@@ -1182,6 +1182,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/pet_staff_words_test.cpp
         app/monster_sheet_test.cpp
         app/armory_desk_test.cpp
+        app/armory_open_test.cpp
         app/armory_mannequins_test.cpp
         app/card_album_view_test.cpp
         app/card_album_delta_test.cpp

@@ -110,8 +110,7 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
   if (shell_.FollowSkinChoice()) {
     effect_renderer_.ForgetTextures();
   }
-  // LE TITRE, après le réseau qui a pu changer la carte. ⚠ À CHAQUE IMAGE, et
-  // sans coût : la fenêtre ne change que si le texte a changé.
+  // LE TITRE, après le réseau qui a pu changer la carte ; inchangé, il ne coûte rien.
   gl_->SetTitle(WindowTitle(settings_->options().pages().window_title->names_shown(), world_,
                             shell_.TitleMarks()));
   // 🔴 LE CARNET MVP AVANCE À CHAQUE IMAGE, LIAISON FERMÉE COMPRISE : sa
@@ -763,6 +762,7 @@ void Game::DrawInterface(std::uint32_t now_ms) {
                                                .quests = &*pieces_.quests,
                                                .mvp_tracker = &*pieces_.mvp_tracker,
                                                .battleground = &*pieces_.battleground,
+                                               .armory = &*pieces_.armory,
                                                .link = &link_,
                                                .world = &world_,
                                                .now_ms = now_ms});

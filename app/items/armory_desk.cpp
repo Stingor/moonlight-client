@@ -62,6 +62,15 @@ void ArmoryDesk::Toggle(ro::ui::ArmoryWindowState& state, ro::net::Connection& l
   Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
 }
 
+void ArmoryDesk::Open(ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                      ro::sim::World& world, std::uint32_t now_ms) {
+  if (state.open) {
+    state.raise = true;
+    return;
+  }
+  Toggle(state, link, world, now_ms);
+}
+
 void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world) {
   tables_ = tables;
   // ⚠ LA RÉVISION DE LA VUE EST CELLE DES PIÈCES : elles se recomposent aussi

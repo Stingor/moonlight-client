@@ -287,8 +287,10 @@ void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
   }
   ImGui::EndDisabled();
   if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-    SkinTooltipFormat("%s", core::Tr("Range dans l'armurerie tout l'équipement de l'Inventory que "
-                                     "ce personnage ne porte pas."));
+    SkinTooltipFormat("%s",
+                      core::Tr("Range dans l'armurerie tout l'équipement de l'Inventory que "
+                               "ce personnage ne porte pas. Les pièces favorites restent dans "
+                               "l'Inventory."));
   }
 }
 

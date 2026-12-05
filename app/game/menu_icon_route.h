@@ -18,6 +18,7 @@
 namespace moonclient {
 
 class ActorStyles;
+class ArmoryDesk;
 class CashShopStage;
 class AchievementStage;
 class QuestStage;
@@ -69,6 +70,9 @@ struct MenuIconTargets {
   MvpTrackerStage* mvp_tracker = nullptr;
   // Le champ de bataille : en file, son icône rouvre « en attente ».
   BattlegroundStage* battleground = nullptr;
+  // L'armurerie : son icône bascule par le même chemin que sa touche, et dit
+  // pourquoi rien ne s'ouvre quand le serveur ne la sert pas.
+  ArmoryDesk* armory = nullptr;
   ro::net::Connection* link = nullptr;
   ro::sim::World* world = nullptr;
   std::uint32_t now_ms = 0;

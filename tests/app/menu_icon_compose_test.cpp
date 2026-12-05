@@ -207,6 +207,21 @@ TEST_CASE("Icônes de menu : chaque mini-jeu a son icône, enfoncée partie ouve
   }
 }
 
+TEST_CASE("Icônes de menu : l'armurerie bascule par sa touche, et s'enfonce fenêtre ouverte",
+          "[app][menu]") {
+  MenuIconFacts facts;
+  const MenuIconView* armory = Find(Compose(facts), MenuCommand::kArmory);
+  REQUIRE(armory != nullptr);
+  // Le clic joue l'action de la touche « Armurerie », qui dit elle-même le
+  // refus quand le serveur ne sert pas l'armurerie : jamais la fenêtre d'attente.
+  CHECK(armory->ported);
+  CHECK(moonclient::ActionOfMenuCommand(MenuCommand::kArmory) ==
+        moonclient::GameAction::kOpenArmory);
+  CHECK_FALSE(armory->shows_open);
+  facts.open = {MenuCommand::kArmory};
+  CHECK(Find(Compose(facts), MenuCommand::kArmory)->shows_open);
+}
+
 TEST_CASE("Icônes de menu : le Statut montre la tête du personnage quand elle est rendue",
           "[app][menu]") {
   // Deux textures factices, à double densité : 64 sur 68 pour une case de 32

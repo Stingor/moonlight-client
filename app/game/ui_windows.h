@@ -182,6 +182,9 @@ struct UiWindows {
   // L'ARMURERIE, même régime que l'album : sa vue est composée par `app`,
   // fenêtre ouverte, et descend par `armory_view`.
   Held<ro::ui::ArmoryWindowState> armory;
+  // `/armurerie` DEMANDE L'OUVERTURE : la partie la sert comme le bouton des
+  // réglages, qui tient la liaison et le monde.
+  bool armory_asked = false;
   // LE RAPPORT DE BUG : sa boîte, son contexte, son accusé. Voir l'ADR 0052.
   Held<ro::ui::BugReportWindowState> bug_report;
   FairPlayBox fair_play;

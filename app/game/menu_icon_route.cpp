@@ -6,6 +6,7 @@
 #include "ro/render/sprite_catalog.h"
 #include "ro/render/status_head_icon.h"
 #include "ro/sim/world.h"
+#include "ro/ui/armory_window.h"
 #include "ro/vfs/cash_shop_words.h"
 
 #include "game/achievement_stage.h"
@@ -105,6 +106,7 @@ MenuIconFacts MenuIconFactsOf(const ro::sim::World& world, const UiStage::Window
   open_when(MenuCommand::kRojeweled, windows.minigames->rojeweled.open);
   open_when(MenuCommand::kRoggle, windows.minigames->roggle.open);
   open_when(MenuCommand::kSurvivors, windows.minigames->survivors_prepare.open);
+  open_when(MenuCommand::kArmory, windows.armory->open);
   open_when(MenuCommand::kBooking, windows.party_booking->window.open);
   open_when(MenuCommand::kCashShop, windows.cash_shop->state.open);
   open_when(MenuCommand::kMail, windows.mail->box.open);
@@ -154,6 +156,8 @@ void ApplyMenuCommand(MenuCommand command, const MenuIconTargets& to) {
                          .bank = to.bank,
                          .card_album = to.card_album,
                          .card_album_window = &*to.windows->card_album,
+                         .armory = to.armory,
+                         .armory_window = &*to.windows->armory,
                          .cash_shop = to.cash_shop,
                          .mail = to.mail,
                          .achievements = to.achievements,
