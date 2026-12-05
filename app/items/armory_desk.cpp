@@ -41,6 +41,11 @@ bool ArmoryDesk::Served(const ro::sim::World& world) noexcept {
   return world.session().armory_protocol >= ro::net::kArmoryProtocolPieces;
 }
 
+ArmoryLocalRefusal ArmoryDesk::UnservedRefusal(const ro::sim::World& world) noexcept {
+  return world.session().server_rules_received ? ArmoryLocalRefusal::kNotServed
+                                               : ArmoryLocalRefusal::kRulesPending;
+}
+
 ro::net::FrameOutcome ArmoryDesk::ApplyFrame(const ro::net::Frame& frame, std::uint32_t now_ms) {
   const ro::net::FrameOutcome outcome = ro::net::ApplyArmoryFrame(frame, armory_);
   if (outcome != ro::net::FrameOutcome::kUnhandled) {
@@ -62,8 +67,8 @@ void ArmoryDesk::Toggle(ro::ui::ArmoryWindowState& state, ro::net::Connection& l
   // 🔴 SANS LA RÈGLE DU SERVEUR, RIEN NE S'OUVRE : la fenêtre ne promettrait
   // que des refus. Le joueur lit pourquoi là où il lit tous les refus.
   if (!Served(world)) {
-    world.RecordChat(ro::sim::ChatKind::kServer, 0,
-                     ArmoryLocalRefusalText(ArmoryLocalRefusal::kNotServed), now_ms);
+    world.RecordChat(ro::sim::ChatKind::kServer, 0, ArmoryLocalRefusalText(UnservedRefusal(world)),
+                     now_ms);
     return;
   }
   state.open = true;
@@ -256,7 +261,7 @@ bool ArmoryDesk::Send(const ro::net::ArmoryRequest& request, ArmorySubject subje
                       std::uint32_t now_ms) {
   const ArmoryCommand command = request.command;
   if (!Served(world)) {
-    Refuse(ArmoryLocalRefusal::kNotServed, now_ms);
+    Refuse(UnservedRefusal(world), now_ms);
     return false;
   }
   if (command != ArmoryCommand::kClose && armory_.InFlight(command, request.arg)) {

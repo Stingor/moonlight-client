@@ -48,7 +48,9 @@ void ArmoryOptions::ComposeInto(std::vector<ro::ui::OptionRowView>& rows) const 
                            "seul compte de jeu tient l'armurerie à la fois. Elle s'ouvre aussi par "
                            "/armurerie et par son icône du menu ; la touche se règle dans la "
                            "configuration des raccourcis, sous « Armurerie ».")
-                      : Tr("Ce serveur ne sert pas l'armurerie."),
+              : rules_received_ ? Tr("Ce serveur ne sert pas l'armurerie.")
+                                : Tr("Les règles du serveur ne sont pas encore arrivées : "
+                                     "réessayez dans un instant."),
       .kind = ro::ui::OptionKind::kAction,
       .object = open_key_.empty() ? Tr("Aucune touche") : open_key_.c_str()});
   rows.back().heading = Tr("Armurerie");

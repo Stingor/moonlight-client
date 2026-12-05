@@ -50,6 +50,7 @@ TEST_CASE("Règles du serveur : sans paquet, les défauts d'un serveur d'usine",
         SessionSettings::kDefaultHomunculusTeleportHoldMs);
   CHECK(world.session().vending_tax_permyriad == SessionSettings::kDefaultVendingTaxPermyriad);
   CHECK(world.session().vending_tax_min_zeny == SessionSettings::kDefaultVendingTaxMinZeny);
+  CHECK_FALSE(world.session().server_rules_received);
 }
 
 TEST_CASE("Règles du serveur : les clés connues se rangent, une inconnue s'ignore",
@@ -71,6 +72,9 @@ TEST_CASE("Règles du serveur : les clés connues se rangent, une inconnue s'ign
   CHECK(world.session().homunculus_teleport_hold_ms == kTeleportHoldMs);
   CHECK(world.session().vending_tax_permyriad == kNoVendingTax);
   CHECK(world.session().vending_tax_min_zeny == kVendingTaxMinZeny);
+  // La trame dit que les règles sont là, l'armurerie absente comprise.
+  CHECK(world.session().server_rules_received);
+  CHECK(world.session().armory_protocol == 0);
 }
 
 TEST_CASE("Règles du serveur : la portée du jeu et la plus longue marche se rangent à part",

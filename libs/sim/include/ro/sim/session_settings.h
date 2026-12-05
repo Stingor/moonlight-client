@@ -109,6 +109,9 @@ struct SessionSettings {
   // 🔴 LA VERSION DU PROTOCOLE DE L'ARMURERIE que le serveur sert, PREUVE qu'il
   // la sert : zéro, aucune commande d'armurerie ne part.
   int armory_protocol = 0;
+  // LES RÈGLES DU SERVEUR SONT ARRIVÉES. Avant, une règle à zéro ne dit pas
+  // encore que le serveur ne sert pas : il ne l'a simplement pas dite.
+  bool server_rules_received = false;
   // LE POIDS QUE LES PIÈCES JOINTES D'UN COURRIER PORTENT AU PLUS, dans l'unité
   // de `ro::sim::MailAddedWeight`. ZÉRO : le serveur ne limite rien, ou ne l'a
   // pas dit — aucun nombre ne se cite alors.

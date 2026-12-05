@@ -259,6 +259,7 @@ FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world) {
     KeepComposed(world.session().bank_zeny_max, split.bank);
     KeepComposed(world.session().zeny_max, split.pocket);
     KeepQuestBag(world.inventory(), quest_bag);
+    world.session().server_rules_received = true;
     return FrameOutcome::kApplied;
   });
 }

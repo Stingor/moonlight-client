@@ -215,6 +215,8 @@ std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
   switch (refusal) {
     case ArmoryLocalRefusal::kNotServed:
       return Tr("Ce serveur ne sert pas l'armurerie.");
+    case ArmoryLocalRefusal::kRulesPending:
+      return Tr("Les règles du serveur ne sont pas encore arrivées : réessayez dans un instant.");
     case ArmoryLocalRefusal::kAlreadyAsked:
       return Tr("Ce geste attend déjà la réponse du serveur.");
     case ArmoryLocalRefusal::kUnwornRunning:

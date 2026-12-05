@@ -26684,6 +26684,9 @@ tr: This action is already waiting for the server's answer.
 fr: Ce serveur ne sert pas l'armurerie.
 tr: This server does not offer the armory.
 
+fr: Les règles du serveur ne sont pas encore arrivées : réessayez dans un instant.
+tr: The server's rules have not arrived yet: try again in a moment.
+
 fr: Cette pièce existe déjà ailleurs : le geste est refusé pour ne pas la dédoubler.
 tr: This piece already exists elsewhere: the action is refused so it is not duplicated.
 

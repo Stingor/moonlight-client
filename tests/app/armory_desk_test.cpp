@@ -159,6 +159,7 @@ struct Bench {
 
   Bench() : link(ro::test::Connect(server)) {
     world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
+    world.session().server_rules_received = true;
   }
 
   // La commande que le serveur vient de recevoir, vide s'il n'a rien reçu.

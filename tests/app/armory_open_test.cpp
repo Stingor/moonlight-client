@@ -101,6 +101,7 @@ struct Bench {
 
   Bench() : link(ro::test::Connect(server)) {
     world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
+    world.session().server_rules_received = true;
   }
 
   [[nodiscard]] std::vector<std::uint8_t> Command(int timeout_ms = 2000) {
@@ -177,6 +178,24 @@ TEST_CASE("Ouvrir l'armurerie : sans la règle du serveur, rien ne part et le re
   CHECK(bench.Silent());
   REQUIRE_FALSE(bench.world.chat_lines().empty());
   CHECK(bench.world.chat_lines().back().text == "Ce serveur ne sert pas l'armurerie.");
+}
+
+TEST_CASE("Ouvrir l'armurerie : avant les règles du serveur, le refus dit d'attendre",
+          "[app][armory]") {
+  Bench bench;
+  bench.world.session().armory_protocol = 0;
+  bench.world.session().server_rules_received = false;
+  bench.Open();
+  CHECK_FALSE(bench.state.open);
+  CHECK(bench.Silent());
+  REQUIRE_FALSE(bench.world.chat_lines().empty());
+  CHECK(bench.world.chat_lines().back().text ==
+        "Les règles du serveur ne sont pas encore arrivées : réessayez dans un instant.");
+  // Les règles arrivent, avec l'armurerie : elle s'ouvre.
+  bench.world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
+  bench.world.session().server_rules_received = true;
+  bench.Open();
+  CHECK(bench.state.open);
 }
 
 TEST_CASE("Ouvrir l'armurerie : elle se prend au serveur, et une seconde demande ne referme pas",

@@ -50,8 +50,10 @@ struct ArmorySubject {
 
 // LES REFUS QUE LE CLIENT PRONONCE SANS RIEN ENVOYER.
 enum class ArmoryLocalRefusal : std::uint8_t {
-  // Le serveur n'a pas annoncé la règle de l'armurerie.
+  // Le serveur a dit ses règles, sans celle de l'armurerie.
   kNotServed,
+  // Les règles du serveur ne sont pas encore arrivées.
+  kRulesPending,
   // La même commande, sur la même pièce ou le même set, attend déjà sa réponse.
   kAlreadyAsked,
   // Le rangement par lots court déjà.

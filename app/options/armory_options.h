@@ -42,7 +42,10 @@ class ArmoryOptions {
   // la sert. ⚠ POSÉS PAR L'APPELANT avant la composition : cette page ne
   // connaît ni les raccourcis, ni le serveur.
   void NoteOpenKey(std::string label) { open_key_ = std::move(label); }
-  void NoteServed(bool served) noexcept { served_ = served; }
+  void NoteServed(bool served, bool rules_received) noexcept {
+    served_ = served;
+    rules_received_ = rules_received;
+  }
 
   // Ajoute ses lignes à celles du coffre, à chaque image où le panneau est
   // ouvert.
@@ -57,6 +60,7 @@ class ArmoryOptions {
  private:
   bool store_replaced_ = true;
   bool served_ = false;
+  bool rules_received_ = false;
   std::string open_key_;
 };
 

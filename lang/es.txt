@@ -26684,6 +26684,9 @@ tr: Esta acción ya espera la respuesta del servidor.
 fr: Ce serveur ne sert pas l'armurerie.
 tr: Este servidor no ofrece la armería.
 
+fr: Les règles du serveur ne sont pas encore arrivées : réessayez dans un instant.
+tr: Las reglas del servidor aún no han llegado: vuelve a intentarlo en un momento.
+
 fr: Cette pièce existe déjà ailleurs : le geste est refusé pour ne pas la dédoubler.
 tr: Esta pieza ya existe en otro lugar: la acción se rechaza para no duplicarla.
 

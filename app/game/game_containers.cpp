@@ -249,7 +249,8 @@ void Game::StageContainers() {
   // L'ARMURERIE, même régime : composée fenêtre ouverte seulement, et sa vue
   // descend toujours — fermée, la fenêtre n'en lit rien, elle rend son verrou.
   windows_.inventory_view->armory_open = windows_.armory->open && ArmoryDesk::Served(world_);
-  settings_->options().pages().armory->NoteServed(ArmoryDesk::Served(world_));
+  settings_->options().pages().armory->NoteServed(ArmoryDesk::Served(world_),
+                                                  world_.session().server_rules_received);
   if (windows_.armory->open) {
     // Les deux mains d'une arme se lisent dans la base du serveur.
     database_.Read();

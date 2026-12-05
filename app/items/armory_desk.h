@@ -44,6 +44,9 @@ class ArmoryDesk {
   // LE SERVEUR SERT-IL L'ARMURERIE ? Il l'annonce par sa règle : sans elle, la
   // fenêtre ne s'offre nulle part.
   [[nodiscard]] static bool Served(const ro::sim::World& world) noexcept;
+  // LE REFUS QUI VAUT SANS ELLE : ses règles encore attendues, ou dites sans
+  // l'armurerie.
+  [[nodiscard]] static ArmoryLocalRefusal UnservedRefusal(const ro::sim::World& world) noexcept;
 
   // Une trame de l'armurerie ; `kUnhandled` pour toute autre.
   [[nodiscard]] ro::net::FrameOutcome ApplyFrame(const ro::net::Frame& frame, std::uint32_t now_ms);
