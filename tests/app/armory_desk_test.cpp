@@ -664,6 +664,42 @@ TEST_CASE("Armurerie : le rangement non porté s'arrête quand un lot ne range r
   CHECK(bench.Silent());
 }
 
+TEST_CASE("Armurerie : un lot qui échoue après avoir rangé dit son bilan avec le refus",
+          "[app][armory]") {
+  Bench bench;
+  bench.OpenWithList();
+  bench.Do({.verb = ArmoryVerb::kStoreUnworn});
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kDepositUnworn), 0));
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kDepositUnworn),
+                                 .result = Wire(ArmoryResult::kFail),
+                                 .count = 4,
+                                 .remaining = 2}));
+  CHECK(bench.Compose().notice ==
+        "4 pièce(s) rangée(s) dans l'armurerie. L'armurerie n'a pas pu faire ce geste.");
+  CHECK(bench.Compose().notice_tone == ArmoryTone::kRefusal);
+  // Le lot s'est arrêté.
+  bench.now_ms += ro::sim::kArmoryUnwornCadenceMs;
+  bench.Do({});
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : un renommage se dit au nom que le serveur a gardé", "[app][armory]") {
+  Bench bench;
+  bench.OpenWithList();
+  bench.Feed(ArmorySetListFrame(kMaxSets, std::vector<ArmorySetSpec>{Hunt()}));
+  // Une espace insécable en bord : le client l'envoie, le serveur la rogne.
+  const std::string written = "Battue\xC2\xA0";
+  bench.Do({.verb = ArmoryVerb::kRenameSet, .set_no = kHuntNo, .set_name = written});
+  REQUIRE(bench.CommandOf(ro::proto::CzMoonlightArmoryCmdName::kWireSize) ==
+          ArmoryNamedCommandFrame(Wire(ArmoryCommand::kSetRename), kHuntNo, written));
+  ArmorySetSpec renamed = Hunt();
+  renamed.name = "Battue";
+  bench.Feed(ArmorySetFrame(renamed));
+  bench.Feed(ArmoryVerdictFrame(
+      {.cmd = Wire(ArmoryCommand::kSetRename), .arg = kHuntNo, .piece_no = kHuntNo}));
+  CHECK(bench.Compose().notice == "Le set s'appelle désormais « Battue ».");
+}
+
 namespace {
 
 // UNE TOILE D'ESSAI : elle retient l'apparence peinte et dit si elle vit.

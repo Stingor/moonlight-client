@@ -223,7 +223,10 @@ struct ArmoryView {
 
 // LES ONGLETS, dans l'ordre où ils se montrent. Ne s'y trouvent que ceux que la
 // fenêtre sait dessiner : un onglet sans contenu ne se montre pas.
-enum class ArmoryTab : std::uint8_t { kSets, kPieces };
+//
+// SUR MOI : les pièces de l'armurerie que le personnage connecté tient,
+// portées d'abord, puis celles de son Inventory.
+enum class ArmoryTab : std::uint8_t { kSets, kPieces, kOnMe };
 
 // LE TRI DE L'ONGLET PIÈCES. Chacun départage par le nom.
 enum class ArmorySort : std::uint8_t {
@@ -305,6 +308,17 @@ struct ArmoryWindowState {
   bool order_wearable_only = false;
   bool order_outside_sets_only = false;
   ArmorySort order_sort = ArmorySort::kName;
+
+  // ── L'onglet Sur moi ───────────────────────────────────────────────────────
+  // SES LIGNES : des rangs dans `pieces`, portées d'abord, sous la recherche,
+  // refaites quand la révision ou la recherche change. Ses comptes ne
+  // regardent pas la recherche.
+  std::vector<int> on_me_order;
+  int on_me_total = 0;
+  int on_me_worn = 0;
+  bool on_me_ready = false;
+  std::uint32_t on_me_revision = 0;
+  std::string on_me_search;
 
   // LA PIÈCE QUI SE DESSINE MÊME HORS DE VUE — celle dont le menu est ouvert,
   // ou que la souris tient. Seules les lignes visibles se posent, et ImGui

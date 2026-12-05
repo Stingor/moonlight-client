@@ -717,6 +717,22 @@ TEST_CASE("Armurerie : les sets en trois langues, sans texte manquant", "[ui][ar
     for (const std::uint16_t set_no : {kFirstSet, kSecondSet, kOtherJobSet, kCostumeSet}) {
       probe.Open(set_no);
     }
+    // L'infobulle d'une place tenue, puis son menu ; un clic ailleurs le
+    // referme.
+    probe.Open(kFirstSet);
+    {
+      const auto [least, most] = SetsProbe::Inside(SetsProbe::Child("##fiche"));
+      bool over_place = false;
+      for (float y = least.y; y < most.y && !over_place; y += kSweepStepPixels) {
+        over_place = probe.MoveTo(ImVec2(least.x + kDragTravelPixels, y)).hovered_piece.has_value();
+      }
+      REQUIRE(over_place);
+      static_cast<void>(probe.Click(ImGuiMouseButton_Right));
+      static_cast<void>(probe.Frame());
+      REQUIRE(GImGui->OpenPopupStack.Size > 0);
+      static_cast<void>(probe.MoveTo(ImVec2(kEdgeInsetPixels, kEdgeInsetPixels)));
+      static_cast<void>(probe.Click());
+    }
     probe.state.sheet_layer = ArmoryLayer::kGeneral;
     probe.state.renaming = true;
     probe.Settle();

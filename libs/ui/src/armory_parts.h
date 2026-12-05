@@ -41,6 +41,35 @@ inline constexpr float kArmoryDropLitThickness = 2.0F;
 void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                          float bottom_room, ArmoryWindowAction& action);
 
+// L'onglet Sur moi : les pièces que le personnage connecté tient.
+void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                       float bottom_room, ArmoryWindowAction& action);
+
+// Refait les lignes et les comptes de l'onglet Sur moi, si la révision ou la
+// recherche a changé depuis la dernière fois.
+void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view);
+
+// UNE TABLE DE PIÈCES, celle de l'onglet Pièces comme celle de l'onglet Sur
+// moi : les mêmes colonnes, les mêmes lignes, et seules les visibles se
+// posent.
+struct ArmoryPieceTable {
+  // L'identité de la table, qui garde la largeur de ses colonnes.
+  const char* id = "";
+  // Des rangs dans `ArmoryView::pieces`, dans l'ordre des lignes.
+  std::span<const int> order;
+  // Ce que dit une table sans ligne quand l'armurerie, elle, a des pièces.
+  const char* empty_text = "";
+  // La hauteur passée à ImGui : négative, ce qu'elle laisse sous elle.
+  float height = 0.0F;
+};
+void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                          const ArmoryPieceTable& table, ArmoryWindowAction& action);
+
+// « Ranger l'équipement non porté », avec son compte, calé à droite de la
+// ligne en cours.
+void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
+                                 ArmoryWindowAction& action);
+
 // L'onglet Sets : la grille, ou la fiche du set ouvert.
 void DrawArmorySetsTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                        float bottom_room, ArmoryWindowAction& action);

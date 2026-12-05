@@ -1,0 +1,100 @@
+// L'onglet Sur moi de l'armurerie : les pièces que le personnage connecté
+// tient, portées d'abord. Voir `armory_parts.h`.
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <string_view>
+
+#include <imgui.h>
+
+#include "ro/core/i18n.h"
+#include "ro/ui/skin_widgets.h"
+
+#include "armory_parts.h"
+
+namespace ro::ui {
+namespace {
+
+// L'ORDRE DES LIGNES : les pièces portées, puis celles de l'Inventory ; dans
+// chacun, par famille d'emplacement, puis par nom. Le numéro départage.
+[[nodiscard]] bool ComesBefore(const ArmoryPieceView& left, const ArmoryPieceView& right) {
+  if (left.worn != right.worn) {
+    return left.worn;
+  }
+  if (left.family != right.family) {
+    return static_cast<int>(left.family) < static_cast<int>(right.family);
+  }
+  if (const int by_name = left.name.compare(right.name); by_name != 0) {
+    return by_name < 0;
+  }
+  return left.piece_no < right.piece_no;
+}
+
+// LE COMPTE, et le rangement de l'équipement non porté : les pièces de
+// l'armurerie qui sont dans l'Inventory en sont.
+void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                   ArmoryWindowAction& action) {
+  std::array<char, 96> count = {};
+  std::snprintf(count.data(), count.size(), core::Tr("%d pièce(s) sur moi, dont %d portée(s)"),
+                state.on_me_total, state.on_me_worn);
+  ImGui::AlignTextToFramePadding();
+  ImGui::TextUnformatted(count.data());
+  DrawArmoryStoreUnwornButton(view, art, action);
+}
+
+}  // namespace
+
+void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
+  // ImGui termine toujours le tampon de saisie.
+  const std::string_view needle(state.search);
+  if (state.on_me_ready && state.on_me_revision == view.revision && state.on_me_search == needle) {
+    return;
+  }
+  state.on_me_ready = true;
+  state.on_me_revision = view.revision;
+  state.on_me_search.assign(needle);
+
+  state.on_me_order.clear();
+  state.on_me_total = 0;
+  state.on_me_worn = 0;
+  for (std::size_t rank = 0; rank < view.pieces.size(); ++rank) {
+    const ArmoryPieceView& piece = view.pieces[rank];
+    if (piece.place != ArmoryPlace::kOnMe) {
+      continue;
+    }
+    ++state.on_me_total;
+    if (piece.worn) {
+      ++state.on_me_worn;
+    }
+    if (ArmoryPieceMatches(piece, view.sets, needle)) {
+      state.on_me_order.push_back(static_cast<int>(rank));
+    }
+  }
+  std::ranges::sort(state.on_me_order, [&view](int left, int right) {
+    return ComesBefore(view.pieces[static_cast<std::size_t>(left)],
+                       view.pieces[static_cast<std::size_t>(right)]);
+  });
+}
+
+void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                       float bottom_room, ArmoryWindowAction& action) {
+  RefreshArmoryOnMeOrder(state, view);
+  const ImGuiStyle& style = ImGui::GetStyle();
+  const float count_height = std::max(ImGui::GetFrameHeight(), SkinSmallButtonHeight(art));
+  const float table_height = -(bottom_room + count_height + 2.0F * style.ItemSpacing.y);
+  // Sans pièce sur moi, la table le dit ; avec, c'est la recherche qui les
+  // cache toutes.
+  const char* const empty_text =
+      state.on_me_total == 0 ? core::Tr("Ce personnage ne tient aucune pièce de l'armurerie.")
+                             : core::Tr("Aucune pièce ne répond à ces filtres.");
+  DrawArmoryPieceTable(state, view, art,
+                       ArmoryPieceTable{.id = "##sur_moi",
+                                        .order = state.on_me_order,
+                                        .empty_text = empty_text,
+                                        .height = table_height},
+                       action);
+  DrawCountLine(state, view, art, action);
+}
+
+}  // namespace ro::ui

@@ -144,6 +144,12 @@ void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
     DrawArmoryPiecesTab(state, view, art, bottom_room, action);
     ImGui::EndTabItem();
   }
+  std::snprintf(label.data(), label.size(), "%s###sur_moi", core::Tr("Sur moi"));
+  if (ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kOnMe))) {
+    state.tab = ArmoryTab::kOnMe;
+    DrawArmoryOnMeTab(state, view, art, bottom_room, action);
+    ImGui::EndTabItem();
+  }
   EndSkinTabBar();
 }
 

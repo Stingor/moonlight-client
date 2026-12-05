@@ -22,12 +22,30 @@ void ArmoryOptions::Declare(SettingsFile& into) {
 void ArmoryOptions::ComposeInto(std::vector<ro::ui::OptionRowView>& rows) const {
   // Le bouton et la touche à lier sont les portes de la fenêtre : grisé quand
   // le serveur ne la sert pas, il dit pourquoi plutôt que de disparaître.
+  //
+  // ⚠ SON AIDE EST CELLE DE LA FENÊTRE : la puce de sa barre de titre mène à
+  // cette page.
   rows.push_back(ro::ui::OptionRowView{
       .id = ArmoryRowId(ArmoryRow::kOpen),
       .label = Tr("Ouvrir l'armurerie"),
-      .help = served_ ? Tr("Un storage d'équipement commun à tous les personnages de votre "
-                           "compte Moonlight. La touche se règle dans la configuration des "
-                           "raccourcis, sous « Armurerie ».")
+      .help = served_ ? Tr("Un storage d'équipement commun à TOUS les personnages de tous les "
+                           "comptes de jeu de votre compte Moonlight. Seuls l'équipement et les "
+                           "costumes y entrent, avec tout ce qu'ils portent : raffinement, cards, "
+                           "options, grade.\n\nUne PIÈCE est rangée, sur moi — portée, ou dans "
+                           "l'Inventory —, ou chez le personnage qui l'a sortie. Un SET est un nom "
+                           "et des places, comme celles de la fenêtre d'équipement : une même "
+                           "pièce peut servir plusieurs sets, et supprimer un set ne supprime "
+                           "aucune pièce.\n\nRefusées : les locations, les pièces liées à un "
+                           "personnage, à une guilde ou à un groupe, et ce que le storage refuse. "
+                           "Le reste passe d'un compte de jeu à l'autre, même ce qui ne s'échange "
+                           "pas.\n\n« Prendre » met dans "
+                           "l'Inventory ; « Prendre et porter » habille le personnage du set, et "
+                           "ce qu'il ne peut pas porter reste de côté ; « Ranger » rend à "
+                           "l'armurerie ce que le personnage en a, porté ou dans l'Inventory. Une "
+                           "pièce entre en la glissant depuis l'Inventory, ou par clic droit puis "
+                           "« Vers l'armurerie ».\n\nUn seul compte de jeu tient l'armurerie à la "
+                           "fois. La touche se règle dans la configuration des raccourcis, sous "
+                           "« Armurerie ».")
                       : Tr("Ce serveur ne sert pas l'armurerie."),
       .kind = ro::ui::OptionKind::kAction,
       .object = open_key_.empty() ? Tr("Aucune touche") : open_key_.c_str()});

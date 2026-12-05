@@ -26756,8 +26756,8 @@ tr: Only equipment and costumes go into the armory.
 fr: Un item en location n'entre pas dans l'armurerie.
 tr: A rental item cannot go into the armory.
 
-fr: Un storage d'équipement commun à tous les personnages de votre compte Moonlight. La touche se règle dans la configuration des raccourcis, sous « Armurerie ».
-tr: An equipment storage shared by all the characters of your Moonlight account. Its key is set in the hotkey configuration, under "Armory".
+fr: Un storage d'équipement commun à TOUS les personnages de tous les comptes de jeu de votre compte Moonlight. Seuls l'équipement et les costumes y entrent, avec tout ce qu'ils portent : raffinement, cards, options, grade.\n\nUne PIÈCE est rangée, sur moi — portée, ou dans l'Inventory —, ou chez le personnage qui l'a sortie. Un SET est un nom et des places, comme celles de la fenêtre d'équipement : une même pièce peut servir plusieurs sets, et supprimer un set ne supprime aucune pièce.\n\nRefusées : les locations, les pièces liées à un personnage, à une guilde ou à un groupe, et ce que le storage refuse. Le reste passe d'un compte de jeu à l'autre, même ce qui ne s'échange pas.\n\n« Prendre » met dans l'Inventory ; « Prendre et porter » habille le personnage du set, et ce qu'il ne peut pas porter reste de côté ; « Ranger » rend à l'armurerie ce que le personnage en a, porté ou dans l'Inventory. Une pièce entre en la glissant depuis l'Inventory, ou par clic droit puis « Vers l'armurerie ».\n\nUn seul compte de jeu tient l'armurerie à la fois. La touche se règle dans la configuration des raccourcis, sous « Armurerie ».
+tr: An equipment storage shared by ALL the characters of all the game accounts of your Moonlight account. Only equipment and costumes go in, with everything they carry: refine, cards, options, grade.\n\nA PIECE is stored, on me — worn, or in the Inventory —, or with the character who took it out. A SET is a name and slots, like those of the equipment window: one piece can serve several sets, and deleting a set deletes no piece.\n\nRefused: rentals, pieces bound to a character, a guild or a party, and whatever the storage refuses. Everything else moves from one game account to another, even what cannot be traded.\n\n"Take" puts into the Inventory; "Take and wear" dresses the character in the set, and what it cannot wear stays aside; "Put away" returns to the armory what the character has of it, worn or in the Inventory. A piece goes in by dragging it from the Inventory, or by right-click then "To the armory".\n\nOnly one game account holds the armory at a time. Its key is set in the hotkey configuration, under "Armory".
 
 fr: Une pièce liée à un personnage, à une guilde ou à un groupe n'entre pas dans l'armurerie.
 tr: A piece bound to a character, a guild or a party cannot go into the armory.
@@ -26866,3 +26866,12 @@ tr: "{}" is worn: {} piece(s) put on.
 
 fr: « {} » prend sa place dans « {} ».
 tr: "{}" takes its place in "{}".
+
+fr: %d pièce(s) sur moi, dont %d portée(s)
+tr: %d piece(s) on me, %d of them worn
+
+fr: Ce personnage ne tient aucune pièce de l'armurerie.
+tr: This character holds no piece from the armory.
+
+fr: Dans l'Inventory
+tr: In the Inventory

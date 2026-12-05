@@ -870,6 +870,7 @@ add_executable(ro_tests
     ui/status_portrait_overlay_test.cpp
     ui/card_album_link_test.cpp
     ui/card_album_window_test.cpp
+    ui/armory_on_me_test.cpp
     ui/armory_samples.cpp
     ui/armory_sets_test.cpp
     ui/armory_window_test.cpp

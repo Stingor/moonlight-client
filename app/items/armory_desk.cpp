@@ -341,6 +341,24 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
     if (verdict.result == ArmoryResult::kTooFast && armory_.unworn_running()) {
       return;
     }
+    // UN LOT PEUT ÉCHOUER APRÈS AVOIR RANGÉ : le bilan se dit avec le refus,
+    // sans quoi le joueur croirait que rien n'est entré.
+    if (armory_.unworn_stored() > 0) {
+      Report(ArmoryNotice{.text = ArmoryUnwornText(armory_.unworn_stored(), false).text + " " +
+                                  ArmoryRefusalText(verdict.result),
+                          .tone = ro::ui::ArmoryTone::kRefusal},
+             now_ms);
+      return;
+    }
+  }
+  // UN NOM DE SET SE DIT TEL QUE LE SERVEUR L'A GARDÉ : il rogne les blancs
+  // qu'il reconnaît, et le set renommé arrive avant le verdict.
+  if (verdict.command == ArmoryCommand::kSetRename && verdict.result == ArmoryResult::kOk) {
+    if (const ro::sim::ArmorySet* const set =
+            armory_.FindSet(static_cast<std::uint16_t>(verdict.piece_no));
+        set != nullptr) {
+      subject.set_name = set->name;
+    }
   }
   ArmoryNotice notice = ArmoryVerdictNotice(verdict, subject);
   if (!notice.text.empty()) {

@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdio>
 #include <numeric>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -150,14 +151,14 @@ void DrawFilterLine(ArmoryWindowState& state, const ArmoryView& view, const Skin
 // hauteur, et l'ascenseur reste celui de la table entière. Toutes les lignes ont
 // la même hauteur, ce qui permet de mesurer la première pour placer les autres.
 void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
-                     float row_height, ArmoryWindowAction& action) {
+                     std::span<const int> order, float row_height, ArmoryWindowAction& action) {
   const std::optional<std::uint32_t> held = state.held_piece;
   state.held_piece.reset();
   ImGuiListClipper clipper;
-  clipper.Begin(static_cast<int>(state.order.size()));
+  clipper.Begin(static_cast<int>(order.size()));
   if (held.has_value()) {
-    for (std::size_t line = 0; line < state.order.size(); ++line) {
-      if (view.pieces[static_cast<std::size_t>(state.order[line])].piece_no == *held) {
+    for (std::size_t line = 0; line < order.size(); ++line) {
+      if (view.pieces[static_cast<std::size_t>(order[line])].piece_no == *held) {
         clipper.IncludeItemByIndex(static_cast<int>(line));
         break;
       }
@@ -165,20 +166,21 @@ void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const Ski
   }
   while (clipper.Step()) {
     for (int line = clipper.DisplayStart; line < clipper.DisplayEnd; ++line) {
-      const int rank = state.order[static_cast<std::size_t>(line)];
+      const int rank = order[static_cast<std::size_t>(line)];
       DrawArmoryPieceRow(view.pieces[static_cast<std::size_t>(rank)], state, view, art, row_height,
                          action);
     }
   }
 }
 
-// LA TABLE DES PIÈCES.
-void DrawTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
-               float table_height, ArmoryWindowAction& action) {
+}  // namespace
+
+void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                          const ArmoryPieceTable& table, ArmoryWindowAction& action) {
   const auto flags = ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuter |
                      ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
                      ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable;
-  if (!ImGui::BeginTable("##pieces", kArmoryColumnCount, flags, ImVec2(0.0F, table_height))) {
+  if (!ImGui::BeginTable(table.id, kArmoryColumnCount, flags, ImVec2(0.0F, table.height))) {
     return;
   }
   const float gesture_width = std::max(SkinSmallButtonWidth(core::Tr("Prendre"), art),
@@ -194,21 +196,23 @@ void DrawTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& 
 
   const float row_height = std::max(Px(kArmoryRowIconPixels), 2.0F * ImGui::GetTextLineHeight() +
                                                                   ImGui::GetStyle().ItemSpacing.y);
-  if (state.order.empty()) {
+  if (table.order.empty()) {
     ImGui::TableNextRow();
     ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
     if (view.pieces.empty()) {
       ImGui::TextDisabled("%s", view.loading ? core::Tr("Réception de la liste...")
                                              : core::Tr("L'armurerie est vide."));
     } else {
-      ImGui::TextDisabled("%s", core::Tr("Aucune pièce ne répond à ces filtres."));
+      ImGui::TextDisabled("%s", table.empty_text);
     }
   } else {
-    DrawVisibleRows(state, view, art, row_height, action);
+    DrawVisibleRows(state, view, art, table.order, row_height, action);
   }
   PaintWindowScrollbar(art);
   ImGui::EndTable();
 }
+
+namespace {
 
 // LA ZONE DE DÉPÔT : un objet de l'Inventory lâché ici entre dans l'armurerie.
 void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction& action) {
@@ -263,6 +267,13 @@ void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(count.data());
 
+  DrawArmoryStoreUnwornButton(view, art, action);
+}
+
+}  // namespace
+
+void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
+                                 ArmoryWindowAction& action) {
   std::array<char, 128> store = {};
   std::snprintf(store.data(), store.size(), "%s (%d)###ranger_non_porte",
                 core::Tr("Ranger l'équipement non porté"), view.unworn_count);
@@ -280,8 +291,6 @@ void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const
                                      "ce personnage ne porte pas."));
   }
 }
-
-}  // namespace
 
 void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   // ImGui termine toujours le tampon de saisie.
@@ -333,7 +342,13 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
   const float count_height = std::max(ImGui::GetFrameHeight(), SkinSmallButtonHeight(art));
   const float table_height =
       -(bottom_room + zone_height + count_height + 3.0F * style.ItemSpacing.y);
-  DrawTable(state, view, art, table_height, action);
+  DrawArmoryPieceTable(
+      state, view, art,
+      ArmoryPieceTable{.id = "##pieces",
+                       .order = state.order,
+                       .empty_text = core::Tr("Aucune pièce ne répond à ces filtres."),
+                       .height = table_height},
+      action);
   DrawDropZone(view, zone_height, action);
   DrawCountLine(state, view, art, action);
 }

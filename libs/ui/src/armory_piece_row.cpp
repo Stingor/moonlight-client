@@ -87,8 +87,8 @@ void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowActio
     std::snprintf(text.data(), text.size(), core::Tr("Chez %s"), holder.c_str());
     return text.data();
   }
-  if (piece.place == ArmoryPlace::kOnMe && piece.worn) {
-    return core::Tr("Équipée");
+  if (piece.place == ArmoryPlace::kOnMe) {
+    return piece.worn ? core::Tr("Équipée") : core::Tr("Dans l'Inventory");
   }
   return ArmoryMarkLabel(ArmoryMarkOf(piece.place));
 }
