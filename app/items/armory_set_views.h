@@ -10,6 +10,8 @@
 #include "ro/ui/armory_window.h"
 #include "ro/vfs/job_names.h"
 
+#include "items/armory_mannequins.h"
+
 namespace moonclient {
 
 // LES SETS DE L'ARMURERIE, TELS QUE LA FENÊTRE LES MONTRE : composés depuis
@@ -42,6 +44,10 @@ class ArmorySetViews {
 
   // Oublie tout : la prochaine composition se fera.
   void Forget() noexcept { composed_ = false; }
+
+  // POSE SUR CHAQUE SET L'IMAGE QUE LE CACHE TIENT, vide tant qu'il n'a pas été
+  // peint. ⚠ APRÈS CHAQUE `Refresh` : une composition refaite les vide.
+  void Dress(const ArmoryMannequins& mannequins) noexcept;
 
  private:
   struct Sources {

@@ -69,6 +69,9 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   pieces_.Refresh(armory_, world.inventory(), tables);
   sets_.Refresh(armory_, tables.jobs);
   view_.pieces = pieces_.pieces();
+  // ⚠ CE QUE LE CACHE TIENT DÉJÀ, posé tout de suite : une composition refaite
+  // vide les images, et un cache libéré ne doit laisser aucune texture morte.
+  sets_.Dress(mannequins_);
   view_.sets = sets_.sets();
   view_.revision = pieces_.revision();
   view_.piece_capacity = armory_.max_pieces();
@@ -83,6 +86,12 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   const bool live = !notice_.text.empty() && now_ms_ - notice_ms_ < kNoticeMs;
   view_.notice = live ? std::string_view(notice_.text) : std::string_view();
   view_.notice_tone = notice_.tone;
+}
+
+void ArmoryDesk::ComposeMannequins(const ro::render::ActorLook* body,
+                                   std::span<const std::uint16_t> drawn) {
+  mannequins_.Refresh(armory_, body, drawn);
+  sets_.Dress(mannequins_);
 }
 
 void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
@@ -101,6 +110,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       }
       armory_.Close();
       sent_.clear();
+      mannequins_.Release();
       break;
     case ArmoryVerb::kWithdraw:
       Withdraw(asked.piece_no, link, world, now_ms);
@@ -165,6 +175,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   armory_.Forget();
   pieces_.Forget();
   sets_.Forget();
+  mannequins_.Release();
   sent_.clear();
   notice_ = {};
   reopen_tries_ = 0;

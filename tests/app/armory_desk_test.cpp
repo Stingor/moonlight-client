@@ -12,6 +12,7 @@
 #include "items/armory_desk.h"
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -20,6 +21,7 @@
 
 #include "ro/net/armory.h"
 #include "ro/net/connection.h"
+#include "ro/render/sprite_catalog.h"
 #include "ro/sim/armory.h"
 #include "ro/sim/equip_location.h"
 #include "ro/sim/world.h"
@@ -660,4 +662,67 @@ TEST_CASE("Armurerie : le rangement non porté s'arrête quand un lot ne range r
   bench.now_ms += ro::sim::kArmoryOrderGraceMs;
   bench.Do({});
   CHECK(bench.Silent());
+}
+
+namespace {
+
+// UNE TOILE D'ESSAI : elle retient l'apparence peinte et dit si elle vit.
+class RecordingCanvas final : public moonclient::ArmoryMannequinCanvas {
+ public:
+  RecordingCanvas(int& alive, ro::render::ActorLook& painted) : alive_(alive), painted_(painted) {
+    ++alive_;
+  }
+  ~RecordingCanvas() override { --alive_; }
+  RecordingCanvas(const RecordingCanvas&) = delete;
+  RecordingCanvas& operator=(const RecordingCanvas&) = delete;
+  RecordingCanvas(RecordingCanvas&&) = delete;
+  RecordingCanvas& operator=(RecordingCanvas&&) = delete;
+
+  [[nodiscard]] ro::ui::SkinImage Paint(const ro::render::ActorLook& look) override {
+    painted_ = look;
+    return ro::ui::SkinImage{.id = 1,
+                             .width = ro::ui::kArmoryMannequinWidthPixels,
+                             .height = ro::ui::kArmoryMannequinHeightPixels};
+  }
+
+ private:
+  int& alive_;
+  ro::render::ActorLook& painted_;
+};
+
+}  // namespace
+
+TEST_CASE("Armurerie : le mannequin d'un set se pose sur sa vue et se libère à la fermeture",
+          "[app][armory][mannequin]") {
+  Bench bench;
+  int alive = 0;
+  ro::render::ActorLook painted;
+  bench.desk.SeeMannequinCanvas([&]() -> std::unique_ptr<moonclient::ArmoryMannequinCanvas> {
+    return std::make_unique<RecordingCanvas>(alive, painted);
+  });
+  bench.OpenWithList();
+  bench.Feed(ArmorySetListFrame(kMaxSets, std::vector<ArmorySetSpec>{Hunt()}));
+  REQUIRE_FALSE(bench.Set(kHuntNo)->mannequin.usable());
+
+  ro::render::ActorLook body;
+  body.player = true;
+  body.job = kKnightJob;
+  const std::vector<std::uint16_t> drawn = {kHuntNo};
+  bench.desk.ComposeMannequins(&body, drawn);
+  CHECK(bench.Set(kHuntNo)->mannequin.usable());
+  CHECK(painted.job == kKnightJob);
+  CHECK(painted.weapon == kTwoHandSword);
+  CHECK(alive == 1);
+
+  // Une composition refaite par une différence garde l'image.
+  ArmorySetSpec renamed = Hunt();
+  renamed.name = "Battue";
+  bench.Feed(ArmorySetFrame(renamed));
+  CHECK(bench.Set(kHuntNo)->mannequin.usable());
+
+  bench.Do({.verb = ArmoryVerb::kClose});
+  CHECK(alive == 0);
+  CHECK(bench.desk.mannequins().held() == 0);
+  const ArmorySetView* closed = bench.Set(kHuntNo);
+  CHECK((closed == nullptr || !closed->mannequin.usable()));
 }

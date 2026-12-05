@@ -1,0 +1,201 @@
+#include "items/armory_mannequins.h"
+
+#include <algorithm>
+#include <array>
+#include <optional>
+
+#include "ro/render/actor_wardrobe.h"
+#include "ro/sim/equip_location.h"
+
+namespace moonclient {
+namespace {
+
+using ro::sim::ArmorySetLayer;
+
+// LES PLACES QUI SE VOIENT, numérotées comme celles d'un set.
+constexpr std::uint8_t kLowPlace = 0;
+constexpr std::uint8_t kWeaponPlace = 1;
+constexpr std::uint8_t kGarmentPlace = 2;
+constexpr std::uint8_t kShieldPlace = 5;
+constexpr std::uint8_t kTopPlace = 8;
+constexpr std::uint8_t kMidPlace = 9;
+
+// LES TROIS ÉTAGES DE COIFFE, du plus haut au plus bas : la place du set, les
+// bits d'emplacement de chaque étage du set, et le rang dans
+// `ActorLook::headgears`.
+struct HeadRow {
+  std::uint8_t place = 0;
+  std::uint32_t general_bit = 0;
+  std::uint32_t costume_bit = 0;
+  std::size_t rank = 0;
+};
+constexpr std::array<HeadRow, 3> kHeadRows = {HeadRow{.place = kTopPlace,
+                                                      .general_bit = ro::sim::kEquipHeadTop,
+                                                      .costume_bit = ro::sim::kEquipCostumeHeadTop,
+                                                      .rank = 2},
+                                              HeadRow{.place = kMidPlace,
+                                                      .general_bit = ro::sim::kEquipHeadMid,
+                                                      .costume_bit = ro::sim::kEquipCostumeHeadMid,
+                                                      .rank = 1},
+                                              HeadRow{.place = kLowPlace,
+                                                      .general_bit = ro::sim::kEquipHeadLow,
+                                                      .costume_bit = ro::sim::kEquipCostumeHeadLow,
+                                                      .rank = 0}};
+
+// CE QU'UN ÉTAGE DU SET MONTRE à la tête et au dos : les rangs qu'il couvre, et
+// l'apparence qu'il y pose — zéro pour un rang qu'une coiffe posée plus haut
+// tient aussi.
+struct LayerShows {
+  std::array<bool, 3> head_covered{};
+  std::array<std::uint16_t, 3> headgears{};
+  bool robe_covered = false;
+  std::uint16_t robe = 0;
+};
+
+// La pièce que le set habille à cette place, ou nulle.
+[[nodiscard]] const ro::sim::ArmoryPiece* DressedAt(const ro::sim::ArmorySet& set,
+                                                    const ro::sim::Armory& armory,
+                                                    ArmorySetLayer layer, std::uint8_t place) {
+  for (const ro::sim::ArmorySetPlace& held : set.places) {
+    if (held.layer != layer || held.place != place) {
+      continue;
+    }
+    const ro::sim::ArmoryPiece* const piece = armory.Find(held.piece_no);
+    return piece != nullptr && piece->item.identified ? piece : nullptr;
+  }
+  return nullptr;
+}
+
+[[nodiscard]] LayerShows ShowsOf(const ro::sim::ArmorySet& set, const ro::sim::Armory& armory,
+                                 ArmorySetLayer layer) {
+  const bool costume = layer == ArmorySetLayer::kCostume;
+  LayerShows shows;
+  // ⚠ UN COSTUME SANS APPARENCE NE COUVRE RIEN : il ne porte qu'un effet.
+  const auto shows_something = [costume](const ro::sim::ArmoryPiece& piece) {
+    return !costume || piece.item.view_id != 0;
+  };
+  for (const HeadRow& row : kHeadRows) {
+    const ro::sim::ArmoryPiece* const piece = DressedAt(set, armory, layer, row.place);
+    if (piece == nullptr || !shows_something(*piece)) {
+      continue;
+    }
+    // Les rangs que la coiffe tient : le sien, et ceux que ses bits disent.
+    std::optional<std::size_t> highest;
+    std::array<bool, 3> holds{};
+    for (const HeadRow& other : kHeadRows) {
+      const std::uint32_t bit = costume ? other.costume_bit : other.general_bit;
+      if (other.place == row.place || (piece->item.wearable_at & bit) != 0) {
+        holds[other.rank] = true;
+        if (!highest.has_value()) {
+          highest = other.rank;
+        }
+      }
+    }
+    // Une coiffe dont le plus haut rang est déjà pris ne se montre pas.
+    if (shows.head_covered[*highest]) {
+      continue;
+    }
+    for (std::size_t rank = 0; rank < holds.size(); ++rank) {
+      if (holds[rank] && !shows.head_covered[rank]) {
+        shows.head_covered[rank] = true;
+        shows.headgears[rank] = rank == *highest ? piece->item.view_id : std::uint16_t{0};
+      }
+    }
+  }
+  if (const ro::sim::ArmoryPiece* const garment = DressedAt(set, armory, layer, kGarmentPlace);
+      garment != nullptr && shows_something(*garment)) {
+    shows.robe_covered = true;
+    shows.robe = garment->item.view_id;
+  }
+  return shows;
+}
+
+}  // namespace
+
+ro::render::ActorLook ArmoryMannequinLook(const ro::sim::ArmorySet& set,
+                                          const ro::sim::Armory& armory,
+                                          ro::render::ActorLook body) {
+  const LayerShows general = ShowsOf(set, armory, ArmorySetLayer::kGeneral);
+  const LayerShows costume = ShowsOf(set, armory, ArmorySetLayer::kCostume);
+  for (std::size_t rank = 0; rank < body.headgears.size(); ++rank) {
+    if (costume.head_covered[rank]) {
+      body.headgears[rank] = costume.headgears[rank];
+    } else if (general.head_covered[rank]) {
+      body.headgears[rank] = general.headgears[rank];
+    }
+  }
+  if (costume.robe_covered) {
+    body.robe = costume.robe;
+  } else if (general.robe_covered) {
+    body.robe = general.robe;
+  }
+  // CE QUE LES MAINS TIENNENT se dit par l'identifiant d'objet : c'est la table
+  // des objets qui en donne la classe et le sprite.
+  if (const ro::sim::ArmoryPiece* const weapon =
+          DressedAt(set, armory, ArmorySetLayer::kGeneral, kWeaponPlace)) {
+    body.weapon = weapon->item.item_id;
+  }
+  if (const ro::sim::ArmoryPiece* const shield =
+          DressedAt(set, armory, ArmorySetLayer::kGeneral, kShieldPlace)) {
+    body.shield = shield->item.item_id;
+  }
+  return body;
+}
+
+bool SameArmoryMannequinLook(const ro::render::ActorLook& left,
+                             const ro::render::ActorLook& right) noexcept {
+  const ro::render::ActorLookOrder before;
+  return !before(left, right) && !before(right, left);
+}
+
+void ArmoryMannequins::Refresh(const ro::sim::Armory& armory, const ro::render::ActorLook* body,
+                               std::span<const std::uint16_t> drawn) {
+  if (body == nullptr) {
+    Release();
+    return;
+  }
+  // UN SET DISPARU LIBÈRE SA TOILE.
+  std::erase_if(shelves_,
+                [&armory](const Shelf& shelf) { return armory.FindSet(shelf.set_no) == nullptr; });
+  std::size_t budget = kPaintsPerFrame;
+  for (const std::uint16_t set_no : drawn) {
+    if (budget == 0) {
+      break;
+    }
+    const ro::sim::ArmorySet* const set = armory.FindSet(set_no);
+    if (set == nullptr) {
+      continue;
+    }
+    const ro::render::ActorLook look = ArmoryMannequinLook(*set, armory, *body);
+    if (const Shelf* const shelf = Find(set_no);
+        shelf != nullptr && SameArmoryMannequinLook(shelf->look, look)) {
+      continue;
+    }
+    Paint(set_no, look);
+    --budget;
+  }
+}
+
+ro::ui::SkinImage ArmoryMannequins::ImageOf(std::uint16_t set_no) const noexcept {
+  const auto at = std::ranges::lower_bound(shelves_, set_no, {}, &Shelf::set_no);
+  return at != shelves_.end() && at->set_no == set_no ? at->image : ro::ui::SkinImage{};
+}
+
+ArmoryMannequins::Shelf* ArmoryMannequins::Find(std::uint16_t set_no) noexcept {
+  const auto at = std::ranges::lower_bound(shelves_, set_no, {}, &Shelf::set_no);
+  return at != shelves_.end() && at->set_no == set_no ? &*at : nullptr;
+}
+
+void ArmoryMannequins::Paint(std::uint16_t set_no, const ro::render::ActorLook& look) {
+  Shelf* shelf = Find(set_no);
+  if (shelf == nullptr) {
+    const auto at = std::ranges::lower_bound(shelves_, set_no, {}, &Shelf::set_no);
+    shelf = &*shelves_.insert(at, Shelf{.set_no = set_no});
+    shelf->canvas = make_ ? make_() : nullptr;
+  }
+  shelf->look = look;
+  shelf->image = shelf->canvas != nullptr ? shelf->canvas->Paint(look) : ro::ui::SkinImage{};
+  ++paints_;
+}
+
+}  // namespace moonclient

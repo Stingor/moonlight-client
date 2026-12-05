@@ -2,18 +2,22 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ro/net/armory.h"
 #include "ro/net/connection.h"
 #include "ro/net/world_update.h"
+#include "ro/render/sprite_catalog.h"
 #include "ro/sim/armory.h"
 #include "ro/sim/world_fwd.h"
 #include "ro/ui/armory_window.h"
 #include "ro/vfs/item_link.h"
 
+#include "items/armory_mannequins.h"
 #include "items/armory_piece_views.h"
 #include "items/armory_set_views.h"
 #include "items/armory_words.h"
@@ -57,6 +61,18 @@ class ArmoryDesk {
   // rendu.
   void Compose(const ArmoryTables& tables, const ro::sim::World& world);
   [[nodiscard]] const ro::ui::ArmoryView& view() const noexcept { return view_; }
+
+  // LA TOILE DES MANNEQUINS, confiée une fois : sans elle, les sets restent sur
+  // leur forme d'attente.
+  void SeeMannequinCanvas(ArmoryMannequinCanvasMaker make) {
+    mannequins_.SeeCanvasMaker(std::move(make));
+  }
+  // LES MANNEQUINS DES SETS, après `Compose` et à chaque image fenêtre ouverte.
+  // `body` : le personnage connecté réduit à son corps et à ses couleurs, nul
+  // sans personnage. `drawn` : `ArmoryWindowState::mannequins_drawn`. Voir
+  // `ArmoryMannequins`. Les toiles se libèrent quand la fenêtre se ferme.
+  void ComposeMannequins(const ro::render::ActorLook* body, std::span<const std::uint16_t> drawn);
+  [[nodiscard]] const ArmoryMannequins& mannequins() const noexcept { return mannequins_; }
 
   // ROUTE CE QUE LA FENÊTRE A DEMANDÉ. ⚠ À CHAQUE IMAGE, fenêtre fermée
   // comprise : c'est aussi ici que les lots s'enchaînent, que la liste
@@ -120,6 +136,7 @@ class ArmoryDesk {
   ro::sim::Armory armory_;
   ArmoryPieceViews pieces_;
   ArmorySetViews sets_;
+  ArmoryMannequins mannequins_;
   ro::ui::ArmoryView view_;
   // Les tables de la dernière composition : elles nomment la pièce d'une
   // commande. Vides tant que la fenêtre ne s'est pas composée.

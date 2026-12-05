@@ -9,12 +9,16 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
 #include "ro/net/storage_partitions.h"
+#include "ro/render/actor_wardrobe.h"
+#include "ro/sim/actor.h"
+#include "ro/sim/world.h"
 #include "ro/ui/bank_window.h"
 #include "ro/ui/companion_ai_window.h"
 #include "ro/ui/companion_tactic_window.h"
@@ -45,6 +49,7 @@
 #include "options/companion_zones_memory.h"
 #include "options/option_pages.h"
 #include "quest/quest_npc_node.h"
+#include "world/actor_view.h"
 #include "world/click_action.h"
 
 namespace moonclient {
@@ -254,6 +259,22 @@ void Game::StageContainers() {
                      .option_names = &*pieces_.random_option_names,
                      .jobs = &*pieces_.job_names},
         world_);
+    // LE CORPS DES MANNEQUINS : le personnage connecté à pied, son métier
+    // exercé et ses couleurs, rien sur lui. Une monture, une tête d'orc ou une
+    // combinaison sont des états, pas une tenue.
+    std::optional<ro::render::ActorLook> body;
+    if (const ro::sim::Actor* me = world_.player();
+        me != nullptr && pieces_.wardrobe->has_value()) {
+      body = LookOf(*me);
+      body->job = me->look.job;
+      body->cash_mount = false;
+      body->orc_head = false;
+      body->madogear_suit = false;
+      styles_.Dress(world_.player_id(), *body, **pieces_.wardrobe, world_.styles());
+      KeepBodyOnly(*body);
+    }
+    pieces_.armory->ComposeMannequins(body.has_value() ? &*body : nullptr,
+                                      windows_.armory->mannequins_drawn);
   }
   windows_.armory_view = &pieces_.armory->view();
 }

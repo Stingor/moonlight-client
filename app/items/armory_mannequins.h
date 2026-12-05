@@ -1,0 +1,123 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <span>
+#include <utility>
+#include <vector>
+
+#include "ro/render/sprite_catalog.h"
+#include "ro/sim/armory.h"
+#include "ro/ui/skin_art.h"
+
+namespace moonclient {
+
+// LES MANNEQUINS DES SETS : le personnage connecté habillé de chaque set, une
+// image par set, que la carte et la fiche montrent.
+//
+// `app` compose l'apparence — des données pures — depuis `sim::Armory` et le
+// corps du personnage ; une TOILE la dessine hors écran et tient sa texture ;
+// la fenêtre ne reçoit qu'une image.
+
+// L'APPARENCE D'UN SET PORTÉ PAR `body` : le corps du personnage connecté, déjà
+// réduit à lui-même et à ses couleurs, et ce que les pièces du set montrent.
+//
+// Se voient les coiffes des trois étages, la cape, l'arme et ce que tient la
+// main gauche. L'étage Costume passe par-dessus l'étage Général, place par
+// place, quand sa pièce donne une apparence. Une place libre, une pièce que la
+// liste ne connaît pas ou une pièce non identifiée — le serveur ne l'habille
+// jamais — laissent le corps tel qu'il est à cette place.
+//
+// 🔴 UNE COIFFE QUI TIENT PLUSIEURS ÉTAGES SE DESSINE AU PLUS HAUT et vide les
+// autres, quelle que soit la place du set qui la cite : le serveur range une
+// telle pièce à la PREMIÈRE de ses places, la coiffe basse pour une coiffe qui
+// tient les trois. Ce sont ses bits d'emplacement qui disent ce qu'elle tient.
+[[nodiscard]] ro::render::ActorLook ArmoryMannequinLook(const ro::sim::ArmorySet& set,
+                                                        const ro::sim::Armory& armory,
+                                                        ro::render::ActorLook body);
+
+// DEUX APPARENCES ÉGALES, champ à champ.
+[[nodiscard]] bool SameArmoryMannequinLook(const ro::render::ActorLook& left,
+                                           const ro::render::ActorLook& right) noexcept;
+
+// LA TOILE D'UN MANNEQUIN : elle dessine une apparence et garde la texture
+// tant qu'elle vit. Celle du jeu est `MakeVignetteMannequinCanvas`.
+class ArmoryMannequinCanvas {
+ public:
+  ArmoryMannequinCanvas() = default;
+  virtual ~ArmoryMannequinCanvas() = default;
+  ArmoryMannequinCanvas(const ArmoryMannequinCanvas&) = delete;
+  ArmoryMannequinCanvas& operator=(const ArmoryMannequinCanvas&) = delete;
+  ArmoryMannequinCanvas(ArmoryMannequinCanvas&&) = delete;
+  ArmoryMannequinCanvas& operator=(ArmoryMannequinCanvas&&) = delete;
+
+  // L'image de cette apparence, vide quand rien ne s'est dessiné.
+  [[nodiscard]] virtual ro::ui::SkinImage Paint(const ro::render::ActorLook& look) = 0;
+};
+
+// Fabrique une toile ; nulle quand rien ne sait dessiner — pas de garde-robe.
+using ArmoryMannequinCanvasMaker = std::function<std::unique_ptr<ArmoryMannequinCanvas>()>;
+
+// LE CACHE DES MANNEQUINS : une toile par set, repeinte seulement quand
+// l'apparence du set change.
+//
+// 🔴 SEULS LES SETS DESSINÉS À L'IMAGE PRÉCÉDENTE SE PEIGNENT, et au plus
+// `kPaintsPerFrame` par image : soixante sets ne gèlent pas la fenêtre à
+// l'ouverture, ils arrivent quelques-uns à chaque image, dans l'ordre où la
+// fenêtre les a dessinés. Une image périmée reste montrée jusqu'à son tour.
+//
+// L'apparence est la clé, comparée champ à champ : elle change avec les pièces
+// du set qui se voient, leur apparence et le corps du personnage — job, sexe,
+// coiffure, couleurs. Elle ne change pas quand une pièce change d'endroit, que
+// le set change de nom ou de rang, ou qu'une pièce qui ne se voit pas change.
+//
+// ⚠ LES TOILES SE LIBÈRENT quand leur set disparaît, et toutes ensemble par
+// `Release` quand la fenêtre se ferme.
+class ArmoryMannequins {
+ public:
+  // LE BUDGET D'UNE IMAGE : une première peinture charge les sprites des
+  // pièces, et peut coûter des dizaines de millisecondes ; une fois chargés,
+  // moins d'une. Une seule par image borne le pire à une peinture.
+  static constexpr std::size_t kPaintsPerFrame = 1;
+
+  void SeeCanvasMaker(ArmoryMannequinCanvasMaker make) { make_ = std::move(make); }
+
+  // UNE IMAGE. `body` : le corps du personnage connecté, nul sans personnage —
+  // tout se libère alors. `drawn` : les sets dont la fenêtre a dessiné le
+  // mannequin à l'image précédente, dans l'ordre du dessin.
+  void Refresh(const ro::sim::Armory& armory, const ro::render::ActorLook* body,
+               std::span<const std::uint16_t> drawn);
+
+  // L'image du set, vide tant qu'il n'a pas été peint.
+  [[nodiscard]] ro::ui::SkinImage ImageOf(std::uint16_t set_no) const noexcept;
+
+  // Libère toutes les toiles.
+  void Release() noexcept { shelves_.clear(); }
+
+  // Les toiles tenues, et les peintures faites depuis la naissance.
+  [[nodiscard]] std::size_t held() const noexcept { return shelves_.size(); }
+  [[nodiscard]] std::size_t paints() const noexcept { return paints_; }
+
+ private:
+  struct Shelf {
+    std::uint16_t set_no = 0;
+    // L'apparence peinte.
+    ro::render::ActorLook look;
+    // Nulle quand rien ne savait dessiner : le set ne se repeint qu'à une
+    // apparence nouvelle.
+    std::unique_ptr<ArmoryMannequinCanvas> canvas;
+    ro::ui::SkinImage image;
+  };
+
+  [[nodiscard]] Shelf* Find(std::uint16_t set_no) noexcept;
+  void Paint(std::uint16_t set_no, const ro::render::ActorLook& look);
+
+  ArmoryMannequinCanvasMaker make_;
+  // Par numéro de set.
+  std::vector<Shelf> shelves_;
+  std::size_t paints_ = 0;
+};
+
+}  // namespace moonclient

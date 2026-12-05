@@ -71,4 +71,10 @@ bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNa
   return true;
 }
 
+void ArmorySetViews::Dress(const ArmoryMannequins& mannequins) noexcept {
+  for (ro::ui::ArmorySetView& view : views_) {
+    view.mannequin = mannequins.ImageOf(view.set_no);
+  }
+}
+
 }  // namespace moonclient

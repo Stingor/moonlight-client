@@ -1,12 +1,16 @@
 // LE SOCLE DE LA PARTIE ET LA PARTIE, construits : ce qu'elles tiennent de la
 // coquille. Voir `game/game_foundation.h`.
 
+#include <memory>
+#include <optional>
 #include <utility>
 
+#include "ro/render/actor_wardrobe.h"
 #include "ro/ui/armory_window.h"
 
 #include "game/game.h"
 #include "items/armory_desk.h"
+#include "items/armory_mannequin_canvas.h"
 #include "options/armory_options.h"
 #include "options/option_pages.h"
 #include "options/quick_cast_options.h"
@@ -40,6 +44,12 @@ Game::Game(ClientShell& shell, ro::net::Connection link, ro::sim::World world,
   // L'ARMURERIE SE REFERME, SANS UN MOT AU SERVEUR : la session d'avant est
   // finie, et son verrou avec elle.
   pieces_.armory->Forget(windows_.armory, settings_->options().pages().armory->store_replaced());
+  // LES MANNEQUINS DES SETS se peignent dans la garde-robe, qui vit plus
+  // longtemps que l'armurerie : voir l'ordre de `GamePieces`.
+  pieces_.armory->SeeMannequinCanvas(
+      [wardrobe = &*pieces_.wardrobe]() -> std::unique_ptr<ArmoryMannequinCanvas> {
+        return wardrobe->has_value() ? MakeVignetteMannequinCanvas(**wardrobe) : nullptr;
+      });
 }
 
 }  // namespace moonclient
