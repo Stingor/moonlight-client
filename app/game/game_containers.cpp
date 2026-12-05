@@ -36,11 +36,14 @@
 #include "game/ui_answers.h"
 #include "game/ui_stage.h"
 #include "game/warp_list_stage.h"
+#include "items/armory_desk.h"
 #include "items/item_move_refusal.h"
 #include "items/move_rooms.h"
 #include "items/reported_item.h"
 #include "items/transfer_hold.h"
+#include "options/armory_options.h"
 #include "options/companion_zones_memory.h"
+#include "options/option_pages.h"
 #include "quest/quest_npc_node.h"
 #include "world/click_action.h"
 
@@ -238,6 +241,20 @@ void Game::StageContainers() {
         world_, windows_.card_album, Rights().staff_tools);
   }
   windows_.card_album_view = &card_album_.view();
+  // L'ARMURERIE, même régime : composée fenêtre ouverte seulement, et sa vue
+  // descend toujours — fermée, la fenêtre n'en lit rien, elle rend son verrou.
+  windows_.inventory_view->armory_open = windows_.armory->open && ArmoryDesk::Served(world_);
+  settings_->options().pages().armory->NoteServed(ArmoryDesk::Served(world_));
+  if (windows_.armory->open) {
+    pieces_.armory->Compose(
+        ArmoryTables{.items = pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().items
+                                                            : nullptr,
+                     .words = &*pieces_.item_words,
+                     .icons = pieces_.item_icons->has_value() ? &**pieces_.item_icons : nullptr,
+                     .option_names = &*pieces_.random_option_names},
+        world_);
+  }
+  windows_.armory_view = &pieces_.armory->view();
 }
 
 void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t now_ms) {
@@ -473,6 +490,37 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   }
   if (answers.inventory->album_withdraw != 0) {
     windows_.card_album->withdraw_asked = answers.inventory->album_withdraw;
+  }
+  // L'ARMURERIE : ce que sa fenêtre demande, ce que le sac lui offre — « Vers
+  // l'armurerie » — et ce qu'on lâche d'elle sur le sac. ⚠ À CHAQUE IMAGE :
+  // c'est aussi là que ses lots s'enchaînent et que ses comptes rendus
+  // s'éteignent.
+  ArmoryDesk& armory = *pieces_.armory;
+  if (answers.inventory->to_armory_slot != 0) {
+    armory.Deposit(answers.inventory->to_armory_slot, link_, world_, now_ms);
+  }
+  if (answers.inventory->armory_withdraw.has_value()) {
+    armory.Withdraw(*answers.inventory->armory_withdraw, link_, world_, now_ms);
+  }
+  armory.Apply(answers.armory, windows_.armory, link_, world_, now_ms);
+  // Décrire une pièce : celle-là, telle qu'elle est — raffinement, cards,
+  // options —, et non l'entrée du catalogue qui porte son nom.
+  if (const ro::ui::ArmoryWindowAction& armory_asked = answers.armory;
+      armory_asked.describe_id != 0) {
+    const std::optional<ro::vfs::ItemLink> piece =
+        armory_asked.hovered_piece.has_value() ? armory.PieceLink(*armory_asked.hovered_piece)
+                                               : std::nullopt;
+    FollowItemGesture(
+        ro::ui::ChatLinkGesture::kDescribe,
+        ItemGestureTarget{
+            .item_id = armory_asked.describe_id,
+            .from_holder =
+                piece.has_value() ? ro::ui::ItemHolder::kChatLink : ro::ui::ItemHolder::kInventory,
+            .link = piece.value_or(ro::vfs::ItemLink{.item_id = armory_asked.describe_id})},
+        now_ms);
+  }
+  if (answers.armory->settings_asked) {
+    GameSettings::OpenOptionsAt(windows_, OptionSection::kStorage);
   }
   // LES GESTES DE TOUT OBJET, depuis le menu d'une case : l'aiguillage de tout
   // lien d'objet. ⚠ L'OBJET SE RELIT À SA PLACE : relayé, il garde raffinement

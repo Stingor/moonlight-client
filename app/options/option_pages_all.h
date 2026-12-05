@@ -8,6 +8,7 @@
 // celui-ci fait relire chaque page, et la recompile quand l'une d'elles change.
 
 #include "options/afk_options.h"
+#include "options/armory_options.h"
 #include "options/battleground_options.h"
 #include "options/broadcast_balloon_options.h"
 #include "options/bug_report_options.h"

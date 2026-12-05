@@ -23,7 +23,9 @@
 
 #include "ro/core/i18n.h"
 
+#include "options/armory_options.h"
 #include "options/game_options.h"
+#include "options/option_pages.h"
 #include "options/option_row_kinds.h"
 
 namespace moonclient {
@@ -265,6 +267,8 @@ void GameOptions::ComposeItemWindowRows() {
                                "c'est ImGui qui le retient, et ce bouton est la marche "
                                "arrière."),
                     .kind = OptionKind::kAction});
+  // L'ARMURERIE, un conteneur de plus : là où le joueur cherche les autres.
+  pages_.armory->ComposeInto(storage_rows_);
 }
 
 }  // namespace moonclient

@@ -94,6 +94,8 @@ void Game::PumpEvents(std::uint32_t now_ms) {
                 .bank = &bank_,
                 .card_album = &card_album_,
                 .card_album_window = &*windows_.card_album,
+                .armory = &*pieces_.armory,
+                .armory_window = &*windows_.armory,
                 .cash_shop = &*pieces_.cash_shop,
                 .mail = &*pieces_.mail,
                 .achievements = &*pieces_.achievements,

@@ -26,6 +26,7 @@
 #include "ro/sim/chat_line.h"
 #include "ro/sim/inventory.h"
 #include "ro/sim/world.h"
+#include "ro/ui/armory_window.h"
 #include "ro/ui/navigation_window.h"
 #include "ro/ui/rich_text.h"
 
@@ -40,6 +41,7 @@
 #include "game/ui_answers.h"
 #include "game/ui_stage.h"
 #include "game/ui_window_rounds.h"
+#include "items/armory_desk.h"
 #include "items/item_move_refusal.h"
 #include "options/bug_report_options.h"
 #include "options/description_options.h"
@@ -368,6 +370,21 @@ void Game::ApplyDescriptionAnswers(const UiStage::Answers& answers, std::uint32_
     hovered_item_ = answers.card_album->hovered_id;
     hovered_slot_ = 0;
     hovered_holder_ = ro::ui::ItemHolder::kCardAlbum;
+  }
+  // UNE PIÈCE DE L'ARMURERIE s'aperçoit comme un lien : elle n'est dans aucun
+  // contenant du personnage, et ce qu'elle porte voyage avec elle.
+  if (const ro::ui::ArmoryWindowAction& armory = answers.armory;
+      hovered_item_ == 0 && armory.hovered_id != 0) {
+    hovered_item_ = armory.hovered_id;
+    hovered_slot_ = 0;
+    hovered_holder_ = ro::ui::ItemHolder::kInventory;
+    const std::optional<ro::vfs::ItemLink> piece =
+        armory.hovered_piece.has_value() ? pieces_.armory->PieceLink(*armory.hovered_piece)
+                                         : std::nullopt;
+    if (piece.has_value() && description_preview_.has_value()) {
+      description_preview_->NoteLinked(*piece);
+      hovered_holder_ = ro::ui::ItemHolder::kChatLink;
+    }
   }
 }
 

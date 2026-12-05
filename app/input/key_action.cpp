@@ -22,6 +22,7 @@
 #include "game/memorial_stage.h"
 #include "game/quest_stage.h"
 #include "input/key_gate.h"
+#include "items/armory_desk.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "world/attack_intent.h"
 #include "world/click_action.h"
@@ -487,6 +488,14 @@ std::optional<std::string> TriggerAction(const KeyPress& to, ActionRef action_re
       // ⚠ OUVRIR DEMANDE L'ÉTAT AU SERVEUR : l'album est le sien, pas le nôtre.
       if (to.card_album != nullptr && to.card_album_window != nullptr && to.link != nullptr) {
         to.card_album->Toggle(*to.card_album_window, *to.link, to.now_ms);
+      }
+      break;
+    case GameAction::kOpenArmory:
+      // ⚠ OUVRIR LA PREND AU SERVEUR ; sans sa règle, la conversation dit
+      // pourquoi rien ne s'ouvre.
+      if (to.armory != nullptr && to.armory_window != nullptr && to.link != nullptr &&
+          to.world != nullptr) {
+        to.armory->Toggle(*to.armory_window, *to.link, *to.world, to.now_ms);
       }
       break;
     case GameAction::kOpenSkillBook:

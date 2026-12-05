@@ -19,6 +19,8 @@
 #include "game/held.h"
 
 namespace ro::ui {
+struct ArmoryView;
+struct ArmoryWindowState;
 struct BankWindowState;
 struct BookView;
 struct BookWindowState;
@@ -177,6 +179,9 @@ struct UiWindows {
   // L'ALBUM DE CARTES. ⚠ SA VUE EST COMPOSÉE PAR `app`, fenêtre ouverte, et
   // elle descend par ce pointeur : nul, la fenêtre ne se dessine pas.
   Held<ro::ui::CardAlbumWindowState> card_album;
+  // L'ARMURERIE, même régime que l'album : sa vue est composée par `app`,
+  // fenêtre ouverte, et descend par `armory_view`.
+  Held<ro::ui::ArmoryWindowState> armory;
   // LE RAPPORT DE BUG : sa boîte, son contexte, son accusé. Voir l'ADR 0052.
   Held<ro::ui::BugReportWindowState> bug_report;
   FairPlayBox fair_play;
@@ -188,6 +193,7 @@ struct UiWindows {
   const ro::ui::BookView* book_view = nullptr;
   std::string_view book_recital;
   const ro::ui::CardAlbumView* card_album_view = nullptr;
+  const ro::ui::ArmoryView* armory_view = nullptr;
   // LE SERTISSAGE D'UNE CARTE. ⚠ SON OUVERTURE N'APPARTIENT PAS AU JOUEUR :
   // c'est la liste du serveur qui l'ouvre. Sa vue descend avec lui, recomposée
   // à chaque image par `app` — comme la rangée des coffres.

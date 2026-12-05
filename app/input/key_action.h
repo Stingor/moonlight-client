@@ -45,8 +45,13 @@
 #include "world/quick_cast.h"
 #include "world/targeting.h"
 
+namespace ro::ui {
+struct ArmoryWindowState;
+}  // namespace ro::ui
+
 namespace moonclient {
 
+class ArmoryDesk;
 class CashShopStage;
 class AchievementStage;
 class QuestStage;
@@ -108,6 +113,9 @@ struct KeyPress {
   // L'ALBUM DE CARTES : sa vue, qui demande l'état au serveur, et sa fenêtre.
   CardAlbumView* card_album = nullptr;
   ro::ui::CardAlbumWindowState* card_album_window = nullptr;
+  // L'ARMURERIE, pour la même raison : ouvrir la prend au serveur.
+  ArmoryDesk* armory = nullptr;
+  ro::ui::ArmoryWindowState* armory_window = nullptr;
   // LA BOUTIQUE DE VOTE : sa touche parle au serveur, comme celle de la
   // banque.
   CashShopStage* cash_shop = nullptr;

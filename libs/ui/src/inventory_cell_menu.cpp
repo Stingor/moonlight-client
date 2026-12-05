@@ -185,6 +185,14 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
       }
     }
 
+    // L'ARMURERIE OUVERTE : une pièce d'équipement peut y aller, portée
+    // comprise — le serveur l'ôte avant de la ranger.
+    if (cell.wearable && view.armory_open) {
+      if (ImGui::MenuItem(core::Tr("Vers l'armurerie"))) {
+        action.to_armory_slot = cell.client_slot;
+      }
+    }
+
     // LE COURRIER EN COURS D'ÉCRITURE : même politique de quantité que le
     // rangement — une pile demande combien. Ce qu'on porte ne s'envoie pas.
     //

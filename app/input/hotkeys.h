@@ -81,6 +81,8 @@ enum class GameAction : std::uint8_t {
   // pour lui, donc aucune touche native à reprendre, et toute touche libre est
   // déjà prise par quelqu'un. Le joueur choisit la sienne.
   kOpenCardAlbum,
+  // L'ARMURERIE. ⚠ SANS TOUCHE D'USINE, pour la même raison que l'album.
+  kOpenArmory,
   kOpenSkillBook,
   kOpenChatMacros,
   // L'ÉDITEUR DE STYLE. ⚠ ALT+P : les joueurs de ce serveur l'ont déjà dans

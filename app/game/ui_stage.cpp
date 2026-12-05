@@ -418,12 +418,7 @@ UiStage::Answers UiStage::Draw(
   *answers.companion_ai =
       ro::ui::DrawCompanionAiWindow(windows.companion_ai, windows.companion_ai_view, skin_);
 
-  // L'ALBUM DE CARTES APRÈS LES CONTENANTS : c'est le sac qui le remplit, et
-  // les deux se consultent ensemble.
-  if (windows.card_album_view != nullptr) {
-    *answers.card_album =
-        ro::ui::DrawCardAlbumWindow(windows.card_album, *windows.card_album_view, skin_);
-  }
+  DrawAccountStorageWindows(windows, answers);  // `ui_stage_account_storage.cpp`
 
   // LA BARRE AVANT LES FENÊTRES : elle se pose sur le monde, et tout panneau
   // qu'on ouvre doit passer devant elle.
@@ -716,9 +711,7 @@ UiStage::Answers UiStage::Draw(
   // serveur — voir `CraftStage::Apply`.
   escape_.Register(ro::ui::kMakeItemWindowId, &windows.make_item->open);
   escape_.Register(ro::ui::kWeaponRefineWindowId, &windows.weapon_refine->open);
-  // L'album, lui, EN EST : son interrupteur est au joueur, et la fenêtre rend
-  // elle-même le verrou au serveur quand elle se voit fermée.
-  escape_.Register(ro::ui::kCardAlbumWindowId, &windows.card_album->open);
+  RegisterAccountStorageEscapes(windows);
   // LA BOUTIQUE DE VOTE AUSSI : son interrupteur recopie la session du serveur,
   // mais la boucle lit un interrupteur BAISSÉ comme une fermeture, et la dit au
   // serveur — voir `CashShopStage::Advance`.

@@ -17,6 +17,7 @@
 namespace ro::ui {
 enum class GameMenuChoice : std::uint8_t;
 enum class StylePreviewVerb : std::uint8_t;
+struct ArmoryWindowAction;
 struct BankWindowAction;
 struct BookWindowAction;
 struct BugReportAction;
@@ -116,6 +117,8 @@ struct UiAnswers {
   Held<ro::ui::BankWindowAction> bank;
   // Ce qu'il a demandé à l'album de cartes.
   Held<ro::ui::CardAlbumWindowAction> card_album;
+  // Ce qu'il a demandé à l'armurerie.
+  Held<ro::ui::ArmoryWindowAction> armory;
   // La pièce sur laquelle il sertit — ou sa demande de refermer.
   Held<ro::ui::CardInsertWindowAction> card_insert;
   // Ce qu'il a demandé aux deux ateliers.

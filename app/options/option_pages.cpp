@@ -140,6 +140,8 @@ void OptionPages::Declare(SettingsFile& into) {
   DeclareOn(into, OptionSection::kGameplay, deal_refusal);
   into.Section("Les confirmations");
   DeclareOn(into, OptionSection::kInterface, confirmations);
+  into.Section("L'armurerie");
+  DeclareOn(into, OptionSection::kStorage, armory);
   into.Section("Le champ de bataille");
   DeclareOn(into, OptionSection::kGameplay, battleground);
   into.Section("La fiche du pet");
@@ -202,7 +204,8 @@ bool OptionPages::ChangeSetting(const ro::ui::OptionsWindowAction& asked) {
          mvp_tracker->Change(asked) || battleground->Change(asked) || pet->Change(asked) ||
          quest_tracker->Change(asked) || chat_web->Change(asked) || talk_filter->Change(asked) ||
          portrait->Change(asked) || balloons->Change(asked) || signboards->Change(asked) ||
-         deal_refusal->Change(asked) || confirmations->Change(asked) || voice->Change(asked);
+         deal_refusal->Change(asked) || confirmations->Change(asked) || voice->Change(asked) ||
+         armory->Change(asked);
 }
 
 void OptionPages::ComposeChatExtras(std::vector<ro::ui::OptionRowView>& rows) {

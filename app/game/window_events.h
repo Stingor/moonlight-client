@@ -47,6 +47,7 @@
 #include "world/targeting.h"
 
 namespace ro::ui {
+struct ArmoryWindowState;
 struct BugReportWindowState;
 struct CardAlbumWindowState;
 struct CartWindowState;
@@ -65,6 +66,7 @@ struct WorldMapWindowState;
 
 namespace moonclient {
 
+class ArmoryDesk;
 class CashShopStage;
 class AchievementStage;
 class QuestStage;
@@ -142,6 +144,9 @@ struct EventRouting {
   // L'ALBUM DE CARTES, pour la même raison : sa touche parle au serveur.
   CardAlbumView* card_album = nullptr;
   ro::ui::CardAlbumWindowState* card_album_window = nullptr;
+  // L'ARMURERIE, pour la même raison : sa touche parle au serveur.
+  ArmoryDesk* armory = nullptr;
+  ro::ui::ArmoryWindowState* armory_window = nullptr;
   // La boutique de vote, pour la même raison : sa touche parle au serveur.
   CashShopStage* cash_shop = nullptr;
   // Le courrier, pour la même raison : sa touche parle au serveur.

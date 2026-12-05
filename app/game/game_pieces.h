@@ -134,6 +134,7 @@ class MercenaryStage;
 class MinigameStage;
 class MusicPlayerStage;
 class MvpTrackerStage;
+class ArmoryDesk;
 class NightLightView;
 class NpcIllustrationStage;
 class OverWorldLayer;
@@ -614,6 +615,9 @@ struct GamePieces {
   // LE CARNET DE CHASSE MVP : voir `MvpTrackerStage`. ⚠ APRÈS LA GARDE-ROBE ET
   // LES IMAGES, qu'il désigne : l'ordre de déclaration le détruit avant elles.
   Held<MvpTrackerStage> mvp_tracker;
+  // L'ARMURERIE : voir `ArmoryDesk`. ⚠ REMISE À ZÉRO À CHAQUE PARTIE, comme son
+  // verrou au serveur : voir le constructeur de `Game`.
+  Held<ArmoryDesk> armory;
   // LE CHAMP DE BATAILLE : voir `BattlegroundStage`.
   Held<BattlegroundStage> battleground;
   // L'INSTANCE (« Memorial Dungeon ») : voir `MemorialStage`.

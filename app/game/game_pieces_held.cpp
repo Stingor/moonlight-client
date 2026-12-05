@@ -80,6 +80,7 @@
 #include "game/trade_stages.h"
 #include "game/whisper_stage.h"
 #include "guard/cheat_guard.h"
+#include "items/armory_desk.h"
 #include "items/doll_effects.h"
 #include "items/item_enchant_book.h"
 #include "items/item_move_refusal.h"

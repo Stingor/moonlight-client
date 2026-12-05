@@ -371,8 +371,11 @@ class UiStage {
                         const ChatTabsView& tabs, std::span<const ro::ui::ChatInputLink> links,
                         std::span<const ro::ui::ChatEmotion> emotions,
                         std::span<const ro::ui::ChatEmojiGroup> emojis, Answers& answers);
-  void DrawPetWindows(Windows& windows, Answers& answers);        // `ui_stage_pet.cpp`
-  void DrawClipboardWindow(Windows& windows);                     // `ui_stage_clipboard.cpp`
+  void DrawPetWindows(Windows& windows, Answers& answers);  // `ui_stage_pet.cpp`
+  void DrawClipboardWindow(Windows& windows);               // `ui_stage_clipboard.cpp`
+  // L'ALBUM ET L'ARMURERIE : voir `ui_stage_account_storage.cpp`.
+  void DrawAccountStorageWindows(Windows& windows, Answers& answers);
+  void RegisterAccountStorageEscapes(Windows& windows);
   void DrawAchievementWindows(AchievementWindows& achievements);  // `ui_stage_achievements.cpp`
   void RegisterAchievementEscapes(AchievementWindows& achievements);
   void DrawQuestWindows(QuestWindows& quests, TrackerWindows& tracker);  // `ui_stage_quests.cpp`

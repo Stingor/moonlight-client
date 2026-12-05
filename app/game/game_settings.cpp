@@ -25,6 +25,7 @@
 #include "input/hotkey_file.h"
 #include "items/item_layout_file.h"
 #include "mvp/mvp_tracker_stage.h"
+#include "options/armory_options.h"
 #include "options/broadcast_balloon_options.h"
 #include "options/card_album_options.h"
 #include "options/context_menu_options.h"
@@ -156,6 +157,7 @@ void GameSettings::Refresh(UiStage::Windows& windows, std::uint32_t now_ms) {
   options_.card_album().NoteOpenKey(LabelOfBinding(bindings_.Of(GameAction::kOpenCardAlbum)));
   options_.pages().mvp_tracker->NoteOpenKey(
       LabelOfBinding(bindings_.Of(GameAction::kOpenMvpTracker)));
+  options_.pages().armory->NoteOpenKey(LabelOfBinding(bindings_.Of(GameAction::kOpenArmory)));
   options_.Refresh(windows.options->open, windows.options->section_tab,
                    windows.options->filter.front() != '\0');
   windows.card_album->look = options_.card_album().look();

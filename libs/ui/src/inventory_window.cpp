@@ -13,6 +13,7 @@
 // ⚠ POUR LA SEULE IDENTITÉ DES FENÊTRES DE CHARRETTE ET DE COFFRE : le fantôme
 // d'un glisser doit savoir s'il les survole. Aucun cycle — c'est la source qui
 // les inclut, et leurs en-têtes ne connaissent que celui du sac.
+#include "ro/ui/armory_window.h"
 #include "ro/ui/card_album_window.h"
 #include "ro/ui/cart_window.h"
 #include "ro/ui/count_field.h"
@@ -652,6 +653,11 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
       action.album_withdraw = *static_cast<const std::uint32_t*>(dropped->Data);
     }
     ImGui::EndDragDropTarget();
+  }
+  // UNE PIÈCE RANGÉE DE L'ARMURERIE LÂCHÉE SUR LE SAC : elle en sort. Sa charge
+  // a son propre nom, et la cible la lit elle-même.
+  if (const std::optional<std::uint32_t> piece_no = AcceptArmoryPieceDrop(); piece_no.has_value()) {
+    action.armory_withdraw = piece_no;
   }
   // La mesure que le calage relira : tout ce qui n'est pas des CASES.
   //

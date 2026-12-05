@@ -28,6 +28,7 @@ class BugReportOptions;
 class CallOptions;
 class CardAlbumOptions;
 class ClipboardOptions;
+class ArmoryOptions;
 class ConfirmationOptions;
 class CastBarOptions;
 class ChatWebOptions;
@@ -135,6 +136,8 @@ struct OptionPages {
   Held<DealRefusalOptions> deal_refusal;
   // Les questions qu'une case « Ne plus afficher » a fait taire.
   Held<ConfirmationOptions> confirmations;
+  // L'armurerie, à la suite des rangées du coffre.
+  Held<ArmoryOptions> armory;
   // Les liens, les images et les mentions du chat.
   Held<ChatWebOptions> chat_web;
   // `/notalkmsg` et `/notalkmsg2`.

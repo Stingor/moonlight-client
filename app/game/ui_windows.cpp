@@ -2,6 +2,7 @@
 
 // TOUT CE QUE `UiWindows` TIENT À PART, ICI COMPLET : c'est dans cette source,
 // et seulement dans elle, que ses fenêtres naissent et meurent. Voir `Held`.
+#include "ro/ui/armory_window.h"
 #include "ro/ui/bank_window.h"
 #include "ro/ui/book_window.h"
 #include "ro/ui/bug_report_window.h"

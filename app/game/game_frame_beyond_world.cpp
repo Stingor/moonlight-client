@@ -74,6 +74,7 @@
 #include "game/staff_trace_stage.h"
 #include "game/survivors_presence_mode.h"
 #include "game/trade_stages.h"
+#include "items/armory_desk.h"
 #include "items/warp_memo_report.h"
 #include "mvp/mvp_tracker_stage.h"
 #include "options/commands_page.h"
@@ -382,6 +383,12 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
   if (const ro::net::FrameOutcome albumed = card_album_.ApplyFrame(received, link_, now_ms);
       outcome == ro::net::FrameOutcome::kUnhandled) {
     outcome = albumed;
+  }
+  // ET L'ARMURERIE, hors du monde comme l'album : c'est un conteneur du compte
+  // Moonlight, pas du personnage.
+  if (const ro::net::FrameOutcome armored = pieces_.armory->ApplyFrame(received, now_ms);
+      outcome == ro::net::FrameOutcome::kUnhandled) {
+    outcome = armored;
   }
   // ET LE CARNET DE CHASSE MVP, daté sur l'horloge réelle : le serveur y date
   // tout en secondes. ⚠ DÈS LA POIGNÉE DE MAIN : l'invitation en attente

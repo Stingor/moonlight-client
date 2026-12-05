@@ -26668,3 +26668,123 @@ tr: Misión recomendada: %s (#%u)
 
 fr: Atlas des quêtes : %s (#%u)
 tr: Atlas de misiones: %s (#%u)
+
+fr: Ce compte de jeu n'est rattaché à aucun compte Moonlight : l'armurerie ne peut pas s'ouvrir.
+tr: Esta cuenta de juego no está vinculada a ninguna cuenta Moonlight: la armería no puede abrirse.
+
+fr: Ce geste attend déjà la réponse du serveur.
+tr: Esta acción ya espera la respuesta del servidor.
+
+fr: Ce serveur ne sert pas l'armurerie.
+tr: Este servidor no ofrece la armería.
+
+fr: Cette pièce est déjà rangée dans l'armurerie : le dépôt est refusé.
+tr: Esta pieza ya está guardada en la armería: el depósito se rechaza.
+
+fr: Cette pièce est déjà rangée.
+tr: Esta pieza ya está guardada.
+
+fr: Cette pièce est sortie par un autre personnage.
+tr: Otro personaje ha sacado esta pieza.
+
+fr: Cette pièce n'est pas dans votre Inventory.
+tr: Esta pieza no está en tu Inventory.
+
+fr: Cette pièce n'est plus dans l'armurerie.
+tr: Esta pieza ya no está en la armería.
+
+fr: Cette pièce ne peut pas être rangée : le storage la refuserait aussi.
+tr: Esta pieza no se puede guardar: el storage también la rechazaría.
+
+fr: Doucement : attendez un instant avant le geste suivant.
+tr: Con calma: espera un momento antes de la siguiente acción.
+
+fr: Impossible pendant un échange, une échoppe ou avec un storage ouvert.
+tr: Imposible durante un intercambio, con una tienda o con un storage abierto.
+
+fr: L'armurerie a refusé ce geste (code {}).
+tr: La armería ha rechazado esta acción (código {}).
+
+fr: L'armurerie est déjà ouverte sur un autre de vos comptes de jeu. Fermez-la là-bas d'abord.
+tr: La armería ya está abierta en otra de tus cuentas de juego. Ciérrala allí primero.
+
+fr: L'armurerie est indisponible pour le moment : réessayez dans un instant.
+tr: La armería no está disponible por ahora: inténtalo de nuevo en un momento.
+
+fr: L'armurerie est pleine.
+tr: La armería está llena.
+
+fr: L'armurerie n'a pas pu faire ce geste.
+tr: La armería no ha podido realizar esta acción.
+
+fr: L'armurerie n'est pas ouverte : rouvrez la fenêtre.
+tr: La armería no está abierta: vuelve a abrir la ventana.
+
+fr: La demande n'a pas pu partir : la connexion au serveur est coupée.
+tr: La petición no ha podido enviarse: la conexión con el servidor está cortada.
+
+fr: La liste de l'armurerie est arrivée incomplète : fermez et rouvrez la fenêtre.
+tr: La lista de la armería ha llegado incompleta: cierra y vuelve a abrir la ventana.
+
+fr: La pièce est dans votre Inventory.
+tr: La pieza está en tu Inventory.
+
+fr: La pièce est rangée dans l'armurerie.
+tr: La pieza está guardada en la armería.
+
+fr: La pièce n'est plus à cette place de l'Inventory.
+tr: La pieza ya no está en esa casilla del Inventory.
+
+fr: Le rangement de l'équipement non porté est déjà en cours.
+tr: El guardado del equipo no puesto ya está en curso.
+
+fr: Les sets ne sont pas encore servis par le serveur : seules les pièces se rangent pour l'instant.
+tr: El servidor aún no ofrece los sets: por ahora solo se guardan piezas.
+
+fr: Ouvrir l'armurerie
+tr: Abrir la armería
+
+fr: Quand un set se porte, les pièces qu'il remplace repartent à l'armurerie plutôt que dans l'Inventory. C'est la valeur de la case de la fiche d'un set à chaque entrée en jeu.
+tr: Al ponerse un set, las piezas que sustituye vuelven a la armería en lugar de al Inventory. Es el valor de la casilla de la ficha de un set cada vez que entras en el juego.
+
+fr: Rangement en cours : {} pièce(s) rangée(s)...
+tr: Guardando: {} pieza(s) guardada(s)...
+
+fr: Retirez d'abord cette pièce de l'équipement de rechange.
+tr: Quita primero esta pieza del equipo de cambio.
+
+fr: Rien à ranger : l'équipement porté, et ce que l'armurerie refuse, restent dans l'Inventory.
+tr: Nada que guardar: el equipo puesto, y lo que la armería rechaza, se quedan en el Inventory.
+
+fr: Seuls l'équipement et les costumes entrent dans l'armurerie.
+tr: Solo el equipo y los trajes entran en la armería.
+
+fr: Un item en location n'entre pas dans l'armurerie.
+tr: Un item de alquiler no entra en la armería.
+
+fr: Un storage d'équipement commun à tous les personnages de votre compte Moonlight. La touche se règle dans la configuration des raccourcis, sous « Armurerie ».
+tr: Un storage de equipo común a todos los personajes de tu cuenta Moonlight. La tecla se configura en los atajos, en «Armería».
+
+fr: Une pièce liée à un personnage, à une guilde ou à un groupe n'entre pas dans l'armurerie.
+tr: Una pieza vinculada a un personaje, a un clan o a un grupo no entra en la armería.
+
+fr: Vers l'armurerie
+tr: A la armería
+
+fr: Votre Inventory est plein.
+tr: Tu Inventory está lleno.
+
+fr: Votre compte n'a pas accès à l'armurerie.
+tr: Tu cuenta no tiene acceso a la armería.
+
+fr: Vous portez trop de poids pour la prendre.
+tr: Llevas demasiado peso para cogerla.
+
+fr: {} pièce(s) rangée(s) dans l'armurerie.
+tr: {} pieza(s) guardada(s) en la armería.
+
+fr: « {} » est dans votre Inventory.
+tr: «{}» está en tu Inventory.
+
+fr: « {} » est rangée dans l'armurerie.
+tr: «{}» está guardada en la armería.

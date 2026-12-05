@@ -78,6 +78,7 @@ constexpr std::array<ActionSavedNames, kNamedActionCount> kActionSavedNames = {{
     {GameAction::kOpenFriends, "friends"},
     {GameAction::kOpenBank, "bank"},
     {GameAction::kOpenCardAlbum, "card_album"},
+    {GameAction::kOpenArmory, "armory"},
     {GameAction::kOpenSkillBook, "skills"},
     {GameAction::kOpenChatMacros, "macros"},
     {GameAction::kOpenStyleEditor, "style"},
@@ -285,6 +286,7 @@ HotkeyTab TabOfAction(ActionRef action) {
     case GameAction::kOpenFriends:
     case GameAction::kOpenBank:
     case GameAction::kOpenCardAlbum:
+    case GameAction::kOpenArmory:
     case GameAction::kOpenSkillBook:
     case GameAction::kOpenChatMacros:
     case GameAction::kOpenStyleEditor:
@@ -431,6 +433,8 @@ std::string NameOfAction(ActionRef action) {
       return ro::core::Tr("Banque");
     case GameAction::kOpenCardAlbum:
       return ro::core::Tr("Album de cartes");
+    case GameAction::kOpenArmory:
+      return ro::core::Tr("Armurerie");
     case GameAction::kOpenSkillBook:
       return ro::core::Tr("Lancer un skill");
     case GameAction::kOpenChatMacros:

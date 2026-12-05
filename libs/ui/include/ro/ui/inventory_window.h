@@ -294,6 +294,9 @@ struct InventoryWindowView {
   bool cart_open = false;
   // L'ALBUM DE CARTES EST-IL OUVERT ? Alors une carte peut y aller par le menu.
   bool album_open = false;
+  // L'ARMURERIE EST-ELLE OUVERTE ? Alors une pièce d'équipement peut y aller
+  // par le menu.
+  bool armory_open = false;
   // CE QUE LE MENU D'UNE CASE SAIT D'AVANCE — album, vote shop, droits du staff —,
   // comme celui de tout lien d'objet. ⚠ DES VUES, qui ne valent que pour l'image.
   ItemLinkFacts link_facts;
@@ -495,6 +498,10 @@ struct InventoryWindowAction {
   // combien —, ou la pochette de cette carte vient d'être lâchée sur le sac.
   std::uint16_t to_album_slot = 0;
   std::uint32_t album_withdraw = 0;
+  // L'ARMURERIE. La pièce de cette place y entre (« Vers l'armurerie »), ou la
+  // pièce rangée de ce numéro vient d'être lâchée sur le sac.
+  std::uint16_t to_armory_slot = 0;
+  std::optional<std::uint32_t> armory_withdraw;
   // UN GESTE DU MENU COMMUN DES OBJETS — décrire, relayer, chercher, interroger —,
   // que `app` joue comme celui de tout lien d'objet.
   HeldItemGesture item_gesture;

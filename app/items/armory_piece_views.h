@@ -1,0 +1,102 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "ro/render/item_icons.h"
+#include "ro/sim/armory.h"
+#include "ro/sim/inventory.h"
+#include "ro/ui/armory_window.h"
+#include "ro/vfs/item_table.h"
+#include "ro/vfs/item_words.h"
+#include "ro/vfs/random_option_names.h"
+
+namespace moonclient {
+
+// LES PIÈCES DE L'ARMURERIE, TELLES QUE LA FENÊTRE LES MONTRE : composées
+// depuis l'état de `sim` et le sac du personnage connecté.
+
+// Ce que la composition lit de l'installation. ⚠ DES POINTEURS : chacun peut
+// manquer, et la pièce se montre alors avec moins — un nom de repli, sans
+// icône, des options par leur numéro.
+struct ArmoryTables {
+  const ro::vfs::ItemTable* items = nullptr;
+  const ro::vfs::ItemWords* words = nullptr;
+  ro::render::ItemIcons* icons = nullptr;
+  const ro::vfs::RandomOptionNames* option_names = nullptr;
+};
+
+// LE NOM COMPOSÉ D'UNE PIÈCE — raffinement, grade, emplacements —, ou un
+// repli qui dit au moins son identifiant.
+[[nodiscard]] std::string ArmoryPieceName(const ro::sim::InventoryItem& item,
+                                          const ArmoryTables& tables);
+
+// LA FAMILLE D'UNE PIÈCE, d'après où elle se porte. Un costume est un costume
+// quel que soit l'étage qu'il coiffe ; une arme à deux mains est une arme.
+[[nodiscard]] ro::ui::ArmoryFamily ArmoryFamilyOf(std::uint32_t wearable_at) noexcept;
+
+// LA PIÈCE « SUR MOI », RETROUVÉE DANS LE SAC.
+//
+// ⚠ LA PLACE QUE TIENT `sim::Armory` EST UNE PHOTO prise à l'envoi : le sac a pu
+// bouger depuis. Elle sert si l'objet qui s'y trouve est bien le même —
+// identifiant, raffinement, grade, cards et options ; sinon on cherche ailleurs
+// dans le sac un objet identique. Nul quand le sac ne l'a plus.
+[[nodiscard]] const ro::sim::InventoryItem* ArmoryPieceInBag(const ro::sim::ArmoryPiece& piece,
+                                                             const ro::sim::Inventory& bag);
+
+// L'ARMURERIE ACCEPTERAIT-ELLE CET OBJET DU SAC dans « Ranger l'équipement non
+// porté » ? Ce que le client sait juger : une pièce d'équipement, seule, non
+// portée, non louée, hors de l'équipement d'ombre et des munitions. Le serveur
+// juge le reste, et son verdict dit ce qu'il a rangé.
+[[nodiscard]] bool ArmoryTakesUnworn(const ro::sim::InventoryItem& item) noexcept;
+[[nodiscard]] int ArmoryUnwornCount(const ro::sim::Inventory& bag);
+
+class ArmoryPieceViews {
+ public:
+  // Recompose les vues quand l'une de leurs sources a changé : les pièces,
+  // les commandes en vol, le sac, la langue ou les tables. Vrai si elles ont
+  // été refaites.
+  bool Refresh(const ro::sim::Armory& armory, const ro::sim::Inventory& bag,
+               const ArmoryTables& tables);
+
+  // ⚠ DES VUES SUR CETTE COMPOSITION : elles valent jusqu'au prochain
+  // `Refresh` qui recompose.
+  [[nodiscard]] std::span<const ro::ui::ArmoryPieceView> pieces() const noexcept { return views_; }
+  // CHANGE À CHAQUE RECOMPOSITION : c'est ce qui refait les filtres et les tris
+  // de la fenêtre.
+  [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
+
+  // Oublie tout : la prochaine composition se fera.
+  void Forget() noexcept { composed_ = false; }
+
+ private:
+  // Ce qui a produit la dernière composition.
+  struct Sources {
+    std::uint32_t pieces = 0;
+    std::uint32_t orders = 0;
+    std::uint32_t bag = 0;
+    std::size_t language = 0;
+    const ro::vfs::ItemTable* items = nullptr;
+    const ro::vfs::RandomOptionNames* option_names = nullptr;
+    bool operator==(const Sources&) const = default;
+  };
+
+  std::vector<ro::ui::ArmoryPieceView> views_;
+  // LES TEXTES QUE LES VUES REGARDENT. ⚠ ÉCRITS EN ENTIER AVANT QU'AUCUNE VUE
+  // NE S'Y POSE : une chaîne courte vit dans son objet, et un vecteur qui
+  // s'agrandit la déplacerait sous la vue.
+  std::vector<std::string> names_;
+  std::vector<std::string> card_texts_;
+  std::vector<std::string> option_texts_;
+  std::vector<std::string_view> card_views_;
+  std::vector<std::string_view> option_views_;
+  Sources sources_;
+  bool composed_ = false;
+  std::uint32_t revision_ = 0;
+};
+
+}  // namespace moonclient

@@ -26668,3 +26668,123 @@ tr: Recommended quest: %s (#%u)
 
 fr: Atlas des quêtes : %s (#%u)
 tr: Quest atlas: %s (#%u)
+
+fr: Ce compte de jeu n'est rattaché à aucun compte Moonlight : l'armurerie ne peut pas s'ouvrir.
+tr: This game account is not linked to any Moonlight account: the armory cannot open.
+
+fr: Ce geste attend déjà la réponse du serveur.
+tr: This action is already waiting for the server's answer.
+
+fr: Ce serveur ne sert pas l'armurerie.
+tr: This server does not offer the armory.
+
+fr: Cette pièce est déjà rangée dans l'armurerie : le dépôt est refusé.
+tr: This piece is already stored in the armory: the deposit is refused.
+
+fr: Cette pièce est déjà rangée.
+tr: This piece is already stored.
+
+fr: Cette pièce est sortie par un autre personnage.
+tr: This piece was taken out by another character.
+
+fr: Cette pièce n'est pas dans votre Inventory.
+tr: This piece is not in your Inventory.
+
+fr: Cette pièce n'est plus dans l'armurerie.
+tr: This piece is no longer in the armory.
+
+fr: Cette pièce ne peut pas être rangée : le storage la refuserait aussi.
+tr: This piece cannot be stored: the storage would refuse it too.
+
+fr: Doucement : attendez un instant avant le geste suivant.
+tr: Easy: wait a moment before the next action.
+
+fr: Impossible pendant un échange, une échoppe ou avec un storage ouvert.
+tr: Not possible during a trade, while vending, or with a storage open.
+
+fr: L'armurerie a refusé ce geste (code {}).
+tr: The armory refused this action (code {}).
+
+fr: L'armurerie est déjà ouverte sur un autre de vos comptes de jeu. Fermez-la là-bas d'abord.
+tr: The armory is already open on another of your game accounts. Close it there first.
+
+fr: L'armurerie est indisponible pour le moment : réessayez dans un instant.
+tr: The armory is unavailable right now: try again in a moment.
+
+fr: L'armurerie est pleine.
+tr: The armory is full.
+
+fr: L'armurerie n'a pas pu faire ce geste.
+tr: The armory could not perform this action.
+
+fr: L'armurerie n'est pas ouverte : rouvrez la fenêtre.
+tr: The armory is not open: reopen the window.
+
+fr: La demande n'a pas pu partir : la connexion au serveur est coupée.
+tr: The request could not be sent: the connection to the server is down.
+
+fr: La liste de l'armurerie est arrivée incomplète : fermez et rouvrez la fenêtre.
+tr: The armory list arrived incomplete: close and reopen the window.
+
+fr: La pièce est dans votre Inventory.
+tr: The piece is in your Inventory.
+
+fr: La pièce est rangée dans l'armurerie.
+tr: The piece is stored in the armory.
+
+fr: La pièce n'est plus à cette place de l'Inventory.
+tr: The piece is no longer at that Inventory slot.
+
+fr: Le rangement de l'équipement non porté est déjà en cours.
+tr: Storing unworn equipment is already under way.
+
+fr: Les sets ne sont pas encore servis par le serveur : seules les pièces se rangent pour l'instant.
+tr: Sets are not served by the server yet: only pieces can be stored for now.
+
+fr: Ouvrir l'armurerie
+tr: Open the armory
+
+fr: Quand un set se porte, les pièces qu'il remplace repartent à l'armurerie plutôt que dans l'Inventory. C'est la valeur de la case de la fiche d'un set à chaque entrée en jeu.
+tr: When a set is worn, the pieces it replaces go back to the armory instead of the Inventory. This is the value of the set sheet's checkbox each time you enter the game.
+
+fr: Rangement en cours : {} pièce(s) rangée(s)...
+tr: Storing: {} piece(s) stored...
+
+fr: Retirez d'abord cette pièce de l'équipement de rechange.
+tr: Remove this piece from the switch equipment first.
+
+fr: Rien à ranger : l'équipement porté, et ce que l'armurerie refuse, restent dans l'Inventory.
+tr: Nothing to store: worn equipment, and what the armory refuses, stay in the Inventory.
+
+fr: Seuls l'équipement et les costumes entrent dans l'armurerie.
+tr: Only equipment and costumes go into the armory.
+
+fr: Un item en location n'entre pas dans l'armurerie.
+tr: A rental item cannot go into the armory.
+
+fr: Un storage d'équipement commun à tous les personnages de votre compte Moonlight. La touche se règle dans la configuration des raccourcis, sous « Armurerie ».
+tr: An equipment storage shared by all the characters of your Moonlight account. Its key is set in the hotkey configuration, under "Armory".
+
+fr: Une pièce liée à un personnage, à une guilde ou à un groupe n'entre pas dans l'armurerie.
+tr: A piece bound to a character, a guild or a party cannot go into the armory.
+
+fr: Vers l'armurerie
+tr: To the armory
+
+fr: Votre Inventory est plein.
+tr: Your Inventory is full.
+
+fr: Votre compte n'a pas accès à l'armurerie.
+tr: Your account has no access to the armory.
+
+fr: Vous portez trop de poids pour la prendre.
+tr: You are carrying too much weight to take it.
+
+fr: {} pièce(s) rangée(s) dans l'armurerie.
+tr: {} piece(s) stored in the armory.
+
+fr: « {} » est dans votre Inventory.
+tr: "{}" is in your Inventory.
+
+fr: « {} » est rangée dans l'armurerie.
+tr: "{}" is stored in the armory.

@@ -1,6 +1,7 @@
 #include "game/ui_answers.h"
 
 // TOUT CE QUE `UiAnswers` TIENT À PART, ICI COMPLET : voir `Held`.
+#include "ro/ui/armory_window.h"
 #include "ro/ui/bank_window.h"
 #include "ro/ui/book_window.h"
 #include "ro/ui/bug_report_window.h"
