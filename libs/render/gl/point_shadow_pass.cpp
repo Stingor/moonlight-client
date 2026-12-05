@@ -48,6 +48,7 @@ ActorShadowKey ActorShadowKeyOf(const DrawnActor& drawn) {
                         .ground_position = drawn.ground_position,
                         .scale = drawn.scale,
                         .height_scale = drawn.height_scale,
+                        .body_stretch = drawn.body_stretch,
                         .part_offset_pixels = drawn.part_offset_pixels,
                         .screen_offset_pixels = drawn.screen_offset_pixels,
                         .layer_spin_degrees = drawn.layer_spin_degrees,

@@ -12,8 +12,13 @@
 
 using Catch::Approx;
 using ro::sim::JumpLiftAt;
+using ro::sim::JumpStretch;
+using ro::sim::JumpStretchAt;
+using ro::sim::kJumpCrestMs;
 using ro::sim::kJumpCrestUnits;
+using ro::sim::kJumpCrouchMs;
 using ro::sim::kJumpDurationMs;
+using ro::sim::kJumpTouchdownMs;
 
 namespace {
 
@@ -38,13 +43,66 @@ TEST_CASE("Saut : l'arc part du sol, culmine au milieu et retombe au sol", "[sim
   const ro::sim::Actor& acolyte = *world.Find(kAcolyteId);
 
   CHECK(JumpLiftAt(acolyte, kJumpMs) == 0.0F);
-  CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpDurationMs / 2) == Approx(kJumpCrestUnits));
-  // Symétrique : la montée et la descente prennent le même temps.
-  CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpDurationMs / 4) ==
-        Approx(JumpLiftAt(acolyte, kJumpMs + kJumpDurationMs * 3 / 4)));
+  // Tassé, il ne quitte pas encore le sol.
+  CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpCrouchMs) == 0.0F);
+  CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpCrestMs) == Approx(kJumpCrestUnits));
+  // Symétrique autour du sommet : la montée et la descente prennent le même temps.
+  constexpr std::uint32_t kQuarterArcMs = (kJumpTouchdownMs - kJumpCrouchMs) / 4;
+  CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpCrestMs - kQuarterArcMs) ==
+        Approx(JumpLiftAt(acolyte, kJumpMs + kJumpCrestMs + kQuarterArcMs)));
+  // Il touche le sol avant la fin du saut, et y amortit sa réception.
+  CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpTouchdownMs) == 0.0F);
   CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpDurationMs) == 0.0F);
   // 🔴 LA CASE NE BOUGE PAS : le saut est purement cosmétique.
   CHECK(acolyte.position == ro::sim::CellPosition{40, 50, 0});
+}
+
+TEST_CASE("Saut : le corps se tasse, s'étire en l'air et s'écrase à la réception", "[sim][jump]") {
+  ro::sim::World world = WorldWithAcolyte();
+  const ro::sim::Actor& acolyte = *world.Find(kAcolyteId);
+  // Hors d'un saut, aucune déformation.
+  CHECK(JumpStretchAt(acolyte, kJumpMs).height_scale == 1.0F);
+  REQUIRE(world.RecordJump(kAcolyteId, kJumpMs));
+
+  const JumpStretch start = JumpStretchAt(acolyte, kJumpMs);
+  CHECK(start.height_scale == Approx(1.0F));
+  CHECK(start.width_scale == Approx(1.0F));
+
+  // Au décollage, tassé ET élargi.
+  const JumpStretch crouched = JumpStretchAt(acolyte, kJumpMs + kJumpCrouchMs - 1);
+  CHECK(crouched.height_scale < 0.85F);
+  CHECK(crouched.width_scale > 1.0F);
+
+  // En poussant, étiré ET affiné.
+  constexpr std::uint32_t kPushedMs = kJumpCrouchMs + 30;
+  const JumpStretch pushed = JumpStretchAt(acolyte, kJumpMs + kPushedMs);
+  CHECK(pushed.height_scale > 1.05F);
+  CHECK(pushed.width_scale < 1.0F);
+
+  // Au sommet, sa forme.
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpCrestMs).height_scale == Approx(1.0F));
+
+  // En retombant, étiré ; à l'impact, écrasé.
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpTouchdownMs - 1).height_scale > 1.0F);
+  constexpr std::uint32_t kImpactedMs = kJumpTouchdownMs + 20;
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kImpactedMs).height_scale < 0.9F);
+
+  // Il se redresse à la fin : la forme est continue avec celle d'après le saut.
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpDurationMs - 1).height_scale ==
+        Approx(1.0F).margin(0.01F));
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpDurationMs).height_scale == 1.0F);
+}
+
+TEST_CASE("Saut : l'ombre rétrécit avec la hauteur, et seulement en l'air", "[sim][jump]") {
+  ro::sim::World world = WorldWithAcolyte();
+  REQUIRE(world.RecordJump(kAcolyteId, kJumpMs));
+  const ro::sim::Actor& acolyte = *world.Find(kAcolyteId);
+
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpCrouchMs / 2).shadow_scale == 1.0F);
+  const float at_crest = JumpStretchAt(acolyte, kJumpMs + kJumpCrestMs).shadow_scale;
+  CHECK(at_crest < 0.6F);
+  CHECK(at_crest > 0.5F);
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kJumpTouchdownMs).shadow_scale == 1.0F);
 }
 
 TEST_CASE("Saut : en l'air, un second saut ne relance pas l'arc", "[sim][jump]") {
@@ -71,6 +129,5 @@ TEST_CASE("Saut : la réannonce d'un pas garde le saut en cours", "[sim][jump]")
   announced.kind = ro::sim::ActorKind::kPlayer;
   announced.position = ro::sim::CellPosition{41, 50, 0};
   world.Spawn(announced);
-  CHECK(JumpLiftAt(*world.Find(kAcolyteId), kJumpMs + kJumpDurationMs / 2) ==
-        Approx(kJumpCrestUnits));
+  CHECK(JumpLiftAt(*world.Find(kAcolyteId), kJumpMs + kJumpCrestMs) == Approx(kJumpCrestUnits));
 }

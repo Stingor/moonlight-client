@@ -37,6 +37,7 @@ struct ActorShadowKey {
   glm::vec3 ground_position{0.0F};
   float scale = 0.0F;
   float height_scale = 0.0F;
+  glm::vec2 body_stretch{0.0F};
   // Ce que le peintre applique encore à la silhouette à chaque image. L'alpha de
   // la teinte en est, car la silhouette se découpe sur l'alpha final.
   std::array<glm::vec2, kActorPartCount> part_offset_pixels{};

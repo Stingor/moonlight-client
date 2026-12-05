@@ -16,7 +16,8 @@ namespace {
 // Les pieds d'un corps qui vole ne touchent pas l'eau.
 [[nodiscard]] bool Airborne(const DrawnActor& drawn) {
   const std::optional<float> lift = PaintedLiftPixels(*drawn.actor);
-  return lift.has_value() && *lift * drawn.scale * drawn.height_scale >= kRippleAirborneLiftPixels;
+  return lift.has_value() && *lift * drawn.scale * drawn.height_scale * drawn.body_stretch.y >=
+                                 kRippleAirborneLiftPixels;
 }
 
 [[nodiscard]] bool InWater(const WaterDepthMap& depth_map, float x, float z) {

@@ -596,15 +596,12 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
           corner.y -= part_offset.y;
         }
       }
-      if (drawn.scale != 1.0F) {
-        for (glm::vec2& corner : scaled.corners) {
-          corner *= drawn.scale;
-        }
-      }
-      if (drawn.height_scale != 1.0F) {
-        for (glm::vec2& corner : scaled.corners) {
-          corner.y *= drawn.height_scale;
-        }
+      // L'ÉCHELLE, L'ÉCRASEMENT, puis la déformation propre au corps ou à l'ombre.
+      const glm::vec2 stretch =
+          glm::vec2(drawn.scale, drawn.scale * drawn.height_scale) *
+          (layered ? drawn.body_stretch : glm::vec2(drawn.shadow_scale, drawn.shadow_scale));
+      for (glm::vec2& corner : scaled.corners) {
+        corner *= stretch;
       }
       // LA CULBUTE : le calque tourne sur son propre centre, une fois tassé.
       if (layered && drawn.layer_spin_degrees != 0.0F) {

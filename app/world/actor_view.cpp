@@ -689,6 +689,9 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
                                 BodyJitter(id, now_ms, pose.jitter_pixels) + hover_offset,
                                 pose.height_scale};
     body.shadow_ground_height = standing[1];
+    const ro::sim::JumpStretch jump = ro::sim::JumpStretchAt(actor, now_ms);
+    body.body_stretch = glm::vec2(jump.width_scale, jump.height_scale);
+    body.shadow_scale = jump.shadow_scale;
     swing_layers(body);
     BlendLayers(pose, weapon_echo_frame, body);
     scene.drawn.push_back(body);

@@ -268,6 +268,7 @@ void EffectSpriteLightsOf(std::span<const DrawnActor> sprites, const BillboardBa
       for (glm::vec2& corner : pixels) {
         corner *= drawn.scale;
         corner.y *= drawn.height_scale;
+        corner *= drawn.body_stretch;
         corner += drawn.screen_offset_pixels;
       }
       std::array<std::uint8_t, 4> tint{};

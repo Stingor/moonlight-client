@@ -73,6 +73,13 @@ struct DrawnActor {
   // comptés depuis le sol où l'acteur se tient, si bien que multiplier leur
   // ordonnée écrase vers le bas et non vers le milieu.
   float height_scale = 1.0F;
+  // LA DÉFORMATION DU CORPS SEUL, en plus de l'échelle : x l'élargit, y
+  // l'étire. Ancrée aux pieds comme `height_scale`, mais l'ombre n'en prend
+  // rien : c'est le corps qui se tasse pour sauter, pas le sol.
+  glm::vec2 body_stretch{1.0F, 1.0F};
+  // DE COMBIEN L'OMBRE RÉTRÉCIT, en plus de l'échelle ; un pour aucune. Un corps
+  // qui s'éloigne du sol y laisse une ombre plus petite.
+  float shadow_scale = 1.0F;
   // DE COMBIEN CHAQUE CALQUE S'ÉLARGIT, en pixels d'ÉCRAN, sur chacun de ses
   // quatre côtés — après l'échelle, comme le client l'ajoute au rectangle déjà
   // projeté. Zéro pour tout acteur ; le halo d'un sprite éclatant en porte un.
