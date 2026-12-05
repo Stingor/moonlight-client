@@ -26875,3 +26875,57 @@ tr: This character holds no piece from the armory.
 
 fr: Dans l'Inventory
 tr: In the Inventory
+
+fr: Saut
+tr: Jump
+
+fr: Régler la forme du saut
+tr: Tune the jump shape
+
+fr: Règle le saut de tous les personnages, sur ce client seulement : le tassement avant de quitter le sol, l'étirement en l'air et l'écrasement à la réception.
+tr: Tunes every character's jump, on this client only: the crouch before leaving the ground, the stretch in the air and the squash on landing.
+
+fr: Le saut dure toujours 600 ms, le délai du serveur : les temps réglés ici sont pris dedans.
+tr: A jump always lasts 600 ms, the server's delay: the times set here are taken from it.
+
+fr: Rien n'est retenu. « Copier les valeurs » les met dans le presse-papiers, pour les fixer dans le code.
+tr: Nothing is saved. "Copy the values" puts them on the clipboard, to set them in the code.
+
+fr: Hauteur du sommet
+tr: Crest height
+
+fr: Tassement (ms)
+tr: Crouch (ms)
+
+fr: Hauteur tassé
+tr: Crouched height
+
+fr: Poussée (ms)
+tr: Push (ms)
+
+fr: Hauteur en poussant
+tr: Height while pushing
+
+fr: Hauteur en retombant
+tr: Height while falling
+
+fr: Réception (ms)
+tr: Landing (ms)
+
+fr: Impact (ms)
+tr: Impact (ms)
+
+fr: Hauteur à l'impact
+tr: Height on impact
+
+fr: Conservation du volume
+tr: Volume keeping
+
+fr: Ombre au sommet (perte)
+tr: Shadow at crest (loss)
+
+fr: Rétablir le saut
+tr: Reset the jump
+
+fr: Copier les valeurs
+tr: Copy the values

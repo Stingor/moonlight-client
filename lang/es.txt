@@ -26875,3 +26875,57 @@ tr: Este personaje no tiene ninguna pieza de la armería.
 
 fr: Dans l'Inventory
 tr: En el Inventory
+
+fr: Saut
+tr: Salto
+
+fr: Régler la forme du saut
+tr: Ajustar la forma del salto
+
+fr: Règle le saut de tous les personnages, sur ce client seulement : le tassement avant de quitter le sol, l'étirement en l'air et l'écrasement à la réception.
+tr: Ajusta el salto de todos los personajes, solo en este cliente: el agachado antes de dejar el suelo, el estiramiento en el aire y el aplastamiento al aterrizar.
+
+fr: Le saut dure toujours 600 ms, le délai du serveur : les temps réglés ici sont pris dedans.
+tr: El salto siempre dura 600 ms, el plazo del servidor: los tiempos ajustados aquí se toman de él.
+
+fr: Rien n'est retenu. « Copier les valeurs » les met dans le presse-papiers, pour les fixer dans le code.
+tr: No se guarda nada. «Copiar los valores» los pone en el portapapeles, para fijarlos en el código.
+
+fr: Hauteur du sommet
+tr: Altura de la cima
+
+fr: Tassement (ms)
+tr: Agachado (ms)
+
+fr: Hauteur tassé
+tr: Altura agachado
+
+fr: Poussée (ms)
+tr: Impulso (ms)
+
+fr: Hauteur en poussant
+tr: Altura al impulsarse
+
+fr: Hauteur en retombant
+tr: Altura al caer
+
+fr: Réception (ms)
+tr: Aterrizaje (ms)
+
+fr: Impact (ms)
+tr: Impacto (ms)
+
+fr: Hauteur à l'impact
+tr: Altura en el impacto
+
+fr: Conservation du volume
+tr: Conservación del volumen
+
+fr: Ombre au sommet (perte)
+tr: Sombra en la cima (pérdida)
+
+fr: Rétablir le saut
+tr: Restablecer el salto
+
+fr: Copier les valeurs
+tr: Copiar los valores

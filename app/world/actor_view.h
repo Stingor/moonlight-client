@@ -25,6 +25,7 @@
 #include "ro/render/vanish_fade.h"
 #include "ro/sim/actor.h"
 #include "ro/sim/combat_notice.h"
+#include "ro/sim/jump.h"
 #include "ro/sim/walk_path.h"
 #include "ro/sim/world_fwd.h"
 
@@ -594,6 +595,8 @@ struct ComposedScene {
   std::uint32_t leave_fade_ms = ro::render::kClientLeaveFadeMs;
   // Et ce que le joueur règle pour mieux voir les gestes : voir `MotionAt`.
   ReadableMotion readable_motion;
+  // LA FORME DU SAUT, que l'établi du staff peut régler : voir `TunedJumpShape`.
+  ro::sim::JumpShape jump_shape;
   // LES ACTEURS SORTIS DE VUE qui s'effacent encore : des copies, que le monde
   // a déjà oubliées. `Clear` n'y touche pas ; un changement de carte, si.
   std::vector<ro::sim::FadingActor> fading;

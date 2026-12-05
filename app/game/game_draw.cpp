@@ -53,6 +53,7 @@
 #include "world/grey_world_view.h"
 #include "world/ground_unit_view.h"
 #include "world/hit_popups.h"
+#include "world/jump_tuning.h"
 #include "world/map_sprites.h"
 #include "world/music_player_stage.h"
 #include "world/overlay_view.h"
@@ -736,10 +737,10 @@ void Game::ComposeActors(std::uint32_t now_ms, const ro::ui::PickTuning& pick_tu
     // LA TEINTE QUI RESTE se relit avant la scène qui la montre.
     pieces_.ailment_tints->Observe(world_, now_ms);
     TimeComposedScene(settings_->options().graphics(), scene_actors_);
+    scene_actors_.jump_shape = TunedJumpShape(windows_.staff_tools->jump, Rights().staff_tools);
     SceneCensus census = ComposeScene(
-        pieces_.wardrobe->has_value() ? &**pieces_.wardrobe : nullptr, world_, planner_, (*stage_),
-        camera_.yaw_degrees, now_ms, elapsed_ms, &styles_, scene_actors_, ghosts_, drops_,
-        pieces_.frozen_poses,
+        &**pieces_.wardrobe, world_, planner_, (*stage_), camera_.yaw_degrees, now_ms, elapsed_ms,
+        &styles_, scene_actors_, ghosts_, drops_, pieces_.frozen_poses,
         ActorLightingOf(settings_->options().graphics(),
                         sun_shadows ? &stage_->ground_laid_light : &stage_->ground_light,
                         &*pieces_.ailment_tints));
@@ -778,8 +779,7 @@ void Game::ComposeActors(std::uint32_t now_ms, const ro::ui::PickTuning& pick_tu
     // ET L'ÉTAPE SUIVANTE D'UN CLIC LOINTAIN, quand la précédente s'achève.
     ContinueLongWalk(link_, world_, planner_, grimoire_.approach_clock(),
                      world_mouse_.deferred_walk, now_ms);
-    ReportMissingSprites(pieces_.wardrobe->has_value() ? &**pieces_.wardrobe : nullptr,
-                         reported_missing_);
+    ReportMissingSprites(&**pieces_.wardrobe, reported_missing_);
     NoteScreenTargets();
   }
 

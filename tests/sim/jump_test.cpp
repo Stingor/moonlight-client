@@ -2,6 +2,7 @@
 
 #include "ro/sim/jump.h"
 
+#include <cmath>
 #include <cstdint>
 
 #include <catch2/catch_approx.hpp>
@@ -130,4 +131,47 @@ TEST_CASE("Saut : la réannonce d'un pas garde le saut en cours", "[sim][jump]")
   announced.position = ro::sim::CellPosition{41, 50, 0};
   world.Spawn(announced);
   CHECK(JumpLiftAt(*world.Find(kAcolyteId), kJumpMs + kJumpCrestMs) == Approx(kJumpCrestUnits));
+}
+
+TEST_CASE("Saut : une forme réglée change l'arc et la déformation", "[sim][jump]") {
+  ro::sim::World world = WorldWithAcolyte();
+  REQUIRE(world.RecordJump(kAcolyteId, kJumpMs));
+  const ro::sim::Actor& acolyte = *world.Find(kAcolyteId);
+
+  constexpr std::uint32_t kLandingMs = 100;
+  ro::sim::JumpShape shape;
+  shape.crest_units = kJumpCrestUnits * 2.0F;
+  shape.crouch_ms = 0;
+  shape.landing_ms = kLandingMs;
+  // Sans tassement, l'arc part de zéro et culmine au milieu du temps en l'air.
+  constexpr std::uint32_t kCrestMs = (kJumpDurationMs - kLandingMs) / 2;
+  CHECK(JumpLiftAt(acolyte, kJumpMs + kCrestMs, shape) == Approx(shape.crest_units));
+  // Et il pousse dès le départ.
+  CHECK(JumpStretchAt(acolyte, kJumpMs + 1, shape).height_scale > 1.0F);
+  // L'ombre perd la même part au sommet, quelle que soit la hauteur de l'arc.
+  CHECK(JumpStretchAt(acolyte, kJumpMs + kCrestMs, shape).shadow_scale ==
+        Approx(1.0F - shape.shadow_shrink_at_crest));
+}
+
+TEST_CASE("Saut : une forme déréglée garde des phases dans l'ordre", "[sim][jump]") {
+  ro::sim::World world = WorldWithAcolyte();
+  REQUIRE(world.RecordJump(kAcolyteId, kJumpMs));
+  const ro::sim::Actor& acolyte = *world.Find(kAcolyteId);
+
+  // Des temps qui ne tiennent pas dans le saut, et des phases nulles.
+  ro::sim::JumpShape shape;
+  shape.crouch_ms = kJumpDurationMs;
+  shape.landing_ms = 0;
+  shape.push_ms = kJumpDurationMs;
+  shape.impact_ms = 0;
+  for (std::uint32_t elapsed_ms = 0; elapsed_ms <= kJumpDurationMs; ++elapsed_ms) {
+    const JumpStretch stretch = JumpStretchAt(acolyte, kJumpMs + elapsed_ms, shape);
+    const float lift = JumpLiftAt(acolyte, kJumpMs + elapsed_ms, shape);
+    REQUIRE(std::isfinite(stretch.height_scale));
+    REQUIRE(std::isfinite(stretch.width_scale));
+    REQUIRE(std::isfinite(lift));
+    REQUIRE(lift >= 0.0F);
+  }
+  // Il reste un arc en l'air.
+  CHECK(JumpLiftAt(acolyte, kJumpMs + kJumpDurationMs / 2, shape) > 0.0F);
 }

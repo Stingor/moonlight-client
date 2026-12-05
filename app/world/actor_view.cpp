@@ -593,7 +593,7 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
     // LE SAUT MONTE LE CORPS, pas son ombre : elle reste sur `standing`.
     const float height = ground[1] +
                          (pose.up_pixels + lifted) / ro::render::kSpritePixelsPerWorldUnit +
-                         ro::sim::JumpLiftAt(actor, now_ms);
+                         ro::sim::JumpLiftAt(actor, now_ms, scene.jump_shape);
     const float scale = ro::render::BodyScaleAfterEffects(played_effects);
     const glm::vec3 feet(ground[0], height, ground[2]);
     // LA PLANTE DE L'HALLUCINATION, posée où l'acteur se tient.
@@ -689,7 +689,7 @@ SceneCensus ComposeScene(ro::render::ActorWardrobe* wardrobe, const ro::sim::Wor
                                 BodyJitter(id, now_ms, pose.jitter_pixels) + hover_offset,
                                 pose.height_scale};
     body.shadow_ground_height = standing[1];
-    const ro::sim::JumpStretch jump = ro::sim::JumpStretchAt(actor, now_ms);
+    const ro::sim::JumpStretch jump = ro::sim::JumpStretchAt(actor, now_ms, scene.jump_shape);
     body.body_stretch = glm::vec2(jump.width_scale, jump.height_scale);
     body.shadow_scale = jump.shadow_scale;
     swing_layers(body);

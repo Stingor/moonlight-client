@@ -363,7 +363,72 @@ void DrawPicking(PickTuningLook& look, const SkinArt& art) {
   ImGui::EndDisabled();
 }
 
+constexpr std::array<const char*, 3> kJumpShapeHelp = {
+    core::TrText("Règle le saut de tous les personnages, sur ce client seulement : le tassement "
+                 "avant de quitter le sol, l'étirement en l'air et l'écrasement à la réception."),
+    core::TrText("Le saut dure toujours 600 ms, le délai du serveur : les temps réglés ici sont "
+                 "pris dedans."),
+    core::TrText("Rien n'est retenu. « Copier les valeurs » les met dans le presse-papiers, pour "
+                 "les fixer dans le code."),
+};
+
+// Les bornes des curseurs du saut : de quoi exagérer, sans retourner le corps.
+constexpr float kHighestCrestUnits = 25.0F;
+constexpr int kLongestGroundPhaseMs = 200;
+constexpr int kLongestStretchMs = 100;
+constexpr float kFlattestHeight = 0.5F;
+constexpr float kTallestHeight = 1.5F;
+constexpr float kMostShadowShrink = 0.9F;
+
+// LA FORME DU SAUT : voir `StaffJumpShape`.
+void DrawJumpShape(StaffJumpShape& jump, const SkinArt& art) {
+  ImGui::SeparatorText(core::Tr("Saut"));
+  static_cast<void>(SkinCheckBox(core::Tr("Régler la forme du saut"), &jump.tuned, art));
+  ImGui::SameLine();
+  SkinHelpMarker(core::Tr("Régler la forme du saut"), kJumpShapeHelp);
+  ImGui::BeginDisabled(!jump.tuned);
+  static_cast<void>(SkinSliderFloat(core::Tr("Hauteur du sommet"), &jump.crest_units, 0.0F,
+                                    kHighestCrestUnits, art, "%.1f"));
+  static_cast<void>(
+      SkinSliderInt(core::Tr("Tassement (ms)"), &jump.crouch_ms, 0, kLongestGroundPhaseMs, art));
+  static_cast<void>(SkinSliderFloat(core::Tr("Hauteur tassé"), &jump.crouch_height, kFlattestHeight,
+                                    1.0F, art, "%.2f"));
+  static_cast<void>(
+      SkinSliderInt(core::Tr("Poussée (ms)"), &jump.push_ms, 1, kLongestStretchMs, art));
+  static_cast<void>(SkinSliderFloat(core::Tr("Hauteur en poussant"), &jump.push_height, 1.0F,
+                                    kTallestHeight, art, "%.2f"));
+  static_cast<void>(SkinSliderFloat(core::Tr("Hauteur en retombant"), &jump.fall_height, 1.0F,
+                                    kTallestHeight, art, "%.2f"));
+  static_cast<void>(
+      SkinSliderInt(core::Tr("Réception (ms)"), &jump.landing_ms, 2, kLongestGroundPhaseMs, art));
+  static_cast<void>(
+      SkinSliderInt(core::Tr("Impact (ms)"), &jump.impact_ms, 1, kLongestStretchMs, art));
+  static_cast<void>(SkinSliderFloat(core::Tr("Hauteur à l'impact"), &jump.landing_height,
+                                    kFlattestHeight, 1.0F, art, "%.2f"));
+  static_cast<void>(SkinSliderFloat(core::Tr("Conservation du volume"), &jump.volume_keeping, 0.0F,
+                                    1.0F, art, "%.2f"));
+  static_cast<void>(SkinSliderFloat(core::Tr("Ombre au sommet (perte)"),
+                                    &jump.shadow_shrink_at_crest, 0.0F, kMostShadowShrink, art,
+                                    "%.2f"));
+  jump.reset_asked = SkinButton(core::Tr("Rétablir le saut"), art);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  if (SkinButton(core::Tr("Copier les valeurs"), art)) {
+    ImGui::SetClipboardText(JumpShapeLine(jump).c_str());
+  }
+}
+
 }  // namespace
+
+std::string JumpShapeLine(const StaffJumpShape& shape) {
+  return std::format(
+      "crest_units={:.1f} crouch_ms={} crouch_height={:.2f} push_ms={} push_height={:.2f} "
+      "fall_height={:.2f} landing_ms={} impact_ms={} landing_height={:.2f} "
+      "volume_keeping={:.2f} shadow_shrink_at_crest={:.2f}",
+      shape.crest_units, shape.crouch_ms, shape.crouch_height, shape.push_ms, shape.push_height,
+      shape.fall_height, shape.landing_ms, shape.impact_ms, shape.landing_height,
+      shape.volume_keeping, shape.shadow_shrink_at_crest);
+}
 
 PickTuning PickTuningOf(const PickTuningLook& look, bool staff_tools, float viewport_width,
                         int floor_shift) {
@@ -469,6 +534,7 @@ StaffToolsAction DrawStaffTools(StaffToolsState& state, const SkinArt& art, bool
   DrawSky(state.sky, state.look.sky_course_tuned ? state.look.sky_course : render::SkyCourse(),
           art);
   DrawSkyCourse(state.look, art);
+  DrawJumpShape(state.jump, art);
   DrawSound(state, art);
   DrawPicking(state.look.picking, art);
   DrawStaffTrace(state, art);

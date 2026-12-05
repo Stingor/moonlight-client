@@ -31,6 +31,35 @@ inline constexpr std::uint32_t kJumpTouchdownMs = kJumpDurationMs - kJumpLanding
 // LE SOMMET DE L'ARC, à mi-chemin entre le décollage et la réception.
 inline constexpr std::uint32_t kJumpCrestMs = (kJumpCrouchMs + kJumpTouchdownMs) / 2;
 
+// LA FORME D'UN SAUT : ses temps, sa hauteur et la déformation du corps au bout
+// de chaque phase. Les valeurs par défaut sont celles du jeu ; l'établi du staff
+// en pose d'autres pour les essayer.
+//
+// ⚠ LA DURÉE TOTALE N'EN EST PAS : elle est fixée par le serveur. Les temps
+// ci-dessous sont pris dedans, et `JumpStretchAt` les ramène à des bornes où
+// chaque phase garde une durée.
+struct JumpShape {
+  float crest_units = kJumpCrestUnits;
+  std::uint32_t crouch_ms = kJumpCrouchMs;
+  // Le temps que met le corps tassé à s'étirer en quittant le sol.
+  std::uint32_t push_ms = 30;
+  std::uint32_t landing_ms = kJumpLandingMs;
+  // Le temps que met le corps à s'écraser en touchant le sol ; le reste de la
+  // réception le redresse.
+  std::uint32_t impact_ms = 20;
+  // Les hauteurs du corps, en part de sa hauteur debout : tassé au décollage,
+  // étiré en poussant, étiré en retombant, écrasé à la réception.
+  float crouch_height = 0.82F;
+  float push_height = 1.10F;
+  float fall_height = 1.06F;
+  float landing_height = 0.88F;
+  // LA LARGEUR SUIT LA HAUTEUR À CETTE PUISSANCE, en sens contraire : 0 laisse
+  // la largeur intacte, 1 garde l'aire du sprite.
+  float volume_keeping = 0.6F;
+  // La part de sa taille que l'ombre perd quand le corps est au sommet.
+  float shadow_shrink_at_crest = 0.45F;
+};
+
 // LA DÉFORMATION DU CORPS pendant un saut, ancrée à ses pieds : un pour aucune.
 struct JumpStretch {
   float height_scale = 1.0F;
@@ -50,12 +79,14 @@ struct JumpStretch {
 // se trouve à ce moment-là, même s'il a marché sur une pente pendant le saut.
 // Une gravité simulée demanderait de savoir où atterrir, ce qu'un saut qui ne
 // déplace personne n'a pas à décider.
-[[nodiscard]] float JumpLiftAt(const Actor& actor, std::uint32_t now_ms);
+[[nodiscard]] float JumpLiftAt(const Actor& actor, std::uint32_t now_ms,
+                               const JumpShape& shape = {});
 
 // LA DÉFORMATION DU CORPS à `now_ms` : il se tasse, pousse en s'étirant,
 // reprend sa forme au sommet, s'étire en retombant, puis s'écrase à la
 // réception avant de se redresser. Il garde à peu près son volume : il
 // s'élargit quand il se tasse. Aucune hors d'un saut.
-[[nodiscard]] JumpStretch JumpStretchAt(const Actor& actor, std::uint32_t now_ms);
+[[nodiscard]] JumpStretch JumpStretchAt(const Actor& actor, std::uint32_t now_ms,
+                                        const JumpShape& shape = {});
 
 }  // namespace ro::sim
