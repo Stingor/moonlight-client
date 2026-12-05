@@ -4981,6 +4981,40 @@ struct ZcMoonlightArmorySetGone {
   std::uint16_t set_no = 0;
 };
 
+// PACKET_ZC_MOONLIGHT_ARMORY_look_entry
+struct ZcMoonlightArmoryLookEntry {
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 7;
+
+  std::uint32_t nameid = 0;
+  std::uint16_t look = 0;
+  std::uint8_t flags = 0;
+};
+
+// PACKET_ZC_MOONLIGHT_ARMORY_LOOK_LIST
+struct ZcMoonlightArmoryLookList {
+  static constexpr std::uint16_t kOpcode = 0x0f84;
+  // Taille sur le fil SANS la queue variable, qui la porte elle-même.
+  static constexpr std::size_t kWireSize = 12;
+
+  std::uint16_t total = 0;
+  std::uint16_t acquired = 0;
+  std::uint16_t first = 0;
+  std::uint16_t count = 0;
+  std::vector<ZcMoonlightArmoryLookEntry> looks;
+};
+
+// PACKET_ZC_MOONLIGHT_ARMORY_LOOK
+struct ZcMoonlightArmoryLook {
+  static constexpr std::uint16_t kOpcode = 0x0f85;
+  // Taille sur le fil SANS la queue variable, qui la porte elle-même.
+  static constexpr std::size_t kWireSize = 8;
+
+  std::uint16_t acquired = 0;
+  std::uint16_t count = 0;
+  std::vector<std::uint32_t> nameids;
+};
+
 // PACKET_CZ_MOONLIGHT_OPEN_STORAGE
 struct CzMoonlightOpenStorage {
   static constexpr std::uint16_t kOpcode = 0x0f1d;
@@ -9157,6 +9191,8 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmorySetList& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmorySet& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmorySetGone& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryLookList& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryLook& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightOpenStorage& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStorageList& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightReqMobinfo& packet);
@@ -9828,6 +9864,8 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmorySetList& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmorySet& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmorySetGone& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLookList& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLook& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightOpenStorage& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStorageList& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightReqMobinfo& packet);
