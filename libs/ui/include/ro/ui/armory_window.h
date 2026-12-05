@@ -179,6 +179,9 @@ struct ArmoryPieceView {
   ArmoryPlace place = ArmoryPlace::kStored;
   // SUR MOI : portée en ce moment, et non seulement dans l'Inventory.
   bool worn = false;
+  // SUR MOI pour le serveur, mais l'Inventory ne l'a plus — jetée, vendue
+  // depuis la liste. « Ranger » se grise : le serveur ne la trouverait pas.
+  bool lost = false;
   // AILLEURS : le personnage qui la tient.
   std::string_view holder;
   // Le personnage connecté peut-il la porter — job, niveau, sexe ?

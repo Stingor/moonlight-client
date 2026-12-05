@@ -88,6 +88,9 @@ void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowActio
     return text.data();
   }
   if (piece.place == ArmoryPlace::kOnMe) {
+    if (piece.lost) {
+      return core::Tr("Plus dans l'Inventory");
+    }
     return piece.worn ? core::Tr("Équipée") : core::Tr("Dans l'Inventory");
   }
   return ArmoryMarkLabel(ArmoryMarkOf(piece.place));
@@ -130,7 +133,7 @@ void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, ArmoryWindowA
     Perform(gesture, piece, action);
   }
   if (gesture == RowGesture::kStore &&
-      ImGui::MenuItem(core::Tr("Ranger"), nullptr, false, gestures_open)) {
+      ImGui::MenuItem(core::Tr("Ranger"), nullptr, false, gestures_open && !piece.lost)) {
     Perform(gesture, piece, action);
   }
   if (gesture != RowGesture::kNone) {
@@ -287,7 +290,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     std::array<char, 64> label = {};
     std::snprintf(label.data(), label.size(), "%s###geste",
                   gesture == RowGesture::kTake ? core::Tr("Prendre") : core::Tr("Ranger"));
-    ImGui::BeginDisabled(!gestures_open);
+    ImGui::BeginDisabled(!gestures_open || piece.lost);
     if (SkinSmallButton(label.data(), art)) {
       Perform(gesture, piece, action);
     }

@@ -26879,6 +26879,12 @@ tr: This character holds no piece from the armory.
 fr: Dans l'Inventory
 tr: In the Inventory
 
+fr: Plus dans l'Inventory
+tr: No longer in the Inventory
+
+fr: plus dans l'Inventory
+tr: no longer in the Inventory
+
 fr: Ouvre l'armurerie.
 tr: Opens the armory.
 

@@ -278,19 +278,11 @@ TEST_CASE("Armurerie : la vue d'une pièce se compose depuis sim et le sac", "[a
   CHECK(stored->name == "#" + std::to_string(kTwoHandSword));
   CHECK(stored->set_nos.empty());
 
+  CHECK_FALSE(stored->lost);
   const ArmoryPieceView* away = bench.Piece(kAwayNo);
   REQUIRE(away != nullptr);
   CHECK(away->place == ArmoryPlace::kElsewhere);
   CHECK(away->holder == "Lyra");
-  // La base lue recompose : elle seule dit les deux mains.
-  bench.server_db =
-      ro::vfs::ServerDb::Known({{.item_id = kTwoHandSword, .locations = {"Both_Hand"}},
-                                {.item_id = kSword, .locations = {"Right_Hand"}}},
-                               {}, {});
-  REQUIRE(bench.Piece(kStoredNo) != nullptr);
-  CHECK(bench.Piece(kStoredNo)->two_handed);
-  REQUIRE(bench.Piece(kOnMeNo) != nullptr);
-  CHECK_FALSE(bench.Piece(kOnMeNo)->two_handed);
   CHECK(away->family == ArmoryFamily::kShield);
   CHECK_FALSE(away->wearable_here);
 
@@ -300,8 +292,21 @@ TEST_CASE("Armurerie : la vue d'une pièce se compose depuis sim et le sac", "[a
   CHECK(on_me->worn);
 
   CHECK(bench.Piece(kCostumeNo)->family == ArmoryFamily::kCostume);
-  // Sur moi d'après le serveur, mais le sac ne l'a plus : elle n'est pas portée.
+  CHECK_FALSE(on_me->lost);
+  // Sur moi d'après le serveur, mais le sac ne l'a plus : ni portée, ni
+  // dans l'Inventory.
   CHECK_FALSE(bench.Piece(kLostNo)->worn);
+  CHECK(bench.Piece(kLostNo)->lost);
+
+  // La base lue recompose : elle seule dit les deux mains.
+  bench.server_db =
+      ro::vfs::ServerDb::Known({{.item_id = kTwoHandSword, .locations = {"Both_Hand"}},
+                                {.item_id = kSword, .locations = {"Right_Hand"}}},
+                               {}, {});
+  REQUIRE(bench.Piece(kStoredNo) != nullptr);
+  CHECK(bench.Piece(kStoredNo)->two_handed);
+  REQUIRE(bench.Piece(kOnMeNo) != nullptr);
+  CHECK_FALSE(bench.Piece(kOnMeNo)->two_handed);
 }
 
 TEST_CASE("Armurerie : le compte de l'équipement non porté se lit dans le sac", "[app][armory]") {

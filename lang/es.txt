@@ -26879,6 +26879,12 @@ tr: Este personaje no tiene ninguna pieza de la armería.
 fr: Dans l'Inventory
 tr: En el Inventory
 
+fr: Plus dans l'Inventory
+tr: Ya no está en el Inventory
+
+fr: plus dans l'Inventory
+tr: ya no está en el Inventory
+
 fr: Ouvre l'armurerie.
 tr: Abre la armería.
 

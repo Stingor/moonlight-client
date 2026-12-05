@@ -145,18 +145,35 @@ bool ArmoryTwoHanded(const ro::vfs::ServerDb* db, std::uint32_t item_id) {
   return item != nullptr && std::ranges::contains(item->locations, kBothHandsLocation);
 }
 
-const InventoryItem* ArmoryPieceInBag(const ArmoryPiece& piece, const ro::sim::Inventory& bag) {
-  if (piece.where != ArmoryWhere::kOnMe) {
-    return nullptr;
+std::vector<const InventoryItem*> ArmoryPiecesInBag(std::span<const ArmoryPiece> pieces,
+                                                    const ro::sim::Inventory& bag) {
+  std::vector<const InventoryItem*> found(pieces.size(), nullptr);
+  std::unordered_set<const InventoryItem*> taken;
+  // D'ABORD LES PHOTOS : une pièce dont la place tient encore son objet le garde.
+  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
+    const ArmoryPiece& piece = pieces[rank];
+    if (piece.where != ArmoryWhere::kOnMe) {
+      continue;
+    }
+    const InventoryItem* const at_photo = bag.Find(piece.item.client_slot);
+    if (at_photo != nullptr && SameItem(*at_photo, piece.item) && taken.insert(at_photo).second) {
+      found[rank] = at_photo;
+    }
   }
-  if (const InventoryItem* at_photo = bag.Find(piece.item.client_slot);
-      at_photo != nullptr && SameItem(*at_photo, piece.item)) {
-    return at_photo;
+  // PUIS LES AUTRES, chacune sur un objet identique que nulle n'a pris.
+  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
+    const ArmoryPiece& piece = pieces[rank];
+    if (piece.where != ArmoryWhere::kOnMe || found[rank] != nullptr) {
+      continue;
+    }
+    for (const InventoryItem& item : bag.items()) {
+      if (SameItem(item, piece.item) && taken.insert(&item).second) {
+        found[rank] = &item;
+        break;
+      }
+    }
   }
-  const std::span<const InventoryItem> items = bag.items();
-  const auto found = std::ranges::find_if(
-      items, [&piece](const InventoryItem& item) { return SameItem(item, piece.item); });
-  return found != items.end() ? &*found : nullptr;
+  return found;
 }
 
 bool ArmoryTakesUnworn(const InventoryItem& item) noexcept {
@@ -193,6 +210,8 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   option_texts_.clear();
   names_.reserve(pieces.size());
 
+  const std::vector<const InventoryItem*> in_bag = ArmoryPiecesInBag(pieces, bag);
+
   // PREMIER PASSAGE : les textes, et les rangs où chaque pièce prend les siens.
   std::vector<std::size_t> card_starts(pieces.size() + 1, 0);
   std::vector<std::size_t> option_starts(pieces.size() + 1, 0);
@@ -219,7 +238,8 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     // SUR MOI : le sac dit si elle est portée, et si un dépôt de sa place est
     // parti. La photo du serveur ne vaut qu'à défaut.
     if (piece.where == ArmoryWhere::kOnMe) {
-      const InventoryItem* const held = ArmoryPieceInBag(piece, bag);
+      const InventoryItem* const held = in_bag[rank];
+      view.lost = held == nullptr;
       view.worn = held != nullptr && held->equipped();
       view.pending = view.pending || (held != nullptr && armory.BagSlotPending(held->client_slot));
     }

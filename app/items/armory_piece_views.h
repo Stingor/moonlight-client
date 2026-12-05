@@ -54,14 +54,20 @@ struct ArmoryTables {
 // objet qu'elle ignore : la fenêtre ne prétend rien qu'elle ne sait.
 [[nodiscard]] bool ArmoryTwoHanded(const ro::vfs::ServerDb* db, std::uint32_t item_id);
 
-// LA PIÈCE « SUR MOI », RETROUVÉE DANS LE SAC.
+// LES PIÈCES « SUR MOI », RETROUVÉES DANS LE SAC : une entrée par pièce, au
+// même rang, nulle pour une pièce qui n'est pas sur moi ou que le sac n'a plus.
 //
 // ⚠ LA PLACE QUE TIENT `sim::Armory` EST UNE PHOTO prise à l'envoi : le sac a pu
 // bouger depuis. Elle sert si l'objet qui s'y trouve est bien le même —
 // identifiant, raffinement, grade, cards et options ; sinon on cherche ailleurs
-// dans le sac un objet identique. Nul quand le sac ne l'a plus.
-[[nodiscard]] const ro::sim::InventoryItem* ArmoryPieceInBag(const ro::sim::ArmoryPiece& piece,
-                                                             const ro::sim::Inventory& bag);
+// dans le sac un objet identique.
+//
+// 🔴 UN OBJET DU SAC NE RÉPOND QUE D'UNE PIÈCE. Deux exemplaires identiques ne
+// se distinguent pas, mais ils se comptent : chaque pièce prend d'abord sa
+// photo, puis un objet identique que nulle autre n'a pris. Sans quoi la pièce
+// jetée se dirait « Équipée » par l'exemplaire que porte sa jumelle.
+[[nodiscard]] std::vector<const ro::sim::InventoryItem*> ArmoryPiecesInBag(
+    std::span<const ro::sim::ArmoryPiece> pieces, const ro::sim::Inventory& bag);
 
 // L'ARMURERIE ACCEPTERAIT-ELLE CET OBJET DU SAC dans « Ranger l'équipement non
 // porté » ? Ce que le client sait juger : une pièce d'équipement, seule, non

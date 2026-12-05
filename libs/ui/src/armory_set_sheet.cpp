@@ -55,7 +55,7 @@ constexpr std::size_t kWarningLinesMost = 3;
     case ArmoryPlace::kStored:
       return core::Tr("rangée");
     case ArmoryPlace::kOnMe:
-      return core::Tr("sur moi");
+      return piece.lost ? core::Tr("plus dans l'Inventory") : core::Tr("sur moi");
     case ArmoryPlace::kElsewhere: {
       const std::string holder(piece.holder);
       std::array<char, 96> text = {};
