@@ -7,6 +7,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <imgui.h>
@@ -37,15 +38,19 @@ namespace ro::ui {
 // joueur a données à la fenêtre.
 inline constexpr const char* kArmoryWindowId = "armory";
 
-// LA CHARGE D'UNE PIÈCE RANGÉE QU'ON GLISSE HORS DE L'ARMURERIE.
+// LA CHARGE D'UNE PIÈCE QU'ON GLISSE DEPUIS L'ONGLET PIÈCES : vers une place
+// de set, ou hors de l'armurerie.
 //
-// ⚠ UN NOM À ELLE, et non celui des objets du sac : une pièce rangée n'est pas
-// une place d'Inventory. Seule une cible qui la demande nommément l'accepte —
-// voir `AcceptArmoryPieceDrop`.
+// ⚠ UN NOM À ELLE, et non celui des objets du sac : une pièce de l'armurerie
+// n'est pas une place d'Inventory. Seule une cible qui la demande nommément
+// l'accepte. Une place de set prend toute pièce ; l'Inventory ne prend qu'une
+// pièce RANGÉE — voir `AcceptArmoryPieceDrop`.
 inline constexpr const char* kArmoryPieceDragPayload = "ro_armory_piece";
 struct ArmoryPieceDrag {
   std::uint32_t piece_no = 0;
   std::uint32_t item_id = 0;
+  // Rangée dans l'armurerie : elle seule peut en sortir.
+  bool stored = false;
 };
 
 // OÙ SE TROUVE UNE PIÈCE.
@@ -88,11 +93,66 @@ inline constexpr std::size_t kArmoryFamilyCount = 8;
 // Le libellé du filtre, au pluriel : « Coiffes », « Armes »…
 [[nodiscard]] const char* ArmoryFamilyLabel(ArmoryFamily family);
 
-// UN SET, tel que les pièces le citent.
+// LES DEUX ÉTAGES D'UN SET, comme les deux onglets de la fenêtre
+// d'équipement. C'est aussi le GENRE d'un set : un set Costume change le look
+// sans toucher à l'équipement.
+enum class ArmoryLayer : std::uint8_t { kGeneral, kCostume };
+inline constexpr std::size_t kArmoryLayerCount = 2;
+
+// LES DIX PLACES D'UN ÉTAGE, numérotées comme celles de la fenêtre
+// d'équipement (`kEquipWindowPlaceCount`), dans l'ordre des bits du serveur :
+//
+//   gauche :  8 coiffe haute · 0 coiffe basse · 1 arme · 2 cape · 3 accessoire
+//   droite :  9 coiffe du milieu · 4 armure · 5 bouclier · 6 chaussures · 7 accessoire
+inline constexpr std::size_t kArmoryPlaceCount = 10;
+// L'arme, et la place qu'une arme à deux mains tient avec elle.
+inline constexpr std::uint8_t kArmoryWeaponPlace = 1;
+inline constexpr std::uint8_t kArmoryShieldPlace = 5;
+
+// LE NOM D'UN SET tient en 24 octets d'UTF-8, terminateur non compris.
+inline constexpr std::size_t kArmorySetNameBytes = 24;
+
+// UNE PLACE D'UN SET, et la pièce qui la tient.
+//
+// ⚠ SON ÉTAT NE SE DIT PAS ICI : il se lit sur la pièce — rangée, sur moi,
+// ailleurs —, et une place sans pièce est libre. Deux vues ne peuvent pas se
+// contredire si l'une n'existe pas.
+struct ArmorySetPlaceView {
+  ArmoryLayer layer = ArmoryLayer::kGeneral;
+  // De zéro à `kArmoryPlaceCount` exclu.
+  std::uint8_t place = 0;
+  // Vide : place libre.
+  std::optional<std::uint32_t> piece_no;
+};
+
+// UN SET.
 struct ArmorySetView {
   std::uint16_t set_no = 0;
   std::string_view name;
+  ArmoryLayer kind = ArmoryLayer::kGeneral;
+  // LE RANG DANS LA GRILLE, donné par le serveur ; le numéro départage.
+  std::uint16_t order = 0;
+  // Le job pour lequel il est fait, déjà traduit ; vide : aucun.
+  std::string_view job;
+  // LES PLACES QU'IL DÉCLARE, une pastille chacune sur sa carte. Une place
+  // que la fiche montre sans qu'il la déclare est libre.
+  std::span<const ArmorySetPlaceView> places;
+  // Le personnage connecté peut-il le porter ? Sinon, il le prend sans le
+  // porter.
+  bool wearable_here = true;
+  // UNE COMMANDE LE CONCERNANT EST PARTIE, sans réponse encore : ses gestes se
+  // grisent.
+  bool pending = false;
+  // LE MANNEQUIN : le personnage connecté habillé du set, composé par `app` à
+  // la boîte `kArmoryMannequin*Pixels`. Vide : une forme d'attente le remplace.
+  SkinImage mannequin;
 };
+
+// LA BOÎTE OÙ `app` COMPOSE UN MANNEQUIN, en pixels de sprite. La fiche la
+// montre à l'échelle de l'interface, une carte la réduit ; l'image garde ses
+// proportions et pose ses pieds au bas de la boîte.
+inline constexpr float kArmoryMannequinWidthPixels = 96.0F;
+inline constexpr float kArmoryMannequinHeightPixels = 128.0F;
 
 // UNE PIÈCE.
 //
@@ -122,6 +182,9 @@ struct ArmoryPieceView {
   std::string_view holder;
   // Le personnage connecté peut-il la porter — job, niveau, sexe ?
   bool wearable_here = false;
+  // UNE ARME À DEUX MAINS : dans un set, elle tient aussi la place du
+  // bouclier.
+  bool two_handed = false;
   // UNE COMMANDE LA CONCERNANT EST PARTIE, sans réponse encore : son geste se
   // grise, pour qu'un second clic ne la redemande pas.
   bool pending = false;
@@ -134,9 +197,10 @@ enum class ArmoryTone : std::uint8_t { kDone, kRefusal };
 struct ArmoryView {
   std::span<const ArmoryPieceView> pieces;
   std::span<const ArmorySetView> sets;
-  // CHANGE À CHAQUE LISTE OU DIFFÉRENCE REÇUE : c'est ce qui refait le filtre et
-  // le tri, et rien d'autre. Une pièce qui change d'état sans que la révision
-  // bouge resterait à sa place d'avant.
+  // CHANGE À CHAQUE LISTE OU DIFFÉRENCE REÇUE, de pièces comme de sets : c'est
+  // ce qui refait les filtres, les tris et l'index des pièces, et rien d'autre.
+  // Une pièce qui change d'état sans que la révision bouge resterait à sa place
+  // d'avant.
   std::uint32_t revision = 0;
   // Les plafonds du serveur, pour le titre.
   int piece_capacity = 0;
@@ -159,7 +223,7 @@ struct ArmoryView {
 
 // LES ONGLETS, dans l'ordre où ils se montrent. Ne s'y trouvent que ceux que la
 // fenêtre sait dessiner : un onglet sans contenu ne se montre pas.
-enum class ArmoryTab : std::uint8_t { kPieces };
+enum class ArmoryTab : std::uint8_t { kSets, kPieces };
 
 // LE TRI DE L'ONGLET PIÈCES. Chacun départage par le nom.
 enum class ArmorySort : std::uint8_t {
@@ -179,9 +243,47 @@ struct ArmoryWindowState {
   // serveur. `app` le remet à faux quand la session se termine.
   bool shown = false;
   bool raise = false;
-  ArmoryTab tab = ArmoryTab::kPieces;
+  // L'onglet montré, tel que la barre l'a dit à la dernière image.
+  ArmoryTab tab = ArmoryTab::kSets;
+  // L'ONGLET À MONTRER, posé par `app` : la barre le choisit à l'image
+  // suivante, puis la demande s'efface.
+  std::optional<ArmoryTab> tab_request;
   // LA RECHERCHE COMMUNE AUX ONGLETS.
   char search[64] = {};
+
+  // ── L'onglet Sets ──────────────────────────────────────────────────────────
+  // LA FICHE OUVERTE ; vide : la grille. Un set qui disparaît de la vue ramène
+  // à la grille.
+  std::optional<std::uint16_t> open_set;
+  // L'étage montré par la fiche, remis au genre du set à chaque ouverture.
+  ArmoryLayer sheet_layer = ArmoryLayer::kGeneral;
+  // D9 : LES PIÈCES QU'UN SET REMPLACE REPARTENT À L'ARMURERIE, et non dans
+  // l'Inventory. Cochée d'usine.
+  bool store_replaced = true;
+  // Le renommage en cours, et sa saisie.
+  bool renaming = false;
+  char rename[kArmorySetNameBytes + 1] = {};
+  // LA SUPPRESSION DEMANDÉE DANS LA FICHE : la boîte qui la confirme s'ouvre
+  // au niveau de la fenêtre, pas sous l'onglet.
+  bool delete_asked = false;
+
+  // L'ORDRE DES CARTES : des rangs dans `sets`, filtrés par la recherche et
+  // triés, refaits quand la révision ou la recherche change.
+  std::vector<int> set_order;
+  bool set_order_ready = false;
+  std::uint32_t set_order_revision = 0;
+  std::string set_order_search;
+
+  // L'INDEX DES PIÈCES PAR NUMÉRO : des couples (numéro, rang dans `pieces`)
+  // triés, refaits à chaque révision. Un set cite ses pièces par numéro, et
+  // soixante sets en citent jusqu'à mille deux cents.
+  std::vector<std::pair<std::uint32_t, int>> piece_index;
+  bool piece_index_ready = false;
+  std::uint32_t piece_index_revision = 0;
+
+  // ⚠ UN RELEVÉ, PAS UN RÉGLAGE : les sets dont le mannequin s'est dessiné à
+  // cette image, lu par `app` pour ne composer que ceux-là.
+  std::vector<std::uint16_t> mannequins_drawn;
 
   // ── L'onglet Pièces ────────────────────────────────────────────────────────
   // La famille filtrée ; vide : toutes.
@@ -231,6 +333,27 @@ enum class ArmoryVerb : std::uint8_t {
   kDeposit,
   // Tout l'équipement de l'Inventory que le personnage ne porte pas.
   kStoreUnworn,
+
+  // ── Les sets : `set_no` désigne le set ─────────────────────────────────────
+  // Un set neuf : vide, ou depuis ce que le personnage porte (`from_worn`),
+  // sans rien déplacer.
+  kCreateSet,
+  // `set_name` : son nouveau nom, au plus `kArmorySetNameBytes` octets.
+  kRenameSet,
+  // Le set disparaît ; ses pièces restent.
+  kDeleteSet,
+  // `layer`, `place`, `piece_no` : la pièce tient désormais cette place.
+  kSetPlace,
+  // `layer`, `place` : la place redevient libre.
+  kClearPlace,
+  // Les pièces rangées du set passent dans l'Inventory.
+  kTakeSet,
+  // Les mêmes, puis le personnage porte le set ; `store_replaced` (D9) dit
+  // où vont les pièces qu'il remplace.
+  kWearSet,
+  // Tout ce que le personnage a du set, porté ou dans l'Inventory, revient à
+  // l'armurerie.
+  kStoreSet,
 };
 
 struct ArmoryWindowAction {
@@ -240,9 +363,17 @@ struct ArmoryWindowAction {
   // LA PIÈCE DÉPOSÉE EST PORTÉE : c'est `app` qui sait s'il faut l'ôter avant,
   // ou refuser en disant pourquoi.
   bool deposit_worn = false;
+  std::uint16_t set_no = 0;
+  ArmoryLayer layer = ArmoryLayer::kGeneral;
+  std::uint8_t place = 0;
+  std::string set_name;
+  bool from_worn = false;
+  bool store_replaced = false;
   // La pièce sous la souris, et son objet pour l'aperçu de description.
   std::optional<std::uint32_t> hovered_piece;
   std::uint32_t hovered_id = 0;
+  // La carte de set sous la souris.
+  std::optional<std::uint16_t> hovered_set;
   // L'objet dont il veut la description, zéro si aucun.
   std::uint32_t describe_id = 0;
   // La puce de la barre de titre : le menu de la fenêtre.
@@ -264,9 +395,14 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 [[nodiscard]] bool ArmoryPieceMatches(const ArmoryPieceView& piece,
                                       std::span<const ArmorySetView> sets, std::string_view needle);
 
+// LE NOM D'UN SET TEL QU'IL PART : sans blanc aux bords, ramené à
+// `kArmorySetNameBytes` octets sans couper un caractère.
+[[nodiscard]] std::string ClampArmorySetName(std::string_view name);
+
 // LA CIBLE D'UNE PIÈCE QU'ON TIRE HORS DE L'ARMURERIE, à poser par la fenêtre
 // qui la reçoit, juste après l'élément qui sert de cible. Rend le numéro de la
-// pièce lâchée, vide si rien n'a été lâché.
+// pièce lâchée, vide si rien n'a été lâché. Seule une pièce RANGÉE s'y lâche :
+// les autres sont déjà hors de l'armurerie.
 [[nodiscard]] std::optional<std::uint32_t> AcceptArmoryPieceDrop();
 
 }  // namespace ro::ui

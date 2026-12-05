@@ -9,6 +9,7 @@
 
 #include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
+#include "ro/ui/modal_box.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
@@ -27,6 +28,9 @@ constexpr ImU32 kElsewhereColor = IM_COL32(226, 146, 46, 255);
 constexpr ImU32 kFreeSlotColor = IM_COL32(150, 150, 150, 255);
 // Le liseré sombre qui détache une pastille d'un fond clair.
 constexpr ImU32 kMarkEdgeColor = IM_COL32(0, 0, 0, 120);
+
+// La boîte qui confirme la suppression d'un set.
+constexpr const char* kDeleteSetModal = "##armurerie_supprimer_set";
 
 // Le texte d'un verdict refusé.
 constexpr ImU32 kRefusalColor = IM_COL32(200, 50, 40, 255);
@@ -114,20 +118,56 @@ void DrawStatusLines(const ArmoryView& view) {
 }
 
 // LA BARRE D'ONGLETS. Chaque onglet a son identité derrière `###` : le libellé
-// se traduit, l'onglet choisi ne doit pas changer pour autant.
+// se traduit, l'onglet choisi ne doit pas changer pour autant. Une pièce
+// traînée qui s'attarde sur un onglet l'ouvre : c'est ainsi qu'elle passe de
+// l'onglet Pièces à une place de la fiche.
 void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
               float bottom_room, ArmoryWindowAction& action) {
   if (!BeginSkinTabBar("##armurerie_onglets", art)) {
     return;
   }
-  std::array<char, 64> pieces_label = {};
-  std::snprintf(pieces_label.data(), pieces_label.size(), "%s###pieces", core::Tr("Pièces"));
-  if (ImGui::BeginTabItem(pieces_label.data())) {
+  const std::optional<ArmoryTab> request = state.tab_request;
+  state.tab_request.reset();
+  const auto flags_for = [&request](ArmoryTab tab) {
+    return request == tab ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None;
+  };
+  std::array<char, 64> label = {};
+  std::snprintf(label.data(), label.size(), "%s###sets", core::Tr("Sets"));
+  if (ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kSets))) {
+    state.tab = ArmoryTab::kSets;
+    DrawArmorySetsTab(state, view, art, bottom_room, action);
+    ImGui::EndTabItem();
+  }
+  std::snprintf(label.data(), label.size(), "%s###pieces", core::Tr("Pièces"));
+  if (ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kPieces))) {
     state.tab = ArmoryTab::kPieces;
     DrawArmoryPiecesTab(state, view, art, bottom_room, action);
     ImGui::EndTabItem();
   }
   EndSkinTabBar();
+}
+
+// LA CONFIRMATION DE LA SUPPRESSION D'UN SET, au niveau de la fenêtre : une
+// boîte ouverte sous l'onglet ne paraîtrait jamais.
+void DrawDeleteBox(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                   ArmoryWindowAction& action) {
+  if (state.delete_asked) {
+    state.delete_asked = false;
+    AskModal(kDeleteSetModal);
+  }
+  const ArmorySetView* set =
+      state.open_set.has_value() ? FindArmorySet(view.sets, *state.open_set) : nullptr;
+  const std::string name = set != nullptr ? std::string(set->name) : std::string();
+  std::array<char, 192> question = {};
+  std::snprintf(question.data(), question.size(),
+                core::Tr("Supprimer le set « %s » ? Ses pièces restent dans l'armurerie."),
+                name.c_str());
+  const ModalAnswer answer = DrawModalBox(kDeleteSetModal, question.data(), core::Tr("Supprimer"),
+                                          core::Tr("Annuler"), art);
+  if (answer == ModalAnswer::kYes && set != nullptr && !view.blocked) {
+    action.verb = ArmoryVerb::kDeleteSet;
+    action.set_no = set->set_no;
+  }
 }
 
 }  // namespace
@@ -238,8 +278,15 @@ std::optional<std::uint32_t> AcceptArmoryPieceDrop() {
   if (!ImGui::BeginDragDropTarget()) {
     return dropped_piece;
   }
-  if (const ImGuiPayload* dropped = ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload);
-      dropped != nullptr && dropped->DataSize == static_cast<int>(sizeof(ArmoryPieceDrag))) {
+  // UNE PIÈCE QUI N'EST PAS RANGÉE NE S'Y LÂCHE PAS : elle est déjà hors de
+  // l'armurerie.
+  const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
+  const bool stored = carried != nullptr && carried->IsDataType(kArmoryPieceDragPayload) &&
+                      carried->DataSize == static_cast<int>(sizeof(ArmoryPieceDrag)) &&
+                      static_cast<const ArmoryPieceDrag*>(carried->Data)->stored;
+  if (const ImGuiPayload* dropped =
+          stored ? ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload) : nullptr;
+      dropped != nullptr) {
     dropped_piece = static_cast<const ArmoryPieceDrag*>(dropped->Data)->piece_no;
   }
   ImGui::EndDragDropTarget();
@@ -249,6 +296,7 @@ std::optional<std::uint32_t> AcceptArmoryPieceDrop() {
 ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& view,
                                     const SkinArt& art) {
   ArmoryWindowAction action;
+  state.mannequins_drawn.clear();
   if (!state.open) {
     state.held_piece.reset();
     // FERMÉE D'AILLEURS — Échap, un raccourci —, elle rend aussi le verrou :
@@ -282,6 +330,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
                              sizeof(state.search));
     DrawStatusLines(view);
     DrawTabs(state, view, art, footer_height, action);
+    DrawDeleteBox(state, view, art, action);
     DrawLegend(art, footer_height);
   }
   EndSkinnedWindow();

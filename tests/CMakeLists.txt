@@ -867,6 +867,7 @@ add_executable(ro_tests
     ui/card_album_link_test.cpp
     ui/card_album_window_test.cpp
     ui/armory_samples.cpp
+    ui/armory_sets_test.cpp
     ui/armory_window_test.cpp
     ui/mvp_tracker_parts_test.cpp
     ui/mvp_tracker_window_test.cpp

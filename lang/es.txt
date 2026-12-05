@@ -38,6 +38,9 @@ tr: Se requieren %d Coins.
 fr: %d Star Crumb : +%d ATK, -%d %% de réussite
 tr: %d Star Crumb: +%d ATK, -%d %% de probabilidad de éxito
 
+fr: %d chez %s
+tr: %d con %s
+
 fr: %d contre %d
 tr: %d contra %d
 
@@ -95,6 +98,12 @@ tr: %d piezas
 fr: %d pièces sur %d
 tr: %d piezas de %d
 
+fr: %d places libres
+tr: %d huecos libres
+
+fr: %d rangées
+tr: %d guardadas
+
 fr: %d règles au plus par profil.
 tr: Como máximo %d reglas por perfil.
 
@@ -104,8 +113,14 @@ tr: %d s
 fr: %d sets
 tr: %d sets
 
+fr: %d sets au plus
+tr: %d sets como máximo
+
 fr: %d sur %d
 tr: %d de %d
+
+fr: %d sur moi
+tr: %d sobre mí
 
 fr: %d voix
 tr: %d votos
@@ -254,6 +269,15 @@ fr: %s a été placé dans la fenêtre d'échange d'équipement.
 tr: %s se ha colocado en la ventana de intercambio de equipo.
 fr: %s a été retiré de la fenêtre d'échange d'équipement.
 tr: %s se ha retirado de la ventana de intercambio de equipo.
+fr: %s est chez %s : le set se portera sans elle.
+tr: %s está con %s: el set se llevará sin ella.
+
+fr: %s · pas pour %s
+tr: %s · no para %s
+
+fr: %s · pas pour ce personnage
+tr: %s · no para este personaje
+
 fr: /motd rouvre cet encart.
 tr: /motd vuelve a abrir este panel.
 
@@ -271,6 +295,12 @@ tr: (enlazada)
 
 fr: 1 jour / min
 tr: 1 día / min
+
+fr: 1 place libre
+tr: 1 hueco libre
+
+fr: 1 rangée
+tr: 1 guardada
 
 fr: 10 min / min
 tr: 10 min / min
@@ -377,6 +407,9 @@ tr: Alcanza 5000 puntos en una partida de Rojeweled.
 fr: Au-delà de 100 %, le micro est amplifié.
 tr: Por encima del 100 %, el micrófono se amplifica.
 
+fr: Aucun set ne répond à la recherche.
+tr: Ningún set coincide con la búsqueda.
+
 fr: Aucune partie finie
 tr: Ninguna partida terminada
 
@@ -481,6 +514,9 @@ tr: Este código viene de otro sprite: se aplican sus piezas y su resto, no sus 
 
 fr: Ce corps porte ton style principal.
 tr: Este cuerpo lleva tu estilo principal.
+
+fr: Ce personnage ne peut pas porter ce set.
+tr: Este personaje no puede llevar este set.
 
 fr: Celle de l'enseigne entière, cadre et titre. Le client les peint pleines ; plus transparentes, une rue de marchands couvre moins la carte.
 tr: Se aplica a todo el letrero, marco y título. El cliente los pinta opacos; más transparentes, una calle de mercaderes tapa menos el mapa.
@@ -608,6 +644,12 @@ tr: %s (%s, %s): en espera
 fr: Corps porté
 tr: Cuerpo actual
 
+fr: Costume · %s
+tr: Costume · %s
+
+fr: Costume · tout est rangé
+tr: Costume · todo guardado
+
 fr: Coucher (h)
 tr: Ocaso (h)
 
@@ -653,6 +695,9 @@ tr: Crea un grupo.
 fr: Crée un salon de discussion.
 tr: Crea una sala de chat.
 
+fr: Crée un set de ce que ce personnage porte, sans rien déplacer.
+tr: Crea un set con lo que lleva este personaje, sin mover nada.
+
 fr: Crée une guilde.
 tr: Crea una guild.
 
@@ -670,6 +715,9 @@ tr: Pide la clasificación de herreros.
 
 fr: Demande le classement des taekwons.
 tr: Pide la clasificación de taekwons.
+
+fr: Depuis ce que je porte
+tr: Desde lo que llevo
 
 fr: Dernier orange !
 tr: ¡Último naranja!
@@ -766,6 +814,9 @@ tr: En equipo, recibes en tu lugar una parte de los golpes de tus compañeros ce
 
 fr: Endroit
 tr: Ubicación
+
+fr: Et %d autres pièces absentes.
+tr: Y %d piezas ausentes más.
 
 fr: Event drop
 tr: Evento de drop
@@ -1025,6 +1076,9 @@ tr: Los items marcados con estrella en el storage desaparecen de la lista de ven
 fr: Les nouveautés
 tr: Novedades
 
+fr: Les pièces que le set remplace repartent à l'armurerie au lieu de rester dans l'Inventory.
+tr: Las piezas que el set reemplaza vuelven a la armería en lugar de quedarse en el Inventory.
+
 fr: Libérer le faucon
 tr: Liberar el halcón
 
@@ -1082,8 +1136,20 @@ tr: No muertos y demonios invaden {}: ¡aniquilad la fuente del mal!
 fr: Ne plus afficher l'accueil tant qu'il ne change pas
 tr: No volver a mostrar la bienvenida mientras no cambie
 
+fr: Nouveau set
+tr: Nuevo set
+
 fr: Où
 tr: Dónde
+
+fr: Pas pour %s
+tr: No para %s
+
+fr: Pas pour ce personnage
+tr: No para este personaje
+
+fr: Pièce introuvable
+tr: Pieza no encontrada
 
 fr: Pièces
 tr: Piezas
@@ -1097,11 +1163,26 @@ tr: Equipables por %s
 fr: Portables par ce personnage
 tr: Equipables por este personaje
 
+fr: Porté en ce moment
+tr: Llevado ahora mismo
+
 fr: Prendre
 tr: Tomar
 
+fr: Prendre dans l'Inventory
+tr: Tomar al Inventory
+
+fr: Prendre et porter
+tr: Tomar y llevar
+
 fr: Range dans l'armurerie tout l'équipement de l'Inventory que ce personnage ne porte pas.
 tr: Guarda en la armería todo el equipo del Inventory que este personaje no lleva puesto.
+
+fr: Ranger ce que j'en ai
+tr: Guardar lo que tengo de él
+
+fr: Ranger ce que je retire
+tr: Guardar lo que me quito
 
 fr: Ranger l'équipement non porté
 tr: Guardar el equipo no puesto
@@ -1265,8 +1346,14 @@ tr: Recibiendo la lista...
 fr: Réessaie dans 10 secondes.
 tr: Inténtalo de nuevo en 10 segundos.
 
+fr: Ses pièces restent dans l'armurerie.
+tr: Sus piezas se quedan en la armería.
+
 fr: Set : %s
 tr: Set: %s
+
+fr: Set vide
+tr: Set vacío
 
 fr: Set, pièce, card sertie
 tr: Set, pieza, card engarzada
@@ -1274,8 +1361,20 @@ tr: Set, pieza, card engarzada
 fr: Sets
 tr: Sets
 
+fr: Supprimer le set
+tr: Borrar el set
+
+fr: Supprimer le set « %s » ? Ses pièces restent dans l'armurerie.
+tr: ¿Borrar el set «%s»? Sus piezas se quedan en la armería.
+
+fr: Tenue par l'arme à deux mains
+tr: Ocupado por el arma a dos manos
+
 fr: Tirer le Croisé de sa cuve au Laboratoire, en partie libre, seul
 tr: Sacar al Cruzado de su tanque en el Laboratorio, en partida libre, solo
+
+fr: Tout est rangé
+tr: Todo guardado
 
 fr: Un autre compte de jeu tient l'armurerie.
 tr: Otra cuenta de juego tiene la armería abierta.
@@ -1288,6 +1387,9 @@ tr: Una pregunta precede la destrucción de una instancia. Desmarca para que el 
 
 fr: WoE
 tr: WoE
+
+fr: chez %s
+tr: con %s
 
 fr: ou clic droit dans l'Inventory, puis « Vers l'armurerie »
 tr: o clic derecho en el Inventory y luego «A la armería»
@@ -4791,6 +4893,12 @@ tr: Elige una misión del atlas.
 fr: Vous payez de vos PV trois coups terribles sur le monstre à portée de bras.
 tr: Pagas con tus PV tres golpes terribles contra el monstruo al alcance de la mano.
 
+fr: rangée
+tr: guardada
+
+fr: sur moi
+tr: sobre mí
+
 fr: À faire
 tr: Por hacer
 
@@ -6323,6 +6431,9 @@ tr: Etiquetas
 
 fr: Étourdit
 tr: Aturde
+
+fr: Ôter du set
+tr: Quitar del set
 
 fr: Œil pour œil
 tr: Ojo por ojo

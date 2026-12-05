@@ -54,6 +54,9 @@ add_library(ro_ui STATIC
     src/align_grid.cpp
     src/armory_piece_row.cpp
     src/armory_pieces.cpp
+    src/armory_set_model.cpp
+    src/armory_set_sheet.cpp
+    src/armory_sets.cpp
     src/armory_window.cpp
     src/window_magnet.cpp
     src/bank_window.cpp

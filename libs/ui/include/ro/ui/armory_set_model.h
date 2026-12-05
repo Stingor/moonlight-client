@@ -1,0 +1,116 @@
+#pragma once
+
+// CE QU'UN SET DIT DE LUI-MÊME, sans rien dessiner : ses places, son bilan,
+// le geste qu'il propose, son résumé. La fenêtre de l'armurerie s'en sert ;
+// `app` peut s'en servir pour dire la même chose ailleurs.
+//
+// ⚠ UN SET CITE SES PIÈCES PAR NUMÉRO : ce qui suit les retrouve par l'index
+// que tient l'état de la fenêtre, refait à chaque révision de la vue.
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "ro/ui/armory_window.h"
+
+namespace ro::ui {
+
+// L'INDEX DES PIÈCES PAR NUMÉRO, refait si la révision a changé.
+void RefreshArmoryPieceIndex(ArmoryWindowState& state, const ArmoryView& view);
+
+// La pièce de ce numéro, nulle si elle n'est pas dans la vue. ⚠ L'index doit
+// être à jour : `RefreshArmoryPieceIndex` d'abord.
+[[nodiscard]] const ArmoryPieceView* FindArmoryPiece(const ArmoryWindowState& state,
+                                                     const ArmoryView& view,
+                                                     std::uint32_t piece_no) noexcept;
+
+// ── LES SETS ────────────────────────────────────────────────────────────────
+
+// La pièce d'une place du set, nulle pour une place libre ou une pièce que la
+// vue ne connaît pas.
+[[nodiscard]] const ArmoryPieceView* ArmoryPlacePiece(const ArmoryWindowState& state,
+                                                      const ArmoryView& view,
+                                                      const ArmorySetPlaceView& place) noexcept;
+
+// La place déclarée de cet étage et de ce rang, nulle si le set ne la déclare
+// pas.
+[[nodiscard]] const ArmorySetPlaceView* FindArmorySetPlace(const ArmorySetView& set,
+                                                           ArmoryLayer layer,
+                                                           std::uint8_t place) noexcept;
+
+// LA PLACE DU BOUCLIER EST-ELLE TENUE PAR UNE ARME À DEUX MAINS ? Vrai quand
+// l'arme générale du set en est une et qu'aucune pièce ne tient le bouclier.
+[[nodiscard]] bool ArmoryShieldHeld(const ArmoryWindowState& state, const ArmoryView& view,
+                                    const ArmorySetView& set) noexcept;
+
+// L'état d'une place : celui de sa pièce, ou place libre.
+[[nodiscard]] ArmoryMark ArmoryPlaceMark(const ArmoryPieceView* piece) noexcept;
+
+// LA PIÈCE PEUT-ELLE TENIR CETTE PLACE ? Sa famille contre la place : un
+// costume va à l'étage Costume, et l'étage Général prend chaque famille à sa
+// place. Le serveur juge le reste — une coiffe basse posée en haut.
+[[nodiscard]] bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer,
+                                   std::uint8_t place) noexcept;
+
+// Le nom d'une place : « Coiffe haute », « Arme »…
+[[nodiscard]] const char* ArmoryPlaceLabel(std::uint8_t place);
+
+// LE BILAN D'UN SET : ce que ses places déclarées tiennent, par état. La place
+// du bouclier tenue par une arme à deux mains n'y compte pas.
+struct ArmorySetTally {
+  int stored = 0;
+  // Sur moi, dont portées.
+  int on_me = 0;
+  int worn = 0;
+  int elsewhere = 0;
+  int free_places = 0;
+  // Les pièces de chaque étage, pour les onglets de la fiche.
+  std::array<int, kArmoryLayerCount> layer_pieces{};
+  // Les personnages qui tiennent ses pièces sorties, dans l'ordre où elles
+  // paraissent, et combien chacun en tient.
+  std::vector<std::pair<std::string_view, int>> holders;
+
+  [[nodiscard]] int Pieces() const noexcept { return stored + on_me + elsewhere; }
+  // PORTÉ EN CE MOMENT : chaque pièce du set est sur le personnage.
+  [[nodiscard]] bool WornWhole() const noexcept { return Pieces() > 0 && worn == Pieces(); }
+};
+
+[[nodiscard]] ArmorySetTally TallyArmorySet(const ArmoryWindowState& state, const ArmoryView& view,
+                                            const ArmorySetView& set);
+
+// LE GESTE QU'UN SET PROPOSE À CET INSTANT : ranger un set porté, prendre un
+// set que le personnage ne peut pas porter, sinon le prendre et le porter.
+enum class ArmorySetGesture : std::uint8_t { kWear, kTake, kStore };
+
+[[nodiscard]] ArmorySetGesture ArmorySetGestureOf(const ArmorySetView& set,
+                                                  const ArmorySetTally& tally) noexcept;
+
+// Le geste a-t-il de quoi agir ? Prendre veut une pièce rangée, porter une
+// pièce rangée ou sur moi, ranger une pièce sur moi.
+[[nodiscard]] bool ArmorySetGestureUseful(ArmorySetGesture gesture,
+                                          const ArmorySetTally& tally) noexcept;
+
+// Le libellé d'un geste : « Prendre et porter »…
+[[nodiscard]] const char* ArmorySetGestureLabel(ArmorySetGesture gesture);
+
+// Remplit l'intention d'un geste de set.
+void PerformArmorySetGesture(ArmorySetGesture gesture, const ArmorySetView& set,
+                             const ArmoryWindowState& state, ArmoryWindowAction& action);
+
+// LE RÉSUMÉ D'UNE CARTE : « Tout est rangé », « 1 sur moi · 1 chez Lyra »,
+// « Porté en ce moment », « Paladin · pas pour Aldric », « Costume · 1 place
+// libre ».
+[[nodiscard]] std::string ArmorySetSummary(const ArmorySetView& set, const ArmorySetTally& tally,
+                                           const ArmoryView& view);
+
+// LES COMPTES DE LA FICHE : « 7 rangées · 1 sur moi · 1 chez Lyra ».
+[[nodiscard]] std::string ArmorySetCounts(const ArmorySetTally& tally);
+
+// LE SET RÉPOND-IL À LA RECHERCHE ? Son nom, ou l'une de ses pièces.
+[[nodiscard]] bool ArmorySetMatches(const ArmoryWindowState& state, const ArmoryView& view,
+                                    const ArmorySetView& set, std::string_view needle);
+
+}  // namespace ro::ui

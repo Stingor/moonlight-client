@@ -26,34 +26,29 @@
 
 #include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
-#include "ro/render/skin_pieces.h"
 #include "ro/ui/shortcut_bar.h"
-#include "ro/ui/ui_context.h"
 
+#include "armory_probe.h"
 #include "armory_samples.h"
 
-using ro::render::SkinPiece;
+using ro::test_support::ArmoryProbe;
 using ro::test_support::ArmorySample;
+using ro::test_support::FrenchAfter;
+using ro::test_support::kArmoryViewport;
+using ro::test_support::kDragTravelPixels;
+using ro::test_support::kEdgeInsetPixels;
+using ro::test_support::kSweepStepPixels;
 using ro::ui::ArmoryFamily;
 using ro::ui::ArmoryPieceView;
 using ro::ui::ArmoryPlace;
 using ro::ui::ArmorySort;
+using ro::ui::ArmoryTab;
 using ro::ui::ArmoryVerb;
 using ro::ui::ArmoryWindowAction;
 using ro::ui::ArmoryWindowState;
 
 namespace {
 
-constexpr ro::ui::Viewport kViewport{.width_px = 1600.0F, .height_px = 900.0F};
-constexpr float kFrameSeconds = 1.0F / 60.0F;
-constexpr float kPlainPiecePixels = 8.0F;
-// Le pas d'un balayage de la souris, et la marge qui garde la souris dans la
-// colonne de la pièce.
-constexpr float kSweepStepPixels = 3.0F;
-constexpr float kNameInsetPixels = 40.0F;
-constexpr float kEdgeInsetPixels = 10.0F;
-// Ce qu'un glisser parcourt avant qu'ImGui le tienne pour un glisser.
-constexpr float kDragTravelPixels = 30.0F;
 // Une armurerie assez petite pour que chaque pièce soit nommable à la recherche.
 constexpr int kSmallSample = 14;
 constexpr int kFullSample = 3000;
@@ -66,123 +61,9 @@ constexpr std::uint32_t kElsewherePiece = 14;
 constexpr const char* kElsewhereName = "Boots 14";
 constexpr std::uint16_t kBagSlot = 7;
 
-[[nodiscard]] ro::ui::SkinArt PlainArt() {
-  ro::ui::SkinArt art;
-  for (std::size_t rank = 0; rank < ro::render::kSkinPieceCount; ++rank) {
-    art.Set(static_cast<SkinPiece>(rank),
-            ro::ui::SkinImage{.id = 1, .width = kPlainPiecePixels, .height = kPlainPiecePixels});
-  }
-  return art;
-}
-
-// LE FRANÇAIS REVIENT EN FIN D'ESSAI, quoi qu'il arrive : la langue est un état
-// du processus, que les essais suivants liraient.
-struct FrenchAfter {
-  FrenchAfter() = default;
-  FrenchAfter(const FrenchAfter&) = delete;
-  FrenchAfter& operator=(const FrenchAfter&) = delete;
-  ~FrenchAfter() { ro::core::UseFrench(); }
-};
-
-[[nodiscard]] ArmoryWindowAction Merged(ArmoryWindowAction first, ArmoryWindowAction second) {
-  if (second.verb == ArmoryVerb::kNothing) {
-    second.verb = first.verb;
-    second.piece_no = first.piece_no;
-    second.bag_slot = first.bag_slot;
-    second.deposit_worn = first.deposit_worn;
-  }
-  return second;
-}
-
-struct ArmoryProbe {
-  ro::ui::UiContext ui;
-  ro::ui::SkinArt art = PlainArt();
-  ArmoryWindowState state;
-  ArmorySample sample;
-  // Une autre fenêtre, dessinée dans la même image : la source d'un glisser.
-  std::function<void()> also;
-
-  explicit ArmoryProbe(int piece_count) : sample(piece_count) { state.open = true; }
-
-  ArmoryWindowAction Frame() {
-    ui.BeginFrame(kViewport, kFrameSeconds);
-    if (also) {
-      also();
-    }
-    ArmoryWindowAction action = ro::ui::DrawArmoryWindow(state, sample.view, art);
-    ui.EndFrame();
-    return action;
-  }
-
-  void Settle() {
-    for (int frame = 0; frame < 4; ++frame) {
-      static_cast<void>(Frame());
-    }
-  }
-
-  ArmoryWindowAction MoveTo(ImVec2 at) {
-    ImGui::GetIO().AddMousePosEvent(at.x, at.y);
-    return Frame();
-  }
-
-  ArmoryWindowAction Click(ImGuiMouseButton button = ImGuiMouseButton_Left) {
-    ImGuiIO& io = ImGui::GetIO();
-    io.AddMouseButtonEvent(button, true);
-    const ArmoryWindowAction pressed = Frame();
-    io.AddMouseButtonEvent(button, false);
-    return Merged(pressed, Frame());
-  }
-
-  void Search(const char* text) {
-    const std::string_view wanted(text);
-    const std::size_t length = std::min(wanted.size(), sizeof(state.search) - 1);
-    std::copy_n(wanted.data(), length, state.search);
-    state.search[length] = '\0';
-    Settle();
-  }
-
-  [[nodiscard]] static const ImGuiWindow& Window() {
-    const ImGuiWindow* window = ImGui::FindWindowByName("###armory");
-    REQUIRE(window != nullptr);
-    return *window;
-  }
-
-  // Balaie la colonne de la pièce jusqu'à survoler la pièce voulue, et rend le
-  // milieu de sa ligne : le bouton du geste y est centré. La souris y reste.
-  std::optional<ImVec2> FindRow(std::uint32_t piece_no) {
-    const ImGuiWindow& window = Window();
-    const float x = window.Pos.x + kNameInsetPixels;
-    std::optional<float> top;
-    float y = window.Pos.y;
-    for (; y < window.Pos.y + window.Size.y; y += kSweepStepPixels) {
-      const bool over = MoveTo(ImVec2(x, y)).hovered_piece == piece_no;
-      if (over && !top.has_value()) {
-        top = y;
-      } else if (!over && top.has_value()) {
-        break;
-      }
-    }
-    if (!top.has_value()) {
-      return std::nullopt;
-    }
-    const ImVec2 middle(x, (*top + y - kSweepStepPixels) * 0.5F);
-    static_cast<void>(MoveTo(middle));
-    return middle;
-  }
-
-  // Balaie la ligne depuis la droite : le premier survol de la pièce SANS objet
-  // survolé est son bouton — le nom, lui, donne aussi l'objet.
-  std::optional<ImVec2> FindGesture(std::uint32_t piece_no, float row_y) {
-    const ImGuiWindow& window = Window();
-    for (float x = window.Pos.x + window.Size.x - kEdgeInsetPixels;
-         x > window.Pos.x + kNameInsetPixels; x -= kSweepStepPixels) {
-      const ArmoryWindowAction action = MoveTo(ImVec2(x, row_y));
-      if (action.hovered_piece == piece_no) {
-        return action.hovered_id == 0 ? std::optional<ImVec2>(ImVec2(x, row_y)) : std::nullopt;
-      }
-    }
-    return std::nullopt;
-  }
+// La sonde ouverte sur l'onglet Pièces, celui que ces essais manient.
+struct PiecesProbe : ArmoryProbe {
+  explicit PiecesProbe(int piece_count) : ArmoryProbe(piece_count, ArmoryTab::kPieces) {}
 };
 
 // Une source de glisser comme celle de l'Inventory : une place du sac.
@@ -191,7 +72,7 @@ struct BagSource {
   bool worn = false;
 
   void Draw() {
-    ImGui::SetNextWindowPos(ImVec2(kViewport.width_px - 200.0F, 40.0F));
+    ImGui::SetNextWindowPos(ImVec2(kArmoryViewport.width_px - 200.0F, 40.0F));
     ImGui::Begin("sac_d_essai", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
     ImGui::Button("objet");
     at = ImVec2((ImGui::GetItemRectMin().x + ImGui::GetItemRectMax().x) * 0.5F,
@@ -211,7 +92,7 @@ struct BagSource {
 
 // Tire un objet du sac d'essai et le promène sur la fenêtre jusqu'à une cible
 // qui l'accepte ; rend ce que le lâcher a produit.
-[[nodiscard]] ArmoryWindowAction DropFromBag(ArmoryProbe& probe, BagSource& bag) {
+[[nodiscard]] ArmoryWindowAction DropFromBag(PiecesProbe& probe, BagSource& bag) {
   probe.also = [&bag] { bag.Draw(); };
   probe.Settle();
   ImGuiIO& io = ImGui::GetIO();
@@ -273,7 +154,7 @@ TEST_CASE("Armurerie : la recherche lit le nom, les cards, les options et les se
 }
 
 TEST_CASE("Armurerie : refermée, elle rend le verrou une fois", "[ui][armory]") {
-  ArmoryProbe probe(kSmallSample);
+  PiecesProbe probe(kSmallSample);
   CHECK(probe.Frame().verb == ArmoryVerb::kNothing);
   CHECK(probe.Frame().verb == ArmoryVerb::kNothing);
   probe.state.open = false;
@@ -282,7 +163,7 @@ TEST_CASE("Armurerie : refermée, elle rend le verrou une fois", "[ui][armory]")
 }
 
 TEST_CASE("Armurerie : les filtres comptent et trient", "[ui][armory]") {
-  ArmoryProbe probe(kFullSample);
+  PiecesProbe probe(kFullSample);
   probe.Settle();
   const auto& pieces = probe.sample.pieces;
   REQUIRE(probe.state.order.size() == pieces.size());
@@ -314,7 +195,7 @@ TEST_CASE("Armurerie : les filtres comptent et trient", "[ui][armory]") {
   SECTION("la recherche, sur les cards et les options") {
     for (const std::string_view needle :
          {ro::test_support::kSampleRareCard, ro::test_support::kSampleRareOption}) {
-      probe.Search(std::string(needle).c_str());
+      probe.Search(needle);
       const auto expected = std::ranges::count_if(
           pieces, [&](const ArmoryPieceView& piece) { return Mentions(piece, needle); });
       REQUIRE(expected > 0);
@@ -341,10 +222,10 @@ TEST_CASE("Armurerie : les filtres comptent et trient", "[ui][armory]") {
 }
 
 TEST_CASE("Armurerie : à 3 000 pièces, seules les lignes visibles se posent", "[ui][armory]") {
-  ArmoryProbe small(30);
+  PiecesProbe small(30);
   small.Settle();
   const int small_vertices = ImGui::GetDrawData()->TotalVtxCount;
-  ArmoryProbe full(kFullSample);
+  PiecesProbe full(kFullSample);
   full.Settle();
   const int full_vertices = ImGui::GetDrawData()->TotalVtxCount;
   REQUIRE(full.state.order.size() == static_cast<std::size_t>(kFullSample));
@@ -353,7 +234,7 @@ TEST_CASE("Armurerie : à 3 000 pièces, seules les lignes visibles se posent", 
 }
 
 TEST_CASE("Armurerie : le geste de chaque ligne", "[ui][armory]") {
-  ArmoryProbe probe(kSmallSample);
+  PiecesProbe probe(kSmallSample);
   probe.Settle();
 
   SECTION("une pièce rangée se prend") {
@@ -400,7 +281,7 @@ TEST_CASE("Armurerie : le geste de chaque ligne", "[ui][armory]") {
 }
 
 TEST_CASE("Armurerie : une pièce rangée se glisse avec son numéro", "[ui][armory]") {
-  ArmoryProbe probe(kSmallSample);
+  PiecesProbe probe(kSmallSample);
   probe.Search(kStoredName);
   const std::optional<ImVec2> row = probe.FindRow(kStoredPiece);
   REQUIRE(row.has_value());
@@ -418,7 +299,7 @@ TEST_CASE("Armurerie : une pièce rangée se glisse avec son numéro", "[ui][arm
 }
 
 TEST_CASE("Armurerie : un objet de l'Inventory lâché sur la zone se dépose", "[ui][armory]") {
-  ArmoryProbe probe(kSmallSample);
+  PiecesProbe probe(kSmallSample);
   BagSource bag;
   SECTION("un objet du sac") {
     const ArmoryWindowAction action = DropFromBag(probe, bag);
@@ -435,7 +316,7 @@ TEST_CASE("Armurerie : un objet de l'Inventory lâché sur la zone se dépose", 
 }
 
 TEST_CASE("Armurerie : ranger l'équipement non porté", "[ui][armory]") {
-  ArmoryProbe probe(kSmallSample);
+  PiecesProbe probe(kSmallSample);
   probe.Settle();
   // Le bouton est à droite, sous la zone de dépôt : on clique en descendant
   // depuis le milieu de la fenêtre jusqu'à ce qu'il réponde. Jamais depuis le
@@ -478,7 +359,7 @@ TEST_CASE("Armurerie : en trois langues, aucun texte ne manque", "[ui][armory]")
       REQUIRE(ro::core::LoadLanguage(folder / (std::string(language.code) + ".txt"), language.code)
                   .has_value());
     }
-    ArmoryProbe probe(kFullSample);
+    PiecesProbe probe(kFullSample);
     probe.sample.view.blocked = true;
     probe.sample.view.loading = true;
     probe.sample.view.notice = "verdict";
@@ -496,7 +377,7 @@ TEST_CASE("Armurerie : en trois langues, aucun texte ne manque", "[ui][armory]")
     // Sans nom de personnage, puis sans pièce, puis sans réponse à la recherche.
     probe.sample.view.character_name = {};
     probe.Search("introuvable");
-    ArmoryProbe empty(0);
+    PiecesProbe empty(0);
     empty.Settle();
     const std::vector<std::string> missing = ro::core::MissingTexts();
     for (const std::string& text : missing) {

@@ -38,6 +38,9 @@ tr: %d Coins are required.
 fr: %d Star Crumb : +%d ATK, -%d %% de réussite
 tr: %d Star Crumb: +%d ATK, -%d %% success chance
 
+fr: %d chez %s
+tr: %d with %s
+
 fr: %d contre %d
 tr: %d vs %d
 
@@ -95,6 +98,12 @@ tr: %d pieces
 fr: %d pièces sur %d
 tr: %d pieces of %d
 
+fr: %d places libres
+tr: %d empty slots
+
+fr: %d rangées
+tr: %d stored
+
 fr: %d règles au plus par profil.
 tr: At most %d rules per profile.
 
@@ -104,8 +113,14 @@ tr: %d s
 fr: %d sets
 tr: %d sets
 
+fr: %d sets au plus
+tr: %d sets at most
+
 fr: %d sur %d
 tr: %d of %d
+
+fr: %d sur moi
+tr: %d on me
 
 fr: %d voix
 tr: %d votes
@@ -254,6 +269,15 @@ fr: %s a été placé dans la fenêtre d'échange d'équipement.
 tr: %s has been placed in the Swap Equipment window.
 fr: %s a été retiré de la fenêtre d'échange d'équipement.
 tr: %s has been removed from the Swap Equipment window.
+fr: %s est chez %s : le set se portera sans elle.
+tr: %s is with %s: the set will be worn without it.
+
+fr: %s · pas pour %s
+tr: %s · not for %s
+
+fr: %s · pas pour ce personnage
+tr: %s · not for this character
+
 fr: /motd rouvre cet encart.
 tr: /motd reopens this panel.
 
@@ -271,6 +295,12 @@ tr: (linked)
 
 fr: 1 jour / min
 tr: 1 day / min
+
+fr: 1 place libre
+tr: 1 empty slot
+
+fr: 1 rangée
+tr: 1 stored
 
 fr: 10 min / min
 tr: 10 min / min
@@ -377,6 +407,9 @@ tr: Reach 5,000 points in a game of Rojeweled.
 fr: Au-delà de 100 %, le micro est amplifié.
 tr: Above 100 %, the microphone is amplified.
 
+fr: Aucun set ne répond à la recherche.
+tr: No set matches the search.
+
 fr: Aucune partie finie
 tr: No finished game
 
@@ -481,6 +514,9 @@ tr: This code comes from another sprite: its parts and its rest are applied, not
 
 fr: Ce corps porte ton style principal.
 tr: This body wears your main style.
+
+fr: Ce personnage ne peut pas porter ce set.
+tr: This character cannot wear this set.
 
 fr: Celle de l'enseigne entière, cadre et titre. Le client les peint pleines ; plus transparentes, une rue de marchands couvre moins la carte.
 tr: Applies to the whole signboard, frame and title. The client paints them solid; more transparent, a street of merchants hides less of the map.
@@ -608,6 +644,12 @@ tr: %s (%s, %s): waiting
 fr: Corps porté
 tr: Worn body
 
+fr: Costume · %s
+tr: Costume · %s
+
+fr: Costume · tout est rangé
+tr: Costume · all stored
+
 fr: Coucher (h)
 tr: Sunset (h)
 
@@ -653,6 +695,9 @@ tr: Creates a party.
 fr: Crée un salon de discussion.
 tr: Creates a chat room.
 
+fr: Crée un set de ce que ce personnage porte, sans rien déplacer.
+tr: Creates a set from what this character wears, without moving anything.
+
 fr: Crée une guilde.
 tr: Creates a guild.
 
@@ -670,6 +715,9 @@ tr: Asks for the blacksmith ranking.
 
 fr: Demande le classement des taekwons.
 tr: Asks for the taekwon ranking.
+
+fr: Depuis ce que je porte
+tr: From what I wear
 
 fr: Dernier orange !
 tr: Last orange!
@@ -766,6 +814,9 @@ tr: In a team, you take on yourself a share of the blows dealt to nearby teammat
 
 fr: Endroit
 tr: Location
+
+fr: Et %d autres pièces absentes.
+tr: And %d more missing pieces.
 
 fr: Event drop
 tr: Drop event
@@ -1025,6 +1076,9 @@ tr: Items starred in storage disappear from an NPC's sell list, and “Add all t
 fr: Les nouveautés
 tr: What's new
 
+fr: Les pièces que le set remplace repartent à l'armurerie au lieu de rester dans l'Inventory.
+tr: The pieces the set replaces go back to the armory instead of staying in the Inventory.
+
 fr: Libérer le faucon
 tr: Release falcon
 
@@ -1082,8 +1136,20 @@ tr: Undead and demons are invading {}: wipe out the source of evil!
 fr: Ne plus afficher l'accueil tant qu'il ne change pas
 tr: Don't show the welcome message again until it changes
 
+fr: Nouveau set
+tr: New set
+
 fr: Où
 tr: Where
+
+fr: Pas pour %s
+tr: Not for %s
+
+fr: Pas pour ce personnage
+tr: Not for this character
+
+fr: Pièce introuvable
+tr: Piece not found
 
 fr: Pièces
 tr: Pieces
@@ -1097,11 +1163,26 @@ tr: Wearable by %s
 fr: Portables par ce personnage
 tr: Wearable by this character
 
+fr: Porté en ce moment
+tr: Worn right now
+
 fr: Prendre
 tr: Take
 
+fr: Prendre dans l'Inventory
+tr: Take into the Inventory
+
+fr: Prendre et porter
+tr: Take and wear
+
 fr: Range dans l'armurerie tout l'équipement de l'Inventory que ce personnage ne porte pas.
 tr: Stores in the armory all the equipment in the Inventory that this character is not wearing.
+
+fr: Ranger ce que j'en ai
+tr: Put away what I have of it
+
+fr: Ranger ce que je retire
+tr: Put away what I take off
 
 fr: Ranger l'équipement non porté
 tr: Store unworn equipment
@@ -1265,8 +1346,14 @@ tr: Receiving the list...
 fr: Réessaie dans 10 secondes.
 tr: Please try again in 10 seconds.
 
+fr: Ses pièces restent dans l'armurerie.
+tr: Its pieces stay in the armory.
+
 fr: Set : %s
 tr: Set: %s
+
+fr: Set vide
+tr: Empty set
 
 fr: Set, pièce, card sertie
 tr: Set, piece, socketed card
@@ -1274,8 +1361,20 @@ tr: Set, piece, socketed card
 fr: Sets
 tr: Sets
 
+fr: Supprimer le set
+tr: Delete the set
+
+fr: Supprimer le set « %s » ? Ses pièces restent dans l'armurerie.
+tr: Delete the set “%s”? Its pieces stay in the armory.
+
+fr: Tenue par l'arme à deux mains
+tr: Held by the two-handed weapon
+
 fr: Tirer le Croisé de sa cuve au Laboratoire, en partie libre, seul
 tr: Free the Crusader from his tank in the Laboratory, in a free run, alone
+
+fr: Tout est rangé
+tr: All stored
 
 fr: Un autre compte de jeu tient l'armurerie.
 tr: Another game account is holding the armory.
@@ -1288,6 +1387,9 @@ tr: A question comes before an instance is destroyed. Untick to have the button 
 
 fr: WoE
 tr: WoE
+
+fr: chez %s
+tr: with %s
 
 fr: ou clic droit dans l'Inventory, puis « Vers l'armurerie »
 tr: or right-click in the Inventory, then "To the armory"
@@ -4791,6 +4893,12 @@ tr: Choose a quest from the atlas.
 fr: Vous payez de vos PV trois coups terribles sur le monstre à portée de bras.
 tr: You pay with your HP for three terrible blows on the monster within arm's reach.
 
+fr: rangée
+tr: stored
+
+fr: sur moi
+tr: on me
+
 fr: À faire
 tr: To do
 
@@ -6323,6 +6431,9 @@ tr: Labels
 
 fr: Étourdit
 tr: Stuns
+
+fr: Ôter du set
+tr: Remove from the set
 
 fr: Œil pour œil
 tr: An Eye for an Eye

@@ -1,0 +1,188 @@
+#pragma once
+
+// LA SONDE DE L'ARMURERIE : la fenêtre dessinée hors jeu sur une armurerie
+// d'essai, image par image, avec une souris qu'on promène.
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string_view>
+
+#include <imgui.h>
+#include <imgui_internal.h>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "ro/core/i18n.h"
+#include "ro/render/skin_pieces.h"
+#include "ro/ui/armory_window.h"
+#include "ro/ui/ui_context.h"
+
+#include "armory_samples.h"
+
+namespace ro::test_support {
+
+inline constexpr ro::ui::Viewport kArmoryViewport{.width_px = 1600.0F, .height_px = 900.0F};
+inline constexpr float kArmoryFrameSeconds = 1.0F / 60.0F;
+inline constexpr float kArmoryPlainPiecePixels = 8.0F;
+// Le pas d'un balayage de la souris, et la marge qui garde la souris dans la
+// colonne de la pièce.
+inline constexpr float kSweepStepPixels = 3.0F;
+inline constexpr float kNameInsetPixels = 40.0F;
+inline constexpr float kEdgeInsetPixels = 10.0F;
+// Ce qu'un glisser parcourt avant qu'ImGui le tienne pour un glisser.
+inline constexpr float kDragTravelPixels = 30.0F;
+
+[[nodiscard]] inline ro::ui::SkinArt PlainArmoryArt() {
+  ro::ui::SkinArt art;
+  for (std::size_t rank = 0; rank < ro::render::kSkinPieceCount; ++rank) {
+    art.Set(static_cast<ro::render::SkinPiece>(rank),
+            ro::ui::SkinImage{
+                .id = 1, .width = kArmoryPlainPiecePixels, .height = kArmoryPlainPiecePixels});
+  }
+  return art;
+}
+
+// LE FRANÇAIS REVIENT EN FIN D'ESSAI, quoi qu'il arrive : la langue est un état
+// du processus, que les essais suivants liraient.
+struct FrenchAfter {
+  FrenchAfter() = default;
+  FrenchAfter(const FrenchAfter&) = delete;
+  FrenchAfter& operator=(const FrenchAfter&) = delete;
+  FrenchAfter(FrenchAfter&&) = delete;
+  FrenchAfter& operator=(FrenchAfter&&) = delete;
+  ~FrenchAfter() { ro::core::UseFrench(); }
+};
+
+// L'intention d'un clic, qui part à l'appui ou au relâcher : la seconde
+// image garde ses survols, et prend l'intention de la première si elle n'en a
+// pas.
+[[nodiscard]] inline ro::ui::ArmoryWindowAction Merged(ro::ui::ArmoryWindowAction first,
+                                                       ro::ui::ArmoryWindowAction second) {
+  if (second.verb == ro::ui::ArmoryVerb::kNothing) {
+    first.hovered_piece = second.hovered_piece;
+    first.hovered_id = second.hovered_id;
+    first.hovered_set = second.hovered_set;
+    return first;
+  }
+  return second;
+}
+
+struct ArmoryProbe {
+  ro::ui::UiContext ui;
+  ro::ui::SkinArt art = PlainArmoryArt();
+  ro::ui::ArmoryWindowState state;
+  ArmorySample sample;
+  // Une autre fenêtre, dessinée dans la même image : la source d'un glisser.
+  std::function<void()> also;
+
+  ArmoryProbe(int piece_count, ro::ui::ArmoryTab tab, int set_count = kSampleSetCount)
+      : sample(piece_count, set_count) {
+    state.open = true;
+    state.tab_request = tab;
+  }
+
+  ro::ui::ArmoryWindowAction Frame() {
+    ui.BeginFrame(kArmoryViewport, kArmoryFrameSeconds);
+    if (also) {
+      also();
+    }
+    ro::ui::ArmoryWindowAction action = ro::ui::DrawArmoryWindow(state, sample.view, art);
+    ui.EndFrame();
+    return action;
+  }
+
+  void Settle() {
+    for (int frame = 0; frame < 4; ++frame) {
+      static_cast<void>(Frame());
+    }
+  }
+
+  ro::ui::ArmoryWindowAction MoveTo(ImVec2 at) {
+    ImGui::GetIO().AddMousePosEvent(at.x, at.y);
+    return Frame();
+  }
+
+  ro::ui::ArmoryWindowAction Click(ImGuiMouseButton button = ImGuiMouseButton_Left) {
+    ImGuiIO& io = ImGui::GetIO();
+    io.AddMouseButtonEvent(button, true);
+    const ro::ui::ArmoryWindowAction pressed = Frame();
+    io.AddMouseButtonEvent(button, false);
+    return Merged(pressed, Frame());
+  }
+
+  void Search(std::string_view wanted) {
+    const std::size_t length = std::min(wanted.size(), sizeof(state.search) - 1);
+    std::copy_n(wanted.data(), length, state.search);
+    state.search[length] = '\0';
+    Settle();
+  }
+
+  [[nodiscard]] static const ImGuiWindow& Window() {
+    const ImGuiWindow* window = ImGui::FindWindowByName("###armory");
+    REQUIRE(window != nullptr);
+    return *window;
+  }
+
+  // Balaie la colonne de la pièce jusqu'à survoler la pièce voulue, et rend le
+  // milieu de sa ligne : le bouton du geste y est centré. La souris y reste.
+  std::optional<ImVec2> FindRow(std::uint32_t piece_no) {
+    const ImGuiWindow& window = Window();
+    const float x = window.Pos.x + kNameInsetPixels;
+    std::optional<float> top;
+    float y = window.Pos.y;
+    for (; y < window.Pos.y + window.Size.y; y += kSweepStepPixels) {
+      const bool over = MoveTo(ImVec2(x, y)).hovered_piece == piece_no;
+      if (over && !top.has_value()) {
+        top = y;
+      } else if (!over && top.has_value()) {
+        break;
+      }
+    }
+    if (!top.has_value()) {
+      return std::nullopt;
+    }
+    const ImVec2 middle(x, (*top + y - kSweepStepPixels) * 0.5F);
+    static_cast<void>(MoveTo(middle));
+    return middle;
+  }
+
+  // Balaie la ligne depuis la droite : le premier survol de la pièce SANS objet
+  // survolé est son bouton — le nom, lui, donne aussi l'objet.
+  std::optional<ImVec2> FindGesture(std::uint32_t piece_no, float row_y) {
+    const ImGuiWindow& window = Window();
+    for (float x = window.Pos.x + window.Size.x - kEdgeInsetPixels;
+         x > window.Pos.x + kNameInsetPixels; x -= kSweepStepPixels) {
+      const ro::ui::ArmoryWindowAction action = MoveTo(ImVec2(x, row_y));
+      if (action.hovered_piece == piece_no) {
+        return action.hovered_id == 0 ? std::optional<ImVec2>(ImVec2(x, row_y)) : std::nullopt;
+      }
+    }
+    return std::nullopt;
+  }
+
+  // CLIQUE EN BALAYANT jusqu'à ce qu'un clic rende `wanted`, dans le rectangle
+  // donné, de haut en bas puis de gauche à droite. `after_miss` se joue après
+  // chaque clic qui n'a pas rendu le verbe voulu — refermer ce qu'il a ouvert.
+  std::optional<ro::ui::ArmoryWindowAction> ClickUntil(
+      ro::ui::ArmoryVerb wanted, ImVec2 least, ImVec2 most, float step,
+      const std::function<void()>& after_miss = {}) {
+    for (float x = least.x; x < most.x; x += step) {
+      for (float y = least.y; y < most.y; y += kSweepStepPixels) {
+        static_cast<void>(MoveTo(ImVec2(x, y)));
+        const ro::ui::ArmoryWindowAction action = Click();
+        if (action.verb == wanted) {
+          return action;
+        }
+        if (after_miss) {
+          after_miss();
+        }
+      }
+    }
+    return std::nullopt;
+  }
+};
+
+}  // namespace ro::test_support

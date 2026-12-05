@@ -27,9 +27,6 @@ constexpr float kSetTagRounding = 3.0F;
 constexpr float kSetTagPaddingPixels = 4.0F;
 constexpr float kSetTagGapPixels = 3.0F;
 
-// Le séparateur des cards et des places libres, sous le nom.
-constexpr std::string_view kListSeparator = " · ";
-
 // Le geste qu'une ligne propose, selon l'endroit de la pièce : prendre une
 // pièce rangée, ranger une pièce sur moi. Une pièce ailleurs n'en a aucun.
 enum class RowGesture : std::uint8_t { kNone, kTake, kStore };
@@ -62,13 +59,13 @@ void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowActio
   std::string line;
   for (const std::string_view card : piece.cards) {
     if (!line.empty()) {
-      line += kListSeparator;
+      line += kArmoryListSeparator;
     }
     line += card;
   }
   if (piece.free_card_slots > 0) {
     if (!line.empty()) {
-      line += kListSeparator;
+      line += kArmoryListSeparator;
     }
     std::array<char, 64> free = {};
     if (piece.free_card_slots == 1) {
@@ -186,13 +183,15 @@ void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const Ski
   }
 }
 
-// LA PIÈCE TIRÉE HORS DE L'ARMURERIE. Seule une pièce rangée part : les autres
-// sont déjà ailleurs.
+// LA PIÈCE TIRÉE DE SA LIGNE : vers une place de set, quel que soit son
+// endroit, ou hors de l'armurerie si elle y est rangée.
 void DragPieceFrom(const ArmoryPieceView& piece) {
   if (!ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
     return;
   }
-  const ArmoryPieceDrag carried{.piece_no = piece.piece_no, .item_id = piece.item_id};
+  const ArmoryPieceDrag carried{.piece_no = piece.piece_no,
+                                .item_id = piece.item_id,
+                                .stored = piece.place == ArmoryPlace::kStored};
   ImGui::SetDragDropPayload(kArmoryPieceDragPayload, &carried, sizeof(carried));
   InventoryCellView cell;
   cell.icon = piece.icon;
@@ -207,6 +206,10 @@ void DragPieceFrom(const ArmoryPieceView& piece) {
 }
 
 }  // namespace
+
+void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view) {
+  DrawPieceTooltip(piece, view);
+}
 
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         const ArmoryView& view, const SkinArt& art, float row_height,
@@ -230,7 +233,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   }
   // AVANT L'INFOBULLE ET LE MENU : ImGui rattache la source au dernier objet
   // posé.
-  if (gesture == RowGesture::kTake && gestures_open) {
+  if (gestures_open) {
     DragPieceFrom(piece);
   }
   if (ImGui::IsItemHovered()) {
