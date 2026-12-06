@@ -349,6 +349,26 @@ TEST_CASE("Ouvrir l'armurerie : trop rapide, l'ouverture se rejoue seule à son 
   CHECK(bench.desk.AcceptsPieces());
 }
 
+TEST_CASE("Ouvrir l'armurerie : un rejeu qui ne part pas ne se retente pas à chaque image",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.Verdict(ArmoryResult::kTooFast);
+  REQUIRE(bench.desk.armory().open_replay_pending());
+  // Le serveur cesse de servir l'armurerie avant le rejeu : il ne part pas,
+  // se dit, et s'abandonne.
+  bench.world.session().armory_protocol = 0;
+  bench.now_ms += ro::sim::kArmoryOpenCadenceMs;
+  bench.Do({});
+  CHECK_FALSE(bench.desk.armory().open_replay_pending());
+  CHECK_FALSE(bench.desk.armory().OpenReplayDue(bench.now_ms));
+  const ArmoryView& view = bench.Compose();
+  CHECK_FALSE(view.notice.empty());
+  CHECK(view.unheld);
+  CHECK(view.retry_offered);
+}
+
 TEST_CASE("Ouvrir l'armurerie : sans réponse, la fenêtre le dit au bout du délai de grâce",
           "[app][armory]") {
   Bench bench;

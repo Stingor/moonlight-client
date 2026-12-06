@@ -272,9 +272,11 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     ReleaseLock(link, world, now_ms);
   }
   // L'OUVERTURE REFUSÉE POUR SA VITESSE, à son pas, tant que la fenêtre veut
-  // l'armurerie.
-  if (state.open && armory_.OpenReplayDue(now_ms)) {
-    Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
+  // l'armurerie. Un rejeu qui ne part pas s'abandonne, et son refus se dit
+  // une fois : « Réessayer » le reprend.
+  if (state.open && armory_.OpenReplayDue(now_ms) &&
+      !Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms)) {
+    armory_.DropOpenReplay();
   }
 
   // L'ENCHAÎNEMENT DES LOTS, à son pas.

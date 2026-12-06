@@ -329,6 +329,8 @@ class Armory {
   [[nodiscard]] bool OpenReplayDue(std::uint32_t now_ms) const noexcept;
   // Une ouverture refusée pour sa vitesse attend de se rejouer.
   [[nodiscard]] bool open_replay_pending() const noexcept { return open_due_ms_.has_value(); }
+  // LE REJEU N'A PAS PU PARTIR : il ne se retente pas seul, à chaque image.
+  void DropOpenReplay() noexcept { open_due_ms_.reset(); }
 
   // Le lot « Ranger l'équipement non porté » s'arrête, même s'il en reste.
   void StopUnworn() noexcept;
