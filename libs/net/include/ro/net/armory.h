@@ -42,6 +42,10 @@ namespace ro::net {
 //                        [pieces:20×4], `pieces[étage × 10 + place]`, 0 : libre
 //   look (7 octets)      [item_id:4][sprite:2][flags:1], 0x01 acquis, 0x02 cape
 //
+// L'ARGUMENT D'UNE OUVERTURE est le numéro que le client lui donne : le
+// serveur ne le lit pas, et le renvoie inchangé dans le verdict, qui dit
+// ainsi à quelle ouverture il répond.
+//
 // Un morceau porte 436 entrées au plus ; la liste se termine par le nombre
 // d'entrées envoyées, puis vient celle des sets. L'ordre est garanti : les
 // trames d'objets du sac, puis les différences de pièces du geste, celles de
