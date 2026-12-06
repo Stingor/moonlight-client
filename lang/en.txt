@@ -26990,8 +26990,8 @@ tr: The set already holds the left hand: remove it first.
 fr: %s : choisir une pièce
 tr: %s: choose a piece
 
-fr: Aucune pièce de l'armurerie ne va à cette place.
-tr: No armory piece fits this slot.
+fr: Rien dans l'armurerie ni dans l'Inventory ne va à cette place.
+tr: Nothing in the armory or the Inventory fits this slot.
 
 fr: Aucune pièce ne répond à la recherche.
 tr: No piece matches the search.
@@ -27001,3 +27001,24 @@ tr: Click a slot to put an armory piece in it.
 
 fr: Elle quittera la place « %s » de ce set.
 tr: It will leave the "%s" slot of this set.
+
+fr: Un item loué n'entre pas dans l'armurerie.
+tr: A rented item does not enter the armory.
+
+fr: Cet item ne se range pas : l'armurerie le refuse comme le storage.
+tr: This item cannot be stored: the armory refuses it, as the storage does.
+
+fr: Elle sera rangée dans l'armurerie, puis mise à cette place.
+tr: It will be stored in the armory, then put in this slot.
+
+fr: Elle est équipée : le serveur l'ôtera pour la ranger.
+tr: It is equipped: the server will take it off to store it.
+
+fr: Dans l'Inventory, pas encore rangé
+tr: In the Inventory, not stored yet
+
+fr: « {} » est rangée dans l'armurerie, mais n'a pas pu prendre sa place dans « {} » : {}
+tr: "{}" is stored in the armory, but could not take its slot in "{}": {}
+
+fr: Elle est enregistrée pour l'échange d'équipement : l'armurerie la refuse.
+tr: It is registered for equipment switch: the armory refuses it.

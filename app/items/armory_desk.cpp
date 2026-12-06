@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -118,6 +119,8 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   lock_asked_ = false;
   armory_.Close();
   sent_.clear();
+  place_deposits_.Clear();
+  places_due_.clear();
   mannequins_.Release();
   ForgetLooks();
 }
@@ -141,6 +144,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   pieces_.Refresh(armory_, world.inventory(), tables);
   sets_.Refresh(armory_, tables.jobs);
   view_.pieces = pieces_.pieces();
+  view_.bag_items = pieces_.bag_items();
   // ⚠ CE QUE LE CACHE TIENT DÉJÀ, posé tout de suite : une composition refaite
   // vide les images, et un cache libéré ne doit laisser aucune texture morte.
   sets_.Dress(mannequins_);
@@ -263,6 +267,18 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       // ranger, et refuse en le disant quand elle ne peut pas l'être.
       Deposit(asked.bag_slot, link, world, now_ms);
       break;
+    case ArmoryVerb::kDepositToPlace:
+      // LE DÉPÔT D'ABORD ; la place attend son verdict.
+      if (Deposit(asked.bag_slot, link, world, now_ms)) {
+        const ro::sim::InventoryItem* const item = world.inventory().Find(asked.bag_slot);
+        place_deposits_.Start(ArmoryPlaceDeposit{
+            .bag_slot = asked.bag_slot,
+            .set_no = asked.set_no,
+            .layer = asked.layer,
+            .place = asked.place,
+            .piece_name = item != nullptr ? ArmoryPieceName(*item, tables_) : std::string()});
+      }
+      break;
     case ArmoryVerb::kStoreUnworn:
       if (armory_.unworn_running()) {
         Refuse(ArmoryLocalRefusal::kUnwornRunning, now_ms);
@@ -287,6 +303,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
   if (!state.open && lock_asked_) {
     ReleaseLock(link, world, now_ms);
   }
+  SendDuePlaces(state, link, world, now_ms);
   // L'OUVERTURE REFUSÉE POUR SA VITESSE, à son pas, tant que la fenêtre veut
   // l'armurerie. Un rejeu qui ne part pas s'abandonne, et son refus se dit
   // une fois : « Réessayer » le reprend.
@@ -306,11 +323,31 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
   AskLooksIfDue(state, link, world, now_ms);
 }
 
-void ArmoryDesk::Deposit(std::uint16_t bag_slot, ro::net::Connection& link,
+bool ArmoryDesk::Deposit(std::uint16_t bag_slot, ro::net::Connection& link,
                          const ro::sim::World& world, std::uint32_t now_ms) {
   const ro::sim::InventoryItem* const item = world.inventory().Find(bag_slot);
-  Send(ArmoryCommand::kDeposit, bag_slot,
-       item != nullptr ? ArmoryPieceName(*item, tables_) : std::string(), link, world, now_ms);
+  return Send(ArmoryCommand::kDeposit, bag_slot,
+              item != nullptr ? ArmoryPieceName(*item, tables_) : std::string(), link, world,
+              now_ms);
+}
+
+void ArmoryDesk::SendDuePlaces(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                               const ro::sim::World& world, std::uint32_t now_ms) {
+  // 🔴 LA FENÊTRE FERMÉE OU L'ARMURERIE PERDUE ENTRE LES DEUX : la place ne
+  // part pas. Le dépôt, lui, a eu lieu ou aura lieu.
+  if (!state.open || !Held()) {
+    place_deposits_.Clear();
+    places_due_.clear();
+    return;
+  }
+  for (ArmoryPlaceDue& due : std::exchange(places_due_, {})) {
+    SendSetGesture(ro::ui::ArmoryWindowAction{.verb = ArmoryVerb::kSetPlace,
+                                              .piece_no = due.piece_no,
+                                              .set_no = due.deposit.set_no,
+                                              .layer = due.deposit.layer,
+                                              .place = due.deposit.place},
+                   link, world, now_ms, due.deposit.piece_name, true);
+  }
 }
 
 void ArmoryDesk::Withdraw(std::uint32_t piece_no, ro::net::Connection& link,
@@ -329,6 +366,8 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   mannequins_.Release();
   ForgetLooks();
   sent_.clear();
+  place_deposits_.Clear();
+  places_due_.clear();
   notice_ = {};
   reopen_tries_ = 0;
   lock_asked_ = false;
@@ -381,10 +420,11 @@ bool ArmoryDesk::Send(ArmoryCommand command, std::uint32_t arg, std::string piec
 }
 
 void ArmoryDesk::SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net::Connection& link,
-                                const ro::sim::World& world, std::uint32_t now_ms) {
+                                const ro::sim::World& world, std::uint32_t now_ms,
+                                const std::string& piece_name, bool after_deposit) {
   using ro::net::ArmoryRequest;
   const std::uint16_t set_no = asked.set_no;
-  ArmorySubject subject{.set_name = SetName(set_no)};
+  ArmorySubject subject{.set_name = SetName(set_no), .after_deposit = after_deposit};
   const std::uint32_t place_arg = ro::sim::ArmorySetArg(
       set_no, ro::sim::ArmorySetSlot(ArmorySetLayerOf(asked.layer), asked.place));
   switch (asked.verb) {
@@ -421,6 +461,9 @@ void ArmoryDesk::SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net
       return;
     case ArmoryVerb::kSetPlace:
       subject.piece_name = PieceName(asked.piece_no);
+      if (subject.piece_name.empty()) {
+        subject.piece_name = piece_name;
+      }
       Send(
           ArmoryRequest{
               .command = ArmoryCommand::kSetPlace, .arg = place_arg, .piece_no = asked.piece_no},
@@ -482,6 +525,10 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
       sent != sent_.end()) {
     subject = std::move(sent->subject);
     sent_.erase(sent);
+  }
+  // LE DÉPÔT D'UN OBJET CHOISI POUR UNE PLACE : fait, la place suit.
+  if (std::optional<ArmoryPlaceDue> due = place_deposits_.Resolve(verdict); due.has_value()) {
+    places_due_.push_back(std::move(*due));
   }
 
   // LA COLLECTION : son arrivée ne se dit pas, la grille la montre, et un
@@ -547,6 +594,9 @@ void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
     });
     if (sent != sent_.end()) {
       sent_.erase(sent);
+    }
+    if (order.command == ArmoryCommand::kDeposit) {
+      place_deposits_.Drop(static_cast<std::uint16_t>(order.arg));
     }
   }
   Refuse(ArmoryLocalRefusal::kNoAnswer, now_ms);

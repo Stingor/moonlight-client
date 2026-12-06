@@ -30,6 +30,9 @@ struct ArmoryNotice {
 struct ArmorySubject {
   std::string piece_name;
   std::string set_name;
+  // LA PLACE SUIT LE DÉPÔT D'UN OBJET DU SAC : refusée, elle le dit rangé
+  // quand même, pour que le joueur sache où il est.
+  bool after_deposit = false;
 };
 
 // CE QUE DIT LE VERDICT D'UNE COMMANDE. Vide quand le verdict n'a rien à

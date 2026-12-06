@@ -208,6 +208,23 @@ struct ArmoryPieceView {
   // UNE COMMANDE LA CONCERNANT EST PARTIE, sans réponse encore : son geste se
   // grise, pour qu'un second clic ne la redemande pas.
   bool pending = false;
+  // SA PLACE DANS L'INVENTORY, pour une pièce sur moi que le sac tient et pour
+  // un objet du sac ; zéro sinon. C'est ce qu'un objet tiré de l'Inventory
+  // désigne.
+  std::uint16_t bag_slot = 0;
+
+  // ── UN OBJET DU SAC QUI N'EST PAS ENCORE UNE PIÈCE (`ArmoryView::bag_items`)
+  // Son `piece_no` est nul, sa `place` est `kOnMe`, et `pending` dit qu'un
+  // dépôt de sa place attend son verdict. Le choisir pour une place le range
+  // d'abord.
+  bool bag_item = false;
+  // Louée : l'armurerie refuse ce qui expire.
+  bool rented = false;
+  // Inscrite au jeu d'équipement de rechange : l'armurerie la refuse.
+  bool in_equip_switch = false;
+  // La fiche de l'objet, ou d'une card sertie, interdit le storage : le
+  // serveur refuse aussi l'armurerie.
+  bool not_storable = false;
 };
 
 // LE TON D'UN VERDICT DU SERVEUR.
@@ -216,6 +233,10 @@ enum class ArmoryTone : std::uint8_t { kDone, kRefusal };
 // CE QUE LA FENÊTRE SAIT DE L'ARMURERIE, posé par l'appelant à chaque image.
 struct ArmoryView {
   std::span<const ArmoryPieceView> pieces;
+  // LES OBJETS DU SAC QUE L'ARMURERIE POURRAIT PRENDRE et qui n'y sont pas
+  // encore, ceux qu'elle refuserait compris (`rented`, `not_storable`) : le
+  // sélecteur d'une place les propose à part, et grise ceux-là.
+  std::span<const ArmoryPieceView> bag_items;
   std::span<const ArmorySetView> sets;
   // CHANGE À CHAQUE LISTE OU DIFFÉRENCE REÇUE, de pièces comme de sets : c'est
   // ce qui refait les filtres, les tris et l'index des pièces, et rien d'autre.
@@ -442,6 +463,9 @@ enum class ArmoryVerb : std::uint8_t {
   kDeleteSet,
   // `layer`, `place`, `piece_no` : la pièce tient désormais cette place.
   kSetPlace,
+  // `layer`, `place`, `bag_slot` : l'objet du sac entre dans l'armurerie, puis
+  // la pièce qu'il devient tient cette place.
+  kDepositToPlace,
   // `layer`, `place` : la place redevient libre.
   kClearPlace,
   // Les pièces rangées du set passent dans l'Inventory.

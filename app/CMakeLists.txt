@@ -865,6 +865,7 @@ add_library(moonclient_armory STATIC
     items/armory_mannequin_canvas.cpp
     items/armory_mannequins.cpp
     items/armory_piece_views.cpp
+    items/armory_place_deposits.cpp
     items/armory_set_views.cpp
     items/armory_words.cpp)
 

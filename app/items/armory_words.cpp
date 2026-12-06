@@ -167,6 +167,15 @@ std::string ArmoryRefusalText(ArmoryResult result) {
 ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
                                  const ArmorySubject& subject) {
   const bool of_set = IsSetCommand(verdict.command);
+  if (verdict.result != ArmoryResult::kOk && subject.after_deposit &&
+      verdict.command == ArmoryCommand::kSetPlace) {
+    return ArmoryNotice{
+        .text =
+            BracesFilled(Tr("« {} » est rangée dans l'armurerie, mais n'a pas pu prendre sa "
+                            "place dans « {} » : {}"),
+                         {subject.piece_name, subject.set_name, ArmoryRefusalText(verdict.result)}),
+        .tone = ArmoryTone::kRefusal};
+  }
   if (verdict.result != ArmoryResult::kOk) {
     return ArmoryNotice{.text = Named(of_set ? subject.set_name : subject.piece_name,
                                       ArmoryRefusalText(verdict.result)),

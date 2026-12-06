@@ -94,20 +94,37 @@ enum class ArmoryPlaceBar : std::uint8_t {
   kTwoHandsHeld,
   // Une arme à deux mains, quand le set tient déjà la main gauche.
   kLeftHandTaken,
+
+  // ── Un objet du sac, que le dépôt refuserait ───────────────────────────────
+  kRental,
+  kEquipSwitch,
+  kNotStorable,
+  // L'armurerie a atteint son plafond de pièces.
+  kArmoryFull,
 };
 
+// Vaut pour une pièce comme pour un objet du sac (`bag_item`), qui se juge
+// d'abord comme le dépôt le jugerait.
+//
 // ⚠ L'index doit être à jour : `RefreshArmoryPieceIndex` d'abord.
 [[nodiscard]] ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state,
                                               const ArmoryView& view, const ArmorySetView& set,
                                               const ArmoryPieceView& piece, ArmoryLayer layer,
                                               std::uint8_t place) noexcept;
 
+// CE QU'UN OBJET TIRÉ DE L'INVENTORY DÉSIGNE, par sa place : la pièce sur moi
+// qu'il est, sinon l'objet du sac ; nul pour une place nulle, ou qui n'est ni
+// l'une ni l'autre.
+[[nodiscard]] const ArmoryPieceView* ArmoryPieceAtBagSlot(const ArmoryView& view,
+                                                          std::uint16_t bag_slot) noexcept;
+
 // Ce que l'infobulle dit d'un empêchement ; vide pour `kNone`.
 [[nodiscard]] const char* ArmoryPlaceBarReason(ArmoryPlaceBar bar);
 
 // UNE PIÈCE QUE LE SÉLECTEUR D'UNE PLACE PROPOSE.
 struct ArmoryPlaceChoice {
-  // Son rang dans `ArmoryView::pieces`.
+  // Son rang dans `ArmoryView::pieces`, ou dans `ArmoryView::bag_items` pour
+  // un objet du sac.
   int rank = 0;
   ArmoryPlaceBar bar = ArmoryPlaceBar::kNone;
   // L'AUTRE PLACE DE CE SET QU'ELLE TIENT : une pièce ne tient qu'une place
@@ -119,14 +136,18 @@ struct ArmoryPlaceChoices {
   // Les rangées d'abord, puis sur moi, puis ailleurs ; dans chaque groupe,
   // l'ordre de l'onglet Pièces.
   std::vector<ArmoryPlaceChoice> choices;
-  // LES PIÈCES QUI VONT À LA PLACE, recherche ignorée : zéro, et le sélecteur
-  // dit qu'aucune n'y va plutôt qu'une recherche sans réponse.
+  // LES OBJETS DU SAC QUI N'Y SONT PAS ENCORE, à part, dans l'ordre de
+  // l'onglet Pièces.
+  std::vector<ArmoryPlaceChoice> bag_choices;
+  // CE QUI VA À LA PLACE, pièces et objets du sac, recherche ignorée : zéro,
+  // et le sélecteur dit que rien n'y va plutôt qu'une recherche sans réponse.
   int fitting = 0;
 };
 
-// LES PIÈCES DE L'ARMURERIE QUI VONT À CETTE PLACE DU SET (`ArmoryPieceFits`),
-// sous la recherche du sélecteur, la même que celle de la fenêtre. Les
-// empêchées restent, grisées, avec leur raison. ⚠ L'index doit être à jour.
+// LES PIÈCES DE L'ARMURERIE, PUIS LES OBJETS DU SAC, QUI VONT À CETTE PLACE DU
+// SET (`ArmoryPieceFits`), sous la recherche du sélecteur, la même que celle
+// de la fenêtre. Les empêchés restent, grisés, avec leur raison. ⚠ L'index
+// doit être à jour.
 [[nodiscard]] ArmoryPlaceChoices ArmoryPlaceChoicesOf(const ArmoryWindowState& state,
                                                       const ArmoryView& view,
                                                       const ArmorySetView& set, ArmoryLayer layer,

@@ -7,11 +7,13 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
 #include "ro/ui/inventory_window.h"
+#include "ro/ui/shortcut_bar.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
@@ -204,22 +206,49 @@ void DrawLayerSwitch(ArmoryWindowState& state, const ArmorySetView& set,
   }
 }
 
-// LA PIÈCE TRAÎNÉE, si elle peut tenir cette place et que rien ne l'en
-// empêche : la règle du sélecteur.
-[[nodiscard]] const ArmoryPieceView* FittingDrag(const ArmoryWindowState& state,
-                                                 const ArmoryView& view, const ArmorySetView& set,
-                                                 ArmoryLayer layer, std::uint8_t place) {
+// CE QUE DÉSIGNE LE GLISSER EN COURS : une pièce tirée de l'onglet Pièces, ou
+// un objet tiré de l'Inventory — la pièce sur moi qu'il est, sinon l'objet du
+// sac. Nul pour tout autre glisser.
+struct CarriedPiece {
+  const ArmoryPieceView* piece = nullptr;
+  // La charge que la cible accepte.
+  const char* payload = nullptr;
+};
+
+[[nodiscard]] CarriedPiece Carried(const ArmoryWindowState& state, const ArmoryView& view) {
   const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
-  if (carried == nullptr || !carried->IsDataType(kArmoryPieceDragPayload) ||
-      carried->DataSize != static_cast<int>(sizeof(ArmoryPieceDrag))) {
-    return nullptr;
+  if (carried == nullptr) {
+    return {};
   }
-  const auto& dragged = *static_cast<const ArmoryPieceDrag*>(carried->Data);
-  const ArmoryPieceView* piece = FindArmoryPiece(state, view, dragged.piece_no);
-  return piece != nullptr && ArmoryPieceFits(*piece, layer, place) &&
-                 ArmoryPlaceBarOf(state, view, set, *piece, layer, place) == ArmoryPlaceBar::kNone
-             ? piece
-             : nullptr;
+  if (carried->IsDataType(kArmoryPieceDragPayload) &&
+      carried->DataSize == static_cast<int>(sizeof(ArmoryPieceDrag))) {
+    const auto& dragged = *static_cast<const ArmoryPieceDrag*>(carried->Data);
+    return CarriedPiece{.piece = FindArmoryPiece(state, view, dragged.piece_no),
+                        .payload = kArmoryPieceDragPayload};
+  }
+  if (carried->IsDataType(kItemDragPayload) &&
+      carried->DataSize == static_cast<int>(sizeof(ItemDrag))) {
+    const auto& dragged = *static_cast<const ItemDrag*>(carried->Data);
+    if (dragged.from != ItemHolder::kInventory || dragged.card) {
+      return {};
+    }
+    return CarriedPiece{.piece = ArmoryPieceAtBagSlot(view, dragged.client_slot),
+                        .payload = kItemDragPayload};
+  }
+  return {};
+}
+
+// LE GLISSER, s'il peut tenir cette place et que rien ne l'en empêche : la
+// règle du sélecteur.
+[[nodiscard]] CarriedPiece FittingDrag(const ArmoryWindowState& state, const ArmoryView& view,
+                                       const ArmorySetView& set, ArmoryLayer layer,
+                                       std::uint8_t place) {
+  const CarriedPiece carried = Carried(state, view);
+  return carried.piece != nullptr && ArmoryPieceFits(*carried.piece, layer, place) &&
+                 ArmoryPlaceBarOf(state, view, set, *carried.piece, layer, place) ==
+                     ArmoryPlaceBar::kNone
+             ? carried
+             : CarriedPiece{};
 }
 
 // LE MENU D'UNE PLACE TENUE : l'ôter du set, décrire sa pièce.
@@ -245,7 +274,8 @@ void DrawPlaceMenu(const ArmorySetView& set, const ArmorySetPlaceView& declared,
 }
 
 // UNE PLACE : son icône, sa pièce et son état. Un clic ouvre son sélecteur ;
-// elle reçoit aussi une pièce glissée de l'onglet Pièces, et son menu l'ôte.
+// elle reçoit aussi une pièce glissée de l'onglet Pièces ou un objet tiré de
+// l'Inventory, et son menu l'ôte.
 void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                ArmoryLayer layer, std::uint8_t place, ImVec2 at, ImVec2 size,
                ArmoryWindowAction& action) {
@@ -272,18 +302,20 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   }
   // LA CIBLE AVANT LE MENU : elle se rattache au dernier objet posé, la place.
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  const ArmoryPieceView* fitting =
-      gestures_open ? FittingDrag(state, view, set, layer, place) : nullptr;
-  if (fitting != nullptr) {
+  const CarriedPiece fitting =
+      gestures_open ? FittingDrag(state, view, set, layer, place) : CarriedPiece{};
+  if (fitting.piece != nullptr) {
     into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kArmoryDropLitColor, kCellRounding, 0,
                   kArmoryDropLitThickness);
     if (ImGui::BeginDragDropTarget()) {
-      if (ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload) != nullptr) {
-        action.verb = ArmoryVerb::kSetPlace;
+      // UNE PIÈCE SE POSE ; un objet du sac se range d'abord.
+      if (ImGui::AcceptDragDropPayload(fitting.payload) != nullptr) {
+        action.verb = fitting.piece->bag_item ? ArmoryVerb::kDepositToPlace : ArmoryVerb::kSetPlace;
         action.set_no = set.set_no;
         action.layer = layer;
         action.place = place;
-        action.piece_no = fitting->piece_no;
+        action.piece_no = fitting.piece->piece_no;
+        action.bag_slot = fitting.piece->bag_slot;
       }
       ImGui::EndDragDropTarget();
     }
@@ -343,12 +375,38 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
 
 // UNE PIÈCE DU SÉLECTEUR : son icône, son nom et ses cards, où elle se
 // trouve. Une pièce empêchée se grise, et son infobulle dit pourquoi.
+// CE QUE L'INFOBULLE D'UNE LIGNE AJOUTE : l'empêchement, sinon ce que le choix
+// fera de plus que poser la pièce.
+[[nodiscard]] std::string PickerNote(const ArmoryPieceView& piece,
+                                     const ArmoryPlaceChoice& choice) {
+  if (choice.bar != ArmoryPlaceBar::kNone) {
+    return ArmoryPlaceBarReason(choice.bar);
+  }
+  if (piece.bag_item) {
+    std::string note = core::Tr("Elle sera rangée dans l'armurerie, puis mise à cette place.");
+    if (piece.worn) {
+      note = std::string(core::Tr("Elle est équipée : le serveur l'ôtera pour la ranger.")) + " " +
+             note;
+    }
+    return note;
+  }
+  if (!choice.leaves_place.has_value()) {
+    return {};
+  }
+  std::array<char, 160> leaves = {};
+  std::snprintf(leaves.data(), leaves.size(), core::Tr("Elle quittera la place « %s » de ce set."),
+                ArmoryPlaceLabel(*choice.leaves_place));
+  return leaves.data();
+}
+
+// UNE LIGNE DU SÉLECTEUR : une pièce de l'armurerie, que le choix pose, ou un
+// objet du sac, que le choix range d'abord.
 void DrawPickerRow(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
-                   const ArmoryPlaceChoice& choice, bool gestures_open, float row_height,
-                   ArmoryWindowAction& action) {
-  const ArmoryPieceView& piece = view.pieces[static_cast<std::size_t>(choice.rank)];
+                   const ArmoryPieceView& piece, const ArmoryPlaceChoice& choice,
+                   bool gestures_open, float row_height, ArmoryWindowAction& action) {
   const ArmoryWindowState::PlacePicker& picker = state.picker;
-  ImGui::PushID(static_cast<int>(piece.piece_no));
+  ImGui::PushID(piece.bag_item ? "sac" : "armurerie");
+  ImGui::PushID(static_cast<int>(piece.bag_item ? piece.bag_slot : piece.piece_no));
   const ImVec2 at = ImGui::GetCursorScreenPos();
   const float width = ImGui::GetContentRegionAvail().x;
   const bool barred = choice.bar != ArmoryPlaceBar::kNone;
@@ -358,22 +416,19 @@ void DrawPickerRow(ArmoryWindowState& state, const ArmoryView& view, const Armor
                                         ImGuiSelectableFlags_None, ImVec2(0.0F, row_height));
   ImGui::EndDisabled();
   if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-    action.hovered_piece = piece.piece_no;
-    action.hovered_id = piece.item_id;
-    std::array<char, 160> leaves = {};
-    if (!barred && choice.leaves_place.has_value()) {
-      std::snprintf(leaves.data(), leaves.size(),
-                    core::Tr("Elle quittera la place « %s » de ce set."),
-                    ArmoryPlaceLabel(*choice.leaves_place));
+    if (!piece.bag_item) {
+      action.hovered_piece = piece.piece_no;
     }
-    DrawArmoryPieceTooltip(piece, view, barred ? ArmoryPlaceBarReason(choice.bar) : leaves.data());
+    action.hovered_id = piece.item_id;
+    DrawArmoryPieceTooltip(piece, view, PickerNote(piece, choice));
   }
   if (chosen && picker.place.has_value()) {
-    action.verb = ArmoryVerb::kSetPlace;
+    action.verb = piece.bag_item ? ArmoryVerb::kDepositToPlace : ArmoryVerb::kSetPlace;
     action.set_no = set.set_no;
     action.layer = picker.layer;
     action.place = *picker.place;
     action.piece_no = piece.piece_no;
+    action.bag_slot = piece.bag_slot;
     ImGui::CloseCurrentPopup();
   }
 
@@ -382,7 +437,9 @@ void DrawPickerRow(ArmoryWindowState& state, const ArmoryView& view, const Armor
   InventoryCellView shown;
   shown.icon = piece.icon;
   DrawIcon(into, shown, ImVec2(at.x, at.y + (row_height - icon) * 0.5F), icon);
-  state.pieces_drawn.push_back(piece.piece_no);
+  if (!piece.bag_item) {
+    state.pieces_drawn.push_back(piece.piece_no);
+  }
   const float line = ImGui::GetTextLineHeight();
   const float gap = ImGui::GetStyle().ItemSpacing.x;
   const ImU32 ink = ImGui::GetColorU32(barred ? ImGuiCol_TextDisabled : ImGuiCol_Text);
@@ -402,6 +459,32 @@ void DrawPickerRow(ArmoryWindowState& state, const ArmoryView& view, const Armor
   DrawArmoryClippedText(into, ImVec2(text_x, top), room, ink, piece.name);
   DrawArmoryClippedText(into, ImVec2(text_x, top + line), room, faint, ArmoryPieceCardsLine(piece));
   ImGui::PopID();
+  ImGui::PopID();
+}
+
+// LES LIGNES DE LA LISTE : les pièces de l'armurerie, puis, sous leur titre,
+// les objets du sac. `choice` est nul pour le titre.
+struct PickerLine {
+  const ArmoryPieceView* piece = nullptr;
+  const ArmoryPlaceChoice* choice = nullptr;
+};
+
+[[nodiscard]] std::vector<PickerLine> PickerLinesOf(const ArmoryView& view,
+                                                    const ArmoryPlaceChoices& found) {
+  std::vector<PickerLine> lines;
+  lines.reserve(found.choices.size() + found.bag_choices.size() + 1);
+  for (const ArmoryPlaceChoice& choice : found.choices) {
+    lines.push_back(PickerLine{.piece = &view.pieces[static_cast<std::size_t>(choice.rank)],
+                               .choice = &choice});
+  }
+  if (!found.bag_choices.empty()) {
+    lines.push_back(PickerLine{});
+  }
+  for (const ArmoryPlaceChoice& choice : found.bag_choices) {
+    lines.push_back(PickerLine{.piece = &view.bag_items[static_cast<std::size_t>(choice.rank)],
+                               .choice = &choice});
+  }
+  return lines;
 }
 
 // LE SÉLECTEUR DE LA PLACE CLIQUÉE : une recherche, « Ôter du set » si elle
@@ -449,23 +532,34 @@ void DrawPlacePicker(ArmoryWindowState& state, const ArmoryView& view, const Arm
 
   const ArmoryPlaceChoices found =
       ArmoryPlaceChoicesOf(state, view, set, layer, place, std::string_view(picker.search));
+  const std::vector<PickerLine> lines = PickerLinesOf(view, found);
   if (found.fitting == 0) {
-    FaintText(core::Tr("Aucune pièce de l'armurerie ne va à cette place."));
-  } else if (found.choices.empty()) {
+    FaintText(core::Tr("Rien dans l'armurerie ni dans l'Inventory ne va à cette place."));
+  } else if (lines.empty()) {
     FaintText(core::Tr("Aucune pièce ne répond à la recherche."));
   } else {
     const float row_height = std::max(Px(kArmoryRowIconPixels), 2.0F * ImGui::GetTextLineHeight()) +
                              Px(kPickerRowAirPixels);
     const float pitch = row_height + ImGui::GetStyle().ItemSpacing.y;
-    const float height =
-        std::min(static_cast<float>(found.choices.size()) * pitch, Px(kPickerListPixels));
+    const float height = std::min(static_cast<float>(lines.size()) * pitch, Px(kPickerListPixels));
     if (ImGui::BeginChild("##choix", ImVec2(0.0F, height))) {
       ImGuiListClipper clipper;
-      clipper.Begin(static_cast<int>(found.choices.size()), pitch);
+      clipper.Begin(static_cast<int>(lines.size()), pitch);
       while (clipper.Step()) {
         for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
-          DrawPickerRow(state, view, set, found.choices[static_cast<std::size_t>(row)],
-                        gestures_open, row_height, action);
+          const PickerLine& line = lines[static_cast<std::size_t>(row)];
+          if (line.choice == nullptr) {
+            // LE TITRE DU GROUPE DU SAC, à la hauteur d'une ligne pour que la
+            // liste garde son pas.
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + row_height - ImGui::GetTextLineHeight()));
+            FaintText(core::Tr("Dans l'Inventory, pas encore rangé"));
+            ImGui::SetCursorScreenPos(at);
+            ImGui::Dummy(ImVec2(0.0F, row_height));
+            continue;
+          }
+          DrawPickerRow(state, view, set, *line.piece, *line.choice, gestures_open, row_height,
+                        action);
         }
       }
       PaintWindowScrollbar(art);

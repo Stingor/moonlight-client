@@ -12,11 +12,13 @@
 #include "ro/render/item_icons.h"
 #include "ro/render/title_table.h"
 #include "ro/sim/armory.h"
+#include "ro/sim/character_ledger.h"
 #include "ro/sim/inventory.h"
 #include "ro/ui/armory_window.h"
 #include "ro/ui/skin_art.h"
 #include "ro/vfs/achievement_catalog.h"
 #include "ro/vfs/item_table.h"
+#include "ro/vfs/item_trade_rules.h"
 #include "ro/vfs/item_words.h"
 #include "ro/vfs/job_names.h"
 #include "ro/vfs/random_option_names.h"
@@ -46,6 +48,14 @@ struct ArmoryTables {
   const ro::vfs::AchievementCatalog* achievements = nullptr;
   const ro::render::TitleTable* titles = nullptr;
   std::span<const std::uint32_t> look_achievements;
+  // LES INTERDICTIONS DE L'ITEM_DB, par objet, et le niveau de groupe du
+  // compte, qui y passe outre : un objet que le storage refuse, l'armurerie le
+  // refuse aussi. Vide : rien ne se refuse d'avance.
+  std::function<const ro::vfs::ItemTradeRules*(std::uint32_t item_id)> trade_rules;
+  std::uint8_t group_level = 0;
+  // LE JEU D'ÉQUIPEMENT DE RECHANGE du personnage : l'armurerie refuse ce qui
+  // y est inscrit.
+  std::span<const ro::sim::EquipSwitchPiece> equip_switch;
 };
 
 // LES ICÔNES QUE LES VUES POSENT : la génération du cache qui les tient, et
@@ -134,9 +144,10 @@ class ArmoryPieceViews {
   // les commandes en vol, le sac, la langue ou les tables. Vrai si elles ont
   // été refaites.
   //
-  // ⚠ ELLE NE LIT AUCUNE ICÔNE : une pièce ne reprend que celle déjà lue pour
+  // ⚠ ELLE NE LIT AUCUNE ICÔNE DE PIÈCE : une pièce ne reprend que celle déjà lue pour
   // son objet. Lire celles de trois mille pièces à l'ouverture gèlerait le jeu
   // plusieurs centaines de millisecondes ; `LoadIcons` lit celles qu'on voit.
+  // Les objets du sac, une centaine au plus, lisent la leur.
   bool Refresh(const ro::sim::Armory& armory, const ro::sim::Inventory& bag,
                const ArmoryTables& tables);
 
@@ -148,6 +159,11 @@ class ArmoryPieceViews {
   // ⚠ DES VUES SUR CETTE COMPOSITION : elles valent jusqu'au prochain
   // `Refresh` qui recompose.
   [[nodiscard]] std::span<const ro::ui::ArmoryPieceView> pieces() const noexcept { return views_; }
+  // LES OBJETS DU SAC QUI NE SONT PAS ENCORE DES PIÈCES, que l'armurerie
+  // pourrait prendre, location comprise : voir `ArmoryView::bag_items`.
+  [[nodiscard]] std::span<const ro::ui::ArmoryPieceView> bag_items() const noexcept {
+    return bag_views_;
+  }
   // CHANGE À CHAQUE RECOMPOSITION : c'est ce qui refait les filtres et les tris
   // de la fenêtre.
   [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
@@ -158,6 +174,9 @@ class ArmoryPieceViews {
  private:
   // Une génération d'icônes nouvelle efface celles qui sont posées.
   void FollowIcons(std::uint64_t icons_generation);
+  // La vue d'un objet du sac, ses textes mis à part.
+  static void ComposeBagItem(const ro::sim::InventoryItem& item, const ro::sim::Armory& armory,
+                             const ArmoryTables& tables, ro::ui::ArmoryPieceView& view);
 
   // Ce qui a produit la dernière composition.
   struct Sources {
@@ -169,10 +188,18 @@ class ArmoryPieceViews {
     const ro::vfs::RandomOptionNames* option_names = nullptr;
     // La base du serveur lue : les deux mains s'y lisent.
     bool server_db_known = false;
+    // Les interdictions de l'item_db, et le niveau qui y passe outre.
+    bool trade_rules_known = false;
+    std::uint8_t group_level = 0;
+    // Les places du sac inscrites au jeu de rechange.
+    std::vector<std::uint16_t> equip_switch_slots;
+    // LA GÉNÉRATION DES ICÔNES : les objets du sac relisent la leur.
+    std::uint64_t icons_generation = 0;
     bool operator==(const Sources&) const = default;
   };
 
   std::vector<ro::ui::ArmoryPieceView> views_;
+  std::vector<ro::ui::ArmoryPieceView> bag_views_;
   // LES TEXTES QUE LES VUES REGARDENT. ⚠ ÉCRITS EN ENTIER AVANT QU'AUCUNE VUE
   // NE S'Y POSE : une chaîne courte vit dans son objet, et un vecteur qui
   // s'agrandit la déplacerait sous la vue.

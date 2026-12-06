@@ -209,12 +209,98 @@ TEST_CASE("Sélecteur d'une place : ce qui reviendrait refusé, ou ferait un set
     CHECK_FALSE(made.Choices(kRightAccessory).choices.front().leaves_place.has_value());
   }
   // Chaque empêchement se dit.
-  for (const ArmoryPlaceBar bar :
-       std::array{ArmoryPlaceBar::kAlreadyHere, ArmoryPlaceBar::kPending,
-                  ArmoryPlaceBar::kTwoHandsHeld, ArmoryPlaceBar::kLeftHandTaken}) {
+  for (const ArmoryPlaceBar bar : std::array{
+           ArmoryPlaceBar::kAlreadyHere, ArmoryPlaceBar::kPending, ArmoryPlaceBar::kTwoHandsHeld,
+           ArmoryPlaceBar::kLeftHandTaken, ArmoryPlaceBar::kRental, ArmoryPlaceBar::kEquipSwitch,
+           ArmoryPlaceBar::kNotStorable, ArmoryPlaceBar::kArmoryFull}) {
     CHECK(std::string_view(ro::ui::ArmoryPlaceBarReason(bar)).size() > 0);
   }
   CHECK(std::string_view(ro::ui::ArmoryPlaceBarReason(ArmoryPlaceBar::kNone)).empty());
+}
+
+TEST_CASE("Sélecteur d'une place : les objets du sac, à part, jugés comme le dépôt les jugerait",
+          "[ui][armory]") {
+  HandMade made;
+  // Des coiffes hautes du sac, dans le désordre des noms : une libre, une louée,
+  // une interdite au storage, une dont le dépôt attend, une portée. Puis une
+  // arme à deux mains.
+  constexpr std::uint16_t kFirstSlot = 20;
+  std::vector<ArmoryPieceView> bag = {
+      Piece(0, "Toque", ArmoryFamily::kHead, Bit(kHeadTop), ArmoryPlace::kOnMe),
+      Piece(0, "Feutre loué", ArmoryFamily::kHead, Bit(kHeadTop), ArmoryPlace::kOnMe),
+      Piece(0, "Heaume lié", ArmoryFamily::kHead, Bit(kHeadTop), ArmoryPlace::kOnMe),
+      Piece(0, "Calot en vol", ArmoryFamily::kHead, Bit(kHeadTop), ArmoryPlace::kOnMe),
+      Piece(0, "Béret porté", ArmoryFamily::kHead, Bit(kHeadTop), ArmoryPlace::kOnMe),
+      Piece(0, "Claymore", ArmoryFamily::kWeapon, Bit(kWeapon), ArmoryPlace::kOnMe),
+  };
+  for (std::size_t rank = 0; rank < bag.size(); ++rank) {
+    bag[rank].bag_item = true;
+    bag[rank].bag_slot = static_cast<std::uint16_t>(kFirstSlot + rank);
+  }
+  bag[1].rented = true;
+  bag[2].not_storable = true;
+  bag[3].pending = true;
+  bag[4].worn = true;
+  bag[5].two_handed = true;
+  made.view.bag_items = bag;
+  made.view.piece_capacity = 1000;
+  const auto bag_names = [&](const ArmoryPlaceChoices& found) {
+    std::vector<std::string_view> names;
+    for (const ro::ui::ArmoryPlaceChoice& choice : found.bag_choices) {
+      names.push_back(bag[static_cast<std::size_t>(choice.rank)].name);
+    }
+    return names;
+  };
+  const auto bar_of = [&](const ArmoryPlaceChoices& found, std::string_view name) {
+    for (const ro::ui::ArmoryPlaceChoice& choice : found.bag_choices) {
+      if (bag[static_cast<std::size_t>(choice.rank)].name == name) {
+        return std::optional<ArmoryPlaceBar>(choice.bar);
+      }
+    }
+    return std::optional<ArmoryPlaceBar>();
+  };
+
+  static_cast<void>(made.Set({Held(kHeadTop, kWornHelm)}));
+  const ArmoryPlaceChoices found = made.Choices(kHeadTop);
+  // Les pièces d'abord, comme avant ; les objets du sac comptent avec elles.
+  CHECK(found.choices.size() == 5);
+  CHECK(found.fitting == 10);
+  CHECK(bag_names(found) == std::vector<std::string_view>{"Béret porté", "Calot en vol",
+                                                          "Feutre loué", "Heaume lié", "Toque"});
+  // Le dépôt refuserait : grisé, avec sa raison. Portée, rien ne l'empêche :
+  // le serveur l'ôte pour la ranger. La place tenue ne les concerne pas.
+  CHECK(bar_of(found, "Toque") == ArmoryPlaceBar::kNone);
+  CHECK(bar_of(found, "Béret porté") == ArmoryPlaceBar::kNone);
+  CHECK(bar_of(found, "Feutre loué") == ArmoryPlaceBar::kRental);
+  CHECK(bar_of(found, "Heaume lié") == ArmoryPlaceBar::kNotStorable);
+  CHECK(bar_of(found, "Calot en vol") == ArmoryPlaceBar::kPending);
+  // La recherche les filtre aussi.
+  CHECK(bag_names(made.Choices(kHeadTop, "toque")) == std::vector<std::string_view>{"Toque"});
+
+  SECTION("l'objet enregistré pour l'échange d'équipement") {
+    bag[0].in_equip_switch = true;
+    CHECK(bar_of(made.Choices(kHeadTop), "Toque") == ArmoryPlaceBar::kEquipSwitch);
+  }
+  SECTION("l'armurerie pleine refuse tout dépôt") {
+    made.view.piece_capacity = static_cast<int>(made.pieces.size());
+    CHECK(bar_of(made.Choices(kHeadTop), "Toque") == ArmoryPlaceBar::kArmoryFull);
+  }
+  SECTION("une arme à deux mains du sac, la main gauche prise") {
+    static_cast<void>(made.Set({Held(kShield, kGuard)}));
+    CHECK(bar_of(made.Choices(kWeapon), "Claymore") == ArmoryPlaceBar::kLeftHandTaken);
+  }
+  SECTION("ce qu'un objet tiré de l'Inventory désigne") {
+    made.pieces[1].bag_slot = static_cast<std::uint16_t>(kFirstSlot + bag.size());
+    made.view.pieces = made.pieces;
+    const ArmoryPieceView* const piece = ro::ui::ArmoryPieceAtBagSlot(
+        made.view, static_cast<std::uint16_t>(kFirstSlot + bag.size()));
+    REQUIRE(piece != nullptr);
+    CHECK(piece->piece_no == kWornHelm);
+    const ArmoryPieceView* const item = ro::ui::ArmoryPieceAtBagSlot(made.view, kFirstSlot);
+    REQUIRE(item != nullptr);
+    CHECK(item->name == "Toque");
+    CHECK(ro::ui::ArmoryPieceAtBagSlot(made.view, 0) == nullptr);
+  }
 }
 
 TEST_CASE("Une place libre se cherche aux étages que le set offre", "[ui][armory]") {

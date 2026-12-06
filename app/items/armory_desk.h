@@ -23,6 +23,7 @@
 #include "items/armory_look_vignettes.h"
 #include "items/armory_mannequins.h"
 #include "items/armory_piece_views.h"
+#include "items/armory_place_deposits.h"
 #include "items/armory_set_views.h"
 #include "items/armory_words.h"
 
@@ -130,7 +131,8 @@ class ArmoryDesk {
              ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
 
   // « VERS L'ARMURERIE » : l'objet de cette place du sac y entre.
-  void Deposit(std::uint16_t bag_slot, ro::net::Connection& link, const ro::sim::World& world,
+  // Vrai si le dépôt est parti.
+  bool Deposit(std::uint16_t bag_slot, ro::net::Connection& link, const ro::sim::World& world,
                std::uint32_t now_ms);
   // UNE PIÈCE RANGÉE LÂCHÉE SUR LE SAC : elle en sort.
   void Withdraw(std::uint32_t piece_no, ro::net::Connection& link, const ro::sim::World& world,
@@ -173,7 +175,12 @@ class ArmoryDesk {
   // UN GESTE DE SET part avec le numéro du set, sa place et la pièce qui la
   // tiendra : rien d'autre.
   void SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net::Connection& link,
-                      const ro::sim::World& world, std::uint32_t now_ms);
+                      const ro::sim::World& world, std::uint32_t now_ms,
+                      const std::string& piece_name = {}, bool after_deposit = false);
+  // LES PLACES QUE DES DÉPÔTS FAITS ATTENDENT, fenêtre ouverte et armurerie
+  // tenue ; sinon les enchaînements s'abandonnent. Voir `ArmoryPlaceDeposits`.
+  void SendDuePlaces(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                     const ro::sim::World& world, std::uint32_t now_ms);
   void Report(ArmoryNotice notice, std::uint32_t now_ms);
   void Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms);
   // Ce que le dernier verdict dit, s'il est neuf.
@@ -233,6 +240,10 @@ class ArmoryDesk {
   ArmoryTables tables_;
 
   std::vector<Sent> sent_;
+  // Les objets du sac choisis pour une place, et les places que leurs dépôts
+  // faits attendent.
+  ArmoryPlaceDeposits place_deposits_;
+  std::vector<ArmoryPlaceDue> places_due_;
   std::uint32_t verdict_seen_ = 0;
   int reopen_tries_ = 0;
   // UNE OUVERTURE EST PARTIE depuis la dernière fermeture dite au serveur : il

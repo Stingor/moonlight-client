@@ -26990,8 +26990,8 @@ tr: El set ya ocupa la mano izquierda: quítala primero.
 fr: %s : choisir une pièce
 tr: %s: elegir una pieza
 
-fr: Aucune pièce de l'armurerie ne va à cette place.
-tr: Ninguna pieza de la armería va en este espacio.
+fr: Rien dans l'armurerie ni dans l'Inventory ne va à cette place.
+tr: Nada en la armería ni en el Inventory va en este espacio.
 
 fr: Aucune pièce ne répond à la recherche.
 tr: Ninguna pieza coincide con la búsqueda.
@@ -27001,3 +27001,24 @@ tr: Haz clic en un espacio para poner una pieza de la armería.
 
 fr: Elle quittera la place « %s » de ce set.
 tr: Dejará el espacio «%s» de este set.
+
+fr: Un item loué n'entre pas dans l'armurerie.
+tr: Un objeto alquilado no entra en la armería.
+
+fr: Cet item ne se range pas : l'armurerie le refuse comme le storage.
+tr: Este objeto no se guarda: la armería lo rechaza, como el storage.
+
+fr: Elle sera rangée dans l'armurerie, puis mise à cette place.
+tr: Se guardará en la armería y luego se pondrá en este espacio.
+
+fr: Elle est équipée : le serveur l'ôtera pour la ranger.
+tr: Está equipada: el servidor se la quitará para guardarla.
+
+fr: Dans l'Inventory, pas encore rangé
+tr: En el Inventory, aún sin guardar
+
+fr: « {} » est rangée dans l'armurerie, mais n'a pas pu prendre sa place dans « {} » : {}
+tr: «{}» está guardada en la armería, pero no pudo ocupar su espacio en «{}»: {}
+
+fr: Elle est enregistrée pour l'échange d'équipement : l'armurerie la refuse.
+tr: Está registrada para el cambio de equipo: la armería la rechaza.

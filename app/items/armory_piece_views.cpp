@@ -112,6 +112,49 @@ void OptionsOf(const InventoryItem& item, const ArmoryTables& tables,
   }
 }
 
+// L'OBJET POURRAIT-IL ÊTRE UNE PIÈCE ? `ArmoryTakes`, location comprise : le
+// sélecteur montre l'objet loué, grisé, plutôt que de le taire.
+[[nodiscard]] bool ArmoryCandidate(const InventoryItem& item) noexcept {
+  using namespace ro::sim;
+  constexpr std::uint32_t kRefused = kEquipAmmo | kEquipShadowMask;
+  return ro::vfs::ItemTypeIsDecorated(item.type) && item.amount == 1 && item.wearable_at != 0 &&
+         (item.wearable_at & kRefused) == 0;
+}
+
+// LES OBJETS DU SAC QUI NE SONT PAS DES PIÈCES : ceux qu'aucune pièce sur moi
+// ne tient (`in_bag`), dans l'ordre du sac.
+[[nodiscard]] std::vector<const InventoryItem*> LooseBagItems(
+    const ro::sim::Inventory& bag, std::span<const InventoryItem* const> in_bag) {
+  const std::unordered_set<const InventoryItem*> held(in_bag.begin(), in_bag.end());
+  std::vector<const InventoryItem*> loose;
+  for (const InventoryItem& item : bag.items()) {
+    if (ArmoryCandidate(item) && !held.contains(&item)) {
+      loose.push_back(&item);
+    }
+  }
+  return loose;
+}
+
+// LE STORAGE INTERDIT-IL L'OBJET, ou l'une de ses cards ? Le serveur juge
+// l'armurerie comme lui. Sans table, rien ne s'interdit d'avance.
+[[nodiscard]] bool StorageForbids(const InventoryItem& item, const ArmoryTables& tables) {
+  if (!tables.trade_rules) {
+    return false;
+  }
+  const auto forbids = [&](std::uint32_t item_id) {
+    const ro::vfs::ItemTradeRules* const rules = tables.trade_rules(item_id);
+    return rules != nullptr && rules->no_storage && rules->Binds(tables.group_level);
+  };
+  if (forbids(item.item_id)) {
+    return true;
+  }
+  if (ro::sim::ItemIsForged(item)) {
+    return false;
+  }
+  return std::ranges::any_of(item.cards,
+                             [&](std::uint32_t card) { return card != 0 && forbids(card); });
+}
+
 }  // namespace
 
 ArmoryFamily ArmoryFamilyOf(std::uint32_t wearable_at) noexcept {
@@ -211,10 +254,7 @@ std::vector<const InventoryItem*> ArmoryPiecesInBag(std::span<const ArmoryPiece>
 }
 
 bool ArmoryTakes(const InventoryItem& item) noexcept {
-  using namespace ro::sim;
-  constexpr std::uint32_t kRefused = kEquipAmmo | kEquipShadowMask;
-  return ro::vfs::ItemTypeIsDecorated(item.type) && item.amount == 1 && item.wearable_at != 0 &&
-         (item.wearable_at & kRefused) == 0 && !item.rented();
+  return ArmoryCandidate(item) && !item.rented();
 }
 
 bool ArmoryTakesUnworn(const InventoryItem& item) noexcept {
@@ -236,13 +276,21 @@ int ArmoryUnwornCount(const ro::sim::Inventory& bag) {
 
 bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inventory& bag,
                                const ArmoryTables& tables) {
-  const Sources now{.pieces = armory.revision(),
-                    .orders = armory.orders_revision(),
-                    .bag = bag.revision(),
-                    .language = ro::core::LanguageSerial(),
-                    .items = tables.items,
-                    .option_names = tables.option_names,
-                    .server_db_known = tables.server_db != nullptr && tables.server_db->known()};
+  std::vector<std::uint16_t> equip_switch_slots;
+  for (const ro::sim::EquipSwitchPiece& piece : tables.equip_switch) {
+    equip_switch_slots.push_back(piece.client_slot);
+  }
+  Sources now{.pieces = armory.revision(),
+              .orders = armory.orders_revision(),
+              .bag = bag.revision(),
+              .language = ro::core::LanguageSerial(),
+              .items = tables.items,
+              .option_names = tables.option_names,
+              .server_db_known = tables.server_db != nullptr && tables.server_db->known(),
+              .trade_rules_known = static_cast<bool>(tables.trade_rules),
+              .group_level = tables.group_level,
+              .equip_switch_slots = std::move(equip_switch_slots),
+              .icons_generation = tables.icons == nullptr ? 0 : tables.icons->generation()};
   if (composed_ && now == sources_) {
     return false;
   }
@@ -252,26 +300,35 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   FollowIcons(tables.icons == nullptr ? 0 : tables.icons->generation());
 
   const std::span<const ArmoryPiece> pieces = armory.pieces();
+  const std::vector<const InventoryItem*> in_bag = ArmoryPiecesInBag(pieces, bag);
+  const std::vector<const InventoryItem*> loose = LooseBagItems(bag, in_bag);
   views_.assign(pieces.size(), ro::ui::ArmoryPieceView{});
+  bag_views_.assign(loose.size(), ro::ui::ArmoryPieceView{});
   names_.clear();
   card_texts_.clear();
   option_texts_.clear();
-  names_.reserve(pieces.size());
+  const std::size_t total = pieces.size() + loose.size();
+  names_.reserve(total);
 
-  const std::vector<const InventoryItem*> in_bag = ArmoryPiecesInBag(pieces, bag);
-
-  // PREMIER PASSAGE : les textes, et les rangs où chaque pièce prend les siens.
-  std::vector<std::size_t> card_starts(pieces.size() + 1, 0);
-  std::vector<std::size_t> option_starts(pieces.size() + 1, 0);
-  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
-    const ArmoryPiece& piece = pieces[rank];
-    ro::ui::ArmoryPieceView& view = views_[rank];
-    names_.push_back(ArmoryPieceName(piece.item, tables));
+  // PREMIER PASSAGE : les textes, et les rangs où chaque vue prend les siens —
+  // les pièces, puis les objets du sac.
+  std::vector<std::size_t> card_starts(total + 1, 0);
+  std::vector<std::size_t> option_starts(total + 1, 0);
+  for (std::size_t rank = 0; rank < total; ++rank) {
+    const bool of_bag = rank >= pieces.size();
+    const InventoryItem& item = of_bag ? *loose[rank - pieces.size()] : pieces[rank].item;
+    ro::ui::ArmoryPieceView& view = of_bag ? bag_views_[rank - pieces.size()] : views_[rank];
+    names_.push_back(ArmoryPieceName(item, tables));
     card_starts[rank] = card_texts_.size();
-    CardsOf(piece.item, tables, card_texts_, view.free_card_slots);
+    CardsOf(item, tables, card_texts_, view.free_card_slots);
     option_starts[rank] = option_texts_.size();
-    OptionsOf(piece.item, tables, option_texts_);
+    OptionsOf(item, tables, option_texts_);
+    if (of_bag) {
+      ComposeBagItem(item, armory, tables, view);
+      continue;
+    }
 
+    const ArmoryPiece& piece = pieces[rank];
     view.piece_no = piece.piece_no;
     view.item_id = piece.item.item_id;
     if (icons_read_.contains(piece.item.item_id)) {
@@ -293,10 +350,11 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
       view.lost = held == nullptr;
       view.worn = held != nullptr && held->equipped();
       view.pending = view.pending || (held != nullptr && armory.BagSlotPending(held->client_slot));
+      view.bag_slot = held != nullptr ? held->client_slot : std::uint16_t{0};
     }
   }
-  card_starts[pieces.size()] = card_texts_.size();
-  option_starts[pieces.size()] = option_texts_.size();
+  card_starts[total] = card_texts_.size();
+  option_starts[total] = option_texts_.size();
 
   // LES SETS QUI CITENT CHAQUE PIÈCE : des couples (pièce, set) triés, que les
   // pièces, triées elles aussi, parcourent d'un seul pas.
@@ -330,15 +388,38 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   const std::span<const std::string_view> cards = card_views_;
   const std::span<const std::string_view> options = option_views_;
   const std::span<const std::uint16_t> set_nos = set_nos_;
-  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
-    ro::ui::ArmoryPieceView& view = views_[rank];
+  for (std::size_t rank = 0; rank < total; ++rank) {
+    const bool of_bag = rank >= pieces.size();
+    ro::ui::ArmoryPieceView& view = of_bag ? bag_views_[rank - pieces.size()] : views_[rank];
     view.name = names_[rank];
     view.cards = cards.subspan(card_starts[rank], card_starts[rank + 1] - card_starts[rank]);
     view.options =
         options.subspan(option_starts[rank], option_starts[rank + 1] - option_starts[rank]);
-    view.set_nos = set_nos.subspan(set_starts[rank], set_starts[rank + 1] - set_starts[rank]);
+    if (!of_bag) {
+      view.set_nos = set_nos.subspan(set_starts[rank], set_starts[rank + 1] - set_starts[rank]);
+    }
   }
   return true;
+}
+
+void ArmoryPieceViews::ComposeBagItem(const InventoryItem& item, const ro::sim::Armory& armory,
+                                      const ArmoryTables& tables, ro::ui::ArmoryPieceView& view) {
+  view.bag_item = true;
+  view.item_id = item.item_id;
+  view.bag_slot = item.client_slot;
+  view.place = ArmoryPlace::kOnMe;
+  view.worn = item.equipped();
+  view.icon = ItemIconImage(tables.icons, item.item_id);
+  view.family = ArmoryFamilyOf(item.wearable_at);
+  view.two_handed = ArmoryTwoHanded(tables.server_db, item.item_id);
+  const ArmorySetPlaces places = ArmorySetPlacesOf(item.wearable_at, view.two_handed);
+  view.general_places = places.general;
+  view.costume_places = places.costume;
+  view.pending = armory.BagSlotPending(item.client_slot);
+  view.rented = item.rented();
+  view.not_storable = StorageForbids(item, tables);
+  view.in_equip_switch = std::ranges::contains(tables.equip_switch, item.client_slot,
+                                               &ro::sim::EquipSwitchPiece::client_slot);
 }
 
 void ArmoryPieceViews::LoadIcons(std::span<const std::uint32_t> drawn, const ArmoryIcons& icons) {
@@ -364,6 +445,9 @@ void ArmoryPieceViews::FollowIcons(std::uint64_t icons_generation) {
   icons_generation_ = icons_generation;
   icons_read_.clear();
   for (ro::ui::ArmoryPieceView& view : views_) {
+    view.icon = {};
+  }
+  for (ro::ui::ArmoryPieceView& view : bag_views_) {
     view.icon = {};
   }
 }

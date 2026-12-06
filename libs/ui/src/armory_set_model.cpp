@@ -202,11 +202,28 @@ ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state, const ArmoryView
                                 const ArmorySetView& set, const ArmoryPieceView& piece,
                                 ArmoryLayer layer, std::uint8_t place) noexcept {
   const ArmorySetPlaceView* const here = FindArmorySetPlace(set, layer, place);
-  if (here != nullptr && here->piece_no == piece.piece_no) {
+  if (!piece.bag_item && here != nullptr && here->piece_no == piece.piece_no) {
     return ArmoryPlaceBar::kAlreadyHere;
   }
   if (piece.pending) {
     return ArmoryPlaceBar::kPending;
+  }
+  // L'OBJET DU SAC SE JUGE D'ABORD COMME LE DÉPÔT : refusé, il ne tiendrait
+  // aucune place.
+  if (piece.bag_item) {
+    if (piece.rented) {
+      return ArmoryPlaceBar::kRental;
+    }
+    if (piece.in_equip_switch) {
+      return ArmoryPlaceBar::kEquipSwitch;
+    }
+    if (piece.not_storable) {
+      return ArmoryPlaceBar::kNotStorable;
+    }
+    if (view.piece_capacity > 0 &&
+        view.pieces.size() >= static_cast<std::size_t>(view.piece_capacity)) {
+      return ArmoryPlaceBar::kArmoryFull;
+    }
   }
   if (layer != ArmoryLayer::kGeneral) {
     return ArmoryPlaceBar::kNone;
@@ -218,10 +235,29 @@ ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state, const ArmoryView
   const ArmorySetPlaceView* const left_hand =
       FindArmorySetPlace(set, ArmoryLayer::kGeneral, kArmoryShieldPlace);
   if (place == kArmoryWeaponPlace && piece.two_handed && left_hand != nullptr &&
-      left_hand->piece_no.has_value() && *left_hand->piece_no != piece.piece_no) {
+      left_hand->piece_no.has_value() &&
+      (piece.bag_item || *left_hand->piece_no != piece.piece_no)) {
     return ArmoryPlaceBar::kLeftHandTaken;
   }
   return ArmoryPlaceBar::kNone;
+}
+
+const ArmoryPieceView* ArmoryPieceAtBagSlot(const ArmoryView& view,
+                                            std::uint16_t bag_slot) noexcept {
+  if (bag_slot == 0) {
+    return nullptr;
+  }
+  for (const ArmoryPieceView& piece : view.pieces) {
+    if (piece.place == ArmoryPlace::kOnMe && !piece.lost && piece.bag_slot == bag_slot) {
+      return &piece;
+    }
+  }
+  for (const ArmoryPieceView& item : view.bag_items) {
+    if (item.bag_slot == bag_slot) {
+      return &item;
+    }
+  }
+  return nullptr;
 }
 
 const char* ArmoryPlaceBarReason(ArmoryPlaceBar bar) {
@@ -236,6 +272,14 @@ const char* ArmoryPlaceBarReason(ArmoryPlaceBar bar) {
       return core::Tr("L'arme à deux mains du set tient cette place.");
     case ArmoryPlaceBar::kLeftHandTaken:
       return core::Tr("Le set tient déjà la main gauche : ôtez-la d'abord.");
+    case ArmoryPlaceBar::kRental:
+      return core::Tr("Un item loué n'entre pas dans l'armurerie.");
+    case ArmoryPlaceBar::kEquipSwitch:
+      return core::Tr("Elle est enregistrée pour l'échange d'équipement : l'armurerie la refuse.");
+    case ArmoryPlaceBar::kNotStorable:
+      return core::Tr("Cet item ne se range pas : l'armurerie le refuse comme le storage.");
+    case ArmoryPlaceBar::kArmoryFull:
+      return core::Tr("L'armurerie est pleine.");
   }
   return "";
 }
@@ -271,6 +315,25 @@ ArmoryPlaceChoices ArmoryPlaceChoicesOf(const ArmoryWindowState& state, const Ar
           return first.place < second.place;
         }
         return CompareArmoryPieces(first, second, state.sort, state.sort_descending, view.sets) < 0;
+      });
+
+  for (std::size_t rank = 0; rank < view.bag_items.size(); ++rank) {
+    const ArmoryPieceView& item = view.bag_items[rank];
+    if (!ArmoryPieceFits(item, layer, place)) {
+      continue;
+    }
+    ++found.fitting;
+    if (ArmoryPieceMatches(item, view.sets, needle)) {
+      found.bag_choices.push_back(
+          ArmoryPlaceChoice{.rank = static_cast<int>(rank),
+                            .bar = ArmoryPlaceBarOf(state, view, set, item, layer, place)});
+    }
+  }
+  std::ranges::stable_sort(
+      found.bag_choices, [&](const ArmoryPlaceChoice& left, const ArmoryPlaceChoice& right) {
+        return CompareArmoryPieces(view.bag_items[static_cast<std::size_t>(left.rank)],
+                                   view.bag_items[static_cast<std::size_t>(right.rank)], state.sort,
+                                   state.sort_descending, view.sets) < 0;
       });
   return found;
 }

@@ -3,7 +3,9 @@
 // Ce qui se vérifie sans écran : un clic sur une place ouvre son sélecteur, et
 // la pièce qu'on y choisit part à cette place ; « Ôter du set » libère une
 // place tenue ; tant que la session ne tient pas l'armurerie, ou qu'un geste
-// sur le set attend sa réponse, aucun clic ne l'ouvre.
+// sur le set attend sa réponse, aucun clic ne l'ouvre. Un objet du sac s'y choisit
+// dans son groupe, et part en dépôt pour la place ; tiré de l'Inventory sur une
+// place, il fait de même, et une pièce sur moi s'y pose sans dépôt.
 
 #include <algorithm>
 #include <cstdint>
@@ -20,11 +22,13 @@
 
 #include "ro/ui/armory_set_model.h"
 #include "ro/ui/armory_window.h"
+#include "ro/ui/shortcut_bar.h"
 
 #include "armory_probe.h"
 #include "armory_samples.h"
 
 using ro::test_support::ArmoryProbe;
+using ro::test_support::kDragTravelPixels;
 using ro::test_support::kEdgeInsetPixels;
 using ro::ui::ArmoryLayer;
 using ro::ui::ArmoryPieceView;
@@ -129,6 +133,76 @@ struct PickerProbe : ArmoryProbe {
   }
 };
 
+// UN OBJET DU SAC QUE L'ARMURERIE N'A PAS ENCORE, qui va à toute place.
+constexpr std::uint16_t kBagItemSlot = 33;
+[[nodiscard]] ArmoryPieceView LooseItem() {
+  ArmoryPieceView item;
+  item.bag_item = true;
+  item.bag_slot = kBagItemSlot;
+  item.item_id = 1201;
+  item.name = "Sacoche unique";
+  item.place = ro::ui::ArmoryPlace::kOnMe;
+  item.general_places = static_cast<std::uint16_t>((1U << ro::ui::kArmoryPlaceCount) - 1U);
+  item.costume_places = ro::ui::kArmoryCostumePlaces;
+  return item;
+}
+
+// Une source de glisser comme celle de l'Inventory : une place du sac.
+struct BagSource {
+  std::uint16_t slot = 0;
+  ImVec2 at{0.0F, 0.0F};
+
+  void Draw() {
+    ImGui::SetNextWindowPos(ImVec2(ro::test_support::kArmoryViewport.width_px - 120.0F, 40.0F));
+    ImGui::Begin("sac_d_essai", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+    ImGui::Button("objet");
+    at = ImVec2((ImGui::GetItemRectMin().x + ImGui::GetItemRectMax().x) * 0.5F,
+                (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) * 0.5F);
+    if (ImGui::BeginDragDropSource()) {
+      const ro::ui::ItemDrag carried{.item_id = 1201,
+                                     .client_slot = slot,
+                                     .from = ro::ui::ItemHolder::kInventory,
+                                     .armory_takes = true};
+      ImGui::SetDragDropPayload(ro::ui::kItemDragPayload, &carried, sizeof(carried));
+      ImGui::TextUnformatted("objet");
+      ImGui::EndDragDropSource();
+    }
+    ImGui::End();
+  }
+};
+
+// TIRE L'OBJET DU SAC sur la fiche, la balaie jusqu'à une place qui l'accepte,
+// et l'y lâche ; rien si aucune ne s'est allumée.
+[[nodiscard]] std::optional<ArmoryWindowAction> DropOnSheet(PickerProbe& probe, BagSource& bag) {
+  probe.also = [&bag] { bag.Draw(); };
+  probe.Settle();
+  const ImGuiWindow* sheet = PickerProbe::Active("##fiche");
+  REQUIRE(sheet != nullptr);
+  const ImRect inside(sheet->Pos,
+                      ImVec2(sheet->Pos.x + sheet->Size.x, sheet->Pos.y + sheet->Size.y));
+  ImGuiIO& io = ImGui::GetIO();
+  static_cast<void>(probe.MoveTo(bag.at));
+  io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
+  static_cast<void>(probe.Frame());
+  static_cast<void>(probe.MoveTo(ImVec2(bag.at.x - kDragTravelPixels, bag.at.y)));
+  REQUIRE(ImGui::GetDragDropPayload() != nullptr);
+  bool over_target = false;
+  for (float y = inside.Min.y + 2.0F; y < inside.Max.y && !over_target; y += kRowStepPixels) {
+    for (float x = inside.Min.x + kEdgeInsetPixels; x < inside.Max.x && !over_target;
+         x += kClickStepPixels) {
+      static_cast<void>(probe.MoveTo(ImVec2(x, y)));
+      over_target = GImGui->DragDropAcceptIdCurr != 0;
+    }
+  }
+  io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+  const ArmoryWindowAction dropped = probe.Frame();
+  probe.also = nullptr;
+  if (!over_target) {
+    return std::nullopt;
+  }
+  return dropped;
+}
+
 }  // namespace
 
 TEST_CASE("Armurerie : la pièce choisie part à la place cliquée", "[ui][armory]") {
@@ -201,4 +275,75 @@ TEST_CASE("Armurerie : le sélecteur reste fermé tant qu'un geste est impossibl
       [&probe] { probe.Reopen(); });
   CHECK_FALSE(opened.has_value());
   CHECK(GImGui->OpenPopupStack.Size == 0);
+}
+
+TEST_CASE("Armurerie : l'objet du sac choisi dans le sélecteur part en dépôt pour la place",
+          "[ui][armory]") {
+  PickerProbe probe;
+  const std::vector<ArmoryPieceView> bag = {LooseItem()};
+  probe.sample.view.bag_items = bag;
+  const std::optional<std::uint8_t> place =
+      probe.OpenPicker([&probe](ArmoryLayer layer, std::uint8_t candidate) {
+        const auto found = ro::ui::ArmoryPlaceChoicesOf(probe.state, probe.sample.view, probe.Set(),
+                                                        layer, candidate, {});
+        return !found.bag_choices.empty() && found.bag_choices[0].bar == ArmoryPlaceBar::kNone;
+      });
+  REQUIRE(place.has_value());
+  const ArmoryLayer layer = probe.state.picker.layer;
+  // La recherche ne laisse que lui, sous le titre de son groupe.
+  std::ranges::copy(std::string_view("sacoche"), probe.state.picker.search);
+  static_cast<void>(probe.Frame());
+  const ImGuiWindow* list = PickerProbe::Active("/##choix");
+  REQUIRE(list != nullptr);
+
+  const std::optional<ArmoryWindowAction> action = probe.ClickEach(
+      *list,
+      [](const ArmoryWindowAction& shown) { return shown.verb == ArmoryVerb::kDepositToPlace; });
+  REQUIRE(action.has_value());
+  CHECK(action->bag_slot == kBagItemSlot);
+  CHECK(action->set_no == kFirstSet);
+  CHECK(action->layer == layer);
+  CHECK(action->place == *place);
+}
+
+TEST_CASE("Armurerie : un objet tiré de l'Inventory sur une place s'y range, ou s'y pose",
+          "[ui][armory]") {
+  PickerProbe probe;
+  const std::vector<ArmoryPieceView> bag = {LooseItem()};
+  probe.sample.view.bag_items = bag;
+  BagSource source;
+
+  SECTION("un objet du sac : déposé pour la place") {
+    source.slot = kBagItemSlot;
+    const std::optional<ArmoryWindowAction> dropped = DropOnSheet(probe, source);
+    REQUIRE(dropped.has_value());
+    CHECK(dropped->verb == ArmoryVerb::kDepositToPlace);
+    CHECK(dropped->bag_slot == kBagItemSlot);
+    CHECK(dropped->set_no == kFirstSet);
+    CHECK(ro::ui::ArmoryPieceFits(bag[0], dropped->layer, dropped->place));
+  }
+  SECTION("une pièce sur moi : posée sans dépôt") {
+    constexpr std::uint16_t kOnMeSlot = 44;
+    const auto on_me = std::ranges::find_if(probe.sample.pieces, [](const ArmoryPieceView& piece) {
+      return piece.place == ro::ui::ArmoryPlace::kOnMe && !piece.lost && !piece.pending;
+    });
+    REQUIRE(on_me != probe.sample.pieces.end());
+    on_me->bag_slot = kOnMeSlot;
+    on_me->general_places = bag[0].general_places;
+    on_me->costume_places = bag[0].costume_places;
+    source.slot = kOnMeSlot;
+    const std::optional<ArmoryWindowAction> dropped = DropOnSheet(probe, source);
+    REQUIRE(dropped.has_value());
+    CHECK(dropped->verb == ArmoryVerb::kSetPlace);
+    CHECK(dropped->piece_no == on_me->piece_no);
+  }
+  SECTION("les gestes fermés : aucune place ne s'allume") {
+    source.slot = kBagItemSlot;
+    probe.sample.view.blocked = true;
+    CHECK_FALSE(DropOnSheet(probe, source).has_value());
+  }
+  SECTION("une place du sac que l'armurerie ne connaît pas : rien") {
+    source.slot = kBagItemSlot + 1;
+    CHECK_FALSE(DropOnSheet(probe, source).has_value());
+  }
 }
