@@ -16,10 +16,14 @@
 
 #include "game/craft_stage.h"
 #include "game/game.h"
+#include "game/game_settings.h"
 #include "game/gm_outfit_announcer.h"
 #include "game/surface_announcer.h"
 #include "game/trade_stages.h"
 #include "game/whisper_stage.h"
+#include "items/armory_desk.h"
+#include "options/armory_options.h"
+#include "options/option_pages.h"
 #include "patcher/patcher_state.h"
 
 namespace moonclient {
@@ -33,6 +37,12 @@ ro::net::MoonclientHandshake Game::FreshHandshake() const {
 
 void Game::StartZoneMove(const ro::net::CharacterPhase::Handoff& handoff, std::uint32_t now_ms) {
   link_.Close();
+  // 🔴 L'ARMURERIE NE PASSE PAS : le serveur quitté oublie la session du
+  // personnage — un porteur qui n'y est plus ne tient plus rien —, et le
+  // nouveau ne connaît aucune ouverture d'ici. La fermer comme le joueur
+  // ferait écarter la première liste du nouveau serveur, prise pour la
+  // réponse d'une ouverture abandonnée.
+  pieces_.armory->Forget(windows_.armory, settings_->options().pages().armory->store_replaced());
   if (!ticket_.usable()) {
     ro::core::LogError(
         "changement de serveur de zone vers {} : aucune entrée connue, la partie "

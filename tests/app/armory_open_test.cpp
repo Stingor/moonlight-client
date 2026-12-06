@@ -476,6 +476,26 @@ TEST_CASE("Une fermeture partie pendant un changement de carte se redit à l'arr
   CHECK(bench.Silent());
 }
 
+TEST_CASE("Un changement de serveur de zone oublie l'armurerie, et la prise suivante est servie",
+          "[app][armory]") {
+  Bench bench;
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // L'ouverture est encore en vol quand la partie change de serveur.
+  bench.desk.Forget(bench.state, false);
+  CHECK_FALSE(bench.state.open);
+  CHECK(bench.Silent());
+  // Le nouveau serveur sert la prise suivante : sa liste ne s'écarte pas.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList(bench.open_serial);
+  CHECK(bench.desk.armory().open());
+  CHECK_FALSE(bench.desk.armory().list_incomplete());
+  CHECK(bench.Compose().pieces.size() == kOneSword.size());
+  bench.Do({});
+  CHECK(bench.Silent());
+}
+
 TEST_CASE("Refermer pendant l'ouverture : la liste qui lui répond ne rouvre rien",
           "[app][armory]") {
   Bench bench;
