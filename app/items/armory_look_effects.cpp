@@ -40,9 +40,15 @@ class DollLookEffectPainter final : public ArmoryLookEffectPainter {
       return {};
     }
     const std::array<ro::sim::HatEffectId, 1> worn = {pose.effect};
-    dyes_.clear();
-    if (pose.dye.has_value()) {
-      dyes_[pose.effect] = *pose.dye;
+    // La table des teintures ne se refait que quand l'effet ou sa teinture
+    // change : un fondu la change à chaque image, une grille jamais.
+    if (pose.effect != dyed_effect_ || pose.dye != dye_) {
+      dyed_effect_ = pose.effect;
+      dye_ = pose.dye;
+      dyes_.clear();
+      if (pose.dye.has_value()) {
+        dyes_.emplace(pose.effect, *pose.dye);
+      }
     }
     // 🔴 SANS CORPS : le pantin reste l'image composée. Un effet qui change
     // l'acteur le repeindrait en couleur, par-dessus sa silhouette.
@@ -66,6 +72,9 @@ class DollLookEffectPainter final : public ArmoryLookEffectPainter {
   const ro::sim::World& world_;
   const std::optional<MapStage>& stage_;
   std::map<std::uint16_t, ro::render::EffectDye> dyes_;
+  // Ce que `dyes_` porte.
+  ro::sim::HatEffectId dyed_effect_ = 0;
+  std::optional<ro::render::EffectDye> dye_;
 };
 
 }  // namespace

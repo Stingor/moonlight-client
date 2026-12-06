@@ -91,13 +91,13 @@ const IconTexture& ActorVignette::Get(const Pose& pose) {
   animation_duration_ms_ = outfit->AnimationDurationMs(pose.animation);
   // LES BORNES DE CE QUI EST PEINT, relevées à chaque image : elles bougent
   // avec l'animation, même quand la texture n'a pas à être refaite.
-  std::vector<SpriteQuad> painted;
+  painted_.clear();
   for (std::size_t index = 0; index < composed.quads.size(); ++index) {
     if (index < composed.sources.size() && HasImage(composed.sources[index])) {
-      painted.push_back(composed.quads[index]);
+      painted_.push_back(composed.quads[index]);
     }
   }
-  drawn_bounds_ = ComputeBounds(painted);
+  drawn_bounds_ = ComputeBounds(painted_);
   // LE PORTRAIT SE CADRE SUR LA BOUCLE DE SA POSE, mesurée une fois : le corps
   // et ses coiffes s'animent dans un cadre qui ne bouge pas. Le corps joue
   // quand la pose est animée et qu'aucune image ne lui est imposée — la même

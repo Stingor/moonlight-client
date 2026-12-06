@@ -120,6 +120,9 @@ class ActorVignette {
   // pas.
   PortraitFramer portrait_framer_;
   SpriteBounds drawn_bounds_;
+  // Les quads peints de l'image, d'où se tirent ses bornes : gardés pour ne
+  // pas allouer à chaque image d'une vignette animée.
+  std::vector<SpriteQuad> painted_;
   const ComposedActor* composed_ = nullptr;
   float animation_duration_ms_ = 0.0F;
 };
