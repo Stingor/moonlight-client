@@ -204,13 +204,21 @@ TEST_CASE("Armurerie, étagères : les deux plafonds passent à la vue", "[app][
   constexpr std::uint16_t kMaxPieces = 3000;
   constexpr std::uint16_t kMaxCostumes = 1500;
   Bench bench;
+  // Avant la liste, aucun plafond n'est connu : un zéro n'y dit rien.
+  CHECK_FALSE(bench.Compose().shelves_known);
   bench.OpenUnder(kMaxPieces, kMaxCostumes);
   const ro::ui::ArmoryView& view = bench.Compose();
+  CHECK(view.shelves_known);
   CHECK(view.piece_capacity == kMaxPieces);
   CHECK(view.costume_capacity == kMaxCostumes);
   CHECK(view.shelf_full_slots.empty());
   // Tout le non porté entre : la pièce qui revient, deux coiffes, deux costumes.
   CHECK(view.unworn_count == 5);
+
+  // Fermée, l'armurerie oublie les plafonds de sa dernière liste.
+  bench.Do({.verb = ArmoryVerb::kClose});
+  CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kClose), 0));
+  CHECK_FALSE(bench.Compose().shelves_known);
 }
 
 TEST_CASE("Armurerie, étagères : la famille d'une ligne est celle du fil",
@@ -258,6 +266,8 @@ TEST_CASE("Armurerie, étagères : une étagère pleine refuse ce qui y entrerai
     bench.OpenUnder(10, 0);
     CHECK(bench.FullSlots() == std::vector<std::uint16_t>{kHatSlot, kCapeSlot});
     CHECK(bench.Compose().costume_capacity == 0);
+    // Le zéro vient de la liste : le titre l'écrira.
+    CHECK(bench.Compose().shelves_known);
   }
   // La pièce sur moi garde sa ligne : jamais retenue, quelle que soit l'étagère.
   for (const std::uint16_t slot : bench.FullSlots()) {

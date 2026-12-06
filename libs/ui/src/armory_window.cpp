@@ -73,6 +73,7 @@ void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
   if (!state.title.empty() && state.title_pieces == pieces && state.title_costumes == costumes &&
       state.title_sets == sets && state.title_piece_capacity == view.piece_capacity &&
       state.title_costume_capacity == view.costume_capacity &&
+      state.title_shelves_known == view.shelves_known &&
       state.title_set_capacity == view.set_capacity && state.title_language == language) {
     return;
   }
@@ -81,20 +82,23 @@ void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
   state.title_sets = sets;
   state.title_piece_capacity = view.piece_capacity;
   state.title_costume_capacity = view.costume_capacity;
+  state.title_shelves_known = view.shelves_known;
   state.title_set_capacity = view.set_capacity;
   state.title_language = language;
   std::array<char, 64> piece_count = {};
   std::array<char, 64> costume_count = {};
   std::array<char, 64> set_count = {};
-  // Un plafond inconnu ne s'écrit pas : « 0 » se lirait comme un plafond.
-  if (view.piece_capacity > 0) {
+  // Un plafond inconnu ne s'écrit pas : « 0 » se lirait comme un plafond. Un
+  // plafond nul que la liste a dit, si.
+  if (view.piece_capacity > 0 || view.shelves_known) {
     std::snprintf(piece_count.data(), piece_count.size(), core::Tr("%d/%d pièces"), pieces,
                   view.piece_capacity);
   } else {
     std::snprintf(piece_count.data(), piece_count.size(), core::Tr("%d pièces"), pieces);
   }
-  // SANS PLAFOND DE COSTUMES, la partie costumes ne se montre pas.
-  if (view.costume_capacity > 0) {
+  // TANT QUE LE PLAFOND DES COSTUMES N'EST PAS CONNU, la partie costumes ne se
+  // montre pas.
+  if (view.costume_capacity > 0 || view.shelves_known) {
     std::snprintf(costume_count.data(), costume_count.size(), core::Tr("%d/%d costumes"), costumes,
                   view.costume_capacity);
   }

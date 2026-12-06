@@ -155,6 +155,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.revision = pieces_.revision();
   view_.piece_capacity = armory_.max_pieces();
   view_.costume_capacity = armory_.max_costumes();
+  view_.shelves_known = armory_.shelves_known();
   view_.set_capacity = armory_.max_sets();
   view_.character_name = world.player_name();
   view_.unworn_count = pieces_.unworn_count();

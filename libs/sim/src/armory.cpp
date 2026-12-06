@@ -57,6 +57,7 @@ void Armory::ForgetPieces() {
   max_pieces_ = 0;
   max_costumes_ = 0;
   max_sets_ = 0;
+  shelves_known_ = false;
   expected_total_ = 0;
   received_ = 0;
   receiving_ = false;
@@ -75,6 +76,7 @@ void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces, std::uint1
   holder_names_ = std::move(holder_names);
   max_pieces_ = max_pieces;
   max_costumes_ = max_costumes;
+  shelves_known_ = true;
   expected_total_ = total;
   pieces_.reserve(total);
   receiving_ = true;

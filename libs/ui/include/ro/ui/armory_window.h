@@ -251,10 +251,13 @@ struct ArmoryView {
   // d'avant.
   std::uint32_t revision = 0;
   // LES PLAFONDS DU SERVEUR, pour le titre : celui des pièces, celui des
-  // costumes, celui des sets. Un plafond nul ne s'écrit pas.
+  // costumes, celui des sets. Un plafond nul ne s'écrit pas, sauf celui d'une
+  // étagère que `shelves_known` dit reçu.
   int piece_capacity = 0;
   int costume_capacity = 0;
   int set_capacity = 0;
+  // LA LISTE A DIT LES PLAFONDS DES ÉTAGÈRES : un plafond nul y est réel.
+  bool shelves_known = false;
   // LES PLACES DU SAC DONT L'OBJET BUTERAIT SUR LE PLAFOND DE SON ÉTAGÈRE, par
   // ordre croissant : ni la zone de dépôt ni la liste ne le prennent.
   std::span<const std::uint16_t> shelf_full_slots;
@@ -450,6 +453,7 @@ struct ArmoryWindowState {
   int title_piece_capacity = -1;
   int title_costumes = -1;
   int title_costume_capacity = -1;
+  bool title_shelves_known = false;
   int title_set_capacity = -1;
   std::size_t title_language = static_cast<std::size_t>(-1);
 };

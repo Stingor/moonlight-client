@@ -475,6 +475,9 @@ class Armory {
   [[nodiscard]] bool list_unreadable() const noexcept { return list_unreadable_; }
   // Les plafonds du compte Moonlight ; zéro tant que leur liste n'est pas
   // arrivée.
+  // LES PLAFONDS SONT CEUX DU SERVEUR : un début de liste les a dits. Un
+  // plafond nul est alors un vrai plafond, et non un plafond inconnu.
+  [[nodiscard]] bool shelves_known() const noexcept { return shelves_known_; }
   [[nodiscard]] int max_pieces() const noexcept { return max_pieces_; }
   [[nodiscard]] int max_costumes() const noexcept { return max_costumes_; }
   [[nodiscard]] int max_sets() const noexcept { return max_sets_; }
@@ -543,6 +546,7 @@ class Armory {
   bool blocked_ = false;
   bool receiving_ = false;
   bool list_incomplete_ = false;
+  bool shelves_known_ = false;
   // UNE OUVERTURE PARTIE ET SANS VERDICT, expirée comprise.
   struct PendingOpen {
     // Son numéro, que le verdict renvoie ; nul : partie sans numéro.

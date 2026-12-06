@@ -127,11 +127,22 @@ TEST_CASE("Armurerie, étagères : le titre compte chaque étagère sous son pla
   CHECK(probe.state.title ==
         "Armurerie  9/3000 pièces · 5/3000 costumes · " + sets + "###" + ro::ui::kArmoryWindowId);
 
-  // Sans plafond de costumes, la partie costumes ne s'écrit pas.
+  // Tant que la liste n'a pas dit le plafond des costumes, la partie costumes
+  // ne s'écrit pas.
   probe.sample.view.costume_capacity = 0;
   probe.Settle();
   CHECK(probe.state.title ==
         "Armurerie  9/3000 pièces · " + sets + "###" + ro::ui::kArmoryWindowId);
+
+  // Une fois la liste reçue, un plafond nul s'écrit : l'étagère est fermée.
+  probe.sample.view.shelves_known = true;
+  probe.Settle();
+  CHECK(probe.state.title ==
+        "Armurerie  9/3000 pièces · 5/0 costumes · " + sets + "###" + ro::ui::kArmoryWindowId);
+  probe.sample.view.piece_capacity = 0;
+  probe.Settle();
+  CHECK(probe.state.title ==
+        "Armurerie  9/0 pièces · 5/0 costumes · " + sets + "###" + ro::ui::kArmoryWindowId);
 }
 
 TEST_CASE("Armurerie, étagères : l'Inventory ne propose pas une étagère pleine",
