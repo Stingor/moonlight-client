@@ -179,6 +179,7 @@ void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
   if (news.item_ids.empty()) {
     return;
   }
+  news.acquired = opened.acquired;
   if (!orders_.empty()) {
     news.answering = orders_.front();
   }

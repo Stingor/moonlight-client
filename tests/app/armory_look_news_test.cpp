@@ -25,6 +25,7 @@
 
 #include "items/armory_desk.h"
 #include "items/armory_look_pieces.h"
+#include "items/armory_look_reveals.h"
 #include "items/armory_words.h"
 #include "support/armory_frames.h"
 #include "support/loopback_link.h"
@@ -323,4 +324,77 @@ TEST_CASE("Looks : la pièce d'un look se compose dans sa vue, et le suit") {
   // Il sort : la vue le suit.
   bench.Feed(ro::test_support::ArmoryPieceGoneFrame(kNewPieceNo));
   CHECK(hat_view().piece_where == ro::ui::ArmoryLookPieceWhere::kNone);
+}
+
+// ── La révélation ───────────────────────────────────────────────────────────
+
+namespace {
+
+// Le panneau de révélation tel que la fenêtre le recevrait.
+[[nodiscard]] const ro::ui::ArmoryRevealView& RevealOf(Bench& bench) {
+  bench.desk.Compose(ArmoryTables{}, bench.world);
+  return bench.desk.view().reveal;
+}
+
+}  // namespace
+
+TEST_CASE("Révélation : le dépôt qui ouvre un look le montre, avec son rang, puis en couleur") {
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> hat = {kHatLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, hat));
+  bench.DepositDone();
+  {
+    const ro::ui::ArmoryRevealView& reveal = RevealOf(bench);
+    REQUIRE(reveal.looks.size() == 1);
+    CHECK(reveal.looks[0].look.item_id == kHatLook);
+    CHECK(reveal.looks[0].rank == 2);
+    CHECK(reveal.total == static_cast<int>(kCatalogue.size()));
+    CHECK(reveal.more == 0);
+    CHECK(reveal.notice == bench.desk.notice());
+    CHECK(reveal.looks[0].colour == 0.0F);
+  }
+  // Le fondu avance avec l'heure de l'image.
+  bench.now_ms += moonclient::kArmoryRevealFadeMs;
+  bench.Frame();
+  CHECK(RevealOf(bench).looks[0].colour == 1.0F);
+
+  // UN CLIC le ferme.
+  ArmoryWindowAction closed;
+  closed.reveal_closed = true;
+  bench.desk.Apply(closed, bench.state, bench.link, bench.world, bench.now_ms);
+  CHECK(RevealOf(bench).looks.empty());
+}
+
+TEST_CASE("Révélation : un look que le joueur n'a pas ouvert se dit sans se montrer") {
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  SECTION("ouvert sans geste en vol : un autre compte, ou le staff") {
+    const std::array<std::uint32_t, 1> cape = {kCapeLook};
+    bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, cape));
+    CHECK_FALSE(bench.desk.notice().empty());
+  }
+  SECTION("déjà acquis") {
+    bench.Deposit();
+    const std::array<std::uint32_t, 1> badge = {kBadgeLook};
+    bench.Feed(ro::test_support::ArmoryLookOpenedFrame(1, badge));
+    bench.DepositDone();
+  }
+  CHECK(RevealOf(bench).looks.empty());
+}
+
+TEST_CASE("Révélation : la fenêtre refermée la ferme, et la reprise ne la rend pas") {
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> hat = {kHatLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, hat));
+  bench.DepositDone();
+  REQUIRE(RevealOf(bench).looks.size() == 1);
+
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kClose), 0));
+  bench.OpenWithLooks(kCatalogue, 2);
+  CHECK(RevealOf(bench).looks.empty());
 }

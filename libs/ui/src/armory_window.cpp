@@ -372,6 +372,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
     DrawTabs(state, view, art, footer_height, action);
     DrawDeleteBox(state, view, art, action);
     DrawLegend(art, footer_height);
+    DrawArmoryLookReveal(view.reveal, footer_height, action);
   }
   EndSkinnedWindow();
   // La croix : rendre le verrou au serveur.

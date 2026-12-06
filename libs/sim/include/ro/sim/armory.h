@@ -231,6 +231,9 @@ struct ArmoryOrder {
 struct ArmoryLookNews {
   // Leurs représentants, dans l'ordre de la trame.
   std::vector<std::uint32_t> item_ids;
+  // LE COMPTE DES LOOKS ACQUIS APRÈS LA TRAME, tel que le serveur le dit : ses
+  // looks neufs en sont les derniers.
+  int acquired = 0;
   // 🔴 LA COMMANDE À LAQUELLE ILS RÉPONDENT : la plus ancienne en vol à leur
   // arrivée — le serveur répond dans l'ordre, et la trame précède le verdict.
   // Vide quand aucune n'attendait : le rattrapage du staff. Une ouverture

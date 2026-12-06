@@ -124,6 +124,7 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   places_due_.clear();
   mannequins_.Release();
   ForgetLooks();
+  reveals_.Close();
 }
 
 void ArmoryDesk::NoteMapLoaded(ro::net::Connection& link, const ro::sim::World& world,
@@ -181,6 +182,51 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   } else {
     view_.looks = nullptr;
   }
+  ComposeReveal();
+}
+
+void ArmoryDesk::ComposeReveal() {
+  reveal_views_.clear();
+  view_.reveal = {};
+  if (reveals_.empty() || view_.looks == nullptr) {
+    return;
+  }
+  const std::span<const ro::ui::ArmoryLookView> looks = looks_.looks();
+  std::vector<std::string> names;
+  for (const ArmoryLookRevealed& revealed : reveals_.all()) {
+    names.push_back(ArmoryLookName(revealed.item_id, tables_));
+  }
+  for (const ArmoryLookRevealed& revealed : reveals_.shown()) {
+    const auto look =
+        std::ranges::lower_bound(looks, revealed.item_id, {}, &ro::ui::ArmoryLookView::item_id);
+    if (look == looks.end() || look->item_id != revealed.item_id) {
+      continue;
+    }
+    reveal_views_.push_back(
+        ro::ui::ArmoryLookRevealView{.look = *look,
+                                     .rank = revealed.rank,
+                                     .colour = ArmoryLookReveals::ColourOf(revealed, now_ms_)});
+  }
+  reveal_notice_ = ArmoryLooksOpenedNotice(names).text;
+  view_.reveal = ro::ui::ArmoryRevealView{.looks = reveal_views_,
+                                          .more = reveals_.more(),
+                                          .total = armory_.looks().total(),
+                                          .notice = reveal_notice_};
+}
+
+void ArmoryDesk::DressReveal() {
+  const ArmoryIcons icons = ArmoryIconsOf(tables_.icons);
+  for (ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
+    const ro::sim::ArmoryLook* const look = armory_.looks().Find(revealed.look.item_id);
+    if (look == nullptr) {
+      continue;
+    }
+    if (look->sprite != 0) {
+      revealed.look.vignette = look_vignettes_.ImageOf(ArmoryLookSpriteOf(*look));
+    } else if (!revealed.look.icon.usable() && icons.read) {
+      revealed.look.icon = icons.read(look->item_id);
+    }
+  }
 }
 
 void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
@@ -231,7 +277,16 @@ void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
       drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
     }
   }
-  look_vignettes_.Refresh(body, looks.tab_drawn, drawn_looks_);
+  // LE PANNEAU DE RÉVÉLATION peint ses pantins par le même atelier, quel que
+  // soit l'onglet montré.
+  for (const ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
+    if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(revealed.look.item_id);
+        look != nullptr && look->sprite != 0) {
+      drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
+    }
+  }
+  look_vignettes_.Refresh(body, looks.tab_drawn || !reveal_views_.empty(), drawn_looks_);
+  DressReveal();
   // Les icônes ne se lisent que pour un onglet qui se montre ; un skin neuf
   // efface quand même celles qui sont posées.
   ArmoryIcons icons = ArmoryIconsOf(tables_.icons);
@@ -245,6 +300,9 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
                        const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                        const ro::sim::World& world, std::uint32_t now_ms) {
   now_ms_ = now_ms;
+  if (asked.reveal_closed) {
+    reveals_.Close();
+  }
   ExpireOrders(now_ms);
   ReportLookNews(now_ms);
   switch (asked.verb) {
@@ -372,6 +430,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   place_deposits_.Clear();
   places_due_.clear();
   look_news_.clear();
+  reveals_.Close();
   notice_ = {};
   reopen_tries_ = 0;
   lock_asked_ = false;
@@ -516,10 +575,15 @@ void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
     look_news_.push_back(std::move(news));
   }
   std::vector<std::string> names;
-  std::erase_if(look_news_, [this, &names](const ro::sim::ArmoryLookNews& news) {
+  std::erase_if(look_news_, [this, &names, now_ms](const ro::sim::ArmoryLookNews& news) {
     if (news.answering.has_value() &&
         armory_.InFlight(news.answering->command, news.answering->arg)) {
       return false;
+    }
+    // LE PANNEAU NE S'OUVRE QUE SUR L'ARMURERIE TENUE : rendue entre-temps, la
+    // fenêtre s'est fermée.
+    if (armory_.open()) {
+      reveals_.Receive(news, now_ms);
     }
     for (const std::uint32_t item_id : news.item_ids) {
       names.push_back(ArmoryLookName(item_id, tables_));

@@ -85,6 +85,18 @@ void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
 void DrawArmorySetsTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                        float bottom_room, ArmoryWindowAction& action);
 
+// LA VIGNETTE D'UN LOOK dans sa boîte, teinte de `tint` : le pantin, ses pieds
+// au bas, ou l'icône d'un look sans sprite. La forme d'attente tient la place
+// d'un pantin pas encore peint.
+void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
+                            ImVec2 size, ImU32 tint);
+
+// LE PANNEAU DE RÉVÉLATION, par-dessus l'onglet montré, en bas à droite de la
+// fenêtre et au-dessus de son pied (`footer_height`). Rien sans look à
+// révéler. Un clic dessus le ferme.
+void DrawArmoryLookReveal(const ArmoryRevealView& reveal, float footer_height,
+                          ArmoryWindowAction& action);
+
 // L'onglet Looks : la collection des costumes. Voir `ro/ui/armory_look_model.h`.
 void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, const SkinArt& art,
                         float bottom_room, ArmoryWindowAction& action);

@@ -874,6 +874,7 @@ add_executable(ro_tests
     ui/card_album_link_test.cpp
     ui/card_album_window_test.cpp
     ui/armory_looks_test.cpp
+    ui/armory_look_reveal_test.cpp
     ui/armory_on_me_test.cpp
     ui/armory_samples.cpp
     ui/armory_sets_test.cpp
@@ -1200,6 +1201,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_piece_views_test.cpp
         app/armory_place_deposits_test.cpp
         app/armory_look_news_test.cpp
+        app/armory_look_reveals_test.cpp
         app/card_album_view_test.cpp
         app/card_album_delta_test.cpp
         app/item_info_delta_test.cpp

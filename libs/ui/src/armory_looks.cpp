@@ -308,11 +308,10 @@ void DrawIcon(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left, ImV
                  ImVec2(1.0F, 1.0F), tint);
 }
 
-// LA VIGNETTE dans sa boîte : le pantin, ses pieds au bas, ou l'icône d'un
-// look sans sprite ; en couleur ou en silhouette. La forme d'attente tient la
-// place d'un pantin pas encore peint.
-void DrawVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left, ImVec2 size) {
-  const ImU32 tint = look.acquired ? kVignetteUntinted : kArmoryLookSilhouetteTint;
+}  // namespace
+
+void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
+                            ImVec2 size, ImU32 tint) {
   if (!look.has_sprite) {
     if (look.icon.usable()) {
       DrawIcon(into, look, top_left, size, tint);
@@ -336,6 +335,14 @@ void DrawVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
   into->AddRectFilled(ImVec2(middle - unit * kBodyHalfWidth, top_left.y + size.y * kBodyTop),
                       ImVec2(middle + unit * kBodyHalfWidth, top_left.y + size.y * kBodyBottom),
                       kWaitingShape, unit * kBodyHalfWidth * 0.5F);
+}
+
+namespace {
+
+// LA VIGNETTE D'UNE TUILE : en couleur, ou en silhouette quand le look manque.
+void DrawVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left, ImVec2 size) {
+  DrawArmoryLookVignette(into, look, top_left, size,
+                         look.acquired ? kVignetteUntinted : kArmoryLookSilhouetteTint);
 }
 
 // UNE VIGNETTE DE LA GRILLE : le personnage coiffé du look, son nom dessous.

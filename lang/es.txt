@@ -27055,3 +27055,12 @@ tr: Ver la pieza
 
 fr: {} et {} autres
 tr: {} y {} más
+
+fr: Look %d / %d
+tr: Look %d / %d
+
+fr: +%d looks
+tr: +%d looks
+
+fr: +1 look
+tr: +1 look

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
 
@@ -75,6 +76,18 @@ const char* ArmoryLookSlotFilterLabel(ArmoryLookSlot slot) {
       return core::Tr("Capes");
   }
   return "";
+}
+
+ImU32 ArmoryLookFadeTint(float colour) noexcept {
+  constexpr float kChannelFull = 255.0F;
+  constexpr ImU32 kChannelMask = 0xFFU;
+  const float part = std::clamp(colour, 0.0F, 1.0F);
+  const auto mixed = [part](int shift) {
+    const auto from = static_cast<float>((kArmoryLookSilhouetteTint >> shift) & kChannelMask);
+    return static_cast<ImU32>(std::lround(from + (kChannelFull - from) * part)) << shift;
+  };
+  return mixed(IM_COL32_R_SHIFT) | mixed(IM_COL32_G_SHIFT) | mixed(IM_COL32_B_SHIFT) |
+         mixed(IM_COL32_A_SHIFT);
 }
 
 ArmoryLookTally TallyArmoryLooks(std::span<const ArmoryLookView> looks) {

@@ -17,6 +17,7 @@
 #include "ro/ui/armory_window.h"
 #include "ro/vfs/item_link.h"
 
+#include "items/armory_look_reveals.h"
 #include "items/armory_look_studio.h"
 #include "items/armory_look_tiers.h"
 #include "items/armory_look_views.h"
@@ -207,6 +208,10 @@ class ArmoryDesk {
   void NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms);
   // La vue de l'onglet, sa liste, ses paliers et son état.
   void ComposeLooksView(const ArmoryTables& tables);
+  // LE PANNEAU DE RÉVÉLATION : ses looks, leur rang et leur fondu ; puis,
+  // l'atelier passé, leurs pantins.
+  void ComposeReveal();
+  void DressReveal();
   // Tout ce que la collection tient s'oublie : une nouvelle prise de
   // l'armurerie la redemandera.
   void ForgetLooks();
@@ -250,6 +255,10 @@ class ArmoryDesk {
   std::vector<ArmoryPlaceDue> places_due_;
   // Les looks neufs dont la commande attend encore son verdict.
   std::vector<ro::sim::ArmoryLookNews> look_news_;
+  // Ceux qu'un geste du joueur a ouverts, que le panneau révèle, et sa vue.
+  ArmoryLookReveals reveals_;
+  std::vector<ro::ui::ArmoryLookRevealView> reveal_views_;
+  std::string reveal_notice_;
   std::uint32_t verdict_seen_ = 0;
   int reopen_tries_ = 0;
   // UNE OUVERTURE EST PARTIE depuis la dernière fermeture dite au serveur : il

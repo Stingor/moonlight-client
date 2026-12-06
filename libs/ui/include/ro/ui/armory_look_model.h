@@ -127,6 +127,31 @@ inline constexpr std::size_t kArmoryLookSortCount = 3;
 // assombrie, sans couleur.
 inline constexpr ImU32 kArmoryLookSilhouetteTint = IM_COL32(0, 0, 0, 150);
 
+// LE TEINT D'UNE VIGNETTE QUI SE RÉVÈLE : `colour` va de 0 — la silhouette — à
+// 1 — la couleur pleine ; chaque composante glisse de l'une à l'autre.
+[[nodiscard]] ImU32 ArmoryLookFadeTint(float colour) noexcept;
+
+// UN LOOK QUE LE PANNEAU DE RÉVÉLATION MONTRE.
+struct ArmoryLookRevealView {
+  // Sa vignette, son nom et son emplacement, comme la grille les tient.
+  ArmoryLookView look;
+  // Son rang d'acquisition : « Look 37 / 2 820 ».
+  int rank = 0;
+  // La part du fondu écoulée : voir `ArmoryLookFadeTint`.
+  float colour = 0.0F;
+};
+
+// LE PANNEAU DE RÉVÉLATION, composé par `app` ; vide, il ne se montre pas.
+struct ArmoryRevealView {
+  std::span<const ArmoryLookRevealView> looks;
+  // Les looks qu'il ne montre pas : « +N looks ».
+  int more = 0;
+  // Le catalogue entier, pour le rang.
+  int total = 0;
+  // La phrase des looks ouverts, sous les vignettes.
+  std::string_view notice;
+};
+
 // LE BILAN DE LA COLLECTION ENTIÈRE, sans recherche ni filtre.
 struct ArmoryLookTally {
   int total = 0;

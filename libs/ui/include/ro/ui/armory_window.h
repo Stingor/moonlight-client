@@ -276,6 +276,9 @@ struct ArmoryView {
   // LA COLLECTION DE LOOKS, NULLE TANT QUE LE SERVEUR NE LA SERT PAS : son
   // onglet ne se montre alors pas.
   const ArmoryLooksView* looks = nullptr;
+  // LES LOOKS QU'UN GESTE DU JOUEUR VIENT D'OUVRIR : le panneau se montre par
+  // -dessus l'onglet, quel qu'il soit, tant qu'il en porte.
+  ArmoryRevealView reveal;
 };
 
 // LES ONGLETS, dans l'ordre où ils se montrent. Ne s'y trouvent que ceux que la
@@ -499,6 +502,8 @@ struct ArmoryWindowAction {
   std::uint32_t describe_id = 0;
   // La puce de la barre de titre : le menu de la fenêtre.
   bool settings_asked = false;
+  // UN CLIC SUR LE PANNEAU DE RÉVÉLATION : il se ferme.
+  bool reveal_closed = false;
 };
 
 // La taille d'ouverture, qui est aussi le plancher.
