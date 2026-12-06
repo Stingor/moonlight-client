@@ -545,20 +545,18 @@ std::vector<std::uint8_t> SteppingBytes(std::size_t frames, float speed, float s
   return {};
 }
 
-}  // namespace
-
-TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la coiffe avance",
-          "[render][wardrobe]") {
-  // 🔴 LES TROIS IMAGES D'ATTENTE du corps et de la tête sont les trois
-  // orientations du regard : tenues sur l'image zéro, elles ne bougent pas
-  // avec le temps. La coiffe, qui en porte quatre par image de tête, parcourt
-  // le sous-groupe du regard droit à SA cadence, sans en sortir.
+// 🔴 LES TROIS IMAGES D'ATTENTE du corps et de la tête sont les trois
+// orientations du regard : tenues sur l'image zéro, elles ne bougent pas avec
+// le temps. La pièce `part`, qui en porte quatre par image de tête, parcourt
+// le sous-groupe du regard droit à SA cadence, sans en sortir, dans
+// `direction`.
+void CheckHeldGazeWithOwnAnimation(ActorPart part, AttachTo attach, std::size_t direction) {
   constexpr std::size_t kGazes = 3;
-  constexpr std::size_t kHatFramesPerGaze = 4;
+  constexpr std::size_t kPieceFramesPerGaze = 4;
   constexpr float kBodySpeed = 4.0F;
-  constexpr float kHatSpeed = 3.0F;
+  constexpr float kPieceSpeed = 3.0F;
   constexpr float kGazeStepPx = 5.0F;
-  constexpr float kHatStepPx = 10.0F;
+  constexpr float kPieceStepPx = 10.0F;
   const auto square = [] {
     auto sprite = ro::formats::SprSprite::Parse(BodySpriteBytes());
     REQUIRE(sprite.has_value());
@@ -566,16 +564,16 @@ TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la coiffe avanc
   };
   const ro::formats::SprSprite body_sprite = square();
   const ro::formats::SprSprite head_sprite = square();
-  const ro::formats::SprSprite hat_sprite = square();
+  const ro::formats::SprSprite piece_sprite = square();
   auto body_act = ro::formats::ActAnimation::Parse(
       SteppingBytes(kGazes, kBodySpeed, kGazeStepPx, /*vertical=*/true));
   auto head_act = ro::formats::ActAnimation::Parse(
       SteppingBytes(kGazes, kBodySpeed, kGazeStepPx, /*vertical=*/false));
-  auto hat_act = ro::formats::ActAnimation::Parse(
-      SteppingBytes(kGazes * kHatFramesPerGaze, kHatSpeed, kHatStepPx, /*vertical=*/false));
+  auto piece_act = ro::formats::ActAnimation::Parse(
+      SteppingBytes(kGazes * kPieceFramesPerGaze, kPieceSpeed, kPieceStepPx, /*vertical=*/false));
   REQUIRE(body_act.has_value());
   REQUIRE(head_act.has_value());
-  REQUIRE(hat_act.has_value());
+  REQUIRE(piece_act.has_value());
   ActorOutfit outfit(std::vector<ActorPiece>{
       {.sprite = &body_sprite, .animation = &*body_act, .part = ActorPart::kBody},
       {.sprite = &head_sprite,
@@ -583,28 +581,25 @@ TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la coiffe avanc
        .part = ActorPart::kHead,
        .attach = AttachTo::kBody,
        .is_head = true},
-      {.sprite = &hat_sprite,
-       .animation = &*hat_act,
-       .part = ActorPart::kHeadgearTop,
-       .attach = AttachTo::kHead}});
+      {.sprite = &piece_sprite, .animation = &*piece_act, .part = part, .attach = attach}});
 
   constexpr std::size_t kHeldFrame = 0;
-  const auto at = [&outfit](float elapsed_ms, std::optional<std::size_t> held) {
-    return outfit.Composed(kAnimationIdle, 0, elapsed_ms, /*loop=*/true, held);
+  const auto at = [&outfit, direction](float elapsed_ms, std::optional<std::size_t> held) {
+    return outfit.Composed(kAnimationIdle, direction, elapsed_ms, /*loop=*/true, held);
   };
   const ComposedActor start = at(0.0F, kHeldFrame);
   const glm::vec2 body_start = CornerOf(start, body_sprite);
   const glm::vec2 head_start = CornerOf(start, head_sprite);
-  const glm::vec2 hat_start = CornerOf(start, hat_sprite);
-  const float hat_step_ms = kHatSpeed * ro::formats::kMillisecondsPerSpeedUnit;
-  // Deux tours entiers du sous-groupe : chaque pas déplace la coiffe seule.
-  for (std::size_t step = 1; step <= 2 * kHatFramesPerGaze; ++step) {
+  const glm::vec2 piece_start = CornerOf(start, piece_sprite);
+  const float piece_step_ms = kPieceSpeed * ro::formats::kMillisecondsPerSpeedUnit;
+  // Deux tours entiers du sous-groupe : chaque pas déplace la pièce seule.
+  for (std::size_t step = 1; step <= 2 * kPieceFramesPerGaze; ++step) {
     INFO("pas " << step);
-    const ComposedActor later = at(hat_step_ms * static_cast<float>(step), kHeldFrame);
+    const ComposedActor later = at(piece_step_ms * static_cast<float>(step), kHeldFrame);
     CHECK(CornerOf(later, body_sprite) == body_start);
     CHECK(CornerOf(later, head_sprite) == head_start);
-    const float hat_shift_px = CornerOf(later, hat_sprite).x - hat_start.x;
-    CHECK(hat_shift_px == kHatStepPx * static_cast<float>(step % kHatFramesPerGaze));
+    const float piece_shift_px = CornerOf(later, piece_sprite).x - piece_start.x;
+    CHECK(piece_shift_px == kPieceStepPx * static_cast<float>(step % kPieceFramesPerGaze));
   }
 
   // Sans image tenue, le même instant fait tourner le regard : c'est l'image
@@ -612,4 +607,20 @@ TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la coiffe avanc
   const float gaze_step_ms = kBodySpeed * ro::formats::kMillisecondsPerSpeedUnit;
   const ComposedActor turned = at(gaze_step_ms, std::nullopt);
   CHECK(CornerOf(turned, body_sprite) != body_start);
+}
+
+// La direction des pantins de cape de l'album : de dos, trois quarts. C'est
+// `kArmoryLookGarmentDirection` d'`app`, que `render` ne voit pas.
+constexpr std::size_t kAlbumGarmentDirection = 3;
+
+}  // namespace
+
+TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la coiffe avance",
+          "[render][wardrobe]") {
+  CheckHeldGazeWithOwnAnimation(ActorPart::kHeadgearTop, AttachTo::kHead, 0);
+}
+
+TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la cape avance, de dos",
+          "[render][wardrobe]") {
+  CheckHeldGazeWithOwnAnimation(ActorPart::kGarment, AttachTo::kBody, kAlbumGarmentDirection);
 }
