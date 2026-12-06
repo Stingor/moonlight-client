@@ -422,6 +422,22 @@ TEST_CASE("Révélation : un look que le joueur n'a pas ouvert se dit sans se mo
   CHECK(RevealOf(bench).looks.empty());
 }
 
+TEST_CASE("Révélation : une annonce qui attendait son verdict ne survit pas à la fermeture") {
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  // Le dépôt est en vol : l'annonce du look attend son verdict.
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> hat = {kHatLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, hat));
+  REQUIRE(bench.desk.notice().empty());
+
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kClose), 0));
+  bench.OpenWithLooks(kCatalogue, 2);
+  CHECK(RevealOf(bench).looks.empty());
+  CHECK(bench.desk.notice().empty());
+}
+
 TEST_CASE("Révélation : la fenêtre refermée la ferme, et la reprise ne la rend pas") {
   Bench bench;
   bench.OpenWithLooks(kCatalogue, 1);

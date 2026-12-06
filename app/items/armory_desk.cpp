@@ -118,6 +118,10 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   sent_.clear();
   place_deposits_.Clear();
   places_due_.clear();
+  // ⚠ LE SERVEUR N'OUBLIE PAS LA DEMANDE DE COLLECTION À LA FERMETURE : une
+  // annonce de look attendait le verdict d'une commande qui ne viendra plus.
+  // Gardée, la prise suivante la révélerait.
+  look_news_.clear();
   mannequins_.Release();
   ForgetLooks();
   reveals_.Close();
