@@ -9,6 +9,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -16,6 +17,7 @@
 #include "ro/sim/inventory.h"
 
 using moonclient::EquipPlace;
+using moonclient::EquipPlaceLabel;
 using moonclient::EquipSection;
 using moonclient::LocationOf;
 using moonclient::PiecePlace;
@@ -112,4 +114,11 @@ TEST_CASE("Voir l'équipement : MA colonne se lit par emplacement, deux mains co
   REQUIRE(shield != nullptr);
   CHECK(weapon->client_slot == 4);
   CHECK(shield->client_slot == 4);
+}
+
+TEST_CASE("Voir l'équipement : les étages de la tête portent les noms de l'Inventory",
+          "[app][view_equip]") {
+  CHECK(std::string_view(EquipPlaceLabel(EquipPlace::kHeadTop)) == "Head top");
+  CHECK(std::string_view(EquipPlaceLabel(EquipPlace::kHeadMid)) == "Head mid");
+  CHECK(std::string_view(EquipPlaceLabel(EquipPlace::kHeadLow)) == "Head bot");
 }

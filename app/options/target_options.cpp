@@ -214,12 +214,13 @@ void TargetOptions::Compose() {
   rows_.push_back(Slider(TargetRow::kPortraitAnimation, Tr("Action"), nullptr,
                          static_cast<float>(settings_.portrait_animation), 0.0F,
                          kPortraitAnimationMost, "%.0f"));
-  rows_.push_back(Toggle(TargetRow::kPortraitAnimated, Tr("Animer"),
-                         Tr("Un monstre est un sprite, un joueur est un assemblage (corps, tête, "
-                            "coiffes, cape) monté par le composeur de pantin. Les classes rendues "
-                            "par un modèle 3D (Emperium, gardiens, coffres) n'ont pas de sprite : "
-                            "le cadre le dit."),
-                         settings_.portrait_animated));
+  rows_.push_back(
+      Toggle(TargetRow::kPortraitAnimated, Tr("Animer"),
+             Tr("Un monstre est un sprite, un joueur est un assemblage (corps, tête, "
+                "headgears, cape) monté par le composeur de pantin. Les classes rendues "
+                "par un modèle 3D (Emperium, gardiens, coffres) n'ont pas de sprite : "
+                "le cadre le dit."),
+             settings_.portrait_animated));
 
   rows_.push_back(Toggle(TargetRow::kNativeMarker, Tr("Flèche de ciblage du jeu sur la cible"),
                          Tr("Le petit triangle blanc au-dessus de l'entité. Coché, il suit la "

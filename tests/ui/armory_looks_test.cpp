@@ -26,6 +26,7 @@
 
 #include "ro/core/i18n.h"
 #include "ro/ui/armory_look_model.h"
+#include "ro/ui/armory_set_model.h"
 #include "ro/ui/armory_window.h"
 
 #include "armory_probe.h"
@@ -234,6 +235,19 @@ TEST_CASE("Looks : un palier d'un seul look se dit au singulier", "[ui][armory][
         "Prochain palier : Novice, à 1 costume (encore 1)");
   CHECK(ro::ui::ArmoryLookNextTierLabel(later, 3) ==
         "Prochain palier : Amateur, à 25 costumes (encore 22)");
+}
+
+TEST_CASE("Looks : le jargon du jeu reste en anglais, comme dans l'Inventory",
+          "[ui][armory][looks]") {
+  // Les places d'un set où se posent les trois étages de la tête.
+  constexpr std::uint8_t kHeadBotPlace = 0;
+  constexpr std::uint8_t kHeadTopPlace = 8;
+  constexpr std::uint8_t kHeadMidPlace = 9;
+  CHECK(std::string_view(ro::ui::ArmoryLookSlotLabel(ArmoryLookSlot::kHead)) == "Headgear");
+  CHECK(std::string_view(ro::ui::ArmoryLookSlotFilterLabel(ArmoryLookSlot::kHead)) == "Headgears");
+  CHECK(std::string_view(ro::ui::ArmoryPlaceLabel(kHeadTopPlace)) == "Head top");
+  CHECK(std::string_view(ro::ui::ArmoryPlaceLabel(kHeadMidPlace)) == "Head mid");
+  CHECK(std::string_view(ro::ui::ArmoryPlaceLabel(kHeadBotPlace)) == "Head bot");
 }
 
 TEST_CASE("Looks : le bilan, les paliers et la recherche", "[ui][armory][looks]") {

@@ -317,7 +317,7 @@ template <typename Set>
     case Type::kUnbreakableArmor:
       return ro::core::Tr("Armure incassable");
     case Type::kUnbreakableHelm:
-      return ro::core::Tr("Coiffe incassable");
+      return ro::core::Tr("Headgear incassable");
     case Type::kUnbreakableShield:
       return ro::core::Tr("Bouclier incassable");
     case Type::kUnbreakableGarment:

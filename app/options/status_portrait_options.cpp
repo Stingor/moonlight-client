@@ -219,10 +219,11 @@ void StatusPortraitOptions::ComposeFraming() {
   direction_names_ = {Tr("Face"), Tr("Profil-Gauche"),  Tr("Gauche"), Tr("Arrière-Gauche"),
                       Tr("Dos"),  Tr("Arrière-Droite"), Tr("Droite"), Tr("Profil-Droite")};
 
-  rows_.push_back(Toggle(PortraitRow::kHeadOnly, Tr("Tête seule"),
-                         Tr("Cadre la tête et ses coiffes ; le corps sort du cadre et la cape est "
-                            "masquée.\nDécocher pour le personnage entier."),
-                         framing_.head_only));
+  rows_.push_back(
+      Toggle(PortraitRow::kHeadOnly, Tr("Tête seule"),
+             Tr("Cadre la tête et ses headgears ; le corps sort du cadre et la cape est "
+                "masquée.\nDécocher pour le personnage entier."),
+             framing_.head_only));
   rows_.back().heading = Tr("Portrait");
   rows_.push_back(Toggle(PortraitRow::kGarment, Tr("Cape / garment"),
                          Tr("Montre la cape équipée — en personnage entier seulement."),

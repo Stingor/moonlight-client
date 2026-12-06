@@ -61,7 +61,7 @@ constexpr std::size_t kTierLabelBytes = 192;
 const char* ArmoryLookSlotLabel(ArmoryLookSlot slot) {
   switch (slot) {
     case ArmoryLookSlot::kHead:
-      return core::Tr("Coiffe");
+      return core::Tr("Headgear");
     case ArmoryLookSlot::kGarment:
       return core::Tr("Cape");
   }
@@ -71,7 +71,7 @@ const char* ArmoryLookSlotLabel(ArmoryLookSlot slot) {
 const char* ArmoryLookSlotFilterLabel(ArmoryLookSlot slot) {
   switch (slot) {
     case ArmoryLookSlot::kHead:
-      return core::Tr("Coiffes");
+      return core::Tr("Headgears");
     case ArmoryLookSlot::kGarment:
       return core::Tr("Capes");
   }

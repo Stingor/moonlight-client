@@ -175,7 +175,7 @@ bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer, std::uint8
 const char* ArmoryPlaceLabel(std::uint8_t place) {
   switch (place) {
     case 0:
-      return core::Tr("Coiffe basse");
+      return core::Tr("Head bot");
     case 1:
       return core::Tr("Arme");
     case 2:
@@ -190,9 +190,9 @@ const char* ArmoryPlaceLabel(std::uint8_t place) {
     case 6:
       return core::Tr("Chaussures");
     case 8:
-      return core::Tr("Coiffe haute");
+      return core::Tr("Head top");
     case 9:
-      return core::Tr("Coiffe du milieu");
+      return core::Tr("Head mid");
     default:
       return "";
   }

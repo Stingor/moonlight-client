@@ -268,7 +268,7 @@ const char* ArmoryMarkLabel(ArmoryMark mark) {
 const char* ArmoryFamilyLabel(ArmoryFamily family) {
   switch (family) {
     case ArmoryFamily::kHead:
-      return core::Tr("Coiffes");
+      return core::Tr("Headgears");
     case ArmoryFamily::kWeapon:
       return core::Tr("Armes");
     case ArmoryFamily::kArmor:

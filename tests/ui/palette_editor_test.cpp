@@ -25,6 +25,7 @@
 
 #include "ro/render/palette_ramps.h"
 #include "ro/ui/palette_effects.h"
+#include "ro/ui/palette_tabs.h"
 #include "ro/ui/skin_art.h"
 #include "ro/ui/ui_context.h"
 
@@ -578,4 +579,10 @@ TEST_CASE("Éditeur : le nuancier d'une pièce lit un code couleur tapé, et une
     const ro::ui::PaletteEditorAction after = DrawOne(ui, state, view, art);
     CHECK(after.picked_ramp == -1);
   }
+}
+
+TEST_CASE("Palettes : les étages de la tête portent les noms de l'Inventory", "[ui][palette]") {
+  CHECK(std::string_view(ro::ui::PaletteTabName(PaletteTabKind::kHeadgearTop)) == "Head top");
+  CHECK(std::string_view(ro::ui::PaletteTabName(PaletteTabKind::kHeadgearMiddle)) == "Head mid");
+  CHECK(std::string_view(ro::ui::PaletteTabName(PaletteTabKind::kHeadgearLow)) == "Head bot");
 }

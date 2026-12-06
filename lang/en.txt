@@ -596,8 +596,8 @@ tr: Click two neighbouring monsters to swap them.
 fr: Cliquez sur la fenêtre pour reprendre.
 tr: Click the window to resume.
 
-fr: Coiffes
-tr: Headgear
+fr: Headgears
+tr: Headgears
 
 fr: Colle la caméra au personnage, ou la laisse rattraper.
 tr: Sticks the camera to the character, or lets it catch up.
@@ -3398,7 +3398,7 @@ tr: This is the damage BEFORE the target's defense.
 fr: C'est votre propre guilde.
 tr: That is your own guild.
 
-fr: Cadre la tête et ses coiffes ; le corps sort du cadre et la cape est masquée.\nDécocher pour le personnage entier.
+fr: Cadre la tête et ses headgears ; le corps sort du cadre et la cape est masquée.\nDécocher pour le personnage entier.
 tr: Frames the head and its headgears; the body leaves the frame and the garment is hidden.\nUntick for the whole character.
 
 fr: Cape / garment
@@ -8257,9 +8257,6 @@ tr: Put them all back in the log (%d)
 fr: Tout restaurer
 tr: Restore everything
 
-fr: Head (bas)
-tr: Head (lower)
-
 fr: Tout autre monstre
 tr: Any other monster
 
@@ -8331,12 +8328,6 @@ tr: Damage type
 
 fr: Tête (doridori)
 tr: Head (doridori)
-
-fr: Head (haut)
-tr: Head (upper)
-
-fr: Head (milieu)
-tr: Head (middle)
 
 fr: Tête du personnage
 tr: Character head
@@ -15163,8 +15154,8 @@ tr: Three Star Crumbs is therefore +15 ATK against 45 points of success lost. Th
 fr: Un job level inférieur à 50 donne un bonus NÉGATIF : ce n'est pas une erreur, le serveur fait bien cela.
 tr: A job level below 50 gives a NEGATIVE bonus: this is not a mistake, the server really does that.
 
-fr: Un monstre est un sprite, un joueur est un assemblage (corps, tête, coiffes, cape) monté par le composeur de pantin. Les classes rendues par un modèle 3D (Emperium, gardiens, coffres) n'ont pas de sprite : le cadre le dit.
-tr: A monster is a sprite, a player is an assembly (body, head, headgear, cape) built by the doll composer. Classes drawn as a 3D model (Emperium, guardians, treasure chests) have no sprite: the frame says so.
+fr: Un monstre est un sprite, un joueur est un assemblage (corps, tête, headgears, cape) monté par le composeur de pantin. Les classes rendues par un modèle 3D (Emperium, gardiens, coffres) n'ont pas de sprite : le cadre le dit.
+tr: A monster is a sprite, a player is an assembly (body, head, headgears, cape) built by the doll composer. Classes drawn as a 3D model (Emperium, guardians, treasure chests) have no sprite: the frame says so.
 
 fr: Un skill ciblé demande normalement deux gestes : la touche arme la visée, le clic désigne qui. Coché, c'est la cible du HUD qui répond — la souris n'a plus à être sur l'entité.\n\nAvec le Quick cast des sorts ciblés, la souris garde la priorité quand elle désigne vraiment quelqu'un : ce réglage comble un vide, il ne détourne pas une visée. Les sorts de zone ne sont pas concernés, ils visent une case.\n\nMaintenir la touche relance le skill sur la cible.
 tr: A targeted skill normally takes two gestures: the key arms the aim, the click says who. Checked, the HUD's target answers — the mouse no longer has to be on the entity.\n\nWith Quick cast on targeted spells, the mouse keeps priority when it really points at someone: this setting fills a gap, it does not hijack an aim. Area skills are not affected, they aim at a cell.\n\nHolding the key recasts the skill on the target.
@@ -19597,7 +19588,7 @@ tr: Uninterruptible cast
 fr: Chaussures incassables
 tr: Unbreakable shoes
 
-fr: Coiffe incassable
+fr: Headgear incassable
 tr: Unbreakable headgear
 
 fr: Critiques à distance
@@ -24373,15 +24364,6 @@ tr: This item is adjusted by hue families: each swatch dyes all of its colors in
 fr: Cette teinture appartient à cet item : elle le suit à l'échange, à la vente, au storage et au courrier.
 tr: This dye belongs to this item: it follows it through trade, sale, storage and mail.
 
-fr: Coiffe basse
-tr: Lower headgear
-
-fr: Coiffe du milieu
-tr: Middle headgear
-
-fr: Coiffe haute
-tr: Upper headgear
-
 fr: Efface les couleurs de tous tes corps, de tes cheveux et de ta peau, chez toi ET sur le serveur. Ta coupe et ta couleur de cheveux restent celles que tu portes ; les teintures de tes items leur appartiennent et restent.
 tr: Erases the colors of all your bodies, your hair and your skin, on your side AND on the server. Your haircut and hair color stay the ones you wear; your items' dyes belong to them and stay.
 
@@ -26900,7 +26882,7 @@ tr: no longer in the Inventory
 fr: Ouvre l'armurerie.
 tr: Opens the armory.
 
-fr: Coiffe
+fr: Headgear
 tr: Headgear
 
 fr: Acquis

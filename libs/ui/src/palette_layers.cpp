@@ -326,11 +326,11 @@ const char* PaletteTabName(PaletteTabKind kind) {
     case PaletteTabKind::kHair:
       return core::Tr("Tête");
     case PaletteTabKind::kHeadgearTop:
-      return core::Tr("Coiffe haute");
+      return core::Tr("Head top");
     case PaletteTabKind::kHeadgearMiddle:
-      return core::Tr("Coiffe du milieu");
+      return core::Tr("Head mid");
     case PaletteTabKind::kHeadgearLow:
-      return core::Tr("Coiffe basse");
+      return core::Tr("Head bot");
     case PaletteTabKind::kGarment:
       return core::Tr("Cape");
     case PaletteTabKind::kHomunculus:

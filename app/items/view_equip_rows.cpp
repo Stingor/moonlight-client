@@ -61,7 +61,7 @@ PiecePlace PlaceOf(std::uint32_t worn_at) {
 const char* EquipPlaceLabel(EquipPlace place) {
   switch (place) {
     case EquipPlace::kHeadLow:
-      return Tr("Head (bas)");
+      return Tr("Head bot");
     case EquipPlace::kWeapon:
       return Tr("Arme");
     case EquipPlace::kGarment:
@@ -77,9 +77,9 @@ const char* EquipPlaceLabel(EquipPlace place) {
     case EquipPlace::kAccessoryRight:
       return Tr("Accessoire droit");
     case EquipPlace::kHeadTop:
-      return Tr("Head (haut)");
+      return Tr("Head top");
     case EquipPlace::kHeadMid:
-      return Tr("Head (milieu)");
+      return Tr("Head mid");
   }
   return "?";
 }

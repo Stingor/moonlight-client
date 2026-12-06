@@ -596,8 +596,8 @@ tr: Haz clic en dos monstruos vecinos para intercambiarlos.
 fr: Cliquez sur la fenêtre pour reprendre.
 tr: Haz clic en la ventana para reanudar.
 
-fr: Coiffes
-tr: Accesorios de cabeza
+fr: Headgears
+tr: Headgears
 
 fr: Colle la caméra au personnage, ou la laisse rattraper.
 tr: Pega la cámara al personaje, o la deja alcanzarlo.
@@ -3398,7 +3398,7 @@ tr: Es el daño ANTES de la defensa del objetivo.
 fr: C'est votre propre guilde.
 tr: Esa es tu propia guild.
 
-fr: Cadre la tête et ses coiffes ; le corps sort du cadre et la cape est masquée.\nDécocher pour le personnage entier.
+fr: Cadre la tête et ses headgears ; le corps sort du cadre et la cape est masquée.\nDécocher pour le personnage entier.
 tr: Encuadra la cabeza y sus headgears; el cuerpo sale del marco y el garment se oculta.\nDesmárcalo para ver el personaje entero.
 
 fr: Cape / garment
@@ -8257,9 +8257,6 @@ tr: Devolverlas todas al cuaderno (%d)
 fr: Tout restaurer
 tr: Restaurarlo todo
 
-fr: Head (bas)
-tr: Cabeza (inferior)
-
 fr: Tout autre monstre
 tr: Cualquier otro monstruo
 
@@ -8331,12 +8328,6 @@ tr: Tipo de daño
 
 fr: Tête (doridori)
 tr: Cabeza (doridori)
-
-fr: Head (haut)
-tr: Cabeza (superior)
-
-fr: Head (milieu)
-tr: Cabeza (media)
 
 fr: Tête du personnage
 tr: Cabeza del personaje
@@ -11342,13 +11333,13 @@ fr: Head\ntop
 tr: Head\ntop
 
 fr: Head bot
-tr: Cabeza baja
+tr: Head bot
 
 fr: Head mid
-tr: Cabeza media
+tr: Head mid
 
 fr: Head top
-tr: Cabeza alta
+tr: Head top
 
 fr: Horodatage
 tr: Marcas de tiempo
@@ -15163,8 +15154,8 @@ tr: Tres Star Crumb son, pues, +15 ATK a cambio de 45 puntos de éxito menos. La
 fr: Un job level inférieur à 50 donne un bonus NÉGATIF : ce n'est pas une erreur, le serveur fait bien cela.
 tr: Un job level inferior a 50 da un bonus NEGATIVO: no es un error, el servidor lo hace así.
 
-fr: Un monstre est un sprite, un joueur est un assemblage (corps, tête, coiffes, cape) monté par le composeur de pantin. Les classes rendues par un modèle 3D (Emperium, gardiens, coffres) n'ont pas de sprite : le cadre le dit.
-tr: Un monstruo es un sprite, un jugador es un montaje (cuerpo, cabeza, tocados, capa) armado por el compositor de muñeco. Las clases dibujadas con un modelo 3D (Emperium, guardianes, cofres) no tienen sprite: el marco lo dice.
+fr: Un monstre est un sprite, un joueur est un assemblage (corps, tête, headgears, cape) monté par le composeur de pantin. Les classes rendues par un modèle 3D (Emperium, gardiens, coffres) n'ont pas de sprite : le cadre le dit.
+tr: Un monstruo es un sprite, un jugador es un montaje (cuerpo, cabeza, headgears, capa) armado por el compositor de muñeco. Las clases dibujadas con un modelo 3D (Emperium, guardianes, cofres) no tienen sprite: el marco lo dice.
 
 fr: Un skill ciblé demande normalement deux gestes : la touche arme la visée, le clic désigne qui. Coché, c'est la cible du HUD qui répond — la souris n'a plus à être sur l'entité.\n\nAvec le Quick cast des sorts ciblés, la souris garde la priorité quand elle désigne vraiment quelqu'un : ce réglage comble un vide, il ne détourne pas une visée. Les sorts de zone ne sont pas concernés, ils visent une case.\n\nMaintenir la touche relance le skill sur la cible.
 tr: Una habilidad con objetivo pide normalmente dos gestos: la tecla arma la mira, el clic indica a quién. Marcado, es el objetivo del HUD el que responde — el ratón ya no tiene que estar sobre la entidad.\n\nCon el Quick cast de los hechizos con objetivo, el ratón conserva la prioridad cuando señala de verdad a alguien: este ajuste llena un vacío, no desvía una puntería. Las habilidades de área no se ven afectadas, apuntan a una casilla.\n\nMantener la tecla vuelve a lanzar la habilidad sobre el objetivo.
@@ -19597,8 +19588,8 @@ tr: Cast ininterrumpible
 fr: Chaussures incassables
 tr: Calzado irrompible
 
-fr: Coiffe incassable
-tr: Casco irrompible
+fr: Headgear incassable
+tr: Headgear irrompible
 
 fr: Critiques à distance
 tr: Críticos a distancia
@@ -24373,15 +24364,6 @@ tr: Este item se ajusta por familias de tono: cada muestra tiñe todos sus color
 fr: Cette teinture appartient à cet item : elle le suit à l'échange, à la vente, au storage et au courrier.
 tr: Este tinte pertenece a este item: lo sigue en el intercambio, la venta, el storage y el correo.
 
-fr: Coiffe basse
-tr: Accesorio inferior
-
-fr: Coiffe du milieu
-tr: Accesorio central
-
-fr: Coiffe haute
-tr: Accesorio superior
-
 fr: Efface les couleurs de tous tes corps, de tes cheveux et de ta peau, chez toi ET sur le serveur. Ta coupe et ta couleur de cheveux restent celles que tu portes ; les teintures de tes items leur appartiennent et restent.
 tr: Borra los colores de todos tus cuerpos, de tu pelo y de tu piel, en tu lado Y en el servidor. Tu corte y tu color de pelo siguen siendo los que llevas; los tintes de tus items les pertenecen y se quedan.
 
@@ -26900,8 +26882,8 @@ tr: ya no está en el Inventory
 fr: Ouvre l'armurerie.
 tr: Abre la armería.
 
-fr: Coiffe
-tr: Accesorio de cabeza
+fr: Headgear
+tr: Headgear
 
 fr: Acquis
 tr: Obtenidas
