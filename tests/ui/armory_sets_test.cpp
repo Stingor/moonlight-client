@@ -257,8 +257,6 @@ struct PieceSource {
   return found;
 }
 
-// UNE ARMURERIE FAITE À LA MAIN : une arme à deux mains rangée, une armure
-// portée, un accessoire chez Lyra, un bouclier rangé, un costume rangé.
 // Les places des pièces faites à la main, un bit au rang de chaque place.
 constexpr std::uint16_t kWeaponPlace = 1U << 1U;
 constexpr std::uint16_t kArmorPlace = 1U << 4U;
@@ -266,6 +264,8 @@ constexpr std::uint16_t kShieldPlace = 1U << 5U;
 constexpr std::uint16_t kAccessoryPlaces = (1U << 3U) | (1U << 7U);
 constexpr std::uint16_t kCostumeTopAndMiddle = (1U << 8U) | (1U << 9U);
 
+// UNE ARMURERIE FAITE À LA MAIN : une arme à deux mains rangée, une armure
+// portée, un accessoire chez Lyra, un bouclier rangé, un costume rangé.
 struct HandMade {
   std::array<ArmoryPieceView, 5> pieces{};
   std::array<ArmorySetPlaceView, 5> places{};
