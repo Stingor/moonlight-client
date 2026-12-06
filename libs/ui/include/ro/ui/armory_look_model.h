@@ -73,6 +73,12 @@ struct ArmoryLookTierView {
   std::string_view reward;
 };
 
+// UN PALIER TEL QUE L'INFOBULLE LE DIT : « 25 looks · Collectionneur », au
+// singulier pour un seul look.
+[[nodiscard]] std::string ArmoryLookTierLabel(const ArmoryLookTierView& tier);
+// LE PROCHAIN PALIER, et ce qui manque encore pour l'atteindre.
+[[nodiscard]] std::string ArmoryLookNextTierLabel(const ArmoryLookTierView& next, int acquired);
+
 // CE QUE L'ONGLET SAIT DE LA COLLECTION, posé par l'appelant à chaque image.
 struct ArmoryLooksView {
   std::span<const ArmoryLookView> looks;

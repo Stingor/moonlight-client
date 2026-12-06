@@ -597,7 +597,7 @@ fr: Cliquez sur la fenêtre pour reprendre.
 tr: Haz clic en la ventana para reanudar.
 
 fr: Coiffes
-tr: Cabeza
+tr: Accesorios de cabeza
 
 fr: Colle la caméra au personnage, ou la laisse rattraper.
 tr: Pega la cámara al personaje, o la deja alcanzarlo.
@@ -26904,10 +26904,10 @@ fr: Ouvre l'armurerie.
 tr: Abre la armería.
 
 fr: Coiffe
-tr: Cabeza
+tr: Accesorio de cabeza
 
 fr: Acquis
-tr: Obtenidos
+tr: Obtenidas
 
 fr: Acquis par le compte.
 tr: Obtenida por la cuenta.
@@ -26916,7 +26916,7 @@ fr: Manquants
 tr: Faltantes
 
 fr: Acquis d'abord
-tr: Obtenidos primero
+tr: Obtenidas primero
 
 fr: %d / %d looks · %.1f %%
 tr: %d / %d apariencias · %.1f %%
@@ -26928,7 +26928,7 @@ fr: %d looks · %.*s
 tr: %d apariencias · %.*s
 
 fr: Prochain palier : %.*s, à %d looks (encore %d)
-tr: Próximo hito: %.*s, con %d apariencias (faltan %d)
+tr: Próximo hito: %.*s, con %d apariencias (%d por conseguir)
 
 fr: Tous les paliers sont atteints.
 tr: Todos los hitos alcanzados.
@@ -26965,3 +26965,9 @@ tr: La colección se pide una vez que la armería está abierta.
 
 fr: %d plus dans l'Inventory
 tr: %d fuera del Inventory
+
+fr: 1 look · %.*s
+tr: 1 apariencia · %.*s
+
+fr: Prochain palier : %.*s, à 1 look (encore %d)
+tr: Próximo hito: %.*s, con 1 apariencia (%d por conseguir)

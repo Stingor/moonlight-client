@@ -171,13 +171,11 @@ void DrawTiersTooltip(std::span<const ArmoryLookTierView> tiers, int acquired) {
     return;
   }
   for (const ArmoryLookTierView* tier : sorted) {
-    std::array<char, 160> line = {};
-    std::snprintf(line.data(), line.size(), core::Tr("%d looks · %.*s"), tier->threshold,
-                  static_cast<int>(tier->name.size()), tier->name.data());
+    const std::string line = ArmoryLookTierLabel(*tier);
     if (tier->threshold <= acquired) {
-      ColoredText(kTierMarkReached, line.data());
+      ColoredText(kTierMarkReached, line.c_str());
     } else {
-      FaintText(line.data());
+      FaintText(line);
     }
     if (!tier->reward.empty()) {
       ImGui::SameLine();
@@ -247,16 +245,11 @@ void DrawTierBar(const ArmoryLooksState& looks, const ArmoryLooksView& view) {
   if (view.tiers.empty()) {
     return;
   }
-  std::array<char, 192> next = {};
   if (progress.next != nullptr) {
-    std::snprintf(next.data(), next.size(),
-                  core::Tr("Prochain palier : %.*s, à %d looks (encore %d)"),
-                  static_cast<int>(progress.next->name.size()), progress.next->name.data(),
-                  progress.next->threshold, progress.next->threshold - tally.acquired);
+    FaintText(ArmoryLookNextTierLabel(*progress.next, tally.acquired));
   } else {
-    std::snprintf(next.data(), next.size(), "%s", core::Tr("Tous les paliers sont atteints."));
+    FaintText(core::Tr("Tous les paliers sont atteints."));
   }
-  FaintText(next.data());
 }
 
 // L'infobulle d'un look : son nom, son emplacement, et ce qu'il faut savoir de

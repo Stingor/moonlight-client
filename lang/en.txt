@@ -26965,3 +26965,9 @@ tr: The collection is requested once the armory is held.
 
 fr: %d plus dans l'Inventory
 tr: %d no longer in the Inventory
+
+fr: 1 look · %.*s
+tr: 1 look · %.*s
+
+fr: Prochain palier : %.*s, à 1 look (encore %d)
+tr: Next milestone: %.*s, at 1 look (%d to go)

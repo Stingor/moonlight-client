@@ -4,12 +4,18 @@
 #include "ro/ui/armory_look_model.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdio>
 
 #include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
 
 namespace ro::ui {
 namespace {
+
+// La place d'une ligne de palier, nom compris.
+constexpr std::size_t kTierLabelBytes = 192;
 
 [[nodiscard]] std::size_t SlotRank(ArmoryLookSlot slot) noexcept {
   return static_cast<std::size_t>(slot);
@@ -83,6 +89,35 @@ ArmoryLookTally TallyArmoryLooks(std::span<const ArmoryLookView> looks) {
     }
   }
   return tally;
+}
+
+std::string ArmoryLookTierLabel(const ArmoryLookTierView& tier) {
+  std::array<char, kTierLabelBytes> line = {};
+  const int name_bytes = static_cast<int>(tier.name.size());
+  if (tier.threshold == 1) {
+    std::snprintf(line.data(), line.size(), core::Tr("1 look · %.*s"), name_bytes,
+                  tier.name.data());
+  } else {
+    std::snprintf(line.data(), line.size(), core::Tr("%d looks · %.*s"), tier.threshold, name_bytes,
+                  tier.name.data());
+  }
+  return line.data();
+}
+
+std::string ArmoryLookNextTierLabel(const ArmoryLookTierView& next, int acquired) {
+  std::array<char, kTierLabelBytes> line = {};
+  const int name_bytes = static_cast<int>(next.name.size());
+  const int missing = next.threshold - acquired;
+  if (next.threshold == 1) {
+    std::snprintf(line.data(), line.size(),
+                  core::Tr("Prochain palier : %.*s, à 1 look (encore %d)"), name_bytes,
+                  next.name.data(), missing);
+  } else {
+    std::snprintf(line.data(), line.size(),
+                  core::Tr("Prochain palier : %.*s, à %d looks (encore %d)"), name_bytes,
+                  next.name.data(), next.threshold, missing);
+  }
+  return line.data();
 }
 
 ArmoryLookTierProgress ArmoryLookTierProgressOf(std::span<const ArmoryLookTierView> tiers,

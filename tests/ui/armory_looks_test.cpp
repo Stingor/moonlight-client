@@ -225,6 +225,17 @@ struct LooksProbe : ArmoryProbe {
 
 }  // namespace
 
+TEST_CASE("Looks : un palier d'un seul look se dit au singulier", "[ui][armory][looks]") {
+  const ro::ui::ArmoryLookTierView first{.threshold = 1, .name = "Novice"};
+  const ro::ui::ArmoryLookTierView later{.threshold = 25, .name = "Amateur"};
+  CHECK(ro::ui::ArmoryLookTierLabel(first) == "1 look · Novice");
+  CHECK(ro::ui::ArmoryLookTierLabel(later) == "25 looks · Amateur");
+  CHECK(ro::ui::ArmoryLookNextTierLabel(first, 0) ==
+        "Prochain palier : Novice, à 1 look (encore 1)");
+  CHECK(ro::ui::ArmoryLookNextTierLabel(later, 3) ==
+        "Prochain palier : Amateur, à 25 looks (encore 22)");
+}
+
 TEST_CASE("Looks : le bilan, les paliers et la recherche", "[ui][armory][looks]") {
   const LookSample sample(kFullCatalog);
   const ro::ui::ArmoryLookTally tally = ro::ui::TallyArmoryLooks(sample.looks);
