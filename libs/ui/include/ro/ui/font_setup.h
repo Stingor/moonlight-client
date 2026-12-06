@@ -107,6 +107,14 @@ struct FontSetup {
   // tout-ou-rien, aux bords nets, et non dans la police de l'interface.
   // Vide = le bandeau prend la police courante.
   std::string_view map_sign_source;
+
+  // ── LA POLICE DES SYMBOLES ÉCRITS PAR ENTITÉ ──────────────────────────────
+  // Un script de PNJ est en Windows-1252 : un « ★ » n'y existe pas, et le
+  // script l'écrit `&#9733;`. Le caractère se dessine alors DANS CETTE POLICE,
+  // quelle que soit celle que le joueur a choisie : c'est le script qui a
+  // décidé du symbole, et une famille latine ne le porte pas.
+  // Vide = la police courante, au risque du losange « glyphe absent ».
+  std::string_view symbol_source;
 };
 
 // Combien de polices du dossier du jeu l'atlas accueille. Au-delà, les

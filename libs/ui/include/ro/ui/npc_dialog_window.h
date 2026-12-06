@@ -261,6 +261,10 @@ struct NpcDialogArt {
   // CE QUE LE LECTEUR SAIT NOMMER : un réglage, un état. Voir
   // `DialogVocabulary`, et pourquoi ces deux-là ne portent pas leur nom.
   DialogVocabulary words;
+
+  // La police des caractères écrits par entité (`&#9733;`), ou nulle : ils
+  // prennent alors celle du texte.
+  ImFont* symbol_font = nullptr;
 };
 
 // Le nombre qu'un joueur a tapé dans le champ d'un PNJ, borné à l'entier 32

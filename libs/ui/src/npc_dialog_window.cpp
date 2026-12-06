@@ -22,6 +22,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
+#include "npc_dialog_glyphs.h"
 #include "npc_dialog_staff.h"
 #include "ui_text.h"
 
@@ -65,11 +66,6 @@ constexpr float kFooterBottomPixels = 8.0F;
 constexpr float kClipSlackPixels = 260.0F;
 
 [[nodiscard]] float MenuRowHeight() { return ImGui::GetFontSize() + kMenuRowOverGlyphPixels; }
-
-// La mesure d'un morceau de texte avec la police courante.
-[[nodiscard]] float MeasureHere(std::string_view piece, void* /*owner*/) {
-  return TextWidth(piece);
-}
 
 // Les options que le filtre courant laisse passer. `lowered` est le libellé
 // déjà en minuscules : voir `ReadMenu`.
@@ -149,7 +145,9 @@ void RelayOut(NpcDialogWindowState& state, const NpcDialogView& view, const NpcD
   metrics.wrap_width = wrap;
   metrics.line_height = ImGui::GetTextLineHeightWithSpacing();
   metrics.font_size = font_size;
-  metrics.measure = MeasureHere;
+  metrics.measure = MeasureDialogPiece;
+  metrics.symbol_measure = MeasureDialogPiece;
+  metrics.symbol_owner = media.symbol_font;
   metrics.icon_aspect = media.icon_aspect;
   metrics.icon_owner = media.icon_owner;
   metrics.media_measure = media.media_measure;
@@ -260,7 +258,8 @@ void DrawFragments(NpcDialogWindowState& state, const NpcDialogArt& media, ImVec
 
     const bool clickable = fragment.link != DialogLink::kNone || target != nullptr;
     const ImU32 color = clickable ? LinkColor() : (fragment.color != 0 ? fragment.color : plain);
-    AddTextRelief(into, at, color, fragment.text.c_str(), 0, ImVec2(0.0F, 0.0F), fragment.bold);
+    AddDialogPiece(into, at, color, fragment.text, fragment.bold,
+                   fragment.symbol ? media.symbol_font : nullptr);
     if (!clickable) {
       continue;
     }
@@ -450,9 +449,9 @@ void DrawMenu(NpcDialogWindowState& state, const NpcDialogView& view, const NpcD
       // fiche au lieu de répondre.
       const bool clickable = run.link != DialogLink::kNone || run.target.valid();
       const ImU32 color = clickable ? LinkColor() : (run.color != 0 ? run.color : plain);
-      AddTextRelief(into, ImVec2(pen_x, pen_y), color, run.text.c_str(), 0, ImVec2(0.0F, 0.0F),
-                    run.bold);
-      pen_x += ImGui::CalcTextSize(run.text.c_str()).x;
+      ImFont* const font = run.symbol ? media.symbol_font : nullptr;
+      AddDialogPiece(into, ImVec2(pen_x, pen_y), color, run.text, run.bold, font);
+      pen_x += MeasureDialogPiece(run.text, font);
     }
   }
   ImGui::PopStyleVar();

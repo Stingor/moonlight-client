@@ -39,6 +39,16 @@ namespace ro::ui {
 // `<NAVI>texte<INFO>carte,x,y</INFO></NAVI>`   un lieu.
 // `<QUEST>`, `<TIPBOX>`, `<MSG>`      reconnus, non suivis.
 //
+// ── LES SYMBOLES PAR ENTITÉ ─────────────────────────────────────────────────
+//
+// `&#9733;`  le caractère de ce point de code, en DÉCIMAL. Un script est en
+//            Windows-1252, où « ★ » n'existe pas : c'est ainsi qu'il l'écrit.
+//            Au-delà du latin-1, le caractère forme un morceau `symbol`, que la
+//            fenêtre dessine dans la police des symboles et non dans celle du
+//            joueur. En deçà, c'est une lettre comme une autre.
+//            Une entité mal formée — sans `;`, sans chiffre, hors d'Unicode —
+//            reste du texte, telle quelle.
+//
 // 🔴 C'EST UNE LISTE BLANCHE, ET ELLE DÉCIDE SEULE DE CE QUI EST UNE BALISE.
 // Tout autre mot entre chevrons est du TEXTE. Un parseur qui avale ce qui tient
 // entre `<` et le premier `>` fait disparaître la moitié d'une phrase : « Enter
@@ -129,6 +139,8 @@ struct DialogRun {
   ImU32 color = 0;
   bool bold = false;
   bool italic = false;
+  // Des caractères écrits par entité, à dessiner dans la police des symboles.
+  bool symbol = false;
 
   DialogLink link = DialogLink::kNone;
   // Ce que `<INFO>` portait : un identifiant d'objet, une adresse, un lieu.
@@ -218,6 +230,7 @@ struct DialogFragment {
   std::string text;
   ImU32 color = 0;
   bool bold = false;
+  bool symbol = false;
 
   DialogLink link = DialogLink::kNone;
   std::string payload;
@@ -301,6 +314,10 @@ struct DialogMetrics {
   // où les fautes se logent, et un banc d'essai n'a ni police ni fenêtre.
   RichMeasure measure = nullptr;
   void* measure_owner = nullptr;
+  // La mesure d'un morceau `symbol`, qui ne se dessine pas dans la même police.
+  // Nulle : celle du texte.
+  RichMeasure symbol_measure = nullptr;
+  void* symbol_owner = nullptr;
   DialogIconAspect icon_aspect = nullptr;
   void* icon_owner = nullptr;
   DialogMediaMeasure media_measure = nullptr;

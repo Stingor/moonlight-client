@@ -87,6 +87,11 @@ namespace ro::ui {
 [[nodiscard]] std::span<const std::string_view> MapSignFontCandidates();
 [[nodiscard]] std::string_view MapSignFontSource();
 
+// LA POLICE DES SYMBOLES écrits par entité dans un dialogue : Segoe UI Symbol
+// sous Windows, DejaVu Sans sous Linux. Vide si aucune n'est installée. Voir
+// `FontSetup::symbol_source`.
+[[nodiscard]] std::string_view SymbolFontSource();
+
 // Ce qu'il faut donner au contexte d'interface, familles introuvables retirées.
 //
 // ⚠ `usable` PORTE LES FAMILLES, et la réponse n'en est qu'une vue : il doit

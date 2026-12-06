@@ -191,6 +191,10 @@ class UiContext {
   // garde alors la police courante.
   [[nodiscard]] ImFont* MapSignFont() const { return map_sign_font_; }
 
+  // LA POLICE DES SYMBOLES écrits par entité — voir `FontSetup::symbol_source`.
+  // Nulle quand le fichier manque : le symbole prend alors la police courante.
+  [[nodiscard]] ImFont* SymbolFont() const { return symbol_font_; }
+
   // RETIENT LA PLACE DES FENÊTRES d'une partie à l'autre, dans ce fichier.
   //
   // ⚠ LE CHEMIN SE DONNE, IL NE SE DEVINE PAS. Sans cet appel, ImGui écrirait
@@ -362,6 +366,7 @@ class UiContext {
   };
   std::vector<LooseFont> loose_fonts_;
   ImFont* map_sign_font_ = nullptr;
+  ImFont* symbol_font_ = nullptr;
   // Le fichier d'emoji en mémoire, et le chemin d'où il vient. Voir `UseFonts`.
   std::vector<char> emoji_bytes_;
   std::string emoji_path_;

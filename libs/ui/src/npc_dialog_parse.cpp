@@ -2,6 +2,7 @@
 #include <cctype>
 #include <charconv>
 #include <cstdio>
+#include <optional>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -63,6 +64,50 @@ constexpr std::string_view kNoBreakSpace = "\xC2\xA0";
   const char* const first = text.data();
   std::from_chars(first, first + text.size(), value);
   return value;
+}
+
+// ── LES ENTITÉS `&#N;` ──────────────────────────────────────────────────────
+constexpr std::string_view kEntityOpen = "&#";
+constexpr char kEntityClose = ';';
+// Le plus de chiffres qu'une entité décimale porte : 1114111 en a sept.
+constexpr std::size_t kMostEntityDigits = 7;
+// Sous l'espace, ce sont des caractères de contrôle : un saut de ligne écrit
+// `&#10;` casserait la mise en page, et reste donc du texte.
+constexpr char32_t kFirstPrintable = 0x20;
+// Le dernier caractère du latin-1 : jusque-là, la police du joueur le porte.
+constexpr char32_t kLastLatin1 = 0xFF;
+// Les moitiés de paire UTF-16, qui ne sont pas des caractères, et la fin
+// d'Unicode.
+constexpr char32_t kFirstSurrogate = 0xD800;
+constexpr char32_t kLastSurrogate = 0xDFFF;
+constexpr char32_t kLastCodePoint = 0x10FFFF;
+
+struct Entity {
+  char32_t code = 0;
+  std::size_t after = 0;
+};
+
+// L'entité `&#N;` posée ici, ou rien si elle est mal formée : le texte reste
+// alors tel quel, esperluette comprise.
+[[nodiscard]] std::optional<Entity> ReadEntity(std::string_view line, std::size_t at) {
+  if (!StartsWithAt(line, at, kEntityOpen)) {
+    return std::nullopt;
+  }
+  const std::size_t digits_at = at + kEntityOpen.size();
+  const std::size_t stop = line.find(kEntityClose, digits_at);
+  if (stop == std::string_view::npos || stop - digits_at > kMostEntityDigits) {
+    return std::nullopt;
+  }
+  const std::string_view digits = line.substr(digits_at, stop - digits_at);
+  if (!AllDigits(digits)) {
+    return std::nullopt;
+  }
+  const auto code = static_cast<char32_t>(Number(digits));
+  if (code < kFirstPrintable || code > kLastCodePoint ||
+      (code >= kFirstSurrogate && code <= kLastSurrogate)) {
+    return std::nullopt;
+  }
+  return Entity{.code = code, .after = stop + 1};
 }
 
 // Le corps d'une balise `<TAG>…</TAG>` ouverte ici. Rend faux si ce n'est pas
@@ -416,6 +461,24 @@ std::vector<DialogRun> ParseDialogLine(std::string_view line, const DialogVocabu
           continue;
         }
       }
+    }
+    // ⚠ PAS DANS LA CHARGE, capturée intégralement : une adresse peut porter
+    // `&#`, et elle n'est pas faite pour être lue.
+    if (const std::optional<Entity> entity = inside_payload ? std::nullopt : ReadEntity(line, at);
+        entity.has_value()) {
+      const bool symbol = entity->code > kLastLatin1;
+      if (current.symbol != symbol) {
+        flush();
+        current.symbol = symbol;
+      }
+      core::AppendUtf8(current.text, entity->code);
+      at = entity->after;
+      continue;
+    }
+    // Un caractère ordinaire referme un morceau de symboles.
+    if (current.symbol && !inside_payload) {
+      flush();
+      current.symbol = false;
     }
     if (StartsWithAt(line, at, kNoBreakSpace)) {
       (inside_payload ? current.payload : current.text).push_back(' ');

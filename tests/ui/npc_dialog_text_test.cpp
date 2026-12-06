@@ -377,3 +377,68 @@ TEST_CASE("Mise en page : une icône chargée après la page la fait refaire", "
   aspect = 1.0F;
   CHECK(ro::ui::DialogMeasuresChanged(before, metrics));
 }
+
+// ── LES SYMBOLES PAR ENTITÉ ─────────────────────────────────────────────────
+
+// « ★ », U+2605, en UTF-8.
+constexpr std::string_view kStarUtf8 = "\xE2\x98\x85";
+
+// La règle des symboles compte dix pixels par octet : un mot de symboles mesuré
+// avec celle du texte se reconnaîtrait à sa largeur.
+constexpr float kSymbolBytePixels = 10.0F;
+
+TEST_CASE("Texte de PNJ : `&#9733;` devient une étoile, à part et dans sa couleur", "[ui][npc]") {
+  const std::vector<DialogRun> runs = ParseDialogLine("HP - ^0000CD&#9733;&#9733;^000000 !");
+  REQUIRE(runs.size() == 3);
+  CHECK(runs[0].text == "HP - ");
+  CHECK_FALSE(runs[0].symbol);
+  // Deux entités qui se suivent font UN morceau : c'est un mot, il ne se coupe
+  // pas entre ses étoiles.
+  CHECK(runs[1].text == std::string(kStarUtf8) + std::string(kStarUtf8));
+  CHECK(runs[1].symbol);
+  CHECK(runs[1].color == IM_COL32(0x00, 0x00, 0xCD, 255));
+  CHECK(runs[2].text == " !");
+  CHECK_FALSE(runs[2].symbol);
+}
+
+TEST_CASE("Texte de PNJ : une entité du latin-1 est une lettre ordinaire", "[ui][npc]") {
+  // La police du joueur porte « é » : rien ne justifie d'en changer.
+  const std::vector<DialogRun> runs = ParseDialogLine("caf&#233; noir");
+  REQUIRE(runs.size() == 1);
+  CHECK(runs[0].text == "caf\xC3\xA9 noir");
+  CHECK_FALSE(runs[0].symbol);
+}
+
+TEST_CASE("Texte de PNJ : une entité mal formée reste du texte", "[ui][npc]") {
+  CHECK(Shown("&#9733 sans fin") == "&#9733 sans fin");
+  CHECK(Shown("&#; vide") == "&#; vide");
+  CHECK(Shown("&#x2605; hexadécimal") == "&#x2605; hexadécimal");
+  CHECK(Shown("&#99999999; trop long") == "&#99999999; trop long");
+  CHECK(Shown("&#1114112; hors d'Unicode") == "&#1114112; hors d'Unicode");
+  CHECK(Shown("&#55296; demi-paire") == "&#55296; demi-paire");
+  // Un saut de ligne casserait la mise en page.
+  CHECK(Shown("&#10; contrôle") == "&#10; contrôle");
+  CHECK(Shown("Tom &amp; Jerry") == "Tom &amp; Jerry");
+}
+
+TEST_CASE("Texte de PNJ : la charge d'un lien ne lit pas les entités", "[ui][npc]") {
+  const std::vector<DialogRun> runs =
+      ParseDialogLine("<URL>ici<INFO>https://a.b/?x=&#9733;</INFO></URL>");
+  REQUIRE(runs.size() == 1);
+  CHECK(runs[0].payload == "https://a.b/?x=&#9733;");
+}
+
+TEST_CASE("Texte de PNJ : un symbole se mesure avec sa propre règle", "[ui][npc]") {
+  DialogMetrics metrics = Ruler(1000.0F);
+  metrics.symbol_measure = [](std::string_view piece, void* /*owner*/) {
+    return static_cast<float>(piece.size()) * kSymbolBytePixels;
+  };
+  const std::vector<std::string> lines = {"ab&#9733;"};
+  const DialogLayout laid = LayOutDialog(lines, metrics);
+  REQUIRE(laid.fragments.size() == 2);
+  CHECK_FALSE(laid.fragments[0].symbol);
+  CHECK(laid.fragments[0].width == 2.0F);
+  CHECK(laid.fragments[1].symbol);
+  CHECK(laid.fragments[1].left == 2.0F);
+  CHECK(laid.fragments[1].width == static_cast<float>(kStarUtf8.size()) * kSymbolBytePixels);
+}

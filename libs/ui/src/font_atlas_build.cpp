@@ -134,6 +134,7 @@ void UiContext::UseFonts(const FontSetup& setup) {
   io.Fonts->Clear();
   fonts_ = {};
   map_sign_font_ = nullptr;
+  symbol_font_ = nullptr;
   family_count_ = std::min(setup.families.size(), kMostFontFamilies);
   family_labels_ = {};
   // ⚠ APRÈS `Clear` SEULEMENT : l'atlas ne lit plus leurs octets.
@@ -246,6 +247,10 @@ void UiContext::UseFonts(const FontSetup& setup) {
   aliased.FontLoaderFlags |=
       ImGuiFreeTypeLoaderFlags_Monochrome | ImGuiFreeTypeLoaderFlags_MonoHinting;
   map_sign_font_ = AddFile(setup.map_sign_source, setup.size_pixels, aliased);
+
+  // LA POLICE DES SYMBOLES, seule : elle ne sert que les caractères qu'un script
+  // a écrits par entité, et n'a donc pas besoin des emoji.
+  symbol_font_ = AddFile(setup.symbol_source, setup.size_pixels, shape);
 
   ChooseFont(setup.chosen);
 

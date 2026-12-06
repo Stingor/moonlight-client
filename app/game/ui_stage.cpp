@@ -590,7 +590,9 @@ UiStage::Answers UiStage::Draw(
     *answers.npc_illustration = ro::ui::DrawNpcIllustration(*talk.illustration, skin_);
   }
   if (talk.view != nullptr) {
-    answer = ro::ui::DrawNpcDialogWindow(windows.npc_dialog, *talk.view, skin_, talk.art);
+    ro::ui::NpcDialogArt art = talk.art;
+    art.symbol_font = ui_->SymbolFont();
+    answer = ro::ui::DrawNpcDialogWindow(windows.npc_dialog, *talk.view, skin_, art);
     // ⚠ APRÈS LA FENÊTRE, ET DEHORS : une infobulle vit dans la couche avant
     // d'ImGui, et la poser depuis l'intérieur de la fenêtre la ferait passer
     // sous elle.

@@ -173,7 +173,9 @@ class Placer {
         break;
       }
       const std::string_view word(text.data() + at, stop - at);
-      const float width = metrics_.measure(word, metrics_.measure_owner);
+      const float width = run.symbol && metrics_.symbol_measure != nullptr
+                              ? metrics_.symbol_measure(word, metrics_.symbol_owner)
+                              : metrics_.measure(word, metrics_.measure_owner);
       bool wrapped = false;
       if (pen_x_ > 0.0F && pen_x_ + width > wrap_) {
         EndLine();
@@ -187,6 +189,7 @@ class Placer {
       fragment.text = std::string(word);
       fragment.color = run.color;
       fragment.bold = run.bold;
+      fragment.symbol = run.symbol;
       fragment.link = run.link;
       fragment.target = target;
       if (run.link != DialogLink::kNone || target >= 0) {

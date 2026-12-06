@@ -241,6 +241,23 @@ std::string_view MapSignFontSource() {
   return {};
 }
 
+std::string_view SymbolFontSource() {
+  // ⚠ PAS LA POLICE D'EMOJI, qui porte bien « ★ » : elle le dessine en couleur,
+  // à son idée, et le `^RRGGBB` du script ne s'y appliquerait plus.
+#ifdef _WIN32
+  static const std::array<std::string_view, 1> kCandidates = {Kept("seguisym.ttf")};
+#else
+  static const std::array<std::string_view, 2> kCandidates = {Kept("DejaVuSans.ttf"),
+                                                              Kept("NotoSansSymbols2-Regular.ttf")};
+#endif
+  for (const std::string_view candidate : kCandidates) {
+    if (Exists(candidate)) {
+      return candidate;
+    }
+  }
+  return {};
+}
+
 FontSetup ReadableFontSetup(int chosen, std::vector<FontFamilySpec>& usable) {
   // ⚠ LES FAMILLES INTROUVABLES SONT RETIRÉES, pas laissées vides, et par le
   // MÊME relevé que les menus : le rang d'une famille dans l'atlas est alors sa
@@ -262,7 +279,8 @@ FontSetup ReadableFontSetup(int chosen, std::vector<FontFamilySpec>& usable) {
                    .size_pixels = kDefaultFontPixels,
                    .backslash_source = BackslashFontSource(),
                    .emoji_source = EmojiFontSource(),
-                   .map_sign_source = MapSignFontSource()};
+                   .map_sign_source = MapSignFontSource(),
+                   .symbol_source = SymbolFontSource()};
 }
 
 std::vector<LooseFontFile> FindLooseFonts(const std::filesystem::path& folder) {
