@@ -46,6 +46,18 @@ using ro::ui::ArmoryTone;
                       {std::to_string(left)});
 }
 
+// LES PIÈCES REMPLACÉES QUE PORTER UN SET N'A PAS RANGÉES restent dans
+// l'Inventory : le joueur lit combien, et pourquoi.
+[[nodiscard]] std::string WithKept(std::string done, const ro::sim::ArmoryVerdict& verdict) {
+  if (verdict.wear_kept == 0) {
+    return done;
+  }
+  return done + " " +
+         BracesFilled(
+             Tr("{} pièce(s) remplacée(s) restée(s) dans l'Inventory : {}"),
+             {std::to_string(verdict.wear_kept), ArmoryRefusalText(verdict.wear_kept_result)});
+}
+
 [[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {
   return command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore;
 }
@@ -81,9 +93,10 @@ using ro::ui::ArmoryTone;
                                  Tr("{} pièce(s) prise(s) dans l'Inventory."), count),
                       verdict.remaining);
     case ArmoryCommand::kSetWear:
-      return WithLeft(NamedOrNot(set, Tr("« {} » est porté : {} pièce(s) habillée(s)."),
-                                 Tr("Le set est porté : {} pièce(s) habillée(s)."), count),
-                      verdict.remaining);
+      return WithKept(WithLeft(NamedOrNot(set, Tr("« {} » est porté : {} pièce(s) habillée(s)."),
+                                          Tr("Le set est porté : {} pièce(s) habillée(s)."), count),
+                               verdict.remaining),
+                      verdict);
     case ArmoryCommand::kSetStore:
       return WithLeft(NamedOrNot(set, Tr("« {} » : {} pièce(s) rangée(s) dans l'armurerie."),
                                  Tr("{} pièce(s) rangée(s) dans l'armurerie."), count),

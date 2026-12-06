@@ -220,7 +220,20 @@ struct ArmoryVerdict {
   // pièces portées que l'armurerie refuse à la création, les pièces laissées
   // par prendre, porter et ranger — absentes, non portables, non identifiées.
   std::uint16_t remaining = 0;
+  // PORTER UN SET EN RANGEANT LES PIÈCES REMPLACÉES : celles qui sont restées
+  // au sac, bornées à 255, et ce qui les a retenues — le refus qu'un dépôt de
+  // l'une d'elles rendrait. Zéro et `kOk` quand tout est rangé, pour un set
+  // porté sans ranger, et pour toute autre commande.
+  std::uint8_t wear_kept = 0;
+  ArmoryResult wear_kept_result = ArmoryResult::kOk;
 };
+
+// LE `piece_no` D'UN VERDICT DE PORTER UN SET : le numéro du set sur ses seize
+// bits bas, puis un octet pour les pièces remplacées restées au sac, puis un
+// pour ce qui les a retenues.
+inline constexpr unsigned kArmoryWearKeptShift = 16;
+inline constexpr unsigned kArmoryWearKeptResultShift = 24;
+inline constexpr std::uint32_t kArmoryWearByteMask = 0xFF;
 
 // UNE COMMANDE PARTIE, dont le verdict n'est pas encore venu.
 struct ArmoryOrder {

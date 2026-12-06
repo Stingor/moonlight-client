@@ -211,6 +211,38 @@ TEST_CASE("Armurerie : le verdict, la fin et la pièce partie", "[net][armory]")
   CHECK_FALSE(ro::net::DecodeArmoryVerdict(ro::test_support::Sealed(short_verdict)));
 }
 
+TEST_CASE("Armurerie : porter un set dit, au-dessus de son numéro, ce qu'il n'a pas rangé",
+          "[net][armory]") {
+  constexpr std::uint32_t kSetNo = 5;
+  constexpr std::uint32_t kKept = 3;
+  constexpr std::uint32_t kKeptResult = 28;
+  const std::uint32_t packed = kSetNo | (kKept << ro::sim::kArmoryWearKeptShift) |
+                               (kKeptResult << ro::sim::kArmoryWearKeptResultShift);
+  SECTION("tout est rangé : les deux octets sont nuls") {
+    const auto verdict = ro::net::DecodeArmoryVerdict(ArmoryVerdictFrame(
+        {.cmd = Wire(ArmoryCommand::kSetWear), .arg = kSetNo, .piece_no = kSetNo, .count = 2}));
+    REQUIRE(verdict.has_value());
+    CHECK(verdict->piece_no == kSetNo);
+    CHECK(verdict->wear_kept == 0);
+    CHECK(verdict->wear_kept_result == ArmoryResult::kOk);
+  }
+  SECTION("trois pièces remplacées retenues par l'étagère des costumes") {
+    const auto verdict = ro::net::DecodeArmoryVerdict(ArmoryVerdictFrame(
+        {.cmd = Wire(ArmoryCommand::kSetWear), .arg = kSetNo, .piece_no = packed, .count = 2}));
+    REQUIRE(verdict.has_value());
+    CHECK(verdict->piece_no == kSetNo);
+    CHECK(verdict->wear_kept == kKept);
+    CHECK(verdict->wear_kept_result == ArmoryResult::kCostumesFull);
+  }
+  SECTION("une autre commande garde son numéro entier") {
+    const auto verdict = ro::net::DecodeArmoryVerdict(
+        ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kSetTake), .piece_no = packed}));
+    REQUIRE(verdict.has_value());
+    CHECK(verdict->piece_no == packed);
+    CHECK(verdict->wear_kept == 0);
+  }
+}
+
 TEST_CASE("Armurerie : une trame refusée ne touche à rien", "[net][armory]") {
   Armory armory = OpenedWith({Stored(1), Stored(2)});
   const std::uint32_t revision = armory.revision();

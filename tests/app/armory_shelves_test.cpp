@@ -315,6 +315,33 @@ TEST_CASE("Armurerie, étagères : une pièce sortie revient modifiée à une au
   CHECK(bench.Compose().unworn_count == 3);
 }
 
+TEST_CASE("Armurerie, étagères : porter un set dit les pièces remplacées restées au sac",
+          "[app][armory][shelves]") {
+  constexpr std::uint32_t kSetNo = 4;
+  constexpr std::uint32_t kKept = 3;
+  Bench bench;
+  bench.OpenUnder(kPieceRows, 5);
+  const auto worn = [&bench](ArmoryResult kept_result, std::uint32_t kept) {
+    bench.Feed(ArmoryVerdictFrame(
+        {.cmd = Wire(ArmoryCommand::kSetWear),
+         .arg = kSetNo | ro::sim::kArmorySetWearStoresReplaced,
+         .piece_no = kSetNo | (kept << ro::sim::kArmoryWearKeptShift) |
+                     (std::uint32_t{Wire(kept_result)} << ro::sim::kArmoryWearKeptResultShift),
+         .count = 2}));
+    return bench.Compose().notice;
+  };
+  const std::string done = "Le set est porté : 2 pièce(s) habillée(s).";
+  CHECK(worn(ArmoryResult::kOk, 0) == done);
+  CHECK(worn(ArmoryResult::kCostumesFull, kKept) ==
+        done +
+            " 3 pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie n'a plus de "
+            "place pour les costumes.");
+  CHECK(worn(ArmoryResult::kFull, 1) ==
+        done +
+            " 1 pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie n'a plus de "
+            "place pour les pièces.");
+}
+
 TEST_CASE("Armurerie, étagères : un serveur d'avant les étagères n'ouvre pas une armurerie vide",
           "[app][armory][shelves]") {
   // La réponse entière d'un serveur à un seul plafond : son début de liste,

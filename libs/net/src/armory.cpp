@@ -277,7 +277,7 @@ core::Result<sim::ArmoryVerdict> DecodeArmoryVerdict(std::span<const std::uint8_
   if (!packet) {
     return std::unexpected(packet.error());
   }
-  return sim::ArmoryVerdict{
+  sim::ArmoryVerdict verdict{
       .command = static_cast<sim::ArmoryCommand>(packet->cmd),
       .result = static_cast<sim::ArmoryResult>(packet->result),
       .arg = packet->arg,
@@ -285,6 +285,15 @@ core::Result<sim::ArmoryVerdict> DecodeArmoryVerdict(std::span<const std::uint8_
       .count = packet->count,
       .remaining = packet->remaining,
   };
+  // PORTER UN SET dit, au-dessus du numéro du set, ce qu'il n'a pas pu ranger.
+  if (verdict.command == sim::ArmoryCommand::kSetWear) {
+    verdict.wear_kept = static_cast<std::uint8_t>((packet->piece_no >> sim::kArmoryWearKeptShift) &
+                                                  sim::kArmoryWearByteMask);
+    verdict.wear_kept_result = static_cast<sim::ArmoryResult>(
+        (packet->piece_no >> sim::kArmoryWearKeptResultShift) & sim::kArmoryWearByteMask);
+    verdict.piece_no = packet->piece_no & sim::kArmorySetNoMask;
+  }
+  return verdict;
 }
 
 core::Result<ArmorySetList> DecodeArmorySetList(std::span<const std::uint8_t> frame) {
