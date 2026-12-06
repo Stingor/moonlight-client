@@ -568,11 +568,12 @@ TEST_CASE("un costume qui n'a qu'un effet de chapeau montre le corps, et l'effet
   CHECK(wave.vignette.usable());
   CHECK(wave.effect.paint != nullptr);
 
-  // SANS LA TABLE DES EFFETS, le même costume n'a ni pantin ni effet.
+  // SANS LA TABLE DES EFFETS, le même costume n'a ni pantin ni effet : son
+  // peintre passe en réserve.
   bench.desk.Compose(ArmoryTables{}, bench.world);
   CHECK_FALSE(bench.desk.view().looks->looks[0].has_effect);
   bench.desk.ComposeLooks(&body, bench.state.looks);
-  CHECK(effects.painters_alive == 0);
+  CHECK(bench.desk.look_effects().spare() == 1);
   CHECK(bench.desk.view().looks->looks[0].effect.paint == nullptr);
 
   // L'onglet caché libère les peintres ; la partie finie, tout.

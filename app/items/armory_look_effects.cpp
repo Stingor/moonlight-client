@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <utility>
 
 #include "ro/sim/world.h"
@@ -91,21 +93,22 @@ void ArmoryLookEffects::Refresh(bool tab_drawn, std::span<const Drawn> drawn,
     Release();
     return;
   }
-  // Ceux dont le pantin n'est plus posé partent.
-  std::erase_if(painters_, [drawn](const Held& held) {
-    return std::ranges::find(drawn, held.item_id, &Drawn::item_id) == drawn.end();
-  });
-  std::size_t budget = kPaintersMadePerFrame;
-  std::vector<std::uint32_t> advanced;
+  ++frame_;
   for (const Drawn& look : drawn) {
-    // Un même look posé deux fois — la grille et la révélation — ne vit
-    // qu'une fois par image.
-    if (std::ranges::find(advanced, look.item_id) != advanced.end()) {
-      continue;
+    if (const auto held = std::ranges::find(painters_, look.item_id, &Held::item_id);
+        held != painters_.end()) {
+      // Un peintre de la réserve revient avec son pantin.
+      held->drawn_frame = frame_;
+      held->rested_ms.reset();
     }
+  }
+  RestUndrawn(now_ms);
+  std::size_t showing = painters_.size() - spare();
+  std::size_t budget = kPaintersMadePerFrame;
+  for (const Drawn& look : drawn) {
     auto held = std::ranges::find(painters_, look.item_id, &Held::item_id);
     if (held == painters_.end()) {
-      if (budget == 0 || painters_.size() >= kMostPainters || !make_) {
+      if (budget == 0 || showing >= kMostPainters || !make_) {
         continue;
       }
       --budget;
@@ -114,12 +117,47 @@ void ArmoryLookEffects::Refresh(bool tab_drawn, std::span<const Drawn> drawn,
         continue;
       }
       ++made_;
+      ++showing;
       painters_.push_back(Held{.item_id = look.item_id, .painter = std::move(painter)});
       held = std::prev(painters_.end());
+    } else if (held->advanced_frame == frame_) {
+      // Un même look posé deux fois — la grille et la révélation — ne vit
+      // qu'une fois par image.
+      continue;
     }
-    advanced.push_back(look.item_id);
+    held->drawn_frame = frame_;
+    held->advanced_frame = frame_;
     held->overlay = held->painter->Advance(look.pose, now_ms);
   }
+}
+
+void ArmoryLookEffects::RestUndrawn(std::uint32_t now_ms) {
+  for (Held& held : painters_) {
+    if (held.drawn_frame != frame_ && !held.rested_ms.has_value()) {
+      held.painter->Rest();
+      held.overlay = {};
+      held.rested_ms = now_ms;
+    }
+  }
+  // L'horloge reboucle : un écart se compte en entiers non signés.
+  std::erase_if(painters_, [now_ms](const Held& held) {
+    return held.rested_ms.has_value() && now_ms - *held.rested_ms > kSpareMs;
+  });
+  // Un peintre montré n'a pas d'âge de repos : il passe après tous ceux de la
+  // réserve, même reposés à cette image.
+  constexpr std::int64_t kShowing = -1;
+  while (spare() > kSparePainters) {
+    const auto oldest = std::ranges::max_element(painters_, {}, [now_ms](const Held& held) {
+      return held.rested_ms.has_value() ? static_cast<std::int64_t>(now_ms - *held.rested_ms)
+                                        : kShowing;
+    });
+    painters_.erase(oldest);
+  }
+}
+
+std::size_t ArmoryLookEffects::spare() const noexcept {
+  return static_cast<std::size_t>(std::ranges::count_if(
+      painters_, [](const Held& held) { return held.rested_ms.has_value(); }));
 }
 
 ro::ui::DollOverlay ArmoryLookEffects::OverlayOf(std::uint32_t item_id) const noexcept {

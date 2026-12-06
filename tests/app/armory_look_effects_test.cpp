@@ -7,8 +7,11 @@
 //     `kMostPainters`, et il s'en crée au plus `kPaintersMadePerFrame` par
 //     image ; deux pantins du même look n'en ont qu'un ;
 //   · le rappel que rend un peintre est celui de son look, à cette image ;
-//   · un pantin qui n'est plus posé perd son peintre ; l'onglet caché, la
-//     fenêtre fermée les libèrent tous ;
+//   · le peintre d'un pantin qui n'est plus posé se repose en réserve, et le
+//     retrouve s'il revient ; la réserve garde au plus `kSparePainters`
+//     peintres, les derniers reposés, et chacun au plus `kSpareMs`, horloge
+//     rebouclée comprise ; l'onglet caché, la fenêtre fermée les libèrent
+//     tous ;
 //   · en couleur, l'effet garde sa teinte ; en silhouette, il perd sa couleur,
 //     s'assombrit et se peint en alpha ; entre les deux, il y va pas à pas.
 
@@ -108,13 +111,29 @@ TEST_CASE("Effets des looks : un peintre par look posé, un de plus par image",
   CHECK(counts.advances == advances + 3);
   CHECK(effects.made() == 3);
 
-  // Le pantin du milieu quitte la grille : son peintre part.
+  // LE PANTIN DU MILIEU QUITTE LA GRILLE : son peintre se repose, en réserve,
+  // et ne peint plus rien.
   const std::vector<ArmoryLookEffects::Drawn> fewer = {DrawnOf(kFirstItem),
                                                        DrawnOf(kFirstItem + 2)};
   effects.Refresh(true, fewer, kNowMs);
-  CHECK(effects.held() == 2);
-  CHECK(counts.alive == 2);
+  CHECK(effects.held() == 3);
+  CHECK(effects.spare() == 1);
+  CHECK(counts.alive == 3);
+  CHECK(counts.rests == 1);
   CHECK(effects.OverlayOf(kFirstItem + 1).paint == nullptr);
+  // Il revient : son peintre le retrouve, sans naissance.
+  effects.Refresh(true, drawn, kNowMs);
+  CHECK(effects.made() == 3);
+  CHECK(effects.spare() == 0);
+  CHECK(effects.OverlayOf(kFirstItem + 1).paint != nullptr);
+  // Sorti plus longtemps que la réserve ne garde, il part.
+  effects.Refresh(true, fewer, kNowMs);
+  effects.Refresh(true, fewer, kNowMs + ArmoryLookEffects::kSpareMs);
+  CHECK(effects.spare() == 1);
+  effects.Refresh(true, fewer, kNowMs + ArmoryLookEffects::kSpareMs + 1);
+  CHECK(effects.held() == 2);
+  CHECK(effects.spare() == 0);
+  CHECK(counts.alive == 2);
 
   // L'ONGLET CACHÉ LIBÈRE TOUT ; la fenêtre fermée aussi.
   effects.Refresh(false, fewer, kNowMs);
@@ -146,6 +165,69 @@ TEST_CASE("Effets des looks : une page entière au plus, jamais davantage", "[ap
   // se libère.
   CHECK(effects.OverlayOf(kFirstItem).paint != nullptr);
   CHECK(effects.OverlayOf(drawn.back().item_id).paint == nullptr);
+}
+
+namespace {
+
+// Les looks `first` à `first + count` exclus.
+[[nodiscard]] std::vector<ArmoryLookEffects::Drawn> LooksFrom(std::size_t first,
+                                                              std::size_t count) {
+  std::vector<ArmoryLookEffects::Drawn> drawn;
+  for (std::size_t rank = first; rank < first + count; ++rank) {
+    drawn.push_back(DrawnOf(kFirstItem + static_cast<std::uint32_t>(rank)));
+  }
+  return drawn;
+}
+
+}  // namespace
+
+TEST_CASE("Effets des looks : la réserve garde les derniers reposés, et pas davantage",
+          "[app][armory][looks]") {
+  PainterCounts counts;
+  ArmoryLookEffects effects;
+  SeeCounting(effects, counts);
+  constexpr std::size_t kPage = ArmoryLookEffects::kMostPainters;
+  constexpr std::size_t kHalf = kPage / 2;
+  constexpr std::size_t kQuarter = kPage / 4;
+  const std::vector<ArmoryLookEffects::Drawn> page = LooksFrom(0, kPage);
+  for (std::size_t frame = 0; frame < kPage; ++frame) {
+    effects.Refresh(true, page, 0);
+  }
+  REQUIRE(effects.held() == kPage);
+  // DEUX DÉFILEMENTS : la seconde moitié sort, puis le deuxième quart.
+  constexpr std::uint32_t kFirstScrollMs = 100;
+  constexpr std::uint32_t kSecondScrollMs = 200;
+  effects.Refresh(true, LooksFrom(0, kHalf), kFirstScrollMs);
+  CHECK(effects.spare() == ArmoryLookEffects::kSparePainters);
+  effects.Refresh(true, LooksFrom(0, kQuarter), kSecondScrollMs);
+  CHECK(effects.spare() == ArmoryLookEffects::kSparePainters);
+  CHECK(effects.held() == kQuarter + ArmoryLookEffects::kSparePainters);
+  // Les derniers sortis reviennent sans naître ; ceux d'avant, partis,
+  // renaissent.
+  const std::size_t made = effects.made();
+  effects.Refresh(true, LooksFrom(0, kHalf), kSecondScrollMs);
+  CHECK(effects.made() == made);
+  effects.Refresh(true, LooksFrom(0, kHalf + 1), kSecondScrollMs);
+  CHECK(effects.made() == made + 1);
+}
+
+TEST_CASE("Effets des looks : la réserve compte son temps à travers le rebouclage",
+          "[app][armory][looks]") {
+  PainterCounts counts;
+  ArmoryLookEffects effects;
+  SeeCounting(effects, counts);
+  // L'horloge du jeu, sur trente-deux bits, reboucle au bout de quarante-neuf
+  // jours : le peintre se repose juste avant.
+  constexpr std::uint32_t kBeforeWrapMs = 0xFFFF'FF00U;
+  constexpr std::uint32_t kAfterWrapMs = 0x100U;
+  const std::vector<ArmoryLookEffects::Drawn> one = LooksFrom(0, 1);
+  effects.Refresh(true, one, kBeforeWrapMs);
+  effects.Refresh(true, {}, kBeforeWrapMs);
+  REQUIRE(effects.spare() == 1);
+  effects.Refresh(true, {}, kAfterWrapMs);
+  CHECK(effects.spare() == 1);
+  effects.Refresh(true, {}, kBeforeWrapMs + ArmoryLookEffects::kSpareMs + 1);
+  CHECK(effects.held() == 0);
 }
 
 TEST_CASE("Effets des looks : sans peintre confié, aucun rappel", "[app][armory][looks]") {

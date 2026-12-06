@@ -30,8 +30,9 @@ struct MapStage;
 //
 // ⚠ UN MOTEUR PAR PANTIN MONTRÉ : il ne porte qu'un ensemble d'effets à la
 // fois. Seuls les pantins posés à l'image précédente en ont un, au plus
-// `kMostPainters`, et il s'en crée au plus `kPaintersMadePerFrame` par image ;
-// tout se libère quand l'onglet ne se dessine plus.
+// `kMostPainters`, et il s'en crée au plus `kPaintersMadePerFrame` par image.
+// Celui d'un pantin qui sort se repose, gardé en réserve un temps : voir
+// `kSparePainters`. Tout se libère quand l'onglet ne se dessine plus.
 
 // CE QU'UN PEINTRE FAIT VIVRE À CETTE IMAGE.
 struct ArmoryLookEffectPose {
@@ -96,6 +97,16 @@ class ArmoryLookEffects {
   // coûtent 1,2 ms par image, et chacun environ 3,5 Mio : ses textures et ses
   // tables d'effet.
   static constexpr std::size_t kMostPainters = 40;
+  // 🔴 LA RÉSERVE : un défilement fait sortir des pantins que le joueur, qui
+  // cherche, ramène aussitôt. Un peintre neuf coûte sa naissance, et surtout
+  // sa première avance, qui lit et téléverse l'effet : mesuré au banc en
+  // Release (`--defile`), une image où un peintre naît coûte 14 ms en
+  // moyenne, 27 au pire, contre 1,6 sans naissance. Le peintre d'un pantin
+  // sorti se repose donc sans partir, ses textures gardées, au plus
+  // `kSparePainters` — deux rangées de la grille — et au plus `kSpareMs` ;
+  // un pantin qui revient le retrouve.
+  static constexpr std::size_t kSparePainters = 16;
+  static constexpr std::uint32_t kSpareMs = 3000;
 
   // UN PANTIN À EFFET POSÉ À L'IMAGE PRÉCÉDENTE.
   struct Drawn {
@@ -109,7 +120,8 @@ class ArmoryLookEffects {
   // UNE IMAGE. `tab_drawn` faux libère tout : l'onglet ne se dessine plus.
   // Chaque pantin de `drawn` qui a un peintre le fait vivre ; ceux qui n'en
   // ont pas en reçoivent un, dans l'ordre du dessin et dans la limite de
-  // l'image. Un peintre dont le pantin n'est plus posé part.
+  // l'image. Un peintre dont le pantin n'est plus posé se repose en réserve,
+  // et part au-delà de ses bornes : les plus anciens d'abord.
   void Refresh(bool tab_drawn, std::span<const Drawn> drawn, std::uint32_t now_ms);
 
   // Le rappel du pantin de ce look à cette image, vide sans peintre.
@@ -117,8 +129,10 @@ class ArmoryLookEffects {
 
   void Release() noexcept;
 
-  // Les peintres vivants, et ceux qu'on a créés depuis la naissance.
+  // Les peintres vivants, réserve comprise ; ceux de la réserve ; ceux qu'on
+  // a créés depuis la naissance.
   [[nodiscard]] std::size_t held() const noexcept { return painters_.size(); }
+  [[nodiscard]] std::size_t spare() const noexcept;
   [[nodiscard]] std::size_t made() const noexcept { return made_; }
 
  private:
@@ -126,12 +140,23 @@ class ArmoryLookEffects {
     std::uint32_t item_id = 0;
     std::unique_ptr<ArmoryLookEffectPainter> painter;
     ro::ui::DollOverlay overlay;
+    // L'image où son pantin s'est posé pour la dernière fois, et celle où il
+    // a vécu : un look posé deux fois ne vit qu'une fois par image.
+    std::uint64_t drawn_frame = 0;
+    std::uint64_t advanced_frame = 0;
+    // L'instant où il s'est reposé, vide tant que son pantin se montre.
+    std::optional<std::uint32_t> rested_ms;
   };
+
+  // Les peintres des pantins sortis : au repos, puis partis au-delà des bornes
+  // de la réserve.
+  void RestUndrawn(std::uint32_t now_ms);
 
   ArmoryLookEffectPainterMaker make_;
   // Peu nombreux : on les parcourt.
   std::vector<Held> painters_;
   std::size_t made_ = 0;
+  std::uint64_t frame_ = 0;
 };
 
 }  // namespace moonclient
