@@ -218,6 +218,21 @@ TEST_CASE("Armurerie : porter un set dit, au-dessus de son numéro, ce qu'il n'a
   constexpr std::uint32_t kKeptResult = 28;
   const std::uint32_t packed = kSetNo | (kKept << ro::sim::kArmoryWearKeptShift) |
                                (kKeptResult << ro::sim::kArmoryWearKeptResultShift);
+  SECTION("la trame telle que le serveur l'emballe, octet par octet") {
+    // Set 5 dans l'octet bas, 3 pièces gardées dans le troisième, la raison 28
+    // (COSTUMES_FULL) dans le dernier : écrit à la main, sans les constantes
+    // du décodeur.
+    constexpr std::uint32_t kWirePieceNo = 0x1C030005;
+    const auto verdict =
+        ro::net::DecodeArmoryVerdict(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kSetWear),
+                                                         .arg = kSetNo,
+                                                         .piece_no = kWirePieceNo,
+                                                         .count = 2}));
+    REQUIRE(verdict.has_value());
+    CHECK(verdict->piece_no == kSetNo);
+    CHECK(verdict->wear_kept == kKept);
+    CHECK(verdict->wear_kept_result == ArmoryResult::kCostumesFull);
+  }
   SECTION("tout est rangé : les deux octets sont nuls") {
     const auto verdict = ro::net::DecodeArmoryVerdict(ArmoryVerdictFrame(
         {.cmd = Wire(ArmoryCommand::kSetWear), .arg = kSetNo, .piece_no = kSetNo, .count = 2}));
