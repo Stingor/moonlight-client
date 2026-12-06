@@ -295,9 +295,7 @@ void Game::StageContainers() {
     pieces_.armory->ComposeLooks(body.has_value() ? &*body : nullptr, windows_.armory->looks);
   }
   // LE SAC N'Y ENVOIE RIEN tant que la fenêtre ne prend rien elle-même.
-  windows_.inventory_view->armory_accepts =
-      pieces_.armory->AcceptsFromBag(*windows_.armory, world_);
-  windows_.inventory_view->armory_full_slots = pieces_.armory->view().shelf_full_slots;
+  pieces_.armory->DressBag(*windows_.inventory_view, *windows_.armory, world_);
   windows_.armory_view = &pieces_.armory->view();
 }
 

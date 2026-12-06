@@ -15,6 +15,7 @@
 #include "ro/sim/armory.h"
 #include "ro/sim/world_fwd.h"
 #include "ro/ui/armory_window.h"
+#include "ro/ui/inventory_window.h"
 #include "ro/vfs/item_link.h"
 
 #include "items/armory_look_effects.h"
@@ -91,6 +92,14 @@ class ArmoryDesk {
   [[nodiscard]] bool AcceptsFromBag(const ro::ui::ArmoryWindowState& state,
                                     const ro::sim::World& world) const noexcept {
     return state.open && Served(world) && AcceptsPieces();
+  }
+  // CE QUE LE SAC SAIT DE L'ARMURERIE, posé dans sa vue après chaque
+  // composition : s'il peut y envoyer, et les places que le plafond de leur
+  // étagère refuserait. ⚠ Les places sont une vue sur la dernière composition.
+  void DressBag(ro::ui::InventoryWindowView& bag, const ro::ui::ArmoryWindowState& state,
+                const ro::sim::World& world) const noexcept {
+    bag.armory_accepts = AcceptsFromBag(state, world);
+    bag.armory_full_slots = view_.shelf_full_slots;
   }
 
   // LES ICÔNES DES PIÈCES DESSINÉES, après `Compose` et à chaque image fenêtre

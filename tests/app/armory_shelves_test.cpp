@@ -315,6 +315,23 @@ TEST_CASE("Armurerie, étagères : une pièce sortie revient modifiée à une au
   CHECK(bench.Compose().unworn_count == 3);
 }
 
+TEST_CASE("Armurerie, étagères : l'Inventory reçoit les places que l'étagère pleine refuse",
+          "[app][armory][shelves]") {
+  Bench bench;
+  bench.OpenUnder(kPieceRows, 5);
+  (void)bench.Compose();
+  ro::ui::InventoryWindowView bag;
+  bench.desk.DressBag(bag, bench.state, bench.world);
+  CHECK(bag.armory_accepts);
+  CHECK(std::vector<std::uint16_t>(bag.armory_full_slots.begin(), bag.armory_full_slots.end()) ==
+        std::vector<std::uint16_t>{kCapSlot, kOtherCapSlot});
+
+  // Fenêtre fermée, le sac n'y envoie plus rien.
+  bench.state.open = false;
+  bench.desk.DressBag(bag, bench.state, bench.world);
+  CHECK_FALSE(bag.armory_accepts);
+}
+
 TEST_CASE("Armurerie, étagères : porter un set dit les pièces remplacées restées au sac",
           "[app][armory][shelves]") {
   constexpr std::uint32_t kSetNo = 4;
