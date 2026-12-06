@@ -397,7 +397,7 @@ void AchievementStage::Advance(AchievementWindows& windows, ro::net::Connection&
   closed_ = session.server_rules_received && !looks_served
                 ? ClosedAchievements{.ids = kArmoryLookAchievementIds,
                                      .note = ro::core::Tr(
-                                         "La collection de looks n'est pas ouverte sur ce "
+                                         "La collection de costumes n'est pas ouverte sur ce "
                                          "serveur.")}
                 : ClosedAchievements{};
 

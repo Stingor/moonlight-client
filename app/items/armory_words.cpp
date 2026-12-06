@@ -280,7 +280,8 @@ ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names, std::si
   if (names.size() == 1 && untold == 0) {
     return ArmoryNotice{
         .text = BracesFilled(
-            Tr("Look ouvert : {}. Le costume est rangé dans l'armurerie (onglet Pièces)."),
+            Tr("Nouveau dans la collection : {}. Le costume est rangé dans l'armurerie (onglet "
+               "Pièces)."),
             {names.front()})};
   }
   std::string listed;
@@ -296,7 +297,8 @@ ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names, std::si
   }
   return ArmoryNotice{
       .text = BracesFilled(
-          Tr("Looks ouverts : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces)."),
+          Tr("Nouveaux dans la collection : {}. Les costumes sont rangés dans l'armurerie "
+             "(onglet Pièces)."),
           {listed})};
 }
 

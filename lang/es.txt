@@ -26915,17 +26915,17 @@ tr: Faltantes
 fr: Acquis d'abord
 tr: Obtenidas primero
 
-fr: %d / %d looks · %.1f %%
-tr: %d / %d apariencias · %.1f %%
+fr: Collection : %d / %d · %.1f %%
+tr: Colección: %d / %d · %.1f %%
 
 fr: Paliers : %d / %d
 tr: Hitos: %d / %d
 
-fr: %d looks · %.*s
-tr: %d apariencias · %.*s
+fr: %d costumes · %.*s
+tr: %d trajes · %.*s
 
-fr: Prochain palier : %.*s, à %d looks (encore %d)
-tr: Próximo hito: %.*s, con %d apariencias (%d por conseguir)
+fr: Prochain palier : %.*s, à %d costumes (encore %d)
+tr: Próximo hito: %.*s, con %d trajes (%d por conseguir)
 
 fr: Tous les paliers sont atteints.
 tr: Todos los hitos alcanzados.
@@ -26936,17 +26936,14 @@ tr: Guárdalo una vez en la armería para obtenerlo.
 fr: Réception de la collection...
 tr: Recibiendo la colección...
 
-fr: Le catalogue des looks est vide.
-tr: El catálogo de apariencias está vacío.
+fr: Le catalogue des costumes est vide.
+tr: El catálogo de trajes está vacío.
 
-fr: Aucun look ne répond.
-tr: Ninguna apariencia coincide.
+fr: Aucun costume ne répond.
+tr: Ningún traje coincide.
 
-fr: Looks
-tr: Apariencias
-
-fr: Nom d'un look
-tr: Nombre de una apariencia
+fr: Nom d'un costume
+tr: Nombre de un traje
 
 fr: La collection n'est pas arrivée : refermez puis rouvrez l'armurerie pour la redemander.
 tr: La colección no ha llegado: cierra y vuelve a abrir la armería para pedirla de nuevo.
@@ -26963,14 +26960,14 @@ tr: La colección se pide una vez que la armería está abierta.
 fr: %d plus dans l'Inventory
 tr: %d fuera del Inventory
 
-fr: 1 look · %.*s
-tr: 1 apariencia · %.*s
+fr: 1 costume · %.*s
+tr: 1 traje · %.*s
 
-fr: Prochain palier : %.*s, à 1 look (encore %d)
-tr: Próximo hito: %.*s, con 1 apariencia (%d por conseguir)
+fr: Prochain palier : %.*s, à 1 costume (encore %d)
+tr: Próximo hito: %.*s, con 1 traje (%d por conseguir)
 
-fr: La collection de looks n'est pas ouverte sur ce serveur.
-tr: La colección de apariencias no está abierta en este servidor.
+fr: La collection de costumes n'est pas ouverte sur ce serveur.
+tr: La colección de trajes no está abierta en este servidor.
 
 fr: Elle tient déjà cette place.
 tr: Ya ocupa este espacio.
@@ -27023,17 +27020,17 @@ tr: Está registrada para el cambio de equipo: la armería la rechaza.
 fr: Aucune de ses pièces n'est dans l'armurerie.
 tr: Ninguna de sus piezas está en la armería.
 
-fr: Chaque costume rangé une fois ouvre son look pour le compte. Les paliers donnent des points de succès et des titres.
-tr: Cada disfraz guardado una vez desbloquea su look para la cuenta. Los niveles dan puntos de logro y títulos.
+fr: Cet onglet est la collection du compte : un costume rangé une fois y entre pour de bon, et les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: Esta pestaña es la colección de la cuenta: un traje guardado una vez entra en ella para siempre, y los trajes mismos se guardan con las piezas (pestaña Piezas). Los niveles dan puntos de logro y títulos.
 
-fr: Le look reste acquis, que sa pièce soit rangée ou non.
-tr: El look sigue obtenido, esté su pieza guardada o no.
+fr: Il reste dans la collection, que le costume soit rangé ou non.
+tr: Sigue en la colección, esté el traje guardado o no.
 
-fr: Look ouvert : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
-tr: Look obtenido: {}. El disfraz está guardado en la armería (pestaña Piezas).
+fr: Nouveau dans la collection : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
+tr: Nuevo en la colección: {}. El traje está guardado en la armería (pestaña Piezas).
 
-fr: Looks ouverts : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
-tr: Looks obtenidos: {}. Los disfraces están guardados en la armería (pestaña Piezas).
+fr: Nouveaux dans la collection : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
+tr: Nuevos en la colección: {}. Los trajes están guardados en la armería (pestaña Piezas).
 
 fr: Sa pièce est rangée dans l'armurerie.
 tr: Su pieza está guardada en la armería.
@@ -27053,14 +27050,14 @@ tr: Ver la pieza
 fr: {} et {} autres
 tr: {} y {} más
 
-fr: Look %d / %d
-tr: Look %d / %d
+fr: Collection %d / %d
+tr: Colección %d / %d
 
-fr: +%d looks
-tr: +%d looks
+fr: +%d costumes
+tr: +%d trajes
 
-fr: +1 look
-tr: +1 look
+fr: +1 costume
+tr: +1 traje
 
 fr: %d/%d costumes
 tr: %d/%d trajes

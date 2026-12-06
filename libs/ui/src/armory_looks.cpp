@@ -195,8 +195,8 @@ void DrawTierBar(const ArmoryLooksState& looks, const ArmoryLooksView& view) {
                                               static_cast<float>(tally.total)
                                         : 0.0F;
   std::array<char, 128> left = {};
-  std::snprintf(left.data(), left.size(), core::Tr("%d / %d looks · %.1f %%"), tally.acquired,
-                tally.total, static_cast<double>(percent));
+  std::snprintf(left.data(), left.size(), core::Tr("Collection : %d / %d · %.1f %%"),
+                tally.acquired, tally.total, static_cast<double>(percent));
   ImGui::TextUnformatted(left.data());
   if (!view.tiers.empty()) {
     std::array<char, 96> right = {};
@@ -287,7 +287,7 @@ void DrawLookTooltip(const ArmoryLookView& look) {
   if (look.acquired) {
     ColoredText(kTileEdgeAcquired, core::Tr("Acquis par le compte."));
     Unformatted(LookPieceLine(look));
-    FaintText(core::Tr("Le look reste acquis, que sa pièce soit rangée ou non."));
+    FaintText(core::Tr("Il reste dans la collection, que le costume soit rangé ou non."));
   } else {
     FaintText(core::Tr("Rangez-le une fois dans l'armurerie pour l'acquérir."));
   }
@@ -468,8 +468,10 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
   }
   RefreshArmoryLookOrder(looks, view, state.search);
   ColoredWrapped(ImGui::GetColorU32(ImGuiCol_TextDisabled),
-                 core::Tr("Chaque costume rangé une fois ouvre son look pour le compte. Les "
-                          "paliers donnent des points de succès et des titres."));
+                 core::Tr("Cet onglet est la collection du compte : un costume rangé une fois y "
+                          "entre pour de bon, et les costumes eux-mêmes se rangent avec les "
+                          "pièces (onglet Pièces). Les paliers donnent des points de succès et "
+                          "des titres."));
   DrawOwnershipLine(looks, art);
   DrawSlotFilters(looks, art);
   DrawTierBar(looks, view);
@@ -479,9 +481,9 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
                  "pour la redemander."));
   } else if (view.looks.empty()) {
     FaintText(view.loading ? core::Tr("Réception de la collection...")
-                           : core::Tr("Le catalogue des looks est vide."));
+                           : core::Tr("Le catalogue des costumes est vide."));
   } else if (looks.order.empty()) {
-    FaintText(core::Tr("Aucun look ne répond."));
+    FaintText(core::Tr("Aucun costume ne répond."));
   }
   std::string_view show_piece;
   DrawGrid(looks, view, art, bottom_room, show_piece, action);

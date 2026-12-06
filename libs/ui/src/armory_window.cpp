@@ -190,7 +190,7 @@ void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
     DrawArmoryOnMeTab(state, view, art, bottom_room, action);
     ImGui::EndTabItem();
   }
-  std::snprintf(label.data(), label.size(), "%s###looks", core::Tr("Looks"));
+  std::snprintf(label.data(), label.size(), "%s###looks", core::Tr("Costumes"));
   if (view.looks != nullptr &&
       ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kLooks))) {
     state.tab = ArmoryTab::kLooks;
@@ -387,7 +387,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
     const float footer_height = SkinFooterHeight(art);
     ImGui::SetNextItemWidth(-FLT_MIN);
     ImGui::InputTextWithHint("##recherche",
-                             state.tab == ArmoryTab::kLooks ? core::Tr("Nom d'un look")
+                             state.tab == ArmoryTab::kLooks ? core::Tr("Nom d'un costume")
                                                             : core::Tr("Set, pièce, card sertie"),
                              state.search, sizeof(state.search));
     DrawStatusLines(view, art, action);

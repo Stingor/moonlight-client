@@ -112,13 +112,13 @@ TEST_CASE("Révélation : la file garde ses noms jusqu'à son plafond, puis comp
 TEST_CASE("Révélation : la phrase compte les looks que la file n'a plus nommés") {
   const std::vector<std::string> names = {"A", "B", "C", "D"};
   CHECK(moonclient::ArmoryLooksOpenedNotice(names, 5).text ==
-        "Looks ouverts : A, B, C et 6 autres. Les costumes sont rangés dans l'armurerie (onglet "
-        "Pièces).");
+        "Nouveaux dans la collection : A, B, C et 6 autres. Les costumes sont rangés dans "
+        "l'armurerie (onglet Pièces).");
   // Un seul nom, mais d'autres comptés : la phrase est au pluriel.
   const std::vector<std::string> one = {"A"};
   CHECK(moonclient::ArmoryLooksOpenedNotice(one, 2).text ==
-        "Looks ouverts : A et 2 autres. Les costumes sont rangés dans l'armurerie (onglet "
-        "Pièces).");
+        "Nouveaux dans la collection : A et 2 autres. Les costumes sont rangés dans "
+        "l'armurerie (onglet Pièces).");
 }
 
 TEST_CASE("Révélation : un look n'entre pas deux fois") {

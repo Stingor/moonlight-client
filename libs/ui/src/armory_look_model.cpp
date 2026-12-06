@@ -108,11 +108,11 @@ std::string ArmoryLookTierLabel(const ArmoryLookTierView& tier) {
   std::array<char, kTierLabelBytes> line = {};
   const int name_bytes = static_cast<int>(tier.name.size());
   if (tier.threshold == 1) {
-    std::snprintf(line.data(), line.size(), core::Tr("1 look · %.*s"), name_bytes,
+    std::snprintf(line.data(), line.size(), core::Tr("1 costume · %.*s"), name_bytes,
                   tier.name.data());
   } else {
-    std::snprintf(line.data(), line.size(), core::Tr("%d looks · %.*s"), tier.threshold, name_bytes,
-                  tier.name.data());
+    std::snprintf(line.data(), line.size(), core::Tr("%d costumes · %.*s"), tier.threshold,
+                  name_bytes, tier.name.data());
   }
   return line.data();
 }
@@ -123,13 +123,28 @@ std::string ArmoryLookNextTierLabel(const ArmoryLookTierView& next, int acquired
   const int missing = next.threshold - acquired;
   if (next.threshold == 1) {
     std::snprintf(line.data(), line.size(),
-                  core::Tr("Prochain palier : %.*s, à 1 look (encore %d)"), name_bytes,
+                  core::Tr("Prochain palier : %.*s, à 1 costume (encore %d)"), name_bytes,
                   next.name.data(), missing);
   } else {
     std::snprintf(line.data(), line.size(),
-                  core::Tr("Prochain palier : %.*s, à %d looks (encore %d)"), name_bytes,
+                  core::Tr("Prochain palier : %.*s, à %d costumes (encore %d)"), name_bytes,
                   next.name.data(), next.threshold, missing);
   }
+  return line.data();
+}
+
+std::string ArmoryLookRankLabel(int rank, int total) {
+  std::array<char, kTierLabelBytes> line = {};
+  std::snprintf(line.data(), line.size(), core::Tr("Collection %d / %d"), rank, total);
+  return line.data();
+}
+
+std::string ArmoryLookMoreLabel(int more) {
+  if (more == 1) {
+    return core::Tr("+1 costume");
+  }
+  std::array<char, kTierLabelBytes> line = {};
+  std::snprintf(line.data(), line.size(), core::Tr("+%d costumes"), more);
   return line.data();
 }
 

@@ -92,11 +92,15 @@ struct ArmoryLookTierView {
   std::string_view reward;
 };
 
-// UN PALIER TEL QUE L'INFOBULLE LE DIT : « 25 looks · Collectionneur », au
-// singulier pour un seul look.
+// UN PALIER TEL QUE L'INFOBULLE LE DIT : « 25 costumes · Collectionneur », au
+// singulier pour un seul costume.
 [[nodiscard]] std::string ArmoryLookTierLabel(const ArmoryLookTierView& tier);
 // LE PROCHAIN PALIER, et ce qui manque encore pour l'atteindre.
 [[nodiscard]] std::string ArmoryLookNextTierLabel(const ArmoryLookTierView& next, int acquired);
+// LE RANG D'UN LOOK RÉVÉLÉ dans la collection : « Collection 37 / 2820 ».
+[[nodiscard]] std::string ArmoryLookRankLabel(int rank, int total);
+// LES LOOKS QUE LE PANNEAU DE RÉVÉLATION NE MONTRE PAS : « +3 costumes ».
+[[nodiscard]] std::string ArmoryLookMoreLabel(int more);
 
 // CE QUE L'ONGLET SAIT DE LA COLLECTION, posé par l'appelant à chaque image.
 struct ArmoryLooksView {

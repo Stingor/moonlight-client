@@ -3,14 +3,13 @@
 // `ArmoryRevealView`.
 
 #include <algorithm>
-#include <array>
 #include <cstddef>
-#include <cstdio>
+#include <string>
 
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include "ro/core/i18n.h"
+#include "ro/ui/armory_look_model.h"
 
 #include "armory_parts.h"
 #include "ui_scale.h"
@@ -34,13 +33,6 @@ constexpr float kEdgeThicknessPixels = 2.0F;
 [[nodiscard]] ImVec2 VignetteSize() {
   return ImVec2(Px(kArmoryMannequinWidthPixels * kVignetteScale),
                 Px(kArmoryMannequinHeightPixels * kVignetteScale));
-}
-
-// « Look 37 / 2820 ».
-[[nodiscard]] std::array<char, 64> RankText(int rank, int total) {
-  std::array<char, 64> text = {};
-  std::snprintf(text.data(), text.size(), core::Tr("Look %d / %d"), rank, total);
-  return text;
 }
 
 }  // namespace
@@ -96,18 +88,13 @@ void DrawArmoryLookReveal(const ArmoryRevealView& reveal, float footer_height,
                              ArmoryLookFadeTint(shown_look.colour));
       const float name_y = top + vignette.y + ImGui::GetStyle().ItemSpacing.y;
       DrawArmoryClippedText(into, ImVec2(x, name_y), vignette.x, text, shown_look.look.name);
-      const std::array<char, 64> rank_text = RankText(shown_look.rank, reveal.total);
-      DrawArmoryClippedText(into, ImVec2(x, name_y + line), vignette.x, faint, rank_text.data());
+      const std::string rank_text = ArmoryLookRankLabel(shown_look.rank, reveal.total);
+      DrawArmoryClippedText(into, ImVec2(x, name_y + line), vignette.x, faint, rank_text.c_str());
     }
     float below = top + vignette.y + 2.0F * line;
     if (reveal.more > 0) {
-      std::array<char, 64> more = {};
-      if (reveal.more == 1) {
-        std::snprintf(more.data(), more.size(), "%s", core::Tr("+1 look"));
-      } else {
-        std::snprintf(more.data(), more.size(), core::Tr("+%d looks"), reveal.more);
-      }
-      into->AddText(ImVec2(at.x + padding, below), faint, more.data());
+      const std::string more = ArmoryLookMoreLabel(reveal.more);
+      into->AddText(ImVec2(at.x + padding, below), faint, more.c_str());
       below += line;
     }
     into->AddText(nullptr, 0.0F, ImVec2(at.x + padding, below), text, reveal.notice.data(),

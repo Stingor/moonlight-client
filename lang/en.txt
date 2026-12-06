@@ -26915,17 +26915,17 @@ tr: Missing
 fr: Acquis d'abord
 tr: Unlocked first
 
-fr: %d / %d looks · %.1f %%
-tr: %d / %d looks · %.1f %%
+fr: Collection : %d / %d · %.1f %%
+tr: Collection: %d / %d · %.1f %%
 
 fr: Paliers : %d / %d
 tr: Milestones: %d / %d
 
-fr: %d looks · %.*s
-tr: %d looks · %.*s
+fr: %d costumes · %.*s
+tr: %d costumes · %.*s
 
-fr: Prochain palier : %.*s, à %d looks (encore %d)
-tr: Next milestone: %.*s, at %d looks (%d to go)
+fr: Prochain palier : %.*s, à %d costumes (encore %d)
+tr: Next milestone: %.*s, at %d costumes (%d to go)
 
 fr: Tous les paliers sont atteints.
 tr: All milestones reached.
@@ -26936,17 +26936,14 @@ tr: Store it once in the armory to unlock it.
 fr: Réception de la collection...
 tr: Receiving the collection...
 
-fr: Le catalogue des looks est vide.
-tr: The look catalog is empty.
+fr: Le catalogue des costumes est vide.
+tr: The costume catalog is empty.
 
-fr: Aucun look ne répond.
-tr: No look matches.
+fr: Aucun costume ne répond.
+tr: No costume matches.
 
-fr: Looks
-tr: Looks
-
-fr: Nom d'un look
-tr: Look name
+fr: Nom d'un costume
+tr: Costume name
 
 fr: La collection n'est pas arrivée : refermez puis rouvrez l'armurerie pour la redemander.
 tr: The collection did not arrive: close and reopen the armory to request it again.
@@ -26963,14 +26960,14 @@ tr: The collection is requested once the armory is held.
 fr: %d plus dans l'Inventory
 tr: %d no longer in the Inventory
 
-fr: 1 look · %.*s
-tr: 1 look · %.*s
+fr: 1 costume · %.*s
+tr: 1 costume · %.*s
 
-fr: Prochain palier : %.*s, à 1 look (encore %d)
-tr: Next milestone: %.*s, at 1 look (%d to go)
+fr: Prochain palier : %.*s, à 1 costume (encore %d)
+tr: Next milestone: %.*s, at 1 costume (%d to go)
 
-fr: La collection de looks n'est pas ouverte sur ce serveur.
-tr: The look collection is not open on this server.
+fr: La collection de costumes n'est pas ouverte sur ce serveur.
+tr: The costume collection is not open on this server.
 
 fr: Elle tient déjà cette place.
 tr: It already holds this slot.
@@ -27023,17 +27020,17 @@ tr: It is registered for equipment switch: the armory refuses it.
 fr: Aucune de ses pièces n'est dans l'armurerie.
 tr: None of its pieces is in the armory.
 
-fr: Chaque costume rangé une fois ouvre son look pour le compte. Les paliers donnent des points de succès et des titres.
-tr: Each costume stored once unlocks its look for the account. Tiers grant achievement points and titles.
+fr: Cet onglet est la collection du compte : un costume rangé une fois y entre pour de bon, et les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: This tab is the account's collection: a costume stored once joins it for good, and the costumes themselves are stored with the pieces (Pieces tab). Tiers grant achievement points and titles.
 
-fr: Le look reste acquis, que sa pièce soit rangée ou non.
-tr: The look stays unlocked, whether its piece is stored or not.
+fr: Il reste dans la collection, que le costume soit rangé ou non.
+tr: It stays in the collection, whether the costume is stored or not.
 
-fr: Look ouvert : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
-tr: Look unlocked: {}. The costume is stored in the armory (Pieces tab).
+fr: Nouveau dans la collection : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
+tr: New in the collection: {}. The costume is stored in the armory (Pieces tab).
 
-fr: Looks ouverts : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
-tr: Looks unlocked: {}. The costumes are stored in the armory (Pieces tab).
+fr: Nouveaux dans la collection : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
+tr: New in the collection: {}. The costumes are stored in the armory (Pieces tab).
 
 fr: Sa pièce est rangée dans l'armurerie.
 tr: Its piece is stored in the armory.
@@ -27053,14 +27050,14 @@ tr: Show the piece
 fr: {} et {} autres
 tr: {} and {} more
 
-fr: Look %d / %d
-tr: Look %d / %d
+fr: Collection %d / %d
+tr: Collection %d / %d
 
-fr: +%d looks
-tr: +%d looks
+fr: +%d costumes
+tr: +%d costumes
 
-fr: +1 look
-tr: +1 look
+fr: +1 costume
+tr: +1 costume
 
 fr: %d/%d costumes
 tr: %d/%d costumes

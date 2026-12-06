@@ -58,7 +58,7 @@ struct Revealed {
   [[nodiscard]] ro::ui::ArmoryRevealView View() const {
     return ro::ui::ArmoryRevealView{.looks = std::span<const ArmoryLookRevealView>(&look, 1),
                                     .total = kTotalLooks,
-                                    .notice = "Look ouvert : Chapeau de lune."};
+                                    .notice = "Nouveau dans la collection : Chapeau de lune."};
   }
   ArmoryLookRevealView look;
 };
@@ -229,4 +229,11 @@ TEST_CASE("Révélation : un clic sur le panneau le ferme, un clic ailleurs non"
 
   static_cast<void>(probe.MoveTo(MiddleOfLook()));
   CHECK(probe.Click().reveal_closed);
+}
+
+TEST_CASE("Révélation : le rang se lit dans la collection et le surplus en costumes",
+          "[ui][armory][looks]") {
+  CHECK(ro::ui::ArmoryLookRankLabel(37, kTotalLooks) == "Collection 37 / 2820");
+  CHECK(ro::ui::ArmoryLookMoreLabel(1) == "+1 costume");
+  CHECK(ro::ui::ArmoryLookMoreLabel(3) == "+3 costumes");
 }
