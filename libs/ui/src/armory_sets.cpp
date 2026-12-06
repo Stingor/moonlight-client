@@ -282,12 +282,7 @@ void DrawArmoryMannequin(ArmoryWindowState& state, const ArmorySetView& set, ImV
   state.mannequins_drawn.push_back(set.set_no);
   const float middle = top_left.x + size.x * 0.5F;
   if (set.mannequin.usable()) {
-    // L'image garde ses proportions, ses pieds au bas de la boîte.
-    const float fit = std::min(size.x / set.mannequin.width, size.y / set.mannequin.height);
-    const float width = std::floor(set.mannequin.width * fit);
-    const float height = std::floor(set.mannequin.height * fit);
-    into->AddImage(set.mannequin.id, ImVec2(middle - width * 0.5F, far.y - height),
-                   ImVec2(middle + width * 0.5F, far.y));
+    DrawArmoryDoll(into, set.mannequin, set.effect, set.has_effect, top_left, size, IM_COL32_WHITE);
     return;
   }
   const float unit = std::min(size.x, size.y);

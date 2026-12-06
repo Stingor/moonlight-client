@@ -162,8 +162,8 @@ void ArmoryDesk::ComposeLookEffects(bool shown, const ro::ui::ArmoryLooksState& 
       return;
     }
     drawn_effects_.push_back(
-        ArmoryLookEffects::Drawn{.item_id = item_id,
-                                 .pose = {.effect = effect,
+        ArmoryLookEffects::Drawn{.key = item_id,
+                                 .pose = {.effects = ArmoryWornEffects(effect),
                                           .framing = look_vignettes_.FramingOf(sprite),
                                           .direction = ArmoryLookDirection(sprite),
                                           .margin_boxes = ro::ui::kArmoryLookEffectMarginBoxes,
@@ -179,6 +179,16 @@ void ArmoryDesk::ComposeLookEffects(bool shown, const ro::ui::ArmoryLooksState& 
     add(item_id, look != nullptr && look->acquired ? 1.0F : 0.0F);
   }
   look_effects_.Refresh(shown, drawn_effects_, now_ms_);
+}
+
+void ArmoryDesk::ComposeSetEffects(bool shown, std::span<const std::uint16_t> drawn) {
+  ComposeArmorySetEffects(armory_, mannequins_, tables_.hat_effects, drawn, set_effects_drawn_);
+  set_effects_.Refresh(shown, set_effects_drawn_.drawn, now_ms_);
+}
+
+void ArmoryDesk::ReleaseSetEffects() noexcept {
+  set_effects_.Release();
+  set_effects_drawn_ = {};
 }
 
 void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {

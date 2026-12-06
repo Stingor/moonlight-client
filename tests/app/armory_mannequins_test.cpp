@@ -14,6 +14,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <string>
@@ -28,6 +29,7 @@
 #include "ro/render/sprite_vignette.h"
 #include "ro/sim/armory.h"
 #include "ro/sim/equip_location.h"
+#include "ro/sim/hat_effect_items.h"
 #include "ro/ui/armory_window.h"
 
 #include "items/armory_mannequin_canvas.h"
@@ -209,6 +211,9 @@ class CountingCanvas final : public ArmoryMannequinCanvas {
     constexpr float kHeight = 128.0F;
     return ro::ui::SkinImage{
         .id = static_cast<ImTextureID>(canvas_no_), .width = kWidth, .height = kHeight};
+  }
+  [[nodiscard]] ro::render::VignetteFraming framing() const noexcept override {
+    return ro::render::VignetteFraming{.scale = 1.0F};
   }
 
  private:
@@ -510,6 +515,88 @@ TEST_CASE("Mannequins : le tour des horloges propres est leur plus petit commun 
   constexpr std::int32_t kAberrantCadence = 1000000;
   CHECK(ArmoryMannequinLoopMs(std::vector{
             kHat, AlternateClock{.cadence_units = kAberrantCadence, .multiple = 1}}) == 0);
+}
+
+// LES EFFETS DE CHAPEAU des objets de `Pieces` : la casquette, le chapeau de
+// costume, l'aura sans apparence, la cape de costume, et la coiffe voilée.
+constexpr ro::sim::HatEffectId kCapEffect = 3;
+constexpr ro::sim::HatEffectId kAuraEffect = 5;
+constexpr ro::sim::HatEffectId kCapeEffect = 9;
+constexpr ro::sim::HatEffectId kVeiledEffect = 7;
+
+[[nodiscard]] ro::sim::HatEffectItems HatEffects() {
+  constexpr std::uint32_t kCostumeHat = 19500;
+  constexpr std::uint32_t kAura = 19600;
+  constexpr std::uint32_t kCostumeCape = 20500;
+  constexpr std::uint32_t kVeiled = 2230;
+  ro::sim::HatEffectItems hats;
+  hats.Tell(kCap, kCapEffect);
+  hats.Tell(kCostumeHat, kAuraEffect);
+  hats.Tell(kAura, kAuraEffect);
+  hats.Tell(kCostumeCape, kCapeEffect);
+  hats.Tell(kVeiled, kVeiledEffect);
+  return hats;
+}
+
+[[nodiscard]] moonclient::ArmoryWornEffects WornOf(
+    std::initializer_list<ro::sim::HatEffectId> effects) {
+  moonclient::ArmoryWornEffects worn;
+  for (const ro::sim::HatEffectId effect : effects) {
+    worn.Add(effect);
+  }
+  return worn;
+}
+
+TEST_CASE("Mannequins : un set allume les effets de toutes ses pièces portées",
+          "[app][armory][mannequin]") {
+  // La casquette est couverte par le chapeau de costume : son effet s'allume
+  // quand même. L'aura n'a aucune apparence. La coiffe voilée, non
+  // identifiée, et la pièce disparue n'allument rien.
+  const Armory armory =
+      Filled({SetOf(1, {General(kTopPlace, kCapNo), Costume(kTopPlace, kCostumeHatNo),
+                        Costume(kMidPlace, kAuraNo), Costume(kGarmentPlace, kCostumeCapeNo),
+                        General(kMidPlace, kVeiledNo), General(kWeaponPlace, kGoneNo)})});
+  const ro::sim::HatEffectItems hats = HatEffects();
+  const ArmorySet& set = armory.sets().front();
+  // Rangés, et l'effet que l'aura partage avec le chapeau une seule fois.
+  CHECK(moonclient::ArmorySetEffects(set, armory, &hats) ==
+        WornOf({kCapEffect, kAuraEffect, kCapeEffect}));
+  CHECK(moonclient::ArmorySetEffects(set, armory, nullptr).empty());
+}
+
+TEST_CASE("Mannequins : l'effet d'un mannequin posé suit son cadrage, une fois peint",
+          "[app][armory][mannequin]") {
+  CanvasCounts counts;
+  ArmoryMannequins mannequins = Shelf(counts);
+  const Armory armory =
+      Filled({SetOf(1, {Costume(kMidPlace, kAuraNo)}), SetOf(2, {General(kMidPlace, kGlassesNo)})});
+  const ro::sim::HatEffectItems hats = HatEffects();
+  const ActorLook body = Body();
+  // La carte et la fiche du set 1, et la carte du set 2, sans effet.
+  const std::vector<std::uint16_t> drawn = {1, 2, 1};
+  moonclient::ArmorySetEffectsDrawn composed;
+
+  // PAS ENCORE PEINT : le mannequin se réduit déjà, l'effet attend son cadrage.
+  moonclient::ComposeArmorySetEffects(armory, mannequins, &hats, drawn, composed);
+  CHECK(composed.with_effects == std::vector<std::uint16_t>{1});
+  CHECK(composed.drawn.empty());
+
+  mannequins.Refresh(armory, &body, drawn);
+  REQUIRE(mannequins.ImageOf(1).usable());
+  moonclient::ComposeArmorySetEffects(armory, mannequins, &hats, drawn, composed);
+  CHECK(composed.with_effects == std::vector<std::uint16_t>{1});
+  REQUIRE(composed.drawn.size() == 1);
+  const moonclient::ArmoryLookEffects::Drawn& aura = composed.drawn.front();
+  CHECK(aura.key == 1);
+  CHECK(aura.pose.effects == WornOf({kAuraEffect}));
+  CHECK(aura.pose.framing.usable());
+  CHECK(aura.pose.direction == moonclient::kArmoryMannequinFacing);
+  CHECK(aura.pose.margin_boxes == ro::ui::kArmoryLookEffectMarginBoxes);
+
+  // Sans la table des effets, rien ne s'allume.
+  moonclient::ComposeArmorySetEffects(armory, mannequins, nullptr, drawn, composed);
+  CHECK(composed.with_effects.empty());
+  CHECK(composed.drawn.empty());
 }
 
 TEST_CASE("Mannequins : sans toile, aucun set ne se repeint en boucle",

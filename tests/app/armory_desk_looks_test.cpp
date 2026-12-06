@@ -560,7 +560,7 @@ TEST_CASE("un costume qui n'a qu'un effet de chapeau montre le corps, et l'effet
   // le costume n'est pas acquis.
   CHECK(counts.canvases_alive == 1);
   CHECK(effects.painters_alive == 1);
-  CHECK(effects.last_pose.effect == kWaveEffect);
+  CHECK(effects.last_pose.effects == moonclient::ArmoryWornEffects(kWaveEffect));
   CHECK(effects.last_pose.framing.usable());
   CHECK(effects.last_pose.margin_boxes == ro::ui::kArmoryLookEffectMarginBoxes);
   REQUIRE(effects.last_pose.dye.has_value());

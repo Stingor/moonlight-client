@@ -119,6 +119,7 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   place_deposits_.Clear();
   places_due_.clear();
   mannequins_.Release();
+  ReleaseSetEffects();
   ForgetLooks();
   reveals_.Close();
   unworn_summary_due_ = false;
@@ -146,7 +147,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.bag_items = pieces_.bag_items();
   // ⚠ CE QUE LE CACHE TIENT DÉJÀ, posé tout de suite : une composition refaite
   // vide les images, et un cache libéré ne doit laisser aucune texture morte.
-  sets_.Dress(mannequins_);
+  DressSets();
   view_.sets = sets_.sets();
   view_.revision = pieces_.revision();
   view_.piece_capacity = armory_.max_pieces();
@@ -193,7 +194,8 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
 void ArmoryDesk::ComposeMannequins(const ro::render::ActorLook* body,
                                    std::span<const std::uint16_t> drawn) {
   mannequins_.Refresh(armory_, body, drawn);
-  sets_.Dress(mannequins_);
+  ComposeSetEffects(body != nullptr, drawn);
+  DressSets();
 }
 
 void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
@@ -423,6 +425,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   pieces_.Forget();
   sets_.Forget();
   mannequins_.Release();
+  ReleaseSetEffects();
   ForgetLooks();
   sent_.clear();
   place_deposits_.Clear();

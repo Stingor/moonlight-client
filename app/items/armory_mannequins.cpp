@@ -9,6 +9,9 @@
 
 #include "ro/render/actor_wardrobe.h"
 #include "ro/sim/equip_location.h"
+#include "ro/ui/armory_look_model.h"
+
+#include "items/armory_mannequin_canvas.h"
 
 namespace moonclient {
 namespace {
@@ -172,6 +175,54 @@ ro::render::ActorLook ArmoryMannequinLook(const ro::sim::ArmorySet& set,
   return body;
 }
 
+ArmoryWornEffects ArmorySetEffects(const ro::sim::ArmorySet& set, const ro::sim::Armory& armory,
+                                   const ro::sim::HatEffectItems* hat_effects) {
+  ArmoryWornEffects worn;
+  if (hat_effects == nullptr) {
+    return worn;
+  }
+  for (const ro::sim::ArmorySetPlace& held : set.places) {
+    const ro::sim::ArmoryPiece* const piece = armory.Find(held.piece_no);
+    if (piece == nullptr || !piece->item.identified) {
+      continue;
+    }
+    const std::int16_t ordinal = hat_effects->OrdinalOf(piece->item.item_id);
+    if (ordinal > 0) {
+      worn.Add(static_cast<ro::sim::HatEffectId>(ordinal));
+    }
+  }
+  return worn;
+}
+
+void ComposeArmorySetEffects(const ro::sim::Armory& armory, const ArmoryMannequins& mannequins,
+                             const ro::sim::HatEffectItems* hat_effects,
+                             std::span<const std::uint16_t> drawn, ArmorySetEffectsDrawn& into) {
+  into.drawn.clear();
+  into.with_effects.clear();
+  for (const std::uint16_t set_no : drawn) {
+    const ro::sim::ArmorySet* const set = armory.FindSet(set_no);
+    if (set == nullptr || std::ranges::binary_search(into.with_effects, set_no)) {
+      continue;
+    }
+    const ArmoryWornEffects effects = ArmorySetEffects(*set, armory, hat_effects);
+    if (effects.empty()) {
+      continue;
+    }
+    into.with_effects.insert(std::ranges::upper_bound(into.with_effects, set_no), set_no);
+    // L'effet se pose sur le cadrage du mannequin, une fois peint.
+    const ro::render::VignetteFraming framing = mannequins.FramingOf(set_no);
+    if (!framing.usable()) {
+      continue;
+    }
+    into.drawn.push_back(
+        ArmoryLookEffects::Drawn{.key = set_no,
+                                 .pose = {.effects = effects,
+                                          .framing = framing,
+                                          .direction = kArmoryMannequinFacing,
+                                          .margin_boxes = ro::ui::kArmoryLookEffectMarginBoxes}});
+  }
+}
+
 bool SameArmoryMannequinLook(const ro::render::ActorLook& left,
                              const ro::render::ActorLook& right) noexcept {
   const ro::render::ActorLookOrder before;
@@ -209,6 +260,13 @@ void ArmoryMannequins::Refresh(const ro::sim::Armory& armory, const ro::render::
 ro::ui::SkinImage ArmoryMannequins::ImageOf(std::uint16_t set_no) const noexcept {
   const auto at = std::ranges::lower_bound(shelves_, set_no, {}, &Shelf::set_no);
   return at != shelves_.end() && at->set_no == set_no ? at->image : ro::ui::SkinImage{};
+}
+
+ro::render::VignetteFraming ArmoryMannequins::FramingOf(std::uint16_t set_no) const noexcept {
+  const auto at = std::ranges::lower_bound(shelves_, set_no, {}, &Shelf::set_no);
+  return at != shelves_.end() && at->set_no == set_no && at->canvas != nullptr
+             ? at->canvas->framing()
+             : ro::render::VignetteFraming{};
 }
 
 ArmoryMannequins::Shelf* ArmoryMannequins::Find(std::uint16_t set_no) noexcept {

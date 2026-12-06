@@ -79,9 +79,12 @@ bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNa
   return true;
 }
 
-void ArmorySetViews::Dress(const ArmoryMannequins& mannequins) noexcept {
+void ArmorySetViews::Dress(const ArmoryMannequins& mannequins, const ArmoryLookEffects& effects,
+                           std::span<const std::uint16_t> with_effects) noexcept {
   for (ro::ui::ArmorySetView& view : views_) {
     view.mannequin = mannequins.ImageOf(view.set_no);
+    view.has_effect = std::ranges::binary_search(with_effects, view.set_no);
+    view.effect = view.has_effect ? effects.OverlayOf(view.set_no) : ro::ui::DollOverlay{};
   }
 }
 

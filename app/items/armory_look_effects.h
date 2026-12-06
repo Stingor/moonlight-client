@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -11,6 +12,7 @@
 #include "ro/render/effect_dye.h"
 #include "ro/render/sprite_vignette.h"
 #include "ro/sim/actor.h"
+#include "ro/sim/armory.h"
 #include "ro/sim/world_fwd.h"
 #include "ro/ui/doll_overlay.h"
 #include "ro/vfs/vfs.h"
@@ -19,9 +21,10 @@ namespace moonclient {
 
 struct MapStage;
 
-// LES EFFETS DE CHAPEAU DE L'ALBUM DES COSTUMES : l'aura, la vague, la pluie
+// LES EFFETS DE CHAPEAU DES PANTINS DE L'ARMURERIE : l'aura, la vague, la pluie
 // qu'un costume montre en plus de son sprite, ou à sa place, posées sur son
-// pantin.
+// pantin — celui d'un look de l'album, ou celui d'un set, qui porte ceux de
+// toutes ses pièces.
 //
 // 🔴 LE MÊME CHEMIN QUE L'APERÇU D'UNE PIÈCE : un `DollEffects` par pantin, qui
 // fait vivre l'effet sur un porteur factice et le peint par un rappel de
@@ -34,9 +37,34 @@ struct MapStage;
 // Celui d'un pantin qui sort se repose, gardé en réserve un temps : voir
 // `kSparePainters`. Tout se libère quand l'onglet ne se dessine plus.
 
+// LES EFFETS QU'UN PANTIN PORTE, RANGÉS ET SANS DOUBLON, comme `DollEffects`
+// les veut : un look en porte un, un set au plus un par emplacement.
+class ArmoryWornEffects {
+ public:
+  static constexpr std::size_t kMostEffects = ro::sim::kArmorySetSlotCount;
+
+  ArmoryWornEffects() = default;
+  explicit ArmoryWornEffects(ro::sim::HatEffectId effect) noexcept { Add(effect); }
+
+  // Range `effect` à sa place. Zéro, un doublon ou un effet de trop ne
+  // change rien.
+  void Add(ro::sim::HatEffectId effect) noexcept;
+
+  [[nodiscard]] std::span<const ro::sim::HatEffectId> ids() const noexcept {
+    return {ids_.data(), count_};
+  }
+  [[nodiscard]] bool empty() const noexcept { return count_ == 0; }
+
+  friend bool operator==(const ArmoryWornEffects& left, const ArmoryWornEffects& right) noexcept;
+
+ private:
+  std::array<ro::sim::HatEffectId, kMostEffects> ids_{};
+  std::size_t count_ = 0;
+};
+
 // CE QU'UN PEINTRE FAIT VIVRE À CETTE IMAGE.
 struct ArmoryLookEffectPose {
-  ro::sim::HatEffectId effect = 0;
+  ArmoryWornEffects effects;
   // Le cadrage du pantin dans sa boîte, celle des mannequins : voir
   // `ArmoryMannequinCanvas::framing`.
   ro::render::VignetteFraming framing;
@@ -113,8 +141,9 @@ class ArmoryLookEffects {
 
   // UN PANTIN À EFFET POSÉ À L'IMAGE PRÉCÉDENTE.
   struct Drawn {
-    // Le look, tel que l'onglet le désigne.
-    std::uint32_t item_id = 0;
+    // Le pantin : l'objet du look dans l'album, le numéro du set sur l'onglet
+    // des sets. Une instance ne mêle jamais les deux.
+    std::uint32_t key = 0;
     ArmoryLookEffectPose pose;
   };
 
@@ -127,8 +156,8 @@ class ArmoryLookEffects {
   // et part au-delà de ses bornes : les plus anciens d'abord.
   void Refresh(bool tab_drawn, std::span<const Drawn> drawn, std::uint32_t now_ms);
 
-  // Le rappel du pantin de ce look à cette image, vide sans peintre.
-  [[nodiscard]] ro::ui::DollOverlay OverlayOf(std::uint32_t item_id) const noexcept;
+  // Le rappel du pantin de cette clé à cette image, vide sans peintre.
+  [[nodiscard]] ro::ui::DollOverlay OverlayOf(std::uint32_t key) const noexcept;
 
   void Release() noexcept;
   // LE SKIN A CHANGÉ : chaque peintre, réserve comprise, oublie ses textures.
@@ -143,7 +172,7 @@ class ArmoryLookEffects {
 
  private:
   struct Held {
-    std::uint32_t item_id = 0;
+    std::uint32_t key = 0;
     std::unique_ptr<ArmoryLookEffectPainter> painter;
     ro::ui::DollOverlay overlay;
     // L'image où son pantin s'est posé pour la dernière fois, et celle où il

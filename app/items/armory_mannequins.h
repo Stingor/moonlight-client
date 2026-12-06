@@ -12,7 +12,10 @@
 #include "ro/render/sprite_catalog.h"
 #include "ro/render/sprite_vignette.h"
 #include "ro/sim/armory.h"
+#include "ro/sim/hat_effect_items.h"
 #include "ro/ui/skin_art.h"
+
+#include "items/armory_look_effects.h"
 
 namespace moonclient {
 
@@ -39,6 +42,25 @@ namespace moonclient {
 [[nodiscard]] ro::render::ActorLook ArmoryMannequinLook(const ro::sim::ArmorySet& set,
                                                         const ro::sim::Armory& armory,
                                                         ro::render::ActorLook body);
+
+// LES EFFETS DE CHAPEAU QUE LE SET ALLUME : ceux de toutes ses pièces, de tous
+// ses étages. 🔴 UNE PIÈCE PORTÉE ALLUME SON EFFET MÊME COUVERTE : l'effet
+// vient de ce qu'elle est portée, pas de son apparence — un costume qui n'a
+// qu'un effet n'a d'ailleurs aucune apparence. Une pièce disparue ou non
+// identifiée, que le serveur n'habille jamais, n'en allume pas ; rien sans
+// la table des effets.
+[[nodiscard]] ArmoryWornEffects ArmorySetEffects(const ro::sim::ArmorySet& set,
+                                                 const ro::sim::Armory& armory,
+                                                 const ro::sim::HatEffectItems* hat_effects);
+
+// LES MANNEQUINS À EFFET POSÉS À L'IMAGE PRÉCÉDENTE.
+struct ArmorySetEffectsDrawn {
+  // Ceux qui sont peints, à faire vivre : leur effet suit leur cadrage.
+  std::vector<ArmoryLookEffects::Drawn> drawn;
+  // Tous ceux dont les pièces allument un effet, peints ou non, triés et sans
+  // doublon : leur mannequin se réduit pour lui faire place.
+  std::vector<std::uint16_t> with_effects;
+};
 
 // DEUX APPARENCES ÉGALES, champ à champ.
 [[nodiscard]] bool SameArmoryMannequinLook(const ro::render::ActorLook& left,
@@ -133,6 +155,9 @@ class ArmoryMannequins {
 
   // L'image du set, vide tant qu'il n'a pas été peint.
   [[nodiscard]] ro::ui::SkinImage ImageOf(std::uint16_t set_no) const noexcept;
+  // Le cadrage de son mannequin, inutilisable tant qu'il n'a pas été peint :
+  // ce que suivent ses effets de chapeau.
+  [[nodiscard]] ro::render::VignetteFraming FramingOf(std::uint16_t set_no) const noexcept;
 
   // Libère toutes les toiles.
   void Release() noexcept { shelves_.clear(); }
@@ -160,5 +185,13 @@ class ArmoryMannequins {
   std::vector<Shelf> shelves_;
   std::size_t paints_ = 0;
 };
+
+// LES EFFETS DES MANNEQUINS POSÉS, dans `into`, refait sans allouer d'une
+// image à l'autre. `drawn` : `ArmoryWindowState::mannequins_drawn` — un set
+// posé deux fois, sa carte et sa fiche, n'y compte qu'une fois. Chaque effet
+// se pose sur le mannequin de face, à la marge de l'album.
+void ComposeArmorySetEffects(const ro::sim::Armory& armory, const ArmoryMannequins& mannequins,
+                             const ro::sim::HatEffectItems* hat_effects,
+                             std::span<const std::uint16_t> drawn, ArmorySetEffectsDrawn& into);
 
 }  // namespace moonclient

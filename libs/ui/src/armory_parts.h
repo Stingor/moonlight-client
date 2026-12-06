@@ -143,8 +143,17 @@ void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view
 // Une pastille d'état.
 void DrawArmoryMark(ImDrawList* into, ImVec2 center, float radius, ArmoryMark mark);
 
-// LE MANNEQUIN dans sa boîte : l'image que `app` a composée, ses pieds au bas
-// de la boîte, ou une silhouette d'attente. Note le set au relevé.
+// UN PANTIN DANS SA BOÎTE, teint de `tint` : l'image garde ses proportions,
+// ses pieds au bas de la boîte. 🔴 AVEC UN EFFET DE CHAPEAU, il se réduit et
+// se lève — `kArmoryLookEffectDollScale` —, et l'effet l'encadre : ce qui
+// passe derrière lui, puis lui, puis le reste, coupés au bord de la boîte. Le
+// même tracé pour le look de l'album et le mannequin d'un set.
+void DrawArmoryDoll(ImDrawList* into, const SkinImage& image, const DollOverlay& effect,
+                    bool has_effect, ImVec2 top_left, ImVec2 size, ImU32 tint);
+
+// LE MANNEQUIN dans sa boîte : l'image que `app` a composée et ses effets de
+// chapeau — voir `DrawArmoryDoll` —, ou une silhouette d'attente. Note le set
+// au relevé.
 void DrawArmoryMannequin(ArmoryWindowState& state, const ArmorySetView& set, ImVec2 top_left,
                          ImVec2 size);
 

@@ -157,6 +157,12 @@ struct ArmorySetView {
   // LE MANNEQUIN : le personnage connecté habillé du set, composé par `app` à
   // la boîte `kArmoryMannequin*Pixels`. Vide : une forme d'attente le remplace.
   SkinImage mannequin;
+  // SES PIÈCES ALLUMENT UN EFFET DE CHAPEAU : le mannequin se réduit pour lui
+  // faire place, comme le pantin d'un look — voir `kArmoryLookEffectDollScale`.
+  bool has_effect = false;
+  // Le rappel qui peint ces effets autour de lui, vide tant que son peintre
+  // n'est pas venu. Voir `DollOverlay`.
+  DollOverlay effect;
 };
 
 // LA BOÎTE OÙ `app` COMPOSE UN MANNEQUIN, en pixels de sprite. La fiche la

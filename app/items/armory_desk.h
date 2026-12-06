@@ -117,8 +117,14 @@ class ArmoryDesk {
   // `body` : le personnage connecté réduit à son corps et à ses couleurs, nul
   // sans personnage. `drawn` : `ArmoryWindowState::mannequins_drawn`. Voir
   // `ArmoryMannequins`. Les toiles se libèrent quand la fenêtre se ferme.
+  //
+  // 🔴 LES EFFETS DE CHAPEAU DES PIÈCES s'allument sur chaque mannequin posé,
+  // de la liste comme de la fiche, par les mêmes peintres que l'album — voir
+  // `ArmorySetEffects` et `ArmoryLookEffects`, dont les bornes valent ici :
+  // au plus quarante peintres montrés, un né par image, et une réserve.
   void ComposeMannequins(const ro::render::ActorLook* body, std::span<const std::uint16_t> drawn);
   [[nodiscard]] const ArmoryMannequins& mannequins() const noexcept { return mannequins_; }
+  [[nodiscard]] const ArmoryLookEffects& set_effects() const noexcept { return set_effects_; }
 
   // L'ATELIER DES PANTINS DE LOOKS, confié une fois : sans lui, les looks
   // restent sur leur forme d'attente. Voir `ArmoryLookStudio`.
@@ -128,6 +134,7 @@ class ArmoryDesk {
   // LES PEINTRES DES EFFETS DE CHAPEAU DES LOOKS, confiés une fois : sans eux,
   // un pantin se montre sans son effet. Voir `ArmoryLookEffects`.
   void SeeLookEffectPainter(ArmoryLookEffectPainterMaker make) {
+    set_effects_.SeePainterMaker(make);
     look_effects_.SeePainterMaker(std::move(make));
   }
   // LES PANTINS DES LOOKS, après `Compose` et à chaque image fenêtre ouverte.
@@ -142,7 +149,10 @@ class ArmoryDesk {
   [[nodiscard]] const ArmoryLookEffects& look_effects() const noexcept { return look_effects_; }
   // LE SKIN A CHANGÉ : les effets des pantins oublient leurs textures. Voir
   // `ArmoryLookEffects::ForgetTextures`.
-  void ForgetLookEffectTextures() { look_effects_.ForgetTextures(); }
+  void ForgetLookEffectTextures() {
+    look_effects_.ForgetTextures();
+    set_effects_.ForgetTextures();
+  }
 
   // ROUTE CE QUE LA FENÊTRE A DEMANDÉ. ⚠ À CHAQUE IMAGE, fenêtre fermée
   // comprise : c'est aussi ici que les lots s'enchaînent, que la liste
@@ -243,6 +253,13 @@ class ArmoryDesk {
   // LES EFFETS DE CHAPEAU des pantins posés, après leurs pantins : `shown`
   // faux les libère tous.
   void ComposeLookEffects(bool shown, const ro::ui::ArmoryLooksState& looks);
+  // Les effets des mannequins des sets posés, puis leurs images et leurs
+  // effets sur les vues.
+  void ComposeSetEffects(bool shown, std::span<const std::uint16_t> drawn);
+  void DressSets() noexcept {
+    sets_.Dress(mannequins_, set_effects_, set_effects_drawn_.with_effects);
+  }
+  void ReleaseSetEffects() noexcept;
   // LE PANNEAU DE RÉVÉLATION : ses looks, leur rang et leur fondu ; puis,
   // l'atelier passé, leurs pantins.
   void ComposeReveal();
@@ -262,6 +279,10 @@ class ArmoryDesk {
   ArmoryPieceViews pieces_;
   ArmorySetViews sets_;
   ArmoryMannequins mannequins_;
+  // Les effets des mannequins posés, par numéro de set, et ce que la
+  // dernière image en a posé.
+  ArmoryLookEffects set_effects_;
+  ArmorySetEffectsDrawn set_effects_drawn_;
   ArmoryLookViews looks_;
   ArmoryLookVignettes look_vignettes_;
   ArmoryLookEffects look_effects_;

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <iterator>
 #include <map>
@@ -35,25 +36,26 @@ class DollLookEffectPainter final : public ArmoryLookEffectPainter {
 
   [[nodiscard]] ro::ui::DollOverlay Advance(const ArmoryLookEffectPose& pose,
                                             std::uint32_t now_ms) override {
-    if (!stage_.has_value() || pose.effect == 0) {
+    if (!stage_.has_value() || pose.effects.empty()) {
       effects_.Rest();
       return {};
     }
-    const std::array<ro::sim::HatEffectId, 1> worn = {pose.effect};
-    // La table des teintures ne se refait que quand l'effet ou sa teinture
-    // change : un fondu la change à chaque image, une grille jamais.
-    if (pose.effect != dyed_effect_ || pose.dye != dye_) {
-      dyed_effect_ = pose.effect;
+    // La table des teintures ne se refait que quand les effets ou leur
+    // teinture changent : un fondu la change à chaque image, une grille jamais.
+    if (pose.effects != dyed_effects_ || pose.dye != dye_) {
+      dyed_effects_ = pose.effects;
       dye_ = pose.dye;
       dyes_.clear();
       if (pose.dye.has_value()) {
-        dyes_.emplace(pose.effect, *pose.dye);
+        for (const ro::sim::HatEffectId effect : pose.effects.ids()) {
+          dyes_.emplace(effect, *pose.dye);
+        }
       }
     }
     // 🔴 SANS CORPS : le pantin reste l'image composée. Un effet qui change
     // l'acteur le repeindrait en couleur, par-dessus sa silhouette.
     const DollEffects::Shown shown = effects_.Advance(
-        worn,
+        pose.effects.ids(),
         DollEffects::DollPose{
             .framing = pose.framing,
             .canvas = DollCanvas{.box_px = glm::vec2(ro::ui::kArmoryMannequinWidthPixels,
@@ -74,11 +76,26 @@ class DollLookEffectPainter final : public ArmoryLookEffectPainter {
   const std::optional<MapStage>& stage_;
   std::map<std::uint16_t, ro::render::EffectDye> dyes_;
   // Ce que `dyes_` porte.
-  ro::sim::HatEffectId dyed_effect_ = 0;
+  ArmoryWornEffects dyed_effects_;
   std::optional<ro::render::EffectDye> dye_;
 };
 
 }  // namespace
+
+void ArmoryWornEffects::Add(ro::sim::HatEffectId effect) noexcept {
+  const auto end = ids_.begin() + static_cast<std::ptrdiff_t>(count_);
+  const auto at = std::lower_bound(ids_.begin(), end, effect);
+  if (effect == 0 || (at != end && *at == effect) || count_ == kMostEffects) {
+    return;
+  }
+  std::move_backward(at, end, std::next(end));
+  *at = effect;
+  ++count_;
+}
+
+bool operator==(const ArmoryWornEffects& left, const ArmoryWornEffects& right) noexcept {
+  return std::ranges::equal(left.ids(), right.ids());
+}
 
 std::optional<ro::render::EffectDye> ArmoryLookEffectDye(float colour) {
   const float part = std::clamp(colour, 0.0F, 1.0F);
@@ -105,7 +122,7 @@ void ArmoryLookEffects::Refresh(bool tab_drawn, std::span<const Drawn> drawn,
   }
   ++frame_;
   for (const Drawn& look : drawn) {
-    if (const auto held = std::ranges::find(painters_, look.item_id, &Held::item_id);
+    if (const auto held = std::ranges::find(painters_, look.key, &Held::key);
         held != painters_.end()) {
       // Un peintre de la réserve revient avec son pantin.
       held->drawn_frame = frame_;
@@ -116,7 +133,7 @@ void ArmoryLookEffects::Refresh(bool tab_drawn, std::span<const Drawn> drawn,
   std::size_t showing = painters_.size() - spare();
   std::size_t budget = kPaintersMadePerFrame;
   for (const Drawn& look : drawn) {
-    auto held = std::ranges::find(painters_, look.item_id, &Held::item_id);
+    auto held = std::ranges::find(painters_, look.key, &Held::key);
     if (held == painters_.end()) {
       if (budget == 0 || showing >= kMostPainters || !make_) {
         continue;
@@ -128,7 +145,7 @@ void ArmoryLookEffects::Refresh(bool tab_drawn, std::span<const Drawn> drawn,
       }
       ++made_;
       ++showing;
-      painters_.push_back(Held{.item_id = look.item_id, .painter = std::move(painter)});
+      painters_.push_back(Held{.key = look.key, .painter = std::move(painter)});
       held = std::prev(painters_.end());
     } else if (held->advanced_frame == frame_) {
       // Un même look posé deux fois — la grille et la révélation — ne vit
@@ -170,8 +187,8 @@ std::size_t ArmoryLookEffects::spare() const noexcept {
       painters_, [](const Held& held) { return held.rested_ms.has_value(); }));
 }
 
-ro::ui::DollOverlay ArmoryLookEffects::OverlayOf(std::uint32_t item_id) const noexcept {
-  const auto held = std::ranges::find(painters_, item_id, &Held::item_id);
+ro::ui::DollOverlay ArmoryLookEffects::OverlayOf(std::uint32_t key) const noexcept {
+  const auto held = std::ranges::find(painters_, key, &Held::key);
   return held != painters_.end() ? held->overlay : ro::ui::DollOverlay{};
 }
 

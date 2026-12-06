@@ -339,6 +339,29 @@ void DrawIcon(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left, ImV
 
 }  // namespace
 
+void DrawArmoryDoll(ImDrawList* into, const SkinImage& image, const DollOverlay& effect,
+                    bool has_effect, ImVec2 top_left, ImVec2 size, ImU32 tint) {
+  const ImVec2 far(top_left.x + size.x, top_left.y + size.y);
+  const float middle = top_left.x + size.x * 0.5F;
+  const float fit = std::min(size.x / image.width, size.y / image.height);
+  const float shrink = has_effect ? kArmoryLookEffectDollScale : 1.0F;
+  const float width = std::floor(image.width * fit * shrink);
+  const float height = std::floor(image.height * fit * shrink);
+  const float feet_y =
+      far.y - (has_effect ? std::floor(image.height * fit * kArmoryLookEffectDollLift) : 0.0F);
+  // Le rappel suit la boîte de l'image, et la boîte le coupe.
+  DollOverlayCall call{.painter = effect.painter,
+                       .min = ImVec2(middle - width * 0.5F, feet_y - height),
+                       .max = ImVec2(middle + width * 0.5F, feet_y),
+                       .pass = DollOverlayPass::kBehind};
+  into->PushClipRect(top_left, far, true);
+  PaintDollOverlay(into, effect, call);
+  into->AddImage(image.id, call.min, call.max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F), tint);
+  call.pass = DollOverlayPass::kFront;
+  PaintDollOverlay(into, effect, call);
+  into->PopClipRect();
+}
+
 void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
                             ImVec2 size, ImU32 tint) {
   if (!look.has_sprite && !look.has_effect) {
@@ -347,33 +370,11 @@ void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2
     }
     return;
   }
-  const ImVec2 far(top_left.x + size.x, top_left.y + size.y);
-  const float middle = top_left.x + size.x * 0.5F;
   if (look.vignette.usable()) {
-    const float fit = std::min(size.x / look.vignette.width, size.y / look.vignette.height);
-    const float shrink = look.has_effect ? kArmoryLookEffectDollScale : 1.0F;
-    const float width = std::floor(look.vignette.width * fit * shrink);
-    const float height = std::floor(look.vignette.height * fit * shrink);
-    const float feet_y =
-        far.y - (look.has_effect
-                     ? std::floor(look.vignette.height * fit * kArmoryLookEffectDollLift)
-                     : 0.0F);
-    // L'EFFET DE CHAPEAU ENCADRE L'IMAGE : ce qui passe derrière le pantin,
-    // puis le pantin, puis le reste. Le rappel suit la boîte de l'image, et la
-    // vignette le coupe.
-    DollOverlayCall call{.painter = look.effect.painter,
-                         .min = ImVec2(middle - width * 0.5F, feet_y - height),
-                         .max = ImVec2(middle + width * 0.5F, feet_y),
-                         .pass = DollOverlayPass::kBehind};
-    into->PushClipRect(top_left, far, true);
-    PaintDollOverlay(into, look.effect, call);
-    into->AddImage(look.vignette.id, call.min, call.max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
-                   tint);
-    call.pass = DollOverlayPass::kFront;
-    PaintDollOverlay(into, look.effect, call);
-    into->PopClipRect();
+    DrawArmoryDoll(into, look.vignette, look.effect, look.has_effect, top_left, size, tint);
     return;
   }
+  const float middle = top_left.x + size.x * 0.5F;
   const float unit = std::min(size.x, size.y);
   into->AddCircleFilled(ImVec2(middle, top_left.y + size.y * kHeadCenterY), unit * kHeadRadius,
                         kWaitingShape);

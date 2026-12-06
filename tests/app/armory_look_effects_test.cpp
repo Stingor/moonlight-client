@@ -17,6 +17,8 @@
 
 #include "items/armory_look_effects.h"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -79,8 +81,10 @@ void SeeCounting(ArmoryLookEffects& effects, PainterCounts& counts) {
 
 [[nodiscard]] ArmoryLookEffects::Drawn DrawnOf(std::uint32_t item_id) {
   constexpr float kScale = 2.0F;
-  return ArmoryLookEffects::Drawn{
-      .item_id = item_id, .pose = {.effect = kWave, .framing = {.scale = kScale}, .direction = 0}};
+  return ArmoryLookEffects::Drawn{.key = item_id,
+                                  .pose = {.effects = moonclient::ArmoryWornEffects(kWave),
+                                           .framing = {.scale = kScale},
+                                           .direction = 0}};
 }
 
 }  // namespace
@@ -99,7 +103,7 @@ TEST_CASE("Effets des looks : un peintre par look posé, un de plus par image",
   CHECK(effects.OverlayOf(kFirstItem).paint != nullptr);
   CHECK(effects.OverlayOf(kFirstItem + 1).paint == nullptr);
   CHECK(counts.last_now_ms == kNowMs);
-  CHECK(counts.last_pose.effect == kWave);
+  CHECK(counts.last_pose.effects == moonclient::ArmoryWornEffects(kWave));
   effects.Refresh(true, drawn, kNowMs);
   effects.Refresh(true, drawn, kNowMs);
   CHECK(effects.held() == 3);
@@ -166,7 +170,7 @@ TEST_CASE("Effets des looks : une page entière au plus, jamais davantage", "[ap
   // Les premiers dessinés ont le leur ; les derniers attendent qu'une place
   // se libère.
   CHECK(effects.OverlayOf(kFirstItem).paint != nullptr);
-  CHECK(effects.OverlayOf(drawn.back().item_id).paint == nullptr);
+  CHECK(effects.OverlayOf(drawn.back().key).paint == nullptr);
 }
 
 namespace {
@@ -247,6 +251,28 @@ TEST_CASE("Effets des looks : un skin neuf fait oublier leurs textures à tous l
   REQUIRE(effects.spare() == 1);
   effects.ForgetTextures();
   CHECK(counts.forgets == static_cast<int>(kShown));
+}
+
+TEST_CASE("Effets des looks : un pantin porte ses effets rangés et sans doublon",
+          "[app][armory][looks]") {
+  using moonclient::ArmoryWornEffects;
+  constexpr ro::sim::HatEffectId kLow = 3;
+  constexpr ro::sim::HatEffectId kMiddle = 5;
+  constexpr ro::sim::HatEffectId kHigh = 9;
+  ArmoryWornEffects worn;
+  for (const ro::sim::HatEffectId effect : {kHigh, kLow, ro::sim::HatEffectId{0}, kHigh, kMiddle}) {
+    worn.Add(effect);
+  }
+  CHECK(std::ranges::equal(worn.ids(), std::array{kLow, kMiddle, kHigh}));
+  CHECK(ArmoryWornEffects(kLow) != worn);
+
+  // PLEIN, il garde ce qu'il porte.
+  ArmoryWornEffects full;
+  for (std::size_t effect = 1; effect <= ArmoryWornEffects::kMostEffects + 1; ++effect) {
+    full.Add(static_cast<ro::sim::HatEffectId>(effect));
+  }
+  CHECK(full.ids().size() == ArmoryWornEffects::kMostEffects);
+  CHECK(full.ids().back() == ArmoryWornEffects::kMostEffects);
 }
 
 TEST_CASE("Effets des looks : sans peintre confié, aucun rappel", "[app][armory][looks]") {
