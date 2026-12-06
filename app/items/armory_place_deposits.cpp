@@ -7,7 +7,26 @@ namespace moonclient {
 
 void ArmoryPlaceDeposits::Start(ArmoryPlaceDeposit deposit) {
   Drop(deposit.bag_slot);
+  DropPlace(deposit.set_no, deposit.layer, deposit.place);
   waiting_.push_back(std::move(deposit));
+}
+
+void ArmoryPlaceDeposits::DropPlace(std::uint16_t set_no, ro::ui::ArmoryLayer layer,
+                                    std::uint8_t place) {
+  std::erase_if(waiting_, [&](const ArmoryPlaceDeposit& deposit) {
+    return deposit.set_no == set_no && deposit.layer == layer && deposit.place == place;
+  });
+}
+
+void ArmoryPlaceDeposits::DropSet(std::uint16_t set_no) {
+  std::erase_if(waiting_,
+                [set_no](const ArmoryPlaceDeposit& deposit) { return deposit.set_no == set_no; });
+}
+
+void ArmoryPlaceDeposits::AppendAwaitedSets(std::vector<std::uint16_t>& into) const {
+  for (const ArmoryPlaceDeposit& deposit : waiting_) {
+    into.push_back(deposit.set_no);
+  }
 }
 
 std::optional<ArmoryPlaceDue> ArmoryPlaceDeposits::Resolve(const ro::sim::ArmoryVerdict& verdict) {

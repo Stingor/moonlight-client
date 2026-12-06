@@ -35,8 +35,14 @@ namespace moonclient {
 class ArmorySetViews {
  public:
   // Recompose les vues quand l'une de leurs sources a changé : les listes, les
-  // commandes en vol ou la table des jobs. Vrai si elles ont été refaites.
-  bool Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNames* jobs);
+  // commandes en vol, les sets qu'un dépôt vers une place attend, ou la table
+  // des jobs. Vrai si elles ont été refaites.
+  //
+  // `awaited` : LES SETS QU'UN ENCHAÎNEMENT ATTEND, triés. Ils se disent en
+  // attente comme sous une commande de set en vol : un geste sur l'une de
+  // leurs places, pendant le dépôt, serait écrasé par la place qui suit.
+  bool Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNames* jobs,
+               std::span<const std::uint16_t> awaited = {});
 
   // ⚠ DES VUES SUR CETTE COMPOSITION : elles valent jusqu'au prochain
   // `Refresh` qui recompose.
@@ -54,6 +60,7 @@ class ArmorySetViews {
     std::uint32_t lists = 0;
     std::uint32_t orders = 0;
     const ro::vfs::JobNames* jobs = nullptr;
+    std::vector<std::uint16_t> awaited;
     bool operator==(const Sources&) const = default;
   };
 

@@ -182,6 +182,15 @@ class ArmoryDesk {
   // tenue ; sinon les enchaînements s'abandonnent. Voir `ArmoryPlaceDeposits`.
   void SendDuePlaces(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                      const ro::sim::World& world, std::uint32_t now_ms);
+  // LA PLACE QU'UN DÉPÔT FAIT ATTEND, REJUGÉE avant de partir, sur la vue
+  // fraîchement composée : le set a pu changer pendant le dépôt. Rien : elle
+  // part. Un texte vide : elle ne part pas, sans rien dire. Sinon, la raison.
+  [[nodiscard]] std::optional<std::string> JudgeDuePlace(const ArmoryPlaceDue& due) const;
+  // UN GESTE DU JOUEUR SUR UNE PLACE DE SET, ou sur le set entier : les
+  // enchaînements qui la visaient cèdent. Le dernier choix du joueur l'emporte.
+  void ForgetChainsFor(const ro::ui::ArmoryWindowAction& asked);
+  // Les sets qu'un enchaînement attend, triés : ils se disent en attente.
+  [[nodiscard]] std::vector<std::uint16_t> AwaitedSets() const;
   void Report(ArmoryNotice notice, std::uint32_t now_ms);
   void Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms);
   // Ce que le dernier verdict dit, s'il est neuf.
@@ -256,6 +265,9 @@ class ArmoryDesk {
   // faits attendent.
   ArmoryPlaceDeposits place_deposits_;
   std::vector<ArmoryPlaceDue> places_due_;
+  // LA PLACE QUI PART APRÈS SON DÉPÔT, le temps de son envoi : un refus que le
+  // client prononce la dit rangée quand même.
+  const ArmorySubject* placing_after_deposit_ = nullptr;
   // Les looks neufs dont la commande attend encore son verdict.
   std::vector<ro::sim::ArmoryLookNews> look_news_;
   // Ceux qu'un geste du joueur a ouverts, que le panneau révèle, et sa vue.

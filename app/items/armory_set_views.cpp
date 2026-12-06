@@ -1,5 +1,8 @@
 #include "items/armory_set_views.h"
 
+#include <algorithm>
+#include <utility>
+
 namespace moonclient {
 
 ro::ui::ArmoryLayer ArmoryLayerOf(ro::sim::ArmorySetLayer layer) noexcept {
@@ -22,12 +25,16 @@ bool ArmorySetWearableHere(const ro::sim::ArmorySet& set, const ro::sim::Armory&
   return true;
 }
 
-bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNames* jobs) {
-  const Sources now{.lists = armory.revision(), .orders = armory.orders_revision(), .jobs = jobs};
+bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNames* jobs,
+                             std::span<const std::uint16_t> awaited) {
+  Sources now{.lists = armory.revision(),
+              .orders = armory.orders_revision(),
+              .jobs = jobs,
+              .awaited = {awaited.begin(), awaited.end()}};
   if (composed_ && now == sources_) {
     return false;
   }
-  sources_ = now;
+  sources_ = std::move(now);
   composed_ = true;
 
   const std::span<const ro::sim::ArmorySet> sets = armory.sets();
@@ -66,7 +73,8 @@ bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNa
     view.job = jobs_[rank];
     view.places = places.subspan(place_starts[rank], place_starts[rank + 1] - place_starts[rank]);
     view.wearable_here = ArmorySetWearableHere(set, armory);
-    view.pending = armory.SetPending(set.set_no);
+    view.pending =
+        armory.SetPending(set.set_no) || std::ranges::binary_search(sources_.awaited, set.set_no);
   }
   return true;
 }

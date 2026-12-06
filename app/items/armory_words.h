@@ -46,6 +46,12 @@ struct ArmorySubject {
 [[nodiscard]] ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
                                                const ArmorySubject& subject);
 
+// UN OBJET DU SAC RANGÉ, MAIS QUI N'A PAS PRIS SA PLACE DE SET, et pourquoi :
+// le refus du serveur, ou celui que le client prononce sans rien envoyer.
+[[nodiscard]] ArmoryNotice ArmoryPlaceAfterDepositNotice(std::string_view piece_name,
+                                                         std::string_view set_name,
+                                                         std::string_view reason);
+
 // CE QUE DIT L'ENCHAÎNEMENT DES LOTS. `stored` : les pièces rangées depuis son
 // départ ; `running` : il continue.
 [[nodiscard]] ArmoryNotice ArmoryUnwornText(int stored, bool running);

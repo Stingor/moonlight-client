@@ -26,6 +26,9 @@ struct ArmoryPlaceDeposit {
   // Le nom de l'objet au départ : la liste des pièces peut arriver après le
   // verdict de la place.
   std::string piece_name;
+  // Le nom du set au départ : un set supprimé pendant le dépôt se nomme
+  // encore dans l'avis qui dit la place manquée.
+  std::string set_name;
 };
 
 // LA PLACE À DEMANDER, le dépôt fait : la pièce porte le numéro que son
@@ -38,7 +41,8 @@ struct ArmoryPlaceDue {
 class ArmoryPlaceDeposits {
  public:
   // LE DÉPÔT EST PARTI. Un enchaînement plus ancien sur la même place du sac
-  // n'a plus de dépôt en vol : il cède.
+  // n'a plus de dépôt en vol, et un autre vers la même place de set n'est plus
+  // le dernier choix du joueur : tous deux cèdent.
   void Start(ArmoryPlaceDeposit deposit);
 
   // LE VERDICT D'UNE COMMANDE. Celui d'un dépôt qu'un enchaînement attend le
@@ -49,6 +53,16 @@ class ArmoryPlaceDeposits {
   // LE DÉPÔT DE CETTE PLACE DU SAC EST RESTÉ SANS RÉPONSE : l'enchaînement
   // s'abandonne, et un verdict tardif ne le ranimera pas.
   void Drop(std::uint16_t bag_slot);
+
+  // LE JOUEUR A CHOISI AUTRE CHOSE POUR CETTE PLACE DE SET — une pièce, la
+  // place vide — ou a supprimé le set : l'enchaînement qui la visait cède.
+  // Son dépôt, lui, aura lieu.
+  void DropPlace(std::uint16_t set_no, ro::ui::ArmoryLayer layer, std::uint8_t place);
+  void DropSet(std::uint16_t set_no);
+
+  // LES SETS QU'UN ENCHAÎNEMENT VISE, ajoutés à `into` : ils se disent en
+  // attente.
+  void AppendAwaitedSets(std::vector<std::uint16_t>& into) const;
 
   // LA FENÊTRE S'EST FERMÉE, ou l'armurerie n'est plus tenue : tout
   // s'abandonne.

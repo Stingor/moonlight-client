@@ -175,12 +175,8 @@ ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
   const bool of_set = IsSetCommand(verdict.command);
   if (verdict.result != ArmoryResult::kOk && subject.after_deposit &&
       verdict.command == ArmoryCommand::kSetPlace) {
-    return ArmoryNotice{
-        .text =
-            BracesFilled(Tr("« {} » est rangée dans l'armurerie, mais n'a pas pu prendre sa "
-                            "place dans « {} » : {}"),
-                         {subject.piece_name, subject.set_name, ArmoryRefusalText(verdict.result)}),
-        .tone = ArmoryTone::kRefusal};
+    return ArmoryPlaceAfterDepositNotice(subject.piece_name, subject.set_name,
+                                         ArmoryRefusalText(verdict.result));
   }
   if (verdict.result != ArmoryResult::kOk) {
     return ArmoryNotice{.text = Named(of_set ? subject.set_name : subject.piece_name,
@@ -206,6 +202,14 @@ ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
     default:
       return {};
   }
+}
+
+ArmoryNotice ArmoryPlaceAfterDepositNotice(std::string_view piece_name, std::string_view set_name,
+                                           std::string_view reason) {
+  return ArmoryNotice{.text = BracesFilled(Tr("« {} » est rangée dans l'armurerie, mais n'a pas "
+                                              "pu prendre sa place dans « {} » : {}"),
+                                           {piece_name, set_name, reason}),
+                      .tone = ArmoryTone::kRefusal};
 }
 
 ArmoryNotice ArmoryUnwornText(int stored, bool running) {

@@ -11,7 +11,9 @@
 
 #include "ro/core/log.h"
 #include "ro/net/armory.h"
+#include "ro/sim/armory.h"
 #include "ro/sim/world.h"
+#include "ro/ui/armory_set_model.h"
 
 #include "items/reported_item.h"
 
@@ -139,7 +141,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   // ⚠ LA RÉVISION DE LA VUE EST CELLE DES PIÈCES : elles se recomposent aussi
   // quand un set change, puisqu'elles portent les sets qui les citent.
   pieces_.Refresh(armory_, world.inventory(), tables);
-  sets_.Refresh(armory_, tables.jobs);
+  sets_.Refresh(armory_, tables.jobs, AwaitedSets());
   view_.pieces = pieces_.pieces();
   view_.bag_items = pieces_.bag_items();
   // ⚠ CE QUE LE CACHE TIENT DÉJÀ, posé tout de suite : une composition refaite
@@ -234,7 +236,8 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
             .set_no = asked.set_no,
             .layer = asked.layer,
             .place = asked.place,
-            .piece_name = item != nullptr ? ArmoryPieceName(*item, tables_) : std::string()});
+            .piece_name = item != nullptr ? ArmoryPieceName(*item, tables_) : std::string(),
+            .set_name = SetName(asked.set_no)});
       }
       break;
     case ArmoryVerb::kStoreUnworn:
@@ -252,6 +255,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     case ArmoryVerb::kTakeSet:
     case ArmoryVerb::kWearSet:
     case ArmoryVerb::kStoreSet:
+      ForgetChainsFor(asked);
       SendSetGesture(asked, link, world, now_ms);
       break;
   }
@@ -298,14 +302,102 @@ void ArmoryDesk::SendDuePlaces(const ro::ui::ArmoryWindowState& state, ro::net::
     places_due_.clear();
     return;
   }
-  for (ArmoryPlaceDue& due : std::exchange(places_due_, {})) {
+  if (places_due_.empty()) {
+    return;
+  }
+  // LA VUE D'ABORD : la place se juge sur la liste que le dépôt vient de
+  // changer, et sur le set tel qu'il est devenu pendant le dépôt.
+  Compose(tables_, world);
+  for (const ArmoryPlaceDue& due : std::exchange(places_due_, {})) {
+    std::string piece_name = PieceName(due.piece_no);
+    if (piece_name.empty()) {
+      piece_name = due.deposit.piece_name;
+    }
+    std::string set_name = SetName(due.deposit.set_no);
+    if (set_name.empty()) {
+      set_name = due.deposit.set_name;
+    }
+    const ArmorySubject subject{.piece_name = std::move(piece_name),
+                                .set_name = std::move(set_name),
+                                .after_deposit = true};
+    if (const std::optional<std::string> refused = JudgeDuePlace(due); refused.has_value()) {
+      if (!refused->empty()) {
+        Report(ArmoryPlaceAfterDepositNotice(subject.piece_name, subject.set_name, *refused),
+               now_ms);
+      }
+      continue;
+    }
+    placing_after_deposit_ = &subject;
     SendSetGesture(ro::ui::ArmoryWindowAction{.verb = ArmoryVerb::kSetPlace,
                                               .piece_no = due.piece_no,
                                               .set_no = due.deposit.set_no,
                                               .layer = due.deposit.layer,
                                               .place = due.deposit.place},
-                   link, world, now_ms, due.deposit.piece_name, true);
+                   link, world, now_ms, subject.piece_name, true);
+    placing_after_deposit_ = nullptr;
   }
+}
+
+std::optional<std::string> ArmoryDesk::JudgeDuePlace(const ArmoryPlaceDue& due) const {
+  const auto set =
+      std::ranges::find(view_.sets, due.deposit.set_no, &ro::ui::ArmorySetView::set_no);
+  if (set == view_.sets.end()) {
+    return ArmoryRefusalText(ArmoryResult::kNoSet);
+  }
+  const auto piece =
+      std::ranges::find(view_.pieces, due.piece_no, &ro::ui::ArmoryPieceView::piece_no);
+  // La pièce que la liste ne montre pas encore : le serveur la jugera.
+  if (piece == view_.pieces.end()) {
+    return std::nullopt;
+  }
+  const ro::ui::ArmoryLayer layer = due.deposit.layer;
+  const std::uint8_t place = due.deposit.place;
+  if (!ro::ui::ArmorySetOffersLayer(set->kind, layer) ||
+      !ro::ui::ArmoryLayerHasPlace(layer, place) ||
+      !ro::ui::ArmoryPieceFits(*piece, layer, place)) {
+    return ArmoryRefusalText(ArmoryResult::kBadPlace);
+  }
+  // Le jugement du sélecteur, sur un index à lui : l'état de la fenêtre n'est
+  // pas à `app`.
+  ro::ui::ArmoryWindowState judged;
+  ro::ui::RefreshArmoryPieceIndex(judged, view_);
+  const ro::ui::ArmoryPlaceBar bar =
+      ro::ui::ArmoryPlaceBarOf(judged, view_, *set, *piece, layer, place);
+  if (bar == ro::ui::ArmoryPlaceBar::kNone) {
+    return std::nullopt;
+  }
+  // Elle y est déjà : il n'y a rien à demander, ni rien à dire.
+  if (bar == ro::ui::ArmoryPlaceBar::kAlreadyHere) {
+    return std::string();
+  }
+  return std::string(ro::ui::ArmoryPlaceBarReason(bar));
+}
+
+void ArmoryDesk::ForgetChainsFor(const ro::ui::ArmoryWindowAction& asked) {
+  if (asked.verb == ArmoryVerb::kSetPlace || asked.verb == ArmoryVerb::kClearPlace) {
+    place_deposits_.DropPlace(asked.set_no, asked.layer, asked.place);
+    std::erase_if(places_due_, [&asked](const ArmoryPlaceDue& due) {
+      return due.deposit.set_no == asked.set_no && due.deposit.layer == asked.layer &&
+             due.deposit.place == asked.place;
+    });
+  } else if (asked.verb == ArmoryVerb::kDeleteSet) {
+    place_deposits_.DropSet(asked.set_no);
+    std::erase_if(places_due_, [&asked](const ArmoryPlaceDue& due) {
+      return due.deposit.set_no == asked.set_no;
+    });
+  }
+}
+
+std::vector<std::uint16_t> ArmoryDesk::AwaitedSets() const {
+  std::vector<std::uint16_t> awaited;
+  place_deposits_.AppendAwaitedSets(awaited);
+  for (const ArmoryPlaceDue& due : places_due_) {
+    awaited.push_back(due.deposit.set_no);
+  }
+  std::ranges::sort(awaited);
+  const auto repeated = std::ranges::unique(awaited);
+  awaited.erase(repeated.begin(), repeated.end());
+  return awaited;
 }
 
 void ArmoryDesk::Withdraw(std::uint32_t piece_no, ro::net::Connection& link,
@@ -463,6 +555,13 @@ void ArmoryDesk::Report(ArmoryNotice notice, std::uint32_t now_ms) {
 }
 
 void ArmoryDesk::Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms) {
+  if (placing_after_deposit_ != nullptr) {
+    Report(ArmoryPlaceAfterDepositNotice(placing_after_deposit_->piece_name,
+                                         placing_after_deposit_->set_name,
+                                         ArmoryLocalRefusalText(refusal)),
+           now_ms);
+    return;
+  }
   Report(
       ArmoryNotice{.text = ArmoryLocalRefusalText(refusal), .tone = ro::ui::ArmoryTone::kRefusal},
       now_ms);
