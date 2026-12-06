@@ -109,6 +109,16 @@ inline constexpr std::size_t kArmoryPlaceCount = 10;
 // L'arme, et la place qu'une arme à deux mains tient avec elle.
 inline constexpr std::uint8_t kArmoryWeaponPlace = 1;
 inline constexpr std::uint8_t kArmoryShieldPlace = 5;
+// LES PLACES DE L'ÉTAGE COSTUME, comme au serveur : les trois coiffes et la
+// cape, aux rangs de leurs places générales.
+inline constexpr std::uint8_t kArmoryHeadLowPlace = 0;
+inline constexpr std::uint8_t kArmoryGarmentPlace = 2;
+inline constexpr std::uint8_t kArmoryHeadTopPlace = 8;
+inline constexpr std::uint8_t kArmoryHeadMidPlace = 9;
+// Les mêmes, un bit au rang de chaque place.
+inline constexpr std::uint16_t kArmoryCostumePlaces =
+    (1U << kArmoryHeadLowPlace) | (1U << kArmoryGarmentPlace) | (1U << kArmoryHeadTopPlace) |
+    (1U << kArmoryHeadMidPlace);
 
 // LE NOM D'UN SET tient en 24 octets d'UTF-8, terminateur non compris.
 inline constexpr std::size_t kArmorySetNameBytes = 24;

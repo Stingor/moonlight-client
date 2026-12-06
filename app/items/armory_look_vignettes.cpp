@@ -5,6 +5,7 @@
 
 #include "ro/sim/armory.h"
 #include "ro/sim/equip_location.h"
+#include "ro/ui/armory_window.h"
 
 #include "items/armory_mannequin_canvas.h"
 
@@ -16,8 +17,6 @@ namespace {
 constexpr std::uint16_t kSetNo = 1;
 constexpr std::uint32_t kPieceNo = 1;
 constexpr std::uint16_t kOnePiece = 1;
-constexpr std::uint8_t kHeadTopPlace = 8;
-constexpr std::uint8_t kGarmentPlace = 2;
 constexpr std::uint32_t kCostumeHeadBits =
     ro::sim::kEquipCostumeHeadTop | ro::sim::kEquipCostumeHeadMid | ro::sim::kEquipCostumeHeadLow;
 
@@ -42,9 +41,10 @@ ro::render::ActorLook ArmoryLookAppearance(const ArmoryLookSprite& look,
   piece.item.view_id = look.sprite;
   ro::sim::ArmorySet set;
   set.set_no = kSetNo;
-  set.places.push_back(ro::sim::ArmorySetPlace{.layer = ro::sim::ArmorySetLayer::kCostume,
-                                               .place = garment ? kGarmentPlace : kHeadTopPlace,
-                                               .piece_no = kPieceNo});
+  set.places.push_back(ro::sim::ArmorySetPlace{
+      .layer = ro::sim::ArmorySetLayer::kCostume,
+      .place = garment ? ro::ui::kArmoryGarmentPlace : ro::ui::kArmoryHeadTopPlace,
+      .piece_no = kPieceNo});
   ro::sim::Armory armory;
   armory.BeginList(kOnePiece, kOnePiece, {});
   armory.ReceiveListChunk(std::span(&piece, 1));

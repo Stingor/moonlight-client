@@ -160,10 +160,11 @@ ArmorySetPlaces ArmorySetPlacesOf(std::uint32_t wearable_at, bool two_handed) no
     std::uint32_t bit = 0;
     unsigned place = 0;
   };
-  constexpr std::array<CostumeBit, 4> kCostume = {{{.bit = kEquipCostumeHeadLow, .place = 0},
-                                                   {.bit = kEquipCostumeGarment, .place = 2},
-                                                   {.bit = kEquipCostumeHeadTop, .place = 8},
-                                                   {.bit = kEquipCostumeHeadMid, .place = 9}}};
+  constexpr std::array<CostumeBit, 4> kCostume = {
+      {{.bit = kEquipCostumeHeadLow, .place = ro::ui::kArmoryHeadLowPlace},
+       {.bit = kEquipCostumeGarment, .place = ro::ui::kArmoryGarmentPlace},
+       {.bit = kEquipCostumeHeadTop, .place = ro::ui::kArmoryHeadTopPlace},
+       {.bit = kEquipCostumeHeadMid, .place = ro::ui::kArmoryHeadMidPlace}}};
   for (const auto& [bit, place] : kCostume) {
     if ((wearable_at & bit) != 0) {
       places.costume = static_cast<std::uint16_t>(places.costume | (1U << place));

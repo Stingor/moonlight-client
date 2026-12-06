@@ -37,10 +37,6 @@ namespace {
   return text;
 }
 
-// LES PLACES DE L'ÉTAGE COSTUME, un bit par rang : coiffe basse, cape, coiffe
-// haute, coiffe du milieu.
-constexpr std::uint16_t kCostumePlaces = (1U << 0U) | (1U << 2U) | (1U << 8U) | (1U << 9U);
-
 void AppendPart(std::string& line, const char* part) {
   if (!line.empty()) {
     line += kArmoryListSeparator;
@@ -160,7 +156,7 @@ bool ArmoryLayerHasPlace(ArmoryLayer layer, std::uint8_t place) noexcept {
   if (place >= kArmoryPlaceCount) {
     return false;
   }
-  return layer == ArmoryLayer::kGeneral || ((kCostumePlaces >> place) & 1U) != 0;
+  return layer == ArmoryLayer::kGeneral || ((kArmoryCostumePlaces >> place) & 1U) != 0;
 }
 
 bool ArmorySetOffersLayer(ArmoryLayer kind, ArmoryLayer layer) noexcept {
