@@ -1,5 +1,7 @@
 #include "items/armory_words.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 
 #include "ro/core/i18n.h"
@@ -214,6 +216,30 @@ ArmoryNotice ArmoryUnwornText(int stored, bool running) {
                    "dans l'Inventory.")};
   }
   return ArmoryNotice{.text = BracesFilled(Tr("{} pièce(s) rangée(s) dans l'armurerie."), {count})};
+}
+
+ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names) {
+  if (names.size() == 1) {
+    return ArmoryNotice{
+        .text = BracesFilled(
+            Tr("Look ouvert : {}. Le costume est rangé dans l'armurerie (onglet Pièces)."),
+            {names.front()})};
+  }
+  std::string listed;
+  const std::size_t shown = std::min(names.size(), kArmoryLookNamesShown);
+  for (std::size_t rank = 0; rank < shown; ++rank) {
+    if (rank > 0) {
+      listed += ", ";
+    }
+    listed += names[rank];
+  }
+  if (names.size() > shown) {
+    listed = BracesFilled(Tr("{} et {} autres"), {listed, std::to_string(names.size() - shown)});
+  }
+  return ArmoryNotice{
+      .text = BracesFilled(
+          Tr("Looks ouverts : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces)."),
+          {listed})};
 }
 
 std::string ArmoryNewSetName(int rank) {

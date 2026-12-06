@@ -200,6 +200,50 @@ struct ArmoryOrder {
   std::uint32_t sent_ms = 0;
 };
 
+// LA COMMANDE RANGE-T-ELLE des pièces dans l'armurerie ? Seules celles-là
+// ouvrent des looks.
+[[nodiscard]] constexpr bool ArmoryCommandStores(ArmoryCommand command) noexcept {
+  switch (command) {
+    case ArmoryCommand::kDeposit:
+    case ArmoryCommand::kDepositPiece:
+    case ArmoryCommand::kDepositUnworn:
+    case ArmoryCommand::kSetWear:
+    case ArmoryCommand::kSetStore:
+      return true;
+    case ArmoryCommand::kOpen:
+    case ArmoryCommand::kClose:
+    case ArmoryCommand::kWithdraw:
+    case ArmoryCommand::kSetCreate:
+    case ArmoryCommand::kSetRename:
+    case ArmoryCommand::kSetDelete:
+    case ArmoryCommand::kSetPlace:
+    case ArmoryCommand::kSetClear:
+    case ArmoryCommand::kSetTake:
+    case ArmoryCommand::kLooks:
+      return false;
+  }
+  return false;
+}
+
+// DES LOOKS QUI VIENNENT DE S'OUVRIR ET QUE LE COMPTE N'AVAIT PAS : seuls ceux
+// que la collection suivie tenait pour manquants. Un look déjà acquis, ou que
+// la collection ne connaît pas, n'y est pas.
+struct ArmoryLookNews {
+  // Leurs représentants, dans l'ordre de la trame.
+  std::vector<std::uint32_t> item_ids;
+  // 🔴 LA COMMANDE À LAQUELLE ILS RÉPONDENT : la plus ancienne en vol à leur
+  // arrivée — le serveur répond dans l'ordre, et la trame précède le verdict.
+  // Vide quand aucune n'attendait : le rattrapage du staff. Une ouverture
+  // annonce ceux qu'un autre compte de jeu a ouverts.
+  std::optional<ArmoryOrder> answering;
+
+  // UN GESTE DU JOUEUR LES A OUVERTS : la commande à laquelle ils répondent
+  // range des pièces.
+  [[nodiscard]] bool by_storing() const noexcept {
+    return answering.has_value() && ArmoryCommandStores(answering->command);
+  }
+};
+
 // ── Les sets ────────────────────────────────────────────────────────────────
 
 // LES DEUX ÉTAGES D'UN SET, aux valeurs du fil : c'est aussi son GENRE.
@@ -297,6 +341,11 @@ class Armory {
   // quand l'armurerie n'est pas tenue.
   void ReceiveLookChunk(const ArmoryLookChunk& chunk);
   void ReceiveLooksOpened(const ArmoryLooksOpened& opened);
+
+  // LES LOOKS NEUFS POUR LE COMPTE depuis le dernier relevé, une entrée par
+  // trame qui en a ouvert, dans l'ordre d'arrivée ; le relevé les retire. Voir
+  // `ArmoryLookNews`.
+  [[nodiscard]] std::vector<ArmoryLookNews> TakeLookNews();
 
   // LE VERDICT D'UNE COMMANDE. Il ne touche à aucune pièce ni à aucun set,
   // sauf celui d'une OUVERTURE : rendue autre que réussie ou trop rapide, elle
@@ -429,6 +478,7 @@ class Armory {
   std::vector<std::string> holder_names_;
   std::vector<ArmorySet> sets_;
   ArmoryLooks looks_;
+  std::vector<ArmoryLookNews> look_news_;
   std::vector<ArmoryOrder> orders_;
   std::optional<ArmoryVerdict> last_verdict_;
 

@@ -449,7 +449,8 @@ TEST_CASE("Looks : l'infobulle et le menu ne font que consulter", "[ui][armory][
   REQUIRE_FALSE(GImGui->OpenPopupStack.empty());
   const ImGuiWindow* const menu = GImGui->OpenPopupStack.back().Window;
   REQUIRE(menu != nullptr);
-  // « Décrire » est sa dernière entrée : on la cherche par le bas.
+  // « Décrire » se cherche par le bas : « Voir la pièce », sous elle, est
+  // grisée pour un look dont aucune pièce n'est dans l'armurerie.
   std::optional<ArmoryWindowAction> described;
   const float x = menu->Pos.x + menu->Size.x * 0.5F;
   for (float y = menu->Pos.y + menu->Size.y - 1.0F; y > menu->Pos.y; y -= kSweepStepPixels) {
@@ -470,6 +471,34 @@ TEST_CASE("Looks : l'infobulle et le menu ne font que consulter", "[ui][armory][
   }
   REQUIRE(described.has_value());
   CHECK(described->describe_id == target);
+}
+
+TEST_CASE("Looks : « Voir la pièce » ouvre l'onglet Pièces sur son nom", "[ui][armory][looks]") {
+  constexpr std::string_view kPieceName = "Costume Chapeau";
+  LooksProbe probe(kSmallCatalog);
+  ArmoryLookView& look = probe.collection.looks[static_cast<std::size_t>(kAcquiredRank)];
+  look.piece_where = ro::ui::ArmoryLookPieceWhere::kStored;
+  look.piece_name = kPieceName;
+  probe.state.family = ro::ui::ArmoryFamily::kWeapon;
+  probe.state.wearable_only = true;
+  probe.Settle();
+  REQUIRE(probe.FindTile(look.item_id).has_value());
+  static_cast<void>(probe.Click(ImGuiMouseButton_Right));
+  static_cast<void>(probe.Frame());
+  REQUIRE_FALSE(GImGui->OpenPopupStack.empty());
+  const ImGuiWindow* const menu = GImGui->OpenPopupStack.back().Window;
+  REQUIRE(menu != nullptr);
+  // Sa dernière entrée : on la cherche par le bas.
+  const float x = menu->Pos.x + menu->Size.x * 0.5F;
+  for (float y = menu->Pos.y + menu->Size.y - 1.0F;
+       y > menu->Pos.y && !probe.state.tab_request.has_value(); y -= kSweepStepPixels) {
+    static_cast<void>(probe.MoveTo(ImVec2(x, y)));
+    static_cast<void>(probe.Click());
+  }
+  REQUIRE(probe.state.tab_request == ArmoryTab::kPieces);
+  CHECK(std::string_view(probe.state.search) == kPieceName);
+  CHECK_FALSE(probe.state.family.has_value());
+  CHECK_FALSE(probe.state.wearable_only);
 }
 
 TEST_CASE("Looks : la collection en trois langues, sans texte manquant", "[ui][armory][looks]") {

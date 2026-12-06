@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <imgui.h>
@@ -252,8 +253,31 @@ void DrawTierBar(const ArmoryLooksState& looks, const ArmoryLooksView& view) {
   }
 }
 
+// OÙ EST LA PIÈCE D'UN LOOK, avec les mots de la légende.
+[[nodiscard]] std::string LookPieceLine(const ArmoryLookView& look) {
+  switch (look.piece_where) {
+    case ArmoryLookPieceWhere::kStored:
+      return core::Tr("Sa pièce est rangée dans l'armurerie.");
+    case ArmoryLookPieceWhere::kOnMe:
+      return core::Tr("Sa pièce est sur moi.");
+    case ArmoryLookPieceWhere::kElsewhere: {
+      if (look.piece_holder.empty()) {
+        return core::Tr("Sa pièce est sur un autre perso.");
+      }
+      const std::string holder(look.piece_holder);
+      std::array<char, 160> text = {};
+      std::snprintf(text.data(), text.size(), core::Tr("Sa pièce est sur %s, un autre perso."),
+                    holder.c_str());
+      return text.data();
+    }
+    case ArmoryLookPieceWhere::kNone:
+      return core::Tr("Aucune de ses pièces n'est dans l'armurerie.");
+  }
+  return {};
+}
+
 // L'infobulle d'un look : son nom, son emplacement, et ce qu'il faut savoir de
-// son acquisition.
+// son acquisition — acquis, où est sa pièce.
 void DrawLookTooltip(const ArmoryLookView& look) {
   if (!BeginSkinTooltip()) {
     return;
@@ -262,6 +286,8 @@ void DrawLookTooltip(const ArmoryLookView& look) {
   FaintText(ArmoryLookSlotLabel(look.slot));
   if (look.acquired) {
     ColoredText(kTileEdgeAcquired, core::Tr("Acquis par le compte."));
+    Unformatted(LookPieceLine(look));
+    FaintText(core::Tr("Le look reste acquis, que sa pièce soit rangée ou non."));
   } else {
     FaintText(core::Tr("Rangez-le une fois dans l'armurerie pour l'acquérir."));
   }
@@ -315,7 +341,7 @@ void DrawVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
 // UNE VIGNETTE DE LA GRILLE : le personnage coiffé du look, son nom dessous.
 // Seuls la survoler et son menu répondent : rien n'y change l'état.
 void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
-              ArmoryWindowAction& action) {
+              std::string_view& show_piece, ArmoryWindowAction& action) {
   ImGui::PushID(static_cast<int>(look.item_id));
   const ImVec2 at = ImGui::GetCursorScreenPos();
   ImGui::InvisibleButton("##look", size);
@@ -328,6 +354,11 @@ void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
     ImGui::Separator();
     if (ImGui::MenuItem(core::Tr("Décrire"))) {
       action.describe_id = look.item_id;
+    }
+    // « VOIR LA PIÈCE » : l'onglet Pièces, cherchant son nom.
+    if (ImGui::MenuItem(core::Tr("Voir la pièce"), nullptr, false,
+                        look.piece_where != ArmoryLookPieceWhere::kNone)) {
+      show_piece = look.piece_name;
     }
     EndSkinPopup();
   }
@@ -355,7 +386,7 @@ void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
 // LA GRILLE : seules les rangées visibles se posent — le catalogue compte des
 // centaines de looks, et chaque vignette posée se peint.
 void DrawGrid(ArmoryLooksState& looks, const ArmoryLooksView& view, const SkinArt& art,
-              float bottom_room, ArmoryWindowAction& action) {
+              float bottom_room, std::string_view& show_piece, ArmoryWindowAction& action) {
   const float height = -(bottom_room + ImGui::GetStyle().ItemSpacing.y);
   if (!ImGui::BeginChild("##grille_looks", ImVec2(0.0F, height))) {
     ImGui::EndChild();
@@ -392,7 +423,7 @@ void DrawGrid(ArmoryLooksState& looks, const ArmoryLooksView& view, const SkinAr
         }
         ImGui::SetCursorScreenPos(ImVec2(left + static_cast<float>(column) * (tile.x + gap), top));
         const int look_rank = looks.order[static_cast<std::size_t>(rank)];
-        DrawTile(looks, view.looks[static_cast<std::size_t>(look_rank)], tile, action);
+        DrawTile(looks, view.looks[static_cast<std::size_t>(look_rank)], tile, show_piece, action);
       }
       ImGui::SetCursorScreenPos(ImVec2(left, top));
       ImGui::Dummy(ImVec2(tile.x, tile.y + gap - ImGui::GetStyle().ItemSpacing.y));
@@ -413,6 +444,9 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
     return;
   }
   RefreshArmoryLookOrder(looks, view, state.search);
+  ColoredWrapped(ImGui::GetColorU32(ImGuiCol_TextDisabled),
+                 core::Tr("Chaque costume rangé une fois ouvre son look pour le compte. Les "
+                          "paliers donnent des points de succès et des titres."));
   DrawOwnershipLine(looks, art);
   DrawSlotFilters(looks, art);
   DrawTierBar(looks, view);
@@ -426,7 +460,20 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
   } else if (looks.order.empty()) {
     FaintText(core::Tr("Aucun look ne répond."));
   }
-  DrawGrid(looks, view, art, bottom_room, action);
+  std::string_view show_piece;
+  DrawGrid(looks, view, art, bottom_room, show_piece, action);
+  if (show_piece.empty()) {
+    return;
+  }
+  // « VOIR LA PIÈCE » : l'onglet Pièces, sa recherche sur le nom de la pièce,
+  // et aucun filtre qui la cacherait.
+  state.tab_request = ArmoryTab::kPieces;
+  const std::size_t length = std::min(show_piece.size(), sizeof(state.search) - 1);
+  std::copy_n(show_piece.data(), length, state.search);
+  state.search[length] = '\0';
+  state.family.reset();
+  state.wearable_only = false;
+  state.outside_sets_only = false;
 }
 
 }  // namespace ro::ui

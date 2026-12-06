@@ -10,6 +10,7 @@
 #include "ro/sim/armory_looks.h"
 #include "ro/ui/armory_look_model.h"
 
+#include "items/armory_look_pieces.h"
 #include "items/armory_look_vignettes.h"
 #include "items/armory_piece_views.h"
 
@@ -17,6 +18,10 @@ namespace moonclient {
 
 // LE SPRITE D'UN LOOK DE LA LISTE, tel que le cache des pantins le désigne.
 [[nodiscard]] ArmoryLookSprite ArmoryLookSpriteOf(const ro::sim::ArmoryLook& look) noexcept;
+
+// LE SPRITE QU'UN OBJET DONNE PORTÉ : celui de la base du serveur, que le
+// catalogue des looks compte ; à défaut, l'apparence de la table du client.
+[[nodiscard]] ArmoryItemSprite ArmoryItemSpriteOf(const ArmoryTables& tables);
 
 // LE NOM D'UN LOOK : celui de l'objet qui le représente, ou un repli qui dit
 // au moins son identifiant.
@@ -45,6 +50,13 @@ class ArmoryLookViews {
   void Dress(const ArmoryLookVignettes& vignettes, std::span<const std::uint32_t> drawn,
              const ArmoryIcons& icons);
 
+  // LA PIÈCE QUI PORTE CHAQUE LOOK, après `Refresh` : refaite quand la liste
+  // des looks ou celle des pièces (`pieces_revision`) change. Voir
+  // `ArmoryLookPiecesOf`.
+  void JoinPieces(const ro::sim::ArmoryLooks& looks,
+                  std::span<const ro::ui::ArmoryPieceView> pieces, std::uint32_t pieces_revision,
+                  const ArmoryItemSprite& sprite_of);
+
   void Forget();
 
   // Par objet croissant, comme la liste.
@@ -67,6 +79,14 @@ class ArmoryLookViews {
   std::set<std::uint32_t> icons_read_;
   std::size_t icon_cursor_ = 0;
   std::uint64_t icons_generation_ = 0;
+
+  // Le nom de la pièce de chaque look et celui de qui la porte, que les vues
+  // désignent ; et ce que la dernière jointure a vu.
+  std::vector<std::string> piece_names_;
+  std::vector<std::string> piece_holders_;
+  bool joined_ = false;
+  std::uint32_t joined_revision_ = 0;
+  std::uint32_t joined_pieces_revision_ = 0;
 
   bool composed_ = false;
   std::uint32_t seen_list_revision_ = 0;

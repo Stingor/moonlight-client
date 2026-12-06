@@ -43,6 +43,10 @@ inline constexpr std::size_t kArmoryLookSlotCount = 2;
 [[nodiscard]] const char* ArmoryLookSlotFilterLabel(ArmoryLookSlot slot);
 
 // UN LOOK DU CATALOGUE.
+// OÙ EST LA PIÈCE DE L'ARMURERIE QUI PORTE UN LOOK, avec les mots de la
+// légende : rangée, sur moi, sur un autre perso.
+enum class ArmoryLookPieceWhere : std::uint8_t { kNone, kStored, kOnMe, kElsewhere };
+
 struct ArmoryLookView {
   // L'OBJET QUI LE REPRÉSENTE, pour son nom, sa description et son icône. Il
   // désigne le look dans les intentions et dans le relevé des vignettes.
@@ -61,6 +65,13 @@ struct ArmoryLookView {
   // L'ICÔNE DE L'OBJET, montrée à la place du pantin d'un look sans sprite,
   // assombrie de même quand il manque.
   SkinImage icon;
+  // LA PIÈCE DE L'ARMURERIE QUI PORTE CE LOOK, composée par `app` : la mieux
+  // placée — rangée, puis sur moi, puis sur un autre perso. Son nom est ce que
+  // « Voir la pièce » cherche dans l'onglet Pièces ; `piece_holder` nomme le
+  // personnage qui la porte ailleurs.
+  ArmoryLookPieceWhere piece_where = ArmoryLookPieceWhere::kNone;
+  std::string_view piece_name;
+  std::string_view piece_holder;
 };
 
 // UN PALIER DE LA COLLECTION : atteint quand le compte a acquis au moins

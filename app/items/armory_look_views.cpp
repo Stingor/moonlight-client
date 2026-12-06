@@ -1,6 +1,7 @@
 #include "items/armory_look_views.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "game/skin_image_of.h"
 
@@ -10,6 +11,17 @@ ArmoryLookSprite ArmoryLookSpriteOf(const ro::sim::ArmoryLook& look) noexcept {
   return ArmoryLookSprite{
       .slot = look.garment ? ro::ui::ArmoryLookSlot::kGarment : ro::ui::ArmoryLookSlot::kHead,
       .sprite = look.sprite};
+}
+
+ArmoryItemSprite ArmoryItemSpriteOf(const ArmoryTables& tables) {
+  return [server_db = tables.server_db, items = tables.items](std::uint32_t item_id) {
+    if (server_db != nullptr) {
+      if (const ro::vfs::ServerItem* const item = server_db->FindItem(item_id); item != nullptr) {
+        return item->view;
+      }
+    }
+    return items != nullptr ? std::uint32_t{items->ViewOf(item_id)} : std::uint32_t{0};
+  };
 }
 
 std::string ArmoryLookName(std::uint32_t item_id, const ArmoryTables& tables) {
@@ -107,8 +119,57 @@ void ArmoryLookViews::FollowIcons(std::uint64_t icons_generation) {
   icon_cursor_ = 0;
 }
 
+void ArmoryLookViews::JoinPieces(const ro::sim::ArmoryLooks& looks,
+                                 std::span<const ro::ui::ArmoryPieceView> pieces,
+                                 std::uint32_t pieces_revision, const ArmoryItemSprite& sprite_of) {
+  if (joined_ && joined_revision_ == revision_ && joined_pieces_revision_ == pieces_revision) {
+    return;
+  }
+  joined_ = true;
+  joined_revision_ = revision_;
+  joined_pieces_revision_ = pieces_revision;
+
+  const std::span<const ro::sim::ArmoryLook> list = looks.looks();
+  const std::vector<std::optional<std::size_t>> found =
+      list.size() == views_.size() ? ArmoryLookPiecesOf(list, pieces, sprite_of)
+                                   : std::vector<std::optional<std::size_t>>(views_.size());
+  // LES NOMS D'ABORD, entiers : les vues les désignent.
+  piece_names_.assign(views_.size(), std::string());
+  piece_holders_.assign(views_.size(), std::string());
+  for (std::size_t rank = 0; rank < views_.size(); ++rank) {
+    if (found[rank].has_value()) {
+      const ro::ui::ArmoryPieceView& piece = pieces[*found[rank]];
+      piece_names_[rank] = piece.name;
+      piece_holders_[rank] = piece.holder;
+    }
+  }
+  for (std::size_t rank = 0; rank < views_.size(); ++rank) {
+    ro::ui::ArmoryLookView& view = views_[rank];
+    view.piece_where = ro::ui::ArmoryLookPieceWhere::kNone;
+    view.piece_name = piece_names_[rank];
+    view.piece_holder = piece_holders_[rank];
+    if (!found[rank].has_value()) {
+      continue;
+    }
+    switch (pieces[*found[rank]].place) {
+      case ro::ui::ArmoryPlace::kStored:
+        view.piece_where = ro::ui::ArmoryLookPieceWhere::kStored;
+        break;
+      case ro::ui::ArmoryPlace::kOnMe:
+        view.piece_where = ro::ui::ArmoryLookPieceWhere::kOnMe;
+        break;
+      case ro::ui::ArmoryPlace::kElsewhere:
+        view.piece_where = ro::ui::ArmoryLookPieceWhere::kElsewhere;
+        break;
+    }
+  }
+}
+
 void ArmoryLookViews::Forget() {
   views_.clear();
+  piece_names_.clear();
+  piece_holders_.clear();
+  joined_ = false;
   names_.clear();
   sprites_.clear();
   dressed_.clear();

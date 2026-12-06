@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -46,6 +48,12 @@ struct ArmorySubject {
 // CE QUE DIT L'ENCHAÎNEMENT DES LOTS. `stored` : les pièces rangées depuis son
 // départ ; `running` : il continue.
 [[nodiscard]] ArmoryNotice ArmoryUnwornText(int stored, bool running);
+
+// DES LOOKS QUI VIENNENT DE S'OUVRIR, par leurs noms, en une ligne : « Look
+// ouvert : X. Le costume est rangé dans l'armurerie (onglet Pièces). » Au-delà
+// de `kArmoryLookNamesShown`, les suivants se comptent.
+inline constexpr std::size_t kArmoryLookNamesShown = 3;
+[[nodiscard]] ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names);
 
 // LE NOM D'UN SET NEUF, que le joueur renomme ensuite : « Set 3 ». `rank` : le
 // numéro proposé.

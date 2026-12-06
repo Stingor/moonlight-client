@@ -27022,3 +27022,36 @@ tr: «{}» está guardada en la armería, pero no pudo ocupar su espacio en «{}
 
 fr: Elle est enregistrée pour l'échange d'équipement : l'armurerie la refuse.
 tr: Está registrada para el cambio de equipo: la armería la rechaza.
+
+fr: Aucune de ses pièces n'est dans l'armurerie.
+tr: Ninguna de sus piezas está en la armería.
+
+fr: Chaque costume rangé une fois ouvre son look pour le compte. Les paliers donnent des points de succès et des titres.
+tr: Cada disfraz guardado una vez desbloquea su look para la cuenta. Los niveles dan puntos de logro y títulos.
+
+fr: Le look reste acquis, que sa pièce soit rangée ou non.
+tr: El look sigue obtenido, esté su pieza guardada o no.
+
+fr: Look ouvert : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
+tr: Look obtenido: {}. El disfraz está guardado en la armería (pestaña Piezas).
+
+fr: Looks ouverts : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
+tr: Looks obtenidos: {}. Los disfraces están guardados en la armería (pestaña Piezas).
+
+fr: Sa pièce est rangée dans l'armurerie.
+tr: Su pieza está guardada en la armería.
+
+fr: Sa pièce est sur %s, un autre perso.
+tr: Su pieza está sobre %s, otro personaje.
+
+fr: Sa pièce est sur moi.
+tr: Su pieza está sobre mí.
+
+fr: Sa pièce est sur un autre perso.
+tr: Su pieza está sobre otro personaje.
+
+fr: Voir la pièce
+tr: Ver la pieza
+
+fr: {} et {} autres
+tr: {} y {} más

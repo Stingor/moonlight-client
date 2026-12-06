@@ -62,6 +62,7 @@ ro::net::FrameOutcome ArmoryDesk::ApplyFrame(const ro::net::Frame& frame, std::u
   const ro::net::FrameOutcome outcome = ro::net::ApplyArmoryFrame(frame, armory_);
   if (outcome != ro::net::FrameOutcome::kUnhandled) {
     ReportVerdict(now_ms);
+    ReportLookNews(now_ms);
   }
   return outcome;
 }
@@ -185,6 +186,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
 void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
   const ro::sim::ArmoryLooks& looks = armory_.looks();
   looks_.Refresh(looks, tables);
+  looks_.JoinPieces(looks, view_.pieces, view_.revision, ArmoryItemSpriteOf(tables));
   // LES PALIERS NE CHANGENT QU'AVEC LEURS TABLES : la base des succès et les
   // titres arrivent une fois.
   if (!tiers_composed_ || tables.achievements != tiers_achievements_ ||
@@ -244,6 +246,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
                        const ro::sim::World& world, std::uint32_t now_ms) {
   now_ms_ = now_ms;
   ExpireOrders(now_ms);
+  ReportLookNews(now_ms);
   switch (asked.verb) {
     case ArmoryVerb::kNothing:
       break;
@@ -368,6 +371,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   sent_.clear();
   place_deposits_.Clear();
   places_due_.clear();
+  look_news_.clear();
   notice_ = {};
   reopen_tries_ = 0;
   lock_asked_ = false;
@@ -505,6 +509,26 @@ void ArmoryDesk::Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms) {
   Report(
       ArmoryNotice{.text = ArmoryLocalRefusalText(refusal), .tone = ro::ui::ArmoryTone::kRefusal},
       now_ms);
+}
+
+void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
+  for (ro::sim::ArmoryLookNews& news : armory_.TakeLookNews()) {
+    look_news_.push_back(std::move(news));
+  }
+  std::vector<std::string> names;
+  std::erase_if(look_news_, [this, &names](const ro::sim::ArmoryLookNews& news) {
+    if (news.answering.has_value() &&
+        armory_.InFlight(news.answering->command, news.answering->arg)) {
+      return false;
+    }
+    for (const std::uint32_t item_id : news.item_ids) {
+      names.push_back(ArmoryLookName(item_id, tables_));
+    }
+    return true;
+  });
+  if (!names.empty()) {
+    Report(ArmoryLooksOpenedNotice(names), now_ms);
+  }
 }
 
 void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {

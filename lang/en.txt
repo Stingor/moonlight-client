@@ -27022,3 +27022,36 @@ tr: "{}" is stored in the armory, but could not take its slot in "{}": {}
 
 fr: Elle est enregistrée pour l'échange d'équipement : l'armurerie la refuse.
 tr: It is registered for equipment switch: the armory refuses it.
+
+fr: Aucune de ses pièces n'est dans l'armurerie.
+tr: None of its pieces is in the armory.
+
+fr: Chaque costume rangé une fois ouvre son look pour le compte. Les paliers donnent des points de succès et des titres.
+tr: Each costume stored once unlocks its look for the account. Tiers grant achievement points and titles.
+
+fr: Le look reste acquis, que sa pièce soit rangée ou non.
+tr: The look stays unlocked, whether its piece is stored or not.
+
+fr: Look ouvert : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
+tr: Look unlocked: {}. The costume is stored in the armory (Pieces tab).
+
+fr: Looks ouverts : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
+tr: Looks unlocked: {}. The costumes are stored in the armory (Pieces tab).
+
+fr: Sa pièce est rangée dans l'armurerie.
+tr: Its piece is stored in the armory.
+
+fr: Sa pièce est sur %s, un autre perso.
+tr: Its piece is on %s, another character.
+
+fr: Sa pièce est sur moi.
+tr: Its piece is on me.
+
+fr: Sa pièce est sur un autre perso.
+tr: Its piece is on another character.
+
+fr: Voir la pièce
+tr: Show the piece
+
+fr: {} et {} autres
+tr: {} and {} more

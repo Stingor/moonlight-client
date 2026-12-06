@@ -185,6 +185,10 @@ class ArmoryDesk {
   void Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms);
   // Ce que le dernier verdict dit, s'il est neuf.
   void ReportVerdict(std::uint32_t now_ms);
+  // LES LOOKS NEUFS QUE `sim` A RELEVÉS, dits quand la commande à laquelle ils
+  // répondent n'est plus en vol : APRÈS son verdict, que leur phrase remplace
+  // — elle dit aussi le costume rangé.
+  void ReportLookNews(std::uint32_t now_ms);
   // Les commandes restées sans réponse au-delà de leur délai de grâce : leur
   // attente se lève, et le joueur le lit.
   void ExpireOrders(std::uint32_t now_ms);
@@ -244,6 +248,8 @@ class ArmoryDesk {
   // faits attendent.
   ArmoryPlaceDeposits place_deposits_;
   std::vector<ArmoryPlaceDue> places_due_;
+  // Les looks neufs dont la commande attend encore son verdict.
+  std::vector<ro::sim::ArmoryLookNews> look_news_;
   std::uint32_t verdict_seen_ = 0;
   int reopen_tries_ = 0;
   // UNE OUVERTURE EST PARTIE depuis la dernière fermeture dite au serveur : il

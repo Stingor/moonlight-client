@@ -167,8 +167,25 @@ void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
   if (!open_) {
     return;
   }
+  ArmoryLookNews news;
+  for (const std::uint32_t item_id : opened.item_ids) {
+    const ArmoryLook* const look = looks_.Find(item_id);
+    if (look != nullptr && !look->acquired &&
+        std::ranges::find(news.item_ids, item_id) == news.item_ids.end()) {
+      news.item_ids.push_back(item_id);
+    }
+  }
   looks_.ReceiveOpened(opened);
+  if (news.item_ids.empty()) {
+    return;
+  }
+  if (!orders_.empty()) {
+    news.answering = orders_.front();
+  }
+  look_news_.push_back(std::move(news));
 }
+
+std::vector<ArmoryLookNews> Armory::TakeLookNews() { return std::exchange(look_news_, {}); }
 
 std::optional<bool> Armory::AnswerOpen(std::uint32_t serial) {
   const auto answered = serial == 0
@@ -318,6 +335,7 @@ void Armory::Close() {
   open_due_ms_.reset();
   ForgetPieces();
   looks_.Forget();
+  look_news_.clear();
   orders_.clear();
   ++orders_revision_;
   open_ = false;
