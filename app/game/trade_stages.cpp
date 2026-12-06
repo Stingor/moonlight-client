@@ -135,6 +135,7 @@ void TradeStages::Advance(TradeWindows& windows, ro::net::Connection& link, ro::
                              .banned = banned_,
                              .images = images_,
                              .laphine_book = laphine_book_,
+                             .random_option_names = random_option_names_,
                              .item_reform_book = item_reform_book_,
                              .item_enchant_book = item_enchant_book_,
                              .storage_favorites = storage_favorites_,

@@ -475,7 +475,7 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
         (*pieces_.wardrobe)->catalog().items, pieces_.item_words,
         {.illustrations = &*pieces_.card_illustrations, .listed = &*pieces_.card_items}));
   }
-  pieces_.trade->market().SeeRandomOptions(&*pieces_.random_option_names);
+  pieces_.trade->SeeRandomOptions(&*pieces_.random_option_names);
   // LA BASE DE DONNÉES : ses tables ne se lisent qu'à la première ouverture de
   // la base ou d'une description. Sa fiche d'objet emprunte celle de la
   // description.

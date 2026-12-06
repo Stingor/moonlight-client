@@ -9,9 +9,10 @@
 #  mode et de ses imports. Une recette de trop ne se voit jamais.
 #
 #  synthesis : item, piles à déposer, raffinement admis, [objet, quantité]...
-#  upgrade   : item, raffinement admis, options exigées, cartes admises, cibles.
+#  upgrade   : item, raffinement admis, options exigées, cartes admises,
+#      options retirées au sort, cibles.
 #  enchant_cards : les cartes de sous-type Enchant. Une amélioration qui
-#      n'admet pas les cartes admet celles-ci, et les retire.
+#      n'admet pas les cartes admet celles-ci, et les laisse en place.
 #
 #  Lu par moonclient (app/items/laphine_book.h). Absent, une fenêtre du Laphine se
 #  referme en le disant.
@@ -50,6 +51,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1867, 2058, 13346, 16099, 18190, 21054, 26162, 26215, 28045, 28140,
       28635, 28771, 28772, 32026, 32110, 32303, 32352
@@ -59,6 +61,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1867, 2058, 13346, 16099, 18190, 21054, 26162, 26215, 28045, 28140,
       28635, 28771, 28772, 32026, 32110, 32303, 32352
@@ -68,6 +71,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       1846, 13337, 19223, 20847, 28922
     ]
@@ -76,6 +80,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1862, 13493, 16088, 16089, 18178, 18179, 18180, 21047, 26151, 28038,
       28136, 28253, 28629, 28755, 32019
@@ -85,6 +90,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1862, 13493, 16088, 16089, 18178, 18179, 18180, 21047, 26151, 28038,
       28136, 28253, 28629, 28755, 32019
@@ -94,6 +100,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1862, 13493, 16088, 16089, 18178, 18179, 18180, 21047, 26151, 28038,
       28136, 28253, 28629, 28755, 32019
@@ -103,6 +110,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1862, 13493, 16088, 16089, 18178, 18179, 18180, 21047, 26151, 28038,
       28136, 28253, 28629, 28755, 32019
@@ -112,6 +120,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1862, 13493, 16088, 16089, 18178, 18179, 18180, 21047, 26151, 28038,
       28136, 28253, 28629, 28755, 32019
@@ -121,6 +130,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1862, 13493, 16088, 16089, 18178, 18179, 18180, 21047, 26151, 28038,
       28136, 28253, 28629, 28755, 32019
@@ -130,6 +140,7 @@ upgrade:
     most_refine: 10
     least_options: 2
     cards_allowed: false
+    rerolls_options: true
     targets: [
       15378, 15379, 15380
     ]
@@ -138,6 +149,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       15391, 15392, 15393, 15394, 15395, 15396
     ]
@@ -146,6 +158,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1326, 1846, 2039, 2051, 13337, 13338, 13469, 16063, 16065, 18149,
       18174, 21050, 26007, 26109, 28022, 28244, 28254, 28612, 28626, 28725,
@@ -157,6 +170,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       1326, 1846, 2039, 2051, 13337, 13338, 13469, 16063, 16065, 18149,
       18174, 21050, 26007, 26109, 28022, 28244, 28254, 28612, 28626, 28725,
@@ -168,6 +182,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       450086, 450087, 450088, 450089, 450090, 450091, 450092, 450093, 450094, 450095,
       450096, 450097, 450098, 450099, 450100, 450101, 450102, 450103, 450104, 450105,
@@ -179,6 +194,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       480018, 480019
     ]
@@ -187,6 +203,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       480018, 480019
     ]
@@ -195,6 +212,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       450086, 450087, 450088, 450089, 450090, 450091, 450092, 450093, 450094, 450095,
       450096, 450097, 450098, 450099, 450100, 450101, 450102, 450103, 450104, 450105,
@@ -206,6 +224,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       450086, 450087, 450088, 450089, 450090, 450091, 450092, 450093, 450094, 450095,
       450096, 450097, 450098, 450099, 450100, 450101, 450102, 450103, 450104, 450105,
@@ -217,6 +236,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       15391, 15392, 15393, 15394, 15395, 15396
     ]
@@ -225,6 +245,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       20946
     ]
@@ -233,6 +254,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       22208
     ]
@@ -241,6 +263,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500007, 500008, 510008, 510009, 520002, 530002, 540004, 540005, 550008, 560004,
       570005, 580005, 590006, 600008, 610006, 630003, 640005, 650003, 700007, 700008,
@@ -251,6 +274,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500007, 500008, 510008, 510009, 520002, 530002, 540004, 540005, 550008, 560004,
       570005, 580005, 590006, 600008, 610006, 630003, 640005, 650003, 700007, 700008,
@@ -261,6 +285,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500007, 500008, 510008, 510009, 520002, 530002, 540004, 540005, 550008, 560004,
       570005, 580005, 590006, 600008, 610006, 630003, 640005, 650003, 700007, 700008,
@@ -271,6 +296,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500007, 500008, 510008, 510009, 520002, 530002, 540004, 540005, 550008, 560004,
       570005, 580005, 590006, 600008, 610006, 630003, 640005, 650003, 700007, 700008,
@@ -281,6 +307,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500007, 500008, 510008, 510009, 520002, 530002, 540004, 540005, 550008, 560004,
       570005, 580005, 590006, 600008, 610006, 630003, 640005, 650003, 700007, 700008,
@@ -291,6 +318,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500007, 500008, 510008, 510009, 520002, 530002, 540004, 540005, 550008, 560004,
       570005, 580005, 590006, 600008, 610006, 630003, 640005, 650003, 700007, 700008,
@@ -301,6 +329,7 @@ upgrade:
     most_refine: 6
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       15376, 15377, 20933, 20934, 22196, 22197
     ]
@@ -309,6 +338,7 @@ upgrade:
     most_refine: 6
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       450127, 450128, 470022, 470023, 480020, 480021
     ]
@@ -317,6 +347,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: true
+    rerolls_options: true
     targets: [
       450149, 450150
     ]
@@ -325,6 +356,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: true
+    rerolls_options: true
     targets: [
       480065, 480066, 480067, 480068
     ]
@@ -333,6 +365,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: true
+    rerolls_options: true
     targets: [
       490077, 490078
     ]
@@ -341,6 +374,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: true
+    rerolls_options: true
     targets: [
       460005, 460006
     ]
@@ -349,6 +383,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       15195, 16063, 19209, 19210, 20838, 22133, 26007, 26109, 28725
     ]
@@ -357,6 +392,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       15195, 16063, 19209, 19210, 20838, 22133, 26007, 26109, 28725
     ]
@@ -365,6 +401,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       2039, 18149, 20840, 28022, 28023, 28612
     ]
@@ -373,6 +410,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       2039, 18149, 20840, 28022, 28023, 28612
     ]
@@ -381,6 +419,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       1846, 13337, 19223, 20847, 28922
     ]
@@ -389,6 +428,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       1326, 13338, 13469, 16065, 19247, 32005
     ]
@@ -397,6 +437,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       1326, 13338, 13469, 16065, 19247, 32005
     ]
@@ -405,6 +446,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       2051, 19344, 22190, 28244, 28745
     ]
@@ -413,6 +455,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       2051, 19344, 22190, 28244, 28745
     ]
@@ -421,6 +464,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       15348, 18174, 19366, 20923, 22192, 28626
     ]
@@ -429,6 +473,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       15348, 18174, 19366, 20923, 22192, 28626
     ]
@@ -437,6 +482,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       19428, 20948, 21050, 28254, 28762, 32301
     ]
@@ -445,6 +491,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       19428, 20948, 21050, 28254, 28762, 32301
     ]
@@ -453,6 +500,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       400053, 450144, 450145, 450146, 480054, 570008, 580008, 600011, 610012, 630006,
       630007
@@ -462,6 +510,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       400053, 450144, 450145, 450146, 480054, 570008, 580008, 600011, 610012, 630006,
       630007
@@ -471,6 +520,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       470071, 470072, 470073, 470074, 470076, 470077
     ]
@@ -479,6 +529,7 @@ upgrade:
     most_refine: 6
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       450177, 450178, 470087, 470088, 480090, 480091
     ]
@@ -487,6 +538,7 @@ upgrade:
     most_refine: 8
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       450177, 450178, 470087, 470088, 480090, 480091
     ]
@@ -495,6 +547,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500025, 500026, 510032, 520008, 530013, 540019, 540020, 540021, 540022, 540023,
       550024, 550025, 550026, 560018, 560019, 570017, 570018, 580017, 580018, 590021,
@@ -506,6 +559,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500025, 500026, 510032, 520008, 530013, 540019, 540020, 540021, 540022, 540023,
       550024, 550025, 550026, 560018, 560019, 570017, 570018, 580017, 580018, 590021,
@@ -517,6 +571,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500027, 500028, 510033, 520009, 530014, 540024, 540025, 540026, 540045, 540046,
       550029, 550063, 550064, 560020, 560021, 570019, 570020, 580019, 580020, 590023,
@@ -528,6 +583,7 @@ upgrade:
     most_refine: 10
     least_options: 0
     cards_allowed: false
+    rerolls_options: true
     targets: [
       500027, 500028, 510033, 520009, 530014, 540024, 540025, 540026, 540045, 540046,
       550029, 550063, 550064, 560020, 560021, 570019, 570020, 580019, 580020, 590023,
@@ -539,6 +595,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       450182, 460017, 460018, 470066, 500030, 510034, 530015, 550030, 550031, 620010
     ]
@@ -547,6 +604,7 @@ upgrade:
     most_refine: 9
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       450182, 460017, 460018, 470066, 500030, 510034, 530015, 550030, 550031, 620010
     ]
@@ -555,6 +613,7 @@ upgrade:
     most_refine: 8
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       450206, 450207, 470115, 470116, 480159, 480160
     ]
@@ -563,6 +622,7 @@ upgrade:
     most_refine: 8
     least_options: 0
     cards_allowed: true
+    rerolls_options: false
     targets: [
       500049, 500050, 510061, 510062, 520017, 530025, 540049, 550069, 560032, 570029,
       580030, 590038, 590039, 600027, 610037, 620017, 630018, 640033, 650025, 700052,
@@ -573,6 +633,7 @@ upgrade:
     most_refine: 8
     least_options: 0
     cards_allowed: false
+    rerolls_options: false
     targets: [
       450264, 450265, 450266, 450267, 450268, 460040, 470196
     ]

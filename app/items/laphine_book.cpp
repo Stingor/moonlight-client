@@ -25,6 +25,7 @@ constexpr const char* kLeastRefineField = "least_refine";
 constexpr const char* kMostRefineField = "most_refine";
 constexpr const char* kLeastOptionsField = "least_options";
 constexpr const char* kCardsField = "cards_allowed";
+constexpr const char* kRerollsField = "rerolls_options";
 constexpr const char* kMaterialsField = "materials";
 constexpr const char* kTargetsField = "targets";
 constexpr const char* kEnchantCardsSection = "enchant_cards";
@@ -70,6 +71,7 @@ void ReadUpgrade(const YAML::Node& section, std::vector<ro::sim::LaphineRecipe>&
     ro::sim::LaphineRecipe recipe = CommonOf(entry);
     recipe.least_options = static_cast<std::uint8_t>(entry[kLeastOptionsField].as<unsigned>(0));
     recipe.cards_allowed = entry[kCardsField].as<bool>(false);
+    recipe.rerolls_options = entry[kRerollsField].as<bool>(false);
     if (const YAML::Node targets = entry[kTargetsField]; targets && targets.IsSequence()) {
       for (const YAML::Node& target : targets) {
         recipe.materials.push_back(

@@ -23977,8 +23977,11 @@ tr: A piece with cards or enchantments is not accepted.
 fr: Une pièce sertie ou forgée n'est pas acceptée.
 tr: A piece with cards or a crafter's mark is not accepted.
 
-fr: Ses enchantements seront remplacés : %s.
-tr: Its enchantments will be replaced: %s.
+fr: Ses options actuelles seront remplacées : %s.
+tr: Its current options will be replaced: %s.
+
+fr: Améliorer cette pièce ? L'item qui l'améliore sera consommé.
+tr: Upgrade this piece? The item that upgrades it will be used up.
 
 fr: %s, niveau %d\n%s
 tr: %s, level %d\n%s

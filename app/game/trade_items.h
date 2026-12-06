@@ -14,6 +14,7 @@
 #include "ro/vfs/item_properties.h"
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/item_words.h"
+#include "ro/vfs/random_option_names.h"
 #include "ro/vfs/server_db.h"
 
 #include "items/creator_names.h"
@@ -108,6 +109,9 @@ struct TradeContext {
   ro::render::GameImages* images = nullptr;
   // CE QUE LE LAPHINE ACCEPTE. Nul : ses fenêtres se referment aussitôt.
   const LaphineBook* laphine_book = nullptr;
+  // Les libellés des options aléatoires. Nuls : une option s'écrit par son
+  // numéro.
+  const ro::vfs::RandomOptionNames* random_option_names = nullptr;
   // CE QUE LA RÉFORME CHANGE. Nul : ses fenêtres se referment aussitôt.
   const ItemReformBook* item_reform_book = nullptr;
   // CE QUE L'ENCHANTEMENT POSE. Nul : ses fenêtres se referment aussitôt.

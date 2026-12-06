@@ -66,6 +66,12 @@ class TradeStages {
     item_reform_book_ = books.reform;
     item_enchant_book_ = books.enchant;
   }
+  // Les libellés des options aléatoires, que le marché et le Laphine écrivent.
+  // Même règle : une adresse donnée une fois.
+  void SeeRandomOptions(const ro::vfs::RandomOptionNames* names) noexcept {
+    random_option_names_ = names;
+    market_.SeeRandomOptions(names);
+  }
   // La base du serveur, lue ou non. Même règle : une adresse donnée une fois.
   void SeeServerDb(const ro::vfs::ServerDb* db) noexcept { server_db_ = db; }
   // Les étoiles du coffre. Même règle : une adresse donnée une fois.
@@ -172,6 +178,7 @@ class TradeStages {
   const LaphineBook* laphine_book_ = nullptr;
   const ItemReformBook* item_reform_book_ = nullptr;
   const ItemEnchantBook* item_enchant_book_ = nullptr;
+  const ro::vfs::RandomOptionNames* random_option_names_ = nullptr;
   const ro::vfs::ServerDb* server_db_ = nullptr;
   const StorageFavorites* storage_favorites_ = nullptr;
   ItemMoveRefusals* move_refusals_ = nullptr;

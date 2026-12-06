@@ -103,12 +103,44 @@ TEST_CASE("Laphine : les mises en garde n'empêchent rien", "[sim][laphine]") {
   constexpr LaphineKind kUpgrade = LaphineKind::kUpgrade;
   CHECK_FALSE(ro::sim::WarnLaphineItem(recipe, kUpgrade, Sword(kSwordSlot, 4)).any());
   CHECK(ro::sim::WarnLaphineItem(recipe, kUpgrade, Sword(kSwordSlot, 5)).refined_above_need);
+  // Une carte ne se signale qu'en synthèse, qui consomme la pile : l'amélioration
+  // rend la pièce avec ses cartes.
   InventoryItem carded = Sword(kSwordSlot, 4);
   carded.cards[0] = 4001;
-  CHECK(ro::sim::WarnLaphineItem(recipe, kUpgrade, carded).has_cards);
+  CHECK(ro::sim::WarnLaphineItem(SynthesisRecipe(), LaphineKind::kSynthesis, carded).has_cards);
+  LaphineRecipe admitting = recipe;
+  admitting.cards_allowed = true;
+  CHECK_FALSE(ro::sim::WarnLaphineItem(admitting, kUpgrade, carded).any());
 }
 
-TEST_CASE("Laphine : une amélioration admet un enchantement et le remplace", "[sim][laphine]") {
+TEST_CASE("Laphine : une amélioration qui tire des options nomme celles qui partent",
+          "[sim][laphine]") {
+  constexpr std::uint16_t kHpOptionId = 1;
+  constexpr std::uint16_t kAtkOptionId = 5;
+  constexpr std::int16_t kHpValue = 500;
+  constexpr std::int16_t kAtkValue = 3;
+  InventoryItem optioned = Sword(kSwordSlot, 4);
+  optioned.options[1] = {.id = kHpOptionId, .value = kHpValue};
+  optioned.options[3] = {.id = kAtkOptionId, .value = kAtkValue};
+
+  // Un ticket de raffinement ne touche pas aux options : rien ne se dit.
+  CHECK(ro::sim::WarnLaphineItem(UpgradeRecipe(), LaphineKind::kUpgrade, optioned)
+            .replaced_options.empty());
+
+  LaphineRecipe rerolling = UpgradeRecipe();
+  rerolling.rerolls_options = true;
+  const std::vector<ro::sim::ItemOption> replaced =
+      ro::sim::WarnLaphineItem(rerolling, LaphineKind::kUpgrade, optioned).replaced_options;
+  REQUIRE(replaced.size() == 2);
+  CHECK(replaced[0].id == kHpOptionId);
+  CHECK(replaced[0].value == kHpValue);
+  CHECK(replaced[1].id == kAtkOptionId);
+  // Une pièce sans option n'a rien à perdre.
+  CHECK_FALSE(
+      ro::sim::WarnLaphineItem(rerolling, LaphineKind::kUpgrade, Sword(kSwordSlot, 4)).any());
+}
+
+TEST_CASE("Laphine : une amélioration admet un enchantement et le garde", "[sim][laphine]") {
   constexpr std::uint32_t kCardId = 4001;
   constexpr std::uint32_t kStrengthEnchantId = 4700;
   constexpr std::uint32_t kAgilityEnchantId = 4730;
@@ -118,33 +150,23 @@ TEST_CASE("Laphine : une amélioration admet un enchantement et le remplace", "[
   recipe.enchant_card_ids = std::make_shared<const std::vector<std::uint32_t>>(
       std::vector<std::uint32_t>{kStrengthEnchantId, kAgilityEnchantId});
 
-  InventoryItem enchanted = Sword(kSwordSlot, 5);
+  InventoryItem enchanted = Sword(kSwordSlot, 4);
   enchanted.cards[kLowSlot] = kAgilityEnchantId;
   enchanted.cards[kHighSlot] = kStrengthEnchantId;
   CHECK(JudgeLaphineItem(recipe, LaphineKind::kUpgrade, enchanted) == LaphineRefusal::kNone);
-  const ro::sim::LaphineWarnings warnings =
-      ro::sim::WarnLaphineItem(recipe, LaphineKind::kUpgrade, enchanted);
-  // Les enchantements se nomment dans l'ordre des cases, et ne passent plus pour des cartes.
-  CHECK(warnings.replaced_enchants ==
-        std::vector<std::uint32_t>{kAgilityEnchantId, kStrengthEnchantId});
-  CHECK_FALSE(warnings.has_cards);
+  // Les enchantements restent sur la pièce : rien à en dire.
+  CHECK_FALSE(ro::sim::WarnLaphineItem(recipe, LaphineKind::kUpgrade, enchanted).any());
 
   // Une vraie carte refuse toujours, même à côté d'un enchantement.
   InventoryItem mixed = enchanted;
   mixed.cards[0] = kCardId;
   CHECK(JudgeLaphineItem(recipe, LaphineKind::kUpgrade, mixed) == LaphineRefusal::kCardsForbidden);
-  CHECK(ro::sim::WarnLaphineItem(recipe, LaphineKind::kUpgrade, mixed).replaced_enchants.empty());
 
   // La marque d'un forgeron aussi.
   InventoryItem forged = Sword(kSwordSlot, 5);
   forged.cards[0] = ro::sim::kHighestForgeMark;
   CHECK(JudgeLaphineItem(recipe, LaphineKind::kUpgrade, forged) == LaphineRefusal::kCardsForbidden);
 
-  // Une recette qui admet les cartes garde tout : rien n'est remplacé.
-  LaphineRecipe admitting = recipe;
-  admitting.cards_allowed = true;
-  CHECK(ro::sim::WarnLaphineItem(admitting, LaphineKind::kUpgrade, enchanted)
-            .replaced_enchants.empty());
   // Sans liste d'enchantements, la pièce se refuse comme sertie.
   CHECK(JudgeLaphineItem(UpgradeRecipe(), LaphineKind::kUpgrade, enchanted) ==
         LaphineRefusal::kCardsForbidden);

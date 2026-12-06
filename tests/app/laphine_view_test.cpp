@@ -50,6 +50,7 @@ upgrade:
     most_refine: 10
     least_options: 2
     cards_allowed: true
+    rerolls_options: true
     targets: [1326, 28725]
 enchant_cards: [4730, 4700]
 )";
@@ -64,7 +65,11 @@ constexpr std::uint32_t kAgilityEnchantId = 4730;
             return "+" + std::to_string(item.refine_level) + " #" + std::to_string(item.item_id);
           },
       .name_of_id = [](std::uint32_t item_id) { return "#" + std::to_string(item_id); },
-      .icon_of = [](std::uint32_t) { return ro::ui::SkinImage{}; }};
+      .icon_of = [](std::uint32_t) { return ro::ui::SkinImage{}; },
+      .name_of_option =
+          [](const ro::sim::ItemOption& option) {
+            return "opt" + std::to_string(option.id) + "=" + std::to_string(option.value);
+          }};
 }
 
 [[nodiscard]] LaphineRecipe Recipe() {
@@ -97,6 +102,7 @@ TEST_CASE("Livre du Laphine : la table se lit par espèce", "[app][laphine]") {
   REQUIRE(upgrade != nullptr);
   CHECK(upgrade->least_options == 2);
   CHECK(upgrade->cards_allowed);
+  CHECK(upgrade->rerolls_options);
   REQUIRE(upgrade->materials.size() == 2);
   CHECK(upgrade->materials[1].item_id == kSwordId);
   CHECK(upgrade->materials[1].amount == 1);
@@ -177,9 +183,9 @@ TEST_CASE("Laphine : la vue sépare le sac et le dépôt", "[app][laphine]") {
   CHECK(second.confirmation.find("+3 #28725") != std::string_view::npos);
 }
 
-TEST_CASE("Laphine : un enchantement se dépose, et sa perte se dit avant l'envoi",
-          "[app][laphine]") {
+TEST_CASE("Laphine : un enchantement se dépose sans rien en dire", "[app][laphine]") {
   LaphineRecipe recipe = Recipe();
+  recipe.rerolls_options = true;
   recipe.enchant_card_ids = std::make_shared<const std::vector<std::uint32_t>>(
       std::vector<std::uint32_t>{kStrengthEnchantId, kAgilityEnchantId});
   const LaphineLooks looks = TestLooks();
@@ -191,19 +197,49 @@ TEST_CASE("Laphine : un enchantement se dépose, et sa perte se dit avant l'envo
   laphine.TellOpening(LaphineKind::kUpgrade, kStoneId);
 
   LaphineViewComposer composer;
+  const ro::ui::LaphineView& view = composer.Compose(LaphineScene{
+      .laphine = laphine, .recipe = recipe, .inventory = bag, .looks = looks, .notice = {}});
+  REQUIRE(view.candidates.size() == 1);
+  CHECK(view.candidates[0].refusal.empty());
+  // L'enchantement reste sur la pièce : aucune marque (!).
+  CHECK(view.candidates[0].warning.empty());
+}
+
+TEST_CASE("Laphine : les options remplacées se disent avant l'envoi", "[app][laphine]") {
+  constexpr std::uint16_t kHpOptionId = 1;
+  constexpr std::int16_t kHpValue = 500;
+  LaphineRecipe recipe = Recipe();
+  recipe.rerolls_options = true;
+  const LaphineLooks looks = TestLooks();
+  Inventory bag;
+  InventoryItem optioned = Piece(kSwordSlot, kSwordId, 0);
+  optioned.options[0] = {.id = kHpOptionId, .value = kHpValue};
+  bag.Put(optioned);
+  Laphine laphine;
+  laphine.TellOpening(LaphineKind::kUpgrade, kStoneId);
+
+  LaphineViewComposer composer;
   const ro::ui::LaphineView& first = composer.Compose(LaphineScene{
       .laphine = laphine, .recipe = recipe, .inventory = bag, .looks = looks, .notice = {}});
   REQUIRE(first.candidates.size() == 1);
   CHECK(first.candidates[0].refusal.empty());
-  // La marque (!) nomme l'enchantement qui partira.
-  CHECK(first.candidates[0].warning.find("#4700") != std::string_view::npos);
+  // La marque (!) nomme l'option qui partira.
+  CHECK(first.candidates[0].warning.find("opt1=500") != std::string_view::npos);
 
   REQUIRE(laphine.Deposit(kSwordSlot));
   const ro::ui::LaphineView& second = composer.Compose(LaphineScene{
       .laphine = laphine, .recipe = recipe, .inventory = bag, .looks = looks, .notice = {}});
   CHECK(second.blockers.empty());
-  // La confirmation propose le remplacement.
-  CHECK(second.confirmation.find("#4700") != std::string_view::npos);
+  // La confirmation le redit.
+  CHECK(second.confirmation.find("opt1=500") != std::string_view::npos);
+
+  // Un ticket de raffinement laisse les options : rien ne se dit.
+  const LaphineRecipe ticket = Recipe();
+  const ro::ui::LaphineView& kept = composer.Compose(LaphineScene{
+      .laphine = laphine, .recipe = ticket, .inventory = bag, .looks = looks, .notice = {}});
+  REQUIRE(kept.deposited.size() == 1);
+  CHECK(kept.deposited[0].warning.empty());
+  CHECK(kept.confirmation.find("opt1=500") == std::string_view::npos);
 }
 
 TEST_CASE("Laphine : une synthèse montre la quantité et une attente se voit", "[app][laphine]") {

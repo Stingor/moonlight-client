@@ -36,20 +36,21 @@ constexpr std::size_t kSceneTexts = 8;
   return name;
 }
 
-// « Ses enchantements seront remplacés : X, Y. » Vide quand il n'y en a aucun.
+// « Ses options actuelles seront remplacées : X, Y. » Vide quand elle n'en porte
+// aucune.
 [[nodiscard]] std::string ReplacedText(const LaphineScene& scene,
-                                       std::span<const std::uint32_t> enchants) {
-  if (enchants.empty()) {
+                                       std::span<const ro::sim::ItemOption> options) {
+  if (options.empty()) {
     return {};
   }
   std::string names;
-  for (const std::uint32_t enchant_id : enchants) {
+  for (const ro::sim::ItemOption& option : options) {
     if (!names.empty()) {
       names.append(", ");
     }
-    names.append(scene.looks.name_of_id(enchant_id));
+    names.append(scene.looks.name_of_option(option));
   }
-  return Printed(ro::core::Tr("Ses enchantements seront remplacés : %s."), names.c_str());
+  return Printed(ro::core::Tr("Ses options actuelles seront remplacées : %s."), names.c_str());
 }
 
 [[nodiscard]] std::string WarningText(const LaphineScene& scene,
@@ -67,8 +68,8 @@ constexpr std::size_t kSceneTexts = 8;
   if (warnings.has_cards) {
     add(ro::core::Tr("Une carte est sertie ou la pièce est enchantée."));
   }
-  if (!warnings.replaced_enchants.empty()) {
-    add(ReplacedText(scene, warnings.replaced_enchants));
+  if (!warnings.replaced_options.empty()) {
+    add(ReplacedText(scene, warnings.replaced_options));
   }
   return text;
 }
@@ -175,11 +176,16 @@ void LaphineViewComposer::ComposeTexts(const LaphineScene& scene) {
   }
   view_.instruction = texts_.emplace_back(std::move(instruction));
 
-  std::string confirmation =
-      upgrade ? std::string(ro::core::Tr(
-                    "Améliorer cette pièce ? Ses options seront retirées au sort, et l'item qui "
-                    "l'améliore sera consommé."))
-              : std::string(ro::core::Tr("Synthétiser ? Ces items seront consommés :"));
+  std::string confirmation;
+  if (!upgrade) {
+    confirmation = ro::core::Tr("Synthétiser ? Ces items seront consommés :");
+  } else if (scene.recipe.rerolls_options) {
+    confirmation = ro::core::Tr(
+        "Améliorer cette pièce ? Ses options seront retirées au sort, et l'item qui "
+        "l'améliore sera consommé.");
+  } else {
+    confirmation = ro::core::Tr("Améliorer cette pièce ? L'item qui l'améliore sera consommé.");
+  }
   for (const ro::ui::LaphineItemView& row : deposited_) {
     confirmation.append("\n   ");
     confirmation.append(row.item.name);
@@ -191,7 +197,7 @@ void LaphineViewComposer::ComposeTexts(const LaphineScene& scene) {
         item != nullptr) {
       const ro::sim::LaphineWarnings warnings =
           ro::sim::WarnLaphineItem(scene.recipe, scene.laphine.kind(), *item);
-      if (const std::string replaced = ReplacedText(scene, warnings.replaced_enchants);
+      if (const std::string replaced = ReplacedText(scene, warnings.replaced_options);
           !replaced.empty()) {
         confirmation.append("\n   ");
         confirmation.append(replaced);

@@ -3,9 +3,9 @@
 #include "ro/sim/laphine.h"
 
 #include <algorithm>
+#include <iterator>
 #include <optional>
 #include <utility>
-#include <vector>
 
 #include "ro/sim/inventory.h"
 
@@ -22,24 +22,15 @@ namespace {
          std::ranges::binary_search(*recipe.enchant_card_ids, card_id);
 }
 
-// Les enchantements que l'amélioration retirera, ou nul si une case porte autre
-// chose : une vraie carte, ou la marque d'un créateur, refusent la pièce.
-[[nodiscard]] std::optional<std::vector<std::uint32_t>> EnchantsOnly(const LaphineRecipe& recipe,
-                                                                     const InventoryItem& item) {
+// Faux si une case porte autre chose qu'un enchantement : une vraie carte, ou la
+// marque d'un créateur, refusent la pièce.
+[[nodiscard]] bool HoldsOnlyEnchants(const LaphineRecipe& recipe, const InventoryItem& item) {
   if (ItemIsForged(item)) {
-    return std::nullopt;
+    return false;
   }
-  std::vector<std::uint32_t> enchants;
-  for (const std::uint32_t card_id : item.cards) {
-    if (card_id == 0) {
-      continue;
-    }
-    if (!IsEnchant(recipe, card_id)) {
-      return std::nullopt;
-    }
-    enchants.push_back(card_id);
-  }
-  return enchants;
+  return std::ranges::all_of(item.cards, [&recipe](std::uint32_t card_id) {
+    return card_id == 0 || IsEnchant(recipe, card_id);
+  });
 }
 
 }  // namespace
@@ -75,7 +66,7 @@ LaphineRefusal JudgeLaphineItem(const LaphineRecipe& recipe, LaphineKind kind,
   if (FilledOptions(item) < recipe.least_options) {
     return LaphineRefusal::kTooFewOptions;
   }
-  if (!recipe.cards_allowed && !EnchantsOnly(recipe, item)) {
+  if (!recipe.cards_allowed && !HoldsOnlyEnchants(recipe, item)) {
     return LaphineRefusal::kCardsForbidden;
   }
   return LaphineRefusal::kNone;
@@ -83,15 +74,13 @@ LaphineRefusal JudgeLaphineItem(const LaphineRecipe& recipe, LaphineKind kind,
 
 LaphineWarnings WarnLaphineItem(const LaphineRecipe& recipe, LaphineKind kind,
                                 const InventoryItem& item) {
-  LaphineWarnings warnings{
-      .refined_above_need = recipe.least_refine != 0 && item.refine_level > recipe.least_refine,
-      .has_cards = ItemCardCount(item) > 0};
-  if (kind == LaphineKind::kUpgrade && !recipe.cards_allowed) {
-    if (std::optional<std::vector<std::uint32_t>> enchants = EnchantsOnly(recipe, item);
-        enchants && !enchants->empty()) {
-      warnings.replaced_enchants = std::move(*enchants);
-      warnings.has_cards = false;
-    }
+  LaphineWarnings warnings{.refined_above_need =
+                               recipe.least_refine != 0 && item.refine_level > recipe.least_refine};
+  if (kind == LaphineKind::kSynthesis) {
+    warnings.has_cards = ItemCardCount(item) > 0;
+  } else if (recipe.rerolls_options) {
+    std::ranges::copy_if(item.options, std::back_inserter(warnings.replaced_options),
+                         [](const ItemOption& option) { return option.filled(); });
   }
   return warnings;
 }

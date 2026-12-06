@@ -23977,8 +23977,11 @@ tr: No se acepta una pieza con cartas o encantamientos.
 fr: Une pièce sertie ou forgée n'est pas acceptée.
 tr: No se acepta una pieza con cartas o con la marca de su creador.
 
-fr: Ses enchantements seront remplacés : %s.
-tr: Sus encantamientos serán reemplazados: %s.
+fr: Ses options actuelles seront remplacées : %s.
+tr: Sus opciones actuales serán reemplazadas: %s.
+
+fr: Améliorer cette pièce ? L'item qui l'améliore sera consommé.
+tr: ¿Mejorar esta pieza? El item que la mejora se consumirá.
 
 fr: %s, niveau %d\n%s
 tr: %s, nivel %d\n%s

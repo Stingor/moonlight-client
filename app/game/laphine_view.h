@@ -33,6 +33,8 @@ struct LaphineLooks {
   std::function<std::string(const ro::sim::InventoryItem&)> name_of_held;
   std::function<std::string(std::uint32_t)> name_of_id;
   std::function<ro::ui::SkinImage(std::uint32_t)> icon_of;
+  // « MaxHP +500 » : une option aléatoire, avec sa valeur.
+  std::function<std::string(const ro::sim::ItemOption&)> name_of_option;
 };
 
 struct LaphineScene {

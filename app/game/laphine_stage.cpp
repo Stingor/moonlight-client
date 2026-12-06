@@ -2,6 +2,7 @@
 
 #include "game/laphine_stage.h"
 
+#include <string>
 #include <utility>
 
 #include "ro/core/i18n.h"
@@ -168,7 +169,17 @@ void LaphineStage::Advance(ro::ui::LaphineWindowState& state,
             return context.items.NameOf(item, context.creators);
           },
       .name_of_id = [&context](std::uint32_t item_id) { return context.items.NameOf(item_id); },
-      .icon_of = [&context](std::uint32_t item_id) { return context.items.IconOf(item_id); }};
+      .icon_of = [&context](std::uint32_t item_id) { return context.items.IconOf(item_id); },
+      .name_of_option =
+          [&context](const ro::sim::ItemOption& option) {
+            std::string text = context.random_option_names != nullptr
+                                   ? context.random_option_names->Format(option.id, option.value)
+                                   : std::string();
+            if (text.empty()) {
+              text = "#" + std::to_string(option.id) + " " + std::to_string(option.value);
+            }
+            return text;
+          }};
   view_ = &composer_.Compose(LaphineScene{.laphine = laphine_,
                                           .recipe = *recipe,
                                           .inventory = context.world.inventory(),

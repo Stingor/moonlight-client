@@ -7,10 +7,9 @@
 #include <span>
 #include <vector>
 
-namespace ro::sim {
+#include "ro/sim/inventory.h"
 
-class Inventory;
-struct InventoryItem;
+namespace ro::sim {
 
 // LE LAPHINE : un objet qu'on utilise ouvre une fenêtre, et ce qu'on y dépose en
 // sort transformé.
@@ -54,13 +53,15 @@ struct LaphineRecipe {
   std::uint8_t most_refine = 0;
   // Amélioration : le nombre d'options qu'une pièce doit déjà porter.
   std::uint8_t least_options = 0;
-  // Amélioration : une case de carte occupée est-elle admise ? Elle l'est alors
-  // telle quelle, et l'amélioration la garde.
+  // Amélioration : une case de carte occupée est-elle admise ?
   //
   // ⚠ SANS CETTE ADMISSION, LE SERVEUR LIT CHAQUE CASE : une vraie carte ou la
-  // marque d'un créateur refuse la pièce, un ENCHANTEMENT l'admet, et
-  // l'amélioration le retire.
+  // marque d'un créateur refuse la pièce, un ENCHANTEMENT l'admet. Admises ou non,
+  // les cases ressortent telles quelles : l'amélioration ne touche pas aux cartes.
   bool cards_allowed = false;
+  // Amélioration : la recette tire-t-elle des options ? Le serveur vide alors
+  // les CINQ cases d'options avant de tirer : celles que la pièce portait partent.
+  bool rerolls_options = false;
   // Les objets que le serveur range parmi les enchantements, triés. Partagés par
   // toutes les recettes d'un même livre ; nul, aucune carte n'en est un.
   std::shared_ptr<const std::vector<std::uint32_t>> enchant_card_ids;
@@ -96,14 +97,14 @@ enum class LaphineRefusal : std::uint8_t {
 // dépose perdra plus que nécessaire.
 struct LaphineWarnings {
   bool refined_above_need = false;
-  // Des cartes que le dépôt emporte ou garde : jamais vrai quand
-  // `replaced_enchants` les nomme déjà.
+  // Synthèse seulement : des cartes que la pile consommée emporte.
   bool has_cards = false;
-  // Les enchantements que l'amélioration retirera, dans l'ordre des cases.
-  std::vector<std::uint32_t> replaced_enchants;
+  // Amélioration seulement : les options que le tirage remplacera, dans l'ordre
+  // des cases.
+  std::vector<ItemOption> replaced_options;
 
   [[nodiscard]] bool any() const noexcept {
-    return refined_above_need || has_cards || !replaced_enchants.empty();
+    return refined_above_need || has_cards || !replaced_options.empty();
   }
 };
 
