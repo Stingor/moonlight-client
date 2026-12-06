@@ -335,7 +335,9 @@ void Armory::Forget() {
 std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
   std::vector<ArmoryOrder> expired;
   std::erase_if(orders_, [this, now_ms, &expired](const ArmoryOrder& order) {
-    if (order.command == ArmoryCommand::kOpen && receiving_) {
+    // LE SERVEUR RÉPOND : une liste arrive, la sienne ou celle, écartée, d'une
+    // ouverture abandonnée que suit son verdict.
+    if (order.command == ArmoryCommand::kOpen && (receiving_ || list_skipped_)) {
       return false;
     }
     if (order.command == ArmoryCommand::kLooks && looks_.receiving()) {

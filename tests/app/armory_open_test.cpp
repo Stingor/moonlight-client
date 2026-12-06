@@ -578,6 +578,41 @@ TEST_CASE("Une liste écartée se redemande en chargeant, sans se dire incomplè
   CHECK(view.pieces.size() == kOneSword.size());
 }
 
+TEST_CASE("Une liste écartée qui s'éternise ne fait pas expirer l'ouverture qui attend",
+          "[app][armory]") {
+  Bench bench;
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  const std::uint32_t abandoned_serial = bench.open_serial;
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // La liste de l'ouverture abandonnée commence, et dure au-delà du délai
+  // de grâce de la nouvelle.
+  const auto total = static_cast<std::uint16_t>(kOneSword.size());
+  bench.Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
+  REQUIRE_FALSE(bench.desk.armory().receiving());
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs;
+  bench.Do({});
+  CHECK(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
+  {
+    const ArmoryView& view = bench.Compose();
+    CHECK(view.loading);
+    CHECK_FALSE(view.unheld);
+    CHECK(view.notice.empty());
+  }
+  bench.Feed(ArmoryListFrame(kOneSword));
+  bench.Feed(ArmoryListEndFrame(total));
+  bench.Feed(ArmoryVerdictFrame(
+      {.cmd = Wire(ArmoryCommand::kOpen), .arg = abandoned_serial, .count = total}));
+  // La nouvelle reçoit sa liste.
+  bench.ServeList(bench.open_serial);
+  CHECK(bench.desk.armory().open());
+  CHECK_FALSE(bench.desk.armory().list_incomplete());
+  CHECK(bench.Compose().pieces.size() == kOneSword.size());
+}
+
 TEST_CASE("Rouvrir aussitôt : la réponse de l'ouverture abandonnée ne vaut pas pour la nouvelle",
           "[app][armory]") {
   Bench bench;
