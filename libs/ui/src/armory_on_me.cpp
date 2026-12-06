@@ -82,7 +82,9 @@ void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const S
   RefreshArmoryOnMeOrder(state, view);
   const ImGuiStyle& style = ImGui::GetStyle();
   const float count_height = std::max(ImGui::GetFrameHeight(), SkinSmallButtonHeight(art));
-  const float table_height = -(bottom_room + count_height + 2.0F * style.ItemSpacing.y);
+  const float below = bottom_room + count_height + 2.0F * style.ItemSpacing.y;
+  const float table_height = -below;
+  NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(), below);
   // Sans pièce sur moi, la table le dit ; avec, c'est la recherche qui les
   // cache toutes.
   const char* const empty_text =

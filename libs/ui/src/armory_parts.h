@@ -94,6 +94,20 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view);
 // Refait l'ordre des cartes de set, si la révision ou la recherche a changé.
 void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 
+// LA HAUTEUR D'UNE LIGNE DE LA TABLE : son icône, ou ses deux lignes de texte.
+[[nodiscard]] float ArmoryPieceRowHeight();
+
+// LA PLACE QU'UNE TABLE DES PIÈCES GARDE AU MOINS : son en-tête et deux
+// lignes. Sans elle, ImGui la réduirait à quatre pixels, et ce qui la suit
+// sortirait de la fenêtre par le bas.
+[[nodiscard]] float ArmoryPieceTableLeastHeight();
+
+// L'ONGLET DIT LA HAUTEUR SOUS LAQUELLE IL NE TIENT PLUS : ce qui est déjà
+// posé au-dessus du curseur, `table` pour la table, `below` pour ce qui la
+// suit, pied de la fenêtre compris, et la marge du bas. Voir
+// `ArmoryWindowState::least_height`.
+void NoteArmoryLeastHeight(ArmoryWindowState& state, float table, float below);
+
 // Une ligne de la table, haute de `row_height`.
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         const ArmoryView& view, const SkinArt& art, float row_height,

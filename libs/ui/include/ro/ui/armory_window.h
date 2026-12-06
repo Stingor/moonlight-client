@@ -282,6 +282,10 @@ struct ArmoryWindowState {
   // quelle que soit la main qui l'a fermée : le verrou est alors à rendre au
   // serveur. `app` le remet à faux quand la session se termine.
   bool shown = false;
+  // LA HAUTEUR SOUS LAQUELLE L'ONGLET MONTRÉ NE TIENT PLUS, en pixels d'écran,
+  // mesurée à l'image précédente : la fenêtre ne descend pas en dessous.
+  // Zéro pour un onglet qui se contente de la taille minimale.
+  float least_height = 0.0F;
   bool raise = false;
   // L'onglet montré, tel que la barre l'a dit à la dernière image.
   ArmoryTab tab = ArmoryTab::kSets;

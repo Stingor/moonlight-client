@@ -350,7 +350,10 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
   ImGui::SetNextWindowSize(ImVec2(Px(kArmoryFirstWidthPixels), Px(kArmoryFirstHeightPixels)),
                            ImGuiCond_FirstUseEver);
   ImGui::SetNextWindowSizeConstraints(
-      ImVec2(Px(kArmoryLeastWidthPixels), Px(kArmoryLeastHeightPixels)), ImVec2(FLT_MAX, FLT_MAX));
+      ImVec2(Px(kArmoryLeastWidthPixels),
+             std::max(Px(kArmoryLeastHeightPixels), state.least_height)),
+      ImVec2(FLT_MAX, FLT_MAX));
+  state.least_height = 0.0F;
   SetNextWindowBulletClickable(core::Tr("Menu de l'armurerie"));
   state.shown = true;
   const bool body_shown = BeginSkinnedWindow(state.title.c_str(), &state.open, art);

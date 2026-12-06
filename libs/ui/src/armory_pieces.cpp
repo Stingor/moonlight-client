@@ -31,6 +31,8 @@ constexpr float kSortComboPixels = 120.0F;
 // pixels d'art. La colonne de la pièce prend ce qui reste.
 constexpr float kSetsColumnPixels = 130.0F;
 constexpr float kPlaceColumnPixels = 110.0F;
+// Les lignes qu'une table garde au moins, quelle que soit la fenêtre.
+constexpr float kArmoryLeastTableRows = 2.0F;
 
 // La zone de dépôt : son cadre, et le liseré qui s'allume quand on y porte un
 // objet de l'Inventory.
@@ -177,6 +179,23 @@ void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const Ski
 
 }  // namespace
 
+float ArmoryPieceRowHeight() {
+  return std::max(Px(kArmoryRowIconPixels),
+                  2.0F * ImGui::GetTextLineHeight() + ImGui::GetStyle().ItemSpacing.y);
+}
+
+float ArmoryPieceTableLeastHeight() {
+  const ImGuiStyle& style = ImGui::GetStyle();
+  const float header = ImGui::GetTextLineHeight() + 2.0F * style.CellPadding.y;
+  const float row = ArmoryPieceRowHeight() + 2.0F * style.CellPadding.y;
+  return header + kArmoryLeastTableRows * row;
+}
+
+void NoteArmoryLeastHeight(ArmoryWindowState& state, float table, float below) {
+  const float above = ImGui::GetCursorScreenPos().y - ImGui::GetWindowPos().y;
+  state.least_height = above + table + below + ImGui::GetStyle().WindowPadding.y;
+}
+
 void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                           const ArmoryPieceTable& table, ArmoryWindowAction& action) {
   const auto flags = ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuter |
@@ -196,8 +215,7 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
       "##geste", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, gesture_width);
   ImGui::TableHeadersRow();
 
-  const float row_height = std::max(Px(kArmoryRowIconPixels), 2.0F * ImGui::GetTextLineHeight() +
-                                                                  ImGui::GetStyle().ItemSpacing.y);
+  const float row_height = ArmoryPieceRowHeight();
   if (table.order.empty()) {
     ImGui::TableNextRow();
     ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
@@ -356,8 +374,9 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
   const float zone_height =
       2.0F * ImGui::GetTextLineHeight() + 2.0F * style.FramePadding.y + style.ItemSpacing.y;
   const float count_height = std::max(ImGui::GetFrameHeight(), SkinSmallButtonHeight(art));
-  const float table_height =
-      -(bottom_room + zone_height + count_height + 3.0F * style.ItemSpacing.y);
+  const float below = bottom_room + zone_height + count_height + 3.0F * style.ItemSpacing.y;
+  const float table_height = -below;
+  NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(), below);
   DrawArmoryPieceTable(
       state, view, art,
       ArmoryPieceTable{.id = "##pieces",
