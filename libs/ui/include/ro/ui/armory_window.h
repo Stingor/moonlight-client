@@ -221,7 +221,10 @@ struct ArmoryView {
   // l'armurerie accepterait : le compte du bouton « Ranger l'équipement non
   // porté ».
   int unworn_count = 0;
-  // LA LISTE ARRIVE EN MORCEAUX : elle n'est pas encore entière.
+  // LA FENÊTRE ATTEND SA LISTE : elle arrive en morceaux, ou l'ouverture est
+  // partie, ou attend de se rejouer après un refus pour la vitesse, sans que la
+  // session tienne déjà l'armurerie. Rien n'y est encore sûr : les gestes se
+  // grisent (`ArmoryGesturesShut`), et la fenêtre ne se dit pas vide.
   bool loading = false;
   // UN AUTRE COMPTE DE JEU DU MÊME COMPTE MOONLIGHT TIENT L'ARMURERIE : tous les
   // gestes se grisent.
