@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,9 +34,15 @@ void ArmoryDesk::ComposeReveal() {
     return;
   }
   const std::span<const ro::ui::ArmoryLookView> looks = looks_.looks();
-  std::vector<std::string> names;
-  for (const ArmoryLookRevealed& revealed : reveals_.all()) {
-    names.push_back(ArmoryLookName(revealed.item_id, tables_));
+  // LA PHRASE NE SE REFAIT QU'AVEC LA FILE : les noms y sont déjà.
+  if (reveal_notice_revision_ != reveals_.revision()) {
+    reveal_notice_revision_ = reveals_.revision();
+    std::vector<std::string> names;
+    names.reserve(reveals_.all().size());
+    for (const ArmoryLookRevealed& revealed : reveals_.all()) {
+      names.push_back(revealed.name);
+    }
+    reveal_notice_ = ArmoryLooksOpenedNotice(names, reveals_.untold()).text;
   }
   for (const ArmoryLookRevealed& revealed : reveals_.shown()) {
     const auto look =
@@ -48,7 +55,6 @@ void ArmoryDesk::ComposeReveal() {
                                      .rank = revealed.rank,
                                      .colour = ArmoryLookReveals::ColourOf(revealed, now_ms_)});
   }
-  reveal_notice_ = ArmoryLooksOpenedNotice(names).text;
   view_.reveal = ro::ui::ArmoryRevealView{.looks = reveal_views_,
                                           .more = reveals_.more(),
                                           .total = armory_.looks().total(),
@@ -141,14 +147,18 @@ void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
         armory_.InFlight(news.answering->command, news.answering->arg)) {
       return false;
     }
+    std::vector<std::string> news_names;
+    news_names.reserve(news.item_ids.size());
+    for (const std::uint32_t item_id : news.item_ids) {
+      news_names.push_back(ArmoryLookName(item_id, tables_));
+    }
     // LE PANNEAU NE S'OUVRE QUE SUR L'ARMURERIE TENUE : rendue entre-temps, la
     // fenêtre s'est fermée.
     if (armory_.open()) {
-      reveals_.Receive(news, now_ms);
+      reveals_.Receive(news, news_names, now_ms);
     }
-    for (const std::uint32_t item_id : news.item_ids) {
-      names.push_back(ArmoryLookName(item_id, tables_));
-    }
+    names.insert(names.end(), std::make_move_iterator(news_names.begin()),
+                 std::make_move_iterator(news_names.end()));
     return true;
   });
   if (!names.empty()) {

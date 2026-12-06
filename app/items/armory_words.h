@@ -67,9 +67,11 @@ struct ArmoryUnwornTally {
 
 // DES LOOKS QUI VIENNENT DE S'OUVRIR, par leurs noms, en une ligne : « Look
 // ouvert : X. Le costume est rangé dans l'armurerie (onglet Pièces). » Au-delà
-// de `kArmoryLookNamesShown`, les suivants se comptent.
+// de `kArmoryLookNamesShown`, les suivants se comptent ; `untold` : ceux qui
+// n'ont plus de nom, comptés en plus.
 inline constexpr std::size_t kArmoryLookNamesShown = 3;
-[[nodiscard]] ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names);
+[[nodiscard]] ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names,
+                                                   std::size_t untold = 0);
 
 // LE NOM D'UN SET NEUF, que le joueur renomme ensuite : « Set 3 ». `rank` : le
 // numéro proposé.

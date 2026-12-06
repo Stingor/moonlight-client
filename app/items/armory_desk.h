@@ -274,6 +274,8 @@ class ArmoryDesk {
   ArmoryLookReveals reveals_;
   std::vector<ro::ui::ArmoryLookRevealView> reveal_views_;
   std::string reveal_notice_;
+  // La révision de la file sur laquelle la phrase s'est composée.
+  std::optional<std::uint32_t> reveal_notice_revision_;
   // LE BILAN D'UN LOT ARRÊTÉ PAR UN PLAFOND attend la composition qui suit :
   // le sac y dit ce que chaque étagère a laissé.
   bool unworn_summary_due_ = false;

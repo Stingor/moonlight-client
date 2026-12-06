@@ -263,8 +263,8 @@ ArmoryNotice ArmoryUnwornSummary(const ArmoryUnwornTally& tally) {
       .tone = pieces_left + costumes_left > 0 ? ArmoryTone::kRefusal : ArmoryTone::kDone};
 }
 
-ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names) {
-  if (names.size() == 1) {
+ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names, std::size_t untold) {
+  if (names.size() == 1 && untold == 0) {
     return ArmoryNotice{
         .text = BracesFilled(
             Tr("Look ouvert : {}. Le costume est rangé dans l'armurerie (onglet Pièces)."),
@@ -278,8 +278,8 @@ ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names) {
     }
     listed += names[rank];
   }
-  if (names.size() > shown) {
-    listed = BracesFilled(Tr("{} et {} autres"), {listed, std::to_string(names.size() - shown)});
+  if (const std::size_t others = names.size() - shown + untold; others > 0) {
+    listed = BracesFilled(Tr("{} et {} autres"), {listed, std::to_string(others)});
   }
   return ArmoryNotice{
       .text = BracesFilled(

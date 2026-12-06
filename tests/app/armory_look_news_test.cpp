@@ -369,6 +369,25 @@ TEST_CASE("Révélation : le dépôt qui ouvre un look le montre, avec son rang,
   CHECK(RevealOf(bench).looks.empty());
 }
 
+TEST_CASE("Révélation : la phrase du panneau suit la file, et seulement elle") {
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> hat = {kHatLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, hat));
+  bench.DepositDone();
+  const std::vector<std::string> first = {Named(kHatLook)};
+  CHECK(RevealOf(bench).notice == moonclient::ArmoryLooksOpenedNotice(first).text);
+  // Un second dépôt ouvre la cape : la phrase se refait sur les deux.
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> cape = {kCapeLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(3, cape));
+  bench.DepositDone();
+  const std::vector<std::string> both = {Named(kHatLook), Named(kCapeLook)};
+  CHECK(RevealOf(bench).notice == moonclient::ArmoryLooksOpenedNotice(both).text);
+  REQUIRE(RevealOf(bench).looks.size() == 2);
+}
+
 TEST_CASE(
     "Révélation : l'onglet Looks jamais affiché, un dépôt qui ouvre un look se dit et se montre") {
   Bench bench;

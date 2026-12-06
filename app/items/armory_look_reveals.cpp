@@ -4,21 +4,43 @@
 
 namespace moonclient {
 
-void ArmoryLookReveals::Receive(const ro::sim::ArmoryLookNews& news, std::uint32_t now_ms) {
+void ArmoryLookReveals::Receive(const ro::sim::ArmoryLookNews& news,
+                                std::span<const std::string> names, std::uint32_t now_ms) {
   if (!news.by_storing()) {
     return;
   }
   // LES RANGS : la trame dit le compte des acquis APRÈS elle ; ses looks neufs
   // en sont les derniers, dans son ordre.
   int rank = news.acquired - static_cast<int>(news.item_ids.size());
-  for (const std::uint32_t item_id : news.item_ids) {
+  for (std::size_t index = 0; index < news.item_ids.size(); ++index) {
+    const std::uint32_t item_id = news.item_ids[index];
     ++rank;
     if (std::ranges::find(revealed_, item_id, &ArmoryLookRevealed::item_id) != revealed_.end()) {
       continue;
     }
+    ++revision_;
+    // ⚠ UN LOOK COMPTÉ ne se reconnaît plus : le serveur n'annonce un look
+    // neuf qu'une fois, et un doublon au-delà du plafond ne fait que gonfler
+    // le compte.
+    if (revealed_.size() >= kArmoryRevealHeld) {
+      ++untold_;
+      continue;
+    }
     revealed_.push_back(
-        ArmoryLookRevealed{.item_id = item_id, .rank = rank, .revealed_ms = now_ms});
+        ArmoryLookRevealed{.item_id = item_id,
+                           .rank = rank,
+                           .revealed_ms = now_ms,
+                           .name = index < names.size() ? names[index] : std::string()});
   }
+}
+
+void ArmoryLookReveals::Close() noexcept {
+  if (revealed_.empty() && untold_ == 0) {
+    return;
+  }
+  revealed_.clear();
+  untold_ = 0;
+  ++revision_;
 }
 
 std::span<const ArmoryLookRevealed> ArmoryLookReveals::shown() const noexcept {
@@ -27,7 +49,7 @@ std::span<const ArmoryLookRevealed> ArmoryLookReveals::shown() const noexcept {
 }
 
 int ArmoryLookReveals::more() const noexcept {
-  return static_cast<int>(revealed_.size() - shown().size());
+  return static_cast<int>(revealed_.size() - shown().size() + untold_);
 }
 
 float ArmoryLookReveals::ColourOf(const ArmoryLookRevealed& look, std::uint32_t now_ms) noexcept {
