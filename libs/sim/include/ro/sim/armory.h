@@ -423,9 +423,13 @@ class Armory {
   bool blocked_ = false;
   bool receiving_ = false;
   bool list_incomplete_ = false;
-  // Rendue pendant que son ouverture était en vol : ce qui répond à cette
-  // ouverture-là ne vaut plus rien.
-  bool open_abandoned_ = false;
+  // LES OUVERTURES SANS VERDICT, expirées comprises, et parmi elles les plus
+  // anciennes, qu'une fermeture a abandonnées. Le serveur répond dans l'ordre
+  // — une liste, puis le verdict — : chaque réponse revient à la plus
+  // ancienne ouverture qui l'attend, et celle d'une ouverture abandonnée ne
+  // vaut plus rien, ni pour la session ni pour une ouverture plus récente.
+  std::uint32_t opens_unanswered_ = 0;
+  std::uint32_t opens_abandoned_ = 0;
   std::optional<std::uint32_t> open_due_ms_;
 
   bool unworn_running_ = false;

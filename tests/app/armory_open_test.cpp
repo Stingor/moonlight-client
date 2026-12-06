@@ -421,6 +421,48 @@ TEST_CASE("Refermer pendant l'ouverture : la liste qui lui répond ne rouvre rie
   CHECK(bench.Compose().pieces.size() == kOneSword.size());
 }
 
+TEST_CASE("Refermer après l'expiration de l'ouverture : sa liste tardive ne rouvre rien",
+          "[app][armory]") {
+  Bench bench;
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // L'ouverture reste sans réponse au-delà du délai de grâce, puis la fenêtre
+  // se referme : le verrou est rendu.
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs;
+  bench.Do({});
+  REQUIRE_FALSE(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  // La réponse arrive enfin.
+  bench.ServeList();
+  CHECK_FALSE(bench.desk.armory().open());
+  CHECK(bench.desk.armory().pieces().empty());
+}
+
+TEST_CASE("Rouvrir aussitôt : la réponse de l'ouverture abandonnée ne vaut pas pour la nouvelle",
+          "[app][armory]") {
+  Bench bench;
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // LA RÉPONSE DE LA PREMIÈRE : ni la liste ni le verdict ne comptent, et la
+  // nouvelle ouverture attend toujours la sienne.
+  bench.ServeList();
+  CHECK_FALSE(bench.desk.armory().open());
+  CHECK(bench.desk.armory().pieces().empty());
+  CHECK(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
+  CHECK(bench.Compose().loading);
+  CHECK(bench.Compose().notice.empty());
+  // La sienne arrive.
+  bench.ServeList();
+  CHECK(bench.desk.armory().open());
+  CHECK_FALSE(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
+  CHECK(bench.Compose().pieces.size() == kOneSword.size());
+}
+
 TEST_CASE("Une ouverture qui échoue alors que la session tenait l'armurerie la lui retire",
           "[app][armory]") {
   Bench bench;

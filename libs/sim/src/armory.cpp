@@ -58,7 +58,7 @@ void Armory::ForgetPieces() {
 
 void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces,
                        std::vector<std::string> holder_names) {
-  if (open_abandoned_) {
+  if (opens_abandoned_ > 0) {
     return;
   }
   ForgetPieces();
@@ -169,6 +169,17 @@ void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
 }
 
 void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
+  if (verdict.command == ArmoryCommand::kOpen) {
+    if (opens_unanswered_ > 0) {
+      --opens_unanswered_;
+    }
+    // LE VERDICT D'UNE OUVERTURE ABANDONNÉE : il ne dit rien, ne lève la
+    // commande d'aucune ouverture plus récente, et ne juge pas la session.
+    if (opens_abandoned_ > 0) {
+      --opens_abandoned_;
+      return;
+    }
+  }
   last_verdict_ = verdict;
   ++verdict_arrival_;
 
@@ -186,9 +197,7 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
 
   // Ce que le verdict dit de la SESSION, jamais des pièces.
   if (verdict.command == ArmoryCommand::kOpen) {
-    if (!open_abandoned_) {
-      JudgeOpen(verdict.result, sent_ms);
-    }
+    JudgeOpen(verdict.result, sent_ms);
   } else if (verdict.result == ArmoryResult::kInUse) {
     blocked_ = true;
     open_ = false;
@@ -245,7 +254,7 @@ void Armory::NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t no
     return;
   }
   if (command == ArmoryCommand::kOpen) {
-    open_abandoned_ = false;
+    ++opens_unanswered_;
     open_due_ms_.reset();
   }
   orders_.push_back(ArmoryOrder{.command = command, .arg = arg, .sent_ms = now_ms});
@@ -261,7 +270,9 @@ void Armory::NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t no
 }
 
 void Armory::Close() {
-  open_abandoned_ = open_abandoned_ || receiving_ || InFlight(ArmoryCommand::kOpen, 0);
+  // TOUTE OUVERTURE SANS VERDICT est abandonnée, même expirée : sa liste
+  // tardive ne rouvrirait qu'une armurerie dont le serveur a repris le verrou.
+  opens_abandoned_ = opens_unanswered_;
   open_due_ms_.reset();
   ForgetPieces();
   looks_.Forget();
@@ -274,6 +285,9 @@ void Armory::Close() {
 
 void Armory::Forget() {
   Close();
+  // Une session neuve : rien de l'ancienne ne lui répondra.
+  opens_unanswered_ = 0;
+  opens_abandoned_ = 0;
   last_verdict_.reset();
 }
 
