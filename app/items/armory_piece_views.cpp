@@ -420,12 +420,16 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     view.costume_places = places.costume;
     view.holder = armory.HolderName(piece);
     view.pending = armory.PiecePending(piece.piece_no);
-    // SUR MOI : le sac dit si elle est portée, et si un dépôt de sa place est
-    // parti. La photo du serveur ne vaut qu'à défaut.
+    view.favorite = piece.item.favorite;
+    view.favorite_pending = armory.InFlight(ro::sim::ArmoryCommand::kFavorite, piece.piece_no);
+    // SUR MOI : le sac dit si elle est portée, si un dépôt de sa place est
+    // parti, et son étoile — celle que l'Inventory change sans que la ligne
+    // le sache. La photo du serveur ne vaut qu'à défaut.
     if (piece.where == ArmoryWhere::kOnMe) {
       const InventoryItem* const held = in_bag[rank];
       view.lost = held == nullptr;
       view.worn = held != nullptr && held->equipped();
+      view.favorite = held != nullptr ? held->favorite : view.favorite;
       view.pending = view.pending || (held != nullptr && armory.BagSlotPending(held->client_slot));
       view.bag_slot = held != nullptr ? held->client_slot : std::uint16_t{0};
     }

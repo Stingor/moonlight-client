@@ -19,6 +19,7 @@
 #include "ro/ui/skin_widgets.h"
 
 #include "armory_parts.h"
+#include "favorite_star.h"
 #include "ui_scale.h"
 
 namespace ro::ui {
@@ -26,12 +27,14 @@ namespace {
 
 // Les tris, dans l'ordre de `ArmorySort`.
 constexpr std::array<const char*, kArmorySortCount> kSortLabels = {
-    core::TrText("Nom"), core::TrText("Emplacement"), core::TrText("Endroit"),
-    core::TrText("Sets")};
+    core::TrText("Nom"), core::TrText("Emplacement"), core::TrText("Endroit"), core::TrText("Sets"),
+    core::TrText("Favoris d'abord")};
 
 // LA CLÉ QUE CHAQUE COLONNE TRIE ; celle des gestes ne trie pas.
 [[nodiscard]] std::optional<ArmorySort> SortOfColumn(int column) noexcept {
   switch (static_cast<ArmoryColumn>(column)) {
+    case ArmoryColumn::kFavorite:
+      return ArmorySort::kFavorite;
     case ArmoryColumn::kPiece:
       return ArmorySort::kName;
     case ArmoryColumn::kSets:
@@ -53,6 +56,8 @@ constexpr std::array<const char*, kArmorySortCount> kSortLabels = {
       return ArmoryColumnRank(ArmoryColumn::kSets);
     case ArmorySort::kPlace:
       return ArmoryColumnRank(ArmoryColumn::kPlace);
+    case ArmorySort::kFavorite:
+      return ArmoryColumnRank(ArmoryColumn::kFavorite);
     case ArmorySort::kFamily:
       break;
   }
@@ -111,6 +116,9 @@ int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& righ
     case ArmorySort::kName:
       order = left.name.compare(right.name);
       break;
+    case ArmorySort::kFavorite:
+      order = by(!left.favorite, !right.favorite);
+      break;
   }
   if (descending) {
     order = -order;
@@ -123,7 +131,7 @@ int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& righ
 
 namespace {
 
-// La pièce passe-t-elle la recherche et les deux cases ? La famille est à part :
+// La pièce passe-t-elle la recherche et les trois cases ? La famille est à part :
 // les comptes des filtres en dépendent, pas elle d'eux.
 [[nodiscard]] bool PassesCommonFilters(const ArmoryWindowState& state, const ArmoryView& view,
                                        const ArmoryPieceView& piece, std::string_view needle) {
@@ -131,6 +139,9 @@ namespace {
     return false;
   }
   if (state.outside_sets_only && !piece.set_nos.empty()) {
+    return false;
+  }
+  if (state.favorites_only && !piece.favorite) {
     return false;
   }
   return ArmoryPieceMatches(piece, view.sets, needle);
@@ -166,7 +177,7 @@ void DrawFamilyFilters(ArmoryWindowState& state, const SkinArt& art) {
   }
 }
 
-// Les deux cases et le tri, sur une ligne quand elle tient.
+// Les trois cases et le tri, sur une ligne quand elle tient.
 void DrawFilterLine(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art) {
   std::array<char, 96> wearable = {};
   if (view.character_name.empty()) {
@@ -183,6 +194,10 @@ void DrawFilterLine(ArmoryWindowState& state, const ArmoryView& view, const Skin
   std::array<char, 64> outside = {};
   std::snprintf(outside.data(), outside.size(), "%s###hors_set", core::Tr("Hors set"));
   static_cast<void>(SkinCheckBox(outside.data(), &state.outside_sets_only, art));
+  ImGui::SameLine();
+  std::array<char, 64> favorites = {};
+  std::snprintf(favorites.data(), favorites.size(), "%s###favoris", core::Tr("Favoris"));
+  static_cast<void>(SkinCheckBox(favorites.data(), &state.favorites_only, art));
 
   const char* const sort_title = core::Tr("Tri");
   const float sort_width =
@@ -253,6 +268,31 @@ void NoteArmoryLeastHeight(ArmoryWindowState& state, float table, float below) {
 
 namespace {
 
+// LES EN-TÊTES, comme `TableHeadersRow` les pose, et une étoile creuse sur
+// celui des favoris, qui n'a pas de mot.
+void DrawHeaders() {
+  ImGui::TableNextRow(ImGuiTableRowFlags_Headers, ImGui::TableGetHeaderRowHeight());
+  for (int column = 0; column < kArmoryColumnCount; ++column) {
+    if (!ImGui::TableSetColumnIndex(column)) {
+      continue;
+    }
+    ImGui::PushID(column);
+    ImGui::TableHeader(ImGui::TableGetColumnName(column));
+    ImGui::PopID();
+    if (column != ArmoryColumnRank(ArmoryColumn::kFavorite)) {
+      continue;
+    }
+    const ImVec2 least = ImGui::GetItemRectMin();
+    const ImVec2 most = ImGui::GetItemRectMax();
+    DrawFavoriteStar(ImGui::GetWindowDrawList(),
+                     ImVec2((least.x + most.x) * 0.5F, (least.y + most.y) * 0.5F),
+                     Px(kFavoriteStarRadius), false, ImGui::GetColorU32(ImGuiCol_Text));
+    if (ImGui::IsItemHovered()) {
+      SkinTooltipFormat("%s", core::Tr("Favoris"));
+    }
+  }
+}
+
 // LES EN-TÊTES ET LE TRI RESTENT D'ACCORD. Un clic sur un en-tête change le
 // tri ; un tri changé ailleurs — le combo — pose sa flèche. À la première
 // image, l'en-tête reçoit le tri, quoi que la table se rappelle.
@@ -309,6 +349,10 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
                    SkinSmallButtonWidth(core::Tr("Équiper"), art),
                SkinSmallButtonWidth(core::Tr("Ranger"), art));
   ImGui::TableSetupScrollFreeze(0, 1);
+  // L'ÉTOILE : une colonne étroite, triable — les favorites d'abord.
+  ImGui::TableSetupColumn("###etoile",
+                          ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize,
+                          ImGui::GetFrameHeight());
   ImGui::TableSetupColumn(core::Tr("Équipement"), ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(core::Tr("Sets"), ImGuiTableColumnFlags_WidthFixed,
                           Px(kSetsColumnPixels));
@@ -320,7 +364,7 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   if (table.sort != nullptr) {
     SyncHeaderSort(*table.sort);
   }
-  ImGui::TableHeadersRow();
+  DrawHeaders();
 
   const float row_height = ArmoryPieceRowHeight();
   if (table.order.empty()) {
@@ -487,7 +531,8 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   const std::string_view needle(state.search);
   if (state.order_ready && state.order_revision == view.revision && state.order_search == needle &&
       state.order_family == state.family && state.order_wearable_only == state.wearable_only &&
-      state.order_outside_sets_only == state.outside_sets_only && state.order_sort == state.sort &&
+      state.order_outside_sets_only == state.outside_sets_only &&
+      state.order_favorites_only == state.favorites_only && state.order_sort == state.sort &&
       state.order_sort_descending == state.sort_descending) {
     return;
   }
@@ -497,6 +542,7 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   state.order_family = state.family;
   state.order_wearable_only = state.wearable_only;
   state.order_outside_sets_only = state.outside_sets_only;
+  state.order_favorites_only = state.favorites_only;
   state.order_sort = state.sort;
   state.order_sort_descending = state.sort_descending;
 

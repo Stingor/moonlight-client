@@ -1,5 +1,6 @@
 // Une ligne de la table des pièces. Voir `armory_parts.h`.
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <string>
@@ -14,6 +15,7 @@
 #include "ro/ui/skin_widgets.h"
 
 #include "armory_parts.h"
+#include "favorite_star.h"
 #include "item_grid.h"
 #include "ui_scale.h"
 #include "ui_text.h"
@@ -41,6 +43,20 @@ enum class RowGesture : std::uint8_t { kNone, kTake, kStore };
       return RowGesture::kNone;
   }
   return RowGesture::kNone;
+}
+
+// L'ÉTOILE SE CHANGE-T-ELLE D'ICI ? Pas d'une pièce sortie par un autre
+// personnage, ni d'une pièce que l'Inventory n'a plus, ni pendant que la
+// précédente attend son verdict.
+[[nodiscard]] bool StarOpen(const ArmoryPieceView& piece, const ArmoryView& view) noexcept {
+  return !ArmoryGesturesShut(view) && !piece.favorite_pending &&
+         piece.place != ArmoryPlace::kElsewhere && !piece.lost;
+}
+
+void ToggleStar(const ArmoryPieceView& piece, ArmoryWindowAction& action) {
+  action.verb = ArmoryVerb::kFavorite;
+  action.piece_no = piece.piece_no;
+  action.favorite = !piece.favorite;
 }
 
 // Joue le geste de la ligne.
@@ -127,8 +143,9 @@ void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
   EndSkinTooltip();
 }
 
-// LE MENU DE LA LIGNE : son geste, et la description.
-void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, ArmoryWindowAction& action) {
+// LE MENU DE LA LIGNE : son geste, l'étoile, et la description.
+void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, bool star_open,
+                 ArmoryWindowAction& action) {
   if (!BeginSkinPopupContextItem("menu")) {
     return;
   }
@@ -150,6 +167,13 @@ void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, ArmoryWindowA
   }
   if (gesture != RowGesture::kNone) {
     ImGui::Separator();
+  }
+  // ⚠ À LA MÊME PLACE QUE DANS LE SAC ET LE STORAGE : séparée des gestes, ce
+  // n'est pas un déplacement.
+  if (ImGui::MenuItem(
+          piece.favorite ? core::Tr("Retirer des favoris") : core::Tr("Ajouter aux favoris"),
+          nullptr, false, star_open)) {
+    ToggleStar(piece, action);
   }
   if (ImGui::MenuItem(core::Tr("Décrire"))) {
     action.describe_id = piece.item_id;
@@ -198,6 +222,38 @@ void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const Ski
   }
 }
 
+// LA CASE DE L'ÉTOILE : pleine pour une favorite, creuse sinon, et un clic la
+// change. Grisée, elle dit pourquoi.
+void DrawStarCell(const ArmoryPieceView& piece, bool star_open, float row_height,
+                  ArmoryWindowAction& action) {
+  const ImVec2 at = ImGui::GetCursorScreenPos();
+  const float side = ImGui::GetContentRegionAvail().x;
+  ImGui::BeginDisabled(!star_open);
+  if (ImGui::InvisibleButton("##etoile", ImVec2(std::max(side, 1.0F), row_height))) {
+    ToggleStar(piece, action);
+  }
+  ImGui::EndDisabled();
+  const bool hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+  const ImU32 hollow =
+      ImGui::GetColorU32(hovered && star_open ? ImGuiCol_Text : ImGuiCol_TextDisabled);
+  DrawFavoriteStar(ImGui::GetWindowDrawList(), ImVec2(at.x + side * 0.5F, at.y + row_height * 0.5F),
+                   Px(kFavoriteStarRadius), piece.favorite, hollow);
+  if (!hovered) {
+    return;
+  }
+  action.hovered_piece = piece.piece_no;
+  if (piece.place == ArmoryPlace::kElsewhere) {
+    const std::string holder(piece.holder);
+    SkinTooltipFormat(core::Tr("Sortie par %s : son étoile se change depuis ce personnage."),
+                      holder.c_str());
+  } else if (piece.lost) {
+    SkinTooltipFormat("%s", core::Tr("L'Inventory n'a plus cette pièce."));
+  } else if (star_open) {
+    SkinTooltipFormat(
+        "%s", piece.favorite ? core::Tr("Retirer des favoris") : core::Tr("Ajouter aux favoris"));
+  }
+}
+
 }  // namespace
 
 void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
@@ -232,7 +288,13 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
   ImGui::PushID(static_cast<int>(piece.piece_no));
   const bool gestures_open = !ArmoryGesturesShut(view) && !piece.pending;
+  const bool star_open = StarOpen(piece, view);
   const RowGesture gesture = GestureOf(piece);
+
+  // ── Son étoile ────────────────────────────────────────────────────────────
+  if (ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kFavorite))) {
+    DrawStarCell(piece, star_open, row_height, action);
+  }
 
   // ── La pièce : l'icône, le nom, et dessous ses cards ───────────────────────
   ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
@@ -241,9 +303,15 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
       "##piece", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
       ImVec2(0.0F, row_height));
   const bool held = ImGui::IsItemActive();
-  // Le double-clic reprend une pièce rangée.
-  if (clicked && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-      gesture == RowGesture::kTake && gestures_open) {
+  const ImGuiIO& keys = ImGui::GetIO();
+  if (clicked && keys.KeyCtrl) {
+    // CTRL + CLIC : l'étoile, comme sur une ligne du storage.
+    if (star_open) {
+      ToggleStar(piece, action);
+    }
+  } else if (clicked && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
+             gesture == RowGesture::kTake && gestures_open) {
+    // Le double-clic reprend une pièce rangée.
     Perform(gesture, piece, action);
   }
   // AVANT L'INFOBULLE ET LE MENU : ImGui rattache la source au dernier objet
@@ -256,7 +324,15 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     action.hovered_id = piece.item_id;
     DrawPieceTooltip(piece, view);
   }
-  DrawRowMenu(piece, gestures_open, action);
+  // MAJ + CLIC DROIT : l'étoile, comme dans le sac, à la place du menu. Au
+  // relâchement, comme le menu qui s'ouvre sur le même bouton.
+  if (keys.KeyShift && ImGui::IsItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
+    if (star_open) {
+      ToggleStar(piece, action);
+    }
+  } else {
+    DrawRowMenu(piece, gestures_open, star_open, action);
+  }
   if (held || ImGui::IsPopupOpen("menu")) {
     state.held_piece = piece.piece_no;
   }

@@ -82,6 +82,7 @@ class ArmoryOptions {
     int family = 0;
     bool wearable_only = false;
     bool outside_sets_only = false;
+    bool favorites_only = false;
     int pieces_sort = 0;
     bool pieces_descending = false;
     int on_me_sort = 0;

@@ -132,9 +132,10 @@ void ClickHeader(ArmoryProbe& probe, int column) {
   probe.Settle();
 }
 
-constexpr int kNameColumn = 0;
-constexpr int kSetsColumn = 1;
-constexpr int kPlaceColumn = 2;
+// La première colonne est celle de l'étoile.
+constexpr int kNameColumn = 1;
+constexpr int kSetsColumn = 2;
+constexpr int kPlaceColumn = 3;
 
 }  // namespace
 

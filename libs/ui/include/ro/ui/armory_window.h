@@ -223,6 +223,11 @@ struct ArmoryPieceView {
   // UNE COMMANDE LA CONCERNANT EST PARTIE, sans réponse encore : son geste se
   // grise, pour qu'un second clic ne la redemande pas.
   bool pending = false;
+  // L'ÉTOILE DES FAVORIS. Sur moi, celle de l'Inventory, que le sac et le
+  // storage montrent aussi ; sinon, celle de sa ligne.
+  bool favorite = false;
+  // Son étoile attend le verdict du serveur : la case se grise.
+  bool favorite_pending = false;
   // SA PLACE DANS L'INVENTORY, pour une pièce sur moi que le sac tient et pour
   // un objet du sac ; zéro sinon. C'est ce qu'un objet tiré de l'Inventory
   // désigne.
@@ -330,8 +335,10 @@ enum class ArmorySort : std::uint8_t {
   // Hors set d'abord, puis par le nom du premier de ses sets, dans l'ordre
   // des noms.
   kSets,
+  // Les favorites d'abord.
+  kFavorite,
 };
-inline constexpr std::size_t kArmorySortCount = 4;
+inline constexpr std::size_t kArmorySortCount = 5;
 
 // LE TRI D'UNE TABLE PAR SES EN-TÊTES : la clé, vide quand aucune flèche n'est
 // posée, et le sens.
@@ -416,6 +423,7 @@ struct ArmoryWindowState {
   std::optional<ArmoryFamily> family;
   bool wearable_only = false;
   bool outside_sets_only = false;
+  bool favorites_only = false;
   ArmorySort sort = ArmorySort::kName;
   // LE SENS DU TRI, qu'un second clic sur l'en-tête inverse. Le nom départage
   // toujours dans l'ordre montant.
@@ -436,6 +444,7 @@ struct ArmoryWindowState {
   std::optional<ArmoryFamily> order_family;
   bool order_wearable_only = false;
   bool order_outside_sets_only = false;
+  bool order_favorites_only = false;
   ArmorySort order_sort = ArmorySort::kName;
   bool order_sort_descending = false;
 
@@ -492,6 +501,8 @@ enum class ArmoryVerb : std::uint8_t {
   kDeposit,
   // Tout l'équipement de l'Inventory que le personnage ne porte pas.
   kStoreUnworn,
+  // `piece_no`, `favorite` : l'étoile des favoris de la pièce, posée ou ôtée.
+  kFavorite,
 
   // ── Les sets : `set_no` désigne le set ─────────────────────────────────────
   // Un set neuf : vide, ou depuis ce que le personnage porte (`from_worn`),
@@ -528,6 +539,8 @@ struct ArmoryWindowAction {
   std::string set_name;
   bool from_worn = false;
   bool store_replaced = false;
+  // `kFavorite` : l'étoile voulue.
+  bool favorite = false;
   // La pièce sous la souris, et son objet pour l'aperçu de description.
   std::optional<std::uint32_t> hovered_piece;
   std::uint32_t hovered_id = 0;

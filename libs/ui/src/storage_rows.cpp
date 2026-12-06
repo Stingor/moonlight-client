@@ -11,42 +11,13 @@
 #include "ro/ui/count_field.h"
 #include "ro/ui/skin_popup.h"
 
+#include "favorite_star.h"
 #include "item_grid.h"
 #include "table_cells.h"
 #include "transfer_freeze.h"
 
 namespace ro::ui {
 namespace {
-
-// L'ÉTOILE D'UN FAVORI, posée sur le coin haut-gauche de son icône.
-//
-// ⚠ DESSINÉE ET NON PEINTE : l'installation n'a pas d'image d'étoile à cette
-// taille. Cinq branches, un
-// contour sombre pour qu'elle se détache d'une icône claire.
-constexpr ImU32 kFavoriteStarBody = IM_COL32(255, 205, 40, 255);
-constexpr ImU32 kFavoriteStarEdge = IM_COL32(60, 40, 0, 220);
-constexpr float kFavoriteStarRadius = 5.0F;
-constexpr int kStarPoints = 5;
-// Le creux d'une étoile à cinq branches : la moitié du rayon, à peu de chose
-// près — c'est ce rapport qui la fait lire comme une étoile et non comme une
-// fleur.
-constexpr float kStarInnerRatio = 0.5F;
-
-void DrawFavoriteStar(ImDrawList* into, ImVec2 center, float radius) {
-  std::array<ImVec2, kStarPoints * 2> points{};
-  // ⚠ LA PREMIÈRE POINTE EN HAUT : un quart de tour en arrière, sinon l'étoile
-  // est posée sur la pointe et se lit de travers.
-  constexpr float kQuarterTurn = 1.57079632679F;
-  for (int rank = 0; rank < kStarPoints * 2; ++rank) {
-    const float angle = static_cast<float>(rank) * 3.14159265358979F / kStarPoints - kQuarterTurn;
-    const float reach = rank % 2 == 0 ? radius : radius * kStarInnerRatio;
-    points[static_cast<std::size_t>(rank)] =
-        ImVec2(center.x + std::cos(angle) * reach, center.y + std::sin(angle) * reach);
-  }
-  into->AddConvexPolyFilled(points.data(), static_cast<int>(points.size()), kFavoriteStarBody);
-  into->AddPolyline(points.data(), static_cast<int>(points.size()), kFavoriteStarEdge,
-                    ImDrawFlags_Closed, 1.0F);
-}
 
 // Ce qu'une ligne réserve à son icône. Calé sur la hauteur d'une rangée de
 // texte : une icône plus haute ferait respirer la table

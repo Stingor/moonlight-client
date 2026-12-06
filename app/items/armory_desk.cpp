@@ -242,6 +242,13 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
             .set_name = SetName(asked.set_no)});
       }
       break;
+    case ArmoryVerb::kFavorite:
+      // L'ARGUMENT EST LE SENS : 1 pose l'étoile, 0 la retire.
+      Send(ro::net::ArmoryRequest{.command = ArmoryCommand::kFavorite,
+                                  .arg = static_cast<std::uint32_t>(asked.favorite),
+                                  .piece_no = asked.piece_no},
+           ArmorySubject{.piece_name = PieceName(asked.piece_no)}, link, world, now_ms);
+      break;
     case ArmoryVerb::kStoreUnworn:
       if (armory_.unworn_running()) {
         Refuse(ArmoryLocalRefusal::kUnwornRunning, now_ms);
@@ -471,11 +478,12 @@ bool ArmoryDesk::Send(const ro::net::ArmoryRequest& request, ArmorySubject subje
                       ro::net::Connection& link, const ro::sim::World& world,
                       std::uint32_t now_ms) {
   const ArmoryCommand command = request.command;
+  const std::uint32_t key = ro::sim::ArmoryOrderKey(command, request.arg, request.piece_no);
   if (!Served(world)) {
     Refuse(UnservedRefusal(world), now_ms);
     return false;
   }
-  if (command != ArmoryCommand::kClose && armory_.InFlight(command, request.arg)) {
+  if (command != ArmoryCommand::kClose && armory_.InFlight(command, key)) {
     Refuse(ArmoryLocalRefusal::kAlreadyAsked, now_ms);
     return false;
   }
@@ -491,7 +499,7 @@ bool ArmoryDesk::Send(const ro::net::ArmoryRequest& request, ArmorySubject subje
     lock_asked_ = true;
   }
   if (command != ArmoryCommand::kClose) {
-    sent_.push_back(Sent{.command = command, .arg = request.arg, .subject = std::move(subject)});
+    sent_.push_back(Sent{.command = command, .arg = key, .subject = std::move(subject)});
   }
   return true;
 }
@@ -532,10 +540,11 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   // Les noms retenus au départ : la pièce ou le set a pu quitter la liste
   // avant le verdict.
   ArmorySubject subject;
+  const std::uint32_t key = ro::sim::ArmoryOrderKey(verdict.command, verdict.arg, verdict.piece_no);
   if (const auto sent = std::ranges::find_if(sent_,
-                                             [&verdict](const Sent& candidate) {
+                                             [&verdict, key](const Sent& candidate) {
                                                return candidate.command == verdict.command &&
-                                                      candidate.arg == verdict.arg;
+                                                      candidate.arg == key;
                                              });
       sent != sent_.end()) {
     subject = std::move(sent->subject);

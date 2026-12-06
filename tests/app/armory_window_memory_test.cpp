@@ -50,7 +50,9 @@ struct Session {
   state.family = ArmoryFamily::kHead;
   state.wearable_only = true;
   state.outside_sets_only = true;
-  state.sort = ArmorySort::kPlace;
+  state.favorites_only = true;
+  // Le dernier tri : son rang se relit.
+  state.sort = ArmorySort::kFavorite;
   state.sort_descending = true;
   state.on_me_header.key = ArmorySort::kSets;
   state.on_me_header.descending = true;
@@ -85,6 +87,7 @@ TEST_CASE("Armurerie : l'onglet, les tris et les filtres reviennent à la séanc
   CHECK(state.family == tuned.family);
   CHECK(state.wearable_only);
   CHECK(state.outside_sets_only);
+  CHECK(state.favorites_only);
   CHECK(state.sort == tuned.sort);
   CHECK(state.sort_descending);
   CHECK(state.on_me_header.key == tuned.on_me_header.key);

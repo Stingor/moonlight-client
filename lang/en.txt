@@ -27088,3 +27088,12 @@ tr: Ctrl + right click: description · Alt + right click or drag: remove from th
 
 fr: Ce personnage ne peut pas porter cette pièce.
 tr: This character cannot wear this piece.
+
+fr: Favoris d'abord
+tr: Favorites first
+
+fr: Sortie par %s : son étoile se change depuis ce personnage.
+tr: Taken out by %s: its star is changed from that character.
+
+fr: L'Inventory n'a plus cette pièce.
+tr: The Inventory no longer holds this piece.

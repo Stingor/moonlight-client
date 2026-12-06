@@ -25,6 +25,8 @@ inline constexpr std::size_t kArmoryNameBytes = 24;
 inline constexpr std::size_t kArmoryOptionSlots = 5;
 inline constexpr std::size_t kArmoryCardSlots = 4;
 inline constexpr std::uint8_t kArmoryIdentified = 0x01;
+// Le bit de l'étoile des favoris, dans le même drapeau d'EQUIPITEM_INFO.
+inline constexpr std::uint8_t kArmoryFavoriteItem = 0x04;
 // Le drapeau d'une entrée qui compte sous le plafond des costumes.
 inline constexpr std::uint8_t kArmoryCostumeEntry = 0x02;
 // Le plafond des costumes d'un début de liste, sauf demande.
@@ -43,6 +45,8 @@ struct ArmoryEntrySpec {
   std::uint32_t worn = 0;
   std::uint32_t first_card = 0;
   std::uint8_t refine = 0;
+  // Le drapeau d'EQUIPITEM_INFO, son dernier octet.
+  std::uint8_t item_flags = kArmoryIdentified;
 };
 
 // La longueur, écrite une fois la trame entière.
@@ -89,7 +93,7 @@ inline void PutArmoryEntry(std::vector<std::uint8_t>& bytes, const ArmoryEntrySp
   }
   bytes.push_back(spec.refine);
   bytes.push_back(0);  // grade
-  bytes.push_back(kArmoryIdentified);
+  bytes.push_back(spec.item_flags);
 }
 
 // `announced` : le nombre écrit dans l'en-tête, s'il doit mentir.

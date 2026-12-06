@@ -27088,3 +27088,12 @@ tr: Ctrl + clic derecho: descripción · Alt + clic derecho o arrastrar: quitar 
 
 fr: Ce personnage ne peut pas porter cette pièce.
 tr: Este personaje no puede llevar esta pieza.
+
+fr: Favoris d'abord
+tr: Favoritas primero
+
+fr: Sortie par %s : son étoile se change depuis ce personnage.
+tr: Sacada por %s: su estrella se cambia desde ese personaje.
+
+fr: L'Inventory n'a plus cette pièce.
+tr: El Inventory ya no tiene esta pieza.

@@ -199,6 +199,8 @@ class ArmoryDesk {
   // rend qu'un numéro, et la pièce ou le set a pu disparaître entre-temps.
   struct Sent {
     ro::sim::ArmoryCommand command = ro::sim::ArmoryCommand::kOpen;
+    // Ce que rend `ro::sim::ArmoryOrderKey` : l'argument, la pièce pour
+    // l'étoile.
     std::uint32_t arg = 0;
     ArmorySubject subject;
   };

@@ -19,7 +19,7 @@
 namespace ro::ui {
 
 // Les colonnes de la table des pièces, dans l'ordre de déclaration.
-enum class ArmoryColumn : int { kPiece, kSets, kPlace, kGesture };
+enum class ArmoryColumn : int { kFavorite, kPiece, kSets, kPlace, kGesture };
 inline constexpr int kArmoryColumnCount = static_cast<int>(ArmoryColumn::kGesture) + 1;
 
 [[nodiscard]] constexpr int ArmoryColumnRank(ArmoryColumn column) noexcept {
