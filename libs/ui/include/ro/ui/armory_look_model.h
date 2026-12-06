@@ -105,11 +105,11 @@ struct ArmoryTierColumns {
 };
 
 // LES COLONNES DANS `widest`, l'écart `gap` entre deux d'entre elles. Le seuil
-// et le nom gardent leur largeur ; la récompense prend sa largeur si elle
-// tient, sinon le reste, et passe à la ligne dans sa colonne. Elle ne descend
-// pas sous `kArmoryTierRewardLeastShare` de `widest` : une colonne plus étroite
-// ne tiendrait qu'un mot par ligne.
-inline constexpr float kArmoryTierRewardLeastShare = 0.25F;
+// garde sa largeur. Si le nom et la récompense tiennent dans le reste, ils
+// gardent la leur ; sinon ils se le partagent, chacun en gardant au moins
+// `kArmoryTierColumnShare` s'il en a besoin, et passent à la ligne dans leur
+// colonne. La somme des colonnes et des écarts ne dépasse jamais `widest`.
+inline constexpr float kArmoryTierColumnShare = 0.5F;
 [[nodiscard]] ArmoryTierColumns ArmoryTierColumnsWithin(const ArmoryTierColumns& natural, float gap,
                                                         float widest);
 // LE PROCHAIN PALIER, et ce qui manque encore pour l'atteindre.

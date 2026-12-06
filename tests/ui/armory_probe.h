@@ -76,6 +76,8 @@ struct ArmoryProbe {
   ro::ui::SkinArt art = PlainArmoryArt();
   ro::ui::ArmoryWindowState state;
   ArmorySample sample;
+  // L'écran de l'essai.
+  ro::ui::Viewport viewport = kArmoryViewport;
   // Une autre fenêtre, dessinée dans la même image : la source d'un glisser.
   std::function<void()> also;
 
@@ -86,7 +88,7 @@ struct ArmoryProbe {
   }
 
   ro::ui::ArmoryWindowAction Frame() {
-    ui.BeginFrame(kArmoryViewport, kArmoryFrameSeconds);
+    ui.BeginFrame(viewport, kArmoryFrameSeconds);
     if (also) {
       also();
     }

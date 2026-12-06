@@ -253,52 +253,81 @@ TEST_CASE("Looks : les colonnes de l'infobulle des paliers tiennent dans leur bo
   const ro::ui::ArmoryTierColumns narrow = ro::ui::ArmoryTierColumnsWithin(kNatural, kGap, kNarrow);
   CHECK(narrow.count == kNatural.count);
   CHECK(narrow.count + narrow.name + narrow.reward + 2.0F * kGap == kNarrow);
-  // Trop étroite : la récompense garde sa part de la borne.
+  // Trop étroite : le nom et la récompense se partagent le reste, à parts
+  // égales, et la ligne remplit encore la borne.
   const ro::ui::ArmoryTierColumns tight = ro::ui::ArmoryTierColumnsWithin(kNatural, kGap, kTight);
-  CHECK(tight.reward == kTight * ro::ui::kArmoryTierRewardLeastShare);
+  const float shared = kTight - kNatural.count - 2.0F * kGap;
+  CHECK(tight.name == shared * ro::ui::kArmoryTierColumnShare);
+  CHECK(tight.reward == shared * ro::ui::kArmoryTierColumnShare);
+  CHECK(tight.count + tight.name + tight.reward + 2.0F * kGap == kTight);
+  // Un nom long et une récompense courte : la récompense garde sa largeur, le
+  // nom prend le reste et passe à la ligne.
+  constexpr ro::ui::ArmoryTierColumns kLongNamed{.count = 90.0F, .name = 400.0F, .reward = 50.0F};
+  const ro::ui::ArmoryTierColumns long_named =
+      ro::ui::ArmoryTierColumnsWithin(kLongNamed, kGap, kNarrow);
+  CHECK(long_named.reward == kLongNamed.reward);
+  CHECK(long_named.count + long_named.name + long_named.reward + 2.0F * kGap == kNarrow);
 }
 
-TEST_CASE("Looks : l'infobulle des paliers ne rogne rien, à aucune échelle",
+TEST_CASE("Looks : l'infobulle des paliers ne rogne rien, à aucune échelle ni taille d'écran",
           "[ui][armory][looks]") {
-  constexpr std::string_view kLongName = "Le Grand Couturier de la garde-robe";
+  constexpr std::string_view kLongName =
+      "Le Grand Couturier de la garde-robe des mille et une nuits";
   constexpr std::string_view kLongReward =
       "500 points, et le titre « Mille visages de la haute couture moonlight »";
   constexpr ImU32 kReachedColor = IM_COL32(214, 170, 60, 255);
-  for (const float scale :
-       {ro::ui::kSmallestInterfaceScale, 1.0F, 1.5F, ro::ui::kLargestInterfaceScale}) {
-    INFO("échelle " << scale);
-    LooksProbe probe(kFullCatalog);
-    for (ArmoryLookTierView& tier : probe.collection.tiers) {
-      tier.name = kLongName;
-      tier.reward = kLongReward;
-    }
-    probe.ui.SetInterfaceScale(scale);
-    probe.Settle();
-    // La barre des paliers est au-dessus de la grille : la première bulle
-    // haute d'une ligne par palier, en descendant, est la sienne.
-    const ImGuiWindow& window = ArmoryProbe::Window();
-    const float x = window.Pos.x + window.Size.x * 0.5F;
-    const ImGuiWindow* tooltip = nullptr;
-    for (float y = window.Pos.y; y < window.Pos.y + window.Size.y && tooltip == nullptr;
-         y += kSweepStepPixels) {
-      static_cast<void>(probe.MoveTo(ImVec2(x, y)));
-      const ImGuiWindow* shown = ImGui::FindWindowByName("##Tooltip_00");
-      // La hauteur d'une ligne de la bulle, à son échelle à elle.
-      if (shown != nullptr && shown->Active &&
-          shown->ContentSize.y >= static_cast<float>(kThresholds.size()) * shown->FontRefSize) {
-        tooltip = shown;
+  // Les écrans de l'essai, et l'échelle la plus petite qu'on y essaie.
+  struct Screen {
+    ro::ui::Viewport viewport;
+    float least_scale = 0.0F;
+  };
+  constexpr std::array<Screen, 2> kScreens = {
+      Screen{.viewport = ro::test_support::kArmoryViewport,
+             .least_scale = ro::ui::kSmallestInterfaceScale},
+      Screen{.viewport = {.width_px = 1024.0F, .height_px = 768.0F}, .least_scale = 1.0F}};
+  for (const Screen& screen : kScreens) {
+    for (const float scale :
+         {ro::ui::kSmallestInterfaceScale, 1.0F, 1.5F, ro::ui::kLargestInterfaceScale}) {
+      if (scale < screen.least_scale) {
+        continue;
       }
+      INFO("écran " << screen.viewport.width_px << " ; échelle " << scale);
+      LooksProbe probe(kFullCatalog);
+      probe.viewport = screen.viewport;
+      for (ArmoryLookTierView& tier : probe.collection.tiers) {
+        tier.name = kLongName;
+        tier.reward = kLongReward;
+      }
+      probe.ui.SetInterfaceScale(scale);
+      probe.Settle();
+      // La barre des paliers est au-dessus de la grille : la première bulle
+      // haute d'une ligne par palier, en descendant, est la sienne. La souris
+      // reste dans l'écran, même si la fenêtre en sort.
+      const ImGuiWindow& window = ArmoryProbe::Window();
+      const float right = std::min(window.Pos.x + window.Size.x, screen.viewport.width_px);
+      const float bottom = std::min(window.Pos.y + window.Size.y, screen.viewport.height_px);
+      const float x = (window.Pos.x + right) * 0.5F;
+      const ImGuiWindow* tooltip = nullptr;
+      for (float y = window.Pos.y; y < bottom && tooltip == nullptr; y += kSweepStepPixels) {
+        static_cast<void>(probe.MoveTo(ImVec2(x, y)));
+        const ImGuiWindow* shown = ImGui::FindWindowByName("##Tooltip_00");
+        // La hauteur d'une ligne de la bulle, à son échelle à elle.
+        if (shown != nullptr && shown->Active &&
+            shown->ContentSize.y >= static_cast<float>(kThresholds.size()) * shown->FontRefSize) {
+          tooltip = shown;
+        }
+      }
+      REQUIRE(tooltip != nullptr);
+      // RIEN N'EST ROGNÉ : ce que le texte occupe tient entre les marges.
+      CAPTURE(tooltip->ContentSize.x, tooltip->Size.x, tooltip->WindowPadding.x);
+      CHECK(tooltip->ContentSize.x + 2.0F * tooltip->WindowPadding.x <= tooltip->Size.x + 1.0F);
+      CHECK(tooltip->Size.x <= ImGui::GetIO().DisplaySize.x);
+      // Le palier atteint garde sa couleur.
+      const bool reached_drawn =
+          std::ranges::any_of(tooltip->DrawList->VtxBuffer,
+                              [](const ImDrawVert& vertex) { return vertex.col == kReachedColor; });
+      CHECK(reached_drawn);
     }
-    REQUIRE(tooltip != nullptr);
-    // RIEN N'EST ROGNÉ : ce que le texte occupe tient entre les marges.
-    CAPTURE(tooltip->ContentSize.x, tooltip->Size.x, tooltip->WindowPadding.x);
-    CHECK(tooltip->ContentSize.x + 2.0F * tooltip->WindowPadding.x <= tooltip->Size.x + 1.0F);
-    CHECK(tooltip->Size.x <= ImGui::GetIO().DisplaySize.x);
-    // Le palier atteint garde sa couleur.
-    const bool reached_drawn =
-        std::ranges::any_of(tooltip->DrawList->VtxBuffer,
-                            [](const ImDrawVert& vertex) { return vertex.col == kReachedColor; });
-    CHECK(reached_drawn);
   }
 }
 

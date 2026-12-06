@@ -166,8 +166,9 @@ void DrawSlotFilters(ArmoryLooksState& looks, const SkinArt& art) {
 
 // L'infobulle de la barre : chaque palier, atteint ou non, en trois colonnes
 // alignées — son seuil, son nom, ce qu'il rapporte. Elle s'élargit à ses
-// lignes jusqu'à sa borne ; au-delà, la récompense passe à la ligne dans sa
-// colonne. Rien n'y est rogné, à aucune échelle ni dans aucune langue.
+// lignes jusqu'à sa borne ; au-delà, le nom et la récompense passent à la
+// ligne dans leur colonne. Rien n'y est rogné, à aucune échelle, dans aucune
+// langue ni aucune taille d'écran.
 void DrawTiersTooltip(std::span<const ArmoryLookTierView> tiers, int acquired) {
   std::vector<const ArmoryLookTierView*> sorted;
   sorted.reserve(tiers.size());
@@ -198,8 +199,11 @@ void DrawTiersTooltip(std::span<const ArmoryLookTierView> tiers, int acquired) {
     const ImU32 color = tier.threshold <= acquired ? kTierMarkReached : faint;
     const float start = ImGui::GetCursorPosX();
     ColoredText(color, counts[rank]);
-    ImGui::SameLine(start + columns.count + gap);
+    const float name_x = start + columns.count + gap;
+    ImGui::SameLine(name_x);
+    ImGui::PushTextWrapPos(name_x + columns.name);
     ColoredText(color, tier.name);
+    ImGui::PopTextWrapPos();
     if (!tier.reward.empty()) {
       const float reward_x = start + columns.count + columns.name + 2.0F * gap;
       ImGui::SameLine(reward_x);

@@ -116,10 +116,13 @@ std::string ArmoryLookTierCountLabel(const ArmoryLookTierView& tier) {
 ArmoryTierColumns ArmoryTierColumnsWithin(const ArmoryTierColumns& natural, float gap,
                                           float widest) {
   ArmoryTierColumns columns = natural;
-  const float left = widest - natural.count - natural.name - 2.0F * gap;
-  if (natural.reward > left) {
-    columns.reward = std::max(left, std::min(natural.reward, widest * kArmoryTierRewardLeastShare));
+  const float shared = std::max(0.0F, widest - natural.count - 2.0F * gap);
+  if (natural.name + natural.reward <= shared) {
+    return columns;
   }
+  columns.reward =
+      std::min(natural.reward, std::max(shared - natural.name, shared * kArmoryTierColumnShare));
+  columns.name = std::min(natural.name, shared - columns.reward);
   return columns;
 }
 
