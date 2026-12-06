@@ -104,8 +104,15 @@ struct Bench {
     world.session().server_rules_received = true;
   }
 
+  // Le numéro de la dernière ouverture reçue.
+  std::uint32_t open_serial = 0;
+
   [[nodiscard]] std::vector<std::uint8_t> Command(int timeout_ms = 2000) {
-    return server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms);
+    std::vector<std::uint8_t> bytes = server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms);
+    if (const std::uint32_t serial = ro::test_support::ArmoryOpenSerialOf(bytes); serial != 0) {
+      open_serial = serial;
+    }
+    return ro::test_support::WithoutOpenSerial(std::move(bytes));
   }
   [[nodiscard]] bool Silent() { return Command(kSilenceMs).empty(); }
   [[nodiscard]] bool Asked(ArmoryCommand command) {
@@ -124,13 +131,13 @@ struct Bench {
     Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .result = Wire(result)}));
   }
   // Ce que le serveur répond à une ouverture qu'il accepte : la liste, puis
-  // le verdict.
-  void ServeList() {
+  // le verdict, qui renvoie `serial` ; nul : sans numéro.
+  void ServeList(std::uint32_t serial = 0) {
     const auto total = static_cast<std::uint16_t>(kOneSword.size());
     Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
     Feed(ArmoryListFrame(kOneSword));
     Feed(ArmoryListEndFrame(total));
-    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = total}));
+    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .arg = serial, .count = total}));
   }
   const ArmoryView& Compose() {
     desk.Compose(moonclient::ArmoryTables{}, world);
@@ -457,6 +464,51 @@ TEST_CASE("Refermer après l'expiration de l'ouverture : sa liste tardive ne rou
   bench.ServeList();
   CHECK_FALSE(bench.desk.armory().open());
   CHECK(bench.desk.armory().pieces().empty());
+}
+
+TEST_CASE("Une ouverture que le serveur a tue ne fait pas écarter les listes suivantes",
+          "[app][armory]") {
+  Bench bench;
+  // Une rafale : la première ouverture reçoit sa réponse, la seconde aucune
+  // — le serveur tait ses refus au-delà de sa cadence.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  const std::uint32_t answered = bench.open_serial;
+  bench.ServeList(answered);
+  REQUIRE(bench.desk.armory().open());
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  CHECK(bench.open_serial != answered);
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+
+  // LA RÉOUVERTURE : sa liste arrive derrière l'ouverture tue, que rien ne
+  // distingue encore ; son verdict la nomme, et la liste se redemande une fois.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList(bench.open_serial);
+  CHECK(bench.desk.armory().open());
+  CHECK(bench.desk.armory().list_incomplete());
+  bench.Do({});
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList(bench.open_serial);
+  CHECK_FALSE(bench.desk.armory().list_incomplete());
+  CHECK(bench.Compose().pieces.size() == kOneSword.size());
+  CHECK(bench.Compose().notice.empty());
+
+  // ET PLUS RIEN NE DÉRIVE : la prise suivante reçoit sa liste du premier coup.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList(bench.open_serial);
+  CHECK(bench.desk.armory().open());
+  CHECK_FALSE(bench.desk.armory().list_incomplete());
+  CHECK(bench.Compose().pieces.size() == kOneSword.size());
+  bench.Do({});
+  CHECK(bench.Silent());
 }
 
 TEST_CASE("Rouvrir aussitôt : la réponse de l'ouverture abandonnée ne vaut pas pour la nouvelle",

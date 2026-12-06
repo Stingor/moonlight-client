@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -159,6 +160,31 @@ inline std::vector<std::uint8_t> ArmoryCommandFrame(std::uint8_t cmd, std::uint3
   bytes.push_back(cmd);
   PutU32(bytes, arg);
   return Sealed(std::move(bytes));
+}
+
+// UNE OUVERTURE PORTE SON NUMÉRO dans `arg` (`ro::sim::Armory::NextOpenSerial`),
+// après l'opcode, la longueur et la commande.
+inline constexpr std::uint8_t kArmoryOpenWire = 0;
+inline constexpr std::size_t kArmoryCommandAt = 4;
+inline constexpr std::size_t kArmoryCommandArgAt = 5;
+
+// Le numéro d'une trame d'ouverture ; nul pour une autre trame.
+inline std::uint32_t ArmoryOpenSerialOf(const std::vector<std::uint8_t>& bytes) {
+  if (bytes.size() < kArmoryCommandArgAt + sizeof(std::uint32_t) ||
+      bytes[kArmoryCommandAt] != kArmoryOpenWire) {
+    return 0;
+  }
+  return ReadU32(bytes, kArmoryCommandArgAt);
+}
+
+// LA MÊME TRAME, son numéro d'ouverture effacé : un banc compare la commande,
+// pas le numéro, que le client choisit.
+inline std::vector<std::uint8_t> WithoutOpenSerial(std::vector<std::uint8_t> bytes) {
+  if (ArmoryOpenSerialOf(bytes) != 0) {
+    std::fill_n(bytes.begin() + static_cast<std::ptrdiff_t>(kArmoryCommandArgAt),
+                sizeof(std::uint32_t), std::uint8_t{0});
+  }
+  return bytes;
 }
 
 // La même, suivie d'un nom de set complété de zéros : créer, renommer.

@@ -164,7 +164,8 @@ struct Bench {
 
   // La commande que le serveur vient de recevoir, vide s'il n'a rien reçu.
   [[nodiscard]] std::vector<std::uint8_t> Command(int timeout_ms = 2000) {
-    return server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms);
+    return ro::test_support::WithoutOpenSerial(
+        server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms));
   }
   [[nodiscard]] bool Silent() { return Command(kSilenceMs).empty(); }
   // Une commande à suite : un nom de set, ou une pièce.

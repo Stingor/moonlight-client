@@ -531,7 +531,11 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
   if (armory.InFlight(command, sent_arg)) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie déjà en vol");
   }
-  return SendCommand(link, armory, request, sent_arg, now_ms);
+  // UNE OUVERTURE PORTE SON NUMÉRO : le serveur l'ignore et le renvoie dans
+  // son verdict, qui dit ainsi à laquelle il répond.
+  const std::uint32_t wire_arg =
+      command == sim::ArmoryCommand::kOpen ? armory.NextOpenSerial() : sent_arg;
+  return SendCommand(link, armory, request, wire_arg, now_ms);
 }
 
 core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& session,

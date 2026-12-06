@@ -361,14 +361,16 @@ TEST_CASE("Armurerie : la commande, octet pour octet, et ses refus", "[net][armo
       static_cast<ArmoryCommand>(static_cast<std::uint8_t>(ArmoryCommand::kLooks) + 1);
   CHECK_FALSE(ro::net::RequestArmory(link, session, armory, kUnknownCommand, 0, kNowMs));
 
-  // Le dépôt par place, et l'ouverture dont l'argument part nul.
+  // Le dépôt par place, et l'ouverture, qui porte son numéro et non
+  // l'argument de l'appelant.
   REQUIRE(ro::net::RequestArmory(link, session, armory, ArmoryCommand::kDeposit, kBagSlot, kNowMs));
   CHECK(armory.BagSlotPending(kBagSlot));
   REQUIRE(ro::net::RequestArmory(link, session, armory, ArmoryCommand::kOpen, 77, kNowMs));
   CHECK(armory.InFlight(ArmoryCommand::kOpen, 0));
   const std::vector<std::uint8_t> deposit = {0x7A, 0x0F, 9, 0, 2, kBagSlot, 0, 0, 0};
   CHECK(server.Receive(ro::proto::CzMoonlightArmoryCmd::kWireSize) == deposit);
-  const std::vector<std::uint8_t> open = {0x7A, 0x0F, 9, 0, 0, 0, 0, 0, 0};
+  CHECK(armory.NextOpenSerial() == 2);
+  const std::vector<std::uint8_t> open = {0x7A, 0x0F, 9, 0, 0, 1, 0, 0, 0};
   CHECK(server.Receive(ro::proto::CzMoonlightArmoryCmd::kWireSize) == open);
 
   // La demande des looks part elle aussi sans argument, sa règle annoncée.

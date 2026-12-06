@@ -90,7 +90,8 @@ struct Bench {
   }
 
   [[nodiscard]] std::vector<std::uint8_t> Command(int timeout_ms = 2000) {
-    return server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms);
+    return ro::test_support::WithoutOpenSerial(
+        server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms));
   }
   [[nodiscard]] bool Silent() { return Command(kSilenceMs).empty(); }
   [[nodiscard]] bool Asked(ArmoryCommand command) {

@@ -4,6 +4,7 @@
 #include "ro/sim/armory.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 #include "ro/sim/equip_location.h"
@@ -58,7 +59,8 @@ void Armory::ForgetPieces() {
 
 void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces,
                        std::vector<std::string> holder_names) {
-  if (opens_abandoned_ > 0) {
+  list_skipped_ = !pending_opens_.empty() && pending_opens_.front().abandoned;
+  if (list_skipped_) {
     return;
   }
   ForgetPieces();
@@ -168,17 +170,31 @@ void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
   looks_.ReceiveOpened(opened);
 }
 
-void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
+std::optional<bool> Armory::AnswerOpen(std::uint32_t serial) {
+  const auto answered = serial == 0
+                            ? pending_opens_.begin()
+                            : std::ranges::find(pending_opens_, serial, &PendingOpen::serial);
+  if (answered == pending_opens_.end()) {
+    return std::nullopt;
+  }
+  const bool abandoned = answered->abandoned;
+  pending_opens_.erase(pending_opens_.begin(), std::next(answered));
+  return abandoned;
+}
+
+void Armory::ReceiveVerdict(const ArmoryVerdict& answer) {
+  ArmoryVerdict verdict = answer;
+  bool list_skipped = false;
   if (verdict.command == ArmoryCommand::kOpen) {
-    if (opens_unanswered_ > 0) {
-      --opens_unanswered_;
-    }
     // LE VERDICT D'UNE OUVERTURE ABANDONNÉE : il ne dit rien, ne lève la
     // commande d'aucune ouverture plus récente, et ne juge pas la session.
-    if (opens_abandoned_ > 0) {
-      --opens_abandoned_;
+    const std::optional<bool> abandoned = AnswerOpen(verdict.arg);
+    list_skipped = std::exchange(list_skipped_, false);
+    if (abandoned.value_or(false)) {
       return;
     }
+    // Une ouverture se désigne sans son numéro, qui ne vit que sur le fil.
+    verdict.arg = 0;
   }
   last_verdict_ = verdict;
   ++verdict_arrival_;
@@ -198,6 +214,13 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& verdict) {
   // Ce que le verdict dit de la SESSION, jamais des pièces.
   if (verdict.command == ArmoryCommand::kOpen) {
     JudgeOpen(verdict.result, sent_ms);
+    // SA LISTE A ÉTÉ ÉCARTÉE, prise pour celle d'une ouverture abandonnée que
+    // le serveur avait tue : la session tient l'armurerie sans liste, et la
+    // fenêtre la redemande.
+    if (list_skipped && open_) {
+      list_incomplete_ = true;
+      ++revision_;
+    }
   } else if (verdict.result == ArmoryResult::kInUse) {
     blocked_ = true;
     open_ = false;
@@ -254,8 +277,13 @@ void Armory::NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t no
     return;
   }
   if (command == ArmoryCommand::kOpen) {
-    ++opens_unanswered_;
+    pending_opens_.push_back(PendingOpen{.serial = arg});
+    if (arg != 0) {
+      last_open_serial_ = arg;
+    }
     open_due_ms_.reset();
+    // Une ouverture se désigne sans son numéro.
+    arg = 0;
   }
   orders_.push_back(ArmoryOrder{.command = command, .arg = arg, .sent_ms = now_ms});
   ++orders_revision_;
@@ -272,7 +300,10 @@ void Armory::NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t no
 void Armory::Close() {
   // TOUTE OUVERTURE SANS VERDICT est abandonnée, même expirée : sa liste
   // tardive ne rouvrirait qu'une armurerie dont le serveur a repris le verrou.
-  opens_abandoned_ = opens_unanswered_;
+  for (PendingOpen& pending : pending_opens_) {
+    pending.abandoned = true;
+  }
+  list_skipped_ = false;
   open_due_ms_.reset();
   ForgetPieces();
   looks_.Forget();
@@ -286,8 +317,7 @@ void Armory::Close() {
 void Armory::Forget() {
   Close();
   // Une session neuve : rien de l'ancienne ne lui répondra.
-  opens_unanswered_ = 0;
-  opens_abandoned_ = 0;
+  pending_opens_.clear();
   last_verdict_.reset();
 }
 
@@ -316,6 +346,11 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
     StopUnworn();
   }
   return expired;
+}
+
+std::uint32_t Armory::NextOpenSerial() const noexcept {
+  const std::uint32_t next = last_open_serial_ + 1;
+  return next == 0 ? 1 : next;
 }
 
 bool Armory::OpenReplayDue(std::uint32_t now_ms) const noexcept {

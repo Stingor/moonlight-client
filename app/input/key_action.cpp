@@ -492,8 +492,9 @@ std::optional<std::string> TriggerAction(const KeyPress& to, ActionRef action_re
       break;
     case GameAction::kOpenArmory:
       // ⚠ OUVRIR LA PREND AU SERVEUR ; sans sa règle, la conversation dit
-      // pourquoi rien ne s'ouvre.
-      if (to.armory != nullptr && to.armory_window != nullptr && to.link != nullptr &&
+      // pourquoi rien ne s'ouvre. PAS SUR UNE RÉPÉTITION : la touche tenue
+      // enverrait une rafale d'ouvertures et de fermetures.
+      if (!repeat && to.armory != nullptr && to.armory_window != nullptr && to.link != nullptr &&
           to.world != nullptr) {
         to.armory->Toggle(*to.armory_window, *to.link, *to.world, to.now_ms);
       }

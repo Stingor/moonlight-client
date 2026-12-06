@@ -258,10 +258,11 @@ class Armory {
   // LE DÉBUT DE LA LISTE : le serveur vient de donner l'armurerie à cette
   // session. Les pièces et les sets d'avant s'oublient.
   //
-  // ⚠ IGNORÉ APRÈS UNE OUVERTURE ABANDONNÉE — la session a rendu l'armurerie
-  // pendant que son ouverture était en vol — jusqu'à la prochaine ouverture :
-  // cette liste-là répond à une demande retirée, et le serveur a déjà repris
-  // le verrou.
+  // ⚠ IGNORÉ QUAND LA PLUS ANCIENNE OUVERTURE SANS VERDICT EST ABANDONNÉE — la
+  // session a rendu l'armurerie après l'avoir envoyée : le serveur répond dans
+  // l'ordre, et cette liste-là répond à une demande retirée. Si le verdict
+  // qui suit est celui d'une ouverture vivante — l'abandonnée n'a jamais eu
+  // de réponse —, la liste est dite incomplète, et la fenêtre la redemande.
   //
   // `holder_names` : qui tient une pièce `kAway`, dans l'ordre de leur rang.
   void BeginList(std::uint16_t total, std::uint16_t max_pieces,
@@ -300,6 +301,12 @@ class Armory {
   // dit que la session ne tient pas l'armurerie — le serveur rend le verrou
   // quand ses listes échouent —, et la liste s'oublie. Le verdict d'une
   // ouverture abandonnée ne dit rien de la session.
+  //
+  // 🔴 LE VERDICT D'UNE OUVERTURE PORTE SON NUMÉRO (`NextOpenSerial`), et il
+  // retire aussi les ouvertures plus anciennes restées sans verdict : le
+  // serveur répond dans l'ordre, et il en tait certaines — au-delà de sa
+  // cadence de refus, ou pendant un changement de carte. Un numéro nul
+  // répond à la plus ancienne. `last_verdict` le rend sans son numéro.
   void ReceiveVerdict(const ArmoryVerdict& verdict);
 
   // ── Ce que le client envoie ─────────────────────────────────────────────
@@ -308,8 +315,8 @@ class Armory {
   // réponse, et c'est `Close` qui le suit.
   void NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t now_ms);
   // La session rend l'armurerie : tout s'oublie sauf la révision, et la liste
-  // n'est plus suivie. Rendue pendant que son ouverture était en vol, ce qui
-  // répond à cette ouverture ne compte plus.
+  // n'est plus suivie. Toute ouverture encore sans verdict, expirée comprise,
+  // est abandonnée : ce qui lui répond ne compte plus.
   void Close();
   // La session de zone est finie : tout s'oublie sauf la révision.
   void Forget();
@@ -323,6 +330,10 @@ class Armory {
   // plus, pendant que la leur arrive. Un lot de « Ranger
   // l'équipement non porté » qui expire arrête l'enchaînement.
   std::vector<ArmoryOrder> ExpireOrders(std::uint32_t now_ms);
+
+  // LE NUMÉRO DE LA PROCHAINE OUVERTURE, que son `arg` porte : le serveur
+  // l'ignore et le renvoie dans son verdict. Jamais nul.
+  [[nodiscard]] std::uint32_t NextOpenSerial() const noexcept;
 
   // L'OUVERTURE REFUSÉE POUR SA VITESSE EST-ELLE À REJOUER ? Vrai quand son
   // intervalle est passé et qu'aucune ouverture n'est en vol.
@@ -404,6 +415,10 @@ class Armory {
   void Upsert(const ArmoryPiece& piece);
   // Ce que le verdict d'une ouverture en cours dit de la session.
   void JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms);
+  // RETIRE L'OUVERTURE À LAQUELLE UN VERDICT RÉPOND, et celles, plus
+  // anciennes, que le serveur a tues. Vrai si elle était abandonnée ; rien
+  // si aucune ouverture n'attend ce numéro.
+  [[nodiscard]] std::optional<bool> AnswerOpen(std::uint32_t serial);
   void ForgetPieces();
 
   std::vector<ArmoryPiece> pieces_;
@@ -425,13 +440,20 @@ class Armory {
   bool blocked_ = false;
   bool receiving_ = false;
   bool list_incomplete_ = false;
-  // LES OUVERTURES SANS VERDICT, expirées comprises, et parmi elles les plus
-  // anciennes, qu'une fermeture a abandonnées. Le serveur répond dans l'ordre
-  // — une liste, puis le verdict — : chaque réponse revient à la plus
-  // ancienne ouverture qui l'attend, et celle d'une ouverture abandonnée ne
-  // vaut plus rien, ni pour la session ni pour une ouverture plus récente.
-  std::uint32_t opens_unanswered_ = 0;
-  std::uint32_t opens_abandoned_ = 0;
+  // UNE OUVERTURE PARTIE ET SANS VERDICT, expirée comprise.
+  struct PendingOpen {
+    // Son numéro, que le verdict renvoie ; nul : partie sans numéro.
+    std::uint32_t serial = 0;
+    // Une fermeture l'a abandonnée : ce qui lui répond ne vaut plus rien.
+    bool abandoned = false;
+  };
+  // De la plus ancienne à la plus récente. Le serveur répond dans l'ordre —
+  // une liste, puis le verdict — : une liste revient à la plus ancienne.
+  std::vector<PendingOpen> pending_opens_;
+  std::uint32_t last_open_serial_ = 0;
+  // La dernière liste a été écartée, prise pour la réponse d'une ouverture
+  // abandonnée ; le verdict qui suit dit si elle l'était.
+  bool list_skipped_ = false;
   std::optional<std::uint32_t> open_due_ms_;
 
   bool unworn_running_ = false;
