@@ -193,7 +193,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
 
 void ArmoryDesk::ComposeMannequins(const ro::render::ActorLook* body,
                                    std::span<const std::uint16_t> drawn) {
-  mannequins_.Refresh(armory_, body, drawn);
+  mannequins_.Refresh(armory_, body, drawn, now_ms_);
   ComposeSetEffects(body != nullptr, drawn);
   DressSets();
 }

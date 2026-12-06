@@ -91,20 +91,11 @@ class ArmoryLookVignettes {
   // mémoire des pantins reste bornée, et une nouvelle garde-robe ne relit le
   // corps qu'une fois par ce nombre de pantins.
   static constexpr std::size_t kPaintsPerStudio = 160;
-  // LES PANTINS ANIMÉS QUI CHANGENT D'IMAGE dans une image de jeu, au plus :
-  // ce sont les TÉLÉVERSEMENTS qu'il borne, pas les appels à `Animate`. Un
-  // pantin dont l'image ne change pas à cet instant ne compte pas, et le tour
-  // continue au suivant ; les autres attendent l'image suivante, à tour de
-  // rôle. Mesuré en Release au banc (`roc-cli armory looks-banc`), un pantin
-  // repeint coûte 0,17 ms, composition et téléversement compris : seize
-  // bornent l'image à 3 ms.
-  static constexpr std::size_t kAnimatedRepaintsPerFrame = 16;
-  // LE DÉCALAGE DE L'HORLOGE D'UN PANTIN, par numéro de sprite : deux capes de
-  // même cadence ne changent pas d'image ensemble, et la grille ne paie pas
-  // toutes ses peintures sur la même image. L'horloge décalée se réduit en
-  // ENTIER au tour de la toile, avant de devenir un `float` : la phase reste
-  // juste après des jours de séance, et au rebouclage de l'horloge du jeu.
-  static constexpr std::uint32_t kAnimationPhaseMsPerSprite = 97;
+  // Les mêmes bornes que les mannequins des sets, voir
+  // `kArmoryAnimatedRepaintsPerFrame` ; l'horloge se décale par numéro de
+  // sprite, voir `AnimateArmoryCanvas`.
+  static constexpr std::size_t kAnimatedRepaintsPerFrame = kArmoryAnimatedRepaintsPerFrame;
+  static constexpr std::uint32_t kAnimationPhaseMsPerSprite = kArmoryAnimationPhaseMsPerRank;
 
   void SeeStudioMaker(ArmoryLookStudioMaker make) { make_ = std::move(make); }
 

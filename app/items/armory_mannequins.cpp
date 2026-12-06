@@ -229,8 +229,21 @@ bool SameArmoryMannequinLook(const ro::render::ActorLook& left,
   return !before(left, right) && !before(right, left);
 }
 
+ro::ui::SkinImage AnimateArmoryCanvas(ArmoryMannequinCanvas& canvas, std::uint32_t now_ms,
+                                      std::uint32_t rank) {
+  const std::uint32_t loop_ms = canvas.loop_ms();
+  if (!canvas.animated() || loop_ms == 0) {
+    return {};
+  }
+  const std::uint64_t shifted_ms =
+      std::uint64_t{now_ms} + std::uint64_t{rank} * kArmoryAnimationPhaseMsPerRank;
+  const auto phase_ms = static_cast<std::uint32_t>(shifted_ms % loop_ms);
+  return canvas.Animate(static_cast<float>(phase_ms));
+}
+
 void ArmoryMannequins::Refresh(const ro::sim::Armory& armory, const ro::render::ActorLook* body,
-                               std::span<const std::uint16_t> drawn) {
+                               std::span<const std::uint16_t> drawn, std::uint32_t now_ms) {
+  animated_ = 0;
   if (body == nullptr) {
     Release();
     return;
@@ -238,6 +251,31 @@ void ArmoryMannequins::Refresh(const ro::sim::Armory& armory, const ro::render::
   // UN SET DISPARU LIBÈRE SA TOILE.
   std::erase_if(shelves_,
                 [&armory](const Shelf& shelf) { return armory.FindSet(shelf.set_no) == nullptr; });
+  ++frame_;
+  for (const std::uint16_t set_no : drawn) {
+    if (Shelf* const shelf = Find(set_no); shelf != nullptr) {
+      shelf->seen_frame = frame_;
+    }
+  }
+  // L'IMAGE DE CET INSTANT pour les mannequins animés posés, à tour de rôle
+  // et dans la limite de l'image.
+  const std::size_t count = shelves_.size();
+  std::size_t step = 0;
+  for (; step < count && animated_ < kArmoryAnimatedRepaintsPerFrame; ++step) {
+    Shelf& shelf = shelves_[(animation_turn_ + step) % count];
+    if (shelf.seen_frame != frame_ || shelf.canvas == nullptr) {
+      continue;
+    }
+    const ro::ui::SkinImage image = AnimateArmoryCanvas(*shelf.canvas, now_ms, shelf.set_no);
+    if (!image.usable()) {
+      continue;
+    }
+    if (image.id != shelf.image.id) {
+      ++animated_;
+    }
+    shelf.image = image;
+  }
+  animation_turn_ = count == 0 ? 0 : (animation_turn_ + step) % count;
   std::size_t budget = kPaintsPerFrame;
   for (const std::uint16_t set_no : drawn) {
     if (budget == 0) {

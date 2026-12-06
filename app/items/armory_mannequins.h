@@ -123,6 +123,28 @@ class ArmoryMannequinCanvas {
 // Fabrique une toile ; nulle quand rien ne sait dessiner — pas de garde-robe.
 using ArmoryMannequinCanvasMaker = std::function<std::unique_ptr<ArmoryMannequinCanvas>()>;
 
+// LES PANTINS ANIMÉS QUI CHANGENT D'IMAGE dans une image de jeu, au plus,
+// mannequins des sets comme pantins de l'album : ce sont les TÉLÉVERSEMENTS
+// qu'il borne, pas les appels à `Animate`. Un pantin dont l'image ne change
+// pas à cet instant ne compte pas, et le tour continue au suivant ; les
+// autres attendent l'image suivante, à tour de rôle. Mesuré en Release au banc
+// (`roc-cli armory looks-banc`), un pantin repeint coûte 0,17 ms, composition
+// et téléversement compris : seize bornent l'image à 3 ms.
+inline constexpr std::size_t kArmoryAnimatedRepaintsPerFrame = 16;
+// LE DÉCALAGE DE L'HORLOGE D'UN PANTIN, par rang — son numéro de sprite dans
+// l'album, de set sur l'onglet des sets : deux capes de même cadence ne
+// changent pas d'image ensemble, et la grille ne paie pas toutes ses peintures
+// sur la même image.
+inline constexpr std::uint32_t kArmoryAnimationPhaseMsPerRank = 97;
+
+// L'IMAGE DE CET INSTANT d'une toile animée, l'horloge `now_ms` décalée selon
+// `rank` ; vide quand elle n'anime pas. 🔴 L'HORLOGE DÉCALÉE SE RÉDUIT EN
+// ENTIER au tour de la toile, sur 64 bits, avant de devenir un `float` : la
+// phase reste juste après des jours de séance, et au rebouclage de l'horloge
+// du jeu.
+[[nodiscard]] ro::ui::SkinImage AnimateArmoryCanvas(ArmoryMannequinCanvas& canvas,
+                                                    std::uint32_t now_ms, std::uint32_t rank);
+
 // LE CACHE DES MANNEQUINS : une toile par set, repeinte seulement quand
 // l'apparence du set change.
 //
@@ -135,6 +157,12 @@ using ArmoryMannequinCanvasMaker = std::function<std::unique_ptr<ArmoryMannequin
 // du set qui se voient, leur apparence et le corps du personnage — job, sexe,
 // coiffure, couleurs. Elle ne change pas quand une pièce change d'endroit, que
 // le set change de nom ou de rang, ou qu'une pièce qui ne se voit pas change.
+//
+// 🔴 LES MANNEQUINS POSÉS S'ANIMENT comme les pantins de l'album : une coiffe
+// ou une cape dont l'ACT court sur son horloge propre passe à l'image de cet
+// instant, le corps tenant son image zéro — voir `ArmoryMannequinPose` et
+// `AnimateArmoryCanvas` —, au plus `kArmoryAnimatedRepaintsPerFrame` par
+// image et à tour de rôle.
 //
 // ⚠ LES TOILES SE LIBÈRENT quand leur set disparaît, et toutes ensemble par
 // `Release` quand la fenêtre se ferme.
@@ -149,9 +177,10 @@ class ArmoryMannequins {
 
   // UNE IMAGE. `body` : le corps du personnage connecté, nul sans personnage —
   // tout se libère alors. `drawn` : les sets dont la fenêtre a dessiné le
-  // mannequin à l'image précédente, dans l'ordre du dessin.
+  // mannequin à l'image précédente, dans l'ordre du dessin ; ceux-là seuls
+  // s'animent, à `now_ms`.
   void Refresh(const ro::sim::Armory& armory, const ro::render::ActorLook* body,
-               std::span<const std::uint16_t> drawn);
+               std::span<const std::uint16_t> drawn, std::uint32_t now_ms = 0);
 
   // L'image du set, vide tant qu'il n'a pas été peint.
   [[nodiscard]] ro::ui::SkinImage ImageOf(std::uint16_t set_no) const noexcept;
@@ -165,10 +194,14 @@ class ArmoryMannequins {
   // Les toiles tenues, et les peintures faites depuis la naissance.
   [[nodiscard]] std::size_t held() const noexcept { return shelves_.size(); }
   [[nodiscard]] std::size_t paints() const noexcept { return paints_; }
+  // Les mannequins animés qui ont changé d'image à la dernière image.
+  [[nodiscard]] std::size_t animated_last_frame() const noexcept { return animated_; }
 
  private:
   struct Shelf {
     std::uint16_t set_no = 0;
+    // La dernière image où son mannequin s'est posé.
+    std::uint64_t seen_frame = 0;
     // L'apparence peinte.
     ro::render::ActorLook look;
     // Nulle quand rien ne savait dessiner : le set ne se repeint qu'à une
@@ -184,6 +217,11 @@ class ArmoryMannequins {
   // Par numéro de set.
   std::vector<Shelf> shelves_;
   std::size_t paints_ = 0;
+  std::uint64_t frame_ = 0;
+  // Où le tour de l'animation reprend, et ce qu'elle a changé à la dernière
+  // image.
+  std::size_t animation_turn_ = 0;
+  std::size_t animated_ = 0;
 };
 
 // LES EFFETS DES MANNEQUINS POSÉS, dans `into`, refait sans allouer d'une

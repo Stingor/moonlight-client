@@ -12,11 +12,13 @@
 
 #include "items/armory_mannequins.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -193,11 +195,17 @@ constexpr std::uint32_t kGoneNo = 99;
 struct CanvasCounts {
   int alive = 0;
   int made = 0;
+  // Les toiles faites dorénavant s'animent sur ce tour : chaque `Animate`
+  // rend une image neuve, et l'instant demandé se note.
+  bool animate = false;
+  std::uint32_t loop_ms = 1000000;
+  std::vector<float> animated_ms;
 };
 
 class CountingCanvas final : public ArmoryMannequinCanvas {
  public:
-  CountingCanvas(CanvasCounts& counts, int canvas_no) : counts_(counts), canvas_no_(canvas_no) {
+  CountingCanvas(CanvasCounts& counts, int canvas_no)
+      : counts_(counts), canvas_no_(canvas_no), animated_(counts.animate) {
     ++counts_.alive;
   }
   ~CountingCanvas() override { --counts_.alive; }
@@ -209,8 +217,20 @@ class CountingCanvas final : public ArmoryMannequinCanvas {
   [[nodiscard]] ro::ui::SkinImage Paint(const ActorLook& /*look*/) override {
     constexpr float kWidth = 96.0F;
     constexpr float kHeight = 128.0F;
+    constexpr int kFramesPerCanvas = 100000;
     return ro::ui::SkinImage{
-        .id = static_cast<ImTextureID>(canvas_no_), .width = kWidth, .height = kHeight};
+        .id = static_cast<ImTextureID>(canvas_no_ + kFramesPerCanvas * frames_),
+        .width = kWidth,
+        .height = kHeight};
+  }
+  [[nodiscard]] ro::ui::SkinImage Animate(float elapsed_ms) override {
+    counts_.animated_ms.push_back(elapsed_ms);
+    ++frames_;
+    return Paint(ActorLook{});
+  }
+  [[nodiscard]] bool animated() const noexcept override { return animated_; }
+  [[nodiscard]] std::uint32_t loop_ms() const noexcept override {
+    return animated_ ? counts_.loop_ms : 0;
   }
   [[nodiscard]] ro::render::VignetteFraming framing() const noexcept override {
     return ro::render::VignetteFraming{.scale = 1.0F};
@@ -219,6 +239,8 @@ class CountingCanvas final : public ArmoryMannequinCanvas {
  private:
   CanvasCounts& counts_;
   int canvas_no_ = 0;
+  bool animated_ = false;
+  int frames_ = 0;
 };
 
 [[nodiscard]] ArmoryMannequins Shelf(CanvasCounts& counts) {
@@ -597,6 +619,51 @@ TEST_CASE("Mannequins : l'effet d'un mannequin posé suit son cadrage, une fois 
   moonclient::ComposeArmorySetEffects(armory, mannequins, nullptr, drawn, composed);
   CHECK(composed.with_effects.empty());
   CHECK(composed.drawn.empty());
+}
+
+TEST_CASE("Mannequins : les mannequins posés s'animent, décalés, à tour de rôle",
+          "[app][armory][mannequin]") {
+  CanvasCounts counts;
+  counts.animate = true;
+  ArmoryMannequins mannequins = Shelf(counts);
+  constexpr std::size_t kBeyondCap = 2;
+  constexpr std::size_t kSets = moonclient::kArmoryAnimatedRepaintsPerFrame + kBeyondCap;
+  std::vector<ArmorySet> sets;
+  std::vector<std::uint16_t> drawn;
+  for (std::size_t rank = 1; rank <= kSets; ++rank) {
+    sets.push_back(SetOf(static_cast<std::uint16_t>(rank), {}));
+    drawn.push_back(static_cast<std::uint16_t>(rank));
+  }
+  const Armory armory = Filled(std::move(sets));
+  const ActorLook body = Body();
+  for (std::size_t frame = 0; frame < kSets; ++frame) {
+    mannequins.Refresh(armory, &body, drawn);
+  }
+  REQUIRE(std::ranges::all_of(
+      drawn, [&mannequins](std::uint16_t set_no) { return mannequins.ImageOf(set_no).usable(); }));
+
+  // DEUX IMAGES : la limite à chacune, et chaque mannequin à son tour, sur
+  // son horloge décalée selon son numéro de set.
+  constexpr std::uint32_t kNowMs = 1000;
+  std::vector<std::uint16_t> animated_sets;
+  for (std::uint32_t step_ms = 0; step_ms < 2; ++step_ms) {
+    counts.animated_ms.clear();
+    mannequins.Refresh(armory, &body, drawn, kNowMs + step_ms);
+    CHECK(mannequins.animated_last_frame() == moonclient::kArmoryAnimatedRepaintsPerFrame);
+    for (const float elapsed_ms : counts.animated_ms) {
+      const auto shift_ms = static_cast<std::uint32_t>(elapsed_ms) - kNowMs - step_ms;
+      CHECK(shift_ms % moonclient::kArmoryAnimationPhaseMsPerRank == 0);
+      animated_sets.push_back(
+          static_cast<std::uint16_t>(shift_ms / moonclient::kArmoryAnimationPhaseMsPerRank));
+    }
+  }
+  CHECK(std::ranges::all_of(drawn, [&animated_sets](std::uint16_t set_no) {
+    return std::ranges::find(animated_sets, set_no) != animated_sets.end();
+  }));
+
+  // SEUL CE QUI SE VOIT S'ANIME.
+  mannequins.Refresh(armory, &body, std::span(drawn.data(), 1), kNowMs);
+  CHECK(mannequins.animated_last_frame() == 1);
 }
 
 TEST_CASE("Mannequins : sans toile, aucun set ne se repeint en boucle",
