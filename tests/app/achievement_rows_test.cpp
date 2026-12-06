@@ -201,6 +201,29 @@ TEST_CASE("Succès : la ligne de suivi tient en quarante octets", "[app][succes]
   CHECK(moonclient::TrackerLineText(*catalog.Find(100), 0, nullptr) == "- Bring the food");
 }
 
+TEST_CASE(
+    "Succès : un succès que le serveur ne fait pas progresser le dit, tant qu'il n'est pas obtenu",
+    "[app][succes]") {
+  const AchievementCatalog catalog = Catalog();
+  const ro::vfs::AchievementInfo& open = *catalog.Find(100);
+  const ro::vfs::AchievementInfo& closed = *catalog.Find(101);
+  constexpr std::array<std::uint32_t, 1> kClosedIds = {101};
+  constexpr std::string_view kNote = "Fermé ici.";
+  const moonclient::ClosedAchievements rule{.ids = kClosedIds, .note = kNote};
+  CHECK(moonclient::RowSummaryOf(open, nullptr, rule) == open.summary);
+  CHECK(moonclient::RowSummaryOf(closed, nullptr, rule) == kNote);
+  // Commencé, il ne progresse pas davantage.
+  ro::sim::AchievementProgress started;
+  started.counts[0] = 3;
+  CHECK(moonclient::RowSummaryOf(closed, &started, rule) == kNote);
+  // Obtenu, il dit ce qui a été fait.
+  ro::sim::AchievementProgress done;
+  done.completed = true;
+  CHECK(moonclient::RowSummaryOf(closed, &done, rule) == closed.summary);
+  // Sans fermeture, chacun garde le sien.
+  CHECK(moonclient::RowSummaryOf(closed, nullptr, {}) == closed.summary);
+}
+
 TEST_CASE("Succès : la date s'écrit sur deux colonnes complétées d'espaces", "[app][succes]") {
   CHECK(moonclient::AchievementDateText(0).empty());
   const std::string date = moonclient::AchievementDateText(1585008079);

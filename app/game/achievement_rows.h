@@ -97,6 +97,19 @@ struct AchievementQuery {
 [[nodiscard]] std::string TrackerLineText(const ro::vfs::AchievementInfo& info, std::size_t index,
                                           const ro::sim::AchievementProgress* progress);
 
+// LES SUCCÈS QUE CE SERVEUR NE FAIT PAS PROGRESSER, et ce que leur ligne dit à
+// la place de leur résumé tant qu'ils ne sont pas obtenus. Un succès obtenu
+// garde le sien : il dit ce qui a été fait. Sans numéro, aucun.
+struct ClosedAchievements {
+  std::span<const std::uint32_t> ids;
+  std::string_view note;
+};
+
+// Le résumé que la ligne d'un succès montre.
+[[nodiscard]] std::string_view RowSummaryOf(const ro::vfs::AchievementInfo& info,
+                                            const ro::sim::AchievementProgress* progress,
+                                            const ClosedAchievements& closed);
+
 // Le compteur d'un objectif, zéro pour un succès pas commencé.
 [[nodiscard]] std::uint32_t ObjectiveCount(const ro::sim::AchievementProgress* progress,
                                            std::size_t index);

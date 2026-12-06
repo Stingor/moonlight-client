@@ -26971,3 +26971,6 @@ tr: 1 apariencia · %.*s
 
 fr: Prochain palier : %.*s, à 1 look (encore %d)
 tr: Próximo hito: %.*s, con 1 apariencia (%d por conseguir)
+
+fr: La collection de looks n'est pas ouverte sur ce serveur.
+tr: La colección de apariencias no está abierta en este servidor.

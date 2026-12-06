@@ -170,6 +170,8 @@ class AchievementStage {
   std::array<std::vector<std::string_view>, ro::ui::kAchievementTabCount> subtab_words_;
   std::vector<std::string> row_dates_;
   std::vector<ro::ui::AchievementRowView> rows_;
+  // Les succès que ce serveur ne fait pas progresser : voir `Advance`.
+  ClosedAchievements closed_;
   std::vector<std::string> objective_texts_;
   std::vector<ro::ui::AchievementObjectiveView> objectives_;
   std::string buff_tooltip_;

@@ -211,6 +211,15 @@ std::vector<const AchievementInfo*> MostRecentlyCompleted(const AchievementCatal
   return done;
 }
 
+std::string_view RowSummaryOf(const AchievementInfo& info,
+                              const ro::sim::AchievementProgress* progress,
+                              const ClosedAchievements& closed) {
+  if (Completed(progress) || !std::ranges::contains(closed.ids, info.achievement_id)) {
+    return info.summary;
+  }
+  return closed.note;
+}
+
 std::string AchievementDateText(std::uint32_t unix_s) {
   if (unix_s == 0) {
     return {};

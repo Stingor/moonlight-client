@@ -9,6 +9,7 @@
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
 #include "ro/net/achievement.h"
+#include "ro/net/armory.h"
 #include "ro/proto/map_packets.h"
 #include "ro/sim/world.h"
 #include "ro/vfs/achievement_words.h"
@@ -16,6 +17,7 @@
 #include "game/achievement_bug_report.h"
 #include "game/achievement_rows.h"
 #include "game/skin_image_of.h"
+#include "items/armory_look_tiers.h"
 
 namespace moonclient {
 namespace {
@@ -386,6 +388,19 @@ void AchievementStage::Advance(AchievementWindows& windows, ro::net::Connection&
     windows.banner = banner_text_;
   }
 
+  // LES PALIERS DE LA COLLECTION DE LOOKS NE PROGRESSENT PAS sur un serveur
+  // qui ne la sert pas : leur ligne le dit. Rien ne se dit tant que ses
+  // règles ne sont pas lues.
+  const ro::sim::SessionSettings& session = world.session();
+  const bool looks_served =
+      session.armory_protocol >= ro::net::kArmoryProtocolPieces && session.armory_looks_served;
+  closed_ = session.server_rules_received && !looks_served
+                ? ClosedAchievements{.ids = kArmoryLookAchievementIds,
+                                     .note = ro::core::Tr(
+                                         "La collection de looks n'est pas ouverte sur ce "
+                                         "serveur.")}
+                : ClosedAchievements{};
+
   windows.view = nullptr;
   windows.tracker_entries = {};
   if (catalog_ == nullptr) {
@@ -575,7 +590,7 @@ void AchievementStage::ComposeWindow(const AchievementWindows& windows) {
     rows_.push_back(
         ro::ui::AchievementRowView{.achievement_id = info.achievement_id,
                                    .name = info.name,
-                                   .summary = info.summary,
+                                   .summary = RowSummaryOf(info, progress, closed_),
                                    .score = info.score,
                                    .icon = IconOf(info),
                                    .completed = progress != nullptr && progress->completed,

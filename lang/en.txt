@@ -26971,3 +26971,6 @@ tr: 1 look · %.*s
 
 fr: Prochain palier : %.*s, à 1 look (encore %d)
 tr: Next milestone: %.*s, at 1 look (%d to go)
+
+fr: La collection de looks n'est pas ouverte sur ce serveur.
+tr: The look collection is not open on this server.
