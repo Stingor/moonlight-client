@@ -16,6 +16,7 @@
 
 #include "game/skin_image_of.h"
 #include "game/trade_items.h"
+#include "items/armory_piece_views.h"
 
 namespace moonclient {
 namespace {
@@ -98,6 +99,7 @@ void EquipWindowCompose::Compose(const ro::sim::InventoryItem* piece,
   into.piece.refine_level = piece->refine_level;
   into.piece.amount = piece->amount;
   into.piece.damaged = piece->damaged;
+  into.piece.armory_takes = ArmoryTakes(*piece);
   if (icons_ != nullptr) {
     into.piece.icon = SizedSkinImageOf(icons_->Get(piece->item_id));
   }

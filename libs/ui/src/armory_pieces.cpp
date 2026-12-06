@@ -303,8 +303,11 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   if (!ImGui::BeginTable(table.id, kArmoryColumnCount, flags, ImVec2(0.0F, table.height))) {
     return;
   }
-  const float gesture_width = std::max(SkinSmallButtonWidth(core::Tr("Prendre"), art),
-                                       SkinSmallButtonWidth(core::Tr("Ranger"), art));
+  // « Prendre » et « Équiper » côte à côte, ou « Ranger » seul.
+  const float gesture_width =
+      std::max(SkinSmallButtonWidth(core::Tr("Prendre"), art) + ImGui::GetStyle().ItemSpacing.x +
+                   SkinSmallButtonWidth(core::Tr("Équiper"), art),
+               SkinSmallButtonWidth(core::Tr("Ranger"), art));
   ImGui::TableSetupScrollFreeze(0, 1);
   ImGui::TableSetupColumn(core::Tr("Équipement"), ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(core::Tr("Sets"), ImGuiTableColumnFlags_WidthFixed,
@@ -350,12 +353,14 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
 namespace {
 
 // LA ZONE DE DÉPÔT : un objet de l'Inventory lâché ici entre dans l'armurerie.
-// CE QUE LA ZONE PREND : seul l'Inventory dépose — une pièce du coffre ou de
-// la charrette passe d'abord par lui —, et seulement ce que l'armurerie
-// prendrait, comme `app` l'a dit, et qui ne buterait pas sur le plafond de
-// son étagère.
+// CE QUE LA ZONE PREND : l'Inventory et l'équipement porté déposent — une
+// pièce du coffre ou de la charrette passe d'abord par le sac —, et seulement
+// ce que l'armurerie prendrait, comme `app` l'a dit, et qui ne buterait pas
+// sur le plafond de son étagère. Une pièce portée part telle quelle : le
+// serveur l'ôte avant de la ranger.
 [[nodiscard]] bool Depositable(const ArmoryView& view, const ItemDrag& item) noexcept {
-  return item.from == ItemHolder::kInventory && item.client_slot != 0 && item.armory_takes &&
+  return (item.from == ItemHolder::kInventory || item.from == ItemHolder::kEquipment) &&
+         item.client_slot != 0 && item.armory_takes &&
          !std::ranges::binary_search(view.shelf_full_slots, item.client_slot);
 }
 

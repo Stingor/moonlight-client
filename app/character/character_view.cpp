@@ -27,6 +27,7 @@
 #include "character/equip_change_line.h"
 #include "character/equip_slot_map.h"
 #include "game/skin_image_of.h"
+#include "items/armory_piece_views.h"
 #include "world/actor_view.h"
 
 namespace moonclient {
@@ -213,6 +214,7 @@ void CharacterView::Refresh(bool open, const ro::sim::World& world, bool costume
     view.refine_level = piece->refine_level;
     view.amount = piece->amount;
     view.damaged = piece->damaged;
+    view.armory_takes = ArmoryTakes(*piece);
     if (icons_ != nullptr) {
       const ro::render::IconTexture& icon = icons_->Get(piece->item_id);
       view.icon = SizedSkinImageOf(icon);

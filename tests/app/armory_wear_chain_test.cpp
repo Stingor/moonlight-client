@@ -1,0 +1,286 @@
+// UNE PIÈCE RANGÉE À PORTER — contre un serveur en boucle locale : le retrait
+// part d'abord, puis l'équipement, dès que le sac tient CETTE pièce. Chaque
+// issue est jouée : retrait refusé, retrait sans réponse, pièce qui n'arrive
+// pas, pièce déjà portée, simple « Prendre », armurerie fermée entre les deux.
+
+#include "items/armory_wear_chain.h"
+
+#include <cstdint>
+#include <vector>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "ro/net/armory.h"
+#include "ro/net/connection.h"
+#include "ro/proto/map_packets.h"
+#include "ro/sim/armory.h"
+#include "ro/sim/equip_location.h"
+#include "ro/sim/world.h"
+
+#include "items/armory_desk.h"
+#include "support/armory_frames.h"
+#include "support/loopback_link.h"
+#include "support/loopback_server.h"
+#include "support/net_frames.h"
+
+using moonclient::ArmoryDesk;
+using moonclient::ArmoryWearChain;
+using moonclient::kArmoryWearArrivalMs;
+using ro::sim::ArmoryCommand;
+using ro::sim::ArmoryResult;
+using ro::test::LoopbackServer;
+using ro::test_support::ArmoryCommandFrame;
+using ro::test_support::ArmoryEntrySpec;
+using ro::test_support::ArmoryListEndFrame;
+using ro::test_support::ArmoryListFrame;
+using ro::test_support::ArmoryListStartFrame;
+using ro::test_support::ArmoryPieceFrame;
+using ro::test_support::ArmoryVerdictFrame;
+using ro::test_support::FrameOf;
+using ro::ui::ArmoryVerb;
+using ro::ui::ArmoryWindowAction;
+using ro::ui::ArmoryWindowState;
+
+namespace {
+
+constexpr std::uint32_t kGuard = 2101;
+constexpr std::uint8_t kArmorType = 4;
+constexpr std::uint16_t kMaxPieces = 3000;
+constexpr std::uint32_t kNowMs = 10'000;
+constexpr int kSilenceMs = 150;
+constexpr std::uint32_t kStoredNo = 101;
+constexpr std::uint16_t kGuardSlot = 52;
+// Au-delà du délai de grâce de toute commande.
+constexpr std::uint32_t kLongSilenceMs = ro::sim::kArmoryOrderGraceMs + 1;
+
+[[nodiscard]] constexpr std::uint8_t Wire(ArmoryCommand command) {
+  return static_cast<std::uint8_t>(command);
+}
+[[nodiscard]] constexpr std::uint8_t Wire(ArmoryResult result) {
+  return static_cast<std::uint8_t>(result);
+}
+
+[[nodiscard]] ArmoryEntrySpec Guard(ro::sim::ArmoryWhere where, std::uint16_t bag_slot = 0) {
+  return {.piece_no = kStoredNo,
+          .where = static_cast<std::uint8_t>(where),
+          .bag_slot = bag_slot,
+          .item_id = kGuard,
+          .type = kArmorType,
+          .location = ro::sim::kEquipShield};
+}
+
+[[nodiscard]] std::vector<std::uint8_t> WearFrame() {
+  ro::proto::CzReqWearEquip wear;
+  wear.index = kGuardSlot;
+  wear.position = ro::sim::kEquipShield;
+  return ro::proto::Encode(wear);
+}
+
+struct Bench {
+  LoopbackServer server;
+  ro::net::Connection link;
+  ro::sim::World world;
+  ArmoryWindowState state;
+  ArmoryDesk desk;
+  std::uint32_t now_ms = kNowMs;
+
+  Bench() : link(ro::test::Connect(server)) {
+    world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
+    world.session().server_rules_received = true;
+  }
+
+  [[nodiscard]] std::vector<std::uint8_t> Command(int timeout_ms = 2000) {
+    return ro::test_support::WithoutOpenSerial(
+        server.Receive(ArmoryCommandFrame(0, 0).size(), timeout_ms));
+  }
+  [[nodiscard]] std::vector<std::uint8_t> Wear(int timeout_ms = 2000) {
+    return server.Receive(ro::proto::CzReqWearEquip::kWireSize, timeout_ms);
+  }
+  [[nodiscard]] bool Silent() { return Wear(kSilenceMs).empty(); }
+
+  void Feed(std::vector<std::uint8_t> bytes) {
+    REQUIRE(desk.ApplyFrame(FrameOf(std::move(bytes)), now_ms) == ro::net::FrameOutcome::kApplied);
+  }
+  void Do(ArmoryWindowAction asked = {}) { desk.Apply(asked, state, link, world, now_ms); }
+
+  void Open() {
+    desk.Toggle(state, link, world, now_ms);
+    REQUIRE(Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
+    List(Guard(ro::sim::ArmoryWhere::kStored));
+  }
+
+  // LA LISTE D'UNE OUVERTURE, cette seule pièce dedans.
+  void List(const ArmoryEntrySpec& entry) {
+    const std::vector<ArmoryEntrySpec> entries = {entry};
+    Feed(ArmoryListStartFrame(1, kMaxPieces, {}));
+    Feed(ArmoryListFrame(entries));
+    Feed(ArmoryListEndFrame(1));
+    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = 1}));
+  }
+
+  // « Équiper » : le retrait part.
+  void AskWear() {
+    Do({.verb = ArmoryVerb::kWithdrawWear, .piece_no = kStoredNo});
+    REQUIRE(Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kWithdraw), kStoredNo));
+  }
+
+  void WithdrawVerdict(ArmoryResult result) {
+    Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kWithdraw),
+                             .result = Wire(result),
+                             .arg = kStoredNo,
+                             .piece_no = kStoredNo,
+                             .count = static_cast<std::uint16_t>(result == ArmoryResult::kOk)}));
+  }
+
+  // LA PIÈCE ARRIVE AU SAC : la différence du serveur, et l'objet lui-même.
+  void Arrive(std::uint32_t worn_at = 0) {
+    Feed(ArmoryPieceFrame(Guard(ro::sim::ArmoryWhere::kOnMe, kGuardSlot)));
+    PutInBag(worn_at);
+  }
+
+  void PutInBag(std::uint32_t worn_at = 0) {
+    ro::sim::InventoryItem guard;
+    guard.client_slot = kGuardSlot;
+    guard.item_id = kGuard;
+    guard.type = kArmorType;
+    guard.amount = 1;
+    guard.wearable_at = ro::sim::kEquipShield;
+    guard.worn_at = worn_at;
+    guard.identified = true;
+    world.inventory().Put(guard);
+  }
+};
+
+}  // namespace
+
+TEST_CASE("Armurerie : « Équiper » retire la pièce, puis la porte à son arrivée au sac",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  // PAS AVANT QUE LE SAC LA TIENNE.
+  bench.Do();
+  CHECK(bench.Silent());
+  bench.Arrive();
+  bench.Do();
+  CHECK(bench.Wear() == WearFrame());
+  // UNE FOIS : l'enchaînement est fini.
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : « Prendre » seul ne porte pas la pièce", "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kWithdraw, .piece_no = kStoredNo});
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kWithdraw), kStoredNo));
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.Arrive();
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : un retrait refusé n'équipe rien, même si la pièce vient ensuite",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kBound);
+  bench.Arrive();
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : un retrait resté sans réponse abandonne l'équipement", "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.now_ms += kLongSilenceMs;
+  bench.Do();
+  // UN « PRENDRE » ULTÉRIEUR DE LA MÊME PIÈCE ne le ranime pas : elle sort, et
+  // reste au sac.
+  bench.Do({.verb = ArmoryVerb::kWithdraw, .piece_no = kStoredNo});
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kWithdraw), kStoredNo));
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.Arrive();
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : une pièce qui n'arrive pas à temps n'est plus portée", "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.now_ms += kArmoryWearArrivalMs;
+  bench.Do();
+  bench.Arrive();
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : une pièce déjà portée à son arrivée ne se redemande pas", "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.Arrive(ro::sim::kEquipShield);
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : fermée entre les deux temps, la pièce ne se porte pas", "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.state.open = false;
+  bench.Do();
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kClose), 0));
+  // ROUVERTE, la liste dit la pièce au sac, et le sac la tient : l'enchaînement
+  // abandonné à la fermeture ne revient pas.
+  bench.desk.Open(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
+  bench.List(Guard(ro::sim::ArmoryWhere::kOnMe, kGuardSlot));
+  bench.PutInBag();
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : l'armurerie perdue entre les deux temps, la pièce ne se porte pas",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.Arrive();
+  // UN AUTRE COMPTE DE JEU A PRIS L'ARMURERIE, et un verdict le dit avant le
+  // second temps : la session ne la tient plus.
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kDeposit),
+                                 .result = Wire(ArmoryResult::kInUse),
+                                 .arg = kGuardSlot}));
+  bench.desk.Compose({}, bench.world);
+  REQUIRE(bench.desk.view().blocked);
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : l'enchaînement d'équipement ne répond qu'au retrait de sa pièce",
+          "[app][armory]") {
+  ArmoryWearChain chain;
+  chain.Start(kStoredNo);
+  // Un dépôt au même argument n'est pas un retrait ; un retrait d'une autre
+  // pièce non plus.
+  chain.Resolve({.command = ArmoryCommand::kDeposit, .arg = kStoredNo, .count = 1}, kNowMs);
+  chain.Resolve({.command = ArmoryCommand::kWithdraw, .arg = kStoredNo + 1, .count = 1}, kNowMs);
+  chain.Resolve({.command = ArmoryCommand::kWithdraw, .arg = kStoredNo, .count = 0}, kNowMs);
+  // Fait sans rien sortir : l'enchaînement s'arrête.
+  CHECK(chain.empty());
+
+  chain.Start(kStoredNo);
+  chain.Resolve({.command = ArmoryCommand::kWithdraw, .arg = kStoredNo + 1, .count = 1}, kNowMs);
+  CHECK_FALSE(chain.empty());
+  chain.Drop(kStoredNo);
+  CHECK(chain.empty());
+}

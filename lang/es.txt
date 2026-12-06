@@ -27085,3 +27085,6 @@ tr: La armería no pudo guardarlas.
 
 fr: Ctrl + clic droit : description · Alt + clic droit ou glisser : ôter du set
 tr: Ctrl + clic derecho: descripción · Alt + clic derecho o arrastrar: quitar del set
+
+fr: Ce personnage ne peut pas porter cette pièce.
+tr: Este personaje no puede llevar esta pieza.

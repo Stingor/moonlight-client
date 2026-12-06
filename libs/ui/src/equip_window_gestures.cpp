@@ -10,6 +10,7 @@
 #include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/armory_window.h"
 #include "ro/ui/equip_window.h"
 #include "ro/ui/shortcut_bar.h"
 #include "ro/ui/skin_popup.h"
@@ -18,6 +19,7 @@
 
 #include "achievement_paint.h"
 #include "equip_window_parts.h"
+#include "item_drag.h"
 #include "ui_scale.h"
 #include "ui_text.h"
 
@@ -107,10 +109,7 @@ void IconGesture(const Painter& paint, const EquipWindowPiece& shown, std::size_
   std::snprintf(id.data(), id.size(), "##icone%zu", place);
   const achievement::HitResult hit = paint.Hit(id.data(), top_left.x, top_left.y, size.x, size.y);
   if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
-    const ItemDrag carried{.item_id = shown.piece.item_id,
-                           .client_slot = shown.piece.client_slot,
-                           .from = ItemHolder::kEquipment,
-                           .worn = true};
+    const ItemDrag carried = WornItemDrag(shown.piece);
     ImGui::SetDragDropPayload(kItemDragPayload, &carried, sizeof(carried));
     PaintDragGhost(shown.piece);
     ImGui::EndDragDropSource();
@@ -195,6 +194,12 @@ void DrawDropTarget(const Painter& paint, const EquipWindowLayout& layout,
         action.sheet.alternate = ImGui::GetIO().KeyCtrl;
       }
     }
+  }
+  // UNE PIÈCE RANGÉE DE L'ARMURERIE : elle sort, puis se porte où le serveur la
+  // met — le même lâcher que sur la fiche.
+  if (const std::optional<std::uint32_t> piece_no = AcceptArmoryPieceToWear();
+      piece_no.has_value()) {
+    action.sheet.armory_wear = piece_no;
   }
   ImGui::EndDragDropTarget();
 }

@@ -871,6 +871,7 @@ add_library(moonclient_armory STATIC
     items/armory_piece_views.cpp
     items/armory_place_deposits.cpp
     items/armory_set_views.cpp
+    items/armory_wear_chain.cpp
     items/armory_words.cpp)
 
 target_link_libraries(moonclient_armory

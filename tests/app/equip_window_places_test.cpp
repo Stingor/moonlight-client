@@ -107,4 +107,18 @@ TEST_CASE("Fenêtre d'équipement : ses gestes rejoignent ceux de la fiche sans 
   MergeSheetGestures(busy, window);
   CHECK(busy.verb == ro::ui::CharacterVerb::kWear);
   CHECK(busy.slot == 4);
+
+  // LA PIÈCE DE L'ARMURERIE LÂCHÉE SUR LA FENÊTRE suit la même route que celle
+  // lâchée sur la fiche, sans écraser celle-ci.
+  constexpr std::uint32_t kWindowPiece = 77;
+  constexpr std::uint32_t kSheetPiece = 78;
+  ro::ui::CharacterWindowAction dropped;
+  dropped.armory_wear = kWindowPiece;
+  ro::ui::CharacterWindowAction plain;
+  MergeSheetGestures(plain, dropped);
+  CHECK(plain.armory_wear == std::optional<std::uint32_t>(kWindowPiece));
+  ro::ui::CharacterWindowAction on_sheet;
+  on_sheet.armory_wear = kSheetPiece;
+  MergeSheetGestures(on_sheet, dropped);
+  CHECK(on_sheet.armory_wear == std::optional<std::uint32_t>(kSheetPiece));
 }

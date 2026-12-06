@@ -215,7 +215,7 @@ TEST_CASE("Armurerie : le geste de chaque ligne", "[ui][armory]") {
     probe.Search(kStoredName);
     const std::optional<ImVec2> row = probe.FindRow(kStoredPiece);
     REQUIRE(row.has_value());
-    const std::optional<ImVec2> button = probe.FindGesture(kStoredPiece, row->y);
+    const std::optional<ImVec2> button = probe.FindGesture(kStoredPiece, row->y, 1);
     REQUIRE(button.has_value());
     const ArmoryWindowAction action = probe.Click();
     CHECK(action.verb == ArmoryVerb::kWithdraw);
@@ -241,7 +241,7 @@ TEST_CASE("Armurerie : le geste de chaque ligne", "[ui][armory]") {
     probe.Search(kStoredName);
     const std::optional<ImVec2> row = probe.FindRow(kStoredPiece);
     REQUIRE(row.has_value());
-    REQUIRE(probe.FindGesture(kStoredPiece, row->y).has_value());
+    REQUIRE(probe.FindGesture(kStoredPiece, row->y, 1).has_value());
     CHECK(probe.Click().verb == ArmoryVerb::kNothing);
   }
   SECTION("le double-clic reprend une pièce rangée") {

@@ -111,6 +111,9 @@ void MergeSheetGestures(ro::ui::CharacterWindowAction& into,
   if (into.toggled_companion < 0) {
     into.toggled_companion = from.toggled_companion;
   }
+  if (!into.armory_wear.has_value()) {
+    into.armory_wear = from.armory_wear;
+  }
 }
 
 }  // namespace moonclient

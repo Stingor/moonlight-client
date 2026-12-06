@@ -152,15 +152,28 @@ struct ArmoryProbe {
     return middle;
   }
 
-  // Balaie la ligne depuis la droite : le premier survol de la pièce SANS objet
-  // survolé est son bouton — le nom, lui, donne aussi l'objet.
-  std::optional<ImVec2> FindGesture(std::uint32_t piece_no, float row_y) {
+  // Balaie la ligne depuis la droite : un survol de la pièce SANS objet survolé
+  // est un bouton — le nom, lui, donne aussi l'objet. `passed` boutons se
+  // dépassent d'abord : une pièce rangée montre « Prendre » puis, à sa droite,
+  // « Équiper ».
+  std::optional<ImVec2> FindGesture(std::uint32_t piece_no, float row_y, int passed = 0) {
     const ImGuiWindow& window = Window();
+    bool seen_button = false;
+    bool on_button = false;
     for (float x = window.Pos.x + window.Size.x - kEdgeInsetPixels;
          x > window.Pos.x + kNameInsetPixels; x -= kSweepStepPixels) {
       const ro::ui::ArmoryWindowAction action = MoveTo(ImVec2(x, row_y));
-      if (action.hovered_piece == piece_no) {
-        return action.hovered_id == 0 ? std::optional<ImVec2>(ImVec2(x, row_y)) : std::nullopt;
+      const bool over_button = action.hovered_piece == piece_no && action.hovered_id == 0;
+      if (over_button && passed == 0) {
+        return ImVec2(x, row_y);
+      }
+      if (on_button && !over_button) {
+        --passed;
+      }
+      on_button = over_button;
+      seen_button = seen_button || over_button;
+      if (!seen_button && action.hovered_piece == piece_no) {
+        return std::nullopt;
       }
     }
     return std::nullopt;

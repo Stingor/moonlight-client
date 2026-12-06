@@ -45,7 +45,8 @@ namespace moonclient {
                                              ro::ui::EquipWindowTab tab);
 
 // LES GESTES DE LA FENÊTRE VERSÉS DANS CEUX DE LA FICHE, que la même route
-// joue ensuite — retrait, pose, description, lien, réglages, compagnon.
+// joue ensuite — retrait, pose, description, lien, réglages, compagnon, pièce
+// de l'armurerie à porter.
 //
 // ⚠ CE QUE LA FICHE A DEMANDÉ À CETTE IMAGE GAGNE : une seule souris ne fait
 // pas deux gestes à la fois, et un champ déjà posé n'est pas écrasé.

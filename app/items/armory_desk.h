@@ -28,6 +28,7 @@
 #include "items/armory_piece_views.h"
 #include "items/armory_place_deposits.h"
 #include "items/armory_set_views.h"
+#include "items/armory_wear_chain.h"
 #include "items/armory_words.h"
 
 namespace moonclient {
@@ -168,6 +169,10 @@ class ArmoryDesk {
   // UNE PIÈCE RANGÉE LÂCHÉE SUR LE SAC : elle en sort.
   void Withdraw(std::uint32_t piece_no, ro::net::Connection& link, const ro::sim::World& world,
                 std::uint32_t now_ms);
+  // « ÉQUIPER », OU UNE PIÈCE RANGÉE LÂCHÉE SUR L'ÉQUIPEMENT : elle sort, puis
+  // le personnage la porte. Voir `ArmoryWearChain`.
+  void WithdrawAndWear(std::uint32_t piece_no, ro::net::Connection& link,
+                       const ro::sim::World& world, std::uint32_t now_ms);
 
   // LE PERSONNAGE EST ARRIVÉ SUR SA CARTE, et le serveur vient d'en être avisé.
   // Entre un changement de carte et cet avis, il tait tout paquet reçu : une
@@ -312,6 +317,8 @@ class ArmoryDesk {
   // faits attendent.
   ArmoryPlaceDeposits place_deposits_;
   std::vector<ArmoryPlaceDue> places_due_;
+  // Les pièces sorties pour être portées, jusqu'à ce que le sac les tienne.
+  ArmoryWearChain wear_chain_;
   // LA PLACE QUI PART APRÈS SON DÉPÔT, le temps de son envoi : un refus que le
   // client prononce la dit rangée quand même.
   const ArmorySubject* placing_after_deposit_ = nullptr;

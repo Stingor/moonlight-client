@@ -175,6 +175,9 @@ struct EquipSlotView {
   // La munition arrive en pile ; tout le reste vient à l'unité.
   int amount = 0;
   bool damaged = false;
+  // L'ARMURERIE LA PRENDRAIT, décidé par `app` : tirée de sa case, elle s'y
+  // range. Voir `InventoryCellView::armory_takes`.
+  bool armory_takes = false;
 
   [[nodiscard]] bool filled() const noexcept { return client_slot != 0; }
 };
@@ -586,6 +589,9 @@ struct CharacterWindowAction {
   // case désigne la coiffe ordinaire ou celle d'apparat.
   std::optional<EquipSlot> wear_aimed;
   bool wear_costume = false;
+  // UNE PIÈCE RANGÉE DE L'ARMURERIE LÂCHÉE SUR L'ÉQUIPEMENT : son numéro. Elle
+  // sort de l'armurerie, puis le personnage la porte.
+  std::optional<std::uint32_t> armory_wear;
   // L'OBJET DONT IL VEUT LA DESCRIPTION, et d'où il vient. ⚠ LA PLACE EST CELLE
   // DU SAC : une pièce portée y vit toujours, avec un drapeau — le mannequin
   // n'est pas un contenant du serveur.

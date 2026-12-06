@@ -11,6 +11,7 @@
 // dans la numérotation du fichier, et en redéclarer le compte ici en ferait une
 // seconde vérité.
 #include "ro/render/actor_layers.h"
+#include "ro/ui/armory_window.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/list_keys.h"
 #include "ro/ui/shortcut_bar.h"
@@ -20,6 +21,7 @@
 #include "ro/ui/wheel_gate.h"
 
 #include "character_panes.h"
+#include "item_drag.h"
 #include "ui_scale.h"
 #include "ui_text.h"
 
@@ -208,6 +210,13 @@ void PaintBadge(ImDrawList* into, const EquipSlotView& piece, ImVec2 top_left, f
         asked = true;
       }
     }
+    // UNE PIÈCE RANGÉE DE L'ARMURERIE : elle sort, puis se porte où le serveur
+    // la met.
+    if (const std::optional<std::uint32_t> piece_no = AcceptArmoryPieceToWear();
+        piece_no.has_value()) {
+      action.armory_wear = piece_no;
+      asked = true;
+    }
     ImGui::EndDragDropTarget();
   }
 
@@ -217,10 +226,7 @@ void PaintBadge(ImDrawList* into, const EquipSlotView& piece, ImVec2 top_left, f
   // ⚠ AVANT L'INFOBULLE, et il faut que ce soit avant : une infobulle est une
   // fenêtre, et ImGui rattache la source au DERNIER objet posé.
   if (piece.filled() && ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
-    const ItemDrag carried{.item_id = piece.item_id,
-                           .client_slot = piece.client_slot,
-                           .from = ItemHolder::kEquipment,
-                           .worn = true};
+    const ItemDrag carried = WornItemDrag(piece);
     ImGui::SetDragDropPayload(kItemDragPayload, &carried, sizeof(carried));
     // L'ICÔNE PUIS LE NOM, le même fantôme que celui du sac : c'est l'objet qu'on
     // TIENT qu'il faut reconnaître, et un nom seul ne se reconnaît pas d'un coup

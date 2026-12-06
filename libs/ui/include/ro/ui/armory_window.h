@@ -98,6 +98,9 @@ struct ArmoryPieceDrag {
   std::uint32_t item_id = 0;
   // Rangée dans l'armurerie : elle seule peut en sortir.
   bool stored = false;
+  // CE PERSONNAGE PEUT LA PORTER : seule une pièce rangée qu'il peut porter
+  // s'équipe d'un lâcher sur la fiche ou la fenêtre d'équipement.
+  bool wearable_here = false;
   // TIRÉE DE LA PLACE D'UN SET : celle qu'elle quitterait, lâchée sur « Retirer
   // du set ». Une autre place ne la prend pas : rien ne s'y échange.
   bool from_place = false;
@@ -479,6 +482,9 @@ enum class ArmoryVerb : std::uint8_t {
   kRetry,
   // `piece_no` : la pièce rangée passe dans l'Inventory.
   kWithdraw,
+  // `piece_no` : la pièce rangée passe dans l'Inventory, puis le personnage la
+  // porte.
+  kWithdrawWear,
   // `piece_no` : la pièce sur moi revient à l'armurerie.
   kStore,
   // `bag_slot` : la place de l'Inventory dont l'objet entre dans l'armurerie.
@@ -569,5 +575,11 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 // pièce lâchée, vide si rien n'a été lâché. Seule une pièce RANGÉE s'y lâche :
 // les autres sont déjà hors de l'armurerie.
 [[nodiscard]] std::optional<std::uint32_t> AcceptArmoryPieceDrop();
+
+// LA PIÈCE RANGÉE QU'ON LÂCHE SUR L'ÉQUIPEMENT PORTÉ, pour la porter : la
+// fiche de personnage et la fenêtre d'équipement l'appellent entre
+// `BeginDragDropTarget` et `EndDragDropTarget`. Rend son numéro au lâcher.
+// Seule une pièce RANGÉE que ce personnage peut porter s'y lâche.
+[[nodiscard]] std::optional<std::uint32_t> AcceptArmoryPieceToWear();
 
 }  // namespace ro::ui

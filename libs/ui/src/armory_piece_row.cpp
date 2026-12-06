@@ -139,6 +139,11 @@ void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, ArmoryWindowA
       ImGui::MenuItem(core::Tr("Prendre"), nullptr, false, gestures_open)) {
     Perform(gesture, piece, action);
   }
+  if (gesture == RowGesture::kTake &&
+      ImGui::MenuItem(core::Tr("Équiper"), nullptr, false, gestures_open && piece.wearable_here)) {
+    action.verb = ArmoryVerb::kWithdrawWear;
+    action.piece_no = piece.piece_no;
+  }
   if (gesture == RowGesture::kStore &&
       ImGui::MenuItem(core::Tr("Ranger"), nullptr, false, gestures_open && !piece.lost)) {
     Perform(gesture, piece, action);
@@ -202,6 +207,7 @@ void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
   carried.piece_no = piece.piece_no;
   carried.item_id = piece.item_id;
   carried.stored = piece.place == ArmoryPlace::kStored;
+  carried.wearable_here = piece.wearable_here;
   ImGui::SetDragDropPayload(kArmoryPieceDragPayload, &carried, sizeof(carried));
   InventoryCellView cell;
   cell.icon = piece.icon;
@@ -303,6 +309,25 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     ImGui::EndDisabled();
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
       action.hovered_piece = piece.piece_no;
+    }
+    // « ÉQUIPER », À CÔTÉ DE « PRENDRE » : la pièce sort, puis se porte. À
+    // côté et non dessous : deux boutons empilés ne tiennent pas dans la
+    // hauteur d'une ligne, commune à toute la table.
+    if (gesture == RowGesture::kTake) {
+      ImGui::SameLine();
+      std::snprintf(label.data(), label.size(), "%s###equiper", core::Tr("Équiper"));
+      ImGui::BeginDisabled(!gestures_open || !piece.wearable_here);
+      if (SkinSmallButton(label.data(), art)) {
+        action.verb = ArmoryVerb::kWithdrawWear;
+        action.piece_no = piece.piece_no;
+      }
+      ImGui::EndDisabled();
+      if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        action.hovered_piece = piece.piece_no;
+        if (!piece.wearable_here) {
+          SkinTooltipFormat("%s", core::Tr("Ce personnage ne peut pas porter cette pièce."));
+        }
+      }
     }
   }
   ImGui::PopID();

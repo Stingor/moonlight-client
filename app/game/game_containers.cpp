@@ -544,6 +544,12 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   if (answers.inventory->armory_withdraw.has_value()) {
     armory.Withdraw(*answers.inventory->armory_withdraw, link_, world_, now_ms);
   }
+  // CE QU'ON LÂCHE D'ELLE SUR L'ÉQUIPEMENT — la fiche ou la fenêtre
+  // d'équipement, dont les gestes sont déjà versés dans ceux de la fiche : la
+  // pièce sort, puis se porte.
+  if (answers.character->armory_wear.has_value()) {
+    armory.WithdrawAndWear(*answers.character->armory_wear, link_, world_, now_ms);
+  }
   armory.Apply(answers.armory, windows_.armory, link_, world_, now_ms);
   // Décrire une pièce : celle-là, telle qu'elle est — raffinement, cards,
   // options —, et non l'entrée du catalogue qui porte son nom.

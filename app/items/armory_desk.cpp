@@ -11,6 +11,7 @@
 
 #include "ro/core/log.h"
 #include "ro/net/armory.h"
+#include "ro/net/inventory.h"
 #include "ro/sim/armory.h"
 #include "ro/sim/world.h"
 #include "ro/ui/armory_set_model.h"
@@ -118,6 +119,7 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   sent_.clear();
   place_deposits_.Clear();
   places_due_.clear();
+  wear_chain_.Clear();
   mannequins_.Release();
   ReleaseSetEffects();
   ForgetLooks();
@@ -219,6 +221,9 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     case ArmoryVerb::kWithdraw:
       Withdraw(asked.piece_no, link, world, now_ms);
       break;
+    case ArmoryVerb::kWithdrawWear:
+      WithdrawAndWear(asked.piece_no, link, world, now_ms);
+      break;
     case ArmoryVerb::kStore:
       // UNE PIÈCE « SUR MOI » REVIENT PAR SON NUMÉRO : le serveur la retrouve
       // dans le sac de l'émetteur, quelle que soit sa place.
@@ -287,6 +292,20 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
   }
   ReopenIfIncomplete(state, link, world, now_ms);
   AskLooksIfDue(state, link, world, now_ms);
+  // LA PIÈCE SORTIE POUR ÊTRE PORTÉE, arrivée au sac : le second temps. La
+  // fenêtre fermée ou l'armurerie perdue entre les deux, elle ne se porte pas.
+  if (!state.open || !Held()) {
+    wear_chain_.Clear();
+  } else if (const std::optional<ro::sim::InventoryItem> due =
+                 wear_chain_.TakeDue(armory_, world.inventory(), now_ms);
+             due.has_value()) {
+    if (const ro::core::Result<void> sent =
+            ro::net::RequestEquip(link, due->client_slot, due->wearable_at);
+        !sent) {
+      ro::core::LogWarning("armurerie : équipement non émis — {}",
+                           ro::core::Describe(sent.error()));
+    }
+  }
 }
 
 bool ArmoryDesk::Deposit(std::uint16_t bag_slot, ro::net::Connection& link,
@@ -416,6 +435,13 @@ void ArmoryDesk::Withdraw(std::uint32_t piece_no, ro::net::Connection& link,
   Send(ArmoryCommand::kWithdraw, piece_no, PieceName(piece_no), link, world, now_ms);
 }
 
+void ArmoryDesk::WithdrawAndWear(std::uint32_t piece_no, ro::net::Connection& link,
+                                 const ro::sim::World& world, std::uint32_t now_ms) {
+  if (Send(ArmoryCommand::kWithdraw, piece_no, PieceName(piece_no), link, world, now_ms)) {
+    wear_chain_.Start(piece_no);
+  }
+}
+
 void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   state.open = false;
   state.shown = false;
@@ -430,6 +456,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   sent_.clear();
   place_deposits_.Clear();
   places_due_.clear();
+  wear_chain_.Clear();
   reveals_.Close();
   unworn_summary_due_ = false;
   notice_ = {};
@@ -601,6 +628,8 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   if (std::optional<ArmoryPlaceDue> due = place_deposits_.Resolve(verdict); due.has_value()) {
     places_due_.push_back(std::move(*due));
   }
+  // LE RETRAIT D'UNE PIÈCE À PORTER : fait, le sac la recevra.
+  wear_chain_.Resolve(verdict, now_ms);
 
   // LA COLLECTION SE DEMANDE SANS LE JOUEUR : aucun de ses verdicts ne se dit.
   // Son arrivée se voit à la grille, un refus pour la vitesse se rejoue à son
@@ -698,6 +727,9 @@ void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
     }
     if (order.command == ArmoryCommand::kDeposit) {
       place_deposits_.Drop(static_cast<std::uint16_t>(order.arg));
+    }
+    if (order.command == ArmoryCommand::kWithdraw) {
+      wear_chain_.Drop(order.arg);
     }
   }
   // LA COLLECTION SANS RÉPONSE se redemande seule, puis l'onglet Looks le dit :
