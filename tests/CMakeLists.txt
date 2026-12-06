@@ -152,6 +152,7 @@ add_executable(ro_tests
     net/armory_favorite_wire_test.cpp
     net/armory_shelves_wire_test.cpp
     net/armory_capture_replay_test.cpp
+    net/armory_favorite_replay_test.cpp
     net/armory_look_wire_test.cpp
     net/armory_look_replay_test.cpp
     net/card_album_test.cpp

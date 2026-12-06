@@ -30,7 +30,8 @@ namespace ro::test_support {
 //
 // Les trames du serveur passent par `ApplyArmoryFrame`, les autres opcodes
 // aussi (ils lui sont étrangers et le disent). Les commandes `CZ 0x0F7A` du
-// client s'inscrivent en vol, comme `RequestArmory` les inscrit.
+// client s'inscrivent en vol, comme `RequestArmory` les inscrit : l'étoile
+// par sa pièce, que porte la disposition de 13 octets.
 
 enum class CaptureDirection : std::uint8_t { kToServer = 0, kToClient = 1 };
 
@@ -149,10 +150,18 @@ class ArmoryReplay {
     }
     ++tally_.commands;
     const auto verb = static_cast<sim::ArmoryCommand>(command.cmd);
+    std::uint32_t piece_no = 0;
+    if (frame.bytes.size() == proto::CzMoonlightArmoryCmdPiece::kWireSize) {
+      proto::CzMoonlightArmoryCmdPiece placed;
+      if (!proto::Decode(frame.bytes, placed)) {
+        return core::Fail(core::ErrorCode::kCorruptData, "commande d'armurerie illisible");
+      }
+      piece_no = placed.piece_no;
+    }
     if (verb == sim::ArmoryCommand::kClose) {
       armory_.Close();
     } else {
-      armory_.NoteSent(verb, command.arg, at_ms);
+      armory_.NoteSent(verb, sim::ArmoryOrderKey(verb, command.arg, piece_no), at_ms);
     }
     return {};
   }

@@ -26,7 +26,7 @@ namespace ro::test_support {
 // ligne « # geste : … » ouvre un geste ; les autres lignes « # » commentent,
 // et l'en-tête y écrit l'état final attendu :
 //
-//   #   pièce <n> : <rangée|sortie>, objet <id>, +<raffinement>
+//   #   pièce <n> : <rangée|sortie>, objet <id>, +<raffinement>[, étoilée]
 //   #   set <n> : '<nom>', genre <g>, job <j>, places {<slot>: <pièce>, …}
 //
 // ⚠ LE TEXTE EST DÉJÀ DÉCOUPÉ EN TRAMES, mais il se rejoue en SEGMENTS, un par
@@ -47,6 +47,8 @@ struct CapturedPiece {
   bool stored = false;
   std::uint32_t item_id = 0;
   int refine = 0;
+  // L'étoile des favoris ; une capture qui ne la dit pas n'en a pas.
+  bool favorite = false;
 };
 
 struct CapturedSet {
@@ -123,7 +125,7 @@ template <typename Number>
   return bytes;
 }
 
-// « pièce 4 : sortie, objet 2501, +1 »
+// « pièce 4 : sortie, objet 2501, +1 », suivi de « , étoilée » pour une favorite.
 [[nodiscard]] inline std::optional<CapturedPiece> PieceLine(std::string_view line) {
   const auto piece_no = NumberAfter(line, "pièce ");
   const auto item_id = NumberAfter(line, "objet ");
@@ -136,7 +138,8 @@ template <typename Number>
   return CapturedPiece{.piece_no = static_cast<std::uint32_t>(*piece_no),
                        .stored = stored,
                        .item_id = static_cast<std::uint32_t>(*item_id),
-                       .refine = *refine};
+                       .refine = *refine,
+                       .favorite = line.ends_with(", étoilée")};
 }
 
 // « set 2 : 'Photo', genre 0, job 0, places {1: 1, 2: 4} »
