@@ -54,8 +54,9 @@ void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowActio
   }
 }
 
-// La ligne sous le nom : les cards serties, puis les places libres.
-[[nodiscard]] std::string CardsLine(const ArmoryPieceView& piece) {
+}  // namespace
+
+std::string ArmoryPieceCardsLine(const ArmoryPieceView& piece) {
   std::string line;
   for (const std::string_view card : piece.cards) {
     if (!line.empty()) {
@@ -79,8 +80,7 @@ void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowActio
   return line;
 }
 
-// Où se trouve la pièce, en mots.
-[[nodiscard]] std::string PlaceText(const ArmoryPieceView& piece) {
+std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece) {
   if (piece.place == ArmoryPlace::kElsewhere) {
     const std::string holder(piece.holder);
     std::array<char, 96> text = {};
@@ -96,8 +96,11 @@ void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowActio
   return ArmoryMarkLabel(ArmoryMarkOf(piece.place));
 }
 
-// L'INFOBULLE : tout ce que la ligne abrège.
-void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view) {
+namespace {
+
+// L'INFOBULLE : tout ce que la ligne abrège, puis la note de l'appelant.
+void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
+                      std::string_view note = {}) {
   if (!BeginSkinTooltip()) {
     return;
   }
@@ -116,7 +119,11 @@ void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view) {
       ImGui::TextDisabled(core::Tr("Set : %s"), std::string(set->name).c_str());
     }
   }
-  ImGui::TextDisabled("%s", PlaceText(piece).c_str());
+  ImGui::TextDisabled("%s", ArmoryPiecePlaceText(piece).c_str());
+  if (!note.empty()) {
+    ImGui::Separator();
+    Unformatted(note);
+  }
   EndSkinTooltip();
 }
 
@@ -210,8 +217,9 @@ void DragPieceFrom(const ArmoryPieceView& piece) {
 
 }  // namespace
 
-void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view) {
-  DrawPieceTooltip(piece, view);
+void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
+                            std::string_view note) {
+  DrawPieceTooltip(piece, view, note);
 }
 
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
@@ -260,7 +268,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   const float name_top = cell_at.y + (row_height - 2.0F * line) * 0.5F;
   const std::string name(piece.name);
   into->AddText(ImVec2(text_x, name_top), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
-  if (const std::string cards = CardsLine(piece); !cards.empty()) {
+  if (const std::string cards = ArmoryPieceCardsLine(piece); !cards.empty()) {
     into->AddText(ImVec2(text_x, name_top + line), ImGui::GetColorU32(ImGuiCol_TextDisabled),
                   cards.c_str());
   }
@@ -276,7 +284,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     const ImVec2 place_at = ImGui::GetCursorScreenPos();
     DrawArmoryMark(into, ImVec2(place_at.x + radius, cell_at.y + row_height * 0.5F), radius,
                    ArmoryMarkOf(piece.place));
-    const std::string place = PlaceText(piece);
+    const std::string place = ArmoryPiecePlaceText(piece);
     into->AddText(ImVec2(place_at.x + 3.0F * radius, RowTextTop(cell_at.y, row_height, line)),
                   ImGui::GetColorU32(ImGuiCol_Text), place.c_str());
   }

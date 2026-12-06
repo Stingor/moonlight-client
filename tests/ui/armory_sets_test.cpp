@@ -19,6 +19,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <imgui.h>
@@ -117,6 +118,10 @@ struct SetsProbe : ArmoryProbe {
         if (done(action)) {
           return action;
         }
+        // Le sélecteur qu'ouvre un clic sur une place couvrirait le balayage.
+        if (std::exchange(state.picker.place, std::nullopt).has_value()) {
+          static_cast<void>(Frame());
+        }
         if (after_miss) {
           after_miss();
         }
@@ -191,6 +196,11 @@ struct PieceSource {
     static_cast<void>(probe.MoveTo(*last));
   }
   return accepted;
+}
+
+// Libère la main gauche d'un set général : l'arme à deux mains peut y venir.
+void FreeLeftHand(ro::test_support::ArmorySample& sample, std::uint16_t set_no) {
+  sample.owned_sets.at(set_no - 1U).places.at(ro::ui::kArmoryShieldPlace).piece_no.reset();
 }
 
 // Tire la pièce de la source, balaie la fiche, et la lâche sur la dernière
@@ -521,11 +531,14 @@ TEST_CASE("Armurerie : la fiche d'un set", "[ui][armory]") {
   }
   SECTION("la suppression se confirme") {
     const auto [least, most] = SetsProbe::Inside(SetsProbe::Child("##fiche"));
-    REQUIRE(
-        probe
-            .ClickEach([](const ArmoryWindowAction&) { return GImGui->OpenPopupStack.Size > 0; },
-                       least, most, reopen)
-            .has_value());
+    REQUIRE(probe
+                .ClickEach(
+                    [&probe](const ArmoryWindowAction&) {
+                      return GImGui->OpenPopupStack.Size > 0 &&
+                             !probe.state.picker.place.has_value();
+                    },
+                    least, most, reopen)
+                .has_value());
     static_cast<void>(probe.Frame());
     const ImGuiWindow* box = GImGui->OpenPopupStack.back().Window;
     REQUIRE(box != nullptr);
@@ -575,6 +588,7 @@ TEST_CASE("Armurerie : une pièce glissée sur une place compose le set", "[ui][
   SetsProbe probe;
   PieceSource source;
   SECTION("une arme ne vise que la place de l'arme") {
+    FreeLeftHand(probe.sample, kSecondSet);
     probe.Open(kSecondSet);
     source.carried = {.piece_no = kTwoHandedPiece, .item_id = kTwoHandedPiece, .stored = true};
     const auto [action, targets] = DropOnSheet(probe, source);
@@ -602,7 +616,11 @@ TEST_CASE("Armurerie : une pièce glissée sur une place compose le set", "[ui][
     CHECK(probe.state.sheet_layer == ArmoryLayer::kCostume);
     source.carried = {.piece_no = kCostumePiece, .item_id = kCostumePiece, .stored = true};
     const auto [action, targets] = DropOnSheet(probe, source);
-    CHECK(targets == kCostumePlaceCount);
+    // La place qu'elle tient déjà n'est pas une cible.
+    const auto held =
+        std::ranges::count(probe.sample.owned_sets[kCostumeSet - 1U].places,
+                           std::optional(kCostumePiece), &ArmorySetPlaceView::piece_no);
+    CHECK(targets == kCostumePlaceCount - static_cast<std::size_t>(held));
     CHECK(probe.state.sheet_layer == ArmoryLayer::kCostume);
   }
   SECTION("à l'étage Général, un costume ne vise rien") {
@@ -611,6 +629,11 @@ TEST_CASE("Armurerie : une pièce glissée sur une place compose le set", "[ui][
     const auto [action, targets] = DropOnSheet(probe, source);
     CHECK(targets == 0);
     CHECK(action.verb == ArmoryVerb::kNothing);
+  }
+  SECTION("la main gauche tenue écarte l'arme à deux mains") {
+    probe.Open(kSecondSet);
+    source.carried = {.piece_no = kTwoHandedPiece, .item_id = kTwoHandedPiece, .stored = true};
+    CHECK(DropOnSheet(probe, source).second == 0);
   }
   SECTION("bloquée, l'armurerie n'accepte rien") {
     probe.Open(kSecondSet);
@@ -623,6 +646,7 @@ TEST_CASE("Armurerie : une pièce glissée sur une place compose le set", "[ui][
 
 TEST_CASE("Armurerie : de l'onglet Pièces à une place de la fiche", "[ui][armory]") {
   ArmoryProbe probe(kSmallSample, ArmoryTab::kPieces);
+  FreeLeftHand(probe.sample, kSecondSet);
   probe.state.open_set = kSecondSet;
   probe.Search("Blade 2");
   const std::optional<ImVec2> row = probe.FindRow(kTwoHandedPiece);

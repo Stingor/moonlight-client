@@ -99,8 +99,16 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         const ArmoryView& view, const SkinArt& art, float row_height,
                         ArmoryWindowAction& action);
 
-// L'infobulle d'une pièce : tout ce que sa ligne abrège.
-void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view);
+// L'infobulle d'une pièce : tout ce que sa ligne abrège, puis `note`.
+void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
+                            std::string_view note = {});
+
+// La ligne sous le nom d'une pièce : ses cards serties, puis ses places
+// libres.
+[[nodiscard]] std::string ArmoryPieceCardsLine(const ArmoryPieceView& piece);
+
+// Où se trouve la pièce, en mots : « Rangée », « Équipée », « Chez Lyra »…
+[[nodiscard]] std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece);
 
 // Le set de ce numéro, nul s'il n'est pas dans la vue.
 [[nodiscard]] const ArmorySetView* FindArmorySet(std::span<const ArmorySetView> sets,

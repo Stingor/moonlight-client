@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <imgui.h>
 
@@ -48,6 +49,12 @@ constexpr float kChipRounding = 4.0F;
 constexpr ImU32 kWarningColor = IM_COL32(170, 110, 20, 255);
 // Au-delà, les pièces absentes se comptent au lieu de se nommer.
 constexpr std::size_t kWarningLinesMost = 3;
+// Le sélecteur d'une place : sa largeur, la hauteur que sa liste ne dépasse
+// pas, et l'air entre deux de ses lignes, en pixels d'art.
+constexpr const char* kPickerId = "##choix_place";
+constexpr float kPickerWidthPixels = 400.0F;
+constexpr float kPickerListPixels = 300.0F;
+constexpr float kPickerRowAirPixels = 4.0F;
 
 // Où se trouve la pièce d'une place, en mots qui suivent le nom de la place.
 [[nodiscard]] std::string PlaceStateWords(const ArmoryPieceView& piece) {
@@ -74,6 +81,7 @@ void DrawHeader(ArmoryWindowState& state, const ArmoryView& view, const ArmorySe
   if (SkinSmallButton(back.data(), art)) {
     state.open_set.reset();
     state.renaming = false;
+    state.picker.place.reset();
     return;
   }
   ImGui::SameLine();
@@ -196,10 +204,11 @@ void DrawLayerSwitch(ArmoryWindowState& state, const ArmorySetView& set,
   }
 }
 
-// LA PIÈCE TRAÎNÉE, si elle peut tenir cette place.
+// LA PIÈCE TRAÎNÉE, si elle peut tenir cette place et que rien ne l'en
+// empêche : la règle du sélecteur.
 [[nodiscard]] const ArmoryPieceView* FittingDrag(const ArmoryWindowState& state,
-                                                 const ArmoryView& view, ArmoryLayer layer,
-                                                 std::uint8_t place) {
+                                                 const ArmoryView& view, const ArmorySetView& set,
+                                                 ArmoryLayer layer, std::uint8_t place) {
   const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
   if (carried == nullptr || !carried->IsDataType(kArmoryPieceDragPayload) ||
       carried->DataSize != static_cast<int>(sizeof(ArmoryPieceDrag))) {
@@ -207,7 +216,10 @@ void DrawLayerSwitch(ArmoryWindowState& state, const ArmorySetView& set,
   }
   const auto& dragged = *static_cast<const ArmoryPieceDrag*>(carried->Data);
   const ArmoryPieceView* piece = FindArmoryPiece(state, view, dragged.piece_no);
-  return piece != nullptr && ArmoryPieceFits(*piece, layer, place) ? piece : nullptr;
+  return piece != nullptr && ArmoryPieceFits(*piece, layer, place) &&
+                 ArmoryPlaceBarOf(state, view, set, *piece, layer, place) == ArmoryPlaceBar::kNone
+             ? piece
+             : nullptr;
 }
 
 // LE MENU D'UNE PLACE TENUE : l'ôter du set, décrire sa pièce.
@@ -232,15 +244,22 @@ void DrawPlaceMenu(const ArmorySetView& set, const ArmorySetPlaceView& declared,
   EndSkinPopup();
 }
 
-// UNE PLACE : son icône, sa pièce et son état. Elle reçoit une pièce glissée
-// de l'onglet Pièces, et son menu l'ôte.
+// UNE PLACE : son icône, sa pièce et son état. Un clic ouvre son sélecteur ;
+// elle reçoit aussi une pièce glissée de l'onglet Pièces, et son menu l'ôte.
 void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                ArmoryLayer layer, std::uint8_t place, ImVec2 at, ImVec2 size,
                ArmoryWindowAction& action) {
   ImGui::PushID(static_cast<int>(static_cast<std::size_t>(layer) * kArmoryPlaceCount + place));
   ImGui::SetCursorScreenPos(at);
-  ImGui::InvisibleButton("##place", size);
+  const bool clicked = ImGui::InvisibleButton("##place", size);
   const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
+  if (clicked && gestures_open) {
+    state.picker.set_no = set.set_no;
+    state.picker.layer = layer;
+    state.picker.place = place;
+    state.picker.asked = true;
+    state.picker.search[0] = '\0';
+  }
   const ArmorySetPlaceView* declared = FindArmorySetPlace(set, layer, place);
   const ArmoryPieceView* piece =
       declared != nullptr ? ArmoryPlacePiece(state, view, *declared) : nullptr;
@@ -253,7 +272,8 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   }
   // LA CIBLE AVANT LE MENU : elle se rattache au dernier objet posé, la place.
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  const ArmoryPieceView* fitting = gestures_open ? FittingDrag(state, view, layer, place) : nullptr;
+  const ArmoryPieceView* fitting =
+      gestures_open ? FittingDrag(state, view, set, layer, place) : nullptr;
   if (fitting != nullptr) {
     into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kArmoryDropLitColor, kCellRounding, 0,
                   kArmoryDropLitThickness);
@@ -319,6 +339,140 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
                           state_line);
   }
   ImGui::PopID();
+}
+
+// UNE PIÈCE DU SÉLECTEUR : son icône, son nom et ses cards, où elle se
+// trouve. Une pièce empêchée se grise, et son infobulle dit pourquoi.
+void DrawPickerRow(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
+                   const ArmoryPlaceChoice& choice, bool gestures_open, float row_height,
+                   ArmoryWindowAction& action) {
+  const ArmoryPieceView& piece = view.pieces[static_cast<std::size_t>(choice.rank)];
+  const ArmoryWindowState::PlacePicker& picker = state.picker;
+  ImGui::PushID(static_cast<int>(piece.piece_no));
+  const ImVec2 at = ImGui::GetCursorScreenPos();
+  const float width = ImGui::GetContentRegionAvail().x;
+  const bool barred = choice.bar != ArmoryPlaceBar::kNone;
+  ImGui::BeginDisabled(!gestures_open || barred);
+  // LA PIÈCE QUI TIENT DÉJÀ LA PLACE se marque comme choisie.
+  const bool chosen = ImGui::Selectable("##piece", choice.bar == ArmoryPlaceBar::kAlreadyHere,
+                                        ImGuiSelectableFlags_None, ImVec2(0.0F, row_height));
+  ImGui::EndDisabled();
+  if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+    action.hovered_piece = piece.piece_no;
+    action.hovered_id = piece.item_id;
+    std::array<char, 160> leaves = {};
+    if (!barred && choice.leaves_place.has_value()) {
+      std::snprintf(leaves.data(), leaves.size(),
+                    core::Tr("Elle quittera la place « %s » de ce set."),
+                    ArmoryPlaceLabel(*choice.leaves_place));
+    }
+    DrawArmoryPieceTooltip(piece, view, barred ? ArmoryPlaceBarReason(choice.bar) : leaves.data());
+  }
+  if (chosen && picker.place.has_value()) {
+    action.verb = ArmoryVerb::kSetPlace;
+    action.set_no = set.set_no;
+    action.layer = picker.layer;
+    action.place = *picker.place;
+    action.piece_no = piece.piece_no;
+    ImGui::CloseCurrentPopup();
+  }
+
+  ImDrawList* const into = ImGui::GetWindowDrawList();
+  const float icon = Px(kArmoryRowIconPixels);
+  InventoryCellView shown;
+  shown.icon = piece.icon;
+  DrawIcon(into, shown, ImVec2(at.x, at.y + (row_height - icon) * 0.5F), icon);
+  state.pieces_drawn.push_back(piece.piece_no);
+  const float line = ImGui::GetTextLineHeight();
+  const float gap = ImGui::GetStyle().ItemSpacing.x;
+  const ImU32 ink = ImGui::GetColorU32(barred ? ImGuiCol_TextDisabled : ImGuiCol_Text);
+  const ImU32 faint = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+  // OÙ ELLE SE TROUVE, calé à droite : sa pastille, puis ses mots.
+  const std::string where = ArmoryPiecePlaceText(piece);
+  const float radius = Px(kArmoryMarkRadiusPixels) * 0.75F;
+  const float where_width = TextWidth(where) + 3.0F * radius;
+  const float where_x = at.x + width - where_width;
+  DrawArmoryMark(into, ImVec2(where_x + radius, at.y + row_height * 0.5F), radius,
+                 ArmoryMarkOf(piece.place));
+  DrawArmoryClippedText(into, ImVec2(where_x + 3.0F * radius, at.y + (row_height - line) * 0.5F),
+                        where_width, faint, where);
+  const float text_x = at.x + icon + gap;
+  const float room = std::max(0.0F, where_x - gap - text_x);
+  const float top = at.y + (row_height - 2.0F * line) * 0.5F;
+  DrawArmoryClippedText(into, ImVec2(text_x, top), room, ink, piece.name);
+  DrawArmoryClippedText(into, ImVec2(text_x, top + line), room, faint, ArmoryPieceCardsLine(piece));
+  ImGui::PopID();
+}
+
+// LE SÉLECTEUR DE LA PLACE CLIQUÉE : une recherche, « Ôter du set » si elle
+// est tenue, puis les pièces de l'armurerie qui y vont. Choisir l'une la pose.
+void DrawPlacePicker(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
+                     const SkinArt& art, ArmoryWindowAction& action) {
+  ArmoryWindowState::PlacePicker& picker = state.picker;
+  if (picker.set_no != set.set_no) {
+    picker.place.reset();
+  }
+  if (!picker.place.has_value()) {
+    return;
+  }
+  if (std::exchange(picker.asked, false)) {
+    ImGui::OpenPopup(kPickerId);
+  }
+  ImGui::SetNextWindowSize(ImVec2(Px(kPickerWidthPixels), 0.0F));
+  if (!BeginSkinPopup(kPickerId)) {
+    picker.place.reset();
+    return;
+  }
+  const ArmoryLayer layer = picker.layer;
+  const std::uint8_t place = *picker.place;
+  const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
+  std::array<char, 128> title = {};
+  std::snprintf(title.data(), title.size(), core::Tr("%s : choisir une pièce"),
+                ArmoryPlaceLabel(place));
+  FaintText(title.data());
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  ImGui::InputTextWithHint("##recherche_place", core::Tr("Set, pièce, card sertie"), picker.search,
+                           sizeof(picker.search));
+  const ArmorySetPlaceView* const declared = FindArmorySetPlace(set, layer, place);
+  if (declared != nullptr && declared->piece_no.has_value()) {
+    ImGui::BeginDisabled(!gestures_open);
+    if (ImGui::Selectable(core::Tr("Ôter du set"))) {
+      action.verb = ArmoryVerb::kClearPlace;
+      action.set_no = set.set_no;
+      action.layer = layer;
+      action.place = place;
+      ImGui::CloseCurrentPopup();
+    }
+    ImGui::EndDisabled();
+  }
+  ImGui::Separator();
+
+  const ArmoryPlaceChoices found =
+      ArmoryPlaceChoicesOf(state, view, set, layer, place, std::string_view(picker.search));
+  if (found.fitting == 0) {
+    FaintText(core::Tr("Aucune pièce de l'armurerie ne va à cette place."));
+  } else if (found.choices.empty()) {
+    FaintText(core::Tr("Aucune pièce ne répond à la recherche."));
+  } else {
+    const float row_height = std::max(Px(kArmoryRowIconPixels), 2.0F * ImGui::GetTextLineHeight()) +
+                             Px(kPickerRowAirPixels);
+    const float pitch = row_height + ImGui::GetStyle().ItemSpacing.y;
+    const float height =
+        std::min(static_cast<float>(found.choices.size()) * pitch, Px(kPickerListPixels));
+    if (ImGui::BeginChild("##choix", ImVec2(0.0F, height))) {
+      ImGuiListClipper clipper;
+      clipper.Begin(static_cast<int>(found.choices.size()), pitch);
+      while (clipper.Step()) {
+        for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+          DrawPickerRow(state, view, set, found.choices[static_cast<std::size_t>(row)],
+                        gestures_open, row_height, action);
+        }
+      }
+      PaintWindowScrollbar(art);
+    }
+    ImGui::EndChild();
+  }
+  EndSkinPopup();
 }
 
 // LES PLACES DE L'ÉTAGE MONTRÉ, autour du mannequin, chacune où la fenêtre
@@ -436,7 +590,12 @@ void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const 
   if (state.open_set.has_value()) {
     DrawWarnings(state, view, set);
     DrawLayerSwitch(state, set, tally, art);
+    // L'AIDE, tant qu'une place attend sa pièce et qu'un clic peut la donner.
+    if (!ArmoryGesturesShut(view) && !set.pending && ArmorySetHasFreePlace(state, view, set)) {
+      FaintText(core::Tr("Cliquez sur une place pour y mettre une pièce de l'armurerie."));
+    }
     DrawPlaces(state, view, set, action);
+    DrawPlacePicker(state, view, set, art, action);
     DrawGestures(state, view, set, tally, art, action);
   }
   PaintWindowScrollbar(art);

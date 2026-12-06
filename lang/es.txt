@@ -26986,3 +26986,18 @@ tr: El arma a dos manos del set ocupa este espacio.
 
 fr: Le set tient déjà la main gauche : ôtez-la d'abord.
 tr: El set ya ocupa la mano izquierda: quítala primero.
+
+fr: %s : choisir une pièce
+tr: %s: elegir una pieza
+
+fr: Aucune pièce de l'armurerie ne va à cette place.
+tr: Ninguna pieza de la armería va en este espacio.
+
+fr: Aucune pièce ne répond à la recherche.
+tr: Ninguna pieza coincide con la búsqueda.
+
+fr: Cliquez sur une place pour y mettre une pièce de l'armurerie.
+tr: Haz clic en un espacio para poner una pieza de la armería.
+
+fr: Elle quittera la place « %s » de ce set.
+tr: Dejará el espacio «%s» de este set.

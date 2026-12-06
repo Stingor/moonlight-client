@@ -303,6 +303,17 @@ struct ArmoryWindowState {
   // Le renommage en cours, et sa saisie.
   bool renaming = false;
   char rename[kArmorySetNameBytes + 1] = {};
+  // LE SÉLECTEUR D'UNE PLACE, qu'un clic sur elle ouvre.
+  struct PlacePicker {
+    // Le set et la place visés ; vide : fermé.
+    std::uint16_t set_no = 0;
+    ArmoryLayer layer = ArmoryLayer::kGeneral;
+    std::optional<std::uint8_t> place;
+    // Le clic vient d'avoir lieu : la fiche ouvre le sélecteur à cette image.
+    bool asked = false;
+    char search[64] = {};
+  };
+  PlacePicker picker;
   // LA SUPPRESSION DEMANDÉE DANS LA FICHE : la boîte qui la confirme s'ouvre
   // au niveau de la fenêtre, pas sous l'onglet.
   bool delete_asked = false;

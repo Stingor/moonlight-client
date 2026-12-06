@@ -26986,3 +26986,18 @@ tr: The set's two-handed weapon holds this slot.
 
 fr: Le set tient déjà la main gauche : ôtez-la d'abord.
 tr: The set already holds the left hand: remove it first.
+
+fr: %s : choisir une pièce
+tr: %s: choose a piece
+
+fr: Aucune pièce de l'armurerie ne va à cette place.
+tr: No armory piece fits this slot.
+
+fr: Aucune pièce ne répond à la recherche.
+tr: No piece matches the search.
+
+fr: Cliquez sur une place pour y mettre une pièce de l'armurerie.
+tr: Click a slot to put an armory piece in it.
+
+fr: Elle quittera la place « %s » de ce set.
+tr: It will leave the "%s" slot of this set.
