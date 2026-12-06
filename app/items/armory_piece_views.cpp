@@ -262,6 +262,21 @@ std::vector<const InventoryItem*> ArmoryPiecesInBag(std::span<const ArmoryPiece>
       }
     }
   }
+  // ENFIN LES PHOTOS DE LA MÊME SORTE : raffiner, sertir une carte ou changer
+  // une option refait l'objet à sa place, sans que le serveur refasse la
+  // photo. Faute d'un exemplaire identique ailleurs, la place et la sorte
+  // disent encore l'exemplaire.
+  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
+    const ArmoryPiece& piece = pieces[rank];
+    if (piece.where != ArmoryWhere::kOnMe || found[rank] != nullptr) {
+      continue;
+    }
+    const InventoryItem* const at_photo = bag.Find(piece.item.client_slot);
+    if (at_photo != nullptr && at_photo->item_id == piece.item.item_id &&
+        taken.insert(at_photo).second) {
+      found[rank] = at_photo;
+    }
+  }
   return found;
 }
 

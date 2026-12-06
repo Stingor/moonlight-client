@@ -265,6 +265,19 @@ TEST_CASE("Armurerie, étagères : une étagère pleine refuse ce qui y entrerai
   }
 }
 
+TEST_CASE("Armurerie, étagères : une pièce sortie puis raffinée revient malgré l'étagère pleine",
+          "[app][armory][shelves]") {
+  // L'épée sortie, photographiée à +7, est montée à +9 dans le sac : le
+  // serveur ne refait pas la photo. Elle garde sa ligne, et revient.
+  constexpr std::uint8_t kRefinedAgain = 9;
+  Bench bench;
+  bench.OpenUnder(kPieceRows, 5);
+  bench.world.inventory().Put(
+      BagItem(kOnMeSlot, kSword, kWeaponType, ro::sim::kEquipWeapon, kRefinedAgain));
+  CHECK(bench.FullSlots() == std::vector<std::uint16_t>{kCapSlot, kOtherCapSlot});
+  CHECK(bench.Compose().unworn_count == 3);
+}
+
 TEST_CASE("Armurerie, étagères : le refus 28 se dit par l'étagère des costumes",
           "[app][armory][shelves]") {
   Bench bench;

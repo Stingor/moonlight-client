@@ -19,6 +19,7 @@ constexpr std::uint32_t kUnknown = 9999;
 constexpr std::uint16_t kFirstSlot = 30;
 constexpr std::uint16_t kSecondSlot = 31;
 constexpr std::uint16_t kMovedSlot = 44;
+constexpr std::uint8_t kRefined = 7;
 
 [[nodiscard]] ro::sim::InventoryItem Dagger(std::uint16_t slot, std::uint32_t worn_at) {
   ro::sim::InventoryItem item;
@@ -117,6 +118,37 @@ TEST_CASE("Armurerie : un objet du sac ne répond que d'une pièce sur moi", "[a
     CHECK(found[0] == nullptr);
     REQUIRE(found[1] != nullptr);
     CHECK(found[1]->client_slot == kSecondSlot);
+  }
+  SECTION("raffinée à sa place, elle reste la pièce sur moi") {
+    // La photo dit +0 ; la dague de la place 30 est montée à +7, et sa
+    // jumelle de la place 31 n'a pas bougé.
+    ro::sim::InventoryItem refined = Dagger(kFirstSlot, 0);
+    refined.refine_level = kRefined;
+    bag.Put(refined);
+    bag.Put(Dagger(kSecondSlot, 0));
+    const auto found = moonclient::ArmoryPiecesInBag(pieces, bag);
+    REQUIRE(found[0] != nullptr);
+    CHECK(found[0]->client_slot == kFirstSlot);
+    REQUIRE(found[1] != nullptr);
+    CHECK(found[1]->client_slot == kSecondSlot);
+  }
+  SECTION("un exemplaire identique à la photo, ailleurs, passe avant la sorte à la photo") {
+    // La pièce a pu quitter sa place et revenir ailleurs : identique, elle se
+    // reconnaît mieux qu'un objet de la même sorte qui a pris sa place.
+    ro::sim::InventoryItem refined = Dagger(kFirstSlot, 0);
+    refined.refine_level = kRefined;
+    bag.Put(refined);
+    bag.Put(Dagger(kMovedSlot, 0));
+    const auto found = moonclient::ArmoryPiecesInBag(pieces, bag);
+    REQUIRE(found[0] != nullptr);
+    CHECK(found[0]->client_slot == kMovedSlot);
+  }
+  SECTION("une autre sorte à la place de la photo ne la prend pas") {
+    ro::sim::InventoryItem other = Dagger(kFirstSlot, 0);
+    other.item_id = kKatar;
+    bag.Put(other);
+    const auto found = moonclient::ArmoryPiecesInBag(pieces, bag);
+    CHECK(found[0] == nullptr);
   }
   SECTION("une pièce rangée ne se cherche pas") {
     std::vector<ro::sim::ArmoryPiece> stored = pieces;
