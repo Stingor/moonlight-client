@@ -297,16 +297,36 @@ ArmoryIcons ArmoryIconsOf(ro::render::ItemIcons* icons) {
                      }};
 }
 
-void ArmoryPieceViews::JudgeShelves(std::span<const InventoryItem* const> in_bag,
+void ArmoryPieceViews::JudgeShelves(std::span<const ArmoryPiece> pieces,
+                                    std::span<const InventoryItem* const> in_bag,
                                     std::span<const InventoryItem* const> loose,
                                     const std::array<int, ro::sim::kArmoryShelfCount>& room) {
   shelf_full_slots_.clear();
+  returning_slots_.clear();
   // UNE PIÈCE SUR MOI QUI REVIENT garde sa ligne : aucun plafond ne la retient.
   unworn_count_ = static_cast<int>(std::ranges::count_if(in_bag, [](const InventoryItem* item) {
     return item != nullptr && ArmoryTakesUnworn(*item);
   }));
+  // LES PIÈCES SUR MOI QUE LE SAC NE RETROUVE PLUS, par sorte : modifiées
+  // ailleurs qu'à leur place, elles ne ressemblent plus à leur photo. Un objet
+  // sans ligne de la même sorte en prend une, à tour de rôle.
+  std::vector<std::uint32_t> lost_item_ids;
+  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
+    if (pieces[rank].where == ArmoryWhere::kOnMe && in_bag[rank] == nullptr) {
+      lost_item_ids.push_back(pieces[rank].item.item_id);
+    }
+  }
   std::array<int, ro::sim::kArmoryShelfCount> unworn_new{};
   for (const InventoryItem* const item : loose) {
+    if (const auto lost = std::ranges::find(lost_item_ids, item->item_id);
+        lost != lost_item_ids.end() && ArmoryTakes(*item)) {
+      lost_item_ids.erase(lost);
+      returning_slots_.push_back(item->client_slot);
+      if (ArmoryTakesUnworn(*item)) {
+        ++unworn_count_;
+      }
+      continue;
+    }
     const std::size_t shelf = ro::sim::ArmoryShelfRank(ro::sim::ArmoryShelfOf(*item));
     if (room[shelf] == 0 && ArmoryTakes(*item)) {
       shelf_full_slots_.push_back(item->client_slot);
@@ -322,6 +342,7 @@ void ArmoryPieceViews::JudgeShelves(std::span<const InventoryItem* const> in_bag
     unworn_left_[shelf] = std::max(0, unworn_new[shelf] - room[shelf]);
   }
   std::ranges::sort(shelf_full_slots_);
+  std::ranges::sort(returning_slots_);
 }
 
 bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inventory& bag,
@@ -353,7 +374,7 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   const std::vector<const InventoryItem*> in_bag = ArmoryPiecesInBag(pieces, bag);
   const std::vector<const InventoryItem*> loose = LooseBagItems(bag, in_bag);
   const std::array<int, ro::sim::kArmoryShelfCount> room = ShelfRoom(armory);
-  JudgeShelves(in_bag, loose, room);
+  JudgeShelves(pieces, in_bag, loose, room);
   views_.assign(pieces.size(), ro::ui::ArmoryPieceView{});
   bag_views_.assign(loose.size(), ro::ui::ArmoryPieceView{});
   names_.clear();
@@ -378,7 +399,8 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     if (of_bag) {
       ComposeBagItem(item, armory, tables, view);
       view.costume = ro::sim::ArmoryShelfOf(item) == ro::sim::ArmoryShelf::kCostumes;
-      view.shelf_full = room[ro::sim::ArmoryShelfRank(ro::sim::ArmoryShelfOf(item))] == 0;
+      view.shelf_full = room[ro::sim::ArmoryShelfRank(ro::sim::ArmoryShelfOf(item))] == 0 &&
+                        !std::ranges::binary_search(returning_slots_, item.client_slot);
       continue;
     }
 

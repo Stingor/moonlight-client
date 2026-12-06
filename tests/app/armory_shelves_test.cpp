@@ -278,6 +278,33 @@ TEST_CASE("Armurerie, étagères : une pièce sortie puis raffinée revient malg
   CHECK(bench.Compose().unworn_count == 3);
 }
 
+TEST_CASE("Armurerie, étagères : une pièce sortie revient modifiée à une autre place du sac",
+          "[app][armory][shelves]") {
+  // Le sac ne porte aucun numéro de pièce : l'épée montée à +9 ailleurs
+  // qu'à sa place n'a plus de ligne. Elle est de la sorte de la pièce perdue,
+  // donc aucun plafond ne la retient ; le serveur jugera. Une seconde épée de
+  // la même sorte, elle, n'a plus de pièce perdue à prendre.
+  constexpr std::uint8_t kRefinedAgain = 9;
+  constexpr std::uint16_t kMovedSlot = 60;
+  constexpr std::uint16_t kSecondSwordSlot = 61;
+  Bench bench;
+  bench.OpenUnder(kPieceRows, 5);
+  REQUIRE(bench.world.inventory().Take(kOnMeSlot, 1));
+  bench.world.inventory().Put(
+      BagItem(kMovedSlot, kSword, kWeaponType, ro::sim::kEquipWeapon, kRefinedAgain));
+  CHECK(bench.FullSlots() == std::vector<std::uint16_t>{kCapSlot, kOtherCapSlot});
+  REQUIRE(bench.BagView(kMovedSlot) != nullptr);
+  CHECK_FALSE(bench.BagView(kMovedSlot)->shelf_full);
+  CHECK(bench.Compose().unworn_count == 3);
+
+  bench.world.inventory().Put(
+      BagItem(kSecondSwordSlot, kSword, kWeaponType, ro::sim::kEquipWeapon));
+  CHECK(bench.FullSlots() == std::vector<std::uint16_t>{kCapSlot, kOtherCapSlot, kSecondSwordSlot});
+  CHECK(bench.BagView(kSecondSwordSlot)->shelf_full);
+  CHECK_FALSE(bench.BagView(kMovedSlot)->shelf_full);
+  CHECK(bench.Compose().unworn_count == 3);
+}
+
 TEST_CASE("Armurerie, étagères : un serveur d'avant les étagères n'ouvre pas une armurerie vide",
           "[app][armory][shelves]") {
   // La réponse entière d'un serveur à un seul plafond : son début de liste,

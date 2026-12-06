@@ -189,9 +189,10 @@ class ArmoryPieceViews {
   // Une génération d'icônes nouvelle efface celles qui sont posées.
   void FollowIcons(std::uint64_t icons_generation);
   // Les places refusées faute de place, et le compte du non porté. `in_bag` :
-  // les pièces sur moi retrouvées dans le sac ; `loose` : les objets sans ligne ;
-  // `room` : la place de chaque étagère.
-  void JudgeShelves(std::span<const ro::sim::InventoryItem* const> in_bag,
+  // les pièces sur moi retrouvées dans le sac, au rang de `pieces` ; `loose` :
+  // les objets sans ligne ; `room` : la place de chaque étagère.
+  void JudgeShelves(std::span<const ro::sim::ArmoryPiece> pieces,
+                    std::span<const ro::sim::InventoryItem* const> in_bag,
                     std::span<const ro::sim::InventoryItem* const> loose,
                     const std::array<int, ro::sim::kArmoryShelfCount>& room);
   // La vue d'un objet du sac, ses textes mis à part.
@@ -221,6 +222,10 @@ class ArmoryPieceViews {
   std::vector<ro::ui::ArmoryPieceView> views_;
   std::vector<ro::ui::ArmoryPieceView> bag_views_;
   std::vector<std::uint16_t> shelf_full_slots_;
+  // LES OBJETS SANS LIGNE QUI SONT PEUT-ÊTRE UNE PIÈCE SORTIE, modifiée hors de
+  // l'armurerie : la sorte d'une pièce sur moi que le sac ne retrouve plus. Le
+  // serveur les reconnaîtra ; aucun plafond ne les retient ici. Triées.
+  std::vector<std::uint16_t> returning_slots_;
   int unworn_count_ = 0;
   std::array<int, ro::sim::kArmoryShelfCount> unworn_left_{};
   // LES TEXTES QUE LES VUES REGARDENT. ⚠ ÉCRITS EN ENTIER AVANT QU'AUCUNE VUE
