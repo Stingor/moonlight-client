@@ -11,6 +11,7 @@
 #include "ro/vfs/cash_shop_words.h"
 
 #include "game/skin_image_of.h"
+#include "items/costume_name.h"
 
 namespace moonclient {
 namespace {
@@ -25,10 +26,6 @@ static_assert(static_cast<std::uint32_t>(ro::ui::kCashShopMostPerLine) ==
 // comme le client d'origine, dont le bouton, l'icône flottante et la touche
 // demandent tous celui-là.
 constexpr std::uint32_t kMenuTab = 0;
-
-// Le préfixe que la boutique retire du nom : l'onglet et la vignette disent
-// déjà qu'on est dans les costumes.
-constexpr std::string_view kCostumePrefix = "Costume ";
 
 // ── LES RÉSULTATS D'ACHAT DU SERVEUR, et le message que le client en tire ───
 //
@@ -174,11 +171,8 @@ std::string_view CashShopStage::NameOf(std::uint32_t item_id) {
   if (fresh) {
     const ro::vfs::ItemEntry* entry = items_ != nullptr ? items_->Find(item_id) : nullptr;
     if (entry != nullptr && !entry->name.empty()) {
-      std::string_view name = entry->name;
-      if (name.starts_with(kCostumePrefix)) {
-        name.remove_prefix(kCostumePrefix.size());
-      }
-      found->second = std::string(name);
+      // L'onglet et la vignette disent déjà qu'on est dans les costumes.
+      found->second = std::string(WithoutCostumePrefix(entry->name));
     } else {
       found->second = ro::core::Printed("#%u", static_cast<unsigned>(item_id));
     }
