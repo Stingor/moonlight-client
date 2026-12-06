@@ -87,12 +87,18 @@ struct ArmorySetPlaces {
   std::uint16_t costume = 0;
 };
 
-// CE QUE LE SERVEUR ACCEPTE : à l'étage Général, une place par emplacement de
-// l'objet, le rang d'une place étant celui de son bit ; à l'étage Costume, les
-// trois coiffes et la cape costume. Une arme tient la main droite, et la
-// gauche si elle n'est pas à deux mains — d'après `two_handed`, jamais
-// d'après la main gauche du masque, qu'un métier à deux armes déclare pour
-// une dague.
+// LES PLACES QUE LA FENÊTRE OFFRE : à l'étage Général, une place par
+// emplacement de l'objet, le rang d'une place étant celui de son bit ; à
+// l'étage Costume, les trois coiffes et la cape costume. Une arme tient la
+// main droite, et la gauche si elle n'est pas à deux mains — d'après
+// `two_handed`, jamais d'après la main gauche du masque, qu'un métier à deux
+// armes déclare pour une dague.
+//
+// ⚠ PLUS PRUDENT QUE LE SERVEUR POUR L'ARME À DEUX MAINS : sa fiche porte les
+// deux mains, et il l'accepte aussi à la place du bouclier. Mais il enfile
+// les pièces d'un set une à une, sans rien refuser : avec une autre arme à
+// la place de l'arme, la seconde enfilée retirerait la première. Posée à la
+// place de l'arme, l'arme à deux mains tient déjà celle du bouclier.
 [[nodiscard]] ArmorySetPlaces ArmorySetPlacesOf(std::uint32_t wearable_at,
                                                 bool two_handed) noexcept;
 
