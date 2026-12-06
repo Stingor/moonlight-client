@@ -27073,3 +27073,12 @@ tr: {} pieza(s) reemplazada(s) se queda(n) en el Inventory: {}
 
 fr: {} pièce(s) remplacée(s) restée(s) dans l'Inventory.
 tr: {} pieza(s) reemplazada(s) se queda(n) en el Inventory.
+
+fr: {} ou plus
+tr: {} o más
+
+fr: L'armurerie n'a pas pu la ranger.
+tr: La armería no pudo guardarla.
+
+fr: L'armurerie n'a pas pu les ranger.
+tr: La armería no pudo guardarlas.

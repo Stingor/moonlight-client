@@ -7,11 +7,13 @@
 // revient garde sa ligne : aucun plafond ne la retient.
 
 #include <cstdint>
+#include <filesystem>
 #include <string>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/core/i18n.h"
 #include "ro/net/armory.h"
 #include "ro/net/connection.h"
 #include "ro/sim/armory.h"
@@ -370,6 +372,48 @@ TEST_CASE("Armurerie, étagères : porter un set dit les pièces remplacées res
   // Des pièces retenues sans raison : le compte seul, sans deux-points pendants.
   CHECK(worn(ArmoryResult::kOk, kKept) ==
         done + " 3 pièce(s) remplacée(s) restée(s) dans l'Inventory.");
+  // FAIL ne dit pas l'échec du geste : le set est porté, ses pièces non rangées.
+  CHECK(worn(ArmoryResult::kFail, 1) ==
+        done +
+            " 1 pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie n'a pas pu "
+            "la ranger.");
+  CHECK(worn(ArmoryResult::kFail, kKept) ==
+        done +
+            " 3 pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie n'a pas pu "
+            "les ranger.");
+  // Le compte tient dans un octet : à son plafond, il peut y en avoir plus.
+  constexpr std::uint32_t kCappedKept = 255;
+  constexpr std::uint32_t kBelowCap = 254;
+  CHECK(worn(ArmoryResult::kFull, kCappedKept) ==
+        done +
+            " 255 ou plus pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie n'a "
+            "plus de place pour les pièces.");
+  CHECK(worn(ArmoryResult::kFull, kBelowCap) ==
+        done +
+            " 254 pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie n'a plus de "
+            "place pour les pièces.");
+
+  // LES DEUX AUTRES LANGUES, lues dans les catalogues que le dépôt livre.
+  // Le français revient à la sortie, même sur un échec.
+  struct FrenchAfter {
+    FrenchAfter() = default;
+    FrenchAfter(const FrenchAfter&) = delete;
+    FrenchAfter& operator=(const FrenchAfter&) = delete;
+    ~FrenchAfter() { ro::core::UseFrench(); }
+  };
+  const FrenchAfter french_after;
+  const std::filesystem::path lang =
+      std::filesystem::path(__FILE__).parent_path() / ".." / ".." / "lang";
+  REQUIRE(ro::core::LoadLanguage(lang / "en.txt", "en").has_value());
+  CHECK(worn(ArmoryResult::kFail, kCappedKept)
+            .ends_with(" 255 or more replaced piece(s) left in the Inventory: The armory could "
+                       "not store them."));
+  CHECK(worn(ArmoryResult::kFail, 1).ends_with("The armory could not store it."));
+  REQUIRE(ro::core::LoadLanguage(lang / "es.txt", "es").has_value());
+  CHECK(worn(ArmoryResult::kFail, kCappedKept)
+            .ends_with(" 255 o más pieza(s) reemplazada(s) se queda(n) en el Inventory: La "
+                       "armería no pudo guardarlas."));
+  CHECK(worn(ArmoryResult::kFail, 1).ends_with("La armería no pudo guardarla."));
 }
 
 TEST_CASE("Armurerie, étagères : un serveur d'avant les étagères n'ouvre pas une armurerie vide",

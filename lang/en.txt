@@ -27073,3 +27073,12 @@ tr: {} replaced piece(s) left in the Inventory: {}
 
 fr: {} pièce(s) remplacée(s) restée(s) dans l'Inventory.
 tr: {} replaced piece(s) left in the Inventory.
+
+fr: {} ou plus
+tr: {} or more
+
+fr: L'armurerie n'a pas pu la ranger.
+tr: The armory could not store it.
+
+fr: L'armurerie n'a pas pu les ranger.
+tr: The armory could not store them.

@@ -52,8 +52,19 @@ using ro::ui::ArmoryTone;
   if (verdict.wear_kept == 0) {
     return done;
   }
-  const std::string kept = std::to_string(verdict.wear_kept);
-  const std::string reason = ArmoryRefusalText(verdict.wear_kept_result);
+  // LE COMPTE TIENT DANS UN OCTET : à son plafond, il peut y en avoir plus.
+  const bool capped = verdict.wear_kept == ro::sim::kArmoryWearByteMask;
+  const std::string count = std::to_string(verdict.wear_kept);
+  const std::string kept = capped ? BracesFilled(Tr("{} ou plus"), {count}) : count;
+  // FAIL dit ici que l'armurerie n'a pas rangé ces pièces, et non que le geste
+  // a échoué : le set, lui, est porté.
+  std::string reason;
+  if (verdict.wear_kept_result == ArmoryResult::kFail) {
+    reason = verdict.wear_kept == 1 ? Tr("L'armurerie n'a pas pu la ranger.")
+                                    : Tr("L'armurerie n'a pas pu les ranger.");
+  } else {
+    reason = ArmoryRefusalText(verdict.wear_kept_result);
+  }
   // Un serveur qui retient des pièces sans dire pourquoi : le compte seul.
   if (reason.empty()) {
     return done + " " +
