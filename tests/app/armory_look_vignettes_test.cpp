@@ -216,8 +216,20 @@ TEST_CASE("Pantins des looks : seuls les looks dessinés se peignent, un par ima
   CHECK(counts.alive == 3);
   CHECK(counts.studios_alive == 1);
 
-  // L'onglet qui ne se dessine plus libère tout ; sans personnage aussi.
-  vignettes.Refresh(&styled, false, drawn);
+  // UN AUTRE ONGLET GARDE TOUT, et n'y peint rien : y revenir ne repeint
+  // rien.
+  ActorLook restyled = styled;
+  restyled.hair = styled.hair + 1;
+  vignettes.Refresh(&restyled, false, drawn);
+  CHECK(vignettes.held() == 3);
+  CHECK(counts.alive == 3);
+  CHECK(counts.studios_alive == 1);
+  CHECK(counts.paints == 6);
+  vignettes.Refresh(&styled, true, drawn);
+  CHECK(counts.paints == 6);
+  CHECK(vignettes.ImageOf(other).usable());
+  // La fenêtre fermée libère tout ; sans personnage aussi.
+  vignettes.Release();
   CHECK(vignettes.held() == 0);
   CHECK(counts.alive == 0);
   CHECK(counts.studios_alive == 0);
@@ -256,8 +268,8 @@ TEST_CASE("Pantins des looks : 3 500 looks parcourus, le cache reste borné",
   CHECK(most_held <= ArmoryLookVignettes::kMostHeld);
   CHECK(counts.most_studios_alive == 1);
   // Un défilement rapide ne peint pas ce qu'il traverse : une peinture par
-  // image, pas une par look passé.
-  CHECK(counts.paints == frames);
+  // image, pas une par look passé — sauf aux images où un atelier usé part.
+  CHECK(counts.paints == frames - (counts.studios_made - counts.studios_alive));
 
   // Arrivé au bout, la grille immobile se remplit en autant d'images qu'elle
   // a de pantins à peindre, puis ne peint plus rien.
@@ -284,7 +296,10 @@ TEST_CASE("Pantins des looks : 3 500 looks parcourus, le cache reste borné",
   for (int rank = 0; rank < static_cast<int>(ArmoryLookVignettes::kMostHeld) + kVisible; ++rank) {
     huge.push_back(LookOf(rank));
   }
-  for (std::size_t frame = 0; frame < huge.size(); ++frame) {
+  // Une image de plus par atelier qui s'use en chemin.
+  const std::size_t frames_needed =
+      huge.size() + huge.size() / ArmoryLookVignettes::kPaintsPerStudio + 1;
+  for (std::size_t frame = 0; frame < frames_needed; ++frame) {
     vignettes.Refresh(&body, true, huge);
   }
   CHECK(std::ranges::all_of(huge, [&vignettes](const ArmoryLookSprite& look) {
@@ -312,14 +327,31 @@ TEST_CASE("Pantins des looks : l'atelier se renouvelle au plafond, un seul à la
   SeeCounting(vignettes, counts);
   const ActorLook body = Body();
   // UN LOOK DE PLUS PAR IMAGE, tout le catalogue : chacun se peint une fois.
+  // L'image où l'atelier usé part ne peint rien, et le look attend la
+  // suivante, où le nouvel atelier naît.
+  int frames = 0;
+  int quiet_frames = 0;
   for (int rank = 0; rank < kCatalog; ++rank) {
     const ArmoryLookSprite look = LookOf(rank);
+    const int paints_before = counts.paints;
     vignettes.Refresh(&body, true, std::span(&look, 1));
+    ++frames;
+    if (counts.paints == paints_before) {
+      ++quiet_frames;
+      CHECK(counts.studios_alive == 0);
+      const int studios_before = counts.studios_made;
+      vignettes.Refresh(&body, true, std::span(&look, 1));
+      ++frames;
+      CHECK(counts.studios_made == studios_before + 1);
+    }
+    CHECK(counts.paints == paints_before + 1);
     CHECK(counts.studios_alive == 1);
   }
   CHECK(counts.paints == kCatalog);
+  CHECK(frames == kCatalog + quiet_frames);
   const auto per_studio = static_cast<int>(ArmoryLookVignettes::kPaintsPerStudio);
   CHECK(counts.studios_made == (kCatalog + per_studio - 1) / per_studio);
+  CHECK(quiet_frames == counts.studios_made - 1);
   CHECK(vignettes.studios() == static_cast<std::size_t>(counts.studios_made));
   CHECK(counts.most_studios_alive == 1);
   // Les toiles des ateliers détruits gardent leur image.

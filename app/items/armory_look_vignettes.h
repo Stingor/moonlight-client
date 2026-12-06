@@ -70,8 +70,13 @@ inline constexpr std::size_t kArmoryLookGarmentDirection = 3;
 // composée. Chaque peinture se fait sur une toile NEUVE de l'atelier en cours :
 // une toile d'un atelier détruit ne repeint jamais, elle montre.
 //
-// Tout se libère — toiles et atelier — quand l'onglet ne se dessine plus :
-// fenêtre fermée, autre onglet, ou sans personnage.
+// 🔴 L'ATELIER USÉ PART À UNE IMAGE SANS PEINTURE, et le suivant naît à
+// l'image d'après : libérer une garde-robe pleine et en remplir une neuve ne
+// pèsent jamais sur la même image.
+//
+// Un autre onglet garde tout : y revenir ne repeint rien. Tout se libère —
+// toiles et atelier — quand la fenêtre se ferme (`Release`, par le bureau),
+// ou sans personnage.
 class ArmoryLookVignettes {
  public:
   // Une première peinture charge le sprite du costume et peut coûter des
@@ -88,9 +93,9 @@ class ArmoryLookVignettes {
   void SeeStudioMaker(ArmoryLookStudioMaker make) { make_ = std::move(make); }
 
   // UNE IMAGE. `body` : le corps du personnage connecté, nul sans personnage.
-  // `tab_drawn` : l'onglet s'est dessiné à l'image précédente. `drawn` : les
-  // looks dont le pantin s'est posé, dans l'ordre du dessin ; un sprite nul
-  // est sauté.
+  // `tab_drawn` : l'onglet s'est dessiné à l'image précédente ; sinon rien ne
+  // se peint, et rien ne se libère. `drawn` : les looks dont le pantin s'est
+  // posé, dans l'ordre du dessin ; un sprite nul est sauté.
   void Refresh(const ro::render::ActorLook* body, bool tab_drawn,
                std::span<const ArmoryLookSprite> drawn);
 

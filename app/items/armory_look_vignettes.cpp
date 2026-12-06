@@ -56,8 +56,11 @@ ro::render::ActorLook ArmoryLookAppearance(const ArmoryLookSprite& look,
 
 void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_drawn,
                                   std::span<const ArmoryLookSprite> drawn) {
-  if (body == nullptr || !tab_drawn) {
+  if (body == nullptr) {
     Release();
+    return;
+  }
+  if (!tab_drawn) {
     return;
   }
   ++frame_;
@@ -77,6 +80,12 @@ void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_dr
     if (const Shelf* const shelf = Find(look);
         shelf != nullptr && SameArmoryMannequinLook(shelf->body, *body)) {
       continue;
+    }
+    if (studio_ != nullptr && studio_paints_ >= kPaintsPerStudio) {
+      // L'ATELIER USÉ PART SEUL : cette image ne peint pas.
+      studio_.reset();
+      studio_paints_ = 0;
+      break;
     }
     Shelf& shelf = Place(look);
     shelf.body = *body;
@@ -117,10 +126,9 @@ ArmoryLookVignettes::Shelf& ArmoryLookVignettes::Place(const ArmoryLookSprite& l
 
 std::unique_ptr<ArmoryMannequinCanvas> ArmoryLookVignettes::MakeCanvas(
     const ArmoryLookSprite& look) {
-  if (studio_ == nullptr || studio_paints_ >= kPaintsPerStudio) {
-    // L'ANCIEN ATELIER PART AVANT QUE LE NOUVEAU NAISSE : deux garde-robes
+  if (studio_ == nullptr) {
+    // L'ancien atelier est déjà parti, à une image à lui : deux garde-robes
     // pleines à la fois doubleraient le pire.
-    studio_.reset();
     studio_paints_ = 0;
     studio_ = make_ ? make_() : nullptr;
     if (studio_ == nullptr) {

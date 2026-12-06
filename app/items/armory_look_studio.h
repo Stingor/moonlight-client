@@ -20,8 +20,8 @@ namespace moonclient {
 // carte et vit toute la partie : y peindre le catalogue — près de trois mille
 // costumes — l'enflerait d'autant, pour des tenues que personne ne revoit.
 // L'atelier en a donc une à lui, que le cache des pantins crée au premier
-// pantin, renouvelle au-delà d'un nombre de peintures et détruit quand
-// l'onglet ne se dessine plus. Voir `ArmoryLookVignettes`.
+// pantin, renouvelle au-delà d'un nombre de peintures et détruit quand la
+// fenêtre se ferme. Voir `ArmoryLookVignettes`.
 class ArmoryLookStudio {
  public:
   ArmoryLookStudio() = default;
