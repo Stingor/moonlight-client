@@ -26,6 +26,7 @@
 #include "ro/vfs/item_table.h"
 
 #include "game/cart_choice_stage.h"
+#include "game/cash_shop_stage.h"
 #include "game/companion_ai_stage.h"
 #include "game/game.h"
 #include "game/homunculus_stage.h"
@@ -270,7 +271,8 @@ void Game::StageContainers() {
             .trade_rules = [refusals = &*pieces_.move_refusals](
                                std::uint32_t item_id) { return refusals->RulesOf(item_id); },
             .group_level = world_.group_level(),
-            .equip_switch = ledger_.equip_switch()},
+            .equip_switch = ledger_.equip_switch(),
+            .hat_effects = &pieces_.cash_shop->hat_effects()},
         world_);
     pieces_.armory->ComposeIcons(windows_.armory->pieces_drawn);
     // LE CORPS DES MANNEQUINS : le personnage connecté à pied, son métier

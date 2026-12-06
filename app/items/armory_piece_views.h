@@ -14,6 +14,7 @@
 #include "ro/render/title_table.h"
 #include "ro/sim/armory.h"
 #include "ro/sim/character_ledger.h"
+#include "ro/sim/hat_effect_items.h"
 #include "ro/sim/inventory.h"
 #include "ro/ui/armory_window.h"
 #include "ro/ui/skin_art.h"
@@ -57,6 +58,9 @@ struct ArmoryTables {
   // LE JEU D'ÉQUIPEMENT DE RECHANGE du personnage : l'armurerie refuse ce qui
   // y est inscrit.
   std::span<const ro::sim::EquipSwitchPiece> equip_switch;
+  // LES OBJETS QUI SE MONTRENT PAR UN EFFET DE CHAPEAU, tels que le serveur les
+  // donne : le pantin d'un look les porte. Vide : aucun look n'a d'effet.
+  const ro::sim::HatEffectItems* hat_effects = nullptr;
 };
 
 // LES ICÔNES QUE LES VUES POSENT : la génération du cache qui les tient, et

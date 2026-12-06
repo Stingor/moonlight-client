@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "ro/render/sprite_catalog.h"
+#include "ro/render/sprite_vignette.h"
 #include "ro/sim/armory.h"
 #include "ro/ui/skin_art.h"
 
@@ -55,6 +56,23 @@ class ArmoryMannequinCanvas {
 
   // L'image de cette apparence, vide quand rien ne s'est dessiné.
   [[nodiscard]] virtual ro::ui::SkinImage Paint(const ro::render::ActorLook& look) = 0;
+
+  // L'APPARENCE PEINTE EN DERNIER, à `elapsed_ms` de l'horloge propre de ce
+  // qu'elle porte : une coiffe ou une cape animée passe à son image suivante,
+  // le corps garde la sienne. La même image tant que rien ne bouge. Vide quand
+  // la toile n'anime pas, ou n'a rien peint : l'image d'avant reste juste.
+  [[nodiscard]] virtual ro::ui::SkinImage Animate(float elapsed_ms) {
+    static_cast<void>(elapsed_ms);
+    return {};
+  }
+
+  // Ce qu'elle a peint en dernier porte-t-il une animation propre ?
+  [[nodiscard]] virtual bool animated() const noexcept { return false; }
+
+  // OÙ LES PIEDS DU DERNIER PANTIN SONT TOMBÉS DANS SA BOÎTE, et de combien il
+  // a grandi : ce qu'un effet de chapeau suit pour se poser sur lui. Inutilisable
+  // avant la première peinture.
+  [[nodiscard]] virtual ro::render::VignetteFraming framing() const noexcept { return {}; }
 };
 
 // Fabrique une toile ; nulle quand rien ne sait dessiner — pas de garde-robe.

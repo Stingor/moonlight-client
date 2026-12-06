@@ -70,8 +70,9 @@ void ArmoryDesk::DressReveal() {
     if (look == nullptr) {
       continue;
     }
-    if (look->sprite != 0) {
+    if (look->sprite != 0 || revealed.look.has_effect) {
       revealed.look.vignette = look_vignettes_.ImageOf(ArmoryLookSpriteOf(*look));
+      revealed.look.effect = look_effects_.OverlayOf(look->item_id);
     } else if (!revealed.look.icon.usable() && icons.read) {
       revealed.look.icon = icons.read(look->item_id);
     }
@@ -113,10 +114,15 @@ void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
 
 void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
                               const ro::ui::ArmoryLooksState& looks) {
+  // UN LOOK A UN PANTIN quand il a un sprite ou un effet de chapeau : le
+  // corps seul porte l'effet d'un costume qui n'a que lui.
+  const auto shows_doll = [this](const ro::sim::ArmoryLook& look) {
+    return look.sprite != 0 || ArmoryLookEffectOf(look.item_id, tables_) != 0;
+  };
   drawn_looks_.clear();
   for (const std::uint32_t item_id : looks.vignettes_drawn) {
     if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(item_id);
-        look != nullptr && look->sprite != 0) {
+        look != nullptr && shows_doll(*look)) {
       drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
     }
   }
@@ -124,11 +130,13 @@ void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
   // soit l'onglet montré.
   for (const ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
     if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(revealed.look.item_id);
-        look != nullptr && look->sprite != 0) {
+        look != nullptr && shows_doll(*look)) {
       drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
     }
   }
-  look_vignettes_.Refresh(body, looks.tab_drawn || !reveal_views_.empty(), drawn_looks_);
+  const bool shown = looks.tab_drawn || !reveal_views_.empty();
+  look_vignettes_.Refresh(body, shown, drawn_looks_, now_ms_);
+  ComposeLookEffects(body != nullptr && shown, looks);
   DressReveal();
   // Les icônes ne se lisent que pour un onglet qui se montre ; un skin neuf
   // efface quand même celles qui sont posées.
@@ -136,7 +144,41 @@ void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
   if (!looks.tab_drawn) {
     icons.read = nullptr;
   }
-  looks_.Dress(look_vignettes_, looks.vignettes_drawn, icons);
+  looks_.Dress(look_vignettes_, look_effects_, looks.vignettes_drawn, icons);
+}
+
+void ArmoryDesk::ComposeLookEffects(bool shown, const ro::ui::ArmoryLooksState& looks) {
+  drawn_effects_.clear();
+  // Un pantin à effet déjà peint : son cadrage pose l'effet. `colour` : la
+  // part de couleur qu'il montre, fondu compris.
+  const auto add = [this](std::uint32_t item_id, float colour) {
+    const ro::sim::ArmoryLook* const look = armory_.looks().Find(item_id);
+    const ro::sim::HatEffectId effect = ArmoryLookEffectOf(item_id, tables_);
+    if (look == nullptr || effect == 0) {
+      return;
+    }
+    const ArmoryLookSprite sprite = ArmoryLookSpriteOf(*look);
+    if (!look_vignettes_.FramingOf(sprite).usable()) {
+      return;
+    }
+    drawn_effects_.push_back(
+        ArmoryLookEffects::Drawn{.item_id = item_id,
+                                 .pose = {.effect = effect,
+                                          .framing = look_vignettes_.FramingOf(sprite),
+                                          .direction = ArmoryLookDirection(sprite),
+                                          .margin_boxes = ro::ui::kArmoryLookEffectMarginBoxes,
+                                          .dye = ArmoryLookEffectDye(colour)}});
+  };
+  // La révélation d'abord : son fondu l'emporte sur la grille, où le même
+  // look vient d'être acquis.
+  for (const ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
+    add(revealed.look.item_id, revealed.colour);
+  }
+  for (const std::uint32_t item_id : looks.vignettes_drawn) {
+    const ro::sim::ArmoryLook* const look = armory_.looks().Find(item_id);
+    add(item_id, look != nullptr && look->acquired ? 1.0F : 0.0F);
+  }
+  look_effects_.Refresh(shown, drawn_effects_, now_ms_);
 }
 
 void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
@@ -205,7 +247,9 @@ void ArmoryDesk::NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::ui
 void ArmoryDesk::ForgetLooks() {
   looks_.Forget();
   look_vignettes_.Release();
+  look_effects_.Release();
   drawn_looks_.clear();
+  drawn_effects_.clear();
   looks_tries_ = 0;
   looks_due_ms_.reset();
 }

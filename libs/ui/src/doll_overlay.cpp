@@ -3,7 +3,10 @@
 namespace ro::ui {
 
 void PaintDollOverlay(const DollOverlay& overlay, const DollOverlayCall& call) {
-  ImDrawList* into = ImGui::GetWindowDrawList();
+  PaintDollOverlay(ImGui::GetWindowDrawList(), overlay, call);
+}
+
+void PaintDollOverlay(ImDrawList* into, const DollOverlay& overlay, const DollOverlayCall& call) {
   if (overlay.paint == nullptr || into == nullptr) {
     return;
   }

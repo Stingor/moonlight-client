@@ -8,9 +8,19 @@
 namespace moonclient {
 
 ArmoryLookSprite ArmoryLookSpriteOf(const ro::sim::ArmoryLook& look) noexcept {
-  return ArmoryLookSprite{
-      .slot = look.garment ? ro::ui::ArmoryLookSlot::kGarment : ro::ui::ArmoryLookSlot::kHead,
-      .sprite = look.sprite};
+  // Le corps seul est le même pour une coiffe et pour une cape.
+  return ArmoryLookSprite{.slot = look.garment && look.sprite != 0
+                                      ? ro::ui::ArmoryLookSlot::kGarment
+                                      : ro::ui::ArmoryLookSlot::kHead,
+                          .sprite = look.sprite};
+}
+
+ro::sim::HatEffectId ArmoryLookEffectOf(std::uint32_t item_id, const ArmoryTables& tables) {
+  if (tables.hat_effects == nullptr) {
+    return 0;
+  }
+  const std::int16_t ordinal = tables.hat_effects->OrdinalOf(item_id);
+  return ordinal > 0 ? static_cast<ro::sim::HatEffectId>(ordinal) : ro::sim::HatEffectId{0};
 }
 
 ArmoryItemSprite ArmoryItemSpriteOf(const ArmoryTables& tables) {
@@ -35,12 +45,17 @@ std::string ArmoryLookName(std::uint32_t item_id, const ArmoryTables& tables) {
 }
 
 void ArmoryLookViews::Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTables& tables) {
-  if (composed_ && looks.revision() == seen_list_revision_ && tables.items == seen_items_) {
+  const std::uint32_t hat_revision =
+      tables.hat_effects != nullptr ? tables.hat_effects->revision() : 0;
+  if (composed_ && looks.revision() == seen_list_revision_ && tables.items == seen_items_ &&
+      tables.hat_effects == seen_hat_effects_ && hat_revision == seen_hat_revision_) {
     return;
   }
   composed_ = true;
   seen_list_revision_ = looks.revision();
   seen_items_ = tables.items;
+  seen_hat_effects_ = tables.hat_effects;
+  seen_hat_revision_ = hat_revision;
   ++revision_;
   FollowIcons(tables.icons == nullptr ? 0 : tables.icons->generation());
 
@@ -64,9 +79,10 @@ void ArmoryLookViews::Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTab
     ro::ui::ArmoryLookView& view = views_.emplace_back();
     view.item_id = look.item_id;
     view.name = names_[rank];
-    view.slot = sprite.slot;
+    view.slot = look.garment ? ro::ui::ArmoryLookSlot::kGarment : ro::ui::ArmoryLookSlot::kHead;
     view.acquired = look.acquired;
     view.has_sprite = look.sprite != 0;
+    view.has_effect = ArmoryLookEffectOf(look.item_id, tables) != 0;
     if (!view.has_sprite && icons_read_.contains(look.item_id)) {
       view.icon = ItemIconImage(tables.icons, look.item_id);
     }
@@ -74,20 +90,23 @@ void ArmoryLookViews::Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTab
   }
 }
 
-void ArmoryLookViews::Dress(const ArmoryLookVignettes& vignettes,
+void ArmoryLookViews::Dress(const ArmoryLookVignettes& vignettes, const ArmoryLookEffects& effects,
                             std::span<const std::uint32_t> drawn, const ArmoryIcons& icons) {
   for (const std::size_t rank : dressed_) {
     views_[rank].vignette = {};
+    views_[rank].effect = {};
   }
   dressed_.clear();
   for (const std::uint32_t item_id : drawn) {
     const auto view =
         std::ranges::lower_bound(views_, item_id, {}, &ro::ui::ArmoryLookView::item_id);
-    if (view == views_.end() || view->item_id != item_id || !view->has_sprite) {
+    if (view == views_.end() || view->item_id != item_id ||
+        !(view->has_sprite || view->has_effect)) {
       continue;
     }
     const auto rank = static_cast<std::size_t>(view - views_.begin());
     view->vignette = vignettes.ImageOf(sprites_[rank]);
+    view->effect = effects.OverlayOf(item_id);
     dressed_.push_back(rank);
   }
 

@@ -75,6 +75,10 @@ Game::Game(ClientShell& shell, ro::net::Connection link, ro::sim::World world,
         }
         return (*make)();
       });
+  // LEURS EFFETS DE CHAPEAU vivent sur un porteur factice posé sur la carte
+  // du jeu, comme ceux de l'aperçu d'une pièce de la boutique.
+  pieces_.armory->SeeLookEffectPainter(
+      [this] { return MakeDollLookEffectPainter(*vfs_, world_, stage_); });
 }
 
 Game::~Game() {

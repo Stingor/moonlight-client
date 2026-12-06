@@ -312,7 +312,7 @@ void DrawIcon(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left, ImV
 
 void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
                             ImVec2 size, ImU32 tint) {
-  if (!look.has_sprite) {
+  if (!look.has_sprite && !look.has_effect) {
     if (look.icon.usable()) {
       DrawIcon(into, look, top_left, size, tint);
     }
@@ -322,11 +322,27 @@ void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2
   const float middle = top_left.x + size.x * 0.5F;
   if (look.vignette.usable()) {
     const float fit = std::min(size.x / look.vignette.width, size.y / look.vignette.height);
-    const float width = std::floor(look.vignette.width * fit);
-    const float height = std::floor(look.vignette.height * fit);
-    into->AddImage(look.vignette.id, ImVec2(middle - width * 0.5F, far.y - height),
-                   ImVec2(middle + width * 0.5F, far.y), ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
+    const float shrink = look.has_effect ? kArmoryLookEffectDollScale : 1.0F;
+    const float width = std::floor(look.vignette.width * fit * shrink);
+    const float height = std::floor(look.vignette.height * fit * shrink);
+    const float feet_y =
+        far.y - (look.has_effect
+                     ? std::floor(look.vignette.height * fit * kArmoryLookEffectDollLift)
+                     : 0.0F);
+    // L'EFFET DE CHAPEAU ENCADRE L'IMAGE : ce qui passe derrière le pantin,
+    // puis le pantin, puis le reste. Le rappel suit la boîte de l'image, et la
+    // vignette le coupe.
+    DollOverlayCall call{.painter = look.effect.painter,
+                         .min = ImVec2(middle - width * 0.5F, feet_y - height),
+                         .max = ImVec2(middle + width * 0.5F, feet_y),
+                         .pass = DollOverlayPass::kBehind};
+    into->PushClipRect(top_left, far, true);
+    PaintDollOverlay(into, look.effect, call);
+    into->AddImage(look.vignette.id, call.min, call.max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
                    tint);
+    call.pass = DollOverlayPass::kFront;
+    PaintDollOverlay(into, look.effect, call);
+    into->PopClipRect();
     return;
   }
   const float unit = std::min(size.x, size.y);
@@ -380,7 +396,7 @@ void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
   const float padding = Px(kTilePaddingPixels);
   const ImVec2 vignette = VignetteSize();
   DrawVignette(into, look, ImVec2(at.x + padding, at.y + padding), vignette);
-  if (look.has_sprite) {
+  if (look.has_sprite || look.has_effect) {
     looks.vignettes_drawn.push_back(look.item_id);
   }
   const float name_y = at.y + padding + vignette.y + ImGui::GetStyle().ItemSpacing.y;

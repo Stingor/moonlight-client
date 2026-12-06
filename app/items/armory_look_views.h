@@ -10,14 +10,20 @@
 #include "ro/sim/armory_looks.h"
 #include "ro/ui/armory_look_model.h"
 
+#include "items/armory_look_effects.h"
 #include "items/armory_look_pieces.h"
 #include "items/armory_look_vignettes.h"
 #include "items/armory_piece_views.h"
 
 namespace moonclient {
 
-// LE SPRITE D'UN LOOK DE LA LISTE, tel que le cache des pantins le désigne.
+// LE SPRITE D'UN LOOK DE LA LISTE, tel que le cache des pantins le désigne. Un
+// look sans sprite désigne le corps seul, qu'il soit coiffe ou cape.
 [[nodiscard]] ArmoryLookSprite ArmoryLookSpriteOf(const ro::sim::ArmoryLook& look) noexcept;
+
+// L'EFFET DE CHAPEAU QUE PORTE L'OBJET D'UN LOOK, zéro pour aucun.
+[[nodiscard]] ro::sim::HatEffectId ArmoryLookEffectOf(std::uint32_t item_id,
+                                                      const ArmoryTables& tables);
 
 // LE SPRITE QU'UN OBJET DONNE PORTÉ : celui de la base du serveur, que le
 // catalogue des looks compte ; à défaut, l'apparence de la table du client.
@@ -37,18 +43,20 @@ class ArmoryLookViews {
   // lues peu à peu plutôt que d'un coup.
   static constexpr std::size_t kIconsPerFrame = 8;
 
-  // Recompose si la liste a changé, ou si la table des objets est arrivée.
+  // Recompose si la liste a changé, ou si la table des objets ou celle des
+  // effets de chapeau est arrivée ou a changé.
   void Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTables& tables);
 
   // LES IMAGES DE L'IMAGE : le pantin de chaque look dessiné à l'image
-  // précédente (`drawn`, par objet), tel que le cache le tient ; l'icône des
-  // looks sans sprite, qui ne se libère jamais.
+  // précédente (`drawn`, par objet), tel que le cache le tient, et le rappel
+  // de son effet de chapeau ; l'icône des looks sans sprite, qui ne se libère
+  // jamais.
   //
   // 🔴 LE PANTIN D'UN LOOK QUI N'EST PLUS DESSINÉ S'EFFACE de sa vue : le cache
   // a pu libérer sa toile, et une vue qui garderait son image montrerait une
   // texture morte le jour où le look revient à l'écran.
-  void Dress(const ArmoryLookVignettes& vignettes, std::span<const std::uint32_t> drawn,
-             const ArmoryIcons& icons);
+  void Dress(const ArmoryLookVignettes& vignettes, const ArmoryLookEffects& effects,
+             std::span<const std::uint32_t> drawn, const ArmoryIcons& icons);
 
   // LA PIÈCE QUI PORTE CHAQUE LOOK, après `Refresh` : refaite quand la liste
   // des looks ou celle des pièces (`pieces_revision`) change. Voir
@@ -91,6 +99,8 @@ class ArmoryLookViews {
   bool composed_ = false;
   std::uint32_t seen_list_revision_ = 0;
   const ro::vfs::ItemTable* seen_items_ = nullptr;
+  const ro::sim::HatEffectItems* seen_hat_effects_ = nullptr;
+  std::uint32_t seen_hat_revision_ = 0;
   std::uint32_t revision_ = 0;
 };
 

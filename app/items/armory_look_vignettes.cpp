@@ -23,8 +23,9 @@ constexpr std::uint32_t kCostumeHeadBits =
 }  // namespace
 
 std::size_t ArmoryLookDirection(const ArmoryLookSprite& look) noexcept {
-  return look.slot == ro::ui::ArmoryLookSlot::kGarment ? kArmoryLookGarmentDirection
-                                                       : kArmoryMannequinFacing;
+  return look.slot == ro::ui::ArmoryLookSlot::kGarment && look.sprite != 0
+             ? kArmoryLookGarmentDirection
+             : kArmoryMannequinFacing;
 }
 
 ro::render::ActorLook ArmoryLookAppearance(const ArmoryLookSprite& look,
@@ -55,7 +56,8 @@ ro::render::ActorLook ArmoryLookAppearance(const ArmoryLookSprite& look,
 }
 
 void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_drawn,
-                                  std::span<const ArmoryLookSprite> drawn) {
+                                  std::span<const ArmoryLookSprite> drawn, std::uint32_t now_ms) {
+  animated_ = 0;
   if (body == nullptr) {
     Release();
     return;
@@ -69,16 +71,36 @@ void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_dr
       shelf->seen_frame = frame_;
     }
   }
+  // L'IMAGE DE CET INSTANT pour les pantins animés posés, chacun sur son
+  // horloge décalée, à tour de rôle et dans la limite de l'image.
+  const std::size_t count = shelves_.size();
+  std::size_t step = 0;
+  for (; step < count && animated_ < kAnimatedRepaintsPerFrame; ++step) {
+    Shelf& shelf = shelves_[(animation_turn_ + step) % count];
+    if (shelf.seen_frame != frame_ || !Alive(shelf) || !shelf.canvas->animated()) {
+      continue;
+    }
+    const std::uint32_t elapsed_ms = now_ms + shelf.look.sprite * kAnimationPhaseMsPerSprite;
+    const ro::ui::SkinImage image = shelf.canvas->Animate(static_cast<float>(elapsed_ms));
+    if (!image.usable()) {
+      continue;
+    }
+    if (image.id != shelf.image.id) {
+      ++animated_;
+    }
+    shelf.image = image;
+  }
+  animation_turn_ = count == 0 ? 0 : (animation_turn_ + step) % count;
   std::size_t budget = kPaintsPerFrame;
   for (const ArmoryLookSprite& look : drawn) {
     if (budget == 0) {
       break;
     }
-    if (look.sprite == 0) {
-      continue;
-    }
+    // À REPEINDRE : jamais peint, peint sur un autre corps, ou animé sur la
+    // toile d'un atelier parti.
     if (const Shelf* const shelf = Find(look);
-        shelf != nullptr && SameArmoryMannequinLook(shelf->body, *body)) {
+        shelf != nullptr && SameArmoryMannequinLook(shelf->body, *body) &&
+        (Alive(*shelf) || shelf->canvas == nullptr || !shelf->canvas->animated())) {
       continue;
     }
     if (studio_ != nullptr && studio_paints_ >= kPaintsPerStudio) {
@@ -91,8 +113,11 @@ void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_dr
     shelf.body = *body;
     shelf.seen_frame = frame_;
     shelf.canvas = MakeCanvas(look);
+    shelf.studio_no = studios_;
     shelf.image = shelf.canvas != nullptr ? shelf.canvas->Paint(ArmoryLookAppearance(look, *body))
                                           : ro::ui::SkinImage{};
+    shelf.framing =
+        shelf.canvas != nullptr ? shelf.canvas->framing() : ro::render::VignetteFraming{};
     ++paints_;
     --budget;
   }
@@ -102,6 +127,16 @@ void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_dr
 ro::ui::SkinImage ArmoryLookVignettes::ImageOf(const ArmoryLookSprite& look) const noexcept {
   const Shelf* const shelf = Find(look);
   return shelf != nullptr ? shelf->image : ro::ui::SkinImage{};
+}
+
+ro::render::VignetteFraming ArmoryLookVignettes::FramingOf(
+    const ArmoryLookSprite& look) const noexcept {
+  const Shelf* const shelf = Find(look);
+  return shelf != nullptr ? shelf->framing : ro::render::VignetteFraming{};
+}
+
+bool ArmoryLookVignettes::Alive(const Shelf& shelf) const noexcept {
+  return shelf.canvas != nullptr && studio_ != nullptr && shelf.studio_no == studios_;
 }
 
 ArmoryLookVignettes::Shelf* ArmoryLookVignettes::Find(const ArmoryLookSprite& look) noexcept {

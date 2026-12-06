@@ -859,6 +859,7 @@ target_include_directories(moonclient_cardalbum PUBLIC ${CMAKE_CURRENT_SOURCE_DI
 add_library(moonclient_armory STATIC
     items/armory_desk.cpp
     items/armory_desk_looks.cpp
+    items/armory_look_effects.cpp
     items/armory_look_studio.cpp
     items/armory_look_tiers.cpp
     items/armory_look_vignettes.cpp
@@ -873,7 +874,8 @@ add_library(moonclient_armory STATIC
     items/armory_words.cpp)
 
 target_link_libraries(moonclient_armory
-    PUBLIC ro_core ro_net ro_render ro_render_gl ro_sim ro_ui ro_vfs moonclient_itemfacts
+    PUBLIC ro_core ro_net ro_render ro_render_gl ro_sim ro_ui ro_vfs moonclient_dolleffects
+           moonclient_itemfacts
     PRIVATE ro_warnings)
 
 target_include_directories(moonclient_armory PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -2062,19 +2064,39 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/guard/guard_signatures.local.inc)
   target_compile_definitions(moonclient_guard PRIVATE MOONCLIENT_GUARD_SIGNATURES)
 endif()
 
+# LE PANTIN ET SES EFFETS DE CHAPEAU, en bibliothèque : l'aperçu d'une pièce,
+# le portrait de statut et l'album des costumes les montrent dans le jeu, et le
+# banc les peint hors écran (`roc-cli armory looks-banc`) par le même code. La
+# vue d'un acteur et l'ordre de peinture des effets viennent avec : le moteur
+# d'effets du pantin les lit comme celui de la partie.
+add_library(moonclient_dolleffects STATIC
+    effects/effect_layers.cpp
+    items/doll_effects.cpp
+    items/item_doll.cpp
+    world/actor_footprints.cpp
+    world/actor_sounds.cpp
+    world/actor_view.cpp
+    world/item_drops.cpp)
+
+target_link_libraries(moonclient_dolleffects
+    PUBLIC moonclient_effects moonclient_effect_nodes moonclient_stage moonclient_visibility
+           moonclient_damage moonclient_postures moonclient_targeting moonclient_itemdrop
+           moonclient_styles moonclient_songmusic moonclient_spritesounds moonclient_debug
+           ro_audio ro_core ro_formats ro_render ro_render_gl ro_sim ro_ui ro_vfs
+    PRIVATE ro_warnings)
+
+target_include_directories(moonclient_dolleffects PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 add_executable(moonclient
     world/actor_carts.cpp
     world/actor_census.cpp
-    world/actor_footprints.cpp
     world/actor_falcons.cpp
     world/actor_models.cpp
     world/actor_motion.cpp
     world/actor_named_pace.cpp
-    world/actor_sounds.cpp
     world/actor_sounds_ambience.cpp
     world/sound_zone_view.cpp
     world/actor_talk.cpp
-    world/actor_view.cpp
     world/member_head.cpp
     world/battle_log.cpp
     world/swing_replay.cpp
@@ -2095,7 +2117,6 @@ add_executable(moonclient
     effects/effect_bench_view.cpp
     chat/emoji_catalog.cpp
     chat/emotion_catalog.cpp
-    effects/effect_layers.cpp
     effects/effect_hit_view.cpp
     game/game_chat_links.cpp
     game/game_shared_links.cpp
@@ -2121,7 +2142,6 @@ add_executable(moonclient
     game/game_pieces_drawn.cpp
     game/skill_tree_load.cpp
     game/skin_reload.cpp
-    world/item_drops.cpp
     chat/emotion_view.cpp
     world/sleep_bubbles_view.cpp
     world/quest_marker_view.cpp
@@ -2324,9 +2344,7 @@ add_executable(moonclient
     options/whisper_options.cpp
     options/grey_world_options.cpp
     game/bug_report_route.cpp
-    items/item_doll.cpp
     world/entity_sample.cpp
-    items/doll_effects.cpp
     options/target_options.cpp
     game/display_settings.cpp
     game/gpu_preference_store.cpp
@@ -2403,7 +2421,7 @@ add_executable(moonclient
     game/window_key_gate.cpp)
 
 target_link_libraries(moonclient
-    PRIVATE moonclient_chattabview moonclient_chatlinks moonclient_chatcommands moonclient_skillrefusal moonclient_skillrules moonclient_songmusic moonclient_music moonclient_ranknotices moonclient_chatpreview moonclient_cursor moonclient_targeting moonclient_quickcast moonclient_ground_units moonclient_skillfacts moonclient_calloptions moonclient_spritesounds moonclient_debug moonclient_versus moonclient_damage moonclient_display moonclient_entitybars moonclient_names moonclient_equip moonclient_effect_nodes moonclient_effects moonclient_stage moonclient_map_sign moonclient_screenshot moonclient_voice moonclient_voiceoptions moonclient_itemdrop moonclient_items moonclient_itemtoast moonclient_balloons moonclient_statuses moonclient_titles moonclient_stafftrace
+    PRIVATE moonclient_dolleffects moonclient_chattabview moonclient_chatlinks moonclient_chatcommands moonclient_skillrefusal moonclient_skillrules moonclient_songmusic moonclient_music moonclient_ranknotices moonclient_chatpreview moonclient_cursor moonclient_targeting moonclient_quickcast moonclient_ground_units moonclient_skillfacts moonclient_calloptions moonclient_spritesounds moonclient_debug moonclient_versus moonclient_damage moonclient_display moonclient_entitybars moonclient_names moonclient_equip moonclient_effect_nodes moonclient_effects moonclient_stage moonclient_map_sign moonclient_screenshot moonclient_voice moonclient_voiceoptions moonclient_itemdrop moonclient_items moonclient_itemtoast moonclient_balloons moonclient_statuses moonclient_titles moonclient_stafftrace
             moonclient_visibility moonclient_afk moonclient_backdrop moonclient_lit_stage moonclient_graphics moonclient_settingtoggles moonclient_camera_rules moonclient_cardalbum moonclient_armory moonclient_itemsheeteditor moonclient_mvptracker moonclient_battleground moonclient_memorial moonclient_attendance moonclient_motd moonclient_serverevents moonclient_minigames moonclient_survivors moonclient_arena moonclient_monstertalk moonclient_itemuse moonclient_battlefield moonclient_craft moonclient_itemfacts moonclient_bugreport moonclient_books moonclient_barter moonclient_laphine moonclient_itemreform moonclient_gradeenchant moonclient_reputation moonclient_buyingstore moonclient_storesearch moonclient_market moonclient_database moonclient_vending moonclient_chatroom moonclient_whispers moonclient_mail moonclient_achievements moonclient_profiles moonclient_entitymenu moonclient_party moonclient_hotkeys moonclient_shortcutwheel moonclient_menuicons moonclient_companionai moonclient_keys moonclient_lobby moonclient_entry moonclient_monstersheet moonclient_navigation moonclient_quests moonclient_clipboard
             moonclient_loading moonclient_config moonclient_patcher_net moonclient_skins moonclient_skinlook moonclient_postures moonclient_presets moonclient_styles moonclient_web_http
             moonclient_chatweboptions moonclient_chatweb_net moonclient_guard

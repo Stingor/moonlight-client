@@ -11,6 +11,7 @@
 
 #include <imgui.h>
 
+#include "ro/ui/doll_overlay.h"
 #include "ro/ui/skin_art.h"
 
 namespace ro::ui {
@@ -65,6 +66,13 @@ struct ArmoryLookView {
   // L'ICÔNE DE L'OBJET, montrée à la place du pantin d'un look sans sprite,
   // assombrie de même quand il manque.
   SkinImage icon;
+  // LE LOOK PORTE-T-IL UN EFFET DE CHAPEAU ? Son pantin le montre alors, même
+  // sans sprite : le corps seul, que l'effet habille, à la place de l'icône.
+  bool has_effect = false;
+  // L'EFFET, que `app` peint autour du pantin à cette image, derrière et
+  // devant lui, teint de la silhouette quand le look manque. Vide tant qu'il
+  // n'a pas de peintre : le pantin se montre seul. Voir `DollOverlay`.
+  DollOverlay effect;
   // LA PIÈCE DE L'ARMURERIE QUI PORTE CE LOOK, composée par `app` : la mieux
   // placée — rangée, puis sur moi, puis sur un autre perso. Son nom est ce que
   // « Voir la pièce » cherche dans l'onglet Pièces ; `piece_holder` nomme le
@@ -130,6 +138,30 @@ inline constexpr ImU32 kArmoryLookSilhouetteTint = IM_COL32(0, 0, 0, 150);
 // LE TEINT D'UNE VIGNETTE QUI SE RÉVÈLE : `colour` va de 0 — la silhouette — à
 // 1 — la couleur pleine ; chaque composante glisse de l'une à l'autre.
 [[nodiscard]] ImU32 ArmoryLookFadeTint(float colour) noexcept;
+
+// LE PANTIN D'UN LOOK À EFFET DE CHAPEAU, plus petit et plus haut dans sa
+// boîte : réduit de `kArmoryLookEffectDollScale`, ses pieds levés de
+// `kArmoryLookEffectDollLift` boîte. L'effet se peint autour de lui jusqu'au bord
+// de la boîte, et s'y coupe.
+//
+// 🔴 C'EST CE QUI FAIT TENIR L'EFFET DANS SA VIGNETTE. Mesuré au banc
+// (`roc-cli armory looks-banc --etendue`), à un pour cent près de ce qui
+// s'allume, les effets montrables s'étendent jusqu'à 0,60 boîte de part et
+// d'autre des pieds, 1,02 au-dessus et 0,30 au-dessous : à 0,75, levé de
+// 0,225, tout tient.
+inline constexpr float kArmoryLookEffectDollScale = 0.75F;
+inline constexpr float kArmoryLookEffectDollLift = 0.225F;
+// LA MARGE DE LA TOILE DE L'EFFET, en boîtes du pantin réduit : assez pour
+// atteindre chaque bord de la vignette, dont le plus loin est le bas.
+inline constexpr float kArmoryLookEffectMarginBoxes =
+    kArmoryLookEffectDollLift / kArmoryLookEffectDollScale;
+
+// LA VIGNETTE D'UN LOOK dans sa boîte, teinte de `tint` : le pantin, ses pieds
+// au bas, entre les deux passes de son effet de chapeau ; ou l'icône d'un look
+// qui n'a ni sprite ni effet. La forme d'attente tient la place d'un pantin pas
+// encore peint. Publique pour que le banc la peigne comme l'onglet.
+void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
+                            ImVec2 size, ImU32 tint);
 
 // UN LOOK QUE LE PANNEAU DE RÉVÉLATION MONTRE.
 struct ArmoryLookRevealView {
@@ -204,8 +236,8 @@ struct ArmoryLooksState {
 
   // ⚠ DEUX RELEVÉS, PAS DES RÉGLAGES, lus par `app` après l'image :
   // l'onglet s'est-il dessiné — sinon ses pantins se libèrent —, et les looks
-  // À SPRITE dont le pantin s'est posé, par leur objet, dans l'ordre du dessin.
-  // Seuls ceux-là se peignent.
+  // À PANTIN — un sprite ou un effet de chapeau — dont le pantin s'est posé, par
+  // leur objet, dans l'ordre du dessin. Seuls ceux-là se peignent.
   bool tab_drawn = false;
   std::vector<std::uint32_t> vignettes_drawn;
 };

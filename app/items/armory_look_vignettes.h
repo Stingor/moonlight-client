@@ -18,8 +18,9 @@ namespace moonclient {
 
 // LES PANTINS DE LA COLLECTION DE LOOKS : le personnage connecté coiffé d'un
 // look, une image par look à sprite, que l'onglet Looks montre en couleur ou en
-// silhouette. Un look sans sprite n'a pas de pantin : l'onglet montre l'icône
-// de son objet.
+// silhouette. Un look sans sprite n'a de pantin que s'il porte un effet de
+// chapeau : le corps seul, que l'effet habille (`ArmoryLookEffects`) ; sinon
+// l'onglet montre l'icône de son objet.
 //
 // Ils reprennent les briques des mannequins des sets : la même composition
 // (`ArmoryMannequinLook`, appliquée à un set qui ne tient que ce costume), la
@@ -41,7 +42,8 @@ struct ArmoryLookSprite {
 // liseré —, et le trois-quarts garde la tête et le visage du personnage.
 inline constexpr std::size_t kArmoryLookGarmentDirection = 3;
 
-// La direction du pantin de ce look : de face, ou celle d'une cape.
+// La direction du pantin de ce look : de face, ou celle d'une cape. Le corps
+// seul se montre de face : l'effet qui l'habille est fait pour être vu ainsi.
 [[nodiscard]] std::size_t ArmoryLookDirection(const ArmoryLookSprite& look) noexcept;
 
 // L'APPARENCE DE `body` COIFFÉ DU LOOK : la règle des mannequins des sets,
@@ -89,18 +91,41 @@ class ArmoryLookVignettes {
   // mémoire des pantins reste bornée, et une nouvelle garde-robe ne relit le
   // corps qu'une fois par ce nombre de pantins.
   static constexpr std::size_t kPaintsPerStudio = 160;
+  // LES PANTINS ANIMÉS QUI CHANGENT D'IMAGE dans une image de jeu, au plus :
+  // les autres attendent la suivante, à tour de rôle. Mesuré en Release au
+  // banc (`roc-cli armory looks-banc`), un pantin repeint coûte 0,17 ms,
+  // composition et téléversement compris : seize bornent l'image à 3 ms.
+  static constexpr std::size_t kAnimatedRepaintsPerFrame = 16;
+  // LE DÉCALAGE DE L'HORLOGE D'UN PANTIN, par numéro de sprite : deux capes de
+  // même cadence ne changent pas d'image ensemble, et la grille ne paie pas
+  // toutes ses peintures sur la même image.
+  static constexpr std::uint32_t kAnimationPhaseMsPerSprite = 97;
 
   void SeeStudioMaker(ArmoryLookStudioMaker make) { make_ = std::move(make); }
 
   // UNE IMAGE. `body` : le corps du personnage connecté, nul sans personnage.
   // `tab_drawn` : l'onglet s'est dessiné à l'image précédente ; sinon rien ne
   // se peint, et rien ne se libère. `drawn` : les looks dont le pantin s'est
-  // posé, dans l'ordre du dessin ; un sprite nul est sauté.
+  // posé, dans l'ordre du dessin ; un sprite nul est le corps seul, celui d'un
+  // costume qui ne montre qu'un effet.
+  //
+  // 🔴 TOUS LES PANTINS POSÉS S'ANIMENT : à `now_ms`, une coiffe ou une cape
+  // dont l'ACT court sur son horloge propre passe à l'image qu'elle montre à
+  // cet instant, au plus `kAnimatedRepaintsPerFrame` par image. Rien ne
+  // s'anime hors des pantins posés. Seule la toile d'un atelier vivant sait
+  // repeindre : un pantin
+  // animé dont l'atelier est parti se repeint dans le suivant, à son tour de
+  // peinture, et reste figé jusque-là.
   void Refresh(const ro::render::ActorLook* body, bool tab_drawn,
-               std::span<const ArmoryLookSprite> drawn);
+               std::span<const ArmoryLookSprite> drawn, std::uint32_t now_ms = 0);
 
   // L'image du look, vide tant qu'il n'a pas été peint.
   [[nodiscard]] ro::ui::SkinImage ImageOf(const ArmoryLookSprite& look) const noexcept;
+  // Le cadrage de son pantin, inutilisable tant qu'il n'a pas été peint : ce
+  // que suit son effet de chapeau.
+  [[nodiscard]] ro::render::VignetteFraming FramingOf(const ArmoryLookSprite& look) const noexcept;
+  // Les pantins animés qui se sont repeints à la dernière image.
+  [[nodiscard]] std::size_t animated_last_frame() const noexcept { return animated_; }
 
   // Les toiles d'abord, l'atelier ensuite.
   void Release() noexcept;
@@ -120,7 +145,11 @@ class ArmoryLookVignettes {
     // Nulle quand rien ne savait dessiner : le look ne se repeint qu'à un
     // corps nouveau.
     std::unique_ptr<ArmoryMannequinCanvas> canvas;
+    // L'atelier où la toile peint, par son rang de naissance : seule celle de
+    // l'atelier vivant repeint.
+    std::size_t studio_no = 0;
     ro::ui::SkinImage image;
+    ro::render::VignetteFraming framing;
     // La dernière image où le pantin s'est posé.
     std::uint64_t seen_frame = 0;
   };
@@ -128,6 +157,8 @@ class ArmoryLookVignettes {
   [[nodiscard]] Shelf* Find(const ArmoryLookSprite& look) noexcept;
   [[nodiscard]] const Shelf* Find(const ArmoryLookSprite& look) const noexcept;
   Shelf& Place(const ArmoryLookSprite& look);
+  // Sa toile peint-elle encore, dans l'atelier vivant ?
+  [[nodiscard]] bool Alive(const Shelf& shelf) const noexcept;
   // Une toile neuve de l'atelier en cours, renouvelé s'il a assez peint.
   [[nodiscard]] std::unique_ptr<ArmoryMannequinCanvas> MakeCanvas(const ArmoryLookSprite& look);
   void Evict();
@@ -140,6 +171,9 @@ class ArmoryLookVignettes {
   std::uint64_t frame_ = 0;
   std::size_t paints_ = 0;
   std::size_t studios_ = 0;
+  std::size_t animated_ = 0;
+  // La toile par laquelle l'animation reprend à l'image suivante.
+  std::size_t animation_turn_ = 0;
 };
 
 }  // namespace moonclient

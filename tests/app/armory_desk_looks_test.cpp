@@ -7,7 +7,8 @@
 //     tenant l'armurerie, et pas plus que la cadence du serveur n'en sert ;
 //   · une nouvelle prise de l'armurerie la redemande ;
 //   · la vue se compose depuis `sim` : noms, emplacements, acquis, révision,
-//     paliers.
+//     paliers ;
+//   · un costume qui n'a qu'un effet de chapeau montre le corps et son effet.
 
 #include <array>
 #include <cstdint>
@@ -25,11 +26,13 @@
 #include "ro/sim/armory.h"
 #include "ro/sim/armory_looks.h"
 #include "ro/sim/equip_location.h"
+#include "ro/sim/hat_effect_items.h"
 #include "ro/sim/world.h"
 #include "ro/vfs/achievement_catalog.h"
 #include "ro/vfs/achievement_database.h"
 
 #include "items/armory_desk.h"
+#include "items/armory_look_effects.h"
 #include "items/armory_look_studio.h"
 #include "items/armory_look_tiers.h"
 #include "items/armory_look_views.h"
@@ -151,9 +154,40 @@ class TallyCanvas final : public moonclient::ArmoryMannequinCanvas {
     constexpr float kSide = 64.0F;
     return ro::ui::SkinImage{.id = static_cast<ImTextureID>(1), .width = kSide, .height = kSide};
   }
+  [[nodiscard]] ro::render::VignetteFraming framing() const noexcept override {
+    return ro::render::VignetteFraming{.scale = 1.0F};
+  }
 
  private:
   StudioCounts& counts_;
+};
+
+// UN PEINTRE D'EFFET QUI SE COMPTE, et note ce qu'on lui demande.
+struct EffectCounts {
+  int painters_alive = 0;
+  moonclient::ArmoryLookEffectPose last_pose;
+};
+
+void NoPaint(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
+
+class TallyEffectPainter final : public moonclient::ArmoryLookEffectPainter {
+ public:
+  explicit TallyEffectPainter(EffectCounts& counts) : counts_(counts) { ++counts_.painters_alive; }
+  ~TallyEffectPainter() override { --counts_.painters_alive; }
+  TallyEffectPainter(const TallyEffectPainter&) = delete;
+  TallyEffectPainter& operator=(const TallyEffectPainter&) = delete;
+  TallyEffectPainter(TallyEffectPainter&&) = delete;
+  TallyEffectPainter& operator=(TallyEffectPainter&&) = delete;
+
+  [[nodiscard]] ro::ui::DollOverlay Advance(const moonclient::ArmoryLookEffectPose& pose,
+                                            std::uint32_t /*now_ms*/) override {
+    counts_.last_pose = pose;
+    return ro::ui::DollOverlay{.paint = &NoPaint, .painter = this};
+  }
+  void Rest() override {}
+
+ private:
+  EffectCounts& counts_;
 };
 
 class TallyStudio final : public moonclient::ArmoryLookStudio {
@@ -486,6 +520,73 @@ TEST_CASE("la session finie libère les pantins des looks et leur atelier") {
   CHECK(bench.Silent());
 }
 
+TEST_CASE("un costume qui n'a qu'un effet de chapeau montre le corps, et l'effet dessus") {
+  constexpr std::uint32_t kWave = 31056;
+  constexpr ro::sim::HatEffectId kWaveEffect = 23;
+  constexpr std::uint16_t kKnight = 7;
+  const std::vector<ro::test_support::ArmoryLookSpec> looks = {{.item_id = kWave, .sprite = 0}};
+  StudioCounts counts;
+  EffectCounts effects;
+  Bench bench(true);
+  bench.desk.SeeLookStudio([&counts]() -> std::unique_ptr<moonclient::ArmoryLookStudio> {
+    return std::make_unique<TallyStudio>(counts);
+  });
+  bench.desk.SeeLookEffectPainter(
+      [&effects]() -> std::unique_ptr<moonclient::ArmoryLookEffectPainter> {
+        return std::make_unique<TallyEffectPainter>(effects);
+      });
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.Feed(ro::test_support::ArmoryLookListFrame(1, 0, 0, looks));
+  bench.LooksVerdict(ArmoryResult::kOk);
+
+  ro::sim::HatEffectItems hats;
+  hats.Tell(kWave, static_cast<std::int16_t>(kWaveEffect));
+  bench.desk.Compose(ArmoryTables{.hat_effects = &hats}, bench.world);
+  REQUIRE(bench.desk.view().looks != nullptr);
+  REQUIRE(bench.desk.view().looks->looks.size() == 1);
+  CHECK_FALSE(bench.desk.view().looks->looks[0].has_sprite);
+  CHECK(bench.desk.view().looks->looks[0].has_effect);
+
+  ro::render::ActorLook body;
+  body.player = true;
+  body.job = kKnight;
+  bench.state.looks.tab_drawn = true;
+  bench.state.looks.vignettes_drawn = {kWave};
+  bench.desk.ComposeLooks(&body, bench.state.looks);
+  // LE CORPS SEUL se peint, et l'effet se pose sur son cadrage, en silhouette :
+  // le costume n'est pas acquis.
+  CHECK(counts.canvases_alive == 1);
+  CHECK(effects.painters_alive == 1);
+  CHECK(effects.last_pose.effect == kWaveEffect);
+  CHECK(effects.last_pose.framing.usable());
+  CHECK(effects.last_pose.margin_boxes == ro::ui::kArmoryLookEffectMarginBoxes);
+  REQUIRE(effects.last_pose.dye.has_value());
+  CHECK(effects.last_pose.dye->darken);
+  const ro::ui::ArmoryLookView& wave = bench.desk.view().looks->looks[0];
+  CHECK(wave.vignette.usable());
+  CHECK(wave.effect.paint != nullptr);
+
+  // SANS LA TABLE DES EFFETS, le même costume n'a ni pantin ni effet.
+  bench.desk.Compose(ArmoryTables{}, bench.world);
+  CHECK_FALSE(bench.desk.view().looks->looks[0].has_effect);
+  bench.desk.ComposeLooks(&body, bench.state.looks);
+  CHECK(effects.painters_alive == 0);
+  CHECK(bench.desk.view().looks->looks[0].effect.paint == nullptr);
+
+  // L'onglet caché libère les peintres ; la partie finie, tout.
+  bench.desk.Compose(ArmoryTables{.hat_effects = &hats}, bench.world);
+  bench.desk.ComposeLooks(&body, bench.state.looks);
+  REQUIRE(effects.painters_alive == 1);
+  bench.state.looks.tab_drawn = false;
+  bench.desk.ComposeLooks(&body, bench.state.looks);
+  CHECK(effects.painters_alive == 0);
+  bench.desk.Forget(bench.state, false);
+  CHECK(counts.canvases_alive == 0);
+  CHECK(bench.Silent());
+}
+
 TEST_CASE("un refus de la demande des looks ne se dit pas : l'onglet le montre") {
   // Le joueur n'a rien demandé : la collection part seule à la prise.
   Bench bench(true);
@@ -582,21 +683,22 @@ TEST_CASE("un skin neuf efface les icônes des looks, qui se relisent") {
   views.Refresh(collection, ArmoryTables{});
   REQUIRE(views.looks().size() == 1);
   const moonclient::ArmoryLookVignettes vignettes;
+  const moonclient::ArmoryLookEffects effects;
   // Chaque lecture rend une image plus large que la précédente.
   int reads = 0;
   const auto read = [&reads](std::uint32_t) {
     ++reads;
     return ro::ui::SkinImage{.width = static_cast<float>(reads), .height = 1.0F};
   };
-  views.Dress(vignettes, {}, {.generation = 0, .read = read});
+  views.Dress(vignettes, effects, {}, {.generation = 0, .read = read});
   CHECK(views.looks()[0].icon.width == 1.0F);
-  views.Dress(vignettes, {}, {.generation = 0, .read = read});
+  views.Dress(vignettes, effects, {}, {.generation = 0, .read = read});
   CHECK(reads == 1);
   // L'onglet caché ne lit rien, mais un skin neuf efface l'icône morte.
-  views.Dress(vignettes, {}, {.generation = 1});
+  views.Dress(vignettes, effects, {}, {.generation = 1});
   CHECK_FALSE(views.looks()[0].icon.usable());
   // L'onglet revenu relit l'icône.
-  views.Dress(vignettes, {}, {.generation = 1, .read = read});
+  views.Dress(vignettes, effects, {}, {.generation = 1, .read = read});
   CHECK(reads == 2);
   CHECK(views.looks()[0].icon.width == 2.0F);
 }

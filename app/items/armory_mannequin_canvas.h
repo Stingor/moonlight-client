@@ -24,9 +24,10 @@ inline constexpr std::size_t kArmoryMannequinFacing = 0;
 // cartes sont côte à côte, et un set à grand chapeau ne doit pas rapetisser son
 // porteur à côté d'un set nu. Ce qui dépasse la boîte est coupé.
 //
-// ⚠ FIGÉE SUR L'IMAGE ZÉRO : sur un joueur, les images de l'attente sont les
-// directions de la tête. Une image de galerie ne se repeint pas à chaque image
-// de jeu : une coiffe animée y reste à sa première image.
+// ⚠ LE CORPS EST FIGÉ SUR L'IMAGE ZÉRO : sur un joueur, les images de
+// l'attente sont les directions de la tête. Ce qu'il porte garde son horloge
+// propre, au temps de la pose : une coiffe animée n'avance que si l'on repeint
+// la pose à un autre instant — voir `ArmoryMannequinCanvas::Animate`.
 [[nodiscard]] ro::render::ActorVignette::Pose ArmoryMannequinPose(
     const ro::render::ActorLook& look, std::size_t direction = kArmoryMannequinFacing);
 

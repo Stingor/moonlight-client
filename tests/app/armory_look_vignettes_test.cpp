@@ -13,11 +13,17 @@
 //     au-delà de celles de l'image ; tout se libère quand l'onglet se ferme ;
 //   · les pantins peignent dans un atelier à eux, jamais plus d'un à la fois,
 //     renouvelé tous les `kPaintsPerStudio` pantins et détruit à la fermeture ;
-//   · une cape se peint de dos, de trois quarts ; une coiffe de face.
+//   · une cape se peint de dos, de trois quarts ; une coiffe de face ;
+//   · le corps seul — un costume qui n'a qu'un effet — se peint comme un
+//     autre look, de face, et garde son cadrage pour l'effet ;
+//   · un pantin animé posé suit l'horloge, décalée selon son sprite, au plus
+//     `kAnimatedRepaintsPerFrame` par image et à tour de rôle ; celui d'un
+//     atelier parti se repeint au lieu de s'animer.
 
 #include "items/armory_look_vignettes.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -77,12 +83,20 @@ struct CanvasCounts {
   int studios_alive = 0;
   int studios_made = 0;
   int most_studios_alive = 0;
+  // Les toiles faites dorénavant s'animent : chaque `Animate` rend une image
+  // neuve, et l'instant demandé se note.
+  bool animate = false;
+  int animations = 0;
+  std::vector<float> animated_ms;
 };
+
+// Le cadrage que rend toute toile d'essai peinte.
+constexpr float kFramingScale = 1.5F;
 
 class CountingCanvas final : public ArmoryMannequinCanvas {
  public:
   CountingCanvas(CanvasCounts& counts, int canvas_no, std::size_t direction)
-      : counts_(counts), canvas_no_(canvas_no), direction_(direction) {
+      : counts_(counts), canvas_no_(canvas_no), direction_(direction), animated_(counts.animate) {
     ++counts_.alive;
   }
   ~CountingCanvas() override { --counts_.alive; }
@@ -92,19 +106,40 @@ class CountingCanvas final : public ArmoryMannequinCanvas {
   CountingCanvas& operator=(CountingCanvas&&) = delete;
 
   [[nodiscard]] ro::ui::SkinImage Paint(const ActorLook& look) override {
-    constexpr float kWidth = 96.0F;
-    constexpr float kHeight = 128.0F;
     ++counts_.paints;
     counts_.last = look;
     counts_.last_direction = direction_;
-    return ro::ui::SkinImage{
-        .id = static_cast<ImTextureID>(canvas_no_), .width = kWidth, .height = kHeight};
+    return Image();
+  }
+
+  [[nodiscard]] ro::ui::SkinImage Animate(float elapsed_ms) override {
+    ++counts_.animations;
+    counts_.animated_ms.push_back(elapsed_ms);
+    ++frames_;
+    return Image();
+  }
+  [[nodiscard]] bool animated() const noexcept override { return animated_; }
+  [[nodiscard]] ro::render::VignetteFraming framing() const noexcept override {
+    return ro::render::VignetteFraming{.scale = kFramingScale};
   }
 
  private:
+  // Une image par toile et par image d'animation.
+  [[nodiscard]] ro::ui::SkinImage Image() const {
+    constexpr float kWidth = 96.0F;
+    constexpr float kHeight = 128.0F;
+    constexpr int kFramesPerCanvas = 100000;
+    return ro::ui::SkinImage{
+        .id = static_cast<ImTextureID>(canvas_no_ + kFramesPerCanvas * frames_),
+        .width = kWidth,
+        .height = kHeight};
+  }
+
   CanvasCounts& counts_;
   int canvas_no_ = 0;
   std::size_t direction_ = 0;
+  bool animated_ = false;
+  int frames_ = 0;
 };
 
 // UN ATELIER D'ESSAI : il compte ses vivants et fait des toiles qui comptent.
@@ -162,7 +197,8 @@ TEST_CASE("Pantins des looks : une coiffe se dessine au plus haut, une cape à s
   CHECK(wings.robe == kWingsSprite);
   CHECK(wings.headgears == body.headgears);
 
-  // Sans sprite, rien ne change : l'onglet montre l'icône.
+  // Sans sprite, rien ne change : le corps seul, qui porte l'effet de chapeau
+  // d'un costume qui n'a que lui.
   const ActorLook bare =
       ArmoryLookAppearance(ArmoryLookSprite{.slot = ArmoryLookSlot::kHead, .sprite = 0}, body);
   CHECK(moonclient::SameArmoryMannequinLook(bare, body));
@@ -177,9 +213,8 @@ TEST_CASE("Pantins des looks : seuls les looks dessinés se peignent, un par ima
   const ArmoryLookSprite hat{.slot = ArmoryLookSlot::kHead, .sprite = kHatSprite};
   const ArmoryLookSprite other{.slot = ArmoryLookSlot::kHead, .sprite = kOtherSprite};
   const ArmoryLookSprite wings{.slot = ArmoryLookSlot::kGarment, .sprite = kHatSprite};
-  const ArmoryLookSprite bare{.slot = ArmoryLookSlot::kHead, .sprite = 0};
   // Deux objets du même sprite : la même clé, dessinée deux fois.
-  const std::vector<ArmoryLookSprite> drawn = {bare, hat, hat, other, wings};
+  const std::vector<ArmoryLookSprite> drawn = {hat, hat, other, wings};
 
   vignettes.Refresh(&body, true, drawn);
   CHECK(counts.paints == 1);
@@ -189,12 +224,11 @@ TEST_CASE("Pantins des looks : seuls les looks dessinés se peignent, un par ima
   CHECK(counts.last_direction == moonclient::kArmoryMannequinFacing);
   vignettes.Refresh(&body, true, drawn);
   vignettes.Refresh(&body, true, drawn);
-  // Le même sprite en coiffe et en cape fait deux looks ; le sprite nul aucun.
+  // Le même sprite en coiffe et en cape fait deux looks.
   CHECK(counts.paints == 3);
   CHECK(vignettes.held() == 3);
   CHECK(counts.last.robe == kHatSprite);
   CHECK(counts.last_direction == moonclient::kArmoryLookGarmentDirection);
-  CHECK_FALSE(vignettes.ImageOf(bare).usable());
   // Tout est peint : plus rien ne se repeint.
   vignettes.Refresh(&body, true, drawn);
   CHECK(counts.paints == 3);
@@ -362,4 +396,120 @@ TEST_CASE("Pantins des looks : l'atelier se renouvelle au plafond, un seul à la
   CHECK(counts.studios_alive == 0);
   CHECK(counts.alive == 0);
   CHECK(vignettes.held() == 0);
+}
+
+TEST_CASE("Pantins des looks : le corps seul d'un costume à effet se peint, cadré",
+          "[app][armory][looks]") {
+  CanvasCounts counts;
+  ArmoryLookVignettes vignettes;
+  SeeCounting(vignettes, counts);
+  const ActorLook body = Body();
+  const ArmoryLookSprite bare{.slot = ArmoryLookSlot::kHead, .sprite = 0};
+  const ArmoryLookSprite hat{.slot = ArmoryLookSlot::kHead, .sprite = kHatSprite};
+  CHECK_FALSE(vignettes.FramingOf(bare).usable());
+  const std::vector<ArmoryLookSprite> drawn = {bare};
+  vignettes.Refresh(&body, true, drawn);
+  CHECK(counts.paints == 1);
+  CHECK(vignettes.ImageOf(bare).usable());
+  CHECK(moonclient::SameArmoryMannequinLook(counts.last, body));
+  CHECK(counts.last_direction == moonclient::kArmoryMannequinFacing);
+  // Le cadrage de la toile reste, pour poser l'effet sur le pantin.
+  CHECK(vignettes.FramingOf(bare).scale == kFramingScale);
+  CHECK_FALSE(vignettes.FramingOf(hat).usable());
+  // Une toile qui ne s'anime pas ne s'anime jamais.
+  vignettes.Refresh(&body, true, drawn);
+  CHECK(counts.animations == 0);
+  CHECK(counts.paints == 1);
+}
+
+TEST_CASE("Pantins des looks : les pantins animés posés s'animent, décalés, à tour de rôle",
+          "[app][armory][looks]") {
+  CanvasCounts counts;
+  counts.animate = true;
+  ArmoryLookVignettes vignettes;
+  SeeCounting(vignettes, counts);
+  const ActorLook body = Body();
+  constexpr std::size_t kBeyondCap = 4;
+  const std::size_t looks = ArmoryLookVignettes::kAnimatedRepaintsPerFrame + kBeyondCap;
+  std::vector<ArmoryLookSprite> drawn;
+  for (std::size_t rank = 0; rank < looks; ++rank) {
+    drawn.push_back(LookOf(static_cast<int>(rank)));
+  }
+  for (std::size_t frame = 0; frame < looks; ++frame) {
+    vignettes.Refresh(&body, true, drawn);
+  }
+  REQUIRE(std::ranges::all_of(drawn, [&vignettes](const ArmoryLookSprite& look) {
+    return vignettes.ImageOf(look).usable();
+  }));
+  const int paints = counts.paints;
+
+  // DEUX IMAGES : la limite à chacune, et chaque pantin à son tour.
+  constexpr std::uint32_t kNowMs = 1000;
+  std::vector<std::uint32_t> sprites_animated;
+  const auto note_sprites = [&counts, &sprites_animated](std::uint32_t now_ms) {
+    for (const float elapsed_ms : counts.animated_ms) {
+      // L'HORLOGE DE CHAQUE PANTIN EST DÉCALÉE selon son sprite.
+      const auto shift_ms = static_cast<std::uint32_t>(elapsed_ms) - now_ms;
+      CHECK(shift_ms % ArmoryLookVignettes::kAnimationPhaseMsPerSprite == 0);
+      sprites_animated.push_back(shift_ms / ArmoryLookVignettes::kAnimationPhaseMsPerSprite);
+    }
+    counts.animated_ms.clear();
+  };
+  counts.animated_ms.clear();
+  const ro::ui::SkinImage before = vignettes.ImageOf(drawn[0]);
+  vignettes.Refresh(&body, true, drawn, kNowMs);
+  CHECK(vignettes.animated_last_frame() == ArmoryLookVignettes::kAnimatedRepaintsPerFrame);
+  CHECK(vignettes.ImageOf(drawn[0]).id != before.id);
+  note_sprites(kNowMs);
+  vignettes.Refresh(&body, true, drawn, kNowMs + 1);
+  CHECK(vignettes.animated_last_frame() == ArmoryLookVignettes::kAnimatedRepaintsPerFrame);
+  note_sprites(kNowMs + 1);
+  CHECK(std::ranges::all_of(drawn, [&sprites_animated](const ArmoryLookSprite& look) {
+    return std::ranges::find(sprites_animated, look.sprite) != sprites_animated.end();
+  }));
+  // S'animer n'est pas se repeindre.
+  CHECK(counts.paints == paints);
+
+  // SEUL CE QUI SE VOIT S'ANIME, et rien quand l'onglet est caché.
+  vignettes.Refresh(&body, true, std::span(drawn.data(), 1), kNowMs);
+  CHECK(vignettes.animated_last_frame() == 1);
+  vignettes.Refresh(&body, false, drawn, kNowMs);
+  CHECK(vignettes.animated_last_frame() == 0);
+}
+
+namespace {
+
+// Les peintures de la coiffe `kHatSprite`, posée à chaque image avec un
+// autre look neuf, le temps qu'un atelier s'use et qu'un autre naisse.
+[[nodiscard]] int HatPaintsAcrossStudios(bool animate) {
+  CanvasCounts counts;
+  counts.animate = animate;
+  ArmoryLookVignettes vignettes;
+  SeeCounting(vignettes, counts);
+  const ActorLook body = Body();
+  const ArmoryLookSprite hat{.slot = ArmoryLookSlot::kHead, .sprite = kHatSprite};
+  // L'atelier usé part à l'image qui suit sa dernière peinture ; le suivant
+  // naît à celle d'après.
+  constexpr std::size_t kFramesPastStudio = 3;
+  int hat_paints = 0;
+  for (std::size_t frame = 0; frame < ArmoryLookVignettes::kPaintsPerStudio + kFramesPastStudio;
+       ++frame) {
+    const std::array<ArmoryLookSprite, 2> drawn = {hat, LookOf(static_cast<int>(frame))};
+    const int paints = counts.paints;
+    vignettes.Refresh(&body, true, drawn);
+    if (counts.paints != paints && counts.last.headgears[kTopRank] == kHatSprite) {
+      ++hat_paints;
+    }
+  }
+  CHECK(vignettes.studios() == 2);
+  return hat_paints;
+}
+
+}  // namespace
+
+TEST_CASE("Pantins des looks : un pantin animé d'un atelier parti se repeint",
+          "[app][armory][looks]") {
+  // Figé, son image reste juste ; animé, sa toile ne peut plus peindre.
+  CHECK(HatPaintsAcrossStudios(false) == 1);
+  CHECK(HatPaintsAcrossStudios(true) == 2);
 }

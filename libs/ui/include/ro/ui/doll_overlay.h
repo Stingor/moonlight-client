@@ -45,5 +45,7 @@ struct DollOverlayCall {
 // COPIE l'appel : le même peut resservir, passe changée, pour le rappel
 // suivant. Rien sans rappel.
 void PaintDollOverlay(const DollOverlay& overlay, const DollOverlayCall& call);
+// La même chose dans la liste `into`.
+void PaintDollOverlay(ImDrawList* into, const DollOverlay& overlay, const DollOverlayCall& call);
 
 }  // namespace ro::ui

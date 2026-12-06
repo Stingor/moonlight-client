@@ -16,10 +16,33 @@ namespace {
 class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
  public:
   VignetteMannequinCanvas(ro::render::ActorWardrobe& wardrobe, std::size_t direction)
-      : vignette_(wardrobe), direction_(direction) {}
+      : wardrobe_(&wardrobe), vignette_(wardrobe), direction_(direction) {}
 
   [[nodiscard]] ro::ui::SkinImage Paint(const ro::render::ActorLook& look) override {
-    const ro::render::IconTexture& drawn = vignette_.Get(ArmoryMannequinPose(look, direction_));
+    pose_ = ArmoryMannequinPose(look, direction_);
+    const ro::ui::SkinImage image = Draw();
+    const ro::render::ActorOutfit* const outfit = wardrobe_->OutfitFor(look);
+    animated_ = image.usable() && outfit != nullptr && !outfit->OwnClocks(pose_->animation).empty();
+    return image;
+  }
+
+  [[nodiscard]] ro::ui::SkinImage Animate(float elapsed_ms) override {
+    if (!pose_.has_value() || !animated_) {
+      return {};
+    }
+    pose_->elapsed_ms = elapsed_ms;
+    return Draw();
+  }
+
+  [[nodiscard]] bool animated() const noexcept override { return animated_; }
+
+  [[nodiscard]] ro::render::VignetteFraming framing() const noexcept override {
+    return vignette_.framing();
+  }
+
+ private:
+  [[nodiscard]] ro::ui::SkinImage Draw() {
+    const ro::render::IconTexture& drawn = vignette_.Get(*pose_);
     if (!drawn.usable()) {
       return {};
     }
@@ -28,9 +51,12 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
                              .height = ro::ui::kArmoryMannequinHeightPixels};
   }
 
- private:
+  ro::render::ActorWardrobe* wardrobe_;
   ro::render::ActorVignette vignette_;
   std::size_t direction_ = kArmoryMannequinFacing;
+  // La pose peinte en dernier, que l'animation reprend.
+  std::optional<ro::render::ActorVignette::Pose> pose_;
+  bool animated_ = false;
 };
 
 }  // namespace

@@ -17,6 +17,7 @@
 #include "ro/ui/armory_window.h"
 #include "ro/vfs/item_link.h"
 
+#include "items/armory_look_effects.h"
 #include "items/armory_look_reveals.h"
 #include "items/armory_look_studio.h"
 #include "items/armory_look_tiers.h"
@@ -115,14 +116,21 @@ class ArmoryDesk {
   void SeeLookStudio(ArmoryLookStudioMaker make) {
     look_vignettes_.SeeStudioMaker(std::move(make));
   }
+  // LES PEINTRES DES EFFETS DE CHAPEAU DES LOOKS, confiés une fois : sans eux,
+  // un pantin se montre sans son effet. Voir `ArmoryLookEffects`.
+  void SeeLookEffectPainter(ArmoryLookEffectPainterMaker make) {
+    look_effects_.SeePainterMaker(std::move(make));
+  }
   // LES PANTINS DES LOOKS, après `Compose` et à chaque image fenêtre ouverte.
   // `body` : comme pour les mannequins. `looks` : l'état de l'onglet, dont
   // les relevés de l'image précédente disent s'il s'est dessiné et quels
-  // pantins se sont posés. Voir `ArmoryLookVignettes`.
+  // pantins se sont posés. Voir `ArmoryLookVignettes`. Les pantins à effet
+  // de chapeau reçoivent le leur, vivant : voir `ArmoryLookEffects`.
   void ComposeLooks(const ro::render::ActorLook* body, const ro::ui::ArmoryLooksState& looks);
   [[nodiscard]] const ArmoryLookVignettes& look_vignettes() const noexcept {
     return look_vignettes_;
   }
+  [[nodiscard]] const ArmoryLookEffects& look_effects() const noexcept { return look_effects_; }
 
   // ROUTE CE QUE LA FENÊTRE A DEMANDÉ. ⚠ À CHAQUE IMAGE, fenêtre fermée
   // comprise : c'est aussi ici que les lots s'enchaînent, que la liste
@@ -220,6 +228,9 @@ class ArmoryDesk {
   void NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms);
   // La vue de l'onglet, sa liste, ses paliers et son état.
   void ComposeLooksView(const ArmoryTables& tables);
+  // LES EFFETS DE CHAPEAU des pantins posés, après leurs pantins : `shown`
+  // faux les libère tous.
+  void ComposeLookEffects(bool shown, const ro::ui::ArmoryLooksState& looks);
   // LE PANNEAU DE RÉVÉLATION : ses looks, leur rang et leur fondu ; puis,
   // l'atelier passé, leurs pantins.
   void ComposeReveal();
@@ -241,6 +252,7 @@ class ArmoryDesk {
   ArmoryMannequins mannequins_;
   ArmoryLookViews looks_;
   ArmoryLookVignettes look_vignettes_;
+  ArmoryLookEffects look_effects_;
   ro::ui::ArmoryLooksView looks_view_;
   // Les paliers, tirés des succès, et ce qui les a donnés.
   std::vector<ArmoryLookTier> look_tiers_;
@@ -255,6 +267,8 @@ class ArmoryDesk {
   std::optional<std::uint32_t> looks_due_ms_;
   // Les sprites des looks dont le pantin s'est posé, par image.
   std::vector<ArmoryLookSprite> drawn_looks_;
+  // Les pantins à effet posés, par image : le panneau de révélation d'abord.
+  std::vector<ArmoryLookEffects::Drawn> drawn_effects_;
   ro::ui::ArmoryView view_;
   // Les tables de la dernière composition : elles nomment la pièce d'une
   // commande. Vides tant que la fenêtre ne s'est pas composée.

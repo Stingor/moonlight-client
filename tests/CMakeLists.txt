@@ -1198,6 +1198,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_shelves_test.cpp
         app/armory_desk_test.cpp
         app/armory_desk_looks_test.cpp
+        app/armory_look_effects_test.cpp
         app/armory_look_vignettes_test.cpp
         app/armory_open_test.cpp
         app/armory_mannequins_test.cpp
