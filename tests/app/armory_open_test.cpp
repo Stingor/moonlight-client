@@ -356,6 +356,28 @@ TEST_CASE("Ouvrir l'armurerie : trop rapide, l'ouverture se rejoue seule à son 
   CHECK(bench.desk.AcceptsPieces());
 }
 
+TEST_CASE("Le sac n'envoie à l'armurerie que fenêtre ouverte, servie et tenue", "[app][armory]") {
+  Bench bench;
+  // Fermée : rien, quelle que soit la dernière vue.
+  CHECK_FALSE(bench.desk.AcceptsFromBag(bench.state, bench.world));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // Ouverte, l'ouverture en vol : rien encore.
+  static_cast<void>(bench.Compose());
+  CHECK_FALSE(bench.desk.AcceptsFromBag(bench.state, bench.world));
+  bench.ServeList();
+  static_cast<void>(bench.Compose());
+  CHECK(bench.desk.AcceptsFromBag(bench.state, bench.world));
+  // Le serveur cesse de la servir : rien, même tenue.
+  bench.world.session().armory_protocol = 0;
+  CHECK_FALSE(bench.desk.AcceptsFromBag(bench.state, bench.world));
+  bench.world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
+  // Refermée : la vue composée tenue ne compte plus.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  CHECK_FALSE(bench.desk.AcceptsFromBag(bench.state, bench.world));
+}
+
 TEST_CASE("Ouvrir l'armurerie : un rejeu qui ne part pas ne se retente pas à chaque image",
           "[app][armory]") {
   Bench bench;

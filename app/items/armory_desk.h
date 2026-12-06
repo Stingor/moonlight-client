@@ -82,6 +82,13 @@ class ArmoryDesk {
   // LA FENÊTRE PREND-ELLE UNE PIÈCE DU SAC ? Ses gestes ouverts, lus sur la
   // dernière vue composée.
   [[nodiscard]] bool AcceptsPieces() const noexcept { return !ro::ui::ArmoryGesturesShut(view_); }
+  // « VERS L'ARMURERIE » ET LE DÉPÔT DEPUIS LE SAC : la fenêtre ouverte, le
+  // serveur qui sert l'armurerie, et des gestes ouverts. Fenêtre fermée, la
+  // dernière vue composée ne vaut plus rien.
+  [[nodiscard]] bool AcceptsFromBag(const ro::ui::ArmoryWindowState& state,
+                                    const ro::sim::World& world) const noexcept {
+    return state.open && Served(world) && AcceptsPieces();
+  }
 
   // LES ICÔNES DES PIÈCES DESSINÉES, après `Compose` et à chaque image fenêtre
   // ouverte. `drawn` : `ArmoryWindowState::pieces_drawn`.

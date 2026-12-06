@@ -249,7 +249,6 @@ void Game::StageContainers() {
   windows_.card_album_view = &card_album_.view();
   // L'ARMURERIE, même régime : composée fenêtre ouverte seulement, et sa vue
   // descend toujours — fermée, la fenêtre n'en lit rien, elle rend son verrou.
-  windows_.inventory_view->armory_accepts = false;
   settings_->options().pages().armory->NoteServed(ArmoryDesk::Served(world_),
                                                   world_.session().server_rules_received);
   if (windows_.armory->open) {
@@ -288,10 +287,10 @@ void Game::StageContainers() {
                                       windows_.armory->mannequins_drawn);
     // Les pantins des looks portent le même corps.
     pieces_.armory->ComposeLooks(body.has_value() ? &*body : nullptr, windows_.armory->looks);
-    // LE SAC N'Y ENVOIE RIEN tant que la fenêtre ne prend rien elle-même.
-    windows_.inventory_view->armory_accepts =
-        ArmoryDesk::Served(world_) && pieces_.armory->AcceptsPieces();
   }
+  // LE SAC N'Y ENVOIE RIEN tant que la fenêtre ne prend rien elle-même.
+  windows_.inventory_view->armory_accepts =
+      pieces_.armory->AcceptsFromBag(*windows_.armory, world_);
   windows_.armory_view = &pieces_.armory->view();
 }
 
