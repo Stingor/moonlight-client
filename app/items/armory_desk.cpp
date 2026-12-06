@@ -604,13 +604,12 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
     places_due_.push_back(std::move(*due));
   }
 
-  // LA COLLECTION : son arrivée ne se dit pas, la grille la montre, et un
-  // refus pour la vitesse se rejoue à son pas sans rien dire.
+  // LA COLLECTION SE DEMANDE SANS LE JOUEUR : aucun de ses verdicts ne se dit.
+  // Son arrivée se voit à la grille, un refus pour la vitesse se rejoue à son
+  // pas, et l'échec se lit dans l'onglet Looks.
   if (verdict.command == ArmoryCommand::kLooks) {
     NoteLooksVerdict(verdict, now_ms);
-    if (verdict.result == ArmoryResult::kOk || verdict.result == ArmoryResult::kTooFast) {
-      return;
-    }
+    return;
   }
   // OUVERTE SANS LISTE LISIBLE : la session ne tient rien, et le joueur lit
   // pourquoi.
@@ -702,6 +701,13 @@ void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
     if (order.command == ArmoryCommand::kDeposit) {
       place_deposits_.Drop(static_cast<std::uint16_t>(order.arg));
     }
+  }
+  // LA COLLECTION SANS RÉPONSE se redemande seule, puis l'onglet Looks le dit :
+  // le joueur n'a rien demandé, rien ne se dit ici.
+  if (std::ranges::all_of(expired, [](const ro::sim::ArmoryOrder& order) {
+        return order.command == ArmoryCommand::kLooks;
+      })) {
+    return;
   }
   Refuse(ArmoryLocalRefusal::kNoAnswer, now_ms);
 }

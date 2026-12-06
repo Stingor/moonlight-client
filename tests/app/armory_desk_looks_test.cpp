@@ -34,6 +34,7 @@
 #include "items/armory_look_tiers.h"
 #include "items/armory_look_views.h"
 #include "items/armory_mannequin_canvas.h"
+#include "items/armory_words.h"
 #include "support/armory_frames.h"
 #include "support/loopback_link.h"
 #include "support/loopback_server.h"
@@ -54,6 +55,7 @@ using ro::test_support::ArmoryVerdictFrame;
 using ro::test_support::FrameOf;
 using ro::ui::ArmoryLookSlot;
 using ro::ui::ArmoryLooksView;
+using ro::ui::ArmoryVerb;
 using ro::ui::ArmoryWindowAction;
 using ro::ui::ArmoryWindowState;
 
@@ -65,8 +67,11 @@ constexpr int kSilenceMs = 150;
 constexpr std::uint16_t kMaxPieces = 3000;
 constexpr std::uint32_t kSword = 1116;
 constexpr std::uint8_t kWeaponType = 5;
-const std::vector<ArmoryEntrySpec> kOneSword = {
-    {.piece_no = 101, .item_id = kSword, .type = kWeaponType, .location = ro::sim::kEquipWeapon}};
+constexpr std::uint32_t kSwordNo = 101;
+const std::vector<ArmoryEntrySpec> kOneSword = {{.piece_no = kSwordNo,
+                                                 .item_id = kSword,
+                                                 .type = kWeaponType,
+                                                 .location = ro::sim::kEquipWeapon}};
 
 [[nodiscard]] constexpr std::uint8_t Wire(ArmoryCommand command) {
   return static_cast<std::uint8_t>(command);
@@ -481,13 +486,42 @@ TEST_CASE("la session finie libère les pantins des looks et leur atelier") {
   CHECK(bench.Silent());
 }
 
-TEST_CASE("un autre refus de la demande des looks se dit") {
+TEST_CASE("un refus de la demande des looks ne se dit pas : l'onglet le montre") {
+  // Le joueur n'a rien demandé : la collection part seule à la prise.
   Bench bench(true);
   bench.OpenHeld();
   bench.Frame(true);
   REQUIRE(bench.Asked(ArmoryCommand::kLooks));
   bench.LooksVerdict(ArmoryResult::kFail);
-  CHECK_FALSE(bench.desk.notice().empty());
+  CHECK(bench.desk.notice().empty());
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.LooksVerdict(ArmoryResult::kUnavailable);
+  CHECK(bench.desk.notice().empty());
+  const ArmoryLooksView* looks = bench.Looks();
+  REQUIRE(looks != nullptr);
+  CHECK(looks->failed);
+}
+
+TEST_CASE("une demande des looks sans réponse ne dit pas « pas de réponse »") {
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  SECTION("seule, elle se tait") {
+    bench.now_ms += ro::sim::kArmoryOrderGraceMs;
+    bench.Frame(false);
+    CHECK(bench.desk.notice().empty());
+  }
+  SECTION("avec un geste du joueur resté sans réponse, le silence se dit") {
+    bench.desk.Apply({.verb = ArmoryVerb::kWithdraw, .piece_no = kSwordNo}, bench.state, bench.link,
+                     bench.world, bench.now_ms);
+    REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kWithdraw), kSwordNo));
+    bench.now_ms += ro::sim::kArmoryOrderGraceMs;
+    bench.Frame(false);
+    CHECK(bench.desk.notice() ==
+          moonclient::ArmoryLocalRefusalText(moonclient::ArmoryLocalRefusal::kNoAnswer));
+  }
 }
 
 TEST_CASE("les vues des looks se composent depuis la collection, et seulement quand elle change") {
