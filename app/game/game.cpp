@@ -320,13 +320,6 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
   return {};
 }
 
-Game::~Game() {
-  // Le rappel des profils de réglages désigne cette partie.
-  settings_->profiles().AfterPose({});
-  // L'arène de survivors habille ses corps par la garde-robe de la partie.
-  survivors_mode_->Forget();
-}
-
 void Game::Close() {
   // La conversation, pour la partie suivante. ⚠ LES RÉGLAGES NE SONT PAS ICI :
   // ils appartiennent à la coquille, qui les écrit après nous. Celle-ci ne fait

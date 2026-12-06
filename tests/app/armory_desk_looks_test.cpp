@@ -11,6 +11,7 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -29,8 +30,10 @@
 #include "ro/vfs/achievement_database.h"
 
 #include "items/armory_desk.h"
+#include "items/armory_look_studio.h"
 #include "items/armory_look_tiers.h"
 #include "items/armory_look_views.h"
+#include "items/armory_mannequin_canvas.h"
 #include "support/armory_frames.h"
 #include "support/loopback_link.h"
 #include "support/loopback_server.h"
@@ -121,6 +124,48 @@ struct Bench {
     desk.Compose(ArmoryTables{}, world);
     return desk.view().looks;
   }
+};
+
+// UN ATELIER QUI SE COMPTE, avec ses toiles : la libération se voit.
+struct StudioCounts {
+  int studios_alive = 0;
+  int canvases_alive = 0;
+};
+
+class TallyCanvas final : public moonclient::ArmoryMannequinCanvas {
+ public:
+  explicit TallyCanvas(StudioCounts& counts) : counts_(counts) { ++counts_.canvases_alive; }
+  ~TallyCanvas() override { --counts_.canvases_alive; }
+  TallyCanvas(const TallyCanvas&) = delete;
+  TallyCanvas& operator=(const TallyCanvas&) = delete;
+  TallyCanvas(TallyCanvas&&) = delete;
+  TallyCanvas& operator=(TallyCanvas&&) = delete;
+
+  [[nodiscard]] ro::ui::SkinImage Paint(const ro::render::ActorLook& /*look*/) override {
+    constexpr float kSide = 64.0F;
+    return ro::ui::SkinImage{.id = static_cast<ImTextureID>(1), .width = kSide, .height = kSide};
+  }
+
+ private:
+  StudioCounts& counts_;
+};
+
+class TallyStudio final : public moonclient::ArmoryLookStudio {
+ public:
+  explicit TallyStudio(StudioCounts& counts) : counts_(counts) { ++counts_.studios_alive; }
+  ~TallyStudio() override { --counts_.studios_alive; }
+  TallyStudio(const TallyStudio&) = delete;
+  TallyStudio& operator=(const TallyStudio&) = delete;
+  TallyStudio(TallyStudio&&) = delete;
+  TallyStudio& operator=(TallyStudio&&) = delete;
+
+  [[nodiscard]] std::unique_ptr<moonclient::ArmoryMannequinCanvas> MakeCanvas(
+      std::size_t /*direction*/) override {
+    return std::make_unique<TallyCanvas>(counts_);
+  }
+
+ private:
+  StudioCounts& counts_;
 };
 
 }  // namespace
@@ -364,6 +409,46 @@ TEST_CASE("non tenue, la collection ne se dit pas en réception") {
   CHECK(looks->unheld);
   CHECK_FALSE(looks->loading);
   CHECK_FALSE(looks->failed);
+}
+
+TEST_CASE("la session finie libère les pantins des looks et leur atelier") {
+  constexpr std::uint32_t kHat = 19500;
+  constexpr std::uint16_t kHatSprite = 300;
+  constexpr std::uint16_t kKnight = 7;
+  const std::vector<ro::test_support::ArmoryLookSpec> looks = {
+      {.item_id = kHat, .sprite = kHatSprite, .flags = ro::test_support::kArmoryLookAcquiredWire}};
+  StudioCounts counts;
+  Bench bench(true);
+  bench.desk.SeeLookStudio([&counts]() -> std::unique_ptr<moonclient::ArmoryLookStudio> {
+    return std::make_unique<TallyStudio>(counts);
+  });
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.Feed(ro::test_support::ArmoryLookListFrame(1, 1, 0, looks));
+  bench.LooksVerdict(ArmoryResult::kOk);
+
+  ro::render::ActorLook body;
+  body.player = true;
+  body.job = kKnight;
+  bench.state.looks.tab_drawn = true;
+  bench.state.looks.vignettes_drawn = {kHat};
+  bench.desk.ComposeLooks(&body, bench.state.looks);
+  REQUIRE(counts.studios_alive == 1);
+  REQUIRE(counts.canvases_alive == 1);
+
+  // Un autre onglet garde tout.
+  bench.state.looks.tab_drawn = false;
+  bench.desk.ComposeLooks(&body, bench.state.looks);
+  CHECK(counts.canvases_alive == 1);
+
+  // LA PARTIE FINIE, sans un mot au serveur : l'atelier, sa garde-robe et ses
+  // toiles partent avec elle.
+  bench.desk.Forget(bench.state, false);
+  CHECK(counts.studios_alive == 0);
+  CHECK(counts.canvases_alive == 0);
+  CHECK(bench.desk.look_vignettes().held() == 0);
+  CHECK(bench.Silent());
 }
 
 TEST_CASE("un autre refus de la demande des looks se dit") {

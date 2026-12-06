@@ -1,5 +1,6 @@
-// LE SOCLE DE LA PARTIE ET LA PARTIE, construits : ce qu'elles tiennent de la
-// coquille. Voir `game/game_foundation.h`.
+// LE SOCLE DE LA PARTIE ET LA PARTIE, construits, et la partie détruite : ce
+// qu'elles tiennent de la coquille, et ce qu'elle lui rend. Voir
+// `game/game_foundation.h`.
 
 #include <cstddef>
 #include <memory>
@@ -10,6 +11,9 @@
 #include "ro/ui/armory_window.h"
 
 #include "game/game.h"
+#include "game/game_settings.h"
+#include "game/settings_profiles.h"
+#include "game/survivors_mode.h"
 #include "items/armory_desk.h"
 #include "items/armory_look_studio.h"
 #include "items/armory_mannequin_canvas.h"
@@ -71,6 +75,17 @@ Game::Game(ClientShell& shell, ro::net::Connection link, ro::sim::World world,
         }
         return (*make)();
       });
+}
+
+Game::~Game() {
+  // Le rappel des profils de réglages désigne cette partie.
+  settings_->profiles().AfterPose({});
+  // L'arène de survivors habille ses corps par la garde-robe de la partie.
+  survivors_mode_->Forget();
+  // L'ARMURERIE SE REFERME AVEC LA PARTIE, sans un mot au serveur : la session
+  // finit, et son verrou avec elle. Ses mannequins, l'atelier des pantins et
+  // leurs textures partent maintenant, pas à la partie suivante.
+  pieces_.armory->Forget(windows_.armory, settings_->options().pages().armory->store_replaced());
 }
 
 }  // namespace moonclient
