@@ -27082,3 +27082,6 @@ tr: The armory could not store it.
 
 fr: L'armurerie n'a pas pu les ranger.
 tr: The armory could not store them.
+
+fr: Ctrl + clic droit : description · Alt + clic droit ou glisser : ôter du set
+tr: Ctrl + right click: description · Alt + right click or drag: remove from the set

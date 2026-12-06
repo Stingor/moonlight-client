@@ -39,21 +39,6 @@ namespace ro::ui {
 // joueur a données à la fenêtre.
 inline constexpr const char* kArmoryWindowId = "armory";
 
-// LA CHARGE D'UNE PIÈCE QU'ON GLISSE DEPUIS L'ONGLET PIÈCES : vers une place
-// de set, ou hors de l'armurerie.
-//
-// ⚠ UN NOM À ELLE, et non celui des objets du sac : une pièce de l'armurerie
-// n'est pas une place d'Inventory. Seule une cible qui la demande nommément
-// l'accepte. Une place de set prend toute pièce ; l'Inventory ne prend qu'une
-// pièce RANGÉE — voir `AcceptArmoryPieceDrop`.
-inline constexpr const char* kArmoryPieceDragPayload = "ro_armory_piece";
-struct ArmoryPieceDrag {
-  std::uint32_t piece_no = 0;
-  std::uint32_t item_id = 0;
-  // Rangée dans l'armurerie : elle seule peut en sortir.
-  bool stored = false;
-};
-
 // OÙ SE TROUVE UNE PIÈCE.
 enum class ArmoryPlace : std::uint8_t {
   kStored,
@@ -99,6 +84,27 @@ inline constexpr std::size_t kArmoryFamilyCount = 8;
 // sans toucher à l'équipement.
 enum class ArmoryLayer : std::uint8_t { kGeneral, kCostume };
 inline constexpr std::size_t kArmoryLayerCount = 2;
+
+// LA CHARGE D'UNE PIÈCE QU'ON GLISSE DEPUIS L'ONGLET PIÈCES OU DEPUIS LA PLACE
+// D'UN SET : vers une place de set, hors du set, ou hors de l'armurerie.
+//
+// ⚠ UN NOM À ELLE, et non celui des objets du sac : une pièce de l'armurerie
+// n'est pas une place d'Inventory. Seule une cible qui la demande nommément
+// l'accepte. Une place de set prend toute pièce qui ne sort pas d'une place ;
+// l'Inventory ne prend qu'une pièce RANGÉE — voir `AcceptArmoryPieceDrop`.
+inline constexpr const char* kArmoryPieceDragPayload = "ro_armory_piece";
+struct ArmoryPieceDrag {
+  std::uint32_t piece_no = 0;
+  std::uint32_t item_id = 0;
+  // Rangée dans l'armurerie : elle seule peut en sortir.
+  bool stored = false;
+  // TIRÉE DE LA PLACE D'UN SET : celle qu'elle quitterait, lâchée sur « Retirer
+  // du set ». Une autre place ne la prend pas : rien ne s'y échange.
+  bool from_place = false;
+  std::uint16_t set_no = 0;
+  ArmoryLayer layer = ArmoryLayer::kGeneral;
+  std::uint8_t place = 0;
+};
 
 // LES DIX PLACES D'UN ÉTAGE, numérotées comme celles de la fenêtre
 // d'équipement (`kEquipWindowPlaceCount`), dans l'ordre des bits du serveur :

@@ -883,6 +883,7 @@ add_executable(ro_tests
     ui/armory_shelves_ui_test.cpp
     ui/armory_layout_test.cpp
     ui/armory_place_picker_test.cpp
+    ui/armory_place_gestures_test.cpp
     ui/armory_sort_test.cpp
     ui/armory_set_places_test.cpp
     ui/armory_set_tally_test.cpp

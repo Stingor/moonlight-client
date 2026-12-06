@@ -223,6 +223,10 @@ struct CarriedPiece {
   if (carried->IsDataType(kArmoryPieceDragPayload) &&
       carried->DataSize == static_cast<int>(sizeof(ArmoryPieceDrag))) {
     const auto& dragged = *static_cast<const ArmoryPieceDrag*>(carried->Data);
+    // TIRÉE D'UNE PLACE, elle ne va qu'à « Ôter du set » : rien ne s'échange.
+    if (dragged.from_place) {
+      return {};
+    }
     return CarriedPiece{.piece = FindArmoryPiece(state, view, dragged.piece_no),
                         .payload = kArmoryPieceDragPayload};
   }
@@ -298,7 +302,7 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   if (piece != nullptr && ImGui::IsItemHovered()) {
     action.hovered_piece = piece->piece_no;
     action.hovered_id = piece->item_id;
-    DrawArmoryPieceTooltip(*piece, view);
+    DrawArmoryPieceTooltip(*piece, view, ArmoryPlaceShortcutsText());
   }
   // LA CIBLE AVANT LE MENU : elle se rattache au dernier objet posé, la place.
   ImDrawList* const into = ImGui::GetWindowDrawList();
@@ -320,7 +324,31 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
       ImGui::EndDragDropTarget();
     }
   }
-  if (declared != nullptr && declared->piece_no.has_value()) {
+  const bool occupied = declared != nullptr && declared->piece_no.has_value();
+  // LA PIÈCE TIRÉE DE SA PLACE, vers « Ôter du set » ou hors de l'armurerie.
+  if (piece != nullptr && occupied && gestures_open) {
+    DragArmoryPiece(
+        *piece,
+        ArmoryPieceDrag{.from_place = true, .set_no = set.set_no, .layer = layer, .place = place});
+  }
+  // LES DEUX GESTES QUI COURT-CIRCUITENT LE MENU, ceux de l'Inventory : Ctrl
+  // décrit, Alt ôte du set. Au relâchement, comme le menu qui s'ouvre sur le
+  // même bouton : la description naîtrait sinon derrière la fenêtre.
+  const ImGuiIO& keys = ImGui::GetIO();
+  const bool right_clicked =
+      occupied && ImGui::IsItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right);
+  if (right_clicked && keys.KeyCtrl) {
+    if (piece != nullptr) {
+      action.describe_id = piece->item_id;
+    }
+  } else if (right_clicked && keys.KeyAlt) {
+    if (gestures_open) {
+      action.verb = ArmoryVerb::kClearPlace;
+      action.set_no = set.set_no;
+      action.layer = layer;
+      action.place = place;
+    }
+  } else if (occupied) {
     DrawPlaceMenu(set, *declared, piece, gestures_open, action);
   }
 
@@ -689,6 +717,7 @@ void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const 
       FaintText(core::Tr("Cliquez sur une place pour y mettre une pièce de l'armurerie."));
     }
     DrawPlaces(state, view, set, action);
+    DrawArmoryClearPlaceZone(view, set, action);
     DrawPlacePicker(state, view, set, art, action);
     DrawGestures(state, view, set, tally, art, action);
   }

@@ -35,6 +35,10 @@ inline constexpr std::string_view kArmoryListSeparator = " · ";
 // Le liseré d'une cible qu'on peut viser avec la pièce traînée.
 inline constexpr ImU32 kArmoryDropLitColor = IM_COL32(74, 136, 220, 255);
 inline constexpr float kArmoryDropLitThickness = 2.0F;
+// Une zone de dépôt au repos : son cadre.
+inline constexpr float kArmoryDropZoneRounding = 4.0F;
+inline constexpr ImU32 kArmoryDropZoneFill = IM_COL32(0, 0, 0, 18);
+inline constexpr ImU32 kArmoryDropZoneEdge = IM_COL32(0, 0, 0, 90);
 
 // L'onglet Pièces, sous la barre d'onglets. `bottom_room` : ce que le pied de
 // la fenêtre réserve sous lui.
@@ -124,6 +128,21 @@ void NoteArmoryLeastHeight(ArmoryWindowState& state, float table, float below);
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         const ArmoryView& view, const SkinArt& art, float row_height,
                         ArmoryWindowAction& action);
+
+// LA PIÈCE TIRÉE, attachée au dernier élément posé : vers une place de set,
+// quel que soit son endroit, ou hors de l'armurerie si elle y est rangée.
+// `carried` dit d'où elle vient ; son numéro, son objet et son état se
+// remplissent ici.
+void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried = {});
+
+// LA ZONE « ÔTER DU SET », sous les places de la fiche : elle n'apparaît que
+// pendant le glisser d'une pièce tirée d'une place de CE set, et la lâcher
+// dessus ôte la pièce de sa place. Rien d'autre ne s'y lâche.
+void DrawArmoryClearPlaceZone(const ArmoryView& view, const ArmorySetView& set,
+                              ArmoryWindowAction& action);
+
+// La ligne qui dit les raccourcis d'une place occupée, sous son infobulle.
+[[nodiscard]] const char* ArmoryPlaceShortcutsText();
 
 // L'infobulle d'une pièce : tout ce que sa ligne abrège, puis `note`.
 void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,

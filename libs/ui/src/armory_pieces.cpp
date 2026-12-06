@@ -82,11 +82,6 @@ constexpr float kPlaceColumnPixels = 110.0F;
 // Les lignes qu'une table garde au moins, quelle que soit la fenêtre.
 constexpr float kArmoryLeastTableRows = 2.0F;
 
-// La zone de dépôt : son cadre, et le liseré qui s'allume quand on y porte un
-// objet de l'Inventory.
-constexpr float kDropZoneRounding = 4.0F;
-constexpr ImU32 kDropZoneFill = IM_COL32(0, 0, 0, 18);
-constexpr ImU32 kDropZoneEdge = IM_COL32(0, 0, 0, 90);
 // Une liste entière qu'on survole avec un objet qu'elle prendrait : un voile
 // de la couleur du liseré.
 constexpr ImU32 kDepositListLitFill = IM_COL32(74, 136, 220, 28);
@@ -386,9 +381,9 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
   const ItemDrag* const item = DepositableCarried(view);
   const bool lit = item != nullptr;
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  into->AddRectFilled(top_left, bottom_right, kDropZoneFill, kDropZoneRounding);
-  into->AddRect(top_left, bottom_right, lit ? kArmoryDropLitColor : kDropZoneEdge,
-                kDropZoneRounding, 0, lit ? kArmoryDropLitThickness : 1.0F);
+  into->AddRectFilled(top_left, bottom_right, kArmoryDropZoneFill, kArmoryDropZoneRounding);
+  into->AddRect(top_left, bottom_right, lit ? kArmoryDropLitColor : kArmoryDropZoneEdge,
+                kArmoryDropZoneRounding, 0, lit ? kArmoryDropLitThickness : 1.0F);
 
   const char* const first = core::Tr("Glisser ici une pièce de l'Inventory");
   const char* const second = core::Tr("ou clic droit dans l'Inventory, puis « Vers l'armurerie »");

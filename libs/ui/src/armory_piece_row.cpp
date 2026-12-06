@@ -193,15 +193,15 @@ void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const Ski
   }
 }
 
-// LA PIÈCE TIRÉE DE SA LIGNE : vers une place de set, quel que soit son
-// endroit, ou hors de l'armurerie si elle y est rangée.
-void DragPieceFrom(const ArmoryPieceView& piece) {
+}  // namespace
+
+void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
   if (!ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
     return;
   }
-  const ArmoryPieceDrag carried{.piece_no = piece.piece_no,
-                                .item_id = piece.item_id,
-                                .stored = piece.place == ArmoryPlace::kStored};
+  carried.piece_no = piece.piece_no;
+  carried.item_id = piece.item_id;
+  carried.stored = piece.place == ArmoryPlace::kStored;
   ImGui::SetDragDropPayload(kArmoryPieceDragPayload, &carried, sizeof(carried));
   InventoryCellView cell;
   cell.icon = piece.icon;
@@ -214,8 +214,6 @@ void DragPieceFrom(const ArmoryPieceView& piece) {
   Unformatted(piece.name);
   ImGui::EndDragDropSource();
 }
-
-}  // namespace
 
 void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
                             std::string_view note) {
@@ -245,7 +243,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   // AVANT L'INFOBULLE ET LE MENU : ImGui rattache la source au dernier objet
   // posé.
   if (gestures_open) {
-    DragPieceFrom(piece);
+    DragArmoryPiece(piece);
   }
   if (ImGui::IsItemHovered()) {
     action.hovered_piece = piece.piece_no;
