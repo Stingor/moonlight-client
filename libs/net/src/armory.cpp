@@ -59,9 +59,11 @@ enum class Tail : std::uint8_t { kNone, kName, kPiece };
   }
 }
 
-// L'ouverture, la fermeture, le lot et la demande des looks n'ont pas
-// d'argument : le serveur l'ignore et le rend tel quel, et zéro est ce qui
-// retrouve la commande.
+// La fermeture, le lot et la demande des looks n'ont pas d'argument : il
+// part nul, le serveur l'ignore, et zéro est ce qui retrouve la commande.
+// L'ouverture ne prend pas non plus celui de la demande : elle part avec
+// son numéro (voir `RequestArmory`), et sa commande en vol se désigne par
+// zéro.
 [[nodiscard]] bool TakesArg(sim::ArmoryCommand command) noexcept {
   return command != sim::ArmoryCommand::kOpen && command != sim::ArmoryCommand::kClose &&
          command != sim::ArmoryCommand::kDepositUnworn && command != sim::ArmoryCommand::kLooks;

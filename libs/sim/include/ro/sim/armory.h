@@ -171,8 +171,10 @@ struct ArmoryPiece {
 
 // LE VERDICT D'UNE COMMANDE, tel que le serveur l'a rendu.
 struct ArmoryVerdict {
-  // La commande jugée et son argument, rendus tels quels : c'est ce qui la
-  // retrouve parmi celles en vol.
+  // La commande jugée et son argument, tels que le serveur les rend : c'est
+  // ce qui la retrouve parmi celles en vol. ⚠ L'ARGUMENT D'UNE OUVERTURE
+  // est son numéro sur le fil ; `Armory::last_verdict` le rend nul, comme
+  // sa commande en vol.
   ArmoryCommand command = ArmoryCommand::kOpen;
   ArmoryResult result = ArmoryResult::kOk;
   std::uint32_t arg = 0;
