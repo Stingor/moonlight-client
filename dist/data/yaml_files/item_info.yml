@@ -23768,7 +23768,7 @@ items: {
   400497: {name: "Costume Academy 1st Completion Hat", resource: "아카데미1수료모자", view: 410},
   400502: {name: "Costume Ring", resource: "C_Sonic_Ring", view: 2433, description: ["A small ring floating above your head. Collecting more brings good things..."]},
   400503: {name: "Costume Bunny Ear Hat", resource: "C_Hosangto_Hat", view: 2422},
-  400504: {name: "Costme Autumn Piece", resource: "C_Autumn_Piece", view: 2424, description: ["Two ginkgo leaves in vivid autumn colors."]},
+  400504: {name: "Costume Autumn Piece", resource: "C_Autumn_Piece", view: 2424, description: ["Two ginkgo leaves in vivid autumn colors."]},
   400506: {name: "Altair Hat", resource: "Altair_Hat", slots: 1, description: ["쒪 hat said to have been a favorite of the stargazer.", "The compass needle decoration will help you find Altair's brilliance wherever you are in the world.#", "CON +3#", "Decreases damage taken from ^FF0000Players^000000 by 13%.", "Decreases damage taken from monsters of ^FF0000Boss^000000 class by 20%.", "Increases Physical Damage by 40%.#", "For each ^0000FF10 ^CC6600Base Level^000000:", "Increases damage of ^009900Hawk Boomerang^000000 and ^009900Hawk Rush^000000 by 1%.#", "^0000FFFor each Refine Levels:^000000", "CON +1#", "^0000FFRefine Level +10:^000000", "Critical +25", "Decreases After Skill Delay by 20%.#", "^0000CCType:^000000 Headgear", "^0000CCDefense:^000000 10", "^0000CCPosition:^000000 Upper", "^0000CCWeight:^000000 50", "^0000CCArmor Level:^000000 1#", "^0000CCRequirement:^000000", "Base Level 200", "All 4th Jobs"]},
   400509: {name: "Costume Golden Whickebein's Ears", view: 1588},
   400510: {name: "Costume Blue Kitten Ears", view: 1589},

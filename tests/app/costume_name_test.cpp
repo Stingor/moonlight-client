@@ -75,6 +75,9 @@ TEST_CASE("Costume : l'album nomme un costume sans préfixe, sous ses deux forme
   CHECK(moonclient::ArmoryLookName(kWalkingPoring, tables) == "Walking Poring");
   CHECK(moonclient::ArmoryLookName(kBlackShibaInu, tables) == "Black Shiba Inu");
   CHECK(moonclient::ArmoryLookName(kAngelVeil, tables) == "Angel Veil");
+  // Un costume propre à Moonlight, dont le nom suit la même forme.
+  constexpr std::uint32_t kAutumnPiece = 400504;
+  CHECK(moonclient::ArmoryLookName(kAutumnPiece, tables) == "Autumn Piece");
 }
 
 TEST_CASE("Costume : aucun nom de la table livrée ne garde un préfixe de costume",
