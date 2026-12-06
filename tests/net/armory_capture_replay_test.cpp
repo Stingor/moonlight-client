@@ -5,6 +5,7 @@
 // donnait après le dernier geste. Elle se rejoue ici dans `sim::Armory`, sans
 // fenêtre ni socket : chaque trame du serveur doit se décoder, chaque commande
 // du client trouver son verdict, et l'état d'arrivée être celui de la base.
+// Ses règles de serveur, elles, disent ce que le client doit demander.
 
 #include <algorithm>
 #include <cstdint>
@@ -18,7 +19,13 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/net/armory.h"
+#include "ro/net/connection.h"
+#include "ro/net/server_rules.h"
+#include "ro/net/world_update.h"
+#include "ro/proto/map_packets.h"
 #include "ro/sim/armory.h"
+#include "ro/sim/session_settings.h"
+#include "ro/sim/world.h"
 
 #include "support/armory_capture.h"
 #include "support/armory_text_capture.h"
@@ -32,7 +39,9 @@ using ro::sim::ArmoryCommand;
 using ro::sim::ArmoryResult;
 using ro::sim::ArmoryWhere;
 using ro::test_support::ArmoryReplay;
+using ro::test_support::CaptureDirection;
 using ro::test_support::CaptureGesture;
+using ro::test_support::CaptureSegment;
 using ro::test_support::TextCapture;
 
 namespace {
@@ -67,6 +76,12 @@ void PlayUntil(ArmoryReplay& replay, std::span<const CaptureGesture> gestures, s
     ++next;
   }
   REQUIRE(next < gestures.size());
+}
+
+[[nodiscard]] std::uint16_t OpcodeOf(const CaptureSegment& segment) {
+  constexpr unsigned kBitsPerByte = 8;
+  REQUIRE(segment.bytes.size() >= sizeof(std::uint16_t));
+  return static_cast<std::uint16_t>(segment.bytes[0] | (segment.bytes[1] << kBitsPerByte));
 }
 
 void PlayOne(ArmoryReplay& replay, std::span<const CaptureGesture> gestures, std::size_t& next) {
@@ -192,6 +207,40 @@ TEST_CASE("Armurerie, rejeu : la capture du serveur d'essai rend l'état de sa b
   CHECK(armory.sets().empty());
   CHECK(replay.tally().commands == kClientCommands);
   CHECK(replay.tally().ignored == 0);
+}
+
+TEST_CASE("Armurerie, rejeu : le serveur de la capture sert la collection de costumes",
+          "[net][armory][replay][looks]") {
+  const auto capture = ro::test_support::ParseTextCapture(ReadCapture());
+  REQUIRE(capture.has_value());
+  ro::sim::World world;
+  int rules_told = 0;
+  int looks_asked = 0;
+  for (const CaptureGesture& gesture : capture->gestures) {
+    for (const CaptureSegment& segment : gesture.segments) {
+      const std::uint16_t opcode = OpcodeOf(segment);
+      if (segment.direction == CaptureDirection::kToClient &&
+          opcode == ro::proto::ZcMoonlightServerRules::kOpcode) {
+        const ro::net::Frame frame{.opcode = opcode, .bytes = segment.bytes};
+        REQUIRE(ro::net::ApplyServerRulesFrame(frame, world) == ro::net::FrameOutcome::kApplied);
+        ++rules_told;
+      }
+      if (segment.direction == CaptureDirection::kToServer &&
+          opcode == ro::proto::CzMoonlightArmoryCmd::kOpcode) {
+        ro::proto::CzMoonlightArmoryCmd command;
+        REQUIRE(ro::proto::Decode(segment.bytes, command));
+        looks_asked += command.cmd == static_cast<std::uint8_t>(ArmoryCommand::kLooks) ? 1 : 0;
+      }
+    }
+  }
+  // La règle 39 est dite : le client demande la collection à chaque prise de
+  // l'armurerie (armory_desk_looks_test l'éprouve).
+  CHECK(rules_told == 1);
+  CHECK(world.session().armory_protocol >= ro::net::kArmoryProtocolPieces);
+  CHECK(world.session().armory_looks_served);
+  // Le robot qui a joué la capture n'est pas le client : il ne demande pas la
+  // collection, et le rejeu ne l'attend donc pas.
+  CHECK(looks_asked == 0);
 }
 
 TEST_CASE("Armurerie, rejeu : une capture en texte qui se contredit est refusée",
