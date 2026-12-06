@@ -80,8 +80,15 @@ void ArmoryLookVignettes::Refresh(const ro::render::ActorLook* body, bool tab_dr
     if (shelf.seen_frame != frame_ || !Alive(shelf) || !shelf.canvas->animated()) {
       continue;
     }
-    const std::uint32_t elapsed_ms = now_ms + shelf.look.sprite * kAnimationPhaseMsPerSprite;
-    const ro::ui::SkinImage image = shelf.canvas->Animate(static_cast<float>(elapsed_ms));
+    const std::uint32_t loop_ms = shelf.canvas->loop_ms();
+    if (loop_ms == 0) {
+      continue;
+    }
+    // Sur 64 bits : le décalage ne reboucle pas avec l'horloge.
+    const std::uint64_t shifted_ms =
+        std::uint64_t{now_ms} + std::uint64_t{shelf.look.sprite} * kAnimationPhaseMsPerSprite;
+    const auto phase_ms = static_cast<std::uint32_t>(shifted_ms % loop_ms);
+    const ro::ui::SkinImage image = shelf.canvas->Animate(static_cast<float>(phase_ms));
     if (!image.usable()) {
       continue;
     }

@@ -22,7 +22,8 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
     pose_ = ArmoryMannequinPose(look, direction_);
     const ro::ui::SkinImage image = Draw();
     const ro::render::ActorOutfit* const outfit = wardrobe_->OutfitFor(look);
-    animated_ = image.usable() && outfit != nullptr && !outfit->OwnClocks(pose_->animation).empty();
+    loop_ms_ = outfit == nullptr ? 0 : ArmoryMannequinLoopMs(outfit->OwnClocks(pose_->animation));
+    animated_ = image.usable() && loop_ms_ != 0;
     return image;
   }
 
@@ -35,6 +36,7 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
   }
 
   [[nodiscard]] bool animated() const noexcept override { return animated_; }
+  [[nodiscard]] std::uint32_t loop_ms() const noexcept override { return loop_ms_; }
 
   [[nodiscard]] ro::render::VignetteFraming framing() const noexcept override {
     return vignette_.framing();
@@ -57,6 +59,7 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
   // La pose peinte en dernier, que l'animation reprend.
   std::optional<ro::render::ActorVignette::Pose> pose_;
   bool animated_ = false;
+  std::uint32_t loop_ms_ = 0;
 };
 
 }  // namespace

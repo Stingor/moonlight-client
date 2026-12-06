@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "ro/render/actor_sprite.h"
 #include "ro/render/sprite_catalog.h"
 #include "ro/render/sprite_vignette.h"
 #include "ro/sim/armory.h"
@@ -43,6 +44,22 @@ namespace moonclient {
 [[nodiscard]] bool SameArmoryMannequinLook(const ro::render::ActorLook& left,
                                            const ro::render::ActorLook& right) noexcept;
 
+// LE PLUS LONG TOUR qu'une toile tient, en millisecondes : 2^24, le dernier
+// entier qu'un `float` compte sans en sauter.
+inline constexpr std::uint32_t kLongestArmoryMannequinLoopMs = std::uint32_t{1} << 24U;
+
+// LE TOUR DES HORLOGES PROPRES d'un pantin, en millisecondes : le plus petit
+// commun multiple de leurs tours. Au bout de lui, chaque coiffe et la cape
+// montrent à nouveau leur première image, ensemble. Une horloge sans tour —
+// cadence ou multiple nuls — ne compte pas.
+//
+// ⚠ AU-DELÀ DE `kLongestArmoryMannequinLoopMs`, le tour est le plus grand
+// multiple du plus long des tours qui y tienne : seules les autres horloges
+// sautent alors d'une image, une fois par tour. Un tour plus long à lui seul
+// que cette borne est aberrant, et rend zéro : le pantin ne bouge plus.
+[[nodiscard]] std::uint32_t ArmoryMannequinLoopMs(
+    std::span<const ro::render::AlternateClock> clocks) noexcept;
+
 // LA TOILE D'UN MANNEQUIN : elle dessine une apparence et garde la texture
 // tant qu'elle vit. Celle du jeu est `MakeVignetteMannequinCanvas`.
 class ArmoryMannequinCanvas {
@@ -61,6 +78,8 @@ class ArmoryMannequinCanvas {
   // qu'elle porte : une coiffe ou une cape animée passe à son image suivante,
   // le corps garde la sienne. La même image tant que rien ne bouge. Vide quand
   // la toile n'anime pas, ou n'a rien peint : l'image d'avant reste juste.
+  // ⚠ `elapsed_ms` SE TIENT DANS `[0, loop_ms())` : un `float` ne compte plus
+  // la milliseconde au-delà de quelques heures.
   [[nodiscard]] virtual ro::ui::SkinImage Animate(float elapsed_ms) {
     static_cast<void>(elapsed_ms);
     return {};
@@ -68,6 +87,10 @@ class ArmoryMannequinCanvas {
 
   // Ce qu'elle a peint en dernier porte-t-il une animation propre ?
   [[nodiscard]] virtual bool animated() const noexcept { return false; }
+
+  // Le tour de ses horloges propres, en millisecondes — voir
+  // `ArmoryMannequinLoopMs` ; zéro quand elle n'anime pas.
+  [[nodiscard]] virtual std::uint32_t loop_ms() const noexcept { return 0; }
 
   // OÙ LES PIEDS DU DERNIER PANTIN SONT TOMBÉS DANS SA BOÎTE, et de combien il
   // a grandi : ce qu'un effet de chapeau suit pour se poser sur lui. Inutilisable

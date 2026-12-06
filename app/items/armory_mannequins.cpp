@@ -2,6 +2,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstdint>
+#include <numeric>
 #include <optional>
 
 #include "ro/render/actor_wardrobe.h"
@@ -111,6 +114,33 @@ struct LayerShows {
 }
 
 }  // namespace
+
+std::uint32_t ArmoryMannequinLoopMs(std::span<const ro::render::AlternateClock> clocks) noexcept {
+  std::uint64_t loop_ms = 1;
+  std::uint64_t longest_ms = 0;
+  for (const ro::render::AlternateClock& clock : clocks) {
+    const float cycle_ms = clock.cycle_ms();
+    if (!(cycle_ms >= 1.0F)) {
+      continue;
+    }
+    if (cycle_ms > static_cast<float>(kLongestArmoryMannequinLoopMs)) {
+      return 0;
+    }
+    const auto whole_ms = static_cast<std::uint64_t>(std::lround(cycle_ms));
+    longest_ms = std::max(longest_ms, whole_ms);
+    // Tant que le tour tient sous la borne, le produit tient sur 64 bits.
+    if (loop_ms <= kLongestArmoryMannequinLoopMs) {
+      loop_ms = std::lcm(loop_ms, whole_ms);
+    }
+  }
+  if (longest_ms == 0) {
+    return 0;
+  }
+  if (loop_ms > kLongestArmoryMannequinLoopMs) {
+    loop_ms = kLongestArmoryMannequinLoopMs / longest_ms * longest_ms;
+  }
+  return static_cast<std::uint32_t>(loop_ms);
+}
 
 ro::render::ActorLook ArmoryMannequinLook(const ro::sim::ArmorySet& set,
                                           const ro::sim::Armory& armory,

@@ -18,7 +18,9 @@
 //     autre look, de face, et garde son cadrage pour l'effet ;
 //   · un pantin animé posé suit l'horloge, décalée selon son sprite, au plus
 //     `kAnimatedRepaintsPerFrame` par image et à tour de rôle ; celui d'un
-//     atelier parti se repeint au lieu de s'animer.
+//     atelier parti se repeint au lieu de s'animer ;
+//   · l'instant passé à sa toile est l'horloge décalée réduite en entier à
+//     son tour : juste à la milliseconde après des jours, et au rebouclage.
 
 #include "items/armory_look_vignettes.h"
 
@@ -26,6 +28,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <span>
 #include <vector>
@@ -88,6 +91,9 @@ struct CanvasCounts {
   bool animate = false;
   int animations = 0;
   std::vector<float> animated_ms;
+  // Le tour des toiles animées. Plus long que tout décalage des essais qui ne
+  // le changent pas : l'instant y vaut l'horloge décalée.
+  std::uint32_t loop_ms = 1000000;
 };
 
 // Le cadrage que rend toute toile d'essai peinte.
@@ -119,6 +125,9 @@ class CountingCanvas final : public ArmoryMannequinCanvas {
     return Image();
   }
   [[nodiscard]] bool animated() const noexcept override { return animated_; }
+  [[nodiscard]] std::uint32_t loop_ms() const noexcept override {
+    return animated_ ? counts_.loop_ms : 0;
+  }
   [[nodiscard]] ro::render::VignetteFraming framing() const noexcept override {
     return ro::render::VignetteFraming{.scale = kFramingScale};
   }
@@ -475,6 +484,48 @@ TEST_CASE("Pantins des looks : les pantins animés posés s'animent, décalés, 
   CHECK(vignettes.animated_last_frame() == 1);
   vignettes.Refresh(&body, false, drawn, kNowMs);
   CHECK(vignettes.animated_last_frame() == 0);
+}
+
+TEST_CASE(
+    "Pantins des looks : l'horloge se réduit en entier au tour, après des jours comme au "
+    "rebouclage",
+    "[app][armory][looks]") {
+  CanvasCounts counts;
+  counts.animate = true;
+  constexpr std::uint32_t kLoopMs = 1152;
+  counts.loop_ms = kLoopMs;
+  ArmoryLookVignettes vignettes;
+  SeeCounting(vignettes, counts);
+  const ActorLook body = Body();
+  const ArmoryLookSprite hat{.slot = ArmoryLookSlot::kHead, .sprite = kHatSprite};
+  const std::array<ArmoryLookSprite, 1> drawn = {hat};
+  vignettes.Refresh(&body, true, drawn);
+  REQUIRE(vignettes.ImageOf(hat).usable());
+  const std::uint64_t shift_ms =
+      std::uint64_t{kHatSprite} * ArmoryLookVignettes::kAnimationPhaseMsPerSprite;
+  const auto phase_at = [&](std::uint32_t now_ms) {
+    counts.animated_ms.clear();
+    vignettes.Refresh(&body, true, drawn, now_ms);
+    REQUIRE(counts.animated_ms.size() == 1);
+    return counts.animated_ms.front();
+  };
+  const auto expected_at = [&](std::uint32_t now_ms) {
+    return static_cast<float>((std::uint64_t{now_ms} + shift_ms) % kLoopMs);
+  };
+
+  // TROIS JOURS DE SÉANCE : chaque milliseconde compte encore.
+  constexpr std::uint32_t kThreeDaysMs = 3U * 24U * 60U * 60U * 1000U;
+  for (std::uint32_t step_ms = 0; step_ms < 3; ++step_ms) {
+    CHECK(phase_at(kThreeDaysMs + step_ms) == expected_at(kThreeDaysMs + step_ms));
+  }
+
+  // AU REBOUCLAGE : l'horloge décalée dépasserait 32 bits, la phase reste
+  // celle de sa vraie valeur, dans le tour.
+  constexpr std::uint32_t kBeforeWrapMs = std::numeric_limits<std::uint32_t>::max() - 2;
+  REQUIRE(std::uint64_t{kBeforeWrapMs} + shift_ms > std::numeric_limits<std::uint32_t>::max());
+  const float wrapped_ms = phase_at(kBeforeWrapMs);
+  CHECK(wrapped_ms == expected_at(kBeforeWrapMs));
+  CHECK(wrapped_ms < static_cast<float>(kLoopMs));
 }
 
 namespace {

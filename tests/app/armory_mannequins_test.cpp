@@ -22,6 +22,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/render/actor_sprite.h"
 #include "ro/render/actor_vignette.h"
 #include "ro/render/sprite_frame.h"
 #include "ro/render/sprite_vignette.h"
@@ -33,6 +34,7 @@
 
 using moonclient::ArmoryMannequinCanvas;
 using moonclient::ArmoryMannequinLook;
+using moonclient::ArmoryMannequinLoopMs;
 using moonclient::ArmoryMannequinPose;
 using moonclient::ArmoryMannequins;
 using moonclient::SameArmoryMannequinLook;
@@ -477,6 +479,37 @@ TEST_CASE("Mannequins : en garde quand le set tient quelque chose, au repos sino
     CHECK(pose.box.scale == 1.0F);
     CHECK(pose.box.fit == ro::render::VignetteFit::kStanding);
   }
+}
+
+TEST_CASE("Mannequins : le tour des horloges propres est leur plus petit commun multiple",
+          "[app][armory][mannequin]") {
+  using ro::render::AlternateClock;
+  // Un tic d'ACT vaut 24 ms : 4 tics sur 3 images, 288 ms ; 5 tics sur 2, 240.
+  constexpr AlternateClock kHat{.cadence_units = 4, .multiple = 3};
+  constexpr AlternateClock kCape{.cadence_units = 5, .multiple = 2};
+  constexpr std::uint32_t kHatLoopMs = 288;
+  constexpr std::uint32_t kBothLoopMs = 1440;
+  CHECK(ArmoryMannequinLoopMs({}) == 0);
+  CHECK(ArmoryMannequinLoopMs(std::vector{kHat}) == kHatLoopMs);
+  CHECK(ArmoryMannequinLoopMs(std::vector{kHat, kCape}) == kBothLoopMs);
+  // Une horloge sans tour ne compte pas.
+  CHECK(ArmoryMannequinLoopMs(std::vector{kHat, AlternateClock{.multiple = 3}}) == kHatLoopMs);
+
+  // AU-DELÀ DE LA BORNE, le plus grand multiple du plus long tour qui y tient.
+  std::vector<AlternateClock> coprime;
+  for (const std::int32_t cadence : {7, 11, 13, 17, 19, 23}) {
+    coprime.push_back(AlternateClock{.cadence_units = cadence, .multiple = 1});
+  }
+  constexpr std::uint32_t kLongestCycleMs = 23 * 24;
+  const std::uint32_t capped_ms = ArmoryMannequinLoopMs(coprime);
+  CHECK(capped_ms <= moonclient::kLongestArmoryMannequinLoopMs);
+  CHECK(capped_ms % kLongestCycleMs == 0);
+  CHECK(capped_ms + kLongestCycleMs > moonclient::kLongestArmoryMannequinLoopMs);
+
+  // Un tour plus long que la borne à lui seul ne bouge pas.
+  constexpr std::int32_t kAberrantCadence = 1000000;
+  CHECK(ArmoryMannequinLoopMs(std::vector{
+            kHat, AlternateClock{.cadence_units = kAberrantCadence, .multiple = 1}}) == 0);
 }
 
 TEST_CASE("Mannequins : sans toile, aucun set ne se repeint en boucle",
