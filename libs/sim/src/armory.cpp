@@ -108,13 +108,17 @@ void Armory::ReceivePiece(const ArmoryPiece& piece) {
   if (!open_) {
     return;
   }
-  // CE QU'UN LOT RANGE, par étagère : une pièce qui entre rangée, neuve ou
-  // revenue, pendant qu'un lot attend son verdict.
-  if (piece.where == ArmoryWhere::kStored && InFlight(ArmoryCommand::kDepositUnworn, 0)) {
-    const ArmoryPiece* const before = Find(piece.piece_no);
-    if (before == nullptr || before->where != ArmoryWhere::kStored) {
-      ++unworn_shelf_stored_[ArmoryShelfRank(ArmoryShelfOf(piece))];
-    }
+  const ArmoryPiece* const before = Find(piece.piece_no);
+  const bool enters_stored = piece.where == ArmoryWhere::kStored &&
+                             (before == nullptr || before->where != ArmoryWhere::kStored);
+  // CE QU'UN GESTE RANGE : une pièce qui entre rangée, neuve ou revenue,
+  // pendant qu'une commande attend son verdict.
+  if (enters_stored && !orders_.empty()) {
+    stored_since_verdict_.push_back(piece.item);
+  }
+  // Et ce qu'un lot range, par étagère.
+  if (enters_stored && InFlight(ArmoryCommand::kDepositUnworn, 0)) {
+    ++unworn_shelf_stored_[ArmoryShelfRank(ArmoryShelfOf(piece))];
   }
   Upsert(piece);
   ++revision_;
@@ -199,10 +203,23 @@ void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
     return;
   }
   news.acquired = opened.acquired;
-  if (!orders_.empty()) {
-    news.answering = orders_.front();
+  // SANS COMMANDE EN VOL, aucun geste n'y répond : la trame se dit aussitôt.
+  if (orders_.empty()) {
+    look_news_.push_back(std::move(news));
+    return;
   }
-  look_news_.push_back(std::move(news));
+  held_look_news_.push_back(std::move(news));
+}
+
+void Armory::ReleaseLookNews(bool by_verdict) {
+  for (ArmoryLookNews& news : held_look_news_) {
+    if (by_verdict) {
+      news.stored = stored_since_verdict_;
+    }
+    look_news_.push_back(std::move(news));
+  }
+  held_look_news_.clear();
+  stored_since_verdict_.clear();
 }
 
 std::vector<ArmoryLookNews> Armory::TakeLookNews() { return std::exchange(look_news_, {}); }
@@ -220,6 +237,9 @@ std::optional<bool> Armory::AnswerOpen(std::uint32_t serial) {
 }
 
 void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
+  // CHAQUE VERDICT CLÔT UN GESTE DU SERVEUR, même celui qu'il ne juge pas :
+  // les looks qui le précèdent sont les siens.
+  ReleaseLookNews(true);
   ArmoryVerdict verdict = received;
   bool list_skipped = false;
   bool listed = false;
@@ -377,6 +397,8 @@ void Armory::Close() {
   ForgetPieces();
   looks_.Forget();
   look_news_.clear();
+  held_look_news_.clear();
+  stored_since_verdict_.clear();
   orders_.clear();
   ++orders_revision_;
   open_ = false;
@@ -412,6 +434,11 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
     return expired;
   }
   ++orders_revision_;
+  // PLUS RIEN N'ATTEND : aucun verdict ne viendra dire quel geste a ouvert les
+  // looks retenus. Ils se disent, sans geste.
+  if (orders_.empty()) {
+    ReleaseLookNews(false);
+  }
   if (std::ranges::any_of(expired, [](const ArmoryOrder& order) {
         return order.command == ArmoryCommand::kDepositUnworn;
       })) {

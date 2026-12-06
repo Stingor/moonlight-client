@@ -14,10 +14,13 @@ using ro::sim::Armory;
 using ro::sim::ArmoryCommand;
 using ro::sim::ArmoryLook;
 using ro::sim::ArmoryLookChunk;
+using ro::sim::ArmoryLookNews;
 using ro::sim::ArmoryLooks;
 using ro::sim::ArmoryLooksOpened;
+using ro::sim::ArmoryPiece;
 using ro::sim::ArmoryResult;
 using ro::sim::ArmoryVerdict;
+using ro::sim::ArmoryWhere;
 
 namespace {
 
@@ -249,5 +252,81 @@ TEST_CASE("Looks : la demande n'expire pas pendant que sa liste arrive", "[sim][
     const std::vector<ro::sim::ArmoryOrder> expired = armory.ExpireOrders(late_ms);
     REQUIRE(expired.size() == 1);
     CHECK(expired.front().command == ArmoryCommand::kLooks);
+  }
+}
+
+TEST_CASE("Looks : une trame attend le verdict qui la suit, et emporte ce que son geste a rangé",
+          "[sim][armory]") {
+  constexpr std::uint16_t kSetNo = 3;
+  constexpr std::uint32_t kStoreReplaced = 0x10000;
+  constexpr std::uint32_t kPieceNo = 77;
+  const ArmoryPiece slurp{
+      .piece_no = kPieceNo, .where = ArmoryWhere::kStored, .item = {.item_id = kSlurpHat}};
+  const ArmoryLooksOpened opened{.acquired = kAcquired + 1, .item_ids = {kSlurpHat}};
+  Armory armory;
+  Hold(armory);
+  armory.ReceiveLookChunk(Chunk(0, kFirstHalf));
+  armory.ReceiveLookChunk(Chunk(static_cast<std::uint16_t>(kFirstHalf.size()), kSecondHalf));
+
+  SECTION("un set enfilé sans ranger : rien de rangé") {
+    armory.NoteSent(ArmoryCommand::kSetWear, kSetNo, kNowMs);
+    armory.ReceiveLooksOpened(opened);
+    CHECK(armory.TakeLookNews().empty());
+    armory.ReceiveVerdict(ArmoryVerdict{.command = ArmoryCommand::kSetWear, .arg = kSetNo});
+    const std::vector<ArmoryLookNews> news = armory.TakeLookNews();
+    REQUIRE(news.size() == 1);
+    CHECK(news[0].item_ids == std::vector<std::uint32_t>{kSlurpHat});
+    CHECK(news[0].stored.empty());
+  }
+  SECTION("un set enfilé qui range les pièces remplacées") {
+    armory.NoteSent(ArmoryCommand::kSetWear, kSetNo | kStoreReplaced, kNowMs);
+    armory.ReceivePiece(slurp);
+    armory.ReceiveLooksOpened(opened);
+    CHECK(armory.TakeLookNews().empty());
+    armory.ReceiveVerdict(
+        ArmoryVerdict{.command = ArmoryCommand::kSetWear, .arg = kSetNo | kStoreReplaced});
+    const std::vector<ArmoryLookNews> news = armory.TakeLookNews();
+    REQUIRE(news.size() == 1);
+    REQUIRE(news[0].stored.size() == 1);
+    CHECK(news[0].stored[0].item_id == kSlurpHat);
+    // Le verdict suivant ne porte plus les objets de celui-ci.
+    armory.NoteSent(ArmoryCommand::kDeposit, 1, kNowMs);
+    armory.ReceiveLooksOpened(ArmoryLooksOpened{.acquired = kAcquired + 2, .item_ids = {kAura}});
+    armory.ReceiveVerdict(ArmoryVerdict{.command = ArmoryCommand::kDeposit, .arg = 1});
+    const std::vector<ArmoryLookNews> next = armory.TakeLookNews();
+    REQUIRE(next.size() == 1);
+    CHECK(next[0].stored.empty());
+  }
+  SECTION("une pièce déjà rangée qui change ne compte pas") {
+    armory.ReceivePiece(slurp);
+    armory.NoteSent(ArmoryCommand::kDeposit, 1, kNowMs);
+    armory.ReceivePiece(slurp);
+    armory.ReceiveLooksOpened(opened);
+    armory.ReceiveVerdict(ArmoryVerdict{.command = ArmoryCommand::kDeposit, .arg = 1});
+    const std::vector<ArmoryLookNews> news = armory.TakeLookNews();
+    REQUIRE(news.size() == 1);
+    CHECK(news[0].stored.empty());
+  }
+  SECTION("sans commande en vol, elle se dit aussitôt, sans objet") {
+    armory.ReceivePiece(slurp);
+    armory.ReceiveLooksOpened(opened);
+    const std::vector<ArmoryLookNews> news = armory.TakeLookNews();
+    REQUIRE(news.size() == 1);
+    CHECK(news[0].stored.empty());
+  }
+  SECTION("la commande expirée la rend, sans objet") {
+    armory.NoteSent(ArmoryCommand::kDeposit, 1, kNowMs);
+    armory.ReceivePiece(slurp);
+    armory.ReceiveLooksOpened(opened);
+    CHECK(armory.ExpireOrders(kNowMs + ro::sim::kArmoryOrderGraceMs).size() == 1);
+    const std::vector<ArmoryLookNews> news = armory.TakeLookNews();
+    REQUIRE(news.size() == 1);
+    CHECK(news[0].stored.empty());
+  }
+  SECTION("rendue, l'armurerie l'oublie") {
+    armory.NoteSent(ArmoryCommand::kDeposit, 1, kNowMs);
+    armory.ReceiveLooksOpened(opened);
+    armory.Close();
+    CHECK(armory.TakeLookNews().empty());
   }
 }

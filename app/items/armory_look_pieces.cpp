@@ -1,8 +1,11 @@
 #include "items/armory_look_pieces.h"
 
+#include <algorithm>
 #include <map>
 #include <unordered_map>
 #include <utility>
+
+#include "ro/sim/equip_location.h"
 
 namespace moonclient {
 namespace {
@@ -70,6 +73,30 @@ std::vector<std::optional<std::size_t>> ArmoryLookPiecesOf(
     }
   }
   return found;
+}
+
+std::vector<std::uint32_t> ArmoryLooksStoredBy(const ro::sim::ArmoryLookNews& news,
+                                               const ro::sim::ArmoryLooks& looks,
+                                               const ArmoryItemSprite& sprite_of) {
+  std::vector<std::uint32_t> stored_looks;
+  for (const std::uint32_t item_id : news.item_ids) {
+    const ro::sim::ArmoryLook* const look = looks.Find(item_id);
+    const auto carries = [item_id, look, &sprite_of](const ro::sim::InventoryItem& item) {
+      if (item.item_id == item_id) {
+        return true;
+      }
+      if (look == nullptr || look->sprite == 0 || !sprite_of ||
+          !ro::sim::IsCostumeLocation(item.wearable_at)) {
+        return false;
+      }
+      const bool garment = (item.wearable_at & ro::sim::kEquipCostumeGarment) != 0;
+      return garment == look->garment && sprite_of(item.item_id) == look->sprite;
+    };
+    if (std::ranges::any_of(news.stored, carries)) {
+      stored_looks.push_back(item_id);
+    }
+  }
+  return stored_looks;
 }
 
 }  // namespace moonclient

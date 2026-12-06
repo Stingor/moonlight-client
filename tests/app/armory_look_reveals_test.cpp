@@ -4,7 +4,7 @@
 #include "items/armory_look_reveals.h"
 
 #include <cstdint>
-#include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -19,26 +19,18 @@ using moonclient::ArmoryLookReveals;
 using moonclient::kArmoryRevealFadeMs;
 using moonclient::kArmoryRevealHeld;
 using moonclient::kArmoryRevealShown;
-using ro::sim::ArmoryCommand;
 using ro::sim::ArmoryLookNews;
-using ro::sim::ArmoryOrder;
 
 namespace {
 
 constexpr std::uint32_t kNowMs = 50'000;
 constexpr std::uint32_t kFirstLook = 19500;
-constexpr std::uint16_t kBagSlot = 40;
 
-// DES LOOKS NEUFS, en réponse à `command` ; sans commande : le rattrapage du
-// staff. `acquired` : le compte après eux.
-[[nodiscard]] ArmoryLookNews News(std::vector<std::uint32_t> item_ids, int acquired,
-                                  std::optional<ArmoryCommand> command = ArmoryCommand::kDeposit) {
+// DES LOOKS NEUFS. `acquired` : le compte après eux.
+[[nodiscard]] ArmoryLookNews News(std::vector<std::uint32_t> item_ids, int acquired) {
   ArmoryLookNews news;
   news.item_ids = std::move(item_ids);
   news.acquired = acquired;
-  if (command.has_value()) {
-    news.answering = ArmoryOrder{.command = *command, .arg = kBagSlot};
-  }
   return news;
 }
 
@@ -46,13 +38,14 @@ constexpr std::uint16_t kBagSlot = 40;
   return "Look " + std::to_string(item_id);
 }
 
-// Les reçoit, chacun nommé comme le bureau le ferait.
+// Les reçoit, chacun nommé comme le bureau le ferait, tous ouverts par le
+// geste du joueur.
 void Take(ArmoryLookReveals& reveals, const ArmoryLookNews& news, std::uint32_t now_ms) {
   std::vector<std::string> names;
   for (const std::uint32_t item_id : news.item_ids) {
     names.push_back(NameOf(item_id));
   }
-  reveals.Receive(news, names, now_ms);
+  reveals.Receive(news, names, news.item_ids, now_ms);
 }
 
 [[nodiscard]] std::vector<std::uint32_t> ShownIds(const ArmoryLookReveals& reveals) {
@@ -68,7 +61,7 @@ void Take(ArmoryLookReveals& reveals, const ArmoryLookNews& news, std::uint32_t 
 TEST_CASE("Révélation : les looks d'un geste qui range entrent, dans l'ordre, avec leur rang") {
   ArmoryLookReveals reveals;
   Take(reveals, News({kFirstLook, kFirstLook + 1}, 37), kNowMs);
-  Take(reveals, News({kFirstLook + 2}, 38, ArmoryCommand::kSetStore), kNowMs);
+  Take(reveals, News({kFirstLook + 2}, 38), kNowMs);
   CHECK(ShownIds(reveals) ==
         std::vector<std::uint32_t>{kFirstLook, kFirstLook + 1, kFirstLook + 2});
   REQUIRE(reveals.shown().size() == 3);
@@ -139,16 +132,19 @@ TEST_CASE("Révélation : un look n'entre pas deux fois") {
 
 TEST_CASE("Révélation : un look qu'aucun geste du joueur n'a ouvert n'entre pas") {
   ArmoryLookReveals reveals;
-  SECTION("un autre compte de jeu, annoncé avant le verdict d'une ouverture") {
-    Take(reveals, News({kFirstLook}, 1, ArmoryCommand::kOpen), kNowMs);
+  const ArmoryLookNews news = News({kFirstLook, kFirstLook + 1, kFirstLook + 2}, 12);
+  const std::vector<std::string> names = {"A", "B", "C"};
+  SECTION("aucun") {
+    reveals.Receive(news, names, std::span<const std::uint32_t>(), kNowMs);
+    CHECK(reveals.empty());
   }
-  SECTION("le rattrapage du staff, sans commande en vol") {
-    Take(reveals, News({kFirstLook}, 1, std::nullopt), kNowMs);
+  SECTION("le seul du geste, au milieu de ceux appris d'ailleurs, garde son rang") {
+    const std::vector<std::uint32_t> stored_looks = {kFirstLook + 1};
+    reveals.Receive(news, names, stored_looks, kNowMs);
+    CHECK(ShownIds(reveals) == std::vector<std::uint32_t>{kFirstLook + 1});
+    CHECK(reveals.shown().front().rank == 11);
+    CHECK(reveals.shown().front().name == "B");
   }
-  SECTION("une commande qui ne range pas") {
-    Take(reveals, News({kFirstLook}, 1, ArmoryCommand::kSetPlace), kNowMs);
-  }
-  CHECK(reveals.empty());
 }
 
 TEST_CASE("Révélation : la vignette passe de la silhouette à la couleur, puis tout se ferme") {

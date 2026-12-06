@@ -15,11 +15,11 @@ namespace moonclient {
 // look. La vignette passe de la silhouette à la couleur, avec son nom et son
 // rang dans la collection.
 //
-// 🔴 ELLE NE NAÎT QUE D'UN 0x0F85 REÇU pour un look NEUF pour le compte, en
-// réponse à une commande qui RANGE (`ArmoryLookNews::by_storing`). Un look
-// déjà acquis n'est pas relevé ; un look qu'un autre compte de jeu a ouvert
-// arrive avant le verdict d'une ouverture, et un rattrapage du staff sans
-// commande en vol : tous deux n'ont que leur phrase.
+// 🔴 ELLE NE NAÎT QUE D'UN 0x0F85 REÇU pour un look NEUF pour le compte, et
+// qu'un objet rangé par le geste porte (`ArmoryLooksStoredBy`). Un look déjà
+// acquis n'est pas relevé ; un look appris d'ailleurs — un autre compte de jeu,
+// le staff, une relecture du serveur jointe à la trame du geste — n'a que sa
+// phrase.
 //
 // La collection reste un album : la révélation ne fait que montrer.
 
@@ -44,11 +44,12 @@ struct ArmoryLookRevealed {
 
 class ArmoryLookReveals {
  public:
-  // DES LOOKS NEUFS. Seuls ceux d'une commande qui range entrent, dans
-  // l'ordre de la trame, et un look déjà dans la file n'y entre pas deux fois.
-  // `names` : le nom de chacun, dans l'ordre de `news.item_ids`.
+  // DES LOOKS NEUFS. Seuls ceux de `stored_looks`, que le geste a ouverts,
+  // entrent, dans l'ordre de la trame, et un look déjà dans la file n'y entre
+  // pas deux fois. Le rang compte tous ceux de la trame. `names` : le nom de
+  // chacun, dans l'ordre de `news.item_ids`.
   void Receive(const ro::sim::ArmoryLookNews& news, std::span<const std::string> names,
-               std::uint32_t now_ms);
+               std::span<const std::uint32_t> stored_looks, std::uint32_t now_ms);
 
   // LE JOUEUR L'A FERMÉ, ou la fenêtre s'est fermée : tout s'oublie.
   void Close() noexcept;

@@ -268,8 +268,6 @@ class ArmoryDesk {
   // LA PLACE QUI PART APRÈS SON DÉPÔT, le temps de son envoi : un refus que le
   // client prononce la dit rangée quand même.
   const ArmorySubject* placing_after_deposit_ = nullptr;
-  // Les looks neufs dont la commande attend encore son verdict.
-  std::vector<ro::sim::ArmoryLookNews> look_news_;
   // Ceux qu'un geste du joueur a ouverts, que le panneau révèle, et sa vue.
   ArmoryLookReveals reveals_;
   std::vector<ro::ui::ArmoryLookRevealView> reveal_views_;

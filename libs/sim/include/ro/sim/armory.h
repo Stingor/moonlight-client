@@ -229,31 +229,6 @@ struct ArmoryOrder {
   std::uint32_t sent_ms = 0;
 };
 
-// LA COMMANDE RANGE-T-ELLE des pièces dans l'armurerie ? Seules celles-là
-// ouvrent des looks.
-[[nodiscard]] constexpr bool ArmoryCommandStores(ArmoryCommand command) noexcept {
-  switch (command) {
-    case ArmoryCommand::kDeposit:
-    case ArmoryCommand::kDepositPiece:
-    case ArmoryCommand::kDepositUnworn:
-    case ArmoryCommand::kSetWear:
-    case ArmoryCommand::kSetStore:
-      return true;
-    case ArmoryCommand::kOpen:
-    case ArmoryCommand::kClose:
-    case ArmoryCommand::kWithdraw:
-    case ArmoryCommand::kSetCreate:
-    case ArmoryCommand::kSetRename:
-    case ArmoryCommand::kSetDelete:
-    case ArmoryCommand::kSetPlace:
-    case ArmoryCommand::kSetClear:
-    case ArmoryCommand::kSetTake:
-    case ArmoryCommand::kLooks:
-      return false;
-  }
-  return false;
-}
-
 // DES LOOKS QUI VIENNENT DE S'OUVRIR ET QUE LE COMPTE N'AVAIT PAS : seuls ceux
 // que la collection suivie tenait pour manquants. Un look déjà acquis, ou que
 // la collection ne connaît pas, n'y est pas.
@@ -263,17 +238,14 @@ struct ArmoryLookNews {
   // LE COMPTE DES LOOKS ACQUIS APRÈS LA TRAME, tel que le serveur le dit : ses
   // looks neufs en sont les derniers.
   int acquired = 0;
-  // 🔴 LA COMMANDE À LAQUELLE ILS RÉPONDENT : la plus ancienne en vol à leur
-  // arrivée — le serveur répond dans l'ordre, et la trame précède le verdict.
-  // Vide quand aucune n'attendait : le rattrapage du staff. Une ouverture
-  // annonce ceux qu'un autre compte de jeu a ouverts.
-  std::optional<ArmoryOrder> answering;
-
-  // UN GESTE DU JOUEUR LES A OUVERTS : la commande à laquelle ils répondent
-  // range des pièces.
-  [[nodiscard]] bool by_storing() const noexcept {
-    return answering.has_value() && ArmoryCommandStores(answering->command);
-  }
+  // 🔴 LES OBJETS QUE LE GESTE A RANGÉS : ceux que les différences ont fait
+  // entrer rangés entre le verdict précédent et celui qui suit la trame. Le
+  // serveur répond dans l'ordre, et chaque verdict clôt un geste : ses pièces,
+  // puis ses looks, puis lui. Seul un look qu'un de ces objets porte vient du
+  // geste ; la même trame peut porter ceux qu'une relecture du serveur a
+  // appris d'ailleurs. Vide quand aucune commande n'attendait — le rattrapage
+  // du staff, un autre compte de jeu — ou quand aucun verdict n'est venu.
+  std::vector<InventoryItem> stored;
 };
 
 // ── Les sets ────────────────────────────────────────────────────────────────
@@ -376,7 +348,8 @@ class Armory {
 
   // LES LOOKS NEUFS POUR LE COMPTE depuis le dernier relevé, une entrée par
   // trame qui en a ouvert, dans l'ordre d'arrivée ; le relevé les retire. Voir
-  // `ArmoryLookNews`.
+  // `ArmoryLookNews`. ⚠ UNE TRAME ARRIVÉE PENDANT UNE COMMANDE attend le
+  // verdict qui la suit, ou que toutes les commandes en vol aient expiré.
   [[nodiscard]] std::vector<ArmoryLookNews> TakeLookNews();
 
   // LE VERDICT D'UNE COMMANDE. Il ne touche à aucune pièce ni à aucun set,
@@ -524,12 +497,19 @@ class Armory {
   // si aucune ouverture n'attend ce numéro.
   [[nodiscard]] std::optional<bool> AnswerOpen(std::uint32_t serial);
   void ForgetPieces();
+  // LES TRAMES DE LOOKS RETENUES passent au relevé. `by_verdict` : un verdict
+  // les a closes, et elles emportent les objets que son geste a rangés.
+  void ReleaseLookNews(bool by_verdict);
 
   std::vector<ArmoryPiece> pieces_;
   std::vector<std::string> holder_names_;
   std::vector<ArmorySet> sets_;
   ArmoryLooks looks_;
   std::vector<ArmoryLookNews> look_news_;
+  // Les trames de looks qui attendent le verdict suivant, et les objets entrés
+  // rangés depuis le verdict précédent, pendant qu'une commande attendait.
+  std::vector<ArmoryLookNews> held_look_news_;
+  std::vector<InventoryItem> stored_since_verdict_;
   std::vector<ArmoryOrder> orders_;
   std::optional<ArmoryVerdict> last_verdict_;
 

@@ -34,6 +34,7 @@
 
 using moonclient::ArmoryDesk;
 using moonclient::ArmoryLookPiecesOf;
+using moonclient::ArmoryLooksStoredBy;
 using moonclient::ArmoryTables;
 using ro::sim::ArmoryCommand;
 using ro::sim::ArmoryLook;
@@ -145,6 +146,43 @@ TEST_CASE("Looks : la pièce d'un look est son représentant, ou un costume du m
   }
 }
 
+TEST_CASE("Looks : le geste a ouvert les looks de sa trame qu'un objet rangé porte") {
+  ro::sim::ArmoryLooks looks;
+  looks.ReceiveChunk(ro::sim::ArmoryLookChunk{
+      .total = static_cast<std::uint16_t>(kLooks.size()), .first = 0, .looks = kLooks});
+  ro::sim::ArmoryLookNews news;
+  news.item_ids = {kHatLook, kCapeLook, kBadgeLook};
+  const auto stored = [&news](std::uint32_t item_id, std::uint32_t location) {
+    ro::sim::InventoryItem item;
+    item.item_id = item_id;
+    item.wearable_at = location;
+    news.stored.push_back(item);
+  };
+  using Ids = std::vector<std::uint32_t>;
+  SECTION("rien de rangé : aucun") { CHECK(ArmoryLooksStoredBy(news, looks, SpriteOf).empty()); }
+  SECTION("le représentant, même sans table des sprites") {
+    stored(kCapeLook, ro::sim::kEquipCostumeGarment);
+    CHECK(ArmoryLooksStoredBy(news, looks, {}) == Ids{kCapeLook});
+  }
+  SECTION("un costume du même sprite et du même genre") {
+    stored(kHatTwin, ro::sim::kEquipCostumeHeadTop);
+    CHECK(ArmoryLooksStoredBy(news, looks, SpriteOf) == Ids{kHatLook});
+  }
+  SECTION("le sprite d'une coiffe ne fait pas une cape") {
+    stored(kHatTwin, ro::sim::kEquipCostumeGarment);
+    CHECK(ArmoryLooksStoredBy(news, looks, SpriteOf).empty());
+  }
+  SECTION("un équipement qui n'est pas un costume n'en porte aucun") {
+    stored(kPlainHelm, ro::sim::kEquipHeadTop);
+    CHECK(ArmoryLooksStoredBy(news, looks, SpriteOf).empty());
+  }
+  SECTION("dans l'ordre de la trame") {
+    stored(kBadgeLook, ro::sim::kEquipCostumeHeadTop);
+    stored(kHatLook, ro::sim::kEquipCostumeHeadTop);
+    CHECK(ArmoryLooksStoredBy(news, looks, SpriteOf) == Ids{kHatLook, kBadgeLook});
+  }
+}
+
 namespace {
 
 // ── Le compte rendu ─────────────────────────────────────────────────────────
@@ -214,22 +252,21 @@ struct Bench {
     REQUIRE(desk.armory().looks().complete());
   }
 
-  // Le joueur range l'objet de la place `kBagSlot`.
-  void Deposit() {
-    REQUIRE(desk.Deposit(kBagSlot, link, world, now_ms));
-    REQUIRE(Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kDeposit), kBagSlot));
+  // Le joueur range l'objet de la place `bag_slot`.
+  void Deposit(std::uint16_t bag_slot = kBagSlot) {
+    REQUIRE(desk.Deposit(bag_slot, link, world, now_ms));
+    REQUIRE(Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kDeposit), bag_slot));
   }
-  // Le serveur range la pièce, puis dit son verdict.
-  void DepositDone() {
-    Feed(ro::test_support::ArmoryPieceFrame(
-        ArmoryEntrySpec{.piece_no = kNewPieceNo,
-                        .item_id = kHatLook,
-                        .type = kArmorType,
-                        .location = ro::sim::kEquipCostumeHeadTop}));
+  // Le serveur range la pièce de la place `kBagSlot`, puis dit son verdict.
+  void DepositDone(std::uint32_t item_id = kHatLook,
+                   std::uint32_t location = ro::sim::kEquipCostumeHeadTop,
+                   std::uint32_t piece_no = kNewPieceNo) {
+    Feed(ro::test_support::ArmoryPieceFrame(ArmoryEntrySpec{
+        .piece_no = piece_no, .item_id = item_id, .type = kArmorType, .location = location}));
     Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kDeposit),
                              .result = Wire(ArmoryResult::kOk),
                              .arg = kBagSlot,
-                             .piece_no = kNewPieceNo}));
+                             .piece_no = piece_no}));
     Frame();
   }
 };
@@ -382,7 +419,7 @@ TEST_CASE("Révélation : la phrase du panneau suit la file, et seulement elle")
   bench.Deposit();
   const std::array<std::uint32_t, 1> cape = {kCapeLook};
   bench.Feed(ro::test_support::ArmoryLookOpenedFrame(3, cape));
-  bench.DepositDone();
+  bench.DepositDone(kCapeLook, ro::sim::kEquipCostumeGarment, kNewPieceNo + 1);
   const std::vector<std::string> both = {Named(kHatLook), Named(kCapeLook)};
   CHECK(RevealOf(bench).notice == moonclient::ArmoryLooksOpenedNotice(both).text);
   REQUIRE(RevealOf(bench).looks.size() == 2);
@@ -451,4 +488,58 @@ TEST_CASE("Révélation : la fenêtre refermée la ferme, et la reprise ne la re
   REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kClose), 0));
   bench.OpenWithLooks(kCatalogue, 2);
   CHECK(RevealOf(bench).looks.empty());
+}
+
+TEST_CASE("Révélation : la trame du geste ne montre que ce qu'il a rangé") {
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  bench.Deposit();
+  std::vector<std::string> names;
+  SECTION("une relecture du serveur y a joint un look appris d'ailleurs") {
+    const std::array<std::uint32_t, 2> both = {kHatLook, kCapeLook};
+    bench.Feed(ro::test_support::ArmoryLookOpenedFrame(3, both));
+    names = {Named(kHatLook), Named(kCapeLook)};
+  }
+  SECTION("le staff en envoie un pendant que le dépôt attend son verdict") {
+    const std::array<std::uint32_t, 1> cape = {kCapeLook};
+    bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, cape));
+    const std::array<std::uint32_t, 1> hat = {kHatLook};
+    bench.Feed(ro::test_support::ArmoryLookOpenedFrame(3, hat));
+    names = {Named(kCapeLook), Named(kHatLook)};
+  }
+  bench.DepositDone();
+  // Tous se disent ; seul le chapeau rangé se montre.
+  CHECK(bench.desk.notice() == moonclient::ArmoryLooksOpenedNotice(names).text);
+  const ro::ui::ArmoryRevealView& reveal = RevealOf(bench);
+  REQUIRE(reveal.looks.size() == 1);
+  CHECK(reveal.looks[0].look.item_id == kHatLook);
+}
+
+TEST_CASE("Révélation : un geste qui ne range rien ne montre rien") {
+  // Un set enfilé sans ranger les pièces remplacées, ou un objet qui n'est
+  // pas un costume : aucun objet du geste ne porte le look annoncé.
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> cape = {kCapeLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, cape));
+  bench.DepositDone(kPlainHelm, ro::sim::kEquipHeadTop);
+  CHECK(bench.desk.notice() ==
+        moonclient::ArmoryLooksOpenedNotice(std::vector<std::string>{Named(kCapeLook)}).text);
+  CHECK(RevealOf(bench).looks.empty());
+}
+
+TEST_CASE("Révélation : une commande plus ancienne restée sans réponse ne la retarde pas") {
+  constexpr std::uint16_t kUnansweredSlot = 41;
+  Bench bench;
+  bench.OpenWithLooks(kCatalogue, 1);
+  bench.Deposit(kUnansweredSlot);
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> hat = {kHatLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, hat));
+  bench.DepositDone();
+  CHECK(bench.desk.armory().InFlight(ArmoryCommand::kDeposit, kUnansweredSlot));
+  const std::vector<std::string> names = {Named(kHatLook)};
+  CHECK(bench.desk.notice() == moonclient::ArmoryLooksOpenedNotice(names).text);
+  REQUIRE(RevealOf(bench).looks.size() == 1);
 }

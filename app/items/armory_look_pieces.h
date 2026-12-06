@@ -7,6 +7,7 @@
 #include <span>
 #include <vector>
 
+#include "ro/sim/armory.h"
 #include "ro/sim/armory_looks.h"
 #include "ro/ui/armory_window.h"
 
@@ -34,5 +35,12 @@ using ArmoryItemSprite = std::function<std::uint32_t(std::uint32_t item_id)>;
 [[nodiscard]] std::vector<std::optional<std::size_t>> ArmoryLookPiecesOf(
     std::span<const ro::sim::ArmoryLook> looks, std::span<const ro::ui::ArmoryPieceView> pieces,
     const ArmoryItemSprite& sprite_of);
+
+// LES LOOKS D'UNE TRAME QUE LE GESTE DU JOUEUR A OUVERTS : ceux qu'un objet
+// qu'il a rangé porte, selon la même règle, dans l'ordre de la trame. Les
+// autres ont été appris d'ailleurs.
+[[nodiscard]] std::vector<std::uint32_t> ArmoryLooksStoredBy(const ro::sim::ArmoryLookNews& news,
+                                                             const ro::sim::ArmoryLooks& looks,
+                                                             const ArmoryItemSprite& sprite_of);
 
 }  // namespace moonclient

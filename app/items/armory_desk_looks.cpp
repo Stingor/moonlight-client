@@ -12,6 +12,8 @@
 #include "ro/sim/world.h"
 
 #include "items/armory_desk.h"
+#include "items/armory_look_pieces.h"
+#include "items/armory_look_views.h"
 
 namespace moonclient {
 namespace {
@@ -138,15 +140,12 @@ void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
 }
 
 void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
-  for (ro::sim::ArmoryLookNews& news : armory_.TakeLookNews()) {
-    look_news_.push_back(std::move(news));
-  }
+  // 🔴 UNE TRAME SE DIT ENTIÈRE, mais ne se révèle que pour ce que le geste a
+  // rangé : la simulation la retient jusqu'au verdict qui la suit, et lui
+  // joint les objets entrés rangés depuis le verdict d'avant.
   std::vector<std::string> names;
-  std::erase_if(look_news_, [this, &names, now_ms](const ro::sim::ArmoryLookNews& news) {
-    if (news.answering.has_value() &&
-        armory_.InFlight(news.answering->command, news.answering->arg)) {
-      return false;
-    }
+  const ArmoryItemSprite sprite_of = ArmoryItemSpriteOf(tables_);
+  for (const ro::sim::ArmoryLookNews& news : armory_.TakeLookNews()) {
     std::vector<std::string> news_names;
     news_names.reserve(news.item_ids.size());
     for (const std::uint32_t item_id : news.item_ids) {
@@ -155,12 +154,12 @@ void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
     // LE PANNEAU NE S'OUVRE QUE SUR L'ARMURERIE TENUE : rendue entre-temps, la
     // fenêtre s'est fermée.
     if (armory_.open()) {
-      reveals_.Receive(news, news_names, now_ms);
+      reveals_.Receive(news, news_names, ArmoryLooksStoredBy(news, armory_.looks(), sprite_of),
+                       now_ms);
     }
     names.insert(names.end(), std::make_move_iterator(news_names.begin()),
                  std::make_move_iterator(news_names.end()));
-    return true;
-  });
+  }
   if (!names.empty()) {
     Report(ArmoryLooksOpenedNotice(names), now_ms);
   }
