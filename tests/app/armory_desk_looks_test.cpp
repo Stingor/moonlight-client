@@ -331,6 +331,41 @@ TEST_CASE("une nouvelle prise ne garde pas une collection périmée") {
   }
 }
 
+TEST_CASE("non tenue, la collection ne se dit pas en réception") {
+  Bench bench(true);
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+
+  SECTION("un autre compte de jeu la tient") {
+    bench.Feed(ArmoryVerdictFrame(
+        {.cmd = Wire(ArmoryCommand::kOpen), .result = Wire(ArmoryResult::kInUse)}));
+  }
+  SECTION("le serveur ne la donne pas") {
+    bench.Feed(ArmoryVerdictFrame(
+        {.cmd = Wire(ArmoryCommand::kOpen), .result = Wire(ArmoryResult::kBusy)}));
+  }
+  SECTION("le serveur dit qu'elle n'est plus tenue") {
+    const auto total = static_cast<std::uint16_t>(kOneSword.size());
+    bench.Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
+    bench.Feed(ArmoryListFrame(kOneSword));
+    bench.Feed(ArmoryListEndFrame(total));
+    bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = total}));
+    REQUIRE(bench.desk.armory().open());
+    REQUIRE_FALSE(bench.Looks()->unheld);
+    REQUIRE(bench.Looks()->loading);
+    bench.Feed(ArmoryVerdictFrame(
+        {.cmd = Wire(ArmoryCommand::kLooks), .result = Wire(ArmoryResult::kNotOpen)}));
+  }
+  REQUIRE_FALSE(bench.desk.armory().open());
+  bench.Frame(true);
+  CHECK(bench.Silent());
+  const ArmoryLooksView* const looks = bench.Looks();
+  REQUIRE(looks != nullptr);
+  CHECK(looks->unheld);
+  CHECK_FALSE(looks->loading);
+  CHECK_FALSE(looks->failed);
+}
+
 TEST_CASE("un autre refus de la demande des looks se dit") {
   Bench bench(true);
   bench.OpenHeld();

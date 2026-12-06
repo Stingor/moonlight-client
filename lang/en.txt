@@ -26956,3 +26956,6 @@ tr: {} points
 
 fr: {} points, et le titre « {} »
 tr: {} points, and the title "{}"
+
+fr: La collection se demande une fois l'armurerie tenue.
+tr: The collection is requested once the armory is held.

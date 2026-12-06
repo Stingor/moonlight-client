@@ -415,6 +415,10 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
                         float bottom_room, ArmoryWindowAction& action) {
   ArmoryLooksState& looks = state.looks;
   looks.tab_drawn = true;
+  if (view.unheld) {
+    FaintText(core::Tr("La collection se demande une fois l'armurerie tenue."));
+    return;
+  }
   RefreshArmoryLookOrder(looks, view, state.search);
   DrawOwnershipLine(looks, art);
   DrawSlotFilters(looks, art);

@@ -26956,3 +26956,6 @@ tr: {} puntos
 
 fr: {} points, et le titre « {} »
 tr: {} puntos, y el título «{}»
+
+fr: La collection se demande une fois l'armurerie tenue.
+tr: La colección se pide una vez que la armería está abierta.

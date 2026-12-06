@@ -194,7 +194,9 @@ void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
   looks_view_.failed = armory_.open() && !looks.complete() && !looks.receiving() &&
                        !armory_.InFlight(ArmoryCommand::kLooks, 0) &&
                        looks_tries_ >= kMostLooksTries;
-  looks_view_.loading = !looks.complete() && !looks_view_.failed;
+  // NON TENUE, rien ne se demande : l'onglet ne se dit pas en réception.
+  looks_view_.unheld = !armory_.open();
+  looks_view_.loading = armory_.open() && !looks.complete() && !looks_view_.failed;
 }
 
 void ArmoryDesk::ComposeMannequins(const ro::render::ActorLook* body,

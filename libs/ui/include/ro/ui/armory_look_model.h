@@ -82,8 +82,11 @@ struct ArmoryLooksView {
   // et les comptes, et rien d'autre. Une vignette qui arrive ne la fait pas
   // bouger.
   std::uint32_t revision = 0;
-  // Le catalogue arrive encore.
+  // Le catalogue arrive encore, l'armurerie tenue.
   bool loading = false;
+  // LA SESSION NE TIENT PAS L'ARMURERIE : rien ne se demande, et la fenêtre
+  // dit pourquoi au-dessus des onglets.
+  bool unheld = false;
   // LE CATALOGUE N'EST PAS VENU, et plus rien ne le redemandera avant une
   // nouvelle prise de l'armurerie.
   bool failed = false;
