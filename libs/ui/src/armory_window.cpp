@@ -404,8 +404,9 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
     const float footer_height = SkinFooterHeight(art);
     ImGui::SetNextItemWidth(-FLT_MIN);
     ImGui::InputTextWithHint("##recherche",
-                             state.tab == ArmoryTab::kLooks ? core::Tr("Nom d'un costume")
-                                                            : core::Tr("Set, pièce, card sertie"),
+                             state.tab == ArmoryTab::kLooks
+                                 ? core::Tr("Nom d'un costume")
+                                 : core::Tr("Set, pièce, card, enchantement, option"),
                              state.search, sizeof(state.search));
     DrawStatusLines(view, art, action);
     DrawTabs(state, view, art, footer_height, action);

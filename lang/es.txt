@@ -1361,8 +1361,8 @@ tr: Set: %s
 fr: Set vide
 tr: Set vacío
 
-fr: Set, pièce, card sertie
-tr: Set, pieza, card engarzada
+fr: Set, pièce, card, enchantement, option
+tr: Set, pieza, card, encantamiento, opción
 
 fr: Sets
 tr: Sets

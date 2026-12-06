@@ -2,6 +2,8 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
+#include <string_view>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -9,6 +11,9 @@
 #include "ro/sim/armory.h"
 #include "ro/sim/equip_location.h"
 #include "ro/sim/inventory.h"
+#include "ro/ui/armory_window.h"
+#include "ro/vfs/item_table.h"
+#include "ro/vfs/random_option_names.h"
 #include "ro/vfs/server_db.h"
 
 namespace {
@@ -227,4 +232,56 @@ TEST_CASE("Armurerie : ce que l'armurerie prend, et ce que le rangement en masse
     pile.amount = 2;
     CHECK_FALSE(moonclient::ArmoryTakes(pile));
   }
+}
+
+namespace {
+
+constexpr std::uint32_t kPoringCard = 4001;
+constexpr std::uint32_t kStrengthEnchant = 4700;
+constexpr std::uint16_t kMaxHpOption = 1;
+constexpr std::int16_t kMaxHpValue = 250;
+constexpr std::uint32_t kSearchedPiece = 12;
+// Le plafond de la liste d'essai, sans effet ici.
+constexpr std::uint16_t kListRoom = 100;
+// Le dernier emplacement de card : celui d'un enchantement.
+constexpr std::size_t kEnchantSlot = 3;
+constexpr std::string_view kOptionNames = R"yaml(version: 1
+options:
+  1: {option: VAR_MAXHPAMOUNT, name: "MaxHP +%d"}
+)yaml";
+
+}  // namespace
+
+TEST_CASE("Armurerie : la recherche trouve une pièce par sa card, son enchantement et son option",
+          "[app][armory]") {
+  ro::vfs::ItemTable items;
+  items.Put(kDagger, ro::vfs::ItemEntry{.name = "Dagger", .card_slots = 1});
+  items.Put(kPoringCard, ro::vfs::ItemEntry{.name = "Poring Card"});
+  items.Put(kStrengthEnchant, ro::vfs::ItemEntry{.name = "Strength 1"});
+  const auto option_names = ro::vfs::ParseRandomOptionNames(kOptionNames);
+  REQUIRE(option_names.has_value());
+
+  ro::sim::ArmoryPiece stored;
+  stored.piece_no = kSearchedPiece;
+  stored.where = ro::sim::ArmoryWhere::kStored;
+  stored.item = Dagger(0, 0);
+  stored.item.cards[0] = kPoringCard;
+  stored.item.cards[kEnchantSlot] = kStrengthEnchant;
+  stored.item.options[0] = ro::sim::ItemOption{.id = kMaxHpOption, .value = kMaxHpValue};
+  ro::sim::Armory armory;
+  armory.BeginList(1, kListRoom, kListRoom, {});
+  armory.ReceiveListChunk(std::span<const ro::sim::ArmoryPiece>(&stored, 1));
+  armory.EndList(1);
+
+  moonclient::ArmoryPieceViews views;
+  static_cast<void>(
+      views.Refresh(armory, ro::sim::Inventory{},
+                    moonclient::ArmoryTables{.items = &items, .option_names = &*option_names}));
+  REQUIRE(views.pieces().size() == 1);
+  const ro::ui::ArmoryPieceView& piece = views.pieces()[0];
+  for (const std::string_view needle : {"poring", "strength", "maxhp +250"}) {
+    INFO(needle);
+    CHECK(ro::ui::ArmoryPieceMatches(piece, {}, needle));
+  }
+  CHECK_FALSE(ro::ui::ArmoryPieceMatches(piece, {}, "fabre"));
 }

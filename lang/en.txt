@@ -1361,8 +1361,8 @@ tr: Set: %s
 fr: Set vide
 tr: Empty set
 
-fr: Set, pièce, card sertie
-tr: Set, piece, socketed card
+fr: Set, pièce, card, enchantement, option
+tr: Set, piece, card, enchantment, option
 
 fr: Sets
 tr: Sets

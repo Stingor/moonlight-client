@@ -542,8 +542,8 @@ void DrawPlacePicker(ArmoryWindowState& state, const ArmoryView& view, const Arm
                 ArmoryPlaceLabel(place));
   FaintText(title.data());
   ImGui::SetNextItemWidth(-FLT_MIN);
-  ImGui::InputTextWithHint("##recherche_place", core::Tr("Set, pièce, card sertie"), picker.search,
-                           sizeof(picker.search));
+  ImGui::InputTextWithHint("##recherche_place", core::Tr("Set, pièce, card, enchantement, option"),
+                           picker.search, sizeof(picker.search));
   const ArmorySetPlaceView* const declared = FindArmorySetPlace(set, layer, place);
   if (declared != nullptr && declared->piece_no.has_value()) {
     ImGui::BeginDisabled(!gestures_open);
