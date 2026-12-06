@@ -889,6 +889,7 @@ add_executable(ro_tests
     ui/armory_equip_exchange_test.cpp
     ui/armory_sort_test.cpp
     ui/armory_favorites_test.cpp
+    ui/armory_set_copy_test.cpp
     ui/armory_set_places_test.cpp
     ui/armory_set_tally_test.cpp
     ui/armory_window_test.cpp
@@ -1212,6 +1213,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_wear_chain_test.cpp
         app/armory_window_memory_test.cpp
     app/armory_desk_favorites_test.cpp
+    app/armory_desk_set_copy_test.cpp
         app/armory_look_news_test.cpp
         app/armory_look_reveals_test.cpp
         app/armory_look_tiers_test.cpp

@@ -27097,3 +27097,15 @@ tr: Taken out by %s: its star is changed from that character.
 
 fr: L'Inventory n'a plus cette pièce.
 tr: The Inventory no longer holds this piece.
+
+fr: %s (copie)
+tr: %s (copy)
+
+fr: Crée un set aux mêmes places, à la fin de la grille.
+tr: Creates a set with the same places, at the end of the grid.
+
+fr: Le set est copié : {} place(s) reprise(s).
+tr: The set is copied: {} place(s) carried over.
+
+fr: « {} » est copié dans « {} » : {} place(s) reprise(s).
+tr: "{}" is copied into "{}": {} place(s) carried over.

@@ -33,6 +33,8 @@ struct ArmoryNotice {
 struct ArmorySubject {
   std::string piece_name;
   std::string set_name;
+  // La copie d'un set : le nom qu'elle portera.
+  std::string copy_name;
   // LA PLACE SUIT LE DÉPÔT D'UN OBJET DU SAC : refusée, elle le dit rangé
   // quand même, pour que le joueur sache où il est.
   bool after_deposit = false;

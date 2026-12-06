@@ -154,6 +154,7 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
     state.open_set = set.set_no;
     state.sheet_layer = set.kind;
     state.renaming = false;
+    state.copying = false;
   }
   ImGui::PopID();
 }
@@ -307,6 +308,7 @@ void DrawArmorySetsTab(ArmoryWindowState& state, const ArmoryView& view, const S
     // Le set a disparu — supprimé, ici ou ailleurs : retour à la grille.
     state.open_set.reset();
     state.renaming = false;
+    state.copying = false;
   }
   DrawGrid(state, view, art, bottom_room, action);
 }

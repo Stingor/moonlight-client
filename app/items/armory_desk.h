@@ -161,6 +161,9 @@ class ArmoryDesk {
   // verrou d'une fenêtre fermée se rend et que les comptes rendus s'éteignent.
   void Apply(const ro::ui::ArmoryWindowAction& asked, const ro::ui::ArmoryWindowState& state,
              ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
+  // LA COPIE D'UN SET FAITE : la fiche passe à la copie, si elle montre encore
+  // le set copié. Après `Apply`, à chaque image.
+  void FollowCopy(ro::ui::ArmoryWindowState& state);
 
   // « VERS L'ARMURERIE » : l'objet de cette place du sac y entre.
   // Vrai si le dépôt est parti.
@@ -315,6 +318,12 @@ class ArmoryDesk {
   ArmoryTables tables_;
 
   std::vector<Sent> sent_;
+  // LA COPIE FAITE que la fiche suivra : le set copié, puis sa copie.
+  struct CopyMade {
+    std::uint16_t source_no = 0;
+    std::uint16_t copy_no = 0;
+  };
+  std::optional<CopyMade> copy_made_;
   // Les objets du sac choisis pour une place, et les places que leurs dépôts
   // faits attendent.
   ArmoryPlaceDeposits place_deposits_;

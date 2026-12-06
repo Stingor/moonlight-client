@@ -110,6 +110,7 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   lock_asked_ = false;
   armory_.Close();
   sent_.clear();
+  copy_made_.reset();
   place_deposits_.Clear();
   places_due_.clear();
   wear_chain_.Clear();
@@ -258,6 +259,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       break;
     case ArmoryVerb::kCreateSet:
     case ArmoryVerb::kRenameSet:
+    case ArmoryVerb::kCopySet:
     case ArmoryVerb::kDeleteSet:
     case ArmoryVerb::kSetPlace:
     case ArmoryVerb::kClearPlace:
@@ -454,6 +456,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   ReleaseSetEffects();
   ForgetLooks();
   sent_.clear();
+  copy_made_.reset();
   place_deposits_.Clear();
   places_due_.clear();
   wear_chain_.Clear();
@@ -549,6 +552,11 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
       sent != sent_.end()) {
     subject = std::move(sent->subject);
     sent_.erase(sent);
+  }
+  // LA COPIE FAITE : le verdict rend son numéro, que la fiche suivra.
+  if (verdict.command == ArmoryCommand::kSetCopy && verdict.result == ArmoryResult::kOk) {
+    copy_made_ = CopyMade{.source_no = static_cast<std::uint16_t>(verdict.arg),
+                          .copy_no = static_cast<std::uint16_t>(verdict.piece_no)};
   }
   // LE DÉPÔT D'UN OBJET CHOISI POUR UNE PLACE : fait, la place suit.
   if (std::optional<ArmoryPlaceDue> due = place_deposits_.Resolve(verdict); due.has_value()) {

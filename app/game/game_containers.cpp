@@ -554,6 +554,7 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
     armory.WithdrawAndWear(*answers.character->armory_wear, link_, world_, now_ms);
   }
   armory.Apply(answers.armory, windows_.armory, link_, world_, now_ms);
+  armory.FollowCopy(windows_.armory);
   // Décrire une pièce : celle-là, telle qu'elle est — raffinement, cards,
   // options —, et non l'entrée du catalogue qui porte son nom.
   if (const ro::ui::ArmoryWindowAction& armory_asked = answers.armory;

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -67,6 +68,20 @@ void ArmoryDesk::SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net
           std::move(subject), link, world, now_ms);
       return;
     }
+    case ArmoryVerb::kCopySet: {
+      std::string name = ro::ui::ClampArmorySetName(asked.set_name);
+      if (name.empty()) {
+        Refuse(ArmoryLocalRefusal::kEmptySetName, now_ms);
+        return;
+      }
+      // Le verdict se dit au nom du set copié et à celui de sa copie.
+      subject.copy_name = name;
+      Send(
+          ArmoryRequest{
+              .command = ArmoryCommand::kSetCopy, .arg = set_no, .set_name = std::move(name)},
+          std::move(subject), link, world, now_ms);
+      return;
+    }
     case ArmoryVerb::kDeleteSet:
       Send(ArmoryRequest{.command = ArmoryCommand::kSetDelete, .arg = set_no}, std::move(subject),
            link, world, now_ms);
@@ -105,6 +120,19 @@ void ArmoryDesk::SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net
     default:
       return;
   }
+}
+
+void ArmoryDesk::FollowCopy(ro::ui::ArmoryWindowState& state) {
+  const std::optional<CopyMade> made = std::exchange(copy_made_, std::nullopt);
+  // LE JOUEUR EST AILLEURS — fenêtre fermée, autre onglet, autre fiche : la
+  // copie l'attend dans la grille.
+  if (!made.has_value() || !state.open || state.tab != ro::ui::ArmoryTab::kSets ||
+      state.open_set != made->source_no) {
+    return;
+  }
+  state.open_set = made->copy_no;
+  state.renaming = false;
+  state.copying = false;
 }
 
 std::string ArmoryDesk::NewSetName() const {

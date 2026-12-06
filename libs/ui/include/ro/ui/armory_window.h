@@ -379,8 +379,9 @@ struct ArmoryWindowState {
   // D9 : LES PIÈCES QU'UN SET REMPLACE REPARTENT À L'ARMURERIE, et non dans
   // l'Inventory. Cochée d'usine.
   bool store_replaced = true;
-  // Le renommage en cours, et sa saisie.
+  // Le renommage ou la copie en cours, et la saisie de leur nom.
   bool renaming = false;
+  bool copying = false;
   char rename[kArmorySetNameBytes + 1] = {};
   // LE SÉLECTEUR D'UNE PLACE, qu'un clic sur elle ouvre.
   struct PlacePicker {
@@ -510,6 +511,9 @@ enum class ArmoryVerb : std::uint8_t {
   kCreateSet,
   // `set_name` : son nouveau nom, au plus `kArmorySetNameBytes` octets.
   kRenameSet,
+  // `set_name` : le nom de sa copie, que le serveur pose à la fin de la
+  // grille avec les mêmes places.
+  kCopySet,
   // Le set disparaît ; ses pièces restent.
   kDeleteSet,
   // `layer`, `place`, `piece_no` : la pièce tient désormais cette place.
@@ -583,6 +587,11 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 // LE NOM D'UN SET TEL QU'IL PART : sans blanc aux bords, ramené à
 // `kArmorySetNameBytes` octets sans couper un caractère.
 [[nodiscard]] std::string ClampArmorySetName(std::string_view name);
+
+// LE NOM PROPOSÉ POUR LA COPIE D'UN SET : « <nom> (copie) », le nom raccourci
+// sans couper un caractère pour que le tout tienne en `kArmorySetNameBytes`
+// octets.
+[[nodiscard]] std::string ArmorySetCopyName(std::string_view name);
 
 // LA CIBLE D'UNE PIÈCE QU'ON TIRE HORS DE L'ARMURERIE, à poser par la fenêtre
 // qui la reçoit, juste après l'élément qui sert de cible. Rend le numéro de la

@@ -76,7 +76,8 @@ using ro::ui::ArmoryTone;
 }
 
 [[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {
-  return command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore;
+  return (command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore) ||
+         command == ArmoryCommand::kSetCopy;
 }
 
 [[nodiscard]] std::string SetDoneText(const ro::sim::ArmoryVerdict& verdict,
@@ -95,6 +96,12 @@ using ro::ui::ArmoryTone;
     }
     case ArmoryCommand::kSetRename:
       return NamedOrNot(set, Tr("Le set s'appelle désormais « {} »."), Tr("Le set est renommé."));
+    case ArmoryCommand::kSetCopy:
+      if (set.empty() || subject.copy_name.empty()) {
+        return BracesFilled(Tr("Le set est copié : {} place(s) reprise(s)."), {count});
+      }
+      return BracesFilled(Tr("« {} » est copié dans « {} » : {} place(s) reprise(s)."),
+                          {set, subject.copy_name, count});
     case ArmoryCommand::kSetDelete:
       return NamedOrNot(set, Tr("Le set « {} » est supprimé ; aucune pièce ne l'est."),
                         Tr("Le set est supprimé ; aucune pièce ne l'est."));

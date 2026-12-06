@@ -37,6 +37,20 @@ namespace {
   return text;
 }
 
+// Le texte ramené à `most_bytes` octets au plus, sans couper un caractère ni
+// garder le blanc qui finirait la coupe.
+[[nodiscard]] std::string_view CutAtCharacter(std::string_view text,
+                                              std::size_t most_bytes) noexcept {
+  if (text.size() <= most_bytes) {
+    return text;
+  }
+  std::size_t cut = most_bytes;
+  while (cut > 0 && IsUtf8Continuation(text[cut])) {
+    --cut;
+  }
+  return Trimmed(text.substr(0, cut));
+}
+
 void AppendPart(std::string& line, const char* part) {
   if (!line.empty()) {
     line += kArmoryListSeparator;
@@ -81,15 +95,19 @@ void AppendPart(std::string& line, const char* part) {
 }  // namespace
 
 std::string ClampArmorySetName(std::string_view name) {
-  name = Trimmed(name);
-  if (name.size() > kArmorySetNameBytes) {
-    std::size_t cut = kArmorySetNameBytes;
-    while (cut > 0 && IsUtf8Continuation(name[cut])) {
-      --cut;
-    }
-    name = Trimmed(name.substr(0, cut));
-  }
-  return std::string(name);
+  return std::string(CutAtCharacter(Trimmed(name), kArmorySetNameBytes));
+}
+
+std::string ArmorySetCopyName(std::string_view name) {
+  // LA PLACE DU SUFFIXE : le gabarit sans le nom.
+  const int suffix_bytes = std::snprintf(nullptr, 0, core::Tr("%s (copie)"), "");
+  const std::size_t suffix = suffix_bytes > 0 ? static_cast<std::size_t>(suffix_bytes) : 0;
+  const std::size_t room = suffix < kArmorySetNameBytes ? kArmorySetNameBytes - suffix : 0;
+  const std::string head(CutAtCharacter(Trimmed(name), room));
+  std::string copy(head.size() + suffix + 1, '\0');
+  std::snprintf(copy.data(), copy.size(), core::Tr("%s (copie)"), head.c_str());
+  copy.resize(copy.size() - 1);
+  return ClampArmorySetName(copy);
 }
 
 void RefreshArmoryPieceIndex(ArmoryWindowState& state, const ArmoryView& view) {

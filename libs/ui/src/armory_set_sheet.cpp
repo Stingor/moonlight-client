@@ -83,28 +83,36 @@ void DrawHeader(ArmoryWindowState& state, const ArmoryView& view, const ArmorySe
   if (SkinSmallButton(back.data(), art)) {
     state.open_set.reset();
     state.renaming = false;
+    state.copying = false;
     state.picker.place.reset();
     return;
   }
   ImGui::SameLine();
   const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
-  if (state.renaming) {
+  // AU PLAFOND DES SETS, une copie n'a plus de place.
+  const bool sets_full =
+      view.set_capacity > 0 && static_cast<int>(view.sets.size()) >= view.set_capacity;
+  // LA SAISIE DU NOM sert au renommage comme à la copie.
+  if (state.renaming || state.copying) {
+    const bool may_send = gestures_open && !(state.copying && sets_full);
     ImGui::SetNextItemWidth(Px(kRenameFieldPixels));
     const bool entered = ImGui::InputText("##nom", state.rename, sizeof(state.rename),
                                           ImGuiInputTextFlags_EnterReturnsTrue);
     ImGui::SameLine();
     const std::string clamped = ClampArmorySetName(state.rename);
-    ImGui::BeginDisabled(clamped.empty() || !gestures_open);
+    ImGui::BeginDisabled(clamped.empty() || !may_send);
     const bool confirmed = SkinSmallButton(core::Tr("Valider"), art);
     ImGui::EndDisabled();
     ImGui::SameLine();
     if (SkinSmallButton(core::Tr("Annuler"), art)) {
       state.renaming = false;
-    } else if ((entered || confirmed) && !clamped.empty() && gestures_open) {
-      action.verb = ArmoryVerb::kRenameSet;
+      state.copying = false;
+    } else if ((entered || confirmed) && !clamped.empty() && may_send) {
+      action.verb = state.copying ? ArmoryVerb::kCopySet : ArmoryVerb::kRenameSet;
       action.set_no = set.set_no;
       action.set_name = clamped;
       state.renaming = false;
+      state.copying = false;
     }
   } else {
     ImGui::AlignTextToFramePadding();
@@ -117,6 +125,22 @@ void DrawHeader(ArmoryWindowState& state, const ArmoryView& view, const ArmorySe
       std::snprintf(state.rename, sizeof(state.rename), "%s", clamped.c_str());
     }
     ImGui::EndDisabled();
+    // « DUPLIQUER » propose « <nom> (copie) », que le joueur change avant
+    // d'envoyer.
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!gestures_open || sets_full);
+    if (SkinSmallButton(core::Tr("Dupliquer"), art)) {
+      state.copying = true;
+      const std::string proposed = ArmorySetCopyName(set.name);
+      std::snprintf(state.rename, sizeof(state.rename), "%s", proposed.c_str());
+    }
+    ImGui::EndDisabled();
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+      SkinTooltipFormat(
+          "%s", sets_full
+                    ? core::Tr("Le nombre maximal de sets est atteint : supprimez-en un d'abord.")
+                    : core::Tr("Crée un set aux mêmes places, à la fin de la grille."));
+    }
   }
   if (!set.job.empty()) {
     ImGui::SameLine();
