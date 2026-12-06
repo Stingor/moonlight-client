@@ -36,10 +36,10 @@ constexpr std::uint16_t kCostumeTopAndMiddle = (1U << 8U) | (1U << 9U);
 
 }  // namespace
 
-TEST_CASE("Armurerie : une arme tient la main droite, et la gauche si elle n'est pas à deux mains",
-          "[ui][armory]") {
-  ArmoryPieceView two_hands = Piece(ArmoryFamily::kWeapon, kWeaponPlace, 0);
-  two_hands.two_handed = true;
+TEST_CASE("Armurerie : les mains qu'une arme tient se lisent dans son masque", "[ui][armory]") {
+  // Le masque d'une arme à deux mains et celui d'une arme d'une main, tels
+  // que `app` les compose (essai des vues des pièces) : la fiche ne lit qu'eux.
+  const ArmoryPieceView two_hands = Piece(ArmoryFamily::kWeapon, kWeaponPlace, 0);
   CHECK(ArmoryPieceFits(two_hands, ArmoryLayer::kGeneral, 1));
   CHECK_FALSE(ArmoryPieceFits(two_hands, ArmoryLayer::kGeneral, 5));
   CHECK_FALSE(ArmoryPieceFits(two_hands, ArmoryLayer::kCostume, 1));
