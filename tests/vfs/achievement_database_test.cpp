@@ -1,5 +1,5 @@
-// LA BASE DES SUCCÈS DU SERVEUR, lue dans la table qu'exporte
-// scripts/yaml_tables/achievements.py.
+// LA BASE DES SUCCÈS DU SERVEUR, lue dans une table au format de
+// dist/data/yaml_files/achievements.yml, que le dépôt tient à la main.
 
 #include "ro/vfs/achievement_database.h"
 
