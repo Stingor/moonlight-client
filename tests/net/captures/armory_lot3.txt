@@ -5,7 +5,13 @@
 # Une ligne « # geste » précède le premier paquet de chaque geste.
 # Le sac du personnage : épée 1101 +7, chemise 2301 +4, dague 1201 +3 portée, capuche 2501 +1, et ce que l'armurerie refuse.
 # Versée dans les essais de moonclient : le code d'authentification de session
-# du paquet d'entrée en carte (0x0436) est remis à zéro ; rien d'autre n'est retouché.
+# du paquet d'entrée en carte (0x0436) est remis à zéro. Le début de liste
+# (0x0F7B, seul de la capture) passe de l'ancien format à un seul plafond
+# (9 octets) au format à deux plafonds (11 octets) : max_costumes = 3500, le
+# défaut du serveur, est inséré après max_pieces, et la longueur suit. Le client
+# refuse l'ancien format, et la capture a été prise avant les deux étagères.
+# Les entrées 0x0F7C gardent leurs drapeaux d'alors, sans le bit costume : ce
+# qu'un serveur de ce temps envoyait. Rien d'autre n'est retouché.
 #
 # État final attendu, lu en base après le dernier geste :
 #   pièce 1 : rangée, objet 1101, +7
@@ -179,7 +185,7 @@ S 008e 102 8e0066005b375d2032353031202b3120696431206174302063302c302c302c30206f3
 S 008e 33 8e00210061726d6f727920626167203a2038206571756970656d656e7428732900
 # geste : ouvrir
 C 0f7a 9 7a0f09000000000000
-S 0f7b 9 7b0f09000000b80b00
+S 0f7b 11 7b0f0b000000b80bac0d00
 S 0f7d 6 7d0f06000000
 S 0f81 8 810f08003c000000
 S 0f80 18 800f12000000000000000000000000000000
