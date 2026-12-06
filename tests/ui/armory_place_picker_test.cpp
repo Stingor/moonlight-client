@@ -154,7 +154,9 @@ constexpr std::uint16_t kBagItemSlot = 33;
 }
 
 // TIRE L'OBJET DU SAC sur la fiche, la balaie jusqu'à une place qui l'accepte,
-// et l'y lâche ; rien si aucune ne s'est allumée.
+// et l'y lâche ; rien si aucune ne s'est allumée. Une place est une cible plus
+// petite que la fiche : la fenêtre entière, qui prend aussi l'objet, ne compte
+// pas.
 [[nodiscard]] std::optional<ArmoryWindowAction> DropOnSheet(PickerProbe& probe,
                                                             ArmoryBagSource& bag) {
   GrabFromBag(probe, bag);
@@ -167,7 +169,8 @@ constexpr std::uint16_t kBagItemSlot = 33;
     for (float x = inside.Min.x + kEdgeInsetPixels; x < inside.Max.x && !over_target;
          x += kClickStepPixels) {
       static_cast<void>(probe.MoveTo(ImVec2(x, y)));
-      over_target = GImGui->DragDropAcceptIdCurr != 0;
+      over_target = GImGui->DragDropAcceptIdCurr != 0 &&
+                    GImGui->DragDropAcceptIdCurrRectSurface < inside.GetArea();
     }
   }
   const ArmoryWindowAction dropped = DropHere(probe);

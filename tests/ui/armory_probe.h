@@ -192,6 +192,7 @@ struct ArmoryProbe {
 // petite fenêtre à droite de l'écran.
 struct ArmoryBagSource {
   std::uint16_t slot = 0;
+  ro::ui::ItemHolder from = ro::ui::ItemHolder::kInventory;
   bool worn = false;
   // Ce que `app` dit de l'objet : l'armurerie le prendrait.
   bool armory_takes = true;
@@ -211,7 +212,7 @@ struct ArmoryBagSource {
     if (ImGui::BeginDragDropSource()) {
       const ro::ui::ItemDrag carried{.item_id = kItemId,
                                      .client_slot = slot,
-                                     .from = ro::ui::ItemHolder::kInventory,
+                                     .from = from,
                                      .worn = worn,
                                      .armory_takes = armory_takes};
       ImGui::SetDragDropPayload(ro::ui::kItemDragPayload, &carried, sizeof(carried));

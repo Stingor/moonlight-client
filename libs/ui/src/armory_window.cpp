@@ -8,6 +8,9 @@
 #include <cstdio>
 #include <string>
 
+#include <imgui.h>
+#include <imgui_internal.h>
+
 #include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
 #include "ro/ui/modal_box.h"
@@ -395,6 +398,13 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
     DrawDeleteBox(state, view, art, action);
     DrawLegend(art, footer_height);
     DrawArmoryLookReveal(view.reveal, footer_height, action);
+    // TOUTE LA FENÊTRE PREND CE QUE L'INVENTORY Y LÂCHE, quel que soit
+    // l'onglet : même règle et même DEPOSIT que ses listes. Une cible plus
+    // petite — une liste, la zone de dépôt, une place de fiche — passe devant,
+    // ImGui donnant l'objet à la plus petite qui le prend.
+    const ImRect whole = ImGui::GetCurrentWindow()->RootWindow->Rect();
+    AcceptArmoryDepositOver(view, whole.Min, whole.Max, ImGui::GetWindowDrawList(),
+                            "##fenetre_depot", action);
   }
   EndSkinnedWindow();
   // La croix : rendre le verrou au serveur.
