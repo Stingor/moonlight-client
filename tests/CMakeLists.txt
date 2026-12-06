@@ -1206,6 +1206,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_place_deposits_test.cpp
         app/armory_look_news_test.cpp
         app/armory_look_reveals_test.cpp
+        app/armory_look_tiers_test.cpp
         app/card_album_view_test.cpp
         app/card_album_delta_test.cpp
         app/item_info_delta_test.cpp

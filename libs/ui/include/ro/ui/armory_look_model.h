@@ -171,7 +171,7 @@ void DrawArmoryLookVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2
 struct ArmoryLookRevealView {
   // Sa vignette, son nom et son emplacement, comme la grille les tient.
   ArmoryLookView look;
-  // Son rang d'acquisition : « Look 37 / 2 820 ».
+  // Son rang d'acquisition : « Collection 37 / 2 820 ».
   int rank = 0;
   // La part du fondu écoulée : voir `ArmoryLookFadeTint`.
   float colour = 0.0F;
