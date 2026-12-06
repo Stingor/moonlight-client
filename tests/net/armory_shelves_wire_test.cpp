@@ -293,3 +293,31 @@ TEST_CASE("Armurerie, étagères : un autre refus arrête le non porté", "[net]
                            armory) == FrameOutcome::kApplied);
   CHECK_FALSE(armory.unworn_running());
 }
+
+TEST_CASE("Armurerie, étagères : un dépôt mené pendant le non porté n'entre pas dans son bilan",
+          "[net][armory][shelves]") {
+  constexpr std::uint16_t kBagSlot = 40;
+  constexpr std::uint32_t kDepositedNo = 2;
+  Armory armory = OpenedWith({});
+  // Le dépôt part avant le lot : le serveur range son costume et le juge,
+  // puis range la pièce du lot et juge celui-ci.
+  armory.NoteSent(ArmoryCommand::kDeposit, kBagSlot, kNowMs);
+  armory.NoteSent(ArmoryCommand::kDepositUnworn, 0, kNowMs);
+  const auto apply = [&armory](std::vector<std::uint8_t> bytes) {
+    REQUIRE(ApplyArmoryFrame(FrameOf(std::move(bytes)), armory) == FrameOutcome::kApplied);
+  };
+  apply(ArmoryPieceFrame(Costume(kDepositedNo)));
+  apply(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kDeposit),
+                            .result = Wire(ArmoryResult::kOk),
+                            .arg = kBagSlot,
+                            .piece_no = kDepositedNo,
+                            .count = 1}));
+  apply(ArmoryPieceFrame(Piece(3)));
+  apply(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kDepositUnworn),
+                            .result = Wire(ArmoryResult::kOk),
+                            .count = 1,
+                            .remaining = 0}));
+  CHECK(armory.unworn_stored() == 1);
+  CHECK(armory.unworn_stored_on(ArmoryShelf::kPieces) == 1);
+  CHECK(armory.unworn_stored_on(ArmoryShelf::kCostumes) == 0);
+}

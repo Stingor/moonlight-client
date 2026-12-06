@@ -114,11 +114,7 @@ void Armory::ReceivePiece(const ArmoryPiece& piece) {
   // CE QU'UN GESTE RANGE : une pièce qui entre rangée, neuve ou revenue,
   // pendant qu'une commande attend son verdict.
   if (enters_stored && !orders_.empty()) {
-    stored_since_verdict_.push_back(piece.item);
-  }
-  // Et ce qu'un lot range, par étagère.
-  if (enters_stored && InFlight(ArmoryCommand::kDepositUnworn, 0)) {
-    ++unworn_shelf_stored_[ArmoryShelfRank(ArmoryShelfOf(piece))];
+    stored_since_verdict_.push_back(piece);
   }
   Upsert(piece);
   ++revision_;
@@ -211,15 +207,14 @@ void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
   held_look_news_.push_back(std::move(news));
 }
 
-void Armory::ReleaseLookNews(bool by_verdict) {
+void Armory::ReleaseLookNews(std::span<const ArmoryPiece> stored) {
   for (ArmoryLookNews& news : held_look_news_) {
-    if (by_verdict) {
-      news.stored = stored_since_verdict_;
+    for (const ArmoryPiece& piece : stored) {
+      news.stored.push_back(piece.item);
     }
     look_news_.push_back(std::move(news));
   }
   held_look_news_.clear();
-  stored_since_verdict_.clear();
 }
 
 std::vector<ArmoryLookNews> Armory::TakeLookNews() { return std::exchange(look_news_, {}); }
@@ -239,7 +234,8 @@ std::optional<bool> Armory::AnswerOpen(std::uint32_t serial) {
 void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   // CHAQUE VERDICT CLÔT UN GESTE DU SERVEUR, même celui qu'il ne juge pas :
   // les looks qui le précèdent sont les siens.
-  ReleaseLookNews(true);
+  const std::vector<ArmoryPiece> gesture_stored = std::exchange(stored_since_verdict_, {});
+  ReleaseLookNews(gesture_stored);
   ArmoryVerdict verdict = received;
   bool list_skipped = false;
   bool listed = false;
@@ -311,6 +307,11 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   // UNE ÉTAGÈRE PLEINE N'ARRÊTE PAS L'AUTRE : un lot qui a rangé malgré un
   // plafond atteint continue, et le premier qui ne range plus rien s'arrête.
   unworn_stored_ += verdict.count;
+  // PAR ÉTAGÈRE, les pièces de CE lot seul : une autre commande qui range
+  // pendant l'enchaînement a son propre verdict.
+  for (const ArmoryPiece& piece : gesture_stored) {
+    ++unworn_shelf_stored_[ArmoryShelfRank(ArmoryShelfOf(piece))];
+  }
   const bool ranged = verdict.result == ArmoryResult::kOk ||
                       verdict.result == ArmoryResult::kFull ||
                       verdict.result == ArmoryResult::kCostumesFull;
@@ -437,7 +438,8 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
   // PLUS RIEN N'ATTEND : aucun verdict ne viendra dire quel geste a ouvert les
   // looks retenus. Ils se disent, sans geste.
   if (orders_.empty()) {
-    ReleaseLookNews(false);
+    ReleaseLookNews({});
+    stored_since_verdict_.clear();
   }
   if (std::ranges::any_of(expired, [](const ArmoryOrder& order) {
         return order.command == ArmoryCommand::kDepositUnworn;

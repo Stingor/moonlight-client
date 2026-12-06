@@ -411,7 +411,8 @@ class Armory {
   [[nodiscard]] bool unworn_running() const noexcept { return unworn_running_; }
   // Les pièces rangées par l'enchaînement en cours ou par le dernier.
   [[nodiscard]] int unworn_stored() const noexcept { return unworn_stored_; }
-  // Les mêmes, par étagère, comptées sur les différences du geste.
+  // Les mêmes, par étagère : les pièces que les différences de chaque lot ont
+  // fait entrer rangées avant son verdict.
   [[nodiscard]] int unworn_stored_on(ArmoryShelf shelf) const noexcept {
     return unworn_shelf_stored_[ArmoryShelfRank(shelf)];
   }
@@ -497,19 +498,20 @@ class Armory {
   // si aucune ouverture n'attend ce numéro.
   [[nodiscard]] std::optional<bool> AnswerOpen(std::uint32_t serial);
   void ForgetPieces();
-  // LES TRAMES DE LOOKS RETENUES passent au relevé. `by_verdict` : un verdict
-  // les a closes, et elles emportent les objets que son geste a rangés.
-  void ReleaseLookNews(bool by_verdict);
+  // LES TRAMES DE LOOKS RETENUES passent au relevé, avec les pièces que le
+  // geste a rangées : celles du verdict qui les clôt, aucune sans verdict.
+  void ReleaseLookNews(std::span<const ArmoryPiece> stored);
 
   std::vector<ArmoryPiece> pieces_;
   std::vector<std::string> holder_names_;
   std::vector<ArmorySet> sets_;
   ArmoryLooks looks_;
   std::vector<ArmoryLookNews> look_news_;
-  // Les trames de looks qui attendent le verdict suivant, et les objets entrés
-  // rangés depuis le verdict précédent, pendant qu'une commande attendait.
+  // Les trames de looks qui attendent le verdict suivant, et les pièces
+  // entrées rangées depuis le verdict précédent, pendant qu'une commande
+  // attendait : celles du geste que ce verdict clôt.
   std::vector<ArmoryLookNews> held_look_news_;
-  std::vector<InventoryItem> stored_since_verdict_;
+  std::vector<ArmoryPiece> stored_since_verdict_;
   std::vector<ArmoryOrder> orders_;
   std::optional<ArmoryVerdict> last_verdict_;
 
