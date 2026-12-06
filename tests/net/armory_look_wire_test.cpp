@@ -222,6 +222,57 @@ TEST_CASE("Looks : la collection s'applique armurerie tenue, en morceaux", "[net
   CHECK(armory.looks().looks().size() == 1);
 }
 
+TEST_CASE("Looks : des looks ouverts sans geste ni demande s'appliquent à la liste tenue",
+          "[net][armory][looks]") {
+  const std::array<std::uint32_t, 1> cape = {kCape};
+
+  // Avant la prise de l'armurerie, au moment où le serveur relit la
+  // collection : la trame est comprise, et ignorée.
+  Armory closed;
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryLookOpenedFrame(2, cape)), closed) ==
+        FrameOutcome::kIgnored);
+  CHECK(closed.looks().acquired() == 0);
+
+  // Armurerie tenue, collection jamais demandée : rien n'est suivi, ni la
+  // liste ni son compte, et rien n'est rompu.
+  Armory armory = Opened();
+  REQUIRE(armory.orders().empty());
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryLookOpenedFrame(2, cape)), armory) ==
+          FrameOutcome::kApplied);
+  CHECK(armory.looks().looks().empty());
+  CHECK(armory.looks().acquired() == 0);
+  CHECK_FALSE(armory.looks().broken());
+  CHECK_FALSE(armory.looks().complete());
+
+  // La liste demandée plus tard porte déjà l'état du serveur.
+  std::vector<ArmoryLookSpec> served = kThreeLooks;
+  served[2].flags = static_cast<std::uint8_t>(kArmoryLookAcquiredWire | kArmoryLookGarmentWire);
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryLookListFrame(3, 2, 0, served)), armory) ==
+          FrameOutcome::kApplied);
+  CHECK(armory.looks().complete());
+  CHECK(armory.looks().acquired() == 2);
+
+  // Le rattrapage du staff, seul, sans commande en vol ni verdict qui suive.
+  const std::array<std::uint32_t, 1> aura = {kAura};
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryLookOpenedFrame(3, aura)), armory) ==
+          FrameOutcome::kApplied);
+  REQUIRE(armory.looks().Find(kAura) != nullptr);
+  CHECK(armory.looks().Find(kAura)->acquired);
+  CHECK(armory.looks().acquired() == 3);
+  CHECK(armory.looks().complete());
+  CHECK(armory.orders().empty());
+
+  // Une nouvelle prise relit la collection avant son verdict : la liste tenue
+  // reste entière, et un look déjà acquis ne compte pas deux fois.
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryLookOpenedFrame(3, cape)), armory) ==
+          FrameOutcome::kApplied);
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryListStartFrame(1, kMaxPieces, {})), armory) ==
+          FrameOutcome::kApplied);
+  CHECK(armory.looks().complete());
+  CHECK(armory.looks().looks().size() == 3);
+  CHECK(armory.looks().acquired() == 3);
+}
+
 TEST_CASE("Looks : la règle 39 annonce la collection", "[net][armory][looks][rules]") {
   ro::sim::World world;
   CHECK_FALSE(world.session().armory_looks_served);
