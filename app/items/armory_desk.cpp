@@ -112,14 +112,21 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
                              std::uint32_t now_ms) {
   // Un serveur qui ne sert pas l'armurerie n'a donné aucun verrou : il n'y a
   // rien à rendre, ni rien à dire.
-  if (lock_asked_ && Served(world)) {
-    Send(ArmoryCommand::kClose, 0, {}, link, world, now_ms);
+  if (lock_asked_ && Served(world) && Send(ArmoryCommand::kClose, 0, {}, link, world, now_ms)) {
+    closed_since_map_loaded_ = true;
   }
   lock_asked_ = false;
   armory_.Close();
   sent_.clear();
   mannequins_.Release();
   ForgetLooks();
+}
+
+void ArmoryDesk::NoteMapLoaded(ro::net::Connection& link, const ro::sim::World& world,
+                               std::uint32_t now_ms) {
+  if (std::exchange(closed_since_map_loaded_, false) && !lock_asked_ && Served(world)) {
+    Send(ArmoryCommand::kClose, 0, {}, link, world, now_ms);
+  }
 }
 
 bool ArmoryDesk::Held() const noexcept {
@@ -325,6 +332,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   notice_ = {};
   reopen_tries_ = 0;
   lock_asked_ = false;
+  closed_since_map_loaded_ = false;
   verdict_seen_ = armory_.verdict_arrival();
 }
 

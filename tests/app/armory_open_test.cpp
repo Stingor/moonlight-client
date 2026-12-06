@@ -447,6 +447,35 @@ TEST_CASE("Refermer l'armurerie rend le verrou tout de suite, fenêtre dessinée
   }
 }
 
+TEST_CASE("Une fermeture partie pendant un changement de carte se redit à l'arrivée",
+          "[app][armory]") {
+  Bench bench;
+  // Rien de fermé : l'arrivée ne dit rien.
+  bench.desk.NoteMapLoaded(bench.link, bench.world, bench.now_ms);
+  CHECK(bench.Silent());
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList(bench.open_serial);
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  // Le serveur a pu la taire : elle se redit, une fois.
+  bench.desk.NoteMapLoaded(bench.link, bench.world, bench.now_ms);
+  CHECK(bench.Asked(ArmoryCommand::kClose));
+  bench.desk.NoteMapLoaded(bench.link, bench.world, bench.now_ms);
+  CHECK(bench.Silent());
+
+  // Refermée puis redemandée avant l'arrivée : la fermeture ne se redit
+  // pas, elle rendrait le verrou que la nouvelle ouverture a pu prendre.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.desk.NoteMapLoaded(bench.link, bench.world, bench.now_ms);
+  CHECK(bench.Silent());
+}
+
 TEST_CASE("Refermer pendant l'ouverture : la liste qui lui répond ne rouvre rien",
           "[app][armory]") {
   Bench bench;

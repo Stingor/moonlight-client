@@ -66,6 +66,7 @@
 #include "game/ui_window_rounds.h"
 #include "game/whisper_stage.h"
 #include "input/camera_aim.h"
+#include "items/armory_desk.h"
 #include "items/storage_favorites.h"
 #include "loading/loading_plans.h"
 #include "loading/loading_presenter.h"
@@ -418,6 +419,7 @@ ro::core::Result<void> Game::PumpNetwork(std::uint32_t now_ms) {
         ro::core::LogError("avis de chargement refusé : {}", ro::core::Describe(told.error()));
       }
       pieces_.whispers->NoteMapEntered();
+      pieces_.armory->NoteMapLoaded(link_, world_, now_ms);
       pieces_.companion_ai->NoteArrival(static_cast<std::uint32_t>(SDL_GetTicks()));
     }
   }

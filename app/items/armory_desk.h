@@ -136,6 +136,13 @@ class ArmoryDesk {
   void Withdraw(std::uint32_t piece_no, ro::net::Connection& link, const ro::sim::World& world,
                 std::uint32_t now_ms);
 
+  // LE PERSONNAGE EST ARRIVÉ SUR SA CARTE, et le serveur vient d'en être avisé.
+  // Entre un changement de carte et cet avis, il tait tout paquet reçu : une
+  // fermeture partie depuis l'avis précédent a pu se perdre, et se redit —
+  // sauf si l'armurerie a été redemandée depuis. Une fermeture de trop, sur
+  // une session qui ne tient rien, ne fait rien.
+  void NoteMapLoaded(ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
+
   // UNE NOUVELLE PARTIE COMMENCE : tout s'oublie, sans un mot au serveur — la
   // session d'avant est finie, et son verrou avec elle. La fenêtre se referme ;
   // `store_replaced` reprend le réglage du joueur.
@@ -231,6 +238,8 @@ class ArmoryDesk {
   // UNE OUVERTURE EST PARTIE depuis la dernière fermeture dite au serveur : il
   // a pu donner le verrou, qu'il faut alors lui rendre.
   bool lock_asked_ = false;
+  // UNE FERMETURE EST PARTIE depuis le dernier avis de chargement de carte.
+  bool closed_since_map_loaded_ = false;
 
   ArmoryNotice notice_;
   std::uint32_t notice_ms_ = 0;
