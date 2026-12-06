@@ -48,12 +48,16 @@ void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const
 void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
   // ImGui termine toujours le tampon de saisie.
   const std::string_view needle(state.search);
-  if (state.on_me_ready && state.on_me_revision == view.revision && state.on_me_search == needle) {
+  const ArmoryHeaderSort& header = state.on_me_header;
+  if (state.on_me_ready && state.on_me_revision == view.revision && state.on_me_search == needle &&
+      state.on_me_order_key == header.key && state.on_me_order_descending == header.descending) {
     return;
   }
   state.on_me_ready = true;
   state.on_me_revision = view.revision;
   state.on_me_search.assign(needle);
+  state.on_me_order_key = header.key;
+  state.on_me_order_descending = header.descending;
 
   state.on_me_order.clear();
   state.on_me_total = 0;
@@ -71,9 +75,13 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
       state.on_me_order.push_back(static_cast<int>(rank));
     }
   }
-  std::ranges::sort(state.on_me_order, [&view](int left, int right) {
-    return ComesBefore(view.pieces[static_cast<std::size_t>(left)],
-                       view.pieces[static_cast<std::size_t>(right)]);
+  std::ranges::sort(state.on_me_order, [&view, &header](int left, int right) {
+    const ArmoryPieceView& first = view.pieces[static_cast<std::size_t>(left)];
+    const ArmoryPieceView& second = view.pieces[static_cast<std::size_t>(right)];
+    if (header.key.has_value()) {
+      return CompareArmoryPieces(first, second, *header.key, header.descending, view.sets) < 0;
+    }
+    return ComesBefore(first, second);
   });
 }
 
@@ -91,7 +99,8 @@ void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const S
       state.on_me_total == 0 ? core::Tr("Ce personnage ne tient aucune pièce de l'armurerie.")
                              : core::Tr("Aucune pièce ne répond à ces filtres.");
   DrawArmoryPieceTable(state, view, art,
-                       ArmoryPieceTable{.id = "##sur_moi",
+                       ArmoryPieceTable{.sort = &state.on_me_header,
+                                        .id = "##sur_moi",
                                         .order = state.on_me_order,
                                         .empty_text = empty_text,
                                         .height = table_height},

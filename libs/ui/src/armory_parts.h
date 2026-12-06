@@ -53,6 +53,8 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view);
 // moi : les mêmes colonnes, les mêmes lignes, et seules les visibles se
 // posent.
 struct ArmoryPieceTable {
+  // Le tri que ses en-têtes montrent et que leurs clics changent.
+  ArmoryHeaderSort* sort = nullptr;
   // L'identité de la table, qui garde la largeur de ses colonnes.
   const char* id = "";
   // Des rangs dans `ArmoryView::pieces`, dans l'ordre des lignes.
@@ -81,11 +83,6 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
 // La fiche du set ouvert, sous la barre d'onglets.
 void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                         const SkinArt& art, float bottom_room, ArmoryWindowAction& action);
-
-// Ce qui sépare deux lignes de l'onglet Pièces pour son tri : négatif, nul ou
-// positif. Le nom départage, comparé tel quel, dans l'ordre des octets.
-[[nodiscard]] int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& right,
-                                      ArmorySort sort);
 
 // Refait l'ordre des lignes et les comptes des filtres, si l'un de ce qui les
 // a produits a changé depuis la dernière fois.

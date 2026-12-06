@@ -880,6 +880,7 @@ add_executable(ro_tests
     ui/armory_place_choices_test.cpp
     ui/armory_layout_test.cpp
     ui/armory_place_picker_test.cpp
+    ui/armory_sort_test.cpp
     ui/armory_set_places_test.cpp
     ui/armory_set_tally_test.cpp
     ui/armory_window_test.cpp

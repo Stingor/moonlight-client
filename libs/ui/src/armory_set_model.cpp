@@ -270,7 +270,7 @@ ArmoryPlaceChoices ArmoryPlaceChoicesOf(const ArmoryWindowState& state, const Ar
         if (first.place != second.place) {
           return first.place < second.place;
         }
-        return CompareArmoryPieces(first, second, state.sort) < 0;
+        return CompareArmoryPieces(first, second, state.sort, state.sort_descending, view.sets) < 0;
       });
   return found;
 }

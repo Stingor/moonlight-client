@@ -272,8 +272,21 @@ enum class ArmorySort : std::uint8_t {
   kFamily,
   // Rangées, puis sur moi, puis ailleurs (par personnage).
   kPlace,
+  // Hors set d'abord, puis par le nom du premier de ses sets, dans l'ordre
+  // des noms.
+  kSets,
 };
-inline constexpr std::size_t kArmorySortCount = 3;
+inline constexpr std::size_t kArmorySortCount = 4;
+
+// LE TRI D'UNE TABLE PAR SES EN-TÊTES : la clé, vide quand aucune flèche n'est
+// posée, et le sens.
+struct ArmoryHeaderSort {
+  std::optional<ArmorySort> key;
+  bool descending = false;
+  // L'EN-TÊTE A DÉJÀ REÇU CE TRI. Sans cela, la première image prendrait
+  // l'en-tête vierge pour un clic qui ôte la flèche.
+  bool shown = false;
+};
 
 // Ce que la fenêtre garde d'une image à l'autre.
 struct ArmoryWindowState {
@@ -349,6 +362,12 @@ struct ArmoryWindowState {
   bool wearable_only = false;
   bool outside_sets_only = false;
   ArmorySort sort = ArmorySort::kName;
+  // LE SENS DU TRI, qu'un second clic sur l'en-tête inverse. Le nom départage
+  // toujours dans l'ordre montant.
+  bool sort_descending = false;
+  // Les en-têtes de la table, tenus d'accord avec `sort` : « Par famille »
+  // n'a pas de colonne, et ne pose aucune flèche.
+  ArmoryHeaderSort pieces_header;
 
   // L'ORDRE DES LIGNES : des rangs dans `pieces`, filtrés et triés, refaits
   // quand l'un de ce qui les a produits change.
@@ -363,6 +382,7 @@ struct ArmoryWindowState {
   bool order_wearable_only = false;
   bool order_outside_sets_only = false;
   ArmorySort order_sort = ArmorySort::kName;
+  bool order_sort_descending = false;
 
   // ── L'onglet Sur moi ───────────────────────────────────────────────────────
   // SES LIGNES : des rangs dans `pieces`, portées d'abord, sous la recherche,
@@ -374,6 +394,10 @@ struct ArmoryWindowState {
   bool on_me_ready = false;
   std::uint32_t on_me_revision = 0;
   std::string on_me_search;
+  // SON TRI PAR LES EN-TÊTES ; sans flèche, l'ordre de l'onglet.
+  ArmoryHeaderSort on_me_header;
+  std::optional<ArmorySort> on_me_order_key;
+  bool on_me_order_descending = false;
 
   // LA PIÈCE QUI SE DESSINE MÊME HORS DE VUE — celle dont le menu est ouvert,
   // ou que la souris tient. Seules les lignes visibles se posent, et ImGui

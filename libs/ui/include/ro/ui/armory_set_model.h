@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -38,6 +39,14 @@ void RefreshArmoryPieceIndex(ArmoryWindowState& state, const ArmoryView& view);
 
 // La place déclarée de cet étage et de ce rang, nulle si le set ne la déclare
 // pas.
+// CE QUI SÉPARE DEUX PIÈCES POUR UN TRI : négatif, nul ou positif. `sort` dit
+// la clé, `descending` en inverse le sens. Le nom départage toujours dans
+// l'ordre montant, comparé tel quel, dans l'ordre des octets, puis le numéro.
+// `sets` nomme les sets d'une pièce pour `ArmorySort::kSets`.
+[[nodiscard]] int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& right,
+                                      ArmorySort sort, bool descending,
+                                      std::span<const ArmorySetView> sets);
+
 [[nodiscard]] const ArmorySetPlaceView* FindArmorySetPlace(const ArmorySetView& set,
                                                            ArmoryLayer layer,
                                                            std::uint8_t place) noexcept;

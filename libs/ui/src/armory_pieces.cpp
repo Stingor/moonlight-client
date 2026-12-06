@@ -2,13 +2,16 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <cstdio>
 #include <numeric>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
 #include "ro/ui/shortcut_bar.h"
@@ -23,7 +26,52 @@ namespace {
 
 // Les tris, dans l'ordre de `ArmorySort`.
 constexpr std::array<const char*, kArmorySortCount> kSortLabels = {
-    core::TrText("Nom"), core::TrText("Emplacement"), core::TrText("Endroit")};
+    core::TrText("Nom"), core::TrText("Emplacement"), core::TrText("Endroit"),
+    core::TrText("Sets")};
+
+// LA CLÉ QUE CHAQUE COLONNE TRIE ; celle des gestes ne trie pas.
+[[nodiscard]] std::optional<ArmorySort> SortOfColumn(int column) noexcept {
+  switch (static_cast<ArmoryColumn>(column)) {
+    case ArmoryColumn::kPiece:
+      return ArmorySort::kName;
+    case ArmoryColumn::kSets:
+      return ArmorySort::kSets;
+    case ArmoryColumn::kPlace:
+      return ArmorySort::kPlace;
+    case ArmoryColumn::kGesture:
+      break;
+  }
+  return std::nullopt;
+}
+
+// LA COLONNE D'UNE CLÉ ; « Par famille » n'en a pas.
+[[nodiscard]] std::optional<int> ColumnOfSort(ArmorySort sort) noexcept {
+  switch (sort) {
+    case ArmorySort::kName:
+      return ArmoryColumnRank(ArmoryColumn::kPiece);
+    case ArmorySort::kSets:
+      return ArmoryColumnRank(ArmoryColumn::kSets);
+    case ArmorySort::kPlace:
+      return ArmoryColumnRank(ArmoryColumn::kPlace);
+    case ArmorySort::kFamily:
+      break;
+  }
+  return std::nullopt;
+}
+
+// LE PREMIER DES SETS D'UNE PIÈCE dans l'ordre des noms ; vide hors set.
+[[nodiscard]] std::string_view FirstSetName(const ArmoryPieceView& piece,
+                                            std::span<const ArmorySetView> sets) {
+  std::optional<std::string_view> first;
+  for (const std::uint16_t set_no : piece.set_nos) {
+    if (const ArmorySetView* set = FindArmorySet(sets, set_no); set != nullptr) {
+      if (!first.has_value() || set->name < *first) {
+        first = set->name;
+      }
+    }
+  }
+  return first.value_or(std::string_view());
+}
 
 // La largeur du choix du tri, en pixels d'art.
 constexpr float kSortComboPixels = 120.0F;
@@ -44,13 +92,11 @@ constexpr float kDropZoneEdgeLitThickness = 2.0F;
 
 }  // namespace
 
-int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& right,
-                        ArmorySort sort) {
+int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& right, ArmorySort sort,
+                        bool descending, std::span<const ArmorySetView> sets) {
   const auto by = [](auto a, auto b) { return a < b ? -1 : (a > b ? 1 : 0); };
   int order = 0;
   switch (sort) {
-    case ArmorySort::kName:
-      break;
     case ArmorySort::kFamily:
       order = by(static_cast<int>(left.family), static_cast<int>(right.family));
       break;
@@ -60,6 +106,18 @@ int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& righ
         order = left.holder.compare(right.holder);
       }
       break;
+    case ArmorySort::kSets:
+      order = by(!left.set_nos.empty(), !right.set_nos.empty());
+      if (order == 0) {
+        order = FirstSetName(left, sets).compare(FirstSetName(right, sets));
+      }
+      break;
+    case ArmorySort::kName:
+      order = left.name.compare(right.name);
+      break;
+  }
+  if (descending) {
+    order = -order;
   }
   if (order == 0) {
     order = left.name.compare(right.name);
@@ -147,6 +205,7 @@ void DrawFilterLine(ArmoryWindowState& state, const ArmoryView& view, const Skin
   int chosen = static_cast<int>(state.sort);
   if (SkinCombo("##tri", &chosen, kSortLabels, art)) {
     state.sort = static_cast<ArmorySort>(chosen);
+    state.sort_descending = false;
   }
 }
 
@@ -196,11 +255,55 @@ void NoteArmoryLeastHeight(ArmoryWindowState& state, float table, float below) {
   state.least_height = above + table + below + ImGui::GetStyle().WindowPadding.y;
 }
 
+namespace {
+
+// LES EN-TÊTES ET LE TRI RESTENT D'ACCORD. Un clic sur un en-tête change le
+// tri ; un tri changé ailleurs — le combo — pose sa flèche. À la première
+// image, l'en-tête reçoit le tri, quoi que la table se rappelle.
+void SyncHeaderSort(ArmoryHeaderSort& sort) {
+  ImGuiTableSortSpecs* const specs = ImGui::TableGetSortSpecs();
+  if (specs == nullptr) {
+    return;
+  }
+  std::optional<ArmorySort> shown_key;
+  bool shown_descending = false;
+  if (specs->SpecsCount > 0) {
+    shown_key = SortOfColumn(specs->Specs[0].ColumnIndex);
+    shown_descending = specs->Specs[0].SortDirection == ImGuiSortDirection_Descending;
+  }
+  if (sort.shown && specs->SpecsDirty) {
+    sort.key = shown_key;
+    sort.descending = shown_key.has_value() && shown_descending;
+    specs->SpecsDirty = false;
+    return;
+  }
+  specs->SpecsDirty = false;
+  sort.shown = true;
+  if (shown_key == sort.key && (!sort.key.has_value() || shown_descending == sort.descending)) {
+    return;
+  }
+  const std::optional<int> column = sort.key.has_value() ? ColumnOfSort(*sort.key) : std::nullopt;
+  if (column.has_value()) {
+    ImGui::TableSetColumnSortDirection(
+        *column, sort.descending ? ImGuiSortDirection_Descending : ImGuiSortDirection_Ascending,
+        false);
+  } else {
+    ImGui::TableSetColumnSortDirection(ArmoryColumnRank(ArmoryColumn::kPiece),
+                                       ImGuiSortDirection_None, false);
+  }
+}
+
+}  // namespace
+
 void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                           const ArmoryPieceTable& table, ArmoryWindowAction& action) {
+  // TRIABLE À TROIS ÉTATS : sans flèche, la table garde l'ordre que son onglet
+  // donne — « Par famille » à l'onglet Pièces, les pièces portées d'abord à
+  // l'onglet Sur moi.
   const auto flags = ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuter |
                      ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
-                     ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable;
+                     ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable |
+                     ImGuiTableFlags_Sortable | ImGuiTableFlags_SortTristate;
   if (!ImGui::BeginTable(table.id, kArmoryColumnCount, flags, ImVec2(0.0F, table.height))) {
     return;
   }
@@ -211,8 +314,13 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   ImGui::TableSetupColumn(core::Tr("Sets"), ImGuiTableColumnFlags_WidthFixed,
                           Px(kSetsColumnPixels));
   ImGui::TableSetupColumn(core::Tr("Où"), ImGuiTableColumnFlags_WidthFixed, Px(kPlaceColumnPixels));
-  ImGui::TableSetupColumn(
-      "##geste", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, gesture_width);
+  ImGui::TableSetupColumn("##geste",
+                          ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize |
+                              ImGuiTableColumnFlags_NoSort,
+                          gesture_width);
+  if (table.sort != nullptr) {
+    SyncHeaderSort(*table.sort);
+  }
   ImGui::TableHeadersRow();
 
   const float row_height = ArmoryPieceRowHeight();
@@ -331,7 +439,8 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   const std::string_view needle(state.search);
   if (state.order_ready && state.order_revision == view.revision && state.order_search == needle &&
       state.order_family == state.family && state.order_wearable_only == state.wearable_only &&
-      state.order_outside_sets_only == state.outside_sets_only && state.order_sort == state.sort) {
+      state.order_outside_sets_only == state.outside_sets_only && state.order_sort == state.sort &&
+      state.order_sort_descending == state.sort_descending) {
     return;
   }
   state.order_ready = true;
@@ -341,6 +450,7 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   state.order_wearable_only = state.wearable_only;
   state.order_outside_sets_only = state.outside_sets_only;
   state.order_sort = state.sort;
+  state.order_sort_descending = state.sort_descending;
 
   state.family_counts.fill(0);
   state.filtered_total = 0;
@@ -358,7 +468,8 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   }
   std::ranges::stable_sort(state.order, [&](int left, int right) {
     return CompareArmoryPieces(view.pieces[static_cast<std::size_t>(left)],
-                               view.pieces[static_cast<std::size_t>(right)], state.sort) < 0;
+                               view.pieces[static_cast<std::size_t>(right)], state.sort,
+                               state.sort_descending, view.sets) < 0;
   });
 }
 
@@ -367,6 +478,12 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
   RefreshArmoryOrder(state, view);
   DrawFamilyFilters(state, art);
   DrawFilterLine(state, view, art);
+  // LE COMBO ET LES EN-TÊTES DISENT LE MÊME TRI : « Par famille » ne pose
+  // aucune flèche, et un en-tête sans flèche y revient.
+  ArmoryHeaderSort& header = state.pieces_header;
+  header.key =
+      state.sort == ArmorySort::kFamily ? std::nullopt : std::optional<ArmorySort>(state.sort);
+  header.descending = state.sort_descending;
   // Un filtre ou un tri qui vient de changer vaut dès cette image.
   RefreshArmoryOrder(state, view);
 
@@ -379,11 +496,14 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
   NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(), below);
   DrawArmoryPieceTable(
       state, view, art,
-      ArmoryPieceTable{.id = "##pieces",
+      ArmoryPieceTable{.sort = &state.pieces_header,
+                       .id = "##pieces",
                        .order = state.order,
                        .empty_text = core::Tr("Aucune pièce ne répond à ces filtres."),
                        .height = table_height},
       action);
+  state.sort = header.key.value_or(ArmorySort::kFamily);
+  state.sort_descending = header.key.has_value() && header.descending;
   DrawDropZone(view, zone_height, action);
   DrawCountLine(state, view, art, action);
 }
