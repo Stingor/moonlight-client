@@ -369,6 +369,9 @@ core::Result<sim::ArmoryLooksOpened> DecodeArmoryLooksOpened(std::span<const std
 }
 
 FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
+  // UNE PIÈCE SE LIT CONTRE LES NOMS DE LA LISTE QUI LA PORTE. Une trame qui
+  // n'a pas de liste où se poser — liste écartée, armurerie fermée — ne se
+  // lit pas : ses rangs de porteurs ne visent aucun nom connu.
   const std::size_t holder_count = armory.holder_names().size();
   switch (frame.opcode) {
     case proto::ZcMoonlightArmoryListStart::kOpcode: {
@@ -380,12 +383,12 @@ FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
       return FrameOutcome::kApplied;
     }
     case proto::ZcMoonlightArmoryList::kOpcode: {
+      if (!armory.receiving()) {
+        return FrameOutcome::kIgnored;
+      }
       auto pieces = DecodeArmoryList(frame.bytes, holder_count);
       if (!pieces) {
         return FrameOutcome::kUndecodable;
-      }
-      if (!armory.receiving()) {
-        return FrameOutcome::kIgnored;
       }
       armory.ReceiveListChunk(*pieces);
       return FrameOutcome::kApplied;
@@ -399,12 +402,12 @@ FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
       return FrameOutcome::kApplied;
     }
     case proto::ZcMoonlightArmoryPiece::kOpcode: {
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
       auto piece = DecodeArmoryPiece(frame.bytes, holder_count);
       if (!piece) {
         return FrameOutcome::kUndecodable;
-      }
-      if (!armory.open()) {
-        return FrameOutcome::kIgnored;
       }
       armory.ReceivePiece(*piece);
       return FrameOutcome::kApplied;

@@ -275,6 +275,31 @@ TEST_CASE("Armurerie : qui tient une pièce sortie se lit par son rang", "[net][
   CHECK(armory.HolderName(*armory.Find(1)).empty());
 }
 
+TEST_CASE("Armurerie : une liste écartée ne se lit pas, même sortie chez un autre",
+          "[net][armory]") {
+  constexpr std::uint32_t kAbandonedSerial = 7;
+  Armory armory;
+  armory.NoteSent(ArmoryCommand::kOpen, kAbandonedSerial, kNowMs);
+  armory.Close();
+  // Le serveur sert l'ouverture abandonnée : une pièce chez Lyra, rang un,
+  // quand l'armurerie fermée ne connaît aucun nom.
+  std::vector<ArmoryEntrySpec> lent = {Stored(1)};
+  lent[0].where = Wire(ArmoryWhere::kAway);
+  lent[0].holder = 1;
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryListStartFrame(1, kMaxPieces, {"Lyra"})), armory) ==
+          FrameOutcome::kApplied);
+  CHECK_FALSE(armory.receiving());
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryListFrame(lent)), armory) == FrameOutcome::kIgnored);
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryListEndFrame(1)), armory) == FrameOutcome::kApplied);
+  // Une différence tardive de la même pièce, armurerie fermée.
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryPieceFrame(lent[0])), armory) == FrameOutcome::kIgnored);
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryVerdictFrame(
+                             {.cmd = Wire(ArmoryCommand::kOpen), .arg = kAbandonedSerial})),
+                         armory) == FrameOutcome::kApplied);
+  CHECK_FALSE(armory.open());
+  CHECK(armory.pieces().empty());
+}
+
 TEST_CASE("Armurerie : un verdict ne change aucune pièce", "[net][armory]") {
   Armory armory = OpenedWith({Stored(1), Stored(2)});
   armory.NoteSent(ArmoryCommand::kWithdraw, 2, kNowMs);
