@@ -33,7 +33,7 @@ constexpr int kMostReopenTries = 1;
 // LA COLLECTION DE LOOKS se demande deux fois au plus par prise de
 // l'armurerie : la cadence de la commande au serveur en sert deux d'affilée.
 // Au-delà, l'onglet dit qu'elle n'est pas venue. Un refus pour la vitesse
-// rend son essai.
+// rend son essai ; une collection que le serveur dit fermée ne se redemande pas.
 constexpr int kMostLooksTries = 2;
 
 // LE NOM D'UN SET NEUF se cherche parmi ces rangs au plus : un catalogue de
@@ -706,9 +706,12 @@ void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,
 
 void ArmoryDesk::AskLooksIfDue(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                                const ro::sim::World& world, std::uint32_t now_ms) {
-  // ⚠ L'ONGLET S'EST DESSINÉ À L'IMAGE PRÉCÉDENTE : un joueur qui n'ouvre
-  // jamais la collection ne la fait jamais venir.
-  if (!state.open || !state.looks.tab_drawn || !LooksServed(world) || !armory_.open()) {
+  // À LA PRISE, QUEL QUE SOIT L'ONGLET : le serveur n'annonce un look ouvert
+  // (0x0F85) qu'à une session qui a demandé la collection, et un look neuf se
+  // révèle sur tous les onglets. La demande attend le verdict de l'ouverture,
+  // qui suit sa liste : elle ne part pas sur la même image.
+  if (!state.open || !LooksServed(world) || !armory_.open() ||
+      armory_.InFlight(ArmoryCommand::kOpen, 0)) {
     return;
   }
   const ro::sim::ArmoryLooks& looks = armory_.looks();
@@ -726,6 +729,11 @@ void ArmoryDesk::AskLooksIfDue(const ro::ui::ArmoryWindowState& state, ro::net::
 }
 
 void ArmoryDesk::NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
+  // LA COLLECTION FERMÉE PAR LE SERVEUR ne se redemande plus de la prise.
+  if (verdict.result == ArmoryResult::kUnavailable) {
+    looks_tries_ = kMostLooksTries;
+    return;
+  }
   if (verdict.result != ArmoryResult::kTooFast) {
     return;
   }

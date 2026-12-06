@@ -199,9 +199,10 @@ class ArmoryDesk {
   void ReleaseLock(ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
   // La session tient l'armurerie, la reçoit, ou l'a demandée.
   [[nodiscard]] bool Held() const noexcept;
-  // LA COLLECTION DE LOOKS SE DEMANDE quand l'onglet se dessine, la session
-  // tenant l'armurerie, et seulement si personne ne l'a encore — voir
-  // `kMostLooksTries`. Jamais avant que le joueur n'ouvre l'onglet.
+  // LA COLLECTION DE LOOKS SE DEMANDE À LA PRISE, quel que soit l'onglet : la
+  // session tenant l'armurerie, sa liste reçue et son ouverture jugée, et
+  // seulement si personne ne l'a encore — voir `kMostLooksTries`. Fermée par
+  // le serveur, elle ne se redemande plus de la prise.
   void AskLooksIfDue(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                      const ro::sim::World& world, std::uint32_t now_ms);
   // Ce que le verdict de la demande des looks change à la suivante.

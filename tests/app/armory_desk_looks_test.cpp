@@ -180,34 +180,63 @@ TEST_CASE("sans la règle du serveur, l'onglet Looks ne se montre pas et rien ne
   CHECK_FALSE(ArmoryDesk::LooksServed(bench.world));
 }
 
-TEST_CASE("la collection ne se demande qu'à l'onglet dessiné, la session tenant l'armurerie") {
+TEST_CASE("la collection se demande à la prise, après la liste, onglet Looks fermé") {
   Bench bench(true);
   CHECK(ArmoryDesk::LooksServed(bench.world));
 
-  // L'onglet dessiné avant que l'armurerie ne soit tenue : rien ne part.
+  // Avant que l'armurerie ne soit tenue : rien ne part, même onglet dessiné.
   bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
   REQUIRE(bench.Asked(ArmoryCommand::kOpen));
   bench.Frame(true);
   CHECK(bench.Silent());
-  bench.Feed(ArmoryListStartFrame(1, kMaxPieces, {}));
-  bench.Feed(ArmoryListFrame(kOneSword));
-  bench.Feed(ArmoryListEndFrame(1));
-  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = 1}));
+  {
+    const ArmoryLooksView* looks = bench.Looks();
+    REQUIRE(looks != nullptr);
+    CHECK(looks->unheld);
+  }
 
-  // Tenue, mais l'onglet ne s'est pas dessiné : rien ne part.
+  // La liste arrive : tant qu'elle n'est pas finie, rien ne part.
+  bench.Feed(ArmoryListStartFrame(1, kMaxPieces, {}));
   bench.Frame(false);
   CHECK(bench.Silent());
+  bench.Feed(ArmoryListFrame(kOneSword));
+  bench.Feed(ArmoryListEndFrame(1));
+  // La liste finie, l'ouverture pas encore jugée : rien ne part.
+  bench.Frame(false);
+  CHECK(bench.Silent());
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = 1}));
+
+  // Tenue : la demande part, l'onglet Looks jamais dessiné, et UNE fois.
+  bench.Frame(false);
+  CHECK(bench.Asked(ArmoryCommand::kLooks));
+  bench.Frame(false);
+  CHECK(bench.Silent());
+  CHECK(bench.desk.armory().InFlight(ArmoryCommand::kLooks, 0));
   const ArmoryLooksView* looks = bench.Looks();
   REQUIRE(looks != nullptr);
   CHECK(looks->loading);
   CHECK_FALSE(looks->failed);
+}
 
-  // L'onglet se dessine : la demande part, UNE fois.
-  bench.Frame(true);
-  CHECK(bench.Asked(ArmoryCommand::kLooks));
+TEST_CASE("une collection que le serveur dit fermée ne se redemande pas de la prise") {
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Frame(false);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.LooksVerdict(ArmoryResult::kUnavailable);
+  bench.now_ms += ro::sim::kArmoryLooksCadenceMs;
   bench.Frame(true);
   CHECK(bench.Silent());
-  CHECK(bench.desk.armory().InFlight(ArmoryCommand::kLooks, 0));
+  const ArmoryLooksView* looks = bench.Looks();
+  REQUIRE(looks != nullptr);
+  CHECK(looks->failed);
+
+  // UNE NOUVELLE PRISE la redemande.
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.OpenHeld();
+  bench.Frame(false);
+  CHECK(bench.Asked(ArmoryCommand::kLooks));
 }
 
 TEST_CASE("une collection qui ne vient pas se redemande une fois, puis l'onglet le dit") {

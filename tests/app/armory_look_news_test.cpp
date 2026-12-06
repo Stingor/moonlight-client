@@ -174,6 +174,8 @@ struct Bench {
   ArmoryWindowState state;
   ArmoryDesk desk;
   std::uint32_t now_ms = kNowMs;
+  // L'onglet Looks se dessine-t-il à chaque image ?
+  bool looks_tab_drawn = true;
 
   Bench() : link(ro::test::Connect(server)) {
     world.session().armory_protocol = ro::net::kArmoryProtocolPieces;
@@ -191,7 +193,7 @@ struct Bench {
         (outcome == ro::net::FrameOutcome::kApplied || outcome == ro::net::FrameOutcome::kIgnored));
   }
   void Frame() {
-    state.looks.tab_drawn = true;
+    state.looks.tab_drawn = looks_tab_drawn;
     desk.Apply(ArmoryWindowAction{}, state, link, world, now_ms);
   }
 
@@ -365,6 +367,23 @@ TEST_CASE("Révélation : le dépôt qui ouvre un look le montre, avec son rang,
   closed.reveal_closed = true;
   bench.desk.Apply(closed, bench.state, bench.link, bench.world, bench.now_ms);
   CHECK(RevealOf(bench).looks.empty());
+}
+
+TEST_CASE(
+    "Révélation : l'onglet Looks jamais affiché, un dépôt qui ouvre un look se dit et se montre") {
+  Bench bench;
+  bench.looks_tab_drawn = false;
+  bench.OpenWithLooks(kCatalogue, 1);
+  bench.Deposit();
+  const std::array<std::uint32_t, 1> hat = {kHatLook};
+  bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, hat));
+  bench.DepositDone();
+  const std::vector<std::string> names = {Named(kHatLook)};
+  CHECK(bench.desk.notice() == moonclient::ArmoryLooksOpenedNotice(names).text);
+  const ro::ui::ArmoryRevealView& reveal = RevealOf(bench);
+  REQUIRE(reveal.looks.size() == 1);
+  CHECK(reveal.looks[0].look.item_id == kHatLook);
+  CHECK(reveal.looks[0].rank == 2);
 }
 
 TEST_CASE("Révélation : un look que le joueur n'a pas ouvert se dit sans se montrer") {
