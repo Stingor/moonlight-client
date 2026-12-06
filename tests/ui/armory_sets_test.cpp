@@ -259,6 +259,13 @@ struct PieceSource {
 
 // UNE ARMURERIE FAITE À LA MAIN : une arme à deux mains rangée, une armure
 // portée, un accessoire chez Lyra, un bouclier rangé, un costume rangé.
+// Les places des pièces faites à la main, un bit au rang de chaque place.
+constexpr std::uint16_t kWeaponPlace = 1U << 1U;
+constexpr std::uint16_t kArmorPlace = 1U << 4U;
+constexpr std::uint16_t kShieldPlace = 1U << 5U;
+constexpr std::uint16_t kAccessoryPlaces = (1U << 3U) | (1U << 7U);
+constexpr std::uint16_t kCostumeTopAndMiddle = (1U << 8U) | (1U << 9U);
+
 struct HandMade {
   std::array<ArmoryPieceView, 5> pieces{};
   std::array<ArmorySetPlaceView, 5> places{};
@@ -278,12 +285,17 @@ struct HandMade {
     };
     piece(0, ArmoryFamily::kWeapon, ArmoryPlace::kStored);
     pieces[0].two_handed = true;
+    pieces[0].general_places = kWeaponPlace;
     piece(1, ArmoryFamily::kArmor, ArmoryPlace::kOnMe);
     pieces[1].worn = true;
+    pieces[1].general_places = kArmorPlace;
     piece(2, ArmoryFamily::kAccessory, ArmoryPlace::kElsewhere);
     pieces[2].holder = ro::test_support::kSampleHolder;
+    pieces[2].general_places = kAccessoryPlaces;
     piece(3, ArmoryFamily::kShield, ArmoryPlace::kStored);
+    pieces[3].general_places = kShieldPlace;
     piece(4, ArmoryFamily::kCostume, ArmoryPlace::kStored);
+    pieces[4].costume_places = kCostumeTopAndMiddle;
     places = {ArmorySetPlaceView{.place = 1, .piece_no = 1U}, ArmorySetPlaceView{.place = 5},
               ArmorySetPlaceView{.place = 4, .piece_no = 2U},
               ArmorySetPlaceView{.place = 3, .piece_no = 3U}, ArmorySetPlaceView{.place = 9}};
@@ -355,31 +367,6 @@ TEST_CASE("Armurerie : le bilan d'un set, son geste et son résumé", "[ui][armo
   SECTION("un set vide") {
     made.costume.places = {};
     CHECK(made.Summary(made.costume) == "Set vide");
-  }
-  SECTION("ce qu'une place prend") {
-    CHECK(ro::ui::ArmoryPieceFits(made.pieces[0], ArmoryLayer::kGeneral, 1));
-    CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[0], ArmoryLayer::kGeneral, 5));
-    // Une arme d'une main vise aussi la main gauche ; le serveur juge le métier.
-    ArmoryPieceView one_hand = made.pieces[0];
-    one_hand.two_handed = false;
-    CHECK(ro::ui::ArmoryPieceFits(one_hand, ArmoryLayer::kGeneral, 5));
-    CHECK(ro::ui::ArmoryPieceFits(one_hand, ArmoryLayer::kGeneral, 1));
-    CHECK_FALSE(ro::ui::ArmoryPieceFits(one_hand, ArmoryLayer::kGeneral, 4));
-    CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[0], ArmoryLayer::kCostume, 1));
-    CHECK(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kCostume, 9));
-    CHECK_FALSE(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kGeneral, 9));
-    // L'ÉTAGE COSTUME N'A QUE LES TROIS COIFFES ET LA CAPE, comme au serveur.
-    for (std::uint8_t place = 0; place < ro::ui::kArmoryPlaceCount; ++place) {
-      INFO(static_cast<int>(place));
-      const bool costume_place = place == 0 || place == 2 || place == 8 || place == 9;
-      CHECK(ro::ui::ArmoryLayerHasPlace(ArmoryLayer::kCostume, place) == costume_place);
-      CHECK(ro::ui::ArmoryPieceFits(made.pieces[4], ArmoryLayer::kCostume, place) == costume_place);
-      CHECK(ro::ui::ArmoryLayerHasPlace(ArmoryLayer::kGeneral, place));
-    }
-    // Un set Costume n'a que son étage.
-    CHECK_FALSE(ro::ui::ArmorySetOffersLayer(ArmoryLayer::kCostume, ArmoryLayer::kGeneral));
-    CHECK(ro::ui::ArmorySetOffersLayer(ArmoryLayer::kGeneral, ArmoryLayer::kCostume));
-    CHECK(ro::ui::ArmoryPieceFits(made.pieces[2], ArmoryLayer::kGeneral, 7));
   }
 }
 

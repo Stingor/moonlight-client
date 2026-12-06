@@ -56,6 +56,35 @@ TEST_CASE("Armurerie : les deux mains se lisent dans la base, pas dans le masque
   CHECK_FALSE(moonclient::ArmoryTwoHanded(&db, kUnknown));
 }
 
+TEST_CASE("Armurerie : les places d'un set se lisent dans les emplacements de l'objet",
+          "[app][armory]") {
+  using namespace ro::sim;
+  using moonclient::ArmorySetPlacesOf;
+  constexpr auto kBit = [](unsigned place) { return static_cast<std::uint16_t>(1U << place); };
+  // Une cape costume ne tient que la cape costume.
+  CHECK(ArmorySetPlacesOf(kEquipCostumeGarment, false).costume == kBit(2));
+  CHECK(ArmorySetPlacesOf(kEquipCostumeGarment, false).general == 0);
+  // Une coiffe haute ne tient que la coiffe haute ; une coiffe sur deux étages,
+  // les deux.
+  CHECK(ArmorySetPlacesOf(kEquipHeadTop, false).general == kBit(8));
+  CHECK(ArmorySetPlacesOf(kEquipHeadTop | kEquipHeadMid, false).general == (kBit(8) | kBit(9)));
+  CHECK(ArmorySetPlacesOf(kEquipCostumeHeadTop | kEquipCostumeHeadLow, false).costume ==
+        (kBit(8) | kBit(0)));
+  // Une arme d'une main tient aussi la main gauche ; une arme à deux mains,
+  // la droite seule, quelle que soit la main gauche que déclare son masque.
+  CHECK(ArmorySetPlacesOf(kEquipWeapon, false).general == (kBit(1) | kBit(5)));
+  CHECK(ArmorySetPlacesOf(kEquipWeapon | kEquipShield, true).general == kBit(1));
+  CHECK(ArmorySetPlacesOf(kEquipWeapon | kEquipShield, false).general == (kBit(1) | kBit(5)));
+  CHECK(ArmorySetPlacesOf(kEquipShield, false).general == kBit(5));
+  // Un accessoire des deux côtés tient les deux places ; d'un seul, une.
+  CHECK(ArmorySetPlacesOf(kEquipAccessoryLeft | kEquipAccessoryRight, false).general ==
+        (kBit(3) | kBit(7)));
+  CHECK(ArmorySetPlacesOf(kEquipAccessoryLeft, false).general == kBit(7));
+  // Ni l'ombre ni le costume au sol ne tiennent de place.
+  CHECK(ArmorySetPlacesOf(kEquipShadowArmor | kEquipCostumeFloor, false).general == 0);
+  CHECK(ArmorySetPlacesOf(kEquipShadowArmor | kEquipCostumeFloor, false).costume == 0);
+}
+
 TEST_CASE("Armurerie : un objet du sac ne répond que d'une pièce sur moi", "[app][armory]") {
   // Deux dagues identiques sorties, photographiées aux places 30 et 31.
   const std::vector<ro::sim::ArmoryPiece> pieces = {OnMe(1, kFirstSlot), OnMe(2, kSecondSlot)};

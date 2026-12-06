@@ -877,6 +877,7 @@ add_executable(ro_tests
     ui/armory_on_me_test.cpp
     ui/armory_samples.cpp
     ui/armory_sets_test.cpp
+    ui/armory_set_places_test.cpp
     ui/armory_window_test.cpp
     ui/mvp_tracker_parts_test.cpp
     ui/mvp_tracker_window_test.cpp

@@ -189,6 +189,12 @@ struct ArmoryPieceView {
   // UNE ARME À DEUX MAINS : dans un set, elle tient aussi la place du
   // bouclier.
   bool two_handed = false;
+  // LES PLACES QU'ELLE PEUT TENIR DANS UN SET, à chaque étage : un bit au rang
+  // de chaque place, d'après les emplacements de l'objet, comme le serveur
+  // les juge. Une cape costume ne tient que la cape, une coiffe haute que la
+  // coiffe haute.
+  std::uint16_t general_places = 0;
+  std::uint16_t costume_places = 0;
   // UNE COMMANDE LA CONCERNANT EST PARTIE, sans réponse encore : son geste se
   // grise, pour qu'un second clic ne la redemande pas.
   bool pending = false;

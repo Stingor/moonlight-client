@@ -62,6 +62,21 @@ struct ArmoryTables {
 // objet qu'elle ignore : la fenêtre ne prétend rien qu'elle ne sait.
 [[nodiscard]] bool ArmoryTwoHanded(const ro::vfs::ServerDb* db, std::uint32_t item_id);
 
+// LES PLACES D'UN SET QU'UNE PIÈCE PEUT TENIR, un bit au rang de chaque place.
+struct ArmorySetPlaces {
+  std::uint16_t general = 0;
+  std::uint16_t costume = 0;
+};
+
+// CE QUE LE SERVEUR ACCEPTE : à l'étage Général, une place par emplacement de
+// l'objet, le rang d'une place étant celui de son bit ; à l'étage Costume, les
+// trois coiffes et la cape costume. Une arme tient la main droite, et la
+// gauche si elle n'est pas à deux mains — d'après `two_handed`, jamais
+// d'après la main gauche du masque, qu'un métier à deux armes déclare pour
+// une dague.
+[[nodiscard]] ArmorySetPlaces ArmorySetPlacesOf(std::uint32_t wearable_at,
+                                                bool two_handed) noexcept;
+
 // LES PIÈCES « SUR MOI », RETROUVÉES DANS LE SAC : une entrée par pièce, au
 // même rang, nulle pour une pièce qui n'est pas sur moi ou que le sac n'a plus.
 //

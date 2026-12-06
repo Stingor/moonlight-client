@@ -37,12 +37,6 @@ namespace {
   return text;
 }
 
-// LA FAMILLE QUE CHAQUE PLACE GÉNÉRALE PREND, par rang de place.
-constexpr std::array<ArmoryFamily, kArmoryPlaceCount> kPlaceFamilies = {
-    ArmoryFamily::kHead,  ArmoryFamily::kWeapon, ArmoryFamily::kGarment, ArmoryFamily::kAccessory,
-    ArmoryFamily::kArmor, ArmoryFamily::kShield, ArmoryFamily::kShoes,   ArmoryFamily::kAccessory,
-    ArmoryFamily::kHead,  ArmoryFamily::kHead};
-
 // LES PLACES DE L'ÉTAGE COSTUME, un bit par rang : coiffe basse, cape, coiffe
 // haute, coiffe du milieu.
 constexpr std::uint16_t kCostumePlaces = (1U << 0U) | (1U << 2U) | (1U << 8U) | (1U << 9U);
@@ -173,13 +167,9 @@ bool ArmoryPieceFits(const ArmoryPieceView& piece, ArmoryLayer layer, std::uint8
   if (!ArmoryLayerHasPlace(layer, place)) {
     return false;
   }
-  if (layer == ArmoryLayer::kCostume) {
-    return piece.family == ArmoryFamily::kCostume;
-  }
-  if (place == kArmoryShieldPlace && piece.family == ArmoryFamily::kWeapon) {
-    return !piece.two_handed;
-  }
-  return piece.family == kPlaceFamilies[place];
+  const std::uint16_t places =
+      layer == ArmoryLayer::kCostume ? piece.costume_places : piece.general_places;
+  return ((places >> place) & 1U) != 0;
 }
 
 const char* ArmoryPlaceLabel(std::uint8_t place) {

@@ -13,6 +13,23 @@ using ro::ui::ArmoryLayer;
 using ro::ui::ArmoryPlace;
 using ro::ui::ArmorySetPlaceView;
 
+// LES PLACES D'UN SET QUE TIENT LA PIÈCE TYPE DE CHAQUE FAMILLE, un bit au rang
+// de chaque place, dans l'ordre de `ArmoryFamily` : une coiffe sur les trois
+// étages de tête, une arme d'une main aux deux mains, un anneau aux deux
+// accessoires, des ailes costume aux trois coiffes et à la cape.
+constexpr std::uint16_t Bit(unsigned place) { return static_cast<std::uint16_t>(1U << place); }
+constexpr std::array<std::uint16_t, ro::ui::kArmoryFamilyCount> kGeneralPlaces = {
+    static_cast<std::uint16_t>(Bit(0) | Bit(8) | Bit(9)),
+    static_cast<std::uint16_t>(Bit(1) | Bit(5)),
+    Bit(4),
+    Bit(5),
+    Bit(2),
+    Bit(6),
+    static_cast<std::uint16_t>(Bit(3) | Bit(7)),
+    0};
+constexpr std::uint16_t kCostumeWings =
+    static_cast<std::uint16_t>(Bit(0) | Bit(2) | Bit(8) | Bit(9));
+
 // Un nom de base par famille, dans l'ordre de `ArmoryFamily`.
 constexpr std::array<std::string_view, ro::ui::kArmoryFamilyCount> kFamilyNames = {
     "Helm", "Blade", "Coat", "Buckler", "Muffler", "Boots", "Ring", "Costume Wings"};
@@ -99,6 +116,11 @@ ArmorySample::ArmorySample(int piece_count, int set_count) {
     shown.wearable_here = rank % 2 == 0;
     shown.two_handed =
         shown.family == ArmoryFamily::kWeapon && rank % kTwoHandedCycle == kTwoHandedRank;
+    shown.general_places = kGeneralPlaces[family];
+    if (shown.two_handed) {
+      shown.general_places = Bit(1);
+    }
+    shown.costume_places = shown.family == ArmoryFamily::kCostume ? kCostumeWings : 0;
     if (rank % kOnMeEvery == 0) {
       shown.place = ArmoryPlace::kOnMe;
       shown.worn = rank % kWornEvery == 0;

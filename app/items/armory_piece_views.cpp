@@ -1,6 +1,7 @@
 #include "items/armory_piece_views.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <string_view>
 #include <utility>
@@ -139,6 +140,38 @@ ArmoryFamily ArmoryFamilyOf(std::uint32_t wearable_at) noexcept {
   return ArmoryFamily::kArmor;
 }
 
+ArmorySetPlaces ArmorySetPlacesOf(std::uint32_t wearable_at, bool two_handed) noexcept {
+  using namespace ro::sim;
+  static_assert(kEquipHeadLow == 1U << 0U && kEquipWeapon == 1U << 1U &&
+                    kEquipGarment == 1U << 2U && kEquipAccessoryRight == 1U << 3U &&
+                    kEquipArmor == 1U << 4U && kEquipShield == 1U << 5U &&
+                    kEquipShoes == 1U << 6U && kEquipAccessoryLeft == 1U << 7U &&
+                    kEquipHeadTop == 1U << 8U && kEquipHeadMid == 1U << 9U,
+                "les places générales d'un set suivent le rang des bits d'emplacement");
+  constexpr std::uint32_t kGeneralBits = (1U << ro::ui::kArmoryPlaceCount) - 1U;
+  constexpr std::uint32_t kShieldBit = 1U << ro::ui::kArmoryShieldPlace;
+  ArmorySetPlaces places;
+  std::uint32_t general = wearable_at & kGeneralBits;
+  if ((wearable_at & kEquipWeapon) != 0) {
+    general = two_handed ? general & ~kShieldBit : general | kShieldBit;
+  }
+  places.general = static_cast<std::uint16_t>(general);
+  struct CostumeBit {
+    std::uint32_t bit = 0;
+    unsigned place = 0;
+  };
+  constexpr std::array<CostumeBit, 4> kCostume = {{{.bit = kEquipCostumeHeadLow, .place = 0},
+                                                   {.bit = kEquipCostumeGarment, .place = 2},
+                                                   {.bit = kEquipCostumeHeadTop, .place = 8},
+                                                   {.bit = kEquipCostumeHeadMid, .place = 9}}};
+  for (const auto& [bit, place] : kCostume) {
+    if ((wearable_at & bit) != 0) {
+      places.costume = static_cast<std::uint16_t>(places.costume | (1U << place));
+    }
+  }
+  return places;
+}
+
 bool ArmoryTwoHanded(const ro::vfs::ServerDb* db, std::uint32_t item_id) {
   const ro::vfs::ServerItem* const item =
       db != nullptr && db->known() ? db->FindItem(item_id) : nullptr;
@@ -237,6 +270,9 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     view.place = PlaceOf(piece.where);
     view.wearable_here = piece.wearable_here;
     view.two_handed = ArmoryTwoHanded(tables.server_db, piece.item.item_id);
+    const ArmorySetPlaces places = ArmorySetPlacesOf(piece.item.wearable_at, view.two_handed);
+    view.general_places = places.general;
+    view.costume_places = places.costume;
     view.holder = armory.HolderName(piece);
     view.pending = armory.PiecePending(piece.piece_no);
     // SUR MOI : le sac dit si elle est portée, et si un dépôt de sa place est
