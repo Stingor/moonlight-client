@@ -545,14 +545,14 @@ TEST_CASE("Une ouverture que le serveur a tue ne fait pas écarter les listes su
   // — le serveur tait ses refus au-delà de sa cadence.
   bench.Toggle();
   REQUIRE(bench.Asked(ArmoryCommand::kOpen));
-  const std::uint32_t answered = bench.open_serial;
-  bench.ServeList(answered);
+  const std::uint32_t answered_serial = bench.open_serial;
+  bench.ServeList(answered_serial);
   REQUIRE(bench.desk.armory().open());
   bench.Toggle();
   REQUIRE(bench.Asked(ArmoryCommand::kClose));
   bench.Toggle();
   REQUIRE(bench.Asked(ArmoryCommand::kOpen));
-  CHECK(bench.open_serial != answered);
+  CHECK(bench.open_serial != answered_serial);
   bench.Toggle();
   REQUIRE(bench.Asked(ArmoryCommand::kClose));
 
