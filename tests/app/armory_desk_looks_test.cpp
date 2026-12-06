@@ -254,6 +254,83 @@ TEST_CASE("la collection arrivée se montre, ne se redemande pas, et s'oublie à
   CHECK(bench.desk.armory().looks().looks().empty());
 }
 
+TEST_CASE("une nouvelle prise ne garde pas une collection périmée") {
+  constexpr std::uint32_t kHat = 19500;
+  constexpr std::uint32_t kCape = 20500;
+  constexpr std::uint16_t kHatSprite = 300;
+  constexpr std::uint16_t kCapeSprite = 60;
+  const std::array<std::uint32_t, 1> cape = {kCape};
+  const auto total = static_cast<std::uint16_t>(kOneSword.size());
+  const std::vector<ro::test_support::ArmoryLookSpec> before = {
+      {.item_id = kHat, .sprite = kHatSprite, .flags = ro::test_support::kArmoryLookAcquiredWire},
+      {.item_id = kCape, .sprite = kCapeSprite, .flags = ro::test_support::kArmoryLookGarmentWire}};
+  // Un autre compte de jeu a ouvert la cape pendant que celui-ci la rendait.
+  const std::vector<ro::test_support::ArmoryLookSpec> after = {
+      before[0],
+      {.item_id = kCape,
+       .sprite = kCapeSprite,
+       .flags = static_cast<std::uint8_t>(ro::test_support::kArmoryLookAcquiredWire |
+                                          ro::test_support::kArmoryLookGarmentWire)}};
+
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Frame(true);
+  REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+  bench.Feed(ro::test_support::ArmoryLookListFrame(2, 1, 0, before));
+  bench.LooksVerdict(ArmoryResult::kOk);
+  REQUIRE(bench.desk.armory().looks().complete());
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+
+  SECTION("la prise aboutit : la collection se redemande, et arrive à jour") {
+    // L'ORDRE DU SERVEUR : les looks relus en prenant le verrou, juste avant
+    // le verdict de l'ouverture — avant la liste des pièces, ou après.
+    SECTION("annoncés avant la liste des pièces") {
+      bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, cape));
+      bench.Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
+      bench.Feed(ArmoryListFrame(kOneSword));
+      bench.Feed(ArmoryListEndFrame(total));
+    }
+    SECTION("annoncés après la liste des pièces") {
+      bench.Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
+      bench.Feed(ArmoryListFrame(kOneSword));
+      bench.Feed(ArmoryListEndFrame(total));
+      bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, cape));
+    }
+    bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = total}));
+    REQUIRE(bench.desk.armory().open());
+    // Aucune liste de la prise d'avant ne survit pour rester périmée.
+    CHECK(bench.desk.armory().looks().looks().empty());
+    CHECK(bench.desk.armory().looks().acquired() == 0);
+
+    bench.Frame(true);
+    REQUIRE(bench.Asked(ArmoryCommand::kLooks));
+    bench.Feed(ro::test_support::ArmoryLookListFrame(2, 2, 0, after));
+    bench.LooksVerdict(ArmoryResult::kOk);
+    const ArmoryLooksView* view = bench.Looks();
+    REQUIRE(view != nullptr);
+    REQUIRE(view->looks.size() == 2);
+    CHECK(view->looks[1].acquired);
+    CHECK(bench.desk.armory().looks().acquired() == 2);
+  }
+
+  SECTION("la prise abandonnée en vol n'applique rien") {
+    bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+    REQUIRE(bench.Asked(ArmoryCommand::kClose));
+    bench.Feed(ro::test_support::ArmoryLookOpenedFrame(2, cape));
+    bench.Feed(ArmoryListStartFrame(total, kMaxPieces, {}));
+    bench.Feed(ArmoryListFrame(kOneSword));
+    bench.Feed(ArmoryListEndFrame(total));
+    bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = total}));
+    CHECK_FALSE(bench.desk.armory().open());
+    CHECK(bench.desk.armory().looks().looks().empty());
+    CHECK(bench.desk.armory().looks().acquired() == 0);
+  }
+}
+
 TEST_CASE("un autre refus de la demande des looks se dit") {
   Bench bench(true);
   bench.OpenHeld();
