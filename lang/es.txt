@@ -27085,3 +27085,6 @@ tr: {} traje(s) se queda(n) en el Inventory: la armería no tiene más espacio p
 
 fr: Ce n'est pas l'item choisi pour cette place.
 tr: No es el objeto elegido para este lugar.
+
+fr: Le serveur envoie l'armurerie dans un format que ce client ne lit pas : le client doit être mis à jour.
+tr: El servidor envía la armería en un formato que este cliente no puede leer: hay que actualizar el cliente.

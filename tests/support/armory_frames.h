@@ -111,6 +111,23 @@ inline std::vector<std::uint8_t> ArmoryListStartFrame(
   return Sealed(std::move(bytes));
 }
 
+// LE DÉBUT DE LISTE D'UN SERVEUR D'AVANT LES DEUX ÉTAGÈRES, à un seul plafond :
+// [total:2][max_pieces:2][holder_count:1] puis les noms. Le client le refuse.
+inline std::vector<std::uint8_t> ArmoryOldListStartFrame(std::uint16_t total,
+                                                         std::uint16_t max_pieces,
+                                                         const std::vector<std::string>& names) {
+  std::vector<std::uint8_t> bytes = Opened(proto::ZcMoonlightArmoryListStart::kOpcode);
+  PutU16(bytes, total);
+  PutU16(bytes, max_pieces);
+  bytes.push_back(static_cast<std::uint8_t>(names.size()));
+  for (const std::string& name : names) {
+    for (std::size_t at = 0; at < kArmoryNameBytes; ++at) {
+      bytes.push_back(at < name.size() ? static_cast<std::uint8_t>(name[at]) : 0);
+    }
+  }
+  return Sealed(std::move(bytes));
+}
+
 inline std::vector<std::uint8_t> ArmoryListFrame(std::span<const ArmoryEntrySpec> entries,
                                                  int announced = -1) {
   std::vector<std::uint8_t> bytes = Opened(proto::ZcMoonlightArmoryList::kOpcode);

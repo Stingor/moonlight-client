@@ -27085,3 +27085,6 @@ tr: {} costume(s) remain in the Inventory: the armory has no room left for costu
 
 fr: Ce n'est pas l'item choisi pour cette place.
 tr: It is not the item chosen for this place.
+
+fr: Le serveur envoie l'armurerie dans un format que ce client ne lit pas : le client doit être mis à jour.
+tr: The server sends the armory in a format this client cannot read: the client needs to be updated.

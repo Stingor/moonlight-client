@@ -66,6 +66,7 @@ void Armory::ForgetPieces() {
 
 void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces, std::uint16_t max_costumes,
                        std::vector<std::string> holder_names) {
+  list_begun_ = true;
   list_skipped_ = !pending_opens_.empty() && pending_opens_.front().abandoned;
   if (list_skipped_) {
     return;
@@ -219,12 +220,14 @@ std::optional<bool> Armory::AnswerOpen(std::uint32_t serial) {
 void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   ArmoryVerdict verdict = received;
   bool list_skipped = false;
+  bool listed = false;
   bool superseded = false;
   if (verdict.command == ArmoryCommand::kOpen) {
     // LE VERDICT D'UNE OUVERTURE ABANDONNÉE : il ne dit rien, ne lève la
     // commande d'aucune ouverture plus récente, et ne juge pas la session.
     const std::optional<bool> abandoned = AnswerOpen(verdict.arg);
     list_skipped = std::exchange(list_skipped_, false);
+    listed = std::exchange(list_begun_, false);
     if (abandoned.value_or(false)) {
       return;
     }
@@ -258,7 +261,7 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
 
   // Ce que le verdict dit de la SESSION, jamais des pièces.
   if (verdict.command == ArmoryCommand::kOpen) {
-    JudgeOpen(verdict.result, sent_ms);
+    JudgeOpen(verdict.result, sent_ms, listed);
     // SA LISTE A ÉTÉ ÉCARTÉE, prise pour celle d'une ouverture abandonnée que
     // le serveur avait tue : la session tient l'armurerie sans liste, et la
     // fenêtre la redemande.
@@ -297,9 +300,21 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   }
 }
 
-void Armory::JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms) {
+void Armory::JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms, bool listed) {
   switch (result) {
     case ArmoryResult::kOk:
+      // 🔴 SANS DÉBUT DE LISTE LU, PAS D'ARMURERIE : ouverte vide, elle se
+      // dirait pleine sous deux plafonds nuls et refuserait tout dépôt sans
+      // que rien n'en dise la raison.
+      if (!listed) {
+        ForgetPieces();
+        looks_.Forget();
+        open_ = false;
+        blocked_ = false;
+        list_unreadable_ = true;
+        return;
+      }
+      list_unreadable_ = false;
       open_ = true;
       blocked_ = false;
       return;
@@ -354,6 +369,8 @@ void Armory::Close() {
     pending.abandoned = true;
   }
   list_skipped_ = false;
+  list_begun_ = false;
+  list_unreadable_ = false;
   open_due_ms_.reset();
   ForgetPieces();
   looks_.Forget();

@@ -96,6 +96,8 @@ enum class ArmoryLocalRefusal : std::uint8_t {
   // La pièce qu'un dépôt a rangée n'est pas l'objet que le joueur avait choisi
   // pour la place : l'objet de cette place du sac a changé en route.
   kNotChosenItem,
+  // Le serveur a ouvert l'armurerie sans liste que ce client sache lire.
+  kUnreadableList,
 };
 
 [[nodiscard]] std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal);

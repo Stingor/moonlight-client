@@ -35,6 +35,7 @@ using ro::test_support::ArmoryEntrySpec;
 using ro::test_support::ArmoryListEndFrame;
 using ro::test_support::ArmoryListFrame;
 using ro::test_support::ArmoryListStartFrame;
+using ro::test_support::ArmoryOldListStartFrame;
 using ro::test_support::ArmoryPieceFrame;
 using ro::test_support::ArmoryVerdictFrame;
 using ro::test_support::FrameOf;
@@ -50,7 +51,6 @@ constexpr std::uint8_t kWearableHereEntry = 0x01;
 constexpr std::uint8_t kCostumeEntry = 0x02;
 // Le verdict « étagère des costumes pleine », tel que le serveur l'écrit.
 constexpr std::uint8_t kCostumesFullWire = 28;
-constexpr std::size_t kHolderNameBytes = 24;
 
 [[nodiscard]] constexpr std::uint8_t Wire(ArmoryCommand command) {
   return static_cast<std::uint8_t>(command);
@@ -69,24 +69,6 @@ constexpr std::size_t kHolderNameBytes = 24;
                          .flags = kCostumeEntry,
                          .type = kArmorType,
                          .location = ro::sim::kEquipCostumeHeadTop};
-}
-
-// LE DÉBUT DE LISTE DE L'ANCIEN SERVEUR, à un seul plafond :
-// [total:2][max_pieces:2][holder_count:1] puis les noms de 24 octets.
-[[nodiscard]] std::vector<std::uint8_t> OldListStartFrame(std::uint16_t total,
-                                                          std::uint16_t max_pieces,
-                                                          const std::vector<std::string>& names) {
-  std::vector<std::uint8_t> bytes =
-      ro::test_support::Opened(ro::proto::ZcMoonlightArmoryListStart::kOpcode);
-  ro::test_support::PutU16(bytes, total);
-  ro::test_support::PutU16(bytes, max_pieces);
-  bytes.push_back(static_cast<std::uint8_t>(names.size()));
-  for (const std::string& name : names) {
-    for (std::size_t at = 0; at < kHolderNameBytes; ++at) {
-      bytes.push_back(at < name.size() ? static_cast<std::uint8_t>(name[at]) : 0);
-    }
-  }
-  return ro::test_support::Sealed(std::move(bytes));
 }
 
 // Une armurerie ouverte sur ces lignes, sous les deux plafonds.
@@ -142,16 +124,38 @@ TEST_CASE("Armurerie, étagères : le début de liste de l'ancien serveur est re
   // Sans noms, il a deux octets de moins que la plus courte trame admise ; avec
   // un nom, sa queue ne tombe plus sur des noms entiers. Aucun des deux ne se
   // lit comme un plafond de costumes fait de deux octets de nom.
-  CHECK_FALSE(ro::net::DecodeArmoryListStart(OldListStartFrame(3, kMaxPieces, {})));
-  CHECK_FALSE(ro::net::DecodeArmoryListStart(OldListStartFrame(3, kMaxPieces, {"Aldric"})));
-  CHECK_FALSE(ro::net::DecodeArmoryListStart(OldListStartFrame(3, kMaxPieces, {"Aldric", "Lyra"})));
+  CHECK_FALSE(ro::net::DecodeArmoryListStart(ArmoryOldListStartFrame(3, kMaxPieces, {})));
+  CHECK_FALSE(ro::net::DecodeArmoryListStart(ArmoryOldListStartFrame(3, kMaxPieces, {"Aldric"})));
+  CHECK_FALSE(
+      ro::net::DecodeArmoryListStart(ArmoryOldListStartFrame(3, kMaxPieces, {"Aldric", "Lyra"})));
 
   // Appliqué, il n'ouvre rien et ne touche à rien.
   Armory armory;
-  CHECK(ApplyArmoryFrame(FrameOf(OldListStartFrame(0, kMaxPieces, {"Aldric"})), armory) ==
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryOldListStartFrame(0, kMaxPieces, {"Aldric"})), armory) ==
         FrameOutcome::kUndecodable);
   CHECK_FALSE(armory.open());
   CHECK(armory.max_pieces() == 0);
+}
+
+TEST_CASE("Armurerie, étagères : l'ouverture d'un serveur à l'ancien format ne tient rien",
+          "[net][armory][shelves]") {
+  // La séquence entière : le début de liste refusé, la liste et sa fin sans
+  // liste où se poser, puis le verdict qui dit l'ouverture faite.
+  Armory armory;
+  armory.NoteSent(ArmoryCommand::kOpen, 0, 0);
+  const std::vector<ArmoryEntrySpec> entries = {Piece(1), Costume(2)};
+  const auto count = static_cast<std::uint16_t>(entries.size());
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryOldListStartFrame(count, kMaxPieces, {})), armory) ==
+        FrameOutcome::kUndecodable);
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryListFrame(entries)), armory) == FrameOutcome::kIgnored);
+  CHECK(ApplyArmoryFrame(FrameOf(ArmoryListEndFrame(count)), armory) != FrameOutcome::kUndecodable);
+  CHECK(ApplyArmoryFrame(
+            FrameOf(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = count})),
+            armory) == FrameOutcome::kApplied);
+  CHECK_FALSE(armory.open());
+  CHECK(armory.list_unreadable());
+  CHECK_FALSE(armory.list_incomplete());
+  CHECK_FALSE(armory.InFlight(ArmoryCommand::kOpen, 0));
 }
 
 TEST_CASE("Armurerie, étagères : une entrée dit sa famille par le drapeau 0x02",

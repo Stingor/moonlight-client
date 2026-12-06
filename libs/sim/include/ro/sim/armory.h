@@ -469,6 +469,10 @@ class Armory {
   [[nodiscard]] bool receiving() const noexcept { return receiving_; }
   // LA DERNIÈRE LISTE S'EST TERMINÉE SUR UN COMPTE FAUX.
   [[nodiscard]] bool list_incomplete() const noexcept { return list_incomplete_; }
+  // LE SERVEUR A DIT L'OUVERTURE FAITE SANS DÉBUT DE LISTE LISIBLE : il parle
+  // un format que ce client ne lit pas. La session ne tient rien, et la
+  // redemander ne rendrait pas la liste plus lisible.
+  [[nodiscard]] bool list_unreadable() const noexcept { return list_unreadable_; }
   // Les plafonds du compte Moonlight ; zéro tant que leur liste n'est pas
   // arrivée.
   [[nodiscard]] int max_pieces() const noexcept { return max_pieces_; }
@@ -509,8 +513,9 @@ class Armory {
 
  private:
   void Upsert(const ArmoryPiece& piece);
-  // Ce que le verdict d'une ouverture en cours dit de la session.
-  void JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms);
+  // Ce que le verdict d'une ouverture en cours dit de la session. `listed` :
+  // un début de liste est arrivé pour elle.
+  void JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms, bool listed);
   // RETIRE L'OUVERTURE À LAQUELLE UN VERDICT RÉPOND, et celles, plus
   // anciennes, que le serveur a tues. Vrai si elle était abandonnée ; rien
   // si aucune ouverture n'attend ce numéro.
@@ -557,6 +562,10 @@ class Armory {
   // La dernière liste a été écartée, prise pour la réponse d'une ouverture
   // abandonnée ; le verdict qui suit dit si elle l'était.
   bool list_skipped_ = false;
+  // Un début de liste est arrivé depuis le dernier verdict d'ouverture : le
+  // serveur envoie toujours le sien avant de dire l'ouverture faite.
+  bool list_begun_ = false;
+  bool list_unreadable_ = false;
   std::optional<std::uint32_t> open_due_ms_;
 
   bool unworn_running_ = false;

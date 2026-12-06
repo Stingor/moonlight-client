@@ -611,6 +611,12 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
       return;
     }
   }
+  // OUVERTE SANS LISTE LISIBLE : la session ne tient rien, et le joueur lit
+  // pourquoi.
+  if (verdict.command == ArmoryCommand::kOpen && armory_.list_unreadable()) {
+    Refuse(ArmoryLocalRefusal::kUnreadableList, now_ms);
+    return;
+  }
   if (verdict.command == ArmoryCommand::kOpen && verdict.result == ArmoryResult::kOk &&
       !armory_.list_incomplete()) {
     reopen_tries_ = 0;

@@ -278,6 +278,47 @@ TEST_CASE("Armurerie, étagères : une pièce sortie puis raffinée revient malg
   CHECK(bench.Compose().unworn_count == 3);
 }
 
+TEST_CASE("Armurerie, étagères : un serveur d'avant les étagères n'ouvre pas une armurerie vide",
+          "[app][armory][shelves]") {
+  // La réponse entière d'un serveur à un seul plafond : son début de liste,
+  // que le client refuse, une liste et sa fin qu'il n'a donc plus où poser,
+  // et le verdict qui dit l'ouverture faite.
+  Bench bench;
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
+  const auto apply = [&bench](std::vector<std::uint8_t> bytes) {
+    return bench.desk.ApplyFrame(FrameOf(std::move(bytes)), bench.now_ms);
+  };
+  const auto count = static_cast<std::uint16_t>(kEntries.size());
+  CHECK(apply(ro::test_support::ArmoryOldListStartFrame(count, kPieceRows, {})) ==
+        ro::net::FrameOutcome::kUndecodable);
+  CHECK(apply(ArmoryListFrame(kEntries)) == ro::net::FrameOutcome::kIgnored);
+  CHECK(apply(ArmoryListEndFrame(count)) != ro::net::FrameOutcome::kUndecodable);
+  CHECK(apply(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = count})) ==
+        ro::net::FrameOutcome::kApplied);
+
+  CHECK_FALSE(bench.desk.armory().open());
+  CHECK(bench.desk.armory().list_unreadable());
+  const ro::ui::ArmoryView& view = bench.Compose();
+  CHECK(view.unheld);
+  CHECK_FALSE(view.loading);
+  CHECK(view.pieces.empty());
+  CHECK(view.notice_tone == ArmoryTone::kRefusal);
+  CHECK(view.notice ==
+        moonclient::ArmoryLocalRefusalText(moonclient::ArmoryLocalRefusal::kUnreadableList));
+  // La fenêtre offre de réessayer, comme pour toute armurerie non tenue.
+  CHECK(view.retry_offered);
+
+  // Un serveur à jour, à l'ouverture suivante : la session la tient.
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  (void)bench.Command(150);
+  // Fermée, la fenêtre oublie ce que la dernière ouverture a dit.
+  CHECK_FALSE(bench.desk.armory().list_unreadable());
+  bench.OpenUnder(kPieceRows, 5);
+  CHECK(bench.desk.armory().open());
+  CHECK_FALSE(bench.desk.armory().list_unreadable());
+}
+
 TEST_CASE("Armurerie, étagères : le refus 28 se dit par l'étagère des costumes",
           "[app][armory][shelves]") {
   Bench bench;

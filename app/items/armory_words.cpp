@@ -309,6 +309,10 @@ std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
       return Tr("Le serveur n'a pas répondu à temps : réessayez dans un instant.");
     case ArmoryLocalRefusal::kNotChosenItem:
       return Tr("Ce n'est pas l'item choisi pour cette place.");
+    case ArmoryLocalRefusal::kUnreadableList:
+      return Tr(
+          "Le serveur envoie l'armurerie dans un format que ce client ne lit pas : "
+          "le client doit être mis à jour.");
   }
   return {};
 }
