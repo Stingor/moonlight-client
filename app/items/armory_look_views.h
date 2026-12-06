@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-#include "ro/render/item_icons.h"
 #include "ro/sim/armory_looks.h"
 #include "ro/ui/armory_look_model.h"
 
@@ -44,7 +43,7 @@ class ArmoryLookViews {
   // a pu libérer sa toile, et une vue qui garderait son image montrerait une
   // texture morte le jour où le look revient à l'écran.
   void Dress(const ArmoryLookVignettes& vignettes, std::span<const std::uint32_t> drawn,
-             ro::render::ItemIcons* icons);
+             const ArmoryIcons& icons);
 
   void Forget();
 
@@ -54,6 +53,9 @@ class ArmoryLookViews {
   [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
 
  private:
+  // Une génération d'icônes nouvelle efface celles qui sont posées.
+  void FollowIcons(std::uint64_t icons_generation);
+
   std::vector<ro::ui::ArmoryLookView> views_;
   // Les noms, que les vues désignent, et le sprite de chaque vue, au même rang.
   std::vector<std::string> names_;
@@ -64,6 +66,7 @@ class ArmoryLookViews {
   // lecture des autres.
   std::set<std::uint32_t> icons_read_;
   std::size_t icon_cursor_ = 0;
+  std::uint64_t icons_generation_ = 0;
 
   bool composed_ = false;
   std::uint32_t seen_list_revision_ = 0;

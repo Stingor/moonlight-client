@@ -505,6 +505,38 @@ TEST_CASE("les vues des looks se composent depuis la collection, et seulement qu
   CHECK(views.looks().empty());
 }
 
+TEST_CASE("un skin neuf efface les icônes des looks, qui se relisent") {
+  constexpr std::uint32_t kAura = 19600;
+  ro::sim::ArmoryLooks collection;
+  collection.ReceiveChunk(ro::sim::ArmoryLookChunk{
+      .total = 1,
+      .acquired = 0,
+      .first = 0,
+      .looks = {{.item_id = kAura, .sprite = 0, .acquired = false, .garment = false}}});
+  REQUIRE(collection.complete());
+  ArmoryLookViews views;
+  views.Refresh(collection, ArmoryTables{});
+  REQUIRE(views.looks().size() == 1);
+  const moonclient::ArmoryLookVignettes vignettes;
+  // Chaque lecture rend une image plus large que la précédente.
+  int reads = 0;
+  const auto read = [&reads](std::uint32_t) {
+    ++reads;
+    return ro::ui::SkinImage{.width = static_cast<float>(reads), .height = 1.0F};
+  };
+  views.Dress(vignettes, {}, {.generation = 0, .read = read});
+  CHECK(views.looks()[0].icon.width == 1.0F);
+  views.Dress(vignettes, {}, {.generation = 0, .read = read});
+  CHECK(reads == 1);
+  // L'onglet caché ne lit rien, mais un skin neuf efface l'icône morte.
+  views.Dress(vignettes, {}, {.generation = 1});
+  CHECK_FALSE(views.looks()[0].icon.usable());
+  // L'onglet revenu relit l'icône.
+  views.Dress(vignettes, {}, {.generation = 1, .read = read});
+  CHECK(reads == 2);
+  CHECK(views.looks()[0].icon.width == 2.0F);
+}
+
 TEST_CASE("les paliers se lisent dans la base des succès") {
   constexpr std::string_view kTable = R"(
 version: 1

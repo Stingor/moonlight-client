@@ -220,6 +220,15 @@ bool ArmoryTakesUnworn(const InventoryItem& item) noexcept {
   return ArmoryTakes(item) && !item.equipped() && !item.favorite;
 }
 
+ArmoryIcons ArmoryIconsOf(ro::render::ItemIcons* icons) {
+  if (icons == nullptr) {
+    return {};
+  }
+  return ArmoryIcons{.generation = icons->generation(), .read = [icons](std::uint32_t item_id) {
+                       return ItemIconImage(icons, item_id);
+                     }};
+}
+
 int ArmoryUnwornCount(const ro::sim::Inventory& bag) {
   return static_cast<int>(std::ranges::count_if(bag.items(), ArmoryTakesUnworn));
 }
@@ -239,6 +248,7 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   sources_ = now;
   composed_ = true;
   ++revision_;
+  FollowIcons(tables.icons == nullptr ? 0 : tables.icons->generation());
 
   const std::span<const ArmoryPiece> pieces = armory.pieces();
   views_.assign(pieces.size(), ro::ui::ArmoryPieceView{});
@@ -330,15 +340,30 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   return true;
 }
 
-void ArmoryPieceViews::LoadIcons(std::span<const std::uint32_t> drawn, const ArmoryTables& tables) {
+void ArmoryPieceViews::LoadIcons(std::span<const std::uint32_t> drawn, const ArmoryIcons& icons) {
+  FollowIcons(icons.generation);
+  if (!icons.read) {
+    return;
+  }
   for (const std::uint32_t piece_no : drawn) {
     const auto view =
         std::ranges::lower_bound(views_, piece_no, {}, &ro::ui::ArmoryPieceView::piece_no);
     if (view == views_.end() || view->piece_no != piece_no || view->icon.usable()) {
       continue;
     }
-    view->icon = ItemIconImage(tables.icons, view->item_id);
+    view->icon = icons.read(view->item_id);
     icons_read_.insert(view->item_id);
+  }
+}
+
+void ArmoryPieceViews::FollowIcons(std::uint64_t icons_generation) {
+  if (icons_generation == icons_generation_) {
+    return;
+  }
+  icons_generation_ = icons_generation;
+  icons_read_.clear();
+  for (ro::ui::ArmoryPieceView& view : views_) {
+    view.icon = {};
   }
 }
 

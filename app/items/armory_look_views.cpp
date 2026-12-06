@@ -30,6 +30,7 @@ void ArmoryLookViews::Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTab
   seen_list_revision_ = looks.revision();
   seen_items_ = tables.items;
   ++revision_;
+  FollowIcons(tables.icons == nullptr ? 0 : tables.icons->generation());
 
   const std::span<const ro::sim::ArmoryLook> list = looks.looks();
   // LES NOMS D'ABORD, entiers : les vues les désignent, et un vecteur qui
@@ -62,7 +63,7 @@ void ArmoryLookViews::Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTab
 }
 
 void ArmoryLookViews::Dress(const ArmoryLookVignettes& vignettes,
-                            std::span<const std::uint32_t> drawn, ro::render::ItemIcons* icons) {
+                            std::span<const std::uint32_t> drawn, const ArmoryIcons& icons) {
   for (const std::size_t rank : dressed_) {
     views_[rank].vignette = {};
   }
@@ -78,7 +79,8 @@ void ArmoryLookViews::Dress(const ArmoryLookVignettes& vignettes,
     dressed_.push_back(rank);
   }
 
-  if (icons == nullptr) {
+  FollowIcons(icons.generation);
+  if (!icons.read) {
     return;
   }
   std::size_t budget = kIconsPerFrame;
@@ -87,10 +89,22 @@ void ArmoryLookViews::Dress(const ArmoryLookVignettes& vignettes,
     if (view.has_sprite || view.icon.usable()) {
       continue;
     }
-    view.icon = ItemIconImage(icons, view.item_id);
+    view.icon = icons.read(view.item_id);
     icons_read_.insert(view.item_id);
     --budget;
   }
+}
+
+void ArmoryLookViews::FollowIcons(std::uint64_t icons_generation) {
+  if (icons_generation == icons_generation_) {
+    return;
+  }
+  icons_generation_ = icons_generation;
+  icons_read_.clear();
+  for (ro::ui::ArmoryLookView& view : views_) {
+    view.icon = {};
+  }
+  icon_cursor_ = 0;
 }
 
 void ArmoryLookViews::Forget() {

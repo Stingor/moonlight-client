@@ -1,5 +1,6 @@
 #include "items/armory_piece_views.h"
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -125,6 +126,40 @@ TEST_CASE("Armurerie : un objet du sac ne répond que d'une pièce sur moi", "[a
     CHECK(found[0] == nullptr);
     CHECK(found[1] != nullptr);
   }
+}
+
+TEST_CASE("Armurerie : un skin neuf efface les icônes des pièces, qui se relisent",
+          "[app][armory]") {
+  ro::sim::Armory armory;
+  armory.NoteSent(ro::sim::ArmoryCommand::kOpen, 0, 0);
+  armory.BeginList(1, 1, {});
+  const std::array<ro::sim::ArmoryPiece, 1> pieces = {OnMe(1, kFirstSlot)};
+  armory.ReceiveListChunk(pieces);
+  armory.EndList(1);
+  armory.ReceiveVerdict(ro::sim::ArmoryVerdict{.command = ro::sim::ArmoryCommand::kOpen});
+  const ro::sim::Inventory bag;
+  moonclient::ArmoryPieceViews views;
+  views.Refresh(armory, bag, moonclient::ArmoryTables{});
+  REQUIRE(views.pieces().size() == 1);
+  const std::array<std::uint32_t, 1> drawn = {1};
+  // Chaque lecture rend une image plus large que la précédente.
+  int reads = 0;
+  const auto read = [&reads](std::uint32_t) {
+    ++reads;
+    return ro::ui::SkinImage{.width = static_cast<float>(reads), .height = 1.0F};
+  };
+  views.LoadIcons(drawn, {.generation = 0, .read = read});
+  CHECK(views.pieces()[0].icon.width == 1.0F);
+  // Le même skin : l'icône posée reste.
+  views.LoadIcons(drawn, {.generation = 0, .read = read});
+  CHECK(reads == 1);
+  // Un skin neuf : l'icône morte s'efface, la nouvelle se lit.
+  views.LoadIcons(drawn, {.generation = 1, .read = read});
+  CHECK(reads == 2);
+  CHECK(views.pieces()[0].icon.width == 2.0F);
+  // Sans lecture, un skin neuf efface quand même.
+  views.LoadIcons(drawn, {.generation = 2});
+  CHECK_FALSE(views.pieces()[0].icon.usable());
 }
 
 TEST_CASE("Armurerie : ce que l'armurerie prend, et ce que le rangement en masse laisse",

@@ -85,7 +85,9 @@ class ArmoryDesk {
 
   // LES ICÔNES DES PIÈCES DESSINÉES, après `Compose` et à chaque image fenêtre
   // ouverte. `drawn` : `ArmoryWindowState::pieces_drawn`.
-  void ComposeIcons(std::span<const std::uint32_t> drawn) { pieces_.LoadIcons(drawn, tables_); }
+  void ComposeIcons(std::span<const std::uint32_t> drawn) {
+    pieces_.LoadIcons(drawn, ArmoryIconsOf(tables_.icons));
+  }
 
   // LA TOILE DES MANNEQUINS, confiée une fois : sans elle, les sets restent sur
   // leur forme d'attente.

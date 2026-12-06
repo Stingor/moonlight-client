@@ -215,8 +215,13 @@ void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
     }
   }
   look_vignettes_.Refresh(body, looks.tab_drawn, drawn_looks_);
-  // Les icônes ne se lisent que pour un onglet qui se montre.
-  looks_.Dress(look_vignettes_, looks.vignettes_drawn, looks.tab_drawn ? tables_.icons : nullptr);
+  // Les icônes ne se lisent que pour un onglet qui se montre ; un skin neuf
+  // efface quand même celles qui sont posées.
+  ArmoryIcons icons = ArmoryIconsOf(tables_.icons);
+  if (!looks.tab_drawn) {
+    icons.read = nullptr;
+  }
+  looks_.Dress(look_vignettes_, looks.vignettes_drawn, icons);
 }
 
 void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,

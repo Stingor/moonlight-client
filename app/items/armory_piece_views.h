@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -13,6 +14,7 @@
 #include "ro/sim/armory.h"
 #include "ro/sim/inventory.h"
 #include "ro/ui/armory_window.h"
+#include "ro/ui/skin_art.h"
 #include "ro/vfs/achievement_catalog.h"
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/item_words.h"
@@ -45,6 +47,23 @@ struct ArmoryTables {
   const ro::render::TitleTable* titles = nullptr;
   std::span<const std::uint32_t> look_achievements;
 };
+
+// LES ICÔNES QUE LES VUES POSENT : la génération du cache qui les tient, et
+// la lecture d'une icône.
+//
+// 🔴 UN SKIN QUI CHANGE DÉTRUIT LES TEXTURES (`ItemIcons::Clear`) : une vue
+// qui garderait son image montrerait une texture morte. Une génération
+// nouvelle efface donc les icônes posées, qui se relisent à mesure qu'on les
+// voit.
+struct ArmoryIcons {
+  std::uint64_t generation = 0;
+  // Vide : aucune icône ne se lit, mais une génération nouvelle efface
+  // quand même les anciennes.
+  std::function<ro::ui::SkinImage(std::uint32_t item_id)> read;
+};
+
+// Celles du cache du jeu ; aucune sans lui.
+[[nodiscard]] ArmoryIcons ArmoryIconsOf(ro::render::ItemIcons* icons);
 
 // LE NOM COMPOSÉ D'UNE PIÈCE — raffinement, grade, emplacements —, ou un
 // repli qui dit au moins son identifiant.
@@ -118,7 +137,7 @@ class ArmoryPieceViews {
   // LES ICÔNES DES PIÈCES DESSINÉES, lues si elles ne l'ont pas été. `drawn` :
   // `ArmoryWindowState::pieces_drawn`. Une pièce qui paraît montre la sienne à
   // l'image suivante.
-  void LoadIcons(std::span<const std::uint32_t> drawn, const ArmoryTables& tables);
+  void LoadIcons(std::span<const std::uint32_t> drawn, const ArmoryIcons& icons);
 
   // ⚠ DES VUES SUR CETTE COMPOSITION : elles valent jusqu'au prochain
   // `Refresh` qui recompose.
@@ -131,6 +150,9 @@ class ArmoryPieceViews {
   void Forget() noexcept { composed_ = false; }
 
  private:
+  // Une génération d'icônes nouvelle efface celles qui sont posées.
+  void FollowIcons(std::uint64_t icons_generation);
+
   // Ce qui a produit la dernière composition.
   struct Sources {
     std::uint32_t pieces = 0;
@@ -158,6 +180,7 @@ class ArmoryPieceViews {
   // LES OBJETS DONT L'ICÔNE A ÉTÉ LUE : une composition les reprend sans rien
   // relire.
   std::unordered_set<std::uint32_t> icons_read_;
+  std::uint64_t icons_generation_ = 0;
   Sources sources_;
   bool composed_ = false;
   std::uint32_t revision_ = 0;
