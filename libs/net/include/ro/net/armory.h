@@ -18,8 +18,10 @@ namespace ro::net {
 // longueur écrite.
 //
 //   CZ 0x0F7A commande   [op:2][len:2][cmd:1][arg:4]                  9 octets
-//                        … suivie de [name:24] pour créer et renommer 33 octets
-//                        … suivie de [piece_no:4] pour poser          13 octets
+//                        … suivie de [name:24] pour créer, renommer  33 octets
+//                          et copier un set
+//                        … suivie de [piece_no:4] pour poser et pour  13 octets
+//                          l'étoile des favoris
 //   ZC 0x0F7B début      [op:2][len:2][total:2][max_pieces:2][max_costumes:2]
 //                        [holder_count:1] puis holder_count × [name:24]
 //   ZC 0x0F7C morceau    [op:2][len:2][count:2] puis count × entrée
@@ -140,18 +142,20 @@ struct ArmorySetList {
 struct ArmoryRequest {
   sim::ArmoryCommand command = sim::ArmoryCommand::kOpen;
   std::uint32_t arg = 0;
-  // Créer et renommer : le nom, en UTF-8, de un à `kArmorySetNameSize` octets.
+  // Créer, renommer et copier : le nom, en UTF-8, de un à
+  // `kArmorySetNameSize` octets.
   std::string set_name;
-  // Poser : la pièce qui tient désormais la place.
+  // Poser : la pièce qui tient désormais la place. L'étoile : la pièce visée.
   std::uint32_t piece_no = 0;
 };
 
 // UNE COMMANDE PART, et s'inscrit en vol jusqu'à son verdict.
 //
 // Refusée sans rien envoyer : avant la règle du serveur, une commande inconnue,
-// un nom vide, trop long ou qui n'est pas de l'UTF-8, une pose sans pièce, ou
-// la même commande sur le même argument déjà en vol — un second clic ne la
-// redemande pas. « Ranger l'équipement non porté » est refusé tant que son
+// un nom vide, trop long ou qui n'est pas de l'UTF-8, une pose ou une étoile
+// sans pièce, une étoile ni posée ni retirée, ou la même commande déjà en vol
+// sur le même argument — sur la même pièce pour l'étoile. Un second clic ne
+// la redemande pas. « Ranger l'équipement non porté » est refusé tant que son
 // enchaînement court.
 //
 // `kClose` part toujours, n'attend aucune réponse, et fait oublier la liste.

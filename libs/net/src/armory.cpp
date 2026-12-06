@@ -35,7 +35,9 @@ constexpr std::size_t kLengthOffset = 2;
 constexpr unsigned kBitsPerByte = 8;
 
 constexpr auto kLastWhere = static_cast<std::uint8_t>(sim::ArmoryWhere::kAway);
-constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kLooks);
+constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kSetCopy);
+// L'argument d'une étoile : 1 la pose, 0 la retire.
+constexpr std::uint32_t kFavoriteLastArg = 1;
 constexpr auto kLastSetKind = static_cast<std::uint8_t>(sim::ArmorySetLayer::kCostume);
 // Les drapeaux qu'un look connaît ; tout autre bit dit une trame mal lue.
 constexpr std::uint8_t kKnownLookFlags = sim::kArmoryLookAcquiredFlag | sim::kArmoryLookGarmentFlag;
@@ -51,8 +53,10 @@ enum class Tail : std::uint8_t { kNone, kName, kPiece };
   switch (command) {
     case sim::ArmoryCommand::kSetCreate:
     case sim::ArmoryCommand::kSetRename:
+    case sim::ArmoryCommand::kSetCopy:
       return Tail::kName;
     case sim::ArmoryCommand::kSetPlace:
+    case sim::ArmoryCommand::kFavorite:
       return Tail::kPiece;
     default:
       return Tail::kNone;
@@ -197,7 +201,8 @@ template <typename Packet>
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie non encodable");
   }
   link.Send(bytes);
-  armory.NoteSent(request.command, arg, now_ms);
+  armory.NoteSent(request.command, sim::ArmoryOrderKey(request.command, arg, request.piece_no),
+                  now_ms);
   return {};
 }
 
@@ -531,7 +536,10 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
     return core::Fail(core::ErrorCode::kInvalidArgument, "nom de set impossible à envoyer");
   }
   if (TailOf(command) == Tail::kPiece && request.piece_no == 0) {
-    return core::Fail(core::ErrorCode::kInvalidArgument, "pose de set sans pièce");
+    return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie sans pièce");
+  }
+  if (command == sim::ArmoryCommand::kFavorite && request.arg > kFavoriteLastArg) {
+    return core::Fail(core::ErrorCode::kInvalidArgument, "étoile ni posée ni retirée");
   }
   const std::uint32_t sent_arg = TakesArg(command) ? request.arg : 0;
 
@@ -545,7 +553,7 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
   if (command == sim::ArmoryCommand::kDepositUnworn && armory.unworn_running()) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "le rangement par lots court déjà");
   }
-  if (armory.InFlight(command, sent_arg)) {
+  if (armory.InFlight(command, sim::ArmoryOrderKey(command, sent_arg, request.piece_no))) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie déjà en vol");
   }
   // UNE OUVERTURE PORTE SON NUMÉRO : le serveur l'ignore et le renvoie dans

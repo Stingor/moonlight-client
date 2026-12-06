@@ -74,6 +74,16 @@ enum class ArmoryCommand : std::uint8_t {
   // LA COLLECTION DE LOOKS, entière : sa liste, puis le verdict, dont `count`
   // dit les looks acquis. Sans argument.
   kLooks = 14,
+  // L'ÉTOILE DES FAVORIS d'une pièce, que l'Inventory et le storage montrent
+  // aussi. `arg` : 1 la pose, 0 la retire. Suivie du `piece_no`. Le verdict
+  // rend la pièce visée dans son `piece_no`, même refusé ; une étoile déjà
+  // dans l'état demandé n'a que lui.
+  kFavorite = 15,
+  // `arg` : le set copié. Suivie du nom de la copie, qui prend la dernière
+  // place de la grille ; deux sets peuvent porter le même nom. Le verdict
+  // rend le numéro de la copie dans son `piece_no`, et les places copiées
+  // dans son `count`.
+  kSetCopy = 16,
 };
 
 // CE QUE LE SERVEUR A JUGÉ, aux valeurs du fil (`e_armory_result`). Une valeur
@@ -238,6 +248,7 @@ inline constexpr std::uint32_t kArmoryWearByteMask = 0xFF;
 // UNE COMMANDE PARTIE, dont le verdict n'est pas encore venu.
 struct ArmoryOrder {
   ArmoryCommand command = ArmoryCommand::kOpen;
+  // Ce que rend `ArmoryOrderKey` : l'argument, la pièce pour l'étoile.
   std::uint32_t arg = 0;
   std::uint32_t sent_ms = 0;
 };
@@ -289,8 +300,14 @@ inline constexpr std::uint32_t kArmorySetSlotShift = 16;
   return set_no | (slot << kArmorySetSlotShift);
 }
 // LE SET QUE DÉSIGNE UNE COMMANDE, zéro pour une commande qui n'en désigne
-// aucun — la création n'a pas encore de numéro.
+// aucun — la création n'a pas encore de numéro. La copie désigne le set
+// copié.
 [[nodiscard]] std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcept;
+// CE QUI DÉSIGNE UNE COMMANDE EN VOL : son argument, sauf pour l'étoile, dont
+// l'argument ne dit que le sens. Elle se désigne par sa pièce : deux étoiles
+// de deux pièces partent ensemble, la même pièce n'en a qu'une en vol.
+[[nodiscard]] std::uint32_t ArmoryOrderKey(ArmoryCommand command, std::uint32_t arg,
+                                           std::uint32_t piece_no) noexcept;
 
 // L'ÉTAT D'UNE PLACE NE S'ENVOIE PAS : il se déduit de la pièce qu'elle désigne.
 struct ArmorySetPlace {
@@ -382,8 +399,8 @@ class Armory {
 
   // ── Ce que le client envoie ─────────────────────────────────────────────
 
-  // Une commande est partie. ⚠ `kClose` ne s'inscrit pas : il n'a pas de
-  // réponse, et c'est `Close` qui le suit.
+  // Une commande est partie, désignée par `ArmoryOrderKey`. ⚠ `kClose` ne
+  // s'inscrit pas : il n'a pas de réponse, et c'est `Close` qui le suit.
   void NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t now_ms);
   // La session rend l'armurerie : tout s'oublie sauf la révision, et la liste
   // n'est plus suivie. Toute ouverture encore sans verdict, expirée comprise,
@@ -483,8 +500,10 @@ class Armory {
   // ── Les commandes en vol ────────────────────────────────────────────────
 
   [[nodiscard]] std::span<const ArmoryOrder> orders() const noexcept { return orders_; }
-  [[nodiscard]] bool InFlight(ArmoryCommand command, std::uint32_t arg) const noexcept;
-  // Une commande désignant cette pièce par son numéro attend son verdict.
+  // `key` : ce que rend `ArmoryOrderKey`, la pièce pour l'étoile.
+  [[nodiscard]] bool InFlight(ArmoryCommand command, std::uint32_t key) const noexcept;
+  // Une commande qui déplace cette pièce attend son verdict. L'étoile n'en
+  // est pas une : elle ne retient aucun autre geste.
   [[nodiscard]] bool PiecePending(std::uint32_t piece_no) const noexcept;
   // Un dépôt de cette place du sac attend son verdict.
   [[nodiscard]] bool BagSlotPending(std::uint16_t bag_slot) const noexcept;

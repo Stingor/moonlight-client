@@ -23,7 +23,8 @@ namespace {
 }
 
 [[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {
-  return command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore;
+  return (command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore) ||
+         command == ArmoryCommand::kSetCopy;
 }
 
 }  // namespace
@@ -39,6 +40,11 @@ std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcep
     return 0;
   }
   return static_cast<std::uint16_t>(arg & kArmorySetNoMask);
+}
+
+std::uint32_t ArmoryOrderKey(ArmoryCommand command, std::uint32_t arg,
+                             std::uint32_t piece_no) noexcept {
+  return command == ArmoryCommand::kFavorite ? piece_no : arg;
 }
 
 void Armory::Upsert(const ArmoryPiece& piece) {
@@ -265,11 +271,13 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
 
   // La commande jugée quitte la liste des commandes en vol. Un verdict qui
   // n'en retrouve aucune — une commande partie avant un oubli — ne lève rien.
-  const auto order =
-      superseded ? orders_.end()
-                 : std::ranges::find_if(orders_, [&verdict](const ArmoryOrder& candidate) {
-                     return candidate.command == verdict.command && candidate.arg == verdict.arg;
-                   });
+  const auto order = superseded
+                         ? orders_.end()
+                         : std::ranges::find_if(orders_, [&verdict](const ArmoryOrder& candidate) {
+                             return candidate.command == verdict.command &&
+                                    candidate.arg == ArmoryOrderKey(verdict.command, verdict.arg,
+                                                                    verdict.piece_no);
+                           });
   std::optional<std::uint32_t> sent_ms;
   if (order != orders_.end()) {
     sent_ms = order->sent_ms;
@@ -495,9 +503,9 @@ std::string_view Armory::HolderName(const ArmoryPiece& piece) const {
   return holder_names_[piece.holder_rank - 1];
 }
 
-bool Armory::InFlight(ArmoryCommand command, std::uint32_t arg) const noexcept {
-  return std::ranges::any_of(orders_, [command, arg](const ArmoryOrder& order) {
-    return order.command == command && order.arg == arg;
+bool Armory::InFlight(ArmoryCommand command, std::uint32_t key) const noexcept {
+  return std::ranges::any_of(orders_, [command, key](const ArmoryOrder& order) {
+    return order.command == command && order.arg == key;
   });
 }
 
