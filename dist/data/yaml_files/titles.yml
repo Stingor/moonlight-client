@@ -8,7 +8,8 @@
 #
 #  Les libellés viennent de data\luafiles514\lua files\datainfo\titletable.lub
 #  de l'installation : traduction ROenglishRE des titres de Gravity (mention
-#  ci-dessus), complétée des titres propres au serveur Moonlight. Les numéros
+#  ci-dessus), complétée des titres propres au serveur Moonlight, et de ceux
+#  que seul le client nomme (`CLIENT_LABELS` du script). Les numéros
 #  retenus sont ceux que le serveur Moonlight peut envoyer, entre TITLE_BASE et
 #  TITLE_MAX.
 #
@@ -76,3 +77,8 @@ titles:
   1103: Conservateur
   1104: Maitre de l'album
   1105: Le Cardinal
+  1106: Coquet
+  1107: Dandy
+  1108: Icône de mode
+  1109: Mille visages
+  1110: Le Grand Couturier

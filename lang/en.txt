@@ -9625,6 +9625,9 @@ tr: The server will refuse if:
 fr: Le titre
 tr: The title
 
+fr: Le titre « {} »
+tr: The title "{}"
+
 fr: Les bords du cadre qu'on déplace s'alignent sur ceux de l'autre. Deux cadres qui se touchent partent ensemble au CTRL.
 tr: The edges of the frame being moved line up with the other one's. Two frames that touch move together with CTRL.
 

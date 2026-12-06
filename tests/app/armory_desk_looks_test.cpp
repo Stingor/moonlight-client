@@ -322,6 +322,16 @@ achievements:
      dependents: [],
      window: {summary: s, details: d, gauge: counts, group: LOOKS, major: 1, minor: 0,
               objectives: [{text: "Acquire"}]}}
+  900003:
+    {name: "Sans points", score: 0, targets: [[0, 25]], reward: {item: 0, title: 1000, script: false},
+     dependents: [],
+     window: {summary: s, details: d, gauge: counts, group: LOOKS, major: 1, minor: 0,
+              objectives: [{text: "Acquire"}]}}
+  900004:
+    {name: "Rien", score: 0, targets: [[0, 50]], reward: {item: 0, title: 0, script: false},
+     dependents: [],
+     window: {summary: s, details: d, gauge: counts, group: LOOKS, major: 1, minor: 0,
+              objectives: [{text: "Acquire"}]}}
 )";
   constexpr std::string_view kTitles = R"(
 version: 1
@@ -335,15 +345,19 @@ titles:
   REQUIRE(titles.has_value());
 
   // Un succès inconnu ne fait pas de palier.
-  constexpr std::array<std::uint32_t, 3> kIds = {900001, 900002, 900099};
+  constexpr std::array<std::uint32_t, 5> kIds = {900001, 900002, 900003, 900004, 900099};
   const std::vector<moonclient::ArmoryLookTier> tiers =
       moonclient::ArmoryLookTiersOf(&catalog, &*titles, kIds);
-  REQUIRE(tiers.size() == 2);
+  REQUIRE(tiers.size() == 4);
   CHECK(tiers[0].threshold == 1);
   CHECK(tiers[0].name == "Premier look");
   CHECK(tiers[0].reward == "10 points");
   CHECK(tiers[1].threshold == 10);
   CHECK(tiers[1].reward == "20 points, et le titre « Collectionneur »");
+  // Le score se lit dans la fiche : nul, il ne se dit pas.
+  CHECK(tiers[2].reward == "Le titre « Collectionneur »");
+  CHECK(tiers[3].threshold == 50);
+  CHECK(tiers[3].reward.empty());
 
   // Sans base, aucun.
   CHECK(moonclient::ArmoryLookTiersOf(nullptr, &*titles, kIds).empty());

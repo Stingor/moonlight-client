@@ -5764,6 +5764,156 @@ achievements:
       minor: 0
       objectives:
         - {text: "Pochettes ouvertes"}
+  900020:
+    name: "Première tenue"
+    score: 10
+    targets: [[0, 1]]
+    reward: {item: 0, title: 0, script: false}
+    dependents: []
+    window:
+      summary: "Un look acquis"
+      details: "Rangez un costume dans l'armurerie pour ouvrir son look"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900021:
+    name: "Garde-robe naissante"
+    score: 20
+    targets: [[0, 10]]
+    reward: {item: 0, title: 0, script: false}
+    dependents: []
+    window:
+      summary: "Dix looks acquis"
+      details: "Ouvrez dix looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900022:
+    name: "Coquet"
+    score: 30
+    targets: [[0, 25]]
+    reward: {item: 0, title: 1106, script: false}
+    dependents: []
+    window:
+      summary: "Vingt-cinq looks acquis"
+      details: "Ouvrez vingt-cinq looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900023:
+    name: "Élégant"
+    score: 40
+    targets: [[0, 50]]
+    reward: {item: 0, title: 0, script: false}
+    dependents: []
+    window:
+      summary: "Cinquante looks acquis"
+      details: "Ouvrez cinquante looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900024:
+    name: "Dandy"
+    score: 60
+    targets: [[0, 100]]
+    reward: {item: 0, title: 1107, script: false}
+    dependents: []
+    window:
+      summary: "Cent looks acquis"
+      details: "Ouvrez cent looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900025:
+    name: "Collectionneur de looks"
+    score: 80
+    targets: [[0, 250]]
+    reward: {item: 0, title: 0, script: false}
+    dependents: []
+    window:
+      summary: "Deux cent cinquante looks acquis"
+      details: "Ouvrez deux cent cinquante looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900026:
+    name: "Icône de mode"
+    score: 120
+    targets: [[0, 500]]
+    reward: {item: 0, title: 1108, script: false}
+    dependents: []
+    window:
+      summary: "Cinq cents looks acquis"
+      details: "Ouvrez cinq cents looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900027:
+    name: "Mille visages"
+    score: 200
+    targets: [[0, 1000]]
+    reward: {item: 0, title: 1109, script: false}
+    dependents: []
+    window:
+      summary: "Mille looks acquis"
+      details: "Ouvrez mille looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900028:
+    name: "Garde-robe légendaire"
+    score: 300
+    targets: [[0, 2000]]
+    reward: {item: 0, title: 0, script: false}
+    dependents: []
+    window:
+      summary: "Deux mille looks acquis"
+      details: "Ouvrez deux mille looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
+  900029:
+    name: "Le Grand Couturier"
+    score: 500
+    targets: [[0, 2500]]
+    reward: {item: 0, title: 1110, script: false}
+    dependents: []
+    window:
+      summary: "Deux mille cinq cents looks acquis"
+      details: "Ouvrez deux mille cinq cents looks dans la collection de l'armurerie"
+      gauge: counts
+      group: "GET_ITEM"
+      major: 6
+      minor: 0
+      objectives:
+        - {text: "Looks acquis"}
   900100:
     name: "Enfants de la nuit"
     score: 50

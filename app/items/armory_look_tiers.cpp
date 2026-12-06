@@ -12,7 +12,8 @@ namespace {
 
 using ro::core::Tr;
 
-// Ce que rapporte le succès : son score, et le titre qu'il donne.
+// Ce que rapporte le succès : son score, et le titre qu'il donne. Un score nul
+// ne se dit pas.
 [[nodiscard]] std::string RewardOf(const ro::vfs::AchievementInfo& info,
                                    const ro::render::TitleTable* titles) {
   const std::string score = std::to_string(info.score);
@@ -20,8 +21,11 @@ using ro::core::Tr;
       ro::vfs::AchievementInfo::Grants(info.reward_title) && titles != nullptr
           ? titles->Find(*info.reward_title)
           : std::string_view();
-  if (!title.empty()) {
+  if (!title.empty() && info.score > 0) {
     return BracesFilled(Tr("{} points, et le titre « {} »"), {score, std::string(title)});
+  }
+  if (!title.empty()) {
+    return BracesFilled(Tr("Le titre « {} »"), {std::string(title)});
   }
   if (info.score <= 0) {
     return {};

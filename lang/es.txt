@@ -9625,6 +9625,9 @@ tr: El servidor se negará si:
 fr: Le titre
 tr: El título
 
+fr: Le titre « {} »
+tr: El título «{}»
+
 fr: Les bords du cadre qu'on déplace s'alignent sur ceux de l'autre. Deux cadres qui se touchent partent ensemble au CTRL.
 tr: Los bordes del marco que se mueve se alinean con los del otro. Dos marcos que se tocan se mueven juntos con CTRL.
 
