@@ -2,6 +2,7 @@
 
 #include "ro/ui/armory_window.h"
 
+#include <algorithm>
 #include <array>
 #include <cfloat>
 #include <cstdio>
@@ -60,23 +61,30 @@ void DrawLegend(const SkinArt& art, float footer_height) {
   }
 }
 
-// Le titre porte les comptes. `###` FIGE L'IDENTITÉ : sans lui, la fenêtre
-// perdrait sa place à chaque pièce rangée.
+// Le titre porte les comptes de chaque étagère, chacune par le drapeau de ses
+// lignes. `###` FIGE L'IDENTITÉ : sans lui, la fenêtre perdrait sa place à
+// chaque pièce rangée.
 void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
-  const int pieces = static_cast<int>(view.pieces.size());
+  const auto costumes =
+      static_cast<int>(std::ranges::count_if(view.pieces, &ArmoryPieceView::costume));
+  const int pieces = static_cast<int>(view.pieces.size()) - costumes;
   const int sets = static_cast<int>(view.sets.size());
   const std::size_t language = core::LanguageSerial();
-  if (!state.title.empty() && state.title_pieces == pieces && state.title_sets == sets &&
-      state.title_piece_capacity == view.piece_capacity &&
+  if (!state.title.empty() && state.title_pieces == pieces && state.title_costumes == costumes &&
+      state.title_sets == sets && state.title_piece_capacity == view.piece_capacity &&
+      state.title_costume_capacity == view.costume_capacity &&
       state.title_set_capacity == view.set_capacity && state.title_language == language) {
     return;
   }
   state.title_pieces = pieces;
+  state.title_costumes = costumes;
   state.title_sets = sets;
   state.title_piece_capacity = view.piece_capacity;
+  state.title_costume_capacity = view.costume_capacity;
   state.title_set_capacity = view.set_capacity;
   state.title_language = language;
   std::array<char, 64> piece_count = {};
+  std::array<char, 64> costume_count = {};
   std::array<char, 64> set_count = {};
   // Un plafond inconnu ne s'écrit pas : « 0 » se lirait comme un plafond.
   if (view.piece_capacity > 0) {
@@ -85,15 +93,25 @@ void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
   } else {
     std::snprintf(piece_count.data(), piece_count.size(), core::Tr("%d pièces"), pieces);
   }
+  // SANS PLAFOND DE COSTUMES, la partie costumes ne se montre pas.
+  if (view.costume_capacity > 0) {
+    std::snprintf(costume_count.data(), costume_count.size(), core::Tr("%d/%d costumes"), costumes,
+                  view.costume_capacity);
+  }
   if (view.set_capacity > 0) {
     std::snprintf(set_count.data(), set_count.size(), core::Tr("%d/%d sets"), sets,
                   view.set_capacity);
   } else {
     std::snprintf(set_count.data(), set_count.size(), core::Tr("%d sets"), sets);
   }
-  std::array<char, 192> shown = {};
-  std::snprintf(shown.data(), shown.size(), "%s  %s · %s###%s", core::Tr("Armurerie"),
-                piece_count.data(), set_count.data(), kArmoryWindowId);
+  std::array<char, 256> shown = {};
+  if (costume_count[0] != '\0') {
+    std::snprintf(shown.data(), shown.size(), "%s  %s · %s · %s###%s", core::Tr("Armurerie"),
+                  piece_count.data(), costume_count.data(), set_count.data(), kArmoryWindowId);
+  } else {
+    std::snprintf(shown.data(), shown.size(), "%s  %s · %s###%s", core::Tr("Armurerie"),
+                  piece_count.data(), set_count.data(), kArmoryWindowId);
+  }
   state.title = shown.data();
 }
 

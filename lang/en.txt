@@ -26723,9 +26723,6 @@ tr: The armory is already open on another of your game accounts. Close it there 
 fr: L'armurerie est indisponible pour le moment : réessayez dans un instant.
 tr: The armory is unavailable right now: try again in a moment.
 
-fr: L'armurerie est pleine.
-tr: The armory is full.
-
 fr: L'armurerie n'a pas pu faire ce geste.
 tr: The armory could not perform this action.
 
@@ -27064,3 +27061,24 @@ tr: +%d looks
 
 fr: +1 look
 tr: +1 look
+
+fr: %d/%d costumes
+tr: %d/%d costumes
+
+fr: L'armurerie n'a plus de place pour les pièces.
+tr: The armory has no room left for pieces.
+
+fr: L'armurerie n'a plus de place pour les costumes.
+tr: The armory has no room left for costumes.
+
+fr: {} pièce(s) et {} costume(s) rangés dans l'armurerie.
+tr: {} piece(s) and {} costume(s) stored in the armory.
+
+fr: {} costume(s) rangé(s) dans l'armurerie.
+tr: {} costume(s) stored in the armory.
+
+fr: {} pièce(s) reste(nt) dans l'Inventory : l'armurerie n'a plus de place pour les pièces.
+tr: {} piece(s) remain in the Inventory: the armory has no room left for pieces.
+
+fr: {} costume(s) reste(nt) dans l'Inventory : l'armurerie n'a plus de place pour les costumes.
+tr: {} costume(s) remain in the Inventory: the armory has no room left for costumes.

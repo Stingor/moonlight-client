@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -136,7 +137,6 @@ struct ArmorySetPlaces {
 // ET DANS « RANGER L'ÉQUIPEMENT NON PORTÉ » ? La même, ni portée ni favorite :
 // le serveur laisse les favorites au sac, qui se rangent à la main.
 [[nodiscard]] bool ArmoryTakesUnworn(const ro::sim::InventoryItem& item) noexcept;
-[[nodiscard]] int ArmoryUnwornCount(const ro::sim::Inventory& bag);
 
 class ArmoryPieceViews {
  public:
@@ -164,6 +164,20 @@ class ArmoryPieceViews {
   [[nodiscard]] std::span<const ro::ui::ArmoryPieceView> bag_items() const noexcept {
     return bag_views_;
   }
+  // LES PLACES DU SAC DONT L'OBJET, SANS LIGNE, BUTERAIT SUR LE PLAFOND DE SON
+  // ÉTAGÈRE, par ordre croissant : voir `ArmoryView::shelf_full_slots`.
+  [[nodiscard]] std::span<const std::uint16_t> shelf_full_slots() const noexcept {
+    return shelf_full_slots_;
+  }
+  // CE QUE « RANGER L'ÉQUIPEMENT NON PORTÉ » RANGERAIT : les pièces sur moi qui
+  // reviennent, puis, sur chaque étagère, les objets neufs tant qu'il reste de
+  // la place.
+  [[nodiscard]] int unworn_count() const noexcept { return unworn_count_; }
+  // CE QUE LE PLAFOND DE CHAQUE ÉTAGÈRE LAISSERAIT AU SAC : les objets neufs,
+  // ni portés ni favoris, au-delà de sa place.
+  [[nodiscard]] const std::array<int, ro::sim::kArmoryShelfCount>& unworn_left() const noexcept {
+    return unworn_left_;
+  }
   // CHANGE À CHAQUE RECOMPOSITION : c'est ce qui refait les filtres et les tris
   // de la fenêtre.
   [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
@@ -174,6 +188,12 @@ class ArmoryPieceViews {
  private:
   // Une génération d'icônes nouvelle efface celles qui sont posées.
   void FollowIcons(std::uint64_t icons_generation);
+  // Les places refusées faute de place, et le compte du non porté. `in_bag` :
+  // les pièces sur moi retrouvées dans le sac ; `loose` : les objets sans ligne ;
+  // `room` : la place de chaque étagère.
+  void JudgeShelves(std::span<const ro::sim::InventoryItem* const> in_bag,
+                    std::span<const ro::sim::InventoryItem* const> loose,
+                    const std::array<int, ro::sim::kArmoryShelfCount>& room);
   // La vue d'un objet du sac, ses textes mis à part.
   static void ComposeBagItem(const ro::sim::InventoryItem& item, const ro::sim::Armory& armory,
                              const ArmoryTables& tables, ro::ui::ArmoryPieceView& view);
@@ -200,6 +220,9 @@ class ArmoryPieceViews {
 
   std::vector<ro::ui::ArmoryPieceView> views_;
   std::vector<ro::ui::ArmoryPieceView> bag_views_;
+  std::vector<std::uint16_t> shelf_full_slots_;
+  int unworn_count_ = 0;
+  std::array<int, ro::sim::kArmoryShelfCount> unworn_left_{};
   // LES TEXTES QUE LES VUES REGARDENT. ⚠ ÉCRITS EN ENTIER AVANT QU'AUCUNE VUE
   // NE S'Y POSE : une chaîne courte vit dans son objet, et un vecteur qui
   // s'agrandit la déplacerait sous la vue.

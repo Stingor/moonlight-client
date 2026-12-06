@@ -132,7 +132,7 @@ TEST_CASE("Armurerie : un skin neuf efface les icônes des pièces, qui se relis
           "[app][armory]") {
   ro::sim::Armory armory;
   armory.NoteSent(ro::sim::ArmoryCommand::kOpen, 0, 0);
-  armory.BeginList(1, 1, {});
+  armory.BeginList(1, 1, 1, {});
   const std::array<ro::sim::ArmoryPiece, 1> pieces = {OnMe(1, kFirstSlot)};
   armory.ReceiveListChunk(pieces);
   armory.EndList(1);

@@ -301,6 +301,9 @@ struct InventoryWindowView {
   // L'ARMURERIE PREND-ELLE UNE PIÈCE ? Ouverte, tenue par la session et sa
   // liste entière : une pièce d'équipement peut alors y aller par le menu.
   bool armory_accepts = false;
+  // LES PLACES DU SAC QUE L'ARMURERIE REFUSERAIT FAUTE DE PLACE sur l'étagère
+  // de leur objet, par ordre croissant : le menu ne les y envoie pas.
+  std::span<const std::uint16_t> armory_full_slots;
   // CE QUE LE MENU D'UNE CASE SAIT D'AVANCE — album, vote shop, droits du staff —,
   // comme celui de tout lien d'objet. ⚠ DES VUES, qui ne valent que pour l'image.
   ItemLinkFacts link_facts;

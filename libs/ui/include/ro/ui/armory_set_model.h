@@ -99,8 +99,10 @@ enum class ArmoryPlaceBar : std::uint8_t {
   kRental,
   kEquipSwitch,
   kNotStorable,
-  // L'armurerie a atteint son plafond de pièces.
+  // Il n'a pas de ligne, et l'étagère où il entrerait est pleine : celle
+  // des pièces, ou celle des costumes.
   kArmoryFull,
+  kCostumesFull,
 };
 
 // Vaut pour une pièce comme pour un objet du sac (`bag_item`), qui se juge

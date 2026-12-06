@@ -411,7 +411,7 @@ TEST_CASE("Armurerie : une commande sans réponse voit son attente levée", "[ne
   // L'ouverture n'expire pas pendant que sa liste arrive, mais après.
   Armory opening;
   opening.NoteSent(ArmoryCommand::kOpen, 0, kNowMs);
-  opening.BeginList(1, kMaxPieces, {});
+  opening.BeginList(1, kMaxPieces, kMaxPieces, {});
   CHECK(opening.ExpireOrders(kNowMs + 2 * ro::sim::kArmoryOrderGraceMs).empty());
   opening.EndList(1);
   CHECK(opening.ExpireOrders(kNowMs + 2 * ro::sim::kArmoryOrderGraceMs).size() == 1);

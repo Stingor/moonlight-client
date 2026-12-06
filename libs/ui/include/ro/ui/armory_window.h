@@ -225,6 +225,13 @@ struct ArmoryPieceView {
   // La fiche de l'objet, ou d'une card sertie, interdit le storage : le
   // serveur refuse aussi l'armurerie.
   bool not_storable = false;
+  // L'ÉTAGÈRE DE SA LIGNE : celle des costumes, sinon celle des pièces. Pour
+  // une pièce, le serveur l'a dite ; pour un objet du sac, c'est celle où il
+  // entrerait.
+  bool costume = false;
+  // OBJET DU SAC SANS LIGNE, son étagère est pleine : le dépôt le refuserait.
+  // Une pièce sortie qui revient garde sa ligne, et n'est jamais retenue.
+  bool shelf_full = false;
 };
 
 // LE TON D'UN VERDICT DU SERVEUR.
@@ -243,9 +250,14 @@ struct ArmoryView {
   // Une pièce qui change d'état sans que la révision bouge resterait à sa place
   // d'avant.
   std::uint32_t revision = 0;
-  // Les plafonds du serveur, pour le titre.
+  // LES PLAFONDS DU SERVEUR, pour le titre : celui des pièces, celui des
+  // costumes, celui des sets. Un plafond nul ne s'écrit pas.
   int piece_capacity = 0;
+  int costume_capacity = 0;
   int set_capacity = 0;
+  // LES PLACES DU SAC DONT L'OBJET BUTERAIT SUR LE PLAFOND DE SON ÉTAGÈRE, par
+  // ordre croissant : ni la zone de dépôt ni la liste ne le prennent.
+  std::span<const std::uint16_t> shelf_full_slots;
   // LE PERSONNAGE CONNECTÉ, pour la case « Portables par ».
   std::string_view character_name;
   // L'ÉQUIPEMENT DE L'INVENTORY QUE LE PERSONNAGE NE PORTE PAS et que
@@ -436,6 +448,8 @@ struct ArmoryWindowState {
   int title_pieces = -1;
   int title_sets = -1;
   int title_piece_capacity = -1;
+  int title_costumes = -1;
+  int title_costume_capacity = -1;
   int title_set_capacity = -1;
   std::size_t title_language = static_cast<std::size_t>(-1);
 };

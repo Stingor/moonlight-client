@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <span>
 #include <string>
@@ -48,6 +49,15 @@ struct ArmorySubject {
 // CE QUE DIT L'ENCHAÎNEMENT DES LOTS. `stored` : les pièces rangées depuis son
 // départ ; `running` : il continue.
 [[nodiscard]] ArmoryNotice ArmoryUnwornText(int stored, bool running);
+
+// LE BILAN D'UN ENCHAÎNEMENT ARRÊTÉ, par étagère : ce qui est entré, et ce que
+// le plafond de chaque étagère a laissé dans l'Inventory. Rien de l'un ni de
+// l'autre : il n'y avait rien à ranger.
+struct ArmoryUnwornTally {
+  std::array<int, ro::sim::kArmoryShelfCount> stored{};
+  std::array<int, ro::sim::kArmoryShelfCount> left{};
+};
+[[nodiscard]] ArmoryNotice ArmoryUnwornSummary(const ArmoryUnwornTally& tally);
 
 // DES LOOKS QUI VIENNENT DE S'OUVRIR, par leurs noms, en une ligne : « Look
 // ouvert : X. Le costume est rangé dans l'armurerie (onglet Pièces). » Au-delà

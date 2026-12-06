@@ -220,9 +220,8 @@ ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state, const ArmoryView
     if (piece.not_storable) {
       return ArmoryPlaceBar::kNotStorable;
     }
-    if (view.piece_capacity > 0 &&
-        view.pieces.size() >= static_cast<std::size_t>(view.piece_capacity)) {
-      return ArmoryPlaceBar::kArmoryFull;
+    if (piece.shelf_full) {
+      return piece.costume ? ArmoryPlaceBar::kCostumesFull : ArmoryPlaceBar::kArmoryFull;
     }
   }
   if (layer != ArmoryLayer::kGeneral) {
@@ -279,7 +278,9 @@ const char* ArmoryPlaceBarReason(ArmoryPlaceBar bar) {
     case ArmoryPlaceBar::kNotStorable:
       return core::Tr("Cet item ne se range pas : l'armurerie le refuse comme le storage.");
     case ArmoryPlaceBar::kArmoryFull:
-      return core::Tr("L'armurerie est pleine.");
+      return core::Tr("L'armurerie n'a plus de place pour les pièces.");
+    case ArmoryPlaceBar::kCostumesFull:
+      return core::Tr("L'armurerie n'a plus de place pour les costumes.");
   }
   return "";
 }

@@ -11564,6 +11564,7 @@ bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryListStart& pac
   reader.Skip(2);
   packet.total = static_cast<std::uint16_t>(reader.U16());
   packet.max_pieces = static_cast<std::uint16_t>(reader.U16());
+  packet.max_costumes = static_cast<std::uint16_t>(reader.U16());
   packet.holder_count = static_cast<std::uint8_t>(reader.U8());
   if (reader.remaining() % ZcMoonlightArmoryListStartHolder::kWireSize != 0) {
     reader.Invalidate();
@@ -11585,6 +11586,7 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryListStart& packet) {
   writer.U16(0);
   writer.U16(static_cast<std::uint16_t>(packet.total));
   writer.U16(static_cast<std::uint16_t>(packet.max_pieces));
+  writer.U16(static_cast<std::uint16_t>(packet.max_costumes));
   writer.U8(static_cast<std::uint8_t>(packet.holder_count));
   for (const ZcMoonlightArmoryListStartHolder& element : packet.holders) {
     WriteZcMoonlightArmoryListStartHolder(writer, element);

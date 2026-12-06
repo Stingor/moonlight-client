@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -116,6 +117,11 @@ enum class ArmoryResult : std::uint8_t {
   kBadName = 26,
   // La place n'existe pas, ou la pièce ne s'y porte pas.
   kBadPlace = 27,
+  // Le plafond des costumes est atteint ; `kFull` est celui des pièces. Un
+  // geste qui range les deux familles juge chacune sous le sien : l'une pleine
+  // n'arrête pas l'autre, et son verdict dit `kFull` si une pièce a buté,
+  // sinon `kCostumesFull`.
+  kCostumesFull = 28,
 };
 
 // OÙ EST UNE PIÈCE, vu du personnage connecté, aux valeurs du fil.
@@ -160,6 +166,10 @@ struct ArmoryPiece {
   std::uint8_t holder_rank = 0;
   // Le personnage connecté peut la porter : métier, niveau, sexe.
   bool wearable_here = false;
+  // LA FAMILLE DE LA LIGNE, telle que le serveur la compte : un costume vit
+  // sous le plafond des costumes, le reste sous celui des pièces. Lue sur le
+  // fil, jamais déduite de l'objet.
+  bool costume = false;
   // L'objet entier. `wearable_at` : où CE personnage la porterait.
   //
   // ⚠ POUR `kOnMe`, `client_slot` EST LA PLACE DU SAC et `worn_at` l'endroit
@@ -168,6 +178,25 @@ struct ArmoryPiece {
   // endroits, les deux valent zéro.
   InventoryItem item;
 };
+
+// LES DEUX ÉTAGÈRES DE L'ARMURERIE, chacune sous son plafond : les costumes,
+// et tout le reste — les pièces. Un plafond compte les LIGNES de son étagère,
+// sorties comprises : une pièce sortie qui revient garde la sienne, et
+// n'a besoin d'aucune place.
+enum class ArmoryShelf : std::uint8_t { kPieces, kCostumes };
+inline constexpr std::size_t kArmoryShelfCount = 2;
+
+[[nodiscard]] constexpr std::size_t ArmoryShelfRank(ArmoryShelf shelf) noexcept {
+  return static_cast<std::size_t>(shelf);
+}
+// L'étagère d'une ligne, telle que le serveur l'a dite.
+[[nodiscard]] constexpr ArmoryShelf ArmoryShelfOf(const ArmoryPiece& piece) noexcept {
+  return piece.costume ? ArmoryShelf::kCostumes : ArmoryShelf::kPieces;
+}
+// L'ÉTAGÈRE OÙ ENTRERAIT UN OBJET DU SAC qui n'a pas encore de ligne : un
+// costume est une armure qui se porte à un emplacement de costume, la règle
+// même du serveur. Une fois rangé, c'est le drapeau du fil qui fait foi.
+[[nodiscard]] ArmoryShelf ArmoryShelfOf(const InventoryItem& item) noexcept;
 
 // LE VERDICT D'UNE COMMANDE, tel que le serveur l'a rendu.
 struct ArmoryVerdict {
@@ -314,7 +343,7 @@ class Armory {
   // de réponse —, la liste est dite incomplète, et la fenêtre la redemande.
   //
   // `holder_names` : qui tient une pièce `kAway`, dans l'ordre de leur rang.
-  void BeginList(std::uint16_t total, std::uint16_t max_pieces,
+  void BeginList(std::uint16_t total, std::uint16_t max_pieces, std::uint16_t max_costumes,
                  std::vector<std::string> holder_names);
   // UN MORCEAU DE LA LISTE. Une pièce déjà connue est remplacée : un même
   // `piece_no` n'existe qu'une fois. Ignoré hors d'une liste en cours.
@@ -409,6 +438,10 @@ class Armory {
   [[nodiscard]] bool unworn_running() const noexcept { return unworn_running_; }
   // Les pièces rangées par l'enchaînement en cours ou par le dernier.
   [[nodiscard]] int unworn_stored() const noexcept { return unworn_stored_; }
+  // Les mêmes, par étagère, comptées sur les différences du geste.
+  [[nodiscard]] int unworn_stored_on(ArmoryShelf shelf) const noexcept {
+    return unworn_shelf_stored_[ArmoryShelfRank(shelf)];
+  }
 
   // ── Ce que la fenêtre lit ───────────────────────────────────────────────
 
@@ -439,7 +472,14 @@ class Armory {
   // Les plafonds du compte Moonlight ; zéro tant que leur liste n'est pas
   // arrivée.
   [[nodiscard]] int max_pieces() const noexcept { return max_pieces_; }
+  [[nodiscard]] int max_costumes() const noexcept { return max_costumes_; }
   [[nodiscard]] int max_sets() const noexcept { return max_sets_; }
+  [[nodiscard]] int Capacity(ArmoryShelf shelf) const noexcept {
+    return shelf == ArmoryShelf::kCostumes ? max_costumes_ : max_pieces_;
+  }
+  // LES LIGNES DE CHAQUE ÉTAGÈRE, sorties comprises : ce que compte son
+  // plafond. Comptées à chaque appel.
+  [[nodiscard]] std::array<int, kArmoryShelfCount> ShelfRows() const noexcept;
 
   // CHANGE À CHAQUE LISTE, MORCEAU OU DIFFÉRENCE APPLIQUÉS — de pièces comme
   // de sets —, et à chaque oubli. Ne revient jamais en arrière : une vue gardée
@@ -490,6 +530,7 @@ class Armory {
   std::uint32_t verdict_arrival_ = 0;
 
   int max_pieces_ = 0;
+  int max_costumes_ = 0;
   int max_sets_ = 0;
   int expected_total_ = 0;
   int received_ = 0;
@@ -522,6 +563,7 @@ class Armory {
   std::optional<std::uint32_t> unworn_due_ms_;
   std::uint32_t unworn_sent_ms_ = 0;
   int unworn_stored_ = 0;
+  std::array<int, kArmoryShelfCount> unworn_shelf_stored_{};
 };
 
 }  // namespace ro::sim

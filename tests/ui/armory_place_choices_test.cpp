@@ -212,7 +212,8 @@ TEST_CASE("Sélecteur d'une place : ce qui reviendrait refusé, ou ferait un set
   for (const ArmoryPlaceBar bar : std::array{
            ArmoryPlaceBar::kAlreadyHere, ArmoryPlaceBar::kPending, ArmoryPlaceBar::kTwoHandsHeld,
            ArmoryPlaceBar::kLeftHandTaken, ArmoryPlaceBar::kRental, ArmoryPlaceBar::kEquipSwitch,
-           ArmoryPlaceBar::kNotStorable, ArmoryPlaceBar::kArmoryFull}) {
+           ArmoryPlaceBar::kNotStorable, ArmoryPlaceBar::kArmoryFull,
+           ArmoryPlaceBar::kCostumesFull}) {
     CHECK(std::string_view(ro::ui::ArmoryPlaceBarReason(bar)).size() > 0);
   }
   CHECK(std::string_view(ro::ui::ArmoryPlaceBarReason(ArmoryPlaceBar::kNone)).empty());
@@ -281,9 +282,11 @@ TEST_CASE("Sélecteur d'une place : les objets du sac, à part, jugés comme le 
     bag[0].in_equip_switch = true;
     CHECK(bar_of(made.Choices(kHeadTop), "Toque") == ArmoryPlaceBar::kEquipSwitch);
   }
-  SECTION("l'armurerie pleine refuse tout dépôt") {
-    made.view.piece_capacity = static_cast<int>(made.pieces.size());
+  SECTION("l'étagère pleine refuse le dépôt, par la raison de son étagère") {
+    bag[0].shelf_full = true;
     CHECK(bar_of(made.Choices(kHeadTop), "Toque") == ArmoryPlaceBar::kArmoryFull);
+    bag[0].costume = true;
+    CHECK(bar_of(made.Choices(kHeadTop), "Toque") == ArmoryPlaceBar::kCostumesFull);
   }
   SECTION("une arme à deux mains du sac, la main gauche prise") {
     static_cast<void>(made.Set({Held(kShield, kGuard)}));

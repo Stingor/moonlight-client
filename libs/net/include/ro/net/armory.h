@@ -20,8 +20,8 @@ namespace ro::net {
 //   CZ 0x0F7A commande   [op:2][len:2][cmd:1][arg:4]                  9 octets
 //                        … suivie de [name:24] pour créer et renommer 33 octets
 //                        … suivie de [piece_no:4] pour poser          13 octets
-//   ZC 0x0F7B début      [op:2][len:2][total:2][max_pieces:2][holder_count:1]
-//                        puis holder_count × [name:24]
+//   ZC 0x0F7B début      [op:2][len:2][total:2][max_pieces:2][max_costumes:2]
+//                        [holder_count:1] puis holder_count × [name:24]
 //   ZC 0x0F7C morceau    [op:2][len:2][count:2] puis count × entrée
 //   ZC 0x0F7D fin        [op:2][len:2][total:2]
 //   ZC 0x0F7E pièce      [op:2][len:2] puis une entrée
@@ -77,6 +77,10 @@ inline constexpr std::size_t kArmorySetEntrySize = 111;
 inline constexpr std::size_t kArmorySetNameSize = 24;
 // Le bit 0 des drapeaux d'une entrée : le personnage connecté peut la porter.
 inline constexpr std::uint8_t kArmoryWearableFlag = 0x01;
+// Le bit 1 : la ligne compte sous le plafond des costumes, sinon sous celui des
+// pièces. C'est la famille que le serveur compte : le client la lit, il ne la
+// déduit pas de l'objet.
+inline constexpr std::uint8_t kArmoryCostumeFlag = 0x02;
 // La version du protocole qui sert les pièces et les sets.
 inline constexpr int kArmoryProtocolPieces = 1;
 // La version du protocole de la collection de looks (règle `kArmoryLooks`).
@@ -86,7 +90,10 @@ inline constexpr std::size_t kArmoryLookEntrySize = 7;
 // Le début d'une liste, décodé.
 struct ArmoryListStart {
   std::uint16_t total = 0;
+  // LES DEUX PLAFONDS DU SERVEUR : les pièces qui ne sont pas des costumes, et
+  // les costumes. Chacun compte les lignes de sa famille, sorties comprises.
   std::uint16_t max_pieces = 0;
+  std::uint16_t max_costumes = 0;
   // En UTF-8, dans l'ordre de leur rang.
   std::vector<std::string> holder_names;
 };
@@ -97,6 +104,8 @@ struct ArmorySetList {
   std::vector<sim::ArmorySet> sets;
 };
 
+// UN DÉBUT DE LISTE À L'ANCIENNE FORME, sans `max_costumes`, a deux octets de
+// moins : sa queue ne tombe plus sur des noms entiers, et il est refusé.
 [[nodiscard]] core::Result<ArmoryListStart> DecodeArmoryListStart(
     std::span<const std::uint8_t> frame);
 // `holder_count` : les noms que le début de la liste a donnés. Un rang au-delà

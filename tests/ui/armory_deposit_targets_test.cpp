@@ -6,6 +6,7 @@
 // `armory_place_picker_test.cpp`, où un objet que l'armurerie ne connaît pas,
 // lâché partout sur la fiche, ne trouve aucune cible.
 
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <string_view>
@@ -149,6 +150,29 @@ TEST_CASE("Armurerie : une liste ne prend pas ce que la zone refuserait", "[ui][
     CHECK_FALSE(drop.accepted);
     CHECK_FALSE(drop.painted_around);
     CHECK(drop.dropped.verb == ArmoryVerb::kNothing);
+  }
+  // `app` nomme les places du sac dont l'étagère n'a plus de place.
+  const std::array<std::uint16_t, 1> full = {kBagSlot};
+  SECTION("ce que son étagère, pleine, refuserait : la table") {
+    ArmoryProbe probe(kSmallSample, ArmoryTab::kPieces);
+    probe.sample.view.shelf_full_slots = full;
+    const ListDrop drop = DropOnList(probe, bag, "##pieces");
+    CHECK_FALSE(drop.accepted);
+    CHECK_FALSE(drop.painted_around);
+    CHECK(drop.dropped.verb == ArmoryVerb::kNothing);
+  }
+  SECTION("ce que son étagère, pleine, refuserait : la grille") {
+    ArmoryProbe probe(kSmallSample, ArmoryTab::kSets);
+    probe.sample.view.shelf_full_slots = full;
+    const ListDrop drop = DropOnList(probe, bag, "##grille");
+    CHECK_FALSE(drop.accepted);
+    CHECK(drop.dropped.verb == ArmoryVerb::kNothing);
+  }
+  SECTION("l'étagère pleine d'un autre objet ne retient pas celui-ci") {
+    const std::array<std::uint16_t, 1> other = {kBagSlot + 1};
+    ArmoryProbe probe(kSmallSample, ArmoryTab::kPieces);
+    probe.sample.view.shelf_full_slots = other;
+    CHECK(DropOnList(probe, bag, "##pieces").dropped.verb == ArmoryVerb::kDeposit);
   }
   SECTION("l'armurerie non tenue : la table") {
     ArmoryProbe probe(kSmallSample, ArmoryTab::kPieces);

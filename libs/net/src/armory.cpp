@@ -125,6 +125,7 @@ template <typename Packet>
   piece.where = static_cast<sim::ArmoryWhere>(entry.where);
   piece.holder_rank = piece.where == sim::ArmoryWhere::kAway ? entry.holder : 0;
   piece.wearable_here = (entry.flags & kArmoryWearableFlag) != 0;
+  piece.costume = (entry.flags & kArmoryCostumeFlag) != 0;
   piece.item = ItemFromEquip(entry.item);
   return piece;
 }
@@ -213,6 +214,7 @@ core::Result<ArmoryListStart> DecodeArmoryListStart(std::span<const std::uint8_t
   ArmoryListStart start;
   start.total = packet->total;
   start.max_pieces = packet->max_pieces;
+  start.max_costumes = packet->max_costumes;
   start.holder_names.reserve(packet->holders.size());
   for (const proto::ZcMoonlightArmoryListStartHolder& holder : packet->holders) {
     // Un nom de personnage vient du JEU, donc de sa page de codes.
@@ -381,7 +383,8 @@ FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
       if (!start) {
         return FrameOutcome::kUndecodable;
       }
-      armory.BeginList(start->total, start->max_pieces, std::move(start->holder_names));
+      armory.BeginList(start->total, start->max_pieces, start->max_costumes,
+                       std::move(start->holder_names));
       return FrameOutcome::kApplied;
     }
     case proto::ZcMoonlightArmoryList::kOpcode: {

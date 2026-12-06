@@ -166,7 +166,7 @@ constexpr std::uint32_t kGoneNo = 99;
   Armory armory;
   const std::vector<ArmoryPiece> pieces = Pieces();
   const auto total = static_cast<std::uint16_t>(pieces.size());
-  armory.BeginList(total, kMaxPieces, {});
+  armory.BeginList(total, kMaxPieces, kMaxPieces, {});
   armory.ReceiveListChunk(pieces);
   armory.EndList(total);
   armory.ReceiveSetList(kMaxSets, std::move(sets));

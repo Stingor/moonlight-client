@@ -2,6 +2,7 @@
 
 #include "inventory_cell_menu.h"
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 
@@ -187,7 +188,8 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
 
     // L'ARMURERIE QUI PREND : ce qu'elle prendrait peut y aller, portée
     // comprise — le serveur l'ôte avant de la ranger.
-    if (cell.armory_takes && view.armory_accepts) {
+    if (cell.armory_takes && view.armory_accepts &&
+        !std::ranges::binary_search(view.armory_full_slots, cell.client_slot)) {
       if (ImGui::MenuItem(core::Tr("Vers l'armurerie"))) {
         action.to_armory_slot = cell.client_slot;
       }

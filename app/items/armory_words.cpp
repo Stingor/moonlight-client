@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <utility>
 
 #include "ro/core/i18n.h"
 
@@ -128,7 +130,9 @@ std::string ArmoryRefusalText(ArmoryResult result) {
     case ArmoryResult::kNotStorable:
       return Tr("Cette pièce ne peut pas être rangée : le storage la refuserait aussi.");
     case ArmoryResult::kFull:
-      return Tr("L'armurerie est pleine.");
+      return Tr("L'armurerie n'a plus de place pour les pièces.");
+    case ArmoryResult::kCostumesFull:
+      return Tr("L'armurerie n'a plus de place pour les costumes.");
     case ArmoryResult::kDuplicate:
       return Tr(
           "Cette pièce existe déjà ailleurs : le geste est refusé pour ne pas la "
@@ -216,6 +220,43 @@ ArmoryNotice ArmoryUnwornText(int stored, bool running) {
                    "dans l'Inventory.")};
   }
   return ArmoryNotice{.text = BracesFilled(Tr("{} pièce(s) rangée(s) dans l'armurerie."), {count})};
+}
+
+ArmoryNotice ArmoryUnwornSummary(const ArmoryUnwornTally& tally) {
+  const auto at = [](ro::sim::ArmoryShelf shelf) { return ro::sim::ArmoryShelfRank(shelf); };
+  const int pieces = tally.stored[at(ro::sim::ArmoryShelf::kPieces)];
+  const int costumes = tally.stored[at(ro::sim::ArmoryShelf::kCostumes)];
+  const int pieces_left = tally.left[at(ro::sim::ArmoryShelf::kPieces)];
+  const int costumes_left = tally.left[at(ro::sim::ArmoryShelf::kCostumes)];
+  if (pieces + costumes + pieces_left + costumes_left == 0) {
+    return ArmoryUnwornText(0, false);
+  }
+  std::string text;
+  if (pieces > 0 && costumes > 0) {
+    text = BracesFilled(Tr("{} pièce(s) et {} costume(s) rangés dans l'armurerie."),
+                        {std::to_string(pieces), std::to_string(costumes)});
+  } else if (costumes > 0) {
+    text = BracesFilled(Tr("{} costume(s) rangé(s) dans l'armurerie."), {std::to_string(costumes)});
+  } else if (pieces > 0) {
+    text = ArmoryUnwornText(pieces, false).text;
+  }
+  // CE QUE CHAQUE PLAFOND A RETENU, après ce qui est entré.
+  const auto then = [&text](std::string part) {
+    text += text.empty() ? std::move(part) : " " + part;
+  };
+  if (pieces_left > 0) {
+    then(BracesFilled(Tr("{} pièce(s) reste(nt) dans l'Inventory : l'armurerie n'a plus de "
+                         "place pour les pièces."),
+                      {std::to_string(pieces_left)}));
+  }
+  if (costumes_left > 0) {
+    then(BracesFilled(Tr("{} costume(s) reste(nt) dans l'Inventory : l'armurerie n'a plus "
+                         "de place pour les costumes."),
+                      {std::to_string(costumes_left)}));
+  }
+  return ArmoryNotice{
+      .text = std::move(text),
+      .tone = pieces_left + costumes_left > 0 ? ArmoryTone::kRefusal : ArmoryTone::kDone};
 }
 
 ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names) {

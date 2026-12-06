@@ -30,12 +30,6 @@ constexpr std::uint32_t kNoticeMs = 6000;
 // fenêtre le dit et offre de réessayer.
 constexpr int kMostReopenTries = 1;
 
-// LA COLLECTION DE LOOKS se demande deux fois au plus par prise de
-// l'armurerie : la cadence de la commande au serveur en sert deux d'affilée.
-// Au-delà, l'onglet dit qu'elle n'est pas venue. Un refus pour la vitesse
-// rend son essai ; une collection que le serveur dit fermée ne se redemande pas.
-constexpr int kMostLooksTries = 2;
-
 // LE NOM D'UN SET NEUF se cherche parmi ces rangs au plus : un catalogue de
 // langue qui ne laisse pas de place au rang donnerait le même nom à chacun.
 constexpr int kNewSetNameTries = 100;
@@ -125,6 +119,7 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   mannequins_.Release();
   ForgetLooks();
   reveals_.Close();
+  unworn_summary_due_ = false;
 }
 
 void ArmoryDesk::NoteMapLoaded(ro::net::Connection& link, const ro::sim::World& world,
@@ -153,9 +148,16 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.sets = sets_.sets();
   view_.revision = pieces_.revision();
   view_.piece_capacity = armory_.max_pieces();
+  view_.costume_capacity = armory_.max_costumes();
   view_.set_capacity = armory_.max_sets();
   view_.character_name = world.player_name();
-  view_.unworn_count = ArmoryUnwornCount(world.inventory());
+  view_.unworn_count = pieces_.unworn_count();
+  view_.shelf_full_slots = pieces_.shelf_full_slots();
+  if (std::exchange(unworn_summary_due_, false)) {
+    ArmoryUnwornTally tally = UnwornTally();
+    tally.left = pieces_.unworn_left();
+    Report(ArmoryUnwornSummary(tally), now_ms_);
+  }
   // CHARGE tant que la liste arrive, et dès que l'ouverture est partie ou
   // attend de se rejouer : la fenêtre ne doit pas se dire vide avant d'avoir
   // rien reçu. Une liste incomplète qui se redemande charge de même : elle
@@ -185,115 +187,10 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   ComposeReveal();
 }
 
-void ArmoryDesk::ComposeReveal() {
-  reveal_views_.clear();
-  view_.reveal = {};
-  if (reveals_.empty() || view_.looks == nullptr) {
-    return;
-  }
-  const std::span<const ro::ui::ArmoryLookView> looks = looks_.looks();
-  std::vector<std::string> names;
-  for (const ArmoryLookRevealed& revealed : reveals_.all()) {
-    names.push_back(ArmoryLookName(revealed.item_id, tables_));
-  }
-  for (const ArmoryLookRevealed& revealed : reveals_.shown()) {
-    const auto look =
-        std::ranges::lower_bound(looks, revealed.item_id, {}, &ro::ui::ArmoryLookView::item_id);
-    if (look == looks.end() || look->item_id != revealed.item_id) {
-      continue;
-    }
-    reveal_views_.push_back(
-        ro::ui::ArmoryLookRevealView{.look = *look,
-                                     .rank = revealed.rank,
-                                     .colour = ArmoryLookReveals::ColourOf(revealed, now_ms_)});
-  }
-  reveal_notice_ = ArmoryLooksOpenedNotice(names).text;
-  view_.reveal = ro::ui::ArmoryRevealView{.looks = reveal_views_,
-                                          .more = reveals_.more(),
-                                          .total = armory_.looks().total(),
-                                          .notice = reveal_notice_};
-}
-
-void ArmoryDesk::DressReveal() {
-  const ArmoryIcons icons = ArmoryIconsOf(tables_.icons);
-  for (ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
-    const ro::sim::ArmoryLook* const look = armory_.looks().Find(revealed.look.item_id);
-    if (look == nullptr) {
-      continue;
-    }
-    if (look->sprite != 0) {
-      revealed.look.vignette = look_vignettes_.ImageOf(ArmoryLookSpriteOf(*look));
-    } else if (!revealed.look.icon.usable() && icons.read) {
-      revealed.look.icon = icons.read(look->item_id);
-    }
-  }
-}
-
-void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
-  const ro::sim::ArmoryLooks& looks = armory_.looks();
-  looks_.Refresh(looks, tables);
-  looks_.JoinPieces(looks, view_.pieces, view_.revision, ArmoryItemSpriteOf(tables));
-  // LES PALIERS NE CHANGENT QU'AVEC LEURS TABLES : la base des succès et les
-  // titres arrivent une fois.
-  if (!tiers_composed_ || tables.achievements != tiers_achievements_ ||
-      tables.titles != tiers_titles_ || tables.look_achievements.data() != tiers_ids_.data() ||
-      tables.look_achievements.size() != tiers_ids_.size()) {
-    tiers_composed_ = true;
-    tiers_achievements_ = tables.achievements;
-    tiers_titles_ = tables.titles;
-    tiers_ids_ = tables.look_achievements;
-    look_tiers_ = ArmoryLookTiersOf(tables.achievements, tables.titles, tables.look_achievements);
-    look_tier_views_.clear();
-    look_tier_views_.reserve(look_tiers_.size());
-    for (const ArmoryLookTier& tier : look_tiers_) {
-      look_tier_views_.push_back(ro::ui::ArmoryLookTierView{
-          .threshold = tier.threshold, .name = tier.name, .reward = tier.reward});
-    }
-  }
-  looks_view_.looks = looks_.looks();
-  looks_view_.tiers = look_tier_views_;
-  looks_view_.revision = looks_.revision();
-  // ÉCHOUÉE : tenue, sans liste ni demande en vol, et sans plus d'essai.
-  looks_view_.failed = armory_.open() && !looks.complete() && !looks.receiving() &&
-                       !armory_.InFlight(ArmoryCommand::kLooks, 0) &&
-                       looks_tries_ >= kMostLooksTries;
-  // NON TENUE, rien ne se demande : l'onglet ne se dit pas en réception.
-  looks_view_.unheld = !armory_.open();
-  looks_view_.loading = armory_.open() && !looks.complete() && !looks_view_.failed;
-}
-
 void ArmoryDesk::ComposeMannequins(const ro::render::ActorLook* body,
                                    std::span<const std::uint16_t> drawn) {
   mannequins_.Refresh(armory_, body, drawn);
   sets_.Dress(mannequins_);
-}
-
-void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
-                              const ro::ui::ArmoryLooksState& looks) {
-  drawn_looks_.clear();
-  for (const std::uint32_t item_id : looks.vignettes_drawn) {
-    if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(item_id);
-        look != nullptr && look->sprite != 0) {
-      drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
-    }
-  }
-  // LE PANNEAU DE RÉVÉLATION peint ses pantins par le même atelier, quel que
-  // soit l'onglet montré.
-  for (const ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
-    if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(revealed.look.item_id);
-        look != nullptr && look->sprite != 0) {
-      drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
-    }
-  }
-  look_vignettes_.Refresh(body, looks.tab_drawn || !reveal_views_.empty(), drawn_looks_);
-  DressReveal();
-  // Les icônes ne se lisent que pour un onglet qui se montre ; un skin neuf
-  // efface quand même celles qui sont posées.
-  ArmoryIcons icons = ArmoryIconsOf(tables_.icons);
-  if (!looks.tab_drawn) {
-    icons.read = nullptr;
-  }
-  looks_.Dress(look_vignettes_, looks.vignettes_drawn, icons);
 }
 
 void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
@@ -431,6 +328,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   places_due_.clear();
   look_news_.clear();
   reveals_.Close();
+  unworn_summary_due_ = false;
   notice_ = {};
   reopen_tries_ = 0;
   lock_asked_ = false;
@@ -570,31 +468,6 @@ void ArmoryDesk::Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms) {
       now_ms);
 }
 
-void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
-  for (ro::sim::ArmoryLookNews& news : armory_.TakeLookNews()) {
-    look_news_.push_back(std::move(news));
-  }
-  std::vector<std::string> names;
-  std::erase_if(look_news_, [this, &names, now_ms](const ro::sim::ArmoryLookNews& news) {
-    if (news.answering.has_value() &&
-        armory_.InFlight(news.answering->command, news.answering->arg)) {
-      return false;
-    }
-    // LE PANNEAU NE S'OUVRE QUE SUR L'ARMURERIE TENUE : rendue entre-temps, la
-    // fenêtre s'est fermée.
-    if (armory_.open()) {
-      reveals_.Receive(news, now_ms);
-    }
-    for (const std::uint32_t item_id : news.item_ids) {
-      names.push_back(ArmoryLookName(item_id, tables_));
-    }
-    return true;
-  });
-  if (!names.empty()) {
-    Report(ArmoryLooksOpenedNotice(names), now_ms);
-  }
-}
-
 void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   if (armory_.verdict_arrival() == verdict_seen_ || !armory_.last_verdict().has_value()) {
     return;
@@ -638,12 +511,24 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   }
   // LE LOT : sa marche se dit tant qu'il range, son bilan quand il s'arrête.
   // Un refus pour la vitesse se rejoue au pas suivant, sans rien dire.
+  // Une étagère pleine n'arrête pas l'autre : son verdict est une marche.
   if (verdict.command == ArmoryCommand::kDepositUnworn) {
-    if (verdict.result == ArmoryResult::kOk) {
-      Report(ArmoryUnwornText(armory_.unworn_stored(), armory_.unworn_running()), now_ms);
+    const bool shelved = verdict.result == ArmoryResult::kOk ||
+                         verdict.result == ArmoryResult::kFull ||
+                         verdict.result == ArmoryResult::kCostumesFull;
+    if (armory_.unworn_running() && (shelved || verdict.result == ArmoryResult::kTooFast)) {
+      if (shelved) {
+        Report(ArmoryUnwornText(armory_.unworn_stored(), true), now_ms);
+      }
       return;
     }
-    if (verdict.result == ArmoryResult::kTooFast && armory_.unworn_running()) {
+    // ARRÊTÉ PAR UN PLAFOND, son bilan attend la composition qui suit : le sac
+    // y dit ce que chaque étagère a laissé.
+    if (shelved) {
+      unworn_summary_due_ = verdict.result != ArmoryResult::kOk;
+      if (!unworn_summary_due_) {
+        Report(ArmoryUnwornSummary(UnwornTally()), now_ms);
+      }
       return;
     }
     // UN LOT PEUT ÉCHOUER APRÈS AVOIR RANGÉ : le bilan se dit avec le refus,
@@ -669,6 +554,19 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   if (!notice.text.empty()) {
     Report(std::move(notice), now_ms);
   }
+}
+
+// LE COMPTE EST CELUI DES VERDICTS ; les différences du geste ne font que dire
+// combien de costumes il porte.
+ArmoryUnwornTally ArmoryDesk::UnwornTally() const {
+  using ro::sim::ArmoryShelf;
+  using ro::sim::ArmoryShelfRank;
+  const int costumes =
+      std::min(armory_.unworn_stored(), armory_.unworn_stored_on(ArmoryShelf::kCostumes));
+  ArmoryUnwornTally tally;
+  tally.stored[ArmoryShelfRank(ArmoryShelf::kCostumes)] = costumes;
+  tally.stored[ArmoryShelfRank(ArmoryShelf::kPieces)] = armory_.unworn_stored() - costumes;
+  return tally;
 }
 
 void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
@@ -702,51 +600,6 @@ void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,
   }
   ++reopen_tries_;
   Send(ArmoryCommand::kOpen, 0, {}, link, world, now_ms);
-}
-
-void ArmoryDesk::AskLooksIfDue(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
-                               const ro::sim::World& world, std::uint32_t now_ms) {
-  // À LA PRISE, QUEL QUE SOIT L'ONGLET : le serveur n'annonce un look ouvert
-  // (0x0F85) qu'à une session qui a demandé la collection, et un look neuf se
-  // révèle sur tous les onglets. La demande attend le verdict de l'ouverture,
-  // qui suit sa liste : elle ne part pas sur la même image.
-  if (!state.open || !LooksServed(world) || !armory_.open() ||
-      armory_.InFlight(ArmoryCommand::kOpen, 0)) {
-    return;
-  }
-  const ro::sim::ArmoryLooks& looks = armory_.looks();
-  if (looks.complete() || looks.receiving() || armory_.InFlight(ArmoryCommand::kLooks, 0) ||
-      looks_tries_ >= kMostLooksTries) {
-    return;
-  }
-  // Le pas d'après un refus pour la vitesse, compté sans débordement.
-  if (looks_due_ms_.has_value() && static_cast<std::int32_t>(now_ms - *looks_due_ms_) < 0) {
-    return;
-  }
-  looks_due_ms_.reset();
-  ++looks_tries_;
-  Send(ArmoryCommand::kLooks, 0, {}, link, world, now_ms);
-}
-
-void ArmoryDesk::NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
-  // LA COLLECTION FERMÉE PAR LE SERVEUR ne se redemande plus de la prise.
-  if (verdict.result == ArmoryResult::kUnavailable) {
-    looks_tries_ = kMostLooksTries;
-    return;
-  }
-  if (verdict.result != ArmoryResult::kTooFast) {
-    return;
-  }
-  looks_due_ms_ = now_ms + ro::sim::kArmoryLooksCadenceMs;
-  looks_tries_ = std::max(0, looks_tries_ - 1);
-}
-
-void ArmoryDesk::ForgetLooks() {
-  looks_.Forget();
-  look_vignettes_.Release();
-  drawn_looks_.clear();
-  looks_tries_ = 0;
-  looks_due_ms_.reset();
 }
 
 std::string ArmoryDesk::PieceName(std::uint32_t piece_no) const {

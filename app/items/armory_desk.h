@@ -186,6 +186,8 @@ class ArmoryDesk {
   void Refuse(ArmoryLocalRefusal refusal, std::uint32_t now_ms);
   // Ce que le dernier verdict dit, s'il est neuf.
   void ReportVerdict(std::uint32_t now_ms);
+  // Ce qu'un enchaînement de lots a rangé, par étagère.
+  [[nodiscard]] ArmoryUnwornTally UnwornTally() const;
   // LES LOOKS NEUFS QUE `sim` A RELEVÉS, dits quand la commande à laquelle ils
   // répondent n'est plus en vol : APRÈS son verdict, que leur phrase remplace
   // — elle dit aussi le costume rangé.
@@ -260,6 +262,9 @@ class ArmoryDesk {
   ArmoryLookReveals reveals_;
   std::vector<ro::ui::ArmoryLookRevealView> reveal_views_;
   std::string reveal_notice_;
+  // LE BILAN D'UN LOT ARRÊTÉ PAR UN PLAFOND attend la composition qui suit :
+  // le sac y dit ce que chaque étagère a laissé.
+  bool unworn_summary_due_ = false;
   std::uint32_t verdict_seen_ = 0;
   int reopen_tries_ = 0;
   // UNE OUVERTURE EST PARTIE depuis la dernière fermeture dite au serveur : il

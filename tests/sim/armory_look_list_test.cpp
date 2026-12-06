@@ -56,7 +56,7 @@ void ReceiveWhole(ArmoryLooks& looks) {
 // Une armurerie que la session tient, liste des pièces reçue.
 void Hold(Armory& armory) {
   armory.NoteSent(ArmoryCommand::kOpen, 0, kNowMs);
-  armory.BeginList(0, 1, {});
+  armory.BeginList(0, 1, 1, {});
   armory.EndList(0);
   armory.ReceiveVerdict(ArmoryVerdict{.command = ArmoryCommand::kOpen});
   REQUIRE(armory.open());

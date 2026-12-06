@@ -25,6 +25,10 @@ inline constexpr std::size_t kArmoryNameBytes = 24;
 inline constexpr std::size_t kArmoryOptionSlots = 5;
 inline constexpr std::size_t kArmoryCardSlots = 4;
 inline constexpr std::uint8_t kArmoryIdentified = 0x01;
+// Le drapeau d'une entrée qui compte sous le plafond des costumes.
+inline constexpr std::uint8_t kArmoryCostumeEntry = 0x02;
+// Le plafond des costumes d'un début de liste, sauf demande.
+inline constexpr std::uint16_t kArmoryFramesMaxCostumes = 3000;
 
 // UNE ENTRÉE, les champs qu'un essai fait varier.
 struct ArmoryEntrySpec {
@@ -89,12 +93,14 @@ inline void PutArmoryEntry(std::vector<std::uint8_t>& bytes, const ArmoryEntrySp
 }
 
 // `announced` : le nombre écrit dans l'en-tête, s'il doit mentir.
-inline std::vector<std::uint8_t> ArmoryListStartFrame(std::uint16_t total, std::uint16_t max_pieces,
-                                                      const std::vector<std::string>& names,
-                                                      int announced = -1) {
+// [total:2][max_pieces:2][max_costumes:2][holder_count:1] puis les noms.
+inline std::vector<std::uint8_t> ArmoryListStartFrame(
+    std::uint16_t total, std::uint16_t max_pieces, const std::vector<std::string>& names,
+    int announced = -1, std::uint16_t max_costumes = kArmoryFramesMaxCostumes) {
   std::vector<std::uint8_t> bytes = Opened(proto::ZcMoonlightArmoryListStart::kOpcode);
   PutU16(bytes, total);
   PutU16(bytes, max_pieces);
+  PutU16(bytes, max_costumes);
   bytes.push_back(static_cast<std::uint8_t>(announced < 0 ? names.size()
                                                           : static_cast<std::size_t>(announced)));
   for (const std::string& name : names) {

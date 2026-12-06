@@ -295,6 +295,7 @@ void Game::StageContainers() {
   // LE SAC N'Y ENVOIE RIEN tant que la fenêtre ne prend rien elle-même.
   windows_.inventory_view->armory_accepts =
       pieces_.armory->AcceptsFromBag(*windows_.armory, world_);
+  windows_.inventory_view->armory_full_slots = pieces_.armory->view().shelf_full_slots;
   windows_.armory_view = &pieces_.armory->view();
 }
 

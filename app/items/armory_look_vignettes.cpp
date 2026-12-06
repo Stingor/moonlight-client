@@ -46,7 +46,7 @@ ro::render::ActorLook ArmoryLookAppearance(const ArmoryLookSprite& look,
       .place = garment ? ro::ui::kArmoryGarmentPlace : ro::ui::kArmoryHeadTopPlace,
       .piece_no = kPieceNo});
   ro::sim::Armory armory;
-  armory.BeginList(kOnePiece, kOnePiece, {});
+  armory.BeginList(kOnePiece, kOnePiece, kOnePiece, {});
   armory.ReceiveListChunk(std::span(&piece, 1));
   armory.EndList(kOnePiece);
   armory.ReceiveSetList(kOnePiece, {set});

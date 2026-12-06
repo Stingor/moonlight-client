@@ -1,0 +1,204 @@
+// LE BUREAU DE L'ARMURERIE, sa part de la collection de looks : la vue de
+// l'onglet, les pantins, la demande de la collection, les looks ouverts et
+// leur révélation. Voir `items/armory_desk.h`.
+
+#include <algorithm>
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "ro/sim/world.h"
+
+#include "items/armory_desk.h"
+
+namespace moonclient {
+namespace {
+
+using ro::sim::ArmoryCommand;
+using ro::sim::ArmoryResult;
+
+// LA COLLECTION DE LOOKS se demande deux fois au plus par prise de
+// l'armurerie : la cadence de la commande au serveur en sert deux d'affilée.
+// Au-delà, l'onglet dit qu'elle n'est pas venue. Un refus pour la vitesse
+// rend son essai ; une collection que le serveur dit fermée ne se redemande pas.
+constexpr int kMostLooksTries = 2;
+
+}  // namespace
+
+void ArmoryDesk::ComposeReveal() {
+  reveal_views_.clear();
+  view_.reveal = {};
+  if (reveals_.empty() || view_.looks == nullptr) {
+    return;
+  }
+  const std::span<const ro::ui::ArmoryLookView> looks = looks_.looks();
+  std::vector<std::string> names;
+  for (const ArmoryLookRevealed& revealed : reveals_.all()) {
+    names.push_back(ArmoryLookName(revealed.item_id, tables_));
+  }
+  for (const ArmoryLookRevealed& revealed : reveals_.shown()) {
+    const auto look =
+        std::ranges::lower_bound(looks, revealed.item_id, {}, &ro::ui::ArmoryLookView::item_id);
+    if (look == looks.end() || look->item_id != revealed.item_id) {
+      continue;
+    }
+    reveal_views_.push_back(
+        ro::ui::ArmoryLookRevealView{.look = *look,
+                                     .rank = revealed.rank,
+                                     .colour = ArmoryLookReveals::ColourOf(revealed, now_ms_)});
+  }
+  reveal_notice_ = ArmoryLooksOpenedNotice(names).text;
+  view_.reveal = ro::ui::ArmoryRevealView{.looks = reveal_views_,
+                                          .more = reveals_.more(),
+                                          .total = armory_.looks().total(),
+                                          .notice = reveal_notice_};
+}
+
+void ArmoryDesk::DressReveal() {
+  const ArmoryIcons icons = ArmoryIconsOf(tables_.icons);
+  for (ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
+    const ro::sim::ArmoryLook* const look = armory_.looks().Find(revealed.look.item_id);
+    if (look == nullptr) {
+      continue;
+    }
+    if (look->sprite != 0) {
+      revealed.look.vignette = look_vignettes_.ImageOf(ArmoryLookSpriteOf(*look));
+    } else if (!revealed.look.icon.usable() && icons.read) {
+      revealed.look.icon = icons.read(look->item_id);
+    }
+  }
+}
+
+void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
+  const ro::sim::ArmoryLooks& looks = armory_.looks();
+  looks_.Refresh(looks, tables);
+  looks_.JoinPieces(looks, view_.pieces, view_.revision, ArmoryItemSpriteOf(tables));
+  // LES PALIERS NE CHANGENT QU'AVEC LEURS TABLES : la base des succès et les
+  // titres arrivent une fois.
+  if (!tiers_composed_ || tables.achievements != tiers_achievements_ ||
+      tables.titles != tiers_titles_ || tables.look_achievements.data() != tiers_ids_.data() ||
+      tables.look_achievements.size() != tiers_ids_.size()) {
+    tiers_composed_ = true;
+    tiers_achievements_ = tables.achievements;
+    tiers_titles_ = tables.titles;
+    tiers_ids_ = tables.look_achievements;
+    look_tiers_ = ArmoryLookTiersOf(tables.achievements, tables.titles, tables.look_achievements);
+    look_tier_views_.clear();
+    look_tier_views_.reserve(look_tiers_.size());
+    for (const ArmoryLookTier& tier : look_tiers_) {
+      look_tier_views_.push_back(ro::ui::ArmoryLookTierView{
+          .threshold = tier.threshold, .name = tier.name, .reward = tier.reward});
+    }
+  }
+  looks_view_.looks = looks_.looks();
+  looks_view_.tiers = look_tier_views_;
+  looks_view_.revision = looks_.revision();
+  // ÉCHOUÉE : tenue, sans liste ni demande en vol, et sans plus d'essai.
+  looks_view_.failed = armory_.open() && !looks.complete() && !looks.receiving() &&
+                       !armory_.InFlight(ArmoryCommand::kLooks, 0) &&
+                       looks_tries_ >= kMostLooksTries;
+  // NON TENUE, rien ne se demande : l'onglet ne se dit pas en réception.
+  looks_view_.unheld = !armory_.open();
+  looks_view_.loading = armory_.open() && !looks.complete() && !looks_view_.failed;
+}
+
+void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,
+                              const ro::ui::ArmoryLooksState& looks) {
+  drawn_looks_.clear();
+  for (const std::uint32_t item_id : looks.vignettes_drawn) {
+    if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(item_id);
+        look != nullptr && look->sprite != 0) {
+      drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
+    }
+  }
+  // LE PANNEAU DE RÉVÉLATION peint ses pantins par le même atelier, quel que
+  // soit l'onglet montré.
+  for (const ro::ui::ArmoryLookRevealView& revealed : reveal_views_) {
+    if (const ro::sim::ArmoryLook* const look = armory_.looks().Find(revealed.look.item_id);
+        look != nullptr && look->sprite != 0) {
+      drawn_looks_.push_back(ArmoryLookSpriteOf(*look));
+    }
+  }
+  look_vignettes_.Refresh(body, looks.tab_drawn || !reveal_views_.empty(), drawn_looks_);
+  DressReveal();
+  // Les icônes ne se lisent que pour un onglet qui se montre ; un skin neuf
+  // efface quand même celles qui sont posées.
+  ArmoryIcons icons = ArmoryIconsOf(tables_.icons);
+  if (!looks.tab_drawn) {
+    icons.read = nullptr;
+  }
+  looks_.Dress(look_vignettes_, looks.vignettes_drawn, icons);
+}
+
+void ArmoryDesk::ReportLookNews(std::uint32_t now_ms) {
+  for (ro::sim::ArmoryLookNews& news : armory_.TakeLookNews()) {
+    look_news_.push_back(std::move(news));
+  }
+  std::vector<std::string> names;
+  std::erase_if(look_news_, [this, &names, now_ms](const ro::sim::ArmoryLookNews& news) {
+    if (news.answering.has_value() &&
+        armory_.InFlight(news.answering->command, news.answering->arg)) {
+      return false;
+    }
+    // LE PANNEAU NE S'OUVRE QUE SUR L'ARMURERIE TENUE : rendue entre-temps, la
+    // fenêtre s'est fermée.
+    if (armory_.open()) {
+      reveals_.Receive(news, now_ms);
+    }
+    for (const std::uint32_t item_id : news.item_ids) {
+      names.push_back(ArmoryLookName(item_id, tables_));
+    }
+    return true;
+  });
+  if (!names.empty()) {
+    Report(ArmoryLooksOpenedNotice(names), now_ms);
+  }
+}
+
+void ArmoryDesk::AskLooksIfDue(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                               const ro::sim::World& world, std::uint32_t now_ms) {
+  // À LA PRISE, QUEL QUE SOIT L'ONGLET : le serveur n'annonce un look ouvert
+  // (0x0F85) qu'à une session qui a demandé la collection, et un look neuf se
+  // révèle sur tous les onglets. La demande attend le verdict de l'ouverture,
+  // qui suit sa liste : elle ne part pas sur la même image.
+  if (!state.open || !LooksServed(world) || !armory_.open() ||
+      armory_.InFlight(ArmoryCommand::kOpen, 0)) {
+    return;
+  }
+  const ro::sim::ArmoryLooks& looks = armory_.looks();
+  if (looks.complete() || looks.receiving() || armory_.InFlight(ArmoryCommand::kLooks, 0) ||
+      looks_tries_ >= kMostLooksTries) {
+    return;
+  }
+  // Le pas d'après un refus pour la vitesse, compté sans débordement.
+  if (looks_due_ms_.has_value() && static_cast<std::int32_t>(now_ms - *looks_due_ms_) < 0) {
+    return;
+  }
+  looks_due_ms_.reset();
+  ++looks_tries_;
+  Send(ArmoryCommand::kLooks, 0, {}, link, world, now_ms);
+}
+
+void ArmoryDesk::NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
+  // LA COLLECTION FERMÉE PAR LE SERVEUR ne se redemande plus de la prise.
+  if (verdict.result == ArmoryResult::kUnavailable) {
+    looks_tries_ = kMostLooksTries;
+    return;
+  }
+  if (verdict.result != ArmoryResult::kTooFast) {
+    return;
+  }
+  looks_due_ms_ = now_ms + ro::sim::kArmoryLooksCadenceMs;
+  looks_tries_ = std::max(0, looks_tries_ - 1);
+}
+
+void ArmoryDesk::ForgetLooks() {
+  looks_.Forget();
+  look_vignettes_.Release();
+  drawn_looks_.clear();
+  looks_tries_ = 0;
+  looks_due_ms_.reset();
+}
+
+}  // namespace moonclient

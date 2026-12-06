@@ -26723,9 +26723,6 @@ tr: La armería ya está abierta en otra de tus cuentas de juego. Ciérrala all�
 fr: L'armurerie est indisponible pour le moment : réessayez dans un instant.
 tr: La armería no está disponible por ahora: inténtalo de nuevo en un momento.
 
-fr: L'armurerie est pleine.
-tr: La armería está llena.
-
 fr: L'armurerie n'a pas pu faire ce geste.
 tr: La armería no ha podido realizar esta acción.
 
@@ -27064,3 +27061,24 @@ tr: +%d looks
 
 fr: +1 look
 tr: +1 look
+
+fr: %d/%d costumes
+tr: %d/%d trajes
+
+fr: L'armurerie n'a plus de place pour les pièces.
+tr: La armería no tiene más espacio para piezas.
+
+fr: L'armurerie n'a plus de place pour les costumes.
+tr: La armería no tiene más espacio para trajes.
+
+fr: {} pièce(s) et {} costume(s) rangés dans l'armurerie.
+tr: {} pieza(s) y {} traje(s) guardados en la armería.
+
+fr: {} costume(s) rangé(s) dans l'armurerie.
+tr: {} traje(s) guardado(s) en la armería.
+
+fr: {} pièce(s) reste(nt) dans l'Inventory : l'armurerie n'a plus de place pour les pièces.
+tr: {} pieza(s) se queda(n) en el Inventory: la armería no tiene más espacio para piezas.
+
+fr: {} costume(s) reste(nt) dans l'Inventory : l'armurerie n'a plus de place pour les costumes.
+tr: {} traje(s) se queda(n) en el Inventory: la armería no tiene más espacio para trajes.

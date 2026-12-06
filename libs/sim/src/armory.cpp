@@ -28,6 +28,12 @@ namespace {
 
 }  // namespace
 
+ArmoryShelf ArmoryShelfOf(const InventoryItem& item) noexcept {
+  return ItemCategoryOf(item) == ItemCategory::kArmor && IsCostumeLocation(item.wearable_at)
+             ? ArmoryShelf::kCostumes
+             : ArmoryShelf::kPieces;
+}
+
 std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcept {
   if (!IsSetCommand(command) || command == ArmoryCommand::kSetCreate) {
     return 0;
@@ -49,6 +55,7 @@ void Armory::ForgetPieces() {
   holder_names_.clear();
   sets_.clear();
   max_pieces_ = 0;
+  max_costumes_ = 0;
   max_sets_ = 0;
   expected_total_ = 0;
   received_ = 0;
@@ -57,7 +64,7 @@ void Armory::ForgetPieces() {
   ++revision_;
 }
 
-void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces,
+void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces, std::uint16_t max_costumes,
                        std::vector<std::string> holder_names) {
   list_skipped_ = !pending_opens_.empty() && pending_opens_.front().abandoned;
   if (list_skipped_) {
@@ -66,6 +73,7 @@ void Armory::BeginList(std::uint16_t total, std::uint16_t max_pieces,
   ForgetPieces();
   holder_names_ = std::move(holder_names);
   max_pieces_ = max_pieces;
+  max_costumes_ = max_costumes;
   expected_total_ = total;
   pieces_.reserve(total);
   receiving_ = true;
@@ -96,6 +104,14 @@ void Armory::EndList(std::uint16_t total) {
 void Armory::ReceivePiece(const ArmoryPiece& piece) {
   if (!open_) {
     return;
+  }
+  // CE QU'UN LOT RANGE, par étagère : une pièce qui entre rangée, neuve ou
+  // revenue, pendant qu'un lot attend son verdict.
+  if (piece.where == ArmoryWhere::kStored && InFlight(ArmoryCommand::kDepositUnworn, 0)) {
+    const ArmoryPiece* const before = Find(piece.piece_no);
+    if (before == nullptr || before->where != ArmoryWhere::kStored) {
+      ++unworn_shelf_stored_[ArmoryShelfRank(ArmoryShelfOf(piece))];
+    }
   }
   Upsert(piece);
   ++revision_;
@@ -267,9 +283,13 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   // L'ENCHAÎNEMENT DES LOTS. Il continue tant qu'il en reste ET que le lot
   // précédent a rangé quelque chose : un lot qui ne range rien buterait sur la
   // même pièce sans fin. Un refus pour la vitesse se rejoue au pas suivant.
+  // UNE ÉTAGÈRE PLEINE N'ARRÊTE PAS L'AUTRE : un lot qui a rangé malgré un
+  // plafond atteint continue, et le premier qui ne range plus rien s'arrête.
   unworn_stored_ += verdict.count;
-  const bool more =
-      verdict.result == ArmoryResult::kOk && verdict.remaining > 0 && verdict.count > 0;
+  const bool ranged = verdict.result == ArmoryResult::kOk ||
+                      verdict.result == ArmoryResult::kFull ||
+                      verdict.result == ArmoryResult::kCostumesFull;
+  const bool more = ranged && verdict.remaining > 0 && verdict.count > 0;
   if (more || verdict.result == ArmoryResult::kTooFast) {
     unworn_due_ms_ = unworn_sent_ms_ + kArmoryUnwornCadenceMs;
   } else {
@@ -319,6 +339,7 @@ void Armory::NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t no
   if (command == ArmoryCommand::kDepositUnworn) {
     if (!unworn_running_) {
       unworn_stored_ = 0;
+      unworn_shelf_stored_ = {};
     }
     unworn_running_ = true;
     unworn_due_ms_.reset();
@@ -398,6 +419,14 @@ void Armory::StopUnworn() noexcept {
 bool Armory::UnwornBatchDue(std::uint32_t now_ms) const noexcept {
   return unworn_running_ && unworn_due_ms_.has_value() &&
          !InFlight(ArmoryCommand::kDepositUnworn, 0) && Reached(now_ms, *unworn_due_ms_);
+}
+
+std::array<int, kArmoryShelfCount> Armory::ShelfRows() const noexcept {
+  std::array<int, kArmoryShelfCount> rows{};
+  for (const ArmoryPiece& piece : pieces_) {
+    ++rows[ArmoryShelfRank(ArmoryShelfOf(piece))];
+  }
+  return rows;
 }
 
 const ArmorySet* Armory::FindSet(std::uint16_t set_no) const {

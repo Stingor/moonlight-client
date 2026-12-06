@@ -4880,10 +4880,11 @@ struct ZcMoonlightArmoryListStartHolder {
 struct ZcMoonlightArmoryListStart {
   static constexpr std::uint16_t kOpcode = 0x0f7b;
   // Taille sur le fil SANS la queue variable, qui la porte elle-même.
-  static constexpr std::size_t kWireSize = 9;
+  static constexpr std::size_t kWireSize = 11;
 
   std::uint16_t total = 0;
   std::uint16_t max_pieces = 0;
+  std::uint16_t max_costumes = 0;
   std::uint8_t holder_count = 0;
   std::vector<ZcMoonlightArmoryListStartHolder> holders;
 };

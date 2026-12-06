@@ -357,9 +357,11 @@ namespace {
 // LA ZONE DE DÉPÔT : un objet de l'Inventory lâché ici entre dans l'armurerie.
 // CE QUE LA ZONE PREND : seul l'Inventory dépose — une pièce du coffre ou de
 // la charrette passe d'abord par lui —, et seulement ce que l'armurerie
-// prendrait, comme `app` l'a dit.
-[[nodiscard]] bool Depositable(const ItemDrag& item) noexcept {
-  return item.from == ItemHolder::kInventory && item.client_slot != 0 && item.armory_takes;
+// prendrait, comme `app` l'a dit, et qui ne buterait pas sur le plafond de
+// son étagère.
+[[nodiscard]] bool Depositable(const ArmoryView& view, const ItemDrag& item) noexcept {
+  return item.from == ItemHolder::kInventory && item.client_slot != 0 && item.armory_takes &&
+         !std::ranges::binary_search(view.shelf_full_slots, item.client_slot);
 }
 
 // L'OBJET DU SAC QUE L'ARMURERIE PRENDRAIT, s'il est porté et qu'elle est
@@ -371,7 +373,7 @@ namespace {
     return nullptr;
   }
   const auto* const item = static_cast<const ItemDrag*>(carried->Data);
-  return Depositable(*item) ? item : nullptr;
+  return Depositable(view, *item) ? item : nullptr;
 }
 
 void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction& action) {
