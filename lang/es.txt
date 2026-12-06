@@ -26903,8 +26903,8 @@ tr: Colección: %d / %d · %.1f %%
 fr: Paliers : %d / %d
 tr: Hitos: %d / %d
 
-fr: %d costumes · %.*s
-tr: %d trajes · %.*s
+fr: %d costumes
+tr: %d trajes
 
 fr: Prochain palier : %.*s, à %d costumes (encore %d)
 tr: Próximo hito: %.*s, con %d trajes (%d por conseguir)
@@ -26942,8 +26942,8 @@ tr: La colección se pide una vez que la armería está abierta.
 fr: %d plus dans l'Inventory
 tr: %d fuera del Inventory
 
-fr: 1 costume · %.*s
-tr: 1 traje · %.*s
+fr: 1 costume
+tr: 1 traje
 
 fr: Prochain palier : %.*s, à 1 costume (encore %d)
 tr: Próximo hito: %.*s, con 1 traje (%d por conseguir)

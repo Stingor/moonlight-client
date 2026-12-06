@@ -104,17 +104,23 @@ ArmoryLookTally TallyArmoryLooks(std::span<const ArmoryLookView> looks) {
   return tally;
 }
 
-std::string ArmoryLookTierLabel(const ArmoryLookTierView& tier) {
-  std::array<char, kTierLabelBytes> line = {};
-  const int name_bytes = static_cast<int>(tier.name.size());
+std::string ArmoryLookTierCountLabel(const ArmoryLookTierView& tier) {
   if (tier.threshold == 1) {
-    std::snprintf(line.data(), line.size(), core::Tr("1 costume · %.*s"), name_bytes,
-                  tier.name.data());
-  } else {
-    std::snprintf(line.data(), line.size(), core::Tr("%d costumes · %.*s"), tier.threshold,
-                  name_bytes, tier.name.data());
+    return core::Tr("1 costume");
   }
+  std::array<char, kTierLabelBytes> line = {};
+  std::snprintf(line.data(), line.size(), core::Tr("%d costumes"), tier.threshold);
   return line.data();
+}
+
+ArmoryTierColumns ArmoryTierColumnsWithin(const ArmoryTierColumns& natural, float gap,
+                                          float widest) {
+  ArmoryTierColumns columns = natural;
+  const float left = widest - natural.count - natural.name - 2.0F * gap;
+  if (natural.reward > left) {
+    columns.reward = std::max(left, std::min(natural.reward, widest * kArmoryTierRewardLeastShare));
+  }
+  return columns;
 }
 
 std::string ArmoryLookNextTierLabel(const ArmoryLookTierView& next, int acquired) {

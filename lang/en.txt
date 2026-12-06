@@ -26903,8 +26903,8 @@ tr: Collection: %d / %d · %.1f %%
 fr: Paliers : %d / %d
 tr: Milestones: %d / %d
 
-fr: %d costumes · %.*s
-tr: %d costumes · %.*s
+fr: %d costumes
+tr: %d costumes
 
 fr: Prochain palier : %.*s, à %d costumes (encore %d)
 tr: Next milestone: %.*s, at %d costumes (%d to go)
@@ -26942,8 +26942,8 @@ tr: The collection is requested once the armory is held.
 fr: %d plus dans l'Inventory
 tr: %d no longer in the Inventory
 
-fr: 1 costume · %.*s
-tr: 1 costume · %.*s
+fr: 1 costume
+tr: 1 costume
 
 fr: Prochain palier : %.*s, à 1 costume (encore %d)
 tr: Next milestone: %.*s, at 1 costume (%d to go)

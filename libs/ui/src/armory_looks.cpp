@@ -5,6 +5,7 @@
 #include <array>
 #include <cfloat>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <string>
 #include <string_view>
@@ -17,6 +18,7 @@
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
+#include "ro/ui/skinned_window.h"
 
 #include "armory_parts.h"
 #include "ui_scale.h"
@@ -77,6 +79,9 @@ constexpr ImU32 kTierBarTrack = IM_COL32(0, 0, 0, 40);
 constexpr ImU32 kTierBarFill = IM_COL32(86, 168, 92, 255);
 constexpr ImU32 kTierMarkReached = IM_COL32(214, 170, 60, 255);
 constexpr ImU32 kTierMarkAhead = IM_COL32(70, 70, 70, 255);
+// LA BORNE DE L'INFOBULLE DES PALIERS, en pixels d'interface : une ligne
+// entière y tient ; au-delà, la récompense passe à la ligne.
+constexpr float kTierTooltipWidestPixels = 640.0F;
 constexpr float kPercent = 100.0F;
 
 [[nodiscard]] ImVec2 VignetteSize() {
@@ -159,8 +164,10 @@ void DrawSlotFilters(ArmoryLooksState& looks, const SkinArt& art) {
   }
 }
 
-// L'infobulle de la barre : chaque palier, atteint ou non, et ce qu'il
-// rapporte.
+// L'infobulle de la barre : chaque palier, atteint ou non, en trois colonnes
+// alignées — son seuil, son nom, ce qu'il rapporte. Elle s'élargit à ses
+// lignes jusqu'à sa borne ; au-delà, la récompense passe à la ligne dans sa
+// colonne. Rien n'y est rogné, à aucune échelle ni dans aucune langue.
 void DrawTiersTooltip(std::span<const ArmoryLookTierView> tiers, int acquired) {
   std::vector<const ArmoryLookTierView*> sorted;
   sorted.reserve(tiers.size());
@@ -168,19 +175,37 @@ void DrawTiersTooltip(std::span<const ArmoryLookTierView> tiers, int acquired) {
     sorted.push_back(&tier);
   }
   std::ranges::stable_sort(sorted, {}, &ArmoryLookTierView::threshold);
-  if (!BeginSkinTooltip()) {
+  const float bound = std::min(Px(kTierTooltipWidestPixels),
+                               ImGui::GetIO().DisplaySize.x * kSkinnedTooltipScreenShare);
+  if (!BeginSkinTooltip(bound)) {
     return;
   }
+  std::vector<std::string> counts;
+  counts.reserve(sorted.size());
+  ArmoryTierColumns natural;
   for (const ArmoryLookTierView* tier : sorted) {
-    const std::string line = ArmoryLookTierLabel(*tier);
-    if (tier->threshold <= acquired) {
-      ColoredText(kTierMarkReached, line.c_str());
-    } else {
-      FaintText(line);
-    }
-    if (!tier->reward.empty()) {
-      ImGui::SameLine();
-      FaintText(tier->reward);
+    counts.push_back(ArmoryLookTierCountLabel(*tier));
+    natural.count = std::max(natural.count, TextWidth(counts.back()));
+    natural.name = std::max(natural.name, TextWidth(tier->name));
+    natural.reward = std::max(natural.reward, TextWidth(tier->reward));
+  }
+  const float gap = ImGui::GetStyle().ItemSpacing.x;
+  const ArmoryTierColumns columns =
+      ArmoryTierColumnsWithin(natural, gap, bound - 2.0F * ImGui::GetStyle().WindowPadding.x);
+  const ImU32 faint = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+  for (std::size_t rank = 0; rank < sorted.size(); ++rank) {
+    const ArmoryLookTierView& tier = *sorted[rank];
+    const ImU32 color = tier.threshold <= acquired ? kTierMarkReached : faint;
+    const float start = ImGui::GetCursorPosX();
+    ColoredText(color, counts[rank]);
+    ImGui::SameLine(start + columns.count + gap);
+    ColoredText(color, tier.name);
+    if (!tier.reward.empty()) {
+      const float reward_x = start + columns.count + columns.name + 2.0F * gap;
+      ImGui::SameLine(reward_x);
+      ImGui::PushTextWrapPos(reward_x + columns.reward);
+      FaintText(tier.reward);
+      ImGui::PopTextWrapPos();
     }
   }
   EndSkinTooltip();

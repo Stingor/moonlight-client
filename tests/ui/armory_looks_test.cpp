@@ -229,12 +229,77 @@ struct LooksProbe : ArmoryProbe {
 TEST_CASE("Looks : un palier d'un seul look se dit au singulier", "[ui][armory][looks]") {
   const ro::ui::ArmoryLookTierView first{.threshold = 1, .name = "Novice"};
   const ro::ui::ArmoryLookTierView later{.threshold = 25, .name = "Amateur"};
-  CHECK(ro::ui::ArmoryLookTierLabel(first) == "1 costume · Novice");
-  CHECK(ro::ui::ArmoryLookTierLabel(later) == "25 costumes · Amateur");
+  CHECK(ro::ui::ArmoryLookTierCountLabel(first) == "1 costume");
+  CHECK(ro::ui::ArmoryLookTierCountLabel(later) == "25 costumes");
   CHECK(ro::ui::ArmoryLookNextTierLabel(first, 0) ==
         "Prochain palier : Novice, à 1 costume (encore 1)");
   CHECK(ro::ui::ArmoryLookNextTierLabel(later, 3) ==
         "Prochain palier : Amateur, à 25 costumes (encore 22)");
+}
+
+TEST_CASE("Looks : les colonnes de l'infobulle des paliers tiennent dans leur borne",
+          "[ui][armory][looks]") {
+  constexpr ro::ui::ArmoryTierColumns kNatural{.count = 90.0F, .name = 140.0F, .reward = 300.0F};
+  constexpr float kGap = 8.0F;
+  constexpr float kWide = 1000.0F;
+  constexpr float kNarrow = 400.0F;
+  constexpr float kTight = 260.0F;
+  // Large : chaque colonne garde sa largeur.
+  const ro::ui::ArmoryTierColumns wide = ro::ui::ArmoryTierColumnsWithin(kNatural, kGap, kWide);
+  CHECK(wide.count == kNatural.count);
+  CHECK(wide.name == kNatural.name);
+  CHECK(wide.reward == kNatural.reward);
+  // Étroite : la récompense prend le reste, et la ligne remplit la borne.
+  const ro::ui::ArmoryTierColumns narrow = ro::ui::ArmoryTierColumnsWithin(kNatural, kGap, kNarrow);
+  CHECK(narrow.count == kNatural.count);
+  CHECK(narrow.count + narrow.name + narrow.reward + 2.0F * kGap == kNarrow);
+  // Trop étroite : la récompense garde sa part de la borne.
+  const ro::ui::ArmoryTierColumns tight = ro::ui::ArmoryTierColumnsWithin(kNatural, kGap, kTight);
+  CHECK(tight.reward == kTight * ro::ui::kArmoryTierRewardLeastShare);
+}
+
+TEST_CASE("Looks : l'infobulle des paliers ne rogne rien, à aucune échelle",
+          "[ui][armory][looks]") {
+  constexpr std::string_view kLongName = "Le Grand Couturier de la garde-robe";
+  constexpr std::string_view kLongReward =
+      "500 points, et le titre « Mille visages de la haute couture moonlight »";
+  constexpr ImU32 kReachedColor = IM_COL32(214, 170, 60, 255);
+  for (const float scale :
+       {ro::ui::kSmallestInterfaceScale, 1.0F, 1.5F, ro::ui::kLargestInterfaceScale}) {
+    INFO("échelle " << scale);
+    LooksProbe probe(kFullCatalog);
+    for (ArmoryLookTierView& tier : probe.collection.tiers) {
+      tier.name = kLongName;
+      tier.reward = kLongReward;
+    }
+    probe.ui.SetInterfaceScale(scale);
+    probe.Settle();
+    // La barre des paliers est au-dessus de la grille : la première bulle
+    // haute d'une ligne par palier, en descendant, est la sienne.
+    const ImGuiWindow& window = ArmoryProbe::Window();
+    const float x = window.Pos.x + window.Size.x * 0.5F;
+    const ImGuiWindow* tooltip = nullptr;
+    for (float y = window.Pos.y; y < window.Pos.y + window.Size.y && tooltip == nullptr;
+         y += kSweepStepPixels) {
+      static_cast<void>(probe.MoveTo(ImVec2(x, y)));
+      const ImGuiWindow* shown = ImGui::FindWindowByName("##Tooltip_00");
+      // La hauteur d'une ligne de la bulle, à son échelle à elle.
+      if (shown != nullptr && shown->Active &&
+          shown->ContentSize.y >= static_cast<float>(kThresholds.size()) * shown->FontRefSize) {
+        tooltip = shown;
+      }
+    }
+    REQUIRE(tooltip != nullptr);
+    // RIEN N'EST ROGNÉ : ce que le texte occupe tient entre les marges.
+    CAPTURE(tooltip->ContentSize.x, tooltip->Size.x, tooltip->WindowPadding.x);
+    CHECK(tooltip->ContentSize.x + 2.0F * tooltip->WindowPadding.x <= tooltip->Size.x + 1.0F);
+    CHECK(tooltip->Size.x <= ImGui::GetIO().DisplaySize.x);
+    // Le palier atteint garde sa couleur.
+    const bool reached_drawn =
+        std::ranges::any_of(tooltip->DrawList->VtxBuffer,
+                            [](const ImDrawVert& vertex) { return vertex.col == kReachedColor; });
+    CHECK(reached_drawn);
+  }
 }
 
 TEST_CASE("Looks : le jargon du jeu reste en anglais, comme dans l'Inventory",

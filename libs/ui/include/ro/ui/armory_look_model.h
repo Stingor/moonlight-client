@@ -92,9 +92,26 @@ struct ArmoryLookTierView {
   std::string_view reward;
 };
 
-// UN PALIER TEL QUE L'INFOBULLE LE DIT : « 25 costumes · Collectionneur », au
+// LE SEUIL D'UN PALIER, première colonne de l'infobulle : « 25 costumes », au
 // singulier pour un seul costume.
-[[nodiscard]] std::string ArmoryLookTierLabel(const ArmoryLookTierView& tier);
+[[nodiscard]] std::string ArmoryLookTierCountLabel(const ArmoryLookTierView& tier);
+
+// LES TROIS COLONNES DE L'INFOBULLE DES PALIERS, en pixels d'écran : le seuil,
+// le nom du succès, ce qu'il rapporte.
+struct ArmoryTierColumns {
+  float count = 0.0F;
+  float name = 0.0F;
+  float reward = 0.0F;
+};
+
+// LES COLONNES DANS `widest`, l'écart `gap` entre deux d'entre elles. Le seuil
+// et le nom gardent leur largeur ; la récompense prend sa largeur si elle
+// tient, sinon le reste, et passe à la ligne dans sa colonne. Elle ne descend
+// pas sous `kArmoryTierRewardLeastShare` de `widest` : une colonne plus étroite
+// ne tiendrait qu'un mot par ligne.
+inline constexpr float kArmoryTierRewardLeastShare = 0.25F;
+[[nodiscard]] ArmoryTierColumns ArmoryTierColumnsWithin(const ArmoryTierColumns& natural, float gap,
+                                                        float widest);
 // LE PROCHAIN PALIER, et ce qui manque encore pour l'atteindre.
 [[nodiscard]] std::string ArmoryLookNextTierLabel(const ArmoryLookTierView& next, int acquired);
 // LE RANG D'UN LOOK RÉVÉLÉ dans la collection : « Collection 37 / 2820 ».
