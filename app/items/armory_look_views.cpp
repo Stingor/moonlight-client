@@ -2,10 +2,19 @@
 
 #include <algorithm>
 #include <optional>
+#include <string_view>
 
 #include "game/skin_image_of.h"
 
 namespace moonclient {
+
+namespace {
+
+// Le préfixe que l'album retire du nom : l'onglet dit déjà qu'on est dans les
+// costumes.
+constexpr std::string_view kCostumePrefix = "Costume ";
+
+}  // namespace
 
 ArmoryLookSprite ArmoryLookSpriteOf(const ro::sim::ArmoryLook& look) noexcept {
   // Le corps seul est le même pour une coiffe et pour une cape.
@@ -38,7 +47,11 @@ std::string ArmoryLookName(std::uint32_t item_id, const ArmoryTables& tables) {
   if (tables.items != nullptr) {
     if (const ro::vfs::ItemEntry* entry = tables.items->Find(item_id);
         entry != nullptr && !entry->name.empty()) {
-      return entry->name;
+      std::string_view name = entry->name;
+      if (name.size() > kCostumePrefix.size() && name.starts_with(kCostumePrefix)) {
+        name.remove_prefix(kCostumePrefix.size());
+      }
+      return std::string(name);
     }
   }
   return "#" + std::to_string(item_id);

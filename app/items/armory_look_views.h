@@ -29,8 +29,8 @@ namespace moonclient {
 // catalogue des looks compte ; à défaut, l'apparence de la table du client.
 [[nodiscard]] ArmoryItemSprite ArmoryItemSpriteOf(const ArmoryTables& tables);
 
-// LE NOM D'UN LOOK : celui de l'objet qui le représente, ou un repli qui dit
-// au moins son identifiant.
+// LE NOM D'UN LOOK : celui de l'objet qui le représente, sans son préfixe
+// « Costume », ou un repli qui dit au moins son identifiant.
 [[nodiscard]] std::string ArmoryLookName(std::uint32_t item_id, const ArmoryTables& tables);
 
 // LES VUES DES LOOKS, composées depuis la collection de `sim`.
