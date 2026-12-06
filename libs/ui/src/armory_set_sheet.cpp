@@ -66,7 +66,7 @@ constexpr float kPickerRowAirPixels = 4.0F;
     case ArmoryPlace::kElsewhere: {
       const std::string holder(piece.holder);
       std::array<char, 96> text = {};
-      std::snprintf(text.data(), text.size(), core::Tr("chez %s"), holder.c_str());
+      std::snprintf(text.data(), text.size(), core::Tr("sur %s"), holder.c_str());
       return text.data();
     }
   }
@@ -159,7 +159,7 @@ void DrawWarnings(const ArmoryWindowState& state, const ArmoryView& view,
     const std::string name(piece->name);
     const std::string holder(piece->holder);
     std::snprintf(line.data(), line.size(),
-                  core::Tr("%s est chez %s : le set se portera sans elle."), name.c_str(),
+                  core::Tr("%s est sur %s : le set se portera sans elle."), name.c_str(),
                   holder.c_str());
     ColoredWrapped(kWarningColor, line.data());
   }

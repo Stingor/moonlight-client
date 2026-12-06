@@ -173,13 +173,13 @@ enum class ArmorySetGesture : std::uint8_t { kWear, kTake, kStore };
 void PerformArmorySetGesture(ArmorySetGesture gesture, const ArmorySetView& set,
                              const ArmoryWindowState& state, ArmoryWindowAction& action);
 
-// LE RÉSUMÉ D'UNE CARTE : « Tout est rangé », « 1 sur moi · 1 chez Lyra »,
+// LE RÉSUMÉ D'UNE CARTE : « Tout est rangé », « 1 sur moi · 1 sur Lyra »,
 // « Porté en ce moment », « Paladin · pas pour Aldric », « Costume · 1 place
 // libre ».
 [[nodiscard]] std::string ArmorySetSummary(const ArmorySetView& set, const ArmorySetTally& tally,
                                            const ArmoryView& view);
 
-// LES COMPTES DE LA FICHE : « 7 rangées · 1 sur moi · 1 chez Lyra ».
+// LES COMPTES DE LA FICHE : « 7 rangées · 1 sur moi · 1 sur Lyra ».
 [[nodiscard]] std::string ArmorySetCounts(const ArmorySetTally& tally);
 
 // LE SET RÉPOND-IL À LA RECHERCHE ? Son nom, ou l'une de ses pièces.

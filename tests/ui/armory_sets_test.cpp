@@ -275,7 +275,7 @@ constexpr std::uint16_t kAccessoryPlaces = (1U << 3U) | (1U << 7U);
 constexpr std::uint16_t kCostumeTopAndMiddle = (1U << 8U) | (1U << 9U);
 
 // UNE ARMURERIE FAITE À LA MAIN : une arme à deux mains rangée, une armure
-// portée, un accessoire chez Lyra, un bouclier rangé, un costume rangé.
+// portée, un accessoire sur Lyra, un bouclier rangé, un costume rangé.
 struct HandMade {
   std::array<ArmoryPieceView, 5> pieces{};
   std::array<ArmorySetPlaceView, 5> places{};
@@ -352,8 +352,8 @@ TEST_CASE("Armurerie : le bilan d'un set, son geste et son résumé", "[ui][armo
   REQUIRE(tally.holders.size() == 1);
   CHECK(tally.holders[0].first == ro::test_support::kSampleHolder);
   CHECK(ro::ui::ArmorySetGestureOf(made.set, tally) == ArmorySetGesture::kWear);
-  CHECK(made.Summary(made.set) == "1 sur moi · 1 chez Lyra · 1 place libre");
-  CHECK(ro::ui::ArmorySetCounts(tally) == "1 rangée · 1 sur moi · 1 chez Lyra · 1 place libre");
+  CHECK(made.Summary(made.set) == "1 sur moi · 1 sur Lyra · 1 place libre");
+  CHECK(ro::ui::ArmorySetCounts(tally) == "1 rangée · 1 sur moi · 1 sur Lyra · 1 place libre");
 
   SECTION("un autre job : prendre sans porter") {
     made.set.wearable_here = false;

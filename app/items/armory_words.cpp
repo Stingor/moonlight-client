@@ -37,8 +37,8 @@ using ro::ui::ArmoryTone;
     return done;
   }
   return done + " " +
-         BracesFilled(Tr("{} pièce(s) du set laissée(s) de côté : absentes, ailleurs, non "
-                         "portables ou non identifiées."),
+         BracesFilled(Tr("{} pièce(s) du set laissée(s) de côté : absentes, sur un autre "
+                         "perso, non portables ou non identifiées."),
                       {std::to_string(left)});
 }
 

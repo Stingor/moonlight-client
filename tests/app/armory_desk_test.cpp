@@ -616,7 +616,7 @@ TEST_CASE("Armurerie : les verdicts des sets se disent au nom du set", "[app][ar
   verdict(ArmoryCommand::kSetTake, kHuntNo, ArmoryResult::kOk, 2, 1);
   CHECK(bench.Compose().notice ==
         "« Chasse » : 2 pièce(s) prise(s) dans l'Inventory. 1 pièce(s) du set laissée(s) de "
-        "côté : absentes, ailleurs, non portables ou non identifiées.");
+        "côté : absentes, sur un autre perso, non portables ou non identifiées.");
   CHECK(bench.Compose().notice_tone == ArmoryTone::kDone);
   CHECK_FALSE(bench.Set(kHuntNo)->pending);
 

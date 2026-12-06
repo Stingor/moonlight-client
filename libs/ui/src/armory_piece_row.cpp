@@ -84,7 +84,7 @@ std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece) {
   if (piece.place == ArmoryPlace::kElsewhere) {
     const std::string holder(piece.holder);
     std::array<char, 96> text = {};
-    std::snprintf(text.data(), text.size(), core::Tr("Chez %s"), holder.c_str());
+    std::snprintf(text.data(), text.size(), core::Tr("Sur %s"), holder.c_str());
     return text.data();
   }
   if (piece.place == ArmoryPlace::kOnMe) {

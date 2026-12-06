@@ -20,7 +20,7 @@
 namespace ro::ui {
 namespace {
 
-// Les couleurs des pastilles : vert rangée, bleu sur moi, orange ailleurs, gris
+// Les couleurs des pastilles : vert rangée, bleu sur moi, orange sur un autre perso, gris
 // pour une place libre.
 constexpr ImU32 kStoredColor = IM_COL32(86, 168, 92, 255);
 constexpr ImU32 kOnMeColor = IM_COL32(74, 136, 220, 255);
@@ -236,7 +236,7 @@ const char* ArmoryMarkLabel(ArmoryMark mark) {
     case ArmoryMark::kOnMe:
       return core::Tr("Sur moi");
     case ArmoryMark::kElsewhere:
-      return core::Tr("Ailleurs");
+      return core::Tr("Autre perso");
     case ArmoryMark::kFreeSlot:
       return core::Tr("Place libre");
   }

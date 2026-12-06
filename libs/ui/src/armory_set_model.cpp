@@ -66,7 +66,7 @@ void AppendPart(std::string& line, const char* part) {
   }
   for (const auto& [holder, count] : tally.holders) {
     const std::string name(holder);
-    std::snprintf(part.data(), part.size(), core::Tr("%d chez %s"), count, name.c_str());
+    std::snprintf(part.data(), part.size(), core::Tr("%d sur %s"), count, name.c_str());
     AppendPart(line, part.data());
   }
   if (tally.free_places == 1) {

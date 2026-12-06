@@ -38,8 +38,8 @@ tr: %d Coins are required.
 fr: %d Star Crumb : +%d ATK, -%d %% de réussite
 tr: %d Star Crumb: +%d ATK, -%d %% success chance
 
-fr: %d chez %s
-tr: %d with %s
+fr: %d sur %s
+tr: %d on %s
 
 fr: %d contre %d
 tr: %d vs %d
@@ -269,8 +269,8 @@ fr: %s a été placé dans la fenêtre d'échange d'équipement.
 tr: %s has been placed in the Swap Equipment window.
 fr: %s a été retiré de la fenêtre d'échange d'équipement.
 tr: %s has been removed from the Swap Equipment window.
-fr: %s est chez %s : le set se portera sans elle.
-tr: %s is with %s: the set will be worn without it.
+fr: %s est sur %s : le set se portera sans elle.
+tr: %s is on %s: the set will be worn without it.
 
 fr: %s · pas pour %s
 tr: %s · not for %s
@@ -344,8 +344,8 @@ tr: Show the server time
 fr: Afficher les enseignes des salons de discussion
 tr: Show chat room signboards
 
-fr: Ailleurs
-tr: Elsewhere
+fr: Autre perso
+tr: Other character
 
 fr: Aimante ou libère les fenêtres.
 tr: Snaps windows together, or frees them.
@@ -560,8 +560,8 @@ tr: Battle Hymn
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Each Gold you pick up brings you more Zeny.
 
-fr: Chez %s
-tr: With %s
+fr: Sur %s
+tr: On %s
 
 fr: Choisis une pièce, puis règle sa couleur.
 tr: Pick a part, then set its color.
@@ -1394,8 +1394,8 @@ tr: A question comes before an instance is destroyed. Untick to have the button 
 fr: WoE
 tr: WoE
 
-fr: chez %s
-tr: with %s
+fr: sur %s
+tr: on %s
 
 fr: ou clic droit dans l'Inventory, puis « Vers l'armurerie »
 tr: or right-click in the Inventory, then "To the armory"
@@ -26864,8 +26864,8 @@ tr: A place is freed in "{}".
 fr: Votre personnage ne peut pas changer d'équipement en ce moment : rien n'a bougé.
 tr: Your character cannot change equipment right now: nothing moved.
 
-fr: {} pièce(s) du set laissée(s) de côté : absentes, ailleurs, non portables ou non identifiées.
-tr: {} piece(s) of the set left aside: missing, elsewhere, not wearable or unidentified.
+fr: {} pièce(s) du set laissée(s) de côté : absentes, sur un autre perso, non portables ou non identifiées.
+tr: {} piece(s) of the set left aside: missing, on another character, not wearable or unidentified.
 
 fr: {} pièce(s) portée(s) n'y entrent pas : l'armurerie les refuse.
 tr: {} worn piece(s) do not go in: the armory refuses them.

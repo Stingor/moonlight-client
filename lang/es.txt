@@ -38,8 +38,8 @@ tr: Se requieren %d Coins.
 fr: %d Star Crumb : +%d ATK, -%d %% de réussite
 tr: %d Star Crumb: +%d ATK, -%d %% de probabilidad de éxito
 
-fr: %d chez %s
-tr: %d con %s
+fr: %d sur %s
+tr: %d sobre %s
 
 fr: %d contre %d
 tr: %d contra %d
@@ -269,8 +269,8 @@ fr: %s a été placé dans la fenêtre d'échange d'équipement.
 tr: %s se ha colocado en la ventana de intercambio de equipo.
 fr: %s a été retiré de la fenêtre d'échange d'équipement.
 tr: %s se ha retirado de la ventana de intercambio de equipo.
-fr: %s est chez %s : le set se portera sans elle.
-tr: %s está con %s: el set se llevará sin ella.
+fr: %s est sur %s : le set se portera sans elle.
+tr: %s está sobre %s: el set se llevará sin ella.
 
 fr: %s · pas pour %s
 tr: %s · no para %s
@@ -344,8 +344,8 @@ tr: Mostrar la hora del servidor
 fr: Afficher les enseignes des salons de discussion
 tr: Mostrar los letreros de las salas de chat
 
-fr: Ailleurs
-tr: En otro lugar
+fr: Autre perso
+tr: Otro personaje
 
 fr: Aimante ou libère les fenêtres.
 tr: Imanta o libera las ventanas.
@@ -560,8 +560,8 @@ tr: Himno de batalla
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Cada Gold que recoges te da más Zeny.
 
-fr: Chez %s
-tr: Con %s
+fr: Sur %s
+tr: Sobre %s
 
 fr: Choisis une pièce, puis règle sa couleur.
 tr: Elige una pieza y ajusta su color.
@@ -1394,8 +1394,8 @@ tr: Una pregunta precede la destrucción de una instancia. Desmarca para que el 
 fr: WoE
 tr: WoE
 
-fr: chez %s
-tr: con %s
+fr: sur %s
+tr: sobre %s
 
 fr: ou clic droit dans l'Inventory, puis « Vers l'armurerie »
 tr: o clic derecho en el Inventory y luego «A la armería»
@@ -26864,8 +26864,8 @@ tr: Una casilla queda libre en «{}».
 fr: Votre personnage ne peut pas changer d'équipement en ce moment : rien n'a bougé.
 tr: Tu personaje no puede cambiar de equipo ahora mismo: nada se ha movido.
 
-fr: {} pièce(s) du set laissée(s) de côté : absentes, ailleurs, non portables ou non identifiées.
-tr: {} pieza(s) del set dejada(s) de lado: ausentes, en otro lugar, no equipables o sin identificar.
+fr: {} pièce(s) du set laissée(s) de côté : absentes, sur un autre perso, non portables ou non identifiées.
+tr: {} pieza(s) del set dejada(s) de lado: ausentes, sobre otro personaje, no equipables o sin identificar.
 
 fr: {} pièce(s) portée(s) n'y entrent pas : l'armurerie les refuse.
 tr: {} pieza(s) puesta(s) no entran: la armería las rechaza.
