@@ -64,6 +64,10 @@ void AppendPart(std::string& line, const char* part) {
     std::snprintf(part.data(), part.size(), core::Tr("%d sur moi"), tally.on_me);
     AppendPart(line, part.data());
   }
+  if (tally.lost > 0) {
+    std::snprintf(part.data(), part.size(), core::Tr("%d plus dans l'Inventory"), tally.lost);
+    AppendPart(line, part.data());
+  }
   for (const auto& [holder, count] : tally.holders) {
     const std::string name(holder);
     std::snprintf(part.data(), part.size(), core::Tr("%d chez %s"), count, name.c_str());
@@ -217,6 +221,10 @@ ArmorySetTally TallyArmorySet(const ArmoryWindowState& state, const ArmoryView& 
         ++tally.stored;
         break;
       case ArmoryPlace::kOnMe:
+        if (piece->lost) {
+          ++tally.lost;
+          break;
+        }
         ++tally.on_me;
         tally.worn += piece->worn ? 1 : 0;
         break;

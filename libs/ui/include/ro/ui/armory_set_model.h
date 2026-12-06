@@ -76,6 +76,9 @@ struct ArmorySetTally {
   // Sur moi, dont portées.
   int on_me = 0;
   int worn = 0;
+  // SUR MOI POUR LE SERVEUR, mais l'Inventory ne l'a plus : ni portée, ni à
+  // ranger, ni à porter.
+  int lost = 0;
   int elsewhere = 0;
   int free_places = 0;
   // Les pièces de chaque étage, pour les onglets de la fiche.
@@ -84,7 +87,7 @@ struct ArmorySetTally {
   // paraissent, et combien chacun en tient.
   std::vector<std::pair<std::string_view, int>> holders;
 
-  [[nodiscard]] int Pieces() const noexcept { return stored + on_me + elsewhere; }
+  [[nodiscard]] int Pieces() const noexcept { return stored + on_me + lost + elsewhere; }
   // PORTÉ EN CE MOMENT : chaque pièce du set est sur le personnage.
   [[nodiscard]] bool WornWhole() const noexcept { return Pieces() > 0 && worn == Pieces(); }
 };

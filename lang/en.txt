@@ -26962,3 +26962,6 @@ tr: {} points, and the title "{}"
 
 fr: La collection se demande une fois l'armurerie tenue.
 tr: The collection is requested once the armory is held.
+
+fr: %d plus dans l'Inventory
+tr: %d no longer in the Inventory
