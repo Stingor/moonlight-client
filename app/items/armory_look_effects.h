@@ -75,6 +75,9 @@ class ArmoryLookEffectPainter {
                                                     std::uint32_t now_ms) = 0;
   // Oublie ce qui joue : le pantin n'est plus à l'écran.
   virtual void Rest() = 0;
+  // OUBLIE LES TEXTURES téléversées : le skin a changé, et un même chemin
+  // désigne une autre image. ⚠ ENTRE DEUX IMAGES.
+  virtual void ForgetTextures() = 0;
 };
 
 using ArmoryLookEffectPainterMaker = std::function<std::unique_ptr<ArmoryLookEffectPainter>()>;
@@ -128,6 +131,9 @@ class ArmoryLookEffects {
   [[nodiscard]] ro::ui::DollOverlay OverlayOf(std::uint32_t item_id) const noexcept;
 
   void Release() noexcept;
+  // LE SKIN A CHANGÉ : chaque peintre, réserve comprise, oublie ses textures.
+  // Certaines images d'effet sont des icônes d'objet, que le skin remplace.
+  void ForgetTextures();
 
   // Les peintres vivants, réserve comprise ; ceux de la réserve ; ceux qu'on
   // a créés depuis la naissance.

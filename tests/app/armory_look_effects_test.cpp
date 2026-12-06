@@ -11,7 +11,7 @@
 //     retrouve s'il revient ; la réserve garde au plus `kSparePainters`
 //     peintres, les derniers reposés, et chacun au plus `kSpareMs`, horloge
 //     rebouclée comprise ; l'onglet caché, la fenêtre fermée les libèrent
-//     tous ;
+//     tous ; un skin neuf leur fait à tous oublier leurs textures ;
 //   · en couleur, l'effet garde sa teinte ; en silhouette, il perd sa couleur,
 //     s'assombrit et se peint en alpha ; entre les deux, il y va pas à pas.
 
@@ -41,6 +41,7 @@ struct PainterCounts {
   int alive = 0;
   int advances = 0;
   int rests = 0;
+  int forgets = 0;
   std::uint32_t last_now_ms = 0;
   ArmoryLookEffectPose last_pose;
 };
@@ -64,6 +65,7 @@ class CountingPainter final : public ArmoryLookEffectPainter {
     return ro::ui::DollOverlay{.paint = &NoPaint, .painter = this};
   }
   void Rest() override { ++counts_.rests; }
+  void ForgetTextures() override { ++counts_.forgets; }
 
  private:
   PainterCounts& counts_;
@@ -228,6 +230,23 @@ TEST_CASE("Effets des looks : la réserve compte son temps à travers le reboucl
   CHECK(effects.spare() == 1);
   effects.Refresh(true, {}, kBeforeWrapMs + ArmoryLookEffects::kSpareMs + 1);
   CHECK(effects.held() == 0);
+}
+
+TEST_CASE("Effets des looks : un skin neuf fait oublier leurs textures à tous les peintres",
+          "[app][armory][looks]") {
+  PainterCounts counts;
+  ArmoryLookEffects effects;
+  SeeCounting(effects, counts);
+  constexpr std::size_t kShown = 3;
+  const std::vector<ArmoryLookEffects::Drawn> three = LooksFrom(0, kShown);
+  for (std::size_t frame = 0; frame < kShown; ++frame) {
+    effects.Refresh(true, three, 0);
+  }
+  // Un pantin sort : son peintre, en réserve, oublie aussi.
+  effects.Refresh(true, LooksFrom(0, kShown - 1), 0);
+  REQUIRE(effects.spare() == 1);
+  effects.ForgetTextures();
+  CHECK(counts.forgets == static_cast<int>(kShown));
 }
 
 TEST_CASE("Effets des looks : sans peintre confié, aucun rappel", "[app][armory][looks]") {

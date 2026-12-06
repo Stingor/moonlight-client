@@ -66,6 +66,7 @@ class DollLookEffectPainter final : public ArmoryLookEffectPainter {
   }
 
   void Rest() override { effects_.Rest(); }
+  void ForgetTextures() override { effects_.ForgetTextures(); }
 
  private:
   DollEffects effects_;
@@ -175,5 +176,11 @@ ro::ui::DollOverlay ArmoryLookEffects::OverlayOf(std::uint32_t item_id) const no
 }
 
 void ArmoryLookEffects::Release() noexcept { painters_.clear(); }
+
+void ArmoryLookEffects::ForgetTextures() {
+  for (Held& held : painters_) {
+    held.painter->ForgetTextures();
+  }
+}
 
 }  // namespace moonclient

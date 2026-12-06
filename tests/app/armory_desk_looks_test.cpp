@@ -185,6 +185,7 @@ class TallyEffectPainter final : public moonclient::ArmoryLookEffectPainter {
     return ro::ui::DollOverlay{.paint = &NoPaint, .painter = this};
   }
   void Rest() override {}
+  void ForgetTextures() override {}
 
  private:
   EffectCounts& counts_;

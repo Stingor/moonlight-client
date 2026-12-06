@@ -140,6 +140,9 @@ class ArmoryDesk {
     return look_vignettes_;
   }
   [[nodiscard]] const ArmoryLookEffects& look_effects() const noexcept { return look_effects_; }
+  // LE SKIN A CHANGÉ : les effets des pantins oublient leurs textures. Voir
+  // `ArmoryLookEffects::ForgetTextures`.
+  void ForgetLookEffectTextures() { look_effects_.ForgetTextures(); }
 
   // ROUTE CE QUE LA FENÊTRE A DEMANDÉ. ⚠ À CHAQUE IMAGE, fenêtre fermée
   // comprise : c'est aussi ici que les lots s'enchaînent, que la liste

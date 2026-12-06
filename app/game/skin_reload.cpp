@@ -19,6 +19,7 @@
 #include "ro/render/skin_pieces.h"
 #include "ro/render/skin_textures.h"
 
+#include "items/armory_desk.h"
 #include "items/doll_effects.h"
 
 namespace moonclient {
@@ -91,6 +92,8 @@ void ReloadSkinPieces(ro::vfs::Vfs& vfs, GamePieces& pieces, bool world_loaded) 
   if (pieces.style_effects->has_value()) {
     (*pieces.style_effects)->ForgetTextures();
   }
+  // Les pantins de l'album des costumes aussi, réserve comprise.
+  pieces.armory->ForgetLookEffectTextures();
   if (world_loaded) {
     ForgetWorldArt(pieces);
     *pieces.boss_badges = ro::render::LoadBossBadges(vfs);
