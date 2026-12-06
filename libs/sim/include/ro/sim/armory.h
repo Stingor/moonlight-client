@@ -289,9 +289,9 @@ class Armory {
   // UNE DIFFÉRENCE : le set est supprimé. Ses pièces restent.
   void ReceiveSetGone(std::uint16_t set_no);
 
-  // LA COLLECTION DE LOOKS : un morceau de sa liste, et les looks qu'un geste
-  // vient d'ouvrir. Voir `ArmoryLooks`. Même réserve : ignorés quand
-  // l'armurerie n'est pas tenue.
+  // LA COLLECTION DE LOOKS : un morceau de sa liste, et des looks qui viennent
+  // de s'ouvrir, d'un geste ou non. Voir `ArmoryLooks`. Même réserve : ignorés
+  // quand l'armurerie n'est pas tenue.
   void ReceiveLookChunk(const ArmoryLookChunk& chunk);
   void ReceiveLooksOpened(const ArmoryLooksOpened& opened);
 

@@ -53,10 +53,12 @@ namespace ro::net {
 // l'armurerie : le serveur la refuserait.
 //
 // LA COLLECTION DE LOOKS (`0x0F84`) arrive en morceaux d'entrées de 7 octets,
-// par objet croissant, puis le verdict de la commande ; les looks qu'un geste
-// ouvre (`0x0F85`) arrivent après ses différences et avant son verdict. Le
-// serveur n'envoie ni l'une ni l'autre à une session qui n'a jamais demandé
-// la collection.
+// par objet croissant, puis le verdict de la commande. Les looks qui
+// s'ouvrent (`0x0F85`) arrivent sans demande, et pas seulement après un
+// geste : après les différences d'un geste et avant son verdict, avant le
+// verdict d'une ouverture, ou seuls, au rattrapage du staff. Le serveur
+// n'envoie ni l'une ni l'autre à une session qui n'a jamais demandé la
+// collection.
 //
 // ⚠ UNE TRAME MAL FORMÉE N'APPLIQUE RIEN, pas même la partie lisible : une
 // liste à moitié lue passerait pour l'armurerie entière, et un compte qui ment
@@ -113,7 +115,8 @@ struct ArmorySetList {
 // morceau au-delà du total ou un drapeau inconnu rendent la trame mal formée.
 [[nodiscard]] core::Result<sim::ArmoryLookChunk> DecodeArmoryLookList(
     std::span<const std::uint8_t> frame);
-// Les looks qu'un geste vient d'ouvrir. Même réserve sur le compte.
+// Des looks qui viennent de s'ouvrir, d'un geste ou non. Même réserve sur le
+// compte.
 [[nodiscard]] core::Result<sim::ArmoryLooksOpened> DecodeArmoryLooksOpened(
     std::span<const std::uint8_t> frame);
 

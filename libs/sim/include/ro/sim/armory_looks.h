@@ -15,9 +15,12 @@ namespace ro::sim {
 // look est acquis dès qu'une pièce qui le porte a été rangée une fois dans
 // l'armurerie, et il le reste.
 //
-// 🔴 LE SERVEUR NE L'ENVOIE QU'À QUI L'A DEMANDÉE : la liste répond à la
-// commande `LOOKS`, en morceaux par représentant croissant, puis le verdict.
-// Ensuite, chaque look qu'un geste ouvre arrive avant le verdict du geste.
+// 🔴 LE SERVEUR NE L'ENVOIE QU'À UNE SESSION QUI L'A DEMANDÉE une fois : la
+// liste répond à la commande `LOOKS`, en morceaux par représentant croissant,
+// puis le verdict. Ensuite, les looks qui s'ouvrent arrivent SANS DEMANDE, et
+// pas seulement après un geste : avant le verdict d'un geste qui en ouvre,
+// avant celui d'une ouverture (ceux qu'un autre compte de jeu a ouverts
+// entre-temps), ou seuls, quand le staff lance son rattrapage.
 //
 // ⚠ ELLE N'EST SUIVIE QUE PENDANT QUE LA SESSION TIENT L'ARMURERIE : la rendre
 // l'oublie, et la prochaine demande la renvoie entière.
@@ -46,8 +49,8 @@ struct ArmoryLookChunk {
   std::vector<ArmoryLook> looks;
 };
 
-// LES LOOKS QU'UN GESTE VIENT D'OUVRIR, décodés : leurs représentants, et le
-// compte des acquis après eux.
+// DES LOOKS QUI VIENNENT DE S'OUVRIR, d'un geste ou non, décodés : leurs
+// représentants, et le compte des acquis après eux.
 struct ArmoryLooksOpened {
   std::uint16_t acquired = 0;
   std::vector<std::uint32_t> item_ids;
