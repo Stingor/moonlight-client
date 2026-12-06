@@ -3,6 +3,10 @@
 // fondu de la silhouette à la couleur, et un clic sur lui — et sur lui seul —
 // le ferme.
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <span>
@@ -103,7 +107,75 @@ struct Revealed {
   return drawn.GetCenter();
 }
 
+// LE BORD DU PANNEAU, relu dans la liste de dessin : l'épaisseur du trait à
+// gauche, et la hauteur où sa ligne droite commence sous le coin arrondi.
+struct EdgeMeasure {
+  float thickness = 0.0F;
+  float corner = 0.0F;
+};
+
+[[nodiscard]] EdgeMeasure MeasureEdge() {
+  // La couleur du bord, sans son opacité : la frange lissée la fait varier.
+  constexpr ImU32 kEdgeRgb = IM_COL32(214, 170, 60, 0);
+  constexpr float kSameColumn = 0.01F;
+  // Les sommets d'un même point du trait : le point d'arc n'est pas tout à fait
+  // horizontal, et ses voisins sont à plusieurs pixels.
+  constexpr float kSamePoint = 1.0F;
+  std::vector<ImVec2> edge;
+  const ImDrawData* const data = ImGui::GetDrawData();
+  REQUIRE(data != nullptr);
+  for (const ImDrawList* list : data->CmdLists) {
+    for (const ImDrawVert& vertex : list->VtxBuffer) {
+      if ((vertex.col & ~IM_COL32_A_MASK) == kEdgeRgb) {
+        edge.push_back(vertex.pos);
+      }
+    }
+  }
+  REQUIRE_FALSE(edge.empty());
+  constexpr float kFar = std::numeric_limits<float>::max();
+  ImRect bounds(ImVec2(kFar, kFar), ImVec2(-kFar, -kFar));
+  for (const ImVec2& at : edge) {
+    bounds.Add(at);
+  }
+  // Le point le plus à gauche du côté gauche, le plus haut : là où la ligne
+  // droite quitte le coin. Son trait y est presque horizontal.
+  float start_y = kFar;
+  for (const ImVec2& at : edge) {
+    if (at.x - bounds.Min.x < kSameColumn) {
+      start_y = std::min(start_y, at.y);
+    }
+  }
+  float inner_x = bounds.Min.x;
+  for (const ImVec2& at : edge) {
+    if (std::abs(at.y - start_y) < kSamePoint && at.x < bounds.GetCenter().x) {
+      inner_x = std::max(inner_x, at.x);
+    }
+  }
+  return EdgeMeasure{.thickness = inner_x - bounds.Min.x, .corner = start_y - bounds.Min.y};
+}
+
 }  // namespace
+
+TEST_CASE("Révélation : le bord et ses coins suivent l'échelle de l'interface",
+          "[ui][armory][looks]") {
+  // Le trait d'origine fait 2 pixels, son coin 5 : à l'échelle 2, le trait
+  // gagne 2 pixels, et la ligne droite commence 5 + 1 pixels plus bas.
+  constexpr float kThicknessGain = 2.0F;
+  constexpr float kCornerGain = 6.0F;
+  constexpr float kTolerance = 0.25F;
+  const Revealed revealed(1.0F);
+  std::array<EdgeMeasure, 2> measured;
+  for (const int scale : {1, 2}) {
+    ArmoryProbe probe(kPieceCount, ArmoryTab::kPieces);
+    probe.ui.SetInterfaceScale(static_cast<float>(scale));
+    probe.sample.view.reveal = revealed.View();
+    probe.Settle();
+    measured[static_cast<std::size_t>(scale - 1)] = MeasureEdge();
+  }
+  CAPTURE(measured[0].thickness, measured[1].thickness, measured[0].corner, measured[1].corner);
+  CHECK(std::abs(measured[1].thickness - measured[0].thickness - kThicknessGain) < kTolerance);
+  CHECK(std::abs(measured[1].corner - measured[0].corner - kCornerGain) < kTolerance);
+}
 
 TEST_CASE("Révélation : le panneau se montre par-dessus n'importe quel onglet",
           "[ui][armory][looks]") {

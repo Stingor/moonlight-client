@@ -27,9 +27,9 @@ constexpr float kGapPixels = 6.0F;
 constexpr float kLeastWidthPixels = 260.0F;
 // Sa distance au bord de la fenêtre.
 constexpr float kMarginPixels = 6.0F;
-constexpr float kRounding = 5.0F;
+constexpr float kRoundingPixels = 5.0F;
 constexpr ImU32 kEdgeColor = IM_COL32(214, 170, 60, 255);
-constexpr float kEdgeThickness = 2.0F;
+constexpr float kEdgeThicknessPixels = 2.0F;
 
 [[nodiscard]] ImVec2 VignetteSize() {
   return ImVec2(Px(kArmoryMannequinWidthPixels * kVignetteScale),
@@ -79,9 +79,12 @@ void DrawArmoryLookReveal(const ArmoryRevealView& reveal, float footer_height,
   if (shown) {
     ImDrawList* const into = ImGui::GetWindowDrawList();
     const ImVec2 far(at.x + size.x, at.y + size.y);
-    into->AddRect(ImVec2(at.x + kEdgeThickness * 0.5F, at.y + kEdgeThickness * 0.5F),
-                  ImVec2(far.x - kEdgeThickness * 0.5F, far.y - kEdgeThickness * 0.5F), kEdgeColor,
-                  kRounding, 0, kEdgeThickness);
+    // Le trait se pose tout entier dans le panneau : son milieu est à une
+    // demi-épaisseur du bord.
+    const float edge = Px(kEdgeThicknessPixels);
+    into->AddRect(ImVec2(at.x + edge * 0.5F, at.y + edge * 0.5F),
+                  ImVec2(far.x - edge * 0.5F, far.y - edge * 0.5F), kEdgeColor, Px(kRoundingPixels),
+                  0, edge);
     const float left = at.x + padding + (inner_width - row_width) * 0.5F;
     const float top = at.y + padding;
     const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
