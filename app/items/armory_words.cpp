@@ -52,10 +52,16 @@ using ro::ui::ArmoryTone;
   if (verdict.wear_kept == 0) {
     return done;
   }
+  const std::string kept = std::to_string(verdict.wear_kept);
+  const std::string reason = ArmoryRefusalText(verdict.wear_kept_result);
+  // Un serveur qui retient des pièces sans dire pourquoi : le compte seul.
+  if (reason.empty()) {
+    return done + " " +
+           BracesFilled(Tr("{} pièce(s) remplacée(s) restée(s) dans l'Inventory."), {kept});
+  }
   return done + " " +
-         BracesFilled(
-             Tr("{} pièce(s) remplacée(s) restée(s) dans l'Inventory : {}"),
-             {std::to_string(verdict.wear_kept), ArmoryRefusalText(verdict.wear_kept_result)});
+         BracesFilled(Tr("{} pièce(s) remplacée(s) restée(s) dans l'Inventory : {}"),
+                      {kept, reason});
 }
 
 [[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {

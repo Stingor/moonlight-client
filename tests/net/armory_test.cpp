@@ -234,6 +234,19 @@ TEST_CASE("Armurerie : porter un set dit, au-dessus de son numéro, ce qu'il n'a
     CHECK(verdict->wear_kept == kKept);
     CHECK(verdict->wear_kept_result == ArmoryResult::kCostumesFull);
   }
+  SECTION("une pièce liée retenue, et un code que le client ne connaît pas") {
+    constexpr std::uint32_t kUnknownResult = 200;
+    for (const std::uint32_t result : {std::uint32_t{Wire(ArmoryResult::kBound)}, kUnknownResult}) {
+      const std::uint32_t one_kept = kSetNo | (1U << ro::sim::kArmoryWearKeptShift) |
+                                     (result << ro::sim::kArmoryWearKeptResultShift);
+      const auto verdict = ro::net::DecodeArmoryVerdict(ArmoryVerdictFrame(
+          {.cmd = Wire(ArmoryCommand::kSetWear), .arg = kSetNo, .piece_no = one_kept, .count = 2}));
+      REQUIRE(verdict.has_value());
+      CHECK(verdict->piece_no == kSetNo);
+      CHECK(verdict->wear_kept == 1);
+      CHECK(static_cast<std::uint32_t>(verdict->wear_kept_result) == result);
+    }
+  }
   SECTION("une autre commande garde son numéro entier") {
     const auto verdict = ro::net::DecodeArmoryVerdict(
         ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kSetTake), .piece_no = packed}));

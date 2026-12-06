@@ -27088,3 +27088,6 @@ tr: The server sends the armory in a format this client cannot read: the client 
 
 fr: {} pièce(s) remplacée(s) restée(s) dans l'Inventory : {}
 tr: {} replaced piece(s) left in the Inventory: {}
+
+fr: {} pièce(s) remplacée(s) restée(s) dans l'Inventory.
+tr: {} replaced piece(s) left in the Inventory.

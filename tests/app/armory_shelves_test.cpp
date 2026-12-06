@@ -357,6 +357,19 @@ TEST_CASE("Armurerie, étagères : porter un set dit les pièces remplacées res
         done +
             " 1 pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie n'a plus de "
             "place pour les pièces.");
+  // Le refus propre à une pièce se dit avec le mot de son verdict.
+  CHECK(worn(ArmoryResult::kBound, 1) ==
+        done + " 1 pièce(s) remplacée(s) restée(s) dans l'Inventory : " +
+            moonclient::ArmoryRefusalText(ArmoryResult::kBound));
+  // Un code que le client ne connaît pas se dit par son numéro.
+  constexpr auto kUnknownResult = static_cast<ArmoryResult>(200);
+  CHECK(worn(kUnknownResult, 2) ==
+        done +
+            " 2 pièce(s) remplacée(s) restée(s) dans l'Inventory : L'armurerie a refusé ce "
+            "geste (code 200).");
+  // Des pièces retenues sans raison : le compte seul, sans deux-points pendants.
+  CHECK(worn(ArmoryResult::kOk, kKept) ==
+        done + " 3 pièce(s) remplacée(s) restée(s) dans l'Inventory.");
 }
 
 TEST_CASE("Armurerie, étagères : un serveur d'avant les étagères n'ouvre pas une armurerie vide",
