@@ -453,6 +453,11 @@ class Armory {
   };
   // De la plus ancienne à la plus récente. Le serveur répond dans l'ordre —
   // une liste, puis le verdict — : une liste revient à la plus ancienne.
+  //
+  // 🔴 LES OUVERTURES ABANDONNÉES EN FORMENT LE DÉBUT : `Close` abandonne
+  // toutes celles qui attendent, une ouverture neuve se pose à la fin, et
+  // un verdict en retire un début. `BeginList` ne lit donc que la première
+  // pour savoir si la liste qui commence est à écarter.
   std::vector<PendingOpen> pending_opens_;
   std::uint32_t last_open_serial_ = 0;
   // La dernière liste a été écartée, prise pour la réponse d'une ouverture
