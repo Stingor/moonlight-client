@@ -67,6 +67,15 @@ struct ArmoryPieceTable {
 void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                           const ArmoryPieceTable& table, ArmoryWindowAction& action);
 
+// TOUTE UNE LISTE PREND CE QUE L'INVENTORY Y LÂCHE, comme la zone de dépôt :
+// la même règle, le même DEPOSIT. `least`, `most` : la zone, déjà posée ;
+// `paint_into` : la liste de dessin de la fenêtre-enfant qui la remplit, où
+// son éclairage passe par-dessus les lignes ; `id` : propre à la zone.
+// L'éclairage ne couvre la zone qu'au survol, et seulement quand c'est elle
+// qui recevrait l'objet — une cible plus petite qu'elle reste prioritaire.
+void AcceptArmoryDepositOver(const ArmoryView& view, ImVec2 least, ImVec2 most,
+                             ImDrawList* paint_into, const char* id, ArmoryWindowAction& action);
+
 // « Ranger l'équipement non porté », avec son compte, calé à droite de la
 // ligne en cours.
 void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,

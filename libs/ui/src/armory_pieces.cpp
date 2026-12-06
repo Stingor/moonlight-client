@@ -87,8 +87,9 @@ constexpr float kArmoryLeastTableRows = 2.0F;
 constexpr float kDropZoneRounding = 4.0F;
 constexpr ImU32 kDropZoneFill = IM_COL32(0, 0, 0, 18);
 constexpr ImU32 kDropZoneEdge = IM_COL32(0, 0, 0, 90);
-constexpr ImU32 kDropZoneEdgeLit = IM_COL32(74, 136, 220, 255);
-constexpr float kDropZoneEdgeLitThickness = 2.0F;
+// Une liste entière qu'on survole avec un objet qu'elle prendrait : un voile
+// de la couleur du liseré.
+constexpr ImU32 kDepositListLitFill = IM_COL32(74, 136, 220, 28);
 
 }  // namespace
 
@@ -342,7 +343,13 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
     DrawVisibleRows(state, view, art, table.order, row_height, action);
   }
   PaintWindowScrollbar(art);
+  ImDrawList* const rows_paint = ImGui::GetWindowDrawList();
+  const ImRect outer = ImGui::GetCurrentTable()->OuterRect;
   ImGui::EndTable();
+
+  ImGui::PushID(table.id);
+  AcceptArmoryDepositOver(view, outer.Min, outer.Max, rows_paint, "depot", action);
+  ImGui::PopID();
 }
 
 namespace {
@@ -355,6 +362,18 @@ namespace {
   return item.from == ItemHolder::kInventory && item.client_slot != 0 && item.armory_takes;
 }
 
+// L'OBJET DU SAC QUE L'ARMURERIE PRENDRAIT, s'il est porté et qu'elle est
+// tenue ; nul sinon. Bloquée, elle n'accepte rien, ni ce qu'elle refuserait.
+[[nodiscard]] const ItemDrag* DepositableCarried(const ArmoryView& view) {
+  const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
+  if (ArmoryGesturesShut(view) || carried == nullptr || !carried->IsDataType(kItemDragPayload) ||
+      carried->DataSize != static_cast<int>(sizeof(ItemDrag))) {
+    return nullptr;
+  }
+  const auto* const item = static_cast<const ItemDrag*>(carried->Data);
+  return Depositable(*item) ? item : nullptr;
+}
+
 void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction& action) {
   const ImVec2 top_left = ImGui::GetCursorScreenPos();
   const float width = ImGui::GetContentRegionAvail().x;
@@ -362,16 +381,12 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
   const ImVec2 bottom_right(top_left.x + width, top_left.y + zone_height);
 
   // LA ZONE NE S'ALLUME QUE POUR CE QUE L'ARMURERIE PRENDRAIT, venu du sac.
-  const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
-  const ItemDrag* const item = carried != nullptr && carried->IsDataType(kItemDragPayload) &&
-                                       carried->DataSize == static_cast<int>(sizeof(ItemDrag))
-                                   ? static_cast<const ItemDrag*>(carried->Data)
-                                   : nullptr;
-  const bool lit = !ArmoryGesturesShut(view) && item != nullptr && Depositable(*item);
+  const ItemDrag* const item = DepositableCarried(view);
+  const bool lit = item != nullptr;
   ImDrawList* const into = ImGui::GetWindowDrawList();
   into->AddRectFilled(top_left, bottom_right, kDropZoneFill, kDropZoneRounding);
-  into->AddRect(top_left, bottom_right, lit ? kDropZoneEdgeLit : kDropZoneEdge, kDropZoneRounding,
-                0, lit ? kDropZoneEdgeLitThickness : 1.0F);
+  into->AddRect(top_left, bottom_right, lit ? kArmoryDropLitColor : kDropZoneEdge,
+                kDropZoneRounding, 0, lit ? kArmoryDropLitThickness : 1.0F);
 
   const char* const first = core::Tr("Glisser ici une pièce de l'Inventory");
   const char* const second = core::Tr("ou clic droit dans l'Inventory, puis « Vers l'armurerie »");
@@ -385,8 +400,6 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
                 ImGui::GetColorU32(ImGuiCol_TextDisabled), second);
   into->PopClipRect();
 
-  // Bloquée, l'armurerie n'accepte rien, ni ce qu'elle refuserait : la cible
-  // ne se pose pas.
   if (!lit || !ImGui::BeginDragDropTarget()) {
     return;
   }
@@ -397,6 +410,39 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
   }
   ImGui::EndDragDropTarget();
 }
+
+}  // namespace
+
+void AcceptArmoryDepositOver(const ArmoryView& view, ImVec2 least, ImVec2 most,
+                             ImDrawList* paint_into, const char* id, ArmoryWindowAction& action) {
+  const ItemDrag* const item = DepositableCarried(view);
+  if (item == nullptr || !ImGui::BeginDragDropTargetCustom(ImRect(least, most), ImGui::GetID(id))) {
+    return;
+  }
+  const ImGuiPayload* const accepted = ImGui::AcceptDragDropPayload(
+      kItemDragPayload,
+      ImGuiDragDropFlags_AcceptBeforeDelivery | ImGuiDragDropFlags_AcceptNoDrawDefaultRect);
+  // `Preview` : la zone a reçu l'objet à l'image d'avant, aucune cible plus
+  // petite ne le lui a pris.
+  if (accepted != nullptr && accepted->Preview) {
+    // Le liseré rentre dans la zone de sa demi-épaisseur : la fenêtre-enfant
+    // rogne ce qui la déborde.
+    const float inset = kArmoryDropLitThickness * 0.5F;
+    paint_into->PushClipRect(least, most, false);
+    paint_into->AddRectFilled(least, most, kDepositListLitFill);
+    paint_into->AddRect(ImVec2(least.x + inset, least.y + inset),
+                        ImVec2(most.x - inset, most.y - inset), kArmoryDropLitColor, 0.0F, 0,
+                        kArmoryDropLitThickness);
+    paint_into->PopClipRect();
+  }
+  if (accepted != nullptr && accepted->IsDelivery()) {
+    action.verb = ArmoryVerb::kDeposit;
+    action.bag_slot = item->client_slot;
+  }
+  ImGui::EndDragDropTarget();
+}
+
+namespace {
 
 // LE COMPTE FILTRÉ, et le rangement de tout l'équipement non porté.
 void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,

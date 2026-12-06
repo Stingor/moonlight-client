@@ -18,6 +18,7 @@
 #include "ro/core/i18n.h"
 #include "ro/render/skin_pieces.h"
 #include "ro/ui/armory_window.h"
+#include "ro/ui/shortcut_bar.h"
 #include "ro/ui/ui_context.h"
 
 #include "armory_samples.h"
@@ -184,5 +185,59 @@ struct ArmoryProbe {
     return std::nullopt;
   }
 };
+
+// UNE SOURCE DE GLISSER COMME CELLE DE L'INVENTORY : une place du sac, dans une
+// petite fenêtre à droite de l'écran.
+struct ArmoryBagSource {
+  std::uint16_t slot = 0;
+  bool worn = false;
+  // Ce que `app` dit de l'objet : l'armurerie le prendrait.
+  bool armory_takes = true;
+  // La fenêtre du sac, à cette distance du bord droit de l'écran.
+  float from_right_px = 200.0F;
+  // Le milieu de l'objet, une fois dessiné.
+  ImVec2 at{0.0F, 0.0F};
+
+  void Draw() {
+    constexpr float kFromTopPixels = 40.0F;
+    constexpr std::uint32_t kItemId = 1201;
+    ImGui::SetNextWindowPos(ImVec2(kArmoryViewport.width_px - from_right_px, kFromTopPixels));
+    ImGui::Begin("sac_d_essai", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+    ImGui::Button("objet");
+    at = ImVec2((ImGui::GetItemRectMin().x + ImGui::GetItemRectMax().x) * 0.5F,
+                (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) * 0.5F);
+    if (ImGui::BeginDragDropSource()) {
+      const ro::ui::ItemDrag carried{.item_id = kItemId,
+                                     .client_slot = slot,
+                                     .from = ro::ui::ItemHolder::kInventory,
+                                     .worn = worn,
+                                     .armory_takes = armory_takes};
+      ImGui::SetDragDropPayload(ro::ui::kItemDragPayload, &carried, sizeof(carried));
+      ImGui::TextUnformatted("objet");
+      ImGui::EndDragDropSource();
+    }
+    ImGui::End();
+  }
+};
+
+// LE GLISSER DE L'OBJET COMMENCE : la souris l'agrippe, puis s'en écarte assez
+// pour qu'ImGui le tienne pour un glisser.
+inline void GrabFromBag(ArmoryProbe& probe, ArmoryBagSource& bag) {
+  probe.also = [&bag] { bag.Draw(); };
+  probe.Settle();
+  static_cast<void>(probe.MoveTo(bag.at));
+  ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left, true);
+  static_cast<void>(probe.Frame());
+  static_cast<void>(probe.MoveTo(ImVec2(bag.at.x - kDragTravelPixels, bag.at.y)));
+  REQUIRE(ImGui::GetDragDropPayload() != nullptr);
+}
+
+// L'OBJET SE LÂCHE où est la souris ; rend l'intention de cette image.
+inline ro::ui::ArmoryWindowAction DropHere(ArmoryProbe& probe) {
+  ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+  const ro::ui::ArmoryWindowAction dropped = probe.Frame();
+  probe.also = nullptr;
+  return dropped;
+}
 
 }  // namespace ro::test_support

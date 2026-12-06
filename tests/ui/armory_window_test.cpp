@@ -31,10 +31,12 @@
 #include "armory_probe.h"
 #include "armory_samples.h"
 
+using ro::test_support::ArmoryBagSource;
 using ro::test_support::ArmoryProbe;
 using ro::test_support::ArmorySample;
+using ro::test_support::DropHere;
 using ro::test_support::FrenchAfter;
-using ro::test_support::kArmoryViewport;
+using ro::test_support::GrabFromBag;
 using ro::test_support::kDragTravelPixels;
 using ro::test_support::kEdgeInsetPixels;
 using ro::test_support::kSweepStepPixels;
@@ -66,45 +68,13 @@ struct PiecesProbe : ArmoryProbe {
   explicit PiecesProbe(int piece_count) : ArmoryProbe(piece_count, ArmoryTab::kPieces) {}
 };
 
-// Une source de glisser comme celle de l'Inventory : une place du sac.
-struct BagSource {
-  ImVec2 at{0.0F, 0.0F};
-  bool worn = false;
-  // Ce que `app` dit de l'objet : l'armurerie le prendrait.
-  bool armory_takes = true;
-
-  void Draw() {
-    ImGui::SetNextWindowPos(ImVec2(kArmoryViewport.width_px - 200.0F, 40.0F));
-    ImGui::Begin("sac_d_essai", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-    ImGui::Button("objet");
-    at = ImVec2((ImGui::GetItemRectMin().x + ImGui::GetItemRectMax().x) * 0.5F,
-                (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) * 0.5F);
-    if (ImGui::BeginDragDropSource()) {
-      const ro::ui::ItemDrag carried{.item_id = 1201,
-                                     .client_slot = kBagSlot,
-                                     .from = ro::ui::ItemHolder::kInventory,
-                                     .worn = worn,
-                                     .armory_takes = armory_takes};
-      ImGui::SetDragDropPayload(ro::ui::kItemDragPayload, &carried, sizeof(carried));
-      ImGui::TextUnformatted("objet");
-      ImGui::EndDragDropSource();
-    }
-    ImGui::End();
-  }
-};
-
-// Tire un objet du sac d'essai et le promène sur la fenêtre jusqu'à une cible
+// Tire un objet du sac d'essai et le promène sur la fenêtre, depuis le bas —
+// la zone de dépôt est la première cible qu'il croise —, jusqu'à une cible
 // qui l'accepte ; rend ce que le lâcher a produit, rien si aucune cible ne
 // s'est posée.
-[[nodiscard]] std::optional<ArmoryWindowAction> DropFromBag(PiecesProbe& probe, BagSource& bag) {
-  probe.also = [&bag] { bag.Draw(); };
-  probe.Settle();
-  ImGuiIO& io = ImGui::GetIO();
-  static_cast<void>(probe.MoveTo(bag.at));
-  io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
-  static_cast<void>(probe.Frame());
-  static_cast<void>(probe.MoveTo(ImVec2(bag.at.x - kDragTravelPixels, bag.at.y)));
-  REQUIRE(ImGui::GetDragDropPayload() != nullptr);
+[[nodiscard]] std::optional<ArmoryWindowAction> DropFromBag(PiecesProbe& probe,
+                                                            ArmoryBagSource& bag) {
+  GrabFromBag(probe, bag);
   const ImGuiWindow& window = ArmoryProbe::Window();
   const float middle_x = window.Pos.x + window.Size.x * 0.5F;
   bool over_target = false;
@@ -113,9 +83,7 @@ struct BagSource {
     static_cast<void>(probe.MoveTo(ImVec2(middle_x, y)));
     over_target = GImGui->DragDropAcceptIdCurr != 0;
   }
-  io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
-  ArmoryWindowAction dropped = probe.Frame();
-  probe.also = nullptr;
+  const ArmoryWindowAction dropped = DropHere(probe);
   if (!over_target) {
     return std::nullopt;
   }
@@ -306,7 +274,7 @@ TEST_CASE("Armurerie : une pièce rangée se glisse avec son numéro", "[ui][arm
 
 TEST_CASE("Armurerie : un objet de l'Inventory lâché sur la zone se dépose", "[ui][armory]") {
   PiecesProbe probe(kSmallSample);
-  BagSource bag;
+  ArmoryBagSource bag{.slot = kBagSlot};
   SECTION("un objet du sac") {
     const std::optional<ArmoryWindowAction> action = DropFromBag(probe, bag);
     REQUIRE(action.has_value());

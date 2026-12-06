@@ -252,7 +252,12 @@ void DrawGrid(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
     }
   }
   PaintWindowScrollbar(art);
+  ImDrawList* const cards_paint = ImGui::GetWindowDrawList();
   ImGui::EndChild();
+  // La fiche ouverte, elle, n'est pas une cible : chacune de ses places garde
+  // son sens.
+  AcceptArmoryDepositOver(view, ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), cards_paint,
+                          "##grille_depot", action);
 }
 
 }  // namespace
