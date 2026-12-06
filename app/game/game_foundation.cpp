@@ -50,6 +50,8 @@ Game::Game(ClientShell& shell, ro::net::Connection link, ro::sim::World world,
   // L'ARMURERIE SE REFERME, SANS UN MOT AU SERVEUR : la session d'avant est
   // finie, et son verrou avec elle.
   pieces_.armory->Forget(windows_.armory, settings_->options().pages().armory->store_replaced());
+  // L'ONGLET, LES TRIS ET LES FILTRES retrouvés du fichier, une fois par partie.
+  settings_->options().pages().armory->Recall(*windows_.armory);
   // LES MANNEQUINS DES SETS se peignent dans la garde-robe, qui vit plus
   // longtemps que l'armurerie : voir l'ordre de `GamePieces`.
   pieces_.armory->SeeMannequinCanvas(

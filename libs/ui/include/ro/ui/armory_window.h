@@ -318,6 +318,7 @@ struct ArmoryView {
 // portées d'abord, puis celles de son Inventory. LOOKS : la collection des
 // costumes, quand la vue la porte.
 enum class ArmoryTab : std::uint8_t { kSets, kPieces, kOnMe, kLooks };
+inline constexpr std::size_t kArmoryTabCount = 4;
 
 // LE TRI DE L'ONGLET PIÈCES. Chacun départage par le nom.
 enum class ArmorySort : std::uint8_t {

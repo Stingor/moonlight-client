@@ -252,6 +252,9 @@ void Game::StageContainers() {
   // descend toujours — fermée, la fenêtre n'en lit rien, elle rend son verrou.
   settings_->options().pages().armory->NoteServed(ArmoryDesk::Served(world_),
                                                   world_.session().server_rules_received);
+  if (settings_->options().pages().armory->NoteWindow(*windows_.armory)) {
+    settings_->file().Touch();
+  }
   if (windows_.armory->open) {
     // Les deux mains d'une arme se lisent dans la base du serveur.
     database_.Read();

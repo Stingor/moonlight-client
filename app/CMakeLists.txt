@@ -872,11 +872,14 @@ add_library(moonclient_armory STATIC
     items/armory_place_deposits.cpp
     items/armory_set_views.cpp
     items/armory_wear_chain.cpp
+    options/armory_options.cpp
     items/armory_words.cpp)
 
+# `moonclient_settings` : sa page d'options retient la fenêtre d'une séance à
+# l'autre, et s'éprouve sur un vrai fichier de réglages.
 target_link_libraries(moonclient_armory
     PUBLIC ro_core ro_net ro_render ro_render_gl ro_sim ro_ui ro_vfs moonclient_dolleffects
-           moonclient_itemfacts
+           moonclient_itemfacts moonclient_settings
     PRIVATE ro_warnings)
 
 target_include_directories(moonclient_armory PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -2325,7 +2328,6 @@ add_executable(moonclient
     options/option_pages.cpp
     options/deal_refusal_options.cpp
     options/confirmation_options.cpp
-    options/armory_options.cpp
     options/pet_options.cpp
     options/bug_report_options.cpp
     options/menu_icons_options.cpp

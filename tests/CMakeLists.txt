@@ -1207,6 +1207,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_piece_views_test.cpp
         app/armory_place_deposits_test.cpp
         app/armory_wear_chain_test.cpp
+        app/armory_window_memory_test.cpp
         app/armory_look_news_test.cpp
         app/armory_look_reveals_test.cpp
         app/armory_look_tiers_test.cpp

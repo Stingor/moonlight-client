@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "ro/ui/armory_window.h"
 #include "ro/ui/options_window.h"
 
 #include "game/settings_file.h"
@@ -19,6 +20,10 @@ namespace moonclient {
 // ⚠ À LA SUITE DES RANGÉES DU COFFRE, et non dans une page à elle : c'est un
 // conteneur de plus, que le joueur cherche là où sont les autres.
 inline constexpr int kArmoryRowBase = 9800;
+
+// Le rang retenu d'un choix vide : aucune famille, aucun en-tête, tous les
+// emplacements.
+inline constexpr int kArmoryNoRank = -1;
 
 enum class ArmoryRow : int {
   kOpen = 0,
@@ -57,8 +62,41 @@ class ArmoryOptions {
   // D9 : LES PIÈCES QU'UN SET REMPLACE REPARTENT À L'ARMURERIE. Cochée d'usine.
   [[nodiscard]] bool store_replaced() const noexcept { return store_replaced_; }
 
+  // LA FENÊTRE RETROUVÉE D'UNE SÉANCE À L'AUTRE : l'onglet ouvert, le tri de
+  // chaque onglet et ses filtres — la famille et les deux cases de l'onglet
+  // Pièces, l'acquisition et l'emplacement de l'onglet Costumes. Pas la
+  // recherche. Une valeur du fichier qui ne nomme plus rien retombe sur le
+  // défaut de la fenêtre, sans un mot.
+  //
+  // `Recall` la pose une fois par partie, avant la première image ; la fenêtre
+  // la tient ensuite. `NoteWindow` rend vrai quand elle a changé l'une de ces
+  // valeurs : il faut alors toucher le fichier.
+  void Recall(ro::ui::ArmoryWindowState& state) const;
+  [[nodiscard]] bool NoteWindow(const ro::ui::ArmoryWindowState& state);
+
  private:
+  // CE QUI EST RETENU, sous la forme du fichier : le rang d'une énumération,
+  // `kArmoryNoRank` pour « aucun ».
+  struct Remembered {
+    int tab = 0;
+    int family = 0;
+    bool wearable_only = false;
+    bool outside_sets_only = false;
+    int pieces_sort = 0;
+    bool pieces_descending = false;
+    int on_me_sort = 0;
+    bool on_me_descending = false;
+    int looks_ownership = 0;
+    int looks_slot = 0;
+    int looks_sort = 0;
+
+    bool operator==(const Remembered&) const = default;
+  };
+  [[nodiscard]] static Remembered Snapshot(const ro::ui::ArmoryWindowState& state);
+
   bool store_replaced_ = true;
+  // Les défauts sont ceux d'une fenêtre neuve.
+  Remembered remembered_ = Snapshot(ro::ui::ArmoryWindowState{});
   bool served_ = false;
   bool rules_received_ = false;
   std::string open_key_;

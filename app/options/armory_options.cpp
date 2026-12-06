@@ -2,7 +2,11 @@
 
 #include "options/armory_options.h"
 
+#include <cstddef>
+#include <optional>
+
 #include "ro/core/i18n.h"
+#include "ro/ui/armory_look_model.h"
 
 namespace moonclient {
 namespace {
@@ -13,10 +17,89 @@ using ro::core::Tr;
 // joueurs le réglage d'origine, sans que rien ne le dise.
 constexpr const char* kStoreReplacedKey = "armory_store_replaced";
 
+// LE CHOIX QU'UN RANG DU FICHIER NOMME, vide hors de l'énumération. Un rang
+// négatif, converti, la dépasse aussi.
+template <typename Choice>
+[[nodiscard]] std::optional<Choice> ChoiceOf(int rank, std::size_t count) noexcept {
+  if (static_cast<std::size_t>(rank) >= count) {
+    return std::nullopt;
+  }
+  return static_cast<Choice>(rank);
+}
+
+template <typename Choice>
+[[nodiscard]] int RankOf(Choice choice) noexcept {
+  return static_cast<int>(choice);
+}
+
+template <typename Choice>
+[[nodiscard]] int RankOf(std::optional<Choice> choice) noexcept {
+  return choice.has_value() ? static_cast<int>(*choice) : kArmoryNoRank;
+}
+
 }  // namespace
 
 void ArmoryOptions::Declare(SettingsFile& into) {
   into.Declare(kStoreReplacedKey, &store_replaced_);
+  // ⚠ GRAVÉES comme la précédente.
+  into.Declare("armory_tab", &remembered_.tab);
+  into.Declare("armory_family", &remembered_.family);
+  into.Declare("armory_wearable_only", &remembered_.wearable_only);
+  into.Declare("armory_outside_sets_only", &remembered_.outside_sets_only);
+  into.Declare("armory_pieces_sort", &remembered_.pieces_sort);
+  into.Declare("armory_pieces_descending", &remembered_.pieces_descending);
+  into.Declare("armory_on_me_sort", &remembered_.on_me_sort);
+  into.Declare("armory_on_me_descending", &remembered_.on_me_descending);
+  into.Declare("armory_looks_ownership", &remembered_.looks_ownership);
+  into.Declare("armory_looks_slot", &remembered_.looks_slot);
+  into.Declare("armory_looks_sort", &remembered_.looks_sort);
+}
+
+ArmoryOptions::Remembered ArmoryOptions::Snapshot(const ro::ui::ArmoryWindowState& state) {
+  return Remembered{.tab = RankOf(state.tab),
+                    .family = RankOf(state.family),
+                    .wearable_only = state.wearable_only,
+                    .outside_sets_only = state.outside_sets_only,
+                    .pieces_sort = RankOf(state.sort),
+                    .pieces_descending = state.sort_descending,
+                    .on_me_sort = RankOf(state.on_me_header.key),
+                    .on_me_descending = state.on_me_header.descending,
+                    .looks_ownership = RankOf(state.looks.ownership),
+                    .looks_slot = RankOf(state.looks.slot),
+                    .looks_sort = RankOf(state.looks.sort)};
+}
+
+void ArmoryOptions::Recall(ro::ui::ArmoryWindowState& state) const {
+  using namespace ro::ui;
+  const ArmoryWindowState fresh;
+  state.tab = ChoiceOf<ArmoryTab>(remembered_.tab, kArmoryTabCount).value_or(fresh.tab);
+  // L'ONGLET SE DEMANDE AUSSI : sans cela, la barre ouvrirait le premier.
+  state.tab_request = state.tab;
+  state.family = ChoiceOf<ArmoryFamily>(remembered_.family, kArmoryFamilyCount);
+  state.wearable_only = remembered_.wearable_only;
+  state.outside_sets_only = remembered_.outside_sets_only;
+  const std::optional<ArmorySort> pieces_sort =
+      ChoiceOf<ArmorySort>(remembered_.pieces_sort, kArmorySortCount);
+  state.sort = pieces_sort.value_or(fresh.sort);
+  state.sort_descending = pieces_sort.has_value() && remembered_.pieces_descending;
+  state.on_me_header.key = ChoiceOf<ArmorySort>(remembered_.on_me_sort, kArmorySortCount);
+  state.on_me_header.descending =
+      state.on_me_header.key.has_value() && remembered_.on_me_descending;
+  state.looks.ownership =
+      ChoiceOf<ArmoryLookOwnership>(remembered_.looks_ownership, kArmoryLookOwnershipCount)
+          .value_or(fresh.looks.ownership);
+  state.looks.slot = ChoiceOf<ArmoryLookSlot>(remembered_.looks_slot, kArmoryLookSlotCount);
+  state.looks.sort = ChoiceOf<ArmoryLookSort>(remembered_.looks_sort, kArmoryLookSortCount)
+                         .value_or(fresh.looks.sort);
+}
+
+bool ArmoryOptions::NoteWindow(const ro::ui::ArmoryWindowState& state) {
+  const Remembered seen = Snapshot(state);
+  if (seen == remembered_) {
+    return false;
+  }
+  remembered_ = seen;
+  return true;
 }
 
 void ArmoryOptions::ComposeInto(std::vector<ro::ui::OptionRowView>& rows) const {
