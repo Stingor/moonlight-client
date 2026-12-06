@@ -182,8 +182,8 @@ std::optional<bool> Armory::AnswerOpen(std::uint32_t serial) {
   return abandoned;
 }
 
-void Armory::ReceiveVerdict(const ArmoryVerdict& answer) {
-  ArmoryVerdict verdict = answer;
+void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
+  ArmoryVerdict verdict = received;
   bool list_skipped = false;
   bool superseded = false;
   if (verdict.command == ArmoryCommand::kOpen) {

@@ -307,7 +307,9 @@ class Armory {
   // serveur répond dans l'ordre, et il en tait certaines — au-delà de sa
   // cadence de refus, ou pendant un changement de carte. Un numéro nul
   // répond à la plus ancienne. `last_verdict` le rend sans son numéro.
-  void ReceiveVerdict(const ArmoryVerdict& verdict);
+  // Tant qu'une ouverture plus récente attend le sien, il ne lève pas sa
+  // commande en vol ; refusé pour la vitesse, il ne dit rien.
+  void ReceiveVerdict(const ArmoryVerdict& received);
 
   // ── Ce que le client envoie ─────────────────────────────────────────────
 
