@@ -40,10 +40,10 @@ constexpr ImU32 kDropZoneEdge = IM_COL32(0, 0, 0, 90);
 constexpr ImU32 kDropZoneEdgeLit = IM_COL32(74, 136, 220, 255);
 constexpr float kDropZoneEdgeLitThickness = 2.0F;
 
-// Ce qui sépare deux lignes pour le tri : négatif, nul ou positif. Le nom
-// départage, comparé tel quel, dans l'ordre des octets.
-[[nodiscard]] int ComparePieces(const ArmoryPieceView& left, const ArmoryPieceView& right,
-                                ArmorySort sort) {
+}  // namespace
+
+int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& right,
+                        ArmorySort sort) {
   const auto by = [](auto a, auto b) { return a < b ? -1 : (a > b ? 1 : 0); };
   int order = 0;
   switch (sort) {
@@ -64,6 +64,8 @@ constexpr float kDropZoneEdgeLitThickness = 2.0F;
   }
   return order != 0 ? order : by(left.piece_no, right.piece_no);
 }
+
+namespace {
 
 // La pièce passe-t-elle la recherche et les deux cases ? La famille est à part :
 // les comptes des filtres en dépendent, pas elle d'eux.
@@ -337,8 +339,8 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
     }
   }
   std::ranges::stable_sort(state.order, [&](int left, int right) {
-    return ComparePieces(view.pieces[static_cast<std::size_t>(left)],
-                         view.pieces[static_cast<std::size_t>(right)], state.sort) < 0;
+    return CompareArmoryPieces(view.pieces[static_cast<std::size_t>(left)],
+                               view.pieces[static_cast<std::size_t>(right)], state.sort) < 0;
   });
 }
 

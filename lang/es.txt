@@ -26974,3 +26974,15 @@ tr: Próximo hito: %.*s, con 1 apariencia (%d por conseguir)
 
 fr: La collection de looks n'est pas ouverte sur ce serveur.
 tr: La colección de apariencias no está abierta en este servidor.
+
+fr: Elle tient déjà cette place.
+tr: Ya ocupa este espacio.
+
+fr: Une commande sur cette pièce attend sa réponse.
+tr: Una orden sobre esta pieza espera su respuesta.
+
+fr: L'arme à deux mains du set tient cette place.
+tr: El arma a dos manos del set ocupa este espacio.
+
+fr: Le set tient déjà la main gauche : ôtez-la d'abord.
+tr: El set ya ocupa la mano izquierda: quítala primero.

@@ -26974,3 +26974,15 @@ tr: Next milestone: %.*s, at 1 look (%d to go)
 
 fr: La collection de looks n'est pas ouverte sur ce serveur.
 tr: The look collection is not open on this server.
+
+fr: Elle tient déjà cette place.
+tr: It already holds this slot.
+
+fr: Une commande sur cette pièce attend sa réponse.
+tr: A command on this piece is awaiting its answer.
+
+fr: L'arme à deux mains du set tient cette place.
+tr: The set's two-handed weapon holds this slot.
+
+fr: Le set tient déjà la main gauche : ôtez-la d'abord.
+tr: The set already holds the left hand: remove it first.

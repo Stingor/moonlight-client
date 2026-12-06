@@ -198,6 +198,105 @@ const char* ArmoryPlaceLabel(std::uint8_t place) {
   }
 }
 
+ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state, const ArmoryView& view,
+                                const ArmorySetView& set, const ArmoryPieceView& piece,
+                                ArmoryLayer layer, std::uint8_t place) noexcept {
+  const ArmorySetPlaceView* const here = FindArmorySetPlace(set, layer, place);
+  if (here != nullptr && here->piece_no == piece.piece_no) {
+    return ArmoryPlaceBar::kAlreadyHere;
+  }
+  if (piece.pending) {
+    return ArmoryPlaceBar::kPending;
+  }
+  if (layer != ArmoryLayer::kGeneral) {
+    return ArmoryPlaceBar::kNone;
+  }
+  if (place == kArmoryShieldPlace && ArmoryShieldHeld(state, view, set)) {
+    return ArmoryPlaceBar::kTwoHandsHeld;
+  }
+  // La pièce de la main gauche, si ce n'est pas elle qui en part.
+  const ArmorySetPlaceView* const left_hand =
+      FindArmorySetPlace(set, ArmoryLayer::kGeneral, kArmoryShieldPlace);
+  if (place == kArmoryWeaponPlace && piece.two_handed && left_hand != nullptr &&
+      left_hand->piece_no.has_value() && *left_hand->piece_no != piece.piece_no) {
+    return ArmoryPlaceBar::kLeftHandTaken;
+  }
+  return ArmoryPlaceBar::kNone;
+}
+
+const char* ArmoryPlaceBarReason(ArmoryPlaceBar bar) {
+  switch (bar) {
+    case ArmoryPlaceBar::kNone:
+      return "";
+    case ArmoryPlaceBar::kAlreadyHere:
+      return core::Tr("Elle tient déjà cette place.");
+    case ArmoryPlaceBar::kPending:
+      return core::Tr("Une commande sur cette pièce attend sa réponse.");
+    case ArmoryPlaceBar::kTwoHandsHeld:
+      return core::Tr("L'arme à deux mains du set tient cette place.");
+    case ArmoryPlaceBar::kLeftHandTaken:
+      return core::Tr("Le set tient déjà la main gauche : ôtez-la d'abord.");
+  }
+  return "";
+}
+
+ArmoryPlaceChoices ArmoryPlaceChoicesOf(const ArmoryWindowState& state, const ArmoryView& view,
+                                        const ArmorySetView& set, ArmoryLayer layer,
+                                        std::uint8_t place, std::string_view needle) {
+  ArmoryPlaceChoices found;
+  for (std::size_t rank = 0; rank < view.pieces.size(); ++rank) {
+    const ArmoryPieceView& piece = view.pieces[rank];
+    if (!ArmoryPieceFits(piece, layer, place)) {
+      continue;
+    }
+    ++found.fitting;
+    if (!ArmoryPieceMatches(piece, view.sets, needle)) {
+      continue;
+    }
+    ArmoryPlaceChoice choice{.rank = static_cast<int>(rank),
+                             .bar = ArmoryPlaceBarOf(state, view, set, piece, layer, place)};
+    for (const ArmorySetPlaceView& declared : set.places) {
+      if (declared.piece_no == piece.piece_no &&
+          (declared.layer != layer || declared.place != place)) {
+        choice.leaves_place = declared.place;
+      }
+    }
+    found.choices.push_back(choice);
+  }
+  std::ranges::stable_sort(
+      found.choices, [&](const ArmoryPlaceChoice& left, const ArmoryPlaceChoice& right) {
+        const ArmoryPieceView& first = view.pieces[static_cast<std::size_t>(left.rank)];
+        const ArmoryPieceView& second = view.pieces[static_cast<std::size_t>(right.rank)];
+        if (first.place != second.place) {
+          return first.place < second.place;
+        }
+        return CompareArmoryPieces(first, second, state.sort) < 0;
+      });
+  return found;
+}
+
+bool ArmorySetHasFreePlace(const ArmoryWindowState& state, const ArmoryView& view,
+                           const ArmorySetView& set) noexcept {
+  const bool shield_held = ArmoryShieldHeld(state, view, set);
+  for (std::size_t rank = 0; rank < kArmoryLayerCount; ++rank) {
+    const auto layer = static_cast<ArmoryLayer>(rank);
+    if (!ArmorySetOffersLayer(set.kind, layer)) {
+      continue;
+    }
+    for (std::uint8_t place = 0; place < kArmoryPlaceCount; ++place) {
+      if (!ArmoryLayerHasPlace(layer, place) ||
+          (shield_held && layer == ArmoryLayer::kGeneral && place == kArmoryShieldPlace)) {
+        continue;
+      }
+      const ArmorySetPlaceView* const declared = FindArmorySetPlace(set, layer, place);
+      if (declared == nullptr || !declared->piece_no.has_value()) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 ArmorySetTally TallyArmorySet(const ArmoryWindowState& state, const ArmoryView& view,
                               const ArmorySetView& set) {
   ArmorySetTally tally;

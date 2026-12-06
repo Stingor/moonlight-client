@@ -9,6 +9,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -68,6 +69,64 @@ void RefreshArmoryPieceIndex(ArmoryWindowState& state, const ArmoryView& view);
 
 // Le nom d'une place : « Coiffe haute », « Arme »…
 [[nodiscard]] const char* ArmoryPlaceLabel(std::uint8_t place);
+
+// ── CHOISIR LA PIÈCE D'UNE PLACE ────────────────────────────────────────────
+
+// CE QUI EMPÊCHE UNE PIÈCE QUI VA À LA PLACE D'Y ÊTRE POSÉE. Le glisser et le
+// sélecteur d'une place lisent la même règle : aucun geste ne part qui
+// reviendrait refusé, ou ferait un set qu'on ne peut pas porter entier.
+enum class ArmoryPlaceBar : std::uint8_t {
+  kNone,
+  // Elle tient déjà cette place : le serveur n'aurait rien à faire.
+  kAlreadyHere,
+  // Une commande sur elle attend sa réponse.
+  kPending,
+  // La place du bouclier, quand l'arme à deux mains du set la tient.
+  kTwoHandsHeld,
+  // Une arme à deux mains, quand le set tient déjà la main gauche.
+  kLeftHandTaken,
+};
+
+// ⚠ L'index doit être à jour : `RefreshArmoryPieceIndex` d'abord.
+[[nodiscard]] ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state,
+                                              const ArmoryView& view, const ArmorySetView& set,
+                                              const ArmoryPieceView& piece, ArmoryLayer layer,
+                                              std::uint8_t place) noexcept;
+
+// Ce que l'infobulle dit d'un empêchement ; vide pour `kNone`.
+[[nodiscard]] const char* ArmoryPlaceBarReason(ArmoryPlaceBar bar);
+
+// UNE PIÈCE QUE LE SÉLECTEUR D'UNE PLACE PROPOSE.
+struct ArmoryPlaceChoice {
+  // Son rang dans `ArmoryView::pieces`.
+  int rank = 0;
+  ArmoryPlaceBar bar = ArmoryPlaceBar::kNone;
+  // L'AUTRE PLACE DE CE SET QU'ELLE TIENT : une pièce ne tient qu'une place
+  // par set, et la posée ici quittera celle-là.
+  std::optional<std::uint8_t> leaves_place;
+};
+
+struct ArmoryPlaceChoices {
+  // Les rangées d'abord, puis sur moi, puis ailleurs ; dans chaque groupe,
+  // l'ordre de l'onglet Pièces.
+  std::vector<ArmoryPlaceChoice> choices;
+  // LES PIÈCES QUI VONT À LA PLACE, recherche ignorée : zéro, et le sélecteur
+  // dit qu'aucune n'y va plutôt qu'une recherche sans réponse.
+  int fitting = 0;
+};
+
+// LES PIÈCES DE L'ARMURERIE QUI VONT À CETTE PLACE DU SET (`ArmoryPieceFits`),
+// sous la recherche du sélecteur, la même que celle de la fenêtre. Les
+// empêchées restent, grisées, avec leur raison. ⚠ L'index doit être à jour.
+[[nodiscard]] ArmoryPlaceChoices ArmoryPlaceChoicesOf(const ArmoryWindowState& state,
+                                                      const ArmoryView& view,
+                                                      const ArmorySetView& set, ArmoryLayer layer,
+                                                      std::uint8_t place, std::string_view needle);
+
+// LE SET A-T-IL UNE PLACE LIBRE, à l'un des étages qu'il offre ? La place du
+// bouclier que tient l'arme à deux mains ne l'est pas.
+[[nodiscard]] bool ArmorySetHasFreePlace(const ArmoryWindowState& state, const ArmoryView& view,
+                                         const ArmorySetView& set) noexcept;
 
 // LE BILAN D'UN SET : ce que ses places déclarées tiennent, par état. La place
 // du bouclier tenue par une arme à deux mains n'y compte pas.

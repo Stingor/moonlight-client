@@ -82,6 +82,11 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
 void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                         const SkinArt& art, float bottom_room, ArmoryWindowAction& action);
 
+// Ce qui sépare deux lignes de l'onglet Pièces pour son tri : négatif, nul ou
+// positif. Le nom départage, comparé tel quel, dans l'ordre des octets.
+[[nodiscard]] int CompareArmoryPieces(const ArmoryPieceView& left, const ArmoryPieceView& right,
+                                      ArmorySort sort);
+
 // Refait l'ordre des lignes et les comptes des filtres, si l'un de ce qui les
 // a produits a changé depuis la dernière fois.
 void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view);
