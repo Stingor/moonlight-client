@@ -79,6 +79,9 @@ class ArmoryDesk {
   // rendu.
   void Compose(const ArmoryTables& tables, const ro::sim::World& world);
   [[nodiscard]] const ro::ui::ArmoryView& view() const noexcept { return view_; }
+  // LA FENÊTRE PREND-ELLE UNE PIÈCE DU SAC ? Ses gestes ouverts, lus sur la
+  // dernière vue composée.
+  [[nodiscard]] bool AcceptsPieces() const noexcept { return !ro::ui::ArmoryGesturesShut(view_); }
 
   // LES ICÔNES DES PIÈCES DESSINÉES, après `Compose` et à chaque image fenêtre
   // ouverte. `drawn` : `ArmoryWindowState::pieces_drawn`.

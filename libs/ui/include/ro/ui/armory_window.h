@@ -429,10 +429,12 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
                                                   const SkinArt& art);
 
 // LES GESTES SONT-ILS FERMÉS ? Quand un autre compte de jeu tient l'armurerie,
-// quand la session ne la tient pas, ou quand sa liste est incomplète : le
-// serveur refuserait tout, ou la fenêtre montrerait une liste fausse.
+// quand la session ne la tient pas encore — refusée, sans réponse, ou en
+// attente de sa liste ou du rejeu de son ouverture —, ou quand sa liste est
+// incomplète : le serveur refuserait tout, ou la fenêtre montrerait une liste
+// fausse.
 [[nodiscard]] constexpr bool ArmoryGesturesShut(const ArmoryView& view) noexcept {
-  return view.blocked || view.unheld || view.incomplete;
+  return view.blocked || view.unheld || view.loading || view.incomplete;
 }
 
 // LA PIÈCE RÉPOND-ELLE À LA RECHERCHE ? Le nom, les cards serties, les options

@@ -185,9 +185,9 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
       }
     }
 
-    // L'ARMURERIE OUVERTE : ce qu'elle prendrait peut y aller, portée
+    // L'ARMURERIE QUI PREND : ce qu'elle prendrait peut y aller, portée
     // comprise — le serveur l'ôte avant de la ranger.
-    if (cell.armory_takes && view.armory_open) {
+    if (cell.armory_takes && view.armory_accepts) {
       if (ImGui::MenuItem(core::Tr("Vers l'armurerie"))) {
         action.to_armory_slot = cell.client_slot;
       }

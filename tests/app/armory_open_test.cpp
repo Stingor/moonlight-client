@@ -331,15 +331,22 @@ TEST_CASE("Ouvrir l'armurerie : trop rapide, l'ouverture se rejoue seule à son 
     CHECK(view.loading);
     CHECK_FALSE(view.unheld);
     CHECK(view.notice.empty());
+    // PENDANT LE REJEU, la session ne tient rien : aucun geste, ni de la
+    // fenêtre ni du sac.
+    CHECK(ro::ui::ArmoryGesturesShut(view));
+    CHECK_FALSE(bench.desk.AcceptsPieces());
   }
   bench.now_ms += ro::sim::kArmoryOpenCadenceMs - 1;
   bench.Do({});
   CHECK(bench.Silent());
+  CHECK(ro::ui::ArmoryGesturesShut(bench.Compose()));
   bench.now_ms += 1;
   bench.Do({});
   REQUIRE(bench.Asked(ArmoryCommand::kOpen));
   bench.ServeList();
   CHECK(bench.desk.armory().open());
+  CHECK_FALSE(ro::ui::ArmoryGesturesShut(bench.Compose()));
+  CHECK(bench.desk.AcceptsPieces());
 }
 
 TEST_CASE("Ouvrir l'armurerie : sans réponse, la fenêtre le dit au bout du délai de grâce",
@@ -347,6 +354,9 @@ TEST_CASE("Ouvrir l'armurerie : sans réponse, la fenêtre le dit au bout du dé
   Bench bench;
   bench.Open();
   REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  // En attendant sa réponse, rien ne se fait.
+  CHECK(ro::ui::ArmoryGesturesShut(bench.Compose()));
+  CHECK_FALSE(bench.desk.AcceptsPieces());
   bench.now_ms += ro::sim::kArmoryOrderGraceMs;
   bench.Do({});
   const ArmoryView& view = bench.Compose();

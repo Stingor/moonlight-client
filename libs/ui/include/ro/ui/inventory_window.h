@@ -298,9 +298,9 @@ struct InventoryWindowView {
   bool cart_open = false;
   // L'ALBUM DE CARTES EST-IL OUVERT ? Alors une carte peut y aller par le menu.
   bool album_open = false;
-  // L'ARMURERIE EST-ELLE OUVERTE ? Alors une pièce d'équipement peut y aller
-  // par le menu.
-  bool armory_open = false;
+  // L'ARMURERIE PREND-ELLE UNE PIÈCE ? Ouverte, tenue par la session et sa
+  // liste entière : une pièce d'équipement peut alors y aller par le menu.
+  bool armory_accepts = false;
   // CE QUE LE MENU D'UNE CASE SAIT D'AVANCE — album, vote shop, droits du staff —,
   // comme celui de tout lien d'objet. ⚠ DES VUES, qui ne valent que pour l'image.
   ItemLinkFacts link_facts;
