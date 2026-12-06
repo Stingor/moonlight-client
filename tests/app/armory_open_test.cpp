@@ -34,6 +34,7 @@
 #include "chat/opening_commands.h"
 #include "chat/slash_commands.h"
 #include "items/armory_desk.h"
+#include "items/armory_words.h"
 #include "motd/motd_stage.h"
 #include "motd/motd_table.h"
 #include "support/armory_frames.h"
@@ -555,6 +556,48 @@ TEST_CASE("Rouvrir aussitôt : la réponse de l'ouverture abandonnée ne vaut pa
   CHECK(bench.desk.armory().open());
   CHECK_FALSE(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
   CHECK(bench.Compose().pieces.size() == kOneSword.size());
+}
+
+TEST_CASE("Le verdict tardif d'une ouverture expirée ne lève pas celle qui l'a relayée",
+          "[app][armory]") {
+  Bench bench;
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  const std::uint32_t expired_serial = bench.open_serial;
+  // Sans réponse au bout du délai de grâce, puis « Réessayer ».
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs;
+  bench.Do({});
+  REQUIRE(bench.Compose().retry_offered);
+  bench.Do({.verb = ArmoryVerb::kRetry});
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  REQUIRE(bench.open_serial != expired_serial);
+
+  SECTION("refusée pour sa vitesse : rien ne se rejoue, et rien ne se dit") {
+    bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen),
+                                   .result = Wire(ArmoryResult::kTooFast),
+                                   .arg = expired_serial}));
+    CHECK(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
+    CHECK_FALSE(bench.desk.armory().open_replay_pending());
+    const ArmoryView& view = bench.Compose();
+    CHECK(view.loading);
+    CHECK(view.notice.find(moonclient::ArmoryRefusalText(ArmoryResult::kTooFast)) ==
+          std::string::npos);
+    bench.now_ms += ro::sim::kArmoryOpenCadenceMs;
+    bench.Do({});
+    CHECK(bench.Silent());
+  }
+  SECTION("servie : la commande de la plus récente reste en vol") {
+    bench.ServeList(expired_serial);
+    CHECK(bench.desk.armory().open());
+    CHECK(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
+  }
+  // La plus récente reçoit sa liste, une seule fois.
+  bench.ServeList(bench.open_serial);
+  CHECK(bench.desk.armory().open());
+  CHECK_FALSE(bench.desk.armory().InFlight(ArmoryCommand::kOpen, 0));
+  CHECK(bench.Compose().pieces.size() == kOneSword.size());
+  bench.Do({});
+  CHECK(bench.Silent());
 }
 
 TEST_CASE("Une ouverture qui échoue alors que la session tenait l'armurerie la lui retire",

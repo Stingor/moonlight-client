@@ -185,12 +185,21 @@ std::optional<bool> Armory::AnswerOpen(std::uint32_t serial) {
 void Armory::ReceiveVerdict(const ArmoryVerdict& answer) {
   ArmoryVerdict verdict = answer;
   bool list_skipped = false;
+  bool superseded = false;
   if (verdict.command == ArmoryCommand::kOpen) {
     // LE VERDICT D'UNE OUVERTURE ABANDONNÉE : il ne dit rien, ne lève la
     // commande d'aucune ouverture plus récente, et ne juge pas la session.
     const std::optional<bool> abandoned = AnswerOpen(verdict.arg);
     list_skipped = std::exchange(list_skipped_, false);
     if (abandoned.value_or(false)) {
+      return;
+    }
+    // UNE OUVERTURE PLUS RÉCENTE ATTEND ENCORE SON VERDICT : la commande en
+    // vol est la sienne, et ce verdict ne la lève pas. Refusé pour sa
+    // vitesse, il ne dit rien : rien n'a eu lieu, et la plus récente
+    // répondra.
+    superseded = !pending_opens_.empty();
+    if (superseded && verdict.result == ArmoryResult::kTooFast) {
       return;
     }
     // Une ouverture se désigne sans son numéro, qui ne vit que sur le fil.
@@ -201,9 +210,11 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& answer) {
 
   // La commande jugée quitte la liste des commandes en vol. Un verdict qui
   // n'en retrouve aucune — une commande partie avant un oubli — ne lève rien.
-  const auto order = std::ranges::find_if(orders_, [&verdict](const ArmoryOrder& candidate) {
-    return candidate.command == verdict.command && candidate.arg == verdict.arg;
-  });
+  const auto order =
+      superseded ? orders_.end()
+                 : std::ranges::find_if(orders_, [&verdict](const ArmoryOrder& candidate) {
+                     return candidate.command == verdict.command && candidate.arg == verdict.arg;
+                   });
   std::optional<std::uint32_t> sent_ms;
   if (order != orders_.end()) {
     sent_ms = order->sent_ms;
