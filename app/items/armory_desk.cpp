@@ -145,14 +145,18 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.unworn_count = ArmoryUnwornCount(world.inventory());
   // CHARGE tant que la liste arrive, et dès que l'ouverture est partie ou
   // attend de se rejouer : la fenêtre ne doit pas se dire vide avant d'avoir
-  // rien reçu.
+  // rien reçu. Une liste incomplète qui se redemande charge de même : elle
+  // ne se dit pas incomplète pendant qu'on la refait venir.
   const bool opening = armory_.InFlight(ArmoryCommand::kOpen, 0) || armory_.open_replay_pending();
-  view_.loading = armory_.receiving() || (opening && !armory_.open() && !armory_.blocked());
+  const bool redemanded = opening && armory_.list_incomplete();
+  view_.loading =
+      armory_.receiving() || (opening && (!armory_.open() || redemanded) && !armory_.blocked());
   view_.blocked = armory_.blocked();
   // NI OUVERTE, NI EN RÉCEPTION, NI PRISE AILLEURS, NI DEMANDÉE : refusée ou
   // restée sans réponse.
   view_.unheld = !Held() && !armory_.blocked();
-  view_.incomplete = armory_.open() && !armory_.receiving() && armory_.list_incomplete();
+  view_.incomplete =
+      armory_.open() && !armory_.receiving() && armory_.list_incomplete() && !redemanded;
   view_.retry_offered =
       !opening && !armory_.receiving() && (view_.unheld || view_.blocked || view_.incomplete);
   const bool live = !notice_.text.empty() && now_ms_ - notice_ms_ < kNoticeMs;

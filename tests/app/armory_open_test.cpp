@@ -534,6 +534,50 @@ TEST_CASE("Une ouverture que le serveur a tue ne fait pas écarter les listes su
   CHECK(bench.Silent());
 }
 
+TEST_CASE("Une liste écartée se redemande en chargeant, sans se dire incomplète", "[app][armory]") {
+  Bench bench;
+  // Une ouverture tue, abandonnée, puis la réouverture : sa liste arrive
+  // derrière la première, et s'écarte.
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kClose));
+  bench.Toggle();
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList(bench.open_serial);
+  REQUIRE(bench.desk.armory().list_incomplete());
+  bench.Do({});
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  {
+    const ArmoryView& view = bench.Compose();
+    CHECK(view.loading);
+    CHECK_FALSE(view.incomplete);
+    CHECK_FALSE(view.retry_offered);
+    CHECK(ro::ui::ArmoryGesturesShut(view));
+  }
+  // Refusée pour sa vitesse, la redemande attend son pas, et charge encore.
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen),
+                                 .result = Wire(ArmoryResult::kTooFast),
+                                 .arg = bench.open_serial}));
+  REQUIRE(bench.desk.armory().open_replay_pending());
+  {
+    const ArmoryView& view = bench.Compose();
+    CHECK(view.loading);
+    CHECK_FALSE(view.incomplete);
+    CHECK(ro::ui::ArmoryGesturesShut(view));
+    CHECK_FALSE(bench.desk.AcceptsPieces());
+  }
+  bench.now_ms += ro::sim::kArmoryOpenCadenceMs;
+  bench.Do({});
+  REQUIRE(bench.Asked(ArmoryCommand::kOpen));
+  bench.ServeList(bench.open_serial);
+  const ArmoryView& view = bench.Compose();
+  CHECK_FALSE(view.loading);
+  CHECK_FALSE(view.incomplete);
+  CHECK_FALSE(ro::ui::ArmoryGesturesShut(view));
+  CHECK(view.pieces.size() == kOneSword.size());
+}
+
 TEST_CASE("Rouvrir aussitôt : la réponse de l'ouverture abandonnée ne vaut pas pour la nouvelle",
           "[app][armory]") {
   Bench bench;
