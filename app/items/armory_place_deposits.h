@@ -23,6 +23,11 @@ struct ArmoryPlaceDeposit {
   std::uint16_t set_no = 0;
   ro::ui::ArmoryLayer layer = ro::ui::ArmoryLayer::kGeneral;
   std::uint8_t place = 0;
+  // L'OBJET CHOISI : le verdict ne dit que la place du sac, et l'objet qui
+  // l'occupe peut changer avant que le serveur la lise — ou le verdict tardif
+  // d'un dépôt plus ancien de la même place arriver. Seule une pièce de cet
+  // objet prend la place.
+  std::uint32_t item_id = 0;
   // Le nom de l'objet au départ : la liste des pièces peut arriver après le
   // verdict de la place.
   std::string piece_name;

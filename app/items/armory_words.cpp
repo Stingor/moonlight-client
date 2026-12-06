@@ -307,6 +307,8 @@ std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
       return Tr("Un set a besoin d'un nom.");
     case ArmoryLocalRefusal::kNoAnswer:
       return Tr("Le serveur n'a pas répondu à temps : réessayez dans un instant.");
+    case ArmoryLocalRefusal::kNotChosenItem:
+      return Tr("Ce n'est pas l'item choisi pour cette place.");
   }
   return {};
 }

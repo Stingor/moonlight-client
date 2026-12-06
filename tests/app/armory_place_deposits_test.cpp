@@ -480,14 +480,13 @@ TEST_CASE("Armurerie : la place se rejuge sur le set devenu, avant de partir", "
     CHECK(bench.Compose().notice == std::string(kStoredNotPlaced) + "Ce set n'existe plus.");
   }
   SECTION("la pièce faite ne se porte pas à cette place") {
-    bench.Feed(ArmoryPieceFrame(NewPiece(kGuard, kArmorType, ro::sim::kEquipShield)));
+    // L'objet choisi, mais la pièce que le serveur en a faite se porte ailleurs.
+    bench.Feed(ArmoryPieceFrame(NewPiece(kSword, kArmorType, ro::sim::kEquipShield)));
     bench.DepositVerdict(ArmoryResult::kOk);
     bench.Do();
     CHECK(bench.Silent());
-    // La pièce se nomme telle que le dépôt l'a faite, et non comme l'objet choisi.
     CHECK(bench.Compose().notice ==
-          "« #2101 » est rangée dans l'armurerie, mais n'a pas pu prendre sa place dans « Chasse » "
-          ": Cette pièce ne se porte pas à cette place.");
+          std::string(kStoredNotPlaced) + "Cette pièce ne se porte pas à cette place.");
   }
   SECTION("la place la tient déjà : rien ne part, et rien ne se dit de plus") {
     bench.Feed(ArmoryPieceFrame(NewPiece()));
@@ -499,6 +498,32 @@ TEST_CASE("Armurerie : la place se rejuge sur le set devenu, avant de partir", "
     CHECK(bench.Compose().notice.find("n'a pas pu") == std::string_view::npos);
   }
   SECTION("la pièce faite va à la place : elle part") {
+    bench.Feed(ArmoryPieceFrame(NewPiece()));
+    bench.DepositVerdict(ArmoryResult::kOk);
+    bench.Do();
+    CHECK(bench.Placed() ==
+          ArmoryPlaceCommandFrame(Wire(ArmoryCommand::kSetPlace), bench.weapon_arg, kNewPieceNo));
+  }
+}
+
+TEST_CASE("Armurerie : la place ne part que pour l'objet choisi", "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.ChooseSword();
+  SECTION("le dépôt a rangé un autre objet que celui choisi : la place ne part pas") {
+    // L'objet de cette place du sac a changé sous l'enchaînement, ou le
+    // verdict tardif d'un dépôt plus ancien de la même place est arrivé.
+    bench.Feed(ArmoryPieceFrame(NewPiece(kGuard, kArmorType, ro::sim::kEquipShield)));
+    bench.DepositVerdict(ArmoryResult::kOk);
+    bench.Do();
+    CHECK(bench.Silent());
+    const ro::ui::ArmoryView& view = bench.Compose();
+    CHECK(view.notice_tone == ArmoryTone::kRefusal);
+    CHECK(view.notice ==
+          "« #2101 » est rangée dans l'armurerie, mais n'a pas pu prendre sa place dans « Chasse » "
+          ": Ce n'est pas l'item choisi pour cette place.");
+  }
+  SECTION("le même objet, même venu d'un autre dépôt, prend la place") {
     bench.Feed(ArmoryPieceFrame(NewPiece()));
     bench.DepositVerdict(ArmoryResult::kOk);
     bench.Do();

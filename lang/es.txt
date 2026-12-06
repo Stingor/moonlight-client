@@ -27082,3 +27082,6 @@ tr: {} pieza(s) se queda(n) en el Inventory: la armería no tiene más espacio p
 
 fr: {} costume(s) reste(nt) dans l'Inventory : l'armurerie n'a plus de place pour les costumes.
 tr: {} traje(s) se queda(n) en el Inventory: la armería no tiene más espacio para trajes.
+
+fr: Ce n'est pas l'item choisi pour cette place.
+tr: No es el objeto elegido para este lugar.

@@ -91,6 +91,9 @@ enum class ArmoryLocalRefusal : std::uint8_t {
   kEmptySetName,
   // Une commande est restée sans réponse au-delà de son délai de grâce.
   kNoAnswer,
+  // La pièce qu'un dépôt a rangée n'est pas l'objet que le joueur avait choisi
+  // pour la place : l'objet de cette place du sac a changé en route.
+  kNotChosenItem,
 };
 
 [[nodiscard]] std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal);

@@ -236,6 +236,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
             .set_no = asked.set_no,
             .layer = asked.layer,
             .place = asked.place,
+            .item_id = item != nullptr ? item->item_id : 0,
             .piece_name = item != nullptr ? ArmoryPieceName(*item, tables_) : std::string(),
             .set_name = SetName(asked.set_no)});
       }
@@ -343,6 +344,13 @@ std::optional<std::string> ArmoryDesk::JudgeDuePlace(const ArmoryPlaceDue& due) 
       std::ranges::find(view_.sets, due.deposit.set_no, &ro::ui::ArmorySetView::set_no);
   if (set == view_.sets.end()) {
     return ArmoryRefusalText(ArmoryResult::kNoSet);
+  }
+  // La trame de la pièce précède le verdict de son dépôt : l'objet rangé se
+  // connaît. Un autre que celui choisi ne prend pas la place.
+  const ro::sim::ArmoryPiece* const stored = armory_.Find(due.piece_no);
+  if (stored != nullptr && due.deposit.item_id != 0 &&
+      stored->item.item_id != due.deposit.item_id) {
+    return ArmoryLocalRefusalText(ArmoryLocalRefusal::kNotChosenItem);
   }
   const auto piece =
       std::ranges::find(view_.pieces, due.piece_no, &ro::ui::ArmoryPieceView::piece_no);
