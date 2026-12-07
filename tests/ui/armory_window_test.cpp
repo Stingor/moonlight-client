@@ -464,6 +464,21 @@ TEST_CASE("Armurerie : non tenue, la fenêtre offre de réessayer", "[ui][armory
   CHECK_FALSE(retried());
 }
 
+TEST_CASE("Armurerie : le bilan d'un geste groupé tient dans la fenêtre", "[ui][armory]") {
+  PiecesProbe probe(kSmallSample);
+  probe.sample.view.notice =
+      "19 pièce(s) prise(s) sur 20. Première refusée, « Épée longue du chevalier errant » : "
+      "Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie. "
+      "Passez-la par le storage et reprenez-la, puis réessayez.";
+  for (const ro::ui::ArmoryTone tone : {ro::ui::ArmoryTone::kRefusal, ro::ui::ArmoryTone::kDone}) {
+    probe.sample.view.notice_tone = tone;
+    probe.Settle();
+    const ImGuiWindow& window = ArmoryProbe::Window();
+    // Ce que le corps demande tient dans ce que la fenêtre montre.
+    CHECK(window.ContentSizeIdeal.x + 2.0F * window.WindowPadding.x <= window.Size.x + 1.0F);
+  }
+}
+
 TEST_CASE("Armurerie : en trois langues, aucun texte ne manque", "[ui][armory]") {
   const FrenchAfter french_after;
   // LES CATALOGUES DU DÉPÔT, deux dossiers au-dessus de cette source : CMake

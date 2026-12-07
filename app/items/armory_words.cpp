@@ -204,7 +204,9 @@ std::string ArmoryRefusalText(ArmoryResult result) {
           "Ce set est verrouillé : déverrouillez-le pour changer ses places, son nom, ou le "
           "supprimer.");
     case ArmoryResult::kNoUniqueId:
-      return Tr("Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie.");
+      return Tr(
+          "Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie. "
+          "Passez-la par le storage et reprenez-la, puis réessayez.");
   }
   return BracesFilled(Tr("L'armurerie a refusé ce geste (code {})."),
                       {std::to_string(static_cast<unsigned>(result))});

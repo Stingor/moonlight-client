@@ -266,13 +266,17 @@ void DrawStatusLines(const ArmoryView& view, const SkinArt& art, ArmoryWindowAct
   if (view.loading) {
     ImGui::TextDisabled("%s", core::Tr("Réception de la liste..."));
   }
+  // LE BILAN SE REPLIE au bord de la fenêtre : un refus nommé et son remède
+  // dépassent sa largeur.
   if (!view.notice.empty()) {
     const std::string notice(view.notice);
+    ImGui::PushTextWrapPos(0.0F);
     if (view.notice_tone == ArmoryTone::kRefusal) {
       ImGui::TextColored(refusal, "%s", notice.c_str());
     } else {
       ImGui::TextUnformatted(notice.c_str());
     }
+    ImGui::PopTextWrapPos();
   }
 }
 
