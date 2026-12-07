@@ -330,9 +330,40 @@ void CheckRightEdges(const ScaleProbe& probe) {
   }
 }
 
+// LES COLONNES D'UNE TABLE À LARGEUR FIXE tiennent leur contenu : une heure,
+// les boutons d'une pièce n'y sont pas rognés. Celles qui s'étirent — un nom,
+// un geste, de toute longueur, que leur colonne coupe — gardent une largeur
+// où il se lit : les colonnes fixes ne les écrasent pas.
+void CheckTableColumns(float scale) {
+  constexpr float kLeastStretchPixels = 60.0F;
+  const ImGuiWindow* root = &ArmoryWindow();
+  ImGuiContext& g = *GImGui;
+  for (int rank = 0; rank < g.Tables.GetMapSize(); ++rank) {
+    const ImGuiTable* table = g.Tables.TryGetMapData(rank);
+    if (table == nullptr || table->OuterWindow == nullptr ||
+        table->OuterWindow->RootWindow != root || table->LastFrameActive < g.FrameCount - 1) {
+      continue;
+    }
+    for (int column = 0; column < table->ColumnsCount; ++column) {
+      const ImGuiTableColumn& at = table->Columns[column];
+      if (!at.IsEnabled) {
+        continue;
+      }
+      CAPTURE(table->OuterWindow->Name, column);
+      if ((at.Flags & ImGuiTableColumnFlags_WidthFixed) != 0) {
+        CHECK(std::max(at.ContentMaxXUnfrozen, at.ContentMaxXFrozen) <=
+              at.WorkMaxX + kEdgeSlackPixels);
+      } else {
+        CHECK(at.WidthGiven >= kLeastStretchPixels * scale - kEdgeSlackPixels);
+      }
+    }
+  }
+}
+
 void CheckLayout(const ScaleProbe& probe) {
   CheckFooter(probe);
   CheckRightEdges(probe);
+  CheckTableColumns(probe.scale);
 }
 
 // ── Les grilles ───────────────────────────────────────────────────────────
@@ -455,6 +486,28 @@ TEST_CASE("Armurerie : en anglais et en espagnol, les lignes longues tiennent au
         Resize(probe, ImVec2(1.0F, 1.0F));
         CheckLayout(probe);
       }
+    }
+  }
+}
+
+// L'ÉCHELLE CHANGÉE FENÊTRE OUVERTE : le joueur la règle sans refermer
+// l'armurerie, et ses tables gardent leurs colonnes d'une image à l'autre.
+TEST_CASE("Armurerie : une échelle changée fenêtre ouverte tient aussi", "[ui][armory]") {
+  for (const float scale : kScales) {
+    for (const Surface surface : {Surface::kPieceRows, Surface::kOnMe, Surface::kJournal}) {
+      CAPTURE(scale, static_cast<int>(surface));
+      ScaleProbe probe(1.0F, surface);
+      REQUIRE(Open(probe, surface));
+      const float screen = std::max(1.0F, scale);
+      probe.viewport =
+          ro::ui::Viewport{.width_px = ro::test_support::kArmoryViewport.width_px * screen,
+                           .height_px = ro::test_support::kArmoryViewport.height_px * screen};
+      probe.ui.SetInterfaceScale(scale);
+      probe.scale = scale;
+      probe.Settle();
+      CheckLayout(probe);
+      Resize(probe, ImVec2(1.0F, 1.0F));
+      CheckLayout(probe);
     }
   }
 }

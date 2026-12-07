@@ -59,10 +59,7 @@ enum class JournalColumn : std::uint8_t { kWhen, kWords, kItem, kSet, kWho, kCou
 
 // LES COLONNES SE PARTAGENT CE QUE L'HEURE LAISSE, en parts de la largeur :
 // aucune ne prend la place d'une autre quand la fenêtre se rétrécit. L'heure
-// tient « jj/mm/aaaa hh:mm ». Chacune garde au moins son plancher, en pixels
-// d'art.
-constexpr float kWhenColumnPixels = 128.0F;
-
+// se mesure. Chacune garde au moins son plancher, en pixels d'art.
 struct StretchColumn {
   float share = 0.0F;
   float least_pixels = 0.0F;
@@ -127,7 +124,12 @@ constexpr std::array<StretchColumn, kStretchColumnCount> kStretchColumns = {{
 
 void DrawLines(ArmoryWindowState& state, const ArmoryJournalView& journal, const SkinArt& art,
                float below) {
-  const float when_width = Px(kWhenColumnPixels);
+  // L'HEURE SE MESURE SUR LES LIGNES MONTRÉES, flèche du nœud comprise : sa
+  // largeur suit la police, l'échelle, et l'année qu'une ligne ancienne dit.
+  float when_width = TextWidth(core::Tr("Heure"));
+  for (const ArmoryLogLineView& line : journal.lines) {
+    when_width = std::max(when_width, TextWidth(line.when) + ImGui::GetTreeNodeToLabelSpacing());
+  }
   NoteArmoryLeastWidth(state, ImGui::GetCursorScreenPos().x +
                                   ArmoryTableMargins(ColumnRank(JournalColumn::kCount)) +
                                   when_width + Px(LeastStretchRoomPixels()));
@@ -139,7 +141,11 @@ void DrawLines(ArmoryWindowState& state, const ArmoryJournalView& journal, const
     return;
   }
   ImGui::TableSetupScrollFreeze(0, 1);
-  ImGui::TableSetupColumn(core::Tr("Heure"), ImGuiTableColumnFlags_WidthFixed, when_width);
+  // SANS POIGNÉE : une colonne qu'on peut tirer garde sa largeur d'une image à
+  // l'autre, et ne suivrait plus sa mesure.
+  ImGui::TableSetupColumn(core::Tr("Heure"),
+                          ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize,
+                          when_width);
   ImGui::TableSetupColumn(core::Tr("Geste"), ImGuiTableColumnFlags_WidthStretch,
                           ShareOf(JournalColumn::kWords));
   ImGui::TableSetupColumn(core::Tr("Pièce"), ImGuiTableColumnFlags_WidthStretch,
