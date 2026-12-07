@@ -17,6 +17,7 @@
 #include "ro/render/effect_node_seed.h"
 #include "ro/render/effect_node_sprite_seed.h"
 #include "ro/render/effect_node_world.h"
+#include "ro/render/effect_renderer.h"
 #include "ro/render/map_effects.h"
 #include "ro/render/str_effect_setup.h"
 
@@ -262,6 +263,24 @@ TEST_CASE("les pointes de deux effets voisins s'entremêlent par la profondeur",
   CHECK(painted[2].quad == &grid_near);
   // L'addition se vide APRÈS le seau trié, même la plus lointaine.
   CHECK(painted[3].quad == &glow_far);
+}
+
+TEST_CASE("les pointes de pierre se peignent avant les sprites des nœuds",
+          "[render][word][order]") {
+  // La boule de feu de Sight (22) est un sprite de nœud ; les pointes de
+  // Heaven's Drive (142), peintes après elle sans écrire de profondeur,
+  // l'avalaient où qu'elle tourne.
+  using ro::render::EffectLotPaintsUnderNodeSprites;
+  constexpr std::uint32_t kHeavensDrive = 142;
+  const std::span<const EffectNodePattern> stone_patterns = EffectNodePatternsFor(kHeavensDrive);
+  REQUIRE(stone_patterns.size() == 1);
+  CHECK(EffectLotPaintsUnderNodeSprites(true, stone_patterns[0].render_word));
+  // Un lot qui n'est pas un solide planté garde sa place, après les sprites.
+  CHECK_FALSE(EffectLotPaintsUnderNodeSprites(false, stone_patterns[0].render_word));
+  // Un solide que son mot range après les `.str` aussi, comme un lot sans mot.
+  CHECK_FALSE(EffectLotPaintsUnderNodeSprites(
+      true, ro::render::kEffectRenderWordOwnBlend | ro::render::kEffectRenderWordTranslucent));
+  CHECK_FALSE(EffectLotPaintsUnderNodeSprites(true, std::nullopt));
 }
 
 TEST_CASE("la haute pointe d'Ice Wall passe sous les pointes de pierre plantées devant elle",

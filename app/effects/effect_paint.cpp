@@ -92,13 +92,21 @@ void PaintClassSprites(EffectsInPlay& effects, ro::render::SpriteRenderer& sprit
   }
 }
 
+// Quels lots sous les `.str` une passe prend : les solides plantés, que les
+// sprites des nœuds recouvrent, ou tout le reste. Voir
+// `ro::render::EffectLotPaintsUnderNodeSprites`.
+enum class UnderStrLots : std::uint8_t { kPlantedSolids, kOthers };
+
 // Les QUADS DU MONDE du lot demandé.
 void PaintWorldQuads(std::span<const ro::render::DrawnWorldQuads> lots, const EffectPainters& to,
-                     bool before_str) {
+                     bool before_str, UnderStrLots wanted = UnderStrLots::kOthers) {
   std::vector<ro::render::DrawnWorldQuads> kept;
   kept.reserve(lots.size());
   for (const ro::render::DrawnWorldQuads& lot : lots) {
-    if (ro::render::EffectLotPaintsBeforeStr(lot.render_word) == before_str) {
+    const bool under_sprites =
+        ro::render::EffectLotPaintsUnderNodeSprites(lot.planted_solid, lot.render_word);
+    if (ro::render::EffectLotPaintsBeforeStr(lot.render_word) == before_str &&
+        under_sprites == (wanted == UnderStrLots::kPlantedSolids)) {
       kept.push_back(lot);
     }
   }
@@ -138,6 +146,8 @@ ro::render::EffectScatterWorld EffectScatterWorldOf(const MapStage& stage) {
 void PaintEffectsUnderStr(EffectsInPlay& effects, EffectNodesInPlay& nodes,
                           const EffectPainters& to) {
   PaintWorldQuads(effects.LaidOnGround(), to, true);
+  // LES SOLIDES PLANTÉS AVANT LES SPRITES DES NŒUDS, qui passent dessus.
+  PaintWorldQuads(nodes.WorldQuads(), to, true, UnderStrLots::kPlantedSolids);
   PaintNodeSprites(nodes, to, true);
   // LES FLAMMES CALCULÉES des torches, avec les sprites des nœuds : leur mot de
   // rendu les range sous les `.str`. Voir `ro/render/flame.h`.

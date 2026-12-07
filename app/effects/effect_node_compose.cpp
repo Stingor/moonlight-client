@@ -647,6 +647,7 @@ std::span<const ro::render::DrawnActor> EffectNodesInPlay::Drawn(std::uint32_t n
           {}, &texture->first, &texture->second, pooled.ground_position, pooled.node.render_word});
       world_quads_.back().dye =
           draw_gate_.HatDyeFor(pooled.sown_by_effect_id, pooled.anchor_id, pooled.from_hat);
+      world_quads_.back().planted_solid = pooled.shape == ro::render::PooledNodeShape::kCrossSpikes;
       continue;
     }
     // LA FLAMME CALCULÉE prend la place du sprite : le nœud d'une torche ne rend

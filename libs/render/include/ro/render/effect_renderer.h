@@ -16,6 +16,7 @@
 #include "ro/render/effect_color_tally.h"
 #include "ro/render/effect_dye.h"
 #include "ro/render/effect_node_world.h"
+#include "ro/render/effect_render_word.h"
 #include "ro/render/effect_scene.h"
 #include "ro/render/effect_screen_quad.h"
 #include "ro/render/flame_renderer.h"
@@ -116,7 +117,22 @@ struct DrawnWorldQuads {
   // LA TEINTURE DU NŒUD OU DE L'INSTANCE QUI A COMPOSÉ CE LOT, ou rien : voir
   // `DrawnEffect::dye`.
   std::optional<EffectDye> dye;
+  // LE LOT EST UN SOLIDE PLANTÉ DANS LE SOL — une pointe de terre, un éclat de
+  // glace. Voir `EffectLotPaintsUnderNodeSprites`.
+  bool planted_solid = false;
 };
+
+// Vrai quand le lot se peint AVANT les sprites des nœuds, qui passent donc
+// dessus : un solide planté dans le sol, dont le seau se vide sous les `.str`.
+//
+// Un solide ne s'écrit pas dans la profondeur ; peint après les sprites, il les
+// recouvre tous, où qu'ils soient. Or un sprite de nœud est une lueur qu'on
+// suit des yeux — la boule de feu de Sight tourne autour de son porteur —, et
+// une forêt de pointes ne doit pas l'avaler.
+[[nodiscard]] constexpr bool EffectLotPaintsUnderNodeSprites(bool planted_solid,
+                                                             std::optional<std::uint32_t> word) {
+  return planted_solid && EffectLotPaintsBeforeStr(word);
+}
 
 // LA LUMIÈRE QU'UN EFFET DE MATIÈRE REÇOIT, selon ce qu'il est.
 //
