@@ -50,6 +50,14 @@ const ro::sim::InventoryItem* EquipWindowPieceOn(const ro::sim::Inventory& bag,
   return nullptr;
 }
 
+std::array<bool, kEquipWindowPlaceCount> EquipWindowPlacesOfBits(std::uint16_t places) {
+  std::array<bool, kEquipWindowPlaceCount> lit = {};
+  for (std::size_t place = 0; place < kEquipWindowPlaceCount; ++place) {
+    lit[place] = ((places >> place) & 1U) != 0;
+  }
+  return lit;
+}
+
 std::array<bool, kEquipWindowPlaceCount> EquipWindowPlacesFor(std::uint32_t wearable_at) {
   std::array<bool, kEquipWindowPlaceCount> places = {};
   for (std::size_t place = 0; place < kEquipWindowPlaceCount; ++place) {

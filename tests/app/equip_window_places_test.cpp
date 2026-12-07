@@ -5,6 +5,7 @@
 
 #include "character/equip_window_places.h"
 
+#include <cstddef>
 #include <cstdint>
 
 #include <catch2/catch_test_macros.hpp>
@@ -14,6 +15,7 @@
 
 using moonclient::EquipWindowLocationOf;
 using moonclient::EquipWindowPlacesFor;
+using moonclient::EquipWindowPlacesOfBits;
 using moonclient::EquipWindowTakeOffAllMask;
 using moonclient::EquipWindowWornViews;
 using moonclient::MergeSheetGestures;
@@ -85,6 +87,17 @@ TEST_CASE("Fenêtre d'équipement : la silhouette porte les coiffes de l'onglet 
   CHECK(costume.headgears[0] == 22);
   CHECK(costume.headgears[2] == 0);
   CHECK(costume.robe == 0);
+}
+
+TEST_CASE("Fenêtre d'équipement : les places d'une pièce de l'armurerie s'entourent",
+          "[app][equip_window]") {
+  // L'arme (rang 1) et le bouclier (rang 5).
+  constexpr std::uint16_t kWeaponAndShield = (1U << 1U) | (1U << 5U);
+  const auto lit = EquipWindowPlacesOfBits(kWeaponAndShield);
+  for (std::size_t place = 0; place < lit.size(); ++place) {
+    CAPTURE(place);
+    CHECK(lit[place] == (place == 1 || place == 5));
+  }
 }
 
 TEST_CASE("Fenêtre d'équipement : ses gestes rejoignent ceux de la fiche sans les écraser",

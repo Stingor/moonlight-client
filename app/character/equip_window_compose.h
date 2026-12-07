@@ -86,6 +86,7 @@ class EquipWindowCompose {
 
   // LA PIÈCE TRAÎNÉE SUR LA FENÊTRE à l'image précédente, ou zéro.
   std::uint16_t dragged_slot_ = 0;
+  std::uint16_t dragged_places_ = 0;
   // « TOUT RETIRER » EST PARTI, et l'on attend l'accusé — ou que ce qui est
   // porté change, qui le rend caduc. ⚠ CE QUI ÉTAIT PORTÉ AU MOMENT DU CLIC,
   // par places du sac, sert de témoin.

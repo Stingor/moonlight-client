@@ -104,6 +104,9 @@ struct ArmoryPieceDrag {
   // SUR MOI ET NON PORTÉE : sa place dans l'Inventory, d'où elle se porte comme
   // un objet du sac. Zéro pour toute autre pièce.
   std::uint16_t unworn_bag_slot = 0;
+  // LES PLACES OÙ ELLE SE PORTE, générales et costume réunies, un bit par rang
+  // de place — ceux de la fenêtre d'équipement.
+  std::uint16_t wear_places = 0;
   // TIRÉE DE LA PLACE D'UN SET : celle qu'elle quitterait, lâchée sur « Retirer
   // du set ». Une autre place ne la prend pas : rien ne s'y échange.
   bool from_place = false;
@@ -605,8 +608,15 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 // LA PIÈCE RANGÉE QU'ON LÂCHE SUR L'ÉQUIPEMENT PORTÉ, pour la porter : la
 // fiche de personnage et la fenêtre d'équipement l'appellent entre
 // `BeginDragDropTarget` et `EndDragDropTarget`. Rend son numéro au lâcher.
-// Seule une pièce RANGÉE que ce personnage peut porter s'y lâche.
-[[nodiscard]] std::optional<std::uint32_t> AcceptArmoryPieceToWear();
+// Seule une pièce RANGÉE que ce personnage peut porter s'y lâche. `flags` :
+// ceux d'`AcceptDragDropPayload`, pour une cible qui dessine son propre
+// cadre ou suit la pièce avant le lâcher.
+[[nodiscard]] std::optional<std::uint32_t> AcceptArmoryPieceToWear(
+    ImGuiDragDropFlags flags = ImGuiDragDropFlags_None);
+
+// LA PIÈCE RANGÉE QU'ON TIRE, si ce personnage peut la porter : ses places
+// (`ArmoryPieceDrag::wear_places`). Rien n'est accepté.
+[[nodiscard]] std::optional<std::uint16_t> CarriedArmoryPieceToWearPlaces();
 
 // LA PIÈCE SUR MOI, NON PORTÉE, QU'ON TIRE : sa place dans l'Inventory, si ce
 // personnage peut la porter. Rien n'est accepté : la cible accepte la charge

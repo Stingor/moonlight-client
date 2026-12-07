@@ -362,18 +362,38 @@ std::optional<std::uint16_t> CarriedArmoryPieceToWearFromBag() {
   return dragged.unworn_bag_slot;
 }
 
-std::optional<std::uint32_t> AcceptArmoryPieceToWear() {
+namespace {
+
+// La pièce rangée qu'on tire, si ce personnage peut la porter ; nulle sinon.
+[[nodiscard]] const ArmoryPieceDrag* CarriedStoredToWear() {
   const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
-  const bool wearable = carried != nullptr && carried->IsDataType(kArmoryPieceDragPayload) &&
-                        carried->DataSize == static_cast<int>(sizeof(ArmoryPieceDrag)) &&
-                        static_cast<const ArmoryPieceDrag*>(carried->Data)->stored &&
-                        static_cast<const ArmoryPieceDrag*>(carried->Data)->wearable_here;
+  if (carried == nullptr || !carried->IsDataType(kArmoryPieceDragPayload) ||
+      carried->DataSize != static_cast<int>(sizeof(ArmoryPieceDrag))) {
+    return nullptr;
+  }
+  const auto* const dragged = static_cast<const ArmoryPieceDrag*>(carried->Data);
+  return dragged->stored && dragged->wearable_here ? dragged : nullptr;
+}
+
+}  // namespace
+
+std::optional<std::uint32_t> AcceptArmoryPieceToWear(ImGuiDragDropFlags flags) {
   const ImGuiPayload* const dropped =
-      wearable ? ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload) : nullptr;
-  if (dropped == nullptr) {
+      CarriedStoredToWear() != nullptr
+          ? ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload, flags)
+          : nullptr;
+  if (dropped == nullptr || !dropped->IsDelivery()) {
     return std::nullopt;
   }
   return static_cast<const ArmoryPieceDrag*>(dropped->Data)->piece_no;
+}
+
+std::optional<std::uint16_t> CarriedArmoryPieceToWearPlaces() {
+  const ArmoryPieceDrag* const dragged = CarriedStoredToWear();
+  if (dragged == nullptr) {
+    return std::nullopt;
+  }
+  return dragged->wear_places;
 }
 
 ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& view,

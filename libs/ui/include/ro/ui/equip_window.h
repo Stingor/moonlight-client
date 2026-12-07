@@ -136,7 +136,8 @@ struct EquipWindowView {
   // `EquipWindowAvatarBox`.
   SkinImage avatar;
   // LES PLACES OÙ LA PIÈCE TRAÎNÉE PEUT ALLER, entourées. Calculées par `app`
-  // depuis `EquipWindowAction::dragged_slot` de l'image précédente.
+  // depuis `EquipWindowAction::dragged_slot` ou `dragged_places` de l'image
+  // précédente.
   std::array<bool, kEquipWindowPlaceCount> highlighted = {};
   // Les deux réglages que les cases à cocher montrent, tels que le serveur
   // les a dits ; rien tant qu'il n'a rien dit.
@@ -174,6 +175,9 @@ struct EquipWindowAction {
   bool toggle_cart = false;
   // LA PLACE DU SAC DE LA PIÈCE TRAÎNÉE SUR LA FENÊTRE, ou zéro.
   std::uint16_t dragged_slot = 0;
+  // LA PIÈCE RANGÉE DE L'ARMURERIE QUI LA SURVOLE : ses places, un bit par
+  // rang de place de la fenêtre. Zéro sans elle.
+  std::uint16_t dragged_places = 0;
 };
 
 // LA LARGEUR DE LA FENÊTRE, celle du fond — ou celle du jeu sans lui.

@@ -196,8 +196,13 @@ void DrawDropTarget(const Painter& paint, const EquipWindowLayout& layout,
     }
   }
   // UNE PIÈCE RANGÉE DE L'ARMURERIE : elle sort, puis se porte où le serveur la
-  // met — le même lâcher que sur la fiche.
-  if (const std::optional<std::uint32_t> piece_no = AcceptArmoryPieceToWear();
+  // met — le même lâcher que sur la fiche. Ses places s'entourent pendant
+  // qu'elle survole, sans le cadre d'ImGui sur toute la fenêtre.
+  if (const std::optional<std::uint16_t> places = CarriedArmoryPieceToWearPlaces();
+      places.has_value()) {
+    action.dragged_places = *places;
+  }
+  if (const std::optional<std::uint32_t> piece_no = AcceptArmoryPieceToWear(kPeek);
       piece_no.has_value()) {
     action.sheet.armory_wear = piece_no;
     action.sheet.alternate = ImGui::GetIO().KeyCtrl;

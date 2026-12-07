@@ -269,6 +269,14 @@ TEST_CASE("Armurerie : une pièce rangée lâchée sur la fenêtre d'équipement
   EquipWindowBench bench;
   bench.sample.Piece(kStoredPiece)->wearable_here = true;
   GrabRow(bench, kStoredPiece, kStoredName);
+  // PENDANT QU'ELLE SURVOLE : ses places, sans le cadre d'ImGui ni départ.
+  static_cast<void>(bench.MoveTo(Middle(EquipWindowBench::Equip())));
+  static_cast<void>(bench.MoveTo(Middle(EquipWindowBench::Equip())));
+  const ro::ui::ArmoryPieceView& stored = *bench.sample.Piece(kStoredPiece);
+  CHECK(bench.equipped.dragged_places == (stored.general_places | stored.costume_places));
+  CHECK(bench.equipped.dragged_places != 0);
+  CHECK((GImGui->DragDropAcceptFlagsCurr & ImGuiDragDropFlags_AcceptNoDrawDefaultRect) != 0);
+  CHECK_FALSE(bench.equipped.sheet.armory_wear.has_value());
   static_cast<void>(DropAt(bench, Middle(EquipWindowBench::Equip())));
   CHECK(bench.equipped.sheet.armory_wear == std::optional<std::uint32_t>(kStoredPiece));
 }

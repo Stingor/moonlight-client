@@ -34,6 +34,11 @@ namespace moonclient {
 [[nodiscard]] std::array<bool, ro::ui::kEquipWindowPlaceCount> EquipWindowPlacesFor(
     std::uint32_t wearable_at);
 
+// LES MÊMES, POUR UNE PIÈCE RANGÉE DE L'ARMURERIE : ses places sont déjà aux
+// rangs de la fenêtre, un bit chacune (`EquipWindowAction::dragged_places`).
+[[nodiscard]] std::array<bool, ro::ui::kEquipWindowPlaceCount> EquipWindowPlacesOfBits(
+    std::uint16_t places);
+
 // CE QUE « TOUT RETIRER » DEMANDE au serveur pour cet onglet : les dix places
 // et la munition, ou tout ce que l'onglet Costume montre.
 [[nodiscard]] std::uint32_t EquipWindowTakeOffAllMask(ro::ui::EquipWindowTab tab);

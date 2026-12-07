@@ -129,6 +129,8 @@ void EquipWindowCompose::Refresh(const ro::sim::World& world, ro::ui::EquipWindo
   view.highlighted = {};
   if (const ro::sim::InventoryItem* dragged = bag.Find(dragged_slot_); dragged != nullptr) {
     view.highlighted = EquipWindowPlacesFor(dragged->wearable_at);
+  } else if (dragged_places_ != 0) {
+    view.highlighted = EquipWindowPlacesOfBits(dragged_places_);
   }
 
   // « TOUT RETIRER » REDEVIENT POSSIBLE dès que ce qui est porté a changé : le
@@ -197,6 +199,7 @@ void EquipWindowCompose::RefreshAvatar(const ro::sim::World& world, ImVec2 box,
 void EquipWindowCompose::Apply(const ro::ui::EquipWindowAction& asked, ro::net::Connection& link,
                                const ro::sim::World& world) {
   dragged_slot_ = asked.dragged_slot;
+  dragged_places_ = asked.dragged_places;
   if (!asked.take_off_all_costume.has_value() || take_off_all_pending_) {
     return;
   }
