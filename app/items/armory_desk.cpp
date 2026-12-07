@@ -110,6 +110,8 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   lock_asked_ = false;
   armory_.Close();
   sent_.clear();
+  group_.clear();
+  group_finished_seen_ = armory_.batch().finished_revision();
   copy_made_.reset();
   place_deposits_.Clear();
   places_due_.clear();
@@ -154,6 +156,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.set_capacity = armory_.max_sets();
   view_.character_name = world.player_name();
   view_.unworn_count = pieces_.unworn_count();
+  view_.organize = world.session().armory_organize_served;
   view_.shelf_full_slots = pieces_.shelf_full_slots();
   if (std::exchange(unworn_summary_due_, false)) {
     ArmoryUnwornTally tally = UnwornTally();
@@ -270,6 +273,10 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
         }
       }
       break;
+    case ArmoryVerb::kWithdrawMany:
+    case ArmoryVerb::kDepositMany:
+      StartGroup(asked, world, now_ms);
+      break;
     case ArmoryVerb::kStoreUnworn:
       if (armory_.unworn_running()) {
         Refuse(ArmoryLocalRefusal::kUnwornRunning, now_ms);
@@ -312,6 +319,9 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     ro::core::LogWarning("armurerie : lot non émis — {}", ro::core::Describe(pumped.error()));
     Refuse(ArmoryLocalRefusal::kNotSent, now_ms);
   }
+  // LE GESTE GROUPÉ, à son pas, et son bilan quand il a fini.
+  PumpGroup(link, world, now_ms);
+  ReportGroupIfDone(now_ms, {});
   ReopenIfIncomplete(state, link, world, now_ms);
   AskLooksIfDue(state, link, world, now_ms);
   // LA PIÈCE SORTIE POUR ÊTRE PORTÉE, arrivée au sac : le second temps. La
@@ -479,6 +489,8 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   ReleaseSetEffects();
   ForgetLooks();
   sent_.clear();
+  group_.clear();
+  group_finished_seen_ = armory_.batch().finished_revision();
   copy_made_.reset();
   place_deposits_.Clear();
   places_due_.clear();
@@ -642,6 +654,15 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
       return;
     }
   }
+  // LE GESTE GROUPÉ : sa marche, puis son bilan. Un refus pour la vitesse se
+  // rejoue sans rien dire.
+  if (verdict.command == ArmoryCommand::kWithdrawMany ||
+      verdict.command == ArmoryCommand::kDepositMany) {
+    if (verdict.result != ArmoryResult::kTooFast) {
+      ReportGroupStep(now_ms);
+    }
+    return;
+  }
   // UN NOM DE SET SE DIT TEL QUE LE SERVEUR L'A GARDÉ : il rogne les blancs
   // qu'il reconnaît, et le set renommé, ou la copie, arrive avant le verdict.
   const bool renamed = verdict.command == ArmoryCommand::kSetRename;
@@ -699,6 +720,8 @@ void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
     return;
   }
   Refuse(ArmoryLocalRefusal::kNoAnswer, now_ms);
+  // UN GESTE GROUPÉ SANS RÉPONSE s'est arrêté : son bilan dit pourquoi.
+  ReportGroupIfDone(now_ms, ArmoryLocalRefusalText(ArmoryLocalRefusal::kNoAnswer));
 }
 
 void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,

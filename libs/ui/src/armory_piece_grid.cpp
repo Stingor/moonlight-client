@@ -29,21 +29,21 @@ constexpr float kCornerInsetPixels = 2.0F;
 
 // UNE CASE : l'icône, son badge, l'étoile et la pastille, et les gestes de la
 // ligne. `count` : les pièces que la case groupe.
-void DrawCell(const ArmoryPieceView& piece, int count, ArmoryWindowState& state,
+void DrawCell(const ArmoryPieceView& piece, std::span<const int> members, ArmoryWindowState& state,
               const ArmoryView& view, float side, ArmoryWindowAction& action) {
   ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
   const ImVec2 top_left = ImGui::GetCursorScreenPos();
   const bool clicked = ImGui::Selectable(
       "##case", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
       ImVec2(side, side));
-  HandleArmoryPieceGestures(piece, state, view, clicked, action);
+  HandleArmoryPieceGestures(piece, members, state, view, clicked, action);
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const ImVec2 bottom_right(top_left.x + side, top_left.y + side);
   InventoryCellView cell;
   cell.icon = piece.icon;
   cell.refine_level = piece.refine_level;
-  cell.amount = count;
+  cell.amount = members.empty() ? 1 : static_cast<int>(members.size());
   DrawIcon(into, cell, top_left, side);
   DrawBadge(into, cell, top_left, bottom_right);
   // L'objet du sac a déjà son icône.
@@ -113,7 +113,8 @@ void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const
             ImVec2(origin.x + static_cast<float>(column) * (side + kCellGapPixels), row_top));
         const auto rank = static_cast<std::size_t>(at);
         DrawCell(ArmoryRowPiece(view, table.order[rank]),
-                 table.counts.empty() ? 1 : table.counts[rank], state, view, side, action);
+                 table.members.empty() ? std::span<const int>() : table.members[rank], state, view,
+                 side, action);
       }
     }
   }

@@ -527,6 +527,10 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
   ArmoryWindowAction action;
   state.mannequins_drawn.clear();
   state.pieces_drawn.clear();
+  // La ligne groupée tirée l'image d'avant a été lâchée ou abandonnée.
+  if (ImGui::GetDragDropPayload() == nullptr) {
+    state.group_drag.clear();
+  }
   state.looks.tab_drawn = false;
   state.looks.vignettes_drawn.clear();
   if (!state.open) {
@@ -573,6 +577,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
     DrawStatusLines(view, art, action);
     DrawTabs(state, view, art, footer_height, action);
     DrawDeleteBox(state, view, art, action);
+    DrawArmoryGroupPrompt(state, view, art, action);
     DrawLegend(state, art, footer_height);
     DrawArmoryLookReveal(view.reveal, footer_height, action);
     // TOUTE LA FENÊTRE PREND CE QUE L'INVENTORY Y LÂCHE, quel que soit

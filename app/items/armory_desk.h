@@ -279,6 +279,16 @@ class ArmoryDesk {
   // La liste incomplète se redemande, une fois.
   void ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                           const ro::sim::World& world, std::uint32_t now_ms);
+  // LE GESTE GROUPÉ (armory_desk_many.cpp) : le commencer avec les noms de
+  // ses entrées, envoyer sa commande due, dire sa marche et son bilan.
+  void StartGroup(const ro::ui::ArmoryWindowAction& asked, const ro::sim::World& world,
+                  std::uint32_t now_ms);
+  void PumpGroup(ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
+  // Le bilan, une fois, quand le groupe a fini ; `stop_reason` dit ce qui l'a
+  // arrêté sans refus du serveur.
+  void ReportGroupIfDone(std::uint32_t now_ms, std::string_view stop_reason);
+  // Après un verdict du groupe : sa marche, ou son bilan.
+  void ReportGroupStep(std::uint32_t now_ms);
   [[nodiscard]] std::string PieceName(std::uint32_t piece_no) const;
   [[nodiscard]] std::string SetName(std::uint16_t set_no) const;
   // Le nom d'un set neuf, qu'aucun set ne porte encore.
@@ -317,6 +327,15 @@ class ArmoryDesk {
   ArmoryTables tables_;
 
   std::vector<Sent> sent_;
+  // LES ENTRÉES DU GESTE GROUPÉ, nommées au départ, et l'objet de chacune.
+  struct GroupEntry {
+    std::uint32_t entry = 0;
+    std::uint32_t item_id = 0;
+    std::string name;
+  };
+  std::vector<GroupEntry> group_;
+  // Le dernier bilan dit (`ArmoryBatch::finished_revision`).
+  std::uint32_t group_finished_seen_ = 0;
   // LA COPIE FAITE que la fiche suivra : le set copié, puis sa copie.
   struct CopyMade {
     std::uint16_t source_no = 0;

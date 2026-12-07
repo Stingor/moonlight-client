@@ -65,6 +65,8 @@ struct ArmoryPieceTable {
   std::span<const int> order;
   // Le nombre de pièces de chaque ligne, au même rang ; vide : une chacune.
   std::span<const int> counts;
+  // Les rangs de ces pièces, au même rang ; vide sans groupement.
+  std::span<const std::vector<int>> members;
   // Ce que dit une table sans ligne quand l'armurerie, elle, a des pièces.
   const char* empty_text = "";
   // La hauteur passée à ImGui : négative, ce qu'elle laisse sous elle.
@@ -95,12 +97,19 @@ void AcceptArmoryDepositOver(const ArmoryView& view, ImVec2 least, ImVec2 most,
                              ImDrawList* paint_into, const char* id, ArmoryWindowAction& action);
 
 // LES LIGNES IDENTIQUES EN UNE : `order`, déjà trié, ne garde que la première
-// de chaque groupe, à sa place, et `counts` reçoit le nombre de ses pièces.
+// de chaque groupe, à sa place, `counts` reçoit le nombre de ses pièces et
+// `members` leurs rangs, la première en tête.
 // Se groupent les lignes de même sorte (`ArmoryPieceView::alike`), au même
 // endroit, portées ou non de même, pièces ou objets du sac de même. Restent
 // seules une favorite, une pièce qu'un set cite — sa colonne « Sets » la
 // distingue —, et ce qui attend un verdict ou que l'Inventory n'a plus.
-void FoldArmoryAlike(const ArmoryView& view, std::vector<int>& order, std::vector<int>& counts);
+void FoldArmoryAlike(const ArmoryView& view, std::vector<int>& order, std::vector<int>& counts,
+                     std::vector<std::vector<int>>& members);
+
+// LA QUESTION « COMBIEN » d'un geste groupé, quand elle est posée ; elle se
+// retire si les gestes se ferment.
+void DrawArmoryGroupPrompt(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                           ArmoryWindowAction& action);
 
 // « Grouper » ou « Dégrouper », à droite de ce qui est déjà posé sur la ligne.
 void DrawArmoryGroupButton(ArmoryWindowState& state, const SkinArt& art);
@@ -174,24 +183,26 @@ inline constexpr std::uint32_t kArmoryBagRowKeyBit = 1U << 31U;
 
 // Une ligne de la table, haute de `row_height`. Un objet du sac s'y range,
 // change son étoile par le geste de l'Inventory, et ne se tire pas.
-// `count` : les pièces que la ligne groupe, que son nom dit au-delà d'une ;
-// ses gestes visent la première.
+// `members` : les rangs des pièces que la ligne groupe, que son nom compte
+// au-delà d'une ; vide, la ligne seule. Ses gestes visent la première, ou le
+// groupe par la question « combien » quand le serveur sert l'organisation.
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
-                        const ArmoryView& view, const SkinArt& art, float row_height, int count,
-                        ArmoryWindowAction& action);
+                        const ArmoryView& view, const SkinArt& art, float row_height,
+                        std::span<const int> members, ArmoryWindowAction& action);
 
 // LES GESTES D'UNE PIÈCE SUR L'ÉLÉMENT QUI VIENT D'ÊTRE POSÉ — sa ligne ou sa
 // case —, `clicked` au clic : Ctrl + clic et Maj + clic droit pour l'étoile,
 // le double-clic qui reprend une pièce rangée, le glisser, l'infobulle et le
 // menu. Une ligne et une case ne diffèrent que par leur dessin.
-void HandleArmoryPieceGestures(const ArmoryPieceView& piece, ArmoryWindowState& state,
-                               const ArmoryView& view, bool clicked, ArmoryWindowAction& action);
+void HandleArmoryPieceGestures(const ArmoryPieceView& piece, std::span<const int> members,
+                               ArmoryWindowState& state, const ArmoryView& view, bool clicked,
+                               ArmoryWindowAction& action);
 
 // LA PIÈCE TIRÉE, attachée au dernier élément posé : vers une place de set,
 // quel que soit son endroit, ou hors de l'armurerie si elle y est rangée.
 // `carried` dit d'où elle vient ; son numéro, son objet et son état se
-// remplissent ici.
-void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried = {});
+// remplissent ici. Vrai pendant qu'elle est tirée.
+bool DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried = {});
 
 // LA ZONE « ÔTER DU SET », sous les places de la fiche : elle n'apparaît que
 // pendant le glisser d'une pièce tirée d'une place de CE set, et la lâcher

@@ -255,6 +255,36 @@ ArmoryNotice ArmoryPlaceAfterDepositNotice(std::string_view piece_name, std::str
                       .tone = ArmoryTone::kRefusal};
 }
 
+ArmoryNotice ArmoryGroupNotice(const ro::sim::ArmoryBatchTally& tally, bool running,
+                               std::string_view refused_name, std::string_view stop_reason) {
+  const bool take = tally.command == ArmoryCommand::kWithdrawMany;
+  const std::string done = std::to_string(tally.done);
+  const std::string asked = std::to_string(tally.asked);
+  if (running) {
+    return ArmoryNotice{.text = BracesFilled(take ? Tr("Prise en cours : {} / {} pièce(s)...")
+                                                  : Tr("Rangement en cours : {} / {} pièce(s)..."),
+                                             {done, asked})};
+  }
+  std::string text =
+      tally.done == tally.asked
+          ? BracesFilled(take ? Tr("{} pièce(s) prise(s).") : Tr("{} pièce(s) rangée(s)."), {done})
+          : BracesFilled(
+                take ? Tr("{} pièce(s) prise(s) sur {}.") : Tr("{} pièce(s) rangée(s) sur {}."),
+                {done, asked});
+  if (tally.first_refusal != ArmoryResult::kOk) {
+    const std::string reason = ArmoryRefusalText(tally.first_refusal);
+    text += " ";
+    text += refused_name.empty()
+                ? reason
+                : BracesFilled(Tr("Première refusée, « {} » : {}"), {refused_name, reason});
+  } else if (!stop_reason.empty()) {
+    text += " ";
+    text += stop_reason;
+  }
+  return ArmoryNotice{.text = std::move(text),
+                      .tone = tally.not_done > 0 ? ArmoryTone::kRefusal : ArmoryTone::kDone};
+}
+
 ArmoryNotice ArmoryUnwornText(int stored, bool running) {
   const std::string count = std::to_string(stored);
   if (running) {
@@ -346,6 +376,8 @@ std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
       return Tr("Ce geste attend déjà la réponse du serveur.");
     case ArmoryLocalRefusal::kUnwornRunning:
       return Tr("Le rangement de l'équipement non porté est déjà en cours.");
+    case ArmoryLocalRefusal::kGroupRunning:
+      return Tr("Un geste groupé est déjà en cours : attendez qu'il finisse.");
     case ArmoryLocalRefusal::kNotSent:
       return Tr("La demande n'a pas pu partir : la connexion au serveur est coupée.");
     case ArmoryLocalRefusal::kEmptySetName:

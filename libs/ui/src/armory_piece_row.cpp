@@ -63,8 +63,15 @@ void ToggleStar(const ArmoryPieceView& piece, ArmoryWindowAction& action) {
 }
 
 // Joue le geste de la ligne. UN OBJET DU SAC SE RANGE COMME UN DÉPÔT : depuis
-// sa place.
-void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowAction& action) {
+// sa place. UNE LIGNE GROUPÉE, le serveur servant l'organisation, demande
+// combien de ses pièces.
+void Perform(RowGesture gesture, const ArmoryPieceView& piece, std::span<const int> members,
+             const ArmoryView& view, ArmoryWindowState& state, ArmoryWindowAction& action) {
+  const bool take = gesture == RowGesture::kTake;
+  if (members.size() > 1 && view.organize && gesture != RowGesture::kNone &&
+      AskArmoryGroup(state, take, ArmoryGroupEntries(view, members, take))) {
+    return;
+  }
   if (gesture == RowGesture::kTake) {
     action.verb = ArmoryVerb::kWithdraw;
     action.piece_no = piece.piece_no;
@@ -189,7 +196,8 @@ void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
 }
 
 // LE MENU DE LA LIGNE : son geste, l'étoile, et la description.
-void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, bool star_open,
+void DrawRowMenu(const ArmoryPieceView& piece, std::span<const int> members, bool gestures_open,
+                 bool star_open, const ArmoryView& view, ArmoryWindowState& state,
                  ArmoryWindowAction& action) {
   if (!BeginSkinPopupContextItem("menu")) {
     return;
@@ -199,7 +207,7 @@ void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, bool star_ope
   const RowGesture gesture = GestureOf(piece);
   if (gesture == RowGesture::kTake &&
       ImGui::MenuItem(core::Tr("Prendre"), nullptr, false, gestures_open)) {
-    Perform(gesture, piece, action);
+    Perform(gesture, piece, members, view, state, action);
   }
   if (gesture == RowGesture::kTake &&
       ImGui::MenuItem(core::Tr("Équiper"), nullptr, false, gestures_open && piece.wearable_here)) {
@@ -208,7 +216,7 @@ void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, bool star_ope
   }
   if (gesture == RowGesture::kStore &&
       ImGui::MenuItem(core::Tr("Ranger"), nullptr, false, gestures_open && !StoreShut(piece))) {
-    Perform(gesture, piece, action);
+    Perform(gesture, piece, members, view, state, action);
   }
   if (gesture != RowGesture::kNone) {
     ImGui::Separator();
@@ -302,9 +310,9 @@ void DrawStarCell(const ArmoryPieceView& piece, bool star_open, float row_height
 
 }  // namespace
 
-void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
+bool DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
   if (!ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
-    return;
+    return false;
   }
   carried.piece_no = piece.piece_no;
   carried.item_id = piece.item_id;
@@ -324,6 +332,7 @@ void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
   ImGui::AlignTextToFramePadding();
   Unformatted(piece.name);
   ImGui::EndDragDropSource();
+  return true;
 }
 
 void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
@@ -331,8 +340,9 @@ void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view
   DrawPieceTooltip(piece, view, state, note);
 }
 
-void HandleArmoryPieceGestures(const ArmoryPieceView& piece, ArmoryWindowState& state,
-                               const ArmoryView& view, bool clicked, ArmoryWindowAction& action) {
+void HandleArmoryPieceGestures(const ArmoryPieceView& piece, std::span<const int> members,
+                               ArmoryWindowState& state, const ArmoryView& view, bool clicked,
+                               ArmoryWindowAction& action) {
   const bool gestures_open = !ArmoryGesturesShut(view) && !piece.pending;
   const bool star_open = StarOpen(piece, view);
   const RowGesture gesture = GestureOf(piece);
@@ -346,13 +356,16 @@ void HandleArmoryPieceGestures(const ArmoryPieceView& piece, ArmoryWindowState& 
   } else if (clicked && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
              gesture == RowGesture::kTake && gestures_open) {
     // Le double-clic reprend une pièce rangée.
-    Perform(gesture, piece, action);
+    Perform(gesture, piece, members, view, state, action);
   }
   // AVANT L'INFOBULLE ET LE MENU : ImGui rattache la source au dernier objet
   // posé. ⚠ UN OBJET DU SAC NE SE TIRE PAS d'ici : tiré comme de l'Inventory,
   // lâché sur le monde, il tomberait au sol.
-  if (gestures_open && !piece.bag_item) {
-    DragArmoryPiece(piece);
+  // UNE LIGNE GROUPÉE DE PIÈCES RANGÉES se tire entière : l'Inventory qui la
+  // reçoit demande combien.
+  if (gestures_open && !piece.bag_item && DragArmoryPiece(piece) && members.size() > 1 &&
+      view.organize && gesture == RowGesture::kTake) {
+    state.group_drag = ArmoryGroupEntries(view, members, true);
   }
   if (ImGui::IsItemHovered()) {
     NoteHovered(piece, action);
@@ -366,7 +379,7 @@ void HandleArmoryPieceGestures(const ArmoryPieceView& piece, ArmoryWindowState& 
       ToggleStar(piece, action);
     }
   } else {
-    DrawRowMenu(piece, gestures_open, star_open, action);
+    DrawRowMenu(piece, members, gestures_open, star_open, view, state, action);
   }
   if (held || ImGui::IsPopupOpen("menu")) {
     state.held_piece = ArmoryRowKey(piece);
@@ -374,8 +387,9 @@ void HandleArmoryPieceGestures(const ArmoryPieceView& piece, ArmoryWindowState& 
 }
 
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
-                        const ArmoryView& view, const SkinArt& art, float row_height, int count,
-                        ArmoryWindowAction& action) {
+                        const ArmoryView& view, const SkinArt& art, float row_height,
+                        std::span<const int> members, ArmoryWindowAction& action) {
+  const auto count = static_cast<int>(members.size());
   ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
   ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
   const bool gestures_open = !ArmoryGesturesShut(view) && !piece.pending;
@@ -393,7 +407,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   const bool clicked = ImGui::Selectable(
       "##piece", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
       ImVec2(0.0F, row_height));
-  HandleArmoryPieceGestures(piece, state, view, clicked, action);
+  HandleArmoryPieceGestures(piece, members, state, view, clicked, action);
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const float icon_side = Px(kArmoryRowIconPixels);
@@ -446,7 +460,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     const bool store_shut = gesture == RowGesture::kStore && StoreShut(piece);
     ImGui::BeginDisabled(!gestures_open || store_shut);
     if (SkinSmallButton(label.data(), art)) {
-      Perform(gesture, piece, action);
+      Perform(gesture, piece, members, view, state, action);
     }
     ImGui::EndDisabled();
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {

@@ -219,8 +219,8 @@ void DrawFilterLine(ArmoryWindowState& state, const ArmoryView& view, const Skin
 // hauteur, et l'ascenseur reste celui de la table entière. Toutes les lignes ont
 // la même hauteur, ce qui permet de mesurer la première pour placer les autres.
 void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
-                     std::span<const int> order, std::span<const int> counts, float row_height,
-                     ArmoryWindowAction& action) {
+                     std::span<const int> order, std::span<const std::vector<int>> members,
+                     float row_height, ArmoryWindowAction& action) {
   const std::optional<std::uint32_t> held = state.held_piece;
   state.held_piece.reset();
   ImGuiListClipper clipper;
@@ -237,7 +237,7 @@ void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const Ski
     for (int line = clipper.DisplayStart; line < clipper.DisplayEnd; ++line) {
       const auto at = static_cast<std::size_t>(line);
       DrawArmoryPieceRow(ArmoryRowPiece(view, order[at]), state, view, art, row_height,
-                         counts.empty() ? 1 : counts[at], action);
+                         members.empty() ? std::span<const int>() : members[at], action);
     }
   }
 }
@@ -402,7 +402,7 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
       ImGui::TextDisabled("%s", empty);
     }
   } else {
-    DrawVisibleRows(state, view, art, table.order, table.counts, row_height, action);
+    DrawVisibleRows(state, view, art, table.order, table.members, row_height, action);
   }
   PaintWindowScrollbar(art);
   ImDrawList* const rows_paint = ImGui::GetWindowDrawList();
@@ -552,8 +552,10 @@ using AlikeRowKey = std::tuple<std::uint32_t, int, std::string_view, bool, bool,
 
 }  // namespace
 
-void FoldArmoryAlike(const ArmoryView& view, std::vector<int>& order, std::vector<int>& counts) {
+void FoldArmoryAlike(const ArmoryView& view, std::vector<int>& order, std::vector<int>& counts,
+                     std::vector<std::vector<int>>& members) {
   counts.clear();
+  members.clear();
   std::vector<int> kept;
   kept.reserve(order.size());
   std::map<AlikeRowKey, std::size_t> line_of;
@@ -565,11 +567,13 @@ void FoldArmoryAlike(const ArmoryView& view, std::vector<int>& order, std::vecto
       const auto [line, fresh] = line_of.try_emplace(key, kept.size());
       if (!fresh) {
         ++counts[line->second];
+        members[line->second].push_back(rank);
         continue;
       }
     }
     kept.push_back(rank);
     counts.push_back(1);
+    members.push_back({rank});
   }
   order = std::move(kept);
 }
@@ -673,8 +677,9 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
                                state.sort_descending, view.sets) < 0;
   });
   state.order_counts.clear();
+  state.order_members.clear();
   if (state.group_alike) {
-    FoldArmoryAlike(view, state.order, state.order_counts);
+    FoldArmoryAlike(view, state.order, state.order_counts, state.order_members);
   }
 }
 
@@ -703,6 +708,7 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
                                .id = "##pieces",
                                .order = state.order,
                                .counts = state.order_counts,
+                               .members = state.order_members,
                                .empty_text = core::Tr("Aucune pièce ne répond à ces filtres."),
                                .height = table_height};
   if (state.pieces_grid) {

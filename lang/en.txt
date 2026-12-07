@@ -27166,3 +27166,27 @@ tr: The set is copied: {} place(s) carried over.
 
 fr: « {} » est copié dans « {} » : {} place(s) reprise(s).
 tr: "{}" is copied into "{}": {} place(s) carried over.
+
+fr: Prise en cours : {} / {} pièce(s)...
+tr: Taking: {} / {} piece(s)...
+
+fr: Rangement en cours : {} / {} pièce(s)...
+tr: Storing: {} / {} piece(s)...
+
+fr: {} pièce(s) prise(s).
+tr: {} piece(s) taken.
+
+fr: {} pièce(s) rangée(s).
+tr: {} piece(s) stored.
+
+fr: {} pièce(s) prise(s) sur {}.
+tr: {} of {} piece(s) taken.
+
+fr: {} pièce(s) rangée(s) sur {}.
+tr: {} of {} piece(s) stored.
+
+fr: Première refusée, « {} » : {}
+tr: First refused, "{}": {}
+
+fr: Un geste groupé est déjà en cours : attendez qu'il finisse.
+tr: A group action is already running: wait for it to finish.

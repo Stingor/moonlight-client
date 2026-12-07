@@ -304,6 +304,10 @@ struct ArmoryView {
   // l'armurerie accepterait : le compte du bouton « Ranger l'équipement non
   // porté ».
   int unworn_count = 0;
+  // LE SERVEUR SERT L'ORGANISATION (règle 40) : une ligne groupée se prend et
+  // se range entière, par un geste groupé, après la question « combien ».
+  // Sans elle, le geste d'une ligne groupée vise sa première pièce.
+  bool organize = false;
   // LA FENÊTRE ATTEND SA LISTE : elle arrive en morceaux, ou l'ouverture est
   // partie, ou attend de se rejouer après un refus pour la vitesse, sans que la
   // session tienne déjà l'armurerie. Rien n'y est encore sûr : les gestes se
@@ -510,6 +514,8 @@ struct ArmoryWindowState {
   // même rang ; vide sans groupement.
   std::vector<int> order;
   std::vector<int> order_counts;
+  // Groupées : les rangs des pièces de chaque ligne, sa première en tête.
+  std::vector<std::vector<int>> order_members;
   // Les comptes des filtres, sous la recherche et les deux cases.
   std::array<int, kArmoryFamilyCount> family_counts{};
   int filtered_total = 0;
@@ -532,6 +538,7 @@ struct ArmoryWindowState {
   std::vector<int> on_me_order;
   // Groupées : le nombre de pièces de chaque ligne, comme `order_counts`.
   std::vector<int> on_me_counts;
+  std::vector<std::vector<int>> on_me_members;
   bool on_me_group_alike = false;
   int on_me_total = 0;
   int on_me_worn = 0;
@@ -542,6 +549,17 @@ struct ArmoryWindowState {
   ArmoryHeaderSort on_me_header;
   std::optional<ArmorySort> on_me_order_key;
   bool on_me_order_descending = false;
+
+  // ── Le geste groupé ────────────────────────────────────────────────────────
+  // LA QUESTION « COMBIEN » d'un geste sur une ligne groupée : prendre
+  // (`group_take`) ou ranger, et ses entrées dans l'ordre de la ligne — des
+  // `piece_no`, ou des places du sac. Vide : aucune question.
+  std::vector<std::uint32_t> group_entries;
+  bool group_take = false;
+  int group_amount = 0;
+  // LA LIGNE GROUPÉE QU'ON TIRE : ses pièces rangées, que l'Inventory qui la
+  // reçoit prend par la même question. Vide hors d'un glisser.
+  std::vector<std::uint32_t> group_drag;
 
   // LA LIGNE QUI SE DESSINE MÊME HORS DE VUE — celle dont le menu est ouvert,
   // ou que la souris tient —, par sa clé (`ArmoryRowKey`). Seules les lignes
@@ -589,6 +607,12 @@ enum class ArmoryVerb : std::uint8_t {
   // `bag_slot`, `favorite` : l'étoile d'un objet du sac qui n'est pas une
   // pièce, par le geste de l'Inventory.
   kBagFavorite,
+  // `entries` : les pièces rangées d'une ligne groupée passent dans
+  // l'Inventory, par un geste groupé.
+  kWithdrawMany,
+  // `entries` : les places du sac d'une ligne groupée entrent dans
+  // l'armurerie, par un geste groupé.
+  kDepositMany,
 
   // ── Les sets : `set_no` désigne le set ─────────────────────────────────────
   // Un set neuf : vide, ou depuis ce que le personnage porte (`from_worn`),
@@ -648,6 +672,8 @@ struct ArmoryWindowAction {
   // refusé. Vide sinon. ⚠ NE VAUT QU'AVEC `kDeposit` : sans lui, rien n'est
   // parti.
   std::string unplaced_reason;
+  // `kWithdrawMany`, `kDepositMany` : les entrées choisies, de une à toutes.
+  std::vector<std::uint32_t> entries;
 };
 
 // La taille d'ouverture, qui est aussi le plancher.
@@ -688,6 +714,21 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 // pièce lâchée, vide si rien n'a été lâché. Seule une pièce RANGÉE s'y lâche :
 // les autres sont déjà hors de l'armurerie.
 [[nodiscard]] std::optional<std::uint32_t> AcceptArmoryPieceDrop();
+
+// LES ENTRÉES D'UN GESTE GROUPÉ sur les pièces d'une ligne, `members` étant
+// leurs rangs (`ArmoryRowPiece`) : les pièces rangées pour prendre, les places
+// du sac pour ranger — ni en attente, ni perdues, ni refusées d'avance.
+[[nodiscard]] std::vector<std::uint32_t> ArmoryGroupEntries(const ArmoryView& view,
+                                                            std::span<const int> members,
+                                                            bool take);
+
+// UNE LIGNE GROUPÉE DEMANDE COMBIEN : la question se pose, sur des pièces
+// rangées pour prendre, sur des places du sac pour ranger. Faux, et rien ne se
+// pose, à moins de deux entrées : le geste vise alors sa seule pièce.
+bool AskArmoryGroup(ArmoryWindowState& state, bool take, std::vector<std::uint32_t> entries);
+// LA RÉPONSE À LA QUESTION : le geste groupé sur les `amount` premières
+// entrées, borné à une et à toutes.
+[[nodiscard]] ArmoryWindowAction ArmoryGroupAnswer(const ArmoryWindowState& state, int amount);
 
 // LA PIÈCE RANGÉE QU'ON LÂCHE SUR L'ÉQUIPEMENT PORTÉ, pour la porter : la
 // fiche de personnage et la fenêtre d'équipement l'appellent entre

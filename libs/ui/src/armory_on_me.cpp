@@ -92,8 +92,9 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
     return order != 0 ? order < 0 : ArmoryRowKey(first) < ArmoryRowKey(second);
   });
   state.on_me_counts.clear();
+  state.on_me_members.clear();
   if (state.group_alike) {
-    FoldArmoryAlike(view, state.on_me_order, state.on_me_counts);
+    FoldArmoryAlike(view, state.on_me_order, state.on_me_counts, state.on_me_members);
   }
 }
 
@@ -115,6 +116,7 @@ void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const S
                                         .id = "##sur_moi",
                                         .order = state.on_me_order,
                                         .counts = state.on_me_counts,
+                                        .members = state.on_me_members,
                                         .empty_text = empty_text,
                                         .height = table_height},
                        action);

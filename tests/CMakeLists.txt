@@ -287,6 +287,7 @@ add_executable(ro_tests
     sim/status_since_test.cpp
     sim/death_rules_test.cpp
     sim/armory_look_list_test.cpp
+    sim/armory_batch_test.cpp
     sim/stat_presets_test.cpp
     sim/stat_raise_run_test.cpp
     sim/style_code_test.cpp
@@ -901,6 +902,7 @@ add_executable(ro_tests
     ui/armory_compare_test.cpp
     ui/armory_legend_test.cpp
     ui/armory_piece_grid_test.cpp
+    ui/armory_group_test.cpp
     ui/armory_window_test.cpp
     ui/armory_deposit_targets_test.cpp
     ui/mvp_tracker_parts_test.cpp
@@ -1223,6 +1225,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_wear_chain_test.cpp
         app/armory_window_memory_test.cpp
         app/armory_refusal_words_test.cpp
+        app/armory_desk_group_test.cpp
     app/armory_desk_favorites_test.cpp
     app/armory_desk_set_copy_test.cpp
         app/armory_look_news_test.cpp

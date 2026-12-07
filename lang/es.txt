@@ -27166,3 +27166,27 @@ tr: El set se ha copiado: {} lugar(es) copiado(s).
 
 fr: « {} » est copié dans « {} » : {} place(s) reprise(s).
 tr: «{}» se ha copiado en «{}»: {} lugar(es) copiado(s).
+
+fr: Prise en cours : {} / {} pièce(s)...
+tr: Tomando: {} / {} pieza(s)...
+
+fr: Rangement en cours : {} / {} pièce(s)...
+tr: Guardando: {} / {} pieza(s)...
+
+fr: {} pièce(s) prise(s).
+tr: {} pieza(s) tomada(s).
+
+fr: {} pièce(s) rangée(s).
+tr: {} pieza(s) guardada(s).
+
+fr: {} pièce(s) prise(s) sur {}.
+tr: {} de {} pieza(s) tomada(s).
+
+fr: {} pièce(s) rangée(s) sur {}.
+tr: {} de {} pieza(s) guardada(s).
+
+fr: Première refusée, « {} » : {}
+tr: Primera rechazada, «{}»: {}
+
+fr: Un geste groupé est déjà en cours : attendez qu'il finisse.
+tr: Ya hay una acción de grupo en curso: espera a que termine.

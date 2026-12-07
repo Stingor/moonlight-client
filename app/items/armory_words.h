@@ -61,6 +61,14 @@ struct ArmorySubject {
 // départ ; `running` : il continue.
 [[nodiscard]] ArmoryNotice ArmoryUnwornText(int stored, bool running);
 
+// LE GESTE GROUPÉ : sa marche tant qu'il court, puis son bilan — les pièces
+// faites sur les demandées, le premier refus et la pièce qu'il vise
+// (`refused_name`, vide sans nom), ou, arrêté sans refus du serveur, ce qui
+// l'a arrêté (`stop_reason`).
+[[nodiscard]] ArmoryNotice ArmoryGroupNotice(const ro::sim::ArmoryBatchTally& tally, bool running,
+                                             std::string_view refused_name,
+                                             std::string_view stop_reason);
+
 // LE BILAN D'UN ENCHAÎNEMENT ARRÊTÉ, par étagère : ce qui est entré, et ce que
 // le plafond de chaque étagère a laissé dans l'Inventory. Rien de l'un ni de
 // l'autre : il n'y avait rien à ranger.
@@ -103,6 +111,8 @@ enum class ArmoryLocalRefusal : std::uint8_t {
   kNotChosenItem,
   // Le serveur a ouvert l'armurerie sans liste que ce client sache lire.
   kUnreadableList,
+  // Un geste groupé court déjà.
+  kGroupRunning,
 };
 
 [[nodiscard]] std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal);

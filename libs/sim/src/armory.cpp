@@ -318,6 +318,10 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
     ++orders_revision_;
   }
 
+  if (batch_.ReceiveVerdict(verdict)) {
+    ++orders_revision_;
+  }
+
   // Ce que le verdict dit de la SESSION, jamais des pièces.
   if (verdict.command == ArmoryCommand::kOpen) {
     JudgeOpen(verdict.result, sent_ms, listed);
@@ -446,6 +450,7 @@ void Armory::Close() {
   open_ = false;
   blocked_ = false;
   StopUnworn();
+  batch_.Forget();
 }
 
 void Armory::Forget() {
@@ -486,6 +491,12 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
         return order.command == ArmoryCommand::kDepositUnworn;
       })) {
     StopUnworn();
+  }
+  if (std::ranges::any_of(expired, [](const ArmoryOrder& order) {
+        return order.command == ArmoryCommand::kWithdrawMany ||
+               order.command == ArmoryCommand::kDepositMany;
+      })) {
+    batch_.Abort();
   }
   return expired;
 }
@@ -543,9 +554,10 @@ bool Armory::InFlight(ArmoryCommand command, std::uint32_t key) const noexcept {
 }
 
 bool Armory::PiecePending(std::uint32_t piece_no) const noexcept {
-  return std::ranges::any_of(orders_, [piece_no](const ArmoryOrder& order) {
-    return NamesPiece(order.command) && order.arg == piece_no;
-  });
+  return batch_.Holds(ArmoryCommand::kWithdrawMany, piece_no) ||
+         std::ranges::any_of(orders_, [piece_no](const ArmoryOrder& order) {
+           return NamesPiece(order.command) && order.arg == piece_no;
+         });
 }
 
 bool Armory::SetPending(std::uint16_t set_no) const noexcept {
@@ -555,9 +567,33 @@ bool Armory::SetPending(std::uint16_t set_no) const noexcept {
 }
 
 bool Armory::BagSlotPending(std::uint16_t bag_slot) const noexcept {
-  return std::ranges::any_of(orders_, [bag_slot](const ArmoryOrder& order) {
-    return order.command == ArmoryCommand::kDeposit && order.arg == bag_slot;
-  });
+  return batch_.Holds(ArmoryCommand::kDepositMany, bag_slot) ||
+         std::ranges::any_of(orders_, [bag_slot](const ArmoryOrder& order) {
+           return order.command == ArmoryCommand::kDeposit && order.arg == bag_slot;
+         });
+}
+
+bool Armory::StartBatch(ArmoryCommand command, std::vector<std::uint32_t> entries) {
+  if (!open_ || !batch_.Start(command, std::move(entries))) {
+    return false;
+  }
+  ++orders_revision_;
+  return true;
+}
+
+void Armory::NoteBatchSent(std::uint32_t request_no, std::uint32_t now_ms) {
+  batch_.NoteSent(request_no, now_ms);
+  ++orders_revision_;
+}
+
+void Armory::SkipBatchEntry(std::uint32_t entry, ArmoryResult reason) {
+  batch_.Skip(entry, reason);
+  ++orders_revision_;
+}
+
+void Armory::AbortBatch() {
+  batch_.Abort();
+  ++orders_revision_;
 }
 
 }  // namespace ro::sim

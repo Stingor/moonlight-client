@@ -547,8 +547,16 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   if (answers.inventory->to_armory_slot != 0) {
     armory.Deposit(answers.inventory->to_armory_slot, link_, world_, now_ms);
   }
+  // UNE LIGNE GROUPÉE LÂCHÉE SUR LE SAC demande combien, comme son « Prendre ».
   if (answers.inventory->armory_withdraw.has_value()) {
-    armory.Withdraw(*answers.inventory->armory_withdraw, link_, world_, now_ms);
+    const std::uint32_t piece_no = *answers.inventory->armory_withdraw;
+    ro::ui::ArmoryWindowState& armory_state = *windows_.armory;
+    const bool grouped =
+        std::ranges::find(armory_state.group_drag, piece_no) != armory_state.group_drag.end() &&
+        ro::ui::AskArmoryGroup(armory_state, true, armory_state.group_drag);
+    if (!grouped) {
+      armory.Withdraw(piece_no, link_, world_, now_ms);
+    }
   }
   // CE QU'ON LÂCHE D'ELLE SUR L'ÉQUIPEMENT — la fiche ou la fenêtre
   // d'équipement, dont les gestes sont déjà versés dans ceux de la fiche : la
