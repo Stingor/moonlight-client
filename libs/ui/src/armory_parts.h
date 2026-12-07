@@ -73,6 +73,18 @@ struct ArmoryPieceTable {
 void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                           const ArmoryPieceTable& table, ArmoryWindowAction& action);
 
+// LA MÊME TABLE EN GRILLE D'ICÔNES, comme l'Inventory : une case par ligne de
+// `table` — même ordre, même groupement —, son icône, son badge, l'étoile
+// d'une favorite et la pastille de son endroit, et les gestes de la ligne.
+// Pas d'en-tête : le tri se choisit au combo.
+void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                         const ArmoryPieceTable& table, ArmoryWindowAction& action);
+
+// CE QUE DIT UNE TABLE OU UNE GRILLE SANS LIGNE, ou nul quand elle en a, ou
+// que la ligne d'état dit déjà pourquoi rien ne se montre.
+[[nodiscard]] const char* ArmoryEmptyPiecesText(const ArmoryView& view,
+                                                const ArmoryPieceTable& table);
+
 // TOUTE UNE LISTE PREND CE QUE L'INVENTORY Y LÂCHE, comme la zone de dépôt :
 // la même règle, le même DEPOSIT. `least`, `most` : la zone, déjà posée ;
 // `paint_into` : la liste de dessin de la fenêtre-enfant qui la remplit, où
@@ -167,6 +179,13 @@ inline constexpr std::uint32_t kArmoryBagRowKeyBit = 1U << 31U;
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         const ArmoryView& view, const SkinArt& art, float row_height, int count,
                         ArmoryWindowAction& action);
+
+// LES GESTES D'UNE PIÈCE SUR L'ÉLÉMENT QUI VIENT D'ÊTRE POSÉ — sa ligne ou sa
+// case —, `clicked` au clic : Ctrl + clic et Maj + clic droit pour l'étoile,
+// le double-clic qui reprend une pièce rangée, le glisser, l'infobulle et le
+// menu. Une ligne et une case ne diffèrent que par leur dessin.
+void HandleArmoryPieceGestures(const ArmoryPieceView& piece, ArmoryWindowState& state,
+                               const ArmoryView& view, bool clicked, ArmoryWindowAction& action);
 
 // LA PIÈCE TIRÉE, attachée au dernier élément posé : vers une place de set,
 // quel que soit son endroit, ou hors de l'armurerie si elle y est rangée.

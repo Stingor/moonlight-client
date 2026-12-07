@@ -337,4 +337,10 @@ TEST_CASE("Armurerie : deux exemplaires identiques ont la même sorte, l'étoile
   CHECK(loose[1].alike != pieces[0].alike);
   CHECK(loose[1].alike != pieces[2].alike);
   CHECK(pieces[3].alike == pieces[2].alike);
+  // LE RAFFINEMENT QUE LA CASE DE LA GRILLE ÉCRIT : celui de l'exemplaire,
+  // le sac d'abord pour une pièce sur moi.
+  CHECK(pieces[0].refine_level == 0);
+  CHECK(pieces[2].refine_level == kRefined);
+  CHECK(pieces[3].refine_level == kRefined);
+  CHECK(loose[0].refine_level == 0);
 }

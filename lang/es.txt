@@ -14365,6 +14365,12 @@ tr: Plegar la leyenda
 fr: Montrer la légende des pastilles
 tr: Mostrar la leyenda de los puntos
 
+fr: Montrer les pièces en liste
+tr: Mostrar las piezas en lista
+
+fr: Montrer les pièces en grille d'icônes
+tr: Mostrar las piezas en cuadrícula de iconos
+
 fr: Grouper
 tr: Agrupar
 

@@ -1,0 +1,127 @@
+// LA GRILLE DE L'ONGLET PIÈCES : les lignes de la table, en cases d'icônes.
+// Voir `DrawArmoryPieceGrid`.
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+
+#include <imgui.h>
+#include <imgui_internal.h>
+
+#include "ro/ui/armory_window.h"
+#include "ro/ui/favorite_star.h"
+#include "ro/ui/inventory_window.h"
+#include "ro/ui/skin_widgets.h"
+
+#include "armory_parts.h"
+#include "item_grid.h"
+#include "ui_scale.h"
+
+namespace ro::ui {
+namespace {
+
+// L'ÉTOILE D'UNE FAVORITE EN HAUT À GAUCHE, LA PASTILLE D'ÉTAT EN HAUT À
+// DROITE : le badge du raffinement ou du nombre tient le bas, comme dans
+// l'Inventory.
+constexpr float kCornerMarkRadiusPixels = 4.0F;
+constexpr float kCornerInsetPixels = 2.0F;
+
+// UNE CASE : l'icône, son badge, l'étoile et la pastille, et les gestes de la
+// ligne. `count` : les pièces que la case groupe.
+void DrawCell(const ArmoryPieceView& piece, int count, ArmoryWindowState& state,
+              const ArmoryView& view, float side, ArmoryWindowAction& action) {
+  ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
+  const ImVec2 top_left = ImGui::GetCursorScreenPos();
+  const bool clicked = ImGui::Selectable(
+      "##case", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
+      ImVec2(side, side));
+  HandleArmoryPieceGestures(piece, state, view, clicked, action);
+
+  ImDrawList* const into = ImGui::GetWindowDrawList();
+  const ImVec2 bottom_right(top_left.x + side, top_left.y + side);
+  InventoryCellView cell;
+  cell.icon = piece.icon;
+  cell.refine_level = piece.refine_level;
+  cell.amount = count;
+  DrawIcon(into, cell, top_left, side);
+  DrawBadge(into, cell, top_left, bottom_right);
+  // L'objet du sac a déjà son icône.
+  if (!piece.bag_item) {
+    state.pieces_drawn.push_back(piece.piece_no);
+  }
+  const float inset = Px(kCornerInsetPixels);
+  if (piece.favorite) {
+    const float star = Px(kFavoriteStarRadius);
+    DrawFavoriteStar(into, ImVec2(top_left.x + inset + star, top_left.y + inset + star), star);
+  }
+  const float mark = Px(kCornerMarkRadiusPixels);
+  DrawArmoryMark(into, ImVec2(bottom_right.x - inset - mark, top_left.y + inset + mark), mark,
+                 ArmoryMarkOf(piece.place));
+  ImGui::PopID();
+}
+
+}  // namespace
+
+void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                         const ArmoryPieceTable& table, ArmoryWindowAction& action) {
+  // ⚠ SA PROPRE IDENTITÉ, et non celle de la table : la table défile dans une
+  // fenêtre-enfant du même nom.
+  ImGui::PushID(table.id);
+  ImGui::BeginChild("##grille", ImVec2(0.0F, table.height), ImGuiChildFlags_Borders);
+  const ImVec2 origin = ImGui::GetCursorScreenPos();
+  DrawTiledBackground(ImGui::GetWindowDrawList(), art.Get(render::SkinPiece::kItemTile), origin,
+                      ImGui::GetWindowPos(),
+                      ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x,
+                             ImGui::GetWindowPos().y + ImGui::GetWindowSize().y),
+                      art.look());
+  if (const char* empty = ArmoryEmptyPiecesText(view, table); empty != nullptr) {
+    ImGui::TextDisabled("%s", empty);
+  }
+  // LES CASES SONT JOINTIVES, comme dans l'Inventory : chacune se pose à sa
+  // place, et seule la rangée avance le curseur. ⚠ L'ESPACEMENT DU STYLE
+  // RESTE : l'infobulle et le menu d'une case l'héritent.
+  const float side = Px(kItemCellPixels);
+  const float row_step = side + ImGui::GetStyle().ItemSpacing.y;
+  const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x / side));
+  const auto cells = static_cast<int>(table.order.size());
+  const int rows = (cells + columns - 1) / columns;
+
+  // LA CASE TENUE — un glisser, un menu ouvert — reste dessinée hors de vue :
+  // ImGui perdrait sinon sa source ou son menu.
+  const std::optional<std::uint32_t> held = state.held_piece;
+  state.held_piece.reset();
+  ImGuiListClipper clipper;
+  clipper.Begin(rows, row_step);
+  if (held.has_value()) {
+    for (int at = 0; at < cells; ++at) {
+      if (ArmoryRowKey(ArmoryRowPiece(view, table.order[static_cast<std::size_t>(at)])) == *held) {
+        clipper.IncludeItemByIndex(at / columns);
+        break;
+      }
+    }
+  }
+  while (clipper.Step()) {
+    for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+      const float row_top = ImGui::GetCursorScreenPos().y;
+      for (int column = 0; column < columns; ++column) {
+        const int at = row * columns + column;
+        if (at >= cells) {
+          break;
+        }
+        ImGui::SetCursorScreenPos(
+            ImVec2(origin.x + static_cast<float>(column) * (side + kCellGapPixels), row_top));
+        const auto rank = static_cast<std::size_t>(at);
+        DrawCell(ArmoryRowPiece(view, table.order[rank]),
+                 table.counts.empty() ? 1 : table.counts[rank], state, view, side, action);
+      }
+    }
+  }
+  PaintWindowScrollbar(art);
+  ImGui::EndChild();
+  AcceptArmoryDepositOver(view, ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                          ImGui::GetWindowDrawList(), "depot", action);
+  ImGui::PopID();
+}
+
+}  // namespace ro::ui

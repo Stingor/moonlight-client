@@ -246,6 +246,9 @@ struct ArmoryPieceView {
   // raffinement, grade, cards, options —, comme au Storage. Zéro : aucune,
   // elle reste seule sur sa ligne.
   std::uint32_t alike = 0;
+  // SON RAFFINEMENT, que le badge d'une case de la grille écrit — son nom le
+  // porte déjà.
+  int refine_level = 0;
 
   // ── UN OBJET DU SAC QUI N'EST PAS ENCORE UNE PIÈCE (`ArmoryView::bag_items`)
   // Son `piece_no` est nul, sa `place` est `kOnMe`, `pending` dit qu'un dépôt
@@ -422,6 +425,10 @@ struct ArmoryWindowState {
   // LES PIÈCES IDENTIQUES EN UNE LIGNE, aux onglets Pièces et Sur moi : le
   // bouton « Grouper » du pied le renverse. Voir `FoldArmoryAlike`.
   bool group_alike = false;
+  // L'ONGLET PIÈCES EN GRILLE D'ICÔNES, et non en table : le bouton
+  // « Grille » de son pied le renverse. Mêmes lignes, même ordre, mêmes
+  // gestes. Voir `DrawArmoryPieceGrid`.
+  bool pieces_grid = false;
   // L'INFOBULLE D'UNE PIÈCE MONTRE À CÔTÉ CELLE QUE LE PERSONNAGE PORTE au
   // même emplacement. C'est le réglage « Comparer avec l'item porté » des
   // descriptions, que `app` recopie à chaque image. Voir `ArmoryWornAlongside`.

@@ -331,26 +331,11 @@ void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view
   DrawPieceTooltip(piece, view, state, note);
 }
 
-void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
-                        const ArmoryView& view, const SkinArt& art, float row_height, int count,
-                        ArmoryWindowAction& action) {
-  ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
-  ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
+void HandleArmoryPieceGestures(const ArmoryPieceView& piece, ArmoryWindowState& state,
+                               const ArmoryView& view, bool clicked, ArmoryWindowAction& action) {
   const bool gestures_open = !ArmoryGesturesShut(view) && !piece.pending;
   const bool star_open = StarOpen(piece, view);
   const RowGesture gesture = GestureOf(piece);
-
-  // ── Son étoile ────────────────────────────────────────────────────────────
-  if (ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kFavorite))) {
-    DrawStarCell(piece, star_open, row_height, action);
-  }
-
-  // ── La pièce : l'icône, le nom, et dessous ses cards ───────────────────────
-  ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
-  const ImVec2 cell_at = ImGui::GetCursorScreenPos();
-  const bool clicked = ImGui::Selectable(
-      "##piece", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
-      ImVec2(0.0F, row_height));
   const bool held = ImGui::IsItemActive();
   const ImGuiIO& keys = ImGui::GetIO();
   if (clicked && keys.KeyCtrl) {
@@ -386,6 +371,29 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   if (held || ImGui::IsPopupOpen("menu")) {
     state.held_piece = ArmoryRowKey(piece);
   }
+}
+
+void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
+                        const ArmoryView& view, const SkinArt& art, float row_height, int count,
+                        ArmoryWindowAction& action) {
+  ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
+  ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
+  const bool gestures_open = !ArmoryGesturesShut(view) && !piece.pending;
+  const bool star_open = StarOpen(piece, view);
+  const RowGesture gesture = GestureOf(piece);
+
+  // ── Son étoile ────────────────────────────────────────────────────────────
+  if (ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kFavorite))) {
+    DrawStarCell(piece, star_open, row_height, action);
+  }
+
+  // ── La pièce : l'icône, le nom, et dessous ses cards ───────────────────────
+  ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
+  const ImVec2 cell_at = ImGui::GetCursorScreenPos();
+  const bool clicked = ImGui::Selectable(
+      "##piece", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
+      ImVec2(0.0F, row_height));
+  HandleArmoryPieceGestures(piece, state, view, clicked, action);
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const float icon_side = Px(kArmoryRowIconPixels);

@@ -344,6 +344,21 @@ void SyncHeaderSort(ArmoryHeaderSort& sort) {
 
 }  // namespace
 
+const char* ArmoryEmptyPiecesText(const ArmoryView& view, const ArmoryPieceTable& table) {
+  if (!table.order.empty()) {
+    return nullptr;
+  }
+  if (view.loading) {
+    return core::Tr("Réception de la liste...");
+  }
+  if (view.pieces.empty()) {
+    // NON TENUE, ELLE N'EST PAS VIDE pour autant : la ligne d'état dit
+    // pourquoi rien ne se montre.
+    return ArmoryGesturesShut(view) ? nullptr : core::Tr("L'armurerie est vide.");
+  }
+  return table.empty_text;
+}
+
 void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                           const ArmoryPieceTable& table, ArmoryWindowAction& action) {
   // TRIABLE À TROIS ÉTATS : sans flèche, la table garde l'ordre que son onglet
@@ -383,16 +398,8 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   if (table.order.empty()) {
     ImGui::TableNextRow();
     ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
-    if (view.loading) {
-      ImGui::TextDisabled("%s", core::Tr("Réception de la liste..."));
-    } else if (view.pieces.empty()) {
-      // NON TENUE, ELLE N'EST PAS VIDE pour autant : la ligne d'état dit
-      // pourquoi rien ne se montre.
-      if (!ArmoryGesturesShut(view)) {
-        ImGui::TextDisabled("%s", core::Tr("L'armurerie est vide."));
-      }
-    } else {
-      ImGui::TextDisabled("%s", table.empty_text);
+    if (const char* empty = ArmoryEmptyPiecesText(view, table); empty != nullptr) {
+      ImGui::TextDisabled("%s", empty);
     }
   } else {
     DrawVisibleRows(state, view, art, table.order, table.counts, row_height, action);
@@ -517,6 +524,18 @@ void DrawCountLine(ArmoryWindowState& state, const ArmoryView& view, const SkinA
   ImGui::TextUnformatted(count.data());
 
   DrawArmoryGroupButton(state, art);
+  // LA GRILLE OU LA TABLE : le libellé dit ce que le clic montrera.
+  std::array<char, 64> layout = {};
+  std::snprintf(layout.data(), layout.size(), "%s###grille",
+                state.pieces_grid ? core::Tr("Liste") : core::Tr("Grille"));
+  ImGui::SameLine();
+  if (SkinSmallButton(layout.data(), art)) {
+    state.pieces_grid = !state.pieces_grid;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltipFormat("%s", state.pieces_grid ? core::Tr("Montrer les pièces en liste")
+                                              : core::Tr("Montrer les pièces en grille d'icônes"));
+  }
   DrawArmoryStoreUnwornButton(view, art, action);
 }
 
@@ -680,15 +699,17 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
   const float below = bottom_room + zone_height + count_height + 3.0F * style.ItemSpacing.y;
   const float table_height = -below;
   NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(), below);
-  DrawArmoryPieceTable(
-      state, view, art,
-      ArmoryPieceTable{.sort = &state.pieces_header,
-                       .id = "##pieces",
-                       .order = state.order,
-                       .counts = state.order_counts,
-                       .empty_text = core::Tr("Aucune pièce ne répond à ces filtres."),
-                       .height = table_height},
-      action);
+  const ArmoryPieceTable table{.sort = &state.pieces_header,
+                               .id = "##pieces",
+                               .order = state.order,
+                               .counts = state.order_counts,
+                               .empty_text = core::Tr("Aucune pièce ne répond à ces filtres."),
+                               .height = table_height};
+  if (state.pieces_grid) {
+    DrawArmoryPieceGrid(state, view, art, table, action);
+  } else {
+    DrawArmoryPieceTable(state, view, art, table, action);
+  }
   state.sort = header.key.value_or(ArmorySort::kFamily);
   state.sort_descending = header.key.has_value() && header.descending;
   DrawDropZone(view, zone_height, action);

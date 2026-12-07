@@ -84,6 +84,7 @@ class ArmoryOptions {
     bool outside_sets_only = false;
     bool favorites_only = false;
     bool group_alike = false;
+    bool pieces_grid = false;
     bool sets_wearable_only = true;
     bool legend_shown = true;
     int pieces_sort = 0;

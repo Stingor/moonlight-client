@@ -14365,6 +14365,12 @@ tr: Fold the legend
 fr: Montrer la légende des pastilles
 tr: Show the legend of the dots
 
+fr: Montrer les pièces en liste
+tr: Show the pieces as a list
+
+fr: Montrer les pièces en grille d'icônes
+tr: Show the pieces as an icon grid
+
 fr: Grouper
 tr: Group
 

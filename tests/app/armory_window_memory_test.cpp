@@ -52,6 +52,7 @@ struct Session {
   state.outside_sets_only = true;
   state.favorites_only = true;
   state.group_alike = true;
+  state.pieces_grid = true;
   // La case des sets, cochée d'usine, se décoche.
   state.sets_wearable_only = false;
   state.legend_shown = false;
@@ -93,6 +94,7 @@ TEST_CASE("Armurerie : l'onglet, les tris et les filtres reviennent à la séanc
   CHECK(state.outside_sets_only);
   CHECK(state.favorites_only);
   CHECK(state.group_alike);
+  CHECK(state.pieces_grid);
   CHECK_FALSE(state.sets_wearable_only);
   CHECK_FALSE(state.legend_shown);
   CHECK(state.sort == tuned.sort);

@@ -407,6 +407,7 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     CardsOf(item, tables, card_texts_, view.free_card_slots);
     option_starts[rank] = option_texts_.size();
     OptionsOf(item, tables, option_texts_);
+    view.refine_level = seen.refine_level;
     if (of_bag) {
       ComposeBagItem(item, armory, tables, view);
       view.costume = ro::sim::ArmoryShelfOf(item) == ro::sim::ArmoryShelf::kCostumes;
