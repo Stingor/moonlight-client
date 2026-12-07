@@ -398,6 +398,13 @@ void Armory::JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms
       list_unreadable_ = false;
       open_ = true;
       blocked_ = false;
+      // LA FIN DE LISTE PRÉCÈDE LE VERDICT : non lue, la liste est incomplète,
+      // et se redemande comme toute liste qui ne tombe pas juste.
+      if (receiving_) {
+        receiving_ = false;
+        list_incomplete_ = true;
+        ++revision_;
+      }
       return;
     case ArmoryResult::kTooFast:
       // RIEN N'A EU LIEU : la session tient ou ne tient pas, comme avant. Une

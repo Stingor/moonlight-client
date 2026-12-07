@@ -322,6 +322,27 @@ TEST_CASE("Armurerie : la liste arrive en morceaux, la fin vérifie le compte", 
   CHECK(armory.pieces().size() == 1);
 }
 
+TEST_CASE("Armurerie : une fin de liste illisible laisse une liste incomplète, pas un chargement",
+          "[net][armory]") {
+  Armory armory;
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryListStartFrame(1, kMaxPieces, {})), armory) ==
+          FrameOutcome::kApplied);
+  const std::vector<ArmoryEntrySpec> only = {Stored(1)};
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryListFrame(only)), armory) == FrameOutcome::kApplied);
+  std::vector<std::uint8_t> end = ArmoryListEndFrame(1);
+  end.resize(end.size() - 1);
+  REQUIRE(ApplyArmoryFrame(FrameOf(ro::test_support::Sealed(end)), armory) ==
+          FrameOutcome::kUndecodable);
+  CHECK(armory.receiving());
+  // LE VERDICT DE L'OUVERTURE suit la fin : il clôt la réception.
+  REQUIRE(ApplyArmoryFrame(FrameOf(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen),
+                                                       .result = Wire(ArmoryResult::kOk)})),
+                           armory) == FrameOutcome::kApplied);
+  CHECK(armory.open());
+  CHECK_FALSE(armory.receiving());
+  CHECK(armory.list_incomplete());
+}
+
 TEST_CASE("Armurerie : qui tient une pièce sortie se lit par son rang", "[net][armory]") {
   std::vector<ArmoryEntrySpec> entries = {Stored(1), Stored(2), Stored(3)};
   entries[1].where = Wire(ArmoryWhere::kAway);
