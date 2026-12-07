@@ -395,6 +395,9 @@ class Armory {
   // répond à la plus ancienne. `last_verdict` le rend sans son numéro.
   // Tant qu'une ouverture plus récente attend le sien, il ne lève pas sa
   // commande en vol ; refusé pour la vitesse, il ne dit rien.
+  //
+  // UNE ÉTOILE SANS SA PIÈCE (`piece_no` nul) répond à la plus ancienne étoile
+  // en vol : `last_verdict` la rend avec le numéro de celle-ci.
   void ReceiveVerdict(const ArmoryVerdict& received);
 
   // ── Ce que le client envoie ─────────────────────────────────────────────

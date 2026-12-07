@@ -266,6 +266,16 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
     // Une ouverture se désigne sans son numéro, qui ne vit que sur le fil.
     verdict.arg = 0;
   }
+  // UNE ÉTOILE SANS SA PIÈCE — un serveur plus ancien, un refus de cadence ou
+  // de commande inconnue — répond à la plus ancienne étoile en vol, et se
+  // désigne par elle.
+  if (verdict.command == ArmoryCommand::kFavorite && verdict.piece_no == 0) {
+    if (const auto oldest = std::ranges::find(orders_, ArmoryCommand::kFavorite,
+                                              &ArmoryOrder::command);
+        oldest != orders_.end()) {
+      verdict.piece_no = oldest->arg;
+    }
+  }
   last_verdict_ = verdict;
   ++verdict_arrival_;
 

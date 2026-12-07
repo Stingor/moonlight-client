@@ -181,6 +181,32 @@ TEST_CASE("Armurerie : l'étoile part désignée par sa pièce, et une seconde s
   CHECK(bench.desk.armory().orders().empty());
 }
 
+TEST_CASE("Armurerie : une étoile refusée sans sa pièce répond à la plus ancienne en vol",
+          "[app][armory][favorites]") {
+  Bench bench;
+  bench.Open();
+  bench.PutInBag(false);
+  bench.Do({.verb = ArmoryVerb::kFavorite, .piece_no = kStoredNo, .favorite = true});
+  REQUIRE(bench.Star() == StarFrame(kStoredNo, true));
+  bench.Do({.verb = ArmoryVerb::kFavorite, .piece_no = kOnMeNo, .favorite = true});
+  REQUIRE(bench.Star() == StarFrame(kOnMeNo, true));
+
+  // REFUSÉE POUR SA CADENCE, sans dire laquelle : la première partie.
+  bench.Feed(ArmoryVerdictFrame(
+      {.cmd = Wire(ArmoryCommand::kFavorite), .result = Wire(ArmoryResult::kTooFast)}));
+  bench.Do();
+  CHECK_FALSE(bench.Shown(kStoredNo).favorite_pending);
+  CHECK(bench.Shown(kOnMeNo).favorite_pending);
+  CHECK(bench.desk.notice() == "#2101 : Doucement : attendez un instant avant le geste suivant.");
+
+  // PUIS L'AUTRE.
+  bench.Feed(ArmoryVerdictFrame(
+      {.cmd = Wire(ArmoryCommand::kFavorite), .result = Wire(ArmoryResult::kTooFast)}));
+  bench.Do();
+  CHECK_FALSE(bench.Shown(kOnMeNo).favorite_pending);
+  CHECK(bench.desk.armory().orders().empty());
+}
+
 TEST_CASE("Armurerie : sur moi, l'étoile est celle du sac ; rangée, celle de sa ligne",
           "[app][armory][favorites]") {
   Bench bench;
