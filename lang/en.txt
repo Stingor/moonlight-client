@@ -26771,8 +26771,8 @@ tr: The piece is in your Inventory.
 fr: La pièce est rangée dans l'armurerie.
 tr: The piece is stored in the armory.
 
-fr: Cet item n'existe plus sur le serveur.
-tr: This item no longer exists on the server.
+fr: Cet item n'est plus là : sa case de l'Inventory est vide, ou il n'existe plus sur le serveur.
+tr: This item is gone: its Inventory slot is empty, or it no longer exists on the server.
 
 fr: Le rangement de l'équipement non porté est déjà en cours.
 tr: Storing unworn equipment is already under way.

@@ -178,7 +178,9 @@ std::string ArmoryRefusalText(ArmoryResult result) {
     case ArmoryResult::kOverweight:
       return Tr("Vous portez trop de poids pour la prendre.");
     case ArmoryResult::kItemGone:
-      return Tr("Cet item n'existe plus sur le serveur.");
+      return Tr(
+          "Cet item n'est plus là : sa case de l'Inventory est vide, ou il n'existe plus sur le "
+          "serveur.");
     case ArmoryResult::kUnavailable:
       return Tr("L'armurerie est indisponible pour le moment : réessayez dans un instant.");
     case ArmoryResult::kTooFast:
