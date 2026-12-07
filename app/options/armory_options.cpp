@@ -42,6 +42,11 @@ template <typename Choice>
 void ArmoryOptions::Declare(SettingsFile& into) {
   into.Declare(kStoreReplacedKey, &store_replaced_);
   // ⚠ GRAVÉES comme la précédente.
+  //
+  // LA MÉMOIRE DE LA FENÊTRE, PAS DES RÉGLAGES DE LA PAGE : déclarées sous la
+  // page « Storage », elles passent par son « Rétablir les défauts », mais la
+  // fenêtre garde son onglet, ses tris et ses filtres, et `NoteWindow` les
+  // réécrit à l'image suivante. Ce qui se rétablit est ce que la page montre.
   into.Declare("armory_tab", &remembered_.tab);
   into.Declare("armory_family", &remembered_.family);
   into.Declare("armory_wearable_only", &remembered_.wearable_only);
