@@ -351,7 +351,8 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   } else if (verdict.command == ArmoryCommand::kLooks) {
     looks_.ReceiveVerdict(verdict.result == ArmoryResult::kOk);
   } else if (verdict.command == ArmoryCommand::kLog) {
-    journal_.ReceiveVerdict(verdict.arg, verdict.result == ArmoryResult::kOk, verdict.remaining);
+    journal_.ReceiveVerdict(verdict.arg, verdict.result == ArmoryResult::kOk, verdict.count,
+                            verdict.remaining);
   }
 
   if (verdict.command != ArmoryCommand::kDepositUnworn || !unworn_running_) {

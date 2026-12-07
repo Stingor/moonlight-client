@@ -395,6 +395,8 @@ std::string ArmoryLocalRefusalText(ArmoryLocalRefusal refusal) {
       return Tr(
           "Le serveur envoie l'armurerie dans un format que ce client ne lit pas : "
           "le client doit être mis à jour.");
+    case ArmoryLocalRefusal::kUnreadableJournal:
+      return Tr("Une page du journal n'a pas pu se lire : actualisez pour la redemander.");
   }
   return {};
 }

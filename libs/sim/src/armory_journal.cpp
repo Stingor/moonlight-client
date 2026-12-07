@@ -22,6 +22,7 @@ void ArmoryJournal::NoteAsked(std::uint64_t before, std::uint32_t limit) noexcep
   asked_before_ = before;
   asked_limit_ = limit;
   asking_ = true;
+  unreadable_ = false;
   pending_.clear();
 }
 
@@ -32,7 +33,8 @@ void ArmoryJournal::ReceivePage(std::vector<ArmoryLogLine> lines) {
   pending_ = std::move(lines);
 }
 
-void ArmoryJournal::ReceiveVerdict(std::uint32_t limit, bool done, std::uint16_t remaining) {
+void ArmoryJournal::ReceiveVerdict(std::uint32_t limit, bool done, std::uint16_t count,
+                                   std::uint16_t remaining) {
   if (!asking_) {
     return;
   }
@@ -41,7 +43,11 @@ void ArmoryJournal::ReceiveVerdict(std::uint32_t limit, bool done, std::uint16_t
     return;
   }
   asking_ = false;
-  if (done) {
+  // UNE PAGE QUI N'A PAS SES LIGNES — illisible, ou perdue — ne se pose pas :
+  // ce qui était lu ne passe pas pour frais.
+  if (done && pending_.size() != count) {
+    unreadable_ = true;
+  } else if (done) {
     if (asked_before_ == 0) {
       lines_ = std::move(pending_);
     } else {
@@ -79,6 +85,7 @@ void ArmoryJournal::Forget() {
   asking_ = false;
   read_ = false;
   more_ = false;
+  unreadable_ = false;
   ++revision_;
 }
 

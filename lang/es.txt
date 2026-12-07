@@ -27125,6 +27125,9 @@ tr: No es el objeto elegido para este lugar.
 fr: Le serveur envoie l'armurerie dans un format que ce client ne lit pas : le client doit être mis à jour.
 tr: El servidor envía la armería en un formato que este cliente no puede leer: hay que actualizar el cliente.
 
+fr: Une page du journal n'a pas pu se lire : actualisez pour la redemander.
+tr: Una página del registro no se ha podido leer: actualice para volver a pedirla.
+
 fr: {} pièce(s) remplacée(s) restée(s) dans l'Inventory : {}
 tr: {} pieza(s) reemplazada(s) se queda(n) en el Inventory: {}
 

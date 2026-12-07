@@ -244,6 +244,42 @@ TEST_CASE("Journal : refusé, il reste tel qu'il était", "[net][armory][organiz
   CHECK(armory.journal().lines().size() == 1);
 }
 
+TEST_CASE("Journal : une page arrivée sans ses lignes ne passe pas pour fraîche",
+          "[net][armory][organize][log]") {
+  Armory armory = Opened();
+  Ask(armory, 0);
+  const std::vector<ArmoryLogLineSpec> first = {Line(9, ArmoryLogAction::kDeposit),
+                                                Line(8, ArmoryLogAction::kWithdraw)};
+  REQUIRE(Apply(ArmoryLogFrame(first), armory) == FrameOutcome::kApplied);
+  REQUIRE(Verdict(armory, 2, true) == FrameOutcome::kApplied);
+  CHECK_FALSE(armory.journal().unreadable());
+
+  const std::vector<ArmoryLogLineSpec> fresh = {Line(10, ArmoryLogAction::kFavorite)};
+  SECTION("illisible") {
+    Ask(armory, 0);
+    CHECK(Apply(ArmoryLogFrame(fresh, kLiedCount), armory) == FrameOutcome::kUndecodable);
+    REQUIRE(Verdict(armory, 1, false) == FrameOutcome::kApplied);
+  }
+  SECTION("perdue") {
+    Ask(armory, 0);
+    REQUIRE(Verdict(armory, 1, false) == FrameOutcome::kApplied);
+  }
+  SECTION("moins de lignes que son verdict n'en compte") {
+    Ask(armory, 0);
+    REQUIRE(Apply(ArmoryLogFrame(fresh), armory) == FrameOutcome::kApplied);
+    REQUIRE(Verdict(armory, 2, false) == FrameOutcome::kApplied);
+  }
+  CHECK_FALSE(armory.journal().asking());
+  CHECK(armory.journal().unreadable());
+  // CE QUI ÉTAIT LU RESTE, sans se croire relu.
+  REQUIRE(armory.journal().lines().size() == 2);
+  CHECK(armory.journal().lines()[0].cursor == 9);
+  CHECK(armory.journal().more());
+  // LA DEMANDE SUIVANTE repart sans la marque.
+  Ask(armory, 0);
+  CHECK_FALSE(armory.journal().unreadable());
+}
+
 TEST_CASE("Journal : sans demande ni armurerie tenue, une page ne compte pas",
           "[net][armory][organize][log]") {
   const std::vector<ArmoryLogLineSpec> newest = {Line(9, ArmoryLogAction::kDeposit)};

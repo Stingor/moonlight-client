@@ -27125,6 +27125,9 @@ tr: It is not the item chosen for this place.
 fr: Le serveur envoie l'armurerie dans un format que ce client ne lit pas : le client doit être mis à jour.
 tr: The server sends the armory in a format this client cannot read: the client needs to be updated.
 
+fr: Une page du journal n'a pas pu se lire : actualisez pour la redemander.
+tr: A page of the log could not be read: refresh to ask for it again.
+
 fr: {} pièce(s) remplacée(s) restée(s) dans l'Inventory : {}
 tr: {} replaced piece(s) left in the Inventory: {}
 

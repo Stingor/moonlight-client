@@ -371,6 +371,21 @@ TEST_CASE("Armurerie, journal : après une page sans réponse, la réponse en re
   CHECK(bench.Journal().lines.size() == 3);
 }
 
+TEST_CASE("Armurerie, journal : une page arrivée sans ses lignes se dit",
+          "[app][armory][journal]") {
+  Bench bench;
+  bench.ReadFirstPage();
+  bench.Do({.verb = ArmoryVerb::kLogRefresh});
+  REQUIRE(bench.server.Receive(kLogRequestBytes) == LogRequest(0));
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kLog), .arg = kPage, .count = 2}));
+  bench.Do();
+  CHECK_FALSE(bench.desk.notice().empty());
+  const ro::ui::ArmoryJournalView& journal = bench.Journal();
+  CHECK_FALSE(journal.asking);
+  REQUIRE(journal.lines.size() == 2);
+  CHECK(journal.lines[0].cursor == kNewest);
+}
+
 TEST_CASE("Armurerie, journal : une page refusée pour une autre raison se dit",
           "[app][armory][journal]") {
   Bench bench;

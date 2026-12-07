@@ -53,6 +53,11 @@ bool ArmoryDesk::NoteJournalVerdict(const ro::sim::ArmoryVerdict& verdict, std::
     journal_due_ms_ = now_ms + kJournalRetryMs;
     return true;
   }
+  // LA PAGE ARRIVÉE SANS SES LIGNES se dit : l'onglet garde ce qu'il montrait.
+  if (verdict.result == ArmoryResult::kOk && armory_.journal().unreadable()) {
+    Refuse(ArmoryLocalRefusal::kUnreadableJournal, now_ms);
+    return true;
+  }
   // LA PAGE LUE SE VOIT À L'ONGLET ; un refus se dit.
   return verdict.result == ArmoryResult::kOk;
 }

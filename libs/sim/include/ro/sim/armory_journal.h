@@ -132,8 +132,9 @@ class ArmoryJournal {
   // comptent. Réussi, la page se pose — les plus récentes remplacent tout,
   // une page plus ancienne s'ajoute sans les lignes qui ne la précèdent pas —
   // et `remaining` non nul dit qu'il reste des lignes plus anciennes. Refusé,
-  // rien ne change.
-  void ReceiveVerdict(std::uint32_t limit, bool done, std::uint16_t remaining);
+  // rien ne change. ⚠ RÉUSSI SANS SES `count` LIGNES — une page illisible ou
+  // perdue —, rien ne change non plus, et la page est dite illisible.
+  void ReceiveVerdict(std::uint32_t limit, bool done, std::uint16_t count, std::uint16_t remaining);
 
   // LA DEMANDE EN COURS N'A PAS EU DE VERDICT À TEMPS : elle n'attend plus, et
   // la suivante prend une autre taille, pour que la réponse en retard ne passe
@@ -159,6 +160,8 @@ class ArmoryJournal {
   [[nodiscard]] bool read() const noexcept { return read_; }
   // IL RESTE DES LIGNES PLUS ANCIENNES que la dernière lue.
   [[nodiscard]] bool more() const noexcept { return more_; }
+  // LA DERNIÈRE PAGE, dite faite, n'est pas arrivée avec ses lignes.
+  [[nodiscard]] bool unreadable() const noexcept { return unreadable_; }
 
   // CHANGE À CHAQUE PAGE, VERDICT OU OUBLI. Ne revient jamais en arrière.
   [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
@@ -174,6 +177,7 @@ class ArmoryJournal {
   bool asking_ = false;
   bool read_ = false;
   bool more_ = false;
+  bool unreadable_ = false;
 };
 
 }  // namespace ro::sim

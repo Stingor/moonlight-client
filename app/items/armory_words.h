@@ -112,6 +112,8 @@ enum class ArmoryLocalRefusal : std::uint8_t {
   kNotChosenItem,
   // Le serveur a ouvert l'armurerie sans liste que ce client sache lire.
   kUnreadableList,
+  // Une page du journal, dite lue par le serveur, n'est pas arrivée lisible.
+  kUnreadableJournal,
   // Un geste groupé court déjà.
   kGroupRunning,
 };
