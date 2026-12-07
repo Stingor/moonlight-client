@@ -101,6 +101,9 @@ struct ArmoryPieceDrag {
   // CE PERSONNAGE PEUT LA PORTER : seule une pièce rangée qu'il peut porter
   // s'équipe d'un lâcher sur la fiche ou la fenêtre d'équipement.
   bool wearable_here = false;
+  // SUR MOI ET NON PORTÉE : sa place dans l'Inventory, d'où elle se porte comme
+  // un objet du sac. Zéro pour toute autre pièce.
+  std::uint16_t unworn_bag_slot = 0;
   // TIRÉE DE LA PLACE D'UN SET : celle qu'elle quitterait, lâchée sur « Retirer
   // du set ». Une autre place ne la prend pas : rien ne s'y échange.
   bool from_place = false;
@@ -604,5 +607,10 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 // `BeginDragDropTarget` et `EndDragDropTarget`. Rend son numéro au lâcher.
 // Seule une pièce RANGÉE que ce personnage peut porter s'y lâche.
 [[nodiscard]] std::optional<std::uint32_t> AcceptArmoryPieceToWear();
+
+// LA PIÈCE SUR MOI, NON PORTÉE, QU'ON TIRE : sa place dans l'Inventory, si ce
+// personnage peut la porter. Rien n'est accepté : la cible accepte la charge
+// à sa façon, et la porte comme un objet du sac.
+[[nodiscard]] std::optional<std::uint16_t> CarriedArmoryPieceToWearFromBag();
 
 }  // namespace ro::ui

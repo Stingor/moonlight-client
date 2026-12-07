@@ -349,6 +349,19 @@ std::optional<std::uint32_t> AcceptArmoryPieceDrop() {
   return dropped_piece;
 }
 
+std::optional<std::uint16_t> CarriedArmoryPieceToWearFromBag() {
+  const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
+  if (carried == nullptr || !carried->IsDataType(kArmoryPieceDragPayload) ||
+      carried->DataSize != static_cast<int>(sizeof(ArmoryPieceDrag))) {
+    return std::nullopt;
+  }
+  const auto& dragged = *static_cast<const ArmoryPieceDrag*>(carried->Data);
+  if (dragged.unworn_bag_slot == 0 || !dragged.wearable_here) {
+    return std::nullopt;
+  }
+  return dragged.unworn_bag_slot;
+}
+
 std::optional<std::uint32_t> AcceptArmoryPieceToWear() {
   const ImGuiPayload* const carried = ImGui::GetDragDropPayload();
   const bool wearable = carried != nullptr && carried->IsDataType(kArmoryPieceDragPayload) &&

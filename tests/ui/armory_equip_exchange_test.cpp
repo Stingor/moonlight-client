@@ -40,6 +40,8 @@ constexpr std::uint32_t kStoredPiece = 2;
 constexpr const char* kStoredName = "Blade 2";
 constexpr std::uint32_t kOnMePiece = 11;
 constexpr const char* kOnMeName = "Coat 11";
+// Sa place dans l'Inventory.
+constexpr std::uint16_t kOnMeBagSlot = 77;
 // La seconde fenêtre, à cette distance à droite de l'armurerie.
 constexpr float kWindowGapPixels = 40.0F;
 // Le pas du balayage qui cherche une case de la fiche : moins que son côté.
@@ -278,14 +280,33 @@ TEST_CASE("Armurerie : la fenêtre d'équipement ne prend pas ce qui ne se porte
     bench.sample.Piece(kStoredPiece)->wearable_here = false;
     GrabRow(bench, kStoredPiece, kStoredName);
   }
-  SECTION("une pièce déjà sortie") {
+  SECTION("une pièce sur moi, déjà portée") {
     bench.sample.Piece(kOnMePiece)->wearable_here = true;
+    bench.sample.Piece(kOnMePiece)->worn = true;
+    bench.sample.Piece(kOnMePiece)->bag_slot = kOnMeBagSlot;
     GrabRow(bench, kOnMePiece, kOnMeName);
   }
   static_cast<void>(bench.MoveTo(Middle(EquipWindowBench::Equip())));
   static_cast<void>(bench.MoveTo(Middle(EquipWindowBench::Equip())));
   CHECK(GImGui->DragDropAcceptIdCurr == 0);
   static_cast<void>(DropAt(bench, Middle(EquipWindowBench::Equip())));
+  CHECK_FALSE(bench.equipped.sheet.armory_wear.has_value());
+  CHECK(bench.equipped.sheet.verb == ro::ui::CharacterVerb::kNothing);
+}
+
+TEST_CASE("Armurerie : une pièce sur moi lâchée sur la fenêtre d'équipement s'y porte du sac",
+          "[ui][armory][equip_window]") {
+  EquipWindowBench bench;
+  bench.sample.Piece(kOnMePiece)->wearable_here = true;
+  bench.sample.Piece(kOnMePiece)->bag_slot = kOnMeBagSlot;
+  GrabRow(bench, kOnMePiece, kOnMeName);
+  // SES PLACES S'ENTOURENT pendant qu'elle survole.
+  static_cast<void>(bench.MoveTo(Middle(EquipWindowBench::Equip())));
+  static_cast<void>(bench.MoveTo(Middle(EquipWindowBench::Equip())));
+  CHECK(bench.equipped.dragged_slot == kOnMeBagSlot);
+  static_cast<void>(DropAt(bench, Middle(EquipWindowBench::Equip())));
+  CHECK(bench.equipped.sheet.verb == ro::ui::CharacterVerb::kWear);
+  CHECK(bench.equipped.sheet.slot == kOnMeBagSlot);
   CHECK_FALSE(bench.equipped.sheet.armory_wear.has_value());
 }
 
@@ -309,12 +330,30 @@ TEST_CASE("Armurerie : aucune case de la fiche ne prend ce qui ne se porterait p
     bench.sample.Piece(kStoredPiece)->wearable_here = false;
     GrabRow(bench, kStoredPiece, kStoredName);
   }
-  SECTION("une pièce déjà sortie") {
+  SECTION("une pièce sur moi, déjà portée") {
     bench.sample.Piece(kOnMePiece)->wearable_here = true;
+    bench.sample.Piece(kOnMePiece)->worn = true;
+    bench.sample.Piece(kOnMePiece)->bag_slot = kOnMeBagSlot;
     GrabRow(bench, kOnMePiece, kOnMeName);
   }
   CHECK_FALSE(bench.SweepUntilAccepted().has_value());
   static_cast<void>(DropAt(bench, Middle(SheetBench::Sheet())));
+  CHECK_FALSE(bench.asked.armory_wear.has_value());
+  CHECK(bench.asked.verb == ro::ui::CharacterVerb::kNothing);
+}
+
+TEST_CASE("Armurerie : une pièce sur moi lâchée sur une case de la fiche s'y porte du sac",
+          "[ui][armory][character]") {
+  SheetBench bench;
+  bench.sample.Piece(kOnMePiece)->wearable_here = true;
+  bench.sample.Piece(kOnMePiece)->bag_slot = kOnMeBagSlot;
+  GrabRow(bench, kOnMePiece, kOnMeName);
+  const std::optional<ImVec2> slot = bench.SweepUntilAccepted();
+  REQUIRE(slot.has_value());
+  static_cast<void>(DropAt(bench, *slot));
+  CHECK(bench.asked.verb == ro::ui::CharacterVerb::kWear);
+  CHECK(bench.asked.slot == kOnMeBagSlot);
+  CHECK(bench.asked.wear_aimed.has_value());
   CHECK_FALSE(bench.asked.armory_wear.has_value());
 }
 

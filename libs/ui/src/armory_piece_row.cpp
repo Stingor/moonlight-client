@@ -265,6 +265,8 @@ void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
   carried.item_id = piece.item_id;
   carried.stored = piece.place == ArmoryPlace::kStored;
   carried.wearable_here = piece.wearable_here;
+  carried.unworn_bag_slot =
+      piece.place == ArmoryPlace::kOnMe && !piece.worn && !piece.lost ? piece.bag_slot : 0;
   ImGui::SetDragDropPayload(kArmoryPieceDragPayload, &carried, sizeof(carried));
   InventoryCellView cell;
   cell.icon = piece.icon;

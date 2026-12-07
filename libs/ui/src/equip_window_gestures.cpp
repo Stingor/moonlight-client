@@ -202,6 +202,20 @@ void DrawDropTarget(const Painter& paint, const EquipWindowLayout& layout,
     action.sheet.armory_wear = piece_no;
     action.sheet.alternate = ImGui::GetIO().KeyCtrl;
   }
+  // UNE PIÈCE SUR MOI, NON PORTÉE : elle est au sac, et se porte comme lui —
+  // ses places s'entourent pendant qu'elle survole.
+  if (const std::optional<std::uint16_t> bag_slot = CarriedArmoryPieceToWearFromBag();
+      bag_slot.has_value()) {
+    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload, kPeek);
+        payload != nullptr) {
+      action.dragged_slot = *bag_slot;
+      if (payload->IsDelivery()) {
+        action.sheet.verb = CharacterVerb::kWear;
+        action.sheet.slot = *bag_slot;
+        action.sheet.alternate = ImGui::GetIO().KeyCtrl;
+      }
+    }
+  }
   ImGui::EndDragDropTarget();
 }
 

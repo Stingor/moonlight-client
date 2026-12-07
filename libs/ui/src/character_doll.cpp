@@ -219,6 +219,15 @@ void PaintBadge(ImDrawList* into, const EquipSlotView& piece, ImVec2 top_left, f
       action.wear_aimed = slot;
       asked = true;
     }
+    // UNE PIÈCE SUR MOI, NON PORTÉE : elle est au sac, et s'y porte comme lui.
+    if (const std::optional<std::uint16_t> bag_slot = CarriedArmoryPieceToWearFromBag();
+        bag_slot.has_value() && ImGui::AcceptDragDropPayload(kArmoryPieceDragPayload) != nullptr) {
+      action.verb = CharacterVerb::kWear;
+      action.slot = *bag_slot;
+      action.alternate = ImGui::GetIO().KeyCtrl;
+      action.wear_aimed = slot;
+      asked = true;
+    }
     ImGui::EndDragDropTarget();
   }
 
