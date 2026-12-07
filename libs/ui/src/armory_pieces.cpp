@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <numeric>
@@ -254,6 +255,19 @@ float ArmoryPieceRowHeight() {
                   2.0F * ImGui::GetTextLineHeight() + ImGui::GetStyle().ItemSpacing.y);
 }
 
+float ArmoryStarSortRoom() {
+  // La largeur qu'ImGui donne à sa flèche de tri : une fraction de la police,
+  // plus la marge d'un cadre, tronquée au pixel.
+  constexpr float kSortArrowScale = 0.65F;
+  return std::trunc(ImGui::GetFontSize() * kSortArrowScale + ImGui::GetStyle().FramePadding.x);
+}
+
+float ArmoryStarColumnWidth() { return ImGui::GetFrameHeight() + ArmoryStarSortRoom(); }
+
+float ArmoryStarCenterX(float cell_min_x, float cell_max_x) {
+  return cell_min_x + std::max(cell_max_x - cell_min_x - ArmoryStarSortRoom(), 0.0F) * 0.5F;
+}
+
 float ArmoryPieceTableLeastHeight() {
   const ImGuiStyle& style = ImGui::GetStyle();
   const float header = ImGui::GetTextLineHeight() + 2.0F * style.CellPadding.y;
@@ -285,7 +299,7 @@ void DrawHeaders() {
     const ImVec2 least = ImGui::GetItemRectMin();
     const ImVec2 most = ImGui::GetItemRectMax();
     DrawFavoriteStar(ImGui::GetWindowDrawList(),
-                     ImVec2((least.x + most.x) * 0.5F, (least.y + most.y) * 0.5F),
+                     ImVec2(ArmoryStarCenterX(least.x, most.x), (least.y + most.y) * 0.5F),
                      Px(kFavoriteStarRadius), false, ImGui::GetColorU32(ImGuiCol_Text));
     if (ImGui::IsItemHovered()) {
       SkinTooltipFormat("%s", core::Tr("Favoris"));
@@ -352,7 +366,7 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   // L'ÉTOILE : une colonne étroite, triable — les favorites d'abord.
   ImGui::TableSetupColumn("###etoile",
                           ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize,
-                          ImGui::GetFrameHeight());
+                          ArmoryStarColumnWidth());
   ImGui::TableSetupColumn(core::Tr("Équipement"), ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(core::Tr("Sets"), ImGuiTableColumnFlags_WidthFixed,
                           Px(kSetsColumnPixels));

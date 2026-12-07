@@ -3,6 +3,7 @@
 // gestes, ceux du sac (Maj + clic droit) et du storage (Ctrl + clic).
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string_view>
@@ -148,6 +149,20 @@ TEST_CASE(
     CHECK(probe.sample.pieces[static_cast<std::size_t>(probe.state.order[line])].favorite);
   }
   CHECK_FALSE(probe.sample.pieces[static_cast<std::size_t>(probe.state.order[3])].favorite);
+}
+
+TEST_CASE("Armurerie : la colonne de l'étoile laisse sa place à la flèche de tri", "[ui][armory]") {
+  // La flèche de tri d'ImGui : une fraction de la police, plus la marge d'un
+  // cadre, au bout droit de l'en-tête. L'étoile, elle, prend au moins la
+  // hauteur de la police : la fenêtre resserre la marge verticale des cadres.
+  constexpr float kSortArrowScale = 0.65F;
+  ArmoryProbe probe(kSamplePieces, ArmoryTab::kPieces);
+  probe.Settle();
+  const ImGuiTable* table = ShownTable("##pieces");
+  REQUIRE(table != nullptr);
+  const float arrow =
+      std::trunc(ImGui::GetFontSize() * kSortArrowScale + ImGui::GetStyle().FramePadding.x);
+  CHECK(table->Columns[kStarColumn].WidthGiven >= ImGui::GetFontSize() + arrow);
 }
 
 TEST_CASE("Armurerie : un clic sur la case de l'étoile la change", "[ui][armory]") {

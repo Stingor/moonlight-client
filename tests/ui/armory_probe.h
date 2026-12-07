@@ -29,9 +29,9 @@ inline constexpr ro::ui::Viewport kArmoryViewport{.width_px = 1600.0F, .height_p
 inline constexpr float kArmoryFrameSeconds = 1.0F / 60.0F;
 inline constexpr float kArmoryPlainPiecePixels = 8.0F;
 // Le pas d'un balayage de la souris, et la marge qui garde la souris dans la
-// colonne de la pièce.
+// colonne de la pièce, passé celle de l'étoile.
 inline constexpr float kSweepStepPixels = 3.0F;
-inline constexpr float kNameInsetPixels = 40.0F;
+inline constexpr float kNameInsetPixels = 60.0F;
 inline constexpr float kEdgeInsetPixels = 10.0F;
 // Ce qu'un glisser parcourt avant qu'ImGui le tienne pour un glisser.
 inline constexpr float kDragTravelPixels = 30.0F;

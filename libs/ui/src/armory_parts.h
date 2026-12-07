@@ -113,6 +113,13 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 // LA HAUTEUR D'UNE LIGNE DE LA TABLE : son icône, ou ses deux lignes de texte.
 [[nodiscard]] float ArmoryPieceRowHeight();
 
+// LA COLONNE DE L'ÉTOILE : la case d'un bouton, plus la place qu'ImGui garde
+// au bout droit de l'en-tête pour sa flèche de tri. L'étoile se centre à
+// gauche de cette place, sur l'en-tête comme sur les lignes.
+[[nodiscard]] float ArmoryStarSortRoom();
+[[nodiscard]] float ArmoryStarColumnWidth();
+[[nodiscard]] float ArmoryStarCenterX(float cell_min_x, float cell_max_x);
+
 // LA PLACE QU'UNE TABLE DES PIÈCES GARDE AU MOINS : son en-tête et deux
 // lignes. Sans elle, ImGui la réduirait à quatre pixels, et ce qui la suit
 // sortirait de la fenêtre par le bas.

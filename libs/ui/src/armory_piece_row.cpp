@@ -236,7 +236,8 @@ void DrawStarCell(const ArmoryPieceView& piece, bool star_open, float row_height
   const bool hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
   const ImU32 hollow =
       ImGui::GetColorU32(hovered && star_open ? ImGuiCol_Text : ImGuiCol_TextDisabled);
-  DrawFavoriteStar(ImGui::GetWindowDrawList(), ImVec2(at.x + side * 0.5F, at.y + row_height * 0.5F),
+  DrawFavoriteStar(ImGui::GetWindowDrawList(),
+                   ImVec2(ArmoryStarCenterX(at.x, at.x + side), at.y + row_height * 0.5F),
                    Px(kFavoriteStarRadius), piece.favorite, hollow);
   if (!hovered) {
     return;
