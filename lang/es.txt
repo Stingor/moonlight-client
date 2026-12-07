@@ -344,6 +344,9 @@ tr: Mostrar la hora del servidor
 fr: Afficher les enseignes des salons de discussion
 tr: Mostrar los letreros de las salas de chat
 
+fr: Aucun costume de l'Inventory à ranger : un costume porté ou favori y reste.
+tr: Ningún traje del Inventory que guardar: un traje puesto o favorito se queda allí.
+
 fr: Autre perso
 tr: Otro personaje
 
@@ -524,6 +527,9 @@ tr: Este cuerpo lleva tu estilo principal.
 fr: Ce personnage ne peut pas porter ce set.
 tr: Este personaje no puede llevar este set.
 
+fr: Ce serveur ne range pas plusieurs pièces d'un seul geste.
+tr: Este servidor no guarda varias piezas de una vez.
+
 fr: Celle de l'enseigne entière, cadre et titre. Le client les peint pleines ; plus transparentes, une rue de marchands couvre moins la carte.
 tr: Se aplica a todo el letrero, marco y título. El cliente los pinta opacos; más transparentes, una calle de mercaderes tapa menos el mapa.
 
@@ -565,6 +571,15 @@ tr: Himno de batalla
 
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Cada Gold que recoges te da más Zeny.
+
+fr: L'armurerie n'est pas encore tenue.
+tr: La armería aún no está disponible.
+
+fr: Range dans l'armurerie tous les costumes de l'Inventory que ce personnage ne porte pas. Les costumes favoris restent dans l'Inventory.
+tr: Guarda en la armería todos los trajes del Inventory que este personaje no lleva puestos. Los trajes favoritos se quedan en el Inventory.
+
+fr: Ranger tous les costumes
+tr: Guardar todos los trajes
 
 fr: Sur %s
 tr: Sobre %s

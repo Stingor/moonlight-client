@@ -182,6 +182,11 @@ class ArmoryPieceViews {
   // reviennent, puis, sur chaque étagère, les objets neufs tant qu'il reste de
   // la place.
   [[nodiscard]] int unworn_count() const noexcept { return unworn_count_; }
+  // LES COSTUMES DE CE LOT, par place du sac croissante : voir
+  // `ArmoryView::unworn_costume_slots`.
+  [[nodiscard]] std::span<const std::uint16_t> unworn_costume_slots() const noexcept {
+    return unworn_costume_slots_;
+  }
   // CE QUE LE PLAFOND DE CHAQUE ÉTAGÈRE LAISSERAIT AU SAC : les objets neufs,
   // ni portés ni favoris, au-delà de sa place.
   [[nodiscard]] const std::array<int, ro::sim::kArmoryShelfCount>& unworn_left() const noexcept {
@@ -236,6 +241,7 @@ class ArmoryPieceViews {
   // serveur les reconnaîtra ; aucun plafond ne les retient ici. Triées.
   std::vector<std::uint16_t> returning_slots_;
   int unworn_count_ = 0;
+  std::vector<std::uint16_t> unworn_costume_slots_;
   std::array<int, ro::sim::kArmoryShelfCount> unworn_left_{};
   // LES TEXTES QUE LES VUES REGARDENT. ⚠ ÉCRITS EN ENTIER AVANT QU'AUCUNE VUE
   // NE S'Y POSE : une chaîne courte vit dans son objet, et un vecteur qui

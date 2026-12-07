@@ -136,7 +136,7 @@ void DrawArmoryLookReveal(const ArmoryRevealView& reveal, float footer_height,
                           ArmoryWindowAction& action);
 
 // L'onglet Looks : la collection des costumes. Voir `ro/ui/armory_look_model.h`.
-void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, const SkinArt& art,
+void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryView& armory, const SkinArt& art,
                         float bottom_room, ArmoryWindowAction& action);
 
 // ── LES MARQUES DE SET (armory_set_marks.cpp) ─────────────────────────────

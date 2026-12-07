@@ -613,6 +613,43 @@ TEST_CASE("Looks : « Voir la pièce » ouvre l'onglet Pièces sur son nom", "[u
   CHECK_FALSE(probe.state.wearable_only);
 }
 
+TEST_CASE("Looks : « Ranger tous les costumes » range les costumes de l'Inventory",
+          "[ui][armory][looks]") {
+  const std::vector<std::uint16_t> costume_slots = {4, 9, 12};
+  LooksProbe probe(kSmallCatalog);
+  probe.sample.view.organize = true;
+  probe.sample.view.unworn_costume_slots = costume_slots;
+  // Balaie la ligne des filtres, de gauche à droite : le bouton précède le tri.
+  const auto sweep = [&probe] {
+    probe.Settle();
+    const ImGuiWindow& window = ArmoryProbe::Window();
+    const float bottom = LooksProbe::Grid().Pos.y;
+    for (float y = window.Pos.y; y < bottom; y += kSweepStepPixels) {
+      for (float x = window.Pos.x + 1.0F; x < window.Pos.x + window.Size.x; x += kTileStepPixels) {
+        static_cast<void>(probe.MoveTo(ImVec2(x, y)));
+        if (const ro::ui::ArmoryWindowAction action = probe.Click();
+            action.verb == ro::ui::ArmoryVerb::kDepositMany) {
+          return action;
+        }
+      }
+    }
+    return ro::ui::ArmoryWindowAction{};
+  };
+  SECTION("le dépôt groupé de leurs places") {
+    const ro::ui::ArmoryWindowAction action = sweep();
+    REQUIRE(action.verb == ro::ui::ArmoryVerb::kDepositMany);
+    CHECK(std::ranges::equal(action.entries, costume_slots));
+  }
+  SECTION("grisé sans costume à ranger") {
+    probe.sample.view.unworn_costume_slots = {};
+    CHECK(sweep().verb == ro::ui::ArmoryVerb::kNothing);
+  }
+  SECTION("grisé sans le geste groupé du serveur") {
+    probe.sample.view.organize = false;
+    CHECK(sweep().verb == ro::ui::ArmoryVerb::kNothing);
+  }
+}
+
 TEST_CASE("Looks : la collection en trois langues, sans texte manquant", "[ui][armory][looks]") {
   const FrenchAfter french_after;
   const std::filesystem::path folder =

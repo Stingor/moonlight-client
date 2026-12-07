@@ -310,6 +310,14 @@ void ArmoryPieceViews::JudgeShelves(std::span<const ArmoryPiece> pieces,
   unworn_count_ = static_cast<int>(std::ranges::count_if(in_bag, [](const InventoryItem* item) {
     return item != nullptr && ArmoryTakesUnworn(*item);
   }));
+  unworn_costume_slots_.clear();
+  for (std::size_t rank = 0; rank < pieces.size(); ++rank) {
+    if (in_bag[rank] != nullptr && ArmoryTakesUnworn(*in_bag[rank]) &&
+        ro::sim::ArmoryShelfOf(pieces[rank]) == ro::sim::ArmoryShelf::kCostumes) {
+      unworn_costume_slots_.push_back(in_bag[rank]->client_slot);
+    }
+  }
+  int costume_room = room[ro::sim::ArmoryShelfRank(ro::sim::ArmoryShelf::kCostumes)];
   // LES PIÈCES SUR MOI QUE LE SAC NE RETROUVE PLUS, par sorte : modifiées
   // ailleurs qu'à leur place, elles ne ressemblent plus à leur photo. Un objet
   // sans ligne de la même sorte en prend une, à tour de rôle.
@@ -327,15 +335,23 @@ void ArmoryPieceViews::JudgeShelves(std::span<const ArmoryPiece> pieces,
       returning_slots_.push_back(item->client_slot);
       if (ArmoryTakesUnworn(*item)) {
         ++unworn_count_;
+        if (ro::sim::ArmoryShelfOf(*item) == ro::sim::ArmoryShelf::kCostumes) {
+          unworn_costume_slots_.push_back(item->client_slot);
+        }
       }
       continue;
     }
-    const std::size_t shelf = ro::sim::ArmoryShelfRank(ro::sim::ArmoryShelfOf(*item));
+    const ro::sim::ArmoryShelf item_shelf = ro::sim::ArmoryShelfOf(*item);
+    const std::size_t shelf = ro::sim::ArmoryShelfRank(item_shelf);
     if (room[shelf] == 0 && ArmoryTakes(*item)) {
       shelf_full_slots_.push_back(item->client_slot);
     }
     if (ArmoryTakesUnworn(*item)) {
       ++unworn_new[shelf];
+      if (item_shelf == ro::sim::ArmoryShelf::kCostumes && costume_room > 0) {
+        --costume_room;
+        unworn_costume_slots_.push_back(item->client_slot);
+      }
     }
   }
   // UN OBJET NEUF ENTRE TANT QUE SON ÉTAGÈRE A DE LA PLACE ; l'autre étagère
@@ -346,6 +362,7 @@ void ArmoryPieceViews::JudgeShelves(std::span<const ArmoryPiece> pieces,
   }
   std::ranges::sort(shelf_full_slots_);
   std::ranges::sort(returning_slots_);
+  std::ranges::sort(unworn_costume_slots_);
 }
 
 bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inventory& bag,

@@ -6,6 +6,7 @@
 // l'y lâcher ; l'autre étagère se range quand même. Une pièce sur moi qui
 // revient garde sa ligne : aucun plafond ne la retient.
 
+#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -221,6 +222,26 @@ TEST_CASE("Armurerie, étagères : les deux plafonds passent à la vue", "[app][
   bench.Do({.verb = ArmoryVerb::kClose});
   CHECK(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kClose), 0));
   CHECK_FALSE(bench.Compose().shelves_known);
+}
+
+TEST_CASE("Armurerie, étagères : « Ranger tous les costumes » vise les costumes qui entrent",
+          "[app][armory][shelves]") {
+  Bench bench;
+  SECTION("l'étagère libre") {
+    bench.OpenUnder(3000, 3000);
+    // Ni la pièce qui revient, ni les coiffes : les deux costumes seuls.
+    CHECK(std::ranges::equal(bench.Compose().unworn_costume_slots,
+                             std::vector<std::uint16_t>{kHatSlot, kCapeSlot}));
+  }
+  SECTION("une seule place aux costumes") {
+    bench.OpenUnder(3000, kCostumeRows + 1);
+    CHECK(std::ranges::equal(bench.Compose().unworn_costume_slots,
+                             std::vector<std::uint16_t>{kHatSlot}));
+  }
+  SECTION("l'étagère pleine") {
+    bench.OpenUnder(3000, kCostumeRows);
+    CHECK(bench.Compose().unworn_costume_slots.empty());
+  }
 }
 
 TEST_CASE("Armurerie, étagères : la famille d'une ligne est celle du fil",

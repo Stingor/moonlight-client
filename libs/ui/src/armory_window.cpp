@@ -313,7 +313,7 @@ void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
   if (view.looks != nullptr &&
       ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kLooks))) {
     state.tab = ArmoryTab::kLooks;
-    DrawArmoryLooksTab(state, *view.looks, art, bottom_room, action);
+    DrawArmoryLooksTab(state, view, art, bottom_room, action);
     ImGui::EndTabItem();
   }
   std::snprintf(label.data(), label.size(), "%s###journal", core::Tr("Journal"));

@@ -158,6 +158,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.set_capacity = armory_.max_sets();
   view_.character_name = world.player_name();
   view_.unworn_count = pieces_.unworn_count();
+  view_.unworn_costume_slots = pieces_.unworn_costume_slots();
   view_.organize = world.session().armory_organize_served;
   view_.shelf_full_slots = pieces_.shelf_full_slots();
   if (std::exchange(unworn_summary_due_, false)) {

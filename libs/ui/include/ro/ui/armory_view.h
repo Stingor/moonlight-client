@@ -312,6 +312,9 @@ struct ArmoryView {
   // l'armurerie accepterait : le compte du bouton « Ranger l'équipement non
   // porté ».
   int unworn_count = 0;
+  // LES COSTUMES DE CE MÊME LOT, par place du sac croissante : ce que « Ranger
+  // tous les costumes » envoie, par le geste groupé.
+  std::span<const std::uint16_t> unworn_costume_slots;
   // LE SERVEUR SERT L'ORGANISATION (règle 40) : une ligne groupée se prend et
   // se range entière, par un geste groupé, après la question « combien ».
   // Sans elle, le geste d'une ligne groupée vise sa première pièce.

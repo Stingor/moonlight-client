@@ -15,6 +15,8 @@
 
 #include "ro/core/i18n.h"
 #include "ro/ui/armory_look_model.h"
+#include "ro/ui/armory_view.h"
+#include "ro/ui/armory_window.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
@@ -97,8 +99,53 @@ constexpr float kPercent = 100.0F;
       vignette.y + 2.0F * padding + ImGui::GetStyle().ItemSpacing.y + ImGui::GetTextLineHeight());
 }
 
-// LES FILTRES D'ACQUISITION, avec leur compte, puis le tri calé à droite.
-void DrawOwnershipLine(ArmoryLooksState& looks, const SkinArt& art) {
+// LA RAISON QUI GRISE « Ranger tous les costumes », ou rien s'il est permis.
+const char* StoreCostumesRefusal(const ArmoryView& armory) {
+  if (ArmoryGesturesShut(armory)) {
+    return core::Tr("L'armurerie n'est pas encore tenue.");
+  }
+  if (!armory.organize) {
+    return core::Tr("Ce serveur ne range pas plusieurs pièces d'un seul geste.");
+  }
+  if (armory.unworn_costume_slots.empty()) {
+    return core::Tr(
+        "Aucun costume de l'Inventory à ranger : un costume porté ou favori y "
+        "reste.");
+  }
+  return nullptr;
+}
+
+// « RANGER TOUS LES COSTUMES » de l'Inventory, ni portés ni favoris, par le
+// geste groupé ; sur la ligne s'il y tient, à la suivante sinon.
+void DrawStoreCostumesButton(const ArmoryView& armory, const SkinArt& art,
+                             ArmoryWindowAction& action) {
+  std::array<char, 96> label = {};
+  std::snprintf(label.data(), label.size(), "%s (%zu)###ranger_costumes",
+                core::Tr("Ranger tous les costumes"), armory.unworn_costume_slots.size());
+  ImGui::SameLine();
+  if (ImGui::GetContentRegionAvail().x < SkinSmallButtonWidth(label.data(), art)) {
+    ImGui::NewLine();
+  }
+  const char* const refusal = StoreCostumesRefusal(armory);
+  ImGui::BeginDisabled(refusal != nullptr);
+  if (SkinSmallButton(label.data(), art)) {
+    action.verb = ArmoryVerb::kDepositMany;
+    action.entries.assign(armory.unworn_costume_slots.begin(), armory.unworn_costume_slots.end());
+  }
+  ImGui::EndDisabled();
+  if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+    SkinTooltipFormat("%s", refusal != nullptr
+                                ? refusal
+                                : core::Tr("Range dans l'armurerie tous les costumes de "
+                                           "l'Inventory que ce personnage ne porte pas. Les "
+                                           "costumes favoris restent dans l'Inventory."));
+  }
+}
+
+// LES FILTRES D'ACQUISITION, avec leur compte, « Ranger tous les costumes »,
+// puis le tri calé à droite.
+void DrawOwnershipLine(ArmoryLooksState& looks, const ArmoryView& armory, const SkinArt& art,
+                       ArmoryWindowAction& action) {
   std::array<char, 96> label = {};
   for (std::size_t rank = 0; rank < kArmoryLookOwnershipCount; ++rank) {
     const auto ownership = static_cast<ArmoryLookOwnership>(rank);
@@ -111,6 +158,7 @@ void DrawOwnershipLine(ArmoryLooksState& looks, const SkinArt& art) {
       looks.ownership = ownership;
     }
   }
+  DrawStoreCostumesButton(armory, art, action);
   const char* const sort_title = core::Tr("Tri");
   const float sort_width =
       ImGui::CalcTextSize(sort_title).x + ImGui::GetStyle().ItemSpacing.x + Px(kSortComboPixels);
@@ -488,8 +536,9 @@ void DrawGrid(ArmoryLooksState& looks, const ArmoryLooksView& view, const SkinAr
 
 }  // namespace
 
-void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, const SkinArt& art,
+void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryView& armory, const SkinArt& art,
                         float bottom_room, ArmoryWindowAction& action) {
+  const ArmoryLooksView& view = *armory.looks;
   ArmoryLooksState& looks = state.looks;
   looks.tab_drawn = true;
   if (view.unheld) {
@@ -502,7 +551,7 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
                           "entre pour de bon, et les costumes eux-mêmes se rangent avec les "
                           "pièces (onglet Pièces). Les paliers donnent des points de succès et "
                           "des titres."));
-  DrawOwnershipLine(looks, art);
+  DrawOwnershipLine(looks, armory, art, action);
   DrawSlotFilters(looks, art);
   DrawTierBar(looks, view);
   if (view.looks.empty() && view.failed) {
