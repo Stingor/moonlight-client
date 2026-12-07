@@ -9,9 +9,9 @@
 
 #include "ro/core/i18n.h"
 #include "ro/ui/count_field.h"
+#include "ro/ui/favorite_star.h"
 #include "ro/ui/skin_popup.h"
 
-#include "favorite_star.h"
 #include "item_grid.h"
 #include "table_cells.h"
 #include "transfer_freeze.h"

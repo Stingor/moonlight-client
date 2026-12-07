@@ -9,13 +9,13 @@
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/favorite_star.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
 
 #include "armory_parts.h"
-#include "favorite_star.h"
 #include "item_grid.h"
 #include "ui_scale.h"
 #include "ui_text.h"

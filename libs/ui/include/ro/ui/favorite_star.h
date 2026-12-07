@@ -37,8 +37,10 @@ inline void DrawFavoriteStar(ImDrawList* into, ImVec2 center, float radius, bool
     points[static_cast<std::size_t>(rank)] =
         ImVec2(center.x + std::cos(angle) * reach, center.y + std::sin(angle) * reach);
   }
+  // 🔴 CONCAVE : un remplissage convexe s'étale en éventail depuis la pointe du
+  // haut et peint les deux creux qui la bordent.
   if (filled) {
-    into->AddConvexPolyFilled(points.data(), static_cast<int>(points.size()), kFavoriteStarBody);
+    into->AddConcavePolyFilled(points.data(), static_cast<int>(points.size()), kFavoriteStarBody);
   }
   into->AddPolyline(points.data(), static_cast<int>(points.size()),
                     filled ? kFavoriteStarEdge : hollow_edge, ImDrawFlags_Closed, 1.0F);

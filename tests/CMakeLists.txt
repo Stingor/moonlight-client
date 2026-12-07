@@ -833,6 +833,7 @@ add_executable(ro_tests
     ui/stat_bars_test.cpp
     ui/entity_bars_test.cpp
     ui/gauge_fill_test.cpp
+    ui/favorite_star_test.cpp
     ui/entity_sample_test.cpp
     ui/cast_bars_test.cpp
     ui/item_obtain_toast_test.cpp
