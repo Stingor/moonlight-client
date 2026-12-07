@@ -208,6 +208,26 @@ TEST_CASE("Geste groupé : l'arrêt dit à part n'est pas masqué par un refus d
     CHECK(batch.tally().first_refused_entry == 0);
     CHECK(batch.tally().stop_refusal == ArmoryResult::kNotOpen);
   }
+  SECTION("dans le deuxième lot : les rangs comptent depuis sa première entrée") {
+    ArmoryBatch batch;
+    REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
+    const ArmoryBatchChunk first = SendDue(batch, kNowMs);
+    REQUIRE(batch.ReceiveVerdict(VerdictOf(first, kArmoryManyMost)));
+    const ArmoryBatchChunk second = SendDue(
+        batch, kNowMs + ro::sim::ArmoryManyPaceMs(ArmoryCommand::kWithdrawMany, kArmoryManyMost));
+    REQUIRE(second.entries.size() == kTail);
+    // UNE LOCATION AU RANG 2 du deuxième lot, la base en échec au rang 3.
+    REQUIRE(batch.ReceiveVerdict(
+        VerdictOf(second, 1, ArmoryResult::kRental, ManyRanks(2, 3, ArmoryResult::kFail))));
+    CHECK_FALSE(batch.running());
+    CHECK(batch.tally().stopped);
+    CHECK(batch.tally().done == static_cast<int>(kArmoryManyMost + 1));
+    CHECK(batch.tally().not_done == static_cast<int>(kTail - 1));
+    CHECK(batch.tally().first_refusal == ArmoryResult::kRental);
+    CHECK(batch.tally().first_refused_entry == kFirstPiece + kArmoryManyMost + 1);
+    CHECK(batch.tally().stop_refusal == ArmoryResult::kFail);
+    CHECK_FALSE(batch.Due(kNowMs + 2 * ro::sim::kArmoryManyCadenceMs).has_value());
+  }
   SECTION("un arrêt que le serveur ne motive pas se dit comme un échec") {
     ArmoryBatch batch;
     REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
