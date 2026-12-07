@@ -6,6 +6,7 @@
 #include <array>
 #include <cfloat>
 #include <cstdio>
+#include <optional>
 #include <string>
 
 #include <imgui.h>
@@ -39,6 +40,29 @@ constexpr const char* kDeleteSetModal = "##armurerie_supprimer_set";
 
 // Le texte d'un verdict refusé.
 constexpr ImU32 kRefusalColor = IM_COL32(200, 50, 40, 255);
+
+// LES JAUGES : l'épaisseur de leur barre, leur écart, le fond de la barre, et
+// la couleur de chaque seuil.
+constexpr float kGaugeBarPixels = 3.0F;
+constexpr float kGaugeGapPixels = 12.0F;
+// La recherche garde au moins cette largeur, quitte à pousser les jauges.
+constexpr float kSearchLeastPixels = 160.0F;
+constexpr ImU32 kGaugeTrackColor = IM_COL32(0, 0, 0, 40);
+constexpr ImU32 kGaugeCalmColor = IM_COL32(86, 168, 92, 255);
+constexpr ImU32 kGaugeNearColor = IM_COL32(226, 146, 46, 255);
+constexpr ImU32 kGaugeFullColor = IM_COL32(200, 50, 40, 255);
+
+[[nodiscard]] ImU32 GaugeColor(ArmoryGaugeTone tone) noexcept {
+  switch (tone) {
+    case ArmoryGaugeTone::kCalm:
+      return kGaugeCalmColor;
+    case ArmoryGaugeTone::kNear:
+      return kGaugeNearColor;
+    case ArmoryGaugeTone::kFull:
+      return kGaugeFullColor;
+  }
+  return kGaugeCalmColor;
+}
 
 // L'écart entre deux entrées de la légende, et entre une pastille et son mot.
 constexpr float kLegendGapPixels = 14.0F;
@@ -78,9 +102,56 @@ void DrawLegend(ArmoryWindowState& state, const SkinArt& art, float footer_heigh
   }
 }
 
-// Le titre porte les comptes de chaque étagère, chacune par le drapeau de ses
-// lignes. `###` FIGE L'IDENTITÉ : sans lui, la fenêtre perdrait sa place à
-// chaque pièce rangée.
+// LE TEXTE D'UNE JAUGE : « 11/1000 pièces » sous son plafond, « 11 pièces »
+// sans lui. ⚠ CHAQUE FORMAT RESTE UN LITTÉRAL, traduit sur place.
+void GaugeLabel(ArmoryGaugeKind kind, int count, std::optional<int> capacity,
+                std::array<char, 64>& into) {
+  switch (kind) {
+    case ArmoryGaugeKind::kPieces:
+      if (capacity.has_value()) {
+        std::snprintf(into.data(), into.size(), core::Tr("%d/%d pièces"), count, *capacity);
+      } else {
+        std::snprintf(into.data(), into.size(), core::Tr("%d pièces"), count);
+      }
+      return;
+    case ArmoryGaugeKind::kCostumes:
+      if (capacity.has_value()) {
+        std::snprintf(into.data(), into.size(), core::Tr("%d/%d costumes"), count, *capacity);
+      } else {
+        std::snprintf(into.data(), into.size(), core::Tr("%d costumes"), count);
+      }
+      return;
+    case ArmoryGaugeKind::kSets:
+      if (capacity.has_value()) {
+        std::snprintf(into.data(), into.size(), core::Tr("%d/%d sets"), count, *capacity);
+      } else {
+        std::snprintf(into.data(), into.size(), core::Tr("%d sets"), count);
+      }
+      return;
+  }
+}
+
+// UNE JAUGE sous son plafond. `known` : la liste a dit ses plafonds, et un
+// plafond nul ferme l'étagère. Un plafond inconnu ne s'écrit pas : « 0 » se
+// lirait comme un plafond.
+[[nodiscard]] ArmoryGaugeView GaugeOf(ArmoryGaugeKind kind, int count, int capacity, bool known) {
+  ArmoryGaugeView gauge{.shown = true};
+  std::array<char, 64> label = {};
+  if (capacity > 0 || known) {
+    GaugeLabel(kind, count, capacity, label);
+    gauge.share = capacity > 0
+                      ? std::min(1.0F, static_cast<float>(count) / static_cast<float>(capacity))
+                      : 1.0F;
+    gauge.tone = capacity > 0 ? ArmoryGaugeToneOf(count, capacity) : ArmoryGaugeTone::kFull;
+  } else {
+    GaugeLabel(kind, count, std::nullopt, label);
+  }
+  gauge.label = label.data();
+  return gauge;
+}
+
+// LE TITRE COURT ET LES JAUGES. `###` FIGE L'IDENTITÉ de la fenêtre : sans
+// lui, elle perdrait sa place quand la langue change.
 void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
   const auto costumes =
       static_cast<int>(std::ranges::count_if(view.pieces, &ArmoryPieceView::costume));
@@ -102,38 +173,68 @@ void ComposeTitle(ArmoryWindowState& state, const ArmoryView& view) {
   state.title_shelves_known = view.shelves_known;
   state.title_set_capacity = view.set_capacity;
   state.title_language = language;
-  std::array<char, 64> piece_count = {};
-  std::array<char, 64> costume_count = {};
-  std::array<char, 64> set_count = {};
-  // Un plafond inconnu ne s'écrit pas : « 0 » se lirait comme un plafond. Un
-  // plafond nul que la liste a dit, si.
-  if (view.piece_capacity > 0 || view.shelves_known) {
-    std::snprintf(piece_count.data(), piece_count.size(), core::Tr("%d/%d pièces"), pieces,
-                  view.piece_capacity);
-  } else {
-    std::snprintf(piece_count.data(), piece_count.size(), core::Tr("%d pièces"), pieces);
-  }
-  // TANT QUE LE PLAFOND DES COSTUMES N'EST PAS CONNU, la partie costumes ne se
-  // montre pas.
-  if (view.costume_capacity > 0 || view.shelves_known) {
-    std::snprintf(costume_count.data(), costume_count.size(), core::Tr("%d/%d costumes"), costumes,
-                  view.costume_capacity);
-  }
-  if (view.set_capacity > 0) {
-    std::snprintf(set_count.data(), set_count.size(), core::Tr("%d/%d sets"), sets,
-                  view.set_capacity);
-  } else {
-    std::snprintf(set_count.data(), set_count.size(), core::Tr("%d sets"), sets);
-  }
-  std::array<char, 256> shown = {};
-  if (costume_count[0] != '\0') {
-    std::snprintf(shown.data(), shown.size(), "%s  %s · %s · %s###%s", core::Tr("Armurerie"),
-                  piece_count.data(), costume_count.data(), set_count.data(), kArmoryWindowId);
-  } else {
-    std::snprintf(shown.data(), shown.size(), "%s  %s · %s###%s", core::Tr("Armurerie"),
-                  piece_count.data(), set_count.data(), kArmoryWindowId);
-  }
+  std::array<char, 64> shown = {};
+  std::snprintf(shown.data(), shown.size(), "%s###%s", core::Tr("Armurerie"), kArmoryWindowId);
   state.title = shown.data();
+  state.gauges[static_cast<std::size_t>(ArmoryGaugeKind::kPieces)] =
+      GaugeOf(ArmoryGaugeKind::kPieces, pieces, view.piece_capacity, view.shelves_known);
+  // TANT QUE LE PLAFOND DES COSTUMES N'EST PAS CONNU, leur jauge ne se montre
+  // pas.
+  ArmoryGaugeView& costume_gauge =
+      state.gauges[static_cast<std::size_t>(ArmoryGaugeKind::kCostumes)];
+  costume_gauge =
+      view.costume_capacity > 0 || view.shelves_known
+          ? GaugeOf(ArmoryGaugeKind::kCostumes, costumes, view.costume_capacity, view.shelves_known)
+          : ArmoryGaugeView{};
+  // Les sets n'ont pas d'étagère : leur plafond est connu ou non, jamais nul.
+  state.gauges[static_cast<std::size_t>(ArmoryGaugeKind::kSets)] =
+      GaugeOf(ArmoryGaugeKind::kSets, sets, view.set_capacity, false);
+}
+
+// LES JAUGES, à droite de la recherche : le nombre, et dessous une barre fine
+// de la couleur du seuil atteint.
+void DrawGauges(const ArmoryWindowState& state) {
+  const float bar_height = Px(kGaugeBarPixels);
+  const float gap = Px(kGaugeGapPixels);
+  ImDrawList* const into = ImGui::GetWindowDrawList();
+  bool first = true;
+  for (const ArmoryGaugeView& gauge : state.gauges) {
+    if (!gauge.shown) {
+      continue;
+    }
+    if (!first) {
+      ImGui::SameLine(0.0F, gap);
+    }
+    first = false;
+    const ImU32 color = GaugeColor(gauge.tone);
+    const ImVec2 text = ImGui::CalcTextSize(gauge.label.c_str());
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float frame = ImGui::GetFrameHeight();
+    ImGui::Dummy(ImVec2(text.x, frame));
+    const float text_top = at.y + (frame - text.y - bar_height) * 0.5F;
+    into->AddText(
+        ImVec2(at.x, text_top),
+        gauge.tone == ArmoryGaugeTone::kCalm ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : color,
+        gauge.label.c_str());
+    if (gauge.share >= 0.0F) {
+      const float bar_top = text_top + text.y;
+      into->AddRectFilled(ImVec2(at.x, bar_top), ImVec2(at.x + text.x, bar_top + bar_height),
+                          kGaugeTrackColor);
+      into->AddRectFilled(ImVec2(at.x, bar_top),
+                          ImVec2(at.x + text.x * gauge.share, bar_top + bar_height), color);
+    }
+  }
+}
+
+// La largeur que les jauges prendront, pour laisser le reste à la recherche.
+[[nodiscard]] float GaugesWidth(const ArmoryWindowState& state) {
+  float width = 0.0F;
+  for (const ArmoryGaugeView& gauge : state.gauges) {
+    if (gauge.shown) {
+      width += ImGui::CalcTextSize(gauge.label.c_str()).x + Px(kGaugeGapPixels);
+    }
+  }
+  return width;
 }
 
 // CE QUI DIT POURQUOI RIEN NE RÉPOND : un autre compte de jeu tient
@@ -309,6 +410,17 @@ void DrawArmoryMark(ImDrawList* into, ImVec2 center, float radius, ArmoryMark ma
   into->AddCircle(center, radius, kMarkEdgeColor);
 }
 
+ArmoryGaugeTone ArmoryGaugeToneOf(int count, int capacity) noexcept {
+  if (capacity <= 0) {
+    return ArmoryGaugeTone::kCalm;
+  }
+  const float share = static_cast<float>(count) / static_cast<float>(capacity);
+  if (share >= kArmoryGaugeFullShare) {
+    return ArmoryGaugeTone::kFull;
+  }
+  return share >= kArmoryGaugeNearShare ? ArmoryGaugeTone::kNear : ArmoryGaugeTone::kCalm;
+}
+
 const ArmorySetView* FindArmorySet(std::span<const ArmorySetView> sets,
                                    std::uint16_t set_no) noexcept {
   for (const ArmorySetView& set : sets) {
@@ -449,12 +561,15 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
   }
   if (body_shown) {
     const float footer_height = SkinFooterHeight(art);
-    ImGui::SetNextItemWidth(-FLT_MIN);
+    ImGui::SetNextItemWidth(
+        std::max(Px(kSearchLeastPixels), ImGui::GetContentRegionAvail().x - GaugesWidth(state)));
     ImGui::InputTextWithHint("##recherche",
                              state.tab == ArmoryTab::kLooks
                                  ? core::Tr("Nom d'un costume")
                                  : core::Tr("Set, pièce, card, enchantement, option"),
                              state.search, sizeof(state.search));
+    ImGui::SameLine(0.0F, Px(kGaugeGapPixels));
+    DrawGauges(state);
     DrawStatusLines(view, art, action);
     DrawTabs(state, view, art, footer_height, action);
     DrawDeleteBox(state, view, art, action);

@@ -365,6 +365,38 @@ struct ArmoryHeaderSort {
   bool shown = false;
 };
 
+// ── LES JAUGES DE CAPACITÉ ─────────────────────────────────────────────────
+//
+// Trois jauges discrètes sur la ligne de la recherche — pièces, costumes,
+// sets —, chacune avec son nombre, qui changent de couleur à l'approche du
+// plafond.
+
+// LA COULEUR D'UNE JAUGE : au calme, près du plafond, pleine.
+enum class ArmoryGaugeTone : std::uint8_t { kCalm, kNear, kFull };
+
+// LES SEUILS, en part du plafond : à partir de `kArmoryGaugeNearShare`, la
+// jauge prévient ; à partir de `kArmoryGaugeFullShare`, elle se dit pleine.
+inline constexpr float kArmoryGaugeNearShare = 0.8F;
+inline constexpr float kArmoryGaugeFullShare = 0.95F;
+
+// La couleur de `count` sous `capacity`. Un plafond nul ou inconnu laisse la
+// jauge au calme : c'est son appelant qui sait si l'étagère est fermée.
+[[nodiscard]] ArmoryGaugeTone ArmoryGaugeToneOf(int count, int capacity) noexcept;
+
+enum class ArmoryGaugeKind : std::uint8_t { kPieces, kCostumes, kSets };
+inline constexpr std::size_t kArmoryGaugeCount = 3;
+
+// UNE JAUGE : son texte — « 11/1000 pièces » —, sa part remplie et sa
+// couleur. Sans plafond connu, elle n'a que son nombre et aucune barre ; la
+// jauge des costumes ne se montre pas tant que la liste n'a pas dit le sien.
+struct ArmoryGaugeView {
+  bool shown = false;
+  std::string label;
+  // De 0 à 1 ; négative : aucune barre.
+  float share = -1.0F;
+  ArmoryGaugeTone tone = ArmoryGaugeTone::kCalm;
+};
+
 // Ce que la fenêtre garde d'une image à l'autre.
 struct ArmoryWindowState {
   bool open = false;
@@ -513,8 +545,10 @@ struct ArmoryWindowState {
   // ── L'onglet Looks ─────────────────────────────────────────────────────────
   ArmoryLooksState looks;
 
-  // Le titre, recomposé quand un compte ou la langue change.
+  // LE TITRE, court, et les jauges de la ligne de la recherche, recomposés
+  // quand un compte, un plafond ou la langue change.
   std::string title;
+  std::array<ArmoryGaugeView, kArmoryGaugeCount> gauges;
   int title_pieces = -1;
   int title_sets = -1;
   int title_piece_capacity = -1;

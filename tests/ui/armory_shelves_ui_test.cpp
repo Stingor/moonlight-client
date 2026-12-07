@@ -1,5 +1,6 @@
-// LES DEUX ÉTAGÈRES DE L'ARMURERIE, VUES DE L'INTERFACE : le titre compte
-// chacune sous son plafond, et l'Inventory ne propose pas d'envoyer à
+// LES DEUX ÉTAGÈRES DE L'ARMURERIE, VUES DE L'INTERFACE : une jauge compte
+// chacune sous son plafond, et change de couleur à son approche, sous un
+// titre court ; et l'Inventory ne propose pas d'envoyer à
 // l'armurerie un objet dont l'étagère est pleine. Le dépôt par glisser est
 // dans `armory_deposit_targets_test.cpp`, la place d'un set dans
 // `armory_place_choices_test.cpp`.
@@ -24,6 +25,9 @@
 using ro::test_support::ArmoryProbe;
 using ro::test_support::kArmoryFrameSeconds;
 using ro::test_support::kArmoryViewport;
+using ro::ui::ArmoryGaugeKind;
+using ro::ui::ArmoryGaugeTone;
+using ro::ui::ArmoryGaugeView;
 using ro::ui::ArmoryTab;
 
 namespace {
@@ -31,6 +35,10 @@ namespace {
 constexpr int kSampleSize = 14;
 constexpr int kCostumeCount = 5;
 constexpr int kCapacity = 3000;
+// Neuf pièces : sous dix, elles passent le seuil d'approche ; sous neuf, elles
+// remplissent l'étagère.
+constexpr int kNearCapacity = 10;
+constexpr int kFullCapacity = 9;
 constexpr std::uint16_t kCapSlot = 7;
 constexpr std::uint32_t kCap = 2220;
 // Le pas du balayage : plus fin qu'une case du sac, plus fin qu'une entrée du
@@ -113,7 +121,7 @@ struct BagMenuProbe {
 
 }  // namespace
 
-TEST_CASE("Armurerie, étagères : le titre compte chaque étagère sous son plafond",
+TEST_CASE("Armurerie, étagères : une jauge compte chaque étagère sous son plafond",
           "[ui][armory][shelves]") {
   ArmoryProbe probe(kSampleSize, ArmoryTab::kPieces);
   for (int rank = 0; rank < kCostumeCount; ++rank) {
@@ -122,27 +130,54 @@ TEST_CASE("Armurerie, étagères : le titre compte chaque étagère sous son pla
   probe.sample.view.piece_capacity = kCapacity;
   probe.sample.view.costume_capacity = kCapacity;
   probe.Settle();
+  const auto& gauges = probe.state.gauges;
+  const auto gauge = [&gauges](ArmoryGaugeKind kind) -> const ArmoryGaugeView& {
+    return gauges[static_cast<std::size_t>(kind)];
+  };
   const std::string sets = std::to_string(ro::test_support::kSampleSetCount) + "/" +
                            std::to_string(ro::test_support::kSampleSetCapacity) + " sets";
-  CHECK(probe.state.title ==
-        "Armurerie  9/3000 pièces · 5/3000 costumes · " + sets + "###" + ro::ui::kArmoryWindowId);
+  // LE TITRE EST COURT : les comptes sont passés aux jauges.
+  CHECK(probe.state.title == std::string("Armurerie###") + ro::ui::kArmoryWindowId);
+  CHECK(gauge(ArmoryGaugeKind::kPieces).label == "9/3000 pièces");
+  CHECK(gauge(ArmoryGaugeKind::kCostumes).label == "5/3000 costumes");
+  CHECK(gauge(ArmoryGaugeKind::kSets).label == sets);
+  CHECK(gauge(ArmoryGaugeKind::kPieces).tone == ArmoryGaugeTone::kCalm);
+  CHECK(gauge(ArmoryGaugeKind::kSets).share > 0.0F);
 
-  // Tant que la liste n'a pas dit le plafond des costumes, la partie costumes
-  // ne s'écrit pas.
+  // Tant que la liste n'a pas dit le plafond des costumes, leur jauge ne se
+  // montre pas.
   probe.sample.view.costume_capacity = 0;
   probe.Settle();
-  CHECK(probe.state.title ==
-        "Armurerie  9/3000 pièces · " + sets + "###" + ro::ui::kArmoryWindowId);
+  CHECK_FALSE(gauge(ArmoryGaugeKind::kCostumes).shown);
+  CHECK(gauge(ArmoryGaugeKind::kPieces).shown);
 
-  // Une fois la liste reçue, un plafond nul s'écrit : l'étagère est fermée.
+  // Une fois la liste reçue, un plafond nul s'écrit, et la jauge est pleine :
+  // l'étagère est fermée.
   probe.sample.view.shelves_known = true;
   probe.Settle();
-  CHECK(probe.state.title ==
-        "Armurerie  9/3000 pièces · 5/0 costumes · " + sets + "###" + ro::ui::kArmoryWindowId);
-  probe.sample.view.piece_capacity = 0;
+  CHECK(gauge(ArmoryGaugeKind::kCostumes).label == "5/0 costumes");
+  CHECK(gauge(ArmoryGaugeKind::kCostumes).tone == ArmoryGaugeTone::kFull);
+
+  // PRÈS DU PLAFOND, la jauge prévient, puis se dit pleine.
+  probe.sample.view.piece_capacity = kNearCapacity;
   probe.Settle();
-  CHECK(probe.state.title ==
-        "Armurerie  9/0 pièces · 5/0 costumes · " + sets + "###" + ro::ui::kArmoryWindowId);
+  CHECK(gauge(ArmoryGaugeKind::kPieces).tone == ArmoryGaugeTone::kNear);
+  probe.sample.view.piece_capacity = kFullCapacity;
+  probe.Settle();
+  CHECK(gauge(ArmoryGaugeKind::kPieces).tone == ArmoryGaugeTone::kFull);
+  CHECK(gauge(ArmoryGaugeKind::kPieces).share == 1.0F);
+}
+
+TEST_CASE("Armurerie, étagères : les seuils de couleur d'une jauge", "[ui][armory][shelves]") {
+  using ro::ui::ArmoryGaugeToneOf;
+  CHECK(ArmoryGaugeToneOf(79, 100) == ArmoryGaugeTone::kCalm);
+  CHECK(ArmoryGaugeToneOf(80, 100) == ArmoryGaugeTone::kNear);
+  CHECK(ArmoryGaugeToneOf(94, 100) == ArmoryGaugeTone::kNear);
+  CHECK(ArmoryGaugeToneOf(95, 100) == ArmoryGaugeTone::kFull);
+  CHECK(ArmoryGaugeToneOf(120, 100) == ArmoryGaugeTone::kFull);
+  // Sans plafond, la couleur ne dit rien : c'est la jauge qui sait si
+  // l'étagère est fermée.
+  CHECK(ArmoryGaugeToneOf(5, 0) == ArmoryGaugeTone::kCalm);
 }
 
 TEST_CASE("Armurerie, étagères : l'Inventory ne propose pas une étagère pleine",
