@@ -47,6 +47,7 @@ bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNa
   }
   sources_ = std::move(now);
   composed_ = true;
+  ++revision_;
 
   const std::span<const ro::sim::ArmorySet> sets = armory.sets();
   views_.assign(sets.size(), ro::ui::ArmorySetView{});

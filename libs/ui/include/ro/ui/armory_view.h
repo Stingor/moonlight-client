@@ -291,6 +291,10 @@ struct ArmoryView {
   // Une pièce qui change d'état sans que la révision bouge resterait à sa place
   // d'avant.
   std::uint32_t revision = 0;
+  // CHANGE À CHAQUE RECOMPOSITION DES SETS, celle qu'un autre job du
+  // personnage cause comprise : elle refait la grille des sets, que le job
+  // filtre (`ArmorySetView::job_here`) sans que `revision` le sache.
+  std::uint32_t sets_revision = 0;
   // LES PLAFONDS DU SERVEUR, pour le titre : celui des pièces, celui des
   // costumes, celui des sets. Un plafond nul ne s'écrit pas, sauf celui d'une
   // étagère que `shelves_known` dit reçu.

@@ -112,6 +112,16 @@ TEST_CASE("Armurerie : la grille ne montre d'abord que les sets du job", "[ui][a
     CHECK(probe.state.set_order.size() == probe.sample.sets.size());
     CHECK(probe.state.set_order_hidden == 0);
   }
+  SECTION("un autre job refait la grille, la révision des pièces telle quelle") {
+    // UN COSTUME ENFILÉ : aucun job ne se lit, et tous les sets en sont.
+    for (ArmorySetView& set : probe.sample.sets) {
+      set.job_here = true;
+    }
+    ++probe.sample.view.sets_revision;
+    probe.Settle();
+    CHECK(probe.state.set_order.size() == probe.sample.sets.size());
+    CHECK(probe.state.set_order_hidden == 0);
+  }
   SECTION("la recherche s'y ajoute, et la case compte ce qu'elle seule cache") {
     probe.Search(kOtherJobSetName);
     CHECK(probe.state.set_order.empty());

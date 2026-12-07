@@ -59,6 +59,9 @@ class ArmorySetViews {
   // `Refresh` qui recompose.
   [[nodiscard]] std::span<const ro::ui::ArmorySetView> sets() const noexcept { return views_; }
 
+  // CHANGE À CHAQUE COMPOSITION : la grille des sets se refait avec elle.
+  [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
+
   // Oublie tout : la prochaine composition se fera.
   void Forget() noexcept { composed_ = false; }
 
@@ -87,6 +90,7 @@ class ArmorySetViews {
   std::vector<std::string> jobs_;
   std::vector<ro::ui::ArmorySetPlaceView> places_;
   Sources sources_;
+  std::uint32_t revision_ = 0;
   bool composed_ = false;
 };
 

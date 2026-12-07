@@ -653,12 +653,13 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view) {
   RefreshArmoryPieceIndex(state, view);
   const std::string_view needle(state.search);
   if (state.set_order_ready && state.set_order_revision == view.revision &&
-      state.set_order_search == needle &&
+      state.set_order_sets_revision == view.sets_revision && state.set_order_search == needle &&
       state.set_order_wearable_only == state.sets_wearable_only) {
     return;
   }
   state.set_order_ready = true;
   state.set_order_revision = view.revision;
+  state.set_order_sets_revision = view.sets_revision;
   state.set_order_search.assign(needle);
   state.set_order_wearable_only = state.sets_wearable_only;
   state.set_order.clear();

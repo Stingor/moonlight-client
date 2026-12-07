@@ -167,3 +167,31 @@ TEST_CASE("Armurerie, organisation : la marque part avec le verrou, et la vue su
   CHECK(bench.SetView(kFirst).color == 0);
   CHECK(bench.desk.notice().empty());
 }
+
+TEST_CASE("Armurerie, organisation : un costume enfilé refait la grille des sets",
+          "[app][armory][organize]") {
+  constexpr std::uint32_t kSelf = 150'001;
+  constexpr std::uint16_t kKnightJob = 7;
+  constexpr std::uint16_t kSniperJob = 4012;
+  constexpr std::uint16_t kWeddingJob = 22;
+  Bench bench;
+  bench.Open();
+  bench.Feed(ArmorySetFrame({.set_no = kSecond, .order = 2, .job = kSniperJob, .name = "Deux"}));
+  bench.world.set_player_id(kSelf);
+  ro::sim::Actor self;
+  self.id = kSelf;
+  self.kind = ro::sim::ActorKind::kPlayer;
+  self.look.job = kKnightJob;
+  bench.world.Spawn(self);
+  CHECK_FALSE(bench.SetView(kSecond).job_here);
+  const std::uint32_t knight_revision = bench.desk.view().sets_revision;
+  const std::uint32_t pieces_revision = bench.desk.view().revision;
+
+  // SOUS LE COSTUME, aucun job ne se lit : tous les sets en sont. Seuls les
+  // sets se sont recomposés, et leur révision le dit.
+  self.look.job = kWeddingJob;
+  bench.world.Spawn(self);
+  CHECK(bench.SetView(kSecond).job_here);
+  CHECK(bench.desk.view().sets_revision != knight_revision);
+  CHECK(bench.desk.view().revision == pieces_revision);
+}

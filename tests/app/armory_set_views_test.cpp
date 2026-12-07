@@ -79,8 +79,10 @@ TEST_CASE("Armurerie : un set est du job du personnage, ou d'aucun job", "[app][
   CHECK_FALSE(JobHere(views, kSniperSet));
   CHECK(JobHere(views, kNoJobSet));
 
-  SECTION("un autre job recompose") {
+  SECTION("un autre job recompose, et la révision le dit") {
+    const std::uint32_t before = views.revision();
     REQUIRE(views.Refresh(armory, nullptr, {}, kSniperJob));
+    CHECK(views.revision() != before);
     CHECK_FALSE(JobHere(views, kKnightSet));
     CHECK(JobHere(views, kSniperSet));
     CHECK(JobHere(views, kNoJobSet));

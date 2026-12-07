@@ -92,13 +92,14 @@ struct ArmoryWindowState {
   bool sets_wearable_only = true;
 
   // L'ORDRE DES CARTES : des rangs dans `sets`, filtrés par la recherche et la
-  // case, et triés, refaits quand la révision, la recherche ou la case change.
-  // `set_order_hidden` compte les sets que la case seule écarte.
+  // case, et triés, refaits quand l'une des deux révisions, la recherche ou la
+  // case change. `set_order_hidden` compte les sets que la case seule écarte.
   std::vector<int> set_order;
   int set_order_hidden = 0;
   bool set_order_ready = false;
   bool set_order_wearable_only = false;
   std::uint32_t set_order_revision = 0;
+  std::uint32_t set_order_sets_revision = 0;
   std::string set_order_search;
 
   // L'INDEX DES PIÈCES PAR NUMÉRO : des couples (numéro, rang dans `pieces`)
