@@ -211,8 +211,18 @@ void DrawNewCard(const ArmoryView& view, const SkinArt& art, ImVec2 size,
 // crée un set. Seules les rangées visibles se posent.
 void DrawGrid(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
               float bottom_room, ArmoryWindowAction& action) {
+  static_cast<void>(DrawArmoryWearableBox("sets_portables", &state.sets_wearable_only, view, art));
+  if (ImGui::IsItemHovered()) {
+    SkinTooltipFormat("%s", core::Tr("Cache les sets faits pour un autre job. Un set fait pour "
+                                     "aucun job se montre toujours."));
+  }
   RefreshArmorySetOrder(state, view);
-  if (state.set_order.empty() && !view.sets.empty()) {
+  if (state.set_order.empty() && state.set_order_hidden > 0) {
+    std::array<char, 128> hidden = {};
+    std::snprintf(hidden.data(), hidden.size(),
+                  core::Tr("Aucun set de ce job : la case en cache %d."), state.set_order_hidden);
+    FaintText(hidden.data());
+  } else if (state.set_order.empty() && !view.sets.empty()) {
     FaintText(core::Tr("Aucun set ne répond à la recherche."));
   } else if (view.sets.empty() && view.loading) {
     FaintText(core::Tr("Réception de la liste..."));

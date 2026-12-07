@@ -534,17 +534,26 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view) {
   RefreshArmoryPieceIndex(state, view);
   const std::string_view needle(state.search);
   if (state.set_order_ready && state.set_order_revision == view.revision &&
-      state.set_order_search == needle) {
+      state.set_order_search == needle &&
+      state.set_order_wearable_only == state.sets_wearable_only) {
     return;
   }
   state.set_order_ready = true;
   state.set_order_revision = view.revision;
   state.set_order_search.assign(needle);
+  state.set_order_wearable_only = state.sets_wearable_only;
   state.set_order.clear();
+  state.set_order_hidden = 0;
   for (std::size_t rank = 0; rank < view.sets.size(); ++rank) {
-    if (ArmorySetMatches(state, view, view.sets[rank], needle)) {
-      state.set_order.push_back(static_cast<int>(rank));
+    const ArmorySetView& set = view.sets[rank];
+    if (!ArmorySetMatches(state, view, set, needle)) {
+      continue;
     }
+    if (state.sets_wearable_only && !set.job_here) {
+      ++state.set_order_hidden;
+      continue;
+    }
+    state.set_order.push_back(static_cast<int>(rank));
   }
   std::ranges::stable_sort(state.set_order, [&](int left, int right) {
     const ArmorySetView& first = view.sets[static_cast<std::size_t>(left)];

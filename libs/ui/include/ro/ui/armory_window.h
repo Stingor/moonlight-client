@@ -160,6 +160,9 @@ struct ArmorySetView {
   std::uint16_t order = 0;
   // Le job pour lequel il est fait, déjà traduit ; vide : aucun.
   std::string_view job;
+  // FAIT POUR LE JOB DU PERSONNAGE CONNECTÉ — le même numéro de job —, ou pour
+  // aucun : la case « Portables par… » de la grille ne montre que ceux-là.
+  bool job_here = true;
   // LES PLACES QU'IL DÉCLARE, une pastille chacune sur sa carte. Une place
   // que la fiche montre sans qu'il la déclare est libre.
   std::span<const ArmorySetPlaceView> places;
@@ -413,10 +416,17 @@ struct ArmoryWindowState {
   // au niveau de la fenêtre, pas sous l'onglet.
   bool delete_asked = false;
 
-  // L'ORDRE DES CARTES : des rangs dans `sets`, filtrés par la recherche et
-  // triés, refaits quand la révision ou la recherche change.
+  // LES SEULS SETS DU JOB DU PERSONNAGE, et ceux d'aucun job : la case
+  // « Portables par… » de la grille. Cochée d'usine. Voir `ArmorySetView::job_here`.
+  bool sets_wearable_only = true;
+
+  // L'ORDRE DES CARTES : des rangs dans `sets`, filtrés par la recherche et la
+  // case, et triés, refaits quand la révision, la recherche ou la case change.
+  // `set_order_hidden` compte les sets que la case seule écarte.
   std::vector<int> set_order;
+  int set_order_hidden = 0;
   bool set_order_ready = false;
+  bool set_order_wearable_only = false;
   std::uint32_t set_order_revision = 0;
   std::string set_order_search;
 

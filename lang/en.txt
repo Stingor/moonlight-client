@@ -407,6 +407,12 @@ tr: Reach 5,000 points in a game of Rojeweled.
 fr: Au-delà de 100 %, le micro est amplifié.
 tr: Above 100 %, the microphone is amplified.
 
+fr: Cache les sets faits pour un autre job. Un set fait pour aucun job se montre toujours.
+tr: Hides the sets made for another job. A set made for no job always shows.
+
+fr: Aucun set de ce job : la case en cache %d.
+tr: No set for this job: the box hides %d.
+
 fr: Aucun set ne répond à la recherche.
 tr: No set matches the search.
 

@@ -183,17 +183,7 @@ void DrawFamilyFilters(ArmoryWindowState& state, const SkinArt& art) {
 
 // Les trois cases et le tri, sur une ligne quand elle tient.
 void DrawFilterLine(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art) {
-  std::array<char, 96> wearable = {};
-  if (view.character_name.empty()) {
-    std::snprintf(wearable.data(), wearable.size(), "%s###portables",
-                  core::Tr("Portables par ce personnage"));
-  } else {
-    const std::string name(view.character_name);
-    std::array<char, 64> by_name = {};
-    std::snprintf(by_name.data(), by_name.size(), core::Tr("Portables par %s"), name.c_str());
-    std::snprintf(wearable.data(), wearable.size(), "%s###portables", by_name.data());
-  }
-  static_cast<void>(SkinCheckBox(wearable.data(), &state.wearable_only, art));
+  static_cast<void>(DrawArmoryWearableBox("portables", &state.wearable_only, view, art));
   ImGui::SameLine();
   std::array<char, 64> outside = {};
   std::snprintf(outside.data(), outside.size(), "%s###hors_set", core::Tr("Hors set"));
@@ -563,6 +553,21 @@ void FoldArmoryAlike(const ArmoryView& view, std::vector<int>& order, std::vecto
     counts.push_back(1);
   }
   order = std::move(kept);
+}
+
+bool DrawArmoryWearableBox(const char* id, bool* value, const ArmoryView& view,
+                           const SkinArt& art) {
+  std::array<char, 96> wearable = {};
+  if (view.character_name.empty()) {
+    std::snprintf(wearable.data(), wearable.size(), "%s###%s",
+                  core::Tr("Portables par ce personnage"), id);
+  } else {
+    const std::string name(view.character_name);
+    std::array<char, 64> by_name = {};
+    std::snprintf(by_name.data(), by_name.size(), core::Tr("Portables par %s"), name.c_str());
+    std::snprintf(wearable.data(), wearable.size(), "%s###%s", by_name.data(), id);
+  }
+  return SkinCheckBox(wearable.data(), value, art);
 }
 
 void DrawArmoryGroupButton(ArmoryWindowState& state, const SkinArt& art) {

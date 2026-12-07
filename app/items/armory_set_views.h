@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -32,6 +33,11 @@ namespace moonclient {
 [[nodiscard]] bool ArmorySetWearableHere(const ro::sim::ArmorySet& set,
                                          const ro::sim::Armory& armory);
 
+// LE JOB DU PERSONNAGE CONNECTÉ, depuis le corps que le serveur montre : à
+// pied pour un corps monté ; aucun sous un costume, qui ne dit plus rien du
+// job — tous les sets se montrent alors.
+[[nodiscard]] std::optional<std::uint16_t> ArmoryCharacterJob(std::uint16_t shown_job) noexcept;
+
 class ArmorySetViews {
  public:
   // Recompose les vues quand l'une de leurs sources a changé : les listes, les
@@ -41,8 +47,13 @@ class ArmorySetViews {
   // `awaited` : LES SETS QU'UN ENCHAÎNEMENT ATTEND, triés. Ils se disent en
   // attente comme sous une commande de set en vol : un geste sur l'une de
   // leurs places, pendant le dépôt, serait écrasé par la place qui suit.
+  //
+  // `character_job` : LE JOB DU PERSONNAGE CONNECTÉ. Un set est dit de son job
+  // (`ArmorySetView::job_here`) quand il est fait pour ce numéro de job
+  // exactement, ou pour aucun ; sans job connu, tous le sont.
   bool Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNames* jobs,
-               std::span<const std::uint16_t> awaited = {});
+               std::span<const std::uint16_t> awaited = {},
+               std::optional<std::uint16_t> character_job = std::nullopt);
 
   // ⚠ DES VUES SUR CETTE COMPOSITION : elles valent jusqu'au prochain
   // `Refresh` qui recompose.
@@ -65,6 +76,7 @@ class ArmorySetViews {
     std::uint32_t orders = 0;
     const ro::vfs::JobNames* jobs = nullptr;
     std::vector<std::uint16_t> awaited;
+    std::optional<std::uint16_t> character_job;
     bool operator==(const Sources&) const = default;
   };
 

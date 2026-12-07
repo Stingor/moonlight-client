@@ -52,6 +52,8 @@ struct Session {
   state.outside_sets_only = true;
   state.favorites_only = true;
   state.group_alike = true;
+  // La case des sets, cochée d'usine, se décoche.
+  state.sets_wearable_only = false;
   // Le dernier tri : son rang se relit.
   state.sort = ArmorySort::kFavorite;
   state.sort_descending = true;
@@ -90,6 +92,7 @@ TEST_CASE("Armurerie : l'onglet, les tris et les filtres reviennent à la séanc
   CHECK(state.outside_sets_only);
   CHECK(state.favorites_only);
   CHECK(state.group_alike);
+  CHECK_FALSE(state.sets_wearable_only);
   CHECK(state.sort == tuned.sort);
   CHECK(state.sort_descending);
   CHECK(state.on_me_header.key == tuned.on_me_header.key);
@@ -113,6 +116,7 @@ TEST_CASE("Armurerie : sans fichier, la fenêtre garde ses défauts", "[app][arm
   CHECK(state.family == fresh.family);
   CHECK(state.wearable_only == fresh.wearable_only);
   CHECK(state.outside_sets_only == fresh.outside_sets_only);
+  CHECK(state.sets_wearable_only);
   CHECK(state.sort == fresh.sort);
   CHECK(state.sort_descending == fresh.sort_descending);
   CHECK(state.on_me_header.key == fresh.on_me_header.key);

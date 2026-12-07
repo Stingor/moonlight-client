@@ -63,8 +63,8 @@ class ArmoryOptions {
   [[nodiscard]] bool store_replaced() const noexcept { return store_replaced_; }
 
   // LA FENÊTRE RETROUVÉE D'UNE SÉANCE À L'AUTRE : l'onglet ouvert, le tri de
-  // chaque onglet et ses filtres — la famille et les deux cases de l'onglet
-  // Pièces, l'acquisition et l'emplacement de l'onglet Costumes. Pas la
+  // chaque onglet et ses filtres — la famille et les cases de l'onglet
+  // Pièces, celle de l'onglet Sets, l'acquisition et l'emplacement de l'onglet Costumes. Pas la
   // recherche. Une valeur du fichier qui ne nomme plus rien retombe sur le
   // défaut de la fenêtre, sans un mot.
   //
@@ -84,6 +84,7 @@ class ArmoryOptions {
     bool outside_sets_only = false;
     bool favorites_only = false;
     bool group_alike = false;
+    bool sets_wearable_only = true;
     int pieces_sort = 0;
     bool pieces_descending = false;
     int on_me_sort = 0;

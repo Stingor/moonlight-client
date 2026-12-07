@@ -138,7 +138,9 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   // ⚠ LA RÉVISION DE LA VUE EST CELLE DES PIÈCES : elles se recomposent aussi
   // quand un set change, puisqu'elles portent les sets qui les citent.
   pieces_.Refresh(armory_, world.inventory(), tables);
-  sets_.Refresh(armory_, tables.jobs, AwaitedSets());
+  const ro::sim::Actor* const self = world.player();
+  sets_.Refresh(armory_, tables.jobs, AwaitedSets(),
+                self != nullptr ? ArmoryCharacterJob(self->look.job) : std::nullopt);
   view_.pieces = pieces_.pieces();
   view_.bag_items = pieces_.bag_items();
   // ⚠ CE QUE LE CACHE TIENT DÉJÀ, posé tout de suite : une composition refaite

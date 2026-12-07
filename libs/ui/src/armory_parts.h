@@ -120,7 +120,12 @@ void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const 
 // a produits a changé depuis la dernière fois.
 void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view);
 
-// Refait l'ordre des cartes de set, si la révision ou la recherche a changé.
+// LA CASE « PORTABLES PAR <personnage> », sous l'identifiant `id` : le même
+// texte aux onglets Pièces et Sets, chacun sur son filtre.
+bool DrawArmoryWearableBox(const char* id, bool* value, const ArmoryView& view, const SkinArt& art);
+
+// Refait l'ordre des cartes de set, si la révision, la recherche ou la case
+// des sets portables a changé.
 void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 
 // LA HAUTEUR D'UNE LIGNE DE LA TABLE : son icône, ou ses deux lignes de texte.

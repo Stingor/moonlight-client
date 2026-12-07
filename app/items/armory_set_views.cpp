@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "ro/render/shown_job.h"
+
 namespace moonclient {
 
 ro::ui::ArmoryLayer ArmoryLayerOf(ro::sim::ArmorySetLayer layer) noexcept {
@@ -25,12 +27,21 @@ bool ArmorySetWearableHere(const ro::sim::ArmorySet& set, const ro::sim::Armory&
   return true;
 }
 
+std::optional<std::uint16_t> ArmoryCharacterJob(std::uint16_t shown_job) noexcept {
+  if (ro::render::IsCostumeJob(shown_job)) {
+    return std::nullopt;
+  }
+  return static_cast<std::uint16_t>(ro::render::FootJobOf(shown_job));
+}
+
 bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNames* jobs,
-                             std::span<const std::uint16_t> awaited) {
+                             std::span<const std::uint16_t> awaited,
+                             std::optional<std::uint16_t> character_job) {
   Sources now{.lists = armory.revision(),
               .orders = armory.orders_revision(),
               .jobs = jobs,
-              .awaited = {awaited.begin(), awaited.end()}};
+              .awaited = {awaited.begin(), awaited.end()},
+              .character_job = character_job};
   if (composed_ && now == sources_) {
     return false;
   }
@@ -71,6 +82,8 @@ bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNa
     view.kind = ArmoryLayerOf(set.kind);
     view.order = set.order;
     view.job = jobs_[rank];
+    view.job_here =
+        set.job == ro::sim::kArmoryNoJob || !character_job.has_value() || set.job == *character_job;
     view.places = places.subspan(place_starts[rank], place_starts[rank + 1] - place_starts[rank]);
     view.wearable_here = ArmorySetWearableHere(set, armory);
     view.pending =
