@@ -135,12 +135,8 @@ std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece) {
 
 namespace {
 
-// L'INFOBULLE : tout ce que la ligne abrège, puis la note de l'appelant.
-void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
-                      std::string_view note = {}) {
-  if (!BeginSkinTooltip()) {
-    return;
-  }
+// LA FICHE D'UNE PIÈCE : tout ce que la ligne abrège.
+void DrawPieceCard(const ArmoryPieceView& piece, const ArmoryView& view) {
   Unformatted(piece.name);
   for (const std::string_view card : piece.cards) {
     ImGui::BulletText("%s", std::string(card).c_str());
@@ -157,6 +153,34 @@ void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
     }
   }
   ImGui::TextDisabled("%s", ArmoryPiecePlaceText(piece).c_str());
+}
+
+// L'INFOBULLE : la fiche de la pièce, à côté de celle des pièces portées au
+// même emplacement quand le réglage le veut, puis la note de l'appelant.
+// ⚠ DEUX FICHES, SANS CALCUL : la fenêtre ne connaît pas les statistiques.
+void DrawPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
+                      const ArmoryWindowState& state, std::string_view note = {}) {
+  if (!BeginSkinTooltip()) {
+    return;
+  }
+  const std::array<const ArmoryPieceView*, 2> worn = state.compare_worn
+                                                         ? ArmoryWornAlongside(view, piece)
+                                                         : std::array<const ArmoryPieceView*, 2>{};
+  if (worn[0] == nullptr) {
+    DrawPieceCard(piece, view);
+  } else if (ImGui::BeginTable("##comparer", 2,
+                               ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_BordersInnerV)) {
+    ImGui::TableNextColumn();
+    DrawPieceCard(piece, view);
+    ImGui::TableNextColumn();
+    FaintText(core::Tr("Portée en ce moment"));
+    for (const ArmoryPieceView* other : worn) {
+      if (other != nullptr) {
+        DrawPieceCard(*other, view);
+      }
+    }
+    ImGui::EndTable();
+  }
   if (!note.empty()) {
     ImGui::Separator();
     Unformatted(note);
@@ -303,8 +327,8 @@ void DragArmoryPiece(const ArmoryPieceView& piece, ArmoryPieceDrag carried) {
 }
 
 void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
-                            std::string_view note) {
-  DrawPieceTooltip(piece, view, note);
+                            const ArmoryWindowState& state, std::string_view note) {
+  DrawPieceTooltip(piece, view, state, note);
 }
 
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
@@ -348,7 +372,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   if (ImGui::IsItemHovered()) {
     NoteHovered(piece, action);
     action.hovered_id = piece.item_id;
-    DrawPieceTooltip(piece, view);
+    DrawPieceTooltip(piece, view, state);
   }
   // MAJ + CLIC DROIT : l'étoile, comme dans le sac, à la place du menu. Au
   // relâchement, comme le menu qui s'ouvre sur le même bouton.

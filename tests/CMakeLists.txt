@@ -896,6 +896,7 @@ add_executable(ro_tests
     ui/armory_set_places_test.cpp
     ui/armory_set_tally_test.cpp
     ui/armory_set_readiness_test.cpp
+    ui/armory_compare_test.cpp
     ui/armory_window_test.cpp
     ui/armory_deposit_targets_test.cpp
     ui/mvp_tracker_parts_test.cpp

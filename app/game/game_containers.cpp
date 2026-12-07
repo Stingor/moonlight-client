@@ -50,6 +50,7 @@
 #include "items/transfer_hold.h"
 #include "options/armory_options.h"
 #include "options/companion_zones_memory.h"
+#include "options/description_options.h"
 #include "options/option_pages.h"
 #include "quest/quest_npc_node.h"
 #include "world/actor_view.h"
@@ -256,6 +257,7 @@ void Game::StageContainers() {
   if (settings_->options().pages().armory->NoteWindow(*windows_.armory)) {
     settings_->file().Touch();
   }
+  windows_.armory->compare_worn = settings_->options().descriptions().compare();
   if (windows_.armory->open) {
     // Les deux mains d'une arme se lisent dans la base du serveur.
     database_.Read();

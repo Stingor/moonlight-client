@@ -328,7 +328,7 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   if (piece != nullptr && ImGui::IsItemHovered()) {
     action.hovered_piece = piece->piece_no;
     action.hovered_id = piece->item_id;
-    DrawArmoryPieceTooltip(*piece, view, ArmoryPlaceShortcutsText());
+    DrawArmoryPieceTooltip(*piece, view, state, ArmoryPlaceShortcutsText());
   }
   // LA CIBLE AVANT LE MENU : elle se rattache au dernier objet posé, la place.
   ImDrawList* const into = ImGui::GetWindowDrawList();
@@ -474,7 +474,7 @@ void DrawPickerRow(ArmoryWindowState& state, const ArmoryView& view, const Armor
       action.hovered_piece = piece.piece_no;
     }
     action.hovered_id = piece.item_id;
-    DrawArmoryPieceTooltip(piece, view, PickerNote(piece, choice));
+    DrawArmoryPieceTooltip(piece, view, state, PickerNote(piece, choice));
   }
   if (chosen && picker.place.has_value()) {
     action.verb = piece.bag_item ? ArmoryVerb::kDepositToPlace : ArmoryVerb::kSetPlace;

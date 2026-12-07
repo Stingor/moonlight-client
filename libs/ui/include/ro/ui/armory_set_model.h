@@ -227,6 +227,13 @@ void PerformArmorySetGesture(ArmorySetGesture gesture, const ArmorySetView& set,
 // LES COMPTES DE LA FICHE : « 7 rangées · 1 sur moi · 1 sur Lyra ».
 [[nodiscard]] std::string ArmorySetCounts(const ArmorySetTally& tally);
 
+// LES PIÈCES PORTÉES À L'EMPLACEMENT DE `piece`, pour l'y comparer : de la
+// même famille, et pour une coiffe ou un costume, sur une place commune. Deux
+// au plus — les deux accessoires —, prises parmi les pièces puis les objets
+// du sac. Rien quand `piece` est elle-même portée.
+[[nodiscard]] std::array<const ArmoryPieceView*, 2> ArmoryWornAlongside(
+    const ArmoryView& view, const ArmoryPieceView& piece);
+
 // ── CE QUI MANQUE À UN SET AVANT DE LE PORTER ─────────────────────────────
 //
 // 🔴 UNE ANNONCE, PAS UN VERDICT : elle se tire de ce que la fenêtre sait déjà,

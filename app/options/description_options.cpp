@@ -103,8 +103,8 @@ void DescriptionOptions::Compose() {
       .id = DescriptionRowId(DescriptionRow::kCompare),
       .label = Tr("Comparer avec l'item porté"),
       .help = Tr("La description d'une pièce montre à côté celle de la pièce portée au même "
-                 "emplacement, comme au client. La case « Comparer » de la fenêtre règle la "
-                 "même chose."),
+                 "emplacement, comme au client, et l'infobulle d'une pièce de l'armurerie "
+                 "aussi. La case « Comparer » de la fenêtre règle la même chose."),
       .kind = OptionKind::kToggle,
       .on = compare_});
   rows_.push_back(OptionRowView{.id = DescriptionRowId(DescriptionRow::kBookFirstPage),

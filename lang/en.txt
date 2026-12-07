@@ -1205,6 +1205,9 @@ tr: %s. The set will be worn without:
 fr: Une annonce : le serveur décide au moment du geste.
 tr: A forecast: the server decides when you act.
 
+fr: Portée en ce moment
+tr: Worn right now
+
 fr: Prendre et porter
 tr: Take and wear
 
@@ -16285,8 +16288,8 @@ tr: Compare
 fr: Comparer avec l'item porté
 tr: Compare with the worn item
 
-fr: La description d'une pièce montre à côté celle de la pièce portée au même emplacement, comme au client. La case « Comparer » de la fenêtre règle la même chose.
-tr: An equipment's description shows, next to it, the one of the piece worn in the same slot, as in the client. The window's « Compare » box sets the same thing.
+fr: La description d'une pièce montre à côté celle de la pièce portée au même emplacement, comme au client, et l'infobulle d'une pièce de l'armurerie aussi. La case « Comparer » de la fenêtre règle la même chose.
+tr: An equipment's description shows, next to it, the one of the piece worn in the same slot, as in the client, and so does the tooltip of an armory piece. The window's « Compare » box sets the same thing.
 
 fr: Équipé
 tr: Equipped

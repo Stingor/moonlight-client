@@ -45,7 +45,8 @@ class DescriptionOptions {
   // ⚠ BORNÉ : le fichier s'édite à la main, et une ancre hors table ou un
   // décalage de dix mille pixels ne doivent pas atteindre la fenêtre.
   [[nodiscard]] ro::ui::DescriptionPlacement placement() const noexcept;
-  // Comparer une pièce à celle qu'on porte au même emplacement. ALLUMÉ par
+  // Comparer une pièce à celle qu'on porte au même emplacement, dans sa
+  // description comme dans l'infobulle d'une pièce de l'armurerie. ALLUMÉ par
   // défaut.
   [[nodiscard]] bool compare() const noexcept { return compare_; }
   // La case « Comparer » de la fenêtre, qui est ce même réglage.

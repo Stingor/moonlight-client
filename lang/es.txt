@@ -1205,6 +1205,9 @@ tr: %s. El set se llevará sin:
 fr: Une annonce : le serveur décide au moment du geste.
 tr: Un aviso: el servidor decide en el momento del gesto.
 
+fr: Portée en ce moment
+tr: Equipada ahora mismo
+
 fr: Prendre et porter
 tr: Tomar y llevar
 
@@ -16285,8 +16288,8 @@ tr: Comparar
 fr: Comparer avec l'item porté
 tr: Comparar con el item equipado
 
-fr: La description d'une pièce montre à côté celle de la pièce portée au même emplacement, comme au client. La case « Comparer » de la fenêtre règle la même chose.
-tr: La descripción de una pieza muestra al lado la de la pieza equipada en la misma ranura, como en el cliente. La casilla « Comparar » de la ventana ajusta lo mismo.
+fr: La description d'une pièce montre à côté celle de la pièce portée au même emplacement, comme au client, et l'infobulle d'une pièce de l'armurerie aussi. La case « Comparer » de la fenêtre règle la même chose.
+tr: La descripción de una pieza muestra al lado la de la pieza equipada en la misma ranura, como en el cliente, y la descripción emergente de una pieza de la armería también. La casilla « Comparar » de la ventana ajusta lo mismo.
 
 fr: Équipé
 tr: Equipado

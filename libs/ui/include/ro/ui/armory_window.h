@@ -387,6 +387,10 @@ struct ArmoryWindowState {
   // LES PIÈCES IDENTIQUES EN UNE LIGNE, aux onglets Pièces et Sur moi : le
   // bouton « Grouper » du pied le renverse. Voir `FoldArmoryAlike`.
   bool group_alike = false;
+  // L'INFOBULLE D'UNE PIÈCE MONTRE À CÔTÉ CELLE QUE LE PERSONNAGE PORTE au
+  // même emplacement. C'est le réglage « Comparer avec l'item porté » des
+  // descriptions, que `app` recopie à chaque image. Voir `ArmoryWornAlongside`.
+  bool compare_worn = true;
 
   // ── L'onglet Sets ──────────────────────────────────────────────────────────
   // LA FICHE OUVERTE ; vide : la grille. Un set qui disparaît de la vue ramène

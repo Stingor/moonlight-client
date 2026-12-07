@@ -183,9 +183,10 @@ void DrawArmoryClearPlaceZone(const ArmoryView& view, const ArmorySetView& set,
 // La ligne qui dit les raccourcis d'une place occupée, sous son infobulle.
 [[nodiscard]] const char* ArmoryPlaceShortcutsText();
 
-// L'infobulle d'une pièce : tout ce que sa ligne abrège, puis `note`.
+// L'infobulle d'une pièce : tout ce que sa ligne abrège, à côté de la pièce
+// portée au même emplacement si `state` le veut, puis `note`.
 void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
-                            std::string_view note = {});
+                            const ArmoryWindowState& state, std::string_view note = {});
 
 // La ligne sous le nom d'une pièce : ses cards serties, puis ses places
 // libres.

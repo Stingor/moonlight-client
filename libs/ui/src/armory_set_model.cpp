@@ -566,6 +566,36 @@ std::string ArmorySetCounts(const ArmorySetTally& tally) {
   return parts.empty() ? std::string(core::Tr("Set vide")) : parts;
 }
 
+std::array<const ArmoryPieceView*, 2> ArmoryWornAlongside(const ArmoryView& view,
+                                                          const ArmoryPieceView& piece) {
+  std::array<const ArmoryPieceView*, 2> worn{};
+  if (piece.worn) {
+    return worn;
+  }
+  std::size_t found = 0;
+  const auto alongside = [&piece](const ArmoryPieceView& other) {
+    if (!other.worn || other.family != piece.family) {
+      return false;
+    }
+    // Une coiffe a trois places, un costume quatre : il faut en partager une.
+    if (piece.family == ArmoryFamily::kHead) {
+      return (other.general_places & piece.general_places) != 0;
+    }
+    if (piece.family == ArmoryFamily::kCostume) {
+      return (other.costume_places & piece.costume_places) != 0;
+    }
+    return true;
+  };
+  for (const std::span<const ArmoryPieceView> rows : {view.pieces, view.bag_items}) {
+    for (const ArmoryPieceView& other : rows) {
+      if (found < worn.size() && alongside(other)) {
+        worn[found++] = &other;
+      }
+    }
+  }
+  return worn;
+}
+
 std::string ArmorySetReadiness(const ArmorySetTally& tally) {
   std::string line = ReadyPart(tally);
   for (const std::string& part : MissingParts(tally)) {
