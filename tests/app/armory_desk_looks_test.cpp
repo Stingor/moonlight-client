@@ -589,6 +589,25 @@ TEST_CASE("un costume qui n'a qu'un effet de chapeau montre le corps, et l'effet
   CHECK(bench.Silent());
 }
 
+TEST_CASE("le mannequin d'un set à effet se réduit dès sa première image") {
+  constexpr ro::sim::HatEffectId kGlow = 23;
+  constexpr std::uint16_t kBladeSet = 1;
+  constexpr std::size_t kWeaponPlace = 1;
+  Bench bench(true);
+  bench.OpenHeld();
+  bench.Feed(ro::test_support::ArmorySetFrame(
+      {.set_no = kBladeSet, .name = "Lame", .pieces = {{kWeaponPlace, kSwordNo}}}));
+  ro::sim::HatEffectItems hats;
+  hats.Tell(kSword, static_cast<std::int16_t>(kGlow));
+  // AUCUN SET N'A ENCORE ÉTÉ POSÉ : l'onglet revient, ou s'ouvre.
+  bench.desk.Compose(ArmoryTables{.hat_effects = &hats}, bench.world);
+  REQUIRE(bench.desk.view().sets.size() == 1);
+  CHECK(bench.desk.view().sets[0].has_effect);
+  // Sans la table des effets, rien ne s'allume.
+  bench.desk.Compose(ArmoryTables{}, bench.world);
+  CHECK_FALSE(bench.desk.view().sets[0].has_effect);
+}
+
 TEST_CASE("un refus de la demande des looks ne se dit pas : l'onglet le montre") {
   // Le joueur n'a rien demandé : la collection part seule à la prise.
   Bench bench(true);

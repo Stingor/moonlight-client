@@ -52,12 +52,12 @@ class ArmorySetViews {
   void Forget() noexcept { composed_ = false; }
 
   // POSE SUR CHAQUE SET L'IMAGE QUE LE CACHE TIENT, vide tant qu'il n'a pas été
-  // peint, et l'effet de chapeau que son peintre fait vivre. `with_effects` :
-  // les sets dont les pièces allument un effet, triés — leur mannequin se
-  // réduit pour lui faire place, peintre venu ou non. ⚠ APRÈS CHAQUE
-  // `Refresh` : une composition refaite les vide.
+  // peint, et l'effet de chapeau que son peintre fait vivre. Un set dont les
+  // pièces allument un effet (`ArmorySetEffects`) réduit son mannequin pour
+  // lui faire place, peintre venu ou non — et dès sa première image, posé ou
+  // non avant. ⚠ APRÈS CHAQUE `Refresh` : une composition refaite les vide.
   void Dress(const ArmoryMannequins& mannequins, const ArmoryLookEffects& effects,
-             std::span<const std::uint16_t> with_effects) noexcept;
+             const ro::sim::Armory& armory, const ro::sim::HatEffectItems* hat_effects);
 
  private:
   struct Sources {

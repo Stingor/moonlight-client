@@ -266,9 +266,7 @@ class ArmoryDesk {
   // Les effets des mannequins des sets posés, puis leurs images et leurs
   // effets sur les vues.
   void ComposeSetEffects(bool shown, std::span<const std::uint16_t> drawn);
-  void DressSets() noexcept {
-    sets_.Dress(mannequins_, set_effects_, set_effects_drawn_.with_effects);
-  }
+  void DressSets() { sets_.Dress(mannequins_, set_effects_, armory_, tables_.hat_effects); }
   void ReleaseSetEffects() noexcept;
   // LE PANNEAU DE RÉVÉLATION : ses looks, leur rang et leur fondu ; puis,
   // l'atelier passé, leurs pantins.
