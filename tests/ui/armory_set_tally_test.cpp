@@ -28,6 +28,7 @@ TEST_CASE("Armurerie : une pièce plus dans l'Inventory ne compte pas sur moi", 
   std::array<ArmoryPieceView, 2> pieces{};
   pieces[0].piece_no = 1;
   pieces[0].place = ArmoryPlace::kOnMe;
+  pieces[0].wearable_here = true;
   pieces[1].piece_no = 2;
   pieces[1].place = ArmoryPlace::kOnMe;
   pieces[1].lost = true;
@@ -45,7 +46,8 @@ TEST_CASE("Armurerie : une pièce plus dans l'Inventory ne compte pas sur moi", 
   CHECK(tally.on_me == 1);
   CHECK(tally.lost == 1);
   CHECK(tally.Pieces() == 2);
-  CHECK(ro::ui::ArmorySetSummary(set, tally, view) == "1 sur moi · 1 plus dans l'Inventory");
+  // L'armure est prête, la cape non : la carte le dit.
+  CHECK(ro::ui::ArmorySetSummary(set, tally, view) == "1 sur 2 prête · 1 plus dans l'Inventory");
   // L'armure se range ; la cape n'a rien à ranger ni à porter.
   CHECK(ro::ui::ArmorySetGestureUseful(ArmorySetGesture::kStore, tally));
   CHECK(ro::ui::ArmorySetGestureUseful(ArmorySetGesture::kWear, tally));

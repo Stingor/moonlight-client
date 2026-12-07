@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
@@ -56,6 +57,42 @@ void AppendPart(std::string& line, const char* part) {
     line += kArmoryListSeparator;
   }
   line += part;
+}
+
+// CE QUI NE SERA PAS PORTÉ, une part par cause : « 1 sur Lyra », « 1 plus
+// dans l'Inventory », « 2 pas portables ».
+[[nodiscard]] std::vector<std::string> MissingParts(const ArmorySetTally& tally) {
+  std::vector<std::string> parts;
+  std::array<char, 96> part = {};
+  for (const auto& [holder, count] : tally.holders) {
+    const std::string name(holder);
+    std::snprintf(part.data(), part.size(), core::Tr("%d sur %s"), count, name.c_str());
+    parts.emplace_back(part.data());
+  }
+  if (tally.lost > 0) {
+    std::snprintf(part.data(), part.size(), core::Tr("%d plus dans l'Inventory"), tally.lost);
+    parts.emplace_back(part.data());
+  }
+  if (tally.unwearable == 1) {
+    parts.emplace_back(core::Tr("1 pas portable"));
+  } else if (tally.unwearable > 1) {
+    std::snprintf(part.data(), part.size(), core::Tr("%d pas portables"), tally.unwearable);
+    parts.emplace_back(part.data());
+  }
+  return parts;
+}
+
+// « 5 sur 8 prêtes », au singulier jusqu'à une.
+[[nodiscard]] std::string ReadyPart(const ArmorySetTally& tally) {
+  std::array<char, 64> part = {};
+  if (tally.ready <= 1) {
+    std::snprintf(part.data(), part.size(), core::Tr("%d sur %d prête"), tally.ready,
+                  tally.Pieces());
+  } else {
+    std::snprintf(part.data(), part.size(), core::Tr("%d sur %d prêtes"), tally.ready,
+                  tally.Pieces());
+  }
+  return part.data();
 }
 
 // Les comptes d'un bilan, joints ; `with_stored` y ajoute les pièces rangées.
@@ -404,6 +441,7 @@ ArmorySetTally TallyArmorySet(const ArmoryWindowState& state, const ArmoryView& 
     switch (piece->place) {
       case ArmoryPlace::kStored:
         ++tally.stored;
+        ++(piece->wearable_here ? tally.ready : tally.unwearable);
         break;
       case ArmoryPlace::kOnMe:
         if (piece->lost) {
@@ -412,6 +450,7 @@ ArmorySetTally TallyArmorySet(const ArmoryWindowState& state, const ArmoryView& 
         }
         ++tally.on_me;
         tally.worn += piece->worn ? 1 : 0;
+        ++(piece->worn || piece->wearable_here ? tally.ready : tally.unwearable);
         break;
       case ArmoryPlace::kElsewhere: {
         ++tally.elsewhere;
@@ -486,7 +525,7 @@ std::string ArmorySetSummary(const ArmorySetView& set, const ArmorySetTally& tal
   if (tally.WornWhole()) {
     return core::Tr("Porté en ce moment");
   }
-  std::array<char, 160> line = {};
+  std::array<char, 256> line = {};
   if (!set.wearable_here) {
     const std::string job(set.job);
     const std::string character(view.character_name);
@@ -503,6 +542,14 @@ std::string ArmorySetSummary(const ArmorySetView& set, const ArmorySetTally& tal
     }
     return line.data();
   }
+  if (!tally.AllReady()) {
+    const std::string ready = ArmorySetReadiness(tally);
+    if (set.kind != ArmoryLayer::kCostume) {
+      return ready;
+    }
+    std::snprintf(line.data(), line.size(), core::Tr("Costume · %s"), ready.c_str());
+    return line.data();
+  }
   const std::string parts = CountParts(tally, false);
   if (set.kind != ArmoryLayer::kCostume) {
     return parts.empty() ? std::string(core::Tr("Tout est rangé")) : parts;
@@ -517,6 +564,48 @@ std::string ArmorySetSummary(const ArmorySetView& set, const ArmorySetTally& tal
 std::string ArmorySetCounts(const ArmorySetTally& tally) {
   std::string parts = CountParts(tally, true);
   return parts.empty() ? std::string(core::Tr("Set vide")) : parts;
+}
+
+std::string ArmorySetReadiness(const ArmorySetTally& tally) {
+  std::string line = ReadyPart(tally);
+  for (const std::string& part : MissingParts(tally)) {
+    AppendPart(line, part.c_str());
+  }
+  if (tally.free_places == 1) {
+    AppendPart(line, core::Tr("1 place libre"));
+  } else if (tally.free_places > 1) {
+    std::array<char, 64> part = {};
+    std::snprintf(part.data(), part.size(), core::Tr("%d places libres"), tally.free_places);
+    AppendPart(line, part.data());
+  }
+  return line;
+}
+
+std::string ArmorySetWearLabel(const ArmorySetTally& tally, const char* whole) {
+  if (tally.AllReady()) {
+    return whole;
+  }
+  std::array<char, 64> label = {};
+  std::snprintf(label.data(), label.size(), core::Tr("Porter %d sur %d"), tally.ready,
+                tally.Pieces());
+  return label.data();
+}
+
+std::string ArmorySetReadinessDetail(const ArmorySetTally& tally) {
+  if (tally.AllReady()) {
+    return {};
+  }
+  std::array<char, 96> head = {};
+  std::snprintf(head.data(), head.size(), core::Tr("%s. Le set se portera sans :"),
+                ReadyPart(tally).c_str());
+  std::string detail = head.data();
+  for (const std::string& part : MissingParts(tally)) {
+    detail += "\n- ";
+    detail += part;
+  }
+  detail += '\n';
+  detail += core::Tr("Une annonce : le serveur décide au moment du geste.");
+  return detail;
 }
 
 bool ArmorySetMatches(const ArmoryWindowState& state, const ArmoryView& view,

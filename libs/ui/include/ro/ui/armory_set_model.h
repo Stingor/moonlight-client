@@ -177,6 +177,12 @@ struct ArmorySetTally {
   int lost = 0;
   int elsewhere = 0;
   int free_places = 0;
+  // PRÊTES À PORTER : rangées ou sur moi, et portables ici, ou déjà portées.
+  // C'est ce que « Prendre et porter » mettra sur le personnage, si le serveur
+  // ne refuse rien ; le reste est ailleurs, perdu, ou `unwearable`.
+  int ready = 0;
+  // Rangées ou sur moi, mais que ce personnage ne peut pas porter.
+  int unwearable = 0;
   // Les pièces de chaque étage, pour les onglets de la fiche.
   std::array<int, kArmoryLayerCount> layer_pieces{};
   // Les personnages qui tiennent ses pièces sorties, dans l'ordre où elles
@@ -186,6 +192,8 @@ struct ArmorySetTally {
   [[nodiscard]] int Pieces() const noexcept { return stored + on_me + lost + elsewhere; }
   // PORTÉ EN CE MOMENT : chaque pièce du set est sur le personnage.
   [[nodiscard]] bool WornWhole() const noexcept { return Pieces() > 0 && worn == Pieces(); }
+  // TOUT EST PRÊT : le set se portera entier.
+  [[nodiscard]] bool AllReady() const noexcept { return ready == Pieces(); }
 };
 
 [[nodiscard]] ArmorySetTally TallyArmorySet(const ArmoryWindowState& state, const ArmoryView& view,
@@ -218,6 +226,24 @@ void PerformArmorySetGesture(ArmorySetGesture gesture, const ArmorySetView& set,
 
 // LES COMPTES DE LA FICHE : « 7 rangées · 1 sur moi · 1 sur Lyra ».
 [[nodiscard]] std::string ArmorySetCounts(const ArmorySetTally& tally);
+
+// ── CE QUI MANQUE À UN SET AVANT DE LE PORTER ─────────────────────────────
+//
+// 🔴 UNE ANNONCE, PAS UN VERDICT : elle se tire de ce que la fenêtre sait déjà,
+// et le serveur juge au moment du geste.
+
+// « 5 sur 8 prêtes · 2 sur Stingor · 1 plus dans l'Inventory · 1 pas
+// portable · 1 place libre ». Le résumé d'une carte la reprend quand tout
+// n'est pas prêt, et la fiche la montre.
+[[nodiscard]] std::string ArmorySetReadiness(const ArmorySetTally& tally);
+
+// LE LIBELLÉ DE « PRENDRE ET PORTER » : `whole` quand tout est prêt, sinon ce
+// qu'il fera — « Porter 5 sur 8 ».
+[[nodiscard]] std::string ArmorySetWearLabel(const ArmorySetTally& tally, const char* whole);
+
+// L'INFOBULLE DE CE BOUTON : ce qui restera, une cause par ligne. Vide quand
+// tout est prêt.
+[[nodiscard]] std::string ArmorySetReadinessDetail(const ArmorySetTally& tally);
 
 // LE SET RÉPOND-IL À LA RECHERCHE ? Son nom, ou l'une de ses pièces.
 [[nodiscard]] bool ArmorySetMatches(const ArmoryWindowState& state, const ArmoryView& view,

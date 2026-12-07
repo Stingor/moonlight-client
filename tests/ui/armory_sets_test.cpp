@@ -1,13 +1,12 @@
 // LES SETS DE L'ARMURERIE, dessinés hors jeu sur des vues d'essai.
 //
-// Ce qui se vérifie sans écran : le nom d'un set rogné au caractère ; le
-// bilan d'un set, son geste et son résumé ; la grille qui s'ouvre la
-// première, triée, filtrée par la recherche ; le bouton de chaque carte ; la
-// carte qui crée un set et son plafond ; la fiche, ses gestes, son renommage,
-// sa suppression confirmée, ses étages ; une pièce glissée sur une place,
-// jusque depuis l'onglet Pièces ; une pièce ôtée ; à 60 sets et 3 000 pièces,
-// seules les cartes visibles se posent ; et en trois langues, aucun texte ne
-// manque.
+// Ce qui se vérifie sans écran : le nom d'un set rogné au caractère ; le bilan
+// d'un set, son geste et son résumé ; la grille qui s'ouvre la première, triée,
+// filtrée par la recherche ; le bouton de chaque carte ; la carte qui crée un
+// set et son plafond ; la fiche, ses gestes, son renommage, sa suppression
+// confirmée, ses étages ; une pièce glissée sur une place, jusque depuis
+// l'onglet Pièces ; une pièce ôtée ; à 60 sets et 3 000 pièces, seules les
+// cartes visibles se posent ; et en trois langues, aucun texte ne manque.
 
 #include <algorithm>
 #include <array>
@@ -274,8 +273,8 @@ constexpr std::uint16_t kShieldPlace = 1U << 5U;
 constexpr std::uint16_t kAccessoryPlaces = (1U << 3U) | (1U << 7U);
 constexpr std::uint16_t kCostumeTopAndMiddle = (1U << 8U) | (1U << 9U);
 
-// UNE ARMURERIE FAITE À LA MAIN : une arme à deux mains rangée, une armure
-// portée, un accessoire sur Lyra, un bouclier rangé, un costume rangé.
+// UNE ARMURERIE FAITE À LA MAIN, toute portable ici : arme à deux mains,
+// bouclier et costume rangés, armure portée, accessoire sur Lyra.
 struct HandMade {
   std::array<ArmoryPieceView, 5> pieces{};
   std::array<ArmorySetPlaceView, 5> places{};
@@ -292,6 +291,7 @@ struct HandMade {
       pieces[rank].piece_no = static_cast<std::uint32_t>(rank + 1);
       pieces[rank].family = family;
       pieces[rank].place = place;
+      pieces[rank].wearable_here = true;
     };
     piece(0, ArmoryFamily::kWeapon, ArmoryPlace::kStored);
     pieces[0].two_handed = true;
@@ -352,7 +352,7 @@ TEST_CASE("Armurerie : le bilan d'un set, son geste et son résumé", "[ui][armo
   REQUIRE(tally.holders.size() == 1);
   CHECK(tally.holders[0].first == ro::test_support::kSampleHolder);
   CHECK(ro::ui::ArmorySetGestureOf(made.set, tally) == ArmorySetGesture::kWear);
-  CHECK(made.Summary(made.set) == "1 sur moi · 1 sur Lyra · 1 place libre");
+  CHECK(made.Summary(made.set) == "2 sur 3 prêtes · 1 sur Lyra · 1 place libre");
   CHECK(ro::ui::ArmorySetCounts(tally) == "1 rangée · 1 sur moi · 1 sur Lyra · 1 place libre");
 
   SECTION("un autre job : prendre sans porter") {

@@ -1184,6 +1184,27 @@ tr: Take
 fr: Prendre dans l'Inventory
 tr: Take into the Inventory
 
+fr: %d sur %d prête
+tr: %d of %d ready
+
+fr: %d sur %d prêtes
+tr: %d of %d ready
+
+fr: 1 pas portable
+tr: 1 not wearable
+
+fr: %d pas portables
+tr: %d not wearable
+
+fr: Porter %d sur %d
+tr: Wear %d of %d
+
+fr: %s. Le set se portera sans :
+tr: %s. The set will be worn without:
+
+fr: Une annonce : le serveur décide au moment du geste.
+tr: A forecast: the server decides when you act.
+
 fr: Prendre et porter
 tr: Take and wear
 

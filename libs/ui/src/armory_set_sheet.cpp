@@ -671,8 +671,9 @@ void DrawGestures(ArmoryWindowState& state, const ArmoryView& view, const Armory
     const char* label;
     bool useful;
   };
+  const std::string wear = ArmorySetWearLabel(tally, core::Tr("Prendre et porter"));
   const std::array<Gesture, 3> gestures = {
-      Gesture{ArmorySetGesture::kWear, core::Tr("Prendre et porter"),
+      Gesture{ArmorySetGesture::kWear, wear.c_str(),
               set.wearable_here && !tally.WornWhole() &&
                   ArmorySetGestureUseful(ArmorySetGesture::kWear, tally)},
       Gesture{ArmorySetGesture::kTake, core::Tr("Prendre dans l'Inventory"),
@@ -694,9 +695,13 @@ void DrawGestures(ArmoryWindowState& state, const ArmoryView& view, const Armory
       PerformArmorySetGesture(shown.gesture, set, state, action);
     }
     ImGui::EndDisabled();
-    if (shown.gesture == ArmorySetGesture::kWear && !set.wearable_here &&
+    if (shown.gesture == ArmorySetGesture::kWear &&
         ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-      SkinTooltipFormat("%s", core::Tr("Ce personnage ne peut pas porter ce set."));
+      if (!set.wearable_here) {
+        SkinTooltipFormat("%s", core::Tr("Ce personnage ne peut pas porter ce set."));
+      } else if (const std::string detail = ArmorySetReadinessDetail(tally); !detail.empty()) {
+        SkinTooltipFormat("%s", detail.c_str());
+      }
     }
     next_x = ImGui::GetItemRectMax().x + gap;
   }
@@ -736,6 +741,9 @@ void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const 
   const ArmorySetTally tally = TallyArmorySet(state, view, set);
   DrawHeader(state, view, set, tally, art, action);
   if (state.open_set.has_value()) {
+    if (set.wearable_here && !tally.WornWhole() && !tally.AllReady()) {
+      FaintText(ArmorySetReadiness(tally));
+    }
     DrawWarnings(state, view, set);
     DrawLayerSwitch(state, set, tally, art);
     // L'AIDE, tant qu'une place attend sa pièce et qu'un clic peut la donner.

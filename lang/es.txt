@@ -1184,6 +1184,27 @@ tr: Tomar
 fr: Prendre dans l'Inventory
 tr: Tomar al Inventory
 
+fr: %d sur %d prête
+tr: %d de %d lista
+
+fr: %d sur %d prêtes
+tr: %d de %d listas
+
+fr: 1 pas portable
+tr: 1 no equipable
+
+fr: %d pas portables
+tr: %d no equipables
+
+fr: Porter %d sur %d
+tr: Llevar %d de %d
+
+fr: %s. Le set se portera sans :
+tr: %s. El set se llevará sin:
+
+fr: Une annonce : le serveur décide au moment du geste.
+tr: Un aviso: el servidor decide en el momento del gesto.
+
 fr: Prendre et porter
 tr: Tomar y llevar
 

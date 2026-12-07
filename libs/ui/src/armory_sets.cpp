@@ -138,8 +138,11 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
   y += line + spacing;
 
   const ArmorySetGesture gesture = ArmorySetGestureOf(set, tally);
+  const std::string shown = gesture == ArmorySetGesture::kWear
+                                ? ArmorySetWearLabel(tally, ArmorySetGestureLabel(gesture))
+                                : std::string(ArmorySetGestureLabel(gesture));
   std::array<char, 96> label = {};
-  std::snprintf(label.data(), label.size(), "%s###geste", ArmorySetGestureLabel(gesture));
+  std::snprintf(label.data(), label.size(), "%s###geste", shown.c_str());
   ImGui::SetCursorScreenPos(ImVec2(at.x + padding, y));
   ImGui::BeginDisabled(ArmoryGesturesShut(view) || set.pending ||
                        !ArmorySetGestureUseful(gesture, tally));
@@ -149,6 +152,11 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
   ImGui::EndDisabled();
   if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
     action.hovered_set = set.set_no;
+    if (gesture == ArmorySetGesture::kWear) {
+      if (const std::string detail = ArmorySetReadinessDetail(tally); !detail.empty()) {
+        SkinTooltipFormat("%s", detail.c_str());
+      }
+    }
   }
   if (opened) {
     state.open_set = set.set_no;
