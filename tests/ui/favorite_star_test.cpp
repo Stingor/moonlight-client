@@ -50,8 +50,7 @@ constexpr float kVertexTurn = kHalfTurn / 5.0F;
 // LE CORPS DORÉ COUVRE-T-IL CE POINT ? Seuls ses triangles comptent, pas ceux
 // du contour.
 [[nodiscard]] bool BodyCovers(const ImDrawList& drawn, ImVec2 point) {
-  for (std::size_t rank = 0; rank + 2 < static_cast<std::size_t>(drawn.IdxBuffer.Size);
-       rank += 3) {
+  for (std::size_t rank = 0; rank + 2 < static_cast<std::size_t>(drawn.IdxBuffer.Size); rank += 3) {
     const ImDrawVert& a = drawn.VtxBuffer[drawn.IdxBuffer[static_cast<int>(rank)]];
     const ImDrawVert& b = drawn.VtxBuffer[drawn.IdxBuffer[static_cast<int>(rank + 1)]];
     const ImDrawVert& c = drawn.VtxBuffer[drawn.IdxBuffer[static_cast<int>(rank + 2)]];
