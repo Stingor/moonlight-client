@@ -179,6 +179,32 @@ TEST_CASE("Geste groupé : l'arrêt dit à part n'est pas masqué par un refus d
     CHECK(batch.tally().first_refused_entry == kFirstPiece);
     CHECK(batch.tally().stop_refusal == ArmoryResult::kFail);
   }
+  SECTION("arrêt simple : l'Inventory plein dès la première entrée") {
+    // LES DEUX RANGS ÉGAUX : le premier refus est l'arrêt, et le rang se lit
+    // malgré les octets hauts.
+    ArmoryBatch batch;
+    REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
+    const ArmoryBatchChunk first = SendDue(batch, kNowMs);
+    REQUIRE(batch.ReceiveVerdict(VerdictOf(first, 0, ArmoryResult::kInventoryFull,
+                                           ManyRanks(1, 1, ArmoryResult::kInventoryFull))));
+    CHECK(batch.tally().stopped);
+    CHECK(batch.tally().not_done == static_cast<int>(kTwenty));
+    CHECK(batch.tally().first_refused_entry == kFirstPiece);
+    CHECK(batch.tally().stop_refusal == ArmoryResult::kInventoryFull);
+    CHECK_FALSE(batch.Due(kNowMs + ro::sim::kArmoryManyCadenceMs).has_value());
+  }
+  SECTION("arrêt simple : la garde refuse avant la première entrée") {
+    ArmoryBatch batch;
+    REQUIRE(batch.Start(ArmoryCommand::kDepositMany, Pieces(3)));
+    const ArmoryBatchChunk first = SendDue(batch, kNowMs);
+    REQUIRE(batch.ReceiveVerdict(
+        VerdictOf(first, 0, ArmoryResult::kNotOpen, ManyRanks(1, 1, ArmoryResult::kNotOpen))));
+    CHECK(batch.tally().stopped);
+    CHECK(batch.tally().not_done == 3);
+    CHECK(batch.tally().first_refusal == ArmoryResult::kNotOpen);
+    CHECK(batch.tally().first_refused_entry == kFirstPiece);
+    CHECK(batch.tally().stop_refusal == ArmoryResult::kNotOpen);
+  }
   SECTION("sans arrêt, un refus de pièce laisse le groupe continuer") {
     ArmoryBatch batch;
     REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));

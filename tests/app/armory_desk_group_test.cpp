@@ -238,6 +238,26 @@ TEST_CASE("Armurerie, geste groupé : un refus de session l'arrête", "[app][arm
   CHECK(bench.Command(kTail, kSilenceMs).empty());
 }
 
+TEST_CASE("Armurerie, geste groupé : un arrêt simple nomme sa pièce, et ne se dit qu'une fois",
+          "[app][armory][group]") {
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kWithdrawMany, .entries = Stored(kTwenty)});
+  const std::vector<std::uint8_t> first = bench.Command(kArmoryManyMost);
+  // L'INVENTORY PLEIN DÈS LA PREMIÈRE : premier refus et arrêt au rang 1.
+  const std::uint32_t ranks =
+      1U | (1U << ro::sim::kArmoryManyStopShift) |
+      (std::uint32_t{Wire(ArmoryResult::kInventoryFull)} << ro::sim::kArmoryManyStopResultShift);
+  bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(first, kArgAt), 0, kArmoryManyMost,
+                         ArmoryResult::kInventoryFull, ranks));
+  CHECK(bench.desk.notice() ==
+        "0 pièce(s) prise(s) sur 20. Première refusée, « " + std::string(kDaggerName) +
+            " » : " + moonclient::ArmoryRefusalText(ArmoryResult::kInventoryFull));
+  bench.now_ms += kLongAfterMs;
+  bench.Do();
+  CHECK(bench.Command(kTail, kSilenceMs).empty());
+}
+
 TEST_CASE("Armurerie, geste groupé : l'arrêt qu'un refus de pièce précède se dit aussi",
           "[app][armory][group]") {
   Bench bench;
