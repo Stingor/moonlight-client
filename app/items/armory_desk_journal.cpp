@@ -37,9 +37,10 @@ void ArmoryDesk::AskJournal(std::uint64_t before, ro::net::Connection& link,
 
 bool ArmoryDesk::NoteJournalVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
   if (verdict.command != ArmoryCommand::kLog) {
-    // UN GESTE FAIT S'ÉCRIT AU JOURNAL : il se relira.
-    if (verdict.result == ArmoryResult::kOk && verdict.command != ArmoryCommand::kOpen &&
-        verdict.command != ArmoryCommand::kLooks) {
+    // UN GESTE FAIT S'ÉCRIT AU JOURNAL : il se relira. Fait en partie aussi :
+    // un geste groupé rend son premier refus avec le compte de ce qu'il a fait.
+    if ((verdict.result == ArmoryResult::kOk || verdict.count > 0) &&
+        verdict.command != ArmoryCommand::kOpen && verdict.command != ArmoryCommand::kLooks) {
       journal_stale_ = true;
     }
     return false;

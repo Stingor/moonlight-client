@@ -292,6 +292,34 @@ TEST_CASE("Armurerie, journal : un geste groupé se relit à sa fin, pas entre s
   CHECK(bench.server.Receive(kLogRequestBytes) == LogRequest(0));
 }
 
+TEST_CASE("Armurerie, journal : un geste groupé refusé en partie se relit aussi",
+          "[app][armory][journal]") {
+  constexpr std::size_t kTwo = 2;
+  Bench bench;
+  bench.ReadFirstPage(kTwo);
+  bench.Do({.verb = ArmoryVerb::kWithdrawMany, .entries = {kFirstPiece, kFirstPiece + 1}});
+  const std::vector<std::uint8_t> sent = bench.server.Receive(kManyHeadBytes + kTwo * kEntryBytes);
+  REQUIRE(sent.size() == kManyHeadBytes + kTwo * kEntryBytes);
+  const std::uint32_t request = ro::test_support::ReadU32(sent, kManyRequestAt);
+  SECTION("une pièce prise, la seconde refusée : le journal se relit") {
+    bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kWithdrawMany),
+                                   .result = Wire(ArmoryResult::kNoPiece),
+                                   .arg = request,
+                                   .piece_no = 2,
+                                   .count = 1}));
+    bench.Do();
+    CHECK(bench.server.Receive(kLogRequestBytes) == LogRequest(0));
+  }
+  SECTION("rien de pris : rien ne s'est écrit, rien ne se relit") {
+    bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kWithdrawMany),
+                                   .result = Wire(ArmoryResult::kNoPiece),
+                                   .arg = request,
+                                   .piece_no = 1}));
+    bench.Do();
+    CHECK(bench.Silent());
+  }
+}
+
 TEST_CASE("Armurerie, journal : une page refusée pour sa vitesse se redemande après une seconde",
           "[app][armory][journal]") {
   Bench bench;
