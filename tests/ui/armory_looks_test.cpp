@@ -613,6 +613,26 @@ TEST_CASE("Looks : « Voir la pièce » ouvre l'onglet Pièces sur son nom", "[u
   CHECK_FALSE(probe.state.wearable_only);
 }
 
+TEST_CASE("Looks : l'infobulle d'un costume replie ses lignes, sans rien rogner",
+          "[ui][armory][looks]") {
+  LooksProbe probe(kSmallCatalog);
+  ArmoryLookView& look = probe.collection.looks[static_cast<std::size_t>(kAcquiredRank)];
+  look.piece_where = ro::ui::ArmoryLookPieceWhere::kStored;
+  look.piece_name = "Costume Chapeau";
+  probe.Settle();
+  REQUIRE(probe.FindTile(look.item_id).has_value());
+  static_cast<void>(probe.Frame());
+  const ImGuiWindow* tooltip = nullptr;
+  for (const ImGuiWindow* window : GImGui->Windows) {
+    if ((window->Flags & ImGuiWindowFlags_Tooltip) != 0 && window->Active) {
+      tooltip = window;
+    }
+  }
+  REQUIRE(tooltip != nullptr);
+  // Ce que le texte demande tient dans ce que la bulle montre.
+  CHECK(tooltip->ContentSizeIdeal.x + 2.0F * tooltip->WindowPadding.x <= tooltip->Size.x + 1.0F);
+}
+
 TEST_CASE("Looks : « Ranger tous les costumes » range les costumes de l'Inventory",
           "[ui][armory][looks]") {
   const std::vector<std::uint16_t> costume_slots = {4, 9, 12};

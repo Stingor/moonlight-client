@@ -361,6 +361,10 @@ void DrawLookTooltip(const ArmoryLookView& look) {
   if (!BeginSkinTooltip()) {
     return;
   }
+  // REPLIÉE À LA LARGEUR DE LA BULLE, marges ôtées : la bulle ne s'élargit pas
+  // au-delà de sa borne, et une ligne plus longue y serait rognée.
+  ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + kSkinnedTooltipWidest -
+                         2.0F * ImGui::GetStyle().WindowPadding.x);
   Unformatted(look.name);
   FaintText(ArmoryLookSlotLabel(look.slot));
   if (look.acquired) {
@@ -370,6 +374,7 @@ void DrawLookTooltip(const ArmoryLookView& look) {
   } else {
     FaintText(core::Tr("Rangez-le une fois dans l'armurerie pour l'acquérir."));
   }
+  ImGui::PopTextWrapPos();
   EndSkinTooltip();
 }
 
