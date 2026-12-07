@@ -1567,6 +1567,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         render/point_light_stage_test.cpp
         render/shadow_sight_test.cpp
         render/terrain_upload_test.cpp
+        app/armory_scale_capture_test.cpp
         app/webp_picture_test.cpp)
     target_link_libraries(ro_tests
         PRIVATE moonclient_chattabview moonclient_chatlinks moonclient_chatcommands moonclient_skillrefusal moonclient_skillrules moonclient_songmusic moonclient_music moonclient_ranknotices moonclient_chatpreview moonclient_cursor moonclient_targeting moonclient_quickcast moonclient_skillfacts moonclient_calloptions moonclient_spritesounds moonclient_debug moonclient_versus moonclient_damage moonclient_display moonclient_effect_nodes moonclient_effects moonclient_stage moonclient_map_sign moonclient_screenshot moonclient_entitybars moonclient_names moonclient_equip moonclient_camera_rules moonclient_hotkeys moonclient_shortcutwheel moonclient_menuicons moonclient_itemdrop moonclient_items moonclient_itemtoast moonclient_balloons moonclient_monstersheet moonclient_statuses moonclient_titles moonclient_stafftrace
