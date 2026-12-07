@@ -105,6 +105,11 @@ enum class ArmoryPlaceBar : std::uint8_t {
   kCostumesFull,
 };
 
+// CE QUI EMPÊCHE UN OBJET DU SAC (`bag_item`) D'ENTRER DANS L'ARMURERIE, comme
+// le dépôt le jugerait : location, jeu de rechange, storage interdit, étagère
+// pleine. `kNone` pour une pièce.
+[[nodiscard]] ArmoryPlaceBar ArmoryBagItemBar(const ArmoryPieceView& piece) noexcept;
+
 // Vaut pour une pièce comme pour un objet du sac (`bag_item`), qui se juge
 // d'abord comme le dépôt le jugerait.
 //

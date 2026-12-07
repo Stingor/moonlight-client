@@ -61,7 +61,7 @@ struct ArmoryPieceTable {
   ArmoryHeaderSort* sort = nullptr;
   // L'identité de la table, qui garde la largeur de ses colonnes.
   const char* id = "";
-  // Des rangs dans `ArmoryView::pieces`, dans l'ordre des lignes.
+  // Des rangs de lignes (`ArmoryRowPiece`), dans leur ordre.
   std::span<const int> order;
   // Ce que dit une table sans ligne quand l'armurerie, elle, a des pièces.
   const char* empty_text = "";
@@ -131,7 +131,19 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 // `ArmoryWindowState::least_height`.
 void NoteArmoryLeastHeight(ArmoryWindowState& state, float table, float below);
 
-// Une ligne de la table, haute de `row_height`.
+// LA VUE D'UN RANG DE LIGNE : dans `ArmoryView::pieces`, puis, au-delà de
+// leur nombre, dans `ArmoryView::bag_items`.
+[[nodiscard]] const ArmoryPieceView& ArmoryRowPiece(const ArmoryView& view, int rank);
+
+// LA CLÉ D'UNE LIGNE, unique dans la table : le numéro d'une pièce, ou la
+// place d'un objet du sac marquée du bit haut, qu'aucun numéro ne porte.
+inline constexpr std::uint32_t kArmoryBagRowKeyBit = 1U << 31U;
+[[nodiscard]] constexpr std::uint32_t ArmoryRowKey(const ArmoryPieceView& piece) noexcept {
+  return piece.bag_item ? (kArmoryBagRowKeyBit | piece.bag_slot) : piece.piece_no;
+}
+
+// Une ligne de la table, haute de `row_height`. Un objet du sac s'y range,
+// change son étoile par le geste de l'Inventory, et ne se tire pas.
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         const ArmoryView& view, const SkinArt& art, float row_height,
                         ArmoryWindowAction& action);

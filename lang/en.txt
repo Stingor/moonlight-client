@@ -26867,8 +26867,8 @@ tr: "{}" takes its place in "{}".
 fr: %d pièce(s) sur moi, dont %d portée(s)
 tr: %d piece(s) on me, %d of them worn
 
-fr: Ce personnage ne tient aucune pièce de l'armurerie.
-tr: This character holds no piece from the armory.
+fr: Ce personnage ne tient aucun équipement.
+tr: This character holds no equipment.
 
 fr: Dans l'Inventory
 tr: In the Inventory

@@ -240,9 +240,9 @@ struct ArmoryPieceView {
   std::uint16_t bag_slot = 0;
 
   // ── UN OBJET DU SAC QUI N'EST PAS ENCORE UNE PIÈCE (`ArmoryView::bag_items`)
-  // Son `piece_no` est nul, sa `place` est `kOnMe`, et `pending` dit qu'un
-  // dépôt de sa place attend son verdict. Le choisir pour une place le range
-  // d'abord.
+  // Son `piece_no` est nul, sa `place` est `kOnMe`, `pending` dit qu'un dépôt
+  // de sa place attend son verdict, et `favorite` est l'étoile de
+  // l'Inventory. Le choisir pour une place le range d'abord.
   bool bag_item = false;
   // Louée : l'armurerie refuse ce qui expire.
   bool rented = false;
@@ -325,9 +325,10 @@ struct ArmoryView {
 // LES ONGLETS, dans l'ordre où ils se montrent. Ne s'y trouvent que ceux que la
 // fenêtre sait dessiner : un onglet sans contenu ne se montre pas.
 //
-// SUR MOI : les pièces de l'armurerie que le personnage connecté tient,
-// portées d'abord, puis celles de son Inventory. LOOKS : la collection des
-// costumes, quand la vue la porte.
+// SUR MOI : tout l'équipement que le personnage connecté tient et que
+// l'armurerie pourrait prendre — ses pièces, et l'équipement de l'Inventory
+// qu'elle n'a pas encore (`ArmoryView::bag_items`) —, porté d'abord. LOOKS :
+// la collection des costumes, quand la vue la porte.
 enum class ArmoryTab : std::uint8_t { kSets, kPieces, kOnMe, kLooks };
 inline constexpr std::size_t kArmoryTabCount = 4;
 
@@ -456,9 +457,10 @@ struct ArmoryWindowState {
   bool order_sort_descending = false;
 
   // ── L'onglet Sur moi ───────────────────────────────────────────────────────
-  // SES LIGNES : des rangs dans `pieces`, portées d'abord, sous la recherche,
-  // refaites quand la révision ou la recherche change. Ses comptes ne
-  // regardent pas la recherche.
+  // SES LIGNES : des rangs dans `pieces`, puis, au-delà de leur nombre, dans
+  // `bag_items` (`ArmoryRowPiece`) ; portées d'abord, sous la recherche,
+  // refaites quand la révision ou la recherche change. Ses comptes — les
+  // lignes, et les portées parmi elles — ne regardent pas la recherche.
   std::vector<int> on_me_order;
   int on_me_total = 0;
   int on_me_worn = 0;
@@ -470,9 +472,10 @@ struct ArmoryWindowState {
   std::optional<ArmorySort> on_me_order_key;
   bool on_me_order_descending = false;
 
-  // LA PIÈCE QUI SE DESSINE MÊME HORS DE VUE — celle dont le menu est ouvert,
-  // ou que la souris tient. Seules les lignes visibles se posent, et ImGui
-  // ferme un menu ou lâche un glisser dont l'objet ne se pose plus.
+  // LA LIGNE QUI SE DESSINE MÊME HORS DE VUE — celle dont le menu est ouvert,
+  // ou que la souris tient —, par sa clé (`ArmoryRowKey`). Seules les lignes
+  // visibles se posent, et ImGui ferme un menu ou lâche un glisser dont
+  // l'objet ne se pose plus.
   std::optional<std::uint32_t> held_piece;
 
   // ── L'onglet Looks ─────────────────────────────────────────────────────────
@@ -510,6 +513,9 @@ enum class ArmoryVerb : std::uint8_t {
   kStoreUnworn,
   // `piece_no`, `favorite` : l'étoile des favoris de la pièce, posée ou ôtée.
   kFavorite,
+  // `bag_slot`, `favorite` : l'étoile d'un objet du sac qui n'est pas une
+  // pièce, par le geste de l'Inventory.
+  kBagFavorite,
 
   // ── Les sets : `set_no` désigne le set ─────────────────────────────────────
   // Un set neuf : vide, ou depuis ce que le personnage porte (`from_worn`),

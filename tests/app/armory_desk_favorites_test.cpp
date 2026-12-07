@@ -1,7 +1,8 @@
 // L'ÉTOILE DES FAVORIS DEPUIS L'ARMURERIE — contre un serveur en boucle
 // locale : la commande part désignée par sa pièce, une seconde sur la même
 // pièce attend, un refus se dit au nom de la pièce, et la vue montre l'étoile
-// du sac pour une pièce sur moi, celle de sa ligne sinon.
+// du sac pour une pièce sur moi, celle de sa ligne sinon. Un objet du sac qui
+// n'est pas une pièce change la sienne par le geste de l'Inventory.
 
 #include <algorithm>
 #include <cstdint>
@@ -50,6 +51,10 @@ constexpr int kSilenceMs = 150;
 constexpr std::uint32_t kStoredNo = 101;
 constexpr std::uint32_t kOnMeNo = 102;
 constexpr std::uint16_t kGuardSlot = 52;
+// UN OBJET DU SAC SANS LIGNE : une pièce hors set reprise perd la sienne.
+// Raffiné, il ne ressemble pas à la pièce sur moi, qui le prendrait.
+constexpr std::uint16_t kLooseSlot = 60;
+constexpr std::uint8_t kLooseRefine = 4;
 // Le refus, au nom que le bureau a retenu au départ : sans table d'objets, le
 // numéro de l'objet.
 constexpr std::string_view kAwayNotice = "#2101 : Cette pièce est sortie par un autre personnage.";
@@ -124,15 +129,16 @@ struct Bench {
     Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = 2}));
   }
 
-  void PutInBag(bool favorite) {
+  void PutInBag(bool favorite, std::uint16_t slot = kGuardSlot, std::uint8_t refine_level = 0) {
     ro::sim::InventoryItem guard;
-    guard.client_slot = kGuardSlot;
+    guard.client_slot = slot;
     guard.item_id = kGuard;
     guard.type = kArmorType;
     guard.amount = 1;
     guard.wearable_at = ro::sim::kEquipShield;
     guard.identified = true;
     guard.favorite = favorite;
+    guard.refine_level = refine_level;
     world.inventory().Put(guard);
   }
 
@@ -223,4 +229,26 @@ TEST_CASE("Armurerie : sur moi, l'étoile est celle du sac ; rangée, celle de s
   starred.item_flags = ro::test_support::kArmoryIdentified | ro::test_support::kArmoryFavoriteItem;
   bench.Feed(ro::test_support::ArmoryPieceFrame(starred));
   CHECK(bench.Shown(kStoredNo).favorite);
+}
+
+TEST_CASE("Armurerie : l'objet du sac sans ligne change son étoile par le geste de l'Inventory",
+          "[app][armory][favorites]") {
+  Bench bench;
+  bench.Open();
+  bench.PutInBag(true, kLooseSlot, kLooseRefine);
+  bench.desk.Compose(ArmoryTables{}, bench.world);
+  const auto& loose = bench.desk.view().bag_items;
+  const auto found = std::ranges::find(loose, kLooseSlot, &ro::ui::ArmoryPieceView::bag_slot);
+  REQUIRE(found != loose.end());
+  CHECK(found->favorite);
+
+  bench.Do({.verb = ArmoryVerb::kBagFavorite, .bag_slot = kLooseSlot, .favorite = false});
+  // LE PAQUET DU SAC, et non une commande de l'armurerie.
+  CHECK(bench.server.Receive(ro::proto::CzInventoryTab::kWireSize) ==
+        ro::proto::Encode(ro::proto::CzInventoryTab{.index = kLooseSlot, .favorite = true}));
+  CHECK(bench.desk.armory().orders().empty());
+
+  // UNE PLACE QUE LE SAC N'A PLUS : rien ne part.
+  bench.Do({.verb = ArmoryVerb::kBagFavorite, .bag_slot = kLooseSlot + 1, .favorite = true});
+  CHECK(bench.server.Receive(ro::proto::CzInventoryTab::kWireSize, kSilenceMs).empty());
 }

@@ -233,7 +233,7 @@ void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const Ski
   clipper.Begin(static_cast<int>(order.size()));
   if (held.has_value()) {
     for (std::size_t line = 0; line < order.size(); ++line) {
-      if (view.pieces[static_cast<std::size_t>(order[line])].piece_no == *held) {
+      if (ArmoryRowKey(ArmoryRowPiece(view, order[line])) == *held) {
         clipper.IncludeItemByIndex(static_cast<int>(line));
         break;
       }
@@ -241,14 +241,18 @@ void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const Ski
   }
   while (clipper.Step()) {
     for (int line = clipper.DisplayStart; line < clipper.DisplayEnd; ++line) {
-      const int rank = order[static_cast<std::size_t>(line)];
-      DrawArmoryPieceRow(view.pieces[static_cast<std::size_t>(rank)], state, view, art, row_height,
-                         action);
+      DrawArmoryPieceRow(ArmoryRowPiece(view, order[static_cast<std::size_t>(line)]), state, view,
+                         art, row_height, action);
     }
   }
 }
 
 }  // namespace
+
+const ArmoryPieceView& ArmoryRowPiece(const ArmoryView& view, int rank) {
+  const auto at = static_cast<std::size_t>(rank);
+  return at < view.pieces.size() ? view.pieces[at] : view.bag_items[at - view.pieces.size()];
+}
 
 float ArmoryPieceRowHeight() {
   return std::max(Px(kArmoryRowIconPixels),

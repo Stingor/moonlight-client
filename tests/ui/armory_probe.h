@@ -132,12 +132,26 @@ struct ArmoryProbe {
   // Balaie la colonne de la pièce jusqu'à survoler la pièce voulue, et rend le
   // milieu de sa ligne : le bouton du geste y est centré. La souris y reste.
   std::optional<ImVec2> FindRow(std::uint32_t piece_no) {
+    return FindRowWhere([piece_no](const ro::ui::ArmoryWindowAction& action) {
+      return action.hovered_piece == piece_no;
+    });
+  }
+
+  // LA MÊME, POUR UN OBJET DU SAC, qui n'est pas une pièce : par son objet.
+  std::optional<ImVec2> FindItemRow(std::uint32_t item_id) {
+    return FindRowWhere([item_id](const ro::ui::ArmoryWindowAction& action) {
+      return action.hovered_id == item_id;
+    });
+  }
+
+  std::optional<ImVec2> FindRowWhere(
+      const std::function<bool(const ro::ui::ArmoryWindowAction&)>& over_row) {
     const ImGuiWindow& window = Window();
     const float x = window.Pos.x + kNameInsetPixels;
     std::optional<float> top;
     float y = window.Pos.y;
     for (; y < window.Pos.y + window.Size.y; y += kSweepStepPixels) {
-      const bool over = MoveTo(ImVec2(x, y)).hovered_piece == piece_no;
+      const bool over = over_row(MoveTo(ImVec2(x, y)));
       if (over && !top.has_value()) {
         top = y;
       } else if (!over && top.has_value()) {

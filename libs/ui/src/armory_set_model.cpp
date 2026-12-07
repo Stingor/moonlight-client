@@ -216,6 +216,25 @@ const char* ArmoryPlaceLabel(std::uint8_t place) {
   }
 }
 
+ArmoryPlaceBar ArmoryBagItemBar(const ArmoryPieceView& piece) noexcept {
+  if (!piece.bag_item) {
+    return ArmoryPlaceBar::kNone;
+  }
+  if (piece.rented) {
+    return ArmoryPlaceBar::kRental;
+  }
+  if (piece.in_equip_switch) {
+    return ArmoryPlaceBar::kEquipSwitch;
+  }
+  if (piece.not_storable) {
+    return ArmoryPlaceBar::kNotStorable;
+  }
+  if (piece.shelf_full) {
+    return piece.costume ? ArmoryPlaceBar::kCostumesFull : ArmoryPlaceBar::kArmoryFull;
+  }
+  return ArmoryPlaceBar::kNone;
+}
+
 ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state, const ArmoryView& view,
                                 const ArmorySetView& set, const ArmoryPieceView& piece,
                                 ArmoryLayer layer, std::uint8_t place) noexcept {
@@ -228,19 +247,8 @@ ArmoryPlaceBar ArmoryPlaceBarOf(const ArmoryWindowState& state, const ArmoryView
   }
   // L'OBJET DU SAC SE JUGE D'ABORD COMME LE DÉPÔT : refusé, il ne tiendrait
   // aucune place.
-  if (piece.bag_item) {
-    if (piece.rented) {
-      return ArmoryPlaceBar::kRental;
-    }
-    if (piece.in_equip_switch) {
-      return ArmoryPlaceBar::kEquipSwitch;
-    }
-    if (piece.not_storable) {
-      return ArmoryPlaceBar::kNotStorable;
-    }
-    if (piece.shelf_full) {
-      return piece.costume ? ArmoryPlaceBar::kCostumesFull : ArmoryPlaceBar::kArmoryFull;
-    }
+  if (const ArmoryPlaceBar refused = ArmoryBagItemBar(piece); refused != ArmoryPlaceBar::kNone) {
+    return refused;
   }
   if (layer != ArmoryLayer::kGeneral) {
     return ArmoryPlaceBar::kNone;

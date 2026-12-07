@@ -1,11 +1,14 @@
 // L'ONGLET « SUR MOI » DE L'ARMURERIE, dessiné hors jeu sur des vues d'essai.
 //
 // Ce qui se vérifie sans écran : il ne montre que les pièces que le personnage
-// connecté tient, portées d'abord ; la recherche commune le filtre ; ses
-// comptes suivent les différences ; chaque ligne range, et une commande en vol
-// grise son geste ; « Ranger l'équipement non porté » y répond ; à 3 000
-// pièces, seules les lignes visibles se posent ; et en trois langues, aucun
-// texte ne manque au catalogue.
+// connecté tient, portées d'abord, et l'équipement de son sac qui n'est pas
+// une pièce ; la recherche commune le filtre ; ses comptes suivent les
+// différences ; chaque ligne range, et une commande en vol grise son geste ;
+// un objet du sac se range depuis sa place, change son étoile par le geste de
+// l'Inventory, et se grise quand le dépôt le refuserait ; « Ranger
+// l'équipement non porté » y répond ; à 3 000 pièces, seules les lignes
+// visibles se posent ; et en trois langues, aucun texte ne manque au
+// catalogue.
 
 #include <algorithm>
 #include <cstddef>
@@ -54,9 +57,41 @@ constexpr const char* kBagName = "Coat 11";
 constexpr std::uint32_t kStoredPiece = 2;
 constexpr const char* kStoredName = "Blade 2";
 
+// L'ÉQUIPEMENT DU SAC QUI N'EST PAS UNE PIÈCE : une dague reprise, un casque
+// porté, et une location.
+constexpr std::uint16_t kKnifeSlot = 40;
+constexpr std::uint32_t kKnifeId = 1201;
+constexpr std::string_view kKnifeName = "Knife [3]";
+constexpr std::uint16_t kCapSlot = 41;
+constexpr std::uint32_t kCapId = 2226;
+constexpr std::string_view kCapName = "Cap [1]";
+constexpr std::uint16_t kRentedSlot = 42;
+constexpr std::uint32_t kRentedId = 13000;
+constexpr std::string_view kRentedName = "Rental Dagger";
+
 struct OnMeProbe : ArmoryProbe {
   explicit OnMeProbe(int piece_count) : ArmoryProbe(piece_count, ArmoryTab::kOnMe) {}
 };
+
+[[nodiscard]] ArmoryPieceView BagItem(std::uint16_t slot, std::uint32_t item_id,
+                                      std::string_view name) {
+  ArmoryPieceView item;
+  item.bag_item = true;
+  item.place = ArmoryPlace::kOnMe;
+  item.bag_slot = slot;
+  item.item_id = item_id;
+  item.name = name;
+  return item;
+}
+
+// LA LIGNE DE CET OBJET, seule après la recherche de son nom.
+[[nodiscard]] ImVec2 OnlyItemRow(OnMeProbe& probe, std::uint32_t item_id, std::string_view name) {
+  probe.Search(name);
+  REQUIRE(probe.state.on_me_order.size() == 1U);
+  const std::optional<ImVec2> row = probe.FindItemRow(item_id);
+  REQUIRE(row.has_value());
+  return *row;
+}
 
 [[nodiscard]] bool Mentions(const ArmoryPieceView& piece, std::string_view needle) {
   bool found = ro::core::AsciiContainsFolded(piece.name, needle);
@@ -176,6 +211,61 @@ TEST_CASE("Armurerie, sur moi : chaque ligne range sa pièce", "[ui][armory]") {
     probe.Search(kStoredName);
     CHECK(probe.state.on_me_order.empty());
     CHECK_FALSE(probe.FindRow(kStoredPiece).has_value());
+  }
+}
+
+TEST_CASE("Armurerie, sur moi : l'équipement du sac qui n'est pas une pièce s'y montre",
+          "[ui][armory]") {
+  OnMeProbe probe(kSmallSample);
+  std::vector<ArmoryPieceView> bag = {BagItem(kKnifeSlot, kKnifeId, kKnifeName),
+                                      BagItem(kCapSlot, kCapId, kCapName),
+                                      BagItem(kRentedSlot, kRentedId, kRentedName)};
+  bag[1].worn = true;
+  bag[2].rented = true;
+  probe.sample.view.bag_items = bag;
+  ++probe.sample.view.revision;
+  probe.Settle();
+  const auto& pieces = probe.sample.pieces;
+  const auto worn =
+      std::ranges::count_if(pieces, [](const ArmoryPieceView& piece) { return piece.worn; });
+  const auto bag_rows = static_cast<std::ptrdiff_t>(bag.size());
+  CHECK(probe.state.on_me_total == OnMeCount(pieces) + bag_rows);
+  CHECK(probe.state.on_me_worn == worn + 1);
+  REQUIRE(probe.state.on_me_order.size() == static_cast<std::size_t>(OnMeCount(pieces) + bag_rows));
+  // LE CASQUE PORTÉ EST AVEC CE QUI EST PORTÉ, la dague avec l'Inventory.
+  const auto line_of = [&probe, &pieces](std::size_t bag_rank) {
+    const auto at =
+        std::ranges::find(probe.state.on_me_order, static_cast<int>(pieces.size() + bag_rank));
+    REQUIRE(at != probe.state.on_me_order.end());
+    return at - probe.state.on_me_order.begin();
+  };
+  CHECK(line_of(1) < worn + 1);
+  CHECK(line_of(0) >= worn + 1);
+
+  const ImGuiWindow& window = ArmoryProbe::Window();
+  const float right = window.Pos.x + window.Size.x - kEdgeInsetPixels;
+  SECTION("« Ranger » le dépose depuis sa place") {
+    const ImVec2 row = OnlyItemRow(probe, kKnifeId, kKnifeName);
+    const std::optional<ArmoryWindowAction> stored =
+        probe.ClickUntil(ArmoryVerb::kDeposit, row, ImVec2(right, row.y + 1.0F), kSweepStepPixels);
+    REQUIRE(stored.has_value());
+    CHECK(stored->bag_slot == kKnifeSlot);
+  }
+  SECTION("son étoile passe par le geste de l'Inventory") {
+    const ImVec2 row = OnlyItemRow(probe, kKnifeId, kKnifeName);
+    const std::optional<ArmoryWindowAction> starred =
+        probe.ClickUntil(ArmoryVerb::kBagFavorite, ImVec2(window.Pos.x + kEdgeInsetPixels, row.y),
+                         ImVec2(row.x, row.y + 1.0F), kSweepStepPixels);
+    REQUIRE(starred.has_value());
+    CHECK(starred->bag_slot == kKnifeSlot);
+    CHECK(starred->favorite);
+    CHECK(starred->piece_no == 0U);
+  }
+  SECTION("un objet que le dépôt refuserait se grise") {
+    const ImVec2 row = OnlyItemRow(probe, kRentedId, kRentedName);
+    CHECK_FALSE(
+        probe.ClickUntil(ArmoryVerb::kDeposit, row, ImVec2(right, row.y + 1.0F), kSweepStepPixels)
+            .has_value());
   }
 }
 

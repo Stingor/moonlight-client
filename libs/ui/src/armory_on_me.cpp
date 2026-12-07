@@ -1,5 +1,5 @@
-// L'onglet Sur moi de l'armurerie : les pièces que le personnage connecté
-// tient, portées d'abord. Voir `armory_parts.h`.
+// L'onglet Sur moi de l'armurerie : l'équipement que le personnage connecté
+// tient, pièces et objets du sac, porté d'abord. Voir `armory_parts.h`.
 
 #include <algorithm>
 #include <array>
@@ -16,8 +16,9 @@
 namespace ro::ui {
 namespace {
 
-// L'ORDRE DES LIGNES : les pièces portées, puis celles de l'Inventory ; dans
-// chacun, par famille d'emplacement, puis par nom. Le numéro départage.
+// L'ORDRE DES LIGNES : ce qui est porté, puis ce qui est dans l'Inventory ;
+// dans chacun, par famille d'emplacement, puis par nom. La clé de la ligne
+// départage.
 [[nodiscard]] bool ComesBefore(const ArmoryPieceView& left, const ArmoryPieceView& right) {
   if (left.worn != right.worn) {
     return left.worn;
@@ -28,11 +29,10 @@ namespace {
   if (const int by_name = left.name.compare(right.name); by_name != 0) {
     return by_name < 0;
   }
-  return left.piece_no < right.piece_no;
+  return ArmoryRowKey(left) < ArmoryRowKey(right);
 }
 
-// LE COMPTE, et le rangement de l'équipement non porté : les pièces de
-// l'armurerie qui sont dans l'Inventory en sont.
+// LE COMPTE DES LIGNES, et le rangement de l'équipement non porté.
 void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                    ArmoryWindowAction& action) {
   std::array<char, 96> count = {};
@@ -62,8 +62,12 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
   state.on_me_order.clear();
   state.on_me_total = 0;
   state.on_me_worn = 0;
-  for (std::size_t rank = 0; rank < view.pieces.size(); ++rank) {
-    const ArmoryPieceView& piece = view.pieces[rank];
+  // LES PIÈCES SUR MOI, PUIS L'ÉQUIPEMENT DU SAC QUI N'EN EST PAS ENCORE : une
+  // pièce hors set reprise perd sa ligne au serveur, et ne s'y voit plus que
+  // par le sac.
+  const std::size_t rows = view.pieces.size() + view.bag_items.size();
+  for (std::size_t rank = 0; rank < rows; ++rank) {
+    const ArmoryPieceView& piece = ArmoryRowPiece(view, static_cast<int>(rank));
     if (piece.place != ArmoryPlace::kOnMe) {
       continue;
     }
@@ -76,12 +80,13 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
     }
   }
   std::ranges::sort(state.on_me_order, [&view, &header](int left, int right) {
-    const ArmoryPieceView& first = view.pieces[static_cast<std::size_t>(left)];
-    const ArmoryPieceView& second = view.pieces[static_cast<std::size_t>(right)];
-    if (header.key.has_value()) {
-      return CompareArmoryPieces(first, second, *header.key, header.descending, view.sets) < 0;
+    const ArmoryPieceView& first = ArmoryRowPiece(view, left);
+    const ArmoryPieceView& second = ArmoryRowPiece(view, right);
+    if (!header.key.has_value()) {
+      return ComesBefore(first, second);
     }
-    return ComesBefore(first, second);
+    const int order = CompareArmoryPieces(first, second, *header.key, header.descending, view.sets);
+    return order != 0 ? order < 0 : ArmoryRowKey(first) < ArmoryRowKey(second);
   });
 }
 
@@ -93,11 +98,11 @@ void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const S
   const float below = bottom_room + count_height + 2.0F * style.ItemSpacing.y;
   const float table_height = -below;
   NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(), below);
-  // Sans pièce sur moi, la table le dit ; avec, c'est la recherche qui les
-  // cache toutes.
-  const char* const empty_text =
-      state.on_me_total == 0 ? core::Tr("Ce personnage ne tient aucune pièce de l'armurerie.")
-                             : core::Tr("Aucune pièce ne répond à ces filtres.");
+  // Sans équipement sur moi, la table le dit ; avec, c'est la recherche qui
+  // le cache tout.
+  const char* const empty_text = state.on_me_total == 0
+                                     ? core::Tr("Ce personnage ne tient aucun équipement.")
+                                     : core::Tr("Aucune pièce ne répond à ces filtres.");
   DrawArmoryPieceTable(state, view, art,
                        ArmoryPieceTable{.sort = &state.on_me_header,
                                         .id = "##sur_moi",

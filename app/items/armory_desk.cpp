@@ -250,6 +250,18 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
                                   .piece_no = asked.piece_no},
            ArmorySubject{.piece_name = PieceName(asked.piece_no)}, link, world, now_ms);
       break;
+    case ArmoryVerb::kBagFavorite:
+      // L'OBJET DU SAC QUI N'EST PAS UNE PIÈCE : le geste de l'Inventory, que
+      // l'armurerie ne voit pas passer. Sa place se revérifie.
+      if (world.inventory().Find(asked.bag_slot) != nullptr) {
+        const ro::core::Result<void> sent =
+            ro::net::RequestFavorite(link, asked.bag_slot, asked.favorite);
+        if (!sent) {
+          ro::core::LogWarning("armurerie : étoile du sac non émise — {}",
+                               ro::core::Describe(sent.error()));
+        }
+      }
+      break;
     case ArmoryVerb::kStoreUnworn:
       if (armory_.unworn_running()) {
         Refuse(ArmoryLocalRefusal::kUnwornRunning, now_ms);

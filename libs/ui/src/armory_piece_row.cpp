@@ -53,20 +53,41 @@ enum class RowGesture : std::uint8_t { kNone, kTake, kStore };
          piece.place != ArmoryPlace::kElsewhere && !piece.lost;
 }
 
+// UN OBJET DU SAC change son étoile par le geste de l'Inventory : il n'a pas
+// de ligne à l'armurerie.
 void ToggleStar(const ArmoryPieceView& piece, ArmoryWindowAction& action) {
-  action.verb = ArmoryVerb::kFavorite;
+  action.verb = piece.bag_item ? ArmoryVerb::kBagFavorite : ArmoryVerb::kFavorite;
   action.piece_no = piece.piece_no;
+  action.bag_slot = piece.bag_item ? piece.bag_slot : std::uint16_t{0};
   action.favorite = !piece.favorite;
 }
 
-// Joue le geste de la ligne.
+// Joue le geste de la ligne. UN OBJET DU SAC SE RANGE COMME UN DÉPÔT : depuis
+// sa place.
 void Perform(RowGesture gesture, const ArmoryPieceView& piece, ArmoryWindowAction& action) {
   if (gesture == RowGesture::kTake) {
     action.verb = ArmoryVerb::kWithdraw;
     action.piece_no = piece.piece_no;
+  } else if (gesture == RowGesture::kStore && piece.bag_item) {
+    action.verb = ArmoryVerb::kDeposit;
+    action.bag_slot = piece.bag_slot;
   } else if (gesture == RowGesture::kStore) {
     action.verb = ArmoryVerb::kStore;
     action.piece_no = piece.piece_no;
+  }
+}
+
+// « RANGER » SE GRISE pour une pièce que l'Inventory n'a plus, et pour un
+// objet du sac que le dépôt refuserait.
+[[nodiscard]] bool StoreShut(const ArmoryPieceView& piece) noexcept {
+  return piece.lost || ArmoryBagItemBar(piece) != ArmoryPlaceBar::kNone;
+}
+
+// LA LIGNE SOUS LA SOURIS : la pièce, que la description relie ; un objet du
+// sac n'en est pas une.
+void NoteHovered(const ArmoryPieceView& piece, ArmoryWindowAction& action) {
+  if (!piece.bag_item) {
+    action.hovered_piece = piece.piece_no;
   }
 }
 
@@ -162,7 +183,7 @@ void DrawRowMenu(const ArmoryPieceView& piece, bool gestures_open, bool star_ope
     action.piece_no = piece.piece_no;
   }
   if (gesture == RowGesture::kStore &&
-      ImGui::MenuItem(core::Tr("Ranger"), nullptr, false, gestures_open && !piece.lost)) {
+      ImGui::MenuItem(core::Tr("Ranger"), nullptr, false, gestures_open && !StoreShut(piece))) {
     Perform(gesture, piece, action);
   }
   if (gesture != RowGesture::kNone) {
@@ -242,7 +263,7 @@ void DrawStarCell(const ArmoryPieceView& piece, bool star_open, float row_height
   if (!hovered) {
     return;
   }
-  action.hovered_piece = piece.piece_no;
+  NoteHovered(piece, action);
   if (piece.place == ArmoryPlace::kElsewhere) {
     const std::string holder(piece.holder);
     SkinTooltipFormat(core::Tr("Sortie par %s : son étoile se change depuis ce personnage."),
@@ -290,7 +311,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
                         const ArmoryView& view, const SkinArt& art, float row_height,
                         ArmoryWindowAction& action) {
   ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
-  ImGui::PushID(static_cast<int>(piece.piece_no));
+  ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
   const bool gestures_open = !ArmoryGesturesShut(view) && !piece.pending;
   const bool star_open = StarOpen(piece, view);
   const RowGesture gesture = GestureOf(piece);
@@ -319,12 +340,13 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     Perform(gesture, piece, action);
   }
   // AVANT L'INFOBULLE ET LE MENU : ImGui rattache la source au dernier objet
-  // posé.
-  if (gestures_open) {
+  // posé. ⚠ UN OBJET DU SAC NE SE TIRE PAS d'ici : tiré comme de l'Inventory,
+  // lâché sur le monde, il tomberait au sol.
+  if (gestures_open && !piece.bag_item) {
     DragArmoryPiece(piece);
   }
   if (ImGui::IsItemHovered()) {
-    action.hovered_piece = piece.piece_no;
+    NoteHovered(piece, action);
     action.hovered_id = piece.item_id;
     DrawPieceTooltip(piece, view);
   }
@@ -338,7 +360,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     DrawRowMenu(piece, gestures_open, star_open, action);
   }
   if (held || ImGui::IsPopupOpen("menu")) {
-    state.held_piece = piece.piece_no;
+    state.held_piece = ArmoryRowKey(piece);
   }
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
@@ -346,7 +368,10 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   InventoryCellView cell;
   cell.icon = piece.icon;
   DrawIcon(into, cell, ImVec2(cell_at.x, cell_at.y + (row_height - icon_side) * 0.5F), icon_side);
-  state.pieces_drawn.push_back(piece.piece_no);
+  // L'objet du sac a déjà son icône.
+  if (!piece.bag_item) {
+    state.pieces_drawn.push_back(piece.piece_no);
+  }
   const float line = ImGui::GetTextLineHeight();
   const float text_x = cell_at.x + icon_side + ImGui::GetStyle().ItemSpacing.x;
   const float name_top = cell_at.y + (row_height - 2.0F * line) * 0.5F;
@@ -382,13 +407,18 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
     std::array<char, 64> label = {};
     std::snprintf(label.data(), label.size(), "%s###geste",
                   gesture == RowGesture::kTake ? core::Tr("Prendre") : core::Tr("Ranger"));
-    ImGui::BeginDisabled(!gestures_open || piece.lost);
+    const bool store_shut = gesture == RowGesture::kStore && StoreShut(piece);
+    ImGui::BeginDisabled(!gestures_open || store_shut);
     if (SkinSmallButton(label.data(), art)) {
       Perform(gesture, piece, action);
     }
     ImGui::EndDisabled();
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-      action.hovered_piece = piece.piece_no;
+      NoteHovered(piece, action);
+      if (const ArmoryPlaceBar refused = ArmoryBagItemBar(piece);
+          refused != ArmoryPlaceBar::kNone) {
+        SkinTooltipFormat("%s", ArmoryPlaceBarReason(refused));
+      }
     }
     // « ÉQUIPER », À CÔTÉ DE « PRENDRE » : la pièce sort, puis se porte. À
     // côté et non dessous : deux boutons empilés ne tiennent pas dans la
@@ -403,7 +433,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
       }
       ImGui::EndDisabled();
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-        action.hovered_piece = piece.piece_no;
+        NoteHovered(piece, action);
         if (!piece.wearable_here) {
           SkinTooltipFormat("%s", core::Tr("Ce personnage ne peut pas porter cette pièce."));
         }

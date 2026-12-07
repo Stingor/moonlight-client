@@ -491,6 +491,7 @@ void ArmoryPieceViews::ComposeBagItem(const InventoryItem& item, const ro::sim::
   view.bag_slot = item.client_slot;
   view.place = ArmoryPlace::kOnMe;
   view.worn = item.equipped();
+  view.favorite = item.favorite;
   view.icon = ItemIconImage(tables.icons, item.item_id);
   view.family = ArmoryFamilyOf(item.wearable_at);
   view.two_handed = ArmoryTwoHanded(tables.server_db, item.item_id);

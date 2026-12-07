@@ -26867,8 +26867,8 @@ tr: «{}» ocupa su casilla en «{}».
 fr: %d pièce(s) sur moi, dont %d portée(s)
 tr: %d pieza(s) sobre mí, %d de ellas equipada(s)
 
-fr: Ce personnage ne tient aucune pièce de l'armurerie.
-tr: Este personaje no tiene ninguna pieza de la armería.
+fr: Ce personnage ne tient aucun équipement.
+tr: Este personaje no tiene ningún equipo.
 
 fr: Dans l'Inventory
 tr: En el Inventory
