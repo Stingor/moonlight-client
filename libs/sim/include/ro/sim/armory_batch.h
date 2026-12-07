@@ -77,7 +77,7 @@ struct ArmoryBatchTally {
   // Arrêté avant la fin : un refus de session, ou plus de réponse.
   bool stopped = false;
   // LE REFUS QUI A ARRÊTÉ LE GROUPE, que le premier refus peut masquer ;
-  // `kOk` sans arrêt du serveur.
+  // `kOk` sans arrêt du serveur, `kFail` pour un arrêt qu'il ne motive pas.
   ArmoryResult stop_refusal = ArmoryResult::kOk;
 };
 

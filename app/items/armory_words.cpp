@@ -282,6 +282,10 @@ ArmoryNotice ArmoryGroupNotice(const ro::sim::ArmoryBatchTally& tally, bool runn
       text += " ";
       text += BracesFilled(Tr("Groupe arrêté : {}"), {ArmoryRefusalText(tally.stop_refusal)});
     }
+  } else if (tally.stop_refusal != ArmoryResult::kOk) {
+    // ARRÊTÉ SANS REFUS AVANT LUI : l'arrêt se dit seul.
+    text += " ";
+    text += BracesFilled(Tr("Groupe arrêté : {}"), {ArmoryRefusalText(tally.stop_refusal)});
   } else if (!stop_reason.empty()) {
     text += " ";
     text += stop_reason;

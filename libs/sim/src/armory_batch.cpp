@@ -136,6 +136,10 @@ bool ArmoryBatch::ReceiveVerdict(const ArmoryVerdict& verdict) {
       verdict.result != ArmoryResult::kOk && !ArmoryRefusalIsPerEntry(verdict.result);
   if (stopped_rank != 0 || session_refused) {
     tally_.stop_refusal = stopped_rank != 0 && stop != ArmoryResult::kOk ? stop : verdict.result;
+    // UN ARRÊT SANS RAISON — un serveur fautif — se dit comme un échec.
+    if (tally_.stop_refusal == ArmoryResult::kOk) {
+      tally_.stop_refusal = ArmoryResult::kFail;
+    }
     tally_.not_done += static_cast<int>(entries_.size() - next_);
     next_ = entries_.size();
     Finish(true);

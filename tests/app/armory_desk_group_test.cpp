@@ -257,6 +257,23 @@ TEST_CASE("Armurerie, geste groupé : un arrêt simple ne nomme aucune pièce, e
   CHECK(bench.Command(kTail, kSilenceMs).empty());
 }
 
+TEST_CASE("Armurerie, geste groupé : un arrêt sans refus ni raison se dit quand même",
+          "[app][armory][group]") {
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kWithdrawMany, .entries = Stored(kTwenty)});
+  const std::vector<std::uint8_t> first = bench.Command(kArmoryManyMost);
+  // UN SERVEUR FAUTIF : arrêt au rang 3, sans refus ni raison, deux prises.
+  const std::uint32_t ranks = 3U << ro::sim::kArmoryManyStopShift;
+  bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(first, kArgAt), 2, kArmoryManyMost - 2,
+                         ArmoryResult::kOk, ranks));
+  CHECK(bench.desk.notice() == "2 pièce(s) prise(s) sur 20. Groupe arrêté : " +
+                                   moonclient::ArmoryRefusalText(ArmoryResult::kFail));
+  bench.now_ms += kLongAfterMs;
+  bench.Do();
+  CHECK(bench.Command(kTail, kSilenceMs).empty());
+}
+
 TEST_CASE("Armurerie, geste groupé : l'arrêt qu'un refus de pièce précède se dit aussi",
           "[app][armory][group]") {
   Bench bench;

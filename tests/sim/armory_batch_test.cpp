@@ -208,6 +208,18 @@ TEST_CASE("Geste groupé : l'arrêt dit à part n'est pas masqué par un refus d
     CHECK(batch.tally().first_refused_entry == 0);
     CHECK(batch.tally().stop_refusal == ArmoryResult::kNotOpen);
   }
+  SECTION("un arrêt que le serveur ne motive pas se dit comme un échec") {
+    ArmoryBatch batch;
+    REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
+    const ArmoryBatchChunk first = SendDue(batch, kNowMs);
+    REQUIRE(batch.ReceiveVerdict(
+        VerdictOf(first, 2, ArmoryResult::kOk, ManyRanks(0, 3, ArmoryResult::kOk))));
+    CHECK_FALSE(batch.running());
+    CHECK(batch.tally().stopped);
+    CHECK(batch.tally().done == 2);
+    CHECK(batch.tally().first_refusal == ArmoryResult::kOk);
+    CHECK(batch.tally().stop_refusal == ArmoryResult::kFail);
+  }
   SECTION("sans arrêt, un refus de pièce laisse le groupe continuer") {
     ArmoryBatch batch;
     REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
