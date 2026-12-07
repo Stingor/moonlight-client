@@ -495,9 +495,11 @@ core::Result<std::vector<sim::ArmoryLogLine>> DecodeArmoryLog(std::span<const st
                                                 .value = option.value,
                                                 .param = option.param};
     }
-    line.char_name = entry.char_name;
-    line.set_name = entry.set_name;
-    line.set_name_was = entry.set_name_was;
+    // Le personnage est nommé par le jeu, dans sa page de codes ; les sets, par
+    // notre saisie (voir `SetFromEntry`).
+    line.char_name = core::Utf8FromCp1252(entry.char_name);
+    line.set_name = core::Utf8FromWire(entry.set_name);
+    line.set_name_was = core::Utf8FromWire(entry.set_name_was);
     lines.push_back(std::move(line));
   }
   return lines;

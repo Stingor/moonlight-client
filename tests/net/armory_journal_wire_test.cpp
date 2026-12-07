@@ -146,6 +146,29 @@ TEST_CASE("Journal : une ligne se lit champ par champ", "[net][armory][organize]
   CHECK(line.set_name_was == "Ancien nom qui remplit 2");
 }
 
+TEST_CASE("Journal : un nom accentué se lit en UTF-8", "[net][armory][organize][log]") {
+  // Le personnage est écrit par le jeu, en 1252 ; un set, par notre saisie en
+  // UTF-8, ou par un autre client en 1252.
+  const std::vector<ArmoryLogLineSpec> lines = {
+      ArmoryLogLineSpec{.cursor = 1,
+                        .action = Wire(ArmoryLogAction::kSetRename),
+                        .char_name = "\xC9lise",
+                        .set_name = "Pe\xC3\xB1"
+                                    "a",
+                        .set_name_was = "Pe\xF1"
+                                        "a"}};
+  const auto decoded = ro::net::DecodeArmoryLog(ArmoryLogFrame(lines));
+  REQUIRE(decoded.has_value());
+  REQUIRE(decoded->size() == 1);
+  CHECK(decoded->front().char_name == "\xC3\x89lise");
+  CHECK(decoded->front().set_name ==
+        "Pe\xC3\xB1"
+        "a");
+  CHECK(decoded->front().set_name_was ==
+        "Pe\xC3\xB1"
+        "a");
+}
+
 TEST_CASE("Journal : une trame qui ment est refusée", "[net][armory][organize][log]") {
   SECTION("sur son compte") {
     const std::vector<ArmoryLogLineSpec> lines = {Line(2, ArmoryLogAction::kDeposit)};
