@@ -75,14 +75,6 @@ void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const
   ImGui::PushID(table.id);
   ImGui::BeginChild("##grille", ImVec2(0.0F, table.height), ImGuiChildFlags_Borders);
   const ImVec2 origin = ImGui::GetCursorScreenPos();
-  DrawTiledBackground(ImGui::GetWindowDrawList(), art.Get(render::SkinPiece::kItemTile), origin,
-                      ImGui::GetWindowPos(),
-                      ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x,
-                             ImGui::GetWindowPos().y + ImGui::GetWindowSize().y),
-                      art.look());
-  if (const char* empty = ArmoryEmptyPiecesText(view, table); empty != nullptr) {
-    ImGui::TextDisabled("%s", empty);
-  }
   // LES CASES SONT JOINTIVES ET À LA TAILLE DE CELLES DE L'INVENTORY, à toute
   // échelle de l'interface : le fond pavé avance d'une tuile de l'art, sans
   // échelle, et chaque case tient sur la sienne. Chacune se pose à sa place,
@@ -91,9 +83,23 @@ void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const
   // l'héritent.
   const float side = kItemCellPixels;
   const float row_step = side + kCellGapPixels;
-  const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x / side));
+  const ImVec2 room = ImGui::GetContentRegionAvail();
+  const int columns = std::max(1, static_cast<int>(room.x / side));
   const auto cells = static_cast<int>(table.order.size());
   const int rows = (cells + columns - 1) / columns;
+  // LE FOND COUVRE LES CASES ET RIEN D'AUTRE : les rangées des pièces, puis
+  // les rangées vides qui tiennent ENTIÈRES dans la vue. Posé sur toute la
+  // fenêtre-enfant, il montrerait une tranche de tuile dans ses marges, avant
+  // la première case et après la dernière.
+  const int rows_shown = std::max(rows, static_cast<int>(room.y / row_step));
+  DrawTiledBackground(
+      ImGui::GetWindowDrawList(), art.Get(render::SkinPiece::kItemTile), origin, origin,
+      ImVec2(origin.x + static_cast<float>(columns) * (side + kCellGapPixels) - kCellGapPixels,
+             origin.y + static_cast<float>(rows_shown) * row_step - kCellGapPixels),
+      art.look());
+  if (const char* empty = ArmoryEmptyPiecesText(view, table); empty != nullptr) {
+    ImGui::TextDisabled("%s", empty);
+  }
 
   // LA CASE TENUE — un glisser, un menu ouvert — reste dessinée hors de vue :
   // ImGui perdrait sinon sa source ou son menu.

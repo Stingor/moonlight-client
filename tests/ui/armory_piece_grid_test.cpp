@@ -5,9 +5,12 @@
 // cases suivent l'ordre de la table, filtre et groupement compris ; une case a
 // les gestes d'une ligne — double-clic, Ctrl + clic, clic droit, glisser ; la
 // grille prend ce que l'Inventory y lâche ; ses cases sont jointives, à la
-// taille de celles de l'Inventory et sans déborder sur leurs voisines.
+// taille de celles de l'Inventory et sans déborder sur leurs voisines ; leur fond
+// pavé commence et finit sur elles, sans tranche de tuile dans les marges.
 
 #include <algorithm>
+#include <cfloat>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -17,8 +20,10 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/render/skin_pieces.h"
 #include "ro/ui/armory_window.h"
 #include "ro/ui/inventory_window.h"
 
@@ -272,4 +277,105 @@ TEST_CASE("Armurerie : les cases de la grille sont jointives, à la taille de l'
   const std::optional<std::uint32_t> below = at(kHalfPixel, side + kHalfPixel);
   REQUIRE(below.has_value());
   CHECK(*below != order[0]);
+}
+
+namespace {
+
+// LA TUILE DU FOND, seule à porter cette texture dans l'armurerie d'essai.
+constexpr ImTextureID kTileTexture = 77;
+// Ce qu'un calcul en flottants laisse d'écart à un pixel près.
+constexpr float kPixelSlack = 0.01F;
+
+struct TiledArea {
+  // Le rectangle peint, rognage compris, et les coins des tuiles avant lui.
+  ImRect painted{FLT_MAX, FLT_MAX, -FLT_MAX, -FLT_MAX};
+  std::vector<ImVec2> corners;
+};
+
+// LE FOND PAVÉ DE LA GRILLE, lu dans la liste de dessin de sa fenêtre-enfant.
+[[nodiscard]] TiledArea TiledAreaOf(const ImGuiWindow& grid) {
+  TiledArea area;
+  const ImDrawList& list = *grid.DrawList;
+  for (const ImDrawCmd& command : list.CmdBuffer) {
+    if (command.ElemCount == 0 || command.TexRef._TexData != nullptr ||
+        command.TexRef._TexID != kTileTexture) {
+      continue;
+    }
+    const ImRect clip(command.ClipRect.x, command.ClipRect.y, command.ClipRect.z,
+                      command.ClipRect.w);
+    for (unsigned int at = 0; at < command.ElemCount; ++at) {
+      const ImDrawVert& vertex = list.VtxBuffer[static_cast<int>(
+          command.VtxOffset + list.IdxBuffer[static_cast<int>(command.IdxOffset + at)])];
+      area.corners.push_back(vertex.pos);
+      area.painted.Add(ImClamp(vertex.pos, clip.Min, clip.Max));
+    }
+  }
+  return area;
+}
+
+[[nodiscard]] bool OnStep(float from, float at, float step) {
+  const float steps = (at - from) / step;
+  return std::abs(steps - std::round(steps)) * step < kPixelSlack;
+}
+
+}  // namespace
+
+TEST_CASE("Armurerie : le fond de la grille commence et finit sur ses cases", "[ui][armory]") {
+  constexpr float kLargeInterface = 1.5F;
+  constexpr int kManyPieces = 400;
+  // Un défilement qui laisse une rangée coupée en haut de la vue.
+  constexpr float kScrolledRows = 2.5F;
+  const float side = ro::ui::kItemCellPixels;
+  bool scrolled = false;
+  int pieces = kSmallSample;
+  float scale = 1.0F;
+  SECTION("peu de pièces, à l'échelle d'usine") {}
+  SECTION("peu de pièces, à une grande échelle") { scale = kLargeInterface; }
+  SECTION("une grille qui défile") {
+    pieces = kManyPieces;
+    scrolled = true;
+  }
+  ArmoryProbe probe(pieces, ArmoryTab::kPieces);
+  probe.art.Set(ro::render::SkinPiece::kItemTile,
+                ro::ui::SkinImage{.id = kTileTexture, .width = side, .height = side});
+  probe.ui.SetInterfaceScale(scale);
+  probe.state.pieces_grid = true;
+  probe.Settle();
+  if (scrolled) {
+    ImGui::SetScrollY(const_cast<ImGuiWindow*>(Grid()), kScrolledRows * side);
+    probe.Settle();
+  }
+  const ImGuiWindow* grid = Grid();
+  REQUIRE(grid != nullptr);
+  CAPTURE(pieces, scale, scrolled);
+  if (scrolled) {
+    REQUIRE(grid->Scroll.y > side);
+  }
+  // LA PREMIÈRE CASE, défilement compris.
+  const ImVec2 origin = grid->DC.CursorStartPos;
+  const TiledArea area = TiledAreaOf(*grid);
+  REQUIRE_FALSE(area.corners.empty());
+
+  // CHAQUE TUILE EST POSÉE SUR UNE CASE : à partir de la première, au pas
+  // d'une case, et jamais avant.
+  for (const ImVec2 corner : area.corners) {
+    CHECK(corner.x >= origin.x - kPixelSlack);
+    CHECK(corner.y >= origin.y - kPixelSlack);
+    CHECK(OnStep(origin.x, corner.x, side));
+    CHECK(OnStep(origin.y, corner.y, side));
+  }
+  // NI À GAUCHE NI EN HAUT, aucune tranche dans la marge : le fond commence au
+  // coin de la première case, ou au bord de la vue qui la coupe.
+  CHECK(area.painted.Min.x == Catch::Approx(origin.x));
+  CHECK(area.painted.Min.y == Catch::Approx(std::max(origin.y, grid->InnerClipRect.Min.y)));
+  // NI À DROITE : il finit au bord d'une case, dans la zone des cases.
+  CHECK(OnStep(origin.x, area.painted.Max.x, side));
+  CHECK(area.painted.Max.x <= grid->WorkRect.Max.x + kPixelSlack);
+  if (!scrolled) {
+    // NI EN BAS : des rangées entières, autant que la vue en tient.
+    const float view_bottom = grid->InnerRect.Max.y - grid->WindowPadding.y;
+    CHECK(OnStep(origin.y, area.painted.Max.y, side));
+    CHECK(area.painted.Max.y <= view_bottom + kPixelSlack);
+    CHECK(area.painted.Max.y + side > view_bottom);
+  }
 }
