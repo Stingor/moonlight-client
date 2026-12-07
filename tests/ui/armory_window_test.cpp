@@ -353,6 +353,16 @@ TEST_CASE("Armurerie : le geste de chaque ligne", "[ui][armory]") {
     CHECK(action.verb == ArmoryVerb::kWithdraw);
     CHECK(action.piece_no == kStoredPiece);
   }
+  SECTION("Alt + clic droit reprend une pièce rangée, sans menu") {
+    probe.Search(kStoredName);
+    REQUIRE(probe.FindRow(kStoredPiece).has_value());
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Alt, true);
+    const ArmoryWindowAction action = probe.Click(ImGuiMouseButton_Right);
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Alt, false);
+    CHECK(action.verb == ArmoryVerb::kWithdraw);
+    CHECK(action.piece_no == kStoredPiece);
+    CHECK(GImGui->OpenPopupStack.empty());
+  }
 }
 
 TEST_CASE("Armurerie : une pièce rangée se glisse avec son numéro", "[ui][armory]") {

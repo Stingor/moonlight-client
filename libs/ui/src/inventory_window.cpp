@@ -572,7 +572,8 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
         // 🔴 ALT : LE TRANSFERT RAPIDE, pile entière et sans question. Il vise le
         // storage dès qu'il est ouvert, la charrette sinon — c'est l'ordre du
         // client, et il a sa raison : une session de coffre est rare et courte,
-        // et c'est elle qu'on vient servir. Rien d'ouvert, rien ne part : le
+        // et c'est elle qu'on vient servir —, puis l'armurerie ouverte, qui
+        // n'en prend que ce qu'elle accepte. Rien d'ouvert, rien ne part : le
         // geste n'a pas de libellé à lire, il ne doit donc jamais aboutir
         // ailleurs qu'où le joueur regarde.
         // La pile entière, dans ce que la destination peut encore recevoir ;
@@ -591,6 +592,9 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
             action.slot = cell.client_slot;
             action.amount = movable;
           }
+        } else if (ArmoryTakesCell(cell, view)) {
+          // L'ARMURERIE EN DERNIER, ouverte : ce qu'elle refuserait ne part pas.
+          action.to_armory_slot = cell.client_slot;
         }
       } else {
         DrawInventoryCellMenu(cell, menu_padding, menu_spacing, action, state, view);

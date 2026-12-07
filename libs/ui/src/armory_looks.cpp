@@ -138,7 +138,9 @@ void DrawStoreCostumesButton(const ArmoryView& armory, const SkinArt& art,
                                 ? refusal
                                 : core::Tr("Range dans l'armurerie tous les costumes de "
                                            "l'Inventory que ce personnage ne porte pas. Les "
-                                           "costumes favoris restent dans l'Inventory."));
+                                           "costumes favoris restent dans l'Inventory.\n\nUn "
+                                           "seul : Alt + clic droit sur lui dans l'Inventory, "
+                                           "l'armurerie ouverte."));
   }
 }
 

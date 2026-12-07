@@ -14,6 +14,11 @@ namespace ro::ui {
 // espacement jointif — c'est ce qui colle ses cases — et un menu ouvert dans
 // cette portée en hériterait : ses entrées se toucheraient, sans marge. On lui
 // rend les deux le temps qu'il est ouvert.
+// L'ARMURERIE PREND-ELLE CETTE CASE ? Ouverte et tenue, un objet qu'elle
+// accepte, et une étagère qui a encore sa place : le menu et le geste
+// d'Alt + clic droit en jugent de même.
+[[nodiscard]] bool ArmoryTakesCell(const InventoryCellView& cell, const InventoryWindowView& view);
+
 void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, ImVec2 menu_spacing,
                            InventoryWindowAction& action, InventoryWindowState& state,
                            const InventoryWindowView& view);

@@ -372,11 +372,18 @@ void HandleArmoryPieceGestures(const ArmoryPieceView& piece, std::span<const int
     action.hovered_id = piece.item_id;
     DrawPieceTooltip(piece, view, state);
   }
-  // MAJ + CLIC DROIT : l'étoile, comme dans le sac, à la place du menu. Au
-  // relâchement, comme le menu qui s'ouvre sur le même bouton.
-  if (keys.KeyShift && ImGui::IsItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
+  // MAJ + CLIC DROIT : l'étoile, comme dans le sac, à la place du menu ; ALT +
+  // CLIC DROIT reprend une pièce rangée, comme le double-clic. Au relâchement,
+  // comme le menu qui s'ouvre sur le même bouton.
+  const bool right_released =
+      ImGui::IsItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right);
+  if (keys.KeyShift && right_released) {
     if (star_open) {
       ToggleStar(piece, action);
+    }
+  } else if (keys.KeyAlt && right_released) {
+    if (gesture == RowGesture::kTake && gestures_open) {
+      Perform(gesture, piece, members, view, state, action);
     }
   } else {
     DrawRowMenu(piece, members, gestures_open, star_open, view, state, action);

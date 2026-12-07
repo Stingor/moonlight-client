@@ -53,6 +53,11 @@ void DrawQuickInsertMenu(const InventoryCellView& cell, InventoryWindowAction& a
 
 }  // namespace
 
+bool ArmoryTakesCell(const InventoryCellView& cell, const InventoryWindowView& view) {
+  return cell.armory_takes && view.armory_accepts &&
+         !std::ranges::binary_search(view.armory_full_slots, cell.client_slot);
+}
+
 void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, ImVec2 menu_spacing,
                            InventoryWindowAction& action, InventoryWindowState& state,
                            const InventoryWindowView& view) {
@@ -188,8 +193,7 @@ void DrawInventoryCellMenu(const InventoryCellView& cell, ImVec2 menu_padding, I
 
     // L'ARMURERIE QUI PREND : ce qu'elle prendrait peut y aller, portée
     // comprise — le serveur l'ôte avant de la ranger.
-    if (cell.armory_takes && view.armory_accepts &&
-        !std::ranges::binary_search(view.armory_full_slots, cell.client_slot)) {
+    if (ArmoryTakesCell(cell, view)) {
       if (ImGui::MenuItem(core::Tr("Vers l'armurerie"))) {
         action.to_armory_slot = cell.client_slot;
       }

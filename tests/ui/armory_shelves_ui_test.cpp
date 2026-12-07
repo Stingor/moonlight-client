@@ -66,11 +66,12 @@ struct BagMenuProbe {
     cells[0].item_id = kCap;
   }
 
-  void Frame() {
+  ro::ui::InventoryWindowAction Frame() {
     ui.BeginFrame(kArmoryViewport, kArmoryFrameSeconds);
-    static_cast<void>(
-        ro::ui::DrawInventoryWindow(state, view, cells, ro::ui::InventoryTally{}, art));
+    ro::ui::InventoryWindowAction action =
+        ro::ui::DrawInventoryWindow(state, view, cells, ro::ui::InventoryTally{}, art);
     ui.EndFrame();
+    return action;
   }
 };
 
@@ -88,11 +89,11 @@ struct BagMenuProbe {
   for (float y = from.y + window->TitleBarHeight; y < from.y + size.y; y += kCellScanPixels) {
     for (float x = from.x; x < from.x + size.x; x += kCellScanPixels) {
       io.AddMousePosEvent(x, y);
-      probe.Frame();
+      static_cast<void>(probe.Frame());
       io.AddMouseButtonEvent(ImGuiMouseButton_Right, true);
-      probe.Frame();
+      static_cast<void>(probe.Frame());
       io.AddMouseButtonEvent(ImGuiMouseButton_Right, false);
-      probe.Frame();
+      static_cast<void>(probe.Frame());
       if (!GImGui->OpenPopupStack.empty()) {
         probe.Frame();
         return true;
@@ -100,6 +101,37 @@ struct BagMenuProbe {
     }
   }
   return false;
+}
+
+// ALT + CLIC DROIT en balayant la fenêtre du sac : la première action qui
+// demande quelque chose, ou une action vide si aucune case n'a répondu.
+[[nodiscard]] ro::ui::InventoryWindowAction AltRightClick(BagMenuProbe& probe) {
+  for (int frame = 0; frame < 4; ++frame) {
+    static_cast<void>(probe.Frame());
+  }
+  const ImGuiWindow* const window = ImGui::FindWindowByName("###inventory");
+  REQUIRE(window != nullptr);
+  ImGuiIO& io = ImGui::GetIO();
+  io.AddKeyEvent(ImGuiMod_Alt, true);
+  ro::ui::InventoryWindowAction found;
+  for (float y = window->Pos.y + window->TitleBarHeight; y < window->Pos.y + window->Size.y;
+       y += kCellScanPixels) {
+    for (float x = window->Pos.x; x < window->Pos.x + window->Size.x; x += kCellScanPixels) {
+      io.AddMousePosEvent(x, y);
+      static_cast<void>(probe.Frame());
+      io.AddMouseButtonEvent(ImGuiMouseButton_Right, true);
+      static_cast<void>(probe.Frame());
+      io.AddMouseButtonEvent(ImGuiMouseButton_Right, false);
+      found = probe.Frame();
+      if (found.to_armory_slot != 0 || found.verb != ro::ui::ItemVerb::kNothing) {
+        io.AddKeyEvent(ImGuiMod_Alt, false);
+        return found;
+      }
+    }
+  }
+  io.AddKeyEvent(ImGuiMod_Alt, false);
+  static_cast<void>(probe.Frame());
+  return found;
 }
 
 // LE MENU OUVERT PROPOSE-T-IL CETTE ENTRÉE : la survole-t-on en le balayant ?
@@ -178,6 +210,31 @@ TEST_CASE("Armurerie, étagères : les seuils de couleur d'une jauge", "[ui][arm
   // Sans plafond, la couleur ne dit rien : c'est la jauge qui sait si
   // l'étagère est fermée.
   CHECK(ArmoryGaugeToneOf(5, 0) == ArmoryGaugeTone::kCalm);
+}
+
+TEST_CASE("Armurerie : Alt + clic droit dans l'Inventory range à l'armurerie en dernier",
+          "[ui][armory][shelves]") {
+  BagMenuProbe probe;
+  SECTION("l'armurerie ouverte, rien d'autre") {
+    const ro::ui::InventoryWindowAction action = AltRightClick(probe);
+    CHECK(action.to_armory_slot == kCapSlot);
+    CHECK(action.verb == ro::ui::ItemVerb::kNothing);
+  }
+  SECTION("le storage ouvert passe devant") {
+    probe.view.storage_open = true;
+    probe.cells[0].room_in_storage = 1;
+    const ro::ui::InventoryWindowAction action = AltRightClick(probe);
+    CHECK(action.verb == ro::ui::ItemVerb::kToStorage);
+    CHECK(action.to_armory_slot == 0);
+  }
+  SECTION("un objet que l'armurerie ne prend pas ne part pas") {
+    probe.cells[0].armory_takes = false;
+    CHECK(AltRightClick(probe).to_armory_slot == 0);
+  }
+  SECTION("l'armurerie fermée") {
+    probe.view.armory_accepts = false;
+    CHECK(AltRightClick(probe).to_armory_slot == 0);
+  }
 }
 
 TEST_CASE("Armurerie, étagères : l'Inventory ne propose pas une étagère pleine",
