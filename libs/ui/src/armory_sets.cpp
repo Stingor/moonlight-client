@@ -178,7 +178,9 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
     EndSkinPopup();
   }
   const bool movable = SetsMovable(view);
-  if (movable && ImGui::BeginDragDropSource()) {
+  // UN SET EN VOL NE SE TIRE PAS : une seconde commande partirait derrière la
+  // première. Il reste une cible.
+  if (movable && !set.pending && ImGui::BeginDragDropSource()) {
     ImGui::SetDragDropPayload(kArmorySetDragPayload, &set.set_no, sizeof(set.set_no));
     Unformatted(set.name);
     ImGui::EndDragDropSource();

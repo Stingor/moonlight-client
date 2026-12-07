@@ -1,8 +1,9 @@
 // LE DÉPLACEMENT D'UN SET DANS LA GRILLE, dessinée hors jeu : une carte tirée
 // et lâchée sur une autre passe devant elle ; lâchée sur la carte qui crée un
 // set, elle va à la fin. Lâchée devant la carte qui la suit déjà, rien ne
-// part — dans l'ordre entier des sets, celui qu'aucun filtre ne cache. Sans
-// l'organisation, ou les gestes fermés, aucune carte ne se tire.
+// part — dans l'ordre entier des sets, celui qu'aucun filtre ne cache. Lâchée
+// sur elle-même, rien ne part et sa fiche ne s'ouvre pas. Sans l'organisation,
+// les gestes fermés, ou son set en vol, aucune carte ne se tire.
 
 #include <cstdint>
 #include <optional>
@@ -86,9 +87,11 @@ TEST_CASE("Armurerie, sets : une carte lâchée sur une autre passe devant elle"
     CHECK(GImGui->DragDropAcceptIdCurr == 0);
     CHECK(DropAt(probe, *second).verb == ArmoryVerb::kNothing);
   }
-  SECTION("sur elle-même, rien ne part") {
+  SECTION("sur elle-même, rien ne part, et sa fiche ne s'ouvre pas") {
     REQUIRE(Grab(probe, *last));
     CHECK(DropAt(probe, *last).verb == ArmoryVerb::kNothing);
+    static_cast<void>(probe.Frame());
+    CHECK_FALSE(probe.state.open_set.has_value());
   }
 }
 
@@ -169,6 +172,13 @@ TEST_CASE("Armurerie, sets : sans l'organisation ou les gestes fermés, rien ne 
   REQUIRE(last.has_value());
 
   SECTION("sans l'organisation") { CHECK_FALSE(Grab(probe, *last)); }
+  SECTION("un set en vol") {
+    probe.sample.view.organize = true;
+    probe.sample.sets[0].pending = true;
+    ++probe.sample.view.revision;
+    probe.Settle();
+    CHECK_FALSE(Grab(probe, *last));
+  }
   SECTION("les gestes fermés") {
     probe.sample.view.organize = true;
     probe.sample.view.loading = true;
