@@ -903,6 +903,7 @@ add_executable(ro_tests
     ui/armory_legend_test.cpp
     ui/armory_piece_grid_test.cpp
     ui/armory_group_test.cpp
+    ui/armory_set_move_test.cpp
     ui/armory_window_test.cpp
     ui/armory_deposit_targets_test.cpp
     ui/mvp_tracker_parts_test.cpp
@@ -1226,6 +1227,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_window_memory_test.cpp
         app/armory_refusal_words_test.cpp
         app/armory_desk_group_test.cpp
+        app/armory_desk_organize_test.cpp
     app/armory_desk_favorites_test.cpp
     app/armory_desk_set_copy_test.cpp
         app/armory_look_news_test.cpp

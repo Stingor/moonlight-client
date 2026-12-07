@@ -144,6 +144,26 @@ struct ArmoryProbe {
     });
   }
 
+  // BALAIE LA FENÊTRE jusqu'à survoler la carte du set ; rend un point au haut
+  // de la carte, où le mannequin ne porte aucun bouton. La souris y reste.
+  std::optional<ImVec2> FindSetCard(std::uint16_t set_no) {
+    constexpr float kCardSweepPixels = 12.0F;
+    constexpr float kIntoCardPixels = 10.0F;
+    const ImGuiWindow& window = Window();
+    for (float y = window.Pos.y + kEdgeInsetPixels; y < window.Pos.y + window.Size.y;
+         y += kCardSweepPixels) {
+      for (float x = window.Pos.x + kEdgeInsetPixels; x < window.Pos.x + window.Size.x;
+           x += kCardSweepPixels) {
+        if (MoveTo(ImVec2(x, y)).hovered_set == set_no) {
+          const ImVec2 inside(x + kIntoCardPixels, y + kIntoCardPixels);
+          static_cast<void>(MoveTo(inside));
+          return inside;
+        }
+      }
+    }
+    return std::nullopt;
+  }
+
   std::optional<ImVec2> FindRowWhere(
       const std::function<bool(const ro::ui::ArmoryWindowAction&)>& over_row) {
     const ImGuiWindow& window = Window();

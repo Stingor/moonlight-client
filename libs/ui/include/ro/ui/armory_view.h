@@ -89,6 +89,8 @@ inline constexpr std::size_t kArmoryLayerCount = 2;
 // l'accepte. Une place de set prend toute pièce qui ne sort pas d'une place ;
 // l'Inventory ne prend qu'une pièce RANGÉE — voir `AcceptArmoryPieceDrop`.
 inline constexpr const char* kArmoryPieceDragPayload = "ro_armory_piece";
+// UNE CARTE DE SET TIRÉE dans la grille : son `set_no`, sur deux octets.
+inline constexpr const char* kArmorySetDragPayload = "ro_armory_set";
 struct ArmoryPieceDrag {
   std::uint32_t piece_no = 0;
   std::uint32_t item_id = 0;

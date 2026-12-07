@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <string_view>
 
@@ -38,6 +40,9 @@ constexpr ImU32 kCardEdgeWorn = IM_COL32(74, 136, 220, 255);
 constexpr float kCardEdgeWornThickness = 2.0F;
 // La carte qui crée un set : un filet plus pâle, sans fond.
 constexpr ImU32 kNewCardEdge = IM_COL32(0, 0, 0, 45);
+// LE TRAIT D'INSERTION d'un set tiré, au milieu de l'écart devant la carte
+// visée, en pixels d'art.
+constexpr float kInsertMarkPixels = 3.0F;
 
 // LE MANNEQUIN D'ATTENTE : un fond discret, et une silhouette plus discrète
 // encore — une place réservée, pas une image manquante.
@@ -94,14 +99,67 @@ void DrawPips(ImDrawList* into, const ArmoryWindowState& state, const ArmoryView
   }
 }
 
+// LES SETS SE DÉPLACENT, le serveur servant l'organisation, tant que les
+// gestes sont ouverts.
+[[nodiscard]] bool SetsMovable(const ArmoryView& view) noexcept {
+  return view.organize && !ArmoryGesturesShut(view);
+}
+
+// UNE CARTE OÙ LÂCHER UN SET TIRÉ : il passera devant `before_no`, zéro pour la
+// fin de la grille. Le trait d'insertion se peint dans l'écart à sa gauche dès
+// qu'elle l'accepte. Lâché devant la carte qui le suit déjà (`previous_no` est
+// lui), il ne bougerait pas : elle ne l'accepte pas.
+void AcceptSetBefore(std::uint16_t before_no, std::uint16_t previous_no, ImVec2 at, ImVec2 size,
+                     ArmoryWindowAction& action) {
+  const ImRect card(at, ImVec2(at.x + size.x, at.y + size.y));
+  if (!ImGui::BeginDragDropTargetCustom(card, ImGui::GetID("##avant"))) {
+    return;
+  }
+  // LA CARTE TIRÉE SE LIT AVANT D'ÊTRE ACCEPTÉE : une cible qui ne la
+  // déplacerait pas ne s'allume pas.
+  const ImGuiPayload* const peeked = ImGui::GetDragDropPayload();
+  std::uint16_t moved = 0;
+  if (peeked != nullptr && peeked->IsDataType(kArmorySetDragPayload) &&
+      peeked->DataSize == static_cast<int>(sizeof(moved))) {
+    std::memcpy(&moved, peeked->Data, sizeof(moved));
+  }
+  if (moved != 0 && moved != before_no && moved != previous_no) {
+    if (const ImGuiPayload* const carried = ImGui::AcceptDragDropPayload(
+            kArmorySetDragPayload,
+            ImGuiDragDropFlags_AcceptBeforeDelivery | ImGuiDragDropFlags_AcceptNoDrawDefaultRect);
+        carried != nullptr) {
+      const float mark_x = at.x - Px(kCardGapPixels) * 0.5F;
+      ImGui::GetWindowDrawList()->AddLine(ImVec2(mark_x, at.y), ImVec2(mark_x, at.y + size.y),
+                                          kArmoryDropLitColor, Px(kInsertMarkPixels));
+      if (carried->IsDelivery()) {
+        action.verb = ArmoryVerb::kMoveSet;
+        action.set_no = moved;
+        action.before_set_no = before_no;
+      }
+    }
+  }
+  ImGui::EndDragDropTarget();
+}
+
 // UNE CARTE : le mannequin, le nom, les pastilles, le résumé, un bouton. Un
-// clic hors du bouton ouvre la fiche.
+// clic hors du bouton ouvre la fiche ; tirée, elle va devant une autre carte.
+// `previous_no` : le set de la carte d'avant, zéro pour la première.
 void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
-              const SkinArt& art, ImVec2 size, ArmoryWindowAction& action) {
+              std::uint16_t previous_no, const SkinArt& art, ImVec2 size,
+              ArmoryWindowAction& action) {
   ImGui::PushID(static_cast<int>(set.set_no));
   const ImVec2 at = ImGui::GetCursorScreenPos();
   ImGui::SetNextItemAllowOverlap();
   const bool opened = ImGui::InvisibleButton("##carte", size);
+  const bool movable = SetsMovable(view);
+  if (movable && ImGui::BeginDragDropSource()) {
+    ImGui::SetDragDropPayload(kArmorySetDragPayload, &set.set_no, sizeof(set.set_no));
+    Unformatted(set.name);
+    ImGui::EndDragDropSource();
+  }
+  if (movable) {
+    AcceptSetBefore(set.set_no, previous_no, at, size, action);
+  }
   const ArmorySetTally tally = TallyArmorySet(state, view, set);
   const std::string summary = ArmorySetSummary(set, tally, view);
   if (ImGui::IsItemHovered()) {
@@ -168,10 +226,14 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
 }
 
 // LA CARTE QUI CRÉE UN SET : depuis ce que le personnage porte, sans rien
-// déplacer, ou vide. Au plafond, ses boutons se grisent et le disent.
-void DrawNewCard(const ArmoryView& view, const SkinArt& art, ImVec2 size,
+// déplacer, ou vide. Au plafond, ses boutons se grisent et le disent. Un set
+// tiré qu'on y lâche va à la fin de la grille ; `last_no` est le dernier.
+void DrawNewCard(const ArmoryView& view, std::uint16_t last_no, const SkinArt& art, ImVec2 size,
                  ArmoryWindowAction& action) {
   const ImVec2 at = ImGui::GetCursorScreenPos();
+  if (SetsMovable(view)) {
+    AcceptSetBefore(0, last_no, at, size, action);
+  }
   ImDrawList* const into = ImGui::GetWindowDrawList();
   into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kNewCardEdge, kCardRounding);
   const float padding = Px(kCardPaddingPixels);
@@ -259,11 +321,18 @@ void DrawGrid(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
           break;
         }
         ImGui::SetCursorScreenPos(ImVec2(left + static_cast<float>(column) * (card.x + gap), top));
+        // LE SET DE LA CARTE D'AVANT, celui qu'un lâcher ici ne déplacerait pas.
+        const std::uint16_t previous_no =
+            rank > 0 ? view.sets[static_cast<std::size_t>(
+                                     state.set_order[static_cast<std::size_t>(rank - 1)])]
+                           .set_no
+                     : std::uint16_t{0};
         if (rank < static_cast<int>(state.set_order.size())) {
           const int set_rank = state.set_order[static_cast<std::size_t>(rank)];
-          DrawCard(state, view, view.sets[static_cast<std::size_t>(set_rank)], art, card, action);
+          DrawCard(state, view, view.sets[static_cast<std::size_t>(set_rank)], previous_no, art,
+                   card, action);
         } else {
-          DrawNewCard(view, art, card, action);
+          DrawNewCard(view, previous_no, art, card, action);
         }
       }
       ImGui::SetCursorScreenPos(ImVec2(left, top));

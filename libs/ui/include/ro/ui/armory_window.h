@@ -261,6 +261,9 @@ enum class ArmoryVerb : std::uint8_t {
   // Tout ce que le personnage a du set, porté ou dans l'Inventory, revient à
   // l'armurerie.
   kStoreSet,
+  // `before_set_no` : le set passe devant celui-ci, ou à la fin de la grille
+  // (zéro). Le serveur renumérote les rangs, et la grille suit les siens.
+  kMoveSet,
 };
 
 struct ArmoryWindowAction {
@@ -268,6 +271,8 @@ struct ArmoryWindowAction {
   std::uint32_t piece_no = 0;
   std::uint16_t bag_slot = 0;
   std::uint16_t set_no = 0;
+  // `kMoveSet` : le set devant lequel `set_no` passe ; zéro : à la fin.
+  std::uint16_t before_set_no = 0;
   ArmoryLayer layer = ArmoryLayer::kGeneral;
   std::uint8_t place = 0;
   std::string set_name;
