@@ -575,6 +575,9 @@ tr: Cada Gold que recoges te da más Zeny.
 fr: L'armurerie n'est pas encore tenue.
 tr: La armería aún no está disponible.
 
+fr: Le serveur n'a pas répondu à temps. Une partie a pu se faire quand même : ce compte peut être trop bas, la liste de l'armurerie fait foi.
+tr: El servidor no respondió a tiempo. Una parte pudo hacerse de todos modos: esta cuenta puede ser demasiado baja, la lista de la armería es la que vale.
+
 fr: Range dans l'armurerie tous les costumes de l'Inventory que ce personnage ne porte pas. Les costumes favoris restent dans l'Inventory.\n\nUn seul : Alt + clic droit sur lui dans l'Inventory, l'armurerie ouverte.
 tr: Guarda en la armería todos los trajes del Inventory que este personaje no lleva puestos. Los trajes favoritos se quedan en el Inventory.\n\nSolo uno: Alt + clic derecho sobre él en el Inventory, con la armería abierta.
 

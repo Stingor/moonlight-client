@@ -70,6 +70,11 @@ struct ArmorySubject {
                                              std::string_view refused_name,
                                              std::string_view stop_reason);
 
+// L'ARRÊT D'UN GESTE GROUPÉ RESTÉ SANS RÉPONSE : la commande en vol a pu se
+// faire quand même, et le bilan compte peut-être trop bas. La liste, elle,
+// suit les pièces qui arrivent.
+[[nodiscard]] std::string ArmoryGroupUnansweredText();
+
 // LE BILAN D'UN ENCHAÎNEMENT ARRÊTÉ, par étagère : ce qui est entré, et ce que
 // le plafond de chaque étagère a laissé dans l'Inventory. Rien de l'un ni de
 // l'autre : il n'y avait rien à ranger.

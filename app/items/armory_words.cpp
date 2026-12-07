@@ -278,9 +278,13 @@ ArmoryNotice ArmoryGroupNotice(const ro::sim::ArmoryBatchTally& tally, bool runn
                 ? reason
                 : BracesFilled(Tr("Première refusée, « {} » : {}"), {refused_name, reason});
     // L'ARRÊT QUE LE PREMIER REFUS MASQUAIT se dit à sa suite.
+    // Un arrêt d'ici — plus de réponse, envoi impossible — se dit de même.
     if (tally.stop_refusal != ArmoryResult::kOk && tally.stop_refusal != tally.first_refusal) {
       text += " ";
       text += BracesFilled(Tr("Groupe arrêté : {}"), {ArmoryRefusalText(tally.stop_refusal)});
+    } else if (tally.stop_refusal == ArmoryResult::kOk && !stop_reason.empty()) {
+      text += " ";
+      text += BracesFilled(Tr("Groupe arrêté : {}"), {stop_reason});
     }
   } else if (tally.stop_refusal != ArmoryResult::kOk) {
     // ARRÊTÉ SANS REFUS AVANT LUI : l'arrêt se dit seul.
@@ -292,6 +296,12 @@ ArmoryNotice ArmoryGroupNotice(const ro::sim::ArmoryBatchTally& tally, bool runn
   }
   return ArmoryNotice{.text = std::move(text),
                       .tone = tally.not_done > 0 ? ArmoryTone::kRefusal : ArmoryTone::kDone};
+}
+
+std::string ArmoryGroupUnansweredText() {
+  return Tr(
+      "Le serveur n'a pas répondu à temps. Une partie a pu se faire quand même : ce "
+      "compte peut être trop bas, la liste de l'armurerie fait foi.");
 }
 
 ArmoryNotice ArmoryUnwornText(int stored, bool running) {

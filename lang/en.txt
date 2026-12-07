@@ -575,6 +575,9 @@ tr: Each Gold you pick up brings you more Zeny.
 fr: L'armurerie n'est pas encore tenue.
 tr: The armory is not held yet.
 
+fr: Le serveur n'a pas répondu à temps. Une partie a pu se faire quand même : ce compte peut être trop bas, la liste de l'armurerie fait foi.
+tr: The server did not answer in time. Part of it may have gone through anyway: this count may be too low, the armory list is what counts.
+
 fr: Range dans l'armurerie tous les costumes de l'Inventory que ce personnage ne porte pas. Les costumes favoris restent dans l'Inventory.\n\nUn seul : Alt + clic droit sur lui dans l'Inventory, l'armurerie ouverte.
 tr: Stores in the armory every costume in the Inventory that this character is not wearing. Favorite costumes stay in the Inventory.\n\nJust one: Alt + right-click it in the Inventory, with the armory open.
 

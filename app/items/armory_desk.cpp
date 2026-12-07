@@ -746,7 +746,7 @@ void ArmoryDesk::ExpireOrders(std::uint32_t now_ms) {
   }
   Refuse(ArmoryLocalRefusal::kNoAnswer, now_ms);
   // UN GESTE GROUPÉ SANS RÉPONSE s'est arrêté : son bilan dit pourquoi.
-  ReportGroupIfDone(now_ms, ArmoryLocalRefusalText(ArmoryLocalRefusal::kNoAnswer));
+  ReportGroupIfDone(now_ms, ArmoryGroupUnansweredText());
 }
 
 void ArmoryDesk::ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state,

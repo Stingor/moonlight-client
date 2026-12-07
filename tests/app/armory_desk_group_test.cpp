@@ -323,6 +323,27 @@ TEST_CASE("Armurerie, geste groupé : sans réponse, il s'arrête et le dit", "[
   CHECK_FALSE(bench.desk.armory().PiecePending(kFirstPiece));
 }
 
+TEST_CASE("Armurerie, geste groupé : sans réponse après un refus de pièce, l'arrêt se dit aussi",
+          "[app][armory][group]") {
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kWithdrawMany, .entries = Stored(kTwenty)});
+  const std::vector<std::uint8_t> first = bench.Command(kArmoryManyMost);
+  bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(first, kArgAt), kArmoryManyMost - 1, 1,
+                         ArmoryResult::kNoPiece, 2));
+  bench.now_ms += ro::sim::ArmoryManyPaceMs(ArmoryCommand::kWithdrawMany, kArmoryManyMost);
+  bench.Do();
+  REQUIRE(bench.Command(kTail).size() == kCommandHead + kTail * kEntrySize);
+  // LE SECOND LOT RESTE SANS RÉPONSE : le bilan dit le refus, puis l'arrêt.
+  bench.now_ms += kPastGraceMs;
+  bench.Do();
+  CHECK(bench.desk.notice() == "15 pièce(s) prise(s) sur 20. Première refusée, « " +
+                                   std::string(kDaggerName) +
+                                   " » : " + moonclient::ArmoryRefusalText(ArmoryResult::kNoPiece) +
+                                   " Groupe arrêté : " + moonclient::ArmoryGroupUnansweredText());
+  CHECK_FALSE(bench.desk.armory().batch().running());
+}
+
 TEST_CASE("Armurerie, geste groupé : une place du sac qui a changé ne part pas",
           "[app][armory][group]") {
   Bench bench;
