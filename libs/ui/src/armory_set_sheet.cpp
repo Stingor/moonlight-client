@@ -38,7 +38,7 @@ constexpr float kPlaceGapPixels = 4.0F;
 constexpr float kLeastColumnPixels = 90.0F;
 // La marge autour de l'icône d'une place.
 constexpr float kCellPaddingPixels = 2.0F;
-constexpr float kCellRounding = 4.0F;
+constexpr float kCellRoundingPixels = 4.0F;
 constexpr ImU32 kCellFill = IM_COL32(0, 0, 0, 22);
 constexpr ImU32 kCellEdge = IM_COL32(0, 0, 0, 60);
 // L'avertissement d'une pièce absente.
@@ -277,8 +277,8 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
     }
   }
   if (fitting.piece != nullptr) {
-    into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kArmoryDropLitColor, kCellRounding, 0,
-                  kArmoryDropLitThickness);
+    into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kArmoryDropLitColor,
+                  Px(kCellRoundingPixels), 0, Px(kArmoryDropLitPixels));
     if (ImGui::BeginDragDropTarget()) {
       // UNE PIÈCE SE POSE ; un objet du sac se range d'abord.
       if (ImGui::AcceptDragDropPayload(fitting.payload) != nullptr) {
@@ -325,13 +325,13 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   const ImVec2 cell(at.x + padding, at.y + (size.y - icon) * 0.5F);
   const ImVec2 cell_far(cell.x + icon, cell.y + icon);
   if (piece != nullptr) {
-    into->AddRectFilled(cell, cell_far, kCellFill, kCellRounding);
+    into->AddRectFilled(cell, cell_far, kCellFill, Px(kCellRoundingPixels));
     InventoryCellView shown;
     shown.icon = piece->icon;
     DrawIcon(into, shown, cell, icon);
     state.pieces_drawn.push_back(piece->piece_no);
   } else {
-    into->AddRect(cell, cell_far, kCellEdge, kCellRounding);
+    into->AddRect(cell, cell_far, kCellEdge, Px(kCellRoundingPixels));
   }
 
   const float line = ImGui::GetTextLineHeight();

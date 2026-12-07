@@ -512,6 +512,45 @@ TEST_CASE("Armurerie : une échelle changée fenêtre ouverte tient aussi", "[ui
   }
 }
 
+namespace {
+
+// L'ARRONDI DESSINÉ AU COIN DE LA PREMIÈRE CARTE : la distance du coin au
+// sommet le plus proche du dessin de la carte. Un coin arrondi de rayon `r`
+// la porte à `r (√2 − 1)`, moins la frange de l'anticrénelage.
+[[nodiscard]] float CardCornerInset(float scale) {
+  ScaleProbe probe(scale, Surface::kSetsGrid);
+  probe.Settle();
+  const ImGuiWindow* grid = ChildNamed("##grille");
+  REQUIRE(grid != nullptr);
+  const ImVec2 corner = grid->DC.CursorStartPos;
+  const float reach = kCardWidthPixels * scale * 0.5F;
+  float nearest = reach;
+  for (const ImDrawVert& vertex : grid->DrawList->VtxBuffer) {
+    const float dx = vertex.pos.x - corner.x;
+    const float dy = vertex.pos.y - corner.y;
+    if (dx >= -kEdgeSlackPixels && dy >= -kEdgeSlackPixels && dx < reach && dy < reach) {
+      nearest = std::min(nearest, std::sqrt(dx * dx + dy * dy));
+    }
+  }
+  return nearest;
+}
+
+}  // namespace
+
+// 🔴 LES ARRONDIS SUIVENT L'ÉCHELLE, comme ceux qu'ImGui pose lui-même : à
+// deux fois la taille, un coin resté à six pixels d'écran se lit presque droit.
+TEST_CASE("Armurerie : l'arrondi d'une carte suit l'échelle", "[ui][armory]") {
+  constexpr float kDouble = 2.0F;
+  // Ce que la frange garde d'un pixel, à toute échelle : le rapport n'est pas
+  // tout à fait double.
+  constexpr float kLeastGrowth = 1.5F;
+  const float at_one = CardCornerInset(1.0F);
+  const float at_double = CardCornerInset(kDouble);
+  CAPTURE(at_one, at_double);
+  CHECK(at_one > 0.0F);
+  CHECK(at_double >= kLeastGrowth * at_one);
+}
+
 TEST_CASE("Armurerie : à toute échelle, chaque grille remplit sa largeur", "[ui][armory]") {
   for (const float scale : kScales) {
     for (const Surface surface : {Surface::kSetsGrid, Surface::kPieceGrid, Surface::kLooks}) {

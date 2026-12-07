@@ -456,9 +456,10 @@ void DrawDropZone(const ArmoryView& view, float zone_height, ArmoryWindowAction&
   const ItemDrag* const item = DepositableCarried(view);
   const bool lit = item != nullptr;
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  into->AddRectFilled(top_left, bottom_right, kArmoryDropZoneFill, kArmoryDropZoneRounding);
+  into->AddRectFilled(top_left, bottom_right, kArmoryDropZoneFill,
+                      Px(kArmoryDropZoneRoundingPixels));
   into->AddRect(top_left, bottom_right, lit ? kArmoryDropLitColor : kArmoryDropZoneEdge,
-                kArmoryDropZoneRounding, 0, lit ? kArmoryDropLitThickness : 1.0F);
+                Px(kArmoryDropZoneRoundingPixels), 0, lit ? Px(kArmoryDropLitPixels) : 1.0F);
 
   const char* const first = core::Tr("Glisser ici une pièce de l'Inventory");
   const char* const second = core::Tr("ou clic droit dans l'Inventory, puis « Vers l'armurerie »");
@@ -499,12 +500,12 @@ void AcceptArmoryDepositOver(const ArmoryView& view, ImVec2 least, ImVec2 most,
   if (accepted != nullptr && accepted->Preview) {
     // Le liseré rentre dans la zone de sa demi-épaisseur : la fenêtre-enfant
     // rogne ce qui la déborde.
-    const float inset = kArmoryDropLitThickness * 0.5F;
+    const float inset = Px(kArmoryDropLitPixels) * 0.5F;
     paint_into->PushClipRect(least, most, false);
     paint_into->AddRectFilled(least, most, kDepositListLitFill);
     paint_into->AddRect(ImVec2(least.x + inset, least.y + inset),
                         ImVec2(most.x - inset, most.y - inset), kArmoryDropLitColor, 0.0F, 0,
-                        kArmoryDropLitThickness);
+                        Px(kArmoryDropLitPixels));
     paint_into->PopClipRect();
   }
   if (accepted != nullptr && accepted->IsDelivery()) {

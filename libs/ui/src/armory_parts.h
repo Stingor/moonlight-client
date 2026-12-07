@@ -32,11 +32,13 @@ inline constexpr float kArmoryRowIconPixels = 24.0F;
 inline constexpr float kArmoryMarkRadiusPixels = 4.0F;
 // Le séparateur des listes courtes : cards, comptes d'un résumé.
 inline constexpr std::string_view kArmoryListSeparator = " · ";
-// Le liseré d'une cible qu'on peut viser avec la pièce traînée.
+// Le liseré d'une cible qu'on peut viser avec la pièce traînée, en pixels d'art.
+// Un arrondi et un trait d'emphase suivent l'échelle ; un filet d'un pixel, non,
+// comme les bordures d'ImGui.
 inline constexpr ImU32 kArmoryDropLitColor = IM_COL32(74, 136, 220, 255);
-inline constexpr float kArmoryDropLitThickness = 2.0F;
-// Une zone de dépôt au repos : son cadre.
-inline constexpr float kArmoryDropZoneRounding = 4.0F;
+inline constexpr float kArmoryDropLitPixels = 2.0F;
+// Une zone de dépôt au repos : son cadre, en pixels d'art.
+inline constexpr float kArmoryDropZoneRoundingPixels = 4.0F;
 inline constexpr ImU32 kArmoryDropZoneFill = IM_COL32(0, 0, 0, 18);
 inline constexpr ImU32 kArmoryDropZoneEdge = IM_COL32(0, 0, 0, 90);
 

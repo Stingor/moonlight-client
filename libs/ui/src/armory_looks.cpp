@@ -50,7 +50,7 @@ constexpr float kSortComboPixels = 130.0F;
 constexpr float kVignetteScale = 0.75F;
 constexpr float kTilePaddingPixels = 4.0F;
 constexpr float kTileGapPixels = 6.0F;
-constexpr float kTileRounding = 5.0F;
+constexpr float kTileRoundingPixels = 5.0F;
 constexpr ImU32 kTileFill = IM_COL32(0, 0, 0, 14);
 constexpr ImU32 kTileEdge = IM_COL32(0, 0, 0, 70);
 // Un look acquis : un filet de la couleur d'une pièce rangée.
@@ -72,7 +72,7 @@ constexpr float kIconMostZoom = 2.0F;
 // LA BARRE DES PALIERS : sa piste, son remplissage, la marque d'un palier
 // atteint et celle d'un palier à venir.
 constexpr float kTierBarPixels = 8.0F;
-constexpr float kTierBarRounding = 3.0F;
+constexpr float kTierBarRoundingPixels = 3.0F;
 constexpr float kTierMarkHalfWidthPixels = 1.5F;
 constexpr float kTierMarkOverhangPixels = 2.0F;
 constexpr ImU32 kTierBarTrack = IM_COL32(0, 0, 0, 40);
@@ -256,14 +256,14 @@ void DrawTierBar(const ArmoryLooksState& looks, const ArmoryLooksView& view) {
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const ImVec2 track_top(top.x, top.y + overhang);
   const ImVec2 track_end(top.x + width, track_top.y + bar);
-  into->AddRectFilled(track_top, track_end, kTierBarTrack, kTierBarRounding);
+  into->AddRectFilled(track_top, track_end, kTierBarTrack, Px(kTierBarRoundingPixels));
   const auto x_of = [&](int count) {
     return scale > 0 ? top.x + width * static_cast<float>(count) / static_cast<float>(scale)
                      : top.x;
   };
   if (tally.acquired > 0) {
     into->AddRectFilled(track_top, ImVec2(x_of(tally.acquired), track_end.y), kTierBarFill,
-                        kTierBarRounding);
+                        Px(kTierBarRoundingPixels));
   }
   const float half = Px(kTierMarkHalfWidthPixels);
   for (const ArmoryLookTierView& tier : view.tiers) {
@@ -421,8 +421,8 @@ void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const ImVec2 far(at.x + size.x, at.y + size.y);
-  into->AddRectFilled(at, far, kTileFill, kTileRounding);
-  into->AddRect(at, far, look.acquired ? kTileEdgeAcquired : kTileEdge, kTileRounding);
+  into->AddRectFilled(at, far, kTileFill, Px(kTileRoundingPixels));
+  into->AddRect(at, far, look.acquired ? kTileEdgeAcquired : kTileEdge, Px(kTileRoundingPixels));
   const float padding = Px(kTilePaddingPixels);
   const ImVec2 vignette = VignetteSize();
   DrawVignette(into, look, ImVec2(at.x + padding, at.y + padding), vignette);

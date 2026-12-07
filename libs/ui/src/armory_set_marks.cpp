@@ -22,7 +22,7 @@ namespace {
 constexpr float kBandPixels = 5.0F;
 // Le filet d'une pastille vide : « aucune marque ».
 constexpr ImU32 kEmptySwatchEdge = IM_COL32(0, 0, 0, 90);
-constexpr float kSwatchRounding = 2.0F;
+constexpr float kSwatchRoundingPixels = 2.0F;
 // La pastille, en fraction de la hauteur d'une ligne de texte.
 constexpr float kSwatchShare = 0.8F;
 // LE CADENAS, en fractions de son côté : le haut du corps, l'anneau et son
@@ -101,9 +101,9 @@ std::optional<ImU32> ArmorySetHueColor(std::uint8_t color) noexcept {
 void DrawArmorySetSwatch(ImDrawList* into, ImVec2 at, float side, std::uint8_t color) {
   const ImVec2 far(at.x + side, at.y + side);
   if (const std::optional<ImU32> fill = ArmorySetHueColor(color); fill.has_value()) {
-    into->AddRectFilled(at, far, *fill, kSwatchRounding);
+    into->AddRectFilled(at, far, *fill, Px(kSwatchRoundingPixels));
   } else {
-    into->AddRect(at, far, kEmptySwatchEdge, kSwatchRounding);
+    into->AddRect(at, far, kEmptySwatchEdge, Px(kSwatchRoundingPixels));
   }
 }
 

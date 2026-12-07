@@ -25,7 +25,7 @@ namespace {
 
 // L'étiquette d'un set : un fond discret sous son nom.
 constexpr ImU32 kSetTagFill = IM_COL32(110, 96, 70, 70);
-constexpr float kSetTagRounding = 3.0F;
+constexpr float kSetTagRoundingPixels = 3.0F;
 constexpr float kSetTagPaddingPixels = 4.0F;
 constexpr float kSetTagGapPixels = 3.0F;
 
@@ -263,7 +263,7 @@ void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const Ski
       break;
     }
     into->AddRectFilled(ImVec2(x, top), ImVec2(x + width, top + line), kSetTagFill,
-                        kSetTagRounding);
+                        Px(kSetTagRoundingPixels));
     into->AddText(ImVec2(x + padding, top), art.look().text, name.c_str());
     x += width + gap;
     ++drawn;

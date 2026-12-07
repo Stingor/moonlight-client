@@ -32,14 +32,14 @@ constexpr float kCardWidthPixels = 132.0F;
 constexpr float kCardPaddingPixels = 6.0F;
 constexpr float kCardGapPixels = 8.0F;
 constexpr float kCardMannequinPixels = 84.0F;
-constexpr float kCardRounding = 6.0F;
+constexpr float kCardRoundingPixels = 6.0F;
 // L'écart entre deux pastilles d'une carte.
 constexpr float kPipGapPixels = 3.0F;
 // Le fond d'une carte, son filet, et le filet d'un set porté.
 constexpr ImU32 kCardFill = IM_COL32(0, 0, 0, 14);
 constexpr ImU32 kCardEdge = IM_COL32(0, 0, 0, 70);
 constexpr ImU32 kCardEdgeWorn = IM_COL32(74, 136, 220, 255);
-constexpr float kCardEdgeWornThickness = 2.0F;
+constexpr float kCardEdgeWornPixels = 2.0F;
 // La carte qui crée un set : un filet plus pâle, sans fond.
 constexpr ImU32 kNewCardEdge = IM_COL32(0, 0, 0, 45);
 // LE TRAIT D'INSERTION d'un set tiré, au milieu de l'écart devant la carte
@@ -50,7 +50,7 @@ constexpr float kInsertMarkPixels = 3.0F;
 // encore — une place réservée, pas une image manquante.
 constexpr ImU32 kMannequinFill = IM_COL32(0, 0, 0, 16);
 constexpr ImU32 kMannequinShape = IM_COL32(0, 0, 0, 34);
-constexpr float kMannequinRounding = 5.0F;
+constexpr float kMannequinRoundingPixels = 5.0F;
 // La silhouette, en fractions de la boîte : la tête, le buste, l'ombre.
 constexpr float kHeadCenterY = 0.30F;
 constexpr float kHeadRadius = 0.13F;
@@ -201,11 +201,11 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const ImVec2 far(at.x + size.x, at.y + size.y);
-  into->AddRectFilled(at, far, kCardFill, kCardRounding);
+  into->AddRectFilled(at, far, kCardFill, Px(kCardRoundingPixels));
   const bool worn = tally.WornWhole();
-  into->AddRect(at, far, worn ? kCardEdgeWorn : kCardEdge, kCardRounding, 0,
-                worn ? kCardEdgeWornThickness : 1.0F);
-  DrawArmorySetBand(into, at, size.x, kCardRounding, set.color);
+  into->AddRect(at, far, worn ? kCardEdgeWorn : kCardEdge, Px(kCardRoundingPixels), 0,
+                worn ? Px(kCardEdgeWornPixels) : 1.0F);
+  DrawArmorySetBand(into, at, size.x, Px(kCardRoundingPixels), set.color);
 
   const float padding = Px(kCardPaddingPixels);
   const float inner = size.x - 2.0F * padding;
@@ -270,7 +270,7 @@ void DrawNewCard(const ArmoryView& view, std::uint16_t last_no, const SkinArt& a
     AcceptSetBefore(0, last_no, at, size, action);
   }
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kNewCardEdge, kCardRounding);
+  into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kNewCardEdge, Px(kCardRoundingPixels));
   const float padding = Px(kCardPaddingPixels);
   const float inner = size.x - 2.0F * padding;
   const float spacing = ImGui::GetStyle().ItemSpacing.y;
@@ -395,7 +395,7 @@ void DrawArmoryMannequin(ArmoryWindowState& state, const ArmorySetView& set, ImV
                          ImVec2 size) {
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const ImVec2 far(top_left.x + size.x, top_left.y + size.y);
-  into->AddRectFilled(top_left, far, kMannequinFill, kMannequinRounding);
+  into->AddRectFilled(top_left, far, kMannequinFill, Px(kMannequinRoundingPixels));
   state.mannequins_drawn.push_back(set.set_no);
   const float middle = top_left.x + size.x * 0.5F;
   if (set.mannequin.usable()) {

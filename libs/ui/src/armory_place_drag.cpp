@@ -7,6 +7,7 @@
 #include "ro/ui/armory_window.h"
 
 #include "armory_parts.h"
+#include "ui_scale.h"
 
 namespace ro::ui {
 namespace {
@@ -42,7 +43,7 @@ void DrawArmoryClearPlaceZone(const ArmoryView& view, const ArmorySetView& set,
   // VERROUILLÉ, le set garde ses pièces : la zone le dit, et ne prend rien.
   if (set.locked) {
     ImDrawList* const into = ImGui::GetWindowDrawList();
-    into->AddRect(top_left, bottom_right, kArmoryDropZoneEdge, kArmoryDropZoneRounding);
+    into->AddRect(top_left, bottom_right, kArmoryDropZoneEdge, Px(kArmoryDropZoneRoundingPixels));
     const char* const reason = ArmorySetLockedReason();
     const ImVec2 text = ImGui::CalcTextSize(reason);
     into->AddText(ImVec2(std::max(top_left.x, (top_left.x + bottom_right.x - text.x) * 0.5F),
@@ -71,9 +72,10 @@ void DrawArmoryClearPlaceZone(const ArmoryView& view, const ArmorySetView& set,
   }
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  into->AddRectFilled(top_left, bottom_right, kArmoryDropZoneFill, kArmoryDropZoneRounding);
+  into->AddRectFilled(top_left, bottom_right, kArmoryDropZoneFill,
+                      Px(kArmoryDropZoneRoundingPixels));
   into->AddRect(top_left, bottom_right, lit ? kArmoryDropLitColor : kArmoryDropZoneEdge,
-                kArmoryDropZoneRounding, 0, lit ? kArmoryDropLitThickness : 1.0F);
+                Px(kArmoryDropZoneRoundingPixels), 0, lit ? Px(kArmoryDropLitPixels) : 1.0F);
   const char* const label = core::Tr("Ôter du set");
   const ImVec2 text = ImGui::CalcTextSize(label);
   into->AddText(ImVec2((top_left.x + bottom_right.x - text.x) * 0.5F,

@@ -26,7 +26,7 @@ constexpr float kRenameFieldPixels = 170.0F;
 // L'étiquette du job.
 constexpr ImU32 kChipFill = IM_COL32(110, 96, 70, 60);
 constexpr float kChipPaddingPixels = 5.0F;
-constexpr float kChipRounding = 4.0F;
+constexpr float kChipRoundingPixels = 4.0F;
 // La pastille de la marque devant le nom, en fraction de la hauteur d'un
 // bouton, et le menu de son choix.
 constexpr float kSwatchShare = 0.6F;
@@ -164,7 +164,8 @@ void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const
     const float height = ImGui::GetFrameHeight();
     ImGui::Dummy(ImVec2(width, height));
     ImDrawList* const into = ImGui::GetWindowDrawList();
-    into->AddRectFilled(at, ImVec2(at.x + width, at.y + height), kChipFill, kChipRounding);
+    into->AddRectFilled(at, ImVec2(at.x + width, at.y + height), kChipFill,
+                        Px(kChipRoundingPixels));
     DrawArmoryClippedText(
         into, ImVec2(at.x + padding, at.y + (height - ImGui::GetTextLineHeight()) * 0.5F), width,
         ImGui::GetColorU32(ImGuiCol_Text), set.job);
