@@ -4,7 +4,8 @@
 // Ce qui se vérifie : le bouton du pied la montre, puis rend la table ; ses
 // cases suivent l'ordre de la table, filtre et groupement compris ; une case a
 // les gestes d'une ligne — double-clic, Ctrl + clic, clic droit, glisser ; la
-// grille prend ce que l'Inventory y lâche.
+// grille prend ce que l'Inventory y lâche ; ses cases sont jointives, à la
+// taille de celles de l'Inventory et sans déborder sur leurs voisines.
 
 #include <algorithm>
 #include <cstddef>
@@ -19,6 +20,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/ui/armory_window.h"
+#include "ro/ui/inventory_window.h"
 
 #include "armory_probe.h"
 #include "armory_samples.h"
@@ -234,4 +236,40 @@ TEST_CASE("Armurerie : la grille prend ce que l'Inventory y lâche", "[ui][armor
   const ArmoryWindowAction dropped = DropHere(probe);
   CHECK(dropped.verb == ArmoryVerb::kDeposit);
   CHECK(dropped.bag_slot == kBagSlot);
+}
+
+TEST_CASE("Armurerie : les cases de la grille sont jointives, à la taille de l'Inventory",
+          "[ui][armory]") {
+  // UN DEMI-PIXEL DE PART ET D'AUTRE D'UN JOINT.
+  constexpr float kHalfPixel = 0.5F;
+  constexpr float kLargeInterface = 1.5F;
+  // ASSEZ DE PIÈCES POUR DEUX RANGÉES au moins.
+  constexpr int kManyPieces = 80;
+  ArmoryProbe probe(kManyPieces, ArmoryTab::kPieces);
+  SECTION("à l'échelle d'usine") {}
+  SECTION("à une grande échelle d'interface") { probe.ui.SetInterfaceScale(kLargeInterface); }
+  probe.state.pieces_grid = true;
+  probe.Settle();
+  const std::vector<std::uint32_t> order = TableOrder(probe);
+  const ImGuiWindow* grid = Grid();
+  REQUIRE(grid != nullptr);
+  const ImVec2 origin = grid->DC.CursorStartPos;
+  const float side = ro::ui::kItemCellPixels;
+  REQUIRE(static_cast<float>(order.size()) * side > grid->InnerRect.GetWidth());
+  const auto at = [&probe, origin](float x, float y) {
+    return probe.MoveTo(ImVec2(origin.x + x, origin.y + y)).hovered_piece;
+  };
+  // LA PREMIÈRE CASE COMMENCE à la première tuile, et pas avant.
+  CHECK(at(kHalfPixel, kHalfPixel) == order[0]);
+  CHECK_FALSE(at(-kHalfPixel, kHalfPixel).has_value());
+  CHECK_FALSE(at(kHalfPixel, -kHalfPixel).has_value());
+  // SON BORD DROIT NE VISE PAS LA VOISINE, qui commence pile une case plus
+  // loin.
+  CHECK(at(side - kHalfPixel, kHalfPixel) == order[0]);
+  CHECK(at(side + kHalfPixel, kHalfPixel) == order[1]);
+  // LA RANGÉE SUIVANTE commence pile une case plus bas.
+  CHECK(at(kHalfPixel, side - kHalfPixel) == order[0]);
+  const std::optional<std::uint32_t> below = at(kHalfPixel, side + kHalfPixel);
+  REQUIRE(below.has_value());
+  CHECK(*below != order[0]);
 }

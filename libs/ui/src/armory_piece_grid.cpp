@@ -33,9 +33,14 @@ void DrawCell(const ArmoryPieceView& piece, std::span<const int> members, Armory
               const ArmoryView& view, float side, ArmoryWindowAction& action) {
   ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
   const ImVec2 top_left = ImGui::GetCursorScreenPos();
-  const bool clicked = ImGui::Selectable(
-      "##case", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
-      ImVec2(side, side));
+  // ⚠ SANS LE DEMI-ESPACEMENT qu'un `Selectable` prend autour de lui : il
+  // déborderait sur la case voisine, qui le recouvre, et son bord viserait
+  // l'autre pièce.
+  const bool clicked =
+      ImGui::Selectable("##case", false,
+                        ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap |
+                            ImGuiSelectableFlags_NoPadWithHalfSpacing,
+                        ImVec2(side, side));
   HandleArmoryPieceGestures(piece, members, state, view, clicked, action);
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
@@ -78,11 +83,14 @@ void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const
   if (const char* empty = ArmoryEmptyPiecesText(view, table); empty != nullptr) {
     ImGui::TextDisabled("%s", empty);
   }
-  // LES CASES SONT JOINTIVES, comme dans l'Inventory : chacune se pose à sa
-  // place, et seule la rangée avance le curseur. ⚠ L'ESPACEMENT DU STYLE
-  // RESTE : l'infobulle et le menu d'une case l'héritent.
-  const float side = Px(kItemCellPixels);
-  const float row_step = side + ImGui::GetStyle().ItemSpacing.y;
+  // LES CASES SONT JOINTIVES ET À LA TAILLE DE CELLES DE L'INVENTORY, à toute
+  // échelle de l'interface : le fond pavé avance d'une tuile de l'art, sans
+  // échelle, et chaque case tient sur la sienne. Chacune se pose à sa place,
+  // rangée comprise : le curseur qu'une case laisse porte l'espacement du
+  // style. ⚠ CET ESPACEMENT RESTE : l'infobulle et le menu d'une case
+  // l'héritent.
+  const float side = kItemCellPixels;
+  const float row_step = side + kCellGapPixels;
   const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x / side));
   const auto cells = static_cast<int>(table.order.size());
   const int rows = (cells + columns - 1) / columns;
@@ -91,6 +99,7 @@ void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const
   // ImGui perdrait sinon sa source ou son menu.
   const std::optional<std::uint32_t> held = state.held_piece;
   state.held_piece.reset();
+  const float rows_top = ImGui::GetCursorScreenPos().y;
   ImGuiListClipper clipper;
   clipper.Begin(rows, row_step);
   if (held.has_value()) {
@@ -103,7 +112,7 @@ void DrawArmoryPieceGrid(ArmoryWindowState& state, const ArmoryView& view, const
   }
   while (clipper.Step()) {
     for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
-      const float row_top = ImGui::GetCursorScreenPos().y;
+      const float row_top = rows_top + static_cast<float>(row) * row_step;
       for (int column = 0; column < columns; ++column) {
         const int at = row * columns + column;
         if (at >= cells) {
