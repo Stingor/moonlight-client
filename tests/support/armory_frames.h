@@ -366,4 +366,81 @@ inline std::vector<std::uint8_t> ArmoryLookOpenedFrame(std::uint16_t acquired,
   return Sealed(std::move(bytes));
 }
 
+// ── Le journal (`ZC 0x0F87`, lot 21 a du serveur) ───────────────────────────
+
+inline constexpr std::uint16_t kArmoryLogOpcode = 0x0F87;
+inline constexpr std::size_t kArmoryLogLineBytes = 148;
+
+// UNE LIGNE : [cursor:8][time:4][action:1][cause:1][piece_no:4][set_no:2]
+// [slot:1][detail:4][amount:2][amount_left:2][nameid:4][refine:1]
+// [enchantgrade:1][cards:4×4][options:5×5][char_name:24][set_name:24]
+// [set_name_was:24].
+struct ArmoryLogLineSpec {
+  std::uint64_t cursor = 0;
+  std::uint32_t time = 0;
+  std::uint8_t action = 0;
+  std::uint8_t cause = 0;
+  std::uint32_t piece_no = 0;
+  std::uint16_t set_no = 0;
+  std::uint8_t slot = 0;
+  std::int32_t detail = 0;
+  std::uint16_t amount = 0;
+  std::uint16_t amount_left = 0;
+  std::uint32_t item_id = 0;
+  std::uint8_t refine = 0;
+  std::uint8_t grade = 0;
+  std::uint32_t first_card = 0;
+  // La première option : [index:2][value:2][param:1].
+  std::uint16_t option_id = 0;
+  std::int16_t option_value = 0;
+  std::string char_name;
+  std::string set_name;
+  std::string set_name_was;
+};
+
+inline void PutArmoryName(std::vector<std::uint8_t>& bytes, std::string_view name) {
+  for (std::size_t at = 0; at < kArmoryNameBytes; ++at) {
+    bytes.push_back(at < name.size() ? static_cast<std::uint8_t>(name[at]) : 0);
+  }
+}
+
+// [op:2][len:2][count:2] puis count × 148. `count` vaut le nombre de lignes,
+// sauf s'il est imposé.
+inline std::vector<std::uint8_t> ArmoryLogFrame(std::span<const ArmoryLogLineSpec> lines,
+                                                std::optional<std::uint16_t> count = std::nullopt) {
+  std::vector<std::uint8_t> bytes = Opened(kArmoryLogOpcode);
+  PutU16(bytes, count.value_or(static_cast<std::uint16_t>(lines.size())));
+  for (const ArmoryLogLineSpec& line : lines) {
+    PutU64(bytes, line.cursor);
+    PutU32(bytes, line.time);
+    bytes.push_back(line.action);
+    bytes.push_back(line.cause);
+    PutU32(bytes, line.piece_no);
+    PutU16(bytes, line.set_no);
+    bytes.push_back(line.slot);
+    PutU32(bytes, static_cast<std::uint32_t>(line.detail));
+    PutU16(bytes, line.amount);
+    PutU16(bytes, line.amount_left);
+    PutU32(bytes, line.item_id);
+    bytes.push_back(line.refine);
+    bytes.push_back(line.grade);
+    PutU32(bytes, line.first_card);
+    for (std::size_t card = 1; card < kArmoryCardSlots; ++card) {
+      PutU32(bytes, 0);
+    }
+    PutU16(bytes, line.option_id);
+    PutU16(bytes, static_cast<std::uint16_t>(line.option_value));
+    bytes.push_back(0);
+    for (std::size_t option = 1; option < kArmoryOptionSlots; ++option) {
+      PutU16(bytes, 0);
+      PutU16(bytes, 0);
+      bytes.push_back(0);
+    }
+    PutArmoryName(bytes, line.char_name);
+    PutArmoryName(bytes, line.set_name);
+    PutArmoryName(bytes, line.set_name_was);
+  }
+  return Sealed(std::move(bytes));
+}
+
 }  // namespace ro::test_support

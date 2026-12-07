@@ -46,6 +46,10 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
                          float bottom_room, ArmoryWindowAction& action);
 
 // L'onglet Sur moi : les pièces que le personnage connecté tient.
+// L'ONGLET JOURNAL (armory_journal.cpp) : `view.journal` non nul.
+void DrawArmoryJournalTab(const ArmoryView& view, const SkinArt& art, float bottom_room,
+                          ArmoryWindowAction& action);
+
 void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                        float bottom_room, ArmoryWindowAction& action);
 

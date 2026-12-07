@@ -211,6 +211,13 @@ void Armory::ReceiveLookChunk(const ArmoryLookChunk& chunk) {
   looks_.ReceiveChunk(chunk);
 }
 
+void Armory::ReceiveLogPage(std::vector<ArmoryLogLine> lines) {
+  if (!open_) {
+    return;
+  }
+  journal_.ReceivePage(std::move(lines));
+}
+
 void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {
   if (!open_) {
     return;
@@ -336,11 +343,15 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
     blocked_ = true;
     open_ = false;
     looks_.Forget();
+    journal_.Forget();
   } else if (verdict.result == ArmoryResult::kNotOpen) {
     open_ = false;
     looks_.Forget();
+    journal_.Forget();
   } else if (verdict.command == ArmoryCommand::kLooks) {
     looks_.ReceiveVerdict(verdict.result == ArmoryResult::kOk);
+  } else if (verdict.command == ArmoryCommand::kLog) {
+    journal_.ReceiveVerdict(verdict.result == ArmoryResult::kOk, verdict.remaining);
   }
 
   if (verdict.command != ArmoryCommand::kDepositUnworn || !unworn_running_) {
@@ -377,6 +388,7 @@ void Armory::JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms
       if (!listed) {
         ForgetPieces();
         looks_.Forget();
+        journal_.Forget();
         open_ = false;
         blocked_ = false;
         list_unreadable_ = true;
@@ -398,6 +410,7 @@ void Armory::JudgeOpen(ArmoryResult result, std::optional<std::uint32_t> sent_ms
       // échouent : la liste d'avant n'est plus suivie.
       ForgetPieces();
       looks_.Forget();
+      journal_.Forget();
       open_ = false;
       blocked_ = result == ArmoryResult::kInUse;
       return;
@@ -442,6 +455,7 @@ void Armory::Close() {
   open_due_ms_.reset();
   ForgetPieces();
   looks_.Forget();
+  journal_.Forget();
   look_news_.clear();
   held_look_news_.clear();
   stored_since_verdict_.clear();
@@ -491,6 +505,11 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
         return order.command == ArmoryCommand::kDepositUnworn;
       })) {
     StopUnworn();
+  }
+  // UNE PAGE DU JOURNAL SANS VERDICT n'attend plus : elle se redemandera.
+  if (std::ranges::any_of(
+          expired, [](const ArmoryOrder& order) { return order.command == ArmoryCommand::kLog; })) {
+    journal_.ReceiveVerdict(false, 0);
   }
   if (std::ranges::any_of(expired, [](const ArmoryOrder& order) {
         return order.command == ArmoryCommand::kWithdrawMany ||

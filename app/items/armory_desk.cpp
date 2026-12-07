@@ -119,6 +119,7 @@ void ArmoryDesk::ReleaseLock(ro::net::Connection& link, const ro::sim::World& wo
   mannequins_.Release();
   ReleaseSetEffects();
   ForgetLooks();
+  ForgetJournal();
   reveals_.Close();
   unworn_summary_due_ = false;
 }
@@ -188,6 +189,12 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
     view_.looks = &looks_view_;
   } else {
     view_.looks = nullptr;
+  }
+  if (view_.organize) {
+    ComposeJournalView(tables);
+    view_.journal = &journal_view_;
+  } else {
+    view_.journal = nullptr;
   }
   ComposeReveal();
 }
@@ -298,6 +305,12 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       ForgetChainsFor(asked);
       SendSetGesture(asked, link, world, now_ms);
       break;
+    case ArmoryVerb::kLogRefresh:
+      AskJournal(0, link, world, now_ms);
+      break;
+    case ArmoryVerb::kLogOlder:
+      AskJournal(armory_.journal().oldest_cursor(), link, world, now_ms);
+      break;
   }
 
   // FERMÉE PAR UNE AUTRE MAIN que la croix, la touche ou la fenêtre qui se
@@ -326,6 +339,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
   ReportGroupIfDone(now_ms, {});
   ReopenIfIncomplete(state, link, world, now_ms);
   AskLooksIfDue(state, link, world, now_ms);
+  PumpJournal(state, link, world, now_ms);
   // LA PIÈCE SORTIE POUR ÊTRE PORTÉE, arrivée au sac : le second temps. La
   // fenêtre fermée ou l'armurerie perdue entre les deux, elle ne se porte pas.
   if (!state.open || !Held()) {
@@ -490,6 +504,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   mannequins_.Release();
   ReleaseSetEffects();
   ForgetLooks();
+  ForgetJournal();
   sent_.clear();
   group_.clear();
   group_finished_seen_ = armory_.batch().finished_revision();
@@ -601,6 +616,10 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   }
   // LE RETRAIT D'UNE PIÈCE À PORTER : fait, le sac la recevra.
   wear_chain_.Resolve(verdict, now_ms);
+  // LE JOURNAL SE LIT SANS QU'UNE PAGE LUE SE DISE.
+  if (NoteJournalVerdict(verdict, now_ms)) {
+    return;
+  }
 
   // LA COLLECTION SE DEMANDE SANS LE JOUEUR : aucun de ses verdicts ne se dit.
   // Son arrivée se voit à la grille, un refus pour la vitesse se rejoue à son

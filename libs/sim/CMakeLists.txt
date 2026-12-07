@@ -26,6 +26,7 @@ add_library(ro_sim STATIC
     src/buying_store_checks.cpp
     src/armory.cpp
     src/armory_batch.cpp
+    src/armory_journal.cpp
     src/armory_looks.cpp
     src/card_album.cpp
     src/card_composition.cpp

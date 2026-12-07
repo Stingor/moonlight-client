@@ -276,6 +276,20 @@ class ArmoryDesk {
   // Tout ce que la collection tient s'oublie : une nouvelle prise de
   // l'armurerie la redemandera.
   void ForgetLooks();
+  // LE JOURNAL (armory_desk_journal.cpp) : une page demandée, avant le
+  // curseur `before`, zéro pour les plus récentes ; ce que son verdict change
+  // — vrai s'il ne se dit pas ; ses relectures, à chaque image ; sa vue.
+  //
+  // 🔴 AUCUNE BOUCLE DE LECTURE : il se lit quand son onglet s'ouvre, d'un
+  // bouton, et une fois après les gestes faits tant que l'onglet est ouvert.
+  void AskJournal(std::uint64_t before, ro::net::Connection& link, const ro::sim::World& world,
+                  std::uint32_t now_ms);
+  [[nodiscard]] bool NoteJournalVerdict(const ro::sim::ArmoryVerdict& verdict,
+                                        std::uint32_t now_ms);
+  void PumpJournal(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                   const ro::sim::World& world, std::uint32_t now_ms);
+  void ComposeJournalView(const ArmoryTables& tables);
+  void ForgetJournal();
   // La liste incomplète se redemande, une fois.
   void ReopenIfIncomplete(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
                           const ro::sim::World& world, std::uint32_t now_ms);
@@ -322,6 +336,15 @@ class ArmoryDesk {
   // Les pantins à effet posés, par image : le panneau de révélation d'abord.
   std::vector<ArmoryLookEffects::Drawn> drawn_effects_;
   ro::ui::ArmoryView view_;
+  // LE JOURNAL : sa vue et la révision qu'elle a composée ; la page refusée
+  // pour sa vitesse, son curseur et quand elle se redemande ; une relecture
+  // due ; l'onglet montré à l'image précédente.
+  ro::ui::ArmoryJournalView journal_view_;
+  std::optional<std::uint32_t> journal_composed_;
+  std::optional<std::uint32_t> journal_due_ms_;
+  std::uint64_t journal_retry_before_ = 0;
+  bool journal_stale_ = false;
+  bool journal_tab_shown_ = false;
   // Les tables de la dernière composition : elles nomment la pièce d'une
   // commande. Vides tant que la fenêtre ne s'est pas composée.
   ArmoryTables tables_;

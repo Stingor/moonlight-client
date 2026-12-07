@@ -155,6 +155,7 @@ add_executable(ro_tests
     net/armory_favorite_replay_test.cpp
     net/armory_look_wire_test.cpp
     net/armory_look_replay_test.cpp
+    net/armory_journal_wire_test.cpp
     net/armory_organize_wire_test.cpp
     net/armory_organize_replay_test.cpp
     net/card_album_test.cpp
@@ -904,6 +905,7 @@ add_executable(ro_tests
     ui/armory_piece_grid_test.cpp
     ui/armory_group_test.cpp
     ui/armory_set_move_test.cpp
+    ui/armory_journal_test.cpp
     ui/armory_set_marks_test.cpp
     ui/armory_set_lock_test.cpp
     ui/armory_window_test.cpp
@@ -1220,6 +1222,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_desk_looks_test.cpp
         app/armory_look_effects_test.cpp
         app/armory_look_vignettes_test.cpp
+        app/armory_log_words_test.cpp
         app/armory_open_test.cpp
         app/armory_mannequins_test.cpp
         app/armory_piece_views_test.cpp
@@ -1229,6 +1232,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_window_memory_test.cpp
         app/armory_refusal_words_test.cpp
         app/armory_desk_group_test.cpp
+        app/armory_desk_journal_test.cpp
         app/armory_desk_organize_test.cpp
     app/armory_desk_favorites_test.cpp
     app/armory_desk_set_copy_test.cpp

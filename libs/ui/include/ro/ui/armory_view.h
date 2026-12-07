@@ -12,6 +12,7 @@
 
 #include <imgui.h>
 
+#include "ro/ui/armory_journal.h"
 #include "ro/ui/armory_look_model.h"
 #include "ro/ui/skin_art.h"
 
@@ -335,6 +336,9 @@ struct ArmoryView {
   // LA COLLECTION DE LOOKS, NULLE TANT QUE LE SERVEUR NE LA SERT PAS : son
   // onglet ne se montre alors pas.
   const ArmoryLooksView* looks = nullptr;
+  // LE JOURNAL, le serveur servant l'organisation ; nul sinon, et l'onglet ne
+  // se montre pas.
+  const ArmoryJournalView* journal = nullptr;
   // LES LOOKS QU'UN GESTE DU JOUEUR VIENT D'OUVRIR : le panneau se montre par
   // -dessus l'onglet, quel qu'il soit, tant qu'il en porte.
   ArmoryRevealView reveal;
@@ -347,8 +351,8 @@ struct ArmoryView {
 // l'armurerie pourrait prendre — ses pièces, et l'équipement de l'Inventory
 // qu'elle n'a pas encore (`ArmoryView::bag_items`) —, porté d'abord. LOOKS :
 // la collection des costumes, quand la vue la porte.
-enum class ArmoryTab : std::uint8_t { kSets, kPieces, kOnMe, kLooks };
-inline constexpr std::size_t kArmoryTabCount = 4;
+enum class ArmoryTab : std::uint8_t { kSets, kPieces, kOnMe, kLooks, kJournal };
+inline constexpr std::size_t kArmoryTabCount = 5;
 
 // LE TRI DE L'ONGLET PIÈCES. Chacun départage par le nom.
 enum class ArmorySort : std::uint8_t {

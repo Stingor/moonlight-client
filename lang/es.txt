@@ -27205,3 +27205,126 @@ tr: Marca
 
 fr: Déverrouiller
 tr: Desbloquear
+
+fr: Set
+tr: Set
+
+fr: le staff
+tr: el staff
+
+fr: Autre geste
+tr: Otra acción
+
+fr: Inscrite à l'armurerie, portée
+tr: Inscrita en la armería, equipada
+
+fr: Le staff tranche : la pièce revient à l'armurerie
+tr: Decisión del staff: la pieza vuelve a la armería
+
+fr: Le staff tranche : la pièce va dans l'Inventory
+tr: Decisión del staff: la pieza va al Inventory
+
+fr: Lecture du journal…
+tr: Leyendo el registro…
+
+fr: Les gestes du compte, les plus récents d'abord.
+tr: Las acciones de la cuenta, las más recientes primero.
+
+fr: Marque : %s
+tr: Marca: %s
+
+fr: Ouvre un look de la collection
+tr: Desbloquea un look de la colección
+
+fr: Plus anciennes
+tr: Más antiguas
+
+fr: Posée au set : %s
+tr: Puesta en el set: %s
+
+fr: Posée au set, costume : %s
+tr: Puesta en el set, costume: %s
+
+fr: Rangement groupé : %d rangée(s), %d non faite(s)
+tr: Guardado en grupo: %d guardada(s), %d sin hacer
+
+fr: Rangée dans l'armurerie
+tr: Guardada en la armería
+
+fr: Rendue au storage par le staff
+tr: Devuelta al storage por el staff
+
+fr: Rendues au storage par le staff : %d pièce(s)
+tr: Devueltas al storage por el staff: %d pieza(s)
+
+fr: Reprise de l'armurerie
+tr: Sacada de la armería
+
+fr: Retrait groupé : %d reprise(s), %d non faite(s)
+tr: Retirada en grupo: %d sacada(s), %d sin hacer
+
+fr: Revenue modifiée ; elle était ainsi
+tr: Volvió modificada; así era
+
+fr: Revenue à l'armurerie
+tr: De vuelta en la armería
+
+fr: Sa ligne part : plus aucun set ne la cite
+tr: Su fila se va: ningún set la cita ya
+
+fr: Set copié : %d place(s)
+tr: Set copiado: %d hueco(s)
+
+fr: Set créé : %d place(s)
+tr: Set creado: %d hueco(s)
+
+fr: Set créé depuis ce qui était porté : %d place(s)
+tr: Set creado con lo que estaba equipado: %d hueco(s)
+
+fr: Set déplacé
+tr: Set movido
+
+fr: Set déverrouillé
+tr: Set desbloqueado
+
+fr: Set porté
+tr: Set equipado
+
+fr: Set pris dans l'Inventory : %d pièce(s), %d laissée(s)
+tr: Set llevado al Inventory: %d pieza(s), %d dejada(s)
+
+fr: Set rangé
+tr: Set guardado
+
+fr: Set renommé ; il s'appelait « %s »
+tr: Set renombrado; se llamaba «%s»
+
+fr: Set supprimé
+tr: Set eliminado
+
+fr: Set verrouillé
+tr: Set bloqueado
+
+fr: Transit levé : la pièce quittait l'Inventory par une autre voie
+tr: Tránsito levantado: la pieza salía del Inventory por otra vía
+
+fr: Transit réglé : la pièce est dans l'Inventory
+tr: Tránsito resuelto: la pieza está en el Inventory
+
+fr: Transit réglé : la pièce revient à l'armurerie
+tr: Tránsito resuelto: la pieza vuelve a la armería
+
+fr: Équipement non porté rangé : %d, %d resté(s)
+tr: Equipo no equipado guardado: %d, %d restante(s)
+
+fr: Étoile posée
+tr: Estrella puesta
+
+fr: Étoile retirée
+tr: Estrella quitada
+
+fr: Ôtée du set : %s
+tr: Quitada del set: %s
+
+fr: Ôtée du set, costume : %s
+tr: Quitada del set, costume: %s

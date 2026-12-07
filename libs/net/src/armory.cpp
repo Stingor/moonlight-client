@@ -456,6 +456,54 @@ core::Result<sim::ArmoryLookChunk> DecodeArmoryLookList(std::span<const std::uin
   return chunk;
 }
 
+core::Result<std::vector<sim::ArmoryLogLine>> DecodeArmoryLog(std::span<const std::uint8_t> frame) {
+  auto packet = DecodePacket<proto::ZcMoonlightArmoryLog>(frame);
+  if (!packet) {
+    return std::unexpected(packet.error());
+  }
+  if (packet->lines.size() != packet->count) {
+    return core::Fail(core::ErrorCode::kCorruptData, "nombre de lignes du journal contredit");
+  }
+  std::vector<sim::ArmoryLogLine> lines;
+  lines.reserve(packet->lines.size());
+  for (const proto::ZcMoonlightArmoryLogEntry& entry : packet->lines) {
+    if (entry.cursor == 0) {
+      return core::Fail(core::ErrorCode::kCorruptData, "ligne du journal sans curseur");
+    }
+    if (!lines.empty() && entry.cursor >= lines.back().cursor) {
+      return core::Fail(core::ErrorCode::kCorruptData, "journal hors de son ordre");
+    }
+    sim::ArmoryLogLine line;
+    line.cursor = entry.cursor;
+    line.time_unix_s = entry.time;
+    line.action = entry.action;
+    line.cause = entry.cause;
+    line.piece_no = entry.piece_no;
+    line.set_no = entry.set_no;
+    line.slot = entry.slot;
+    line.detail = entry.detail;
+    line.amount = entry.amount;
+    line.amount_left = entry.amount_left;
+    line.item.item_id = entry.nameid;
+    line.item.refine_level = entry.refine;
+    line.item.grade = entry.enchantgrade;
+    line.item.identified = true;
+    line.item.amount = 1;
+    line.item.cards = entry.cards;
+    for (std::size_t rank = 0; rank < line.item.options.size(); ++rank) {
+      const proto::Itemoptions& option = entry.options[rank];
+      line.item.options[rank] = sim::ItemOption{.id = static_cast<std::uint16_t>(option.index),
+                                                .value = option.value,
+                                                .param = option.param};
+    }
+    line.char_name = entry.char_name;
+    line.set_name = entry.set_name;
+    line.set_name_was = entry.set_name_was;
+    lines.push_back(std::move(line));
+  }
+  return lines;
+}
+
 core::Result<sim::ArmoryLooksOpened> DecodeArmoryLooksOpened(std::span<const std::uint8_t> frame) {
   auto packet = DecodePacket<proto::ZcMoonlightArmoryLook>(frame);
   if (!packet) {
@@ -579,6 +627,17 @@ FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
       armory.ReceiveSetStyles(*styles);
       return FrameOutcome::kApplied;
     }
+    case proto::ZcMoonlightArmoryLog::kOpcode: {
+      auto lines = DecodeArmoryLog(frame.bytes);
+      if (!lines) {
+        return FrameOutcome::kUndecodable;
+      }
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
+      armory.ReceiveLogPage(std::move(*lines));
+      return FrameOutcome::kApplied;
+    }
     case proto::ZcMoonlightArmoryLookList::kOpcode: {
       auto chunk = DecodeArmoryLookList(frame.bytes);
       if (!chunk) {
@@ -670,7 +729,12 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
   const Tail tail = command == sim::ArmoryCommand::kOpen && session.armory_organize_served
                         ? Tail::kFeatures
                         : TailOf(command);
-  return SendCommand(link, armory, request, wire_arg, now_ms, tail);
+  auto sent = SendCommand(link, armory, request, wire_arg, now_ms, tail);
+  // LA PAGE PARTIE DIT D'OÙ ELLE LIT : la plus récente remplacera le journal.
+  if (sent && command == sim::ArmoryCommand::kLog) {
+    armory.NoteLogAsked(request.log_before);
+  }
+  return sent;
 }
 
 core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& session,

@@ -315,6 +315,13 @@ void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
     DrawArmoryLooksTab(state, *view.looks, art, bottom_room, action);
     ImGui::EndTabItem();
   }
+  std::snprintf(label.data(), label.size(), "%s###journal", core::Tr("Journal"));
+  if (view.journal != nullptr &&
+      ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kJournal))) {
+    state.tab = ArmoryTab::kJournal;
+    DrawArmoryJournalTab(view, art, bottom_room, action);
+    ImGui::EndTabItem();
+  }
   EndSkinTabBar();
 }
 

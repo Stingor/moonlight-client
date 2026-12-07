@@ -267,6 +267,9 @@ enum class ArmoryVerb : std::uint8_t {
   // `color`, `locked` : la marque et le verrou du set, l'un des deux tel
   // qu'il est.
   kStyleSet,
+  // LE JOURNAL : relire les plus récentes, ou la page d'avant.
+  kLogRefresh,
+  kLogOlder,
 };
 
 struct ArmoryWindowAction {

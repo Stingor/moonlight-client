@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "ro/sim/armory_batch.h"
+#include "ro/sim/armory_journal.h"
 #include "ro/sim/armory_looks.h"
 #include "ro/sim/inventory.h"
 
@@ -279,6 +280,9 @@ class Armory {
   // quand l'armurerie n'est pas tenue.
   void ReceiveLookChunk(const ArmoryLookChunk& chunk);
   void ReceiveLooksOpened(const ArmoryLooksOpened& opened);
+  // UNE PAGE DU JOURNAL, avant son verdict. Voir `ArmoryJournal`. Ignorée
+  // armurerie non tenue.
+  void ReceiveLogPage(std::vector<ArmoryLogLine> lines);
 
   // LES LOOKS NEUFS POUR LE COMPTE depuis le dernier relevé, une entrée par
   // trame qui en a ouvert, dans l'ordre d'arrivée ; le relevé les retire. Voir
@@ -309,6 +313,9 @@ class Armory {
   // Une commande est partie, désignée par `ArmoryOrderKey`. ⚠ `kClose` ne
   // s'inscrit pas : il n'a pas de réponse, et c'est `Close` qui le suit.
   void NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t now_ms);
+  // UNE PAGE DU JOURNAL EST PARTIE, avant le curseur `before` ; zéro : les
+  // plus récentes.
+  void NoteLogAsked(std::uint64_t before) noexcept { journal_.NoteAsked(before); }
   // La session rend l'armurerie : tout s'oublie sauf la révision, et la liste
   // n'est plus suivie. Toute ouverture encore sans verdict, expirée comprise,
   // est abandonnée : ce qui lui répond ne compte plus.
@@ -381,6 +388,9 @@ class Armory {
   // LA COLLECTION DE LOOKS, vide tant qu'elle n'a pas été demandée. Elle
   // s'oublie quand la session cesse de tenir l'armurerie.
   [[nodiscard]] const ArmoryLooks& looks() const noexcept { return looks_; }
+  // LE JOURNAL, vide tant qu'aucune page n'a été lue. Il s'oublie quand la
+  // session cesse de tenir l'armurerie.
+  [[nodiscard]] const ArmoryJournal& journal() const noexcept { return journal_; }
 
   // LA SESSION TIENT L'ARMURERIE.
   [[nodiscard]] bool open() const noexcept { return open_; }
@@ -458,6 +468,7 @@ class Armory {
   std::vector<std::string> holder_names_;
   std::vector<ArmorySet> sets_;
   ArmoryLooks looks_;
+  ArmoryJournal journal_;
   ArmoryBatch batch_;
   std::vector<ArmoryLookNews> look_news_;
   // Les trames de looks qui attendent le verdict suivant, et les pièces

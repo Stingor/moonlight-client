@@ -200,6 +200,15 @@ TEST_CASE("Armurerie, rejeu : l'organisation rend l'état de la base",
   CHECK(armory.last_verdict()->arg == kLogLines);
   CHECK(armory.last_verdict()->count == kLogLines);
   CHECK(armory.last_verdict()->remaining == 1);
+  const ro::sim::ArmoryJournal& journal = armory.journal();
+  CHECK(journal.lines().size() == kLogLines);
+  CHECK(journal.read());
+  CHECK(journal.more());
+  CHECK_FALSE(journal.asking());
+  // LES PLUS RÉCENTES D'ABORD, et chaque curseur sous le précédent.
+  for (std::size_t rank = 1; rank < journal.lines().size(); ++rank) {
+    CHECK(journal.lines()[rank].cursor < journal.lines()[rank - 1].cursor);
+  }
 
   // L'ÉTAT FINAL, tel que la base le donnait.
   REQUIRE(next + 1 == gestures.size());

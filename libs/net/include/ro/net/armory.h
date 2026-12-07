@@ -154,6 +154,11 @@ struct ArmorySetList {
 // compte.
 [[nodiscard]] core::Result<sim::ArmoryLooksOpened> DecodeArmoryLooksOpened(
     std::span<const std::uint8_t> frame);
+// Une page du journal, les plus récentes d'abord. Un compte qui ne répond pas
+// à la queue, un curseur nul ou des curseurs qui ne décroissent pas rendent la
+// trame mal formée.
+[[nodiscard]] core::Result<std::vector<sim::ArmoryLogLine>> DecodeArmoryLog(
+    std::span<const std::uint8_t> frame);
 
 // Applique une trame de l'armurerie ; `kUnhandled` pour toute autre.
 [[nodiscard]] FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory);

@@ -27205,3 +27205,126 @@ tr: Mark
 
 fr: Déverrouiller
 tr: Unlock
+
+fr: Set
+tr: Set
+
+fr: le staff
+tr: the staff
+
+fr: Autre geste
+tr: Other action
+
+fr: Inscrite à l'armurerie, portée
+tr: Registered in the armory, worn
+
+fr: Le staff tranche : la pièce revient à l'armurerie
+tr: Staff decision: the piece returns to the armory
+
+fr: Le staff tranche : la pièce va dans l'Inventory
+tr: Staff decision: the piece goes to the Inventory
+
+fr: Lecture du journal…
+tr: Reading the log…
+
+fr: Les gestes du compte, les plus récents d'abord.
+tr: The account's actions, newest first.
+
+fr: Marque : %s
+tr: Mark: %s
+
+fr: Ouvre un look de la collection
+tr: Unlocks a look of the collection
+
+fr: Plus anciennes
+tr: Older
+
+fr: Posée au set : %s
+tr: Placed in the set: %s
+
+fr: Posée au set, costume : %s
+tr: Placed in the set, costume: %s
+
+fr: Rangement groupé : %d rangée(s), %d non faite(s)
+tr: Group store: %d stored, %d not done
+
+fr: Rangée dans l'armurerie
+tr: Stored in the armory
+
+fr: Rendue au storage par le staff
+tr: Returned to the storage by the staff
+
+fr: Rendues au storage par le staff : %d pièce(s)
+tr: Returned to the storage by the staff: %d piece(s)
+
+fr: Reprise de l'armurerie
+tr: Taken out of the armory
+
+fr: Retrait groupé : %d reprise(s), %d non faite(s)
+tr: Group withdrawal: %d taken, %d not done
+
+fr: Revenue modifiée ; elle était ainsi
+tr: Came back changed; this is how it was
+
+fr: Revenue à l'armurerie
+tr: Back in the armory
+
+fr: Sa ligne part : plus aucun set ne la cite
+tr: Its row goes: no set names it any more
+
+fr: Set copié : %d place(s)
+tr: Set copied: %d slot(s)
+
+fr: Set créé : %d place(s)
+tr: Set created: %d slot(s)
+
+fr: Set créé depuis ce qui était porté : %d place(s)
+tr: Set created from what was worn: %d slot(s)
+
+fr: Set déplacé
+tr: Set moved
+
+fr: Set déverrouillé
+tr: Set unlocked
+
+fr: Set porté
+tr: Set worn
+
+fr: Set pris dans l'Inventory : %d pièce(s), %d laissée(s)
+tr: Set taken to the Inventory: %d piece(s), %d left
+
+fr: Set rangé
+tr: Set stored
+
+fr: Set renommé ; il s'appelait « %s »
+tr: Set renamed; it was called “%s”
+
+fr: Set supprimé
+tr: Set deleted
+
+fr: Set verrouillé
+tr: Set locked
+
+fr: Transit levé : la pièce quittait l'Inventory par une autre voie
+tr: Transit lifted: the piece was leaving the Inventory another way
+
+fr: Transit réglé : la pièce est dans l'Inventory
+tr: Transit settled: the piece is in the Inventory
+
+fr: Transit réglé : la pièce revient à l'armurerie
+tr: Transit settled: the piece returns to the armory
+
+fr: Équipement non porté rangé : %d, %d resté(s)
+tr: Unworn equipment stored: %d, %d left
+
+fr: Étoile posée
+tr: Star set
+
+fr: Étoile retirée
+tr: Star removed
+
+fr: Ôtée du set : %s
+tr: Removed from the set: %s
+
+fr: Ôtée du set, costume : %s
+tr: Removed from the set, costume: %s
