@@ -107,6 +107,21 @@ void DrawPips(ImDrawList* into, const ArmoryWindowState& state, const ArmoryView
   return view.organize && !ArmoryGesturesShut(view);
 }
 
+// LE SET QUI PRÉCÈDE `next` DANS L'ORDRE ENTIER, que ni la recherche ni la
+// case « Portables par… » ne filtrent : c'est cet ordre que le serveur change,
+// et un set caché entre deux cartes en fait partie. `next` nul : le dernier
+// set. Zéro quand il n'y en a pas.
+[[nodiscard]] std::uint16_t SetJustBefore(const ArmoryView& view, const ArmorySetView* next) {
+  const ArmorySetView* found = nullptr;
+  for (const ArmorySetView& set : view.sets) {
+    if ((next == nullptr || ArmorySetComesFirst(set, *next)) &&
+        (found == nullptr || ArmorySetComesFirst(*found, set))) {
+      found = &set;
+    }
+  }
+  return found != nullptr ? found->set_no : std::uint16_t{0};
+}
+
 // UNE CARTE OÙ LÂCHER UN SET TIRÉ : il passera devant `before_no`, zéro pour la
 // fin de la grille. Le trait d'insertion se peint dans l'écart à sa gauche dès
 // qu'elle l'accepte. Lâché devant la carte qui le suit déjà (`previous_no` est
@@ -145,7 +160,7 @@ void AcceptSetBefore(std::uint16_t before_no, std::uint16_t previous_no, ImVec2 
 
 // UNE CARTE : le mannequin, le nom, les pastilles, le résumé, un bouton. Un
 // clic hors du bouton ouvre la fiche ; tirée, elle va devant une autre carte.
-// `previous_no` : le set de la carte d'avant, zéro pour la première.
+// `previous_no` : le set qui la précède dans l'ordre entier (`SetJustBefore`).
 void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
               std::uint16_t previous_no, const SkinArt& art, ImVec2 size,
               ArmoryWindowAction& action) {
@@ -244,7 +259,8 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
 
 // LA CARTE QUI CRÉE UN SET : depuis ce que le personnage porte, sans rien
 // déplacer, ou vide. Au plafond, ses boutons se grisent et le disent. Un set
-// tiré qu'on y lâche va à la fin de la grille ; `last_no` est le dernier.
+// tiré qu'on y lâche va à la fin de la grille ; `last_no` est le dernier de
+// l'ordre entier, caché ou non.
 void DrawNewCard(const ArmoryView& view, std::uint16_t last_no, const SkinArt& art, ImVec2 size,
                  ArmoryWindowAction& action) {
   const ImVec2 at = ImGui::GetCursorScreenPos();
@@ -338,18 +354,12 @@ void DrawGrid(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
           break;
         }
         ImGui::SetCursorScreenPos(ImVec2(left + static_cast<float>(column) * (card.x + gap), top));
-        // LE SET DE LA CARTE D'AVANT, celui qu'un lâcher ici ne déplacerait pas.
-        const std::uint16_t previous_no =
-            rank > 0 ? view.sets[static_cast<std::size_t>(
-                                     state.set_order[static_cast<std::size_t>(rank - 1)])]
-                           .set_no
-                     : std::uint16_t{0};
         if (rank < static_cast<int>(state.set_order.size())) {
-          const int set_rank = state.set_order[static_cast<std::size_t>(rank)];
-          DrawCard(state, view, view.sets[static_cast<std::size_t>(set_rank)], previous_no, art,
-                   card, action);
+          const ArmorySetView& set =
+              view.sets[static_cast<std::size_t>(state.set_order[static_cast<std::size_t>(rank)])];
+          DrawCard(state, view, set, SetJustBefore(view, &set), art, card, action);
         } else {
-          DrawNewCard(view, previous_no, art, card, action);
+          DrawNewCard(view, SetJustBefore(view, nullptr), art, card, action);
         }
       }
       ImGui::SetCursorScreenPos(ImVec2(left, top));

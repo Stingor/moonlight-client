@@ -676,10 +676,13 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view) {
     state.set_order.push_back(static_cast<int>(rank));
   }
   std::ranges::stable_sort(state.set_order, [&](int left, int right) {
-    const ArmorySetView& first = view.sets[static_cast<std::size_t>(left)];
-    const ArmorySetView& second = view.sets[static_cast<std::size_t>(right)];
-    return first.order != second.order ? first.order < second.order : first.set_no < second.set_no;
+    return ArmorySetComesFirst(view.sets[static_cast<std::size_t>(left)],
+                               view.sets[static_cast<std::size_t>(right)]);
   });
+}
+
+bool ArmorySetComesFirst(const ArmorySetView& left, const ArmorySetView& right) noexcept {
+  return left.order != right.order ? left.order < right.order : left.set_no < right.set_no;
 }
 
 }  // namespace ro::ui

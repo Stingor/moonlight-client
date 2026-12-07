@@ -1,7 +1,8 @@
 // LE DÉPLACEMENT D'UN SET DANS LA GRILLE, dessinée hors jeu : une carte tirée
 // et lâchée sur une autre passe devant elle ; lâchée sur la carte qui crée un
 // set, elle va à la fin. Lâchée devant la carte qui la suit déjà, rien ne
-// part. Sans l'organisation, ou les gestes fermés, aucune carte ne se tire.
+// part — dans l'ordre entier des sets, celui qu'aucun filtre ne cache. Sans
+// l'organisation, ou les gestes fermés, aucune carte ne se tire.
 
 #include <cstdint>
 #include <optional>
@@ -28,6 +29,8 @@ constexpr int kSample = 40;
 // à rebours de leur rang).
 constexpr int kFourSets = 4;
 constexpr int kTwoSets = 2;
+// Le set que la case « Portables par… » cache, entre deux cartes montrées.
+constexpr std::uint16_t kHiddenSet = 3;
 
 [[nodiscard]] std::optional<ImVec2> FindCard(ArmoryProbe& probe, std::uint16_t set_no) {
   return probe.FindSetCard(set_no);
@@ -112,6 +115,49 @@ TEST_CASE("Armurerie, sets : une carte lâchée sur la carte « Nouveau set » v
   SECTION("la dernière y est déjà") {
     REQUIRE(Grab(probe, *last));
     CHECK(DropAt(probe, fresh).verb == ArmoryVerb::kNothing);
+  }
+}
+
+TEST_CASE("Armurerie, sets : la grille filtrée juge le lâcher sur l'ordre entier",
+          "[ui][armory][organize]") {
+  SECTION("devant la carte qui suit un set caché") {
+    // LE SET 3 EST D'UN AUTRE JOB : la grille montre 4, 2, 1. La carte 4 lâchée
+    // devant la 2 la fait passer après le 3.
+    ArmoryProbe probe(kSample, ArmoryTab::kSets, kFourSets);
+    probe.sample.view.organize = true;
+    probe.sample.sets[kHiddenSet - 1U].job_here = false;
+    ++probe.sample.view.sets_revision;
+    probe.Settle();
+    REQUIRE_FALSE(FindCard(probe, kHiddenSet).has_value());
+    const std::optional<ImVec2> first = FindCard(probe, 4);
+    const std::optional<ImVec2> after_hidden = FindCard(probe, 2);
+    REQUIRE(first.has_value());
+    REQUIRE(after_hidden.has_value());
+    REQUIRE(Grab(probe, *first));
+    const ArmoryWindowAction moved = DropAt(probe, *after_hidden);
+    CHECK(moved.verb == ArmoryVerb::kMoveSet);
+    CHECK(moved.set_no == 4);
+    CHECK(moved.before_set_no == 2);
+  }
+  SECTION("sur « Nouveau set » quand le dernier est caché") {
+    // LE SET 1, dernier de l'ordre, se cache : la carte « Nouveau set » prend
+    // sa place, et la carte 2 qu'on y lâche passe après lui.
+    ArmoryProbe probe(kSample, ArmoryTab::kSets, kTwoSets);
+    probe.sample.view.organize = true;
+    probe.Settle();
+    const std::optional<ImVec2> fresh = FindCard(probe, 1);
+    REQUIRE(fresh.has_value());
+    probe.sample.sets[0].job_here = false;
+    ++probe.sample.view.sets_revision;
+    probe.Settle();
+    REQUIRE_FALSE(FindCard(probe, 1).has_value());
+    const std::optional<ImVec2> shown = FindCard(probe, 2);
+    REQUIRE(shown.has_value());
+    REQUIRE(Grab(probe, *shown));
+    const ArmoryWindowAction moved = DropAt(probe, *fresh);
+    CHECK(moved.verb == ArmoryVerb::kMoveSet);
+    CHECK(moved.set_no == 2);
+    CHECK(moved.before_set_no == 0);
   }
 }
 

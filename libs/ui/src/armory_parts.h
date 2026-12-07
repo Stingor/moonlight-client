@@ -179,6 +179,11 @@ bool DrawArmoryWearableBox(const char* id, bool* value, const ArmoryView& view, 
 // des sets portables a changé.
 void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 
+// L'ORDRE ENTIER DES SETS, celui que le serveur tient et change : `left`
+// vient-il avant `right` ? Par leur rang, puis par leur numéro.
+[[nodiscard]] bool ArmorySetComesFirst(const ArmorySetView& left,
+                                       const ArmorySetView& right) noexcept;
+
 // LA HAUTEUR D'UNE LIGNE DE LA TABLE : son icône, ou ses deux lignes de texte.
 [[nodiscard]] float ArmoryPieceRowHeight();
 
