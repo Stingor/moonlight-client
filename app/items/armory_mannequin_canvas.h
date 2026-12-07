@@ -1,11 +1,13 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <memory>
 
 #include "ro/formats/image.h"
 #include "ro/render/actor_vignette.h"
 #include "ro/render/actor_wardrobe.h"
+#include "ro/render/sprite_frame.h"
 
 #include "items/armory_mannequins.h"
 
@@ -30,6 +32,35 @@ inline constexpr std::size_t kArmoryMannequinFacing = 0;
 // la pose à un autre instant — voir `ArmoryMannequinCanvas::Animate`.
 [[nodiscard]] ro::render::ActorVignette::Pose ArmoryMannequinPose(
     const ro::render::ActorLook& look, std::size_t direction = kArmoryMannequinFacing);
+
+// LA PIÈCE MONTRE-T-ELLE UN CALQUE qui se dessine, à une image au moins de
+// `animation` vue vers `direction` ? Une action que son ACT ne porte pas ne
+// montre rien.
+[[nodiscard]] bool ArmoryPieceShows(const ro::render::ActorPiece& piece, std::size_t animation,
+                                    std::size_t direction);
+
+// LES POSES OÙ SE MONTRE UNE COIFFE OU UNE CAPE QUE `animation` CACHE, dans
+// l'ordre où on les essaie : assise d'abord, morte ensuite.
+inline constexpr std::array<std::size_t, 2> kArmoryMannequinFallbackAnimations = {
+    ro::render::kAnimationSit, ro::render::kAnimationDie};
+
+// L'ANIMATION OÙ CE QUE `outfit` PORTE SE MONTRE, vue vers `direction` :
+// `animation` elle-même, sauf si une coiffe ou une cape n'y a aucune image dont
+// un calque se dessine — un costume fait pour la pose assise ou couchée du
+// joueur. C'est alors la première de `kArmoryMannequinFallbackAnimations` où
+// cette pièce se montre. Une pièce qui ne se montre nulle part ne change rien.
+[[nodiscard]] std::size_t ArmoryMannequinShownAnimation(const ro::render::ActorOutfit& outfit,
+                                                        std::size_t animation,
+                                                        std::size_t direction);
+
+// LA POSE DU MANNEQUIN que `outfit` habille : celle d'au-dessus, dans
+// `ArmoryMannequinShownAnimation`. Le corps et la tête prennent la pose avec ce
+// qu'il porte : assis sur l'image zéro du regard droit, mort sur la DERNIÈRE
+// image du corps, celle où il est à terre. Ce qu'il porte garde son horloge
+// propre.
+[[nodiscard]] ro::render::ActorVignette::Pose ArmoryMannequinPose(
+    const ro::render::ActorOutfit& outfit, const ro::render::ActorLook& look,
+    std::size_t direction = kArmoryMannequinFacing);
 
 // LE MANNEQUIN ÉCRASÉ EN IMAGE, sans carte graphique : ce que la toile du jeu
 // téléverse, pour le regarder hors du jeu. Vide sans corps à montrer.
