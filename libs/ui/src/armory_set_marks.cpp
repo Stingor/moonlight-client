@@ -148,13 +148,14 @@ void DrawArmorySetHueChoices(const ArmorySetView& set, bool gestures_open,
   const float side = line * kSwatchShare;
   for (std::uint8_t hue = 0; hue < kArmorySetHueCount; ++hue) {
     ImGui::PushID(hue);
-    const bool current = KnownHue(set.color) == static_cast<ArmorySetHue>(hue);
+    const bool current = set.color == hue;
     const ImVec2 at = ImGui::GetCursorScreenPos();
     ImGui::Dummy(ImVec2(side, line));
     DrawArmorySetSwatch(ImGui::GetWindowDrawList(), ImVec2(at.x, at.y + (line - side) * 0.5F), side,
                         hue);
     ImGui::SameLine();
-    // LA MARQUE QU'IL PORTE DÉJÀ se coche, et ne renvoie rien.
+    // LA MARQUE QU'IL PORTE DÉJÀ se coche, et ne renvoie rien. UNE MARQUE
+    // INCONNUE ne coche aucune ligne : « Aucune » l'efface.
     if (ImGui::Selectable(ArmorySetHueLabel(hue), current,
                           gestures_open ? 0 : ImGuiSelectableFlags_Disabled) &&
         !current) {

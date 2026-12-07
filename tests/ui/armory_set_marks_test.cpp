@@ -1,7 +1,8 @@
 // LA MARQUE D'UN SET, dessinée hors jeu : la palette, dix teintes nommées et
-// distinctes, et le rang zéro ou inconnu qui n'en est aucune ; son choix dans
-// le menu d'une carte et dans la fiche, qui garde le verrou ; sans
-// l'organisation, ni menu ni bouton ; les gestes fermés, rien ne part.
+// distinctes, et le rang zéro ou inconnu qui n'en est aucune — un rang inconnu
+// que « Aucune » efface ; son choix dans le menu d'une carte et dans la fiche,
+// qui garde le verrou ; sans l'organisation, ni menu ni bouton ; les gestes
+// fermés, rien ne part.
 
 #include <cstdint>
 #include <functional>
@@ -133,6 +134,22 @@ TEST_CASE("Armurerie, marques : la teinte qu'il porte déjà ne renvoie rien",
   // Sans marque, « Aucune » est cochée : la cliquer ferme le menu sans rien
   // envoyer, et le balayage ne trouve plus de marque à choisir.
   CHECK_FALSE(ChooseInMenu(probe).has_value());
+}
+
+TEST_CASE("Armurerie, marques : une marque inconnue s'efface par « Aucune »",
+          "[ui][armory][organize]") {
+  ArmoryProbe probe(kSample, ArmoryTab::kSets, kTwoSets);
+  probe.sample.view.organize = true;
+  probe.sample.sets[kMarked - 1U].color = kForeignHue;
+  ++probe.sample.view.revision;
+  probe.Settle();
+  REQUIRE(probe.FindSetCard(kMarked).has_value());
+  static_cast<void>(probe.Click(ImGuiMouseButton_Right));
+  // « Aucune » vient en premier, et rien n'y est coché.
+  const std::optional<ArmoryWindowAction> chosen = ChooseInMenu(probe);
+  REQUIRE(chosen.has_value());
+  CHECK(chosen->set_no == kMarked);
+  CHECK(chosen->color == 0);
 }
 
 TEST_CASE("Armurerie, marques : sans l'organisation, la carte n'a pas de menu",
