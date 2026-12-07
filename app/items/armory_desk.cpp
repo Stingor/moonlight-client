@@ -228,8 +228,14 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       break;
     case ArmoryVerb::kDeposit:
       // ⚠ UNE PIÈCE PORTÉE PART TELLE QUELLE : le serveur l'ôte avant de la
-      // ranger, et refuse en le disant quand elle ne peut pas l'être.
-      Deposit(asked.bag_slot, link, world, now_ms);
+      // ranger, et refuse en le disant quand elle ne peut pas l'être. LÂCHÉE
+      // SUR UNE PLACE QUI NE LA PREND PAS, l'avis dira pourquoi elle n'y est
+      // pas.
+      Deposit(asked.bag_slot, link, world, now_ms,
+              asked.unplaced_reason.empty()
+                  ? ArmorySubject{}
+                  : ArmorySubject{.set_name = SetName(asked.set_no),
+                                  .unplaced_reason = asked.unplaced_reason});
       break;
     case ArmoryVerb::kDepositToPlace:
       // LE DÉPÔT D'ABORD ; la place attend son verdict.
@@ -325,11 +331,11 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
 }
 
 bool ArmoryDesk::Deposit(std::uint16_t bag_slot, ro::net::Connection& link,
-                         const ro::sim::World& world, std::uint32_t now_ms) {
+                         const ro::sim::World& world, std::uint32_t now_ms, ArmorySubject refused) {
   const ro::sim::InventoryItem* const item = world.inventory().Find(bag_slot);
-  return Send(ArmoryCommand::kDeposit, bag_slot,
-              item != nullptr ? ArmoryPieceName(*item, tables_) : std::string(), link, world,
-              now_ms);
+  refused.piece_name = item != nullptr ? ArmoryPieceName(*item, tables_) : std::string();
+  return Send(ro::net::ArmoryRequest{.command = ArmoryCommand::kDeposit, .arg = bag_slot},
+              std::move(refused), link, world, now_ms);
 }
 
 void ArmoryDesk::SendDuePlaces(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,

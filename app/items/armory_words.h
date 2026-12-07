@@ -38,6 +38,9 @@ struct ArmorySubject {
   // LA PLACE SUIT LE DÉPÔT D'UN OBJET DU SAC : refusée, elle le dit rangé
   // quand même, pour que le joueur sache où il est.
   bool after_deposit = false;
+  // LE DÉPÔT D'UN OBJET QU'UNE PLACE DU SET `set_name` A REFUSÉ : fait, il
+  // dit l'objet rangé mais pas posé, et cette raison. Vide sinon.
+  std::string unplaced_reason;
 };
 
 // CE QUE DIT LE VERDICT D'UNE COMMANDE. Vide quand le verdict n'a rien à

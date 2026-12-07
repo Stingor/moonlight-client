@@ -599,6 +599,11 @@ struct ArmoryWindowAction {
   bool settings_asked = false;
   // UN CLIC SUR LE PANNEAU DE RÉVÉLATION : il se ferme.
   bool reveal_closed = false;
+  // UN OBJET DE L'INVENTORY LÂCHÉ SUR UNE PLACE DU SET `set_no` QUI NE LE
+  // PREND PAS : la fenêtre entière le range, et ceci dit pourquoi la place l'a
+  // refusé. Vide sinon. ⚠ NE VAUT QU'AVEC `kDeposit` : sans lui, rien n'est
+  // parti.
+  std::string unplaced_reason;
 };
 
 // La taille d'ouverture, qui est aussi le plancher.

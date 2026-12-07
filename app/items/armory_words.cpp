@@ -215,6 +215,11 @@ ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
     return ArmoryPlaceAfterDepositNotice(subject.piece_name, subject.set_name,
                                          ArmoryRefusalText(verdict.result));
   }
+  if (verdict.result == ArmoryResult::kOk && verdict.command == ArmoryCommand::kDeposit &&
+      !subject.unplaced_reason.empty()) {
+    return ArmoryPlaceAfterDepositNotice(subject.piece_name, subject.set_name,
+                                         subject.unplaced_reason);
+  }
   if (verdict.result != ArmoryResult::kOk) {
     return ArmoryNotice{.text = Named(of_set ? subject.set_name : subject.piece_name,
                                       ArmoryRefusalText(verdict.result)),

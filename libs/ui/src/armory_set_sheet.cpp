@@ -281,6 +281,28 @@ struct CarriedPiece {
              : CarriedPiece{};
 }
 
+// POURQUOI CETTE PLACE NE PREND PAS L'OBJET DE L'INVENTORY LÂCHÉ SUR ELLE, à
+// l'image où il s'y lâche ; vide pour tout autre glisser, ou si elle le prend.
+// La fenêtre entière range l'objet quand même : l'avis dira qu'il n'est pas
+// posé.
+[[nodiscard]] const char* UnplacedReason(const ArmoryWindowState& state, const ArmoryView& view,
+                                         const ArmorySetView& set, ArmoryLayer layer,
+                                         std::uint8_t place, ImVec2 at, ImVec2 size) {
+  if (!ImGui::IsMouseReleased(ImGuiMouseButton_Left) ||
+      !ImGui::IsMouseHoveringRect(at, ImVec2(at.x + size.x, at.y + size.y)) ||
+      !ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)) {
+    return "";
+  }
+  const CarriedPiece carried = Carried(state, view);
+  if (carried.piece == nullptr || carried.payload != std::string_view(kItemDragPayload)) {
+    return "";
+  }
+  if (!ArmoryPieceFits(*carried.piece, layer, place)) {
+    return core::Tr("Elle ne va pas à cette place.");
+  }
+  return ArmoryPlaceBarReason(ArmoryPlaceBarOf(state, view, set, *carried.piece, layer, place));
+}
+
 // LE MENU D'UNE PLACE TENUE : l'ôter du set, décrire sa pièce.
 void DrawPlaceMenu(const ArmorySetView& set, const ArmorySetPlaceView& declared,
                    const ArmoryPieceView* piece, bool gestures_open, ArmoryWindowAction& action) {
@@ -334,6 +356,13 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const CarriedPiece fitting =
       gestures_open ? FittingDrag(state, view, set, layer, place) : CarriedPiece{};
+  if (gestures_open && fitting.piece == nullptr) {
+    if (const std::string_view reason = UnplacedReason(state, view, set, layer, place, at, size);
+        !reason.empty()) {
+      action.set_no = set.set_no;
+      action.unplaced_reason = reason;
+    }
+  }
   if (fitting.piece != nullptr) {
     into->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), kArmoryDropLitColor, kCellRounding, 0,
                   kArmoryDropLitThickness);

@@ -26987,6 +26987,9 @@ tr: Next milestone: %.*s, at 1 costume (%d to go)
 fr: La collection de costumes n'est pas ouverte sur ce serveur.
 tr: The costume collection is not open on this server.
 
+fr: Elle ne va pas à cette place.
+tr: It does not fit this slot.
+
 fr: Elle tient déjà cette place.
 tr: It already holds this slot.
 

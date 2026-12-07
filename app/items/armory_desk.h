@@ -166,9 +166,10 @@ class ArmoryDesk {
   void FollowCopy(ro::ui::ArmoryWindowState& state);
 
   // « VERS L'ARMURERIE » : l'objet de cette place du sac y entre.
-  // Vrai si le dépôt est parti.
+  // Vrai si le dépôt est parti. `refused` : ce que l'avis dira en plus, quand
+  // une place de set l'a refusé — son set et sa raison.
   bool Deposit(std::uint16_t bag_slot, ro::net::Connection& link, const ro::sim::World& world,
-               std::uint32_t now_ms);
+               std::uint32_t now_ms, ArmorySubject refused = {});
   // UNE PIÈCE RANGÉE LÂCHÉE SUR LE SAC : elle en sort.
   void Withdraw(std::uint32_t piece_no, ro::net::Connection& link, const ro::sim::World& world,
                 std::uint32_t now_ms);

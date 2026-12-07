@@ -531,3 +531,22 @@ TEST_CASE("Armurerie : la place ne part que pour l'objet choisi", "[app][armory]
           ArmoryPlaceCommandFrame(Wire(ArmoryCommand::kSetPlace), bench.weapon_arg, kNewPieceNo));
   }
 }
+
+TEST_CASE("Armurerie : rangé par la fenêtre après le refus d'une place, l'objet le dit",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  constexpr const char* kReason = "Elle ne va pas à cette place.";
+  bench.Do({.verb = ArmoryVerb::kDeposit,
+            .bag_slot = kSwordSlot,
+            .set_no = kHuntNo,
+            .unplaced_reason = kReason});
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kDeposit), kSwordSlot));
+  bench.DepositVerdict(ArmoryResult::kOk);
+  bench.Do();
+  // AUCUNE PLACE NE PART : seul le dépôt était demandé.
+  CHECK(bench.Silent());
+  const ro::ui::ArmoryView& view = bench.Compose();
+  CHECK(view.notice_tone == ArmoryTone::kRefusal);
+  CHECK(view.notice == std::string(kStoredNotPlaced) + kReason);
+}

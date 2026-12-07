@@ -26987,6 +26987,9 @@ tr: Próximo hito: %.*s, con 1 traje (%d por conseguir)
 fr: La collection de costumes n'est pas ouverte sur ce serveur.
 tr: La colección de trajes no está abierta en este servidor.
 
+fr: Elle ne va pas à cette place.
+tr: No cabe en este espacio.
+
 fr: Elle tient déjà cette place.
 tr: Ya ocupa este espacio.
 

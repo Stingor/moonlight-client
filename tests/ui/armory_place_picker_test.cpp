@@ -5,7 +5,9 @@
 // place tenue ; tant que la session ne tient pas l'armurerie, ou qu'un geste
 // sur le set attend sa réponse, aucun clic ne l'ouvre. Un objet du sac s'y choisit
 // dans son groupe, et part en dépôt pour la place ; tiré de l'Inventory sur une
-// place, il fait de même, et une pièce sur moi s'y pose sans dépôt.
+// place, il fait de même, et une pièce sur moi s'y pose sans dépôt ; lâché sur
+// une place qui ne le prend pas, la fenêtre le range, et l'intention dit
+// pourquoi la place l'a refusé.
 
 #include <algorithm>
 #include <cstdint>
@@ -153,6 +155,30 @@ constexpr std::uint16_t kBagItemSlot = 33;
   return item;
 }
 
+// UN OBJET DU SAC QUI NE VA À AUCUNE PLACE.
+[[nodiscard]] ArmoryPieceView PlacelessItem() {
+  ArmoryPieceView item = LooseItem();
+  item.general_places = 0;
+  item.costume_places = 0;
+  return item;
+}
+
+// UNE PLACE TENUE DE LA FICHE, trouvée à la souris avant tout glisser ; rien
+// si la fiche n'en a pas.
+[[nodiscard]] std::optional<ImVec2> HeldPlace(PickerProbe& probe) {
+  const ImGuiWindow* sheet = PickerProbe::Active("##fiche");
+  REQUIRE(sheet != nullptr);
+  for (float y = sheet->Pos.y + 2.0F; y < sheet->Pos.y + sheet->Size.y; y += kRowStepPixels) {
+    for (float x = sheet->Pos.x + kEdgeInsetPixels; x < sheet->Pos.x + sheet->Size.x;
+         x += kClickStepPixels) {
+      if (probe.MoveTo(ImVec2(x, y)).hovered_piece.has_value()) {
+        return ImVec2(x, y);
+      }
+    }
+  }
+  return std::nullopt;
+}
+
 // TIRE L'OBJET DU SAC sur la fiche, la balaie jusqu'à une place qui l'accepte,
 // et l'y lâche ; rien si aucune ne s'est allumée. Une place est une cible plus
 // petite que la fiche : la fenêtre entière, qui prend aussi l'objet, ne compte
@@ -298,6 +324,7 @@ TEST_CASE("Armurerie : un objet tiré de l'Inventory sur une place s'y range, ou
     CHECK(dropped->bag_slot == kBagItemSlot);
     CHECK(dropped->set_no == kFirstSet);
     CHECK(ro::ui::ArmoryPieceFits(bag[0], dropped->layer, dropped->place));
+    CHECK(dropped->unplaced_reason.empty());
   }
   SECTION("un objet porté, tiré de l'équipement : rangé puis posé") {
     source.slot = kBagItemSlot;
@@ -332,4 +359,25 @@ TEST_CASE("Armurerie : un objet tiré de l'Inventory sur une place s'y range, ou
     source.slot = kBagItemSlot + 1;
     CHECK_FALSE(DropOnSheet(probe, source).has_value());
   }
+}
+
+TEST_CASE("Armurerie : un objet lâché sur une place qui ne le prend pas se range, et dit pourquoi",
+          "[ui][armory]") {
+  PickerProbe probe;
+  const std::vector<ArmoryPieceView> bag = {PlacelessItem()};
+  probe.sample.view.bag_items = bag;
+  const std::optional<ImVec2> place = HeldPlace(probe);
+  REQUIRE(place.has_value());
+  ArmoryBagSource source{.from_right_px = kBagFromRightPixels};
+  source.slot = kBagItemSlot;
+  GrabFromBag(probe, source);
+  // Deux images au-dessus : la cible prend l'objet à la seconde.
+  static_cast<void>(probe.MoveTo(*place));
+  static_cast<void>(probe.MoveTo(*place));
+  const ArmoryWindowAction dropped = DropHere(probe);
+  // LA FENÊTRE LE RANGE ; la place dit pourquoi elle ne l'a pas pris.
+  CHECK(dropped.verb == ArmoryVerb::kDeposit);
+  CHECK(dropped.bag_slot == kBagItemSlot);
+  CHECK(dropped.set_no == kFirstSet);
+  CHECK(dropped.unplaced_reason == "Elle ne va pas à cette place.");
 }
