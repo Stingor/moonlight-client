@@ -123,7 +123,9 @@ bool ArmoryBatch::ReceiveVerdict(const ArmoryVerdict& verdict) {
   const auto stop = static_cast<ArmoryResult>(verdict.piece_no >> kArmoryManyStopResultShift);
   if (verdict.result != ArmoryResult::kOk && tally_.first_refusal == ArmoryResult::kOk) {
     tally_.first_refusal = verdict.result;
-    if (refused_rank >= 1 && refused_rank <= sent) {
+    // UN REFUS DE CONTEXTE — la garde, le sac, la base — ne tient pas à la
+    // pièce de son rang : il ne la nomme pas.
+    if (ArmoryRefusalIsPerEntry(verdict.result) && refused_rank >= 1 && refused_rank <= sent) {
       tally_.first_refused_entry = entries_[next_ + refused_rank - 1];
     }
   }

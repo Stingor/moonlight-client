@@ -230,15 +230,15 @@ TEST_CASE("Armurerie, geste groupé : un refus de session l'arrête", "[app][arm
   const std::vector<std::uint8_t> first = bench.Command(kArmoryManyMost);
   bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(first, kArgAt), 4, kArmoryManyMost - 4,
                          ArmoryResult::kInventoryFull, 5));
-  CHECK(bench.desk.notice() == "4 pièce(s) prise(s) sur 20. Première refusée, « " +
-                                   std::string(kDaggerName) + " » : Votre Inventory est plein.");
+  // LE SAC PLEIN n'accuse aucune pièce.
+  CHECK(bench.desk.notice() == "4 pièce(s) prise(s) sur 20. Votre Inventory est plein.");
   CHECK_FALSE(bench.desk.armory().PiecePending(kFirstPiece + kTwenty - 1));
   bench.now_ms += kLongAfterMs;
   bench.Do();
   CHECK(bench.Command(kTail, kSilenceMs).empty());
 }
 
-TEST_CASE("Armurerie, geste groupé : un arrêt simple nomme sa pièce, et ne se dit qu'une fois",
+TEST_CASE("Armurerie, geste groupé : un arrêt simple ne nomme aucune pièce, et se dit une fois",
           "[app][armory][group]") {
   Bench bench;
   bench.Open();
@@ -250,9 +250,8 @@ TEST_CASE("Armurerie, geste groupé : un arrêt simple nomme sa pièce, et ne se
       (std::uint32_t{Wire(ArmoryResult::kInventoryFull)} << ro::sim::kArmoryManyStopResultShift);
   bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(first, kArgAt), 0, kArmoryManyMost,
                          ArmoryResult::kInventoryFull, ranks));
-  CHECK(bench.desk.notice() ==
-        "0 pièce(s) prise(s) sur 20. Première refusée, « " + std::string(kDaggerName) +
-            " » : " + moonclient::ArmoryRefusalText(ArmoryResult::kInventoryFull));
+  CHECK(bench.desk.notice() == "0 pièce(s) prise(s) sur 20. " +
+                                   moonclient::ArmoryRefusalText(ArmoryResult::kInventoryFull));
   bench.now_ms += kLongAfterMs;
   bench.Do();
   CHECK(bench.Command(kTail, kSilenceMs).empty());

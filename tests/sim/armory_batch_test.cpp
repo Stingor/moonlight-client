@@ -143,7 +143,8 @@ TEST_CASE("Geste groupé : un refus de session arrête le groupe, sans rien déf
   CHECK(batch.tally().done == 4);
   CHECK(batch.tally().not_done == static_cast<int>(kTwenty - 4));
   CHECK(batch.tally().first_refusal == ArmoryResult::kInventoryFull);
-  CHECK(batch.tally().first_refused_entry == kFirstPiece + 4);
+  // UN REFUS DU SAC ne tient pas à la cinquième : il ne la nomme pas.
+  CHECK(batch.tally().first_refused_entry == 0);
   CHECK(batch.tally().stop_refusal == ArmoryResult::kInventoryFull);
   CHECK_FALSE(batch.Holds(ArmoryCommand::kWithdrawMany, kFirstPiece + kTwenty - 1));
 }
@@ -180,8 +181,8 @@ TEST_CASE("Geste groupé : l'arrêt dit à part n'est pas masqué par un refus d
     CHECK(batch.tally().stop_refusal == ArmoryResult::kFail);
   }
   SECTION("arrêt simple : l'Inventory plein dès la première entrée") {
-    // LES DEUX RANGS ÉGAUX : le premier refus est l'arrêt, et le rang se lit
-    // malgré les octets hauts.
+    // LES DEUX RANGS ÉGAUX : le premier refus est l'arrêt, lu malgré les
+    // octets hauts.
     ArmoryBatch batch;
     REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
     const ArmoryBatchChunk first = SendDue(batch, kNowMs);
@@ -189,7 +190,8 @@ TEST_CASE("Geste groupé : l'arrêt dit à part n'est pas masqué par un refus d
                                            ManyRanks(1, 1, ArmoryResult::kInventoryFull))));
     CHECK(batch.tally().stopped);
     CHECK(batch.tally().not_done == static_cast<int>(kTwenty));
-    CHECK(batch.tally().first_refused_entry == kFirstPiece);
+    CHECK(batch.tally().first_refusal == ArmoryResult::kInventoryFull);
+    CHECK(batch.tally().first_refused_entry == 0);
     CHECK(batch.tally().stop_refusal == ArmoryResult::kInventoryFull);
     CHECK_FALSE(batch.Due(kNowMs + ro::sim::kArmoryManyCadenceMs).has_value());
   }
@@ -202,7 +204,8 @@ TEST_CASE("Geste groupé : l'arrêt dit à part n'est pas masqué par un refus d
     CHECK(batch.tally().stopped);
     CHECK(batch.tally().not_done == 3);
     CHECK(batch.tally().first_refusal == ArmoryResult::kNotOpen);
-    CHECK(batch.tally().first_refused_entry == kFirstPiece);
+    // LA GARDE N'ACCUSE PAS la pièce du rang 1, qu'elle n'a pas lue.
+    CHECK(batch.tally().first_refused_entry == 0);
     CHECK(batch.tally().stop_refusal == ArmoryResult::kNotOpen);
   }
   SECTION("sans arrêt, un refus de pièce laisse le groupe continuer") {

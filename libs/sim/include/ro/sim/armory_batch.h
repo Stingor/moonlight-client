@@ -70,6 +70,8 @@ struct ArmoryBatchTally {
   int done = 0;
   int not_done = 0;
   // Le premier refus, et l'entrée qu'il vise ; `kOk` et zéro sans refus.
+  // Un refus qui ne tient pas à son entrée (`ArmoryRefusalIsPerEntry`) n'en
+  // vise aucune.
   ArmoryResult first_refusal = ArmoryResult::kOk;
   std::uint32_t first_refused_entry = 0;
   // Arrêté avant la fin : un refus de session, ou plus de réponse.
