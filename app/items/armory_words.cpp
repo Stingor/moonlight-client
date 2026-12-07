@@ -75,11 +75,6 @@ using ro::ui::ArmoryTone;
                       {kept, reason});
 }
 
-[[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {
-  return (command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore) ||
-         command == ArmoryCommand::kSetCopy;
-}
-
 [[nodiscard]] std::string SetDoneText(const ro::sim::ArmoryVerdict& verdict,
                                       const ArmorySubject& subject) {
   const std::string_view set = subject.set_name;
@@ -202,6 +197,10 @@ std::string ArmoryRefusalText(ArmoryResult result) {
       return Tr("Ce nom de set est refusé : vide, ou fait de blancs et de caractères invisibles.");
     case ArmoryResult::kBadPlace:
       return Tr("Cette pièce ne se porte pas à cette place.");
+    case ArmoryResult::kSetLocked:
+      return Tr(
+          "Ce set est verrouillé : déverrouillez-le pour changer ses places, son nom, ou le "
+          "supprimer.");
   }
   return BracesFilled(Tr("L'armurerie a refusé ce geste (code {})."),
                       {std::to_string(static_cast<unsigned>(result))});
@@ -209,7 +208,7 @@ std::string ArmoryRefusalText(ArmoryResult result) {
 
 ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
                                  const ArmorySubject& subject) {
-  const bool of_set = IsSetCommand(verdict.command);
+  const bool of_set = ro::sim::ArmoryIsSetCommand(verdict.command);
   if (verdict.result != ArmoryResult::kOk && subject.after_deposit &&
       verdict.command == ArmoryCommand::kSetPlace) {
     return ArmoryPlaceAfterDepositNotice(subject.piece_name, subject.set_name,

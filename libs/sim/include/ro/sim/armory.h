@@ -84,6 +84,22 @@ enum class ArmoryCommand : std::uint8_t {
   // rend le numéro de la copie dans son `piece_no`, et les places copiées
   // dans son `count`.
   kSetCopy = 16,
+
+  // ── L'organisation : rien ne part avant la règle `kArmoryOrganize` ────────
+  // `arg` : le numéro de la requête, que le client choisit et que le serveur
+  // rend tel quel. Suivie de 1 à `kArmoryManyMost` `piece_no` de pièces
+  // rangées. Le verdict dit les faites (`count`), les autres (`remaining`), le
+  // premier refus (`result`) et le rang de 1 à n de l'entrée qu'il vise
+  // (`piece_no`), zéro si toutes sont faites.
+  kWithdrawMany = 17,
+  // La même, suivie de places du sac.
+  kDepositMany = 18,
+  // `arg` : `ArmorySetStyleArg`, la marque et le verrou du set.
+  kSetStyle = 19,
+  // `arg` : `ArmorySetMoveArg`, le set et celui devant lequel il va.
+  kSetMove = 20,
+  // `arg` : les lignes voulues, de 1 à `kArmoryLogPage`. Suivie du curseur.
+  kLog = 21,
 };
 
 // CE QUE LE SERVEUR A JUGÉ, aux valeurs du fil (`e_armory_result`). Une valeur
@@ -132,6 +148,10 @@ enum class ArmoryResult : std::uint8_t {
   // n'arrête pas l'autre, et son verdict dit `kFull` si une pièce a buté,
   // sinon `kCostumesFull`.
   kCostumesFull = 28,
+  // LE SET EST VERROUILLÉ : ses places, son nom et sa suppression ne changent
+  // pas. Le porter, le prendre, le ranger, le copier, le déplacer et le
+  // marquer restent permis.
+  kSetLocked = 29,
 };
 
 // OÙ EST UNE PIÈCE, vu du personnage connecté, aux valeurs du fil.
@@ -289,6 +309,19 @@ inline constexpr std::uint32_t kArmorySetWearStoresReplaced = 0x10000;
 inline constexpr std::uint32_t kArmorySetNoMask = 0xFFFF;
 inline constexpr std::uint32_t kArmorySetSlotShift = 16;
 
+// LA MARQUE ET LE VERROU D'UN SET : `arg` porte le numéro sur ses seize bits
+// bas, la marque sur l'octet 2 et les drapeaux sur l'octet 3. Le serveur garde
+// la marque sans l'interpréter : la palette est celle du client.
+inline constexpr std::uint32_t kArmorySetColorShift = 16;
+inline constexpr std::uint32_t kArmorySetFlagsShift = 24;
+inline constexpr std::uint8_t kArmorySetLockedFlag = 0x01;
+// SET_MOVE : le set devant lequel il va, au-dessus du numéro ; zéro : en fin.
+inline constexpr std::uint32_t kArmorySetMoveBeforeShift = 16;
+// LE GESTE GROUPÉ porte de 1 à 16 entrées.
+inline constexpr std::size_t kArmoryManyMost = 16;
+// UNE PAGE DU JOURNAL tient 50 lignes au plus.
+inline constexpr int kArmoryLogPage = 50;
+
 // La place d'un étage, numérotée pour le fil.
 [[nodiscard]] constexpr std::uint32_t ArmorySetSlot(ArmorySetLayer layer,
                                                     std::uint8_t place) noexcept {
@@ -299,6 +332,20 @@ inline constexpr std::uint32_t kArmorySetSlotShift = 16;
                                                    std::uint32_t slot = 0) noexcept {
   return set_no | (slot << kArmorySetSlotShift);
 }
+// `arg` de SET_STYLE : le numéro, la marque, le verrou.
+[[nodiscard]] constexpr std::uint32_t ArmorySetStyleArg(std::uint16_t set_no, std::uint8_t color,
+                                                        bool locked) noexcept {
+  return set_no | (std::uint32_t{color} << kArmorySetColorShift) |
+         (std::uint32_t{locked ? kArmorySetLockedFlag : std::uint8_t{0}} << kArmorySetFlagsShift);
+}
+// `arg` de SET_MOVE : le set, puis celui devant lequel il va, zéro en fin.
+[[nodiscard]] constexpr std::uint32_t ArmorySetMoveArg(std::uint16_t set_no,
+                                                       std::uint16_t before_no) noexcept {
+  return set_no | (std::uint32_t{before_no} << kArmorySetMoveBeforeShift);
+}
+// UNE COMMANDE DE SET, qui désigne un set par les seize bits bas de son `arg`
+// — sauf la création, qui n'a pas encore de numéro.
+[[nodiscard]] bool ArmoryIsSetCommand(ArmoryCommand command) noexcept;
 // LE SET QUE DÉSIGNE UNE COMMANDE, zéro pour une commande qui n'en désigne
 // aucun — la création n'a pas encore de numéro. La copie désigne le set
 // copié.
@@ -329,6 +376,18 @@ struct ArmorySet {
   // Les places occupées seules, dans l'ordre du fil. ⚠ UN NUMÉRO QUE LA LISTE
   // DES PIÈCES NE CONNAÎT PAS est une pièce disparue.
   std::vector<ArmorySetPlace> places;
+  // LA MARQUE, une teinte de la palette du client, zéro pour aucune ; et LE
+  // VERROU. Le serveur les envoie à part (`0x0F86`), après le set, à un client
+  // qui a annoncé savoir les lire : sans eux, aucune marque et pas de verrou.
+  std::uint8_t color = 0;
+  bool locked = false;
+};
+
+// LA MARQUE ET LE VERROU D'UN SET, tels que le serveur les envoie.
+struct ArmorySetStyle {
+  std::uint16_t set_no = 0;
+  std::uint8_t color = 0;
+  bool locked = false;
 };
 
 class Armory {
@@ -366,7 +425,12 @@ class Armory {
   // remplace les sets d'avant. Même réserve.
   void ReceiveSetList(std::uint16_t max_sets, std::vector<ArmorySet> sets);
   // UNE DIFFÉRENCE : le set est ajouté, ou remplace celui du même numéro.
+  // ⚠ IL GARDE LA MARQUE ET LE VERROU d'avant : la trame du set ne les porte
+  // pas, celle de son style la suit.
   void ReceiveSet(ArmorySet set);
+  // LA MARQUE ET LE VERROU DE SETS CONNUS ; un set inconnu s'ignore. Même
+  // réserve.
+  void ReceiveSetStyles(std::span<const ArmorySetStyle> styles);
   // UNE DIFFÉRENCE : le set est supprimé. Ses pièces restent.
   void ReceiveSetGone(std::uint16_t set_no);
 

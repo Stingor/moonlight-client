@@ -28,6 +28,7 @@ namespace ro::test_support {
 //
 //   #   pièce <n> : <rangée|sortie>, objet <id>, +<raffinement>[, étoilée]
 //   #   set <n> : '<nom>', genre <g>, job <j>, places {<slot>: <pièce>, …}
+//                 [, rang <r>, marque <m>, <ouvert|verrouillé>]
 //
 // ⚠ LE TEXTE EST DÉJÀ DÉCOUPÉ EN TRAMES, mais il se rejoue en SEGMENTS, un par
 // ligne, pour que le lecteur de trames du client refasse le découpage et
@@ -58,6 +59,11 @@ struct CapturedSet {
   int job = 0;
   // `slot = étage × 10 + place` → `piece_no`.
   std::map<int, std::uint32_t> places;
+  // LE RANG, LA MARQUE ET LE VERROU, qu'une capture d'avant l'organisation ne
+  // dit pas.
+  std::optional<int> order;
+  std::optional<int> color;
+  std::optional<bool> locked;
 };
 
 struct TextCapture {
@@ -175,6 +181,14 @@ template <typename Number>
       return std::nullopt;
     }
     set.places[*slot] = *piece_no;
+  }
+  const std::string_view after = line.substr(close + 1);
+  set.order = NumberAfter(after, "rang ");
+  set.color = NumberAfter(after, "marque ");
+  if (after.find("verrouillé") != std::string_view::npos) {
+    set.locked = true;
+  } else if (after.find("ouvert") != std::string_view::npos) {
+    set.locked = false;
   }
   return set;
 }

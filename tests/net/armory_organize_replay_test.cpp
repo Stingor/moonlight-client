@@ -1,0 +1,260 @@
+// LE REJEU D'UNE CAPTURE RÉELLE de l'organisation de l'armurerie (étage 3).
+//
+// Le robot du serveur a ouvert l'armurerie à 13 octets, rangé puis pris des
+// dagues par gestes groupés — chacun avec un refus au milieu —, marqué et
+// verrouillé un set, essuyé les deux refus du verrou, copié ce set, déplacé
+// un troisième devant lui, l'a déverrouillé, et lu dix lignes du journal.
+// Elle se rejoue ici dans `sim::Armory`, sans fenêtre ni socket : chaque
+// commande trouve son verdict, et l'état d'arrivée est celui de la base,
+// rang, marque et verrou compris.
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <span>
+#include <string>
+#include <string_view>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "ro/net/armory.h"
+#include "ro/net/world_update.h"
+#include "ro/sim/armory.h"
+
+#include "support/armory_capture.h"
+#include "support/armory_text_capture.h"
+
+#ifndef MOONCLIENT_CAPTURE_DIR
+#define MOONCLIENT_CAPTURE_DIR "tests/net/captures"
+#endif
+
+using ro::sim::Armory;
+using ro::sim::ArmoryCommand;
+using ro::sim::ArmoryResult;
+using ro::sim::ArmoryWhere;
+using ro::test_support::ArmoryReplay;
+using ro::test_support::CaptureGesture;
+
+namespace {
+
+constexpr std::string_view kCaptureFile = "armory_lot21a.txt";
+// Ce que la capture contient : ses gestes, préambule compris, ses paquets,
+// ceux que le client a émis, et ses commandes d'armurerie.
+constexpr std::size_t kGestureCount = 17;
+constexpr std::size_t kPacketCount = 290;
+constexpr std::size_t kClientPackets = 23;
+constexpr int kClientCommands = 15;
+// Les trois sets, dans l'ordre où ils naissent.
+constexpr std::uint16_t kGuard = 1;
+constexpr std::uint16_t kGuardCopy = 2;
+constexpr std::uint16_t kThree = 3;
+constexpr std::uint8_t kMark = 5;
+// Les numéros de requête des deux gestes groupés.
+constexpr std::uint32_t kDepositRequest = 0x2101;
+constexpr std::uint32_t kWithdrawRequest = 0x2102;
+// Le rang de l'entrée refusée, ce qui est fait, ce qui ne l'est pas.
+constexpr std::uint32_t kRentalRank = 3;
+constexpr std::uint16_t kDaggersStored = 4;
+constexpr std::uint32_t kUnknownRank = 2;
+constexpr std::uint16_t kDaggersTaken = 2;
+// Les deux dagues reprises.
+constexpr std::uint32_t kFirstDagger = 2;
+constexpr std::uint32_t kSecondDagger = 3;
+// La page du journal.
+constexpr std::uint32_t kLogLines = 10;
+
+[[nodiscard]] std::string ReadCapture() {
+  const std::filesystem::path path = std::filesystem::path(MOONCLIENT_CAPTURE_DIR) / kCaptureFile;
+  std::ifstream file(path, std::ios::binary);
+  REQUIRE(file.good());
+  return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
+// Joue le geste suivant, dont le libellé doit commencer par `label`.
+void PlayNext(ArmoryReplay& replay, std::span<const CaptureGesture> gestures, std::size_t& next,
+              std::string_view label) {
+  REQUIRE(next < gestures.size());
+  INFO(gestures[next].label);
+  REQUIRE(gestures[next].label.starts_with(label));
+  REQUIRE(replay.Play(gestures[next].segments).has_value());
+  ++next;
+}
+
+// Le dernier verdict est celui de `command`, jugé `result`, et plus rien
+// n'attend.
+void CheckVerdict(const Armory& armory, ArmoryCommand command, ArmoryResult result) {
+  REQUIRE(armory.last_verdict().has_value());
+  CHECK(armory.last_verdict()->command == command);
+  CHECK(armory.last_verdict()->result == result);
+  CHECK(armory.orders().empty());
+}
+
+[[nodiscard]] const ro::sim::ArmorySet& SetOf(const Armory& armory, std::uint16_t set_no) {
+  const ro::sim::ArmorySet* const set = armory.FindSet(set_no);
+  REQUIRE(set != nullptr);
+  return *set;
+}
+
+}  // namespace
+
+TEST_CASE("Armurerie, rejeu : l'organisation rend l'état de la base",
+          "[net][armory][replay][organize]") {
+  const auto capture = ro::test_support::ParseTextCapture(ReadCapture());
+  REQUIRE(capture.has_value());
+  const std::span<const CaptureGesture> gestures = capture->gestures;
+  REQUIRE(gestures.size() == kGestureCount);
+  std::size_t packets = 0;
+  std::size_t sent = 0;
+  for (const CaptureGesture& gesture : gestures) {
+    packets += gesture.segments.size();
+    sent += static_cast<std::size_t>(
+        std::ranges::count(gesture.segments, ro::test_support::CaptureDirection::kToServer,
+                           &ro::test_support::CaptureSegment::direction));
+  }
+  CHECK(packets == kPacketCount);
+  CHECK(sent == kClientPackets);
+  REQUIRE(capture->expected_pieces.size() == 3);
+  REQUIRE(capture->expected_sets.size() == 3);
+
+  Armory armory;
+  ArmoryReplay replay(armory);
+  std::size_t next = 0;
+  REQUIRE(replay.Play(gestures[next].segments).has_value());
+  ++next;
+  PlayNext(replay, gestures, next, "annoncer");
+  PlayNext(replay, gestures, next, "ouvrir en 13 octets");
+  CHECK(armory.open());
+  CheckVerdict(armory, ArmoryCommand::kOpen, ArmoryResult::kOk);
+  PlayNext(replay, gestures, next, "ranger l'épée");
+
+  // RANGER QUATRE DAGUES ET UNE LOCATION : la location, troisième, est
+  // refusée, et les dagues d'après passent quand même.
+  PlayNext(replay, gestures, next, "ranger x4");
+  CheckVerdict(armory, ArmoryCommand::kDepositMany, ArmoryResult::kRental);
+  CHECK(armory.last_verdict()->arg == kDepositRequest);
+  CHECK(armory.last_verdict()->piece_no == kRentalRank);
+  CHECK(armory.last_verdict()->count == kDaggersStored);
+  CHECK(armory.last_verdict()->remaining == 1);
+  CHECK(armory.pieces().size() == 1 + kDaggersStored);
+
+  // PRENDRE TROIS PIÈCES DONT UNE INCONNUE : la deuxième est refusée, la
+  // troisième sort quand même.
+  PlayNext(replay, gestures, next, "prendre x3");
+  CheckVerdict(armory, ArmoryCommand::kWithdrawMany, ArmoryResult::kNoPiece);
+  CHECK(armory.last_verdict()->arg == kWithdrawRequest);
+  CHECK(armory.last_verdict()->piece_no == kUnknownRank);
+  CHECK(armory.last_verdict()->count == kDaggersTaken);
+  CHECK(armory.last_verdict()->remaining == 1);
+  CHECK(armory.Find(kFirstDagger) == nullptr);
+  CHECK(armory.Find(kSecondDagger) == nullptr);
+
+  // LE SET NAÎT SANS MARQUE : le serveur l'écrit après sa trame.
+  PlayNext(replay, gestures, next, "créer le set");
+  CHECK(SetOf(armory, kGuard).color == 0);
+  CHECK_FALSE(SetOf(armory, kGuard).locked);
+  PlayNext(replay, gestures, next, "poser l'épée");
+
+  // LA MARQUE ET LE VERROU, puis les deux refus du verrou.
+  PlayNext(replay, gestures, next, "marquer");
+  CheckVerdict(armory, ArmoryCommand::kSetStyle, ArmoryResult::kOk);
+  CHECK(SetOf(armory, kGuard).color == kMark);
+  CHECK(SetOf(armory, kGuard).locked);
+  PlayNext(replay, gestures, next, "un refus : renommer");
+  CheckVerdict(armory, ArmoryCommand::kSetRename, ArmoryResult::kSetLocked);
+  CHECK(SetOf(armory, kGuard).name == "Garde");
+  PlayNext(replay, gestures, next, "un refus : ôter");
+  CheckVerdict(armory, ArmoryCommand::kSetClear, ArmoryResult::kSetLocked);
+  CHECK(SetOf(armory, kGuard).places.size() == 1);
+  // LE SET VERROUILLÉ N'ATTEND PLUS RIEN : ses deux refus l'ont levé.
+  CHECK_FALSE(armory.SetPending(kGuard));
+
+  // LA COPIE GARDE LA MARQUE, et naît déverrouillée.
+  PlayNext(replay, gestures, next, "copier");
+  CheckVerdict(armory, ArmoryCommand::kSetCopy, ArmoryResult::kOk);
+  CHECK(SetOf(armory, kGuardCopy).color == kMark);
+  CHECK_FALSE(SetOf(armory, kGuardCopy).locked);
+  CHECK(SetOf(armory, kGuard).locked);
+  PlayNext(replay, gestures, next, "créer le set");
+
+  // LE DÉPLACEMENT renumérote les trois sets, chacun par sa trame, et le
+  // verdict les compte. La marque de chacun survit à sa trame.
+  PlayNext(replay, gestures, next, "déplacer");
+  CheckVerdict(armory, ArmoryCommand::kSetMove, ArmoryResult::kOk);
+  CHECK(armory.last_verdict()->count == 3);
+  CHECK(SetOf(armory, kThree).order < SetOf(armory, kGuard).order);
+  CHECK(SetOf(armory, kGuard).order < SetOf(armory, kGuardCopy).order);
+  CHECK(SetOf(armory, kGuard).locked);
+  CHECK(SetOf(armory, kGuardCopy).color == kMark);
+
+  PlayNext(replay, gestures, next, "déverrouiller");
+  CheckVerdict(armory, ArmoryCommand::kSetStyle, ArmoryResult::kOk);
+  CHECK_FALSE(SetOf(armory, kGuard).locked);
+  CHECK(SetOf(armory, kGuard).color == kMark);
+
+  // LE JOURNAL : dix lignes, et d'autres plus anciennes.
+  PlayNext(replay, gestures, next, "lire");
+  CheckVerdict(armory, ArmoryCommand::kLog, ArmoryResult::kOk);
+  CHECK(armory.last_verdict()->arg == kLogLines);
+  CHECK(armory.last_verdict()->count == kLogLines);
+  CHECK(armory.last_verdict()->remaining == 1);
+
+  // L'ÉTAT FINAL, tel que la base le donnait.
+  REQUIRE(next + 1 == gestures.size());
+  CHECK(armory.pieces().size() == capture->expected_pieces.size());
+  for (const ro::test_support::CapturedPiece& expected : capture->expected_pieces) {
+    INFO("pièce " << expected.piece_no);
+    const ro::sim::ArmoryPiece* const piece = armory.Find(expected.piece_no);
+    REQUIRE(piece != nullptr);
+    CHECK((piece->where == ArmoryWhere::kStored) == expected.stored);
+    CHECK(piece->item.item_id == expected.item_id);
+    CHECK(piece->item.refine_level == expected.refine);
+    CHECK(piece->item.favorite == expected.favorite);
+  }
+  CHECK(armory.sets().size() == capture->expected_sets.size());
+  for (const ro::test_support::CapturedSet& expected : capture->expected_sets) {
+    INFO("set " << expected.set_no);
+    const ro::sim::ArmorySet& set = SetOf(armory, expected.set_no);
+    CHECK(set.name == expected.name);
+    CHECK(static_cast<int>(set.kind) == expected.kind);
+    CHECK(static_cast<int>(set.job) == expected.job);
+    CHECK(set.places.size() == expected.places.size());
+    REQUIRE(expected.order.has_value());
+    REQUIRE(expected.color.has_value());
+    REQUIRE(expected.locked.has_value());
+    CHECK(static_cast<int>(set.order) == *expected.order);
+    CHECK(static_cast<int>(set.color) == *expected.color);
+    CHECK(set.locked == *expected.locked);
+  }
+
+  PlayNext(replay, gestures, next, "fermer");
+  CHECK_FALSE(armory.open());
+  CHECK(replay.tally().commands == kClientCommands);
+  CHECK(replay.tally().ignored == 0);
+}
+
+TEST_CASE("Armurerie, rejeu : un set attendu dit son rang, sa marque et son verrou",
+          "[net][armory][replay][organize]") {
+  const auto parsed = ro::test_support::ParseTextCapture(
+      "#   set 1 : 'Garde', genre 0, job 65535, places {1: 1}, rang 2, marque 5, verrouillé\n"
+      "#   set 3 : 'Trois', genre 0, job 65535, places {}, rang 1, marque 0, ouvert\n"
+      "#   set 4 : 'Vieux', genre 0, job 65535, places {}\n");
+  REQUIRE(parsed.has_value());
+  REQUIRE(parsed->expected_sets.size() == 3);
+  const ro::test_support::CapturedSet& guard = parsed->expected_sets[0];
+  CHECK(guard.order == 2);
+  CHECK(guard.color == 5);
+  CHECK(guard.locked == true);
+  const ro::test_support::CapturedSet& three = parsed->expected_sets[1];
+  CHECK(three.order == 1);
+  CHECK(three.color == 0);
+  CHECK(three.locked == false);
+  CHECK(three.places.empty());
+  // Une capture d'avant l'organisation ne dit rien de tout cela.
+  const ro::test_support::CapturedSet& old = parsed->expected_sets[2];
+  CHECK_FALSE(old.order.has_value());
+  CHECK_FALSE(old.color.has_value());
+  CHECK_FALSE(old.locked.has_value());
+}

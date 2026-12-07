@@ -112,6 +112,11 @@ struct SessionSettings {
   // 🔴 LE SERVEUR SERT LA COLLECTION DE LOOKS de l'armurerie (sa règle 39) :
   // faux, l'onglet Looks ne se montre pas et la commande `LOOKS` ne part pas.
   bool armory_looks_served = false;
+  // 🔴 LE SERVEUR SERT L'ORGANISATION DE L'ARMURERIE (sa règle 40) : les
+  // gestes groupés, la marque, le verrou et l'ordre des sets, le journal. Faux,
+  // aucune de leurs commandes ne part, aucun de leurs contrôles ne se montre,
+  // et l'ouverture garde ses neuf octets.
+  bool armory_organize_served = false;
   // LES RÈGLES DU SERVEUR SONT ARRIVÉES. Avant, une règle à zéro ne dit pas
   // encore que le serveur ne sert pas : il ne l'a simplement pas dite.
   bool server_rules_received = false;

@@ -235,6 +235,9 @@ void Keep(sim::SessionSettings& session, SplitZenyMaxes& split, QuestBagRule& qu
     case ServerRuleKey::kArmoryLooks:
       session.armory_looks_served = rule.value >= kArmoryLooksProtocol;
       return;
+    case ServerRuleKey::kArmoryOrganize:
+      session.armory_organize_served = rule.value >= kArmoryOrganizeProtocol;
+      return;
     case ServerRuleKey::kStoragePartitionMax:
       // ⚠ BORNÉ À UN OCTET : la partition voyage sur un seul.
       if (rule.value > 0) {

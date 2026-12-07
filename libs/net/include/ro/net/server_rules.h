@@ -105,6 +105,10 @@ enum class ServerRuleKey : std::uint16_t {
   // serveur la sert (commande `LOOKS`, `ZC 0x0F84` et `0x0F85`). Nulle ou
   // négative : pas de collection.
   kArmoryLooks = 39,
+  // LA VERSION DU PROTOCOLE DE L'ORGANISATION DE L'ARMURERIE, et la preuve que
+  // le serveur la sert (commandes 17 à 21, `ZC 0x0F86` et `0x0F87`). Nulle ou
+  // négative : ni gestes groupés, ni marque, ni verrou, ni ordre, ni journal.
+  kArmoryOrganize = 40,
 };
 
 [[nodiscard]] FrameOutcome ApplyServerRulesFrame(const Frame& frame, sim::World& world);

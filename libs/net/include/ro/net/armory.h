@@ -14,7 +14,7 @@
 
 namespace ro::net {
 
-// L'ARMURERIE SUR LE FIL — `CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F85`, tous à
+// L'ARMURERIE SUR LE FIL — `CZ 0x0F7A`, `ZC 0x0F7B` à `0x0F87`, tous à
 // longueur écrite.
 //
 //   CZ 0x0F7A commande   [op:2][len:2][cmd:1][arg:4]                  9 octets
@@ -22,6 +22,11 @@ namespace ro::net {
 //                          et copier un set
 //                        … suivie de [piece_no:4] pour poser et pour  13 octets
 //                          l'étoile des favoris
+//                        … suivie de [features:4] pour ouvrir quand   13 octets
+//                          le serveur sert l'organisation
+//                        … suivie de n × [entrée:4] pour un geste     9 + 4n
+//                          groupé, 1 ≤ n ≤ 16
+//                        … suivie de [before:8] pour le journal       17 octets
 //   ZC 0x0F7B début      [op:2][len:2][total:2][max_pieces:2][max_costumes:2]
 //                        [holder_count:1] puis holder_count × [name:24]
 //   ZC 0x0F7C morceau    [op:2][len:2][count:2] puis count × entrée
@@ -37,12 +42,15 @@ namespace ro::net {
 //                        puis count × look
 //   ZC 0x0F85 ouverts    [op:2][len:2][acquired:2][count:2]
 //                        puis count × [item_id:4]
+//   ZC 0x0F86 styles     [op:2][len:2][count:2] puis count × style
+//   ZC 0x0F87 journal    [op:2][len:2][count:2] puis count × ligne (148)
 //
 //   entrée (75 octets)   [piece_no:4][where:1][holder:1][flags:1]
 //                        puis EQUIPITEM_INFO (68)
 //   set (111 octets)     [set_no:2][kind:1][order:2][job:2][name:24]
 //                        [pieces:20×4], `pieces[étage × 10 + place]`, 0 : libre
 //   look (7 octets)      [item_id:4][sprite:2][flags:1], 0x01 acquis, 0x02 cape
+//   style (4 octets)     [set_no:2][color:1][flags:1], 0x01 verrouillé
 //
 // L'ARGUMENT D'UNE OUVERTURE est le numéro que le client lui donne : le
 // serveur ne le lit pas, et le renvoie inchangé dans le verdict, qui dit
@@ -56,7 +64,10 @@ namespace ro::net {
 // 🔴 RIEN NE PART AVANT LA RÈGLE `kArmory` DU SERVEUR (`ZC 0x0F38`) : un
 // serveur qui ne la dit pas ne sert pas l'armurerie. La commande `LOOKS`
 // attend en plus la règle `kArmoryLooks`, et une session qui tient
-// l'armurerie : le serveur la refuserait.
+// l'armurerie : le serveur la refuserait. Les commandes de l'organisation —
+// gestes groupés, marque et verrou, ordre des sets, journal — attendent la
+// règle `kArmoryOrganize`, et l'ouverture ne dit savoir lire `0x0F86` qu'avec
+// elle : sans, elle garde ses neuf octets.
 //
 // LA COLLECTION DE LOOKS (`0x0F84`) arrive en morceaux d'entrées de 7 octets,
 // par objet croissant, puis le verdict de la commande. Les looks qui
@@ -88,6 +99,11 @@ inline constexpr int kArmoryProtocolPieces = 1;
 // La version du protocole de la collection de looks (règle `kArmoryLooks`).
 inline constexpr int kArmoryLooksProtocol = 1;
 inline constexpr std::size_t kArmoryLookEntrySize = 7;
+// La version du protocole de l'organisation (règle `kArmoryOrganize`).
+inline constexpr int kArmoryOrganizeProtocol = 1;
+// CE QUE L'OUVERTURE DIT SAVOIR LIRE : la marque et le verrou des sets.
+inline constexpr std::uint32_t kArmoryFeatureSetStyle = 0x01;
+inline constexpr std::size_t kArmorySetStyleSize = 4;
 
 // Le début d'une liste, décodé.
 struct ArmoryListStart {
@@ -126,6 +142,10 @@ struct ArmorySetList {
 [[nodiscard]] core::Result<ArmorySetList> DecodeArmorySetList(std::span<const std::uint8_t> frame);
 [[nodiscard]] core::Result<sim::ArmorySet> DecodeArmorySet(std::span<const std::uint8_t> frame);
 [[nodiscard]] core::Result<std::uint16_t> DecodeArmorySetGone(std::span<const std::uint8_t> frame);
+// La marque et le verrou de sets. Un compte qui ne répond pas à la queue, un
+// numéro nul ou un drapeau inconnu rendent la trame mal formée.
+[[nodiscard]] core::Result<std::vector<sim::ArmorySetStyle>> DecodeArmorySetStyles(
+    std::span<const std::uint8_t> frame);
 // Un morceau de la collection. Un compte qui ne répond pas à la queue, un
 // morceau au-delà du total ou un drapeau inconnu rendent la trame mal formée.
 [[nodiscard]] core::Result<sim::ArmoryLookChunk> DecodeArmoryLookList(
@@ -147,6 +167,12 @@ struct ArmoryRequest {
   std::string set_name;
   // Poser : la pièce qui tient désormais la place. L'étoile : la pièce visée.
   std::uint32_t piece_no = 0;
+  // UN GESTE GROUPÉ : ses entrées, de 1 à `sim::kArmoryManyMost` — des
+  // `piece_no` pour prendre, des places du sac pour ranger.
+  std::vector<std::uint32_t> entries;
+  // LE JOURNAL : le curseur de la plus ancienne ligne reçue, zéro pour les
+  // plus récentes.
+  std::uint64_t log_before = 0;
 };
 
 // UNE COMMANDE PART, et s'inscrit en vol jusqu'à son verdict.
@@ -156,7 +182,10 @@ struct ArmoryRequest {
 // sans pièce, une étoile ni posée ni retirée, ou la même commande déjà en vol
 // sur le même argument — sur la même pièce pour l'étoile. Un second clic ne
 // la redemande pas. « Ranger l'équipement non porté » est refusé tant que son
-// enchaînement court.
+// enchaînement court. Une commande de l'organisation est refusée avant la
+// règle `kArmoryOrganize`, un geste groupé sans entrée ou au-delà de seize,
+// une entrée nulle, une marque à un drapeau inconnu, un journal hors de 1 à
+// `sim::kArmoryLogPage` lignes.
 //
 // `kClose` part toujours, n'attend aucune réponse, et fait oublier la liste.
 //

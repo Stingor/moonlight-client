@@ -26834,6 +26834,9 @@ tr: Another ending of this quest was taken: this one will not be given.
 fr: Ce nom de set est refusé : vide, ou fait de blancs et de caractères invisibles.
 tr: This set name is refused: empty, or made of blanks and invisible characters.
 
+fr: Ce set est verrouillé : déverrouillez-le pour changer ses places, son nom, ou le supprimer.
+tr: This set is locked: unlock it to change its slots, rename it or delete it.
+
 fr: Ce set n'existe plus.
 tr: This set no longer exists.
 

@@ -26834,6 +26834,9 @@ tr: Se tomó otro final de la misión: este no se dará.
 fr: Ce nom de set est refusé : vide, ou fait de blancs et de caractères invisibles.
 tr: Este nombre de set se rechaza: vacío, o hecho de espacios y caracteres invisibles.
 
+fr: Ce set est verrouillé : déverrouillez-le pour changer ses places, son nom, ou le supprimer.
+tr: Este set está bloqueado: desbloquéalo para cambiar sus huecos, su nombre o borrarlo.
+
 fr: Ce set n'existe plus.
 tr: Este set ya no existe.
 

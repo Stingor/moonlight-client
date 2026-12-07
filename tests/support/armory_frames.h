@@ -294,6 +294,32 @@ inline std::vector<std::uint8_t> ArmorySetGoneFrame(std::uint16_t set_no) {
   return Sealed(std::move(bytes));
 }
 
+// ── La marque et le verrou des sets (`ZC 0x0F86`, lot 21 a du serveur) ─────
+
+inline constexpr std::uint16_t kArmorySetStyleOpcode = 0x0F86;
+inline constexpr std::uint8_t kArmorySetLockedWire = 0x01;
+
+// UN STYLE : [set_no:2][color:1][flags:1].
+struct ArmorySetStyleSpec {
+  std::uint16_t set_no = 0;
+  std::uint8_t color = 0;
+  std::uint8_t flags = 0;
+};
+
+// [op:2][len:2][count:2] puis count × 4. `count` vaut le nombre d'entrées,
+// sauf s'il est imposé.
+inline std::vector<std::uint8_t> ArmorySetStyleFrame(
+    std::span<const ArmorySetStyleSpec> styles, std::optional<std::uint16_t> count = std::nullopt) {
+  std::vector<std::uint8_t> bytes = Opened(kArmorySetStyleOpcode);
+  PutU16(bytes, count.value_or(static_cast<std::uint16_t>(styles.size())));
+  for (const ArmorySetStyleSpec& style : styles) {
+    PutU16(bytes, style.set_no);
+    bytes.push_back(style.color);
+    bytes.push_back(style.flags);
+  }
+  return Sealed(std::move(bytes));
+}
+
 // LA COLLECTION DE LOOKS. Les opcodes s'écrivent ici en clair, d'après le
 // plan, et non par les constantes engendrées : une table engendrée de travers
 // ne se verrait pas autrement.

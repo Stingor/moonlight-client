@@ -22,12 +22,13 @@ namespace {
   return static_cast<std::int32_t>(now_ms - due_ms) >= 0;
 }
 
-[[nodiscard]] bool IsSetCommand(ArmoryCommand command) noexcept {
-  return (command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore) ||
-         command == ArmoryCommand::kSetCopy;
-}
-
 }  // namespace
+
+bool ArmoryIsSetCommand(ArmoryCommand command) noexcept {
+  return (command >= ArmoryCommand::kSetCreate && command <= ArmoryCommand::kSetStore) ||
+         command == ArmoryCommand::kSetCopy || command == ArmoryCommand::kSetStyle ||
+         command == ArmoryCommand::kSetMove;
+}
 
 ArmoryShelf ArmoryShelfOf(const InventoryItem& item) noexcept {
   return ItemCategoryOf(item) == ItemCategory::kArmor && IsCostumeLocation(item.wearable_at)
@@ -36,7 +37,7 @@ ArmoryShelf ArmoryShelfOf(const InventoryItem& item) noexcept {
 }
 
 std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcept {
-  if (!IsSetCommand(command) || command == ArmoryCommand::kSetCreate) {
+  if (!ArmoryIsSetCommand(command) || command == ArmoryCommand::kSetCreate) {
     return 0;
   }
   return static_cast<std::uint16_t>(arg & kArmorySetNoMask);
@@ -163,11 +164,33 @@ void Armory::ReceiveSet(ArmorySet set) {
   }
   const auto at = std::ranges::lower_bound(sets_, set.set_no, {}, &ArmorySet::set_no);
   if (at != sets_.end() && at->set_no == set.set_no) {
+    set.color = at->color;
+    set.locked = at->locked;
     *at = std::move(set);
   } else {
     sets_.insert(at, std::move(set));
   }
   ++revision_;
+}
+
+void Armory::ReceiveSetStyles(std::span<const ArmorySetStyle> styles) {
+  if (!open_) {
+    return;
+  }
+  bool changed = false;
+  for (const ArmorySetStyle& style : styles) {
+    const auto at = std::ranges::lower_bound(sets_, style.set_no, {}, &ArmorySet::set_no);
+    if (at == sets_.end() || at->set_no != style.set_no ||
+        (at->color == style.color && at->locked == style.locked)) {
+      continue;
+    }
+    at->color = style.color;
+    at->locked = style.locked;
+    changed = true;
+  }
+  if (changed) {
+    ++revision_;
+  }
 }
 
 void Armory::ReceiveSetGone(std::uint16_t set_no) {
