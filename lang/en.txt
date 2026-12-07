@@ -14356,6 +14356,15 @@ tr: Base experience: %s
 fr: Expérience de job : %s
 tr: Job experience: %s
 
+fr: Légende
+tr: Legend
+
+fr: Replier la légende
+tr: Fold the legend
+
+fr: Montrer la légende des pastilles
+tr: Show the legend of the dots
+
 fr: Grouper
 tr: Group
 

@@ -14356,6 +14356,15 @@ tr: Experiencia base: %s
 fr: Expérience de job : %s
 tr: Experiencia de job: %s
 
+fr: Légende
+tr: Leyenda
+
+fr: Replier la légende
+tr: Plegar la leyenda
+
+fr: Montrer la légende des pastilles
+tr: Mostrar la leyenda de los puntos
+
 fr: Grouper
 tr: Agrupar
 

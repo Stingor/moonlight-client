@@ -14,6 +14,7 @@
 #include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
 #include "ro/ui/modal_box.h"
+#include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
 
@@ -42,9 +43,12 @@ constexpr ImU32 kRefusalColor = IM_COL32(200, 50, 40, 255);
 // L'écart entre deux entrées de la légende, et entre une pastille et son mot.
 constexpr float kLegendGapPixels = 14.0F;
 constexpr float kLegendDotGapPixels = 4.0F;
+// Le libellé du bouton qui replie la légende, identifiant compris.
+constexpr std::size_t kFoldLabelBytes = 64;
 
-// LE PIED : les quatre états d'une place, chacun avec sa pastille.
-void DrawLegend(const SkinArt& art, float footer_height) {
+// LE PIED : les quatre états d'une place, chacun avec sa pastille, puis le
+// bouton qui les replie. Repliée, seul ce bouton reste, pour la rouvrir.
+void DrawLegend(ArmoryWindowState& state, const SkinArt& art, float footer_height) {
   const ImVec2 window_at = ImGui::GetWindowPos();
   const ImVec2 window_size = ImGui::GetWindowSize();
   const float top = window_at.y + window_size.y - footer_height;
@@ -54,13 +58,23 @@ void DrawLegend(const SkinArt& art, float footer_height) {
   const float middle = top + footer_height * 0.5F;
   const float radius = Px(kArmoryMarkRadiusPixels);
   float x = window_at.x + Px(kFooterInsetPixels);
-  for (std::size_t rank = 0; rank < kArmoryMarkCount; ++rank) {
+  for (std::size_t rank = 0; state.legend_shown && rank < kArmoryMarkCount; ++rank) {
     const auto mark = static_cast<ArmoryMark>(rank);
     DrawArmoryMark(into, ImVec2(x + radius, middle), radius, mark);
     x += 2.0F * radius + Px(kLegendDotGapPixels);
     const char* const label = ArmoryMarkLabel(mark);
     into->AddText(ImVec2(x, middle - ImGui::GetTextLineHeight() * 0.5F), art.look().text, label);
     x += ImGui::CalcTextSize(label).x + Px(kLegendGapPixels);
+  }
+  std::array<char, kFoldLabelBytes> fold = {};
+  std::snprintf(fold.data(), fold.size(), "%s###legende",
+                state.legend_shown ? "«" : core::Tr("Légende"));
+  if (FooterButton(fold.data(), art, ImVec2(x, middle), SkinSmallButtonWidth(fold.data(), art))) {
+    state.legend_shown = !state.legend_shown;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltipFormat("%s", state.legend_shown ? core::Tr("Replier la légende")
+                                               : core::Tr("Montrer la légende des pastilles"));
   }
 }
 
@@ -444,7 +458,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
     DrawStatusLines(view, art, action);
     DrawTabs(state, view, art, footer_height, action);
     DrawDeleteBox(state, view, art, action);
-    DrawLegend(art, footer_height);
+    DrawLegend(state, art, footer_height);
     DrawArmoryLookReveal(view.reveal, footer_height, action);
     // TOUTE LA FENÊTRE PREND CE QUE L'INVENTORY Y LÂCHE, quel que soit
     // l'onglet : même règle et même DEPOSIT que ses listes. Une cible plus

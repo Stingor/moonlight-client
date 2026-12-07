@@ -384,6 +384,9 @@ struct ArmoryWindowState {
   std::optional<ArmoryTab> tab_request;
   // LA RECHERCHE COMMUNE AUX ONGLETS.
   char search[64] = {};
+  // LA LÉGENDE DU PIED — rangée, sur moi, autre perso, place libre —, qu'un
+  // petit bouton replie. Montrée d'usine.
+  bool legend_shown = true;
   // LES PIÈCES IDENTIQUES EN UNE LIGNE, aux onglets Pièces et Sur moi : le
   // bouton « Grouper » du pied le renverse. Voir `FoldArmoryAlike`.
   bool group_alike = false;
