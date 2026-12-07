@@ -904,6 +904,7 @@ add_executable(ro_tests
     ui/armory_piece_grid_test.cpp
     ui/armory_group_test.cpp
     ui/armory_set_move_test.cpp
+    ui/armory_set_marks_test.cpp
     ui/armory_window_test.cpp
     ui/armory_deposit_targets_test.cpp
     ui/mvp_tracker_parts_test.cpp

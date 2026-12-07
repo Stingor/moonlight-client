@@ -9,6 +9,7 @@
 
 #include "ro/core/i18n.h"
 #include "ro/ui/armory_set_model.h"
+#include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
 
@@ -25,6 +26,10 @@ constexpr float kRenameFieldPixels = 170.0F;
 constexpr ImU32 kChipFill = IM_COL32(110, 96, 70, 60);
 constexpr float kChipPaddingPixels = 5.0F;
 constexpr float kChipRounding = 4.0F;
+// La pastille de la marque devant le nom, en fraction de la hauteur d'un
+// bouton, et le menu de son choix.
+constexpr float kSwatchShare = 0.6F;
+constexpr const char* kHueMenuId = "##marque";
 
 }  // namespace
 
@@ -68,6 +73,16 @@ void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const
       state.copying = false;
     }
   } else {
+    // LA MARQUE, en pastille devant le nom.
+    if (ArmorySetHueColor(set.color).has_value()) {
+      const float frame = ImGui::GetFrameHeight();
+      const float side = frame * kSwatchShare;
+      const ImVec2 at = ImGui::GetCursorScreenPos();
+      ImGui::Dummy(ImVec2(side, frame));
+      DrawArmorySetSwatch(ImGui::GetWindowDrawList(), ImVec2(at.x, at.y + (frame - side) * 0.5F),
+                          side, set.color);
+      ImGui::SameLine();
+    }
     ImGui::AlignTextToFramePadding();
     Unformatted(set.name);
     ImGui::SameLine();
@@ -93,6 +108,19 @@ void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const
           "%s", sets_full
                     ? core::Tr("Le nombre maximal de sets est atteint : supprimez-en un d'abord.")
                     : core::Tr("Crée un set aux mêmes places, à la fin de la grille."));
+    }
+    // LA MARQUE SE CHOISIT ICI comme dans le menu de la carte.
+    if (view.organize) {
+      ImGui::SameLine();
+      ImGui::BeginDisabled(!gestures_open);
+      if (SkinSmallButton(core::Tr("Marque"), art)) {
+        ImGui::OpenPopup(kHueMenuId);
+      }
+      ImGui::EndDisabled();
+      if (BeginSkinPopup(kHueMenuId)) {
+        DrawArmorySetHueChoices(set, gestures_open, action);
+        EndSkinPopup();
+      }
     }
   }
   if (!set.job.empty()) {

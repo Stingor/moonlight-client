@@ -133,6 +133,18 @@ void DrawArmoryLookReveal(const ArmoryRevealView& reveal, float footer_height,
 void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, const SkinArt& art,
                         float bottom_room, ArmoryWindowAction& action);
 
+// ── LES MARQUES DE SET (armory_set_marks.cpp) ─────────────────────────────
+// La pastille d'une marque, `side` de côté ; vide, un filet.
+void DrawArmorySetSwatch(ImDrawList* into, ImVec2 at, float side, std::uint8_t color);
+// Le bandeau du haut d'une carte, à son arrondi ; rien sans marque.
+void DrawArmorySetBand(ImDrawList* into, ImVec2 at, float width, float rounding,
+                       std::uint8_t color);
+// LE CHOIX DE LA MARQUE, dans un menu ouvert : chaque teinte et sa pastille,
+// celle du set cochée. Une autre choisie rend `kStyleSet`, le verrou tel
+// qu'il est.
+void DrawArmorySetHueChoices(const ArmorySetView& set, bool gestures_open,
+                             ArmoryWindowAction& action);
+
 // LA LIGNE DU HAUT DE LA FICHE (armory_set_header.cpp) : le retour, le nom
 // et son renommage, la copie, le job, les comptes.
 void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,

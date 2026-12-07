@@ -156,6 +156,11 @@ struct ArmorySetView {
   ArmoryLayer kind = ArmoryLayer::kGeneral;
   // LE RANG DANS LA GRILLE, donné par le serveur ; le numéro départage.
   std::uint16_t order = 0;
+  // LA MARQUE que le joueur lui a donnée, un rang de la palette de la fenêtre
+  // (`ArmorySetHue`) ; zéro : aucune. Le serveur la garde sans la lire.
+  std::uint8_t color = 0;
+  // VERROUILLÉ : ses places, son nom et sa suppression ne changent pas.
+  bool locked = false;
   // Le job pour lequel il est fait, déjà traduit ; vide : aucun.
   std::string_view job;
   // FAIT POUR LE JOB DU PERSONNAGE CONNECTÉ — le même numéro de job —, ou pour

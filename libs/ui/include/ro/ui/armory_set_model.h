@@ -252,6 +252,29 @@ void PerformArmorySetGesture(ArmorySetGesture gesture, const ArmorySetView& set,
 // tout est prêt.
 [[nodiscard]] std::string ArmorySetReadinessDetail(const ArmorySetTally& tally);
 
+// LA PALETTE DES MARQUES DE SET, au rang que le serveur garde sans le lire :
+// dix teintes nommées, et le rang zéro qui n'en est aucune. Un rang inconnu,
+// qu'un autre client aurait posé, se montre comme aucun.
+enum class ArmorySetHue : std::uint8_t {
+  kNone,
+  kRed,
+  kOrange,
+  kYellow,
+  kGreen,
+  kTeal,
+  kBlue,
+  kPurple,
+  kPink,
+  kBrown,
+  kGray,
+};
+inline constexpr std::uint8_t kArmorySetHueCount = 11;
+
+// Le nom de la teinte, traduit ; « Aucune » pour zéro ou un rang inconnu.
+[[nodiscard]] const char* ArmorySetHueLabel(std::uint8_t color);
+// Sa couleur ; rien pour aucune.
+[[nodiscard]] std::optional<ImU32> ArmorySetHueColor(std::uint8_t color) noexcept;
+
 // LE SET RÉPOND-IL À LA RECHERCHE ? Son nom, ou l'une de ses pièces.
 [[nodiscard]] bool ArmorySetMatches(const ArmoryWindowState& state, const ArmoryView& view,
                                     const ArmorySetView& set, std::string_view needle);

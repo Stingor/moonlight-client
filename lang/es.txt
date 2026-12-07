@@ -27190,3 +27190,15 @@ tr: Primera rechazada, «{}»: {}
 
 fr: Un geste groupé est déjà en cours : attendez qu'il finisse.
 tr: Ya hay una acción de grupo en curso: espera a que termine.
+
+fr: Turquoise
+tr: Turquesa
+
+fr: Brun
+tr: Marrón
+
+fr: Gris
+tr: Gris
+
+fr: Marque
+tr: Marca

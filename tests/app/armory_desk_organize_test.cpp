@@ -1,7 +1,8 @@
 // L'ORGANISATION DES SETS DEPUIS LE BUREAU — contre un serveur en boucle
 // locale : un set déplacé part en SET_MOVE, attend son verdict, et la grille
 // ne bouge qu'avec les rangs que le serveur renvoie ; le succès se tait, le
-// refus se dit au nom du set.
+// refus se dit au nom du set. La marque et le verrou partent ensemble en
+// SET_STYLE, et la vue ne les change qu'avec la trame du serveur.
 
 #include <algorithm>
 #include <cstdint>
@@ -16,6 +17,7 @@
 #include "ro/net/connection.h"
 #include "ro/sim/armory.h"
 #include "ro/sim/world.h"
+#include "ro/ui/armory_set_model.h"
 #include "ro/ui/armory_window.h"
 
 #include "items/armory_desk.h"
@@ -33,6 +35,8 @@ using ro::test_support::ArmoryCommandFrame;
 using ro::test_support::ArmoryListEndFrame;
 using ro::test_support::ArmoryListStartFrame;
 using ro::test_support::ArmorySetFrame;
+using ro::test_support::ArmorySetStyleFrame;
+using ro::test_support::ArmorySetStyleSpec;
 using ro::test_support::ArmoryVerdictFrame;
 using ro::test_support::FrameOf;
 using ro::ui::ArmoryVerb;
@@ -135,4 +139,31 @@ TEST_CASE("Armurerie, organisation : un déplacement refusé se dit au nom du se
   const std::string notice(bench.desk.notice());
   CHECK(notice.find(kSecondName) != std::string::npos);
   CHECK(notice.find(moonclient::ArmoryRefusalText(ArmoryResult::kNoSet)) != std::string::npos);
+}
+
+TEST_CASE("Armurerie, organisation : la marque part avec le verrou, et la vue suit le serveur",
+          "[app][armory][organize]") {
+  constexpr std::uint8_t kTeal = static_cast<std::uint8_t>(ro::ui::ArmorySetHue::kTeal);
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kStyleSet, .set_no = kSecond, .color = kTeal, .locked = true});
+  const std::uint32_t arg = ro::sim::ArmorySetStyleArg(kSecond, kTeal, true);
+  CHECK(bench.server.Receive(ArmoryCommandFrame(0, 0).size()) ==
+        ArmoryCommandFrame(Wire(ArmoryCommand::kSetStyle), arg));
+  // RIEN NE CHANGE AVANT LE SERVEUR, et le set attend son verdict.
+  CHECK(bench.SetView(kSecond).color == 0);
+  CHECK_FALSE(bench.SetView(kSecond).locked);
+  CHECK(bench.SetView(kSecond).pending);
+
+  const std::vector<ArmorySetStyleSpec> styles = {
+      {.set_no = kSecond, .color = kTeal, .flags = ro::test_support::kArmorySetLockedWire}};
+  bench.Feed(ArmorySetStyleFrame(styles));
+  bench.Feed(
+      ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kSetStyle), .arg = arg, .piece_no = kSecond}));
+  bench.Do();
+  CHECK(bench.SetView(kSecond).color == kTeal);
+  CHECK(bench.SetView(kSecond).locked);
+  CHECK_FALSE(bench.SetView(kSecond).pending);
+  CHECK(bench.SetView(kFirst).color == 0);
+  CHECK(bench.desk.notice().empty());
 }

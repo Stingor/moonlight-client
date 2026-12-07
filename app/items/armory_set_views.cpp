@@ -81,6 +81,8 @@ bool ArmorySetViews::Refresh(const ro::sim::Armory& armory, const ro::vfs::JobNa
     view.name = names_[rank];
     view.kind = ArmoryLayerOf(set.kind);
     view.order = set.order;
+    view.color = set.color;
+    view.locked = set.locked;
     view.job = jobs_[rank];
     view.job_here =
         set.job == ro::sim::kArmoryNoJob || !character_job.has_value() || set.job == *character_job;

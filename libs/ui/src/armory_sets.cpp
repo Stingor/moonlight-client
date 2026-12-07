@@ -14,6 +14,8 @@
 #include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/armory_set_model.h"
+#include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
 
@@ -151,6 +153,11 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
   const ImVec2 at = ImGui::GetCursorScreenPos();
   ImGui::SetNextItemAllowOverlap();
   const bool opened = ImGui::InvisibleButton("##carte", size);
+  // LE MENU DE LA CARTE, le serveur servant l'organisation : sa marque.
+  if (view.organize && BeginSkinPopupContextItem("menu_set")) {
+    DrawArmorySetHueChoices(set, !ArmoryGesturesShut(view) && !set.pending, action);
+    EndSkinPopup();
+  }
   const bool movable = SetsMovable(view);
   if (movable && ImGui::BeginDragDropSource()) {
     ImGui::SetDragDropPayload(kArmorySetDragPayload, &set.set_no, sizeof(set.set_no));
@@ -177,6 +184,7 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
   const bool worn = tally.WornWhole();
   into->AddRect(at, far, worn ? kCardEdgeWorn : kCardEdge, kCardRounding, 0,
                 worn ? kCardEdgeWornThickness : 1.0F);
+  DrawArmorySetBand(into, at, size.x, kCardRounding, set.color);
 
   const float padding = Px(kCardPaddingPixels);
   const float inner = size.x - 2.0F * padding;

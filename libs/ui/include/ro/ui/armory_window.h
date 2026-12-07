@@ -264,6 +264,9 @@ enum class ArmoryVerb : std::uint8_t {
   // `before_set_no` : le set passe devant celui-ci, ou à la fin de la grille
   // (zéro). Le serveur renumérote les rangs, et la grille suit les siens.
   kMoveSet,
+  // `color`, `locked` : la marque et le verrou du set, l'un des deux tel
+  // qu'il est.
+  kStyleSet,
 };
 
 struct ArmoryWindowAction {
@@ -273,6 +276,9 @@ struct ArmoryWindowAction {
   std::uint16_t set_no = 0;
   // `kMoveSet` : le set devant lequel `set_no` passe ; zéro : à la fin.
   std::uint16_t before_set_no = 0;
+  // `kStyleSet` : la marque voulue (`ArmorySetHue`) et le verrou voulu.
+  std::uint8_t color = 0;
+  bool locked = false;
   ArmoryLayer layer = ArmoryLayer::kGeneral;
   std::uint8_t place = 0;
   std::string set_name;

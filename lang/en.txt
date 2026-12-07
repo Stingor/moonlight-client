@@ -27190,3 +27190,15 @@ tr: First refused, "{}": {}
 
 fr: Un geste groupé est déjà en cours : attendez qu'il finisse.
 tr: A group action is already running: wait for it to finish.
+
+fr: Turquoise
+tr: Teal
+
+fr: Brun
+tr: Brown
+
+fr: Gris
+tr: Gray
+
+fr: Marque
+tr: Mark

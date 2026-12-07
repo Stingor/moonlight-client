@@ -117,6 +117,12 @@ void ArmoryDesk::SendSetGesture(const ro::ui::ArmoryWindowAction& asked, ro::net
       Send(ArmoryRequest{.command = ArmoryCommand::kSetStore, .arg = set_no}, std::move(subject),
            link, world, now_ms);
       return;
+    // LA MARQUE ET LE VERROU partent ensemble : l'un des deux reste tel quel.
+    case ArmoryVerb::kStyleSet:
+      Send(ArmoryRequest{.command = ArmoryCommand::kSetStyle,
+                         .arg = ro::sim::ArmorySetStyleArg(set_no, asked.color, asked.locked)},
+           std::move(subject), link, world, now_ms);
+      return;
     // LE DÉPLACEMENT NE BOUGE RIEN ICI : les trames des sets renumérotés
     // rangent la grille.
     case ArmoryVerb::kMoveSet:

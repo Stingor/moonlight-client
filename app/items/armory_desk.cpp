@@ -294,6 +294,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     case ArmoryVerb::kWearSet:
     case ArmoryVerb::kStoreSet:
     case ArmoryVerb::kMoveSet:
+    case ArmoryVerb::kStyleSet:
       ForgetChainsFor(asked);
       SendSetGesture(asked, link, world, now_ms);
       break;
