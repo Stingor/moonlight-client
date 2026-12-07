@@ -45,8 +45,8 @@ constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kLog
 // La première commande de l'organisation : elle et les suivantes attendent la
 // règle `kArmoryOrganize`.
 constexpr auto kFirstOrganizeCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kWithdrawMany);
-// Les drapeaux qu'un style connaît ; tout autre bit dit une trame mal lue, et
-// une marque qui en porte un ne part pas.
+// Les drapeaux qu'un style connaît. Une marque qui porte un autre bit ne part
+// pas ; reçu du serveur, cet autre bit s'ignore.
 constexpr std::uint8_t kKnownSetStyleFlags = sim::kArmorySetLockedFlag;
 // L'argument d'une étoile : 1 la pose, 0 la retire.
 constexpr std::uint32_t kFavoriteLastArg = 1;
@@ -416,9 +416,8 @@ core::Result<std::vector<sim::ArmorySetStyle>> DecodeArmorySetStyles(
     if (entry.set_no == 0) {
       return core::Fail(core::ErrorCode::kCorruptData, "style de set sans numéro");
     }
-    if ((entry.flags & ~kKnownSetStyleFlags) != 0) {
-      return core::Fail(core::ErrorCode::kCorruptData, "drapeau de style inconnu");
-    }
+    // UN DRAPEAU INCONNU S'IGNORE : un serveur plus récent peut en ajouter, et
+    // le verrou se lit quand même.
     styles.push_back(sim::ArmorySetStyle{.set_no = entry.set_no,
                                          .color = entry.color,
                                          .locked = (entry.flags & sim::kArmorySetLockedFlag) != 0});

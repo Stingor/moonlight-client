@@ -265,13 +265,22 @@ TEST_CASE("Organisation : la marque et le verrou se lisent, et une trame qui men
   // Aucun style : une trame valide.
   CHECK(ro::net::DecodeArmorySetStyles(ArmorySetStyleFrame({})).has_value());
 
-  // Un compte qui ment, un set sans numéro, un drapeau inconnu : rien ne se
-  // lit, et rien ne s'applique.
+  // UN DRAPEAU INCONNU s'ignore, et le verrou qu'il accompagne se lit.
+  const auto unknown =
+      ro::net::DecodeArmorySetStyles(ArmorySetStyleFrame(std::vector<ArmorySetStyleSpec>{
+          {.set_no = kGuard,
+           .color = kMark,
+           .flags = static_cast<std::uint8_t>(kUnknownStyleFlag | kArmorySetLockedWire)}}));
+  REQUIRE(unknown.has_value());
+  REQUIRE(unknown->size() == 1);
+  CHECK((*unknown)[0].color == kMark);
+  CHECK((*unknown)[0].locked);
+
+  // Un compte qui ment, un set sans numéro : rien ne se lit, et rien ne
+  // s'applique.
   const std::vector<std::vector<std::uint8_t>> lies = {
       ArmorySetStyleFrame(two, std::uint16_t{3}), ArmorySetStyleFrame(two, std::uint16_t{1}),
-      ArmorySetStyleFrame(std::vector<ArmorySetStyleSpec>{{.set_no = 0, .color = kMark}}),
-      ArmorySetStyleFrame(std::vector<ArmorySetStyleSpec>{
-          {.set_no = kGuard, .color = kMark, .flags = kUnknownStyleFlag}})};
+      ArmorySetStyleFrame(std::vector<ArmorySetStyleSpec>{{.set_no = 0, .color = kMark}})};
   Armory armory = Opened();
   const std::uint32_t revision = armory.revision();
   for (const std::vector<std::uint8_t>& lie : lies) {
@@ -280,6 +289,15 @@ TEST_CASE("Organisation : la marque et le verrou se lisent, et une trame qui men
   }
   CHECK(armory.revision() == revision);
   CHECK(armory.FindSet(kGuard)->color == 0);
+
+  // La trame au drapeau inconnu, elle, s'applique.
+  CHECK(Apply(ArmorySetStyleFrame(std::vector<ArmorySetStyleSpec>{
+                  {.set_no = kGuard,
+                   .color = kMark,
+                   .flags = static_cast<std::uint8_t>(kUnknownStyleFlag | kArmorySetLockedWire)}}),
+              armory) == FrameOutcome::kApplied);
+  CHECK(armory.FindSet(kGuard)->color == kMark);
+  CHECK(armory.FindSet(kGuard)->locked);
 }
 
 TEST_CASE("Organisation : la marque s'applique aux seuls sets connus, et survit à leur trame",
