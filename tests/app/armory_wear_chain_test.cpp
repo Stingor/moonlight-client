@@ -75,10 +75,11 @@ constexpr std::uint32_t kLongSilenceMs = ro::sim::kArmoryOrderGraceMs + 1;
           .location = ro::sim::kEquipShield};
 }
 
-[[nodiscard]] std::vector<std::uint8_t> WearFrame(std::uint16_t bag_slot = kGuardSlot) {
+[[nodiscard]] std::vector<std::uint8_t> WearFrame(std::uint16_t bag_slot = kGuardSlot,
+                                                  std::uint32_t position = ro::sim::kEquipShield) {
   ro::proto::CzReqWearEquip wear;
   wear.index = bag_slot;
-  wear.position = ro::sim::kEquipShield;
+  wear.position = position;
   return ro::proto::Encode(wear);
 }
 
@@ -206,6 +207,40 @@ TEST_CASE("Armurerie : « Équiper » une pièce hors set, dont le serveur effac
   CHECK(bench.Wear() == WearFrame());
   bench.Do();
   CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : une pièce lâchée sur une case s'y porte, pas à la première libre",
+          "[app][armory]") {
+  constexpr std::uint32_t kRing = 2601;
+  constexpr std::uint8_t kAccessoryType = 4;
+  constexpr std::uint32_t kEitherHand =
+      ro::sim::kEquipAccessoryLeft | ro::sim::kEquipAccessoryRight;
+  Bench bench;
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
+  ArmoryEntrySpec ring = Guard(ro::sim::ArmoryWhere::kStored);
+  ring.item_id = kRing;
+  ring.type = kAccessoryType;
+  ring.location = kEitherHand;
+  bench.List(ring);
+  // LÂCHÉE SUR L'ACCESSOIRE DE GAUCHE.
+  bench.desk.WithdrawAndWear(kStoredNo, {.aimed_at = ro::sim::kEquipAccessoryLeft}, bench.link,
+                             bench.world, bench.now_ms);
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kWithdraw), kStoredNo));
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  ring.where = static_cast<std::uint8_t>(ro::sim::ArmoryWhere::kOnMe);
+  ring.bag_slot = kGuardSlot;
+  bench.Feed(ArmoryPieceFrame(ring));
+  ro::sim::InventoryItem held;
+  held.client_slot = kGuardSlot;
+  held.item_id = kRing;
+  held.type = kAccessoryType;
+  held.amount = 1;
+  held.wearable_at = kEitherHand;
+  held.identified = true;
+  bench.world.inventory().Put(held);
+  bench.Do();
+  CHECK(bench.Wear() == WearFrame(kGuardSlot, ro::sim::kEquipAccessoryLeft));
 }
 
 TEST_CASE("Armurerie : « Prendre » seul ne porte pas la pièce", "[app][armory]") {

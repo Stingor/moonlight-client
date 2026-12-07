@@ -173,8 +173,8 @@ class ArmoryDesk {
   void Withdraw(std::uint32_t piece_no, ro::net::Connection& link, const ro::sim::World& world,
                 std::uint32_t now_ms);
   // « ÉQUIPER », OU UNE PIÈCE RANGÉE LÂCHÉE SUR L'ÉQUIPEMENT : elle sort, puis
-  // le personnage la porte. Voir `ArmoryWearChain`.
-  void WithdrawAndWear(std::uint32_t piece_no, ro::net::Connection& link,
+  // le personnage la porte, selon `aim`. Voir `ArmoryWearChain`.
+  void WithdrawAndWear(std::uint32_t piece_no, ArmoryWearAim aim, ro::net::Connection& link,
                        const ro::sim::World& world, std::uint32_t now_ms);
 
   // LE PERSONNAGE EST ARRIVÉ SUR SA CARTE, et le serveur vient d'en être avisé.

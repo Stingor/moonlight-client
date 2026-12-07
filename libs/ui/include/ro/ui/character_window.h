@@ -585,12 +585,14 @@ struct CharacterWindowAction {
   // Ctrl tenu pendant le lâcher : dans l'AUTRE main. Même variante que le
   // double-clic du sac, et elle ne veut rien dire par elle-même.
   bool alternate = false;
-  // LA CASE OÙ IL A LÂCHÉ, pour `kWear`, et l'onglet qui la montrait : la même
-  // case désigne la coiffe ordinaire ou celle d'apparat.
+  // LA CASE OÙ IL A LÂCHÉ, pour `kWear` comme pour `armory_wear`, et l'onglet
+  // qui la montrait : la même case désigne la coiffe ordinaire ou celle
+  // d'apparat.
   std::optional<EquipSlot> wear_aimed;
   bool wear_costume = false;
   // UNE PIÈCE RANGÉE DE L'ARMURERIE LÂCHÉE SUR L'ÉQUIPEMENT : son numéro. Elle
-  // sort de l'armurerie, puis le personnage la porte.
+  // sort de l'armurerie, puis le personnage la porte, à la case visée et du
+  // côté que Ctrl choisit (`wear_aimed`, `alternate`).
   std::optional<std::uint32_t> armory_wear;
   // L'OBJET DONT IL VEUT LA DESCRIPTION, et d'où il vient. ⚠ LA PLACE EST CELLE
   // DU SAC : une pièce portée y vit toujours, avec un drapeau — le mannequin

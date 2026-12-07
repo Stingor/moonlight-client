@@ -216,7 +216,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       Withdraw(asked.piece_no, link, world, now_ms);
       break;
     case ArmoryVerb::kWithdrawWear:
-      WithdrawAndWear(asked.piece_no, link, world, now_ms);
+      WithdrawAndWear(asked.piece_no, {}, link, world, now_ms);
       break;
     case ArmoryVerb::kStore:
       // UNE PIÈCE « SUR MOI » REVIENT PAR SON NUMÉRO : le serveur la retrouve
@@ -298,11 +298,11 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
   // fenêtre fermée ou l'armurerie perdue entre les deux, elle ne se porte pas.
   if (!state.open || !Held()) {
     wear_chain_.Clear();
-  } else if (const std::optional<ro::sim::InventoryItem> due =
+  } else if (const std::optional<ArmoryWearDue> due =
                  wear_chain_.TakeDue(armory_, world.inventory(), now_ms);
              due.has_value()) {
     if (const ro::core::Result<void> sent =
-            ro::net::RequestEquip(link, due->client_slot, due->wearable_at);
+            ro::net::RequestEquip(link, due->bag_slot, due->wear_at);
         !sent) {
       ro::core::LogWarning("armurerie : équipement non émis — {}",
                            ro::core::Describe(sent.error()));
@@ -437,12 +437,13 @@ void ArmoryDesk::Withdraw(std::uint32_t piece_no, ro::net::Connection& link,
   Send(ArmoryCommand::kWithdraw, piece_no, PieceName(piece_no), link, world, now_ms);
 }
 
-void ArmoryDesk::WithdrawAndWear(std::uint32_t piece_no, ro::net::Connection& link,
-                                 const ro::sim::World& world, std::uint32_t now_ms) {
+void ArmoryDesk::WithdrawAndWear(std::uint32_t piece_no, ArmoryWearAim aim,
+                                 ro::net::Connection& link, const ro::sim::World& world,
+                                 std::uint32_t now_ms) {
   const ro::sim::ArmoryPiece* const piece = armory_.Find(piece_no);
   if (Send(ArmoryCommand::kWithdraw, piece_no, PieceName(piece_no), link, world, now_ms) &&
       piece != nullptr) {
-    wear_chain_.Start(piece_no, piece->item);
+    wear_chain_.Start(piece_no, piece->item, aim);
   }
 }
 

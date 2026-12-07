@@ -25,6 +25,7 @@
 #include "ro/ui/pet_window.h"
 #include "ro/vfs/item_table.h"
 
+#include "character/equip_slot_map.h"
 #include "game/cart_choice_stage.h"
 #include "game/cash_shop_stage.h"
 #include "game/companion_ai_stage.h"
@@ -550,8 +551,13 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   // CE QU'ON LÂCHE D'ELLE SUR L'ÉQUIPEMENT — la fiche ou la fenêtre
   // d'équipement, dont les gestes sont déjà versés dans ceux de la fiche : la
   // pièce sort, puis se porte.
-  if (answers.character->armory_wear.has_value()) {
-    armory.WithdrawAndWear(*answers.character->armory_wear, link_, world_, now_ms);
+  if (const ro::ui::CharacterWindowAction& sheet = *answers.character;
+      sheet.armory_wear.has_value()) {
+    const ArmoryWearAim aim{.aimed_at = sheet.wear_aimed.has_value()
+                                            ? EquipLocationOf(*sheet.wear_aimed, sheet.wear_costume)
+                                            : 0,
+                            .alternate = sheet.alternate};
+    armory.WithdrawAndWear(*sheet.armory_wear, aim, link_, world_, now_ms);
   }
   armory.Apply(answers.armory, windows_.armory, link_, world_, now_ms);
   armory.FollowCopy(windows_.armory);

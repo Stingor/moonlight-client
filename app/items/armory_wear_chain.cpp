@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <span>
 
+#include "character/equip_slot_map.h"
 #include "items/armory_piece_views.h"
 
 namespace moonclient {
@@ -32,9 +33,10 @@ namespace {
 
 }  // namespace
 
-void ArmoryWearChain::Start(std::uint32_t piece_no, const ro::sim::InventoryItem& item) {
+void ArmoryWearChain::Start(std::uint32_t piece_no, const ro::sim::InventoryItem& item,
+                            ArmoryWearAim aim) {
   Drop(piece_no);
-  waiting_.push_back(Waiting{.piece_no = piece_no, .item = item});
+  waiting_.push_back(Waiting{.piece_no = piece_no, .item = item, .aim = aim});
 }
 
 void ArmoryWearChain::Resolve(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
@@ -61,16 +63,16 @@ void ArmoryWearChain::Drop(std::uint32_t piece_no) {
                 [piece_no](const Waiting& waiting) { return waiting.piece_no == piece_no; });
 }
 
-std::optional<ro::sim::InventoryItem> ArmoryWearChain::TakeDue(const ro::sim::Armory& armory,
-                                                               const ro::sim::Inventory& bag,
-                                                               std::uint32_t now_ms) {
+std::optional<ArmoryWearDue> ArmoryWearChain::TakeDue(const ro::sim::Armory& armory,
+                                                      const ro::sim::Inventory& bag,
+                                                      std::uint32_t now_ms) {
   if (std::ranges::none_of(
           waiting_, [](const Waiting& waiting) { return waiting.withdrawn_ms.has_value(); })) {
     return std::nullopt;
   }
   const std::span<const ro::sim::ArmoryPiece> pieces = armory.pieces();
   const std::vector<const ro::sim::InventoryItem*> in_bag = ArmoryPiecesInBag(pieces, bag);
-  std::optional<ro::sim::InventoryItem> due;
+  std::optional<ArmoryWearDue> due;
   std::erase_if(waiting_, [&](const Waiting& waiting) {
     if (due.has_value() || !waiting.withdrawn_ms.has_value()) {
       return false;
@@ -89,7 +91,9 @@ std::optional<ro::sim::InventoryItem> ArmoryWearChain::TakeDue(const ro::sim::Ar
       // DÉJÀ PORTÉE — par un autre geste entre les deux temps —, il n'y a plus
       // rien à demander.
       if (!held->equipped()) {
-        due = *held;
+        due = ArmoryWearDue{
+            .bag_slot = held->client_slot,
+            .wear_at = WearAimedAt(held->wearable_at, waiting.aim.alternate, waiting.aim.aimed_at)};
       }
       return true;
     }

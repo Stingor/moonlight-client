@@ -210,11 +210,13 @@ void PaintBadge(ImDrawList* into, const EquipSlotView& piece, ImVec2 top_left, f
         asked = true;
       }
     }
-    // UNE PIÈCE RANGÉE DE L'ARMURERIE : elle sort, puis se porte où le serveur
-    // la met.
+    // UNE PIÈCE RANGÉE DE L'ARMURERIE : elle sort, puis se porte sur la case
+    // visée, comme une pièce du sac.
     if (const std::optional<std::uint32_t> piece_no = AcceptArmoryPieceToWear();
         piece_no.has_value()) {
       action.armory_wear = piece_no;
+      action.alternate = ImGui::GetIO().KeyCtrl;
+      action.wear_aimed = slot;
       asked = true;
     }
     ImGui::EndDragDropTarget();

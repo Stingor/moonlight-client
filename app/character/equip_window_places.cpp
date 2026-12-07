@@ -111,8 +111,14 @@ void MergeSheetGestures(ro::ui::CharacterWindowAction& into,
   if (into.toggled_companion < 0) {
     into.toggled_companion = from.toggled_companion;
   }
-  if (!into.armory_wear.has_value()) {
+  // LA PIÈCE DE L'ARMURERIE emporte sa visée, sauf sur celle d'un geste du sac.
+  if (!into.armory_wear.has_value() && from.armory_wear.has_value()) {
     into.armory_wear = from.armory_wear;
+    if (into.verb == ro::ui::CharacterVerb::kNothing) {
+      into.alternate = from.alternate;
+      into.wear_aimed = from.wear_aimed;
+      into.wear_costume = from.wear_costume;
+    }
   }
 }
 

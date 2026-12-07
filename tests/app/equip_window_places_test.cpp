@@ -114,9 +114,17 @@ TEST_CASE("Fenêtre d'équipement : ses gestes rejoignent ceux de la fiche sans 
   constexpr std::uint32_t kSheetPiece = 78;
   ro::ui::CharacterWindowAction dropped;
   dropped.armory_wear = kWindowPiece;
+  dropped.alternate = true;
   ro::ui::CharacterWindowAction plain;
   MergeSheetGestures(plain, dropped);
   CHECK(plain.armory_wear == std::optional<std::uint32_t>(kWindowPiece));
+  // ET SA VISÉE : Ctrl tenu pendant le lâcher.
+  CHECK(plain.alternate);
+  // SANS ÉCRASER CELLE D'UN GESTE DU SAC de la même image.
+  ro::ui::CharacterWindowAction wearing = busy;
+  MergeSheetGestures(wearing, dropped);
+  CHECK(wearing.armory_wear == std::optional<std::uint32_t>(kWindowPiece));
+  CHECK_FALSE(wearing.alternate);
   ro::ui::CharacterWindowAction on_sheet;
   on_sheet.armory_wear = kSheetPiece;
   MergeSheetGestures(on_sheet, dropped);

@@ -298,6 +298,8 @@ TEST_CASE("Armurerie : une pièce rangée lâchée sur une case de la fiche s'y 
   REQUIRE(slot.has_value());
   static_cast<void>(DropAt(bench, *slot));
   CHECK(bench.asked.armory_wear == std::optional<std::uint32_t>(kStoredPiece));
+  // LA CASE VISÉE PART AVEC ELLE, comme pour une pièce du sac.
+  CHECK(bench.asked.wear_aimed.has_value());
 }
 
 TEST_CASE("Armurerie : aucune case de la fiche ne prend ce qui ne se porterait pas",

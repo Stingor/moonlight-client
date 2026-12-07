@@ -200,6 +200,7 @@ void DrawDropTarget(const Painter& paint, const EquipWindowLayout& layout,
   if (const std::optional<std::uint32_t> piece_no = AcceptArmoryPieceToWear();
       piece_no.has_value()) {
     action.sheet.armory_wear = piece_no;
+    action.sheet.alternate = ImGui::GetIO().KeyCtrl;
   }
   ImGui::EndDragDropTarget();
 }
