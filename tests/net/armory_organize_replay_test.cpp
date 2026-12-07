@@ -6,7 +6,8 @@
 // un troisième devant lui, l'a déverrouillé, et lu dix lignes du journal.
 // Elle se rejoue ici dans `sim::Armory`, sans fenêtre ni socket : chaque
 // commande trouve son verdict, et l'état d'arrivée est celui de la base,
-// rang, marque et verrou compris.
+// rang, marque et verrou compris. Chacune de ces commandes, le client la rend
+// aussi octet pour octet quand on la lui demande : ce que le serveur a lu.
 
 #include <algorithm>
 #include <cstddef>
@@ -21,11 +22,16 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/net/armory.h"
+#include "ro/net/connection.h"
 #include "ro/net/world_update.h"
+#include "ro/proto/map_packets.h"
 #include "ro/sim/armory.h"
+#include "ro/sim/session_settings.h"
 
 #include "support/armory_capture.h"
 #include "support/armory_text_capture.h"
+#include "support/loopback_link.h"
+#include "support/loopback_server.h"
 
 #ifndef MOONCLIENT_CAPTURE_DIR
 #define MOONCLIENT_CAPTURE_DIR "tests/net/captures"
@@ -90,6 +96,66 @@ void CheckVerdict(const Armory& armory, ArmoryCommand command, ArmoryResult resu
   CHECK(armory.last_verdict()->command == command);
   CHECK(armory.last_verdict()->result == result);
   CHECK(armory.orders().empty());
+}
+
+// Une commande d'armurerie : [op:2][len:2][cmd:1][arg:4], puis sa queue.
+constexpr std::size_t kCommandAt = 4;
+constexpr std::size_t kArgAt = 5;
+constexpr std::size_t kCommandHead = 9;
+constexpr std::size_t kEntrySize = 4;
+constexpr std::size_t kCursorSize = 8;
+// L'instant de l'envoi, sans effet sur les octets.
+constexpr std::uint32_t kSentAtMs = 1'000;
+constexpr int kSilenceMs = 150;
+
+[[nodiscard]] std::uint64_t LittleEndian(std::span<const std::uint8_t> bytes) {
+  std::uint64_t value = 0;
+  for (std::size_t rank = bytes.size(); rank > 0; --rank) {
+    value = (value << 8U) | bytes[rank - 1];
+  }
+  return value;
+}
+
+// LA COMMANDE CAPTURÉE, relue en requête : ce que le joueur demande pour que
+// le client émette ces octets.
+[[nodiscard]] ro::net::ArmoryRequest RequestOf(std::span<const std::uint8_t> frame) {
+  REQUIRE(frame.size() >= kCommandHead);
+  ro::net::ArmoryRequest request{
+      .command = static_cast<ArmoryCommand>(frame[kCommandAt]),
+      .arg = static_cast<std::uint32_t>(LittleEndian(frame.subspan(kArgAt, kEntrySize)))};
+  const std::span<const std::uint8_t> tail = frame.subspan(kCommandHead);
+  switch (request.command) {
+    case ArmoryCommand::kSetCreate:
+    case ArmoryCommand::kSetRename:
+    case ArmoryCommand::kSetCopy:
+      for (const std::uint8_t letter : tail) {
+        if (letter == 0) {
+          break;
+        }
+        request.set_name.push_back(static_cast<char>(letter));
+      }
+      break;
+    case ArmoryCommand::kSetPlace:
+    case ArmoryCommand::kFavorite:
+      REQUIRE(tail.size() == kEntrySize);
+      request.piece_no = static_cast<std::uint32_t>(LittleEndian(tail));
+      break;
+    case ArmoryCommand::kWithdrawMany:
+    case ArmoryCommand::kDepositMany:
+      REQUIRE(tail.size() % kEntrySize == 0);
+      for (std::size_t at = 0; at < tail.size(); at += kEntrySize) {
+        request.entries.push_back(
+            static_cast<std::uint32_t>(LittleEndian(tail.subspan(at, kEntrySize))));
+      }
+      break;
+    case ArmoryCommand::kLog:
+      REQUIRE(tail.size() == kCursorSize);
+      request.log_before = LittleEndian(tail);
+      break;
+    default:
+      break;
+  }
+  return request;
 }
 
 [[nodiscard]] const ro::sim::ArmorySet& SetOf(const Armory& armory, std::uint16_t set_no) {
@@ -242,6 +308,40 @@ TEST_CASE("Armurerie, rejeu : l'organisation rend l'état de la base",
   CHECK_FALSE(armory.open());
   CHECK(replay.tally().commands == kClientCommands);
   CHECK(replay.tally().ignored == 0);
+}
+
+TEST_CASE("Armurerie, rejeu : le client émet chaque commande capturée, octet pour octet",
+          "[net][armory][replay][organize]") {
+  // LE ROBOT DU SERVEUR A ÉMIS CES COMMANDES, et le serveur les a lues : le
+  // client qui les demande doit produire les mêmes octets. Chacune part d'une
+  // armurerie neuve, sans commande en vol, et l'ouverture y prend son premier
+  // numéro, celui de la capture.
+  const auto capture = ro::test_support::ParseTextCapture(ReadCapture());
+  REQUIRE(capture.has_value());
+  ro::test::LoopbackServer server;
+  REQUIRE(server.listening());
+  ro::net::Connection link = ro::test::Connect(server);
+  ro::sim::SessionSettings session;
+  session.armory_protocol = ro::net::kArmoryProtocolPieces;
+  session.armory_organize_served = true;
+  int compared = 0;
+  for (const CaptureGesture& gesture : capture->gestures) {
+    for (const ro::test_support::CaptureSegment& segment : gesture.segments) {
+      if (segment.direction != ro::test_support::CaptureDirection::kToServer ||
+          segment.bytes.size() < kCommandHead ||
+          LittleEndian(std::span(segment.bytes).first(2)) !=
+              ro::proto::CzMoonlightArmoryCmd::kOpcode) {
+        continue;
+      }
+      INFO(gesture.label);
+      Armory armory;
+      REQUIRE(ro::net::RequestArmory(link, session, armory, RequestOf(segment.bytes), kSentAtMs));
+      CHECK(server.Receive(segment.bytes.size()) == segment.bytes);
+      ++compared;
+    }
+  }
+  CHECK(compared == kClientCommands);
+  CHECK(server.Receive(1, kSilenceMs).empty());
 }
 
 TEST_CASE("Armurerie, rejeu : un set attendu dit son rang, sa marque et son verrou",
