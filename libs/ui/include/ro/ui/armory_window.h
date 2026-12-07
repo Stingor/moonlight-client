@@ -238,6 +238,11 @@ struct ArmoryPieceView {
   // un objet du sac ; zéro sinon. C'est ce qu'un objet tiré de l'Inventory
   // désigne.
   std::uint16_t bag_slot = 0;
+  // LA SORTE DE SON EXEMPLAIRE : deux vues de même sorte portent des objets
+  // que rien ne distingue — objet, identification, état, lien, location,
+  // raffinement, grade, cards, options —, comme au Storage. Zéro : aucune,
+  // elle reste seule sur sa ligne.
+  std::uint32_t alike = 0;
 
   // ── UN OBJET DU SAC QUI N'EST PAS ENCORE UNE PIÈCE (`ArmoryView::bag_items`)
   // Son `piece_no` est nul, sa `place` est `kOnMe`, `pending` dit qu'un dépôt
@@ -376,6 +381,9 @@ struct ArmoryWindowState {
   std::optional<ArmoryTab> tab_request;
   // LA RECHERCHE COMMUNE AUX ONGLETS.
   char search[64] = {};
+  // LES PIÈCES IDENTIQUES EN UNE LIGNE, aux onglets Pièces et Sur moi : le
+  // bouton « Grouper » du pied le renverse. Voir `FoldArmoryAlike`.
+  bool group_alike = false;
 
   // ── L'onglet Sets ──────────────────────────────────────────────────────────
   // LA FICHE OUVERTE ; vide : la grille. Un set qui disparaît de la vue ramène
@@ -441,8 +449,11 @@ struct ArmoryWindowState {
   ArmoryHeaderSort pieces_header;
 
   // L'ORDRE DES LIGNES : des rangs dans `pieces`, filtrés et triés, refaits
-  // quand l'un de ce qui les a produits change.
+  // quand l'un de ce qui les a produits change. Groupées, chaque ligne garde
+  // la première de son groupe, et `order_counts` son nombre de pièces, au
+  // même rang ; vide sans groupement.
   std::vector<int> order;
+  std::vector<int> order_counts;
   // Les comptes des filtres, sous la recherche et les deux cases.
   std::array<int, kArmoryFamilyCount> family_counts{};
   int filtered_total = 0;
@@ -453,6 +464,7 @@ struct ArmoryWindowState {
   bool order_wearable_only = false;
   bool order_outside_sets_only = false;
   bool order_favorites_only = false;
+  bool order_group_alike = false;
   ArmorySort order_sort = ArmorySort::kName;
   bool order_sort_descending = false;
 
@@ -462,6 +474,9 @@ struct ArmoryWindowState {
   // refaites quand la révision ou la recherche change. Ses comptes — les
   // lignes, et les portées parmi elles — ne regardent pas la recherche.
   std::vector<int> on_me_order;
+  // Groupées : le nombre de pièces de chaque ligne, comme `order_counts`.
+  std::vector<int> on_me_counts;
+  bool on_me_group_alike = false;
   int on_me_total = 0;
   int on_me_worn = 0;
   bool on_me_ready = false;

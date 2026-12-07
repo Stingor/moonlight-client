@@ -52,6 +52,7 @@ void ArmoryOptions::Declare(SettingsFile& into) {
   into.Declare("armory_wearable_only", &remembered_.wearable_only);
   into.Declare("armory_outside_sets_only", &remembered_.outside_sets_only);
   into.Declare("armory_favorites_only", &remembered_.favorites_only);
+  into.Declare("armory_group_alike", &remembered_.group_alike);
   into.Declare("armory_pieces_sort", &remembered_.pieces_sort);
   into.Declare("armory_pieces_descending", &remembered_.pieces_descending);
   into.Declare("armory_on_me_sort", &remembered_.on_me_sort);
@@ -67,6 +68,7 @@ ArmoryOptions::Remembered ArmoryOptions::Snapshot(const ro::ui::ArmoryWindowStat
                     .wearable_only = state.wearable_only,
                     .outside_sets_only = state.outside_sets_only,
                     .favorites_only = state.favorites_only,
+                    .group_alike = state.group_alike,
                     .pieces_sort = RankOf(state.sort),
                     .pieces_descending = state.sort_descending,
                     .on_me_sort = RankOf(state.on_me_header.key),
@@ -86,6 +88,7 @@ void ArmoryOptions::Recall(ro::ui::ArmoryWindowState& state) const {
   state.wearable_only = remembered_.wearable_only;
   state.outside_sets_only = remembered_.outside_sets_only;
   state.favorites_only = remembered_.favorites_only;
+  state.group_alike = remembered_.group_alike;
   const std::optional<ArmorySort> pieces_sort =
       ChoiceOf<ArmorySort>(remembered_.pieces_sort, kArmorySortCount);
   state.sort = pieces_sort.value_or(fresh.sort);

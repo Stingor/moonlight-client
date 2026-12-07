@@ -285,3 +285,56 @@ TEST_CASE("Armurerie : la recherche trouve une pièce par sa card, son enchantem
   }
   CHECK_FALSE(ro::ui::ArmoryPieceMatches(piece, {}, "fabre"));
 }
+
+TEST_CASE("Armurerie : deux exemplaires identiques ont la même sorte, l'étoile n'y compte pas",
+          "[app][armory]") {
+  constexpr std::uint16_t kThirdSlot = 32;
+  constexpr std::uint8_t kWeaponType = 5;
+  // TROIS DAGUES RANGÉES : deux jumelles, l'une étoilée, et une raffinée. PUIS
+  // UNE SUR MOI, photographiée à +3 et raffinée depuis à sa place : le sac,
+  // plus frais que la photo, la dit raffinée.
+  constexpr std::uint32_t kRefinedOnMe = 4;
+  constexpr std::uint8_t kPhotoRefine = 3;
+  std::vector<ro::sim::ArmoryPiece> stored(3);
+  for (std::size_t rank = 0; rank < stored.size(); ++rank) {
+    stored[rank].piece_no = static_cast<std::uint32_t>(rank + 1);
+    stored[rank].where = ro::sim::ArmoryWhere::kStored;
+    stored[rank].item = Dagger(0, 0);
+  }
+  stored[1].item.favorite = true;
+  stored[2].item.refine_level = kRefined;
+  stored.push_back(OnMe(kRefinedOnMe, kSecondSlot));
+  stored.back().item.refine_level = kPhotoRefine;
+  ro::sim::Armory armory;
+  armory.BeginList(static_cast<std::uint16_t>(stored.size()), kListRoom, kListRoom, {});
+  armory.ReceiveListChunk(stored);
+  armory.EndList(static_cast<std::uint16_t>(stored.size()));
+  // ET DANS LE SAC, deux dagues sans ligne : une jumelle des rangées, et une
+  // qui n'est pas identifiée.
+  ro::sim::Inventory bag;
+  ro::sim::InventoryItem twin = Dagger(kFirstSlot, 0);
+  twin.type = kWeaponType;
+  bag.Put(twin);
+  ro::sim::InventoryItem unidentified = Dagger(kThirdSlot, 0);
+  unidentified.type = kWeaponType;
+  unidentified.identified = false;
+  bag.Put(unidentified);
+  ro::sim::InventoryItem refined = Dagger(kSecondSlot, 0);
+  refined.type = kWeaponType;
+  refined.refine_level = kRefined;
+  bag.Put(refined);
+
+  moonclient::ArmoryPieceViews views;
+  static_cast<void>(views.Refresh(armory, bag, moonclient::ArmoryTables{}));
+  REQUIRE(views.pieces().size() == 4);
+  REQUIRE(views.bag_items().size() == 2);
+  const auto pieces = views.pieces();
+  const auto loose = views.bag_items();
+  CHECK(pieces[0].alike != 0);
+  CHECK(pieces[1].alike == pieces[0].alike);
+  CHECK(pieces[2].alike != pieces[0].alike);
+  CHECK(loose[0].alike == pieces[0].alike);
+  CHECK(loose[1].alike != pieces[0].alike);
+  CHECK(loose[1].alike != pieces[2].alike);
+  CHECK(pieces[3].alike == pieces[2].alike);
+}

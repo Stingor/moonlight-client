@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <map>
 #include <string_view>
 #include <utility>
 
@@ -13,6 +14,7 @@
 #include "game/skin_image_of.h"
 #include "items/creator_names.h"
 #include "items/reported_item.h"
+#include "items/storage_alike.h"
 
 namespace moonclient {
 namespace {
@@ -388,10 +390,18 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
   // les pièces, puis les objets du sac.
   std::vector<std::size_t> card_starts(total + 1, 0);
   std::vector<std::size_t> option_starts(total + 1, 0);
+  // LA SORTE DE CHAQUE EXEMPLAIRE, par la clé du Storage, sans l'étoile : la
+  // fenêtre laisse seules les favorites. Une pièce sur moi se juge sur l'objet
+  // que le sac tient, plus frais que la photo.
+  std::map<AlikeKey, std::uint32_t> sorts;
   for (std::size_t rank = 0; rank < total; ++rank) {
     const bool of_bag = rank >= pieces.size();
     const InventoryItem& item = of_bag ? *loose[rank - pieces.size()] : pieces[rank].item;
     ro::ui::ArmoryPieceView& view = of_bag ? bag_views_[rank - pieces.size()] : views_[rank];
+    const InventoryItem& seen = !of_bag && in_bag[rank] != nullptr ? *in_bag[rank] : item;
+    view.alike =
+        sorts.try_emplace(AlikeKeyOf(seen, false), static_cast<std::uint32_t>(sorts.size() + 1))
+            .first->second;
     names_.push_back(ArmoryPieceName(item, tables));
     card_starts[rank] = card_texts_.size();
     CardsOf(item, tables, card_texts_, view.free_card_slots);

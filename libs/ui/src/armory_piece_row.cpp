@@ -308,7 +308,7 @@ void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view
 }
 
 void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
-                        const ArmoryView& view, const SkinArt& art, float row_height,
+                        const ArmoryView& view, const SkinArt& art, float row_height, int count,
                         ArmoryWindowAction& action) {
   ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
   ImGui::PushID(static_cast<int>(ArmoryRowKey(piece)));
@@ -375,7 +375,11 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   const float line = ImGui::GetTextLineHeight();
   const float text_x = cell_at.x + icon_side + ImGui::GetStyle().ItemSpacing.x;
   const float name_top = cell_at.y + (row_height - 2.0F * line) * 0.5F;
-  const std::string name(piece.name);
+  // UNE LIGNE GROUPÉE DIT SON NOMBRE, comme au Storage : « Knife x4 ».
+  std::string name(piece.name);
+  if (count > 1) {
+    name += " x" + std::to_string(count);
+  }
   into->AddText(ImVec2(text_x, name_top), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
   if (const std::string cards = ArmoryPieceCardsLine(piece); !cards.empty()) {
     into->AddText(ImVec2(text_x, name_top + line), ImGui::GetColorU32(ImGuiCol_TextDisabled),

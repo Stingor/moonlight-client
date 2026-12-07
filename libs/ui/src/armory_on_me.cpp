@@ -33,13 +33,14 @@ namespace {
 }
 
 // LE COMPTE DES LIGNES, et le rangement de l'équipement non porté.
-void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+void DrawCountLine(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                    ArmoryWindowAction& action) {
   std::array<char, 96> count = {};
   std::snprintf(count.data(), count.size(), core::Tr("%d pièce(s) sur moi, dont %d portée(s)"),
                 state.on_me_total, state.on_me_worn);
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(count.data());
+  DrawArmoryGroupButton(state, art);
   DrawArmoryStoreUnwornButton(view, art, action);
 }
 
@@ -50,7 +51,8 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
   const std::string_view needle(state.search);
   const ArmoryHeaderSort& header = state.on_me_header;
   if (state.on_me_ready && state.on_me_revision == view.revision && state.on_me_search == needle &&
-      state.on_me_order_key == header.key && state.on_me_order_descending == header.descending) {
+      state.on_me_order_key == header.key && state.on_me_order_descending == header.descending &&
+      state.on_me_group_alike == state.group_alike) {
     return;
   }
   state.on_me_ready = true;
@@ -58,6 +60,7 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
   state.on_me_search.assign(needle);
   state.on_me_order_key = header.key;
   state.on_me_order_descending = header.descending;
+  state.on_me_group_alike = state.group_alike;
 
   state.on_me_order.clear();
   state.on_me_total = 0;
@@ -88,6 +91,10 @@ void RefreshArmoryOnMeOrder(ArmoryWindowState& state, const ArmoryView& view) {
     const int order = CompareArmoryPieces(first, second, *header.key, header.descending, view.sets);
     return order != 0 ? order < 0 : ArmoryRowKey(first) < ArmoryRowKey(second);
   });
+  state.on_me_counts.clear();
+  if (state.group_alike) {
+    FoldArmoryAlike(view, state.on_me_order, state.on_me_counts);
+  }
 }
 
 void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
@@ -107,6 +114,7 @@ void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const S
                        ArmoryPieceTable{.sort = &state.on_me_header,
                                         .id = "##sur_moi",
                                         .order = state.on_me_order,
+                                        .counts = state.on_me_counts,
                                         .empty_text = empty_text,
                                         .height = table_height},
                        action);

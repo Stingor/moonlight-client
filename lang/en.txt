@@ -26867,6 +26867,12 @@ tr: "{}" takes its place in "{}".
 fr: %d pièce(s) sur moi, dont %d portée(s)
 tr: %d piece(s) on me, %d of them worn
 
+fr: Les pièces identiques sont groupées. Cliquer pour les séparer.
+tr: Identical pieces are grouped. Click to separate them.
+
+fr: Cliquer pour grouper les pièces identiques. Une favorite, ou une pièce qu'un set cite, reste seule ; un geste sur une ligne groupée vise une seule de ses pièces.
+tr: Click to group identical pieces. A favorite, or a piece a set uses, stays alone; a gesture on a grouped line acts on one of its pieces only.
+
 fr: Ce personnage ne tient aucun équipement.
 tr: This character holds no equipment.
 

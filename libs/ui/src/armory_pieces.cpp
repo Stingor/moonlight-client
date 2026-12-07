@@ -5,11 +5,14 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <map>
 #include <numeric>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <vector>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -226,7 +229,8 @@ void DrawFilterLine(ArmoryWindowState& state, const ArmoryView& view, const Skin
 // hauteur, et l'ascenseur reste celui de la table entière. Toutes les lignes ont
 // la même hauteur, ce qui permet de mesurer la première pour placer les autres.
 void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
-                     std::span<const int> order, float row_height, ArmoryWindowAction& action) {
+                     std::span<const int> order, std::span<const int> counts, float row_height,
+                     ArmoryWindowAction& action) {
   const std::optional<std::uint32_t> held = state.held_piece;
   state.held_piece.reset();
   ImGuiListClipper clipper;
@@ -241,8 +245,9 @@ void DrawVisibleRows(ArmoryWindowState& state, const ArmoryView& view, const Ski
   }
   while (clipper.Step()) {
     for (int line = clipper.DisplayStart; line < clipper.DisplayEnd; ++line) {
-      DrawArmoryPieceRow(ArmoryRowPiece(view, order[static_cast<std::size_t>(line)]), state, view,
-                         art, row_height, action);
+      const auto at = static_cast<std::size_t>(line);
+      DrawArmoryPieceRow(ArmoryRowPiece(view, order[at]), state, view, art, row_height,
+                         counts.empty() ? 1 : counts[at], action);
     }
   }
 }
@@ -400,7 +405,7 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
       ImGui::TextDisabled("%s", table.empty_text);
     }
   } else {
-    DrawVisibleRows(state, view, art, table.order, row_height, action);
+    DrawVisibleRows(state, view, art, table.order, table.counts, row_height, action);
   }
   PaintWindowScrollbar(art);
   ImDrawList* const rows_paint = ImGui::GetWindowDrawList();
@@ -508,19 +513,77 @@ void AcceptArmoryDepositOver(const ArmoryView& view, ImVec2 least, ImVec2 most,
 
 namespace {
 
-// LE COMPTE FILTRÉ, et le rangement de tout l'équipement non porté.
-void DrawCountLine(const ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+// LE COMPTE FILTRÉ, en pièces et non en lignes, le groupement, et le rangement
+// de tout l'équipement non porté.
+void DrawCountLine(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                    ArmoryWindowAction& action) {
+  const int shown = state.order_counts.empty()
+                        ? static_cast<int>(state.order.size())
+                        : std::reduce(state.order_counts.begin(), state.order_counts.end());
   std::array<char, 64> count = {};
-  std::snprintf(count.data(), count.size(), core::Tr("%d pièces sur %d"),
-                static_cast<int>(state.order.size()), static_cast<int>(view.pieces.size()));
+  std::snprintf(count.data(), count.size(), core::Tr("%d pièces sur %d"), shown,
+                static_cast<int>(view.pieces.size()));
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(count.data());
 
+  DrawArmoryGroupButton(state, art);
   DrawArmoryStoreUnwornButton(view, art, action);
 }
 
+// CE QUI SÉPARE DEUX LIGNES DE MÊME SORTE : l'endroit et qui la tient, portée
+// ou non, pièce ou objet du sac, inscrite au jeu de rechange ou non.
+using AlikeRowKey = std::tuple<std::uint32_t, int, std::string_view, bool, bool, bool>;
+
+// UNE LIGNE QUI SE GROUPE : d'une sorte connue, ni favorite, ni citée par un
+// set, ni en attente d'un verdict, ni perdue.
+[[nodiscard]] bool Foldable(const ArmoryPieceView& piece) noexcept {
+  return piece.alike != 0 && !piece.favorite && piece.set_nos.empty() && !piece.pending &&
+         !piece.favorite_pending && !piece.lost;
+}
+
 }  // namespace
+
+void FoldArmoryAlike(const ArmoryView& view, std::vector<int>& order, std::vector<int>& counts) {
+  counts.clear();
+  std::vector<int> kept;
+  kept.reserve(order.size());
+  std::map<AlikeRowKey, std::size_t> line_of;
+  for (const int rank : order) {
+    const ArmoryPieceView& piece = ArmoryRowPiece(view, rank);
+    if (Foldable(piece)) {
+      const AlikeRowKey key{piece.alike,    static_cast<int>(piece.place), piece.holder, piece.worn,
+                            piece.bag_item, piece.in_equip_switch};
+      const auto [line, fresh] = line_of.try_emplace(key, kept.size());
+      if (!fresh) {
+        ++counts[line->second];
+        continue;
+      }
+    }
+    kept.push_back(rank);
+    counts.push_back(1);
+  }
+  order = std::move(kept);
+}
+
+void DrawArmoryGroupButton(ArmoryWindowState& state, const SkinArt& art) {
+  // LE LIBELLÉ DIT CE QUE LE CLIC FERA, comme au Storage ; l'identité ne
+  // change pas avec lui.
+  std::array<char, 64> label = {};
+  std::snprintf(label.data(), label.size(), "%s###grouper",
+                state.group_alike ? core::Tr("Dégrouper") : core::Tr("Grouper"));
+  ImGui::SameLine();
+  if (SkinSmallButton(label.data(), art)) {
+    state.group_alike = !state.group_alike;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltipFormat(
+        "%s", state.group_alike
+                  ? core::Tr("Les pièces identiques sont groupées. Cliquer pour les séparer.")
+                  : core::Tr("Cliquer pour grouper les pièces identiques. Une favorite, ou une "
+                             "pièce qu'un set cite, reste seule ; un geste sur une ligne groupée "
+                             "vise une seule de ses pièces."));
+  }
+}
 
 void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
                                  ArmoryWindowAction& action) {
@@ -550,7 +613,8 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   if (state.order_ready && state.order_revision == view.revision && state.order_search == needle &&
       state.order_family == state.family && state.order_wearable_only == state.wearable_only &&
       state.order_outside_sets_only == state.outside_sets_only &&
-      state.order_favorites_only == state.favorites_only && state.order_sort == state.sort &&
+      state.order_favorites_only == state.favorites_only &&
+      state.order_group_alike == state.group_alike && state.order_sort == state.sort &&
       state.order_sort_descending == state.sort_descending) {
     return;
   }
@@ -561,6 +625,7 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   state.order_wearable_only = state.wearable_only;
   state.order_outside_sets_only = state.outside_sets_only;
   state.order_favorites_only = state.favorites_only;
+  state.order_group_alike = state.group_alike;
   state.order_sort = state.sort;
   state.order_sort_descending = state.sort_descending;
 
@@ -583,6 +648,10 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
                                view.pieces[static_cast<std::size_t>(right)], state.sort,
                                state.sort_descending, view.sets) < 0;
   });
+  state.order_counts.clear();
+  if (state.group_alike) {
+    FoldArmoryAlike(view, state.order, state.order_counts);
+  }
 }
 
 void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
@@ -611,6 +680,7 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
       ArmoryPieceTable{.sort = &state.pieces_header,
                        .id = "##pieces",
                        .order = state.order,
+                       .counts = state.order_counts,
                        .empty_text = core::Tr("Aucune pièce ne répond à ces filtres."),
                        .height = table_height},
       action);

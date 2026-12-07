@@ -877,10 +877,11 @@ add_library(moonclient_armory STATIC
     items/armory_words.cpp)
 
 # `moonclient_settings` : sa page d'options retient la fenêtre d'une séance à
-# l'autre, et s'éprouve sur un vrai fichier de réglages.
+# l'autre, et s'éprouve sur un vrai fichier de réglages. `moonclient_items` :
+# les pièces identiques se groupent par la clé du Storage.
 target_link_libraries(moonclient_armory
     PUBLIC ro_core ro_net ro_render ro_render_gl ro_sim ro_ui ro_vfs moonclient_dolleffects
-           moonclient_itemfacts moonclient_settings
+           moonclient_itemfacts moonclient_items moonclient_settings
     PRIVATE ro_warnings)
 
 target_include_directories(moonclient_armory PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

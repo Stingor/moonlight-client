@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -19,6 +21,30 @@ namespace moonclient {
 //
 // 🔴 L'AFFICHAGE SEUL : le serveur garde ses cases séparées, et chaque retrait
 // ou rangement part case par case.
+
+// Les trois champs d'une option aléatoire, à plat.
+inline constexpr std::size_t kAlikeOptionFields = 3;
+
+// CE QUI SÉPARE DEUX EXEMPLAIRES aux yeux du joueur. ⚠ L'IDENTIFIANT UNIQUE
+// N'EN EST PAS : le client ne le reçoit pas, et c'est justement ce qu'on fond.
+// L'armurerie s'en sert aussi, sans l'étoile ni la partition.
+struct AlikeKey {
+  std::uint32_t item_id = 0;
+  bool identified = false;
+  bool damaged = false;
+  std::uint16_t bind_on_equip = 0;
+  std::int32_t rental_until_unix_s = 0;
+  std::uint8_t refine_level = 0;
+  std::uint8_t grade = 0;
+  std::array<std::uint32_t, ro::sim::kItemCardSlots> cards = {};
+  std::array<std::int32_t, ro::sim::kItemOptionSlots * kAlikeOptionFields> options = {};
+  bool favorite = false;
+  std::uint8_t partition = 0;
+
+  auto operator<=>(const AlikeKey&) const = default;
+};
+
+[[nodiscard]] AlikeKey AlikeKeyOf(const ro::sim::InventoryItem& item, bool favorite);
 
 // LA PLACE LIBRE DES DESTINATIONS, en cases : un objet qui ne s'empile pas en
 // prend une par exemplaire. Moins de zéro : capacité inconnue, rien ne borne.

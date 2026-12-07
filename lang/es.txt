@@ -26867,6 +26867,12 @@ tr: «{}» ocupa su casilla en «{}».
 fr: %d pièce(s) sur moi, dont %d portée(s)
 tr: %d pieza(s) sobre mí, %d de ellas equipada(s)
 
+fr: Les pièces identiques sont groupées. Cliquer pour les séparer.
+tr: Las piezas idénticas están agrupadas. Haz clic para separarlas.
+
+fr: Cliquer pour grouper les pièces identiques. Une favorite, ou une pièce qu'un set cite, reste seule ; un geste sur une ligne groupée vise une seule de ses pièces.
+tr: Haz clic para agrupar las piezas idénticas. Una favorita, o una pieza que usa un set, queda sola; un gesto sobre una línea agrupada actúa sobre una sola de sus piezas.
+
 fr: Ce personnage ne tient aucun équipement.
 tr: Este personaje no tiene ningún equipo.
 

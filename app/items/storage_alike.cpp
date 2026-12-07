@@ -17,28 +17,17 @@ using ro::sim::InventoryItem;
 
 namespace {
 
-// Les trois champs d'une option aléatoire, à plat.
-constexpr std::size_t kOptionFields = 3;
+// La place d'une ligne regroupée : celle de la case, bornée aux cases libres.
+void BoundRoom(std::optional<int>& room, int free_cells) {
+  if (free_cells < 0) {
+    return;
+  }
+  room = room.has_value() ? std::min(*room, free_cells) : free_cells;
+}
 
-// CE QUI SÉPARE DEUX EXEMPLAIRES aux yeux du joueur. ⚠ L'IDENTIFIANT UNIQUE
-// N'EN EST PAS : le client ne le reçoit pas, et c'est justement ce qu'on fond.
-struct AlikeKey {
-  std::uint32_t item_id = 0;
-  bool identified = false;
-  bool damaged = false;
-  std::uint16_t bind_on_equip = 0;
-  std::int32_t rental_until_unix_s = 0;
-  std::uint8_t refine_level = 0;
-  std::uint8_t grade = 0;
-  std::array<std::uint32_t, ro::sim::kItemCardSlots> cards = {};
-  std::array<std::int32_t, ro::sim::kItemOptionSlots * kOptionFields> options = {};
-  bool favorite = false;
-  std::uint8_t partition = 0;
+}  // namespace
 
-  auto operator<=>(const AlikeKey&) const = default;
-};
-
-[[nodiscard]] AlikeKey KeyOf(const InventoryItem& item, bool favorite) {
+AlikeKey AlikeKeyOf(const InventoryItem& item, bool favorite) {
   AlikeKey key{.item_id = item.item_id,
                .identified = item.identified,
                .damaged = item.damaged,
@@ -50,22 +39,12 @@ struct AlikeKey {
                .favorite = favorite,
                .partition = item.partition};
   for (std::size_t rank = 0; rank < item.options.size(); ++rank) {
-    key.options[rank * kOptionFields] = item.options[rank].id;
-    key.options[rank * kOptionFields + 1] = item.options[rank].value;
-    key.options[rank * kOptionFields + 2] = item.options[rank].param;
+    key.options[rank * kAlikeOptionFields] = item.options[rank].id;
+    key.options[rank * kAlikeOptionFields + 1] = item.options[rank].value;
+    key.options[rank * kAlikeOptionFields + 2] = item.options[rank].param;
   }
   return key;
 }
-
-// La place d'une ligne regroupée : celle de la case, bornée aux cases libres.
-void BoundRoom(std::optional<int>& room, int free_cells) {
-  if (free_cells < 0) {
-    return;
-  }
-  room = room.has_value() ? std::min(*room, free_cells) : free_cells;
-}
-
-}  // namespace
 
 int FreeCellsOf(const ro::sim::Inventory& holder) noexcept {
   if (holder.capacity() <= 0) {
@@ -91,7 +70,7 @@ void StorageAlikeGroups::Fold(std::vector<ro::ui::InventoryCellView>& cells,
       kept_slots.emplace_back();
       continue;
     }
-    const auto [row, fresh] = row_of.try_emplace(KeyOf(*item, cell.favorite), kept.size());
+    const auto [row, fresh] = row_of.try_emplace(AlikeKeyOf(*item, cell.favorite), kept.size());
     if (fresh) {
       kept.push_back(cell);
       kept_slots.push_back({cell.client_slot});

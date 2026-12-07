@@ -51,6 +51,7 @@ struct Session {
   state.wearable_only = true;
   state.outside_sets_only = true;
   state.favorites_only = true;
+  state.group_alike = true;
   // Le dernier tri : son rang se relit.
   state.sort = ArmorySort::kFavorite;
   state.sort_descending = true;
@@ -88,6 +89,7 @@ TEST_CASE("Armurerie : l'onglet, les tris et les filtres reviennent à la séanc
   CHECK(state.wearable_only);
   CHECK(state.outside_sets_only);
   CHECK(state.favorites_only);
+  CHECK(state.group_alike);
   CHECK(state.sort == tuned.sort);
   CHECK(state.sort_descending);
   CHECK(state.on_me_header.key == tuned.on_me_header.key);
