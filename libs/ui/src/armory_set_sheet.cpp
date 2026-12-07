@@ -691,10 +691,10 @@ void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const 
     DrawLayerSwitch(state, set, tally, art);
     // L'AIDE, tant qu'une place attend sa pièce et qu'un clic peut la donner.
     if (set.locked) {
-      FaintText(ArmorySetLockedReason());
+      FaintWrapped(ArmorySetLockedReason());
     } else if (!ArmoryGesturesShut(view) && !set.pending &&
                ArmorySetHasFreePlace(state, view, set)) {
-      FaintText(core::Tr("Cliquez sur une place pour y mettre une pièce de l'armurerie."));
+      FaintWrapped(core::Tr("Cliquez sur une place pour y mettre une pièce de l'armurerie."));
     }
     DrawPlaces(state, view, set, action);
     DrawArmoryClearPlaceZone(view, set, action);

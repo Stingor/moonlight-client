@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cfloat>
+#include <cmath>
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -319,7 +320,7 @@ void DrawTabs(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& a
   if (view.journal != nullptr &&
       ImGui::BeginTabItem(label.data(), nullptr, flags_for(ArmoryTab::kJournal))) {
     state.tab = ArmoryTab::kJournal;
-    DrawArmoryJournalTab(view, art, bottom_room, action);
+    DrawArmoryJournalTab(state, view, art, bottom_room, action);
     ImGui::EndTabItem();
   }
   EndSkinTabBar();
@@ -410,6 +411,24 @@ const char* ArmoryFamilyLabel(ArmoryFamily family) {
       return core::Tr("Costumes");
   }
   return "";
+}
+
+void NoteArmoryLeastWidth(ArmoryWindowState& state, float line_right) {
+  // CE QUI DÉPASSE LE BORD DE LA FENÊTRE COURANTE s'ajoute à la largeur de
+  // l'armurerie, et ce qui y tient s'en retranche : la mesure vaut aussi dans
+  // une fenêtre-enfant, sa barre de défilement comprise. ImGui tronque la
+  // taille d'une fenêtre à l'entier : l'arrondi se fait vers le haut.
+  const ImGuiWindow* here = ImGui::GetCurrentWindow();
+  const float needed = here->RootWindow->Size.x + (line_right - here->WorkRect.Max.x);
+  state.least_width = std::max(state.least_width, std::ceil(needed));
+}
+
+float ArmoryTableMargins(int columns) {
+  const ImGuiStyle& style = ImGui::GetStyle();
+  // Le cadre : un trait de chaque côté.
+  constexpr float kOuterBorders = 2.0F;
+  return static_cast<float>(columns) * 2.0F * style.CellPadding.x + kOuterBorders +
+         style.ScrollbarSize;
 }
 
 void DrawArmoryMark(ImDrawList* into, ImVec2 center, float radius, ArmoryMark mark) {
@@ -559,10 +578,11 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
   ImGui::SetNextWindowSize(ImVec2(Px(kArmoryFirstWidthPixels), Px(kArmoryFirstHeightPixels)),
                            ImGuiCond_FirstUseEver);
   ImGui::SetNextWindowSizeConstraints(
-      ImVec2(Px(kArmoryLeastWidthPixels),
+      ImVec2(std::max(Px(kArmoryLeastWidthPixels), state.least_width),
              std::max(Px(kArmoryLeastHeightPixels), state.least_height)),
       ImVec2(FLT_MAX, FLT_MAX));
   state.least_height = 0.0F;
+  state.least_width = 0.0F;
   SetNextWindowBulletClickable(core::Tr("Menu de l'armurerie"));
   state.shown = true;
   const bool body_shown = BeginSkinnedWindow(state.title.c_str(), &state.open, art);

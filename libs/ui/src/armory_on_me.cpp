@@ -41,7 +41,7 @@ void DrawCountLine(ArmoryWindowState& state, const ArmoryView& view, const SkinA
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(count.data());
   DrawArmoryGroupButton(state, art);
-  DrawArmoryStoreUnwornButton(view, art, action);
+  DrawArmoryStoreUnwornButton(state, view, art, action);
 }
 
 }  // namespace

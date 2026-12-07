@@ -276,7 +276,7 @@ void DrawTierBar(const ArmoryLooksState& looks, const ArmoryLooksView& view) {
     return;
   }
   if (progress.next != nullptr) {
-    FaintText(ArmoryLookNextTierLabel(*progress.next, tally.acquired));
+    FaintWrapped(ArmoryLookNextTierLabel(*progress.next, tally.acquired).c_str());
   } else {
     FaintText(core::Tr("Tous les paliers sont atteints."));
   }
@@ -506,7 +506,7 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
   DrawSlotFilters(looks, art);
   DrawTierBar(looks, view);
   if (view.looks.empty() && view.failed) {
-    FaintText(
+    FaintWrapped(
         core::Tr("La collection n'est pas arrivée : refermez puis rouvrez l'armurerie "
                  "pour la redemander."));
   } else if (view.looks.empty()) {

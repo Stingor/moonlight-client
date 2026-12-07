@@ -47,8 +47,8 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
 
 // L'onglet Sur moi : les pièces que le personnage connecté tient.
 // L'ONGLET JOURNAL (armory_journal.cpp) : `view.journal` non nul.
-void DrawArmoryJournalTab(const ArmoryView& view, const SkinArt& art, float bottom_room,
-                          ArmoryWindowAction& action);
+void DrawArmoryJournalTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                          float bottom_room, ArmoryWindowAction& action);
 
 void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                        float bottom_room, ArmoryWindowAction& action);
@@ -119,9 +119,9 @@ void DrawArmoryGroupPrompt(ArmoryWindowState& state, const ArmoryView& view, con
 void DrawArmoryGroupButton(ArmoryWindowState& state, const SkinArt& art);
 
 // « Ranger l'équipement non porté », avec son compte, calé à droite de la
-// ligne en cours.
-void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
-                                 ArmoryWindowAction& action);
+// ligne en cours ; la fenêtre ne se rétrécit pas sous la ligne entière.
+void DrawArmoryStoreUnwornButton(ArmoryWindowState& state, const ArmoryView& view,
+                                 const SkinArt& art, ArmoryWindowAction& action);
 
 // L'onglet Sets : la grille, ou la fiche du set ouvert.
 void DrawArmorySetsTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
@@ -204,6 +204,15 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 // suit, pied de la fenêtre compris, et la marge du bas. Voir
 // `ArmoryWindowState::least_height`.
 void NoteArmoryLeastHeight(ArmoryWindowState& state, float table, float below);
+
+// UNE LIGNE DE LA FENÊTRE COURANTE DIT OÙ ELLE FINIT, en x d'écran, posée à
+// sa largeur naturelle : l'armurerie ne se rétrécit pas sous ce qui la
+// laisse entière. Voir `ArmoryWindowState::least_width`.
+void NoteArmoryLeastWidth(ArmoryWindowState& state, float line_right);
+
+// CE QU'UNE TABLE DE `columns` COLONNES AJOUTE À LEURS LARGEURS : les marges
+// de chaque cellule, le cadre et la barre de défilement.
+[[nodiscard]] float ArmoryTableMargins(int columns);
 
 // LA VUE D'UN RANG DE LIGNE : dans `ArmoryView::pieces`, puis, au-delà de
 // leur nombre, dans `ArmoryView::bag_items`.

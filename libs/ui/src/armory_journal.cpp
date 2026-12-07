@@ -3,6 +3,8 @@
 
 #include "ro/ui/armory_journal.h"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -55,12 +57,47 @@ enum class JournalColumn : std::uint8_t { kWhen, kWords, kItem, kSet, kWho, kCou
   return static_cast<int>(column);
 }
 
-// Les colonnes, en pixels d'art ; le geste prend le reste.
-// L'heure tient « jj/mm/aaaa hh:mm » : une ligne d'une autre année le dit.
+// LES COLONNES SE PARTAGENT CE QUE L'HEURE LAISSE, en parts de la largeur :
+// aucune ne prend la place d'une autre quand la fenêtre se rétrécit. L'heure
+// tient « jj/mm/aaaa hh:mm ». Chacune garde au moins son plancher, en pixels
+// d'art.
 constexpr float kWhenColumnPixels = 128.0F;
-constexpr float kItemColumnPixels = 170.0F;
-constexpr float kSetColumnPixels = 110.0F;
-constexpr float kWhoColumnPixels = 96.0F;
+
+struct StretchColumn {
+  float share = 0.0F;
+  float least_pixels = 0.0F;
+};
+
+constexpr std::size_t kStretchColumnCount = static_cast<std::size_t>(JournalColumn::kCount) -
+                                            static_cast<std::size_t>(JournalColumn::kWords);
+
+// Dans l'ordre des colonnes, depuis le geste.
+constexpr std::array<StretchColumn, kStretchColumnCount> kStretchColumns = {{
+    {.share = 240.0F, .least_pixels = 120.0F},
+    {.share = 170.0F, .least_pixels = 64.0F},
+    {.share = 110.0F, .least_pixels = 64.0F},
+    {.share = 96.0F, .least_pixels = 64.0F},
+}};
+
+[[nodiscard]] constexpr float ShareOf(JournalColumn column) noexcept {
+  return kStretchColumns[static_cast<std::size_t>(column) -
+                         static_cast<std::size_t>(JournalColumn::kWords)]
+      .share;
+}
+
+// LA PLACE QU'ELLES DEMANDENT ENSEMBLE : le partage étant au prorata, c'est
+// la colonne dont le plancher pèse le plus contre sa part qui la fixe.
+[[nodiscard]] constexpr float LeastStretchRoomPixels() noexcept {
+  float shares = 0.0F;
+  for (const StretchColumn& column : kStretchColumns) {
+    shares += column.share;
+  }
+  float room = 0.0F;
+  for (const StretchColumn& column : kStretchColumns) {
+    room = std::max(room, column.least_pixels * shares / column.share);
+  }
+  return room;
+}
 
 // UNE LIGNE : son heure, en feuille ou en nœud qui replie les siennes. Vrai
 // quand le nœud est ouvert.
@@ -88,7 +125,12 @@ constexpr float kWhoColumnPixels = 96.0F;
   return folds && opened;
 }
 
-void DrawLines(const ArmoryJournalView& journal, const SkinArt& art, float below) {
+void DrawLines(ArmoryWindowState& state, const ArmoryJournalView& journal, const SkinArt& art,
+               float below) {
+  const float when_width = Px(kWhenColumnPixels);
+  NoteArmoryLeastWidth(state, ImGui::GetCursorScreenPos().x +
+                                  ArmoryTableMargins(ColumnRank(JournalColumn::kCount)) +
+                                  when_width + Px(LeastStretchRoomPixels()));
   const auto flags = ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuter |
                      ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
                      ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable;
@@ -97,14 +139,15 @@ void DrawLines(const ArmoryJournalView& journal, const SkinArt& art, float below
     return;
   }
   ImGui::TableSetupScrollFreeze(0, 1);
-  ImGui::TableSetupColumn(core::Tr("Heure"), ImGuiTableColumnFlags_WidthFixed,
-                          Px(kWhenColumnPixels));
-  ImGui::TableSetupColumn(core::Tr("Geste"), ImGuiTableColumnFlags_WidthStretch);
-  ImGui::TableSetupColumn(core::Tr("Pièce"), ImGuiTableColumnFlags_WidthFixed,
-                          Px(kItemColumnPixels));
-  ImGui::TableSetupColumn(core::Tr("Set"), ImGuiTableColumnFlags_WidthFixed, Px(kSetColumnPixels));
-  ImGui::TableSetupColumn(core::Tr("Personnage"), ImGuiTableColumnFlags_WidthFixed,
-                          Px(kWhoColumnPixels));
+  ImGui::TableSetupColumn(core::Tr("Heure"), ImGuiTableColumnFlags_WidthFixed, when_width);
+  ImGui::TableSetupColumn(core::Tr("Geste"), ImGuiTableColumnFlags_WidthStretch,
+                          ShareOf(JournalColumn::kWords));
+  ImGui::TableSetupColumn(core::Tr("Pièce"), ImGuiTableColumnFlags_WidthStretch,
+                          ShareOf(JournalColumn::kItem));
+  ImGui::TableSetupColumn(core::Tr("Set"), ImGuiTableColumnFlags_WidthStretch,
+                          ShareOf(JournalColumn::kSet));
+  ImGui::TableSetupColumn(core::Tr("Personnage"), ImGuiTableColumnFlags_WidthStretch,
+                          ShareOf(JournalColumn::kWho));
   ImGui::TableHeadersRow();
   for (const ArmoryLogGroup& group : ArmoryLogGroupsOf(journal.lines)) {
     if (!DrawRow(journal.lines[group.head], group.count > 0)) {
@@ -121,8 +164,8 @@ void DrawLines(const ArmoryJournalView& journal, const SkinArt& art, float below
 
 }  // namespace
 
-void DrawArmoryJournalTab(const ArmoryView& view, const SkinArt& art, float bottom_room,
-                          ArmoryWindowAction& action) {
+void DrawArmoryJournalTab(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                          float bottom_room, ArmoryWindowAction& action) {
   const ArmoryJournalView& journal = *view.journal;
   const bool may_ask = !journal.asking && !ArmoryGesturesShut(view);
   ImGui::BeginDisabled(!may_ask);
@@ -141,7 +184,7 @@ void DrawArmoryJournalTab(const ArmoryView& view, const SkinArt& art, float bott
   }
   // « PLUS ANCIENNES » SOUS LA TABLE, à la place que garde le pied.
   const float spacing = ImGui::GetStyle().ItemSpacing.y;
-  DrawLines(journal, art, bottom_room + SkinSmallButtonHeight(art) + 2.0F * spacing);
+  DrawLines(state, journal, art, bottom_room + SkinSmallButtonHeight(art) + 2.0F * spacing);
   if (journal.more) {
     ImGui::BeginDisabled(!may_ask);
     if (SkinSmallButton(core::Tr("Plus anciennes"), art)) {

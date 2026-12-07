@@ -83,6 +83,12 @@ inline void FaintText(std::string_view text) {
   ColoredText(ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled), text);
 }
 
+// LA MÊME, REPLIÉE au bord de la fenêtre : une aide qui ne sort pas par la
+// droite quand la fenêtre se rétrécit. Voir `ColoredWrapped`.
+inline void FaintWrapped(const char* text) {
+  ColoredWrapped(ImGui::GetColorU32(ImGuiCol_TextDisabled), text);
+}
+
 // La largeur d'une vue de texte dans la police et à la taille COURANTES
 // d'ImGui, en pixels d'écran, arrondie au pixel supérieur comme ImGui le fait.
 // La borne est la fin de la vue, et non un octet nul, comme pour

@@ -36,6 +36,11 @@ struct ArmoryWindowState {
   // mesurée à l'image précédente : la fenêtre ne descend pas en dessous.
   // Zéro pour un onglet qui se contente de la taille minimale.
   float least_height = 0.0F;
+  // LA LARGEUR SOUS LAQUELLE UNE LIGNE DE L'ONGLET MONTRÉ SORTIRAIT PAR LA
+  // DROITE, de même : une table et ses colonnes fixes, une rangée de boutons
+  // qui ne passe pas à la ligne. Elle suit l'échelle de l'interface et la
+  // langue, que nulle largeur fixe ne suit.
+  float least_width = 0.0F;
   bool raise = false;
   // L'onglet montré, tel que la barre l'a dit à la dernière image.
   ArmoryTab tab = ArmoryTab::kSets;

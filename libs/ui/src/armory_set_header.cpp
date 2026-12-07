@@ -6,6 +6,7 @@
 #include <string>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
 #include "ro/ui/armory_set_model.h"
@@ -30,6 +31,14 @@ constexpr float kChipRounding = 4.0F;
 // bouton, et le menu de son choix.
 constexpr float kSwatchShare = 0.6F;
 constexpr const char* kHueMenuId = "##marque";
+
+// UN ÉLÉMENT DE `width` TIENT-IL ENCORE À DROITE DU DERNIER, sur sa ligne ?
+// Sinon il passe à la ligne : un `SameLine` suivi d'un retour laisserait la
+// ligne finir au-delà du bord, de l'espacement qu'il a ajouté.
+[[nodiscard]] bool StaysOnLine(float width) {
+  return ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + width <=
+         ImGui::GetCurrentWindow()->WorkRect.Max.x;
+}
 
 }  // namespace
 
@@ -160,14 +169,14 @@ void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const
         into, ImVec2(at.x + padding, at.y + (height - ImGui::GetTextLineHeight()) * 0.5F), width,
         ImGui::GetColorU32(ImGuiCol_Text), set.job);
   }
+  // LES BOUTONS NE PASSENT PAS À LA LIGNE : la fenêtre tient leur rangée.
+  NoteArmoryLeastWidth(state, ImGui::GetItemRectMax().x);
   // Les comptes se calent à droite s'ils tiennent, sinon à la ligne.
   const std::string counts = ArmorySetCounts(tally);
   const float width = TextWidth(counts);
-  ImGui::SameLine();
-  if (ImGui::GetContentRegionAvail().x >= width) {
+  if (StaysOnLine(width)) {
+    ImGui::SameLine();
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - width);
-  } else {
-    ImGui::NewLine();
   }
   ImGui::AlignTextToFramePadding();
   FaintText(counts);

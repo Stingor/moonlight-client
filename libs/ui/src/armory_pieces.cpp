@@ -88,6 +88,8 @@ constexpr float kSortComboPixels = 120.0F;
 // pixels d'art. La colonne de la pièce prend ce qui reste.
 constexpr float kSetsColumnPixels = 130.0F;
 constexpr float kPlaceColumnPixels = 110.0F;
+// Ce que la colonne de la pièce garde au moins quand la fenêtre se rétrécit.
+constexpr float kLeastPieceColumnPixels = 120.0F;
 // Les lignes qu'une table garde au moins, quelle que soit la fenêtre.
 constexpr float kArmoryLeastTableRows = 2.0F;
 
@@ -368,14 +370,18 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
                      ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
                      ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable |
                      ImGuiTableFlags_Sortable | ImGuiTableFlags_SortTristate;
-  if (!ImGui::BeginTable(table.id, kArmoryColumnCount, flags, ImVec2(0.0F, table.height))) {
-    return;
-  }
   // « Prendre » et « Équiper » côte à côte, ou « Ranger » seul.
   const float gesture_width =
       std::max(SkinSmallButtonWidth(core::Tr("Prendre"), art) + ImGui::GetStyle().ItemSpacing.x +
                    SkinSmallButtonWidth(core::Tr("Équiper"), art),
                SkinSmallButtonWidth(core::Tr("Ranger"), art));
+  NoteArmoryLeastWidth(state, ImGui::GetCursorScreenPos().x +
+                                  ArmoryTableMargins(kArmoryColumnCount) + ArmoryStarColumnWidth() +
+                                  Px(kLeastPieceColumnPixels) + Px(kSetsColumnPixels) +
+                                  Px(kPlaceColumnPixels) + gesture_width);
+  if (!ImGui::BeginTable(table.id, kArmoryColumnCount, flags, ImVec2(0.0F, table.height))) {
+    return;
+  }
   ImGui::TableSetupScrollFreeze(0, 1);
   // L'ÉTOILE : une colonne étroite, triable — les favorites d'abord.
   ImGui::TableSetupColumn("###etoile",
@@ -536,7 +542,7 @@ void DrawCountLine(ArmoryWindowState& state, const ArmoryView& view, const SkinA
     SkinTooltipFormat("%s", state.pieces_grid ? core::Tr("Montrer les pièces en liste")
                                               : core::Tr("Montrer les pièces en grille d'icônes"));
   }
-  DrawArmoryStoreUnwornButton(view, art, action);
+  DrawArmoryStoreUnwornButton(state, view, art, action);
 }
 
 // CE QUI SÉPARE DEUX LIGNES DE MÊME SORTE : l'endroit et qui la tient, portée
@@ -613,13 +619,14 @@ void DrawArmoryGroupButton(ArmoryWindowState& state, const SkinArt& art) {
   }
 }
 
-void DrawArmoryStoreUnwornButton(const ArmoryView& view, const SkinArt& art,
-                                 ArmoryWindowAction& action) {
+void DrawArmoryStoreUnwornButton(ArmoryWindowState& state, const ArmoryView& view,
+                                 const SkinArt& art, ArmoryWindowAction& action) {
   std::array<char, 128> store = {};
   std::snprintf(store.data(), store.size(), "%s (%d)###ranger_non_porte",
                 core::Tr("Ranger l'équipement non porté"), view.unworn_count);
   const float width = SkinSmallButtonWidth(store.data(), art);
   ImGui::SameLine();
+  NoteArmoryLeastWidth(state, ImGui::GetCursorScreenPos().x + width);
   ImGui::SetCursorPosX(ImGui::GetCursorPosX() +
                        std::max(0.0F, ImGui::GetContentRegionAvail().x - width));
   ImGui::BeginDisabled(ArmoryGesturesShut(view) || view.unworn_count <= 0);
