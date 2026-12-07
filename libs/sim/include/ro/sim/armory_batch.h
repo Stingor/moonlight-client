@@ -18,11 +18,13 @@ namespace ro::sim {
 // de requête que son verdict rend tel quel.
 //
 // 🔴 LE VERDICT D'UNE COMMANDE dit les entrées faites (`count`), les autres,
-// le premier refus (`result`) et le RANG de l'entrée refusée (`piece_no`, de
-// 1 à n). Un refus propre à une entrée n'arrête pas le groupe ; un refus qui
-// tient à la session (armurerie fermée, échange en cours…) l'arrête, et rien
-// de ce qui est fait n'est défait. Un refus pour la vitesse rejoue la même
-// commande, au pas suivant.
+// le premier refus (`result`), et dans `piece_no` le RANG de l'entrée refusée
+// (de 1 à n), puis le rang et le refus de l'entrée qui a ARRÊTÉ la commande.
+// Un refus propre à une entrée n'arrête pas le groupe ; un refus qui tient à
+// la session (armurerie fermée, échange en cours, Inventory plein…) l'arrête,
+// et rien de ce qui est fait n'est défait. L'arrêt se lit à part du premier
+// refus : un refus de pièce peut le précéder dans la même commande. Un refus
+// pour la vitesse rejoue la même commande, au pas suivant.
 //
 // ⚠ IL N'APPLIQUE RIEN : les pièces bougent quand leurs trames arrivent dans
 // `Armory`. Il ne tient que la file, la commande en vol et le bilan.
@@ -37,6 +39,15 @@ inline constexpr std::uint32_t kArmoryWithdrawManyUnitsPerEntry = 2;
 inline constexpr std::uint32_t kArmoryWithdrawManyUnitsBase = 1;
 inline constexpr std::uint32_t kArmoryDepositManyUnitsPerEntry = 4;
 inline constexpr std::uint32_t kArmoryDepositManyUnitsBase = 2;
+
+// LE `piece_no` DU VERDICT D'UNE COMMANDE GROUPÉE : le rang du premier refus
+// dans ses seize bits bas, le rang de l'entrée qui a arrêté la commande dans
+// l'octet 2, et ce refus dans l'octet 3. Sans arrêt, ces deux octets sont
+// nuls.
+inline constexpr std::uint32_t kArmoryManyRankMask = 0xFFFF;
+inline constexpr unsigned kArmoryManyStopShift = 16;
+inline constexpr unsigned kArmoryManyStopResultShift = 24;
+inline constexpr std::uint32_t kArmoryManyByteMask = 0xFF;
 
 // Le délai entre deux commandes d'un groupe, `entries` étant la taille de
 // celle qui vient de partir.
@@ -63,6 +74,9 @@ struct ArmoryBatchTally {
   std::uint32_t first_refused_entry = 0;
   // Arrêté avant la fin : un refus de session, ou plus de réponse.
   bool stopped = false;
+  // LE REFUS QUI A ARRÊTÉ LE GROUPE, que le premier refus peut masquer ;
+  // `kOk` sans arrêt du serveur.
+  ArmoryResult stop_refusal = ArmoryResult::kOk;
 };
 
 class ArmoryBatch {

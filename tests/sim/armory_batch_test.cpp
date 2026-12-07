@@ -1,6 +1,6 @@
 // UN GESTE GROUPÉ DE L'ARMURERIE : la file découpée par seize, une commande en
 // vol à la fois, au pas du serveur, et le bilan — les faites, les autres, le
-// premier refus et l'entrée qu'il vise.
+// premier refus et l'entrée qu'il vise, et l'arrêt que le serveur dit à part.
 
 #include "ro/sim/armory_batch.h"
 
@@ -45,6 +45,14 @@ constexpr std::uint32_t kFirstPiece = 100;
                        .piece_no = rank,
                        .count = static_cast<std::uint16_t>(done),
                        .remaining = static_cast<std::uint16_t>(chunk.entries.size() - done)};
+}
+
+// LE `piece_no` D'UN VERDICT GROUPÉ : le rang du premier refus, celui de
+// l'arrêt et son refus.
+[[nodiscard]] std::uint32_t ManyRanks(std::uint32_t refused_rank, std::uint32_t stopped_rank,
+                                      ArmoryResult stop) {
+  return refused_rank | (stopped_rank << ro::sim::kArmoryManyStopShift) |
+         (static_cast<std::uint32_t>(stop) << ro::sim::kArmoryManyStopResultShift);
 }
 
 // Envoie la commande due à `now_ms`, qui doit l'être.
@@ -136,7 +144,51 @@ TEST_CASE("Geste groupé : un refus de session arrête le groupe, sans rien déf
   CHECK(batch.tally().not_done == static_cast<int>(kTwenty - 4));
   CHECK(batch.tally().first_refusal == ArmoryResult::kInventoryFull);
   CHECK(batch.tally().first_refused_entry == kFirstPiece + 4);
+  CHECK(batch.tally().stop_refusal == ArmoryResult::kInventoryFull);
   CHECK_FALSE(batch.Holds(ArmoryCommand::kWithdrawMany, kFirstPiece + kTwenty - 1));
+}
+
+TEST_CASE("Geste groupé : l'arrêt dit à part n'est pas masqué par un refus de pièce",
+          "[sim][armory][batch]") {
+  SECTION("prendre : une pièce inconnue en 2e, l'Inventory plein en 3e") {
+    // Le cas du robot du serveur : NO_PIECE au rang 2, arrêt au rang 3 sur
+    // INVENTORY_FULL, une prise.
+    ArmoryBatch batch;
+    REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
+    const ArmoryBatchChunk first = SendDue(batch, kNowMs);
+    REQUIRE(batch.ReceiveVerdict(VerdictOf(first, 1, ArmoryResult::kNoPiece,
+                                           ManyRanks(2, 3, ArmoryResult::kInventoryFull))));
+    CHECK_FALSE(batch.running());
+    CHECK(batch.tally().stopped);
+    CHECK(batch.tally().done == 1);
+    CHECK(batch.tally().not_done == static_cast<int>(kTwenty - 1));
+    CHECK(batch.tally().first_refusal == ArmoryResult::kNoPiece);
+    CHECK(batch.tally().first_refused_entry == kFirstPiece + 1);
+    CHECK(batch.tally().stop_refusal == ArmoryResult::kInventoryFull);
+    CHECK_FALSE(batch.Due(kNowMs + ro::sim::kArmoryManyCadenceMs).has_value());
+  }
+  SECTION("ranger : une location en 1re, la base en échec en 2e") {
+    ArmoryBatch batch;
+    REQUIRE(batch.Start(ArmoryCommand::kDepositMany, Pieces(3)));
+    const ArmoryBatchChunk first = SendDue(batch, kNowMs);
+    REQUIRE(batch.ReceiveVerdict(
+        VerdictOf(first, 0, ArmoryResult::kRental, ManyRanks(1, 2, ArmoryResult::kFail))));
+    CHECK(batch.tally().stopped);
+    CHECK(batch.tally().not_done == 3);
+    CHECK(batch.tally().first_refusal == ArmoryResult::kRental);
+    CHECK(batch.tally().first_refused_entry == kFirstPiece);
+    CHECK(batch.tally().stop_refusal == ArmoryResult::kFail);
+  }
+  SECTION("sans arrêt, un refus de pièce laisse le groupe continuer") {
+    ArmoryBatch batch;
+    REQUIRE(batch.Start(ArmoryCommand::kWithdrawMany, Pieces(kTwenty)));
+    const ArmoryBatchChunk first = SendDue(batch, kNowMs);
+    REQUIRE(batch.ReceiveVerdict(VerdictOf(first, kArmoryManyMost - 1, ArmoryResult::kNoPiece,
+                                           ManyRanks(2, 0, ArmoryResult::kOk))));
+    CHECK(batch.running());
+    CHECK(batch.tally().first_refused_entry == kFirstPiece + 1);
+    CHECK(batch.tally().stop_refusal == ArmoryResult::kOk);
+  }
 }
 
 TEST_CASE("Geste groupé : trop vite, la même commande repart au pas suivant",

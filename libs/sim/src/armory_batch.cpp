@@ -117,14 +117,23 @@ bool ArmoryBatch::ReceiveVerdict(const ArmoryVerdict& verdict) {
   const std::size_t done = std::min<std::size_t>(verdict.count, sent);
   tally_.done += static_cast<int>(done);
   tally_.not_done += static_cast<int>(sent - done);
+  const std::uint32_t refused_rank = verdict.piece_no & kArmoryManyRankMask;
+  const std::uint32_t stopped_rank =
+      (verdict.piece_no >> kArmoryManyStopShift) & kArmoryManyByteMask;
+  const auto stop = static_cast<ArmoryResult>(verdict.piece_no >> kArmoryManyStopResultShift);
   if (verdict.result != ArmoryResult::kOk && tally_.first_refusal == ArmoryResult::kOk) {
     tally_.first_refusal = verdict.result;
-    if (verdict.piece_no >= 1 && verdict.piece_no <= sent) {
-      tally_.first_refused_entry = entries_[next_ + verdict.piece_no - 1];
+    if (refused_rank >= 1 && refused_rank <= sent) {
+      tally_.first_refused_entry = entries_[next_ + refused_rank - 1];
     }
   }
   next_ += sent;
-  if (verdict.result != ArmoryResult::kOk && !ArmoryRefusalIsPerEntry(verdict.result)) {
+  // L'ARRÊT DIT PAR LE SERVEUR, ou, sans lui, un premier refus de session :
+  // celui-là arrête aussi la commande où il tombe.
+  const bool session_refused =
+      verdict.result != ArmoryResult::kOk && !ArmoryRefusalIsPerEntry(verdict.result);
+  if (stopped_rank != 0 || session_refused) {
+    tally_.stop_refusal = stopped_rank != 0 && stop != ArmoryResult::kOk ? stop : verdict.result;
     tally_.not_done += static_cast<int>(entries_.size() - next_);
     next_ = entries_.size();
     Finish(true);

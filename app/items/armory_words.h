@@ -63,8 +63,9 @@ struct ArmorySubject {
 
 // LE GESTE GROUPÉ : sa marche tant qu'il court, puis son bilan — les pièces
 // faites sur les demandées, le premier refus et la pièce qu'il vise
-// (`refused_name`, vide sans nom), ou, arrêté sans refus du serveur, ce qui
-// l'a arrêté (`stop_reason`).
+// (`refused_name`, vide sans nom) puis, s'il en diffère, le refus qui a arrêté
+// le groupe ; ou, arrêté sans refus du serveur, ce qui l'a arrêté
+// (`stop_reason`).
 [[nodiscard]] ArmoryNotice ArmoryGroupNotice(const ro::sim::ArmoryBatchTally& tally, bool running,
                                              std::string_view refused_name,
                                              std::string_view stop_reason);

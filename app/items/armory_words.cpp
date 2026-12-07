@@ -277,6 +277,11 @@ ArmoryNotice ArmoryGroupNotice(const ro::sim::ArmoryBatchTally& tally, bool runn
     text += refused_name.empty()
                 ? reason
                 : BracesFilled(Tr("Première refusée, « {} » : {}"), {refused_name, reason});
+    // L'ARRÊT QUE LE PREMIER REFUS MASQUAIT se dit à sa suite.
+    if (tally.stop_refusal != ArmoryResult::kOk && tally.stop_refusal != tally.first_refusal) {
+      text += " ";
+      text += BracesFilled(Tr("Groupe arrêté : {}"), {ArmoryRefusalText(tally.stop_refusal)});
+    }
   } else if (!stop_reason.empty()) {
     text += " ";
     text += stop_reason;

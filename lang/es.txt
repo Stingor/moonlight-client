@@ -27188,6 +27188,9 @@ tr: {} de {} pieza(s) guardada(s).
 fr: Première refusée, « {} » : {}
 tr: Primera rechazada, «{}»: {}
 
+fr: Groupe arrêté : {}
+tr: Grupo detenido: {}
+
 fr: Un geste groupé est déjà en cours : attendez qu'il finisse.
 tr: Ya hay una acción de grupo en curso: espera a que termine.
 

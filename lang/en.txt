@@ -27188,6 +27188,9 @@ tr: {} of {} piece(s) stored.
 fr: Première refusée, « {} » : {}
 tr: First refused, "{}": {}
 
+fr: Groupe arrêté : {}
+tr: Group stopped: {}
+
 fr: Un geste groupé est déjà en cours : attendez qu'il finisse.
 tr: A group action is already running: wait for it to finish.
 

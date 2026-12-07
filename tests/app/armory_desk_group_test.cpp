@@ -2,7 +2,8 @@
 // ligne groupée part par seize, une commande à la fois et au pas du serveur,
 // ses pièces attendent jusqu'à leur tour, sa marche se dit, puis son bilan —
 // les faites sur les demandées, et le premier refus au nom de sa pièce. Un
-// refus de session l'arrête, une place du sac qui a changé — fût-ce pendant la
+// refus de session l'arrête, et se dit même quand un refus de pièce le précède ;
+// une place du sac qui a changé — fût-ce pendant la
 // question « combien » — ne part pas, et un second groupe attend que le
 // premier finisse.
 
@@ -232,6 +233,28 @@ TEST_CASE("Armurerie, geste groupé : un refus de session l'arrête", "[app][arm
   CHECK(bench.desk.notice() == "4 pièce(s) prise(s) sur 20. Première refusée, « " +
                                    std::string(kDaggerName) + " » : Votre Inventory est plein.");
   CHECK_FALSE(bench.desk.armory().PiecePending(kFirstPiece + kTwenty - 1));
+  bench.now_ms += kLongAfterMs;
+  bench.Do();
+  CHECK(bench.Command(kTail, kSilenceMs).empty());
+}
+
+TEST_CASE("Armurerie, geste groupé : l'arrêt qu'un refus de pièce précède se dit aussi",
+          "[app][armory][group]") {
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kWithdrawMany, .entries = Stored(kTwenty)});
+  const std::vector<std::uint8_t> first = bench.Command(kArmoryManyMost);
+  // UNE PIÈCE INCONNUE AU RANG 2, puis l'Inventory plein au rang 3 : une prise.
+  const std::uint32_t ranks =
+      2U | (3U << ro::sim::kArmoryManyStopShift) |
+      (std::uint32_t{Wire(ArmoryResult::kInventoryFull)} << ro::sim::kArmoryManyStopResultShift);
+  bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(first, kArgAt), 1, kArmoryManyMost - 1,
+                         ArmoryResult::kNoPiece, ranks));
+  CHECK(bench.desk.notice() ==
+        "1 pièce(s) prise(s) sur 20. Première refusée, « " + std::string(kDaggerName) +
+            " » : " + moonclient::ArmoryRefusalText(ArmoryResult::kNoPiece) +
+            " Groupe arrêté : " + moonclient::ArmoryRefusalText(ArmoryResult::kInventoryFull));
+  CHECK_FALSE(bench.desk.armory().batch().running());
   bench.now_ms += kLongAfterMs;
   bench.Do();
   CHECK(bench.Command(kTail, kSilenceMs).empty());
