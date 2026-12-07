@@ -19602,25 +19602,52 @@ quests:
   11038:
     title: Meet the Dead
     summary: Deliver Erious' message to Elly
-    description: Please let Elly know that what happened a month ago was all my fault. Go to the town of the dead and deliver Erious' message to Elly
+    description: |-
+      Please let Elly know that what happened a month ago was all my fault. Find the way to the town of the dead and deliver <NAVI>Erious<INFO>prt_in,161,20,2,101,0</INFO></NAVI>'s message to Elly.
+      Maybe <NAVI>Billik<INFO>umbala,215,181,2,101,0</INFO></NAVI> know something about it.
+    npc:
+      sprite: 4_M_JOB_KNIGHT1
+      map: umbala
+      x: 215
+      y: 181
   11039:
     title: Meet the Dead
     summary: Bring rose to Feylin
-    description: 'Someone you have to meet there... I suppose you wish to contact the dead... The town of the dead is located north of this place.
-
-      you must find a man named "Feylin". It''s very important to let him know that Billik introduced him to you. Bring a rose for him.'
+    description: |-
+      Someone you have to meet there... I suppose you wish to contact the dead... The town of the dead is located north of this place.
+      you must find a man named "<NAVI>Feylin<INFO>niflheim,153,215,2,101,0</INFO></NAVI>". It's very important to let him know that <NAVI>Billik<INFO>umbala,215,181,2,101,0</INFO></NAVI> introduced him to you. Bring a <ITEM>[Witherless Rose]<INFO>748</INFO></ITEM> for him.
+    npc:
+      sprite: 4_M_NFDEADMAN2
+      map: niflheim
+      x: 153
+      y: 215
   11040:
     title: Meet the Dead
     summary: Can't give up now. Talk with Feylin continuously
     description: If you came here to meet a deceased friend of yours, you've come to the wrong person. Go back.
+    npc:
+      sprite: 4_M_NFDEADMAN2
+      map: niflheim
+      x: 153
+      y: 215
   11041:
     title: Meet the Dead
     summary: Can't give up now. Talk with Feylin continuously
     description: I am not sure who told you contacting the dead might be possible.... But I surely wouldn't have told you. Besides, speaking about such things is taboo.
+    npc:
+      sprite: 4_M_NFDEADMAN2
+      map: niflheim
+      x: 153
+      y: 215
   11042:
     title: Meet the Dead
     summary: Go back to Erious anyway
     description: Summoning Elly was failed.
+    npc:
+      sprite: 4_F_03
+      map: prt_in
+      x: 161
+      y: 20
   11043:
     title: Meet the Dead
     summary: Go back to Erious and deliver her message and the box
