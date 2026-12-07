@@ -144,6 +144,14 @@ void DrawArmorySetBand(ImDrawList* into, ImVec2 at, float width, float rounding,
 // qu'il est.
 void DrawArmorySetHueChoices(const ArmorySetView& set, bool gestures_open,
                              ArmoryWindowAction& action);
+// LE CADENAS d'un set verrouillé, `side` de côté.
+void DrawArmorySetLock(ImDrawList* into, ImVec2 at, float side, ImU32 color);
+// LE VERROU SE POSE OU SE LÈVE dans un menu ouvert : `kStyleSet`, la marque
+// telle qu'elle est.
+void DrawArmorySetLockChoice(const ArmorySetView& set, bool gestures_open,
+                             ArmoryWindowAction& action);
+// POURQUOI un geste est gris sur un set verrouillé.
+[[nodiscard]] const char* ArmorySetLockedReason();
 
 // LA LIGNE DU HAUT DE LA FICHE (armory_set_header.cpp) : le retour, le nom
 // et son renommage, la copie, le job, les comptes.

@@ -27202,3 +27202,6 @@ tr: Gray
 
 fr: Marque
 tr: Mark
+
+fr: Déverrouiller
+tr: Unlock

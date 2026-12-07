@@ -52,7 +52,8 @@ void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const
       view.set_capacity > 0 && static_cast<int>(view.sets.size()) >= view.set_capacity;
   // LA SAISIE DU NOM sert au renommage comme à la copie.
   if (state.renaming || state.copying) {
-    const bool may_send = gestures_open && !(state.copying && sets_full);
+    const bool may_send =
+        gestures_open && !(state.copying && sets_full) && !(state.renaming && set.locked);
     ImGui::SetNextItemWidth(Px(kRenameFieldPixels));
     const bool entered = ImGui::InputText("##nom", state.rename, sizeof(state.rename),
                                           ImGuiInputTextFlags_EnterReturnsTrue);
@@ -83,16 +84,29 @@ void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const
                           side, set.color);
       ImGui::SameLine();
     }
+    // LE CADENAS, devant le nom, tant que le set est verrouillé.
+    if (set.locked) {
+      const float frame = ImGui::GetFrameHeight();
+      const float side = ImGui::GetTextLineHeight();
+      const ImVec2 at = ImGui::GetCursorScreenPos();
+      ImGui::Dummy(ImVec2(side, frame));
+      DrawArmorySetLock(ImGui::GetWindowDrawList(), ImVec2(at.x, at.y + (frame - side) * 0.5F),
+                        side, ImGui::GetColorU32(ImGuiCol_Text));
+      ImGui::SameLine();
+    }
     ImGui::AlignTextToFramePadding();
     Unformatted(set.name);
     ImGui::SameLine();
-    ImGui::BeginDisabled(!gestures_open);
+    ImGui::BeginDisabled(!gestures_open || set.locked);
     if (SkinSmallButton(core::Tr("Renommer"), art)) {
       state.renaming = true;
       const std::string clamped = ClampArmorySetName(set.name);
       std::snprintf(state.rename, sizeof(state.rename), "%s", clamped.c_str());
     }
     ImGui::EndDisabled();
+    if (set.locked && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+      SkinTooltipFormat("%s", ArmorySetLockedReason());
+    }
     // « DUPLIQUER » propose « <nom> (copie) », que le joueur change avant
     // d'envoyer.
     ImGui::SameLine();
@@ -121,6 +135,16 @@ void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const
         DrawArmorySetHueChoices(set, gestures_open, action);
         EndSkinPopup();
       }
+      // LE VERROU, d'un bouton qui dit ce qu'il fera.
+      ImGui::SameLine();
+      ImGui::BeginDisabled(!gestures_open);
+      if (SkinSmallButton(set.locked ? core::Tr("Déverrouiller") : core::Tr("Verrouiller"), art)) {
+        action.verb = ArmoryVerb::kStyleSet;
+        action.set_no = set.set_no;
+        action.color = set.color;
+        action.locked = !set.locked;
+      }
+      ImGui::EndDisabled();
     }
   }
   if (!set.job.empty()) {

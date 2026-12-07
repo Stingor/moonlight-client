@@ -198,6 +198,9 @@ struct CarriedPiece {
   if (carried.piece == nullptr || carried.payload != std::string_view(kItemDragPayload)) {
     return "";
   }
+  if (set.locked) {
+    return ArmorySetLockedReason();
+  }
   if (!ArmoryPieceFits(*carried.piece, layer, place)) {
     return core::Tr("Elle ne va pas à cette place.");
   }
@@ -214,11 +217,14 @@ void DrawPlaceMenu(const ArmorySetView& set, const ArmorySetPlaceView& declared,
     FaintText(piece->name);
     ImGui::Separator();
   }
-  if (ImGui::MenuItem(core::Tr("Ôter du set"), nullptr, false, gestures_open)) {
+  if (ImGui::MenuItem(core::Tr("Ôter du set"), nullptr, false, gestures_open && !set.locked)) {
     action.verb = ArmoryVerb::kClearPlace;
     action.set_no = set.set_no;
     action.layer = declared.layer;
     action.place = declared.place;
+  }
+  if (set.locked && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+    SkinTooltipFormat("%s", ArmorySetLockedReason());
   }
   if (piece != nullptr && ImGui::MenuItem(core::Tr("Décrire"))) {
     action.describe_id = piece->item_id;
@@ -236,7 +242,10 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   ImGui::SetCursorScreenPos(at);
   const bool clicked = ImGui::InvisibleButton("##place", size);
   const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
-  if (clicked && gestures_open) {
+  // VERROUILLÉ, le set ne change pas de pièces : ses places ne s'ouvrent
+  // pas, ne prennent rien, et ne s'ôtent pas.
+  const bool places_open = gestures_open && !set.locked;
+  if (clicked && places_open) {
     state.picker.set_no = set.set_no;
     state.picker.layer = layer;
     state.picker.place = place;
@@ -251,12 +260,15 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
   if (piece != nullptr && ImGui::IsItemHovered()) {
     action.hovered_piece = piece->piece_no;
     action.hovered_id = piece->item_id;
-    DrawArmoryPieceTooltip(*piece, view, state, ArmoryPlaceShortcutsText());
+    DrawArmoryPieceTooltip(*piece, view, state,
+                           set.locked ? ArmorySetLockedReason() : ArmoryPlaceShortcutsText());
+  } else if (piece == nullptr && set.locked && ImGui::IsItemHovered()) {
+    SkinTooltipFormat("%s", ArmorySetLockedReason());
   }
   // LA CIBLE AVANT LE MENU : elle se rattache au dernier objet posé, la place.
   ImDrawList* const into = ImGui::GetWindowDrawList();
   const CarriedPiece fitting =
-      gestures_open ? FittingDrag(state, view, set, layer, place) : CarriedPiece{};
+      places_open ? FittingDrag(state, view, set, layer, place) : CarriedPiece{};
   if (gestures_open && fitting.piece == nullptr) {
     if (const std::string_view reason = UnplacedReason(state, view, set, layer, place, at, size);
         !reason.empty()) {
@@ -298,7 +310,7 @@ void DrawPlace(ArmoryWindowState& state, const ArmoryView& view, const ArmorySet
       action.describe_id = piece->item_id;
     }
   } else if (right_clicked && keys.KeyAlt) {
-    if (gestures_open) {
+    if (places_open) {
       action.verb = ArmoryVerb::kClearPlace;
       action.set_no = set.set_no;
       action.layer = layer;
@@ -492,7 +504,7 @@ void DrawPlacePicker(ArmoryWindowState& state, const ArmoryView& view, const Arm
   }
   const ArmoryLayer layer = picker.layer;
   const std::uint8_t place = *picker.place;
-  const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
+  const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending && !set.locked;
   std::array<char, 128> title = {};
   std::snprintf(title.data(), title.size(), core::Tr("%s : choisir une pièce"),
                 ArmoryPlaceLabel(place));
@@ -649,13 +661,14 @@ void DrawGestures(ArmoryWindowState& state, const ArmoryView& view, const Armory
   ImGui::SameLine();
   ImGui::SetCursorPosX(ImGui::GetCursorPosX() +
                        std::max(0.0F, ImGui::GetContentRegionAvail().x - remove_width));
-  ImGui::BeginDisabled(!gestures_open);
+  ImGui::BeginDisabled(!gestures_open || set.locked);
   if (SkinSmallButton(remove, art)) {
     state.delete_asked = true;
   }
   ImGui::EndDisabled();
   if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-    SkinTooltipFormat("%s", core::Tr("Ses pièces restent dans l'armurerie."));
+    SkinTooltipFormat("%s", set.locked ? ArmorySetLockedReason()
+                                       : core::Tr("Ses pièces restent dans l'armurerie."));
   }
 }
 
@@ -677,7 +690,10 @@ void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const 
     DrawWarnings(state, view, set);
     DrawLayerSwitch(state, set, tally, art);
     // L'AIDE, tant qu'une place attend sa pièce et qu'un clic peut la donner.
-    if (!ArmoryGesturesShut(view) && !set.pending && ArmorySetHasFreePlace(state, view, set)) {
+    if (set.locked) {
+      FaintText(ArmorySetLockedReason());
+    } else if (!ArmoryGesturesShut(view) && !set.pending &&
+               ArmorySetHasFreePlace(state, view, set)) {
       FaintText(core::Tr("Cliquez sur une place pour y mettre une pièce de l'armurerie."));
     }
     DrawPlaces(state, view, set, action);

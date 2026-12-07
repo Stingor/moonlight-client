@@ -3,6 +3,7 @@
 // `armory_set_model.h` et `armory_parts.h`.
 
 #include <cstdint>
+#include <numbers>
 #include <optional>
 
 #include <imgui.h>
@@ -24,6 +25,12 @@ constexpr ImU32 kEmptySwatchEdge = IM_COL32(0, 0, 0, 90);
 constexpr float kSwatchRounding = 2.0F;
 // La pastille, en fraction de la hauteur d'une ligne de texte.
 constexpr float kSwatchShare = 0.8F;
+// LE CADENAS, en fractions de son côté : le haut du corps, l'anneau et son
+// trait, l'arrondi du corps.
+constexpr float kLockBodyTopShare = 0.45F;
+constexpr float kLockRingShare = 0.28F;
+constexpr float kLockStrokeShare = 0.14F;
+constexpr float kLockRoundingShare = 0.12F;
 
 // UN RANG QUE LA PALETTE NE CONNAÎT PAS — posé par un autre client — se
 // montre comme aucun.
@@ -105,6 +112,32 @@ void DrawArmorySetBand(ImDrawList* into, ImVec2 at, float width, float rounding,
   if (const std::optional<ImU32> fill = ArmorySetHueColor(color); fill.has_value()) {
     into->AddRectFilled(at, ImVec2(at.x + width, at.y + Px(kBandPixels)), *fill, rounding,
                         ImDrawFlags_RoundCornersTop);
+  }
+}
+
+void DrawArmorySetLock(ImDrawList* into, ImVec2 at, float side, ImU32 color) {
+  const float body_top = at.y + side * kLockBodyTopShare;
+  into->AddRectFilled(ImVec2(at.x, body_top), ImVec2(at.x + side, at.y + side), color,
+                      side * kLockRoundingShare);
+  into->PathArcTo(ImVec2(at.x + side * 0.5F, body_top), side * kLockRingShare,
+                  std::numbers::pi_v<float>, 2.0F * std::numbers::pi_v<float>);
+  into->PathStroke(color, ImDrawFlags_None, side * kLockStrokeShare);
+}
+
+const char* ArmorySetLockedReason() {
+  return core::Tr(
+      "Ce set est verrouillé : déverrouillez-le pour changer ses places, son nom, ou le "
+      "supprimer.");
+}
+
+void DrawArmorySetLockChoice(const ArmorySetView& set, bool gestures_open,
+                             ArmoryWindowAction& action) {
+  if (ImGui::MenuItem(set.locked ? core::Tr("Déverrouiller") : core::Tr("Verrouiller"), nullptr,
+                      false, gestures_open)) {
+    action.verb = ArmoryVerb::kStyleSet;
+    action.set_no = set.set_no;
+    action.color = set.color;
+    action.locked = !set.locked;
   }
 }
 

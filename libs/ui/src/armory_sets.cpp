@@ -153,9 +153,13 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
   const ImVec2 at = ImGui::GetCursorScreenPos();
   ImGui::SetNextItemAllowOverlap();
   const bool opened = ImGui::InvisibleButton("##carte", size);
-  // LE MENU DE LA CARTE, le serveur servant l'organisation : sa marque.
+  // LE MENU DE LA CARTE, le serveur servant l'organisation : sa marque et son
+  // verrou.
   if (view.organize && BeginSkinPopupContextItem("menu_set")) {
-    DrawArmorySetHueChoices(set, !ArmoryGesturesShut(view) && !set.pending, action);
+    const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
+    DrawArmorySetHueChoices(set, gestures_open, action);
+    ImGui::Separator();
+    DrawArmorySetLockChoice(set, gestures_open, action);
     EndSkinPopup();
   }
   const bool movable = SetsMovable(view);
@@ -190,6 +194,11 @@ void DrawCard(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetV
   const float inner = size.x - 2.0F * padding;
   const float spacing = ImGui::GetStyle().ItemSpacing.y;
   const float line = ImGui::GetTextLineHeight();
+  // LE CADENAS, dans le coin haut droit, au-dessus du mannequin.
+  if (set.locked) {
+    DrawArmorySetLock(into, ImVec2(far.x - padding - line, at.y + padding), line,
+                      ImGui::GetColorU32(ImGuiCol_Text));
+  }
   float y = at.y + padding;
   DrawArmoryMannequin(state, set, ImVec2(at.x + padding, y),
                       ImVec2(inner, Px(kCardMannequinPixels)));

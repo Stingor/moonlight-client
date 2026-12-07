@@ -27202,3 +27202,6 @@ tr: Gris
 
 fr: Marque
 tr: Marca
+
+fr: Déverrouiller
+tr: Desbloquear

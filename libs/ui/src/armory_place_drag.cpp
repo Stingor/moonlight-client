@@ -39,6 +39,17 @@ void DrawArmoryClearPlaceZone(const ArmoryView& view, const ArmorySetView& set,
   const ImVec2 size(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * kClearZoneFrames);
   ImGui::InvisibleButton("##oter_du_set", size);
   const ImVec2 bottom_right(top_left.x + size.x, top_left.y + size.y);
+  // VERROUILLÉ, le set garde ses pièces : la zone le dit, et ne prend rien.
+  if (set.locked) {
+    ImDrawList* const into = ImGui::GetWindowDrawList();
+    into->AddRect(top_left, bottom_right, kArmoryDropZoneEdge, kArmoryDropZoneRounding);
+    const char* const reason = ArmorySetLockedReason();
+    const ImVec2 text = ImGui::CalcTextSize(reason);
+    into->AddText(ImVec2(std::max(top_left.x, (top_left.x + bottom_right.x - text.x) * 0.5F),
+                         (top_left.y + bottom_right.y - text.y) * 0.5F),
+                  ImGui::GetColorU32(ImGuiCol_TextDisabled), reason);
+    return;
+  }
 
   // LE LISERÉ S'ALLUME tant que la pièce survole la zone : c'est elle qui la
   // recevrait.
