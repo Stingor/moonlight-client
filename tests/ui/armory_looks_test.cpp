@@ -587,7 +587,10 @@ TEST_CASE("Looks : « Voir la pièce » ouvre l'onglet Pièces sur son nom", "[u
   ArmoryLookView& look = probe.collection.looks[static_cast<std::size_t>(kAcquiredRank)];
   look.piece_where = ro::ui::ArmoryLookPieceWhere::kStored;
   look.piece_name = kPieceName;
-  probe.state.family = ro::ui::ArmoryFamily::kWeapon;
+  // LE FILTRE DE FAMILLE QUI CACHERAIT LE COSTUME : une autre famille, ou
+  // « Équipements », qui les cache tous.
+  SECTION("sous une autre famille") { probe.state.family = ro::ui::ArmoryFamily::kWeapon; }
+  SECTION("sous « Équipements »") { probe.state.equipment_only = true; }
   probe.state.wearable_only = true;
   probe.Settle();
   REQUIRE(probe.FindTile(look.item_id).has_value());
@@ -606,6 +609,7 @@ TEST_CASE("Looks : « Voir la pièce » ouvre l'onglet Pièces sur son nom", "[u
   REQUIRE(probe.state.tab_request == ArmoryTab::kPieces);
   CHECK(std::string_view(probe.state.search) == kPieceName);
   CHECK_FALSE(probe.state.family.has_value());
+  CHECK_FALSE(probe.state.equipment_only);
   CHECK_FALSE(probe.state.wearable_only);
 }
 

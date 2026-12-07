@@ -158,3 +158,34 @@ TEST_CASE("Armurerie : une valeur retenue qui ne nomme plus rien retombe sur le 
   CHECK_FALSE(state.looks.slot.has_value());
   CHECK(state.looks.sort == fresh.looks.sort);
 }
+
+TEST_CASE("Armurerie : « Équipements » revient à la séance suivante, sauf sous une famille",
+          "[app][armory]") {
+  const TempDirectory folder;
+  const std::filesystem::path path = folder.path() / kFileName;
+  {
+    Session first(path);
+    ArmoryWindowState chosen;
+    chosen.equipment_only = true;
+    REQUIRE(first.options.NoteWindow(chosen));
+    first.file.Touch();
+    first.file.Flush();
+  }
+  {
+    Session second(path);
+    ArmoryWindowState state;
+    second.options.Recall(state);
+    CHECK(state.equipment_only);
+    CHECK_FALSE(state.family.has_value());
+  }
+  // UN FICHIER QUI RETIENT LES DEUX : la famille l'emporte, les filtres sont
+  // exclusifs.
+  folder.WriteText(kFileName,
+                   "armory_family: 1\n"
+                   "armory_equipment_only: true\n");
+  Session third(path);
+  ArmoryWindowState state;
+  third.options.Recall(state);
+  CHECK(state.family == ArmoryFamily::kWeapon);
+  CHECK_FALSE(state.equipment_only);
+}

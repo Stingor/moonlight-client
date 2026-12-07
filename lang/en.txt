@@ -13216,6 +13216,9 @@ tr: Key taken from:
 fr: Tout
 tr: All
 
+fr: Équipements
+tr: Equipment
+
 fr: Tout cocher
 tr: Tick everything
 

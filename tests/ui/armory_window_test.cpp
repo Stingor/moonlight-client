@@ -195,6 +195,107 @@ TEST_CASE("Armurerie : les filtres comptent et trient", "[ui][armory]") {
   }
 }
 
+namespace {
+
+// LE BAS DE LA BARRE DES ONGLETS de l'armurerie, en y d'écran.
+[[nodiscard]] float BelowTabBar() {
+  const ImGuiWindow* root = &ArmoryProbe::Window();
+  std::optional<float> bottom;
+  for (int rank = 0; rank < GImGui->TabBars.GetMapSize() && !bottom.has_value(); ++rank) {
+    const ImGuiTabBar* bar = GImGui->TabBars.TryGetMapData(rank);
+    if (bar != nullptr && bar->Tabs.Size > 0 && bar->BarRect.Min.x >= root->Pos.x &&
+        bar->BarRect.Max.x <= root->Pos.x + root->Size.x && bar->BarRect.Min.y >= root->Pos.y &&
+        bar->BarRect.Max.y <= root->Pos.y + root->Size.y) {
+      bottom = bar->BarRect.Max.y;
+    }
+  }
+  REQUIRE(bottom.has_value());
+  return *bottom;
+}
+
+// LA RANGÉE DES FAMILLES, sous les onglets : clique en la balayant jusqu'à ce
+// que `reached` dise vrai ; faux si rien n'y mène.
+bool ClickFamilyRowUntil(PiecesProbe& probe, const std::function<bool()>& reached) {
+  constexpr float kClickStepPixels = 12.0F;
+  constexpr float kRowsSwept = 2.0F;
+  const ImGuiWindow& window = ArmoryProbe::Window();
+  const float row = ImGui::GetFrameHeightWithSpacing();
+  const float top = BelowTabBar();
+  for (float y = top; y < top + kRowsSwept * row; y += kSweepStepPixels) {
+    for (float x = window.Pos.x + kEdgeInsetPixels; x < window.Pos.x + window.Size.x;
+         x += kClickStepPixels) {
+      static_cast<void>(probe.MoveTo(ImVec2(x, y)));
+      static_cast<void>(probe.Click());
+      if (reached()) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+[[nodiscard]] bool IsCostume(const ArmoryPieceView& piece) {
+  return piece.family == ArmoryFamily::kCostume;
+}
+
+}  // namespace
+
+TEST_CASE("Armurerie : « Équipements » montre tout sauf les costumes", "[ui][armory]") {
+  constexpr int kSample = 120;
+  // Un chiffre que des noms de toutes familles portent, et une pièce sur trois
+  // en favori : des costumes passent les deux.
+  constexpr std::string_view kNeedle = "1";
+  constexpr std::size_t kFavoriteEvery = 3;
+  PiecesProbe probe(kSample);
+  probe.Settle();
+  const auto& pieces = probe.sample.pieces;
+  REQUIRE(std::ranges::count_if(pieces, IsCostume) > 0);
+  REQUIRE(ClickFamilyRowUntil(probe, [&probe] { return probe.state.equipment_only; }));
+  CHECK_FALSE(probe.state.family.has_value());
+  probe.Settle();
+
+  SECTION("aucun costume, et rien d'autre de retiré") {
+    const auto expected = std::ranges::count_if(
+        pieces, [](const ArmoryPieceView& piece) { return !IsCostume(piece); });
+    CHECK(probe.state.order.size() == static_cast<std::size_t>(expected));
+    for (const int rank : probe.state.order) {
+      CHECK_FALSE(IsCostume(pieces[static_cast<std::size_t>(rank)]));
+    }
+    // SON COMPTE : celui de « Tout », moins les costumes.
+    CHECK(ro::ui::ArmoryEquipmentCount(probe.state) == expected);
+  }
+  SECTION("sous la recherche et les favoris") {
+    for (std::size_t rank = 0; rank < probe.sample.pieces.size(); rank += kFavoriteEvery) {
+      probe.sample.pieces[rank].favorite = true;
+    }
+    probe.state.favorites_only = true;
+    probe.Search(kNeedle);
+    // La recherche lit aussi les sets : la même fonction que la fenêtre.
+    const auto kept = [&probe, kNeedle](const ArmoryPieceView& piece) {
+      return piece.favorite && ro::ui::ArmoryPieceMatches(piece, probe.sample.view.sets, kNeedle);
+    };
+    // LE FILTRE A DE QUOI MORDRE : des costumes passent la recherche.
+    REQUIRE(std::ranges::count_if(pieces, [&kept](const ArmoryPieceView& piece) {
+              return kept(piece) && IsCostume(piece);
+            }) > 0);
+    const auto expected = std::ranges::count_if(
+        pieces, [&kept](const ArmoryPieceView& piece) { return kept(piece) && !IsCostume(piece); });
+    REQUIRE(expected > 0);
+    CHECK(probe.state.order.size() == static_cast<std::size_t>(expected));
+    CHECK(ro::ui::ArmoryEquipmentCount(probe.state) == expected);
+  }
+  SECTION("une famille le remplace") {
+    REQUIRE(ClickFamilyRowUntil(probe, [&probe] { return probe.state.family.has_value(); }));
+    CHECK_FALSE(probe.state.equipment_only);
+  }
+  SECTION("« Tout » le lève") {
+    // « Tout » précède les familles : c'est le premier clic qui change l'état.
+    REQUIRE(ClickFamilyRowUntil(
+        probe, [&probe] { return probe.state.family.has_value() || !probe.state.equipment_only; }));
+    CHECK_FALSE(probe.state.family.has_value());
+  }
+}
+
 TEST_CASE("Armurerie : à 3 000 pièces, seules les lignes visibles se posent", "[ui][armory]") {
   PiecesProbe small(30);
   small.Settle();

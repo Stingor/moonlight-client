@@ -80,6 +80,7 @@ class ArmoryOptions {
   struct Remembered {
     int tab = 0;
     int family = 0;
+    bool equipment_only = false;
     bool wearable_only = false;
     bool outside_sets_only = false;
     bool favorites_only = false;

@@ -13216,6 +13216,9 @@ tr: Tecla tomada de:
 fr: Tout
 tr: Todo
 
+fr: Équipements
+tr: Equipo
+
 fr: Tout cocher
 tr: Marcar todo
 

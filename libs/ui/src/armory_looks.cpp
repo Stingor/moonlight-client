@@ -527,6 +527,7 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, c
   std::copy_n(show_piece.data(), length, state.search);
   state.search[length] = '\0';
   state.family.reset();
+  state.equipment_only = false;
   state.wearable_only = false;
   state.outside_sets_only = false;
 }

@@ -153,33 +153,46 @@ namespace {
   return ArmoryPieceMatches(piece, view.sets, needle);
 }
 
-// UN FILTRE PAR FAMILLE, avec son compte. Les boutons passent à la ligne
+// UN FILTRE PAR FAMILLE, avec son compte : « Tout », « Équipements » (tout
+// sauf les costumes), puis chaque famille. Les boutons passent à la ligne
 // plutôt que de sortir de la fenêtre.
 void DrawFamilyFilters(ArmoryWindowState& state, const SkinArt& art) {
   const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
   const float gap = ImGui::GetStyle().ItemSpacing.x;
   std::array<char, 96> label = {};
   float next_x = 0.0F;
-  for (std::size_t rank = 0; rank <= kArmoryFamilyCount; ++rank) {
-    // Le rang zéro est « Tout », les familles suivent.
-    const bool all = rank == 0;
-    const auto family = static_cast<ArmoryFamily>(all ? 0 : rank - 1);
-    const int count = all ? state.filtered_total : state.family_counts[rank - 1];
-    std::snprintf(label.data(), label.size(), "%s (%d)###famille%zu",
-                  all ? core::Tr("Tout") : ArmoryFamilyLabel(family), count, rank);
+  bool first = true;
+  // Vrai quand le bouton est cliqué.
+  const auto chip = [&](const char* title, int count, const char* id, bool active) {
+    std::snprintf(label.data(), label.size(), "%s (%d)###%s", title, count, id);
     const float width = SkinSmallButtonWidth(label.data(), art);
-    if (rank > 0 && next_x + width <= right) {
+    if (!first && next_x + width <= right) {
       ImGui::SameLine();
     }
-    const bool active = all ? !state.family.has_value() : state.family == family;
-    if (SkinSmallToggleButton(label.data(), active, art)) {
-      if (all) {
-        state.family.reset();
-      } else {
-        state.family = family;
-      }
-    }
+    first = false;
+    const bool clicked = SkinSmallToggleButton(label.data(), active, art);
     next_x = ImGui::GetItemRectMax().x + gap;
+    return clicked;
+  };
+  const bool every = !state.family.has_value() && !state.equipment_only;
+  if (chip(core::Tr("Tout"), state.filtered_total, "famille_tout", every)) {
+    state.family.reset();
+    state.equipment_only = false;
+  }
+  if (chip(core::Tr("Équipements"), ArmoryEquipmentCount(state), "famille_equipements",
+           state.equipment_only)) {
+    state.family.reset();
+    state.equipment_only = true;
+  }
+  std::array<char, 16> id = {};
+  for (std::size_t rank = 0; rank < kArmoryFamilyCount; ++rank) {
+    const auto family = static_cast<ArmoryFamily>(rank);
+    std::snprintf(id.data(), id.size(), "famille%zu", rank);
+    if (chip(ArmoryFamilyLabel(family), state.family_counts[rank], id.data(),
+             state.family == family)) {
+      state.family = family;
+      state.equipment_only = false;
+    }
   }
 }
 
@@ -643,11 +656,17 @@ void DrawArmoryStoreUnwornButton(ArmoryWindowState& state, const ArmoryView& vie
   }
 }
 
+int ArmoryEquipmentCount(const ArmoryWindowState& state) noexcept {
+  return state.filtered_total -
+         state.family_counts[static_cast<std::size_t>(ArmoryFamily::kCostume)];
+}
+
 void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   // ImGui termine toujours le tampon de saisie.
   const std::string_view needle(state.search);
   if (state.order_ready && state.order_revision == view.revision && state.order_search == needle &&
-      state.order_family == state.family && state.order_wearable_only == state.wearable_only &&
+      state.order_family == state.family && state.order_equipment_only == state.equipment_only &&
+      state.order_wearable_only == state.wearable_only &&
       state.order_outside_sets_only == state.outside_sets_only &&
       state.order_favorites_only == state.favorites_only &&
       state.order_group_alike == state.group_alike && state.order_sort == state.sort &&
@@ -658,6 +677,7 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
   state.order_revision = view.revision;
   state.order_search.assign(needle);
   state.order_family = state.family;
+  state.order_equipment_only = state.equipment_only;
   state.order_wearable_only = state.wearable_only;
   state.order_outside_sets_only = state.outside_sets_only;
   state.order_favorites_only = state.favorites_only;
@@ -675,7 +695,10 @@ void RefreshArmoryOrder(ArmoryWindowState& state, const ArmoryView& view) {
     }
     ++state.family_counts[static_cast<std::size_t>(piece.family)];
     ++state.filtered_total;
-    if (!state.family.has_value() || *state.family == piece.family) {
+    const bool family_shown = state.family.has_value()
+                                  ? *state.family == piece.family
+                                  : !state.equipment_only || piece.family != ArmoryFamily::kCostume;
+    if (family_shown) {
       state.order.push_back(static_cast<int>(rank));
     }
   }

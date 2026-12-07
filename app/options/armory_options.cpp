@@ -49,6 +49,7 @@ void ArmoryOptions::Declare(SettingsFile& into) {
   // réécrit à l'image suivante. Ce qui se rétablit est ce que la page montre.
   into.Declare("armory_tab", &remembered_.tab);
   into.Declare("armory_family", &remembered_.family);
+  into.Declare("armory_equipment_only", &remembered_.equipment_only);
   into.Declare("armory_wearable_only", &remembered_.wearable_only);
   into.Declare("armory_outside_sets_only", &remembered_.outside_sets_only);
   into.Declare("armory_favorites_only", &remembered_.favorites_only);
@@ -68,6 +69,7 @@ void ArmoryOptions::Declare(SettingsFile& into) {
 ArmoryOptions::Remembered ArmoryOptions::Snapshot(const ro::ui::ArmoryWindowState& state) {
   return Remembered{.tab = RankOf(state.tab),
                     .family = RankOf(state.family),
+                    .equipment_only = state.equipment_only,
                     .wearable_only = state.wearable_only,
                     .outside_sets_only = state.outside_sets_only,
                     .favorites_only = state.favorites_only,
@@ -91,6 +93,8 @@ void ArmoryOptions::Recall(ro::ui::ArmoryWindowState& state) const {
   // L'ONGLET SE DEMANDE AUSSI : sans cela, la barre ouvrirait le premier.
   state.tab_request = state.tab;
   state.family = ChoiceOf<ArmoryFamily>(remembered_.family, kArmoryFamilyCount);
+  // Une famille retenue l'emporte : les deux filtres sont exclusifs.
+  state.equipment_only = !state.family.has_value() && remembered_.equipment_only;
   state.wearable_only = remembered_.wearable_only;
   state.outside_sets_only = remembered_.outside_sets_only;
   state.favorites_only = remembered_.favorites_only;

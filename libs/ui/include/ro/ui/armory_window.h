@@ -124,6 +124,9 @@ struct ArmoryWindowState {
   // ── L'onglet Pièces ────────────────────────────────────────────────────────
   // La famille filtrée ; vide : toutes.
   std::optional<ArmoryFamily> family;
+  // « ÉQUIPEMENTS » : toutes les familles sauf les costumes. Exclusif d'une
+  // famille choisie : l'un des deux, au plus, est posé.
+  bool equipment_only = false;
   bool wearable_only = false;
   bool outside_sets_only = false;
   bool favorites_only = false;
@@ -150,6 +153,7 @@ struct ArmoryWindowState {
   std::uint32_t order_revision = 0;
   std::string order_search;
   std::optional<ArmoryFamily> order_family;
+  bool order_equipment_only = false;
   bool order_wearable_only = false;
   bool order_outside_sets_only = false;
   bool order_favorites_only = false;
@@ -340,6 +344,10 @@ inline constexpr float kArmoryLeastHeightPixels = 400.0F;
 // rien.
 [[nodiscard]] bool ArmoryPieceMatches(const ArmoryPieceView& piece,
                                       std::span<const ArmorySetView> sets, std::string_view needle);
+
+// LE COMPTE DE « ÉQUIPEMENTS » : celui de « Tout », moins les costumes, sous
+// la recherche et les cases de l'onglet Pièces à leur dernier ordre.
+[[nodiscard]] int ArmoryEquipmentCount(const ArmoryWindowState& state) noexcept;
 
 // LE NOM D'UN SET TEL QU'IL PART : sans blanc aux bords, ramené à
 // `kArmorySetNameBytes` octets sans couper un caractère.
