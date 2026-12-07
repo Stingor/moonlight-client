@@ -20,7 +20,6 @@ namespace {
 using ro::sim::ArmoryLogAction;
 using ro::sim::ArmoryLogLine;
 
-constexpr const char* kWhenFormat = "%d/%m %H:%M";
 constexpr std::size_t kWhenBytes = 32;
 constexpr std::size_t kWordsBytes = 192;
 // La marque d'une ligne de style tient dans l'octet bas de son champ.
@@ -157,25 +156,33 @@ constexpr std::int32_t kHueMask = 0xFF;
 
 }  // namespace
 
-std::string ArmoryLogWhen(std::uint32_t unix_s) {
+std::string ArmoryLogWhen(std::uint32_t unix_s, std::time_t now_s) {
   std::tm local{};
-  if (!ro::core::ToLocalTime(static_cast<std::time_t>(unix_s), local)) {
+  std::tm today{};
+  if (!ro::core::ToLocalTime(static_cast<std::time_t>(unix_s), local) ||
+      !ro::core::ToLocalTime(now_s, today)) {
     return {};
   }
+  // Une ligne d'une autre année que l'année courante la dit. Les formats sont
+  // des littéraux : un format choisi à l'exécution n'est plus vérifié.
   std::array<char, kWhenBytes> text{};
-  if (std::strftime(text.data(), text.size(), kWhenFormat, &local) == 0) {
+  const std::size_t written =
+      local.tm_year == today.tm_year
+          ? std::strftime(text.data(), text.size(), "%d/%m %H:%M", &local)
+          : std::strftime(text.data(), text.size(), "%d/%m/%Y %H:%M", &local);
+  if (written == 0) {
     return {};
   }
   return text.data();
 }
 
-ro::ui::ArmoryLogLineView ArmoryLogLineViewOf(const ArmoryLogLine& line,
-                                              const ArmoryTables& tables) {
+ro::ui::ArmoryLogLineView ArmoryLogLineViewOf(const ArmoryLogLine& line, const ArmoryTables& tables,
+                                              std::time_t now_s) {
   return ro::ui::ArmoryLogLineView{
       .cursor = line.cursor,
       .action = line.action,
       .cause = line.cause,
-      .when = ArmoryLogWhen(line.time_unix_s),
+      .when = ArmoryLogWhen(line.time_unix_s, now_s),
       .words = WordsOf(line),
       .item = line.item.item_id != 0 ? ArmoryPieceName(line.item, tables) : std::string(),
       .set = line.set_name,

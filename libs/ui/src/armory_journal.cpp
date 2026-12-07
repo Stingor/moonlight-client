@@ -56,7 +56,8 @@ enum class JournalColumn : std::uint8_t { kWhen, kWords, kItem, kSet, kWho, kCou
 }
 
 // Les colonnes, en pixels d'art ; le geste prend le reste.
-constexpr float kWhenColumnPixels = 96.0F;
+// L'heure tient « jj/mm/aaaa hh:mm » : une ligne d'une autre année le dit.
+constexpr float kWhenColumnPixels = 128.0F;
 constexpr float kItemColumnPixels = 170.0F;
 constexpr float kSetColumnPixels = 110.0F;
 constexpr float kWhoColumnPixels = 96.0F;

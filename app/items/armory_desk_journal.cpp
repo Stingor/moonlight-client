@@ -2,6 +2,7 @@
 // Voir `armory_desk.h`.
 
 #include <cstdint>
+#include <ctime>
 
 #include "ro/net/armory.h"
 #include "ro/sim/armory.h"
@@ -96,8 +97,9 @@ void ArmoryDesk::ComposeJournalView(const ArmoryTables& tables) {
     journal_composed_ = journal.revision();
     journal_view_.lines.clear();
     journal_view_.lines.reserve(journal.lines().size());
+    const std::time_t now_s = std::time(nullptr);
     for (const ro::sim::ArmoryLogLine& line : journal.lines()) {
-      journal_view_.lines.push_back(ArmoryLogLineViewOf(line, tables));
+      journal_view_.lines.push_back(ArmoryLogLineViewOf(line, tables, now_s));
     }
   }
   journal_view_.asking = journal.asking() || journal_due_ms_.has_value();
