@@ -548,6 +548,9 @@ tr: This item is not in the server's item_db: an order cannot create one.
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: This item is not in the table: the order will create its entry.
 
+fr: Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie.
+tr: This piece has no identifier and cannot be stored in the armory.
+
 fr: Cette ressource ne s'écrit pas en CP949, l'encodage des archives.
 tr: This resource cannot be written in CP949, the archive encoding.
 

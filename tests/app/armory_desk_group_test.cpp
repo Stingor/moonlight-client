@@ -223,6 +223,27 @@ TEST_CASE("Armurerie, geste groupé : seize par commande, au pas, et le bilan no
   CHECK(bench.desk.view().notice.empty());
 }
 
+TEST_CASE("Armurerie, geste groupé : une pièce sans identifiant est refusée, le groupe continue",
+          "[app][armory][group]") {
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kWithdrawMany, .entries = Stored(kTwenty)});
+  const std::vector<std::uint8_t> first = bench.Command(kArmoryManyMost);
+  bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(first, kArgAt), kArmoryManyMost - 1, 1,
+                         ArmoryResult::kNoUniqueId, 2));
+  CHECK(bench.desk.armory().batch().running());
+  bench.now_ms += ro::sim::ArmoryManyPaceMs(ArmoryCommand::kWithdrawMany, kArmoryManyMost);
+  bench.Do();
+  const std::vector<std::uint8_t> second = bench.Command(kTail);
+  REQUIRE(second.size() == kCommandHead + kTail * kEntrySize);
+  bench.Feed(ManyVerdict(ArmoryCommand::kWithdrawMany, U32At(second, kArgAt), kTail, 0));
+  CHECK(bench.desk.notice() ==
+        "19 pièce(s) prise(s) sur 20. Première refusée, « " + std::string(kDaggerName) +
+            " » : " + moonclient::ArmoryRefusalText(ArmoryResult::kNoUniqueId));
+  CHECK(moonclient::ArmoryRefusalText(ArmoryResult::kNoUniqueId).find("identifiant") !=
+        std::string::npos);
+}
+
 TEST_CASE("Armurerie, geste groupé : un refus de session l'arrête", "[app][armory][group]") {
   Bench bench;
   bench.Open();

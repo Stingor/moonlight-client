@@ -128,6 +128,10 @@ enum class ArmoryResult : std::uint8_t {
   // pas. Le porter, le prendre, le ranger, le copier, le déplacer et le
   // marquer restent permis.
   kSetLocked = 29,
+  // LA PIÈCE N'A PAS D'IDENTIFIANT UNIQUE : rien ne la distinguerait d'un
+  // autre exemplaire, elle n'entre pas. Le client ne le voit pas d'avance,
+  // aucune trame d'objet ne porte cet identifiant.
+  kNoUniqueId = 30,
 };
 
 // LE VERDICT D'UNE COMMANDE, tel que le serveur l'a rendu.

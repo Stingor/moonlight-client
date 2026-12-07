@@ -48,6 +48,7 @@ bool ArmoryRefusalIsPerEntry(ArmoryResult result) noexcept {
     case ArmoryResult::kEquipLocked:
     case ArmoryResult::kFull:
     case ArmoryResult::kCostumesFull:
+    case ArmoryResult::kNoUniqueId:
       return true;
     default:
       return false;

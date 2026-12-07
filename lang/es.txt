@@ -548,6 +548,9 @@ tr: Este item no está en el item_db del servidor: una orden no puede crearlo.
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: Este item no está en la tabla: la orden creará su ficha.
 
+fr: Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie.
+tr: Esta pieza no tiene identificador y no se puede guardar en la armería.
+
 fr: Cette ressource ne s'écrit pas en CP949, l'encodage des archives.
 tr: Este recurso no se puede escribir en CP949, la codificación de los archivos.
 
