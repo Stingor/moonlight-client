@@ -1,0 +1,124 @@
+// La ligne du haut de la fiche d'un set : le retour, le nom et son
+// renommage, la copie, le job, les comptes. Voir `armory_parts.h`.
+
+#include <array>
+#include <cstdio>
+#include <string>
+
+#include <imgui.h>
+
+#include "ro/core/i18n.h"
+#include "ro/ui/armory_set_model.h"
+#include "ro/ui/skin_tooltip.h"
+#include "ro/ui/skin_widgets.h"
+
+#include "armory_parts.h"
+#include "ui_scale.h"
+#include "ui_text.h"
+
+namespace ro::ui {
+namespace {
+
+// La saisie du nom, en pixels d'art.
+constexpr float kRenameFieldPixels = 170.0F;
+// L'étiquette du job.
+constexpr ImU32 kChipFill = IM_COL32(110, 96, 70, 60);
+constexpr float kChipPaddingPixels = 5.0F;
+constexpr float kChipRounding = 4.0F;
+
+}  // namespace
+
+void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
+                         const ArmorySetTally& tally, const SkinArt& art,
+                         ArmoryWindowAction& action) {
+  std::array<char, 64> back = {};
+  std::snprintf(back.data(), back.size(), "< %s###retour", core::Tr("Sets"));
+  if (SkinSmallButton(back.data(), art)) {
+    state.open_set.reset();
+    state.renaming = false;
+    state.copying = false;
+    state.picker.place.reset();
+    return;
+  }
+  ImGui::SameLine();
+  const bool gestures_open = !ArmoryGesturesShut(view) && !set.pending;
+  // AU PLAFOND DES SETS, une copie n'a plus de place.
+  const bool sets_full =
+      view.set_capacity > 0 && static_cast<int>(view.sets.size()) >= view.set_capacity;
+  // LA SAISIE DU NOM sert au renommage comme à la copie.
+  if (state.renaming || state.copying) {
+    const bool may_send = gestures_open && !(state.copying && sets_full);
+    ImGui::SetNextItemWidth(Px(kRenameFieldPixels));
+    const bool entered = ImGui::InputText("##nom", state.rename, sizeof(state.rename),
+                                          ImGuiInputTextFlags_EnterReturnsTrue);
+    ImGui::SameLine();
+    const std::string clamped = ClampArmorySetName(state.rename);
+    ImGui::BeginDisabled(clamped.empty() || !may_send);
+    const bool confirmed = SkinSmallButton(core::Tr("Valider"), art);
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    if (SkinSmallButton(core::Tr("Annuler"), art)) {
+      state.renaming = false;
+      state.copying = false;
+    } else if ((entered || confirmed) && !clamped.empty() && may_send) {
+      action.verb = state.copying ? ArmoryVerb::kCopySet : ArmoryVerb::kRenameSet;
+      action.set_no = set.set_no;
+      action.set_name = clamped;
+      state.renaming = false;
+      state.copying = false;
+    }
+  } else {
+    ImGui::AlignTextToFramePadding();
+    Unformatted(set.name);
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!gestures_open);
+    if (SkinSmallButton(core::Tr("Renommer"), art)) {
+      state.renaming = true;
+      const std::string clamped = ClampArmorySetName(set.name);
+      std::snprintf(state.rename, sizeof(state.rename), "%s", clamped.c_str());
+    }
+    ImGui::EndDisabled();
+    // « DUPLIQUER » propose « <nom> (copie) », que le joueur change avant
+    // d'envoyer.
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!gestures_open || sets_full);
+    if (SkinSmallButton(core::Tr("Dupliquer"), art)) {
+      state.copying = true;
+      const std::string proposed = ArmorySetCopyName(set.name);
+      std::snprintf(state.rename, sizeof(state.rename), "%s", proposed.c_str());
+    }
+    ImGui::EndDisabled();
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+      SkinTooltipFormat(
+          "%s", sets_full
+                    ? core::Tr("Le nombre maximal de sets est atteint : supprimez-en un d'abord.")
+                    : core::Tr("Crée un set aux mêmes places, à la fin de la grille."));
+    }
+  }
+  if (!set.job.empty()) {
+    ImGui::SameLine();
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float padding = Px(kChipPaddingPixels);
+    const float width = TextWidth(set.job) + 2.0F * padding;
+    const float height = ImGui::GetFrameHeight();
+    ImGui::Dummy(ImVec2(width, height));
+    ImDrawList* const into = ImGui::GetWindowDrawList();
+    into->AddRectFilled(at, ImVec2(at.x + width, at.y + height), kChipFill, kChipRounding);
+    DrawArmoryClippedText(
+        into, ImVec2(at.x + padding, at.y + (height - ImGui::GetTextLineHeight()) * 0.5F), width,
+        ImGui::GetColorU32(ImGuiCol_Text), set.job);
+  }
+  // Les comptes se calent à droite s'ils tiennent, sinon à la ligne.
+  const std::string counts = ArmorySetCounts(tally);
+  const float width = TextWidth(counts);
+  ImGui::SameLine();
+  if (ImGui::GetContentRegionAvail().x >= width) {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - width);
+  } else {
+    ImGui::NewLine();
+  }
+  ImGui::AlignTextToFramePadding();
+  FaintText(counts);
+}
+
+}  // namespace ro::ui

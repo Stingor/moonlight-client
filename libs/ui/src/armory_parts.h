@@ -133,6 +133,12 @@ void DrawArmoryLookReveal(const ArmoryRevealView& reveal, float footer_height,
 void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryLooksView& view, const SkinArt& art,
                         float bottom_room, ArmoryWindowAction& action);
 
+// LA LIGNE DU HAUT DE LA FICHE (armory_set_header.cpp) : le retour, le nom
+// et son renommage, la copie, le job, les comptes.
+void DrawArmorySetHeader(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
+                         const ArmorySetTally& tally, const SkinArt& art,
+                         ArmoryWindowAction& action);
+
 // La fiche du set ouvert, sous la barre d'onglets.
 void DrawArmorySetSheet(ArmoryWindowState& state, const ArmoryView& view, const ArmorySetView& set,
                         const SkinArt& art, float bottom_room, ArmoryWindowAction& action);
