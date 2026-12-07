@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -186,6 +187,19 @@ TEST_CASE("Journal : une trame qui ment est refusée", "[net][armory][organize][
   SECTION("par un curseur nul") {
     const std::vector<ArmoryLogLineSpec> lines = {Line(0, ArmoryLogAction::kDeposit)};
     CHECK_FALSE(ro::net::DecodeArmoryLog(ArmoryLogFrame(lines)).has_value());
+  }
+  SECTION("par une queue qui n'est pas faite de lignes entières") {
+    const std::vector<ArmoryLogLineSpec> lines = {Line(2, ArmoryLogAction::kDeposit),
+                                                  Line(1, ArmoryLogAction::kWithdraw)};
+    // Un octet de trop après la première ligne, puis une ligne amputée d'un
+    // octet : le compte des lignes entières dit vrai dans les deux cas.
+    const std::vector<std::uint8_t> one = ArmoryLogFrame(std::span(lines).first(1));
+    std::vector<std::uint8_t> longer = one;
+    longer.push_back(0);
+    CHECK_FALSE(ro::net::DecodeArmoryLog(ro::test_support::Sealed(longer)).has_value());
+    std::vector<std::uint8_t> shorter = ArmoryLogFrame(lines, std::uint16_t{1});
+    shorter.pop_back();
+    CHECK_FALSE(ro::net::DecodeArmoryLog(ro::test_support::Sealed(shorter)).has_value());
   }
   SECTION("une page vide se lit") {
     CHECK(ro::net::DecodeArmoryLog(ArmoryLogFrame({})).has_value());
