@@ -75,6 +75,12 @@ std::optional<ro::sim::InventoryItem> ArmoryWearChain::TakeDue(const ro::sim::Ar
     if (due.has_value() || !waiting.withdrawn_ms.has_value()) {
       return false;
     }
+    // LE DÉLAI PRIME, même la pièce au sac : ce second temps ne se juge qu'à
+    // l'image, et une interface cachée en saute ; l'équipement ne part pas
+    // bien après le geste.
+    if (Reached(now_ms, *waiting.withdrawn_ms + kArmoryWearArrivalMs)) {
+      return true;
+    }
     const auto piece = std::ranges::find(pieces, waiting.piece_no, &ro::sim::ArmoryPiece::piece_no);
     const ro::sim::InventoryItem* const held =
         piece != pieces.end() ? in_bag[static_cast<std::size_t>(piece - pieces.begin())]
@@ -87,7 +93,7 @@ std::optional<ro::sim::InventoryItem> ArmoryWearChain::TakeDue(const ro::sim::Ar
       }
       return true;
     }
-    return Reached(now_ms, *waiting.withdrawn_ms + kArmoryWearArrivalMs);
+    return false;
   });
   return due;
 }

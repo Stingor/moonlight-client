@@ -23,8 +23,9 @@ namespace moonclient {
 // identique, non porté, qu'aucune pièce sur moi ne tient déjà.
 //
 // Un retrait refusé ou resté sans réponse arrête l'enchaînement ; une pièce
-// qui n'est pas au sac `kArmoryWearArrivalMs` après son verdict aussi. Rien ne
-// se rejoue, et le retrait fait reste fait : la pièce est alors dans le sac.
+// qui n'est pas portée `kArmoryWearArrivalMs` après son verdict aussi, même
+// arrivée au sac entre-temps. Rien ne se rejoue, et le retrait fait reste
+// fait : la pièce est alors dans le sac.
 inline constexpr std::uint32_t kArmoryWearArrivalMs = 5000;
 
 class ArmoryWearChain {
@@ -44,7 +45,8 @@ class ArmoryWearChain {
 
   // L'OBJET DU SAC À PORTER : la première pièce sortie que le sac tient, non
   // portée. Rendue une fois, son enchaînement s'achève. Une pièce déjà portée
-  // achève le sien sans rien rendre ; une pièce en retard abandonne le sien.
+  // achève le sien sans rien rendre ; une pièce en retard abandonne le sien,
+  // même au sac.
   [[nodiscard]] std::optional<ro::sim::InventoryItem> TakeDue(const ro::sim::Armory& armory,
                                                               const ro::sim::Inventory& bag,
                                                               std::uint32_t now_ms);

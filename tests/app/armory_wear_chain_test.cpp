@@ -258,6 +258,20 @@ TEST_CASE("Armurerie : une pièce qui n'arrive pas à temps n'est plus portée",
   CHECK(bench.Silent());
 }
 
+TEST_CASE("Armurerie : arrivée à temps mais jugée en retard, la pièce ne se porte plus",
+          "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.Arrive();
+  // L'INTERFACE CACHÉE n'a pas fait tourner le bureau : il ne la revoit
+  // qu'après le délai.
+  bench.now_ms += kArmoryWearArrivalMs;
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
 TEST_CASE("Armurerie : une pièce déjà portée à son arrivée ne se redemande pas", "[app][armory]") {
   Bench bench;
   bench.Open();
