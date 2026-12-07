@@ -29,10 +29,10 @@ void ArmoryDesk::AskJournal(std::uint64_t before, ro::net::Connection& link,
                             const ro::sim::World& world, std::uint32_t now_ms) {
   journal_retry_before_ = before;
   journal_due_ms_.reset();
-  static_cast<void>(Send(
-      ro::net::ArmoryRequest{
-          .command = ArmoryCommand::kLog, .arg = ro::sim::kArmoryLogPage, .log_before = before},
-      ArmorySubject{}, link, world, now_ms));
+  static_cast<void>(Send(ro::net::ArmoryRequest{.command = ArmoryCommand::kLog,
+                                                .arg = armory_.journal().next_limit(),
+                                                .log_before = before},
+                         ArmorySubject{}, link, world, now_ms));
 }
 
 bool ArmoryDesk::NoteJournalVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
@@ -44,6 +44,10 @@ bool ArmoryDesk::NoteJournalVerdict(const ro::sim::ArmoryVerdict& verdict, std::
       journal_stale_ = true;
     }
     return false;
+  }
+  // LA RÉPONSE EN RETARD D'UNE DEMANDE EXPIRÉE ne se lit ni ne se dit.
+  if (verdict.arg != armory_.journal().asked_limit()) {
+    return true;
   }
   if (verdict.result == ArmoryResult::kTooFast) {
     journal_due_ms_ = now_ms + kJournalRetryMs;

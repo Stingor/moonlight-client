@@ -160,8 +160,6 @@ inline constexpr std::uint32_t kArmorySetFlagsShift = 24;
 inline constexpr std::uint8_t kArmorySetLockedFlag = 0x01;
 // SET_MOVE : le set devant lequel il va, au-dessus du numéro ; zéro : en fin.
 inline constexpr std::uint32_t kArmorySetMoveBeforeShift = 16;
-// UNE PAGE DU JOURNAL tient 50 lignes au plus.
-inline constexpr int kArmoryLogPage = 50;
 
 // La place d'un étage, numérotée pour le fil.
 [[nodiscard]] constexpr std::uint32_t ArmorySetSlot(ArmorySetLayer layer,
@@ -313,9 +311,11 @@ class Armory {
   // Une commande est partie, désignée par `ArmoryOrderKey`. ⚠ `kClose` ne
   // s'inscrit pas : il n'a pas de réponse, et c'est `Close` qui le suit.
   void NoteSent(ArmoryCommand command, std::uint32_t arg, std::uint32_t now_ms);
-  // UNE PAGE DU JOURNAL EST PARTIE, avant le curseur `before` ; zéro : les
-  // plus récentes.
-  void NoteLogAsked(std::uint64_t before) noexcept { journal_.NoteAsked(before); }
+  // UNE PAGE DU JOURNAL EST PARTIE, de `limit` lignes avant le curseur
+  // `before` ; zéro : les plus récentes.
+  void NoteLogAsked(std::uint64_t before, std::uint32_t limit) noexcept {
+    journal_.NoteAsked(before, limit);
+  }
   // La session rend l'armurerie : tout s'oublie sauf la révision, et la liste
   // n'est plus suivie. Toute ouverture encore sans verdict, expirée comprise,
   // est abandonnée : ce qui lui répond ne compte plus.

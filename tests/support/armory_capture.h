@@ -163,15 +163,15 @@ class ArmoryReplay {
     } else {
       armory_.NoteSent(verb, sim::ArmoryOrderKey(verb, command.arg, piece_no), at_ms);
     }
-    // LA PAGE DU JOURNAL DEMANDÉE, avant son curseur, comme `RequestArmory`
-    // l'inscrit.
+    // LA PAGE DU JOURNAL DEMANDÉE, de sa taille et avant son curseur, comme
+    // `RequestArmory` l'inscrit.
     if (verb == sim::ArmoryCommand::kLog) {
       proto::CzMoonlightArmoryCmdLog asked;
       if (frame.bytes.size() != proto::CzMoonlightArmoryCmdLog::kWireSize ||
           !proto::Decode(frame.bytes, asked)) {
         return core::Fail(core::ErrorCode::kCorruptData, "demande de journal illisible");
       }
-      armory_.NoteLogAsked(asked.before);
+      armory_.NoteLogAsked(asked.before, command.arg);
     }
     return {};
   }

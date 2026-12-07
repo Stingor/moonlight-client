@@ -351,7 +351,7 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   } else if (verdict.command == ArmoryCommand::kLooks) {
     looks_.ReceiveVerdict(verdict.result == ArmoryResult::kOk);
   } else if (verdict.command == ArmoryCommand::kLog) {
-    journal_.ReceiveVerdict(verdict.result == ArmoryResult::kOk, verdict.remaining);
+    journal_.ReceiveVerdict(verdict.arg, verdict.result == ArmoryResult::kOk, verdict.remaining);
   }
 
   if (verdict.command != ArmoryCommand::kDepositUnworn || !unworn_running_) {
@@ -509,7 +509,7 @@ std::vector<ArmoryOrder> Armory::ExpireOrders(std::uint32_t now_ms) {
   // UNE PAGE DU JOURNAL SANS VERDICT n'attend plus : elle se redemandera.
   if (std::ranges::any_of(
           expired, [](const ArmoryOrder& order) { return order.command == ArmoryCommand::kLog; })) {
-    journal_.ReceiveVerdict(false, 0);
+    journal_.Expire();
   }
   if (std::ranges::any_of(expired, [](const ArmoryOrder& order) {
         return order.command == ArmoryCommand::kWithdrawMany ||

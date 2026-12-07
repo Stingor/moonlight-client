@@ -76,6 +76,13 @@ enum class ArmoryLogAction : std::uint8_t {
   kSetMove = 53,
 };
 
+// UNE PAGE DU JOURNAL tient 50 lignes au plus.
+inline constexpr int kArmoryLogPage = 50;
+// LES TAILLES QU'UNE DEMANDE DE PAGE PREND TOUR À TOUR, une de moins par
+// demande restée sans verdict. Le verdict renvoie la taille demandée : c'est
+// elle qui dit à quelle demande il répond, et non à une demande expirée.
+inline constexpr int kArmoryLogPageSizes = 8;
+
 // Le verrou d'avant, dans `amount_left` d'une ligne `kSetStyle`.
 inline constexpr std::uint16_t kArmoryLogWasLockedBit = 256;
 // Depuis ce qui était porté, dans `detail` d'une ligne `kSetCreate`.
@@ -112,21 +119,35 @@ struct ArmoryLogLine {
 
 class ArmoryJournal {
  public:
-  // UNE PAGE EST DEMANDÉE : sans curseur (zéro), les plus récentes, qui
-  // remplaceront ce qui est lu ; sinon celles d'avant ce curseur.
-  void NoteAsked(std::uint64_t before) noexcept;
+  // UNE PAGE DE `limit` LIGNES EST DEMANDÉE : sans curseur (zéro), les plus
+  // récentes, qui remplaceront ce qui est lu ; sinon celles d'avant ce curseur.
+  void NoteAsked(std::uint64_t before, std::uint32_t limit) noexcept;
 
-  // LA PAGE ARRIVE, avant son verdict. Les plus récentes remplacent tout ;
-  // une page plus ancienne s'ajoute, sans les lignes qui ne la précèdent pas.
-  // Ignorée quand rien n'a été demandé.
+  // LA PAGE ARRIVE, avant son verdict, et l'attend : c'est lui qui dit à
+  // quelle demande elle répond. Ignorée quand rien n'est demandé.
   void ReceivePage(std::vector<ArmoryLogLine> lines);
 
-  // LE VERDICT DE LA DEMANDE. Réussi, `remaining` non nul dit qu'il reste des
-  // lignes plus anciennes. Refusé, la page n'est pas venue et rien ne change.
-  void ReceiveVerdict(bool done, std::uint16_t remaining);
+  // LE VERDICT D'UNE DEMANDE DE `limit` LIGNES. D'une autre taille que la
+  // demande en cours, il répond à une demande expirée : ni lui ni sa page ne
+  // comptent. Réussi, la page se pose — les plus récentes remplacent tout,
+  // une page plus ancienne s'ajoute sans les lignes qui ne la précèdent pas —
+  // et `remaining` non nul dit qu'il reste des lignes plus anciennes. Refusé,
+  // rien ne change.
+  void ReceiveVerdict(std::uint32_t limit, bool done, std::uint16_t remaining);
 
-  // Tout s'oublie, sauf la révision.
+  // LA DEMANDE EN COURS N'A PAS EU DE VERDICT À TEMPS : elle n'attend plus, et
+  // la suivante prend une autre taille, pour que la réponse en retard ne passe
+  // pas pour la sienne.
+  void Expire() noexcept;
+
+  // Tout s'oublie, sauf la révision et les demandes expirées, dont une
+  // réponse peut encore venir.
   void Forget();
+
+  // LA TAILLE DE LA PROCHAINE DEMANDE, de `kArmoryLogPage` en descendant.
+  [[nodiscard]] std::uint32_t next_limit() const noexcept;
+  // Celle de la dernière demande ; zéro avant la première.
+  [[nodiscard]] std::uint32_t asked_limit() const noexcept { return asked_limit_; }
 
   // Les plus récentes d'abord.
   [[nodiscard]] std::span<const ArmoryLogLine> lines() const noexcept { return lines_; }
@@ -144,7 +165,11 @@ class ArmoryJournal {
 
  private:
   std::vector<ArmoryLogLine> lines_;
+  // La page arrivée, qui attend son verdict.
+  std::vector<ArmoryLogLine> pending_;
   std::uint64_t asked_before_ = 0;
+  std::uint32_t asked_limit_ = 0;
+  std::uint32_t expired_asks_ = 0;
   std::uint32_t revision_ = 0;
   bool asking_ = false;
   bool read_ = false;

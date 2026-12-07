@@ -85,11 +85,12 @@ constexpr std::size_t kSeventeen = 17;
 }
 
 // LA DEMANDE D'UNE PAGE, octet par octet.
-[[nodiscard]] std::vector<std::uint8_t> LogRequest(std::uint64_t before) {
+[[nodiscard]] std::vector<std::uint8_t> LogRequest(std::uint64_t before,
+                                                   std::uint32_t limit = kPage) {
   std::vector<std::uint8_t> bytes =
       ro::test_support::Opened(ro::proto::CzMoonlightArmoryCmd::kOpcode);
   bytes.push_back(Wire(ArmoryCommand::kLog));
-  ro::test_support::PutU32(bytes, kPage);
+  ro::test_support::PutU32(bytes, limit);
   ro::test_support::PutU64(bytes, before);
   return ro::test_support::Sealed(std::move(bytes));
 }
@@ -338,6 +339,36 @@ TEST_CASE("Armurerie, journal : une page refusée pour sa vitesse se redemande a
   bench.now_ms += 1;
   bench.Do();
   CHECK(bench.server.Receive(kLogRequestBytes) == LogRequest(kOldest));
+}
+
+TEST_CASE("Armurerie, journal : après une page sans réponse, la réponse en retard ne compte pas",
+          "[app][armory][journal]") {
+  constexpr std::uint32_t kShorter = kPage - 1;
+  Bench bench;
+  bench.ReadFirstPage();
+  bench.Do({.verb = ArmoryVerb::kLogOlder});
+  REQUIRE(bench.server.Receive(kLogRequestBytes) == LogRequest(kOldest));
+  bench.now_ms += ro::sim::kArmoryOrderGraceMs + 1;
+  bench.Do();
+  CHECK_FALSE(bench.Journal().asking);
+  // REDEMANDÉE, ELLE PREND UNE AUTRE TAILLE.
+  bench.Do({.verb = ArmoryVerb::kLogOlder});
+  REQUIRE(bench.server.Receive(kLogRequestBytes) == LogRequest(kOldest, kShorter));
+  // LE REFUS EN RETARD de la première ne se rejoue pas.
+  bench.Feed(ArmoryVerdictFrame(
+      {.cmd = Wire(ArmoryCommand::kLog), .result = Wire(ArmoryResult::kTooFast), .arg = kPage}));
+  bench.Do();
+  CHECK(bench.Journal().asking);
+  bench.now_ms += kRetryMs;
+  bench.Do();
+  CHECK(bench.Silent());
+  const std::vector<ArmoryLogLineSpec> older = {
+      {.cursor = kOldest - 1, .action = kRenameAction, .set_no = kSet, .set_name = "Un"}};
+  bench.Feed(ArmoryLogFrame(older));
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kLog), .arg = kShorter, .count = 1}));
+  bench.Do();
+  CHECK_FALSE(bench.Journal().asking);
+  CHECK(bench.Journal().lines.size() == 3);
 }
 
 TEST_CASE("Armurerie, journal : une page refusée pour une autre raison se dit",

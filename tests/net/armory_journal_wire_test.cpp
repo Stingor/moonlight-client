@@ -67,18 +67,22 @@ constexpr std::uint8_t kSlot = 12;
   return ApplyArmoryFrame(FrameOf(frame), armory);
 }
 
-// LA DEMANDE D'UNE PAGE, telle que `RequestArmory` l'inscrit.
-void Ask(Armory& armory, std::uint64_t before) {
-  armory.NoteSent(ArmoryCommand::kLog, kPage, kNowMs);
-  armory.NoteLogAsked(before);
+// LA DEMANDE D'UNE PAGE, de la taille que le journal donne, telle que
+// `RequestArmory` l'inscrit.
+void Ask(Armory& armory, std::uint64_t before, std::uint32_t now_ms = kNowMs) {
+  const std::uint32_t limit = armory.journal().next_limit();
+  armory.NoteSent(ArmoryCommand::kLog, limit, now_ms);
+  armory.NoteLogAsked(before, limit);
 }
 
-// Son verdict : `count` lignes, et `more` s'il en reste.
+// Le verdict d'une demande de `limit` lignes : `count` lignes, et `more`
+// s'il en reste.
 [[nodiscard]] FrameOutcome Verdict(Armory& armory, std::uint16_t count, bool more,
-                                   ArmoryResult result = ArmoryResult::kOk) {
+                                   ArmoryResult result = ArmoryResult::kOk,
+                                   std::uint32_t limit = kPage) {
   return Apply(ArmoryVerdictFrame({.cmd = static_cast<std::uint8_t>(ArmoryCommand::kLog),
                                    .result = static_cast<std::uint8_t>(result),
-                                   .arg = kPage,
+                                   .arg = limit,
                                    .count = count,
                                    .remaining = static_cast<std::uint16_t>(more ? 1 : 0)}),
                armory);
@@ -272,6 +276,55 @@ TEST_CASE("Journal : une page restée sans verdict n'attend plus", "[net][armory
   REQUIRE(expired.size() == 1);
   CHECK_FALSE(armory.journal().asking());
   CHECK_FALSE(armory.journal().read());
+}
+
+TEST_CASE("Journal : la réponse en retard d'une demande expirée ne passe pas pour la suivante",
+          "[net][armory][organize][log]") {
+  constexpr std::uint32_t kLaterMs = kNowMs + ro::sim::kArmoryOrderGraceMs + 1;
+  Armory armory = Opened();
+  Ask(armory, 0);
+  REQUIRE(armory.ExpireOrders(kLaterMs).size() == 1);
+  // LA DEMANDE SUIVANTE PREND UNE AUTRE TAILLE.
+  CHECK(armory.journal().next_limit() == kPage - 1);
+  Ask(armory, 0, kLaterMs);
+  CHECK(armory.journal().asked_limit() == kPage - 1);
+
+  // LA RÉPONSE DE LA PREMIÈRE arrive : ni sa page ni son verdict ne comptent.
+  const std::vector<ArmoryLogLineSpec> late = {Line(5, ArmoryLogAction::kDeposit)};
+  REQUIRE(Apply(ArmoryLogFrame(late), armory) == FrameOutcome::kApplied);
+  REQUIRE(Verdict(armory, 1, true) == FrameOutcome::kApplied);
+  CHECK(armory.journal().asking());
+  CHECK_FALSE(armory.journal().read());
+  CHECK(armory.journal().lines().empty());
+  CHECK(armory.InFlight(ArmoryCommand::kLog, kPage - 1));
+
+  // LA SIENNE se lit.
+  const std::vector<ArmoryLogLineSpec> own = {Line(9, ArmoryLogAction::kWithdraw),
+                                              Line(8, ArmoryLogAction::kDeposit)};
+  REQUIRE(Apply(ArmoryLogFrame(own), armory) == FrameOutcome::kApplied);
+  REQUIRE(Verdict(armory, 2, false, ArmoryResult::kOk, kPage - 1) == FrameOutcome::kApplied);
+  CHECK_FALSE(armory.journal().asking());
+  CHECK(armory.journal().read());
+  CHECK_FALSE(armory.journal().more());
+  REQUIRE(armory.journal().lines().size() == 2);
+  CHECK(armory.journal().lines()[0].cursor == 9);
+  CHECK_FALSE(armory.InFlight(ArmoryCommand::kLog, kPage - 1));
+}
+
+TEST_CASE("Journal : les tailles de page reviennent après un tour",
+          "[sim][armory][organize][log]") {
+  ro::sim::ArmoryJournal journal;
+  CHECK(journal.next_limit() == kPage);
+  for (int expired = 1; expired < ro::sim::kArmoryLogPageSizes; ++expired) {
+    journal.Expire();
+    CHECK(journal.next_limit() == kPage - static_cast<std::uint32_t>(expired));
+  }
+  journal.Expire();
+  CHECK(journal.next_limit() == kPage);
+  // UN OUBLI GARDE LE COMPTE : une réponse en retard peut encore venir.
+  journal.Expire();
+  journal.Forget();
+  CHECK(journal.next_limit() == kPage - 1);
 }
 
 TEST_CASE("Journal : le staff ne se nomme pas", "[sim][armory][organize][log]") {

@@ -18,43 +18,63 @@ bool ArmoryLogByStaff(const ArmoryLogLine& line) noexcept {
   return StaffAction(line.action) || StaffAction(line.cause);
 }
 
-void ArmoryJournal::NoteAsked(std::uint64_t before) noexcept {
+void ArmoryJournal::NoteAsked(std::uint64_t before, std::uint32_t limit) noexcept {
   asked_before_ = before;
+  asked_limit_ = limit;
   asking_ = true;
+  pending_.clear();
 }
 
 void ArmoryJournal::ReceivePage(std::vector<ArmoryLogLine> lines) {
   if (!asking_) {
     return;
   }
-  if (asked_before_ == 0) {
-    lines_ = std::move(lines);
-  } else {
-    // UNE LIGNE QUI NE PRÉCÈDE PAS la plus ancienne lue serait un doublon.
-    const std::uint64_t oldest = oldest_cursor();
-    for (ArmoryLogLine& line : lines) {
-      if (oldest == 0 || line.cursor < oldest) {
-        lines_.push_back(std::move(line));
-      }
-    }
-  }
-  ++revision_;
+  pending_ = std::move(lines);
 }
 
-void ArmoryJournal::ReceiveVerdict(bool done, std::uint16_t remaining) {
+void ArmoryJournal::ReceiveVerdict(std::uint32_t limit, bool done, std::uint16_t remaining) {
   if (!asking_) {
+    return;
+  }
+  if (limit != asked_limit_) {
+    pending_.clear();
     return;
   }
   asking_ = false;
   if (done) {
+    if (asked_before_ == 0) {
+      lines_ = std::move(pending_);
+    } else {
+      // UNE LIGNE QUI NE PRÉCÈDE PAS la plus ancienne lue serait un doublon.
+      const std::uint64_t oldest = oldest_cursor();
+      for (ArmoryLogLine& line : pending_) {
+        if (oldest == 0 || line.cursor < oldest) {
+          lines_.push_back(std::move(line));
+        }
+      }
+    }
     read_ = true;
     more_ = remaining != 0;
   }
+  pending_.clear();
   ++revision_;
+}
+
+void ArmoryJournal::Expire() noexcept {
+  asking_ = false;
+  pending_.clear();
+  ++expired_asks_;
+  ++revision_;
+}
+
+std::uint32_t ArmoryJournal::next_limit() const noexcept {
+  return static_cast<std::uint32_t>(kArmoryLogPage) -
+         expired_asks_ % static_cast<std::uint32_t>(kArmoryLogPageSizes);
 }
 
 void ArmoryJournal::Forget() {
   lines_.clear();
+  pending_.clear();
   asked_before_ = 0;
   asking_ = false;
   read_ = false;

@@ -733,7 +733,7 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
   auto sent = SendCommand(link, armory, request, wire_arg, now_ms, tail);
   // LA PAGE PARTIE DIT D'OÙ ELLE LIT : la plus récente remplacera le journal.
   if (sent && command == sim::ArmoryCommand::kLog) {
-    armory.NoteLogAsked(request.log_before);
+    armory.NoteLogAsked(request.log_before, sent_arg);
   }
   return sent;
 }
