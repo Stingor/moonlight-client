@@ -270,8 +270,8 @@ void Armory::ReceiveVerdict(const ArmoryVerdict& received) {
   // de commande inconnue — répond à la plus ancienne étoile en vol, et se
   // désigne par elle.
   if (verdict.command == ArmoryCommand::kFavorite && verdict.piece_no == 0) {
-    if (const auto oldest = std::ranges::find(orders_, ArmoryCommand::kFavorite,
-                                              &ArmoryOrder::command);
+    if (const auto oldest =
+            std::ranges::find(orders_, ArmoryCommand::kFavorite, &ArmoryOrder::command);
         oldest != orders_.end()) {
       verdict.piece_no = oldest->arg;
     }
