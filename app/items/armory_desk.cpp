@@ -623,12 +623,14 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
     }
   }
   // UN NOM DE SET SE DIT TEL QUE LE SERVEUR L'A GARDÉ : il rogne les blancs
-  // qu'il reconnaît, et le set renommé arrive avant le verdict.
-  if (verdict.command == ArmoryCommand::kSetRename && verdict.result == ArmoryResult::kOk) {
+  // qu'il reconnaît, et le set renommé, ou la copie, arrive avant le verdict.
+  const bool renamed = verdict.command == ArmoryCommand::kSetRename;
+  if ((renamed || verdict.command == ArmoryCommand::kSetCopy) &&
+      verdict.result == ArmoryResult::kOk) {
     if (const ro::sim::ArmorySet* const set =
             armory_.FindSet(static_cast<std::uint16_t>(verdict.piece_no));
         set != nullptr) {
-      subject.set_name = set->name;
+      (renamed ? subject.set_name : subject.copy_name) = set->name;
     }
   }
   ArmoryNotice notice = ArmoryVerdictNotice(verdict, subject);

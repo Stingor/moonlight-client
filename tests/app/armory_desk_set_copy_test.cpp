@@ -105,9 +105,10 @@ struct Bench {
     return false;
   }
 
-  // La copie arrive : le set neuf, puis le verdict.
-  void CopyMade() {
-    Feed(ArmorySetFrame({.set_no = kCopyNo, .order = 3, .name = "Battue"}));
+  // La copie arrive : le set neuf, au nom que le serveur a gardé, puis le
+  // verdict.
+  void CopyMade(const char* kept_name = "Battue") {
+    Feed(ArmorySetFrame({.set_no = kCopyNo, .order = 3, .name = kept_name}));
     Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kSetCopy),
                              .arg = kHuntNo,
                              .piece_no = kCopyNo,
@@ -135,6 +136,17 @@ TEST_CASE("Armurerie : la copie part avec le set et le nom, et la fiche suit la 
   CHECK(bench.desk.notice() == "« Chasse » est copié dans « Battue » : 4 place(s) reprise(s).");
   CHECK(bench.state.open_set == kCopyNo);
   CHECK_FALSE(bench.HuntPending());
+}
+
+TEST_CASE("Armurerie : la copie faite se dit au nom que le serveur a gardé", "[app][armory]") {
+  Bench bench;
+  bench.Open();
+  bench.Do({.verb = ArmoryVerb::kCopySet, .set_no = kHuntNo, .set_name = "Battue"});
+  REQUIRE(bench.server.Receive(kNamed) ==
+          ArmoryNamedCommandFrame(Wire(ArmoryCommand::kSetCopy), kHuntNo, "Battue"));
+  // LE SERVEUR A ROGNÉ ce que le client avait laissé.
+  bench.CopyMade("Batt");
+  CHECK(bench.desk.notice() == "« Chasse » est copié dans « Batt » : 4 place(s) reprise(s).");
 }
 
 TEST_CASE("Armurerie : une copie refusée se dit au nom du set copié, et la fiche reste",
