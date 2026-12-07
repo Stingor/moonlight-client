@@ -313,6 +313,8 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       AskJournal(armory_.journal().oldest_cursor(), link, world, now_ms);
       break;
   }
+  // APRÈS LE GESTE : la réponse ferme la question à l'image même où elle part.
+  NoteDepositQuestion(state, world);
 
   // FERMÉE PAR UNE AUTRE MAIN que la croix, la touche ou la fenêtre qui se
   // voit fermée : le verrou se rend quand même.

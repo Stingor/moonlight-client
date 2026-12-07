@@ -298,6 +298,9 @@ class ArmoryDesk {
   void StartGroup(const ro::ui::ArmoryWindowAction& asked, const ro::sim::World& world,
                   std::uint32_t now_ms);
   void PumpGroup(ro::net::Connection& link, const ro::sim::World& world, std::uint32_t now_ms);
+  // Relève les objets d'une question de rangement qui s'ouvre, l'oublie
+  // quand elle se ferme.
+  void NoteDepositQuestion(const ro::ui::ArmoryWindowState& state, const ro::sim::World& world);
   // Le bilan, une fois, quand le groupe a fini ; `stop_reason` dit ce qui l'a
   // arrêté sans refus du serveur.
   void ReportGroupIfDone(std::uint32_t now_ms, std::string_view stop_reason);
@@ -353,10 +356,14 @@ class ArmoryDesk {
   // LES ENTRÉES DU GESTE GROUPÉ, nommées au départ, et l'objet de chacune.
   struct GroupEntry {
     std::uint32_t entry = 0;
-    std::uint32_t item_id = 0;
+    ro::sim::InventoryItem item;
     std::string name;
   };
   std::vector<GroupEntry> group_;
+  // LES OBJETS QUE MONTRAIT LA QUESTION « COMBIEN » D'UN RANGEMENT, relevés
+  // à son ouverture : c'est eux que le joueur a choisis, et non ce que leurs
+  // places tiendront à sa réponse. Vide hors d'une telle question.
+  std::vector<GroupEntry> asked_deposits_;
   // Le dernier bilan dit (`ArmoryBatch::finished_revision`).
   std::uint32_t group_finished_seen_ = 0;
   // LA COPIE FAITE que la fiche suivra : le set copié, puis sa copie.

@@ -17,6 +17,7 @@
 #include "ro/sim/world.h"
 
 #include "items/armory_desk.h"
+#include "items/armory_piece_views.h"
 #include "items/armory_words.h"
 
 namespace moonclient {
@@ -47,17 +48,21 @@ void ArmoryDesk::StartGroup(const ro::ui::ArmoryWindowAction& asked, const ro::s
       if (piece == nullptr) {
         continue;
       }
-      named.push_back(GroupEntry{.entry = entry,
-                                 .item_id = piece->item.item_id,
-                                 .name = ArmoryPieceName(piece->item, tables_)});
+      named.push_back(GroupEntry{
+          .entry = entry, .item = piece->item, .name = ArmoryPieceName(piece->item, tables_)});
+    } else if (const auto seen = std::ranges::find(asked_deposits_, entry, &GroupEntry::entry);
+               seen != asked_deposits_.end()) {
+      // CE QUE LA QUESTION MONTRAIT : une place vidée ou remplie depuis reste
+      // du groupe, et son refus se dit au nom de l'objet choisi.
+      named.push_back(*seen);
     } else {
       const ro::sim::InventoryItem* const item =
           world.inventory().Find(static_cast<std::uint16_t>(entry));
       if (item == nullptr) {
         continue;
       }
-      named.push_back(GroupEntry{
-          .entry = entry, .item_id = item->item_id, .name = ArmoryPieceName(*item, tables_)});
+      named.push_back(
+          GroupEntry{.entry = entry, .item = *item, .name = ArmoryPieceName(*item, tables_)});
     }
     entries.push_back(entry);
   }
@@ -76,13 +81,14 @@ void ArmoryDesk::PumpGroup(ro::net::Connection& link, const ro::sim::World& worl
     return;
   }
   // UNE PLACE DU SAC QUI NE TIENT PLUS L'OBJET CHOISI ne part pas : elle
-  // rangerait autre chose.
+  // rangerait autre chose. Le même objet ne suffit pas : raffinement, grade,
+  // cards et options se comparent aussi.
   if (due->command == ArmoryCommand::kDepositMany) {
     for (const std::uint32_t entry : due->entries) {
       const ro::sim::InventoryItem* const item =
           world.inventory().Find(static_cast<std::uint16_t>(entry));
       const auto chosen = std::ranges::find(group_, entry, &GroupEntry::entry);
-      if (item == nullptr || chosen == group_.end() || item->item_id != chosen->item_id) {
+      if (item == nullptr || chosen == group_.end() || !ArmorySameItem(*item, chosen->item)) {
         armory_.SkipBatchEntry(entry, ArmoryResult::kItemGone);
       }
     }
@@ -100,6 +106,30 @@ void ArmoryDesk::PumpGroup(ro::net::Connection& link, const ro::sim::World& worl
   }
   armory_.AbortBatch();
   ReportGroupIfDone(now_ms, ArmoryLocalRefusalText(ArmoryLocalRefusal::kNotSent));
+}
+
+void ArmoryDesk::NoteDepositQuestion(const ro::ui::ArmoryWindowState& state,
+                                     const ro::sim::World& world) {
+  if (state.group_entries.empty() || state.group_take) {
+    asked_deposits_.clear();
+    return;
+  }
+  // LA MÊME QUESTION, toujours ouverte : ses objets restent ceux de son
+  // ouverture, quoi que leurs places tiennent depuis.
+  if (std::ranges::equal(state.group_entries, asked_deposits_, {}, {}, &GroupEntry::entry)) {
+    return;
+  }
+  // UNE PLACE DÉJÀ VIDE se relève sans objet : rien ne s'y rangera.
+  asked_deposits_.clear();
+  for (const std::uint32_t entry : state.group_entries) {
+    GroupEntry& seen = asked_deposits_.emplace_back(GroupEntry{.entry = entry});
+    if (const ro::sim::InventoryItem* const item =
+            world.inventory().Find(static_cast<std::uint16_t>(entry));
+        item != nullptr) {
+      seen.item = *item;
+      seen.name = ArmoryPieceName(*item, tables_);
+    }
+  }
 }
 
 void ArmoryDesk::ReportGroupIfDone(std::uint32_t now_ms, std::string_view stop_reason) {

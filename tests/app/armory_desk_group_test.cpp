@@ -2,8 +2,9 @@
 // ligne groupée part par seize, une commande à la fois et au pas du serveur,
 // ses pièces attendent jusqu'à leur tour, sa marche se dit, puis son bilan —
 // les faites sur les demandées, et le premier refus au nom de sa pièce. Un
-// refus de session l'arrête, une place du sac qui a changé ne part pas, et un
-// second groupe attend que le premier finisse.
+// refus de session l'arrête, une place du sac qui a changé — fût-ce pendant la
+// question « combien » — ne part pas, et un second groupe attend que le
+// premier finisse.
 
 #include <cstddef>
 #include <cstdint>
@@ -47,6 +48,10 @@ namespace {
 
 constexpr std::uint32_t kDagger = 1201;
 constexpr std::uint32_t kOtherItem = 2301;
+// Une dague raffinée : le même objet, mais pas celui qu'on a choisi.
+constexpr std::uint8_t kOtherRefine = 7;
+// Trois dagues au sac, que la question « combien » d'un rangement montre.
+constexpr std::size_t kThree = 3;
 constexpr std::uint8_t kWeaponType = 5;
 constexpr std::uint16_t kMaxPieces = 3000;
 constexpr std::uint32_t kNowMs = 10'000;
@@ -122,10 +127,11 @@ struct Bench {
     world.session().armory_organize_served = true;
   }
 
-  void PutInBag(std::uint16_t slot, std::uint32_t item_id) {
+  void PutInBag(std::uint16_t slot, std::uint32_t item_id, std::uint8_t refine_level = 0) {
     ro::sim::InventoryItem item;
     item.client_slot = slot;
     item.item_id = item_id;
+    item.refine_level = refine_level;
     item.type = kWeaponType;
     item.amount = 1;
     item.wearable_at = ro::sim::kEquipWeapon;
@@ -278,12 +284,55 @@ TEST_CASE("Armurerie, geste groupé : une place du sac qui a changé ne part pas
 
   // LA DIX-SEPTIÈME PLACE TIENT DÉSORMAIS UN AUTRE OBJET : elle ne part pas,
   // et le bilan le dit.
-  bench.PutInBag(static_cast<std::uint16_t>(slots.back()), kOtherItem);
+  SECTION("un autre objet") {
+    bench.PutInBag(static_cast<std::uint16_t>(slots.back()), kOtherItem);
+  }
+  SECTION("le même objet, autrement raffiné") {
+    bench.PutInBag(static_cast<std::uint16_t>(slots.back()), kDagger, kOtherRefine);
+  }
   bench.Feed(ManyVerdict(ArmoryCommand::kDepositMany, U32At(first, kArgAt), kArmoryManyMost, 0));
   bench.now_ms += ro::sim::ArmoryManyPaceMs(ArmoryCommand::kDepositMany, kArmoryManyMost);
   bench.Do();
   CHECK(bench.Command(1, kSilenceMs).empty());
   CHECK(bench.desk.notice() ==
         "16 pièce(s) rangée(s) sur 17. Première refusée, « " + std::string(kDaggerName) +
+            " » : " + moonclient::ArmoryRefusalText(ArmoryResult::kItemGone));
+}
+
+TEST_CASE("Armurerie, geste groupé : une place remplie pendant la question ne range pas l'intruse",
+          "[app][armory][group]") {
+  Bench bench;
+  bench.Open();
+  std::vector<std::uint32_t> slots;
+  for (std::size_t rank = 0; rank < kThree; ++rank) {
+    const auto slot = static_cast<std::uint16_t>(kFirstSlot + rank);
+    bench.PutInBag(slot, kDagger);
+    slots.push_back(slot);
+  }
+  // LA QUESTION S'OUVRE sur trois dagues, puis la première place se vide et
+  // reçoit une dague raffinée, pendant qu'elle reste ouverte une image de plus.
+  bench.state.group_entries = slots;
+  bench.state.group_take = false;
+  bench.Do();
+  REQUIRE(bench.world.inventory().Take(kFirstSlot, 1));
+  bench.PutInBag(kFirstSlot, kDagger, kOtherRefine);
+  bench.Do();
+
+  // LA RÉPONSE : les trois. Seules les deux dagues choisies partent.
+  bench.state.group_entries.clear();
+  bench.Do({.verb = ArmoryVerb::kDepositMany, .entries = slots});
+  const std::vector<std::uint8_t> sent = bench.Command(kThree - 1);
+  REQUIRE(sent.size() == kCommandHead + (kThree - 1) * kEntrySize);
+  CHECK(sent[ro::test_support::kArmoryCommandAt] == Wire(ArmoryCommand::kDepositMany));
+  CHECK(U32At(sent, kCommandHead) == kFirstSlot + 1U);
+  CHECK(U32At(sent, kCommandHead + kEntrySize) == kFirstSlot + 2U);
+  CHECK(bench.Command(1, kSilenceMs).empty());
+
+  // LE BILAN NOMME L'OBJET CHOISI, et non celui qui a pris sa place.
+  bench.Feed(ManyVerdict(ArmoryCommand::kDepositMany, U32At(sent, kArgAt),
+                         static_cast<std::uint16_t>(kThree - 1), 0));
+  bench.Do();
+  CHECK(bench.desk.notice() ==
+        "2 pièce(s) rangée(s) sur 3. Première refusée, « " + std::string(kDaggerName) +
             " » : " + moonclient::ArmoryRefusalText(ArmoryResult::kItemGone));
 }
