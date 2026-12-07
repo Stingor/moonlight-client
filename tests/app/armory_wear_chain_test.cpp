@@ -1,7 +1,8 @@
 // UNE PIÈCE RANGÉE À PORTER — contre un serveur en boucle locale : le retrait
 // part d'abord, puis l'équipement, dès que le sac tient CETTE pièce. Chaque
 // issue est jouée : retrait refusé, retrait sans réponse, pièce qui n'arrive
-// pas, pièce déjà portée, simple « Prendre », armurerie fermée entre les deux.
+// pas, pièce déjà portée, simple « Prendre », armurerie fermée entre les deux,
+// ligne effacée par le serveur parce qu'aucun set ne la cite.
 
 #include "items/armory_wear_chain.h"
 
@@ -35,6 +36,7 @@ using ro::test_support::ArmoryListEndFrame;
 using ro::test_support::ArmoryListFrame;
 using ro::test_support::ArmoryListStartFrame;
 using ro::test_support::ArmoryPieceFrame;
+using ro::test_support::ArmoryPieceGoneFrame;
 using ro::test_support::ArmoryVerdictFrame;
 using ro::test_support::FrameOf;
 using ro::ui::ArmoryVerb;
@@ -50,6 +52,10 @@ constexpr std::uint32_t kNowMs = 10'000;
 constexpr int kSilenceMs = 150;
 constexpr std::uint32_t kStoredNo = 101;
 constexpr std::uint16_t kGuardSlot = 52;
+// Une pièce jumelle, sur moi, et sa place au sac ; puis une copie portée.
+constexpr std::uint32_t kTwinNo = 102;
+constexpr std::uint16_t kTwinSlot = 53;
+constexpr std::uint16_t kWornCopySlot = 54;
 // Au-delà du délai de grâce de toute commande.
 constexpr std::uint32_t kLongSilenceMs = ro::sim::kArmoryOrderGraceMs + 1;
 
@@ -69,9 +75,9 @@ constexpr std::uint32_t kLongSilenceMs = ro::sim::kArmoryOrderGraceMs + 1;
           .location = ro::sim::kEquipShield};
 }
 
-[[nodiscard]] std::vector<std::uint8_t> WearFrame() {
+[[nodiscard]] std::vector<std::uint8_t> WearFrame(std::uint16_t bag_slot = kGuardSlot) {
   ro::proto::CzReqWearEquip wear;
-  wear.index = kGuardSlot;
+  wear.index = bag_slot;
   wear.position = ro::sim::kEquipShield;
   return ro::proto::Encode(wear);
 }
@@ -138,9 +144,9 @@ struct Bench {
     PutInBag(worn_at);
   }
 
-  void PutInBag(std::uint32_t worn_at = 0) {
+  void PutInBag(std::uint32_t worn_at = 0, std::uint16_t bag_slot = kGuardSlot) {
     ro::sim::InventoryItem guard;
-    guard.client_slot = kGuardSlot;
+    guard.client_slot = bag_slot;
     guard.item_id = kGuard;
     guard.type = kArmorType;
     guard.amount = 1;
@@ -166,6 +172,38 @@ TEST_CASE("Armurerie : « Équiper » retire la pièce, puis la porte à son arr
   bench.Do();
   CHECK(bench.Wear() == WearFrame());
   // UNE FOIS : l'enchaînement est fini.
+  bench.Do();
+  CHECK(bench.Silent());
+}
+
+TEST_CASE("Armurerie : « Équiper » une pièce hors set, dont le serveur efface la ligne",
+          "[app][armory]") {
+  Bench bench;
+  bench.desk.Toggle(bench.state, bench.link, bench.world, bench.now_ms);
+  REQUIRE(bench.Command() == ArmoryCommandFrame(Wire(ArmoryCommand::kOpen), 0));
+  // UNE JUMELLE SUR MOI tient déjà un exemplaire identique, et une copie
+  // portée n'est la pièce de personne.
+  ArmoryEntrySpec twin = Guard(ro::sim::ArmoryWhere::kOnMe, kTwinSlot);
+  twin.piece_no = kTwinNo;
+  const std::vector<ArmoryEntrySpec> entries = {Guard(ro::sim::ArmoryWhere::kStored), twin};
+  bench.Feed(ArmoryListStartFrame(2, kMaxPieces, {}));
+  bench.Feed(ArmoryListFrame(entries));
+  bench.Feed(ArmoryListEndFrame(2));
+  bench.Feed(ArmoryVerdictFrame({.cmd = Wire(ArmoryCommand::kOpen), .count = 2}));
+  bench.PutInBag(0, kTwinSlot);
+  bench.PutInBag(ro::sim::kEquipShield, kWornCopySlot);
+
+  bench.AskWear();
+  bench.WithdrawVerdict(ArmoryResult::kOk);
+  bench.Feed(ArmoryPieceGoneFrame(kStoredNo));
+  REQUIRE(bench.desk.armory().Find(kStoredNo) == nullptr);
+  // NI L'EXEMPLAIRE DE LA JUMELLE, NI LA COPIE PORTÉE.
+  bench.Do();
+  CHECK(bench.Silent());
+  // L'OBJET ARRIVE : c'est lui qui se porte.
+  bench.PutInBag();
+  bench.Do();
+  CHECK(bench.Wear() == WearFrame());
   bench.Do();
   CHECK(bench.Silent());
 }
@@ -269,7 +307,7 @@ TEST_CASE("Armurerie : l'armurerie perdue entre les deux temps, la pièce ne se 
 TEST_CASE("Armurerie : l'enchaînement d'équipement ne répond qu'au retrait de sa pièce",
           "[app][armory]") {
   ArmoryWearChain chain;
-  chain.Start(kStoredNo);
+  chain.Start(kStoredNo, {});
   // Un dépôt au même argument n'est pas un retrait ; un retrait d'une autre
   // pièce non plus.
   chain.Resolve({.command = ArmoryCommand::kDeposit, .arg = kStoredNo, .count = 1}, kNowMs);
@@ -278,7 +316,7 @@ TEST_CASE("Armurerie : l'enchaînement d'équipement ne répond qu'au retrait de
   // Fait sans rien sortir : l'enchaînement s'arrête.
   CHECK(chain.empty());
 
-  chain.Start(kStoredNo);
+  chain.Start(kStoredNo, {});
   chain.Resolve({.command = ArmoryCommand::kWithdraw, .arg = kStoredNo + 1, .count = 1}, kNowMs);
   CHECK_FALSE(chain.empty());
   chain.Drop(kStoredNo);

@@ -40,20 +40,6 @@ constexpr std::string_view kBothHandsLocation = "Both_Hand";
 
 // Deux objets sont le même exemplaire, autant que le client puisse le dire :
 // le serveur ne lui confie pas l'identifiant d'exemplaire.
-[[nodiscard]] bool SameItem(const InventoryItem& left, const InventoryItem& right) noexcept {
-  if (left.item_id != right.item_id || left.refine_level != right.refine_level ||
-      left.grade != right.grade || left.cards != right.cards) {
-    return false;
-  }
-  for (std::size_t rank = 0; rank < left.options.size(); ++rank) {
-    if (left.options[rank].id != right.options[rank].id ||
-        left.options[rank].value != right.options[rank].value) {
-      return false;
-    }
-  }
-  return true;
-}
-
 }  // namespace
 
 std::string ArmoryPieceName(const InventoryItem& item, const ArmoryTables& tables) {
@@ -234,6 +220,20 @@ bool ArmoryTwoHanded(const ro::vfs::ServerDb* db, std::uint32_t item_id) {
   return item != nullptr && std::ranges::contains(item->locations, kBothHandsLocation);
 }
 
+bool ArmorySameItem(const InventoryItem& left, const InventoryItem& right) noexcept {
+  if (left.item_id != right.item_id || left.refine_level != right.refine_level ||
+      left.grade != right.grade || left.cards != right.cards) {
+    return false;
+  }
+  for (std::size_t rank = 0; rank < left.options.size(); ++rank) {
+    if (left.options[rank].id != right.options[rank].id ||
+        left.options[rank].value != right.options[rank].value) {
+      return false;
+    }
+  }
+  return true;
+}
+
 std::vector<const InventoryItem*> ArmoryPiecesInBag(std::span<const ArmoryPiece> pieces,
                                                     const ro::sim::Inventory& bag) {
   std::vector<const InventoryItem*> found(pieces.size(), nullptr);
@@ -245,7 +245,8 @@ std::vector<const InventoryItem*> ArmoryPiecesInBag(std::span<const ArmoryPiece>
       continue;
     }
     const InventoryItem* const at_photo = bag.Find(piece.item.client_slot);
-    if (at_photo != nullptr && SameItem(*at_photo, piece.item) && taken.insert(at_photo).second) {
+    if (at_photo != nullptr && ArmorySameItem(*at_photo, piece.item) &&
+        taken.insert(at_photo).second) {
       found[rank] = at_photo;
     }
   }
@@ -256,7 +257,7 @@ std::vector<const InventoryItem*> ArmoryPiecesInBag(std::span<const ArmoryPiece>
       continue;
     }
     for (const InventoryItem& item : bag.items()) {
-      if (SameItem(item, piece.item) && taken.insert(&item).second) {
+      if (ArmorySameItem(item, piece.item) && taken.insert(&item).second) {
         found[rank] = &item;
         break;
       }

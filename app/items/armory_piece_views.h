@@ -132,6 +132,11 @@ struct ArmorySetPlaces {
 [[nodiscard]] std::vector<const ro::sim::InventoryItem*> ArmoryPiecesInBag(
     std::span<const ro::sim::ArmoryPiece> pieces, const ro::sim::Inventory& bag);
 
+// LE MÊME EXEMPLAIRE, à ce que le client en voit : identifiant, raffinement,
+// grade, cards et options.
+[[nodiscard]] bool ArmorySameItem(const ro::sim::InventoryItem& left,
+                                  const ro::sim::InventoryItem& right) noexcept;
+
 // L'ARMURERIE PRENDRAIT-ELLE CET OBJET DU SAC ? Ce que le client sait juger de
 // la règle du serveur : une pièce d'équipement, seule, non louée, hors de
 // l'équipement d'ombre et des munitions — portée ou non, favorite ou non. Le

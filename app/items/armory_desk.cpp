@@ -439,8 +439,10 @@ void ArmoryDesk::Withdraw(std::uint32_t piece_no, ro::net::Connection& link,
 
 void ArmoryDesk::WithdrawAndWear(std::uint32_t piece_no, ro::net::Connection& link,
                                  const ro::sim::World& world, std::uint32_t now_ms) {
-  if (Send(ArmoryCommand::kWithdraw, piece_no, PieceName(piece_no), link, world, now_ms)) {
-    wear_chain_.Start(piece_no);
+  const ro::sim::ArmoryPiece* const piece = armory_.Find(piece_no);
+  if (Send(ArmoryCommand::kWithdraw, piece_no, PieceName(piece_no), link, world, now_ms) &&
+      piece != nullptr) {
+    wear_chain_.Start(piece_no, piece->item);
   }
 }
 

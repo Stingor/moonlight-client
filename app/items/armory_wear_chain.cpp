@@ -16,11 +16,25 @@ namespace {
   return static_cast<std::int32_t>(now_ms - due_ms) >= 0;
 }
 
+// SA LIGNE EST PARTIE : l'exemplaire identique, non porté, qu'aucune pièce sur
+// moi ne tient. Aucun tant que le sac n'en a pas.
+[[nodiscard]] const ro::sim::InventoryItem* Unclaimed(
+    const ro::sim::InventoryItem& item, const ro::sim::Inventory& bag,
+    std::span<const ro::sim::InventoryItem* const> in_bag) {
+  for (const ro::sim::InventoryItem& candidate : bag.items()) {
+    if (!candidate.equipped() && ArmorySameItem(candidate, item) &&
+        std::ranges::find(in_bag, &candidate) == in_bag.end()) {
+      return &candidate;
+    }
+  }
+  return nullptr;
+}
+
 }  // namespace
 
-void ArmoryWearChain::Start(std::uint32_t piece_no) {
+void ArmoryWearChain::Start(std::uint32_t piece_no, const ro::sim::InventoryItem& item) {
   Drop(piece_no);
-  waiting_.push_back(Waiting{.piece_no = piece_no});
+  waiting_.push_back(Waiting{.piece_no = piece_no, .item = item});
 }
 
 void ArmoryWearChain::Resolve(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms) {
@@ -63,7 +77,8 @@ std::optional<ro::sim::InventoryItem> ArmoryWearChain::TakeDue(const ro::sim::Ar
     }
     const auto piece = std::ranges::find(pieces, waiting.piece_no, &ro::sim::ArmoryPiece::piece_no);
     const ro::sim::InventoryItem* const held =
-        piece != pieces.end() ? in_bag[static_cast<std::size_t>(piece - pieces.begin())] : nullptr;
+        piece != pieces.end() ? in_bag[static_cast<std::size_t>(piece - pieces.begin())]
+                              : Unclaimed(waiting.item, bag, in_bag);
     if (held != nullptr) {
       // DÉJÀ PORTÉE — par un autre geste entre les deux temps —, il n'y a plus
       // rien à demander.

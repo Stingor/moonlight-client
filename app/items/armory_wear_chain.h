@@ -17,6 +17,11 @@ namespace moonclient {
 // serveur dit être elle (`ArmoryPiecesInBag`). Le protocole n'a pas de commande
 // qui fasse les deux pour une pièce seule.
 //
+// 🔴 UNE PIÈCE QU'AUCUN SET NE CITE PERD SA LIGNE en sortant : le serveur
+// l'efface et le dit (`ReceivePieceGone`). Plus de ligne, plus de différence ;
+// c'est alors l'objet retenu au départ qui la désigne au sac — un exemplaire
+// identique, non porté, qu'aucune pièce sur moi ne tient déjà.
+//
 // Un retrait refusé ou resté sans réponse arrête l'enchaînement ; une pièce
 // qui n'est pas au sac `kArmoryWearArrivalMs` après son verdict aussi. Rien ne
 // se rejoue, et le retrait fait reste fait : la pièce est alors dans le sac.
@@ -24,8 +29,9 @@ inline constexpr std::uint32_t kArmoryWearArrivalMs = 5000;
 
 class ArmoryWearChain {
  public:
-  // LE RETRAIT EST PARTI. Un enchaînement plus ancien sur la même pièce cède.
-  void Start(std::uint32_t piece_no);
+  // LE RETRAIT EST PARTI, pour la pièce `piece_no` qui tient `item`. Un
+  // enchaînement plus ancien sur la même pièce cède.
+  void Start(std::uint32_t piece_no, const ro::sim::InventoryItem& item);
 
   // LE VERDICT D'UNE COMMANDE. Celui d'un retrait qu'un enchaînement attend le
   // fait passer à son second temps, ou l'arrête s'il n'a rien sorti. Tout
@@ -52,6 +58,8 @@ class ArmoryWearChain {
  private:
   struct Waiting {
     std::uint32_t piece_no = 0;
+    // L'objet de la pièce au départ : il la retrouve au sac si sa ligne part.
+    ro::sim::InventoryItem item;
     // L'instant du verdict qui l'a sortie ; vide tant qu'il n'est pas venu.
     std::optional<std::uint32_t> withdrawn_ms;
   };
