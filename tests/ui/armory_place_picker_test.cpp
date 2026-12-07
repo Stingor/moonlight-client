@@ -299,6 +299,15 @@ TEST_CASE("Armurerie : un objet tiré de l'Inventory sur une place s'y range, ou
     CHECK(dropped->set_no == kFirstSet);
     CHECK(ro::ui::ArmoryPieceFits(bag[0], dropped->layer, dropped->place));
   }
+  SECTION("un objet porté, tiré de l'équipement : rangé puis posé") {
+    source.slot = kBagItemSlot;
+    source.from = ro::ui::ItemHolder::kEquipment;
+    source.worn = true;
+    const std::optional<ArmoryWindowAction> dropped = DropOnSheet(probe, source);
+    REQUIRE(dropped.has_value());
+    CHECK(dropped->verb == ArmoryVerb::kDepositToPlace);
+    CHECK(dropped->bag_slot == kBagItemSlot);
+  }
   SECTION("une pièce sur moi : posée sans dépôt") {
     constexpr std::uint16_t kOnMeSlot = 44;
     const auto on_me = std::ranges::find_if(probe.sample.pieces, [](const ArmoryPieceView& piece) {

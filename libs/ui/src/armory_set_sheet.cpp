@@ -231,8 +231,9 @@ void DrawLayerSwitch(ArmoryWindowState& state, const ArmorySetView& set,
 }
 
 // CE QUE DÉSIGNE LE GLISSER EN COURS : une pièce tirée de l'onglet Pièces, ou
-// un objet tiré de l'Inventory — la pièce sur moi qu'il est, sinon l'objet du
-// sac. Nul pour tout autre glisser.
+// un objet tiré de l'Inventory ou de l'équipement porté — la pièce sur moi
+// qu'il est, sinon l'objet du sac, qui se range puis se pose. Nul pour tout
+// autre glisser.
 struct CarriedPiece {
   const ArmoryPieceView* piece = nullptr;
   // La charge que la cible accepte.
@@ -257,7 +258,8 @@ struct CarriedPiece {
   if (carried->IsDataType(kItemDragPayload) &&
       carried->DataSize == static_cast<int>(sizeof(ItemDrag))) {
     const auto& dragged = *static_cast<const ItemDrag*>(carried->Data);
-    if (dragged.from != ItemHolder::kInventory || dragged.card) {
+    if ((dragged.from != ItemHolder::kInventory && dragged.from != ItemHolder::kEquipment) ||
+        dragged.card) {
       return {};
     }
     return CarriedPiece{.piece = ArmoryPieceAtBagSlot(view, dragged.client_slot),
