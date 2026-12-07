@@ -1,7 +1,8 @@
 // LE REJEU D'UNE CAPTURE RÉELLE de l'organisation de l'armurerie (étage 3).
 //
 // Le robot du serveur a ouvert l'armurerie à 13 octets, rangé puis pris des
-// dagues par gestes groupés — chacun avec un refus au milieu —, marqué et
+// dagues par gestes groupés — chacun avec un refus au milieu —, vu un
+// rangement groupé arrêté par la base après un premier refus, marqué et
 // verrouillé un set, essuyé les deux refus du verrou, copié ce set, déplacé
 // un troisième devant lui, l'a déverrouillé, et lu dix lignes du journal.
 // Elle se rejoue ici dans `sim::Armory`, sans fenêtre ni socket : chaque
@@ -26,6 +27,7 @@
 #include "ro/net/world_update.h"
 #include "ro/proto/map_packets.h"
 #include "ro/sim/armory.h"
+#include "ro/sim/armory_batch.h"
 #include "ro/sim/session_settings.h"
 
 #include "support/armory_capture.h"
@@ -46,13 +48,13 @@ using ro::test_support::CaptureGesture;
 
 namespace {
 
-constexpr std::string_view kCaptureFile = "armory_lot21a.txt";
+constexpr std::string_view kCaptureFile = "armory_lot21abis.txt";
 // Ce que la capture contient : ses gestes, préambule compris, ses paquets,
 // ceux que le client a émis, et ses commandes d'armurerie.
-constexpr std::size_t kGestureCount = 17;
-constexpr std::size_t kPacketCount = 290;
-constexpr std::size_t kClientPackets = 23;
-constexpr int kClientCommands = 15;
+constexpr std::size_t kGestureCount = 18;
+constexpr std::size_t kPacketCount = 293;
+constexpr std::size_t kClientPackets = 24;
+constexpr int kClientCommands = 16;
 // Les trois sets, dans l'ordre où ils naissent.
 constexpr std::uint16_t kGuard = 1;
 constexpr std::uint16_t kGuardCopy = 2;
@@ -69,6 +71,12 @@ constexpr std::uint16_t kDaggersTaken = 2;
 // Les deux dagues reprises.
 constexpr std::uint32_t kFirstDagger = 2;
 constexpr std::uint32_t kSecondDagger = 3;
+// LE RANGEMENT ARRÊTÉ : la location, la capuche, une dague, par leurs places
+// du sac ; la location refusée en 1re, le lot arrêté par la base en 2e.
+constexpr std::uint32_t kStoppedRequest = 0x2103;
+constexpr std::uint32_t kRentalFirstRank = 1;
+constexpr std::uint32_t kStoppedRank = 2;
+constexpr std::uint16_t kStoppedEntries = 3;
 // La page du journal.
 constexpr std::uint32_t kLogLines = 10;
 
@@ -216,6 +224,37 @@ TEST_CASE("Armurerie, rejeu : l'organisation rend l'état de la base",
   CHECK(armory.last_verdict()->remaining == 1);
   CHECK(armory.Find(kFirstDagger) == nullptr);
   CHECK(armory.Find(kSecondDagger) == nullptr);
+
+  // RANGER TROIS OBJETS DONT LA BASE ARRÊTE LE DEUXIÈME : le premier refus,
+  // la location, précède l'arrêt, que le verdict dit à part. Rien n'entre.
+  const std::size_t pieces_before = armory.pieces().size();
+  PlayNext(replay, gestures, next, "ranger la location");
+  CheckVerdict(armory, ArmoryCommand::kDepositMany, ArmoryResult::kRental);
+  const ro::sim::ArmoryVerdict stopped = *armory.last_verdict();
+  CHECK(stopped.arg == kStoppedRequest);
+  CHECK(stopped.count == 0);
+  CHECK(stopped.remaining == kStoppedEntries);
+  CHECK(armory.pieces().size() == pieces_before);
+  // LE LOT DU CLIENT EN LIT L'ARRÊT : il s'arrête sur l'échec de la base, et
+  // garde la location pour premier refus. Ses places sont celles de la
+  // commande capturée.
+  const auto asked =
+      std::ranges::find(gestures[next - 1].segments, ro::test_support::CaptureDirection::kToServer,
+                        &ro::test_support::CaptureSegment::direction);
+  REQUIRE(asked != gestures[next - 1].segments.end());
+  const std::vector<std::uint32_t> places = RequestOf(asked->bytes).entries;
+  REQUIRE(places.size() == kStoppedEntries);
+  ro::sim::ArmoryBatch batch;
+  REQUIRE(batch.Start(ArmoryCommand::kDepositMany, places));
+  batch.NoteSent(kStoppedRequest, 0);
+  REQUIRE(batch.ReceiveVerdict(stopped));
+  CHECK(batch.tally().stopped);
+  CHECK(batch.tally().not_done == kStoppedEntries);
+  CHECK(batch.tally().first_refusal == ArmoryResult::kRental);
+  CHECK(batch.tally().first_refused_entry == places[kRentalFirstRank - 1]);
+  CHECK(batch.tally().stop_refusal == ArmoryResult::kFail);
+  CHECK(((stopped.piece_no >> ro::sim::kArmoryManyStopShift) & ro::sim::kArmoryManyByteMask) ==
+        kStoppedRank);
 
   // LE SET NAÎT SANS MARQUE : le serveur l'écrit après sa trame.
   PlayNext(replay, gestures, next, "créer le set");
