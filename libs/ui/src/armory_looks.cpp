@@ -571,9 +571,10 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryView& armory, cons
       view.wardrobe
           ? core::Tr("Cet onglet est la collection du compte : les looks acquis y restent, et se "
                      "portent sans l'item sur tous les personnages (clic droit sur une vignette). "
-                     "Un costume rangé débloque son look, et se lie alors au compte. Les costumes "
-                     "eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent "
-                     "des points de succès et des titres.")
+                     "Pour débloquer un look, clic droit sur sa vignette quand un de ses costumes "
+                     "est rangé : ce costume se lie alors au compte, définitivement. Ranger un "
+                     "costume ne le lie pas. Les costumes eux-mêmes se rangent avec les pièces "
+                     "(onglet Pièces). Les paliers donnent des points de succès et des titres.")
           : core::Tr("Cet onglet est la collection du compte : les looks acquis y restent. Ranger "
                      "un costume n'en ouvre plus ; un déblocage viendra, pour porter un look sans "
                      "l'item sur tous les personnages. Les costumes eux-mêmes se rangent avec les "

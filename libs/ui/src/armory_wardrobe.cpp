@@ -130,8 +130,8 @@ std::vector<ArmoryWardrobeGesture> ArmoryWardrobeGesturesOf(const ArmoryLooksVie
     const char* reason = shut;
     if (look.unlock_piece_no == 0) {
       reason = core::Tr(
-          "Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un "
-          "pour débloquer ce look.");
+          "Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un, "
+          "puis revenez ici pour débloquer ce look.");
     }
     gestures.push_back({.verb = ArmoryVerb::kUnlockLook, .reason = reason});
     return gestures;
@@ -210,13 +210,16 @@ void DrawArmoryWardrobeMenu(ArmoryLooksState& looks, const ArmoryLooksView& view
 void DrawArmoryWardrobeTooltip(const ArmoryLooksView& view, const ArmoryLookView& look) {
   if (!look.acquired) {
     if (look.unlock_piece_no != 0) {
-      std::array<char, 192> text = {};
+      std::array<char, 256> text = {};
       std::snprintf(text.data(), text.size(),
-                    core::Tr("« %s », rangée, le débloque pour tout le compte : clic droit."),
+                    core::Tr("Clic droit pour le débloquer avec « %s », rangée : ce costume se "
+                             "lie alors au compte, définitivement."),
                     std::string(look.unlock_piece_name).c_str());
       Unformatted(text.data());
     } else {
-      FaintText(core::Tr("Rangez un de ses costumes dans l'armurerie pour le débloquer."));
+      FaintText(
+          core::Tr("Pour le débloquer, rangez d'abord un de ses costumes dans l'armurerie. "
+                   "Ranger ne le lie pas : seul le déblocage le fait."));
     }
     return;
   }

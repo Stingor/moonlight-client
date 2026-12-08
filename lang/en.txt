@@ -350,8 +350,8 @@ tr: Show chat room signboards
 fr: Aucun costume de l'Inventory à ranger : un costume porté ou favori y reste.
 tr: No costume in the Inventory to store: a worn or favorite costume stays there.
 
-fr: Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un pour débloquer ce look.
-tr: None of its costumes is stored unbound in the armory: store one to unlock this look.
+fr: Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un, puis revenez ici pour débloquer ce look.
+tr: None of its costumes is stored unbound in the armory: store one, then come back here to unlock this look.
 
 fr: Autre perso
 tr: Other character
@@ -569,8 +569,8 @@ tr: This item is not in the server's item_db: an order cannot create one.
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: This item is not in the table: the order will create its entry.
 
-fr: Cet onglet est la collection du compte : les looks acquis y restent, et se portent sans l'item sur tous les personnages (clic droit sur une vignette). Un costume rangé débloque son look, et se lie alors au compte. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
-tr: This tab is the account's collection: acquired looks stay here, and can be worn without the item on every character (right-click a thumbnail). A stored costume unlocks its look, and is then bound to the account. The costumes themselves are stored with the pieces (Pieces tab). Tiers grant achievement points and titles.
+fr: Cet onglet est la collection du compte : les looks acquis y restent, et se portent sans l'item sur tous les personnages (clic droit sur une vignette). Pour débloquer un look, clic droit sur sa vignette quand un de ses costumes est rangé : ce costume se lie alors au compte, définitivement. Ranger un costume ne le lie pas. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: This tab is the account's collection: acquired looks stay here, and can be worn without the item on every character (right-click a thumbnail). To unlock a look, right-click its thumbnail while one of its costumes is stored: that costume is then bound to the account, permanently. Storing a costume does not bind it. The costumes themselves are stored with the pieces (Pieces tab). Tiers grant achievement points and titles.
 
 fr: Cette pièce est déjà liée : elle ne débloque aucun look.
 tr: This piece is already bound: it unlocks no look.
@@ -653,8 +653,8 @@ tr: Stores in the armory every costume in the Inventory that this character is n
 fr: Ranger tous les costumes
 tr: Store all costumes
 
-fr: Rangez un de ses costumes dans l'armurerie pour le débloquer.
-tr: Store one of its costumes in the armory to unlock it.
+fr: Pour le débloquer, rangez d'abord un de ses costumes dans l'armurerie. Ranger ne le lie pas : seul le déblocage le fait.
+tr: To unlock it, first store one of its costumes in the armory. Storing does not bind it: only unlocking does.
 
 fr: Retirer : %s
 tr: Remove: %s
@@ -5049,8 +5049,8 @@ tr: {}: no look was worn there.
 fr: {} : le look est retiré.
 tr: {}: the look is removed.
 
-fr: « %s », rangée, le débloque pour tout le compte : clic droit.
-tr: "%s", stored, unlocks it for the whole account: right-click.
+fr: Clic droit pour le débloquer avec « %s », rangée : ce costume se lie alors au compte, définitivement.
+tr: Right-click to unlock it with "%s", stored: that costume is then bound to the account, permanently.
 
 fr: « {} » est liée au compte : son look est débloqué pour tous vos personnages.
 tr: "{}" is bound to the account: its look is unlocked for all your characters.

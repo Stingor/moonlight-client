@@ -350,8 +350,8 @@ tr: Mostrar los letreros de las salas de chat
 fr: Aucun costume de l'Inventory à ranger : un costume porté ou favori y reste.
 tr: Ningún traje del Inventory que guardar: un traje puesto o favorito se queda allí.
 
-fr: Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un pour débloquer ce look.
-tr: Ninguno de sus trajes está guardado sin vincular en la armería: guarda uno para desbloquear este look.
+fr: Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un, puis revenez ici pour débloquer ce look.
+tr: Ninguno de sus trajes está guardado sin vincular en la armería: guarda uno y vuelve aquí para desbloquear este look.
 
 fr: Autre perso
 tr: Otro personaje
@@ -569,8 +569,8 @@ tr: Este item no está en el item_db del servidor: una orden no puede crearlo.
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: Este item no está en la tabla: la orden creará su ficha.
 
-fr: Cet onglet est la collection du compte : les looks acquis y restent, et se portent sans l'item sur tous les personnages (clic droit sur une vignette). Un costume rangé débloque son look, et se lie alors au compte. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
-tr: Esta pestaña es la colección de la cuenta: los looks obtenidos se quedan aquí, y se llevan sin el item en todos los personajes (clic derecho en una miniatura). Un traje guardado desbloquea su look, y queda entonces vinculado a la cuenta. Los trajes mismos se guardan con las piezas (pestaña Piezas). Los niveles dan puntos de logro y títulos.
+fr: Cet onglet est la collection du compte : les looks acquis y restent, et se portent sans l'item sur tous les personnages (clic droit sur une vignette). Pour débloquer un look, clic droit sur sa vignette quand un de ses costumes est rangé : ce costume se lie alors au compte, définitivement. Ranger un costume ne le lie pas. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: Esta pestaña es la colección de la cuenta: los looks obtenidos se quedan aquí, y se llevan sin el item en todos los personajes (clic derecho en una miniatura). Para desbloquear un look, clic derecho en su miniatura cuando uno de sus trajes está guardado: ese traje queda entonces vinculado a la cuenta, para siempre. Guardar un traje no lo vincula. Los trajes mismos se guardan con las piezas (pestaña Piezas). Los niveles dan puntos de logro y títulos.
 
 fr: Cette pièce est déjà liée : elle ne débloque aucun look.
 tr: Esta pieza ya está vinculada: no desbloquea ningún look.
@@ -653,8 +653,8 @@ tr: Guarda en la armería todos los trajes del Inventory que este personaje no l
 fr: Ranger tous les costumes
 tr: Guardar todos los trajes
 
-fr: Rangez un de ses costumes dans l'armurerie pour le débloquer.
-tr: Guarda uno de sus trajes en la armería para desbloquearlo.
+fr: Pour le débloquer, rangez d'abord un de ses costumes dans l'armurerie. Ranger ne le lie pas : seul le déblocage le fait.
+tr: Para desbloquearlo, guarda primero uno de sus trajes en la armería. Guardarlo no lo vincula: solo el desbloqueo lo hace.
 
 fr: Retirer : %s
 tr: Quitar: %s
@@ -5049,8 +5049,8 @@ tr: {}: no se llevaba ningún look ahí.
 fr: {} : le look est retiré.
 tr: {}: el look se ha quitado.
 
-fr: « %s », rangée, le débloque pour tout le compte : clic droit.
-tr: «%s», guardada, lo desbloquea para toda la cuenta: clic derecho.
+fr: Clic droit pour le débloquer avec « %s », rangée : ce costume se lie alors au compte, définitivement.
+tr: Clic derecho para desbloquearlo con «%s», guardada: ese traje queda entonces vinculado a la cuenta, para siempre.
 
 fr: « {} » est liée au compte : son look est débloqué pour tous vos personnages.
 tr: «{}» está vinculada a la cuenta: su look está desbloqueado para todos tus personajes.
