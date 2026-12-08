@@ -39,8 +39,8 @@ namespace {
 constexpr std::size_t kDeathFrames = 3;
 
 // LES IMAGES DU SPRITE D'UNE PIÈCE PORTÉE : un carré bleu qui déborde du
-// corps, et un carré rouge de la taille et de la couleur du corps, posé au
-// même endroit, qui ne change aucun pixel du mannequin — une pièce couverte.
+// corps, et un petit carré rouge, de la taille du corps, qu'une pièce plus
+// large dessinée après lui couvre tout entier.
 constexpr std::int32_t kSeenFrame = 0;
 constexpr std::int32_t kCoveredFrame = 1;
 
@@ -196,8 +196,8 @@ TEST_CASE("Mannequins : un costume qui ne se voit debout que de dos ou de côté
   constexpr std::size_t kBackRight = 5;
   constexpr std::size_t kRight = 6;
   // LE RUBAN NOUÉ DERRIÈRE LA TÊTE : debout, il a un calque de trois quarts
-  // face, mais la tête le couvre ; il se voit de dos. Assis et couché,
-  // partout.
+  // face, mais ce qui est dessiné après lui le couvre ; il se voit de dos.
+  // Assis et couché, partout.
   const ro::formats::ActAnimation ribbon_act =
       ActShowing({kAnimationIdle, kAnimationSit, kAnimationReady, kAnimationDie},
                  {kFrontLeft, kBackLeft, kBack, kBackRight}, {kFrontLeft});
@@ -210,10 +210,12 @@ TEST_CASE("Mannequins : un costume qui ne se voit debout que de dos ou de côté
   ActorLook armed = Body();
   armed.weapon = 1;
 
-  // LE RUBAN reste debout, au repos comme en garde, tourné vers la première
-  // direction du tour où il se voit : trois quarts dos, avant le dos plein ;
-  // trois quarts face, il n'a qu'un calque couvert.
-  ro::render::ActorOutfit ribbon = fittings.Dress({{&ribbon_act, ActorPart::kHeadgearTop}});
+  // LE RUBAN, sous une cape vue partout, reste debout, au repos comme en
+  // garde, tourné vers la première direction du tour où il se voit : trois
+  // quarts dos, avant le dos plein ; trois quarts face, la cape, dessinée
+  // après lui, couvre tout son calque.
+  ro::render::ActorOutfit ribbon = fittings.Dress(
+      {{&ribbon_act, ActorPart::kHeadgearTop}, {&fittings.everywhere(), ActorPart::kGarment}});
   const ro::render::ActorVignette::Pose resting = ArmoryMannequinPose(ribbon, Body());
   CHECK(resting.animation == kAnimationIdle);
   CHECK(resting.direction == kBackLeft);

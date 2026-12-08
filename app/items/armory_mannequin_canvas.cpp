@@ -8,6 +8,8 @@
 
 #include <imgui.h>
 
+#include <glm/glm.hpp>
+
 #include "ro/formats/act.h"
 #include "ro/render/actor_layers.h"
 #include "ro/render/sprite_frame.h"
@@ -91,14 +93,71 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
              : 0;
 }
 
+// LE RECTANGLE QUI ENFERME UN QUAD, en pixels de sprite.
+struct QuadBounds {
+  glm::vec2 low{0.0F};
+  glm::vec2 high{0.0F};
+
+  [[nodiscard]] bool Encloses(const QuadBounds& inner) const noexcept {
+    return low.x <= inner.low.x && low.y <= inner.low.y && high.x >= inner.high.x &&
+           high.y >= inner.high.y;
+  }
+};
+
+[[nodiscard]] QuadBounds BoundsOf(const ro::render::SpriteQuad& quad) noexcept {
+  QuadBounds bounds{.low = quad.corners[0], .high = quad.corners[0]};
+  for (const glm::vec2& corner : quad.corners) {
+    bounds.low = glm::min(bounds.low, corner);
+    bounds.high = glm::max(bounds.high, corner);
+  }
+  return bounds;
+}
+
+// CHAQUE QUAD DE `part` TOMBE-T-IL TOUT ENTIER sous le rectangle d'un quad
+// d'une autre partie, dessiné après lui ? Sinon, une part de la pièce reste
+// à découvert, et elle se voit sans qu'il faille peindre la vue. Une pièce
+// sans quad dans cette image est « couverte » : rien d'elle ne se montre.
+[[nodiscard]] bool PartMayBeCovered(const ro::render::ComposedActor& composed,
+                                    ro::render::ActorPart part) {
+  constexpr std::size_t kAlpha = 3;
+  const auto part_of = [&composed](std::size_t quad) {
+    return quad < composed.parts.size() ? composed.parts[quad] : ro::render::ActorPart::kBody;
+  };
+  for (std::size_t quad = 0; quad < composed.quads.size(); ++quad) {
+    if (part_of(quad) != part || composed.quads[quad].tint[kAlpha] == 0) {
+      continue;
+    }
+    const QuadBounds bounds = BoundsOf(composed.quads[quad]);
+    bool covered = false;
+    for (std::size_t front = quad + 1; front < composed.quads.size() && !covered; ++front) {
+      covered = part_of(front) != part && composed.quads[front].tint[kAlpha] != 0 &&
+                BoundsOf(composed.quads[front]).Encloses(bounds);
+    }
+    if (!covered) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // CE QUE `outfit` MONTRE DE `piece` dans la vue, telle que la boîte du
 // mannequin la peint : un calque qui se dessine, et au moins un pixel que la
 // pièce change — un ruban noué derrière la tête a un calque de trois quarts
 // face, mais la tête le couvre.
+//
+// 🔴 LE CAS COURANT NE PEINT RIEN : une pièce dont un quad déborde de tout ce
+// qui est dessiné après elle se voit. Seule une pièce que des quads
+// recouvrent tout entière fait peindre la vue, avec et sans elle.
 [[nodiscard]] bool PieceSeen(ro::render::ActorOutfit& outfit, const ro::render::ActorPiece& piece,
                              const ArmoryMannequinView& view) {
   if (!ArmoryPieceShows(piece, view.animation, view.direction)) {
     return false;
+  }
+  if (!PartMayBeCovered(
+          outfit.Composed(view.animation, view.direction, /*elapsed_ms=*/0.0F,
+                          /*loop=*/true, HeldFrame(outfit, view.animation, view.direction)),
+          piece.part)) {
+    return true;
   }
   const ro::render::VignetteBox box = MannequinBox();
   const ro::render::VignetteFraming framing =
