@@ -853,6 +853,249 @@ Body:
     Drops:
       - {Item: IllusionStone, Rate: 2000}
       - {Item: Underwater_Box_IL, Rate: 500}
+  - Map: jor_back4
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_back5
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_back6
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_maze
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_root1
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_root2
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_root3
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_twice
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_twig
+    Drops:
+      - {Item: D_Glacier_T_Sword, Rate: 500}
+      - {Item: D_Glacier_Lance, Rate: 500}
+      - {Item: D_Glacier_Sword, Rate: 500}
+      - {Item: D_Glacier_B_Sword, Rate: 500}
+      - {Item: D_Glacier_Spear, Rate: 500}
+      - {Item: D_Glacier_T_Axe, Rate: 500}
+      - {Item: D_Glacier_Axe, Rate: 500}
+      - {Item: D_Glacier_Mace, Rate: 500}
+      - {Item: D_Glacier_M_Mace, Rate: 500}
+      - {Item: D_Glacier_R_Knife, Rate: 500}
+      - {Item: D_Glacier_B_Knife, Rate: 500}
+      - {Item: D_Glacier_Bow, Rate: 500}
+      - {Item: D_Glacier_Knuckle, Rate: 500}
+      - {Item: D_Glacier_Book, Rate: 500}
+      - {Item: D_Glacier_Katar, Rate: 500}
+      - {Item: D_Glacier_Wand, Rate: 500}
+      - {Item: D_Glacier_Staff, Rate: 500}
+      - {Item: D_Glacier_Violin, Rate: 500}
+      - {Item: D_Glacier_Whip, Rate: 500}
+      - {Item: D_Glacier_Humma, Rate: 500}
+      - {Item: D_Glacier_Revolver, Rate: 500}
+      - {Item: D_Glacier_Rifle, Rate: 500}
+      - {Item: D_Glacier_Shotgun, Rate: 500}
+      - {Item: D_Glacier_Gatling, Rate: 500}
+      - {Item: D_Glacier_Launcher, Rate: 500}
   - Map: nif_dun01
     Monster: BRUTAL_MURDERER
     Drops:

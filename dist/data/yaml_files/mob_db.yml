@@ -88323,8 +88323,6 @@ Body:
       - {Item: EP19_Unknown_Cell, Rate: 1315}
       - {Item: Ep20_Fluor_Cell_Sour, Rate: 2301}
       - {Item: Ep20_Fluor_Cell_Sweet, Rate: 328}
-      - {Item: D_Glacier_M_Mace, Rate: 100}
-      - {Item: D_Glacier_Knuckle, Rate: 100}
       - {Item: Melibe_Iceslug_Card, Rate: 1, StealProtected: true}
   - Id: 21971
     AegisName: EP20_ICEBEAR
@@ -88393,7 +88391,6 @@ Body:
       - {Item: Shadowdecon_Ore, Rate: 693}
       - {Item: Ep20_Mystic_Spl_Colt, Rate: 2081}
       - {Item: Light_Granule, Rate: 693}
-      - {Item: D_Glacier_Wand, Rate: 100}
       - {Item: Jormun_Guardian_Card, Rate: 1, StealProtected: true}
   - Id: 21973
     AegisName: EP20_JORMUNGUARD2
@@ -88868,7 +88865,6 @@ Body:
       - {Item: Ep20_Coral_Bangle, Rate: 1440}
       - {Item: Ep20_Rgan_Core_F, Rate: 240}
       - {Item: Etel_Dust, Rate: 100}
-      - {Item: D_Glacier_B_Knife, Rate: 100}
       - {Item: S_Rgan_Healer_Card, Rate: 1, StealProtected: true}
   - Id: 21987
     AegisName: EP20_JORGAN_WARLOCK
@@ -88905,7 +88901,6 @@ Body:
       - {Item: Snow_F_Ore, Rate: 177}
       - {Item: Shadowdecon, Rate: 50}
       - {Item: Snow_F_Stone1, Rate: 177}
-      - {Item: D_Glacier_Whip, Rate: 100}
       - {Item: E_Rgan_Warlock_Card, Rate: 1, StealProtected: true}
   - Id: 21988
     AegisName: EP20_JORGAN_HEALER
@@ -88940,7 +88935,6 @@ Body:
       - {Item: Ep20_Seaweed_Belt, Rate: 1418}
       - {Item: EP19_Unknown_Cell, Rate: 283}
       - {Item: Zelunium_Ore, Rate: 60}
-      - {Item: D_Glacier_Spear, Rate: 100}
       - {Item: E_Rgan_Healer_Card, Rate: 1, StealProtected: true}
   - Id: 21989
     AegisName: EP20_JORGAN_GUARDIAN
@@ -88977,7 +88971,6 @@ Body:
       - {Item: Ep20_Rgan_Core_F, Rate: 1100}
       - {Item: Etel_Dust, Rate: 83}
       - {Item: Snow_F_Ore, Rate: 27}
-      - {Item: D_Glacier_Axe, Rate: 100}
       - {Item: E_Rgan_Guardian_Card, Rate: 1, StealProtected: true}
   - Id: 21990
     AegisName: EP20_JORGAN_CLEANER
@@ -89012,7 +89005,6 @@ Body:
       - {Item: EP19_Unknown_Cell, Rate: 910}
       - {Item: Ep20_Fluor_Cell_Salty, Rate: 1040}
       - {Item: Shadowdecon_Ore, Rate: 260}
-      - {Item: D_Glacier_Katar, Rate: 100}
       - {Item: E_Rgan_Cleaner_Card, Rate: 1, StealProtected: true}
   - Id: 21991
     AegisName: MD_EP20_JOR_G_P
@@ -89397,17 +89389,6 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
-    MvpDrops:
-      - {Item: Energy_Of_Spring, Rate: 5000}
-      - {Item: Old_Card_Album, Rate: 2500}
-      - {Item: Magic_Card_Album, Rate: 2500}
-    Drops:
-      - {Item: Energy_Of_Spring, Rate: 2000}
-      - {Item: Energy_Of_Spring, Rate: 1000}
-      - {Item: MD_Hol_Fragment, Rate: 1000}
-      - {Item: Spring_Material_1, Rate: 500}
-      - {Item: Spring_Material_2, Rate: 500}
-      - {Item: Spring_Material_3, Rate: 500}
   - Id: 22178
     AegisName: MD_PRI_DRAGON_2
     Name: Coral Marine
@@ -89437,17 +89418,6 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
-    MvpDrops:
-      - {Item: Energy_Of_Summer, Rate: 5000}
-      - {Item: Old_Card_Album, Rate: 2500}
-      - {Item: Magic_Card_Album, Rate: 2500}
-    Drops:
-      - {Item: Energy_Of_Summer, Rate: 2000}
-      - {Item: Energy_Of_Summer, Rate: 1000}
-      - {Item: MD_Hol_Fragment, Rate: 1000}
-      - {Item: Summer_Material_1, Rate: 500}
-      - {Item: Summer_Material_2, Rate: 500}
-      - {Item: Summer_Material_3, Rate: 500}
   - Id: 22179
     AegisName: MD_PRI_DRAGON_3
     Name: Maple Tree
@@ -89477,17 +89447,6 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
-    MvpDrops:
-      - {Item: Energy_Of_Autumn, Rate: 5000}
-      - {Item: Old_Card_Album, Rate: 2500}
-      - {Item: Magic_Card_Album, Rate: 2500}
-    Drops:
-      - {Item: Energy_Of_Autumn, Rate: 2000}
-      - {Item: Energy_Of_Autumn, Rate: 1000}
-      - {Item: MD_Hol_Fragment, Rate: 1000}
-      - {Item: Autumn_Material_1, Rate: 500}
-      - {Item: Autumn_Material_2, Rate: 500}
-      - {Item: Autumn_Material_3, Rate: 500}
   - Id: 22180
     AegisName: MD_PRI_DRAGON_4
     Name: Monarch Penguin
@@ -89517,17 +89476,30 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
-    MvpDrops:
-      - {Item: Energy_Of_Winter, Rate: 5000}
-      - {Item: Old_Card_Album, Rate: 2500}
-      - {Item: Magic_Card_Album, Rate: 2500}
-    Drops:
-      - {Item: Energy_Of_Winter, Rate: 2000}
-      - {Item: Energy_Of_Winter, Rate: 1000}
-      - {Item: MD_Hol_Fragment, Rate: 1000}
-      - {Item: Winter_Material_1, Rate: 500}
-      - {Item: Winter_Material_2, Rate: 500}
-      - {Item: Winter_Material_3, Rate: 500}
+  - Id: 22183
+    AegisName: MD_MANASTORM
+    Name: Mana Storm
+    Level: 275
+    Hp: 520582
+    Attack: 1000
+    Attack2: 1000
+    Defense: 65
+    MagicDefense: 41
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    WalkSpeed: 1000
+    AttackDelay: 1000
+    AttackMotion: 1000
+    ClientAttackMotion: 1000
+    DamageMotion: 1000
+    Modes: {IgnoreMagic: true, IgnoreMelee: true, IgnoreMisc: true, IgnoreRanged: true}
   - Id: 22185
     AegisName: DARK_LORD2
     Name: Dark Lord

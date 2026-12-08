@@ -49242,7 +49242,6 @@ Body:
     Buy: 20
     Sell: 10
     Weight: 300
-    Defense: 10
     Locations: {Costume_Head: true}
     View: 1379
   - Id: 5917
@@ -99635,8 +99634,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 50
     View: 897
-    Script: |
-      bonus bLuk,10;
   - Id: 18925
     AegisName: GodOfWinds_Fan
     Name: GodOfWinds Fan
@@ -102195,215 +102192,161 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 654
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19508
     AegisName: T_Gemmed_Sallet
     Name: T Gemmed Sallet
     Type: Armor
     Locations: {Costume_Head: true}
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19509
     AegisName: Butterfly_Wing_Ear
     Name: Butterfly Wing Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 695
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19510
     AegisName: Nut_On_Head
     Name: Screw Stuck in Head
     Type: Armor
     Locations: {Costume_Head: true}
     View: 696
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19511
     AegisName: Heart_Eye_Patch1
     Name: Heart Eye Patch 1
     Type: Armor
     Locations: {Costume_Head: true}
     View: 697
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19512
     AegisName: Heart_Eye_Patch2
     Name: Heart Eye Patch 2
     Type: Armor
     Locations: {Costume_Head: true}
     View: 698
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19513
     AegisName: Chicken_Beak
     Name: Chicken Bill
     Type: Armor
     Locations: {Costume_Head: true}
     View: 699
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19514
     AegisName: Charlie_Beard
     Name: Charlies Beard
     Type: Armor
     Locations: {Costume_Head: true}
     View: 700
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19515
     AegisName: Yellow_Hat
     Name: Yellow Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 701
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19516
     AegisName: Singing_Bird
     Name: Singing Bird
     Type: Armor
     Locations: {Costume_Head: true}
     View: 702
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19517
     AegisName: Cocks_Comb
     Name: Chicken Crest
     Type: Armor
     Locations: {Costume_Head: true}
     View: 703
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19518
     AegisName: Rainbow
     Name: Rainbow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 704
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19519
     AegisName: Lightning_Cloud
     Name: Thunderstorm Cloud
     Type: Armor
     Locations: {Costume_Head: true}
     View: 688
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19520
     AegisName: Rain_Cloud
     Name: Rain Cloud
     Type: Armor
     Locations: {Costume_Head: true}
     View: 705
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19521
     AegisName: Charlie_Hat
     Name: Charlies Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 706
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19522
     AegisName: Mini_Crown1
     Name: Mini Crown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 707
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19523
     AegisName: Donation_Ribbon
     Name: Green Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 244
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19524
     AegisName: C_Green_Feeler
     Name: Costume Green Feeler
     Type: Armor
     Locations: {Costume_Head: true}
     View: 85
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19525
     AegisName: C_Jack_A_Dandy
     Name: Costume Jack A Dandy
     Type: Armor
     Locations: {Costume_Head: true}
     View: 58
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19526
     AegisName: C_Helm
     Name: Costume Helm
     Type: Armor
     Locations: {Costume_Head: true}
     View: 40
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19527
     AegisName: C_Sharp_Gear
     Name: Costume Spiky Band
     Type: Armor
     Locations: {Costume_Head: true}
     View: 43
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19528
     AegisName: C_Iron_Cane
     Name: Costume Iron Cain
     Type: Armor
     Locations: {Costume_Head: true}
     View: 53
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19529
     AegisName: C_Angelic_Chain
     Name: Costume Angel Wing
     Type: Armor
     Locations: {Costume_Head: true}
     View: 38
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19530
     AegisName: C_Wild_Rose
     Name: Costume Wild Rose
     Type: Armor
     Locations: {Costume_Head: true}
     View: 541
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19531
     AegisName: C_Cube_Mask
     Name: Costume Cube Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 472
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19532
     AegisName: C_Red_Bunny_Band
     Name: Red Bunny Band
     Type: Armor
     Locations: {Costume_Head: true}
     View: 640
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19533
     AegisName: C_Spore_Hat
     Name: Costume Spore Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 114
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19534
     AegisName: C_Tha_Despero_Mask
     Name: Costume Thanatos Despero Mask
@@ -102412,40 +102355,30 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 693
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19535
     AegisName: C_Sinsuncho_Hat
     Name: Costume Sinsuncho Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 730
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19536
     AegisName: C_Rose_Corsage
     Name: Costume Rose Corsage
     Type: Armor
     Locations: {Costume_Head: true}
     View: 533
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19537
     AegisName: C_Gryphon_Hat
     Name: Costume Gryphon Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 591
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19538
     AegisName: Full_Moon
     Name: Full Moon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 780
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19539
     AegisName: C_Reginleif_Hairband
     Name: Costume Hairband Of Reginleif
@@ -102454,8 +102387,6 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 468
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19540
     AegisName: C_Rabbit_Earplug
     Name: Costume Rabbit Earplugs
@@ -102464,8 +102395,6 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 515
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19541
     AegisName: C_Romantic_White_Flower
     Name: Costume Romantic White Flower
@@ -102474,8 +102403,6 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 259
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19542
     AegisName: C_Devil_Whisper
     Name: Costume Devil Whisper
@@ -102494,8 +102421,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 70
     View: 849
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19544
     AegisName: C_Tare_Neko_Cru
     Name: Costume Tare Neko Cru
@@ -102504,8 +102429,6 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 692
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19545
     AegisName: C_Boys_Cap
     Name: Costume Boy's Cap
@@ -102516,8 +102439,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 102
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19546
     AegisName: C_Valkyrie_Helm
     Name: Costume Valkyrie Helm
@@ -102528,8 +102449,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 225
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19547
     AegisName: C_Deviruchi_Cap
     Name: Costume Deviruchi Cap
@@ -102540,8 +102459,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 123
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19548
     AegisName: C_Frog_Cap
     Name: Costume Frog Cap
@@ -102561,8 +102478,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 41
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19550
     AegisName: C_Blush
     Name: Costume Blush
@@ -102573,8 +102488,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 125
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19551
     AegisName: C_Elven_Ears
     Name: Costume Elven Ears
@@ -102585,8 +102498,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 73
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19552
     AegisName: C_Centimental_Flower
     Name: Costume Centimental Flower
@@ -102597,8 +102508,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 56
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19553
     AegisName: C_Assassin_Mask_
     Name: Costume Assassin Mask
@@ -102609,8 +102518,6 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 180
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19554
     AegisName: C_Hahoe_Mask
     Name: Costume Hahoe Mask
@@ -102621,152 +102528,114 @@ Body:
     Locations: {Costume_Head: true}
     EquipLevelMin: 100
     View: 230
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19555
     AegisName: C_Crescent_Moon_Helm
     Name: Costume Crescent Moon Helm
     Type: Armor
     Locations: {Costume_Head: true}
     View: 213
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19556
     AegisName: C_Kabuki_Mask
     Name: Costume Kabuki Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 214
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19557
     AegisName: C_Ayothaya_Hat
     Name: Costume Ayothaya Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 334
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19558
     AegisName: C_Crow_Hat
     Name: Costume Crow Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 524
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19559
     AegisName: C_Baby_Dragon_Hat
     Name: Costume Baby Dragon Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 525
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19560
     AegisName: C_Coati_Hat
     Name: Costume Coati Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 527
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19561
     AegisName: C_Tucan_Hat
     Name: Costume Tucan Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 528
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19562
     AegisName: C_Jaguar_Hat
     Name: Costume Jaguar Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 530
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19563
     AegisName: C_Dragon_Arhat_Mask
     Name: Costume Dragon Arhat Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 545
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19564
     AegisName: C_Tiger_Arhat_Mask
     Name: Costume Tiger Arhat Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 546
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19565
     AegisName: C_Chung_Hairband
     Name: Costume Chung Hairpin
     Type: Armor
     Locations: {Costume_Head: true}
     View: 583
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19566
     AegisName: C_Samurai_Mask
     Name: Costume Samurai Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 644
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19567
     AegisName: C_Hatta_Black
     Name: Costume Hatta Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 676
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19568
     AegisName: C_Ancient_Horns
     Name: Costume Ancient Horns
     Type: Armor
     Locations: {Costume_Head: true}
     View: 757
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19569
     AegisName: C_Sprout_Hat
     Name: Costume Sprout Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 758
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19570
     AegisName: C_Mercury_Riser
     Name: Costume Mercury Riser
     Type: Armor
     Locations: {Costume_Head: true}
     View: 759
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19571
     AegisName: C_White_Musang_Hat
     Name: Costume White Musang Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 770
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19572
     AegisName: C_Black_Musang_Hat
     Name: Costume Black Musang Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 771
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19573
     AegisName: C_Heart_Wing_Hairband
     Name: Costume Heart Wing Hairband
@@ -102779,8 +102648,6 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 742
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19575
     AegisName: C_Ascension_Black_Dragon
     Name: Costume Ascension Black Dragon
@@ -102867,8 +102734,6 @@ Body:
     Weight: 100
     Locations: {Costume_Head: true}
     View: 905
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19588
     AegisName: C_Cat_Hat_J
     Name: Costume Cat Hat
@@ -103070,8 +102935,6 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 105
-    Script: |
-      bonus bVit,1;
   - Id: 19620
     AegisName: C_Dectective_Hat
     Name: Costume Detective Hat
@@ -103386,8 +103249,6 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 217
-    Script: |
-      bonus2 bAddItemHealRate,513,1100;
   - Id: 19667
     AegisName: C_Dragon_Helm
     Name: Costume Dragon Helm
@@ -103447,8 +103308,6 @@ Body:
     Locations: {Costume_Head: true}
     View: 349
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
-    Script: |
-      bonus2 bExpAddRace,RC_All,10;
   - Id: 19676
     AegisName: C_Rainbow_Poring_Hat
     Name: Costume Rainbow Poring Hat
@@ -103504,8 +103363,6 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 414
-    Script: |
-      bonus2 bExpAddRace,RC_All,5;
   - Id: 19684
     AegisName: C_Happy_Wig
     Name: Costume Happy Wig
@@ -103675,8 +103532,6 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 966
-    Script: |
-      bonus bUnbreakableHelm;
   - Id: 19708
     AegisName: Elizabeth
     Name: Costume White Snake Hat
@@ -103856,8 +103711,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 39
-    Script: |
-      bonus bStr,1; bonus bAgi,1; bonus bFlee,3; bonus2 bSubRace,RC_Angel,3;
   - Id: 19732
     AegisName: C_Goblin_Mask_04
     Name: Costume Goblin Leader Mask
@@ -103872,8 +103725,6 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 115
-    Script: |
-      bonus bAllStats,1; bonus2 bExpAddClass,Class_All,10;
   - Id: 19734
     AegisName: C_Binoculars
     Name: Costume Binoculars
@@ -103882,8 +103733,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 83
-    Script: |
-      bonus bDex,1;
   - Id: 19735
     AegisName: C_Fin_Helm
     Name: Costume Fin Helm
@@ -103900,8 +103749,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 91
-    Script: |
-      bonus2 bResEff,Eff_Poison,3000;
   - Id: 19737
     AegisName: C_Corsair_K
     Name: Costume Refined Corsair
@@ -103910,8 +103757,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 105
-    Script: |
-      bonus bVit,3; bonus bInt,3;
   - Id: 19738
     AegisName: C_Detective_Hat_K
     Name: Costume Renown Detective's Cap
@@ -103928,8 +103773,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 838
-    Script: |
-      bonus2 bAddRace,RC_Brute,2;
   - Id: 19740
     AegisName: C_Guildsman_Recruiter
     Name: Costume Guild Member Recruitment Hat
@@ -103952,8 +103795,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 724
-    Script: |
-      bonus2 bExpAddRace,RC_All,1;
   - Id: 19743
     AegisName: C_Anubis_Helm
     Name: Costume Anubis Helm
@@ -104130,8 +103971,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 526
-    Script: |
-      bonus2 bExpAddRace,RC_All,10;
   - Id: 19765
     AegisName: C_Wing_Angels_Ears
     Name: Costume Wing Angels Ears
@@ -104140,8 +103979,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 158
-    Script: |
-      bonus2 bExpAddRace,RC_All,10;
   - Id: 19766
     AegisName: C_Yggdrasil_Hat
     Name: Costume Yggdrasil Hat
@@ -104232,8 +104069,6 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 659
-    Script: |
-      bonus bAllStats,1; bonus2 bExpAddClass,Class_All,10;
   - Id: 19780
     AegisName: C_Rabbit_Ear_Knit_Hat
     Name: Costume Knit Rabbit Ears
@@ -104243,8 +104078,6 @@ Body:
     Weight: 10
     Locations: {Costume_Head: true}
     View: 867
-    Script: |
-      bonus bMaxHPrate,3; bonus bMaxSPrate,3;
   - Id: 19781
     AegisName: C_Ear_Of_Angels_Wing_
     Name: Costume Angel Wing Ears
@@ -104776,8 +104609,6 @@ Body:
     Sell: 10
     Locations: {Costume_Head: true}
     View: 595
-    Script: |
-      bonus2 bExpAddClass,Class_All,5;
   - Id: 19854
     AegisName: C_Ear_Of_Black_Cat_
     Name: Costume Black Cat Ears
@@ -104800,8 +104631,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 1080
-    Script: |
-      bonus2 bAddEle,Ele_Fire,5; bonus2 bMagicAddEle,Ele_Fire,5; bonus2 bAddMonsterDropItem,11589,5;
   - Id: 19857
     AegisName: C_King_Prawn_Hat
     Name: Costume Crayfish Hat
@@ -105081,27 +104910,18 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 261
-    Script: |
-      bonus bAllStats,3;
-      bonus bMdef,3;
   - Id: 19898
     AegisName: RPC13_2ND_Wreath
     Name: Costume RPC 2ND Wreath
     Type: Armor
     Locations: {Costume_Head: true}
     View: 261
-    Script: |
-      bonus bAllStats,2;
-      bonus bMdef,2;
   - Id: 19899
     AegisName: RPC13_3RD_Wreath
     Name: Costume RPC 3RD Wreath
     Type: Armor
     Locations: {Costume_Head: true}
     View: 261
-    Script: |
-      bonus bAllStats,1;
-      bonus bMdef,1;
   - Id: 19900
     AegisName: Special_Eyepatch
     Name: Cool Pirate Eyepatch
@@ -105109,8 +104929,6 @@ Body:
     Weight: 100
     Locations: {Costume_Head: true}
     View: 1097
-    Script: |
-      bonus2 bAddMonsterDropItem,22660,50;
   - Id: 19901
     AegisName: C_Viking_Helm
     Name: Costume Orc Helm
@@ -105129,8 +104947,6 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 717
-    Script: |
-      bonus bVariableCastrate,-10;
   - Id: 19904
     AegisName: C_Skull_Cap
     Name: Costume Skull cap
@@ -105172,7 +104988,6 @@ Body:
     Name: Costume Halloween Hat
     Type: Armor
     Locations: {Costume_Head: true}
-    Refineable: true
     View: 1098
   - Id: 19911
     AegisName: C_Triangular_Roof_Hat
@@ -105191,7 +105006,6 @@ Body:
     Name: Costume Poo Poo Hat
     Type: Armor
     Locations: {Costume_Head: true}
-    Refineable: true
     View: 76
   - Id: 19914
     AegisName: Felock_Cap
@@ -105219,32 +105033,24 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 691
-    Script: |
-      bonus bSpeedRate,25;
   - Id: 19918
     AegisName: C_Lude_Mask
     Name: Costume Lude Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 802
-    Script: |
-      bonus bAddItemHealRate,20;
   - Id: 19919
     AegisName: C_Cube_Mask_
     Name: Costume Quve Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 472
-    Script: |
-      bonus bAspdRate,10;
   - Id: 19920
     AegisName: C_Adv_Whisper_Mask
     Name: Costume Evolved Whisper Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 458
-    Script: |
-      bonus bFlee,20;
   - Id: 19921
     AegisName: C_Drooping_Wild_Rose
     Name: Costume Wild Rose
@@ -105951,8 +105757,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 1211
-    Script: |
-      bonus bDex,2; bonus2 bAddMonsterDropItem,519,100;
   - Id: 20026
     AegisName: C_Cow_Hat2
     Name: Costume Cow Hat 2
@@ -105961,8 +105765,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 1212
-    Script: |
-      bonus bDex,2; bonus2 bAddMonsterDropItem,519,100;
   - Id: 20027
     AegisName: C_Cow_Hat3
     Name: Costume Cow Hat 3
@@ -105971,8 +105773,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 1213
-    Script: |
-      bonus bDex,2; bonus2 bAddMonsterDropItem,519,100;
   - Id: 20028
     AegisName: C_Cow_Hat4
     Name: Costume Cow Hat 4
@@ -105981,8 +105781,6 @@ Body:
     Sell: 5
     Locations: {Costume_Head: true}
     View: 1214
-    Script: |
-      bonus bDex,2; bonus2 bAddMonsterDropItem,519,100;
   - Id: 20029
     AegisName: C_Donut_in_Mouth
     Name: Costume Donut in Mouth
@@ -109624,8 +109422,6 @@ Body:
     Name: Fantastic Aura
     Type: Armor
     Locations: {Costume_Garment: true}
-    Script: |
-      /*TODO: View ID*/ bonus bUnbreakableHelm;
   - Id: 20601
     AegisName: C_99LV_Rune_Red
     Name: Costume Red Energy
@@ -110036,21 +109832,17 @@ Body:
     Buy: 10
     Sell: 5
     Locations: {Costume_Garment: true}
-    Refineable: true
     View: 5
     Trade: {Override: 99, NoDrop: true, NoSell: true}
   - Id: 20730
     AegisName: Loyalists_Hood
-    Name: "Loyalists Hood [1]"
+    Name: Loyalists Hood
     Type: Armor
     Buy: 10
     Sell: 5
     Weight: 200
-    Slots: 1
     Locations: {Costume_Garment: true}
     EquipLevelMin: 80
-    Script: |
-      bonus bStr,2; bonus bMaxHPrate,10; bonus bNoKnockback; bonus2 bSubEle,Ele_All,-20;
   - Id: 20732
     AegisName: Supplement_Part_Con
     Name: "Supplement Part Con [1]"
@@ -110481,10 +110273,7 @@ Body:
     Name: Costume Angel Feather
     Type: Armor
     Weight: 200
-    Defense: 6
-    Slots: 1
     Locations: {Costume_Garment: true}
-    Refineable: true
     View: 18
     Trade: {Override: 99, NoDrop: true, NoSell: true}
   - Id: 20830
@@ -144983,8 +144772,6 @@ Body:
     Locations: {Costume_Head: true}
     View: 961
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
-    Script: |
-      bonus2 bExpAddClass,Class_All,10;
   - Id: 400056
     AegisName: C_VIP_Hair_Female
     Name: Costume Blue Devil Wig
