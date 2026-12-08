@@ -135,6 +135,29 @@ TEST_CASE("Garde-robe : la règle 41 ne l'annonce que si la table sait lire l'é
   CHECK_FALSE(world.session().armory_wardrobe_served);
 }
 
+TEST_CASE("Garde-robe : l'argument de LOOKS suit la règle 41, et rien d'autre",
+          "[net][armory][wardrobe][rules]") {
+  // 🔴 LE SERVEUR REFUSE un bit inconnu, et le bit 0x01 quand il a mis la
+  // règle à 0 : le client ne le pose que sur la règle lue à 1.
+  ro::sim::World world;
+  // Absente : aucun drapeau.
+  CHECK(ro::net::ArmoryLooksArg(world.session()) == 0);
+  ro::proto::ZcMoonlightServerRules told;
+  told.rules = {
+      {.key = static_cast<std::uint16_t>(ro::net::ServerRuleKey::kArmoryWardrobe), .value = 1}};
+  REQUIRE(ro::net::ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  // À 1 : le drapeau seul, si la table sait lire l'état porté.
+  CHECK(ro::net::ArmoryLooksArg(world.session()) ==
+        (ro::net::ArmoryLookWornFramed() ? ro::net::kArmoryLooksWardrobe : 0U));
+  // À 0 : de nouveau aucun drapeau.
+  told.rules[0].value = 0;
+  REQUIRE(ro::net::ApplyFrame(FrameOf(Encode(told)), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(ro::net::ArmoryLooksArg(world.session()) == 0);
+  // Servie, le drapeau est 0x01 et lui seul.
+  CHECK(ro::net::ArmoryLooksArg(Served(true)) == 0x01U);
+  CHECK(ro::net::ArmoryLooksArg(Served(false)) == 0);
+}
+
 TEST_CASE("Garde-robe : LOOKS porte le drapeau avec la garde-robe, et jamais sans",
           "[net][armory][wardrobe]") {
   LoopbackServer server;
