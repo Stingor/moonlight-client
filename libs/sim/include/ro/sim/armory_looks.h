@@ -17,10 +17,10 @@ namespace ro::sim {
 //
 // 🔴 LE SERVEUR NE L'ENVOIE QU'À UNE SESSION QUI L'A DEMANDÉE une fois : la
 // liste répond à la commande `LOOKS`, en morceaux par représentant croissant,
-// puis le verdict. Ensuite, les looks qui s'ouvrent arrivent SANS DEMANDE, et
-// pas seulement après un geste : avant le verdict d'un geste qui en ouvre,
-// avant celui d'une ouverture (ceux qu'un autre compte de jeu a ouverts
-// entre-temps), ou seuls, quand le staff lance son rattrapage.
+// puis le verdict. Ensuite, les looks que le serveur annonce ouverts arrivent
+// SANS DEMANDE : avant le verdict d'un geste, avant celui d'une ouverture
+// (ceux qu'un autre compte de jeu a vus s'ouvrir entre-temps), ou seuls, quand
+// le staff lance son rattrapage.
 //
 // ⚠ ELLE N'EST SUIVIE QUE PENDANT QUE LA SESSION TIENT L'ARMURERIE : la rendre
 // l'oublie, et la prochaine demande la renvoie entière.

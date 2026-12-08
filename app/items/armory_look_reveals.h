@@ -11,15 +11,17 @@
 namespace moonclient {
 
 // LA RÉVÉLATION D'UN LOOK : le petit panneau que la fenêtre de l'armurerie
-// montre, quel que soit l'onglet, quand un geste du joueur vient d'ouvrir un
-// look. La vignette passe de la silhouette à la couleur, avec son nom et son
-// rang dans la collection.
+// montre, quel que soit l'onglet, quand le serveur annonce un look ouvert pour
+// le compte. Ranger une pièce n'en ouvre pas ; un look acquis le reste. La
+// vignette passe de la silhouette à la couleur, avec son nom et son rang dans
+// la collection.
 //
 // 🔴 ELLE NE NAÎT QUE D'UN 0x0F85 REÇU pour un look NEUF pour le compte, et
 // qu'un objet rangé par le geste porte (`ArmoryLooksStoredBy`). Un look déjà
 // acquis n'est pas relevé ; un look appris d'ailleurs — un autre compte de jeu,
 // le staff, une relecture du serveur jointe à la trame du geste — n'a que sa
-// phrase.
+// phrase. Le serveur n'ouvrant aucun look au rangement, elle ne paraît pas
+// tant qu'aucun geste n'en ouvre.
 //
 // La collection reste un album : la révélation ne fait que montrer.
 
