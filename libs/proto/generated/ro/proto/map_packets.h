@@ -5110,6 +5110,27 @@ struct ZcMoonlightArmoryLook {
   std::vector<std::uint32_t> nameids;
 };
 
+// PACKET_ZC_MOONLIGHT_ARMORY_worn_place
+struct ZcMoonlightArmoryWornPlace {
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 10;
+
+  std::uint8_t place = 0;
+  std::uint32_t nameid = 0;
+  std::uint32_t transmog = 0;
+  std::uint8_t flags = 0;
+};
+
+// PACKET_ZC_MOONLIGHT_ARMORY_LOOK_WORN
+struct ZcMoonlightArmoryLookWorn {
+  static constexpr std::uint16_t kOpcode = 0x0f88;
+  // Taille sur le fil SANS la queue variable, qui la porte elle-même.
+  static constexpr std::size_t kWireSize = 5;
+
+  std::uint8_t count = 0;
+  std::vector<ZcMoonlightArmoryWornPlace> places;
+};
+
 // PACKET_CZ_MOONLIGHT_OPEN_STORAGE
 struct CzMoonlightOpenStorage {
   static constexpr std::uint16_t kOpcode = 0x0f1d;
@@ -9293,6 +9314,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryLog& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryLookList& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryLook& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryLookWorn& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightOpenStorage& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightStorageList& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightReqMobinfo& packet);
@@ -9968,6 +9990,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLog& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLookList& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLook& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLookWorn& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightOpenStorage& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightStorageList& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightReqMobinfo& packet);

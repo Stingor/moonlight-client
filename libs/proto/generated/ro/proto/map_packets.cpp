@@ -200,6 +200,10 @@ constexpr std::size_t kMaxFrameSize = 0xFFFF;
                                                      ZcMoonlightArmoryLookEntry& value);
 [[maybe_unused]] void WriteZcMoonlightArmoryLookEntry(ByteWriter& writer,
                                                       const ZcMoonlightArmoryLookEntry& value);
+[[maybe_unused]] void ReadZcMoonlightArmoryWornPlace(ByteReader& reader,
+                                                     ZcMoonlightArmoryWornPlace& value);
+[[maybe_unused]] void WriteZcMoonlightArmoryWornPlace(ByteWriter& writer,
+                                                      const ZcMoonlightArmoryWornPlace& value);
 [[maybe_unused]] void ReadZcMoonlightServerRulesEntry(ByteReader& reader,
                                                       ZcMoonlightServerRulesEntry& value);
 [[maybe_unused]] void WriteZcMoonlightServerRulesEntry(ByteWriter& writer,
@@ -1215,6 +1219,20 @@ void ReadZcMoonlightArmoryLookEntry(ByteReader& reader, ZcMoonlightArmoryLookEnt
 void WriteZcMoonlightArmoryLookEntry(ByteWriter& writer, const ZcMoonlightArmoryLookEntry& value) {
   writer.U32(static_cast<std::uint32_t>(value.nameid));
   writer.U16(static_cast<std::uint16_t>(value.look));
+  writer.U8(static_cast<std::uint8_t>(value.flags));
+}
+
+void ReadZcMoonlightArmoryWornPlace(ByteReader& reader, ZcMoonlightArmoryWornPlace& value) {
+  value.place = static_cast<std::uint8_t>(reader.U8());
+  value.nameid = static_cast<std::uint32_t>(reader.U32());
+  value.transmog = static_cast<std::uint32_t>(reader.U32());
+  value.flags = static_cast<std::uint8_t>(reader.U8());
+}
+
+void WriteZcMoonlightArmoryWornPlace(ByteWriter& writer, const ZcMoonlightArmoryWornPlace& value) {
+  writer.U8(static_cast<std::uint8_t>(value.place));
+  writer.U32(static_cast<std::uint32_t>(value.nameid));
+  writer.U32(static_cast<std::uint32_t>(value.transmog));
   writer.U8(static_cast<std::uint8_t>(value.flags));
 }
 
@@ -12147,6 +12165,46 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLook& packet) {
   writer.U16(static_cast<std::uint16_t>(packet.count));
   for (const std::uint32_t element : packet.nameids) {
     writer.U32(static_cast<std::uint32_t>(element));
+  }
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightArmoryLookWorn& packet) {
+  if (frame.size() < ZcMoonlightArmoryLookWorn::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightArmoryLookWorn::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.count = static_cast<std::uint8_t>(reader.U8());
+  if (reader.remaining() % ZcMoonlightArmoryWornPlace::kWireSize != 0) {
+    reader.Invalidate();
+  } else {
+    packet.places.resize(reader.remaining() / ZcMoonlightArmoryWornPlace::kWireSize);
+    for (ZcMoonlightArmoryWornPlace& element : packet.places) {
+      ReadZcMoonlightArmoryWornPlace(reader, element);
+    }
+  }
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightArmoryLookWorn& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightArmoryLookWorn::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightArmoryLookWorn::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U8(static_cast<std::uint8_t>(packet.count));
+  for (const ZcMoonlightArmoryWornPlace& element : packet.places) {
+    WriteZcMoonlightArmoryWornPlace(writer, element);
   }
   if (writer.size() > kMaxFrameSize ||
       !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
