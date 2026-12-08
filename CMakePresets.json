@@ -27,6 +27,18 @@
       }
     },
     {
+      "name": "windows-ninja",
+      "displayName": "Windows / MSVC x64, par Ninja",
+      "description": "LA BOUCLE DE TRAVAIL, pas la publication. Une batisse ou rien n'a change rend la main en une seconde, la ou MSBuild parcourt cent trente projets pendant douze. Ninja ne cherche pas le compilateur : se configure et se batit dans l'environnement de vcvars64.bat, que build_and_test.py pose seul. La publication et l'integration restent sur le preset windows.",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/windows-ninja",
+      "cacheVariables": {
+        "MOONCLIENT_BUILD_TESTS": "ON",
+        "MOONCLIENT_WERROR": "ON",
+        "VCPKG_TARGET_TRIPLET": "x64-windows"
+      }
+    },
+    {
       "name": "linux-clang",
       "displayName": "Linux / clang",
       "description": "EXIGE CLANG 19 OU PLUS. Le <expected> de libstdc++ est garde par __cpp_concepts >= 202002L, et clang ne pose cette valeur qu'a partir de la 19 : sous clang 18, std::expected n'existe tout simplement pas, donc ro/core/error.h ne compile pas. L'integration emploie linux-gcc-asan pour cette raison.",
