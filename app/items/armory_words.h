@@ -41,6 +41,9 @@ struct ArmorySubject {
   // LE DÉPÔT D'UN OBJET QU'UNE PLACE DU SET `set_name` A REFUSÉ : fait, il
   // dit l'objet rangé mais pas posé, et cette raison. Vide sinon.
   std::string unplaced_reason;
+  // LA GARDE-ROBE : le look porté ou retiré, et sa place, en mots.
+  std::string look_name;
+  std::string place_name;
 };
 
 // CE QUE DIT LE VERDICT D'UNE COMMANDE. Vide quand le verdict n'a rien à

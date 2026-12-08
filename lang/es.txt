@@ -524,6 +524,18 @@ tr: Este código viene de otro sprite: se aplican sus piezas y su resto, no sus 
 fr: Ce corps porte ton style principal.
 tr: Este cuerpo lleva tu estilo principal.
 
+fr: Ce costume n'est d'aucun look de la collection.
+tr: Este disfraz no pertenece a ningún look de la colección.
+
+fr: Ce look est déjà débloqué : la pièce n'a pas été liée.
+tr: Este look ya está desbloqueado: la pieza no se ha vinculado.
+
+fr: Ce look n'est pas débloqué pour votre compte.
+tr: Este look no está desbloqueado para tu cuenta.
+
+fr: Ce look ne se porte pas à cette place.
+tr: Este look no se lleva en este lugar.
+
 fr: Ce personnage ne peut pas porter ce set.
 tr: Este personaje no puede llevar este set.
 
@@ -547,6 +559,9 @@ tr: Este item no está en el item_db del servidor: una orden no puede crearlo.
 
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: Este item no está en la tabla: la orden creará su ficha.
+
+fr: Cette pièce est déjà liée : elle ne débloque aucun look.
+tr: Esta pieza ya está vinculada: no desbloquea ningún look.
 
 fr: Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie. Passez-la par le storage et reprenez-la, puis réessayez.
 tr: Esta pieza no tiene identificador y no se puede guardar en la armería. Pásala por el storage, recupérala y reinténtalo.
@@ -578,14 +593,23 @@ tr: Cada Gold que recoges te da más Zeny.
 fr: L'armurerie n'est pas encore tenue.
 tr: La armería aún no está disponible.
 
+fr: Le job de votre personnage ne permet aucun costume de ce look.
+tr: El job de tu personaje no permite ningún disfraz de este look.
+
 fr: Le serveur n'a pas répondu à temps. Une partie a pu se faire quand même : ce compte peut être trop bas, la liste de l'armurerie fait foi.
 tr: El servidor no respondió a tiempo. Una parte pudo hacerse de todos modos: esta cuenta puede ser demasiado baja, la lista de la armería es la que vale.
+
+fr: Liée au compte : son look est débloqué
+tr: Vinculada a la cuenta: su look está desbloqueado
 
 fr: Range dans l'armurerie tous les costumes de l'Inventory que ce personnage ne porte pas. Les costumes favoris restent dans l'Inventory.\n\nUn seul : Alt + clic droit sur lui dans l'Inventory, l'armurerie ouverte.
 tr: Guarda en la armería todos los trajes del Inventory que este personaje no lleva puestos. Los trajes favoritos se quedan en el Inventory.\n\nSolo uno: Alt + clic derecho sobre él en el Inventory, con la armería abierta.
 
 fr: Ranger tous les costumes
 tr: Guardar todos los trajes
+
+fr: Seule une pièce rangée débloque son look : celle-ci est sortie.
+tr: Solo una pieza guardada desbloquea su look: esta está fuera.
 
 fr: Sur %s
 tr: Sobre %s
@@ -1438,6 +1462,9 @@ tr: Otra cuenta de juego tiene la armería abierta.
 
 fr: Un gardien croisé, qui charge bouclier en avant.
 tr: Un guardián cruzado, que carga con el escudo por delante.
+
+fr: Une pièce en location ne débloque aucun look.
+tr: Una pieza de alquiler no desbloquea ningún look.
 
 fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
 tr: Una pregunta precede la destrucción de una instancia. Desmarca para que el botón la destruya al hacer clic.
@@ -4955,6 +4982,21 @@ tr: guardada
 
 fr: sur moi
 tr: sobre mí
+
+fr: {} : aucun look n'y était porté.
+tr: {}: no se llevaba ningún look ahí.
+
+fr: {} : le look est retiré.
+tr: {}: el look se ha quitado.
+
+fr: « {} » est liée au compte : son look est débloqué pour tous vos personnages.
+tr: «{}» está vinculada a la cuenta: su look está desbloqueado para todos tus personajes.
+
+fr: « {} » est porté : {}.
+tr: «{}» se lleva: {}.
+
+fr: « {} » y était déjà porté.
+tr: «{}» ya se llevaba ahí.
 
 fr: À faire
 tr: Por hacer

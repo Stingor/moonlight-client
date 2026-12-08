@@ -366,6 +366,42 @@ inline std::vector<std::uint8_t> ArmoryLookOpenedFrame(std::uint16_t acquired,
   return Sealed(std::move(bytes));
 }
 
+// ── La garde-robe (`ZC 0x0F88`, lot 27 du serveur) ──────────────────────────
+
+inline constexpr std::uint16_t kArmoryLookWornOpcodeWire = 0x0F88;
+// Les drapeaux neufs d'un look, et ceux d'une place portée.
+inline constexpr std::uint8_t kArmoryLookWearableWire = 0x04;
+inline constexpr std::uint8_t kArmoryLookTopWire = 0x08;
+inline constexpr std::uint8_t kArmoryLookMidWire = 0x10;
+inline constexpr std::uint8_t kArmoryLookLowWire = 0x20;
+inline constexpr std::uint8_t kArmoryWornHiddenJobWire = 0x01;
+// Les places : coiffe basse, cape, coiffe haute, coiffe du milieu.
+inline constexpr std::uint8_t kArmoryPlaceLowWire = 0;
+inline constexpr std::uint8_t kArmoryPlaceGarmentWire = 2;
+inline constexpr std::uint8_t kArmoryPlaceTopWire = 8;
+inline constexpr std::uint8_t kArmoryPlaceMidWire = 9;
+
+// UNE PLACE : [place:1][nameid:4][transmog:4][flags:1].
+struct ArmoryWornSpec {
+  std::uint8_t place = 0;
+  std::uint32_t item_id = 0;
+  std::uint32_t transmog = 0;
+  std::uint8_t flags = 0;
+};
+
+// [op:2][len:2][count:1] puis count × 10.
+inline std::vector<std::uint8_t> ArmoryLookWornFrame(std::span<const ArmoryWornSpec> places) {
+  std::vector<std::uint8_t> bytes = Opened(kArmoryLookWornOpcodeWire);
+  bytes.push_back(static_cast<std::uint8_t>(places.size()));
+  for (const ArmoryWornSpec& place : places) {
+    bytes.push_back(place.place);
+    PutU32(bytes, place.item_id);
+    PutU32(bytes, place.transmog);
+    bytes.push_back(place.flags);
+  }
+  return Sealed(std::move(bytes));
+}
+
 // ── Le journal (`ZC 0x0F87`, lot 21 a du serveur) ───────────────────────────
 
 inline constexpr std::uint16_t kArmoryLogOpcode = 0x0F87;

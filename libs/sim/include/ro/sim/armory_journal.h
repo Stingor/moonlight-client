@@ -36,10 +36,14 @@ enum class ArmoryLogAction : std::uint8_t {
   // Un lot de « Ranger l'équipement non porté » : `amount` rangées,
   // `amount_left` restées.
   kDepositUnworn = 6,
-  // La pièce rangée ouvre un look de la collection.
+  // Un look ouvert au rangement de la pièce. Le serveur n'en écrit plus, des
+  // lignes anciennes en portent.
   kLook = 7,
   // `amount` : 1 l'étoile posée, 0 retirée.
   kFavorite = 8,
+  // LA PIÈCE SE LIE AU COMPTE ET DÉBLOQUE UN LOOK : `piece_no` la pièce,
+  // `detail` le représentant du look.
+  kLookUnlock = 9,
   // `amount` : les places tenues ; `detail` + 256 : depuis ce qui était porté.
   kSetCreate = 10,
   // `set_name` le nouveau nom, `set_name_was` l'ancien.

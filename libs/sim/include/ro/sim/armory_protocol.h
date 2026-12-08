@@ -76,6 +76,20 @@ enum class ArmoryCommand : std::uint8_t {
   kSetMove = 20,
   // `arg` : les lignes voulues, de 1 à `kArmoryLogPage`. Suivie du curseur.
   kLog = 21,
+
+  // ── La garde-robe : rien ne part avant la règle `kArmoryWardrobe` ────────
+  // Le verdict rend `arg` tel quel, et dans son `count` 1 si la place ou le
+  // look a changé, 0 sinon.
+  // `arg` : la place (`ArmoryLookPlace`). Suivie d'un costume du look, de
+  // préférence son représentant. Le verdict rend le représentant porté dans
+  // son `piece_no`.
+  kLookWear = 22,
+  // `arg` : la place, qui redevient libre. Le transmog du styliste ne bouge
+  // pas.
+  kLookRemove = 23,
+  // `arg` : le `piece_no` d'une pièce RANGÉE : elle se lie au compte et ouvre
+  // son look. ⚠ DÉFINITIF : aucune commande ne le défait.
+  kLookUnlock = 24,
 };
 
 // CE QUE LE SERVEUR A JUGÉ, aux valeurs du fil (`e_armory_result`). Une valeur
@@ -95,6 +109,7 @@ enum class ArmoryResult : std::uint8_t {
   kNoPermission = 6,
   kNotEquipment = 7,
   kRental = 8,
+  // Pour le déblocage d'un look : la pièce est déjà liée, au compte compris.
   kBound = 9,
   kEquipSwitch = 10,
   kNotStorable = 11,
@@ -132,6 +147,14 @@ enum class ArmoryResult : std::uint8_t {
   // autre exemplaire, elle n'entre pas. Le client ne le voit pas d'avance,
   // aucune trame d'objet ne porte cet identifiant.
   kNoUniqueId = 30,
+  // LA GARDE-ROBE. Le compte n'a pas débloqué ce look.
+  kLookNotAcquired = 31,
+  // Aucun costume du look ne permet le job du personnage.
+  kLookJob = 32,
+  // Ce costume, ou celui de la pièce, n'est d'aucun look de la collection.
+  kLookNotInAlbum = 33,
+  // Le look est déjà débloqué : la pièce n'est pas liée.
+  kLookAlready = 34,
 };
 
 // LE VERDICT D'UNE COMMANDE, tel que le serveur l'a rendu.

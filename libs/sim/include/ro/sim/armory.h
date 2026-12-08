@@ -278,6 +278,8 @@ class Armory {
   // quand l'armurerie n'est pas tenue.
   void ReceiveLookChunk(const ArmoryLookChunk& chunk);
   void ReceiveLooksOpened(const ArmoryLooksOpened& opened);
+  // L'ÉTAT PORTÉ DE LA GARDE-ROBE, entier. Même réserve.
+  void ReceiveLooksWorn(std::vector<ArmoryWornPlace> worn);
   // UNE PAGE DU JOURNAL, avant son verdict. Voir `ArmoryJournal`. Ignorée
   // armurerie non tenue.
   void ReceiveLogPage(std::vector<ArmoryLogLine> lines);

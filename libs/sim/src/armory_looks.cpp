@@ -4,11 +4,37 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
 
 namespace ro::sim {
 
+bool ArmoryLookPlaceKnown(std::uint32_t value) noexcept {
+  return std::ranges::any_of(kArmoryLookPlaces, [value](ArmoryLookPlace place) {
+    return static_cast<std::uint32_t>(place) == value;
+  });
+}
+
+bool ArmoryLookFits(const ArmoryLook& look, ArmoryLookPlace place) noexcept {
+  if (look.sprite == 0) {
+    return false;
+  }
+  switch (place) {
+    case ArmoryLookPlace::kGarment:
+      return look.garment;
+    case ArmoryLookPlace::kTop:
+      return !look.garment && look.at_top;
+    case ArmoryLookPlace::kMid:
+      return !look.garment && look.at_mid;
+    case ArmoryLookPlace::kLow:
+      return !look.garment && look.at_low;
+  }
+  return false;
+}
+
 void ArmoryLooks::Break() {
   looks_.clear();
+  worn_.clear();
+  worn_known_ = false;
   receiving_ = false;
   complete_ = false;
   broken_ = true;
@@ -19,6 +45,9 @@ void ArmoryLooks::ReceiveChunk(const ArmoryLookChunk& chunk) {
   if (chunk.first == 0) {
     looks_.clear();
     looks_.reserve(chunk.total);
+    // L'état porté suit sa liste : la demande neuve le renvoie.
+    worn_.clear();
+    worn_known_ = false;
     total_ = chunk.total;
     receiving_ = true;
     complete_ = false;
@@ -67,8 +96,25 @@ void ArmoryLooks::ReceiveVerdict(bool done) {
   }
 }
 
+void ArmoryLooks::ReceiveWorn(std::vector<ArmoryWornPlace> worn) {
+  if (!receiving_ && !complete_) {
+    return;
+  }
+  std::ranges::sort(worn, {}, &ArmoryWornPlace::place);
+  worn_ = std::move(worn);
+  worn_known_ = true;
+  ++revision_;
+}
+
+const ArmoryWornPlace* ArmoryLooks::WornAt(ArmoryLookPlace place) const {
+  const auto at = std::ranges::find(worn_, place, &ArmoryWornPlace::place);
+  return at != worn_.end() ? &*at : nullptr;
+}
+
 void ArmoryLooks::Forget() {
   looks_.clear();
+  worn_.clear();
+  worn_known_ = false;
   total_ = 0;
   acquired_ = 0;
   receiving_ = false;

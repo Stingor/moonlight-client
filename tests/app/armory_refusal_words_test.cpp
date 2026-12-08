@@ -17,7 +17,7 @@ using ro::sim::ArmoryResult;
 namespace {
 
 // Le dernier code que ce client nomme, et deux codes qu'il ne connaît pas.
-constexpr int kLastKnownResult = static_cast<int>(ArmoryResult::kSetLocked);
+constexpr int kLastKnownResult = static_cast<int>(ArmoryResult::kLookAlready);
 constexpr int kNextResult = kLastKnownResult + 1;
 constexpr int kLastByte = 255;
 
@@ -62,4 +62,32 @@ TEST_CASE("Armurerie, refus : le verrou dit ce qu'il interdit", "[app][armory][w
   const std::string text = ArmoryRefusalText(ArmoryResult::kSetLocked);
   CHECK(text.find("verrouillé") != std::string::npos);
   CHECK(text.find("déverrouillez") != std::string::npos);
+}
+
+TEST_CASE("Armurerie, garde-robe : un port dit sa place, ou qu'il n'a rien changé",
+          "[app][armory][words]") {
+  using ro::sim::ArmoryCommand;
+  const moonclient::ArmorySubject subject{.look_name = "Ailes d'ange", .place_name = "Cape"};
+  ro::sim::ArmoryVerdict verdict{.command = ArmoryCommand::kLookWear, .count = 1};
+  CHECK(moonclient::ArmoryVerdictNotice(verdict, subject).text ==
+        "« Ailes d'ange » est porté : Cape.");
+  verdict.count = 0;
+  CHECK(moonclient::ArmoryVerdictNotice(verdict, subject).text ==
+        "« Ailes d'ange » y était déjà porté.");
+  verdict = {.command = ArmoryCommand::kLookRemove, .count = 0};
+  CHECK(moonclient::ArmoryVerdictNotice(verdict, subject).text ==
+        "Cape : aucun look n'y était porté.");
+}
+
+TEST_CASE("Armurerie, garde-robe : un refus dit son sens pour le look", "[app][armory][words]") {
+  using ro::sim::ArmoryCommand;
+  const moonclient::ArmorySubject subject{.piece_name = "Ailes d'ange [1]"};
+  const ro::sim::ArmoryVerdict bound{.command = ArmoryCommand::kLookUnlock,
+                                     .result = ArmoryResult::kBound};
+  const moonclient::ArmoryNotice notice = moonclient::ArmoryVerdictNotice(bound, subject);
+  CHECK(notice.tone == ro::ui::ArmoryTone::kRefusal);
+  CHECK(notice.text.find("Ailes d'ange [1]") != std::string::npos);
+  CHECK(notice.text.find("ne débloque aucun look") != std::string::npos);
+  // Le même refus, hors de la garde-robe, garde le texte d'une pièce.
+  CHECK(ArmoryRefusalText(ArmoryResult::kBound).find("débloque") == std::string::npos);
 }

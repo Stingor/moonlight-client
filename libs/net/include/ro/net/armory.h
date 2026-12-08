@@ -21,7 +21,8 @@ namespace ro::net {
 //                        … suivie de [name:24] pour créer, renommer  33 octets
 //                          et copier un set
 //                        … suivie de [piece_no:4] pour poser et pour  13 octets
-//                          l'étoile des favoris
+//                          l'étoile des favoris, et du costume d'un
+//                          look qui se porte
 //                        … suivie de [features:4] pour ouvrir quand   13 octets
 //                          le serveur sert l'organisation
 //                        … suivie de n × [entrée:4] pour un geste     9 + 4n
@@ -44,13 +45,18 @@ namespace ro::net {
 //                        puis count × [item_id:4]
 //   ZC 0x0F86 styles     [op:2][len:2][count:2] puis count × style
 //   ZC 0x0F87 journal    [op:2][len:2][count:2] puis count × ligne (148)
+//   ZC 0x0F88 porté      [op:2][len:2][count:1] puis count × place (10)
 //
 //   entrée (75 octets)   [piece_no:4][where:1][holder:1][flags:1]
 //                        puis EQUIPITEM_INFO (68)
 //   set (111 octets)     [set_no:2][kind:1][order:2][job:2][name:24]
 //                        [pieces:20×4], `pieces[étage × 10 + place]`, 0 : libre
-//   look (7 octets)      [item_id:4][sprite:2][flags:1], 0x01 acquis, 0x02 cape
+//   look (7 octets)      [item_id:4][sprite:2][flags:1], 0x01 acquis, 0x02 cape,
+//                        puis, garde-robe annoncée, 0x04 portable par le job,
+//                        0x08 0x10 0x20 les étages haut, milieu, bas
 //   style (4 octets)     [set_no:2][color:1][flags:1], 0x01 verrouillé
+//   place (10 octets)    [place:1][item_id:4][transmog:4][flags:1], 0x01 caché
+//                        par le job ; par place croissante
 //
 // L'ARGUMENT D'UNE OUVERTURE est le numéro que le client lui donne : le
 // serveur ne le lit pas, et le renvoie inchangé dans le verdict, qui dit
@@ -76,6 +82,17 @@ namespace ro::net {
 // verdict d'une ouverture, ou seuls, au rattrapage du staff. Le serveur
 // n'envoie ni l'une ni l'autre à une session qui n'a jamais demandé la
 // collection.
+//
+// LA GARDE-ROBE attend la règle `kArmoryWardrobe` : ses trois commandes ne
+// partent pas avant, et `LOOKS` ne l'annonce qu'avec elle. Une session qui l'a
+// annoncée reçoit l'état porté (`0x0F88`), ENTIER, après les looks et avant
+// leur verdict, puis de nouveau à chaque changement : un port, un retrait, le
+// styliste, un changement de job.
+//
+// 🔴 LA RÈGLE NE SUFFIT PAS : la table des longueurs, tirée des sources du
+// serveur, doit connaître `0x0F88`. Sans, le client ne saurait pas découper la
+// trame, et toute la suite du flux serait perdue ; il n'annonce donc pas la
+// garde-robe (`ArmoryLookWornFramed`).
 //
 // ⚠ UNE TRAME MAL FORMÉE N'APPLIQUE RIEN, pas même la partie lisible : une
 // liste à moitié lue passerait pour l'armurerie entière, et un compte qui ment
@@ -104,6 +121,15 @@ inline constexpr int kArmoryOrganizeProtocol = 1;
 // CE QUE L'OUVERTURE DIT SAVOIR LIRE : la marque et le verrou des sets.
 inline constexpr std::uint32_t kArmoryFeatureSetStyle = 0x01;
 inline constexpr std::size_t kArmorySetStyleSize = 4;
+// La version du protocole de la garde-robe (règle `kArmoryWardrobe`).
+inline constexpr int kArmoryWardrobeProtocol = 1;
+// L'`arg` DE `LOOKS` QUI ANNONCE LA GARDE-ROBE ; la session le garde jusqu'à
+// sa déconnexion.
+inline constexpr std::uint32_t kArmoryLooksWardrobe = 0x01;
+// L'ÉTAT PORTÉ : son opcode, son en-tête — compte compris — et une place.
+inline constexpr std::uint16_t kArmoryLookWornOpcode = 0x0F88;
+inline constexpr std::size_t kArmoryLookWornHeadSize = 5;
+inline constexpr std::size_t kArmoryLookWornEntrySize = 10;
 
 // Le début d'une liste, décodé.
 struct ArmoryListStart {
@@ -160,6 +186,15 @@ struct ArmorySetList {
 [[nodiscard]] core::Result<std::vector<sim::ArmoryLogLine>> DecodeArmoryLog(
     std::span<const std::uint8_t> frame);
 
+// L'ÉTAT PORTÉ, ENTIER. Une place inconnue, des places qui ne croissent pas,
+// un look et un transmog à la même place, un transmog à la cape ou un compte
+// qui ne répond pas à la queue rendent la trame mal formée.
+[[nodiscard]] core::Result<std::vector<sim::ArmoryWornPlace>> DecodeArmoryLooksWorn(
+    std::span<const std::uint8_t> frame);
+// LA TABLE DES LONGUEURS CONNAÎT-ELLE L'ÉTAT PORTÉ ? Sans, la garde-robe ne
+// s'annonce pas.
+[[nodiscard]] bool ArmoryLookWornFramed() noexcept;
+
 // Applique une trame de l'armurerie ; `kUnhandled` pour toute autre.
 [[nodiscard]] FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory);
 
@@ -190,7 +225,8 @@ struct ArmoryRequest {
 // enchaînement court. Une commande de l'organisation est refusée avant la
 // règle `kArmoryOrganize`, un geste groupé sans entrée ou au-delà de seize,
 // une entrée nulle, une marque à un drapeau inconnu, un journal hors de 1 à
-// `sim::kArmoryLogPage` lignes.
+// `sim::kArmoryLogPage` lignes. Une commande de la garde-robe est refusée
+// avant sa règle, armurerie non tenue, à une place inconnue ou sans pièce.
 //
 // `kClose` part toujours, n'attend aucune réponse, et fait oublier la liste.
 //
@@ -205,6 +241,15 @@ struct ArmoryRequest {
                                                const sim::SessionSettings& session,
                                                sim::Armory& armory, sim::ArmoryCommand command,
                                                std::uint32_t arg, std::uint32_t now_ms);
+
+// LA GARDE-ROBE. Une de ses trois commandes ; l'`arg` de `LOOKS`, le drapeau
+// qui l'annonce ou zéro ; ce qu'elles exigent pour partir — la règle,
+// l'armurerie tenue, une place connue, une pièce.
+[[nodiscard]] bool ArmoryIsWardrobeCommand(sim::ArmoryCommand command) noexcept;
+[[nodiscard]] std::uint32_t ArmoryLooksArg(const sim::SessionSettings& session) noexcept;
+[[nodiscard]] core::Result<void> CheckArmoryWardrobeRequest(const sim::SessionSettings& session,
+                                                            const sim::Armory& armory,
+                                                            const ArmoryRequest& request);
 
 // ENCHAÎNE LE LOT SUIVANT de « Ranger l'équipement non porté » quand il est dû,
 // à appeler à chaque tour. Vrai si un lot est parti.

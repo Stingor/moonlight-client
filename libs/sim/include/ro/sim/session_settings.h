@@ -117,6 +117,11 @@ struct SessionSettings {
   // aucune de leurs commandes ne part, aucun de leurs contrôles ne se montre,
   // et l'ouverture garde ses neuf octets.
   bool armory_organize_served = false;
+  // 🔴 LE SERVEUR SERT LA GARDE-ROBE DE L'ARMURERIE (sa règle 41), et le client
+  // sait découper son état porté : porter un look sans l'objet, le retirer, le
+  // débloquer. Faux, `LOOKS` ne l'annonce pas, aucune de ses commandes ne part
+  // et l'onglet des looks garde ses mots d'avant.
+  bool armory_wardrobe_served = false;
   // LES RÈGLES DU SERVEUR SONT ARRIVÉES. Avant, une règle à zéro ne dit pas
   // encore que le serveur ne sert pas : il ne l'a simplement pas dite.
   bool server_rules_received = false;

@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "ro/core/i18n.h"
+#include "ro/net/armory.h"
 
 #include "game/braces_filled.h"
 
@@ -125,6 +126,57 @@ using ro::ui::ArmoryTone;
   }
 }
 
+// UN REFUS DE LA GARDE-ROBE qui ne se dit pas comme pour une pièce : le même
+// verdict y a un autre sens. Rien pour les autres.
+[[nodiscard]] std::string WardrobeRefusal(const ro::sim::ArmoryVerdict& verdict) {
+  switch (verdict.result) {
+    case ArmoryResult::kBadPlace:
+      return Tr("Ce look ne se porte pas à cette place.");
+    case ArmoryResult::kBound:
+      return Tr("Cette pièce est déjà liée : elle ne débloque aucun look.");
+    case ArmoryResult::kRental:
+      return Tr("Une pièce en location ne débloque aucun look.");
+    case ArmoryResult::kPieceAway:
+      return Tr("Seule une pièce rangée débloque son look : celle-ci est sortie.");
+    default:
+      return {};
+  }
+}
+
+// CE QUE DIT LE VERDICT D'UN PORT, D'UN RETRAIT OU D'UN DÉBLOCAGE.
+[[nodiscard]] ArmoryNotice WardrobeNotice(const ro::sim::ArmoryVerdict& verdict,
+                                          const ArmorySubject& subject) {
+  if (verdict.result != ArmoryResult::kOk) {
+    std::string reason = WardrobeRefusal(verdict);
+    if (reason.empty()) {
+      reason = ArmoryRefusalText(verdict.result);
+    }
+    const std::string_view named =
+        verdict.command == ArmoryCommand::kLookUnlock ? subject.piece_name : subject.look_name;
+    return ArmoryNotice{.text = Named(named, std::move(reason)), .tone = ArmoryTone::kRefusal};
+  }
+  const bool changed = verdict.count != 0;
+  switch (verdict.command) {
+    case ArmoryCommand::kLookWear:
+      return ArmoryNotice{
+          .text = changed ? BracesFilled(Tr("« {} » est porté : {}."),
+                                         {subject.look_name, subject.place_name})
+                          : BracesFilled(Tr("« {} » y était déjà porté."), {subject.look_name})};
+    case ArmoryCommand::kLookRemove:
+      return ArmoryNotice{
+          .text = changed
+                      ? BracesFilled(Tr("{} : le look est retiré."), {subject.place_name})
+                      : BracesFilled(Tr("{} : aucun look n'y était porté."), {subject.place_name})};
+    case ArmoryCommand::kLookUnlock:
+      return ArmoryNotice{
+          .text = BracesFilled(Tr("« {} » est liée au compte : son look est débloqué pour tous vos "
+                                  "personnages."),
+                               {subject.piece_name})};
+    default:
+      return {};
+  }
+}
+
 }  // namespace
 
 std::string ArmoryRefusalText(ArmoryResult result) {
@@ -207,6 +259,14 @@ std::string ArmoryRefusalText(ArmoryResult result) {
       return Tr(
           "Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie. "
           "Passez-la par le storage et reprenez-la, puis réessayez.");
+    case ArmoryResult::kLookNotAcquired:
+      return Tr("Ce look n'est pas débloqué pour votre compte.");
+    case ArmoryResult::kLookJob:
+      return Tr("Le job de votre personnage ne permet aucun costume de ce look.");
+    case ArmoryResult::kLookNotInAlbum:
+      return Tr("Ce costume n'est d'aucun look de la collection.");
+    case ArmoryResult::kLookAlready:
+      return Tr("Ce look est déjà débloqué : la pièce n'a pas été liée.");
   }
   return BracesFilled(Tr("L'armurerie a refusé ce geste (code {})."),
                       {std::to_string(static_cast<unsigned>(result))});
@@ -214,6 +274,9 @@ std::string ArmoryRefusalText(ArmoryResult result) {
 
 ArmoryNotice ArmoryVerdictNotice(const ro::sim::ArmoryVerdict& verdict,
                                  const ArmorySubject& subject) {
+  if (ro::net::ArmoryIsWardrobeCommand(verdict.command)) {
+    return WardrobeNotice(verdict, subject);
+  }
   const bool of_set = ro::sim::ArmoryIsSetCommand(verdict.command);
   if (verdict.result != ArmoryResult::kOk && subject.after_deposit &&
       verdict.command == ArmoryCommand::kSetPlace) {

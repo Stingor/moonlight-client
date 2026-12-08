@@ -524,6 +524,18 @@ tr: This code comes from another sprite: its parts and its rest are applied, not
 fr: Ce corps porte ton style principal.
 tr: This body wears your main style.
 
+fr: Ce costume n'est d'aucun look de la collection.
+tr: This costume belongs to no look of the collection.
+
+fr: Ce look est déjà débloqué : la pièce n'a pas été liée.
+tr: This look is already unlocked: the piece was not bound.
+
+fr: Ce look n'est pas débloqué pour votre compte.
+tr: This look is not unlocked for your account.
+
+fr: Ce look ne se porte pas à cette place.
+tr: This look cannot be worn in this place.
+
 fr: Ce personnage ne peut pas porter ce set.
 tr: This character cannot wear this set.
 
@@ -547,6 +559,9 @@ tr: This item is not in the server's item_db: an order cannot create one.
 
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: This item is not in the table: the order will create its entry.
+
+fr: Cette pièce est déjà liée : elle ne débloque aucun look.
+tr: This piece is already bound: it unlocks no look.
 
 fr: Cette pièce n'a pas d'identifiant et ne peut pas être rangée dans l'armurerie. Passez-la par le storage et reprenez-la, puis réessayez.
 tr: This piece has no identifier and cannot be stored in the armory. Pass it through the storage and take it back, then try again.
@@ -578,14 +593,23 @@ tr: Each Gold you pick up brings you more Zeny.
 fr: L'armurerie n'est pas encore tenue.
 tr: The armory is not held yet.
 
+fr: Le job de votre personnage ne permet aucun costume de ce look.
+tr: Your character's job allows no costume of this look.
+
 fr: Le serveur n'a pas répondu à temps. Une partie a pu se faire quand même : ce compte peut être trop bas, la liste de l'armurerie fait foi.
 tr: The server did not answer in time. Part of it may have gone through anyway: this count may be too low, the armory list is what counts.
+
+fr: Liée au compte : son look est débloqué
+tr: Bound to the account: its look is unlocked
 
 fr: Range dans l'armurerie tous les costumes de l'Inventory que ce personnage ne porte pas. Les costumes favoris restent dans l'Inventory.\n\nUn seul : Alt + clic droit sur lui dans l'Inventory, l'armurerie ouverte.
 tr: Stores in the armory every costume in the Inventory that this character is not wearing. Favorite costumes stay in the Inventory.\n\nJust one: Alt + right-click it in the Inventory, with the armory open.
 
 fr: Ranger tous les costumes
 tr: Store all costumes
+
+fr: Seule une pièce rangée débloque son look : celle-ci est sortie.
+tr: Only a stored piece unlocks its look: this one is out.
 
 fr: Sur %s
 tr: On %s
@@ -1438,6 +1462,9 @@ tr: Another game account is holding the armory.
 
 fr: Un gardien croisé, qui charge bouclier en avant.
 tr: A crusader guardian, who charges shield first.
+
+fr: Une pièce en location ne débloque aucun look.
+tr: A rental piece unlocks no look.
 
 fr: Une question précède la destruction d'une instance. Décoche pour que le bouton la détruise dès le clic.
 tr: A question comes before an instance is destroyed. Untick to have the button destroy it on click.
@@ -4955,6 +4982,21 @@ tr: stored
 
 fr: sur moi
 tr: on me
+
+fr: {} : aucun look n'y était porté.
+tr: {}: no look was worn there.
+
+fr: {} : le look est retiré.
+tr: {}: the look is removed.
+
+fr: « {} » est liée au compte : son look est débloqué pour tous vos personnages.
+tr: "{}" is bound to the account: its look is unlocked for all your characters.
+
+fr: « {} » est porté : {}.
+tr: "{}" is worn: {}.
+
+fr: « {} » y était déjà porté.
+tr: "{}" was already worn there.
 
 fr: À faire
 tr: To do

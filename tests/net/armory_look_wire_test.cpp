@@ -59,7 +59,7 @@ constexpr std::uint32_t kCape = 20500;
 constexpr std::uint16_t kHatSprite = 300;
 constexpr std::uint16_t kCapeSprite = 60;
 // Un bit qu'aucun look ne connaît.
-constexpr std::uint8_t kUnknownLookFlag = 0x04;
+constexpr std::uint8_t kUnknownLookFlag = 0x40;
 // [op:2][len:2][total:2][acquired:2][first:2][count:2], puis 7 par look.
 constexpr std::size_t kLookListHead = 12;
 constexpr std::size_t kLookEntry = 7;

@@ -7,10 +7,10 @@
 #include <tuple>
 #include <utility>
 
-#include "ro/core/byte_reader.h"
 #include "ro/core/text.h"
 #include "ro/proto/map_packets.h"
 
+#include "armory_frames.h"
 #include "equip_item.h"
 
 namespace ro::net {
@@ -18,7 +18,6 @@ namespace ro::net {
 static_assert(proto::ZcMoonlightArmoryEntry::kWireSize == kArmoryEntrySize);
 static_assert(proto::ZcMoonlightArmoryListStartHolder::kWireSize == kArmoryHolderNameSize);
 static_assert(proto::ZcMoonlightArmorySetEntry::kWireSize == kArmorySetEntrySize);
-static_assert(proto::ZcMoonlightArmoryLookEntry::kWireSize == kArmoryLookEntrySize);
 static_assert(proto::CzMoonlightArmoryCmdName::kWireSize ==
               proto::CzMoonlightArmoryCmd::kWireSize + kArmorySetNameSize);
 static_assert(proto::CzMoonlightArmoryCmdPiece::kWireSize ==
@@ -34,25 +33,24 @@ static_assert(proto::CzMoonlightArmoryCmdMany::kWireSize == proto::CzMoonlightAr
 
 namespace {
 
-// [op:2][len:2] : ce que toutes les trames de l'armurerie ont en tête.
-constexpr std::size_t kHeadSize = 4;
-// Où la longueur s'écrit dans cet en-tête.
+using armory_frames::DecodePacket;
+
+// Où la longueur s'écrit dans l'en-tête `[op:2][len:2]`.
 constexpr std::size_t kLengthOffset = 2;
 constexpr unsigned kBitsPerByte = 8;
 
 constexpr auto kLastWhere = static_cast<std::uint8_t>(sim::ArmoryWhere::kAway);
-constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kLog);
-// La première commande de l'organisation : elle et les suivantes attendent la
-// règle `kArmoryOrganize`.
+constexpr auto kLastCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kLookUnlock);
+// Les commandes de l'organisation, de la première à la dernière : elles
+// attendent la règle `kArmoryOrganize`.
 constexpr auto kFirstOrganizeCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kWithdrawMany);
+constexpr auto kLastOrganizeCommand = static_cast<std::uint8_t>(sim::ArmoryCommand::kLog);
 // Les drapeaux qu'un style connaît. Une marque qui porte un autre bit ne part
 // pas ; reçu du serveur, cet autre bit s'ignore.
 constexpr std::uint8_t kKnownSetStyleFlags = sim::kArmorySetLockedFlag;
 // L'argument d'une étoile : 1 la pose, 0 la retire.
 constexpr std::uint32_t kFavoriteLastArg = 1;
 constexpr auto kLastSetKind = static_cast<std::uint8_t>(sim::ArmorySetLayer::kCostume);
-// Les drapeaux qu'un look connaît ; tout autre bit dit une trame mal lue.
-constexpr std::uint8_t kKnownLookFlags = sim::kArmoryLookAcquiredFlag | sim::kArmoryLookGarmentFlag;
 
 // LES PLACES DE L'ÉTAGE COSTUME : coiffe basse, cape, coiffe haute, coiffe du
 // milieu. Les autres n'existent pas à cet étage.
@@ -69,6 +67,7 @@ enum class Tail : std::uint8_t { kNone, kName, kPiece, kFeatures, kEntries, kCur
       return Tail::kName;
     case sim::ArmoryCommand::kSetPlace:
     case sim::ArmoryCommand::kFavorite:
+    case sim::ArmoryCommand::kLookWear:
       return Tail::kPiece;
     case sim::ArmoryCommand::kWithdrawMany:
     case sim::ArmoryCommand::kDepositMany:
@@ -80,11 +79,11 @@ enum class Tail : std::uint8_t { kNone, kName, kPiece, kFeatures, kEntries, kCur
   }
 }
 
-// La fermeture, le lot et la demande des looks n'ont pas d'argument : il
-// part nul, le serveur l'ignore, et zéro est ce qui retrouve la commande.
-// L'ouverture ne prend pas non plus celui de la demande : elle part avec
-// son numéro (voir `RequestArmory`), et sa commande en vol se désigne par
-// zéro.
+// La fermeture et le lot n'ont pas d'argument : il part nul, le serveur
+// l'ignore, et zéro est ce qui retrouve la commande. L'ouverture et la
+// demande des looks ne prennent pas non plus celui de la demande : l'une part
+// avec son numéro, l'autre avec le drapeau de la garde-robe (voir
+// `RequestArmory`), et leur commande en vol se désigne par zéro.
 [[nodiscard]] bool TakesArg(sim::ArmoryCommand command) noexcept {
   return command != sim::ArmoryCommand::kOpen && command != sim::ArmoryCommand::kClose &&
          command != sim::ArmoryCommand::kDepositUnworn && command != sim::ArmoryCommand::kLooks;
@@ -126,35 +125,6 @@ enum class Tail : std::uint8_t { kNone, kName, kPiece, kFeatures, kEntries, kCur
     default:
       return {};
   }
-}
-
-// L'opcode attendu, et une longueur écrite égale à celle de la trame.
-[[nodiscard]] core::Result<void> CheckHead(std::span<const std::uint8_t> frame,
-                                           std::uint16_t opcode) {
-  if (frame.size() < kHeadSize) {
-    return core::Fail(core::ErrorCode::kUnexpectedEnd, "en-tête d'armurerie tronqué");
-  }
-  core::ByteReader reader(frame);
-  if (reader.U16() != opcode) {
-    return core::Fail(core::ErrorCode::kBadSignature, "trame d'armurerie d'un autre opcode");
-  }
-  if (reader.U16() != frame.size()) {
-    return core::Fail(core::ErrorCode::kCorruptData, "longueur d'armurerie contredite");
-  }
-  return {};
-}
-
-// Décode par la structure engendrée, après l'en-tête.
-template <typename Packet>
-[[nodiscard]] core::Result<Packet> DecodePacket(std::span<const std::uint8_t> frame) {
-  if (auto head = CheckHead(frame, Packet::kOpcode); !head) {
-    return std::unexpected(head.error());
-  }
-  Packet packet;
-  if (!proto::Decode(frame, packet)) {
-    return core::Fail(core::ErrorCode::kUnexpectedEnd, "trame d'armurerie tronquée");
-  }
-  return packet;
 }
 
 [[nodiscard]] core::Result<sim::ArmoryPiece> PieceFromEntry(
@@ -425,36 +395,6 @@ core::Result<std::vector<sim::ArmorySetStyle>> DecodeArmorySetStyles(
   return styles;
 }
 
-core::Result<sim::ArmoryLookChunk> DecodeArmoryLookList(std::span<const std::uint8_t> frame) {
-  auto packet = DecodePacket<proto::ZcMoonlightArmoryLookList>(frame);
-  if (!packet) {
-    return std::unexpected(packet.error());
-  }
-  if (packet->looks.size() != packet->count) {
-    return core::Fail(core::ErrorCode::kCorruptData, "nombre de looks contredit");
-  }
-  if (std::size_t{packet->first} + packet->count > packet->total) {
-    return core::Fail(core::ErrorCode::kCorruptData, "morceau de looks au-delà du total");
-  }
-  sim::ArmoryLookChunk chunk{
-      .total = packet->total, .acquired = packet->acquired, .first = packet->first};
-  chunk.looks.reserve(packet->looks.size());
-  for (const proto::ZcMoonlightArmoryLookEntry& entry : packet->looks) {
-    if (entry.nameid == 0) {
-      return core::Fail(core::ErrorCode::kCorruptData, "look sans objet");
-    }
-    if ((entry.flags & ~kKnownLookFlags) != 0) {
-      return core::Fail(core::ErrorCode::kCorruptData, "drapeau de look inconnu");
-    }
-    chunk.looks.push_back(
-        sim::ArmoryLook{.item_id = entry.nameid,
-                        .sprite = entry.look,
-                        .acquired = (entry.flags & sim::kArmoryLookAcquiredFlag) != 0,
-                        .garment = (entry.flags & sim::kArmoryLookGarmentFlag) != 0});
-  }
-  return chunk;
-}
-
 core::Result<std::vector<sim::ArmoryLogLine>> DecodeArmoryLog(std::span<const std::uint8_t> frame) {
   auto packet = DecodePacket<proto::ZcMoonlightArmoryLog>(frame);
   if (!packet) {
@@ -503,21 +443,6 @@ core::Result<std::vector<sim::ArmoryLogLine>> DecodeArmoryLog(std::span<const st
     lines.push_back(std::move(line));
   }
   return lines;
-}
-
-core::Result<sim::ArmoryLooksOpened> DecodeArmoryLooksOpened(std::span<const std::uint8_t> frame) {
-  auto packet = DecodePacket<proto::ZcMoonlightArmoryLook>(frame);
-  if (!packet) {
-    return std::unexpected(packet.error());
-  }
-  if (packet->nameids.size() != packet->count) {
-    return core::Fail(core::ErrorCode::kCorruptData, "nombre de looks ouverts contredit");
-  }
-  if (std::ranges::find(packet->nameids, 0U) != packet->nameids.end()) {
-    return core::Fail(core::ErrorCode::kCorruptData, "look ouvert sans objet");
-  }
-  return sim::ArmoryLooksOpened{.acquired = packet->acquired,
-                                .item_ids = std::move(packet->nameids)};
 }
 
 FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
@@ -661,6 +586,17 @@ FrameOutcome ApplyArmoryFrame(const Frame& frame, sim::Armory& armory) {
       armory.ReceiveLooksOpened(*opened);
       return FrameOutcome::kApplied;
     }
+    case kArmoryLookWornOpcode: {
+      auto worn = DecodeArmoryLooksWorn(frame.bytes);
+      if (!worn) {
+        return FrameOutcome::kUndecodable;
+      }
+      if (!armory.open()) {
+        return FrameOutcome::kIgnored;
+      }
+      armory.ReceiveLooksWorn(std::move(*worn));
+      return FrameOutcome::kApplied;
+    }
     default:
       return FrameOutcome::kUnhandled;
   }
@@ -676,7 +612,13 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
   if (static_cast<std::uint8_t>(command) > kLastCommand) {
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie inconnue");
   }
-  if (static_cast<std::uint8_t>(command) >= kFirstOrganizeCommand) {
+  if (ArmoryIsWardrobeCommand(command)) {
+    if (auto shaped = CheckArmoryWardrobeRequest(session, armory, request); !shaped) {
+      return shaped;
+    }
+  }
+  if (static_cast<std::uint8_t>(command) >= kFirstOrganizeCommand &&
+      static_cast<std::uint8_t>(command) <= kLastOrganizeCommand) {
     if (!session.armory_organize_served) {
       return core::Fail(core::ErrorCode::kUnsupportedVersion,
                         "le serveur ne sert pas l'organisation de l'armurerie");
@@ -722,9 +664,14 @@ core::Result<void> RequestArmory(Connection& link, const sim::SessionSettings& s
     return core::Fail(core::ErrorCode::kInvalidArgument, "commande d'armurerie déjà en vol");
   }
   // UNE OUVERTURE PORTE SON NUMÉRO : le serveur l'ignore et le renvoie dans
-  // son verdict, qui dit ainsi à laquelle il répond.
-  const std::uint32_t wire_arg =
-      command == sim::ArmoryCommand::kOpen ? armory.NextOpenSerial() : sent_arg;
+  // son verdict, qui dit ainsi à laquelle il répond. LA DEMANDE DES LOOKS
+  // porte le drapeau de la garde-robe, quand elle est servie.
+  std::uint32_t wire_arg = sent_arg;
+  if (command == sim::ArmoryCommand::kOpen) {
+    wire_arg = armory.NextOpenSerial();
+  } else if (command == sim::ArmoryCommand::kLooks) {
+    wire_arg = ArmoryLooksArg(session);
+  }
   // L'OUVERTURE DIT SAVOIR LIRE LA MARQUE ET LE VERROU, et seulement à un
   // serveur qui sert l'organisation : un autre la refuserait à 13 octets.
   const Tail tail = command == sim::ArmoryCommand::kOpen && session.armory_organize_served

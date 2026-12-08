@@ -14,7 +14,8 @@ namespace ro::sim {
 namespace {
 
 [[nodiscard]] bool NamesPiece(ArmoryCommand command) noexcept {
-  return command == ArmoryCommand::kWithdraw || command == ArmoryCommand::kDepositPiece;
+  return command == ArmoryCommand::kWithdraw || command == ArmoryCommand::kDepositPiece ||
+         command == ArmoryCommand::kLookUnlock;
 }
 
 // Un instant atteint, malgré le tour de `std::uint32_t` (près de 50 jours).
@@ -45,6 +46,10 @@ std::uint16_t ArmoryCommandSet(ArmoryCommand command, std::uint32_t arg) noexcep
 
 std::uint32_t ArmoryOrderKey(ArmoryCommand command, std::uint32_t arg,
                              std::uint32_t piece_no) noexcept {
+  // LA DEMANDE DES LOOKS se désigne par zéro, quel que soit son drapeau.
+  if (command == ArmoryCommand::kLooks) {
+    return 0;
+  }
   return command == ArmoryCommand::kFavorite ? piece_no : arg;
 }
 
@@ -119,8 +124,11 @@ void Armory::ReceivePiece(const ArmoryPiece& piece) {
   const bool enters_stored = piece.where == ArmoryWhere::kStored &&
                              (before == nullptr || before->where != ArmoryWhere::kStored);
   // CE QU'UN GESTE RANGE : une pièce qui entre rangée, neuve ou revenue,
-  // pendant qu'une commande attend son verdict.
-  if (enters_stored && !orders_.empty()) {
+  // pendant qu'une commande attend son verdict ; ou la pièce rangée qu'un
+  // déblocage en vol vient de lier, dont le look s'ouvre derrière elle.
+  const bool unlocked =
+      piece.where == ArmoryWhere::kStored && InFlight(ArmoryCommand::kLookUnlock, piece.piece_no);
+  if ((enters_stored && !orders_.empty()) || unlocked) {
     stored_since_verdict_.push_back(piece);
   }
   Upsert(piece);
@@ -216,6 +224,13 @@ void Armory::ReceiveLogPage(std::vector<ArmoryLogLine> lines) {
     return;
   }
   journal_.ReceivePage(std::move(lines));
+}
+
+void Armory::ReceiveLooksWorn(std::vector<ArmoryWornPlace> worn) {
+  if (!open_) {
+    return;
+  }
+  looks_.ReceiveWorn(std::move(worn));
 }
 
 void Armory::ReceiveLooksOpened(const ArmoryLooksOpened& opened) {

@@ -76,6 +76,8 @@ constexpr std::int32_t kHueMask = 0xFF;
       return ro::core::Tr("Ouvre un look de la collection");
     case ArmoryLogAction::kFavorite:
       return line.amount != 0 ? ro::core::Tr("Étoile posée") : ro::core::Tr("Étoile retirée");
+    case ArmoryLogAction::kLookUnlock:
+      return ro::core::Tr("Liée au compte : son look est débloqué");
     case ArmoryLogAction::kSetCreate:
       if ((line.detail & ro::sim::kArmoryLogFromWornBit) != 0) {
         std::snprintf(words.data(), words.size(),
