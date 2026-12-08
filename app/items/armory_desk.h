@@ -259,8 +259,12 @@ class ArmoryDesk {
                      const ro::sim::World& world, std::uint32_t now_ms);
   // Ce que le verdict de la demande des looks change à la suivante.
   void NoteLooksVerdict(const ro::sim::ArmoryVerdict& verdict, std::uint32_t now_ms);
-  // La vue de l'onglet, sa liste, ses paliers et son état.
-  void ComposeLooksView(const ArmoryTables& tables);
+  // La vue de l'onglet, sa liste, ses paliers et son état ; `wardrobe` : le
+  // serveur sert la garde-robe.
+  void ComposeLooksView(const ArmoryTables& tables, bool wardrobe);
+  // UN GESTE DE LA GARDE-ROBE part : porter, retirer, débloquer.
+  void SendWardrobe(const ro::ui::ArmoryWindowAction& asked, ro::net::Connection& link,
+                    const ro::sim::World& world, std::uint32_t now_ms);
   // LES EFFETS DE CHAPEAU des pantins posés, après leurs pantins : `shown`
   // faux les libère tous.
   void ComposeLookEffects(bool shown, const ro::ui::ArmoryLooksState& looks);

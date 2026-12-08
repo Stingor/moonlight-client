@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <set>
@@ -32,6 +33,12 @@ namespace moonclient {
 // LE NOM D'UN LOOK : celui de l'objet qui le représente, sans son préfixe
 // « Costume », ou un repli qui dit au moins son identifiant.
 [[nodiscard]] std::string ArmoryLookName(std::uint32_t item_id, const ArmoryTables& tables);
+
+// LA PLACE DU FIL D'UNE PLACE DE LA GARDE-ROBE, et l'inverse.
+[[nodiscard]] ro::sim::ArmoryLookPlace ArmoryLookPlaceOf(
+    ro::ui::ArmoryWardrobePlace place) noexcept;
+[[nodiscard]] ro::ui::ArmoryWardrobePlace ArmoryWardrobePlaceOf(
+    ro::sim::ArmoryLookPlace place) noexcept;
 
 // LES VUES DES LOOKS, composées depuis la collection de `sim`.
 //
@@ -69,12 +76,24 @@ class ArmoryLookViews {
 
   // Par objet croissant, comme la liste.
   [[nodiscard]] std::span<const ro::ui::ArmoryLookView> looks() const noexcept { return views_; }
+  // CE QUE TIENT CHAQUE PLACE DE LA GARDE-ROBE, recomposé avec les vues.
+  [[nodiscard]] const std::array<ro::ui::ArmoryWornView, ro::ui::kArmoryWardrobePlaceCount>& worn()
+      const noexcept {
+    return worn_;
+  }
   // CHANGE À CHAQUE RECOMPOSITION, jamais quand une image se pose.
   [[nodiscard]] std::uint32_t revision() const noexcept { return revision_; }
 
  private:
   // Une génération d'icônes nouvelle efface celles qui sont posées.
   void FollowIcons(std::uint64_t icons_generation);
+  // L'état porté, sur les vues et dans `worn_`.
+  void ComposeWorn(const ro::sim::ArmoryLooks& looks, const ArmoryTables& tables);
+
+  // Ce que tient chaque place, et les noms que ses vues désignent.
+  std::array<ro::ui::ArmoryWornView, ro::ui::kArmoryWardrobePlaceCount> worn_{};
+  std::array<std::string, ro::ui::kArmoryWardrobePlaceCount> worn_names_;
+  std::array<std::string, ro::ui::kArmoryWardrobePlaceCount> transmog_names_;
 
   std::vector<ro::ui::ArmoryLookView> views_;
   // Les noms, que les vues désignent, et le sprite de chaque vue, au même rang.

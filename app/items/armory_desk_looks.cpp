@@ -79,7 +79,7 @@ void ArmoryDesk::DressReveal() {
   }
 }
 
-void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
+void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables, bool wardrobe) {
   const ro::sim::ArmoryLooks& looks = armory_.looks();
   looks_.Refresh(looks, tables);
   looks_.JoinPieces(looks, view_.pieces, view_.revision, ArmoryItemSpriteOf(tables));
@@ -110,6 +110,37 @@ void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables) {
   // NON TENUE, rien ne se demande : l'onglet ne se dit pas en réception.
   looks_view_.unheld = !armory_.open();
   looks_view_.loading = armory_.open() && !looks.complete() && !looks_view_.failed;
+  looks_view_.wardrobe = wardrobe;
+  looks_view_.worn_known = looks.worn_known();
+  looks_view_.worn = looks_.worn();
+  looks_view_.wardrobe_pending = std::ranges::any_of(
+      sent_, [](const Sent& sent) { return ro::net::ArmoryIsWardrobeCommand(sent.command); });
+}
+
+void ArmoryDesk::SendWardrobe(const ro::ui::ArmoryWindowAction& asked, ro::net::Connection& link,
+                              const ro::sim::World& world, std::uint32_t now_ms) {
+  const auto wire_place = static_cast<std::uint32_t>(ArmoryLookPlaceOf(asked.wardrobe_place));
+  ArmorySubject subject{.look_name = ArmoryLookName(asked.look_id, tables_),
+                        .place_name = ro::ui::ArmoryWardrobePlaceLabel(asked.wardrobe_place)};
+  switch (asked.verb) {
+    case ro::ui::ArmoryVerb::kWearLook:
+      // LE REPRÉSENTANT SUIT LA PLACE : c'est lui que le serveur juge.
+      Send(
+          ro::net::ArmoryRequest{
+              .command = ArmoryCommand::kLookWear, .arg = wire_place, .piece_no = asked.look_id},
+          std::move(subject), link, world, now_ms);
+      break;
+    case ro::ui::ArmoryVerb::kRemoveLook:
+      Send(ro::net::ArmoryRequest{.command = ArmoryCommand::kLookRemove, .arg = wire_place},
+           std::move(subject), link, world, now_ms);
+      break;
+    case ro::ui::ArmoryVerb::kUnlockLook:
+      Send(ArmoryCommand::kLookUnlock, asked.piece_no, PieceName(asked.piece_no), link, world,
+           now_ms);
+      break;
+    default:
+      break;
+  }
 }
 
 void ArmoryDesk::ComposeLooks(const ro::render::ActorLook* body,

@@ -1,6 +1,7 @@
 #include "items/armory_look_views.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <optional>
 #include <string_view>
 
@@ -15,6 +16,25 @@ ArmoryLookSprite ArmoryLookSpriteOf(const ro::sim::ArmoryLook& look) noexcept {
                                       ? ro::ui::ArmoryLookSlot::kGarment
                                       : ro::ui::ArmoryLookSlot::kHead,
                           .sprite = look.sprite};
+}
+
+ro::sim::ArmoryLookPlace ArmoryLookPlaceOf(ro::ui::ArmoryWardrobePlace place) noexcept {
+  // Les deux énumérations suivent le même ordre, celui de la fenêtre.
+  return ro::sim::kArmoryLookPlaces[static_cast<std::size_t>(place)];
+}
+
+ro::ui::ArmoryWardrobePlace ArmoryWardrobePlaceOf(ro::sim::ArmoryLookPlace place) noexcept {
+  switch (place) {
+    case ro::sim::ArmoryLookPlace::kTop:
+      return ro::ui::ArmoryWardrobePlace::kTop;
+    case ro::sim::ArmoryLookPlace::kMid:
+      return ro::ui::ArmoryWardrobePlace::kMid;
+    case ro::sim::ArmoryLookPlace::kLow:
+      return ro::ui::ArmoryWardrobePlace::kLow;
+    case ro::sim::ArmoryLookPlace::kGarment:
+      return ro::ui::ArmoryWardrobePlace::kGarment;
+  }
+  return ro::ui::ArmoryWardrobePlace::kTop;
 }
 
 ro::sim::HatEffectId ArmoryLookEffectOf(std::uint32_t item_id, const ArmoryTables& tables) {
@@ -88,7 +108,38 @@ void ArmoryLookViews::Refresh(const ro::sim::ArmoryLooks& looks, const ArmoryTab
     if (!view.has_sprite && icons_read_.contains(look.item_id)) {
       view.icon = ItemIconImage(tables.icons, look.item_id);
     }
+    for (const ro::ui::ArmoryWardrobePlace place : ro::ui::kArmoryWardrobePlaces) {
+      view.fits[static_cast<std::size_t>(place)] =
+          ro::sim::ArmoryLookFits(look, ArmoryLookPlaceOf(place));
+    }
+    // SANS SPRITE, IL NE SE PORTE NULLE PART : le job n'y change rien.
+    if (look.sprite == 0) {
+      view.wear_bar = ro::ui::ArmoryLookWearBar::kNoSprite;
+    } else if (!look.wearable) {
+      view.wear_bar = ro::ui::ArmoryLookWearBar::kJob;
+    }
     sprites_.push_back(sprite);
+  }
+  ComposeWorn(looks, tables);
+}
+
+void ArmoryLookViews::ComposeWorn(const ro::sim::ArmoryLooks& looks, const ArmoryTables& tables) {
+  worn_ = {};
+  for (const ro::sim::ArmoryWornPlace& worn : looks.worn()) {
+    const auto rank = static_cast<std::size_t>(ArmoryWardrobePlaceOf(worn.place));
+    worn_names_[rank] =
+        worn.look_item_id != 0 ? ArmoryLookName(worn.look_item_id, tables) : std::string();
+    transmog_names_[rank] =
+        worn.transmog != 0 ? ArmoryLookName(worn.transmog, tables) : std::string();
+    worn_[rank] = ro::ui::ArmoryWornView{.look_item_id = worn.look_item_id,
+                                         .look_name = worn_names_[rank],
+                                         .transmog_name = transmog_names_[rank],
+                                         .hidden_job = worn.hidden_job};
+    const auto view =
+        std::ranges::lower_bound(views_, worn.look_item_id, {}, &ro::ui::ArmoryLookView::item_id);
+    if (worn.look_item_id != 0 && view != views_.end() && view->item_id == worn.look_item_id) {
+      view->worn_at[rank] = true;
+    }
   }
 }
 
@@ -169,10 +220,19 @@ void ArmoryLookViews::JoinPieces(const ro::sim::ArmoryLooks& looks,
     view.piece_where = ro::ui::ArmoryLookPieceWhere::kNone;
     view.piece_name = piece_names_[rank];
     view.piece_holder = piece_holders_[rank];
+    view.unlock_piece_no = 0;
+    view.unlock_piece_name = {};
     if (!found[rank].has_value()) {
       continue;
     }
-    switch (pieces[*found[rank]].place) {
+    const ro::ui::ArmoryPieceView& piece = pieces[*found[rank]];
+    // LE DÉBLOCAGE LIE UN COSTUME RANGÉ, et un seul : déjà lié, il n'en
+    // débloque plus.
+    if (!view.acquired && piece.place == ro::ui::ArmoryPlace::kStored && !piece.bound) {
+      view.unlock_piece_no = piece.piece_no;
+      view.unlock_piece_name = piece_names_[rank];
+    }
+    switch (piece.place) {
       case ro::ui::ArmoryPlace::kStored:
         view.piece_where = ro::ui::ArmoryLookPieceWhere::kStored;
         break;
@@ -187,6 +247,7 @@ void ArmoryLookViews::JoinPieces(const ro::sim::ArmoryLooks& looks,
 }
 
 void ArmoryLookViews::Forget() {
+  worn_ = {};
   views_.clear();
   piece_names_.clear();
   piece_holders_.clear();

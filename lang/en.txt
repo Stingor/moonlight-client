@@ -278,6 +278,9 @@ tr: %s · not for %s
 fr: %s · pas pour ce personnage
 tr: %s · not for this character
 
+fr: (caché par le job)
+tr: (hidden by the job)
+
 fr: /motd rouvre cet encart.
 tr: /motd reopens this panel.
 
@@ -346,6 +349,9 @@ tr: Show chat room signboards
 
 fr: Aucun costume de l'Inventory à ranger : un costume porté ou favori y reste.
 tr: No costume in the Inventory to store: a worn or favorite costume stays there.
+
+fr: Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un pour débloquer ce look.
+tr: None of its costumes is stored unbound in the armory: store one to unlock this look.
 
 fr: Autre perso
 tr: Other character
@@ -530,6 +536,9 @@ tr: This costume belongs to no look of the collection.
 fr: Ce look est déjà débloqué : la pièce n'a pas été liée.
 tr: This look is already unlocked: the piece was not bound.
 
+fr: Ce look n'a pas de sprite : il ne se porte pas sans l'item.
+tr: This look has no sprite: it cannot be worn without the item.
+
 fr: Ce look n'est pas débloqué pour votre compte.
 tr: This look is not unlocked for your account.
 
@@ -559,6 +568,9 @@ tr: This item is not in the server's item_db: an order cannot create one.
 
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: This item is not in the table: the order will create its entry.
+
+fr: Cet onglet est la collection du compte : les looks acquis y restent, et se portent sans l'item sur tous les personnages (clic droit sur une vignette). Un costume rangé débloque son look, et se lie alors au compte. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: This tab is the account's collection: acquired looks stay here, and can be worn without the item on every character (right-click a thumbnail). A stored costume unlocks its look, and is then bound to the account. The costumes themselves are stored with the pieces (Pieces tab). Tiers grant achievement points and titles.
 
 fr: Cette pièce est déjà liée : elle ne débloque aucun look.
 tr: This piece is already bound: it unlocks no look.
@@ -590,8 +602,29 @@ tr: Battle Hymn
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Each Gold you pick up brings you more Zeny.
 
+fr: Débloquer ce look...
+tr: Unlock this look...
+
+fr: Débloquer le look
+tr: Unlock the look
+
+fr: Débloquer « %s » pour tout le compte : le costume « %s » ne pourra plus être échangé ni vendu. C'est définitif.
+tr: Unlock "%s" for the whole account: the costume "%s" can no longer be traded or sold. This is permanent.
+
+fr: Il se porte sans l'item, sur tous vos personnages : clic droit.
+tr: It can be worn without the item, on all your characters: right-click.
+
 fr: L'armurerie n'est pas encore tenue.
 tr: The armory is not held yet.
+
+fr: L'armurerie n'est pas tenue.
+tr: The armory is not held.
+
+fr: La garde-robe arrive avec la collection...
+tr: The wardrobe is arriving with the collection...
+
+fr: Le job de ce personnage ne permet aucun costume de ce look.
+tr: This character's job allows no costume of this look.
 
 fr: Le job de votre personnage ne permet aucun costume de ce look.
 tr: Your character's job allows no costume of this look.
@@ -599,8 +632,20 @@ tr: Your character's job allows no costume of this look.
 fr: Le serveur n'a pas répondu à temps. Une partie a pu se faire quand même : ce compte peut être trop bas, la liste de l'armurerie fait foi.
 tr: The server did not answer in time. Part of it may have gone through anyway: this count may be too low, the armory list is what counts.
 
+fr: Liée au compte : elle ne s'échange ni ne se vend.
+tr: Bound to the account: it cannot be traded or sold.
+
 fr: Liée au compte : son look est débloqué
 tr: Bound to the account: its look is unlocked
+
+fr: Pas encore acquis.
+tr: Not acquired yet.
+
+fr: Porter : %s
+tr: Wear: %s
+
+fr: Porté : %s.
+tr: Worn: %s.
 
 fr: Range dans l'armurerie tous les costumes de l'Inventory que ce personnage ne porte pas. Les costumes favoris restent dans l'Inventory.\n\nUn seul : Alt + clic droit sur lui dans l'Inventory, l'armurerie ouverte.
 tr: Stores in the armory every costume in the Inventory that this character is not wearing. Favorite costumes stay in the Inventory.\n\nJust one: Alt + right-click it in the Inventory, with the armory open.
@@ -608,8 +653,20 @@ tr: Stores in the armory every costume in the Inventory that this character is n
 fr: Ranger tous les costumes
 tr: Store all costumes
 
+fr: Rangez un de ses costumes dans l'armurerie pour le débloquer.
+tr: Store one of its costumes in the armory to unlock it.
+
+fr: Retirer : %s
+tr: Remove: %s
+
+fr: Retirer le look
+tr: Remove the look
+
 fr: Seule une pièce rangée débloque son look : celle-ci est sortie.
 tr: Only a stored piece unlocks its look: this one is out.
+
+fr: Styliste : %s
+tr: Stylist: %s
 
 fr: Sur %s
 tr: On %s
@@ -1246,6 +1303,9 @@ tr: Wear %d of %d
 
 fr: %s. Le set se portera sans :
 tr: %s. The set will be worn without:
+
+fr: Un geste de la garde-robe attend sa réponse.
+tr: A wardrobe action is waiting for its answer.
 
 fr: Une annonce : le serveur décide au moment du geste.
 tr: A forecast: the server decides when you act.
@@ -4988,6 +5048,9 @@ tr: {}: no look was worn there.
 
 fr: {} : le look est retiré.
 tr: {}: the look is removed.
+
+fr: « %s », rangée, le débloque pour tout le compte : clic droit.
+tr: "%s", stored, unlocks it for the whole account: right-click.
 
 fr: « {} » est liée au compte : son look est débloqué pour tous vos personnages.
 tr: "{}" is bound to the account: its look is unlocked for all your characters.

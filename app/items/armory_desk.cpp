@@ -187,7 +187,7 @@ void ArmoryDesk::Compose(const ArmoryTables& tables, const ro::sim::World& world
   view_.notice_tone = notice_.tone;
   // SANS LA RÈGLE DU SERVEUR, PAS D'ONGLET : rien ne se compose pour lui.
   if (LooksServed(world)) {
-    ComposeLooksView(tables);
+    ComposeLooksView(tables, world.session().armory_wardrobe_served);
     view_.looks = &looks_view_;
   } else {
     view_.looks = nullptr;
@@ -312,6 +312,11 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
       break;
     case ArmoryVerb::kLogOlder:
       AskJournal(armory_.journal().oldest_cursor(), link, world, now_ms);
+      break;
+    case ArmoryVerb::kWearLook:
+    case ArmoryVerb::kRemoveLook:
+    case ArmoryVerb::kUnlockLook:
+      SendWardrobe(asked, link, world, now_ms);
       break;
   }
   // APRÈS LE GESTE : la réponse ferme la question à l'image même où elle part.

@@ -912,6 +912,7 @@ add_executable(ro_tests
     ui/armory_set_lock_test.cpp
     ui/armory_window_test.cpp
     ui/armory_deposit_targets_test.cpp
+    ui/armory_wardrobe_test.cpp
     ui/mvp_tracker_parts_test.cpp
     ui/mvp_tracker_window_test.cpp
     ui/mvp_tracker_ux_test.cpp
@@ -1242,6 +1243,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_look_news_test.cpp
         app/armory_look_reveals_test.cpp
         app/armory_look_tiers_test.cpp
+        app/armory_wardrobe_desk_test.cpp
         app/costume_name_test.cpp
         app/card_album_view_test.cpp
         app/card_album_delta_test.cpp

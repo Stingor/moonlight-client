@@ -22,16 +22,22 @@ namespace ro::ui {
 // UN LOOK EST UNE APPARENCE, PAS UN OBJET : deux costumes qui portent le même
 // sprite font un seul look, que ranger l'un ou l'autre ouvre. Un costume sans
 // sprite — une aura, un costume invisible — est un look à lui seul. Un look
-// est ACQUIS au compte Moonlight dès qu'une pièce qui le porte a été rangée une
-// fois dans l'armurerie, et il le reste, même si la pièce ressort.
+// ACQUIS l'est au compte Moonlight, et le reste. Le serveur dit lesquels ;
+// avec la garde-robe, un costume rangé débloque le sien, et la pièce se lie au
+// compte.
+//
+// LA GARDE-ROBE, quand le serveur la sert : un look acquis se porte sans
+// l'item, à une place de coiffe ou à la cape, et se retire. Le menu d'une
+// vignette en porte les gestes ; une bande au-dessus de la grille montre ce que
+// tient chaque place — un look, ou la vue que le styliste y a posée.
 //
 // SA VIGNETTE est le personnage connecté coiffé du look ; celle d'un look sans
 // sprite est l'icône de son objet. En couleur s'il est acquis, en silhouette
 // s'il manque. Des PALIERS suivent la collection, comme ceux de l'album.
 //
 // ⚠ `ui` NE POSSÈDE AUCUN ÉTAT DE JEU : `app` compose la vue à chaque image, et
-// l'onglet n'émet que des intentions de consultation — aucun geste n'y change
-// quoi que ce soit.
+// l'onglet n'émet que des intentions — consulter, porter, retirer, débloquer.
+// Rien n'y change avant la réponse du serveur.
 
 // L'EMPLACEMENT D'UN LOOK, un filtre chacun : une coiffe de costume tient les
 // trois étages à la fois, il n'y a donc que coiffe ou cape.
@@ -47,6 +53,32 @@ inline constexpr std::size_t kArmoryLookSlotCount = 2;
 // OÙ EST LA PIÈCE DE L'ARMURERIE QUI PORTE UN LOOK, avec les mots de la
 // légende : rangée, sur moi, sur un autre perso.
 enum class ArmoryLookPieceWhere : std::uint8_t { kNone, kStored, kOnMe, kElsewhere };
+
+// LES PLACES DE LA GARDE-ROBE, dans l'ordre où l'onglet les montre.
+enum class ArmoryWardrobePlace : std::uint8_t { kTop, kMid, kLow, kGarment };
+inline constexpr std::size_t kArmoryWardrobePlaceCount = 4;
+inline constexpr std::array<ArmoryWardrobePlace, kArmoryWardrobePlaceCount> kArmoryWardrobePlaces =
+    {ArmoryWardrobePlace::kTop, ArmoryWardrobePlace::kMid, ArmoryWardrobePlace::kLow,
+     ArmoryWardrobePlace::kGarment};
+// « Haut de tête », « Milieu de tête », « Bas de tête », « Cape ».
+[[nodiscard]] const char* ArmoryWardrobePlaceLabel(ArmoryWardrobePlace place);
+
+// POURQUOI UN LOOK ACQUIS NE SE PORTE PAS : il n'a pas de sprite, ou le job du
+// personnage connecté n'en permet aucun costume.
+enum class ArmoryLookWearBar : std::uint8_t { kNone, kNoSprite, kJob };
+
+// CE QUE TIENT UNE PLACE DE LA GARDE-ROBE. ⚠ UN LOOK OU LA VUE DU STYLISTE,
+// jamais les deux.
+struct ArmoryWornView {
+  // Le représentant du look porté ; zéro : aucun.
+  std::uint32_t look_item_id = 0;
+  std::string_view look_name;
+  // La vue que le styliste y pose, par son nom ; vide : aucune.
+  std::string_view transmog_name;
+  // Le look est retenu, mais le job du personnage ne le permet plus : il ne
+  // se montre pas.
+  bool hidden_job = false;
+};
 
 struct ArmoryLookView {
   // L'OBJET QUI LE REPRÉSENTE, pour son nom, sa description et son icône. Il
@@ -80,6 +112,17 @@ struct ArmoryLookView {
   ArmoryLookPieceWhere piece_where = ArmoryLookPieceWhere::kNone;
   std::string_view piece_name;
   std::string_view piece_holder;
+
+  // ── LA GARDE-ROBE, composée par `app` quand le serveur la sert ────────────
+  // Les places où il se porte, au rang de `ArmoryWardrobePlace`, et celles où
+  // il est porté.
+  std::array<bool, kArmoryWardrobePlaceCount> fits{};
+  std::array<bool, kArmoryWardrobePlaceCount> worn_at{};
+  ArmoryLookWearBar wear_bar = ArmoryLookWearBar::kNone;
+  // PAS ENCORE ACQUIS : un de ses costumes rangé, non lié, qui le
+  // débloquerait ; zéro : aucun.
+  std::uint32_t unlock_piece_no = 0;
+  std::string_view unlock_piece_name;
 };
 
 // UN PALIER DE LA COLLECTION : atteint quand le compte a acquis au moins
@@ -136,6 +179,23 @@ struct ArmoryLooksView {
   // LE CATALOGUE N'EST PAS VENU, et plus rien ne le redemandera avant une
   // nouvelle prise de l'armurerie.
   bool failed = false;
+
+  // LE SERVEUR SERT LA GARDE-ROBE. Sans elle, rien de ce qui suit ne vaut.
+  bool wardrobe = false;
+  // L'état porté est arrivé ; et ce que tient chaque place, au rang de
+  // `ArmoryWardrobePlace`.
+  bool worn_known = false;
+  std::array<ArmoryWornView, kArmoryWardrobePlaceCount> worn{};
+  // Un geste de la garde-robe attend son verdict : les autres se ferment.
+  bool wardrobe_pending = false;
+};
+
+// LE DÉBLOCAGE DEMANDÉ, qu'une boîte fait confirmer : la pièce qu'il lie, et
+// les noms qu'il montre.
+struct ArmoryUnlockAsk {
+  std::uint32_t piece_no = 0;
+  std::string piece_name;
+  std::string look_name;
 };
 
 // LE FILTRE D'ACQUISITION.
@@ -254,6 +314,11 @@ struct ArmoryLooksState {
   // LE LOOK QUI SE DESSINE MÊME HORS DE VUE : celui dont le menu est ouvert.
   // ImGui ferme un menu dont l'objet ne se pose plus.
   std::optional<std::uint32_t> held_look;
+
+  // LE DÉBLOCAGE QUI ATTEND SA CONFIRMATION, et la boîte à ouvrir à l'image
+  // suivante.
+  std::optional<ArmoryUnlockAsk> unlock_asked;
+  bool unlock_box_due = false;
 
   // ⚠ DEUX RELEVÉS, PAS DES RÉGLAGES, lus par `app` après l'image :
   // l'onglet s'est-il dessiné — sinon ses pantins se libèrent —, et les looks

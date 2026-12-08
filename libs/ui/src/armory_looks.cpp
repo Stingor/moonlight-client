@@ -357,7 +357,7 @@ void DrawTierBar(const ArmoryLooksState& looks, const ArmoryLooksView& view) {
 
 // L'infobulle d'un look : son nom, son emplacement, et ce qu'il faut savoir de
 // son acquisition — acquis, où est sa pièce.
-void DrawLookTooltip(const ArmoryLookView& look) {
+void DrawLookTooltip(const ArmoryLooksView& view, const ArmoryLookView& look) {
   if (!BeginSkinTooltip()) {
     return;
   }
@@ -371,9 +371,14 @@ void DrawLookTooltip(const ArmoryLookView& look) {
     ColoredText(kTileEdgeAcquired, core::Tr("Acquis par le compte."));
     Unformatted(LookPieceLine(look));
     FaintText(core::Tr("Il reste dans la collection, que le costume soit rangé ou non."));
-  } else {
+  } else if (!view.wardrobe) {
     FaintText(
         core::Tr("Pas encore acquis : ranger son costume ne l'ouvre plus, un déblocage viendra."));
+  } else {
+    FaintText(core::Tr("Pas encore acquis."));
+  }
+  if (view.wardrobe) {
+    DrawArmoryWardrobeTooltip(view, look);
   }
   ImGui::PopTextWrapPos();
   EndSkinTooltip();
@@ -448,15 +453,17 @@ void DrawVignette(ImDrawList* into, const ArmoryLookView& look, ImVec2 top_left,
 }
 
 // UNE VIGNETTE DE LA GRILLE : le personnage coiffé du look, son nom dessous.
-// Seuls la survoler et son menu répondent : rien n'y change l'état.
-void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
-              std::string_view& show_piece, ArmoryWindowAction& action) {
+// Seuls la survoler et son menu répondent ; les gestes de la garde-robe y sont
+// des intentions.
+void DrawTile(ArmoryLooksState& looks, const ArmoryLooksView& view, const ArmoryLookView& look,
+              ImVec2 size, bool gestures_open, std::string_view& show_piece,
+              ArmoryWindowAction& action) {
   ImGui::PushID(static_cast<int>(look.item_id));
   const ImVec2 at = ImGui::GetCursorScreenPos();
   ImGui::InvisibleButton("##look", size);
   if (ImGui::IsItemHovered()) {
     action.hovered_look = look.item_id;
-    DrawLookTooltip(look);
+    DrawLookTooltip(view, look);
   }
   if (BeginSkinPopupContextItem("menu")) {
     ImGui::TextDisabled("%s", std::string(look.name).c_str());
@@ -469,6 +476,7 @@ void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
                         look.piece_where != ArmoryLookPieceWhere::kNone)) {
       show_piece = look.piece_name;
     }
+    DrawArmoryWardrobeMenu(looks, view, look, gestures_open, action);
     EndSkinPopup();
   }
   if (ImGui::IsPopupOpen("menu")) {
@@ -495,7 +503,8 @@ void DrawTile(ArmoryLooksState& looks, const ArmoryLookView& look, ImVec2 size,
 // LA GRILLE : seules les rangées visibles se posent — le catalogue compte des
 // centaines de looks, et chaque vignette posée se peint.
 void DrawGrid(ArmoryLooksState& looks, const ArmoryLooksView& view, const SkinArt& art,
-              float bottom_room, std::string_view& show_piece, ArmoryWindowAction& action) {
+              float bottom_room, bool gestures_open, std::string_view& show_piece,
+              ArmoryWindowAction& action) {
   const float height = -(bottom_room + ImGui::GetStyle().ItemSpacing.y);
   if (!ImGui::BeginChild("##grille_looks", ImVec2(0.0F, height))) {
     ImGui::EndChild();
@@ -532,7 +541,8 @@ void DrawGrid(ArmoryLooksState& looks, const ArmoryLooksView& view, const SkinAr
         }
         ImGui::SetCursorScreenPos(ImVec2(left + static_cast<float>(column) * (tile.x + gap), top));
         const int look_rank = looks.order[static_cast<std::size_t>(rank)];
-        DrawTile(looks, view.looks[static_cast<std::size_t>(look_rank)], tile, show_piece, action);
+        DrawTile(looks, view, view.looks[static_cast<std::size_t>(look_rank)], tile, gestures_open,
+                 show_piece, action);
       }
       ImGui::SetCursorScreenPos(ImVec2(left, top));
       ImGui::Dummy(ImVec2(tile.x, tile.y + gap - ImGui::GetStyle().ItemSpacing.y));
@@ -554,12 +564,22 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryView& armory, cons
     return;
   }
   RefreshArmoryLookOrder(looks, view, state.search);
+  // LA RÈGLE EN SERVICE : sans garde-robe annoncée, le déblocage reste à
+  // venir.
   ColoredWrapped(
       ImGui::GetColorU32(ImGuiCol_TextDisabled),
-      core::Tr("Cet onglet est la collection du compte : les looks acquis y restent. Ranger un "
-               "costume n'en ouvre plus ; un déblocage viendra, pour porter un look sans l'item "
-               "sur tous les personnages. Les costumes eux-mêmes se rangent avec les pièces "
-               "(onglet Pièces). Les paliers donnent des points de succès et des titres."));
+      view.wardrobe
+          ? core::Tr("Cet onglet est la collection du compte : les looks acquis y restent, et se "
+                     "portent sans l'item sur tous les personnages (clic droit sur une vignette). "
+                     "Un costume rangé débloque son look, et se lie alors au compte. Les costumes "
+                     "eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent "
+                     "des points de succès et des titres.")
+          : core::Tr("Cet onglet est la collection du compte : les looks acquis y restent. Ranger "
+                     "un costume n'en ouvre plus ; un déblocage viendra, pour porter un look sans "
+                     "l'item sur tous les personnages. Les costumes eux-mêmes se rangent avec les "
+                     "pièces (onglet Pièces). Les paliers donnent des points de succès et des "
+                     "titres."));
+  DrawArmoryWardrobeBand(view, art, action);
   DrawOwnershipLine(looks, armory, art, action);
   DrawSlotFilters(looks, art);
   DrawTierBar(looks, view);
@@ -574,7 +594,7 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryView& armory, cons
     FaintText(core::Tr("Aucun costume ne répond."));
   }
   std::string_view show_piece;
-  DrawGrid(looks, view, art, bottom_room, show_piece, action);
+  DrawGrid(looks, view, art, bottom_room, !ArmoryGesturesShut(armory), show_piece, action);
   if (show_piece.empty()) {
     return;
   }

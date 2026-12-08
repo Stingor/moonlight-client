@@ -253,6 +253,9 @@ struct ArmoryPieceView {
   // SON RAFFINEMENT, que le badge d'une case de la grille écrit — son nom le
   // porte déjà.
   int refine_level = 0;
+  // LIÉE AU COMPTE : elle ne s'échange ni ne se vend. Un costume qui a
+  // débloqué son look l'est.
+  bool bound = false;
 
   // ── UN OBJET DU SAC QUI N'EST PAS ENCORE UNE PIÈCE (`ArmoryView::bag_items`)
   // Son `piece_no` est nul, sa `place` est `kOnMe`, `pending` dit qu'un dépôt

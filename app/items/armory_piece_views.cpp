@@ -443,6 +443,7 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     view.place = PlaceOf(piece.where);
     view.wearable_here = piece.wearable_here;
     view.costume = piece.costume;
+    view.bound = piece.item.bind_on_equip == ro::sim::kItemBoundToOwner;
     view.two_handed = ArmoryTwoHanded(tables.server_db, piece.item.item_id);
     const ArmorySetPlaces places = ArmorySetPlacesOf(piece.item.wearable_at, view.two_handed);
     view.general_places = places.general;

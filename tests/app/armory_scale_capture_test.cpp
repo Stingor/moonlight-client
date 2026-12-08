@@ -65,15 +65,18 @@ struct Shot {
   ArmoryTab tab = ArmoryTab::kSets;
   bool sheet = false;
   bool icons = false;
+  // La garde-robe servie, sa bande au-dessus de la grille des costumes.
+  bool wardrobe = false;
 };
 
-constexpr std::array<Shot, 7> kShots = {
+constexpr std::array<Shot, 8> kShots = {
     Shot{.name = "sets"},
     Shot{.name = "fiche_d_un_set", .sheet = true},
     Shot{.name = "pieces", .tab = ArmoryTab::kPieces},
     Shot{.name = "pieces_en_grille", .tab = ArmoryTab::kPieces, .icons = true},
     Shot{.name = "sur_moi", .tab = ArmoryTab::kOnMe},
     Shot{.name = "costumes", .tab = ArmoryTab::kLooks},
+    Shot{.name = "garde_robe", .tab = ArmoryTab::kLooks, .wardrobe = true},
     Shot{.name = "journal", .tab = ArmoryTab::kJournal},
 };
 
@@ -167,6 +170,9 @@ TEST_CASE("Armurerie : captures hors écran à l'échelle", "[.capture][armory]"
       ui.SetInterfaceScale(scale);
       ro::test_support::ArmorySample sample(kPieceCount);
       ro::test_support::ArmoryLookSample looks;
+      if (shot.wardrobe) {
+        looks.ServeWardrobe();
+      }
       ro::ui::ArmoryJournalView journal = ro::test_support::ArmorySampleJournal();
       sample.view.organize = true;
       sample.view.looks = &looks.view;

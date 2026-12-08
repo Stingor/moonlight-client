@@ -139,6 +139,21 @@ void DrawArmoryLookReveal(const ArmoryRevealView& reveal, float footer_height,
 void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryView& armory, const SkinArt& art,
                         float bottom_room, ArmoryWindowAction& action);
 
+// ── LA GARDE-ROBE (armory_wardrobe.cpp) ─────────────────────────────────────
+// Ce que tient chaque place, au-dessus de la grille ; rien sans garde-robe.
+void DrawArmoryWardrobeBand(const ArmoryLooksView& view, const SkinArt& art,
+                            ArmoryWindowAction& action);
+// Les gestes du menu d'une vignette, sous ceux de consultation.
+void DrawArmoryWardrobeMenu(ArmoryLooksState& looks, const ArmoryLooksView& view,
+                            const ArmoryLookView& look, bool gestures_open,
+                            ArmoryWindowAction& action);
+// Ce que l'infobulle d'un look dit de la garde-robe.
+void DrawArmoryWardrobeTooltip(const ArmoryLooksView& view, const ArmoryLookView& look);
+// LA CONFIRMATION DU DÉBLOCAGE, au niveau de la fenêtre : une boîte ouverte
+// sous l'onglet ne paraîtrait jamais.
+void DrawArmoryUnlockBox(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                         ArmoryWindowAction& action);
+
 // ── LES MARQUES DE SET (armory_set_marks.cpp) ─────────────────────────────
 // La pastille d'une marque, `side` de côté ; vide, un filet.
 void DrawArmorySetSwatch(ImDrawList* into, ImVec2 at, float side, std::uint8_t color);

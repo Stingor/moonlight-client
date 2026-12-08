@@ -280,6 +280,15 @@ enum class ArmoryVerb : std::uint8_t {
   // LE JOURNAL : relire les plus récentes, ou la page d'avant.
   kLogRefresh,
   kLogOlder,
+
+  // ── La garde-robe ──────────────────────────────────────────────────────────
+  // `look_id`, `wardrobe_place` : le look se porte à cette place.
+  kWearLook,
+  // `look_id`, `wardrobe_place` : la place ne porte plus de look.
+  kRemoveLook,
+  // `piece_no` : le costume rangé débloque son look, et se lie au compte. La
+  // fenêtre l'a fait confirmer.
+  kUnlockLook,
 };
 
 struct ArmoryWindowAction {
@@ -319,7 +328,27 @@ struct ArmoryWindowAction {
   std::string unplaced_reason;
   // `kWithdrawMany`, `kDepositMany` : les entrées choisies, de une à toutes.
   std::vector<std::uint32_t> entries;
+  // `kWearLook`, `kRemoveLook` : le look, par son représentant, et sa place.
+  std::uint32_t look_id = 0;
+  ArmoryWardrobePlace wardrobe_place = ArmoryWardrobePlace::kTop;
 };
+
+// UN GESTE DE LA GARDE-ROBE qu'offre le menu d'une vignette : porter ou
+// retirer à une place, ou débloquer. `reason`, déjà traduit, dit pourquoi il
+// est fermé ; nul : il est ouvert.
+struct ArmoryWardrobeGesture {
+  ArmoryVerb verb = ArmoryVerb::kNothing;
+  ArmoryWardrobePlace place = ArmoryWardrobePlace::kTop;
+  const char* reason = nullptr;
+};
+
+// LES GESTES D'UN LOOK, dans l'ordre du menu. Aucun sans garde-robe. Un look
+// acquis : porter à chaque place où il se porte, ou retirer là où il l'est ;
+// un seul geste fermé, qui dit pourquoi, sans sprite ou hors du job. Un look
+// manquant : « Débloquer », fermé sans costume rangé qui le débloque.
+// `gestures_open` : l'armurerie est tenue et entière.
+[[nodiscard]] std::vector<ArmoryWardrobeGesture> ArmoryWardrobeGesturesOf(
+    const ArmoryLooksView& view, const ArmoryLookView& look, bool gestures_open);
 
 // La taille d'ouverture, qui est aussi le plancher.
 inline constexpr float kArmoryFirstWidthPixels = 560.0F;

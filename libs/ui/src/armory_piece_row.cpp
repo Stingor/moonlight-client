@@ -159,6 +159,9 @@ void DrawPieceCard(const ArmoryPieceView& piece, const ArmoryView& view) {
       ImGui::TextDisabled(core::Tr("Set : %s"), std::string(set->name).c_str());
     }
   }
+  if (piece.bound) {
+    ImGui::TextDisabled("%s", core::Tr("Liée au compte : elle ne s'échange ni ne se vend."));
+  }
   ImGui::TextDisabled("%s", ArmoryPiecePlaceText(piece).c_str());
 }
 

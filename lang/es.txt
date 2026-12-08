@@ -278,6 +278,9 @@ tr: %s · no para %s
 fr: %s · pas pour ce personnage
 tr: %s · no para este personaje
 
+fr: (caché par le job)
+tr: (oculto por el job)
+
 fr: /motd rouvre cet encart.
 tr: /motd vuelve a abrir este panel.
 
@@ -346,6 +349,9 @@ tr: Mostrar los letreros de las salas de chat
 
 fr: Aucun costume de l'Inventory à ranger : un costume porté ou favori y reste.
 tr: Ningún traje del Inventory que guardar: un traje puesto o favorito se queda allí.
+
+fr: Aucun de ses costumes n'est rangé libre dans l'armurerie : rangez-en un pour débloquer ce look.
+tr: Ninguno de sus trajes está guardado sin vincular en la armería: guarda uno para desbloquear este look.
 
 fr: Autre perso
 tr: Otro personaje
@@ -525,10 +531,13 @@ fr: Ce corps porte ton style principal.
 tr: Este cuerpo lleva tu estilo principal.
 
 fr: Ce costume n'est d'aucun look de la collection.
-tr: Este disfraz no pertenece a ningún look de la colección.
+tr: Este traje no pertenece a ningún look de la colección.
 
 fr: Ce look est déjà débloqué : la pièce n'a pas été liée.
 tr: Este look ya está desbloqueado: la pieza no se ha vinculado.
+
+fr: Ce look n'a pas de sprite : il ne se porte pas sans l'item.
+tr: Este look no tiene sprite: no se lleva sin el item.
 
 fr: Ce look n'est pas débloqué pour votre compte.
 tr: Este look no está desbloqueado para tu cuenta.
@@ -560,6 +569,9 @@ tr: Este item no está en el item_db del servidor: una orden no puede crearlo.
 fr: Cet item n'est pas dans la table : le bon créera sa fiche.
 tr: Este item no está en la tabla: la orden creará su ficha.
 
+fr: Cet onglet est la collection du compte : les looks acquis y restent, et se portent sans l'item sur tous les personnages (clic droit sur une vignette). Un costume rangé débloque son look, et se lie alors au compte. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: Esta pestaña es la colección de la cuenta: los looks obtenidos se quedan aquí, y se llevan sin el item en todos los personajes (clic derecho en una miniatura). Un traje guardado desbloquea su look, y queda entonces vinculado a la cuenta. Los trajes mismos se guardan con las piezas (pestaña Piezas). Los niveles dan puntos de logro y títulos.
+
 fr: Cette pièce est déjà liée : elle ne débloque aucun look.
 tr: Esta pieza ya está vinculada: no desbloquea ningún look.
 
@@ -590,17 +602,50 @@ tr: Himno de batalla
 fr: Chaque Gold ramassé vous rapporte plus de Zeny.
 tr: Cada Gold que recoges te da más Zeny.
 
+fr: Débloquer ce look...
+tr: Desbloquear este look...
+
+fr: Débloquer le look
+tr: Desbloquear el look
+
+fr: Débloquer « %s » pour tout le compte : le costume « %s » ne pourra plus être échangé ni vendu. C'est définitif.
+tr: Desbloquear «%s» para toda la cuenta: el traje «%s» ya no podrá intercambiarse ni venderse. Es definitivo.
+
+fr: Il se porte sans l'item, sur tous vos personnages : clic droit.
+tr: Se lleva sin el item, en todos tus personajes: clic derecho.
+
 fr: L'armurerie n'est pas encore tenue.
 tr: La armería aún no está disponible.
 
+fr: L'armurerie n'est pas tenue.
+tr: La armería no está tomada.
+
+fr: La garde-robe arrive avec la collection...
+tr: El guardarropa llega con la colección...
+
+fr: Le job de ce personnage ne permet aucun costume de ce look.
+tr: El job de este personaje no permite ningún traje de este look.
+
 fr: Le job de votre personnage ne permet aucun costume de ce look.
-tr: El job de tu personaje no permite ningún disfraz de este look.
+tr: El job de tu personaje no permite ningún traje de este look.
 
 fr: Le serveur n'a pas répondu à temps. Une partie a pu se faire quand même : ce compte peut être trop bas, la liste de l'armurerie fait foi.
 tr: El servidor no respondió a tiempo. Una parte pudo hacerse de todos modos: esta cuenta puede ser demasiado baja, la lista de la armería es la que vale.
 
+fr: Liée au compte : elle ne s'échange ni ne se vend.
+tr: Vinculada a la cuenta: no se puede intercambiar ni vender.
+
 fr: Liée au compte : son look est débloqué
 tr: Vinculada a la cuenta: su look está desbloqueado
+
+fr: Pas encore acquis.
+tr: Todavía no adquirido.
+
+fr: Porter : %s
+tr: Llevar: %s
+
+fr: Porté : %s.
+tr: Llevado: %s.
 
 fr: Range dans l'armurerie tous les costumes de l'Inventory que ce personnage ne porte pas. Les costumes favoris restent dans l'Inventory.\n\nUn seul : Alt + clic droit sur lui dans l'Inventory, l'armurerie ouverte.
 tr: Guarda en la armería todos los trajes del Inventory que este personaje no lleva puestos. Los trajes favoritos se quedan en el Inventory.\n\nSolo uno: Alt + clic derecho sobre él en el Inventory, con la armería abierta.
@@ -608,8 +653,20 @@ tr: Guarda en la armería todos los trajes del Inventory que este personaje no l
 fr: Ranger tous les costumes
 tr: Guardar todos los trajes
 
+fr: Rangez un de ses costumes dans l'armurerie pour le débloquer.
+tr: Guarda uno de sus trajes en la armería para desbloquearlo.
+
+fr: Retirer : %s
+tr: Quitar: %s
+
+fr: Retirer le look
+tr: Quitar el look
+
 fr: Seule une pièce rangée débloque son look : celle-ci est sortie.
 tr: Solo una pieza guardada desbloquea su look: esta está fuera.
+
+fr: Styliste : %s
+tr: Estilista: %s
 
 fr: Sur %s
 tr: Sobre %s
@@ -1246,6 +1303,9 @@ tr: Llevar %d de %d
 
 fr: %s. Le set se portera sans :
 tr: %s. El set se llevará sin:
+
+fr: Un geste de la garde-robe attend sa réponse.
+tr: Una acción del guardarropa espera su respuesta.
 
 fr: Une annonce : le serveur décide au moment du geste.
 tr: Un aviso: el servidor decide en el momento del gesto.
@@ -4988,6 +5048,9 @@ tr: {}: no se llevaba ningún look ahí.
 
 fr: {} : le look est retiré.
 tr: {}: el look se ha quitado.
+
+fr: « %s », rangée, le débloque pour tout le compte : clic droit.
+tr: «%s», guardada, lo desbloquea para toda la cuenta: clic derecho.
 
 fr: « {} » est liée au compte : son look est débloqué pour tous vos personnages.
 tr: «{}» está vinculada a la cuenta: su look está desbloqueado para todos tus personajes.

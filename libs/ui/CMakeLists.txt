@@ -56,6 +56,7 @@ add_library(ro_ui STATIC
     src/armory_group.cpp
     src/armory_journal.cpp
     src/armory_looks.cpp
+    src/armory_wardrobe.cpp
     src/armory_look_reveal.cpp
     src/armory_on_me.cpp
     src/armory_piece_row.cpp

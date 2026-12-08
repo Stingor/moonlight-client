@@ -4,6 +4,7 @@
 // le banc de ses captures montrent tous deux.
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -46,6 +47,27 @@ struct ArmoryLookSample {
     view.tiers = tiers;
     view.revision = 1;
   }
+  // LA GARDE-ROBE SERVIE : le premier look porté en haut, le deuxième acquis
+  // au milieu mais caché par le job, la vue d'un styliste en bas, la cape
+  // libre.
+  void ServeWardrobe() {
+    constexpr std::size_t kMidLook = 3;
+    view.wardrobe = true;
+    view.worn_known = true;
+    view.worn[0] =
+        ro::ui::ArmoryWornView{.look_item_id = looks[0].item_id, .look_name = looks[0].name};
+    view.worn[1] = ro::ui::ArmoryWornView{.look_item_id = looks[kMidLook].item_id,
+                                          .look_name = looks[kMidLook].name,
+                                          .hidden_job = true};
+    view.worn[2] = ro::ui::ArmoryWornView{.transmog_name = "Lunettes du styliste"};
+    for (ro::ui::ArmoryLookView& look : looks) {
+      look.fits[0] = true;
+      look.fits[1] = true;
+    }
+    looks[0].worn_at[0] = true;
+    looks[kMidLook].worn_at[1] = true;
+  }
+
   ArmoryLookSample(const ArmoryLookSample&) = delete;
   ArmoryLookSample& operator=(const ArmoryLookSample&) = delete;
   ArmoryLookSample(ArmoryLookSample&&) = delete;
