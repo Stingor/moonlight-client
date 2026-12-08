@@ -25,12 +25,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "ro/formats/act.h"
-#include "ro/formats/spr.h"
-#include "ro/render/actor_layers.h"
 #include "ro/render/actor_sprite.h"
 #include "ro/render/actor_vignette.h"
-#include "ro/render/actor_wardrobe.h"
 #include "ro/render/sprite_frame.h"
 #include "ro/render/sprite_vignette.h"
 #include "ro/sim/armory.h"
@@ -39,7 +35,6 @@
 #include "ro/ui/armory_window.h"
 
 #include "items/armory_mannequin_canvas.h"
-#include "support/sprite_builder.h"
 
 using moonclient::ArmoryMannequinCanvas;
 using moonclient::ArmoryMannequinLook;
@@ -488,96 +483,6 @@ TEST_CASE("Mannequins : une toile se libère avec son set, et toutes à la ferme
   CHECK(counts.alive == 0);
   CHECK(mannequins.held() == 0);
   CHECK_FALSE(mannequins.ImageOf(2).usable());
-}
-
-namespace {
-
-// LES IMAGES DE L'ACTION DE MORT des ACT d'essai : le corps tombe, puis gît.
-constexpr std::size_t kDeathFrames = 3;
-
-// UN ACT dont chaque action tient une image, et `kDeathFrames` pour la mort ;
-// son calque se dessine dans les animations `shown`, et reste vide
-// (`frame_index` à -1) dans les autres, jusqu'à la mort comprise.
-[[nodiscard]] ro::formats::ActAnimation ActShowing(std::initializer_list<std::size_t> shown) {
-  ro::test_support::ActBuildOptions options;
-  for (std::size_t animation = 0; animation <= ro::render::kAnimationDie; ++animation) {
-    const bool drawn = std::ranges::find(shown, animation) != shown.end();
-    const std::size_t frames = animation == ro::render::kAnimationDie ? kDeathFrames : 1;
-    for (std::size_t direction = 0; direction < ro::render::kDirectionCount; ++direction) {
-      ro::test_support::ActFrameSpec frame;
-      frame.layers.push_back(ro::test_support::ActLayerSpec{.frame_index = drawn ? 0 : -1});
-      frame.anchors.emplace_back();
-      options.actions.push_back(
-          ro::test_support::ActActionSpec{.frames = std::vector(frames, frame)});
-      options.speeds.push_back(4.0F);
-    }
-  }
-  auto animation = ro::formats::ActAnimation::Parse(ro::test_support::BuildAct(options));
-  REQUIRE(animation.has_value());
-  return std::move(*animation);
-}
-
-}  // namespace
-
-TEST_CASE("Mannequins : un costume qui ne se montre qu'assis ou mort y met son mannequin",
-          "[app][armory][mannequin]") {
-  using ro::render::ActorPart;
-  using ro::render::ActorPiece;
-  using ro::render::kAnimationDie;
-  using ro::render::kAnimationIdle;
-  using ro::render::kAnimationReady;
-  using ro::render::kAnimationSit;
-  ro::test_support::SprBuildOptions square;
-  square.indexed = {{2, 2, {1, 1, 1, 1}}};
-  square.palette = {{0, 0, 0}, {255, 0, 0}};
-  auto sprite = ro::formats::SprSprite::Parse(ro::test_support::BuildSpr(square));
-  REQUIRE(sprite.has_value());
-  const ro::formats::ActAnimation everywhere =
-      ActShowing({kAnimationIdle, kAnimationSit, kAnimationReady, kAnimationDie});
-  const ro::formats::ActAnimation seated_only = ActShowing({kAnimationSit});
-  const ro::formats::ActAnimation dead_only = ActShowing({kAnimationDie});
-  const ro::formats::ActAnimation seated_or_dead = ActShowing({kAnimationSit, kAnimationDie});
-  const ro::formats::ActAnimation nowhere = ActShowing({});
-  const auto outfit = [&sprite, &everywhere](const ro::formats::ActAnimation& worn,
-                                             ActorPart part) {
-    return ro::render::ActorOutfit(std::vector<ActorPiece>{
-        {.sprite = &*sprite, .animation = &everywhere, .part = ActorPart::kBody},
-        {.sprite = &*sprite, .animation = &everywhere, .part = ActorPart::kHead, .is_head = true},
-        {.sprite = &*sprite, .animation = &worn, .part = part}});
-  };
-  ActorLook armed = Body();
-  armed.weapon = 1;
-
-  // LA TENTE : rien debout, ni au repos ni en garde ; tout assis, de face
-  // comme de dos, sur l'image zéro du regard droit.
-  const ro::render::ActorOutfit tent = outfit(seated_only, ActorPart::kHeadgearTop);
-  for (const ActorLook& look : {Body(), armed}) {
-    const ro::render::ActorVignette::Pose pose = ArmoryMannequinPose(tent, look);
-    CHECK(pose.animation == kAnimationSit);
-    CHECK(pose.held_frame == std::optional<std::size_t>(0));
-  }
-  constexpr std::size_t kBackDirection = 3;
-  const ro::render::ActorOutfit seat = outfit(seated_only, ActorPart::kGarment);
-  CHECK(ArmoryMannequinPose(seat, Body(), kBackDirection).animation == kAnimationSit);
-
-  // Une coiffe qui se montre debout, et une qui ne se montre nulle part,
-  // laissent le mannequin debout.
-  // LE GISANT : rien debout ni assis ; tout mort, sur l'image où le corps est à
-  // terre. Montré assis comme mort, un costume s'assoit.
-  const ro::render::ActorOutfit lying = outfit(dead_only, ActorPart::kHeadgearTop);
-  for (const ActorLook& look : {Body(), armed}) {
-    const ro::render::ActorVignette::Pose pose = ArmoryMannequinPose(lying, look);
-    CHECK(pose.animation == kAnimationDie);
-    CHECK(pose.held_frame == std::optional<std::size_t>(kDeathFrames - 1));
-  }
-  const ro::render::ActorOutfit both = outfit(seated_or_dead, ActorPart::kHeadgearTop);
-  CHECK(ArmoryMannequinPose(both, Body()).animation == kAnimationSit);
-
-  const ro::render::ActorOutfit cap = outfit(everywhere, ActorPart::kHeadgearTop);
-  CHECK(ArmoryMannequinPose(cap, Body()).animation == kAnimationIdle);
-  CHECK(ArmoryMannequinPose(cap, armed).animation == kAnimationReady);
-  const ro::render::ActorOutfit blank = outfit(nowhere, ActorPart::kHeadgearTop);
-  CHECK(ArmoryMannequinPose(blank, Body()).animation == kAnimationIdle);
 }
 
 TEST_CASE("Mannequins : en garde quand le set tient quelque chose, au repos sinon",

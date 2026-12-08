@@ -23,7 +23,7 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
       : wardrobe_(&wardrobe), vignette_(wardrobe), direction_(direction) {}
 
   [[nodiscard]] ro::ui::SkinImage Paint(const ro::render::ActorLook& look) override {
-    const ro::render::ActorOutfit* const outfit = wardrobe_->OutfitFor(look);
+    ro::render::ActorOutfit* const outfit = wardrobe_->OutfitFor(look);
     pose_ = outfit != nullptr ? ArmoryMannequinPose(*outfit, look, direction_)
                               : ArmoryMannequinPose(look, direction_);
     const ro::ui::SkinImage image = Draw();
@@ -73,6 +73,59 @@ class VignetteMannequinCanvas final : public ArmoryMannequinCanvas {
          part == ro::render::ActorPart::kHeadgearTop || part == ro::render::ActorPart::kGarment;
 }
 
+// La boîte d'un mannequin, à l'échelle un.
+[[nodiscard]] ro::render::VignetteBox MannequinBox() noexcept {
+  ro::render::VignetteBox box;
+  box.width = static_cast<std::int32_t>(ro::ui::kArmoryMannequinWidthPixels);
+  box.height = static_cast<std::int32_t>(ro::ui::kArmoryMannequinHeightPixels);
+  box.scale = 1.0F;
+  return box;
+}
+
+// L'image où le mannequin se tient dans `animation` : zéro, le regard droit,
+// sauf mort, où c'est la dernière image du corps, à terre.
+[[nodiscard]] std::size_t HeldFrame(const ro::render::ActorOutfit& outfit, std::size_t animation,
+                                    std::size_t direction) {
+  return animation == ro::render::kAnimationDie
+             ? outfit.BodyActionFrameCount(animation, direction) - 1
+             : 0;
+}
+
+// CE QUE `outfit` MONTRE DE `piece` dans la vue, telle que la boîte du
+// mannequin la peint : un calque qui se dessine, et au moins un pixel que la
+// pièce change — un ruban noué derrière la tête a un calque de trois quarts
+// face, mais la tête le couvre.
+[[nodiscard]] bool PieceSeen(ro::render::ActorOutfit& outfit, const ro::render::ActorPiece& piece,
+                             const ArmoryMannequinView& view) {
+  if (!ArmoryPieceShows(piece, view.animation, view.direction)) {
+    return false;
+  }
+  const ro::render::VignetteBox box = MannequinBox();
+  const ro::render::VignetteFraming framing =
+      ro::render::FrameVignette(ro::render::MeasureOutfitSpan(outfit, view.animation), box);
+  const ro::render::ComposedActor dressed =
+      outfit.Composed(view.animation, view.direction, /*elapsed_ms=*/0.0F, /*loop=*/true,
+                      HeldFrame(outfit, view.animation, view.direction));
+  ro::render::ComposedActor undressed = dressed;
+  undressed.quads.clear();
+  undressed.sources.clear();
+  undressed.parts.clear();
+  for (std::size_t quad = 0; quad < dressed.quads.size(); ++quad) {
+    if (quad < dressed.parts.size() && dressed.parts[quad] == piece.part) {
+      continue;
+    }
+    undressed.quads.push_back(dressed.quads[quad]);
+    if (quad < dressed.sources.size()) {
+      undressed.sources.push_back(dressed.sources[quad]);
+    }
+    if (quad < dressed.parts.size()) {
+      undressed.parts.push_back(dressed.parts[quad]);
+    }
+  }
+  return ro::render::DrawVignette(dressed, box, framing).pixels !=
+         ro::render::DrawVignette(undressed, box, framing).pixels;
+}
+
 }  // namespace
 
 bool ArmoryPieceShows(const ro::render::ActorPiece& piece, std::size_t animation,
@@ -97,28 +150,61 @@ bool ArmoryPieceShows(const ro::render::ActorPiece& piece, std::size_t animation
   return false;
 }
 
-std::size_t ArmoryMannequinShownAnimation(const ro::render::ActorOutfit& outfit,
-                                          std::size_t animation, std::size_t direction) {
-  for (const std::size_t fallback : kArmoryMannequinFallbackAnimations) {
-    if (std::ranges::any_of(
-            outfit.pieces(), [animation, fallback, direction](const ro::render::ActorPiece& piece) {
-              return WornPart(piece.part) && !ArmoryPieceShows(piece, animation, direction) &&
-                     ArmoryPieceShows(piece, fallback, direction);
-            })) {
-      return fallback;
-    }
-  }
-  return animation;
+std::size_t ArmoryMannequinTurn(std::size_t direction, std::size_t step) noexcept {
+  const std::size_t notches = (step + 1) / 2;
+  const std::size_t offset =
+      step % 2 == 1 ? notches
+                    : (ro::render::kDirectionCount - notches) % ro::render::kDirectionCount;
+  return (direction + offset) % ro::render::kDirectionCount;
 }
 
-ro::render::ActorVignette::Pose ArmoryMannequinPose(const ro::render::ActorOutfit& outfit,
+ArmoryMannequinView ArmoryMannequinShownView(ro::render::ActorOutfit& outfit, std::size_t animation,
+                                             std::size_t direction) {
+  std::vector<const ro::render::ActorPiece*> worn;
+  for (const ro::render::ActorPiece& piece : outfit.pieces()) {
+    if (WornPart(piece.part)) {
+      worn.push_back(&piece);
+    }
+  }
+  const auto shown_count = [&outfit, &worn](const ArmoryMannequinView& view) {
+    return static_cast<std::size_t>(
+        std::ranges::count_if(worn, [&outfit, &view](const ro::render::ActorPiece* piece) {
+          return PieceSeen(outfit, *piece, view);
+        }));
+  };
+  ArmoryMannequinView best{.animation = animation, .direction = direction};
+  std::size_t best_count = shown_count(best);
+  // Ce qui se montre tout entier dans la vue demandée la garde, sans tour.
+  if (best_count == worn.size()) {
+    return best;
+  }
+  std::array<std::size_t, 1 + kArmoryMannequinFallbackAnimations.size()> animations{animation};
+  std::ranges::copy(kArmoryMannequinFallbackAnimations, animations.begin() + 1);
+  for (const std::size_t tried_animation : animations) {
+    for (std::size_t step = 0; step < ro::render::kDirectionCount; ++step) {
+      const ArmoryMannequinView tried{.animation = tried_animation,
+                                      .direction = ArmoryMannequinTurn(direction, step)};
+      const std::size_t count = shown_count(tried);
+      if (count > best_count) {
+        best = tried;
+        best_count = count;
+        if (best_count == worn.size()) {
+          return best;
+        }
+      }
+    }
+  }
+  return best;
+}
+
+ro::render::ActorVignette::Pose ArmoryMannequinPose(ro::render::ActorOutfit& outfit,
                                                     const ro::render::ActorLook& look,
                                                     std::size_t direction) {
   ro::render::ActorVignette::Pose pose = ArmoryMannequinPose(look, direction);
-  pose.animation = ArmoryMannequinShownAnimation(outfit, pose.animation, direction);
-  if (pose.animation == ro::render::kAnimationDie) {
-    pose.held_frame = outfit.BodyActionFrameCount(pose.animation, direction) - 1;
-  }
+  const ArmoryMannequinView view = ArmoryMannequinShownView(outfit, pose.animation, direction);
+  pose.animation = view.animation;
+  pose.direction = view.direction;
+  pose.held_frame = HeldFrame(outfit, pose.animation, pose.direction);
   return pose;
 }
 
@@ -134,9 +220,7 @@ ro::render::ActorVignette::Pose ArmoryMannequinPose(const ro::render::ActorLook&
   pose.direction = direction;
   pose.animated = false;
   pose.held_frame = 0;
-  pose.box.width = static_cast<std::int32_t>(ro::ui::kArmoryMannequinWidthPixels);
-  pose.box.height = static_cast<std::int32_t>(ro::ui::kArmoryMannequinHeightPixels);
-  pose.box.scale = 1.0F;
+  pose.box = MannequinBox();
   return pose;
 }
 
