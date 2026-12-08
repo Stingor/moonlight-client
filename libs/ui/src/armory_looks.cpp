@@ -372,7 +372,8 @@ void DrawLookTooltip(const ArmoryLookView& look) {
     Unformatted(LookPieceLine(look));
     FaintText(core::Tr("Il reste dans la collection, que le costume soit rangé ou non."));
   } else {
-    FaintText(core::Tr("Rangez-le une fois dans l'armurerie pour l'acquérir."));
+    FaintText(
+        core::Tr("Pas encore acquis : ranger son costume ne l'ouvre plus, un déblocage viendra."));
   }
   ImGui::PopTextWrapPos();
   EndSkinTooltip();
@@ -553,11 +554,12 @@ void DrawArmoryLooksTab(ArmoryWindowState& state, const ArmoryView& armory, cons
     return;
   }
   RefreshArmoryLookOrder(looks, view, state.search);
-  ColoredWrapped(ImGui::GetColorU32(ImGuiCol_TextDisabled),
-                 core::Tr("Cet onglet est la collection du compte : un costume rangé une fois y "
-                          "entre pour de bon, et les costumes eux-mêmes se rangent avec les "
-                          "pièces (onglet Pièces). Les paliers donnent des points de succès et "
-                          "des titres."));
+  ColoredWrapped(
+      ImGui::GetColorU32(ImGuiCol_TextDisabled),
+      core::Tr("Cet onglet est la collection du compte : les looks acquis y restent. Ranger un "
+               "costume n'en ouvre plus ; un déblocage viendra, pour porter un look sans l'item "
+               "sur tous les personnages. Les costumes eux-mêmes se rangent avec les pièces "
+               "(onglet Pièces). Les paliers donnent des points de succès et des titres."));
   DrawOwnershipLine(looks, armory, art, action);
   DrawSlotFilters(looks, art);
   DrawTierBar(looks, view);

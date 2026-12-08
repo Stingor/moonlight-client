@@ -26990,8 +26990,8 @@ tr: Próximo hito: %.*s, con %d trajes (%d por conseguir)
 fr: Tous les paliers sont atteints.
 tr: Todos los hitos alcanzados.
 
-fr: Rangez-le une fois dans l'armurerie pour l'acquérir.
-tr: Guárdalo una vez en la armería para obtenerlo.
+fr: Pas encore acquis : ranger son costume ne l'ouvre plus, un déblocage viendra.
+tr: Aún no obtenido: guardar su traje ya no lo desbloquea; llegará un desbloqueo.
 
 fr: Réception de la collection...
 tr: Recibiendo la colección...
@@ -27083,17 +27083,17 @@ tr: Está registrada para el cambio de equipo: la armería la rechaza.
 fr: Aucune de ses pièces n'est dans l'armurerie.
 tr: Ninguna de sus piezas está en la armería.
 
-fr: Cet onglet est la collection du compte : un costume rangé une fois y entre pour de bon, et les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
-tr: Esta pestaña es la colección de la cuenta: un traje guardado una vez entra en ella para siempre, y los trajes mismos se guardan con las piezas (pestaña Piezas). Los niveles dan puntos de logro y títulos.
+fr: Cet onglet est la collection du compte : les looks acquis y restent. Ranger un costume n'en ouvre plus ; un déblocage viendra, pour porter un look sans l'item sur tous les personnages. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: Esta pestaña es la colección de la cuenta: los looks obtenidos se quedan en ella. Guardar un traje ya no desbloquea ninguno; llegará un desbloqueo para llevar un look sin el item en todos los personajes. Los trajes mismos se guardan con las piezas (pestaña Piezas). Los niveles dan puntos de logro y títulos.
 
 fr: Il reste dans la collection, que le costume soit rangé ou non.
 tr: Sigue en la colección, esté el traje guardado o no.
 
-fr: Nouveau dans la collection : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
-tr: Nuevo en la colección: {}. El traje está guardado en la armería (pestaña Piezas).
+fr: Nouveau dans la collection : {}.
+tr: Nuevo en la colección: {}.
 
-fr: Nouveaux dans la collection : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
-tr: Nuevos en la colección: {}. Los trajes están guardados en la armería (pestaña Piezas).
+fr: Nouveaux dans la collection : {}.
+tr: Nuevos en la colección: {}.
 
 fr: Sa pièce est rangée dans l'armurerie.
 tr: Su pieza está guardada en la armería.

@@ -26990,8 +26990,8 @@ tr: Next milestone: %.*s, at %d costumes (%d to go)
 fr: Tous les paliers sont atteints.
 tr: All milestones reached.
 
-fr: Rangez-le une fois dans l'armurerie pour l'acquérir.
-tr: Store it once in the armory to unlock it.
+fr: Pas encore acquis : ranger son costume ne l'ouvre plus, un déblocage viendra.
+tr: Not acquired yet: storing its costume no longer unlocks it; an unlock is coming.
 
 fr: Réception de la collection...
 tr: Receiving the collection...
@@ -27083,17 +27083,17 @@ tr: It is registered for equipment switch: the armory refuses it.
 fr: Aucune de ses pièces n'est dans l'armurerie.
 tr: None of its pieces is in the armory.
 
-fr: Cet onglet est la collection du compte : un costume rangé une fois y entre pour de bon, et les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
-tr: This tab is the account's collection: a costume stored once joins it for good, and the costumes themselves are stored with the pieces (Pieces tab). Tiers grant achievement points and titles.
+fr: Cet onglet est la collection du compte : les looks acquis y restent. Ranger un costume n'en ouvre plus ; un déblocage viendra, pour porter un look sans l'item sur tous les personnages. Les costumes eux-mêmes se rangent avec les pièces (onglet Pièces). Les paliers donnent des points de succès et des titres.
+tr: This tab is the account's collection: acquired looks stay in it. Storing a costume no longer unlocks one; an unlock is coming, to wear a look without the item on every character. The costumes themselves are stored with the pieces (Pieces tab). Tiers grant achievement points and titles.
 
 fr: Il reste dans la collection, que le costume soit rangé ou non.
 tr: It stays in the collection, whether the costume is stored or not.
 
-fr: Nouveau dans la collection : {}. Le costume est rangé dans l'armurerie (onglet Pièces).
-tr: New in the collection: {}. The costume is stored in the armory (Pieces tab).
+fr: Nouveau dans la collection : {}.
+tr: New in the collection: {}.
 
-fr: Nouveaux dans la collection : {}. Les costumes sont rangés dans l'armurerie (onglet Pièces).
-tr: New in the collection: {}. The costumes are stored in the armory (Pieces tab).
+fr: Nouveaux dans la collection : {}.
+tr: New in the collection: {}.
 
 fr: Sa pièce est rangée dans l'armurerie.
 tr: Its piece is stored in the armory.

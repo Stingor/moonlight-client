@@ -293,24 +293,20 @@ TEST_CASE("Looks : un look ouvert par un dépôt se dit après son verdict, avec
   bench.DepositDone();
   const std::vector<std::string> names = {Named(kHatLook)};
   CHECK(bench.desk.notice() == moonclient::ArmoryLooksOpenedNotice(names).text);
-  CHECK(bench.desk.notice() ==
-        "Nouveau dans la collection : #19500. Le costume est rangé dans l'armurerie "
-        "(onglet Pièces).");
+  CHECK(bench.desk.notice() == "Nouveau dans la collection : #19500.");
 }
 
 TEST_CASE("Looks : plusieurs looks ouverts se disent en une ligne, les premiers nommés") {
   SECTION("deux") {
     const std::vector<std::string> names = {"Chapeau", "Cape"};
     CHECK(moonclient::ArmoryLooksOpenedNotice(names).text ==
-          "Nouveaux dans la collection : Chapeau, Cape. Les costumes sont rangés dans "
-          "l'armurerie (onglet Pièces).");
+          "Nouveaux dans la collection : Chapeau, Cape.");
   }
   SECTION("au-delà du plafond, les suivants se comptent") {
     const std::vector<std::string> names = {"A", "B", "C", "D", "E"};
     REQUIRE(moonclient::kArmoryLookNamesShown == 3);
     CHECK(moonclient::ArmoryLooksOpenedNotice(names).text ==
-          "Nouveaux dans la collection : A, B, C et 2 autres. Les costumes sont rangés dans "
-          "l'armurerie (onglet Pièces).");
+          "Nouveaux dans la collection : A, B, C et 2 autres.");
   }
 }
 

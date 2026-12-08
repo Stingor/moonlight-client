@@ -361,11 +361,8 @@ ArmoryNotice ArmoryUnwornSummary(const ArmoryUnwornTally& tally) {
 
 ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names, std::size_t untold) {
   if (names.size() == 1 && untold == 0) {
-    return ArmoryNotice{
-        .text = BracesFilled(
-            Tr("Nouveau dans la collection : {}. Le costume est rangé dans l'armurerie (onglet "
-               "Pièces)."),
-            {names.front()})};
+    return ArmoryNotice{.text =
+                            BracesFilled(Tr("Nouveau dans la collection : {}."), {names.front()})};
   }
   std::string listed;
   const std::size_t shown = std::min(names.size(), kArmoryLookNamesShown);
@@ -378,11 +375,7 @@ ArmoryNotice ArmoryLooksOpenedNotice(std::span<const std::string> names, std::si
   if (const std::size_t others = names.size() - shown + untold; others > 0) {
     listed = BracesFilled(Tr("{} et {} autres"), {listed, std::to_string(others)});
   }
-  return ArmoryNotice{
-      .text = BracesFilled(
-          Tr("Nouveaux dans la collection : {}. Les costumes sont rangés dans l'armurerie "
-             "(onglet Pièces)."),
-          {listed})};
+  return ArmoryNotice{.text = BracesFilled(Tr("Nouveaux dans la collection : {}."), {listed})};
 }
 
 std::string ArmoryNewSetName(int rank) {

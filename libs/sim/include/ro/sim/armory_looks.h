@@ -11,9 +11,9 @@ namespace ro::sim {
 //
 // UN LOOK EST UNE APPARENCE, PAS UN OBJET : les costumes qui portent le même
 // sprite font un seul look, désigné par l'objet qui le REPRÉSENTE — le plus
-// petit numéro du groupe. Un costume sans sprite est un look à lui seul. Un
-// look est acquis dès qu'une pièce qui le porte a été rangée une fois dans
-// l'armurerie, et il le reste.
+// petit numéro du groupe. Un costume sans sprite est un look à lui seul. C'est
+// le serveur qui ouvre un look, ranger une pièce ne le fait pas ; un look
+// acquis le reste.
 //
 // 🔴 LE SERVEUR NE L'ENVOIE QU'À UNE SESSION QUI L'A DEMANDÉE une fois : la
 // liste répond à la commande `LOOKS`, en morceaux par représentant croissant,
