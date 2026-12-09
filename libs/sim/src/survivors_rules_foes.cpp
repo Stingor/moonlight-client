@@ -402,7 +402,7 @@ std::span<const ArenaRule> ShippedArenas() {
          .map_name = "",
          .start = std::nullopt,
          .terrain_id = kMagmaTerrainId,
-         .ranked = false,
+         .ranked = true,
          .waves = magma.waves,
          .bosses = magma.bosses,
          .events = magma.events,

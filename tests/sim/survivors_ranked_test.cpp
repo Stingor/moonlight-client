@@ -141,9 +141,10 @@ TEST_CASE("Classement survivors : les bornes de la prairie sont celles que le se
 
 TEST_CASE("Classement survivors : les bornes de chaque arène, que le serveur recopie",
           "[sim][survivors]") {
-  // 🔴 LE SERVEUR RECOPIE CES VALEURS dans son ruleset 12
-  // (survivors_ranking_rules.cpp) : une valeur qui change ici se reporte
-  // là-bas, sous une version de règles neuve.
+  // 🔴 LE SERVEUR RECOPIE CES VALEURS dans ses rulesets 12 et 14
+  // (survivors_ranking_rules.cpp), le donjon de magma n'étant classé que depuis
+  // le 14 : une valeur qui change ici se reporte là-bas, sous une version de
+  // règles neuve.
   const ro::sim::SurvivorsRules& rules = ro::sim::ShippedSurvivorsRules();
   constexpr std::uint32_t kMinute = 60'000;
   constexpr std::uint32_t kMini = ro::sim::kMiniBossKillFactor;
@@ -161,6 +162,8 @@ TEST_CASE("Classement survivors : les bornes de chaque arène, que le serveur re
       .at_ms = 3 * kMinute, .kill_points = 77 * kMini, .exp = 55};
   constexpr SurvivorsBossBound kLabBranch{
       .at_ms = 3 * kMinute, .kill_points = 99 * kMini, .exp = 50};
+  constexpr SurvivorsBossBound kMagmaBranch{
+      .at_ms = 3 * kMinute, .kill_points = 91 * kMini, .exp = 45};
   const std::vector<Expected> expected{
       {.arena_id = 3,
        .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 69 * kMini, .exp = 30},
@@ -200,6 +203,19 @@ TEST_CASE("Classement survivors : les bornes de chaque arène, que le serveur re
                              {.at_ms = 15 * kMinute, .kill_points = 99 * kBoss, .final = true}},
                   .most_common_kill_points = 92 * kElite,
                   .most_common_kill_exp = 18 * kElite}},
+      {.arena_id = 6,
+       .bounds = {.bosses = {{.at_ms = 3 * kMinute, .kill_points = 86 * kMini, .exp = 30},
+                             kMagmaBranch,
+                             kMagmaBranch,
+                             kMagmaBranch,
+                             {.at_ms = 5 * kMinute, .kill_points = 86 * kMini, .exp = 30},
+                             kThiefBug,
+                             {.at_ms = 7 * kMinute, .kill_points = 85 * kMini, .exp = 40},
+                             {.at_ms = 9 * kMinute, .kill_points = 91 * kMini, .exp = 45},
+                             {.at_ms = 11 * kMinute, .kill_points = 91 * kMini, .exp = 45},
+                             {.at_ms = 15 * kMinute, .kill_points = 99 * kBoss, .final = true}},
+                  .most_common_kill_points = 78 * kElite,
+                  .most_common_kill_exp = 14 * kElite}},
   };
   for (const Expected& arena : expected) {
     CAPTURE(arena.arena_id);

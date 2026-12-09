@@ -1,4 +1,4 @@
-// LE DONJON DE MAGMA : l'arène 6, libre, joue son contenu ; sa horde est
+// LE DONJON DE MAGMA : l'arène 6, classée, joue son contenu ; sa horde est
 // mêlée dès la première vague, Ifrit la clôt, ses éruptions laissent un sol
 // brûlant, et ses mares ne se traversent qu'en volant.
 
@@ -63,10 +63,10 @@ constexpr std::int32_t kLavaSearchCells = 256;
 
 }  // namespace
 
-TEST_CASE("Magma survivors : une arène libre, close par Ifrit", "[sim][survivors]") {
+TEST_CASE("Magma survivors : une arène classée, close par Ifrit", "[sim][survivors]") {
   const ro::sim::ArenaRule* arena = ro::sim::FindArena(Rules(), kMagmaArenaId);
   REQUIRE(arena != nullptr);
-  CHECK_FALSE(arena->ranked);
+  CHECK(arena->ranked);
   const ro::sim::TerrainRule* terrain = ro::sim::FindTerrain(Rules(), arena->terrain_id);
   REQUIRE(terrain != nullptr);
   CHECK(std::string_view(terrain->key) == "nogg_road_magma");

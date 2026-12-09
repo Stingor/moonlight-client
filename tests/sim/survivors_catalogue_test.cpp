@@ -123,7 +123,7 @@ constexpr std::array<PinnedFoe, 46> kPinnedFoes{{
 
 TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][survivors]") {
   const SurvivorsRules& shipped = Shipped();
-  CHECK(shipped.ruleset_version == 13);
+  CHECK(shipped.ruleset_version == 14);
   CHECK(shipped.run_ms == 900000U);
   const ro::core::Result<void> checked = ro::sim::CheckSurvivorsRules(shipped);
   INFO((checked ? std::string_view{} : std::string_view{checked.error().detail}));
@@ -187,15 +187,15 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
                               [](const ro::sim::BossRule& boss) { return boss.final; }) == 1);
   CHECK(shipped.bosses.back().final);
 
-  // Cinq arènes, toutes des biomes générés, sans carte : la prairie, puis le
-  // désert et la neige, chacun avec son contenu, et le labo, avec son contenu
-  // et ses MVP tirés, tous classés ; puis le donjon de magma, libre. Les
-  // plantes de la prairie s'éveillent et se perdent par morceau.
+  // Cinq arènes, toutes des biomes générés, sans carte, toutes classées : la
+  // prairie, puis le désert et la neige, chacun avec son contenu, le labo, avec
+  // son contenu et ses MVP tirés, et le donjon de magma. Les plantes de la
+  // prairie s'éveillent et se perdent par morceau.
   REQUIRE(shipped.arenas.size() == 5U);
   for (const ro::sim::ArenaRule& arena : shipped.arenas) {
     CHECK(std::string_view{arena.map_name}.empty());
     CHECK(arena.terrain_id != 0);
-    CHECK(arena.ranked == (std::string_view{arena.key} != "nogg_road_magma"));
+    CHECK(arena.ranked);
   }
   const ro::sim::ArenaRule& magma = shipped.arenas[4];
   CHECK(magma.arena_id == 6);
