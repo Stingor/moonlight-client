@@ -84,10 +84,14 @@ void PaintName(const Painter& paint, float left, float top, std::string_view nam
   if (name.empty()) {
     return;
   }
+  // LA PALETTE DES NOMS EST CHOISIE POUR DU BLANC : le nom et son ombre se
+  // posent sur le papier du thème, le nom gardé lisible.
+  const ImU32 ink = paint.Ink(color);
+  const ImU32 shadow = paint.Laid(kNameShadow);
   const std::vector<std::string> lines = NameLines(paint, name, room);
   float y = top - kNameLineLift * static_cast<float>(lines.size() - 1);
   for (const std::string& line : lines) {
-    paint.TextShadowed(left - kGlyphBearing, y, line, kTextBody, color, kNameShadow);
+    paint.TextShadowed(left - kGlyphBearing, y, line, kTextBody, ink, shadow);
     y += kLineHeight;
   }
 }
