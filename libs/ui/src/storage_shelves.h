@@ -35,6 +35,9 @@ void DrawStorageShelfRow(StorageWindowState& state, const StorageWindowView& vie
 // colonne de coffres posée à leur gauche : sans cet écart elles démarreraient au
 // bord de la fenêtre, au-dessus de rien. C'est le symétrique exact de l'indent
 // que la rangée des coffres prend derrière une bande de catégories debout.
-[[nodiscard]] float StorageShelfThickness(const SkinArt& art, bool lying);
+//
+// ⚠ À LA TAILLE RÉGLÉE dans `look` : c'est elle que la rangée dessine.
+[[nodiscard]] float StorageShelfThickness(const SkinArt& art, bool lying,
+                                          const StorageShelfLook& look);
 
 }  // namespace ro::ui

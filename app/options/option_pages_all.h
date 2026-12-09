@@ -46,6 +46,7 @@
 #include "options/skin_options.h"
 #include "options/sprite_sound_options.h"
 #include "options/status_portrait_options.h"
+#include "options/storage_shelf_options.h"
 #include "options/talk_filter_options.h"
 #include "options/target_options.h"
 #include "options/view_equip_memory.h"

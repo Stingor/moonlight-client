@@ -35,6 +35,7 @@
 #include "options/shop_options.h"
 #include "options/skill_view_options.h"
 #include "options/skin_look_options.h"
+#include "options/storage_shelf_options.h"
 #include "options/voice_options.h"
 #include "world/music_player_stage.h"
 
@@ -195,6 +196,7 @@ void GameSettings::Refresh(UiStage::Windows& windows, std::uint32_t now_ms) {
   windows.storage->type_tabs = options_.storage_type_tabs();
   windows.storage->tab_images = options_.storage_tab_images();
   windows.storage->shelf_row = options_.storage_shelf_row();
+  windows.storage->shelf_look = options_.pages().storage_shelves->look();
   windows.storage->slot_column = options_.storage_slot_column();
   windows.storage->item_id_column = options_.storage_item_id_column();
   windows.storage->card_slots_column = options_.storage_card_slots_column();

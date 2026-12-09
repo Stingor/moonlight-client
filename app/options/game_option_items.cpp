@@ -27,6 +27,7 @@
 #include "options/game_options.h"
 #include "options/option_pages.h"
 #include "options/option_row_kinds.h"
+#include "options/storage_shelf_options.h"
 
 namespace moonclient {
 namespace {
@@ -208,6 +209,8 @@ void GameOptions::ComposeItemWindowRows() {
                 "choix.\n\nClic droit sur un onglet pour lui donner un nom et une icône — "
                 "en tapant un identifiant d'item, ou en glissant l'item sur l'onglet."),
              nullptr, storage_shelf_row_));
+  // L'ALLURE DE CES ONGLETS, en retrait sous la case qui les montre.
+  pages_.storage_shelves->ComposeInto(storage_rows_, /*shown=*/storage_shelf_row_);
   storage_rows_.push_back(
       Toggle(GameOption::kStorageGroupAlike, Tr("Grouper les items identiques"),
              Tr("Les items qui ne s'empilent pas — armes, armures, œufs — et ne diffèrent "

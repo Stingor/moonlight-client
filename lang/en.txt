@@ -611,6 +611,9 @@ tr: Unlock the look
 fr: Débloquer « %s » pour tout le compte : le costume « %s » ne pourra plus être échangé ni vendu. C'est définitif.
 tr: Unlock "%s" for the whole account: the costume "%s" can no longer be traded or sold. This is permanent.
 
+fr: En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet.
+tr: As a percentage of the game's art. The icon and the name grow with the tab.
+
 fr: Il se porte sans l'item, sur tous vos personnages : clic droit.
 tr: It can be worn without the item, on all your characters: right-click.
 
@@ -619,6 +622,12 @@ tr: The armory is not held yet.
 
 fr: L'armurerie n'est pas tenue.
 tr: The armory is not held.
+
+fr: La couleur qui multiplie l'art de l'onglet du storage ouvert. Le blanc le laisse tel quel ; une teinte vive le fait ressortir des autres.\n\nSa transparence rend l'onglet translucide.
+tr: The color that multiplies the art of the open storage's tab. White leaves it as it is; a bright tint makes it stand out from the others.\n\nIts transparency makes the tab translucent.
+
+fr: La couleur qui multiplie l'art des autres onglets. Une teinte sombre les efface derrière celui qui est ouvert.
+tr: The color that multiplies the art of the other tabs. A dark tint fades them behind the open one.
 
 fr: La garde-robe arrive avec la collection...
 tr: The wardrobe is arriving with the collection...
@@ -655,6 +664,12 @@ tr: Store all costumes
 
 fr: Pour le débloquer, rangez d'abord un de ses costumes dans l'armurerie. Ranger ne le lie pas : seul le déblocage le fait.
 tr: To unlock it, first store one of its costumes in the armory. Storing does not bind it: only unlocking does.
+
+fr: Rend aux onglets la taille de l'art du jeu.
+tr: Gives the tabs back the size of the game's art.
+
+fr: Rend à l'onglet la couleur de l'art du jeu.
+tr: Gives the tab back the color of the game's art.
 
 fr: Retirer : %s
 tr: Remove: %s
@@ -1303,6 +1318,15 @@ tr: Wear %d of %d
 
 fr: %s. Le set se portera sans :
 tr: %s. The set will be worn without:
+
+fr: Taille des onglets
+tr: Tab size
+
+fr: Teinte de l'onglet ouvert
+tr: Open tab tint
+
+fr: Teinte des onglets fermés
+tr: Closed tabs tint
 
 fr: Un geste de la garde-robe attend sa réponse.
 tr: A wardrobe action is waiting for its answer.

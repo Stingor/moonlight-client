@@ -227,6 +227,25 @@ struct StorageWindowView {
   std::string_view bench_refusal;
 };
 
+// LA TAILLE DES ONGLETS DE COFFRE, en pourcentage de leur art. ⚠ PAS EN DESSOUS
+// DE L'ART : à 27 × 25 pixels, un numéro y tient tout juste.
+inline constexpr int kShelfTabLeastPercent = 100;
+inline constexpr int kShelfTabMostPercent = 250;
+
+// L'ALLURE DES ONGLETS DE COFFRE, posée par `app` depuis les réglages.
+//
+// ⚠ UNE TEINTE MULTIPLIE, ELLE NE REMPLACE PAS : l'art du jeu est d'un gris
+// clair, et c'est son relief qui dit « onglet ». Le blanc opaque le rend tel ;
+// sa transparence rend l'onglet translucide.
+//
+// 🔴 DEUX TEINTES ET NON UNE : celle de l'onglet ouvert est ce qui dit quel
+// coffre on regarde, et la régler seule le fait ressortir des autres.
+struct StorageShelfLook {
+  ImU32 open_tint = IM_COL32_WHITE;
+  ImU32 shut_tint = IM_COL32_WHITE;
+  int size_percent = kShelfTabLeastPercent;
+};
+
 // Ce que la fenêtre garde d'une image à l'autre.
 struct StorageWindowState {
   // ⚠ CE N'EST PAS LE JOUEUR QUI LE POSE : il recopie `world.storage_open()`.
@@ -259,6 +278,7 @@ struct StorageWindowState {
   // LA RANGÉE DES COFFRES PARAÎT-ELLE ? ⚠ ELLE NE PARAÎT DE TOUTE FAÇON PAS SOUS
   // DEUX COFFRES : ce réglage la retire, il ne la fait pas apparaître.
   bool shelf_row = true;
+  StorageShelfLook shelf_look;
 
   // ── LES COLONNES QUI NE VONT PAS DE SOI ────────────────────────────────────
   //

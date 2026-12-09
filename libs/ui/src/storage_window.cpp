@@ -584,7 +584,7 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
   const bool shelves_shown = state.shelf_row && view.shelves.size() >= 2;
   const bool shelf_column_left = shelves_shown && !state.tabs_vertical;
   const float shelf_thickness =
-      shelf_column_left ? StorageShelfThickness(art, /*lying=*/false) : 0.0F;
+      shelf_column_left ? StorageShelfThickness(art, /*lying=*/false, state.shelf_look) : 0.0F;
 
   // ⚠ CATÉGORIES DEBOUT (à gauche) → COFFRES EN RANGÉE, au-dessus, et INDENTÉS
   // de la largeur de la bande : sans cela la rangée pend à gauche, en dehors de

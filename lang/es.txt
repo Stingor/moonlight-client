@@ -611,6 +611,9 @@ tr: Desbloquear el look
 fr: Débloquer « %s » pour tout le compte : le costume « %s » ne pourra plus être échangé ni vendu. C'est définitif.
 tr: Desbloquear «%s» para toda la cuenta: el traje «%s» ya no podrá intercambiarse ni venderse. Es definitivo.
 
+fr: En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet.
+tr: En porcentaje del arte del juego. El icono y el nombre crecen con la pestaña.
+
 fr: Il se porte sans l'item, sur tous vos personnages : clic droit.
 tr: Se lleva sin el item, en todos tus personajes: clic derecho.
 
@@ -619,6 +622,12 @@ tr: La armería aún no está disponible.
 
 fr: L'armurerie n'est pas tenue.
 tr: La armería no está tomada.
+
+fr: La couleur qui multiplie l'art de l'onglet du storage ouvert. Le blanc le laisse tel quel ; une teinte vive le fait ressortir des autres.\n\nSa transparence rend l'onglet translucide.
+tr: El color que multiplica el arte de la pestaña del almacén abierto. El blanco la deja tal cual; un tinte vivo la hace destacar sobre las demás.\n\nSu transparencia vuelve translúcida la pestaña.
+
+fr: La couleur qui multiplie l'art des autres onglets. Une teinte sombre les efface derrière celui qui est ouvert.
+tr: El color que multiplica el arte de las demás pestañas. Un tinte oscuro las difumina detrás de la que está abierta.
 
 fr: La garde-robe arrive avec la collection...
 tr: El guardarropa llega con la colección...
@@ -655,6 +664,12 @@ tr: Guardar todos los trajes
 
 fr: Pour le débloquer, rangez d'abord un de ses costumes dans l'armurerie. Ranger ne le lie pas : seul le déblocage le fait.
 tr: Para desbloquearlo, guarda primero uno de sus trajes en la armería. Guardarlo no lo vincula: solo el desbloqueo lo hace.
+
+fr: Rend aux onglets la taille de l'art du jeu.
+tr: Devuelve a las pestañas el tamaño del arte del juego.
+
+fr: Rend à l'onglet la couleur de l'art du jeu.
+tr: Devuelve a la pestaña el color del arte del juego.
 
 fr: Retirer : %s
 tr: Quitar: %s
@@ -1303,6 +1318,15 @@ tr: Llevar %d de %d
 
 fr: %s. Le set se portera sans :
 tr: %s. El set se llevará sin:
+
+fr: Taille des onglets
+tr: Tamaño de las pestañas
+
+fr: Teinte de l'onglet ouvert
+tr: Tinte de la pestaña abierta
+
+fr: Teinte des onglets fermés
+tr: Tinte de las pestañas cerradas
 
 fr: Un geste de la garde-robe attend sa réponse.
 tr: Una acción del guardarropa espera su respuesta.

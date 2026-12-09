@@ -59,6 +59,7 @@ class SkinLookOptions;
 class SkinOptions;
 class SpriteSoundOptions;
 class StatusPortraitOptions;
+class StorageShelfOptions;
 class TalkFilterOptions;
 class TargetOptions;
 struct ViewEquipMemory;
@@ -138,6 +139,8 @@ struct OptionPages {
   Held<ConfirmationOptions> confirmations;
   // L'armurerie, à la suite des rangées du coffre.
   Held<ArmoryOptions> armory;
+  // L'allure des onglets de storage, sous la case qui les montre.
+  Held<StorageShelfOptions> storage_shelves;
   // Les liens, les images et les mentions du chat.
   Held<ChatWebOptions> chat_web;
   // `/notalkmsg` et `/notalkmsg2`.

@@ -1,12 +1,15 @@
 #include "storage_shelves.h"
 
 #include <algorithm>
+#include <cfloat>
+#include <cmath>
 #include <cstring>
 #include <string>
 
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/skin_look.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_widgets.h"
@@ -32,10 +35,14 @@ constexpr float kShelfTileHeightPixels = 25.0F;
 constexpr float kShelfTileInsetPixels = 2.0F;
 // Les onglets sont JOINTIFS : leurs cadres partagent un pixel de bord.
 constexpr float kShelfTabOverlapPixels = -1.0F;
+// L'épaisseur du bord de l'art, que le pont de l'onglet ouvert recouvre.
+constexpr float kShelfBorderPixels = 1.0F;
 // Le pont de l'onglet ouvert, et le corps de son art — le gris clair du cadre.
 constexpr float kShelfBridgeInsetPixels = 1.0F;
 constexpr float kShelfBridgeOverlapPixels = 2.0F;
 constexpr ImU32 kShelfBridgeColor = IM_COL32(0xD1, 0xDC, 0xE8, 255);
+// Ce que vaut l'unité dans un pourcentage de taille.
+constexpr float kShelfPercentPerUnit = 100.0F;
 
 // CE QUE LE MENU PREND EN PLUS DU THÈME, en cadratins de la police courante.
 //
@@ -197,14 +204,28 @@ void DrawShelfMenu(const StorageShelfView& shelf, StorageWindowState& state, con
 // ⚠ DEUX JEUX D'IMAGES, ET CE NE SONT PAS LES MÊMES TOURNÉES : `tabh_sto*` pour
 // la rangée (27 × 25), `tab_sto*` pour la colonne (23 × 27). Leur bord ouvert
 // n'est pas du même côté.
-[[nodiscard]] ImVec2 ShelfTileSize(const SkinArt& art, bool lying) {
+//
+// 🔴 À L'ÉCHELLE RÉGLÉE, ARRONDIE AU PIXEL : une tuile de 40,5 pixels poserait
+// la suivante à cheval sur un pixel, et le bord partagé se dédoublerait.
+[[nodiscard]] float ShelfScale(const StorageShelfLook& look) {
+  return static_cast<float>(
+             std::clamp(look.size_percent, kShelfTabLeastPercent, kShelfTabMostPercent)) /
+         kShelfPercentPerUnit;
+}
+
+[[nodiscard]] float ScaledPixels(float pixels, float scale) { return std::round(pixels * scale); }
+
+[[nodiscard]] ImVec2 ShelfTileSize(const SkinArt& art, bool lying, float scale) {
   const SkinImage& open_tile =
       art.Get(lying ? SkinPiece::kTabHStorageOn : SkinPiece::kTabStorageOn);
   if (open_tile.usable()) {
-    return {static_cast<float>(open_tile.width), static_cast<float>(open_tile.height)};
+    return {ScaledPixels(static_cast<float>(open_tile.width), scale),
+            ScaledPixels(static_cast<float>(open_tile.height), scale)};
   }
-  return lying ? ImVec2(kShelfTileWidthPixels, kShelfTileHeightPixels)
-               : ImVec2(kShelfTileHeightPixels, kShelfTileWidthPixels);
+  return lying ? ImVec2(ScaledPixels(kShelfTileWidthPixels, scale),
+                        ScaledPixels(kShelfTileHeightPixels, scale))
+               : ImVec2(ScaledPixels(kShelfTileHeightPixels, scale),
+                        ScaledPixels(kShelfTileWidthPixels, scale));
 }
 
 void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, const SkinArt& art,
@@ -221,7 +242,14 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
       art.Get(lying ? SkinPiece::kTabHStorageOn : SkinPiece::kTabStorageOn);
   const SkinImage& shut_tile =
       art.Get(lying ? SkinPiece::kTabHStorageOff : SkinPiece::kTabStorageOff);
-  const ImVec2 tile = ShelfTileSize(art, lying);
+  const StorageShelfLook& look = state.shelf_look;
+  const float scale = ShelfScale(look);
+  const ImVec2 tile = ShelfTileSize(art, lying, scale);
+  // ⚠ LES BORDS DE L'ART GROSSISSENT AVEC LUI : le recouvrement et l'encart
+  // suivent l'échelle, sans quoi deux bords épais se poseraient côte à côte.
+  const float overlap = ScaledPixels(kShelfTabOverlapPixels, scale);
+  const float inset = ScaledPixels(kShelfTileInsetPixels, scale);
+  const float label_size = ImGui::GetFontSize() * scale;
 
   // 🔴 DEBOUT, LA COLONNE EST SON PROPRE ENFANT, de la hauteur de la table
   // qu'elle longe — comme la bande des catégories. Posée dans le flux, elle
@@ -241,8 +269,8 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
   // partagent leur bord, et un espacement positif ouvrirait une rainure entre
   // chaque. Sur l'axe de la bande, donc l'un ou l'autre selon qu'elle est
   // couchée ou debout.
-  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, lying ? ImVec2(kShelfTabOverlapPixels, 0.0F)
-                                                       : ImVec2(0.0F, kShelfTabOverlapPixels));
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
+                      lying ? ImVec2(overlap, 0.0F) : ImVec2(0.0F, overlap));
   bool first = true;
   ImVec2 open_min;
   ImVec2 open_max;
@@ -257,33 +285,40 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
     const ImVec2 at = ImGui::GetCursorScreenPos();
     const ImVec2 corner(at.x + tile.x, at.y + tile.y);
     ImGui::InvisibleButton("coffre", tile);
-    const bool own_pixel = OwnsTabPixel(corner, lying, kShelfTabOverlapPixels);
+    const bool own_pixel = OwnsTabPixel(corner, lying, overlap);
     const bool hovered = ImGui::IsItemHovered() && own_pixel;
     if (ImGui::IsItemClicked() && own_pixel && !active) {
       action.chose_shelf = static_cast<int>(shelf.id);
     }
+    const ImU32 tint = active ? look.open_tint : look.shut_tint;
     if (const SkinImage& shown = active ? open_tile : shut_tile; shown.usable()) {
-      into->AddImage(shown.id, at, corner);
+      into->AddImage(shown.id, at, corner, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
+                     PaintedTint(tint));
     } else {
-      into->AddRectFilled(at, corner, active ? art.look().active_tab : art.look().idle_tab);
+      into->AddRectFilled(
+          at, corner,
+          PaintedTint(MultiplyTint(active ? art.look().active_tab : art.look().idle_tab, tint)));
     }
     // 🔴 L'ICÔNE CHOISIE PREND TOUTE LA PLACE, et c'est tout l'objet du réglage :
     // on reconnaît son coffre à une potion rouge sans lire un mot. Sans icône,
     // c'est le nom du joueur — ou le NUMÉRO, qui tient toujours.
     if (shelf.icon.usable()) {
       const ImVec2 middle((at.x + corner.x) * 0.5F, (at.y + corner.y) * 0.5F);
-      const float side = std::min(tile.x, tile.y) - 2.0F * kShelfTileInsetPixels;
+      const float side = std::min(tile.x, tile.y) - 2.0F * inset;
       into->AddImage(shelf.icon.id, ImVec2(middle.x - side * 0.5F, middle.y - side * 0.5F),
                      ImVec2(middle.x + side * 0.5F, middle.y + side * 0.5F));
     } else {
       const std::string label = shelf.own_name.empty() ? std::to_string(static_cast<int>(shelf.id))
                                                        : std::string(shelf.own_name);
-      const ImVec2 text = ImGui::CalcTextSize(label.c_str());
+      // ⚠ LE LIBELLÉ GRANDIT AVEC L'ONGLET : à la taille de la police, il
+      // flotterait au milieu d'un cadre deux fois plus grand que lui.
+      ImFont* const font = ImGui::GetFont();
+      const ImVec2 text = font->CalcTextSizeA(label_size, FLT_MAX, 0.0F, label.c_str());
       // ⚠ ROGNÉ AU CADRE : un nom de joueur peut dépasser, et il déborderait sur
       // l'onglet voisin.
-      into->PushClipRect(ImVec2(at.x + kShelfTileInsetPixels, at.y),
-                         ImVec2(corner.x - kShelfTileInsetPixels, corner.y), true);
-      into->AddText(ImVec2((at.x + corner.x - text.x) * 0.5F, (at.y + corner.y - text.y) * 0.5F),
+      into->PushClipRect(ImVec2(at.x + inset, at.y), ImVec2(corner.x - inset, corner.y), true);
+      into->AddText(font, label_size,
+                    ImVec2((at.x + corner.x - text.x) * 0.5F, (at.y + corner.y - text.y) * 0.5F),
                     active || hovered ? art.look().text : art.look().faint_text, label.c_str());
       into->PopClipRect();
     }
@@ -363,17 +398,22 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
   //
   // ⚠ LE BORD DÉPEND DE LA DISPOSITION : le BAS pour une rangée, la DROITE pour
   // une colonne — du côté de la table, toujours.
+  //
+  // ⚠ LE BORD ET L'ENCART SONT CEUX DE L'ART, donc à l'échelle ; le débord, lui,
+  // franchit l'écart jusqu'à la table, qui ne grandit pas. Et le pont prend la
+  // teinte de l'onglet qu'il prolonge : gris, il trancherait sur un onglet teint.
   if (open_shown) {
+    const float border = ScaledPixels(kShelfBorderPixels, scale);
+    const float bridge_inset = ScaledPixels(kShelfBridgeInsetPixels, scale);
+    const ImU32 bridge = PaintedTint(MultiplyTint(kShelfBridgeColor, look.open_tint));
     if (lying) {
-      into->AddRectFilled(
-          ImVec2(open_min.x + kShelfBridgeInsetPixels, open_max.y - 1.0F),
-          ImVec2(open_max.x - kShelfBridgeInsetPixels, open_max.y + kShelfBridgeOverlapPixels),
-          kShelfBridgeColor);
+      into->AddRectFilled(ImVec2(open_min.x + bridge_inset, open_max.y - border),
+                          ImVec2(open_max.x - bridge_inset, open_max.y + kShelfBridgeOverlapPixels),
+                          bridge);
     } else {
-      into->AddRectFilled(
-          ImVec2(open_max.x - 1.0F, open_min.y + kShelfBridgeInsetPixels),
-          ImVec2(open_max.x + kShelfBridgeOverlapPixels, open_max.y - kShelfBridgeInsetPixels),
-          kShelfBridgeColor);
+      into->AddRectFilled(ImVec2(open_max.x - border, open_min.y + bridge_inset),
+                          ImVec2(open_max.x + kShelfBridgeOverlapPixels, open_max.y - bridge_inset),
+                          bridge);
     }
   }
   if (!lying) {
@@ -390,8 +430,8 @@ void DrawStorageShelfRow(StorageWindowState& state, const StorageWindowView& vie
   DrawShelfRow(state, view, art, lying, length, action);
 }
 
-float StorageShelfThickness(const SkinArt& art, bool lying) {
-  const ImVec2 tile = ShelfTileSize(art, lying);
+float StorageShelfThickness(const SkinArt& art, bool lying, const StorageShelfLook& look) {
+  const ImVec2 tile = ShelfTileSize(art, lying, ShelfScale(look));
   return lying ? tile.y : tile.x;
 }
 
