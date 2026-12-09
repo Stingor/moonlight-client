@@ -1,0 +1,225 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Le geste d'une créature quand elle emploie une compétence
+#
+#  Tiré de data\monsterskillinfo.xml de l'installation (lu dans moonlight.grf) : une
+#  table de Gravity, que ce dépôt ne revendique pas comme sienne.
+#  La source est du XML ; seules les entrées qu'une recherche atteint sont reprises.
+#
+#  Fichier produit par scripts/yaml_tables/install_text_tables.py.
+#  Ne pas éditer à la main :
+#      python scripts/yaml_tables/install_text_tables.py --client <dossier client> \
+#          --table monster_skill_actions
+#
+#  monsters : nom de ressource de l'espèce, en minuscules -> ses compétences.
+#    <numéro de compétence> :
+#      action    : l'action du sprite à jouer, comptée à partir de UN
+#      loop_type : 0 la joue une fois, puis rend l'attente ; toute autre valeur
+#                  la fait tourner jusqu'au geste suivant (0)
+#
+#  Lu par moonclient (ro/vfs/monster_skill_actions.h).
+#  Absent, aucune créature ne bouge en employant une compétence.
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+monsters:
+  baphomet_i:
+    661: {action: 6}
+  ork_hero:
+    21: {action: 6}
+  alice:
+    28: {action: 1}
+  alarm:
+    194: {action: 1}
+  alligator:
+    194: {action: 1}
+  anolian:
+    194: {action: 1}
+  arclouse:
+    194: {action: 1}
+  argiope:
+    194: {action: 1}
+  assulter:
+    194: {action: 1}
+  baphomet_:
+    194: {action: 1}
+  bigfoot:
+    194: {action: 1}
+    179: {action: 7}
+  choco:
+    194: {action: 1}
+    28: {action: 7}
+    6: {action: 8}
+    152: {action: 6}
+  coco:
+    194: {action: 1}
+  deleter:
+    194: {action: 1}
+  deleter_:
+    194: {action: 1}
+  desert_wolf:
+    194: {action: 1}
+  elder_wilow:
+    194: {action: 1}
+  freezer:
+    194: {action: 1}
+  fur_seal:
+    194: {action: 1}
+  galapago:
+    194: {action: 1}
+  giant_honet:
+    194: {action: 1}
+  giant_spider:
+    194: {action: 1}
+  gig:
+    194: {action: 1}
+  goat:
+    194: {action: 1}
+  goblin_1:
+    194: {action: 1}
+  goblin_2:
+    194: {action: 1}
+  goblin_3:
+    194: {action: 1}
+  goblin_4:
+    194: {action: 1}
+  goblin_5:
+    194: {action: 1}
+  goblin_archer:
+    194: {action: 1}
+  goblin_xmas:
+    194: {action: 1}
+  grand_peco:
+    194: {action: 1}
+  grizzly:
+    194: {action: 1}
+  gullinbursti:
+    194: {action: 1}
+  heater:
+    194: {action: 1}
+  high_orc:
+    194: {action: 1}
+    195: {action: 6, loop_type: 1}
+  hunter_fly:
+    194: {action: 1}
+  isis:
+    194: {action: 1}
+  jakk:
+    194: {action: 1}
+  killer_mantis:
+    194: {action: 1}
+  kobold_1:
+    194: {action: 1}
+  kobold_2:
+    194: {action: 1}
+  kobold_3:
+    194: {action: 1}
+  leib_olmai:
+    194: {action: 1}
+  majoruros:
+    194: {action: 1}
+  mantis:
+    194: {action: 1}
+  marc:
+    194: {action: 1}
+  marse:
+    194: {action: 1}
+  matyr:
+    194: {action: 1}
+  maya_puple:
+    194: {action: 1}
+  medusa:
+    194: {action: 1}
+  merman:
+    194: {action: 1}
+  mini_demon:
+    194: {action: 1}
+  minorous:
+    194: {action: 1}
+  mummy:
+    194: {action: 1}
+  munak:
+    194: {action: 1}
+  neraid:
+    194: {action: 1}
+  nine_tail:
+    194: {action: 1}
+  obeaune:
+    194: {action: 1}
+  ork_warrior:
+    194: {action: 1}
+    195: {action: 9, loop_type: 1}
+  owl_baron:
+    194: {action: 1}
+  owl_duke:
+    194: {action: 1}
+  pasana:
+    194: {action: 1}
+  pecopeco:
+    194: {action: 1}
+  penomena:
+    194: {action: 1}
+  permeter:
+    194: {action: 1}
+  petit:
+    194: {action: 1}
+  petit_:
+    194: {action: 1}
+  phen:
+    194: {action: 1}
+  poison_spore:
+    194: {action: 1}
+  punk:
+    194: {action: 1}
+  raggler:
+    194: {action: 1}
+  requiem:
+    194: {action: 1}
+  sasquatch:
+    194: {action: 1}
+    58: {action: 7}
+  see_otter:
+    194: {action: 1}
+  smokie:
+    194: {action: 1}
+  solider:
+    194: {action: 1}
+  spore:
+    194: {action: 1}
+  spring_rabbit:
+    194: {action: 1}
+  sting:
+    194: {action: 1}
+  verit:
+    194: {action: 1}
+  whisper:
+    194: {action: 1}
+  wolf:
+    194: {action: 1}
+  yoyo:
+    194: {action: 1}
+    28: {action: 7}
+    6: {action: 8}
+    152: {action: 6}
+  zerom:
+    194: {action: 1}
+  ambernite:
+    201: {action: 1, loop_type: 1}
+  brilight:
+    201: {action: 1, loop_type: 1}
+  cornutus:
+    201: {action: 1, loop_type: 1}
+  gargoyle:
+    201: {action: 1, loop_type: 1}
+  stainer:
+    201: {action: 1, loop_type: 1}
+  ant_egg:
+    193: {action: 5}
+  fabre:
+    193: {action: 6}
+  pecopeco_egg:
+    193: {action: 5}
+  pupa:
+    193: {action: 2}
+  thief_bug_egg:
+    193: {action: 6}
+  megalith:
+    26: {action: 5}

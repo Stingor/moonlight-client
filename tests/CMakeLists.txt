@@ -51,7 +51,6 @@ add_executable(ro_tests
     formats/act_test.cpp
     formats/rathena_db_text_test.cpp
     formats/assist_address_test.cpp
-    formats/monster_skill_info_test.cpp
     formats/bmp_test.cpp
     formats/jpeg_test.cpp
     formats/png_test.cpp
@@ -1002,6 +1001,7 @@ add_executable(ro_tests
     vfs/achievement_titles_test.cpp
     vfs/card_illustrations_test.cpp
     vfs/card_item_list_test.cpp
+    vfs/monster_skill_actions_test.cpp
     vfs/named_effects_test.cpp
     vfs/npc_illustration_paths_test.cpp
     vfs/trade_words_test.cpp

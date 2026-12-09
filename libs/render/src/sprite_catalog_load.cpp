@@ -4,10 +4,11 @@
 // Séparé de la construction des chemins, qui n'a besoin que du catalogue déjà
 // lu : l'une parle au VFS, l'autre assemble des chaînes.
 
-#include <string>
 #include <utility>
 
+#include "ro/core/log.h"
 #include "ro/render/sprite_catalog.h"
+#include "ro/vfs/monster_skill_actions.h"
 
 namespace ro::render {
 
@@ -28,12 +29,17 @@ core::Result<SpriteCatalog> LoadSpriteCatalog(vfs::Vfs& vfs) {
   }
   catalog.items = std::move(*items);
 
-  // Les gestes de créature : un fichier absent laisse la table vide, comme
-  // chez le client.
-  if (auto gestes = vfs.Read(std::string(kMonsterSkillInfoFile)); gestes) {
-    catalog.monster_skill_actions = formats::MonsterSkillInfo::Parse(*gestes);
-  } else if (gestes.error().code != core::ErrorCode::kNotFound) {
-    return std::unexpected(gestes.error());
+  // Les gestes de créature : une table absente laisse le catalogue sans geste,
+  // comme le client sans son fichier. Une table illisible aussi, en le disant :
+  // les créatures ne bougent plus en employant une compétence, mais tout le
+  // reste se dessine.
+  if (auto gestures = vfs::ReadMonsterSkillActions(vfs); gestures) {
+    catalog.monster_skill_actions = std::move(*gestures);
+  } else if (gestures.error().code != core::ErrorCode::kNotFound) {
+    core::LogWarning(
+        "gestes de créature : {} — aucune créature ne bougera en employant une "
+        "compétence",
+        core::Describe(gestures.error()));
   }
   return catalog;
 }

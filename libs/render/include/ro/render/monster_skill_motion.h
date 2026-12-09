@@ -12,7 +12,7 @@ namespace ro::render {
 //
 // Un joueur prend sa posture d'un ÉTAT, que deux résolveurs tirent de la
 // compétence. Une créature ou un PNJ n'y passe JAMAIS : son geste vient de la
-// table des gestes (`data\monsterskillinfo.xml`), sur les cinq chemins de
+// table des gestes (`ro/vfs/monster_skill_actions.h`), sur les cinq chemins de
 // compétence — l'incantation, l'emploi, l'emploi au sol, l'emploi en un point
 // et le coup. Une compétence que la table ne nomme pas pour son espèce ne
 // change RIEN à sa posture.

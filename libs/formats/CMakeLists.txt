@@ -34,7 +34,6 @@ add_library(ro_formats STATIC
     src/lua_source.cpp
     src/lua_table.cpp
     src/lua_calls.cpp
-    src/monster_skill_info.cpp
     src/navi_tables.cpp
     src/grf.cpp
     src/grf_delta.cpp

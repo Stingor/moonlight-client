@@ -29,7 +29,7 @@ std::optional<MonsterSkillMotion> MonsterSkillMotionFor(const SpriteCatalog& cat
   if (IsPlayerClass(job)) {
     return std::nullopt;
   }
-  const std::optional<formats::MonsterSkillAction> gesture =
+  const std::optional<vfs::MonsterSkillAction> gesture =
       catalog.monster_skill_actions.Find(NonPlayerResourceName(catalog, job), skill_id);
   if (!gesture.has_value() || gesture->action < kFirstTableAction) {
     return std::nullopt;

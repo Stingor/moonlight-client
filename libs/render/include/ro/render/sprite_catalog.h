@@ -9,12 +9,12 @@
 #include <vector>
 
 #include "ro/core/error.h"
-#include "ro/formats/monster_skill_info.h"
 #include "ro/render/accessory_look.h"
 #include "ro/render/actor_layers.h"
 #include "ro/render/body_sprite_key.h"
 #include "ro/render/sprite_tables.h"
 #include "ro/vfs/item_table.h"
+#include "ro/vfs/monster_skill_actions.h"
 #include "ro/vfs/vfs.h"
 
 namespace ro::render {
@@ -125,13 +125,10 @@ struct SpriteCatalog {
   // Vide si le fichier manque — plus rien ne se tient alors en main.
   vfs::ItemTable items;
   // LE GESTE D'UNE CRÉATURE POUR UNE COMPÉTENCE — voir
-  // `ro/formats/monster_skill_info.h`. Vide si le fichier manque : aucune
+  // `ro/vfs/monster_skill_actions.h`. Vide si la table manque : aucune
   // créature ne bouge alors en employant une compétence.
-  formats::MonsterSkillInfo monster_skill_actions;
+  vfs::MonsterSkillActionTable monster_skill_actions;
 };
-
-// Le fichier des gestes de créature, là où l'installation le range.
-inline constexpr std::string_view kMonsterSkillInfoFile = "data\\monsterskillinfo.xml";
 
 // LE NOM DE RESSOURCE d'une classe qui n'est pas un métier joueur — celui qui
 // nomme son sprite, et sous lequel la table des gestes la range.
