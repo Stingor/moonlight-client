@@ -490,7 +490,7 @@ std::optional<glm::vec2> HeadPlace(const formats::ActAnimation& body, std::size_
 
 ComposedActor ComposeActor(const ActorPiece& body, std::span<const ActorPiece> attachments,
                            std::size_t action_index, std::size_t frame_index, bool garment_behind,
-                           std::span<const std::size_t> attachment_frames) {
+                           std::span<const std::size_t> attachment_frames, bool head_behind) {
   ComposedActor composed;
   if (body.sprite == nullptr || body.animation == nullptr) {
     return composed;
@@ -576,7 +576,7 @@ ComposedActor ComposeActor(const ActorPiece& body, std::span<const ActorPiece> a
   const std::size_t direction = action_index % kDirectionCount;
 
   for (const ActorPart part :
-       PartDrawOrder(present, direction, garment_behind, off_hand_weapon, ranks)) {
+       PartDrawOrder(present, direction, garment_behind, off_hand_weapon, ranks, head_behind)) {
     // Plusieurs pièces peuvent porter la même partie — un joueur ne cumule pas
     // deux coiffes du même rang, mais rien n'empêche l'appelant d'en donner
     // deux ; elles se dessinent alors dans l'ordre où elles ont été fournies.

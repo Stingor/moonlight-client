@@ -236,11 +236,15 @@ void LayerDrawsOf(const ComposedActor& composed, ActorPartSet shown_parts,
 // l'ordre où elles sont données. Vide — le cas ordinaire — signifie que toutes
 // suivent l'image de l'acteur. Voir AlternateFrame : c'est ainsi qu'une coiffe
 // animée vit sur un personnage immobile.
+//
+// head_behind met la tête DERRIÈRE le corps, ce que le .imf du métier dit pour
+// certaines images : voir HeadDrawsBehind.
 [[nodiscard]] ComposedActor ComposeActor(const ActorPiece& body,
                                          std::span<const ActorPiece> attachments,
                                          std::size_t action_index, std::size_t frame_index,
                                          bool garment_behind = false,
-                                         std::span<const std::size_t> attachment_frames = {});
+                                         std::span<const std::size_t> attachment_frames = {},
+                                         bool head_behind = false);
 
 // Vrai pour une pièce dont l'animation peut se JOUER seule : les trois coiffes
 // et la cape. Ce sont les quatre parties que le client fait passer par la règle

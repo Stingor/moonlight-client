@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "ro/formats/imf.h"
 #include "ro/formats/palette.h"
 #include "ro/render/actor_layers.h"
 #include "ro/render/actor_palettes.h"
@@ -41,9 +42,11 @@ class ActorOutfit {
   // table, et celui d'une tenue composée hors jeu. Sans ombre — pièce nulle ou
   // échelle nulle — l'acteur n'en porte pas. body_scale grandit ou rétrécit
   // l'acteur ENTIER, en pixels de sprite : un, sauf les bébés — voir
-  // BodyScaleFor.
+  // BodyScaleFor. Sans .imf, la tête passe toujours devant le corps ; celui
+  // qu'on donne doit vivre aussi longtemps que la tenue.
   explicit ActorOutfit(std::vector<ActorPiece> pieces, GarmentPlacement garment = {},
-                       ActorPiece shadow = {}, float shadow_scale = 0.0F, float body_scale = 1.0F);
+                       ActorPiece shadow = {}, float shadow_scale = 0.0F, float body_scale = 1.0F,
+                       const formats::Imf* body_layers = nullptr);
 
   // Le corps d'abord, puis la tête et ce qui s'y accroche.
   [[nodiscard]] std::span<const ActorPiece> pieces() const noexcept { return pieces_; }
@@ -114,6 +117,7 @@ class ActorOutfit {
  private:
   std::vector<ActorPiece> pieces_;
   GarmentPlacement garment_;
+  const formats::Imf* body_layers_ = nullptr;
   ComposedActor shadow_;
   float body_scale_ = 1.0F;
   // Ce qui désigne une composition dans une animation : l'image du corps, puis
@@ -411,6 +415,9 @@ class ActorWardrobe {
                                                 const std::string& animation_path,
                                                 bool note_absence);
   [[nodiscard]] const formats::Palette* Palette(const std::string& path);
+  // Le .imf du corps de cette apparence, ou nullptr si elle n'en a pas ou
+  // qu'il ne se lit pas : la tête passe alors toujours devant le corps.
+  [[nodiscard]] const formats::Imf* BodyLayers(const ActorLook& look);
 
   // LE PREMIER CANDIDAT QUI SE CHARGE GAGNE, et son rang dans la liste. Une
   // `animation_path` vide donne à chaque candidat son propre `.act`.
@@ -448,9 +455,11 @@ class ActorWardrobe {
   // Des std::map : leurs nœuds ne bougent pas, et les pièces pointent dedans.
   std::map<SpritePaths, LoadedActorSprite> sprites_;
   std::map<std::string, formats::Palette> palettes_;
+  std::map<std::string, formats::Imf> body_layers_;
   std::map<ActorLook, ActorOutfit, ActorLookOrder> outfits_;
   std::set<SpritePaths> failed_sprites_;
   std::set<std::string> failed_palettes_;
+  std::set<std::string> failed_body_layers_;
   // La clé de chaque corps déjà demandée, par sprite chargé : voir `BodyKeyFor`.
   std::map<const LoadedActorSprite*, std::uint32_t> body_keys_;
   // Les palettes des acteurs : fusions, analyses, et ce que les styles peignent.

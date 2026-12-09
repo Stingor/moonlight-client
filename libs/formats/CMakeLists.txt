@@ -42,6 +42,7 @@ add_library(ro_formats STATIC
     src/grf_writer.cpp
     src/icon_tint.cpp
     src/image.cpp
+    src/imf.cpp
     src/palette.cpp
     src/rsm.cpp
     src/rsw.cpp

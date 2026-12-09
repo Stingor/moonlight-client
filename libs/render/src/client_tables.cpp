@@ -2,7 +2,8 @@
 // de données. Il les remplit au démarrage :
 //
 //   · les noms des sprites de corps des joueurs, indexés par métier — un
-//     identifiant au-delà de 3950 est rangé à identifiant - 3950 ;
+//     identifiant au-delà de 3950 est rangé à identifiant - 3950 (les noms des
+//     .imf, rangés de même, vivent dans client_tables_imf.cpp) ;
 //   · le dossier et le préfixe des sprites d'armes et de boucliers, par métier,
 //     de la forme dossier\préfixe ;
 //   · les noms des boucliers, par forme ;

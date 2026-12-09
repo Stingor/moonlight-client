@@ -55,6 +55,7 @@ add_executable(ro_tests
     formats/bmp_test.cpp
     formats/jpeg_test.cpp
     formats/png_test.cpp
+    formats/imf_test.cpp
     formats/icon_tint_test.cpp
     formats/vignette_file_test.cpp
     formats/emblem_test.cpp
@@ -446,6 +447,7 @@ add_executable(ro_tests
     render/actor_scale_test.cpp
     render/actor_sprite_test.cpp
     render/actor_wardrobe_test.cpp
+    render/actor_wardrobe_imf_test.cpp
     render/actor_wardrobe_palette_test.cpp
     render/actor_wardrobe_accessory_test.cpp
     render/actor_wardrobe_companion_test.cpp
@@ -748,6 +750,7 @@ add_executable(ro_tests
     render/sprite_action_frames_test.cpp
     render/sprite_canvas_test.cpp
     render/sprite_catalog_test.cpp
+    render/sprite_catalog_imf_test.cpp
     render/sprite_tables_test.cpp
     render/sprite_catalog_mercenary_test.cpp
     render/item_view_names_test.cpp

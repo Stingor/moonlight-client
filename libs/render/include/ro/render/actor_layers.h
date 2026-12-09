@@ -6,6 +6,8 @@
 #include <span>
 #include <vector>
 
+#include "ro/formats/imf.h"
+
 namespace ro::render {
 
 // Un acteur RO se regarde sous huit directions.
@@ -64,6 +66,15 @@ struct GarmentPlacement {
   [[nodiscard]] bool DrawsBehind(std::size_t action_index, std::size_t frame_index) const;
 };
 
+// VRAI SI LA TÊTE PASSE DERRIÈRE LE CORPS sur cette image, d'après le .imf du
+// métier : le jeu tire d'abord le calque de rang un, et c'est d'ordinaire le
+// corps. Quand c'est la tête, elle se dessine la première.
+//
+// Une image que le fichier ne porte pas, pour le corps ou pour la tête, garde
+// l'ordre ordinaire.
+[[nodiscard]] bool HeadDrawsBehind(const formats::Imf& imf, std::size_t action_index,
+                                   std::size_t frame_index);
+
 // LE RANG D'UNE COIFFE QU'UNE TABLE DÉPLACE (headgear_layers.yml), parmi les
 // coiffes et la cape : coiffe basse 1, milieu 2, haute 3, cape 4, en CENTIÈMES
 // de rang. Une coiffe du milieu au rang 350 passe au-dessus des coiffes hautes
@@ -95,7 +106,9 @@ struct LayerRank {
 //      ⚠ Le BOUCLIER est la seule pièce qui change de camp : de dos il passe
 //      derrière le corps lui-même, le personnage le portant de l'autre côté.
 //      ⚠ Le CORPS précède la TÊTE, donc passe DERRIÈRE elle. L'inverse ferait
-//      recouvrir le bas du visage par la base du cou.
+//      recouvrir le bas du visage par la base du cou — sauf sur les images où
+//      `head_behind` le demande (voir `HeadDrawsBehind`) : la tête prend alors
+//      la place du corps, et le corps la sienne.
 //
 //   2. un RETRI où les coiffes et la cape reçoivent une clé bien supérieure à
 //      celle des autres parties, et remontent donc au-dessus de l'arme dans
@@ -119,6 +132,7 @@ struct LayerRank {
 [[nodiscard]] std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present,
                                                    std::size_t direction, bool garment_behind,
                                                    bool off_hand_weapon = false,
-                                                   std::span<const LayerRank> ranks = {});
+                                                   std::span<const LayerRank> ranks = {},
+                                                   bool head_behind = false);
 
 }  // namespace ro::render

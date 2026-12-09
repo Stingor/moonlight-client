@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 
 namespace ro::render {
 namespace {
@@ -66,6 +67,11 @@ int FrontHeldKey(ActorPart part, bool off_hand_weapon) {
   }
 }
 
+// Les calques du .imf, et le rang que le jeu tire en premier.
+constexpr std::size_t kImfBodyLayer = 0;
+constexpr std::size_t kImfHeadLayer = 1;
+constexpr std::int32_t kDrawnFirstPriority = 1;
+
 bool IsHeadgear(ActorPart part) {
   return part == ActorPart::kHeadgearLow || part == ActorPart::kHeadgearMiddle ||
          part == ActorPart::kHeadgearTop;
@@ -84,11 +90,23 @@ bool GarmentPlacement::DrawsBehind(std::size_t action_index, std::size_t frame_i
          std::ranges::find(found->second, frame_index) != found->second.end();
 }
 
+bool HeadDrawsBehind(const formats::Imf& imf, std::size_t action_index, std::size_t frame_index) {
+  const std::optional<formats::ImfFrame> body = imf.Frame(kImfBodyLayer, action_index, frame_index);
+  const std::optional<formats::ImfFrame> head = imf.Frame(kImfHeadLayer, action_index, frame_index);
+  // Le premier calque de rang un est celui que le jeu tire d'abord.
+  return body.has_value() && head.has_value() && body->priority != kDrawnFirstPriority &&
+         head->priority == kDrawnFirstPriority;
+}
+
 std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present, std::size_t direction,
                                      bool garment_behind, bool off_hand_weapon,
-                                     std::span<const LayerRank> ranks) {
+                                     std::span<const LayerRank> ranks, bool head_behind) {
   const bool back = IsBackView(direction);
-  const auto& emission = back ? kBackEmission : kFrontEmission;
+  std::array<ActorPart, kActorPartCount> emission = back ? kBackEmission : kFrontEmission;
+  if (head_behind) {
+    std::ranges::swap(*std::ranges::find(emission, ActorPart::kBody),
+                      *std::ranges::find(emission, ActorPart::kHead));
+  }
 
   // Chaque partie présente reçoit sa clé : celle de sa priorité pour les
   // coiffes et la cape, celle de son rang d'émission pour les autres.

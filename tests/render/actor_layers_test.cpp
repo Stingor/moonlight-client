@@ -4,11 +4,19 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/formats/imf.h"
+
+#include "support/imf_builder.h"
+
+using ro::formats::ParseImf;
 using ro::render::ActorPart;
 using ro::render::GarmentPlacement;
+using ro::render::HeadDrawsBehind;
 using ro::render::IsBackView;
 using ro::render::LayerRank;
 using ro::render::PartDrawOrder;
+using ro::test_support::BuildImf;
+using ro::test_support::ImfSpec;
 
 namespace {
 
@@ -168,6 +176,51 @@ TEST_CASE("Ordre : les parties absentes ne sont pas inventées", "[render][layer
 
 TEST_CASE("Ordre : aucune partie donne une liste vide", "[render][layers]") {
   CHECK(PartDrawOrder({}, 0, kGarmentOnTop).empty());
+}
+
+TEST_CASE("Ordre : la tête mise derrière prend la place du corps, et lui seul bouge",
+          "[render][layers]") {
+  for (const std::size_t direction : {std::size_t{0}, std::size_t{3}}) {
+    const std::vector<ActorPart> usual = PartDrawOrder(AllParts(), direction, kGarmentOnTop);
+    const std::vector<ActorPart> behind =
+        PartDrawOrder(AllParts(), direction, kGarmentOnTop, false, {}, /*head_behind=*/true);
+    CHECK(RankOf(behind, ActorPart::kHead) == RankOf(usual, ActorPart::kBody));
+    CHECK(RankOf(behind, ActorPart::kBody) == RankOf(usual, ActorPart::kHead));
+    for (const ActorPart part : AllParts()) {
+      if (part != ActorPart::kBody && part != ActorPart::kHead) {
+        CHECK(RankOf(behind, part) == RankOf(usual, part));
+      }
+    }
+  }
+  // Avec la cape mise derrière, elle reste la première.
+  const std::vector<ActorPart> both =
+      PartDrawOrder(AllParts(), 0, kGarmentBehind, false, {}, /*head_behind=*/true);
+  REQUIRE(both.size() == AllParts().size());
+  CHECK(both[0] == ActorPart::kGarment);
+  CHECK(both[1] == ActorPart::kHead);
+  CHECK(both[2] == ActorPart::kBody);
+}
+
+TEST_CASE("Imf : la tête passe derrière quand c'est elle que le jeu tire en premier",
+          "[render][layers]") {
+  // Action zéro : trois images. Le corps est tiré d'abord sur la première, la
+  // tête sur la deuxième ; la troisième n'existe que pour le corps.
+  const ImfSpec layers = {
+      {{{1, 0, 0}, {0, 0, 0}, {0, 0, 0}}},
+      {{{0, 0, 0}, {1, 0, 0}}},
+  };
+  auto imf = ParseImf(BuildImf(layers));
+  REQUIRE(imf.has_value());
+  CHECK_FALSE(HeadDrawsBehind(*imf, 0, 0));
+  CHECK(HeadDrawsBehind(*imf, 0, 1));
+  // Une image ou une action absente garde l'ordre ordinaire.
+  CHECK_FALSE(HeadDrawsBehind(*imf, 0, 2));
+  CHECK_FALSE(HeadDrawsBehind(*imf, 1, 0));
+
+  // Deux calques de rang un : le corps, qui vient le premier, est tiré d'abord.
+  auto tie = ParseImf(BuildImf({{{{1, 0, 0}}}, {{{1, 0, 0}}}}));
+  REQUIRE(tie.has_value());
+  CHECK_FALSE(HeadDrawsBehind(*tie, 0, 0));
 }
 
 TEST_CASE("Placement : la cape passe derrière pour les images listées, devant sinon",

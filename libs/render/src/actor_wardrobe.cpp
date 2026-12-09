@@ -93,9 +93,11 @@ std::size_t BoundedActionIndex(const formats::ActAnimation& animation, std::size
 }  // namespace
 
 ActorOutfit::ActorOutfit(std::vector<ActorPiece> pieces, GarmentPlacement garment,
-                         ActorPiece shadow, float shadow_scale, float body_scale)
+                         ActorPiece shadow, float shadow_scale, float body_scale,
+                         const formats::Imf* body_layers)
     : pieces_(std::move(pieces)),
       garment_(std::move(garment)),
+      body_layers_(body_layers),
       // L'ombre porte les DEUX échelles, comme le client les multiplie
       // l'une par l'autre : l'échelle du sprite de l'acteur, puis celle de sa
       // classe. Un bébé aux trois quarts
@@ -157,8 +159,11 @@ const ComposedActor& ActorOutfit::Composed(std::size_t animation, std::size_t di
     std::array<ComposedActor, kDirectionCount> directions;
     for (std::size_t each = 0; each < kDirectionCount; ++each) {
       const std::size_t action_index = BoundedActionIndex(animation_of_body, played, each);
-      directions[each] = ComposeActor(pieces_.front(), attachments, action_index, frame,
-                                      garment_.DrawsBehind(action_index, frame), attachment_frames);
+      const bool head_behind =
+          body_layers_ != nullptr && HeadDrawsBehind(*body_layers_, action_index, frame);
+      directions[each] =
+          ComposeActor(pieces_.front(), attachments, action_index, frame,
+                       garment_.DrawsBehind(action_index, frame), attachment_frames, head_behind);
       ScaleQuads(directions[each], body_scale_);
     }
     found =
@@ -340,7 +345,7 @@ ActorOutfit* ActorWardrobe::OutfitFor(const ActorLook& look) {
     }
     found = outfits_
                 .emplace(look, ActorOutfit(Dress(look), GarmentPlacementFor(catalog_, look), shadow,
-                                           scale, body_scale))
+                                           scale, body_scale, BodyLayers(look)))
                 .first;
   }
   return found->second.pieces().empty() ? nullptr : &found->second;
@@ -577,6 +582,33 @@ const formats::Palette* ActorWardrobe::Palette(const std::string& path) {
     return nullptr;
   }
   return &palettes_.emplace(path, std::move(*palette)).first->second;
+}
+
+const formats::Imf* ActorWardrobe::BodyLayers(const ActorLook& look) {
+  const std::optional<std::string> path = BodyImfPath(look);
+  if (!path.has_value()) {
+    return nullptr;
+  }
+  if (const auto found = body_layers_.find(*path); found != body_layers_.end()) {
+    return &found->second;
+  }
+  if (failed_body_layers_.contains(*path)) {
+    return nullptr;
+  }
+  // UN .IMF ABSENT NE SE NOTE PAS : un métier sans fichier garde la tête
+  // devant, et rien d'autre n'en dépend. Seul un fichier illisible se dit.
+  auto bytes = vfs_.Read(*path);
+  if (!bytes) {
+    failed_body_layers_.insert(*path);
+    return nullptr;
+  }
+  auto imf = formats::ParseImf(*bytes);
+  if (!imf) {
+    failed_body_layers_.insert(*path);
+    missing_.push_back(*path);
+    return nullptr;
+  }
+  return &body_layers_.emplace(*path, std::move(*imf)).first->second;
 }
 
 }  // namespace ro::render

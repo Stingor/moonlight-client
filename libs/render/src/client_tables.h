@@ -25,6 +25,11 @@ struct PlayerBodyName {
 extern const std::array<PlayerBodyName, 321> kPlayerBodyNames;
 inline constexpr std::string_view kDefaultPlayerBodyName = "초보자";
 
+// Le nom du .imf d'un métier, même forme et même défaut. Ce n'est PAS celui du
+// corps : un métier avancé reprend souvent le .imf de son métier de base, et
+// le chevalier runique lit celui du chevalier.
+extern const std::array<PlayerBodyName, 320> kPlayerImfNames;
+
 // Le dossier et le préfixe des sprites d'ARMES et de BOUCLIERS d'un métier :
 // un chevalier runique tient les armes du chevalier, et un invocateur à
 // charrette celles de l'invocateur. Triés par métier.

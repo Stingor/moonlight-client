@@ -210,6 +210,15 @@ inline constexpr std::string_view kShadowSpritePath = "data\\sprite\\shadow";
 [[nodiscard]] std::vector<std::string> BodySpritePaths(const SpriteCatalog& catalog,
                                                        const ActorLook& look);
 
+// LE .IMF DU CORPS D'UN JOUEUR, `data\imf\<nom>_<sexe>.imf`, ou rien pour ce
+// qui n'en lit pas : un acteur non joueur, un objet, un accessoire seul,
+// l'habit du GM.
+//
+// ⚠ SON NOM N'EST PAS CELUI DU CORPS : le client le prend dans une table à
+// part, où un métier avancé reprend souvent le fichier de son métier de base.
+// Un métier que la table ne nomme pas lit celui du novice.
+[[nodiscard]] std::optional<std::string> BodyImfPath(const ActorLook& look);
+
 // La tête d'un joueur.
 [[nodiscard]] std::string HeadSpritePath(const ActorLook& look);
 

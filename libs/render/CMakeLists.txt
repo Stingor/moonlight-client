@@ -106,6 +106,7 @@ add_library(ro_render STATIC
     src/companion_cart.cpp
     src/companion_falcon.cpp
     src/client_tables.cpp
+    src/client_tables_imf.cpp
     src/creature_motion.cpp
     src/creature_projectiles.cpp
     src/cursor.cpp
@@ -599,6 +600,7 @@ add_library(ro_render STATIC
     src/sprite_catalog_dual.cpp
     src/sprite_catalog_gm.cpp
     src/sprite_catalog_head.cpp
+    src/sprite_catalog_imf.cpp
     src/sprite_catalog_mercenary.cpp
     src/sprite_catalog_mount.cpp
     src/sprite_catalog_palette.cpp
