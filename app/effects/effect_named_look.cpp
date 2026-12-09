@@ -225,7 +225,7 @@ void EffectsInPlay::PlayStateNamedValues(const ro::sim::World& world, const MapS
         if (entry.name_takes_value) {
           // ⚠ LE NOM FORMÉ NE VIT QUE LE TEMPS DE CET APPEL : c'est celui de la
           // fiche qui se garde.
-          const ro::formats::NamedEffect* record =
+          const ro::vfs::NamedEffect* record =
               NamedEffectFor(WithValue(entry.name, state_values.first));
           if (record != nullptr) {
             PlayNamedEntry(record->name, entry.verb, id, false, placed, entry.anchor, false,

@@ -1,0 +1,3070 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Les effets que le client désigne par un nom
+#
+#  Tiré de data\contentdata\effectdata\ez2streffect.bson de l'installation (lu dans data-2025-07-16.grf) : une
+#  table de Gravity, que ce dépôt ne revendique pas comme sienne.
+#  La source est du BSON et non du texte ; seuls ses champs lus sont repris.
+#
+#  Fichier produit par scripts/yaml_tables/install_text_tables.py.
+#  Ne pas éditer à la main :
+#      python scripts/yaml_tables/install_text_tables.py --client <dossier client> \
+#          --table named_effects
+#
+#  effects : nom de l'effet, en minuscules, rangé dans l'ordre du client (octet
+#            par octet) -> sa fiche. Un champ absent vaut son défaut.
+#    file              : le .str, relatif au dossier des effets (vide : aucun)
+#    sound             : le son, relatif au dossier des sons (vide : muet)
+#    offset_x, offset_y: le décalage en unités du monde, offset_y étant la hauteur
+#                        (0)
+#    start_delay_ms    : le délai avant le départ, en millisecondes (0)
+#    quake_delay_ticks : le délai de la secousse d'écran, en tics ; -1 : aucune
+#    infinite          : l'image repart d'elle-même (false)
+#    floor, above_ui   : couchée au sol / dessinée par-dessus l'interface (false)
+#    sound_loop        : le son repart avec l'image (false)
+#    to_ground         : l'effet est posé au sol (false)
+#
+#  Lu par moonclient (ro/vfs/named_effects.h).
+#  Absent, aucun effet désigné par un nom ne paraît.
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+effects:
+  abyss_flame:
+    file: ABYSS_CHASER\ABC_ABYSS_FLAME\abyss_flame\abyss_flame.str
+    sound: effect\ABC_ABYSS_FLAME.wav
+    offset_y: 10.0
+    start_delay_ms: 150
+  abyss_flame_cast:
+    file: ABYSS_CHASER\ABC_ABYSS_FLAME\abyss_flame_cast\abyss_flame_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  abyss_flame_cast_bottom:
+    file: ABYSS_CHASER\ABC_ABYSS_FLAME\abyss_flame_cast_bottom\abyss_flame_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  abyss_flame_hit:
+    file: ABYSS_CHASER\ABC_ABYSS_FLAME\abyss_flame_hit\abyss_flame_hit.str
+    sound: effect\ABC_ABYSS_FLAME_hit.wav
+    offset_y: 6.0
+  abyss_flame_target:
+    file: ABYSS_CHASER\ABC_ABYSS_FLAME\abyss_flame_target\abyss_flame_target.str
+    sound: effect\ABC_ABYSS_FLAME_1.wav
+    offset_y: 10.0
+    start_delay_ms: 150
+  aero_sync_main:
+    file: DRUID\AT_AERO_SYNC\aero_sync_main\aero_sync_main.str
+    offset_y: 10.0
+  aero_sync_main_bottom:
+    file: DRUID\AT_AERO_SYNC\aero_sync_main_bottom\aero_sync_main_bottom.str
+    offset_y: 10.0
+    floor: true
+  aero_sync_sync:
+    file: DRUID\AT_AERO_SYNC\aero_sync_sync\aero_sync_sync.str
+    sound: effect\DRUID\AT_AERO_SYNC.wav
+    offset_y: 15.0
+  ain_rhapsody:
+    file: ain_rhapsody\ain_rhapsody\ain_rhapsody.str
+    sound: effect\TR_AIN_RHAPSODY.wav
+    offset_y: 14.0
+  ain_rhapsody_cast:
+    file: ain_rhapsody\ain_rhapsody_cast\ain_rhapsody_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 9.0
+  akumukesu:
+    file: SHINKIRO_SHIRANUI\SS_AKUMUKESU\akumukesu.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_AKUMUKESU.wav
+    offset_y: 10.0
+  alpha_claw:
+    file: DRUID\AT_ALPHA_CLAW\alpha_claw\alpha_claw.str
+    sound: effect\DRUID\AT_ALPHA_CLAW.wav
+    offset_y: 10.0
+  alpha_phase:
+    file: DRUID\AT_ALPHA_PHASE\alpha_phase\alpha_phase.str
+    sound: effect\DRUID\AT_ALPHA_PHASE.wav
+    offset_y: 15.0
+  ankokuryuuakumu_00:
+    file: SHINKIRO_SHIRANUI\SS_ANKOKURYUUAKUMU\ankokuryuuakumu_00\ankokuryuuakumu_00.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_ANKOKURYUUAKUMU.wav
+    offset_y: 5.0
+    floor: true
+  ankokuryuuakumu_01:
+    file: SHINKIRO_SHIRANUI\SS_ANKOKURYUUAKUMU\ankokuryuuakumu_01\ankokuryuuakumu_01.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_ANKOKURYUUAKUMU_1.wav
+    offset_y: 5.0
+  antenpou:
+    file: SHINKIRO_SHIRANUI\SS_ANTENPOU\antenpou.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_ANTENPOU.wav
+    offset_y: 5.0
+    floor: true
+  apex_phase:
+    file: DRUID\AT_APEX_PHASE\apex_phase\apex_phase.str
+    sound: effect\DRUID\AT_APEX_PHASE.wav
+    offset_y: 13.0
+  arbitrium_hit:
+    file: CARDINAL\CD_LEX_EXPIATRIX\arbitrium_hit\arbitrium_hit.str
+    offset_y: 5.0
+  around_flower:
+    file: DRUID\DR_AROUND_FLOWER\around_flower\around_flower.str
+    sound: effect\DRUID\DR_AROUND_FLOWER.wav
+    offset_y: 10.0
+  around_flower_bottom:
+    file: DRUID\DR_AROUND_FLOWER\around_flower_bottom\around_flower_bottom.str
+    offset_y: 10.0
+    floor: true
+  attack_00:
+    file: DRUID\WERERAPTOR_ATTACK\attack_00\attack_00.str
+    offset_y: 2.0
+  attack_01:
+    file: DRUID\WERERAPTOR_ATTACK\attack_01\attack_01.str
+    offset_y: 5.0
+  attack_02:
+    file: DRUID\WERERAPTOR_ATTACK\attack_02\attack_02.str
+    offset_y: 10.0
+  auto_firing_launcher:
+    file: NIGHT_WATCH\NW_AUTO_FIRING_LAUNCHER\auto_firing_launcher\auto_firing_launcher.str
+    sound: effect\NIGHT_WATCH\nw_auto_firing_launcher.wav
+    offset_y: 10.0
+  auto_firing_launcher_bottom:
+    file: NIGHT_WATCH\NW_AUTO_FIRING_LAUNCHER\auto_firing_launcher_bottom\auto_firing_launcher_bottom.str
+    offset_y: 10.0
+    floor: true
+  babyshark:
+    file: babyshark\babyshark.str
+    sound: effect\boglebogle.wav
+    offset_y: 12.0
+  basic_grenade:
+    file: NIGHT_WATCH\NW_BASIC_GRENADE\basic_grenade\basic_grenade.str
+    sound: effect\NIGHT_WATCH\nw_basic_grenade.wav
+    offset_y: 10.0
+  basic_grenade_bottom:
+    file: NIGHT_WATCH\NW_BASIC_GRENADE\basic_grenade_bottom\basic_grenade_bottom.str
+    offset_y: 10.0
+    floor: true
+  blazing_flame_blast:
+    file: INQUISITOR\IQ_BLAZING_FLAME_BLAST\blazing_flame_blast\blazing_flame_blast.str
+    sound: effect\IQ_BLAZING_FLAME_BLAST.wav
+    offset_y: 10.0
+    start_delay_ms: 200
+  blazing_flame_blast_cast:
+    file: INQUISITOR\IQ_BLAZING_FLAME_BLAST\blazing_flame_blast_cast\blazing_flame_blast_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  blazing_flame_blast_cast_bottom:
+    file: INQUISITOR\IQ_BLAZING_FLAME_BLAST\blazing_flame_blast_cast_bottom\blazing_flame_blast_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  blazing_flame_blast_hit:
+    file: INQUISITOR\IQ_BLAZING_FLAME_BLAST\blazing_flame_blast_hit\blazing_flame_blast_hit.str
+    sound: effect\IQ_BLAZING_FLAME_BLAST_hit.wav
+    offset_y: 8.0
+  blessing_of_mystical_creatures:
+    file: SPIRIT_HANDLER\SH_BLESSING_OF_MYSTICAL_CREATURES\blessing_of_mystical_creatures.str
+    sound: effect\SPIRIT_HANDLER\SH_BLESSING_OF_MYSTICAL_CREATURES.wav
+    offset_y: 10.0
+  blood_howling:
+    file: DRUID\DR_BLOOD_HOWLING\blood_howling\blood_howling.str
+    sound: effect\DRUID\DR_BLOOD_HOWLING.wav
+    offset_y: 12.0
+  breakinglimit:
+    file: HYPER_NOVICE\HN_BREAKINGLIMIT\breakinglimit\breakinglimit.str
+    sound: effect\HYPER_NOVICE\hn_breakinglimit.wav
+    offset_y: 12.0
+  breakinglimit_buff:
+    file: HYPER_NOVICE\HN_BREAKINGLIMIT\breakinglimit_buff\breakinglimit_buff.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  brokenheaven:
+    file: INQUISITOR\IQ_BROKENHEAVEN\brokenheaven\brokenheaven.str
+    sound: effect\IQ_BROKENHEAVEN.wav
+    offset_y: 11.0
+  burning_flame:
+    file: ELEMENTAL_MASTER\EM_BURNING_FLAME\burning_flame\burning_flame.str
+    sound: effect\EM_BURNING_FLAME.wav
+    offset_y: 9.0
+  burning_flame_bottom:
+    file: ELEMENTAL_MASTER\EM_BURNING_FLAME\burning_flame_bottom\burning_flame_bottom.str
+    offset_y: 9.0
+    floor: true
+  burning_flame_hit:
+    file: ELEMENTAL_MASTER\EM_BURNING_FLAME\burning_flame_hit\burning_flame_hit.str
+    offset_y: 8.0
+  calumitygale:
+    file: WINDHAWK\CALAMITYGALE\calumitygale\calumitygale.str
+    sound: effect\WH_CALAMITYGALE.wav
+    offset_y: 11.0
+  calumitygale_cast:
+    file: WINDHAWK\CALAMITYGALE\calumitygale_cast\calumitygale_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 11.0
+  calumitygale_loop:
+    file: WINDHAWK\CALAMITYGALE\calumitygale_loop\calumitygale_loop.str
+    offset_y: 11.0
+    infinite: true
+  chargingpierce_cast:
+    file: DRAGON_KNIGHT\DK_CHARGINGPIERCE\chargingpierce_cast\chargingpierce_cast.str
+    sound: effect\DK_CHARGINGPIERCE2.wav
+    offset_y: 10.0
+  chargingpierce_cast_bottom:
+    file: DRAGON_KNIGHT\DK_CHARGINGPIERCE\chargingpierce_cast_bottom\chargingpierce_cast_bottom.str
+    offset_y: 8.0
+    floor: true
+  chargingpierce_hit:
+    file: DRAGON_KNIGHT\DK_CHARGINGPIERCE\chargingpierce_hit\chargingpierce_hit.str
+    sound: effect\DK_CHARGINGPIERCE1.wav
+    offset_y: 8.0
+  chasing_break:
+    file: ABYSS_CHASER\ABC_CHASING_BREAK\chasing_break\chasing_break.str
+    sound: effect\ABC_CHASING_BREAK.wav
+    offset_y: 5.0
+  chasing_break_hit:
+    file: abyss_dagger\abyss_dagger_hit\abyss_dagger_hit.str
+    offset_y: 5.0
+  chasing_shot_cast:
+    file: ABYSS_CHASER\ABC_CHASING_SHOT\chasing_shot_cast\chasing_shot_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 12.0
+  chasing_shot_cast_bottom:
+    file: ABYSS_CHASER\ABC_CHASING_SHOT\chasing_shot_cast_bottom\chasing_shot_cast_bottom.str
+    offset_y: 12.0
+  chasing_shot_hit:
+    file: ABYSS_CHASER\ABC_CHASING_SHOT\chasing_shot_hit\chasing_shot_hit.str
+    offset_y: 5.0
+  chasing_shot_hitsub:
+    file: ABYSS_CHASER\ABC_CHASING_SHOT\chasing_shot_hitsub\chasing_shot_hitsub.str
+    offset_y: 11.0
+  chasing_shot_single:
+    file: ABYSS_CHASER\ABC_CHASING_SHOT\chasing_shot_single\chasing_shot_single.str
+    sound: effect\ABC_CHASING_SHOT.wav
+  chilling_blast:
+    file: DRUID\AT_CHILLING_BLAST\chilling_blast\chilling_blast.str
+    sound: effect\DRUID\AT_CHILLING_BLAST.wav
+    offset_y: 10.0
+  chilling_blast_bottom:
+    file: DRUID\AT_CHILLING_BLAST\chilling_blast_bottom\chilling_blast_bottom.str
+    offset_y: 10.0
+    floor: true
+  chop_chop:
+    file: DRUID\KR_CHOP_CHOP\chop_chop\chop_chop.str
+    offset_y: 7.0
+  chop_chop_sub:
+    file: DRUID\KR_CHOP_CHOP\chop_chop_sub\chop_chop_sub.str
+    sound: effect\DRUID\KR_CHOP_CHOP.wav
+    offset_y: 7.0
+  chul_ho_battering:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_BATTERING\chul_ho_battering\chul_ho_battering.str
+    sound: effect\SPIRIT_HANDLER\SH_CHUL_HO_BATTERING.wav
+    offset_y: 11.0
+    start_delay_ms: 160
+  chul_ho_battering_bottom:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_BATTERING\chul_ho_battering_bottom\chul_ho_battering_bottom.str
+    offset_y: 10.0
+    floor: true
+  chul_ho_battering_cast:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_BATTERING\chul_ho_battering_cast\chul_ho_battering_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  chul_ho_battering_hit:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_BATTERING\chul_ho_battering_hit\chul_ho_battering_hit.str
+    sound: effect\SPIRIT_HANDLER\SH_CHUL_HO_BATTERING_hit.wav
+    offset_y: 5.0
+  chul_ho_sonic_claw:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw\chul_ho_sonic_claw.str
+    sound: effect\SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW.wav
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_1:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_1.str
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_11:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_11.str
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_12:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_12.str
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_3:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_3.str
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_5:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_5.str
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_6:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_6.str
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_7:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_7.str
+    offset_y: 10.0
+  chul_ho_sonic_claw_wave_9:
+    file: SPIRIT_HANDLER\SH_CHUL_HO_SONIC_CLAW\chul_ho_sonic_claw_wave\chul_ho_sonic_claw_wave_9.str
+    offset_y: 10.0
+  circle_directions_elements:
+    file: SOUL_ASCETIC\SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS\circle_directions_elements\circle_directions_elements.str
+    sound: effect\SOUL_ASCETIC\soa_circle_directions_elements.wav
+    offset_y: 13.0
+    floor: true
+  circle_directions_elements_loop:
+    file: SOUL_ASCETIC\SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS\circle_directions_elements_loop\circle_directions_elements_loop.str
+    offset_y: 13.0
+    start_delay_ms: 800
+    infinite: true
+    floor: true
+  claw_wave:
+    file: DRUID\KR_CLAW_WAVE\claw_wave\claw_wave.str
+    sound: effect\DRUID\KR_CLAW_WAVE.wav
+    offset_y: 10.0
+  colors_of_hyun_rok_darkness:
+    file: SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK\colors_of_hyun_rok_darkness\colors_of_hyun_rok_darkness.str
+    sound: effect\SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK.wav
+    offset_y: 7.0
+  colors_of_hyun_rok_earth:
+    file: SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK\colors_of_hyun_rok_earth\colors_of_hyun_rok_earth.str
+    sound: effect\SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK.wav
+    offset_y: 7.0
+  colors_of_hyun_rok_fire:
+    file: SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK\colors_of_hyun_rok_fire\colors_of_hyun_rok_fire.str
+    sound: effect\SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK.wav
+    offset_y: 7.0
+  colors_of_hyun_rok_reset:
+    file: SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK\colors_of_hyun_rok_reset\colors_of_hyun_rok_reset.str
+    sound: effect\SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK01.wav
+    offset_y: 7.0
+  colors_of_hyun_rok_saint:
+    file: SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK\colors_of_hyun_rok_saint\colors_of_hyun_rok_saint.str
+    sound: effect\SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK.wav
+    offset_y: 7.0
+  colors_of_hyun_rok_water:
+    file: SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK\colors_of_hyun_rok_water\colors_of_hyun_rok_water.str
+    sound: effect\SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK.wav
+    offset_y: 7.0
+  colors_of_hyun_rok_wind:
+    file: SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK\colors_of_hyun_rok_wind\colors_of_hyun_rok_wind.str
+    sound: effect\SPIRIT_HANDLER\SH_COLORS_OF_HYUN_ROK.wav
+    offset_y: 7.0
+  corruptundead:
+    file: MONSTER\NPC_CORRUPTUNDEAD\corruptundead\corruptundead.str
+    sound: effect\NPC_CORRUPTUNDEAD.wav
+    offset_y: 10.0
+  corruptundead_bottom:
+    file: MONSTER\NPC_CORRUPTUNDEAD\corruptundead_bottom\corruptundead_bottom.str
+    offset_y: 10.0
+    floor: true
+  crescivebolt:
+    file: WINDHAWK\CRESCIVE_BOLT\crescivebolt\crescivebolt.str
+    sound: effect\WH_CRESCIVE_BOLT.wav
+    offset_y: 5.0
+  crescivebolt_cast:
+    file: WINDHAWK\CRESCIVE_BOLT\crescivebolt_cast\crescivebolt_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 11.0
+  crescivebolt_hit:
+    file: WINDHAWK\CRESCIVE_BOLT\crescivebolt_hit\crescivebolt_hit.str
+    offset_y: 5.0
+  cross_slash:
+    file: SHADOW_CROSS\SHC_CROSS_SLASH\cross_slash\cross_slash.str
+    sound: effect\SHC_CROSS_SLASH.wav
+    offset_y: 11.0
+  cross_slash_hit:
+    file: SHADOW_CROSS\SHC_SHADOW_STAB\shadow_stab_hit1\shadow_stab_hit1.str
+    sound: effect\SHC_CROSS_SLASH_hit.wav
+    offset_y: 5.0
+  cruel_bite:
+    file: DRUID\DR_CRUEL_BITE\cruel_bite\cruel_bite.str
+    sound: effect\DRUID\DR_CRUEL_BITE.wav
+    offset_y: 10.0
+  cutting_wind:
+    file: DRUID\DR_CUTTING_WIND\cutting_wind\cutting_wind.str
+    sound: effect\DRUID\DR_CUTTING_WIND.wav
+    offset_y: 5.0
+  cutting_wind_hit:
+    file: DRUID\DR_CUTTING_WIND\cutting_wind_hit\cutting_wind_hit.str
+    offset_y: 5.0
+  dancing_knife_cast:
+    file: SHADOW_CROSS\SHC_DANCING_KNIFE\dancing_knife_cast\dancing_knife_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 7.0
+  dancing_knife_cast_bottom:
+    file: SHADOW_CROSS\SHC_DANCING_KNIFE\dancing_knife_cast_bottom\dancing_knife_cast_bottom.str
+    offset_y: 7.0
+    floor: true
+  dancing_knife_hit:
+    file: abyss_dagger\abyss_dagger_hit\abyss_dagger_hit.str
+    offset_y: 7.0
+  dancing_knife_skill_begin:
+    file: SHADOW_CROSS\SHC_DANCING_KNIFE\dancing_knife\dancing_knife_skill_begin.str
+    sound: effect\SHC_DANCING_KNIFE.wav
+    offset_y: 7.0
+  dancing_knife_skill_bottom_begin:
+    file: SHADOW_CROSS\SHC_DANCING_KNIFE\dancing_knife_bottom\dancing_knife_skill_bottom_begin.str
+    offset_y: 7.0
+    floor: true
+  dancing_knife_skill_bottom_loop:
+    file: SHADOW_CROSS\SHC_DANCING_KNIFE\dancing_knife_bottom\dancing_knife_skill_bottom_loop.str
+    offset_y: 7.0
+    start_delay_ms: 656
+    infinite: true
+    floor: true
+  dancing_knife_skill_loop:
+    file: SHADOW_CROSS\SHC_DANCING_KNIFE\dancing_knife\dancing_knife_skill_loop.str
+    offset_y: 7.0
+    start_delay_ms: 656
+    infinite: true
+  divinus_flos:
+    file: CARDINAL\CD_DIVINUS_FLOS\divinus_flos\divinus_flos.str
+    sound: effect\CD_DIVINUS_FLOS.wav
+    offset_y: 12.0
+  divinus_flos_bottom:
+    file: CARDINAL\CD_DIVINUS_FLOS\divinus_flos_bottom\divinus_flos_bottom.str
+    offset_y: 12.0
+    floor: true
+  divinus_flos_cast:
+    file: CARDINAL\CD_DIVINUS_FLOS\divinus_flos_cast\divinus_flos_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  divinus_flos_cast_bottom:
+    file: CARDINAL\CD_DIVINUS_FLOS\divinus_flos_cast_bottom\divinus_flos_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  divinus_flos_hit:
+    file: CARDINAL\CD_DIVINUS_FLOS\divinus_flos_hit\divinus_flos_hit.str
+    sound: effect\CD_DIVINUS_FLOS_hit.wav
+    offset_y: 6.0
+  double_bowlingbash:
+    file: HYPER_NOVICE\HN_DOUBLEBOWLINGBASH\double_bowlingbash.str
+    sound: effect\HYPER_NOVICE\hn_double_bowlingbash.wav
+    offset_y: 10.0
+  double_slash:
+    file: DRUID\KR_DOUBLE_SLASH\double_slash\double_slash.str
+    sound: effect\DRUID\KR_DOUBLE_SLASH.wav
+    offset_y: 10.0
+  dr_hit_wereraptor:
+    file: DRUID\DR_HIT\dr_hit_wereraptor\dr_hit_wereraptor.str
+    offset_y: 5.0
+  dr_hit_werewolf:
+    file: DRUID\DR_HIT\dr_hit_werewolf\dr_hit_werewolf.str
+    offset_y: 5.0
+  dragonic_breath:
+    file: DRAGON_KNIGHT\DRAGONIC_BREATH\dragonic_breath\dragonic_breath.str
+    sound: effect\dk_dragonic_breath.wav
+    offset_y: 10.0
+  dragonic_breath_bottom:
+    file: DRAGON_KNIGHT\DRAGONIC_BREATH\dragonic_breath_bottom\dragonic_breath_bottom.str
+    sound: effect\dk_dragonic_breath_bottom.wav
+    offset_y: 10.0
+    floor: true
+  dragonic_breath_hit:
+    file: DRAGON_KNIGHT\DRAGONIC_BREATH\dragonic_breath_hit\dragonic_breath_hit.str
+    offset_y: 10.0
+  dragonic_pierce_bottom:
+    file: DRAGON_KNIGHT\DK_DRAGONIC_PIERCE\dragonic_pierce_bottom\dragonic_pierce_bottom.str
+    sound: effect\DK_DRAGONIC_PIERCE.wav
+    offset_y: 12.0
+    floor: true
+  dragonic_pierce_cast:
+    file: DRAGON_KNIGHT\DK_DRAGONIC_PIERCE\dragonic_pierce_cast\dragonic_pierce_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 5.0
+  dragonic_pierce_hit:
+    file: DRAGON_KNIGHT\DK_DRAGONIC_PIERCE\dragonic_pierce_hit\dragonic_pierce_hit.str
+    sound: effect\DK_DRAGONIC_PIERCE_hit.wav
+    offset_y: 10.0
+  dragonic_pierce_hit_bottom:
+    file: DRAGON_KNIGHT\DK_DRAGONIC_PIERCE\dragonic_pierce_hit_bottom\dragonic_pierce_hit_bottom.str
+    offset_y: 10.0
+    floor: true
+  dragonic_pierce_horizon:
+    file: DRAGON_KNIGHT\DK_DRAGONIC_PIERCE\dragonic_pierce_horizon\dragonic_pierce_horizon.str
+    sound: effect\DK_DRAGONIC_PIERCE.wav
+    offset_y: 12.0
+  dragonic_pierce_vertical:
+    file: DRAGON_KNIGHT\DK_DRAGONIC_PIERCE\dragonic_pierce_vertical\dragonic_pierce_vertical.str
+    sound: effect\DK_DRAGONIC_PIERCE.wav
+    floor: true
+  dust_explosion:
+    file: BIOLO\BO_DUST_EXPLOSION\dust_explosion\dust_explosion.str
+    sound: effect\bo_explosive_powder.wav
+  dust_explosion_hit:
+    file: BIOLO\BO_DUST_EXPLOSION\dust_explosion_hit\dust_explosion_hit.str
+    offset_y: 12.0
+  dust_explosion_hit_bottom:
+    file: BIOLO\BO_DUST_EXPLOSION\dust_explosion_hit_bottom\dust_explosion_hit_bottom.str
+    offset_y: 12.0
+    floor: true
+  earth_drill:
+    file: DRUID\KR_EARTH_DRILL\earth_drill\earth_drill.str
+    sound: effect\DRUID\KR_EARTH_DRILL.wav
+    offset_y: 10.0
+  earth_drill_bottom:
+    file: DRUID\KR_EARTH_DRILL\earth_drill_bottom\earth_drill_bottom.str
+    offset_y: 10.0
+    floor: true
+  earth_flower:
+    file: DRUID\DR_EARTH_FLOWER\earth_flower\earth_flower.str
+    sound: effect\DRUID\DR_EARTH_FLOWER.wav
+    offset_y: 10.0
+  earth_flower_bottom:
+    file: DRUID\DR_EARTH_FLOWER\earth_flower_bottom\earth_flower_bottom.str
+    offset_y: 10.0
+    floor: true
+  earth_stamp:
+    file: DRUID\KR_EARTH_STAMP\earth_stamp\earth_stamp.str
+    sound: effect\DRUID\KR_EARTH_STAMP.wav
+    offset_y: 10.0
+  earth_stamp_bottom:
+    file: DRUID\KR_EARTH_STAMP\earth_stamp_bottom\earth_stamp_bottom.str
+    offset_y: 10.0
+    floor: true
+  effligo_hit:
+    file: effligo\effligo_hit\effligo_hit.str
+    offset_y: 6.0
+  efst_insane_01:
+    file: DRUID\EFST_INSANE_01~03\efst_insane_01~03\efst_insane_01.str
+    offset_y: 10.0
+  efst_insane_02:
+    file: DRUID\EFST_INSANE_01~03\efst_insane_01~03\efst_insane_02.str
+    offset_y: 10.0
+  efst_insane_03:
+    file: DRUID\EFST_INSANE_01~03\efst_insane_01~03\efst_insane_03.str
+    offset_y: 10.0
+  efst_insane_bottom_01:
+    file: DRUID\EFST_INSANE_01~03\efst_insane_bottom_01~03\efst_insane_bottom_01.str
+    offset_y: 10.0
+    floor: true
+  efst_insane_bottom_02:
+    file: DRUID\EFST_INSANE_01~03\efst_insane_bottom_01~03\efst_insane_bottom_02.str
+    offset_y: 10.0
+    floor: true
+  efst_insane_bottom_03:
+    file: DRUID\EFST_INSANE_01~03\efst_insane_bottom_01~03\efst_insane_bottom_03.str
+    offset_y: 10.0
+    floor: true
+  efst_nightmare:
+    file: SHINKIRO_SHIRANUI\EFST_NIGHTMARE\efst_nightmare.str
+    offset_y: 10.0
+    infinite: true
+  elemental_integration:
+    file: ELEMENTAL_MASTER\EM_ELEMENTAL_INTEGRATION\elemental_integration\elemental_integration.str
+    sound: effect\EM_ELEMENTAL_INTEGRATION.wav
+    offset_y: 11.0
+  elemental_integration_bottom:
+    file: ELEMENTAL_MASTER\EM_ELEMENTAL_INTEGRATION\elemental_integration_bottom\elemental_integration_bottom.str
+    offset_y: 11.0
+    floor: true
+  enchanting_shadow:
+    file: SHADOW_CROSS\SHC_ENCHANTING_SHADOW\enchanting_shadow\enchanting_shadow.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  enchanting_shadow_bottom:
+    file: SHADOW_CROSS\SHC_ENCHANTING_SHADOW\enchanting_shadow_bottom\enchanting_shadow_bottom.str
+    offset_y: 10.0
+    floor: true
+  energy_cannonade:
+    file: MEISTER\MT_ENERGY_CANNONADE\energy_cannonade\energy_cannonade.str
+    sound: effect\MT_ENERGY_CANNONADE.wav
+    offset_y: 5.0
+  energy_cannonade_cast:
+    file: MEISTER\MT_ENERGY_CANNONADE\energy_cannonade_cast\energy_cannonade_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+    floor: true
+  energy_cannonade_cast_bottom:
+    file: MEISTER\MT_ENERGY_CANNONADE\energy_cannonade_cast_bottom\energy_cannonade_cast_bottom.str
+    offset_y: 11.0
+    floor: true
+  energy_cannonade_hit:
+    file: MEISTER\MT_ENERGY_CANNONADE\energy_cannonade_hit\energy_cannonade_hit.str
+    sound: effect\MT_ENERGY_CANNONADE_HIT.wav
+    offset_y: 5.0
+  energy_cannonade_hit_big:
+    file: MEISTER\MT_ENERGY_CANNONADE\energy_cannonade_hit\energy_cannonade_hit_big.str
+    offset_y: 5.0
+  energy_conversion:
+    file: ARCHMAGE\AG_ENERGY_CONVERSION\energy_conversion\energy_conversion.str
+    sound: effect\AG_ENERGY_CONVERSION.wav
+    offset_y: 12.0
+  energy_conversion_cast:
+    file: ARCHMAGE\AG_ENERGY_CONVERSION\energy_conversion_cast\energy_conversion_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+  energy_conversion_cast_bottom:
+    file: ARCHMAGE\AG_ENERGY_CONVERSION\energy_conversion_cast_bottom\energy_conversion_cast_bottom.str
+    offset_y: 11.0
+    floor: true
+  enrage_raptor:
+    file: DRUID\DR_ENRAGE_RAPTOR\enrage_raptor\enrage_raptor.str
+    sound: effect\DRUID\DR_ENRAGE_RAPTOR.wav
+    offset_y: 13.0
+  enrage_wolf:
+    file: DRUID\DR_ENRAGE_WOLF\enrage_wolf\enrage_wolf.str
+    sound: effect\DRUID\DR_ENRAGE_WOLF.wav
+    offset_y: 10.0
+  exorcism_of_malicuous_soul:
+    file: SOUL_ASCETIC\SOA_EXORCISM_OF_MALICIOUS_SOUL\exorcism_of_malicuous_soul.str
+    sound: effect\SOUL_ASCETIC\soa_exorcism_of_malicuous_soul.wav
+    offset_y: 13.0
+    floor: true
+  explosionblaster_hit:
+    file: 4ig_explosionblaster\explosionblaster_hit\explosionblaster_hit.str
+    offset_y: 7.0
+  explosive_powder:
+    file: BIOLO\EXPLOSIVE_POWDER\explosive_powder\explosive_powder.str
+    sound: effect\bo_explosive_powder.wav
+    offset_y: 10.0
+  feather_sprinkle:
+    file: DRUID\KR_FEATHER_SPRINKLE\feather_sprinkle\feather_sprinkle.str
+    sound: effect\DRUID\KR_FEATHER_SPRINKLE.wav
+    offset_y: 10.0
+  feather_sprinkle_bottom:
+    file: DRUID\KR_FEATHER_SPRINKLE\feather_sprinkle_bottom\feather_sprinkle_bottom.str
+    offset_y: 10.0
+  feral_claw:
+    file: DRUID\AT_FERAL_CLAW\feral_claw\feral_claw.str
+    sound: effect\DRUID\AT_FERAL_CLAW.wav
+    offset_y: 10.0
+  field_of_kirin:
+    file: SOUL_ASCETIC\SOA_FIELD_OF_KIRIN\field_of_kirin\field_of_kirin.str
+    sound: effect\SOUL_ASCETIC\SOA_FIELD_OF_KIRIN.wav
+    offset_y: 11.0
+  flicking_tonado:
+    file: DRUID\DR_FLICKING_TONADO\flicking_tonado\flicking_tonado.str
+    sound: effect\DRUID\DR_FLICKING_TONADO.wav
+    offset_y: 10.0
+  flicking_tonado_bottom:
+    file: DRUID\DR_FLICKING_TONADO\flicking_tonado_bottom\flicking_tonado_bottom.str
+    offset_y: 10.0
+    floor: true
+  flip_flap:
+    file: DRUID\AT_FLIP_FLAP\flip_flap\flip_flap.str
+    sound: effect\DRUID\AT_FLIP_FLAP.wav
+    offset_y: 10.0
+  four_charm_earth:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_earth\four_charm_earth.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM.wav
+    offset_y: 11.0
+  four_charm_earth_bottom:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_earth_bottom\four_charm_earth_bottom.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM_EARTH.wav
+    offset_y: 11.0
+    floor: true
+  four_charm_fire:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_fire\four_charm_fire.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM.wav
+    offset_y: 11.0
+  four_charm_fire_bottom:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_fire_bottom\four_charm_fire_bottom.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM_FIRE.wav
+    offset_y: 11.0
+    floor: true
+  four_charm_ice:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_ice\four_charm_ice.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM.wav
+    offset_y: 11.0
+  four_charm_ice_bottom:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_ice_bottom\four_charm_ice_bottom.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM_WATER.wav
+    offset_y: 11.0
+    floor: true
+  four_charm_wind:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_wind\four_charm_wind.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM.wav
+    offset_y: 11.0
+  four_charm_wind_bottom:
+    file: SHINKIRO_SHIRANUI\SS_FOUR_CHARM\four_charm_wind_bottom\four_charm_wind_bottom.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FOUR_CHARM_WIND.wav
+    offset_y: 11.0
+    floor: true
+  fragment_bolt:
+    file: WINDHAWK\WH_FRAGMENT_BOLT\fragment_bolt\fragment_bolt.str
+    sound: effect\WH__FRAGMENT_BOLT.wav
+    offset_y: 11.0
+  fragment_bolt_bottom:
+    file: WINDHAWK\WH_FRAGMENT_BOLT\fragment_bolt_bottom\fragment_bolt_bottom.str
+    offset_y: 11.0
+    floor: true
+  fragment_bolt_shot:
+    file: WINDHAWK\WH_FRAGMENT_BOLT\fragment_bolt_shot\fragment_bolt_shot.str
+    offset_y: 5.0
+  frenzy_fang:
+    file: DRUID\AT_FRENZY_FANG\frenzy_fang\frenzy_fang.str
+    sound: effect\DRUID\AT_FRENZY_FANG.wav
+    offset_y: 10.0
+  frozen_fog:
+    file: DRUID\DR_FROZEN_FOG\frozen_fog\frozen_fog.str
+    offset_y: 10.0
+    infinite: true
+  frozen_hail:
+    file: ELEMENTAL_MASTER\EM_FROZEN_HAIL\frozen_hail\frozen_hail.str
+    sound: effect\EM_FROZEN_HAIL.wav
+    offset_y: 10.0
+  frozen_hail_bottom:
+    file: ELEMENTAL_MASTER\EM_FROZEN_HAIL\frozen_hail_bottom\frozen_hail_bottom.str
+    offset_y: 10.0
+    floor: true
+  fugue_des_fleches:
+    file: TROUBADOUR_TROUVERE\TR_FUGUE_DES_FLECHES\fugue_des_fleches\fugue_des_fleches.str
+    offset_y: 11.0
+  fugue_des_fleches_bottom:
+    file: TROUBADOUR_TROUVERE\TR_FUGUE_DES_FLECHES\fugue_des_fleches_bottom\fugue_des_fleches_bottom.str
+    offset_y: 11.0
+    floor: true
+  fugue_des_fleches_cast:
+    file: TROUBADOUR_TROUVERE\TR_FUGUE_DES_FLECHES\fugue_des_fleches_cast\fugue_des_fleches_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+  fugue_des_fleches_cast_bottom:
+    file: TROUBADOUR_TROUVERE\TR_FUGUE_DES_FLECHES\fugue_des_fleches_cast_bottom\fugue_des_fleches_cast_bottom.str
+    offset_y: 11.0
+    floor: true
+  fugue_des_fleches_shot:
+    file: TROUBADOUR_TROUVERE\TR_FUGUE_DES_FLECHES\fugue_des_fleches_shot\fugue_des_fleches_shot.str
+    offset_y: 11.0
+  fugue_des_fleches_shot_bottom:
+    file: TROUBADOUR_TROUVERE\TR_FUGUE_DES_FLECHES\fugue_des_fleches_shot_bottom\fugue_des_fleches_shot_bottom.str
+    offset_y: 11.0
+    floor: true
+  furios_storm_a:
+    file: DRUID\AT_FURIOS_STORM\furios_storm_a\furios_storm_a.str
+    sound: effect\DRUID\AT_FURIOS_STORM.wav
+    offset_y: 10.0
+  furios_storm_a_bottom:
+    file: DRUID\AT_FURIOS_STORM\furios_storm_a_bottom\furios_storm_a_bottom.str
+    offset_y: 10.0
+    floor: true
+  furios_storm_b:
+    file: DRUID\AT_FURIOS_STORM\furios_storm_b\furios_storm_b.str
+    sound: effect\DRUID\AT_FURIOS_STORM.wav
+    offset_y: 10.0
+  furios_storm_b_bottom:
+    file: DRUID\AT_FURIOS_STORM\furios_storm_b_bottom\furios_storm_b_bottom.str
+    offset_y: 10.0
+    floor: true
+  fuumakouchiku:
+    file: SHINKIRO_SHIRANUI\SS_FUUMAKOUCHIKU\fuumakouchiku\fuumakouchiku.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FUUMAKOUCHIKU.wav
+    offset_y: 7.0
+  fuumakouchiku_blasting:
+    file: SHINKIRO_SHIRANUI\SS_FUUMAKOUCHIKU\fuumakouchiku_blasting\fuumakouchiku_blasting.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FUUMAKOUCHIKU_BLAST.wav
+    offset_y: 5.0
+  galestorm_cast:
+    file: galestorm\galestorm_cast\galestorm_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  galestorm_hit:
+    file: galestorm\galestorm_hit\galestorm_hit.str
+    offset_y: 7.0
+  gef_nocturn:
+    file: gef_nocturn\gef_nocturn\gef_nocturn.str
+    sound: effect\TR_GEF_NOCTURN.wav
+    offset_y: 15.0
+  gef_nocturn_cast:
+    file: gef_nocturn\gef_nocturn_cast\gef_nocturn_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 9.0
+  gef_nocturn_cast_bottom:
+    file: gef_nocturn\gef_nocturn_cast_bottom\gef_nocturn_cast_bottom.str
+    offset_y: 9.0
+    floor: true
+  gender_change:
+    file: EFST_GENDER_CHANGE\gender_change\gender_change.str
+    offset_y: 14.0
+  gender_change_cast:
+    file: EFST_GENDER_CHANGE\gender_change_cast\gender_change_cast.str
+    offset_y: 14.0
+  gender_change_loop:
+    file: EFST_GENDER_CHANGE\gender_change_loop\gender_change_loop.str
+    offset_y: 14.0
+    start_delay_ms: 348
+    infinite: true
+  glacier_monolith_end:
+    file: DRUID\AT_GLACIER_MONOLITH\glacier_monolith_end\glacier_monolith_end.str
+    sound: effect\DRUID\AT_GLACIER_MONOLITH_END.wav
+    offset_y: 10.0
+  glacier_monolith_end_bottom:
+    file: DRUID\AT_GLACIER_MONOLITH\glacier_monolith_end_bottom\glacier_monolith_end_bottom.str
+    offset_y: 10.0
+    floor: true
+  glacier_monolith_loop:
+    file: DRUID\AT_GLACIER_MONOLITH\glacier_monolith_loop\glacier_monolith_loop.str
+    offset_y: 10.0
+    infinite: true
+  glacier_monolith_loop_bottom:
+    file: DRUID\AT_GLACIER_MONOLITH\glacier_monolith_loop_bottom\glacier_monolith_loop_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  glacier_monolith_start:
+    file: DRUID\AT_GLACIER_MONOLITH\glacier_monolith_start\glacier_monolith_start.str
+    sound: effect\DRUID\AT_GLACIER_MONOLITH_START.wav
+    offset_y: 10.0
+  glacier_monolith_start_bottom:
+    file: DRUID\AT_GLACIER_MONOLITH\glacier_monolith_start_bottom\glacier_monolith_start_bottom.str
+    offset_y: 10.0
+    floor: true
+  glacier_nova:
+    file: DRUID\AT_GLACIER_NOVA\glacier_nova\glacier_nova.str
+    sound: effect\DRUID\AT_GLACIER_NOVA.wav
+    offset_y: 10.0
+  glacier_shard:
+    file: DRUID\AT_GLACIER_SHARD\glacier_shard\glacier_shard.str
+    sound: effect\DRUID\AT_GLACIER_SHARD.wav
+    offset_y: 10.0
+  glacier_shard_target:
+    file: DRUID\AT_GLACIER_SHARD\glacier_shard_target\glacier_shard_target.str
+    offset_y: 10.0
+  glacier_stomp:
+    file: DRUID\AT_GLACIER_STOMP\glacier_stomp\glacier_stomp.str
+    offset_y: 10.0
+  glitch_l:
+    file: glitch_L\glitch_L\glitch_L.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  glitch_l_bottom:
+    file: glitch_L\glitch_L_bottom\glitch_L_bottom.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  glitch_m:
+    file: glitch_M\glitch_M\glitch_M.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  glitch_m_bottom:
+    file: glitch_M\glitch_M_bottom\glitch_M_bottom.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  glitch_s:
+    file: glitch_S\glitch_S\glitch_mob_S.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  glitch_s_bottom:
+    file: glitch_S\glitch_S_bottom\glitch_S_bottom.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  gravity_hole:
+    file: DRUID\AT_GRAVITY_HOLE\gravity_hole\gravity_hole.str
+    sound: effect\DRUID\AT_GRAVITY_HOLE.wav
+    offset_y: 10.0
+  gravity_hole_bottom:
+    file: DRUID\AT_GRAVITY_HOLE\gravity_hole_bottom\gravity_hole_bottom.str
+    offset_y: 10.0
+    floor: true
+  grenade_fragment_darkness:
+    file: NIGHT_WATCH\NW_GRENADE_FRAGMENT\grenade_fragment_darkness\grenade_fragment_darkness.str
+    sound: effect\NIGHT_WATCH\nw_grenade_fragment_darkness.wav
+    offset_y: 10.0
+  grenade_fragment_earth:
+    file: NIGHT_WATCH\NW_GRENADE_FRAGMENT\grenade_fragment_earth\grenade_fragment_earth.str
+    sound: effect\NIGHT_WATCH\nw_grenade_fragment_earth.wav
+    offset_y: 10.0
+  grenade_fragment_fire:
+    file: NIGHT_WATCH\NW_GRENADE_FRAGMENT\grenade_fragment_fire\grenade_fragment_fire.str
+    sound: effect\NIGHT_WATCH\nw_grenade_fragment_fire.wav
+    offset_y: 10.0
+  grenade_fragment_reset:
+    file: NIGHT_WATCH\NW_GRENADE_FRAGMENT\grenade_fragment_reset\grenade_fragment_reset.str
+    sound: effect\NIGHT_WATCH\nw_grenade_fragment_reset.wav
+    offset_y: 10.0
+  grenade_fragment_saint:
+    file: NIGHT_WATCH\NW_GRENADE_FRAGMENT\grenade_fragment_saint\grenade_fragment_saint.str
+    sound: effect\NIGHT_WATCH\nw_grenade_fragment_saint.wav
+    offset_y: 10.0
+  grenade_fragment_water:
+    file: NIGHT_WATCH\NW_GRENADE_FRAGMENT\grenade_fragment_water\grenade_fragment_water.str
+    sound: effect\NIGHT_WATCH\nw_grenade_fragment_water.wav
+    offset_y: 10.0
+  grenade_fragment_wind:
+    file: NIGHT_WATCH\NW_GRENADE_FRAGMENT\grenade_fragment_wind\grenade_fragment_wind.str
+    sound: effect\NIGHT_WATCH\nw_grenade_fragment_wind.wav
+    offset_y: 10.0
+  groggy_on_loop:
+    file: HALL_OF_LIFE\NPC_GROGGY_ON\groggy_on_loop\groggy_on_loop.str
+    sound: effect\NPC_GROGGY_ON.wav
+    offset_y: 20.0
+    infinite: true
+    sound_loop: true
+  ground_bloom:
+    file: DRUID\KR_GROUND_BLOOM\ground_bloom\ground_bloom.str
+    sound: effect\DRUID\KR_GROUND_BLOOM.wav
+    offset_y: 11.5
+  ground_bloom_bottom:
+    file: DRUID\KR_GROUND_BLOOM\ground_bloom_bottom\ground_bloom_bottom.str
+    offset_y: 11.5
+    floor: true
+  ground_gravitation_bottom_loop:
+    file: HYPER_NOVICE\HN_GROUND_GRAVITATION\ground_gravitation_bottom_loop.str
+    offset_y: 12.0
+    start_delay_ms: 304
+    infinite: true
+    floor: true
+  ground_gravitation_bottom_start:
+    file: HYPER_NOVICE\HN_GROUND_GRAVITATION\ground_gravitation_bottom_start.str
+    sound: effect\HYPER_NOVICE\hn_ground_gravitation.wav
+    offset_y: 12.0
+    floor: true
+  ground_gravitation_loop:
+    file: HYPER_NOVICE\HN_GROUND_GRAVITATION\ground_gravitation_loop.str
+    offset_y: 12.0
+    start_delay_ms: 304
+    infinite: true
+  ground_gravitation_start:
+    file: HYPER_NOVICE\HN_GROUND_GRAVITATION\ground_gravitation_start.str
+    offset_y: 12.0
+  ground_grow_00:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_00.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_01:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_01.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_02:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_02.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_03:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_03.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_04:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_04.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_05:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_05.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_06:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_06.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_07:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_07.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_08:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_08.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_09:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_09.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_10:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_10.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_11:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_11.str
+    offset_y: 20.0
+    infinite: true
+  ground_grow_full:
+    file: DRUID\DR_GROUND_GROW\ground_grow\ground_grow_full.str
+    offset_y: 20.0
+    infinite: true
+  hackandslash:
+    file: DRAGON_KNIGHT\DK_HACKANDSLASHER\hackandslash\hackandslash.str
+    offset_y: 8.0
+  hackandslash_bottom:
+    file: DRAGON_KNIGHT\DK_HACKANDSLASHER\hackandslash_bottom\hackandslash_bottom.str
+    sound: effect\DK_HACKANDSLASHER.wav
+    offset_y: 10.0
+    floor: true
+  hackandslash_hit:
+    file: DRAGON_KNIGHT\DK_HACKANDSLASHER\hackandslash_hit\hackandslash_hit.str
+    offset_y: 8.0
+  hasty_fire_in_the_hole_0:
+    file: NIGHT_WATCH\NW_HASTY_FIRE_IN_THE_HOLE\hasty_fire_in_the_hole\hasty_fire_in_the_hole_5x5.str
+    sound: effect\NIGHT_WATCH\nw_hasty_fire_in_the_hole_0.wav
+    offset_y: 10.0
+  hasty_fire_in_the_hole_1:
+    file: NIGHT_WATCH\NW_HASTY_FIRE_IN_THE_HOLE\hasty_fire_in_the_hole\hasty_fire_in_the_hole_7x7.str
+    sound: effect\NIGHT_WATCH\nw_hasty_fire_in_the_hole_1.wav
+    offset_y: 10.0
+  hasty_fire_in_the_hole_2:
+    file: NIGHT_WATCH\NW_HASTY_FIRE_IN_THE_HOLE\hasty_fire_in_the_hole\hasty_fire_in_the_hole_9x9.str
+    sound: effect\NIGHT_WATCH\nw_hasty_fire_in_the_hole_2.wav
+    offset_y: 10.0
+  hasty_fire_in_the_hole_bottom_0:
+    file: NIGHT_WATCH\NW_HASTY_FIRE_IN_THE_HOLE\hasty_fire_in_the_hole_bottom\hasty_fire_in_the_hole_5x5.str
+    offset_y: 10.0
+    floor: true
+  hasty_fire_in_the_hole_bottom_1:
+    file: NIGHT_WATCH\NW_HASTY_FIRE_IN_THE_HOLE\hasty_fire_in_the_hole_bottom\hasty_fire_in_the_hole_7x7.str
+    offset_y: 10.0
+    floor: true
+  hasty_fire_in_the_hole_bottom_2:
+    file: NIGHT_WATCH\NW_HASTY_FIRE_IN_THE_HOLE\hasty_fire_in_the_hole_bottom\hasty_fire_in_the_hole_9x9.str
+    offset_y: 10.0
+    floor: true
+  hells_drive_00:
+    file: HYPER_NOVICE\HN_HELLS_DRIVE\hells_drive_00.str
+    sound: effect\HYPER_NOVICE\hn_hells_drive_00.wav
+  hells_drive_01:
+    file: HYPER_NOVICE\HN_HELLS_DRIVE\hells_drive_01.str
+    sound: effect\HYPER_NOVICE\hn_hells_drive_01.wav
+  hells_drive_02:
+    file: HYPER_NOVICE\HN_HELLS_DRIVE\hells_drive_02.str
+    sound: effect\HYPER_NOVICE\hn_hells_drive_02.wav
+  hells_drive_bottom:
+    file: HYPER_NOVICE\HN_HELLS_DRIVE\hells_drive_bottom.str
+    floor: true
+  hiddencard:
+    file: NIGHT_WATCH\NW_HIDDEN_CARD\hidden_card\hiddencard.str
+    sound: effect\NIGHT_WATCH\nw_hidden_card.wav
+    offset_y: 10.0
+  hiddencard_thunder:
+    file: NIGHT_WATCH\NW_HIDDEN_CARD\hidden_card_thunder\hiddencard_thunder.str
+    offset_y: 10.0
+    infinite: true
+  high_magnum_break:
+    file: HYPER_NOVICE\HN_HIGH_MAGNUM_BREAK\high_magnum_break\high_magnum_break.str
+    sound: effect\HYPER_NOVICE\HN_HIGH_MAGNUM_BREAK.wav
+    offset_y: 11.0
+    sound_loop: true
+  high_magnum_break_bottom:
+    file: HYPER_NOVICE\HN_HIGH_MAGNUM_BREAK\high_magnum_break_bottom\high_magnum_break_bottom.str
+    offset_y: 11.0
+    floor: true
+  hit_and_sliding_hit:
+    file: abyss_dagger\abyss_dagger_hit\abyss_dagger_hit.str
+    offset_y: 5.0
+  hitouakumu:
+    file: SHINKIRO_SHIRANUI\SS_HITOUAKUMU\hitouakumu\hitouakumu.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_HITOUAKUMU.wav
+    floor: true
+  hitouakumu_00:
+    file: SHINKIRO_SHIRANUI\SS_HITOUAKUMU\hitouakumu_00\hitouakumu_00.str
+  hitouakumu_01:
+    file: SHINKIRO_SHIRANUI\SS_HITOUAKUMU\hitouakumu_01\hitouakumu_01.str
+  hitouakumu_02:
+    file: SHINKIRO_SHIRANUI\SS_HITOUAKUMU\hitouakumu_02\hitouakumu_02.str
+  hogogong_strike:
+    file: SPIRIT_HANDLER\SH_HOGOGONG_STRIKE\hogogong_strike.str
+    sound: effect\SPIRIT_HANDLER\SH_HOGOGONG_STRIKE.wav
+    offset_y: 10.0
+  howling_of_chul_ho:
+    file: SPIRIT_HANDLER\SH_HOWLING_OF_CHUL_HO\howling_of_chul_ho\howling_of_chul_ho.str
+    sound: effect\SPIRIT_HANDLER\SH_HOWLING_OF_CHUL_HO.wav
+    offset_y: 10.0
+  howling_of_chul_ho_scared:
+    file: SPIRIT_HANDLER\SH_HOWLING_OF_CHUL_HO\howling_of_chul_ho_scared\howling_of_chul_ho_scared.str
+    offset_y: 10.0
+    infinite: true
+  hunger:
+    file: DRUID\DR_HUNGER\hunger\hunger.str
+    sound: effect\DRUID\DR_HUNGER.wav
+    offset_y: 13.2
+  hunger_target:
+    file: DRUID\DR_HUNGER\hunger_target\hunger_target.str
+    offset_y: 7.0
+  hyun_rok_cannon:
+    file: SPIRIT_HANDLER\SKID_SH_HYUN_ROK_CANNON\hyun_rok_cannon.str
+    sound: effect\SPIRIT_HANDLER\SH_HYUN_ROK_CANNON.wav
+    offset_y: 5.0
+  hyun_rok_spirit_power:
+    file: SPIRIT_HANDLER\SH_HYUN_ROK_SPIRIT_POWER\hyun_rok_spirit_power\hyun_rok_spirit_power.str
+    sound: effect\SPIRIT_HANDLER\SH_HYUN_ROK_SPIRIT_POWER.wav
+    offset_y: 10.0
+  hyun_rok_spirit_power_bottom:
+    file: SPIRIT_HANDLER\SH_HYUN_ROK_SPIRIT_POWER\hyun_rok_spirit_power_bottom\hyun_rok_spirit_power_bottom.str
+    offset_y: 10.0
+    floor: true
+  hyun_rok_spirit_power_cast:
+    file: SPIRIT_HANDLER\SH_HYUN_ROK_SPIRIT_POWER\hyun_rok_spirit_power_cast\hyun_rok_spirit_power_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  hyun_rok_spirit_power_cast_bottom:
+    file: SPIRIT_HANDLER\SH_HYUN_ROK_SPIRIT_POWER\hyun_rok_spirit_power_cast_bottom\hyun_rok_spirit_power_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  hyun_rok_spirit_power_hit:
+    file: SPIRIT_HANDLER\SH_HYUN_ROK_SPIRIT_POWER\hyun_rok_spirit_power_hit\hyun_rok_spirit_power_hit.str
+    sound: effect\SPIRIT_HANDLER\SH_HYUN_ROK_SPIRIT_POWER_hit.wav
+    offset_y: 5.0
+  hyun_roks_breeze:
+    file: SPIRIT_HANDLER\SH_HYUN_ROKS_BREEZE\hyun_roks_breeze\hyun_roks_breeze.str
+    sound: effect\SPIRIT_HANDLER\SH_HYUN_ROKS_BREEZE.wav
+    offset_y: 10.0
+    infinite: true
+    sound_loop: true
+  hyun_roks_breeze_bottom:
+    file: SPIRIT_HANDLER\SH_HYUN_ROKS_BREEZE\hyun_roks_breeze_bottom\hyun_roks_breeze_bottom.str
+    offset_y: 10.0
+    floor: true
+  ice_cast:
+    file: DRUID\ICE_CAST\ice_cast\ice_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  ice_cast_bottom:
+    file: DRUID\ICE_CAST\ice_cast_bottom\ice_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  ice_cloud:
+    file: DRUID\DR_ICE_CLOUD\ice_cloud\ice_cloud.str
+    sound: effect\DRUID\DR_ICE_CLOUD.wav
+    offset_y: 10.0
+  ice_hit:
+    file: DRUID\DR_ICE_HIT\ice_hit\ice_hit.str
+    offset_y: 5.0
+  ice_pillar_end:
+    file: DRUID\KR_ICE_PILLAR\ice_pillar_end\ice_pillar_end.str
+    sound: effect\DRUID\KR_ICE_PILLAR_END.wav
+    offset_y: 10.0
+  ice_pillar_end_bottom:
+    file: DRUID\KR_ICE_PILLAR\ice_pillar_end_bottom\ice_pillar_end_bottom.str
+    offset_y: 10.0
+    floor: true
+  ice_pillar_loop:
+    file: DRUID\KR_ICE_PILLAR\ice_pillar_loop\ice_pillar_loop.str
+    sound: effect\DRUID\KR_ICE_PILLAR_LOOP.wav
+    offset_y: 10.0
+    infinite: true
+  ice_pillar_loop_bottom:
+    file: DRUID\KR_ICE_PILLAR\ice_pillar_loop_bottom\ice_pillar_loop_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  ice_pillar_start:
+    file: DRUID\KR_ICE_PILLAR\ice_pillar_start\ice_pillar_start.str
+    sound: effect\DRUID\KR_ICE_PILLAR_START.wav
+    offset_y: 10.0
+  ice_pillar_start_bottom:
+    file: DRUID\KR_ICE_PILLAR\ice_pillar_start_bottom\ice_pillar_start_bottom.str
+    offset_y: 10.0
+    floor: true
+  ice_splash:
+    file: DRUID\KR_ICE_SPLASH\ice_splash\ice_splash.str
+    sound: effect\DRUID\KR_ICE_SPLASH.wav
+    offset_y: 12.0
+  ice_totem:
+    file: DRUID\DR_ICE_TOTEM\ice_totem\ice_totem.str
+    sound: effect\DRUID\DR_ICE_TOTEM.wav
+    offset_y: 10.0
+  impact_crater:
+    file: SHADOW_CROSS\SHC_IMPACT_CRATER\impact_crater\impact_crater.str
+    offset_y: 11.0
+  impact_crater_bottom:
+    file: SHADOW_CROSS\SHC_IMPACT_CRATER\impact_crater_bottom\impact_crater_bottom.str
+    offset_y: 11.0
+    floor: true
+  impact_crater_hit:
+    file: SHADOW_CROSS\SHC_IMPACT_CRATER\impact_crater_hit\impact_crater_hit.str
+    sound: effect\SHC_IMPACT_CRATER.wav
+    offset_y: 5.0
+    floor: true
+  imperal_pressure_cast:
+    file: IMPERIAL_GUARD\IG_IMPERIAL_PRESSURE\imperal_pressure_cast\imperal_pressure_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  imperial_cross:
+    file: IMPERIAL_GUARD\IG_IMPERIAL_CROSS\imperial_cross\imperial_cross.str
+    sound: effect\IG_IMPERIAL_CROSS.wav
+    offset_y: 11.0
+  imperial_cross_hit:
+    file: IMPERIAL_GUARD\IG_OVERSLASH\new_overslash\new_overslash_hit\new_overslash_hit.str
+    sound: effect\IG_IMPERIAL_CROSS_hit.wav
+    offset_y: 6.0
+  imperial_pressure:
+    file: IMPERIAL_GUARD\IG_IMPERIAL_PRESSURE\imperal_pressure\imperal_pressure.str
+    sound: effect\IG_IMPERIAL_PRESSURE.wav
+    offset_y: 10.0
+    start_delay_ms: 300
+  imperial_pressure_bottom:
+    file: IMPERIAL_GUARD\IG_IMPERIAL_PRESSURE\imperal_pressure_bottom\imperal_pressure_bottom.str
+    offset_y: 10.0
+    start_delay_ms: 300
+    floor: true
+  imperial_pressure_hit:
+    file: new_rayofgenesis\new_rayofgenesis_hit\new_rayofgenesis_hit.str
+    offset_y: 8.0
+  intensive_aim_00:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_00.str
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_01:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_01.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_02:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_02.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_03:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_03.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_04:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_04.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_05:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_05.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_06:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_06.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_07:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_07.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_08:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_08.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_09:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_09.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+    infinite: true
+  intensive_aim_10:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim\intensive_aim_10.str
+    sound: effect\NIGHT_WATCH\nw_intensive_aim.wav
+    offset_x: 8.0
+    offset_y: 7.0
+  intensiveaim_full:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim_full\intensiveaim_full.str
+    offset_x: 8.0
+    offset_y: 7.0
+    start_delay_ms: 496
+    infinite: true
+  intensiveaim_helix:
+    file: NIGHT_WATCH\NW_INTENSIVE_AIM\intensive_aim_helix\intensiveaim_helix.str
+    sound: effect\NIGHT_WATCH\nw_intensiveaim_helix.wav
+    offset_y: 10.0
+  iron_howling:
+    file: DRUID\KR_IRON_HOWLING\iron_howling\iron_howling.str
+    sound: effect\DRUID\KR_IRON_HOWLING.wav
+    offset_y: 12.0
+  jack_frost_nova_end:
+    file: HYPER_NOVICE\HN_JACK_FROST_NOVA\jack_frost_nova_end\jack_frost_nova_end.str
+    offset_y: 12.0
+  jack_frost_nova_loop:
+    file: HYPER_NOVICE\HN_JACK_FROST_NOVA\jack_frost_nova\jack_frost_nova_loop.str
+    offset_y: 12.0
+    start_delay_ms: 496
+    infinite: true
+  jack_frost_nova_loop_bottom:
+    file: HYPER_NOVICE\HN_JACK_FROST_NOVA\jack_frost_nova\jack_frost_nova_loop_bottom.str
+    sound: effect\HYPER_NOVICE\hn_jack_frost_nova01.wav
+    offset_y: 12.0
+    start_delay_ms: 496
+    infinite: true
+    floor: true
+    sound_loop: true
+  jack_frost_nova_start:
+    file: HYPER_NOVICE\HN_JACK_FROST_NOVA\jack_frost_nova\jack_frost_nova_start.str
+    sound: effect\HYPER_NOVICE\hn_jack_frost_nova.wav
+    offset_y: 12.0
+  jack_frost_nova_start_bottom:
+    file: HYPER_NOVICE\HN_JACK_FROST_NOVA\jack_frost_nova\jack_frost_nova_start_bottom.str
+    offset_y: 12.0
+    floor: true
+  jawaii_serenade:
+    file: jawaii_serenade\jawaii_serenade\jawaii_serenade.str
+    sound: effect\TR_JAWAII_SERENADE.wav
+    offset_y: 15.0
+  jawaii_serenade_cast:
+    file: jawaii_serenade\jawaii_serenade_cast\jawaii_serenade_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 9.0
+  jawaii_serenade_cast_bottom:
+    file: jawaii_serenade\jawaii_serenade_cast_bottom\jawaii_serenade_cast_bottom.str
+    offset_y: 9.0
+    floor: true
+  kageakumu:
+    file: SHINKIRO_SHIRANUI\SS_KAGEAKUMU\kageakumu.str
+    offset_y: 10.0
+  kagegari:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGARI\kagegari.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KAGEGARI.wav
+    offset_y: 7.0
+  kagegekiryu:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGEKIRYU\kagegekiryu\kagegekiryu.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KAGEGEKIRYU.wav
+    offset_y: 11.0
+  kagegekiryu_hit:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGEKIRYU\kagegekiryu_hit\kagegekiryu_hit.str
+    offset_y: 5.0
+  kagegissen:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGISSEN\kagegissen.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KAGEGISSEN.wav
+    offset_y: 7.0
+  kagekakusi:
+    file: SHINKIRO_SHIRANUI\EFST_SHADOW_CLOCK\kagekakusi.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_SHIMIRU.wav
+    offset_y: 10.0
+  kagenomai:
+    file: SHINKIRO_SHIRANUI\SS_KAGENOMAI\kagenomai.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KAGEGNOMAI.wav
+    offset_y: 7.0
+  ki_sul_and_chul_ho:
+    file: SPIRIT_HANDLER\SH_KI_SUL_AND_CHUL_HO\ki_sul_and_chul_ho\ki_sul_and_chul_ho.str
+    sound: effect\SPIRIT_HANDLER\SH_KI_SUL_AND_CHUL_HO.wav
+    offset_y: 11.0
+  ki_sul_and_chul_ho_cast:
+    file: SPIRIT_HANDLER\SH_KI_SUL_AND_CHUL_HO\ki_sul_and_chul_ho_cast\ki_sul_and_chul_ho_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 9.0
+  ki_sul_and_chul_ho_cast_bottom:
+    file: SPIRIT_HANDLER\SH_KI_SUL_AND_CHUL_HO\ki_sul_and_chul_ho_cast_bottom\ki_sul_and_chul_ho_cast_bottom.str
+    offset_y: 9.0
+    floor: true
+  ki_sul_and_hyun_rok:
+    file: SPIRIT_HANDLER\SH_KI_SUL_AND_HYUN_ROK\ki_sul_and_hyun_rok\ki_sul_and_hyun_rok.str
+    sound: effect\SPIRIT_HANDLER\SH_KI_SUL_AND_HYUN_ROK.wav
+    offset_y: 11.0
+  ki_sul_and_hyun_rok_cast:
+    file: SPIRIT_HANDLER\SH_KI_SUL_AND_HYUN_ROK\ki_sul_and_hyun_rok_cast\ki_sul_and_hyun_rok_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 9.0
+  ki_sul_and_hyun_rok_cast_bottom:
+    file: SPIRIT_HANDLER\SH_KI_SUL_AND_HYUN_ROK\ki_sul_and_hyun_rok_cast_bottom\ki_sul_and_hyun_rok_cast_bottom.str
+    offset_y: 9.0
+    floor: true
+  ki_sul_rampage:
+    file: SPIRIT_HANDLER\SH_KI_SUL_RAMPAGE\ki_sul_rampage\ki_sul_rampage.str
+    offset_y: 12.0
+  ki_sul_rampage_bottom:
+    file: SPIRIT_HANDLER\SH_KI_SUL_RAMPAGE\ki_sul_rampage_bottom\ki_sul_rampage_bottom.str
+    sound: effect\SPIRIT_HANDLER\SH_KI_SUL_RAMPAGE.wav
+    offset_y: 12.0
+    floor: true
+  ki_sul_water_spraying:
+    file: SPIRIT_HANDLER\SH_KI_SUL_WATER_SPRAYING\ki_sul_water_spraying.str
+    sound: effect\SPIRIT_HANDLER\SH_KI_SUL_WATER_SPRAYING.wav
+    offset_y: 10.0
+  kinryuuhou:
+    file: SHINKIRO_SHIRANUI\SS_KINRYUUHOU\kinryuuhou\kinryuuhou.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KINRYUUHOU.wav
+    offset_y: 5.0
+  kinryuuhou_hit:
+    file: SHINKIRO_SHIRANUI\SS_KINRYUUHOU\kinryuuhou_hit\kinryuuhou_hit.str
+    offset_y: 5.0
+  kunaiarea_00_end:
+    file: SHINKIRO_SHIRANUI\NPC_KINAI\kunaiarea_00_end.str
+    offset_y: 9.0
+  kunaiarea_00_loop:
+    file: SHINKIRO_SHIRANUI\NPC_KINAI\kunaiarea_00_loop.str
+    offset_y: 9.0
+    start_delay_ms: 816
+    infinite: true
+  kunaiarea_00_start:
+    file: SHINKIRO_SHIRANUI\NPC_KINAI\kunaiarea_00_start.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KUNAIAREA.wav
+    offset_y: 9.0
+  kunaiarea_01_end:
+    file: SHINKIRO_SHIRANUI\NPC_KINAI\kunaiarea_01_end.str
+    offset_y: 9.0
+  kunaiarea_01_loop:
+    file: SHINKIRO_SHIRANUI\NPC_KINAI\kunaiarea_01_loop.str
+    offset_y: 9.0
+    start_delay_ms: 816
+    infinite: true
+  kunaiarea_01_start:
+    file: SHINKIRO_SHIRANUI\NPC_KINAI\kunaiarea_01_start.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KUNAIAREA_1.wav
+    offset_y: 9.0
+  kunaikaiten_00:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKAITEN\kunaikaiten_00\kunaikaiten_00.str
+    offset_y: 10.0
+  kunaikaiten_01:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKAITEN\kunaikaiten_01\kunaikaiten_01.str
+    offset_y: 10.0
+  kunaikaiten_02:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKAITEN\kunaikaiten_00\kunaikaiten_00.str
+    offset_y: 10.0
+    start_delay_ms: 320
+  kunaikaiten_bottom:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKAITEN\kunaikaiten_bottom\kunaikaiten_bottom.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KAGEGISSEN.wav
+    offset_y: 10.0
+    floor: true
+  kunaikussetsu:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKUSSETSU\kunaikussetsu\kunaikussetsu.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KUNAIKUSSETSU.wav
+    offset_y: 10.0
+  kunaikussetsu_bottom:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKUSSETSU\kunaikussetsu_bottom\kunaikussetsu_bottom.str
+    offset_y: 10.0
+    floor: true
+  kunaikussetsu_bottom_end:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKUSSETSU\kunaikussetsu_bottom\kunaikussetsu_bottom_end.str
+    offset_y: 10.0
+    start_delay_ms: 720
+    floor: true
+  kunaikussetsu_end:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIKUSSETSU\kunaikussetsu\kunaikussetsu_end.str
+    offset_y: 10.0
+    start_delay_ms: 720
+  kunaiwaikyoku:
+    file: SHINKIRO_SHIRANUI\SS_KUNAIWAIKYOKU\kunaiwaikyoku.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_KUNAIWAIKYOKU.wav
+    offset_y: 5.0
+  kvasirsonata:
+    file: 4tr_kvasirsonata\kvasirsonata\kvasirsonata.str
+    sound: effect\TR_KVASIR_SONATA.wav
+    offset_y: 24.0
+  kvasirsonata_cast:
+    file: 4tr_kvasirsonata\kvasirsonata_cast\kvasirsonata_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 9.0
+  kvasirsonata_cast_bottom:
+    file: 4tr_kvasirsonata\kvasirsonata_cast_bottom\kvasirsonata_cast_bottom.str
+    offset_y: 9.0
+    floor: true
+  lex_expiatrix:
+    file: CARDINAL\CD_LEX_EXPIATRIX\lex_expiatrix\lex_expiatrix.str
+    sound: effect\CD_LEX_EXPIATRIX.wav
+    offset_y: 11.0
+  lex_expiatrix_cast:
+    file: CARDINAL\CD_LEX_EXPIATRIX\lex_expiatrix_cast\lex_expiatrix_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+  low_flight_bottom:
+    file: DRUID\DR_LOW_FLIGHT\low_flight_bottom\low_flight_bottom.str
+    offset_y: 10.0
+    floor: true
+  low_flight_horizon:
+    file: DRUID\DR_LOW_FLIGHT\low_flight_horizon\low_flight_horizon.str
+    sound: effect\DRUID\DR_LOW_FLIGHT.wav
+    offset_y: 8.0
+  low_flight_vertical:
+    file: DRUID\DR_LOW_FLIGHT\low_flight_vertical\low_flight_vertical.str
+  madness_crusher:
+    file: DRAGON_KNIGHT\DK_MADNESS_CRUSHER\madness_crusher\madness_crusher.str
+    sound: effect\DK_MADNESS_CRUSHER.wav
+    offset_y: 8.0
+  madness_crusher_bottom:
+    file: DRAGON_KNIGHT\DK_MADNESS_CRUSHER\madness_crusher_bottom\madness_crusher_bottom.str
+    offset_y: 8.0
+    floor: true
+  magazine_for_one:
+    file: NIGHT_WATCH\NW_MAGAZINE_FOR_ONE\magazine_for_one.str
+    sound: effect\NIGHT_WATCH\nw_magazine_for_one.wav
+    offset_y: 10.0
+  marine_festival_of_ki_sul:
+    file: SPIRIT_HANDLER\SH_MARINE_FESTIVAL_OF_KI_SUL\marine_festival_of_ki_sul\marine_festival_of_ki_sul.str
+    offset_y: 9.0
+  marine_festival_of_ki_sul_bottom:
+    file: SPIRIT_HANDLER\SH_MARINE_FESTIVAL_OF_KI_SUL\marine_festival_of_ki_sul_bottom\marine_festival_of_ki_sul_bottom.str
+    sound: effect\SPIRIT_HANDLER\SH_MARINE_FESTIVAL_OF_KI_SUL.wav
+    offset_y: 9.0
+    floor: true
+  mayhemic_thorns:
+    file: BIOLO\MAYHEMIC_THORNS\mayhemic_thorns\mayhemic_thorns.str
+    sound: effect\bo_mayhemic_thorns.wav
+    offset_y: 10.0
+    start_delay_ms: 320
+    floor: true
+  mayhemic_thorns_bottom:
+    file: BIOLO\MAYHEMIC_THORNS\mayhemic_thorns_bottom\mayhemic_thorns_bottom.str
+    offset_y: 10.0
+    start_delay_ms: 320
+    floor: true
+  mega_sonic_blow:
+    file: HYPER_NOVICE\HN_MEGA_SONIC_BLOW\mega_sonic_blow.str
+    sound: effect\HYPER_NOVICE\hn_mega_sonic_blow.wav
+    offset_y: 13.0
+  metalic_fury:
+    file: metalicfury\metalicfury\metalicfury.str
+    sound: effect\tr_metalic_fury.wav
+    offset_y: 7.0
+  meteor_storm_buster:
+    file: HYPER_NOVICE\HN_METEOR_STORM_BUSTER\meteor_storm_buster.str
+    sound: effect\HYPER_NOVICE\hn_meteor_storm_buster.wav
+    offset_y: 10.0
+    start_delay_ms: 80
+  meteor_storm_buster_bottom:
+    file: HYPER_NOVICE\HN_METEOR_STORM_BUSTER\meteor_storm_buster_bottom.str
+    offset_y: 10.0
+    start_delay_ms: 80
+    floor: true
+  meteor_storm_buster_meteor:
+    file: HYPER_NOVICE\HN_METEOR_STORM_BUSTER\meteor_storm_buster_meteor.str
+    sound: effect\HYPER_NOVICE\hn_meteor_storm_buster01.wav
+    offset_y: 10.0
+  meteor_storm_buster_meteor_bottom:
+    file: HYPER_NOVICE\HN_METEOR_STORM_BUSTER\meteor_storm_buster_meteor_bottom.str
+    offset_y: 10.0
+    floor: true
+  midnight_fallen_bottom:
+    file: NIGHT_WATCH\NW_MIDNIGHT_FALLEN\midnight_fallen_bottom\midnight_fallen_bottom.str
+    sound: effect\NIGHT_WATCH\NW_MIDNIGHT_FALLEN.wav
+    offset_x: 1.0
+    offset_y: 11.0
+    floor: true
+  midnight_fallen_cast_bottom:
+    file: NIGHT_WATCH\NW_MIDNIGHT_FALLEN\midnight_fallen_cast_bottom\midnight_fallen_cast_bottom.str
+    sound: effect\ef_beginspell.wav
+    offset_x: 1.0
+    offset_y: 11.0
+    floor: true
+  midnight_fallen_hit:
+    file: NIGHT_WATCH\NW_MAGAZINE_FOR_ONE\magazine_for_one.str
+    sound: effect\NIGHT_WATCH\NW_MIDNIGHT_FALLEN_HIT.wav
+    offset_y: 10.0
+  mighty_smash:
+    file: MEISTER\MIGHTY_SMASH\mighty_smash\mighty_smash.str
+    sound: effect\mt_mighty_smash.wav
+    offset_y: 10.0
+    floor: true
+  mission_bombard:
+    file: NIGHT_WATCH\NW_MISSION_BOMBARD\mission_bombard\mission_bombard.str
+    sound: effect\NIGHT_WATCH\nw_mission_bombard.wav
+    offset_y: 10.0
+  mission_bombard_fire:
+    file: NIGHT_WATCH\NW_MISSION_BOMBARD\mission_bombard_fire\mission_bombard_fire.str
+    sound: effect\NIGHT_WATCH\nw_mission_bombard_fire.wav
+    offset_y: 10.0
+    infinite: true
+    sound_loop: true
+  mission_bombard_fire_bottom:
+    file: NIGHT_WATCH\NW_MISSION_BOMBARD\mission_bombard_fire_bottom\mission_bombard_fire_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  mistery_powder:
+    file: BIOLO\BO_MYSTERY_POWDER\mistery_powder\mistery_powder.str
+    sound: effect\BO_MYSTERY_POWDER.wav
+    offset_y: 5.0
+  mistery_powder_hit:
+    file: BIOLO\BO_MYSTERY_POWDER\mistery_powder_hit\mistery_powder_hit.str
+    sound: effect\BO_MYSTERY_POWDER_hit.wav
+    offset_y: 10.0
+  mistery_powder_loop:
+    file: BIOLO\BO_MYSTERY_POWDER\mistery_powder_loop\mistery_powder_loop.str
+    offset_y: 10.0
+    infinite: true
+  mistery_powder_loop_bottom:
+    file: BIOLO\BO_MYSTERY_POWDER\mistery_powder_loop_bottom\mistery_powder_loop_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  mysticsymphony:
+    file: TROUBADOUR_TROUVERE\MYSTIC_SYMPHONY\mysticsymphony\mysticsymphony.str
+    sound: effect\TR_MYSTIC_SYMPHONY.wav
+    offset_y: 10.0
+  mysticsymphony_cast:
+    file: TROUBADOUR_TROUVERE\MYSTIC_SYMPHONY\mysticsymphony_cast\mysticsymphony_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+    floor: true
+  mysticsymphony_note:
+    file: TROUBADOUR_TROUVERE\MYSTIC_SYMPHONY\mysticsymphony_note\mysticsymphony_note.str
+    offset_y: 10.0
+    infinite: true
+  napalm_vulcan_strike:
+    file: HYPER_NOVICE\HN_NAPALM_VULCAN_STRIKE\napalm_vulcan_strike.str
+    sound: effect\HYPER_NOVICE\hn_napalm_vulcan_strike.wav
+    offset_y: 12.0
+  nasty_slash:
+    file: DRUID\KR_NASTY_SLASH\nasty_slash\nasty_slash.str
+    sound: effect\DRUID\KR_NASTY_SLASH.wav
+    offset_y: 3.0
+  nature_harmony:
+    file: DRUID\AT_NATURE_HARMONY\nature_harmony\nature_harmony.str
+    sound: effect\DRUID\AT_NATURE_HARMONY.wav
+    offset_y: 10.0
+  nature_protection:
+    file: DRUID\DR_NATURE_PROTECTION\nature_protection\nature_protection.str
+    offset_y: 12.0
+  nature_rage:
+    file: DRUID\AT_NATURE_RAGE\nature_rage\nature_rage.str
+    sound: effect\DRUID\AT_NATURE_RAGE.wav
+    offset_y: 9.0
+  nature_shield:
+    file: DRUID\DR_NATURE_SHIELD\nature_shield\nature_shield.str
+    sound: effect\DRUID\DR_NATURE_SHIELD.wav
+    offset_y: 10.0
+  new_attack_stance:
+    file: IMPERIAL_GUARD\IG_ATTACK_STANCE\new_attack_stance\new_attack_stance\new_attack_stance.str
+    sound: effect\IG_GUARD_STANCE.wav
+    offset_y: 10.0
+  new_attack_stance_cast:
+    file: IMPERIAL_GUARD\IG_ATTACK_STANCE\new_attack_stance\new_attack_stance_cast\new_attack_stance_cast.str
+    offset_y: 10.0
+    start_delay_ms: 100
+  new_attack_stance_cast_bottom:
+    file: IMPERIAL_GUARD\IG_ATTACK_STANCE\new_attack_stance\new_attack_stance_cast_bottom\new_attack_stance_cast_bottom.str
+    offset_y: 10.0
+    start_delay_ms: 100
+    floor: true
+  new_attack_stance_cast_start:
+    file: IMPERIAL_GUARD\IG_ATTACK_STANCE\new_attack_stance\new_attack_stance_cast_start\new_attack_stance_cast_start.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_attack_stance_loop_bottom:
+    file: IMPERIAL_GUARD\IG_ATTACK_STANCE\new_attack_stance\new_attack_stance_loop_bottom\new_attack_stance_loop_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  new_cross_rain_bottom:
+    file: IMPERIAL_GUARD\IG_CROSS_RAIN\new_crossrain\new_cross_rain_bottom\new_cross_rain_bottom.str
+    sound: effect\IG_CROSS_RAIN.wav
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  new_cross_rain_cast:
+    file: IMPERIAL_GUARD\IG_CROSS_RAIN\new_crossrain\new_cross_rain_cast\new_cross_rain_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_cross_rain_cast_bottom:
+    file: IMPERIAL_GUARD\IG_CROSS_RAIN\new_crossrain\new_cross_rain_cast_bottom\new_cross_rain_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_fuumakouchiku:
+    file: SHINKIRO_SHIRANUI\SS_FUUMAKOUCHIKU\new_fuumakouchiku\new_fuumakouchiku.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_FUUMAKOUCHIKU.wav
+    offset_y: 7.0
+  new_grand_judgement:
+    file: IMPERIAL_GUARD\IG_GRAND_JUDGEMENT\new_grand_judgement\new_grand_judgement\new_grand_judgement.str
+    sound: effect\IG_GRAND_JUDGEMENT.wav
+    offset_y: 10.0
+  new_grand_judgement_bottom:
+    file: IMPERIAL_GUARD\IG_GRAND_JUDGEMENT\new_grand_judgement\new_grand_judgement_bottom\new_grand_judgement_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_grand_judgement_buff:
+    file: IMPERIAL_GUARD\IG_GRAND_JUDGEMENT\new_grand_judgement\new_grand_judgement_buff\new_grand_judgement_buff.str
+    offset_y: 10.0
+    infinite: true
+  new_grand_judgement_cast:
+    file: IMPERIAL_GUARD\IG_GRAND_JUDGEMENT\new_grand_judgement\grand_judgement_cast\grand_judgement_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_grand_judgement_cast_bottom:
+    file: IMPERIAL_GUARD\IG_GRAND_JUDGEMENT\new_grand_judgement\grand_judgement_cast_bottom\grand_judgement_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_grand_judgement_sub:
+    file: IMPERIAL_GUARD\IG_GRAND_JUDGEMENT\new_grand_judgement\new_grand_judgement_sub\new_grand_judgement_sub.str
+    offset_y: 10.0
+  new_guard_stance:
+    file: IMPERIAL_GUARD\IG_GUARD_STANCE\new_guard_stance\new_guard_stance\new_guard_stance.str
+    sound: effect\IG_GUARD_STANCE.wav
+    offset_y: 10.0
+  new_guard_stance_cast:
+    file: IMPERIAL_GUARD\IG_GUARD_STANCE\new_guard_stance\new_guard_stance_cast\new_guard_stance_cast.str
+    offset_y: 10.0
+    start_delay_ms: 100
+  new_guard_stance_cast_bottom:
+    file: IMPERIAL_GUARD\IG_GUARD_STANCE\new_guard_stance\new_guard_stance_cast_bottom\new_guard_stance_cast_bottom.str
+    offset_y: 10.0
+    start_delay_ms: 100
+    floor: true
+  new_guard_stance_cast_start:
+    file: IMPERIAL_GUARD\IG_GUARD_STANCE\new_guard_stance\new_guard_stance_cast_start\new_guard_stance_cast_start.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_guard_stance_loop_bottom:
+    file: IMPERIAL_GUARD\IG_GUARD_STANCE\new_guard_stance\new_guard_stance_loop_bottom\new_guard_stance_loop_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  new_guardianshield:
+    file: IMPERIAL_GUARD\IG_GUARDIAN_SHIELD\new_guardianshield\guardianshield\guardianshield.str
+    offset_y: 10.0
+  new_guardianshield_bottom:
+    file: IMPERIAL_GUARD\IG_GUARDIAN_SHIELD\new_guardianshield\guardianshield_bottom\guardianshield_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_guardianshield_buff_loop:
+    file: IMPERIAL_GUARD\IG_GUARDIAN_SHIELD\new_guardianshield\new_guardianshield_buff_loop\new_guardianshield_buff_loop.str
+    offset_y: 10.0
+    start_delay_ms: 340
+    infinite: true
+  new_guardianshield_buff_start:
+    file: IMPERIAL_GUARD\IG_GUARDIAN_SHIELD\new_guardianshield\new_guardianshield_buff_start\new_guardianshield_buff_start.str
+    sound: effect\IG_GUARDIAN_SHIELD.wav
+    offset_y: 10.0
+  new_holy_shield:
+    file: IMPERIAL_GUARD\IG_HOLY_SHIELD\new_holy_shield\new_holy_shield\new_holy_shield.str
+    sound: effect\IG_HOLY_SHIELD1.wav
+    offset_y: 10.0
+  new_holy_shield_bottom:
+    file: IMPERIAL_GUARD\IG_HOLY_SHIELD\new_holy_shield\new_holy_shield_bottom\new_holy_shield_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_holy_shield_cast:
+    file: IMPERIAL_GUARD\IG_HOLY_SHIELD\new_holy_shield\new_holy_shield_cast\new_holy_shield_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_holy_shield_cast_bottom:
+    file: IMPERIAL_GUARD\IG_HOLY_SHIELD\new_holy_shield\new_holy_shield_cast_bottom\new_holy_shield_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_holy_shield_loop:
+    file: IMPERIAL_GUARD\IG_HOLY_SHIELD\new_holy_shield\new_holy_shield_loop\new_holy_shield_loop.str
+    sound: effect\IG_HOLY_SHIELD2.wav
+    offset_y: 10.0
+    start_delay_ms: 34
+    infinite: true
+  new_holy_shield_loop_bottom:
+    file: IMPERIAL_GUARD\IG_HOLY_SHIELD\new_holy_shield\new_holy_shield_loop_bottom\new_holy_shield_loop_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  new_judgement_cross:
+    file: IMPERIAL_GUARD\IG_JUDGEMENT_CROSS\new_judgement_cross\new_judgement_cross\new_judgement_cross.str
+    offset_y: 10.0
+    start_delay_ms: 360
+  new_judgement_cross_bottom:
+    file: IMPERIAL_GUARD\IG_JUDGEMENT_CROSS\new_judgement_cross\new_judgement_cross_bottom\new_judgement_cross_bottom.str
+    offset_y: 10.0
+    start_delay_ms: 360
+    floor: true
+  new_judgement_cross_cast:
+    file: IMPERIAL_GUARD\IG_JUDGEMENT_CROSS\new_judgement_cross\new_judgement_cross_cast\new_judgement_cross_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_judgement_cross_cast_bottom:
+    file: IMPERIAL_GUARD\IG_JUDGEMENT_CROSS\new_judgement_cross\new_judgement_cross_cast_bottom\new_judgement_cross_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_judgement_cross_hit:
+    file: IMPERIAL_GUARD\IG_JUDGEMENT_CROSS\new_judgement_cross\new_judgement_cross_hit\new_judgement_cross_hit.str
+    offset_y: 5.0
+  new_judgement_cross_shot:
+    file: IMPERIAL_GUARD\IG_JUDGEMENT_CROSS\new_judgement_cross\new_judgement_cross_shot\new_judgement_cross_shot.str
+    sound: effect\IG_JUDGEMENT_CROSS.wav
+    offset_y: 10.0
+  new_kagegissen:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGISSEN\new_kagegissen\new_kagegissen.str
+    sound: effect\SHINKIRO_SHIRANUI\new_ss_kagegissen_ready.wav
+    offset_y: 11.0
+  new_kagegissen_bottom:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGISSEN\new_kagegissen_bottom\new_kagegissen_bottom.str
+    offset_y: 11.0
+    floor: true
+  new_kagegissen_hit:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGISSEN\new_kagegissen_hit\new_kagegissen_hit.str
+    offset_y: 7.0
+    start_delay_ms: 700
+  new_kagegissen_moon_bottom:
+    file: SHINKIRO_SHIRANUI\SS_KAGEGISSEN\new_kagegissen_moon_bottom\new_kagegissen_moon_bottom.str
+    sound: effect\SHINKIRO_SHIRANUI\new_ss_kagegissen.wav
+    offset_y: 18.0
+  new_overslash:
+    file: IMPERIAL_GUARD\IG_OVERSLASH\new_overslash\new_overslash\new_overslash.str
+    sound: effect\IG_OVERSLASH.wav
+    offset_y: 10.0
+  new_overslash_bottom:
+    file: IMPERIAL_GUARD\IG_OVERSLASH\new_overslash\new_overslash_bottom\new_overslash_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_overslash_cast:
+    file: IMPERIAL_GUARD\IG_OVERSLASH\new_overslash\overslash_cast\overslash_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_overslash_hit:
+    file: IMPERIAL_GUARD\IG_OVERSLASH\new_overslash\new_overslash_hit\new_overslash_hit.str
+    offset_y: 5.0
+  new_raidenpou:
+    file: SHINKIRO_SHIRANUI\SS_RAIDENPOU\new_raidenpou\new_raidenpou.str
+    sound: effect\SHINKIRO_SHIRANUI\new_ss_raidenpou.wav
+    offset_y: 10.0
+  new_raidenpou_bottom:
+    file: SHINKIRO_SHIRANUI\SS_RAIDENPOU\new_raidenpou_bottom\new_raidenpou_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_raidenpou_cast:
+    file: SHINKIRO_SHIRANUI\SS_RAIDENPOU\new_raidenpou_cast\new_raidenpou_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 8.0
+  new_raidenpou_hit:
+    file: SHINKIRO_SHIRANUI\SS_RAIDENPOU\new_raidenpou_hit\new_raidenpou_hit.str
+    offset_y: 10.0
+  new_rebound_shield:
+    file: IMPERIAL_GUARD\IG_REBOUND_SHIELD\new_rebound_shield\new_rebound_shield\new_rebound_shield.str
+    sound: effect\IG_REBOUND_SHIELD.wav
+    offset_y: 15.0
+  new_rebound_shield_bottom:
+    file: IMPERIAL_GUARD\IG_REBOUND_SHIELD\new_rebound_shield\new_rebound_shield_bottom\new_rebound_shield_bottom.str
+    offset_y: 15.0
+    floor: true
+  new_rebound_shield_cast:
+    file: IMPERIAL_GUARD\IG_REBOUND_SHIELD\new_rebound_shield\rebound_shield_cast\rebound_shield_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 10.0
+  new_rebound_shield_cast_bottom:
+    file: IMPERIAL_GUARD\IG_REBOUND_SHIELD\new_rebound_shield\rebound_shield_cast_bottom\rebound_shield_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  new_sekienhou:
+    file: SHINKIRO_SHIRANUI\SS_SEKIENHOU\sekienhou.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_SEKIENHOU.wav
+    offset_y: -2.0
+  noboru:
+    file: SHINKIRO_SHIRANUI\SS_NOBORU\noboru\noboru.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_NOBORU.wav
+    offset_y: 11.0
+  nomercy_claw:
+    file: DRUID\DR_NOMERCY_CLAW\nomercy_claw\nomercy_claw.str
+    sound: effect\DRUID\DR_NOMERCY_CLAW.wav
+    offset_y: 10.0
+  npc_betelgeuse_blue:
+    file: npc_betelgeuse_blue\betelgeuse_blue.str
+    infinite: true
+    floor: true
+  npc_betelgeuse_green:
+    file: npc_betelgeuse_green\betelgeuse_green.str
+    infinite: true
+    floor: true
+  npc_betelgeuse_purple:
+    file: npc_betelgeuse_purple\betelgeuse_purple.str
+    infinite: true
+    floor: true
+  npc_betelgeuse_red:
+    file: npc_betelgeuse_red\betelgeuse_red.str
+    infinite: true
+    floor: true
+  npc_betelgeuse_white:
+    file: npc_betelgeuse_white\betelgeuse_white.str
+    infinite: true
+    floor: true
+  npc_betelgeuse_yellow:
+    file: npc_betelgeuse_yellow\betelgeuse_yellow.str
+    infinite: true
+    floor: true
+  npc_block_seal_loop:
+    file: HALL_OF_LIFE\NPC_BLOCK_SEAL\block_seal_loop\npc_block_seal_loop.str
+    offset_y: 10.0
+    start_delay_ms: 560
+    infinite: true
+  npc_block_seal_loop_bottom:
+    file: HALL_OF_LIFE\NPC_BLOCK_SEAL\block_seal_loop_bottom\npc_block_seal_loop_bottom.str
+    offset_y: 10.0
+    start_delay_ms: 560
+    infinite: true
+    floor: true
+    to_ground: true
+  npc_block_seal_start:
+    file: HALL_OF_LIFE\NPC_BLOCK_SEAL\block_seal_start\npc_block_seal_start.str
+    sound: effect\NPC_BLOCK_SEAL.wav
+    offset_y: 10.0
+  npc_vortex_blue:
+    file: npc_vortex_blue\npc_vortex_blue.str
+    offset_y: 3.5
+    floor: true
+  npc_vortex_green:
+    file: npc_vortex_green\npc_vortex_green.str
+    offset_y: 3.5
+    floor: true
+  npc_vortex_purple:
+    file: npc_vortex_purple\npc_vortex_purple.str
+    offset_y: 3.5
+    floor: true
+  npc_vortex_red:
+    file: npc_vortex_red\npc_vortex_red.str
+    offset_y: 3.5
+    floor: true
+  npc_vortex_white:
+    file: npc_vortex_white\npc_vortex_white.str
+    offset_y: 3.5
+    floor: true
+  npc_vortex_yellow:
+    file: npc_vortex_yellow\npc_vortex_yellow.str
+    offset_y: 3.5
+    floor: true
+  only_one_bullet:
+    file: NIGHT_WATCH\NW_ONLY_ONE_BULLET\only_one_bullet\only_one_bullet.str
+    sound: effect\NIGHT_WATCH\nw_only_one_bullet.wav
+    offset_y: 10.0
+  only_one_bullet_hit:
+    file: NIGHT_WATCH\NW_ONLY_ONE_BULLET\only_one_bullet_hit\only_one_bullet_hit.str
+    sound: effect\NIGHT_WATCH\nw_only_one_bullet_hit.wav
+    offset_y: 5.0
+  overcoming_crisis:
+    file: HYPER_NOVICE\HN_OVERCOMING_CRISIS\overcoming_crisis\overcoming_crisis.str
+    sound: effect\HYPER_NOVICE\HN_OVERCOMING_CRISIS.wav
+    offset_y: 10.0
+  overcoming_crisis_bottom:
+    file: HYPER_NOVICE\HN_OVERCOMING_CRISIS\overcoming_crisis_bottom\overcoming_crisis_bottom.str
+    offset_y: 10.0
+    floor: true
+  overdrive_protocal:
+    file: MEISTER\MT_OVERDRIVE_PROTOCAL\overdrive_protocal\overdrive_protocal.str
+    sound: effect\MT_OVERDRIVE_PROTOPCAL.wav
+    offset_y: 11.0
+  overdrive_protocal_bottom:
+    file: MEISTER\MT_OVERDRIVE_PROTOCAL\overdrive_protocal_bottom\overdrive_protocal_bottom.str
+    offset_y: 11.0
+    floor: true
+  overdrive_protocal_cast:
+    file: MEISTER\MT_OVERDRIVE_PROTOCAL\overdrive_protocal_cast\overdrive_protocal_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+  overdrive_protocal_cast_bottom:
+    file: MEISTER\MT_OVERDRIVE_PROTOCAL\overdrive_protocal_cast_bottom\overdrive_protocal_cast_bottom.str
+    offset_y: 11.0
+    floor: true
+  phantom_dagger:
+    file: ABYSS_CHASER\ABC_PHANTOM_DAGGER\phantom_dagger\phantom_dagger.str
+    sound: effect\ABC_PHANTOM_DAGGER.wav
+    offset_y: 11.0
+  pinion_shot:
+    file: DRUID\AT_PINION_SHOT\pinion_shot\pinion_shot.str
+    sound: effect\DRUID\AT_PINION_SHOT.wav
+    offset_y: 10.0
+  plume_piercer:
+    file: DRUID\AT_PLUME_PIERCER\plume_piercer\plume_piercer.str
+    sound: effect\DRUID\AT_PLUME_PIERCER.wav
+    offset_y: 8.0
+  powerful_swing:
+    file: MEISTER\MT_POWERFUL_SWING\powerful_swing\powerful_swing.str
+    sound: effect\MT_POWERFUL_SWING.wav
+  powerful_swing_bottom:
+    file: MEISTER\MT_POWERFUL_SWING\powerful_swing_bottom\powerful_swing_bottom.str
+    floor: true
+  powerful_swing_hit:
+    file: MEISTER\MT_POWERFUL_SWING\powerful_swing_hit\powerful_swing_hit.str
+    offset_y: 11.0
+  preening:
+    file: DRUID\DR_PREENING\preening\preening.str
+    sound: effect\DRUID\DR_PREENING.wav
+    offset_y: 15.0
+  primal_claw:
+    file: DRUID\AT_PRIMAL_CLAW\primal_claw\primal_claw.str
+    sound: effect\DRUID\AT_PRIMAL_CLAW.wav
+    offset_y: 10.0
+  primed_trap:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap\primed_trap.str
+    sound: effect\WH__PRIMED_TRAP.wav
+    offset_y: 19.0
+  primed_trap_energy_b:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_energy\primed_trap_energy_b\primed_trap_energy_b.str
+    offset_y: 11.0
+  primed_trap_energy_g:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_energy\primed_trap_energy_g\primed_trap_energy_g.str
+    offset_y: 11.0
+  primed_trap_energy_r:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_energy\primed_trap_energy_r\primed_trap_energy_r.str
+    offset_y: 11.0
+  primed_trap_energy_y:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_energy\primed_trap_energy_y\primed_trap_energy_y.str
+    offset_y: 11.0
+  primed_trap_explosion_b:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_explosion\primed_trap_explosion_b\primed_trap_explosion_b.str
+    offset_y: 11.0
+  primed_trap_explosion_g:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_explosion\primed_trap_explosion_g\primed_trap_explosion_g.str
+    offset_y: 11.0
+  primed_trap_explosion_r:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_explosion\primed_trap_explosion_r\primed_trap_explosion_r.str
+    offset_y: 11.0
+  primed_trap_explosion_y:
+    file: WINDHAWK\WH_PRIMED_TRAP\primed_trap_explosion\primed_trap_explosion_y\primed_trap_explosion_y.str
+    offset_y: 11.0
+  pronmarch:
+    file: pronmarch\pronmarch\pronmarch.str
+    sound: effect\TR_PRON_MARCH.wav
+    offset_y: 15.0
+  pronmarch_cast:
+    file: pronmarch\pronmarch_cast\pronmarch_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 9.0
+  pronmarch_cast_bottom:
+    file: pronmarch\pronmarch_cast_bottom\pronmarch_cast_bottom.str
+    offset_y: 9.0
+    floor: true
+  psychic_stream:
+    file: ELEMENTAL_MASTER\EM_PSYCHIC_STREAM\psychic_stream\psychic_stream.str
+    sound: effect\EM_PSYCHIC_STREAM.wav
+    offset_y: 12.0
+  psychic_stream_bottom:
+    file: ELEMENTAL_MASTER\EM_PSYCHIC_STREAM\psychic_stream_bottom\psychic_stream_bottom.str
+    offset_y: 12.0
+    start_delay_ms: 150
+    floor: true
+  psychic_stream_cast:
+    file: ELEMENTAL_MASTER\EM_PSYCHIC_STREAM\psychic_stream_cast\psychic_stream_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  psychic_stream_hit:
+    file: ELEMENTAL_MASTER\EM_PSYCHIC_STREAM\psychic_stream_hit\psychic_stream_hit.str
+    sound: effect\EM_PSYCHIC_STREAM_hit.wav
+    offset_y: 8.0
+  pulse_of_madness:
+    file: DRUID\AT_PULSE_OF_MADNESS\pulse_of_madness\pulse_of_madness.str
+    sound: effect\DRUID\AT_PULSE_OF_MADNESS.wav
+    offset_y: 16.0
+  punitio:
+    file: CARDINAL\CD_PUNITIO\punitio\punitio.str
+    sound: effect\CD_PUNITIO.wav
+    offset_y: 11.0
+  quill_spear_3x7:
+    file: DRUID\AT_QUILL_SPEAR\quill_spear_3x7\quill_spear_3x7.str
+    sound: effect\DRUID\AT_QUILL_SPEAR.wav
+    offset_y: 5.0
+  quill_spear_5x7:
+    file: DRUID\AT_QUILL_SPEAR\quill_spear_5x7\quill_spear_5x7.str
+    sound: effect\DRUID\AT_QUILL_SPEAR.wav
+    offset_y: 5.0
+  radiant_spear_cast:
+    file: IMPERIAL_GUARD\IG_RADIANT_SPEAR\radiant_spear_cast\radiant_spear_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+  radiant_spear_hit:
+    file: new_banishingpoint\new_banishingpoint_target\new_banishingpoint_target.str
+    sound: effect\ef_hit2.wav
+    offset_y: 12.0
+  radiant_spear_leftdown:
+    file: IMPERIAL_GUARD\IG_RADIANT_SPEAR\radiant_spear_leftdown\radiant_spear_leftdown.str
+    sound: effect\lg_radiant_spear1.wav
+    offset_y: 11.0
+  radiant_spear_leftdown_bottom:
+    file: IMPERIAL_GUARD\IG_RADIANT_SPEAR\radiant_spear_leftdown_bottom\radiant_spear_leftdown_bottom.str
+    sound: effect\lg_radiant_spear2.wav
+    offset_y: 11.0
+    floor: true
+  radiant_spear_rightdown:
+    file: IMPERIAL_GUARD\IG_RADIANT_SPEAR\radiant_spear_rightdown\radiant_spear_rightdown.str
+    sound: effect\lg_radiant_spear1.wav
+    offset_y: 11.0
+  radiant_spear_rightdown_bottom:
+    file: IMPERIAL_GUARD\IG_RADIANT_SPEAR\radiant_spear_rightdown_bottom\radiant_spear_rightdown_bottom.str
+    sound: effect\lg_radiant_spear2.wav
+    offset_y: 11.0
+    floor: true
+  raidenpou:
+    file: SHINKIRO_SHIRANUI\SS_RAIDENPOU\raidenpou.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_RAIDENPOU.wav
+    offset_y: 5.0
+  rampant_vine:
+    file: BIOLO\BO_RAMPANT_VINE\rampant_vine\rampant_vine.str
+    sound: effect\BO_RAMPANT_VINE.wav
+    offset_y: 11.0
+  reiketsuhou:
+    file: SHINKIRO_SHIRANUI\SS_REIKETSUHOU\reiketsuhou\reiketsuhou.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_REIKETSUHOU.wav
+    offset_y: 5.0
+  reiketsuhou_bottom:
+    file: SHINKIRO_SHIRANUI\SS_REIKETSUHOU\reiketsuhou_bottom\reiketsuhou_bottom.str
+    offset_y: 5.0
+    floor: true
+  return:
+    file: DRUID\DR_RETURN\return\dr_return.str
+    offset_y: 5.0
+  rhythmical_wave:
+    file: TROUBADOUR_TROUVERE\TR_RHYTHMICAL_WAVE\rhythmical_wave\rhythmical_wave.str
+    sound: effect\TR_RHYTHMICAL_WAVE1.wav
+    offset_y: 11.0
+  rhythmical_wave_bottom:
+    file: TROUBADOUR_TROUVERE\TR_RHYTHMICAL_WAVE\rhythmical_wave_bottom\rhythmical_wave_bottom.str
+    sound: effect\TR_RHYTHMICAL_WAVE2.wav
+    offset_y: 11.0
+    floor: true
+  rhythmical_wave_cast:
+    file: TROUBADOUR_TROUVERE\TR_RHYTHMICAL_WAVE\rhythmical_wave_cast\rhythmical_wave_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+  rhythmical_wave_cast_bottom:
+    file: TROUBADOUR_TROUVERE\TR_RHYTHMICAL_WAVE\rhythmical_wave_cast_bottom\rhythmical_wave_cast_bottom.str
+    offset_y: 11.0
+    floor: true
+  rhythmical_wave_hit:
+    file: TROUBADOUR_TROUVERE\TR_RHYTHMICAL_WAVE\rhythmical_wave_hit\rhythmical_wave_hit.str
+    sound: effect\TR_RHYTHMICAL_WAVE3.wav
+    offset_y: 11.0
+  rhythmshooting_cast:
+    file: TROUBADOUR_TROUVERE\RHYTHMSHOOTING\rhythmshooting_cast\rhythmshooting_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  rhythmshooting_cast_bottom:
+    file: TROUBADOUR_TROUVERE\RHYTHMSHOOTING\rhythmshooting_cast_bottom\rhythmshooting_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  rhythmshooting_hit:
+    file: TROUBADOUR_TROUVERE\RHYTHMSHOOTING\rhythmshooting_hit\rhythmshooting_hit.str
+    offset_y: 10.0
+  rhythmshooting_shot:
+    file: TROUBADOUR_TROUVERE\RHYTHMSHOOTING\rhythmshooting_shot\rhythmshooting_shot.str
+    sound: effect\TR_RHYTHMSHOOTING.wav
+    offset_y: 10.0
+  roaring_charge:
+    file: DRUID\AT_ROARING_CHARGE\roaring_charge\roaring_charge.str
+    sound: effect\DRUID\AT_ROARING_CHARGE_G.wav
+    offset_y: 10.0
+  roaring_charge_bottom:
+    file: DRUID\AT_ROARING_CHARGE\roaring_charge_bottom\roaring_charge_bottom.str
+    offset_y: 10.0
+    floor: true
+  roaring_charge_s:
+    file: DRUID\AT_ROARING_CHARGE\roaring_charge_s\roaring_charge_s.str
+    sound: effect\DRUID\AT_ROARING_CHARGE_Y.wav
+    offset_y: 10.0
+  roaring_charge_s_bottom:
+    file: DRUID\AT_ROARING_CHARGE\roaring_charge_s_bottom\roaring_charge_s_bottom.str
+    offset_y: 10.0
+    floor: true
+  roaring_piercer_g:
+    file: DRUID\AT_ROARING_PIERCER\roaring_piercer_g\roaring_piercer_g.str
+    sound: effect\DRUID\AT_ROARING_PIERCER_G.wav
+    offset_y: 5.0
+  roaring_piercer_y:
+    file: DRUID\AT_ROARING_PIERCER\roaring_piercer_y\roaring_piercer_y.str
+    sound: effect\DRUID\AT_ROARING_PIERCER_Y.wav
+    offset_y: 5.0
+  roki_capriccio:
+    file: TROUBADOUR_TROUVERE\ROKI_CAPRICCIO\roki_capriccio\roki_capriccio.str
+    sound: effect\TR_ROKI_CAPRICCIO.wav
+    offset_y: 10.0
+  roki_capriccio_cast:
+    file: TROUBADOUR_TROUVERE\ROKI_CAPRICCIO\roki_capriccio_cast\roki_capriccio_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  roki_capriccio_cast_bottom:
+    file: TROUBADOUR_TROUVERE\ROKI_CAPRICCIO\roki_capriccio_cast_bottom\roki_capriccio_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  roseblossom_cast:
+    file: TROUBADOUR_TROUVERE\ROSEBLOSSUM\roseblossom_cast\roseblossom_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  roseblossom_cast_bottom:
+    file: TROUBADOUR_TROUVERE\ROSEBLOSSUM\roseblossom_cast_bottom\roseblossom_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  roseblossom_hit:
+    file: TROUBADOUR_TROUVERE\ROSEBLOSSUM\roseblossom_hit\roseblossom_hit.str
+    offset_y: 5.0
+  roseblossom_rose:
+    file: TROUBADOUR_TROUVERE\ROSEBLOSSUM\roseblossom_rose\roseblossom_rose.str
+    sound: effect\TR_ROSEBLOSSOM_ROSE.wav
+    offset_y: 10.0
+  roseblossom_shot:
+    file: TROUBADOUR_TROUVERE\ROSEBLOSSUM\roseblossom_shot\roseblossom_shot.str
+    sound: effect\TR_ROSEBLOSSOM_SHOT.wav
+    offset_y: 5.0
+  rulebreak:
+    file: HYPER_NOVICE\HN_RULEBREAK\rulebreak\rulebreak.str
+    sound: effect\HYPER_NOVICE\hn_rulebreak.wav
+    offset_y: 12.0
+  rulebreak_buff:
+    file: HYPER_NOVICE\HN_RULEBREAK\rulebreak_buff\rulebreak_buff.str
+    offset_y: 12.0
+    infinite: true
+    floor: true
+  rush_strike:
+    file: MEISTER\MT_RUSH_STRIKE\rush_strike\rush_strike.str
+    sound: effect\MT_RUSH_STRIKE.wav
+    offset_y: 11.0
+  rush_strike_bottom:
+    file: MEISTER\MT_RUSH_STRIKE\rush_strike_bottom\rush_strike_bottom.str
+    sound: effect\MT_RUSH_STRIKE_2.wav
+    offset_y: 11.0
+    floor: true
+  rush_strike_hit:
+    file: new_axe_stomp\new_axe_stomp_hit\new_axe_stomp_hit.str
+    offset_y: 11.0
+  sandy_festival_of_ki_sul:
+    file: SPIRIT_HANDLER\SH_SANDY_FESTIVAL_OF_KI_SUL\sandy_festival_of_ki_sul\sandy_festival_of_ki_sul.str
+    offset_y: 9.0
+  sandy_festival_of_ki_sul_bottom:
+    file: SPIRIT_HANDLER\SH_SANDY_FESTIVAL_OF_KI_SUL\sandy_festival_of_ki_sul_bottom\sandy_festival_of_ki_sul_bottom.str
+    sound: effect\SPIRIT_HANDLER\SH_SANDY_FESTIVAL_OF_KI_SUL.wav
+    offset_y: 9.0
+    floor: true
+  savage_lunge:
+    file: DRUID\AT_SAVAGE_LUNGE\savage_lunge\savage_lunge.str
+    sound: effect\DRUID\AT_SAVAGE_LUNGE.wav
+    offset_y: 12.0
+  savage_lunge_bottom:
+    file: DRUID\AT_SAVAGE_LUNGE\savage_lunge_bottom\savage_lunge_bottom.str
+    offset_y: 12.0
+    floor: true
+  sekienhou:
+    file: SHINKIRO_SHIRANUI\SS_SEKIENHOU\sekienhou.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_SEKIENHOU.wav
+    offset_y: 5.0
+  servant_demolition_collect:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_DEMOL\servant_demolition_collect\servant_demolition_collect.str
+    offset_y: 8.0
+  servant_demolition_hit:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_DEMOL\servant_demolition_hit\servant_demolition_hit.str
+    sound: effect\DK_SERVANT_W_DEMOL.wav
+    offset_y: 8.0
+  servant_demolition_leftdown:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_DEMOL\servant_demolition_leftdown\servant_demolition_leftdown.str
+    offset_y: 8.0
+  servant_demolition_rightdown:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_DEMOL\servant_demolition_rightdown\servant_demolition_rightdown.str
+    offset_y: 8.0
+  servant_phantom_down:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_PHANTOM\servant_phantom_down\servant_phantom_down.str
+    offset_y: 8.0
+  servant_phantom_sub:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_PHANTOM\servant_phantom_sub\servant_phantom_sub.str
+    offset_y: 8.0
+  servant_phantom_sub_bottom:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_PHANTOM\servant_phantom_sub_bottom\servant_phantom_sub_bottom.str
+    offset_y: 8.0
+    floor: true
+  servant_sign:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_SIGN\servant_sign\servant_sign.str
+    offset_y: 8.0
+    start_delay_ms: 700
+    infinite: true
+  servant_sign_bottom:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_SIGN\servant_sign_bottom\servant_sign_bottom.str
+    offset_y: 8.0
+    start_delay_ms: 700
+    infinite: true
+    floor: true
+  servant_sign_down:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_SIGN\servant_sign_down\servant_sign_down.str
+    offset_y: 8.0
+    start_delay_ms: 600
+  servant_sign_down_bottom:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_SIGN\servant_sign_down_bottom\servant_sign_down_bottom.str
+    sound: effect\DK_SERVANT_W_SIGN.wav
+    offset_y: 8.0
+    start_delay_ms: 600
+    floor: true
+  servant_w_cleave:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_CLEAVE\servant_w_cleave\servant_w_cleave.str
+    sound: effect\DK_SERVANT_W_CLEAVE.wav
+    offset_y: 11.0
+  servant_w_cleave_bottom:
+    file: DRAGON_KNIGHT\DK_SERVANT_W_CLEAVE\servant_w_cleave_bottom\servant_w_cleave_bottom.str
+    offset_y: 11.0
+    floor: true
+  servantweapon_down:
+    file: DRAGON_KNIGHT\DK_SERVANTWEAPON\servantweapon_down\servantweapon_down.str
+    sound: effect\DK_SERVANTWEAPON.wav
+    offset_y: 8.0
+    floor: true
+  servantweapon_hit:
+    file: DRAGON_KNIGHT\DK_SERVANTWEAPON\servantweapon_hit\servantweapon_hit.str
+    offset_y: 8.0
+  servantweapon_hit_bottom:
+    file: DRAGON_KNIGHT\DK_SERVANTWEAPON\servantweapon_hit_bottom\servantweapon_hit_bottom.str
+    offset_y: 8.0
+    floor: true
+  seventh_kick:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK\seventh_kick\seventh_kick.str
+    sound: effect\SKY_EMPEROR\SKE_SEVENTH_KICK.wav
+    offset_y: 9.0
+  seventh_kick_esft_loop_00:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_loop_00.str
+    offset_y: 13.0
+    infinite: true
+  seventh_kick_esft_loop_01:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_loop_01.str
+    offset_y: 13.0
+    infinite: true
+  seventh_kick_esft_loop_02:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_loop_02.str
+    offset_y: 13.0
+    infinite: true
+  seventh_kick_esft_loop_03:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_loop_03.str
+    offset_y: 13.0
+    infinite: true
+  seventh_kick_esft_loop_04:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_loop_04.str
+    offset_y: 13.0
+    infinite: true
+  seventh_kick_esft_loop_05:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_loop_05.str
+    offset_y: 13.0
+    infinite: true
+  seventh_kick_esft_loop_06:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_loop_06.str
+    offset_y: 13.0
+    infinite: true
+  seventh_kick_esft_start_00:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_start_00.str
+    offset_y: 13.0
+  seventh_kick_esft_start_01:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_start_01.str
+    offset_y: 13.0
+  seventh_kick_esft_start_02:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_start_02.str
+    offset_y: 13.0
+  seventh_kick_esft_start_03:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_start_03.str
+    offset_y: 13.0
+  seventh_kick_esft_start_04:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_start_04.str
+    offset_y: 13.0
+  seventh_kick_esft_start_05:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_start_05.str
+    offset_y: 13.0
+  seventh_kick_esft_start_06:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_ESFT\seventh_kick_esft\seventh_kick_esft_start_06.str
+    offset_y: 13.0
+  seventh_kick_s:
+    file: SKY_EMPEROR\SKE_SEVENTH_KICK_S\seventh_kick_s\seventh_kick_s.str
+    sound: effect\SKY_EMPEROR\SKE_SEVENTH_KICK_S.wav
+    offset_y: 9.0
+  shadow_exceed_cast:
+    file: SHADOW_CROSS\SHC_SHADOW_EXCEED\shadow_exceed_cast\shadow_exceed_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 11.0
+  shadow_stab:
+    file: SHADOW_CROSS\SHC_SHADOW_STAB\shadow_stab\shadow_stab.str
+    sound: effect\SHC_SHADOW_STAB.wav
+    offset_y: 4.0
+  shadow_stab_hit1:
+    file: SHADOW_CROSS\SHC_SHADOW_STAB\shadow_stab_hit1\shadow_stab_hit1.str
+    offset_y: 5.0
+  shadow_stab_hit2:
+    file: SHADOW_CROSS\SHC_SHADOW_STAB\shadow_stab_hit2\shadow_stab_hit2.str
+    offset_y: 5.0
+  sharpen_gust:
+    file: DRUID\KR_SHARPEN_GUST\sharpen_gust\sharpen_gust.str
+    sound: effect\DRUID\KR_SHARPEN_GUST.wav
+    offset_y: 5.0
+  sharpen_gust_bottom:
+    file: DRUID\KR_SHARPEN_GUST\sharpen_gust_bottom\sharpen_gust_bottom.str
+    offset_y: 2.0
+    floor: true
+  sharpen_hail:
+    file: DRUID\KR_SHARPEN_HAIL\sharpen_hail\sharpen_hail.str
+    offset_y: 15.0
+  sharpen_hail_bottom:
+    file: DRUID\KR_SHARPEN_HAIL\sharpen_hail_bottom\sharpen_hail_bottom.str
+    offset_y: 15.0
+    floor: true
+  sharpen_hail_shot:
+    file: DRUID\KR_SHARPEN_HAIL\sharpen_hail_shot\sharpen_hail_shot.str
+    sound: effect\DRUID\KR_SHARPEN_HAIL.wav
+    offset_y: 15.0
+  sharpen_hail_shot_bottom:
+    file: DRUID\KR_SHARPEN_HAIL\sharpen_hail_shot_bottom\sharpen_hail_shot_bottom.str
+    offset_y: 15.0
+    floor: true
+  shield_chain_rush:
+    file: HYPER_NOVICE\HN_SHIELD_CHAIN_RUSH\shield_chain_rush.str
+    sound: effect\HYPER_NOVICE\hn_shield_chain_rush.wav
+    offset_y: 10.0
+  shield_shooting_cast:
+    file: shield_shooting\shield_shooting_cast\shield_shooting_cast.str
+    sound: effect\EF_BeginSpell.wav
+    offset_y: 9.0
+  shield_shooting_hit:
+    file: shield_shooting\shield_shooting_hit\shield_shooting_hit.str
+    offset_y: 7.0
+  shield_slam:
+    file: IMPERIAL_GUARD\IG_SHIELD_SLAM\shield_slam\shield_slam.str
+    sound: effect\IG__SHIELD_SLAM.wav
+    offset_y: 11.0
+    quake_delay_ticks: 1
+  shield_slam_bottom:
+    file: IMPERIAL_GUARD\IG_SHIELD_SLAM\shield_slam_bottom\shield_slam_bottom.str
+    offset_y: 11.0
+    floor: true
+  shinkirou_idle_end:
+    file: SHINKIRO_SHIRANUI\SS_SBUNSHIN\shinkirou_idle_end.str
+    offset_y: 10.0
+  shinkirou_idle_loop:
+    file: SHINKIRO_SHIRANUI\SS_SBUNSHIN\shinkirou_idle_loop.str
+    offset_y: 10.0
+    start_delay_ms: 192
+    infinite: true
+  shinkirou_idle_start:
+    file: SHINKIRO_SHIRANUI\SS_SBUNSHIN\shinkirou_idle_start.str
+    offset_y: 10.0
+  shooting_feather:
+    file: DRUID\DR_SHOOTING_FEATHER\shooting_feather\shooting_feather.str
+    sound: effect\DRUID\DR_SHOOTING_FEATHER.wav
+    offset_y: 10.0
+  shooting_feather_attack:
+    file: DRUID\DR_SHOOTING_FEATHER\shooting_feather_attack\shooting_feather_attack.str
+  ske_all_in_the_sky:
+    file: SKY_EMPEROR\SKE_ALL_IN_THE_SKY\ske_all_in_the_sky.str
+    sound: effect\SKY_EMPEROR\ske_all_in_the_sky.wav
+    offset_x: 1.0
+    offset_y: 3.0
+  ske_dawn_break:
+    file: SKY_EMPEROR\SKE_DAWN_BREAK\ske_dawn_break.str
+    sound: effect\SKY_EMPEROR\ske_dawn_break.wav
+    offset_y: 7.0
+    floor: true
+  ske_enchanting_sky_00:
+    file: SKY_EMPEROR\SKE_ENCHANTING_SKY\ske_enchanting_sky_00.str
+    sound: effect\SKY_EMPEROR\ske_enchanting_sky.wav
+    offset_y: 13.0
+    floor: true
+  ske_enchanting_sky_01:
+    file: SKY_EMPEROR\SKE_ENCHANTING_SKY\ske_enchanting_sky_01.str
+    offset_y: 13.0
+    start_delay_ms: 320
+    infinite: true
+    floor: true
+  ske_midnight_kick:
+    file: SKY_EMPEROR\SKE_MIDNIGHT_KICK\ske_midnight_kick.str
+    sound: effect\SKY_EMPEROR\ske_midnight_kick.wav
+    offset_y: 10.0
+  ske_noon_blast:
+    file: SKY_EMPEROR\SKE_NOON_BLAST\ske_noon_blast.str
+    sound: effect\SKY_EMPEROR\ske_noon_blast.wav
+    offset_y: 13.0
+  ske_rising_moon_00:
+    file: SKY_EMPEROR\SKE_RISING_MOON\ske_rising_moon_00.str
+    sound: effect\SKY_EMPEROR\ske_rising_sun_moon.wav
+    offset_y: 13.0
+    floor: true
+  ske_rising_moon_01:
+    file: SKY_EMPEROR\SKE_RISING_MOON\ske_rising_moon_01.str
+    offset_y: 13.0
+    start_delay_ms: 336
+    infinite: true
+    floor: true
+  ske_rising_moon_02:
+    file: SKY_EMPEROR\SKE_RISING_MOON\ske_rising_moon_02.str
+    sound: effect\SKY_EMPEROR\ske_rising_sun_moon.wav
+    offset_y: 13.0
+    floor: true
+  ske_rising_moon_03:
+    file: SKY_EMPEROR\SKE_RISING_MOON\ske_rising_moon_03.str
+    offset_y: 13.0
+    start_delay_ms: 656
+    infinite: true
+    floor: true
+  ske_rising_moon_04:
+    file: SKY_EMPEROR\SKE_RISING_MOON\ske_rising_moon_04.str
+    sound: effect\SKY_EMPEROR\ske_rising_sun_moon.wav
+    offset_y: 13.0
+    floor: true
+  ske_rising_moon_05:
+    file: SKY_EMPEROR\SKE_RISING_MOON\ske_rising_moon_05.str
+    offset_y: 13.0
+    start_delay_ms: 656
+    infinite: true
+    floor: true
+  ske_rising_sun_00:
+    file: SKY_EMPEROR\SKE_RISING_SUN\ske_rising_sun_00.str
+    sound: effect\SKY_EMPEROR\ske_rising_sun_moon.wav
+    offset_y: 13.0
+    floor: true
+  ske_rising_sun_01:
+    file: SKY_EMPEROR\SKE_RISING_SUN\ske_rising_sun_01.str
+    offset_y: 13.0
+    start_delay_ms: 336
+    infinite: true
+    floor: true
+  ske_rising_sun_02:
+    file: SKY_EMPEROR\SKE_RISING_SUN\ske_rising_sun_02.str
+    sound: effect\SKY_EMPEROR\ske_rising_sun_moon.wav
+    offset_y: 13.0
+    floor: true
+  ske_rising_sun_03:
+    file: SKY_EMPEROR\SKE_RISING_SUN\ske_rising_sun_03.str
+    offset_y: 13.0
+    start_delay_ms: 656
+    infinite: true
+    floor: true
+  ske_rising_sun_04:
+    file: SKY_EMPEROR\SKE_RISING_SUN\ske_rising_sun_04.str
+    sound: effect\SKY_EMPEROR\ske_rising_sun_moon.wav
+    offset_y: 13.0
+    floor: true
+  ske_rising_sun_05:
+    file: SKY_EMPEROR\SKE_RISING_SUN\ske_rising_sun_05.str
+    offset_y: 13.0
+    start_delay_ms: 656
+    infinite: true
+    floor: true
+  sky_moon:
+    file: SKY_EMPEROR\SKE_SKY_MOON\sky_moon\sky_moon.str
+    sound: effect\SKY_EMPEROR\SKE_SKY_MOON.wav
+    offset_y: 10.0
+  sky_moon_bottom:
+    file: SKY_EMPEROR\SKE_SKY_MOON\sky_moon_bottom\sky_moon_bottom.str
+    offset_y: 10.0
+    floor: true
+  sky_moon_cast:
+    file: SKY_EMPEROR\SKE_SKY_MOON\sky_moon_cast\sky_moon_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  sky_moon_cast_bottom:
+    file: SKY_EMPEROR\SKE_SKY_MOON\sky_moon_cast_bottom\sky_moon_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  sky_moon_hit:
+    file: SKY_EMPEROR\SKE_SKY_MOON\sky_moon_hit\sky_moon_hit.str
+    sound: effect\SKY_EMPEROR\SKE_SKY_MOON_hit.wav
+    offset_y: 8.0
+  sky_sun:
+    file: SKY_EMPEROR\SKE_SKY_SUN\sky_sun\sky_sun.str
+    sound: effect\SKY_EMPEROR\SKE_SKY_SUN.wav
+    offset_y: 10.0
+    floor: true
+  sky_sun_hit:
+    file: SKY_EMPEROR\SKE_SKY_SUN\sky_sun_hit\sky_sun_hit.str
+    offset_y: 8.0
+  sky_sun_small:
+    file: SKY_EMPEROR\SKE_SUNSET_BLAST\sunset_blast_small.str
+    sound: effect\SKY_EMPEROR\SKE_SKY_SUN_1.wav
+    offset_y: 10.0
+  solid_stomp:
+    file: DRUID\AT_SOLID_STOMP\solid_stomp\solid_stomp.str
+    sound: effect\DRUID\AT_SOLID_STOMP.wav
+    offset_y: 10.0
+  solid_stomp_bottom:
+    file: DRUID\AT_SOLID_STOMP\solid_stomp_bottom\solid_stomp_bottom.str
+    offset_y: 10.0
+    floor: true
+  soul_gathering:
+    file: SOUL_ASCETIC\SOA_SOUL_GATHERING\soul_gathering.str
+    sound: effect\SOUL_ASCETIC\soa_soul_gathering.wav
+    offset_y: 13.0
+  soul_of_heaven_and_earth:
+    file: SOUL_ASCETIC\SOA_SOUL_OF_HEAVEN_AND_EARTH\soul_of_heaven_and_earth\soul_of_heaven_and_earth.str
+    sound: effect\SOUL_ASCETIC\soa_soul_of_heaven_and_earth.wav
+    offset_y: 13.0
+    floor: true
+  soul_of_heaven_and_earth_buff:
+    file: SOUL_ASCETIC\SOA_SOUL_OF_HEAVEN_AND_EARTH\soul_of_heaven_and_earth_buff\soul_of_heaven_and_earth_buff.str
+    offset_y: 13.0
+    start_delay_ms: 800
+    infinite: true
+    floor: true
+  spark_blaster:
+    file: MEISTER\SPARK_BLASTER\spark_blaster\spark_blaster.str
+    sound: effect\mt_spark_blaster.wav
+    offset_y: 10.0
+  spark_blaster_bottom:
+    file: MEISTER\SPARK_BLASTER\spark_blaster_bottom\spark_blaster_bottom.str
+    offset_y: 10.0
+    floor: true
+  spiral_pierce_max:
+    file: HYPER_NOVICE\HN_SPIRAL_PIERCE_MAX\spiral_pierce_max.str
+    sound: effect\HYPER_NOVICE\hn_spiral_pierce_max.wav
+    offset_y: 5.0
+  spiral_pierce_max_aura:
+    file: HYPER_NOVICE\HN_SPIRAL_PIERCE_MAX\spiral_pierce_max_aura.str
+    offset_y: 10.0
+  spiral_pierce_max_aura_bottom:
+    file: HYPER_NOVICE\HN_SPIRAL_PIERCE_MAX\spiral_pierce_max_aura_bottom.str
+    offset_y: 10.0
+    floor: true
+  spiral_shooting:
+    file: NIGHT_WATCH\NW_SPIRAL_SHOOTING\spiral_shooting.str
+    sound: effect\NIGHT_WATCH\nw_spiral_shooting.wav
+    offset_y: 10.0
+  star_light_kick:
+    file: SKY_EMPEROR\SKE_STAR_LIGHT_KICK\star_light_kick\star_light_kick.str
+    sound: effect\SKY_EMPEROR\SKE_STAR_LIGHT_KICK.wav
+    offset_y: 13.0
+  star_light_kick_bottom:
+    file: SKY_EMPEROR\SKE_STAR_LIGHT_KICK\star_light_kick_bottom\star_light_kick_bottom.str
+    offset_y: 11.0
+    floor: true
+  star_light_kick_hit:
+    file: SKY_EMPEROR\SKE_STAR_LIGHT_KICK\star_light_kick_hit\star_light_kick_hit.str
+    sound: effect\SKY_EMPEROR\SKE_STAR_LIGHT_KICK_hit.wav
+    offset_y: 7.0
+  storm_rise:
+    file: ELEMENTAL_MASTER\EM_STORM_RISE\storm_rise\storm_rise.str
+    sound: effect\EM_STORM_RISE.wav
+    offset_y: 9.0
+  storm_rise_bottom:
+    file: ELEMENTAL_MASTER\EM_STORM_RISE\storm_rise_bottom\storm_rise_bottom.str
+    offset_y: 9.0
+    floor: true
+  storm_rise_hit:
+    file: ELEMENTAL_MASTER\EM_STORM_RISE\storm_rise_hit\storm_rise_hit.str
+    offset_y: 8.0
+  stormslash_1:
+    file: DRAGON_KNIGHT\DK_STORMSLASH\stormslash\stormslash_1.str
+    offset_y: 8.0
+  stormslash_2:
+    file: DRAGON_KNIGHT\DK_STORMSLASH\stormslash\stormslash_2.str
+    offset_y: 8.0
+  stormslash_3:
+    file: DRAGON_KNIGHT\DK_STORMSLASH\stormslash\stormslash_3.str
+    offset_y: 8.0
+  stormslash_4:
+    file: DRAGON_KNIGHT\DK_STORMSLASH\stormslash\stormslash_4.str
+    offset_y: 8.0
+  stormslash_5:
+    file: DRAGON_KNIGHT\DK_STORMSLASH\stormslash\stormslash_5.str
+    offset_y: 8.0
+  sunset_blast:
+    file: SKY_EMPEROR\SKE_SUNSET_BLAST\sunset_blast.str
+    sound: effect\SKY_EMPEROR\ske_sunset_blast.wav
+    offset_y: 10.0
+  sunset_blast_small:
+    file: SKY_EMPEROR\SKE_SUNSET_BLAST\sunset_blast_small.str
+    sound: effect\SKY_EMPEROR\ske_sunset_blast_small.wav
+    offset_y: 10.0
+  talisman_of_black_tortoise:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_BLACK_TORTOISE\talisman_of_black_tortoise\talisman_of_black_tortoise.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_black_tortoise.wav
+    offset_y: 13.0
+  talisman_of_black_tortoise_bottom:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_BLACK_TORTOISE\talisman_of_black_tortoise_bottom\talisman_of_black_tortoise_bottom.str
+    offset_y: 13.0
+    floor: true
+  talisman_of_blue_dragon:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_BLUE_DRAGON\talisman_of_blue_dragon.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_blue_dragon.wav
+    offset_y: 13.0
+  talisman_of_four_bearing_god:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_FOUR_BEARING_GOD\talisman_of_four_bearing_god.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_four_bearing_god.wav
+    offset_y: 13.0
+  talisman_of_magician:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_MAGICIAN\talisman_of_magician\talisman_of_magician.str
+    sound: effect\SOUL_ASCETIC\soa_talisman.wav
+    offset_y: 10.0
+  talisman_of_magician_bottom:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_MAGICIAN\talisman_of_magician_bottom\talisman_of_magician_bottom.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_magician_bottom.wav
+    offset_y: 10.0
+    start_delay_ms: 800
+    floor: true
+  talisman_of_protection:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_PROTECTION\talisman_of_protection.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_protection.wav
+    offset_y: 10.0
+  talisman_of_red_phoenix:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_RED_PHOENIX\talisman_of_red_phoenix\talisman_of_red_phoenix.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_red_phoenix.wav
+    offset_y: 13.0
+  talisman_of_red_phoenix_bottom:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_RED_PHOENIX\talisman_of_red_phoenix_bottom\talisman_of_red_phoenix_bottom.str
+    offset_y: 13.0
+    floor: true
+  talisman_of_soul_stealing:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_SOUL_STEALING\talisman_of_soul_stealing.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_soul_stealing.wav
+    offset_y: 10.0
+  talisman_of_the_five_elements:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_FIVE_ELEMENTS\talisman_of_the_five_elements.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_the_five_elements.wav
+    offset_y: 10.0
+    floor: true
+  talisman_of_warrior:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_WARRIOR\talisman_of_warrior.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_warrior.wav
+    offset_y: 10.0
+  talisman_of_white_tiger:
+    file: SOUL_ASCETIC\SOA_TALISMAN_OF_WHITE_TIGER\talisman_of_white_tiger.str
+    sound: effect\SOUL_ASCETIC\soa_talisman_of_white_tiger.wav
+    offset_y: 13.0
+  target_marker_loop:
+    file: HALL_OF_LIFE\NPC_TARGET_MARKER\target_marker_loop\target_marker_loop.str
+    offset_y: 20.0
+    start_delay_ms: 391
+    infinite: true
+  target_marker_start:
+    file: HALL_OF_LIFE\NPC_TARGET_MARKER\target_marker_start\target_marker_start.str
+    sound: effect\NPC_TARGET_MARKER.wav
+    offset_y: 20.0
+  tempest_flap:
+    file: DRUID\AT_TEMPEST_FLAP\tempest_flap\tempest_flap.str
+    sound: effect\DRUID\AT_TEMPEST_FLAP.wav
+    offset_y: 10.0
+  tempest_flap_bottom:
+    file: DRUID\AT_TEMPEST_FLAP\tempest_flap_bottom\tempest_flap_bottom.str
+    offset_y: 10.0
+    floor: true
+  tempest_flap_cast:
+    file: DRUID\AT_TEMPEST_FLAP\tempest_flap_cast\tempest_flap_cast.str
+    offset_y: 10.0
+  temporary_communion:
+    file: SPIRIT_HANDLER\SH_TEMPORARY_COMMUNION\temporary_communion\temporary_communion.str
+    sound: effect\SPIRIT_HANDLER\SH_TEMPORARY_COMMUNION.wav
+    offset_y: 10.0
+  temporary_communion_buff:
+    file: SPIRIT_HANDLER\SH_TEMPORARY_COMMUNION\temporary_communion_buff\temporary_communion_buff.str
+    offset_y: 10.0
+    infinite: true
+  temporary_communion_buff_bottom:
+    file: SPIRIT_HANDLER\SH_TEMPORARY_COMMUNION\temporary_communion_buff_bottom\temporary_communion_buff_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  terra_burst:
+    file: ELEMENTAL_MASTER\EM_TERRA_BURST\terra_burst\terra_burst.str
+    sound: effect\EM_TERRA_BURST.wav
+    offset_y: 10.0
+  terra_burst_bottom:
+    file: ELEMENTAL_MASTER\EM_TERRA_BURST\terra_burst_bottom\terra_burst_bottom.str
+    offset_y: 10.0
+    floor: true
+  terra_burst_hit:
+    file: ELEMENTAL_MASTER\EM_TERRA_BURST\terra_burst_hit\terra_burst_hit.str
+    offset_y: 4.0
+  terra_harvest_red:
+    file: DRUID\AT_TERRA_HARVEST\terra_harvest_red\terra_harvest_red.str
+    sound: effect\DRUID\AT_TERRA_HARVEST.wav
+    offset_y: 10.0
+  terra_harvest_red_bottom:
+    file: DRUID\AT_TERRA_HARVEST\terra_harvest_red_bottom\terra_harvest_red_bottom.str
+    offset_y: 10.0
+    floor: true
+  terra_harvest_yellow:
+    file: DRUID\AT_TERRA_HARVEST\terra_harvest_yellow\terra_harvest_yellow.str
+    sound: effect\DRUID\AT_TERRA_HARVEST.wav
+    offset_y: 10.0
+  terra_harvest_yellow_bottom:
+    file: DRUID\AT_TERRA_HARVEST\terra_harvest_yellow_bottom\terra_harvest_yellow_bottom.str
+    offset_y: 10.0
+    floor: true
+  terra_wave:
+    file: DRUID\AT_TERRA_WAVE\terra_wave\terra_wave.str
+    sound: effect\DRUID\AT_TERRA_WAVE.wav
+  terra_wave_bottom:
+    file: DRUID\AT_TERRA_WAVE\terra_wave_bottom\terra_wave_bottom.str
+    floor: true
+  the_vigilante_at_night_bottom:
+    file: NIGHT_WATCH\NW_THE_VIGILANTE_AT_NIGHT\the_vigilante_at_night_bottom\the_vigilante_at_night_bottom.str
+    offset_y: 10.0
+    floor: true
+  the_vigilante_at_night_crack:
+    file: NIGHT_WATCH\NW_THE_VIGILANTE_AT_NIGHT\the_vigilante_at_night\the_vigilante_at_night_crack.str
+    sound: effect\NIGHT_WATCH\nw_the_vigilante_at_night_crack.wav
+    offset_y: 10.0
+  thundering_attack_g:
+    file: DRUID\THUNDERING_ATTACK\thundering_attack_g\thundering_attack_g.str
+    offset_y: 3.0
+  thundering_attack_y:
+    file: DRUID\THUNDERING_ATTACK\thundering_attack_y\thundering_attack_y.str
+    offset_y: 3.0
+  thundering_call_g_3x3:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_g_3x3\thundering_call_g_3x3.str
+    sound: effect\DRUID\KR_THUNDERING_CALL_G.wav
+    offset_y: 10.0
+  thundering_call_g_3x3_bottom:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_g_3x3_bottom\thundering_call_g_3x3_bottom.str
+    offset_y: 10.0
+    floor: true
+  thundering_call_g_5x5:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_g_5x5\thundering_call_g_5x5.str
+    sound: effect\DRUID\KR_THUNDERING_CALL_G.wav
+    offset_y: 10.0
+  thundering_call_g_5x5_bottom:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_g_5x5_bottom\thundering_call_g_5x5_bottom.str
+    offset_y: 10.0
+    floor: true
+  thundering_call_y_3x3:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_y_3x3\thundering_call_y_3x3.str
+    sound: effect\DRUID\KR_THUNDERING_CALL_Y.wav
+    offset_y: 10.0
+  thundering_call_y_3x3_bottom:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_y_3x3_bottom\thundering_call_y_3x3_bottom.str
+    offset_y: 10.0
+    floor: true
+  thundering_call_y_5x5:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_y_5x5\thundering_call_y_5x5.str
+    sound: effect\DRUID\KR_THUNDERING_CALL_Y.wav
+    offset_y: 10.0
+  thundering_call_y_5x5_bottom:
+    file: DRUID\KR_THUNDERING_CALL\thundering_call_y_5x5_bottom\thundering_call_y_5x5_bottom.str
+    offset_y: 10.0
+    floor: true
+  thundering_cast:
+    file: DRUID\THUNDERING_CAST\thundering_cast\thundering_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+    floor: true
+  thundering_cast_mute:
+    file: DRUID\THUNDERING_CAST\thundering_cast\thundering_cast.str
+    offset_y: 10.0
+    floor: true
+  thundering_focus_g:
+    file: DRUID\KR_THUNDERING_FOCUS\thundering_focus_g\thundering_focus_g.str
+    sound: effect\DRUID\KR_THUNDERING_FOCUS_G.wav
+    offset_y: 10.0
+    floor: true
+  thundering_focus_y:
+    file: DRUID\KR_THUNDERING_FOCUS\thundering_focus_y\thundering_focus_y.str
+    sound: effect\DRUID\KR_THUNDERING_FOCUS_Y.wav
+    offset_y: 10.0
+    floor: true
+  thundering_orb_g:
+    file: DRUID\KR_THUNDERING_ORB\thundering_orb_g\thundering_orb_g.str
+    sound: effect\DRUID\KR_THUNDERING_ORB_G.wav
+    offset_y: 10.0
+  thundering_orb_g_bottom:
+    file: DRUID\KR_THUNDERING_ORB\thundering_orb_g_bottom\thundering_orb_g_bottom.str
+    offset_y: 10.0
+    floor: true
+  thundering_orb_y:
+    file: DRUID\KR_THUNDERING_ORB\thundering_orb_y\thundering_orb_y.str
+    sound: effect\DRUID\KR_THUNDERING_ORB_Y.wav
+    offset_y: 10.0
+  thundering_orb_y_bottom:
+    file: DRUID\KR_THUNDERING_ORB\thundering_orb_y_bottom\thundering_orb_y_bottom.str
+    offset_y: 10.0
+    floor: true
+  thundering_rod_00:
+    file: DRUID\DR_THUNDERING_ROD\thundering_rod\thundering_rod_00.str
+    offset_x: -5.0
+    offset_y: 5.0
+    infinite: true
+  thundering_rod_01:
+    file: DRUID\DR_THUNDERING_ROD\thundering_rod\thundering_rod_01.str
+    offset_x: -5.0
+    offset_y: 5.0
+    infinite: true
+  thundering_rod_02:
+    file: DRUID\DR_THUNDERING_ROD\thundering_rod\thundering_rod_02.str
+    offset_x: -5.0
+    offset_y: 5.0
+    infinite: true
+  thundering_rod_03:
+    file: DRUID\DR_THUNDERING_ROD\thundering_rod\thundering_rod_03.str
+    offset_x: -5.0
+    offset_y: 5.0
+    infinite: true
+  thundering_rod_04:
+    file: DRUID\DR_THUNDERING_ROD\thundering_rod\thundering_rod_04.str
+    offset_x: -5.0
+    offset_y: 5.0
+    infinite: true
+  thundering_rod_05:
+    file: DRUID\DR_THUNDERING_ROD\thundering_rod\thundering_rod_05.str
+    offset_x: -5.0
+    offset_y: 5.0
+    infinite: true
+  thundering_rod_full:
+    file: DRUID\DR_THUNDERING_ROD\thundering_rod\thundering_rod_full.str
+    offset_x: -5.0
+    offset_y: 5.0
+    infinite: true
+  tokedasu:
+    file: SHINKIRO_SHIRANUI\SS_TOKEDASU\tokedasu\tokedasu.str
+    sound: effect\SHINKIRO_SHIRANUI\SS_TOKEDASU.wav
+    offset_y: 10.0
+  tokedasu_shadow:
+    file: SHINKIRO_SHIRANUI\SS_TOKEDASU\tokedasu_shadow\tokedasu_shadow.str
+    offset_y: 10.0
+  totem_of_tutelary_bottom_end:
+    file: SOUL_ASCETIC\SOA_TOTEM_OF_TUTELARY\totem_of_tutelary_bottom\totem_of_tutelary_bottom_end.str
+    offset_y: 12.0
+    floor: true
+  totem_of_tutelary_bottom_loop:
+    file: SOUL_ASCETIC\SOA_TOTEM_OF_TUTELARY\totem_of_tutelary_bottom\totem_of_tutelary_bottom_loop.str
+    offset_y: 12.0
+    start_delay_ms: 208
+    infinite: true
+    floor: true
+  totem_of_tutelary_bottom_start:
+    file: SOUL_ASCETIC\SOA_TOTEM_OF_TUTELARY\totem_of_tutelary_bottom\totem_of_tutelary_bottom_start.str
+    offset_y: 12.0
+    floor: true
+  totem_of_tutelary_end:
+    file: SOUL_ASCETIC\SOA_TOTEM_OF_TUTELARY\totem_of_tutelary\totem_of_tutelary_end.str
+    offset_y: 12.0
+  totem_of_tutelary_loop:
+    file: SOUL_ASCETIC\SOA_TOTEM_OF_TUTELARY\totem_of_tutelary\totem_of_tutelary_loop.str
+    offset_y: 12.0
+    start_delay_ms: 176
+    infinite: true
+  totem_of_tutelary_start:
+    file: SOUL_ASCETIC\SOA_TOTEM_OF_TUTELARY\totem_of_tutelary\totem_of_tutelary_start.str
+    sound: effect\SOUL_ASCETIC\soa_totem_of_tutelary_start.wav
+    offset_y: 12.0
+  triple_laser:
+    file: MEISTER\TRIPLE_LASER\triple_laser\triple_laser.str
+    sound: effect\mt_triple_laser.wav
+    offset_y: 13.0
+  truth_of_earth:
+    file: DRUID\DR_TRUTH_OF_EARTH\truth_of_earth\truth_of_earth.str
+    sound: effect\DRUID\DR_TRUTH_OF_EARTH.wav
+    offset_y: 10.0
+  truth_of_earth_bottom:
+    file: DRUID\DR_TRUTH_OF_EARTH\truth_of_earth_bottom\truth_of_earth_bottom.str
+    offset_y: 12.0
+    floor: true
+  truth_of_ice:
+    file: DRUID\DR_TRUTH_OF_ICE\truth_of_ice\truth_of_ice.str
+    sound: effect\DRUID\DR_TRUTH_OF_ICE.wav
+    offset_y: 10.0
+  truth_of_ice_bottom:
+    file: DRUID\DR_TRUTH_OF_ICE\truth_of_ice_bottom\truth_of_ice_bottom.str
+    offset_y: 12.0
+    floor: true
+  truth_of_wind:
+    file: DRUID\DR_TRUTH_OF_WIND\truth_of_wind\truth_of_wind.str
+    sound: effect\DRUID\DR_TRUTH_OF_WIND.wav
+    offset_y: 10.0
+  truth_of_wind_bottom:
+    file: DRUID\DR_TRUTH_OF_WIND\truth_of_wind_bottom\truth_of_wind_bottom.str
+    offset_y: 12.0
+    floor: true
+  typhoon_wing_5x5:
+    file: DRUID\KR_TYPHOON_WING\typhoon_wing_5x5\typhoon_wing_5x5.str
+    sound: effect\DRUID\KR_TYPHOON_WING.wav
+    offset_y: 10.0
+  typhoon_wing_5x5_bottom:
+    file: DRUID\KR_TYPHOON_WING\typhoon_wing_5x5_bottom\typhoon_wing_5x5_bottom.str
+    offset_y: 10.0
+    floor: true
+  typhoon_wing_7x7:
+    file: DRUID\KR_TYPHOON_WING\typhoon_wing_7x7\typhoon_wing_7x7.str
+    sound: effect\DRUID\KR_TYPHOON_WING.wav
+    offset_y: 10.0
+  typhoon_wing_7x7_bottom:
+    file: DRUID\KR_TYPHOON_WING\typhoon_wing_7x7_bottom\typhoon_wing_7x7_bottom.str
+    offset_y: 10.0
+    floor: true
+  ultimate_sacrifice_buff:
+    file: ultimate_sacrifice\ultimatesacrifice_shine\ultimatesacrifice_shine.str
+    offset_y: 10.0
+    infinite: true
+  ultimatesacrifice:
+    file: IMPERIAL_GUARD\IG_ULTIMATE_SACRIFICE\ultimatesacrifice\ultimatesacrifice.str
+    sound: effect\IG_ULTIMATE_SACRIFICE.wav
+    offset_y: 8.0
+  ultimatesacrifice_bottom:
+    file: IMPERIAL_GUARD\IG_ULTIMATE_SACRIFICE\ultimatesacrifice_bottom\ultimatesacrifice_bottom.str
+    offset_y: 10.0
+  unlimit:
+    file: RANGER\UNLIMIT\unlimit\unlimit.str
+    sound: effect\ra_unlimit.wav
+    offset_y: 12.0
+  unlimit_bottom:
+    file: RANGER\UNLIMIT\unlimit_bottom\unlimit_bottom.str
+    offset_y: 12.0
+    floor: true
+  unlimit_loop:
+    file: RANGER\UNLIMIT\unlimit_loop\unlimit_loop.str
+    offset_y: 11.5
+    infinite: true
+  unlimit_loop_bottom:
+    file: RANGER\UNLIMIT\unlimit_loop_bottom\unlimit_loop_bottom.str
+    offset_y: 11.5
+    infinite: true
+    floor: true
+  venom_bombard:
+    file: ELEMENTAL_MASTER\EM_VENOM_BOMBARD\venom_bombard\venom_bombard.str
+    sound: effect\EM_VENOM_BOMBARD.wav
+    offset_y: 10.0
+  venom_bombard_hit:
+    file: ELEMENTAL_MASTER\EM_VENOM_BOMBARD\venom_bombard_hit\venom_bombard_hit.str
+    offset_y: 4.0
+  venomignition:
+    file: SHADOW_CROSS\SHC_VENOMIGNITION\venomignition\venomignition.str
+    sound: effect\SHC_VENOMIGNITION.wav
+    offset_y: 11.0
+  vigor_buff:
+    file: DRAGON_KNIGHT\DK_VIGOR\vigor_buff\vigor_buff.str
+    offset_y: 10.0
+    infinite: true
+  vigor_cast:
+    file: DRAGON_KNIGHT\DK_VIGOR\vigor_cast\vigor_cast.str
+    sound: effect\DK_VIGOR.wav
+    offset_y: 10.0
+  wereraptor:
+    file: DRUID\DR_WERERAPTOR\wereraptor\wereraptor.str
+    sound: effect\DRUID\DR_WERERAPTOR.wav
+    offset_y: 10.0
+  werewolf:
+    file: DRUID\DR_WEREWOLF\werewolf\werewolf.str
+    sound: effect\DRUID\DR_WEREWOLF.wav
+    offset_y: 10.0
+  wild_fire:
+    file: NIGHT_WATCH\NW_WILD_FIRE\wild_fire\wild_fire.str
+    sound: effect\NIGHT_WATCH\nw_wild_fire.wav
+    offset_y: 10.0
+  wild_fire_bottom:
+    file: NIGHT_WATCH\NW_WILD_FIRE\wild_fire_bottom\wild_fire_bottom.str
+    offset_y: 10.0
+    floor: true
+  wild_shot:
+    file: NIGHT_WATCH\NW_WILD_SHOT\wild_shot\wild_shot.str
+    offset_y: 5.0
+  wild_shot_cast:
+    file: NIGHT_WATCH\NW_WILD_SHOT\wild_shot_cast\wild_shot_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+    floor: true
+  wild_shot_hit:
+    file: NIGHT_WATCH\NW_WILD_SHOT\wild_shot_hit\wild_shot_hit.str
+    sound: effect\NIGHT_WATCH\NW_MIDNIGHT_FALLEN_HIT.wav
+    offset_y: 6.0
+  wild_veil:
+    file: DRUID\KR_WIND_VEIL\wild_veil\wild_veil.str
+    sound: effect\DRUID\KR_WIND_VEIL.wav
+    offset_y: 10.0
+    infinite: true
+  wild_veil_bottom:
+    file: DRUID\KR_WIND_VEIL\wild_veil_bottom\wild_veil_bottom.str
+    offset_y: 10.0
+    infinite: true
+    floor: true
+  wild_walk:
+    file: WINDHAWK\WH_WILD_WALK\wild_walk\wild_walk.str
+    sound: effect\WH_WILD_WALK.wav
+    offset_y: 10.0
+  wild_walk_cast:
+    file: WINDHAWK\WH_WILD_WALK\wild_walk_cast\wild_walk_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 10.0
+  wild_walk_cast_bottom:
+    file: WINDHAWK\WH_WILD_WALK\wild_walk_cast_bottom\wild_walk_cast_bottom.str
+    offset_y: 10.0
+    floor: true
+  wild_walk_hit:
+    file: WINDHAWK\WH_WILD_WALK\wild_walk_hit\wild_walk_hit.str
+    offset_y: 5.0
+  wind_bomb_hit:
+    file: DRUID\DR_WIND_BOMB\wind_bomb_hit\wind_bomb_hit.str
+    offset_y: 5.0
+  wind_bomb_main:
+    file: DRUID\DR_WIND_BOMB\wind_bomb_main\wind_bomb_main.str
+    sound: effect\DRUID\DR_WIND_BOMB.wav
+    offset_y: 5.0
+  wind_bomb_tornado:
+    file: DRUID\DR_WIND_BOMB\wind_bomb_tornado\wind_bomb_tornado.str
+  wind_cutter_turbo:
+    file: HYPER_NOVICE\HN_WIND_CUTTER_TURBO\wind_cutter_turbo\wind_cutter_turbo.str
+    sound: effect\HYPER_NOVICE\HN_WIND_CUTTER_TURBO.wav
+    offset_y: 8.0
+    sound_loop: true
+  wind_cutter_turbo_bottom:
+    file: HYPER_NOVICE\HN_WIND_CUTTER_TURBO\wind_cutter_turbo_bottom\wind_cutter_turbo_bottom.str
+    offset_y: 8.0
+    floor: true
+  wraith_dash:
+    file: ARCHMAGE\AG_WRAITH_DASH\wraith_dash\wraith_dash.str
+    sound: effect\AG_WRAITH_DASH.wav
+    offset_y: 6.0
+  wraith_dash_cast:
+    file: ARCHMAGE\AG_WRAITH_DASH\wraith_dash_cast\wraith_dash_cast.str
+    sound: effect\ef_beginspell.wav
+    offset_y: 11.0
+  wraith_dash_cast_bottom:
+    file: ARCHMAGE\AG_WRAITH_DASH\wraith_dash_cast_bottom\wraith_dash_cast_bottom.str
+    offset_y: 11.0
+    floor: true
+  wraith_dash_hit:
+    file: ARCHMAGE\AG_WRAITH_DASH\wraith_dash_hit\wraith_dash_hit.str
+    offset_y: 5.0
+  zephyr_link:
+    file: DRUID\AT_ZEPHYR_LINK\zephyr_link\zephyr_link.str
+    sound: effect\DRUID\AT_ZEPHYR_LINK.wav
+    offset_y: 10.0
+  zephyr_link_bottom:
+    file: DRUID\AT_ZEPHYR_LINK\zephyr_link_bottom\zephyr_link_bottom.str
+    offset_y: 10.0
+    floor: true

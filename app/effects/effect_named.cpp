@@ -43,21 +43,13 @@
 
 namespace moonclient {
 
-const ro::formats::NamedEffect* EffectsInPlay::NamedEffectFor(std::string_view name) {
+const ro::vfs::NamedEffect* EffectsInPlay::NamedEffectFor(std::string_view name) {
   if (!named_effects_read_) {
     named_effects_read_ = true;
-    auto bytes = vfs_->Read(ro::formats::kNamedEffectsPath);
-    if (!bytes) {
-      ro::core::LogWarning("effets nommés : {} illisible ({})", ro::formats::kNamedEffectsPath,
-                           ro::core::Describe(bytes.error()));
-      return nullptr;
-    }
-    auto table = ro::formats::NamedEffectTable::Parse(*bytes);
+    auto table = ro::vfs::ReadNamedEffects(*vfs_);
     if (!table) {
-      ro::core::LogWarning(
-          "effets nommés : {} illisible à l'analyse ({}) — aucun effet nommé ne "
-          "paraîtra",
-          ro::formats::kNamedEffectsPath, ro::core::Describe(table.error()));
+      ro::core::LogWarning("effets nommés : {} — aucun effet nommé ne paraîtra",
+                           ro::core::Describe(table.error()));
       return nullptr;
     }
     named_effects_ = std::move(*table);
@@ -89,10 +81,10 @@ void EffectsInPlay::PlayNamedEntry(std::string_view name, ro::render::NamedEffec
     }
     return;
   }
-  const ro::formats::NamedEffect* record = NamedEffectFor(name);
+  const ro::vfs::NamedEffect* record = NamedEffectFor(name);
   // ⚠ UN NOM QUE LE CODE DEMANDE PEUT MANQUER AUX DONNÉES, et ce n'est pas un
-  // défaut de lecture : la table de l'installation porte 223 fiches pour 411
-  // noms demandés, et le client natif ne montre pas davantage ceux qui manquent.
+  // défaut de lecture : la table ne décrit pas tous les noms que le code
+  // demande, et le client natif ne montre pas davantage ceux qui manquent.
   if (record == nullptr || record->file.empty()) {
     if (std::ranges::find(reported_names_, name) == reported_names_.end()) {
       reported_names_.push_back(name);
@@ -220,7 +212,7 @@ void EffectsInPlay::PlayNamedSkillEntry(const ro::render::SkillNamedEffectEntry&
                  sowing.start_delay_ms, offset, sowing);
   // LES BRUITS QUE LA MÉTHODE EMPILE SUR L'EFFET SEMÉ, qui vivent autant que
   // lui : voir `QueueNamedMethodSounds`.
-  if (const ro::formats::NamedEffect* semee = NamedEffectFor(name);
+  if (const ro::vfs::NamedEffect* semee = NamedEffectFor(name);
       semee != nullptr && !semee->file.empty() && entry.verb == ro::render::NamedEffectVerb::kSow) {
     const ro::render::LoadedEffect* effect =
         catalog_->Load(std::string(ro::render::kEffectFolder) + semee->file);
@@ -243,7 +235,7 @@ void EffectsInPlay::SowDueNamed(const MapStage& stage, std::uint32_t now_ms) {
     }
     // LA CASE VIENT DU SEMIS, non du monde : un effet de LEVÉE se sème
     // précisément quand son unité n'y est plus.
-    const ro::formats::NamedEffect* record = NamedEffectFor(pending.name);
+    const ro::vfs::NamedEffect* record = NamedEffectFor(pending.name);
     const ro::render::LoadedEffect* effect =
         record == nullptr ? nullptr
                           : catalog_->Load(std::string(ro::render::kEffectFolder) + record->file);

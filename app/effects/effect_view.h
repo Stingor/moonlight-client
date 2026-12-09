@@ -16,7 +16,6 @@
 
 #include <glm/glm.hpp>
 
-#include "ro/formats/named_effects.h"
 #include "ro/render/camera.h"
 #include "ro/render/effect_catalog.h"
 #include "ro/render/effect_renderer.h"
@@ -30,6 +29,7 @@
 #include "ro/sim/party_roster.h"
 #include "ro/sim/walk_path.h"
 #include "ro/sim/world.h"
+#include "ro/vfs/named_effects.h"
 #include "ro/vfs/vfs.h"
 
 #include "effects/effect_actor_view.h"
@@ -562,7 +562,7 @@ class EffectsInPlay {
   // La fiche d'un effet NOMMÉ, ou nul. La table se lit à la première demande,
   // et son échec est RETENU comme son succès : une installation qui n'a pas le
   // fichier ne l'aura pas davantage à la prochaine unité posée.
-  [[nodiscard]] const ro::formats::NamedEffect* NamedEffectFor(std::string_view name);
+  [[nodiscard]] const ro::vfs::NamedEffect* NamedEffectFor(std::string_view name);
 
   // Joue les effets d'une unité pour un MOMENT — pose ou levée : les nommés, que
   // leur fiche retarde, et à la pose ceux par numéro, des classes nées sur sa case.
@@ -781,7 +781,7 @@ class EffectsInPlay {
   // La table des effets nommés, lue une fois, et l'échec retenu comme le
   // succès : `named_effects_read_` distingue « pas encore lue » de « lue et
   // absente ».
-  std::optional<ro::formats::NamedEffectTable> named_effects_;
+  std::optional<ro::vfs::NamedEffectTable> named_effects_;
   bool named_effects_read_ = false;
   // Les noms demandés en vain, pour ne les dire qu'une fois.
   std::vector<std::string_view> reported_names_;

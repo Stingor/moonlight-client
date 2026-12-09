@@ -2,7 +2,7 @@
 //
 // Huit fabriques sur douze nomment leur effet par une chaîne plutôt que par un
 // identifiant. Cette chaîne se résout dans une table de DONNÉES que
-// l'installation porte — voir ro::formats::NamedEffectTable —, et sans elle ces
+// l'installation porte — voir ro::vfs::NamedEffectTable —, et sans elle ces
 // huit unités ne montrent rien du tout : ni la table de l'apparition ni celle
 // de l'entretien ne les connaissent.
 //

@@ -229,7 +229,7 @@ bool EffectsInPlay::PlayNamedMoment(const MapStage& stage, ro::sim::WalkPlanner&
       // ⚠ LE NOM FORMÉ NE VIT QUE LE TEMPS DE CET APPEL : c'est celui de la
       // FICHE qui se garde, et une fiche absente ne montre rien — chez le client
       // non plus.
-      const ro::formats::NamedEffect* record = NamedEffectFor(sowing.name);
+      const ro::vfs::NamedEffect* record = NamedEffectFor(sowing.name);
       if (record == nullptr) {
         continue;
       }

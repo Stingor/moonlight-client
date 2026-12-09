@@ -3,7 +3,6 @@ find_package(Catch2 3 CONFIG REQUIRED)
 # Fabriques de données de test. Séparées de la suite elle-même : elles servent
 # aussi au fuzzer et aux futurs bancs d'essai.
 add_library(ro_test_support STATIC
-    support/bson_builder.cpp
     support/effect_builder.cpp
     support/gif_reader.cpp
     support/gr2_builder.cpp
@@ -58,7 +57,6 @@ add_executable(ro_tests
     formats/png_test.cpp
     formats/icon_tint_test.cpp
     formats/vignette_file_test.cpp
-    formats/bson_test.cpp
     formats/emblem_test.cpp
     formats/gat_test.cpp
     formats/gif_test.cpp
@@ -71,7 +69,6 @@ add_executable(ro_tests
     formats/lua_source_test.cpp
     formats/lua_table_test.cpp
     formats/lua_calls_test.cpp
-    formats/named_effects_test.cpp
     formats/navi_tables_test.cpp
     formats/rsm_test.cpp
     formats/rsw_test.cpp
@@ -1002,6 +999,7 @@ add_executable(ro_tests
     vfs/achievement_titles_test.cpp
     vfs/card_illustrations_test.cpp
     vfs/card_item_list_test.cpp
+    vfs/named_effects_test.cpp
     vfs/npc_illustration_paths_test.cpp
     vfs/trade_words_test.cpp
     vfs/package_items_test.cpp

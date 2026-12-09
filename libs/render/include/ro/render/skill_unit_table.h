@@ -167,7 +167,7 @@ struct SkillUnitNamedEffectEntry {
   std::uint16_t unit_id = 0;
   // Le nom, tel que la fabrique l'écrit. Il ne désigne aucun fichier par
   // lui-même : c'est une table de DONNÉES de l'installation qui le résout —
-  // voir ro::formats::NamedEffectTable.
+  // voir ro::vfs::NamedEffectTable.
   std::string_view name;
   SkillUnitNamedMoment moment = SkillUnitNamedMoment::kOnPlace;
   NamedEffectVerb verb = NamedEffectVerb::kSow;

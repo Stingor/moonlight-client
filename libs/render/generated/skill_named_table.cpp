@@ -2,7 +2,7 @@
 //
 // Cent quarante-deux compétences de quatrième classe ne nomment leur effet
 // que par une chaîne, résolue dans une table de DONNÉES que l'installation
-// porte — voir ro::formats::NamedEffectTable. Sans ce chemin, elles ne
+// porte — voir ro::vfs::NamedEffectTable. Sans ce chemin, elles ne
 // montrent rien : ni la table des effets de compétence ni celle des
 // patrons procéduraux ne les connaissent.
 //

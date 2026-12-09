@@ -16,7 +16,6 @@ add_library(ro_formats STATIC
     src/assist_address.cpp
     src/bgm_table.cpp
     src/bmp.cpp
-    src/bson.cpp
     src/emblem.cpp
     src/gat.cpp
     src/gif.cpp
@@ -36,7 +35,6 @@ add_library(ro_formats STATIC
     src/lua_table.cpp
     src/lua_calls.cpp
     src/monster_skill_info.cpp
-    src/named_effects.cpp
     src/navi_tables.cpp
     src/grf.cpp
     src/grf_delta.cpp

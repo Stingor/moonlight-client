@@ -3,7 +3,7 @@
 // Trente-huit états de quatrième classe montrent un effet que rien d'autre ne
 // porte : la table des effets d'option ne connaît que les anciens, indexés par
 // un bit du mot d'option. Le nom se résout dans une table de DONNÉES que
-// l'installation porte — voir ro::formats::NamedEffectTable.
+// l'installation porte — voir ro::vfs::NamedEffectTable.
 //
 // Le client tient ces actions dans une table du gestionnaire d'effets, que
 // chaque fabrique emplit en s'y inscrivant. La table efstids.lub de

@@ -149,7 +149,7 @@ inline constexpr std::uint16_t kNamedEffectFullScaleHundredths = 100;
 // Un effet qu'une action de compétence désigne par un NOM.
 //
 // ⚠ LE NOM NE DÉSIGNE AUCUN FICHIER PAR LUI-MÊME : c'est une table de DONNÉES de
-// l'installation qui le résout — voir ro::formats::NamedEffectTable. Un nom que
+// l'installation qui le résout — voir ro::vfs::NamedEffectTable. Un nom que
 // cette table ne porte pas ne montre rien, chez le client natif non plus.
 struct SkillNamedEffectEntry {
   std::uint16_t skill_id = 0;
