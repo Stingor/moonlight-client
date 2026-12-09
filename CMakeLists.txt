@@ -125,6 +125,7 @@ include(cmake/shipping_symbols.cmake)
 include(cmake/build_speed.cmake)
 
 find_package(ZLIB REQUIRED)
+find_package(zstd CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 
 # ---------------------------------------------------------------------------

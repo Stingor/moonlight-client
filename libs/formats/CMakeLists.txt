@@ -34,6 +34,8 @@ add_library(ro_formats STATIC
     src/lua_source.cpp
     src/lua_table.cpp
     src/lua_calls.cpp
+    src/moon_archive.cpp
+    src/moon_writer.cpp
     src/navi_tables.cpp
     src/grf.cpp
     src/grf_delta.cpp
@@ -54,7 +56,8 @@ add_library(ro_formats STATIC
     src/thor.cpp
     src/vignette_file.cpp
     src/water_field.cpp
-    src/web_picture.cpp)
+    src/web_picture.cpp
+    src/zstd_codec.cpp)
 add_library(ro::formats ALIAS ro_formats)
 
 target_include_directories(ro_formats PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -65,4 +68,4 @@ target_include_directories(ro_formats SYSTEM PRIVATE ${STB_INCLUDE_DIRS})
 
 target_link_libraries(ro_formats
     PUBLIC ro_core
-    PRIVATE ZLIB::ZLIB ro_warnings)
+    PRIVATE ZLIB::ZLIB zstd::libzstd ro_warnings)

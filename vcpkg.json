@@ -4,6 +4,7 @@
   "description": "Client Ragnarok Online autonome",
   "dependencies": [
     "zlib",
+    "zstd",
     "spdlog",
     "glm",
     "stb",

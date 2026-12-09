@@ -13,13 +13,14 @@ add_library(ro_test_support STATIC
     support/lua_builder.cpp
     support/map_builder.cpp
     support/model_builder.cpp
+    support/moon_builder.cpp
     support/sprite_builder.cpp
     support/temp_directory.cpp
     support/thor_builder.cpp)
 target_include_directories(ro_test_support PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ro_test_support
     PUBLIC ro_core ro_formats
-    PRIVATE ZLIB::ZLIB ro_warnings)
+    PRIVATE ZLIB::ZLIB zstd::libzstd ro_warnings)
 
 # Le serveur de bouclage ouvre un vrai socket : sans Winsock, il manque à
 # l'édition de liens.
@@ -65,6 +66,8 @@ add_executable(ro_tests
     formats/gr2_test.cpp
     formats/grf_test.cpp
     formats/grf_delta_test.cpp
+    formats/moon_archive_test.cpp
+    formats/moon_writer_test.cpp
     formats/grf_merge_test.cpp
     formats/lua_source_test.cpp
     formats/lua_table_test.cpp
