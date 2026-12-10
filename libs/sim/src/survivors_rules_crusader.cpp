@@ -587,7 +587,6 @@ constexpr ClassRule kCrusader{.class_id = kCrusaderClassId,
                               .reborn_damage_pct = kCrusaderRebornDamagePct,
                               .final_boss_hp_bonus_pct = kCrusaderFinalBossHpBonusPct,
                               .lent_cards = kCrusaderLentCards,
-                              .free_play_only = true,
                               .shield_item_id = kGuardItemId};
 
 }  // namespace

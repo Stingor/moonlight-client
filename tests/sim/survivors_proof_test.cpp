@@ -51,12 +51,21 @@ constexpr std::uint16_t kUnknownId = 999;
 
 [[nodiscard]] std::uint16_t MageClassId() { return ShortRules().classes.front().class_id; }
 
-// La première classe hors classement du catalogue.
-[[nodiscard]] std::uint16_t FreePlayClassId() {
-  for (const ro::sim::ClassRule& hero_class : ShortRules().classes) {
-    if (hero_class.free_play_only) return hero_class.class_id;
-  }
-  return 0;
+// Les règles courtes, leur dernière classe mise hors classement : le catalogue
+// livré n'en a plus, et la garde doit rester éprouvée.
+[[nodiscard]] const SurvivorsRules& RulesWithFreePlayClass() {
+  static const std::vector<ro::sim::ClassRule> kClasses = [] {
+    std::vector<ro::sim::ClassRule> classes(ShortRules().classes.begin(),
+                                            ShortRules().classes.end());
+    classes.back().free_play_only = true;
+    return classes;
+  }();
+  static const SurvivorsRules kRules = [] {
+    SurvivorsRules rules = ShortRules();
+    rules.classes = kClasses;
+    return rules;
+  }();
+  return kRules;
 }
 
 // Le lundi 2026-10-26 à 00:00 UTC, premier instant de la semaine 2026-W44.
@@ -156,11 +165,9 @@ TEST_CASE("Preuve survivors : un journal illisible ou d'une autre version réfut
 TEST_CASE("Preuve survivors : une classe ou une arène hors classement réfute", "[sim][survivors]") {
   const RankedRun ranked = PlayRanked();
 
-  const std::uint16_t free_play_class = FreePlayClassId();
-  REQUIRE(free_play_class != 0);
   SurvivorsRunClaim claim = ranked.claim;
-  claim.class_id = free_play_class;
-  RequireRefuted(ProveSurvivorsRun(ShortRules(), claim, ranked.bytes),
+  claim.class_id = RulesWithFreePlayClass().classes.back().class_id;
+  RequireRefuted(ProveSurvivorsRun(RulesWithFreePlayClass(), claim, ranked.bytes),
                  SurvivorsProofFlaw::kUnrankedBoard);
   claim.class_id = kUnknownId;
   RequireRefuted(ProveSurvivorsRun(ShortRules(), claim, ranked.bytes),
