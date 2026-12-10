@@ -1617,6 +1617,11 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         target_sources(ro_tests PRIVATE tools/companion_survey_test.cpp)
         target_link_libraries(ro_tests PRIVATE roc_companion_survey)
     endif()
+    # LA FABRIQUE DES ARCHIVES .moon DE roc-cli.
+    if(TARGET roc_moon_pack)
+        target_sources(ro_tests PRIVATE tools/moon_pack_test.cpp)
+        target_link_libraries(ro_tests PRIVATE roc_moon_pack)
+    endif()
     # LES OPTIONS DE LA HORDE DU BANC DE roc-cli, qui n'existe qu'avec `tools/`.
     if(TARGET roc_horde_options)
         target_sources(ro_tests PRIVATE tools/horde_options_test.cpp)
