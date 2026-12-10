@@ -37,6 +37,7 @@ add_library(ro_vfs STATIC
     src/map_music_table.cpp
     src/message_word.cpp
     src/monster_skill_actions.cpp
+    src/mounted_archive.cpp
     src/named_effects.cpp
     src/navi_library.cpp
     src/package_items.cpp

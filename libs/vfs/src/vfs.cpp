@@ -155,7 +155,7 @@ Result<Vfs> Vfs::Mount(const MountOptions& options) {
 
   for (const std::string& name : options.archives) {
     const std::filesystem::path archive_path = options.root / name;
-    auto archive = formats::GrfArchive::OpenFile(archive_path);
+    auto archive = MountedArchive::OpenFile(archive_path);
     if (!archive) {
       if (options.skip_unreadable_archives) {
         ro::core::  // ⚠ CE QUE CETTE LIGNE EXPLIQUE, dix lignes plus bas : une archive écartée
@@ -167,7 +167,7 @@ Result<Vfs> Vfs::Mount(const MountOptions& options) {
       }
       return std::unexpected(archive.error());
     }
-    mounted.archives_.push_back(MountedArchive{archive_path, std::move(*archive)});
+    mounted.archives_.push_back(std::move(*archive));
   }
 
   if (mounted.archives_.empty() && mounted.data_directory_.empty()) {
@@ -256,8 +256,8 @@ Result<std::vector<std::uint8_t>> Vfs::ReadKey(const std::string& key,
   }
 
   for (MountedArchive& mounted : archives_) {
-    if (const formats::GrfEntry* entry = mounted.archive.Find(key); entry != nullptr) {
-      return mounted.archive.Read(*entry, key);
+    if (mounted.Contains(key)) {
+      return mounted.Read(key);
     }
   }
   return Fail(ErrorCode::kNotFound, std::string(reported_path));
@@ -269,7 +269,7 @@ bool Vfs::ContainsRaw(std::string_view cp949_path) const {
     return true;
   }
   return std::ranges::any_of(
-      archives_, [&key](const MountedArchive& mounted) { return mounted.archive.Contains(key); });
+      archives_, [&key](const MountedArchive& mounted) { return mounted.Contains(key); });
 }
 
 std::optional<core::FileStamp> Vfs::Stamp(std::string_view utf8_path) const {
@@ -291,12 +291,8 @@ std::optional<core::FileStamp> Vfs::Stamp(std::string_view utf8_path) const {
                            .written_ticks = written.time_since_epoch().count()};
   }
   for (const MountedArchive& mounted : archives_) {
-    if (const formats::GrfEntry* entry = mounted.archive.Find(key); entry != nullptr) {
-      return core::FileStamp{.origin = core::FileStamp::Origin::kArchive,
-                             .container = core::Utf8FromPath(mounted.path.filename()),
-                             .offset = entry->data_offset,
-                             .stored_size = entry->compressed_size,
-                             .size = entry->real_size};
+    if (std::optional<core::FileStamp> stamp = mounted.Stamp(key); stamp) {
+      return stamp;
     }
   }
   return std::nullopt;
@@ -308,7 +304,7 @@ bool Vfs::Contains(std::string_view utf8_path) const {
     return true;
   }
   return std::ranges::any_of(
-      archives_, [&key](const MountedArchive& mounted) { return mounted.archive.Contains(key); });
+      archives_, [&key](const MountedArchive& mounted) { return mounted.Contains(key); });
 }
 
 std::vector<std::string> Vfs::List(std::string_view utf8_prefix,
@@ -331,7 +327,7 @@ std::vector<std::string> Vfs::List(std::string_view utf8_prefix,
   // et trie tous ses noms, et une archive officielle en compte 339 000, pour
   // n'en garder ici qu'une poignée.
   for (const MountedArchive& mounted : archives_) {
-    for (const std::string_view name : mounted.archive.NamesStartingWith(prefix)) {
+    for (const std::string_view name : mounted.NamesStartingWith(prefix)) {
       keep(name);
     }
   }

@@ -10,6 +10,7 @@
 
 #include "ro/formats/grf.h"
 #include "ro/formats/grf_writer.h"
+#include "ro/formats/moon_archive.h"
 
 namespace ro::formats {
 namespace {
@@ -110,6 +111,12 @@ Result<GrfMergeReport> MergeThorIntoGrf(ThorArchive& patch, core::ByteSource* pr
   std::optional<GrfListing> listing;
   std::unordered_set<std::string> previous_paths;
   if (previous != nullptr) {
+    // Un `.moon` ne se réécrit jamais chez le joueur (ADR 0164) : ses patchs
+    // vont dans `data\` ou dans un GRF, et se replient à la publication.
+    if (HasMoonSignature(*previous)) {
+      return Fail(ErrorCode::kUnsupportedVersion,
+                  "une archive .moon ne reçoit pas de patch : la fusion doit viser un GRF");
+    }
     auto listed = ListGrfEntries(*previous);
     if (!listed) {
       return std::unexpected(listed.error());

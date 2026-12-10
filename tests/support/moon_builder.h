@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "ro/formats/moon_archive.h"
+#include "ro/formats/moon_writer.h"
 
 namespace ro::test_support {
 
@@ -45,5 +46,16 @@ struct MoonLayout {
                                         bool stored = false);
 
 [[nodiscard]] std::vector<std::uint8_t> BuildMoon(const MoonLayout& layout);
+
+// UNE ARCHIVE CONFORME, écrite par l'écrivain du client, pour qui a besoin
+// d'un `.moon` et non d'un `.moon` faussé. Les noms sont des octets CP949.
+struct MoonFileSpec {
+  std::string name;
+  std::vector<std::uint8_t> content;
+};
+// `block_bytes` à 1 range chaque fichier dans son propre bloc.
+[[nodiscard]] std::vector<std::uint8_t> PackMoonFiles(
+    const std::vector<MoonFileSpec>& files,
+    std::uint32_t block_bytes = formats::kMoonDefaultBlockBytes);
 
 }  // namespace ro::test_support

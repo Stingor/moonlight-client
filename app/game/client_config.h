@@ -117,7 +117,9 @@ struct ClientConfig {
   // instants, jamais son fuseau. Absent du fichier : `kDefaultServerTimeZone`.
   std::string server_time_zone = std::string(kDefaultServerTimeZone);
   // LES ARCHIVES DU JEU, par priorité DÉCROISSANTE : la première l'emporte.
-  // Des noms relatifs à l'installation.
+  // Des noms relatifs à l'installation, de GRF ou de `.moon` (ADR 0164)
+  // mêlés : chacune se reconnaît à sa signature. Une fusion de patch THOR ne
+  // vise jamais un `.moon` : `default_grf` nomme un GRF.
   //
   // 🔴 C'EST LA SEULE LISTE QUE LE CLIENT MONTE : aucun autre fichier de
   // l'installation ne décide de ce qui est monté.

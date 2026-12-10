@@ -10,22 +10,17 @@
 
 #include "ro/core/error.h"
 #include "ro/core/file_stamp.h"
-#include "ro/formats/grf.h"
+#include "ro/vfs/mounted_archive.h"
 #include "ro/vfs/res_name_table.h"
 
 namespace ro::vfs {
 
-// Une archive montée, avec le chemin d'où elle vient — indispensable pour dire
-// LAQUELLE a servi quand deux archives portent le même fichier.
-struct MountedArchive {
-  std::filesystem::path path;
-  formats::GrfArchive archive;
-};
-
 struct MountOptions {
   // Dossier d'installation du client.
   std::filesystem::path root;
-  // Noms des archives, par priorité DÉCROISSANTE (la première l'emporte).
+  // Noms des archives, par priorité DÉCROISSANTE (la première l'emporte). Des
+  // GRF et des `.moon` s'y mêlent dans n'importe quel ordre : chacune se
+  // reconnaît à sa signature.
   std::vector<std::string> archives;
   // Le dossier `data\` du disque passe avant toutes les archives, comme dans le
   // client. C'est ce qui permet de remplacer un fichier sans repacker un GRF.

@@ -1067,6 +1067,7 @@ add_executable(ro_tests
     vfs/talkbox_words_test.cpp
     vfs/town_info_test.cpp
     vfs/world_view_test.cpp
+    vfs/mounted_archive_test.cpp
     vfs/vfs_test.cpp)
 target_link_libraries(ro_tests
     PRIVATE ro_core ro_formats ro_mapedit ro_net ro_proto ro_sim ro_vfs ro_voice

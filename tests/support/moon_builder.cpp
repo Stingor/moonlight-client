@@ -4,6 +4,7 @@
 
 #include <zstd.h>
 
+#include "ro/core/byte_sink.h"
 #include "ro/core/byte_writer.h"
 
 namespace ro::test_support {
@@ -77,6 +78,27 @@ std::vector<std::uint8_t> BuildMoon(const MoonLayout& layout) {
   }
   writer.Bytes(stored_index);
   return file;
+}
+
+std::vector<std::uint8_t> PackMoonFiles(const std::vector<MoonFileSpec>& files,
+                                        std::uint32_t block_bytes) {
+  std::vector<std::string> names;
+  names.reserve(files.size());
+  for (const MoonFileSpec& file : files) {
+    names.push_back(file.name);
+  }
+  const formats::MoonFileReader read =
+      [&files](std::size_t file_index) -> core::Result<std::vector<std::uint8_t>> {
+    return files[file_index].content;
+  };
+  core::MemoryByteSink sink;
+  // Une écriture refusée rend une archive vide, que tout lecteur refuse : l'essai
+  // tombe à l'ouverture, sans exception à attraper.
+  const formats::MoonWriteOptions options{.block_bytes = block_bytes, .zstd_level = kTestZstdLevel};
+  if (!formats::WriteMoonArchive(names, read, options, sink)) {
+    return {};
+  }
+  return sink.bytes();
 }
 
 }  // namespace ro::test_support

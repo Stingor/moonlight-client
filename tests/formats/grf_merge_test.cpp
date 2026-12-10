@@ -15,6 +15,7 @@
 #include "ro/formats/grf_writer.h"
 
 #include "support/grf_builder.h"
+#include "support/moon_builder.h"
 #include "support/thor_builder.h"
 
 using ro::core::MemoryByteSink;
@@ -145,4 +146,15 @@ TEST_CASE("Fusion : une archive autre que 2.0 n'est pas réécrite", "[formats][
   const auto report = MergeThorIntoGrf(patch, &previous, merged);
   REQUIRE_FALSE(report.has_value());
   CHECK(report.error().code == ro::core::ErrorCode::kUnsupportedVersion);
+}
+
+TEST_CASE("Fusion : une archive .moon ne reçoit pas de patch", "[formats][grf][merge][moon]") {
+  const auto previous_bytes = ro::test_support::PackMoonFiles({{"a.txt", Bytes("a")}});
+  MemoryByteSource previous(previous_bytes);
+  ThorArchive patch = OpenThor({{"b.txt", Bytes("b")}});
+  MemoryByteSink merged;
+  const auto report = MergeThorIntoGrf(patch, &previous, merged);
+  REQUIRE_FALSE(report.has_value());
+  CHECK(report.error().code == ro::core::ErrorCode::kUnsupportedVersion);
+  CHECK(merged.size() == 0);
 }

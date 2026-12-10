@@ -32,7 +32,8 @@ struct GrfMergeReport {
 // l'archive un fichier que le jeu ne pourrait pas lire, et rien ne le dirait
 // avant qu'il le demande.
 //
-// ⚠ SEULE UNE ARCHIVE 2.0 SE RÉÉCRIT : une autre version est refusée.
+// ⚠ SEULE UNE ARCHIVE 2.0 SE RÉÉCRIT : une autre version est refusée, et une
+// archive `.moon` aussi.
 //
 // Ce n'est pas une fusion EN PLACE, et c'est voulu : l'appelant écrit à côté,
 // puis remplace l'ancienne d'un seul renommage. Un arrêt en route laisse
