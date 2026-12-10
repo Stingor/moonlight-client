@@ -14,7 +14,11 @@ namespace ro::formats {
 
 // LES CHOIX DE L'ÉCRIVAIN, que le format ne fixe pas : un lecteur lit toute
 // archive conforme, quels qu'ils soient.
-inline constexpr std::uint32_t kMoonDefaultBlockBytes = 4U * 1024U * 1024U;
+//
+// Un bloc absent du cache du lecteur se décompresse EN ENTIER pour rendre un
+// seul fichier : un bloc plus grand compresse mieux, mais chaque lecture
+// isolée le paie. 256 Kio est le point que le banc a retenu (ADR 0164).
+inline constexpr std::uint32_t kMoonDefaultBlockBytes = 256U * 1024U;
 // Le niveau ne coûte qu'à la fabrication : la décompression va à la même
 // vitesse à tous les niveaux.
 inline constexpr int kMoonDefaultZstdLevel = 19;
@@ -33,7 +37,7 @@ struct MoonWriteOptions {
   // La taille visée d'un bloc, avant compression. Un fichier plus grand occupe
   // un bloc à lui seul.
   std::uint32_t block_bytes = kMoonDefaultBlockBytes;
-  MoonFileOrder order = MoonFileOrder::kByExtension;
+  MoonFileOrder order = MoonFileOrder::kByName;
   int zstd_level = kMoonDefaultZstdLevel;
   // Combien de blocs se compressent à la fois.
   std::size_t compression_threads = 1;
@@ -63,7 +67,7 @@ using MoonFileReader = std::function<core::Result<std::vector<std::uint8_t>>(std
 // deux noms qui se normalisent pareil sont refusés : c'est à l'appelant de
 // décider lequel l'emporte.
 //
-// Les fichiers se rangent par extension, puis par nom : ceux d'un même type et
+// Les fichiers se rangent dans l'ordre de `MoonWriteOptions::order` : ceux
 // d'un même dossier se ressemblent, et se compressent mieux ensemble. Deux
 // fichiers aux octets identiques n'en stockent qu'un : une empreinte groupe
 // les candidats, et seule la comparaison de leurs octets décide.

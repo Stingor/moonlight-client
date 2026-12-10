@@ -131,7 +131,8 @@ TEST_CASE("Écrivain .moon : les fichiers se rangent par extension, puis par nom
       {"d.spr", Bytes("dddddddddd")},
   });
   constexpr std::uint32_t kTwoFilesBlock = 20;
-  Written written = Write(sources, {.block_bytes = kTwoFilesBlock});
+  Written written = Write(
+      sources, {.block_bytes = kTwoFilesBlock, .order = ro::formats::MoonFileOrder::kByExtension});
   REQUIRE(written.report.has_value());
   CHECK(written.report->blocks == 2);
   MoonArchive archive = Open(std::move(written.bytes));
@@ -140,7 +141,7 @@ TEST_CASE("Écrivain .moon : les fichiers se rangent par extension, puis par nom
   CHECK(archive.Find("a.txt")->block != archive.Find("b.spr")->block);
 }
 
-TEST_CASE("Écrivain .moon : rangé par nom, un .spr partage le bloc de son .act",
+TEST_CASE("Écrivain .moon : par défaut rangé par nom, un .spr partage le bloc de son .act",
           "[formats][moon]") {
   Sources sources({
       {"poring.spr", Bytes("pppppppppp")},
@@ -149,8 +150,8 @@ TEST_CASE("Écrivain .moon : rangé par nom, un .spr partage le bloc de son .act
       {"zombie.spr", Bytes("yyyyyyyyyy")},
   });
   constexpr std::uint32_t kTwoFilesBlock = 20;
-  Written written =
-      Write(sources, {.block_bytes = kTwoFilesBlock, .order = ro::formats::MoonFileOrder::kByName});
+  // L'ordre n'est pas donné : c'est le défaut qui s'éprouve.
+  Written written = Write(sources, {.block_bytes = kTwoFilesBlock});
   REQUIRE(written.report.has_value());
   CHECK(written.report->blocks == 2);
   MoonArchive archive = Open(std::move(written.bytes));
