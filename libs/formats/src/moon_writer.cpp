@@ -6,7 +6,6 @@
 #include <map>
 #include <string_view>
 #include <thread>
-#include <tuple>
 #include <utility>
 
 #include "ro/core/byte_writer.h"
@@ -121,8 +120,12 @@ Result<MoonWriteReport> Writer::Write(std::span<const std::string> names) {
     file.extension = ExtensionOf(file.key);
     planned.push_back(std::move(file));
   }
-  std::ranges::sort(planned, [](const PlannedFile& left, const PlannedFile& right) {
-    return std::tie(left.extension, left.key) < std::tie(right.extension, right.key);
+  const bool by_extension = options_.order == MoonFileOrder::kByExtension;
+  std::ranges::sort(planned, [by_extension](const PlannedFile& left, const PlannedFile& right) {
+    if (by_extension && left.extension != right.extension) {
+      return left.extension < right.extension;
+    }
+    return left.key < right.key;
   });
   // Deux clés égales ont la même extension : elles sont voisines.
   const auto twin = std::ranges::adjacent_find(

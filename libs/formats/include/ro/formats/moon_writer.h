@@ -19,10 +19,21 @@ inline constexpr std::uint32_t kMoonDefaultBlockBytes = 4U * 1024U * 1024U;
 // vitesse à tous les niveaux.
 inline constexpr int kMoonDefaultZstdLevel = 19;
 
+// L'ORDRE DES FICHIERS DANS LES BLOCS.
+enum class MoonFileOrder : std::uint8_t {
+  // Par extension, puis par nom : les fichiers d'un même type se compressent
+  // ensemble.
+  kByExtension,
+  // Par nom seul : un `.spr` et son `.act`, que le jeu lit ensemble, tombent
+  // dans le même bloc.
+  kByName,
+};
+
 struct MoonWriteOptions {
   // La taille visée d'un bloc, avant compression. Un fichier plus grand occupe
   // un bloc à lui seul.
   std::uint32_t block_bytes = kMoonDefaultBlockBytes;
+  MoonFileOrder order = MoonFileOrder::kByExtension;
   int zstd_level = kMoonDefaultZstdLevel;
   // Combien de blocs se compressent à la fois.
   std::size_t compression_threads = 1;

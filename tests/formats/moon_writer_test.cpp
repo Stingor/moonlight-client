@@ -140,6 +140,25 @@ TEST_CASE("Écrivain .moon : les fichiers se rangent par extension, puis par nom
   CHECK(archive.Find("a.txt")->block != archive.Find("b.spr")->block);
 }
 
+TEST_CASE("Écrivain .moon : rangé par nom, un .spr partage le bloc de son .act",
+          "[formats][moon]") {
+  Sources sources({
+      {"poring.spr", Bytes("pppppppppp")},
+      {"zombie.act", Bytes("zzzzzzzzzz")},
+      {"poring.act", Bytes("qqqqqqqqqq")},
+      {"zombie.spr", Bytes("yyyyyyyyyy")},
+  });
+  constexpr std::uint32_t kTwoFilesBlock = 20;
+  Written written =
+      Write(sources, {.block_bytes = kTwoFilesBlock, .order = ro::formats::MoonFileOrder::kByName});
+  REQUIRE(written.report.has_value());
+  CHECK(written.report->blocks == 2);
+  MoonArchive archive = Open(std::move(written.bytes));
+  CHECK(archive.Find("poring.spr")->block == archive.Find("poring.act")->block);
+  CHECK(archive.Find("zombie.spr")->block == archive.Find("zombie.act")->block);
+  CHECK(archive.Find("poring.spr")->block != archive.Find("zombie.spr")->block);
+}
+
 TEST_CASE("Écrivain .moon : un gros fichier a son bloc, et ce qui ne rétrécit pas reste brut",
           "[formats][moon]") {
   constexpr std::uint32_t kSmallBlock = 1'024;
