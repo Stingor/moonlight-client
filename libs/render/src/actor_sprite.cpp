@@ -97,6 +97,20 @@ std::string_view SoundOfFrame(const formats::ActAnimation& animation, std::size_
   return name;
 }
 
+// Vrai si une image de cette action déclare un son.
+bool ActionDeclaresSound(const formats::ActAnimation& animation, std::size_t action_index) {
+  const std::span<const formats::ActAction> actions = animation.actions();
+  if (action_index >= actions.size()) {
+    return false;
+  }
+  for (std::size_t frame = 0; frame < actions[action_index].frames.size(); ++frame) {
+    if (!SoundOfFrame(animation, action_index, frame).empty()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Les octets d'un pixel RGBA, et la place de son alpha.
 constexpr std::size_t kRgbaChannels = 4;
 constexpr std::size_t kRgbaAlpha = 3;
@@ -505,6 +519,7 @@ ComposedActor ComposeActor(const ActorPiece& body, std::span<const ActorPiece> a
   composed.action_index = body_action;
   composed.frame_index = body_frame;
   composed.sound = SoundOfFrame(*body.animation, body_action, body_frame);
+  composed.action_sounded = ActionDeclaresSound(*body.animation, body_action);
 
   std::vector<PlacedPiece> placed;
   placed.reserve(attachments.size() + 1);

@@ -726,3 +726,30 @@ TEST_CASE("Acteur : un corps aux calques transparents ne peint rien", "[render][
   CHECK_FALSE(ro::render::PaintsNothing(ComposeActor(plain_body, {}, 0, 0)));
   CHECK(ro::render::PaintsNothing(ComposedActor{}));
 }
+
+TEST_CASE(
+    "Acteur : la composition dit si l'action du corps déclare un son, à n'importe quelle image",
+    "[render][actor][sprite_sounds]") {
+  const SprSprite spr = TinySprite();
+  ActFrameSpec silent{.layers = {ActLayerSpec{.frame_index = 0}}};
+  ActFrameSpec sounded = silent;
+  sounded.sound_index = 0;
+  ActFrameSpec marker = silent;
+  marker.sound_index = 1;
+  ActBuildOptions options;
+  // L'action 0 sonne à sa SECONDE image ; la 1 est muette ; la 2 ne porte que
+  // la marque « atk », qui n'est pas un son.
+  options.actions = {ActActionSpec{.frames = {silent, sounded}},
+                     ActActionSpec{.frames = {silent, silent}},
+                     ActActionSpec{.frames = {marker, silent}}};
+  options.speeds.assign(options.actions.size(), 6.0F);
+  options.sound_files = {"monstre_attack.wav", "atk"};
+  auto parsed = ActAnimation::Parse(BuildAct(options));
+  REQUIRE(parsed.has_value());
+  const ActorPiece body{.sprite = &spr, .animation = &*parsed};
+
+  CHECK(ComposeActor(body, {}, 0, 0).action_sounded);
+  CHECK(ComposeActor(body, {}, 0, 0).sound.empty());
+  CHECK_FALSE(ComposeActor(body, {}, 1, 0).action_sounded);
+  CHECK_FALSE(ComposeActor(body, {}, 2, 0).action_sounded);
+}

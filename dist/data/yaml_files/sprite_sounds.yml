@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Les sons de secours des sprites
+#
+#  Une table de ce dépôt, écrite à la main : elle ne vient d'aucun fichier de
+#  Gravity. Des monstres ont leurs .wav dans l'installation, mais un .act qui
+#  ne les déclare pas — le même dans tous les data.grf de kRO. Ils sont muets
+#  dans le client d'origine ; moonclient les fait entendre.
+#
+#  sprites : le nom de ressource du sprite (en minuscules) -> par geste, le son
+#  que joue la PREMIÈRE image d'une action quand son .act n'en déclare aucun.
+#  Gestes : stand, move, attack, damage, die. Les sons sont relatifs à
+#  data\wav\, comme dans un .act. Voir libs/vfs/include/ro/vfs/sprite_sounds.h.
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+sprites:
+  # Les monstres dont le .act ne déclare AUCUN son.
+  bacsojin: {attack: bacsojin_attack.wav, damage: bacsojin_damage.wav, die: bacsojin_die.wav}
+  civil_servant: {stand: civil_servant_stand.wav, move: civil_servant_move.wav, attack: civil_servant_attack.wav, damage: civil_servant_damage.wav}
+  dark_snake_lord: {move: dark_snake_lord_move.wav, attack: dark_snake_lord_attack.wav, damage: dark_snake_lord_damage.wav, die: dark_snake_lord_die.wav}
+  grand_pere: {attack: grand_pere_atk.wav, die: grand_pere_die.wav}
+  leaf_cat: {stand: leaf_cat_stand.wav, attack: leaf_cat_attack.wav, die: leaf_cat_die.wav}
+  loli_ruri: {stand: loli_ruri_stand.wav, attack: loli_ruri_attack.wav, damage: loli_ruri_damage.wav, die: loli_ruri_die.wav}
+  miyabi_ningyo: {move: miyabi_ningyo_move1.wav, attack: miyabi_ningyo_attack.wav, damage: miyabi_ningyo_damage.wav, die: miyabi_ningyo_die.wav}
+  shinobi: {attack: shinobi_attack.wav, damage: shinobi_damage.wav, die: shinobi_die.wav}
+  zherlthsh: {move: zherlthsh_move1.wav, attack: zherlthsh_attack.wav, damage: zherlthsh_damage.wav, die: zherlthsh_die.wav}
+
+  # Les monstres dont le .act laisse muets certains gestes seulement : un
+  # geste que l'animation fait déjà entendre garde son bruit.
+  deviruchi: {damage: deviruchi_damage.wav, die: deviruchi_die.wav}
+  dokebi: {die: dokebi_die.wav}
+  sohee: {die: sohee_die.wav}
+  sollith: {die: sollith_die.wav}
+  plaga: {attack: plaga_atk.wav, die: plaga_die.wav}
+  requiem: {move: requiem_move.wav, attack: requiem_attack.wav}
+  rideword: {attack: rideword_attack.wav}
+  flora: {attack: flora_attack.wav, die: flora_die.wav}
+  executioner: {move: executioner_move.wav}

@@ -29,6 +29,7 @@
 #include "ro/sim/strike_log.h"
 #include "ro/sim/walk_path.h"
 #include "ro/sim/world_fwd.h"
+#include "ro/vfs/sprite_sounds.h"
 #include "ro/vfs/vfs.h"
 
 #include "world/map_stage.h"
@@ -172,7 +173,8 @@ class ActorSounds {
  public:
   // `draw_seed` est la graine des tirages « une fois sur N » : voir
   // `ro::render::SoundChance`.
-  ActorSounds(ro::vfs::Vfs& vfs, std::uint32_t draw_seed) : vfs_(&vfs), chance_(draw_seed) {}
+  ActorSounds(ro::vfs::Vfs& vfs, std::uint32_t draw_seed)
+      : vfs_(&vfs), chance_(draw_seed), fallback_sounds_(ReadFallbackSounds(vfs)) {}
 
   // Tout ce que cette image donne à entendre.
   //
@@ -270,6 +272,12 @@ class ActorSounds {
   }
 
  private:
+  // La table de l'installation, vide si elle manque ou ne se lit pas.
+  [[nodiscard]] static ro::vfs::SpriteSounds ReadFallbackSounds(ro::vfs::Vfs& vfs);
+  // Le son de cette image pour l'acteur `id` : celui du `.act`, sinon celui de
+  // la table des sons de secours, ou vide.
+  [[nodiscard]] std::string_view FrameSound(const SoundStage& scene, std::uint32_t id,
+                                            const ro::render::ComposedActor& composed) const;
   // Le son des COUPS DE COMPÉTENCE portés depuis le dernier passage.
   //
   // ⚠ Ceux-là ne viennent pas de l'animation : le client les déclenche depuis
@@ -327,6 +335,9 @@ class ActorSounds {
   ro::vfs::Vfs* vfs_ = nullptr;
   // LE TIRAGE DES BRUITS « UNE FOIS SUR N », un par lancement.
   ro::render::SoundChance chance_;
+  // LES SONS DE SECOURS des sprites que leur `.act` laisse muets : voir
+  // `ro/vfs/sprite_sounds.h`. Lus une fois, avec le reste de la scène sonore.
+  ro::vfs::SpriteSounds fallback_sounds_;
   // La dernière image vue de chaque acteur : l'action et l'image, dans un seul
   // nombre.
   std::unordered_map<std::uint32_t, std::uint64_t> seen_;

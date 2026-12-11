@@ -1047,6 +1047,7 @@ add_executable(ro_tests
     vfs/indoor_maps_test.cpp
     vfs/item_words_test.cpp
     vfs/map_music_table_test.cpp
+    vfs/sprite_sounds_test.cpp
     vfs/monster_list_test.cpp
     vfs/server_db_test.cpp
     vfs/monster_size_effects_test.cpp
@@ -1446,6 +1447,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/mirror_manifest_test.cpp
         app/mirror_sync_test.cpp
         app/update_watch_test.cpp
+        app/sprite_fallback_sound_test.cpp
         app/skin_folder_test.cpp
         app/skin_look_code_test.cpp
         app/skin_look_options_test.cpp

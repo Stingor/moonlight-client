@@ -192,7 +192,8 @@ void ActorSounds::PlayFrames(const SoundStage& scene, const Listener& listener,
     const auto seen = seen_.find(ids[index]);
     const bool changed = seen == seen_.end() || seen->second != witness;
     seen_.insert_or_assign(ids[index], witness);
-    if (!changed || actor.actor->sound.empty()) {
+    const std::string_view sound = changed ? FrameSound(scene, ids[index], *actor.actor) : "";
+    if (sound.empty()) {
       continue;
     }
 
@@ -205,7 +206,7 @@ void ActorSounds::PlayFrames(const SoundStage& scene, const Listener& listener,
     }
     // LE .act DONNE SES OCTETS BRUTS, en CP949 : ils passent en UTF-8 ici,
     // au seul endroit qui sache d'où ils viennent.
-    const std::string name = FromClientBytes(actor.actor->sound);
+    const std::string name = FromClientBytes(sound);
     // CE QUE LE JOUEUR A TU se tait AVANT d'être chargé. ⚠ APRÈS la mise à
     // jour du témoin, plus haut : un son tu ne doit pas éclater à l'image
     // suivante parce qu'on aurait oublié qu'il était passé.

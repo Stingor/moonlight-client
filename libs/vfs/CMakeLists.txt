@@ -35,6 +35,7 @@ add_library(ro_vfs STATIC
     src/job_names.cpp
     src/map_display_names.cpp
     src/map_music_table.cpp
+    src/sprite_sounds.cpp
     src/message_word.cpp
     src/monster_skill_actions.cpp
     src/mounted_archive.cpp

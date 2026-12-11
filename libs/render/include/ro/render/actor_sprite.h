@@ -159,6 +159,10 @@ struct ComposedActor {
   // fichier ; sans ce repère, on ne saurait pas qu'il y en a eu deux.
   std::size_t action_index = 0;
   std::size_t frame_index = 0;
+  // VRAI SI L'ACTION DU CORPS DÉCLARE UN SON, à l'une quelconque de ses
+  // images. Faux, elle est muette dans son `.act`, et un son de secours peut
+  // la faire entendre : voir `ro/vfs/sprite_sounds.h`.
+  bool action_sounded = false;
   // LA PARTIE DE CHAQUE QUAD, dans le même ordre que `quads`. Un effet peut
   // changer le mélange d'un calque et pas des autres — l'arme seule, ou tout
   // sauf elle. Plus courte que `quads` pour ce qui n'est pas un acteur composé
