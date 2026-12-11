@@ -1,5 +1,6 @@
 #include "patcher/patch_apply.h"
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -8,9 +9,11 @@
 
 #include "ro/core/byte_source.h"
 #include "ro/core/file_write.h"
+#include "ro/core/log.h"
 #include "ro/formats/grf_merge.h"
 #include "ro/vfs/encoding.h"
 
+#include "patcher/background_manifest.h"
 #include "patcher/install_path.h"
 #include "patcher/patch_run.h"
 
@@ -37,8 +40,15 @@ using ro::core::Result;
 
 [[nodiscard]] Result<void> MergeIntoGrf(ro::formats::ThorArchive& archive,
                                         const PatchTarget& target) {
-  const std::string& grf_name =
+  std::string grf_name =
       archive.target_grf_name().empty() ? target.default_grf : archive.target_grf_name();
+  if (std::ranges::any_of(target.replaced_grfs, [&](const std::string& replaced) {
+        return SameArchiveName(replaced, grf_name);
+      })) {
+    ro::core::LogInfo("patcher : {} a été remplacée, le patch va dans {}", grf_name,
+                      target.default_grf);
+    grf_name = target.default_grf;
+  }
   auto grf_path = InstallPathOfArchive(target.install_root, grf_name);
   if (!grf_path) {
     return std::unexpected(grf_path.error());

@@ -88,6 +88,9 @@ struct PatchMirror {
   std::string files_url;
 };
 
+// 2 Mio/s : 3,3 Go en une demi-heure de jeu, sans prendre toute une ligne.
+inline constexpr std::uint64_t kDefaultBackgroundKibPerSecond = 2048;
+
 struct PatcherConfig {
   // Dans l'ordre du fichier : le premier qui répond sert.
   std::vector<PatchMirror> mirrors;
@@ -100,6 +103,9 @@ struct PatcherConfig {
   // une archive qui manque par accident renaîtrait avec le seul contenu du
   // patch, et l'installation se croirait à jour.
   bool create_grf = false;
+  // LE DÉBIT DES TÉLÉCHARGEMENTS EN ARRIÈRE-PLAN, en Kio/s (ADR 0165). Bridé
+  // pour ne pas saturer la ligne pendant que l'on joue ; 0 les coupe.
+  std::uint64_t background_kib_per_second = kDefaultBackgroundKibPerSecond;
 };
 
 // Celui du serveur Moonlight.

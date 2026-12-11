@@ -26,6 +26,7 @@
 #include "game/skin_image_of.h"
 #include "game/ui_stage.h"
 #include "options/skin_options.h"
+#include "patcher/background_download.h"
 #include "patcher/http_patch_fetcher.h"
 #include "patcher/install_lock.h"
 #include "patcher/install_path.h"
@@ -237,6 +238,12 @@ ro::core::Result<PatchStageEnd> UpdateInstall(ClientShell& shell, const PatcherC
   if (ended && (*ended == PatchStageEnd::kUpToDate || *ended == PatchStageEnd::kPlayOutdated)) {
     shell.WatchForUpdates(std::make_unique<UpdateWatch>(
         settings, std::make_unique<HttpPatchFetcher>(), kUpdateCheckPeriod));
+    // L'ARRIÈRE-PLAN AUSSI : ce qui est trop gros pour l'écran de mise à jour
+    // arrive pendant que l'on joue, et prend place au lancement suivant.
+    if (config.background_kib_per_second != 0) {
+      shell.FetchInBackground(std::make_unique<BackgroundDownload>(
+          settings, std::make_unique<HttpPatchFetcher>(), kUpdateCheckPeriod));
+    }
   }
   if (!ended || *ended != PatchStageEnd::kRestart) {
     return ended;

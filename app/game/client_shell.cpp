@@ -32,6 +32,7 @@
 #include "options/skin_look_options.h"
 #include "options/skin_options.h"
 #include "options/window_title_options.h"
+#include "patcher/background_download.h"
 #include "patcher/update_watch.h"
 #include "shell/skin_folder.h"
 #include "world/map_music.h"
@@ -75,6 +76,10 @@ WindowTitleMarks ClientShell::TitleMarks() {
 
 void ClientShell::WatchForUpdates(std::unique_ptr<patcher::UpdateWatch> watch) {
   update_watch_ = std::move(watch);
+}
+
+void ClientShell::FetchInBackground(std::unique_ptr<patcher::BackgroundDownload> fetch) {
+  background_fetch_ = std::move(fetch);
 }
 
 bool ClientShell::update_shown() {

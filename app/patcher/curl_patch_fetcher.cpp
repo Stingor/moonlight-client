@@ -24,6 +24,7 @@ using web::CurlStatus;
 constexpr std::string_view kSecureScheme = "https://";
 constexpr const char* kUserAgent = "moonclient-patcher";
 constexpr int kHttpOk = 200;
+constexpr int kHttpPartialContent = 206;
 
 // Les délais de garde. La réception se juge PAR DÉBIT : une archive de cent
 // mégaoctets n'a pas à tenir en quinze secondes, mais un serveur muet trente
@@ -44,12 +45,22 @@ constexpr std::string_view kPartialSuffix = ".part";
   return ro::core::Fail(ro::core::ErrorCode::kIoFailure, url + " : " + why);
 }
 
+// JUGE LE STATUT D'UNE RÉPONSE, au premier octet du corps : rend la raison
+// d'un refus, ou rien. Il peut resserrer la borne, et préparer ce qui recevra
+// le corps.
+using StatusJudge = std::function<std::string(int status, std::uint64_t& limit_bytes)>;
+
+[[nodiscard]] std::string OnlyOk(int status, std::uint64_t& /*limit_bytes*/) {
+  return status == kHttpOk ? std::string() : "le serveur répond " + std::to_string(status);
+}
+
 // CE QUE LES RAPPELS DE LIBCURL TIENNENT ET REMPLISSENT.
 struct Transfer {
   CURL* handle = nullptr;
   std::uint64_t limit_bytes = 0;
   std::stop_token stop;
   const FetchProgressSink* on_progress = nullptr;
+  const StatusJudge* judge = nullptr;
   std::function<bool(std::string_view)> consume;
 
   FetchProgress progress;
@@ -63,8 +74,8 @@ struct Transfer {
 void JudgeBody(Transfer& transfer) {
   transfer.judged = true;
   transfer.status = CurlStatus(transfer.handle);
-  if (transfer.status != kHttpOk) {
-    transfer.refusal = "le serveur répond " + std::to_string(transfer.status);
+  transfer.refusal = (*transfer.judge)(transfer.status, transfer.limit_bytes);
+  if (!transfer.refusal.empty()) {
     return;
   }
   curl_off_t announced = -1;
@@ -114,10 +125,14 @@ int Watch(void* user, curl_off_t /*download_total*/, curl_off_t /*download_now*/
 //
 // 🔴 UNE ERREUR N'EST PAS LA FIN DU CORPS : les confondre rendrait un fichier
 // tronqué comme un fichier complet.
+//
+// `range_from` non nul demande la suite du fichier à partir de cet octet.
 [[nodiscard]] ro::core::Result<void> Get(const std::string& url, std::uint64_t limit_bytes,
                                          std::stop_token stop, const FetchProgressSink& on_progress,
                                          std::function<bool(std::string_view)> consume,
-                                         const std::function<std::string()>& consume_failure) {
+                                         const std::function<std::string()>& consume_failure,
+                                         const StatusJudge& judge = OnlyOk,
+                                         std::uint64_t range_from = 0) {
   // 🔴 HTTPS OU RIEN, avant le premier octet.
   if (!std::string_view(url).starts_with(kSecureScheme)) {
     return Refused(url, "l'adresse doit commencer par https://");
@@ -132,6 +147,7 @@ int Watch(void* user, curl_off_t /*download_total*/, curl_off_t /*download_now*/
   transfer.limit_bytes = limit_bytes;
   transfer.stop = stop;
   transfer.on_progress = &on_progress;
+  transfer.judge = &judge;
   transfer.consume = std::move(consume);
 
   curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
@@ -151,6 +167,9 @@ int Watch(void* user, curl_off_t /*download_total*/, curl_off_t /*download_now*/
   curl_easy_setopt(handle, CURLOPT_XFERINFOFUNCTION, &Watch);
   curl_easy_setopt(handle, CURLOPT_XFERINFODATA, &transfer);
   curl_easy_setopt(handle, CURLOPT_NOPROGRESS, 0L);
+  if (range_from != 0) {
+    curl_easy_setopt(handle, CURLOPT_RESUME_FROM_LARGE, static_cast<curl_off_t>(range_from));
+  }
 
   const CURLcode done = curl_easy_perform(handle);
   if (stop.stop_requested()) {
@@ -239,6 +258,62 @@ ro::core::Result<void> HttpPatchFetcher::FetchToFile(const std::string& url,
     std::filesystem::remove(partial, ignored);
     return Refused(url, "impossible de nommer " + ro::core::Utf8FromPath(destination) + " : " +
                             renamed.message());
+  }
+  return {};
+}
+
+ro::core::Result<void> HttpPatchFetcher::FetchRemainder(const std::string& url,
+                                                        const std::filesystem::path& partial,
+                                                        std::uint64_t total_bytes,
+                                                        const FetchProgressSink& on_progress,
+                                                        std::stop_token stop) {
+  std::error_code absent;
+  const std::uint64_t held_bytes =
+      std::filesystem::exists(partial, absent) ? std::filesystem::file_size(partial, absent) : 0;
+  if (absent) {
+    return Refused(url, "taille illisible : " + ro::core::Utf8FromPath(partial));
+  }
+  if (held_bytes > total_bytes) {
+    return Refused(url, ro::core::Utf8FromPath(partial) + " dépasse la taille attendue");
+  }
+  if (held_bytes == total_bytes) {
+    return {};
+  }
+  // Le fichier ne s'ouvre qu'une fois le statut connu : une réponse entière le
+  // réécrit depuis le début, une suite le prolonge.
+  std::ofstream out;
+  // 🔴 LA SUITE OU LE TOUT, ET RIEN D'AUTRE : une suite doit annoncer
+  // exactement ce qui manque, sans quoi elle ne commence pas là où l'on
+  // s'est arrêté.
+  const StatusJudge judge = [&](int status, std::uint64_t& limit_bytes) -> std::string {
+    const bool continues = status == kHttpPartialContent;
+    if (!continues && status != kHttpOk) {
+      return "le serveur répond " + std::to_string(status);
+    }
+    limit_bytes = continues ? total_bytes - held_bytes : total_bytes;
+    out.open(partial, std::ios::binary | (continues ? std::ios::app : std::ios::trunc));
+    if (!out) {
+      return "impossible d'écrire " + ro::core::Utf8FromPath(partial);
+    }
+    return {};
+  };
+  auto read = Get(
+      url, total_bytes, stop, on_progress,
+      [&out](std::string_view piece) {
+        out.write(piece.data(), static_cast<std::streamsize>(piece.size()));
+        return static_cast<bool>(out);
+      },
+      [&partial] { return "écriture interrompue sur " + ro::core::Utf8FromPath(partial); }, judge,
+      held_bytes);
+  if (!read) {
+    return read;
+  }
+  out.close();
+  if (!out) {
+    return Refused(url, "écriture interrompue sur " + ro::core::Utf8FromPath(partial));
+  }
+  if (std::filesystem::file_size(partial, absent) != total_bytes || absent) {
+    return Refused(url, "la réponse est incomplète");
   }
   return {};
 }

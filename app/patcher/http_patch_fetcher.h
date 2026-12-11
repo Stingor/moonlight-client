@@ -21,6 +21,12 @@ class HttpPatchFetcher final : public PatchFetcher {
                                                    std::uint64_t limit_bytes,
                                                    const FetchProgressSink& on_progress,
                                                    std::stop_token stop) override;
+
+  [[nodiscard]] ro::core::Result<void> FetchRemainder(const std::string& url,
+                                                      const std::filesystem::path& partial,
+                                                      std::uint64_t total_bytes,
+                                                      const FetchProgressSink& on_progress,
+                                                      std::stop_token stop) override;
 };
 
 }  // namespace moonclient::patcher

@@ -22,6 +22,7 @@ using web::Widened;
 constexpr std::string_view kSecureScheme = "https://";
 constexpr const wchar_t* kUserAgent = L"moonclient-patcher";
 constexpr int kHttpOk = 200;
+constexpr int kHttpPartialContent = 206;
 constexpr std::size_t kHostCapacity = 256;
 constexpr std::size_t kPathCapacity = 2048;
 
@@ -45,15 +46,18 @@ constexpr std::wstring_view kPartialSuffix = L".part";
   return ro::core::Fail(ro::core::ErrorCode::kIoFailure, url + " : interrompu");
 }
 
-// Une requête ouverte, sa réponse reçue et son statut vérifié.
+// Une requête ouverte et sa réponse reçue ; son statut reste à juger.
 struct OpenedGet {
   Handle session;
   Handle link;
   Handle call;
+  int status = 0;
   std::optional<std::uint64_t> announced_bytes;
 };
 
-[[nodiscard]] ro::core::Result<OpenedGet> OpenGet(const std::string& url) {
+// `range_from` non nul demande la suite du fichier à partir de cet octet.
+[[nodiscard]] ro::core::Result<OpenedGet> OpenGet(const std::string& url,
+                                                  std::uint64_t range_from = 0) {
   // 🔴 HTTPS OU RIEN, avant le premier octet.
   if (!std::string_view(url).starts_with(kSecureScheme)) {
     return Refused(url, "l'adresse doit commencer par https://");
@@ -89,8 +93,12 @@ struct OpenedGet {
   if (!opened.call) {
     return Refused(url, Mishap(GetLastError()));
   }
-  if (WinHttpSendRequest(opened.call.get(), WINHTTP_NO_ADDITIONAL_HEADERS, 0,
-                         WINHTTP_NO_REQUEST_DATA, 0, 0, 0) == FALSE ||
+  const std::wstring range_header =
+      range_from == 0 ? std::wstring() : L"Range: bytes=" + std::to_wstring(range_from) + L"-";
+  if (WinHttpSendRequest(
+          opened.call.get(),
+          range_header.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : range_header.c_str(),
+          static_cast<DWORD>(range_header.size()), WINHTTP_NO_REQUEST_DATA, 0, 0, 0) == FALSE ||
       WinHttpReceiveResponse(opened.call.get(), nullptr) == FALSE) {
     return Refused(url, Mishap(GetLastError()));
   }
@@ -99,9 +107,7 @@ struct OpenedGet {
   DWORD status_size = sizeof(status);
   WinHttpQueryHeaders(opened.call.get(), WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
                       WINHTTP_HEADER_NAME_BY_INDEX, &status, &status_size, WINHTTP_NO_HEADER_INDEX);
-  if (static_cast<int>(status) != kHttpOk) {
-    return Refused(url, "le serveur répond " + std::to_string(status));
-  }
+  opened.status = static_cast<int>(status);
   std::uint64_t length = 0;
   DWORD length_size = sizeof(length);
   if (WinHttpQueryHeaders(
@@ -170,6 +176,9 @@ ro::core::Result<std::string> HttpPatchFetcher::FetchText(const std::string& url
   if (!opened) {
     return std::unexpected(opened.error());
   }
+  if (opened->status != kHttpOk) {
+    return Refused(url, "le serveur répond " + std::to_string(opened->status));
+  }
   std::string body;
   auto read = ReadBody(url, *opened, limit_bytes, stop, FetchProgressSink(),
                        [&](std::string_view piece) -> ro::core::Result<void> {
@@ -190,6 +199,9 @@ ro::core::Result<void> HttpPatchFetcher::FetchToFile(const std::string& url,
   auto opened = OpenGet(url);
   if (!opened) {
     return std::unexpected(opened.error());
+  }
+  if (opened->status != kHttpOk) {
+    return Refused(url, "le serveur répond " + std::to_string(opened->status));
   }
   std::filesystem::path partial = destination;
   partial += kPartialSuffix;
@@ -227,6 +239,61 @@ ro::core::Result<void> HttpPatchFetcher::FetchToFile(const std::string& url,
     std::filesystem::remove(partial, ignored);
     return Refused(url, "impossible de nommer " + ro::core::Utf8FromPath(destination) + " : " +
                             renamed.message());
+  }
+  return {};
+}
+
+ro::core::Result<void> HttpPatchFetcher::FetchRemainder(const std::string& url,
+                                                        const std::filesystem::path& partial,
+                                                        std::uint64_t total_bytes,
+                                                        const FetchProgressSink& on_progress,
+                                                        std::stop_token stop) {
+  std::error_code absent;
+  const std::uint64_t held_bytes =
+      std::filesystem::exists(partial, absent) ? std::filesystem::file_size(partial, absent) : 0;
+  if (absent) {
+    return Refused(url, "taille illisible : " + ro::core::Utf8FromPath(partial));
+  }
+  if (held_bytes > total_bytes) {
+    return Refused(url, ro::core::Utf8FromPath(partial) + " dépasse la taille attendue");
+  }
+  if (held_bytes == total_bytes) {
+    return {};
+  }
+  auto opened = OpenGet(url, held_bytes);
+  if (!opened) {
+    return std::unexpected(opened.error());
+  }
+  // 🔴 LA SUITE OU LE TOUT, ET RIEN D'AUTRE : une suite doit annoncer
+  // exactement ce qui manque, sans quoi elle ne commence pas là où l'on
+  // s'est arrêté.
+  const bool continues = opened->status == kHttpPartialContent;
+  if (!continues && opened->status != kHttpOk) {
+    return Refused(url, "le serveur répond " + std::to_string(opened->status));
+  }
+  const std::uint64_t expected_bytes = continues ? total_bytes - held_bytes : total_bytes;
+  if (opened->announced_bytes.value_or(expected_bytes) != expected_bytes) {
+    return Refused(url, "le serveur n'annonce pas la taille attendue");
+  }
+  std::ofstream out(partial, std::ios::binary | (continues ? std::ios::app : std::ios::trunc));
+  if (!out) {
+    return Refused(url, "impossible d'écrire " + ro::core::Utf8FromPath(partial));
+  }
+  auto read = ReadBody(url, *opened, expected_bytes, stop, on_progress,
+                       [&](std::string_view piece) -> ro::core::Result<void> {
+                         out.write(piece.data(), static_cast<std::streamsize>(piece.size()));
+                         if (!out) {
+                           return Refused(
+                               url, "écriture interrompue sur " + ro::core::Utf8FromPath(partial));
+                         }
+                         return {};
+                       });
+  if (!read) {
+    return read;
+  }
+  out.close();
+  if (!out) {
+    return Refused(url, "écriture interrompue sur " + ro::core::Utf8FromPath(partial));
   }
   return {};
 }

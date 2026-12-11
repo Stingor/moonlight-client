@@ -192,6 +192,28 @@ TEST_CASE("Configuration : un serveur de patchs en clair ou incomplet est refus�
   CHECK_FALSE(lenient->patcher->require_hashes);
 }
 
+TEST_CASE("Configuration : le débit de l'arrière-plan, par défaut ou tel que déclaré",
+          "[app][config][patcher]") {
+  const std::string section =
+      std::string(kMinimal) +
+      "patcher:\n  mirrors:\n    - {list: https://a/p.txt, archives: https://a/d/}\n"
+      "  default_grf: g.grf\n";
+  const auto absent = ParseClientConfig(section);
+  REQUIRE(absent.has_value());
+  CHECK(absent->patcher->background_kib_per_second == moonclient::kDefaultBackgroundKibPerSecond);
+  const auto off = ParseClientConfig(section + "  background_kib_per_second: 0\n");
+  REQUIRE(off.has_value());
+  CHECK(off->patcher->background_kib_per_second == 0);
+  const auto slow = ParseClientConfig(section + "  background_kib_per_second: 512\n");
+  REQUIRE(slow.has_value());
+  CHECK(slow->patcher->background_kib_per_second == 512);
+  for (const char* bad : {"-1", "vite", "[512]", "1.5", "\"\""}) {
+    INFO(bad);
+    CHECK_FALSE(
+        ParseClientConfig(section + "  background_kib_per_second: " + bad + "\n").has_value());
+  }
+}
+
 TEST_CASE("Configuration : le serveur test, local par défaut ou tel que déclaré", "[app][config]") {
   const auto absent = ParseClientConfig(kMinimal);
   REQUIRE(absent.has_value());

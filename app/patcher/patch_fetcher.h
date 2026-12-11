@@ -53,6 +53,20 @@ class PatchFetcher {
                                                            std::uint64_t limit_bytes,
                                                            const FetchProgressSink& on_progress,
                                                            std::stop_token stop) = 0;
+
+  // COMPLÈTE `partial` jusqu'à `total_bytes`, en demandant au serveur la suite
+  // de ce qu'il contient déjà (`Range`). Un serveur qui répond par le fichier
+  // entier le fait réécrire depuis le début. La progression compte les octets
+  // reçus PAR CET APPEL.
+  //
+  // ⚠ LE FICHIER PARTIEL RESTE, quelle que soit l'issue : c'est ce qui permet
+  // de reprendre. Un `partial` déjà plus long que `total_bytes` est une
+  // erreur, et un `partial` complet ne fait rien demander.
+  [[nodiscard]] virtual ro::core::Result<void> FetchRemainder(const std::string& url,
+                                                              const std::filesystem::path& partial,
+                                                              std::uint64_t total_bytes,
+                                                              const FetchProgressSink& on_progress,
+                                                              std::stop_token stop) = 0;
 };
 
 }  // namespace moonclient::patcher

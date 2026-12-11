@@ -13,6 +13,7 @@
 #include "ro/core/utf8_path.h"
 #include "ro/formats/thor.h"
 
+#include "patcher/archive_replacement.h"
 #include "patcher/install_path.h"
 #include "patcher/mirror_sync.h"
 #include "patcher/patch_apply.h"
@@ -154,6 +155,13 @@ Result<PatchRunOutcome> RunPatches(const PatchRunSettings& settings, PatchFetche
     return std::unexpected(error);
   };
 
+  // 🔴 LES ARCHIVES REÇUES EN ARRIÈRE-PLAN PRENNENT PLACE D'ABORD (ADR 0165) :
+  // aucune n'est montée, et la chaîne qui suit doit savoir lesquelles ont été
+  // remplacées.
+  InstallReadyArchives(settings.install_root, settings.config.default_grf);
+  const ReplacementRegistry replacements = ReadReplacementRegistry(settings.install_root);
+  RemoveReplacedArchives(settings.install_root, replacements);
+
   progress.phase = PatchPhase::kListing;
   board.Publish(progress);
   std::string archive_url;
@@ -168,6 +176,10 @@ Result<PatchRunOutcome> RunPatches(const PatchRunSettings& settings, PatchFetche
 
   PatchTarget target{settings.install_root, settings.config.default_grf, settings.config.create_grf,
                      settings.running_executable};
+  for (const ArchiveReplacement& entry : replacements) {
+    target.replaced_grfs.insert(target.replaced_grfs.end(), entry.replaced.begin(),
+                                entry.replaced.end());
+  }
   PatchRunOutcome outcome;
   progress.patch_count = pending.size();
   for (const PatchEntry& patch : pending) {

@@ -37,6 +37,7 @@
 #include "game/game.h"
 #include "game/server_choice.h"
 #include "lobby/server_probe.h"
+#include "patcher/archive_replacement.h"
 #include "patcher/patch_stage.h"
 #include "shell/lobby_screen.h"
 #include "web/web_login.h"
@@ -282,6 +283,18 @@ int Run(int argc, char** argv) {
     }
   } else {
     ro::core::LogInfo("démarrage : pas de patcheur déclaré dans moonclient.yml");
+  }
+  // LES ARCHIVES QU'UNE AUTRE A REMPLACÉES NE SE MONTENT PLUS (ADR 0165). Un
+  // arbre qui lit ses archives ailleurs que dans le dossier du jeu monte sa
+  // liste telle quelle : le registre ne parle que du dossier du jeu.
+  if (shell.archive_root() == shell.client_root()) {
+    const auto replacements = moonclient::patcher::ReplacementsInForce(shell.client_root());
+    std::vector<std::string> mounted =
+        moonclient::patcher::ArchivesToMount(shell.archives(), replacements);
+    if (mounted != shell.archives()) {
+      ro::core::LogInfo("démarrage : {} archive(s) montée(s) après remplacement", mounted.size());
+      shell.SetArchives(std::move(mounted));
+    }
   }
   if (auto archived = shell.OpenArchives(); !archived) {
     return ReportError(archived.error());

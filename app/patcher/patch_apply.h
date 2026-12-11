@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "ro/core/error.h"
 #include "ro/formats/thor.h"
@@ -15,6 +16,9 @@ struct PatchTarget {
   std::string default_grf;
   bool create_grf = false;
   std::filesystem::path running_executable;
+  // LES ARCHIVES QU'UNE AUTRE A REMPLACÉES (ADR 0165) : un patch qui en vise
+  // une s'applique à `default_grf`, au lieu de recréer l'archive effacée.
+  std::vector<std::string> replaced_grfs;
 };
 
 struct PatchApplied {

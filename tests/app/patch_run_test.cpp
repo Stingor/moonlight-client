@@ -16,9 +16,11 @@
 #include "ro/formats/grf.h"
 
 #include "fake_patch_fetcher.h"
+#include "patcher/archive_replacement.h"
 #include "patcher/install_path.h"
 #include "patcher/patcher_state.h"
 #include "support/grf_builder.h"
+#include "support/moon_builder.h"
 #include "support/temp_directory.h"
 #include "support/thor_builder.h"
 
@@ -287,4 +289,54 @@ TEST_CASE("Patcher : un arrêt demandé avant de commencer n'applique rien", "[a
       RunPatches(SettingsFor(chain.install), chain.fetcher, board, stop.get_token());
   REQUIRE_FALSE(outcome.has_value());
   CHECK(board.Snapshot().phase == PatchPhase::kStopped);
+}
+
+TEST_CASE("Patcher : un patch qui vise une archive remplacée va dans l'archive par défaut",
+          "[app][patcher][run][background]") {
+  TempDirectory install;
+  FakeFetcher fetcher;
+  install.WriteFile("moonlight.grf", ro::test_support::BuildGrf({{"data\\a.txt", Bytes("a")}}));
+  install.WriteFile("data.moon",
+                    ro::test_support::PackMoonFiles({{"data\\vieux.txt", Bytes("vieux")}}));
+  install.WriteText(std::string(moonclient::patcher::kReplacementRegistryFileName),
+                    "data.moon data.grf\n");
+  ro::test_support::ThorBuildOptions to_data;
+  to_data.target_grf_name = "DATA.GRF";
+  fetcher.served[std::string(kArchiveUrl) + "0-data.thor"] =
+      AsText(ro::test_support::BuildThor({{"data\\c.txt", Bytes("c")}}, to_data));
+  fetcher.served[kListUrl] = "0 0-data.thor\n";
+
+  PatchProgressBoard board;
+  REQUIRE(RunPatches(SettingsFor(install), fetcher, board, std::stop_token()).has_value());
+  CHECK_FALSE(std::filesystem::exists(install.path() / "data.grf"));
+  auto grf = ro::formats::GrfArchive::OpenFile(install.path() / "moonlight.grf");
+  REQUIRE(grf.has_value());
+  CHECK(AsText(grf->Read("data\\c.txt").value()) == "c");
+}
+
+TEST_CASE("Patcher : une archive reçue en arrière-plan prend place avant la chaîne",
+          "[app][patcher][run][background]") {
+  TempDirectory install;
+  FakeFetcher fetcher;
+  install.WriteFile("moonlight.grf", ro::test_support::BuildGrf({{"data\\a.txt", Bytes("a")}}));
+  install.WriteText("data.grf", "remplacée");
+  const std::vector<std::uint8_t> moon =
+      ro::test_support::PackMoonFiles({{"data\\neuf.txt", Bytes("neuf")}});
+  const auto paths = moonclient::patcher::BackgroundPathsOf(install.path(), "data.moon");
+  std::filesystem::create_directories(paths.ready.parent_path());
+  install.WriteFile(std::filesystem::relative(paths.ready, install.path()), moon);
+  REQUIRE(moonclient::patcher::WriteBackgroundNote(
+              paths.ready_note, {"data.moon",
+                                 moon.size(),
+                                 ro::core::Sha256::ToHex(ro::core::Sha256::Hash(moon)),
+                                 {"data.grf"}})
+              .has_value());
+  fetcher.served[kListUrl] = "";
+
+  PatchProgressBoard board;
+  REQUIRE(RunPatches(SettingsFor(install), fetcher, board, std::stop_token()).has_value());
+  CHECK(ReadFile(install.path() / "data.moon") == AsText(moon));
+  CHECK_FALSE(std::filesystem::exists(install.path() / "data.grf"));
+  CHECK(moonclient::patcher::ReadReplacementRegistry(install.path()) ==
+        moonclient::patcher::ReplacementRegistry{{"data.moon", {"data.grf"}}});
 }

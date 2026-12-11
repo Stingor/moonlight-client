@@ -29,6 +29,7 @@ namespace moonclient {
 struct WindowTitleMarks;
 
 namespace patcher {
+class BackgroundDownload;
 class UpdateWatch;
 }  // namespace patcher
 
@@ -132,6 +133,11 @@ class ClientShell {
   [[nodiscard]] ro::vfs::MountOptions mount_options() const {
     return ro::vfs::MountOptions{.root = archive_root_, .archives = archives_};
   }
+  [[nodiscard]] const std::filesystem::path& archive_root() const noexcept { return archive_root_; }
+  [[nodiscard]] const std::vector<std::string>& archives() const noexcept { return archives_; }
+  // LA LISTE À MONTER, quand le patcher a remplacé des archives (ADR 0165).
+  // ⚠ AVANT `OpenArchives` : une liste changée après ne remonte rien.
+  void SetArchives(std::vector<std::string> archives) { archives_ = std::move(archives); }
   [[nodiscard]] const std::string& web() const noexcept { return web_; }
   // Le fuseau horaire du serveur, lu dans `moonclient.yml` : voir
   // `ClientConfig::server_time_zone`.
@@ -147,6 +153,9 @@ class ClientShell {
   // LE GUET DES MISES À JOUR, posé par l'étape de patch : le serveur publie-t-il
   // plus neuf que ce qu'on vient de lancer ? Voir `patcher::UpdateWatch`.
   void WatchForUpdates(std::unique_ptr<patcher::UpdateWatch> watch);
+  // LE TÉLÉCHARGEMENT EN ARRIÈRE-PLAN, posé par l'étape de patch : il vit
+  // jusqu'à la fermeture du client. Voir `patcher::BackgroundDownload`.
+  void FetchInBackground(std::unique_ptr<patcher::BackgroundDownload> fetch);
   // Vrai si le guet a trouvé plus neuf ET que le joueur veut le savoir.
   [[nodiscard]] bool update_shown();
   // VRAI UNE SEULE FOIS par lancement, à la première image où `update_shown` :
@@ -270,6 +279,7 @@ class ClientShell {
   std::string server_time_zone_ = std::string(kDefaultServerTimeZone);
   bool test_server_ = false;
   std::unique_ptr<patcher::UpdateWatch> update_watch_;
+  std::unique_ptr<patcher::BackgroundDownload> background_fetch_;
   bool update_announced_ = false;
   std::string login_address_;
   std::optional<ZoneStreamCapture> zone_capture_;

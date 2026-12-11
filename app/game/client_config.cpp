@@ -36,6 +36,7 @@ constexpr const char* kFilesKey = "files";
 constexpr const char* kDefaultGrfKey = "default_grf";
 constexpr const char* kRequireHashesKey = "require_hashes";
 constexpr const char* kCreateGrfKey = "create_grf";
+constexpr const char* kBackgroundRateKey = "background_kib_per_second";
 constexpr std::string_view kSecureScheme = "https://";
 
 [[nodiscard]] std::unexpected<ro::core::Error> Broken(const std::string& why) {
@@ -140,6 +141,15 @@ constexpr std::string_view kSecureScheme = "https://";
       if (!value.IsScalar() || !YAML::convert<bool>::decode(value, *flag)) {
         return Broken(std::string("patcher : « ") + key + " » n'est ni true ni false");
       }
+    }
+  }
+  if (const YAML::Node rate = section[kBackgroundRateKey]; rate) {
+    const std::string text = rate.IsScalar() ? rate.Scalar() : std::string();
+    const auto parsed =
+        std::from_chars(text.data(), text.data() + text.size(), patcher.background_kib_per_second);
+    if (text.empty() || parsed.ec != std::errc() || parsed.ptr != text.data() + text.size()) {
+      return Broken(std::string("patcher : « ") + kBackgroundRateKey +
+                    " » n'est pas un nombre de Kio/s");
     }
   }
   return patcher;

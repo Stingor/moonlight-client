@@ -1949,6 +1949,9 @@ target_include_directories(moonclient_web PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # et des fichiers que rien ne protège ; derrière une interface de réseau, tout
 # s'éprouve partout.
 add_library(moonclient_patcher STATIC
+    patcher/archive_replacement.cpp
+    patcher/background_fetch.cpp
+    patcher/background_manifest.cpp
     patcher/install_path.cpp
     patcher/mirror_cache.cpp
     patcher/mirror_manifest.cpp
@@ -2154,6 +2157,7 @@ add_executable(moonclient
     shell/lobby_servers.cpp
     shell/lobby_web_door.cpp
     shell/login_settings.cpp
+    patcher/background_download.cpp
     patcher/patch_stage.cpp
     loading/loading_presenter.cpp
     loading/loading_screens.cpp
