@@ -8,6 +8,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "ro/sim/combat_guard.h"
+#include "ro/sim/walk_path.h"
 
 using Catch::Matchers::WithinAbs;
 using ro::sim::Actor;
@@ -312,4 +313,39 @@ TEST_CASE("Marche : rien à convertir, le départ ne bouge pas", "[sim][movement
   CHECK(WalkStartAfterSpeedChange(gliding, nullptr, 300, 1500) == 1000);
 
   CHECK(WalkStartAfterSpeedChange(walker, nullptr, 300, 900) == 1000);
+}
+
+TEST_CASE("Sans chemin : la marche se lit comme sur la ligne droite rangée", "[sim][movement]") {
+  // Une marche en L, partie d'une sous-case décentrée : le premier pas déjà
+  // engagé, puis la diagonale, puis l'axe.
+  Actor walker = Walker(CellPosition{100, 100, 2}, CellPosition{107, 96, 2}, 1000);
+  walker.movement->sub_x = 11;
+  walker.movement->sub_y = 5;
+  Actor turned = walker;
+  turned.turned_since_walk_began = true;
+  turned.position.direction = 3;
+  Actor reannounced = walker;
+  reannounced.walk_absorb_dx_cells = 0.4F;
+  reannounced.walk_absorb_dy_cells = -0.25F;
+  reannounced.walk_absorb_started_ms = 1100;
+  Actor still;
+  still.position = CellPosition{40, 41, 5};
+
+  for (const Actor& actor : {walker, turned, reannounced, still}) {
+    const ro::sim::WalkPath straight =
+        actor.movement.has_value()
+            ? ro::sim::StraightWalkPath(actor.movement->from, actor.movement->to)
+            : ro::sim::WalkPath{};
+    CHECK(MovementDurationMs(actor) == MovementDurationMs(actor, straight));
+    // Avant le départ, à chaque pas de la marche, et bien après l'arrivée.
+    for (std::uint32_t now_ms = 900; now_ms <= 2600; now_ms += 37) {
+      CAPTURE(now_ms);
+      const ro::sim::FractionalCell stored = InterpolatedCell(actor, straight, now_ms);
+      const ro::sim::FractionalCell read = InterpolatedCell(actor, now_ms);
+      CHECK(read.x == stored.x);
+      CHECK(read.y == stored.y);
+      CHECK(FacingAt(actor, now_ms) == FacingAt(actor, straight, now_ms));
+      CHECK(IsWalking(actor, now_ms) == IsWalking(actor, straight, now_ms));
+    }
+  }
 }

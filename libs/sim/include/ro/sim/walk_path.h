@@ -81,6 +81,24 @@ struct WalkPath {
 // le serveur a pourtant annoncé.
 [[nodiscard]] WalkPath StraightWalkPath(CellPosition from, CellPosition to);
 
+// LES PAS DE CETTE LIGNE DROITE, SANS LES RANGER : ceux de `StraightWalkPath`,
+// lus au rang demandé. Elle n'a que deux directions — la diagonale tant que
+// les deux écarts la demandent, puis l'axe qui reste —, ce qui se tient en
+// quatre nombres. Qui la relit à chaque image pour chaque acteur n'alloue
+// donc rien.
+struct StraightSteps {
+  std::size_t count = 0;
+  std::size_t diagonal_count = 0;
+  std::uint8_t diagonal = 0;
+  std::uint8_t straight = 0;
+
+  // Le pas de rang `step`, qui doit être sous `count`.
+  [[nodiscard]] std::uint8_t at(std::size_t step) const noexcept {
+    return step < diagonal_count ? diagonal : straight;
+  }
+};
+[[nodiscard]] StraightSteps StraightStepsBetween(CellPosition from, CellPosition to) noexcept;
+
 // Les chemins de tous les acteurs, calculés une fois par déplacement annoncé.
 //
 // Le monde ne porte que les deux bouts ; le chemin s'en déduit, et se recalcule

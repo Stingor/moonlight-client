@@ -663,11 +663,12 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
       }
     }
   };
+  // La base tournée vers l'œil ne dépend que de la caméra : une par passe.
+  const BillboardBasis facing_camera = MakeBillboardBasis(camera);
   for (const DrawnActor* drawn : ordered_) {
     // UNE LUMIÈRE PROCHE se voit de chaque acteur sous un angle propre.
     if (panel_light != nullptr) {
-      actor_basis =
-          ShadowPanelBasis(*panel_light - drawn->ground_position, MakeBillboardBasis(camera));
+      actor_basis = ShadowPanelBasis(*panel_light - drawn->ground_position, facing_camera);
     }
     // L'ombre d'abord : elle est au sol, et tout le reste passe dessus.
     //
@@ -681,8 +682,8 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
       const std::size_t first = prepared_.size();
       emit(*drawn->actor, *drawn, drawn->screen_offset_pixels, true);
       if (silhouettes || panel_basis != nullptr) {
-        SlideUnderFeet(std::span(prepared_).subspan(first), drawn->ground_position.y,
-                       MakeBillboardBasis(camera), silhouettes);
+        SlideUnderFeet(std::span(prepared_).subspan(first), drawn->ground_position.y, facing_camera,
+                       silhouettes);
       }
     }
   }

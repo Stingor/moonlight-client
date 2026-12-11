@@ -1,5 +1,6 @@
 #include "ro/render/actor_pick.h"
 
+#include <array>
 #include <cmath>
 #include <optional>
 #include <utility>
@@ -31,6 +32,7 @@ using ro::render::ProjectToScreen;
 using ro::render::ResolveImage;
 using ro::render::ScreenRay;
 using ro::render::ScreenRect;
+using ro::render::ScreenView;
 using ro::render::SpriteImageKey;
 using ro::render::SpriteQuad;
 
@@ -480,4 +482,33 @@ TEST_CASE("PNJ caché : sans image, il se désigne par le carré du plancher aut
   CHECK_FALSE(
       ActorScreenBounds(camera, kAspectRatio, actors.front(), kViewportWidth, kViewportHeight)
           .has_value());
+}
+
+TEST_CASE("Vue faite une fois : elle projette comme la caméra, sans un bit d'écart",
+          "[render][pick]") {
+  Camera camera = Looking(glm::vec3{50.0F, 3.0F, 50.0F}, 38.0F);
+  camera.yaw_degrees = 27.0F;
+  const ScreenView view =
+      ro::render::MakeScreenView(camera, kAspectRatio, kViewportWidth, kViewportHeight);
+  const glm::vec3 eye = camera.Position();
+  const std::array<glm::vec3, 5> points = {
+      camera.look_at,
+      glm::vec3{12.5F, 0.0F, 81.25F},
+      glm::vec3{97.0F, 14.0F, -6.0F},
+      glm::vec3{50.0F, -40.0F, 50.0F},
+      // Derrière l'œil : ni l'une ni l'autre ne rend de point.
+      eye + (eye - camera.look_at),
+  };
+  for (const glm::vec3& point : points) {
+    CAPTURE(point.x, point.y, point.z);
+    const std::optional<glm::vec2> through_camera =
+        ProjectToScreen(camera, kAspectRatio, point, kViewportWidth, kViewportHeight);
+    const std::optional<glm::vec2> through_view = ProjectToScreen(view, point);
+    REQUIRE(through_view.has_value() == through_camera.has_value());
+    if (through_view.has_value()) {
+      CHECK(through_view->x == through_camera->x);
+      CHECK(through_view->y == through_camera->y);
+    }
+  }
+  CHECK_FALSE(ProjectToScreen(view, points.back()).has_value());
 }

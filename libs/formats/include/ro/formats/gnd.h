@@ -130,6 +130,13 @@ class GndMap {
   void SetCornerHeights(std::int32_t x, std::int32_t y,
                         const std::array<float, 4>& heights) noexcept;
 
+  // COMBIEN DE FOIS LE RELIEF A ÉTÉ RETOUCHÉ depuis la lecture du fichier. Qui
+  // garde un calcul tiré des hauteurs note ce compte, et le compare avant de
+  // s'en resservir : il ne change que par les deux retouches ci-dessus.
+  [[nodiscard]] std::uint64_t corner_heights_revision() const noexcept {
+    return corner_heights_revision_;
+  }
+
   // Lightmaps conservées brutes : chacune fait
   // lightmap_width × lightmap_height × 4 octets. Leur découpage en textures
   // relève du rendu, pas du parseur.
@@ -158,6 +165,7 @@ class GndMap {
   std::vector<GndCube> cubes_;
   std::vector<std::uint8_t> lightmap_data_;
   std::vector<GndWaterZone> water_zones_;
+  std::uint64_t corner_heights_revision_ = 0;
 
   std::int32_t width_ = 0;
   std::int32_t height_ = 0;

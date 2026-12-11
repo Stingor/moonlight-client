@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <numbers>
 #include <optional>
+#include <span>
 
 namespace ro::sim {
 namespace {
@@ -57,10 +58,33 @@ struct Stage {
   std::uint8_t facing = 0;
 };
 
+// LES PAS D'UNE MARCHE, LUS SANS LES POSSÉDER : ceux d'un chemin rangé, ou ceux
+// de la ligne droite, qui se calculent au rang demandé.
+class Steps {
+ public:
+  explicit Steps(const WalkPath& path) noexcept
+      : planned_(path.directions), count_(path.directions.size()) {}
+  explicit Steps(const StraightSteps& straight) noexcept
+      : straight_(straight), count_(straight.count), computed_(true) {}
+
+  [[nodiscard]] std::size_t size() const noexcept { return count_; }
+  [[nodiscard]] bool empty() const noexcept { return count_ == 0; }
+  [[nodiscard]] std::uint8_t operator[](std::size_t step) const noexcept {
+    return computed_ ? straight_.at(step) : planned_[step];
+  }
+  [[nodiscard]] std::uint8_t front() const noexcept { return (*this)[0]; }
+  [[nodiscard]] std::uint8_t back() const noexcept { return (*this)[count_ - 1]; }
+
+ private:
+  std::span<const std::uint8_t> planned_;
+  StraightSteps straight_;
+  std::size_t count_ = 0;
+  bool computed_ = false;
+};
+
 // Rend chaque étape à `visit`, qui rend vrai pour s'arrêter.
 template <typename Visit>
-void ForEachStageAtSpeed(const Actor& actor, const WalkPath& path, std::uint16_t speed,
-                         Visit visit) {
+void ForEachStageAtSpeed(const Actor& actor, const Steps& steps, std::uint16_t speed, Visit visit) {
   const CellMovement& movement = *actor.movement;
   FractionalCell here{
       static_cast<float>(movement.from.x) +
@@ -74,8 +98,8 @@ void ForEachStageAtSpeed(const Actor& actor, const WalkPath& path, std::uint16_t
   std::size_t next = 0;
 
   // Déjà engagé sur le premier pas : on le finit depuis là.
-  if (!path.directions.empty()) {
-    const std::uint8_t first = path.directions.front();
+  if (!steps.empty()) {
+    const std::uint8_t first = steps.front();
     const int dx = kDeltaX[first];
     const int dy = kDeltaY[first];
     const float along = (offset_x * static_cast<float>(dx) + offset_y * static_cast<float>(dy)) /
@@ -108,8 +132,8 @@ void ForEachStageAtSpeed(const Actor& actor, const WalkPath& path, std::uint16_t
     here = announced;
   }
 
-  for (std::size_t step = next; step < path.directions.size(); ++step) {
-    const std::uint8_t direction = path.directions[step];
+  for (std::size_t step = next; step < steps.size(); ++step) {
+    const std::uint8_t direction = steps[step];
     const FractionalCell target{here.x + static_cast<float>(kDeltaX[direction]),
                                 here.y + static_cast<float>(kDeltaY[direction])};
     if (visit(
@@ -121,14 +145,14 @@ void ForEachStageAtSpeed(const Actor& actor, const WalkPath& path, std::uint16_t
 }
 
 template <typename Visit>
-void ForEachStage(const Actor& actor, const WalkPath& path, Visit visit) {
-  ForEachStageAtSpeed(actor, path, MovingSpeedOf(actor), visit);
+void ForEachStage(const Actor& actor, const Steps& steps, Visit visit) {
+  ForEachStageAtSpeed(actor, steps, MovingSpeedOf(actor), visit);
 }
 
 // La durée exacte du chemin à cette vitesse, sans l'arrondi d'une durée rendue.
 float PathDurationMs(const Actor& actor, const WalkPath& path, std::uint16_t speed) {
   float total_ms = 0.0F;
-  ForEachStageAtSpeed(actor, path, speed, [&total_ms](const Stage& stage) {
+  ForEachStageAtSpeed(actor, Steps(path), speed, [&total_ms](const Stage& stage) {
     total_ms += stage.duration_ms;
     return false;
   });
@@ -150,7 +174,7 @@ std::uint32_t WalkClockMs(const Actor& actor, std::uint32_t now_ms) {
   return actor.posture == Posture::kDead ? std::min(now_ms, actor.posture_since_ms) : now_ms;
 }
 
-Located Locate(const Actor& actor, const WalkPath& path, std::uint32_t now_ms) {
+Located Locate(const Actor& actor, const Steps& steps, std::uint32_t now_ms) {
   now_ms = WalkClockMs(actor, now_ms);
   if (!actor.movement.has_value()) {
     // Immobile, on se tient où l'on a dit dans sa case : au centre, sauf un
@@ -162,9 +186,9 @@ Located Locate(const Actor& actor, const WalkPath& path, std::uint32_t now_ms) {
   }
   const CellMovement& movement = *actor.movement;
   Located arrived{CellOf(movement.to),
-                  path.directions.empty()
+                  steps.empty()
                       ? DirectionTowards(movement.from, movement.to, actor.position.direction)
-                      : path.directions.back(),
+                      : steps.back(),
                   false};
   if (MovingSpeedOf(actor) == 0) {
     // ⚠ MÊME SANS VITESSE, UN DEMI-TOUR REPREND LA MAIN. Ce retour-ci saute le
@@ -184,7 +208,7 @@ Located Locate(const Actor& actor, const WalkPath& path, std::uint32_t now_ms) {
                          : static_cast<float>(now_ms - actor.movement_started_ms);
   Located located = arrived;
   bool found = false;
-  ForEachStage(actor, path, [&](const Stage& stage) {
+  ForEachStage(actor, steps, [&](const Stage& stage) {
     if (elapsed_ms < stage.duration_ms) {
       located =
           Located{Lerp(stage.from, stage.to, elapsed_ms / stage.duration_ms), stage.facing, true};
@@ -218,7 +242,7 @@ float TravelledAlong(const Actor& actor, const WalkPath& path, std::uint32_t now
                          ? 0.0F
                          : static_cast<float>(now_ms - actor.movement_started_ms);
   float travelled = 0.0F;
-  ForEachStage(actor, path, [&](const Stage& stage) {
+  ForEachStage(actor, Steps(path), [&](const Stage& stage) {
     const float dx = stage.to.x - stage.from.x;
     const float dy = stage.to.y - stage.from.y;
     const float length = std::sqrt(dx * dx + dy * dy);
@@ -231,6 +255,42 @@ float TravelledAlong(const Actor& actor, const WalkPath& path, std::uint32_t now
     return false;
   });
   return travelled;
+}
+
+std::uint32_t DurationMs(const Actor& actor, const Steps& steps) {
+  if (!actor.movement.has_value() || MovingSpeedOf(actor) == 0) {
+    return 0;
+  }
+  float total_ms = 0.0F;
+  ForEachStage(actor, steps, [&total_ms](const Stage& stage) {
+    total_ms += stage.duration_ms;
+    return false;
+  });
+  return static_cast<std::uint32_t>(std::lround(total_ms));
+}
+
+FractionalCell ShownCell(const Actor& actor, const Steps& steps, std::uint32_t now_ms) {
+  FractionalCell cell = Locate(actor, steps, now_ms).cell;
+  if (actor.walk_absorb_dx_cells == 0.0F && actor.walk_absorb_dy_cells == 0.0F) {
+    return cell;
+  }
+  // Un instant antérieur à la réannonce la voit encore entière.
+  const std::uint32_t age_ms =
+      now_ms > actor.walk_absorb_started_ms ? now_ms - actor.walk_absorb_started_ms : 0;
+  if (age_ms < kWalkAbsorbMs) {
+    const float left = 1.0F - static_cast<float>(age_ms) / static_cast<float>(kWalkAbsorbMs);
+    cell.x += actor.walk_absorb_dx_cells * left;
+    cell.y += actor.walk_absorb_dy_cells * left;
+  }
+  return cell;
+}
+
+// Les pas de la ligne droite entre les deux bouts de la marche annoncée ; aucun
+// pour qui ne marche pas.
+Steps StraightStepsOf(const Actor& actor) {
+  return Steps(actor.movement.has_value()
+                   ? StraightStepsBetween(actor.movement->from, actor.movement->to)
+                   : StraightSteps{});
 }
 
 }  // namespace
@@ -315,19 +375,11 @@ Facing TurnToward(Facing from, std::uint8_t wanted_direction) noexcept {
 }
 
 std::uint32_t MovementDurationMs(const Actor& actor, const WalkPath& path) {
-  if (!actor.movement.has_value() || MovingSpeedOf(actor) == 0) {
-    return 0;
-  }
-  float total_ms = 0.0F;
-  ForEachStage(actor, path, [&total_ms](const Stage& stage) {
-    total_ms += stage.duration_ms;
-    return false;
-  });
-  return static_cast<std::uint32_t>(std::lround(total_ms));
+  return DurationMs(actor, Steps(path));
 }
 
 CellPosition StoppedCell(const Actor& actor, const WalkPath& path, std::uint32_t now_ms) {
-  const Located located = Locate(actor, path, now_ms);
+  const Located located = Locate(actor, Steps(path), now_ms);
   CellPosition stopped = actor.position;
   stopped.x = static_cast<std::uint16_t>(std::max(0L, std::lround(located.cell.x)));
   stopped.y = static_cast<std::uint16_t>(std::max(0L, std::lround(located.cell.y)));
@@ -338,27 +390,15 @@ CellPosition StoppedCell(const Actor& actor, const WalkPath& path, std::uint32_t
 }
 
 FractionalCell InterpolatedCell(const Actor& actor, const WalkPath& path, std::uint32_t now_ms) {
-  FractionalCell cell = Locate(actor, path, now_ms).cell;
-  if (actor.walk_absorb_dx_cells == 0.0F && actor.walk_absorb_dy_cells == 0.0F) {
-    return cell;
-  }
-  // Un instant antérieur à la réannonce la voit encore entière.
-  const std::uint32_t age_ms =
-      now_ms > actor.walk_absorb_started_ms ? now_ms - actor.walk_absorb_started_ms : 0;
-  if (age_ms < kWalkAbsorbMs) {
-    const float left = 1.0F - static_cast<float>(age_ms) / static_cast<float>(kWalkAbsorbMs);
-    cell.x += actor.walk_absorb_dx_cells * left;
-    cell.y += actor.walk_absorb_dy_cells * left;
-  }
-  return cell;
+  return ShownCell(actor, Steps(path), now_ms);
 }
 
 std::uint8_t FacingAt(const Actor& actor, const WalkPath& path, std::uint32_t now_ms) {
-  return Locate(actor, path, now_ms).facing;
+  return Locate(actor, Steps(path), now_ms).facing;
 }
 
 bool IsWalking(const Actor& actor, const WalkPath& path, std::uint32_t now_ms) {
-  return Locate(actor, path, now_ms).walking;
+  return Locate(actor, Steps(path), now_ms).walking;
 }
 
 namespace {
@@ -373,11 +413,11 @@ WalkPath StraightPathOf(const Actor& actor) {
 }  // namespace
 
 std::uint32_t MovementDurationMs(const Actor& actor) {
-  return MovementDurationMs(actor, StraightPathOf(actor));
+  return DurationMs(actor, StraightStepsOf(actor));
 }
 
 FractionalCell InterpolatedCell(const Actor& actor, std::uint32_t now_ms) {
-  return InterpolatedCell(actor, StraightPathOf(actor), now_ms);
+  return ShownCell(actor, StraightStepsOf(actor), now_ms);
 }
 
 namespace {
@@ -452,11 +492,11 @@ std::uint32_t WalkStartAfterSpeedChange(const Actor& actor, const WalkMap* map,
 }
 
 std::uint8_t FacingAt(const Actor& actor, std::uint32_t now_ms) {
-  return FacingAt(actor, StraightPathOf(actor), now_ms);
+  return Locate(actor, StraightStepsOf(actor), now_ms).facing;
 }
 
 bool IsWalking(const Actor& actor, std::uint32_t now_ms) {
-  return IsWalking(actor, StraightPathOf(actor), now_ms);
+  return Locate(actor, StraightStepsOf(actor), now_ms).walking;
 }
 
 }  // namespace ro::sim

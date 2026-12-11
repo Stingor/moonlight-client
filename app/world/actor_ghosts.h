@@ -5,6 +5,7 @@
 #include <map>
 #include <optional>
 #include <span>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -136,7 +137,7 @@ class ActorGhosts {
   std::map<std::uint32_t, BlurPlace> blur_places_;
   // L'ANGLE DU CORPS de chaque acteur, en degrés du client, tel que `BlurOf`
   // l'a lu en dernier : c'est derrière lui qu'une copie reculée se pose.
-  std::map<std::uint32_t, float> body_degrees_;
+  std::unordered_map<std::uint32_t, float> body_degrees_;
 };
 
 }  // namespace moonclient

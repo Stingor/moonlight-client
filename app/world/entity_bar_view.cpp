@@ -149,6 +149,9 @@ std::vector<ro::ui::EntityBarView> EntityBarsOnScreen(
   // haut, fois l'échelle de dessin du sprite — perspective comprise. Voir
   // `ScreenAnchorScale`.
   const float apparent = ro::render::ApparentScale(camera);
+  // La vue se fait une fois pour toute la scène, pas une fois par acteur.
+  const ro::render::ScreenView view =
+      ro::render::MakeScreenView(camera, aspect_ratio, viewport_width, viewport_height);
 
   for (std::size_t index = 0; index < drawn.size() && index < ids.size(); ++index) {
     const ro::sim::Actor* actor = world.Find(ids[index]);
@@ -198,15 +201,15 @@ std::vector<ro::ui::EntityBarView> EntityBarsOnScreen(
 
     // Les PIEDS et le HAUT, tous deux : c'est le réglage qui choisit lequel
     // sert, et cette couche n'a pas à connaître ce choix.
-    const std::optional<glm::vec2> feet = ro::render::ProjectToScreen(
-        camera, aspect_ratio, drawn[index].ground_position, viewport_width, viewport_height);
+    const std::optional<glm::vec2> feet =
+        ro::render::ProjectToScreen(view, drawn[index].ground_position);
     if (!feet.has_value()) {
       continue;
     }
     what.feet = ImVec2(feet->x, feet->y);
     what.head_y = feet->y;
-    if (const std::optional<ro::render::ScreenRect> bounds = ro::render::ActorScreenBounds(
-            camera, aspect_ratio, drawn[index], viewport_width, viewport_height);
+    if (const std::optional<ro::render::ScreenRect> bounds =
+            ro::render::ActorScreenBounds(view, drawn[index]);
         bounds.has_value()) {
       what.head_y = bounds->min.y;
     }

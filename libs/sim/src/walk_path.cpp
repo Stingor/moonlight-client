@@ -1,5 +1,6 @@
 #include "ro/sim/walk_path.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <utility>
@@ -340,6 +341,24 @@ WalkPath StraightWalkPath(CellPosition from, CellPosition to) {
   // Sans carte rien ne bloque et rien ne borne : le serveur a annoncé cette
   // destination, on y va.
   return *DirectPath(nullptr, from, to, false);
+}
+
+StraightSteps StraightStepsBetween(CellPosition from, CellPosition to) noexcept {
+  const int dx = static_cast<int>(to.x) - static_cast<int>(from.x);
+  const int dy = static_cast<int>(to.y) - static_cast<int>(from.y);
+  const auto across = static_cast<std::size_t>(std::abs(dx));
+  const auto along = static_cast<std::size_t>(std::abs(dy));
+  StraightSteps steps;
+  steps.count = std::max(across, along);
+  steps.diagonal_count = std::min(across, along);
+  if (steps.diagonal_count > 0) {
+    steps.diagonal = ChoiceFor(Sign(dx), Sign(dy));
+  }
+  // L'axe du plus grand écart finit seul ; à écarts égaux, il ne reste rien.
+  if (steps.count > steps.diagonal_count) {
+    steps.straight = ChoiceFor(across > along ? Sign(dx) : 0, along > across ? Sign(dy) : 0);
+  }
+  return steps;
 }
 
 const WalkPath& WalkPlanner::PathFor(const Actor& actor) {

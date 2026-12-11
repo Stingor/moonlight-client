@@ -320,6 +320,7 @@ void GndMap::LevelCornerHeights(float height) noexcept {
   for (GndCube& cube : cubes_) {
     cube.corner_height.fill(height);
   }
+  ++corner_heights_revision_;
 }
 
 void GndMap::SetCornerHeights(std::int32_t x, std::int32_t y,
@@ -330,6 +331,7 @@ void GndMap::SetCornerHeights(std::int32_t x, std::int32_t y,
   cubes_[static_cast<std::size_t>(y) * static_cast<std::size_t>(width_) +
          static_cast<std::size_t>(x)]
       .corner_height = heights;
+  ++corner_heights_revision_;
 }
 
 }  // namespace ro::formats

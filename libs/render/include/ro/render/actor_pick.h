@@ -8,6 +8,7 @@
 #include <glm/glm.hpp>
 
 #include "ro/render/camera.h"
+#include "ro/render/sprite_billboard.h"
 #include "ro/render/sprite_renderer.h"
 
 namespace ro::render {
@@ -42,6 +43,31 @@ struct ScreenRect {
   }
 };
 
+// CE QU'UNE CAMÉRA ET UNE FENÊTRE DONNENT À TOUTE PROJECTION, fait une fois.
+//
+// Les fonctions qui prennent une caméra refont ses matrices à chaque appel.
+// Qui interroge beaucoup de points ou d'acteurs sous la même caméra — une
+// boucle sur la scène — fait cette vue avant la boucle et la passe : chaque
+// fonction ci-dessous a sa variante qui la prend, et rend le même résultat.
+struct ScreenView {
+  glm::mat4 view{1.0F};
+  glm::mat4 projection{1.0F};
+  // Leur produit, la projection à gauche : ce qui mène un point du monde à
+  // l'écran.
+  glm::mat4 view_projection{1.0F};
+  // La base qui tourne un panneau vers l'œil.
+  BillboardBasis facing_camera;
+  glm::vec3 eye{0.0F, 0.0F, 0.0F};
+  float viewport_width = 0.0F;
+  float viewport_height = 0.0F;
+};
+
+[[nodiscard]] ScreenView MakeScreenView(const Camera& camera, float aspect_ratio,
+                                        float viewport_width, float viewport_height);
+
+[[nodiscard]] std::optional<glm::vec2> ProjectToScreen(const ScreenView& view,
+                                                       const glm::vec3& world_point);
+
 // Le rectangle que l'acteur OCCUPE vraiment à l'écran, son ombre exceptée.
 //
 // C'est celui qu'on surmonte d'une jauge ou d'un nom : il épouse la taille du
@@ -51,6 +77,8 @@ struct ScreenRect {
                                                           const DrawnActor& drawn,
                                                           float viewport_width,
                                                           float viewport_height);
+[[nodiscard]] std::optional<ScreenRect> ActorScreenBounds(const ScreenView& view,
+                                                          const DrawnActor& drawn);
 
 // LE RECTANGLE DE CELUI QUI PARLE : celui d'`ActorScreenBounds`, mais sur le
 // corps et la tête seuls. C'est de son haut que montent la bulle de parole et la
@@ -67,6 +95,8 @@ struct ScreenRect {
                                                                  const DrawnActor& drawn,
                                                                  float viewport_width,
                                                                  float viewport_height);
+[[nodiscard]] std::optional<ScreenRect> ActorSpeakerScreenBounds(const ScreenView& view,
+                                                                 const DrawnActor& drawn);
 
 // COMBIEN DE PIXELS D'ÉCRAN FAIT UN PIXEL DE SON SPRITE, là où il se tient :
 // la hauteur de ce qui est dessiné, rapportée à sa hauteur en pixels de sprite.
@@ -132,6 +162,8 @@ void WidenToWholeFloor(ScreenRect& rect, float floor_pixels);
                                                         const DrawnActor& drawn,
                                                         float viewport_width,
                                                         float viewport_height);
+[[nodiscard]] std::optional<ScreenRect> ActorScreenRect(const ScreenView& view,
+                                                        const DrawnActor& drawn);
 
 // L'acteur que désigne un pixel, par son rang dans `actors` ; rien si aucune
 // emprise ne le contient.
@@ -158,12 +190,18 @@ void WidenToWholeFloor(ScreenRect& rect, float floor_pixels);
                                                    std::span<const DrawnActor> actors,
                                                    float screen_x, float screen_y,
                                                    float viewport_width, float viewport_height);
+[[nodiscard]] std::optional<std::size_t> PickActor(const ScreenView& view,
+                                                   std::span<const DrawnActor> actors,
+                                                   float screen_x, float screen_y);
 
 // LA MÊME DÉSIGNATION, parmi les seuls rangs qu'`eligible` accepte : un acteur
 // écarté ne cache pas celui qui se tient derrière lui.
 [[nodiscard]] std::optional<std::size_t> PickActorAmong(
     const Camera& camera, float aspect_ratio, std::span<const DrawnActor> actors, float screen_x,
     float screen_y, float viewport_width, float viewport_height,
+    const std::function<bool(std::size_t)>& eligible);
+[[nodiscard]] std::optional<std::size_t> PickActorAmong(
+    const ScreenView& view, std::span<const DrawnActor> actors, float screen_x, float screen_y,
     const std::function<bool(std::size_t)>& eligible);
 
 }  // namespace ro::render

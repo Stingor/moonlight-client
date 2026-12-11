@@ -161,7 +161,10 @@ TerrainMesh BuildRoundedTerrainMesh(const formats::GndMap& gnd, const TerrainFac
       }
     }
   }
-  return AssembleTerrainMesh(by_texture);
+  TerrainMesh mesh = AssembleTerrainMesh(by_texture);
+  mesh.reliefs.cubes = std::move(reliefs);
+  mesh.reliefs.heights_revision = gnd.corner_heights_revision();
+  return mesh;
 }
 
 }  // namespace ro::render

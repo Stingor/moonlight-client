@@ -23,30 +23,40 @@ void Widen(float& low, float& high, float minimum) {
   }
 }
 
+// Du repère de découpe à la fenêtre. Rien pour un point derrière l'œil.
+//
+// Coordonnées normalisées : -1 à +1, l'axe des Y vers le HAUT. La fenêtre
+// compte le sien vers le bas, d'où le retournement — le même que dans
+// MakeScreenRay, dont ceci est l'inverse.
+std::optional<glm::vec2> ClipToScreen(const glm::vec4& clip, float viewport_width,
+                                      float viewport_height) {
+  if (clip.w <= 0.0F) {
+    return std::nullopt;
+  }
+  const glm::vec2 normalized = glm::vec2(clip) / clip.w;
+  return glm::vec2{(normalized.x + 1.0F) * 0.5F * viewport_width,
+                   (1.0F - normalized.y) * 0.5F * viewport_height};
+}
+
 // LE CARRÉ D'UN ACTEUR EN MODÈLE : son centre passé dans la vue, et un
 // demi-côté de `√(côté² / 2)` de part et d'autre, parallèle à l'écran. Le
 // client ne regarde pas le modèle lui-même : c'est une boîte fixe autour de son
 // origine.
-std::optional<ScreenRect> ModelScreenBounds(const Camera& camera, float aspect_ratio,
-                                            const DrawnActor& drawn, float viewport_width,
-                                            float viewport_height) {
+std::optional<ScreenRect> ModelScreenBounds(const ScreenView& view, const DrawnActor& drawn) {
   const float half = std::sqrt(drawn.model_pick_side * drawn.model_pick_side * 0.5F);
-  const glm::mat4 view = camera.ViewMatrix();
-  const glm::mat4 projection = camera.ProjectionMatrix(aspect_ratio);
-  const glm::vec4 center = view * glm::vec4(drawn.model_pick_center, 1.0F);
+  const glm::vec4 center = view.view * glm::vec4(drawn.model_pick_center, 1.0F);
   ScreenRect rect;
   rect.min = glm::vec2{std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
   rect.max = glm::vec2{std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};
   for (const glm::vec2 corner : {glm::vec2{-half, -half}, glm::vec2{half, half}}) {
-    const glm::vec4 clip = projection * (center + glm::vec4(corner, 0.0F, 0.0F));
-    if (clip.w <= 0.0F) {
+    const std::optional<glm::vec2> screen =
+        ClipToScreen(view.projection * (center + glm::vec4(corner, 0.0F, 0.0F)),
+                     view.viewport_width, view.viewport_height);
+    if (!screen.has_value()) {
       return std::nullopt;
     }
-    const glm::vec2 normalized = glm::vec2(clip) / clip.w;
-    const glm::vec2 screen{(normalized.x + 1.0F) * 0.5F * viewport_width,
-                           (1.0F - normalized.y) * 0.5F * viewport_height};
-    rect.min = glm::min(rect.min, screen);
-    rect.max = glm::max(rect.max, screen);
+    rect.min = glm::min(rect.min, *screen);
+    rect.max = glm::max(rect.max, *screen);
   }
   return rect;
 }
@@ -59,9 +69,8 @@ using GroundDiscOutline = std::array<glm::vec2, kGroundDiscOutlinePoints>;
 
 // LE BORD DU DISQUE AU SOL, projeté à l'écran. Rien si un point du bord passe
 // derrière l'œil : un disque à demi dans le dos n'a pas de contour d'écran.
-std::optional<GroundDiscOutline> ProjectGroundDisc(const Camera& camera, float aspect_ratio,
-                                                   const DrawnActor& drawn, float viewport_width,
-                                                   float viewport_height) {
+std::optional<GroundDiscOutline> ProjectGroundDisc(const ScreenView& view,
+                                                   const DrawnActor& drawn) {
   GroundDiscOutline outline;
   for (std::size_t index = 0; index < outline.size(); ++index) {
     const float angle =
@@ -69,8 +78,7 @@ std::optional<GroundDiscOutline> ProjectGroundDisc(const Camera& camera, float a
     const glm::vec3 edge =
         drawn.ground_position +
         glm::vec3(std::cos(angle), 0.0F, std::sin(angle)) * drawn.ground_pick_radius;
-    const std::optional<glm::vec2> projected =
-        ProjectToScreen(camera, aspect_ratio, edge, viewport_width, viewport_height);
+    const std::optional<glm::vec2> projected = ProjectToScreen(view, edge);
     if (!projected.has_value()) {
       return std::nullopt;
     }
@@ -105,10 +113,8 @@ bool InsideConvex(const GroundDiscOutline& outline, glm::vec2 point) {
 
 // Le pixel tombe-t-il sur l'acteur posé au sol ? Dans son disque projeté, ou,
 // si ce disque est plus étroit que le plancher, dans son rectangle élargi.
-bool GroundDiscContains(const Camera& camera, float aspect_ratio, const DrawnActor& drawn,
-                        glm::vec2 pointer, float viewport_width, float viewport_height) {
-  const std::optional<GroundDiscOutline> outline =
-      ProjectGroundDisc(camera, aspect_ratio, drawn, viewport_width, viewport_height);
+bool GroundDiscContains(const ScreenView& view, const DrawnActor& drawn, glm::vec2 pointer) {
+  const std::optional<GroundDiscOutline> outline = ProjectGroundDisc(view, drawn);
   if (!outline.has_value()) {
     return false;
   }
@@ -151,14 +157,11 @@ constexpr float kGroundUnitHeightSpritePixels = 2.0F;
 
 // L'emprise des calques peints dont la partie est dans `counted_parts`. Rien si
 // aucun ne l'est, ou si un coin passe derrière l'œil.
-std::optional<ScreenRect> PaintedPartsScreenBounds(const Camera& camera, float aspect_ratio,
-                                                   const DrawnActor& drawn,
-                                                   ActorPartSet counted_parts, float viewport_width,
-                                                   float viewport_height) {
+std::optional<ScreenRect> PaintedPartsScreenBounds(const ScreenView& view, const DrawnActor& drawn,
+                                                   ActorPartSet counted_parts) {
   if (drawn.actor == nullptr || drawn.actor->quads.empty()) {
     return std::nullopt;
   }
-  const BillboardBasis basis = MakeBillboardBasis(camera);
   ScreenRect rect;
   rect.min = glm::vec2{std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
   rect.max = glm::vec2{std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};
@@ -182,10 +185,10 @@ std::optional<ScreenRect> PaintedPartsScreenBounds(const Camera& camera, float a
       corner *= drawn.scale;
     }
     any_drawn = true;
-    const std::array<glm::vec3, 4> corners = BillboardCorners(quad, drawn.ground_position, basis);
+    const std::array<glm::vec3, 4> corners =
+        BillboardCorners(quad, drawn.ground_position, view.facing_camera);
     for (const glm::vec3& corner : corners) {
-      const std::optional<glm::vec2> projected =
-          ProjectToScreen(camera, aspect_ratio, corner, viewport_width, viewport_height);
+      const std::optional<glm::vec2> projected = ProjectToScreen(view, corner);
       if (!projected.has_value()) {
         return std::nullopt;
       }
@@ -242,42 +245,60 @@ std::optional<ScreenRect> GroundUnitScreenRect(const Camera& camera, float aspec
 std::optional<glm::vec2> ProjectToScreen(const Camera& camera, float aspect_ratio,
                                          const glm::vec3& world_point, float viewport_width,
                                          float viewport_height) {
-  const glm::vec4 clip =
-      camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix() * glm::vec4(world_point, 1.0F);
-  if (clip.w <= 0.0F) {
-    return std::nullopt;
-  }
-  const glm::vec2 normalized = glm::vec2(clip) / clip.w;
-  // Coordonnées normalisées : -1 à +1, l'axe des Y vers le HAUT. La fenêtre
-  // compte le sien vers le bas, d'où le retournement — le même que dans
-  // MakeScreenRay, dont ceci est l'inverse.
-  return glm::vec2{(normalized.x + 1.0F) * 0.5F * viewport_width,
-                   (1.0F - normalized.y) * 0.5F * viewport_height};
+  return ClipToScreen(
+      camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix() * glm::vec4(world_point, 1.0F),
+      viewport_width, viewport_height);
+}
+
+ScreenView MakeScreenView(const Camera& camera, float aspect_ratio, float viewport_width,
+                          float viewport_height) {
+  ScreenView view;
+  view.view = camera.ViewMatrix();
+  view.projection = camera.ProjectionMatrix(aspect_ratio);
+  view.view_projection = view.projection * view.view;
+  view.facing_camera = MakeBillboardBasis(camera);
+  view.eye = camera.Position();
+  view.viewport_width = viewport_width;
+  view.viewport_height = viewport_height;
+  return view;
+}
+
+std::optional<glm::vec2> ProjectToScreen(const ScreenView& view, const glm::vec3& world_point) {
+  return ClipToScreen(view.view_projection * glm::vec4(world_point, 1.0F), view.viewport_width,
+                      view.viewport_height);
 }
 
 std::optional<ScreenRect> ActorScreenBounds(const Camera& camera, float aspect_ratio,
                                             const DrawnActor& drawn, float viewport_width,
                                             float viewport_height) {
+  return ActorScreenBounds(MakeScreenView(camera, aspect_ratio, viewport_width, viewport_height),
+                           drawn);
+}
+
+std::optional<ScreenRect> ActorScreenBounds(const ScreenView& view, const DrawnActor& drawn) {
   if (drawn.model_pick_side > 0.0F) {
-    return ModelScreenBounds(camera, aspect_ratio, drawn, viewport_width, viewport_height);
+    return ModelScreenBounds(view, drawn);
   }
-  return PaintedPartsScreenBounds(camera, aspect_ratio, drawn, kAllActorParts, viewport_width,
-                                  viewport_height);
+  return PaintedPartsScreenBounds(view, drawn, kAllActorParts);
 }
 
 std::optional<ScreenRect> ActorSpeakerScreenBounds(const Camera& camera, float aspect_ratio,
                                                    const DrawnActor& drawn, float viewport_width,
                                                    float viewport_height) {
+  return ActorSpeakerScreenBounds(
+      MakeScreenView(camera, aspect_ratio, viewport_width, viewport_height), drawn);
+}
+
+std::optional<ScreenRect> ActorSpeakerScreenBounds(const ScreenView& view,
+                                                   const DrawnActor& drawn) {
   if (drawn.model_pick_side > 0.0F) {
-    return ModelScreenBounds(camera, aspect_ratio, drawn, viewport_width, viewport_height);
+    return ModelScreenBounds(view, drawn);
   }
-  std::optional<ScreenRect> speaker = PaintedPartsScreenBounds(
-      camera, aspect_ratio, drawn, kSpeakerParts, viewport_width, viewport_height);
+  std::optional<ScreenRect> speaker = PaintedPartsScreenBounds(view, drawn, kSpeakerParts);
   if (speaker.has_value()) {
     return speaker;
   }
-  return PaintedPartsScreenBounds(camera, aspect_ratio, drawn, kAllActorParts, viewport_width,
-                                  viewport_height);
+  return PaintedPartsScreenBounds(view, drawn, kAllActorParts);
 }
 
 std::optional<float> ActorSpriteScreenScale(const Camera& camera, float aspect_ratio,
@@ -312,11 +333,8 @@ namespace {
 // nulle sur le point de ses pieds, élargi au plancher comme le client, en
 // pixels entiers — un carré du plancher centré sur ce point —, puis réduit à
 // sa part.
-std::optional<ScreenRect> PointScreenRect(const Camera& camera, float aspect_ratio,
-                                          const DrawnActor& drawn, float viewport_width,
-                                          float viewport_height) {
-  const std::optional<glm::vec2> foot =
-      ProjectToScreen(camera, aspect_ratio, drawn.ground_position, viewport_width, viewport_height);
+std::optional<ScreenRect> PointScreenRect(const ScreenView& view, const DrawnActor& drawn) {
+  const std::optional<glm::vec2> foot = ProjectToScreen(view, drawn.ground_position);
   if (!foot.has_value()) {
     return std::nullopt;
   }
@@ -334,11 +352,15 @@ std::optional<ScreenRect> PointScreenRect(const Camera& camera, float aspect_rat
 std::optional<ScreenRect> ActorScreenRect(const Camera& camera, float aspect_ratio,
                                           const DrawnActor& drawn, float viewport_width,
                                           float viewport_height) {
+  return ActorScreenRect(MakeScreenView(camera, aspect_ratio, viewport_width, viewport_height),
+                         drawn);
+}
+
+std::optional<ScreenRect> ActorScreenRect(const ScreenView& view, const DrawnActor& drawn) {
   if (drawn.point_pick) {
-    return PointScreenRect(camera, aspect_ratio, drawn, viewport_width, viewport_height);
+    return PointScreenRect(view, drawn);
   }
-  std::optional<ScreenRect> rect =
-      ActorScreenBounds(camera, aspect_ratio, drawn, viewport_width, viewport_height);
+  std::optional<ScreenRect> rect = ActorScreenBounds(view, drawn);
   if (!rect.has_value()) {
     return rect;
   }
@@ -358,8 +380,14 @@ std::optional<ScreenRect> ActorScreenRect(const Camera& camera, float aspect_rat
 std::optional<std::size_t> PickActor(const Camera& camera, float aspect_ratio,
                                      std::span<const DrawnActor> actors, float screen_x,
                                      float screen_y, float viewport_width, float viewport_height) {
-  return PickActorAmong(camera, aspect_ratio, actors, screen_x, screen_y, viewport_width,
-                        viewport_height, [](std::size_t /*index*/) { return true; });
+  return PickActor(MakeScreenView(camera, aspect_ratio, viewport_width, viewport_height), actors,
+                   screen_x, screen_y);
+}
+
+std::optional<std::size_t> PickActor(const ScreenView& view, std::span<const DrawnActor> actors,
+                                     float screen_x, float screen_y) {
+  return PickActorAmong(view, actors, screen_x, screen_y,
+                        [](std::size_t /*index*/) { return true; });
 }
 
 std::optional<std::size_t> PickActorAmong(const Camera& camera, float aspect_ratio,
@@ -367,7 +395,15 @@ std::optional<std::size_t> PickActorAmong(const Camera& camera, float aspect_rat
                                           float screen_y, float viewport_width,
                                           float viewport_height,
                                           const std::function<bool(std::size_t)>& eligible) {
-  const glm::vec3 eye = camera.Position();
+  return PickActorAmong(MakeScreenView(camera, aspect_ratio, viewport_width, viewport_height),
+                        actors, screen_x, screen_y, eligible);
+}
+
+std::optional<std::size_t> PickActorAmong(const ScreenView& view,
+                                          std::span<const DrawnActor> actors, float screen_x,
+                                          float screen_y,
+                                          const std::function<bool(std::size_t)>& eligible) {
+  const glm::vec3& eye = view.eye;
   const glm::vec2 pointer{screen_x, screen_y};
   std::optional<std::size_t> picked;
   float nearest = std::numeric_limits<float>::max();
@@ -379,8 +415,7 @@ std::optional<std::size_t> PickActorAmong(const Camera& camera, float aspect_rat
       continue;
     }
     if (actors[index].ground_pick_radius > 0.0F) {
-      if (!GroundDiscContains(camera, aspect_ratio, actors[index], pointer, viewport_width,
-                              viewport_height)) {
+      if (!GroundDiscContains(view, actors[index], pointer)) {
         continue;
       }
       const float depth = glm::length(actors[index].ground_position - eye);
@@ -390,8 +425,7 @@ std::optional<std::size_t> PickActorAmong(const Camera& camera, float aspect_rat
       }
       continue;
     }
-    const std::optional<ScreenRect> rect =
-        ActorScreenRect(camera, aspect_ratio, actors[index], viewport_width, viewport_height);
+    const std::optional<ScreenRect> rect = ActorScreenRect(view, actors[index]);
     if (!rect.has_value() || !rect->Contains(pointer)) {
       continue;
     }

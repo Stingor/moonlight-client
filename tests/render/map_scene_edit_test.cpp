@@ -82,6 +82,32 @@ TEST_CASE("Édition : le décor se repose sans relire la carte", "[render][maped
   CHECK(scene.mesh_edits.size() == 1);
 }
 
+TEST_CASE("Édition : le sol arrondi garde ses carreaux, et les refait après une retouche",
+          "[render][mapedit]") {
+  ro::test_support::GndBuildOptions ground;
+  ground.width = 2;
+  ground.height = 2;
+  auto gnd = ro::formats::GndMap::Parse(ro::test_support::BuildGnd(ground));
+  auto rsw = ro::formats::RswScene::Parse(ro::test_support::BuildRsw({}));
+  REQUIRE(gnd.has_value());
+  REQUIRE(rsw.has_value());
+  ro::render::MapScene scene{.gnd = std::move(*gnd), .rsw = std::move(*rsw)};
+  for (const ro::formats::GndCube& cube : scene.gnd.cubes()) {
+    scene.file_corner_heights.push_back(cube.corner_height);
+  }
+  // Le sol d'origine n'en porte pas ; arrondi, il porte ceux de son maillage.
+  CHECK_FALSE(scene.terrain.reliefs.Serves(scene.gnd));
+  ro::render::RebuildSceneGround(scene, ro::render::kRoundedGroundSubdivisions);
+  CHECK(scene.terrain.reliefs.Serves(scene.gnd));
+  // Une retouche les périme jusqu'au remaillage, qui les refait.
+  const std::vector<ro::mapedit::GroundEdit> lifted = {
+      {.corner_x = 1, .corner_y = 1, .lift = 2.0F}};
+  REQUIRE(ro::render::ReshapeSceneGround(scene, lifted).applied == 1);
+  CHECK_FALSE(scene.terrain.reliefs.Serves(scene.gnd));
+  ro::render::RebuildSceneTerrain(scene);
+  CHECK(scene.terrain.reliefs.Serves(scene.gnd));
+}
+
 TEST_CASE("Édition : le relief se repose sur les hauteurs du fichier", "[render][mapedit]") {
   ro::test_support::GndBuildOptions ground;
   ground.width = 2;

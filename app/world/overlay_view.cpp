@@ -405,6 +405,8 @@ std::vector<ro::render::ScreenQuad> DrawnSignboards(
   // garde sa taille, mais l'écart des jauges qu'elle enjambe suit cette
   // échelle. Voir `ScreenAnchorScale`.
   const float apparent = ro::render::ApparentScale(camera);
+  const ro::render::ScreenView view =
+      ro::render::MakeScreenView(camera, aspect_ratio, viewport_width, viewport_height);
   for (std::size_t index = 0; index < drawn.size() && index < ids.size(); ++index) {
     const ro::sim::Actor* actor = world.Find(ids[index]);
     if (actor == nullptr || !actor->signboard.has_value() ||
@@ -414,10 +416,10 @@ std::vector<ro::render::ScreenQuad> DrawnSignboards(
     if (arena_status != nullptr && IsPresenceRoom(*actor->signboard, arena_status->Of(actor->id))) {
       continue;
     }
-    const std::optional<glm::vec2> feet = ro::render::ProjectToScreen(
-        camera, aspect_ratio, drawn[index].ground_position, viewport_width, viewport_height);
-    const std::optional<ro::render::ScreenRect> bounds = ro::render::ActorScreenBounds(
-        camera, aspect_ratio, drawn[index], viewport_width, viewport_height);
+    const std::optional<glm::vec2> feet =
+        ro::render::ProjectToScreen(view, drawn[index].ground_position);
+    const std::optional<ro::render::ScreenRect> bounds =
+        ro::render::ActorScreenBounds(view, drawn[index]);
     if (!feet.has_value() || !bounds.has_value()) {
       continue;
     }

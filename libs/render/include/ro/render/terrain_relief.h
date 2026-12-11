@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <vector>
 
 #include "ro/formats/gat.h"
 #include "ro/formats/gnd.h"
@@ -59,6 +60,24 @@ struct CubeRelief {
                                       std::int32_t cube_y,
                                       std::span<const std::uint8_t> invisible_tiles = {});
 
+// LES CARREAUX DE TOUTE UNE CARTE, bâtis une fois : un par cube, rangée par
+// rangée, et le compte des retouches du relief quand ils l'ont été.
+//
+// ⚠ ILS NE VALENT QUE POUR CE RELIEF-LÀ. `Serves` le dit ; les fonctions qui les
+// prennent le demandent d'elles-mêmes, et recalculent le carreau sinon. Ils
+// tiennent aussi des carreaux invisibles de la carte, que rien ne retouche
+// après son chargement.
+struct GroundReliefs {
+  std::vector<CubeRelief> cubes;
+  std::uint64_t heights_revision = 0;
+
+  [[nodiscard]] bool Serves(const formats::GndMap& gnd) const noexcept {
+    return !cubes.empty() && heights_revision == gnd.corner_heights_revision() &&
+           cubes.size() ==
+               static_cast<std::size_t>(gnd.width()) * static_cast<std::size_t>(gnd.height());
+  }
+};
+
 // La hauteur du carreau en un point du cube, `across` et `along` dans [0, 1].
 [[nodiscard]] float ReliefHeightIn(const CubeRelief& relief, float across, float along);
 
@@ -71,6 +90,10 @@ struct CubeRelief {
 // `GroundHeightAt`, dans le même repère.
 [[nodiscard]] float RoundedGroundHeightAt(const formats::GndMap& gnd, float world_x, float world_z,
                                           std::span<const std::uint8_t> invisible_tiles = {});
+// La même, qui relit le carreau dans `built` tant qu'il vaut pour ce relief.
+[[nodiscard]] float RoundedGroundHeightAt(const formats::GndMap& gnd, float world_x, float world_z,
+                                          std::span<const std::uint8_t> invisible_tiles,
+                                          const GroundReliefs& built);
 
 // L'écart, en unités du monde, sous lequel la grille de marche est réputée
 // suivre le terrain. Sur moc_fild01, 98,7 % des cellules s'en tiennent à un
@@ -88,6 +111,11 @@ inline constexpr float kWalkOnTerrainTolerance = 0.5F;
 [[nodiscard]] float RoundedStandingHeight(const formats::GndMap& gnd, float walkable_height,
                                           float world_x, float world_z,
                                           std::span<const std::uint8_t> invisible_tiles = {});
+// La même, qui relit le carreau dans `built` tant qu'il vaut pour ce relief.
+[[nodiscard]] float RoundedStandingHeight(const formats::GndMap& gnd, float walkable_height,
+                                          float world_x, float world_z,
+                                          std::span<const std::uint8_t> invisible_tiles,
+                                          const GroundReliefs& built);
 
 // LES CELLULES DE LA GRILLE ENTERRÉES SOUS LE SOL DESSINÉ, reposées dessus : une
 // cellule dont le centre passe plus de `kWalkOnTerrainTolerance` sous le dessus

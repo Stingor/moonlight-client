@@ -300,3 +300,59 @@ TEST_CASE("Sol arrondi : une paroi touche le dessus de ses deux cubes", "[render
     CHECK(touches);
   }
 }
+
+TEST_CASE("Sol arrondi : les carreaux du maillage rendent l'altitude calculée",
+          "[render][relief]") {
+  // Des dunes coupées d'une marche : pentes, falaise et bords de carte.
+  const GndMap gnd = BuildRelief(
+      4, 4, Dunes, [](std::int32_t x, std::int32_t) { return x >= 2 ? 30.0F : 0.0F; }, true);
+  const auto mesh = ro::render::BuildTerrainMesh(gnd, ro::render::LightmapAtlas{}, {},
+                                                 kRoundedGroundSubdivisions);
+  REQUIRE(mesh.reliefs.Serves(gnd));
+  constexpr std::array<float, 4> kFractions = {0.0F, 0.3F, 0.75F, 1.0F};
+  for (std::int32_t y = 0; y < gnd.height(); ++y) {
+    for (std::int32_t x = 0; x < gnd.width(); ++x) {
+      for (const float across : kFractions) {
+        for (const float along : kFractions) {
+          CAPTURE(x, y, across, along);
+          const std::array<float, 2> world = WorldOf(gnd, x, y, across, along);
+          CHECK(RoundedGroundHeightAt(gnd, world[0], world[1], {}, mesh.reliefs) ==
+                RoundedGroundHeightAt(gnd, world[0], world[1]));
+        }
+      }
+    }
+  }
+  // Le sol d'origine n'a pas de carreau à relire.
+  const auto flat = ro::render::BuildTerrainMesh(gnd, ro::render::LightmapAtlas{}, {},
+                                                 ro::render::kFlatGroundSubdivisions);
+  CHECK_FALSE(flat.reliefs.Serves(gnd));
+}
+
+TEST_CASE("Sol arrondi : un relief retouché ne se relit pas sur les carreaux d'avant",
+          "[render][relief]") {
+  GndMap gnd = BuildRelief(4, 4, Dunes);
+  const auto mesh = ro::render::BuildTerrainMesh(gnd, ro::render::LightmapAtlas{}, {},
+                                                 kRoundedGroundSubdivisions);
+  const std::array<float, 2> world = WorldOf(gnd, 1, 1, 0.5F, 0.5F);
+  const float before = RoundedGroundHeightAt(gnd, world[0], world[1], {}, mesh.reliefs);
+
+  // Le cube s'enfonce de cinquante unités, et le maillage n'est pas rebâti.
+  constexpr float kSunkUnits = 50.0F;
+  std::array<float, 4> sunk = gnd.at(1, 1).corner_height;
+  for (float& height : sunk) {
+    height += kSunkUnits;
+  }
+  gnd.SetCornerHeights(1, 1, sunk);
+  CHECK_FALSE(mesh.reliefs.Serves(gnd));
+  const float after = RoundedGroundHeightAt(gnd, world[0], world[1], {}, mesh.reliefs);
+  CHECK(after == RoundedGroundHeightAt(gnd, world[0], world[1]));
+  // Le centre descend avec ses quatre coins, aux pentes près.
+  CHECK(before - after > kSunkUnits * 0.5F);
+
+  // Rebâti, le maillage sert de nouveau ; aplani, le relief le périme encore.
+  const auto rebuilt = ro::render::BuildTerrainMesh(gnd, ro::render::LightmapAtlas{}, {},
+                                                    kRoundedGroundSubdivisions);
+  CHECK(rebuilt.reliefs.Serves(gnd));
+  gnd.LevelCornerHeights(0.0F);
+  CHECK_FALSE(rebuilt.reliefs.Serves(gnd));
+}

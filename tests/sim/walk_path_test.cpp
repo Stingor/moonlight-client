@@ -27,6 +27,8 @@ using ro::sim::IsWalking;
 using ro::sim::kMaxWalkSteps;
 using ro::sim::MovementDurationMs;
 using ro::sim::StepDurationMs;
+using ro::sim::StraightSteps;
+using ro::sim::StraightStepsBetween;
 using ro::sim::StraightWalkPath;
 using ro::sim::WalkMap;
 using ro::sim::WalkPath;
@@ -93,6 +95,27 @@ TEST_CASE("Chemin : la ligne droite va en diagonale d'abord, puis tout droit", "
   CHECK(StraightWalkPath(At(3, 3), At(3, 3)).directions.empty());
   // Sans carte, ni obstacle ni borne : le serveur a annoncé cette arrivée.
   CHECK(StraightWalkPath(At(0, 0), At(40, 0)).directions.size() == 40);
+}
+
+TEST_CASE("Chemin : les pas lus au rang sont ceux de la ligne droite rangée", "[sim][walk]") {
+  // Tous les écarts d'un carré autour du départ : chaque octant, les axes, les
+  // diagonales pures et le sur-place.
+  constexpr int kReach = 6;
+  constexpr int kCenter = 20;
+  for (int dy = -kReach; dy <= kReach; ++dy) {
+    for (int dx = -kReach; dx <= kReach; ++dx) {
+      CAPTURE(dx, dy);
+      const CellPosition from = At(kCenter, kCenter);
+      const CellPosition to =
+          At(static_cast<std::uint16_t>(kCenter + dx), static_cast<std::uint16_t>(kCenter + dy));
+      const WalkPath path = StraightWalkPath(from, to);
+      const StraightSteps steps = StraightStepsBetween(from, to);
+      REQUIRE(steps.count == path.directions.size());
+      for (std::size_t step = 0; step < steps.count; ++step) {
+        CHECK(steps.at(step) == path.directions[step]);
+      }
+    }
+  }
 }
 
 TEST_CASE("Chemin : en terrain dégagé, le serveur retient la diagonale d'abord", "[sim][walk]") {

@@ -70,6 +70,10 @@ struct TerrainMesh {
   // (`PrepareSceneUpload`), ou nuls : `TerrainRenderer::Upload` les bâtit alors
   // lui-même. Un maillage rebâti naît sans eux.
   std::shared_ptr<const TerrainDepthChunks> depth_chunks;
+  // LES CARREAUX DONT LE SOL ARRONDI EST FAIT ; aucun sur le sol d'origine. Qui
+  // cherche une altitude sur ce sol les relit au lieu de les recalculer : voir
+  // `RoundedStandingHeight`.
+  GroundReliefs reliefs;
 
   [[nodiscard]] bool empty() const noexcept { return vertices.empty(); }
   // Centre de l'emprise : point de visée naturel pour cadrer une carte entière.

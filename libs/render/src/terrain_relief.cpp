@@ -231,24 +231,59 @@ std::array<float, 3> ReliefNormalIn(const CubeRelief& relief, float across, floa
   return {-rise_x / length, 1.0F / length, -rise_z / length};
 }
 
-float RoundedGroundHeightAt(const formats::GndMap& gnd, float world_x, float world_z,
-                            std::span<const std::uint8_t> invisible_tiles) {
+namespace {
+
+// L'altitude du sol arrondi, le carreau relu dans `built` s'il vaut encore pour
+// ce relief, calculé sinon.
+float RoundedHeight(const formats::GndMap& gnd, float world_x, float world_z,
+                    std::span<const std::uint8_t> invisible_tiles, const GroundReliefs* built) {
   if (gnd.width() <= 0 || gnd.height() <= 0) {
     return 0.0F;
   }
   const CubePoint point = CubePointAt(gnd, world_x, world_z);
   // L'axe vertical du monde monte, celui du fichier descend.
+  if (built != nullptr && built->Serves(gnd)) {
+    const std::size_t rank =
+        static_cast<std::size_t>(point.cube_y) * static_cast<std::size_t>(gnd.width()) +
+        static_cast<std::size_t>(point.cube_x);
+    return -ReliefHeightIn(built->cubes[rank], point.across, point.along);
+  }
   return -ReliefHeightIn(CubeReliefOf(gnd, point.cube_x, point.cube_y, invisible_tiles),
                          point.across, point.along);
 }
 
-float RoundedStandingHeight(const formats::GndMap& gnd, float walkable_height, float world_x,
-                            float world_z, std::span<const std::uint8_t> invisible_tiles) {
+float StandingHeight(const formats::GndMap& gnd, float walkable_height, float world_x,
+                     float world_z, std::span<const std::uint8_t> invisible_tiles,
+                     const GroundReliefs* built) {
   const float flat = GroundHeightAt(gnd, world_x, world_z);
   if (std::abs(walkable_height - flat) > kWalkOnTerrainTolerance) {
     return walkable_height;
   }
-  return walkable_height + (RoundedGroundHeightAt(gnd, world_x, world_z, invisible_tiles) - flat);
+  return walkable_height + (RoundedHeight(gnd, world_x, world_z, invisible_tiles, built) - flat);
+}
+
+}  // namespace
+
+float RoundedGroundHeightAt(const formats::GndMap& gnd, float world_x, float world_z,
+                            std::span<const std::uint8_t> invisible_tiles) {
+  return RoundedHeight(gnd, world_x, world_z, invisible_tiles, nullptr);
+}
+
+float RoundedGroundHeightAt(const formats::GndMap& gnd, float world_x, float world_z,
+                            std::span<const std::uint8_t> invisible_tiles,
+                            const GroundReliefs& built) {
+  return RoundedHeight(gnd, world_x, world_z, invisible_tiles, &built);
+}
+
+float RoundedStandingHeight(const formats::GndMap& gnd, float walkable_height, float world_x,
+                            float world_z, std::span<const std::uint8_t> invisible_tiles) {
+  return StandingHeight(gnd, walkable_height, world_x, world_z, invisible_tiles, nullptr);
+}
+
+float RoundedStandingHeight(const formats::GndMap& gnd, float walkable_height, float world_x,
+                            float world_z, std::span<const std::uint8_t> invisible_tiles,
+                            const GroundReliefs& built) {
+  return StandingHeight(gnd, walkable_height, world_x, world_z, invisible_tiles, &built);
 }
 
 std::size_t SeatBuriedWalkCells(const formats::GndMap& gnd,
