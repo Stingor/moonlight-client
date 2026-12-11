@@ -17,8 +17,8 @@ namespace ro::formats {
 //
 // Un bloc absent du cache du lecteur se décompresse EN ENTIER pour rendre un
 // seul fichier : un bloc plus grand compresse mieux, mais chaque lecture
-// isolée le paie. 256 Kio est le point que le banc a retenu (ADR 0164).
-inline constexpr std::uint32_t kMoonDefaultBlockBytes = 256U * 1024U;
+// isolée le paie. 128 Kio est le point que le banc a retenu (ADR 0164).
+inline constexpr std::uint32_t kMoonDefaultBlockBytes = 128U * 1024U;
 // Le niveau ne coûte qu'à la fabrication : la décompression va à la même
 // vitesse à tous les niveaux.
 inline constexpr int kMoonDefaultZstdLevel = 19;
