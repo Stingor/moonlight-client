@@ -68,10 +68,17 @@ ClientShell::ClientShell(std::filesystem::path client_root, std::filesystem::pat
 ClientShell::~ClientShell() = default;
 
 WindowTitleMarks ClientShell::TitleMarks() {
-  return WindowTitleMarks{
+  WindowTitleMarks marks{
       .revision_shown = settings_->options().pages().window_title->revision_shown(),
       .test_server = test_server_,
       .update_available = update_shown()};
+  if (background_fetch_ != nullptr &&
+      settings_->options().pages().window_title->update_notice_shown()) {
+    const patcher::BackgroundProgress progress = background_fetch_->progress();
+    marks.background_percent = patcher::BackgroundPercent(progress);
+    marks.background_ready = progress.phase == patcher::BackgroundPhase::kReady;
+  }
+  return marks;
 }
 
 void ClientShell::WatchForUpdates(std::unique_ptr<patcher::UpdateWatch> watch) {
@@ -85,6 +92,25 @@ void ClientShell::FetchInBackground(std::unique_ptr<patcher::BackgroundDownload>
 bool ClientShell::update_shown() {
   return update_watch_ != nullptr && update_watch_->update_available() &&
          settings_->options().pages().window_title->update_notice_shown();
+}
+
+std::optional<patcher::BackgroundProgress> ClientShell::TakeBackgroundAnnouncement() {
+  if (background_fetch_ == nullptr ||
+      !settings_->options().pages().window_title->update_notice_shown()) {
+    return std::nullopt;
+  }
+  patcher::BackgroundProgress progress = background_fetch_->progress();
+  if (progress.phase == patcher::BackgroundPhase::kReady && !background_ready_announced_) {
+    // Une archive déjà prête au lancement n'a pas à annoncer son début.
+    background_ready_announced_ = true;
+    background_start_announced_ = true;
+    return progress;
+  }
+  if (progress.phase == patcher::BackgroundPhase::kDownloading && !background_start_announced_) {
+    background_start_announced_ = true;
+    return progress;
+  }
+  return std::nullopt;
 }
 
 bool ClientShell::TakeUpdateAnnouncement() {

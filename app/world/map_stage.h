@@ -211,6 +211,11 @@ struct WindowTitleMarks {
   // Le serveur publie plus neuf que ce qui tourne : le titre le dit en queue,
   // jusqu'à la relance. Voir `patcher::UpdateWatch`.
   bool update_available = false;
+  // UNE ARCHIVE ARRIVE EN ARRIÈRE-PLAN : la part reçue, en pour cent, en
+  // queue du titre. Voir `patcher::BackgroundDownload`.
+  std::optional<int> background_percent;
+  // Une archive reçue en arrière-plan attend le lancement suivant.
+  bool background_ready = false;
 };
 
 // LE TITRE DE LA FENÊTRE : le nom, puis le hash du commit bâti —

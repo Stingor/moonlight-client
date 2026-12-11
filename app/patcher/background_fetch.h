@@ -10,6 +10,7 @@
 
 #include "ro/core/error.h"
 
+#include "patcher/background_progress.h"
 #include "patcher/patch_fetcher.h"
 #include "patcher/patch_run.h"
 
@@ -62,8 +63,11 @@ struct BackgroundPassOutcome {
 //
 // ⚠ RIEN NE PREND PLACE PENDANT LA PARTIE : les archives sont montées. Voir
 // `InstallReadyArchives`, au lancement suivant.
+//
+// La progression s'écrit sur `board` ; une passe finie y laisse `kReady` si
+// une archive attend le lancement suivant, `kIdle` sinon.
 [[nodiscard]] ro::core::Result<BackgroundPassOutcome> RunBackgroundPass(
-    const PatchRunSettings& settings, PatchFetcher& fetcher, const PauseFor& pause,
-    std::stop_token stop);
+    const PatchRunSettings& settings, PatchFetcher& fetcher, BackgroundProgressBoard& board,
+    const PauseFor& pause, std::stop_token stop);
 
 }  // namespace moonclient::patcher

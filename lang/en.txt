@@ -27487,3 +27487,15 @@ tr: Removed from the set: %s
 
 fr: Ôtée du set, costume : %s
 tr: Removed from the set, costume: %s
+
+fr: téléchargement %d %%
+tr: downloading %d %%
+
+fr: mise à jour prête au prochain lancement
+tr: update ready for the next launch
+
+fr: L'archive %s est téléchargée : elle s'installera au prochain lancement.
+tr: The archive %s has been downloaded: it will be installed at the next launch.
+
+fr: L'archive %s (%llu Mio) se télécharge en arrière-plan, pendant que vous jouez.
+tr: The archive %s (%llu MiB) is downloading in the background while you play.

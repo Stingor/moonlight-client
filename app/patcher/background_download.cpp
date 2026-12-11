@@ -40,7 +40,7 @@ void BackgroundDownload::Work(std::stop_token stop) {
     Pause(duration, held_stop);
   };
   while (!stop.stop_requested()) {
-    auto pass = RunBackgroundPass(settings_, *fetcher_, pause, stop);
+    auto pass = RunBackgroundPass(settings_, *fetcher_, board_, pause, stop);
     if (pass) {
       ro::core::LogInfo("arrière-plan : {} archive(s) en place, {} prête(s) pour le lancement",
                         pass->in_place, pass->ready);

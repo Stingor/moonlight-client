@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <utility>
 
@@ -56,6 +57,16 @@ std::string WindowTitle(const WindowTitleMarks& marks) {
   if (marks.update_available) {
     title.append(kUpdateTitleSeparator).append(ro::core::Tr("mise à jour disponible"));
   }
+  if (marks.background_ready) {
+    title.append(kUpdateTitleSeparator)
+        .append(ro::core::Tr("mise à jour prête au prochain lancement"));
+  } else if (marks.background_percent.has_value()) {
+    constexpr std::size_t kPercentCapacity = 64;
+    std::array<char, kPercentCapacity> percent{};
+    std::snprintf(percent.data(), percent.size(), ro::core::Tr("téléchargement %d %%"),
+                  *marks.background_percent);
+    title.append(kUpdateTitleSeparator).append(percent.data());
+  }
   return title;
 }
 
@@ -73,8 +84,9 @@ std::string WindowTitle(bool names_shown, const ro::sim::World& world,
     }
   }
   // La marque est déjà en tête : elle ne se répète pas avant le nom.
-  return title + WindowTitle(WindowTitleMarks{.revision_shown = marks.revision_shown,
-                                              .update_available = marks.update_available});
+  WindowTitleMarks tail = marks;
+  tail.test_server = false;
+  return title + WindowTitle(tail);
 }
 
 ro::core::Result<MapStage> LoadMapStage(ro::vfs::Vfs& vfs, std::string_view map_name,

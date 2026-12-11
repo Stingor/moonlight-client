@@ -7,6 +7,7 @@
 // onglets. Les liens eux-mêmes vivent dans `game_chat_links.cpp`.
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -108,6 +109,27 @@ void Game::StageChat(std::uint32_t now_ms) {
                       ro::core::Tr("Une mise à jour du client est disponible : elle "
                                    "s'installera au prochain lancement."),
                       now_ms, kUpdateNoticeColor);
+  }
+  // L'ARRIÈRE-PLAN : une ligne quand une archive commence d'arriver, une
+  // autre quand elle attend le lancement. Le titre suit la part reçue.
+  if (const auto background = shell_.TakeBackgroundAnnouncement(); background.has_value()) {
+    constexpr std::uint64_t kBytesPerMebibyte = 1024U * 1024U;
+    constexpr std::size_t kLineCapacity = 256;
+    std::array<char, kLineCapacity> line{};
+    const auto mebibytes =
+        static_cast<unsigned long long>(background->total_bytes / kBytesPerMebibyte);
+    if (background->phase == patcher::BackgroundPhase::kReady) {
+      std::snprintf(line.data(), line.size(),
+                    ro::core::Tr("L'archive %s est téléchargée : elle s'installera au prochain "
+                                 "lancement."),
+                    background->archive_name.c_str());
+    } else {
+      std::snprintf(line.data(), line.size(),
+                    ro::core::Tr("L'archive %s (%llu Mio) se télécharge en arrière-plan, "
+                                 "pendant que vous jouez."),
+                    background->archive_name.c_str(), mebibytes);
+    }
+    world_.RecordChat(ro::sim::ChatKind::kServer, 0, line.data(), now_ms, kUpdateNoticeColor);
   }
   // ⚠ POSÉES À CHAQUE IMAGE, et non une fois : la conversation vit dès l'écran de
   // sélection, la table de l'installation n'est lue qu'à l'entrée en jeu. Sans

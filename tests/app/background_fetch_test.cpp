@@ -11,12 +11,14 @@
 #include <sstream>
 #include <stop_token>
 #include <string>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/core/sha256.h"
 
 #include "fake_patch_fetcher.h"
+#include "game/client_config.h"
 #include "patcher/archive_replacement.h"
 #include "patcher/background_manifest.h"
 #include "support/temp_directory.h"
@@ -24,6 +26,9 @@
 using moonclient::patcher::BackgroundFile;
 using moonclient::patcher::BackgroundPassOutcome;
 using moonclient::patcher::BackgroundPathsOf;
+using moonclient::patcher::BackgroundPercent;
+using moonclient::patcher::BackgroundPhase;
+using moonclient::patcher::BackgroundProgress;
 using moonclient::patcher::PaceDelay;
 using moonclient::patcher::PatchRunSettings;
 using moonclient::patcher::ReadBackgroundNote;
@@ -58,6 +63,10 @@ struct Server {
   moonclient::test_support::FakePatchFetcher fetcher;
   std::string archive = std::string(4096, 'x') + "fin de l'archive";
   milliseconds longest_pause{0};
+  moonclient::patcher::BackgroundProgressBoard board;
+  std::uint64_t kib_per_second = moonclient::kDefaultBackgroundKibPerSecond;
+  // Ce que le tableau montrait pendant les attentes du débit.
+  std::vector<moonclient::patcher::BackgroundProgress> seen_while_paused;
 
   Server() { Publish(archive); }
 
@@ -81,6 +90,7 @@ struct Server {
                                        .manifest_url = kManifestUrl,
                                        .files_url = "https://patchs.example/files/"});
     settings.config.default_grf = kDefaultGrf;
+    settings.config.background_kib_per_second = kib_per_second;
     settings.install_root = install.path();
     return settings;
   }
@@ -89,9 +99,10 @@ struct Server {
     fetcher.requested.clear();
     fetcher.resumed_from.clear();
     return RunBackgroundPass(
-        Settings(), fetcher,
+        Settings(), fetcher, board,
         [this](milliseconds duration, std::stop_token /*stop*/) {
           longest_pause = std::max(longest_pause, duration);
+          seen_while_paused.push_back(board.Snapshot());
         },
         std::stop_token());
   }
@@ -220,7 +231,7 @@ TEST_CASE("Arrière-plan : le débit bridé fait attendre le téléchargement",
   settings.config.background_kib_per_second = 1;
   milliseconds longest{0};
   REQUIRE(RunBackgroundPass(
-              settings, server.fetcher,
+              settings, server.fetcher, server.board,
               [&longest](milliseconds duration, std::stop_token /*stop*/) {
                 longest = std::max(longest, duration);
               },
@@ -236,4 +247,40 @@ TEST_CASE("Arrière-plan : l'attente tient le débit, et ne rattrape pas le reta
   CHECK(PaceDelay(2000, milliseconds(2000), kBytesPerSecond) == milliseconds(0));
   CHECK(PaceDelay(2000, milliseconds(5000), kBytesPerSecond) == milliseconds(0));
   CHECK(PaceDelay(2000, milliseconds(0), 0) == milliseconds(0));
+}
+
+TEST_CASE("Arrière-plan : le tableau suit l'archive qui arrive, puis la dit prête",
+          "[app][patcher][background]") {
+  // Un Kio/s : le débit fait sûrement attendre, et l'attente voit le tableau.
+  Server server;
+  server.kib_per_second = 1;
+  REQUIRE(server.Pass().has_value());
+  const std::uint64_t total = server.archive.size();
+  CHECK(std::ranges::find(server.seen_while_paused,
+                          BackgroundProgress{BackgroundPhase::kDownloading, "data.moon", total,
+                                             total}) != server.seen_while_paused.end());
+  CHECK(server.board.Snapshot() ==
+        BackgroundProgress{BackgroundPhase::kReady, "data.moon", total, total});
+}
+
+TEST_CASE("Arrière-plan : une archive déjà en place, ou un échec, ne laisse rien au tableau",
+          "[app][patcher][background]") {
+  Server server;
+  server.install.WriteText("data.moon", server.archive);
+  REQUIRE(server.Pass().has_value());
+  CHECK(server.board.Snapshot().phase == BackgroundPhase::kIdle);
+
+  Server cut;
+  cut.fetcher.cut_after_bytes = 1000;
+  CHECK_FALSE(cut.Pass().has_value());
+  CHECK(cut.board.Snapshot().phase == BackgroundPhase::kIdle);
+}
+
+TEST_CASE("Arrière-plan : la part reçue se dit en pour cent entiers, et seulement en route",
+          "[app][patcher][background]") {
+  CHECK(BackgroundPercent({BackgroundPhase::kDownloading, "a.moon", 999, 1000}) == 99);
+  CHECK(BackgroundPercent({BackgroundPhase::kVerifying, "a.moon", 1000, 1000}) == 100);
+  CHECK_FALSE(BackgroundPercent({BackgroundPhase::kReady, "a.moon", 1000, 1000}).has_value());
+  CHECK_FALSE(BackgroundPercent({BackgroundPhase::kIdle, "", 0, 0}).has_value());
+  CHECK_FALSE(BackgroundPercent({BackgroundPhase::kDownloading, "a.moon", 0, 0}).has_value());
 }

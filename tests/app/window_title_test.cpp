@@ -55,6 +55,25 @@ TEST_CASE("une mise à jour disponible se dit en queue, pseudo et carte en tête
         "Stingor - prontera - " + std::string(kWindowTitle) + notice);
 }
 
+TEST_CASE("l'arrière-plan dit sa part reçue, puis l'archive prête, en queue du titre",
+          "[app][window_title]") {
+  const std::string separator(moonclient::kUpdateTitleSeparator);
+  CHECK(WindowTitle(WindowTitleMarks{.revision_shown = false, .background_percent = 42}) ==
+        std::string(kWindowTitle) + separator + "téléchargement 42 %");
+  CHECK(WindowTitle(WindowTitleMarks{
+            .revision_shown = false, .background_percent = 100, .background_ready = true}) ==
+        std::string(kWindowTitle) + separator + "mise à jour prête au prochain lancement");
+  ro::sim::World world;
+  world.set_player_name("Stingor");
+  world.EnterMap("prontera", 0, 0);
+  CHECK(WindowTitle(
+            true, world,
+            WindowTitleMarks{
+                .revision_shown = false, .update_available = true, .background_percent = 7}) ==
+        "Stingor - prontera - " + std::string(kWindowTitle) + separator + "mise à jour disponible" +
+            separator + "téléchargement 7 %");
+}
+
 TEST_CASE("le pseudo et la carte et la révision se masquent séparément", "[app][window_title]") {
   ro::sim::World world;
   world.set_player_name("Stingor");

@@ -27487,3 +27487,15 @@ tr: Quitada del set: %s
 
 fr: Ôtée du set, costume : %s
 tr: Quitada del set, costume: %s
+
+fr: téléchargement %d %%
+tr: descargando %d %%
+
+fr: mise à jour prête au prochain lancement
+tr: actualización lista para el próximo inicio
+
+fr: L'archive %s est téléchargée : elle s'installera au prochain lancement.
+tr: El archivo %s se ha descargado: se instalará en el próximo inicio.
+
+fr: L'archive %s (%llu Mio) se télécharge en arrière-plan, pendant que vous jouez.
+tr: El archivo %s (%llu MiB) se descarga en segundo plano mientras juegas.

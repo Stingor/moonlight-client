@@ -159,8 +159,8 @@ void RemoveQuietly(const std::filesystem::path& path) {
 // laisse prête.
 [[nodiscard]] Result<void> Download(const PatchRunSettings& settings, const BackgroundFile& file,
                                     const BackgroundPaths& paths, const std::string& url,
-                                    PatchFetcher& fetcher, const PauseFor& pause,
-                                    std::stop_token stop) {
+                                    PatchFetcher& fetcher, BackgroundProgressBoard& board,
+                                    const PauseFor& pause, std::stop_token stop) {
   // ⚠ UN PARTIEL NE SE REPREND QUE POUR LA MÊME EMPREINTE : le serveur a pu
   // publier une autre archive sous le même nom.
   auto partial_note = ReadBackgroundNote(paths.partial_note, settings.config.default_grf);
@@ -188,6 +188,7 @@ void RemoveQuietly(const std::filesystem::path& path) {
   }
   ro::core::LogInfo("arrière-plan : {} — {} Mio à recevoir sur {}", file.name,
                     missing_bytes / kBytesPerMebibyte, file.size_bytes / kBytesPerMebibyte);
+  board.Publish({BackgroundPhase::kDownloading, file.name, held_bytes, file.size_bytes});
 
   const std::uint64_t bytes_per_second =
       settings.config.background_kib_per_second * kBytesPerKibibyte;
@@ -195,6 +196,8 @@ void RemoveQuietly(const std::filesystem::path& path) {
   std::uint64_t logged_step =
       (held_bytes * kProgressSteps) / std::max<std::uint64_t>(file.size_bytes, 1);
   const FetchProgressSink on_progress = [&](const FetchProgress& progress) {
+    board.Publish({BackgroundPhase::kDownloading, file.name, held_bytes + progress.received_bytes,
+                   file.size_bytes});
     const std::uint64_t step = ((held_bytes + progress.received_bytes) * kProgressSteps) /
                                std::max<std::uint64_t>(file.size_bytes, 1);
     if (step > logged_step) {
@@ -215,6 +218,7 @@ void RemoveQuietly(const std::filesystem::path& path) {
     return received;
   }
 
+  board.Publish({BackgroundPhase::kVerifying, file.name, file.size_bytes, file.size_bytes});
   auto digest = PacedSha256OfFile(paths.partial, kBackgroundHashBytesPerSecond, pause, stop);
   if (!digest) {
     return std::unexpected(digest.error());
@@ -242,7 +246,8 @@ void RemoveQuietly(const std::filesystem::path& path) {
 [[nodiscard]] Result<Standing> BringOne(const PatchRunSettings& settings,
                                         const BackgroundFile& file, const std::string& manifest_url,
                                         MirrorCache& cache, PatchFetcher& fetcher,
-                                        const PauseFor& pause, std::stop_token stop) {
+                                        BackgroundProgressBoard& board, const PauseFor& pause,
+                                        std::stop_token stop) {
   auto in_place = IsInPlace(settings.install_root, file, cache, pause, stop);
   if (!in_place) {
     return std::unexpected(in_place.error());
@@ -255,7 +260,7 @@ void RemoveQuietly(const std::filesystem::path& path) {
     return Standing::kReady;
   }
   if (auto downloaded = Download(settings, file, paths, BackgroundFileUrl(manifest_url, file.name),
-                                 fetcher, pause, stop);
+                                 fetcher, board, pause, stop);
       !downloaded) {
     return std::unexpected(downloaded.error());
   }
@@ -305,8 +310,18 @@ Result<std::string> PacedSha256OfFile(const std::filesystem::path& path,
 }
 
 Result<BackgroundPassOutcome> RunBackgroundPass(const PatchRunSettings& settings,
-                                                PatchFetcher& fetcher, const PauseFor& pause,
-                                                std::stop_token stop) {
+                                                PatchFetcher& fetcher,
+                                                BackgroundProgressBoard& board,
+                                                const PauseFor& pause, std::stop_token stop) {
+  // CE QUE LA PASSE LAISSE AU TABLEAU, quelle qu'en soit l'issue : l'archive
+  // qui attend le lancement, ou rien.
+  BackgroundProgress last_ready;
+  struct LeaveBoard {
+    BackgroundProgressBoard& board;
+    const BackgroundProgress& last_ready;
+    ~LeaveBoard() { board.Publish(last_ready); }
+  } leave_board{board, last_ready};
+
   std::string manifest_url;
   auto files = FetchBackgroundManifest(settings.config, fetcher, manifest_url, stop);
   if (!files) {
@@ -324,13 +339,18 @@ Result<BackgroundPassOutcome> RunBackgroundPass(const PatchRunSettings& settings
     if (stop.stop_requested()) {
       break;
     }
-    auto standing = BringOne(settings, file, manifest_url, cache, fetcher, pause, stop);
+    auto standing = BringOne(settings, file, manifest_url, cache, fetcher, board, pause, stop);
     if (!standing) {
       ro::core::LogWarning("arrière-plan : {}", ro::core::Describe(standing.error()));
       first_failure = first_failure.value_or(standing.error());
       continue;
     }
-    ++(*standing == Standing::kInPlace ? outcome.in_place : outcome.ready);
+    if (*standing == Standing::kInPlace) {
+      ++outcome.in_place;
+      continue;
+    }
+    ++outcome.ready;
+    last_ready = {BackgroundPhase::kReady, file.name, file.size_bytes, file.size_bytes};
   }
   WriteBackgroundCache(settings.install_root, cache);
   if (stop.stop_requested()) {

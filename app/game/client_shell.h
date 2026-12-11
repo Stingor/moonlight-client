@@ -22,6 +22,7 @@
 #include "game/zone_stream_capture.h"
 #include "loading/loading_screens.h"
 #include "options/frame_pacer.h"
+#include "patcher/background_progress.h"
 #include "world/map_music.h"
 
 namespace moonclient {
@@ -156,6 +157,10 @@ class ClientShell {
   // LE TÉLÉCHARGEMENT EN ARRIÈRE-PLAN, posé par l'étape de patch : il vit
   // jusqu'à la fermeture du client. Voir `patcher::BackgroundDownload`.
   void FetchInBackground(std::unique_ptr<patcher::BackgroundDownload> fetch);
+  // CE QUE LE CHAT DIT DE L'ARRIÈRE-PLAN, une fois par lancement et par étape :
+  // le début d'un téléchargement, puis l'archive prête. Rien quand le joueur
+  // ne veut pas d'avis de mise à jour.
+  [[nodiscard]] std::optional<patcher::BackgroundProgress> TakeBackgroundAnnouncement();
   // Vrai si le guet a trouvé plus neuf ET que le joueur veut le savoir.
   [[nodiscard]] bool update_shown();
   // VRAI UNE SEULE FOIS par lancement, à la première image où `update_shown` :
@@ -280,6 +285,8 @@ class ClientShell {
   bool test_server_ = false;
   std::unique_ptr<patcher::UpdateWatch> update_watch_;
   std::unique_ptr<patcher::BackgroundDownload> background_fetch_;
+  bool background_start_announced_ = false;
+  bool background_ready_announced_ = false;
   bool update_announced_ = false;
   std::string login_address_;
   std::optional<ZoneStreamCapture> zone_capture_;
