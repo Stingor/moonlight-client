@@ -45,6 +45,13 @@ enum class ArmoryPlace : std::uint8_t {
   kElsewhere,
 };
 
+// UNE PIÈCE AILLEURS que le personnage connecté a pourtant sous la main.
+enum class ArmoryParkedAt : std::uint8_t {
+  kNowhere,
+  kStorage,
+  kCart,
+};
+
 // LES QUATRE ÉTATS D'UNE PLACE DE SET, chacun avec sa pastille : les trois
 // d'une pièce, et la place qu'aucune pièce ne tient. Le pied de la fenêtre les
 // rappelle ; les cartes de set les emploient.
@@ -222,6 +229,9 @@ struct ArmoryPieceView {
   bool lost = false;
   // AILLEURS : le personnage qui la tient.
   std::string_view holder;
+  // AILLEURS, mais dans le storage ou le cart du personnage connecté : la
+  // ligne le dit à la place du nom.
+  ArmoryParkedAt parked = ArmoryParkedAt::kNowhere;
   // Le personnage connecté peut-il la porter — job, niveau, sexe ?
   bool wearable_here = false;
   // UNE ARME À DEUX MAINS : dans un set, elle tient aussi la place du

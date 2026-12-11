@@ -43,6 +43,14 @@ enum class ArmoryWhere : std::uint8_t {
   kAway = 2,
 };
 
+// OÙ EST RANGÉE UNE PIÈCE AILLEURS que le personnage connecté a encore sous la
+// main : dans son storage, ou dans son cart. Elle s'y reprend.
+enum class ArmoryParked : std::uint8_t {
+  kNowhere = 0,
+  kStorage,
+  kCart,
+};
+
 // LA CADENCE DU LOT « Ranger l'équipement non porté », que le serveur tient
 // par session : un lot par seconde en régime continu. Le client enchaîne ses
 // lots à ce pas, et n'est donc jamais refusé pour sa vitesse.
@@ -74,6 +82,8 @@ struct ArmoryPiece {
   // zéro quand personne n'est nommé, ce qui arrive quand le personnage qui la
   // tient a été supprimé. Zéro pour les autres endroits.
   std::uint8_t holder_rank = 0;
+  // Pour `kAway`, si elle est dans le storage ou le cart du personnage connecté.
+  ArmoryParked parked = ArmoryParked::kNowhere;
   // Le personnage connecté peut la porter : métier, niveau, sexe.
   bool wearable_here = false;
   // LA FAMILLE DE LA LIGNE, telle que le serveur la compte : un costume vit

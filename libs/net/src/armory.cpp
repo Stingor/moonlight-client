@@ -142,6 +142,13 @@ enum class Tail : std::uint8_t { kNone, kName, kPiece, kFeatures, kEntries, kCur
   piece.piece_no = entry.piece_no;
   piece.where = static_cast<sim::ArmoryWhere>(entry.where);
   piece.holder_rank = piece.where == sim::ArmoryWhere::kAway ? entry.holder : 0;
+  if (piece.where == sim::ArmoryWhere::kAway) {
+    if ((entry.flags & kArmoryInStorageFlag) != 0) {
+      piece.parked = sim::ArmoryParked::kStorage;
+    } else if ((entry.flags & kArmoryInCartFlag) != 0) {
+      piece.parked = sim::ArmoryParked::kCart;
+    }
+  }
   piece.wearable_here = (entry.flags & kArmoryWearableFlag) != 0;
   piece.costume = (entry.flags & kArmoryCostumeFlag) != 0;
   piece.item = ItemFromEquip(entry.item);

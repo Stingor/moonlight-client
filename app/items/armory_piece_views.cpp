@@ -449,6 +449,9 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     view.general_places = places.general;
     view.costume_places = places.costume;
     view.holder = armory.HolderName(piece);
+    view.parked = piece.parked == ro::sim::ArmoryParked::kStorage ? ro::ui::ArmoryParkedAt::kStorage
+                  : piece.parked == ro::sim::ArmoryParked::kCart ? ro::ui::ArmoryParkedAt::kCart
+                                                                 : ro::ui::ArmoryParkedAt::kNowhere;
     view.pending = armory.PiecePending(piece.piece_no);
     view.favorite = piece.item.favorite;
     view.favorite_pending = armory.InFlight(ro::sim::ArmoryCommand::kFavorite, piece.piece_no);

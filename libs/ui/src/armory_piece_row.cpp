@@ -126,6 +126,12 @@ std::string ArmoryPieceCardsLine(const ArmoryPieceView& piece) {
 
 std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece) {
   if (piece.place == ArmoryPlace::kElsewhere) {
+    if (piece.parked == ArmoryParkedAt::kStorage) {
+      return core::Tr("Dans le storage");
+    }
+    if (piece.parked == ArmoryParkedAt::kCart) {
+      return core::Tr("Dans le cart");
+    }
     const std::string holder(piece.holder);
     std::array<char, 96> text = {};
     std::snprintf(text.data(), text.size(), core::Tr("Sur %s"), holder.c_str());
@@ -299,7 +305,13 @@ void DrawStarCell(const ArmoryPieceView& piece, bool star_open, float row_height
     return;
   }
   NoteHovered(piece, action);
-  if (piece.place == ArmoryPlace::kElsewhere) {
+  if (piece.place == ArmoryPlace::kElsewhere && piece.parked != ArmoryParkedAt::kNowhere) {
+    SkinTooltipFormat("%s", piece.parked == ArmoryParkedAt::kStorage
+                                ? core::Tr("Dans le storage : reprenez-la dans l'Inventory pour la "
+                                           "ranger ou changer son étoile.")
+                                : core::Tr("Dans le cart : reprenez-la dans l'Inventory pour la "
+                                           "ranger ou changer son étoile."));
+  } else if (piece.place == ArmoryPlace::kElsewhere) {
     const std::string holder(piece.holder);
     SkinTooltipFormat(core::Tr("Sortie par %s : son étoile se change depuis ce personnage."),
                       holder.c_str());

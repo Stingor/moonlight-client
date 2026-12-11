@@ -27499,3 +27499,27 @@ tr: El archivo %s se ha descargado: se instalará en el próximo inicio.
 
 fr: L'archive %s (%llu Mio) se télécharge en arrière-plan, pendant que vous jouez.
 tr: El archivo %s (%llu MiB) se descarga en segundo plano mientras juegas.
+
+fr: Dans le storage
+tr: En el storage
+
+fr: Dans le cart
+tr: En el cart
+
+fr: dans le storage
+tr: en el storage
+
+fr: dans le cart
+tr: en el cart
+
+fr: Dans le storage : reprenez-la dans l'Inventory pour la ranger ou changer son étoile.
+tr: En el storage: devuélvela al Inventory para guardarla o cambiar su estrella.
+
+fr: Dans le cart : reprenez-la dans l'Inventory pour la ranger ou changer son étoile.
+tr: En el cart: devuélvela al Inventory para guardarla o cambiar su estrella.
+
+fr: %s est dans le storage : le set se portera sans elle.
+tr: %s está en el storage: el set se llevará sin ella.
+
+fr: %s est dans le cart : le set se portera sans elle.
+tr: %s está en el cart: el set se llevará sin ella.

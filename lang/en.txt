@@ -27499,3 +27499,27 @@ tr: The archive %s has been downloaded: it will be installed at the next launch.
 
 fr: L'archive %s (%llu Mio) se télécharge en arrière-plan, pendant que vous jouez.
 tr: The archive %s (%llu MiB) is downloading in the background while you play.
+
+fr: Dans le storage
+tr: In the storage
+
+fr: Dans le cart
+tr: In the cart
+
+fr: dans le storage
+tr: in the storage
+
+fr: dans le cart
+tr: in the cart
+
+fr: Dans le storage : reprenez-la dans l'Inventory pour la ranger ou changer son étoile.
+tr: In the storage: take it back into the Inventory to store it or change its star.
+
+fr: Dans le cart : reprenez-la dans l'Inventory pour la ranger ou changer son étoile.
+tr: In the cart: take it back into the Inventory to store it or change its star.
+
+fr: %s est dans le storage : le set se portera sans elle.
+tr: %s is in the storage: the set will be worn without it.
+
+fr: %s est dans le cart : le set se portera sans elle.
+tr: %s is in the cart: the set will be worn without it.

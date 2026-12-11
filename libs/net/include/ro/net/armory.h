@@ -111,6 +111,10 @@ inline constexpr std::uint8_t kArmoryWearableFlag = 0x01;
 // pièces. C'est la famille que le serveur compte : le client la lit, il ne la
 // déduit pas de l'objet.
 inline constexpr std::uint8_t kArmoryCostumeFlag = 0x02;
+// Les bits 2 et 3, pour une pièce ailleurs : elle est dans le storage du compte
+// de jeu connecté, ou dans le cart du personnage connecté.
+inline constexpr std::uint8_t kArmoryInStorageFlag = 0x04;
+inline constexpr std::uint8_t kArmoryInCartFlag = 0x08;
 // La version du protocole qui sert les pièces et les sets.
 inline constexpr int kArmoryProtocolPieces = 1;
 // La version du protocole de la collection de looks (règle `kArmoryLooks`).

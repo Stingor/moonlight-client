@@ -158,6 +158,26 @@ TEST_CASE("Armurerie, favoris : l'étoile est le bit 0x04 du drapeau d'EQUIPITEM
   CHECK_FALSE(shirt->item.favorite);
 }
 
+TEST_CASE("Armurerie : une pièce ailleurs dit qu'elle est dans le storage ou le cart",
+          "[net][armory]") {
+  constexpr std::size_t kWhereAt = 8;
+  constexpr std::uint8_t kAway = 2;
+  const auto parked_by = [](std::uint8_t where, std::uint8_t entry_flags) {
+    Armory armory = Opened();
+    std::vector<std::uint8_t> bytes = ShirtFrame(entry_flags, kIdentified);
+    bytes[kWhereAt] = where;
+    REQUIRE(ApplyArmoryFrame(FrameOf(bytes), armory) == FrameOutcome::kApplied);
+    const ro::sim::ArmoryPiece* shirt = armory.Find(kShirt);
+    REQUIRE(shirt != nullptr);
+    return shirt->parked;
+  };
+  CHECK(parked_by(kAway, ro::net::kArmoryInStorageFlag) == ro::sim::ArmoryParked::kStorage);
+  CHECK(parked_by(kAway, ro::net::kArmoryInCartFlag) == ro::sim::ArmoryParked::kCart);
+  CHECK(parked_by(kAway, 0x00) == ro::sim::ArmoryParked::kNowhere);
+  // Une pièce rangée n'est nulle part ailleurs, quel que soit le bit.
+  CHECK(parked_by(0x00, ro::net::kArmoryInStorageFlag) == ro::sim::ArmoryParked::kNowhere);
+}
+
 TEST_CASE("Armurerie, favoris : l'étoile part octet pour octet, désignée par sa pièce",
           "[net][armory][favorites]") {
   LoopbackServer server;

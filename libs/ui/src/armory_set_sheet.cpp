@@ -60,6 +60,12 @@ constexpr float kPickerRowAirPixels = 4.0F;
     case ArmoryPlace::kOnMe:
       return piece.lost ? core::Tr("plus dans l'Inventory") : core::Tr("sur moi");
     case ArmoryPlace::kElsewhere: {
+      if (piece.parked == ArmoryParkedAt::kStorage) {
+        return core::Tr("dans le storage");
+      }
+      if (piece.parked == ArmoryParkedAt::kCart) {
+        return core::Tr("dans le cart");
+      }
       const std::string holder(piece.holder);
       std::array<char, 96> text = {};
       std::snprintf(text.data(), text.size(), core::Tr("sur %s"), holder.c_str());
@@ -85,9 +91,18 @@ void DrawWarnings(const ArmoryWindowState& state, const ArmoryView& view,
     }
     const std::string name(piece->name);
     const std::string holder(piece->holder);
-    std::snprintf(line.data(), line.size(),
-                  core::Tr("%s est sur %s : le set se portera sans elle."), name.c_str(),
-                  holder.c_str());
+    if (piece->parked == ArmoryParkedAt::kStorage) {
+      std::snprintf(line.data(), line.size(),
+                    core::Tr("%s est dans le storage : le set se portera sans elle."),
+                    name.c_str());
+    } else if (piece->parked == ArmoryParkedAt::kCart) {
+      std::snprintf(line.data(), line.size(),
+                    core::Tr("%s est dans le cart : le set se portera sans elle."), name.c_str());
+    } else {
+      std::snprintf(line.data(), line.size(),
+                    core::Tr("%s est sur %s : le set se portera sans elle."), name.c_str(),
+                    holder.c_str());
+    }
     ColoredWrapped(kWarningColor, line.data());
   }
   if (absent > kWarningLinesMost) {
