@@ -247,6 +247,12 @@ Result<std::vector<std::uint8_t>> Vfs::ReadRaw(std::string_view cp949_path) {
 
 Result<std::vector<std::uint8_t>> Vfs::ReadKey(const std::string& key,
                                                std::string_view reported_path) {
+  if (read_observer_) {
+    read_observer_(key, !ResolveOnDisk(key).empty() ||
+                            std::ranges::any_of(archives_, [&key](const MountedArchive& mounted) {
+                              return mounted.Contains(key);
+                            }));
+  }
   if (const std::filesystem::path on_disk = ResolveOnDisk(key); !on_disk.empty()) {
     auto source = core::FileByteSource::Open(on_disk);
     if (!source) {

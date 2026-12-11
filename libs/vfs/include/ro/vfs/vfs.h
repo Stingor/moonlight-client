@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -50,6 +51,10 @@ inline constexpr unsigned int kMachineAnsiCodePage = 0;
 //
 // Toute l'API publique parle UTF-8. Le CP949 des noms d'archives ne franchit
 // jamais cette frontière — c'est la raison d'être de la couche.
+// UNE LECTURE DEMANDÉE AU VFS : la clé normalisée du fichier (octets CP949,
+// minuscules, antislashs), et s'il a été trouvé.
+using ReadObserver = std::function<void(std::string_view key, bool found)>;
+
 class Vfs {
  public:
   Vfs(const Vfs&) = delete;
@@ -111,6 +116,12 @@ class Vfs {
   // Grandit à chaque surcharge posée ou retirée.
   [[nodiscard]] std::uint64_t overlay_revision() const noexcept { return overlay_revision_; }
 
+  // LE RELEVÉ DES LECTURES : `observer` est appelé à chaque `Read` ou
+  // `ReadRaw`, trouvé ou non. C'est ce qui permet de dire quels fichiers de
+  // l'installation un chargement touche vraiment. Un observateur vide retire
+  // le relevé.
+  void ObserveReads(ReadObserver observer) { read_observer_ = std::move(observer); }
+
   [[nodiscard]] const std::vector<MountedArchive>& archives() const noexcept { return archives_; }
   [[nodiscard]] const std::filesystem::path& data_directory() const noexcept {
     return data_directory_;
@@ -135,6 +146,7 @@ class Vfs {
   // Les surcharges : un préfixe de clé NORMALISÉE, et son dossier.
   std::vector<std::pair<std::string, std::filesystem::path>> overlays_;
   std::uint64_t overlay_revision_ = 0;
+  ReadObserver read_observer_;
 };
 
 // UN FICHIER DU DISQUE sous `root`, nommé comme le jeu le nomme : séparé par

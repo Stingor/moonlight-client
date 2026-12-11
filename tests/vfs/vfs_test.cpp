@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -64,6 +65,29 @@ TEST_CASE("VFS : la première archive l'emporte", "[vfs]") {
   auto only_second = vfs->Read("data\\uniquement_secondaire.txt");
   REQUIRE(only_second.has_value());
   CHECK(TextOf(*only_second) == "seul dans la seconde");
+}
+
+TEST_CASE("VFS : l'observateur voit chaque lecture, trouvée ou non", "[vfs]") {
+  TempDirectory client;
+  MakeClient(client);
+  client.WriteText("data\\disque.txt", "sur le disque");
+  auto vfs = MountMadeClient(client);
+  REQUIRE(vfs.has_value());
+
+  std::vector<std::pair<std::string, bool>> seen;
+  vfs->ObserveReads(
+      [&seen](std::string_view key, bool found) { seen.emplace_back(std::string(key), found); });
+  CHECK(vfs->Read("DATA/Uniquement_Secondaire.txt").has_value());
+  CHECK(vfs->ReadRaw("data\\disque.txt").has_value());
+  CHECK_FALSE(vfs->Read("data\\absent.txt").has_value());
+  CHECK(seen == std::vector<std::pair<std::string, bool>>{{"data\\uniquement_secondaire.txt", true},
+                                                          {"data\\disque.txt", true},
+                                                          {"data\\absent.txt", false}});
+
+  // Sans observateur, plus rien n'est relevé.
+  vfs->ObserveReads({});
+  CHECK(vfs->Read("data\\partage.txt").has_value());
+  CHECK(seen.size() == 3);
 }
 
 TEST_CASE("VFS : le dossier data\\ passe avant toutes les archives", "[vfs]") {
