@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -43,10 +44,13 @@ struct ItemEntry {
 
   // La description, une entrée par ligne, en UTF-8.
   //
-  // ⚠ LE BALISAGE DU CLIENT EST CONSERVÉ : les jetons de couleur `^RRGGBB`, les
-  // liens `<URL>` et `<NAVI>`, et le `#` de fin de ligne qui vaut trait de
-  // séparation. Les retirer ici priverait de couleur qui saura les rendre ; ce
-  // n'est pas à la lecture d'en décider.
+  // ⚠ LE BALISAGE DU CLIENT EST CONSERVÉ : les jetons de couleur `^RRGGBB` et les
+  // liens `<URL>` et `<NAVI>`. Les retirer ici priverait de couleur qui saura les
+  // rendre ; ce n'est pas à la lecture d'en décider.
+  //
+  // ⚠ CE NE SONT PAS LES LIGNES DE LA TABLE : `DescribeItem` en pose trois en
+  // tête, et chaque `#` final y est devenu une ligne `kDescriptionRule`. Qui veut
+  // le texte de l'objet seul passe par `ItemOwnLines`.
   std::vector<std::string> description;
 
   // L'APPARENCE que l'objet donne quand on le porte — la classe d'une arme, la
@@ -161,6 +165,17 @@ inline constexpr std::string_view kDescriptionRule = "________________________";
 // qui montre une entrée hors de la table — l'éditeur de tables, pour son
 // aperçu — passe par elle, et voit ce que le jeu verra.
 [[nodiscard]] core::Result<ItemEntry> DescribeItem(ItemInfoRecord record);
+
+// LES LIGNES DE L'OBJET LUI-MÊME : sa description sans celles que `DescribeItem`
+// pose en tête — le lien de base de données, l'apparence, le blanc. Les traits
+// nés d'un `#` final y restent.
+//
+// ⚠ QUI RÉSUME UN OBJET PART D'ELLES, pas de `description` : l'en-tête ne dit
+// rien de ce que l'objet fait, et son lien est du balisage qu'un texte nu
+// montrerait chevrons compris.
+//
+// Une description qui ne s'ouvre pas par le lien ressort entière.
+[[nodiscard]] std::span<const std::string> ItemOwnLines(const ItemEntry& entry);
 
 // Lit la table. Une table ABSENTE rend une table VIDE, pas une erreur : le jeu
 // se joue sans, en montrant des numéros là où il montrerait des noms. Une table

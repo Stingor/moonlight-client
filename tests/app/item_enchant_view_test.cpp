@@ -5,12 +5,15 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/sim/inventory.h"
 #include "ro/sim/item_enchant.h"
+#include "ro/vfs/item_info_text.h"
+#include "ro/vfs/item_table.h"
 
 #include "items/item_enchant_book.h"
 
@@ -75,6 +78,18 @@ groups:
   bag.Put(InventoryItem{
       .client_slot = kArmorSlot, .item_id = kArmorId, .amount = 1, .identified = true});
   return bag;
+}
+
+// LA FICHE TELLE QUE LE JEU LA TIENT : les lignes de la table, passées par la
+// règle qui les charge — en-tête posé, dièses finaux changés en traits.
+[[nodiscard]] ro::vfs::ItemEntry Described(std::uint16_t view_id, std::vector<std::string> told) {
+  auto entry = ro::vfs::DescribeItem(ro::vfs::ItemInfoRecord{.item_id = kStrOrbId,
+                                                             .name = "Orb",
+                                                             .resource = "orb",
+                                                             .view = view_id,
+                                                             .description = std::move(told)});
+  REQUIRE(entry.has_value());
+  return std::move(*entry);
 }
 
 }  // namespace
@@ -225,15 +240,38 @@ TEST_CASE("Vue de l'enchantement : chaque pièce dit où en sont ses cases", "[a
 }
 
 TEST_CASE("Vue de l'enchantement : l'effet en une ligne, tiré de la fiche", "[app][item_enchant]") {
-  const std::vector<std::string> description{"STR +1#", "^0000FFRefine Level +7:^000000", "STR +1#",
-                                             "^000088[Enchantable Equipment]^000000",
-                                             "Gray Wolf Suits"};
-  CHECK(moonclient::ItemEffectLine(description) == "STR +1 · Refine Level +7: STR +1");
+  const ro::vfs::ItemEntry orb =
+      Described(0, {"STR +1#", "^0000FFRefine Level +7:^000000", "STR +1#",
+                    "^000088[Enchantable Equipment]^000000", "Gray Wolf Suits"});
+  CHECK(moonclient::ItemEffectLine(orb) == "STR +1 · Refine Level +7: STR +1");
   // Trop longue : coupée sur un caractère entier, et marquée.
-  const std::string cut = moonclient::ItemEffectLine(description, 8);
+  const std::string cut = moonclient::ItemEffectLine(orb, 8);
   CHECK(cut.starts_with("STR +1"));
   CHECK(cut.ends_with("…"));
-  CHECK(moonclient::ItemEffectLine({}).empty());
+  CHECK(moonclient::ItemEffectLine(ro::vfs::ItemEntry{}).empty());
+}
+
+TEST_CASE("Vue de l'enchantement : l'en-tête de la fiche n'est pas un effet",
+          "[app][item_enchant]") {
+  // 🔴 LA TABLE OUVRE CHAQUE FICHE PAR SON LIEN DE BASE DE DONNÉES, et par son
+  // apparence quand elle en a une : repris dans l'effet, le lien se lirait
+  // chevrons compris, devant ce que l'enchantement donne.
+  CHECK(moonclient::ItemEffectLine(Described(0, {"Critical +6", "Crit Damage +35%."})) ==
+        "Critical +6 · Crit Damage +35%.");
+  CHECK(moonclient::ItemEffectLine(Described(17, {"Critical +6", "Crit Damage +35%."})) ==
+        "Critical +6 · Crit Damage +35%.");
+}
+
+TEST_CASE("Vue de l'enchantement : un trait ne clôt pas l'effet", "[app][item_enchant]") {
+  // Né d'un dièse final ou écrit tel quel dans la table, il sépare deux paliers
+  // du même effet : le second se lit aussi.
+  CHECK(moonclient::ItemEffectLine(
+            Described(0, {"MATK +15#", "Decreases Variable Casting Time by 10%."})) ==
+        "MATK +15 · Decreases Variable Casting Time by 10%.");
+  CHECK(
+      moonclient::ItemEffectLine(Described(0, {"MaxHP +15%", std::string(ro::vfs::kDescriptionRule),
+                                               "For each ^CC6600Base Level^000000:", "ATK +1"})) ==
+      "MaxHP +15% · For each Base Level: ATK +1");
 }
 
 TEST_CASE("Vue de l'enchantement : l'aperçu montre la case avant et après", "[app][item_enchant]") {

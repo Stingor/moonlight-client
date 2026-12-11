@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <expected>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -51,7 +53,12 @@ void AppendLines(std::vector<std::string>&& told, std::vector<std::string>& line
   }
 }
 
+// Ce qui ouvre la ligne d'apparence de l'en-tête.
+constexpr std::string_view kViewLinePrefix = "ViewID : ";
+
 // LES TROIS LIGNES QUE LE SCRIPT DE CHARGEMENT POSE EN TÊTE. Voir l'en-tête.
+//
+// ⚠ `ItemOwnLines` LES RETIRE, dans cet ordre : une ligne ajoutée ici s'y ajoute.
 [[nodiscard]] std::vector<std::string> HeaderLines(std::uint32_t item_id, std::uint16_t view_id) {
   const std::string number = std::to_string(item_id);
   std::vector<std::string> lines;
@@ -65,7 +72,7 @@ void AppendLines(std::vector<std::string>&& told, std::vector<std::string>& line
   // nulle veut dire « rien à montrer » — l'écrire serait une ligne de bruit sur
   // la moitié des objets.
   if (view_id > 0) {
-    lines.push_back("ViewID : " + std::to_string(view_id));
+    lines.push_back(std::string(kViewLinePrefix) + std::to_string(view_id));
   }
   lines.emplace_back(kDescriptionGap);
   return lines;
@@ -98,6 +105,23 @@ core::Result<ItemEntry> DescribeItem(ItemInfoRecord record) {
   described.description = HeaderLines(record.item_id, record.view);
   AppendLines(std::move(record.description), described.description);
   return described;
+}
+
+std::span<const std::string> ItemOwnLines(const ItemEntry& entry) {
+  const std::span<const std::string> lines(entry.description);
+  if (lines.empty() || !lines.front().starts_with(kDatabaseLinkPrefix)) {
+    return lines;
+  }
+  // ⚠ LE BLANC CLÔT TOUJOURS L'EN-TÊTE : une première ligne de l'objet qui
+  // commencerait comme celle de l'apparence vient après lui, et reste.
+  std::span<const std::string> own = lines.subspan(1);
+  if (!own.empty() && own.front().starts_with(kViewLinePrefix)) {
+    own = own.subspan(1);
+  }
+  if (!own.empty() && own.front() == kDescriptionGap) {
+    own = own.subspan(1);
+  }
+  return own;
 }
 
 void ItemTable::Put(std::uint32_t item_id, ItemEntry entry) { by_id_[item_id] = std::move(entry); }

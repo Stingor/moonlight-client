@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -59,6 +60,24 @@ struct Probe {
     return action;
   }
 };
+
+// Le temps qu'un volet connaisse la hauteur de ce qu'il a posé : elle se lit à
+// l'image d'après.
+constexpr int kSettleFrames = 3;
+
+// LA HAUTEUR DE CE QUE LE VOLET DE DROITE A POSÉ, ou moins un s'il ne paraît pas.
+[[nodiscard]] float DetailHeight(Probe& probe) {
+  for (int frame = 0; frame < kSettleFrames; ++frame) {
+    static_cast<void>(probe.Frame());
+  }
+  for (const ImGuiWindow* window : GImGui->Windows) {
+    if (window->WasActive &&
+        std::string_view(window->Name).find("##item_enchant_detail") != std::string_view::npos) {
+      return window->ContentSize.y;
+    }
+  }
+  return -1.0F;
+}
 
 }  // namespace
 
@@ -125,6 +144,21 @@ TEST_CASE("Fenêtre d'enchantement : aperçu, historique, effets et Recommencer 
     CHECK_FALSE(action.retry);
     CHECK_FALSE(action.enchant);
   }
+}
+
+TEST_CASE("Fenêtre d'enchantement : l'effet d'un choix sans chance se pose sous son nom",
+          "[ui][item_enchant]") {
+  Probe probe;
+  std::array<ro::ui::ItemEnchantOptionView, 1> options{
+      ro::ui::ItemEnchantOptionView{.item = {.item_id = 29082, .name = "Acute Lv 2"}}};
+  probe.view.options_title = "Devient";
+  probe.view.options = options;
+  const float bare = DetailHeight(probe);
+  REQUIRE(bare > 0.0F);
+  options[0].effect = "Critical +6";
+  // 🔴 UNE LIGNE DE PLUS, ET NON LA MÊME : resté sur la ligne du nom, l'effet
+  // s'écrirait par-dessus lui sans rien ajouter à la hauteur du volet.
+  CHECK(DetailHeight(probe) >= bare + ImGui::GetFontSize());
 }
 
 TEST_CASE("Fenêtre d'enchantement : le tirage d'un autre grade se décoche sans libellé",

@@ -221,7 +221,7 @@ void ItemEnchantStage::Advance(ro::ui::ItemEnchantWindowState& state,
           [&context](std::uint32_t item_id) {
             const ro::vfs::ItemTable* table = context.items.table();
             const ro::vfs::ItemEntry* entry = table != nullptr ? table->Find(item_id) : nullptr;
-            return entry != nullptr ? ItemEffectLine(entry->description) : std::string();
+            return entry != nullptr ? ItemEffectLine(*entry) : std::string();
           }};
   const std::int64_t zeny = context.world.player_status().zeny;
   // UNE SÉANCE CLOSE MONTRE ENCORE LA PIÈCE QU'ELLE A TOUCHÉE.

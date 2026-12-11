@@ -18,6 +18,7 @@
 #include "ro/sim/inventory.h"
 #include "ro/sim/item_enchant.h"
 #include "ro/ui/item_enchant_window.h"
+#include "ro/vfs/item_table.h"
 
 namespace moonclient {
 
@@ -36,10 +37,11 @@ namespace moonclient {
 [[nodiscard]] ro::sim::ItemEnchantRequest ItemEnchantRequestOf(
     const ro::ui::ItemEnchantWindowState& state);
 
-// CE QU'UN ENCHANTEMENT DONNE, EN UNE LIGNE, tiré de sa fiche : couleurs et traits
-// ôtés, paliers gardés (« STR +1 · Refine Level +7: STR +1 »), arrêté à la première
-// rubrique (« [Enchantable Equipment] »), au trait de séparation ou à `max_bytes`.
-[[nodiscard]] std::string ItemEffectLine(std::span<const std::string> description,
+// CE QU'UN ENCHANTEMENT DONNE, EN UNE LIGNE, tiré de sa fiche telle que la table
+// des objets la tient : en-tête, couleurs et traits ôtés, paliers gardés
+// (« STR +1 · Refine Level +7: STR +1 »), arrêté à la première rubrique
+// (« [Enchantable Equipment] ») ou à `max_bytes`.
+[[nodiscard]] std::string ItemEffectLine(const ro::vfs::ItemEntry& entry,
                                          std::size_t max_bytes = 160);
 
 // D'où viennent les noms, les icônes, les cases de carte et les effets des pièces.

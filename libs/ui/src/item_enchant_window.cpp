@@ -226,12 +226,14 @@ void DrawOption(ItemEnchantWindowState& state, const ItemEnchantView& view,
   if (option.short_of) {
     ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
   }
-  const float trailing =
+  // SANS CHANCE À SA DROITE, LE NOM CLÔT SA LIGNE : l'effet se pose dessous, pas sur lui.
+  const TradeItemGesture gesture =
       option.odds.empty()
-          ? 0.0F
-          : ImGui::CalcTextSize(option.odds.data(), option.odds.data() + option.odds.size()).x;
-  NoteItemById(DrawTradeItemBefore(option.item, trailing), option.item, option.item.item_id,
-               state.item_menu, action);
+          ? DrawTradeItem(option.item)
+          : DrawTradeItemBefore(
+                option.item,
+                ImGui::CalcTextSize(option.odds.data(), option.odds.data() + option.odds.size()).x);
+  NoteItemById(gesture, option.item, option.item.item_id, state.item_menu, action);
   if (option.short_of) {
     ImGui::PopStyleColor();
   }

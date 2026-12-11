@@ -1,10 +1,15 @@
 #include "ro/vfs/item_table.h"
 
+#include <cstdint>
+#include <span>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/vfs/item_info_text.h"
 #include "ro/vfs/vfs.h"
 
 #include "support/temp_directory.h"
@@ -132,6 +137,30 @@ TEST_CASE("Table des objets : un dièse final devient un trait de séparation", 
   CHECK(wick->description[4] == "Un # au milieu ne compte pas");
   CHECK(wick->description[5] == "^0000CCPoids :^000000 10");
   CHECK(wick->description[6] == "________________________");
+}
+
+TEST_CASE("Table des objets : les lignes de l'objet se rendent sans l'en-tête", "[vfs][objets]") {
+  const auto own_of = [](std::uint16_t view_id, std::vector<std::string> told) {
+    const auto entry = ro::vfs::DescribeItem(ro::vfs::ItemInfoRecord{
+        .item_id = 1201, .name = "Knife", .view = view_id, .description = std::move(told)});
+    REQUIRE(entry.has_value());
+    const std::span<const std::string> own = ro::vfs::ItemOwnLines(*entry);
+    return std::vector<std::string>(own.begin(), own.end());
+  };
+  // Le lien et le blanc s'en vont, l'apparence aussi quand il y en a une ; le
+  // trait né du dièse reste.
+  const std::vector<std::string> shown = {"Une lame.", "________________________", "DEX +1"};
+  CHECK(own_of(0, {"Une lame.#", "DEX +1"}) == shown);
+  CHECK(own_of(1, {"Une lame.#", "DEX +1"}) == shown);
+  CHECK(own_of(1, {}).empty());
+  // ⚠ SANS APPARENCE, une première ligne qui commence comme la sienne est à
+  // l'objet : le blanc de l'en-tête la précède, et elle reste.
+  CHECK(own_of(0, {"ViewID : écrit par la table"}) ==
+        std::vector<std::string>{"ViewID : écrit par la table"});
+  // Une description qui ne s'ouvre pas par le lien ressort entière.
+  ItemEntry bare;
+  bare.description = {"ViewID : 4", " ", "Une lance."};
+  CHECK(ro::vfs::ItemOwnLines(bare).size() == 3);
 }
 
 TEST_CASE("Table des objets : le nom reste en UTF-8, la ressource passe en CP949",

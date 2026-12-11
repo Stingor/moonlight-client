@@ -68,15 +68,14 @@ void CutAtCharacter(std::string& text, std::size_t at) {
 
 }  // namespace
 
-std::string ItemEffectLine(std::span<const std::string> description, std::size_t max_bytes) {
+std::string ItemEffectLine(const ro::vfs::ItemEntry& entry, std::size_t max_bytes) {
   std::string out;
-  for (const std::string& raw : description) {
+  for (const std::string& raw : ro::vfs::ItemOwnLines(entry)) {
     std::string plain;
     for (const ro::core::ColorRun& run : ro::core::SplitColorRuns(std::string_view(raw))) {
       plain += run.text;
     }
-    // Le « # » de fin de ligne vaut un trait : il ne dit rien de l'effet.
-    while (!plain.empty() && (plain.back() == '#' || plain.back() == ' ')) {
+    while (!plain.empty() && plain.back() == ' ') {
       plain.pop_back();
     }
     const std::size_t first = plain.find_first_not_of(' ');
@@ -84,8 +83,12 @@ std::string ItemEffectLine(std::span<const std::string> description, std::size_t
       continue;
     }
     plain.erase(0, first);
+    // UN TRAIT SÉPARE DEUX PALIERS : il ne dit rien de l'effet, et ne le clôt pas.
+    if (plain == ro::vfs::kDescriptionRule) {
+      continue;
+    }
     // LA PREMIÈRE RUBRIQUE CLÔT L'EFFET : ce qui suit dit où il se pose, pas ce qu'il donne.
-    if (plain.starts_with('[') || plain.starts_with("____")) {
+    if (plain.starts_with('[')) {
       break;
     }
     if (!out.empty()) {
