@@ -654,6 +654,7 @@ add_executable(ro_tests
     render/ground_scope_test.cpp
     render/state_removal_table_test.cpp
     render/stacked_effect_test.cpp
+    render/helm_robe_test.cpp
     render/skill_effect_table_test.cpp
     render/ground_skill_visual_test.cpp
     render/effect_update_quake_test.cpp

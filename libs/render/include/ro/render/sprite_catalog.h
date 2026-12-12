@@ -158,6 +158,8 @@ struct ActorPieceFiles {
   std::string animation_path;
   // Le rang que headgear_layers.yml donne à cette coiffe ; nul sinon.
   LayerRank layer_rank;
+  // ANCRÉE À LA TÊTE alors que sa partie ne l'est pas : une cape-coiffe.
+  bool head_anchored = false;
 };
 
 // Le sprite d'OMBRE, le même pour tout le monde. Le client le charge à part de
@@ -271,13 +273,24 @@ struct DualWieldFiles {
 
 // La cape. Le client cherche son .spr d'abord À PLAT, sous le nom de la robe —
 // suffixé pour un Doram —, puis dans la disposition par métier ; son .act, lui,
-// toujours par métier. nullopt sans cape, pour une robe que la table ne nomme
-// pas, et pour la mécanicienne en Madogear, à qui le client n'en dessine pas.
+// toujours par métier. nullopt sans cape, pour une robe qu'aucune table ne nomme,
+// et pour la mécanicienne en Madogear, à qui le client n'en dessine pas.
+//
+// UNE CAPE-COIFFE se dessine en coiffe : son sprite est celui de l'accessoire de
+// même numéro, ancré à la tête (`head_anchored`), sans aucune des exclusions de
+// la cape — Madogear compris. Voir `IsHelmRobe`.
 [[nodiscard]] std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog,
                                                           const ActorLook& look);
 
+// VRAI POUR UNE CAPE-COIFFE : une apparence de cape que la table des capes ne
+// nomme pas et que celle des coiffes nomme. Un costume équipé dans l'emplacement
+// de la cape (Angelic Long, ou une coiffe déclarée « Garment » par le serveur)
+// porte ainsi le numéro d'une coiffe.
+[[nodiscard]] bool IsHelmRobe(const SpriteCatalog& catalog, std::uint16_t robe);
+
 // Où la cape se dessine, image par image, d'après les tables de couches du
-// client. Vide — devant, toujours — sans cape ou sans table.
+// client. Vide — devant, toujours — sans cape, sans table, ou pour une
+// cape-coiffe, qui se range parmi les coiffes.
 [[nodiscard]] GarmentPlacement GarmentPlacementFor(const SpriteCatalog& catalog,
                                                    const ActorLook& look);
 

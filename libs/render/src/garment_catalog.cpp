@@ -70,9 +70,24 @@ std::uint32_t LayerJob(const SpriteCatalog& catalog, std::uint32_t job) {
 
 }  // namespace
 
+bool IsHelmRobe(const SpriteCatalog& catalog, std::uint16_t robe) {
+  return robe != 0 && !TableName(catalog.tables.garment_sprites, robe).has_value() &&
+         TableName(catalog.tables.headgear_sprites, robe).has_value();
+}
+
 std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog, const ActorLook& look) {
   if (!look.player || look.robe == 0) {
     return std::nullopt;
+  }
+  // LA CAPE-COIFFE, avant les exclusions de la cape : le client la range parmi
+  // les coiffes, et rien de ce qui retient une cape ne la retient.
+  if (IsHelmRobe(catalog, look.robe)) {
+    ActorPieceFiles files;
+    files.part = ActorPart::kGarment;
+    files.candidates = HeadgearSpritePaths(catalog, look, look.robe);
+    files.optional = true;
+    files.head_anchored = true;
+    return files;
   }
   if (look.sex == kFemale &&
       std::ranges::find(kGarmentlessFemaleJobs, look.job) != kGarmentlessFemaleJobs.end()) {
@@ -97,7 +112,7 @@ std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog, const 
 
 GarmentPlacement GarmentPlacementFor(const SpriteCatalog& catalog, const ActorLook& look) {
   GarmentPlacement placement;
-  if (!look.player || look.robe == 0) {
+  if (!look.player || look.robe == 0 || IsHelmRobe(catalog, look.robe)) {
     return placement;
   }
   const GarmentLayerFrames* frames =
