@@ -28,8 +28,8 @@ namespace ro::sim {
 // équipements de familier, équipements d'ombre (`itemdb_isstackable2` du
 // serveur, types `IT_WEAPON`, `IT_ARMOR`, `IT_PETEGG`, `IT_PETARMOR`,
 // `IT_SHADOWGEAR`).
-inline constexpr std::uint8_t kItemTypeWeapon = 4;
-inline constexpr std::uint8_t kItemTypeArmor = 5;
+inline constexpr std::uint8_t kItemTypeArmor = 4;
+inline constexpr std::uint8_t kItemTypeWeapon = 5;
 inline constexpr std::uint8_t kItemTypePetEgg = 7;
 inline constexpr std::uint8_t kItemTypePetArmor = 8;
 inline constexpr std::uint8_t kItemTypeShadowGear = 12;
