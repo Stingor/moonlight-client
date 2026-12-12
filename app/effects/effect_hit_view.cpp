@@ -214,7 +214,16 @@ void EffectsInPlay::NoticeHitEffects(const SoundStage& scene) {
                                   : ro::render::SecondHandOffsetMs(ro::render::kHitStepMs);
       // LES DEUX AU MÊME INSTANT : c'est un seul message, et le client remplit
       // ses deux champs avant de l'envoyer.
-      if (effect_id >= 0) {
+      // ⚠ SAUF L'EFFET QUE LA CIBLE CHANGE EN UN SON, qu'elle joue sur elle à
+      // l'instant de le poser : voir `HitEffectSoundInstead`.
+      const std::string_view sound_instead = ro::render::HitEffectSoundInstead(effect_id);
+      if (!sound_instead.empty()) {
+        per_map_.just_sown_named_sounds.push_back(
+            SownNamedSound{.sound = sound_instead,
+                           .cell = struck != nullptr ? ro::sim::StandingCell(*struck) : *unit_cell,
+                           .due_ms = pose_ms + offset,
+                           .carrier_id = id});
+      } else if (effect_id >= 0) {
         per_map_.pending_hits.push_back(
             {static_cast<std::uint32_t>(effect_id), id, pose_ms + offset, 0U, unit_cell});
       }

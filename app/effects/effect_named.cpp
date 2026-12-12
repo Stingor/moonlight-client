@@ -123,26 +123,31 @@ constexpr std::int32_t kNoUnitLevel = -1;
 void EffectsInPlay::PlayNamedUnit(std::uint32_t unit_instance_id, std::uint16_t unit_id,
                                   const ro::sim::CellPosition& cell,
                                   ro::render::SkillUnitNamedMoment moment, std::uint32_t now_ms,
-                                  std::int32_t level, const MapStage* stage) {
+                                  std::int32_t level, const MapStage* stage,
+                                  const std::optional<glm::vec3>& creator_ground) {
   const bool at_vanish = moment == ro::render::SkillUnitNamedMoment::kOnVanish;
   for (const ro::render::SkillUnitNamedEffectEntry& entry :
        ro::render::SkillUnitNamedEffects(unit_id, moment)) {
     // UN EFFET PAR NUMÉRO : une classe du gestionnaire, attachée à l'unité et
     // née sur sa case, le niveau de la compétence en paramètre quand la
     // fabrique le lui passe. Une classe que nous ne portons pas ne montre rien,
-    // comme chez le client sans fabrique inscrite pour son numéro ; celle qui
-    // naît chez le poseur de l'unité attend sa classe.
+    // comme chez le client sans fabrique inscrite pour son numéro.
+    //
+    // ⚠ CELLE QUI NAÎT CHEZ LE POSEUR naît à sa place, l'unité pour cible — le
+    // shuriken de Fuuma vole de l'un à l'autre —, et ne naît pas sans lui.
     if (entry.effect_id != 0) {
-      if (stage != nullptr && ro::render::IsPortedEffectClass(entry.effect_id)) {
+      if (stage != nullptr && ro::render::IsPortedEffectClass(entry.effect_id) &&
+          (!entry.born_at_creator || creator_ground.has_value())) {
         const std::array<float, 3> ground = GroundPositionAt(*stage, cell.x, cell.y);
         const glm::vec3 place(ground[0], ground[1], ground[2]);
-        static_cast<void>(classes_.Spawn({.effect_id = entry.effect_id,
-                                          .owner_id = unit_instance_id,
-                                          .ground_position = place,
-                                          .bound_id = unit_instance_id,
-                                          .bound_ground_position = place,
-                                          .level = entry.level_as_param ? level : kNoUnitLevel},
-                                         now_ms));
+        static_cast<void>(
+            classes_.Spawn({.effect_id = entry.effect_id,
+                            .owner_id = unit_instance_id,
+                            .ground_position = entry.born_at_creator ? *creator_ground : place,
+                            .bound_id = unit_instance_id,
+                            .bound_ground_position = place,
+                            .level = entry.level_as_param ? level : kNoUnitLevel},
+                           now_ms));
       }
       continue;
     }
@@ -740,8 +745,11 @@ void EffectsInPlay::NoticeStateEffects(const ro::sim::World& world, const MapSta
         static_cast<void>(
             PlayStateEffect(entry.effect_id, id, std::nullopt, ground, now_ms, false));
       }
+      // ⚠ À LA LEVÉE, SEULEMENT LE SON QUI Y SONNE : celui de Gravity Control
+      // ne part qu'à la pose. Voir `StateSoundEntry::on_release`.
       if (const std::string_view sound = ro::render::StateSoundFor(state);
-          !sound.empty() && ro::render::StateGuardedGesturesFor(state).empty()) {
+          !sound.empty() && ro::render::StateSoundOnRelease(state) &&
+          ro::render::StateGuardedGesturesFor(state).empty()) {
         per_map_.just_sown_named_sounds.push_back(SownNamedSound{sound, posed_cell});
       }
     }

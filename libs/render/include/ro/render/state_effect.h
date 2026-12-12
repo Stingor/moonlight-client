@@ -107,6 +107,10 @@ struct StateSoundEntry {
   std::uint16_t state_id = 0;
   // Le chemin tel que le client l'écrit, décodé du CP949.
   std::string_view wave;
+  // ⚠ EN QUEUE. VRAI QUAND IL SONNE AUSSI À LA LEVÉE. Le message 110 ne
+  // distingue pas les deux instants pour la plupart des états, mais certains
+  // gardent leur son derrière la pose : la bouche d'égout, Gravity Control.
+  bool on_release = true;
 };
 
 // Ce que le message 110 fait naître — le gros de la table.
@@ -146,5 +150,7 @@ struct StateGuardedGesture {
 // Le son d'un changement d'état, ou une chaîne vide.
 [[nodiscard]] std::span<const StateSoundEntry> StateSoundTable();
 [[nodiscard]] std::string_view StateSoundFor(std::uint16_t state_id);
+// Vrai quand le son de cet état sonne aussi à sa levée ; faux sans son.
+[[nodiscard]] bool StateSoundOnRelease(std::uint16_t state_id);
 
 }  // namespace ro::render

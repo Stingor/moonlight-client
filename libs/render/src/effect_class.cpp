@@ -39,7 +39,7 @@ struct Registered {
 // LES IDENTIFIANTS PORTÉS, et la classe qui répond pour chacun.
 // ⚠ LES SPRITES D'UNE SEULE PARTICULE N'Y SONT PAS : leur table les tient —
 // voir `ro/render/sprite_effect_table.h` — et `Find` la consulte ensuite.
-constexpr std::array<Registered, 80> kRegistry = {{
+constexpr std::array<Registered, 86> kRegistry = {{
     {984, effect_class::MakeRotateItem},
     {1000, effect_class::MakeRotateLine},
     {1002, effect_class::MakeScatter},
@@ -61,6 +61,8 @@ constexpr std::array<Registered, 80> kRegistry = {{
     {1657, effect_class::MakeAxeBoomerang},
     {1752, effect_class::MakeRainOfCrystal},
     {1755, effect_class::MakeStormCannon},
+    {1760, effect_class::MakeViolentQuake},
+    {1798, effect_class::MakeViolentQuake},
     {1756, effect_class::MakeCrimsonArrow},
     {1768, effect_class::MakeAstralStrike},
     {1804, effect_class::MakeFloralFlareRoad},
@@ -77,6 +79,9 @@ constexpr std::array<Registered, 80> kRegistry = {{
     {2222, effect_class::MakeAcidifiedThrow},
     {2230, effect_class::MakeAcidifiedThrow},
     {2307, effect_class::MakeCaneOfEvilEye},
+    {2349, effect_class::MakeStarRain},
+    {2350, effect_class::MakeStarRain},
+    {2352, effect_class::MakeFuumaShouaku},
     {1106, effect_class::MakeMeteor},
     {1112, effect_class::MakeMeteor},
     // Ce que les cases d'emploi des actions de compétence sèment par numéro.
@@ -84,6 +89,7 @@ constexpr std::array<Registered, 80> kRegistry = {{
     {2366, effect_class::MakeJupitelThunderStorm},
     // Ce que les états posent sur leur porteur.
     {1005, effect_class::MakeEnergyOrb},
+    {2348, effect_class::MakeStarBurstGalaxy},
     // Ce que le paquet des sphères élémentaires fait naître, par élément.
     {228, effect_class::MakeEnergyOrb},
     {735, effect_class::MakeEnergyOrb},

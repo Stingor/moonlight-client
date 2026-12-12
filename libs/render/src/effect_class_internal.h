@@ -162,6 +162,13 @@ std::unique_ptr<EffectClassInstance> MakePneumaticus(const EffectClassBirth&,
                                                      const EffectClassView&);
 std::unique_ptr<EffectClassInstance> MakeRainOfCrystal(const EffectClassBirth&,
                                                        const EffectClassView&);
+std::unique_ptr<EffectClassInstance> MakeViolentQuake(const EffectClassBirth&,
+                                                      const EffectClassView&);
+std::unique_ptr<EffectClassInstance> MakeStarRain(const EffectClassBirth&, const EffectClassView&);
+std::unique_ptr<EffectClassInstance> MakeStarBurstGalaxy(const EffectClassBirth&,
+                                                         const EffectClassView&);
+std::unique_ptr<EffectClassInstance> MakeFuumaShouaku(const EffectClassBirth&,
+                                                      const EffectClassView&);
 std::unique_ptr<EffectClassInstance> MakeTriangleShot(const EffectClassBirth&,
                                                       const EffectClassView&);
 std::unique_ptr<EffectClassInstance> MakeCartCannon(const EffectClassBirth&,

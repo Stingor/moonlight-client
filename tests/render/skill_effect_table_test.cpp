@@ -666,3 +666,16 @@ TEST_CASE("Effet du message : le niveau change le coup de combo de Combo Attack"
   // Et les autres compétences n'y prennent pas garde.
   CHECK(ro::render::SkillDamageMsgEffect(5, 3) == ro::render::SkillDamageMsgEffect(5));
 }
+
+TEST_CASE("Effets de frappe : celui de Deft Stab devient un son sur la cible, et rien d'autre",
+          "[render][skilleffect]") {
+  // La cible reconnaît l'effet 2132 au moment de le poser, et joue à sa place
+  // `ABC_DEFT_STAB2.wav` : ni son fichier, ni son bruit de naissance.
+  constexpr std::uint16_t kDeftStab = 5320;
+  CHECK(ro::render::SkillHitEffect(kDeftStab, true, false) == ro::render::kDeftStabHitEffect);
+  CHECK(ro::render::HitEffectSoundInstead(ro::render::kDeftStabHitEffect) ==
+        "effect\\ABC_DEFT_STAB2.wav");
+  // Les autres effets de frappe se posent comme avant.
+  CHECK(ro::render::HitEffectSoundInstead(ro::render::SkillHitEffect(5, true, false)).empty());
+  CHECK(ro::render::HitEffectSoundInstead(-1).empty());
+}

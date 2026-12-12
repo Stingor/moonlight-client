@@ -564,12 +564,12 @@ class EffectsInPlay {
   // fichier ne l'aura pas davantage à la prochaine unité posée.
   [[nodiscard]] const ro::vfs::NamedEffect* NamedEffectFor(std::string_view name);
 
-  // Joue les effets d'une unité pour un MOMENT — pose ou levée : les nommés, que
-  // leur fiche retarde, et à la pose ceux par numéro, des classes nées sur sa case.
+  // Joue les effets d'une unité pour un MOMENT — pose ou levée : les nommés, que leur
+  // fiche retarde, et à la pose ceux par numéro, nés sur sa case ou chez son poseur.
   void PlayNamedUnit(std::uint32_t unit_instance_id, std::uint16_t unit_id,
                      const ro::sim::CellPosition& cell, ro::render::SkillUnitNamedMoment moment,
-                     std::uint32_t now_ms, std::int32_t level = -1,
-                     const MapStage* stage = nullptr);
+                     std::uint32_t now_ms, std::int32_t level = -1, const MapStage* stage = nullptr,
+                     const std::optional<glm::vec3>& creator_ground = std::nullopt);
 
   // Joue les effets qu'une COMPÉTENCE désigne par un nom, pour le moment que dit
   // le slot. Rend VRAI si cette compétence en a pour ce moment-là — auquel cas

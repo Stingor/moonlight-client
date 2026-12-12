@@ -13,7 +13,7 @@
 // CE QUI DISPARAÎT à la levée d'un état : 170 couples.
 // CE QUI VIT JUSQU'À CE QU'ON LE RETIRE — les AURAS : 43 couples à la pose,
 //   39 au rebâtissage, 32 effets distincts.
-// LES SONS d'un changement d'état : 4.
+// LES SONS d'un changement d'état : 5.
 // CE QUI SE CALCULE SUR LA VALEUR de l'état : 2 états.
 //   152 — EFST_DEVIL1, la vue qui s'assombrit : `valeur + 473`, valeur de 2 à 11
 //     toute la famille vit jusqu'au retrait
@@ -547,11 +547,12 @@ constexpr std::array<StateEffectEntry, 170> kStateRemovals = {{
     {1339, 2302, StateEffectMoment::kOnRelease, false},
 }};
 
-constexpr std::array<StateSoundEntry, 4> kStateSounds = {{
-    {134, "effect\\T_벽튕김.wav"},
-    {152, "effect\\_blind.wav"},
-    {182, "lava_golem_move.wav"},
-    {422, "effect\\manhole.wav"},
+constexpr std::array<StateSoundEntry, 5> kStateSounds = {{
+    {134, "effect\\T_벽튕김.wav", true},
+    {152, "effect\\_blind.wav", true},
+    {182, "lava_golem_move.wav", true},
+    {422, "effect\\manhole.wav", false},
+    {1050, "effect\\t_캐스팅.wav", false},
 }};
 
 // Les gestes que le message 110 joue à la pose COMME à la levée, gardés par
@@ -644,6 +645,11 @@ std::span<const StateGuardedGesture> StateGuardedGesturesFor(std::uint16_t state
 std::string_view StateSoundFor(std::uint16_t state_id) {
   const auto found = std::ranges::find(kStateSounds, state_id, &StateSoundEntry::state_id);
   return found == kStateSounds.end() ? std::string_view{} : found->wave;
+}
+
+bool StateSoundOnRelease(std::uint16_t state_id) {
+  const auto found = std::ranges::find(kStateSounds, state_id, &StateSoundEntry::state_id);
+  return found != kStateSounds.end() && found->on_release;
 }
 
 }  // namespace ro::render

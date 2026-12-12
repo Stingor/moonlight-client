@@ -550,6 +550,17 @@ void ActorSounds::HearEffects(const SoundStage& scene, std::span<const LaunchedE
     }
     return true;
   });
+  // UN BOURDON ÉCHU SE RETIRE AVANT DE SONNER, et celui qui vit avec son
+  // porteur se tait l'image même où le monde ne connaît plus ce porteur :
+  // voir `HummingEffect::lives_with_id`.
+  const auto bearer_gone = [&scene](std::uint32_t id) {
+    return scene.world != nullptr && scene.world->Find(id) == nullptr &&
+           !scene.world->skill_units().contains(id);
+  };
+  std::erase_if(humming_, [&](const HummingEffect& hum) {
+    return scene.now_ms >= hum.until_ms ||
+           (hum.lives_with_id != 0 && bearer_gone(hum.lives_with_id));
+  });
   // LES BOURDONS ENSUITE, et pour la même raison : ils sont dus quoi qu'il
   // arrive. Chacun se repose la question à chaque image — c'est ce qui le fait
   // TAIRE quand plus personne ne resème son effet.
@@ -572,8 +583,6 @@ void ActorSounds::HearEffects(const SoundStage& scene, std::span<const LaunchedE
       hum.next_due_ms = scene.now_ms + hum.period_ms;
     }
   }
-  std::erase_if(humming_,
-                [&scene](const HummingEffect& hum) { return scene.now_ms >= hum.until_ms; });
   for (const LaunchedEffect& effect : launched) {
     // UN EFFET MUET EST UN CAS, pas un manque : la table ne porte que ceux dont
     // le client déclenche un son, et la plupart n'en font aucun. Et un effet
@@ -646,40 +655,6 @@ void ActorSounds::HearEffects(const SoundStage& scene, std::span<const LaunchedE
       }
     }
   }
-}
-
-void ActorSounds::Hum(const LaunchedEffect& effect, const ro::render::EffectSoundEntry& entry,
-                      std::uint32_t now_ms) {
-  // ⚠ L'ÉCHÉANCE EST LA VIE DE L'EFFET, pas celle de l'unité — nous ne savons
-  // rien d'elle ici. Et c'est suffisant : une unité au sol resème son effet plus
-  // souvent qu'il ne dure, donc chaque semis repousse l'échéance et le silence
-  // tombe peu après le dernier. Une durée inconnue rend ZÉRO, et un bourdon qui
-  // expire à l'instant où il naît ne sonne pas : l'essai tient l'invariant
-  // qu'aucun bruit périodique n'est dans ce cas.
-  const std::int32_t life_ticks = ro::render::EffectDurationTicks(effect.effect_id);
-  if (life_ticks <= 0) {
-    return;
-  }
-  const auto to_ms = [](std::int32_t ticks) {
-    return static_cast<std::uint32_t>(ticks) *
-           static_cast<std::uint32_t>(ro::render::kEffectTickMs);
-  };
-  const std::uint32_t until_ms = now_ms + to_ms(life_ticks);
-  const auto same = [&effect, &entry](const HummingEffect& hum) {
-    return hum.effect_id == effect.effect_id && hum.ground == effect.ground &&
-           hum.sound == entry.sound;
-  };
-  if (const auto found = std::ranges::find_if(humming_, same); found != humming_.end()) {
-    // ⚠ ON NE REMET PAS L'ÉCHÉANCE DU PROCHAIN COUP. Le client fait naître une
-    // instance neuve qui carillonne depuis son propre tic zéro, mais les deux se
-    // chevauchent : recaler à chaque semis ferait battre le bourdon au rythme de
-    // la RELANCE, treize fois trop lent, et c'est exactement le défaut qu'on
-    // corrige.
-    found->until_ms = until_ms;
-    return;
-  }
-  humming_.push_back({effect.effect_id, std::string(entry.sound), effect.ground,
-                      to_ms(entry.period_ticks), now_ms + to_ms(entry.delay_ticks), until_ms});
 }
 
 void ActorSounds::HearSkillUnits(const SoundStage& scene, std::span<const std::uint32_t> sown) {

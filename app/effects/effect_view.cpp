@@ -580,8 +580,17 @@ void EffectsInPlay::NoticeSkillUnitVisuals(const ro::sim::World& world, const Ma
         // Une attente NULLE : les semis nommés portent leur propre horloge.
         per_map_.sown_units.insert_or_assign(
             id, SownUnit{now_ms, 0, static_cast<std::uint16_t>(unit.unit_id), unit.cell});
+        // LE POSEUR, tel qu'il se tient : il vient de lancer la compétence qui
+        // pose l'unité, et un lanceur se tient sur sa case.
+        std::optional<glm::vec3> creator_ground;
+        if (const ro::sim::Actor* creator = world.Find(unit.creator_id); creator != nullptr) {
+          const ro::sim::CellPosition standing = ro::sim::StandingCell(*creator);
+          const std::array<float, 3> ground = GroundPositionAt(stage, standing.x, standing.y);
+          creator_ground = glm::vec3(ground[0], ground[1], ground[2]);
+        }
         PlayNamedUnit(id, static_cast<std::uint16_t>(unit.unit_id), unit.cell,
-                      ro::render::SkillUnitNamedMoment::kOnPlace, now_ms, unit.skill_level, &stage);
+                      ro::render::SkillUnitNamedMoment::kOnPlace, now_ms, unit.skill_level, &stage,
+                      creator_ground);
       }
       continue;
     }

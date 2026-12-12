@@ -220,6 +220,7 @@ add_library(ro_render STATIC
     src/effect_class_spheres.cpp
     src/effect_class_cane.cpp
     src/effect_class_flights.cpp
+    src/effect_class_ground.cpp
     src/effect_class_meteors.cpp
     src/effect_class_orbits.cpp
     src/effect_class_quads.cpp

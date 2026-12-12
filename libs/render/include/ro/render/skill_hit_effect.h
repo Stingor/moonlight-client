@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <span>
+#include <string_view>
 
 namespace ro::render {
 
@@ -161,5 +162,18 @@ struct SplashHitSkill {
 
 // L'effet qu'une unité au sol pose sur ce qu'elle touche, ou −1.
 [[nodiscard]] std::int32_t SkillUnitHitEffect(std::uint16_t skill_id);
+
+// 🔴 UN EFFET DE FRAPPE QUE LA CIBLE NE POSE PAS : elle le reconnaît au moment
+// de le poser, joue à sa place un son sur elle-même, et rien d'autre. C'est le
+// cas de celui de Deft Stab (2132), dont le fichier et le son de naissance ne
+// paraissent donc jamais à l'impact.
+inline constexpr std::int32_t kDeftStabHitEffect = 2132;
+inline constexpr std::string_view kDeftStabHitSound = "effect\\ABC_DEFT_STAB2.wav";
+
+// Le son que la cible joue à la place de cet effet de frappe, ou une chaîne vide
+// quand elle le pose.
+[[nodiscard]] constexpr std::string_view HitEffectSoundInstead(std::int32_t effect_id) {
+  return effect_id == kDeftStabHitEffect ? kDeftStabHitSound : std::string_view{};
+}
 
 }  // namespace ro::render

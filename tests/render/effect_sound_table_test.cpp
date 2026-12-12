@@ -18,6 +18,8 @@
 #include "ro/render/skill_impl.h"
 #include "ro/render/skill_sound_table.h"
 #include "ro/render/skill_unit_table.h"
+#include "ro/render/state_effect.h"
+#include "ro/render/str_effect_setup.h"
 
 // LE BRUIT D'UN EFFET : ce que le client joue quand un effet paraît.
 using ro::render::EffectSound;
@@ -325,7 +327,7 @@ TEST_CASE("Sons d'effet : un bruit PÉRIODIQUE dit sa période, et elle est tena
     REQUIRE(ro::render::EffectDurationIsKnown(table_entry.effect_id));
     CHECK(ro::render::EffectDurationTicks(table_entry.effect_id) > table_entry.period_ticks);
   }
-  CHECK(bourdons == 3);
+  CHECK(bourdons == 4);
 
   // Le portail prêt : quatorze tics, soit deux cent vingt-quatre millisecondes.
   const std::span<const EffectSoundEntry> portal = ro::render::EffectSounds(316);
@@ -345,6 +347,52 @@ TEST_CASE("Sons d'effet : un bruit PÉRIODIQUE dit sa période, et elle est tena
   const std::int32_t relance = ro::render::EffectDurationTicks(316) - unit->withhold_ticks;
   CHECK(relance == 192);
   CHECK(portal[0].period_ticks < relance);
+}
+
+TEST_CASE("Sons d'effet : le sol d'Abyss Square sonne à l'âge 29 puis tous les 64 tics",
+          "[render][effectsound]") {
+  // Le lecteur de `.str` le joue lui-même, une fois son compteur passé trente,
+  // tant que l'unité tient le sol. Son fichier boucle avec elle : c'est ce qui
+  // fait taire le bourdon au départ de l'unité, et non la durée de la table.
+  constexpr std::uint32_t kAbyssSquare = 2129;
+  const std::span<const EffectSoundEntry> square = ro::render::EffectSounds(kAbyssSquare);
+  REQUIRE(square.size() == 1);
+  CHECK(square[0].sound == "effect\\ABC_ABYSS_SQUARE.wav");
+  CHECK(square[0].delay_ticks == 29);
+  CHECK(square[0].period_ticks == 64);
+  CHECK_FALSE(square[0].at_listener);
+  const ro::render::StrEffectSetup* const setup = ro::render::StrEffectSetupFor(kAbyssSquare);
+  REQUIRE(setup != nullptr);
+  CHECK(setup->loops);
+  CHECK(setup->lives_with_owner);
+}
+
+TEST_CASE("Sons d'effet : Soul Link sonne à la naissance, puis son âme à l'âge 145, plus haut",
+          "[render][effectsound]") {
+  // Deux noms coréens que le relevé tronquait : l'effet restait muet.
+  constexpr std::uint32_t kSoulLink = 503;
+  const std::span<const EffectSoundEntry> link = ro::render::EffectSounds(kSoulLink);
+  REQUIRE(link.size() == 2);
+  CHECK(link[0].sound == "effect\\T_캐스팅.wav");
+  CHECK(link[0].delay_ticks == 0);
+  CHECK(link[0].listener_height == 0);
+  CHECK(link[1].sound == "effect\\T_영혼.wav");
+  CHECK(link[1].delay_ticks == 145);
+  CHECK(link[1].listener_height == 50);
+  CHECK(ro::render::EffectDurationTicks(kSoulLink) > 145);
+}
+
+TEST_CASE("Sons d'état : Gravity Control sonne à la pose seulement, comme la bouche d'égout",
+          "[render][effectsound]") {
+  // Un nom coréen que le relevé ne lit pas, lu à la main.
+  CHECK(ro::render::StateSoundFor(1050) == "effect\\t_캐스팅.wav");
+  // 🔴 À LA LEVÉE, SEUL CE QUE LE CLIENT Y JOUE : la bouche d'égout et Gravity
+  // Control ne sonnent qu'à la pose, le rebond et la cécité aux deux instants.
+  CHECK_FALSE(ro::render::StateSoundOnRelease(422));
+  CHECK_FALSE(ro::render::StateSoundOnRelease(1050));
+  CHECK(ro::render::StateSoundOnRelease(134));
+  CHECK(ro::render::StateSoundOnRelease(152));
+  CHECK_FALSE(ro::render::StateSoundOnRelease(0));
 }
 
 TEST_CASE("un bruit posé sur l'auditeur ne se place pas sur l'effet", "[render][sound]") {

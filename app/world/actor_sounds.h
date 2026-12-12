@@ -404,6 +404,10 @@ class ActorSounds {
     std::uint32_t period_ms = 0;
     std::uint32_t next_due_ms = 0;
     std::uint32_t until_ms = 0;
+    // ⚠ EN QUEUE. L'ACTEUR OU L'UNITÉ dont le départ le fait taire, quand son
+    // effet boucle tant que ce porteur est là — le sol d'Abyss Square n'est
+    // semé qu'une fois et vit autant que l'unité. Zéro : seule l'échéance compte.
+    std::uint32_t lives_with_id = 0;
   };
   std::vector<HummingEffect> humming_;
 

@@ -761,9 +761,9 @@ TEST_CASE("le paquet d'etat cree aussi, et il ne redit pas la pose") {
   };
   CHECK(std::ranges::count_if(ro::render::StatePacketEffectTable(), redit) == 6);
   CHECK(ro::render::StatePacketEffectTable().size() == 11);
-  // Et les quatre sons, chemins compris : le client les écrit en CP949, et un
-  // décodage manqué les tronquait à « effect\ ». Le rebond est lu à la main.
-  REQUIRE(ro::render::StateSoundTable().size() == 4);
+  // Et les cinq sons, chemins compris : le client les écrit en CP949, et un
+  // décodage manqué les tronquait à « effect\ ». Voir `effect_sound_table_test`.
+  REQUIRE(ro::render::StateSoundTable().size() == 5);
   CHECK(ro::render::StateSoundFor(422) == "effect\\manhole.wav");
   CHECK(ro::render::StateSoundFor(134) == "effect\\T_벽튕김.wav");
   CHECK(ro::render::StateSoundFor(182) == "lava_golem_move.wav");

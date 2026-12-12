@@ -1,11 +1,14 @@
 // LES CLASSES QUI FONT VOLER UN `.str` : Triangle Shot, Cart Cannon, Axe
-// Boomerang et Shield Shooting, les jets d'Acidified Zone.
+// Boomerang et Shield Shooting, les jets d'Acidified Zone, le shuriken de
+// Fuuma Shouaku.
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -311,6 +314,88 @@ class AcidifiedThrow final : public EffectClassInstance {
   bool alive_ = true;
 };
 
+// ── Fuuma Shouaku (2352) ─────────────────────────────────────────────────────
+//
+// UN SHURIKEN QUI VOLE DU POSEUR À L'UNITÉ, deux unités par tic, tourné à
+// l'écran vers elle ; à l'arrivée il disparaît et un tourbillon bouclé naît sur
+// l'unité, avec son bruit au tic d'après. L'instance vit autant que l'unité.
+//
+// 🔴 LE TOURBILLON RAMÈNE L'ÂGE EN ARRIÈRE : chaque fois que son fichier repart
+// de sa première image, l'âge redevient celui de l'arrivée, et le bruit daté du
+// tic d'après sonne de nouveau. Il sonne donc à chaque tour du tourbillon — et
+// deux tics de suite au premier, puisque ce retour en arrière tombe aussi le tic
+// qui suit sa naissance.
+constexpr std::string_view kFuumaShuriken =
+    "SHINKIRO_SHIRANUI\\SS_FUUMASHOUAKU\\fuumashouaku\\fuumashouaku.str";
+constexpr std::string_view kFuumaWhirl =
+    "SHINKIRO_SHIRANUI\\SS_FUUMASHOUAKU\\fuumashouaku_00\\fuumashouaku_00.str";
+constexpr std::string_view kFuumaSound = "effect\\SHINKIRO_SHIRANUI\\SS_FUUMASHOUAKU.wav";
+constexpr float kFuumaStep = 2.0F;
+constexpr float kFuumaTicksPerUnit = 0.5F;
+constexpr std::int32_t kWhirlRestartedCounter = 1;
+
+class FuumaShouaku final : public EffectClassInstance {
+ public:
+  FuumaShouaku(const EffectClassBirth& birth, const EffectClassView& view)
+      : EffectClassInstance(birth) {
+    reused_on_same_owner_ = true;
+    const glm::vec3 target = bound_position_.value_or(position_);
+    const glm::vec3 course = target - position_;
+    const float length = glm::length(course);
+    travel_ticks_ = static_cast<std::int32_t>(length * kFuumaTicksPerUnit);
+    if (length > 0.0F) {
+      step_ = course / length * kFuumaStep;
+    }
+    shuriken_ = EffectClassStrHost{};
+    shuriken_->path = std::string(kFuumaShuriken);
+    shuriken_->position = position_;
+    shuriken_->spin_degrees = ScreenAngleDegrees(view, position_, target).value_or(0.0F);
+    whirl_place_ = target;
+  }
+  [[nodiscard]] bool Alive(const EffectClassTick& tick) const override {
+    return tick.owner_present;
+  }
+  void Draw(const EffectClassView& /*view*/, EffectClassOutput& output) const override {
+    if (shuriken_.has_value()) {
+      DrawEffectClassStrHost(*shuriken_, output);
+    }
+    if (whirl_.has_value()) {
+      DrawEffectClassStrHost(*whirl_, output);
+    }
+  }
+
+ protected:
+  void Update(const EffectClassTick& tick, EffectClassOutput& /*output*/) override {
+    if (age_ >= travel_ticks_) {
+      if (!whirl_.has_value()) {
+        shuriken_.reset();
+        whirl_ = EffectClassStrHost{};
+        whirl_->path = std::string(kFuumaWhirl);
+        whirl_->position = whirl_place_;
+        whirl_->loops = true;
+        QueueSound(kFuumaSound, travel_ticks_ + 1);
+      } else if (whirl_->counter == kWhirlRestartedCounter) {
+        age_ = travel_ticks_;
+      }
+    } else if (shuriken_.has_value()) {
+      shuriken_->position += step_;
+    }
+    if (shuriken_.has_value()) {
+      static_cast<void>(AdvanceEffectClassStrHost(*shuriken_, tick));
+    }
+    if (whirl_.has_value()) {
+      static_cast<void>(AdvanceEffectClassStrHost(*whirl_, tick));
+    }
+  }
+
+ private:
+  std::optional<EffectClassStrHost> shuriken_;
+  std::optional<EffectClassStrHost> whirl_;
+  glm::vec3 step_{0.0F};
+  glm::vec3 whirl_place_{0.0F};
+  std::int32_t travel_ticks_ = 0;
+};
+
 }  // namespace
 
 std::unique_ptr<EffectClassInstance> MakeTriangleShot(const EffectClassBirth& birth,
@@ -326,6 +411,11 @@ std::unique_ptr<EffectClassInstance> MakeCartCannon(const EffectClassBirth& birt
 std::unique_ptr<EffectClassInstance> MakeAxeBoomerang(const EffectClassBirth& birth,
                                                       const EffectClassView& /*view*/) {
   return std::make_unique<AxeBoomerang>(birth);
+}
+
+std::unique_ptr<EffectClassInstance> MakeFuumaShouaku(const EffectClassBirth& birth,
+                                                      const EffectClassView& view) {
+  return std::make_unique<FuumaShouaku>(birth, view);
 }
 
 std::unique_ptr<EffectClassInstance> MakeAcidifiedThrow(const EffectClassBirth& birth,

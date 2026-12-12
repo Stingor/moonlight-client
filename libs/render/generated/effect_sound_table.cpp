@@ -16,9 +16,9 @@
 // pour Impositio Manus —, et un effet peut en jouer plusieurs à des tics
 // différents. Le tic se lit dans les GARDES de chaque appel :
 // scripts/client_effect_sound_ticks.json, interprété par scripts/tics_des_sons.py.
-// Ici 191 rangées sonnent après la naissance. C'est ce qui lève le refus des
+// Ici 192 rangées sonnent après la naissance. C'est ce qui lève le refus des
 // effets à plusieurs bruits : 128 en restaient écartés faute de savoir lequel
-// jouer, 471 appels restent non résolus (switch sur l'âge, nom non lu) et 3
+// jouer, 469 appels restent non résolus (switch sur l'âge, nom non lu) et 4
 // appels sont PÉRIODIQUES : leur rangée porte sa période, et le lecteur les
 // rejoue tant que l'effet vit — sauf ceux dont le SEMIS se charge déjà, voir
 // `EffectNodePattern::sound_at_sowing`.
@@ -56,7 +56,7 @@ namespace {
 //
 // Les 7 noms que le client FORME au tirage gardent leur `%d`, et le nombre
 // de fichiers entre lesquels il tire : chaque appel tire à neuf.
-constexpr std::array<EffectSoundEntry, 704> kEffectSounds = {{
+constexpr std::array<EffectSoundEntry, 707> kEffectSounds = {{
     {1, "effect\\EF_hit2.wav", 0},
     {2, "effect\\EF_hit3.wav", 0},
     {3, "effect\\EF_hit4.wav", 0},
@@ -304,6 +304,8 @@ constexpr std::array<EffectSoundEntry, 704> kEffectSounds = {{
     {496, "effect\\black_maximize_power_sword_bic.wav", 0},
     {501, "effect\\EF_BeginSpell.wav", 0},
     {502, "effect\\EF_BeginSpell.wav", 0},
+    {503, "effect\\T_캐스팅.wav", 0},
+    {503, "effect\\T_영혼.wav", 145, 0, 0, false, 50},
     {505, "effect\\priest_suffragium.wav", 0},
     {509, "effect\\vallentine.wav", 0},
     {510, "effect\\EF_BeginSpell.wav", 0},
@@ -698,6 +700,7 @@ constexpr std::array<EffectSoundEntry, 704> kEffectSounds = {{
     {2122, "effect\\TR_MUSICAL_INTERLUDE.wav", 0},
     {2123, "effect\\ef_beginspell.wav", 0},
     {2127, "effect\\ef_beginspell.wav", 0},
+    {2129, "effect\\ABC_ABYSS_SQUARE.wav", 29, 64},
     {2132, "effect\\ABC_DEFT_STAB1.wav", 0},
     {2133, "effect\\EM_TERRA_DRIVE.wav", 0},
     {2136, "effect\\EF_BeginSpell.wav", 0},

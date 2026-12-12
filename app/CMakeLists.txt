@@ -2099,6 +2099,7 @@ add_library(moonclient_dolleffects STATIC
     items/item_doll.cpp
     world/actor_footprints.cpp
     world/actor_sounds.cpp
+    world/actor_sounds_hum.cpp
     world/actor_sounds_fallback.cpp
     world/actor_view.cpp
     world/item_drops.cpp)
