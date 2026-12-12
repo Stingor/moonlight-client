@@ -36,6 +36,8 @@ constexpr std::uint32_t kViolin = 1901;
 constexpr std::uint32_t kRope = 1950;
 constexpr std::uint32_t kBareWeapon = 1100;
 constexpr std::uint32_t kBareCard = 4002;
+constexpr std::uint32_t kGradableArmor = 450169;
+constexpr std::uint32_t kUngradableWeapon = 1102;
 constexpr std::uint32_t kBareMonster = 1001;
 
 constexpr std::string_view kItemDb = R"yaml(# Les objets du serveur
@@ -271,6 +273,16 @@ Body:
     AegisName: Bare_Card
     Name: Bare Card
     Type: Card
+  - Id: 450169
+    AegisName: Star_Armor_Of_Pow
+    Name: Nebula Armor of Power
+    Type: Armor
+    Gradable: true
+  - Id: 1102
+    AegisName: Ungradable_Weapon
+    Name: Ungradable Weapon
+    Type: Weapon
+    Gradable: false
 )yaml";
 
 constexpr std::string_view kBareMobDb = R"yaml(Header:
@@ -326,6 +338,11 @@ TEST_CASE("Base de données : un champ omis se relit au défaut du serveur", "[v
   CHECK(weapon->sub_type == ro::vfs::kServerWeaponDefaultSubType);
   CHECK(weapon->gender == ro::vfs::kServerItemDefaultGender);
   CHECK(read->FindItem(kBareCard)->sub_type == ro::vfs::kServerCardDefaultSubType);
+  // Sans `Gradable`, une arme prend un grade et rien d'autre ; écrit, il tranche.
+  CHECK(weapon->gradable);
+  CHECK_FALSE(ring->gradable);
+  CHECK(read->FindItem(kGradableArmor)->gradable);
+  CHECK_FALSE(read->FindItem(kUngradableWeapon)->gradable);
 
   const ro::vfs::ServerMonster* bare = read->FindMonster(kBareMonster);
   REQUIRE(bare != nullptr);

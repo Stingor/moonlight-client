@@ -137222,7 +137222,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bPow)/15);
+      .@param = (readparam(bStr)/15);
       .@g = getenchantgrade();
       bonus bShortAtkRate,.@param;
       bonus bBaseAtk,5*.@param;
@@ -137248,7 +137248,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bPow)/15);
+      .@param = (readparam(bStr)/15);
       .@g = getenchantgrade();
       bonus bShortAtkRate,.@param;
       bonus bBaseAtk,7*.@param;
@@ -137274,7 +137274,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bPow)/15);
+      .@param = (readparam(bStr)/15);
       .@g = getenchantgrade();
       bonus bShortAtkRate,2*.@param;
       bonus bBaseAtk,15*.@param;
@@ -137300,7 +137300,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bSta)/15);
+      .@param = (readparam(bVit)/15);
       .@g = getenchantgrade();
       bonus bMaxHPrate,.@param;
       bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
@@ -137326,7 +137326,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bSta)/15);
+      .@param = (readparam(bVit)/15);
       .@g = getenchantgrade();
       bonus bMaxHPrate,2*.@param;
       bonus bNearAtkDef,80*(2*.@param)/((2*.@param)+400); bonus bLongAtkDef,80*(2*.@param)/((2*.@param)+400);
@@ -137352,7 +137352,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bSta)/15);
+      .@param = (readparam(bVit)/15);
       .@g = getenchantgrade();
       bonus bMaxHPrate,3*.@param;
       bonus bNearAtkDef,80*(4*.@param)/((4*.@param)+400); bonus bLongAtkDef,80*(4*.@param)/((4*.@param)+400);
@@ -137378,7 +137378,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bCon)/15);
+      .@param = (readparam(bDex)/15);
       .@g = getenchantgrade();
       bonus bLongAtkRate,.@param;
       bonus bBaseAtk,5*.@param;
@@ -137404,7 +137404,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bCon)/15);
+      .@param = (readparam(bDex)/15);
       .@g = getenchantgrade();
       bonus bLongAtkRate,2*.@param;
       bonus bBaseAtk,7*.@param;
@@ -137430,7 +137430,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bCon)/15);
+      .@param = (readparam(bDex)/15);
       .@g = getenchantgrade();
       bonus bLongAtkRate,2*.@param;
       bonus bBaseAtk,15*.@param;
@@ -137456,7 +137456,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bCrt)/15);
+      .@param = (readparam(bLuk)/15);
       .@g = getenchantgrade();
       bonus bCritAtkRate,.@param;
       bonus bBaseAtk,5*.@param;
@@ -137482,7 +137482,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bCrt)/15);
+      .@param = (readparam(bLuk)/15);
       .@g = getenchantgrade();
       bonus bCritAtkRate,2*.@param;
       bonus bBaseAtk,7*.@param;
@@ -137508,7 +137508,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bCrt)/15);
+      .@param = (readparam(bLuk)/15);
       .@g = getenchantgrade();
       bonus bCritAtkRate,3*.@param;
       bonus bBaseAtk,15*.@param;
@@ -137534,7 +137534,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bSpl)/15);
+      .@param = (readparam(bInt)/15);
       .@g = getenchantgrade();
       bonus2 bMagicAtkEle,Ele_All,.@param;
       bonus bMatk,5*.@param;
@@ -137560,7 +137560,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bSpl)/15);
+      .@param = (readparam(bInt)/15);
       .@g = getenchantgrade();
       bonus2 bMagicAtkEle,Ele_All,2*.@param;
       bonus bMatk,7*.@param;
@@ -137586,7 +137586,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bSpl)/15);
+      .@param = (readparam(bInt)/15);
       .@g = getenchantgrade();
       bonus2 bMagicAtkEle,Ele_All,3*.@param;
       bonus bMatk,15*.@param;
@@ -137612,7 +137612,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bWis)/15);
+      .@param = (readparam(bInt)/15);
       .@g = getenchantgrade();
       bonus bMaxSPrate,.@param;
       bonus bHealPower,.@param;
@@ -137640,7 +137640,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bWis)/15);
+      .@param = (readparam(bInt)/15);
       .@g = getenchantgrade();
       bonus bMaxSPrate,.@param;
       bonus bHealPower,3*.@param;
@@ -137668,7 +137668,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      .@param = (readparam(bWis)/15);
+      .@param = (readparam(bInt)/15);
       .@g = getenchantgrade();
       bonus bMaxSPrate,2*.@param;
       bonus bHealPower,5*.@param;
@@ -144693,8 +144693,8 @@ Body:
       bonus2 bAddRace,RC_All,5;
       bonus2 bAddRace,RC_Player_Human,-5;
       bonus2 bAddRace,RC_Player_Doram,-5;
-      bonus2 bAddClass,Class_All,(readparam(bPow)/20);
-      bonus bBaseAtk,5*(readparam(bCon)/20);
+      bonus2 bAddClass,Class_All,(readparam(bStr)/20);
+      bonus bBaseAtk,5*(readparam(bDex)/20);
   - Id: 313029
     AegisName: Star_Cluster_Of_Luk1
     Name: Star Cluster of Luck 1Lv
@@ -144704,8 +144704,8 @@ Body:
       bonus2 bAddRace,RC_All,5;
       bonus2 bAddRace,RC_Player_Human,-5;
       bonus2 bAddRace,RC_Player_Doram,-5;
-      bonus2 bAddClass,Class_All,(readparam(bPow)/20);
-      bonus bBaseAtk,5*(readparam(bCrt)/20);
+      bonus2 bAddClass,Class_All,(readparam(bStr)/20);
+      bonus bBaseAtk,5*(readparam(bLuk)/20);
   - Id: 313034
     AegisName: Star_Cluster_Of_Int1
     Name: Star Cluster of Intelligence 1Lv
@@ -144715,8 +144715,8 @@ Body:
       bonus2 bMagicAddRace,RC_All,5;
       bonus2 bMagicAddRace,RC_Player_Human,-5;
       bonus2 bMagicAddRace,RC_Player_Doram,-5;
-      bonus2 bMagicAddClass,Class_All,(readparam(bSpl)/20);
-      bonus bMatk,5*(readparam(bCon)/20);
+      bonus2 bMagicAddClass,Class_All,(readparam(bInt)/20);
+      bonus bMatk,5*(readparam(bDex)/20);
   - Id: 313039
     AegisName: Star_Cluster_Of_Res1
     Name: Star Cluster of Resistance 1Lv
@@ -144725,8 +144725,8 @@ Body:
     Script: |
       bonus bMagicAtkDef,2;
       bonus bNearAtkDef,2; bonus bLongAtkDef,2;
-      bonus bDef,10*(readparam(bSta)/20);
-      bonus bMdef,5*(readparam(bWis)/20);
+      bonus bDef,10*(readparam(bVit)/20);
+      bonus bMdef,5*(readparam(bInt)/20);
   - Id: 400020
     AegisName: C_BeachBall
     Name: Costume Beachball
@@ -144976,7 +144976,7 @@ Body:
     Weight: 200
     Slots: 1
     Locations: {Head_Top: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 150
     Refineable: true
     Gradable: true
@@ -145028,7 +145028,7 @@ Body:
     Defense: 1
     Slots: 1
     Locations: {Head_Top: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 150
     Refineable: true
     Gradable: true
@@ -145341,7 +145341,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Head_Top: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 150
     Refineable: true
     Gradable: true
@@ -145391,7 +145391,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Head_Top: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 150
     Refineable: true
     Gradable: true
@@ -151396,7 +151396,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -151428,7 +151428,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -151459,7 +151459,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Script: |
@@ -151481,7 +151481,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Script: |
@@ -151504,7 +151504,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Script: |
@@ -151526,7 +151526,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Gradable: true
@@ -151572,7 +151572,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Gradable: true
@@ -151617,7 +151617,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Gradable: true
@@ -151663,7 +151663,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Gradable: true
@@ -151709,7 +151709,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Gradable: true
@@ -151755,7 +151755,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Refineable: true
     Gradable: true
@@ -151895,7 +151895,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -151917,7 +151917,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -151939,7 +151939,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -151968,7 +151968,7 @@ Body:
     Defense: 12
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -151996,7 +151996,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -152022,7 +152022,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -152048,7 +152048,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -152075,7 +152075,7 @@ Body:
     Defense: 14
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -152106,7 +152106,7 @@ Body:
     Defense: 14
     Slots: 1
     Locations: {Armor: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -152136,7 +152136,7 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Left_Hand: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     View: 1
@@ -152163,7 +152163,7 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Left_Hand: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     View: 1
@@ -152193,7 +152193,7 @@ Body:
     Slots: 1
     Jobs: {Crusader: true}
     Locations: {Left_Hand: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Gradable: true
@@ -152260,7 +152260,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Left_Hand: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     View: 1
@@ -152397,7 +152397,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Gradable: true
@@ -152425,7 +152425,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Gradable: true
@@ -152453,7 +152453,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Gradable: true
@@ -152483,7 +152483,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Gradable: true
@@ -152512,7 +152512,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Gradable: true
@@ -152541,7 +152541,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Gradable: true
@@ -152609,7 +152609,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -152633,7 +152633,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -152656,7 +152656,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -152684,7 +152684,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -152713,7 +152713,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Shoes: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -152875,7 +152875,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -152899,7 +152899,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -152924,7 +152924,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -152948,7 +152948,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -153191,7 +153191,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -153214,7 +153214,7 @@ Body:
     Defense: 6
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -153471,7 +153471,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -153499,7 +153499,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -153679,7 +153679,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Script: |
@@ -153709,7 +153709,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Script: |
@@ -153739,7 +153739,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Script: |
@@ -153770,7 +153770,7 @@ Body:
     Defense: 7
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Script: |
@@ -153802,7 +153802,7 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -153833,7 +153833,7 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -153864,7 +153864,7 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -153896,7 +153896,7 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Garment: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
@@ -155156,7 +155156,7 @@ Body:
     Weight: 500
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
   - Id: 490132
     AegisName: Signet_Of_Pow_Star
@@ -155168,7 +155168,7 @@ Body:
     Defense: 10
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155184,7 +155184,7 @@ Body:
     Defense: 10
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155200,7 +155200,7 @@ Body:
     Defense: 10
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155216,7 +155216,7 @@ Body:
     Defense: 10
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155232,7 +155232,7 @@ Body:
     Defense: 10
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155248,7 +155248,7 @@ Body:
     Defense: 10
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 240
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155263,7 +155263,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Script: |
       bonus2 bAddClass,Class_All,7;
@@ -155277,7 +155277,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Script: |
       bonus2 bAddClass,Class_All,7;
@@ -155291,7 +155291,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Script: |
       bonus bMatkRate,7;
@@ -155305,7 +155305,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 210
     Script: |
       bonus bMatkRate,7;
@@ -155325,7 +155325,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Script: |
       bonus2 bAddClass,Class_All,8;
@@ -155339,7 +155339,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Script: |
       bonus2 bAddClass,Class_All,8;
@@ -155353,7 +155353,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Script: |
       bonus bMatkRate,8;
@@ -155367,7 +155367,7 @@ Body:
     Weight: 100
     Slots: 1
     Locations: {Right_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 230
     Script: |
       bonus bMatkRate,8;
@@ -155381,7 +155381,7 @@ Body:
     Weight: 500
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155396,7 +155396,7 @@ Body:
     Weight: 500
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155411,7 +155411,7 @@ Body:
     Weight: 500
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155426,7 +155426,7 @@ Body:
     Weight: 500
     Slots: 1
     Locations: {Left_Accessory: true}
-    ArmorLevel: 1
+    ArmorLevel: 2
     EquipLevelMin: 250
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
@@ -155517,7 +155517,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,250;
       .@g = getenchantgrade();
@@ -155557,7 +155556,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -155598,7 +155596,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -155710,7 +155707,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,220;
       .@g = getenchantgrade();
@@ -155760,7 +155756,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156012,7 +156007,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156051,7 +156045,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156090,7 +156083,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,160;
       .@g = getenchantgrade();
@@ -156168,7 +156160,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156475,7 +156466,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156604,7 +156594,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156643,7 +156632,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156717,7 +156705,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -156940,7 +156927,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,215;
       .@g = getenchantgrade();
@@ -156984,7 +156970,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,215;
       .@g = getenchantgrade();
@@ -157195,7 +157180,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,200;
       .@g = getenchantgrade();
@@ -157244,7 +157228,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,200;
       .@g = getenchantgrade();
@@ -157293,7 +157276,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,210;
       .@g = getenchantgrade();
@@ -157369,7 +157351,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -157417,7 +157398,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -157558,7 +157538,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,215;
       .@g = getenchantgrade();
@@ -157606,7 +157585,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,250;
       .@g = getenchantgrade();
@@ -157652,7 +157630,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,180;
       .@g = getenchantgrade();
@@ -157804,7 +157781,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,210;
       .@g = getenchantgrade();
@@ -157975,7 +157951,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,220;
       .@g = getenchantgrade();
@@ -158025,7 +158000,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,205;
       .@g = getenchantgrade();
@@ -158190,7 +158164,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -158233,7 +158206,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -158272,7 +158244,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -158378,7 +158349,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -158426,7 +158396,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -158619,7 +158588,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,250;
       .@g = getenchantgrade();
@@ -158660,7 +158628,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -158770,7 +158737,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -158819,7 +158785,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,210;
       .@g = getenchantgrade();
@@ -158985,7 +158950,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,250;
       .@g = getenchantgrade();
@@ -159026,7 +158990,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159136,7 +159099,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159185,7 +159147,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,210;
       .@g = getenchantgrade();
@@ -159318,7 +159279,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159361,7 +159321,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159403,7 +159362,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,190;
       .@g = getenchantgrade();
@@ -159518,7 +159476,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159567,7 +159524,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159829,7 +159785,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159871,7 +159826,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -159944,7 +159898,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160129,7 +160082,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160172,7 +160124,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160282,7 +160233,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160330,7 +160280,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160466,7 +160415,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160510,7 +160458,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160742,7 +160689,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160813,7 +160759,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -160941,7 +160886,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,300;
       .@g = getenchantgrade();
@@ -160989,7 +160933,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,300;
       .@g = getenchantgrade();
@@ -161033,7 +160976,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,300;
       .@g = getenchantgrade();
@@ -161146,7 +161088,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,340;
       .@g = getenchantgrade();
@@ -161196,7 +161137,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       bonus bMatk,340;
       .@g = getenchantgrade();
@@ -161392,7 +161332,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161441,7 +161380,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161608,7 +161546,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161647,7 +161584,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161686,7 +161622,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161728,7 +161663,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 230
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161767,7 +161701,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 190
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161906,7 +161839,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -161954,7 +161886,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -162003,7 +161934,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -162230,7 +162160,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -162389,7 +162318,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -162576,7 +162504,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -162734,7 +162661,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
@@ -162889,7 +162815,6 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 210
     Refineable: true
-    Gradable: true
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();

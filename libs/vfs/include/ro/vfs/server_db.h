@@ -61,7 +61,8 @@ inline constexpr std::uint32_t kDropRateWhole = 10000;
 // sans `Jobs`, tous ; sans `Classes`, toutes ; sans `SubType`, le sous-type 0 de son type ; sans
 // `Gender`, les deux ; puis, écrit ou non, le genre que le serveur IMPOSE aux
 // instruments (hommes), aux fouets et aux anneaux de mariage. `EquipLevelMax`
-// est écrit quand il borne : zéro dit qu'il ne borne pas.
+// est écrit quand il borne : zéro dit qu'il ne borne pas. Sans `Gradable`, une
+// arme prend un grade et rien d'autre.
 inline constexpr std::string_view kServerItemDefaultType = "Etc";
 inline constexpr std::uint16_t kServerItemDefaultEquipLevelMin = 1;
 inline constexpr std::string_view kServerItemDefaultJob = "All";
@@ -113,6 +114,8 @@ struct ServerItem {
   // Zéro : la base ne borne pas.
   std::uint16_t equip_level_max = 0;
   bool refineable = false;
+  // Le serveur accepte d'en monter le grade.
+  bool gradable = false;
   std::uint32_t view = 0;
   // `Delay: {Duration}` : le temps avant de pouvoir réemployer l'objet. Zéro :
   // aucun délai.

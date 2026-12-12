@@ -48,7 +48,7 @@ inline constexpr std::size_t kItemSheetEditorScriptBytes = 8192;
 // leur type.
 inline constexpr int kItemSheetMostSlots = 4;
 inline constexpr int kItemSheetMostWeaponLevel = 4;
-inline constexpr int kItemSheetMostArmorLevel = 1;
+inline constexpr int kItemSheetMostArmorLevel = 2;
 inline constexpr int kItemSheetMostNumber = 2147483647;
 
 struct ItemSheetServerNumber {

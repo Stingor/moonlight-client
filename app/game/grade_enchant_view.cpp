@@ -28,15 +28,21 @@ constexpr std::size_t kSceneTexts = 12;
 
 [[nodiscard]] std::string RiskText(const ro::sim::GradeEnchantStake& stake) {
   if (stake.breaks) {
-    return ro::core::Tr("l'arme est détruite si l'amélioration échoue");
+    return ro::core::Tr("la pièce est détruite si l'amélioration échoue");
   }
   if (stake.downgrades) {
     return ro::core::Tr("le raffinement baisse si l'amélioration échoue");
   }
-  return ro::core::Tr("sans risque pour l'arme");
+  return ro::core::Tr("sans risque pour la pièce");
 }
 
 }  // namespace
+
+GradeEnchantRefusal JudgeGradePieceOf(const GradeEnchantLooks& looks, const InventoryItem& item) {
+  const std::optional<bool> table_gradable =
+      looks.gradable_of ? looks.gradable_of(item.item_id) : std::nullopt;
+  return ro::sim::JudgeGradePiece(item, table_gradable);
+}
 
 std::string GradeEnchantRefusalText(GradeEnchantRefusal refusal, std::string_view item_name) {
   switch (refusal) {
@@ -47,21 +53,21 @@ std::string GradeEnchantRefusalText(GradeEnchantRefusal refusal, std::string_vie
     case GradeEnchantRefusal::kWaiting:
       return ro::core::Tr("En attente de la réponse du serveur.");
     case GradeEnchantRefusal::kNothingChosen:
-      return ro::core::Tr("Choisissez l'arme à améliorer.");
+      return ro::core::Tr("Choisissez la pièce à améliorer.");
     case GradeEnchantRefusal::kPieceGone:
-      return ro::core::Tr("L'arme choisie n'est plus dans l'inventory.");
+      return ro::core::Tr("La pièce choisie n'est plus dans l'inventory.");
     case GradeEnchantRefusal::kNotGradable:
-      return ro::core::Tr("Seules les armes prennent un grade.");
+      return ro::core::Tr("Seules les armes et certaines armures prennent un grade.");
     case GradeEnchantRefusal::kWorn:
-      return ro::core::Tr("Cette arme est portée : ôtez-la d'abord.");
+      return ro::core::Tr("Cette pièce est portée : ôtez-la d'abord.");
     case GradeEnchantRefusal::kUnidentified:
-      return ro::core::Tr("Cette arme n'est pas identifiée.");
+      return ro::core::Tr("Cette pièce n'est pas identifiée.");
     case GradeEnchantRefusal::kTopGrade:
-      return ro::core::Tr("Cette arme a déjà le grade le plus haut.");
+      return ro::core::Tr("Cette pièce a déjà le grade le plus haut.");
     case GradeEnchantRefusal::kAwaitingOffer:
       return ro::core::Tr("Le serveur évalue la pièce…");
     case GradeEnchantRefusal::kLevelUnsupported:
-      return ro::core::Tr("Ce niveau d'arme ne prend pas de grade.");
+      return ro::core::Tr("Ce niveau d'équipement ne prend pas de grade.");
     case GradeEnchantRefusal::kRefineTooLow:
       return ro::core::Tr("Raffinement insuffisant pour ce grade.");
     case GradeEnchantRefusal::kNoSuchStake:
@@ -78,15 +84,15 @@ std::string GradeEnchantRefusalText(GradeEnchantRefusal refusal, std::string_vie
 std::string GradeEnchantResultText(GradeEnchantResult result) {
   switch (result) {
     case GradeEnchantResult::kSucceeded:
-      return ro::core::Tr("Le grade de l'arme monte !");
+      return ro::core::Tr("Le grade de la pièce monte !");
     case GradeEnchantResult::kFailed:
       return ro::core::Tr("L'amélioration a échoué.");
     case GradeEnchantResult::kDowngraded:
       return ro::core::Tr("L'amélioration a échoué : le raffinement baisse.");
     case GradeEnchantResult::kBroken:
-      return ro::core::Tr("L'amélioration a échoué : l'arme est détruite.");
+      return ro::core::Tr("L'amélioration a échoué : la pièce est détruite.");
     case GradeEnchantResult::kProtected:
-      return ro::core::Tr("L'amélioration a échoué, mais l'arme est protégée.");
+      return ro::core::Tr("L'amélioration a échoué, mais la pièce est protégée.");
   }
   return ro::core::Tr("L'amélioration a échoué.");
 }
@@ -148,7 +154,7 @@ void GradeEnchantViewComposer::ComposeChoice(const GradeEnchantScene& scene) {
       Printed(ro::core::Tr("Grade : %s, puis %s"), GradeLetter(item->grade).c_str(),
               GradeLetter(static_cast<std::uint8_t>(item->grade + 1)).c_str()));
   // UNE PIÈCE QUE LE SERVEUR N'ADMET PLUS ne recevra pas de proposition.
-  if (const GradeEnchantRefusal refusal = ro::sim::JudgeGradePiece(*item);
+  if (const GradeEnchantRefusal refusal = JudgeGradePieceOf(scene.looks, *item);
       refusal != GradeEnchantRefusal::kNone) {
     view_.step = {};
     view_.offer_ready = true;
@@ -208,10 +214,10 @@ void GradeEnchantViewComposer::ComposeTexts(const GradeEnchantScene& scene) {
         static_cast<int>(ro::sim::GradeEnchantChance(*offer, scene.attempt.blessing_steps)));
     if (stake.breaks) {
       confirmation += "\n";
-      confirmation += ro::core::Tr("En cas d'échec, l'arme est détruite.");
+      confirmation += ro::core::Tr("En cas d'échec, la pièce est détruite.");
     }
     confirmation += "\n";
-    confirmation += ro::core::Tr("Une réussite ramène l'arme à +0.");
+    confirmation += ro::core::Tr("Une réussite ramène la pièce à +0.");
   }
   view_.confirmation = texts_.emplace_back(std::move(confirmation));
 
@@ -236,7 +242,7 @@ const ro::ui::GradeEnchantView& GradeEnchantViewComposer::Compose(const GradeEnc
   stakes_.clear();
 
   for (const InventoryItem& item : held) {
-    const GradeEnchantRefusal refusal = ro::sim::JudgeGradePiece(item);
+    const GradeEnchantRefusal refusal = JudgeGradePieceOf(scene.looks, item);
     if (refusal == GradeEnchantRefusal::kNotGradable) {
       continue;
     }

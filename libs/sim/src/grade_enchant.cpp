@@ -3,6 +3,7 @@
 #include "ro/sim/grade_enchant.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 #include "ro/sim/equip_location.h"
@@ -11,10 +12,12 @@
 
 namespace ro::sim {
 
-GradeEnchantRefusal JudgeGradePiece(const InventoryItem& item) {
-  // ⚠ L'ARME D'OMBRE ARRIVE COMME UNE ARME, mais le serveur ne lui connaît aucun
-  // grade : il ne répondrait pas.
-  if (item.type != kGradeWeaponType || IsShadowLocation(item.wearable_at)) {
+GradeEnchantRefusal JudgeGradePiece(const InventoryItem& item, std::optional<bool> table_gradable) {
+  // ⚠ L'ÉQUIPEMENT D'OMBRE ARRIVE COMME UNE ARME OU UNE ARMURE, mais le serveur ne
+  // lui connaît aucun grade : il ne répondrait pas.
+  const bool weapon = item.type == kGradeWeaponType;
+  if ((!weapon && item.type != kGradeArmorType) || IsShadowLocation(item.wearable_at) ||
+      !table_gradable.value_or(weapon)) {
     return GradeEnchantRefusal::kNotGradable;
   }
   if (!item.identified) {
@@ -136,7 +139,10 @@ GradeEnchantCheck CheckGradeEnchantRequest(const GradeEnchant& grade, GradeEncha
   if (item == nullptr) {
     return {.refusal = GradeEnchantRefusal::kPieceGone};
   }
-  if (const GradeEnchantRefusal refusal = JudgeGradePiece(*item);
+  // LA BASE A JUGÉ LA PIÈCE AU CHOIX, et le serveur tait son refus : sa proposition,
+  // exigée plus bas, prouve qu'il l'admet. Reste ce qui a pu changer depuis.
+  constexpr bool kAdmittedAtChoice = true;
+  if (const GradeEnchantRefusal refusal = JudgeGradePiece(*item, kAdmittedAtChoice);
       refusal != GradeEnchantRefusal::kNone) {
     return {.refusal = refusal};
   }

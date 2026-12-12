@@ -136,6 +136,7 @@ template <typename Number>
 
 ServerItem ItemOf(const formats::RathenaEntry& entry) {
   ServerItem item;
+  std::optional<bool> gradable_written;
   for (const Field& value : entry) {
     const std::string_view key = value.key;
     if (key == "Id") {
@@ -187,6 +188,8 @@ ServerItem ItemOf(const formats::RathenaEntry& entry) {
       item.equip_level_max = FieldNumber<std::uint16_t>(value, 0);
     } else if (key == "Refineable") {
       item.refineable = FieldTrue(value);
+    } else if (key == "Gradable") {
+      gradable_written = FieldTrue(value);
     } else if (key == "View") {
       item.view = FieldNumber<std::uint32_t>(value, 0);
     } else if (key == "Delay") {
@@ -207,6 +210,7 @@ ServerItem ItemOf(const formats::RathenaEntry& entry) {
     item.gender = kServerItemDefaultGender;
   }
   const bool weapon = core::AsciiEqualsFolded(item.type, kWeaponType);
+  item.gradable = gradable_written.value_or(weapon);
   if (item.sub_type.empty() && weapon) {
     item.sub_type = kServerWeaponDefaultSubType;
   } else if (item.sub_type.empty() && core::AsciiEqualsFolded(item.type, kCardType)) {

@@ -4,11 +4,13 @@
 
 #include <algorithm>
 #include <limits>
+#include <optional>
 #include <utility>
 
 #include "ro/core/log.h"
 #include "ro/net/grade_enchant.h"
 #include "ro/sim/world.h"
+#include "ro/vfs/server_db.h"
 
 namespace moonclient {
 namespace {
@@ -24,6 +26,20 @@ namespace {
   return ro::sim::GradeEnchantAttempt{
       .stake = static_cast<std::uint32_t>(std::max(state.stake, 0)),
       .blessing_steps = static_cast<std::uint32_t>(std::max(state.blessing_steps, 0))};
+}
+
+// LE `Gradable` DE LA BASE DU SERVEUR ; vide tant qu'elle n'est pas lue, ou pour un
+// objet qu'elle ignore.
+[[nodiscard]] std::optional<bool> TableGradableOf(const TradeContext& context,
+                                                  std::uint32_t item_id) {
+  if (context.server_db == nullptr || !context.server_db->known()) {
+    return std::nullopt;
+  }
+  const ro::vfs::ServerItem* item = context.server_db->FindItem(item_id);
+  if (item == nullptr) {
+    return std::nullopt;
+  }
+  return item->gradable;
 }
 
 }  // namespace
@@ -116,6 +132,15 @@ void GradeEnchantStage::Advance(ro::ui::GradeEnchantWindowState& state,
                                 const TradeContext& context) {
   Follow(state, answer, context);
   ReadResult();
+  const GradeEnchantLooks looks{
+      .name_of_held =
+          [&context](const ro::sim::InventoryItem& item) {
+            return context.items.NameOf(item, context.creators);
+          },
+      .name_of_id = [&context](std::uint32_t item_id) { return context.items.NameOf(item_id); },
+      .icon_of = [&context](std::uint32_t item_id) { return context.items.IconOf(item_id); },
+      .gradable_of =
+          [&context](std::uint32_t item_id) { return TableGradableOf(context, item_id); }};
   // LA PIÈCE CHOISIE A QUITTÉ LE SAC — détruite, vendue, rangée : le choix tombe.
   // ⚠ UNE PIÈCE QUE LE SERVEUR N'ADMET PLUS — passée au grade A — ne se redemande
   // pas : il ne répondrait pas, et la fenêtre attendrait pour rien.
@@ -124,7 +149,7 @@ void GradeEnchantStage::Advance(ro::ui::GradeEnchantWindowState& state,
     const ro::sim::InventoryItem* item = context.world.inventory().Find(*chosen);
     if (item == nullptr) {
       grade_.Forget();
-    } else if (ro::sim::JudgeGradePiece(*item) != ro::sim::GradeEnchantRefusal::kNone) {
+    } else if (JudgeGradePieceOf(looks, *item) != ro::sim::GradeEnchantRefusal::kNone) {
       static_cast<void>(grade_.TakeSelection());
     }
   }
@@ -142,13 +167,6 @@ void GradeEnchantStage::Advance(ro::ui::GradeEnchantWindowState& state,
     notice_.clear();
     notice_good_ = false;
   }
-  const GradeEnchantLooks looks{
-      .name_of_held =
-          [&context](const ro::sim::InventoryItem& item) {
-            return context.items.NameOf(item, context.creators);
-          },
-      .name_of_id = [&context](std::uint32_t item_id) { return context.items.NameOf(item_id); },
-      .icon_of = [&context](std::uint32_t item_id) { return context.items.IconOf(item_id); }};
   view_ = &composer_.Compose(GradeEnchantScene{.grade = grade_,
                                                .inventory = context.world.inventory(),
                                                .looks = looks,

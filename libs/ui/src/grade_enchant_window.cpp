@@ -74,7 +74,7 @@ void DrawList(GradeEnchantWindowState& state, const GradeEnchantView& view, cons
     ImGui::PopID();
   }
   if (view.candidates.empty()) {
-    ImGui::TextDisabled("%s", core::Tr("(aucune arme dans l'inventory)"));
+    ImGui::TextDisabled("%s", core::Tr("(aucune pièce gradable dans l'inventory)"));
   }
   PaintWindowScrollbar(art);
 }
@@ -148,7 +148,7 @@ void DrawBlessing(GradeEnchantWindowState& state, const GradeEnchantView& view, 
 void DrawDetail(GradeEnchantWindowState& state, const GradeEnchantView& view, const SkinArt& art,
                 GradeEnchantWindowAction& action) {
   if (view.chosen.item_id == 0) {
-    ImGui::TextDisabled("%s", core::Tr("Choisissez une arme à gauche."));
+    ImGui::TextDisabled("%s", core::Tr("Choisissez une pièce à gauche."));
     PaintWindowScrollbar(art);
     return;
   }

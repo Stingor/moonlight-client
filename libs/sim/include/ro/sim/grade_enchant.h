@@ -9,9 +9,12 @@ namespace ro::sim {
 class Inventory;
 struct InventoryItem;
 
-// L'AMÉLIORATION DE GRADE : un PNJ ouvre une fenêtre où une arme du sac monte d'un
-// grade — D, C, B puis A — contre un joyau et des zenys, avec une chance que de la
-// poussière bénie relève.
+// L'AMÉLIORATION DE GRADE : un PNJ ouvre une fenêtre où une arme ou une armure du
+// sac monte d'un grade — D, C, B puis A — contre un joyau et des zenys, avec une
+// chance que de la poussière bénie relève.
+//
+// 🔴 TOUTE ARME PREND UN GRADE, UNE ARMURE SEULEMENT SI LA BASE DU SERVEUR LE DIT
+// (`Gradable`) : le fil ne le porte pas, et le serveur tait son refus.
 //
 // 🔴 LE SERVEUR DIT CE QU'UNE PIÈCE COÛTE, PAS CE QUI SE CHOISIT : la pièce choisie
 // part sur le fil (`TakeSelection`), et c'est sa réponse (`TellOffer`) qui porte la
@@ -33,6 +36,8 @@ inline constexpr std::int8_t kGradeEnchantUiType = 8;
 // Le type d'une arme sur le fil (`IT_WEAPON`). ⚠ PAS LA FAMILLE DU SAC, qui range
 // d'autres types avec les armes.
 inline constexpr std::uint8_t kGradeWeaponType = 5;
+// Le type d'une armure sur le fil (`IT_ARMOR`).
+inline constexpr std::uint8_t kGradeArmorType = 4;
 
 // Les grades : aucun, D, C, B, A. A est le dernier.
 inline constexpr std::uint8_t kGradeNone = 0;
@@ -85,7 +90,7 @@ enum class GradeEnchantRefusal : std::uint8_t {
   kNothingChosen,
   // La pièce choisie a quitté le sac entre-temps.
   kPieceGone,
-  // Ce n'est pas une arme : seules les armes prennent un grade.
+  // Ni une arme, ni une armure que la base du serveur dit gradable.
   kNotGradable,
   kWorn,
   kUnidentified,
@@ -101,8 +106,11 @@ enum class GradeEnchantRefusal : std::uint8_t {
   kNotEnoughZeny,
 };
 
-// Ce que le serveur dirait de cette pièce, mises mises à part.
-[[nodiscard]] GradeEnchantRefusal JudgeGradePiece(const InventoryItem& item);
+// Ce que le serveur dirait de cette pièce, mises mises à part. `table_gradable` :
+// le `Gradable` de la base du serveur, vide sans elle — une arme passe alors, une
+// armure non.
+[[nodiscard]] GradeEnchantRefusal JudgeGradePiece(const InventoryItem& item,
+                                                  std::optional<bool> table_gradable);
 
 // La chance d'une tentative, en pourcentage, doses de poussière comprises.
 [[nodiscard]] std::uint32_t GradeEnchantChance(const GradeEnchantOffer& offer,

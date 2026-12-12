@@ -1,13 +1,15 @@
-// L'AMÉLIORATION DE GRADE VUE PAR LA FENÊTRE : les armes listées, la proposition
+// L'AMÉLIORATION DE GRADE VUE PAR LA FENÊTRE : les pièces listées, la proposition
 // montrée, et ce qui retient le bouton.
 
 #include "game/grade_enchant_view.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/equip_location.h"
 #include "ro/sim/grade_enchant.h"
 #include "ro/sim/inventory.h"
 
@@ -25,7 +27,11 @@ namespace {
 constexpr std::uint16_t kSwordSlot = 12;
 constexpr std::uint16_t kWornSlot = 13;
 constexpr std::uint16_t kJewelSlot = 20;
+constexpr std::uint16_t kArmorSlot = 30;
+constexpr std::uint16_t kPlainArmorSlot = 31;
 constexpr std::uint32_t kSwordId = 1116;
+constexpr std::uint32_t kNebulaArmorId = 450169;
+constexpr std::uint32_t kPlainArmorId = 2301;
 constexpr std::uint32_t kTopazId = 1000326;
 constexpr std::int64_t kRich = 10000000;
 
@@ -68,7 +74,7 @@ constexpr std::int64_t kRich = 10000000;
 
 }  // namespace
 
-TEST_CASE("Vue des grades : seules les armes se listent", "[app][grade_enchant]") {
+TEST_CASE("Vue des grades : seules les pièces gradables se listent", "[app][grade_enchant]") {
   const Inventory bag = Bag();
   GradeEnchant grade;
   grade.TellOpening();
@@ -82,6 +88,39 @@ TEST_CASE("Vue des grades : seules les armes se listent", "[app][grade_enchant]"
   CHECK_FALSE(view.candidates[1].refusal.empty());
   CHECK(view.chosen.item_id == 0);
   REQUIRE(view.blockers.size() == 1);
+}
+
+TEST_CASE("Vue des grades : une armure se liste quand la base la dit gradable",
+          "[app][grade_enchant]") {
+  Inventory bag;
+  bag.Put(InventoryItem{.client_slot = kArmorSlot,
+                        .item_id = kNebulaArmorId,
+                        .type = ro::sim::kGradeArmorType,
+                        .amount = 1,
+                        .wearable_at = ro::sim::kEquipArmor,
+                        .identified = true});
+  bag.Put(InventoryItem{.client_slot = kPlainArmorSlot,
+                        .item_id = kPlainArmorId,
+                        .type = ro::sim::kGradeArmorType,
+                        .amount = 1,
+                        .wearable_at = ro::sim::kEquipArmor,
+                        .identified = true});
+  GradeEnchant grade;
+  grade.TellOpening();
+  GradeEnchantLooks looks = Looks();
+  GradeEnchantViewComposer composer;
+  // Sans la base, aucune armure : le serveur tairait son refus.
+  CHECK(composer.Compose(GradeEnchantScene{.grade = grade, .inventory = bag, .looks = looks})
+            .candidates.empty());
+
+  looks.gradable_of = [](std::uint32_t item_id) -> std::optional<bool> {
+    return item_id == kNebulaArmorId;
+  };
+  const ro::ui::GradeEnchantView& view =
+      composer.Compose(GradeEnchantScene{.grade = grade, .inventory = bag, .looks = looks});
+  REQUIRE(view.candidates.size() == 1);
+  CHECK(view.candidates[0].client_slot == kArmorSlot);
+  CHECK(view.candidates[0].refusal.empty());
 }
 
 TEST_CASE("Vue des grades : la proposition montre les mises", "[app][grade_enchant]") {

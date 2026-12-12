@@ -4,6 +4,7 @@
 #include "ro/sim/grade_enchant.h"
 
 #include <cstdint>
+#include <optional>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -62,19 +63,39 @@ constexpr std::uint8_t kWeaponType = ro::sim::kGradeWeaponType;
 
 }  // namespace
 
-TEST_CASE("Grade : seules les armes libres et sous A se choisissent", "[sim][grade_enchant]") {
-  CHECK(ro::sim::JudgeGradePiece(Sword()) == GradeEnchantRefusal::kNone);
+TEST_CASE("Grade : seules les pièces gradables libres et sous A se choisissent",
+          "[sim][grade_enchant]") {
+  const std::optional<bool> no_table;
+  CHECK(ro::sim::JudgeGradePiece(Sword(), no_table) == GradeEnchantRefusal::kNone);
   InventoryItem worn = Sword();
   worn.worn_at = 2;
-  CHECK(ro::sim::JudgeGradePiece(worn) == GradeEnchantRefusal::kWorn);
+  CHECK(ro::sim::JudgeGradePiece(worn, no_table) == GradeEnchantRefusal::kWorn);
   InventoryItem top = Sword();
   top.grade = ro::sim::kGradeTop;
-  CHECK(ro::sim::JudgeGradePiece(top) == GradeEnchantRefusal::kTopGrade);
+  CHECK(ro::sim::JudgeGradePiece(top, no_table) == GradeEnchantRefusal::kTopGrade);
   InventoryItem jewel{.client_slot = kJewelSlot, .item_id = kTopazId, .type = 3, .amount = 1};
-  CHECK(ro::sim::JudgeGradePiece(jewel) == GradeEnchantRefusal::kNotGradable);
+  CHECK(ro::sim::JudgeGradePiece(jewel, no_table) == GradeEnchantRefusal::kNotGradable);
+  // Même si la base le disait gradable, un joyau n'a pas de grade au serveur.
+  CHECK(ro::sim::JudgeGradePiece(jewel, true) == GradeEnchantRefusal::kNotGradable);
   InventoryItem shadow = Sword();
   shadow.wearable_at = ro::sim::kEquipShadowMask;
-  CHECK(ro::sim::JudgeGradePiece(shadow) == GradeEnchantRefusal::kNotGradable);
+  CHECK(ro::sim::JudgeGradePiece(shadow, true) == GradeEnchantRefusal::kNotGradable);
+  // La base tranche : une arme qu'elle refuse ne passe pas.
+  CHECK(ro::sim::JudgeGradePiece(Sword(), false) == GradeEnchantRefusal::kNotGradable);
+}
+
+TEST_CASE("Grade : une armure passe quand la base la dit gradable, et seulement alors",
+          "[sim][grade_enchant]") {
+  InventoryItem armor = Sword();
+  armor.type = ro::sim::kGradeArmorType;
+  armor.wearable_at = ro::sim::kEquipArmor;
+  CHECK(ro::sim::JudgeGradePiece(armor, true) == GradeEnchantRefusal::kNone);
+  CHECK(ro::sim::JudgeGradePiece(armor, false) == GradeEnchantRefusal::kNotGradable);
+  // Sans la base, le défaut du serveur : une armure ne prend pas de grade.
+  CHECK(ro::sim::JudgeGradePiece(armor, std::nullopt) == GradeEnchantRefusal::kNotGradable);
+  InventoryItem shadow_armor = armor;
+  shadow_armor.wearable_at = ro::sim::kEquipShadowArmor;
+  CHECK(ro::sim::JudgeGradePiece(shadow_armor, true) == GradeEnchantRefusal::kNotGradable);
 }
 
 TEST_CASE("Grade : le choix part une fois, la proposition d'une autre pièce tombe",

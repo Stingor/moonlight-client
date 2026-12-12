@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -29,12 +30,19 @@ namespace moonclient {
 // La lettre d'un grade : « D », « C »… ; « aucun » pour zéro.
 [[nodiscard]] std::string GradeLetter(std::uint8_t grade);
 
-// D'où viennent les noms et les icônes.
+// D'où viennent les noms, les icônes, et ce que la base du serveur dit du grade.
 struct GradeEnchantLooks {
   std::function<std::string(const ro::sim::InventoryItem&)> name_of_held;
   std::function<std::string(std::uint32_t)> name_of_id;
   std::function<ro::ui::SkinImage(std::uint32_t)> icon_of;
+  // Le `Gradable` d'un objet ; vide tant que la base n'est pas lue, ou pour un
+  // objet qu'elle ignore. Absente : vide pour tous.
+  std::function<std::optional<bool>(std::uint32_t)> gradable_of;
 };
+
+// Ce que le serveur dirait de cette pièce, avec ce que sa base en dit.
+[[nodiscard]] ro::sim::GradeEnchantRefusal JudgeGradePieceOf(const GradeEnchantLooks& looks,
+                                                             const ro::sim::InventoryItem& item);
 
 struct GradeEnchantScene {
   const ro::sim::GradeEnchant& grade;
