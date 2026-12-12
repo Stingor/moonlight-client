@@ -50,6 +50,28 @@ TEST_CASE("Apparence : le Madogear se lit sur son état, et sa valeur choisit la
   CHECK(moonclient::LookOf(mechanic).madogear_suit);
 }
 
+TEST_CASE("Apparence : un mort quitte la monture du shop et la retrouve en se relevant",
+          "[app][shown_job]") {
+  ro::sim::Actor knight = Someone(ro::sim::ActorKind::kPlayer, kKnight, 0);
+  knight.status_effects.insert(ro::sim::kStatusAllRiding);
+  CHECK(moonclient::LookOf(knight).cash_mount);
+  knight.posture = ro::sim::Posture::kDead;
+  CHECK_FALSE(moonclient::ShowsCashMount(knight));
+  CHECK_FALSE(moonclient::LookOf(knight).cash_mount);
+  CHECK(moonclient::LookOf(knight).job == kKnight);
+  knight.posture = ro::sim::Posture::kStanding;
+  CHECK(moonclient::LookOf(knight).cash_mount);
+  // Assis, il reste en selle.
+  knight.posture = ro::sim::Posture::kSitting;
+  CHECK(moonclient::LookOf(knight).cash_mount);
+}
+
+TEST_CASE("Apparence : un chevalier mort reste sur son Peco", "[app][shown_job]") {
+  ro::sim::Actor knight = Someone(ro::sim::ActorKind::kPlayer, kKnight, ro::render::kOptionPeco);
+  knight.posture = ro::sim::Posture::kDead;
+  CHECK(moonclient::LookOf(knight).job == kPecoKnight);
+}
+
 TEST_CASE("Apparence : le second costume d'été est un état", "[app][shown_job]") {
   ro::sim::Actor knight = Someone(ro::sim::ActorKind::kPlayer, kKnight, 0);
   knight.status_effects.insert(ro::sim::kStatusDressUp);

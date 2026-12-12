@@ -98,7 +98,7 @@ ro::render::HatEffectBearer HatBearerOf(const ro::sim::Actor& actor, glm::vec2 h
   }
   return {.job = ShownJobOf(actor),
           .shrink_scale = ro::render::BodyShrinkAfterEffects(played),
-          .cash_mount = actor.status_effects.contains(ro::sim::kStatusAllRiding),
+          .cash_mount = ShowsCashMount(actor),
           .head_shift_pixels = head_shift_pixels};
 }
 

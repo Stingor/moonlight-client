@@ -63,6 +63,11 @@ std::uint32_t ShownJobOf(const ro::sim::Actor& actor) {
        .madogear = actor.status_effects.contains(ro::sim::kStatusMadogear)});
 }
 
+bool ShowsCashMount(const ro::sim::Actor& actor) {
+  return actor.status_effects.contains(ro::sim::kStatusAllRiding) &&
+         actor.posture != ro::sim::Posture::kDead;
+}
+
 ro::render::ActorLook LookOf(const ro::sim::Actor& actor) {
   ro::render::ActorLook look;
   look.player = ComposedAsPlayer(actor);
@@ -79,7 +84,7 @@ ro::render::ActorLook LookOf(const ro::sim::Actor& actor) {
   look.weapon = actor.look.weapon;
   look.shield = actor.look.shield;
   look.robe = actor.look.robe;
-  look.cash_mount = actor.status_effects.contains(ro::sim::kStatusAllRiding);
+  look.cash_mount = ShowsCashMount(actor);
   look.hair_palette = actor.look.head_palette;
   look.body_palette = actor.look.body_palette;
   look.orc_head = (actor.option & ro::sim::kOptionOrcishHead) != 0;

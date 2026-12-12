@@ -227,6 +227,31 @@ TEST_CASE("Chapeau : l'ancre d'un .str se relit à chaque image, monture du shop
         Catch::Approx(kCashMountRiseUnits).margin(kAnchorToleranceUnits));
 }
 
+TEST_CASE("Chapeau : sous un mort, l'ancre d'un .str quitte la monture du shop", "[hat_ids]") {
+  Bench bench;
+  bench.effects.SeeScene(ro::render::Camera{}, {});
+  static_cast<void>(bench.Wear(kCosmicRank, true, kWearMs));
+  REQUIRE(bench.world.SetStatusEffect(kBearerId, ro::sim::kStatusAllRiding, true));
+  const std::array<float, 3> feet = moonclient::GroundPositionAt(
+      bench.stage, static_cast<float>(bench.world.Find(kBearerId)->position.x),
+      static_cast<float>(bench.world.Find(kBearerId)->position.y));
+  const glm::vec3 feet_position(feet[0], feet[1], feet[2]);
+  // Mort, l'état de monture encore posé : l'ancre revient aux pieds.
+  REQUIRE(bench.world.SetPosture(kBearerId, ro::sim::Posture::kDead, kWearMs));
+  constexpr std::uint32_t kDeadMs = kWearMs + 2 * kTickMs;
+  static_cast<void>(bench.effects.Drawn(kDeadMs, bench.stage, bench.world, bench.planner));
+  REQUIRE(bench.effects.DrawnBehindActors().size() == 1);
+  CHECK(glm::distance(bench.effects.DrawnBehindActors().front().ground_position, feet_position) ==
+        Catch::Approx(0.0F).margin(kAnchorToleranceUnits));
+  // Relevé, il retrouve sa monture.
+  REQUIRE(bench.world.SetPosture(kBearerId, ro::sim::Posture::kStanding, kDeadMs));
+  constexpr std::uint32_t kStandingMs = kDeadMs + 2 * kTickMs;
+  static_cast<void>(bench.effects.Drawn(kStandingMs, bench.stage, bench.world, bench.planner));
+  REQUIRE(bench.effects.DrawnBehindActors().size() == 1);
+  CHECK(glm::distance(bench.effects.DrawnBehindActors().front().ground_position, feet_position) ==
+        Catch::Approx(kCashMountRiseUnits).margin(kAnchorToleranceUnits));
+}
+
 TEST_CASE("Chapeau : une fiche qui suit la tête descend avec elle quand on s'assied", "[hat_ids]") {
   // Assis, la tête d'un novice descend de dix-neuf pixels de sprite.
   constexpr float kSeatedHeadDropPixels = 19.0F;

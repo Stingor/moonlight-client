@@ -66,6 +66,13 @@ void KeepBodyOnly(ro::render::ActorLook& look);
 // compose pas comme un joueur.
 [[nodiscard]] std::uint32_t ShownJobOf(const ro::sim::Actor& actor);
 
+// LA MONTURE DU SHOP NE SE MONTRE PAS SOUS UN MORT : un joueur à terre se
+// dessine sur le corps de son métier à pied, même si son état de monture lui
+// reste, et il la retrouve en se relevant. Les montures de métier — Peco,
+// dragon, loup, Madogear — restent sous le mort : elles se lisent sur ses
+// options, voir `ShownJobOf`.
+[[nodiscard]] bool ShowsCashMount(const ro::sim::Actor& actor);
+
 // Vrai quand l'acteur se COMPOSE comme un joueur : un joueur, ou un PNJ vêtu
 // d'un métier joueur. C'est son corps qui décide, pas son genre : un tel PNJ
 // en prend la disposition et tient, au repos, l'image de son regard.
