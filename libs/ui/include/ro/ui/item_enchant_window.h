@@ -116,6 +116,10 @@ struct ItemEnchantView {
   bool perfect_open = false;
   bool upgrade_open = false;
   bool reset_open = false;
+  // Pourquoi un onglet est grisé, déjà traduit : l'infobulle de l'onglet le dit.
+  std::string_view enchant_closed;
+  std::string_view upgrade_closed;
+  std::string_view reset_closed;
   // Le titre de la liste, déjà écrit, et ses lignes.
   std::string_view options_title;
   std::span<const ItemEnchantOptionView> options;

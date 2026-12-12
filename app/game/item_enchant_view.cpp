@@ -323,8 +323,28 @@ void ItemEnchantViewComposer::ComposeChoice(const ItemEnchantScene& scene,
   view_.random_open = entry != nullptr && entry->DrawsFor(item.grade) != nullptr;
   view_.perfect_open = entry != nullptr && !entry->perfect.empty();
   view_.enchant_open = view_.random_open || view_.perfect_open;
-  view_.reset_open =
-      scene.group.reset.has_value() && scene.group.reset->chance > 0 && !enchanted.empty();
+  const bool resets = scene.group.reset.has_value() && scene.group.reset->chance > 0;
+  view_.reset_open = resets && !enchanted.empty();
+
+  // POURQUOI UN ONGLET SE GRISE : le groupe ne le fait pas, ou la pièce n'y prête pas.
+  if (!view_.enchant_open) {
+    view_.enchant_closed =
+        Keep(next.has_value() ? Tr("Rien ne se pose dans la case libre de cette pièce.")
+                              : Tr("Cette pièce n'a plus de case libre."));
+  }
+  if (!view_.upgrade_open) {
+    const bool upgrades = std::ranges::any_of(
+        scene.group.slots,
+        [](const ro::sim::ItemEnchantSlot& slot) { return !slot.upgrades.empty(); });
+    view_.upgrade_closed =
+        Keep(!upgrades           ? Tr("Ici, aucun enchantement ne s'améliore.")
+             : enchanted.empty() ? Tr("Cette pièce ne porte aucun enchantement à améliorer.")
+                                 : Tr("Aucun enchantement de cette pièce ne s'améliore ici."));
+  }
+  if (!view_.reset_open) {
+    view_.reset_closed = Keep(resets ? Tr("Cette pièce ne porte aucun enchantement.")
+                                     : Tr("Ici, les enchantements ne s'ôtent pas."));
+  }
 }
 
 void ItemEnchantViewComposer::ComposeCost(const ItemEnchantScene& scene,

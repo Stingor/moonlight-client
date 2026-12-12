@@ -27637,3 +27637,24 @@ tr: Tasa: %u %%
 
 fr: Revenez en arrière pour poser une autre pièce.
 tr: Vuelve atrás para colocar otra pieza.
+
+fr: Rien ne se pose dans la case libre de cette pièce.
+tr: No se puede colocar nada en la ranura libre de esta pieza.
+
+fr: Cette pièce n'a plus de case libre.
+tr: Esta pieza ya no tiene ranuras libres.
+
+fr: Ici, aucun enchantement ne s'améliore.
+tr: Aquí no se puede mejorar ningún encantamiento.
+
+fr: Cette pièce ne porte aucun enchantement à améliorer.
+tr: Esta pieza no tiene ningún encantamiento que mejorar.
+
+fr: Aucun enchantement de cette pièce ne s'améliore ici.
+tr: Ninguno de los encantamientos de esta pieza se puede mejorar aquí.
+
+fr: Cette pièce ne porte aucun enchantement.
+tr: Esta pieza no tiene ningún encantamiento.
+
+fr: Ici, les enchantements ne s'ôtent pas.
+tr: Aquí no se pueden quitar los encantamientos.

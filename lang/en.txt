@@ -27637,3 +27637,24 @@ tr: Rate: %u %%
 
 fr: Revenez en arrière pour poser une autre pièce.
 tr: Go back to place another piece.
+
+fr: Rien ne se pose dans la case libre de cette pièce.
+tr: Nothing can be placed in this piece's free slot.
+
+fr: Cette pièce n'a plus de case libre.
+tr: This piece has no free slot left.
+
+fr: Ici, aucun enchantement ne s'améliore.
+tr: No enchantment can be upgraded here.
+
+fr: Cette pièce ne porte aucun enchantement à améliorer.
+tr: This piece has no enchantment to upgrade.
+
+fr: Aucun enchantement de cette pièce ne s'améliore ici.
+tr: None of this piece's enchantments can be upgraded here.
+
+fr: Cette pièce ne porte aucun enchantement.
+tr: This piece has no enchantment.
+
+fr: Ici, les enchantements ne s'ôtent pas.
+tr: Enchantments cannot be removed here.

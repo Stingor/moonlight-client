@@ -156,9 +156,11 @@ void DrawPages(ItemEnchantWindowState& state, const ItemEnchantView& view, const
     ItemEnchantPage page;
     const char* label;
     bool open;
-  } pages[] = {{ItemEnchantPage::kEnchant, core::Tr("Enchanter"), view.enchant_open},
-               {ItemEnchantPage::kUpgrade, core::Tr("Améliorer"), view.upgrade_open},
-               {ItemEnchantPage::kReset, core::Tr("Tout ôter"), view.reset_open}};
+    std::string_view closed;
+  } pages[] = {
+      {ItemEnchantPage::kEnchant, core::Tr("Enchanter"), view.enchant_open, view.enchant_closed},
+      {ItemEnchantPage::kUpgrade, core::Tr("Améliorer"), view.upgrade_open, view.upgrade_closed},
+      {ItemEnchantPage::kReset, core::Tr("Tout ôter"), view.reset_open, view.reset_closed}};
   for (const auto& entry : pages) {
     const bool held = !entry.open || view.waiting;
     if (held) {
@@ -167,6 +169,11 @@ void DrawPages(ItemEnchantWindowState& state, const ItemEnchantView& view, const
     if (ImGui::BeginTabItem(entry.label)) {
       state.page = entry.page;
       ImGui::EndTabItem();
+    }
+    // UN ONGLET GRISÉ DIT POURQUOI : sans cela, le joueur croit la fenêtre en panne.
+    if (!entry.open && !entry.closed.empty() &&
+        ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+      SkinTooltip(std::string(entry.closed).c_str());
     }
     if (held) {
       ImGui::EndDisabled();

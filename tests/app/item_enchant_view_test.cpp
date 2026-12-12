@@ -142,6 +142,10 @@ TEST_CASE("Vue de l'enchantement : cases, tirage et choix sûr", "[app][item_enc
   CHECK(random.perfect_open);
   CHECK_FALSE(random.upgrade_open);
   CHECK_FALSE(random.reset_open);
+  // Un onglet grisé dit pourquoi : le groupe n'améliore rien, la pièce n'a rien à ôter.
+  CHECK(random.enchant_closed.empty());
+  CHECK(random.upgrade_closed == "Ici, aucun enchantement ne s'améliore.");
+  CHECK(random.reset_closed == "Cette pièce ne porte aucun enchantement.");
   REQUIRE(random.options.size() == 2);
   CHECK(random.options[0].odds == "50.00 %");
   CHECK(random.zeny == 100000);
