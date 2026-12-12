@@ -581,6 +581,7 @@ add_library(ro_render STATIC
     src/effect_sound_lookup.cpp
     src/sound_chance.cpp
     src/skill_sound_lookup.cpp
+    src/cast_pose_sound.cpp
     src/skill_hit_lookup.cpp
     src/skill_held_pose.cpp
     src/skill_suite_lookup.cpp

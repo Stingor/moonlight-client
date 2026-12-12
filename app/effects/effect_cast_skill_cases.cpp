@@ -18,6 +18,7 @@
 #include <span>
 #include <string_view>
 
+#include "ro/render/cast_pose_sound.h"
 #include "ro/render/effect_frame.h"
 #include "ro/render/ground_skill_visual.h"
 #include "ro/render/map_effect_math.h"
@@ -268,6 +269,17 @@ glm::vec3 GroundOf(const MapStage& stage, ro::sim::WalkPlanner& planner,
   return glm::vec3(ground[0], ground[1], ground[2]);
 }
 
+// UN BRUIT AU CENTRE DE LA CARTE, là où le client place un son qu'il joue sans
+// position.
+SownNamedSound CentreSound(const MapStage& stage, const ro::sim::Actor& caster,
+                           std::string_view sound) {
+  const ro::render::MapEffectFrame client_frame{stage.scene.gnd.width(), stage.scene.gnd.height()};
+  const glm::vec3 centre = client_frame.ToWorld(glm::vec3(0.0F));
+  SownNamedSound heard{sound, caster.position};
+  heard.point = std::array<float, 3>{centre.x, centre.y, centre.z};
+  return heard;
+}
+
 std::int32_t TicksOf(std::uint32_t duration_ms) {
   return static_cast<std::int32_t>(duration_ms /
                                    static_cast<std::uint32_t>(ro::render::kEffectTickMs));
@@ -286,13 +298,6 @@ bool OwnSkillCases::OnCast(EffectsInPlay& effects, const MapStage& stage,
   const std::uint32_t now_ms = cast.started_ms;
   const bool minimal = effects.minimal_effects_;
   const glm::vec3 feet = GroundOf(stage, planner, caster, now_ms);
-  const ro::render::MapEffectFrame client_frame{stage.scene.gnd.width(), stage.scene.gnd.height()};
-  const auto play_centre_sound = [&](std::string_view sound) {
-    const glm::vec3 centre = client_frame.ToWorld(glm::vec3(0.0F));
-    SownNamedSound heard{sound, caster.position};
-    heard.point = std::array<float, 3>{centre.x, centre.y, centre.z};
-    effects.per_map_.just_sown_named_sounds.push_back(heard);
-  };
   const auto on_caster = [&](std::uint32_t effect_id, std::int32_t life_ticks) {
     static_cast<void>(effects.PlayById(effect_id, feet, now_ms, caster.id, /*endless=*/false,
                                        /*life_floor_ticks=*/0, /*announce_sound=*/true,
@@ -315,7 +320,8 @@ bool OwnSkillCases::OnCast(EffectsInPlay& effects, const MapStage& stage,
       on_target_cell(minimal ? kDiamondDustMinimal : kDiamondDustFull);
       return true;
     case kSorcererElementalCure:
-      play_centre_sound(kElementalCureSound);
+      effects.per_map_.just_sown_named_sounds.push_back(
+          CentreSound(stage, caster, kElementalCureSound));
       // POSÉ À LA PLACE DU LANCEUR, sans le suivre.
       static_cast<void>(effects.PlayById(kElementalCureEffect, feet, now_ms));
       return true;
@@ -393,6 +399,13 @@ void OwnSkillCases::OnCastByDefault(EffectsInPlay& effects, const MapStage& stag
                                          /*endless=*/false, /*life_floor_ticks=*/0,
                                          /*announce_sound=*/true, TicksOf(cast.duration_ms)));
     }
+  }
+}
+
+void OwnSkillCases::OnCastPose(EffectsInPlay& effects, const MapStage& stage,
+                               const ro::sim::Actor& caster, const ro::sim::Cast& cast) {
+  if (const std::string_view sound = ro::render::CastPoseSound(cast.skill_id); !sound.empty()) {
+    effects.per_map_.just_sown_named_sounds.push_back(CentreSound(stage, caster, sound));
   }
 }
 

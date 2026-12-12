@@ -673,6 +673,7 @@ add_executable(ro_tests
     render/effect_node_pattern_lectures_test.cpp
     render/skill_panel_test.cpp
     render/skill_sound_table_test.cpp
+    render/cast_pose_sound_test.cpp
     render/effect_case_table_test.cpp
     render/hat_effect_anchor_test.cpp
     render/hat_effect_table_test.cpp

@@ -29,6 +29,12 @@ struct OwnSkillCases {
   static void OnCastByDefault(EffectsInPlay& effects, const MapStage& stage,
                               ro::sim::WalkPlanner& planner, const ro::sim::Actor& caster,
                               const ro::sim::Cast& cast);
+
+  // LE SON DE LA POSE D'INCANTATION, quand la compétence en a un : il sonne en
+  // même temps que la pose se résout, quel que soit le chemin qui montre
+  // l'effet. Voir `ro/render/cast_pose_sound.h`.
+  static void OnCastPose(EffectsInPlay& effects, const MapStage& stage,
+                         const ro::sim::Actor& caster, const ro::sim::Cast& cast);
 };
 
 }  // namespace moonclient

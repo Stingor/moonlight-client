@@ -405,6 +405,7 @@ void EffectsInPlay::NoticeSkills(const ro::sim::World& world, const MapStage& st
         // les pose que le chemin nommé ait répondu ou non. Ce sont ses derniers
         // gestes, pas une solution de repli.
         if (resolves) {
+          OwnSkillCases::OnCastPose(*this, stage, actor, cast);
           // L'INCANTATION SE SURVEILLE, cercle semé ou non : une interruption
           // doit éteindre ses extras et sa marque — voir `cast_ring_sown`.
           static_cast<void>(per_map_.cast_ring_sown.try_emplace(id));
