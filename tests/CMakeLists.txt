@@ -653,6 +653,7 @@ add_executable(ro_tests
     render/sprite_effect_test.cpp
     render/ground_scope_test.cpp
     render/state_removal_table_test.cpp
+    render/stacked_effect_test.cpp
     render/skill_effect_table_test.cpp
     render/ground_skill_visual_test.cpp
     render/effect_update_quake_test.cpp
@@ -1123,6 +1124,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/effect_actor_change_from_skill_test.cpp
         app/effect_state_blur_test.cpp
         app/effect_hat_ids_test.cpp
+        app/effect_stacked_test.cpp
         app/union_hovers_test.cpp
         app/effect_state_actor_change_test.cpp
         app/lord_knight_buffs_test.cpp

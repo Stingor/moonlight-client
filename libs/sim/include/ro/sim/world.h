@@ -127,7 +127,8 @@ class World : public WorldHoldings, public WorldNpcDialog {
                        std::optional<std::int32_t> second_value = std::nullopt,
                        std::optional<std::uint32_t> since_ms = std::nullopt);
   [[nodiscard]] const StateArrivalLog& state_arrivals() const noexcept { return state_arrivals_; }
-  // Pose ou retire un effet de chapeau. Faux pour un acteur inconnu.
+  // Pose ou retire un effet de chapeau, et l'inscrit au journal sous
+  // `kStatusHeadEquipmentEffect`, redite comprise. Faux pour un acteur inconnu.
   bool SetHatEffect(std::uint32_t id, HatEffectId effect, bool active);
 
   // Pose l'enseigne d'un acteur, en remplaçant celle qu'il avait. Faux pour un inconnu.

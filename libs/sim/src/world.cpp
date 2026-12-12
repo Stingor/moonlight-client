@@ -417,6 +417,9 @@ bool World::SetHatEffect(std::uint32_t id, HatEffectId effect, bool active) {
   } else {
     found->second.hat_effects.erase(effect);
   }
+  // UN EFFET DE CHAPEAU EST UN ÉTAT POUR LE JOURNAL : son arrivée, même redite,
+  // fait repartir tous les effets portés par cet acteur.
+  state_arrivals_.Record(id, kStatusHeadEquipmentEffect, active);
   return true;
 }
 

@@ -226,10 +226,10 @@ class EffectsInPlay {
                                std::optional<std::int32_t> state_value, bool sprite_rebuilt,
                                const std::array<float, 3>& ground, std::uint32_t now_ms);
 
-  // Les effets de CHAPEAU que portent les acteurs : costume, monture, aura d'événement.
-  // ⚠ NI UN ÉTAT NI UN EFFET D'OPTION : ce numéro est celui de `hat_effects.yml`, et le
-  // confondre jouerait l'effet d'un état homonyme. Annoncés une fois, ils durent par le
-  // compte du temps tant que le costume est porté.
+  // Les effets de CHAPEAU que portent les acteurs (costume, monture, aura), et ceux des
+  // ÉTATS DE COSTUME, un seul ensemble avec eux : voir `ro/render/stacked_effect.h`.
+  // ⚠ Le numéro d'un chapeau est celui de `hat_effects.yml`, pas un état : les confondre
+  // jouerait l'effet d'un état homonyme. Tous durent tant que le costume est porté.
   void NoticeHatEffects(const ro::sim::World& world, const MapStage& stage,
                         ro::sim::WalkPlanner& planner, std::uint32_t now_ms);
   // La fiche d'un effet de chapeau, ou nul. La table se lit à la première demande, et son

@@ -234,6 +234,7 @@ add_library(ro_render STATIC
     src/effect_class_strs.cpp
     src/effect_class_units.cpp
     src/str_effect_setup.cpp
+    src/stacked_effect.cpp
     src/hat_effect_anchor.cpp
     src/hat_effect_table.cpp
     src/effect_catalog.cpp

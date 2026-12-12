@@ -112,6 +112,9 @@ struct Appearance {
 inline constexpr StatusEffectId kStatusAllRiding = 613;
 // Le second costume d'été : EFST_DRESS_UP.
 inline constexpr StatusEffectId kStatusDressUp = 856;
+// L'état sous lequel un effet de chapeau entre au journal des états :
+// EFST_HEAD_EQUIPMENT_EFFECT. Sa valeur est le numéro de l'effet de chapeau.
+inline constexpr StatusEffectId kStatusHeadEquipmentEffect = 895;
 // Dans un Madogear : EFST_MADOGEAR_TYPE. Sa valeur dit lequel — la
 // combinaison, ou la machine pour toute autre valeur (`e_mado_type`).
 inline constexpr StatusEffectId kStatusMadogear = 1149;

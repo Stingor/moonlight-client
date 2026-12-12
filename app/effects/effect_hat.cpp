@@ -24,6 +24,7 @@
 #include "ro/render/effect_frame.h"
 #include "ro/render/effect_table.h"
 #include "ro/render/hat_effect_anchor.h"
+#include "ro/render/stacked_effect.h"
 #include "ro/sim/movement.h"
 #include "ro/sim/world.h"
 
@@ -217,6 +218,35 @@ void EffectsInPlay::NoticeHatEffects(const ro::sim::World& world, const MapStage
     return !world.actors().contains(entry.first.first);
   });
 
+  // 🔴 L'ENSEMBLE D'UN PORTEUR REPART QUAND L'UN DES SIENS Y ENTRE — un effet de
+  // chapeau ou un état de costume, même redit alors qu'il tenait : tout ce qu'il
+  // porte s'éteint, puis renaît plus bas à sa première image. Sa classe, son
+  // changement d'acteur et ses fichiers avec.
+  std::set<std::uint32_t> restarted;
+  for (const ro::sim::StateArrival& arrival :
+       per_map_.stacked_arrivals.Take(world.state_arrivals())) {
+    if (arrival.active && (arrival.state == ro::sim::kStatusHeadEquipmentEffect ||
+                           ro::render::StackedEffectFor(arrival.state).has_value())) {
+      restarted.insert(arrival.actor_id);
+    }
+  }
+  for (const std::uint32_t bearer : restarted) {
+    for (const auto& [owner_id, effect_id] : per_map_.worn_hat_effects) {
+      if (owner_id == bearer) {
+        StopById(effect_id, owner_id);
+        WithdrawHatActorChange(per_map_, actor_effects_to_record_, owner_id, effect_id, now_ms);
+      }
+    }
+    for (const auto& [key, sown_ms] : per_map_.sown_stacked) {
+      if (key.first == bearer) {
+        StopById(key.second, bearer);
+      }
+    }
+    const auto of_bearer = [bearer](const auto& entry) { return entry.first.first == bearer; };
+    std::erase_if(per_map_.sown_hats, of_bearer);
+    std::erase_if(per_map_.sown_stacked, of_bearer);
+  }
+
   std::set<std::pair<std::uint32_t, std::uint32_t>> still_worn;
   std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint16_t> numbers;
   for (const auto& [id, actor] : world.actors()) {
@@ -320,6 +350,49 @@ void EffectsInPlay::NoticeHatEffects(const ro::sim::World& world, const MapStage
                    actor, actor_view_.HeadShiftOf(actor.id), now_ms, false);
       }
     }
+  }
+  // LES EFFETS DES ÉTATS DE COSTUME : un `.str` attaché à son porteur tant que
+  // l'état tient, rejoué à chaque fin de fichier, et posé par l'ancre d'un
+  // chapeau. L'état levé l'éteint aussitôt.
+  std::set<std::pair<std::uint32_t, std::uint32_t>> still_stacked;
+  for (const auto& [id, actor] : world.actors()) {
+    for (const ro::sim::StatusEffectId state : actor.status_effects) {
+      const std::optional<ro::render::StackedEffect> stacked = ro::render::StackedEffectFor(state);
+      if (!stacked.has_value()) {
+        continue;
+      }
+      const std::string file = ro::render::EffectFile(stacked->effect_id);
+      const std::string path = std::string(ro::render::kEffectFolder) + file;
+      const ro::render::LoadedEffect* loaded = file.empty() ? nullptr : catalog_->Load(path);
+      if (loaded == nullptr) {
+        continue;
+      }
+      const auto key = std::pair{id, stacked->effect_id};
+      still_stacked.insert(key);
+      const std::uint32_t period_ms =
+          static_cast<std::uint32_t>(loaded->prepared.last_frame + 1) * kTickMs;
+      const auto sown = per_map_.sown_stacked.find(key);
+      if (sown != per_map_.sown_stacked.end() && now_ms - sown->second < period_ms) {
+        continue;
+      }
+      per_map_.sown_stacked.insert_or_assign(key, now_ms);
+      const ro::sim::FractionalCell cell =
+          ro::sim::InterpolatedCell(actor, planner.PathFor(actor), now_ms);
+      const std::array<float, 3> ground = GroundPositionAt(stage, cell.x, cell.y);
+      if (Play(path, glm::vec3(ground[0], ground[1], ground[2]), now_ms, id, 0,
+               stacked->effect_id)) {
+        SeatHatStr(per_map_.playing.back(), ro::render::StackedStrAnchorRecipe(*stacked, file),
+                   actor, actor_view_.HeadShiftOf(actor.id), now_ms, false);
+      }
+    }
+  }
+  for (auto sown = per_map_.sown_stacked.begin(); sown != per_map_.sown_stacked.end();) {
+    if (still_stacked.contains(sown->first)) {
+      ++sown;
+      continue;
+    }
+    StopById(sown->first.second, sown->first.first);
+    sown = per_map_.sown_stacked.erase(sown);
   }
   // LE COSTUME ÔTÉ EMPORTE CE QU'IL A FAIT NAÎTRE — sa classe, ses nœuds, son
   // fichier, son changement d'acteur. Un porteur parti emporte les siens de

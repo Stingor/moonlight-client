@@ -364,6 +364,11 @@ struct EffectMapMemory {
   // dédoubler —, avec l'instant de la pose ; vide une fois leur vie propre
   // écoulée, pour ne pas les reposer tant que le costume reste.
   std::map<std::pair<std::uint32_t, std::uint32_t>, std::optional<std::uint32_t>> hat_actor_changes;
+  // LES EFFETS QU'UN ÉTAT DE COSTUME FAIT PORTER, par couple porteur/identifiant
+  // d'effet, avec l'instant du dernier semis. Voir `ro/render/stacked_effect.h`.
+  std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t> sown_stacked;
+  // Le curseur du journal des états qui fait repartir l'ensemble d'un porteur.
+  ro::sim::StateArrivalCursor stacked_arrivals;
   std::unordered_map<std::uint32_t, SownUnit> sown_units;
   // Le loquet des warps déjà pourvus — voir `effect_warp_view.cpp`. Gardé
   // d'une carte à l'autre, il ferait arriver sans ses anneaux le warp qui
