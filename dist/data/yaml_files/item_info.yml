@@ -24381,7 +24381,7 @@ items: {
   420222: {name: "Costume Consecrate Fides Aureola", resource: "C_Consecrate_F_Aureola", view: 2396},
   420224: {name: "Costume Ocean Color Long", resource: "C_Ocean_Color_Long", view: 2397, description: ["A costume wig that will make you feel like you have a different hair style when worn.", "The accent color of the point color is clearly visible inside the white color."]},
   420225: {name: "Octopus Leg In Mouth", resource: "Octopus_Leg_In_Mouth", view: 2401, description: ["A salty octopus leg with a delicious chew.", "A good companion to popcorn.#", "^0000CCType:^000000 Headgear", "^0000CCDefense:^000000 0", "^0000CCPosition:^000000 Lower", "^0000CCArmor Level:^000000 1#", "^0000CCRequirement:^000000", "Base Level 20"]},
-  420230: {name: "Costume Consecrate Fides Aureola (Garment)", view: 2396},
+  420230: {name: "Costume Consecrate Fides Aureola (Garment)", resource: "C_Consecrate_F_Aureola", view: 2396},
   420231: {name: "Constellation's Protection", resource: "MD_Hol_Protection", description: ["This equipment embodies the will of the Constellation, which prays that humans in this world can face dimensional criminals without mental contamination."]},
   420232: {name: "Costume Cheese Stick", resource: "입에무는치즈과자", view: 843},
   420233: {name: "Costume Trouvere Side-Tail", resource: "C_TV_Hair_PK", view: 2411},

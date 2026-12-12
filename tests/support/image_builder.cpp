@@ -167,6 +167,11 @@ std::vector<std::uint8_t> BuildBmp(std::int32_t width, std::int32_t height,
         const std::array<std::uint8_t, 3> key{pixel.red, pixel.green, pixel.blue};
         const auto found = palette_index.find(key);
         bmp.push_back(found == palette_index.end() ? 0 : found->second);
+      } else if (options.bits_per_pixel == 16) {
+        // X1R5G5B5 : les cinq bits de poids fort de chaque canal.
+        const auto packed = static_cast<std::uint16_t>(
+            ((pixel.red >> 3U) << 10U) | ((pixel.green >> 3U) << 5U) | (pixel.blue >> 3U));
+        AppendU16(bmp, packed);
       } else {
         bmp.push_back(pixel.blue);
         bmp.push_back(pixel.green);

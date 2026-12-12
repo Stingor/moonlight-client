@@ -85,6 +85,47 @@ TEST_CASE("BMP 24 et 32 bits", "[formats][bmp]") {
   }
 }
 
+TEST_CASE("BMP 16 bits : X1R5G5B5, chaque canal étendu à huit bits", "[formats][bmp]") {
+  // Les textures de la Floating Stone sont en 16 bits : refusées, elles
+  // laissaient l'effet sans une seule image.
+  SECTION("les extrêmes restent exacts") {
+    auto image = DecodeBmp(BuildBmp(2, 2, kQuad, BmpBuildOptions{.bits_per_pixel = 16}));
+    REQUIRE(image.has_value());
+    CheckQuad(*image);
+  }
+
+  SECTION("un canal intermédiaire recopie ses bits de poids fort") {
+    // 136 = 10001 000 : cinq bits 10001, étendus en 10001 100 = 140. Le vert
+    // et le bleu changent de valeur pour qu'un canal interverti se voie.
+    const std::vector<BmpPixel> shades = {{136, 64, 8}, {136, 64, 8}};
+    auto image = DecodeBmp(BuildBmp(2, 1, shades, BmpBuildOptions{.bits_per_pixel = 16}));
+    REQUIRE(image.has_value());
+    CHECK(image->pixels[0] == 140);
+    CHECK(image->pixels[1] == 66);
+    CHECK(image->pixels[2] == 8);
+    CHECK(image->pixels[3] == 255);
+  }
+
+  SECTION("le magenta pur reste le magenta exact de la transparence") {
+    const std::vector<BmpPixel> magenta = {{255, 0, 255}, {255, 0, 255}};
+    auto image = DecodeBmp(BuildBmp(2, 1, magenta, BmpBuildOptions{.bits_per_pixel = 16}));
+    REQUIRE(image.has_value());
+    ApplyMagentaColorKey(*image);
+    CHECK(image->pixels[3] == 0);
+  }
+
+  SECTION("une largeur impaire : la rangée est complétée à quatre octets") {
+    const std::vector<BmpPixel> row = {{248, 0, 0}, {0, 248, 0},  {0, 0, 248},
+                                       {8, 16, 24}, {32, 40, 48}, {56, 64, 72}};
+    auto image = DecodeBmp(BuildBmp(3, 2, row, BmpBuildOptions{.bits_per_pixel = 16}));
+    REQUIRE(image.has_value());
+    // Premier pixel de la seconde rangée : 3 pixels × 4 octets plus loin.
+    CHECK(image->pixels[12] == 8);
+    CHECK(image->pixels[13] == 16);
+    CHECK(image->pixels[14] == 24);
+  }
+}
+
 TEST_CASE("BMP : le sens des rangées", "[formats][bmp]") {
   // Un BMP de bas en haut et son équivalent de haut en bas doivent produire la
   // MÊME image. Rien d'autre que la comparaison pixel à pixel ne le vérifie :

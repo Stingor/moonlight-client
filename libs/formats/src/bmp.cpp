@@ -22,6 +22,22 @@ constexpr std::uint32_t kInfoHeaderSize = 40;
 // refusées — elles n'apparaissent pas dans les données du jeu.
 constexpr std::uint32_t kCompressionNone = 0;
 
+// Un pixel de 16 bits en BI_RGB est X1R5G5B5 : trois canaux de cinq bits, le
+// bit de poids fort inutilisé.
+constexpr unsigned kChannelBits16 = 5;
+constexpr unsigned kChannelMask16 = (1U << kChannelBits16) - 1;
+constexpr unsigned kGreenShift16 = kChannelBits16;
+constexpr unsigned kRedShift16 = 2 * kChannelBits16;
+
+// Un canal de cinq bits s'étend à huit en recopiant ses bits de poids fort
+// dans les bits libérés : 0 reste 0 et 31 devient 255. Le magenta pur d'une
+// texture en 16 bits redevient ainsi le magenta exact que la transparence
+// attend.
+std::uint8_t WidenChannel5(unsigned channel) {
+  return static_cast<std::uint8_t>((channel << (8 - kChannelBits16)) |
+                                   (channel >> (2 * kChannelBits16 - 8)));
+}
+
 // Les textures du jeu font 256 × 256 ; le plafond laisse une marge très large
 // tout en refusant une dimension corrompue avant qu'elle ne devienne une
 // allocation démesurée.
@@ -68,7 +84,7 @@ core::Result<Image> DecodeBmp(std::span<const std::uint8_t> data) {
     return Fail(ErrorCode::kUnsupportedVersion,
                 "BMP compressé (méthode " + std::to_string(compression) + ")");
   }
-  if (bits_per_pixel != 8 && bits_per_pixel != 24 && bits_per_pixel != 32) {
+  if (bits_per_pixel != 8 && bits_per_pixel != 16 && bits_per_pixel != 24 && bits_per_pixel != 32) {
     return Fail(ErrorCode::kUnsupportedVersion,
                 "BMP en " + std::to_string(bits_per_pixel) + " bits par pixel");
   }
@@ -147,6 +163,15 @@ core::Result<Image> DecodeBmp(std::span<const std::uint8_t> data) {
             green = palette[index + 1];
             red = palette[index + 2];
           }
+          break;
+        }
+        case 16: {
+          const std::uint8_t* pixel = source + static_cast<std::size_t>(x) * 2;
+          const unsigned packed =
+              static_cast<unsigned>(pixel[0]) | (static_cast<unsigned>(pixel[1]) << 8);
+          blue = WidenChannel5(packed & kChannelMask16);
+          green = WidenChannel5((packed >> kGreenShift16) & kChannelMask16);
+          red = WidenChannel5((packed >> kRedShift16) & kChannelMask16);
           break;
         }
         case 24: {
