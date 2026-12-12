@@ -33,6 +33,16 @@ constexpr std::array<EffectSoundEntry, 1> kPlayerChosenEffectSounds = {{
     {.effect_id = 298, .sound = "effect\\EF_FireArrow%d.wav", .variants = kFireBoltVariants},
 }};
 
+// LES SONS D'EFFET DONT LE CLIENT COMPOSE LE NOM, par l'élément du coup : aucun
+// nom écrit en entier ne les porte, et le relevé des littéraux ne les voit pas.
+// L'impact de feu joue l'un des deux coups de feu, tiré au sort, à sa
+// naissance.
+constexpr std::uint32_t kFireHitEffect = 49;
+constexpr std::uint8_t kFireHitVariants = 2;
+constexpr std::array<EffectSoundEntry, 1> kComposedEffectSounds = {{
+    {.effect_id = kFireHitEffect, .sound = "_enemy_hit_fire%d.wav", .variants = kFireHitVariants},
+}};
+
 }  // namespace
 
 std::string EffectSoundVariantFile(const EffectSoundEntry& entry, std::uint32_t variant) {
@@ -61,6 +71,10 @@ std::span<const EffectSoundEntry> EffectSounds(std::uint32_t effect_id) {
   if (const std::span<const EffectSoundEntry> chosen = among(kPlayerChosenEffectSounds);
       !chosen.empty()) {
     return chosen;
+  }
+  if (const std::span<const EffectSoundEntry> composed = among(kComposedEffectSounds);
+      !composed.empty()) {
+    return composed;
   }
   return among(EffectSoundTable());
 }

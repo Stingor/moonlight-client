@@ -380,3 +380,17 @@ TEST_CASE("le choix du joueur passe devant le relevé", "[render][sound]") {
   REQUIRE(flask.size() == 1);
   CHECK(flask.front().sound == "effect\\EF_FireArrow%d.wav");
 }
+
+TEST_CASE("Sons d'effet : l'impact de feu joue l'un des deux coups de feu, tiré au sort",
+          "[render][effect_sound]") {
+  constexpr std::uint32_t kFireHit = 49;
+  const std::span<const EffectSoundEntry> sounds = ro::render::EffectSounds(kFireHit);
+  REQUIRE(sounds.size() == 1);
+  CHECK(sounds[0].sound == "_enemy_hit_fire%d.wav");
+  CHECK(sounds[0].delay_ticks == 0);
+  std::set<std::string> heard;
+  for (std::uint32_t draw = 0; draw < 64; ++draw) {
+    heard.insert(ro::render::EffectSoundFile(sounds[0], draw));
+  }
+  CHECK(heard == std::set<std::string>{"_enemy_hit_fire1.wav", "_enemy_hit_fire2.wav"});
+}
