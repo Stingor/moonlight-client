@@ -1,6 +1,8 @@
 #include "npc_dialog_glyphs.h"
 
+#include "ro/ui/skin_art.h"
 #include "ro/ui/skin_text.h"
+#include "ro/ui/skin_tooltip.h"
 
 #include "ui_text.h"
 
@@ -18,6 +20,10 @@ float MeasureDialogPiece(std::string_view piece, void* symbol_font) {
   const float width = TextWidth(piece);
   ImGui::PopFont();
   return width;
+}
+
+ImU32 DialogInk(ImU32 script_color, ImU32 plain) {
+  return script_color != 0 ? ScriptInkOn(script_color, PaintingLook().paper) : plain;
 }
 
 void AddDialogPiece(ImDrawList* into, ImVec2 at, ImU32 color, const std::string& text, bool bold,

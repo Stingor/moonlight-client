@@ -11,6 +11,7 @@
 #include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/skin_art.h"
 #include "ro/ui/skin_tooltip.h"
 
 #include "ui_strings.h"
@@ -509,7 +510,8 @@ void KeepReadable(RichText& laid, ImU32 paper) {
       box.color = known->second;
       continue;
     }
-    const ImU32 readable = ReadableOn(box.color, paper);
+    const ImU32 readable =
+        PaperIsDark(paper) ? ScriptInkOn(box.color, paper) : ReadableOn(box.color, paper);
     judged.emplace_back(box.color, readable);
     box.color = readable;
   }

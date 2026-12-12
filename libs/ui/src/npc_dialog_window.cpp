@@ -257,7 +257,7 @@ void DrawFragments(NpcDialogWindowState& state, const NpcDialogArt& media, ImVec
     }
 
     const bool clickable = fragment.link != DialogLink::kNone || target != nullptr;
-    const ImU32 color = clickable ? LinkColor() : (fragment.color != 0 ? fragment.color : plain);
+    const ImU32 color = clickable ? LinkColor() : DialogInk(fragment.color, plain);
     AddDialogPiece(into, at, color, fragment.text, fragment.bold,
                    fragment.symbol ? media.symbol_font : nullptr);
     if (!clickable) {
@@ -448,7 +448,7 @@ void DrawMenu(NpcDialogWindowState& state, const NpcDialogView& view, const NpcD
       // disputer ce clic ferait qu'un joueur visant « 3. <Poring> » ouvrirait une
       // fiche au lieu de répondre.
       const bool clickable = run.link != DialogLink::kNone || run.target.valid();
-      const ImU32 color = clickable ? LinkColor() : (run.color != 0 ? run.color : plain);
+      const ImU32 color = clickable ? LinkColor() : DialogInk(run.color, plain);
       ImFont* const font = run.symbol ? media.symbol_font : nullptr;
       AddDialogPiece(into, ImVec2(pen_x, pen_y), color, run.text, run.bold, font);
       pen_x += MeasureDialogPiece(run.text, font);

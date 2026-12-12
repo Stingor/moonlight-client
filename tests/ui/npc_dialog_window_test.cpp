@@ -8,6 +8,7 @@
 
 #include "ro/ui/npc_dialog_window.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <string>
@@ -20,6 +21,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/render/skin_pieces.h"
+#include "ro/ui/skin_art.h"
 #include "ro/ui/ui_context.h"
 
 using ro::ui::NpcDialogAnswer;
@@ -327,6 +329,42 @@ TEST_CASE("Dialogue : la mise en page ne se refait qu'au changement de page", "[
   ++probe.view.page;
   probe.Settle();
   CHECK(probe.state.laid.fragments.size() > placed);
+}
+
+TEST_CASE("Dialogue : une couleur de script se lit sur un papier sombre", "[ui][npc]") {
+  // 🔴 LE `^0000CD` D'UN PNJ D'ALBERTA, écrit pour le papier clair du jeu, se
+  // perdait sur l'anthracite d'une peau sombre : 1,4 contre 1.
+  constexpr ImU32 kScriptBlue = IM_COL32(0, 0, 205, 255);
+  const auto drawn_colors = [](ImU32 paper) {
+    DialogProbe probe;
+    ro::ui::SkinLook look;
+    look.paper = paper;
+    probe.art.SetLook(look);
+    probe.view.name = "Kafra";
+    probe.view.prompt = NpcDialogPrompt::kClose;
+    probe.lines = {"^0000CDBleu^000000"};
+    probe.Settle();
+    std::vector<ImU32> colors;
+    const ImGuiWindow* dialog = ImGui::FindWindowByName("Kafra###npc_dialog");
+    REQUIRE(dialog != nullptr);
+    REQUIRE_FALSE(dialog->DC.ChildWindows.empty());
+    for (const ImDrawVert& vertex : dialog->DC.ChildWindows.front()->DrawList->VtxBuffer) {
+      colors.push_back(vertex.col);
+    }
+    return colors;
+  };
+  const auto drew = [](const std::vector<ImU32>& colors, ImU32 color) {
+    return std::find(colors.begin(), colors.end(), color) != colors.end();
+  };
+
+  constexpr ImU32 kDarkPaper = IM_COL32(32, 35, 42, 255);
+  const std::vector<ImU32> on_dark = drawn_colors(kDarkPaper);
+  const ImU32 lifted = ro::ui::ScriptInkOn(kScriptBlue, kDarkPaper);
+  REQUIRE(lifted != kScriptBlue);
+  CHECK(drew(on_dark, lifted));
+  CHECK_FALSE(drew(on_dark, kScriptBlue));
+  // Sur le papier clair du jeu, le bleu du script, au pixel.
+  CHECK(drew(drawn_colors(IM_COL32_WHITE), kScriptBlue));
 }
 
 TEST_CASE("Dialogue : un lien sous une autre fenêtre n'est pas survolé", "[ui][npc]") {

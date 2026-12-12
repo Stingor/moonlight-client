@@ -211,6 +211,42 @@ TEST_CASE("Papier : un texte choisi pour un corps clair reste tel sur un corps c
   CHECK(ro::ui::OnBackground(kSlate, kDarkBody) == ro::ui::OnPaper(kSlate, kDarkBody));
 }
 
+TEST_CASE("Script : une couleur posée sur un papier sombre s'éclaircit sans changer de teinte",
+          "[ui][skin]") {
+  // Le bleu de l'Alberta, sur l'anthracite d'une peau sombre : 1,4 contre 1.
+  constexpr ImU32 kDialogBlue = IM_COL32(0, 0, 205, 255);
+  constexpr ImU32 kDarkPaper = IM_COL32(32, 35, 42, 255);
+  REQUIRE(ro::ui::ContrastRatio(kDialogBlue, kDarkPaper) < ro::ui::kSkinLeastContrast);
+  const ImU32 blue = ro::ui::ScriptInkOn(kDialogBlue, kDarkPaper);
+  CHECK(ro::ui::ContrastRatio(blue, kDarkPaper) >= ro::ui::kSkinScriptTextContrast);
+  const auto channel = [](ImU32 color, unsigned shift) { return (color >> shift) & 0xFFU; };
+  // ⚠ LA TEINTE TIENT : rouge et vert montent ensemble, le bleu reste devant.
+  // Une inversion l'aurait rendu jaune.
+  CHECK(channel(blue, IM_COL32_R_SHIFT) == channel(blue, IM_COL32_G_SHIFT));
+  CHECK(channel(blue, IM_COL32_B_SHIFT) > channel(blue, IM_COL32_R_SHIFT));
+  // Un rouge reste rouge.
+  const ImU32 red = ro::ui::ScriptInkOn(IM_COL32(255, 0, 0, 255), kDarkPaper);
+  CHECK(ro::ui::ContrastRatio(red, kDarkPaper) >= ro::ui::kSkinScriptTextContrast);
+  CHECK(channel(red, IM_COL32_G_SHIFT) == channel(red, IM_COL32_B_SHIFT));
+  CHECK(channel(red, IM_COL32_R_SHIFT) > channel(red, IM_COL32_G_SHIFT));
+  // Une couleur qui s'y lit déjà ne bouge pas, et la transparence reste.
+  constexpr ImU32 kYellow = IM_COL32(255, 255, 0, 255);
+  CHECK(ro::ui::ScriptInkOn(kYellow, kDarkPaper) == kYellow);
+  constexpr ImU32 kHalfBlue = IM_COL32(0, 0, 205, 128);
+  CHECK((ro::ui::ScriptInkOn(kHalfBlue, kDarkPaper) & IM_COL32_A_MASK) ==
+        (kHalfBlue & IM_COL32_A_MASK));
+}
+
+TEST_CASE("Script : sur un papier clair, la couleur du script reste au pixel", "[ui][skin]") {
+  // 🔴 MÊME CELLE QUI S'Y LIT MAL : le script l'a choisie pour ce fond, et la
+  // peau claire est celle du jeu.
+  constexpr ImU32 kCream = IM_COL32(252, 248, 236, 255);
+  for (const ImU32 paper : {IM_COL32_WHITE, kCream, ro::ui::kSkinBodyColor}) {
+    CHECK(ro::ui::ScriptInkOn(IM_COL32(0, 0, 205, 255), paper) == IM_COL32(0, 0, 205, 255));
+    CHECK(ro::ui::ScriptInkOn(IM_COL32(255, 255, 0, 255), paper) == IM_COL32(255, 255, 0, 255));
+  }
+}
+
 TEST_CASE("Fenêtre habillée : une description se pose sur le papier", "[ui][skin]") {
   // ⚠ PAS LE CORPS DES FENÊTRES : le papier, et son texte. Le texte grisé et les
   // liens de l'habillage y sont rendus lisibles.

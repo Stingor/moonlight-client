@@ -222,7 +222,8 @@ using RichMeasure = float (*)(std::string_view piece, void* owner);
 
 // LES COULEURS D'UN BLOC RENDUES LISIBLES SUR UN PAPIER : celles que le texte
 // porte en `^RRGGBB`, choisies pour un fond clair. Une couleur qui s'y lit
-// assez ne bouge pas. Voir `ReadableOn`.
+// assez ne bouge pas. Sur un papier clair, voir `ReadableOn` ; sur un sombre,
+// la règle des scripts, `ScriptInkOn`.
 void KeepReadable(RichText& laid, ImU32 paper);
 
 // CE QUE LE JOUEUR A FAIT DANS UN BLOC.

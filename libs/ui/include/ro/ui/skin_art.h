@@ -101,6 +101,21 @@ void PaintFrameOn(ImDrawList* into, ImTextureID id, ImVec2 top_left, ImVec2 bott
 // La même pour un texte, gardé lisible.
 [[nodiscard]] ImU32 InkOn(ImU32 color, ImU32 background);
 
+// LE CONTRASTE D'UN TEXTE COURANT, celui que le W3C demande à un texte de taille
+// ordinaire. Plus haut que `kSkinLeastContrast` : un dialogue se lit ligne après
+// ligne, en police maigre.
+inline constexpr float kSkinScriptTextContrast = 4.5F;
+
+// UNE COULEUR `^RRGGBB` D'UN SCRIPT, posée sur ce papier.
+//
+// Sur un papier clair, TELLE QUELLE : le script l'a choisie pour lui. Sur un
+// sombre, éclaircie vers le blanc jusqu'à `kSkinScriptTextContrast` : la teinte
+// reste — un bleu demeure un bleu, un rouge un rouge —, seule la clarté monte.
+//
+// ⚠ PAS D'INVERSION : retourner un `^0000CD` le rendrait jaune, et le texte
+// coloré dit quelque chose par sa teinte — un nom de lieu, un avertissement.
+[[nodiscard]] ImU32 ScriptInkOn(ImU32 ink, ImU32 paper);
+
 // UNE PIÈCE PEINTE SUR DU BLANC, posée sur ce papier que l'appelant a déjà
 // étendu dessous : multipliée par un papier clair, et sur un sombre sa variante
 // retournée, dont le blanc est transparent — faute d'elle, multipliée aussi.

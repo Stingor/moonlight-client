@@ -168,6 +168,10 @@ ImU32 InkOn(ImU32 color, ImU32 background) {
   return ReadableOn(OnBackground(color, background), background);
 }
 
+ImU32 ScriptInkOn(ImU32 ink, ImU32 paper) {
+  return PaperIsDark(paper) ? ReadableOn(ink, paper, kSkinScriptTextContrast) : ink;
+}
+
 ImU32 SkinLook::Tone(SkinTone tone) const {
   switch (tone) {
     case SkinTone::kFaint:

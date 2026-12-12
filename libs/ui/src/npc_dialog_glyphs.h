@@ -22,6 +22,11 @@ namespace ro::ui {
 // la forme d'une `RichMeasure` : la mise en page la reçoit telle quelle.
 [[nodiscard]] float MeasureDialogPiece(std::string_view piece, void* symbol_font);
 
+// LA COULEUR D'UN MORCEAU : `plain` quand le script n'en pose pas, sinon la
+// sienne, gardée lisible sur le papier de la fenêtre en cours de dessin (voir
+// `ScriptInkOn`).
+[[nodiscard]] ImU32 DialogInk(ImU32 script_color, ImU32 plain);
+
 // Peint un morceau, dans `symbol_font` quand elle n'est pas nulle.
 void AddDialogPiece(ImDrawList* into, ImVec2 at, ImU32 color, const std::string& text, bool bold,
                     ImFont* symbol_font);
