@@ -12,6 +12,11 @@
 #  que tient le serveur Moonlight (mode Prerenewal) — classes de PNJ de
 #  e_job_types, métiers, monstres de sa mob_db — prennent sa valeur.
 #
+#  S'y ajoutent, depuis scripts/yaml_tables/sprite_customs.yml, les classes
+#  que Gravity a numérotées pour d'autres régions (NonkROLuaEntries de
+#  ROenglishRE) et celles propres à Moonlight : les PNJ à partir de 19000, les
+#  monstres à partir de 31000.
+#
 #  Fichier produit par scripts/yaml_tables/sprite_tables.py. Ne pas éditer à la
 #  main :
 #      python scripts/yaml_tables/sprite_tables.py --serveur <dépôt moonlight> \
@@ -3087,6 +3092,7 @@ classes:
   3380: {sprite: "ANGLERFISH"}
   3381: {sprite: "QUVE"}
   3382: {sprite: "WHISPER"}
+  3383: {sprite: "angry_penguin"}
   3384: {sprite: "Poring"}
   3385: {sprite: "LUNATIC"}
   3386: {sprite: "FABRE"}
@@ -3255,6 +3261,7 @@ classes:
   3551: {sprite: "chocho"}
   3569: {sprite: "MER_POPE_NORMAL"}
   3570: {sprite: "MER_POPE_CASUAL"}
+  3620: {sprite: "nyangporing"}
   3621: {sprite: "ep16_2_mm_cutie"}
   3622: {sprite: "ep16_2_mm_s_guards"}
   3623: {sprite: "plasma_r"}
@@ -3304,6 +3311,8 @@ classes:
   3668: {sprite: "KIEL_"}
   3669: {sprite: "DIABOLIC2"}
   3670: {sprite: "DELETER_2"}
+  3718: {sprite: "angry_penguin"}
+  3720: {sprite: "angry_penguin"}
   3721: {sprite: "poring"}
   3722: {sprite: "poporing"}
   3723: {sprite: "drops"}
@@ -3350,6 +3359,7 @@ classes:
   3788: {sprite: "CRAMP"}
   3789: {sprite: "escaped_letter"}
   3790: {sprite: "sweets_drops"}
+  3791: {sprite: "jp_2017evt"}
   3792: {sprite: "ILL_GAZETI"}
   3793: {sprite: "ILL_SNOWIER"}
   3794: {sprite: "ILL_ICE_TITAN"}
@@ -3841,6 +3851,10 @@ classes:
   10165: {sprite: "4_dr_f_01"}
   10166: {sprite: "4_dr_f_02"}
   10167: {sprite: "4_dr_kid_01"}
+  10168: {sprite: "4_jp_2015evt"}
+  10169: {sprite: "4_alligator"}
+  10170: {sprite: "4_anolian"}
+  10171: {sprite: "4_tacnu"}
   10172: {sprite: "4_cenere"}
   10173: {sprite: "4_f_aruna_pop2"}
   10174: {sprite: "4_jack_head"}
@@ -3876,6 +3890,7 @@ classes:
   10205: {sprite: "4_elder"}
   10206: {sprite: "4_lunatic"}
   10207: {sprite: "4_f_novice2"}
+  10208: {sprite: "4_wickednymph"}
   10209: {sprite: "4_f_premi"}
   10210: {sprite: "4_m_costell"}
   10211: {sprite: "4_m_yattwarp"}
@@ -3898,6 +3913,7 @@ classes:
   10230: {sprite: "4_m_cowraiders1"}
   10231: {sprite: "4_m_cowraiders2"}
   10232: {sprite: "4_m_cowraiders3"}
+  10233: {sprite: "4_f_jp14thevt"}
   10234: {sprite: "4_m_poorscholar"}
   10235: {sprite: "4_m_pepperroti"}
   10237: {sprite: "4_PURPLE_WARP"}
@@ -3917,7 +3933,12 @@ classes:
   10251: {sprite: "4_m_popfesta"}
   10252: {sprite: "4_bonfire"}
   10253: {sprite: "clear_npc"}
+  10254: {sprite: "4_lavagolem"}
+  10255: {sprite: "4_f_ia"}
   10256: {sprite: "DUCKLING"}
+  10259: {sprite: "4_f_dragonhat"}
+  10260: {sprite: "4_m_dragonhat"}
+  10270: {sprite: "4_firering"}
   10271: {sprite: "4_SCATLETON"}
   10280: {sprite: "4_JJAK"}
   10281: {sprite: "4_M_SNOWMAN_B"}
@@ -4285,6 +4306,37 @@ classes:
   10673: {sprite: "1_CLB_PBS_G"}
   10674: {sprite: "1_CLB_PBS_O"}
   10675: {sprite: "4_evt_suad"}
+  19000: {sprite: "4_chunithm"}
+  19001: {sprite: "4_clb_kp_five"}
+  19002: {sprite: "4_dark_lord"}
+  19003: {sprite: "4_f_reindeer"}
+  19004: {sprite: "4_hosangto_ev"}
+  19005: {sprite: "4_jp_2017evt"}
+  19006: {sprite: "4_lil_lif"}
+  19007: {sprite: "4_lil_lif2"}
+  19008: {sprite: "4_locke"}
+  19009: {sprite: "4_mystcase"}
+  19010: {sprite: "4_nitco_ev"}
+  19011: {sprite: "4_pske_ev"}
+  19012: {sprite: "4_star_gold_box"}
+  19013: {sprite: "4_star_gray_box"}
+  19014: {sprite: "4_star_orange_box"}
+  19015: {sprite: "4_star_pink_box"}
+  19016: {sprite: "4_star_purple_box"}
+  19017: {sprite: "4_star_red_box"}
+  19018: {sprite: "4_star_sky_box"}
+  19019: {sprite: "4_star_white_box"}
+  19020: {sprite: "4_star_yellowgreen_box"}
+  19021: {sprite: "4_usagi_ev"}
+  19022: {sprite: "boy4"}
+  19023: {sprite: "capoo_tw"}
+  19024: {sprite: "corpse"}
+  19025: {sprite: "e_mystcase"}
+  19026: {sprite: "e_siroma"}
+  19027: {sprite: "girl1"}
+  19028: {sprite: "girl2"}
+  19029: {sprite: "kocot"}
+  19030: {sprite: "librarymaster"}
   20061: {sprite: "BAPHOMET_I"}
   20062: {sprite: "BAPHOMET_"}
   20063: {sprite: "VAGABOND_WOLF"}
@@ -5895,3 +5947,23 @@ classes:
   23007: {sprite: "20TH_EVENT_CORPS"}
   23008: {sprite: "20TH_EVENT_CO_CMDER"}
   23060: {sprite: "EP20_ARMOERDCOPO", shadow: 0.3}
+  31000: {sprite: "1주년바포"}
+  31001: {sprite: "4_m_high_wizard"}
+  31002: {sprite: "4_m_kadomatsu"}
+  31003: {sprite: "andre_larva"}
+  31004: {sprite: "eira_brz"}
+  31005: {sprite: "ep18_md_hearthunter_p"}
+  31006: {sprite: "hosangto_pet"}
+  31007: {sprite: "marin_대만책가방"}
+  31008: {sprite: "nc_magicdecoy"}
+  31009: {sprite: "nc_silversniper"}
+  31010: {sprite: "orc_load"}
+  31011: {sprite: "orc_zombie_anniv"}
+  31012: {sprite: "ork_hero_anniv"}
+  31013: {sprite: "piske_pet"}
+  31014: {sprite: "steam_goblin_anniv"}
+  31015: {sprite: "summon_helltree_fruit"}
+  31016: {sprite: "svg_spirit"}
+  31017: {sprite: "usagi_pet"}
+  31018: {sprite: "zenorc_anniv"}
+  31019: {sprite: "백소진"}

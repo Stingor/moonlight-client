@@ -9,7 +9,8 @@
 #  Tiré de data\luafiles514\lua files\datainfo\spriterobeid.lub (traduction
 #  ROenglishRE) et spriterobename.lub, et de LayerSizeTypeList de
 #  spreditinfo\2dlayerdir_f.lub, que livre l'installation : ce dépôt ne les
-#  revendique pas comme siens.
+#  revendique pas comme siens. Les robes propres à Moonlight, à partir de
+#  20000, viennent de scripts/yaml_tables/sprite_customs.yml.
 #
 #  Fichier produit par scripts/yaml_tables/sprite_tables.py. Ne pas éditer à la
 #  main :
