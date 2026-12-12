@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <span>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -138,18 +139,33 @@ struct OpenedBox {
   bool open = false;
 };
 
-// LA COQUE DES BOÎTES : centrée, habillée, à largeur fixe, son cadre peint.
+// La largeur d'une rangée de boutons de même largeur, celle du plus long libellé.
+[[nodiscard]] float ButtonRowWidth(std::span<const char* const> labels, const SkinArt& art) {
+  if (labels.empty()) {
+    return 0.0F;
+  }
+  const auto count = static_cast<float>(labels.size());
+  return SkinWidestButton(labels, art) * count + ImGui::GetStyle().ItemSpacing.x * (count - 1.0F);
+}
+
+// LA COQUE DES BOÎTES : centrée, habillée, à largeur posée, son cadre peint.
+//
+// ⚠ ÉLARGIE POUR SES BOUTONS (`buttons`, une seule rangée) : des libellés longs,
+// tous à la largeur du plus long, sortiraient sinon du cadre.
 //
 // ⚠ `EndBox` S'APPELLE TOUJOURS, ouverte ou non : c'est lui qui dépile
 // l'habillage, posé AVANT de savoir si la boîte s'ouvrirait.
-[[nodiscard]] OpenedBox BeginBox(const char* id, const SkinArt& art) {
+[[nodiscard]] OpenedBox BeginBox(const char* id, const SkinArt& art,
+                                 std::span<const char* const> buttons) {
   // ⚠ AU CENTRE, À CHAQUE FOIS. Une boîte qu'on doit chercher a manqué son but :
   // elle interrompt, donc elle tombe sous les yeux.
   const ImGuiViewport* screen = ImGui::GetMainViewport();
   ImGui::SetNextWindowPos(screen->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5F, 0.5F));
 
-  const float width = Px(kBoxWidthPixels);
   OpenedBox box{.style = PushBoxStyle(art)};
+  // Mesurée APRÈS l'habillage : il pose la marge et le style des boutons.
+  const float width = std::max(
+      Px(kBoxWidthPixels), ButtonRowWidth(buttons, art) + ImGui::GetStyle().WindowPadding.x * 2.0F);
   ImGui::SetNextWindowSize(ImVec2(width, 0.0F), ImGuiCond_Always);
 
   box.open = ImGui::BeginPopupModal(id, nullptr, kBoxFlags);
@@ -243,7 +259,8 @@ bool PopupTakesEscape() { return g_popup_at_frame_start || AnyPopupOpen(); }
 
 ModalAnswer DrawModalBox(const char* id, const char* question, const char* yes, const char* no,
                          const SkinArt& art, ModalEnter enter, const ModalCheck& check) {
-  const OpenedBox box = BeginBox(id, art);
+  const std::array<const char*, 2> buttons = {yes, no};
+  const OpenedBox box = BeginBox(id, art, buttons);
   ModalAnswer answer = ModalAnswer::kWaiting;
   if (box.open) {
     ImGui::PushTextWrapPos(0.0F);
@@ -274,7 +291,8 @@ ModalAnswer DrawModalBox(const char* id, const char* question, const char* yes, 
 }
 
 bool DrawNoticeBox(const char* id, const char* text, const char* ok, const SkinArt& art) {
-  const OpenedBox box = BeginBox(id, art);
+  const std::array<const char*, 1> buttons = {ok};
+  const OpenedBox box = BeginBox(id, art, buttons);
   bool acknowledged = false;
   if (box.open) {
     ImGui::PushTextWrapPos(0.0F);
@@ -305,7 +323,8 @@ bool DrawNoticeBox(const char* id, const char* text, const char* ok, const SkinA
 
 ModalAnswer DrawRevertBox(const char* id, const char* question, const char* note, const char* yes,
                           const char* no, int seconds_left, const SkinArt& art) {
-  const OpenedBox box = BeginBox(id, art);
+  const std::array<const char*, 2> buttons = {yes, no};
+  const OpenedBox box = BeginBox(id, art, buttons);
   ModalAnswer answer = ModalAnswer::kWaiting;
   if (box.open) {
     ImGui::PushTextWrapPos(0.0F);

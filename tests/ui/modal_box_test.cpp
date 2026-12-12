@@ -78,6 +78,26 @@ TEST_CASE("Boîte modale : demandée, elle s'ouvre et attend", "[ui][modale]") {
   CHECK(BoxShown());
 }
 
+TEST_CASE("Boîte modale : elle s'élargit pour contenir ses deux boutons", "[ui][modale]") {
+  // 🔴 LES BOUTONS PRENNENT LA LARGEUR DU PLUS LONG LIBELLÉ : un « oui » long
+  // poussait le « non » hors du cadre, coupé par le bord de la boîte.
+  constexpr const char* kLongYes = "Tenter l'enchantement sur cette pièce";
+  ro::ui::UiContext ui;
+  ui.BeginFrame(kViewport, kFrameSeconds);
+  AskModal(kBoxId);
+  static_cast<void>(DrawModalBox(kBoxId, kQuestion, kLongYes, "Annuler", kNoArt));
+  ui.EndFrame();
+
+  ui.BeginFrame(kViewport, kFrameSeconds);
+  static_cast<void>(DrawModalBox(kBoxId, kQuestion, kLongYes, "Annuler", kNoArt));
+  const ImGuiWindow* box = ImGui::FindWindowByName(kBoxId);
+  REQUIRE(box != nullptr);
+  const float inner_right = box->Pos.x + box->Size.x - box->WindowPadding.x;
+  const float content_right = box->DC.CursorMaxPos.x;
+  ui.EndFrame();
+  CHECK(content_right <= inner_right);
+}
+
 TEST_CASE("Boîte modale : peinte, elle écrit à l'encre de la peau, même hors d'une fenêtre",
           "[ui][modale]") {
   // 🔴 LE CORPS EST CLAIR, DONC L'ENCRE DOIT ÊTRE SOMBRE, et personne d'autre
