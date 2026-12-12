@@ -2,6 +2,8 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
+#include <utility>
 
 namespace ro::sim {
 
@@ -115,6 +117,31 @@ inline constexpr std::uint32_t kPvpMarkEffectId = 159;
 // l'anneau rejouerait son animation à chaque image.
 
 // LE CLASSEMENT TEL QUE LE MONDE LE TIENT, et la règle du chronomètre.
+// UN CHANGEMENT DE NOTRE RANG : celui d'avant, et le nouveau.
+struct PvpRankChange {
+  std::int32_t previous = 0;
+  std::int32_t current = 0;
+
+  [[nodiscard]] bool operator==(const PvpRankChange&) const = default;
+};
+
+// Les rangs que l'avis compte comme « les dix premiers ».
+inline constexpr std::int32_t kPvpTopRanks = 10;
+
+// CE QU'UN CHANGEMENT FAIT DIRE dans la conversation : l'entrée dans les dix
+// premiers, la sortie, ou rien. Le son, lui, accompagne tout changement.
+enum class PvpRankNews : std::uint8_t { kNone, kRoseIntoTop, kFellOutOfTop };
+
+[[nodiscard]] constexpr PvpRankNews NewsOf(const PvpRankChange& change) noexcept {
+  if (change.previous > kPvpTopRanks && change.current <= kPvpTopRanks) {
+    return PvpRankNews::kRoseIntoTop;
+  }
+  if (change.previous <= kPvpTopRanks && change.current > kPvpTopRanks) {
+    return PvpRankNews::kFellOutOfTop;
+  }
+  return PvpRankNews::kNone;
+}
+
 //
 // ⚠ IL VIT À PART DU MONDE parce qu'il n'a besoin de rien d'autre que de
 // lui-même : décider quand le chronomètre du premier part ne demande de
@@ -131,6 +158,14 @@ class PvpStanding {
   // compte à chaque arrivée, et il ne dépasserait jamais une seconde sur une
   // carte fréquentée.
   constexpr void Note(std::int32_t rank, std::int32_t total, std::uint32_t now_ms) noexcept {
+    // UN CHANGEMENT SE RETIENT pour l'avis et le son, mais seulement d'un rang
+    // à un autre : le premier rang reçu sur la carte n'en est pas un, ni la
+    // zone qui s'éteint (rang nul), ni le rang caché (négatif). Plusieurs
+    // changements avant qu'on les lise n'en font qu'un, du premier rang au
+    // dernier.
+    if (rank_.rank > 0 && rank > 0 && rank != rank_.rank) {
+      change_ = PvpRankChange{change_.has_value() ? change_->previous : rank_.rank, rank};
+    }
     if (rank == kPvpLeaderRank) {
       if (rank_.rank != kPvpLeaderRank) {
         rank_.leader_since_ms = now_ms;
@@ -167,6 +202,12 @@ class PvpStanding {
   void Forget() {
     rank_ = PvpRank();
     ranks_.clear();
+    change_.reset();
+  }
+
+  // Le changement de notre rang depuis la dernière lecture, une seule fois.
+  [[nodiscard]] std::optional<PvpRankChange> TakeRankChange() noexcept {
+    return std::exchange(change_, std::nullopt);
   }
 
   [[nodiscard]] constexpr const PvpRank& rank() const noexcept { return rank_; }
@@ -176,6 +217,7 @@ class PvpStanding {
   // ⚠ BORNÉ PAR LA CARTE, pas par nous : il ne porte que les combattants dont un
   // rang est arrivé, et `Forget` le vide à chaque entrée.
   std::map<std::uint32_t, std::int32_t> ranks_;
+  std::optional<PvpRankChange> change_;
 };
 
 }  // namespace ro::sim

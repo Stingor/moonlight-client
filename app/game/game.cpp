@@ -52,6 +52,7 @@
 #include "game/mercenary_stage.h"
 #include "game/over_world_layer.h"
 #include "game/pet_stage.h"
+#include "game/pvp_rank_news.h"
 #include "game/quest_stage.h"
 #include "game/repair_stage.h"
 #include "game/setting_destination_open.h"
@@ -165,6 +166,7 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
   };
   play_sounds(pieces_.battleground->TakeSounds(), "du champ de bataille");
   play_sounds(pieces_.chat_rooms->TakeSounds(), "du salon");
+  play_sounds(AnnouncePvpRankChange(world_, now_ms), "du classement PvP");
   if (pieces_.party_booking->TakeAlarms() != 0) {
     play_sounds({PartyAlarmSoundFile()}, "de la recherche de groupe");
   }

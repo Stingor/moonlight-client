@@ -422,3 +422,36 @@ TEST_CASE("Classement PVP : une trame trop courte se refuse", "[net][pvp]") {
 
   CHECK(ApplyFrame(FrameOf(tronquee), world, 1'000) == FrameOutcome::kUndecodable);
 }
+
+TEST_CASE("Rang PvP : un changement se lit une fois, d'un vrai rang à un autre",
+          "[net][pvp_rank]") {
+  ro::sim::PvpStanding standing;
+  // Le premier rang reçu sur la carte n'est pas un changement.
+  standing.Note(15, 20, 0);
+  CHECK_FALSE(standing.TakeRankChange().has_value());
+  standing.Note(15, 21, 0);
+  CHECK_FALSE(standing.TakeRankChange().has_value());
+  // Deux changements avant lecture n'en font qu'un, du premier au dernier.
+  standing.Note(12, 21, 0);
+  standing.Note(8, 21, 0);
+  CHECK(standing.TakeRankChange() == ro::sim::PvpRankChange{15, 8});
+  CHECK_FALSE(standing.TakeRankChange().has_value());
+  // La zone qui s'éteint, ou un rang caché, ne disent rien.
+  standing.Note(0, 0, 0);
+  CHECK_FALSE(standing.TakeRankChange().has_value());
+  standing.Note(-1, 4, 0);
+  CHECK_FALSE(standing.TakeRankChange().has_value());
+}
+
+TEST_CASE("Rang PvP : l'avis dit l'entrée dans les dix premiers et la sortie, rien d'autre",
+          "[net][pvp_rank]") {
+  using ro::sim::NewsOf;
+  using ro::sim::PvpRankChange;
+  using ro::sim::PvpRankNews;
+  CHECK(NewsOf(PvpRankChange{11, 10}) == PvpRankNews::kRoseIntoTop);
+  CHECK(NewsOf(PvpRankChange{40, 1}) == PvpRankNews::kRoseIntoTop);
+  CHECK(NewsOf(PvpRankChange{10, 11}) == PvpRankNews::kFellOutOfTop);
+  CHECK(NewsOf(PvpRankChange{3, 25}) == PvpRankNews::kFellOutOfTop);
+  CHECK(NewsOf(PvpRankChange{5, 2}) == PvpRankNews::kNone);
+  CHECK(NewsOf(PvpRankChange{30, 12}) == PvpRankNews::kNone);
+}

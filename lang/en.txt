@@ -27526,3 +27526,9 @@ tr: %s is in the cart: the set will be worn without it.
 
 fr: Alarme
 tr: Alarm
+
+fr: Félicitations ! Le rang de %s monte à %d.
+tr: Congratulations! %s's rank has gone up to %d.
+
+fr: Dommage ! Le rang de %s descend à %d.
+tr: What a pity! %s's rank has gone down to %d.

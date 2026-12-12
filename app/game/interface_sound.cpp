@@ -25,6 +25,7 @@ namespace {
 constexpr std::string_view kMessengerSound = "BGM/Msg_NewMsg.wav";
 constexpr std::string_view kButtonSound = "버튼소리.wav";
 constexpr std::string_view kPartyAlarmSound = "party_alarm.wav";
+constexpr std::string_view kNumberChangeSound = "effect\\number_change.wav";
 constexpr float kInterfaceGain = 1.0F;
 constexpr float kInterfacePan = 0.0F;
 
@@ -114,6 +115,10 @@ InterfaceSoundFile ButtonSoundFile() {
 
 InterfaceSoundFile PartyAlarmSoundFile() {
   return {.place = InterfaceSoundPlace::kSoundArchive, .path = std::string(kPartyAlarmSound)};
+}
+
+InterfaceSoundFile NumberChangeSoundFile() {
+  return {.place = InterfaceSoundPlace::kSoundArchive, .path = std::string(kNumberChangeSound)};
 }
 
 InterfaceSoundFile SaveFolderSoundFile(std::string_view typed) {

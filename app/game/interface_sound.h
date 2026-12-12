@@ -52,6 +52,8 @@ struct InterfaceSoundFile {
 [[nodiscard]] InterfaceSoundFile ButtonSoundFile();
 // L'alarme de la recherche de groupe, dans les archives.
 [[nodiscard]] InterfaceSoundFile PartyAlarmSoundFile();
+// Le changement de rang PvP, dans les archives.
+[[nodiscard]] InterfaceSoundFile NumberChangeSoundFile();
 // UN FICHIER DU JOUEUR, nommé relativement à `savedata\`.
 //
 // ⚠ REFUSÉ — place `kNowhere` — quand le nom est vide, absolu, ou remonte

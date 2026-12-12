@@ -27526,3 +27526,9 @@ tr: %s está en el cart: el set se llevará sin ella.
 
 fr: Alarme
 tr: Alarma
+
+fr: Félicitations ! Le rang de %s monte à %d.
+tr: ¡Felicidades! El rango de %s sube a %d.
+
+fr: Dommage ! Le rang de %s descend à %d.
+tr: ¡Qué lástima! El rango de %s baja a %d.

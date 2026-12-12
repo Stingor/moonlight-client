@@ -2217,6 +2217,7 @@ add_executable(moonclient
     game/game_option_samples.cpp
     game/game_events.cpp
     game/game_afk.cpp
+    game/pvp_rank_news.cpp
     game/game_first_person.cpp
     game/game_survivors.cpp
     game/survivors_mode.cpp
