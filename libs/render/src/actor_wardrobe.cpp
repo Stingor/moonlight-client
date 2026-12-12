@@ -354,6 +354,19 @@ ActorOutfit* ActorWardrobe::OutfitFor(const ActorLook& look) {
   return found->second.pieces().empty() ? nullptr : &found->second;
 }
 
+std::optional<glm::vec2> ActorWardrobe::HeadShift(const ActorOutfit& outfit, const ActorLook& look,
+                                                  const ComposedActor& composed) {
+  if (!composed.head_place.has_value()) {
+    return std::nullopt;
+  }
+  const ActorOutfit* foot = OutfitFor(RidingFootLook(look).value_or(look));
+  const std::optional<glm::vec2> rest = outfit.HeadRestingPlace(foot != nullptr ? *foot : outfit);
+  if (!rest.has_value()) {
+    return std::nullopt;
+  }
+  return *composed.head_place - *rest;
+}
+
 std::vector<ActorPiece> ActorWardrobe::Dress(const ActorLook& look) {
   std::vector<ActorPiece> pieces;
   // 🔴 LA PEAU SE DÉCIDE PIÈCE PAR PIÈCE : la tête la prend chez tout joueur

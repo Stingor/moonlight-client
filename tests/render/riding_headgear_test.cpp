@@ -221,6 +221,8 @@ constexpr std::uint32_t kKnight = 7;
 constexpr std::uint32_t kPecoKnight = 13;
 constexpr std::uint32_t kGenetic = 4071;
 constexpr std::uint32_t kGeneticTrans = 4078;
+constexpr std::uint32_t kStarGladiator = 4047;
+constexpr std::uint32_t kStarGladiatorUnion = 4048;
 constexpr std::uint32_t kWedding = 22;
 constexpr std::uint32_t kPoring = 1002;
 
@@ -286,6 +288,10 @@ TEST_CASE("Coiffe à pied : l'apparence à pied d'un joueur en selle", "[render]
   // retombe sur le Genetic, comme la monture le dit.
   CHECK(FootJob(Player(kNovice, true)) == kNovice);
   CHECK(FootJob(Player(kGeneticTrans, true)) == kGenetic);
+  // La lévitation de l'union n'est pas une monture, mais sous celle du shop
+  // le corps à pied est celui de la Star Gladiator, sans lévitation.
+  CHECK(FootJob(Player(kStarGladiatorUnion, true)) == kStarGladiator);
+  CHECK_FALSE(FootJob(Player(kStarGladiatorUnion)).has_value());
   // Un costume sur la monture du shop reste lui-même, mais en selle.
   CHECK(FootJob(Player(kWedding, true)) == kWedding);
   // À pied, ou pour qui n'est pas joueur, il n'y a rien à reprendre.

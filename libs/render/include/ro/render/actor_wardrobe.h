@@ -199,6 +199,14 @@ class ActorWardrobe {
   // déplacent pas.
   [[nodiscard]] ActorOutfit* OutfitFor(const ActorLook& look);
 
+  // DE COMBIEN LA TÊTE COMPOSÉE S'EST DÉPLACÉE depuis sa place de repos, en
+  // pixels de sprite. Le repos se mesure sur le corps À PIED du métier en selle
+  // (`RidingFootLook`), monture du shop comprise, et sur le sien pour qui est à
+  // pied : une monture relève donc la tête, et ce qu'elle porte avec. Rien sans
+  // tête. `composed` est une composition de `outfit`, la tenue de `look`.
+  [[nodiscard]] std::optional<glm::vec2> HeadShift(const ActorOutfit& outfit, const ActorLook& look,
+                                                   const ComposedActor& composed);
+
   // ── LES STYLES : des couleurs de corps que le joueur a composées ────────
   //
   // Une recette ne dit que des décalages par rampe ; la garde-robe la

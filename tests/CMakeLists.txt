@@ -656,6 +656,7 @@ add_executable(ro_tests
     render/stacked_effect_test.cpp
     render/helm_robe_test.cpp
     render/riding_headgear_test.cpp
+    render/head_shift_mount_test.cpp
     render/layer_priority_test.cpp
     render/skill_effect_table_test.cpp
     render/ground_skill_visual_test.cpp

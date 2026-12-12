@@ -486,8 +486,7 @@ void ReportCensus(const SceneCensus& census, SceneCensus& last_reported);
     const ro::sim::Actor& attacker, const ro::sim::Strike& strike);
 
 // DE COMBIEN LA TÊTE COMPOSÉE S'EST DÉPLACÉE depuis sa place de repos, en
-// pixels de sprite, mesurée sur le corps À PIED de la même apparence : une
-// monture relève donc la tête, et ce qu'elle porte avec. Rien sans tête.
+// pixels de sprite : voir `ro::render::ActorWardrobe::HeadShift`.
 [[nodiscard]] std::optional<glm::vec2> HeadShiftOf(ro::render::ActorWardrobe& wardrobe,
                                                    const ro::render::ActorOutfit& outfit,
                                                    const ro::render::ActorLook& look,

@@ -16,7 +16,6 @@
 #include "ro/render/effect_frame.h"
 #include "ro/render/map_effect_math.h"
 #include "ro/render/monster_skill_motion.h"
-#include "ro/render/shown_job.h"
 #include "ro/render/skill_damage_timing.h"
 #include "ro/render/skill_held_pose.h"
 #include "ro/render/skill_use_motion.h"
@@ -147,18 +146,7 @@ std::optional<glm::vec2> HeadShiftOf(ro::render::ActorWardrobe& wardrobe,
                                      const ro::render::ActorOutfit& outfit,
                                      const ro::render::ActorLook& look,
                                      const ro::render::ComposedActor& composed) {
-  if (!composed.head_place.has_value()) {
-    return std::nullopt;
-  }
-  ro::render::ActorLook on_foot = look;
-  on_foot.job = ro::render::FootJobOf(look.job);
-  on_foot.cash_mount = false;
-  const ro::render::ActorOutfit* foot = wardrobe.OutfitFor(on_foot);
-  const std::optional<glm::vec2> rest = outfit.HeadRestingPlace(foot != nullptr ? *foot : outfit);
-  if (!rest.has_value()) {
-    return std::nullopt;
-  }
-  return *composed.head_place - *rest;
+  return wardrobe.HeadShift(outfit, look, composed);
 }
 
 const ro::sim::Strike* PosingStrikeOf(const ro::sim::World& world, const ro::sim::Actor& actor) {
