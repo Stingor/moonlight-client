@@ -27532,3 +27532,108 @@ tr: ¡Felicidades! El rango de %s sube a %d.
 
 fr: Dommage ! Le rang de %s descend à %d.
 tr: ¡Qué lástima! El rango de %s baja a %d.
+
+fr: (aucun équipement dans l'inventory)
+tr: (ningún equipo en el inventory)
+
+fr: Affinage réussi !
+tr: ¡Refinado con éxito!
+
+fr: Affinage réussi : %s, +%d -> +%d.
+tr: Refinado con éxito: %s, +%d -> +%d.
+
+fr: Affinage réussi : %s, désormais +%d.
+tr: Refinado con éxito: %s, ahora +%d.
+
+fr: Affinage échoué !
+tr: ¡El refinado ha fallado!
+
+fr: Affinage échoué : %s a été détruite.
+tr: El refinado ha fallado: %s ha sido destruido.
+
+fr: Affinage échoué : %s reste à +%d.
+tr: El refinado ha fallado: %s se queda en +%d.
+
+fr: Affinage échoué : le niveau de %s baisse à +%d.
+tr: El refinado ha fallado: %s baja a +%d.
+
+fr: Affinage échoué : le niveau de %s baisse, +%d -> +%d.
+tr: El refinado ha fallado: %s baja, +%d -> +%d.
+
+fr: Affiner
+tr: Refinar
+
+fr: Bénédiction du forgeron utilisée.
+tr: Se usa la Bendición del herrero.
+
+fr: Ce niveau ne prend pas de Bénédiction du forgeron.
+tr: Este nivel no admite Bendición del herrero.
+
+fr: Cette pièce a été détruite.
+tr: Esta pieza ha sido destruida.
+
+fr: Cette pièce est au plus haut niveau d'affinage.
+tr: Esta pieza ya tiene el nivel de refinado más alto.
+
+fr: Cette pièce est cassée : faites-la réparer d'abord.
+tr: Esta pieza está rota: hazla reparar primero.
+
+fr: Cette pièce ne peut pas être affinée.
+tr: Esta pieza no se puede refinar.
+
+fr: Cette pièce ne s'affine pas ici.
+tr: Esta pieza no se refina aquí.
+
+fr: Cette pièce ne s'affine pas.
+tr: Esta pieza no es refinable.
+
+fr: Choisissez un minerai.
+tr: Elige un mineral.
+
+fr: Encore
+tr: Otra vez
+
+fr: Il vous manque le minerai : %s.
+tr: Te falta el mineral: %s.
+
+fr: La pièce a changé : revenez en arrière pour la reprendre.
+tr: La pieza ha cambiado: vuelve atrás para elegirla de nuevo.
+
+fr: La pièce disparaît ou son niveau baisse si l'affinage échoue.
+tr: La pieza desaparece o baja de nivel si el refinado falla.
+
+fr: La pièce disparaît si l'affinage échoue.
+tr: La pieza desaparece si el refinado falla.
+
+fr: La pièce n'est plus dans l'inventory.
+tr: La pieza ya no está en el inventory.
+
+fr: Le minerai a changé : revenez en arrière pour le choisir à nouveau.
+tr: El mineral ha cambiado: vuelve atrás para elegirlo de nuevo.
+
+fr: Le niveau d'affinage baisse si l'affinage échoue.
+tr: El nivel de refinado baja si el refinado falla.
+
+fr: Pas assez de Bénédictions du forgeron.
+tr: No tienes suficientes Bendiciones del herrero.
+
+fr: Pièce portée : fermez la fenêtre, ôtez-la, puis revenez au forgeron.
+tr: Pieza equipada: cierra la ventana, quítatela y vuelve al herrero.
+
+fr: Pièces de l'inventory
+tr: Piezas del inventory
+
+fr: Posez la pièce à affiner.
+tr: Coloca la pieza a refinar.
+
+fr: Posée
+tr: Colocada
+
+fr: Seul l'équipement s'affine.
+tr: Solo el equipo se puede refinar.
+
+fr: Taux : %u %%
+tr: Tasa: %u %%
+
+fr: Revenez en arrière pour poser une autre pièce.
+tr: Vuelve atrás para colocar otra pieza.

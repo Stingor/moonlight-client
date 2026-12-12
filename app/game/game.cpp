@@ -167,6 +167,7 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
   play_sounds(pieces_.battleground->TakeSounds(), "du champ de bataille");
   play_sounds(pieces_.chat_rooms->TakeSounds(), "du salon");
   play_sounds(AnnouncePvpRankChange(world_, now_ms), "du classement PvP");
+  play_sounds(pieces_.trade->npc_refine().TakeSounds(), "de l'affinage");
   if (pieces_.party_booking->TakeAlarms() != 0) {
     play_sounds({PartyAlarmSoundFile()}, "de la recherche de groupe");
   }
@@ -409,7 +410,7 @@ void Game::DrawInterface(std::uint32_t now_ms) {
   shortcuts_->UseCompanions(&*pieces_.homunculus, &*pieces_.mercenary);
   // Le sac et la barre consultent les commerces avant d'émettre un usage.
   shortcuts_->UseItemGate(pieces_.trade->UseGate());
-  bag_->SeeUseGate(pieces_.trade->UseGate());
+  pieces_.trade->ServeBag(*bag_);
   pieces_.grimoire_keys->Advance(windows_.character, *shortcuts_, settings_->bindings(), now_ms);
   shortcuts_->Highlight(GrimoireKeys::Highlighted(windows_.character));
   shortcuts_->Refresh(world_, settings_->bindings(), now_ms);

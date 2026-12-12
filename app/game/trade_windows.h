@@ -15,6 +15,7 @@
 #include "ro/ui/item_enchant_window.h"
 #include "ro/ui/item_reform_window.h"
 #include "ro/ui/laphine_window.h"
+#include "ro/ui/npc_refine_window.h"
 #include "ro/ui/npc_shop_window.h"
 #include "ro/ui/signboard_tip.h"
 
@@ -67,6 +68,14 @@ struct TradeWindows {
     ro::ui::GradeEnchantWindowAction answer;
   };
   GradeEnchant grade_enchant;
+
+  // L'AFFINAGE PAR PNJ : un forgeron ouvre sa fenêtre. Même contrat.
+  struct NpcRefine {
+    ro::ui::NpcRefineWindowState state;
+    const ro::ui::NpcRefineView* view = nullptr;
+    ro::ui::NpcRefineWindowAction answer;
+  };
+  NpcRefine npc_refine;
 
   // L'ENCHANTEMENT : un PNJ ouvre sa fenêtre. Même contrat.
   struct ItemEnchant {

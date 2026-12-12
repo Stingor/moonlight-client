@@ -13,6 +13,7 @@
 #include "ro/net/item_reform.h"
 #include "ro/net/laphine.h"
 #include "ro/net/market.h"
+#include "ro/net/npc_refine.h"
 #include "ro/net/npc_shop.h"
 #include "ro/net/store_search.h"
 #include "ro/net/vending.h"
@@ -20,6 +21,8 @@
 #include "ro/sim/vending.h"
 #include "ro/sim/world.h"
 #include "ro/vfs/trade_words.h"
+
+#include "items/inventory_view.h"
 
 namespace moonclient {
 
@@ -34,6 +37,7 @@ void TradeStages::StartSession() {
   laphine_.StartSession();
   item_reform_.StartSession();
   grade_enchant_.StartSession();
+  npc_refine_.StartSession();
   item_enchant_.StartSession();
   buying_store_.StartSession();
   vending_.StartSession();
@@ -81,6 +85,15 @@ ro::net::FrameOutcome TradeStages::ApplyFrame(const ro::net::Frame& frame, ro::s
           ro::net::ApplyVendingFrame(frame, vending_.vending(), rules);
       vended != ro::net::FrameOutcome::kUnhandled) {
     return vended;
+  }
+  // L'AFFINAGE PAR PNJ : l'ouverture, la proposition et le résultat ne sont qu'à
+  // lui, et il lit sans les prendre les changements de carte. ⚠ AVANT LE TROC ET
+  // LA BOUTIQUE : le refus d'achat faute de zenys est à lui quand il l'attend. ⚠
+  // LE SAC CHANGE AVEC LE RÉSULTAT : le serveur ne renvoie pas la pièce affinée.
+  if (const ro::net::FrameOutcome refined =
+          ro::net::ApplyNpcRefineFrame(frame, npc_refine_.refine(), bag);
+      refined != ro::net::FrameOutcome::kUnhandled) {
+    return refined;
   }
   // LE LAPHINE : ses opcodes ne sont qu'à lui, et il lit sans les prendre les
   // changements de carte. ⚠ LE SAC CHANGE AVEC LUI : la pièce améliorée.
@@ -163,6 +176,9 @@ void TradeStages::Advance(TradeWindows& windows, ro::net::Connection& link, ro::
   grade_enchant_.Advance(windows.grade_enchant.state,
                          std::exchange(windows.grade_enchant.answer, {}), context);
   windows.grade_enchant.view = grade_enchant_.view();
+  npc_refine_.Advance(windows.npc_refine.state, std::exchange(windows.npc_refine.answer, {}),
+                      context);
+  windows.npc_refine.view = npc_refine_.view();
   item_enchant_.Advance(windows.item_enchant.state, std::exchange(windows.item_enchant.answer, {}),
                         context);
   windows.item_enchant.view = item_enchant_.view();
@@ -253,11 +269,17 @@ void TradeStages::VisitStore(std::uint32_t owner_id, ro::sim::SignboardKind kind
   }
 }
 
+void TradeStages::ServeBag(InventoryView& bag) {
+  bag.SeeUseGate(UseGate());
+  bag.SeeWearTaker(
+      [this](std::uint16_t client_slot) { return npc_refine_.TakeFromInventory(client_slot); });
+}
+
 bool TradeStages::HoldsWorld() const noexcept {
   return npc_shop_.shop().open() || barter_.barter().open() || laphine_.laphine().open() ||
          item_reform_.reform().open() || grade_enchant_.grade().open() ||
-         item_enchant_.enchant().open() || buying_store_.HoldsWorld() || vending_.HoldsWorld() ||
-         deal_.HoldsWorld();
+         npc_refine_.refine().open() || item_enchant_.enchant().open() ||
+         buying_store_.HoldsWorld() || vending_.HoldsWorld() || deal_.HoldsWorld();
 }
 
 TradeItemFocus TradeStages::hovered() const noexcept {
@@ -287,6 +309,9 @@ TradeItemFocus TradeStages::hovered() const noexcept {
   }
   if (grade_enchant_.hovered().item_id != 0) {
     return grade_enchant_.hovered();
+  }
+  if (npc_refine_.hovered().item_id != 0) {
+    return npc_refine_.hovered();
   }
   if (item_enchant_.hovered().item_id != 0) {
     return item_enchant_.hovered();
@@ -322,6 +347,9 @@ std::optional<TradeItemFocus> TradeStages::TakeDescribed() noexcept {
   }
   if (std::optional<TradeItemFocus> graded = grade_enchant_.TakeDescribed(); graded.has_value()) {
     return graded;
+  }
+  if (std::optional<TradeItemFocus> refined = npc_refine_.TakeDescribed(); refined.has_value()) {
+    return refined;
   }
   if (std::optional<TradeItemFocus> enchanted = item_enchant_.TakeDescribed();
       enchanted.has_value()) {

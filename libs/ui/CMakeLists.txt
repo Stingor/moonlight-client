@@ -82,6 +82,7 @@ add_library(ro_ui STATIC
     src/item_reform_window.cpp
     src/item_enchant_window.cpp
     src/grade_enchant_window.cpp
+    src/npc_refine_window.cpp
     src/buying_store_log_window.cpp
     src/buying_store_own_window.cpp
     src/buying_store_sell_window.cpp

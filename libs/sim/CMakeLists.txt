@@ -17,6 +17,7 @@ add_library(ro_sim STATIC
     src/item_reform.cpp
     src/item_enchant.cpp
     src/grade_enchant.cpp
+    src/npc_refine.cpp
     src/battlefield.cpp
     src/entry_queue.cpp
     src/memorial_dungeon.cpp

@@ -26,6 +26,7 @@ add_library(ro_net STATIC
     src/item_reform.cpp
     src/item_enchant.cpp
     src/grade_enchant.cpp
+    src/npc_refine.cpp
     src/battleground.cpp
     src/book_open.cpp
     src/armory.cpp

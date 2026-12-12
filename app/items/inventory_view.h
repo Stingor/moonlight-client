@@ -118,6 +118,12 @@ class InventoryView {
   // Facultatif.
   void SeeUseGate(ItemUseGate gate) { use_gate_ = std::move(gate); }
 
+  // QUI PREND UNE PIÈCE DOUBLE-CLIQUÉE au lieu de la porter — la fenêtre
+  // d'affinage ouverte, comme au jeu. Rend vrai quand il l'a prise. Facultatif.
+  void SeeWearTaker(std::function<bool(std::uint16_t client_slot)> taker) {
+    wear_taker_ = std::move(taker);
+  }
+
   // LE JUGE DES GESTES QUE LE SERVEUR REFUSERA — storage, cart, sol : rend
   // vrai quand il retient le geste, et c'est lui qui le dit au joueur.
   // Facultatif.
@@ -194,6 +200,7 @@ class InventoryView {
   InventoryMailDesk mail_;
   InventoryPetDesk pet_;
   ItemUseGate use_gate_;
+  std::function<bool(std::uint16_t)> wear_taker_;
   std::function<bool(const ro::sim::InventoryItem&, ItemMove)> move_refuses_;
 
   // L'item se propose-t-il au pet ?

@@ -198,6 +198,9 @@ void InventoryView::Apply(const ro::ui::InventoryWindowAction& asked, ro::net::C
       // LE MÊME GESTE, DEUX PAQUETS. C'est ce que fait le client : le type de
       // l'objet décide, et le joueur ne connaît qu'un double-clic.
       if (item->wearable_at != 0) {
+        if (wear_taker_ && wear_taker_(item->client_slot)) {
+          return;
+        }
         sent = ro::net::RequestEquip(link, item->client_slot,
                                      WearAt(item->wearable_at, asked.alternate));
         break;

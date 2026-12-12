@@ -27532,3 +27532,108 @@ tr: Congratulations! %s's rank has gone up to %d.
 
 fr: Dommage ! Le rang de %s descend à %d.
 tr: What a pity! %s's rank has gone down to %d.
+
+fr: (aucun équipement dans l'inventory)
+tr: (no equipment in the inventory)
+
+fr: Affinage réussi !
+tr: Refine succeeded!
+
+fr: Affinage réussi : %s, +%d -> +%d.
+tr: Refine succeeded: %s, +%d -> +%d.
+
+fr: Affinage réussi : %s, désormais +%d.
+tr: Refine succeeded: %s, now +%d.
+
+fr: Affinage échoué !
+tr: Refine failed!
+
+fr: Affinage échoué : %s a été détruite.
+tr: Refine failed: %s was destroyed.
+
+fr: Affinage échoué : %s reste à +%d.
+tr: Refine failed: %s stays at +%d.
+
+fr: Affinage échoué : le niveau de %s baisse à +%d.
+tr: Refine failed: %s drops to +%d.
+
+fr: Affinage échoué : le niveau de %s baisse, +%d -> +%d.
+tr: Refine failed: %s drops, +%d -> +%d.
+
+fr: Affiner
+tr: Refine
+
+fr: Bénédiction du forgeron utilisée.
+tr: Blacksmith Blessing in use.
+
+fr: Ce niveau ne prend pas de Bénédiction du forgeron.
+tr: This level takes no Blacksmith Blessing.
+
+fr: Cette pièce a été détruite.
+tr: This piece was destroyed.
+
+fr: Cette pièce est au plus haut niveau d'affinage.
+tr: This piece is at the highest refine level.
+
+fr: Cette pièce est cassée : faites-la réparer d'abord.
+tr: This piece is broken: have it repaired first.
+
+fr: Cette pièce ne peut pas être affinée.
+tr: This piece cannot be refined.
+
+fr: Cette pièce ne s'affine pas ici.
+tr: This piece cannot be refined here.
+
+fr: Cette pièce ne s'affine pas.
+tr: This piece is not refinable.
+
+fr: Choisissez un minerai.
+tr: Choose an ore.
+
+fr: Encore
+tr: Again
+
+fr: Il vous manque le minerai : %s.
+tr: You lack the ore: %s.
+
+fr: La pièce a changé : revenez en arrière pour la reprendre.
+tr: The piece changed: go back to pick it again.
+
+fr: La pièce disparaît ou son niveau baisse si l'affinage échoue.
+tr: The piece vanishes or loses levels if the refine fails.
+
+fr: La pièce disparaît si l'affinage échoue.
+tr: The piece vanishes if the refine fails.
+
+fr: La pièce n'est plus dans l'inventory.
+tr: The piece is no longer in the inventory.
+
+fr: Le minerai a changé : revenez en arrière pour le choisir à nouveau.
+tr: The ore changed: go back to choose it again.
+
+fr: Le niveau d'affinage baisse si l'affinage échoue.
+tr: The refine level drops if the refine fails.
+
+fr: Pas assez de Bénédictions du forgeron.
+tr: Not enough Blacksmith Blessings.
+
+fr: Pièce portée : fermez la fenêtre, ôtez-la, puis revenez au forgeron.
+tr: Worn piece: close the window, take it off, then come back to the blacksmith.
+
+fr: Pièces de l'inventory
+tr: Inventory pieces
+
+fr: Posez la pièce à affiner.
+tr: Place the piece to refine.
+
+fr: Posée
+tr: Placed
+
+fr: Seul l'équipement s'affine.
+tr: Only equipment can be refined.
+
+fr: Taux : %u %%
+tr: Rate: %u %%
+
+fr: Revenez en arrière pour poser une autre pièce.
+tr: Go back to place another piece.
