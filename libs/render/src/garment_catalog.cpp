@@ -96,6 +96,11 @@ LayerPriority HeadgearLayerPriority(const SpriteTables& tables, ActorPart slot,
   return priority;
 }
 
+bool IgnoresRiding(const SpriteTables& tables, std::uint32_t view) {
+  const HeadgearLayer* layer = FindSpriteEntry(tables.headgear_layers, view);
+  return layer != nullptr && layer->ignore_riding;
+}
+
 std::optional<LayerPriority> GarmentLayerPriority(const SpriteCatalog& catalog,
                                                   std::uint16_t robe) {
   if (IsHelmRobe(catalog, robe)) {
@@ -120,6 +125,7 @@ std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog, const 
     files.optional = true;
     files.head_anchored = true;
     files.layer_priority = GarmentLayerPriority(catalog, look.robe);
+    files.ignores_riding = IgnoresRiding(catalog.tables, look.robe);
     return files;
   }
   if (look.sex == kFemale &&

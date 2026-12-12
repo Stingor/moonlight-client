@@ -1,5 +1,5 @@
-// LE CORPS D'UN JOUEUR : le style de corps du serveur, la monture cash-shop et
-// la combinaison de Madogear.
+// LE CORPS D'UN JOUEUR : le style de corps du serveur, la monture cash-shop, la
+// combinaison de Madogear, et l'apparence à pied d'un joueur en selle.
 //
 // Le métier montré (`ro/render/shown_job.h`) a déjà choisi le Peco, le dragon,
 // le loup ou la machine. Il reste ce que le métier ne dit pas : le style de
@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 
@@ -163,3 +164,25 @@ std::string_view ShownBodyName(const ActorLook& look) {
 }
 
 }  // namespace ro::render::catalog_internal
+
+namespace ro::render {
+
+std::optional<ActorLook> RidingFootLook(const ActorLook& look) {
+  if (!look.player) {
+    return std::nullopt;
+  }
+  // Le métier montré EN SELLE : celui de la monture du shop quand elle est
+  // posée, et un costume, qu'elle ne connaît pas, reste lui-même.
+  const std::uint32_t riding = look.cash_mount ? catalog_internal::CashMounted(look.job) : look.job;
+  const std::uint32_t foot = FootJobOf(riding);
+  if (foot == riding && !look.cash_mount) {
+    return std::nullopt;
+  }
+  ActorLook on_foot = look;
+  on_foot.job = foot;
+  on_foot.cash_mount = false;
+  on_foot.madogear_suit = false;
+  return on_foot;
+}
+
+}  // namespace ro::render

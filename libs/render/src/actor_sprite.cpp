@@ -466,6 +466,26 @@ float LayerCorner(float center, std::int32_t extent, float layer_scale) {
   return std::trunc((center - static_cast<float>(half_up) * layer_scale) / layer_scale);
 }
 
+// LES ACTIONS OÙ UNE COIFFE `ignores_riding` QUITTE LA TÊTE : l'attente, la
+// marche, l'assise et la mort. Ailleurs, attaque comprise, elle la suit.
+bool KeepsFootHeight(std::size_t action_index) {
+  const std::size_t animation = action_index / kDirectionCount;
+  return animation == kAnimationIdle || animation == kAnimationWalk || animation == kAnimationSit ||
+         animation == kAnimationDie;
+}
+
+// L'ANCRE DU CORPS À PIED, lue comme le client lit une image : une action que le
+// .act ne porte pas n'a pas d'ancre ; une image qu'elle ne porte pas retombe sur
+// la première.
+std::optional<formats::ActAnchor> FootAnchor(const FootBody& foot, std::size_t action_index,
+                                             std::size_t frame_index) {
+  if (foot.animation == nullptr || action_index >= foot.animation->actions().size()) {
+    return std::nullopt;
+  }
+  const std::size_t frames = foot.animation->actions()[action_index].frames.size();
+  return FrameAnchor(*foot.animation, action_index, frame_index < frames ? frame_index : 0);
+}
+
 }  // namespace
 
 std::optional<glm::vec2> HeadPlace(const formats::ActAnimation& body, std::size_t body_action,
@@ -504,7 +524,8 @@ std::optional<glm::vec2> HeadPlace(const formats::ActAnimation& body, std::size_
 
 ComposedActor ComposeActor(const ActorPiece& body, std::span<const ActorPiece> attachments,
                            std::size_t action_index, std::size_t frame_index, bool garment_behind,
-                           std::span<const std::size_t> attachment_frames, bool head_behind) {
+                           std::span<const std::size_t> attachment_frames, bool head_behind,
+                           FootBody foot) {
   ComposedActor composed;
   if (body.sprite == nullptr || body.animation == nullptr) {
     return composed;
@@ -556,8 +577,15 @@ ComposedActor ComposeActor(const ActorPiece& body, std::span<const ActorPiece> a
     // le chapeau part de travers.
     const std::optional<formats::ActAnchor> anchor = FrameAnchor(*piece.animation, action, frame);
     const bool on_head = piece.attach == AttachTo::kHead && head_seen;
-    const glm::vec2 offset = on_head ? head_offset + AttachOffset(head_anchor, anchor)
-                                     : AttachOffset(body_anchor, anchor);
+    glm::vec2 offset = on_head ? head_offset + AttachOffset(head_anchor, anchor)
+                               : AttachOffset(body_anchor, anchor);
+    // EN SELLE, une coiffe `ignores_riding` remplace l'écart vertical tête-corps
+    // par celui de la tête au corps À PIED : elle reste à la hauteur qu'elle
+    // aurait sans monture, l'écart horizontal ne change pas.
+    if (on_head && piece.ignores_riding && foot.mounted && KeepsFootHeight(action_index)) {
+      offset.y = AttachOffset(head_anchor, anchor).y +
+                 AttachOffset(FootAnchor(foot, action_index, frame_index), head_anchor).y;
+    }
 
     if (piece.is_head) {
       head_offset = offset;

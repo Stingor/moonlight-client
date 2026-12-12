@@ -65,6 +65,19 @@ struct ActorPiece {
   // deux armes, est vide. La pièce joue alors l'attaque 2, dans la même
   // direction.
   bool single_weapon_sprite = false;
+  // UNE COIFFE QUI GARDE SA HAUTEUR À PIED : sur un acteur en selle, à l'arrêt,
+  // en marche, assis ou mort, elle se pose en hauteur sur l'ancre du corps À
+  // PIED plutôt que de suivre la tête. Voir `FootBody`.
+  bool ignores_riding = false;
+};
+
+// LE CORPS À PIED D'UN ACTEUR EN SELLE, celui que reprennent les coiffes
+// `ignores_riding`. `mounted` est faux pour un acteur à pied : rien ne change
+// alors. En selle sans .act à pied, ces coiffes perdent l'écart vertical entre
+// la tête et le corps, comme chez le client quand le fichier manque.
+struct FootBody {
+  bool mounted = false;
+  const formats::ActAnimation* animation = nullptr;
 };
 
 // L'identité d'une image de sprite, stable d'un acteur à l'autre.
@@ -243,12 +256,17 @@ void LayerDrawsOf(const ComposedActor& composed, ActorPartSet shown_parts,
 //
 // head_behind met la tête DERRIÈRE le corps, ce que le .imf du métier dit pour
 // certaines images : voir HeadDrawsBehind.
+//
+// `foot` est le corps à pied d'un acteur en selle. Une pièce accrochée à la tête
+// et marquée `ignores_riding` garde alors, à l'arrêt, en marche, assise ou
+// morte, son écart horizontal à la tête ; en hauteur, elle se pose sur l'ancre
+// du corps à pied, prise à la même action et à la même image que le corps.
 [[nodiscard]] ComposedActor ComposeActor(const ActorPiece& body,
                                          std::span<const ActorPiece> attachments,
                                          std::size_t action_index, std::size_t frame_index,
                                          bool garment_behind = false,
                                          std::span<const std::size_t> attachment_frames = {},
-                                         bool head_behind = false);
+                                         bool head_behind = false, FootBody foot = {});
 
 // Vrai pour une pièce dont l'animation peut se JOUER seule : les trois coiffes
 // et la cape. Ce sont les quatre parties que le client fait passer par la règle

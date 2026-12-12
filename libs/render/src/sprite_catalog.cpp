@@ -684,7 +684,8 @@ std::vector<ActorPieceFiles> ActorFiles(const SpriteCatalog& catalog, const Acto
         .part = kHeadgearParts[rank],
         .candidates = std::move(candidates),
         .layer_priority =
-            HeadgearLayerPriority(catalog.tables, kHeadgearParts[rank], look.headgears[rank])});
+            HeadgearLayerPriority(catalog.tables, kHeadgearParts[rank], look.headgears[rank]),
+        .ignores_riding = IgnoresRiding(catalog.tables, look.headgears[rank])});
   }
 
   // Ce que les mains tiennent : le client sonde, et ne dit rien quand le

@@ -161,6 +161,9 @@ struct ActorPieceFiles {
   std::optional<LayerPriority> layer_priority;
   // ANCRÉE À LA TÊTE alors que sa partie ne l'est pas : une cape-coiffe.
   bool head_anchored = false;
+  // Une coiffe qui garde sa hauteur à pied sur une monture : voir
+  // `IgnoresRiding`.
+  bool ignores_riding = false;
 };
 
 // Le sprite d'OMBRE, le même pour tout le monde. Le client le charge à part de
@@ -296,6 +299,19 @@ struct DualWieldFiles {
 // l'emplacement. Une autre partie ne se dessine pas (`kUndrawnPriority`).
 [[nodiscard]] LayerPriority HeadgearLayerPriority(const SpriteTables& tables, ActorPart slot,
                                                   std::uint32_t view);
+
+// VRAI POUR UNE APPARENCE que headgear_layers.yml marque `ignore_riding` — une
+// coiffe, ou la cape d'une cape-coiffe, sous le même numéro. Sur un joueur en
+// selle (`RidingFootLook`), elle se pose en hauteur sur l'ancre du corps à pied.
+[[nodiscard]] bool IgnoresRiding(const SpriteTables& tables, std::uint32_t view);
+
+// L'APPARENCE À PIED D'UN JOUEUR EN SELLE : le métier à pied de celui qu'il
+// montre (`FootJobOf`), sans monture du shop ni combinaison de Madogear, le
+// style de corps gardé. Le métier montré se lit en selle, monture du shop
+// comprise : un Genetic transcendé sur la sienne retombe sur le Genetic.
+// La monture du shop suffit à mettre en selle, même un métier qui n'en a pas
+// de corps. nullopt pour qui n'est ni joueur ni en selle.
+[[nodiscard]] std::optional<ActorLook> RidingFootLook(const ActorLook& look);
 
 // LA PRIORITÉ D'UNE CAPE dessinée devant le corps : celle d'une cape-coiffe ;
 // `kTopLayerGarmentPriority` pour une cape du dessus ; nullopt pour une autre,

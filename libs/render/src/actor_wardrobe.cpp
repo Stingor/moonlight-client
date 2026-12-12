@@ -94,10 +94,11 @@ std::size_t BoundedActionIndex(const formats::ActAnimation& animation, std::size
 
 ActorOutfit::ActorOutfit(std::vector<ActorPiece> pieces, GarmentPlacement garment,
                          ActorPiece shadow, float shadow_scale, float body_scale,
-                         const formats::Imf* body_layers)
+                         const formats::Imf* body_layers, FootBody foot)
     : pieces_(std::move(pieces)),
       garment_(std::move(garment)),
       body_layers_(body_layers),
+      foot_(foot),
       // L'ombre porte les DEUX échelles, comme le client les multiplie
       // l'une par l'autre : l'échelle du sprite de l'acteur, puis celle de sa
       // classe. Un bébé aux trois quarts
@@ -161,9 +162,9 @@ const ComposedActor& ActorOutfit::Composed(std::size_t animation, std::size_t di
       const std::size_t action_index = BoundedActionIndex(animation_of_body, played, each);
       const bool head_behind =
           body_layers_ != nullptr && HeadDrawsBehind(*body_layers_, action_index, frame);
-      directions[each] =
-          ComposeActor(pieces_.front(), attachments, action_index, frame,
-                       garment_.DrawsBehind(action_index, frame), attachment_frames, head_behind);
+      directions[each] = ComposeActor(pieces_.front(), attachments, action_index, frame,
+                                      garment_.DrawsBehind(action_index, frame), attachment_frames,
+                                      head_behind, foot_);
       ScaleQuads(directions[each], body_scale_);
     }
     found =
@@ -343,9 +344,11 @@ ActorOutfit* ActorWardrobe::OutfitFor(const ActorLook& look) {
     if (!look.item && !look.player && monster_size_effects_.has_value()) {
       body_scale *= monster_size_effects_->ScaleOf(look.job);
     }
+    std::vector<ActorPiece> pieces = Dress(look);
+    const FootBody foot = FootBodyOf(look, pieces);
     found = outfits_
-                .emplace(look, ActorOutfit(Dress(look), GarmentPlacementFor(catalog_, look), shadow,
-                                           scale, body_scale, BodyLayers(look)))
+                .emplace(look, ActorOutfit(std::move(pieces), GarmentPlacementFor(catalog_, look),
+                                           shadow, scale, body_scale, BodyLayers(look), foot))
                 .first;
   }
   return found->second.pieces().empty() ? nullptr : &found->second;
@@ -394,6 +397,7 @@ std::vector<ActorPiece> ActorWardrobe::Dress(const ActorLook& look) {
     }
     pieces.push_back(DescribeActorPiece(*found.loaded, files.part, palette));
     pieces.back().layer_priority = files.layer_priority;
+    pieces.back().ignores_riding = files.ignores_riding;
     if (files.head_anchored) {
       pieces.back().attach = AttachTo::kHead;
     }
@@ -490,6 +494,21 @@ ActorWardrobe::LoadedBodySprite ActorWardrobe::LoadedBody(const ActorLook& look)
     return {};
   }
   return LoadedBodySprite{found.loaded, std::move(candidates[found.rank])};
+}
+
+FootBody ActorWardrobe::FootBodyOf(const ActorLook& look, std::span<const ActorPiece> pieces) {
+  if (std::ranges::none_of(pieces, &ActorPiece::ignores_riding)) {
+    return {};
+  }
+  const std::optional<ActorLook> on_foot = RidingFootLook(look);
+  if (!on_foot.has_value()) {
+    return {};
+  }
+  // Un corps à pied absent de l'installation ne se signale pas : le client se
+  // tait de même, et ces coiffes perdent alors leur écart vertical à la tête.
+  const LoadedBodySprite body = LoadedBody(*on_foot);
+  return FootBody{.mounted = true,
+                  .animation = body.loaded != nullptr ? &body.loaded->animation : nullptr};
 }
 
 ActorOutfit* ActorWardrobe::HeadOnly(const ActorLook& look) {

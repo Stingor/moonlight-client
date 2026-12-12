@@ -43,10 +43,11 @@ class ActorOutfit {
   // échelle nulle — l'acteur n'en porte pas. body_scale grandit ou rétrécit
   // l'acteur ENTIER, en pixels de sprite : un, sauf les bébés — voir
   // BodyScaleFor. Sans .imf, la tête passe toujours devant le corps ; celui
-  // qu'on donne doit vivre aussi longtemps que la tenue.
+  // qu'on donne doit vivre aussi longtemps que la tenue, comme le .act du corps
+  // à pied de `foot` (voir `FootBody`).
   explicit ActorOutfit(std::vector<ActorPiece> pieces, GarmentPlacement garment = {},
                        ActorPiece shadow = {}, float shadow_scale = 0.0F, float body_scale = 1.0F,
-                       const formats::Imf* body_layers = nullptr);
+                       const formats::Imf* body_layers = nullptr, FootBody foot = {});
 
   // Le corps d'abord, puis la tête et ce qui s'y accroche.
   [[nodiscard]] std::span<const ActorPiece> pieces() const noexcept { return pieces_; }
@@ -118,6 +119,7 @@ class ActorOutfit {
   std::vector<ActorPiece> pieces_;
   GarmentPlacement garment_;
   const formats::Imf* body_layers_ = nullptr;
+  FootBody foot_;
   ComposedActor shadow_;
   float body_scale_ = 1.0F;
   // Ce qui désigne une composition dans une animation : l'image du corps, puis
@@ -439,6 +441,9 @@ class ActorWardrobe {
     std::string path;
   };
   [[nodiscard]] LoadedBodySprite LoadedBody(const ActorLook& look);
+  // LE CORPS À PIED d'un joueur en selle dont une pièce est `ignores_riding` ;
+  // vide pour tout autre, qui n'en a pas l'usage. Voir `RidingFootLook`.
+  [[nodiscard]] FootBody FootBodyOf(const ActorLook& look, std::span<const ActorPiece> pieces);
   [[nodiscard]] std::vector<ActorPiece> Dress(const ActorLook& look);
   // Pose sur une pièce habillée ce que le style de l'apparence y peint.
   // `official` est la palette officielle de la pièce, avant fusion ; `skin`
