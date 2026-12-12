@@ -162,6 +162,10 @@ TEST_CASE("Recherche de groupe : mon annonce, de la publication au retrait",
 TEST_CASE("Recherche de groupe : une annonce poussée entre dans la liste ou se signale",
           "[sim][party_booking]") {
   PartyBooking booking;
+  // L'alarme décochée, comme au départ : une annonce passe sans un mot.
+  booking.TellInserted(Ad(1, "Alice", kLevel, 0, kKnightOnly), false);
+  CHECK(booking.TakeNotices().empty());
+  booking.SetAlarm(true);
   // Avant toute recherche, toute annonce se signale quand la liste est fermée.
   booking.TellInserted(Ad(1, "Alice", kLevel, 0, kKnightOnly), false);
   CHECK(booking.TakeNotices() == std::vector<PartyBookingNotice>{PartyBookingNotice::kAdPosted});

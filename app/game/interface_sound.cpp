@@ -24,6 +24,7 @@ namespace {
 // l'installation ; le son de bouton est celui des archives.
 constexpr std::string_view kMessengerSound = "BGM/Msg_NewMsg.wav";
 constexpr std::string_view kButtonSound = "버튼소리.wav";
+constexpr std::string_view kPartyAlarmSound = "party_alarm.wav";
 constexpr float kInterfaceGain = 1.0F;
 constexpr float kInterfacePan = 0.0F;
 
@@ -109,6 +110,10 @@ InterfaceSoundFile MessengerSoundFile() {
 
 InterfaceSoundFile ButtonSoundFile() {
   return {.place = InterfaceSoundPlace::kSoundArchive, .path = std::string(kButtonSound)};
+}
+
+InterfaceSoundFile PartyAlarmSoundFile() {
+  return {.place = InterfaceSoundPlace::kSoundArchive, .path = std::string(kPartyAlarmSound)};
 }
 
 InterfaceSoundFile SaveFolderSoundFile(std::string_view typed) {

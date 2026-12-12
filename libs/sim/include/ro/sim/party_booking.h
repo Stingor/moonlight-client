@@ -139,7 +139,8 @@ enum class PartyBookingFault : std::uint8_t {
 
 // CE QUI S'ÉCRIT DANS LA CONVERSATION, case « Recherche de groupe ».
 enum class PartyBookingNotice : std::uint8_t {
-  // Une annonce a été publiée ; la liste n'est pas ouverte pour la montrer.
+  // Une annonce a été publiée ; la liste n'est pas ouverte pour la montrer, et
+  // le joueur a coché l'alarme.
   kAdPosted,
   kRegisterRefused,
   kAlreadyRegistered,
@@ -164,6 +165,9 @@ class PartyBooking {
 
   // Le joueur, dont le nom reconnaît son annonce parmi celles poussées.
   void SetOwnName(std::string_view own_name) { own_name_ = own_name; }
+  // L'ALARME, la case de la fenêtre : décochée, une annonce publiée pendant
+  // que la liste est fermée passe sans un mot. Elle survit à `Reset`.
+  void SetAlarm(bool alarm) noexcept { alarm_ = alarm; }
 
   // ── LES DEMANDES, notées à l'envoi ──
   //
@@ -180,7 +184,8 @@ class PartyBooking {
   void TellDeleteResult(std::uint16_t result);
   // Une annonce publiée, par n'importe qui. `list_shown` dit si la liste est
   // ouverte : elle y entre alors si elle répond aux critères, et sinon elle se
-  // signale dans la conversation si elle répond à ceux de la dernière recherche.
+  // signale dans la conversation si elle répond à ceux de la dernière recherche
+  // ET que l'alarme est cochée.
   void TellInserted(const PartyBookingAd& ad, bool list_shown);
   void TellUpdated(std::uint32_t index, const PartyBookingJobs& jobs);
   void TellDeleted(std::uint32_t index);
@@ -218,6 +223,7 @@ class PartyBooking {
   std::optional<PartyBookingAd> mine_;
   std::optional<PartyBookingAd> draft_;
   std::vector<PartyBookingNotice> notices_;
+  bool alarm_ = false;
 };
 
 }  // namespace ro::sim

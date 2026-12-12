@@ -79,6 +79,7 @@
 #include "options/quick_cast_options.h"
 #include "options/skin_look_options.h"
 #include "options/window_title_options.h"
+#include "party/party_booking_board.h"
 #include "voice/voice_keys.h"
 #include "voice/voice_marks.h"
 #include "world/cast_bar_view.h"
@@ -164,6 +165,9 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
   };
   play_sounds(pieces_.battleground->TakeSounds(), "du champ de bataille");
   play_sounds(pieces_.chat_rooms->TakeSounds(), "du salon");
+  if (pieces_.party_booking->TakeAlarms() != 0) {
+    play_sounds({PartyAlarmSoundFile()}, "de la recherche de groupe");
+  }
   // LES MINI-JEUX, et leurs sons d'interface.
   pieces_.minigames->Advance(windows_.minigames,
                              MinigamePieces::Of(pieces_.wardrobe, pieces_.item_icons), client_root_,

@@ -205,7 +205,9 @@ void PartyBooking::TellInserted(const PartyBookingAd& ad, bool list_shown) {
     return;
   }
   if (!list_shown) {
-    notices_.push_back(PartyBookingNotice::kAdPosted);
+    if (alarm_) {
+      notices_.push_back(PartyBookingNotice::kAdPosted);
+    }
     return;
   }
   if (PartyBookingAd* known = Find(ad.index); known != nullptr) {

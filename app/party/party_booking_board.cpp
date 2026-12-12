@@ -158,6 +158,7 @@ ro::net::FrameOutcome PartyBookingBoard::ApplyFrame(const ro::net::Frame& frame,
 
 void PartyBookingBoard::WriteNotices(ro::sim::World& world, std::uint32_t now_ms) {
   for (const ro::sim::PartyBookingNotice notice : booking_.TakeNotices()) {
+    alarms_ += notice == ro::sim::PartyBookingNotice::kAdPosted ? 1U : 0U;
     world.RecordChat(ro::sim::ChatKind::kServer, ro::sim::ChatType::kPartySearch, 0,
                      PartyBookingNoticeText(notice), now_ms, kPartyBookingChatColor);
   }
@@ -166,6 +167,7 @@ void PartyBookingBoard::WriteNotices(ro::sim::World& world, std::uint32_t now_ms
 void PartyBookingBoard::Advance(PartyBookingWindows& windows, ro::net::Connection& link,
                                 ro::sim::World& world, std::uint32_t now_ms) {
   booking_.SetOwnName(world.player_name());
+  booking_.SetAlarm(windows.window.alarm);
   Obey(std::exchange(windows.answer, {}), link, world);
   WriteNotices(world, now_ms);
   if (std::exchange(windows.open_asked, false)) {

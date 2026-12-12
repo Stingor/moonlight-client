@@ -268,6 +268,8 @@ void DrawSearch(PartyBookingWindowState& state, const PartyBookingView& view, co
     action.verb = PartyBookingVerb::kNextPage;
   }
   ImGui::EndDisabled();
+  ImGui::SameLine();
+  static_cast<void>(SkinCheckBox(core::Tr("Alarme"), &state.alarm, art));
   DrawResults(view, action);
 }
 

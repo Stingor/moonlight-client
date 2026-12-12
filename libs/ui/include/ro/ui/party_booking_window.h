@@ -127,6 +127,9 @@ struct PartyBookingWindowState {
   WindowName name{kPartyBookingWindowTitle, kPartyBookingWindowId};
   // Le bouton « Signaler un bug » de la barre de titre, selon le réglage.
   bool bug_report = false;
+  // L'ALARME : cochée, une annonce publiée pendant que la fenêtre est fermée
+  // s'annonce dans la conversation et par un son. Décochée au départ.
+  bool alarm = false;
 };
 
 enum class PartyBookingVerb : std::uint8_t {

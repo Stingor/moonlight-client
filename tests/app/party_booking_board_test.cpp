@@ -92,12 +92,26 @@ TEST_CASE("Recherche de groupe : la table des lieux garde le rang de chaque entr
 
 TEST_CASE("Recherche de groupe : les avis s'écrivent dans la case 15, en cyan",
           "[app][party_booking]") {
+  ro::test::LoopbackServer server;
+  REQUIRE(server.listening());
+  ro::net::Connection link = Connect(server);
   PartyBookingBoard board;
   ro::sim::World world;
-  // La liste fermée : une annonce publiée se signale.
+  PartyBookingWindows windows;
+  // L'alarme décochée, comme au départ : une annonce publiée passe sans un mot.
+  CHECK(board.ApplyFrame(
+            FrameOf(ro::proto::EncodePartyBookingInsertNotice({.entry = Entry(2, "Bob")})), world,
+            kNowMs) == ro::net::FrameOutcome::kApplied);
+  CHECK(PartySearchLines(world).empty());
+  CHECK(board.TakeAlarms() == 0);
+  // L'alarme cochée, la liste fermée : l'annonce se signale, et l'alarme sonne.
+  windows.window.alarm = true;
+  board.Advance(windows, link, world, kNowMs);
   CHECK(board.ApplyFrame(
             FrameOf(ro::proto::EncodePartyBookingInsertNotice({.entry = Entry(3, "Alice")})), world,
             kNowMs) == ro::net::FrameOutcome::kApplied);
+  CHECK(board.TakeAlarms() == 1);
+  CHECK(board.TakeAlarms() == 0);
   // Une recherche vide le dit aussi.
   CHECK(board.ApplyFrame(FrameOf(ro::proto::EncodePartyBookingSearchAck({})), world, kNowMs) ==
         ro::net::FrameOutcome::kApplied);

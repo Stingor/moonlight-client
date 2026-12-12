@@ -1,9 +1,11 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "ro/net/connection.h"
@@ -82,6 +84,9 @@ class PartyBookingBoard {
   void Advance(PartyBookingWindows& windows, ro::net::Connection& link, ro::sim::World& world,
                std::uint32_t now_ms);
 
+  // COMBIEN D'ALARMES ont sonné depuis la dernière fois : autant d'annonces
+  // signalées. La partie en fait entendre le son.
+  [[nodiscard]] std::size_t TakeAlarms() { return std::exchange(alarms_, 0); }
   // Le chuchotement demandé depuis la dernière fois.
   [[nodiscard]] std::optional<PartyBookingWhisper> TakeWhisper();
 
@@ -97,6 +102,7 @@ class PartyBookingBoard {
   [[nodiscard]] std::string JobsText(const ro::sim::PartyBookingJobs& jobs) const;
 
   ro::sim::PartyBooking booking_;
+  std::size_t alarms_ = 0;
   bool list_shown_ = false;
   std::optional<PartyBookingPlaces> places_;
   bool places_tried_ = false;

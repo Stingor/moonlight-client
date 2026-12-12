@@ -50,6 +50,8 @@ struct InterfaceSoundFile {
 [[nodiscard]] InterfaceSoundFile MessengerSoundFile();
 // Le son de bouton du jeu, dans les archives.
 [[nodiscard]] InterfaceSoundFile ButtonSoundFile();
+// L'alarme de la recherche de groupe, dans les archives.
+[[nodiscard]] InterfaceSoundFile PartyAlarmSoundFile();
 // UN FICHIER DU JOUEUR, nommé relativement à `savedata\`.
 //
 // ⚠ REFUSÉ — place `kNowhere` — quand le nom est vide, absolu, ou remonte

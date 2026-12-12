@@ -27523,3 +27523,6 @@ tr: %s is in the storage: the set will be worn without it.
 
 fr: %s est dans le cart : le set se portera sans elle.
 tr: %s is in the cart: the set will be worn without it.
+
+fr: Alarme
+tr: Alarm
