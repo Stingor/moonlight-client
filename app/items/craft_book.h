@@ -153,7 +153,7 @@ struct CraftArrowRecipe {
 inline constexpr int kUnknownCraftRate = -1;
 
 // Le plus haut niveau d'arme, et le plus haut raffinement qu'on puisse viser.
-inline constexpr int kMostWeaponLevel = 4;
+inline constexpr int kMostWeaponLevel = 5;
 inline constexpr int kMostRefine = 10;
 
 // LES RÉGLAGES DU SERVEUR QUI MULTIPLIENT LES CHANCES, en pour cent. ⚠ ILS

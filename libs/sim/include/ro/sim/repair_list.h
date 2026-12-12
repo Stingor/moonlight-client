@@ -23,12 +23,13 @@ struct RepairableItem {
 };
 
 // LE MATÉRIAU QU'UNE RÉPARATION CONSOMME, d'après la règle du serveur : selon le
-// niveau d'arme, Iron Ore, Iron, Steel ou Rough Oridecon ; Steel pour une
-// armure, dont le niveau d'arme est nul. Zéro hors de ces cas.
-inline constexpr std::array<std::uint32_t, 4> kRepairWeaponMaterials = {
+// niveau d'arme, Iron Ore, Iron, Steel ou Rough Oridecon (le niveau 5 comme le
+// 4) ; Steel pour une armure, dont le niveau d'arme est nul. Zéro hors de ces cas.
+inline constexpr std::array<std::uint32_t, 5> kRepairWeaponMaterials = {
     1002,  // Iron Ore
     998,   // Iron
     999,   // Steel
+    756,   // Rough Oridecon
     756,   // Rough Oridecon
 };
 inline constexpr std::uint32_t kRepairArmorMaterial = 999;  // Steel

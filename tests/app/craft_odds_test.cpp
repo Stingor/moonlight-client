@@ -35,10 +35,12 @@ cooking_kits:
 refine_weapon:
   1: {1: 10000, 8: 6000, 10: 2000}
   4: {5: 6000}
+  5: {5: 6000}
 weapon_lv:
   1101-1109: 1
   1122: 2
   1130-1141: 4
+  1143: 5
 )";
 
 [[nodiscard]] CraftBook Terms() {
@@ -74,6 +76,7 @@ TEST_CASE("Livre des recettes : les niveaux d'arme se lisent par plages", "[craf
   CHECK(book.WeaponLevel(1135) == 4);
   CHECK(book.WeaponLevel(1100) == 0);
   CHECK(book.WeaponLevel(1142) == 0);
+  CHECK(book.WeaponLevel(1143) == 5);
 }
 
 TEST_CASE("Livre des recettes : kits de cuisine et table d'affinage", "[craft][chances]") {
@@ -84,6 +87,8 @@ TEST_CASE("Livre des recettes : kits de cuisine et table d'affinage", "[craft][c
   CHECK(book.RefineRate(1, 1) == 10000);
   CHECK(book.RefineRate(1, 8) == 6000);
   CHECK(book.RefineRate(4, 5) == 6000);
+  CHECK(book.RefineRate(5, 5) == 6000);
+  CHECK(book.RefineRate(6, 5) == kUnknownCraftRate);
   CHECK(book.RefineRate(1, 2) == kUnknownCraftRate);
   CHECK(book.RefineRate(0, 1) == kUnknownCraftRate);
   CHECK(book.RefineRate(1, 11) == kUnknownCraftRate);

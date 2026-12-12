@@ -47,7 +47,7 @@ inline constexpr std::size_t kItemSheetEditorScriptBytes = 8192;
 // `MAX_ARMOR_LEVEL` de `mmo.hpp`) ; les autres nombres ne sont bornés que par
 // leur type.
 inline constexpr int kItemSheetMostSlots = 4;
-inline constexpr int kItemSheetMostWeaponLevel = 4;
+inline constexpr int kItemSheetMostWeaponLevel = 5;
 inline constexpr int kItemSheetMostArmorLevel = 2;
 inline constexpr int kItemSheetMostNumber = 2147483647;
 

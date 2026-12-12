@@ -155494,7 +155494,7 @@ Body:
     Slots: 2
     Jobs: {Alchemist: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -155514,7 +155514,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -155553,7 +155553,7 @@ Body:
     Slots: 2
     Jobs: {Alchemist: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -155593,7 +155593,7 @@ Body:
     Slots: 2
     Jobs: {Alchemist: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -155704,7 +155704,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -155753,7 +155753,7 @@ Body:
     Slots: 2
     Jobs: {Alchemist: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -155831,7 +155831,7 @@ Body:
     Range: 1
     Jobs: {Alchemist: true, Blacksmith: true, Crusader: true, Knight: true, Merchant: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -155848,7 +155848,7 @@ Body:
     Range: 1
     Jobs: {Novice: true, SuperNovice: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -155866,7 +155866,7 @@ Body:
     Slots: 2
     Jobs: {Novice: true, Swordman: true, Merchant: true, Thief: true, Knight: true, Blacksmith: true, Assassin: true, Crusader: true, Rogue: true, Alchemist: true, SuperNovice: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -155897,7 +155897,7 @@ Body:
     Slots: 1
     Jobs: {Alchemist: true, Blacksmith: true, Crusader: true, Knight: true, Merchant: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -155916,7 +155916,7 @@ Body:
     Slots: 1
     Jobs: {Novice: true, SuperNovice: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -155983,7 +155983,7 @@ Body:
     Slots: 2
     Jobs: {Rogue: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -156004,7 +156004,7 @@ Body:
     Slots: 2
     Jobs: {Assassin: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -156042,7 +156042,7 @@ Body:
     Slots: 2
     Jobs: {Rogue: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -156080,7 +156080,7 @@ Body:
     Slots: 2
     Jobs: {Rogue: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -156157,7 +156157,7 @@ Body:
     Slots: 2
     Jobs: {Rogue: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -156236,7 +156236,7 @@ Body:
     Slots: 2
     Jobs: {Ninja: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -156258,7 +156258,7 @@ Body:
     Slots: 2
     Jobs: {SuperNovice: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -156278,7 +156278,7 @@ Body:
     Slots: 2
     Jobs: {Ninja: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -156297,7 +156297,7 @@ Body:
     Range: 1
     Jobs: {Rogue: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -156314,7 +156314,7 @@ Body:
     Range: 1
     Jobs: {Novice: true, SuperNovice: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -156332,7 +156332,7 @@ Body:
     Slots: 2
     Jobs: {KagerouOboro: true, Ninja: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -156373,7 +156373,7 @@ Body:
     Slots: 1
     Jobs: {Rogue: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -156392,7 +156392,7 @@ Body:
     Slots: 1
     Jobs: {Novice: true, SuperNovice: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -156463,7 +156463,7 @@ Body:
     Slots: 2
     Jobs: {Blacksmith: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -156510,7 +156510,7 @@ Body:
     Range: 1
     Jobs: {Alchemist: true, Blacksmith: true, Crusader: true, Knight: true, Merchant: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -156529,7 +156529,7 @@ Body:
     Slots: 1
     Jobs: {Alchemist: true, Blacksmith: true, Crusader: true, Knight: true, Merchant: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -156571,7 +156571,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -156591,7 +156591,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -156629,7 +156629,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -156702,7 +156702,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -156782,7 +156782,7 @@ Body:
     Range: 3
     Jobs: {Crusader: true, Knight: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -156800,7 +156800,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -156829,7 +156829,7 @@ Body:
     Slots: 1
     Jobs: {Crusader: true, Knight: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -156902,7 +156902,7 @@ Body:
     Slots: 2
     Jobs: {Sage: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -156924,7 +156924,7 @@ Body:
     Slots: 2
     Jobs: {Sage: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -156967,7 +156967,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -157177,7 +157177,7 @@ Body:
     Slots: 2
     Jobs: {Sage: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157225,7 +157225,7 @@ Body:
     Slots: 2
     Jobs: {Sage: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157273,7 +157273,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157327,7 +157327,7 @@ Body:
     Slots: 2
     Jobs: {StarGladiator: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -157348,7 +157348,7 @@ Body:
     Slots: 2
     Jobs: {StarGladiator: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157395,7 +157395,7 @@ Body:
     Slots: 2
     Jobs: {StarGladiator: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157441,7 +157441,7 @@ Body:
     Range: 1
     Jobs: {Priest: true, Sage: true, StarGladiator: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157460,7 +157460,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true, Sage: true, StarGladiator: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -157492,7 +157492,7 @@ Body:
     Slots: 1
     Jobs: {Priest: true, Sage: true, StarGladiator: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -157535,7 +157535,7 @@ Body:
     Slots: 2
     Jobs: {Sage: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -157582,7 +157582,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -157627,7 +157627,7 @@ Body:
     Slots: 2
     Jobs: {Sage: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -157778,7 +157778,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157903,7 +157903,7 @@ Body:
     Slots: 2
     Jobs: {SuperNovice: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -157926,7 +157926,7 @@ Body:
     Slots: 2
     Jobs: {SoulLinker: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -157948,7 +157948,7 @@ Body:
     Slots: 2
     Jobs: {SoulLinker: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -157997,7 +157997,7 @@ Body:
     Slots: 2
     Jobs: {SoulLinker: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158051,7 +158051,7 @@ Body:
     Range: 1
     Jobs: {Novice: true, Mage: true, Acolyte: true, Priest: true, Wizard: true, Monk: true, Sage: true, SuperNovice: true, SoulLinker: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158070,7 +158070,7 @@ Body:
     Slots: 2
     Jobs: {Acolyte: true, Mage: true, Monk: true, Novice: true, SuperNovice: true, Priest: true, Sage: true, SoulLinker: true, Wizard: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -158102,7 +158102,7 @@ Body:
     Slots: 1
     Jobs: {Novice: true, Mage: true, Acolyte: true, Priest: true, Wizard: true, Monk: true, Sage: true, SuperNovice: true, SoulLinker: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -158140,7 +158140,7 @@ Body:
     Slots: 2
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -158161,7 +158161,7 @@ Body:
     Slots: 2
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -158203,7 +158203,7 @@ Body:
     Slots: 2
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -158241,7 +158241,7 @@ Body:
     Slots: 2
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -158346,7 +158346,7 @@ Body:
     Slots: 2
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158393,7 +158393,7 @@ Body:
     Slots: 2
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158439,7 +158439,7 @@ Body:
     Range: 1
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158457,7 +158457,7 @@ Body:
     Slots: 2
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -158487,7 +158487,7 @@ Body:
     Slots: 1
     Jobs: {Monk: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -158564,7 +158564,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Male
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -158585,7 +158585,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Male
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -158625,7 +158625,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Male
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -158734,7 +158734,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Male
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158782,7 +158782,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Male
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158830,7 +158830,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Male
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -158849,7 +158849,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Male
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -158926,7 +158926,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Female
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -158947,7 +158947,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Female
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -158987,7 +158987,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Female
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -159096,7 +159096,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Female
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159144,7 +159144,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Female
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159192,7 +159192,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Female
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159211,7 +159211,7 @@ Body:
     Jobs: {BardDancer: true}
     Gender: Female
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -159253,7 +159253,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -159276,7 +159276,7 @@ Body:
     Slots: 2
     Jobs: {Blacksmith: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -159318,7 +159318,7 @@ Body:
     Slots: 2
     Jobs: {Alchemist: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -159359,7 +159359,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -159473,7 +159473,7 @@ Body:
     Slots: 2
     Jobs: {Blacksmith: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159521,7 +159521,7 @@ Body:
     Slots: 2
     Jobs: {Alchemist: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159568,7 +159568,7 @@ Body:
     Range: 1
     Jobs: {Acolyte: true, Alchemist: true, Blacksmith: true, Crusader: true, Knight: true, Merchant: true, Monk: true, Priest: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159586,7 +159586,7 @@ Body:
     Range: 1
     Jobs: {Blacksmith: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159605,7 +159605,7 @@ Body:
     Slots: 2
     Jobs: {Alchemist: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -159635,7 +159635,7 @@ Body:
     Slots: 2
     Jobs: {Priest: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -159667,7 +159667,7 @@ Body:
     Slots: 1
     Jobs: {Acolyte: true, Alchemist: true, Blacksmith: true, Crusader: true, Knight: true, Merchant: true, Monk: true, Priest: true, Swordman: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -159687,7 +159687,7 @@ Body:
     Slots: 1
     Jobs: {Blacksmith: true}
     Locations: {Right_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -159762,7 +159762,7 @@ Body:
     Slots: 2
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -159782,7 +159782,7 @@ Body:
     Slots: 2
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -159823,7 +159823,7 @@ Body:
     Slots: 2
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -159895,7 +159895,7 @@ Body:
     Slots: 2
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159941,7 +159941,7 @@ Body:
     Range: 1
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -159959,7 +159959,7 @@ Body:
     Slots: 2
     Jobs: {Crusader: true, Knight: true, Swordman: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -159992,7 +159992,7 @@ Body:
     Slots: 1
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -160059,7 +160059,7 @@ Body:
     Slots: 2
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -160079,7 +160079,7 @@ Body:
     Slots: 2
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -160121,7 +160121,7 @@ Body:
     Slots: 2
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -160230,7 +160230,7 @@ Body:
     Slots: 2
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -160277,7 +160277,7 @@ Body:
     Slots: 2
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -160323,7 +160323,7 @@ Body:
     Range: 1
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -160341,7 +160341,7 @@ Body:
     Slots: 2
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -160372,7 +160372,7 @@ Body:
     Slots: 1
     Jobs: {Assassin: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -160391,7 +160391,7 @@ Body:
     Slots: 2
     Jobs: {Blacksmith: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -160412,7 +160412,7 @@ Body:
     Slots: 2
     Jobs: {Blacksmith: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -160455,7 +160455,7 @@ Body:
     Slots: 2
     Jobs: {Blacksmith: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -160534,7 +160534,7 @@ Body:
     Range: 1
     Jobs: {Blacksmith: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -160553,7 +160553,7 @@ Body:
     Slots: 2
     Jobs: {Blacksmith: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -160586,7 +160586,7 @@ Body:
     Slots: 1
     Jobs: {Blacksmith: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -160686,7 +160686,7 @@ Body:
     Slots: 2
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -160756,7 +160756,7 @@ Body:
     Slots: 2
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -160802,7 +160802,7 @@ Body:
     Range: 3
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -160820,7 +160820,7 @@ Body:
     Slots: 1
     Jobs: {Knight: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -160861,7 +160861,7 @@ Body:
     Slots: 2
     Jobs: {Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -160883,7 +160883,7 @@ Body:
     Slots: 2
     Jobs: {Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -160930,7 +160930,7 @@ Body:
     Slots: 2
     Jobs: {Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -160973,7 +160973,7 @@ Body:
     Slots: 2
     Jobs: {Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -161085,7 +161085,7 @@ Body:
     Slots: 2
     Jobs: {Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161134,7 +161134,7 @@ Body:
     Slots: 2
     Jobs: {Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161182,7 +161182,7 @@ Body:
     Range: 1
     Jobs: {Acolyte: true, Mage: true, Monk: true, Priest: true, Sage: true, SoulLinker: true, Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161201,7 +161201,7 @@ Body:
     Slots: 1
     Jobs: {Acolyte: true, Mage: true, Monk: true, Priest: true, Sage: true, SoulLinker: true, Wizard: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -161308,7 +161308,7 @@ Body:
     Slots: 2
     Jobs: {Ninja: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -161329,7 +161329,7 @@ Body:
     Slots: 2
     Jobs: {Ninja: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161377,7 +161377,7 @@ Body:
     Slots: 2
     Jobs: {Ninja: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161424,7 +161424,7 @@ Body:
     Range: 1
     Jobs: {Ninja: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161443,7 +161443,7 @@ Body:
     Slots: 1
     Jobs: {Ninja: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -161523,7 +161523,7 @@ Body:
     Slots: 2
     Jobs: {Hunter: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -161543,7 +161543,7 @@ Body:
     Slots: 2
     Jobs: {Rogue: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -161581,7 +161581,7 @@ Body:
     Slots: 2
     Jobs: {Hunter: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -161619,7 +161619,7 @@ Body:
     Slots: 2
     Jobs: {Hunter: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -161660,7 +161660,7 @@ Body:
     Slots: 2
     Jobs: {BardDancer: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Script: |
@@ -161698,7 +161698,7 @@ Body:
     Slots: 2
     Jobs: {Hunter: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 190
     Refineable: true
     Script: |
@@ -161836,7 +161836,7 @@ Body:
     Slots: 2
     Jobs: {Rogue: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161883,7 +161883,7 @@ Body:
     Slots: 2
     Jobs: {Hunter: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161931,7 +161931,7 @@ Body:
     Slots: 2
     Jobs: {Hunter: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161977,7 +161977,7 @@ Body:
     Range: 5
     Jobs: {Archer: true, BardDancer: true, Hunter: true, Rogue: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -161995,7 +161995,7 @@ Body:
     Slots: 2
     Jobs: {Hunter: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -162026,7 +162026,7 @@ Body:
     Slots: 2
     Jobs: {BardDancer: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -162054,7 +162054,7 @@ Body:
     Slots: 2
     Jobs: {Rogue: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -162083,7 +162083,7 @@ Body:
     Slots: 1
     Jobs: {Archer: true, BardDancer: true, Hunter: true, Rogue: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -162137,7 +162137,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -162157,7 +162157,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162206,7 +162206,7 @@ Body:
     Range: 7
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162224,7 +162224,7 @@ Body:
     Slots: 1
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -162295,7 +162295,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -162315,7 +162315,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162362,7 +162362,7 @@ Body:
     Range: 9
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162380,7 +162380,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true, Rebellion: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 170
     Refineable: true
     Script: |
@@ -162408,7 +162408,7 @@ Body:
     Slots: 1
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -162480,7 +162480,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -162501,7 +162501,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162548,7 +162548,7 @@ Body:
     Range: 9
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162567,7 +162567,7 @@ Body:
     Slots: 1
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -162638,7 +162638,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -162658,7 +162658,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162704,7 +162704,7 @@ Body:
     Range: 9
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162722,7 +162722,7 @@ Body:
     Slots: 1
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}
@@ -162792,7 +162792,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 200
     Refineable: true
     Script: |
@@ -162812,7 +162812,7 @@ Body:
     Slots: 2
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162858,7 +162858,7 @@ Body:
     Range: 9
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 210
     Refineable: true
     Script: |
@@ -162876,7 +162876,7 @@ Body:
     Slots: 1
     Jobs: {Gunslinger: true}
     Locations: {Both_Hand: true}
-    WeaponLevel: 4
+    WeaponLevel: 5
     EquipLevelMin: 230
     Refineable: true
     Flags: {DropEffect: CLIENT}

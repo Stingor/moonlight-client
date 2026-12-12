@@ -107,6 +107,8 @@ TEST_CASE("Réparation : le matériau suit le niveau d'arme, Steel pour une armu
   CHECK(RepairMaterialFor(2) == 998);
   CHECK(RepairMaterialFor(3) == 999);
   CHECK(RepairMaterialFor(4) == 756);
-  CHECK(RepairMaterialFor(5) == 0);
+  // Le niveau 5 se répare comme le 4.
+  CHECK(RepairMaterialFor(5) == 756);
+  CHECK(RepairMaterialFor(6) == 0);
   CHECK(RepairMaterialFor(-1) == 0);
 }
