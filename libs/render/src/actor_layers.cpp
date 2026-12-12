@@ -2,68 +2,64 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <optional>
 
 namespace ro::render {
 namespace {
 
-// Ordre d'émission de face, puis de dos. Seule la place du bouclier diffère.
+// Ordre d'émission de face, puis de dos. Seule la place du bouclier diffère ;
+// la cape suit le corps.
 constexpr std::array<ActorPart, kActorPartCount> kFrontEmission = {
-    ActorPart::kBody,           ActorPart::kHead,        ActorPart::kHeadgearLow,
-    ActorPart::kHeadgearMiddle, ActorPart::kHeadgearTop, ActorPart::kGarment,
-    ActorPart::kWeapon,         ActorPart::kWeaponTrail, ActorPart::kShield};
+    ActorPart::kBody,        ActorPart::kGarment,        ActorPart::kHead,
+    ActorPart::kHeadgearLow, ActorPart::kHeadgearMiddle, ActorPart::kHeadgearTop,
+    ActorPart::kWeapon,      ActorPart::kWeaponTrail,    ActorPart::kShield};
 
 constexpr std::array<ActorPart, kActorPartCount> kBackEmission = {
-    ActorPart::kShield,      ActorPart::kBody,           ActorPart::kHead,
-    ActorPart::kHeadgearLow, ActorPart::kHeadgearMiddle, ActorPart::kHeadgearTop,
-    ActorPart::kGarment,     ActorPart::kWeapon,         ActorPart::kWeaponTrail};
+    ActorPart::kShield,      ActorPart::kBody,        ActorPart::kGarment,
+    ActorPart::kHead,        ActorPart::kHeadgearLow, ActorPart::kHeadgearMiddle,
+    ActorPart::kHeadgearTop, ActorPart::kWeapon,      ActorPart::kWeaponTrail};
 
 // Les directions 2 à 5 montrent le dos.
 constexpr std::size_t kFirstBackDirection = 2;
 constexpr std::size_t kLastBackDirection = 5;
 
-// Pas des clés de priorité. Il place les coiffes et la cape au-dessus de toute
-// clé de séquence, dont la plus grande vaut le nombre de parties.
-constexpr int kPriorityStep = kLayerRankScale;
 // La clé de la cape mise derrière : avant toute clé de séquence, dont la
 // première vaut un.
 constexpr int kGarmentBehindKey = 0;
 
-// DE FACE, CE QUE LES MAINS TIENNENT PASSE DEVANT LES COIFFES ET LA CAPE :
-// l'arme, puis la seconde arme d'un ambidextre, puis le bouclier. Au-dessus de
-// toute clé de priorité, dont la plus grande est celle de la cape.
-constexpr int kFrontWeaponKey = 5 * kPriorityStep;
-constexpr int kFrontOffHandKey = kFrontWeaponKey + 1;
-constexpr int kFrontShieldKey = kFrontWeaponKey + 2;
+// DE FACE, CE QUE LES MAINS TIENNENT PASSE DEVANT TOUTE PRIORITÉ : l'arme, puis
+// la seconde arme d'un ambidextre, puis le bouclier.
+constexpr int kFrontShieldKey = std::numeric_limits<int>::max();
+constexpr int kFrontOffHandKey = kFrontShieldKey - 1;
+constexpr int kFrontWeaponKey = kFrontShieldKey - 2;
 
-// La clé de retri d'une pièce prioritaire, ou zéro si elle n'en est pas une.
-int PriorityKey(ActorPart part) {
+// La priorité d'une coiffe que rien ne range : celle de son emplacement.
+std::optional<int> SlotPriority(ActorPart part) {
   switch (part) {
     case ActorPart::kHeadgearLow:
-      return 1 * kPriorityStep;
+      return kDefaultLowPriority;
     case ActorPart::kHeadgearMiddle:
-      return 2 * kPriorityStep;
+      return kDefaultMiddlePriority;
     case ActorPart::kHeadgearTop:
-      return 3 * kPriorityStep;
-    case ActorPart::kGarment:
-      return 4 * kPriorityStep;
+      return kDefaultTopPriority;
     default:
-      return 0;
+      return std::nullopt;
   }
 }
 
-// La clé de ce que les mains tiennent, vu de face, ou zéro. La traînée ne
+// La clé de ce que les mains tiennent, vu de face, ou nullopt. La traînée ne
 // monte que lorsqu'elle porte la seconde arme d'un ambidextre.
-int FrontHeldKey(ActorPart part, bool off_hand_weapon) {
+std::optional<int> FrontHeldKey(ActorPart part, bool off_hand_weapon) {
   switch (part) {
     case ActorPart::kWeapon:
       return kFrontWeaponKey;
     case ActorPart::kWeaponTrail:
-      return off_hand_weapon ? kFrontOffHandKey : 0;
+      return off_hand_weapon ? std::optional<int>(kFrontOffHandKey) : std::nullopt;
     case ActorPart::kShield:
       return kFrontShieldKey;
     default:
-      return 0;
+      return std::nullopt;
   }
 }
 
@@ -71,11 +67,6 @@ int FrontHeldKey(ActorPart part, bool off_hand_weapon) {
 constexpr std::size_t kImfBodyLayer = 0;
 constexpr std::size_t kImfHeadLayer = 1;
 constexpr std::int32_t kDrawnFirstPriority = 1;
-
-bool IsHeadgear(ActorPart part) {
-  return part == ActorPart::kHeadgearLow || part == ActorPart::kHeadgearMiddle ||
-         part == ActorPart::kHeadgearTop;
-}
 
 }  // namespace
 
@@ -100,16 +91,18 @@ bool HeadDrawsBehind(const formats::Imf& imf, std::size_t action_index, std::siz
 
 std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present, std::size_t direction,
                                      bool garment_behind, bool off_hand_weapon,
-                                     std::span<const LayerRank> ranks, bool head_behind) {
+                                     std::span<const std::optional<LayerPriority>> priorities,
+                                     bool head_behind) {
   const bool back = IsBackView(direction);
   std::array<ActorPart, kActorPartCount> emission = back ? kBackEmission : kFrontEmission;
   if (head_behind) {
-    std::ranges::swap(*std::ranges::find(emission, ActorPart::kBody),
-                      *std::ranges::find(emission, ActorPart::kHead));
+    // La tête passe avant le corps ; la cape le suit toujours.
+    const auto head = std::ranges::find(emission, ActorPart::kHead);
+    std::ranges::rotate(std::ranges::find(emission, ActorPart::kBody), head, head + 1);
   }
 
-  // Chaque partie présente reçoit sa clé : celle de sa priorité pour les
-  // coiffes et la cape, celle de son rang d'émission pour les autres.
+  // Chaque partie présente reçoit sa clé : sa priorité si elle en a une, son
+  // rang d'émission sinon.
   struct Keyed {
     ActorPart part;
     int key;
@@ -117,24 +110,30 @@ std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present, std::si
   std::vector<Keyed> keyed;
   keyed.reserve(present.size());
 
-  // Mise derrière, la cape précède tout : le jeu la dessine dans une passe à
-  // part, avant l'acteur entier, bouclier compris.
-  if (garment_behind && std::ranges::find(present, ActorPart::kGarment) != present.end()) {
-    keyed.push_back(Keyed{ActorPart::kGarment, kGarmentBehindKey});
-  }
   int sequence = 0;
   for (const ActorPart part : emission) {
     const auto found = std::ranges::find(present, part);
-    if (found == present.end() || (garment_behind && part == ActorPart::kGarment)) {
+    if (found == present.end()) {
       continue;
     }
-    // Le rang qu'une table donne à cette coiffe remplace celui de son
-    // emplacement.
+    // Mise derrière, la cape précède tout ce qui n'est pas plus bas encore :
+    // le jeu la dessine dans une passe à part, avant l'acteur entier.
+    if (garment_behind && part == ActorPart::kGarment) {
+      keyed.push_back(Keyed{part, kGarmentBehindKey});
+      continue;
+    }
     const auto index = static_cast<std::size_t>(found - present.begin());
-    const int ranked = IsHeadgear(part) && index < ranks.size() ? ranks[index].For(back) : 0;
-    const int held = back ? 0 : FrontHeldKey(part, off_hand_weapon);
-    const int priority = held != 0 ? held : (ranked != 0 ? ranked : PriorityKey(part));
-    keyed.push_back(Keyed{part, priority != 0 ? priority : ++sequence});
+    std::optional<int> key = back ? std::nullopt : FrontHeldKey(part, off_hand_weapon);
+    if (!key.has_value() && index < priorities.size() && priorities[index].has_value()) {
+      key = priorities[index]->For(direction);
+    }
+    if (!key.has_value()) {
+      key = SlotPriority(part);
+    }
+    if (key == kUndrawnPriority) {
+      continue;
+    }
+    keyed.push_back(Keyed{part, key.has_value() ? *key : ++sequence});
   }
 
   std::ranges::stable_sort(

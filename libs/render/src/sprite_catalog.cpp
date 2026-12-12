@@ -680,10 +680,11 @@ std::vector<ActorPieceFiles> ActorFiles(const SpriteCatalog& catalog, const Acto
     if (candidates.empty()) {
       continue;
     }
-    const LayerRank* layer = FindSpriteEntry(catalog.tables.headgear_layers, look.headgears[rank]);
-    files.push_back(ActorPieceFiles{.part = kHeadgearParts[rank],
-                                    .candidates = std::move(candidates),
-                                    .layer_rank = layer != nullptr ? *layer : LayerRank{}});
+    files.push_back(ActorPieceFiles{
+        .part = kHeadgearParts[rank],
+        .candidates = std::move(candidates),
+        .layer_priority =
+            HeadgearLayerPriority(catalog.tables, kHeadgearParts[rank], look.headgears[rank])});
   }
 
   // Ce que les mains tiennent : le client sonde, et ne dit rien quand le

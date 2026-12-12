@@ -135,7 +135,9 @@ constexpr std::string_view kBigFemaleSection = "big_female";
 constexpr std::string_view kBigMaleSection = "big_male";
 constexpr std::string_view kSmallFemaleSection = "small_female";
 constexpr std::string_view kSmallMaleSection = "small_male";
-constexpr std::string_view kHeadgearLayersSection = "layers";
+constexpr std::string_view kSlotsSection = "slots";
+constexpr std::string_view kLayeredHeadgearsSection = "headgears";
+constexpr std::string_view kLayeredGarmentsSection = "garments";
 
 // Les champs.
 constexpr std::string_view kSpriteField = "sprite";
@@ -145,8 +147,10 @@ constexpr std::string_view kSymbolField = "symbol";
 constexpr std::string_view kFamilyField = "family";
 constexpr std::string_view kHitSoundField = "hit_sound";
 constexpr std::string_view kSmallLayerField = "small_layer";
-constexpr std::string_view kRankField = "rank";
-constexpr std::string_view kBackRankField = "back_rank";
+constexpr std::string_view kPriorityField = "priority";
+constexpr std::string_view kIgnoreRidingField = "ignore_riding";
+constexpr std::string_view kHelmRobeField = "helm_robe";
+constexpr std::string_view kTopLayerField = "top_layer";
 
 core::Result<void> Refused(std::string what) {
   return std::unexpected(ValueRefused(std::move(what)));
@@ -381,33 +385,93 @@ core::Result<void> TakeLayerFile(std::string_view section, const Entry& entry,
   return UnknownSection(section);
 }
 
-// Un rang de dessin écrit en rangs entiers ou décimaux (3.5), rendu en
-// centièmes, de la coiffe basse au-dessus de la cape.
-core::Result<void> PutRank(const Field& field, int& into) {
-  if (field.value.kind != FieldValue::Kind::kNumber) {
-    return Expected(field, "un nombre");
+// Une priorité de dessin : un entier signé.
+core::Result<void> PutPriority(const Field& field, std::optional<int>& into) {
+  const double number = field.value.number;
+  if (field.value.kind != FieldValue::Kind::kNumber || std::floor(number) != number ||
+      number < std::numeric_limits<int>::min() || number > std::numeric_limits<int>::max()) {
+    return Expected(field, "une priorité entière");
   }
-  const double hundredths = std::round(field.value.number * kLayerRankScale);
-  // Écrit en négation pour refuser aussi un nombre qui n'en est pas un.
-  if (!(hundredths >= kLowestLayerRank && hundredths <= kHighestLayerRank)) {
-    return Expected(field, "un rang de 1 (coiffe basse) à moins de 5 (ce que tiennent les mains)");
-  }
-  into = static_cast<int>(hundredths);
+  into = static_cast<int>(number);
   return {};
 }
 
-// Une coiffe déplacée : {rank: <rang>, back_rank: <rang>}, le second facultatif.
-core::Result<void> TakeHeadgearLayer(const Entry& entry, SpriteTables& tables) {
+core::Result<void> PutFlag(const Field& field, bool& into) {
+  if (field.value.kind != FieldValue::Kind::kBoolean) {
+    return Expected(field, "un booléen");
+  }
+  into = field.value.boolean;
+  return {};
+}
+
+// La priorité d'un emplacement, sous son numéro de partie : {priority}.
+core::Result<void> TakeSlot(const Entry& entry, SpriteTables& tables) {
+  HeadgearSlotPriorities& slots = tables.slot_priorities;
+  std::optional<int>* slot = nullptr;
+  switch (entry.id < kActorPartCount ? static_cast<ActorPart>(entry.id) : ActorPart::kBody) {
+    case ActorPart::kHeadgearLow:
+      slot = &slots.low;
+      break;
+    case ActorPart::kHeadgearMiddle:
+      slot = &slots.middle;
+      break;
+    case ActorPart::kHeadgearTop:
+      slot = &slots.top;
+      break;
+    case ActorPart::kGarment:
+      slot = &slots.helm_robe;
+      break;
+    default:
+      break;
+  }
+  if (slot == nullptr) {
+    return Refused("l'emplacement " + std::to_string(entry.id) +
+                   " n'est ni une coiffe (2, 3, 4) ni la cape (8)");
+  }
+  if (!entry.is_table || slot->has_value()) {
+    return Refused("l'emplacement " + std::to_string(entry.id) + " s'écrit une fois, en table");
+  }
+  for (const Field& field : entry.fields) {
+    if (field.name != kPriorityField) {
+      return Refused("champ « " + std::string(field.name) + " » inconnu");
+    }
+    if (auto put = PutPriority(field, *slot); !put) {
+      return put;
+    }
+  }
+  if (!slot->has_value()) {
+    return Refused("l'emplacement " + std::to_string(entry.id) + " n'a pas de « priority »");
+  }
+  return {};
+}
+
+// La direction qu'un champ nomme par un chiffre, de 0 à 7, ou nullopt.
+std::optional<std::size_t> DirectionField(std::string_view name) {
+  std::size_t direction = 0;
+  const char* const end = name.data() + name.size();
+  const auto [stop, error] = std::from_chars(name.data(), end, direction);
+  if (error != std::errc() || stop != end || direction >= kDirectionCount) {
+    return std::nullopt;
+  }
+  return direction;
+}
+
+// Une coiffe rangée : {priority, 0 à 7, ignore_riding, helm_robe}.
+core::Result<void> TakeLayeredHeadgear(const Entry& entry, SpriteTables& tables) {
   if (auto fresh = FreshTable(entry, tables.headgear_layers); !fresh) {
     return fresh;
   }
-  LayerRank rank;
+  HeadgearLayer layer;
   for (const Field& field : entry.fields) {
     core::Result<void> put;
-    if (field.name == kRankField) {
-      put = PutRank(field, rank.front);
-    } else if (field.name == kBackRankField) {
-      put = PutRank(field, rank.back);
+    if (field.name == kPriorityField) {
+      put = PutPriority(field, layer.priority);
+    } else if (field.name == kIgnoreRidingField) {
+      put = PutFlag(field, layer.ignore_riding);
+    } else if (field.name == kHelmRobeField) {
+      put = PutFlag(field, layer.helm_robe);
+    } else if (const std::optional<std::size_t> direction = DirectionField(field.name)) {
+      put = PutPriority(field, layer.by_direction[*direction]);
     } else {
       put = Refused("champ « " + std::string(field.name) + " » inconnu");
     }
@@ -415,11 +479,42 @@ core::Result<void> TakeHeadgearLayer(const Entry& entry, SpriteTables& tables) {
       return put;
     }
   }
-  if (rank.front == 0) {
-    return Refused("l'entrée " + std::to_string(entry.id) + " n'a pas de « rank »");
-  }
-  tables.headgear_layers.emplace(entry.id, rank);
+  tables.headgear_layers.emplace(entry.id, layer);
   return {};
+}
+
+// Une cape du dessus : {top_layer: true}.
+core::Result<void> TakeLayeredGarment(const Entry& entry, SpriteTables& tables) {
+  if (!entry.is_table || tables.top_layer_garments.contains(entry.id)) {
+    return Refused("la robe " + std::to_string(entry.id) + " s'écrit une fois, en table");
+  }
+  bool top_layer = false;
+  for (const Field& field : entry.fields) {
+    if (field.name != kTopLayerField) {
+      return Refused("champ « " + std::string(field.name) + " » inconnu");
+    }
+    if (auto put = PutFlag(field, top_layer); !put) {
+      return put;
+    }
+  }
+  if (top_layer) {
+    tables.top_layer_garments.insert(entry.id);
+  }
+  return {};
+}
+
+core::Result<void> TakeHeadgearLayerFile(std::string_view section, const Entry& entry,
+                                         SpriteTables& tables) {
+  if (section == kSlotsSection) {
+    return TakeSlot(entry, tables);
+  }
+  if (section == kLayeredHeadgearsSection) {
+    return TakeLayeredHeadgear(entry, tables);
+  }
+  if (section == kLayeredGarmentsSection) {
+    return TakeLayeredGarment(entry, tables);
+  }
+  return UnknownSection(section);
 }
 
 core::Result<void> TakeEntry(SpriteTableFile file, std::string_view section, const Entry& entry,
@@ -436,8 +531,7 @@ core::Result<void> TakeEntry(SpriteTableFile file, std::string_view section, con
     case SpriteTableFile::kLayers:
       return TakeLayerFile(section, entry, tables);
     case SpriteTableFile::kHeadgearLayers:
-      return section == kHeadgearLayersSection ? TakeHeadgearLayer(entry, tables)
-                                               : UnknownSection(section);
+      return TakeHeadgearLayerFile(section, entry, tables);
   }
   return UnknownSection(section);
 }
@@ -452,6 +546,21 @@ std::string_view PathOf(SpriteTableFile file) {
 }
 
 }  // namespace
+
+std::optional<int> HeadgearSlotPriorities::For(ActorPart part) const {
+  switch (part) {
+    case ActorPart::kHeadgearLow:
+      return low.value_or(kDefaultLowPriority);
+    case ActorPart::kHeadgearMiddle:
+      return middle.value_or(kDefaultMiddlePriority);
+    case ActorPart::kHeadgearTop:
+      return top.value_or(kDefaultTopPriority);
+    case ActorPart::kGarment:
+      return helm_robe.value_or(kDefaultHelmRobePriority);
+    default:
+      return std::nullopt;
+  }
+}
 
 core::Result<void> ParseSpriteTableText(SpriteTableFile file, std::string_view yaml_text,
                                         SpriteTables& tables) {

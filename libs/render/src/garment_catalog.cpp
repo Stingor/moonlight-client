@@ -71,8 +71,40 @@ std::uint32_t LayerJob(const SpriteCatalog& catalog, std::uint32_t job) {
 }  // namespace
 
 bool IsHelmRobe(const SpriteCatalog& catalog, std::uint16_t robe) {
-  return robe != 0 && !TableName(catalog.tables.garment_sprites, robe).has_value() &&
-         TableName(catalog.tables.headgear_sprites, robe).has_value();
+  if (robe == 0) {
+    return false;
+  }
+  const HeadgearLayer* layer = FindSpriteEntry(catalog.tables.headgear_layers, robe);
+  return (layer != nullptr && layer->helm_robe) ||
+         (!TableName(catalog.tables.garment_sprites, robe).has_value() &&
+          TableName(catalog.tables.headgear_sprites, robe).has_value());
+}
+
+LayerPriority HeadgearLayerPriority(const SpriteTables& tables, ActorPart slot,
+                                    std::uint32_t view) {
+  const int slot_priority = tables.slot_priorities.For(slot).value_or(kUndrawnPriority);
+  const HeadgearLayer* layer = FindSpriteEntry(tables.headgear_layers, view);
+  LayerPriority priority = LayerPriority::Uniform(
+      layer != nullptr ? layer->priority.value_or(slot_priority) : slot_priority);
+  if (layer != nullptr) {
+    for (std::size_t direction = 0; direction < kDirectionCount; ++direction) {
+      if (layer->by_direction[direction].has_value()) {
+        priority.by_direction[direction] = *layer->by_direction[direction];
+      }
+    }
+  }
+  return priority;
+}
+
+std::optional<LayerPriority> GarmentLayerPriority(const SpriteCatalog& catalog,
+                                                  std::uint16_t robe) {
+  if (IsHelmRobe(catalog, robe)) {
+    return HeadgearLayerPriority(catalog.tables, ActorPart::kGarment, robe);
+  }
+  if (catalog.tables.top_layer_garments.contains(robe)) {
+    return LayerPriority::Uniform(kTopLayerGarmentPriority);
+  }
+  return std::nullopt;
 }
 
 std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog, const ActorLook& look) {
@@ -87,6 +119,7 @@ std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog, const 
     files.candidates = HeadgearSpritePaths(catalog, look, look.robe);
     files.optional = true;
     files.head_anchored = true;
+    files.layer_priority = GarmentLayerPriority(catalog, look.robe);
     return files;
   }
   if (look.sex == kFemale &&
@@ -107,6 +140,7 @@ std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog, const 
       Join({folder, *robe, IsDoram(look.job) ? kDoramGarmentSuffix : std::string_view()}));
   files.animation_path = Join({folder, sex, kSeparator, PlayerBodyName(BodyJob(look)), "_", sex});
   files.candidates.push_back(files.animation_path);
+  files.layer_priority = GarmentLayerPriority(catalog, look.robe);
   return files;
 }
 

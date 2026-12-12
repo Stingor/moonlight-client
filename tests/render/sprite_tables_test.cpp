@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -16,8 +17,9 @@
 #include "support/temp_directory.h"
 
 using ro::core::ErrorCode;
+using ro::render::ActorPart;
 using ro::render::GarmentLayerFrames;
-using ro::render::LayerRank;
+using ro::render::HeadgearLayer;
 using ro::render::ParseSpriteTableText;
 using ro::render::ReadSpriteTables;
 using ro::render::SpriteTableFile;
@@ -119,33 +121,65 @@ TEST_CASE("Tables de sprites : les calques des capes", "[render][sprite-tables]"
   CHECK(tables.small_male_layers.at(4) == GarmentLayerFrames{{16, {0}}});
 }
 
-TEST_CASE("Tables de sprites : le rang des coiffes déplacées, en centièmes",
-          "[render][sprite-tables]") {
+TEST_CASE("Tables de sprites : l'ordre des coiffes et des capes", "[render][sprite-tables]") {
   SpriteTables tables;
+  // Sans fichier, les défauts du client.
+  CHECK(tables.slot_priorities.For(ActorPart::kHeadgearLow) == 300);
+  CHECK(tables.slot_priorities.For(ActorPart::kHeadgearMiddle) == 100);
+  CHECK(tables.slot_priorities.For(ActorPart::kHeadgearTop) == 200);
+  CHECK(tables.slot_priorities.For(ActorPart::kGarment) == 400);
+  CHECK_FALSE(tables.slot_priorities.For(ActorPart::kHead).has_value());
+
   REQUIRE(ParseSpriteTableText(SpriteTableFile::kHeadgearLayers,
                                "version: 1\n"
-                               "layers:\n"
+                               "slots:\n"
+                               "  2: {priority: 310}\n"
+                               "  3: {priority: 110}\n"
+                               "  4: {priority: 210}\n"
+                               "  8: {priority: 410}\n"
+                               "headgears:\n"
                                "  # un commentaire entre deux entrées\n"
-                               "  2410: {rank: 3.5}\n"
-                               "  17: {rank: 1, back_rank: 4.25}\n",
+                               "  2518: {priority: 304, 0: -100, 1: -100, 7: -100}\n"
+                               "  2579: {helm_robe: true}\n"
+                               "  2747: {priority: 403, ignore_riding: true}\n"
+                               "garments:\n"
+                               "  2: {top_layer: true}\n"
+                               "  3: {top_layer: false}\n",
                                tables)
               .has_value());
-  CHECK(tables.headgear_layers.at(2410) == LayerRank{.front = 350, .back = 0});
-  CHECK(tables.headgear_layers.at(17) == LayerRank{.front = 100, .back = 425});
-  // Sans rang de dos, le rang de face vaut des deux côtés.
-  CHECK(tables.headgear_layers.at(2410).For(/*back_view=*/true) == 350);
-  CHECK(tables.headgear_layers.at(17).For(/*back_view=*/true) == 425);
+  CHECK(tables.slot_priorities.For(ActorPart::kHeadgearLow) == 310);
+  CHECK(tables.slot_priorities.For(ActorPart::kHeadgearMiddle) == 110);
+  CHECK(tables.slot_priorities.For(ActorPart::kHeadgearTop) == 210);
+  CHECK(tables.slot_priorities.For(ActorPart::kGarment) == 410);
 
-  // Hors de 1 à moins de 5, le rang sortirait de l'échelle des coiffes.
-  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {rank: 0.5}\n")
-            .find("rank") != std::string::npos);
-  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {rank: 5}\n")
-            .find("rank") != std::string::npos);
-  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {back_rank: 2}\n")
-            .find("« rank »") != std::string::npos);
-  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {rang: 2}\n")
-            .find("rang") != std::string::npos);
-  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: 2\n")
+  HeadgearLayer turned;
+  turned.priority = 304;
+  turned.by_direction[0] = -100;
+  turned.by_direction[1] = -100;
+  turned.by_direction[7] = -100;
+  CHECK(tables.headgear_layers.at(2518) == turned);
+  CHECK(tables.headgear_layers.at(2579) == HeadgearLayer{.helm_robe = true});
+  CHECK(tables.headgear_layers.at(2747) == HeadgearLayer{.priority = 403, .ignore_riding = true});
+  CHECK(tables.top_layer_garments == std::unordered_set<std::uint32_t>{2});
+
+  // Une direction hors de 0 à 7, une priorité non entière, un emplacement qui
+  // n'est pas une coiffe, une section inconnue : refusés.
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nheadgears:\n  1: {8: 5}\n")
+            .find("« 8 »") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nheadgears:\n  1: {priority: 1.5}\n")
+            .find("priority") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nslots:\n  1: {priority: 5}\n")
+            .find("emplacement 1") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nslots:\n  258: {priority: 5}\n")
+            .find("emplacement 258") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers,
+                "version: 1\nslots:\n  2: {priority: 5}\n  2: {priority: 6}\n")
+            .find("une fois") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nslots:\n  2: {}\n")
+            .find("« priority »") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\ngarments:\n  2: {top: true}\n")
+            .find("top") != std::string::npos);
+  CHECK(Refusal(SpriteTableFile::kHeadgearLayers, "version: 1\nlayers:\n  1: {rank: 2}\n")
             .find("headgear_layers.yml") != std::string::npos);
 }
 

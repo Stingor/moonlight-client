@@ -393,7 +393,7 @@ std::vector<ActorPiece> ActorWardrobe::Dress(const ActorLook& look) {
       palette = &actor_palettes_.Base(found.loaded->sprite, palette);
     }
     pieces.push_back(DescribeActorPiece(*found.loaded, files.part, palette));
-    pieces.back().layer_rank = files.layer_rank;
+    pieces.back().layer_priority = files.layer_priority;
     if (files.head_anchored) {
       pieces.back().attach = AttachTo::kHead;
     }

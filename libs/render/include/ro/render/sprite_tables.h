@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -23,9 +24,11 @@ namespace ro::render {
 //
 // Elles se lisent dans `data\yaml_files\`, que `scripts/yaml_tables/
 // sprite_tables.py` produit (le .act d'un accessoire de familier, dans
-// `pet_info.yml`, que produit `pet_info.py`). Chaque fichier porte en tête sa
-// source et sa forme. Le texte est en UTF-8, et un nom s'y lit tel quel : le
-// catalogue le joint aux dossiers des gabarits sans autre traduction.
+// `pet_info.yml`, que produit `pet_info.py` ; l'ordre des coiffes et des capes,
+// dans `headgear_layers.yml`, que produit `headgear_layers.py`). Chaque fichier
+// porte en tête sa source et sa forme. Le texte est en UTF-8, et un nom s'y lit
+// tel quel : le catalogue le joint aux dossiers des gabarits sans autre
+// traduction.
 //
 // LA FORME EST STRICTE, celle que le script écrit et que lit le curseur
 // partagé `ro/formats/strict_text.h` — du YAML valide :
@@ -52,6 +55,33 @@ using GarmentLayerFrames = std::map<std::size_t, std::vector<std::size_t>>;
 // Par MÉTIER.
 using GarmentLayerTable = std::unordered_map<std::uint32_t, GarmentLayerFrames>;
 
+// UNE COIFFE QUE headgear_layers.yml RANGE. La priorité d'une direction
+// l'emporte sur `priority`, qui l'emporte sur celle de l'emplacement.
+struct HeadgearLayer {
+  std::optional<int> priority;
+  std::array<std::optional<int>, kDirectionCount> by_direction{};
+  // Sur une monture, la coiffe suit l'ancre du corps à pied.
+  bool ignore_riding = false;
+  // Équipée en cape, elle se dessine en coiffe.
+  bool helm_robe = false;
+
+  friend bool operator==(const HeadgearLayer&, const HeadgearLayer&) = default;
+};
+
+// La priorité d'une apparence que la table ne range pas, par emplacement :
+// coiffe basse, milieu, haute, et la cape-coiffe. Celle que le fichier ne
+// donne pas reste le défaut du client (`kDefaultLowPriority`…).
+struct HeadgearSlotPriorities {
+  std::optional<int> low;
+  std::optional<int> middle;
+  std::optional<int> top;
+  std::optional<int> helm_robe;
+
+  // Celle de cette partie : une coiffe, ou la cape pour la cape-coiffe.
+  // nullopt pour une autre partie.
+  [[nodiscard]] std::optional<int> For(ActorPart part) const;
+};
+
 struct SpriteTables {
   // class_sprites.yml — par classe de PNJ ou de monstre : le nom de son sprite
   // (« .gr2 » y désigne un modèle 3D), le rayon qu'elle occupe au sol en
@@ -65,9 +95,12 @@ struct SpriteTables {
   std::unordered_map<std::uint32_t, std::string> headgear_sprites;
   std::unordered_map<std::uint32_t, std::string> headgear_symbols;
 
-  // headgear_layers.yml — par apparence de coiffe : le rang de dessin qui
-  // remplace celui de son emplacement. Écrite à la main, pas tirée du jeu.
-  std::unordered_map<std::uint32_t, LayerRank> headgear_layers;
+  // headgear_layers.yml — par apparence de coiffe, sa priorité de dessin et
+  // ses drapeaux ; la priorité de chaque emplacement ; les robes qui, dessinées
+  // devant le corps, passent aussi devant les coiffes.
+  std::unordered_map<std::uint32_t, HeadgearLayer> headgear_layers;
+  HeadgearSlotPriorities slot_priorities;
+  std::unordered_set<std::uint32_t> top_layer_garments;
 
   // weapon_sprites.yml — par classe d'arme : son sprite, son nom symbolique, la
   // FAMILLE dont une classe étendue prend l'animation, le bruit et le sprite

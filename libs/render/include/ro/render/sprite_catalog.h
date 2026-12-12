@@ -156,8 +156,9 @@ struct ActorPieceFiles {
   // pièces seulement ont leurs deux fichiers à des chemins différents : la cape,
   // et la tête d'un Doram sans coupe.
   std::string animation_path;
-  // Le rang que headgear_layers.yml donne à cette coiffe ; nul sinon.
-  LayerRank layer_rank;
+  // La priorité de dessin de cette coiffe ou de cette cape ; nullopt pour une
+  // pièce qui se range dans l'ordre d'émission. Voir `PartDrawOrder`.
+  std::optional<LayerPriority> layer_priority;
   // ANCRÉE À LA TÊTE alors que sa partie ne l'est pas : une cape-coiffe.
   bool head_anchored = false;
 };
@@ -282,11 +283,25 @@ struct DualWieldFiles {
 [[nodiscard]] std::optional<ActorPieceFiles> GarmentFiles(const SpriteCatalog& catalog,
                                                           const ActorLook& look);
 
-// VRAI POUR UNE CAPE-COIFFE : une apparence de cape que la table des capes ne
-// nomme pas et que celle des coiffes nomme. Un costume équipé dans l'emplacement
-// de la cape (Angelic Long, ou une coiffe déclarée « Garment » par le serveur)
-// porte ainsi le numéro d'une coiffe.
+// VRAI POUR UNE CAPE-COIFFE : une apparence de cape que headgear_layers.yml
+// marque `helm_robe`, ou que la table des capes ne nomme pas et que celle des
+// coiffes nomme. Un costume équipé dans l'emplacement de la cape (Angelic Long,
+// ou une coiffe déclarée « Garment » par le serveur) porte ainsi le numéro
+// d'une coiffe.
 [[nodiscard]] bool IsHelmRobe(const SpriteCatalog& catalog, std::uint16_t robe);
+
+// LA PRIORITÉ DE DESSIN d'une apparence portée à cet emplacement — une coiffe,
+// ou la cape pour une cape-coiffe —, direction par direction : celle que
+// headgear_layers.yml donne à cette direction, sinon à l'apparence, sinon à
+// l'emplacement. Une autre partie ne se dessine pas (`kUndrawnPriority`).
+[[nodiscard]] LayerPriority HeadgearLayerPriority(const SpriteTables& tables, ActorPart slot,
+                                                  std::uint32_t view);
+
+// LA PRIORITÉ D'UNE CAPE dessinée devant le corps : celle d'une cape-coiffe ;
+// `kTopLayerGarmentPriority` pour une cape du dessus ; nullopt pour une autre,
+// qui suit le corps, sous la tête et les coiffes.
+[[nodiscard]] std::optional<LayerPriority> GarmentLayerPriority(const SpriteCatalog& catalog,
+                                                                std::uint16_t robe);
 
 // Où la cape se dessine, image par image, d'après les tables de couches du
 // client. Vide — devant, toujours — sans cape, sans table, ou pour une

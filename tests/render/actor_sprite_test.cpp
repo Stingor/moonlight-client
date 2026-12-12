@@ -124,18 +124,21 @@ TEST_CASE("Acteur : la tête est désignée, pas devinée", "[render][actor]") {
   const ActorPiece body{.sprite = &spr, .animation = &body_act};
   ActorPiece cape{.sprite = &spr, .animation = &cape_act};
   cape.part = ro::render::ActorPart::kGarment;
-  const ActorPiece head{.sprite = &spr, .animation = &head_act, .is_head = true};
+  const ActorPiece head{.sprite = &spr,
+                        .animation = &head_act,
+                        .part = ro::render::ActorPart::kHead,
+                        .is_head = true};
   ActorPiece hat{.sprite = &spr, .animation = &hat_act};
   hat.part = ro::render::ActorPart::kHeadgearTop;
   hat.attach = AttachTo::kHead;
 
   const ComposedActor actor = ComposeActor(body, std::vector<ActorPiece>{cape, head, hat}, 0, 0);
   REQUIRE(actor.quads.size() == 4);
-  // Ordre de dessin : corps, tête, coiffe, cape.
-  CHECK(NearlyEqual((CenterOf(actor, 1) - CenterOf(actor, 0)).x, 40.0F));
-  CHECK(NearlyEqual((CenterOf(actor, 2) - CenterOf(actor, 0)).x, 50.0F));
-  // La cape reste sur l'ancre du corps : 100 − 90 = 10.
-  CHECK(NearlyEqual((CenterOf(actor, 3) - CenterOf(actor, 0)).x, 10.0F));
+  // Ordre de dessin : corps, cape, tête, coiffe. La cape reste sur l'ancre du
+  // corps : 100 − 90 = 10.
+  CHECK(NearlyEqual((CenterOf(actor, 1) - CenterOf(actor, 0)).x, 10.0F));
+  CHECK(NearlyEqual((CenterOf(actor, 2) - CenterOf(actor, 0)).x, 40.0F));
+  CHECK(NearlyEqual((CenterOf(actor, 3) - CenterOf(actor, 0)).x, 50.0F));
 }
 
 TEST_CASE("Acteur : une pièce REPLIE l'action du corps sur son compte", "[render][actor]") {

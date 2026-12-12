@@ -113,6 +113,11 @@ class Fittings {
     for (const auto& [act, part] : worn) {
       const bool first = pieces.size() == kBareParts;
       pieces.push_back({.sprite = first ? &worn_ : &wide_, .animation = act, .part = part});
+      // Une cape du dessus : dessinée après les coiffes, elle peut les couvrir.
+      if (part == ro::render::ActorPart::kGarment) {
+        pieces.back().layer_priority =
+            ro::render::LayerPriority::Uniform(ro::render::kTopLayerGarmentPriority);
+      }
     }
     return ro::render::ActorOutfit(std::move(pieces));
   }

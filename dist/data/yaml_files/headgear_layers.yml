@@ -1,24 +1,766 @@
 # ─────────────────────────────────────────────────────────────────────────────
-#  Les coiffes qui se dessinent hors du rang de leur emplacement
+#  L'ordre de dessin des coiffes et des capes
 #
-#  Écrit à la main pour moonclient : le jeu ne livre aucune table de ce genre,
-#  et dessine toujours la coiffe basse, puis celle du milieu, puis la haute.
-#  Une coiffe qui enveloppe la tête se fait alors couvrir par une coiffe plus
-#  haute qui devrait passer dessous.
+#  Tiré de data\luafiles514\lua files\datainfo\tb_layer_priority.lub et
+#  spriterobename.lub, tables compilées de Gravity que livre l'installation,
+#  dont les clés se nomment par accessoryid.lub et spriterobeid.lub
+#  (traduction ROenglishRE) : ce dépôt ne les revendique pas comme siennes.
 #
-#  layers : apparence de coiffe (le numéro d'ACCESSORY_IDs, celui de
-#  headgear_sprites.yml) -> {rank: <rang>, back_rank: <rang>}
-#    rank      : le rang de face, de 1 à moins de 5 — coiffe basse 1, milieu 2,
-#                haute 3, cape 4 ; ce que les mains tiennent passe à 5, devant.
-#                Un rang décimal se glisse entre deux : 3.5 passe au-dessus des
-#                coiffes hautes et sous la cape.
-#    back_rank : facultatif, le rang de dos s'il diffère.
+#  Fichier produit par scripts/yaml_tables/headgear_layers.py. Ne pas éditer à
+#  la main :
+#      python scripts/yaml_tables/headgear_layers.py --client <installation> \
+#          --sortie dist/data/yaml_files/headgear_layers.yml
 #
-#  Lu par moonclient (ro/render/sprite_tables.h). Absent, chaque coiffe garde
-#  le rang de son emplacement.
+#  Une PRIORITÉ range une coiffe parmi les calques de l'acteur : plus grande,
+#  elle se dessine plus devant. Le corps, la tête, ce que tiennent les mains et
+#  la cape ordinaire se suivent aux rangs 1, 2, 3… : une priorité positive les
+#  dépasse, une négative passe dessous.
+#
+#  slots : partie de l'acteur (2 coiffe basse, 3 milieu, 4 haute, 8 cape-coiffe)
+#    -> {priority}, celle d'une apparence que `headgears` ne range pas.
+#  headgears : apparence de coiffe (le numéro d'ACCESSORY_IDs) ->
+#    priority, sa priorité ;
+#    0 à 7, la priorité de cette direction, qui l'emporte sur `priority` ;
+#    ignore_riding, sur une monture la coiffe suit l'ancre du corps à pied ;
+#    helm_robe, équipée en cape elle se dessine en coiffe.
+#  garments : robe -> {top_layer: true}, une cape qui, dessinée devant le
+#    corps, passe aussi devant les coiffes ; les autres restent sous la tête.
+#
+#  Lu par moonclient (ro/render/sprite_tables.h). Absent, chaque coiffe prend
+#  la priorité de son emplacement, et aucune cape ne passe sur les coiffes.
 # ─────────────────────────────────────────────────────────────────────────────
 version: 1
-layers:
-  # C_Angry_Fish (coiffe du milieu) : la mâchoire du requin se referme sur ce
-  # que porte la coiffe haute, un bandage par exemple, au lieu d'être couverte.
-  2410: {rank: 3.5}
+slots:
+  2: {priority: 300}
+  3: {priority: 100}
+  4: {priority: 200}
+  8: {priority: 400}
+headgears:
+  54: {priority: 303}
+  55: {priority: 303}
+  56: {priority: 303}
+  57: {priority: 303}
+  73: {priority: 171}
+  91: {priority: 303}
+  133: {priority: 152}
+  136: {priority: 152}
+  145: {priority: 152}
+  147: {priority: 152}
+  152: {priority: 171}
+  158: {priority: 171}
+  167: {priority: 152}
+  169: {priority: 171}
+  188: {priority: 303}
+  191: {priority: 303}
+  194: {priority: 303}
+  198: {priority: 152}
+  259: {priority: 303}
+  302: {priority: 145}
+  307: {priority: 145}
+  327: {priority: 303}
+  369: {priority: 303}
+  370: {priority: 303}
+  400: {priority: 304}
+  406: {priority: 303}
+  407: {priority: 171}
+  443: {priority: 152}
+  446: {priority: 303}
+  472: {priority: 171}
+  526: {priority: 303}
+  534: {priority: 303}
+  555: {priority: 303}
+  569: {priority: 303}
+  571: {priority: 303}
+  572: {priority: 303}
+  575: {priority: 301}
+  584: {priority: 171}
+  595: {priority: 171}
+  653: {priority: 303}
+  675: {priority: 303}
+  695: {priority: 171}
+  696: {priority: 171}
+  711: {priority: 303}
+  712: {priority: 171}
+  720: {priority: 303}
+  724: {priority: 171}
+  736: {priority: 303}
+  737: {priority: 303}
+  763: {priority: 303}
+  873: {priority: 171}
+  875: {priority: 171}
+  1034: {priority: 301}
+  1035: {priority: 304}
+  1036: {priority: 304}
+  1041: {priority: 303}
+  1072: {priority: 171}
+  1081: {priority: 303}
+  1095: {priority: 302}
+  1156: {priority: 171}
+  1160: {priority: 171}
+  1162: {priority: 171}
+  1183: {priority: 303}
+  1186: {priority: 171}
+  1223: {priority: 304}
+  1235: {priority: 303}
+  1254: {priority: 304}
+  1266: {priority: 171}
+  1289: {priority: 303}
+  1312: {priority: 303}
+  1318: {priority: 301}
+  1340: {priority: 161}
+  1354: {priority: 304}
+  1355: {priority: 171}
+  1358: {priority: 303}
+  1363: {priority: 301}
+  1371: {priority: 153}
+  1372: {priority: 153}
+  1373: {priority: 153}
+  1382: {priority: 153}
+  1383: {priority: 153}
+  1384: {priority: 153}
+  1385: {priority: 153}
+  1386: {priority: 153}
+  1387: {priority: 153}
+  1388: {priority: 153}
+  1389: {priority: 153}
+  1390: {priority: 153}
+  1391: {priority: 153}
+  1392: {priority: 153}
+  1393: {priority: 153}
+  1394: {priority: 153}
+  1395: {priority: 153}
+  1396: {priority: 153}
+  1397: {priority: 153}
+  1398: {priority: 153}
+  1399: {priority: 153}
+  1400: {priority: 153}
+  1401: {priority: 153}
+  1402: {priority: 153}
+  1404: {priority: 301}
+  1423: {priority: 171}
+  1448: {priority: 303}
+  1451: {priority: 403}
+  1460: {priority: 152}
+  1472: {priority: 171}
+  1474: {priority: 171}
+  1478: {priority: 302}
+  1487: {priority: 171}
+  1488: {priority: 303}
+  1502: {priority: 145}
+  1503: {priority: 153}
+  1504: {priority: 153}
+  1505: {priority: 153}
+  1506: {priority: 153}
+  1507: {priority: 153}
+  1508: {priority: 153}
+  1509: {priority: 153}
+  1510: {priority: 153}
+  1511: {priority: 153}
+  1512: {priority: 153}
+  1513: {priority: 153}
+  1514: {priority: 153}
+  1515: {priority: 153}
+  1516: {priority: 153}
+  1517: {priority: 153}
+  1518: {priority: 153}
+  1519: {priority: 153}
+  1520: {priority: 153}
+  1521: {priority: 153}
+  1522: {priority: 153}
+  1523: {priority: 153}
+  1524: {priority: 153}
+  1525: {priority: 153}
+  1526: {priority: 153}
+  1548: {priority: 171}
+  1561: {priority: 301}
+  1563: {priority: 145}
+  1568: {priority: 103}
+  1573: {priority: 171}
+  1575: {priority: 304}
+  1579: {priority: 303}
+  1582: {priority: 404, ignore_riding: true}
+  1583: {priority: 301}
+  1603: {priority: 145}
+  1604: {priority: 145}
+  1634: {priority: 404, ignore_riding: true}
+  1636: {priority: 304}
+  1656: {priority: 404, ignore_riding: true}
+  1658: {priority: 301}
+  1659: {priority: 301}
+  1662: {priority: 304}
+  1669: {priority: 404, ignore_riding: true}
+  1673: {priority: 145}
+  1677: {priority: 52}
+  1683: {priority: 145}
+  1684: {priority: 171}
+  1696: {priority: 171}
+  1697: {priority: 143}
+  1701: {priority: 145}
+  1702: {priority: 145}
+  1703: {priority: 145}
+  1705: {priority: 404, ignore_riding: true}
+  1708: {priority: 302}
+  1715: {priority: 404, ignore_riding: true}
+  1723: {priority: 304}
+  1733: {priority: 304}
+  1741: {priority: 404, ignore_riding: true}
+  1752: {priority: 143}
+  1753: {priority: 143}
+  1754: {priority: 404, ignore_riding: true}
+  1756: {priority: 404, ignore_riding: true}
+  1757: {priority: 404, ignore_riding: true}
+  1760: {priority: 304}
+  1775: {priority: 143}
+  1790: {priority: 171}
+  1791: {priority: 143}
+  1803: {priority: 143}
+  1804: {priority: 404, ignore_riding: true}
+  1809: {priority: 301}
+  1812: {priority: 404, ignore_riding: true}
+  1815: {priority: 404, ignore_riding: true}
+  1816: {priority: 304}
+  1818: {priority: 404, ignore_riding: true}
+  1826: {priority: 403}
+  1830: {priority: 161}
+  1832: {priority: 143}
+  1833: {priority: 143}
+  1835: {priority: 143}
+  1864: {priority: 143}
+  1866: {priority: 143}
+  1867: {priority: 304}
+  1873: {priority: 143}
+  1874: {priority: 143}
+  1875: {priority: 404, ignore_riding: true}
+  1877: {priority: 171}
+  1879: {priority: 143}
+  1884: {priority: 145}
+  1887: {priority: 404, ignore_riding: true}
+  1889: {priority: 143}
+  1890: {priority: 403}
+  1893: {priority: 303, ignore_riding: true}
+  1894: {priority: 143}
+  1900: {priority: 301}
+  1910: {priority: 145}
+  1914: {priority: 145}
+  1915: {priority: 171}
+  1916: {priority: 143}
+  1921: {priority: 143}
+  1922: {priority: 404, ignore_riding: true}
+  1924: {priority: 403}
+  1927: {priority: 143}
+  1936: {priority: 143}
+  1939: {priority: 143}
+  1940: {priority: 143}
+  1944: {priority: 143}
+  1949: {priority: 404}
+  1953: {priority: 143}
+  1954: {priority: 143}
+  1955: {priority: 143}
+  1956: {priority: 143}
+  1957: {priority: 143}
+  1958: {priority: 143}
+  1959: {priority: 143}
+  1960: {priority: 143}
+  1961: {priority: 143}
+  1962: {priority: 143}
+  1963: {priority: 143}
+  1972: {priority: 143}
+  1973: {priority: 143}
+  1974: {priority: 143}
+  1975: {priority: 143}
+  1976: {priority: 143}
+  1977: {priority: 143}
+  1978: {priority: 143}
+  1979: {priority: 143}
+  1982: {priority: 403}
+  1983: {priority: 143}
+  1987: {priority: 143}
+  1989: {priority: 143}
+  1990: {priority: 143}
+  1992: {priority: 143}
+  1993: {priority: 143}
+  1994: {priority: 404, ignore_riding: true}
+  1996: {priority: 171}
+  2000: {priority: 404, ignore_riding: true}
+  2003: {priority: 143}
+  2007: {priority: 143}
+  2011: {priority: 143}
+  2020: {priority: 403}
+  2029: {priority: 143}
+  2030: {priority: 143}
+  2031: {priority: 143}
+  2032: {priority: 143}
+  2033: {priority: 143}
+  2034: {priority: 143}
+  2035: {priority: 143}
+  2036: {priority: 143}
+  2037: {priority: 143}
+  2038: {priority: 143}
+  2047: {priority: 143}
+  2048: {priority: 143}
+  2049: {priority: 143}
+  2050: {priority: 143}
+  2051: {priority: 143}
+  2052: {priority: 143}
+  2053: {priority: 143}
+  2054: {priority: 143}
+  2055: {priority: 304}
+  2058: {priority: 404, ignore_riding: true}
+  2061: {priority: 403}
+  2062: {priority: 143}
+  2063: {priority: 143}
+  2064: {priority: 143}
+  2065: {priority: 143}
+  2066: {priority: 143}
+  2067: {priority: 143}
+  2068: {priority: 143}
+  2069: {priority: 143}
+  2070: {priority: 143}
+  2071: {priority: 143}
+  2072: {priority: 143}
+  2073: {priority: 143}
+  2074: {priority: 143}
+  2081: {priority: 143}
+  2082: {priority: 304}
+  2083: {priority: 304}
+  2084: {priority: 143}
+  2085: {priority: 304}
+  2086: {priority: 404, ignore_riding: true}
+  2106: {priority: 143}
+  2107: {priority: 143}
+  2108: {priority: 143}
+  2109: {priority: 143}
+  2110: {priority: 143}
+  2111: {priority: 143}
+  2112: {priority: 304}
+  2115: {priority: 143}
+  2116: {priority: 304}
+  2124: {priority: 143}
+  2126: {priority: 404, ignore_riding: true}
+  2127: {priority: 171}
+  2131: {priority: 143}
+  2139: {priority: 143}
+  2141: {priority: 103}
+  2142: {priority: 404, ignore_riding: true}
+  2151: {priority: 304}
+  2152: {priority: 171}
+  2155: {priority: 143}
+  2156: {priority: 171}
+  2164: {priority: 143}
+  2166: {priority: 143}
+  2168: {priority: 143}
+  2169: {priority: 404, ignore_riding: true}
+  2178: {priority: 404, ignore_riding: true}
+  2181: {priority: 143}
+  2206: {priority: 143}
+  2212: {priority: 304}
+  2222: {priority: 143}
+  2228: {priority: 143}
+  2229: {priority: 143}
+  2230: {priority: 143}
+  2231: {priority: 143}
+  2232: {priority: 143}
+  2233: {priority: 143}
+  2234: {priority: 143}
+  2235: {priority: 143}
+  2236: {priority: 143}
+  2237: {priority: 143}
+  2238: {priority: 143}
+  2239: {priority: 143}
+  2240: {priority: 143}
+  2241: {priority: 143}
+  2242: {priority: 143}
+  2243: {priority: 143}
+  2244: {priority: 404, ignore_riding: true}
+  2245: {priority: 404, ignore_riding: true}
+  2246: {priority: 404, ignore_riding: true}
+  2247: {priority: 143}
+  2250: {priority: 171}
+  2251: {priority: 404, ignore_riding: true}
+  2253: {priority: 143}
+  2254: {priority: 404, ignore_riding: true}
+  2255: {priority: 404, ignore_riding: true}
+  2256: {priority: 404, ignore_riding: true}
+  2257: {priority: 404, ignore_riding: true}
+  2258: {priority: 404, ignore_riding: true}
+  2261: {priority: 143}
+  2262: {priority: 404, ignore_riding: true}
+  2263: {priority: 304}
+  2264: {priority: 304}
+  2265: {priority: 304}
+  2270: {priority: 143}
+  2271: {priority: 143}
+  2273: {priority: 403}
+  2274: {priority: 143}
+  2279: {priority: 403, ignore_riding: true}
+  2280: {priority: 304}
+  2282: {priority: 304}
+  2289: {priority: 304}
+  2290: {priority: 404, ignore_riding: true}
+  2291: {priority: 404, ignore_riding: true}
+  2292: {priority: 404, ignore_riding: true}
+  2293: {priority: 404, ignore_riding: true}
+  2295: {priority: 143}
+  2298: {priority: 404, ignore_riding: true}
+  2299: {priority: 301}
+  2303: {priority: 404, ignore_riding: true}
+  2304: {priority: 404, ignore_riding: true}
+  2305: {priority: 404, ignore_riding: true}
+  2306: {priority: 404, ignore_riding: true}
+  2307: {priority: 404, ignore_riding: true}
+  2311: {priority: 143}
+  2316: {priority: 304}
+  2321: {priority: 404, ignore_riding: true}
+  2324: {priority: 404, ignore_riding: true}
+  2328: {priority: 143}
+  2329: {priority: 143}
+  2330: {priority: 143}
+  2331: {priority: 143}
+  2333: {priority: 143}
+  2334: {priority: 404, ignore_riding: true}
+  2346: {priority: 143}
+  2349: {priority: 404, ignore_riding: true}
+  2352: {priority: 145}
+  2354: {priority: 143}
+  2355: {priority: 304}
+  2360: {priority: 143}
+  2361: {priority: 143}
+  2362: {priority: 404, ignore_riding: true}
+  2363: {priority: 304}
+  2365: {priority: 143}
+  2369: {priority: 143}
+  2370: {priority: 303}
+  2373: {priority: 143}
+  2378: {priority: 301}
+  2384: {priority: 404, ignore_riding: true}
+  2386: {priority: 404, ignore_riding: true}
+  2389: {priority: 143}
+  2397: {priority: 143}
+  2412: {priority: 403, ignore_riding: true}
+  2418: {priority: 143}
+  2421: {priority: 171}
+  2427: {priority: 404, ignore_riding: true}
+  2429: {priority: 404, ignore_riding: true}
+  2430: {priority: 404, ignore_riding: true}
+  2431: {priority: 404, ignore_riding: true}
+  2436: {priority: 404, ignore_riding: true}
+  2440: {priority: 145}
+  2450: {priority: 304}
+  2451: {priority: 143}
+  2452: {priority: 143}
+  2453: {priority: 143}
+  2454: {priority: 143}
+  2481: {priority: 404, ignore_riding: true}
+  2489: {priority: 403, ignore_riding: true}
+  2490: {priority: 143}
+  2503: {priority: 304}
+  2508: {priority: 143}
+  2512: {priority: 304}
+  2513: {priority: 304}
+  2514: {priority: 304}
+  2515: {priority: 304}
+  2517: {priority: 143}
+  2518: {priority: 304, 0: -100, 1: -100, 7: -100}
+  2520: {priority: 404, ignore_riding: true}
+  2527: {priority: 143}
+  2534: {priority: 403, ignore_riding: true}
+  2535: {priority: 143}
+  2536: {priority: 404, ignore_riding: true}
+  2547: {priority: 143}
+  2549: {priority: 143}
+  2562: {priority: 403, ignore_riding: true}
+  2563: {priority: 403, ignore_riding: true}
+  2566: {priority: 403, ignore_riding: true}
+  2567: {priority: 143}
+  2569: {priority: 303, ignore_riding: true}
+  2572: {priority: 404, ignore_riding: true}
+  2573: {priority: 143}
+  2576: {priority: 403}
+  2577: {priority: 143}
+  2578: {priority: 53}
+  2579: {helm_robe: true}
+  2588: {priority: 143}
+  2589: {priority: 143}
+  2596: {priority: 143}
+  2597: {priority: 403, ignore_riding: true}
+  2612: {priority: 143}
+  2646: {priority: 143}
+  2647: {priority: 143}
+  2648: {priority: 403, ignore_riding: true}
+  2653: {priority: 404, ignore_riding: true}
+  2654: {priority: 143}
+  2655: {priority: 143}
+  2660: {priority: 403, ignore_riding: true}
+  2661: {priority: 143}
+  2664: {priority: 403}
+  2671: {priority: 143}
+  2672: {priority: 143}
+  2680: {priority: 404, ignore_riding: true}
+  2682: {priority: 143}
+  2683: {priority: 143}
+  2684: {priority: 403, ignore_riding: true}
+  2693: {priority: 143}
+  2694: {priority: 404, ignore_riding: true}
+  2697: {priority: 143}
+  2698: {priority: 143}
+  2699: {priority: 403, ignore_riding: true}
+  2706: {priority: 143}
+  2707: {priority: 143}
+  2711: {priority: 53}
+  2725: {priority: 143}
+  2728: {priority: 143}
+  2730: {priority: 304}
+  2734: {priority: 143}
+  2735: {priority: 143}
+  2736: {priority: 304}
+  2739: {priority: 404, ignore_riding: true}
+  2740: {priority: 143}
+  2745: {priority: 53}
+  2747: {priority: 403, ignore_riding: true}
+  2748: {priority: 401}
+  2756: {priority: 143}
+  2757: {priority: 143}
+  2758: {priority: 143}
+  2759: {priority: 143}
+  2802: {priority: 403, ignore_riding: true}
+  2803: {priority: -300}
+  2839: {priority: 304}
+  2840: {priority: 304}
+  2858: {priority: 143}
+  2859: {priority: 143}
+  2863: {priority: 304}
+  2864: {priority: 304}
+  2872: {priority: 143}
+  2873: {priority: 143}
+  2895: {priority: 143}
+  2896: {priority: 143}
+garments:
+  2: {top_layer: true}
+  4: {top_layer: true}
+  13: {top_layer: true}
+  16: {top_layer: true}
+  22: {top_layer: true}
+  23: {top_layer: true}
+  25: {top_layer: true}
+  26: {top_layer: true}
+  27: {top_layer: true}
+  43: {top_layer: true}
+  51: {top_layer: true}
+  52: {top_layer: true}
+  53: {top_layer: true}
+  54: {top_layer: true}
+  60: {top_layer: true}
+  62: {top_layer: true}
+  63: {top_layer: true}
+  64: {top_layer: true}
+  65: {top_layer: true}
+  67: {top_layer: true}
+  68: {top_layer: true}
+  69: {top_layer: true}
+  70: {top_layer: true}
+  71: {top_layer: true}
+  76: {top_layer: true}
+  79: {top_layer: true}
+  80: {top_layer: true}
+  81: {top_layer: true}
+  82: {top_layer: true}
+  85: {top_layer: true}
+  86: {top_layer: true}
+  87: {top_layer: true}
+  89: {top_layer: true}
+  93: {top_layer: true}
+  97: {top_layer: true}
+  98: {top_layer: true}
+  102: {top_layer: true}
+  103: {top_layer: true}
+  104: {top_layer: true}
+  105: {top_layer: true}
+  107: {top_layer: true}
+  108: {top_layer: true}
+  109: {top_layer: true}
+  110: {top_layer: true}
+  111: {top_layer: true}
+  112: {top_layer: true}
+  114: {top_layer: true}
+  115: {top_layer: true}
+  116: {top_layer: true}
+  117: {top_layer: true}
+  118: {top_layer: true}
+  119: {top_layer: true}
+  121: {top_layer: true}
+  123: {top_layer: true}
+  124: {top_layer: true}
+  125: {top_layer: true}
+  127: {top_layer: true}
+  128: {top_layer: true}
+  129: {top_layer: true}
+  130: {top_layer: true}
+  131: {top_layer: true}
+  133: {top_layer: true}
+  135: {top_layer: true}
+  136: {top_layer: true}
+  137: {top_layer: true}
+  145: {top_layer: true}
+  146: {top_layer: true}
+  147: {top_layer: true}
+  148: {top_layer: true}
+  149: {top_layer: true}
+  150: {top_layer: true}
+  152: {top_layer: true}
+  153: {top_layer: true}
+  154: {top_layer: true}
+  155: {top_layer: true}
+  158: {top_layer: true}
+  161: {top_layer: true}
+  162: {top_layer: true}
+  163: {top_layer: true}
+  164: {top_layer: true}
+  165: {top_layer: true}
+  166: {top_layer: true}
+  167: {top_layer: true}
+  169: {top_layer: true}
+  170: {top_layer: true}
+  171: {top_layer: true}
+  172: {top_layer: true}
+  173: {top_layer: true}
+  175: {top_layer: true}
+  176: {top_layer: true}
+  177: {top_layer: true}
+  178: {top_layer: true}
+  179: {top_layer: true}
+  180: {top_layer: true}
+  186: {top_layer: true}
+  187: {top_layer: true}
+  188: {top_layer: true}
+  189: {top_layer: true}
+  190: {top_layer: true}
+  191: {top_layer: true}
+  192: {top_layer: true}
+  193: {top_layer: true}
+  194: {top_layer: true}
+  195: {top_layer: true}
+  196: {top_layer: true}
+  198: {top_layer: true}
+  199: {top_layer: true}
+  202: {top_layer: true}
+  203: {top_layer: true}
+  206: {top_layer: true}
+  207: {top_layer: true}
+  208: {top_layer: true}
+  209: {top_layer: true}
+  210: {top_layer: true}
+  211: {top_layer: true}
+  212: {top_layer: true}
+  213: {top_layer: true}
+  214: {top_layer: true}
+  215: {top_layer: true}
+  216: {top_layer: true}
+  217: {top_layer: true}
+  218: {top_layer: true}
+  219: {top_layer: true}
+  221: {top_layer: true}
+  222: {top_layer: true}
+  223: {top_layer: true}
+  224: {top_layer: true}
+  225: {top_layer: true}
+  226: {top_layer: true}
+  227: {top_layer: true}
+  228: {top_layer: true}
+  229: {top_layer: true}
+  232: {top_layer: true}
+  233: {top_layer: true}
+  234: {top_layer: true}
+  235: {top_layer: true}
+  236: {top_layer: true}
+  239: {top_layer: true}
+  240: {top_layer: true}
+  242: {top_layer: true}
+  243: {top_layer: true}
+  244: {top_layer: true}
+  245: {top_layer: true}
+  246: {top_layer: true}
+  247: {top_layer: true}
+  248: {top_layer: true}
+  249: {top_layer: true}
+  250: {top_layer: true}
+  251: {top_layer: true}
+  252: {top_layer: true}
+  253: {top_layer: true}
+  254: {top_layer: true}
+  255: {top_layer: true}
+  256: {top_layer: true}
+  257: {top_layer: true}
+  258: {top_layer: true}
+  259: {top_layer: true}
+  260: {top_layer: true}
+  261: {top_layer: true}
+  262: {top_layer: true}
+  263: {top_layer: true}
+  264: {top_layer: true}
+  265: {top_layer: true}
+  266: {top_layer: true}
+  267: {top_layer: true}
+  269: {top_layer: true}
+  270: {top_layer: true}
+  271: {top_layer: true}
+  272: {top_layer: true}
+  273: {top_layer: true}
+  274: {top_layer: true}
+  275: {top_layer: true}
+  276: {top_layer: true}
+  277: {top_layer: true}
+  278: {top_layer: true}
+  279: {top_layer: true}
+  281: {top_layer: true}
+  282: {top_layer: true}
+  283: {top_layer: true}
+  284: {top_layer: true}
+  285: {top_layer: true}
+  286: {top_layer: true}
+  287: {top_layer: true}
+  288: {top_layer: true}
+  289: {top_layer: true}
+  290: {top_layer: true}
+  291: {top_layer: true}
+  292: {top_layer: true}
+  293: {top_layer: true}
+  294: {top_layer: true}
+  295: {top_layer: true}
+  296: {top_layer: true}
+  297: {top_layer: true}
+  298: {top_layer: true}
+  300: {top_layer: true}
+  301: {top_layer: true}
+  302: {top_layer: true}
+  303: {top_layer: true}
+  304: {top_layer: true}
+  305: {top_layer: true}
+  306: {top_layer: true}
+  307: {top_layer: true}
+  308: {top_layer: true}
+  309: {top_layer: true}
+  310: {top_layer: true}
+  311: {top_layer: true}
+  312: {top_layer: true}
+  313: {top_layer: true}
+  314: {top_layer: true}
+  315: {top_layer: true}
+  316: {top_layer: true}
+  317: {top_layer: true}
+  318: {top_layer: true}
+  319: {top_layer: true}
+  320: {top_layer: true}
+  321: {top_layer: true}
+  322: {top_layer: true}
+  323: {top_layer: true}
+  324: {top_layer: true}
+  325: {top_layer: true}
+  326: {top_layer: true}
+  327: {top_layer: true}
+  328: {top_layer: true}
+  329: {top_layer: true}
+  330: {top_layer: true}
+  331: {top_layer: true}
+  332: {top_layer: true}
+  333: {top_layer: true}
+  334: {top_layer: true}

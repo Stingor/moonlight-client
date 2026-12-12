@@ -1,8 +1,10 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -75,32 +77,46 @@ struct GarmentPlacement {
 [[nodiscard]] bool HeadDrawsBehind(const formats::Imf& imf, std::size_t action_index,
                                    std::size_t frame_index);
 
-// LE RANG D'UNE COIFFE QU'UNE TABLE DÉPLACE (headgear_layers.yml), parmi les
-// coiffes et la cape : coiffe basse 1, milieu 2, haute 3, cape 4, en CENTIÈMES
-// de rang. Une coiffe du milieu au rang 350 passe au-dessus des coiffes hautes
-// et reste sous la cape. Zéro garde le rang de son emplacement ; `back` zéro
-// reprend `front` de dos.
-inline constexpr int kLayerRankScale = 100;
-inline constexpr int kLowestLayerRank = 1 * kLayerRankScale;
-// Strictement sous ce que les mains tiennent de face.
-inline constexpr int kHighestLayerRank = 5 * kLayerRankScale - 1;
+// LA PRIORITÉ DE DESSIN d'une coiffe ou d'une cape, direction par direction
+// (headgear_layers.yml) : plus grande, la pièce se dessine plus devant. Les
+// pièces SANS priorité — corps, tête, ce que tiennent les mains, la cape
+// ordinaire — se suivent dans leur ordre d'émission aux clés 1, 2, 3… : une
+// priorité positive les dépasse toutes, une négative passe sous elles.
+struct LayerPriority {
+  std::array<int, kDirectionCount> by_direction{};
 
-struct LayerRank {
-  int front = 0;
-  int back = 0;
-
-  [[nodiscard]] int For(bool back_view) const noexcept {
-    return back_view && back != 0 ? back : front;
+  [[nodiscard]] static constexpr LayerPriority Uniform(int priority) noexcept {
+    LayerPriority uniform;
+    uniform.by_direction.fill(priority);
+    return uniform;
   }
-  friend bool operator==(const LayerRank&, const LayerRank&) = default;
+  [[nodiscard]] int For(std::size_t direction) const noexcept {
+    return by_direction[direction % kDirectionCount];
+  }
+  friend bool operator==(const LayerPriority&, const LayerPriority&) = default;
 };
+
+// Les priorités d'une coiffe que la table ne range pas, par emplacement : le
+// milieu sous la haute, la haute sous la basse. Ce sont les défauts du client,
+// que headgear_layers.yml redit.
+inline constexpr int kDefaultMiddlePriority = 100;
+inline constexpr int kDefaultTopPriority = 200;
+inline constexpr int kDefaultLowPriority = 300;
+// Celle d'une cape-coiffe que la table ne range pas.
+inline constexpr int kDefaultHelmRobePriority = 400;
+// UNE CAPE DU DESSUS dessinée devant le corps, toujours à ce rang : au-dessus
+// des coiffes ordinaires, sous celles que la table met plus haut (403, 404).
+inline constexpr int kTopLayerGarmentPriority = 400;
+// UNE PRIORITÉ DE -1 NE SE DESSINE PAS : c'est la réponse du client pour un
+// calque qu'il ne sait pas ranger, et une table peut la donner.
+inline constexpr int kUndrawnPriority = -1;
 
 // L'ordre de dessin des parties présentes, de l'ARRIÈRE vers l'avant.
 //
 // Le jeu procède en deux temps, et les deux comptent :
 //
 //   1. un ordre d'ÉMISSION qui dépend du groupe de direction —
-//        de face : corps, tête, coiffes bas/milieu/haut, cape, arme, traînée,
+//        de face : corps, cape, tête, coiffes bas/milieu/haut, arme, traînée,
 //                  bouclier
 //        de dos  : bouclier d'abord, puis la même suite
 //      ⚠ Le BOUCLIER est la seule pièce qui change de camp : de dos il passe
@@ -109,30 +125,29 @@ struct LayerRank {
 //      recouvrir le bas du visage par la base du cou — sauf sur les images où
 //      `head_behind` le demande (voir `HeadDrawsBehind`) : la tête prend alors
 //      la place du corps, et le corps la sienne.
+//      ⚠ La CAPE suit toujours le corps, où qu'il soit : sans priorité, elle
+//      passe sous la tête et sous les coiffes.
 //
-//   2. un RETRI où les coiffes et la cape reçoivent une clé bien supérieure à
-//      celle des autres parties, et remontent donc au-dessus de l'arme dans
-//      les deux orientations.
+//   2. un RETRI par clé : chaque pièce sans priorité prend son rang
+//      d'émission, 1, 2, 3… ; une pièce à qui `priorities` en donne une prend
+//      celle de la direction (`priorities[i]` vaut pour `present[i]`). Une
+//      coiffe que `priorities` ne range pas prend le défaut de son emplacement
+//      (`kDefaultLowPriority`…). Deux pièces de même clé gardent leur ordre
+//      d'émission, et une clé `kUndrawnPriority` retire sa pièce de l'ordre.
 //
 // La cape fait exception quand ses tables la mettent DERRIÈRE pour l'image en
-// cours (garment_behind) : elle se dessine alors avant tout le reste, bouclier
-// compris, comme dans la passe que le jeu lui consacre.
+// cours (garment_behind) : elle se dessine alors avant tout ce qui n'a pas de
+// priorité négative, bouclier compris, comme dans la passe que le jeu lui
+// consacre.
 //
-// L'ordre RELATIF des coiffes est celui de leur emplacement, sauf pour une
-// coiffe à qui `ranks` donne un rang : `ranks[i]` vaut pour `present[i]`, et
-// une suite plus courte laisse les autres à leur emplacement. Un rang ne
-// s'applique qu'aux coiffes.
-//
-//   3. DE FACE SEULEMENT, ce que les mains tiennent remonte au-dessus des
-//      coiffes et de la cape : l'arme, puis la seconde arme d'un ambidextre
-//      (la traînée quand `off_hand_weapon` dit qu'elle en porte une), puis le
-//      bouclier. Le client d'origine laisse l'arme sous les coiffes, et un
-//      grand chapeau la couvre ; ce client la met devant. De dos, rien ne
-//      change.
-[[nodiscard]] std::vector<ActorPart> PartDrawOrder(std::span<const ActorPart> present,
-                                                   std::size_t direction, bool garment_behind,
-                                                   bool off_hand_weapon = false,
-                                                   std::span<const LayerRank> ranks = {},
-                                                   bool head_behind = false);
+//   3. DE FACE SEULEMENT, ce que les mains tiennent remonte au-dessus de toute
+//      priorité : l'arme, puis la seconde arme d'un ambidextre (la traînée
+//      quand `off_hand_weapon` dit qu'elle en porte une), puis le bouclier. Le
+//      client d'origine laisse l'arme sous les coiffes, et un grand chapeau la
+//      couvre ; ce client la met devant. De dos, rien ne change.
+[[nodiscard]] std::vector<ActorPart> PartDrawOrder(
+    std::span<const ActorPart> present, std::size_t direction, bool garment_behind,
+    bool off_hand_weapon = false, std::span<const std::optional<LayerPriority>> priorities = {},
+    bool head_behind = false);
 
 }  // namespace ro::render

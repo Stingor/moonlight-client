@@ -1,5 +1,6 @@
 #include "ro/render/actor_wardrobe.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -33,11 +34,11 @@ using ro::render::ActorPiece;
 using ro::render::ActorWardrobe;
 using ro::render::AttachTo;
 using ro::render::ComposedActor;
+using ro::render::HeadgearLayer;
 using ro::render::kAnimationDie;
 using ro::render::kAnimationIdle;
 using ro::render::kAnimationWalk;
 using ro::render::kDirectionCount;
-using ro::render::LayerRank;
 using ro::render::LoadSpriteCatalog;
 using ro::render::PaletteRecipe;
 using ro::render::RampAdjust;
@@ -280,13 +281,29 @@ TEST_CASE(
   CHECK(garment.attach == AttachTo::kBody);
   CHECK(wardrobe.missing().empty());
 
-  // De face à l'arrêt, la cape se dessine la première ; de dos, la dernière.
+  // De face à l'arrêt, la cape se dessine la première ; de dos, sur le corps et
+  // sous la tête.
   const ComposedActor& front = outfit->Composed(kAnimationIdle, 0, 0.0F);
   REQUIRE_FALSE(front.sources.empty());
   CHECK(front.sources.front().sprite == garment.sprite);
+  CHECK_FALSE(garment.layer_priority.has_value());
   const ComposedActor& back = outfit->Composed(kAnimationIdle, 4, 0.0F);
-  REQUIRE_FALSE(back.sources.empty());
-  CHECK(back.sources.back().sprite == garment.sprite);
+  REQUIRE_FALSE(back.parts.empty());
+  CHECK(back.parts.front() == ActorPart::kBody);
+  CHECK(back.parts.back() == ActorPart::kHead);
+  CHECK(std::ranges::find(back.parts, ActorPart::kGarment) != back.parts.end());
+
+  // Une cape du dessus passe aussi sur la tête.
+  auto top_catalog = LoadSpriteCatalog(*vfs);
+  REQUIRE(top_catalog.has_value());
+  top_catalog->tables.top_layer_garments.insert(kWings);
+  ActorWardrobe top_wardrobe(*vfs, std::move(*top_catalog));
+  ActorOutfit* top_outfit = top_wardrobe.OutfitFor(look);
+  REQUIRE(top_outfit != nullptr);
+  REQUIRE(top_outfit->pieces().size() == 3);
+  const ComposedActor& top_back = top_outfit->Composed(kAnimationIdle, 4, 0.0F);
+  REQUIRE_FALSE(top_back.sources.empty());
+  CHECK(top_back.sources.back().sprite == top_outfit->pieces()[2].sprite);
 
   // Un sac sans .act ne s'habille pas, et ne se signale pas.
   look.robe = kBag;
@@ -487,7 +504,7 @@ TEST_CASE("Garde-robe : un objet au sol porte une petite ombre", "[render][wardr
   CHECK(width(potion->Shadow()) == Catch::Approx(0.4F * width(novice->Shadow())));
 }
 
-TEST_CASE("Garde-robe : une coiffe porte le rang que lui donne headgear_layers.yml",
+TEST_CASE("Garde-robe : une coiffe porte la priorité que lui donne headgear_layers.yml",
           "[render][wardrobe]") {
   TempDirectory client;
   MakeClient(client);
@@ -495,8 +512,10 @@ TEST_CASE("Garde-robe : une coiffe porte le rang que lui donne headgear_layers.y
   REQUIRE(vfs.has_value());
   auto catalog = LoadSpriteCatalog(*vfs);
   REQUIRE(catalog.has_value());
-  const LayerRank above_top{.front = 350, .back = 150};
-  catalog->tables.headgear_layers.emplace(kGoggles, above_top);
+  HeadgearLayer turned;
+  turned.priority = 304;
+  turned.by_direction[0] = -100;
+  catalog->tables.headgear_layers.emplace(kGoggles, turned);
   ActorWardrobe wardrobe(*vfs, std::move(*catalog));
 
   ActorLook look = Novice();
@@ -504,10 +523,21 @@ TEST_CASE("Garde-robe : une coiffe porte le rang que lui donne headgear_layers.y
   ActorOutfit* outfit = wardrobe.OutfitFor(look);
   REQUIRE(outfit != nullptr);
   REQUIRE(outfit->pieces().size() == 3);
-  CHECK(outfit->pieces()[2].layer_rank == above_top);
-  // Le corps et la tête n'en reçoivent pas.
-  CHECK(outfit->pieces()[0].layer_rank == LayerRank{});
-  CHECK(outfit->pieces()[1].layer_rank == LayerRank{});
+  REQUIRE(outfit->pieces()[2].layer_priority.has_value());
+  CHECK(outfit->pieces()[2].layer_priority->For(0) == -100);
+  CHECK(outfit->pieces()[2].layer_priority->For(3) == 304);
+  // Le corps et la tête n'en reçoivent pas : ils suivent l'ordre d'émission.
+  CHECK_FALSE(outfit->pieces()[0].layer_priority.has_value());
+  CHECK_FALSE(outfit->pieces()[1].layer_priority.has_value());
+
+  // De face, direction 0, la coiffe passe sous le corps ; de dos, au-dessus de
+  // la tête.
+  const ComposedActor& front = outfit->Composed(kAnimationIdle, 0, 0.0F);
+  REQUIRE_FALSE(front.parts.empty());
+  CHECK(front.parts.front() == ActorPart::kHeadgearTop);
+  const ComposedActor& back = outfit->Composed(kAnimationIdle, 4, 0.0F);
+  REQUIRE_FALSE(back.parts.empty());
+  CHECK(back.parts.back() == ActorPart::kHeadgearTop);
 }
 
 namespace {
