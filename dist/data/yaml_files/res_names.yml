@@ -14,6 +14,8 @@
 #          fichier se traduit seul : une carte peut prendre son relief d'une
 #          carte et sa scène d'une autre. Le nom demandé s'abaisse en minuscules
 #          avant la recherche ; la clé, elle, se compare telle qu'elle s'écrit.
+#          S'y ajoutent les fichiers identiques à un autre, que
+#          scripts/yaml_tables/res_name_customs.yml clone vers lui.
 #
 #  Lu par moonclient (ro/vfs/res_name_table.h).
 #  Absent, toute carte se lit sous son propre nom.
@@ -65,7 +67,7 @@ files:
   1@4mag.gat: 1@4mag.gat
   1@4mag.gnd: 1@4mag.gnd
   1@4mag.rsw: 1@4mag.rsw
-  1@4mst.gat: 1@4mst.gat
+  1@4mst.gat: jupe_core.gat
   1@4mst.gnd: 1@4mst.gnd
   1@4mst.rsw: 1@4mst.rsw
   1@4sac.gat: 1@4sac.gat
@@ -80,14 +82,14 @@ files:
   1@adv.gat: 1@adv.gat
   1@adv.gnd: 1@adv.gnd
   1@adv.rsw: 1@adv.rsw
-  1@advs.gat: 1@advs.gat
+  1@advs.gat: 1@adv.gat
   1@advs.gnd: 1@advs.gnd
   1@advs.rsw: 1@advs.rsw
   1@air1.gat: 1@air1.gat
   1@air1.gnd: 1@air1.gnd
   1@air1.rsw: 1@air1.rsw
   1@air2.gat: 1@air2.gat
-  1@air2.gnd: 1@air2.gnd
+  1@air2.gnd: 1@air1.gnd
   1@air2.rsw: 1@air2.rsw
   1@ant01.gat: 1@ant01.gat
   1@ant01.gnd: 1@ant01.gnd
@@ -146,7 +148,7 @@ files:
   1@dth1.gat: 1@dth1.gat
   1@dth1.gnd: 1@dth1.gnd
   1@dth1.rsw: 1@dth1.rsw
-  1@dth2.gat: 1@dth2.gat
+  1@dth2.gat: 1@dth1.gat
   1@dth2.gnd: 1@dth2.gnd
   1@dth2.rsw: 1@dth2.rsw
   1@dth3.gat: 1@dth3.gat
@@ -164,9 +166,9 @@ files:
   1@ep21b.gat: 1@ep21b.gat
   1@ep21b.gnd: 1@ep21b.gnd
   1@ep21b.rsw: 1@ep21b.rsw
-  1@ep21c.gat: 1@ep21c.gat
+  1@ep21c.gat: 1@ep21b.gat
   1@ep21c.gnd: 1@ep21c.gnd
-  1@ep21c.rsw: 1@ep21c.rsw
+  1@ep21c.rsw: 1@ep21b.rsw
   1@exds.gat: 1@exds.gat
   1@exds.gnd: 1@exds.gnd
   1@exds.rsw: 1@exds.rsw
@@ -209,10 +211,10 @@ files:
   1@ghg.gat: 1@ghg.gat
   1@ghg.gnd: 1@ghg.gnd
   1@ghg.rsw: 1@ghg.rsw
-  1@gl_he.gat: 1@gl_he.gat
+  1@gl_he.gat: 2@gl_k.gat
   1@gl_he.gnd: 1@gl_he.gnd
   1@gl_he.rsw: 1@gl_he.rsw
-  1@gl_he2.gat: 1@gl_he2.gat
+  1@gl_he2.gat: 2@gl_k.gat
   1@gl_he2.gnd: 1@gl_he2.gnd
   1@gl_he2.rsw: 1@gl_he2.rsw
   1@gl_k.gat: 1@gl_k.gat
@@ -242,6 +244,7 @@ files:
   1@herbs.gat: 1@herbs.gat
   1@herbs.gnd: 1@herbs.gnd
   1@herbs.rsw: 1@herbs.rsw
+  1@hgd1.gat: hero_dun1.gat
   1@infi.gat: 1@infi.gat
   1@infi.gnd: 1@infi.gnd
   1@infi.rsw: 1@infi.rsw
@@ -308,6 +311,8 @@ files:
   1@momo.gat: 1@momo.gat
   1@momo.gnd: 1@momo.gnd
   1@momo.rsw: 1@momo.rsw
+  1@new.gat: 1@tower.gat
+  1@new.rsw: 1@tower.rsw
   1@nyd.gat: 1@nyd.gat
   1@nyd.gnd: 1@nyd.gnd
   1@nyd.rsw: 1@nyd.rsw
@@ -416,7 +421,7 @@ files:
   1@twbs.gat: 1@twbs.gat
   1@twbs.gnd: 1@twbs.gnd
   1@twbs.rsw: 1@twbs.rsw
-  1@twbs2.gat: 1@twbs2.gat
+  1@twbs2.gat: 1@twbs.gat
   1@twbs2.gnd: 1@twbs2.gnd
   1@twbs2.rsw: 1@twbs2.rsw
   1@twig.gat: 1@twig.gat
@@ -470,6 +475,19 @@ files:
   1@xm_d2.gat: 1@xm_d.gat
   1@xm_d2.gnd: 1@xm_d.gnd
   1@xm_d2.rsw: 1@xm_d.rsw
+  2009rwc_05.gat: 2009rwc_01.gat
+  2009rwc_05.rsw: 2009rwc_01.rsw
+  2009rwc_06.gat: 2009rwc_02.gat
+  2009rwc_06.rsw: 2009rwc_02.rsw
+  2009rwc_07.gat: 2009rwc_03.gat
+  2009rwc_07.rsw: 2009rwc_03.rsw
+  2009rwc_08.gat: 2009rwc_04.gat
+  2009rwc_08.rsw: 2009rwc_04.rsw
+  2009rwc_f01.gat: bat_c01.gat
+  2012rwc_05.gat: 2012rwc_01.gat
+  2012rwc_06.gat: 2012rwc_02.gat
+  2012rwc_07.gat: 2012rwc_03.gat
+  2012rwc_08.gat: 2012rwc_04.gat
   2@cata.gat: 2@cata.gat
   2@cata.gnd: 2@cata.gnd
   2@cata.rsw: 2@cata.rsw
@@ -491,9 +509,11 @@ files:
   2@mdtem.gat: 2@mdtem.gat
   2@mdtem.gnd: 2@mdtem.gnd
   2@mdtem.rsw: 2@mdtem.rsw
-  2@mir.gat: 2@mir.gat
+  2@mir.gat: 1@mir.gat
   2@mir.gnd: 2@mir.gnd
   2@mir.rsw: 2@mir.rsw
+  2@new.gat: 1@tower.gat
+  2@new.rsw: 1@tower.rsw
   2@nyd.gat: 2@nyd.gat
   2@nyd.gnd: 2@nyd.gnd
   2@nyd.rsw: 2@nyd.rsw
@@ -509,7 +529,7 @@ files:
   2@thts.gat: 2@thts.gat
   2@thts.gnd: 2@thts.gnd
   2@thts.rsw: 2@thts.rsw
-  2@tower.gat: 2@tower.gat
+  2@tower.gat: 1@tower.gat
   2@tower.gnd: 2@tower.gnd
   2@tower.rsw: 2@tower.rsw
   2@vrclo.gat: 2@vrclo.gat
@@ -521,21 +541,27 @@ files:
   3@ch_t.gat: 3@ch_t.gat
   3@ch_t.gnd: 3@ch_t.gnd
   3@ch_t.rsw: 3@ch_t.rsw
+  3@new.gat: 1@tower.gat
+  3@new.rsw: 1@tower.rsw
   3@thts.gat: 3@thts.gat
   3@thts.gnd: 3@thts.gnd
   3@thts.rsw: 3@thts.rsw
-  3@tower.gat: 3@tower.gat
+  3@tower.gat: 1@tower.gat
   3@tower.gnd: 3@tower.gnd
   3@tower.rsw: 3@tower.rsw
   3@vrpop.gat: 3@vrpop.gat
   3@vrpop.gnd: 3@vrpop.gnd
   3@vrpop.rsw: 3@vrpop.rsw
+  4@new.gat: 1@tower.gat
+  4@new.rsw: 1@tower.rsw
   4@thts.gat: 4@thts.gat
   4@thts.gnd: 4@thts.gnd
   4@thts.rsw: 4@thts.rsw
   4@tower.gat: 4@tower.gat
   4@tower.gnd: 4@tower.gnd
   4@tower.rsw: 4@tower.rsw
+  5@new.gat: 6@tower.gat
+  5@new.rsw: 6@tower.rsw
   5@thts.gat: 5@thts.gat
   5@thts.gnd: 5@thts.gnd
   5@thts.rsw: 5@thts.rsw
@@ -554,6 +580,7 @@ files:
   8@thts.gat: 8@thts.gat
   8@thts.gnd: 8@thts.gnd
   8@thts.rsw: 8@thts.rsw
+  airplane2.gat: airplane.gat
   airplane_01.gat: airplane.gat
   airplane_01.gnd: airplane.gnd
   airplane_01.rsw: airplane.rsw
@@ -566,6 +593,7 @@ files:
   arug_cas05.gat: arug_cas03.gat
   arug_cas05.gnd: arug_cas03.gnd
   arug_cas05.rsw: arug_cas03.rsw
+  ba_pw03.gat: ba_pw01.gat
   bat_a02.gat: bat_a01.gat
   bat_a02.gnd: bat_a01.gnd
   bat_a02.rsw: bat_a01.rsw
@@ -590,6 +618,8 @@ files:
   bossnia_04.gat: gef_dun03.gat
   bossnia_04.gnd: gef_dun03.gnd
   bossnia_04.rsw: gef_dun03.rsw
+  c_tower2_.gat: c_tower2.gat
+  c_tower3_.gat: c_tower3.gat
   ch1_dw.gat: 1@ch1a.gat
   ch1_dw.gnd: 1@ch1a.gnd
   ch1_dw.rsw: 1@ch1a.rsw
@@ -602,6 +632,7 @@ files:
   ch1_vrgef2.gat: ch1_geffen.gat
   ch1_vrgef2.gnd: ch1_geffen.gnd
   ch1_vrgef2.rsw: ch1_geffen.rsw
+  ch1zero4.gat: ch1zero3.gat
   dali02.gat: dali.gat
   dali02.gnd: dali.gnd
   dali02.rsw: dali.rsw
@@ -884,13 +915,16 @@ files:
   g_room2.gat: quiz_01.gat
   g_room2.gnd: quiz_01.gnd
   g_room2.rsw: quiz_01.rsw
+  gef_dun02.gat: 1@md_gef.gat
+  geffen.gat: 1@gef.gat
+  gl_cas02.gat: gl_cas02_.gat
   gl_cas02_.gat: gl_cas02_.gat
   gl_cas02_.gnd: gl_cas02_.gnd
   gl_cas02_.rsw: gl_cas02_.rsw
   gl_church_evt.gat: gl_church.gat
   gl_church_evt.gnd: gl_church.gnd
   gl_church_evt.rsw: gl_church.rsw
-  gl_chyard_.gat: gl_chyard_.gat
+  gl_chyard_.gat: gl_chyard.gat
   gl_chyard_.gnd: gl_chyard_.gnd
   gl_chyard_.rsw: gl_chyard_.rsw
   gld_dun01_2.gat: gld_dun01.gat
@@ -938,6 +972,8 @@ files:
   guild_vs2-2.gat: guild_vs2.gat
   guild_vs2-2.gnd: guild_vs2.gnd
   guild_vs2-2.rsw: guild_vs2.rsw
+  hero_in1.gat: hero_dun1.gat
+  hero_tra.gat: hero_ent3.gat
   himinn.gat: valkyrie.gat
   himinn.gnd: valkyrie.gnd
   himinn.rsw: valkyrie.rsw
@@ -1046,12 +1082,14 @@ files:
   job3_gen01.gat: job3_gen01.gat
   job3_gen01.gnd: job3_gen01.gnd
   job3_gen01.rsw: job3_gen01.rsw
+  job3_guil03.gat: 1@4sac.gat
   job3_rune03.gat: job3_rune02.gat
   job3_rune03.gnd: job3_rune02.gnd
   job3_rune03.rsw: job3_rune02.rsw
   job3_war02.gat: job3_war01.gat
   job3_war02.gnd: job3_war01.gnd
   job3_war02.rsw: job3_war01.rsw
+  job4_mag.gat: 1@4mag.gat
   job_cru.gat: job_prist.gat
   job_cru.gnd: job_prist.gnd
   job_cru.rsw: job_prist.rsw
@@ -1061,6 +1099,10 @@ files:
   job_sage.gat: job_wiz.gat
   job_sage.gnd: job_wiz.gnd
   job_sage.rsw: job_wiz.rsw
+  jor_back1.gat: 1@iwp.gat
+  jor_sklf2.gat: 1@mdtem.gat
+  jor_tmple2.gat: 1@mdtem.gat
+  jor_twig.gat: 1@twig.gat
   jupe_core2.gat: jupe_core.gat
   jupe_core2.gnd: jupe_core.gnd
   jupe_core2.rsw: jupe_core.rsw
@@ -1073,12 +1115,15 @@ files:
   knight_3-1.gat: job_knight.gat
   knight_3-1.gnd: job_knight.gnd
   knight_3-1.rsw: job_knight.rsw
+  lasa_dun_q.gat: lasa_dun03.gat
+  lasa_in01.gat: conch_in.gat
   lhz_airport.gat: airport.gat
   lhz_airport.gnd: airport.gnd
   lhz_airport.rsw: airport.rsw
   lhz_cube_evt.gat: lhz_cube.gat
   lhz_cube_evt.gnd: lhz_cube.gnd
   lhz_cube_evt.rsw: lhz_cube.rsw
+  lhz_dun_n.gat: lhz_dun03.gat
   ma_zif02.gat: ma_zif01.gat
   ma_zif02.gnd: ma_zif01.gnd
   ma_zif02.rsw: ma_zif01.rsw
@@ -1103,6 +1148,9 @@ files:
   ma_zif09.gat: ma_zif01.gat
   ma_zif09.gnd: ma_zif01.gnd
   ma_zif09.rsw: ma_zif01.rsw
+  mal_in02.gat: conch_in.gat
+  moc_prydn1.gat: moc_pryd05.gat
+  moc_prydn2.gat: moc_pryd06.gat
   new_1-1.gat: new_zone01.gat
   new_1-1.gnd: new_zone01.gnd
   new_1-1.rsw: new_zone01.rsw
@@ -1181,6 +1229,8 @@ files:
   nguild_prt.gat: prtg_cas01.gat
   nguild_prt.gnd: prtg_cas01.gnd
   nguild_prt.rsw: prtg_cas01.rsw
+  niflxmas.gat: niflheim.gat
+  odin_past.gat: 1@odin.gat
   ordeal_1-1.gat: ordeal_a00.gat
   ordeal_1-1.gnd: ordeal_a00.gnd
   ordeal_1-1.rsw: ordeal_a00.rsw
@@ -1217,12 +1267,14 @@ files:
   ordeal_3-4.gat: ordeal_a04.gat
   ordeal_3-4.gnd: ordeal_a02.gnd
   ordeal_3-4.rsw: ordeal_a04.rsw
+  oz_dun01.gat: 1@oz.gat
   p_track02.gat: p_track01.gat
   p_track02.gnd: p_track01.gnd
   p_track02.rsw: p_track01.rsw
   pay_dun00_evt.gat: pay_dun00.gat
   pay_dun00_evt.gnd: pay_dun00.gnd
   pay_dun00_evt.rsw: pay_dun00.rsw
+  pay_dun01.gat: 1@md_pay.gat
   priest_1-1.gat: job_priest.gat
   priest_1-1.gnd: job_priest.gnd
   priest_1-1.rsw: job_priest.rsw
@@ -1256,6 +1308,9 @@ files:
   prt_in_evt.gat: prt_in.gat
   prt_in_evt.gnd: prt_in.gnd
   prt_in_evt.rsw: prt_in.rsw
+  prt_lib_q.gat: prt_lib.gat
+  prt_monk.gat: job_monk.gat
+  prt_pri00.gat: moc_castle.gat
   pvp.gat: rwc_arena03.gat
   pvp.gnd: rwc_arena03.gnd
   pvp.rsw: rwc_arena03.rsw
@@ -1550,12 +1605,14 @@ files:
   que_sign02.gat: nif_fild02.gat
   que_sign02.gnd: nif_fild02.gnd
   que_sign02.rsw: nif_fild02.rsw
+  que_swat.gat: 1@swat.gat
   que_temsky.gat: ra_temsky.gat
   que_temsky.gnd: ra_temsky.gnd
   que_temsky.rsw: ra_temsky.rsw
   quiz_test.gat: monk_test.gat
   quiz_test.gnd: monk_test.gnd
   quiz_test.rsw: monk_test.rsw
+  ra_temple.gat: 1@nyr.gat
   roc_arena01.gat: rwc_arena03.gat
   roc_arena01.gnd: rwc_arena03.gnd
   roc_arena01.rsw: rwc_arena03.rsw
@@ -1628,6 +1685,7 @@ files:
   silk_lair.gat: 1@cash.gat
   silk_lair.gnd: 1@cash.gnd
   silk_lair.rsw: 1@cash.rsw
+  spl_in02.gat: ecl_in04.gat
   sword_1-1.gat: job_sword1.gat
   sword_1-1.gnd: job_sword1.gnd
   sword_1-1.rsw: job_sword1.rsw
@@ -1679,15 +1737,27 @@ files:
   teg_dun02.gat: gld_dun02.gat
   teg_dun02.gnd: gld_dun02.gnd
   teg_dun02.rsw: gld_dun02.rsw
+  tha_t07.gat: 2@thts.gat
+  tha_t08.gat: 3@thts.gat
+  tha_t09.gat: 4@thts.gat
+  tha_t10.gat: 5@thts.gat
+  tha_t11.gat: 6@thts.gat
+  tha_t12.gat: 7@thts.gat
+  thana_step.gat: 1@thts.gat
   thief_1-1.rsw: job_thief1.rsw
   thief_2-1.rsw: job_thief1.rsw
   thief_3-1.rsw: job_thief1.rsw
+  tra_fild02.gat: tra_fild01.gat
+  tra_fild03.gat: tra_fild01.gat
+  tra_fild03.rsw: tra_fild01.rsw
   treasure_n1.gat: treasure01.gat
   treasure_n1.gnd: treasure01.gnd
   treasure_n1.rsw: treasure01.rsw
   treasure_n2.gat: treasure02.gat
   treasure_n2.gnd: treasure02.gnd
   treasure_n2.rsw: treasure02.rsw
+  tur_d04ia.gat: tur_d04_i.gat
+  tur_d04ib.gat: tur_d04_i.gat
   turbo_e_16.gat: alde_tt02.gat
   turbo_e_16.gnd: alde_tt02.gnd
   turbo_e_16.rsw: alde_tt02.rsw
@@ -1709,6 +1779,11 @@ files:
   turbo_n_8.gat: alde_tt02.gat
   turbo_n_8.gnd: alde_tt02.gnd
   turbo_n_8.rsw: alde_tt02.rsw
+  un_bunker.gat: un_bk_q.gat
+  verus02_b.gat: verus02_a.gat
+  vis_h02.gat: vis_h01.gat
+  vis_h03.gat: vis_h01.gat
+  vis_h04.gat: vis_h01.gat
   vr_cas.gat: 1@vrcas.gat
   vr_cas.gnd: 1@vrcas.gnd
   vr_cas.rsw: 1@vrcas.rsw
