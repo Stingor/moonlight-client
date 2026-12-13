@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -55,6 +56,25 @@ using ReplacementRegistry = std::vector<ArchiveReplacement>;
 
 // Vrai si une archive du registre remplace `name`.
 [[nodiscard]] bool IsReplacedArchive(const ReplacementRegistry& registry, std::string_view name);
+
+// LA LISTE `archives:` DE `moonclient.yml`, CORRIGÉE PAR LE REGISTRE : le texte
+// où les lignes de la liste suivent `ArchivesToMount`, tout le reste intact
+// (commentaires, autres sections, fins de ligne, guillemets d'un nom).
+//
+// nullopt quand rien ne change, ou quand la liste n'est pas une séquence en
+// bloc dont chaque ligne se relit : on ne réécrit que ce qu'on sait relire, et
+// le texte produit doit redonner exactement la liste montée.
+[[nodiscard]] std::optional<std::string> ConfigWithArchivesReplaced(
+    std::string_view config_text, const ReplacementRegistry& registry);
+
+// CORRIGE `moonclient.yml` SUR LE DISQUE, par une écriture atomique : la
+// configuration nomme alors les archives réellement montées. Rend vrai si le
+// fichier a été réécrit, faux s'il n'y avait rien à corriger.
+//
+// ⚠ SEULS LES REMPLACEMENTS EN VIGUEUR (`ReplacementsInForce`) : tant que
+// l'archive nouvelle n'est pas sur le disque, le fichier dit vrai tel qu'il est.
+[[nodiscard]] ro::core::Result<bool> RewriteConfiguredArchives(
+    const std::filesystem::path& config_path, const ReplacementRegistry& registry);
 
 // LES CHEMINS DU DOSSIER DE TÉLÉCHARGEMENT pour l'archive `name`.
 struct BackgroundPaths {

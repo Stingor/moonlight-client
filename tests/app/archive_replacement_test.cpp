@@ -23,6 +23,7 @@ using moonclient::patcher::ArchiveReplacement;
 using moonclient::patcher::ArchivesToMount;
 using moonclient::patcher::BackgroundFile;
 using moonclient::patcher::BackgroundPathsOf;
+using moonclient::patcher::ConfigWithArchivesReplaced;
 using moonclient::patcher::FormatReplacementRegistry;
 using moonclient::patcher::InstallReadyArchives;
 using moonclient::patcher::IsReplacedArchive;
@@ -32,6 +33,7 @@ using moonclient::patcher::ReadReplacementRegistry;
 using moonclient::patcher::RemoveReplacedArchives;
 using moonclient::patcher::ReplacementRegistry;
 using moonclient::patcher::ReplacementsInForce;
+using moonclient::patcher::RewriteConfiguredArchives;
 using moonclient::patcher::WriteBackgroundNote;
 using ro::test_support::Bytes;
 using ro::test_support::TempDirectory;
@@ -174,4 +176,111 @@ TEST_CASE(
 
   install.WriteFile("data.moon", SmallMoon("là"));
   CHECK(ReplacementsInForce(install.path()) == kMoonReplacesBoth);
+}
+
+// ─── moonclient.yml suit les archives montées ──────────────────────────────
+
+namespace {
+
+// Une configuration livrée : la liste `archives:` entre deux sections, une
+// section `patcher:` qui a aussi une clé `archives`, et des commentaires.
+constexpr const char* kShippedConfig =
+    "# La configuration du client.\n"
+    "servers:\n"
+    "  - name: Moonlight\n"
+    "    address: example.org\n"
+    "archives:\n"
+    "  - moonlight.grf\n"
+    "  - data-2025-07-16.grf   # la plus récente\n"
+    "  # une note au milieu de la liste\n"
+    "  - data.grf\n"
+    "patcher:\n"
+    "  archives: https://example.org/data/\n";
+
+constexpr const char* kMigratedConfig =
+    "# La configuration du client.\n"
+    "servers:\n"
+    "  - name: Moonlight\n"
+    "    address: example.org\n"
+    "archives:\n"
+    "  - moonlight.grf\n"
+    "  - data.moon   # la plus récente\n"
+    "  # une note au milieu de la liste\n"
+    "patcher:\n"
+    "  archives: https://example.org/data/\n";
+
+constexpr const char* kByteOrderMark = "\xEF\xBB\xBF";
+
+}  // namespace
+
+TEST_CASE(
+    "Configuration : l'archive nouvelle prend la ligne de la première remplacée, et le reste "
+    "du fichier ne bouge pas",
+    "[app][patcher][background]") {
+  const auto rewritten = ConfigWithArchivesReplaced(kShippedConfig, kMoonReplacesBoth);
+  REQUIRE(rewritten.has_value());
+  CHECK(*rewritten == kMigratedConfig);
+  // Déjà corrigée, elle ne change plus.
+  CHECK_FALSE(ConfigWithArchivesReplaced(*rewritten, kMoonReplacesBoth).has_value());
+}
+
+TEST_CASE("Configuration : une liste qui nomme déjà l'archive nouvelle perd les remplacées",
+          "[app][patcher][background]") {
+  const std::string crlf =
+      "archives:\r\n  - moonlight.grf\r\n  - data.moon\r\n  - data.grf\r\n"
+      "  - data-2025-07-16.grf\r\nweb: example.org:8888\r\n";
+  const auto rewritten = ConfigWithArchivesReplaced(crlf, kMoonReplacesBoth);
+  REQUIRE(rewritten.has_value());
+  CHECK(*rewritten ==
+        "archives:\r\n  - moonlight.grf\r\n  - data.moon\r\nweb: example.org:8888\r\n");
+}
+
+TEST_CASE("Configuration : guillemets, tiret sans retrait et marque d'ordre des octets se gardent",
+          "[app][patcher][background]") {
+  const std::string bom = kByteOrderMark;
+  const auto rewritten = ConfigWithArchivesReplaced(
+      bom + "archives:\n- moonlight.grf\n- \"data-2025-07-16.grf\"\n- 'data.grf'\n",
+      kMoonReplacesBoth);
+  REQUIRE(rewritten.has_value());
+  CHECK(*rewritten == bom + "archives:\n- moonlight.grf\n- \"data.moon\"\n");
+}
+
+TEST_CASE("Configuration : ce qui ne se relit pas, ou ne change pas, ne se réécrit pas",
+          "[app][patcher][background]") {
+  // Aucune archive remplacée dans la liste.
+  CHECK_FALSE(
+      ConfigWithArchivesReplaced("archives:\n  - moonlight.grf\n  - data.moon\n", kMoonReplacesBoth)
+          .has_value());
+  // Une liste en ligne.
+  CHECK_FALSE(ConfigWithArchivesReplaced("archives: [moonlight.grf, data.grf]\n", kMoonReplacesBoth)
+                  .has_value());
+  // Une entrée qui n'est pas un nom d'archive.
+  CHECK_FALSE(
+      ConfigWithArchivesReplaced("archives:\n  - data.grf\n  - name: autre\n", kMoonReplacesBoth)
+          .has_value());
+  // Pas de liste du tout : la clé indentée est celle du patcher.
+  CHECK_FALSE(
+      ConfigWithArchivesReplaced("patcher:\n  archives: https://example.org/\n", kMoonReplacesBoth)
+          .has_value());
+}
+
+TEST_CASE("Configuration : le fichier du disque est corrigé une fois, puis laissé tel quel",
+          "[app][patcher][background]") {
+  TempDirectory install;
+  install.WriteText("moonclient.yml", kShippedConfig);
+  const std::filesystem::path config = install.path() / "moonclient.yml";
+
+  auto first = RewriteConfiguredArchives(config, kMoonReplacesBoth);
+  REQUIRE(first.has_value());
+  CHECK(*first);
+  CHECK(ReadFile(config) == kMigratedConfig);
+
+  auto second = RewriteConfiguredArchives(config, kMoonReplacesBoth);
+  REQUIRE(second.has_value());
+  CHECK_FALSE(*second);
+  CHECK(ReadFile(config) == kMigratedConfig);
+
+  // Sans fichier, l'échec se rend : l'appelant le journalise.
+  CHECK_FALSE(
+      RewriteConfiguredArchives(install.path() / "absent.yml", kMoonReplacesBoth).has_value());
 }

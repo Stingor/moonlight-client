@@ -295,6 +295,20 @@ int Run(int argc, char** argv) {
       ro::core::LogInfo("démarrage : {} archive(s) montée(s) après remplacement", mounted.size());
       shell.SetArchives(std::move(mounted));
     }
+    // LA CONFIGURATION SUIT : une fois l'archive nouvelle en place, les lignes
+    // des archives effacées disparaissent de `moonclient.yml`. Un échec ne
+    // bloque rien, la liste montée vient du registre.
+    const std::filesystem::path config_path =
+        shell.client_root() / std::filesystem::path(moonclient::kClientConfigFileName);
+    if (auto rewritten = moonclient::patcher::RewriteConfiguredArchives(config_path, replacements);
+        !rewritten) {
+      ro::core::LogWarning("démarrage : {} n'a pas pu nommer les archives montées — {}",
+                           moonclient::kClientConfigFileName,
+                           ro::core::Describe(rewritten.error()));
+    } else if (*rewritten) {
+      ro::core::LogInfo("démarrage : {} nomme désormais les archives montées",
+                        moonclient::kClientConfigFileName);
+    }
   }
   if (auto archived = shell.OpenArchives(); !archived) {
     return ReportError(archived.error());
