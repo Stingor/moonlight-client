@@ -63,8 +63,13 @@ std::string WindowTitle(const WindowTitleMarks& marks) {
   } else if (marks.background_percent.has_value()) {
     constexpr std::size_t kPercentCapacity = 64;
     std::array<char, kPercentCapacity> percent{};
-    std::snprintf(percent.data(), percent.size(), ro::core::Tr("téléchargement %d %%"),
-                  *marks.background_percent);
+    if (marks.background_verifying) {
+      std::snprintf(percent.data(), percent.size(), ro::core::Tr("vérification %d %%"),
+                    *marks.background_percent);
+    } else {
+      std::snprintf(percent.data(), percent.size(), ro::core::Tr("téléchargement %d %%"),
+                    *marks.background_percent);
+    }
     title.append(kUpdateTitleSeparator).append(percent.data());
   }
   return title;

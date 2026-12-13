@@ -27500,6 +27500,12 @@ tr: The archive %s has been downloaded: it will be installed at the next launch.
 fr: L'archive %s (%llu Mio) se télécharge en arrière-plan, pendant que vous jouez.
 tr: The archive %s (%llu MiB) is downloading in the background while you play.
 
+fr: vérification %d %%
+tr: verifying %d %%
+
+fr: L'archive %s est reçue et se vérifie (environ une minute) : gardez le jeu ouvert jusqu'au message suivant.
+tr: The archive %s has arrived and is being verified (about one minute): keep the game open until the next message.
+
 fr: Dans le storage
 tr: In the storage
 

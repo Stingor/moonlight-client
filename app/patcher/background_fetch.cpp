@@ -218,8 +218,14 @@ void RemoveQuietly(const std::filesystem::path& path) {
     return received;
   }
 
-  board.Publish({BackgroundPhase::kVerifying, file.name, file.size_bytes, file.size_bytes});
-  auto digest = PacedSha256OfFile(paths.partial, kBackgroundHashBytesPerSecond, pause, stop);
+  // LA VÉRIFICATION SE MONTRE : à 100 % reçus, le joueur croirait l'archive
+  // prête et fermerait le jeu pendant la relecture, qui reprendrait de zéro.
+  board.Publish({BackgroundPhase::kVerifying, file.name, 0, file.size_bytes});
+  ro::core::LogInfo("arrière-plan : {} reçu, vérification de son empreinte", file.name);
+  auto digest = PacedSha256OfFile(
+      paths.partial, kBackgroundHashBytesPerSecond, pause, stop, [&](std::uint64_t read_bytes) {
+        board.Publish({BackgroundPhase::kVerifying, file.name, read_bytes, file.size_bytes});
+      });
   if (!digest) {
     return std::unexpected(digest.error());
   }
@@ -281,7 +287,7 @@ std::chrono::milliseconds PaceDelay(std::uint64_t moved_bytes, std::chrono::mill
 
 Result<std::string> PacedSha256OfFile(const std::filesystem::path& path,
                                       std::uint64_t bytes_per_second, const PauseFor& pause,
-                                      std::stop_token stop) {
+                                      std::stop_token stop, const HashProgressSink& on_progress) {
   std::ifstream file(path, std::ios::binary);
   if (!file) {
     return Fail(ErrorCode::kIoFailure, "impossible de relire " + ro::core::Utf8FromPath(path));
@@ -298,6 +304,9 @@ Result<std::string> PacedSha256OfFile(const std::filesystem::path& path,
     const auto read = static_cast<std::size_t>(file.gcount());
     hasher.Update(std::span(reinterpret_cast<const std::uint8_t*>(chunk.data()), read));
     read_bytes += read;
+    if (on_progress) {
+      on_progress(read_bytes);
+    }
     if (const auto delay = PaceDelay(read_bytes, SinceStart(started), bytes_per_second);
         delay.count() > 0) {
       pause(delay, stop);

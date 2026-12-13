@@ -123,6 +123,11 @@ void Game::StageChat(std::uint32_t now_ms) {
                     ro::core::Tr("L'archive %s est téléchargée : elle s'installera au prochain "
                                  "lancement."),
                     background->archive_name.c_str());
+    } else if (background->phase == patcher::BackgroundPhase::kVerifying) {
+      std::snprintf(line.data(), line.size(),
+                    ro::core::Tr("L'archive %s est reçue et se vérifie (environ une minute) : "
+                                 "gardez le jeu ouvert jusqu'au message suivant."),
+                    background->archive_name.c_str());
     } else {
       std::snprintf(line.data(), line.size(),
                     ro::core::Tr("L'archive %s (%llu Mio) se télécharge en arrière-plan, "

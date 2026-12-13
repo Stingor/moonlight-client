@@ -216,6 +216,9 @@ struct WindowTitleMarks {
   std::optional<int> background_percent;
   // Une archive reçue en arrière-plan attend le lancement suivant.
   bool background_ready = false;
+  // `background_percent` est alors la part RELUE pour vérifier l'empreinte,
+  // non la part reçue.
+  bool background_verifying = false;
 };
 
 // LE TITRE DE LA FENÊTRE : le nom, puis le hash du commit bâti —

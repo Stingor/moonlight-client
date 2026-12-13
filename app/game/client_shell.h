@@ -287,6 +287,7 @@ class ClientShell {
   std::unique_ptr<patcher::BackgroundDownload> background_fetch_;
   bool background_start_announced_ = false;
   bool background_ready_announced_ = false;
+  bool background_verify_announced_ = false;
   bool update_announced_ = false;
   std::string login_address_;
   std::optional<ZoneStreamCapture> zone_capture_;

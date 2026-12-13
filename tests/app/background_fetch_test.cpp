@@ -284,3 +284,26 @@ TEST_CASE("Arrière-plan : la part reçue se dit en pour cent entiers, et seulem
   CHECK_FALSE(BackgroundPercent({BackgroundPhase::kIdle, "", 0, 0}).has_value());
   CHECK_FALSE(BackgroundPercent({BackgroundPhase::kDownloading, "a.moon", 0, 0}).has_value());
 }
+
+TEST_CASE("Arrière-plan : la relecture dit où elle en est, jusqu'au bout du fichier",
+          "[app][patcher][background]") {
+  // Deux morceaux et demi : la relecture en rend trois étapes.
+  constexpr std::size_t kSize = 5U * 512U * 1024U;
+  std::vector<std::uint8_t> bytes(kSize);
+  for (std::size_t at = 0; at < kSize; ++at) {
+    bytes[at] = static_cast<std::uint8_t>(at % 251U);
+  }
+  TempDirectory folder;
+  folder.WriteFile("a.moon", bytes);
+
+  std::vector<std::uint64_t> seen;
+  const auto digest = moonclient::patcher::PacedSha256OfFile(
+      folder.path() / "a.moon", 0, [](milliseconds, std::stop_token) {}, std::stop_token(),
+      [&](std::uint64_t read_bytes) { seen.push_back(read_bytes); });
+  REQUIRE(digest.has_value());
+  CHECK(*digest == ro::core::Sha256::ToHex(ro::core::Sha256::Hash(bytes)));
+  REQUIRE(seen.size() >= 3);
+  CHECK(std::ranges::is_sorted(seen));
+  CHECK(seen.front() > 0);
+  CHECK(seen.back() == kSize);
+}

@@ -63,6 +63,10 @@ TEST_CASE("l'arrière-plan dit sa part reçue, puis l'archive prête, en queue d
   CHECK(WindowTitle(WindowTitleMarks{
             .revision_shown = false, .background_percent = 100, .background_ready = true}) ==
         std::string(kWindowTitle) + separator + "mise à jour prête au prochain lancement");
+  // Reçue, elle se relit : le titre ne dit plus « téléchargement 100 % ».
+  CHECK(WindowTitle(WindowTitleMarks{
+            .revision_shown = false, .background_percent = 40, .background_verifying = true}) ==
+        std::string(kWindowTitle) + separator + "vérification 40 %");
   ro::sim::World world;
   world.set_player_name("Stingor");
   world.EnterMap("prontera", 0, 0);

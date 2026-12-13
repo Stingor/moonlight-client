@@ -77,6 +77,7 @@ WindowTitleMarks ClientShell::TitleMarks() {
     const patcher::BackgroundProgress progress = background_fetch_->progress();
     marks.background_percent = patcher::BackgroundPercent(progress);
     marks.background_ready = progress.phase == patcher::BackgroundPhase::kReady;
+    marks.background_verifying = progress.phase == patcher::BackgroundPhase::kVerifying;
   }
   return marks;
 }
@@ -107,6 +108,13 @@ std::optional<patcher::BackgroundProgress> ClientShell::TakeBackgroundAnnounceme
     return progress;
   }
   if (progress.phase == patcher::BackgroundPhase::kDownloading && !background_start_announced_) {
+    background_start_announced_ = true;
+    return progress;
+  }
+  // LA VÉRIFICATION S'ANNONCE AUSSI : fermer le jeu pendant qu'elle tourne la
+  // fait reprendre de zéro au lancement suivant.
+  if (progress.phase == patcher::BackgroundPhase::kVerifying && !background_verify_announced_) {
+    background_verify_announced_ = true;
     background_start_announced_ = true;
     return progress;
   }

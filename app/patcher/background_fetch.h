@@ -38,11 +38,15 @@ using PauseFor = std::function<void(std::chrono::milliseconds, std::stop_token)>
                                                   std::chrono::milliseconds elapsed,
                                                   std::uint64_t bytes_per_second);
 
+// Ce qui est relu, en octets depuis le début du fichier, après chaque morceau.
+using HashProgressSink = std::function<void(std::uint64_t read_bytes)>;
+
 // L'empreinte SHA-256 d'un fichier, lue à `bytes_per_second` au plus.
-[[nodiscard]] ro::core::Result<std::string> PacedSha256OfFile(const std::filesystem::path& path,
-                                                              std::uint64_t bytes_per_second,
-                                                              const PauseFor& pause,
-                                                              std::stop_token stop);
+// `on_progress`, s'il est donné, suit la relecture : une vérification de
+// plusieurs gigaoctets dure près d'une minute, et doit se voir.
+[[nodiscard]] ro::core::Result<std::string> PacedSha256OfFile(
+    const std::filesystem::path& path, std::uint64_t bytes_per_second, const PauseFor& pause,
+    std::stop_token stop, const HashProgressSink& on_progress = {});
 
 struct BackgroundPassOutcome {
   // Les archives déjà en place, à l'empreinte du manifeste.

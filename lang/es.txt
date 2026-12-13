@@ -27500,6 +27500,12 @@ tr: El archivo %s se ha descargado: se instalará en el próximo inicio.
 fr: L'archive %s (%llu Mio) se télécharge en arrière-plan, pendant que vous jouez.
 tr: El archivo %s (%llu MiB) se descarga en segundo plano mientras juegas.
 
+fr: vérification %d %%
+tr: verificando %d %%
+
+fr: L'archive %s est reçue et se vérifie (environ une minute) : gardez le jeu ouvert jusqu'au message suivant.
+tr: El archivo %s ha llegado y se está verificando (alrededor de un minuto): mantén el juego abierto hasta el siguiente mensaje.
+
 fr: Dans le storage
 tr: En el storage
 
