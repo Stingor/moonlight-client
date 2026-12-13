@@ -162396,6 +162396,7 @@ Body:
     Slots: 1
     Jobs: {BardDancer: true}
     Classes: {Fourth: true}
+    Gender: Male
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -162441,6 +162442,7 @@ Body:
     Slots: 1
     Jobs: {BardDancer: true}
     Classes: {Fourth: true}
+    Gender: Male
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -162824,6 +162826,7 @@ Body:
     Slots: 1
     Jobs: {BardDancer: true}
     Classes: {Fourth: true}
+    Gender: Female
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -162869,6 +162872,7 @@ Body:
     Slots: 1
     Jobs: {BardDancer: true}
     Classes: {Fourth: true}
+    Gender: Female
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
