@@ -133427,7 +133427,7 @@ Body:
     Flags: {BuyingStore: true, DropEffect: CLIENT}
     Script: |
       bonus bDef,-1;
-      bonus bNearAtkDef,3; bonus bLongAtkDef,3;
+      bonus3 bSubRace,RC_All,3,BF_WEAPON;
       bonus2 bSubEle,Ele_Earth,15;
       bonus2 bSubRace,RC_Insect,15;
       bonus2 bSubSize,Size_Small,15;
@@ -133470,7 +133470,7 @@ Body:
     Flags: {BuyingStore: true, DropEffect: CLIENT}
     Script: |
       bonus bDef,2;
-      bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+      bonus3 bSubRace,RC_All,9,BF_WEAPON;
       if (getallrefine() < 24) {
         bonus bMaxHPrate,-30;
         bonus2 bAddClass,Class_All,-10;
@@ -133482,10 +133482,10 @@ Body:
         bonus bMatkRate,10;
       }
       if (getequipid(EQI_ARMOR) == 450270 || getequipid(EQI_ARMOR) == 450271) {
-        bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+        bonus3 bSubRace,RC_All,9,BF_WEAPON;
       }
       if (getequiparmorlv() == 2) {
-         bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+         bonus3 bSubRace,RC_All,9,BF_WEAPON;
       }
   - Id: 300377
     AegisName: Ultra_Limacina_Card
@@ -133528,7 +133528,8 @@ Body:
       .@rate = (getallrefine() < 24) ? -25 : 25;
       bonus2 bSubSize,Size_All,.@rate;
       if (getequiparmorlv() == 2) {
-         bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+         bonus3 bSubRace,RC_All,9,BF_WEAPON;
+         bonus3 bSubRace,RC_All,9,BF_MAGIC;
       }
   - Id: 300380
     AegisName: E_Inter_Rgan_Card
@@ -133772,7 +133773,7 @@ Body:
       bonus2 bMagicAddEle,Ele_Ghost,-25;
       bonus2 bMagicAddEle,Ele_Holy,-25;
       bonus2 bMagicAddEle,Ele_Dark,-25;
-      bonus bNearAtkDef,80*(5*.@r)/((5*.@r)+400); bonus bLongAtkDef,80*(5*.@r)/((5*.@r)+400);
+      bonus3 bSubRace,RC_All,80*(5*.@r)/((5*.@r)+400),BF_WEAPON;
       if (.@r>=7) {
          bonus2 bAddEle,Ele_Water,25;
          bonus2 bAddEle,Ele_Wind,25;
@@ -138731,19 +138732,19 @@ Body:
       .@param = (readparam(bVit)/15);
       .@g = getenchantgrade();
       bonus bMaxHPrate,.@param;
-      bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+      bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
       if (.@g >= ENCHANTGRADE_D) {
          bonus bMaxHPrate,.@param;
-         bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+         bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
          if (.@g >= ENCHANTGRADE_C) {
             bonus bMaxHPrate,.@param;
-            bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+            bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
             if (.@g >= ENCHANTGRADE_B) {
                bonus bMaxHPrate,.@param;
-               bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+               bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
                if (.@g >= ENCHANTGRADE_A) {
                   bonus bMaxHPrate,.@param;
-                  bonus bNearAtkDef,80*(2*.@param)/((2*.@param)+400); bonus bLongAtkDef,80*(2*.@param)/((2*.@param)+400);
+                  bonus3 bSubRace,RC_All,80*(2*.@param)/((2*.@param)+400),BF_WEAPON;
                }
             }
          }
@@ -138757,19 +138758,19 @@ Body:
       .@param = (readparam(bVit)/15);
       .@g = getenchantgrade();
       bonus bMaxHPrate,2*.@param;
-      bonus bNearAtkDef,80*(2*.@param)/((2*.@param)+400); bonus bLongAtkDef,80*(2*.@param)/((2*.@param)+400);
+      bonus3 bSubRace,RC_All,80*(2*.@param)/((2*.@param)+400),BF_WEAPON;
       if (.@g >= ENCHANTGRADE_D) {
          bonus bMaxHPrate,.@param;
-         bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+         bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
          if (.@g >= ENCHANTGRADE_C) {
             bonus bMaxHPrate,.@param;
-            bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+            bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
             if (.@g >= ENCHANTGRADE_B) {
                bonus bMaxHPrate,2*.@param;
-               bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+               bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
                if (.@g >= ENCHANTGRADE_A) {
                   bonus bMaxHPrate,2*.@param;
-                  bonus bNearAtkDef,80*(2*.@param)/((2*.@param)+400); bonus bLongAtkDef,80*(2*.@param)/((2*.@param)+400);
+                  bonus3 bSubRace,RC_All,80*(2*.@param)/((2*.@param)+400),BF_WEAPON;
                }
             }
          }
@@ -138783,19 +138784,19 @@ Body:
       .@param = (readparam(bVit)/15);
       .@g = getenchantgrade();
       bonus bMaxHPrate,3*.@param;
-      bonus bNearAtkDef,80*(4*.@param)/((4*.@param)+400); bonus bLongAtkDef,80*(4*.@param)/((4*.@param)+400);
+      bonus3 bSubRace,RC_All,80*(4*.@param)/((4*.@param)+400),BF_WEAPON;
       if (.@g >= ENCHANTGRADE_D) {
          bonus bMaxHPrate,.@param;
-         bonus bNearAtkDef,80*(.@param)/((.@param)+400); bonus bLongAtkDef,80*(.@param)/((.@param)+400);
+         bonus3 bSubRace,RC_All,80*(.@param)/((.@param)+400),BF_WEAPON;
          if (.@g >= ENCHANTGRADE_C) {
             bonus bMaxHPrate,2*.@param;
-            bonus bNearAtkDef,80*(2*.@param)/((2*.@param)+400); bonus bLongAtkDef,80*(2*.@param)/((2*.@param)+400);
+            bonus3 bSubRace,RC_All,80*(2*.@param)/((2*.@param)+400),BF_WEAPON;
             if (.@g >= ENCHANTGRADE_B) {
                bonus bMaxHPrate,2*.@param;
-               bonus bNearAtkDef,80*(2*.@param)/((2*.@param)+400); bonus bLongAtkDef,80*(2*.@param)/((2*.@param)+400);
+               bonus3 bSubRace,RC_All,80*(2*.@param)/((2*.@param)+400),BF_WEAPON;
                if (.@g >= ENCHANTGRADE_A) {
                   bonus bMaxHPrate,3*.@param;
-                  bonus bNearAtkDef,80*(3*.@param)/((3*.@param)+400); bonus bLongAtkDef,80*(3*.@param)/((3*.@param)+400);
+                  bonus3 bSubRace,RC_All,80*(3*.@param)/((3*.@param)+400),BF_WEAPON;
                }
             }
          }
@@ -139340,8 +139341,8 @@ Body:
     SubType: Enchant
     Script: |
       bonus bMaxHPrate,2;
-      bonus bNearAtkDef,1; bonus bLongAtkDef,1;
-      bonus bMagicAtkDef,1;
+      bonus3 bSubRace,RC_All,1,BF_WEAPON;
+      bonus3 bSubRace,RC_All,1,BF_MAGIC;
   - Id: 310718
     AegisName: Star_Of_Vital2
     Name: Star of Vital Lv2
@@ -139349,8 +139350,8 @@ Body:
     SubType: Enchant
     Script: |
       bonus bMaxHPrate,3;
-      bonus bNearAtkDef,1; bonus bLongAtkDef,1;
-      bonus bMagicAtkDef,1;
+      bonus3 bSubRace,RC_All,1,BF_WEAPON;
+      bonus3 bSubRace,RC_All,1,BF_MAGIC;
   - Id: 310719
     AegisName: Star_Of_Vital3
     Name: Star of Vital Lv3
@@ -139358,8 +139359,8 @@ Body:
     SubType: Enchant
     Script: |
       bonus bMaxHPrate,5;
-      bonus bNearAtkDef,1; bonus bLongAtkDef,1;
-      bonus bMagicAtkDef,1;
+      bonus3 bSubRace,RC_All,1,BF_WEAPON;
+      bonus3 bSubRace,RC_All,1,BF_MAGIC;
   - Id: 310720
     AegisName: Star_Of_Vital4
     Name: Star of Vital Lv4
@@ -139367,8 +139368,8 @@ Body:
     SubType: Enchant
     Script: |
       bonus bMaxHPrate,7;
-      bonus bNearAtkDef,1; bonus bLongAtkDef,1;
-      bonus bMagicAtkDef,1;
+      bonus3 bSubRace,RC_All,1,BF_WEAPON;
+      bonus3 bSubRace,RC_All,1,BF_MAGIC;
   - Id: 310721
     AegisName: Star_Of_Vital5
     Name: Star of Vital Lv5
@@ -139376,8 +139377,8 @@ Body:
     SubType: Enchant
     Script: |
       bonus bMaxHPrate,10;
-      bonus bNearAtkDef,2; bonus bLongAtkDef,2;
-      bonus bMagicAtkDef,2;
+      bonus3 bSubRace,RC_All,2,BF_WEAPON;
+      bonus3 bSubRace,RC_All,2,BF_MAGIC;
   - Id: 310722
     AegisName: Star_Of_Spirit1
     Name: Star of Spirit Lv1
@@ -139811,17 +139812,17 @@ Body:
     SubType: Enchant
     Script: |
       bonus bDef,5;
-      bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+      bonus3 bSubRace,RC_All,9,BF_WEAPON;
       .@r = getrefine();
       if (.@r >= 7) {
         bonus bDef,1;
-        bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+        bonus3 bSubRace,RC_All,2,BF_WEAPON;
         if (.@r >= 9) {
           bonus bDef,2;
-          bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+          bonus3 bSubRace,RC_All,2,BF_WEAPON;
           if (getallrefine() >= 22) {
             bonus bDef,2;
-            bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+            bonus3 bSubRace,RC_All,2,BF_WEAPON;
           }
         }
       }
@@ -139832,17 +139833,17 @@ Body:
     SubType: Enchant
     Script: |
       bonus bMdef,5;
-      bonus bMagicAtkDef,5;
+      bonus3 bSubRace,RC_All,5,BF_MAGIC;
       .@r = getrefine();
       if (.@r >= 7) {
         bonus bMdef,1;
-        bonus bMagicAtkDef,1;
+        bonus3 bSubRace,RC_All,1,BF_MAGIC;
         if (.@r >= 9) {
           bonus bMdef,2;
-          bonus bMagicAtkDef,1;
+          bonus3 bSubRace,RC_All,1,BF_MAGIC;
           if (getallrefine() >= 22) {
             bonus bMdef,2;
-            bonus bMagicAtkDef,1;
+            bonus3 bSubRace,RC_All,1,BF_MAGIC;
           }
         }
       }
@@ -143157,13 +143158,13 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bDef,5;
-      bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+      bonus3 bSubRace,RC_All,9,BF_WEAPON;
       if (.@r>=7) {
          bonus bDef,2;
-         bonus bNearAtkDef,3; bonus bLongAtkDef,3;
+         bonus3 bSubRace,RC_All,3,BF_WEAPON;
          if (.@r>=9) {
             bonus bDef,2;
-            bonus bNearAtkDef,3; bonus bLongAtkDef,3;
+            bonus3 bSubRace,RC_All,3,BF_WEAPON;
          }
       }
   - Id: 312057
@@ -143174,13 +143175,13 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bMdef,5;
-      bonus bMagicAtkDef,5;
+      bonus3 bSubRace,RC_All,5,BF_MAGIC;
       if (.@r>=7) {
          bonus bMdef,2;
-         bonus bMagicAtkDef,1;
+         bonus3 bSubRace,RC_All,1,BF_MAGIC;
          if (.@r>=9) {
             bonus bMdef,3;
-            bonus bMagicAtkDef,2;
+            bonus3 bSubRace,RC_All,2,BF_MAGIC;
          }
       }
   - Id: 312058
@@ -143669,11 +143670,11 @@ Body:
     SubType: Enchant
     Script: |
       .@r = getrefine();
-      bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      bonus3 bSubRace,RC_All,5,BF_WEAPON;
       if (.@r>=7) {
-         bonus bNearAtkDef,3; bonus bLongAtkDef,3;
+         bonus3 bSubRace,RC_All,3,BF_WEAPON;
          if (.@r>=9) {
-            bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+            bonus3 bSubRace,RC_All,2,BF_WEAPON;
          }
       }
   - Id: 312093
@@ -143683,11 +143684,11 @@ Body:
     SubType: Enchant
     Script: |
       .@r = getrefine();
-      bonus bMagicAtkDef,3;
+      bonus3 bSubRace,RC_All,3,BF_MAGIC;
       if (.@r>=7) {
-         bonus bMagicAtkDef,2;
+         bonus3 bSubRace,RC_All,2,BF_MAGIC;
          if (.@r>=9) {
-            bonus bMagicAtkDef,1;
+            bonus3 bSubRace,RC_All,1,BF_MAGIC;
          }
       }
   - Id: 312094
@@ -143698,7 +143699,7 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bDef,2;
-      bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+      bonus3 bSubRace,RC_All,9,BF_WEAPON;
       if (.@r>=7) {
          bonus2 bSubEle,Ele_All,5;
          if (.@r>=9) {
@@ -144816,8 +144817,8 @@ Body:
     Script: |
       bonus bBaseAtk,22;
       bonus bDef,1;
-      bonus bMagicAtkDef,1;
-      bonus bNearAtkDef,1; bonus bLongAtkDef,1;
+      bonus3 bSubRace,RC_All,1,BF_MAGIC;
+      bonus3 bSubRace,RC_All,1,BF_WEAPON;
   - Id: 312510
     AegisName: Physical_Flower_2
     Name: Physical Flower 2Lv
@@ -144826,8 +144827,8 @@ Body:
     Script: |
       bonus bBaseAtk,24;
       bonus bDef,1;
-      bonus bMagicAtkDef,2;
-      bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+      bonus3 bSubRace,RC_All,2,BF_MAGIC;
+      bonus3 bSubRace,RC_All,2,BF_WEAPON;
   - Id: 312511
     AegisName: Physical_Flower_3
     Name: Physical Flower 3Lv
@@ -144836,8 +144837,8 @@ Body:
     Script: |
       bonus bBaseAtk,26;
       bonus bDef,1;
-      bonus bMagicAtkDef,3;
-      bonus bNearAtkDef,3; bonus bLongAtkDef,3;
+      bonus3 bSubRace,RC_All,3,BF_MAGIC;
+      bonus3 bSubRace,RC_All,3,BF_WEAPON;
   - Id: 312512
     AegisName: Physical_Flower_4
     Name: Physical Flower 4Lv
@@ -144846,8 +144847,8 @@ Body:
     Script: |
       bonus bBaseAtk,28;
       bonus bDef,1;
-      bonus bMagicAtkDef,4;
-      bonus bNearAtkDef,4; bonus bLongAtkDef,4;
+      bonus3 bSubRace,RC_All,4,BF_MAGIC;
+      bonus3 bSubRace,RC_All,4,BF_WEAPON;
   - Id: 312513
     AegisName: Physical_Flower_5
     Name: Physical Flower 5Lv
@@ -144856,8 +144857,8 @@ Body:
     Script: |
       bonus bBaseAtk,30;
       bonus bDef,1;
-      bonus bMagicAtkDef,5;
-      bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      bonus3 bSubRace,RC_All,5,BF_MAGIC;
+      bonus3 bSubRace,RC_All,5,BF_WEAPON;
   - Id: 312514
     AegisName: Magical_Flower_1
     Name: Magical Flower 1Lv
@@ -144866,8 +144867,8 @@ Body:
     Script: |
       bonus bMatk,22;
       bonus bDef,1;
-      bonus bMagicAtkDef,1;
-      bonus bNearAtkDef,1; bonus bLongAtkDef,1;
+      bonus3 bSubRace,RC_All,1,BF_MAGIC;
+      bonus3 bSubRace,RC_All,1,BF_WEAPON;
   - Id: 312515
     AegisName: Magical_Flower_2
     Name: Magical Flower 2Lv
@@ -144876,8 +144877,8 @@ Body:
     Script: |
       bonus bMatk,24;
       bonus bDef,1;
-      bonus bMagicAtkDef,2;
-      bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+      bonus3 bSubRace,RC_All,2,BF_MAGIC;
+      bonus3 bSubRace,RC_All,2,BF_WEAPON;
   - Id: 312516
     AegisName: Magical_Flower_3
     Name: Magical Flower 3Lv
@@ -144886,8 +144887,8 @@ Body:
     Script: |
       bonus bMatk,26;
       bonus bDef,1;
-      bonus bMagicAtkDef,3;
-      bonus bNearAtkDef,3; bonus bLongAtkDef,3;
+      bonus3 bSubRace,RC_All,3,BF_MAGIC;
+      bonus3 bSubRace,RC_All,3,BF_WEAPON;
   - Id: 312517
     AegisName: Magical_Flower_4
     Name: Magical Flower 4Lv
@@ -144896,8 +144897,8 @@ Body:
     Script: |
       bonus bMatk,28;
       bonus bDef,1;
-      bonus bMagicAtkDef,4;
-      bonus bNearAtkDef,4; bonus bLongAtkDef,4;
+      bonus3 bSubRace,RC_All,4,BF_MAGIC;
+      bonus3 bSubRace,RC_All,4,BF_WEAPON;
   - Id: 312518
     AegisName: Magical_Flower_5
     Name: Magical Flower 5Lv
@@ -144906,8 +144907,8 @@ Body:
     Script: |
       bonus bMatk,30;
       bonus bDef,1;
-      bonus bMagicAtkDef,5;
-      bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      bonus3 bSubRace,RC_All,5,BF_MAGIC;
+      bonus3 bSubRace,RC_All,5,BF_WEAPON;
   - Id: 312519
     AegisName: Physical_Fruit_1
     Name: Physical Fruit 1Lv
@@ -146064,7 +146065,7 @@ Body:
     Script: |
       bonus bDef,2;
       bonus bMaxHP,10000;
-      bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      bonus3 bSubRace,RC_All,5,BF_WEAPON;
   - Id: 313001
     AegisName: Signet_Of_Sta5
     Name: Signet of Stamina 5Lv
@@ -146073,7 +146074,7 @@ Body:
     Script: |
       bonus bDef,3;
       bonus bMaxHP,15000;
-      bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+      bonus3 bSubRace,RC_All,9,BF_WEAPON;
   - Id: 313002
     AegisName: Signet_Of_Crt1
     Name: Signet of Creative 1Lv
@@ -146146,7 +146147,7 @@ Body:
     Script: |
       bonus bMdef,10;
       bonus bMaxSP,700;
-      bonus bMagicAtkDef,5;
+      bonus3 bSubRace,RC_All,5,BF_MAGIC;
   - Id: 313011
     AegisName: Signet_Of_Wis5
     Name: Signed of Wisdom 5Lv
@@ -146155,7 +146156,7 @@ Body:
     Script: |
       bonus bMdef,15;
       bonus bMaxSP,1000;
-      bonus bMagicAtkDef,9;
+      bonus3 bSubRace,RC_All,9,BF_MAGIC;
   - Id: 313024
     AegisName: Star_Cluster_Of_Str1
     Name: Star Cluster of Strength 1Lv
@@ -146195,8 +146196,8 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
-      bonus bMagicAtkDef,2;
-      bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+      bonus3 bSubRace,RC_All,2,BF_MAGIC;
+      bonus3 bSubRace,RC_All,2,BF_WEAPON;
       bonus bDef,10*(readparam(bVit)/20);
       bonus bMdef,5*(readparam(bInt)/20);
   - Id: 400020
@@ -148028,7 +148029,7 @@ Body:
             bonus bVit,2;
             if (.@g >= ENCHANTGRADE_B) {
                bonus2 bAddClass,Class_All,2;
-               bonus bNearAtkDef,4; bonus bLongAtkDef,4;
+               bonus3 bSubRace,RC_All,4,BF_WEAPON;
                if (.@g >= ENCHANTGRADE_A) {
                   bonus2 bAddClass,Class_All,7;
                }
@@ -148077,7 +148078,7 @@ Body:
             bonus bInt,2;
             if (.@g >= ENCHANTGRADE_B) {
                bonus2 bMagicAddClass,Class_All,3;
-               bonus bMagicAtkDef,4;
+               bonus3 bSubRace,RC_All,4,BF_MAGIC;
                if (.@g >= ENCHANTGRADE_A) {
                   bonus2 bMagicAddClass,Class_All,7;
                }
@@ -160746,17 +160747,17 @@ Body:
       if (.@g >= ENCHANTGRADE_D) {
          bonus bDef,5*(.@r/2);
          bonus bHealPower2,2*(.@r/2);
-         bonus bNearAtkDef,80*((.@r/4))/(((.@r/4))+400); bonus bLongAtkDef,80*((.@r/4))/(((.@r/4))+400);
+         bonus3 bSubRace,RC_All,80*((.@r/4))/(((.@r/4))+400),BF_WEAPON;
          if (.@g >= ENCHANTGRADE_C) {
             bonus bDef,7*(.@r/2);
             bonus bHealPower2,3*(.@r/2);
-            bonus bNearAtkDef,80*(2*(.@r/4))/((2*(.@r/4))+400); bonus bLongAtkDef,80*(2*(.@r/4))/((2*(.@r/4))+400);
+            bonus3 bSubRace,RC_All,80*(2*(.@r/4))/((2*(.@r/4))+400),BF_WEAPON;
             if (.@g >= ENCHANTGRADE_B) {
                bonus bMaxHPrate,(.@r/3);
-               bonus bNearAtkDef,80*(3*(.@r/4))/((3*(.@r/4))+400); bonus bLongAtkDef,80*(3*(.@r/4))/((3*(.@r/4))+400);
+               bonus3 bSubRace,RC_All,80*(3*(.@r/4))/((3*(.@r/4))+400),BF_WEAPON;
                if (.@g >= ENCHANTGRADE_A) {
                   bonus bMaxHPrate,2*(.@r/3);
-                  bonus bNearAtkDef,80*(4*(.@r/4))/((4*(.@r/4))+400); bonus bLongAtkDef,80*(4*(.@r/4))/((4*(.@r/4))+400);
+                  bonus3 bSubRace,RC_All,80*(4*(.@r/4))/((4*(.@r/4))+400),BF_WEAPON;
                }
             }
          }
@@ -160930,18 +160931,18 @@ Body:
       if (.@g >= ENCHANTGRADE_D) {
          bonus bSPrecovRate,2*(.@r/2);
          bonus bHealPower,(.@r/2);
-         bonus bMagicAtkDef,80*((.@r/3))/(((.@r/3))+400);
+         bonus3 bSubRace,RC_All,80*((.@r/3))/(((.@r/3))+400),BF_MAGIC;
          if (.@g >= ENCHANTGRADE_C) {
             bonus bSPrecovRate,3*(.@r/2);
             bonus bHealPower,2*(.@r/2);
-            bonus bMagicAtkDef,80*(2*(.@r/3))/((2*(.@r/3))+400);
+            bonus3 bSubRace,RC_All,80*(2*(.@r/3))/((2*(.@r/3))+400),BF_MAGIC;
             if (.@g >= ENCHANTGRADE_B) {
                bonus bMaxSPrate,(.@r/2);
-               bonus bMagicAtkDef,80*(2*(.@r/3))/((2*(.@r/3))+400);
+               bonus3 bSubRace,RC_All,80*(2*(.@r/3))/((2*(.@r/3))+400),BF_MAGIC;
                bonus bHealPower,2*(.@r/4);
                if (.@g >= ENCHANTGRADE_A) {
                   bonus bMaxSPrate,2*(.@r/2);
-                  bonus bMagicAtkDef,80*(3*(.@r/3))/((3*(.@r/3))+400);
+                  bonus3 bSubRace,RC_All,80*(3*(.@r/3))/((3*(.@r/3))+400),BF_MAGIC;
                   bonus bHealPower,3*(.@r/4);
                }
             }
@@ -161250,7 +161251,8 @@ Body:
             bonus bInt,2;
             bonus bDex,2;
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 450270
     AegisName: D_Glacier_Armor
@@ -161871,8 +161873,8 @@ Body:
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
-      bonus bMagicAtkDef,3;
-      bonus bNearAtkDef,3; bonus bLongAtkDef,3;
+      bonus3 bSubRace,RC_All,3,BF_MAGIC;
+      bonus3 bSubRace,RC_All,3,BF_WEAPON;
       if (.@r>=7) {
          bonus bAspdRate,15;
          if (.@r>=9) {
@@ -161888,7 +161890,8 @@ Body:
             bonus2 bAddClass,Class_All,2;
             bonus2 bMagicAddClass,Class_All,2;
          }
-         bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+         bonus3 bSubRace,RC_All,2,BF_WEAPON;
+         bonus3 bSubRace,RC_All,2,BF_MAGIC;
       }
   - Id: 460098
     AegisName: Auto_Shield_C
@@ -162383,7 +162386,8 @@ Body:
             bonus bStr,2;
             bonus bDex,2;
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 470197
     AegisName: D_Glacier_Boots
@@ -163739,7 +163743,8 @@ Body:
                bonus bDex,5;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480346
     AegisName: Season_Hood_Summer
@@ -163783,7 +163788,8 @@ Body:
                bonus bDex,5;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480347
     AegisName: Season_Hood_Autumn
@@ -163828,7 +163834,8 @@ Body:
                bonus bDex,5;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480348
     AegisName: Season_Hood_Winter
@@ -163875,7 +163882,8 @@ Body:
                bonus bLuk,3;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480349
     AegisName: Circul_Of_Life_Spring
@@ -163920,7 +163928,8 @@ Body:
                bonus bDex,5;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480350
     AegisName: Circul_Of_Life_Summer
@@ -163965,7 +163974,8 @@ Body:
                bonus bDex,5;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480351
     AegisName: Circul_Of_Life_Autumn
@@ -164011,7 +164021,8 @@ Body:
                bonus bDex,5;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480352
     AegisName: Circul_Of_Life_Winter
@@ -164059,7 +164070,8 @@ Body:
                bonus bLuk,5;
             }
          }
-         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+         bonus3 bSubRace,RC_All,5,BF_WEAPON;
+         bonus3 bSubRace,RC_All,5,BF_MAGIC;
       }
   - Id: 480360
     AegisName: C_Big_Shuriken
@@ -165580,7 +165592,7 @@ Body:
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
       bonus bMaxHPrate,7;
-      bonus bNearAtkDef,1; bonus bLongAtkDef,1;
+      bonus3 bSubRace,RC_All,1,BF_WEAPON;
   - Id: 490134
     AegisName: Signet_Of_Con_Star
     Name: "Concentration Signet of Star [1]"
