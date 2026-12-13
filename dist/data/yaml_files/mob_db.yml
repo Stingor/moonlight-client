@@ -91692,3 +91692,602 @@ Body:
     Drops:
       - {Item: Piece_Of_Egg_Shell, Rate: 1785}
       - {Item: Bill_Of_Birds, Rate: 3570}
+  - Id: 31020
+    AegisName: MD_S_W_ALPHOCCIO
+    Name: Clown Alphoccio (jRO)
+    Level: 160
+    Hp: 1719764
+    BaseExp: 2751622
+    JobExp: 1788554
+    MvpExp: 2113018
+    Attack: 2641
+    Attack2: 3749
+    Defense: 48
+    MagicDefense: 30
+    Str: 219
+    Agi: 161
+    Vit: 130
+    Int: 107
+    Dex: 270
+    Luk: 99
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Wind
+    ElementLevel: 4
+    AttackDelay: 76
+    AttackMotion: 864
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31021
+    AegisName: MD_S_W_CELIA
+    Name: Professor Celia (jRO)
+    Level: 160
+    Hp: 1699241
+    BaseExp: 2718786
+    JobExp: 1767211
+    MvpExp: 2513654
+    Attack: 2481
+    Attack2: 3114
+    Defense: 51
+    MagicDefense: 32
+    Str: 165
+    Agi: 148
+    Vit: 171
+    Int: 155
+    Dex: 267
+    Luk: 85
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 1152
+    AttackMotion: 864
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31022
+    AegisName: MD_S_W_CHEN
+    Name: Champion Chen (jRO)
+    Level: 160
+    Hp: 1876569
+    Sp: 5000
+    BaseExp: 3002510
+    JobExp: 1951632
+    MvpExp: 2556784
+    Attack: 3617
+    Attack2: 1947
+    Defense: 50
+    MagicDefense: 28
+    Str: 180
+    Agi: 165
+    Vit: 165
+    Int: 50
+    Dex: 298
+    Luk: 66
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Water
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 76
+    AttackMotion: 768
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31023
+    AegisName: MD_S_W_EREMES
+    Name: Assassin Cross Eremes (jRO)
+    Level: 99
+    Hp: 1868024
+    BaseExp: 2988838
+    JobExp: 1942745
+    MvpExp: 2041700
+    Attack: 4189
+    Attack2: 8289
+    Defense: 36
+    MagicDefense: 22
+    Str: 211
+    Agi: 338
+    Vit: 114
+    Int: 83
+    Dex: 338
+    Luk: 60
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Poison
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 76
+    AttackMotion: 384
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31024
+    AegisName: MD_S_W_FLAMEL
+    Name: Creator Flamel (jRO)
+    Level: 160
+    Hp: 1868024
+    BaseExp: 2988838
+    JobExp: 1942745
+    MvpExp: 2611785
+    Attack: 2355
+    Attack2: 2514
+    Defense: 50
+    MagicDefense: 33
+    Str: 159
+    Agi: 175
+    Vit: 157
+    Int: 170
+    Dex: 237
+    Luk: 71
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Fire
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 1152
+    AttackMotion: 864
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31025
+    AegisName: MD_S_W_GERTIE
+    Name: Stalker Gertie (jRO)
+    Level: 160
+    Hp: 1791748
+    BaseExp: 2866797
+    JobExp: 1863418
+    MvpExp: 2210349
+    Attack: 6162
+    Attack2: 1274
+    Defense: 48
+    MagicDefense: 28
+    Str: 217
+    Agi: 315
+    Vit: 127
+    Int: 51
+    Dex: 333
+    Luk: 61
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Poison
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 76
+    AttackMotion: 864
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31026
+    AegisName: MD_S_W_HARWORD
+    Name: Whitesmith Howard (jRO)
+    Level: 99
+    Hp: 2980889
+    BaseExp: 4769422
+    JobExp: 3100124
+    MvpExp: 2001170
+    Attack: 7822
+    Attack2: 8251
+    Defense: 38
+    MagicDefense: 22
+    Str: 275
+    Agi: 148
+    Vit: 156
+    Int: 72
+    Dex: 266
+    Luk: 60
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Earth
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 76
+    AttackMotion: 384
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31027
+    AegisName: MD_S_W_KATRINN
+    Name: High Wizard Kathryne (jRO)
+    Level: 99
+    Hp: 1987259
+    BaseExp: 3179614
+    JobExp: 2066749
+    MvpExp: 2004100
+    Attack: 1197
+    Attack2: 4394
+    Defense: 37
+    MagicDefense: 28
+    Str: 165
+    Agi: 190
+    Vit: 142
+    Int: 236
+    Dex: 299
+    Luk: 93
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Ghost
+    ElementLevel: 3
+    AttackDelay: 1152
+    AttackMotion: 384
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31028
+    AegisName: MD_S_W_MAGALETA
+    Name: High Priest Margaretha (jRO)
+    Level: 99
+    Hp: 2119743
+    BaseExp: 3391589
+    JobExp: 2204533
+    MvpExp: 2128500
+    Attack: 4688
+    Attack2: 5580
+    Defense: 38
+    MagicDefense: 27
+    Str: 172
+    Agi: 150
+    Vit: 164
+    Int: 203
+    Dex: 233
+    Luk: 88
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Holy
+    ElementLevel: 4
+    WalkSpeed: 125
+    AttackDelay: 1152
+    AttackMotion: 384
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31029
+    AegisName: MD_S_W_RANDEL
+    Name: Paladin Randel (jRO)
+    Level: 160
+    Hp: 3033882
+    BaseExp: 4854211
+    JobExp: 3155237
+    MvpExp: 2310750
+    Attack: 5537
+    Attack2: 3017
+    Defense: 52
+    MagicDefense: 30
+    Str: 291
+    Agi: 155
+    Vit: 201
+    Int: 101
+    Dex: 265
+    Luk: 66
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Holy
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 76
+    AttackMotion: 864
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31030
+    AegisName: MD_S_W_SEYREN
+    Name: Lord Knight Seyren (jRO)
+    Level: 99
+    Hp: 2066750
+    BaseExp: 3306800
+    JobExp: 2149420
+    MvpExp: 2417800
+    Attack: 7238
+    Attack2: 11040
+    Defense: 39
+    MagicDefense: 23
+    Str: 303
+    Agi: 165
+    Vit: 181
+    Int: 110
+    Dex: 267
+    Luk: 66
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Fire
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 76
+    AttackMotion: 384
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31031
+    AegisName: MD_S_W_SHECIL
+    Name: Sniper Cecil (jRO)
+    Level: 99
+    Hp: 1828278
+    BaseExp: 2925245
+    JobExp: 1901409
+    MvpExp: 2046500
+    Attack: 4892
+    Attack2: 9113
+    Defense: 38
+    MagicDefense: 24
+    Str: 176
+    Agi: 258
+    Vit: 155
+    Int: 132
+    Dex: 464
+    Luk: 95
+    AttackRange: 14
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Wind
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 76
+    AttackMotion: 384
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31032
+    AegisName: MD_S_W_TRENTINI
+    Name: Gypsy Trentini (jRO)
+    Level: 160
+    Hp: 1719764
+    BaseExp: 2751622
+    JobExp: 1788554
+    MvpExp: 2231879
+    Attack: 2016
+    Attack2: 4036
+    Defense: 50
+    MagicDefense: 35
+    Str: 167
+    Agi: 247
+    Vit: 165
+    Int: 217
+    Dex: 233
+    Luk: 61
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Wind
+    ElementLevel: 4
+    AttackDelay: 76
+    AttackMotion: 864
+    DamageMotion: 288
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31033
+    AegisName: MD_S_BEELZEBUB_
+    Name: Beelzebub (jRO)
+    Level: 98
+    Hp: 2121951
+    BaseExp: 3395122
+    JobExp: 2206829
+    MvpExp: 3333333
+    Attack: 10000
+    Attack2: 13410
+    Defense: 40
+    MagicDefense: 29
+    Str: 178
+    Agi: 236
+    Vit: 200
+    Int: 250
+    Dex: 327
+    Luk: 66
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demon
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 212
+    AttackMotion: 504
+    DamageMotion: 432
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31034
+    AegisName: MM_MOROCC_ADT2
+    Name: Morocc Adult (jRO)
+    Level: 175
+    Hp: 994221
+    Attack: 4715
+    Attack2: 6924
+    Defense: 36
+    MagicDefense: 25
+    Str: 122
+    Agi: 103
+    Vit: 12
+    Int: 106
+    Dex: 269
+    Luk: 51
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Element: Fire
+    ElementLevel: 3
+    WalkSpeed: 200
+    AttackDelay: 750
+    AttackMotion: 510
+    DamageMotion: 500
+    Ai: 04
+    Class: Boss
+    Modes: {Mvp: true, Detector: true}
+  - Id: 31035
+    AegisName: MOROCC2
+    Name: Satan Morocc (jRO)
+    Level: 99
+    Hp: 2033178
+    BaseExp: 3253085
+    JobExp: 2114505
+    Attack: 32000
+    Attack2: 32001
+    Defense: 34
+    MagicDefense: 24
+    Str: 165
+    Agi: 182
+    Vit: 180
+    Int: 225
+    Dex: 270
+    Luk: 89
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demon
+    Element: Dark
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 312
+    AttackMotion: 624
+    DamageMotion: 432
+    Ai: 21
+    Class: Boss
+  - Id: 31036
+    AegisName: RANDGRIS2
+    Name: Valkyrie Randgris (jRO)
+    Level: 99
+    Hp: 1415370
+    BaseExp: 2264592
+    JobExp: 1471985
+    MvpExp: 1427450
+    Attack: 5560
+    Attack2: 9980
+    Defense: 36
+    MagicDefense: 30
+    Str: 196
+    Agi: 131
+    Vit: 125
+    Int: 276
+    Dex: 401
+    Luk: 156
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Angel
+    Element: Holy
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 576
+    AttackMotion: 576
+    DamageMotion: 480
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31037
+    AegisName: THANATOS2
+    Name: Thanatos Phantom (jRO)
+    Level: 99
+    Hp: 638422
+    BaseExp: 1021475
+    JobExp: 663959
+    MvpExp: 1833000
+    Attack: 3812
+    Attack2: 7483
+    Defense: 31
+    MagicDefense: 22
+    Str: 100
+    Agi: 129
+    Vit: 30
+    Int: 86
+    Dex: 247
+    Luk: 32
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demon
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 120
+    AttackDelay: 115
+    AttackMotion: 816
+    DamageMotion: 504
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 31038
+    AegisName: XM_CELINE_KIMI2
+    Name: Celine Kimi (jRO)
+    Level: 160
+    Hp: 4508818
+    BaseExp: 7214109
+    JobExp: 4689171
+    MvpExp: 444444
+    Attack: 6666
+    Attack2: 6666
+    Defense: 44
+    MagicDefense: 44
+    Str: 144
+    Agi: 166
+    Vit: 44
+    Int: 444
+    Dex: 166
+    Luk: 166
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Undead
+    Element: Ghost
+    WalkSpeed: 100
+    AttackDelay: 768
+    AttackMotion: 1056
+    DamageMotion: 480
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}

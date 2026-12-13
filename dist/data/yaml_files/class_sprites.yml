@@ -4342,6 +4342,19 @@ classes:
   19028: {sprite: "girl2"}
   19029: {sprite: "kocot"}
   19030: {sprite: "librarymaster"}
+  19031: {sprite: "4_EP16_SKIA_2"}
+  19032: {sprite: "4_F_ARUNA_POP_2"}
+  19033: {sprite: "4_HUGIN"}
+  19034: {sprite: "4_jp_16th"}
+  19035: {sprite: "4_JP_16TH_2"}
+  19036: {sprite: "4_JP_19TH"}
+  19037: {sprite: "4_jp_2022evt"}
+  19038: {sprite: "4_MUNIN"}
+  19039: {sprite: "ab_king_mob"}
+  19040: {sprite: "ab_king_npc"}
+  19041: {sprite: "ab_princess_1"}
+  19042: {sprite: "ab_princess_2"}
+  19043: {sprite: "ab_queen_2_npc"}
   20061: {sprite: "BAPHOMET_I"}
   20062: {sprite: "BAPHOMET_"}
   20063: {sprite: "VAGABOND_WOLF"}
@@ -4697,6 +4710,8 @@ classes:
   20698: {sprite: "assistant"}
   20699: {sprite: "ep17_2_vellare"}
   20700: {sprite: "beta_scissore_ng"}
+  20701: {sprite: "ab_princess_1"}
+  20702: {sprite: "ab_princess_2"}
   20773: {sprite: "EMPATHIZER"}
   20774: {sprite: "HAPPY_GIVER"}
   20775: {sprite: "THA_ANGER", shadow: 1.5}
@@ -5974,3 +5989,24 @@ classes:
   31017: {sprite: "usagi_pet"}
   31018: {sprite: "zenorc_anniv"}
   31019: {sprite: "백소진"}
+  31020: {sprite: "MD_S_W_ALPHOCCIO"}
+  31021: {sprite: "MD_S_W_CELIA"}
+  31022: {sprite: "MD_S_W_CHEN"}
+  31023: {sprite: "MD_S_W_EREMES"}
+  31024: {sprite: "MD_S_W_FLAMEL"}
+  31025: {sprite: "MD_S_W_GERTIE"}
+  31026: {sprite: "MD_S_W_HARWORD"}
+  31027: {sprite: "MD_S_W_KATRINN"}
+  31028: {sprite: "MD_S_W_MAGALETA"}
+  31029: {sprite: "MD_S_W_RANDEL"}
+  31030: {sprite: "MD_S_W_SEYREN"}
+  31031: {sprite: "MD_S_W_SHECIL"}
+  31032: {sprite: "MD_S_W_TRENTINI"}
+  31033: {sprite: "MD_S_BEELZEBUB_"}
+  31034: {sprite: "MM_MOROCC_ADT2"}
+  31035: {sprite: "morocc2"}
+  31036: {sprite: "randgris2"}
+  31037: {sprite: "thanatos2"}
+  31038: {sprite: "XM_CELINE_KIMI2"}
+  31039: {sprite: "VR_POPE"}
+  31040: {sprite: "ab_king_mob"}
