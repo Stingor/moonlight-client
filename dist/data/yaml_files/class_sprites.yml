@@ -3323,6 +3323,8 @@ classes:
   3728: {sprite: "zombie"}
   3729: {sprite: "poison_spore"}
   3731: {sprite: "SCATLETON"}
+  3732: {sprite: "JP_ABYSS_BOSS_1"}
+  3733: {sprite: "JP_ABYSS_BOSS_2"}
   3734: {sprite: "ORC_XMAS"}
   3735: {sprite: "Poring_"}
   3736: {sprite: "cowraiders1"}
@@ -3355,6 +3357,7 @@ classes:
   3763: {sprite: "ILL_ARCHER_SKELETON"}
   3764: {sprite: "ILL_HIGHWIZARD"}
   3765: {sprite: "ILL_FURY_HERO"}
+  3786: {sprite: "turpeco"}
   3787: {sprite: "ARCLOUSE"}
   3788: {sprite: "CRAMP"}
   3789: {sprite: "escaped_letter"}
@@ -3940,6 +3943,8 @@ classes:
   10260: {sprite: "4_m_dragonhat"}
   10270: {sprite: "4_firering"}
   10271: {sprite: "4_SCATLETON"}
+  10272: {sprite: "JP_ABYSS_BOSS_1"}
+  10273: {sprite: "JP_ABYSS_BOSS_2"}
   10280: {sprite: "4_JJAK"}
   10281: {sprite: "4_M_SNOWMAN_B"}
   10282: {sprite: "4_M_SNOWMAN_R"}
@@ -4529,6 +4534,8 @@ classes:
   20424: {sprite: "moonlight"}
   20425: {sprite: "phreeoni"}
   20426: {sprite: "INVISIBLE"}
+  20491: {sprite: "JP_ABYSS_BOSS_1"}
+  20492: {sprite: "JP_ABYSS_BOSS_2"}
   20516: {sprite: "BONE_FERUS"}
   20517: {sprite: "BONE_ACIDUS"}
   20518: {sprite: "LUDE"}

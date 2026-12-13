@@ -11261,7 +11261,20 @@ Body:
     EquipLevelMin: 95
     Refineable: true
     Script: |
-      bonus bMatk,125; if(BaseLevel>104) { bonus bHealPower,(min(175,BaseLevel)/5)-20; if(getrefine()>=6) { bonus bDelayrate,-25; bonus2 bSkillUseSP,"PR_STRECOVERY",-60; bonus2 bSkillUseSP,"PR_SLOWPOISON",-60; bonus2 bSkillUseSP,"PR_LEXAETERNA",-60; } }
+      bonus bMatk,125;
+      if(BaseLevel>104) {
+         bonus bHealPower,(min(175,BaseLevel)/5)-20;
+         if(getrefine()>=6) {
+            bonus bDelayrate,-25;
+            bonus2 bSkillUseSP,"PR_STRECOVERY",-60;
+            bonus2 bSkillUseSP,"PR_SLOWPOISON",-60;
+            bonus2 bSkillUseSP,"PR_LEXAETERNA",-60;
+         }
+      }
+      if (getrefine()>=6) {
+         bonus2 bSkillDelay,"PR_GLORIA",-3000;
+         bonus2 bSkillDelay,"PR_STRECOVERY",-10000;
+      }
   - Id: 1587
     AegisName: Velum_Encyclopedia
     Name: Vellum Great Encyclopedia
@@ -18052,6 +18065,9 @@ Body:
     EquipLevelMin: 65
     Refineable: true
     View: 3
+    Script: |
+      bonus2 bSubEle,Ele_Fire,5;
+      bonus2 bSubRace,RC_Demon,-5;
   - Id: 2160
     AegisName: Giant_Shield
     Name: "Giant Shield [1]"
@@ -18113,6 +18129,9 @@ Body:
     EquipLevelMin: 65
     Refineable: true
     View: 3
+    Script: |
+      bonus2 bSubEle,Ele_Water,5;
+      bonus2 bSubRace,RC_Brute,-5;
   - Id: 2164
     AegisName: Sombre_Shield
     Name: "Bull Son Shield [1]"
@@ -18141,6 +18160,9 @@ Body:
     EquipLevelMin: 65
     Refineable: true
     View: 3
+    Script: |
+      bonus2 bSubEle,Ele_Earth,5;
+      bonus2 bSubRace,RC_Plant,-5;
   - Id: 2166
     AegisName: Exorcism_Bible_
     Name: "Devil's Bible Drive [1]"
@@ -18272,6 +18294,9 @@ Body:
     EquipLevelMin: 65
     Refineable: true
     View: 3
+    Script: |
+      bonus2 bSubEle,Ele_Holy,5;
+      bonus2 bSubRace,RC_Dragon,-5;
   - Id: 2175
     AegisName: Esprit_Shield
     Name: "Spirit Shield [1]"
@@ -18285,6 +18310,9 @@ Body:
     EquipLevelMin: 65
     Refineable: true
     View: 3
+    Script: |
+      bonus2 bSubEle,Ele_Ghost,5;
+      bonus2 bSubRace,RC_Angel,-5;
   - Id: 2176
     AegisName: Dark_Book
     Name: "Black Book [1]"
@@ -20169,6 +20197,8 @@ Body:
     Gender: Female
     Locations: {Armor: true}
     Refineable: true
+    Script: |
+      bonus bMdef,15;
     EquipScript: |
       setoption Option_Wedding,1;
     UnEquipScript: |
@@ -22098,6 +22128,7 @@ Body:
     Refineable: true
     Script: |
       bonus bMdef,10;
+      bonus5 bAutoSpellWhenHit,"AS_CLOAKING",max(2,getskilllv("AS_CLOAKING")),100,BF_MAGIC,0;
   - Id: 2487
     AegisName: Vital_Tree_Shoes_
     Name: "Vital Tree Shoes [1]"
@@ -23466,6 +23497,9 @@ Body:
     Locations: {Garment: true}
     EquipLevelMin: 50
     Refineable: true
+    Script: |
+      skill "AS_CLOAKING",1;
+      bonus2 bSubRace,RC_DemiHuman,5;
   - Id: 2593
     AegisName: Flow_Manteau
     Name: "Flow Manteau [1]"
@@ -23478,6 +23512,9 @@ Body:
     Locations: {Garment: true}
     EquipLevelMin: 65
     Refineable: true
+    Script: |
+      bonus2 bSubRace,RC_Brute,-5;
+      bonus2 bSubEle,Ele_Water,5;
   - Id: 2594
     AegisName: Wrapping_Manteau
     Name: "Wrapping Manteau [1]"
@@ -26091,6 +26128,9 @@ Body:
     Buy: 500
     Sell: 250
     Locations: {Both_Accessory: true}
+    Script: |
+      skill "AL_HEAL",1;
+      skill "AL_TELEPORT",1;
   - Id: 2833
     AegisName: Odins_Recall
     Name: Odin's Recall
@@ -35967,7 +36007,8 @@ Body:
     Buy: 20
     Sell: 10
     Weight: 10
-    Script: "\n"
+    Script: |
+      bonus2 bSkillDelay,"AL_HEAL",-3000;
   - Id: 4804
     AegisName: Coluceo_Heal30
     Name: Catholic1Lv.
@@ -44850,6 +44891,8 @@ Body:
     Locations: {Head_Top: true}
     Refineable: true
     View: 537
+    Script: |
+      bonus3 bAutoSpellWhenHit,"AL_HEAL",1,20;
   - Id: 5552
     AegisName: Fest_Lord_Circlet
     Name: Festival Grand Circlet
@@ -45689,6 +45732,8 @@ Body:
     Locations: {Head_Mid: true}
     EquipLevelMin: 45
     View: 169
+    Script: |
+      bonus bFlee,5;
   - Id: 5616
     AegisName: F_Fish_On_Head_
     Name: F Fish On Head
@@ -45853,6 +45898,10 @@ Body:
     Defense: 3
     Locations: {Head_Top: true}
     View: 314
+    Script: |
+      bonus bSpeedRate,25;
+      bonus bAspdRate,10;
+      bonus bVariableCastrate,-25;
   - Id: 5629
     AegisName: F_Vacation_Hat
     Name: "F Vacation Hat [1]"
@@ -45880,6 +45929,9 @@ Body:
     EquipLevelMin: 10
     Refineable: true
     View: 211
+    Script: |
+      bonus2 bSubRace,RC_Demon,5;
+      bonus2 bSubRace,RC_Undead,5;
   - Id: 5631
     AegisName: F_Water_Lily_Crown
     Name: "F Water Lily Crown [1]"
@@ -45930,6 +45982,9 @@ Body:
     EquipLevelMin: 30
     Refineable: true
     View: 318
+    Script: |
+      bonus4 bAutoSpell,"SA_DELUGE",2,30,0;
+      bonus4 bAutoSpell,"WZ_WATERBALL",3,30,1;
   - Id: 5635
     AegisName: F_Dragon_Skull
     Name: F Dragon Skull
@@ -45942,6 +45997,8 @@ Body:
     EquipLevelMin: 50
     Refineable: true
     View: 319
+    Script: |
+      bonus2 bSubRace,RC_Dragon,5;
   - Id: 5636
     AegisName: F_Ramen_Hat
     Name: F Ramen Hat
@@ -48239,6 +48296,14 @@ Body:
     Locations: {Head_Low: true, Head_Mid: true, Head_Top: true}
     EquipLevelMin: 20
     View: 303
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubEle,Ele_Fire,5;
+      bonus2 bSubEle,Ele_Water,5;
+      bonus2 bSubEle,Ele_Wind,5;
+      bonus2 bSubEle,Ele_Ghost,10;
+      bonus2 bAddEle,Ele_Ghost,50;
+      bonus2 bAddRace,RC_DemiHuman,50;
   - Id: 5815
     AegisName: Classic_Hat_J
     Name: Classic Hat
@@ -48420,6 +48485,10 @@ Body:
     EquipLevelMin: 60
     Refineable: true
     View: 67
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
   - Id: 5831
     AegisName: Woe_Big_Sis_Ribbon
     Name: Woe Big Sis Ribbon
@@ -48431,6 +48500,10 @@ Body:
     EquipLevelMin: 60
     Refineable: true
     View: 28
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
   - Id: 5832
     AegisName: Woe_Vane_Hairpin
     Name: Woe Vane Hairpin
@@ -48442,6 +48515,10 @@ Body:
     EquipLevelMin: 60
     Refineable: true
     View: 313
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
   - Id: 5833
     AegisName: Woe_Picnic_Hat
     Name: Woe Picnic Hat
@@ -48453,6 +48530,10 @@ Body:
     EquipLevelMin: 60
     Refineable: true
     View: 117
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
   - Id: 5834
     AegisName: Woe_Crown
     Name: Woe Crown
@@ -48464,6 +48545,10 @@ Body:
     EquipLevelMin: 60
     Refineable: true
     View: 45
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
   - Id: 5835
     AegisName: Woe_Tiara
     Name: Woe Tiara
@@ -48475,6 +48560,10 @@ Body:
     EquipLevelMin: 60
     Refineable: true
     View: 19
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
   - Id: 5836
     AegisName: Woe_Boys_Cap
     Name: Woe Boys Cap
@@ -48486,6 +48575,10 @@ Body:
     EquipLevelMin: 60
     Refineable: true
     View: 102
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
   - Id: 5837
     AegisName: Woe_Sunglass
     Name: Woe Sunglass
@@ -48496,6 +48589,10 @@ Body:
     Locations: {Head_Mid: true}
     EquipLevelMin: 70
     View: 12
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,2;
+      bonus2 bSubRace,RC_Player_Human,2;
+      bonus2 bSubRace,RC_Player_Doram,2;
   - Id: 5838
     AegisName: Woe_Fin_Helm
     Name: Woe Fin Helm
@@ -48506,6 +48603,10 @@ Body:
     Locations: {Head_Mid: true}
     EquipLevelMin: 70
     View: 100
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,2;
+      bonus2 bSubRace,RC_Player_Human,2;
+      bonus2 bSubRace,RC_Player_Doram,2;
   - Id: 5839
     AegisName: Woe_Blush
     Name: Woe Blush
@@ -48516,6 +48617,10 @@ Body:
     Locations: {Head_Mid: true}
     EquipLevelMin: 70
     View: 125
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,2;
+      bonus2 bSubRace,RC_Player_Human,2;
+      bonus2 bSubRace,RC_Player_Doram,2;
   - Id: 5840
     AegisName: Woe_Elven_Ears
     Name: Woe Elven Ears
@@ -48526,6 +48631,10 @@ Body:
     Locations: {Head_Mid: true}
     EquipLevelMin: 70
     View: 73
+    Script: |
+      bonus2 bSubRace,RC_DemiHuman,2;
+      bonus2 bSubRace,RC_Player_Human,2;
+      bonus2 bSubRace,RC_Player_Doram,2;
   - Id: 5841
     AegisName: Shaman_Hat_
     Name: "Shaman Hat [1]"
@@ -49069,6 +49178,7 @@ Body:
       bonus bDelayrate,-9;
       bonus2 bSkillUseSP,"KN_BOWLINGBASH",16;
       if (getrefine()>=9) {
+         bonus2 bSkillAtk,"KN_BOWLINGBASH",30;
          bonus2 bSkillAtk,"LK_SPIRALPIERCE",50;
          bonus2 bSkillAtk,"KN_BOWLINGBASH",50;
       }
@@ -53650,6 +53760,8 @@ Body:
     Buy: 20
     Sell: 10
     Weight: 100
+    Script: |
+      bonus bAspd,1;
   - Id: 6909
     AegisName: Actinidia_Cat_Fruit
     Name: Actinidia Cat Fruit
@@ -60485,6 +60597,15 @@ Body:
     Type: PetEgg
     Buy: 20
     Sell: 10
+  - Id: 9160
+    AegisName: Thanatos_Egg
+    Name: Thanatos Phantom Egg
+  - Id: 9163
+    AegisName: Morocc_Egg
+    Name: Satan Morocc Egg
+  - Id: 9165
+    AegisName: Mm_Morocc_Adt_Egg
+    Name: Despair God Morocc Egg
   - Id: 9169
     AegisName: C_Tower_Manager_Egg
     Name: Clock Tower Manager Egg
@@ -60503,6 +60624,12 @@ Body:
     Type: PetEgg
     Buy: 20
     Sell: 10
+  - Id: 9172
+    AegisName: Knight_Of_Windstorm_Egg
+    Name: Stormy Knight Egg
+  - Id: 9173
+    AegisName: Pitaya_Boss_Egg
+    Name: Boss Pitaya Egg
   - Id: 9187
     AegisName: Skeggiold_Egg
     Name: Skeggiold Egg
@@ -60818,6 +60945,27 @@ Body:
     AegisName: Ep_17_2_C_Admin2_Acc
     Name: Little Headdress Alpha
     Type: PetArmor
+  - Id: 10046
+    AegisName: Cat_Crown
+    Name: Cat Crown
+  - Id: 10047
+    AegisName: BowTie
+    Name: Bow Tie
+  - Id: 10526
+    AegisName: Costama_Egg77
+    Name: Costama Egg Spring Party III
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 10571
+    AegisName: Costama_Egg93_1
+    Name: Costama Egg Hair Collection VI (Light)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 10626
+    AegisName: Costama_Egg105_2
+    Name: Costama Egg Hair Collection VII (Dark)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 11000
     AegisName: Prontera_Book_01
     Name: History book of Prontera
@@ -71297,6 +71445,22 @@ Body:
     Locations: {Right_Hand: true}
     WeaponLevel: 3
     Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bBaseAtk,(.@r/3)*40;
+      bonus bMatk,(.@r/3)*40;
+      if (.@r>=6) {
+         bonus2 bAddSize,Size_Medium,8;
+         bonus2 bMagicAddSize,Size_Medium,8;
+         autobonus "{ bonus bNoSizeFix; }",10,5000;
+      }
+      if (.@r>=9) {
+         bonus2 bAddSize,Size_Medium,20;
+         bonus2 bMagicAddSize,Size_Medium,20;
+      }
+      if (getallrefine() >= 24) {
+         bonus bNoSizeFix;
+      }
   - Id: 13050
     AegisName: P_Dagger1
     Name: Eden Dagger I
@@ -71356,6 +71520,9 @@ Body:
     Jobs: {Alchemist: true, Archer: true, Assassin: true, BardDancer: true, Blacksmith: true, Crusader: true, Hunter: true, Knight: true, Mage: true, Merchant: true, Ninja: true, Rogue: true, Sage: true, SoulLinker: true, Swordman: true, Thief: true, Wizard: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
+    Script: |
+      bonus bSPDrainValue,3;
+      bonus bMaxSPrate,10;
   - Id: 13054
     AegisName: F_Combat_Knife_C
     Name: Combat Knife
@@ -71368,6 +71535,13 @@ Body:
     Jobs: {Alchemist: true, Archer: true, Assassin: true, BardDancer: true, Blacksmith: true, Crusader: true, Hunter: true, Knight: true, Mage: true, Merchant: true, Ninja: true, Rogue: true, Sage: true, SoulLinker: true, Swordman: true, Thief: true, Wizard: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
+    Script: |
+      bonus bIgnoreDefRace,RC_DemiHuman;
+      bonus bIgnoreDefRace,RC_Player_Human;
+      bonus2 bSubRace,RC_DemiHuman,10;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus bSPDrainValue,3;
+      bonus bMaxSPrate,10;
   - Id: 13055
     AegisName: F_Asura_C
     Name: Asura
@@ -71380,6 +71554,8 @@ Body:
     Jobs: {Ninja: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 1
+    Script: |
+      bonus bMatkRate,15;
   - Id: 13056
     AegisName: F_Counter_Dagger_C
     Name: Counter Dagger
@@ -71392,6 +71568,8 @@ Body:
     Jobs: {Mage: true, Sage: true, SoulLinker: true, Wizard: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
+    Script: |
+      bonus bCritical,90;
   - Id: 13057
     AegisName: E_Moonlight_Sword_C
     Name: Moonlight Sword
@@ -71457,7 +71635,12 @@ Body:
     EquipLevelMin: 102
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus2 bSkillAtk,"RG_BACKSTAP",30+(.@r*2); bonus bMatkRate,(.@r*3);
+      .@r = getrefine();
+      bonus2 bSkillAtk,"RG_BACKSTAP",30+(.@r*2);
+      bonus bMatkRate,(.@r*3);
+      if (.@r>=6) {
+         bonus2 bSkillAtk,"RG_BACKSTAP",(.@r-5)*2;
+      }
   - Id: 13062
     AegisName: Ancient_Dagger
     Name: Ancient Dagger
@@ -71654,6 +71837,8 @@ Body:
     WeaponLevel: 4
     EquipLevelMin: 55
     Refineable: true
+    Script: |
+      bonus bCritical,90;
   - Id: 13074
     AegisName: Ninja_Cutter
     Name: Ninja Sword Prototype
@@ -75234,6 +75419,12 @@ Body:
     Locations: {Right_Hand: true}
     WeaponLevel: 1
     Refineable: true
+    Script: |
+      bonus bMaxHP,200;
+      bonus bMaxSP,100;
+      .@b = BaseLevel/10;
+      bonus bMaxHP,-40*.@b;
+      bonus bMaxSP,-20*.@b;
   - Id: 13434
     AegisName: P_Saber3
     Name: Eden Saber III
@@ -75597,7 +75788,20 @@ Body:
     EquipLevelMin: 130
     Refineable: true
     Script: |
-      bonus bMatk,150; .@r = getrefine(); bonus3 bAutoSpell,"MG_FIREBALL",min(.@r,10),1; /* unknown rate */ if (.@r >= 7) { bonus bAspdRate,7; if (.@r >= 9) { bonus2 bSkillAtk,"MG_FIREBALL",30; if (getallrefine() >= 22) { bonus3 bAutoSpell,"WZ_FIREPILLAR",3,1; /* unknown rate */ } } }
+      bonus bMatk,150;
+      .@r = getrefine();
+      bonus3 bAutoSpell,"MG_FIREBALL",min(.@r,10),1;
+      /* unknown rate */ if (.@r >= 7) {
+         bonus bAspdRate,7;
+         if (.@r >= 9) {
+            bonus2 bSkillAtk,"MG_FIREBALL",30;
+            if (getallrefine() >= 22) {
+               bonus3 bAutoSpell,"WZ_FIREPILLAR",3,40;
+               bonus3 bAutoSpell,"WZ_FIREPILLAR",3,1;
+               /* unknown rate */
+            }
+         }
+      }
   - Id: 13500
     AegisName: Insurance60_Package
     Name: Life Insurrance Box
@@ -85597,6 +85801,17 @@ Body:
     Slots: 1
     Locations: {Armor: true}
     Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bHealPower,2;
+      bonus bHealPower2,.@r/2;
+      bonus bAddItemHealRate,.@r/2;
+      if (.@r>=5)
+         bonus bHealPower,2;
+      if (.@r>=7)
+         bonus bHealPower,3;
+      if (.@r>=9)
+         bonus bHealPower,3;
   - Id: 15058
     AegisName: Rider_Suit
     Name: "Rider Suit [1]"
@@ -85737,6 +85952,12 @@ Body:
     Defense: 12
     Locations: {Armor: true}
     Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bHPGainValue,100;
+      bonus2 bAddEle,Ele_Water,5;
+      if (.@r>=8)
+         bonus bMaxHP,300;
   - Id: 15070
     AegisName: Clothes_of_Happiness
     Name: "Clothes of Happiness [1]"
@@ -87118,6 +87339,49 @@ Body:
       bonus bLuk,5*(.@r/3);
       bonus2 bAddRace,RC_Angel,8*(.@r/4);
       bonus2 bAddRace,RC_Demon,8*(.@r/4);
+  - Id: 15421
+    AegisName: Triad_God_Mail_J_
+    Name: "Kuraokami's Feather Robe [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 900
+    Defense: 12
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 99
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMdef,10;
+      bonus bMaxHPrate,15;
+      bonus bMaxSPrate,15;
+      bonus bAspdRate,.@r;
+      if (.@r>=7)
+         bonus2 bAddRace,RC_All,10;
+      if (.@r>=9)
+         bonus2 bAddRace,RC_All,10;
+  - Id: 15422
+    AegisName: Triad_God_Mail_J
+    Name: "Old Feather Robe [1]"
+    Type: Armor
+    Buy: 45000
+    Sell: 9000
+    Weight: 900
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,5;
+      bonus bMaxSPrate,5;
+      bonus bAspdRate,.@r/3;
+      if (.@r>=7)
+         bonus2 bAddRace,RC_All,3;
+      if (.@r>=9)
+         bonus2 bAddRace,RC_All,3;
   - Id: 15825
     AegisName: C_Black_Musang_J
     Name: Costume Black Musang Hat
@@ -88127,7 +88391,10 @@ Body:
     EquipLevelMin: 120
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bAspd,(.@r/2); bonus2 bAddRace,RC_Undead,(3*.@r);
+      .@r = getrefine();
+      bonus bAspd,(.@r/2);
+      bonus2 bAddRace,RC_Undead,(3*.@r);
+      bonus2 bSkillAtk,"PR_MAGNUS",(3*.@r);
   - Id: 16088
     AegisName: Saphir_Hall_OS
     Name: "Sapphire Mace-OS [2]"
@@ -88181,7 +88448,16 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bUnbreakableWeapon; bonus bAspdRate,.@r; if (.@r>=9) { bonus2 bSkillAtk,"WS_CARTTERMINATION",15; } if (getallrefine() >= 22) {}
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus bAspdRate,.@r;
+      if (.@r>=9) {
+         bonus2 bSkillAtk,"WS_CARTTERMINATION",15;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"WS_CARTTERMINATION",15;
+      }
+      bonus2 bSkillAtk,"WS_CARTTERMINATION",10;
   - Id: 16093
     AegisName: Coolant_Injection
     Name: Coolant Injection
@@ -88235,7 +88511,16 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bUnbreakableWeapon; bonus bAspd,1; bonus bMatk,160+4*.@r; if (.@r>=9) { bonus2 bAddRace,RC_Undead,40; } if (getallrefine() >= 22) bonus3 bAutoSpell,"AL_HOLYLIGHT",max(2,getskilllv("AL_HOLYLIGHT")),50; /* Unknow Rates */
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus bAspd,1;
+      bonus bMatk,160+4*.@r;
+      if (.@r>=9) {
+         bonus2 bSkillAtk,"AL_HOLYLIGHT",40;
+         bonus2 bAddRace,RC_Undead,40;
+      }
+      if (getallrefine() >= 22) bonus3 bAutoSpell,"AL_HOLYLIGHT",max(2,getskilllv("AL_HOLYLIGHT")),50;
+      /* Unknow Rates */
   - Id: 16096
     AegisName: Bright_Pendulum
     Name: Bright Pendulum
@@ -96957,6 +97242,8 @@ Body:
     Locations: {Head_Low: true, Head_Mid: true}
     Refineable: true
     View: 802
+    Script: |
+      bonus3 bAutoSpellWhenHit,"MC_LOUD",1,5;
   - Id: 18650
     AegisName: RWC_Shouting_Mouth
     Name: RWC Shouting Mouth
@@ -96981,6 +97268,9 @@ Body:
     EquipLevelMin: 40
     Refineable: true
     View: 803
+    Script: |
+      bonus bBaseAtk,10;
+      autobonus "{ bonus bIgnoreDefClass,Class_Normal; }",30,7000,BF_WEAPON;
   - Id: 18652
     AegisName: Vanargand_Helm
     Name: "Vanargandr Helm [1]"
@@ -98519,6 +98809,15 @@ Body:
     Slots: 1
     Locations: {Head_Top: true}
     View: 908
+    Script: |
+      bonus bInt,1;
+      bonus bVit,2;
+      .@r = getrefine();
+      bonus2 bVariableCastrate,"PR_MAGNUS",-100;
+      bonus5 bAutoSpellWhenHit,"AL_HEAL",max(getskilllv("AL_HEAL"),1),50,BF_WEAPON|BF_MAGIC,0;
+      if (.@r>8) {
+         bonus2 bSkillAtk,"PR_MAGNUS",120;
+      }
   - Id: 18792
     AegisName: Idn_Sakkat
     Name: Indonesian Independence Sakkat
@@ -99756,7 +100055,12 @@ Body:
     Refineable: true
     View: 1073
     Script: |
-      bonus bInt,1; .@r = getrefine(); .@t = (.@r > 6 ? (.@r*2) : -((.@r/3*5))); bonus2 bSubSkill,"WZ_METEOR",20+.@t; 
+      bonus bInt,1;
+      .@r = getrefine();
+      .@t = (.@r > 6 ? (.@r*2) : -((.@r/3*5)));
+      bonus2 bSubSkill,"WZ_METEOR",20+.@t;
+      bonus2 bSubSkill,"WZ_METEOR",5;
+      bonus2 bSkillAtk,"WZ_METEOR",(.@r/3)*5;
   - Id: 18940
     AegisName: 10_Gallon_Hat_Of_Flame
     Name: 10 Gallon Hat Of Flame
@@ -99850,7 +100154,15 @@ Body:
     Refineable: true
     View: 623
     Script: |
-      bonus bAllStats,1; bonus bMdef,5; .@r = getrefine(); bonus bBaseAtk,4*.@r; bonus bAspd,.@r/5; bonus bMaxHPrate,.@r/2; bonus bMaxSPrate,.@r/2;
+      bonus bAllStats,1;
+      bonus bMdef,5;
+      .@r = getrefine();
+      bonus bBaseAtk,4*.@r;
+      bonus bAspd,.@r/5;
+      bonus bMaxHPrate,.@r/2;
+      bonus bMaxSPrate,.@r/2;
+      bonus2 bSkillAtk,"KN_BOWLINGBASH",20*.@r/2;
+      bonus2 bSkillAtk,"KN_PIERCE",15*.@r/2;
   - Id: 18972
     AegisName: Old_Mitra
     Name: "Old Mitra [1]"
@@ -112416,6 +112728,41 @@ Body:
       if (.@r>=7) {
          bonus bAspdRate,10;
       }
+  - Id: 22228
+    AegisName: Triad_God_Shoes_J_
+    Name: Dark Mitsuwa God Shoes
+    Type: Armor
+    Buy: 25000
+    Sell: 6250
+    Weight: 300
+    Defense: 6
+    Locations: {Shoes: true}
+    EquipLevelMin: 100
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMdef,10;
+      bonus2 bMagicAddClass,Class_Boss,15;
+      bonus bMatk,5*.@r;
+      bonus bAspdRate,.@r;
+      bonus2 bMagicAtkEle,Ele_Dark,3*.@r;
+      if (.@r>=10)
+         bonus2 bMagicAtkEle,Ele_Dark,50;
+  - Id: 22229
+    AegisName: Triad_God_Shoes_J
+    Name: Old Footwear
+    Type: Armor
+    Buy: 21000
+    Sell: 5250
+    Weight: 300
+    Defense: 5
+    Locations: {Shoes: true}
+    EquipLevelMin: 100
+    Refineable: true
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+    Script: |
+      .@r = getrefine();
+      bonus2 bMagicAddClass,Class_Boss,5+.@r;
   - Id: 22507
     AegisName: ShabbyOldScroll
     Name: Old Scroll
@@ -115858,6 +116205,10 @@ Body:
     Name: Small Flashlight
     Weight: 10
     Flags: {BuyingStore: true}
+  - Id: 25785
+    AegisName: Burnt_MemoryMedium_JP
+    Name: Burnt Memory Medium
+    Weight: 10
   - Id: 25786
     AegisName: Bio_Reseearch_Docu
     Name: Somatology Research Document
@@ -115866,6 +116217,9 @@ Body:
     AegisName: Bio_Test_Fragment
     Name: Somatology Experimental Fragment
     Flags: {BuyingStore: true}
+  - Id: 25788
+    AegisName: Aries_
+    Name: Aries Fragment
   - Id: 25809
     AegisName: Ein_REDIUM
     Name: Redium
@@ -115973,6 +116327,14 @@ Body:
     Sell: 600
     Weight: 10
     Flags: {BuyingStore: true}
+  - Id: 25911
+    AegisName: CurseEffect_top_J
+    Name: "Charm <Curse>"
+    Weight: 100
+  - Id: 25912
+    AegisName: StarEffect_top_J
+    Name: "Charm <Star>"
+    Weight: 100
   - Id: 26007
     AegisName: Spectral_Spear_IL
     Name: "Illusion Spectral Spear [1]"
@@ -116800,7 +117162,13 @@ Body:
     Weight: 10
     Locations: {Shoes: true}
     Script: |
-      bonus bMaxHPrate,10; bonus bStr,2;
+      .@val = 10;
+      bonus bMaxHPrate,10;
+      bonus bStr,2;
+      if (.@val) {
+         bonus2 bSkillAtk,"KN_PIERCE",.@val;
+         bonus2 bSkillAtk,"KN_BRANDISHSPEAR",.@val;
+      }
   - Id: 27119
     AegisName: OminousTurtleG_Card
     Name: Ominous Turtle General Card
@@ -118751,7 +119119,16 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bBaseAtk,4*.@r; bonus bUnbreakableWeapon; bonus2 bSubSize,Size_Small,10; bonus2 bSubSize,Size_Medium,10; if (.@r>=9) { bonus bDelayrate,-5; } if (getallrefine() >= 22) bonus2 bSkillAtk,"MC_MAMMONITE",15;
+      .@r = getrefine();
+      bonus bBaseAtk,4*.@r;
+      bonus bUnbreakableWeapon;
+      bonus2 bSubSize,Size_Small,10;
+      bonus2 bSubSize,Size_Medium,10;
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"WS_CARTTERMINATION",-1000;
+         bonus bDelayrate,-5;
+      }
+      if (getallrefine() >= 22) bonus2 bSkillAtk,"MC_MAMMONITE",15;
   - Id: 28140
     AegisName: Ein_BHAXE
     Name: "Saw Axe [2]"
@@ -118938,7 +119315,8 @@ Body:
     EquipLevelMin: 120
     Refineable: true
     Script: |
-      bonus bLongAtkRate,20; if (.@r >= 7) { bonus2 bSkillAtk,"GS_DESPERADO",15; if (.@r >= 9) { bonus bDelayrate,-5; } }
+      .@r = getrefine();
+      bonus bLongAtkRate,20; if (.@r >= 7) { bonus2 bSkillAtk,"GS_SPREADATTACK",15; if (.@r >= 9) { bonus bDelayrate,-5; } }
   - Id: 28240
     AegisName: Calf_Kingcobra
     Name: Calf Kingcobra
@@ -119010,7 +119388,8 @@ Body:
     EquipLevelMin: 150
     Refineable: true
     Script: |
-      bonus bDex,2; bonus2 bAddClass,Class_All,2; bonus bLongAtkRate,(.@r/2)*5; if(.@r > 6){ bonus bAspdRate,5; } if(.@r > 8){ bonus2 bSkillAtk,"GS_DESPERADO",15 + (.@r > 11 ? 15 : 0); }
+      .@r = getrefine();
+      bonus bDex,2; bonus2 bAddClass,Class_All,2; bonus bLongAtkRate,(.@r/2)*5; if(.@r > 6){ bonus bAspdRate,5; } if(.@r > 8){ bonus2 bSkillAtk,"GS_SPREADATTACK",15 + (.@r > 11 ? 15 : 0); }
   - Id: 28244
     AegisName: Gate_KeeperDD_IL
     Name: "Illusion Gate Keeper DD [2]"
@@ -119118,7 +119497,7 @@ Body:
     EquipLevelMin: 100
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bLongAtkRate,3*(.@r/2); bonus bBaseAtk,15*(.@r/3); if (.@r >= 7) { .@val = 15; if (.@r >= 9) { bonus bDelayrate,-5; if (getallrefine() >= 22) { .@val += 15; } } bonus2 bSkillAtk,"GS_DESPERADO",.@val; }
+      .@r = getrefine(); bonus bLongAtkRate,3*(.@r/2); bonus bBaseAtk,15*(.@r/3); if (.@r >= 7) { .@val = 15; if (.@r >= 9) { bonus bDelayrate,-5; if (getallrefine() >= 22) { .@val += 15; } } bonus2 bSkillAtk,"GS_SPREADATTACK",.@val; }
   - Id: 28258
     AegisName: The_Black
     Name: "The Black [2]"
@@ -119136,7 +119515,19 @@ Body:
     EquipLevelMin: 100
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bLongAtkRate,2*(.@r/3); bonus bBaseAtk,10*(.@r/2); if (.@r >= 7) { .@val = 15; if (.@r >= 9) { autobonus3 "{ bonus bBaseAtk,50; bonus bLongAtkRate,10; }",1000,90000,"GS_ADJUSTMENT"; if (getallrefine() >= 22) { .@val += 15; } } bonus bLongAtkRate,.@val; }
+      .@r = getrefine();
+      bonus bLongAtkRate,2*(.@r/3);
+      bonus bBaseAtk,10*(.@r/2);
+      if (.@r >= 7) {
+         .@val = 15;
+         if (.@r >= 9) {
+            autobonus3 "{ bonus bBaseAtk,50; bonus bLongAtkRate,10; }",1000,90000,"GS_ADJUSTMENT";
+            if (getallrefine() >= 22) {
+               .@val += 15;
+            }
+         }
+         bonus bLongAtkRate,.@val;
+      }
   - Id: 28302
     AegisName: Vesper_Core01_
     Name: "Vesper Core 01 [1]"
@@ -119516,7 +119907,19 @@ Body:
     Locations: {Both_Accessory: true}
     EquipLevelMin: 50
     Script: |
-      bonus bDex,5; bonus bAgi,5; bonus bInt,5; bonus2 bSkillAtk,"CG_ARROWVULCAN",BaseLevel; bonus2 bSkillAtk,"BA_MUSICALSTRIKE",BaseLevel; bonus2 bSkillAtk,"DC_THROWARROW",BaseLevel; .@n = getskilllv("BA_MUSICALSTRIKE"); bonus2 bVariableCastrate,"BA_MUSICALSTRIKE",.@n/2; bonus bDex,.@n/2; bonus bAgi,.@n/2; bonus bInt,.@n/2; bonus bMatk,(.@n/2)*20;
+      bonus bDex,5;
+      bonus bAgi,5;
+      bonus bInt,5;
+      bonus2 bSkillAtk,"CG_ARROWVULCAN",BaseLevel;
+      bonus2 bSkillAtk,"BA_MUSICALSTRIKE",BaseLevel;
+      bonus2 bSkillAtk,"DC_THROWARROW",BaseLevel;
+      .@n = getskilllv("BA_MUSICALSTRIKE");
+      bonus2 bVariableCastrate,"BA_MUSICALSTRIKE",.@n/2;
+      bonus bDex,.@n/2;
+      bonus bAgi,.@n/2;
+      bonus bInt,.@n/2;
+      bonus bMatk,(.@n/2)*20;
+      bonus2 bSkillAtk,"BA_MUSICALSTRIKE",2*(BaseLevel/5);
   - Id: 28413
     AegisName: Lesser_Mackerel_Talisman
     Name: "Lesser Mackerel Talisman [1]"
@@ -120686,7 +121089,7 @@ Body:
     EquipLevelMin: 170
     Refineable: true
     Script: |
-      .@r = getrefine(); bonus bBaseAtk,4*.@r; bonus2 bSkillAtk,"RG_BACKSTAP",40; if (.@r>=9) {} if (getallrefine() >= 22) bonus2 bSkillUseSPrate,"RG_BACKSTAP",10;
+      .@r = getrefine(); bonus bBaseAtk,4*.@r; bonus2 bSkillAtk,"RG_BACKSTAP",40; if (.@r>=9) bonus2 bSkillAtk,"RG_BACKSTAP",30; if (getallrefine() >= 22) bonus2 bSkillUseSPrate,"RG_BACKSTAP",10;
   - Id: 28768
     AegisName: Platinum_Dagger
     Name: Platinum Dagger
@@ -122647,6 +123050,52 @@ Body:
     SubType: Enchant
     Buy: 20
     Sell: 10
+  - Id: 29608
+    AegisName: Aries_JP
+    Name: Aries Crystal Card
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Top: true, Head_Mid: true, Head_Low: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bVit,3;
+      if (eaclass()&EAJL_THIRD && BaseJob == Job_Crusader)
+         bonus bMaxHP,500*getrefine();
+  - Id: 29609
+    AegisName: Capricon_JP
+    Name: Capricorn Crystal Card
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Top: true, Head_Mid: true, Head_Low: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bDex,2;
+      bonus2 bResEff,Eff_Confusion,10000;
+      if (eaclass()&EAJL_THIRD && BaseJob == Job_Rogue)
+         bonus bFlee,5*getrefine();
+  - Id: 29610
+    AegisName: Pisces_JP
+    Name: Pisces Crystal Card
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Top: true, Head_Mid: true, Head_Low: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAtkEle,Ele_Fire,5;
+      bonus2 bMagicAtkEle,Ele_Water,5;
+      bonus2 bMagicAtkEle,Ele_Wind,5;
+      bonus2 bMagicAtkEle,Ele_Earth,5;
+      if (eaclass()&EAJL_THIRD && BaseJob == Job_Sage) {
+         .@r = getrefine();
+         bonus bInt,.@r;
+         bonus bMdef,.@r;
+      }
   - Id: 29672
     AegisName: Time_Jewely_Str_1
     Name: Temporal Jewel (STR) Lv 1
@@ -123180,6 +123629,8 @@ Body:
     Script: |
       autobonus "{ bonus bFlee,200; }",30,10000,BF_WEAPON,"{ specialeffect2 EF_TEIHIT1; }";
       autobonus "{ bonus bSpeedRate,25; }",25,10000,BF_MAGIC,"{ specialeffect2 EF_POTION_BERSERK; }";
+      bonus5 bAutoSpellWhenHit,"MG_FIREWALL",5,35,BF_WEAPON,0;
+      bonus5 bAutoSpellWhenHit,"WZ_JUPITEL",5,80,BF_MAGIC,0;
   - Id: 31027
     AegisName: C_Pretty_Bear
     Name: Costume Pretty Bear
@@ -130251,6 +130702,178 @@ Body:
     NoUse: {Sitting: true}
     Script: |
       pet;
+  - Id: 103553
+    AegisName: Anniversary_Popcorn_1
+    Name: Anniversary Popcorn (Royal Caramel)
+    Type: Healing
+    Weight: 30
+    Script: |
+      percentheal 3,3;
+  - Id: 103554
+    AegisName: Anniversary_Popcorn_2
+    Name: Anniversary Popcorn (Beautiful Spice)
+    Type: Healing
+    Weight: 70
+    Script: |
+      percentheal 5,5;
+  - Id: 103555
+    AegisName: Anniversary_Popcorn_3
+    Name: Anniversary Popcorn (Mellow Salt)
+    Type: Healing
+    Weight: 200
+    Script: |
+      percentheal 10,10;
+  - Id: 103556
+    AegisName: Anniversary_Popcorn_4
+    Name: Anniversary Popcorn (Fluffy Magical)
+    Type: Healing
+    Weight: 200
+    Script: |
+      percentheal 20,0;
+  - Id: 103557
+    AegisName: Anniversary_Popcorn_5
+    Name: Anniversary Popcorn (Spicy Horror)
+    Type: Healing
+    Weight: 200
+    Script: |
+      percentheal 0,20;
+  - Id: 103558
+    AegisName: Anniversary_Ice_Cream
+    Name: Anniversary Ice Cream
+    Type: Usable
+    Weight: 10
+    Delay: {Duration: 5000}
+    Script: |
+      itemskill "NPC_WIDEFREEZE",2;
+  - Id: 103580
+    AegisName: EV_RWP1
+    Name: Ragnarok World Passport
+  - Id: 103581
+    AegisName: EV_RWP2
+    Name: Ragnarok World Passport (VIP)
+  - Id: 103661
+    AegisName: Peco_Stewed_JP_
+    Name: Peco Peco Morroc-Style Stew (Sample)
+    Type: Usable
+    Weight: 500
+    Script: |
+      sc_start SC_STRFOOD,1200000,5;
+      sc_start SC_AGIFOOD,1200000,5;
+      sc_start SC_VITFOOD,1200000,5;
+      sc_start SC_INTFOOD,1200000,5;
+      sc_start SC_DEXFOOD,1200000,5;
+      sc_start SC_LUKFOOD,1200000,5;
+  - Id: 200009
+    AegisName: Costama_Egg79
+    Name: Costama Egg Monsters VII
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200020
+    AegisName: Costama_Egg82
+    Name: Costama Egg Halloween IV
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200026
+    AegisName: Costama_Egg84_1
+    Name: Costama Egg Hair Collection V (Light)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200027
+    AegisName: Costama_Egg84_2
+    Name: Costama Egg Hair Collection V (Dark)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200063
+    AegisName: Costama_Egg91
+    Name: Costama Egg Oriental
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200089
+    AegisName: Costama_Egg93_2
+    Name: Costama Egg Hair Collection VI (Dark)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200165
+    AegisName: Costama_Egg105_1
+    Name: Costama Egg Hair Collection VII (Light)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200228
+    AegisName: Costama_Egg115
+    Name: Costama Egg Halloween VI
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200265
+    AegisName: Costama_Egg117_1
+    Name: Costama Egg Hair Collection VIII (Light)
+    Weight: 10
+  - Id: 200266
+    AegisName: Costama_Egg117_2
+    Name: Costama Egg Hair Collection VIII (Dark)
+    Weight: 10
+  - Id: 200277
+    AegisName: Costama_Egg118
+    Name: Costama Egg Frozen VII
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200324
+    AegisName: Costama_Egg126
+    Name: Costama Egg Oriental III
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200339
+    AegisName: Costama_Egg128
+    Name: Costama Egg Animals IX
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200343
+    AegisName: Costama_Egg129_1
+    Name: Costama Egg Hair Collection IX (Light)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200344
+    AegisName: Costama_Egg129_2
+    Name: Costama Egg Hair Collection IX (Dark)
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200365
+    AegisName: Costama_Egg131
+    Name: Costama Egg Cute III
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200384
+    AegisName: Costama_Egg133
+    Name: Costama Egg Flower Garden IV
+    Weight: 10
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 200477
+    AegisName: Costama_Egg140
+    Name: Costama Egg Theme Park
+    Weight: 10
+  - Id: 200498
+    AegisName: Costama_Egg141_2
+    Name: Costama Egg Hair Collection X (Dark)
+    Weight: 10
+  - Id: 200563
+    AegisName: Costama_Egg143
+    Name: Costama Egg Cute IV
+    Weight: 10
+  - Id: 200709
+    AegisName: Costama_Egg149
+    Name: Costama Egg Seaside VI
+    Weight: 10
+  - Id: 200781
+    AegisName: Costama_Egg153_1
+    Name: Costama Egg Hair Collection XI (Light)
+    Weight: 10
+  - Id: 200782
+    AegisName: Costama_Egg153_2
+    Name: Costama Egg Hair Collection XI (Dark)
+    Weight: 10
+  - Id: 200823
+    AegisName: Costama_Egg155
+    Name: Costama Egg Cute V
+    Weight: 10
   - Id: 300001
     AegisName: Poisonous_Card
     Name: Poisonous Card
@@ -130503,6 +131126,8 @@ Body:
     Script: |
       bonus bVit,3;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"CR_HOLYCROSS",10;
+      bonus2 bSkillAtk,"PA_SHIELDCHAIN",10;
   - Id: 300077
     AegisName: O_Cleaner_Ng_Card
     Name: Broken Omega Cleaner Card
@@ -130514,6 +131139,8 @@ Body:
       bonus bVit,1;
       bonus bDex,2;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"MC_CARTREVOLUTION",10;
+      bonus2 bSkillAtk,"WS_CARTTERMINATION",10;
   - Id: 300078
     AegisName: Sweety_Card
     Name: Sweety Card
@@ -130817,6 +131444,8 @@ Body:
     Script: |
       bonus bStr,3;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"KN_BOWLINGBASH",10;
+      bonus2 bSkillAtk,"KN_BOWLINGBASH",10;
   - Id: 300103
     AegisName: Bath_Mermaid_Card
     Name: Elder of Chung-Geum Card
@@ -130845,6 +131474,8 @@ Body:
       bonus bVit,1;
       bonus bInt,2;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"MG_COLDBOLT",10;
+      bonus2 bSkillAtk,"PF_SOULBURN",10;
   - Id: 300105
     AegisName: Roaming_Splbook_Card
     Name: Roaming Spellbook Card
@@ -130856,6 +131487,8 @@ Body:
       bonus bInt,3;
       bonus bMaxHPrate,5;
       bonus bMaxSPrate,5;
+      bonus2 bSkillAtk,"WZ_METEOR",10;
+      bonus2 bSkillAtk,"WZ_METEOR",10;
   - Id: 300106
     AegisName: Pitaya_R_Card
     Name: Red Pitaya Card
@@ -130895,6 +131528,8 @@ Body:
       bonus bAgi,2;
       bonus bDex,1;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"RG_BACKSTAP",10;
+      bonus2 bSkillAtk,"AC_DOUBLE",10;
   - Id: 300109
     AegisName: EP17_2_Cramp_Card
     Name: Sewage Cramp Card
@@ -130906,6 +131541,8 @@ Body:
       bonus bStr,1;
       bonus bDex,2;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"AS_SONICBLOW",10;
+      bonus2 bSkillAtk,"AS_GRIMTOOTH",10;
   - Id: 300110
     AegisName: Waterfall_Card
     Name: Sewage Waterfall Card
@@ -130917,6 +131554,8 @@ Body:
       bonus bAgi,2;
       bonus bInt,1;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"NJ_BAKUENRYU",10;
+      bonus2 bSkillAtk,"NJ_ISSEN",10;
   - Id: 300111
     AegisName: Bellare3_Card
     Name: Elite Bellare Card
@@ -130939,6 +131578,8 @@ Body:
       bonus bVit,1;
       bonus bInt,2;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"SL_SMA",10;
+      bonus2 bSkillAtk,"SL_STUN",10;
   - Id: 300113
     AegisName: Plasma_Y_Card
     Name: Released Spell Card
@@ -130950,6 +131591,8 @@ Body:
       bonus bVit,1;
       bonus bInt,2;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"CG_ARROWVULCAN",10;
+      bonus2 bSkillAtk,"BA_MUSICALSTRIKE",10;
   - Id: 300114
     AegisName: Plaga3_Card
     Name: Spell Addicted Plaga Card
@@ -130979,6 +131622,8 @@ Body:
       bonus bInt,2;
       bonus bDex,1;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"PR_MAGNUS",10;
+      bonus2 bSkillAtk,"AL_HOLYLIGHT",10;
   - Id: 300116
     AegisName: Plasma_R_Card
     Name: Powerful Spell Card
@@ -130990,6 +131635,8 @@ Body:
       bonus bStr,2;
       bonus bInt,1;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"MO_EXTREMITYFIST",10;
+      bonus2 bSkillAtk,"MO_EXTREMITYFIST",10;
   - Id: 300117
     AegisName: Plasma_R2_Card
     Name: Sharp Spell Card
@@ -131001,6 +131648,8 @@ Body:
       bonus bAgi,1;
       bonus bDex,2;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"AC_SHOWER",10;
+      bonus2 bSkillAtk,"HT_BLASTMINE",10;
   - Id: 300118
     AegisName: EP17_2_Phen_Card
     Name: Boiling Phen Card
@@ -131012,6 +131661,9 @@ Body:
       bonus bStr,2;
       bonus bVit,1;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"TK_COUNTER",10;
+      bonus2 bSkillAtk,"TK_JUMPKICK",10;
+      bonus2 bSkillAtk,"TK_TURNKICK",10;
   - Id: 300119
     AegisName: EP17_2_Sword_Fish_Card
     Name: Boiling Swordfish Card
@@ -131023,6 +131675,8 @@ Body:
       bonus bAgi,1;
       bonus bDex,2;
       bonus bMaxHPrate,10;
+      bonus2 bSkillAtk,"GS_DUST",10;
+      bonus2 bSkillAtk,"GS_FULLBUSTER",10;
   - Id: 300120
     AegisName: EP17_2_Piranha_Card
     Name: Boiling Piranha Card
@@ -131094,6 +131748,118 @@ Body:
       bonus bInt,1;
       bonus bLuk,2;
       bonus bMaxHPrate,10;
+  - Id: 300131
+    AegisName: Card_Of_Justice_R
+    Name: The Justice Reversed
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Low: true, Head_Mid: true, Head_Top: true, Shoes: true, Both_Hand: true, Armor: true, Garment: true, Both_Accessory: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bSkillAtk,"RK_SONICWAVE",5+.@r;
+      if (.@r>=10)
+         bonus2 bSkillAtk,"RK_SONICWAVE",5;
+  - Id: 300132
+    AegisName: Card_Of_Star_R
+    Name: The Star Reversed
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Low: true, Head_Mid: true, Head_Top: true, Shoes: true, Both_Hand: true, Armor: true, Garment: true, Both_Accessory: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bSkillAtk,"WL_HELLINFERNO",5+.@r;
+      if (.@r>=10)
+         bonus2 bSkillAtk,"WL_HELLINFERNO",5;
+  - Id: 300133
+    AegisName: Card_Of_Temperance_R
+    Name: The Temperance Reversed
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Low: true, Head_Mid: true, Head_Top: true, Shoes: true, Both_Hand: true, Armor: true, Garment: true, Both_Accessory: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bSkillAtk,"RA_AIMEDBOLT",5+.@r;
+      if (.@r>=10)
+         bonus2 bSkillAtk,"RA_AIMEDBOLT",5;
+  - Id: 300134
+    AegisName: Card_Of_Tram_R
+    Name: The Chariot Reversed
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Low: true, Head_Mid: true, Head_Top: true, Shoes: true, Both_Hand: true, Armor: true, Garment: true, Both_Accessory: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bSkillAtk,"NC_POWERSWING",5+.@r;
+      if (.@r>=10)
+         bonus2 bSkillAtk,"NC_POWERSWING",5;
+  - Id: 300135
+    AegisName: Card_Of_Reaper_R
+    Name: The Death Reversed
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Low: true, Head_Mid: true, Head_Top: true, Shoes: true, Both_Hand: true, Armor: true, Garment: true, Both_Accessory: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bSkillAtk,"GC_COUNTERSLASH",5+.@r;
+      if (.@r>=10)
+         bonus2 bSkillAtk,"GC_COUNTERSLASH",5;
+  - Id: 300136
+    AegisName: Card_Of_Lover_R
+    Name: The Lovers Reversed
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Low: true, Head_Mid: true, Head_Top: true, Shoes: true, Both_Hand: true, Armor: true, Garment: true, Both_Accessory: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bSkillAtk,"WM_GREAT_ECHO",5+.@r;
+      if (.@r>=10)
+         bonus2 bSkillAtk,"WM_GREAT_ECHO",5;
+  - Id: 300137
+    AegisName: Princess_Meer_Card
+    Name: Princess Meer Card
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      bonus bMatkRate,10;
+      bonus2 bMagicAtkEle,Ele_Fire,50;
+      bonus2 bMagicAtkEle,Ele_Wind,50;
+      bonus2 bMagicAtkEle,Ele_Water,50;
+      bonus2 bMagicAtkEle,Ele_Earth,50;
+  - Id: 300138
+    AegisName: H_B_Princess_Meer_Card
+    Name: Half Blood Princess Meer Card
+    Type: Card
+    Buy: 20
+    Sell: 10
+    Weight: 10
+    Locations: {Head_Top: true, Head_Mid: true, Head_Low: true}
+    Flags: {DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bAtkRate,.@r;
+      bonus bMatkRate,.@r;
   - Id: 300140
     AegisName: ILL_Sropho_Card
     Name: Abysmal Sropho Card
@@ -132283,6 +133049,9 @@ Body:
       if (getequipid(EQI_ARMOR) == 450270 || getequipid(EQI_ARMOR) == 450271) {
         bonus bNearAtkDef,9; bonus bLongAtkDef,9;
       }
+      if (getequiparmorlv() == 2) {
+         bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+      }
   - Id: 300377
     AegisName: Ultra_Limacina_Card
     Name: Ultra Limacina Card
@@ -132323,6 +133092,9 @@ Body:
       bonus2 bSubRace,RC_Player_Doram,-15;
       .@rate = (getallrefine() < 24) ? -25 : 25;
       bonus2 bSubSize,Size_All,.@rate;
+      if (getequiparmorlv() == 2) {
+         bonus bNearAtkDef,9; bonus bLongAtkDef,9;
+      }
   - Id: 300380
     AegisName: E_Inter_Rgan_Card
     Name: Entangled Intermediate Rgan Card
@@ -132702,6 +133474,226 @@ Body:
       if (getequipid(EQI_GARMENT) == 480283 || getequipid(EQI_GARMENT) == 480284) {
          bonus2 bAddClass,Class_Boss,10;
       }
+  - Id: 300685
+    AegisName: MD_S_B_Seyren_Card
+    Name: Furious Rune Knight Seyren Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bMaxHPrate,10;
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bSubEle,Ele_Fire,50;
+  - Id: 300686
+    AegisName: MD_S_B_Randel_Card
+    Name: Furious Royal Guard Randel Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bMaxHPrate,10;
+      bonus bShortAtkRate,10;
+      bonus2 bSubEle,Ele_Fire,70;
+  - Id: 300687
+    AegisName: MD_S_B_Katrinn_Card
+    Name: Furious Warlock Kathryne Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAtkEle,Ele_Dark,100;
+      bonus2 bSubEle,Ele_Dark,50;
+      bonus2 bResEff,Eff_Blind,10000;
+  - Id: 300688
+    AegisName: MD_S_B_Ceila_Card
+    Name: Furious Sorcerer Celia Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAtkEle,Ele_Poison,100;
+      bonus2 bSubEle,Ele_Poison,50;
+      bonus2 bResEff,Eff_DPoison,10000;
+  - Id: 300689
+    AegisName: MD_S_B_Shecil_Card
+    Name: Furious Ranger Cecil Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bFlee,50;
+      bonus bLongAtkRate,10;
+      bonus2 bSubEle,Ele_Wind,70;
+  - Id: 300690
+    AegisName: MD_S_B_Alphoccio_Card
+    Name: Furious Minstrel Alphoccio Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bFlee,50;
+      bonus bLongAtkRate,10;
+      bonus2 bSubEle,Ele_Earth,70;
+  - Id: 300691
+    AegisName: MD_S_B_Trentini_Card
+    Name: Furious Wanderer Trentini Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAtkEle,Ele_Neutral,50;
+      bonus2 bSubEle,Ele_Neutral,35;
+  - Id: 300692
+    AegisName: MD_S_B_Eremes_Card
+    Name: Furious Guillotine Cross Eremes Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bPerfectHitAddRate,10;
+      bonus bShortAtkRate,10;
+      bonus2 bSubEle,Ele_Wind,70;
+  - Id: 300693
+    AegisName: MD_S_B_Gertie_Card
+    Name: Furious Shadow Chaser Gertie Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bPerfectHitAddRate,10;
+      bonus bShortAtkRate,10;
+      bonus2 bSubEle,Ele_Water,70;
+  - Id: 300694
+    AegisName: MD_S_B_Magaleta_Card
+    Name: Furious Arch Bishop Margaretha Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAtkEle,Ele_Holy,50;
+      bonus2 bSubEle,Ele_Holy,70;
+  - Id: 300695
+    AegisName: MD_S_B_Chen_Card
+    Name: Furious Sura Chen Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bBaseAtk,50;
+      bonus bLongAtkRate,10;
+      bonus2 bSubEle,Ele_Water,70;
+  - Id: 300696
+    AegisName: MD_S_B_Harword_Card
+    Name: Furious Mechanic Howard Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bCritical,25;
+      bonus bShortAtkRate,10;
+      bonus2 bSubEle,Ele_Earth,70;
+  - Id: 300697
+    AegisName: MD_S_B_Flamel_Card
+    Name: Furious Genetic Flamel Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bCritical,25;
+      bonus bLongAtkRate,10;
+      bonus2 bSubEle,Ele_Fire,70;
+  - Id: 300738
+    AegisName: L_Worsev_Card
+    Name: Signed Worsev Card
+    Type: Card
+    Weight: 10
+    Locations: {Both_Accessory: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bResEff,SC_TOXIN,10000;
+      bonus2 bResEff,SC_PARALYSE,10000;
+      bonus2 bResEff,SC_VENOMBLEED,10000;
+      bonus2 bResEff,SC_MAGICMUSHROOM,10000;
+      bonus2 bResEff,SC_DEATHHURT,10000;
+      bonus2 bResEff,SC_PYREXIA,10000;
+      bonus2 bResEff,SC_OBLIVIONCURSE,10000;
+      bonus2 bResEff,SC_LEECHESEND,10000;
+      skill "GC_VENOMIMPRESS",3;
+  - Id: 300739
+    AegisName: L_Eisen_Card
+    Name: Signed Eisen Werner Card
+    Type: Card
+    Weight: 10
+    Locations: {Both_Accessory: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bResEff,Eff_Deepsleep,10000;
+      skill "GN_CRAZYWEED",10;
+  - Id: 300743
+    AegisName: L_Tatio_Card
+    Name: Signed Tatio Card
+    Type: Card
+    Weight: 10
+    Locations: {Both_Accessory: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bSkillCooldown,"ALL_FULL_THROTTLE",-600000;
+      autobonus "{}",100,1,BF_WEAPON|BF_MAGIC,"{ sc_end SC_REBOUND; }";
+  - Id: 300748
+    AegisName: SS_Knight_WS_Card_J
+    Name: Subspace Stormy Knight Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bSubEle,Ele_Wind,50;
+  - Id: 300749
+    AegisName: SS_Garm_Card_J
+    Name: Subspace Hatii Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bSubEle,Ele_Water,50;
+  - Id: 300750
+    AegisName: SS_M_Flower_Card_J
+    Name: Subspace Moonlight Flower Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bMaxHPrate,10;
+      bonus bMaxSPrate,10;
+      bonus2 bSkillAtk,"MG_FIREBOLT",100;
+      bonus2 bSkillAtk,"MG_COLDBOLT",100;
+      bonus2 bSkillAtk,"MG_LIGHTNINGBOLT",100;
+  - Id: 300751
+    AegisName: Labyrinth_Dark_L_Card_J
+    Name: Labyrinth Dark Lord Card
+    Type: Card
+    Weight: 10
+    Locations: {Both_Accessory: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bAllStats,3;
   - Id: 310076
     AegisName: Cassock_Str
     Name: STR Blessing
@@ -133300,6 +134292,7 @@ Body:
       bonus2 bSkillAtk,"KN_BOWLINGBASH",15;
       bonus2 bSkillAtk,"LK_SPIRALPIERCE",15;
       if (.@r>=9) {
+         bonus2 bSkillAtk,"LK_SPIRALPIERCE",3;
          bonus2 bSkillAtk,"KN_BOWLINGBASH",3;
          bonus2 bSkillAtk,"LK_SPIRALPIERCE",7;
       }
@@ -139144,6 +140137,9 @@ Body:
         if (.@r>=9) {
           bonus bDelayrate,-10;
           if (getallrefine() >= 22) {
+             bonus2 bSkillAtk,"AM_ACIDTERROR",15;
+             bonus2 bSkillAtk,"AM_ACIDTERROR",15;
+             bonus2 bSkillAtk,"AM_ACIDTERROR",15;
             bonus2 bSkillAtk,"CR_ACIDDEMONSTRATION",20;
             bonus2 bSkillAtk,"AM_ACIDTERROR",20;
           }
@@ -139162,6 +140158,7 @@ Body:
         if (.@r>=9) {
           bonus2 bSkillAtk,"AS_SONICBLOW",15;
           if (getallrefine() >= 22) {
+             bonus2 bSkillAtk,"ASC_BREAKER",15;
             bonus2 bSkillAtk,"AS_SONICBLOW",15;
           }
         }
@@ -139323,6 +140320,7 @@ Body:
         bonus2 bSkillAtk,"WZ_METEOR",15;
         bonus2 bSkillAtk,"MG_SOULSTRIKE",15;
         if (.@r>=9) {
+           bonus2 bSkillDelay,"HW_MAGICPOWER",-30000;
           bonus2 bSkillAtk,"WZ_METEOR",15;
           bonus2 bSkillAtk,"MG_SOULSTRIKE",15;
           if (getallrefine() >= 22) {
@@ -139342,6 +140340,7 @@ Body:
       if (.@r>=7) {
         bonus2 bSkillAtk,"WZ_HEAVENDRIVE",15;
         if (.@r>=9) {
+           bonus2 bSkillDelay,"WZ_HEAVENDRIVE",-500;
           bonus2 bSkillAtk,"WZ_HEAVENDRIVE",15;
           bonus bDelayrate,-2;
           if (getallrefine() >= 22) {
@@ -139405,6 +140404,7 @@ Body:
         if (.@r>=9) {
           bonus2 bSkillAtk,"PR_MAGNUS",15;
           if (getallrefine() >= 22) {
+             bonus2 bSkillAtk,"AL_HOLYLIGHT",15;
             bonus2 bSkillAtk,"PR_MAGNUS",15;
           }
         }
@@ -139453,6 +140453,7 @@ Body:
           bonus bLongAtkRate,10;
           bonus bShortAtkRate,10;
           if (getallrefine() >= 22) {
+             bonus2 bSkillAtk,"AL_HOLYLIGHT",15;
             bonus2 bAddRace,RC_Undead,15;
             bonus2 bMagicAddRace,RC_Undead,15;
             bonus bLongAtkRate,15;
@@ -139625,6 +140626,7 @@ Body:
         if (.@r>=9) {
           bonus2 bSkillAtk,"CG_ARROWVULCAN",20;
           if (getallrefine() >= 22) {
+             bonus2 bSkillAtk,"CG_ARROWVULCAN",15;
             bonus2 bSkillAtk,"CG_ARROWVULCAN",20;
           }
         }
@@ -139884,6 +140886,8 @@ Body:
           bonus2 bSkillAtk,"NJ_HYOUSYOURAKU",15;
           bonus2 bSkillAtk,"NJ_KAMAITACHI",15;
           if (getallrefine() >= 22) {
+             bonus2 bSkillAtk,"NJ_HYOUSENSOU",15;
+             bonus2 bSkillAtk,"NJ_HYOUSENSOU",15;
             bonus2 bSkillAtk,"NJ_BAKUENRYU",15;
             bonus2 bSkillAtk,"NJ_HYOUSYOURAKU",15;
             bonus2 bSkillAtk,"NJ_KAMAITACHI",15;
@@ -139925,6 +140929,8 @@ Body:
         if (.@r>=9) {
           bonus2 bSkillAtk,"CR_SHIELDBOOMERANG",15;
           if (getallrefine() >= 22) {
+             bonus2 bSkillAtk,"PA_SHIELDCHAIN",15;
+             bonus2 bSkillAtk,"LK_SPIRALPIERCE",15;
             bonus2 bSkillAtk,"CR_SHIELDBOOMERANG",15;
           }
         }
@@ -140405,6 +141411,7 @@ Body:
       .@r = getrefine();
       bonus2 bSkillAtk,"MG_SOULSTRIKE",20+10*(.@r/3);
       if (.@r>=9) {
+         bonus2 bSkillDelay,"HW_MAGICPOWER",-30000;
         if (getallrefine() >= 22) {
           bonus2 bSkillAtk,"MG_SOULSTRIKE",20;
         }
@@ -140805,6 +141812,7 @@ Body:
       .@r = getrefine();
       bonus2 bSkillAtk,"GS_DUST",20+10*(.@r/3);
       if (.@r>=9) {
+         bonus2 bSkillDelay,"GS_DUST",-8000;
         if (getallrefine() >= 22) {
           bonus2 bSkillAtk,"GS_DUST",20;
         }
@@ -141746,6 +142754,7 @@ Body:
     Type: Card
     SubType: Enchant
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bStr,3;
       bonus bVit,3;
@@ -141753,12 +142762,21 @@ Body:
          bonus bStr,1;
          bonus bVit,1;
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus bStr,(.@r/3);
+            bonus bVit,(.@r/3);
+         }
+         bonus bStr,2;
+         bonus bVit,2;
+      }
   - Id: 312059
     AegisName: Ice_C_Orb_Spl_W
     Name: Glacier Flower Meow Power (SPL & WIS)
     Type: Card
     SubType: Enchant
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bInt,3;
       bonus bInt,3;
@@ -141766,18 +142784,35 @@ Body:
          bonus bInt,1;
          bonus bInt,1;
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus bInt,(.@r/3);
+            bonus bInt,(.@r/3);
+         }
+         bonus bInt,2;
+         bonus bInt,2;
+      }
   - Id: 312060
     AegisName: Ice_C_Orb_Con_C
     Name: Glacier Flower Meow Power (CON & CRT)
     Type: Card
     SubType: Enchant
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bDex,3;
       bonus bLuk,3;
       if (.@r>=9) {
          bonus bDex,1;
          bonus bLuk,1;
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus bDex,(.@r/3);
+            bonus bLuk,(.@r/3);
+         }
+         bonus bDex,2;
+         bonus bLuk,2;
       }
   - Id: 312061
     AegisName: Ice_C_Orb_War
@@ -144552,6 +145587,7 @@ Body:
     Script: |
       bonus2 bMagicAtkEle,Ele_All,10;
       bonus bMatkRate,10;
+      bonus2 bMagicAddClass,Class_All,10;
   - Id: 312996
     AegisName: Signet_Of_Spl5
     Name: Signet of Spell 5Lv
@@ -144560,6 +145596,7 @@ Body:
     Script: |
       bonus2 bMagicAtkEle,Ele_All,15;
       bonus bMatkRate,15;
+      bonus2 bMagicAddClass,Class_All,15;
   - Id: 312997
     AegisName: Signet_Of_Sta1
     Name: Signet of Stamina 1Lv
@@ -145552,6 +146589,34 @@ Body:
     Locations: {Costume_Head: true}
     View: 462
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 400308
+    AegisName: Exotic_traditional_Hat
+    Name: "Exotic Traditional Hat [1]"
+    Type: Armor
+    Buy: 34500
+    Sell: 11500
+    Weight: 600
+    Defense: 8
+    Slots: 1
+    Locations: {Head_Top: true}
+    EquipLevelMin: 100
+    Refineable: true
+    View: 2269
+    Script: |
+      .@r = getrefine();
+      bonus bMdef,15;
+      bonus bHealPower,10;
+      bonus2 bSubClass,Class_Normal,20;
+      bonus2 bSubClass,Class_Boss,20;
+      if (.@r >= 7) {
+         bonus bFlee2,10;
+         bonus bHealPower,15;
+      }
+      if (.@r >= 9) {
+         bonus bHealPower,15;
+         bonus2 bSubRace,RC_Player_Human,13;
+         bonus2 bSubRace,RC_Player_Doram,13;
+      }
   - Id: 400309
     AegisName: C_20th_Anniversary_Hat
     Name: Costume 20th Anniversary Hat
@@ -146490,6 +147555,12 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2661
+  - Id: 400786
+    AegisName: C_Crown_of_Gluttony
+    Name: Costume Crown of Gluttony
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2662
   - Id: 400788
     AegisName: aegis_400788
     Name: Costume Queen Scaraba Helmet (Upper)
@@ -146586,6 +147657,32 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2687
+  - Id: 400902
+    AegisName: Evil_Druid_Hat_Blue
+    Name: "Navy Evil Druid Hat [1]"
+    Type: Armor
+    Buy: 34500
+    Sell: 11500
+    Weight: 500
+    Defense: 8
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Head_Top: true}
+    EquipLevelMin: 200
+    Refineable: true
+    View: 2689
+    Script: |
+      .@r = getrefine();
+      bonus bSpl,3+.@r;
+      bonus2 bSubRace,RC_Player_Human,13;
+      bonus2 bSubRace,RC_Player_Doram,13;
+      bonus2 bSubClass,Class_Normal,20;
+      bonus2 bSubClass,Class_Boss,20;
+      bonus bMatkRate,40;
+      if (.@r >= 10) {
+         bonus bDelayrate,-20;
+         bonus2 bIgnoreMdefRaceRate,RC_All,50;
+      }
   - Id: 400913
     AegisName: C_CLB_DT_TS_Mini
     Name: Costume Toothless Mini
@@ -146757,6 +147854,58 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2100
+  - Id: 401121
+    AegisName: Pigeon_Magic_Hat
+    Name: "Pigeon Magic Hat [1]"
+    Type: Armor
+    Buy: 34500
+    Sell: 11500
+    Weight: 500
+    Defense: 8
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Head_Top: true}
+    EquipLevelMin: 200
+    Refineable: true
+    View: 2784
+    Script: |
+      .@r = getrefine();
+      bonus bSpl,3+.@r;
+      bonus2 bSubRace,RC_Player_Human,13;
+      bonus2 bSubRace,RC_Player_Doram,13;
+      bonus2 bSubClass,Class_Normal,20;
+      bonus2 bSubClass,Class_Boss,20;
+      bonus bMatkRate,40;
+      if (.@r >= 10) {
+         bonus bDelayrate,-20;
+         bonus2 bIgnoreMdefRaceRate,RC_All,50;
+      }
+  - Id: 401122
+    AegisName: Blue_Fox_Ear_Ribbon
+    Name: "Blue Fox Ear Bell Ribbon [1]"
+    Type: Armor
+    Buy: 34500
+    Sell: 11500
+    Weight: 500
+    Defense: 8
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Head_Top: true}
+    EquipLevelMin: 200
+    Refineable: true
+    View: 2787
+    Script: |
+      .@r = getrefine();
+      bonus bSpl,3+.@r;
+      bonus2 bSubRace,RC_Player_Human,13;
+      bonus2 bSubRace,RC_Player_Doram,13;
+      bonus2 bSubClass,Class_Normal,20;
+      bonus2 bSubClass,Class_Boss,20;
+      bonus bMatkRate,40;
+      if (.@r >= 10) {
+         bonus bDelayrate,-20;
+         bonus2 bIgnoreMdefRaceRate,RC_All,50;
+      }
   - Id: 401148
     AegisName: aegis_401148
     Name: Costume Blue Poring Hairpin
@@ -146840,6 +147989,12 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2663
+  - Id: 401521
+    AegisName: C_Exotic_traditional_Ha
+    Name: Costume Exotic Traditional Hat
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2269
   - Id: 410005
     AegisName: C_Magic_Heir_TW
     Name: Costume Magic Heir
@@ -148226,6 +149381,12 @@ Body:
     Locations: {Costume_Head: true}
     View: 2677
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+  - Id: 410398
+    AegisName: C_Eye_Mask_2
+    Name: Costume Eye Mask (Thick Eyebrows)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2678
   - Id: 410399
     AegisName: C_Capybara
     Name: Costume Capybara
@@ -148366,6 +149527,43 @@ Body:
       hateffect FOOTPRINT_EF_FEATHER,true;
     UnEquipScript: |
       hateffect FOOTPRINT_EF_FEATHER,false;
+  - Id: 410509
+    AegisName: Asha_Vahishta_JP
+    Name: Asha Vahishta
+    Type: Armor
+    Buy: 200
+    Sell: 66
+    Weight: 100
+    Locations: {Head_Mid: true}
+    EquipLevelMin: 100
+    View: 2754
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,5;
+      bonus2 bSubRace,RC_Player_Doram,5;
+      bonus2 bSubEle,Ele_Holy,10;
+      bonus2 bAddSize,Size_All,10;
+      bonus2 bMagicAddSize,Size_All,10;
+      bonus bBaseAtk,BaseLevel;
+      bonus bMatk,BaseLevel;
+  - Id: 410510
+    AegisName: Asha_Vahishta_JP_
+    Name: "Asha Vahishta [1]"
+    Type: Armor
+    Buy: 5200
+    Sell: 1733
+    Weight: 100
+    Slots: 1
+    Locations: {Head_Mid: true}
+    EquipLevelMin: 100
+    View: 2754
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,5;
+      bonus2 bSubRace,RC_Player_Doram,5;
+      bonus2 bSubEle,Ele_Holy,10;
+      bonus2 bAddSize,Size_All,10;
+      bonus2 bMagicAddSize,Size_All,10;
+      bonus bBaseAtk,BaseLevel;
+      bonus bMatk,BaseLevel;
   - Id: 410556
     AegisName: C_Emperor_Penguin
     Name: Costume Emperor Penguin
@@ -150002,6 +151200,21 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2672
+  - Id: 420450
+    AegisName: Vampire_Stall
+    Name: Vampire Stole
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Locations: {Head_Low: true}
+    EquipLevelMin: 100
+    View: 2674
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 420451
     AegisName: C_CLB_HM_Munch
     Name: Costume Successful Munch
@@ -150033,6 +151246,25 @@ Body:
     Locations: {Costume_Head: true}
     View: 2684
     Trade: {NoMail: true, NoAuction: true, NoGuildStorage: true}
+  - Id: 420507
+    AegisName: Midgard_Insignia
+    Name: Celestial Virtue
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Locations: {Head_Low: true}
+    EquipLevelMin: 100
+    View: 2691
+    Script: |
+      bonus2 bAddSize,Size_All,15;
+      bonus2 bMagicAddSize,Size_All,15;
+  - Id: 420508
+    AegisName: C_Midgard_Insignia
+    Name: Costume Celestial Virtue
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2691
   - Id: 420511
     AegisName: C_Over_Cloud
     Name: Costume Over the Clouds
@@ -150083,6 +151315,22 @@ Body:
     Locations: {Costume_Head: true}
     View: 2707
     Trade: {NoMail: true, NoAuction: true, NoGuildStorage: true}
+  - Id: 420526
+    AegisName: Happy_Cat_JP_BL
+    Name: Pampered Black Cat
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {Spirit_Handler: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2710
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 420532
     AegisName: C_Immortal_H_Power
     Name: Costume Immortal Monarch's Might
@@ -150132,6 +151380,23 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2728
+  - Id: 420567
+    AegisName: Eremes_Scarf_WH
+    Name: Eremes Guile's Scarf (White)
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {Assassin: true}
+    Classes: {Fourth: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2731
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 420570
     AegisName: C_Feather_Hair_TT
     Name: Costume Winged Twin Hair
@@ -150159,6 +151424,37 @@ Body:
       hateffect HAT_EF_C_NIGHTMARE_CHAIN,true;
     UnEquipScript: |
       hateffect HAT_EF_C_NIGHTMARE_CHAIN,false;
+  - Id: 420591
+    AegisName: Brown_Tabby_Muffler
+    Name: Warm Brown Tabby Muffler
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {Spirit_Handler: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2741
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
+  - Id: 420592
+    AegisName: Majestic_Fox
+    Name: Majestic Fox
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Locations: {Head_Low: true}
+    EquipLevelMin: 100
+    View: 2742
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 420593
     AegisName: C_Halloween_Candy_Hair
     Name: Costume Halloween Candy Hair
@@ -150228,6 +151524,107 @@ Body:
     Locations: {Costume_Head: true}
     View: 2759
     Trade: {NoDrop: true, NoSell: true, NoMail: true, NoAuction: true}
+  - Id: 420652
+    AegisName: C_Skia_Two_Side_Up_BD
+    Name: Costume Skia Two Side Up (Blonde)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2761
+  - Id: 420657
+    AegisName: C_Skia_Two_Side_Up_WH
+    Name: Costume Skia Two Side Up (White)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2766
+  - Id: 420658
+    AegisName: C_Skia_Two_Side_Up_OM
+    Name: Costume Skia Two Side Up (Crimson)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2767
+  - Id: 420659
+    AegisName: C_Fairy_Long_BG
+    Name: Costume Fairy Long (Blue Green)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2768
+  - Id: 420660
+    AegisName: C_Fairy_Long_YL
+    Name: Costume Fairy Long (Yellow)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2769
+  - Id: 420661
+    AegisName: C_Fairy_Long_RD
+    Name: Costume Fairy Long (Red)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2770
+  - Id: 420662
+    AegisName: C_Fairy_Long_LB
+    Name: Costume Fairy Long (Light Blue)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2771
+  - Id: 420663
+    AegisName: C_Fairy_Long_LPP
+    Name: Costume Fairy Long (Light Purple)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2772
+  - Id: 420664
+    AegisName: C_Fairy_Long_BL
+    Name: Costume Fairy Long (Black)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2773
+  - Id: 420665
+    AegisName: C_Fairy_Long_WH
+    Name: Costume Fairy Long (White)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2774
+  - Id: 420666
+    AegisName: C_Fairy_Long_OM
+    Name: Costume Fairy Long (Crimson)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2775
+  - Id: 420667
+    AegisName: C_Rocking_Short_BG
+    Name: Costume Rocking Short (Blue Green)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2776
+  - Id: 420671
+    AegisName: C_Rocking_Short_SV
+    Name: Costume Rocking Short (Silver)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2780
+  - Id: 420674
+    AegisName: C_Rocking_Short_OM
+    Name: Costume Rocking Short (Crimson)
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2783
+  - Id: 420695
+    AegisName: Angel_Valletta
+    Name: Angel Barrette
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {Priest: true}
+    Classes: {Fourth: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2785
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 420702
     AegisName: C_Eclipse_Muffler
     Name: Costume Eclipse Muffler
@@ -150282,12 +151679,63 @@ Body:
       hateffect HAT_EF_C_CLB_GAT_DOC,true;
     UnEquipScript: |
       hateffect HAT_EF_C_CLB_GAT_DOC,false;
+  - Id: 420732
+    AegisName: Book_Of_elementalors
+    Name: Book of Elementalers
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {Sage: true}
+    Classes: {Fourth: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2807
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
+  - Id: 420733
+    AegisName: Chatty_Cockatiel
+    Name: Chatty Cockatiel
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {BardDancer: true}
+    Classes: {Fourth: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2808
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 420743
     AegisName: C_Spirit_Cat_TH
     Name: Costume Spirit Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2811
+  - Id: 420746
+    AegisName: Ruin_Tempest
+    Name: Ruin Tempest
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {KagerouOboro: true}
+    Classes: {Third: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2813
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 420747
     AegisName: Wishing_Sky_Lantern_TH
     Name: Costume Wishing Sky Lantern
@@ -150325,6 +151773,12 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2821
+  - Id: 420790
+    AegisName: C_Majestic_Fox
+    Name: Costume Majestic Fox
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 2742
   - Id: 430001
     AegisName: C_Helm_Of_Ra
     Name: Costume Hat of the Sun God
@@ -151229,6 +152683,33 @@ Body:
          bonus2 bMagicAtkEle,Ele_Dark,10;
       if (.@r>=9)
          bonus2 bMagicAtkEle,Ele_Dark,10;
+  - Id: 450120
+    AegisName: Magic_Armor
+    Name: "Demonish Armor [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 99
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bSPGainValue,5+2*.@r;
+      bonus2 bSubRace,RC_Undead,5+.@r;
+      bonus2 bSubEle,Ele_Dark,20+3*.@r;
+      if (.@r>=8) {
+         bonus bUnbreakableArmor;
+         skill "CR_AUTOGUARD",5;
+      }
+      if (.@r>=10) {
+         bonus bNoKnockback;
+         bonus2 bSubSkill,"NC_SELFDESTRUCTION",80;
+         bonus2 bSubSkill,"NPC_SELFDESTRUCTION",80;
+      }
   - Id: 450125
     AegisName: Grace_Snovice_Suit
     Name: "Grace Super Novice Suit [1]"
@@ -151449,6 +152930,30 @@ Body:
             }
          }
       }
+  - Id: 450158
+    AegisName: Triad_God_Mail_J__
+    Name: "Awakening Triad God Mail [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 900
+    Defense: 12
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 99
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMdef,10;
+      bonus bUnbreakableArmor;
+      bonus bMaxHPrate,15;
+      bonus bMaxSPrate,15;
+      bonus bAspdRate,10;
+      if (.@r>=7)
+         bonus2 bAddSize,Size_All,20;
+      if (.@r>=9)
+         bonus2 bAddSize,Size_All,20;
   - Id: 450166
     AegisName: Vague_Star_Robe
     Name: "Faint Star's Robe [1]"
@@ -151943,6 +153448,7 @@ Body:
     EquipLevelMin: 230
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bBaseAtk,120+15*(.@r/2);
       if (.@r>=7) {
@@ -151958,6 +153464,13 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus2 bAddClass,Class_All,2;
+         }
+         bonus bStr,3;
+         bonus bDex,3;
+      }
   - Id: 450265
     AegisName: Glacier_Robe
     Name: "Glacier Robe [1]"
@@ -151972,6 +153485,7 @@ Body:
     EquipLevelMin: 230
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMatk,120+15*(.@r/2);
       if (.@r>=7) {
@@ -151985,6 +153499,13 @@ Body:
                bonus bDef,2;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus2 bMagicAddClass,Class_All,2;
+         }
+         bonus bInt,3;
+         bonus bDex,3;
       }
   - Id: 450266
     AegisName: Glacier_Manteau
@@ -152000,6 +153521,7 @@ Body:
     EquipLevelMin: 230
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMaxHP,2500+200*(.@r/2);
       bonus bMaxSP,500+50*(.@r/2);
@@ -152011,6 +153533,9 @@ Body:
                bonus bVariableCastrate,-5;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         bonus2 bAddClass,Class_All,2;
       }
   - Id: 450267
     AegisName: Glacier_Muffler
@@ -152026,6 +153551,7 @@ Body:
     EquipLevelMin: 230
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMaxHP,2000+150*(.@r/2);
       bonus bMaxSP,1000+100*(.@r/2);
@@ -152037,6 +153563,9 @@ Body:
                bonus bAspdRate,5;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         bonus2 bMagicAddClass,Class_All,2;
       }
   - Id: 450268
     AegisName: Glacier_Shoes
@@ -152052,6 +153581,7 @@ Body:
     EquipLevelMin: 230
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMaxHPrate,6;
       bonus bMaxSPrate,6+(.@r/2);
@@ -152064,6 +153594,14 @@ Body:
                bonus bDef,2;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus2 bMagicAddClass,Class_All,2;
+            bonus bInt,2;
+            bonus bDex,2;
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
       }
   - Id: 450270
     AegisName: D_Glacier_Armor
@@ -152080,6 +153618,7 @@ Body:
     Refineable: true
     Flags: {DropEffect: CLIENT}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bBaseAtk,140;
       bonus bStr,(.@r/2);
@@ -152096,6 +153635,10 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         bonus bStr,5;
+         bonus bDex,5;
+      }
   - Id: 450271
     AegisName: D_Glacier_Robe
     Name: "Dim Glacier Robe [1]"
@@ -152111,6 +153654,7 @@ Body:
     Refineable: true
     Flags: {DropEffect: CLIENT}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMatk,140;
       bonus bInt,(.@r/2);
@@ -152125,6 +153669,426 @@ Body:
                bonus2 bMagicAtkEle,Ele_All,10;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         bonus bInt,5;
+         bonus bDex,5;
+      }
+  - Id: 450288
+    AegisName: Robe_of_Devotee_
+    Name: "Old Robe of Worshiper [1]"
+    Type: Armor
+    Buy: 45000
+    Sell: 9000
+    Weight: 900
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bAspdRate,5;
+      bonus bAtkRate,5*(.@r/3);
+      bonus bMatkRate,5*(.@r/3);
+  - Id: 450437
+    AegisName: Gluttony_Orleans_Gown
+    Name: "Gluttony Orleans's Gown [1]"
+    Type: Armor
+    Buy: 61000
+    Sell: 12200
+    Weight: 300
+    Defense: 2
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bAddRace,RC_All,4*.@r;
+      bonus2 bMagicAddRace,RC_All,4*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus bNoCastCancel;
+      }
+  - Id: 450461
+    AegisName: Abyss_Saber_Garb
+    Name: "Abyss Saber Garb [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 100
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableArmor;
+      bonus2 bSubClass,Class_Normal,5;
+      bonus2 bSubClass,Class_Boss,5;
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus bMaxHPrate,5*.@r;
+      bonus bMaxSPrate,5*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bAddSize,Size_All,15;
+         bonus2 bMagicAddSize,Size_All,15;
+      }
+      if (.@r>=9) {
+         bonus2 bAddSize,Size_All,25;
+         bonus2 bMagicAddSize,Size_All,25;
+         bonus2 bSubRace,RC_Dragon,15;
+         bonus2 bSubRace,RC_DemiHuman,7;
+      }
+  - Id: 450462
+    AegisName: Midgard_Armor_JP
+    Name: Celestial Armor
+    Type: Armor
+    Buy: 101000
+    Sell: 20200
+    Weight: 1000
+    Defense: 12
+    Classes: {Fourth: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableArmor;
+      bonus bCritical,25;
+      bonus bMaxHPrate,50;
+      bonus bPerfectHitAddRate,25;
+      bonus2 bSubClass,Class_Normal,5;
+      bonus2 bSubClass,Class_Boss,5;
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bAddRace,RC_All,4*.@r;
+      bonus2 bMagicAddRace,RC_All,4*.@r;
+      if (.@r>=7) {
+         bonus bBaseAtk,100;
+         bonus bMatk,100;
+         bonus bAspdRate,10;
+      }
+      if (.@r>=9) {
+         bonus bBaseAtk,100;
+         bonus bMatk,100;
+         bonus bFlee,50;
+      }
+  - Id: 450463
+    AegisName: Midgard_Suit_JP
+    Name: Celestial Suit
+    Type: Armor
+    Buy: 101000
+    Sell: 20200
+    Weight: 1000
+    Defense: 12
+    Jobs: {Spirit_Handler: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableArmor;
+      bonus bCritical,25;
+      bonus bMaxHPrate,50;
+      bonus bPerfectHitAddRate,25;
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus bNoKnockback;
+      bonus2 bAddRace,RC_All,4*.@r;
+      bonus2 bMagicAddRace,RC_All,4*.@r;
+      if (.@r>=7) {
+         bonus bBaseAtk,100;
+         bonus bMatk,100;
+         bonus bAspdRate,10;
+      }
+      if (.@r>=9) {
+         bonus bBaseAtk,100;
+         bonus bMatk,100;
+         bonus bFlee,50;
+      }
+  - Id: 450465
+    AegisName: Dragon_Full_Plate
+    Name: "Dragon Full Plate [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {Knight: true}
+    Classes: {Fourth: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9) {
+         bonus bUnbreakableArmor;
+         bonus2 bSkillCooldown,"RK_SONICWAVE",-200;
+      }
+      if (.@r>=10)
+         bonus2 bAddEle,Ele_All,15;
+  - Id: 450467
+    AegisName: Cherry_Blossom_Kimono
+    Name: "Cherry Blossom Kimono [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {KagerouOboro: true}
+    Classes: {Third: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bMagicAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9) {
+         bonus bUnbreakableArmor;
+         bonus2 bSkillCooldown,"KO_IZAYOI",-30000;
+      }
+      if (.@r>=10)
+         bonus2 bMagicAddEle,Ele_All,15;
+  - Id: 450469
+    AegisName: Leviathan_Scale
+    Name: "Leviathan Scale [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {Knight: true}
+    Classes: {Fourth: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9) {
+         bonus bUnbreakableArmor;
+         bonus2 bSkillAtk,"RK_DRAGONBREATH",BaseLevel;
+         bonus2 bSkillAtk,"RK_DRAGONBREATH_WATER",BaseLevel;
+      }
+      if (.@r>=10)
+         bonus2 bAddEle,Ele_All,15;
+  - Id: 450471
+    AegisName: Prima_Hyadum
+    Name: "Prima Hyadum [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {Alchemist: true}
+    Classes: {Fourth: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9) {
+         bonus bUnbreakableArmor;
+         bonus2 bSkillCooldown,"GN_MANDRAGORA",-16000;
+      }
+      if (.@r>=10)
+         bonus2 bAddEle,Ele_All,15;
+  - Id: 450483
+    AegisName: Theophilus
+    Name: "Theophilus [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {BardDancer: true}
+    Classes: {Fourth: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9) {
+         bonus bUnbreakableArmor;
+         autobonus3 "{}",1000,20000,"WM_SEVERE_RAINSTORM","{ sc_start SC_UNLIMIT,20000,5; }";
+      }
+      if (.@r>=10)
+         bonus2 bAddEle,Ele_All,15;
+    UnEquipScript: |
+      sc_end SC_UNLIMIT;
+  - Id: 450484
+    AegisName: Groznyi
+    Name: "Groznyi [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {SuperNovice: true}
+    Classes: {Fourth: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bMagicAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9) {
+         bonus bUnbreakableArmor;
+         skill "SA_VIOLENTGALE",5;
+      }
+      if (.@r>=10)
+         bonus2 bMagicAddEle,Ele_All,15;
+  - Id: 450521
+    AegisName: White_Fox_Kimono
+    Name: "White Fox Kimono [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {KagerouOboro: true}
+    Classes: {Third: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9) {
+         bonus bUnbreakableArmor;
+         bonus2 bSkillCooldown,"KO_IZAYOI",-30000;
+      }
+      if (.@r>=10)
+         bonus2 bAddEle,Ele_All,15;
+  - Id: 450527
+    AegisName: Judith_Rachel
+    Name: "Judith Rachel [1]"
+    Type: Armor
+    Buy: 141000
+    Sell: 28200
+    Weight: 1000
+    Defense: 12
+    Slots: 1
+    Jobs: {Wizard: true}
+    Classes: {Fourth: true}
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,7;
+      bonus2 bSubRace,RC_Player_Doram,7;
+      bonus2 bMagicAddSize,Size_All,7*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus2 bSubClass,Class_Normal,5;
+         bonus2 bSubClass,Class_Boss,5;
+      }
+      if (.@r>=9)
+         bonus bUnbreakableArmor;
+      if (.@r>=10)
+         bonus2 bMagicAddEle,Ele_All,15;
+  - Id: 460000
+    AegisName: Magic_Shield
+    Name: "Demonish Shield [1]"
+    Type: Armor
+    Buy: 133000
+    Sell: 26600
+    Weight: 1200
+    Defense: 8
+    Slots: 1
+    Locations: {Left_Hand: true}
+    ArmorLevel: 1
+    EquipLevelMin: 99
+    Refineable: true
+    View: 1
+    Script: |
+      .@r = getrefine();
+      bonus bHealPower,15+2*.@r;
+      if (.@r>=8) {
+         bonus bDelayrate,-10;
+         skill "AL_HEAL",10;
+      }
+      if (.@r>=10) {
+         bonus bDelayrate,-10;
+         bonus2 bResEff,Eff_Bleeding,10000;
+         bonus2 bResEff,Eff_Stone,10000;
       }
   - Id: 460005
     AegisName: MD_Geffen_Shield
@@ -152265,6 +154229,7 @@ Body:
     Refineable: true
     View: 1
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMagicAtkDef,3;
       bonus bNearAtkDef,3; bonus bLongAtkDef,3;
@@ -152278,6 +154243,104 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus2 bAddClass,Class_All,2;
+            bonus2 bMagicAddClass,Class_All,2;
+         }
+         bonus bNearAtkDef,2; bonus bLongAtkDef,2;
+      }
+  - Id: 460098
+    AegisName: Auto_Shield_C
+    Name: "Automatic Shield III [1]"
+    Type: Armor
+    Buy: 133000
+    Sell: 26600
+    Weight: 800
+    Defense: 8
+    Slots: 1
+    Locations: {Left_Hand: true}
+    ArmorLevel: 1
+    EquipLevelMin: 100
+    Refineable: true
+    View: 1
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,15;
+      bonus bMaxSPrate,15;
+      if (BaseLevel>=175) {
+         bonus bMaxHPrate,15;
+         bonus bMaxSPrate,15;
+      }
+      bonus2 bAddClass,Class_All,.@r;
+      bonus2 bMagicAddClass,Class_All,.@r;
+      if (.@r>=10) {
+         bonus2 bAddClass,Class_All,10;
+         bonus2 bMagicAddClass,Class_All,10;
+      }
+  - Id: 460099
+    AegisName: Illusion_Shield_C
+    Name: "Illusion Shield III [1]"
+    Type: Armor
+    Buy: 133000
+    Sell: 26600
+    Weight: 800
+    Defense: 8
+    Slots: 1
+    Locations: {Left_Hand: true}
+    ArmorLevel: 1
+    EquipLevelMin: 100
+    Refineable: true
+    View: 3
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,10;
+      bonus bMaxSPrate,10;
+      bonus bMaxHP,500*(.@r/3);
+      bonus bMaxSP,50*(.@r/3);
+      if (BaseLevel>=170)
+         bonus2 bSubEle,Ele_Neutral,5;
+  - Id: 460134
+    AegisName: Valkyrie_Curse_Shield
+    Name: Valkyrie Curse Shield
+    Type: Armor
+    Buy: 83000
+    Sell: 16600
+    Weight: 300
+    Defense: 8
+    Locations: {Left_Hand: true}
+    ArmorLevel: 1
+    EquipLevelMin: 100
+    Refineable: true
+    View: 1
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableShield;
+      bonus2 bSubClass,Class_Normal,40;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus bMaxHPrate,3*.@r;
+      bonus bMaxSPrate,3*.@r;
+      if (.@r>=5)
+         bonus2 bSubEle,Ele_Dark,25;
+      if (.@r>=7)
+         bonus2 bSubEle,Ele_Neutral,15;
+  - Id: 460140
+    AegisName: Draco_Eques
+    Name: Draco Eques
+    Type: Armor
+    Buy: 100
+    Sell: 50
+    Weight: 100
+    Jobs: {Knight: true}
+    Classes: {Fourth: true}
+    Locations: {Head_Low: true}
+    EquipLevelMin: 200
+    View: 2786
+    Script: |
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,BaseLevel/10;
+      bonus2 bMagicAddSize,Size_All,BaseLevel/10;
   - Id: 470020
     AegisName: Grace_Attack_Boots
     Name: "Grace Attack Boots [1]"
@@ -152660,6 +154723,7 @@ Body:
     EquipLevelMin: 230
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMaxHPrate,8;
       bonus bMaxSPrate,4+(.@r/2);
@@ -152673,6 +154737,14 @@ Body:
                bonus bDef,2;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            bonus2 bAddClass,Class_All,2;
+            bonus bStr,2;
+            bonus bDex,2;
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
       }
   - Id: 470197
     AegisName: D_Glacier_Boots
@@ -152689,6 +154761,7 @@ Body:
     Refineable: true
     Flags: {DropEffect: CLIENT}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bStr,2;
       bonus bDex,2;
@@ -152700,6 +154773,13 @@ Body:
             if (getallrefine() >= 22) {
                bonus bLongAtkRate,10;
                bonus bShortAtkRate,10;
+            }
+         }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               bonus2 bAddClass,Class_All,2;
             }
          }
       }
@@ -152718,6 +154798,7 @@ Body:
     Refineable: true
     Flags: {DropEffect: CLIENT}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bInt,2;
       bonus bDex,2;
@@ -152730,6 +154811,135 @@ Body:
                bonus2 bMagicAtkEle,Ele_All,10;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               bonus2 bMagicAddClass,Class_All,2;
+            }
+         }
+      }
+  - Id: 470331
+    AegisName: Gluttony_Variant_Shoes
+    Name: "Gluttony Variant Shoes [1]"
+    Type: Armor
+    Buy: 45000
+    Sell: 11250
+    Weight: 500
+    Defense: 6
+    Slots: 1
+    Locations: {Shoes: true}
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddClass,Class_All,4*.@r;
+      bonus2 bMagicAddClass,Class_All,4*.@r;
+      if (.@r>=7) {
+         bonus bMaxHPrate,20;
+         bonus bDelayrate,-15;
+      }
+      if (.@r>=9) {
+         bonus bMaxHPrate,20;
+         bonus bDelayrate,-25;
+      }
+  - Id: 470332
+    AegisName: Gluttony_Tidal_Shoes
+    Name: "Gluttony Tidal Shoes [1]"
+    Type: Armor
+    Buy: 45000
+    Sell: 11250
+    Weight: 300
+    Defense: 6
+    Slots: 1
+    Locations: {Shoes: true}
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddClass,Class_All,4*.@r;
+      bonus2 bMagicAddClass,Class_All,4*.@r;
+      if (.@r>=7) {
+         bonus bMaxHPrate,20;
+         bonus bDelayrate,-15;
+      }
+      if (.@r>=9) {
+         bonus bMaxHPrate,20;
+         bonus bDelayrate,-25;
+      }
+  - Id: 470351
+    AegisName: Midgard_Boots_JP
+    Name: Celestial Boots
+    Type: Armor
+    Buy: 25000
+    Sell: 6250
+    Weight: 600
+    Defense: 6
+    Classes: {Fourth: true}
+    Locations: {Shoes: true}
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMdef,15;
+      bonus bCritical,25;
+      bonus bMaxHPrate,15;
+      bonus bDelayrate,-40;
+      bonus bPerfectHitAddRate,25;
+      bonus2 bSubClass,Class_Normal,5;
+      bonus2 bSubClass,Class_Boss,5;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddClass,Class_All,4*.@r;
+      bonus2 bMagicAddClass,Class_All,4*.@r;
+      if (.@r>=7) {
+         bonus bAllStats,10;
+         bonus bMaxHPrate,15;
+      }
+      if (.@r>=9) {
+         bonus bFlee,50;
+         bonus bMaxHPrate,25;
+      }
+  - Id: 470390
+    AegisName: EarlySky_RoyalFavor
+    Name: "Early Sky Royal Favor [1]"
+    Type: Armor
+    Buy: 45000
+    Sell: 11250
+    Weight: 600
+    Defense: 6
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Shoes: true}
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMdef,15;
+      bonus2 bSubClass,Class_Normal,5;
+      bonus2 bSubClass,Class_Boss,5;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus bAllStats,3*.@r;
+      if (.@r>=7) {
+         bonus bDelayrate,-15;
+         bonus2 bAddClass,Class_All,15;
+         bonus2 bMagicAddClass,Class_All,15;
+      }
+      if (.@r>=9) {
+         bonus bDelayrate,-25;
+         bonus2 bAddClass,Class_All,25;
+         bonus2 bMagicAddClass,Class_All,25;
+      }
+      if (.@r>=10) {
+         bonus bPerfectHitAddRate,25;
+         bonus2 bAddSize,Size_All,15;
+         bonus2 bMagicAddSize,Size_All,15;
+         bonus bDefRatioAtkClass,Class_All;
       }
   - Id: 480018
     AegisName: Grace_Attack_Manteau
@@ -152976,6 +155186,24 @@ Body:
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 82
+  - Id: 480072
+    AegisName: Ice_Scale_Shawl
+    Name: Frozen Scale Shawl
+    Type: Armor
+    Buy: 32000
+    Sell: 8000
+    Weight: 400
+    Defense: 6
+    Locations: {Garment: true}
+    EquipLevelMin: 100
+    Refineable: true
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+    Script: |
+      bonus bMdef,5;
+      bonus2 bSubEle,Ele_Water,75;
+      bonus2 bAddRace2,RC2_Illusion_Frozen,30;
+      bonus2 bMagicAddRace2,RC2_Illusion_Frozen,30;
+      bonus2 bSubRace2,RC2_Illusion_Frozen,60;
   - Id: 480082
     AegisName: C_Sandalphon_Wing_TW
     Name: Costume Sandalphon Wings
@@ -153135,6 +155363,21 @@ Body:
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 115
+  - Id: 480128
+    AegisName: Costume_Beardall
+    Name: Bear Doll Suit
+    Type: Armor
+    Buy: 32000
+    Sell: 8000
+    Weight: 400
+    Defense: 6
+    Locations: {Garment: true}
+    EquipLevelMin: 100
+    Refineable: true
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+    Script: |
+      bonus bMdef,5;
+      bonus2 bSubEle,Ele_Neutral,30;
   - Id: 480129
     AegisName: C_Triple_Ice_Cream
     Name: Costume Triple Ice Cream
@@ -153476,6 +155719,7 @@ Body:
     Refineable: true
     Flags: {DropEffect: CLIENT}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bStr,1;
       bonus bDex,1;
@@ -153488,6 +155732,16 @@ Body:
                bonus bDelayrate,-10;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               bonus2 bAddClass,Class_All,1;
+            }
+            bonus2 bAddClass,Class_All,2;
+         }
+         bonus bStr,5;
+         bonus bDex,5;
       }
   - Id: 480284
     AegisName: D_Glacier_Muffler
@@ -153504,6 +155758,7 @@ Body:
     Refineable: true
     Flags: {DropEffect: CLIENT}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bInt,1;
       bonus bDex,1;
@@ -153515,6 +155770,16 @@ Body:
                bonus bDelayrate,-10;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               bonus2 bMagicAddClass,Class_All,1;
+            }
+            bonus2 bMagicAddClass,Class_All,2;
+         }
+         bonus bInt,5;
+         bonus bDex,5;
       }
   - Id: 480286
     AegisName: C_Serpent_Shadow
@@ -153683,6 +155948,7 @@ Body:
     EquipLevelMin: 250
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bCritical,-20;
       bonus bStr,2;
@@ -153699,6 +155965,19 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus2 bAddClass,Class_All,5;
+               }
+               bonus2 bAddClass,Class_All,3;
+               bonus bStr,5;
+               bonus bDex,5;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      }
   - Id: 480346
     AegisName: Season_Hood_Summer
     Name: "Manteau of Mystical Beast: Summer [1]"
@@ -153713,6 +155992,7 @@ Body:
     EquipLevelMin: 250
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bCritical,-20;
       bonus bStr,2;
@@ -153729,6 +156009,19 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus2 bAddClass,Class_All,5;
+               }
+               bonus2 bAddClass,Class_All,3;
+               bonus bStr,5;
+               bonus bDex,5;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      }
   - Id: 480347
     AegisName: Season_Hood_Autumn
     Name: "Manteau of Mystical Beast: Autumn [1]"
@@ -153743,6 +156036,7 @@ Body:
     EquipLevelMin: 250
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bInt,2;
       bonus bDex,2;
@@ -153760,6 +156054,19 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus2 bMagicAddClass,Class_All,5;
+               }
+               bonus2 bMagicAddClass,Class_All,3;
+               bonus bInt,5;
+               bonus bDex,5;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      }
   - Id: 480348
     AegisName: Season_Hood_Winter
     Name: "Manteau of Mystical Beast: Winter [1]"
@@ -153774,6 +156081,7 @@ Body:
     EquipLevelMin: 250
     Refineable: true
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bCritical,4;
       bonus bStr,1;
@@ -153792,6 +156100,20 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus bCritAtkRate,3;
+               }
+               bonus bCritAtkRate,1;
+               bonus bStr,5;
+               bonus bDex,5;
+               bonus bLuk,3;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      }
   - Id: 480349
     AegisName: Circul_Of_Life_Spring
     Name: "Circulation of Life: Spring [1]"
@@ -153807,6 +156129,7 @@ Body:
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bCritical,-20;
       bonus bStr,4;
@@ -153823,6 +156146,19 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus2 bAddClass,Class_All,9;
+               }
+               bonus2 bAddClass,Class_All,7;
+               bonus bStr,5;
+               bonus bDex,5;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      }
   - Id: 480350
     AegisName: Circul_Of_Life_Summer
     Name: "Circulation of Life: Summer [1]"
@@ -153838,6 +156174,7 @@ Body:
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bCritical,-20;
       bonus bStr,4;
@@ -153854,6 +156191,19 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus2 bAddClass,Class_All,9;
+               }
+               bonus2 bAddClass,Class_All,7;
+               bonus bStr,5;
+               bonus bDex,5;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      }
   - Id: 480351
     AegisName: Circul_Of_Life_Autumn
     Name: "Circulation of Life: Autumn [1]"
@@ -153869,6 +156219,7 @@ Body:
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bInt,4;
       bonus bDex,4;
@@ -153886,6 +156237,19 @@ Body:
             }
          }
       }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus2 bMagicAddClass,Class_All,9;
+               }
+               bonus2 bMagicAddClass,Class_All,7;
+               bonus bInt,5;
+               bonus bDex,5;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
+      }
   - Id: 480352
     AegisName: Circul_Of_Life_Winter
     Name: "Circulation of Life: Winter [1]"
@@ -153901,6 +156265,7 @@ Body:
     Refineable: true
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
+      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bCritical,4+(.@r/2);
       bonus bStr,2;
@@ -153918,6 +156283,20 @@ Body:
                bonus2 bAddClass,Class_All,7;
             }
          }
+      }
+      if (.@g>=ENCHANTGRADE_D) {
+         if (.@g>=ENCHANTGRADE_C) {
+            if (.@g>=ENCHANTGRADE_B) {
+               if (.@g>=ENCHANTGRADE_A) {
+                  bonus bCritAtkRate,7;
+               }
+               bonus bCritAtkRate,5;
+               bonus bStr,5;
+               bonus bDex,5;
+               bonus bLuk,5;
+            }
+         }
+         bonus bNearAtkDef,5; bonus bLongAtkDef,5;
       }
   - Id: 480360
     AegisName: C_Big_Shuriken
@@ -154338,6 +156717,32 @@ Body:
     Locations: {Costume_Garment: true}
     View: 257
     Trade: {NoMail: true, NoAuction: true, NoGuildStorage: true}
+  - Id: 480538
+    AegisName: Gluttony_Wool_Scarf
+    Name: "Gluttony Wool Scarf [1]"
+    Type: Armor
+    Buy: 57000
+    Sell: 14250
+    Weight: 500
+    Defense: 6
+    Slots: 1
+    Locations: {Garment: true}
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,5;
+      bonus2 bSubRace,RC_Player_Doram,5;
+      bonus bMaxHPrate,2*.@r;
+      bonus bMaxSPrate,2*.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus bAllStats,10;
+      }
+      if (.@r>=9) {
+         bonus bAspdRate,10;
+         bonus bDelayrate,-25;
+      }
   - Id: 480541
     AegisName: C_Demi_Freyja_Wing
     Name: Costume Demi-Freya Wing
@@ -154364,6 +156769,45 @@ Body:
     Locations: {Costume_Garment: true}
     View: 262
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoSell: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+  - Id: 480561
+    AegisName: Illusion_Engine_C
+    Name: Illusion Engine Wing Type C
+    Type: Armor
+    Buy: 32000
+    Sell: 8000
+    Weight: 650
+    Defense: 6
+    Locations: {Garment: true}
+    EquipLevelMin: 150
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubEle,Ele_Neutral,15;
+      if (BaseLevel>=170)
+         bonus2 bSubEle,Ele_Neutral,5;
+      bonus2 bAddClass,Class_All,3*.@r;
+      bonus2 bMagicAddClass,Class_All,3*.@r;
+  - Id: 480562
+    AegisName: Auto_Engine_C
+    Name: Automatic Engine Wing Type C
+    Type: Armor
+    Buy: 32000
+    Sell: 8000
+    Weight: 650
+    Defense: 6
+    Locations: {Garment: true}
+    EquipLevelMin: 165
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,15;
+      bonus bMaxSPrate,15;
+      if (BaseLevel>=175) {
+         bonus bMaxHPrate,15;
+         bonus bMaxSPrate,15;
+      }
+      bonus2 bAddEle,Ele_All,3*.@r;
+      bonus2 bMagicAddEle,Ele_All,3*.@r;
   - Id: 480565
     AegisName: C_CLB_HM_Noni
     Name: Costume Riding Noni Bag
@@ -154392,6 +156836,39 @@ Body:
     Locations: {Costume_Garment: true}
     View: 266
     Trade: {NoDrop: true, NoSell: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+  - Id: 480592
+    AegisName: Midgard_Manteau_JP
+    Name: Celestial Manteau
+    Type: Armor
+    Buy: 32000
+    Sell: 8000
+    Weight: 400
+    Defense: 6
+    Classes: {Fourth: true}
+    Locations: {Garment: true}
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bCritical,25;
+      bonus bMaxHPrate,15;
+      bonus bDelayrate,-25;
+      bonus bPerfectHitAddRate,25;
+      bonus2 bSubClass,Class_Normal,5;
+      bonus2 bSubClass,Class_Boss,5;
+      bonus2 bSubRace,RC_Player_Human,5;
+      bonus2 bSubRace,RC_Player_Doram,5;
+      bonus2 bAddEle,Ele_All,.@r;
+      bonus2 bMagicAddEle,Ele_All,.@r;
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         bonus bMaxHPrate,10;
+         bonus bMaxSPrate,10;
+      }
+      if (.@r>=9) {
+         bonus bFlee,50;
+         bonus bAspdRate,10;
+      }
   - Id: 480595
     AegisName: C_CLB_DT_TS_Wing
     Name: Costume Toothless Wings
@@ -154605,6 +157082,25 @@ Body:
       bonus bAspdRate,7;
       bonus bVariableCastrate,-10;
       bonus2 bMagicAddEle,Ele_All,10;
+  - Id: 490021
+    AegisName: Magic_Gauntlet
+    Name: "Demonic Gauntlet [1]"
+    Type: Armor
+    Buy: 7500
+    Sell: 3750
+    Weight: 800
+    Defense: 2
+    Slots: 1
+    Locations: {Both_Accessory: true}
+    EquipLevelMin: 100
+    Script: |
+      bonus bMdef,15;
+      bonus bAspdRate,5;
+      bonus2 bAddClass,Class_All,5;
+      bonus2 bMagicAddClass,Class_All,5;
+      bonus bVariableCastrate,-5;
+      bonus bDelayrate,-10;
+      skill "WZ_VERMILION",5;
   - Id: 490024
     AegisName: Auto_B_R
     Name: "Automatic Booster R [1]"
@@ -155035,6 +157531,19 @@ Body:
     Script: |
       bonus bCritical,5;
       bonus bBaseAtk,20;
+  - Id: 490071
+    AegisName: Necklace_Of_Hawkeye
+    Name: Hawkeye Necklace
+    Type: Armor
+    Buy: 1500
+    Sell: 750
+    Weight: 100
+    Defense: 1
+    Locations: {Right_Accessory: true}
+    EquipLevelMin: 150
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+    Script: |
+      bonus bLongAtkRate,15;
   - Id: 490077
     AegisName: MD_Geffen_Ring
     Name: "Force Condenser [1]"
@@ -155310,12 +157819,47 @@ Body:
     Script: |
       bonus bMatkRate,7;
       bonus bMaxSPrate,7;
+  - Id: 490225
+    AegisName: Amulet_Of_Groza
+    Name: "Amulet of Groza [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Left_Accessory: true}
+    EquipLevelMin: 100
+    Script: |
+      bonus bAspdRate,15;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus bBaseAtk,BaseLevel;
+      bonus bMatk,BaseLevel;
+      bonus bMaxHP,50*BaseLevel;
+      bonus bMaxSP,5*BaseLevel;
+      bonus2 bAddClass,Class_All,BaseLevel/5;
+      bonus2 bMagicAddClass,Class_All,BaseLevel/5;
   - Id: 490242
     AegisName: C_Valkyrie_Hair
     Name: Costume Valkyrie Hair
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2311
+  - Id: 490250
+    AegisName: Transcendence_Ring
+    Name: "Transcendence Ring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Left_Accessory: true}
+    EquipLevelMin: 100
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoMail: true, NoAuction: true, NoGuildStorage: true}
+    Script: |
+      bonus bAllStats,15;
+      if (BaseLevel>=200)
+         bonus bAllStats,15;
   - Id: 490327
     AegisName: Glacier_Ring
     Name: "Glacier Ring [1]"
@@ -155432,6 +157976,296 @@ Body:
     Script: |
       bonus bCritAtkRate,10;
       bonus bVariableCastrate,-10;
+  - Id: 490687
+    AegisName: Gluttony_Bison_Horn
+    Name: "Gluttony Bison Horn [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    EquipLevelMin: 250
+    Script: |
+      bonus bAspdRate,10;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddClass,Class_All,BaseLevel/10;
+      bonus2 bMagicAddClass,Class_All,BaseLevel/10;
+      if (BaseLevel>=260) {
+         bonus2 bAddEle,Ele_All,25;
+         bonus2 bMagicAddEle,Ele_All,25;
+      }
+  - Id: 490688
+    AegisName: Gluttony_Expert_Ring
+    Name: "Gluttony Expert Ring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 150
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    EquipLevelMin: 250
+    Script: |
+      bonus bDelayrate,-10;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddClass,Class_All,BaseLevel/10;
+      bonus2 bMagicAddClass,Class_All,BaseLevel/10;
+      if (BaseLevel>=260) {
+         bonus2 bAddEle,Ele_All,25;
+         bonus2 bMagicAddEle,Ele_All,25;
+      }
+  - Id: 490689
+    AegisName: Gluttony_Spiritual_Ring
+    Name: "Gluttony Spiritual Ring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    EquipLevelMin: 250
+    Script: |
+      bonus bHealPower,15;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bMagicAddClass,Class_All,BaseLevel/10;
+      if (BaseLevel>=260)
+         bonus2 bMagicAddEle,Ele_All,25;
+  - Id: 490706
+    AegisName: Overdrive_Rampage__
+    Name: "Overdrive Rampage Echoes [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Left_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bAspdRate,15;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddSize,Size_All,15;
+      bonus2 bMagicAddSize,Size_All,15;
+      bonus bBaseAtk,BaseLevel;
+      bonus bMatk,BaseLevel;
+      bonus bMaxHP,50*BaseLevel;
+      bonus bMaxSP,5*BaseLevel;
+      bonus2 bAddClass,Class_All,BaseLevel/5;
+      bonus2 bMagicAddClass,Class_All,BaseLevel/5;
+  - Id: 490708
+    AegisName: Consecrate_F_Monile_
+    Name: "Consecrate Fides Monile [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Left_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bAspdRate,15;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus bBaseAtk,BaseLevel;
+      bonus bMatk,BaseLevel;
+      bonus bMaxHP,50*BaseLevel;
+      bonus bMaxSP,5*BaseLevel;
+      bonus2 bAddClass,Class_All,BaseLevel/5;
+      bonus2 bMagicAddClass,Class_All,BaseLevel/5;
+  - Id: 490745
+    AegisName: Midgard_Ring_JP
+    Name: Celestial Ring
+    Type: Armor
+    Buy: 500
+    Sell: 250
+    Weight: 100
+    Classes: {Fourth: true}
+    Locations: {Both_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bCritical,25;
+      bonus bAspdRate,15;
+      bonus bMaxHPrate,15;
+      bonus bDelayrate,-15;
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bMagicAddClass,Class_All,10;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+  - Id: 490746
+    AegisName: Midgard_Ring_JP_
+    Name: "Celestial Ring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Both_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bCritical,25;
+      bonus bAspdRate,15;
+      bonus bMaxHPrate,15;
+      bonus bDelayrate,-15;
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bMagicAddClass,Class_All,10;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+  - Id: 490762
+    AegisName: Shadow_Ritual
+    Name: "Shadow Ritual [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Both_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bPow,3;
+      bonus2 bAddClass,Class_All,40;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bSkillCooldown,"GC_DARKCROW",-30000;
+      bonus2 bSkillAtk,"GC_COUNTERSLASH",BaseLevel/10;
+  - Id: 490764
+    AegisName: Apotheosis
+    Name: "Apotheosis [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Jobs: {Priest: true}
+    Classes: {Fourth: true}
+    Locations: {Left_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bHplus,15;
+      bonus bAspdRate,15;
+      bonus bDelayrate,-15;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus bDef,BaseLevel;
+      bonus bMaxHP,50*BaseLevel;
+      bonus bMdef,BaseLevel/10;
+      bonus bMaxSP,50*(BaseLevel/10);
+  - Id: 490781
+    AegisName: Charm_of_Coral_Leef
+    Name: "Sparkling Coral Clear Charm [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Jobs: {Spirit_Handler: true}
+    Locations: {Left_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bRes,15;
+      bonus bMres,15;
+      bonus bAspdRate,15;
+      bonus bDelayrate,-15;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus bDef,BaseLevel;
+      bonus bMaxHP,50*BaseLevel;
+      bonus bMdef,BaseLevel/10;
+      bonus bMaxSP,50*(BaseLevel/10);
+  - Id: 490827
+    AegisName: Global_License
+    Name: Global License
+    Type: Armor
+    Buy: 500
+    Sell: 250
+    Weight: 100
+    Locations: {Right_Accessory: true}
+    EquipLevelMin: 100
+    Script: |
+      bonus bAspdRate,10;
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bMagicAddClass,Class_All,10;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddEle,Ele_All,BaseLevel/10;
+      bonus2 bMagicAddEle,Ele_All,BaseLevel/10;
+  - Id: 490828
+    AegisName: Global_License_
+    Name: "Global License [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    EquipLevelMin: 100
+    Script: |
+      bonus bAspdRate,10;
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bMagicAddClass,Class_All,10;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+      bonus2 bAddEle,Ele_All,BaseLevel/10;
+      bonus2 bMagicAddEle,Ele_All,BaseLevel/10;
+  - Id: 490855
+    AegisName: Fire_HolySpirit_Stone
+    Name: "Fire Holy Spirit Stone [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Both_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bPow,3;
+      bonus2 bAddClass,Class_All,40;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+  - Id: 490902
+    AegisName: Orange_Wrist_Charm
+    Name: "Vermilion Ribbon Charm [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Both_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bSpl,3;
+      bonus bAspdRate,15;
+      bonus bDelayrate,-15;
+      bonus2 bMagicAddClass,Class_All,40;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
+  - Id: 490903
+    AegisName: Fierce_Tiger_Socks
+    Name: "Fierce Tiger Socks [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Classes: {Fourth: true}
+    Locations: {Both_Accessory: true}
+    EquipLevelMin: 200
+    Script: |
+      bonus bPow,3;
+      bonus bCritical,50;
+      bonus bAspdRate,15;
+      bonus bDelayrate,-15;
+      bonus2 bAddClass,Class_All,40;
+      bonus2 bSubRace,RC_Player_Human,3;
+      bonus2 bSubRace,RC_Player_Doram,3;
   - Id: 500007
     AegisName: Ep172_1h_Sword
     Name: Hypocrisy Machine
@@ -155480,6 +158314,12 @@ Body:
       bonus bBaseAtk,30*.@r;
       if (.@r>=9) {
          bonus bAspdRate,10;
+      }
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"WS_CARTTERMINATION",15;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"WS_CARTTERMINATION",25;
       }
   - Id: 500018
     AegisName: Fourth_1h_Sword
@@ -155533,9 +158373,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"CR_GRANDCROSS",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"CR_GRANDCROSS",8;
             bonus2 bMagicAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"CR_GRANDCROSS",12;
                bonus bInt,1;
             }
          }
@@ -155573,6 +158416,8 @@ Body:
       if (.@g >= ENCHANTGRADE_D) {
          bonus2 bSkillAtk,"AM_ACIDTERROR",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"AM_ACIDTERROR",8;
+            bonus2 bSkillAtk,"AM_ACIDTERROR",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
                bonus bStr,2;
@@ -155580,6 +158425,9 @@ Body:
             }
          }
       }
+      bonus2 bSkillAtk,"AM_ACIDTERROR",10;
+      bonus2 bSkillAtk,"AM_ACIDTERROR",10;
+      bonus2 bSkillAtk,"AM_ACIDTERROR",3*(.@r/2);
   - Id: 500024
     AegisName: Thanos_Sword_AD
     Name: "Thanos Sword-AD [2]"
@@ -155732,6 +158580,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"CR_GRANDCROSS",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -155779,6 +158628,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"AM_ACIDTERROR",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -155884,6 +158734,31 @@ Body:
             }
          }
       }
+  - Id: 500052
+    AegisName: G_Angel_Blade_1
+    Name: "Asmodel Blade [1]"
+    Type: Weapon
+    SubType: 1hSword
+    Buy: 9650000
+    Sell: 96500
+    Weight: 1200
+    Attack: 150
+    MagicAttack: 130
+    Range: 1
+    Slots: 1
+    Jobs: {Alchemist: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 500054
     AegisName: D_Glacier_Sword
     Name: "Dim Glacier Sword [1]"
@@ -155922,6 +158797,30 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,210;
+  - Id: 500123
+    AegisName: Sepulchrum_H_Sword
+    Name: "Sepulchrum Honoris Sword [1]"
+    Type: Weapon
+    SubType: 1hSword
+    Buy: 9650000
+    Sell: 96500
+    Weight: 1200
+    Attack: 150
+    MagicAttack: 130
+    Range: 1
+    Slots: 1
+    Jobs: {Alchemist: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 510008
     AegisName: Ep172_1h_Dagger
     Name: Wrath Rack
@@ -155969,6 +158868,9 @@ Body:
       }
       if (.@r>=10) {
          bonus bDelayrate,-10;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"RG_BACKSTAP",15;
       }
   - Id: 510026
     AegisName: Fourth_1h_Dagger
@@ -156022,13 +158924,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"ASC_BREAKER",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"ASC_BREAKER",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"ASC_BREAKER",12;
                bonus bStr,1;
             }
          }
       }
+      bonus2 bSkillAtk,"ASC_BREAKER",10;
   - Id: 510028
     AegisName: Poenetentia_Dilacero
     Name: "Poenitentia Dilacero [2]"
@@ -156060,13 +158966,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"RG_BACKSTAP",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"RG_BACKSTAP",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"RG_BACKSTAP",12;
                bonus bStr,1;
             }
          }
       }
+      bonus2 bSkillAtk,"RG_BACKSTAP",10;
   - Id: 510030
     AegisName: Thanos_Dagger_AD
     Name: "Thanos Dagger-AD [2]"
@@ -156106,8 +159016,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"RG_BACKSTAP",10;
          bonus bMatkRate,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"RG_BACKSTAP",10;
+            }
             bonus2 bMagicAddClass,Class_All,1;
             bonus bMatkRate,3;
          }
@@ -156183,6 +159097,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"RG_BACKSTAP",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -156360,6 +159275,31 @@ Body:
             }
          }
       }
+  - Id: 510074
+    AegisName: G_Angel_Dagger_1
+    Name: "Hanael Dagger [1]"
+    Type: Weapon
+    SubType: Dagger
+    Buy: 9350000
+    Sell: 93500
+    Weight: 600
+    Attack: 120
+    MagicAttack: 120
+    Range: 3
+    Slots: 1
+    Jobs: {Rogue: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 510075
     AegisName: D_Glacier_R_Knife
     Name: "Dim Glacier Rogue Knife [1]"
@@ -156398,6 +159338,78 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,210;
+  - Id: 510195
+    AegisName: Sepulchrum_H_Knife
+    Name: "Sepulchrum Honoris Knife [1]"
+    Type: Weapon
+    SubType: Dagger
+    Buy: 9350000
+    Sell: 93500
+    Weight: 600
+    Attack: 120
+    MagicAttack: 120
+    Range: 1
+    Slots: 1
+    Jobs: {Assassin: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+  - Id: 510196
+    AegisName: Sepulchrum_H_Blade
+    Name: "Sepulchrum Honoris Blade [1]"
+    Type: Weapon
+    SubType: 1hSword
+    Buy: 9650000
+    Sell: 96500
+    Weight: 1200
+    Attack: 150
+    MagicAttack: 130
+    Range: 1
+    Slots: 1
+    Jobs: {Rogue: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+  - Id: 510197
+    AegisName: Sepulchrum_H_Auger
+    Name: "Sepulchrum Honoris Auger [1]"
+    Type: Weapon
+    SubType: Dagger
+    Buy: 9350000
+    Sell: 93500
+    Weight: 600
+    Attack: 120
+    MagicAttack: 120
+    Range: 1
+    Slots: 1
+    Jobs: {KagerouOboro: true}
+    Classes: {Third: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 520002
     AegisName: Ep172_1h_Axe
     Name: Pride Steel
@@ -156417,6 +159429,15 @@ Body:
       .@r = getrefine();
       bonus bUnbreakableWeapon;
       bonus bBaseAtk,40*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"MC_MAMMONITE",15;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"MC_MAMMONITE",-1000;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"MC_CARTREVOLUTION",25;
+      }
   - Id: 520008
     AegisName: Adulter_F_Axe
     Name: "Adulter Fides Axe [2]"
@@ -156490,6 +159511,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"MC_CARTREVOLUTION",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -156516,6 +159538,31 @@ Body:
     Script: |
       bonus bMatk,210;
       bonus bUnbreakableWeapon;
+  - Id: 520020
+    AegisName: G_Angel_Axe_1
+    Name: "Muriel Axe [1]"
+    Type: Weapon
+    SubType: 1hAxe
+    Buy: 9950000
+    Sell: 99500
+    Weight: 1800
+    Attack: 180
+    MagicAttack: 110
+    Range: 1
+    Slots: 1
+    Jobs: {Blacksmith: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 520021
     AegisName: D_Glacier_Axe
     Name: "Dim Glacier Axe [1]"
@@ -156557,6 +159604,12 @@ Body:
       bonus bMatkRate,3*.@r;
       if (.@r>=9) {
          bonus bVariableCastrate,-10;
+      }
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"CR_GRANDCROSS",10;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"CR_GRANDCROSS",15;
       }
   - Id: 530009
     AegisName: Fourth_1h_Spear
@@ -156609,13 +159662,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"KN_BRANDISHSPEAR",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"KN_BRANDISHSPEAR",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"KN_BRANDISHSPEAR",12;
                bonus bStr,1;
             }
          }
       }
+      bonus2 bSkillAtk,"KN_BRANDISHSPEAR",10;
   - Id: 530012
     AegisName: Thanos_Spear_AD
     Name: "Thanos Spear-AD [2]"
@@ -156651,8 +159708,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"KN_BRANDISHSPEAR",10;
          bonus2 bAddClass,Class_All,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"KN_BRANDISHSPEAR",10;
+            }
             bonus2 bAddClass,Class_All,1;
             bonus2 bAddClass,Class_All,3;
          }
@@ -156728,6 +159789,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"KN_BRANDISHSPEAR",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -156816,6 +159878,31 @@ Body:
             }
          }
       }
+  - Id: 530033
+    AegisName: G_Angel_Spear_1
+    Name: "Malchidael Spear [1]"
+    Type: Weapon
+    SubType: 1hSpear
+    Buy: 9650000
+    Sell: 96500
+    Weight: 1800
+    Attack: 150
+    MagicAttack: 110
+    Range: 3
+    Slots: 1
+    Jobs: {Crusader: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 530034
     AegisName: D_Glacier_Spear
     Name: "Dim Glacier Spear [1]"
@@ -156835,6 +159922,53 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,210;
+  - Id: 530066
+    AegisName: Gluttony_H_Spear
+    Name: "Gluttonous Hunting Spear [1]"
+    Type: Weapon
+    SubType: 1hSpear
+    Buy: 9650000
+    Sell: 96500
+    Weight: 4200
+    Attack: 150
+    MagicAttack: 110
+    Range: 3
+    Slots: 1
+    Jobs: {Crusader: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,6*.@r;
+  - Id: 530075
+    AegisName: Sepulchrum_H_Spear
+    Name: "Sepulchrum Honoris Spear [1]"
+    Type: Weapon
+    SubType: 1hSpear
+    Buy: 9650000
+    Sell: 96500
+    Weight: 1800
+    Attack: 150
+    MagicAttack: 110
+    Range: 3
+    Slots: 1
+    Jobs: {Crusader: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 540004
     AegisName: Ep172_1h_Book
     Name: Sloth Text
@@ -156856,6 +159990,12 @@ Body:
       bonus bBaseAtk,30*.@r;
       if (.@r>=9) {
          bonus bAspdRate,20;
+      }
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"TK_TURNKICK",15;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"TK_TURNKICK",25;
       }
   - Id: 540005
     AegisName: Ep172_1h_Book2
@@ -156947,13 +160087,20 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"MG_COLDBOLT",5;
+         bonus2 bSkillAtk,"WZ_EARTHSPIKE",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"MG_COLDBOLT",8;
+            bonus2 bSkillAtk,"WZ_EARTHSPIKE",8;
             bonus2 bMagicAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"MG_COLDBOLT",12;
+               bonus2 bSkillAtk,"WZ_EARTHSPIKE",12;
                bonus bInt,1;
             }
          }
       }
+      bonus2 bSkillAtk,"WZ_EARTHSPIKE",10;
   - Id: 540015
     AegisName: Poenitentia_Liber
     Name: "Poenitentia Liber [2]"
@@ -156990,9 +160137,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"AL_HOLYLIGHT",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"AL_HOLYLIGHT",8;
             bonus2 bMagicAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"AL_HOLYLIGHT",12;
                bonus bInt,1;
             }
          }
@@ -157204,6 +160354,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"PF_SOULBURN",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -157252,6 +160403,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"WZ_HEAVENDRIVE",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -157305,6 +160457,8 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bAddRace,RC_Undead,25;
+         bonus2 bMagicAddRace,RC_Undead,25;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             bonus2 bAddClass,Class_All,7;
@@ -157374,6 +160528,8 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"TK_COUNTER",15;
+         bonus2 bSkillAtk,"TK_COUNTER",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -157421,6 +160577,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"TK_TURNKICK",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -157479,6 +160636,31 @@ Body:
             }
          }
       }
+  - Id: 540052
+    AegisName: G_Angel_Book_1
+    Name: "Barchiel Book [1]"
+    Type: Weapon
+    SubType: Book
+    Buy: 9350000
+    Sell: 93500
+    Weight: 800
+    Attack: 120
+    MagicAttack: 140
+    Range: 1
+    Slots: 1
+    Jobs: {Sage: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 540056
     AegisName: D_Glacier_Book
     Name: "Dim Glacier Book [1]"
@@ -157499,6 +160681,78 @@ Body:
     Script: |
       bonus bMatk,210;
       bonus bUnbreakableWeapon;
+  - Id: 540097
+    AegisName: Gluttony_Death_Note
+    Name: "Gluttonous Ledger of Death [1]"
+    Type: Weapon
+    SubType: Book
+    Buy: 9350000
+    Sell: 93500
+    Weight: 1000
+    Attack: 120
+    MagicAttack: 140
+    Range: 3
+    Slots: 1
+    Jobs: {Sage: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,3*.@r;
+  - Id: 540116
+    AegisName: Sepulchrum_H_M_Book
+    Name: "Sepulchrum Honoris Magic Book [1]"
+    Type: Weapon
+    SubType: Book
+    Buy: 9350000
+    Sell: 93500
+    Weight: 800
+    Attack: 120
+    MagicAttack: 140
+    Range: 1
+    Slots: 1
+    Jobs: {Sage: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+  - Id: 540117
+    AegisName: Sepulchrum_H_Book
+    Name: "Sepulchrum Honoris Stardust Book [1]"
+    Type: Weapon
+    SubType: Book
+    Buy: 9350000
+    Sell: 93500
+    Weight: 800
+    Attack: 120
+    MagicAttack: 140
+    Range: 1
+    Slots: 1
+    Jobs: {StarGladiator: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 550008
     AegisName: Ep172_1h_Wand
     Name: Greed Wand
@@ -157521,6 +160775,12 @@ Body:
       bonus bMatkRate,2*.@r;
       if (.@r>=9) {
          bonus bVariableCastrate,-10;
+      }
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"SL_STIN",15;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"SL_STUN",25;
       }
   - Id: 550019
     AegisName: Poenitentia_Scipio
@@ -157559,11 +160819,14 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"MG_THUNDERSTORM",5;
          bonus2 bSkillAtk,"MG_FIREBALL",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"MG_THUNDERSTORM",8;
             bonus2 bMagicAddClass,Class_All,1;
             bonus2 bSkillAtk,"MG_FIREBALL",8;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"MG_THUNDERSTORM",12;
                bonus bInt,1;
                bonus2 bSkillAtk,"MG_FIREBALL",12;
             }
@@ -157651,8 +160914,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"MG_THUNDERSTORM",10;
          bonus bMatkRate,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"MG_THUNDERSTORM",10;
+            }
             bonus2 bMagicAddClass,Class_All,1;
             bonus bMatkRate,3;
          }
@@ -157806,6 +161073,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"PR_MAGNUS",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -157976,6 +161244,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"SL_SMA",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -158031,6 +161300,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"SL_STUN",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -158089,6 +161359,55 @@ Body:
             }
          }
       }
+  - Id: 550084
+    AegisName: G_Angel_Wand_1
+    Name: "Hamaliel Wand [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 8750000
+    Sell: 87500
+    Weight: 300
+    Attack: 60
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {Priest: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+  - Id: 550086
+    AegisName: G_Angel_Foxtail_1
+    Name: "Satan Foxtail [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 9650000
+    Sell: 96500
+    Weight: 400
+    Attack: 150
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {Spirit_Handler: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 550089
     AegisName: D_Glacier_Wand
     Name: "Dim Glacier Wand [1]"
@@ -158109,6 +161428,148 @@ Body:
     Script: |
       bonus bMatk,230;
       bonus bUnbreakableWeapon;
+  - Id: 550182
+    AegisName: Sepulchrum_H_Rod
+    Name: "Sepulchrum Honoris Rod [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 8750000
+    Sell: 87500
+    Weight: 300
+    Attack: 60
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {Wizard: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+  - Id: 550183
+    AegisName: Sepulchrum_H_Wand
+    Name: "Sepulchrum Honoris Wand [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 8750000
+    Sell: 87500
+    Weight: 300
+    Attack: 60
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {SuperNovice: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+  - Id: 550184
+    AegisName: Sepulchrum_H_D_Wand
+    Name: "Sepulchrum Honoris Dark Wand [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 8750000
+    Sell: 87500
+    Weight: 300
+    Attack: 60
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {SoulLinker: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+  - Id: 550185
+    AegisName: Sepulchrum_H_Stick
+    Name: "Sepulchrum Honoris Stick [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 8750000
+    Sell: 87500
+    Weight: 300
+    Attack: 60
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {Priest: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+  - Id: 550186
+    AegisName: Sepulchrum_H_Foxtail
+    Name: "Sepulchrum Honoris Foxtail [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 9650000
+    Sell: 96500
+    Weight: 400
+    Attack: 150
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {Spirit_Handler: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+  - Id: 550191
+    AegisName: Turtle_Foxtail
+    Name: "Turtle Foxtail [1]"
+    Type: Weapon
+    SubType: Staff
+    Buy: 9650000
+    Sell: 96500
+    Weight: 400
+    Attack: 150
+    MagicAttack: 180
+    Range: 1
+    Slots: 1
+    Jobs: {Spirit_Handler: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus bHealPower,6*.@r;
   - Id: 560004
     AegisName: Ep172_Bh_Knuck
     Name: Ira Fist
@@ -158127,6 +161588,16 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bBaseAtk,30*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"MC_LOUD",15;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"MC_LOUD",-2000;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"MC_LOUD",10;
+         bonus2 bSkillAtk,"MO_BODYRELOCATION",10;
+      }
   - Id: 560011
     AegisName: Fourth_1h_Knuckle
     Name: "Scrap Fist [2]"
@@ -158221,13 +161692,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"MO_EXTREMITYFIST",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"MO_EXTREMITYFIST",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"MO_EXTREMITYFIST",12;
                bonus bStr,1;
             }
          }
       }
+      bonus2 bSkillAtk,"MO_EXTREMITYFIST",10;
   - Id: 560017
     AegisName: Thanos_Knuckle_AD
     Name: "Thanos Knuckle-AD [2]"
@@ -158263,8 +161738,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"MO_EXTREMITYFIST",10;
          bonus2 bAddClass,Class_All,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"MO_EXTREMITYFIST",10;
+            }
             bonus2 bAddClass,Class_All,1;
             bonus2 bAddClass,Class_All,3;
          }
@@ -158372,6 +161851,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"MO_EXTREMITYFIST",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -158419,6 +161899,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"MO_EXTREMITYFIST",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -158474,6 +161955,31 @@ Body:
             }
          }
       }
+  - Id: 560035
+    AegisName: G_Angel_Claw_1
+    Name: "Verchiel Claw [1]"
+    Type: Weapon
+    SubType: Knuckle
+    Buy: 9550000
+    Sell: 95500
+    Weight: 400
+    Attack: 140
+    MagicAttack: 100
+    Range: 1
+    Slots: 1
+    Jobs: {Monk: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 560037
     AegisName: D_Glacier_Knuckle
     Name: "Dim Glacier Knuckle [1]"
@@ -158493,6 +161999,30 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,220;
+  - Id: 560083
+    AegisName: Sepulchrum_H_Fist
+    Name: "Sepulchrum Honoris Fist [1]"
+    Type: Weapon
+    SubType: Knuckle
+    Buy: 9550000
+    Sell: 95500
+    Weight: 400
+    Attack: 140
+    MagicAttack: 100
+    Range: 1
+    Slots: 1
+    Jobs: {Monk: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 570005
     AegisName: Ep172_1h_Inst
     Name: Pigritia Wave
@@ -158515,6 +162045,14 @@ Body:
       bonus bMatkRate,10*(.@r/3);
       if (.@r>=7) {
          bonus bVariableCastrate,-10;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillAtk,"BA_MUSICALSTRIKE",15;
+         bonus2 bSkillAtk,"BA_MUSICALSTRIKE",15;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillUseSPrate,"BA_MUSICALSTRIKE",20;
+         bonus2 bSkillDelay,"BA_MUSICALSTRIKE",-2000;
       }
   - Id: 570008
     AegisName: Electronic_Guitar_IL
@@ -158604,9 +162142,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"BA_MUSICALSTRIKE",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"BA_MUSICALSTRIKE",8;
             bonus2 bMagicAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"BA_MUSICALSTRIKE",12;
                bonus bInt,1;
             }
          }
@@ -158647,8 +162188,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"CG_ARROWVULCAN",10;
          bonus2 bAddClass,Class_All,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"CG_ARROWVULCAN",10;
+            }
             bonus2 bAddClass,Class_All,1;
             bonus2 bAddClass,Class_All,3;
          }
@@ -158760,6 +162305,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"CG_ARROWVULCAN",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -158809,6 +162355,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"BA_MUSICALSTRIKE",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -158835,6 +162382,31 @@ Body:
     Refineable: true
     Script: |
       bonus bMatk,210;
+  - Id: 570031
+    AegisName: G_Angel_Viollin_1
+    Name: "Ambriel Violin [1]"
+    Type: Weapon
+    SubType: Musical
+    Buy: 9950000
+    Sell: 99500
+    Weight: 250
+    Attack: 180
+    MagicAttack: 120
+    Range: 1
+    Slots: 1
+    Jobs: {BardDancer: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 570032
     AegisName: D_Glacier_Violin
     Name: "Dim Glacier Violin [1]"
@@ -158855,6 +162427,30 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,210;
+  - Id: 570089
+    AegisName: Sepulchrum_H_Guitar
+    Name: "Sepulchrum Honoris Guitar [1]"
+    Type: Weapon
+    SubType: Musical
+    Buy: 9950000
+    Sell: 99500
+    Weight: 250
+    Attack: 180
+    MagicAttack: 120
+    Range: 1
+    Slots: 1
+    Jobs: {BardDancer: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 580005
     AegisName: Ep172_1h_Whip
     Name: Pigritia Spark
@@ -158877,6 +162473,14 @@ Body:
       bonus bMatkRate,10*(.@r/3);
       if (.@r>=7) {
          bonus bVariableCastrate,-10;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillAtk,"DC_THROWARROW",15;
+         bonus2 bSkillAtk,"DC_THROWARROW",15;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillUseSPrate,"DC_THROWARROW",20;
+         bonus2 bSkillDelay,"DC_THROWARROW",-2000;
       }
   - Id: 580008
     AegisName: Electric_Eel_IL
@@ -158966,9 +162570,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"DC_THROWARROW",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"DC_THROWARROW",8;
             bonus2 bMagicAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"DC_THROWARROW",12;
                bonus bInt,1;
             }
          }
@@ -159009,8 +162616,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"CG_ARROWVULCAN",10;
          bonus2 bAddClass,Class_All,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"CG_ARROWVULCAN",10;
+            }
             bonus2 bAddClass,Class_All,1;
             bonus2 bAddClass,Class_All,3;
          }
@@ -159122,6 +162733,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"CG_ARROWVULCAN",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -159171,6 +162783,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"DC_THROWARROW",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -159197,6 +162810,31 @@ Body:
     Refineable: true
     Script: |
       bonus bMatk,210;
+  - Id: 580032
+    AegisName: G_Angel_Blade_Whip_1
+    Name: "Ambriel Blade Whip [1]"
+    Type: Weapon
+    SubType: Whip
+    Buy: 9650000
+    Sell: 96500
+    Weight: 500
+    Attack: 150
+    MagicAttack: 120
+    Range: 2
+    Slots: 1
+    Jobs: {BardDancer: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 580033
     AegisName: D_Glacier_Whip
     Name: "Dim Glacier Whip [1]"
@@ -159217,6 +162855,30 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,210;
+  - Id: 580089
+    AegisName: Sepulchrum_H_Whip
+    Name: "Sepulchrum Honoris Whip [1]"
+    Type: Weapon
+    SubType: Whip
+    Buy: 9650000
+    Sell: 96500
+    Weight: 500
+    Attack: 150
+    MagicAttack: 120
+    Range: 2
+    Slots: 1
+    Jobs: {BardDancer: true}
+    Classes: {Fourth: true}
+    Locations: {Right_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,10;
+      bonus2 bSubRace,RC_Player_Doram,10;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 590006
     AegisName: Ep172_1h_Hammer
     Name: Envy Blunt
@@ -159239,6 +162901,15 @@ Body:
       bonus bMatkRate,4*.@r;
       if (.@r>=9) {
          bonus bAspdRate,20;
+      }
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"AL_HOLYLIGHT",20;
+         bonus2 bSkillAtk,"PR_MAGNUS",20;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillVariableCast,"PR_MAGNUS",-500;
+         bonus2 bSkillAtk,"AL_HOLYLIGHT",35;
+         bonus2 bSkillAtk,"PR_MAGNUS",35;
       }
   - Id: 590015
     AegisName: Fourth_1h_Mace
@@ -159337,15 +163008,22 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"WS_CARTTERMINATION",5;
          bonus2 bSkillAtk,"AM_ACIDTERROR",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"WS_CARTTERMINATION",8;
+            bonus2 bSkillAtk,"AM_ACIDTERROR",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"WS_CARTTERMINATION",10;
+               bonus2 bSkillAtk,"WS_CARTTERMINATION",10;
                bonus bStr,2;
                bonus2 bSkillAtk,"AM_ACIDTERROR",10;
             }
          }
       }
+      bonus2 bSkillAtk,"WS_CARTTERMINATION",10;
+      bonus2 bSkillAtk,"AM_ACIDTERROR",3*(.@r/2);
   - Id: 590020
     AegisName: Thanos_Hammer_AD
     Name: "Thanos Hammer-AD [2]"
@@ -159388,8 +163066,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"AL_HOLYLIGHT",10;
          bonus2 bAddClass,Class_All,3;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"AL_HOLYLIGHT",10;
+            }
             bonus bLongAtkRate,15;
             bonus2 bAddClass,Class_All,1;
          }
@@ -159500,6 +163182,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"WS_CARTTERMINATION",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -159548,6 +163231,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"WS_CARTTERMINATION",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -159719,6 +163403,9 @@ Body:
       if (.@r>=10) {
          bonus bDelayrate,-10;
       }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"KN_BOWLINGBASH",15;
+      }
   - Id: 600011
     AegisName: Death_Guidance_IL
     Name: "Illusion Death Guidance [2]"
@@ -159810,6 +163497,7 @@ Body:
             }
          }
       }
+      bonus2 bSkillAtk,"KN_BOWLINGBASH",3*(.@r/2);
   - Id: 600016
     AegisName: Thanos_TSword_AD
     Name: "Thanatos Great Sword-AD [2]"
@@ -159844,8 +163532,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"KN_BOWLINGBASH",10;
          bonus2 bAddClass,Class_All,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"KN_BOWLINGBASH",10;
+            }
             bonus2 bAddClass,Class_All,1;
             bonus2 bAddClass,Class_All,3;
          }
@@ -159921,6 +163613,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"KN_BOWLINGBASH",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -159979,6 +163672,32 @@ Body:
             }
          }
       }
+  - Id: 600029
+    AegisName: G_Angel_Claymore_1
+    Name: "Zuriel Claymore [1]"
+    Type: Weapon
+    SubType: 2hSword
+    Buy: 10950000
+    Sell: 109500
+    Weight: 20000
+    Attack: 280
+    MagicAttack: 230
+    Range: 1
+    Slots: 1
+    Jobs: {Knight: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 600030
     AegisName: D_Glacier_T_Sword
     Name: "Dim Glacier Two-handed Sword [1]"
@@ -160016,6 +163735,13 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bBaseAtk,30*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"ASC_METEORASSAULT",10;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"ASC_METEORASSAULT",15;
+         bonus2 bSkillAtk,"AS_GRIMTOOTH",15;
+      }
   - Id: 610012
     AegisName: KatarOfCold_Icicle_IL
     Name: "Illusion Katar of Frozen Icicle [2]"
@@ -160256,6 +163982,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"AS_GRIMTOOTH",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -160303,6 +164030,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"AS_SONICBLOW",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -160359,6 +164087,32 @@ Body:
             }
          }
       }
+  - Id: 610040
+    AegisName: G_Angel_Katar_1
+    Name: "Barbiel Katar [1]"
+    Type: Weapon
+    SubType: Katar
+    Buy: 9650000
+    Sell: 96500
+    Weight: 2800
+    Attack: 150
+    MagicAttack: 250
+    Range: 1
+    Slots: 1
+    Jobs: {Assassin: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 610041
     AegisName: D_Glacier_Katar
     Name: "Dim Glacier Katar [1]"
@@ -160593,6 +164347,32 @@ Body:
     Script: |
       bonus bMatk,180;
       bonus bUnbreakableWeapon;
+  - Id: 620061
+    AegisName: Sepulchrum_H_2h_Axe
+    Name: "Sepulchrum Honoris Two-Handed Axe [1]"
+    Type: Weapon
+    SubType: 2hAxe
+    Buy: 11350000
+    Sell: 113500
+    Weight: 4000
+    Attack: 320
+    MagicAttack: 200
+    Range: 1
+    Slots: 1
+    Jobs: {Blacksmith: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Normal,40;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 630003
     AegisName: Ep172_Bh_Spear
     Name: Luxuria Pierce
@@ -160611,6 +164391,15 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bBaseAtk,30*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"KN_PIERCE",15;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"KN_PIERCE",-1500;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"KN_PIERCE",20;
+      }
   - Id: 630006
     AegisName: Brionac_IL
     Name: "Illusion Brionac [2]"
@@ -160704,13 +164493,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"KN_PIERCE",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"KN_PIERCE",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"KN_PIERCE",12;
                bonus bStr,2;
             }
          }
       }
+      bonus2 bSkillAtk,"KN_PIERCE",10;
   - Id: 630012
     AegisName: Adulter_F_Lance
     Name: "Adulter Fides Lance [2]"
@@ -160782,6 +164575,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"KN_PIERCE",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -160826,6 +164620,32 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,270;
+  - Id: 630061
+    AegisName: Sepulchrum_H_Lance
+    Name: "Sepulchrum Honoris Lance [1]"
+    Type: Weapon
+    SubType: 2hSpear
+    Buy: 10150000
+    Sell: 101500
+    Weight: 20000
+    Attack: 200
+    MagicAttack: 230
+    Range: 3
+    Slots: 1
+    Jobs: {Knight: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Normal,40;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 640005
     AegisName: Ep172_Bh_Staff
     Name: Pride Stone
@@ -160848,6 +164668,18 @@ Body:
       bonus2 bMagicAtkEle,Ele_Water,15;
       bonus bVariableCastrate,-3*(.@r/3);
       bonus bMatkRate,30+6*(.@r/3);
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"WZ_FROSTNOVA",10;
+         bonus2 bSkillAtk,"WZ_METEOR",10;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"WZ_FROSTNOVA",-1500;
+         bonus2 bSkillDelay,"WZ_METEOR",-10000;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"WZ_FROSTNOVA",20;
+         bonus2 bSkillAtk,"WZ_METEOR",20;
+      }
   - Id: 640013
     AegisName: Fourth_Bh_Staff
     Name: "Fortified Staff [2]"
@@ -160907,16 +164739,23 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"WZ_STORMGUST",5;
+         bonus2 bSkillAtk,"WZ_METEOR",5;
          bonus2 bSkillAtk,"WZ_FROSTNOVA",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"WZ_STORMGUST",8;
+            bonus2 bSkillAtk,"WZ_METEOR",8;
             bonus2 bMagicAddClass,Class_All,1;
             bonus2 bSkillAtk,"WZ_FROSTNOVA",8;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"WZ_STORMGUST",12;
+               bonus2 bSkillAtk,"WZ_METEOR",12;
                bonus bInt,2;
                bonus2 bSkillAtk,"WZ_FROSTNOVA",12;
             }
          }
       }
+      bonus2 bSkillAtk,"WZ_METEOR",10;
   - Id: 640015
     AegisName: Poenitentia_Virga
     Name: "Poenitentia Virga [2]"
@@ -160953,13 +164792,20 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"WZ_HEAVENDRIVE",5;
+         bonus2 bSkillAtk,"WZ_VERMILION",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"WZ_HEAVENDRIVE",8;
+            bonus2 bSkillAtk,"WZ_VERMILION",8;
             bonus2 bMagicAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"WZ_HEAVENDRIVE",12;
+               bonus2 bSkillAtk,"WZ_VERMILION",12;
                bonus bInt,2;
             }
          }
       }
+      bonus2 bSkillAtk,"WZ_VERMILION",10;
   - Id: 640017
     AegisName: Thanos_Rod_AD
     Name: "Thanatos Two-handed Staff-AD [2]"
@@ -160998,8 +164844,14 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"WZ_METEOR",10;
+         bonus2 bSkillAtk,"WZ_METEOR",10;
          bonus bMatkRate,2;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"WZ_METEOR",10;
+               bonus2 bSkillAtk,"WZ_METEOR",10;
+            }
             bonus2 bMagicAddClass,Class_All,1;
             bonus bMatkRate,3;
          }
@@ -161113,6 +164965,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"WZ_METEOR",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -161162,6 +165015,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"MG_SOULSTRIKE",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus bMatkRate,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -161208,6 +165062,56 @@ Body:
     Script: |
       bonus bMatk,290;
       bonus bUnbreakableWeapon;
+  - Id: 640058
+    AegisName: Gluttony_D_Rod
+    Name: "Gluttonous Staff of Destruction [1]"
+    Type: Weapon
+    SubType: 2hStaff
+    Buy: 9350000
+    Sell: 93500
+    Weight: 2500
+    Attack: 120
+    MagicAttack: 270
+    Range: 1
+    Slots: 1
+    Jobs: {Wizard: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bMagicAddRace,RC_All,3*.@r;
+  - Id: 640069
+    AegisName: G_Angel_Staff_1
+    Name: "Gambiel Staff [1]"
+    Type: Weapon
+    SubType: 2hStaff
+    Buy: 9350000
+    Sell: 93500
+    Weight: 2400
+    Attack: 120
+    MagicAttack: 270
+    Range: 1
+    Slots: 1
+    Jobs: {Wizard: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 650003
     AegisName: Ep172_Bh_Huuma
     Name: Wrath Wheel
@@ -161229,6 +165133,17 @@ Body:
       bonus bUnbreakableWeapon;
       bonus bVariableCastrate,-2*(.@r/3);
       bonus bBaseAtk,30*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"NJ_ISSEN",15;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"NJ_ISSEN",-1000;
+         bonus2 bSkillDelay,"NJ_HUUMA",-2000;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"NJ_HUUMA",20;
+         bonus2 bSkillAtk,"NJ_ISSEN",20;
+      }
   - Id: 650008
     AegisName: Adulter_F_Humma
     Name: "Adulter Fides Huuma Shuriken [2]"
@@ -161356,6 +165271,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"NJ_ISSEN",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -161404,6 +165320,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"NJ_HUUMA",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -161430,6 +165347,32 @@ Body:
     Script: |
       bonus bMatk,370;
       bonus bUnbreakableWeapon;
+  - Id: 650027
+    AegisName: G_Angel_Huuma_1
+    Name: "Agaliarept Huuma Shuriken [1]"
+    Type: Weapon
+    SubType: Huuma
+    Buy: 9650000
+    Sell: 96500
+    Weight: 1500
+    Attack: 150
+    MagicAttack: 160
+    Range: 3
+    Slots: 1
+    Jobs: {KagerouOboro: true}
+    Classes: {Third: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 650028
     AegisName: D_Glacier_Humma
     Name: "Dim Glacier Huuma Shuriken [1]"
@@ -161468,6 +165411,15 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bBaseAtk,30*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"AC_SHOWER",10;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"AC_SHOWER",-1000;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"AC_SHOWER",15;
+      }
   - Id: 700008
     AegisName: Ep172_Bh_Bow2
     Name: Gula Gun
@@ -161492,6 +165444,9 @@ Body:
       if (.@r>=10) {
          bonus bDelayrate,-10;
       }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"AC_DOUBLE",20;
+      }
   - Id: 700009
     AegisName: Ep172_Bh_Bow3
     Name: Pigritia Rhythm
@@ -161510,6 +165465,15 @@ Body:
     Script: |
       .@r = getrefine();
       bonus bBaseAtk,30*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"AC_SHOWER",15;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"AC_SHOWER",-2500;
+      }
+      if (getallrefine() >= 22) {
+         bonus2 bSkillAtk,"AC_SHOWER",20;
+      }
   - Id: 700021
     AegisName: Fourth_Bh_Bow
     Name: "Scrap Bow [2]"
@@ -161561,13 +165525,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"AC_DOUBLE",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"AC_DOUBLE",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"AC_DOUBLE",12;
                bonus bDex,1;
             }
          }
       }
+      bonus2 bSkillAtk,"AC_DOUBLE",10;
   - Id: 700023
     AegisName: Poenitentia_Nervus
     Name: "Poenitentia Nervus [2]"
@@ -161599,13 +165567,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"SN_SHARPSHOOTING",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"SN_SHARPSHOOTING",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"SN_SHARPSHOOTING",12;
                bonus bDex,1;
             }
          }
       }
+      bonus2 bSkillAtk,"SN_SHARPSHOOTING",10;
   - Id: 700024
     AegisName: Poenetentia_Attendo
     Name: "Poenitentia Attendo [2]"
@@ -161647,6 +165619,7 @@ Body:
             }
          }
       }
+      bonus2 bSkillAtk,"AC_SHOWER",3*(.@r/2);
   - Id: 700025
     AegisName: Poenetentia_Vatia
     Name: "Poenitentia Vatia [2]"
@@ -161678,13 +165651,17 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"AC_SHOWER",5;
          if (.@g >= ENCHANTGRADE_C) {
+            bonus2 bSkillAtk,"AC_SHOWER",8;
             bonus2 bAddClass,Class_All,1;
             if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"AC_SHOWER",12;
                bonus bDex,1;
             }
          }
       }
+      bonus2 bSkillAtk,"AC_SHOWER",10;
   - Id: 700029
     AegisName: Thanos_Bow_AD
     Name: "Thanatos Bow-AD [2]"
@@ -161720,8 +165697,12 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_D) {
+         bonus2 bSkillAtk,"SN_SHARPSHOOTING",10;
          bonus2 bAddClass,Class_All,3;
          if (.@g >= ENCHANTGRADE_C) {
+            if (.@g >= ENCHANTGRADE_B) {
+               bonus2 bSkillAtk,"SN_SHARPSHOOTING",10;
+            }
             bonus bDelayrate,-5;
             bonus2 bAddClass,Class_All,1;
          }
@@ -161862,6 +165843,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"AC_DOUBLE",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -161910,6 +165892,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"AC_SHOWER",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -161957,6 +165940,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"SN_SHARPSHOOTING",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -162070,6 +166054,32 @@ Body:
             }
          }
       }
+  - Id: 700058
+    AegisName: G_Angel_Wing_1
+    Name: "Adnachiel Wing [1]"
+    Type: Weapon
+    SubType: Bow
+    Buy: 9750000
+    Sell: 97500
+    Weight: 900
+    Attack: 160
+    MagicAttack: 170
+    Range: 5
+    Slots: 1
+    Jobs: {Hunter: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
   - Id: 700059
     AegisName: D_Glacier_Bow
     Name: "Dim Glacier Bow [1]"
@@ -162089,6 +166099,32 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,220;
+  - Id: 700122
+    AegisName: Sepulchrum_H_H_Bow
+    Name: "Sepulchrum Honoris Hunter Bow [1]"
+    Type: Weapon
+    SubType: Bow
+    Buy: 9750000
+    Sell: 97500
+    Weight: 900
+    Attack: 160
+    MagicAttack: 170
+    Range: 5
+    Slots: 1
+    Jobs: {Hunter: true}
+    Classes: {Fourth: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Normal,40;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 800003
     AegisName: Adulter_F_Revolver
     Name: "Adulter Fides Revolver [2]"
@@ -162186,6 +166222,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"GS_RAPIDSHOWER",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -162249,6 +166286,16 @@ Body:
       .@r = getrefine();
       bonus bAspdRate,3*.@r;
       bonus bBaseAtk,20*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"GS_TRACKING",15;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"GS_TRACKING",-3000;
+      }
+      if (getallrefine() >= 22) {
+         autobonus3 "{ bonus2 bSkillAtk,\"GS_TRACKING\",25; }",1000,10000,"GS_DISARM";
+         bonus2 bSkillDelay,"GS_TRACKING",-4000;
+      }
   - Id: 810002
     AegisName: Adulter_F_Rifle
     Name: "Adulter Fides Rifle [2]"
@@ -162342,6 +166389,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"GS_TRACKING",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -162391,9 +166439,40 @@ Body:
          if (.@r>=9) {
             bonus2 bSkillAtk,"GS_TRACKING",30;
             if (getallrefine() >= 22) {
+               bonus2 bSkillDelay,"GS_TRACKING",-5000;
                bonus2 bSkillAtk,"GS_TRACKING",20;
             }
          }
+      }
+  - Id: 810014
+    AegisName: G_Angel_Rifle_1
+    Name: "Nebiros Rifle [1]"
+    Type: Weapon
+    SubType: Rifle
+    Buy: 9850000
+    Sell: 98500
+    Weight: 850
+    Attack: 170
+    Range: 9
+    Slots: 1
+    Jobs: {Rebellion: true}
+    Classes: {Third: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
+      bonus2 bMagicAddRace,RC_All,10*.@r;
+      .@int = readparam(bInt);
+      bonus2 bSkillAtk,"RL_HAMMER_OF_GOD",7*(.@int/10);
+      if (.@int>=110) {
+         bonus2 bSkillAtk,"RL_HAMMER_OF_GOD",30;
       }
   - Id: 810015
     AegisName: D_Glacier_Rifle
@@ -162414,6 +166493,31 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,230;
+  - Id: 810047
+    AegisName: Midgard_Rifle_JP
+    Name: Celestial Rifle
+    Type: Weapon
+    SubType: Rifle
+    Buy: 9700000
+    Sell: 97000
+    Weight: 850
+    Attack: 170
+    Range: 9
+    Jobs: {Rebellion: true}
+    Classes: {Third: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus bVariableCastrate,-100;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,6*.@r;
+      bonus2 bMagicAddRace,RC_All,3*.@r;
   - Id: 820000
     AegisName: Ep172_1h_Shotgun
     Name: Lust Shatter
@@ -162434,6 +166538,18 @@ Body:
       bonus bSplashRange,1;
       bonus bAspdRate,3*.@r;
       bonus bBaseAtk,15*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"GS_SPREADATTACK",10;
+         bonus2 bSkillAtk,"GS_TRACKING",15;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"GS_SPREADATTACK",-1000;
+         bonus2 bSkillDelay,"GS_TRACKING",-2000;
+      }
+      if (getallrefine() >= 22) {
+         autobonus3 "{ bonus2 bSkillAtk,\"GS_SPREADATTACK\",25; }",1000,10000,"GS_TRACKING";
+         bonus2 bSkillAtk,"GS_TRACKING",25;
+      }
   - Id: 820002
     AegisName: Adulter_F_Shotgun
     Name: "Adulter Fides Shotgun [2]"
@@ -162528,6 +166644,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"GS_SPREADATTACK",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -162593,6 +166710,13 @@ Body:
       .@r = getrefine();
       bonus bAspdRate,6*.@r;
       bonus bBaseAtk,15*.@r;
+      if (.@r>=7) {
+         bonus bLongAtkRate,10;
+         bonus bLongAtkRate,15;
+      }
+      if (getallrefine() >= 22) {
+         bonus bLongAtkRate,25;
+      }
   - Id: 830003
     AegisName: Adulter_F_Gatling
     Name: "Adulter Fides Gatling Gun [2]"
@@ -162684,6 +166808,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus bLongAtkRate,15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -162747,6 +166872,18 @@ Body:
       .@r = getrefine();
       bonus bAspdRate,3*.@r;
       bonus bBaseAtk,20*.@r;
+      if (.@r>=7) {
+         bonus2 bSkillAtk,"GS_SPREADATTACK",10;
+         bonus2 bSkillAtk,"GS_GROUNDDRIFT",10;
+      }
+      if (.@r>=9) {
+         bonus2 bSkillDelay,"GS_SPREADATTACK",-1000;
+         bonus2 bSkillDelay,"GS_GROUNDDRIFT",-1000;
+      }
+      if (getallrefine() >= 22) {
+         autobonus3 "{ bonus2 bSkillAtk,\"GS_SPREADATTACK\",25; }",1000,10000,"GS_GROUNDDRIFT";
+         bonus2 bSkillAtk,"GS_GROUNDDRIFT",25;
+      }
   - Id: 840002
     AegisName: Adulter_F_Launcher
     Name: "Adulter Fides Launcher [2]"
@@ -162765,14 +166902,14 @@ Body:
     Refineable: true
     Script: |
       .@r = getrefine();
-      bonus2 bSkillAtk,"GS_DESPERADO",10;
+      bonus2 bSkillAtk,"GS_SPREADATTACK",10;
       bonus bBaseAtk,18*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"GS_DESPERADO",20;
+         bonus2 bSkillAtk,"GS_SPREADATTACK",20;
          if (.@r>=9) {
             bonus bDelayrate,-10;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"GS_DESPERADO",25;
+               bonus2 bSkillAtk,"GS_SPREADATTACK",25;
                if (getallrefine() >= 24) {
                   bonus bLongAtkRate,15;
                }
@@ -162818,14 +166955,14 @@ Body:
     Script: |
       .@g = getenchantgrade();
       .@r = getrefine();
-      bonus2 bSkillAtk,"GS_DESPERADO",10;
+      bonus2 bSkillAtk,"GS_SPREADATTACK",10;
       bonus bBaseAtk,18*(.@r/3);
       if (.@r>=7) {
-         bonus2 bSkillAtk,"GS_DESPERADO",20;
+         bonus2 bSkillAtk,"GS_SPREADATTACK",20;
          if (.@r>=9) {
             bonus bDelayrate,-10;
             if (getallrefine() >= 22) {
-               bonus2 bSkillAtk,"GS_DESPERADO",25;
+               bonus2 bSkillAtk,"GS_SPREADATTACK",25;
                if (getallrefine() >= 24) {
                   bonus bLongAtkRate,15;
                }
@@ -162838,6 +166975,7 @@ Body:
          }
       }
       if (.@g >= ENCHANTGRADE_C) {
+         bonus2 bSkillAtk,"GS_SPREADATTACK",15;
          if (.@g >= ENCHANTGRADE_B) {
             bonus2 bAddClass,Class_All,7;
             if (.@g >= ENCHANTGRADE_A) {
@@ -162882,6 +167020,31 @@ Body:
     Flags: {DropEffect: CLIENT}
     Script: |
       bonus bMatk,200;
+  - Id: 840040
+    AegisName: Sepulchrum_H_Grenade
+    Name: "Sepulchrum Honoris Grenade Gun [1]"
+    Type: Weapon
+    SubType: Grenade
+    Buy: 10250000
+    Sell: 102500
+    Weight: 1400
+    Attack: 210
+    Range: 9
+    Slots: 1
+    Jobs: {Rebellion: true}
+    Classes: {Third: true}
+    Locations: {Both_Hand: true}
+    WeaponLevel: 4
+    EquipLevelMin: 200
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bUnbreakableWeapon;
+      bonus2 bSubRace,RC_Player_Human,45;
+      bonus2 bSubRace,RC_Player_Doram,45;
+      bonus2 bSubClass,Class_Normal,40;
+      bonus2 bSubClass,Class_Boss,40;
+      bonus2 bAddRace,RC_All,13*.@r;
   - Id: 1000092
     AegisName: ELYUMINA_RADAR
     Name: Elyumina Radar
@@ -163587,6 +167750,9 @@ Body:
     Name: Trapped Pear
     Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1000418
+    AegisName: JP_Event_autumn1
+    Name: Amino Vit Platinum
   - Id: 1000430
     AegisName: Weapon_Stone_1
     Name: Weapon Upgrade Stone(Lower)
@@ -163831,6 +167997,10 @@ Body:
     Sell: 500
     Weight: 10
     Flags: {BuyingStore: true}
+  - Id: 1000553
+    AegisName: Pet_Smoking_Pipe
+    Name: Pet Pipe Tobacco
+    Weight: 10
   - Id: 1000604
     AegisName: Ep19_Juncea_Tube
     Name: Juncea Test Tube
@@ -164503,6 +168673,12 @@ Body:
     Name: Snake Strawberry
     Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001192
+    AegisName: Re_Costama_Ticket_1
+    Name: Reissued Costama Exchange Ticket (Season 1)
+  - Id: 1001195
+    AegisName: Re_Costama_Ticket_4
+    Name: Reissued Costama Exchange Ticket (Season 4)
   - Id: 1001214
     AegisName: EpisodClear20
     Name: Episode 20 Clear Ticket
@@ -164938,6 +169114,23 @@ Body:
     Name: Genesis of Life
     Weight: 10
     Flags: {BuyingStore: true}
+  - Id: 1001811
+    AegisName: HD_Shadowdeite_J
+    Name: HD Shadowdecon
+  - Id: 1001864
+    AegisName: 22nd_Souvenir_Medal3
+    Name: 22nd Souvenir Medal (1K)
+  - Id: 1002025
+    AegisName: Gluttony_Stone_2
+    Name: Magic Stone of Gluttony
+    Weight: 10
+  - Id: 1002027
+    AegisName: Gluttony_Energy
+    Name: Energy of Gluttony
+  - Id: 1002028
+    AegisName: Gluttony_Essence
+    Name: Essence of Gluttony
+    Weight: 1
   - Id: 1002137
     AegisName: Pow_Meteor_Extract
     Name: Power Meteorite Extract
@@ -164978,6 +169171,16 @@ Body:
     Name: Sunset Light Boundary Magic Extract
     Weight: 10
     Flags: {BuyingStore: true}
+  - Id: 1002378
+    AegisName: Sepulchrum_H_Energy
+    Name: Energy of the Phantom
+  - Id: 1002400
+    AegisName: Gluttony_Bloodstain
+    Name: Coagulated Blood of Gluttony
+  - Id: 1002521
+    AegisName: NewYear_Letter2026
+    Name: New Year Card 2026
+    Weight: 10
   - Id: 1100006
     AegisName: Ep19_Dry_Icegangu
     Name: Dried Ice Gangu
@@ -164988,3 +169191,15 @@ Body:
     EquipLevelMin: 200
     Script: |
       itemheal 1925,0;
+  - Id: 1100030
+    AegisName: JP_EV20
+    Name: Kumamoto Watermelon
+    Type: Healing
+    Script: |
+      itemheal 15,0;
+  - Id: 1100031
+    AegisName: JP_EV21
+    Name: Kumamoto Tomato
+    Type: Healing
+    Script: |
+      itemheal 15,0;

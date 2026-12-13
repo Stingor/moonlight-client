@@ -68773,6 +68773,28 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
+  - Id: 3732
+    AegisName: JP_ABYSS_BOSS_1
+    Name: Abyss Boss I
+    Attack: 2
+    Attack2: 3
+    Defense: 1
+    MagicDefense: 1
+    AttackRange: 1
+    WalkSpeed: 400
+    AttackDelay: 672
+    Class: Boss
+  - Id: 3733
+    AegisName: JP_ABYSS_BOSS_2
+    Name: Abyss Boss II
+    Attack: 2
+    Attack2: 3
+    Defense: 1
+    MagicDefense: 1
+    AttackRange: 1
+    WalkSpeed: 400
+    AttackDelay: 672
+    Class: Boss
   - Id: 3736
     AegisName: COWRAIDERS1
     Name: Buffalo Bandit Sharpsho
@@ -69832,6 +69854,19 @@ Body:
       - {Item: Empty_Potion, Rate: 500}
       - {Item: Rotten_Bandage, Rate: 500}
       - {Item: FuryHero_Card, Rate: 1, StealProtected: true}
+  - Id: 3786
+    AegisName: E_TURPECO
+    Name: Turpeco
+    Level: 25
+    Hp: 10
+    Attack: 86
+    Attack2: 117
+    AttackRange: 1
+    Size: Large
+    Race: Brute
+    WalkSpeed: 200
+    AttackDelay: 862
+    Modes: {IgnoreMagic: true, IgnoreMelee: true, IgnoreMisc: true, IgnoreRanged: true}
   - Id: 3787
     AegisName: RR_ARCLOUSE
     Name: Swamp Arclouze
@@ -89389,6 +89424,17 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Spring, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Spring, Rate: 2000}
+      - {Item: Energy_Of_Spring, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Spring_Material_1, Rate: 500}
+      - {Item: Spring_Material_2, Rate: 500}
+      - {Item: Spring_Material_3, Rate: 500}
   - Id: 22178
     AegisName: MD_PRI_DRAGON_2
     Name: Coral Marine
@@ -89418,6 +89464,17 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Summer, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Summer, Rate: 2000}
+      - {Item: Energy_Of_Summer, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Summer_Material_1, Rate: 500}
+      - {Item: Summer_Material_2, Rate: 500}
+      - {Item: Summer_Material_3, Rate: 500}
   - Id: 22179
     AegisName: MD_PRI_DRAGON_3
     Name: Maple Tree
@@ -89447,6 +89504,17 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Autumn, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Autumn, Rate: 2000}
+      - {Item: Energy_Of_Autumn, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Autumn_Material_1, Rate: 500}
+      - {Item: Autumn_Material_2, Rate: 500}
+      - {Item: Autumn_Material_3, Rate: 500}
   - Id: 22180
     AegisName: MD_PRI_DRAGON_4
     Name: Monarch Penguin
@@ -89476,6 +89544,17 @@ Body:
     Ai: 21
     Class: Boss
     Modes: {Mvp: true}
+    MvpDrops:
+      - {Item: Energy_Of_Winter, Rate: 5000}
+      - {Item: Old_Card_Album, Rate: 2500}
+      - {Item: Magic_Card_Album, Rate: 2500}
+    Drops:
+      - {Item: Energy_Of_Winter, Rate: 2000}
+      - {Item: Energy_Of_Winter, Rate: 1000}
+      - {Item: MD_Hol_Fragment, Rate: 1000}
+      - {Item: Winter_Material_1, Rate: 500}
+      - {Item: Winter_Material_2, Rate: 500}
+      - {Item: Winter_Material_3, Rate: 500}
   - Id: 22183
     AegisName: MD_MANASTORM
     Name: Mana Storm
