@@ -157,15 +157,15 @@ TEST_CASE("Barre de titre : deux raccourcis ne se confondent pas", "[ui][titre]"
   // inverses -- chaque bouton devient la butee du suivant, qui se place a sa
   // GAUCHE --, et lire le mauvais rang ouvrirait l'autre fenetre.
   //
-  // ⚠ ET LE TROP-PLEIN EST JETE : une barre de titre n'a pas la place d'un
-  // troisieme raccourci, et un client ne tombe pas pour si peu.
+  // ⚠ ET LE TROP-PLEIN EST JETE : au-dela de kTitleActionCount, la barre n'a
+  // plus la place, et un client ne tombe pas pour si peu.
   ro::ui::UiContext ui;
   const ro::ui::SkinArt bare;
 
   ui.BeginFrame(kViewport, kFrameSeconds);
-  ro::ui::SetNextWindowTitleAction("Cart", "Ouvrir", true);
-  ro::ui::SetNextWindowTitleAction("Storage", "Ouvrir", true);
-  ro::ui::SetNextWindowTitleAction("Trop", "Jete", true);
+  for (int rank = 0; rank <= ro::ui::kTitleActionCount; ++rank) {
+    ro::ui::SetNextWindowTitleAction("Bouton", "Ouvrir", true);
+  }
   bool open = true;
   if (ro::ui::BeginSkinnedWindow("deux###deux", &open, bare)) {
     CHECK_FALSE(ro::ui::TitleActionClicked(0));
@@ -176,7 +176,7 @@ TEST_CASE("Barre de titre : deux raccourcis ne se confondent pas", "[ui][titre]"
   }
   ro::ui::EndSkinnedWindow();
 
-  // Les TROIS demandes sont consommees, y compris celle qu'on a jetee : une
+  // TOUTES les demandes sont consommees, y compris celle qu'on a jetee : une
   // seule survivante ferait apparaitre un bouton sur la fenetre suivante.
   bool next_open = true;
   if (ro::ui::BeginSkinnedWindow("suivante###suivante", &next_open, bare)) {

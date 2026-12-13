@@ -61,9 +61,9 @@ void SetNextWindowBulletClickable(const char* tooltip);
 // `Begin` et le `End`, comme tout ce qu'une fenêtre rend.
 [[nodiscard]] bool TitleBulletClicked();
 
-// COMBIEN DE RACCOURCIS UNE BARRE DE TITRE PORTE. Trois : les fenêtres
-// d'objets mènent chacune aux DEUX autres, et le rapport de bug s'y ajoute.
-inline constexpr int kTitleActionCount = 3;
+// COMBIEN DE RACCOURCIS UNE BARRE DE TITRE PORTE. Quatre : l'inventory du
+// staff mène au storage et au cart, et y ajoute « Vider » et « Ranger ».
+inline constexpr int kTitleActionCount = 4;
 
 // UN BOUTON DE PLUS DANS LA BARRE DE TITRE, à gauche des boutons système.
 //

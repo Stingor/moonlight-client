@@ -228,9 +228,9 @@ void SetNextWindowBulletClickable(const char* tooltip) { g_next_bullet_tooltip =
 bool TitleBulletClicked() { return g_bullet_clicked; }
 
 void SetNextWindowTitleAction(const char* label, const char* tooltip, bool enabled) {
-  // ⚠ LE TROP-PLEIN EST JETÉ EN SILENCE : une barre de titre n'a pas la place
-  // d'un troisième raccourci, et refuser bruyamment ferait tomber un client que
-  // rien n'empêche de tourner.
+  // ⚠ LE TROP-PLEIN EST JETÉ EN SILENCE : au-delà de `kTitleActionCount`, la
+  // barre de titre n'a plus la place, et refuser bruyamment ferait tomber un
+  // client que rien n'empêche de tourner.
   if (g_next_title_action_count >= kTitleActionCount) {
     return;
   }

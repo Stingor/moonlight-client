@@ -57,6 +57,13 @@ constexpr std::array<ItemTab, 8> kInventoryTabsWithQuest = {
 // `TitleActionClicked`.
 constexpr int kCartRank = 0;
 constexpr int kStorageRank = 1;
+// « Vider » puis « Ranger », à la suite des raccourcis.
+constexpr int kStaffWipeRank = kStorageRank + 1;
+constexpr int kStaffStoreAllRank = kStaffWipeRank + 1;
+// 🔴 LA BARRE JETTE EN SILENCE ce qui dépasse sa capacité : un bouton du staff
+// de trop n'y apparaîtrait simplement jamais.
+static_assert(kStaffStoreAllRank < kTitleActionCount,
+              "la barre de titre doit porter tous les boutons de l'inventory du staff");
 
 // Le groupement des montants : trois chiffres, séparés par une virgule.
 constexpr std::size_t kThousandsGroup = 3;
@@ -266,7 +273,7 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
   //
   // 🔴 AUCUNE CONFIRMATION, et c'est voulu : le staff vide son sac entre deux
   // essais. L'infobulle dit ce qui part et ce qui reste.
-  const int wipe_rank = state.storage_button ? kStorageRank + 1 : kCartRank;
+  const int wipe_rank = state.storage_button ? kStaffWipeRank : kCartRank;
   if (view.staff_tools) {
     SetNextWindowTitleAction(
         core::Tr("Vider"),
