@@ -9538,6 +9538,9 @@ tr: dead
 fr: munition
 tr: ammunition
 
+fr: mêlée
+tr: melee
+
 fr: n'a envie de parler à personne.
 tr: is not in the mood to talk with anyone.
 
@@ -13822,6 +13825,9 @@ tr: copy selection
 fr: couleur active
 tr: active colour
 
+fr: coups normaux
+tr: normal attacks
+
 fr: détail
 tr: detail
 
@@ -13884,6 +13890,9 @@ tr: %d left
 
 fr: skill #%d
 tr: skill #%d
+
+fr: skills
+tr: skills
 
 fr: statut #%d
 tr: status #%d
@@ -25314,6 +25323,9 @@ tr: original client
 
 fr: dialogue de NPC
 tr: NPC dialog
+
+fr: distance
+tr: ranged
 
 fr: en retard
 tr: outdated

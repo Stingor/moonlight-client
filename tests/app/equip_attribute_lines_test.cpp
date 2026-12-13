@@ -145,3 +145,27 @@ TEST_CASE("Attributs : compétences et types inconnus se disent par leur numéro
   const EquipBonus odd{.level = 1, .type = kUnheardOf, .values = {3, 0, 0, 0, 0}};
   CHECK(EquipBonusText(odd, names) == "Bonus #9999 +3");
 }
+
+TEST_CASE("Attributs : un bonus3 à drapeau dit les coups qu'il vise", "[app][equip]") {
+  const ro::vfs::ItemWords words = ro::test_support::EnglishMonsterWords();
+  const EquipAttributeNames names{.words = &words};
+  constexpr std::int32_t kResistPercent = 9;
+  constexpr std::int32_t kWeapon = 0x0001;
+  constexpr std::int32_t kMagic = 0x0002;
+  constexpr std::int32_t kEveryNature = 0x0007;
+  constexpr std::int32_t kShort = 0x0010;
+  constexpr std::int32_t kNormal = 0x0200;
+  const auto resist = [&names](std::int32_t flag) {
+    const EquipBonus bonus{.level = 3,
+                           .type = static_cast<std::uint16_t>(EquipBonusType::kSubRace),
+                           .values = {kDragonRace, kResistPercent, flag, 0, 0}};
+    return EquipBonusText(bonus, names);
+  };
+  CHECK(resist(kWeapon) == "Résist. vs Dragon +9% (physique)");
+  CHECK(resist(kMagic) == "Résist. vs Dragon +9% (magique)");
+  // Sans nature dite, le serveur vise le coup physique.
+  CHECK(resist(kShort) == "Résist. vs Dragon +9% (physique, mêlée)");
+  CHECK(resist(kNormal) == "Résist. vs Dragon +9% (physique, coups normaux)");
+  // Tous les coups : rien à préciser.
+  CHECK(resist(kEveryNature) == "Résist. vs Dragon +9%");
+}

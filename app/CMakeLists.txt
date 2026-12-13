@@ -197,6 +197,7 @@ target_include_directories(moonclient_effects PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 # `sim` et `ui`, et l'ordre dans lequel elle range quarante-cinq rangées se
 # vérifie sur un banc, jamais en jeu.
 add_library(moonclient_equip STATIC
+    character/attack_scope.cpp
     character/character_bonus_rows.cpp
     character/equip_attribute_lines.cpp
     character/equip_change_line.cpp

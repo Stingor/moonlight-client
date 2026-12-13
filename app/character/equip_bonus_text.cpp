@@ -22,6 +22,7 @@
 #include "ro/sim/player_bonuses.h"
 #include "ro/ui/character_window.h"
 
+#include "character/attack_scope.h"
 #include "character/character_bonus_rows.h"
 #include "character/equip_attribute_lines.h"
 #include "world/entity_traits.h"
@@ -45,6 +46,11 @@ constexpr std::int32_t kWholePercent = 100;
 constexpr std::uint8_t kSingleArgumentLevel = 1;
 // Le poids que `bAddMaxWeight` ajoute se compte en dixièmes.
 constexpr std::int32_t kWeightTenths = 10;
+
+// `bonus3 bAddEle|bSubEle|bSubRace,cible,n,drapeau` : le drapeau des coups
+// visés est son troisième argument.
+constexpr std::uint8_t kFlaggedLevel = 3;
+constexpr std::size_t kFlagRank = 2;
 
 // « libellé +12 % », ou rien pour une valeur nulle.
 [[nodiscard]] std::string Valued(std::string_view label, std::int32_t value, Unit unit) {
@@ -486,6 +492,20 @@ template <typename Set>
   return Unknown(bonus);
 }
 
+[[nodiscard]] bool CarriesAttackFlag(const ro::sim::EquipBonus& bonus) {
+  if (bonus.level != kFlaggedLevel) {
+    return false;
+  }
+  switch (static_cast<Type>(bonus.type)) {
+    case Type::kAddEle:
+    case Type::kSubEle:
+    case Type::kSubRace:
+      return true;
+    default:
+      return false;
+  }
+}
+
 // Une cible et sa magnitude : `bonus2 bType,cible,n`, ou un `bonus3` dont la
 // magnitude est au milieu (`bSubEle,e,n,drapeau`).
 [[nodiscard]] std::string Targeted(const ro::sim::EquipBonus& bonus,
@@ -728,7 +748,11 @@ template <typename Set>
     default:
       break;
   }
-  return Targeted(bonus, names);
+  std::string text = Targeted(bonus, names);
+  if (!text.empty() && CarriesAttackFlag(bonus)) {
+    text += AttackScopeText(v[kFlagRank]);
+  }
+  return text;
 }
 
 }  // namespace

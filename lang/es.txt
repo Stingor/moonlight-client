@@ -9538,6 +9538,9 @@ tr: muerto
 fr: munition
 tr: munición
 
+fr: mêlée
+tr: cuerpo a cuerpo
+
 fr: n'a envie de parler à personne.
 tr: no tiene ganas de hablar con nadie.
 
@@ -13822,6 +13825,9 @@ tr: copiar la selección
 fr: couleur active
 tr: color activo
 
+fr: coups normaux
+tr: ataques normales
+
 fr: détail
 tr: detalle
 
@@ -13884,6 +13890,9 @@ tr: quedan %d
 
 fr: skill #%d
 tr: skill #%d
+
+fr: skills
+tr: skills
 
 fr: statut #%d
 tr: estado #%d
@@ -25314,6 +25323,9 @@ tr: cliente original
 
 fr: dialogue de NPC
 tr: diálogo de NPC
+
+fr: distance
+tr: a distancia
 
 fr: en retard
 tr: atrasado
