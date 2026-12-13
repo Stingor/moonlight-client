@@ -147666,7 +147666,6 @@ Body:
     Weight: 500
     Defense: 8
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Head_Top: true}
     EquipLevelMin: 200
     Refineable: true
@@ -147863,7 +147862,6 @@ Body:
     Weight: 500
     Defense: 8
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Head_Top: true}
     EquipLevelMin: 200
     Refineable: true
@@ -147889,7 +147887,6 @@ Body:
     Weight: 500
     Defense: 8
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Head_Top: true}
     EquipLevelMin: 200
     Refineable: true
@@ -151388,7 +151385,6 @@ Body:
     Sell: 50
     Weight: 100
     Jobs: {Assassin: true}
-    Classes: {Fourth: true}
     Locations: {Head_Low: true}
     EquipLevelMin: 200
     View: 2731
@@ -151616,7 +151612,6 @@ Body:
     Sell: 50
     Weight: 100
     Jobs: {Priest: true}
-    Classes: {Fourth: true}
     Locations: {Head_Low: true}
     EquipLevelMin: 200
     View: 2785
@@ -151687,7 +151682,6 @@ Body:
     Sell: 50
     Weight: 100
     Jobs: {Sage: true}
-    Classes: {Fourth: true}
     Locations: {Head_Low: true}
     EquipLevelMin: 200
     View: 2807
@@ -151704,7 +151698,6 @@ Body:
     Sell: 50
     Weight: 100
     Jobs: {BardDancer: true}
-    Classes: {Fourth: true}
     Locations: {Head_Low: true}
     EquipLevelMin: 200
     View: 2808
@@ -151727,7 +151720,6 @@ Body:
     Sell: 50
     Weight: 100
     Jobs: {KagerouOboro: true}
-    Classes: {Third: true}
     Locations: {Head_Low: true}
     EquipLevelMin: 200
     View: 2813
@@ -153754,7 +153746,6 @@ Body:
     Sell: 20200
     Weight: 1000
     Defense: 12
-    Classes: {Fourth: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -153825,7 +153816,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {Knight: true}
-    Classes: {Fourth: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -153856,7 +153846,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {KagerouOboro: true}
-    Classes: {Third: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -153887,7 +153876,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {Knight: true}
-    Classes: {Fourth: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -153919,7 +153907,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {Alchemist: true}
-    Classes: {Fourth: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -153950,7 +153937,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {BardDancer: true}
-    Classes: {Fourth: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -153983,7 +153969,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {SuperNovice: true}
-    Classes: {Fourth: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -154014,7 +153999,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {KagerouOboro: true}
-    Classes: {Third: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -154045,7 +154029,6 @@ Body:
     Defense: 12
     Slots: 1
     Jobs: {Wizard: true}
-    Classes: {Fourth: true}
     Locations: {Armor: true}
     ArmorLevel: 1
     EquipLevelMin: 200
@@ -154332,7 +154315,6 @@ Body:
     Sell: 50
     Weight: 100
     Jobs: {Knight: true}
-    Classes: {Fourth: true}
     Locations: {Head_Low: true}
     EquipLevelMin: 200
     View: 2786
@@ -154879,7 +154861,6 @@ Body:
     Sell: 6250
     Weight: 600
     Defense: 6
-    Classes: {Fourth: true}
     Locations: {Shoes: true}
     EquipLevelMin: 200
     Refineable: true
@@ -154913,7 +154894,6 @@ Body:
     Weight: 600
     Defense: 6
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Shoes: true}
     EquipLevelMin: 200
     Refineable: true
@@ -156844,7 +156824,6 @@ Body:
     Sell: 8000
     Weight: 400
     Defense: 6
-    Classes: {Fourth: true}
     Locations: {Garment: true}
     EquipLevelMin: 200
     Refineable: true
@@ -158041,7 +158020,6 @@ Body:
     Sell: 2750
     Weight: 100
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Left_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158064,7 +158042,6 @@ Body:
     Sell: 2750
     Weight: 100
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Left_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158084,7 +158061,6 @@ Body:
     Buy: 500
     Sell: 250
     Weight: 100
-    Classes: {Fourth: true}
     Locations: {Both_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158104,7 +158080,6 @@ Body:
     Sell: 2750
     Weight: 100
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Both_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158124,7 +158099,6 @@ Body:
     Sell: 2750
     Weight: 100
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Both_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158143,7 +158117,6 @@ Body:
     Weight: 100
     Slots: 1
     Jobs: {Priest: true}
-    Classes: {Fourth: true}
     Locations: {Left_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158221,7 +158194,6 @@ Body:
     Sell: 2750
     Weight: 100
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Both_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158237,7 +158209,6 @@ Body:
     Sell: 2750
     Weight: 100
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Both_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158255,7 +158226,6 @@ Body:
     Sell: 2750
     Weight: 100
     Slots: 1
-    Classes: {Fourth: true}
     Locations: {Both_Accessory: true}
     EquipLevelMin: 200
     Script: |
@@ -158747,7 +158717,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Alchemist: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -158810,7 +158779,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Alchemist: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -159288,7 +159256,6 @@ Body:
     Range: 3
     Slots: 1
     Jobs: {Rogue: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -159351,7 +159318,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Assassin: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -159375,7 +159341,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Rogue: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -159399,7 +159364,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {KagerouOboro: true}
-    Classes: {Third: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -159551,7 +159515,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Blacksmith: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -159891,7 +159854,6 @@ Body:
     Range: 3
     Slots: 1
     Jobs: {Crusader: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -159935,7 +159897,6 @@ Body:
     Range: 3
     Slots: 1
     Jobs: {Crusader: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 250
@@ -159958,7 +159919,6 @@ Body:
     Range: 3
     Slots: 1
     Jobs: {Crusader: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -160649,7 +160609,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Sage: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -160694,7 +160653,6 @@ Body:
     Range: 3
     Slots: 1
     Jobs: {Sage: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 250
@@ -160718,7 +160676,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Sage: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -160742,7 +160699,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {StarGladiator: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -161372,7 +161328,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Priest: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -161441,7 +161396,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Wizard: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -161465,7 +161419,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {SuperNovice: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -161489,7 +161442,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {SoulLinker: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -161513,7 +161465,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Priest: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -161968,7 +161919,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Monk: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -162012,7 +161962,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Monk: true}
-    Classes: {Fourth: true}
     Locations: {Right_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -162395,7 +162344,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {BardDancer: true}
-    Classes: {Fourth: true}
     Gender: Male
     Locations: {Right_Hand: true}
     WeaponLevel: 4
@@ -162441,7 +162389,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {BardDancer: true}
-    Classes: {Fourth: true}
     Gender: Male
     Locations: {Right_Hand: true}
     WeaponLevel: 4
@@ -162825,7 +162772,6 @@ Body:
     Range: 2
     Slots: 1
     Jobs: {BardDancer: true}
-    Classes: {Fourth: true}
     Gender: Female
     Locations: {Right_Hand: true}
     WeaponLevel: 4
@@ -162871,7 +162817,6 @@ Body:
     Range: 2
     Slots: 1
     Jobs: {BardDancer: true}
-    Classes: {Fourth: true}
     Gender: Female
     Locations: {Right_Hand: true}
     WeaponLevel: 4
@@ -163689,7 +163634,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Knight: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -164104,7 +164048,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Assassin: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -164364,7 +164307,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Blacksmith: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -164637,7 +164579,6 @@ Body:
     Range: 3
     Slots: 1
     Jobs: {Knight: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -165079,7 +165020,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Wizard: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 250
@@ -165103,7 +165043,6 @@ Body:
     Range: 1
     Slots: 1
     Jobs: {Wizard: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -165364,7 +165303,6 @@ Body:
     Range: 3
     Slots: 1
     Jobs: {KagerouOboro: true}
-    Classes: {Third: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -166071,7 +166009,6 @@ Body:
     Range: 5
     Slots: 1
     Jobs: {Hunter: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -166116,7 +166053,6 @@ Body:
     Range: 5
     Slots: 1
     Jobs: {Hunter: true}
-    Classes: {Fourth: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -166460,7 +166396,6 @@ Body:
     Range: 9
     Slots: 1
     Jobs: {Rebellion: true}
-    Classes: {Third: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -166508,7 +166443,6 @@ Body:
     Attack: 170
     Range: 9
     Jobs: {Rebellion: true}
-    Classes: {Third: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
@@ -167036,7 +166970,6 @@ Body:
     Range: 9
     Slots: 1
     Jobs: {Rebellion: true}
-    Classes: {Third: true}
     Locations: {Both_Hand: true}
     WeaponLevel: 4
     EquipLevelMin: 200
