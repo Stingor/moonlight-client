@@ -16,10 +16,12 @@ namespace ro::test_support {
 struct ArmorySamplePiece {
   std::string name;
   std::vector<std::string> cards;
+  std::vector<std::string> enchants;
   std::vector<std::string> options;
   std::vector<std::uint16_t> set_nos;
   std::string holder;
   std::vector<std::string_view> card_views;
+  std::vector<std::string_view> enchant_views;
   std::vector<std::string_view> option_views;
 };
 
@@ -37,7 +39,8 @@ inline constexpr int kSampleSetCount = 12;
 // propres textes.
 //
 // La pièce de rang `i` a le numéro `i + 1`, la famille `i % 8`, de zéro à
-// trois cards, des places libres, une option une fois sur cinq. Une sur dix
+// trois cards, des places libres, deux enchants une fois sur quatre, une
+// option une fois sur cinq. Une sur dix
 // est sur moi (portée une sur vingt), une sur treize chez « Lyra ». Une arme
 // sur deux tient les deux mains. Une sur deux est portable par le personnage
 // connecté.

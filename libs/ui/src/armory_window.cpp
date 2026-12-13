@@ -471,6 +471,11 @@ bool ArmoryPieceMatches(const ArmoryPieceView& piece, std::span<const ArmorySetV
       return true;
     }
   }
+  for (const std::string_view enchant : piece.enchants) {
+    if (core::AsciiContainsFolded(enchant, needle)) {
+      return true;
+    }
+  }
   for (const std::string_view option : piece.options) {
     if (core::AsciiContainsFolded(option, needle)) {
       return true;

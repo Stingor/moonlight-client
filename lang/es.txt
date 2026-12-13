@@ -14548,6 +14548,18 @@ tr: Mostrar las piezas en cuadrícula de iconos
 fr: Grouper
 tr: Agrupar
 
+fr: Compact
+tr: Compacto
+
+fr: Détaillé
+tr: Detallado
+
+fr: Une ligne par pièce sous son nom : plus de pièces à l'écran.
+tr: Una línea bajo el nombre de cada pieza: más piezas en pantalla.
+
+fr: Les cards sur une ligne, les enchants et les options sur la suivante.
+tr: Las cards en una línea, los enchants y las opciones en la siguiente.
+
 fr: Historique (%zu)
 tr: Historial (%zu)
 
@@ -27089,9 +27101,6 @@ tr: Haz clic para agrupar las piezas idénticas. Una favorita, o una pieza que u
 fr: Ce personnage ne tient aucun équipement.
 tr: Este personaje no tiene ningún equipo.
 
-fr: Dans l'Inventory
-tr: En el Inventory
-
 fr: Plus dans l'Inventory
 tr: Ya no está en el Inventory
 
@@ -27517,12 +27526,6 @@ tr: verificando %d %%
 
 fr: L'archive %s est reçue et se vérifie (environ une minute) : gardez le jeu ouvert jusqu'au message suivant.
 tr: El archivo %s ha llegado y se está verificando (alrededor de un minuto): mantén el juego abierto hasta el siguiente mensaje.
-
-fr: Dans le storage
-tr: En el storage
-
-fr: Dans le cart
-tr: En el cart
 
 fr: dans le storage
 tr: en el storage

@@ -28,6 +28,10 @@ inline constexpr int kArmoryColumnCount = static_cast<int>(ArmoryColumn::kGestur
 
 // L'icône d'une ligne, en pixels d'art.
 inline constexpr float kArmoryRowIconPixels = 24.0F;
+// Les étages de texte d'une ligne de la table : le nom et ce qu'il porte, en
+// deux, ou en trois quand les enchants et les options ont le leur.
+inline constexpr float kArmoryCompactRowLines = 2.0F;
+inline constexpr float kArmoryDetailedRowLines = 3.0F;
 // Le rayon d'une pastille d'état, en pixels d'art.
 inline constexpr float kArmoryMarkRadiusPixels = 4.0F;
 // Le séparateur des listes courtes : cards, comptes d'un résumé.
@@ -120,6 +124,10 @@ void DrawArmoryGroupPrompt(ArmoryWindowState& state, const ArmoryView& view, con
 // « Grouper » ou « Dégrouper », à droite de ce qui est déjà posé sur la ligne.
 void DrawArmoryGroupButton(ArmoryWindowState& state, const SkinArt& art);
 
+// « Compact » ou « Détaillé », à droite de ce qui est déjà posé sur la ligne :
+// les lignes des tables de pièces en deux ou en trois étages.
+void DrawArmoryDetailButton(ArmoryWindowState& state, const SkinArt& art);
+
 // « Ranger l'équipement non porté », avec son compte, calé à droite de la
 // ligne en cours ; la fenêtre ne se rétrécit pas sous la ligne entière.
 void DrawArmoryStoreUnwornButton(ArmoryWindowState& state, const ArmoryView& view,
@@ -204,8 +212,15 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 [[nodiscard]] bool ArmorySetComesFirst(const ArmorySetView& left,
                                        const ArmorySetView& right) noexcept;
 
-// LA HAUTEUR D'UNE LIGNE DE LA TABLE : son icône, ou ses deux lignes de texte.
-[[nodiscard]] float ArmoryPieceRowHeight();
+// LA HAUTEUR D'UNE LIGNE DE LA TABLE : son icône, ou ses étages de texte —
+// trois détaillée, deux sinon.
+[[nodiscard]] float ArmoryPieceRowHeight(bool detailed);
+
+// LA LARGEUR DE DÉPART DE LA COLONNE « OÙ » : sa pastille et le plus long des
+// endroits ordinaires d'une pièce de ce personnage. Celui d'une pièce sortie
+// par un autre porte son nom, et « Plus dans l'Inventory » est rare : la
+// colonne les coupe, l'infobulle les dit entiers.
+[[nodiscard]] float ArmoryPlaceColumnWidth();
 
 // LA COLONNE DE L'ÉTOILE : la case d'un bouton, plus la place qu'ImGui garde
 // au bout droit de l'en-tête pour sa flèche de tri. L'étoile se centre à
@@ -217,7 +232,7 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 // LA PLACE QU'UNE TABLE DES PIÈCES GARDE AU MOINS : son en-tête et deux
 // lignes. Sans elle, ImGui la réduirait à quatre pixels, et ce qui la suit
 // sortirait de la fenêtre par le bas.
-[[nodiscard]] float ArmoryPieceTableLeastHeight();
+[[nodiscard]] float ArmoryPieceTableLeastHeight(bool detailed);
 
 // L'ONGLET DIT LA HAUTEUR SOUS LAQUELLE IL NE TIENT PLUS : ce qui est déjà
 // posé au-dessus du curseur, `table` pour la table, `below` pour ce qui la
@@ -282,9 +297,14 @@ void DrawArmoryClearPlaceZone(const ArmoryView& view, const ArmorySetView& set,
 void DrawArmoryPieceTooltip(const ArmoryPieceView& piece, const ArmoryView& view,
                             const ArmoryWindowState& state, std::string_view note = {});
 
-// La ligne sous le nom d'une pièce : ses cards serties, puis ses places
-// libres.
+// La ligne sous le nom d'une pièce : ses cards serties, ses places libres,
+// puis ses enchants.
 [[nodiscard]] std::string ArmoryPieceCardsLine(const ArmoryPieceView& piece);
+
+// LE NOM D'UNE CARD DANS UNE LIGNE : sans « Card » ni l'emplacement entre
+// crochets qui le suivent — « Mutant Coelacanth Card [Head] » devient
+// « Mutant Coelacanth ». L'infobulle garde le nom entier.
+[[nodiscard]] std::string_view ArmoryShortCardName(std::string_view card);
 
 // Où se trouve la pièce, en mots : « Rangée », « Équipée », « Chez Lyra »…
 [[nodiscard]] std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece);

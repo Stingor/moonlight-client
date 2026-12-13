@@ -2,9 +2,13 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include <imgui.h>
 
@@ -28,6 +32,22 @@ constexpr ImU32 kSetTagFill = IM_COL32(110, 96, 70, 70);
 constexpr float kSetTagRoundingPixels = 3.0F;
 constexpr float kSetTagPaddingPixels = 4.0F;
 constexpr float kSetTagGapPixels = 3.0F;
+
+// LES TEINTES DES TROIS NATURES : la card reste près du texte, l'enchant tire
+// au violet, l'option au bleu-vert.
+constexpr ImVec4 kEnchantHue(0.62F, 0.36F, 0.92F, 1.0F);
+constexpr ImVec4 kOptionHue(0.12F, 0.66F, 0.62F, 1.0F);
+constexpr float kNatureShare = 0.55F;
+constexpr float kCardShare = 0.3F;
+
+// LA TEINTE D'UNE NATURE, tirée du texte vers `hue` : claire sur un corps
+// sombre, sombre sur un corps clair, lisible sur l'un comme sur l'autre.
+[[nodiscard]] ImU32 TextTowards(ImVec4 hue, float share) {
+  const ImVec4 text = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+  return ImGui::GetColorU32(ImVec4(text.x + (hue.x - text.x) * share,
+                                   text.y + (hue.y - text.y) * share,
+                                   text.z + (hue.z - text.z) * share, text.w));
+}
 
 // Le geste qu'une ligne propose, selon l'endroit de la pièce : prendre une
 // pièce rangée, ranger une pièce sur moi. Une pièce ailleurs n'en a aucun.
@@ -102,16 +122,16 @@ void NoteHovered(const ArmoryPieceView& piece, ArmoryWindowAction& action) {
 
 std::string ArmoryPieceCardsLine(const ArmoryPieceView& piece) {
   std::string line;
-  for (const std::string_view card : piece.cards) {
+  const auto append = [&line](std::string_view text) {
     if (!line.empty()) {
       line += kArmoryListSeparator;
     }
-    line += card;
+    line += text;
+  };
+  for (const std::string_view card : piece.cards) {
+    append(card);
   }
   if (piece.free_card_slots > 0) {
-    if (!line.empty()) {
-      line += kArmoryListSeparator;
-    }
     std::array<char, 64> free = {};
     if (piece.free_card_slots == 1) {
       std::snprintf(free.data(), free.size(), "%s", core::Tr("1 emplacement libre"));
@@ -119,18 +139,63 @@ std::string ArmoryPieceCardsLine(const ArmoryPieceView& piece) {
       std::snprintf(free.data(), free.size(), core::Tr("%d emplacements libres"),
                     piece.free_card_slots);
     }
-    line += free.data();
+    append(free.data());
+  }
+  for (const std::string_view enchant : piece.enchants) {
+    append(enchant);
   }
   return line;
+}
+
+std::string_view ArmoryShortCardName(std::string_view card) {
+  constexpr std::string_view kCardWord = " Card";
+  if (card.ends_with(']')) {
+    if (const std::size_t open = card.rfind(" ["); open != std::string_view::npos) {
+      card = card.substr(0, open);
+    }
+  }
+  if (card.ends_with(kCardWord) && card.size() > kCardWord.size()) {
+    card.remove_suffix(kCardWord.size());
+  }
+  return card;
+}
+
+float ArmoryPlaceColumnWidth() {
+  const std::array<const char*, 5> places = {ArmoryMarkLabel(ArmoryMark::kStored),
+                                             core::Tr("Équipée"), core::Tr("Inventory"),
+                                             core::Tr("Storage"), core::Tr("Cart")};
+  float widest = 0.0F;
+  for (const char* const place : places) {
+    widest = std::max(widest, ImGui::CalcTextSize(place).x);
+  }
+  return 3.0F * Px(kArmoryMarkRadiusPixels) + widest;
+}
+
+void DrawArmoryDetailButton(ArmoryWindowState& state, const SkinArt& art) {
+  // LE LIBELLÉ DIT CE QUE LE CLIC FERA, comme « Grouper ».
+  std::array<char, 64> label = {};
+  std::snprintf(label.data(), label.size(), "%s###etages",
+                state.pieces_detailed ? core::Tr("Compact") : core::Tr("Détaillé"));
+  ImGui::SameLine();
+  if (SkinSmallButton(label.data(), art)) {
+    state.pieces_detailed = !state.pieces_detailed;
+  }
+  if (ImGui::IsItemHovered()) {
+    SkinTooltipFormat("%s", state.pieces_detailed
+                                ? core::Tr("Une ligne par pièce sous son nom : plus de pièces "
+                                           "à l'écran.")
+                                : core::Tr("Les cards sur une ligne, les enchants et les "
+                                           "options sur la suivante."));
+  }
 }
 
 std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece) {
   if (piece.place == ArmoryPlace::kElsewhere) {
     if (piece.parked == ArmoryParkedAt::kStorage) {
-      return core::Tr("Dans le storage");
+      return core::Tr("Storage");
     }
     if (piece.parked == ArmoryParkedAt::kCart) {
-      return core::Tr("Dans le cart");
+      return core::Tr("Cart");
     }
     const std::string holder(piece.holder);
     std::array<char, 96> text = {};
@@ -141,7 +206,7 @@ std::string ArmoryPiecePlaceText(const ArmoryPieceView& piece) {
     if (piece.lost) {
       return core::Tr("Plus dans l'Inventory");
     }
-    return piece.worn ? core::Tr("Équipée") : core::Tr("Dans l'Inventory");
+    return piece.worn ? core::Tr("Équipée") : core::Tr("Inventory");
   }
   return ArmoryMarkLabel(ArmoryMarkOf(piece.place));
 }
@@ -157,9 +222,16 @@ void DrawPieceCard(const ArmoryPieceView& piece, const ArmoryView& view) {
   if (piece.free_card_slots > 0) {
     ImGui::TextDisabled(core::Tr("%d emplacements libres"), piece.free_card_slots);
   }
+  ImGui::PushStyleColor(ImGuiCol_Text, TextTowards(kEnchantHue, kNatureShare));
+  for (const std::string_view enchant : piece.enchants) {
+    ImGui::BulletText("%s", std::string(enchant).c_str());
+  }
+  ImGui::PopStyleColor();
+  ImGui::PushStyleColor(ImGuiCol_Text, TextTowards(kOptionHue, kNatureShare));
   for (const std::string_view option : piece.options) {
     ImGui::TextUnformatted(std::string(option).c_str());
   }
+  ImGui::PopStyleColor();
   for (const std::uint16_t set_no : piece.set_nos) {
     if (const ArmorySetView* set = FindArmorySet(view.sets, set_no); set != nullptr) {
       ImGui::TextDisabled(core::Tr("Set : %s"), std::string(set->name).c_str());
@@ -246,10 +318,8 @@ void DrawRowMenu(const ArmoryPieceView& piece, std::span<const int> members, boo
 // LES ÉTIQUETTES DES SETS, tant qu'elles tiennent ; le reste se compte.
 void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const SkinArt& art,
                  float row_top, float row_height) {
+  // Hors set, la case reste vide : la pièce n'a rien à dire ici.
   if (piece.set_nos.empty()) {
-    ImGui::SetCursorScreenPos(ImVec2(ImGui::GetCursorScreenPos().x,
-                                     RowTextTop(row_top, row_height, ImGui::GetTextLineHeight())));
-    ImGui::TextDisabled("%s", core::Tr("Hors set"));
     return;
   }
   ImDrawList* const into = ImGui::GetWindowDrawList();
@@ -260,6 +330,9 @@ void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const Ski
   const float top = RowTextTop(row_top, row_height, line);
   float x = ImGui::GetCursorScreenPos().x;
   std::size_t drawn = 0;
+  // LE COMPTE DU RESTE A SA PLACE GARDÉE : une étiquette qui ne la laisserait
+  // pas cède la sienne au compte, qui sinon déborderait sur la colonne voisine.
+  const float more_room = ImGui::CalcTextSize("+9").x;
   for (const std::uint16_t set_no : piece.set_nos) {
     const ArmorySetView* set = FindArmorySet(view.sets, set_no);
     if (set == nullptr) {
@@ -267,8 +340,9 @@ void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const Ski
     }
     const std::string name(set->name);
     const float width = ImGui::CalcTextSize(name.c_str()).x + 2.0F * padding;
+    const bool last = drawn + 1 == piece.set_nos.size();
     // La première étiquette se pose toujours, quitte à être coupée.
-    if (drawn > 0 && x + width > right) {
+    if (drawn > 0 && x + width + (last ? 0.0F : gap + more_room) > right) {
       break;
     }
     into->AddRectFilled(ImVec2(x, top), ImVec2(x + width, top + line), kSetTagFill,
@@ -281,6 +355,107 @@ void DrawSetTags(const ArmoryPieceView& piece, const ArmoryView& view, const Ski
     std::array<char, 16> more = {};
     std::snprintf(more.data(), more.size(), "+%zu", piece.set_nos.size() - drawn);
     into->AddText(ImVec2(x, top), ImGui::GetColorU32(ImGuiCol_TextDisabled), more.data());
+  }
+}
+
+// UN MORCEAU D'UN ÉTAGE : un nom de card, d'enchant ou d'option, et sa teinte.
+struct Chip {
+  std::string_view text;
+  ImU32 color = 0;
+};
+
+// Un emplacement de card : un carré, en part de la hauteur du texte.
+constexpr float kSlotSquareShare = 0.55F;
+
+// UN ÉTAGE DE MORCEAUX à partir de `x`, tant qu'ils tiennent avant `right`,
+// séparés d'un point ; le premier se pose toujours, quitte à être coupé par
+// la colonne. Le reste se compte : « +2 ».
+void DrawChips(ImDrawList* into, float x, float top, float right, std::span<const Chip> chips) {
+  const ImU32 faint = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+  const std::string separator(kArmoryListSeparator);
+  const float separator_width = ImGui::CalcTextSize(separator.c_str()).x;
+  // Le compte du reste garde sa place, comme sur les étiquettes des sets.
+  const float more_room = ImGui::CalcTextSize(" +9").x;
+  for (std::size_t rank = 0; rank < chips.size(); ++rank) {
+    const std::string text(chips[rank].text);
+    const float width = ImGui::CalcTextSize(text.c_str()).x;
+    const bool last = rank + 1 == chips.size();
+    if (rank > 0 && x + separator_width + width + (last ? 0.0F : more_room) > right) {
+      std::array<char, 16> more = {};
+      std::snprintf(more.data(), more.size(), " +%zu", chips.size() - rank);
+      into->AddText(ImVec2(x, top), faint, more.data());
+      return;
+    }
+    if (rank > 0) {
+      into->AddText(ImVec2(x, top), faint, separator.c_str());
+      x += separator_width;
+    }
+    into->AddText(ImVec2(x, top), chips[rank].color, text.c_str());
+    x += width;
+  }
+}
+
+// LES EMPLACEMENTS DE CARD en carrés, pleins pour une card sertie, creux pour
+// une place libre ; rend où le texte qui les suit commence.
+[[nodiscard]] float DrawSlotSquares(ImDrawList* into, const ArmoryPieceView& piece, float x,
+                                    float top) {
+  const int filled = static_cast<int>(piece.cards.size());
+  const int slots = filled + piece.free_card_slots;
+  if (slots == 0) {
+    return x;
+  }
+  const float line = ImGui::GetTextLineHeight();
+  const float side = std::round(line * kSlotSquareShare);
+  const float gap = Px(kSetTagGapPixels);
+  const float square_top = top + (line - side) * 0.5F;
+  const ImU32 color = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+  for (int slot = 0; slot < slots; ++slot) {
+    const ImVec2 least(x, square_top);
+    const ImVec2 most(x + side, square_top + side);
+    if (slot < filled) {
+      into->AddRectFilled(least, most, color);
+    } else {
+      into->AddRect(least, most, color);
+    }
+    x += side + gap;
+  }
+  return x + gap;
+}
+
+// LE TEXTE D'UNE LIGNE : le nom, puis ses emplacements et ses cards, puis —
+// détaillée, sur un étage à eux — ses enchants et ses options ; compacte, tout
+// suit les cards. Un étage sans rien disparaît, et le bloc se centre.
+void DrawPieceText(ImDrawList* into, const ArmoryPieceView& piece, std::string_view name, float x,
+                   float right, float row_top, float row_height, bool detailed) {
+  const float line = ImGui::GetTextLineHeight();
+  const ImU32 card_color = TextTowards(ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled), kCardShare);
+  const ImU32 enchant_color = TextTowards(kEnchantHue, kNatureShare);
+  const ImU32 option_color = TextTowards(kOptionHue, kNatureShare);
+  std::vector<Chip> cards;
+  std::vector<Chip> extras;
+  for (const std::string_view card : piece.cards) {
+    cards.push_back(Chip{ArmoryShortCardName(card), card_color});
+  }
+  std::vector<Chip>& rest = detailed ? extras : cards;
+  for (const std::string_view enchant : piece.enchants) {
+    rest.push_back(Chip{enchant, enchant_color});
+  }
+  for (const std::string_view option : piece.options) {
+    rest.push_back(Chip{option, option_color});
+  }
+  const bool slots = !piece.cards.empty() || piece.free_card_slots > 0;
+  const bool card_line = slots || !cards.empty();
+  const int lines = 1 + (card_line ? 1 : 0) + (extras.empty() ? 0 : 1);
+  float top = row_top + (row_height - static_cast<float>(lines) * line) * 0.5F;
+  const std::string shown(name);
+  into->AddText(ImVec2(x, top), ImGui::GetColorU32(ImGuiCol_Text), shown.c_str());
+  top += line;
+  if (card_line) {
+    DrawChips(into, DrawSlotSquares(into, piece, x, top), top, right, cards);
+    top += line;
+  }
+  if (!extras.empty()) {
+    DrawChips(into, x, top, right, extras);
   }
 }
 
@@ -426,6 +601,7 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   // ── La pièce : l'icône, le nom, et dessous ses cards ───────────────────────
   ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
   const ImVec2 cell_at = ImGui::GetCursorScreenPos();
+  const float cell_right = cell_at.x + ImGui::GetContentRegionAvail().x;
   const bool clicked = ImGui::Selectable(
       "##piece", false, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap,
       ImVec2(0.0F, row_height));
@@ -442,17 +618,13 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   }
   const float line = ImGui::GetTextLineHeight();
   const float text_x = cell_at.x + icon_side + ImGui::GetStyle().ItemSpacing.x;
-  const float name_top = cell_at.y + (row_height - 2.0F * line) * 0.5F;
   // UNE LIGNE GROUPÉE DIT SON NOMBRE, comme au Storage : « Knife x4 ».
   std::string name(piece.name);
   if (count > 1) {
     name += " x" + std::to_string(count);
   }
-  into->AddText(ImVec2(text_x, name_top), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
-  if (const std::string cards = ArmoryPieceCardsLine(piece); !cards.empty()) {
-    into->AddText(ImVec2(text_x, name_top + line), ImGui::GetColorU32(ImGuiCol_TextDisabled),
-                  cards.c_str());
-  }
+  DrawPieceText(into, piece, name, text_x, cell_right, cell_at.y, row_height,
+                state.pieces_detailed);
 
   // ── Ses sets ──────────────────────────────────────────────────────────────
   if (ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kSets))) {

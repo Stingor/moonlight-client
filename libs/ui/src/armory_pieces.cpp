@@ -84,10 +84,9 @@ constexpr std::array<const char*, kArmorySortCount> kSortLabels = {
 
 // La largeur du choix du tri, en pixels d'art.
 constexpr float kSortComboPixels = 120.0F;
-// La largeur de départ de la colonne des sets et de celle de l'endroit, en
-// pixels d'art. La colonne de la pièce prend ce qui reste.
+// La largeur de départ de la colonne des sets, en pixels d'art. La colonne de
+// la pièce prend ce qui reste.
 constexpr float kSetsColumnPixels = 130.0F;
-constexpr float kPlaceColumnPixels = 110.0F;
 // Ce que la colonne de la pièce garde au moins quand la fenêtre se rétrécit.
 constexpr float kLeastPieceColumnPixels = 120.0F;
 // Les lignes qu'une table garde au moins, quelle que soit la fenêtre.
@@ -264,9 +263,11 @@ const ArmoryPieceView& ArmoryRowPiece(const ArmoryView& view, int rank) {
   return at < view.pieces.size() ? view.pieces[at] : view.bag_items[at - view.pieces.size()];
 }
 
-float ArmoryPieceRowHeight() {
+float ArmoryPieceRowHeight(bool detailed) {
+  // Les étages se touchent : l'espacement d'ImGui ne vient qu'en marge.
+  const float lines = detailed ? kArmoryDetailedRowLines : kArmoryCompactRowLines;
   return std::max(Px(kArmoryRowIconPixels),
-                  2.0F * ImGui::GetTextLineHeight() + ImGui::GetStyle().ItemSpacing.y);
+                  lines * ImGui::GetTextLineHeight() + ImGui::GetStyle().ItemSpacing.y);
 }
 
 float ArmoryStarSortRoom() {
@@ -282,10 +283,10 @@ float ArmoryStarCenterX(float cell_min_x, float cell_max_x) {
   return cell_min_x + std::max(cell_max_x - cell_min_x - ArmoryStarSortRoom(), 0.0F) * 0.5F;
 }
 
-float ArmoryPieceTableLeastHeight() {
+float ArmoryPieceTableLeastHeight(bool detailed) {
   const ImGuiStyle& style = ImGui::GetStyle();
   const float header = ImGui::GetTextLineHeight() + 2.0F * style.CellPadding.y;
-  const float row = ArmoryPieceRowHeight() + 2.0F * style.CellPadding.y;
+  const float row = ArmoryPieceRowHeight(detailed) + 2.0F * style.CellPadding.y;
   return header + kArmoryLeastTableRows * row;
 }
 
@@ -383,15 +384,23 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
                      ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
                      ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable |
                      ImGuiTableFlags_Sortable | ImGuiTableFlags_SortTristate;
-  // « Prendre » et « Équiper » côte à côte, ou « Ranger » seul.
-  const float gesture_width =
-      std::max(SkinSmallButtonWidth(core::Tr("Prendre"), art) + ImGui::GetStyle().ItemSpacing.x +
-                   SkinSmallButtonWidth(core::Tr("Équiper"), art),
-               SkinSmallButtonWidth(core::Tr("Ranger"), art));
+  // LA COLONNE DES GESTES A LA LARGEUR DE CE QUE LA TABLE MONTRE : « Prendre »
+  // et « Équiper » côte à côte dès qu'une pièce rangée s'y trouve, « Ranger »
+  // seul sinon — l'onglet Sur moi n'a que lui.
+  const bool takes = std::ranges::any_of(table.order, [&view](int rank) {
+    return ArmoryRowPiece(view, rank).place == ArmoryPlace::kStored;
+  });
+  const float store_width = SkinSmallButtonWidth(core::Tr("Ranger"), art);
+  const float gesture_width = takes ? std::max(SkinSmallButtonWidth(core::Tr("Prendre"), art) +
+                                                   ImGui::GetStyle().ItemSpacing.x +
+                                                   SkinSmallButtonWidth(core::Tr("Équiper"), art),
+                                               store_width)
+                                    : store_width;
+  const float place_width = ArmoryPlaceColumnWidth();
   NoteArmoryLeastWidth(state, ImGui::GetCursorScreenPos().x +
                                   ArmoryTableMargins(kArmoryColumnCount) + ArmoryStarColumnWidth() +
                                   Px(kLeastPieceColumnPixels) + Px(kSetsColumnPixels) +
-                                  Px(kPlaceColumnPixels) + gesture_width);
+                                  place_width + gesture_width);
   if (!ImGui::BeginTable(table.id, kArmoryColumnCount, flags, ImVec2(0.0F, table.height))) {
     return;
   }
@@ -403,7 +412,14 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   ImGui::TableSetupColumn(core::Tr("Équipement"), ImGuiTableColumnFlags_WidthStretch);
   ImGui::TableSetupColumn(core::Tr("Sets"), ImGuiTableColumnFlags_WidthFixed,
                           Px(kSetsColumnPixels));
-  ImGui::TableSetupColumn(core::Tr("Où"), ImGuiTableColumnFlags_WidthFixed, Px(kPlaceColumnPixels));
+  // 🔴 « OÙ » NE SE TIRE PAS PAR SON BORD DROIT. La colonne des gestes, qui le
+  // suit, garde sa largeur à chaque image : ce qu'« Où » y gagnerait serait
+  // pris à la pièce, la seule élastique, dont le rétrécissement recule le bord
+  // gauche d'« Où » — et la colonne grandirait encore, souris immobile. Elle
+  // se règle par la poignée des sets.
+  ImGui::TableSetupColumn(core::Tr("Où"),
+                          ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoDirectResize_,
+                          place_width);
   ImGui::TableSetupColumn("##geste",
                           ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize |
                               ImGuiTableColumnFlags_NoSort,
@@ -413,7 +429,7 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   }
   DrawHeaders();
 
-  const float row_height = ArmoryPieceRowHeight();
+  const float row_height = ArmoryPieceRowHeight(state.pieces_detailed);
   if (table.order.empty()) {
     ImGui::TableNextRow();
     ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));
@@ -544,6 +560,10 @@ void DrawCountLine(ArmoryWindowState& state, const ArmoryView& view, const SkinA
   ImGui::TextUnformatted(count.data());
 
   DrawArmoryGroupButton(state, art);
+  // La grille n'a pas d'étages.
+  if (!state.pieces_grid) {
+    DrawArmoryDetailButton(state, art);
+  }
   // LA GRILLE OU LA TABLE : le libellé dit ce que le clic montrera.
   std::array<char, 64> layout = {};
   std::snprintf(layout.data(), layout.size(), "%s###grille",
@@ -734,7 +754,7 @@ void DrawArmoryPiecesTab(ArmoryWindowState& state, const ArmoryView& view, const
   const float count_height = std::max(ImGui::GetFrameHeight(), SkinSmallButtonHeight(art));
   const float below = bottom_room + zone_height + count_height + 3.0F * style.ItemSpacing.y;
   const float table_height = -below;
-  NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(), below);
+  NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(state.pieces_detailed), below);
   const ArmoryPieceTable table{.sort = &state.pieces_header,
                                .id = "##pieces",
                                .order = state.order,

@@ -59,6 +59,10 @@ struct ArmoryWindowState {
   // « Grille » de son pied le renverse. Mêmes lignes, même ordre, mêmes
   // gestes. Voir `DrawArmoryPieceGrid`.
   bool pieces_grid = false;
+  // LES LIGNES DES TABLES DE PIÈCES EN TROIS ÉTAGES — le nom, les cards, puis
+  // les enchants et les options —, et non en deux. Le bouton « Compact » du
+  // pied des onglets Pièces et Sur moi le renverse. Détaillées d'usine.
+  bool pieces_detailed = true;
   // L'INFOBULLE D'UNE PIÈCE MONTRE À CÔTÉ CELLE QUE LE PERSONNAGE PORTE au
   // même emplacement. C'est le réglage « Comparer avec l'item porté » des
   // descriptions, que `app` recopie à chaque image. Voir `ArmoryWornAlongside`.

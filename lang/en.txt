@@ -14548,6 +14548,18 @@ tr: Show the pieces as an icon grid
 fr: Grouper
 tr: Group
 
+fr: Compact
+tr: Compact
+
+fr: Détaillé
+tr: Detailed
+
+fr: Une ligne par pièce sous son nom : plus de pièces à l'écran.
+tr: One line under each piece's name: more pieces on screen.
+
+fr: Les cards sur une ligne, les enchants et les options sur la suivante.
+tr: Cards on one line, enchants and options on the next.
+
 fr: Historique (%zu)
 tr: History (%zu)
 
@@ -27089,9 +27101,6 @@ tr: Click to group identical pieces. A favorite, or a piece a set uses, stays al
 fr: Ce personnage ne tient aucun équipement.
 tr: This character holds no equipment.
 
-fr: Dans l'Inventory
-tr: In the Inventory
-
 fr: Plus dans l'Inventory
 tr: No longer in the Inventory
 
@@ -27517,12 +27526,6 @@ tr: verifying %d %%
 
 fr: L'archive %s est reçue et se vérifie (environ une minute) : gardez le jeu ouvert jusqu'au message suivant.
 tr: The archive %s has arrived and is being verified (about one minute): keep the game open until the next message.
-
-fr: Dans le storage
-tr: In the storage
-
-fr: Dans le cart
-tr: In the cart
 
 fr: dans le storage
 tr: in the storage

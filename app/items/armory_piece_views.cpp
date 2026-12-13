@@ -61,27 +61,38 @@ std::string ArmoryPieceName(const InventoryItem& item, const ArmoryTables& table
 
 namespace {
 
-// LES CARDS SERTIES, par leur nom, et les emplacements restés libres. Un objet
-// forgé n'en a pas : ses quatre nombres nomment son forgeron.
+// LES CARDS SERTIES PUIS LES ENCHANTS, par leur nom, et les emplacements de
+// card restés libres. Un rang sous le nombre d'emplacements de l'objet tient
+// une card ; au-delà, un enchant. `enchants_from` reçoit le rang, dans `into`,
+// du premier enchant. Un objet forgé n'a ni l'un ni l'autre : ses quatre
+// nombres nomment son forgeron.
 void CardsOf(const InventoryItem& item, const ArmoryTables& tables, std::vector<std::string>& into,
-             int& free_slots) {
+             std::size_t& enchants_from, int& free_slots) {
   const ro::vfs::ItemEntry* entry =
       tables.items != nullptr ? tables.items->Find(item.item_id) : nullptr;
-  const int slots = entry != nullptr ? static_cast<int>(entry->card_slots) : 0;
+  const std::size_t slots = entry != nullptr ? entry->card_slots : 0;
+  enchants_from = into.size();
+  free_slots = 0;
   if (ro::sim::ItemIsForged(item)) {
-    free_slots = 0;
     return;
   }
-  int filled = 0;
-  for (const std::uint32_t card : item.cards) {
-    if (card == 0) {
-      continue;
-    }
-    ++filled;
+  const auto name_of = [&tables](std::uint32_t card) {
     const ro::vfs::ItemEntry* known = tables.items != nullptr ? tables.items->Find(card) : nullptr;
-    into.push_back(known != nullptr ? known->name : "#" + std::to_string(card));
+    return known != nullptr ? known->name : "#" + std::to_string(card);
+  };
+  for (std::size_t rank = 0; rank < item.cards.size() && rank < slots; ++rank) {
+    if (item.cards[rank] == 0) {
+      ++free_slots;
+    } else {
+      into.push_back(name_of(item.cards[rank]));
+    }
   }
-  free_slots = std::max(0, slots - filled);
+  enchants_from = into.size();
+  for (std::size_t rank = slots; rank < item.cards.size(); ++rank) {
+    if (item.cards[rank] != 0) {
+      into.push_back(name_of(item.cards[rank]));
+    }
+  }
 }
 
 void OptionsOf(const InventoryItem& item, const ArmoryTables& tables,
@@ -405,7 +416,9 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
 
   // PREMIER PASSAGE : les textes, et les rangs où chaque vue prend les siens —
   // les pièces, puis les objets du sac.
+  // Les cards d'une vue, puis ses enchants, se suivent dans `card_texts_`.
   std::vector<std::size_t> card_starts(total + 1, 0);
+  std::vector<std::size_t> enchant_starts(total, 0);
   std::vector<std::size_t> option_starts(total + 1, 0);
   // LA SORTE DE CHAQUE EXEMPLAIRE, par la clé du Storage, sans l'étoile : la
   // fenêtre laisse seules les favorites. Une pièce sur moi se juge sur l'objet
@@ -421,7 +434,7 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
             .first->second;
     names_.push_back(ArmoryPieceName(item, tables));
     card_starts[rank] = card_texts_.size();
-    CardsOf(item, tables, card_texts_, view.free_card_slots);
+    CardsOf(item, tables, card_texts_, enchant_starts[rank], view.free_card_slots);
     option_starts[rank] = option_texts_.size();
     OptionsOf(item, tables, option_texts_);
     view.refine_level = seen.refine_level;
@@ -506,7 +519,9 @@ bool ArmoryPieceViews::Refresh(const ro::sim::Armory& armory, const ro::sim::Inv
     const bool of_bag = rank >= pieces.size();
     ro::ui::ArmoryPieceView& view = of_bag ? bag_views_[rank - pieces.size()] : views_[rank];
     view.name = names_[rank];
-    view.cards = cards.subspan(card_starts[rank], card_starts[rank + 1] - card_starts[rank]);
+    view.cards = cards.subspan(card_starts[rank], enchant_starts[rank] - card_starts[rank]);
+    view.enchants =
+        cards.subspan(enchant_starts[rank], card_starts[rank + 1] - enchant_starts[rank]);
     view.options =
         options.subspan(option_starts[rank], option_starts[rank + 1] - option_starts[rank]);
     if (!of_bag) {

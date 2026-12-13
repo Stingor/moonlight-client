@@ -34,6 +34,7 @@ constexpr std::uint16_t kCostumeWings =
 constexpr std::array<std::string_view, ro::ui::kArmoryFamilyCount> kFamilyNames = {
     "Helm", "Blade", "Coat", "Buckler", "Muffler", "Boots", "Ring", "Costume Wings"};
 constexpr std::array<std::string_view, 3> kCards = {"Poring Card", "Fabre Card", "Raydric Card"};
+constexpr std::array<std::string_view, 2> kEnchants = {"Expert Archer4", "INT+2"};
 constexpr std::array<std::string_view, 4> kOptions = {"MATK +3%", "ATK +2%", "Max HP +500",
                                                       kSampleRareOption};
 
@@ -52,6 +53,7 @@ constexpr std::size_t kOnMeEvery = 10;
 constexpr std::size_t kWornEvery = 20;
 constexpr std::size_t kElsewhereEvery = 13;
 constexpr std::size_t kOptionEvery = 5;
+constexpr std::size_t kEnchantEvery = 4;
 constexpr std::size_t kRefineEvery = 3;
 constexpr std::size_t kRareCardEvery = 17;
 constexpr std::size_t kCardCycle = 4;
@@ -101,6 +103,9 @@ ArmorySample::ArmorySample(int piece_count, int set_count) {
     }
     if (rank % kRareCardEvery == 0) {
       piece.cards.emplace_back(kSampleRareCard);
+    }
+    if (rank % kEnchantEvery == 1) {
+      piece.enchants.assign(kEnchants.begin(), kEnchants.end());
     }
     if (rank % kOptionEvery == 0) {
       piece.options.emplace_back(kOptions[(rank / kOptionEvery) % kOptions.size()]);
@@ -224,10 +229,12 @@ void ArmorySample::Rebind() {
   for (std::size_t rank = 0; rank < owned.size(); ++rank) {
     ArmorySamplePiece& piece = owned[rank];
     piece.card_views.assign(piece.cards.begin(), piece.cards.end());
+    piece.enchant_views.assign(piece.enchants.begin(), piece.enchants.end());
     piece.option_views.assign(piece.options.begin(), piece.options.end());
     ro::ui::ArmoryPieceView& shown = pieces[rank];
     shown.name = piece.name;
     shown.cards = piece.card_views;
+    shown.enchants = piece.enchant_views;
     shown.options = piece.option_views;
     shown.set_nos = piece.set_nos;
     shown.holder = piece.holder;

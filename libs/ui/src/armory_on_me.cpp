@@ -41,6 +41,7 @@ void DrawCountLine(ArmoryWindowState& state, const ArmoryView& view, const SkinA
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(count.data());
   DrawArmoryGroupButton(state, art);
+  DrawArmoryDetailButton(state, art);
   DrawArmoryStoreUnwornButton(state, view, art, action);
 }
 
@@ -105,7 +106,7 @@ void DrawArmoryOnMeTab(ArmoryWindowState& state, const ArmoryView& view, const S
   const float count_height = std::max(ImGui::GetFrameHeight(), SkinSmallButtonHeight(art));
   const float below = bottom_room + count_height + 2.0F * style.ItemSpacing.y;
   const float table_height = -below;
-  NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(), below);
+  NoteArmoryLeastHeight(state, ArmoryPieceTableLeastHeight(state.pieces_detailed), below);
   // Sans équipement sur moi, la table le dit ; avec, c'est la recherche qui
   // le cache tout.
   const char* const empty_text = state.on_me_total == 0

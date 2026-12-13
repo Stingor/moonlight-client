@@ -213,8 +213,12 @@ struct ArmoryPieceView {
   std::string_view name;
   SkinImage icon;
   ArmoryFamily family = ArmoryFamily::kArmor;
-  // LES CARDS SERTIES, par leur nom et dans l'ordre des emplacements.
+  // LES CARDS SERTIES, par leur nom et dans l'ordre des emplacements de card
+  // de l'objet.
   std::span<const std::string_view> cards;
+  // LES ENCHANTS, par leur nom : ce que tiennent les rangs au-delà des
+  // emplacements de card de l'objet.
+  std::span<const std::string_view> enchants;
   // Les emplacements de card encore libres.
   int free_card_slots = 0;
   // LES OPTIONS, déjà écrites : « MATK +3% ». La recherche les lit.

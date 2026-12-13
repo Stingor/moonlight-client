@@ -279,6 +279,13 @@ TEST_CASE("Armurerie : la recherche trouve une pièce par sa card, son enchantem
                     moonclient::ArmoryTables{.items = &items, .option_names = &*option_names}));
   REQUIRE(views.pieces().size() == 1);
   const ro::ui::ArmoryPieceView& piece = views.pieces()[0];
+  // LA CARD TIENT L'EMPLACEMENT DE LA DAGUE ; l'enchant, au-delà, n'en prend
+  // aucun : la dague n'a plus de place libre.
+  REQUIRE(piece.cards.size() == 1);
+  CHECK(piece.cards[0] == "Poring Card");
+  REQUIRE(piece.enchants.size() == 1);
+  CHECK(piece.enchants[0] == "Strength 1");
+  CHECK(piece.free_card_slots == 0);
   for (const std::string_view needle : {"poring", "strength", "maxhp +250"}) {
     INFO(needle);
     CHECK(ro::ui::ArmoryPieceMatches(piece, {}, needle));
