@@ -13,6 +13,8 @@ namespace {
 
 // La racine des fichiers d'une carte.
 constexpr std::string_view kMapRoot = "data\\";
+// La racine des textures, dont la clé d'une minimap clonée est la suite.
+constexpr std::string_view kTextureRoot = "data\\texture\\";
 
 }  // namespace
 
@@ -64,6 +66,17 @@ std::string ResNameTable::CloneOf(std::string_view name) const {
 
 std::string ResNameTable::MapFilePath(std::string_view file_name) const {
   return std::string(kMapRoot) + CloneOf(file_name);
+}
+
+std::optional<std::string> ResNameTable::TextureCloneOf(std::string_view cp949_path) const {
+  if (!core::AsciiStartsWithFolded(cp949_path, kTextureRoot)) {
+    return std::nullopt;
+  }
+  const auto found = clones_.find(core::AsciiLower(cp949_path.substr(kTextureRoot.size())));
+  if (found == clones_.end()) {
+    return std::nullopt;
+  }
+  return std::string(kTextureRoot) + found->second;
 }
 
 }  // namespace ro::vfs

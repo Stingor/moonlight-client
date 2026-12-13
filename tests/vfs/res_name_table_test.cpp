@@ -114,6 +114,31 @@ TEST_CASE("un nom coréen se range en CP949, comme l'installation l'écrit", "[r
   CHECK(table.CloneOf(folder + "\\map\\a.bmp") == folder + "\\map\\b.bmp");
 }
 
+TEST_CASE("la minimap d'une carte clonée se lit sous le nom de son modèle", "[res_name_table]") {
+  const ResNameTable table = Parsed(kConverted);
+
+  // « 유저인터페이스 » en CP949.
+  const std::string folder = "\xC0\xAF\xC0\xFA\xC0\xCE\xC5\xCD\xC6\xE4\xC0\xCC\xBD\xBA";
+  const std::string wanted = "data\\texture\\" + folder + "\\map\\a.bmp";
+  const std::string model = "data\\texture\\" + folder + "\\map\\b.bmp";
+
+  CHECK(table.TextureCloneOf(wanted) == model);
+  // La racine se reconnaît sans égard à la casse, et le nom s'abaisse.
+  CHECK(table.TextureCloneOf("DATA\\Texture\\" + folder + "\\map\\A.BMP") == model);
+}
+
+TEST_CASE("une texture sans entrée, ou hors des textures, se lit sous son nom",
+          "[res_name_table]") {
+  const ResNameTable table = Parsed(kConverted);
+
+  const std::string folder = "\xC0\xAF\xC0\xFA\xC0\xCE\xC5\xCD\xC6\xE4\xC0\xCC\xBD\xBA";
+  CHECK_FALSE(table.TextureCloneOf("data\\texture\\" + folder + "\\map\\prontera.bmp").has_value());
+  // Une clé de carte n'est pas une texture : elle ne se cherche que nue, sous `data\`.
+  CHECK_FALSE(table.TextureCloneOf("data\\pvp_n_1-1.gat").has_value());
+  // Hors de `data\texture\`, une suite qui ressemble à une clé n'en est pas une.
+  CHECK_FALSE(table.TextureCloneOf("data\\sprites\\" + folder + "\\map\\a.bmp").has_value());
+}
+
 TEST_CASE("une table mal formée est refusée", "[res_name_table]") {
   CHECK_FALSE(ResNameTable::Parse("version: 2\nfiles: {}\n").has_value());
   CHECK_FALSE(ResNameTable::Parse("version: 1\nfiles: [a]\n").has_value());

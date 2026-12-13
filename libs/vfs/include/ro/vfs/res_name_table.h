@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -30,7 +31,8 @@ inline constexpr std::string_view kResNamesPath = "data\\yaml_files\\res_names.y
 //
 // Elle ne sert qu'à cela : ses 2 274 entrées sont 602 scènes, 599 reliefs,
 // 599 grilles de marche et 571 minimaps — 578 cartes clonées, aucune autre
-// espèce de ressource.
+// espèce de ressource. Une minimap se traduit comme les fichiers de sa carte,
+// mais sous `data\texture\` : voir `TextureCloneOf`.
 //
 // 🔴 CHAQUE FICHIER SE TRADUIT SEUL, et les croire solidaires serait faux :
 // neuf cartes ne sont pas clonées de bout en bout. `ordeal_1-3` prend son
@@ -66,6 +68,15 @@ class ResNameTable {
 
   // Le chemin interne d'un fichier de carte, le clonage appliqué.
   [[nodiscard]] std::string MapFilePath(std::string_view file_name) const;
+
+  // Le chemin d'une TEXTURE clonée, ou rien quand elle se lit sous son nom.
+  //
+  // `cp949_path` est un chemin interne complet, `data\texture\…`. La clé est ce
+  // qui suit ce préfixe — `유저인터페이스\map\pvp_n_1-1.bmp` pour la minimap
+  // d'une carte —, abaissée comme pour un fichier de carte. Le rendu est le
+  // chemin complet de la texture qui se lit à sa place, en CP949. Rien hors de
+  // `data\texture\`, ni sans entrée : l'appelant lit alors son propre chemin.
+  [[nodiscard]] std::optional<std::string> TextureCloneOf(std::string_view cp949_path) const;
 
   [[nodiscard]] std::size_t size() const noexcept { return clones_.size(); }
 

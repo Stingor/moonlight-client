@@ -1,5 +1,6 @@
 #include "ro/render/game_images.h"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -8,6 +9,7 @@
 #include "ro/core/log.h"
 #include "ro/formats/bmp.h"
 #include "ro/formats/image.h"
+#include "ro/vfs/encoding.h"
 
 namespace ro::render {
 namespace {
@@ -105,9 +107,19 @@ const IconTexture& GameImages::Fetch(std::string_view path, bool ours, Treatment
     core::LogWarning("image : chemin refusé — {}", path);
     return image;
   }
+  // 🔴 UNE TEXTURE CLONÉE SE LIT SOUS LE NOM DE SON MODÈLE, comme les fichiers
+  // d'une carte : la minimap d'une carte clonée n'a souvent aucun fichier à son
+  // nom. La table range ses noms en CP949, donc le chemin écrit par nous s'y
+  // compare transcodé. Voir `vfs::ResNameTable::TextureCloneOf`.
+  std::optional<std::string> clone;
+  if (!ours) {
+    clone = vfs_->res_names().TextureCloneOf(key);
+  } else if (auto cp949 = vfs::Utf8ToCp949(key); cp949) {
+    clone = vfs_->res_names().TextureCloneOf(*cp949);
+  }
   // 🔴 DEUX PORTES POUR DEUX ENCODAGES : voir l'en-tête, et ce que leur
   // confusion a coûté.
-  auto bytes = ours ? vfs_->Read(key) : vfs_->ReadRaw(key);
+  auto bytes = clone ? vfs_->ReadRaw(*clone) : (ours ? vfs_->Read(key) : vfs_->ReadRaw(key));
   if (!bytes) {
     // 🔴 UNE IMAGE INTROUVABLE SE DIT, UNE FOIS. Elle se retient, donc cette
     // ligne ne se répète pas — et sans elle, un fond noir ne se distingue pas
