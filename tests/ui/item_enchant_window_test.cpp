@@ -4,7 +4,9 @@
 #include "ro/ui/item_enchant_window.h"
 
 #include <array>
+#include <span>
 #include <string_view>
+#include <vector>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -128,8 +130,10 @@ TEST_CASE("Fenêtre d'enchantement : aperçu, historique, effets et Recommencer 
           "[ui][item_enchant]") {
   Probe probe;
   probe.candidates[0].progress = "1/3 enchantée(s)";
-  const std::array<ro::ui::ItemEnchantOptionView, 1> options{ro::ui::ItemEnchantOptionView{
-      .item = {.item_id = 311092, .name = "Ice Magic Orb (STR)"}, .effect = "STR +3"}};
+  const std::array<ro::ui::ItemEnchantOptionView, 1> options{
+      ro::ui::ItemEnchantOptionView{.item = {.item_id = 311092, .name = "Ice Magic Orb (STR)"},
+                                    .odds = "50.00 %",
+                                    .odds_value = 50000}};
   const std::array<ro::ui::ItemEnchantPreviewView, 1> preview{
       ro::ui::ItemEnchantPreviewView{.slot = 3, .drawn = true}};
   const std::array<ro::ui::ItemEnchantHistoryView, 1> history{
@@ -146,19 +150,55 @@ TEST_CASE("Fenêtre d'enchantement : aperçu, historique, effets et Recommencer 
   }
 }
 
-TEST_CASE("Fenêtre d'enchantement : l'effet d'un choix sans chance se pose sous son nom",
+TEST_CASE("Fenêtre d'enchantement : le tirage tient une ligne par enchantement",
           "[ui][item_enchant]") {
   Probe probe;
-  std::array<ro::ui::ItemEnchantOptionView, 1> options{
-      ro::ui::ItemEnchantOptionView{.item = {.item_id = 29082, .name = "Acute Lv 2"}}};
-  probe.view.options_title = "Devient";
+  const std::array<ro::ui::ItemEnchantOptionView, 4> options{
+      ro::ui::ItemEnchantOptionView{
+          .item = {.item_id = 313000, .name = "Star Cluster of Power Lv 1"},
+          .odds = "14.71 %",
+          .odds_value = 14710},
+      ro::ui::ItemEnchantOptionView{
+          .item = {.item_id = 313001, .name = "Star Cluster of Power Lv 2"},
+          .odds = "10.59 %",
+          .odds_value = 10590},
+      ro::ui::ItemEnchantOptionView{
+          .item = {.item_id = 313002, .name = "Star Cluster of Power Lv 3"},
+          .odds = "1.32 %",
+          .odds_value = 1320},
+      ro::ui::ItemEnchantOptionView{
+          .item = {.item_id = 313003, .name = "Star Cluster of Stamina Lv 1"},
+          .odds = "11.32 %",
+          .odds_value = 11320}};
+  probe.view.options_title = "Ce que le tirage peut poser";
+  probe.view.options = std::span(options).first(1);
+  const float one = DetailHeight(probe);
+  REQUIRE(one > 0.0F);
   probe.view.options = options;
-  const float bare = DetailHeight(probe);
-  REQUIRE(bare > 0.0F);
-  options[0].effect = "Critical +6";
-  // 🔴 UNE LIGNE DE PLUS, ET NON LA MÊME : resté sur la ligne du nom, l'effet
-  // s'écrirait par-dessus lui sans rien ajouter à la hauteur du volet.
-  CHECK(DetailHeight(probe) >= bare + ImGui::GetFontSize());
+  const float four = DetailHeight(probe);
+  // 🔴 TROIS LIGNES DE PLUS, PAS DAVANTAGE : une ligne de tableau, rembourrage
+  // compris, sans effet ni retour à la ligne sous le nom.
+  const float row = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().CellPadding.y * 2.0F;
+  CHECK(four > one);
+  CHECK(four - one <= 3.0F * row);
+}
+
+TEST_CASE("Fenêtre d'enchantement : le tableau se trie par chance ou par nom, ex aequo gardés",
+          "[ui][item_enchant]") {
+  const std::array<ro::ui::ItemEnchantOptionView, 4> options{
+      ro::ui::ItemEnchantOptionView{.item = {.name = "beta"}, .odds_value = 300},
+      ro::ui::ItemEnchantOptionView{.item = {.name = "Alpha"}, .odds_value = 100},
+      ro::ui::ItemEnchantOptionView{.item = {.name = "gamma"}, .odds_value = 300},
+      ro::ui::ItemEnchantOptionView{.item = {.name = "delta"}, .odds_value = 200}};
+  std::vector<int> order{0, 1, 2, 3};
+  ro::ui::SortItemEnchantOptions(order, options, ro::ui::ItemEnchantOptionColumn::kOdds, false);
+  CHECK(order == std::vector<int>{0, 2, 3, 1});
+  ro::ui::SortItemEnchantOptions(order, options, ro::ui::ItemEnchantOptionColumn::kOdds, true);
+  CHECK(order == std::vector<int>{1, 3, 0, 2});
+  order = {0, 1, 2, 3};
+  // La casse ne compte pas : « Alpha » vient avant « beta ».
+  ro::ui::SortItemEnchantOptions(order, options, ro::ui::ItemEnchantOptionColumn::kName, true);
+  CHECK(order == std::vector<int>{1, 0, 3, 2});
 }
 
 TEST_CASE("Fenêtre d'enchantement : le tirage d'un autre grade se décoche sans libellé",

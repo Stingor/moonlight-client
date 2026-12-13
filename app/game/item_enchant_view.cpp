@@ -389,10 +389,9 @@ void ItemEnchantViewComposer::ComposeOperation(const ItemEnchantScene& scene,
       }
       if (draws != nullptr) {
         for (const ro::sim::ItemEnchantDraw& draw : draws->enchants) {
-          options_.push_back(
-              ro::ui::ItemEnchantOptionView{.item = ItemOf(scene, draw.item_id),
-                                            .odds = Keep(PercentText(draw.odds)),
-                                            .effect = EffectOf(scene, draw.item_id)});
+          options_.push_back(ro::ui::ItemEnchantOptionView{.item = ItemOf(scene, draw.item_id),
+                                                           .odds = Keep(PercentText(draw.odds)),
+                                                           .odds_value = draw.odds});
         }
       }
       view_.chance = entry->chance < ro::sim::kItemEnchantCertain
@@ -413,7 +412,6 @@ void ItemEnchantViewComposer::ComposeOperation(const ItemEnchantScene& scene,
             ro::sim::MissingEnchantMaterial(perfect.cost, scene.inventory) != nullptr;
         options_.push_back(
             ro::ui::ItemEnchantOptionView{.item = ItemOf(scene, perfect.item_id),
-                                          .effect = EffectOf(scene, perfect.item_id),
                                           .selectable = true,
                                           .chosen = scene.state.enchant_item_id == perfect.item_id,
                                           .short_of = short_of});
@@ -436,9 +434,7 @@ void ItemEnchantViewComposer::ComposeOperation(const ItemEnchantScene& scene,
                                    scene.looks.name_of_id(upgrade->from_item_id).c_str(),
                                    scene.looks.name_of_id(upgrade->to_item_id).c_str()));
       view_.options_title = Keep(Tr("Devient"));
-      options_.push_back(
-          ro::ui::ItemEnchantOptionView{.item = ItemOf(scene, upgrade->to_item_id),
-                                        .effect = EffectOf(scene, upgrade->to_item_id)});
+      options_.push_back(ro::ui::ItemEnchantOptionView{.item = ItemOf(scene, upgrade->to_item_id)});
       view_.chance = Keep(Tr("Réussite assurée."));
       break;
     }

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
+#include <vector>
 
 #include <imgui.h>
 
@@ -65,10 +66,11 @@ struct ItemEnchantSlotView {
 // peut choisir, ou que l'amélioration donne.
 struct ItemEnchantOptionView {
   TradeItemView item;
-  // La probabilité du tirage, déjà écrite ; vide hors tirage.
+  // La probabilité du tirage, déjà écrite ; vide hors tirage. Ce qu'il donne se lit
+  // au survol de son nom.
   std::string_view odds;
-  // Ce qu'il donne, en une ligne tirée de sa fiche ; vide sans fiche.
-  std::string_view effect;
+  // La même, en cent-millièmes : la colonne « Chance » se trie sur elle.
+  std::uint32_t odds_value = 0;
   // Le joueur peut la choisir, et l'a choisie.
   bool selectable = false;
   bool chosen = false;
@@ -178,6 +180,8 @@ struct ItemEnchantWindowState {
   std::uint32_t asked_choice_seq = 0;
   // Le menu qu'un clic droit sur un item a armé.
   ItemLinkMenu item_menu;
+  // L'ordre où le tableau des enchantements montre ses lignes, refait à chaque image.
+  std::vector<int> option_order;
 };
 
 struct ItemEnchantWindowAction {
@@ -203,6 +207,14 @@ struct ItemEnchantWindowAction {
 
 // Remet la fenêtre à l'état d'une ouverture neuve.
 void OpenItemEnchantOn(ItemEnchantWindowState& state, std::uint32_t opening_seq);
+
+// LES COLONNES DU TABLEAU DES ENCHANTEMENTS, dans l'ordre où il les pose.
+enum class ItemEnchantOptionColumn : std::uint8_t { kName, kOdds };
+
+// Range `order` — des rangs de `options` — sur cette colonne ; à égalité, l'ordre
+// qu'ils avaient.
+void SortItemEnchantOptions(std::vector<int>& order, std::span<const ItemEnchantOptionView> options,
+                            ItemEnchantOptionColumn column, bool ascending);
 
 // Dessine la fenêtre si elle est ouverte.
 [[nodiscard]] ItemEnchantWindowAction DrawItemEnchantWindow(ItemEnchantWindowState& state,

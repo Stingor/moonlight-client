@@ -3,9 +3,11 @@
 #include <algorithm>
 #include <cfloat>
 #include <string>
+#include <vector>
 
 #include <imgui_internal.h>
 
+#include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
 #include "ro/core/printed.h"
 #include "ro/ui/modal_box.h"
@@ -41,6 +43,9 @@ constexpr int kPreviewIdBase = 4000;
 constexpr std::size_t kHistoryShown = 8;
 // Les cases s'affichent numérotées à partir de un, comme dans le jeu.
 constexpr int kShownSlotOffset = 1;
+// La colonne « Chance » du tableau des enchantements, et sa largeur.
+constexpr int kOddsColumn = 1;
+constexpr float kOddsColumnPixels = 80.0F;
 
 constexpr ImVec4 kGoodText = ImVec4(0.10F, 0.55F, 0.20F, 1.0F);
 // La case que le prochain enchantement remplirait.
@@ -221,9 +226,13 @@ void DrawPages(ItemEnchantWindowState& state, const ItemEnchantView& view, const
   }
 }
 
+// UNE LIGNE DU TABLEAU : le nom, choisissable au besoin, puis sa chance. Ce qu'il
+// donne se lit au survol du nom.
 void DrawOption(ItemEnchantWindowState& state, const ItemEnchantView& view,
-                const ItemEnchantOptionView& option, const SkinArt& art,
+                const ItemEnchantOptionView& option, bool with_odds, const SkinArt& art,
                 ItemEnchantWindowAction& action) {
+  ImGui::TableNextRow();
+  ImGui::TableNextColumn();
   if (option.selectable) {
     if (SkinRadio("##chosen", option.chosen, art) && !view.waiting) {
       state.enchant_item_id = option.item.item_id;
@@ -233,29 +242,58 @@ void DrawOption(ItemEnchantWindowState& state, const ItemEnchantView& view,
   if (option.short_of) {
     ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
   }
-  // SANS CHANCE À SA DROITE, LE NOM CLÔT SA LIGNE : l'effet se pose dessous, pas sur lui.
-  const TradeItemGesture gesture =
-      option.odds.empty()
-          ? DrawTradeItem(option.item)
-          : DrawTradeItemBefore(
-                option.item,
-                ImGui::CalcTextSize(option.odds.data(), option.odds.data() + option.odds.size()).x);
-  NoteItemById(gesture, option.item, option.item.item_id, state.item_menu, action);
+  NoteItemById(DrawTradeItem(option.item), option.item, option.item.item_id, state.item_menu,
+               action);
   if (option.short_of) {
     ImGui::PopStyleColor();
   }
-  if (!option.odds.empty()) {
+  if (with_odds) {
+    ImGui::TableNextColumn();
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted(option.odds.data(), option.odds.data() + option.odds.size());
   }
-  // CE QU'IL DONNE, sous son nom : choisir sans ouvrir la fiche.
-  if (!option.effect.empty()) {
-    ImGui::Indent();
-    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-    ImGui::TextWrapped("%.*s", static_cast<int>(option.effect.size()), option.effect.data());
-    ImGui::PopStyleColor();
-    ImGui::Unindent();
+}
+
+// LE TABLEAU DES ENCHANTEMENTS : une ligne chacun, triable par nom ou par chance.
+// Sans tri demandé, il garde l'ordre de la table du serveur.
+void DrawOptions(ItemEnchantWindowState& state, const ItemEnchantView& view, const SkinArt& art,
+                 ItemEnchantWindowAction& action) {
+  const bool with_odds = std::ranges::any_of(
+      view.options, [](const ItemEnchantOptionView& option) { return !option.odds.empty(); });
+  constexpr ImGuiTableFlags kFlags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg |
+                                     ImGuiTableFlags_Sortable | ImGuiTableFlags_SortTristate |
+                                     ImGuiTableFlags_SizingStretchProp;
+  if (!ImGui::BeginTable("##item_enchant_options", with_odds ? 2 : 1, kFlags)) {
+    return;
   }
+  ImGui::TableSetupColumn(core::Tr("Enchantement"), ImGuiTableColumnFlags_WidthStretch);
+  if (with_odds) {
+    ImGui::TableSetupColumn(
+        core::Tr("Chance"),
+        ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_PreferSortDescending,
+        Px(kOddsColumnPixels));
+  }
+  ImGui::TableHeadersRow();
+
+  state.option_order.clear();
+  for (std::size_t rank = 0; rank < view.options.size(); ++rank) {
+    state.option_order.push_back(static_cast<int>(rank));
+  }
+  if (const ImGuiTableSortSpecs* sort = ImGui::TableGetSortSpecs();
+      sort != nullptr && sort->SpecsCount > 0) {
+    const ImGuiTableColumnSortSpecs& spec = sort->Specs[0];
+    SortItemEnchantOptions(state.option_order, view.options,
+                           spec.ColumnIndex == kOddsColumn ? ItemEnchantOptionColumn::kOdds
+                                                           : ItemEnchantOptionColumn::kName,
+                           spec.SortDirection == ImGuiSortDirection_Ascending);
+  }
+  for (const int rank : state.option_order) {
+    // 🔴 L'IDENTITÉ SUIT L'ENCHANTEMENT, PAS SA PLACE : un tri ne la déplace pas.
+    ImGui::PushID(kOptionIdBase + rank);
+    DrawOption(state, view, view.options[static_cast<std::size_t>(rank)], with_odds, art, action);
+    ImGui::PopID();
+  }
+  ImGui::EndTable();
 }
 
 // UNE CASE AVANT ET APRÈS : « Case 4 : (libre) → Orbe de FOR ».
@@ -332,12 +370,7 @@ void DrawOperation(ItemEnchantWindowState& state, const ItemEnchantView& view, c
     ImGui::Spacing();
     ImGui::TextUnformatted(view.options_title.data(),
                            view.options_title.data() + view.options_title.size());
-    ImGui::Separator();
-    for (std::size_t index = 0; index < view.options.size(); ++index) {
-      ImGui::PushID(kOptionIdBase + static_cast<int>(index));
-      DrawOption(state, view, view.options[index], art, action);
-      ImGui::PopID();
-    }
+    DrawOptions(state, view, art, action);
   }
   DrawPreview(state, view, action);
   ImGui::Spacing();
@@ -502,6 +535,21 @@ void OpenItemEnchantOn(ItemEnchantWindowState& state, std::uint32_t opening_seq)
   state.other_grade = false;
   state.asking = false;
   state.asked_choice_seq = 0;
+}
+
+void SortItemEnchantOptions(std::vector<int>& order, std::span<const ItemEnchantOptionView> options,
+                            ItemEnchantOptionColumn column, bool ascending) {
+  std::ranges::stable_sort(order, [&](int left, int right) {
+    const ItemEnchantOptionView& a = options[static_cast<std::size_t>(left)];
+    const ItemEnchantOptionView& b = options[static_cast<std::size_t>(right)];
+    int compared = 0;
+    if (column == ItemEnchantOptionColumn::kOdds) {
+      compared = a.odds_value < b.odds_value ? -1 : (a.odds_value > b.odds_value ? 1 : 0);
+    } else {
+      compared = core::AsciiCompareFolded(a.item.name, b.item.name);
+    }
+    return ascending ? compared < 0 : compared > 0;
+  });
 }
 
 ItemEnchantWindowAction DrawItemEnchantWindow(ItemEnchantWindowState& state,

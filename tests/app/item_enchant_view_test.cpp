@@ -304,8 +304,9 @@ TEST_CASE("Vue de l'enchantement : l'aperçu montre la case avant et après", "[
   REQUIRE(compose().preview.size() == 1);
   CHECK(compose().preview[0].slot == 3);
   CHECK(compose().preview[0].drawn);
+  // LA LISTE NE DIT QUE LE NOM ET LA CHANCE : l'effet se lit au survol.
   REQUIRE(compose().options.size() == 2);
-  CHECK(compose().options[0].effect == "effet 311092");
+  CHECK(compose().options[0].odds_value != 0);
 
   // Choix sûr : rien tant que rien n'est choisi, puis l'orbe et son effet.
   state.perfect = true;
