@@ -154,7 +154,7 @@ void ItemEnchant::MarkRequestSent(ItemEnchantRequest request, std::uint8_t targe
 }
 
 void ItemEnchant::TellResult(std::int32_t message_id, std::uint32_t enchant_item_id) {
-  const Pending pending = pending_.value_or(Pending{});
+  const Pending pending = pending_.value_or(abandoned_.value_or(Pending{}));
   result_ = Result{.request = pending.request,
                    .target_slot = pending.target_slot,
                    .card_slots = pending.card_slots,
@@ -162,9 +162,19 @@ void ItemEnchant::TellResult(std::int32_t message_id, std::uint32_t enchant_item
                    .message_id = message_id,
                    .enchant_item_id = enchant_item_id};
   ++result_seq_;
-  // 🔴 LE SERVEUR A OUBLIÉ LE GROUPE : la séance est close, sans fermeture à dire.
+  // 🔴 LA SÉANCE RESTE OUVERTE, ET LA PIÈCE CHOISIE : la tentative suivante part
+  // d'ici.
+  pending_.reset();
+  abandoned_.reset();
+}
+
+void ItemEnchant::Abandon() noexcept {
+  if (!pending_.has_value()) {
+    return;
+  }
+  abandoned_ = pending_;
+  farewell_due_ = open_;
   open_ = false;
-  farewell_due_ = false;
   Reset();
 }
 
@@ -180,6 +190,7 @@ void ItemEnchant::Close() {
 void ItemEnchant::CloseSilently() noexcept {
   open_ = false;
   farewell_due_ = false;
+  abandoned_.reset();
   Reset();
 }
 

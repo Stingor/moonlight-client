@@ -48,6 +48,7 @@ class ItemEnchantStage {
   void Enchant(const ro::ui::ItemEnchantWindowState& state,
                const ro::ui::ItemEnchantWindowAction& answer, const TradeContext& context);
   void ReadResult(const TradeContext& context);
+  void AwaitAnswer(const TradeContext& context);
 
   ro::sim::ItemEnchant enchant_;
   // Le groupe de la séance close, que la fenêtre montre encore.
@@ -56,9 +57,14 @@ class ItemEnchantStage {
   std::uint32_t result_read_ = 0;
   std::string notice_;
   bool notice_good_ = false;
-  // 🔴 LA RÉPONSE CLÔT LA SÉANCE, PAS LA FENÊTRE : elle reste pour dire ce qui est
-  // arrivé, tout retenu, jusqu'à ce que le joueur la ferme ou que le PNJ la rouvre.
+  // 🔴 UNE RÉPONSE QUI NE VIENT PAS CLÔT LA SÉANCE, PAS LA FENÊTRE : elle reste pour
+  // montrer la pièce, tout retenu, jusqu'à ce que le joueur la ferme ou que le PNJ
+  // la rouvre.
   bool concluded_ = false;
+  // La pièce que montre la séance close.
+  std::optional<std::uint16_t> shown_slot_;
+  // Depuis quand la demande partie attend sa réponse.
+  std::optional<std::uint32_t> answer_awaited_since_ms_;
   // LE PNJ DE LA SÉANCE : le dernier dont un dialogue s'est montré, retenu à
   // l'ouverture ; « Recommencer » lui reparle. Zéro : inconnu, pas de bouton.
   std::uint32_t last_dialog_npc_ = 0;

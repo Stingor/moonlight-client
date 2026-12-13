@@ -190,7 +190,7 @@ TEST_CASE("Vue de l'enchantement : une séance close se montre sans se toucher",
   enchant.TellOpening(kGroupId);
   REQUIRE(enchant.Choose(kArmorSlot));
   enchant.MarkRequestSent({.mode = ro::sim::ItemEnchantMode::kRandom}, 3, 1);
-  enchant.TellResult(ro::sim::kItemEnchantSucceededMessage, kDexOrbId);
+  enchant.Abandon();
   const ro::ui::ItemEnchantWindowState state;
   ItemEnchantViewComposer composer;
   const auto& shown = composer.Compose(ItemEnchantScene{.enchant = enchant,

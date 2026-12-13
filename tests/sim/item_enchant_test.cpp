@@ -1,5 +1,5 @@
 // L'ENCHANTEMENT, JUGÉ COMME LE SERVEUR LE JUGE : les pièces admises, la case que le
-// tirage remplit, les coûts, et la séance que chaque réponse clôt.
+// tirage remplit, les coûts, et la séance qui enchaîne les tentatives.
 
 #include "ro/sim/item_enchant.h"
 
@@ -169,16 +169,44 @@ TEST_CASE("Enchantement : la remise à zéro demande un enchantement", "[sim][it
         ItemEnchantRefusal::kNothingToReset);
 }
 
-TEST_CASE("Enchantement : la réponse clôt la séance, sans fermeture due", "[sim][item_enchant]") {
+TEST_CASE("Enchantement : la séance survit à sa réponse, la pièce reste choisie",
+          "[sim][item_enchant]") {
   ItemEnchant enchant = Opened(kArmorSlot);
+  const std::uint32_t choice_seq = enchant.choice_seq();
   enchant.MarkRequestSent({.mode = ItemEnchantMode::kRandom}, 3, kCardSlots);
   CHECK(enchant.waiting());
   enchant.TellResult(ro::sim::kItemEnchantSucceededMessage, kDexOrbId);
-  CHECK_FALSE(enchant.open());
+  CHECK(enchant.open());
+  CHECK_FALSE(enchant.waiting());
+  CHECK(enchant.chosen_slot() == kArmorSlot);
+  CHECK(enchant.choice_seq() == choice_seq);
   CHECK_FALSE(enchant.TakeFarewell());
   CHECK(enchant.result_seq() == 1);
   CHECK(enchant.result().client_slot == kArmorSlot);
   CHECK(enchant.result().target_slot == 3);
+  // LA TENTATIVE SUIVANTE part sans repasser par le PNJ.
+  Inventory bag;
+  bag.Put(Armor());
+  CHECK(CheckItemEnchantRequest(enchant, Snowflower(), {.mode = ItemEnchantMode::kRandom}, bag,
+                                kCardSlots, kRich)
+            .passed());
+}
+
+TEST_CASE(
+    "Enchantement : la réponse qui ne vient pas clôt la séance, et une réponse tardive "
+    "corrige encore la pièce",
+    "[sim][item_enchant]") {
+  ItemEnchant enchant = Opened(kArmorSlot);
+  enchant.MarkRequestSent({.mode = ItemEnchantMode::kRandom}, 3, kCardSlots);
+  enchant.Abandon();
+  CHECK_FALSE(enchant.open());
+  CHECK_FALSE(enchant.waiting());
+  CHECK(enchant.TakeFarewell());
+  enchant.TellResult(ro::sim::kItemEnchantSucceededMessage, kDexOrbId);
+  CHECK_FALSE(enchant.open());
+  CHECK(enchant.result().client_slot == kArmorSlot);
+  CHECK(enchant.result().target_slot == 3);
+  CHECK(enchant.result().card_slots == kCardSlots);
 }
 
 TEST_CASE("Enchantement : la réussite pose ou ôte dans les cartes", "[sim][item_enchant]") {

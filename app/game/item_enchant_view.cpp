@@ -469,8 +469,7 @@ void ItemEnchantViewComposer::ComposeTexts(const ItemEnchantScene& scene,
   view_.title = Keep(Tr("Enchantement"));
   view_.instruction = Keep(
       Tr("Choisissez une pièce de l'inventory, ôtée, ou glissez-la sur la fenêtre, puis ce qu'il "
-         "faut y faire. Chaque tentative ferme la séance : « Recommencer » reparle au PNJ pour la "
-         "suivante."));
+         "faut y faire. Les tentatives s'enchaînent tant que la fenêtre reste ouverte."));
   view_.notice = Keep(std::string(scene.notice));
   view_.notice_good = scene.notice_good;
   const ro::sim::ItemEnchantRequest request = ItemEnchantRequestOf(scene.state);

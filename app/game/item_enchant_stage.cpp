@@ -20,6 +20,8 @@ namespace {
 
 // Ce que l'historique retient au plus.
 constexpr std::size_t kHistoryKept = 20;
+// Au-delà, la réponse ne viendra plus : le serveur a oublié le groupe.
+constexpr std::uint32_t kAnswerWaitMs = 5000;
 
 [[nodiscard]] std::uint8_t CardSlotsOf(const TradeContext& context, std::uint32_t item_id) {
   const int slots = context.items.CardSlotsOf(item_id);
@@ -35,6 +37,8 @@ void ItemEnchantStage::StartSession() {
   notice_good_ = false;
   concluded_ = false;
   shown_group_ = 0;
+  shown_slot_.reset();
+  answer_awaited_since_ms_.reset();
   last_dialog_npc_ = 0;
   session_npc_ = 0;
   history_.clear();
@@ -159,9 +163,35 @@ void ItemEnchantStage::ReadResult(const TradeContext& context) {
   if (history_.size() > kHistoryKept) {
     history_.resize(kHistoryKept);
   }
-  // LA SÉANCE EST CLOSE, LA FENÊTRE RESTE pour montrer la pièce telle qu'elle est.
-  concluded_ = true;
+  // UNE RÉPONSE TARDIVE, la séance close : la fenêtre montre la pièce qu'elle a
+  // touchée.
+  if (concluded_ && !enchant_.open()) {
+    shown_slot_ = result.client_slot;
+  }
+}
+
+void ItemEnchantStage::AwaitAnswer(const TradeContext& context) {
+  if (!enchant_.open() || !enchant_.waiting()) {
+    answer_awaited_since_ms_.reset();
+    return;
+  }
+  if (!answer_awaited_since_ms_.has_value()) {
+    answer_awaited_since_ms_ = context.now_ms;
+    return;
+  }
+  if (context.now_ms - *answer_awaited_since_ms_ <= kAnswerWaitMs) {
+    return;
+  }
+  // LA RÉPONSE NE VIENT PAS : le serveur se tait sur une séance qu'il a oubliée. La
+  // séance se clôt, la fenêtre reste, et « Recommencer » reparle au PNJ.
+  answer_awaited_since_ms_.reset();
+  shown_slot_ = enchant_.chosen_slot();
   shown_group_ = enchant_.group_id();
+  enchant_.Abandon();
+  concluded_ = true;
+  notice_ = ro::core::Tr("Le serveur n'a pas répondu.");
+  notice_good_ = false;
+  Say(context, notice_, kTradeFailedColor);
 }
 
 void ItemEnchantStage::Advance(ro::ui::ItemEnchantWindowState& state,
@@ -173,6 +203,7 @@ void ItemEnchantStage::Advance(ro::ui::ItemEnchantWindowState& state,
   }
   Follow(state, answer, context);
   ReadResult(context);
+  AwaitAnswer(context);
   // 🔴 UN GROUPE INCONNU NE LAISSE PAS LA SÉANCE OUVERTE : la fenêtre se referme, et
   // la fermeture part aussitôt.
   if (enchant_.open() && GroupOf(context) == nullptr) {
@@ -196,6 +227,7 @@ void ItemEnchantStage::Advance(ro::ui::ItemEnchantWindowState& state,
     notice_.clear();
     notice_good_ = false;
     concluded_ = false;
+    shown_slot_.reset();
   }
   if (!showing()) {
     state.open = false;
@@ -226,8 +258,7 @@ void ItemEnchantStage::Advance(ro::ui::ItemEnchantWindowState& state,
   const std::int64_t zeny = context.world.player_status().zeny;
   // UNE SÉANCE CLOSE MONTRE ENCORE LA PIÈCE QU'ELLE A TOUCHÉE.
   const std::optional<std::uint16_t> chosen =
-      enchant_.open() ? enchant_.chosen_slot()
-                      : std::optional<std::uint16_t>(enchant_.result().client_slot);
+      enchant_.open() ? enchant_.chosen_slot() : shown_slot_;
   view_ = &composer_.Compose(ItemEnchantScene{.enchant = enchant_,
                                               .group = *group,
                                               .inventory = context.world.inventory(),

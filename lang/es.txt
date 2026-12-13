@@ -25732,8 +25732,8 @@ tr: Elige el objeto que encantar.
 fr: Choisissez une case dont l'enchantement s'améliore.
 tr: Elige una ranura cuyo encantamiento pueda mejorar.
 
-fr: Choisissez une pièce de l'inventory, ôtée, ou glissez-la sur la fenêtre, puis ce qu'il faut y faire. Chaque tentative ferme la séance : « Recommencer » reparle au PNJ pour la suivante.
-tr: Elige una pieza del inventario, sin equipar, o arrástrala a la ventana, y luego qué hacer con ella. Cada intento cierra la sesión: «Reintentar» vuelve a hablar con el PNJ para el siguiente.
+fr: Choisissez une pièce de l'inventory, ôtée, ou glissez-la sur la fenêtre, puis ce qu'il faut y faire. Les tentatives s'enchaînent tant que la fenêtre reste ouverte.
+tr: Elige una pieza del inventario, sin equipar, o arrástrala a la ventana, y luego qué hacer con ella. Los intentos se encadenan mientras la ventana siga abierta.
 
 fr: Choix sûr
 tr: Elección segura

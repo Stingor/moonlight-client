@@ -75,7 +75,7 @@ struct ItemEnchantScene {
   // Le dernier mot du serveur.
   std::string_view notice;
   bool notice_good = false;
-  // La séance est close par une réponse : la fenêtre montre ce qu'elle a donné, et
+  // La séance est close faute de réponse : la fenêtre montre encore la pièce, et
   // tout se retient jusqu'à ce que le PNJ la rouvre.
   bool concluded = false;
   // Les tentatives de la partie, la plus récente en tête.

@@ -20,9 +20,9 @@ namespace ro::sim {
 // 🔴 SES REFUS SONT MUETS : une demande qu'il rejette ne reçoit aucune réponse. D'où
 // le jugement complet AVANT l'envoi (`CheckItemEnchantRequest`).
 //
-// 🔴 CHAQUE RÉPONSE CLÔT LA SÉANCE : le serveur oublie le groupe ouvert dès qu'il a
-// répondu, et toute demande suivante tomberait dans le vide. La fenêtre se ferme ;
-// seul le PNJ la rouvre.
+// 🔴 LA SÉANCE SURVIT À SA RÉPONSE : le serveur garde le groupe ouvert jusqu'à la
+// fermeture, et les tentatives s'enchaînent sur la pièce choisie. Une réponse qui
+// ne vient pas (`Abandon`) clôt la séance : seul le PNJ en rouvre une.
 //
 // 🔴 LE SERVEUR NE RENVOIE PAS LA PIÈCE : il pose l'enchantement dans la case et dit
 // lequel. Le sac se corrige depuis la demande et la réponse (`EnchantedCards`).
@@ -209,11 +209,15 @@ class ItemEnchant {
   // réponse ne redit ni la case ni la demande.
   void MarkRequestSent(ItemEnchantRequest request, std::uint8_t target_slot,
                        std::uint8_t card_slots) noexcept;
-  // La réponse : le mot du serveur et l'enchantement posé. Elle clôt la séance —
-  // le serveur ne garde rien — sans fermeture à dire.
+  // La réponse : le mot du serveur et l'enchantement posé. La séance reste ouverte,
+  // la pièce choisie aussi. Une réponse tardive, après `Abandon`, se rapporte
+  // encore à la demande qu'elle conclut.
   void TellResult(std::int32_t message_id, std::uint32_t enchant_item_id);
+  // LA RÉPONSE NE VIENT PAS : le serveur a pu oublier le groupe. La séance se clôt,
+  // et la fermeture se dit au serveur, au cas où il le tiendrait encore.
+  void Abandon() noexcept;
 
-  // LE DERNIER RÉSULTAT, une fois la séance close.
+  // LE DERNIER RÉSULTAT.
   struct Result {
     // La demande qu'il conclut, et la case qu'elle visait.
     ItemEnchantRequest request;
@@ -255,6 +259,8 @@ class ItemEnchant {
   std::optional<std::uint16_t> chosen_;
   std::uint32_t choice_seq_ = 0;
   std::optional<Pending> pending_;
+  // La demande abandonnée, qu'une réponse tardive conclut encore.
+  std::optional<Pending> abandoned_;
   Result result_;
   std::uint32_t result_seq_ = 0;
   bool farewell_due_ = false;

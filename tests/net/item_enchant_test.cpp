@@ -110,7 +110,8 @@ TEST_CASE("Enchantement : la demande part, la réussite pose l'enchantement au s
 
   REQUIRE(ApplyItemEnchantFrame(ResponseFrame(ro::sim::kItemEnchantSucceededMessage, kOrbId),
                                 enchant, bag) == FrameOutcome::kApplied);
-  CHECK_FALSE(enchant.open());
+  // LA SÉANCE SURVIT À SA RÉPONSE : la tentative suivante partira sans le PNJ.
+  CHECK(enchant.open());
   CHECK(bag.Find(kArmorSlot)->cards[3] == kOrbId);
 }
 
