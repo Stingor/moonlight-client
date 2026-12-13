@@ -8,6 +8,7 @@
 
 #include "ro/core/i18n.h"
 #include "ro/ui/count_field.h"
+#include "ro/ui/item_tab_order.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_widgets.h"
@@ -262,9 +263,10 @@ CartWindowAction DrawCartWindow(CartWindowState& state, const CartWindowView& vi
   DrawTransfersFrozenBanner(view.transfers_frozen);
 
   const TabStripLook tabs_look{.lying = !state.tabs_vertical, .images = true};
-  const float tabs_thickness = ItemTabsThickness(art, kCartTabs, tabs_look);
+  const ItemTabOrder arranged = ArrangeItemTabs(kCartTabs, state.tab_order);
+  const float tabs_thickness = ItemTabsThickness(art, arranged.view(), tabs_look);
   const TabStripResult strip =
-      DrawItemTabs(kCartTabs, state.tab, art, tabs_look, tabs_thickness, -footer_height);
+      DrawItemTabs(arranged.view(), state.tab, art, tabs_look, tabs_thickness, -footer_height);
   state.tab = strip.chosen;
   // ⚠ SEULE LA BANDE DEBOUT PARTAGE SA LIGNE avec la grille ; la rangée a pris
   // la sienne.

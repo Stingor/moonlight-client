@@ -80,6 +80,8 @@ struct CartWindowState {
   // Les onglets debout en colonne plutôt que couchés en rangée. Voir
   // `InventoryWindowState`, qui porte le même réglage et la même raison.
   bool tabs_vertical = true;
+  // L'ORDRE DES ONGLETS, réglé dans la page « Cart ». Vide : celui du client.
+  ItemTabOrder tab_order;
   bool size_locked = false;
   // Le chrome de la fenêtre, mesuré à l'image précédente : le calage sur les
   // cases en a besoin.

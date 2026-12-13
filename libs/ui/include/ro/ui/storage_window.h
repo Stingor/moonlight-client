@@ -266,6 +266,8 @@ struct StorageWindowState {
   // PERPENDICULAIRES — et elle la commande encore quand la bande des catégories
   // est décochée, sans quoi les coffres pivoteraient en la masquant.
   bool tabs_vertical = false;
+  // L'ORDRE DES CATÉGORIES, réglé dans la page « Storage ». Vide : celui du client.
+  ItemTabOrder tab_order;
   // LES TUILES DU JEU, ou le libellé écrit. Voir `TabStripLook`.
   bool tab_images = true;
   // LA BANDE DES CATÉGORIES PARAÎT-ELLE ?
@@ -511,12 +513,13 @@ struct StorageWindowAction {
 // relèvé des traductions ne lit que les littéraux.
 inline constexpr const char* kStorageWindowId = "storage";
 
-// Les sept onglets du coffre — les mêmes que le sac.
+// Les onglets du coffre, dans l'ordre du client — puis celui des objets de
+// quête, tant que le coffre en tient.
 //
 // 🔴 SES FAVORIS NE VIENNENT PAS DU SERVEUR : la structure d'un objet de coffre
 // n'a pas le champ que celle d'un objet de sac porte. La liste est donc à NOUS,
 // dans un fichier du joueur.
-[[nodiscard]] std::span<const ItemTab> StorageTabs();
+[[nodiscard]] std::span<const ItemTab> StorageTabs(bool quest_tab = false);
 
 // Le libellé d'une colonne.
 [[nodiscard]] const char* StorageColumnLabel(StorageColumn column);

@@ -647,6 +647,12 @@ tr: Bound to the account: it cannot be traded or sold.
 fr: Liée au compte : son look est débloqué
 tr: Bound to the account: its look is unlocked
 
+fr: Ordre des onglets
+tr: Tab order
+
+fr: Ordre du client
+tr: Default order
+
 fr: Pas encore acquis.
 tr: Not acquired yet.
 
@@ -664,6 +670,9 @@ tr: Store all costumes
 
 fr: Pour le débloquer, rangez d'abord un de ses costumes dans l'armurerie. Ranger ne le lie pas : seul le déblocage le fait.
 tr: To unlock it, first store one of its costumes in the armory. Storing does not bind it: only unlocking does.
+
+fr: Rend aux onglets l'ordre d'origine de la fenêtre.\n\nPour en déplacer un, tire sa ligne sur une autre, ou clique ses flèches. L'onglet de quête garde la place qu'on lui donne, même quand le serveur ne le montre pas.
+tr: Gives the tabs back the window's original order.\n\nTo move one, drag its row onto another, or click its arrows. The quest tab keeps the place you give it, even when the server doesn't show it.
 
 fr: Rend aux onglets la taille de l'art du jeu.
 tr: Gives the tabs back the size of the game's art.
@@ -1327,6 +1336,9 @@ tr: Open tab tint
 
 fr: Teinte des onglets fermés
 tr: Closed tabs tint
+
+fr: Tire la ligne sur une autre pour y déplacer l'onglet.
+tr: Drag the row onto another to move the tab there.
 
 fr: Un geste de la garde-robe attend sa réponse.
 tr: A wardrobe action is waiting for its answer.

@@ -647,6 +647,12 @@ tr: Vinculada a la cuenta: no se puede intercambiar ni vender.
 fr: Liée au compte : son look est débloqué
 tr: Vinculada a la cuenta: su look está desbloqueado
 
+fr: Ordre des onglets
+tr: Orden de las pestañas
+
+fr: Ordre du client
+tr: Orden original
+
 fr: Pas encore acquis.
 tr: Todavía no adquirido.
 
@@ -664,6 +670,9 @@ tr: Guardar todos los trajes
 
 fr: Pour le débloquer, rangez d'abord un de ses costumes dans l'armurerie. Ranger ne le lie pas : seul le déblocage le fait.
 tr: Para desbloquearlo, guarda primero uno de sus trajes en la armería. Guardarlo no lo vincula: solo el desbloqueo lo hace.
+
+fr: Rend aux onglets l'ordre d'origine de la fenêtre.\n\nPour en déplacer un, tire sa ligne sur une autre, ou clique ses flèches. L'onglet de quête garde la place qu'on lui donne, même quand le serveur ne le montre pas.
+tr: Devuelve a las pestañas el orden original de la ventana.\n\nPara mover una, arrastra su fila sobre otra, o pulsa sus flechas. La pestaña de misión conserva el lugar que le des, incluso cuando el servidor no la muestra.
 
 fr: Rend aux onglets la taille de l'art du jeu.
 tr: Devuelve a las pestañas el tamaño del arte del juego.
@@ -1327,6 +1336,9 @@ tr: Tinte de la pestaña abierta
 
 fr: Teinte des onglets fermés
 tr: Tinte de las pestañas cerradas
+
+fr: Tire la ligne sur une autre pour y déplacer l'onglet.
+tr: Arrastra la fila sobre otra para mover allí la pestaña.
 
 fr: Un geste de la garde-robe attend sa réponse.
 tr: Una acción del guardarropa espera su respuesta.

@@ -17,6 +17,7 @@
 #include "ro/ui/card_album_window.h"
 #include "ro/ui/cart_window.h"
 #include "ro/ui/count_field.h"
+#include "ro/ui/item_tab_order.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/skinned_window.h"
@@ -193,6 +194,11 @@ const char* ItemTabLabel(ItemTab tab) {
   return "";
 }
 
+std::span<const ItemTab> InventoryTabs(bool quest_bag) {
+  return quest_bag ? std::span<const ItemTab>(kInventoryTabsWithQuest)
+                   : std::span<const ItemTab>(kInventoryTabs);
+}
+
 std::string GroupThousands(std::int64_t amount) {
   const bool negative = amount < 0;
   // ⚠ LE PLUS PETIT ENTIER N'A PAS D'OPPOSÉ : le nier déborde, et déborder un
@@ -359,9 +365,8 @@ InventoryWindowAction DrawInventoryWindow(InventoryWindowState& state,
   // ⚠ L'ONGLET DU SAC DE QUÊTE N'EXISTE QUE SI LE SERVEUR EN A UN, et celui qui
   // était ouvert chez un serveur qui en avait un retombe sur « Tout » : la bande
   // ne montrerait sinon aucun onglet actif, au-dessus d'une grille vide.
-  const std::span<const ItemTab> tabs = view.quest_bag
-                                            ? std::span<const ItemTab>(kInventoryTabsWithQuest)
-                                            : std::span<const ItemTab>(kInventoryTabs);
+  const ItemTabOrder arranged = ArrangeItemTabs(InventoryTabs(view.quest_bag), state.tab_order);
+  const std::span<const ItemTab> tabs = arranged.view();
   if (state.tab == ItemTab::kQuest && !view.quest_bag) {
     state.tab = ItemTab::kAll;
   }

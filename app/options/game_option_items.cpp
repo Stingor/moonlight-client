@@ -25,6 +25,7 @@
 
 #include "options/armory_options.h"
 #include "options/game_options.h"
+#include "options/item_tab_order_options.h"
 #include "options/option_pages.h"
 #include "options/option_row_kinds.h"
 #include "options/storage_shelf_options.h"
@@ -108,6 +109,7 @@ void GameOptions::ComposeItemWindowRows() {
                 "serveur, comme @storage : celui-ci le refuse si le compte n'en a pas le droit, si "
                 "un échange est en cours, ou si le storage de guilde est ouvert."),
              nullptr, inventory_storage_button_));
+  pages_.item_tab_order->ComposeInto(inventory_rows_, ro::ui::ItemTabHost::kInventory);
 
   // ── LA CHARRETTE ET LE COFFRE ─────────────────────────────────────────────
   //
@@ -141,6 +143,7 @@ void GameOptions::ComposeItemWindowRows() {
                 "serveur, comme @storage : celui-ci le refuse si le compte n'en a pas le droit, si "
                 "un échange est en cours, ou si le storage de guilde est ouvert."),
              nullptr, cart_storage_button_));
+  pages_.item_tab_order->ComposeInto(cart_rows_, ro::ui::ItemTabHost::kCart);
 
   // ── LE COFFRE ─────────────────────────────────────────────────────────────
   //
@@ -229,6 +232,10 @@ void GameOptions::ComposeItemWindowRows() {
              Tr("Ajoute dans la barre de titre de quoi ouvrir ou refermer les fenêtres "
                 "Inventory et Cart."),
              nullptr, storage_peer_buttons_));
+  // ⚠ GRISÉ SANS LA BANDE DES CATÉGORIES : ranger des onglets qu'on ne montre
+  // pas ne se verrait nulle part.
+  pages_.item_tab_order->ComposeInto(storage_rows_, ro::ui::ItemTabHost::kStorage,
+                                     /*shown=*/storage_type_tabs_);
   // ── LES COLONNES ──────────────────────────────────────────────────────────
   //
   // 🔴 ELLES SE COMMANDENT D'ICI ET DE NULLE PART AILLEURS. Le menu d'en-tête de

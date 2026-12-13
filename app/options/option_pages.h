@@ -41,6 +41,7 @@ class DescriptionOptions;
 class GraphicsOptions;
 class GreyWorldOptions;
 class GrimoireKeyOptions;
+class ItemTabOrderOptions;
 class MakeItemOptions;
 class MapSignOptions;
 class MenuIconsOptions;
@@ -141,6 +142,8 @@ struct OptionPages {
   Held<ArmoryOptions> armory;
   // L'allure des onglets de storage, sous la case qui les montre.
   Held<StorageShelfOptions> storage_shelves;
+  // L'ordre des onglets du sac, de la charrette et du coffre, chacun dans sa page.
+  Held<ItemTabOrderOptions> item_tab_order;
   // Les liens, les images et les mentions du chat.
   Held<ChatWebOptions> chat_web;
   // `/notalkmsg` et `/notalkmsg2`.

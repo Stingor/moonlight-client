@@ -28,6 +28,7 @@
 #include "options/graphics_options.h"
 #include "options/grey_world_options.h"
 #include "options/grimoire_key_options.h"
+#include "options/item_tab_order_options.h"
 #include "options/make_item_options.h"
 #include "options/map_sign_options.h"
 #include "options/menu_icons_options.h"

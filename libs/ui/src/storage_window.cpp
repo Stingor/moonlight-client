@@ -11,6 +11,7 @@
 #include <imgui_internal.h>
 
 #include "ro/core/i18n.h"
+#include "ro/ui/item_tab_order.h"
 #include "ro/ui/list_keys.h"
 #include "ro/ui/skin_palette.h"
 #include "ro/ui/skin_popup.h"
@@ -345,7 +346,10 @@ void DrawTakePrompt(std::span<const InventoryCellView> cells, StorageWindowState
 
 }  // namespace
 
-std::span<const ItemTab> StorageTabs() { return kStorageTabs; }
+std::span<const ItemTab> StorageTabs(bool quest_tab) {
+  return quest_tab ? std::span<const ItemTab>(kStorageTabsWithQuest)
+                   : std::span<const ItemTab>(kStorageTabs);
+}
 
 const char* StorageColumnLabel(StorageColumn column) {
   switch (column) {
@@ -568,9 +572,8 @@ StorageWindowAction DrawStorageWindow(StorageWindowState& state, const StorageWi
                                .pet_egg_icon_idle = view.pet_egg_tab_icon_idle,
                                .quest_icon = view.quest_tab_icon,
                                .quest_icon_idle = view.quest_tab_icon_idle};
-  const std::span<const ItemTab> tabs = view.quest_tab
-                                            ? std::span<const ItemTab>(kStorageTabsWithQuest)
-                                            : std::span<const ItemTab>(kStorageTabs);
+  const ItemTabOrder arranged = ArrangeItemTabs(StorageTabs(view.quest_tab), state.tab_order);
+  const std::span<const ItemTab> tabs = arranged.view();
   // Le dernier objet de quête retiré emporte l'onglet : la vue revient à « Tout ».
   if (state.tab == ItemTab::kQuest && !view.quest_tab) {
     state.tab = ItemTab::kAll;

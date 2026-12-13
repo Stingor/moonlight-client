@@ -30,6 +30,7 @@
 #include "options/card_album_options.h"
 #include "options/context_menu_options.h"
 #include "options/grimoire_key_options.h"
+#include "options/item_tab_order_options.h"
 #include "options/menu_icons_options.h"
 #include "options/quick_cast_options.h"
 #include "options/shop_options.h"
@@ -180,6 +181,11 @@ void GameSettings::Refresh(UiStage::Windows& windows, std::uint32_t now_ms) {
   windows.storage->filter_shown = options_.storage_filter_shown();
   // LA DISPOSITION DES ONGLETS, ET CE QUE LE COFFRE MONTRE AUTOUR DE SA TABLE.
   windows.inventory->tabs_vertical = options_.inventory_tabs_vertical();
+  windows.inventory->tab_order =
+      options_.pages().item_tab_order->order(ro::ui::ItemTabHost::kInventory);
+  windows.cart->tab_order = options_.pages().item_tab_order->order(ro::ui::ItemTabHost::kCart);
+  windows.storage->tab_order =
+      options_.pages().item_tab_order->order(ro::ui::ItemTabHost::kStorage);
   // 🔴 TROIS CONDITIONS, ET ELLES SE DISENT ICI, UNE FOIS. La fenêtre ne connaît
   // ni le verrou de taille — le lecteur des options le lui a déjà retranché — ni
   // la règle de l'onglet « Tout », qui mêle les familles : une case n'y désigne

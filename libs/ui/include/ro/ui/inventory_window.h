@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -110,6 +112,19 @@ enum class ItemTab : std::uint8_t {
 // l'avant-dernier les laisserait trop courtes — le dessin lirait hors de la
 // table. Ajouter un onglet, c'est déplacer ce nom.
 inline constexpr std::size_t kItemTabCount = static_cast<std::size_t>(ItemTab::kQuest) + 1;
+
+// L'ORDRE DES ONGLETS QUE LE JOUEUR A CHOISI pour une fenêtre. Vide : celui du
+// client. Voir `ro/ui/item_tab_order.h`, qui l'arrange et le dessine.
+//
+// ⚠ UNE VALEUR DE TAILLE FIXE, et non un `std::vector` ni une vue : elle
+// descend dans l'état des fenêtres à chaque image, et une vue sur le réglage
+// pendrait dès que le panneau d'options le récrit au milieu de l'image.
+struct ItemTabOrder {
+  std::array<ItemTab, kItemTabCount> tabs{};
+  std::size_t count = 0;
+
+  [[nodiscard]] std::span<const ItemTab> view() const noexcept { return {tabs.data(), count}; }
+};
 
 // Une case de la grille.
 struct InventoryCellView {
@@ -371,6 +386,8 @@ struct InventoryWindowState {
   // 🔴 LE SENS EST CELUI DU RÉGLAGE, « Onglets verticaux (à gauche) ». Nommé à
   // l'envers, chaque pont qui le descend jusqu'ici aurait eu à l'inverser.
   bool tabs_vertical = true;
+  // L'ORDRE DES ONGLETS, réglé dans la page « Inventory ». Vide : celui du client.
+  ItemTabOrder tab_order;
   // L'ÉPINGLE DE LA BARRE DE TITRE : Échap ne referme plus cette fenêtre-là.
   // ⚠ RETENUE D'UNE SESSION À L'AUTRE, à côté de sa place, par `RememberWindow`.
   bool pinned = false;
@@ -559,6 +576,10 @@ inline constexpr const char* kInventoryWindowId = "inventory";
 // en livre un second jeu, dessiné pour une rangée, dont le bord ouvert n'est pas
 // du même côté.
 [[nodiscard]] render::SkinPiece ItemTabPieceLying(ItemTab tab, bool active);
+
+// LES ONGLETS DU SAC, dans l'ordre du client : les sept, puis celui du sac de
+// quête chez un serveur qui en a un.
+[[nodiscard]] std::span<const ItemTab> InventoryTabs(bool quest_bag);
 
 // UN MONTANT GROUPÉ PAR MILLIERS — « 10,900,000 ».
 //

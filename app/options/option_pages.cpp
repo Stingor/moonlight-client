@@ -1,5 +1,6 @@
 #include "options/option_pages.h"
 
+#include <initializer_list>
 #include <utility>
 
 #include "options/option_pages_all.h"
@@ -144,6 +145,16 @@ void OptionPages::Declare(SettingsFile& into) {
   DeclareOn(into, OptionSection::kStorage, armory);
   into.Section("Les onglets de storage");
   DeclareOn(into, OptionSection::kStorage, storage_shelves);
+  // ⚠ UNE PAGE PAR FENÊTRE : « Rétablir cette page » ne rend que l'ordre de la
+  // sienne.
+  into.Section("L'ordre des onglets");
+  for (const auto& [section, host] :
+       {std::pair{OptionSection::kInventory, ro::ui::ItemTabHost::kInventory},
+        std::pair{OptionSection::kCart, ro::ui::ItemTabHost::kCart},
+        std::pair{OptionSection::kStorage, ro::ui::ItemTabHost::kStorage}}) {
+    const SettingsFile::PageScope scope(into, SettingsPage(section));
+    item_tab_order->Declare(into, host);
+  }
   into.Section("Le champ de bataille");
   DeclareOn(into, OptionSection::kGameplay, battleground);
   into.Section("La fiche du pet");
@@ -207,7 +218,7 @@ bool OptionPages::ChangeSetting(const ro::ui::OptionsWindowAction& asked) {
          quest_tracker->Change(asked) || chat_web->Change(asked) || talk_filter->Change(asked) ||
          portrait->Change(asked) || balloons->Change(asked) || signboards->Change(asked) ||
          deal_refusal->Change(asked) || confirmations->Change(asked) || voice->Change(asked) ||
-         armory->Change(asked) || storage_shelves->Change(asked);
+         armory->Change(asked) || storage_shelves->Change(asked) || item_tab_order->Change(asked);
 }
 
 void OptionPages::ComposeChatExtras(std::vector<ro::ui::OptionRowView>& rows) {
