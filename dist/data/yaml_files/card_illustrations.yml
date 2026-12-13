@@ -12,7 +12,9 @@
 #  cards : identifiant d'objet -> le nom de fichier de son grand dessin, sans
 #          dossier ni extension. Ce n'est pas la ressource de l'objet — toutes les
 #          cartes partagent la même, le dos de carte de la case de sac. Un objet
-#          que la table ignore n'est pas une carte.
+#          que la table ignore n'est pas une carte. S'y ajoutent les cartes que
+#          Gravity a numérotées hors de Corée, tirées de
+#          scripts/yaml_tables/card_customs.yml.
 #
 #  Lu par moonclient (ro/vfs/card_illustrations.h).
 #  Absent, les cartes montrent leur image de collection, comme les autres objets.
@@ -1097,6 +1099,9 @@ cards:
   27395: Isaac_Card
   27396: S_Issac_Card
   29230: JP_EV02
+  29608: aries_jp
+  29609: capricon_jp
+  29610: pisces_jp
   31000: 루도카드
   31001: 여전사로라카드
   31002: 엘비아카드
@@ -1212,6 +1217,14 @@ cards:
   300128: S_Wolf_Card
   300129: Poe_Card
   300130: S_Poe_Card
+  300131: card_of_justice_r
+  300132: card_of_star_r
+  300133: card_of_temperance_r
+  300134: card_of_tram_r
+  300135: card_of_reaper_r
+  300136: card_of_lover_r
+  300137: princess_meer_card
+  300138: h_b_princess_meer_card
   300140: ILL_Sropho_Card
   300141: ILL_Obeaune_Card
   300142: ILL_Deviace_Card
@@ -1513,5 +1526,25 @@ cards:
   300665: sorry
   300666: sorry
   300667: sorry
+  300685: MD_S_B_Seyren_Card
+  300686: MD_S_B_Randel_Card
+  300687: MD_S_B_Katrinn_Card
+  300688: MD_S_B_Ceila_Card
+  300689: MD_S_B_Shecil_Card
+  300690: MD_S_B_Alphoccio_Card
+  300691: MD_S_B_Trentini_Card
+  300692: MD_S_B_Eremes_Card
+  300693: MD_S_B_Gertie_Card
+  300694: MD_S_B_Magaleta_Card
+  300695: MD_S_B_Chen_Card
+  300696: MD_S_B_Harword_Card
+  300697: MD_S_B_Flamel_Card
+  300738: L_Worsev_Card
+  300739: L_Eisen_Card
+  300743: L_Tatio_Card
+  300748: SS_Knight_WS_Card_J
+  300749: SS_Garm_Card_J
+  300750: SS_M_Flower_Card_J
+  300751: Labyrinth_Dark_L_Card_J
   1001592: R_Core_Rune
   1001595: R_Sealed_Rune
