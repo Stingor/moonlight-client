@@ -110204,14 +110204,14 @@ Body:
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 105
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 20616
     AegisName: C_School_Bag_PU
     Name: Costume Beginner Purple Backpack
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 119
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 20617
     AegisName: C_Wing_Of_Eutaxy
     Name: Costume Wing of Eutaxy
@@ -110252,21 +110252,21 @@ Body:
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 181
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 20623
     AegisName: C_2023RTC_S_Robe2
     Name: Costume Runner Up of ROS 2023
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 182
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 20624
     AegisName: C_2023RTC_S_Robe3
     Name: Costume Second Runner-Up of ROS 2023
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 183
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 20625
     AegisName: C_ROS2023_Cape_1
     Name: Costume Star Champion's Manteau
@@ -127168,7 +127168,7 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1772
-    Trade: {NoDrop: true, NoTrade: true, NoStorage: true, NoCart: true, NoAuction: true, NoGuildStorage: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoAuction: true, NoGuildStorage: true}
   - Id: 31538
     AegisName: C_Lovely_Feeling
     Name: C Lovely Feeling
@@ -159600,7 +159600,7 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2146
-    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 440010
     AegisName: C_Bear_Head
     Name: Costume Teddy Bear Mask
