@@ -609,6 +609,7 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
     DrawTabs(state, view, art, footer_height, action);
     DrawDeleteBox(state, view, art, action);
     DrawArmoryUnlockBox(state, view, art, action);
+    DrawArmoryUnlockAllBox(state, view, art, action);
     DrawArmoryGroupPrompt(state, view, art, action);
     DrawLegend(state, art, footer_height);
     DrawArmoryLookReveal(view.reveal, footer_height, action);

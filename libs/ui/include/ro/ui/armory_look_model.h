@@ -188,6 +188,8 @@ struct ArmoryLooksView {
   std::array<ArmoryWornView, kArmoryWardrobePlaceCount> worn{};
   // Un geste de la garde-robe attend son verdict : les autres se ferment.
   bool wardrobe_pending = false;
+  // LE DÉBLOCAGE GROUPÉ EN COURS : les costumes qui attendent encore leur tour.
+  std::size_t unlocks_waiting = 0;
 };
 
 // LE DÉBLOCAGE DEMANDÉ, qu'une boîte fait confirmer : la pièce qu'il lie, et
@@ -326,7 +328,16 @@ struct ArmoryLooksState {
   // leur objet, dans l'ordre du dessin. Seuls ceux-là se peignent.
   bool tab_drawn = false;
   std::vector<std::uint32_t> vignettes_drawn;
+
+  // « DÉBLOQUER LES LOOKS RANGÉS » QUI ATTEND SA CONFIRMATION : les costumes
+  // qu'il lierait, et la boîte à ouvrir à l'image suivante.
+  std::vector<std::uint32_t> unlock_all_asked;
+  bool unlock_all_box_due = false;
 };
+
+// LES COSTUMES QUE « DÉBLOQUER LES LOOKS RANGÉS » LIERAIT : pour chaque look
+// manquant, celui qui le débloquerait, dans l'ordre de la liste.
+[[nodiscard]] std::vector<std::uint32_t> ArmoryUnlockablePieces(const ArmoryLooksView& view);
 
 // Refait l'ordre et les comptes si la révision, la recherche, un filtre ou le
 // tri a changé depuis la dernière fois.

@@ -318,6 +318,9 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     case ArmoryVerb::kUnlockLook:
       SendWardrobe(asked, link, world, now_ms);
       break;
+    case ArmoryVerb::kUnlockLooks:
+      QueueUnlocks(asked.entries);
+      break;
   }
   // APRÈS LE GESTE : la réponse ferme la question à l'image même où elle part.
   NoteDepositQuestion(state, world);
@@ -328,6 +331,7 @@ void ArmoryDesk::Apply(const ro::ui::ArmoryWindowAction& asked,
     ReleaseLock(link, world, now_ms);
   }
   SendDuePlaces(state, link, world, now_ms);
+  SendQueuedUnlock(state, link, world, now_ms);
   // L'OUVERTURE REFUSÉE POUR SA VITESSE, à son pas, tant que la fenêtre veut
   // l'armurerie. Un rejeu qui ne part pas s'abandonne, et son refus se dit
   // une fois : « Réessayer » le reprend.
@@ -521,6 +525,7 @@ void ArmoryDesk::Forget(ro::ui::ArmoryWindowState& state, bool store_replaced) {
   place_deposits_.Clear();
   places_due_.clear();
   wear_chain_.Clear();
+  unlocks_ = {};
   reveals_.Close();
   unworn_summary_due_ = false;
   notice_ = {};
@@ -625,6 +630,10 @@ void ArmoryDesk::ReportVerdict(std::uint32_t now_ms) {
   }
   // LE RETRAIT D'UNE PIÈCE À PORTER : fait, le sac la recevra.
   wear_chain_.Resolve(verdict, now_ms);
+  // LE DÉBLOCAGE GROUPÉ : chaque verdict fait partir le suivant.
+  if (NoteUnlockVerdict(verdict, subject, now_ms)) {
+    return;
+  }
   // LE JOURNAL SE LIT SANS QU'UNE PAGE LUE SE DISE.
   if (NoteJournalVerdict(verdict, now_ms)) {
     return;

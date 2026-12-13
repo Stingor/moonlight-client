@@ -289,6 +289,9 @@ enum class ArmoryVerb : std::uint8_t {
   // `piece_no` : le costume rangé débloque son look, et se lie au compte. La
   // fenêtre l'a fait confirmer.
   kUnlockLook,
+  // `entries` : les costumes rangés qui débloquent chacun un look manquant,
+  // liés au compte un par un. La fenêtre l'a fait confirmer.
+  kUnlockLooks,
 };
 
 struct ArmoryWindowAction {

@@ -29,6 +29,7 @@ using moonclient::ArmoryLookViews;
 using moonclient::ArmoryTables;
 using ro::sim::ArmoryCommand;
 using ro::sim::ArmoryLookPlace;
+using ro::sim::ArmoryResult;
 using ro::test::LoopbackServer;
 using ro::test_support::ArmoryCommandFrame;
 using ro::test_support::ArmoryVerdictFrame;
@@ -231,6 +232,50 @@ TEST_CASE("Garde-robe : porter, retirer et débloquer partent par le bureau",
 
   bench.Do({.verb = ArmoryVerb::kUnlockLook, .piece_no = kAuraNo});
   CHECK(bench.server.Receive(kCommandHead) == Head(9, ArmoryCommand::kLookUnlock, kAuraNo));
+}
+
+TEST_CASE(
+    "Garde-robe : « Débloquer les looks rangés » lie les costumes un par un, puis dit le bilan",
+    "[app][armory][wardrobe]") {
+  constexpr std::uint32_t kOtherNo = 8;
+  const auto unlock_verdict = [](std::uint32_t piece_no, ArmoryResult result) {
+    return ArmoryVerdictFrame({.cmd = static_cast<std::uint8_t>(ArmoryCommand::kLookUnlock),
+                               .result = static_cast<std::uint8_t>(result),
+                               .arg = piece_no,
+                               .count = 1});
+  };
+  Bench bench(true);
+  bench.OpenHeld();
+
+  // LE PREMIER PART SEUL, à l'image même ; le second attend son verdict.
+  bench.Do({.verb = ArmoryVerb::kUnlockLooks, .entries = {kAuraNo, kOtherNo}});
+  CHECK(bench.server.Receive(kCommandHead) == Head(9, ArmoryCommand::kLookUnlock, kAuraNo));
+  CHECK(bench.server.Receive(kCommandHead) ==
+        Head(9, ArmoryCommand::kLooks, ro::net::kArmoryLooksWardrobe));
+  CHECK(bench.Looks().unlocks_waiting == 2);
+  bench.Do({});
+  CHECK(bench.server.Receive(1, kSilenceMs).empty());
+
+  // UN REFUS POUR LA VITESSE fait attendre la file, puis rejoue le même.
+  bench.Feed(unlock_verdict(kAuraNo, ArmoryResult::kTooFast));
+  CHECK(bench.Looks().unlocks_waiting == 2);
+  bench.Do({});
+  CHECK(bench.server.Receive(1, kSilenceMs).empty());
+  bench.desk.Apply({}, bench.state, bench.link, bench.world, kNowMs + 1000);
+  CHECK(bench.server.Receive(kCommandHead) == Head(9, ArmoryCommand::kLookUnlock, kAuraNo));
+
+  // FAIT, IL SE TAIT, et le suivant part.
+  bench.Feed(unlock_verdict(kAuraNo, ArmoryResult::kOk));
+  CHECK(bench.Looks().unlocks_waiting == 1);
+  bench.desk.Apply({}, bench.state, bench.link, bench.world, kNowMs + 1000);
+  CHECK(bench.server.Receive(kCommandHead) == Head(9, ArmoryCommand::kLookUnlock, kOtherNo));
+
+  // LE DERNIER VERDICT DIT LE BILAN.
+  bench.Feed(unlock_verdict(kOtherNo, ArmoryResult::kOk));
+  CHECK(bench.Looks().unlocks_waiting == 0);
+  CHECK(bench.desk.view().notice == "Déblocage terminé : 2 look(s) débloqué(s).");
+  bench.desk.Apply({}, bench.state, bench.link, bench.world, kNowMs + 1000);
+  CHECK(bench.server.Receive(1, kSilenceMs).empty());
 }
 
 TEST_CASE("Garde-robe : sans la règle, rien ne part et l'onglet n'offre rien",

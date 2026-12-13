@@ -27664,3 +27664,36 @@ tr: This piece has no enchantment.
 
 fr: Ici, les enchantements ne s'ôtent pas.
 tr: Enchantments cannot be removed here.
+
+fr: Débloquer les looks rangés
+tr: Unlock stored looks
+
+fr: Déblocage en cours
+tr: Unlocking
+
+fr: Ce serveur ne sert pas la garde-robe.
+tr: This server does not offer the wardrobe.
+
+fr: Les looks se débloquent un par un : la suite arrive.
+tr: Looks unlock one at a time: the rest is on its way.
+
+fr: Aucun look manquant n'a de costume rangé libre dans l'armurerie : rangez-en, puis revenez ici.
+tr: No missing look has a free costume stored in the armory: store some, then come back here.
+
+fr: Débloque d'un coup chaque look manquant dont un costume est rangé libre dans l'armurerie. Chacun de ces costumes se lie au compte : c'est définitif.
+tr: Unlocks at once every missing look that has a free costume stored in the armory. Each of those costumes becomes bound to the account: this is permanent.
+
+fr: Débloquer %zu looks pour tout le compte : les %zu costumes rangés qui les portent seront liés au compte, et ne pourront plus être échangés ni vendus. C'est définitif.
+tr: Unlock %zu looks for the whole account: the %zu stored costumes that carry them will be bound to the account, and can no longer be traded or sold. This is permanent.
+
+fr: Débloquer les looks
+tr: Unlock the looks
+
+fr: Déblocage interrompu : %d look(s) débloqué(s), %zu non tenté(s).
+tr: Unlocking interrupted: %d look(s) unlocked, %zu not attempted.
+
+fr: Déblocage terminé : %d look(s) débloqué(s), %d refusé(s).
+tr: Unlocking finished: %d look(s) unlocked, %d refused.
+
+fr: Déblocage terminé : %d look(s) débloqué(s).
+tr: Unlocking finished: %d look(s) unlocked.

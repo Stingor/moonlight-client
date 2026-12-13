@@ -153,6 +153,9 @@ void DrawArmoryWardrobeTooltip(const ArmoryLooksView& view, const ArmoryLookView
 // sous l'onglet ne paraîtrait jamais.
 void DrawArmoryUnlockBox(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
                          ArmoryWindowAction& action);
+// Celle de « Débloquer les looks rangés », au même niveau.
+void DrawArmoryUnlockAllBox(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                            ArmoryWindowAction& action);
 
 // ── LES MARQUES DE SET (armory_set_marks.cpp) ─────────────────────────────
 // La pastille d'une marque, `side` de côté ; vide, un filet.

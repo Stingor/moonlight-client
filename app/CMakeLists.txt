@@ -873,6 +873,7 @@ add_library(moonclient_armory STATIC
     items/armory_desk.cpp
     items/armory_desk_journal.cpp
     items/armory_desk_looks.cpp
+    items/armory_desk_unlocks.cpp
     items/armory_desk_many.cpp
     items/armory_desk_sets.cpp
     items/armory_look_effects.cpp

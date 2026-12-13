@@ -115,6 +115,7 @@ void ArmoryDesk::ComposeLooksView(const ArmoryTables& tables, bool wardrobe) {
   looks_view_.worn = looks_.worn();
   looks_view_.wardrobe_pending = std::ranges::any_of(
       sent_, [](const Sent& sent) { return ro::net::ArmoryIsWardrobeCommand(sent.command); });
+  looks_view_.unlocks_waiting = UnlocksWaiting();
 }
 
 void ArmoryDesk::SendWardrobe(const ro::ui::ArmoryWindowAction& asked, ro::net::Connection& link,

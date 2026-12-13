@@ -174,6 +174,18 @@ bool ArmoryLookMatches(const ArmoryLookView& look, std::string_view needle) {
   return needle.empty() || core::AsciiContainsFolded(look.name, needle);
 }
 
+std::vector<std::uint32_t> ArmoryUnlockablePieces(const ArmoryLooksView& view) {
+  std::vector<std::uint32_t> pieces;
+  for (const ArmoryLookView& look : view.looks) {
+    // UNE PIÈCE NE DÉBLOQUE QU'UN LOOK : deux looks ne la nomment pas deux fois.
+    if (!look.acquired && look.unlock_piece_no != 0 &&
+        std::ranges::find(pieces, look.unlock_piece_no) == pieces.end()) {
+      pieces.push_back(look.unlock_piece_no);
+    }
+  }
+  return pieces;
+}
+
 void RefreshArmoryLookOrder(ArmoryLooksState& state, const ArmoryLooksView& view,
                             std::string_view search) {
   if (state.order_ready && state.order_revision == view.revision && state.order_search == search &&

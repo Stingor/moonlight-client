@@ -116,6 +116,23 @@ TEST_CASE("Garde-robe, menu : un look manquant se débloque par un costume rang�
   CHECK(with[0].reason == nullptr);
 }
 
+TEST_CASE(
+    "Garde-robe : « Débloquer les looks rangés » ne vise que les looks manquants qui ont un "
+    "costume rangé, chacun une fois",
+    "[ui][armory][wardrobe]") {
+  std::vector<ArmoryLookView> looks(5);
+  looks[0] = {.item_id = 1, .acquired = true, .unlock_piece_no = 10};
+  looks[1] = {.item_id = 2, .acquired = false, .unlock_piece_no = 11};
+  looks[2] = {.item_id = 3, .acquired = false, .unlock_piece_no = 0};
+  looks[3] = {.item_id = 4, .acquired = false, .unlock_piece_no = 12};
+  looks[4] = {.item_id = 5, .acquired = false, .unlock_piece_no = 11};
+  ArmoryLooksView view;
+  view.looks = looks;
+  CHECK(ro::ui::ArmoryUnlockablePieces(view) == std::vector<std::uint32_t>{11, 12});
+  view.looks = {};
+  CHECK(ro::ui::ArmoryUnlockablePieces(view).empty());
+}
+
 TEST_CASE("Garde-robe, menu : chaque place a son nom", "[ui][armory][wardrobe]") {
   CHECK(std::string(ro::ui::ArmoryWardrobePlaceLabel(ArmoryWardrobePlace::kTop)) == "Haut de tête");
   CHECK(std::string(ro::ui::ArmoryWardrobePlaceLabel(ArmoryWardrobePlace::kMid)) ==

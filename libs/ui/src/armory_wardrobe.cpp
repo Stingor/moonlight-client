@@ -25,6 +25,7 @@ namespace ro::ui {
 namespace {
 
 constexpr const char* kUnlockModal = "##armurerie_debloquer_look";
+constexpr const char* kUnlockAllModal = "##armurerie_debloquer_looks";
 // Un look porté : la couleur d'un look acquis.
 constexpr ImU32 kWornColour = IM_COL32(86, 168, 92, 255);
 
@@ -267,6 +268,34 @@ void DrawArmoryUnlockBox(ArmoryWindowState& state, const ArmoryView& view, const
     action.piece_no = looks.unlock_asked->piece_no;
   }
   looks.unlock_asked.reset();
+}
+
+void DrawArmoryUnlockAllBox(ArmoryWindowState& state, const ArmoryView& view, const SkinArt& art,
+                            ArmoryWindowAction& action) {
+  ArmoryLooksState& looks = state.looks;
+  if (looks.unlock_all_box_due) {
+    looks.unlock_all_box_due = false;
+    AskModal(kUnlockAllModal);
+  }
+  if (looks.unlock_all_asked.empty()) {
+    return;
+  }
+  std::array<char, 384> question = {};
+  std::snprintf(question.data(), question.size(),
+                core::Tr("Débloquer %zu looks pour tout le compte : les %zu costumes rangés qui "
+                         "les portent seront liés au compte, et ne pourront plus être échangés "
+                         "ni vendus. C'est définitif."),
+                looks.unlock_all_asked.size(), looks.unlock_all_asked.size());
+  const ModalAnswer answer = DrawModalBox(
+      kUnlockAllModal, question.data(), core::Tr("Débloquer les looks"), core::Tr("Annuler"), art);
+  if (answer == ModalAnswer::kWaiting) {
+    return;
+  }
+  if (answer == ModalAnswer::kYes && !ArmoryGesturesShut(view)) {
+    action.verb = ArmoryVerb::kUnlockLooks;
+    action.entries = looks.unlock_all_asked;
+  }
+  looks.unlock_all_asked.clear();
 }
 
 }  // namespace ro::ui

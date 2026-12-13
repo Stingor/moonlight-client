@@ -144,8 +144,65 @@ void DrawStoreCostumesButton(const ArmoryView& armory, const SkinArt& art,
   }
 }
 
+// LA RAISON QUI GRISE « Débloquer les looks rangés », ou rien s'il est permis.
+const char* UnlockLooksRefusal(const ArmoryView& armory, const ArmoryLooksView& view,
+                               std::size_t unlockable) {
+  if (ArmoryGesturesShut(armory)) {
+    return core::Tr("L'armurerie n'est pas encore tenue.");
+  }
+  if (!view.wardrobe) {
+    return core::Tr("Ce serveur ne sert pas la garde-robe.");
+  }
+  if (view.unlocks_waiting > 0) {
+    return core::Tr("Les looks se débloquent un par un : la suite arrive.");
+  }
+  if (view.wardrobe_pending) {
+    return core::Tr("Un geste de la garde-robe attend sa réponse.");
+  }
+  if (unlockable == 0) {
+    return core::Tr(
+        "Aucun look manquant n'a de costume rangé libre dans l'armurerie : rangez-en, puis "
+        "revenez ici.");
+  }
+  return nullptr;
+}
+
+// « DÉBLOQUER LES LOOKS RANGÉS » : chaque look manquant dont un costume est
+// rangé libre, en un geste qu'une boîte fait confirmer. Pendant qu'il court, le
+// bouton dit ce qui reste.
+void DrawUnlockLooksButton(ArmoryLooksState& looks, const ArmoryView& armory,
+                           const ArmoryLooksView& view, const SkinArt& art) {
+  const std::vector<std::uint32_t> pieces = ArmoryUnlockablePieces(view);
+  std::array<char, 128> label = {};
+  if (view.unlocks_waiting > 0) {
+    std::snprintf(label.data(), label.size(), "%s (%zu)###debloquer_looks",
+                  core::Tr("Déblocage en cours"), view.unlocks_waiting);
+  } else {
+    std::snprintf(label.data(), label.size(), "%s (%zu)###debloquer_looks",
+                  core::Tr("Débloquer les looks rangés"), pieces.size());
+  }
+  ImGui::SameLine();
+  if (ImGui::GetContentRegionAvail().x < SkinSmallButtonWidth(label.data(), art)) {
+    ImGui::NewLine();
+  }
+  const char* const refusal = UnlockLooksRefusal(armory, view, pieces.size());
+  ImGui::BeginDisabled(refusal != nullptr);
+  if (SkinSmallButton(label.data(), art)) {
+    looks.unlock_all_asked = pieces;
+    looks.unlock_all_box_due = true;
+  }
+  ImGui::EndDisabled();
+  if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+    SkinTooltipFormat("%s", refusal != nullptr
+                                ? refusal
+                                : core::Tr("Débloque d'un coup chaque look manquant dont un "
+                                           "costume est rangé libre dans l'armurerie. Chacun de "
+                                           "ces costumes se lie au compte : c'est définitif."));
+  }
+}
+
 // LES FILTRES D'ACQUISITION, avec leur compte, « Ranger tous les costumes »,
-// puis le tri calé à droite.
+// « Débloquer les looks rangés », puis le tri calé à droite.
 void DrawOwnershipLine(ArmoryLooksState& looks, const ArmoryView& armory, const SkinArt& art,
                        ArmoryWindowAction& action) {
   std::array<char, 96> label = {};
@@ -161,6 +218,7 @@ void DrawOwnershipLine(ArmoryLooksState& looks, const ArmoryView& armory, const 
     }
   }
   DrawStoreCostumesButton(armory, art, action);
+  DrawUnlockLooksButton(looks, armory, *armory.looks, art);
   const char* const sort_title = core::Tr("Tri");
   const float sort_width =
       ImGui::CalcTextSize(sort_title).x + ImGui::GetStyle().ItemSpacing.x + Px(kSortComboPixels);

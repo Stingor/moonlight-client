@@ -27664,3 +27664,36 @@ tr: Esta pieza no tiene ningún encantamiento.
 
 fr: Ici, les enchantements ne s'ôtent pas.
 tr: Aquí no se pueden quitar los encantamientos.
+
+fr: Débloquer les looks rangés
+tr: Desbloquear los looks guardados
+
+fr: Déblocage en cours
+tr: Desbloqueando
+
+fr: Ce serveur ne sert pas la garde-robe.
+tr: Este servidor no ofrece el guardarropa.
+
+fr: Les looks se débloquent un par un : la suite arrive.
+tr: Los looks se desbloquean uno a uno: el resto está en camino.
+
+fr: Aucun look manquant n'a de costume rangé libre dans l'armurerie : rangez-en, puis revenez ici.
+tr: Ningún look que falta tiene un disfraz libre guardado en la armería: guarda alguno y vuelve aquí.
+
+fr: Débloque d'un coup chaque look manquant dont un costume est rangé libre dans l'armurerie. Chacun de ces costumes se lie au compte : c'est définitif.
+tr: Desbloquea de una vez cada look que falta y que tiene un disfraz libre guardado en la armería. Cada uno de esos disfraces queda ligado a la cuenta: es definitivo.
+
+fr: Débloquer %zu looks pour tout le compte : les %zu costumes rangés qui les portent seront liés au compte, et ne pourront plus être échangés ni vendus. C'est définitif.
+tr: ¿Desbloquear %zu looks para toda la cuenta? Los %zu disfraces guardados que los llevan quedarán ligados a la cuenta y ya no podrán intercambiarse ni venderse. Es definitivo.
+
+fr: Débloquer les looks
+tr: Desbloquear los looks
+
+fr: Déblocage interrompu : %d look(s) débloqué(s), %zu non tenté(s).
+tr: Desbloqueo interrumpido: %d look(s) desbloqueado(s), %zu sin intentar.
+
+fr: Déblocage terminé : %d look(s) débloqué(s), %d refusé(s).
+tr: Desbloqueo terminado: %d look(s) desbloqueado(s), %d rechazado(s).
+
+fr: Déblocage terminé : %d look(s) débloqué(s).
+tr: Desbloqueo terminado: %d look(s) desbloqueado(s).

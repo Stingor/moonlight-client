@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <deque>
 #include <optional>
 #include <span>
 #include <string>
@@ -280,6 +282,18 @@ class ArmoryDesk {
   // Tout ce que la collection tient s'oublie : une nouvelle prise de
   // l'armurerie la redemandera.
   void ForgetLooks();
+  // LE DÉBLOCAGE GROUPÉ (armory_desk_unlocks.cpp) : la file des costumes à
+  // lier, un déblocage à la fois, au retour du précédent ; ce que son verdict
+  // change — vrai s'il ne se dit pas par la voie ordinaire.
+  void QueueUnlocks(std::span<const std::uint32_t> pieces);
+  void SendQueuedUnlock(const ro::ui::ArmoryWindowState& state, ro::net::Connection& link,
+                        const ro::sim::World& world, std::uint32_t now_ms);
+  [[nodiscard]] bool NoteUnlockVerdict(const ro::sim::ArmoryVerdict& verdict,
+                                       const ArmorySubject& subject, std::uint32_t now_ms);
+  void ReportUnlockSummary(bool interrupted, std::uint32_t now_ms);
+  [[nodiscard]] std::size_t UnlocksWaiting() const noexcept {
+    return unlocks_.queue.size() + (unlocks_.in_flight != 0 ? 1U : 0U);
+  }
   // LE JOURNAL (armory_desk_journal.cpp) : une page demandée, avant le
   // curseur `before`, zéro pour les plus récentes ; ce que son verdict change
   // — vrai s'il ne se dit pas ; ses relectures, à chaque image ; sa vue.
@@ -405,6 +419,18 @@ class ArmoryDesk {
   ArmoryNotice notice_;
   std::uint32_t notice_ms_ = 0;
   std::uint32_t now_ms_ = 0;
+
+  // LE DÉBLOCAGE GROUPÉ EN COURS : les costumes qui attendent, celui dont le
+  // verdict est attendu, l'instant où la file reprend après un refus pour la
+  // vitesse, et son bilan.
+  struct UnlockBatch {
+    std::deque<std::uint32_t> queue;
+    std::uint32_t in_flight = 0;
+    std::uint32_t resume_ms = 0;
+    int unlocked = 0;
+    int refused = 0;
+  };
+  UnlockBatch unlocks_;
 };
 
 }  // namespace moonclient
