@@ -2993,3 +2993,5 @@ headgears:
   20055: {symbol: "ACCESSORY_MASK_OF_FAFNIR", sprite: "_파브니르의마스크"}
   20056: {symbol: "ACCESSORY_FRENCH_PIGTAIL_SANTA_HAT", sprite: "_프랑스양갈래산타모자"}
   20057: {symbol: "ACCESSORY_WHITE_CAT_EAR_HAT", sprite: "_하얀고양이귀모자"}
+  20058: {symbol: "ACCESSORY_ARROW_OF_LOVE", sprite: "_사랑의화살"}
+  20059: {symbol: "ACCESSORY_TICKET", sprite: "_티켓"}

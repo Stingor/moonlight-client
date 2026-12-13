@@ -177667,6 +177667,18 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 20057
+  - Id: 2020058
+    AegisName: C_ML_ARROW_OF_LOVE
+    Name: Costume Arrow of Love
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 20058
+  - Id: 2020059
+    AegisName: C_ML_TICKET
+    Name: Costume Ticket
+    Type: Armor
+    Locations: {Costume_Head: true}
+    View: 20059
   - Id: 2100049
     AegisName: C_ML_Archangel_Wing
     Name: Costume Archangel Wing

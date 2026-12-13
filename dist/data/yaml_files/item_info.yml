@@ -28303,6 +28303,8 @@ items: {
   2020055: {name: "Costume Mask of Fafnir", resource: "파브니르의마스크", view: 20055},
   2020056: {name: "Costume French Pigtail Santa Hat", resource: "프랑스양갈래산타모자", view: 20056},
   2020057: {name: "Costume White Cat EAR Hat", resource: "하얀고양이귀모자", view: 20057},
+  2020058: {name: "Costume Arrow of Love", resource: "사랑의화살", view: 20058, description: ["A heart-tipped arrow from Cupid's quiver, stuck right through the head."]},
+  2020059: {name: "Costume Ticket", resource: "티켓", view: 20059, description: ["A small white ticket, worn as a hat ornament."]},
   2100049: {name: "Costume Archangel Wing", view: 49},
   2100094: {name: "Costume Rotating Gears", resource: "c_rotating_gears", view: 94},
   2100100: {name: "Costume Snow Powder", resource: "c_snow_powder", view: 100},
