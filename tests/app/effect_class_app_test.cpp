@@ -81,13 +81,16 @@ moonclient::MapStage FlatStage() {
                               }};
 }
 
-// Un client dont l'archive ne porte que l'image du givre, carrée de quatre.
+// Un client dont l'archive ne porte que l'image du givre et celle des bandes
+// d'une aura de costume, carrées de quatre.
 ro::vfs::Vfs FrostClient(const TempDirectory& client) {
   const std::vector<TgaPixel> pixels(static_cast<std::size_t>(kFrostSide * kFrostSide),
                                      TgaPixel{200, 220, 255, 255});
   client.WriteFile("givre.grf",
                    BuildGrf({GrfFileSpec{"data\\texture\\effect\\state_effect\\frostbite\\"
                                          "frostbite_screen\\frostbite_screen.tga",
+                                         BuildTga(kFrostSide, kFrostSide, pixels)},
+                             GrfFileSpec{"data\\texture\\effect\\ring_blue.tga",
                                          BuildTga(kFrostSide, kFrostSide, pixels)}}));
   auto mounted = ro::vfs::Vfs::Mount({.root = client.path(), .archives = {"givre.grf"}});
   REQUIRE(mounted.has_value());
@@ -290,4 +293,34 @@ TEST_CASE("une classe née d'un chapeau prend la teinture de son porteur, pas ce
   const auto& lot = hat.effects.Classes().ScreenQuads().front();
   REQUIRE(lot.dye.has_value());
   CHECK(*lot.dye == ro::render::MakeEffectDye(kGreenTurnDegrees, 0, 0, false));
+}
+
+TEST_CASE("une aura noire née d'un chapeau assombrit, sauf teinture du joueur",
+          "[effect_class_app]") {
+  constexpr std::uint32_t kBlackAura = 1172;
+  constexpr int kDarken = -100;
+  Bench bench;
+  REQUIRE(bench.effects.Classes().Spawn(
+      {.effect_id = kBlackAura, .owner_id = kBearerId, .from_hat = true}, kPoseMs));
+  bench.Beat();
+  REQUIRE_FALSE(bench.effects.Classes().WorldQuads().empty());
+  for (const ro::render::DrawnWorldQuads& lot : bench.effects.Classes().WorldQuads()) {
+    REQUIRE(lot.dye.has_value());
+    CHECK(*lot.dye == ro::render::MakeEffectDye(0, kDarken, kDarken, true));
+  }
+
+  // Le joueur a teint ce costume : sa teinture passe devant.
+  Bench dyed;
+  REQUIRE(dyed.effects.Classes().Spawn(
+      {.effect_id = kBlackAura, .owner_id = kBearerId, .from_hat = true}, kPoseMs));
+  moonclient::EffectDrawGate gate;
+  gate.hat_dyes.emplace(std::pair{kBearerId, kBlackAura},
+                        ro::render::MakeEffectDye(kGreenTurnDegrees, 0, 0, false));
+  dyed.effects.Classes().NoticeDrawGate(gate);
+  dyed.Beat();
+  REQUIRE_FALSE(dyed.effects.Classes().WorldQuads().empty());
+  for (const ro::render::DrawnWorldQuads& lot : dyed.effects.Classes().WorldQuads()) {
+    REQUIRE(lot.dye.has_value());
+    CHECK(*lot.dye == ro::render::MakeEffectDye(kGreenTurnDegrees, 0, 0, false));
+  }
 }

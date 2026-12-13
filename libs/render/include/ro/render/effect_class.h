@@ -11,6 +11,7 @@
 
 #include <glm/glm.hpp>
 
+#include "ro/render/effect_dye.h"
 #include "ro/render/effect_node_world.h"
 #include "ro/render/effect_screen_quad.h"
 
@@ -164,6 +165,10 @@ struct EffectClassQuadDraw {
   std::string_view texture;
   EffectWorldQuad quad;
   std::uint32_t render_word = 0;
+  // LA TEINTURE QUE LA CLASSE IMPOSE à ce quad, ou rien : une aura noire
+  // assombrit le fond au lieu de l'éclaircir. Celle que le joueur choisit pour
+  // un effet de chapeau passe devant.
+  std::optional<EffectDye> dye;
 };
 
 // UN SPRITE D'ACTEUR À PEINDRE, face à la caméra.

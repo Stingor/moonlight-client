@@ -316,6 +316,12 @@ void EffectClassesInPlay::Advance(const ro::sim::World& world, const MapStage& s
           draw_gate_.HatDyeFor(living.instance->effect_id(), living.owner_id, living.from_hat);
       dyes_.strs.resize(dessin.strs.size(), dye);
       dyes_.quads.resize(dessin.quads.size(), dye);
+      // Sans teinture du joueur, celle que la classe impose à son quad.
+      for (std::size_t rank = before.quads; rank < dessin.quads.size(); ++rank) {
+        if (!dyes_.quads[rank].has_value()) {
+          dyes_.quads[rank] = dessin.quads[rank].dye;
+        }
+      }
       dyes_.sprites.resize(dessin.sprites.size(), dye);
       dyes_.screen_quads.resize(dessin.screen_quads.size(), dye);
     }

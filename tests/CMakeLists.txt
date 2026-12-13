@@ -650,6 +650,7 @@ add_executable(ro_tests
     render/effect_class_throw_test.cpp
     render/effect_class_ground_test.cpp
     render/effect_class_storms_test.cpp
+    render/effect_class_level_aura_test.cpp
     render/sprite_effect_test.cpp
     render/ground_scope_test.cpp
     render/state_removal_table_test.cpp

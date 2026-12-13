@@ -6,11 +6,13 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string_view>
 
 #include <glm/glm.hpp>
 
 #include "ro/render/effect_class.h"
+#include "ro/render/effect_dye.h"
 #include "ro/render/map_effect_math.h"
 
 namespace ro::render::effect_class {
@@ -64,6 +66,8 @@ struct QuadParticle {
   std::int32_t blend_source = kBlendSourceAlpha;
   std::int32_t blend_destination = kBlendOne;
   std::uint32_t render_word = kOrdinaryRenderWord;
+  // Voir `EffectClassQuadDraw::dye`.
+  std::optional<EffectDye> dye;
 };
 
 // La portion de texture d'un quad : les deux abscisses et les deux ordonnées.
@@ -209,5 +213,6 @@ std::unique_ptr<EffectClassInstance> MakeFullScreen(const EffectClassBirth&,
 std::unique_ptr<EffectClassInstance> MakeGaleStorm(const EffectClassBirth&, const EffectClassView&);
 std::unique_ptr<EffectClassInstance> MakeJupitelThunderStorm(const EffectClassBirth&,
                                                              const EffectClassView&);
+std::unique_ptr<EffectClassInstance> MakeLevelAura(const EffectClassBirth&, const EffectClassView&);
 
 }  // namespace ro::render::effect_class

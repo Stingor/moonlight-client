@@ -224,11 +224,13 @@ add_library(ro_render STATIC
     src/effect_class_meteors.cpp
     src/effect_class_orbits.cpp
     src/effect_class_quads.cpp
+    src/effect_class_level_auras.cpp
     src/effect_class_rings.cpp
     src/effect_class_screen.cpp
     src/effect_class_sprite_effect.cpp
     src/effect_class_sprites.cpp
     src/sprite_effect_table.cpp
+    src/level_aura.cpp
     src/effect_class_storms.cpp
     src/effect_class_throws.cpp
     src/effect_class_strs.cpp

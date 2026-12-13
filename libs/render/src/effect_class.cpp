@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "ro/render/effect_node.h"
+#include "ro/render/level_aura.h"
 #include "ro/render/sprite_effect_table.h"
 #include "ro/render/str_effect_setup.h"
 
@@ -38,7 +39,8 @@ struct Registered {
 
 // LES IDENTIFIANTS PORTÉS, et la classe qui répond pour chacun.
 // ⚠ LES SPRITES D'UNE SEULE PARTICULE N'Y SONT PAS : leur table les tient —
-// voir `ro/render/sprite_effect_table.h` — et `Find` la consulte ensuite.
+// voir `ro/render/sprite_effect_table.h` — et `Find` la consulte ensuite, comme
+// celle des auras de costume (`ro/render/level_aura.h`).
 constexpr std::array<Registered, 86> kRegistry = {{
     {984, effect_class::MakeRotateItem},
     {1000, effect_class::MakeRotateLine},
@@ -132,12 +134,15 @@ constexpr std::array<Registered, 86> kRegistry = {{
     {989, effect_class::MakeThrowItem},
 }};
 
-// La fabrique d'un identifiant : celle du registre, puis celle des sprites d'une
-// seule particule ; rien sinon.
+// La fabrique d'un identifiant : celle du registre, puis celle des auras de
+// costume, puis celle des sprites d'une seule particule ; rien sinon.
 effect_class::Maker Find(std::uint32_t effect_id) {
   const auto found = std::ranges::find(kRegistry, effect_id, &Registered::effect_id);
   if (found != kRegistry.end()) {
     return found->make;
+  }
+  if (LevelAuraRecipeFor(effect_id) != nullptr) {
+    return effect_class::MakeLevelAura;
   }
   return SpriteEffectRecipeFor(effect_id) != nullptr ? effect_class::MakeSpriteEffect : nullptr;
 }
@@ -257,9 +262,12 @@ bool IsPortedEffectClass(std::uint32_t effect_id) { return Find(effect_id) != nu
 
 std::vector<std::uint32_t> PortedEffectClassIds() {
   std::vector<std::uint32_t> ids;
-  ids.reserve(kRegistry.size() + SpriteEffectRecipes().size());
+  ids.reserve(kRegistry.size() + LevelAuraRecipes().size() + SpriteEffectRecipes().size());
   for (const Registered& entry : kRegistry) {
     ids.push_back(entry.effect_id);
+  }
+  for (const LevelAuraRecipe& recipe : LevelAuraRecipes()) {
+    ids.push_back(recipe.effect_id);
   }
   for (const SpriteEffectRecipe& recipe : SpriteEffectRecipes()) {
     ids.push_back(recipe.effect_id);
@@ -291,6 +299,7 @@ void SubmitQuad(const QuadParticle& particle, const QuadUv& uv, bool world_space
   EffectClassQuadDraw draw;
   draw.texture = particle.texture;
   draw.render_word = particle.render_word;
+  draw.dye = particle.dye;
   for (std::size_t corner = 0; corner < kLoop.size(); ++corner) {
     draw.quad.corners[corner] =
         EffectClassFromClient(Transform(particle.corners[kLoop[corner]], matrix));
