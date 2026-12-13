@@ -278,7 +278,7 @@ TEST_CASE(
   REQUIRE(outfit->pieces().size() == 3);
   const ActorPiece& garment = outfit->pieces()[2];
   CHECK(garment.part == ActorPart::kGarment);
-  CHECK(garment.attach == AttachTo::kBody);
+  CHECK(garment.attach == AttachTo::kOrigin);
   CHECK(wardrobe.missing().empty());
 
   // De face à l'arrêt, la cape se dessine la première ; de dos, sur le corps et
@@ -652,5 +652,5 @@ TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la coiffe avanc
 
 TEST_CASE("Garde-robe : regard tenu, seule l'animation propre de la cape avance, de dos",
           "[render][wardrobe]") {
-  CheckHeldGazeWithOwnAnimation(ActorPart::kGarment, AttachTo::kBody, kAlbumGarmentDirection);
+  CheckHeldGazeWithOwnAnimation(ActorPart::kGarment, AttachTo::kOrigin, kAlbumGarmentDirection);
 }

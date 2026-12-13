@@ -112,8 +112,28 @@ TEST_CASE("Acteur : une coiffe s'accroche à l'ancre de la TÊTE", "[render][act
   CHECK(NearlyEqual((CenterOf(actor, 2) - CenterOf(actor, 0)).x, 50.0F));
 }
 
+TEST_CASE("Acteur : une cape se pose là où son .act la dessine, sans ancre", "[render][actor]") {
+  // Une cape récente porte des ancres qui ne recopient pas celles du corps :
+  // de dos, sur un High Priest, l'écart vaut (11, −23). L'ancrer la remonterait
+  // d'autant ; elle reste à sa place.
+  const SprSprite spr = TinySprite();
+  const ActAnimation body_act = AnimationWithAnchor(11, -77);
+  const ActAnimation cape_act = AnimationWithAnchor(0, -53);
+
+  const ActorPiece body{.sprite = &spr, .animation = &body_act};
+  ActorPiece cape{.sprite = &spr, .animation = &cape_act};
+  cape.part = ro::render::ActorPart::kGarment;
+  cape.attach = AttachTo::kOrigin;
+
+  const ComposedActor actor = ComposeActor(body, std::vector<ActorPiece>{cape}, 0, 0);
+  REQUIRE(actor.quads.size() == 2);
+  const glm::vec2 shift = CenterOf(actor, 1) - CenterOf(actor, 0);
+  CHECK(NearlyEqual(shift.x, 0.0F));
+  CHECK(NearlyEqual(shift.y, 0.0F));
+}
+
 TEST_CASE("Acteur : la tête est désignée, pas devinée", "[render][actor]") {
-  // Une cape s'accroche au CORPS, une coiffe à la TÊTE. Si la tête était
+  // Une cape se pose sans ancre, une coiffe sur la TÊTE. Si la tête était
   // déduite de la première pièce venue, la cape en tiendrait lieu.
   const SprSprite spr = TinySprite();
   const ActAnimation body_act = AnimationWithAnchor(100, 0);
@@ -124,6 +144,7 @@ TEST_CASE("Acteur : la tête est désignée, pas devinée", "[render][actor]") {
   const ActorPiece body{.sprite = &spr, .animation = &body_act};
   ActorPiece cape{.sprite = &spr, .animation = &cape_act};
   cape.part = ro::render::ActorPart::kGarment;
+  cape.attach = AttachTo::kOrigin;
   const ActorPiece head{.sprite = &spr,
                         .animation = &head_act,
                         .part = ro::render::ActorPart::kHead,
@@ -134,9 +155,8 @@ TEST_CASE("Acteur : la tête est désignée, pas devinée", "[render][actor]") {
 
   const ComposedActor actor = ComposeActor(body, std::vector<ActorPiece>{cape, head, hat}, 0, 0);
   REQUIRE(actor.quads.size() == 4);
-  // Ordre de dessin : corps, cape, tête, coiffe. La cape reste sur l'ancre du
-  // corps : 100 − 90 = 10.
-  CHECK(NearlyEqual((CenterOf(actor, 1) - CenterOf(actor, 0)).x, 10.0F));
+  // Ordre de dessin : corps, cape, tête, coiffe. La cape ne se décale pas.
+  CHECK(NearlyEqual((CenterOf(actor, 1) - CenterOf(actor, 0)).x, 0.0F));
   CHECK(NearlyEqual((CenterOf(actor, 2) - CenterOf(actor, 0)).x, 40.0F));
   CHECK(NearlyEqual((CenterOf(actor, 3) - CenterOf(actor, 0)).x, 50.0F));
 }

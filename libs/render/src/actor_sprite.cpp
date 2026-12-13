@@ -231,7 +231,9 @@ ActorPiece DescribeActorPiece(const LoadedActorSprite& loaded, ActorPart part,
   piece.palette = palette;
   piece.part = part;
   piece.is_head = part == ActorPart::kHead;
-  piece.attach = IsHeadgear(part) ? AttachTo::kHead : AttachTo::kBody;
+  piece.attach = IsHeadgear(part)              ? AttachTo::kHead
+                 : part == ActorPart::kGarment ? AttachTo::kOrigin
+                                               : AttachTo::kBody;
   return piece;
 }
 
@@ -578,7 +580,8 @@ ComposedActor ComposeActor(const ActorPiece& body, std::span<const ActorPiece> a
     const std::optional<formats::ActAnchor> anchor = FrameAnchor(*piece.animation, action, frame);
     const bool on_head = piece.attach == AttachTo::kHead && head_seen;
     glm::vec2 offset = on_head ? head_offset + AttachOffset(head_anchor, anchor)
-                               : AttachOffset(body_anchor, anchor);
+                       : piece.attach == AttachTo::kOrigin ? glm::vec2{0.0F, 0.0F}
+                                                           : AttachOffset(body_anchor, anchor);
     // EN SELLE, une coiffe `ignores_riding` remplace l'écart vertical tête-corps
     // par celui de la tête au corps À PIED : elle reste à la hauteur qu'elle
     // aurait sans monture, l'écart horizontal ne change pas.

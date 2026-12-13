@@ -26,7 +26,14 @@ namespace ro::render {
 // Le jeu donne aux parties 3 à 6 — les coiffes — la TÊTE pour référence
 // d'ancrage, tandis que la tête, elle, s'accroche au corps. Une coiffe
 // accrochée au corps se retrouverait décalée de tout le décalage tête-corps.
-enum class AttachTo : std::uint8_t { kBody, kHead };
+//
+// 🔴 UNE CAPE NE S'ACCROCHE À RIEN (kOrigin) : elle se pose à l'origine de
+// l'acteur, là où son `.act` la dessine. La plupart des capes recopient les
+// ancres du corps, si bien qu'un ancrage au corps ne les déplace pas ; mais les
+// plus récentes (sceptres, lances, sacs portés au dos) ont des ancres qui
+// diffèrent de celles de TOUS les corps d'un écart constant, et l'ancrage les
+// remonterait d'une vingtaine de pixels vues de dos.
+enum class AttachTo : std::uint8_t { kBody, kHead, kOrigin };
 
 // Une pièce d'un acteur : son sprite, son animation, et où elle s'accroche.
 //
