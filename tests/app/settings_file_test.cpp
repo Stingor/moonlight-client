@@ -502,3 +502,49 @@ TEST_CASE("après une lecture abîmée, on n'écrit plus", "[app][reglages]") {
   // qu'on ne peut plus réparer à la main.
   CHECK(Contents(path).find("mauvais") != std::string::npos);
 }
+
+TEST_CASE("deux clients : chacun n'écrit que ce qu'il a changé", "[app][reglages]") {
+  const ro::test_support::TempDirectory folder;
+  const std::filesystem::path path = folder.path() / "reglages.yaml";
+  folder.WriteText("reglages.yaml", "music: true\nordre: \"\"\n");
+
+  // Deux clients lancés sur la même installation, avant tout réglage.
+  bool music_a = true;
+  std::string order_a;
+  SettingsFile first(path);
+  first.Declare("music", &music_a);
+  first.Declare("ordre", &order_a);
+  first.Load();
+  bool music_b = true;
+  std::string order_b;
+  SettingsFile second(path);
+  second.Declare("music", &music_b);
+  second.Declare("ordre", &order_b);
+  second.Load();
+
+  order_a = "card,all";
+  first.Touch();
+  first.Flush();
+  music_b = false;
+  second.Touch();
+  second.Flush();
+
+  // ⚠ CE QUI COMPTE : le second ne connaissait que l'ordre vide, et réécrire le
+  // fichier entier l'y remettait.
+  CHECK(Contents(path).find("ordre: \"card,all\"") != std::string::npos);
+  CHECK(Contents(path).find("music: false") != std::string::npos);
+
+  // Ce que le premier n'a pas changé depuis ne défait pas le second.
+  order_a = "etc";
+  first.Touch();
+  first.Flush();
+  CHECK(Contents(path).find("ordre: \"etc\"") != std::string::npos);
+  CHECK(Contents(path).find("music: false") != std::string::npos);
+
+  // Le second change l'ordre à son tour : le dernier qui change l'emporte.
+  order_b = "all";
+  second.Touch();
+  second.Flush();
+  CHECK(Contents(path).find("ordre: \"all\"") != std::string::npos);
+  CHECK(Contents(path).find("music: false") != std::string::npos);
+}

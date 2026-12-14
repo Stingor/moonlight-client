@@ -182,4 +182,17 @@ void SettingsProfilePort::Save(const SettingsProfileBook& from) {
   static_cast<void>(SaveSettingsProfiles(client_root_, from));
 }
 
+SettingsValues SettingsProfilePort::Merge(const SettingsValues& before, const SettingsValues& ours,
+                                          const SettingsValues& theirs) {
+  SettingsValues kept = ours;
+  for (auto& [key, value] : kept) {
+    const auto held = before.find(key);
+    const auto written = theirs.find(key);
+    if (held != before.end() && held->second == value && written != theirs.end()) {
+      value = written->second;
+    }
+  }
+  return kept;
+}
+
 }  // namespace moonclient

@@ -10,6 +10,10 @@
 
 #include "game/save_folder.h"
 
+namespace YAML {
+class Node;
+}  // namespace YAML
+
 namespace moonclient {
 
 // LES RÉGLAGES DU JOUEUR, SUR LE DISQUE.
@@ -28,10 +32,17 @@ namespace moonclient {
 // la moitié des joueurs — ceux dont le fichier n'a pas la clé — qui obtient
 // l'autre valeur.
 //
-// ⚠ LES CLÉS INCONNUES SONT CONSERVÉES. Le fichier est relu avant d'être
-// réécrit, et l'on n'y remplace que ce qu'on a déclaré : un fichier écrit par
-// une version plus récente ne perd pas ses réglages parce qu'une plus ancienne
-// l'a ouvert une fois.
+// ⚠ LES CLÉS INCONNUES SONT CONSERVÉES, et l'on n'y remplace que ce qu'on a
+// déclaré : un fichier écrit par une version plus récente ne perd pas ses
+// réglages parce qu'une plus ancienne l'a ouvert une fois.
+//
+// 🔴 DEUX CLIENTS PARTAGENT CE FICHIER, et chacun le réécrit en entier. Un
+// client n'y écrit donc que les réglages QU'IL A CHANGÉS depuis sa dernière
+// lecture ou écriture ; pour les autres, il reprend ce que le disque porte.
+// Sinon le second client, lancé avant que le premier règle quoi que ce soit,
+// effacerait ce réglage à sa prochaine écriture — qu'un simple déplacement de
+// sa fenêtre déclenche. ⚠ IL NE RELIT PAS POUR AUTANT : ses valeurs en mémoire
+// restent les siennes jusqu'au prochain lancement.
 //
 // ⚠ ET APRÈS UNE LECTURE QUI A ÉCHOUÉ, ON N'ÉCRIT PLUS. L'état en mémoire ne
 // représente alors qu'une partie du fichier, le reste étant aux défauts :
@@ -198,10 +209,16 @@ class SettingsFile {
     bool machine = false;
     // Voir `PageScope`.
     int page = kNoSettingsPage;
+    // LA VALEUR QUE CE CLIENT TENAIT à sa dernière lecture ou écriture, écrite
+    // comme le fichier l'écrit : s'en écarter, c'est l'avoir changée depuis.
+    std::string synced;
   };
 
   void Add(std::string key, Live live, Value fallback);
   static void RestoreEntry(const Entry& entry);
+  // Relève dans `foreign_` ce que `whole` porte sans qu'on l'ait déclaré. Rend
+  // vrai quand une clé retirée s'y trouvait.
+  bool NoteForeign(const YAML::Node& whole);
   void Write();
 
   std::filesystem::path path_;
@@ -215,10 +232,17 @@ class SettingsFile {
 
   // CE QUE CE CLIENT NE CONNAÎT PAS, relevé à la lecture et réécrit tel quel.
   //
-  // ⚠ EN TEXTE, ET RELEVÉ UNE SEULE FOIS : voir `Load`. L'écriture relisait le
-  // fichier pour ne rien perdre, ce qui coûtait une relecture complète à chaque
-  // réglage touché — sur le fil qui dessine.
+  // ⚠ EN TEXTE, relevé à la lecture, puis de nouveau quand un autre client a
+  // réécrit le fichier : voir `Write`.
   std::vector<std::pair<std::string, std::string>> foreign_;
+
+  // LE TEXTE DU FICHIER tel que ce client l'a lu ou écrit en dernier. Un
+  // fichier qui en diffère a été réécrit par un autre client.
+  //
+  // ⚠ COMPARÉ EN OCTETS, et le YAML ne s'analyse que s'ils diffèrent :
+  // l'analyse coûte des dizaines de millisecondes sur le fil qui dessine, et un
+  // client seul ne la paie jamais.
+  std::string disk_text_;
 
   // L'attente : `dirty_` dit qu'il reste à écrire, `restart_` qu'un changement
   // vient d'arriver et que le décompte repart de zéro.

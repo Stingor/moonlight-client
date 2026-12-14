@@ -2,11 +2,13 @@
 
 #include <algorithm>
 #include <format>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #include <yaml-cpp/yaml.h>
 
@@ -29,37 +31,49 @@ constexpr std::string_view kFileHeader =
     "# client ne connaît pas est CONSERVÉE telle quelle. Le fichier se relit et\n"
     "# se corrige donc à la main sans rien perdre.\n";
 
-// Lit le document, ou rend une carte vide. `broken` dit si c'est un ÉCHEC DE
-// LECTURE — un fichier abîmé — et non une simple absence : les deux mènent aux
-// défauts, mais seul le premier interdit de réécrire.
-[[nodiscard]] YAML::Node ReadWhole(const std::filesystem::path& path, bool* broken) {
-  if (broken != nullptr) {
-    *broken = false;
-  }
-  std::error_code missing;
-  if (!std::filesystem::exists(path, missing)) {
-    return YAML::Node(YAML::NodeType::Map);
-  }
+// Le document que porte ce texte : une carte, vide pour un texte vide. Rien
+// quand il est abîmé ; `why` dit alors pourquoi.
+//
+// ⚠ LA SEULE EXCEPTION QU'ON ATTRAPE, et elle vient d'une bibliothèque qui
+// n'offre pas d'autre voie. Un fichier de réglages abîmé ne doit pas empêcher
+// de jouer.
+[[nodiscard]] std::optional<YAML::Node> ParseWhole(const std::string& text, std::string* why) {
   try {
-    YAML::Node whole = LoadYamlFile(path);
+    YAML::Node whole = YAML::Load(text);
     return whole.IsMap() ? whole : YAML::Node(YAML::NodeType::Map);
   } catch (const YAML::Exception& failed) {
-    // ⚠ LA SEULE EXCEPTION QU'ON ATTRAPE, et elle vient d'une bibliothèque qui
-    // n'offre pas d'autre voie. Un fichier de réglages abîmé ne doit pas
-    // empêcher de jouer.
-    // ⚠ DEUX CONSÉQUENCES, ET LA SECONDE NE SE DEVINE PAS : les valeurs par
-    // défaut s'appliquent, ET `load_failed_` étant posé, plus rien ne s'écrira
-    // de toute la partie — pour ne pas écraser un fichier que le joueur peut
-    // encore réparer.
-    ro::core::LogWarning(
-        "réglages : {} illisible ({}) — les valeurs par défaut s'appliquent, et le fichier ne "
-        "sera pas réécrit de la partie",
-        ro::core::Utf8FromPath(path), failed.what());
-    if (broken != nullptr) {
-      *broken = true;
-    }
-    return YAML::Node(YAML::NodeType::Map);
+    *why = failed.what();
+    return std::nullopt;
   }
+}
+
+// Lit le document, ou rend une carte vide, et laisse dans `text` les octets lus.
+// `broken` dit si c'est un ÉCHEC DE LECTURE — un fichier abîmé — et non une
+// simple absence : les deux mènent aux défauts, mais seul le premier interdit
+// de réécrire.
+[[nodiscard]] YAML::Node ReadWhole(const std::filesystem::path& path, bool* broken,
+                                   std::string* text) {
+  *broken = false;
+  text->clear();
+  std::string why = "ouverture impossible";
+  std::optional<YAML::Node> whole;
+  if (std::optional<std::string> read = ReadFileText(path); read.has_value()) {
+    *text = std::move(*read);
+    whole = ParseWhole(*text, &why);
+  }
+  if (whole.has_value()) {
+    return *whole;
+  }
+  // ⚠ DEUX CONSÉQUENCES, ET LA SECONDE NE SE DEVINE PAS : les valeurs par
+  // défaut s'appliquent, ET `load_failed_` étant posé, plus rien ne s'écrira
+  // de toute la partie — pour ne pas écraser un fichier que le joueur peut
+  // encore réparer.
+  ro::core::LogWarning(
+      "réglages : {} illisible ({}) — les valeurs par défaut s'appliquent, et le fichier ne "
+      "sera pas réécrit de la partie",
+      ro::core::Utf8FromPath(path), why);
+  *broken = true;
+  return YAML::Node(YAML::NodeType::Map);
 }
 
 // La place qu'on réserve par ligne écrite. ⚠ UNE RÉSERVE, PAS UNE BORNE : une
@@ -135,6 +149,22 @@ constexpr const char* kForeignSection = "Écrit par une autre version, et conser
   }
 }
 
+// CE QUE `node` PORTE, écrit comme ce fichier écrit la valeur de `live` : rien
+// quand il n'y a pas de scalaire. ⚠ UNE VALEUR DU MAUVAIS TYPE rend celle de
+// `live`, comme à la lecture.
+template <typename Live>
+[[nodiscard]] std::optional<std::string> TheirText(const Live& live, const YAML::Node& node) {
+  if (!node || !node.IsScalar()) {
+    return std::nullopt;
+  }
+  return std::visit(
+      [&node](auto* ours) {
+        using Held = std::remove_pointer_t<decltype(ours)>;
+        return AsYaml(node.as<Held>(*ours));
+      },
+      live);
+}
+
 }  // namespace
 
 SettingsFile::SettingsFile(std::filesystem::path path) : path_(std::move(path)) {}
@@ -184,17 +214,36 @@ void SettingsFile::Load() {
   // sans cela, un joueur qui n'a touché à aucun réglage n'aurait jamais de
   // fichier à ouvrir, et ne saurait donc pas qu'il peut le corriger à la main.
   const bool first_time = !std::filesystem::exists(path_, missing);
-  const YAML::Node whole = ReadWhole(path_, &load_failed_);
+  const YAML::Node whole = ReadWhole(path_, &load_failed_, &disk_text_);
+  const bool found_dead = NoteForeign(whole);
 
-  // ── CE QUE CE CLIENT NE CONNAÎT PAS, RELEVÉ UNE FOIS ──────────────────────
-  //
-  // 🔴 À LA LECTURE ET NON À CHAQUE ÉCRITURE. L'écriture relisait le fichier
-  // entier pour ne rien perdre — trente-cinq millisecondes de plus à chaque
-  // réglage touché, sur le fil qui dessine. Ce qui est étranger ne change pas
-  // pendant la partie : le relever au démarrage dit la même chose, une fois.
-  //
-  // ⚠ GARDÉ EN TEXTE, jamais réinterprété : on ne sait pas ce que c'est, donc on
-  // ne sait pas non plus le corriger. `YAML::Dump` rend la forme qu'il avait.
+  for (Entry& entry : entries_) {
+    const YAML::Node node = whole[entry.key];
+    // `as<T>(repli)` ne lance pas : une valeur du mauvais type laisse le défaut.
+    // Absente, le défaut reste.
+    if (node && node.IsScalar()) {
+      std::visit(
+          [&node](auto* live) {
+            using Held = std::remove_pointer_t<decltype(live)>;
+            *live = node.as<Held>(*live);
+          },
+          entry.live);
+    }
+    entry.synced = std::visit([](auto* live) { return AsYaml(*live); }, entry.live);
+  }
+  // ⚠ UNE CLÉ MORTE TROUVÉE MET LE FICHIER EN ATTENTE D'ÉCRITURE, comme un
+  // fichier absent : sinon elle survivrait jusqu'au jour où le joueur touche un
+  // réglage, c'est-à-dire indéfiniment pour qui n'ouvre jamais les options.
+  if (first_time || found_dead) {
+    Touch();
+  }
+}
+
+// ── CE QUE CE CLIENT NE CONNAÎT PAS ──────────────────────────────────────────
+//
+// ⚠ GARDÉ EN TEXTE, jamais réinterprété : on ne sait pas ce que c'est, donc on
+// ne sait pas non plus le corriger. `YAML::Dump` rend la forme qu'il avait.
+bool SettingsFile::NoteForeign(const YAML::Node& whole) {
   foreign_.clear();
   bool found_dead = false;
   for (const auto& pair : whole) {
@@ -212,26 +261,7 @@ void SettingsFile::Load() {
       foreign_.emplace_back(std::move(key), YAML::Dump(pair.second));
     }
   }
-
-  for (const Entry& entry : entries_) {
-    const YAML::Node node = whole[entry.key];
-    if (!node || !node.IsScalar()) {
-      continue;  // absente : le défaut reste
-    }
-    // `as<T>(repli)` ne lance pas : une valeur du mauvais type laisse le défaut.
-    std::visit(
-        [&node](auto* live) {
-          using Held = std::remove_pointer_t<decltype(live)>;
-          *live = node.as<Held>(*live);
-        },
-        entry.live);
-  }
-  // ⚠ UNE CLÉ MORTE TROUVÉE MET LE FICHIER EN ATTENTE D'ÉCRITURE, comme un
-  // fichier absent : sinon elle survivrait jusqu'au jour où le joueur touche un
-  // réglage, c'est-à-dire indéfiniment pour qui n'ouvre jamais les options.
-  if (first_time || found_dead) {
-    Touch();
-  }
+  return found_dead;
 }
 
 void SettingsFile::RestoreEntry(const Entry& entry) {
@@ -402,9 +432,29 @@ void SettingsFile::Write() {
   // est trente images perdues. Voir `tests/app/settings_file_bench.cpp`, qui
   // reprend la mesure.
   //
-  // ⚠ CE QU'ON NE CONNAÎT PAS RESTE, comme avant : les clés étrangères relevées
-  // à la lecture sont réécrites telles quelles. Un réglage posé par une version
-  // plus récente survit donc à une partie jouée avec celle-ci.
+  // ⚠ CE QU'ON NE CONNAÎT PAS RESTE : les clés étrangères relevées sont
+  // réécrites telles quelles. Un réglage posé par une version plus récente
+  // survit donc à une partie jouée avec celle-ci.
+  //
+  // 🔴 UN AUTRE CLIENT A PU ÉCRIRE DEPUIS : voir l'en-tête. Ce qu'il a posé
+  // l'emporte alors sur tout ce que celui-ci n'a pas changé.
+  YAML::Node theirs;
+  if (const std::optional<std::string> on_disk = ReadFileText(path_);
+      on_disk.has_value() && *on_disk != disk_text_) {
+    std::string why;
+    // ⚠ UN FICHIER ABÎMÉ NE DIT RIEN, et ses étrangères relevées restent : il
+    // s'écrit alors depuis ce que ce client tient, comme avant.
+    if (std::optional<YAML::Node> whole = ParseWhole(*on_disk, &why); whole.has_value()) {
+      theirs = *whole;
+      static_cast<void>(NoteForeign(theirs));
+    }
+  }
+  const YAML::Node& theirs_read = theirs;
+  // ⚠ RETENUES SEULEMENT SI L'ÉCRITURE RÉUSSIT : sans quoi le prochain essai
+  // croirait la valeur déjà sur le disque, et prendrait celle de l'autre.
+  std::vector<std::string> synced;
+  synced.reserve(entries_.size());
+
   std::string text(kFileHeader);
   // Une ligne fait rarement plus de quarante caractères ; réserver évite une
   // dizaine de réallocations sur un fichier de huit cents clés.
@@ -416,8 +466,14 @@ void SettingsFile::Write() {
     }
     text += entry.key;
     text += ": ";
-    std::visit([&text](auto* live) { text += AsYaml(*live); }, entry.live);
+    std::string ours = std::visit([](auto* live) { return AsYaml(*live); }, entry.live);
+    std::optional<std::string> kept;
+    if (ours == entry.synced && theirs_read.IsMap()) {
+      kept = TheirText(entry.live, theirs_read[entry.key]);
+    }
+    text += kept.value_or(ours);
     text += '\n';
+    synced.push_back(std::move(ours));
   }
   if (!foreign_.empty()) {
     text += '\n';
@@ -436,6 +492,11 @@ void SettingsFile::Write() {
         "réglages : écriture impossible ({}) — ce qui vient d'être réglé sera réécrit au "
         "prochain changement",
         ro::core::Describe(written.error()));
+    return;
+  }
+  disk_text_ = std::move(text);
+  for (std::size_t rank = 0; rank < entries_.size(); ++rank) {
+    entries_[rank].synced = std::move(synced[rank]);
   }
 }
 

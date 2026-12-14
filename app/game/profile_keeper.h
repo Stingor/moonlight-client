@@ -36,6 +36,18 @@ class ProfilePort {
   // Faux pour un fichier qu'on ne doit pas écraser.
   [[nodiscard]] virtual bool Load(ProfileBook<Profile>& into) = 0;
   virtual void Save(const ProfileBook<Profile>& from) = 0;
+
+  // CE QUI S'ENREGISTRE DANS LE PROFIL POSÉ quand un autre client a pu l'écrire
+  // entre-temps : `ours`, l'état relevé à l'instant ; `before`, celui que ce
+  // client tenait à sa dernière pose ou écriture ; `theirs`, ce que le fichier
+  // porte. Par défaut `ours` : une famille qui ne se fusionne pas reste au
+  // dernier qui écrit.
+  [[nodiscard]] virtual Profile Merge(const Profile& before, const Profile& ours,
+                                      const Profile& theirs) {
+    static_cast<void>(before);
+    static_cast<void>(theirs);
+    return ours;
+  }
 };
 
 // LE TITRE ET L'AIDE D'UNE FAMILLE, traduits.
@@ -136,13 +148,21 @@ class ProfileKeeper {
       return;
     }
     Profile captured = port_.Capture();
-    // ⚠ RIEN À ÉCRIRE QUAND RIEN N'A CHANGÉ : un réglage de la machine fait
-    // grandir la révision sans toucher au profil.
-    if (const Named<Profile>* named = book_.Find(active_);
-        named != nullptr && named->profile == captured) {
-      return;
+    Profile kept = captured;
+    // 🔴 LE FICHIER VIENT D'ÊTRE RELU, et un autre client a pu y ranger ce profil
+    // depuis : ce que celui-ci n'a pas changé garde la valeur de l'autre. Voir
+    // `ProfilePort::Merge`.
+    if (const Named<Profile>* named = book_.Find(active_); named != nullptr) {
+      kept = port_.Merge(synced_, captured, named->profile);
+      // ⚠ RIEN À ÉCRIRE QUAND RIEN N'A CHANGÉ : un réglage de la machine fait
+      // grandir la révision sans toucher au profil.
+      if (named->profile == kept) {
+        synced_ = std::move(captured);
+        return;
+      }
     }
-    book_.Put(active_, captured);
+    synced_ = std::move(captured);
+    book_.Put(active_, std::move(kept));
     port_.Save(book_);
   }
 
@@ -308,6 +328,7 @@ class ProfileKeeper {
   void Settle() {
     seen_revision_ = port_.Revision();
     dirty_ = false;
+    synced_ = port_.Capture();
   }
 
   void ComposeView() {
@@ -347,6 +368,9 @@ class ProfileKeeper {
   // CE QUE LA DERNIÈRE IMAGE A VU, pour reconnaître un changement.
   std::uint64_t seen_revision_ = 0;
   bool dirty_ = false;
+  // L'ÉTAT À LA DERNIÈRE POSE OU ÉCRITURE : ce qui s'en écarte, ce client l'a
+  // changé. Voir `ProfilePort::Merge`.
+  Profile synced_{};
   std::uint32_t first_change_ms_ = 0;
   std::uint32_t last_change_ms_ = 0;
 

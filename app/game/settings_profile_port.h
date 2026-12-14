@@ -46,6 +46,11 @@ class SettingsProfilePort : public ProfilePort<SettingsValues> {
   // dupliqué ou écrasé ailleurs, il les emporte avec lui.
   [[nodiscard]] bool Load(SettingsProfileBook& into) override;
   void Save(const SettingsProfileBook& from) override;
+  // CLÉ PAR CLÉ : une valeur que ce client n'a pas changée prend celle du
+  // fichier. ⚠ LES CLÉS SONT CELLES DE `ours` : une clé que ce client ne connaît
+  // pas ne s'invite pas dans le profil.
+  [[nodiscard]] SettingsValues Merge(const SettingsValues& before, const SettingsValues& ours,
+                                     const SettingsValues& theirs) override;
 
  protected:
   // APRÈS QUE LES VALEURS SONT POSÉES, avant que le fichier vivant ne suive :

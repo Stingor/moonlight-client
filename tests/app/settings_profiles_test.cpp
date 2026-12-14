@@ -3,6 +3,7 @@
 // éprouvé ici par un port factice, sans fenêtre ni disque.
 
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <utility>
@@ -489,4 +490,63 @@ TEST_CASE("Touches : un profil sans touches hérite de hotkeys.yml", "[app][prof
   SettingsProfilePort other(bench.folder.path(), bench.file, reread);
   other.Pose(copied->profile);
   CHECK(reread.Of(kInventory) == kCtrlB);
+}
+
+namespace {
+
+// UN CLIENT SUR UN DOSSIER QU'IL PARTAGE : ses réglages, ses touches, son port
+// et son gardien.
+struct SharingClient {
+  bool fog = true;
+  std::string order;
+  SettingsFile file;
+  Hotkeys keys;
+  std::unique_ptr<SettingsProfilePort> port;
+  std::unique_ptr<moonclient::ProfileKeeper<SettingsValues>> keeper;
+
+  explicit SharingClient(const std::filesystem::path& root) : file(root / "settings.yml") {
+    file.Declare("fog", &fog);
+    file.Declare("bag_tab_order", &order);
+    file.Load();
+    port = std::make_unique<SettingsProfilePort>(root, file, keys);
+    keeper = std::make_unique<moonclient::ProfileKeeper<SettingsValues>>(*port, &Text);
+    keeper->Start(false);
+  }
+
+  // Un réglage vient de changer : il s'enregistre une fois le calme revenu.
+  void Record() {
+    file.Touch();
+    keeper->Tick(1);
+    keeper->Tick(kQuietLater);
+  }
+};
+
+}  // namespace
+
+TEST_CASE("Gardien : deux clients sur un même profil gardent chacun leur changement",
+          "[app][profils]") {
+  const ro::test_support::TempDirectory folder;
+  SharingClient first(folder.path());
+  first.keeper->EnterCharacter("Lady");
+  SharingClient second(folder.path());
+  second.keeper->EnterCharacter("Light");
+  REQUIRE(first.keeper->active() == second.keeper->active());
+
+  first.order = "card,all";
+  first.Record();
+  second.fog = false;
+  second.Record();
+
+  moonclient::SettingsProfileBook disk;
+  REQUIRE(moonclient::LoadSettingsProfiles(folder.path(), disk));
+  const moonclient::Named<SettingsValues>* kept = disk.Find(kDefaultProfileName);
+  REQUIRE(kept != nullptr);
+  // ⚠ CE QUI COMPTE : le second rangeait son ordre vide par-dessus, et le
+  // premier le retrouvait vide à sa prochaine entrée en jeu.
+  CHECK(kept->profile.at("bag_tab_order") == "card,all");
+  CHECK(kept->profile.at("fog") == "false");
+
+  first.keeper->EnterCharacter("Lady");
+  CHECK(first.order == "card,all");
+  CHECK_FALSE(first.fog);
 }
