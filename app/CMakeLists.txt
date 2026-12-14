@@ -532,6 +532,7 @@ target_include_directories(moonclient_itemfacts PUBLIC ${CMAKE_CURRENT_SOURCE_DI
 # LE CONTEXTE D'UN RAPPORT DE BUG, à part pour qu'un essai vérifie ce que le
 # serveur recevra : un JSON valable, des noms échappés, la révision du client.
 add_library(moonclient_bugreport STATIC
+    game/armory_bug_report.cpp
     game/bug_report_context.cpp
     game/card_album_bug_report.cpp
     game/cash_shop_bug_report.cpp

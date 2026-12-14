@@ -8,6 +8,7 @@
 #include "ro/net/bug_report.h"
 #include "ro/sim/skill_book.h"
 #include "ro/sim/world.h"
+#include "ro/ui/armory_window.h"
 #include "ro/ui/character_window.h"
 #include "ro/ui/companion_ai_window.h"
 #include "ro/ui/companion_tactic_window.h"
@@ -121,6 +122,7 @@ void RouteBugReports(const UiStage::Answers& answers, UiStage::Windows& windows,
   windows.hotkeys->bug_report = buttons;
   windows.character->bug_report = buttons;
   windows.card_album->bug_report = buttons;
+  windows.armory->bug_report = buttons;
   windows.craft_atlas->state.bug_report = buttons;
   windows.cash_shop->state.bug_report = buttons;
   windows.mvp_tracker->window.bug_report = buttons;

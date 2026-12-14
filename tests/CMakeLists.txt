@@ -1529,6 +1529,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/mail_rules_test.cpp
         app/achievement_bug_report_test.cpp
         app/battleground_bug_report_test.cpp
+        app/armory_bug_report_test.cpp
         app/card_album_bug_report_test.cpp
         app/cash_shop_bug_report_test.cpp
         app/character_bug_report_test.cpp

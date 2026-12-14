@@ -67,6 +67,8 @@ struct ArmoryWindowState {
   // même emplacement. C'est le réglage « Comparer avec l'item porté » des
   // descriptions, que `app` recopie à chaque image. Voir `ArmoryWornAlongside`.
   bool compare_worn = true;
+  // Le bouton « Signaler un bug » de la barre de titre, selon le réglage.
+  bool bug_report = false;
 
   // ── L'onglet Sets ──────────────────────────────────────────────────────────
   // LA FICHE OUVERTE ; vide : la grille. Un set qui disparaît de la vue ramène
@@ -326,6 +328,9 @@ struct ArmoryWindowAction {
   std::uint32_t describe_id = 0;
   // La puce de la barre de titre : le menu de la fenêtre.
   bool settings_asked = false;
+  // « Signaler un bug » : `app` joint ce que la fenêtre montre — l'onglet, la
+  // recherche, les filtres et la fiche ouverte.
+  bool report_bug = false;
   // UN CLIC SUR LE PANNEAU DE RÉVÉLATION : il se ferme.
   bool reveal_closed = false;
   // UN OBJET DE L'INVENTORY LÂCHÉ SUR UNE PLACE DU SET `set_no` QUI NE LE

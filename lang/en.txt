@@ -20047,6 +20047,15 @@ tr: Card album: search "%s"
 fr: Album de cartes : %d / %d pochettes ouvertes
 tr: Card album: %d / %d sleeves unlocked
 
+fr: Armurerie : set « %s »
+tr: Armory: set "%s"
+
+fr: Armurerie : recherche « %s »
+tr: Armory: search "%s"
+
+fr: Armurerie : onglet %s
+tr: Armory: tab %s
+
 fr: Atlas des recettes : %s (#%u)
 tr: Recipe Atlas: %s (#%u)
 

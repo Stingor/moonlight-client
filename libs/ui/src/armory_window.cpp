@@ -15,6 +15,7 @@
 
 #include "ro/core/ascii.h"
 #include "ro/core/i18n.h"
+#include "ro/ui/bug_report_window.h"
 #include "ro/ui/modal_box.h"
 #include "ro/ui/skin_tooltip.h"
 #include "ro/ui/skin_widgets.h"
@@ -593,12 +594,15 @@ ArmoryWindowAction DrawArmoryWindow(ArmoryWindowState& state, const ArmoryView& 
   state.least_height = 0.0F;
   state.least_width = 0.0F;
   SetNextWindowBulletClickable(core::Tr("Menu de l'armurerie"));
+  PoseBugReportButton(state.bug_report);
   state.shown = true;
   const bool body_shown = BeginSkinnedWindow(state.title.c_str(), &state.open, art);
   // LA PUCE SE LIT MÊME REPLIÉE : la barre de titre répond sans le corps.
   if (TitleBulletClicked()) {
     action.settings_asked = true;
   }
+  // Le seul bouton de la barre de titre : le premier posé.
+  action.report_bug = state.bug_report && TitleActionClicked(0);
   if (body_shown) {
     const float footer_height = SkinFooterHeight(art);
     ImGui::SetNextItemWidth(

@@ -20047,6 +20047,15 @@ tr: Álbum de cards: búsqueda «%s»
 fr: Album de cartes : %d / %d pochettes ouvertes
 tr: Álbum de cards: %d / %d fundas desbloqueadas
 
+fr: Armurerie : set « %s »
+tr: Armería: set «%s»
+
+fr: Armurerie : recherche « %s »
+tr: Armería: búsqueda «%s»
+
+fr: Armurerie : onglet %s
+tr: Armería: pestaña %s
+
 fr: Atlas des recettes : %s (#%u)
 tr: Atlas de recetas: %s (#%u)
 

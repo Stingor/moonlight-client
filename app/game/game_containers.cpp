@@ -26,6 +26,7 @@
 #include "ro/vfs/item_table.h"
 
 #include "character/equip_slot_map.h"
+#include "game/armory_bug_report.h"
 #include "game/cart_choice_stage.h"
 #include "game/cash_shop_stage.h"
 #include "game/companion_ai_stage.h"
@@ -563,6 +564,11 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
   // c'est aussi là que ses lots s'enchaînent et que ses comptes rendus
   // s'éteignent.
   ArmoryDesk& armory = *pieces_.armory;
+  // « SIGNALER UN BUG » ⚠ AVANT TOUT GESTE : le rapport décrit ce que la
+  // fenêtre montrait, pas ce que les demandes de cette image en font.
+  if (answers.armory->report_bug && windows_.armory_view != nullptr) {
+    AskBugReport(windows_.bug_report, ArmoryBugReport(*windows_.armory, *windows_.armory_view));
+  }
   if (answers.inventory->to_armory_slot != 0) {
     armory.Deposit(answers.inventory->to_armory_slot, link_, world_, now_ms);
   }
