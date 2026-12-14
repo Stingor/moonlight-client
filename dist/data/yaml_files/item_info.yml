@@ -6145,7 +6145,7 @@ items: {
   7922: {name: "RWC Voucher Items", resource: "통행증", description: ["RWC event ticket. Let's celebrate RWC in Taiwan!", "If you give it to RWC event NPC, you would get some gifts."]},
   7923: {name: "Krathong", resource: "KRATHONG", description: ["A tribute to luck and fortune throughout the year."]},
   7924: {name: "Gold Paper", resource: "매끈한종이", description: [""]},
-  7925: {name: "Silver Paper", resource: "Ball_Of_RasenHuuma", description: ["Essence that is said to have been made by purifying substances of another dimension.", "It is not known who and how such a task is possible."]},
+  7925: {name: "Powerful Dimension Essence", resource: "Ball_Of_RasenHuuma", description: ["Essence that is said to have been made by purifying substances of another dimension.", "It is not known who and how such a task is possible."]},
   7926: {name: "Incense", resource: "불씨", description: [""]},
   7927: {name: "Candle TW", resource: "금단의붉은양초", description: [""]},
   7928: {name: "Brazil National Flag", resource: "브라질국기", description: ["The flag of the western countries famous for it's passionate festivals. There is a simple pattern of yellow and sky blue in the middle of the green background."]},
