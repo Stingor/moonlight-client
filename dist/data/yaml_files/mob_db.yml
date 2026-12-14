@@ -74707,7 +74707,7 @@ Body:
       - {Item: Spell_Of_Time, Rate: 1000}
       - {Item: Old_Card_Album, Rate: 5000}
       - {Item: Old_Violet_Box, Rate: 5000}
-      - {Item: Silver_Paper, Rate: 5}
+      - {Item: M_Dimension_Essence, Rate: 5}
       - {Item: C_Himel_Card, Rate: 1, StealProtected: true}
   - Id: 20573
     AegisName: MD_C_AMDARAIS
@@ -74751,7 +74751,7 @@ Body:
       - {Item: Spell_Of_Time, Rate: 500}
       - {Item: S_Circlet_Of_Time, Rate: 3000}
       - {Item: S_Circlet_Of_Time, Rate: 500}
-      - {Item: Silver_Paper, Rate: 3}
+      - {Item: M_Dimension_Essence, Rate: 3}
       - {Item: C_Amdarais_Card, Rate: 1, StealProtected: true}
   - Id: 20574
     AegisName: MD_C_WHITEKNIGHT
