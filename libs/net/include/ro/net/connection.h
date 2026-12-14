@@ -20,7 +20,8 @@ struct Frame {
   // identiques à ceux des sources du serveur, sans en retrancher deux.
   std::vector<std::uint8_t> bytes;
   // LA TRAME QUI LA DÉCRIT, reçue juste avant elle, entière, ou vide : l'auteur
-  // d'une ligne de parole (`ZC_MOONLIGHT_CHAT_AUTHOR`). Voir `Connection`.
+  // d'une ligne de parole (`ZC_MOONLIGHT_CHAT_AUTHOR`), ou ce qui décore le nom
+  // d'un objet au sol (`ZC_MOONLIGHT_FLOOR_ITEM`). Voir `Connection`.
   std::vector<std::uint8_t> preamble;
 };
 
@@ -85,10 +86,12 @@ class Connection {
   // Vide le tampon d'émission, lit ce qui est arrivé, et rend les trames
   // entières.
   //
-  // 🔴 UN AUTEUR DE PAROLE (`ZC_MOONLIGHT_CHAT_AUTHOR`) N'EST PAS RENDU SEUL :
-  // il s'attache, en `preamble`, à la trame qui le suit — si c'est bien
-  // l'opcode qu'il annonce ; sinon il se perd. Il attend cette trame d'un tour
-  // de boucle à l'autre, puisqu'une lecture peut couper entre les deux.
+  // 🔴 UN PRÉAMBULE N'EST PAS RENDU SEUL : il s'attache, en `preamble`, à la
+  // trame qui le suit — si c'est bien celle qu'il décrit ; sinon il se perd.
+  // L'auteur de parole (`ZC_MOONLIGHT_CHAT_AUTHOR`) décrit l'opcode qu'il
+  // annonce, et la décoration d'un objet au sol (`ZC_MOONLIGHT_FLOOR_ITEM`)
+  // l'une des deux trames qui montrent un objet au sol. Il attend sa trame d'un
+  // tour de boucle à l'autre, puisqu'une lecture peut couper entre les deux.
   //
   // Les trames sont rendues MÊME quand le statut annonce la fin : ce que le
   // serveur a envoyé avant de fermer est souvent la raison de la fermeture, et
@@ -187,8 +190,8 @@ class Connection {
   proto::FrameReader reader_;
   // Les trames rendues par `Requeue`, restituées avant celles du tampon.
   std::vector<Frame> requeued_;
-  // Le dernier auteur de parole reçu, en attente de la trame qu'il décrit.
-  std::vector<std::uint8_t> pending_author_;
+  // Le dernier préambule reçu, en attente de la trame qu'il décrit.
+  std::vector<std::uint8_t> pending_preamble_;
   ReceiveObserver observer_;
   SendObserver send_observer_;
   SendGate send_gate_;

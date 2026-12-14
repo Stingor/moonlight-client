@@ -228,7 +228,7 @@ HoveredActor DrawScreenOverlays(const ScreenOverlays& what, float aspect_ratio, 
       if (!ro::render::ShowsEntityName(what.entity_names, view)) {
         continue;
       }
-      const std::string item_name = GroundItemName(*actor, items, pieces.item_words);
+      const std::string item_name = GroundItemName(*actor, items, pieces.item_words, what.creators);
       const ro::formats::Image* emblem =
           what.guild != nullptr ? NamePlateEmblem(*actor, world, *what.guild, what.emblems,
                                                   pieces.clan_emblems, what.entity_names)

@@ -15282,6 +15282,43 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightHateffectMap& packet) {
   return out;
 }
 
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightFloorItem& packet) {
+  if (frame.size() < ZcMoonlightFloorItem::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightFloorItem::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.itemAid = static_cast<std::uint32_t>(reader.U32());
+  packet.itemType = static_cast<std::uint16_t>(reader.U16());
+  packet.refine = static_cast<std::uint8_t>(reader.U8());
+  packet.grade = static_cast<std::uint8_t>(reader.U8());
+  ReadEquipslotinfo(reader, packet.slot);
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightFloorItem& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightFloorItem::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightFloorItem::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U32(static_cast<std::uint32_t>(packet.itemAid));
+  writer.U16(static_cast<std::uint16_t>(packet.itemType));
+  writer.U8(static_cast<std::uint8_t>(packet.refine));
+  writer.U8(static_cast<std::uint8_t>(packet.grade));
+  WriteEquipslotinfo(writer, packet.slot);
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
 bool Decode(std::span<const std::uint8_t> frame, ZcUserCount& packet) {
   if (frame.size() != ZcUserCount::kWireSize) {
     return false;

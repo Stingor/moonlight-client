@@ -6365,6 +6365,19 @@ struct ZcMoonlightHateffectMap {
   std::int16_t count = 0;
 };
 
+// PACKET_ZC_MOONLIGHT_FLOOR_ITEM
+struct ZcMoonlightFloorItem {
+  static constexpr std::uint16_t kOpcode = 0x0f89;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 28;
+
+  std::uint32_t itemAid = 0;
+  std::uint16_t itemType = 0;
+  std::uint8_t refine = 0;
+  std::uint8_t grade = 0;
+  Equipslotinfo slot;
+};
+
 // PACKET_ZC_USER_COUNT
 struct ZcUserCount {
   static constexpr std::uint16_t kOpcode = 0x00c2;
@@ -9412,6 +9425,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzMoonlightCompanion& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightCompanionState& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightHateffectMap& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightFloorItem& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcUserCount& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcPcPurchaseResult& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzReqMakingarrow& packet);
@@ -10079,6 +10093,7 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzMoonlightCompanion& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightCompanionState& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightHateffectMap& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightFloorItem& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcUserCount& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcPcPurchaseResult& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzReqMakingarrow& packet);

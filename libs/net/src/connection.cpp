@@ -66,6 +66,23 @@ std::optional<std::uint16_t> AnnouncedOpcode(std::span<const std::uint8_t> autho
   return fixed.next_opcode;
 }
 
+// Les trames qui ne se rendent pas seules : elles décrivent la suivante.
+bool IsPreamble(std::uint16_t opcode) {
+  return opcode == proto::ZcMoonlightChatAuthor::kOpcode ||
+         opcode == proto::ZcMoonlightFloorItem::kOpcode;
+}
+
+// Le préambule décrit-il une trame de cet opcode ? La décoration d'un objet au
+// sol vaut pour ses deux apparitions : la chute, et l'entrée en vue d'un objet
+// déjà posé. Lequel des objets, c'est à la réception d'en juger.
+bool Describes(std::span<const std::uint8_t> preamble, std::uint16_t opcode) {
+  proto::ZcMoonlightFloorItem floor_item;
+  if (proto::Decode(preamble, floor_item)) {
+    return opcode == proto::PacketDropflooritem::kOpcode || opcode == proto::ZcItemEntry::kOpcode;
+  }
+  return AnnouncedOpcode(preamble) == opcode;
+}
+
 }  // namespace
 
 core::Result<Connection> Connection::Open(std::string_view host, std::uint16_t port,
@@ -178,18 +195,18 @@ Connection::Polled Connection::Extract() {
   while (true) {
     auto taken = reader_.Take();
     if (taken.status == proto::FrameStatus::kComplete) {
-      if (taken.opcode == proto::ZcMoonlightChatAuthor::kOpcode) {
-        // Un second auteur remplace le premier : seul le dernier décrit la
+      if (IsPreamble(taken.opcode)) {
+        // Un second préambule remplace le premier : seul le dernier décrit la
         // trame qui vient.
-        pending_author_ = std::move(taken.frame);
+        pending_preamble_ = std::move(taken.frame);
         continue;
       }
       Frame frame{taken.opcode, std::move(taken.frame)};
-      if (!pending_author_.empty()) {
-        if (AnnouncedOpcode(pending_author_) == frame.opcode) {
-          frame.preamble = std::move(pending_author_);
+      if (!pending_preamble_.empty()) {
+        if (Describes(pending_preamble_, frame.opcode)) {
+          frame.preamble = std::move(pending_preamble_);
         }
-        pending_author_.clear();
+        pending_preamble_.clear();
       }
       polled.frames.push_back(std::move(frame));
       continue;

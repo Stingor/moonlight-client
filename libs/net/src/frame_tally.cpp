@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <string_view>
 
-#include "ro/proto/map_packets.h"
+#include "ro/core/byte_reader.h"
 
 namespace ro::net {
 namespace {
@@ -29,10 +29,11 @@ std::string HexOpcode(std::uint16_t opcode) {
 }
 
 void FrameTally::Record(const Frame& frame, FrameOutcome outcome) {
-  // L'AUTEUR ATTACHÉ COMPTE POUR LUI : la liaison l'a lu, et le traducteur de
-  // la trame qu'il décrit l'a pris avec elle.
+  // LE PRÉAMBULE ATTACHÉ COMPTE POUR LUI, sous son propre opcode : la liaison
+  // l'a lu, et le traducteur de la trame qu'il décrit l'a pris avec elle.
   if (!frame.preamble.empty()) {
-    Record(proto::ZcMoonlightChatAuthor::kOpcode, FrameOutcome::kApplied);
+    core::ByteReader preamble(frame.preamble);
+    Record(preamble.U16(), FrameOutcome::kApplied);
   }
   Record(frame.opcode, outcome);
   const std::size_t kept = std::min(frame.bytes.size(), kRecentHeadBytes);

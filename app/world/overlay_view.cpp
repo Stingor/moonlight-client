@@ -229,15 +229,20 @@ const ro::formats::Image* BossBadgeOf(ro::sim::BossRank rank,
 }
 
 std::string GroundItemName(const ro::sim::Actor& actor, const ro::vfs::ItemTable* items,
-                           const ro::vfs::ItemWords& words) {
+                           const ro::vfs::ItemWords& words, const CreatorNames& creators) {
   if (actor.kind != ro::sim::ActorKind::kItem || !actor.ground_item.has_value() ||
       items == nullptr) {
     return {};
   }
+  const ro::sim::GroundItem& ground = *actor.ground_item;
   ro::vfs::ItemNameFacts facts;
-  facts.item_id = actor.ground_item->item_id;
-  facts.type = actor.ground_item->type;
-  facts.identified = actor.ground_item->identified;
+  facts.item_id = ground.item_id;
+  facts.type = ground.type;
+  facts.refine_level = ground.refine_level;
+  facts.grade = ground.grade;
+  facts.cards = ground.cards;
+  facts.identified = ground.identified;
+  static_cast<void>(creators.Fill(facts));
   return ro::vfs::ItemNameText(ro::vfs::ComposeItemName(facts, *items, words));
 }
 

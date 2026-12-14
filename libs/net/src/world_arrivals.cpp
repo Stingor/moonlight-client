@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "ro/proto/map_packets.h"
 #include "ro/sim/death_rules.h"
 #include "ro/sim/world.h"
 
@@ -98,6 +99,18 @@ bool ApplyVanish(sim::World& world, std::uint32_t actor_id, std::uint8_t vanish_
   // Retirer un inconnu n'est pas une erreur : il a pu partir avant d'arriver.
   world.Remove(actor_id);
   return true;
+}
+
+void DecorateGroundItem(sim::GroundItem& ground, std::uint32_t item_aid,
+                        std::span<const std::uint8_t> preamble) {
+  proto::ZcMoonlightFloorItem decor;
+  if (preamble.empty() || !proto::Decode(preamble, decor) || decor.itemAid != item_aid) {
+    return;
+  }
+  ground.type = decor.itemType;
+  ground.refine_level = decor.refine;
+  ground.grade = decor.grade;
+  ground.cards = decor.slot.card;
 }
 
 }  // namespace ro::net

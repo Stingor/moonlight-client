@@ -316,6 +316,38 @@ TEST_CASE("Liaison : un auteur qui annonce une autre trame se perd", "[net][conn
   CHECK(polled.frames[1].preamble.empty());
 }
 
+TEST_CASE("Liaison : la décoration d'un objet au sol s'attache à sa chute et à son entrée en vue",
+          "[net][connection]") {
+  LoopbackServer server;
+  REQUIRE(server.listening());
+  Connection link = Connect(server);
+
+  ro::proto::ZcMoonlightFloorItem decor;
+  decor.itemAid = 200'001;
+  decor.refine = 7;
+  const std::vector<std::uint8_t> decor_bytes = Encode(decor);
+  ro::proto::PacketDropflooritem falling;
+  falling.ITAID = 200'001;
+  ro::proto::ZcItemEntry lying;
+  lying.AID = 200'001;
+  const std::vector<std::vector<std::uint8_t>> sent = {decor_bytes,   Encode(falling), decor_bytes,
+                                                       Encode(lying), decor_bytes,     GuildLine()};
+  std::vector<std::uint8_t> block;
+  for (const std::vector<std::uint8_t>& frame : sent) {
+    block.insert(block.end(), frame.begin(), frame.end());
+  }
+  REQUIRE(server.Send(block));
+
+  const Connection::Polled polled = PollUntil(link, 3);
+  REQUIRE(polled.frames.size() == 3);
+  CHECK(polled.frames[0].opcode == ro::proto::PacketDropflooritem::kOpcode);
+  CHECK(polled.frames[0].preamble == decor_bytes);
+  CHECK(polled.frames[1].opcode == ro::proto::ZcItemEntry::kOpcode);
+  CHECK(polled.frames[1].preamble == decor_bytes);
+  // Une parole ne montre pas d'objet : la décoration s'y perd.
+  CHECK(polled.frames[2].preamble.empty());
+}
+
 TEST_CASE("Liaison : une trame rendue garde son auteur", "[net][connection]") {
   LoopbackServer server;
   REQUIRE(server.listening());

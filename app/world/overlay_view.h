@@ -37,6 +37,7 @@
 #include "ro/vfs/item_table.h"
 #include "ro/vfs/item_words.h"
 
+#include "items/creator_names.h"
 #include "world/map_stage.h"
 #include "world/name_plate_view.h"
 #include "world/signboard_pick.h"
@@ -122,12 +123,14 @@ inline constexpr int kNameFontPixels = 12;
 // comme il compose celui d'un objet du sac — même table, même règle — et c'est
 // pourquoi un butin n'a pas de `name` que la réception aurait pu remplir.
 //
-// ⚠ LE FIL NE DONNE NI CARTES NI RAFFINEMENT sur un objet au sol : le nom sort
-// donc nu, avec ses seuls emplacements. Le client d'origine n'en montre pas
-// davantage.
+// L'AFFINAGE, LE GRADE ET LES CARTES le décorent comme dans le sac : la trame
+// maison qui précède l'objet les donne (voir `ro::sim::GroundItem`). Le client
+// d'origine, qui ne les reçoit pas, montre un nom nu. Un objet forgé demande
+// son forgeron par `creators`, et dit « Sans nom » tant qu'il n'est pas venu.
 [[nodiscard]] std::string GroundItemName(const ro::sim::Actor& actor,
                                          const ro::vfs::ItemTable* items,
-                                         const ro::vfs::ItemWords& words);
+                                         const ro::vfs::ItemWords& words,
+                                         const CreatorNames& creators);
 
 // L'INSIGNE QUE CE RANG MÉRITE, ou nul quand l'installation n'a pas le fichier.
 // L'image n'est pas possédée : elle doit vivre aussi longtemps que les quads.

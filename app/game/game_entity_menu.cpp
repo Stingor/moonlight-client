@@ -309,7 +309,8 @@ void Game::OpenEntityMenu(const ro::sim::Actor& actor, EntityFamily family, std:
     if (facts.item_id != 0 && facts.item_identified) {
       facts.name = GroundItemName(
           actor, pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog().items : nullptr,
-          pieces_.item_words);
+          pieces_.item_words,
+          item_description_.has_value() ? item_description_->creator_names() : CreatorNames());
     }
     // LA LISTE DE RAMASSAGE AUTOMATIQUE, celle que la description tient.
     if (item_description_.has_value() && item_description_->facts().autoloot_told()) {
@@ -575,8 +576,8 @@ void Game::PlayEntityVerb(EntityVerb verb, std::uint32_t id, int points, std::ui
       NoteDeedOfClickOn(&world_mouse_.engagement, world_, *actor, false);
       return;
     case EntityVerb::kItemDescription:
-      // ⚠ L'IDENTIFIANT DE BASE SEULEMENT : le fil ne donne ni raffinement ni
-      // cartes pour un objet au sol.
+      // ⚠ L'IDENTIFIANT DE BASE SEULEMENT : la description d'un objet au sol
+      // est celle de l'objet de catalogue, sans affinage ni cartes.
       ro::ui::OpenItemDescription(windows_.description, menu_target_.item_id, 0,
                                   ro::ui::ItemHolder::kInventory);
       return;

@@ -348,7 +348,7 @@ FrameOutcome ApplyFrame(const Frame& frame, sim::World& world, std::uint32_t now
       });
 
     case proto::ZcItemEntry::kOpcode:
-      return Decoded<proto::ZcItemEntry>(frame, [&world, now_ms](const auto& packet) {
+      return Decoded<proto::ZcItemEntry>(frame, [&world, &frame, now_ms](const auto& packet) {
         // Un objet déjà au sol quand on entre en vue. Il n'a ni nom ni
         // apparence : son identifiant d'objet va dans `GroundItem::item_id`,
         // et son nombre ne change rien à ce qu'on dessine.
@@ -367,35 +367,38 @@ FrameOutcome ApplyFrame(const Frame& frame, sim::World& world, std::uint32_t now
                                       .identified = packet.identify != 0,
                                       .amount = packet.amount,
                                       .item_id = packet.itemId};
+        DecorateGroundItem(*item.ground_item, item.id, frame.preamble);
         world.Spawn(std::move(item));
         return FrameOutcome::kApplied;
       });
 
     case proto::PacketDropflooritem::kOpcode:
-      return Decoded<proto::PacketDropflooritem>(frame, [&world, now_ms](const auto& packet) {
-        // Un objet qui TOMBE — un butin qu'une créature vient de lâcher, ou ce
-        // qu'un joueur jette à ses pieds. Le client le fait choir du ciel : il
-        // naît quinze unités en l'air et se pose en quelque quatre cents
-        // millisecondes.
-        Actor item;
-        item.id = packet.ITAID;
-        item.kind = ActorKind::kItem;
-        item.position = CellPosition{static_cast<std::uint16_t>(packet.xPos),
-                                     static_cast<std::uint16_t>(packet.yPos), 0};
-        item.sub_x = packet.subX;
-        item.sub_y = packet.subY;
-        item.ground_item =
-            GroundItem{.since_ms = now_ms,
-                       .falling = true,
-                       .show_drop_effect = packet.showdropeffect == 1,
-                       .drop_effect_mode = static_cast<std::uint16_t>(packet.dropeffectmode),
-                       .identified = packet.IsIdentified != 0,
-                       .type = packet.type,
-                       .amount = packet.count,
-                       .item_id = packet.ITID};
-        world.Spawn(std::move(item));
-        return FrameOutcome::kApplied;
-      });
+      return Decoded<proto::PacketDropflooritem>(
+          frame, [&world, &frame, now_ms](const auto& packet) {
+            // Un objet qui TOMBE — un butin qu'une créature vient de lâcher, ou ce
+            // qu'un joueur jette à ses pieds. Le client le fait choir du ciel : il
+            // naît quinze unités en l'air et se pose en quelque quatre cents
+            // millisecondes.
+            Actor item;
+            item.id = packet.ITAID;
+            item.kind = ActorKind::kItem;
+            item.position = CellPosition{static_cast<std::uint16_t>(packet.xPos),
+                                         static_cast<std::uint16_t>(packet.yPos), 0};
+            item.sub_x = packet.subX;
+            item.sub_y = packet.subY;
+            item.ground_item =
+                GroundItem{.since_ms = now_ms,
+                           .falling = true,
+                           .show_drop_effect = packet.showdropeffect == 1,
+                           .drop_effect_mode = static_cast<std::uint16_t>(packet.dropeffectmode),
+                           .identified = packet.IsIdentified != 0,
+                           .type = packet.type,
+                           .amount = packet.count,
+                           .item_id = packet.ITID};
+            DecorateGroundItem(*item.ground_item, item.id, frame.preamble);
+            world.Spawn(std::move(item));
+            return FrameOutcome::kApplied;
+          });
 
     case proto::ZcItemDisappear::kOpcode:
       return Decoded<proto::ZcItemDisappear>(frame, [&world](const auto& packet) {

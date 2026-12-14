@@ -1,5 +1,6 @@
 #include "ro/net/world_update.h"
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -636,6 +637,41 @@ TEST_CASE("Traduction : un objet au sol garde ses 32 bits d'identifiant", "[net]
   REQUIRE(item != nullptr);
   REQUIRE(item->ground_item.has_value());
   CHECK(item->ground_item->item_id == kWideItemId);
+}
+
+TEST_CASE("Traduction : la trame qui précède un objet au sol en décore le nom", "[net][update]") {
+  World world;
+  ro::proto::ZcMoonlightFloorItem decor;
+  decor.itemAid = 200'004;
+  decor.itemType = 5;
+  decor.refine = 7;
+  decor.grade = 2;
+  decor.slot.card = {4001, 4001, 0, 0};
+  // L'ENTRÉE EN VUE NE PORTE PAS LE TYPE : la décoration le donne.
+  ro::proto::ZcItemEntry lying;
+  lying.AID = 200'004;
+  lying.itemId = 1201;
+  Frame lying_frame = FrameOf(Encode(lying));
+  lying_frame.preamble = Encode(decor);
+  CHECK(ApplyFrame(lying_frame, world, 0) == FrameOutcome::kApplied);
+  const ro::sim::Actor* knife = world.Find(200'004);
+  REQUIRE((knife != nullptr && knife->ground_item.has_value()));
+  CHECK(knife->ground_item->type == 5);
+  CHECK(knife->ground_item->refine_level == 7);
+  CHECK(knife->ground_item->grade == 2);
+  CHECK(knife->ground_item->cards == std::array<std::uint32_t, 4>{4001, 4001, 0, 0});
+  // Celle d'un AUTRE objet ne décore pas celui-ci.
+  ro::proto::PacketDropflooritem falling;
+  falling.ITAID = 200'005;
+  falling.type = 5;
+  Frame falling_frame = FrameOf(Encode(falling));
+  falling_frame.preamble = Encode(decor);
+  CHECK(ApplyFrame(falling_frame, world, 0) == FrameOutcome::kApplied);
+  const ro::sim::Actor* bare = world.Find(200'005);
+  REQUIRE((bare != nullptr && bare->ground_item.has_value()));
+  CHECK(bare->ground_item->refine_level == 0);
+  CHECK(bare->ground_item->grade == 0);
+  CHECK(bare->ground_item->cards == std::array<std::uint32_t, 4>{});
 }
 
 TEST_CASE("Traduction : les états arrivent avec l'acteur, et changent à part", "[net][update]") {

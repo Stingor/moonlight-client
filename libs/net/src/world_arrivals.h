@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <span>
 
 #include "ro/sim/actor.h"
 #include "ro/sim/world_fwd.h"
@@ -29,5 +30,11 @@ void SpawnAppearing(sim::World& world, sim::Actor actor, bool player, std::uint3
 //     joué là où il était ; ou, sorti de vue, sa copie qui s'efface.
 [[nodiscard]] bool ApplyVanish(sim::World& world, std::uint32_t actor_id, std::uint8_t vanish_type,
                                std::uint32_t now_ms);
+
+// Pose sur l'objet au sol `item_aid` ce que décrit la trame qui l'a précédé
+// (`ZC_MOONLIGHT_FLOOR_ITEM`) : type, affinage, grade et cartes. Sans
+// préambule, ou quand il décrit un autre objet, l'objet reste nu.
+void DecorateGroundItem(sim::GroundItem& ground, std::uint32_t item_aid,
+                        std::span<const std::uint8_t> preamble);
 
 }  // namespace ro::net

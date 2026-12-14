@@ -11,6 +11,7 @@
 #include "ro/sim/attack_element.h"
 #include "ro/sim/combat_notice.h"
 #include "ro/sim/devotion.h"
+#include "ro/sim/inventory.h"
 #include "ro/sim/packed_position.h"
 #include "ro/sim/signboard.h"
 #include "ro/sim/status_effects.h"
@@ -329,12 +330,16 @@ struct GroundItem {
   // pas de `name` comme les autres acteurs — le sien se fabrique à
   // l'affichage, depuis `item_id`.
   //
-  // ⚠ LE TYPE NE VIENT QUE DU PAQUET DE CHUTE. `ZC_ITEM_ENTRY 0x009D` ne le
-  // porte pas ; il vaut alors zéro, ce qui range l'objet parmi ceux qui ne se
-  // décorent pas — sans conséquence, le fil ne donnant ni cartes ni
-  // raffinement.
+  // ⚠ LE TYPE VIENT DE LA CHUTE OU DE LA DÉCORATION : `ZC_ITEM_ENTRY 0x009D`
+  // ne le porte pas, et un objet sans décoration n'a rien à décorer.
   bool identified = true;
   std::int32_t type = 0;
+  // CE QUI DÉCORE SON NOM, que ni la chute ni l'entrée en vue ne portent : la
+  // trame maison `ZC_MOONLIGHT_FLOOR_ITEM 0x0F89` les donne en préambule, quand
+  // l'objet en a. Les cartes sont celles du fil, forgeron ou familier compris.
+  std::int32_t refine_level = 0;
+  std::int32_t grade = 0;
+  std::array<std::uint32_t, kItemCardSlots> cards = {};
   // COMBIEN LA PILE EN PORTE. Les deux paquets le donnent.
   //
   // 🔴 LE CLIENT NE LE MONTRE JAMAIS, et ce n'est pas un oubli de notre part :
