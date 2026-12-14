@@ -8,6 +8,7 @@
 #include "ro/core/i18n.h"
 #include "ro/core/log.h"
 #include "ro/net/npc_refine.h"
+#include "ro/sim/craft_effect.h"
 #include "ro/sim/item_reform.h"
 #include "ro/sim/world.h"
 
@@ -311,6 +312,15 @@ void NpcRefineStage::ReadServer(const TradeContext& context) {
     const bool staged_here = refine_.open() && shown_piece_.has_value() &&
                              shown_piece_->client_slot == outcome.client_slot &&
                              scene_.phase() != RefinePhase::kWork;
+    // FENÊTRE FERMÉE — Upgrade Weapon, un affineur par script —, le résultat
+    // paraît sur le personnage : l'effet divers de la zone ne le montre pas sur
+    // soi. Ouverte, c'est elle qui le joue. Voir ro/sim/craft_effect.h.
+    if (!refine_.open()) {
+      if (const std::uint16_t effect = ro::sim::RefineResultEffectId(outcome.result); effect != 0) {
+        static_cast<void>(
+            context.world.RecordEffect(context.world.player_id(), effect, context.now_ms));
+      }
+    }
     if (staged_here) {
       answer_awaited_since_ms_.reset();
       staged_ = outcome;

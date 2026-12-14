@@ -12,6 +12,7 @@
 #include "ro/proto/craft_packets.h"
 #include "ro/proto/manual_packets.h"
 #include "ro/proto/map_packets.h"
+#include "ro/sim/craft_effect.h"
 #include "ro/sim/craft_session.h"
 #include "ro/sim/inventory.h"
 #include "ro/sim/world.h"
@@ -85,7 +86,7 @@ void TakeForgeExtras(const sim::ForgeExtras& extras, sim::Inventory& bag) {
 
 }  // namespace
 
-FrameOutcome ApplyCraftFrame(const Frame& frame, sim::World& world) {
+FrameOutcome ApplyCraftFrame(const Frame& frame, sim::World& world, std::uint32_t now_ms) {
   switch (frame.opcode) {
     case proto::ZcMakingarrowList::kOpcode:
       return Decoded<proto::ZcMakingarrowList>(frame, [&world](const auto& packet) {
@@ -120,11 +121,16 @@ FrameOutcome ApplyCraftFrame(const Frame& frame, sim::World& world) {
       });
 
     case proto::ZcAckReqmakingitem::kOpcode:
-      return Decoded<proto::ZcAckReqmakingitem>(frame, [&world](const auto& packet) {
+      return Decoded<proto::ZcAckReqmakingitem>(frame, [&world, now_ms](const auto& packet) {
         // Réussie ou ratée, la forge a consommé ses emplacements.
         TakeForgeExtras(world.craft().TakeForgeExtras(), world.inventory());
         world.craft().TellMakeResult(
             sim::MakeResult{.code = packet.result, .item_id = packet.itemId});
+        // L'effet sur le joueur part d'ici, et non de l'effet divers : voir
+        // ro/sim/craft_effect.h.
+        if (const std::uint16_t effect = sim::MakeResultEffectId(packet.result); effect != 0) {
+          static_cast<void>(world.RecordEffect(world.player_id(), effect, now_ms));
+        }
         return FrameOutcome::kApplied;
       });
 

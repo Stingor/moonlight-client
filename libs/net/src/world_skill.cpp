@@ -136,7 +136,8 @@ FrameOutcome ApplyWorldSkillFrame(const Frame& frame, sim::World& world, std::ui
         // ⚠ SUR SOI, RIEN : le client ne cherche cet acteur que parmi les
         // autres. La montée de niveau du joueur se montre par le paramètre qui
         // la précède — voir ro/sim/level_up_effect.h —, et la semer ici aussi
-        // la doublerait.
+        // la doublerait. L'affinage et la fabrication, par la réponse qui ne va
+        // qu'à lui — voir ro/sim/craft_effect.h.
         if (packet.aid == world.player_id()) {
           return FrameOutcome::kIgnored;
         }

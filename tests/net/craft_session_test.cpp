@@ -12,6 +12,7 @@
 #include "ro/net/craft_session.h"
 
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -19,6 +20,8 @@
 #include "ro/net/connection.h"
 #include "ro/proto/manual_packets.h"
 #include "ro/proto/map_packets.h"
+#include "ro/sim/actor.h"
+#include "ro/sim/craft_effect.h"
 #include "ro/sim/craft_session.h"
 #include "ro/sim/inventory.h"
 #include "ro/sim/world.h"
@@ -48,6 +51,34 @@ constexpr std::uint32_t kRedPotion = 501;
 constexpr std::uint32_t kSword = 1101;
 constexpr std::uint32_t kPhracon = 1010;
 constexpr std::uint16_t kFirstCard = 4001;
+constexpr std::uint32_t kNowMs = 5'000;
+constexpr std::uint32_t kPlayerId = 2'000'001;
+
+// Le joueur en vue, pour qu'un effet ait quelqu'un sur qui paraître.
+void SpawnPlayer(World& world) {
+  ro::sim::Actor actor;
+  actor.id = kPlayerId;
+  actor.kind = ro::sim::ActorKind::kPlayer;
+  world.Spawn(std::move(actor));
+  world.set_player_id(kPlayerId);
+}
+
+[[nodiscard]] Frame MakeAnswer(std::uint16_t code, std::uint32_t item_id) {
+  std::vector<std::uint8_t> bytes;
+  PutU16(bytes, ro::proto::ZcAckReqmakingitem::kOpcode);
+  PutU16(bytes, code);
+  PutU32(bytes, item_id);
+  return Frame{.opcode = ro::proto::ZcAckReqmakingitem::kOpcode, .bytes = bytes};
+}
+
+// L'effet que porte le joueur, ou zéro.
+[[nodiscard]] std::uint32_t PlayerEffect(const World& world) {
+  const ro::sim::Actor* player = world.player();
+  if (player == nullptr || player->effects.empty()) {
+    return 0;
+  }
+  return player->effects.back().id;
+}
 
 // Une liste à longueur variable : l'opcode, la longueur, un en-tête propre, puis
 // les entrées.
@@ -75,7 +106,7 @@ TEST_CASE("Atelier : la liste des flèches se lit, avec le genre des flèches", 
   World world;
   const Frame frame =
       ListFrame(ro::proto::ZcMakingarrowList::kOpcode, {}, Ids({kIronArrow, kSteelArrow}));
-  REQUIRE(ApplyCraftFrame(frame, world) == FrameOutcome::kApplied);
+  REQUIRE(ApplyCraftFrame(frame, world, kNowMs) == FrameOutcome::kApplied);
   const ro::sim::MakeList& list = world.craft().make_list();
   CHECK(list.kind == MakeListKind::kArrow);
   CHECK(list.make_type == ro::sim::kArrowMakeType);
@@ -88,13 +119,13 @@ TEST_CASE("Atelier : le genre des flèches choisit la réponse, pas l'opcode", "
   std::vector<std::uint8_t> head;
   PutU16(head, ro::sim::kArrowMakeType);
   REQUIRE(ApplyCraftFrame(ListFrame(ro::proto::ZcMakingitemList::kOpcode, head, Ids({kIronArrow})),
-                          world) == FrameOutcome::kApplied);
+                          world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.craft().make_list().kind == MakeListKind::kArrow);
 
   std::vector<std::uint8_t> cooking;
   PutU16(cooking, ro::sim::kCookingMakeType);
-  REQUIRE(ApplyCraftFrame(ListFrame(ro::proto::ZcMakingitemList::kOpcode, cooking, {}), world) ==
-          FrameOutcome::kApplied);
+  REQUIRE(ApplyCraftFrame(ListFrame(ro::proto::ZcMakingitemList::kOpcode, cooking, {}), world,
+                          kNowMs) == FrameOutcome::kApplied);
   CHECK(world.craft().make_list().kind == MakeListKind::kMaking);
   CHECK(world.craft().make_list().make_type == ro::sim::kCookingMakeType);
   CHECK(world.craft().make_list().item_ids.empty());
@@ -105,8 +136,8 @@ TEST_CASE("Atelier : la liste de forge ne garde que les objets", "[net][atelier]
   World world;
   // Seize octets par entrée : l'objet, puis trois matériaux toujours nuls.
   std::vector<std::uint8_t> entries = Ids({kRedPotion, 0, 0, 0, kSword, 0, 0, 0});
-  REQUIRE(ApplyCraftFrame(ListFrame(ro::proto::ZcMakableitemlist::kOpcode, {}, entries), world) ==
-          FrameOutcome::kApplied);
+  REQUIRE(ApplyCraftFrame(ListFrame(ro::proto::ZcMakableitemlist::kOpcode, {}, entries), world,
+                          kNowMs) == FrameOutcome::kApplied);
   CHECK(world.craft().make_list().kind == MakeListKind::kProduce);
   CHECK(world.craft().make_list().item_ids == std::vector<std::uint32_t>{kRedPotion, kSword});
 }
@@ -118,10 +149,32 @@ TEST_CASE("Atelier : le résultat d'une fabrication, pair pour la réussite", "[
   PutU16(bytes, 3);
   PutU32(bytes, kRedPotion);
   REQUIRE(ApplyCraftFrame(Frame{.opcode = ro::proto::ZcAckReqmakingitem::kOpcode, .bytes = bytes},
-                          world) == FrameOutcome::kApplied);
+                          world, kNowMs) == FrameOutcome::kApplied);
   CHECK_FALSE(world.craft().make_result().succeeded());
   CHECK(world.craft().make_result().item_id == kRedPotion);
   CHECK(world.craft().make_result_seq() == 1);
+}
+
+TEST_CASE("Atelier : la réponse d'une fabrication sème son effet sur le joueur", "[net][atelier]") {
+  // 🔴 SUR SOI, L'EFFET DIVERS DE LA ZONE NE MONTRE RIEN : c'est cette réponse,
+  // qui ne va qu'au fabricant, qui fait paraître la réussite ou l'échec.
+  World world;
+  SpawnPlayer(world);
+  REQUIRE(ApplyCraftFrame(MakeAnswer(2, kRedPotion), world, kNowMs) == FrameOutcome::kApplied);
+  REQUIRE(PlayerEffect(world) == ro::sim::kPharmacySucceededEffect);
+  CHECK(world.player()->effects.back().since_ms == kNowMs);
+  REQUIRE(ApplyCraftFrame(MakeAnswer(3, kRedPotion), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(PlayerEffect(world) == ro::sim::kPharmacyFailedEffect);
+  REQUIRE(ApplyCraftFrame(MakeAnswer(0, kSword), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(PlayerEffect(world) == ro::sim::kRefineSucceededEffect);
+  REQUIRE(ApplyCraftFrame(MakeAnswer(1, kSword), world, kNowMs) == FrameOutcome::kApplied);
+  CHECK(PlayerEffect(world) == ro::sim::kRefineFailedEffect);
+
+  // Un code hors des quatre paires ne montre rien.
+  World quiet;
+  SpawnPlayer(quiet);
+  REQUIRE(ApplyCraftFrame(MakeAnswer(8, kRedPotion), quiet, kNowMs) == FrameOutcome::kApplied);
+  CHECK(PlayerEffect(quiet) == 0);
 }
 
 TEST_CASE("Atelier : la réponse d'une forge retire ses emplacements du sac", "[net][atelier]") {
@@ -153,7 +206,7 @@ TEST_CASE("Atelier : la réponse d'une forge retire ses emplacements du sac", "[
   PutU16(bytes, 1);
   PutU32(bytes, kSword);
   const Frame answer{.opcode = ro::proto::ZcAckReqmakingitem::kOpcode, .bytes = bytes};
-  REQUIRE(ApplyCraftFrame(answer, world) == FrameOutcome::kApplied);
+  REQUIRE(ApplyCraftFrame(answer, world, kNowMs) == FrameOutcome::kApplied);
 
   // La première pile, celle de la plus petite case, se vide la première.
   CHECK(world.inventory().Find(kFirstStarSlot) == nullptr);
@@ -162,13 +215,13 @@ TEST_CASE("Atelier : la réponse d'une forge retire ses emplacements du sac", "[
   CHECK(world.inventory().Find(kNatureSlot)->amount == 2);
 
   // La demande est soldée : une seconde réponse ne retire plus rien.
-  REQUIRE(ApplyCraftFrame(answer, world) == FrameOutcome::kApplied);
+  REQUIRE(ApplyCraftFrame(answer, world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.inventory().Find(kSecondStarSlot)->amount == 4);
 
   // Une liste neuve oublie une demande restée sans réponse.
   world.craft().NoteForgeSent({kStarCrumb, 0, 0});
   world.craft().TellMakeList(ro::sim::MakeList{.kind = ro::sim::MakeListKind::kProduce});
-  REQUIRE(ApplyCraftFrame(answer, world) == FrameOutcome::kApplied);
+  REQUIRE(ApplyCraftFrame(answer, world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.inventory().Find(kSecondStarSlot)->amount == 4);
 }
 
@@ -179,9 +232,9 @@ TEST_CASE("Atelier : la maîtrise culinaire de ce serveur", "[net][atelier]") {
   PutU16(bytes, ro::proto::ZcMoonlightCookMastery::kOpcode);
   PutU16(bytes, ro::proto::ZcMoonlightCookMastery::kWireSize);
   PutU16(bytes, 812);
-  REQUIRE(ApplyCraftFrame(
-              Frame{.opcode = ro::proto::ZcMoonlightCookMastery::kOpcode, .bytes = bytes}, world) ==
-          FrameOutcome::kApplied);
+  REQUIRE(
+      ApplyCraftFrame(Frame{.opcode = ro::proto::ZcMoonlightCookMastery::kOpcode, .bytes = bytes},
+                      world, kNowMs) == FrameOutcome::kApplied);
   CHECK(world.craft().cook_mastery() == 812);
 }
 
@@ -196,8 +249,8 @@ TEST_CASE("Atelier : la liste d'affinage porte place, raffinement et cartes", "[
   PutU32(entry, 0);
   PutU32(entry, 0);
   REQUIRE(entry.size() == ro::proto::ZcNotifyWeaponitemlistSub::kWireSize);
-  REQUIRE(ApplyCraftFrame(ListFrame(ro::proto::ZcNotifyWeaponitemlist::kOpcode, {}, entry),
-                          world) == FrameOutcome::kApplied);
+  REQUIRE(ApplyCraftFrame(ListFrame(ro::proto::ZcNotifyWeaponitemlist::kOpcode, {}, entry), world,
+                          kNowMs) == FrameOutcome::kApplied);
   const auto& weapons = world.craft().refine_list();
   REQUIRE(weapons.size() == 1);
   CHECK(weapons[0].index == 7);
@@ -214,7 +267,7 @@ TEST_CASE("Atelier : une réponse d'affinage inconnue n'a aucun effet", "[net][a
     PutU32(bytes, static_cast<std::uint32_t>(result));
     PutU32(bytes, item_id);
     return ApplyCraftFrame(Frame{.opcode = ro::proto::ZcAckWeaponrefine::kOpcode, .bytes = bytes},
-                           world);
+                           world, kNowMs);
   };
   // 🔴 POUR UN MINERAI MANQUANT, L'OBJET EST LE MINERAI.
   REQUIRE(answer(3, kPhracon) == FrameOutcome::kApplied);

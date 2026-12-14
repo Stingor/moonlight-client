@@ -62,7 +62,7 @@ FrameOutcome RelayFrame(const Frame& frame, sim::World& world, std::uint32_t now
   }
   // L'ATELIER : listes de fabrication et d'affinage, et leurs réponses — voir
   // ro/net/craft_session.h.
-  if (const FrameOutcome outcome = ApplyCraftFrame(frame, world);
+  if (const FrameOutcome outcome = ApplyCraftFrame(frame, world, now_ms);
       outcome != FrameOutcome::kUnhandled) {
     return outcome;
   }

@@ -18,7 +18,11 @@ namespace ro::net {
 //
 // Sept trames : trois listes de fabrication, leur réponse, la maîtrise
 // culinaire de ce serveur, la liste des armes à affiner et sa réponse.
-[[nodiscard]] FrameOutcome ApplyCraftFrame(const Frame& frame, sim::World& world);
+//
+// La réponse d'une fabrication sème aussi, à `now_ms`, l'effet de réussite ou
+// d'échec sur le joueur — voir `ro/sim/craft_effect.h`.
+[[nodiscard]] FrameOutcome ApplyCraftFrame(const Frame& frame, sim::World& world,
+                                           std::uint32_t now_ms);
 
 // CE QUE LE JOUEUR VIENT D'ENVOYER, s'il peut ouvrir une liste : un skill lancé
 // sur une cible, un objet utilisé. À brancher sur l'observateur d'émission de la

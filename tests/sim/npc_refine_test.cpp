@@ -8,6 +8,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/craft_effect.h"
 #include "ro/sim/inventory.h"
 
 using ro::sim::Inventory;
@@ -265,4 +266,15 @@ TEST_CASE("Affinage : chaque minerai dit ce qu'un échec coûte", "[sim][npc_ref
   CHECK(ro::sim::RefineFailureRiskOf(kHdOridecon) == RefineFailureRisk::kDowngrades);
   CHECK(ro::sim::RefineFailureRiskOf(6224) == RefineFailureRisk::kVanishesOrDowngrades);
   CHECK(ro::sim::RefineFailureRiskOf(512) == RefineFailureRisk::kUnknown);
+}
+
+TEST_CASE("Affinage : l'effet qu'un résultat sème sur le joueur", "[sim][npc_refine]") {
+  // Upgrade Weapon et les affineurs par script n'ont pas de fenêtre : le
+  // résultat paraît sur le personnage. L'échec sans perte n'y montre rien.
+  CHECK(ro::sim::RefineResultEffectId(NpcRefineResult::kSucceeded) ==
+        ro::sim::kRefineSucceededEffect);
+  CHECK(ro::sim::RefineResultEffectId(NpcRefineResult::kBroken) == ro::sim::kRefineFailedEffect);
+  CHECK(ro::sim::RefineResultEffectId(NpcRefineResult::kDowngraded) ==
+        ro::sim::kRefineFailedEffect);
+  CHECK(ro::sim::RefineResultEffectId(NpcRefineResult::kFailed) == 0);
 }
