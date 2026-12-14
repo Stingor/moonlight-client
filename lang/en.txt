@@ -611,8 +611,26 @@ tr: Unlock the look
 fr: Débloquer « %s » pour tout le compte : le costume « %s » ne pourra plus être échangé ni vendu. C'est définitif.
 tr: Unlock "%s" for the whole account: the costume "%s" can no longer be traded or sold. This is permanent.
 
-fr: En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet.
-tr: As a percentage of the game's art. The icon and the name grow with the tab.
+fr: En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet.\n\nCes réglages valent pour tous les onglets ; un clic droit sur l'un d'eux lui donne sa taille et ses teintes à lui.
+tr: As a percentage of the game's art. The icon and the name grow with the tab.\n\nThese settings apply to every tab; right-click one to give it its own size and tints.
+
+fr: Allure de cet onglet
+tr: This tab's look
+
+fr: Commun
+tr: Shared
+
+fr: Rend ce réglage à celui de la page « Storage », commun aux onglets.
+tr: Gives this setting back to the one on the « Storage » page, shared by every tab.
+
+fr: Teinte quand il est ouvert###teinte_ouverte
+tr: Tint when open###teinte_ouverte
+
+fr: Teinte quand il est fermé###teinte_fermee
+tr: Tint when closed###teinte_fermee
+
+fr: Taille###taille_coffre
+tr: Size###taille_coffre
 
 fr: Il se porte sans l'item, sur tous vos personnages : clic droit.
 tr: It can be worn without the item, on all your characters: right-click.

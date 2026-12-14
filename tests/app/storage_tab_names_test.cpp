@@ -9,12 +9,18 @@
 #include "items/storage_tab_names.h"
 
 #include <cstdint>
+#include <filesystem>
 #include <string>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "support/temp_directory.h"
+
 using moonclient::StorageTabName;
 using moonclient::StorageTabNames;
+using ro::test_support::TempDirectory;
+using ro::ui::StorageShelfOwnLook;
 
 TEST_CASE("Onglets du coffre : le nom et l'icône se posent chacun de leur côté", "[app][coffre]") {
   StorageTabNames names;
@@ -89,4 +95,80 @@ TEST_CASE("Onglets du coffre : la table reste dans l'ordre des numéros", "[app]
     seen.push_back(static_cast<int>(storage_id));
   }
   CHECK(seen == std::vector<int>{1, 4, 7});
+}
+
+TEST_CASE("Onglets du coffre : l'allure se pose sans toucher au nom ni à l'icône",
+          "[app][coffre]") {
+  StorageTabNames names;
+  names.Name(2, "Potions");
+  names.Decorate(2, 501);
+  names.Restyle(2, StorageShelfOwnLook{.open_tint = 0xFF0000FFU, .size_percent = 180});
+  REQUIRE(names.Of(2) != nullptr);
+  CHECK(names.Of(2)->name == "Potions");
+  CHECK(names.Of(2)->icon_item_id == 501);
+  CHECK(names.Of(2)->look.open_tint == 0xFF0000FFU);
+  CHECK_FALSE(names.Of(2)->look.shut_tint.has_value());
+  CHECK(names.Of(2)->look.size_percent == 180);
+
+  // ⚠ ET RENOMMER NE PERD PAS L'ALLURE.
+  names.Name(2, "Cartes");
+  CHECK(names.Of(2)->look.size_percent == 180);
+}
+
+TEST_CASE("Onglets du coffre : une allure seule garde l'onglet, vide elle le rend",
+          "[app][coffre]") {
+  // 🔴 UN ONGLET QUI N'A QUE SA TAILLE parle encore : il reste dans la table.
+  // Rendu au réglage commun, il n'a plus rien à dire et en sort.
+  StorageTabNames names;
+  names.Restyle(5, StorageShelfOwnLook{.shut_tint = 0x80FFFFFFU});
+  REQUIRE(names.Of(5) != nullptr);
+  names.Restyle(5, {});
+  CHECK(names.Of(5) == nullptr);
+  CHECK(names.empty());
+}
+
+TEST_CASE("Onglets du coffre : une taille hors bornes se borne", "[app][coffre]") {
+  StorageTabNames names;
+  names.Restyle(1, StorageShelfOwnLook{.size_percent = 9000});
+  CHECK(names.Of(1)->look.size_percent == ro::ui::kShelfTabMostPercent);
+  names.Put(3, StorageTabName{.look = {.size_percent = 10}});
+  CHECK(names.Of(3)->look.size_percent == ro::ui::kShelfTabLeastPercent);
+}
+
+TEST_CASE("Onglets du coffre : l'allure survit au fichier, et seulement ce qui est dit",
+          "[app][coffre]") {
+  const TempDirectory folder;
+  StorageTabNames written;
+  written.Name(0, "Vrac");
+  written.Restyle(0, StorageShelfOwnLook{.open_tint = 0xFF00FF00U, .shut_tint = 0x40102030U});
+  written.Restyle(3, StorageShelfOwnLook{.size_percent = 150});
+  REQUIRE(moonclient::SaveStorageTabNames(folder.path(), written));
+
+  StorageTabNames read;
+  moonclient::LoadStorageTabNames(folder.path(), read);
+  REQUIRE(read.Of(0) != nullptr);
+  CHECK(read.Of(0)->name == "Vrac");
+  CHECK(read.Of(0)->look.open_tint == 0xFF00FF00U);
+  CHECK(read.Of(0)->look.shut_tint == 0x40102030U);
+  // ⚠ CE QUI N'A PAS ÉTÉ DIT RESTE ABSENT : relu comme 0, l'onglet prendrait
+  // la taille la plus petite au lieu de suivre le réglage commun.
+  CHECK_FALSE(read.Of(0)->look.size_percent.has_value());
+  REQUIRE(read.Of(3) != nullptr);
+  CHECK(read.Of(3)->look.size_percent == 150);
+  CHECK_FALSE(read.Of(3)->look.open_tint.has_value());
+}
+
+TEST_CASE("Onglets du coffre : une valeur illisible suit le réglage commun", "[app][coffre]") {
+  // Le fichier se corrige à la main : « rouge » n'est pas une teinte, et le
+  // reste de l'onglet ne doit pas se perdre pour autant.
+  const TempDirectory folder;
+  folder.WriteText(
+      std::filesystem::path(moonclient::kSaveFolder) / moonclient::kStorageTabNamesFileName,
+      "tabs:\n  - {shelf: 2, name: Forge, open_tint: rouge, size_percent: 200}\n");
+  StorageTabNames read;
+  moonclient::LoadStorageTabNames(folder.path(), read);
+  REQUIRE(read.Of(2) != nullptr);
+  CHECK(read.Of(2)->name == "Forge");
+  CHECK_FALSE(read.Of(2)->look.open_tint.has_value());
+  CHECK(read.Of(2)->look.size_percent == 200);
 }

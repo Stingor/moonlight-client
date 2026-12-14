@@ -936,6 +936,7 @@ add_executable(ro_tests
     ui/emblem_canvas_test.cpp
     ui/guild_tab_test.cpp
     ui/storage_window_test.cpp
+    ui/storage_shelf_band_test.cpp
     ui/pet_taming_reel_test.cpp
     ui/title_action_test.cpp
     ui/loading_screen_test.cpp

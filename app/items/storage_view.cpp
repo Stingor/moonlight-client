@@ -166,6 +166,7 @@ void StorageView::Refresh(const ro::sim::World& world, ro::ui::ItemTab tab, std:
     // deux silences ne se disent pas du même mot.
     if (told != nullptr) {
       view.icon_item_id = told->icon_item_id;
+      view.own_look = told->look;
     }
     if (told != nullptr && told->icon_item_id != 0 && icons_ != nullptr) {
       const ro::render::IconTexture& icon = icons_->Get(told->icon_item_id);
@@ -250,6 +251,7 @@ void StorageView::ShelvePartitions(const ro::sim::World& world, const StorageTab
   ro::ui::StorageShelfView raw_view{.id = 0, .name = partition_names_[0]};
   if (raw != nullptr) {
     raw_view.icon_item_id = raw->icon_item_id;
+    raw_view.own_look = raw->look;
     if (raw->icon_item_id != 0 && icons_ != nullptr) {
       raw_view.icon = SizedSkinImageOf(icons_->Get(raw->icon_item_id));
     }
@@ -267,6 +269,12 @@ void StorageView::ShelvePartitions(const ro::sim::World& world, const StorageTab
                                   .held_name = def.name};
     if (def.icon_item_id != 0 && icons_ != nullptr) {
       view.icon = SizedSkinImageOf(icons_->Get(def.icon_item_id));
+    }
+    // ⚠ SON ALLURE EST AU CLIENT, même quand son nom et son icône sont au
+    // serveur : elle se lit ici, sous son numéro.
+    if (const StorageTabName* const told = tab_names == nullptr ? nullptr : tab_names->Of(def.id);
+        told != nullptr) {
+      view.own_look = told->look;
     }
     shelves_.push_back(view);
   }

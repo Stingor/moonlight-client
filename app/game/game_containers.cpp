@@ -454,6 +454,12 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
                                       answers.storage->decorate_item_id);
     }
   }
+  // L'ALLURE D'UN ONGLET : TOUJOURS ICI, partition comprise — le serveur ne garde
+  // que son nom et son icône, et rien de ce qui se dessine.
+  if (answers.storage->restyled_shelf >= 0) {
+    settings_->RestyleStorageShelf(static_cast<std::uint8_t>(answers.storage->restyled_shelf),
+                                   answers.storage->restyle, now_ms);
+  }
   // LE BANC : chaque geste est une opération du serveur, qui répond par la liste.
   if (answers.storage->bench_verb != ro::ui::StorageBenchVerb::kNothing) {
     ro::net::StoragePartitionEdit edit{.id = answers.storage->bench_id};
@@ -499,6 +505,9 @@ void Game::ApplyContainerAnswers(const UiStage::Answers& answers, std::uint32_t 
       // un onglet sans nom ne se reconnaîtrait plus dans le gestionnaire.
       edit_partition({.op = ro::net::StoragePartitionOp::kIcon,
                       .id = static_cast<std::uint8_t>(answers.storage->reset_shelf)});
+      // Son allure, elle, est au client : elle s'oublie ici.
+      settings_->RestyleStorageShelf(static_cast<std::uint8_t>(answers.storage->reset_shelf), {},
+                                     now_ms);
     } else {
       settings_->ForgetStorageShelf(static_cast<std::uint8_t>(answers.storage->reset_shelf));
     }

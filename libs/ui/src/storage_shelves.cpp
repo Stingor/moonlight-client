@@ -3,8 +3,11 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
+#include <cstddef>
 #include <cstring>
+#include <span>
 #include <string>
+#include <vector>
 
 #include <imgui.h>
 
@@ -63,7 +66,63 @@ struct ShelfMenuRoom {
   ImVec2 spacing{};
 };
 
-// LE MENU D'UN ONGLET DE COFFRE : son nom, et son icône.
+// L'ALLURE DE CET ONGLET SEUL : ses deux teintes et sa taille.
+//
+// 🔴 CHAQUE RÉGLAGE MONTRE LA VALEUR EN VIGUEUR — la sienne, ou la commune —,
+// et le toucher la lui rend propre. « Commun » la rend au réglage de la page
+// « Storage » : c'est lui le défaut, et l'onglet le suit de nouveau quand il
+// change.
+//
+// ⚠ L'ALLURE PART ENTIÈRE dans l'action, et non champ par champ : un réglage
+// rendu au commun et un autre touché dans la même image ne se perdent pas.
+void DrawShelfLook(const StorageShelfView& shelf, const StorageShelfLook& common,
+                   const SkinArt& art, StorageWindowAction& action) {
+  ImGui::Separator();
+  ImGui::TextDisabled("%s", core::Tr("Allure de cet onglet"));
+  StorageShelfOwnLook edited = shelf.own_look;
+  const StorageShelfLook shown = ShelfLookOf(common, shelf.own_look);
+  bool touched = false;
+  const auto follow_common = [&](const char* id, auto& field) {
+    ImGui::SameLine();
+    ImGui::PushID(id);
+    ImGui::BeginDisabled(!field.has_value());
+    if (SkinSmallButton(core::Tr("Commun"), art)) {
+      field.reset();
+      touched = true;
+    }
+    ImGui::EndDisabled();
+    SkinTooltip(core::Tr("Rend ce réglage à celui de la page « Storage », commun aux onglets."));
+    ImGui::PopID();
+  };
+  ImU32 open_tint = shown.open_tint;
+  if (SkinColorSwatch(core::Tr("Teinte quand il est ouvert###teinte_ouverte"), &open_tint, art)
+          .changed) {
+    edited.open_tint = open_tint;
+    touched = true;
+  }
+  follow_common("ouverte", edited.open_tint);
+  ImU32 shut_tint = shown.shut_tint;
+  if (SkinColorSwatch(core::Tr("Teinte quand il est fermé###teinte_fermee"), &shut_tint, art)
+          .changed) {
+    edited.shut_tint = shut_tint;
+    touched = true;
+  }
+  follow_common("fermee", edited.shut_tint);
+  int size_percent = shown.size_percent;
+  ImGui::SetNextItemWidth(ImGui::GetFontSize() * kShelfNameFieldEms);
+  if (SkinSliderInt(core::Tr("Taille###taille_coffre"), &size_percent, kShelfTabLeastPercent,
+                    kShelfTabMostPercent, art, "%d %%")) {
+    edited.size_percent = size_percent;
+    touched = true;
+  }
+  follow_common("taille", edited.size_percent);
+  if (touched) {
+    action.restyled_shelf = static_cast<int>(shelf.id);
+    action.restyle = edited;
+  }
+}
+
+// LE MENU D'UN ONGLET DE COFFRE : son nom, son icône et son allure.
 //
 // 🔴 CE QUE LE SERVEUR APPELLE « Storage Alt 3 » NE DIT RIEN au joueur qui en a
 // fait son coffre à consommables. Le nom et l'icône sont donc à NOUS — aucun
@@ -81,7 +140,7 @@ struct ShelfMenuRoom {
 //
 // ⚠ UN NOM VIDE REND LE COFFRE À CELUI DU SERVEUR, et un identifiant nul lui
 // retire son icône : c'est ainsi qu'on annule l'un ou l'autre, sans bouton de
-// plus. « Réinitialiser » fait les deux d'un coup.
+// plus. « Réinitialiser » fait tout d'un coup, allure comprise.
 void DrawShelfMenu(const StorageShelfView& shelf, StorageWindowState& state, const SkinArt& art,
                    ShelfMenuRoom room, StorageWindowAction& action) {
   if (state.naming_shelf != static_cast<int>(shelf.id)) {
@@ -170,6 +229,8 @@ void DrawShelfMenu(const StorageShelfView& shelf, StorageWindowState& state, con
     ImGui::TextDisabled("%s", core::Tr("Aucune icône pour cet identifiant."));
   }
 
+  DrawShelfLook(shelf, state.shelf_look, art, action);
+
   if (SkinButton(core::Tr("Réinitialiser"), art)) {
     action.reset_shelf = static_cast<int>(shelf.id);
     state.naming_shelf = -1;
@@ -228,6 +289,50 @@ void DrawShelfMenu(const StorageShelfView& shelf, StorageWindowState& state, con
                         ScaledPixels(kShelfTileWidthPixels, scale));
 }
 
+// UN ONGLET, TEL QU'IL SE DESSINE : son allure — la sienne ou la commune —, son
+// échelle et sa taille à l'écran.
+struct ShelfTile {
+  StorageShelfLook look;
+  float scale = 1.0F;
+  ImVec2 size{};
+};
+
+[[nodiscard]] ShelfTile ShelfTileOf(const SkinArt& art, bool lying, const StorageShelfLook& common,
+                                    const StorageShelfView& shelf) {
+  ShelfTile tile{.look = ShelfLookOf(common, shelf.own_look)};
+  tile.scale = ShelfScale(tile.look);
+  tile.size = ShelfTileSize(art, lying, tile.scale);
+  return tile;
+}
+
+// Ce qu'un onglet prend sur l'axe court de la bande, et sur son axe long.
+[[nodiscard]] float AcrossOf(ImVec2 size, bool lying) { return lying ? size.y : size.x; }
+[[nodiscard]] float AlongOf(ImVec2 size, bool lying) { return lying ? size.x : size.y; }
+
+// LES ONGLETS DE LA BANDE, et leur place.
+struct ShelfTiles {
+  std::vector<ShelfTile> tiles;
+  ShelfBand band;
+};
+
+[[nodiscard]] ShelfTiles ShelfTilesOf(const SkinArt& art, bool lying,
+                                      const StorageShelfLook& common,
+                                      std::span<const StorageShelfView> shelves) {
+  ShelfTiles made;
+  made.tiles.reserve(shelves.size());
+  std::vector<ImVec2> sizes;
+  std::vector<float> scales;
+  sizes.reserve(shelves.size());
+  scales.reserve(shelves.size());
+  for (const StorageShelfView& shelf : shelves) {
+    made.tiles.push_back(ShelfTileOf(art, lying, common, shelf));
+    sizes.push_back(made.tiles.back().size);
+    scales.push_back(made.tiles.back().scale);
+  }
+  made.band = PlaceShelfBand(sizes, scales, lying);
+  return made;
+}
+
 void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, const SkinArt& art,
                   bool lying, float length, StorageWindowAction& action) {
   if (view.shelves.size() < 2) {
@@ -242,21 +347,16 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
       art.Get(lying ? SkinPiece::kTabHStorageOn : SkinPiece::kTabStorageOn);
   const SkinImage& shut_tile =
       art.Get(lying ? SkinPiece::kTabHStorageOff : SkinPiece::kTabStorageOff);
-  const StorageShelfLook& look = state.shelf_look;
-  const float scale = ShelfScale(look);
-  const ImVec2 tile = ShelfTileSize(art, lying, scale);
-  // ⚠ LES BORDS DE L'ART GROSSISSENT AVEC LUI : le recouvrement et l'encart
-  // suivent l'échelle, sans quoi deux bords épais se poseraient côte à côte.
-  const float overlap = ScaledPixels(kShelfTabOverlapPixels, scale);
-  const float inset = ScaledPixels(kShelfTileInsetPixels, scale);
-  const float label_size = ImGui::GetFontSize() * scale;
+  // 🔴 CHAQUE ONGLET A SA TAILLE : voir `PlaceShelfBand`.
+  const ShelfTiles placed = ShelfTilesOf(art, lying, state.shelf_look, view.shelves);
+  const float thickness = placed.band.thickness;
 
   // 🔴 DEBOUT, LA COLONNE EST SON PROPRE ENFANT, de la hauteur de la table
   // qu'elle longe — comme la bande des catégories. Posée dans le flux, elle
   // s'arrêterait au premier onglet et la table descendrait sans elle.
   if (!lying) {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0F, 0.0F));
-    if (!ImGui::BeginChild("coffres", ImVec2(tile.x, length), ImGuiChildFlags_None,
+    if (!ImGui::BeginChild("coffres", ImVec2(thickness, length), ImGuiChildFlags_None,
                            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
       ImGui::EndChild();
       ImGui::PopStyleVar();
@@ -265,32 +365,36 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
   }
 
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  // ⚠ LE MÊME RECOUVREMENT D'UN PIXEL QUE LES ONGLETS DE CATÉGORIE : les cadres
-  // partagent leur bord, et un espacement positif ouvrirait une rainure entre
-  // chaque. Sur l'axe de la bande, donc l'un ou l'autre selon qu'elle est
-  // couchée ou debout.
-  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
-                      lying ? ImVec2(overlap, 0.0F) : ImVec2(0.0F, overlap));
-  bool first = true;
+  // ⚠ LES ONGLETS SE POSENT À LA MAIN, et non par le flux : deux onglets de
+  // tailles différentes ne s'alignent pas sur la même ligne de base. Rien ne
+  // sépare deux éléments posés ainsi.
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0F, 0.0F));
+  const ImVec2 origin = ImGui::GetCursorScreenPos();
   ImVec2 open_min;
   ImVec2 open_max;
+  ShelfTile open_tile_look;
   bool open_shown = false;
-  for (const StorageShelfView& shelf : view.shelves) {
-    if (!first && lying) {
-      ImGui::SameLine();
-    }
-    first = false;
+  for (std::size_t rank = 0; rank < view.shelves.size(); ++rank) {
+    const StorageShelfView& shelf = view.shelves[rank];
+    const ShelfTile& tile = placed.tiles[rank];
+    const ShelfSpot& spot = placed.band.spots[rank];
+    // ⚠ L'ENCART ET LE LIBELLÉ GRANDISSENT AVEC L'ONGLET.
+    const float inset = ScaledPixels(kShelfTileInsetPixels, tile.scale);
+    const float label_size = ImGui::GetFontSize() * tile.scale;
+    const float overlap = spot.overlap;
+    const ImVec2 at(origin.x + spot.at.x, origin.y + spot.at.y);
+
     ImGui::PushID(static_cast<int>(shelf.id));
     const bool active = shelf.id == view.open_shelf;
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    const ImVec2 corner(at.x + tile.x, at.y + tile.y);
-    ImGui::InvisibleButton("coffre", tile);
+    const ImVec2 corner(at.x + tile.size.x, at.y + tile.size.y);
+    ImGui::SetCursorScreenPos(at);
+    ImGui::InvisibleButton("coffre", tile.size);
     const bool own_pixel = OwnsTabPixel(corner, lying, overlap);
     const bool hovered = ImGui::IsItemHovered() && own_pixel;
     if (ImGui::IsItemClicked() && own_pixel && !active) {
       action.chose_shelf = static_cast<int>(shelf.id);
     }
-    const ImU32 tint = active ? look.open_tint : look.shut_tint;
+    const ImU32 tint = active ? tile.look.open_tint : tile.look.shut_tint;
     if (const SkinImage& shown = active ? open_tile : shut_tile; shown.usable()) {
       into->AddImage(shown.id, at, corner, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
                      PaintedTint(tint));
@@ -304,7 +408,7 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
     // c'est le nom du joueur — ou le NUMÉRO, qui tient toujours.
     if (shelf.icon.usable()) {
       const ImVec2 middle((at.x + corner.x) * 0.5F, (at.y + corner.y) * 0.5F);
-      const float side = std::min(tile.x, tile.y) - 2.0F * inset;
+      const float side = std::min(tile.size.x, tile.size.y) - 2.0F * inset;
       into->AddImage(shelf.icon.id, ImVec2(middle.x - side * 0.5F, middle.y - side * 0.5F),
                      ImVec2(middle.x + side * 0.5F, middle.y + side * 0.5F));
     } else {
@@ -386,11 +490,17 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
     if (active) {
       open_min = at;
       open_max = corner;
+      open_tile_look = tile;
       open_shown = true;
     }
     DrawShelfMenu(shelf, state, art, room, action);
     ImGui::PopID();
   }
+  // ⚠ LA PLACE DE LA BANDE ENTIÈRE, réservée d'un bloc depuis son origine : les
+  // onglets posés à la main n'ont pas dit au flux jusqu'où elle va.
+  ImGui::SetCursorScreenPos(origin);
+  ImGui::Dummy(lying ? ImVec2(placed.band.length, thickness)
+                     : ImVec2(thickness, placed.band.length));
   ImGui::PopStyleVar();
   // LE PONT DE L'ONGLET OUVERT : il mange le bord qui le sépare de ce qu'il
   // ouvre. ⚠ SANS LUI, L'OUVERT EST FERMÉ COMME LES AUTRES — son art ouvre un
@@ -403,9 +513,10 @@ void DrawShelfRow(StorageWindowState& state, const StorageWindowView& view, cons
   // franchit l'écart jusqu'à la table, qui ne grandit pas. Et le pont prend la
   // teinte de l'onglet qu'il prolonge : gris, il trancherait sur un onglet teint.
   if (open_shown) {
-    const float border = ScaledPixels(kShelfBorderPixels, scale);
-    const float bridge_inset = ScaledPixels(kShelfBridgeInsetPixels, scale);
-    const ImU32 bridge = PaintedTint(MultiplyTint(kShelfBridgeColor, look.open_tint));
+    const float border = ScaledPixels(kShelfBorderPixels, open_tile_look.scale);
+    const float bridge_inset = ScaledPixels(kShelfBridgeInsetPixels, open_tile_look.scale);
+    const ImU32 bridge =
+        PaintedTint(MultiplyTint(kShelfBridgeColor, open_tile_look.look.open_tint));
     if (lying) {
       into->AddRectFilled(ImVec2(open_min.x + bridge_inset, open_max.y - border),
                           ImVec2(open_max.x - bridge_inset, open_max.y + kShelfBridgeOverlapPixels),
@@ -430,9 +541,45 @@ void DrawStorageShelfRow(StorageWindowState& state, const StorageWindowView& vie
   DrawShelfRow(state, view, art, lying, length, action);
 }
 
-float StorageShelfThickness(const SkinArt& art, bool lying, const StorageShelfLook& look) {
-  const ImVec2 tile = ShelfTileSize(art, lying, ShelfScale(look));
-  return lying ? tile.y : tile.x;
+float StorageShelfThickness(const SkinArt& art, bool lying, const StorageShelfLook& look,
+                            std::span<const StorageShelfView> shelves) {
+  // Sans onglet, l'épaisseur que le réglage commun donnerait.
+  if (shelves.empty()) {
+    return AcrossOf(ShelfTileSize(art, lying, ShelfScale(look)), lying);
+  }
+  return ShelfTilesOf(art, lying, look, shelves).band.thickness;
+}
+
+ShelfBand PlaceShelfBand(std::span<const ImVec2> sizes, std::span<const float> scales, bool lying) {
+  ShelfBand band;
+  const std::size_t count = std::min(sizes.size(), scales.size());
+  for (std::size_t rank = 0; rank < count; ++rank) {
+    band.thickness = std::max(band.thickness, AcrossOf(sizes[rank], lying));
+  }
+  band.spots.reserve(count);
+  float along = 0.0F;
+  for (std::size_t rank = 0; rank < count; ++rank) {
+    // ⚠ LES BORDS DE L'ART GROSSISSENT AVEC LUI : le recouvrement suit l'échelle,
+    // sans quoi deux bords épais se poseraient côte à côte. Entre deux onglets
+    // de tailles différentes, c'est celui du PLUS FIN des deux bords : le bord
+    // épais reste entier.
+    const float next_scale = rank + 1 < count ? scales[rank + 1] : scales[rank];
+    const float overlap = ScaledPixels(kShelfTabOverlapPixels, std::min(scales[rank], next_scale));
+    const float slack = band.thickness - AcrossOf(sizes[rank], lying);
+    band.spots.push_back(
+        ShelfSpot{.at = lying ? ImVec2(along, slack) : ImVec2(slack, along), .overlap = overlap});
+    // ⚠ LE DERNIER NE RECOUVRE RIEN : la bande s'arrête à son bord.
+    along += AlongOf(sizes[rank], lying) + (rank + 1 < count ? overlap : 0.0F);
+  }
+  band.length = along;
+  return band;
+}
+
+StorageShelfLook ShelfLookOf(const StorageShelfLook& common, const StorageShelfOwnLook& own) {
+  return StorageShelfLook{.open_tint = own.open_tint.value_or(common.open_tint),
+                          .shut_tint = own.shut_tint.value_or(common.shut_tint),
+                          .size_percent = std::clamp(own.size_percent.value_or(common.size_percent),
+                                                     kShelfTabLeastPercent, kShelfTabMostPercent)};
 }
 
 }  // namespace ro::ui

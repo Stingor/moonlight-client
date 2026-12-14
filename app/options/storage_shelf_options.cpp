@@ -68,7 +68,9 @@ void StorageShelfOptions::ComposeInto(std::vector<OptionRowView>& rows, bool sho
        look_.shut_tint);
   OptionRowView size = WholeSlider(
       StorageShelfRowId(StorageShelfRow::kSizePercent), Tr("Taille des onglets"),
-      Tr("En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet."),
+      Tr("En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet.\n\nCes "
+         "réglages valent pour tous les onglets ; un clic droit sur l'un d'eux lui donne sa "
+         "taille et ses teintes à lui."),
       look().size_percent, ro::ui::kShelfTabLeastPercent, ro::ui::kShelfTabMostPercent, "%.0f %%");
   size.revert = revert;
   size.revert_help = Tr("Rend aux onglets la taille de l'art du jeu.");

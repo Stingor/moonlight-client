@@ -6,11 +6,13 @@
 #include <string>
 #include <string_view>
 
+#include "ro/ui/storage_window.h"
+
 #include "game/save_folder.h"
 
 namespace moonclient {
 
-// LE NOM ET L'ICÔNE QUE LE JOUEUR DONNE À UN COFFRE.
+// LE NOM, L'ICÔNE ET L'ALLURE QUE LE JOUEUR DONNE À UN COFFRE.
 //
 // 🔴 LE SERVEUR NOMME LES SIENS, ET SES NOMS NE DISENT RIEN. Il envoie
 // « Storage Alt 3 » ; le joueur, lui, sait que c'est son coffre à consommables
@@ -24,8 +26,16 @@ struct StorageTabName {
   std::string name;
   // L'objet dont l'icône décore l'onglet, zéro pour aucune.
   std::uint32_t icon_item_id = 0;
+  // SES TEINTES ET SA TAILLE À LUI ; ce qui manque suit la page « Storage ».
+  //
+  // ⚠ RANGÉES PAR NUMÉRO COMME LE RESTE : la partition 2 et le coffre
+  // @storagealt2 partagent donc leur allure. Un serveur montre l'un ou l'autre,
+  // jamais les deux.
+  ro::ui::StorageShelfOwnLook look;
 
-  [[nodiscard]] bool told() const noexcept { return !name.empty() || icon_item_id != 0; }
+  [[nodiscard]] bool told() const noexcept {
+    return !name.empty() || icon_item_id != 0 || look.any();
+  }
 };
 
 // ⚠ UNE TABLE TRIÉE PAR NUMÉRO DE COFFRE : le fichier se relit à la main, et un
@@ -40,6 +50,9 @@ class StorageTabNames {
   void Name(std::uint8_t storage_id, std::string_view name);
   // Pose l'icône, sans toucher au nom. Zéro l'efface.
   void Decorate(std::uint8_t storage_id, std::uint32_t item_id);
+  // Pose l'allure ENTIÈRE, sans toucher au nom ni à l'icône. Une allure vide
+  // rend l'onglet au réglage commun. ⚠ LA TAILLE EST BORNÉE ICI.
+  void Restyle(std::uint8_t storage_id, const ro::ui::StorageShelfOwnLook& look);
 
   [[nodiscard]] bool empty() const noexcept { return told_.empty(); }
   [[nodiscard]] const std::map<std::uint8_t, StorageTabName>& all() const noexcept { return told_; }

@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -79,8 +80,13 @@ class GameSettings {
   }
   void NameStorageShelf(std::uint8_t storage_id, std::string_view name);
   void DecorateStorageShelf(std::uint8_t storage_id, std::uint32_t item_id);
-  // Rend le coffre à son nom de serveur et lui retire son icône, d'un seul
-  // enregistrement.
+  // SES TEINTES ET SA TAILLE À LUI, retenues aussitôt. ⚠ LE FICHIER ATTEND QUE LE
+  // JOUEUR S'ARRÊTE : un nuancier ou un curseur qu'on glisse en redonne une à
+  // chaque image. Voir `kSettingsFlushDelayMs`.
+  void RestyleStorageShelf(std::uint8_t storage_id, const ro::ui::StorageShelfOwnLook& look,
+                           std::uint32_t now_ms);
+  // Rend le coffre à son nom de serveur, lui retire son icône et son allure,
+  // d'un seul enregistrement.
   void ForgetStorageShelf(std::uint8_t storage_id);
   // BLOQUE OU DÉBLOQUE LE CLIC GAUCHE SUR CE PNJ, et écrit la liste. Rend ce
   // qu'il est DEVENU. Voir `world/blocked_npcs.h`.
@@ -242,6 +248,10 @@ class GameSettings {
   ItemLayout item_layout_;
   StorageFavorites storage_favorites_;
   StorageTabNames storage_tab_names_;
+  // QUAND ÉCRIRE L'ALLURE DES ONGLETS DE COFFRE, vide si rien n'attend. ⚠ TOUTE
+  // ÉCRITURE DU FICHIER LA VIDE : elle emporte la table entière.
+  std::optional<std::uint32_t> storage_shelves_due_ms_;
+  void SaveStorageShelves();
   // Les libellés composés — « Alt+S », « Barre 3, case 7 », « Barre 3 » — et les
   // vues qui pointent dedans.
   //

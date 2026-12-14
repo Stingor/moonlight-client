@@ -130,12 +130,24 @@ bool GameSettings::ToggleBlockedNpc(std::uint32_t id, std::string_view name) {
 
 void GameSettings::NameStorageShelf(std::uint8_t storage_id, std::string_view name) {
   storage_tab_names_.Name(storage_id, name);
-  static_cast<void>(SaveStorageTabNames(client_root_, storage_tab_names_));
+  SaveStorageShelves();
 }
 
 void GameSettings::DecorateStorageShelf(std::uint8_t storage_id, std::uint32_t item_id) {
   storage_tab_names_.Decorate(storage_id, item_id);
+  SaveStorageShelves();
+}
+
+void GameSettings::RestyleStorageShelf(std::uint8_t storage_id,
+                                       const ro::ui::StorageShelfOwnLook& look,
+                                       std::uint32_t now_ms) {
+  storage_tab_names_.Restyle(storage_id, look);
+  storage_shelves_due_ms_ = now_ms + kSettingsFlushDelayMs;
+}
+
+void GameSettings::SaveStorageShelves() {
   static_cast<void>(SaveStorageTabNames(client_root_, storage_tab_names_));
+  storage_shelves_due_ms_.reset();
 }
 
 // 🔴 UN SEUL ENREGISTREMENT POUR LES DEUX, et c'est la raison d'être de cette
@@ -145,7 +157,8 @@ void GameSettings::DecorateStorageShelf(std::uint8_t storage_id, std::uint32_t i
 void GameSettings::ForgetStorageShelf(std::uint8_t storage_id) {
   storage_tab_names_.Name(storage_id, "");
   storage_tab_names_.Decorate(storage_id, 0);
-  static_cast<void>(SaveStorageTabNames(client_root_, storage_tab_names_));
+  storage_tab_names_.Restyle(storage_id, {});
+  SaveStorageShelves();
 }
 
 void GameSettings::ForgetItemPlaces() {
@@ -560,12 +573,21 @@ void GameSettings::SetValue(GameOption which, float value, const OptionTargets& 
 void GameSettings::Tick(std::uint32_t now_ms) {
   file_.Tick(now_ms);
   options_.pages().skin_look->Tick(now_ms);
+  // ⚠ UNE DIFFÉRENCE SIGNÉE, et non une comparaison : l'horloge en
+  // millisecondes repasse par zéro au bout de 49 jours.
+  if (storage_shelves_due_ms_.has_value() &&
+      static_cast<std::int32_t>(now_ms - *storage_shelves_due_ms_) >= 0) {
+    SaveStorageShelves();
+  }
 }
 
 void GameSettings::Flush() {
   profiles_.Flush();
   file_.Flush();
   options_.pages().skin_look->Flush();
+  if (storage_shelves_due_ms_.has_value()) {
+    SaveStorageShelves();
+  }
 }
 
 }  // namespace moonclient

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <span>
+
 #include "ro/ui/skin_art.h"
 #include "ro/ui/storage_window.h"
 
@@ -36,8 +38,10 @@ void DrawStorageShelfRow(StorageWindowState& state, const StorageWindowView& vie
 // bord de la fenêtre, au-dessus de rien. C'est le symétrique exact de l'indent
 // que la rangée des coffres prend derrière une bande de catégories debout.
 //
-// ⚠ À LA TAILLE RÉGLÉE dans `look` : c'est elle que la rangée dessine.
+// ⚠ CELLE DU PLUS GRAND ONGLET : chacun peut avoir sa taille, et `look` donne
+// celle de ceux qui n'en ont pas.
 [[nodiscard]] float StorageShelfThickness(const SkinArt& art, bool lying,
-                                          const StorageShelfLook& look);
+                                          const StorageShelfLook& look,
+                                          std::span<const StorageShelfView> shelves);
 
 }  // namespace ro::ui

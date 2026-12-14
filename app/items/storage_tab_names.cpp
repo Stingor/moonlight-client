@@ -1,5 +1,6 @@
 #include "items/storage_tab_names.h"
 
+#include <algorithm>
 #include <optional>
 
 #include <yaml-cpp/yaml.h>
@@ -17,6 +18,9 @@ constexpr const char* kTabsField = "tabs";
 constexpr const char* kShelfField = "shelf";
 constexpr const char* kNameField = "name";
 constexpr const char* kIconField = "icon";
+constexpr const char* kOpenTintField = "open_tint";
+constexpr const char* kShutTintField = "shut_tint";
+constexpr const char* kSizePercentField = "size_percent";
 
 // LA LONGUEUR D'UN NOM, celle du serveur (`NAME_LENGTH` moins le NUL).
 //
@@ -33,8 +37,28 @@ constexpr const char* kFileHeader =
     "# absent, on retombe sur le sien. « icon » est l'identifiant de l'objet\n"
     "# dont l'icône décore l'onglet ; zéro, ou absent, pour aucune.\n"
     "#\n"
+    "# « open_tint » et « shut_tint » sont les teintes de l'onglet ouvert et\n"
+    "# fermé (entiers ABGR, comme ImGui) ; « size_percent » sa taille, de 100 à\n"
+    "# 250. Absents, l'onglet suit les réglages communs de la page Storage.\n"
+    "#\n"
     "# ⚠ TOUT CECI EST AU CLIENT. Le serveur ne connaît ni ces noms ni ces\n"
     "# icônes — il nomme ses coffres « Storage Alt 3 », et rien de plus.\n";
+
+// UN CHAMP QUI PEUT MANQUER : absent ou illisible, il ne dit rien, et l'onglet
+// suit le réglage commun plutôt qu'une valeur inventée.
+template <typename T>
+[[nodiscard]] std::optional<T> OptionalField(const YAML::Node& entry, const char* field) {
+  const YAML::Node value = entry[field];
+  if (!value || !value.IsScalar()) {
+    return std::nullopt;
+  }
+  // ⚠ `decode` ET NON `as` : il rend faux au lieu de lever sur « rouge » ou -3.
+  T read{};
+  if (!YAML::convert<T>::decode(value, read)) {
+    return std::nullopt;
+  }
+  return read;
+}
 
 }  // namespace
 
@@ -57,7 +81,17 @@ void StorageTabNames::Decorate(std::uint8_t storage_id, std::uint32_t item_id) {
   Forget(storage_id);
 }
 
+void StorageTabNames::Restyle(std::uint8_t storage_id, const ro::ui::StorageShelfOwnLook& look) {
+  StorageTabName told = Of(storage_id) == nullptr ? StorageTabName{} : *Of(storage_id);
+  told.look = look;
+  Put(storage_id, std::move(told));
+}
+
 void StorageTabNames::Put(std::uint8_t storage_id, StorageTabName told) {
+  if (told.look.size_percent.has_value()) {
+    told.look.size_percent = std::clamp(*told.look.size_percent, ro::ui::kShelfTabLeastPercent,
+                                        ro::ui::kShelfTabMostPercent);
+  }
   // ⚠ À LA FRONTIÈRE D'UN CARACTÈRE : un nom corrigé à la main peut porter un
   // accent juste à la coupe, et l'onglet montrerait un glyphe abîmé — que
   // l'écriture suivante graverait dans le fichier.
@@ -99,6 +133,9 @@ void LoadStorageTabNames(const std::filesystem::path& client_root, StorageTabNam
     StorageTabName told;
     told.name = entry[kNameField].as<std::string>(std::string());
     told.icon_item_id = entry[kIconField].as<std::uint32_t>(0U);
+    told.look.open_tint = OptionalField<ImU32>(entry, kOpenTintField);
+    told.look.shut_tint = OptionalField<ImU32>(entry, kShutTintField);
+    told.look.size_percent = OptionalField<int>(entry, kSizePercentField);
     if (told.told()) {
       into.Put(shelf.as<std::uint32_t>(0U) & 0xFFU, std::move(told));
     }
@@ -118,6 +155,15 @@ bool SaveStorageTabNames(const std::filesystem::path& client_root, const Storage
     }
     if (told.icon_item_id != 0) {
       out << YAML::Key << kIconField << YAML::Value << told.icon_item_id;
+    }
+    if (told.look.open_tint.has_value()) {
+      out << YAML::Key << kOpenTintField << YAML::Value << *told.look.open_tint;
+    }
+    if (told.look.shut_tint.has_value()) {
+      out << YAML::Key << kShutTintField << YAML::Value << *told.look.shut_tint;
+    }
+    if (told.look.size_percent.has_value()) {
+      out << YAML::Key << kSizePercentField << YAML::Value << *told.look.size_percent;
     }
     out << YAML::EndMap;
   }

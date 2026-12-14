@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -94,6 +95,21 @@ inline constexpr int kAnySubCategory = -1;
 // un nom, comme elle reçoit un libellé et une teinte pour un mode d'envoi ;
 // c'est `app` qui traduit ce que le monde porte, et le numéro ne lui sert qu'à
 // le lui rendre.
+// CE QU'UN ONGLET DE COFFRE RÈGLE POUR LUI SEUL : ses deux teintes et sa taille,
+// au clic droit. Un champ absent suit le réglage commun de la page « Storage » :
+// c'est lui le défaut, et le changer change tous les onglets qui ne l'ont pas
+// remplacé. ⚠ ENTIÈREMENT CLIENT, même sur une partition du serveur.
+struct StorageShelfOwnLook {
+  std::optional<ImU32> open_tint;
+  std::optional<ImU32> shut_tint;
+  std::optional<int> size_percent;
+
+  [[nodiscard]] bool any() const noexcept {
+    return open_tint.has_value() || shut_tint.has_value() || size_percent.has_value();
+  }
+  [[nodiscard]] bool operator==(const StorageShelfOwnLook&) const = default;
+};
+
 struct StorageShelfView {
   std::uint8_t id = 0;
   // LE NOM DU SERVEUR — « Storage Alt 3 ». ⚠ IL RESTE, même quand le joueur en
@@ -124,6 +140,8 @@ struct StorageShelfView {
   // n'envoie qu'à la fin de la saisie (R5).
   bool server_held = false;
   std::string_view held_name;
+  // CE QUE LE JOUEUR A RÉGLÉ POUR CET ONGLET SEUL ; le reste suit le commun.
+  StorageShelfOwnLook own_look;
 };
 
 // UNE ENTRÉE DU COMBO DES SOUS-TYPES.
@@ -245,6 +263,34 @@ struct StorageShelfLook {
   ImU32 shut_tint = IM_COL32_WHITE;
   int size_percent = kShelfTabLeastPercent;
 };
+
+// L'ALLURE DE L'ONGLET : la sienne là où il en a une, le réglage commun
+// ailleurs. ⚠ LA TAILLE EST BORNÉE ICI : le fichier peut porter n'importe quoi.
+[[nodiscard]] StorageShelfLook ShelfLookOf(const StorageShelfLook& common,
+                                           const StorageShelfOwnLook& own);
+
+// LA PLACE D'UN ONGLET DE COFFRE DANS SA BANDE, depuis l'origine de celle-ci, et
+// ce que l'onglet suivant mord sur lui (négatif : les cadres partagent leur bord).
+struct ShelfSpot {
+  ImVec2 at{};
+  float overlap = 0.0F;
+};
+
+struct ShelfBand {
+  std::vector<ShelfSpot> spots;
+  // L'axe court — celui du plus grand onglet — et l'axe long.
+  float thickness = 0.0F;
+  float length = 0.0F;
+};
+
+// LA BANDE DES COFFRES, POSÉE. `sizes` et `scales` : la taille à l'écran et
+// l'échelle de chaque onglet, dans l'ordre de la bande.
+//
+// 🔴 CHAQUE ONGLET A SA TAILLE, ET LA BANDE PREND CELLE DU PLUS GRAND. Les plus
+// petits se calent CONTRE LA TABLE — le bas d'une rangée, la droite d'une
+// colonne — : c'est de ce côté que l'onglet ouvert touche ce qu'il ouvre.
+[[nodiscard]] ShelfBand PlaceShelfBand(std::span<const ImVec2> sizes, std::span<const float> scales,
+                                       bool lying);
 
 // Ce que la fenêtre garde d'une image à l'autre.
 struct StorageWindowState {
@@ -479,6 +525,13 @@ struct StorageWindowAction {
   // l'icône se posent chacun de son côté, et deux intentions ne partent pas dans
   // la même image. Les enchaîner aurait perdu la première.
   int reset_shelf = -1;
+  // L'ALLURE QU'ON VIENT DE DONNER À UN ONGLET, ENTIÈRE : chaque champ absent
+  // suit de nouveau le réglage commun. Moins de zéro : aucun onglet.
+  //
+  // ⚠ À CHAQUE IMAGE D'UN GLISSEMENT dans un nuancier ou sur le curseur : `app`
+  // retient l'allure aussitôt et n'écrit le fichier qu'une fois le joueur arrêté.
+  int restyled_shelf = -1;
+  StorageShelfOwnLook restyle;
   // UNE CASE DU COFFRE LÂCHÉE SUR UN ONGLET-PARTITION : la case, et la partition
   // où la ranger ; moins de zéro si aucune. ⚠ RIEN NE BOUGE DANS LE COFFRE, seule
   // la marque change — c'est `app` qui le demande au serveur.

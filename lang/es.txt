@@ -611,8 +611,26 @@ tr: Desbloquear el look
 fr: Débloquer « %s » pour tout le compte : le costume « %s » ne pourra plus être échangé ni vendu. C'est définitif.
 tr: Desbloquear «%s» para toda la cuenta: el traje «%s» ya no podrá intercambiarse ni venderse. Es definitivo.
 
-fr: En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet.
-tr: En porcentaje del arte del juego. El icono y el nombre crecen con la pestaña.
+fr: En pourcentage de l'art du jeu. L'icône et le nom grandissent avec l'onglet.\n\nCes réglages valent pour tous les onglets ; un clic droit sur l'un d'eux lui donne sa taille et ses teintes à lui.
+tr: En porcentaje del arte del juego. El icono y el nombre crecen con la pestaña.\n\nEstos ajustes valen para todas las pestañas; un clic derecho en una le da su propio tamaño y sus propios tintes.
+
+fr: Allure de cet onglet
+tr: Aspecto de esta pestaña
+
+fr: Commun
+tr: Común
+
+fr: Rend ce réglage à celui de la page « Storage », commun aux onglets.
+tr: Devuelve este ajuste al de la página « Storage », común a todas las pestañas.
+
+fr: Teinte quand il est ouvert###teinte_ouverte
+tr: Tinte cuando está abierta###teinte_ouverte
+
+fr: Teinte quand il est fermé###teinte_fermee
+tr: Tinte cuando está cerrada###teinte_fermee
+
+fr: Taille###taille_coffre
+tr: Tamaño###taille_coffre
 
 fr: Il se porte sans l'item, sur tous vos personnages : clic droit.
 tr: Se lleva sin el item, en todos tus personajes: clic derecho.
