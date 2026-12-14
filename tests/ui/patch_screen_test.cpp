@@ -3,6 +3,9 @@
 
 #include "ro/ui/patch_screen.h"
 
+#include <imgui.h>
+#include <imgui_internal.h>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include "ro/ui/ui_context.h"
@@ -36,4 +39,20 @@ TEST_CASE("Mise à jour : en cours ou en échec, l'écran se dessine sans rien d
       CHECK_FALSE(answers.quit);
     }
   }
+}
+
+TEST_CASE("Mise à jour : le détail s'écrit dans sa police, et lui seul", "[ui][patch]") {
+  ro::ui::UiContext ui;
+  ui.BeginFrame(kViewport, kFrameSeconds);
+  ImFont* interface_font = ImGui::GetFont();
+  const int pushed_fonts = ImGui::GetCurrentContext()->FontStack.Size;
+  ro::ui::PatchScreenView view;
+  view.headline = "Mise à jour 1 sur 2";
+  view.detail = "data/sprite/\xEC\x95\x84\xEC\x9D\xB4\xED\x85\x9C/c_jp_ev13.spr";
+  view.detail_font = interface_font;
+  static_cast<void>(ro::ui::DrawPatchScreen(view));
+  // La police du détail s'est retirée : la suite de l'image ne l'hérite pas.
+  CHECK(ImGui::GetFont() == interface_font);
+  CHECK(ImGui::GetCurrentContext()->FontStack.Size == pushed_fonts);
+  ui.EndFrame();
 }

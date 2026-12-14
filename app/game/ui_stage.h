@@ -97,6 +97,11 @@ struct StylePreviewView;
 
 namespace moonclient {
 
+// La famille de police qui dessine le hangeul : voir system_fonts.cpp. Un nom
+// de fichier coréen s'écrit dans elle, quelle que soit la police choisie pour
+// l'interface.
+inline constexpr std::string_view kHangulFontFamily = "Malgun Gothic";
+
 class ChatTabsView;
 struct AchievementWindows;
 struct BattlegroundWindows;

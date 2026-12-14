@@ -120,8 +120,6 @@ namespace moonclient {
 namespace {
 
 constexpr const char* kPartyDisbandId = "groupe_dissolution";
-// La famille de police qui dessine le hangeul : voir system_fonts.cpp.
-constexpr std::string_view kHangulFontFamily = "Malgun Gothic";
 constexpr const char* kAdoptionId = "adoption_demande";
 
 }  // namespace

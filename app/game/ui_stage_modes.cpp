@@ -108,7 +108,10 @@ SurvivorsAsk UiStage::DrawSurvivorsOnly(const SurvivorsFrameView& view) {
 
 ro::ui::PatchScreenAnswers UiStage::DrawPatchOnly(const ro::ui::PatchScreenView& view) {
   backend_.BeginFrame(*ui_);
-  const ro::ui::PatchScreenAnswers answers = ro::ui::DrawPatchScreen(view);
+  // Le détail nomme des fichiers du jeu, souvent coréens.
+  ro::ui::PatchScreenView drawn = view;
+  drawn.detail_font = ui_->FontNamed(kHangulFontFamily, ro::ui::FontStyle::kRegular);
+  const ro::ui::PatchScreenAnswers answers = ro::ui::DrawPatchScreen(drawn);
   ui_->EndFrame();
   backend_.Draw();
   return answers;

@@ -34,13 +34,16 @@ constexpr float kFrameSeconds = 1.0F / 60.0F;
 // ⚠ LA QUESTION SE POSE À LA POLICE CUITE, pas à la source. Depuis ImGui 1.92
 // l'atlas est dynamique : `ImFont` décrit ce qu'on a chargé, et c'est
 // `ImFontBaked` — la police à une taille donnée — qui porte les glyphes.
-[[nodiscard]] bool CanDraw(unsigned int codepoint) {
-  ImFont* font = ImGui::GetFont();
+[[nodiscard]] bool CanDrawWith(ImFont* font, unsigned int codepoint) {
   if (font == nullptr) {
     return false;
   }
   ImFontBaked* baked = font->GetFontBaked(ImGui::GetFontSize());
   return baked != nullptr && baked->FindGlyphNoFallback(static_cast<ImWchar>(codepoint)) != nullptr;
+}
+
+[[nodiscard]] bool CanDraw(unsigned int codepoint) {
+  return CanDrawWith(ImGui::GetFont(), codepoint);
 }
 
 // Ce que les textes de l'interface emploient au-delà du latin-1, et que les
@@ -102,6 +105,29 @@ TEST_CASE("Police : une vraie police comble les trous", "[ui][police]") {
     INFO("U+" << std::hex << codepoint);
     CHECK(CanDraw(codepoint));
   }
+  ui.EndFrame();
+}
+
+TEST_CASE("Police : le hangeul ne se dessine que par Malgun, quelle que soit la police choisie",
+          "[ui][police]") {
+  // ⚠ C'EST CE QUI OBLIGE À NOMMER LA POLICE D'UN NOM DE FICHIER CORÉEN (écran
+  // de mise à jour, éditeur de carte) : une latine choisie pour l'interface
+  // sort le hangeul en « ? ».
+  std::error_code ignored;
+  if (!HaveCompleteFont() || !std::filesystem::exists(std::filesystem::path(kOtherFont), ignored)) {
+    SUCCEED("cette machine n'a pas les deux polices : rien à mesurer");
+    return;
+  }
+  constexpr unsigned int kHangulA = 0xC544;  // 아, la première syllabe de 아이템
+  ro::ui::UiContext ui;
+  const std::array<ro::ui::FontFamilySpec, 2> families = {
+      ro::ui::FontFamilySpec{.label = "latine", .regular = kOtherFont},
+      ro::ui::FontFamilySpec{.label = "complète", .regular = kCompleteFont}};
+  ui.UseFonts(ro::ui::FontSetup{.families = families, .chosen = 0});
+
+  ui.BeginFrame(kViewport, kFrameSeconds);
+  CHECK_FALSE(CanDraw(kHangulA));
+  CHECK(CanDrawWith(ui.FontNamed("complète", ro::ui::FontStyle::kRegular), kHangulA));
   ui.EndFrame();
 }
 

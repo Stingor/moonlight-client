@@ -2,6 +2,8 @@
 
 #include "ro/ui/skin_art.h"
 
+struct ImFont;
+
 namespace ro::ui {
 
 // L'ÉCRAN DE MISE À JOUR : le client se patche avant d'ouvrir ses archives.
@@ -21,6 +23,10 @@ struct PatchScreenView {
   const char* headline = "";
   // Le détail : le nom de l'archive, ou le motif d'un échec.
   const char* detail = "";
+  // LA POLICE DU DÉTAIL, qui doit savoir le coréen : un chemin du dossier GRF
+  // nomme des fichiers du jeu en hangeul, que la police de l'interface ne
+  // dessine pas toujours. Nulle : celle de l'interface.
+  ImFont* detail_font = nullptr;
   // L'avancement de 0 à 1, ou négatif quand il ne se mesure pas encore.
   float fraction = -1.0F;
   // Vrai : le patch s'est arrêté en échec, et le joueur choisit la suite.

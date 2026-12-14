@@ -46,7 +46,14 @@ PatchScreenAnswers DrawPatchScreen(const PatchScreenView& view) {
           view.fraction >= 0.0F ? view.fraction : -1.0F * static_cast<float>(ImGui::GetTime());
       ImGui::ProgressBar(fraction, ImVec2(-1.0F, 0.0F), "");
     }
+    if (view.detail_font != nullptr) {
+      // Taille nulle : celle du texte en cours, pour que la ligne ne saute pas.
+      ImGui::PushFont(view.detail_font, 0.0F);
+    }
     ImGui::TextWrapped("%s", view.detail);
+    if (view.detail_font != nullptr) {
+      ImGui::PopFont();
+    }
     if (view.failed) {
       ImGui::Spacing();
       answers.retry = ImGui::Button(view.retry_label);
