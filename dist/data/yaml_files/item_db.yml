@@ -127667,7 +127667,7 @@ Body:
     View: 1817
   - Id: 31620
     AegisName: C_Snow_Fox_TW
-    Name: Costume Magic Successor
+    Name: Costume Snow Fox
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1818
@@ -127825,7 +127825,7 @@ Body:
     View: 1841
   - Id: 31645
     AegisName: Costume_Side_Pony_BU
-    Name: C Side Pony Blue
+    Name: Costume Side Pony (Blue)
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1842
@@ -128559,7 +128559,7 @@ Body:
     View: 1909
   - Id: 31768
     AegisName: C_2019RTC_CeleAura_TW
-    Name: Costume 3rd Anniversary Balloon
+    Name: Costume 2019 RTC Celebration Aura
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1908
@@ -128575,7 +128575,7 @@ Body:
     View: 751
   - Id: 31770
     AegisName: Costume_Violet_Bunny_Band
-    Name: C Violet Bunny Band
+    Name: Costume Bunny Hairband (Violet)
     Type: Armor
     Locations: {Costume_Head: true}
     View: 752
@@ -128647,7 +128647,7 @@ Body:
     View: 788
   - Id: 31782
     AegisName: C_Solo_Play_Box1
-    Name: Costume Poporing Hairpin
+    Name: Costume Indifferent Solo Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 449
