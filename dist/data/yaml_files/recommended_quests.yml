@@ -1866,6 +1866,332 @@ recommended:
         ^3275f0Requisitos^000000
         Haber completado el episodio 18
         Nivel base 200 o superior
+    # Le parcours, relevé sur moon/rathena/quests/quests_19.npc et sur les
+    # instances IwinPatrol, BaggotLaboratory et ConfusedSnakesNest, qui posent
+    # ep19_main elles aussi (11 et 12, 50 et 51, 60 et 61).
+    chain:
+      title:
+        fr: Le parcours de la terre des fleurs de neige
+        en: The Land of Snow Flowers journey
+        es: El recorrido de la tierra de las flores de nieve
+      steps:
+        north_wind_guest:
+          title: Guest from the North Wind
+          episode: "19"
+          hint:
+            fr: Un villageois du Loup gris vous retient de la part de Maram ; retrouvez Elly au manoir de Varmundt, puis suivez Crux au château de Prontera.
+            en: A Gray Wolf villager holds you back on Maram's behalf; meet Elly at Varmundt's Mansion, then follow Crux to Prontera Castle.
+            es: Un aldeano del Lobo Gris te retiene de parte de Maram; reúnete con Elly en la mansión de Varmundt y luego sigue a Crux al castillo de Prontera.
+          npc: { sprite: 4_EP18_GW_MAN02, map: wolfvill, x: 223, y: 83 }
+          quests: [18145, 18146]
+          variable: ep19_main
+          done_at: 3
+          base_level: 200
+          after: [high_priest_villa]
+        guardian_box:
+          title: Guardian's Box and Invitation
+          episode: "19"
+          hint:
+            fr: Dans la chambre de Nihil, la boîte du Gardien délivre une Guardian's Invitation ; remettez-la à Ginger à bord du dirigeable, puis écoutez Lehar jusqu'à l'atterrissage en Issgard.
+            en: In Nihil's room, the Guardian's Box yields a Guardian's Invitation; hand it to Ginger aboard the airship, then listen to Lehar until you land in Issgard.
+            es: En la habitación de Nihil, la caja del Guardián entrega una Guardian's Invitation; dásela a Ginger a bordo del dirigible y escucha a Lehar hasta aterrizar en Issgard.
+          npc: { sprite: 4_EP17_NIHIL_K, map: prt_cas, x: 331, y: 343 }
+          quests: [18147, 18122, 18123, 18129, 18124]
+          variable: ep19_main
+          started_at: 3
+          done_at: 8
+          after: [north_wind_guest]
+        into_the_ice:
+          title: Into the Ice
+          episode: "19"
+          hint:
+            fr: Suivez Lehar à travers la plaine gelée jusqu'au château de glace, où les gardiens d'Issgard vous reçoivent ; parlez ensuite à Leon.
+            en: Follow Lehar across the frozen plain to the Ice Castle, where the guardians of Issgard receive you; then talk to Leon.
+            es: Sigue a Lehar por la llanura helada hasta el castillo de hielo, donde te reciben los guardianes de Issgard; después habla con Leon.
+          npc: { sprite: 4_EP19_LEHAR, map: icas_in, x: 141, y: 216 }
+          quests: [18125, 18126]
+          variable: ep19_main
+          started_at: 8
+          done_at: 10
+          after: [guardian_box]
+        iwin_scouts:
+          title: Meet the Irwin Scouts
+          episode: "19"
+          hint:
+            fr: "Engagez-vous dans la patrouille de l'Aigle auprès de son capitaine, devant le château, puis faites la ronde des Iwin en instance : vous y croiserez un étrange jeune homme."
+            en: "Sign up with the Eagle Patrol's captain outside the castle, then run the Iwin Patrol instance: you will come across a strange young man there."
+            es: "Alístate en la Patrulla del Águila con su capitán, ante el castillo, y haz la ronda de los Iwin en instancia: allí te cruzarás con un joven extraño."
+          npc: { sprite: EP19_NPC_IWIN_SR, map: icecastle, x: 23, y: 115 }
+          quests: [18127, 5972]
+          variable: ep19_main
+          started_at: 10
+          done_at: 12
+          after: [into_the_ice]
+        rgan_scroll:
+          title: Rgan Transformation Scroll
+          episode: "19"
+          hint:
+            fr: |-
+              Retrouvez le jeune homme, Lunch, sur la plaine de l'Écaille gelée : il vous donne un Rgan Transformation Scroll.
+              Rendez compte avec Horuru à Aurelie, au réfectoire du château, puis transformez-vous en Rgan au point de rendez-vous de Lazy.
+            en: |-
+              Find the young man, Lunch, on the Frozen Scale plain: he gives you a Rgan Transformation Scroll.
+              Report with Horuru to Aurelie in the castle dining hall, then transform into a Rgan at Lazy's meeting point.
+            es: |-
+              Encuentra al joven, Lunch, en la llanura de la Escama Helada: te da un Rgan Transformation Scroll.
+              Informa junto a Horuru a Aurelie, en el comedor del castillo, y luego transfórmate en Rgan en el punto de encuentro de Lazy.
+          npc: { sprite: 4_EP19_LUNCH, map: jor_back2, x: 250, y: 30 }
+          quests: [5983, 5984, 17639, 17619]
+          variable: ep19_main
+          started_at: 12
+          done_at: 16
+          after: [iwin_scouts]
+        nest_infiltration:
+          title: Snake's Nest Infiltration
+          episode: "19"
+          hint:
+            fr: "Transformé en Rgan, entrez au Nid du Serpent : Miriam vous attend près des œufs, les évêques Rgan vous font visiter, et Juncea vous soumet à son bilan de santé — il lui faut un Intermediate Rgan's Eggshell."
+            en: "Transformed into a Rgan, enter the Snake's Nest: Miriam waits near the eggs, the Rgan bishops show you around, and Juncea puts you through her health check — she needs an Intermediate Rgan's Eggshell."
+            es: "Transformado en Rgan, entra en el Nido de la Serpiente: Miriam espera junto a los huevos, los obispos Rgan te lo enseñan y Juncea te somete a su chequeo — necesita un Intermediate Rgan's Eggshell."
+          npc: { sprite: EP19_RGAN_D, map: jor_dun02, x: 263, y: 170 }
+          quests: [17620, 17621, 17622, 17623, 17624, 17625, 17626, 17627, 17628, 17629, 17630,
+                   17631]
+          variable: ep19_main
+          started_at: 16
+          done_at: 28
+          after: [rgan_scroll]
+        interim_report:
+          title: Infiltration Interim Report
+          episode: "19"
+          hint:
+            fr: Lazy vous attend dehors, puis au dirigeable amarré ; passez la garde Rgan, retrouvez Miriam à l'écloserie du bas et rendez compte à Aurelie, au château.
+            en: Lazy waits outside, then at the moored airship; get past the Rgan guard, find Miriam at the lower hatchery and report to Aurelie at the castle.
+            es: Lazy te espera fuera y luego en el dirigible amarrado; pasa la guardia Rgan, encuentra a Miriam en el criadero inferior e informa a Aurelie en el castillo.
+          npc: { sprite: 4_SCR_MT_ROBOTS, map: jor_nest, x: 82, y: 163 }
+          quests: [17632, 17633, 17634, 17635, 17636]
+          variable: ep19_main
+          started_at: 28
+          done_at: 33
+          after: [nest_infiltration]
+        vulnerability:
+          title: Vulnerability Investigation
+          episode: "19"
+          hint:
+            fr: "Lazy cherche une faille : fouillez les papiers du laboratoire de Juncea, de celui de Bagot et du poste des gardes Rgan, puis mettez vos indices en commun avec lui."
+            en: "Lazy is looking for a weak spot: search the papers in Juncea's lab, in Bagot's lab and by the Rgan guards, then share your clues with him."
+            es: "Lazy busca un punto débil: registra los papeles del laboratorio de Juncea, del de Bagot y del puesto de los guardias Rgan, y luego pon tus pistas en común con él."
+          npc: { sprite: 4_EP19_RGAN_SR3, map: jor_nest, x: 127, y: 207 }
+          quests: [17638, 16636, 16637, 16638, 16639, 16640, 16641, 16642, 16643, 16644, 16645]
+          variable: ep19_main
+          started_at: 33
+          done_at: 36
+          after: [interim_report]
+        whispering:
+          title: Whispering Silently
+          episode: "19"
+          hint:
+            fr: "Gagnez la confiance de Juncea par des douceurs : un Ice Snack des Iwin du château, puis d'autres — ou 10 Rgan's Low Grade Magic Core — avant de lui montrer le Ledger."
+            en: "Win Juncea over with sweets: an Ice Snack from the castle's Iwins, then more of them — or 10 Rgan's Low Grade Magic Core — before showing her the Ledger."
+            es: "Gánate a Juncea con dulces: un Ice Snack de los Iwin del castillo y luego más — o 10 Rgan's Low Grade Magic Core — antes de enseñarle el Ledger."
+          npc: { sprite: 4_EP19_JUNCEA, map: jor_nest, x: 31, y: 140 }
+          quests: [16646, 16647, 16648, 16649, 16650, 16651, 16652]
+          variable: ep19_main
+          started_at: 36
+          done_at: 43
+          after: [vulnerability]
+        growing_doubts:
+          title: Accumulating Doubts
+          episode: "19"
+          hint:
+            fr: |-
+              Faites le point avec Lazy et Miriam au château, puis retournez au laboratoire de Juncea : une boîte, un tube, un liquide rouge.
+              En groupe d'un seul, suivez-la dans le laboratoire de Bagot (instance) et ramenez-la à Horuru.
+            en: |-
+              Take stock with Lazy and Miriam at the castle, then go back to Juncea's lab: a box, a test tube, a red liquid.
+              In a party of one, follow her into Bagot's laboratory (instance) and bring her back to Horuru.
+            es: |-
+              Haz balance con Lazy y Miriam en el castillo y vuelve al laboratorio de Juncea: una caja, un tubo, un líquido rojo.
+              En un grupo de uno, síguela al laboratorio de Bagot (instancia) y llévasela a Horuru.
+          npc: { sprite: 4_EP19_LAZY, map: icas_in, x: 245, y: 197 }
+          quests: [16653, 16654, 16655, 16656, 16657, 16658, 16659, 16660, 16661]
+          variable: ep19_main
+          started_at: 43
+          done_at: 52
+          after: [whispering]
+        confused_nest:
+          title: Confused Snake's Nest
+          episode: "19"
+          hint:
+            fr: |-
+              Chez Horuru, Vellgunde prépare l'antidote : apportez-lui 20 Rgan's Low Grade Magic Core, puis écoutez Juncea et Aurelie.
+              Transformé, enquêtez dans l'aile du nid où règne la confusion, jusqu'à l'entrée que les Iwin abattent : l'assaut se joue en instance.
+            en: |-
+              At Horuru's house, Vellgunde works on the antidote: bring her 20 Rgan's Low Grade Magic Core, then hear out Juncea and Aurelie.
+              Transformed, investigate the wing of the nest that is in confusion, up to the entrance the Iwins tear down: the assault is an instance.
+            es: |-
+              En casa de Horuru, Vellgunde prepara el antídoto: llévale 20 Rgan's Low Grade Magic Core y escucha a Juncea y a Aurelie.
+              Transformado, investiga el ala del nido donde reina la confusión, hasta la entrada que derriban los Iwin: el asalto se juega en instancia.
+          npc: { sprite: 4_EP19_IWIN, map: icas_in, x: 247, y: 116 }
+          quests: [17640, 17641, 17642, 17643, 17644, 17645, 17646, 17647, 17648]
+          variable: ep19_main
+          started_at: 52
+          done_at: 61
+          after: [growing_doubts]
+        vanished:
+          title: Those who have disappeared
+          episode: "19"
+          hint:
+            fr: Bagot s'est retranché dans l'église du culte ; rendez compte à Aurelie, au réfectoire du château.
+            en: Bagot has holed up in the cult's church; report to Aurelie in the castle dining hall.
+            es: Bagot se ha atrincherado en la iglesia del culto; informa a Aurelie en el comedor del castillo.
+          npc: { sprite: 4_EP19_AURELIE, map: icas_in, x: 34, y: 189 }
+          quests: [17649]
+          finished_by: [17649]
+          variable: ep19_main
+          started_at: 61
+          done_at: 100
+          after: [confused_nest]
+        hideout_watch:
+          title: Find a hiding place on the ground
+          episode: "19"
+          hint:
+            fr: |-
+              Horuru cherche l'autre entrée du nid : enterrez ses 10 Super Strong Antennae sur la plaine et le glacier de l'Écaille gelée, puis rendez-lui compte devant le château.
+              L'épisode 20 ne commence qu'une fois ce compte rendu.
+            en: |-
+              Horuru is looking for the nest's other entrance: bury his 10 Super Strong Antennae across the Frozen Scale plain and glacier, then report to him outside the castle.
+              Episode 20 only starts once you have reported.
+            es: |-
+              Horuru busca la otra entrada del nido: entierra sus 10 Super Strong Antennae en la llanura y el glaciar de la Escama Helada e infórmale ante el castillo.
+              El episodio 20 solo empieza cuando le hayas informado.
+          npc: { sprite: 4_EP19_IWIN, map: icas_in, x: 32, y: 184 }
+          # Horuru n'ouvre l'épisode 20 qu'à qui porte l'attente 17662, celle
+          # que laisse le compte rendu ; il l'efface en l'ouvrant, et la
+          # quotidienne n'existe plus ensuite. Aucune quête ne reste donc
+          # achevée par le compte rendu : c'est ep20_main, dès 1, qui le dit.
+          quests: [17650, 17651, 17652, 17653, 17654, 17655, 17656, 17657, 17658, 17659, 17660,
+                   17661, 17662]
+          finished_by: [17662]
+          variable: ep20_main
+          done_at: 1
+          after: [vanished]
+        purification_saint:
+          title: Saint of Purification
+          episode: "19"
+          side: true
+          hint:
+            fr: "Voglinde vous charge d'une course : ramener de Prontera Friederike, la Sainte de la purification. Le traîneau de Hellock mène à Aldebaran."
+            en: "Voglinde sends you on an errand: bring Friederike, the Saint of Purification, back from Prontera. Hellock's sled runs to Aldebaran."
+            es: "Voglinde te encarga un recado: traer de Prontera a Friederike, la Santa de la purificación. El trineo de Hellock lleva a Aldebaran."
+          npc: { sprite: 4_EP19_VOGLINDE, map: icas_in, x: 162, y: 224 }
+          quests: [18128, 11794, 11795, 11796, 11797, 11798, 11799, 11800, 11801, 11802, 11803,
+                   11804, 11805, 11806, 11807, 11808, 11809, 11810, 11811]
+          finished_by: [11811]
+          # Leon la donne en posant ep19_main à 10.
+          variable: ep19_side_saint
+          done_at: 20
+          after: [into_the_ice]
+        frozen_sea:
+          title: Frozen Sea
+          episode: "19"
+          side: true
+          hint:
+            fr: "Surr s'inquiète de la mer gelée : relevez les pièges de chasse avec Tamarin, plongez, puis explorez la Fosse abandonnée jusqu'au fond."
+            en: "Surr worries about the frozen sea: check the hunting traps with Tamarin, dive, then explore the Abandoned Pit to its very end."
+            es: "A Surr le preocupa el mar helado: revisa las trampas de caza con Tamarin, bucea y explora la Fosa abandonada hasta el fondo."
+          npc: { sprite: 4_EP19_IWIN, map: icas_in, x: 27, y: 116 }
+          quests: [11815, 11816, 11817, 11818, 11819, 11820, 11821, 11822, 11823, 11824, 11825,
+                   11826, 11827, 11828, 11829]
+          finished_by: [11829]
+          # La fin de la Sainte pose 1 d'office : l'histoire ne commence qu'à 2,
+          # chez Surr.
+          variable: ep19_side_sea
+          started_at: 2
+          done_at: 17
+          after: [purification_saint]
+        search_for_lost:
+          title: Leon's Story
+          episode: "19"
+          side: true
+          hint:
+            fr: "Lehar cherche des bras : Leon et Miriam organisent la recherche des continentaux enlevés en Issgard."
+            en: "Lehar is looking for help: Leon and Miriam are organising the search for the mainlanders abducted in Issgard."
+            es: "Lehar busca ayuda: Leon y Miriam organizan la búsqueda de los continentales secuestrados en Issgard."
+          npc: { sprite: 4_EP19_LEHAR, map: icas_in, x: 141, y: 216 }
+          quests: [18132, 18133]
+          finished_by: [18133]
+          after: [vanished]
+        survival_way:
+          title: Special Way to Survive
+          episode: "19"
+          side: true
+          hint:
+            fr: Mimirgand vous envoie chasser les Rgan inférieurs ; rapportez-lui 10 Rgan's Low Grade Magic Core. Il faut être transformé.
+            en: Mimirgand sends you to hunt the lesser Rgans; bring him back 10 Rgan's Low Grade Magic Core. You must be transformed.
+            es: Mimirgand te manda a cazar a los Rgan inferiores; tráele 10 Rgan's Low Grade Magic Core. Hay que estar transformado.
+          npc: { sprite: 4_EP19_RGAN_SR1, map: jor_nest, x: 34, y: 79 }
+          quests: [18138]
+          # Ouverte à ep19_main 21, quand l'évêque vous a présenté au nid.
+          after_started: [nest_infiltration]
+        doctrine:
+          title: Doctrine and Preaching
+          episode: "19"
+          side: true
+          hint:
+            fr: Bernagand prêche la doctrine du culte ; allez entendre la suite chez Yuramigand, son voisin.
+            en: Bernagand preaches the cult's doctrine; go and hear the rest from Yuramigand, right next to him.
+            es: Bernagand predica la doctrina del culto; ve a escuchar el resto con Yuramigand, a su lado.
+          npc: { sprite: 4_EP19_RGAN_SR2, map: jor_nest, x: 17, y: 97 }
+          quests: [8795]
+          # Ouverte à ep19_main 21, quand l'évêque vous a présenté au nid.
+          after_started: [nest_infiltration]
+        curious_things:
+          title: Question
+          episode: "19"
+          side: true
+          hint:
+            fr: Delfanagand se pose des questions ; interrogez pour lui trois Rgan de l'écloserie, puis revenez lui répondre.
+            en: Delfanagand has questions; ask three Rgans of the hatchery for him, then come back with the answers.
+            es: Delfanagand se hace preguntas; interroga por él a tres Rgan del criadero y vuelve con las respuestas.
+          npc: { sprite: 4_EP19_RGAN_SR1, map: jor_nest, x: 239, y: 239 }
+          quests: [8793, 8799, 8800, 8801, 8802, 8803, 8804]
+          finished_by: [8793]
+          # Ouverte à ep19_main 21, quand l'évêque vous a présenté au nid.
+          after_started: [nest_infiltration]
+        old_snake:
+          title: Old Snake
+          episode: "19"
+          side: true
+          hint:
+            fr: Le vieil Arleigand réclame 15 Rgan's Low Grade Magic Core.
+            en: Old Arleigand asks for 15 Rgan's Low Grade Magic Core.
+            es: El viejo Arleigand pide 15 Rgan's Low Grade Magic Core.
+          npc: { sprite: 4_EP19_RGAN_SR3, map: jor_nest, x: 74, y: 100 }
+          quests: [8794]
+          # Ouverte à ep19_main 21, quand l'évêque vous a présenté au nid.
+          after_started: [nest_infiltration]
+      lines:
+      - key: northern_wind
+        title: { fr: Ligne du vent du nord, en: North Wind line, es: Línea del viento del norte }
+        color: "1D9E75"
+        stops: [north_wind_guest, guardian_box, into_the_ice, iwin_scouts, rgan_scroll]
+      - key: snake_nest
+        title: { fr: Ligne du Nid du Serpent, en: Snake's Nest line, es: Línea del Nido de la Serpiente }
+        color: "7F77DD"
+        stops: [nest_infiltration, interim_report, vulnerability, whispering]
+      - key: nest_in_turmoil
+        title: { fr: Ligne du nid en émoi, en: Nest in turmoil line, es: Línea del nido revuelto }
+        color: "D85A30"
+        stops: [growing_doubts, confused_nest, vanished, hideout_watch]
+      - key: issgard_stories
+        title: { fr: Ligne des histoires d'Issgard, en: Issgard stories line, es: Línea de las historias de Issgard }
+        color: "D4537E"
+        stops: [purification_saint, frozen_sea, search_for_lost]
+      - key: nest_rgans
+        title: { fr: Ligne des Rgan du nid, en: Nest Rgans line, es: Línea de los Rgan del nido }
+        color: "888780"
+        stops:
+        - [survival_way, doctrine, curious_things, old_snake]
   73:
     title:
       fr: "Épisode 20 : The Undying"
@@ -1898,12 +2224,291 @@ recommended:
     - fr: |-
         ^3275f0Conditions^000000
         Avoir achevé l'épisode 19
+        Avoir rendu compte à Horuru de la recherche de la cachette (Find a hiding place on the ground)
         Niveau de base 215 ou plus
       en: |-
         ^3275f0Prerequisites^000000
         Episode 19 complete
+        Horuru's hideout search reported (Find a hiding place on the ground)
         Base level 215 or higher
       es: |-
         ^3275f0Requisitos^000000
         Haber completado el episodio 19
+        Haber informado a Horuru de la búsqueda del escondite (Find a hiding place on the ground)
         Nivel base 215 o superior
+    # Le parcours, relevé sur moon/rathena/quests/quests_20_main.npc, sur les
+    # quotidiennes qui posent ep20_main en passant (23, 29, 30, 41, 100) et sur
+    # les instances CanyonExploration (10), DriftIceZone (33, 34), NestOfTwigs
+    # (44) et SeparateSanctuary (61).
+    chain:
+      title:
+        fr: Le parcours de The Undying
+        en: The Undying journey
+        es: El recorrido de The Undying
+      steps:
+        exploration_range:
+          title: Expand Exploration Range
+          episode: "20"
+          hint:
+            fr: "Horuru élargit les recherches : retrouvez Leon au château, puis explorez avec Lehar et Miriam l'antique canyon de glace, d'un abri à l'autre, avant de rapporter vos preuves."
+            en: "Horuru widens the search: meet Leon in the castle, then explore the Ancient Ice Canyon with Lehar and Miriam, from one safe place to the next, before bringing back your evidence."
+            es: "Horuru amplía la búsqueda: reúnete con Leon en el castillo y explora con Lehar y Miriam el antiguo cañón de hielo, de un refugio a otro, antes de traer tus pruebas."
+          npc: { sprite: 4_EP19_IWIN, map: icecastle, x: 27, y: 126 }
+          quests: [17690, 16691, 16692, 16693, 16694]
+          variable: ep20_main
+          done_at: 6
+          base_level: 215
+          after: [vanished, hideout_watch]
+        suspicious_signs:
+          title: Suspicious Signs
+          episode: "20"
+          hint:
+            fr: "Horuru soupçonne des disparitions : enquêtez au camp militaire, au pavillon et dans la ruelle, puis portez l'appareil suspect à Vellgunde."
+            en: "Horuru suspects disappearances: investigate the military camp, the lodge and the back alley, then take the suspicious device to Vellgunde."
+            es: "Horuru sospecha desapariciones: investiga el campamento militar, el albergue y el callejón, y luego llévale el aparato sospechoso a Vellgunde."
+          npc: { sprite: 4_EP19_IWIN, map: icas_in, x: 259, y: 219 }
+          quests: [16695, 16696, 16697, 16698, 16699, 16700]
+          variable: ep20_main
+          started_at: 6
+          done_at: 9
+          after: [exploration_range]
+        canyon_exploration:
+          title: Canyon Exploration
+          episode: "20"
+          hint:
+            fr: |-
+              En groupe d'un seul, partez explorer le canyon avec Lehar (instance) : un chat blanc vous y tire d'un mauvais pas.
+              De retour au château, écoutez Miriam, puis Lazy.
+            en: |-
+              In a party of one, set out to explore the canyon with Lehar (instance): a white cat gets you out of a tight spot there.
+              Back at the castle, listen to Miriam, then Lazy.
+            es: |-
+              En un grupo de uno, sal a explorar el cañón con Lehar (instancia): un gato blanco te saca allí de un apuro.
+              De vuelta en el castillo, escucha a Miriam y luego a Lazy.
+          npc: { sprite: 4_EP19_LEHAR, map: icecastle, x: 201, y: 171 }
+          quests: [16701, 16702, 16703]
+          variable: ep20_main
+          started_at: 9
+          done_at: 12
+          after: [suspicious_signs]
+        cold_war:
+          title: Era of Cold War and Espionage
+          episode: "20"
+          hint:
+            fr: "Place à l'espionnage : transformé en Rgan, rejoignez Lazy devant la porte du Nid du Serpent, et attendez avec Horuru qu'elle s'ouvre."
+            en: "Time for espionage: transformed into a Rgan, join Lazy at the door of the Snake's Nest and wait with Horuru for it to open."
+            es: "Hora de espiar: transformado en Rgan, reúnete con Lazy ante la puerta del Nido de la Serpiente y espera con Horuru a que se abra."
+          npc: { sprite: 4_EP19_RGAN_SR3, map: jor_nest, x: 36, y: 274 }
+          quests: [16704]
+          variable: ep20_main
+          started_at: 12
+          done_at: 15
+          after: [canyon_exploration]
+        rgan_lair:
+          title: Infiltrating the Lair of Lergan
+          episode: "20"
+          hint:
+            fr: "La porte s'ouvre sur les Racines du Serpent : défaites les chamans Rgan des deux étages, gagnez l'abri, puis arrêtez le stratagème avec Lazy, Miriam et Horuru."
+            en: "The door opens onto the Serpent's Roots: defeat the Rgan shamans on both floors, reach the safe place, then settle the scheme with Lazy, Miriam and Horuru."
+            es: "La puerta se abre a las Raíces de la Serpiente: derrota a los chamanes Rgan de los dos pisos, llega al refugio y ultima la estratagema con Lazy, Miriam y Horuru."
+          npc: { sprite: 4_EP19_RGAN_R1, map: jor_nest, x: 40, y: 274 }
+          quests: [17691, 17692, 17693, 17694, 17695]
+          variable: ep20_main
+          started_at: 15
+          done_at: 20
+          after: [cold_war]
+        sacred_divine:
+          title: Sacred and Divine
+          episode: "20"
+          hint:
+            fr: "Aux Racines sacrées, rendez service aux Rgan : 3 Snake Strawberry à déterrer, un Power Recovery Device à porter, jusqu'à ce qu'on vous confie davantage."
+            en: "At the Sacred Roots, run errands for the Rgans: dig up 3 Snake Strawberry, carry a Power Recovery Device, until they trust you with more."
+            es: "En las Raíces sagradas, haz recados para los Rgan: desentierra 3 Snake Strawberry, lleva un Power Recovery Device, hasta que te confíen algo más."
+          npc: { sprite: 4_EP19_RGAN_SR3, map: jor_sanct, x: 162, y: 86 }
+          quests: [17696, 17697, 17698, 17719, 17699, 17700]
+          variable: ep20_main
+          started_at: 20
+          done_at: 26
+          after: [rgan_lair]
+        rgan_trust:
+          title: Earning Lergan's Trust
+          episode: "20"
+          hint:
+            fr: |-
+              Cinq Rgan en peine vous attendent aux Racines sacrées — dont 30 Copo's Feathers pour Holesybigand et 20 Large Gray Feather pour Pamosugand.
+              Sarekgand dit ce qu'il reste à faire, puis vous ouvre la suite.
+            en: |-
+              Five Rgans in need await you at the Sacred Roots — including 30 Copo's Feathers for Holesybigand and 20 Large Gray Feather for Pamosugand.
+              Sarekgand tells you what is left to do, then lets you move on.
+            es: |-
+              Cinco Rgan en apuros te esperan en las Raíces sagradas — entre ellos 30 Copo's Feathers para Holesybigand y 20 Large Gray Feather para Pamosugand.
+              Sarekgand dice lo que falta por hacer y luego te deja seguir.
+          npc: { sprite: 4_EP19_RGAN_SR2, map: jor_sanct, x: 157, y: 171 }
+          quests: [17701, 8841, 8842, 8843, 8846, 8854, 8839, 8840]
+          variable: ep20_main
+          started_at: 26
+          done_at: 28
+          after: [sacred_divine]
+        maze_end:
+          title: Heading Towards the End of the Maze
+          episode: "20"
+          hint:
+            fr: |-
+              Devant la porte du Labyrinthe du Serpent, le surveillant vous fait nettoyer les gardiens de Jormungand.
+              Suivez la trace de Sarekgand avec Miriam et Lehar jusqu'au mur qui tremble : la zone des glaces dérivantes se joue en instance, en groupe.
+            en: |-
+              At the door of the Serpent's Maze, the supervisor has you clear out Jormungand's guardians.
+              Follow Sarekgand's trail with Miriam and Lehar to the shaky wall: the Drift Ice Zone is an instance, played with a party.
+            es: |-
+              Ante la puerta del Laberinto de la Serpiente, el supervisor te manda limpiar a los guardianes de Jormungand.
+              Sigue el rastro de Sarekgand con Miriam y Lehar hasta el muro que tiembla: la zona de hielos a la deriva se juega en instancia, en grupo.
+          npc: { sprite: 4_EP19_RGAN_SR1, map: jor_sanct, x: 22, y: 283 }
+          quests: [17702, 17703, 17704, 17705, 17706, 17707, 17708]
+          variable: ep20_main
+          started_at: 28
+          done_at: 35
+          after: [rgan_trust]
+        infiltration_report:
+          title: Report on Infiltration
+          episode: "20"
+          hint:
+            fr: Rendez compte à Lehar, puis à Leon, au château ; le plongeur Iwin vous emmènera sous la glace contre 3 Frozen Worm Shell, puis 3 Shining Seaweed Stem.
+            en: Report to Lehar, then Leon, at the castle; the Iwin diver will take you under the ice for 3 Frozen Worm Shell, then 3 Shining Seaweed Stem.
+            es: Informa a Lehar y luego a Leon en el castillo; el buzo Iwin te llevará bajo el hielo a cambio de 3 Frozen Worm Shell y después 3 Shining Seaweed Stem.
+          npc: { sprite: 4_EP19_LEHAR, map: icas_in, x: 226, y: 255 }
+          quests: [17709, 23100, 23101, 23102]
+          variable: ep20_main
+          started_at: 35
+          done_at: 40
+          after: [maze_end]
+        hidden_in_ice:
+          title: Hidden in the Ice
+          episode: "20"
+          hint:
+            fr: |-
+              Dans la zone gelée, cherchez le chat blanc avec Cororo et Leon.
+              Chef de groupe, suivez Lehar jusqu'au nid de brindilles (instance), puis retrouvez Aurelie, qui vous envoie défaire des ritualistes du culte.
+            en: |-
+              In the Frozen Zone, look for the white cat with Cororo and Leon.
+              As party leader, follow Lehar to the Nest of Twigs (instance), then join Aurelie, who sends you to defeat cult ritualists.
+            es: |-
+              En la zona helada, busca al gato blanco con Cororo y Leon.
+              Como jefe de grupo, sigue a Lehar hasta el nido de ramitas (instancia) y reúnete con Aurelie, que te manda derrotar a ritualistas del culto.
+          npc: { sprite: 4_EP19_IWIN, map: icecastle, x: 141, y: 212 }
+          quests: [23103, 23104, 23105, 23106, 23107, 23108, 23109]
+          variable: ep20_main
+          started_at: 40
+          done_at: 46
+          after: [infiltration_report]
+        serpent_maze:
+          title: The Serpent's Maze
+          episode: "20"
+          hint:
+            fr: Transformé, retrouvez Lehar dans le Labyrinthe du Serpent et recueillez les rumeurs de trois groupes de Rgan ; Miriam vous mène alors au fond du labyrinthe.
+            en: Transformed, find Lehar in the Serpent's Maze and gather the rumours from three groups of Rgans; Miriam then leads you to the far end of the maze.
+            es: Transformado, encuentra a Lehar en el Laberinto de la Serpiente y recoge los rumores de tres grupos de Rgan; Miriam te lleva entonces al fondo del laberinto.
+          npc: { sprite: 4_EP19_RGAN_R3, map: jor_maze, x: 142, y: 70 }
+          quests: [23112, 23113, 23114, 23115, 23116, 23117, 23118]
+          variable: ep20_main
+          started_at: 46
+          done_at: 50
+          after: [hidden_in_ice]
+        finding_lehar:
+          title: Finding Lehar...!
+          episode: "20"
+          hint:
+            fr: Nyar vous a tirés du piège. Faites le point avec Leon au château, puis retrouvez Lehar aux Racines du Serpent et examinez avec lui trois marques — des leurres — avant celle des Racines sacrées.
+            en: Nyar got you out of the trap. Take stock with Leon at the castle, then find Lehar at the Serpent's Roots and examine three marks with him — decoys — before the one at the Sacred Roots.
+            es: Nyar os ha sacado de la trampa. Haz balance con Leon en el castillo, encuentra a Lehar en las Raíces de la Serpiente y examina con él tres marcas — señuelos — antes de la de las Raíces sagradas.
+          npc: { sprite: 4_EP19_LEON, map: icas_in, x: 111, y: 228 }
+          quests: [18220, 18240, 18221, 18222, 18223, 18224, 18225, 18226]
+          variable: ep20_main
+          started_at: 50
+          done_at: 55
+          after: [serpent_maze]
+        sacred_roots:
+          title: Investigating the Sacred Roots
+          episode: "20"
+          hint:
+            fr: Transformé, interrogez l'évêque des Racines sacrées ; l'appel de Nyar vous emporte au nid de brindilles, où le chat blanc vous guide de proche en proche jusqu'à Leon.
+            en: Transformed, question the bishop at the Sacred Roots; Nyar's call sweeps you off to the Nest of Twigs, where the white cat guides you step by step to Leon.
+            es: Transformado, interroga al obispo de las Raíces sagradas; la llamada de Nyar te lleva al nido de ramitas, donde el gato blanco te guía paso a paso hasta Leon.
+          npc: { sprite: 4_EP19_RGAN_SR1, map: jor_sanct, x: 150, y: 207 }
+          quests: [18227, 18228, 18229, 18230, 18231]
+          variable: ep20_main
+          started_at: 55
+          done_at: 60
+          after: [finding_lehar]
+        undying_one:
+          title: The Undying One
+          episode: "20"
+          hint:
+            fr: "Nyar a isolé Lasgand dans un sanctuaire à part : en groupe, entrez-y par Aurelie (instance) et neutralisez-le, puis rendez compte à Voglinde, au château."
+            en: "Nyar has sealed Lasgand away in a separate sanctuary: with a party, enter through Aurelie (instance) and neutralise him, then report to Voglinde at the castle."
+            es: "Nyar ha aislado a Lasgand en un santuario aparte: en grupo, entra por Aurelie (instancia) y neutralízalo; después informa a Voglinde en el castillo."
+          npc: { sprite: 4_EP19_AURELIE, map: jor_twig, x: 138, y: 152 }
+          quests: [18232, 18233]
+          finished_by: [18233]
+          variable: ep20_main
+          started_at: 60
+          done_at: 100
+          after: [sacred_roots]
+        copo_base:
+          title: Koko's Secret Base
+          episode: "20"
+          side: true
+          hint:
+            fr: |-
+              Un courrier Iwin vous confie une boîte pour Friederike ; vous voilà bientôt sur les traces de Rorohu, parti hors du village.
+              Suivez ses duvets à travers les plaines gelées jusqu'à la base secrète, puis dans la mer gluante (instance), et revenez voir Laraha.
+            en: |-
+              An Iwin courier hands you a box for Friederike; soon you are on the trail of Rorohu, who has left the village.
+              Follow his fluff across the frozen plains to the secret base, then into the Sticky Sea (instance), and come back to Laraha.
+            es: |-
+              Un mensajero Iwin te confía una caja para Friederike; pronto sigues el rastro de Rorohu, que se ha ido de la aldea.
+              Sigue sus pelusas por las llanuras heladas hasta la base secreta y después al mar pegajoso (instancia), y vuelve a ver a Laraha.
+          npc: { sprite: 4_EP19_IWIN, map: icecastle, x: 109, y: 241 }
+          quests: [11928, 11929, 11930, 11931, 11932, 11933, 11934, 11935, 11936, 11937, 11938,
+                   11939, 11940, 11941, 11942, 11943, 11944, 11945, 11946, 11947]
+          finished_by: [11947]
+          # Le courrier ne demande pas l'épisode 20 commencé : le niveau, et la
+          # mer gelée finie (ep19_side_sea 17).
+          variable: ep20_sidequest_1
+          done_at: 20
+          base_level: 215
+          after: [frozen_sea]
+        new_beginning:
+          title: A New Beginning
+          episode: "20"
+          side: true
+          hint:
+            fr: Un soldat Iwin vous présente un hôte de marque, le Rgan Nadyagand, logé au château ; rapportez-lui 10 Snake Strawberry des Racines du Serpent, puis écoutez Lazy.
+            en: An Iwin soldier introduces a distinguished guest, the Rgan Nadyagand, housed at the castle; bring him 10 Snake Strawberry from the Serpent's Roots, then listen to Lazy.
+            es: Un soldado Iwin te presenta a un huésped distinguido, el Rgan Nadyagand, alojado en el castillo; llévale 10 Snake Strawberry de las Raíces de la Serpiente y luego escucha a Lazy.
+          npc: { sprite: EP19_NPC_IWIN_SY, map: icecastle, x: 46, y: 164 }
+          quests: [17712, 17713, 17714, 17715, 17716]
+          # Ouverte à ep20_main 24, au cinquième pas de l'étape des Racines
+          # sacrées. Sa dernière quête s'efface en finissant : seule la
+          # variable, à 7, dit l'histoire achevée.
+          variable: ep20_sidequest_2
+          done_at: 7
+          base_level: 215
+          after_started: [sacred_divine]
+      lines:
+      - key: ice_canyon
+        title: { fr: Ligne du canyon de glace, en: Ice Canyon line, es: Línea del cañón de hielo }
+        color: "1D9E75"
+        stops: [exploration_range, suspicious_signs, canyon_exploration, cold_war]
+      - key: serpent_roots
+        title: { fr: Ligne des Racines du Serpent, en: Serpent's Roots line, es: Línea de las Raíces de la Serpiente }
+        color: "7F77DD"
+        stops: [rgan_lair, sacred_divine, rgan_trust, maze_end, infiltration_report]
+      - key: white_cat
+        title: { fr: Ligne du Chat blanc, en: White Cat line, es: Línea del Gato blanco }
+        color: "D85A30"
+        stops: [hidden_in_ice, serpent_maze, finding_lehar, sacred_roots, undying_one]
+      - key: castle_stories
+        title: { fr: Ligne des histoires du château, en: Castle stories line, es: Línea de las historias del castillo }
+        color: "D4537E"
+        stops:
+        - [copo_base, new_beginning]
