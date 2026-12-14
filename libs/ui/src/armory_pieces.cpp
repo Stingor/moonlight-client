@@ -385,17 +385,20 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
                      ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable |
                      ImGuiTableFlags_Sortable | ImGuiTableFlags_SortTristate;
   // LA COLONNE DES GESTES A LA LARGEUR DE CE QUE LA TABLE MONTRE : « Prendre »
-  // et « Équiper » côte à côte dès qu'une pièce rangée s'y trouve, « Ranger »
-  // seul sinon — l'onglet Sur moi n'a que lui.
+  // et « Équiper » dès qu'une pièce rangée s'y trouve — l'un sous l'autre si
+  // la ligne les tient, côte à côte sinon —, « Ranger » seul ailleurs —
+  // l'onglet Sur moi n'a que lui.
+  const float row_height = ArmoryPieceRowHeight(state.pieces_detailed);
   const bool takes = std::ranges::any_of(table.order, [&view](int rank) {
     return ArmoryRowPiece(view, rank).place == ArmoryPlace::kStored;
   });
   const float store_width = SkinSmallButtonWidth(core::Tr("Ranger"), art);
-  const float gesture_width = takes ? std::max(SkinSmallButtonWidth(core::Tr("Prendre"), art) +
-                                                   ImGui::GetStyle().ItemSpacing.x +
-                                                   SkinSmallButtonWidth(core::Tr("Équiper"), art),
-                                               store_width)
-                                    : store_width;
+  const float take_width = SkinSmallButtonWidth(core::Tr("Prendre"), art);
+  const float wear_width = SkinSmallButtonWidth(core::Tr("Équiper"), art);
+  const float take_pair_width = ArmoryGesturesStacked(row_height, art)
+                                    ? std::max(take_width, wear_width)
+                                    : take_width + ImGui::GetStyle().ItemSpacing.x + wear_width;
+  const float gesture_width = takes ? std::max(take_pair_width, store_width) : store_width;
   const float place_width = ArmoryPlaceColumnWidth();
   NoteArmoryLeastWidth(state, ImGui::GetCursorScreenPos().x +
                                   ArmoryTableMargins(kArmoryColumnCount) + ArmoryStarColumnWidth() +
@@ -429,7 +432,6 @@ void DrawArmoryPieceTable(ArmoryWindowState& state, const ArmoryView& view, cons
   }
   DrawHeaders();
 
-  const float row_height = ArmoryPieceRowHeight(state.pieces_detailed);
   if (table.order.empty()) {
     ImGui::TableNextRow();
     ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kPiece));

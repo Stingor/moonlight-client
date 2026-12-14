@@ -171,6 +171,10 @@ float ArmoryPlaceColumnWidth() {
   return 3.0F * Px(kArmoryMarkRadiusPixels) + widest;
 }
 
+bool ArmoryGesturesStacked(float row_height, const SkinArt& art) {
+  return row_height >= 2.0F * SkinSmallButtonHeight(art) + ImGui::GetStyle().ItemSpacing.y;
+}
+
 void DrawArmoryDetailButton(ArmoryWindowState& state, const SkinArt& art) {
   // LE LIBELLÉ DIT CE QUE LE CLIC FERA, comme « Grouper ».
   std::array<char, 64> label = {};
@@ -646,8 +650,12 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
   if (ImGui::TableSetColumnIndex(ArmoryColumnRank(ArmoryColumn::kGesture)) &&
       gesture != RowGesture::kNone) {
     const float button_height = SkinSmallButtonHeight(art);
-    ImGui::SetCursorScreenPos(
-        ImVec2(ImGui::GetCursorScreenPos().x, cell_at.y + (row_height - button_height) * 0.5F));
+    const float button_gap = ImGui::GetStyle().ItemSpacing.y;
+    const bool stacked = gesture == RowGesture::kTake && ArmoryGesturesStacked(row_height, art);
+    const float block_height = stacked ? 2.0F * button_height + button_gap : button_height;
+    const float button_x = ImGui::GetCursorScreenPos().x;
+    const float button_top = cell_at.y + (row_height - block_height) * 0.5F;
+    ImGui::SetCursorScreenPos(ImVec2(button_x, button_top));
     std::array<char, 64> label = {};
     std::snprintf(label.data(), label.size(), "%s###geste",
                   gesture == RowGesture::kTake ? core::Tr("Prendre") : core::Tr("Ranger"));
@@ -664,11 +672,14 @@ void DrawArmoryPieceRow(const ArmoryPieceView& piece, ArmoryWindowState& state,
         SkinTooltipFormat("%s", ArmoryPlaceBarReason(refused));
       }
     }
-    // « ÉQUIPER », À CÔTÉ DE « PRENDRE » : la pièce sort, puis se porte. À
-    // côté et non dessous : deux boutons empilés ne tiennent pas dans la
-    // hauteur d'une ligne, commune à toute la table.
+    // « ÉQUIPER », SOUS « PRENDRE » quand la ligne les tient l'un sur l'autre,
+    // à côté sinon : la pièce sort, puis se porte.
     if (gesture == RowGesture::kTake) {
-      ImGui::SameLine();
+      if (stacked) {
+        ImGui::SetCursorScreenPos(ImVec2(button_x, button_top + button_height + button_gap));
+      } else {
+        ImGui::SameLine();
+      }
       std::snprintf(label.data(), label.size(), "%s###equiper", core::Tr("Équiper"));
       ImGui::BeginDisabled(!gestures_open || !piece.wearable_here);
       if (SkinSmallButton(label.data(), art)) {

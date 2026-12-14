@@ -216,6 +216,10 @@ void RefreshArmorySetOrder(ArmoryWindowState& state, const ArmoryView& view);
 // trois détaillée, deux sinon.
 [[nodiscard]] float ArmoryPieceRowHeight(bool detailed);
 
+// « PRENDRE » ET « ÉQUIPER » L'UN SOUS L'AUTRE : une ligne de `row_height`
+// tient-elle deux boutons empilés ? Sinon, côte à côte.
+[[nodiscard]] bool ArmoryGesturesStacked(float row_height, const SkinArt& art);
+
 // LA LARGEUR DE DÉPART DE LA COLONNE « OÙ » : sa pastille et le plus long des
 // endroits ordinaires d'une pièce de ce personnage. Celui d'une pièce sortie
 // par un autre porte son nom, et « Plus dans l'Inventory » est rare : la

@@ -33,6 +33,8 @@ inline constexpr float kArmoryPlainPiecePixels = 8.0F;
 inline constexpr float kSweepStepPixels = 3.0F;
 inline constexpr float kNameInsetPixels = 60.0F;
 inline constexpr float kEdgeInsetPixels = 10.0F;
+// Jusqu'où, du milieu d'une ligne, chercher deux boutons empilés.
+inline constexpr float kStackSpanPixels = 30.0F;
 // Ce qu'un glisser parcourt avant qu'ImGui le tienne pour un glisser.
 inline constexpr float kDragTravelPixels = 30.0F;
 
@@ -186,11 +188,36 @@ struct ArmoryProbe {
     return middle;
   }
 
-  // Balaie la ligne depuis la droite : un survol de la pièce SANS objet survolé
-  // est un bouton — le nom, lui, donne aussi l'objet. `passed` boutons se
-  // dépassent d'abord : une pièce rangée montre « Prendre » puis, à sa droite,
-  // « Équiper ».
+  // LE BOUTON D'UN GESTE de la ligne : `passed` boutons se dépassent d'abord.
+  // Une pièce rangée montre « Prendre » et « Équiper » côte à côte, « Équiper »
+  // à droite, ou l'un sous l'autre, « Équiper » dessous : dans les deux cas,
+  // « Équiper » est le premier. Empilés, ils laissent le milieu de la ligne
+  // libre ; on les cherche juste au-dessous, puis juste au-dessus.
   std::optional<ImVec2> FindGesture(std::uint32_t piece_no, float row_y, int passed = 0) {
+    if (const std::optional<ImVec2> side = FindGestureOnLine(piece_no, row_y, passed)) {
+      return side;
+    }
+    for (const float direction : {1.0F, -1.0F}) {
+      for (float offset = kSweepStepPixels; offset <= kStackSpanPixels;
+           offset += kSweepStepPixels) {
+        const std::optional<ImVec2> found =
+            FindGestureOnLine(piece_no, row_y + direction * offset, 0);
+        if (!found.has_value()) {
+          continue;
+        }
+        if (passed == 0) {
+          return found;
+        }
+        --passed;
+        break;
+      }
+    }
+    return std::nullopt;
+  }
+
+  // Balaie une ligne horizontale depuis la droite : un survol de la pièce SANS
+  // objet survolé est un bouton — le nom, lui, donne aussi l'objet.
+  std::optional<ImVec2> FindGestureOnLine(std::uint32_t piece_no, float row_y, int passed) {
     const ImGuiWindow& window = Window();
     bool seen_button = false;
     bool on_button = false;
