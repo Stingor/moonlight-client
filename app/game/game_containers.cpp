@@ -36,6 +36,7 @@
 #include "game/message_language.h"
 #include "game/pet_stage.h"
 #include "game/repair_stage.h"
+#include "game/skin_image_of.h"
 #include "game/spell_list_stage.h"
 #include "game/talkbox_stage.h"
 #include "game/trade_stages.h"
@@ -51,6 +52,7 @@
 #include "options/armory_options.h"
 #include "options/companion_zones_memory.h"
 #include "options/description_options.h"
+#include "options/item_tab_order_options.h"
 #include "options/option_pages.h"
 #include "quest/quest_npc_node.h"
 #include "world/actor_view.h"
@@ -187,6 +189,14 @@ void Game::StageContainers() {
   windows_.storage_view->quest_tab = storage_->quest_tab();
   windows_.storage_view->quest_tab_icon = storage_->quest_tab_icon();
   windows_.storage_view->quest_tab_icon_idle = storage_->quest_tab_icon_idle();
+  // LA LISTE QUI RÉORDONNE LES ONGLETS pose les mêmes icônes, même coffre fermé
+  // et sans onglet de quête : le joueur règle aussi ce qu'il ne voit pas encore.
+  if (pieces_.item_icons->has_value()) {
+    ro::render::ItemIcons& icons = **pieces_.item_icons;
+    settings_->options().pages().item_tab_order->NoteTabIcons(
+        ro::ui::ItemTabIcons{.pet_egg = SizedSkinImageOf(icons.GetGreyed(kPetEggTabIconItemId)),
+                             .quest = SizedSkinImageOf(icons.GetGreyed(kQuestTabIconItemId))});
+  }
   // ⚠ L'ONGLET OUVERT EST CELUI DE LA VUE : un coffre du serveur, ou la partition
   // affichée quand les onglets en sont.
   windows_.storage_view->open_shelf = storage_->open_shelf();

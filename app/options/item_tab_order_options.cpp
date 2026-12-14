@@ -54,7 +54,7 @@ void ItemTabOrderOptions::ComposeInto(std::vector<OptionRowView>& rows, ItemTabH
                                .disabled = !shown});
   rows.back().panel = [this, host](const ro::ui::SkinArt& art) {
     ro::ui::ItemTabOrder edited = order(host);
-    if (!ro::ui::DrawItemTabOrder(ro::ui::OrderableItemTabs(host), edited, art)) {
+    if (!ro::ui::DrawItemTabOrder(host, edited, art, icons_)) {
       return false;
     }
     saved_[RankOf(host)] = ro::ui::ItemTabOrderText(edited);

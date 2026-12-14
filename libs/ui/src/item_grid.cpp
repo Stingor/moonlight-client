@@ -38,63 +38,12 @@ constexpr float kTabOverlapPixels = -1.0F;
 // sur ce qu'il ouvre.
 constexpr float kTabBridgeInsetPixels = 1.0F;
 constexpr float kTabBridgeOverlapPixels = 2.0F;
-// Le corps des images d'onglet, relevé dedans : blanc pour six d'entre elles,
-// gris-bleu pour celle des favoris.
-constexpr ImU32 kTabBodyColor = IM_COL32(255, 255, 255, 255);
-constexpr ImU32 kFavoriteTabBodyColor = IM_COL32(0xD1, 0xDC, 0xE8, 255);
-
-// Ce qu'une icône posée sur un cadre d'onglet laisse de chaque bord.
-constexpr float kTabIconInsetPixels = 2.0F;
-
 // La pastille d'un onglet, aux trois quarts de celle d'une icône du menu : un
 // onglet est plus étroit qu'elle, et la pastille entière lui mangerait son image.
 constexpr float kTabNoticeDotScale = 0.75F;
 
-// LE CADRE VIERGE DES COFFRES, en texels de son image : un filet d'un texel, et
-// un corps TRANSPARENT là où les autres onglets ont le leur peint en blanc. Au
-// repos, le cadre s'arrête deux texels avant son bord ouvert — le côté de la
-// table —, ouvert il va jusqu'au bord.
-constexpr float kBlankTabFrameTexels = 1.0F;
-constexpr float kBlankTabIdleShortfallTexels = 2.0F;
-
 // Ce qu'on affiche à la place d'une icône absente.
 constexpr const char* kMissingIcon = "?";
-
-struct TabLook {
-  SkinPiece on;
-  SkinPiece off;
-};
-
-// LES DEUX TUILES D'UN ONGLET, une fois la disposition ET le fond des favoris
-// tranchés.
-//
-// 🔴 UN SEUL ENDROIT LE FAIT, et les deux passes le partagent : le dessin et la
-// MESURE de la bande. Mesurer avec une tuile et dessiner avec une autre donnerait
-// une bande taillée pour ce qu'elle ne montre pas.
-[[nodiscard]] TabLook PiecesFor(ItemTab tab, TabStripLook look) {
-  if (tab == ItemTab::kFavorite && !look.favorite_tinted) {
-    return look.lying ? TabLook{SkinPiece::kTabHFavoritePlainOn, SkinPiece::kTabHFavoritePlainOff}
-                      : TabLook{SkinPiece::kTabFavoritePlainOn, SkinPiece::kTabFavoritePlainOff};
-  }
-  return look.lying ? TabLook{ItemTabPieceLying(tab, true), ItemTabPieceLying(tab, false)}
-                    : TabLook{ItemTabPiece(tab, true), ItemTabPiece(tab, false)};
-}
-
-// LE CORPS DU CADRE VIERGE, peint sous lui comme celui des autres onglets l'est
-// dans leur image : sans lui, le fond sombre de la fenêtre passerait au travers.
-//
-// ⚠ UN RECTANGLE RENTRÉ D'UN TEXEL SUFFIT : ses coins tombent sur le filet
-// arrondi, que l'image peint par-dessus.
-void DrawBlankTabBody(ImDrawList* into, ImVec2 min, ImVec2 max, float texel, bool active,
-                      bool lying, ImU32 body) {
-  const float frame = kBlankTabFrameTexels * texel;
-  const float open_side =
-      active ? 0.0F : (kBlankTabIdleShortfallTexels + kBlankTabFrameTexels) * texel;
-  const ImVec2 from(min.x + frame, min.y + frame);
-  const ImVec2 to =
-      lying ? ImVec2(max.x - frame, max.y - open_side) : ImVec2(max.x - open_side, max.y - frame);
-  into->AddRectFilled(from, to, body);
-}
 
 // CE QU'UN ONGLET A PRIS, et ce qui s'est passé dessus.
 struct TabDrawn {
@@ -117,22 +66,15 @@ struct TabDrawn {
 TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook look,
                     float thickness) {
   const auto rank = static_cast<std::size_t>(tab);
-  const TabLook pieces = PiecesFor(tab, look);
-  const SkinImage& image = art.Get(active ? pieces.on : pieces.off);
-  // ⚠ L'ART PEUT MANQUER même quand on le demande : une installation incomplète
-  // n'a pas de tuile. On retombe alors sur le libellé, qui se lit toujours.
-  //
-  // ⚠ ET UN CADRE VIERGE SANS SON ICÔNE NE DIT PAS CE QU'IL RANGE : il retombe
-  // sur le libellé lui aussi.
-  const BlankTabIcons icons = IconsOnBlankTab(tab, look);
-  const bool blank_frame = icons.lit != nullptr;
-  const bool tile = look.images && image.usable() && (!blank_frame || icons.lit->usable());
+  // ⚠ SANS TUILE, l'onglet retombe sur son libellé, qui se lit toujours.
+  const SkinImage* const tile =
+      look.images ? PaintableItemTabTile(tab, active, art, look) : nullptr;
   const char* const label = ItemTabLabel(tab);
 
   float length = ImGui::GetFrameHeight();
-  if (tile) {
-    length = look.lying ? thickness * image.width / image.height
-                        : thickness * image.height / image.width;
+  if (tile != nullptr) {
+    length = look.lying ? thickness * tile->width / tile->height
+                        : thickness * tile->height / tile->width;
   } else if (look.lying) {
     length = ImGui::CalcTextSize(label).x + 2.0F * ImGui::GetStyle().FramePadding.x;
   }
@@ -147,21 +89,8 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   drawn.clicked = ImGui::IsItemClicked() && own_pixel;
   const bool hovered = ImGui::IsItemHovered() && own_pixel;
   ImDrawList* const into = ImGui::GetWindowDrawList();
-  if (tile) {
-    if (blank_frame) {
-      DrawBlankTabBody(into, drawn.min, drawn.max, size.x / static_cast<float>(image.width), active,
-                       look.lying,
-                       PaintedTint(MultiplyTint(kTabBodyColor, art.look().item_tab_tint)));
-    }
-    into->AddImage(image.id, drawn.min, drawn.max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
-                   PaintedTint(art.look().item_tab_tint));
-    if (blank_frame) {
-      const SkinImage& icon = active || !icons.idle->usable() ? *icons.lit : *icons.idle;
-      const ImVec2 middle((drawn.min.x + drawn.max.x) * 0.5F, (drawn.min.y + drawn.max.y) * 0.5F);
-      const float half = std::min(size.x, size.y) * 0.5F - kTabIconInsetPixels;
-      into->AddImage(icon.id, ImVec2(middle.x - half, middle.y - half),
-                     ImVec2(middle.x + half, middle.y + half));
-    }
+  if (tile != nullptr) {
+    PaintItemTabTile(into, tab, active, art, look, *tile, drawn.min, drawn.max);
   } else {
     into->AddRectFilled(drawn.min, drawn.max, active ? art.look().active_tab : art.look().idle_tab);
     // Le libellé est centré sur les deux axes. Debout, la bande a été taillée
@@ -182,7 +111,7 @@ TabDrawn DrawOneTab(ItemTab tab, bool active, const SkinArt& art, TabStripLook l
   }
   // ⚠ L'INFOBULLE NE DIT QUE CE QUE LA TUILE TAIT : en mode texte, le nom est
   // déjà écrit sur l'onglet, et la répéter au survol serait du bruit.
-  if (hovered && tile) {
+  if (hovered && tile != nullptr) {
     SkinTooltip(label);
   }
   // ⚠ LA CIBLE SE POSE SUR LE DERNIER ÉLÉMENT SOUMIS, donc juste après le bouton
@@ -467,7 +396,7 @@ float ItemTabsThickness(const SkinArt& art, std::span<const ItemTab> tabs, TabSt
   }
   float thickest = 0.0F;
   for (const ItemTab tab : tabs) {
-    const TabLook pieces = PiecesFor(tab, look);
+    const ItemTabTilePieces pieces = ItemTabPiecesFor(tab, look);
     const SkinImage& on = art.Get(pieces.on);
     const SkinImage& off = art.Get(pieces.off);
     thickest = std::max(thickest, look.lying ? on.height : on.width);

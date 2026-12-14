@@ -51,10 +51,6 @@ namespace {
 // texte que le joueur relit : la traduire la rendrait inconnue de lui.
 constexpr const char* kOpenStorageCommand = "@storage";
 
-// L'ŒUF QUE L'ONGLET DES ŒUFS MONTRE : celui du Poring, le premier de la table
-// et le plus reconnaissable.
-constexpr std::uint32_t kPetEggTabIconItemId = 9001;
-
 // LE COFFRE QU'UNE BASCULE OUVRE : le PRINCIPAL quand le personnage y a droit,
 // le premier de sa liste sinon.
 //

@@ -48,6 +48,10 @@ struct StorageGlance {
 // « TOUTES LES PARTITIONS » : aucune case n'est écartée pour sa partition.
 inline constexpr int kEveryPartition = -1;
 
+// L'ŒUF QUE L'ONGLET DES ŒUFS MONTRE : celui du Poring, le premier de la table
+// et le plus reconnaissable.
+inline constexpr std::uint32_t kPetEggTabIconItemId = 9001;
+
 // LA PARTITION DONT LES CASES SE MONTRENT, ou `kEveryPartition`.
 //
 // 🔴 L'ONGLET DES FAVORIS MONTRE TOUT LE COFFRE (R5) : sa pastille compte tout

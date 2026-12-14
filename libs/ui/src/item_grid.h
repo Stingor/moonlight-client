@@ -6,6 +6,7 @@
 
 #include <imgui.h>
 
+#include "ro/render/skin_pieces.h"
 #include "ro/ui/chat_link.h"
 #include "ro/ui/inventory_window.h"
 #include "ro/ui/shortcut_bar.h"
@@ -265,6 +266,38 @@ struct BlankTabIcons {
   const SkinImage* idle = nullptr;
 };
 [[nodiscard]] BlankTabIcons IconsOnBlankTab(ItemTab tab, const TabStripLook& look);
+
+// Le corps des images d'onglet, relevé dedans : blanc pour six d'entre elles,
+// gris-bleu pour celle des favoris.
+inline constexpr ImU32 kTabBodyColor = IM_COL32(255, 255, 255, 255);
+inline constexpr ImU32 kFavoriteTabBodyColor = IM_COL32(0xD1, 0xDC, 0xE8, 255);
+
+// LES DEUX TUILES D'UN ONGLET, une fois la disposition ET le fond des favoris
+// tranchés.
+//
+// 🔴 UN SEUL ENDROIT LE FAIT, et toutes les passes le partagent : le dessin et
+// la MESURE de la bande, et la liste qui réordonne les onglets. Mesurer avec une
+// tuile et dessiner avec une autre donnerait une bande taillée pour ce qu'elle
+// ne montre pas.
+struct ItemTabTilePieces {
+  render::SkinPiece on;
+  render::SkinPiece off;
+};
+[[nodiscard]] ItemTabTilePieces ItemTabPiecesFor(ItemTab tab, const TabStripLook& look);
+
+// LA TUILE QUE L'ONGLET PEINT, ou nulle : l'art peut manquer même quand on le
+// demande — une installation incomplète n'a pas de tuile —, et un cadre vierge
+// sans son icône ne dit pas ce qu'il range. L'appelant retombe alors sur le
+// libellé.
+//
+// ⚠ UNE VUE DANS `art` : elle ne lui survit pas.
+[[nodiscard]] const SkinImage* PaintableItemTabTile(ItemTab tab, bool active, const SkinArt& art,
+                                                    const TabStripLook& look);
+
+// PEINT `tile` — ce que `PaintableItemTabTile` a rendu — dans [min, max], sous
+// la teinte des onglets, et sur un cadre vierge son corps et son icône.
+void PaintItemTabTile(ImDrawList* into, ItemTab tab, bool active, const SkinArt& art,
+                      const TabStripLook& look, const SkinImage& tile, ImVec2 min, ImVec2 max);
 
 // L'ÉPAISSEUR DE LA BANDE : sa largeur si elle est debout, sa hauteur si elle
 // est couchée. C'est l'axe IMPOSÉ — l'autre se déduit, onglet par onglet, du

@@ -53,13 +53,22 @@ void MoveItemTab(ItemTabOrder& order, std::size_t from, std::size_t to);
 // punirait plus que la faute.
 [[nodiscard]] ItemTabOrder ParseItemTabOrder(std::string_view text);
 
-// L'ÉDITEUR, DANS UNE PAGE D'OPTIONS : les onglets de `offered`, rangés selon
-// `order`, une ligne chacun. On en déplace un en tirant sa ligne sur une autre,
-// ou par ses deux flèches.
+// LES ICÔNES QUE LES ONGLETS DES ŒUFS ET DE QUÊTE POSENT SUR LE CADRE VIERGE,
+// au repos. L'installation ne leur dessine pas de tuile : ce sont des icônes
+// d'objets, qu'`app` charge. Absente, la ligne de l'onglet n'a pas d'image.
+struct ItemTabIcons {
+  SkinImage pet_egg;
+  SkinImage quest;
+};
+
+// L'ÉDITEUR, DANS UNE PAGE D'OPTIONS : les onglets que la fenêtre de `host` peut
+// montrer, rangés selon `order`, une ligne chacun, sous la tuile que la fenêtre
+// leur donne. On en déplace un en tirant sa ligne sur une autre, ou par ses
+// deux flèches.
 //
 // Rend vrai quand l'ordre a changé ; `order` porte alors la liste ENTIÈRE, si
 // bien qu'un onglet absent de l'ancien ordre y est désormais nommé.
-[[nodiscard]] bool DrawItemTabOrder(std::span<const ItemTab> offered, ItemTabOrder& order,
-                                    const SkinArt& art);
+[[nodiscard]] bool DrawItemTabOrder(ItemTabHost host, ItemTabOrder& order, const SkinArt& art,
+                                    const ItemTabIcons& icons);
 
 }  // namespace ro::ui

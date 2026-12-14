@@ -13,6 +13,7 @@
 #include "ro/ui/skin_widgets.h"
 #include "ro/ui/storage_window.h"
 
+#include "item_grid.h"
 #include "ui_scale.h"
 
 namespace ro::ui {
@@ -92,34 +93,38 @@ void Append(ItemTabOrder& order, ItemTab tab) {
   return text.substr(first, text.find_last_not_of(kBlanks) - first + 1);
 }
 
-// ⚠ LES DEUX ONGLETS SANS TUILE À EUX : l'installation ne leur donne que le
-// cadre vierge des coffres, et leur icône vient de la fenêtre. Un cadre vide
-// dans la liste ne dirait rien ; leur nom suffit.
-[[nodiscard]] bool HasOwnTile(ItemTab tab) {
-  return tab != ItemTab::kPetEgg && tab != ItemTab::kQuest;
+// L'ALLURE DES TUILES DE LA LISTE : celle de la bande debout de la fenêtre.
+//
+// ⚠ LE COFFRE PREND LE CŒUR SUR FOND BLANC, comme sa bande : voir
+// `TabStripLook::favorite_tinted`. ⚠ L'ICÔNE AU REPOS SERT AUSSI D'ICÔNE ALLUMÉE :
+// la liste ne montre que des onglets au repos, mais une tuile de cadre vierge ne
+// se peint pas sans icône allumée.
+[[nodiscard]] TabStripLook ListTileLook(ItemTabHost host, const ItemTabIcons& icons) {
+  return TabStripLook{.favorite_tinted = host != ItemTabHost::kStorage,
+                      .pet_egg_icon = icons.pet_egg,
+                      .pet_egg_icon_idle = icons.pet_egg,
+                      .quest_icon = icons.quest,
+                      .quest_icon_idle = icons.quest};
 }
 
-// LA TUILE DEBOUT DE L'ONGLET AU REPOS, dans un carré de la hauteur d'une
-// ligne : c'est elle que le joueur reconnaît dans la fenêtre.
-void DrawTabTile(ItemTab tab, const SkinArt& art) {
+// LA TUILE DEBOUT DE L'ONGLET AU REPOS, telle que la fenêtre la peint, dans un
+// carré de la hauteur d'une ligne : c'est elle que le joueur reconnaît. Sans
+// tuile, le carré reste vide et les libellés restent alignés.
+void DrawTabTile(ItemTab tab, const SkinArt& art, const TabStripLook& look) {
   const float side = ImGui::GetFrameHeight();
   const ImVec2 at = ImGui::GetCursorScreenPos();
   ImGui::Dummy(ImVec2(side, side));
-  if (!HasOwnTile(tab)) {
-    return;
-  }
-  const SkinImage& tile = art.Get(ItemTabPiece(tab, /*active=*/false));
-  if (!tile.usable()) {
+  const SkinImage* const tile = PaintableItemTabTile(tab, /*active=*/false, art, look);
+  if (tile == nullptr) {
     return;
   }
   // ⚠ AJUSTÉE SANS DÉFORMER : le sens le plus serré fixe l'échelle des deux.
-  const float fit = std::min(side / tile.width, side / tile.height);
-  const ImVec2 half(tile.width * fit * 0.5F, tile.height * fit * 0.5F);
+  const float fit = std::min(side / tile->width, side / tile->height);
+  const ImVec2 half(tile->width * fit * 0.5F, tile->height * fit * 0.5F);
   const ImVec2 middle(at.x + side * 0.5F, at.y + side * 0.5F);
-  ImGui::GetWindowDrawList()->AddImage(tile.id, ImVec2(middle.x - half.x, middle.y - half.y),
-                                       ImVec2(middle.x + half.x, middle.y + half.y),
-                                       ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
-                                       ImGui::GetColorU32(IM_COL32_WHITE));
+  PaintItemTabTile(ImGui::GetWindowDrawList(), tab, /*active=*/false, art, look, *tile,
+                   ImVec2(middle.x - half.x, middle.y - half.y),
+                   ImVec2(middle.x + half.x, middle.y + half.y));
 }
 
 struct TabMove {
@@ -192,8 +197,10 @@ ItemTabOrder ParseItemTabOrder(std::string_view text) {
   return order;
 }
 
-bool DrawItemTabOrder(std::span<const ItemTab> offered, ItemTabOrder& order, const SkinArt& art) {
-  ItemTabOrder arranged = ArrangeItemTabs(offered, order);
+bool DrawItemTabOrder(ItemTabHost host, ItemTabOrder& order, const SkinArt& art,
+                      const ItemTabIcons& icons) {
+  ItemTabOrder arranged = ArrangeItemTabs(OrderableItemTabs(host), order);
+  const TabStripLook look = ListTileLook(host, icons);
   std::optional<TabMove> move;
   const float gap = ImGui::GetStyle().ItemInnerSpacing.x;
   for (std::size_t rank = 0; rank < arranged.count; ++rank) {
@@ -212,7 +219,7 @@ bool DrawItemTabOrder(std::span<const ItemTab> offered, ItemTabOrder& order, con
     }
     ImGui::EndDisabled();
     ImGui::SameLine(0.0F, gap);
-    DrawTabTile(tab, art);
+    DrawTabTile(tab, art, look);
     ImGui::SameLine(0.0F, gap);
     // ⚠ LA LIGNE A LA HAUTEUR DES FLÈCHES : un libellé à la hauteur du texte
     // laisserait entre deux lignes un jour où le lâcher ne prend pas.

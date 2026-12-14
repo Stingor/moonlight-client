@@ -8,6 +8,8 @@
 
 #include "ro/render/skin_pieces.h"
 #include "ro/ui/inventory_window.h"
+#include "ro/ui/skin_art.h"
+#include "ro/ui/skin_look.h"
 
 #include "item_grid.h"
 
@@ -15,6 +17,16 @@ namespace ro::ui {
 namespace {
 
 using render::SkinPiece;
+
+// Ce qu'une icône posée sur un cadre d'onglet laisse de chaque bord.
+constexpr float kTabIconInsetPixels = 2.0F;
+
+// LE CADRE VIERGE DES COFFRES, en texels de son image : un filet d'un texel, et
+// un corps TRANSPARENT là où les autres onglets ont le leur peint en blanc. Au
+// repos, le cadre s'arrête deux texels avant son bord ouvert — le côté de la
+// table —, ouvert il va jusqu'au bord.
+constexpr float kBlankTabFrameTexels = 1.0F;
+constexpr float kBlankTabIdleShortfallTexels = 2.0F;
 
 struct TabLook {
   SkinPiece on;
@@ -68,7 +80,64 @@ const std::array<TabLook, kItemTabCount>& LyingTabLooks() {
   return looks;
 }
 
+// LE CORPS DU CADRE VIERGE, peint sous lui comme celui des autres onglets l'est
+// dans leur image : sans lui, le fond sombre de la fenêtre passerait au travers.
+//
+// ⚠ UN RECTANGLE RENTRÉ D'UN TEXEL SUFFIT : ses coins tombent sur le filet
+// arrondi, que l'image peint par-dessus.
+void DrawBlankTabBody(ImDrawList* into, ImVec2 min, ImVec2 max, float texel, bool active,
+                      bool lying, ImU32 body) {
+  const float frame = kBlankTabFrameTexels * texel;
+  const float open_side =
+      active ? 0.0F : (kBlankTabIdleShortfallTexels + kBlankTabFrameTexels) * texel;
+  const ImVec2 from(min.x + frame, min.y + frame);
+  const ImVec2 to =
+      lying ? ImVec2(max.x - frame, max.y - open_side) : ImVec2(max.x - open_side, max.y - frame);
+  into->AddRectFilled(from, to, body);
+}
+
 }  // namespace
+
+ItemTabTilePieces ItemTabPiecesFor(ItemTab tab, const TabStripLook& look) {
+  if (tab == ItemTab::kFavorite && !look.favorite_tinted) {
+    return look.lying
+               ? ItemTabTilePieces{SkinPiece::kTabHFavoritePlainOn,
+                                   SkinPiece::kTabHFavoritePlainOff}
+               : ItemTabTilePieces{SkinPiece::kTabFavoritePlainOn, SkinPiece::kTabFavoritePlainOff};
+  }
+  return look.lying ? ItemTabTilePieces{ItemTabPieceLying(tab, true), ItemTabPieceLying(tab, false)}
+                    : ItemTabTilePieces{ItemTabPiece(tab, true), ItemTabPiece(tab, false)};
+}
+
+const SkinImage* PaintableItemTabTile(ItemTab tab, bool active, const SkinArt& art,
+                                      const TabStripLook& look) {
+  const ItemTabTilePieces pieces = ItemTabPiecesFor(tab, look);
+  const SkinImage& image = art.Get(active ? pieces.on : pieces.off);
+  const BlankTabIcons icons = IconsOnBlankTab(tab, look);
+  if (!image.usable() || (icons.lit != nullptr && !icons.lit->usable())) {
+    return nullptr;
+  }
+  return &image;
+}
+
+void PaintItemTabTile(ImDrawList* into, ItemTab tab, bool active, const SkinArt& art,
+                      const TabStripLook& look, const SkinImage& tile, ImVec2 min, ImVec2 max) {
+  const BlankTabIcons icons = IconsOnBlankTab(tab, look);
+  const bool blank_frame = icons.lit != nullptr;
+  if (blank_frame) {
+    DrawBlankTabBody(into, min, max, (max.x - min.x) / tile.width, active, look.lying,
+                     PaintedTint(MultiplyTint(kTabBodyColor, art.look().item_tab_tint)));
+  }
+  into->AddImage(tile.id, min, max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
+                 PaintedTint(art.look().item_tab_tint));
+  if (blank_frame) {
+    const SkinImage& icon = active || !icons.idle->usable() ? *icons.lit : *icons.idle;
+    const ImVec2 middle((min.x + max.x) * 0.5F, (min.y + max.y) * 0.5F);
+    const float half = std::min(max.x - min.x, max.y - min.y) * 0.5F - kTabIconInsetPixels;
+    into->AddImage(icon.id, ImVec2(middle.x - half, middle.y - half),
+                   ImVec2(middle.x + half, middle.y + half));
+  }
+}
 
 render::SkinPiece ItemTabPiece(ItemTab tab, bool active) {
   const TabLook& look = TabLooks()[static_cast<std::size_t>(tab)];

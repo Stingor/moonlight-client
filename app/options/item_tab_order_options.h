@@ -51,9 +51,14 @@ class ItemTabOrderOptions {
   // c'est ici qu'il se trie. Vide : l'ordre du client.
   [[nodiscard]] ro::ui::ItemTabOrder order(ro::ui::ItemTabHost host) const;
 
+  // LES ICÔNES DES ŒUFS ET DE QUÊTE, que la liste pose comme la fenêtre. ⚠ À
+  // CHAQUE IMAGE : un habillage qui change détruit les textures d'icônes.
+  void NoteTabIcons(const ro::ui::ItemTabIcons& icons) { icons_ = icons; }
+
  private:
   // TEL QUE LE FICHIER L'ÉCRIT, une chaîne par fenêtre. Voir `ItemTabOrderText`.
   std::array<std::string, kItemTabHostCount> saved_;
+  ro::ui::ItemTabIcons icons_;
 };
 
 }  // namespace moonclient
