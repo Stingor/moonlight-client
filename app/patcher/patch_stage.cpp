@@ -185,8 +185,11 @@ ro::core::Result<PatchStageEnd> RunPatchStage(ClientShell& shell,
       const PatchProgress progress = board.Snapshot();
       if (finished && progress.phase == PatchPhase::kDone && result.outcome.has_value() &&
           result.outcome->has_value()) {
-        ro::core::LogInfo("patcher : à jour, {} patch(s) appliqué(s), {} fichier(s) du miroir",
-                          (*result.outcome)->applied_patches, (*result.outcome)->mirrored_files);
+        ro::core::LogInfo(
+            "patcher : à jour, {} patch(s) appliqué(s), {} fichier(s) rangé(s) et {} retiré(s) "
+            "dans la GRF, {} fichier(s) du miroir",
+            (*result.outcome)->applied_patches, (*result.outcome)->grf_packed_files,
+            (*result.outcome)->grf_removed_files, (*result.outcome)->mirrored_files);
         return (*result.outcome)->restart_needed ? PatchStageEnd::kRestart
                                                  : PatchStageEnd::kUpToDate;
       }

@@ -40,6 +40,11 @@ class GrfWriter {
                                                  std::span<const std::uint8_t> zlib_stream,
                                                  std::uint32_t real_size);
 
+  // Ajoute un fichier DÉCOMPRESSÉ, que l'écrivain compresse au niveau maximal
+  // de zlib.
+  [[nodiscard]] core::Result<void> AddFile(std::string_view name,
+                                           std::span<const std::uint8_t> content);
+
   // Recopie une entrée d'une autre archive telle quelle : octets bruts sur sa
   // taille alignée, drapeaux compris. C'est ce qui garde une entrée chiffrée
   // intacte sans savoir la lire.

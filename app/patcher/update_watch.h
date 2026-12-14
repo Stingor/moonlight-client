@@ -20,9 +20,10 @@ inline constexpr std::chrono::minutes kUpdateCheckPeriod{15};
 
 // LE SERVEUR PUBLIE-T-IL PLUS NEUF QUE L'INSTALLATION ?
 //
-// Vrai quand la chaîne a un patch au-delà du dernier appliqué, ou quand le
-// miroir publie un fichier absent, d'une autre taille, ou d'une autre
-// empreinte que celle que le cache du miroir retient pour lui.
+// Vrai quand la chaîne a un patch au-delà du dernier appliqué, quand le
+// dossier GRF publie autre chose que ce que la GRF porte (`GrfFolderHasNewer`),
+// ou quand le miroir publie un fichier absent, d'une autre taille, ou d'une
+// autre empreinte que celle que le cache du miroir retient pour lui.
 //
 // 🔴 RIEN NE SE TÉLÉCHARGE NI NE SE HACHE : seules la liste et le manifeste
 // passent sur le réseau, et un fichier dont le cache ne dit plus rien de sûr

@@ -17,6 +17,7 @@
 #include "ro/core/sha256.h"
 
 #include "fake_patch_fetcher.h"
+#include "patcher/grf_folder_manifest.h"
 #include "patcher/mirror_cache.h"
 #include "patcher/mirror_manifest.h"
 #include "support/temp_directory.h"
@@ -230,13 +231,18 @@ TEST_CASE("Miroir : la chaîne passe d'abord, puis le miroir, et le compte rendu
   mirror.fetcher.served[kListUrl] = "";
   mirror.Publish("table.lua", "return {}");
   mirror.fetcher.served[kManifestUrl] = mirror.manifest;
+  // Un serveur qui ne connaît pas le dossier GRF rend le manifeste ordinaire.
+  const std::string grf_folder_url = moonclient::patcher::GrfFolderManifestUrl(kManifestUrl);
+  mirror.fetcher.served[grf_folder_url] = mirror.manifest;
   PatchProgressBoard board;
   const auto outcome = RunPatches(mirror.Settings(), mirror.fetcher, board, std::stop_token());
   REQUIRE(outcome.has_value());
   CHECK(outcome->applied_patches == 0);
+  CHECK(outcome->grf_packed_files == 0);
   CHECK(outcome->mirrored_files == 1);
   CHECK(board.Snapshot().phase == moonclient::patcher::PatchPhase::kDone);
-  REQUIRE(mirror.fetcher.requested.size() == 3);
+  REQUIRE(mirror.fetcher.requested.size() == 4);
   CHECK(mirror.fetcher.requested[0] == kListUrl);
-  CHECK(mirror.fetcher.requested[1] == kManifestUrl);
+  CHECK(mirror.fetcher.requested[1] == grf_folder_url);
+  CHECK(mirror.fetcher.requested[2] == kManifestUrl);
 }

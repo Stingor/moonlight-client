@@ -29,12 +29,17 @@ constexpr std::uint64_t kU32Limit = std::numeric_limits<std::uint32_t>::max();
   return (size + kAlignmentBytes - 1) / kAlignmentBytes * kAlignmentBytes;
 }
 
-[[nodiscard]] Result<std::vector<std::uint8_t>> Deflated(std::span<const std::uint8_t> input) {
+// `what` nomme ce qui se compresse, pour l'erreur.
+[[nodiscard]] Result<std::vector<std::uint8_t>> Deflated(std::span<const std::uint8_t> input,
+                                                         std::string_view what) {
+  if (input.size() > kU32Limit) {
+    return Fail(ErrorCode::kInvalidArgument, std::string(what) + " : trop grand pour une GRF 2.0");
+  }
   uLongf bound = compressBound(static_cast<uLong>(input.size()));
   std::vector<std::uint8_t> output(bound);
   if (compress2(output.data(), &bound, input.data(), static_cast<uLong>(input.size()),
                 Z_BEST_COMPRESSION) != Z_OK) {
-    return Fail(ErrorCode::kCorruptData, "zlib a refusé de compresser la table");
+    return Fail(ErrorCode::kCorruptData, "zlib a refusé de compresser " + std::string(what));
   }
   output.resize(bound);
   return output;
@@ -98,6 +103,14 @@ Result<void> GrfWriter::AddCompressed(std::string_view name,
   return Append(name, entry, zlib_stream);
 }
 
+Result<void> GrfWriter::AddFile(std::string_view name, std::span<const std::uint8_t> content) {
+  auto stream = Deflated(content, name);
+  if (!stream) {
+    return std::unexpected(stream.error());
+  }
+  return AddCompressed(name, *stream, static_cast<std::uint32_t>(content.size()));
+}
+
 Result<void> GrfWriter::AddRaw(std::string_view name, const GrfEntry& entry,
                                std::span<const std::uint8_t> aligned_bytes) {
   if (aligned_bytes.size() > entry.aligned_size ||
@@ -109,7 +122,7 @@ Result<void> GrfWriter::AddRaw(std::string_view name, const GrfEntry& entry,
 }
 
 Result<void> GrfWriter::Finish() {
-  auto compressed_table = Deflated(table_);
+  auto compressed_table = Deflated(table_, "la table");
   if (!compressed_table) {
     return std::unexpected(compressed_table.error());
   }

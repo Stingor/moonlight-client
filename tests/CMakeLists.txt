@@ -1459,6 +1459,8 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/archive_replacement_test.cpp
         app/background_fetch_test.cpp
         app/background_manifest_test.cpp
+        app/grf_folder_manifest_test.cpp
+        app/grf_folder_sync_test.cpp
         app/mirror_manifest_test.cpp
         app/mirror_sync_test.cpp
         app/update_watch_test.cpp

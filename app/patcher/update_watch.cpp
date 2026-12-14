@@ -9,6 +9,7 @@
 
 #include "ro/core/log.h"
 
+#include "patcher/grf_folder_sync.h"
 #include "patcher/install_path.h"
 #include "patcher/mirror_cache.h"
 #include "patcher/mirror_manifest.h"
@@ -72,6 +73,12 @@ Result<bool> ServerHasNewer(const PatchRunSettings& settings, PatchFetcher& fetc
   }
   if (std::ranges::any_of(settings.config.mirrors,
                           [](const PatchMirror& mirror) { return !mirror.manifest_url.empty(); })) {
+    if (auto entries = FetchGrfFolderManifest(settings.config, fetcher, unused_url, stop)) {
+      any_answer = true;
+      if (GrfFolderHasNewer(*entries, settings)) {
+        return true;
+      }
+    }
     if (auto files = FetchMirrorManifest(settings.config, fetcher, unused_url, stop)) {
       any_answer = true;
       if (MirrorHasNewer(*files, settings.install_root)) {

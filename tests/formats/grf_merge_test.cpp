@@ -158,3 +158,114 @@ TEST_CASE("Fusion : une archive .moon ne reçoit pas de patch", "[formats][grf][
   CHECK(report.error().code == ro::core::ErrorCode::kUnsupportedVersion);
   CHECK(merged.size() == 0);
 }
+
+namespace {
+
+// Un fichier à poser, dont le contenu se lit à la demande, et qui compte ses
+// lectures.
+[[nodiscard]] ro::formats::GrfFileChange Posed(std::string path, std::string text,
+                                               int* reads = nullptr) {
+  return {.path = std::move(path),
+          .read_content = [text = std::move(text),
+                           reads]() -> ro::core::Result<std::vector<std::uint8_t>> {
+            if (reads != nullptr) {
+              ++*reads;
+            }
+            return Bytes(text);
+          }};
+}
+
+[[nodiscard]] ro::formats::GrfFileChange Removed(std::string path) {
+  return {.path = std::move(path), .is_removed = true};
+}
+
+}  // namespace
+
+TEST_CASE("Fusion de fichiers : poser, remplacer, retirer, et garder le reste",
+          "[formats][grf][merge]") {
+  const auto previous_bytes = ro::test_support::BuildGrf({
+      {"data\\Garde.txt", Bytes("inchangé")},
+      {"data\\remplace.txt", Bytes("ancien")},
+      {"data\\retire.txt", Bytes("à retirer")},
+  });
+  MemoryByteSource previous(previous_bytes);
+  int retired_reads = 0;
+  const std::vector<ro::formats::GrfFileChange> changes = {
+      Posed("DATA\\Remplace.txt", "nouveau"),
+      Posed("data\\ajout.txt", "ajouté"),
+      Removed("data\\retire.txt"),
+      // Un retrait d'un chemin absent ne compte pas.
+      Removed("data\\jamais.txt"),
+      // Un fichier qu'un retrait reprend plus loin n'est jamais lu.
+      Posed("data\\bref.txt", "lu pour rien", &retired_reads),
+      Removed("data\\bref.txt"),
+  };
+
+  MemoryByteSink merged;
+  const auto report = ro::formats::MergeFilesIntoGrf(changes, &previous, merged);
+  REQUIRE(report.has_value());
+  CHECK(report->kept_files == 1);
+  CHECK(report->replaced_files == 1);
+  CHECK(report->added_files == 1);
+  CHECK(report->removed_files == 1);
+  CHECK(retired_reads == 0);
+
+  GrfArchive archive = OpenGrf(merged.bytes());
+  CHECK(archive.entry_count() == 3);
+  CHECK(Text(archive, "data\\garde.txt") == "inchangé");
+  CHECK(Text(archive, "data\\remplace.txt") == "nouveau");
+  CHECK(Text(archive, "data\\ajout.txt") == "ajouté");
+  CHECK_FALSE(archive.Contains("data\\retire.txt"));
+}
+
+TEST_CASE("Fusion de fichiers : sans archive, les fichiers la créent", "[formats][grf][merge]") {
+  const std::vector<ro::formats::GrfFileChange> changes = {Posed("data\\a.txt", "a")};
+  MemoryByteSink merged;
+  const auto report = ro::formats::MergeFilesIntoGrf(changes, nullptr, merged);
+  REQUIRE(report.has_value());
+  CHECK(report->added_files == 1);
+  GrfArchive archive = OpenGrf(merged.bytes());
+  CHECK(Text(archive, "data\\a.txt") == "a");
+}
+
+TEST_CASE("Fusion de fichiers : un fichier illisible arrête la fusion, et l'erreur le nomme",
+          "[formats][grf][merge]") {
+  std::vector<ro::formats::GrfFileChange> changes = {Posed("data\\a.txt", "a")};
+  changes.push_back(
+      {.path = "data\\b.txt", .read_content = []() -> ro::core::Result<std::vector<std::uint8_t>> {
+         return ro::core::Fail(ro::core::ErrorCode::kIoFailure, "disque absent");
+       }});
+  MemoryByteSink merged;
+  const auto report = ro::formats::MergeFilesIntoGrf(changes, nullptr, merged);
+  REQUIRE_FALSE(report.has_value());
+  CHECK(report.error().detail.find("data\\b.txt") != std::string::npos);
+}
+
+TEST_CASE("Fusion de fichiers : une archive .moon est refusée", "[formats][grf][merge][moon]") {
+  const auto previous_bytes = ro::test_support::PackMoonFiles({{"a.txt", Bytes("a")}});
+  MemoryByteSource previous(previous_bytes);
+  const std::vector<ro::formats::GrfFileChange> changes = {Posed("data\\b.txt", "b")};
+  MemoryByteSink merged;
+  const auto report = ro::formats::MergeFilesIntoGrf(changes, &previous, merged);
+  REQUIRE_FALSE(report.has_value());
+  CHECK(report.error().code == ro::core::ErrorCode::kUnsupportedVersion);
+}
+
+TEST_CASE("Écrivain GRF : un fichier décompressé se compresse, et se relit",
+          "[formats][grf][writer]") {
+  MemoryByteSink sink;
+  auto writer = ro::formats::GrfWriter::Begin(sink);
+  REQUIRE(writer.has_value());
+  const std::string text(4096, 'r');
+  REQUIRE(writer->AddFile("data\\long.txt", Bytes(text)).has_value());
+  REQUIRE(writer->Finish().has_value());
+
+  MemoryByteSource source(sink.bytes());
+  const auto listing = ro::formats::ListGrfEntries(source);
+  REQUIRE(listing.has_value());
+  REQUIRE(listing->files.size() == 1);
+  CHECK(listing->files[0].entry.real_size == text.size());
+  CHECK(listing->files[0].entry.compressed_size < text.size());
+  GrfArchive archive = OpenGrf(sink.bytes());
+  CHECK(Text(archive, "data\\long.txt") == text);
+}

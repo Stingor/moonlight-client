@@ -1978,6 +1978,8 @@ add_library(moonclient_patcher STATIC
     patcher/archive_replacement.cpp
     patcher/background_fetch.cpp
     patcher/background_manifest.cpp
+    patcher/grf_folder_manifest.cpp
+    patcher/grf_folder_sync.cpp
     patcher/install_path.cpp
     patcher/mirror_cache.cpp
     patcher/mirror_manifest.cpp

@@ -1,6 +1,11 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <span>
+#include <string>
+#include <vector>
 
 #include "ro/core/byte_sink.h"
 #include "ro/core/byte_source.h"
@@ -41,5 +46,30 @@ struct GrfMergeReport {
 [[nodiscard]] core::Result<GrfMergeReport> MergeThorIntoGrf(ThorArchive& patch,
                                                             core::ByteSource* previous,
                                                             core::ByteSink& merged);
+
+// Rend le contenu DÉCOMPRESSÉ d'un fichier à poser.
+using GrfContentReader = std::function<core::Result<std::vector<std::uint8_t>>()>;
+
+// UN FICHIER À POSER DANS UNE ARCHIVE GRF, ou un chemin à en retirer.
+struct GrfFileChange {
+  // Le nom tel qu'il s'inscrit dans la table : des octets CP949, séparés par
+  // des antislashs.
+  std::string path;
+  // Vrai : le chemin se retire, et `read_content` n'est pas appelé.
+  bool is_removed = false;
+  // Appelé au moment d'écrire le fichier, une seule fois : les fichiers ne
+  // tiennent pas tous en mémoire, ni ouverts, à la fois.
+  GrfContentReader read_content;
+};
+
+// ÉCRIT DANS `merged` L'ARCHIVE GRF `previous` À LAQUELLE ON APPLIQUE
+// `changes`, avec les règles de `MergeThorIntoGrf` : la dernière entrée d'un
+// chemin l'emporte, les chemins se comparent comme le client les cherche, les
+// fichiers conservés gardent leur nom et leurs octets bruts.
+//
+// Un fichier posé se compresse au niveau maximal de zlib.
+[[nodiscard]] core::Result<GrfMergeReport> MergeFilesIntoGrf(std::span<const GrfFileChange> changes,
+                                                             core::ByteSource* previous,
+                                                             core::ByteSink& merged);
 
 }  // namespace ro::formats

@@ -14,6 +14,7 @@
 #include "ro/formats/thor.h"
 
 #include "patcher/archive_replacement.h"
+#include "patcher/grf_folder_sync.h"
 #include "patcher/install_path.h"
 #include "patcher/mirror_sync.h"
 #include "patcher/patch_apply.h"
@@ -203,6 +204,12 @@ Result<PatchRunOutcome> RunPatches(const PatchRunSettings& settings, PatchFetche
     }
     ro::core::LogInfo("patcher : {} appliqué (index {})", patch.archive_name, patch.patch_index);
   }
+  auto packed = SyncGrfFolder(settings, fetcher, board, progress, stop);
+  if (!packed) {
+    return fail(packed.error());
+  }
+  outcome.grf_packed_files = packed->packed_files;
+  outcome.grf_removed_files = packed->removed_files;
   auto mirrored = SyncMirror(settings, target.running_executable, fetcher, board, progress, stop);
   if (!mirrored) {
     return fail(mirrored.error());
