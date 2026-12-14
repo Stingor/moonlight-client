@@ -1,6 +1,7 @@
 #include "ro/render/effect_panel_depth.h"
 
 #include <array>
+#include <cstddef>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -74,4 +75,64 @@ TEST_CASE("Un mur dressé devant le panneau reste plus proche que lui", "[render
   const glm::vec3 statue_top{0.0F, 15.0F, kCellsInFront};
   const auto placed = EffectPanelDepthCorners(Panel(8.0F, 6.0F), kGround, kEye, kForward);
   CHECK(DepthOf(statue_top) < DepthOf(placed[0]));
+}
+
+namespace {
+
+// La droite, le haut et la visée de la caméra des essais, en base de panneau.
+ro::render::BillboardBasis Basis() {
+  ro::render::BillboardBasis basis;
+  basis.right = kRight;
+  basis.up = kUp;
+  basis.forward = kForward;
+  return basis;
+}
+
+// Les coins d'un panneau en pixels de sprite autour du point d'appui,
+// l'ordonnée vers le bas, comme ceux d'un sprite.
+std::array<glm::vec2, 4> PixelsOf(const std::array<glm::vec3, 4>& corners) {
+  std::array<glm::vec2, 4> pixels{};
+  for (std::size_t corner = 0; corner < corners.size(); ++corner) {
+    const glm::vec3 from_ground = corners[corner] - kGround;
+    pixels[corner] = glm::vec2{glm::dot(from_ground, kRight), -glm::dot(from_ground, kUp)} *
+                     ro::render::kSpritePixelsPerWorldUnit;
+  }
+  return pixels;
+}
+
+}  // namespace
+
+TEST_CASE("Un panneau d'effet passe devant le corps debout sur son point d'appui",
+          "[render][effect]") {
+  // L'enclume d'un affinage : un panneau centré à quatre-vingts pixels de
+  // sprite au-dessus des pieds, sur le torse du porteur.
+  constexpr float kCentreAboveGround = 80.0F / ro::render::kSpritePixelsPerWorldUnit;
+  constexpr float kHalfSize = 4.0F;
+  const ro::render::BillboardBasis basis = Basis();
+  const auto corners = Panel(kCentreAboveGround, kHalfSize);
+  const std::array<glm::vec2, 4> pixels = PixelsOf(corners);
+  const auto placed = ro::render::EffectAheadOfBearerDepthCorners(
+      EffectPanelDepthCorners(corners, kGround, kEye, kForward), pixels, kGround, kEye, basis);
+
+  // Le corps du porteur, peint aux mêmes pixels, prend cette profondeur.
+  const std::array<glm::vec3, 4> body = ro::render::BillboardDepthCorners(pixels, kGround, basis);
+  for (std::size_t corner = 0; corner < corners.size(); ++corner) {
+    CHECK(DepthOf(placed[corner]) ==
+          Approx(DepthOf(body[corner]) - ro::render::kEffectAheadOfBearer).margin(1e-3F));
+    CHECK(DepthOf(placed[corner]) < DepthOf(body[corner]));
+    CHECK(OnSameRay(corners[corner], placed[corner]));
+  }
+}
+
+TEST_CASE("Devant son porteur, un panneau reste caché par la statue qui le précède",
+          "[render][effect]") {
+  constexpr float kCellsInFront = 10.0F;
+  const glm::vec3 statue_top{0.0F, 15.0F, kCellsInFront};
+  const auto corners = Panel(8.0F, 6.0F);
+  const auto placed = ro::render::EffectAheadOfBearerDepthCorners(
+      EffectPanelDepthCorners(corners, kGround, kEye, kForward), PixelsOf(corners), kGround, kEye,
+      Basis());
+  for (const glm::vec3& corner : placed) {
+    CHECK(DepthOf(statue_top) < DepthOf(corner));
+  }
 }

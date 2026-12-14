@@ -1,6 +1,7 @@
 #include "ro/render/effect_panel_depth.h"
 
 #include <algorithm>
+#include <cstddef>
 
 namespace ro::render {
 namespace {
@@ -34,6 +35,24 @@ std::array<glm::vec3, 4> EffectPanelDepthCorners(const std::array<glm::vec3, 4>&
     const float depth = depth_of(corner);
     if (depth > kSmallestVisibleDepth) {
       corner = eye + (corner - eye) * (panel_depth / depth);
+    }
+  }
+  return placed;
+}
+
+std::array<glm::vec3, 4> EffectAheadOfBearerDepthCorners(
+    const std::array<glm::vec3, 4>& depth_corners,
+    const std::array<glm::vec2, 4>& pixels_from_ground, glm::vec3 ground, glm::vec3 eye,
+    const BillboardBasis& basis) {
+  const auto depth_of = [&](glm::vec3 point) { return glm::dot(point - eye, basis.forward); };
+  const std::array<glm::vec3, 4> bearer = BillboardDepthCorners(pixels_from_ground, ground, basis);
+
+  std::array<glm::vec3, 4> placed = depth_corners;
+  for (std::size_t index = 0; index < placed.size(); ++index) {
+    const float ahead = depth_of(bearer[index]) - kEffectAheadOfBearer;
+    const float depth = depth_of(placed[index]);
+    if (ahead < depth && ahead > kSmallestVisibleDepth && depth > kSmallestVisibleDepth) {
+      placed[index] = eye + (placed[index] - eye) * (ahead / depth);
     }
   }
   return placed;

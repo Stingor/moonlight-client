@@ -581,9 +581,15 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
       // coupures droites qui balaient l'effet quand la caméra tourne.
       //
       // Il prend la profondeur du terrain qu'il recouvre : voir
-      // `EffectPanelDepthCorners`.
-      const std::array<glm::vec3, 4> depth_corners =
-          EffectPanelDepthCorners(corners, drawn->ground_position, eye, basis.forward);
+      // `EffectPanelDepthCorners`. Et il passe devant le corps qui se tient sur
+      // son point : voir `EffectAheadOfBearerDepthCorners`.
+      std::array<glm::vec2, 4> pixels_from_ground = pixels;
+      for (glm::vec2& corner : pixels_from_ground) {
+        corner.y -= drawn->lift_pixels;
+      }
+      const std::array<glm::vec3, 4> depth_corners = EffectAheadOfBearerDepthCorners(
+          EffectPanelDepthCorners(corners, drawn->ground_position, eye, basis.forward),
+          pixels_from_ground, drawn->ground_position, eye, basis);
       const std::array<glm::vec2, 4> texture_uv = {
           glm::vec2{quad.uv_min.x, quad.uv_min.y}, glm::vec2{quad.uv_max.x, quad.uv_min.y},
           glm::vec2{quad.uv_max.x, quad.uv_max.y}, glm::vec2{quad.uv_min.x, quad.uv_max.y}};
