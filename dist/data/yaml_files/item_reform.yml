@@ -1410,7 +1410,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 450351
         result: 450413
         least_refine: 0
@@ -1418,7 +1418,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 470260
         result: 470303
         least_refine: 0
@@ -1426,7 +1426,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 470261
         result: 470304
         least_refine: 0
@@ -1434,7 +1434,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 480415
         result: 480495
         least_refine: 0
@@ -1442,7 +1442,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 480416
         result: 480496
         least_refine: 0
@@ -1450,7 +1450,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 490507
         result: 490620
         least_refine: 0
@@ -1458,7 +1458,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 490508
         result: 490621
         least_refine: 0
@@ -1466,7 +1466,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 490509
         result: 490622
         least_refine: 0
@@ -1474,7 +1474,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
       - base: 490510
         result: 490623
         least_refine: 0
@@ -1482,7 +1482,7 @@ triggers:
         least_options: 0
         cards_allowed: true
         refine_change: 0
-        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 200]]
+        materials: [[1001618, 200], [1001834, 10], [1001835, 50], [1001836, 100]]
   - item: 103505
     recipes:
       - base: 400723
