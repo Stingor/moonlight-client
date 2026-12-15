@@ -178267,6 +178267,10 @@ Body:
     AegisName: EpisodClear20
     Name: Episode 20 Clear Ticket
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001215
+    AegisName: EpisodClear21
+    Name: Episode 21 Clear Ticket
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001217
     AegisName: Ep20_Cat_Whiskers
     Name: Divine Cat Whiskers
