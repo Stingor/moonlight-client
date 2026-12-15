@@ -17360,7 +17360,7 @@ quests:
     title: Third Test!
     icon: jq
     summary: Talk to Freeze
-    description: Now, only the third round of the Ranger practical test remains. Let뭩 cheer up a little more!
+    description: Now, only the third round of the Ranger practical test remains. Let's cheer up a little more!
   8931:
     title: The third test begins!
     icon: jq
@@ -17374,7 +17374,7 @@ quests:
 
       It''s a little unsettling, but I''m glad that both of them want to follow the law.
 
-      Let뭩 go to Brimir''s <NAVI>[work]<INFO>uknw_ruin,160,160,0,101,0</INFO></NAVI>.'
+      Let''s go to Brimir''s <NAVI>[work]<INFO>uknw_ruin,160,160,0,101,0</INFO></NAVI>.'
   8933:
     title: If you want it (2)
     icon: ep
@@ -26911,7 +26911,7 @@ quests:
     title: Cleaning complete!
     icon: nq
     summary: Resets at 4 AM
-    description: You can't let uninvited bugs run wild in your beautiful garden. You successfully completed today뭩 cleaning.
+    description: You can't let uninvited bugs run wild in your beautiful garden. You successfully completed today's cleaning.
   12611:
     title: Interview completed
     icon: nq
@@ -27059,27 +27059,27 @@ quests:
     title: Serpen's Request 3
     icon: dq
     summary: Obtain 10 Wrath of Polluted Agni
-    description: After obtaining 10 Wrath of Polluted Agni, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let뭩 go around each area of forgotten memories and search for them.
+    description: After obtaining 10 Wrath of Polluted Agni, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let's go around each area of forgotten memories and search for them.
   12640:
     title: Serpen's Request 4
     icon: dq
     summary: Obtain 10 Wrath of Polluted Aqua
-    description: After obtaining 10 Wrath of Polluted Aqua, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let뭩 go around each area of forgotten memories and search for them.
+    description: After obtaining 10 Wrath of Polluted Aqua, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let's go around each area of forgotten memories and search for them.
   12641:
     title: Serpen's Request 5
     icon: dq
     summary: Obtain 10 Wrath of Polluted Ventus
-    description: After obtaining 10 Wrath of Polluted Ventus, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let뭩 go around each area of forgotten memories and search for them.
+    description: After obtaining 10 Wrath of Polluted Ventus, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let's go around each area of forgotten memories and search for them.
   12642:
     title: Serpen's Request 6
     icon: dq
     summary: Obtain 10 Wrath of Polluted Tera
-    description: After obtaining 10 Wrath of Polluted Tera, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let뭩 go around each area of forgotten memories and search for them.
+    description: After obtaining 10 Wrath of Polluted Tera, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let's go around each area of forgotten memories and search for them.
   12643:
     title: Serpen's Request 7
     icon: dq
     summary: Obtain 20 Wrath of Polluted Spirit
-    description: After obtaining 10 Wrath of Polluted Spirit, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let뭩 go around each area of forgotten memories and search for them.
+    description: After obtaining 10 Wrath of Polluted Spirit, I was asked to seal them inside the <NAVI>[Spirit Complaint Terminal]<INFO>t_garden,124,122,0,101,0</INFO></NAVI>. Let's go around each area of forgotten memories and search for them.
   12644:
     title: King Poring Coupon
     summary: This voucher allows you to enhance vegetables for free.
@@ -34963,7 +34963,7 @@ quests:
     title: Eavesdropping Techniques
     icon: ep
     summary: Hiding on the Staircase
-    description: In Dr. Neumann's clinic in Destroyed Geffen, sounds of fighting are heard from inside the always locked door. Let뭩 go down the <NAVI>[staircase]<INFO>ch1_gef_in,26,34,0,101,0</INFO></NAVI> and eavesdrop carefully.
+    description: In Dr. Neumann's clinic in Destroyed Geffen, sounds of fighting are heard from inside the always locked door. Let's go down the <NAVI>[staircase]<INFO>ch1_gef_in,26,34,0,101,0</INFO></NAVI> and eavesdrop carefully.
   16942:
     title: Urgent Rescue
     icon: ep
@@ -34973,7 +34973,7 @@ quests:
     title: Urgent Rescue
     icon: ep
     summary: Use the portal
-    description: Einhar opened a <NAVI>[portal]<INFO>ch1_gef_in,29,29,0,101,0</INFO></NAVI>, which leads back to Ash Village, in the basement of Professor Neumann's clinic in the Destroyed Geffen. Let뭩 go back to Ash Village.
+    description: Einhar opened a <NAVI>[portal]<INFO>ch1_gef_in,29,29,0,101,0</INFO></NAVI>, which leads back to Ash Village, in the basement of Professor Neumann's clinic in the Destroyed Geffen. Let's go back to Ash Village.
   16944:
     title: Urgent Rescue
     icon: ep
@@ -35013,7 +35013,7 @@ quests:
     title: To Ash Village
     icon: ep
     summary: Talk to Professor Telcos
-    description: I may have found a clue in the diary I left behind. Let뭩 go back to <NAVI>[Professor Telcos]<INFO>ygg_edge,209,209,0,101,0</INFO></NAVI> in Ash Village and check the progress.
+    description: I may have found a clue in the diary I left behind. Let's go back to <NAVI>[Professor Telcos]<INFO>ygg_edge,209,209,0,101,0</INFO></NAVI> in Ash Village and check the progress.
   16952:
     title: Red Key
     summary: Investigation
@@ -35070,7 +35070,7 @@ quests:
     title: 2025 Yuno Fall Academic Festival
     icon: ev
     summary: Participation in academic festivals
-    description: This fall academic festival was held at Yuno again this year. Let뭩 listen to the introduction of <NAVI>[Reiji]<INFO>yuno.gat,164,169,0,101,0</INFO></NAVI>, the academic festival ambassador.
+    description: This fall academic festival was held at Yuno again this year. Let's listen to the introduction of <NAVI>[Reiji]<INFO>yuno.gat,164,169,0,101,0</INFO></NAVI>, the academic festival ambassador.
   16966:
     title: Knowing History Understands the Future
     icon: ev
@@ -38391,7 +38391,7 @@ quests:
     title: Safety Rating SSS
     icon: ev
     summary: Go to the Firework Merchant
-    description: It뭩 fine now. I should go see Argyle. He뭩 probably still at the Prontera Night Market, right?
+    description: It's fine now. I should go see Argyle. He's probably still at the Prontera Night Market, right?
   17738:
     title: Winter Snow Festival
     icon: ev
@@ -38773,7 +38773,7 @@ quests:
     title: A Storyteller's Request
     icon: ev
     summary: Frozen Tail monsters
-    description: I've only heard stories about the Frozen Tail far away뾋've never been there. Deal with about 20 monsters that live there, then return and tell me at <NAVI>[Sethrumnir]<INFO>ra_temple,40,163,0,101,0</INFO></NAVI>.
+    description: I've only heard stories about the Frozen Tail far away—I've never been there. Deal with about 20 monsters that live there, then return and tell me at <NAVI>[Sethrumnir]<INFO>ra_temple,40,163,0,101,0</INFO></NAVI>.
   17814:
     title: '[Standby] A Storyteller''s Request'
     icon: ev
@@ -38853,7 +38853,7 @@ quests:
     title: I'd Like Personal Coaching
     icon: ev
     summary: Magic Corps results
-    description: Various royal departments are participating in the Aldebaran Winter Hunting Competition. The <NAVI>[Magic Corps]<INFO>aldebaran,124,97,0,101,0</INFO></NAVI> is also participating with an interesting device뾤o check it out.
+    description: Various royal departments are participating in the Aldebaran Winter Hunting Competition. The <NAVI>[Magic Corps]<INFO>aldebaran,124,97,0,101,0</INFO></NAVI> is also participating with an interesting device—go check it out.
   17830:
     title: Thorough Prevention
     icon: ev
@@ -39433,7 +39433,7 @@ quests:
     title: After Swimming
     icon: ev
     summary: To the noodle vendor
-    description: Why do you get so hungry after swimming? There's a noodle vendor at one corner of the Sethrumnir Ocean Week <NAVI>[event grounds]<INFO>ra_temple,203,170,0,101,0</INFO></NAVI> 뾤o right away!
+    description: Why do you get so hungry after swimming? There's a noodle vendor at one corner of the Sethrumnir Ocean Week <NAVI>[event grounds]<INFO>ra_temple,203,170,0,101,0</INFO></NAVI> —go right away!
   17946:
     title: A Water Play Area's Story
     icon: ev
@@ -48444,7 +48444,7 @@ quests:
     title: So, the boss actually showed up.
     icon: ev
     summary: Talk to Kusekili
-    description: When I told the stall owner that there were bugs in the food, he offered me a bribe, saying we should just let it slide. ...It뭩 okay to pretend this never happened, right? I told Kusekili at the Prontera Night Market that the bugs in the food were just a misunderstanding.
+    description: When I told the stall owner that there were bugs in the food, he offered me a bribe, saying we should just let it slide. ...It's okay to pretend this never happened, right? I told Kusekili at the Prontera Night Market that the bugs in the food were just a misunderstanding.
   23141:
     title: '[Standby] There is a limit to protein intake, too.'
     icon: ev
@@ -48479,7 +48479,7 @@ quests:
     title: Annoying Furballs
     icon: ev
     summary: Talk to the Fish Merchant
-    description: "Solving the problem by feeding cats뾵hat a peaceful and ingenious solution! It must have worked well, as the fish merchant at the Prontera Night Market asked for my help one more time. I look forward to working with you again!\n -Maxim, Chairman of the Prontera Night Market Committee-"
+    description: "Solving the problem by feeding cats—what a peaceful and ingenious solution! It must have worked well, as the fish merchant at the Prontera Night Market asked for my help one more time. I look forward to working with you again!\n -Maxim, Chairman of the Prontera Night Market Committee-"
   23148:
     title: Feeding the Cats 1
     icon: ev
@@ -50664,17 +50664,17 @@ quests:
     title: It's the New Year.
     icon: ev
     summary: Talk with a nearby child
-    description: A reasonable person who visited the Payon New Year뭩 Day festival seems to have seen something green as well. Let뭩 ask the <NAVI>[nearby child]<INFO>payon,198,65,0,101,0</INFO></NAVI> again.
+    description: A reasonable person who visited the Payon New Year's Day festival seems to have seen something green as well. Let's ask the <NAVI>[nearby child]<INFO>payon,198,65,0,101,0</INFO></NAVI> again.
   24151:
     title: It's the New Year.
     icon: ev
-    summary: Talk with the child뭩 mother
-    description: The child nearby who visited the Payon New Year뭩 Day festival seems to have seen something green, but the child뭩 mother probably knows more details. Let뭩 ask the <NAVI>[child's mother]<INFO>payon,183,59,0,101,0</INFO></NAVI> again.
+    summary: Talk with the child's mother
+    description: The child nearby who visited the Payon New Year's Day festival seems to have seen something green, but the child's mother probably knows more details. Let's ask the <NAVI>[child's mother]<INFO>payon,183,59,0,101,0</INFO></NAVI> again.
   24152:
     title: It's the New Year.
     icon: ev
     summary: Talk with a Sunrise Festival Staff Member
-    description: I뭭e heard stories from people who visited the Payon Sunrise Festival, but it seems difficult to get a clear understanding of that green thing. Let뭩 go back to the <NAVI>[Payon Sunrise Festival Staff Member]<INFO>payon,202,105,0,101,0</INFO></NAVI> for now.
+    description: I've heard stories from people who visited the Payon Sunrise Festival, but it seems difficult to get a clear understanding of that green thing. Let's go back to the <NAVI>[Payon Sunrise Festival Staff Member]<INFO>payon,202,105,0,101,0</INFO></NAVI> for now.
   24153:
     title: It's the New Year.
     icon: ev
