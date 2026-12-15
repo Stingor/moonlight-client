@@ -91487,6 +91487,1561 @@ Body:
       - {Item: Dry_Wind_Leaf_Gem, Rate: 2250}
       - {Item: Storm_Wind_Leaf_Gem, Rate: 2250}
       - {Item: Rough_Wind, Rate: 500}
+  - Id: 22300
+    AegisName: EP21_NPC_SERPENT
+    Name: Serpent
+    Level: 250
+    Hp: 549366
+    Attack: 1000
+    Attack2: 2000
+    Defense: 55
+    MagicDefense: 34
+    Str: 100
+    Agi: 100
+    Vit: 100
+    Int: 100
+    Dex: 100
+    Luk: 100
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    AttackDelay: 1000
+    AttackMotion: 1000
+    DamageMotion: 1000
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22301
+    AegisName: EP21_NPC_TRIS
+    Name: Tris
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22302
+    AegisName: EP21_NPC_TAN
+    Name: Tan
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22303
+    AegisName: EP21_NPC_NADOYO
+    Name: Nadoyo
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22304
+    AegisName: EP21_NPC_REINHARDT
+    Name: Reinhardt
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22305
+    AegisName: EP21_NPC_WILHELM
+    Name: Wilhelm
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22306
+    AegisName: EP21_NPC_MARISTELLA
+    Name: Maristella
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22307
+    AegisName: EP21_NPC_YOHAN
+    Name: Yohan
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22308
+    AegisName: EP21_NPC_RICHARD
+    Name: Richard
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22309
+    AegisName: EP21_NPC_EIBA
+    Name: Laura
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22310
+    AegisName: EP21_NPC_GUNTER
+    Name: Gunter
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22311
+    AegisName: EP21_NPC_IVAN
+    Name: Ivan
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22312
+    AegisName: EP21_NPC_GALAXIA
+    Name: Galaxia
+    Level: 200
+    Attack: 10
+    Attack2: 10
+    Defense: 50
+    MagicDefense: 32
+    Str: 200
+    Agi: 200
+    Vit: 200
+    Int: 200
+    Dex: 200
+    Luk: 200
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Element: Ghost
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 200
+    AttackMotion: 200
+    DamageMotion: 200
+    Ai: 10
+    Modes: {CanMove: true}
+  - Id: 22313
+    AegisName: EP21_SEAWIND
+    Name: Seawind
+    Level: 236
+    Hp: 564081
+    BaseExp: 902530
+    JobExp: 586644
+    Attack: 7547
+    Attack2: 10341
+    Defense: 53
+    MagicDefense: 38
+    Str: 123
+    Agi: 141
+    Vit: 108
+    Int: 242
+    Dex: 226
+    Luk: 142
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Brute
+    Element: Wind
+    ElementLevel: 2
+    AttackDelay: 904
+    AttackMotion: 300
+    DamageMotion: 367
+    Ai: 09
+    Drops:
+      - {Item: Ep20_Huge_Feather_W, Rate: 1500}
+      - {Item: Ep21_Guano, Rate: 800}
+      - {Item: Sea_Wind_Card, Rate: 1, StealProtected: true}
+  - Id: 22314
+    AegisName: EP21_SCALLEG
+    Name: Scalleg
+    Level: 236
+    Hp: 568668
+    BaseExp: 909869
+    JobExp: 591415
+    Attack: 7894
+    Attack2: 10447
+    Defense: 56
+    MagicDefense: 36
+    Str: 145
+    Agi: 74
+    Vit: 181
+    Int: 204
+    Dex: 206
+    Luk: 144
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Race: Fish
+    Element: Water
+    WalkSpeed: 175
+    AttackDelay: 564
+    AttackMotion: 864
+    DamageMotion: 384
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Bright_Eye, Rate: 1000}
+      - {Item: Ep21_Daribitsal, Rate: 800}
+      - {Item: Scalleg_Card, Rate: 1, StealProtected: true}
+  - Id: 22315
+    AegisName: EP21_VELELLING
+    Name: Velelling
+    Level: 235
+    Hp: 565451
+    BaseExp: 904722
+    JobExp: 588069
+    Attack: 9389
+    Attack2: 13875
+    Defense: 54
+    MagicDefense: 33
+    Str: 185
+    Agi: 155
+    Vit: 146
+    Int: 118
+    Dex: 159
+    Luk: 154
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Plant
+    Element: Poison
+    ElementLevel: 2
+    AttackDelay: 1574
+    AttackMotion: 288
+    DamageMotion: 384
+    Ai: 09
+    Modes: {Looter: true}
+    Drops:
+      - {Item: Ep21_Vellelopy, Rate: 800}
+      - {Item: EP19_CaCalapy, Rate: 1000}
+      - {Item: Velelling_Card, Rate: 1, StealProtected: true}
+  - Id: 22316
+    AegisName: EP21_LETTERSTER
+    Name: Letterster
+    Level: 235
+    Hp: 568350
+    BaseExp: 909360
+    JobExp: 591084
+    Attack: 9846
+    Attack2: 12887
+    Defense: 54
+    MagicDefense: 37
+    Str: 140
+    Agi: 149
+    Vit: 147
+    Int: 229
+    Dex: 218
+    Luk: 188
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Brute
+    Element: Water
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 930
+    AttackMotion: 376
+    DamageMotion: 576
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Bright_Eye, Rate: 800}
+      - {Item: Ep21_Stiff_Limb, Rate: 800}
+      - {Item: Letterster_Card, Rate: 1, StealProtected: true}
+  - Id: 22317
+    AegisName: EP21_ROCKSTRIKER
+    Name: Rockstriker
+    Level: 237
+    Hp: 568216
+    BaseExp: 909146
+    JobExp: 590945
+    Attack: 10271
+    Attack2: 12446
+    Defense: 57
+    MagicDefense: 37
+    Str: 156
+    Agi: 98
+    Vit: 188
+    Int: 204
+    Dex: 226
+    Luk: 147
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Insect
+    Element: Earth
+    ElementLevel: 3
+    WalkSpeed: 165
+    AttackDelay: 746
+    AttackMotion: 346
+    DamageMotion: 486
+    Ai: 09
+    Drops:
+      - {Item: Cool_Liquid, Rate: 1000}
+      - {Item: Ep21_Thick_Flesh, Rate: 800}
+      - {Item: Rock_Striker_Card, Rate: 1, StealProtected: true}
+  - Id: 22318
+    AegisName: EP21_ICESEAHORSE
+    Name: Ice Seahorse
+    Level: 240
+    Hp: 578406
+    BaseExp: 925450
+    JobExp: 601542
+    Attack: 8477
+    Attack2: 10983
+    Defense: 57
+    Str: 188
+    Agi: 184
+    Vit: 175
+    Int: 251
+    Dex: 212
+    Luk: 174
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Brute
+    Element: Water
+    ElementLevel: 3
+    AttackDelay: 982
+    AttackMotion: 172
+    DamageMotion: 480
+    Ai: 09
+    Drops:
+      - {Item: Ep20_Fluor_Cell_Sour, Rate: 1000}
+      - {Item: Ep21_Star_Candy, Rate: 800}
+      - {Item: Ice_Seahorse_Card, Rate: 1, StealProtected: true}
+  - Id: 22319
+    AegisName: EP21_SKIPSKIPPER
+    Name: Skipskipper
+    Level: 238
+    Hp: 573361
+    BaseExp: 917378
+    JobExp: 596296
+    Attack: 10844
+    Attack2: 14377
+    Defense: 57
+    MagicDefense: 37
+    Str: 185
+    Agi: 146
+    Vit: 184
+    Int: 204
+    Dex: 208
+    Luk: 144
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Fish
+    Element: Poison
+    ElementLevel: 2
+    AttackDelay: 997
+    AttackMotion: 288
+    DamageMotion: 384
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Skipskip_Fin, Rate: 1000}
+      - {Item: Ep21_Bright_Eye, Rate: 800}
+      - {Item: Skipskipper_Card, Rate: 1, StealProtected: true}
+  - Id: 22320
+    AegisName: EP21_CLIOLIMA
+    Name: Cliolima
+    Level: 238
+    Hp: 571698
+    BaseExp: 914717
+    JobExp: 594566
+    Attack: 11845
+    Attack2: 12886
+    Defense: 54
+    MagicDefense: 37
+    Str: 148
+    Agi: 186
+    Vit: 128
+    Int: 212
+    Dex: 243
+    Luk: 174
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Race: Fish
+    Element: Water
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 890
+    AttackMotion: 245
+    DamageMotion: 326
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Fluffy_Core, Rate: 800}
+      - {Item: EP19_Unknown_Cell, Rate: 1000}
+      - {Item: Cliolima_Card, Rate: 1, StealProtected: true}
+  - Id: 22321
+    AegisName: EP21_YORKER_A
+    Name: Jorker Resident
+    Level: 236
+    Hp: 569162
+    BaseExp: 910659
+    JobExp: 591928
+    Attack: 9041
+    Attack2: 12414
+    Defense: 55
+    MagicDefense: 35
+    Str: 186
+    Agi: 144
+    Vit: 156
+    Int: 155
+    Dex: 187
+    Luk: 124
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    WalkSpeed: 175
+    AttackDelay: 930
+    AttackMotion: 240
+    DamageMotion: 240
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Old_Bandana, Rate: 800}
+      - {Item: Ep21_Old_Homi, Rate: 800}
+      - {Item: Yorker_Worker_Card, Rate: 1, StealProtected: true}
+  - Id: 22322
+    AegisName: EP21_YORKER_B
+    Name: Jorker Merchant
+    Level: 235
+    Hp: 568639
+    BaseExp: 909822
+    JobExp: 591384
+    Attack: 8443
+    Attack2: 12886
+    Defense: 55
+    MagicDefense: 36
+    Str: 184
+    Agi: 124
+    Vit: 158
+    Int: 198
+    Dex: 189
+    Luk: 98
+    AttackRange: 5
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    WalkSpeed: 200
+    AttackDelay: 994
+    AttackMotion: 245
+    DamageMotion: 326
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Old_Apron, Rate: 800}
+      - {Item: Ep21_Old_Bandana, Rate: 800}
+      - {Item: Yorker_R_Worker_Card, Rate: 1, StealProtected: true}
+  - Id: 22323
+    AegisName: EP21_YOSTER_A
+    Name: Joster Cleaner
+    Level: 241
+    Hp: 573603
+    BaseExp: 917765
+    JobExp: 596547
+    Attack: 10243
+    Attack2: 13176
+    Defense: 57
+    MagicDefense: 35
+    Str: 212
+    Agi: 188
+    Vit: 175
+    Int: 157
+    Dex: 202
+    Luk: 143
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Fire
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Jor_Bible, Rate: 300}
+      - {Item: Yoster_Cleaner_Card, Rate: 1, StealProtected: true}
+  - Id: 22324
+    AegisName: EP21_YOSTER_B
+    Name: Joster Mechanic
+    Level: 242
+    Hp: 572297
+    BaseExp: 915675
+    JobExp: 595189
+    Attack: 10483
+    Attack2: 13443
+    Defense: 57
+    MagicDefense: 35
+    Str: 212
+    Agi: 181
+    Vit: 168
+    Int: 143
+    Dex: 204
+    Luk: 124
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Wind
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Bible, Rate: 300}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Yoster_Fixer_Card, Rate: 1, StealProtected: true}
+  - Id: 22325
+    AegisName: EP21_YOSTER_C
+    Name: Joster Collector
+    Level: 242
+    Hp: 572795
+    BaseExp: 916472
+    JobExp: 595707
+    Attack: 10322
+    Attack2: 13244
+    Defense: 56
+    MagicDefense: 36
+    Str: 204
+    Agi: 145
+    Vit: 153
+    Int: 162
+    Dex: 201
+    Luk: 136
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Earth
+    ElementLevel: 2
+    WalkSpeed: 65
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Bible, Rate: 300}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Yoster_Collect_Card, Rate: 1, StealProtected: true}
+  - Id: 22326
+    AegisName: EP21_YOSTER_D
+    Name: Joster Mediator
+    Level: 241
+    Hp: 573708
+    BaseExp: 917933
+    JobExp: 596656
+    Attack: 12883
+    Attack2: 14474
+    Defense: 55
+    MagicDefense: 34
+    Str: 189
+    Agi: 148
+    Vit: 143
+    Int: 124
+    Dex: 227
+    Luk: 143
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Water
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Bible, Rate: 300}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Yoster_Nego_Card, Rate: 1, StealProtected: true}
+  - Id: 22327
+    AegisName: EP21_YOSTER_E
+    Name: Joster Cook
+    Level: 241
+    Hp: 565809
+    BaseExp: 905294
+    JobExp: 588441
+    Attack: 12884
+    Attack2: 14244
+    Defense: 56
+    MagicDefense: 36
+    Str: 158
+    Agi: 162
+    Vit: 149
+    Int: 184
+    Dex: 232
+    Luk: 156
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Bible, Rate: 300}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Yoster_Cooker_Card, Rate: 1, StealProtected: true}
+  - Id: 22353
+    AegisName: EP21_YORMI_A
+    Name: Jormi
+    Level: 241
+    Hp: 580090
+    BaseExp: 928144
+    JobExp: 603294
+    Attack: 12484
+    Attack2: 14844
+    Defense: 56
+    MagicDefense: 35
+    Str: 224
+    Agi: 184
+    Vit: 156
+    Int: 142
+    Dex: 230
+    Luk: 172
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Rosary, Rate: 800}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 800}
+      - {Item: Ep21_Jor_Bible, Rate: 800}
+      - {Item: Yormi_Card, Rate: 1, StealProtected: true}
+  - Id: 22354
+    AegisName: EP21_YORMI_B
+    Name: Jormi Evangelist
+    Level: 242
+    Hp: 581989
+    BaseExp: 931182
+    JobExp: 605268
+    Attack: 12338
+    Attack2: 15438
+    Defense: 56
+    MagicDefense: 37
+    Str: 212
+    Agi: 156
+    Vit: 148
+    Int: 209
+    Dex: 212
+    Luk: 108
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Rosary, Rate: 800}
+      - {Item: Ep21_Jor_Bible, Rate: 800}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 800}
+      - {Item: Yormi_M_Card, Rate: 1, StealProtected: true}
+  - Id: 22355
+    AegisName: EP21_YORDOS_A
+    Name: Jordos Inquisitor
+    Level: 243
+    Hp: 579979
+    BaseExp: 927966
+    JobExp: 603178
+    Attack: 12337
+    Attack2: 16443
+    Defense: 56
+    MagicDefense: 39
+    Str: 185
+    Agi: 184
+    Vit: 158
+    Int: 247
+    Dex: 208
+    Luk: 144
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Evil_Black_Bid, Rate: 800}
+      - {Item: Evil_Minded_Ruby, Rate: 800}
+      - {Item: Ep21_Jor_Stick, Rate: 500}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Yordos_Inve_Card, Rate: 1, StealProtected: true}
+  - Id: 22356
+    AegisName: EP21_YORDOS_B
+    Name: Jordos Judge
+    Level: 243
+    Hp: 578092
+    BaseExp: 924947
+    JobExp: 601216
+    Attack: 12844
+    Attack2: 15365
+    Defense: 61
+    MagicDefense: 38
+    Str: 156
+    Agi: 154
+    Vit: 240
+    Int: 224
+    Dex: 209
+    Luk: 176
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Modes: {Assist: true}
+    Drops:
+      - {Item: Evil_Black_Bid, Rate: 800}
+      - {Item: Evil_Minded_Ruby, Rate: 800}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 500}
+      - {Item: Yordos_Judge_Card, Rate: 1, StealProtected: true}
+  - Id: 22357
+    AegisName: EP21_YORDOS_C
+    Name: Jordos Executioner
+    Level: 243
+    Hp: 576601
+    BaseExp: 922562
+    JobExp: 599665
+    Attack: 11944
+    Attack2: 16199
+    Defense: 55
+    MagicDefense: 35
+    Str: 210
+    Agi: 185
+    Vit: 120
+    Int: 145
+    Dex: 223
+    Luk: 143
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 689
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Evil_Black_Bid, Rate: 800}
+      - {Item: Evil_Minded_Ruby, Rate: 800}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 500}
+      - {Item: Yordos_Execute_Card, Rate: 1, StealProtected: true}
+  - Id: 22358
+    AegisName: EP21_YOSCOPUS_A
+    Name: Jorcopus Guardian
+    Level: 244
+    Hp: 593142
+    BaseExp: 949027
+    JobExp: 616868
+    Attack: 13447
+    Attack2: 15844
+    Defense: 56
+    MagicDefense: 39
+    Str: 185
+    Agi: 159
+    Vit: 148
+    Int: 246
+    Dex: 223
+    Luk: 123
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Wind
+    ElementLevel: 2
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 800}
+      - {Item: Congealed_Poison, Rate: 500}
+      - {Item: Ep21_Jor_Stick, Rate: 800}
+      - {Item: Yoscopus_G_Cards, Rate: 1, StealProtected: true}
+  - Id: 22359
+    AegisName: EP21_YOSCOPUS_B
+    Name: Jorcopus Shaman
+    Level: 244
+    Hp: 593142
+    BaseExp: 949027
+    JobExp: 616868
+    Attack: 13447
+    Attack2: 14875
+    Defense: 56
+    MagicDefense: 39
+    Str: 185
+    Agi: 159
+    Vit: 148
+    Int: 246
+    Dex: 223
+    Luk: 123
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Ghost
+    ElementLevel: 2
+    WalkSpeed: 200
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Congealed_Poison, Rate: 500}
+      - {Item: Ep21_Jor_Stick, Rate: 800}
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 800}
+      - {Item: Yoscopus_S_Card, Rate: 1, StealProtected: true}
+  - Id: 22360
+    AegisName: EP21_YORTUS_A
+    Name: Jortus Bishop
+    Level: 245
+    Hp: 600560
+    BaseExp: 960896
+    JobExp: 624582
+    Attack: 12440
+    Attack2: 14775
+    Defense: 58
+    MagicDefense: 40
+    Str: 164
+    Agi: 154
+    Vit: 185
+    Int: 275
+    Dex: 203
+    Luk: 177
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 500}
+      - {Item: Ep21_Jor_G_Rosary, Rate: 500}
+      - {Item: Ep21_Jor_Accessary, Rate: 500}
+      - {Item: Ep21_Jor_Stick, Rate: 500}
+      - {Item: Shining_Crystal, Rate: 500}
+      - {Item: Yortus_Bishop_Card, Rate: 1, StealProtected: true}
+  - Id: 22361
+    AegisName: EP21_YORTUS_B
+    Name: Jortus Warlock
+    Level: 245
+    Hp: 595523
+    BaseExp: 952837
+    JobExp: 619344
+    Attack: 14887
+    Attack2: 16778
+    Defense: 58
+    MagicDefense: 39
+    Str: 224
+    Agi: 145
+    Vit: 186
+    Int: 232
+    Dex: 222
+    Luk: 176
+    AttackRange: 8
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Ghost
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Stick, Rate: 500}
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 500}
+      - {Item: Ep21_Jor_G_Rosary, Rate: 500}
+      - {Item: Ep21_Jor_Accessary, Rate: 500}
+      - {Item: Shining_Crystal, Rate: 500}
+      - {Item: Yortus_Conjur_Card, Rate: 1, StealProtected: true}
+  - Id: 22362
+    AegisName: EP21_ICEHORN
+    Name: Icehorn
+    Level: 265
+    Hp: 8997218
+    BaseExp: 14395549
+    JobExp: 9357107
+    Attack: 18449
+    Attack2: 22084
+    Defense: 76
+    MagicDefense: 44
+    Str: 298
+    Agi: 194
+    Vit: 253
+    Int: 225
+    Dex: 351
+    Luk: 83
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Brute
+    Element: Water
+    ElementLevel: 3
+    AttackDelay: 248
+    AttackMotion: 320
+    DamageMotion: 360
+    Ai: 09
+    Class: Boss
+    Modes: {Looter: true, Mvp: true}
+    MvpDrops:
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Old_Card_Album, Rate: 5000}
+    Drops:
+      - {Item: Ep21_Shining_Coral, Rate: 5000}
+      - {Item: Brown_Dia, Rate: 1000}
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Brown_Dia, Rate: 5000}
+      - {Item: Ep21_Armor_E_Stone3, Rate: 2000}
+      - {Item: Ep21_Robe_E_Stone3, Rate: 2000}
+      - {Item: Ep21_Shoes_E_Stone3, Rate: 2000}
+      - {Item: Ep21_Acc_E_Stone3, Rate: 2000, StealProtected: true}
+      - {Item: Ice_Horn_Card, Rate: 1, StealProtected: true}
+  - Id: 22363
+    AegisName: EP21_B_YORTUS_A
+    Name: Jortus Judge
+    Level: 265
+    Hp: 9580481
+    BaseExp: 15328770
+    JobExp: 9963700
+    Attack: 25678
+    Attack2: 34888
+    Defense: 77
+    MagicDefense: 44
+    Str: 304
+    Agi: 286
+    Vit: 294
+    Int: 367
+    Dex: 344
+    Luk: 246
+    AttackRange: 8
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    AttackDelay: 469
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Class: Boss
+    Modes: {Looter: true, Mvp: true}
+    MvpDrops:
+      - {Item: Brown_Dia, Rate: 1000}
+      - {Item: Old_Card_Album, Rate: 5000}
+    Drops:
+      - {Item: Brown_Dia, Rate: 1000}
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Brown_Dia, Rate: 5000}
+      - {Item: Ep21_Armor_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Robe_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Shoes_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Acc_E_Stone3, Rate: 5000}
+      - {Item: Yortus_Arbiter_Card, Rate: 1, StealProtected: true}
+  - Id: 22364
+    AegisName: EP21_B_YORTUS_B
+    Name: Jortus Executioner
+    Level: 265
+    Hp: 9580481
+    BaseExp: 15328770
+    JobExp: 9963700
+    Attack: 25678
+    Attack2: 34888
+    Defense: 77
+    MagicDefense: 44
+    Str: 304
+    Agi: 286
+    Vit: 294
+    Int: 367
+    Dex: 344
+    Luk: 246
+    AttackRange: 8
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Ghost
+    ElementLevel: 2
+    AttackDelay: 469
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Class: Boss
+    Modes: {Looter: true, Mvp: true}
+    MvpDrops:
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Old_Card_Album, Rate: 5000}
+    Drops:
+      - {Item: Brown_Dia, Rate: 1000}
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Brown_Dia, Rate: 5000}
+      - {Item: Ep21_Acc_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Shoes_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Robe_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Armor_E_Stone3, Rate: 5000}
+      - {Item: Yortus_Bailiff_Card, Rate: 1, StealProtected: true}
+  - Id: 22365
+    AegisName: G_EP21_ICESEAHORSE
+    Name: Ice Seahorse
+    Level: 240
+    Hp: 578406
+    BaseExp: 925450
+    JobExp: 601542
+    Attack: 8477
+    Attack2: 10983
+    Defense: 57
+    MagicDefense: 39
+    Str: 188
+    Agi: 184
+    Vit: 175
+    Int: 251
+    Dex: 212
+    Luk: 174
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Brute
+    Element: Water
+    ElementLevel: 3
+    AttackDelay: 982
+    AttackMotion: 172
+    DamageMotion: 480
+    Ai: 09
+  - Id: 22366
+    AegisName: G_EP21_YORDOS_A
+    Name: Jordos Inquisitor
+    Level: 243
+    Hp: 579979
+    Attack: 12337
+    Attack2: 16443
+    Defense: 56
+    MagicDefense: 39
+    Str: 185
+    Agi: 184
+    Vit: 158
+    Int: 247
+    Dex: 208
+    Luk: 144
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+  - Id: 22367
+    AegisName: G_EP21_YORDOS_B
+    Name: Jordos Judge
+    Level: 243
+    Hp: 578092
+    Attack: 12844
+    Attack2: 15365
+    Defense: 61
+    MagicDefense: 38
+    Str: 156
+    Agi: 154
+    Vit: 240
+    Int: 224
+    Dex: 209
+    Luk: 176
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Modes: {Assist: true}
+  - Id: 22368
+    AegisName: G_EP21_YORDOS_C
+    Name: Jordos Executioner
+    Level: 243
+    Hp: 576601
+    Attack: 11944
+    Attack2: 16199
+    Defense: 55
+    MagicDefense: 35
+    Str: 210
+    Agi: 185
+    Vit: 120
+    Int: 145
+    Dex: 223
+    Luk: 143
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 689
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+  - Id: 22369
+    AegisName: EP21_MD_SAILOR
+    Name: Ghost Ship Sailor
+    Level: 248
+    Hp: 568728
+    BaseExp: 909965
+    JobExp: 591477
+    Attack: 14774
+    Attack2: 16774
+    Defense: 59
+    MagicDefense: 36
+    Str: 240
+    Agi: 176
+    Vit: 184
+    Int: 157
+    Dex: 204
+    Luk: 156
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Undead
+    ElementLevel: 2
+    WalkSpeed: 180
+    AttackDelay: 1068
+    AttackMotion: 576
+    DamageMotion: 528
+    Ai: 09
+    Modes: {NoRandomWalk: true}
+  - Id: 22370
+    AegisName: EP21_MD_CAPTAIN
+    Name: Ghost Ship Captain
+    Level: 268
+    Hp: 46580690
+    BaseExp: 74529100
+    JobExp: 48443920
+    Attack: 9840
+    Attack2: 12000
+    Defense: 74
+    MagicDefense: 44
+    Str: 321
+    Agi: 203
+    Vit: 214
+    Int: 328
+    Dex: 325
+    Luk: 181
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Undead
+    Element: Undead
+    ElementLevel: 2
+    WalkSpeed: 300
+    AttackDelay: 470
+    AttackMotion: 420
+    DamageMotion: 360
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 22371
+    AegisName: EP21_YOR_TAN
+    Name: Corruped Tan
+    Level: 268
+    Hp: 4761736
+    BaseExp: 7618778
+    JobExp: 4952206
+    Attack: 25488
+    Attack2: 36804
+    Defense: 74
+    MagicDefense: 44
+    Str: 321
+    Agi: 203
+    Vit: 214
+    Int: 328
+    Dex: 325
+    Luk: 181
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demihuman
+    Element: Poison
+    ElementLevel: 3
+    WalkSpeed: 140
+    AttackDelay: 430
+    AttackMotion: 520
+    DamageMotion: 360
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+  - Id: 22372
+    AegisName: EP21_MD_CAPTAIN_B
+    Name: Ghost Ship Captain
+    Level: 268
+    Hp: 120773790
+    BaseExp: 193238060
+    JobExp: 125604740
+    Attack: 19840
+    Attack2: 24555
+    Defense: 74
+    MagicDefense: 44
+    Str: 321
+    Agi: 203
+    Vit: 214
+    Int: 328
+    Dex: 325
+    Luk: 181
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Undead
+    Element: Undead
+    ElementLevel: 2
+    WalkSpeed: 300
+    AttackDelay: 470
+    AttackMotion: 420
+    DamageMotion: 360
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+    Drops:
+      - {Item: Cap_Of_G_Ship_Card, Rate: 1, StealProtected: true}
+  - Id: 22373
+    AegisName: EP21_YOR_TAN_B
+    Name: Corruped Tan
+    Level: 268
+    Hp: 8954390
+    BaseExp: 14327024
+    JobExp: 9312566
+    Attack: 25488
+    Attack2: 36804
+    Defense: 74
+    MagicDefense: 44
+    Str: 321
+    Agi: 203
+    Vit: 214
+    Int: 288
+    Dex: 325
+    Luk: 181
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demihuman
+    Element: Poison
+    ElementLevel: 3
+    WalkSpeed: 200
+    AttackDelay: 430
+    AttackMotion: 520
+    DamageMotion: 360
+    Ai: 21
+    Class: Boss
+    Modes: {Mvp: true}
+    Drops:
+      - {Item: Tan_Antiquity, Rate: 1500}
+      - {Item: Tan_Antiquity, Rate: 5000}
+      - {Item: Encroached_Tan_Card, Rate: 1, StealProtected: true}
+  - Id: 22374
+    AegisName: EP21_MD_BOX1
+    Name: Giant Serpent Crystal
+    Level: 100
+    Hp: 514
+    Attack: 100
+    Attack2: 100
+    Defense: 25
+    MagicDefense: 16
+    Str: 100
+    Agi: 100
+    Vit: 100
+    Int: 100
+    Dex: 100
+    Luk: 100
+    AttackRange: 1
+    SkillRange: 100
+    ChaseRange: 12
+    WalkSpeed: 1000
+    AttackDelay: 1000
+    AttackMotion: 1000
+    DamageMotion: 1000
   - Id: 22378
     AegisName: MD_Airboat_Boss5
     Name: Free Crash Creature
@@ -91565,6 +93120,401 @@ Body:
     AttackDelay: 1292
     AttackMotion: 792
     DamageMotion: 340
+  - Id: 22412
+    AegisName: EP21_YORTUS_A_H
+    Name: Awakened Jortus Bishop
+    Level: 275
+    Hp: 5819030
+    BaseExp: 9310450
+    JobExp: 6051790
+    Attack: 12440
+    Attack2: 14775
+    Defense: 64
+    MagicDefense: 44
+    Str: 164
+    Agi: 154
+    Vit: 185
+    Int: 275
+    Dex: 203
+    Luk: 177
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 500}
+      - {Item: Ep21_Jor_G_Rosary, Rate: 500}
+      - {Item: Ep21_Jor_Accessary, Rate: 500}
+      - {Item: Ep21_Jor_Stick, Rate: 500}
+      - {Item: Shining_Crystal, Rate: 500}
+      - {Item: Yortus_Bishop_Card, Rate: 1, StealProtected: true}
+  - Id: 22413
+    AegisName: EP21_YORTUS_B_H
+    Name: Awakened Jortus Warlock
+    Level: 275
+    Hp: 5777160
+    BaseExp: 9243460
+    JobExp: 6008250
+    Attack: 14887
+    Attack2: 16778
+    Defense: 64
+    MagicDefense: 42
+    Str: 224
+    Agi: 145
+    Vit: 186
+    Int: 232
+    Dex: 222
+    Luk: 176
+    AttackRange: 8
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Ghost
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Stick, Rate: 500}
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 500}
+      - {Item: Ep21_Jor_G_Rosary, Rate: 500}
+      - {Item: Ep21_Jor_Accessary, Rate: 500}
+      - {Item: Shining_Crystal, Rate: 500}
+      - {Item: Yortus_Conjur_Card, Rate: 1, StealProtected: true}
+  - Id: 22414
+    AegisName: EP21_YORDOS_A_H
+    Name: Awakened Jordos Inquisitor
+    Level: 243
+    Hp: 5799790
+    BaseExp: 9279660
+    JobExp: 6031780
+    Attack: 12337
+    Attack2: 16443
+    Defense: 56
+    MagicDefense: 39
+    Str: 185
+    Agi: 184
+    Vit: 158
+    Int: 247
+    Dex: 208
+    Luk: 144
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Evil_Black_Bid, Rate: 800}
+      - {Item: Evil_Minded_Ruby, Rate: 800}
+      - {Item: Ep21_Jor_Stick, Rate: 500}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Yordos_Inve_Card, Rate: 1, StealProtected: true}
+  - Id: 22415
+    AegisName: EP21_YORDOS_B_H
+    Name: Awakened Jordos Judge
+    Level: 243
+    Hp: 5780920
+    BaseExp: 9249470
+    JobExp: 6012160
+    Attack: 12844
+    Attack2: 15365
+    Defense: 61
+    MagicDefense: 38
+    Str: 156
+    Agi: 154
+    Vit: 240
+    Int: 224
+    Dex: 209
+    Luk: 176
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Modes: {Assist: true}
+    Drops:
+      - {Item: Evil_Black_Bid, Rate: 800}
+      - {Item: Evil_Minded_Ruby, Rate: 800}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 500}
+      - {Item: Yordos_Judge_Card, Rate: 1, StealProtected: true}
+  - Id: 22416
+    AegisName: EP21_YORDOS_C_H
+    Name: Awakened Jordos Executioner
+    Level: 243
+    Hp: 5766010
+    BaseExp: 9225620
+    JobExp: 5996650
+    Attack: 11944
+    Attack2: 16199
+    Defense: 55
+    MagicDefense: 35
+    Str: 210
+    Agi: 185
+    Vit: 120
+    Int: 145
+    Dex: 223
+    Luk: 143
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 689
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Evil_Black_Bid, Rate: 800}
+      - {Item: Evil_Minded_Ruby, Rate: 800}
+      - {Item: Ep21_Fanatic_Mask, Rate: 1000}
+      - {Item: Ep21_Fanatic_Cap, Rate: 1000}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 500}
+      - {Item: Yordos_Execute_Card, Rate: 1, StealProtected: true}
+  - Id: 22417
+    AegisName: EP21_YORMI_A_H
+    Name: Awaked Jormi
+    Level: 245
+    Hp: 5777480
+    BaseExp: 9243970
+    JobExp: 6008580
+    Attack: 12484
+    Attack2: 14844
+    Defense: 57
+    MagicDefense: 35
+    Str: 224
+    Agi: 184
+    Vit: 156
+    Int: 142
+    Dex: 230
+    Luk: 172
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Rosary, Rate: 800}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 800}
+      - {Item: Ep21_Jor_Bible, Rate: 800}
+      - {Item: Yormi_Card, Rate: 1, StealProtected: true}
+  - Id: 22418
+    AegisName: EP21_YORMI_B_H
+    Name: Awaked Jormi Evangelist
+    Level: 245
+    Hp: 5801940
+    BaseExp: 9283100
+    JobExp: 6034020
+    Attack: 12338
+    Attack2: 15438
+    Defense: 56
+    MagicDefense: 38
+    Str: 212
+    Agi: 156
+    Vit: 148
+    Int: 209
+    Dex: 212
+    Luk: 108
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    ElementLevel: 2
+    WalkSpeed: 165
+    AttackDelay: 869
+    AttackMotion: 378
+    DamageMotion: 378
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Rosary, Rate: 800}
+      - {Item: Ep21_Jor_Bible, Rate: 800}
+      - {Item: Ep21_Jor_Dagger_Pcs, Rate: 800}
+      - {Item: Yormi_M_Card, Rate: 1, StealProtected: true}
+  - Id: 22419
+    AegisName: EP21_YOSCOPUS_A_H
+    Name: Awakened Jorcopus Guardian
+    Level: 264
+    Hp: 5809270
+    BaseExp: 9294830
+    JobExp: 6041640
+    Attack: 13447
+    Attack2: 15844
+    Defense: 60
+    MagicDefense: 42
+    Str: 185
+    Agi: 159
+    Vit: 148
+    Int: 246
+    Dex: 223
+    Luk: 123
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Wind
+    ElementLevel: 2
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 800}
+      - {Item: Congealed_Poison, Rate: 500}
+      - {Item: Ep21_Jor_Stick, Rate: 800}
+      - {Item: Yoscopus_G_Cards, Rate: 1, StealProtected: true}
+  - Id: 22420
+    AegisName: EP21_YOSCOPUS_B_H
+    Name: Awakened Jorcopus Shaman
+    Level: 264
+    Hp: 5809270
+    BaseExp: 9294830
+    JobExp: 6041640
+    Attack: 13447
+    Attack2: 14875
+    Defense: 60
+    MagicDefense: 42
+    Str: 185
+    Agi: 159
+    Vit: 148
+    Int: 246
+    Dex: 223
+    Luk: 123
+    AttackRange: 7
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Ghost
+    ElementLevel: 2
+    WalkSpeed: 200
+    AttackDelay: 869
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Drops:
+      - {Item: Congealed_Poison, Rate: 500}
+      - {Item: Ep21_Jor_Stick, Rate: 800}
+      - {Item: Ep21_Jor_Wand_Acc, Rate: 800}
+      - {Item: Yoscopus_S_Card, Rate: 1, StealProtected: true}
+  - Id: 22421
+    AegisName: EP21_B_YORTUS_A_H
+    Name: Awakened Jortus Judge
+    Level: 265
+    Hp: 95804810
+    BaseExp: 153287700
+    JobExp: 99637000
+    Attack: 25678
+    Attack2: 34888
+    Defense: 77
+    MagicDefense: 44
+    Str: 304
+    Agi: 286
+    Vit: 294
+    Int: 367
+    Dex: 344
+    Luk: 246
+    AttackRange: 8
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Dark
+    ElementLevel: 2
+    AttackDelay: 469
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Class: Boss
+    Modes: {Looter: true, Mvp: true}
+    MvpDrops:
+      - {Item: Brown_Dia, Rate: 1000}
+      - {Item: Old_Card_Album, Rate: 5000}
+    Drops:
+      - {Item: Brown_Dia, Rate: 1000}
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Brown_Dia, Rate: 5000}
+      - {Item: Ep21_Armor_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Robe_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Shoes_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Acc_E_Stone3, Rate: 5000}
+      - {Item: Yortus_Arbiter_Card, Rate: 1, StealProtected: true}
+  - Id: 22422
+    AegisName: EP21_B_YORTUS_B_H
+    Name: Awakened Jortus Executioner
+    Level: 265
+    Hp: 95804810
+    BaseExp: 153287700
+    JobExp: 99637000
+    Attack: 25678
+    Attack2: 34888
+    Defense: 77
+    MagicDefense: 44
+    Str: 304
+    Agi: 286
+    Vit: 294
+    Int: 367
+    Dex: 344
+    Luk: 246
+    AttackRange: 8
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demon
+    Element: Ghost
+    ElementLevel: 2
+    AttackDelay: 469
+    AttackMotion: 386
+    DamageMotion: 386
+    Ai: 09
+    Class: Boss
+    Modes: {Looter: true, Mvp: true}
+    MvpDrops:
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Old_Card_Album, Rate: 5000}
+    Drops:
+      - {Item: Brown_Dia, Rate: 1000}
+      - {Item: Brown_Dia, Rate: 2000}
+      - {Item: Brown_Dia, Rate: 5000}
+      - {Item: Ep21_Acc_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Shoes_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Robe_E_Stone3, Rate: 5000}
+      - {Item: Ep21_Armor_E_Stone3, Rate: 5000}
+      - {Item: Yortus_Bailiff_Card, Rate: 1, StealProtected: true}
   - Id: 22504
     AegisName: C_TOWER_MANAGER2
     Name: Clock Tower Manager

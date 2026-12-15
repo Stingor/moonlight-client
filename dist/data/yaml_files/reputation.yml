@@ -31,6 +31,41 @@ factions:
     least: -3000
     most: 3000
     shown: always
+  - id: 13
+    name: "Gaebolg Resistance"
+    least: -1000
+    most: 1000
+    shown: always
+  - id: 14
+    name: "Blackstar Nerius"
+    least: -1000
+    most: 1000
+    shown: always
+  - id: 15
+    name: "Comodo Sage Heine"
+    least: -1000
+    most: 1000
+    shown: always
+  - id: 16
+    name: "Lugenburg Brothers"
+    least: -1000
+    most: 1000
+    shown: always
+  - id: 17
+    name: "Walter Fleet"
+    least: -1000
+    most: 1000
+    shown: always
+  - id: 18
+    name: "Wigner Merchants"
+    least: -1000
+    most: 1000
+    shown: always
+  - id: 19
+    name: "Richard Mercenaries"
+    least: -1000
+    most: 1000
+    shown: always
 groups:
   - id: 2
     name: "Arunafeltz"
@@ -38,3 +73,6 @@ groups:
   - id: 3
     name: "Issgard"
     factions: [4, 5]
+  - id: 4
+    name: "Lunaforma"
+    factions: [13, 14, 15, 16, 17, 18, 19]

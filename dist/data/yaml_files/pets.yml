@@ -136,6 +136,7 @@ pets: {
   21966: {egg: 9146, food: 537, tame: 0, accessory: 0, auto_feed: true, evolutions: []},
   21967: {egg: 9147, food: 537, tame: 0, accessory: 0, auto_feed: true, evolutions: []},
   22185: {egg: 9148, food: 25377, tame: 0, accessory: 0, auto_feed: true, evolutions: []},
+  22318: {egg: 9157, food: 537, tame: 102869, accessory: 0, auto_feed: false, evolutions: []},
   22405: {egg: 9193, food: 25377, tame: 0, accessory: 0, auto_feed: true, evolutions: []},
   22406: {egg: 9192, food: 537, tame: 0, accessory: 0, auto_feed: true, evolutions: [{egg: 9193, materials: [[4180, 10], [4079, 10], [4117, 10], [25375, 30]]}]},
   22504: {egg: 9169, food: 537, tame: 0, accessory: 0, auto_feed: true, evolutions: [{egg: 9171, materials: [[4626, 10], [4627, 10], [4628, 10], [25375, 30]]}]},

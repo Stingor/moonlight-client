@@ -27100,6 +27100,7 @@ quests:
     description: 'It seems the time of the final battle repeats itself, slightly changing every day. If I return the next day, the same day will repeat itself.
 
       Let''s witness the final battle again in the cult''s temple, in an unknown location hidden behind a <NAVI>[decorative door]<INFO>jor_raise1,128,326,0,101,0</INFO></NAVI>.'
+    cooldown: true
   12648:
     title: Memories of Chaos
     icon: dq
@@ -27107,6 +27108,7 @@ quests:
     description: 'Some of the recurring moments can be incredibly intense. These days don''t come often. Let''s check back in 3 days.
 
       Let''s witness the final battle again in the cult''s temple, in an unknown location hidden behind a <NAVI>[decorative door]<INFO>jor_raise1,128,326,0,101,0</INFO></NAVI>.'
+    cooldown: true
   12649:
     title: Final Battle (Easy)
     icon: dq
@@ -34384,6 +34386,7 @@ quests:
     icon: dq
     summary: Reset at 04:00
     description: Thanks to the adventurers and Maristella, there are currently no traces of the Old Walter. Let's take a short break until <NAVI>[Nilem]<INFO>jor_albe.gat,195,179,0,101,0</INFO></NAVI>, waiting in Alberta, can observe again.
+    cooldown: true
   16824:
     title: Old Walter's Memory Fragment
     icon: dq
@@ -38599,11 +38602,13 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: Well done. Take a good rest and return to find <NAVI>[me]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> in Lunaphoma.
+    cooldown: true
   17780:
     title: '[Standby] Safe Escape Route 2'
     icon: dq
     summary: Resets at 04:00
     description: Well done. Take a good rest and return to find <NAVI>[me]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> in Lunaphoma.
+    cooldown: true
   17781:
     title: Supply Procurement
     icon: sub
@@ -38649,6 +38654,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: Good job. Take a good reset and come find <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> tomorrow. I'll have a job for you.
+    cooldown: true
   17790:
     title: Supply Procurement
     icon: dq
@@ -41885,6 +41891,7 @@ quests:
     icon: ep
     summary: Talk to Nyar's Clone
     description: Voglinde and Lehar have entered the barrier to see if the curse has ended. Let's hope for success and wait. We can check through <NAVI>[Nyar's Clone]<INFO>jor_twig,122,164,0,101,0</INFO></NAVI> if they have returned yet.
+    cooldown: true
   18358:
     title: Lasgand?
     icon: ep
@@ -43442,6 +43449,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: <NAVI>[Counselor Wool]<INFO>jor_albe,160,137,0,101,0</INFO></NAVI> seems to hope for another counseling session tomorrow. Let's visit Counselor Wool after some time passed.
+    cooldown: true
   19186:
     title: Counseling Request
     icon: dq
@@ -43491,6 +43499,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I completed the task asked by <NAVI>[Libra]<INFO>jor_base,314,138,0,101,0</INFO></NAVI>. Will she ask me to help her again?
+    cooldown: true
   19198:
     title: Vallen Wok
     icon: nq
@@ -43500,6 +43509,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I helped <NAVI>[Vallen Wok]<INFO>jor_mbase,213,280,0,101,0</INFO></NAVI> by giving him ingredients. Should I help again tomorrow?
+    cooldown: true
   19200:
     title: RPS with Troy
     description: You can only challenge Troy once the timer has expired.
@@ -48976,6 +48986,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: We helped Hiene gather the materials he needed. Once sufficient data is collected, the full detection will begin. Let's visit Heine in the <NAVI>[private room]<INFO>mbase_in,21,168,0,101,0</INFO></NAVI> again tomorrow.
+    cooldown: true
   23258:
     title: Unaware of Others' Contributions
     icon: dq
@@ -50019,6 +50030,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I helped with one of the mercenaries' task. Let's return at 4AM.
+    cooldown: true
   24031:
     title: Fresh Food!
     icon: dq
@@ -50031,6 +50043,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I helped with one of the mercenaries' task. Let's return at 4AM.
+    cooldown: true
   24033:
     title: Clamshell for Injuries!
     icon: dq
@@ -50042,6 +50055,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I helped with one of the mercenaries' task. Let's return at 4AM.
+    cooldown: true
   24035:
     title: For the Children
     icon: dq
@@ -50053,6 +50067,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I helped with one of the mercenaries' task. Let's return at 4AM.
+    cooldown: true
   24037:
     title: Clean Finish(1)
     icon: dq
@@ -50064,6 +50079,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I helped with one of the mercenaries' task. Let's return at 4AM.
+    cooldown: true
   24039:
     title: Clean Finish(2)
     icon: dq
@@ -50075,6 +50091,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: I helped with one of the mercenaries' task. Let's return at 4AM.
+    cooldown: true
   24041:
     title: Mercenary Corps...? (2)
     icon: sub
@@ -50090,6 +50107,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: You have defeated 300 monsters on Yorscalp 1F. That's enough for today.
+    cooldown: true
   24044:
     title: '[240]Create an Uproar on Yorscalp 1F (Weekly)'
     icon: nq
@@ -50100,6 +50118,7 @@ quests:
     icon: nq
     summary: Resets Friday 04:00
     description: You have defeated 1500 monsters on Yorscalp 1F. That's it for this week.
+    cooldown: true
   24046:
     title: '[250] Rampage on Yorscalp 2F (Daily)'
     icon: dq
@@ -50110,6 +50129,7 @@ quests:
     icon: dq
     summary: Resets at 04:00
     description: You have defeated 300 monsters on Yorscalp 2F. That's enough for today.
+    cooldown: true
   24048:
     title: '[250] Go Berserk on Yorscalp 2F (Weekly)'
     icon: nq
@@ -50120,6 +50140,7 @@ quests:
     icon: nq
     summary: Resets Friday 0:00 AM
     description: You have defeated 1500 monsters on Yorscalp 2F. That's it for this week.
+    cooldown: true
   24050:
     title: Enjoy a Cool Summer
     icon: ev

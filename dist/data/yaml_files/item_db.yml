@@ -60662,6 +60662,10 @@ Body:
     Type: PetEgg
     Buy: 20
     Sell: 10
+  - Id: 9157
+    AegisName: Ice_Seahorse_Egg
+    Name: Ice Seahorse Egg
+    Type: PetEgg
   - Id: 9160
     AegisName: Thanatos_Egg
     Name: Thanatos Phantom Egg
@@ -131115,6 +131119,30 @@ Body:
          specialeffect2 EF_FREEZING;
          showscript "It doesn't seem to have any effect here.", playerattached(), SELF;
       }
+  - Id: 102869
+    AegisName: Ep21_Fatty_Shrimp
+    Name: Fatty Lunaforma Shrimp
+    Type: Usable
+    Weight: 50
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Script: |
+      pet 22318;
+  - Id: 102881
+    AegisName: Gaebolg_A_Hammer_1
+    Name: "+9 Gaebolg Equipment Refine Hammer"
+    Type: DelayConsume
+    Weight: 100
+    EquipLevelMin: 245
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Script: |
+      item_reform();
+  - Id: 102964
+    AegisName: Teleport_Ep21
+    Name: Lunaforma Travel Wing
+    Type: Usable
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Script: |
+      warp "jor_mbase",338,148;
   - Id: 103218
     AegisName: Angels_Song
     Name: Angel's Song
@@ -131137,6 +131165,86 @@ Body:
     NoUse: {Sitting: true}
     Script: |
       pet;
+  - Id: 103501
+    AegisName: Jorscalp_Fly_Wing_1
+    Name: Yorscalp 1st Floor Travel Scale
+    Type: Usable
+    Weight: 30
+    Flags: {BuyingStore: true}
+    Script: |
+      if (strcharinfo(3) != "jor_sklf1") {
+         specialeffect2 EF_FREEZING;
+         showscript "It seems that I can't use this one in this place.",getcharid(3),SELF;
+      } else
+         warp "jor_sklf1",0,0;
+  - Id: 103502
+    AegisName: Jorscalp_Fly_Wing_2
+    Name: Yorscalp 2nd Floor Travel Scale
+    Type: Usable
+    Weight: 30
+    Flags: {BuyingStore: true}
+    Script: |
+      if (strcharinfo(3) != "jor_sklf2") {
+         specialeffect2 EF_FREEZING;
+         showscript "It seems that I can't use this one in this place.",getcharid(3),SELF;
+      } else
+         warp "jor_sklf2",0,0;
+  - Id: 103503
+    AegisName: Yorscalp_Scroll_A
+    Name: Yorscalp Upgrade
+    Type: DelayConsume
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Script: |
+      item_reform();
+  - Id: 103505
+    AegisName: Yorscalp_Refin_Hammer
+    Name: "+9 Yorscalp Equipment Refine Hammer"
+    Type: DelayConsume
+    Weight: 100
+    Flags: {BuyingStore: true}
+    Script: |
+      item_reform();
+  - Id: 103512
+    AegisName: Yor_Card_P_Box
+    Name: Past Heroes Fragment Box
+    Type: Usable
+    Flags: {Container: true}
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Script: |
+      getgroupitem(IG_YOR_CARD_P_BOX);
+  - Id: 103523
+    AegisName: Corruped_Fruit
+    Name: Encroached Fruit
+    Type: Usable
+    Weight: 30
+    Flags: {BuyingStore: true}
+    Delay: {Duration: 3000}
+    Script: |
+      percentheal 100,100;
+  - Id: 103524
+    AegisName: EP21_Costume_Box1
+    Name: Costume Gift Box I
+    Type: Usable
+    Flags: {Container: true}
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Script: |
+      getgroupitem(IG_EP21_COSTUME_BOX1);
+  - Id: 103525
+    AegisName: EP21_Costume_Box2
+    Name: Costume Gift Box II
+    Type: Usable
+    Flags: {Container: true}
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+    Script: |
+      getgroupitem(IG_EP21_COSTUME_BOX2);
+  - Id: 103537
+    AegisName: Tan_Antiquity
+    Name: Antiquity of Giant Snake (Encroached Tan Hard)
+    Type: Usable
+    Weight: 200
+    Flags: {Container: true, DropEffect: CLIENT}
+    Script: |
+      getgroupitem(IG_AEGIS_103537);
   - Id: 103553
     AegisName: Anniversary_Popcorn_1
     Name: Anniversary Popcorn (Royal Caramel)
@@ -133910,6 +134018,600 @@ Body:
       if (getequipid(EQI_GARMENT) == 480283 || getequipid(EQI_GARMENT) == 480284) {
          bonus2 bAddClass,Class_Boss,10;
       }
+  - Id: 300505
+    AegisName: Sea_Wind_Card
+    Name: Seawind Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,8;
+      if (.@r>=7) {
+         bonus2 bAddRace,RC_Brute,12;
+         if (.@r>=9) {
+            bonus2 bAddRace,RC_Brute,8;
+         }
+      }
+  - Id: 300506
+    AegisName: Scalleg_Card
+    Name: Scalleg Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bAddSize,Size_Small,10;
+      if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==4) {
+         bonus2 bAddSize,Size_Small,10;
+      }
+  - Id: 300507
+    AegisName: Velelling_Card
+    Name: Velelling Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAddSize,Size_Small,10;
+      if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==4) {
+         bonus2 bMagicAddSize,Size_Small,10;
+      }
+  - Id: 300508
+    AegisName: Skipskipper_Card
+    Name: Skipskipper Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bMatkRate,5;
+      if (.@r>=7) {
+         bonus2 bMagicAddRace,RC_Undead,10;
+         if (.@r>=9) {
+            bonus2 bMagicAddRace,RC_Undead,7;
+         }
+      }
+  - Id: 300509
+    AegisName: Letterster_Card
+    Name: Letterster Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,8;
+      if (.@r>=7) {
+         bonus2 bAddRace,RC_Insect,12;
+         if (.@r>=9) {
+            bonus2 bAddRace,RC_Insect,8;
+         }
+      }
+  - Id: 300510
+    AegisName: Cliolima_Card
+    Name: Cliolima Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,8;
+      if (.@r>=7) {
+         bonus2 bAddRace,RC_Demon,12;
+         if (.@r>=9) {
+            bonus2 bAddRace,RC_Demon,8;
+         }
+      }
+  - Id: 300511
+    AegisName: Rock_Striker_Card
+    Name: Rockstriker Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,8;
+      if (.@r>=7) {
+         bonus2 bAddRace,RC_Undead,12;
+         if (.@r>=9) {
+            bonus2 bAddRace,RC_Undead,8;
+         }
+      }
+  - Id: 300512
+    AegisName: Ice_Seahorse_Card
+    Name: Ice Seahorse Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bMatkRate,5;
+      if (.@r>=7) {
+         bonus2 bMagicAddRace,RC_Formless,10;
+         if (.@r>=9) {
+            bonus2 bMagicAddRace,RC_Formless,7;
+         }
+      }
+  - Id: 300513
+    AegisName: Ice_Horn_Card
+    Name: Icehorn Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bUseSPrate,10;
+      bonus2 bMagicAtkEle,Ele_Water,3*getrefine();
+  - Id: 300514
+    AegisName: Yoster_Cleaner_Card
+    Name: Yoster Cleaner Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,8;
+      if (.@r>=7) {
+         bonus2 bAddRace,RC_Dragon,12;
+         if (.@r>=9) {
+            bonus2 bAddRace,RC_Dragon,8;
+         }
+      }
+  - Id: 300515
+    AegisName: Yoster_Fixer_Card
+    Name: Yoster Fixer Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bCritical,-15;
+      bonus bFlee,30;
+      bonus bShortAtkRate,10+7*(getrefine()/3);
+  - Id: 300516
+    AegisName: Yoster_Collect_Card
+    Name: Yoster Collector Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,8;
+      if (.@r>=7) {
+         bonus2 bAddRace,RC_Formless,12;
+         if (.@r>=9) {
+            bonus2 bAddRace,RC_Formless,8;
+         }
+      }
+  - Id: 300517
+    AegisName: Yoster_Nego_Card
+    Name: Yoster Negotiator Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bCritical,-15;
+      bonus bFlee,30;
+      bonus bLongAtkRate,10+7*(getrefine()/3);
+  - Id: 300518
+    AegisName: Yoster_Cooker_Card
+    Name: Yoster Cooker Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bMatkRate,5;
+      if (.@r>=7) {
+         bonus2 bMagicAddRace,RC_Dragon,10;
+         if (.@r>=9) {
+            bonus2 bMagicAddRace,RC_Dragon,7;
+         }
+      }
+  - Id: 300519
+    AegisName: Yormi_Card
+    Name: Yormi Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bAddSize,Size_Medium,10;
+      bonus2 bAddSize,Size_Large,10;
+      if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==4) {
+         bonus2 bAddSize,Size_Medium,10;
+         bonus2 bAddSize,Size_Large,10;
+      }
+  - Id: 300520
+    AegisName: Yormi_M_Card
+    Name: Yormi Missionary Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAddSize,Size_Medium,10;
+      bonus2 bMagicAddSize,Size_Large,10;
+      if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==4) {
+         bonus2 bMagicAddSize,Size_Medium,10;
+         bonus2 bMagicAddSize,Size_Large,10;
+      }
+  - Id: 300521
+    AegisName: Yordos_Inve_Card
+    Name: Yordos Investigator Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bVariableCastrate,15;
+      bonus bFlee,30;
+      bonus2 bMagicAtkEle,Ele_Ghost,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Fire,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Neutral,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Holy,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Dark,10+7*(.@r/3);
+  - Id: 300522
+    AegisName: Yordos_Judge_Card
+    Name: Yordos Judge Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bVariableCastrate,15;
+      bonus bFlee,30;
+      bonus2 bMagicAtkEle,Ele_Undead,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Earth,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Water,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Wind,10+7*(.@r/3);
+      bonus2 bMagicAtkEle,Ele_Poison,10+7*(.@r/3);
+  - Id: 300523
+    AegisName: Yordos_Execute_Card
+    Name: Yordos Executor Card
+    Type: Card
+    Weight: 10
+    Locations: {Armor: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bCritAtkRate,12;
+      bonus bCritical,5;
+      if (.@r>=9) {
+         bonus bCritical,5;
+         if (getallrefine() >= 22) {
+            bonus bCritical,6;
+         }
+      }
+  - Id: 300524
+    AegisName: Yoscopus_G_Cards
+    Name: Yoscopus Guardian Card
+    Type: Card
+    Weight: 10
+    Locations: {Armor: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bAddClass,Class_All,10;
+      bonus bMaxHPrate,-7;
+      bonus bFlee,30;
+      bonus2 bAddClass,Class_All,2*(readparam(bStr)/10);
+      bonus bCritical,-3*(readparam(bLuk)/10);
+  - Id: 300525
+    AegisName: Yoscopus_S_Card
+    Name: Yoscopus Warlock Card
+    Type: Card
+    Weight: 10
+    Locations: {Armor: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bAddClass,Class_All,10;
+      bonus bMaxHPrate,-7;
+      bonus bFlee,30;
+      bonus2 bAddClass,Class_All,2*(readparam(bDex)/10);
+      bonus bCritical,-3*(readparam(bLuk)/10);
+  - Id: 300526
+    AegisName: Yorker_Worker_Card
+    Name: Yorker Worker Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Accessory: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bVariableCastrate,-7;
+      bonus bCritical,5;
+  - Id: 300527
+    AegisName: Yorker_R_Worker_Card
+    Name: Yorker Trader Card
+    Type: Card
+    Weight: 10
+    Locations: {Left_Accessory: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bVariableCastrate,-7;
+      bonus bCritical,5;
+  - Id: 300528
+    AegisName: Yortus_Bishop_Card
+    Name: Yortus Bishop Card
+    Type: Card
+    Weight: 10
+    Locations: {Head_Low: true, Head_Mid: true, Head_Top: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,7;
+      if (.@r>=10) {
+         bonus bMaxHPrate,3;
+         if (getallrefine() >= 28) {
+            bonus bMaxHPrate,2;
+         }
+      }
+  - Id: 300529
+    AegisName: Yortus_Conjur_Card
+    Name: Yortus Warlock Card
+    Type: Card
+    Weight: 10
+    Locations: {Armor: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bMagicAddClass,Class_All,10;
+      bonus bMaxHPrate,-7;
+      bonus bFlee,30;
+      bonus bMatkRate,2*(readparam(bInt)/10);
+      bonus bUseSPrate,3*(readparam(bDex)/10);
+  - Id: 300530
+    AegisName: Yortus_Arbiter_Card
+    Name: Yortus Arbiter Card
+    Type: Card
+    Weight: 10
+    Locations: {Garment: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bCritAtkRate,5;
+      bonus bCritical,25;
+      bonus bMaxSPrate,-15;
+      if (readparam(bLuk)>=120) {
+         bonus bCritical,10;
+      }
+      if (readparam(bLuk)>=100) {
+         bonus bCritAtkRate,50;
+         bonus bCritAtkRate,5;
+      }
+  - Id: 300531
+    AegisName: Yortus_Bailiff_Card
+    Name: Yortus Bailiff Card
+    Type: Card
+    Weight: 10
+    Locations: {Shoes: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus bUseSPrate,10;
+      bonus2 bMagicAtkEle,Ele_Ghost,3*getrefine();
+  - Id: 300532
+    AegisName: Cap_Of_G_Ship_Card
+    Name: Ghost Ship Captain Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      bonus2 bAddClass,Class_Boss,20;
+      if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==4) {
+         bonus2 bAddClass,Class_Boss,10;
+      }
+  - Id: 300533
+    AegisName: Encroached_Tan_Card
+    Name: Devouring Tan Card
+    Type: Card
+    Weight: 10
+    Locations: {Armor: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_Normal,30;
+      bonus2 bAddClass,Class_Boss,30;
+      bonus bMaxHPrate,-15;
+      bonus2 bAddClass,Class_All,.@r;
+      bonus2 bAddClass,Class_All,.@r;
+  - Id: 300585
+    AegisName: Tris_Card
+    Name: Tris Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"LK_HEADCRUSH",.@r;
+      bonus2 bSkillAtk,"KN_BOWLINGBASH",.@r;
+  - Id: 300586
+    AegisName: Tan_Card
+    Name: Tan Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"CR_GRANDCROSS",.@r;
+      bonus2 bSkillAtk,"CR_HOLYCROSS",.@r;
+  - Id: 300587
+    AegisName: W_Lugenburg_Card
+    Name: Wilhelm Lugenburg Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"MO_EXTREMITYFIST",.@r;
+      bonus2 bSkillAtk,"CH_CHAINCRUSH",.@r;
+  - Id: 300588
+    AegisName: R_Lugenburg_Card
+    Name: Reinhardt Lugenburg Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"PR_MAGNUS",.@r;
+      bonus2 bSkillAtk,"AL_HOLYLIGHT",.@r;
+  - Id: 300589
+    AegisName: Ivan_Card
+    Name: Ivan Wigner Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"WS_CARTTERMINATION",.@r;
+      bonus2 bSkillAtk,"MC_MAMMONITE",.@r;
+  - Id: 300590
+    AegisName: Lalaila_Card
+    Name: Lalaila Nazar Wigner Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"CR_ACIDDEMONSTRATION",.@r;
+      bonus2 bSkillAtk,"AM_ACIDTERROR",.@r;
+  - Id: 300591
+    AegisName: Richard_Card
+    Name: Richard Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"ASC_METEORASSAULT",.@r;
+      bonus2 bSkillAtk,"ASC_BREAKER",.@r;
+  - Id: 300592
+    AegisName: Valdaris_Card
+    Name: Laura Valdaris Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"RG_RAID",.@r;
+      bonus2 bSkillAtk,"RG_BACKSTAP",.@r;
+  - Id: 300593
+    AegisName: Aurelie_Card
+    Name: Aurelie Petit Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"WZ_VERMILION",.@r;
+      bonus2 bSkillAtk,"WZ_METEOR",.@r;
+  - Id: 300594
+    AegisName: Heine_Card
+    Name: Ilse El Heine Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"MG_LIGHTNINGBOLT",.@r;
+      bonus2 bSkillAtk,"WZ_HEAVENDRIVE",.@r;
+  - Id: 300595
+    AegisName: Epesto_Card
+    Name: Epesto Walther Megas Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"SN_SHARPSHOOTING",.@r;
+      bonus2 bSkillAtk,"HT_BLITZBEAT",.@r;
+  - Id: 300596
+    AegisName: Maristella_Card
+    Name: Maristella Walther Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"BA_MUSICALSTRIKE",.@r;
+      bonus2 bSkillAtk,"DC_THROWARROW",.@r;
+      bonus2 bSkillAtk,"CG_ARROWVULCAN",.@r;
+  - Id: 300597
+    AegisName: Yohan_Card
+    Name: Yohan Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"TK_STORMKICK",.@r;
+      bonus2 bSkillAtk,"TK_DOWNKICK",.@r;
+  - Id: 300598
+    AegisName: Gunter_Card
+    Name: Gunter Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"GS_RAPIDSHOWER",.@r;
+      bonus2 bSkillAtk,"GS_TRACKING",.@r;
+  - Id: 300599
+    AegisName: Galaxia_Card
+    Name: Galaxia Nerius Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"NJ_KAMAITACHI",.@r;
+      bonus2 bSkillAtk,"NJ_BAKUENRYU",.@r;
+  - Id: 300600
+    AegisName: Iana_Card
+    Name: Iana Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"SL_SMA",.@r;
+      bonus2 bSkillAtk,"SL_STUN",.@r;
+  - Id: 300601
+    AegisName: Lee_Card
+    Name: Lee Card
+    Type: Card
+    Weight: 10
+    Locations: {Right_Hand: true}
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HAND_R);
+      bonus2 bSkillAtk,"MG_LIGHTNINGBOLT",.@r;
+      bonus2 bSkillAtk,"MG_FROSTDIVER",.@r;
   - Id: 300685
     AegisName: MD_S_B_Seyren_Card
     Name: Furious Rune Knight Seyren Card
@@ -146200,6 +146902,566 @@ Body:
       bonus3 bSubRace,RC_All,2,BF_WEAPON;
       bonus bDef,10*(readparam(bVit)/20);
       bonus bMdef,5*(readparam(bInt)/20);
+  - Id: 313070
+    AegisName: Ep21_4_Def
+    Name: Forest Magic Orb (Physical Defense)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bDef,2;
+      bonus3 bSubRace,RC_All,3,BF_WEAPON;
+      if (.@r>=7) {
+         bonus bDef,1;
+         bonus3 bSubRace,RC_All,1,BF_WEAPON;
+         if (.@r>=9) {
+            bonus bDef,1;
+            bonus3 bSubRace,RC_All,1,BF_WEAPON;
+            if (getallrefine() >= 22) {
+               bonus bDef,1;
+               bonus3 bSubRace,RC_All,2,BF_WEAPON;
+            }
+         }
+      }
+  - Id: 313071
+    AegisName: Ep21_4_Mdef
+    Name: Forest Magic Orb (Magical Defense)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bMdef,6;
+      bonus3 bSubRace,RC_All,3,BF_MAGIC;
+      if (.@r>=7) {
+         bonus bMdef,1;
+         bonus3 bSubRace,RC_All,1,BF_MAGIC;
+         if (.@r>=9) {
+            bonus bMdef,1;
+            bonus3 bSubRace,RC_All,1,BF_MAGIC;
+            if (getallrefine() >= 22) {
+               bonus bMdef,2;
+               bonus3 bSubRace,RC_All,1,BF_MAGIC;
+            }
+         }
+      }
+  - Id: 313072
+    AegisName: Ep21_4_Warrior
+    Name: Forest Magic Orb (Warrior)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,5;
+      bonus bBaseAtk,30;
+      if (.@r>=7) {
+         bonus bShortAtkRate,3;
+         if (.@r>=9) {
+            bonus bShortAtkRate,4;
+            if (getallrefine() >= 22) {
+               bonus bShortAtkRate,5;
+            }
+         }
+      }
+  - Id: 313073
+    AegisName: Ep21_4_Archer
+    Name: Forest Magic Orb (Archer)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,5;
+      bonus bBaseAtk,30;
+      if (.@r>=7) {
+         bonus bLongAtkRate,3;
+         if (.@r>=9) {
+            bonus bLongAtkRate,4;
+            if (getallrefine() >= 22) {
+               bonus bLongAtkRate,5;
+            }
+         }
+      }
+  - Id: 313074
+    AegisName: Ep21_4_Assassin
+    Name: Forest Magic Orb (Assassin)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,5;
+      bonus bCritical,2;
+      bonus bBaseAtk,20;
+      if (.@r>=7) {
+         bonus bCritAtkRate,3;
+         if (.@r>=9) {
+            bonus bCritAtkRate,4;
+            if (getallrefine() >= 22) {
+               bonus bCritAtkRate,5;
+            }
+         }
+      }
+  - Id: 313075
+    AegisName: Ep21_4_Magician
+    Name: Forest Magic Orb (Magician)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bMagicAddClass,Class_All,5;
+      bonus bMatk,30;
+      if (.@r>=7) {
+         bonus2 bMagicAtkEle,Ele_All,3;
+         if (.@r>=9) {
+            bonus2 bMagicAtkEle,Ele_All,4;
+            if (getallrefine() >= 22) {
+               bonus2 bMagicAtkEle,Ele_All,5;
+            }
+         }
+      }
+  - Id: 313076
+    AegisName: Ep21_3_Berserker
+    Name: Forest Magic Orb (Berserker)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,7;
+      bonus2 bAddClass,Class_All,5;
+      bonus bBaseAtk,50;
+      if (.@r>=7) {
+         bonus bShortAtkRate,5;
+         if (.@r>=9) {
+            bonus bShortAtkRate,5;
+         }
+      }
+  - Id: 313077
+    AegisName: Ep21_3_Marksman
+    Name: Forest Magic Orb (Marksman)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,7;
+      bonus2 bAddClass,Class_All,5;
+      bonus bBaseAtk,50;
+      if (.@r>=7) {
+         bonus bLongAtkRate,5;
+         if (.@r>=9) {
+            bonus bLongAtkRate,5;
+         }
+      }
+  - Id: 313078
+    AegisName: Ep21_3_Executioner
+    Name: Forest Magic Orb (Executioner)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,7;
+      bonus bCritical,5;
+      bonus2 bAddClass,Class_All,3;
+      bonus bBaseAtk,30;
+      if (.@r>=7) {
+         bonus bCritAtkRate,5;
+         if (.@r>=9) {
+            bonus bCritAtkRate,5;
+         }
+      }
+  - Id: 313079
+    AegisName: Ep21_3_Wizard
+    Name: Forest Magic Orb (Wizard)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bMagicAddClass,Class_All,7;
+      bonus bMatkRate,5;
+      bonus bMatk,50;
+      if (.@r>=7) {
+         bonus2 bMagicAtkEle,Ele_All,5;
+         if (.@r>=9) {
+            bonus2 bMagicAtkEle,Ele_All,5;
+         }
+      }
+  - Id: 313080
+    AegisName: Ep21_2_P_Force
+    Name: Forest Magic Orb (Power Force)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddClass,Class_All,2;
+      if (.@r>=7) {
+         bonus2 bAddClass,Class_All,3;
+         if (.@r>=9) {
+            bonus2 bAddClass,Class_All,4;
+            if (getallrefine() >= 22) {
+               bonus2 bAddClass,Class_All,3;
+            }
+         }
+      }
+  - Id: 313081
+    AegisName: Ep21_2_M_Force
+    Name: Forest Magic Orb (Magic Force)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bMatkRate,2;
+      if (.@r>=7) {
+         bonus bMatkRate,3;
+         if (.@r>=9) {
+            bonus bMatkRate,4;
+            if (getallrefine() >= 22) {
+               bonus2 bMagicAddClass,Class_All,3;
+            }
+         }
+      }
+  - Id: 313082
+    AegisName: Ep21_2_G_Cooldown
+    Name: Forest Magic Orb (Global Cooldown)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bDelayrate,-3;
+      if (.@r>=7) {
+         bonus bDelayrate,-3;
+         if (.@r>=9) {
+            bonus bDelayrate,-2;
+            if (getallrefine() >= 22) {
+               bonus bDelayrate,-2;
+            }
+         }
+      }
+  - Id: 313083
+    AegisName: Ep21_3_Speed
+    Name: Forest Magic Orb (Speed)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bAspdRate,5;
+      if (.@r>=7) {
+         bonus bAspdRate,5;
+         if (.@r>=9) {
+            bonus bAspdRate,5;
+            if (getallrefine() >= 22) {
+               bonus bAspdRate,10;
+            }
+         }
+      }
+  - Id: 313084
+    AegisName: Ep21_3_Caster
+    Name: Forest Magic Orb (Caster)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bVariableCastrate,-5;
+      if (.@r>=7) {
+         bonus bVariableCastrate,-5;
+         if (.@r>=9) {
+            bonus bVariableCastrate,-5;
+            if (getallrefine() >= 22) {
+               bonus bVariableCastrate,-10;
+            }
+         }
+      }
+  - Id: 313085
+    AegisName: Ep21_2_Melee
+    Name: Forest Magic Orb (Melee)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bShortAtkRate,3;
+      if (.@r>=7) {
+         bonus bShortAtkRate,3;
+         if (.@r>=9) {
+            bonus bShortAtkRate,3;
+         }
+      }
+  - Id: 313086
+    AegisName: Ep21_2_Range
+    Name: Forest Magic Orb (Range)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bLongAtkRate,3;
+      if (.@r>=7) {
+         bonus bLongAtkRate,3;
+         if (.@r>=9) {
+            bonus bLongAtkRate,3;
+         }
+      }
+  - Id: 313087
+    AegisName: Ep21_2_Critical
+    Name: Forest Magic Orb (Critical)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bCritAtkRate,3;
+      if (.@r>=7) {
+         bonus bCritAtkRate,3;
+         if (.@r>=9) {
+            bonus bCritAtkRate,3;
+         }
+      }
+  - Id: 313088
+    AegisName: Ep21_2_Spell
+    Name: Forest Magic Orb (Spell)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bMagicAtkEle,Ele_All,3;
+      if (.@r>=7) {
+         bonus2 bMagicAtkEle,Ele_All,3;
+         if (.@r>=9) {
+            bonus2 bMagicAtkEle,Ele_All,3;
+         }
+      }
+  - Id: 313089
+    AegisName: Ep21_2_Ab_All
+    Name: Forest Magic Orb (Above All)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bSubSize,Size_All,3;
+      bonus2 bSubEle,Ele_All,3;
+      if (.@r>=7) {
+         bonus2 bSubEle,Ele_All,4;
+         if (.@r>=9) {
+            bonus2 bSubSize,Size_All,4;
+            if (getallrefine() >= 22) {
+               bonus2 bSubRace,RC_Formless,7;
+               bonus2 bSubRace,RC_Dragon,7;
+               bonus2 bSubRace,RC_Brute,7;
+               bonus2 bSubRace,RC_DemiHuman,7;
+               bonus2 bSubRace,RC_Insect,7;
+               bonus2 bSubRace,RC_Fish,7;
+               bonus2 bSubRace,RC_Demon,7;
+               bonus2 bSubRace,RC_Plant,7;
+               bonus2 bSubRace,RC_Angel,7;
+               bonus2 bSubRace,RC_Undead,7;
+            }
+         }
+      }
+  - Id: 313090
+    AegisName: Ep21_4_Hp
+    Name: Forest Magic Orb (HP)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHP,4000;
+      if (.@r>=7) {
+         bonus bMaxHPrate,3;
+         if (.@r>=9) {
+            bonus bMaxHPrate,5;
+            if (getallrefine() >= 22) {
+               bonus bMaxHPrate,7;
+            }
+         }
+      }
+  - Id: 313091
+    AegisName: Ep21_4_Sp
+    Name: Forest Magic Orb (SP)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bMaxSP,600;
+      if (.@r>=7) {
+         bonus bMaxSPrate,3;
+         if (.@r>=9) {
+            bonus bMaxSPrate,5;
+            if (getallrefine() >= 22) {
+               bonus bMaxSPrate,7;
+            }
+         }
+      }
+  - Id: 313092
+    AegisName: Ep21_4_Phy_Force
+    Name: Forest Magic Orb (Physical Force)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bBaseAtk,10;
+      if (.@r>=7) {
+         bonus bBaseAtk,10;
+         if (.@r>=9) {
+            bonus bBaseAtk,10;
+            if (getallrefine() >= 22) {
+               bonus2 bAddClass,Class_All,5;
+               bonus bBaseAtk,20;
+            }
+         }
+      }
+  - Id: 313093
+    AegisName: Ep21_4_Mag_Force
+    Name: Forest Magic Orb (Magical Force)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus bMatk,10;
+      if (.@r>=7) {
+         bonus bMatk,10;
+         if (.@r>=9) {
+            bonus bMatk,10;
+            if (getallrefine() >= 22) {
+               bonus bMatkRate,5;
+               bonus bMatk,20;
+            }
+         }
+      }
+  - Id: 313094
+    AegisName: Ep21_3_Size_Atk
+    Name: Forest Magic Orb (Size Attack)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bAddSize,Size_All,5;
+      if (.@r>=7) {
+         bonus2 bAddSize,Size_All,3;
+         if (.@r>=9) {
+            bonus2 bAddSize,Size_All,2;
+            if (getallrefine() >= 22) {
+               bonus2 bAddSize,Size_All,10;
+            }
+         }
+      }
+  - Id: 313095
+    AegisName: Ep21_3_Size_Matk
+    Name: Forest Magic Orb (Size Spell)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getrefine();
+      bonus2 bMagicAddSize,Size_All,5;
+      if (.@r>=7) {
+         bonus2 bMagicAddSize,Size_All,3;
+         if (.@r>=9) {
+            bonus2 bMagicAddSize,Size_All,2;
+            if (getallrefine() >= 22) {
+               bonus2 bMagicAddSize,Size_All,10;
+            }
+         }
+      }
+  - Id: 313096
+    AegisName: Ep21_2_Ov_Power
+    Name: Forest Magic Orb (Over Power)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bAddClass,Class_All,5;
+  - Id: 313097
+    AegisName: Ep21_2_Fi_Shot
+    Name: Forest Magic Orb (Firing Shot)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bAddClass,Class_All,5;
+  - Id: 313098
+    AegisName: Ep21_2_Luk_Strike
+    Name: Forest Magic Orb (Lucky Strike)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bAddClass,Class_All,5;
+  - Id: 313099
+    AegisName: Ep21_2_Spl_Buster
+    Name: Forest Magic Orb (Spell Buster)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bMagicAddClass,Class_All,5;
+  - Id: 313100
+    AegisName: Ep21_4_F_Spirit
+    Name: Forest Magic Orb (Fighting Spirit)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus bShortAtkRate,12;
+      bonus bBaseAtk,25;
+  - Id: 313101
+    AegisName: Ep21_4_E_Archer
+    Name: Forest Magic Orb (Expert Archer)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus bLongAtkRate,12;
+      bonus bBaseAtk,25;
+  - Id: 313102
+    AegisName: Ep21_4_Fatal
+    Name: Forest Magic Orb (Fatal)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus bCritAtkRate,12;
+      bonus bCritical,8;
+  - Id: 313103
+    AegisName: Ep21_4_Sp_Power
+    Name: Forest Magic Orb (Spell Power)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bMagicAtkEle,Ele_All,12;
+      bonus bMatk,25;
+  - Id: 313104
+    AegisName: Ep21_3_Tenacity
+    Name: Forest Magic Orb (Tenacity)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus bShortAtkRate,15;
+      bonus bBaseAtk,35;
+  - Id: 313105
+    AegisName: Ep21_3_M_Archer
+    Name: Forest Magic Orb (Master Archer)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus bLongAtkRate,15;
+      bonus bBaseAtk,35;
+  - Id: 313106
+    AegisName: Ep21_3_Acute
+    Name: Forest Magic Orb (Acute)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus bCritAtkRate,15;
+      bonus bCritical,12;
+  - Id: 313107
+    AegisName: Ep21_3_M_Eessence
+    Name: Forest Magic Orb (Magic Essence)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bMagicAtkEle,Ele_All,15;
+      bonus bMatk,35;
+  - Id: 313108
+    AegisName: Ep21_2_Phy_Power
+    Name: Forest Magic Orb (Physical Power)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bAddEle,Ele_All,5;
+      bonus2 bAddClass,Class_All,5;
+  - Id: 313109
+    AegisName: Ep21_2_Mag_Power
+    Name: Forest Magic Orb (Magical Power)
+    Type: Card
+    SubType: Enchant
+    Script: |
+      bonus2 bMagicAddEle,Ele_All,5;
+      bonus2 bMagicAddClass,Class_All,5;
   - Id: 400020
     AegisName: C_BeachBall
     Name: Costume Beachball
@@ -152739,14 +154001,12 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Head_Top: true}
-    ArmorLevel: 2
+    ArmorLevel: 1
     EquipLevelMin: 250
     Refineable: true
-    Gradable: true
     View: 2591
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
-      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMaxHP,300*(.@r/2);
       bonus bMaxSP,50*(.@r/2);
@@ -152759,21 +154019,9 @@ Body:
             bonus2 bAddClass,Class_All,8;
             if (.@r>=10) {
                bonus bAspdRate,10;
-               if (.@r>=11) {
+               if (getallrefine() >= 22) {
                   bonus bVariableCast,-500;
                   bonus bCritical,10;
-               }
-            }
-         }
-      }
-      if (.@g>=ENCHANTGRADE_D) {
-         bonus2 bAddClass,Class_All,7;
-         if (.@g>=ENCHANTGRADE_C) {
-            if (.@g>=ENCHANTGRADE_B) {
-               bonus2 bAddRace,RC_All,15;
-               bonus2 bAddRace,RC_Player_Human,-15;
-               bonus2 bAddRace,RC_Player_Doram,-15;
-               if (.@g>=ENCHANTGRADE_A) {
                }
             }
          }
@@ -152787,14 +154035,12 @@ Body:
     Defense: 8
     Slots: 1
     Locations: {Head_Top: true}
-    ArmorLevel: 2
+    ArmorLevel: 1
     EquipLevelMin: 250
     Refineable: true
-    Gradable: true
     View: 2592
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
     Script: |
-      .@g = getenchantgrade();
       .@r = getrefine();
       bonus bMaxHP,300*(.@r/2);
       bonus bMaxSP,50*(.@r/2);
@@ -152806,21 +154052,9 @@ Body:
             bonus2 bMagicAddClass,Class_All,8;
             if (.@r>=10) {
                bonus bAspdRate,10;
-               if (.@r>=11) {
+               if (getallrefine() >= 22) {
                   bonus bVariableCast,-500;
                   bonus bVariableCastrate,-10;
-               }
-            }
-         }
-      }
-      if (.@g>=ENCHANTGRADE_D) {
-         bonus2 bMagicAddClass,Class_All,7;
-         if (.@g>=ENCHANTGRADE_C) {
-            if (.@g>=ENCHANTGRADE_B) {
-               bonus2 bMagicAddRace,RC_All,15;
-               bonus2 bMagicAddRace,RC_Player_Human,-15;
-               bonus2 bMagicAddRace,RC_Player_Doram,-15;
-               if (.@g>=ENCHANTGRADE_A) {
                }
             }
          }
@@ -161341,6 +162575,126 @@ Body:
       bonus bAspdRate,5;
       bonus2 bAddClass,Class_All,5*(.@r/3);
       bonus bMatkRate,5*(.@r/3);
+  - Id: 450350
+    AegisName: Gaebolg_Armor
+    Name: "Gaebolg Armor [1]"
+    Type: Armor
+    Buy: 165000
+    Sell: 33000
+    Weight: 2400
+    Defense: 15
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bBaseAtk,130+15*(.@r/2);
+      if (.@r>=7) {
+         bonus bLongAtkRate,3;
+         bonus bShortAtkRate,3;
+         if (.@r>=9) {
+            bonus bVariableCastrate,-10;
+            bonus2 bAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus bLongAtkRate,5;
+               bonus bShortAtkRate,5;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
+  - Id: 450351
+    AegisName: Gaebolg_Robe
+    Name: "Gaebolg Robe [1]"
+    Type: Armor
+    Buy: 165000
+    Sell: 33000
+    Weight: 1200
+    Defense: 15
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMatk,130+15*(.@r/2);
+      if (.@r>=7) {
+         bonus2 bMagicAtkEle,Ele_All,3;
+         if (.@r>=9) {
+            bonus bVariableCastrate,-10;
+            bonus2 bMagicAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus2 bMagicAtkEle,Ele_All,5;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
+  - Id: 450412
+    AegisName: Yorscalp_Armor
+    Name: "Yorscalp Armor [1]"
+    Type: Armor
+    Buy: 173000
+    Sell: 34600
+    Weight: 2400
+    Defense: 16
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bBaseAtk,130+20*(.@r/2);
+      if (.@r>=7) {
+         bonus bLongAtkRate,5;
+         bonus bShortAtkRate,5;
+         if (.@r>=9) {
+            bonus bVariableCastrate,-10;
+            bonus2 bAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus bLongAtkRate,10;
+               bonus bShortAtkRate,10;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
+  - Id: 450413
+    AegisName: Yorscalp_Robe
+    Name: "Yorscalp Robe [1]"
+    Type: Armor
+    Buy: 173000
+    Sell: 34600
+    Weight: 1200
+    Defense: 16
+    Slots: 1
+    Locations: {Armor: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMatk,130+20*(.@r/2);
+      if (.@r>=7) {
+         bonus2 bMagicAtkEle,Ele_All,5;
+         if (.@r>=9) {
+            bonus bVariableCastrate,-10;
+            bonus2 bMagicAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus2 bMagicAtkEle,Ele_All,10;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
   - Id: 450437
     AegisName: Gluttony_Orleans_Gown
     Name: "Gluttony Orleans's Gown [1]"
@@ -162459,6 +163813,134 @@ Body:
          if (.@g>=ENCHANTGRADE_C) {
             if (.@g>=ENCHANTGRADE_B) {
                bonus2 bMagicAddClass,Class_All,2;
+            }
+         }
+      }
+  - Id: 470260
+    AegisName: Gaebolg_Boots
+    Name: "Gaebolg Boots [1]"
+    Type: Armor
+    Buy: 53000
+    Sell: 13250
+    Weight: 2000
+    Defense: 8
+    Slots: 1
+    Locations: {Shoes: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,10;
+      bonus bMaxSPrate,4+(.@r/2);
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         if (.@r>=9) {
+            bonus bLongAtkRate,5;
+            bonus bShortAtkRate,5;
+            bonus2 bAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus bBaseAtk,20;
+               bonus bDef,10;
+               if (getallrefine() >= 24) {
+                  bonus bLongAtkRate,5;
+                  bonus bShortAtkRate,5;
+               }
+            }
+         }
+      }
+  - Id: 470261
+    AegisName: Gaebolg_Shoes
+    Name: "Gaebolg Shoes [1]"
+    Type: Armor
+    Buy: 53000
+    Sell: 13250
+    Weight: 1000
+    Defense: 8
+    Slots: 1
+    Locations: {Shoes: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,10;
+      bonus bMaxSPrate,4+(.@r/2);
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         if (.@r>=9) {
+            bonus2 bMagicAtkEle,Ele_All,5;
+            bonus2 bMagicAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus bMatk,20;
+               bonus bDef,10;
+               if (getallrefine() >= 24) {
+                  bonus2 bMagicAtkEle,Ele_All,5;
+               }
+            }
+         }
+      }
+  - Id: 470303
+    AegisName: Yorscalp_Boots
+    Name: "Yorscalp Boots [1]"
+    Type: Armor
+    Buy: 53000
+    Sell: 13250
+    Weight: 2000
+    Defense: 8
+    Slots: 1
+    Locations: {Shoes: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,10;
+      bonus bMaxSPrate,4+(.@r/2);
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         if (.@r>=9) {
+            bonus bLongAtkRate,5;
+            bonus bShortAtkRate,5;
+            bonus2 bAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus bBaseAtk,20;
+               bonus bDef,10;
+               if (getallrefine() >= 24) {
+                  bonus bLongAtkRate,8;
+                  bonus bShortAtkRate,8;
+               }
+            }
+         }
+      }
+  - Id: 470304
+    AegisName: Yorscalp_Shoes
+    Name: "Yorscalp Shoes [1]"
+    Type: Armor
+    Buy: 53000
+    Sell: 13250
+    Weight: 1000
+    Defense: 8
+    Slots: 1
+    Locations: {Shoes: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHPrate,10;
+      bonus bMaxSPrate,4+(.@r/2);
+      if (.@r>=7) {
+         bonus bAspdRate,10;
+         if (.@r>=9) {
+            bonus2 bMagicAtkEle,Ele_All,5;
+            bonus2 bMagicAddClass,Class_All,5;
+            if (.@r>=10) {
+               bonus bMatk,20;
+               bonus bDef,10;
+               if (getallrefine() >= 24) {
+                  bonus2 bMagicAtkEle,Ele_All,8;
+               }
             }
          }
       }
@@ -164159,6 +165641,69 @@ Body:
     Type: Armor
     Locations: {Costume_Garment: true}
     View: 206
+  - Id: 480415
+    AegisName: Gaebolg_Manteau
+    Name: "Gaebolg Manteau [1]"
+    Type: Armor
+    Buy: 67000
+    Sell: 16750
+    Weight: 1600
+    Defense: 8
+    Slots: 1
+    Locations: {Garment: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bStr,3;
+      bonus bDex,3;
+      bonus2 bAddClass,Class_All,(.@r/2);
+      if (.@r>=7) {
+         bonus bDelayrate,-5;
+         if (.@r>=9) {
+            bonus bLongAtkRate,5;
+            bonus bShortAtkRate,5;
+            if (.@r>=10) {
+               bonus2 bAddClass,Class_All,3;
+               bonus bBaseAtk,20;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
+  - Id: 480416
+    AegisName: Gaebolg_Muffler
+    Name: "Gaebolg Muffler [1]"
+    Type: Armor
+    Buy: 67000
+    Sell: 16750
+    Weight: 800
+    Defense: 8
+    Slots: 1
+    Locations: {Garment: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bInt,3;
+      bonus bDex,3;
+      bonus bMatkRate,(.@r/2);
+      if (.@r>=7) {
+         bonus bDelayrate,-5;
+         if (.@r>=9) {
+            bonus2 bMagicAtkEle,Ele_All,5;
+            if (.@r>=10) {
+               bonus2 bMagicAddClass,Class_All,3;
+               bonus bMatk,20;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
   - Id: 480419
     AegisName: C_Cyber_Sword
     Name: Costume Cyber Sword
@@ -164460,6 +166005,69 @@ Body:
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2579
+  - Id: 480495
+    AegisName: Yorscalp_Manteau
+    Name: "Yorscalp Manteau [1]"
+    Type: Armor
+    Buy: 67000
+    Sell: 16750
+    Weight: 1600
+    Defense: 8
+    Slots: 1
+    Locations: {Garment: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bStr,5;
+      bonus bDex,5;
+      bonus2 bAddClass,Class_All,(.@r/2);
+      if (.@r>=7) {
+         bonus bDelayrate,-5;
+         if (.@r>=9) {
+            bonus bLongAtkRate,10;
+            bonus bShortAtkRate,10;
+            if (.@r>=10) {
+               bonus2 bAddClass,Class_All,3;
+               bonus bBaseAtk,50;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
+  - Id: 480496
+    AegisName: Yorscalp_Muffler
+    Name: "Yorscalp Muffler [1]"
+    Type: Armor
+    Buy: 67000
+    Sell: 16750
+    Weight: 800
+    Defense: 8
+    Slots: 1
+    Locations: {Garment: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bInt,5;
+      bonus bDex,5;
+      bonus bMatkRate,(.@r/2);
+      if (.@r>=7) {
+         bonus bDelayrate,-5;
+         if (.@r>=9) {
+            bonus2 bMagicAtkEle,Ele_All,10;
+            if (.@r>=10) {
+               bonus2 bMagicAddClass,Class_All,3;
+               bonus bMatk,50;
+               if (getallrefine() >= 24) {
+                  bonus bDelayrate,-5;
+               }
+            }
+         }
+      }
   - Id: 480501
     AegisName: C_Popcorn_Bucket
     Name: Costume Anniversary Popcorn Bucket
@@ -165870,6 +167478,130 @@ Body:
     Script: |
       bonus bCritAtkRate,10;
       bonus bVariableCastrate,-10;
+  - Id: 490507
+    AegisName: Gaebolg_Ring
+    Name: "Gaebolg Ring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Left_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Script: |
+      bonus bAspdRate,10;
+      bonus2 bAddClass,Class_All,3;
+      bonus2 bAddClass,Class_All,8;
+  - Id: 490508
+    AegisName: Gaebolg_Glove
+    Name: "Gaebolg Glove [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Script: |
+      bonus bAspdRate,5;
+      bonus bVariableCastrate,-5;
+      bonus2 bAddClass,Class_All,3;
+      bonus2 bAddClass,Class_All,8;
+  - Id: 490509
+    AegisName: Gaebolg_Earring
+    Name: "Gaebolg Earring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Left_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Script: |
+      bonus bAspdRate,10;
+      bonus2 bMagicAddClass,Class_All,3;
+      bonus bMatkRate,8;
+  - Id: 490510
+    AegisName: Gaebolg_Necklace
+    Name: "Gaebolg Necklace [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 245
+    Script: |
+      bonus bAspdRate,5;
+      bonus bVariableCastrate,-5;
+      bonus2 bMagicAddClass,Class_All,3;
+      bonus bMatkRate,8;
+  - Id: 490620
+    AegisName: Yorscalp_Ring
+    Name: "Yorscalp Ring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Left_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Script: |
+      bonus bAspdRate,10;
+      bonus2 bAddClass,Class_All,5;
+      bonus2 bAddClass,Class_All,10;
+  - Id: 490621
+    AegisName: Yorscalp_Glove
+    Name: "Yorscalp Glove [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Script: |
+      bonus bAspdRate,5;
+      bonus bVariableCastrate,-5;
+      bonus2 bAddClass,Class_All,10;
+      bonus2 bAddClass,Class_All,10;
+  - Id: 490622
+    AegisName: Yorscalp_Earring
+    Name: "Yorscalp Earring [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Left_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Script: |
+      bonus bAspdRate,10;
+      bonus2 bMagicAddClass,Class_All,5;
+      bonus bMatkRate,10;
+  - Id: 490623
+    AegisName: Yorscalp_Necklace
+    Name: "Yorscalp Necklace [1]"
+    Type: Armor
+    Buy: 5500
+    Sell: 2750
+    Weight: 100
+    Slots: 1
+    Locations: {Right_Accessory: true}
+    ArmorLevel: 1
+    EquipLevelMin: 250
+    Script: |
+      bonus bAspdRate,5;
+      bonus bVariableCastrate,-5;
+      bonus2 bMagicAddClass,Class_All,10;
+      bonus bMatkRate,10;
   - Id: 490687
     AegisName: Gluttony_Bison_Horn
     Name: "Gluttony Bison Horn [1]"
@@ -176966,9 +178698,319 @@ Body:
     Name: Genesis of Life
     Weight: 10
     Flags: {BuyingStore: true}
+  - Id: 1001618
+    AegisName: Ep21_Wigner_Ticket
+    Name: Wigner Premium Exchange Ticket
+    Flags: {BuyingStore: true}
+  - Id: 1001619
+    AegisName: Ep21_Luna_Shrimp
+    Name: Lunaforma Shrimp
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001620
+    AegisName: Ep21_Luna_Calamari
+    Name: Lunaforma Calamari
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001621
+    AegisName: Ep21_Luna_Seaweed
+    Name: Lunaforma Seaweed
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001622
+    AegisName: Ep21_Luna_Fish
+    Name: Lunaforma Fish
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001623
+    AegisName: Ep21_Luna_Oyster
+    Name: Lunaforma Oyster
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001624
+    AegisName: Ep21_Luna_Grass
+    Name: Long Grass
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001625
+    AegisName: Ep21_Luna_KKatnip
+    Name: Wide Grass
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001626
+    AegisName: Ep21_Crumple_Paper
+    Name: Crumple Paper
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001627
+    AegisName: Ep21_Tab
+    Name: Heine's Tablet
+    Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
+  - Id: 1001628
+    AegisName: Ep21_Jor_Rosary
+    Name: Snake Shape Rosary
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001629
+    AegisName: Ep21_Jor_Bible
+    Name: Jormungandr Catechism
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001630
+    AegisName: Ep21_Old_Bandana
+    Name: Old Bandana
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001631
+    AegisName: Ep21_Old_Apron
+    Name: Old Apron
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001632
+    AegisName: Ep21_Old_Homi
+    Name: Old Hoe
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001633
+    AegisName: Ep21_Fanatic_Mask
+    Name: Fanatic Mask
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001634
+    AegisName: Ep21_Fanatic_Cap
+    Name: Fanatic Cap
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001635
+    AegisName: Ep21_Jor_Stick
+    Name: Snake Shape Stick
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001636
+    AegisName: Ep21_Jor_Wand_Acc
+    Name: Snake Shape Ornament
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001637
+    AegisName: Ep21_Jor_Dagger_Pcs
+    Name: Snake Shape Dagger Piece
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001638
+    AegisName: Ep21_Jor_G_Rosary
+    Name: Glittering Snake Shape Rosary
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001639
+    AegisName: Ep21_Jor_Accessary
+    Name: Flashy Accessory
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001640
+    AegisName: Ep21_Daribitsal
+    Name: Scalleg Flesh
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001641
+    AegisName: Ep21_Bright_Eye
+    Name: Bright Eye
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001642
+    AegisName: Ep21_Guano
+    Name: Guano
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001643
+    AegisName: Ep21_Vellelopy
+    Name: Vellelopy
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001644
+    AegisName: Ep21_Skipskip_Fin
+    Name: Skipskipper Fin
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001645
+    AegisName: Ep21_Stiff_Limb
+    Name: Stiff Limb
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001646
+    AegisName: Ep21_Fluffy_Core
+    Name: Fluffy Core
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001647
+    AegisName: Ep21_Thick_Flesh
+    Name: Thick Flesh
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001648
+    AegisName: Ep21_Star_Candy
+    Name: Ice Star Candy
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001649
+    AegisName: Ep21_Shining_Coral
+    Name: Glowing Ice Coral
+    Weight: 10
+    Flags: {BuyingStore: true}
+  - Id: 1001653
+    AegisName: Ep21_Armor_E_Stone1
+    Name: Turquoise Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001654
+    AegisName: Ep21_Armor_E_Stone2
+    Name: Shining Turquoise Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001655
+    AegisName: Ep21_Armor_E_Stone3
+    Name: Brilliant Turquoise Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001656
+    AegisName: Ep21_Robe_E_Stone1
+    Name: Sunset Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001657
+    AegisName: Ep21_Robe_E_Stone2
+    Name: Shining Sunset Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001658
+    AegisName: Ep21_Robe_E_Stone3
+    Name: Brilliant Sunset Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001659
+    AegisName: Ep21_Shoes_E_Stone1
+    Name: Crimson Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001660
+    AegisName: Ep21_Shoes_E_Stone2
+    Name: Shining Crimson Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001661
+    AegisName: Ep21_Shoes_E_Stone3
+    Name: Brilliant Crimson Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001662
+    AegisName: Ep21_Acc_E_Stone1
+    Name: Livid Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001663
+    AegisName: Ep21_Acc_E_Stone2
+    Name: Shining Livid Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001664
+    AegisName: Ep21_Acc_E_Stone3
+    Name: Brilliant Livid Magic Stone
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
   - Id: 1001811
     AegisName: HD_Shadowdeite_J
     Name: HD Shadowdecon
+  - Id: 1001834
+    AegisName: Yorscalp_Serpent
+    Name: Shape of Fallen Serpent
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001835
+    AegisName: Yorscalp_Symbol
+    Name: Symbol of Curse
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001836
+    AegisName: Yorscalp_Spirit
+    Name: Spirit of Yorscalp
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001837
+    AegisName: Tris_Card_Fragment
+    Name: Tris Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001838
+    AegisName: Tan_Card_Fragment
+    Name: Tan Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001839
+    AegisName: W_Lugenburg_Card_Fragment
+    Name: Wilhelm Lugenburg Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001840
+    AegisName: R_Lugenburg_Card_Fragment
+    Name: Reinhardt Lugenburg Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001841
+    AegisName: Ivan_Card_Fragment
+    Name: Ivan Wigner Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001842
+    AegisName: Lalaila_Card_Fragment
+    Name: Lalaila Nazar Wigner Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001843
+    AegisName: Richard_Card_Fragment
+    Name: Richard Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001844
+    AegisName: Valdaris_Card_Fragment
+    Name: Laura Valdaris Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001845
+    AegisName: Aurelie_Card_Fragment
+    Name: Aurelie Petit Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001846
+    AegisName: Heine_Card_Fragment
+    Name: Ilse El Heine Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001847
+    AegisName: Epesto_Card_Fragment
+    Name: Epesto Walther Megas Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001848
+    AegisName: Maristella_Card_Fragment
+    Name: Maristella Walther Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001849
+    AegisName: Yohan_Card_Fragment
+    Name: Yohan Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001850
+    AegisName: Gunter_Card_Fragment
+    Name: Gunter Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001851
+    AegisName: Galaxia_Card_Fragment
+    Name: Galaxia Nerius Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001852
+    AegisName: Iana_Card_Fragment
+    Name: Iana Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
+  - Id: 1001853
+    AegisName: Lee_Card_Fragment
+    Name: Lee Card Fragment
+    Weight: 10
+    Flags: {BuyingStore: true, DropEffect: CLIENT}
   - Id: 1001864
     AegisName: 22nd_Souvenir_Medal3
     Name: 22nd Souvenir Medal (1K)

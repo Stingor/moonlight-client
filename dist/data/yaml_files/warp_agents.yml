@@ -24,7 +24,7 @@ agents:
   aldebaran: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   amatsu: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   ayothaya: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
-  bat_room: {sprite: "4_F_01", class: 90}  # moon/rathena/battleground/bg_common.txt
+  bat_room: {sprite: "4_F_01", class: 90}  # moon/rathena/battleground/bg_common.npc
   brasilis: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   comodo: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   dewata: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
@@ -36,8 +36,10 @@ agents:
   gonryun: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   harboro1: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   hugel: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
+  icecastle: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   izlude: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   jawaii: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
+  jor_mbase: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   lasagna: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   lighthalzen: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   louyang: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
@@ -58,5 +60,6 @@ agents:
   splendide: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   umbala: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   veins: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
+  wolfvill: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc
   xmas: {sprite: "4_F_06", class: 714}  # moon/warp_agent.npc
   yuno: {sprite: "4_F_01", class: 90}  # moon/warp_agent.npc

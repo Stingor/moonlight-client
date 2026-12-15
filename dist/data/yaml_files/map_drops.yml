@@ -155,6 +155,31 @@ Body:
       - {Item: Pontifex_Courage, Rate: 10000}
       - {Item: Pontifex_Wisdom, Rate: 10000}
       - {Item: Vila_Basement_Key, Rate: 10000}
+  - Map: "1@ep21b"
+    Monster: EP21_MD_BOX1
+    Drops:
+      - {Item: Ep21_Armor_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Armor_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Armor_E_Stone3, Rate: 1000}
+      - {Item: Ep21_Robe_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Robe_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Robe_E_Stone3, Rate: 1000}
+      - {Item: Ep21_Shoes_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Shoes_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Shoes_E_Stone3, Rate: 1000}
+      - {Item: Ep21_Acc_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Acc_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Acc_E_Stone3, Rate: 1000}
+      - {Item: Brown_Dia, Rate: 3000}
+      - {Item: Brown_Dia, Rate: 3000}
+      - {Item: Brown_Dia, Rate: 3000}
+      - {Item: EP19_S_F_1_Extract, Rate: 3000}
+      - {Item: EP19_S_F_2_Extract, Rate: 3000}
+      - {Item: EP19_S_F_3_Extract, Rate: 3000}
+      - {Item: EP19_Gla_Extract, Rate: 3000}
+      - {Item: Snow_F_Stone1, Rate: 3000}
+      - {Item: Snow_F_Stone2, Rate: 3000}
+      - {Item: Snow_F_Stone3, Rate: 3000}
   - Map: "1@slug"
     Monster: MD_EP20_FALLENANGEL
     Drops:
@@ -230,6 +255,31 @@ Body:
       - {Item: EP20_D_P_Extract, Rate: 5000}
       - {Item: EP20_D_P_Ore, Rate: 90000}
       - {Item: EP20_D_P_Ore, Rate: 90000}
+  - Map: "1@wtgs"
+    Monster: EP21_MD_CAPTAIN_B
+    Drops:
+      - {Item: Ep21_Armor_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Armor_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Armor_E_Stone3, Rate: 1000}
+      - {Item: Ep21_Robe_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Robe_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Robe_E_Stone3, Rate: 1000}
+      - {Item: Ep21_Shoes_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Shoes_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Shoes_E_Stone3, Rate: 1000}
+      - {Item: Ep21_Acc_E_Stone1, Rate: 5000}
+      - {Item: Ep21_Acc_E_Stone2, Rate: 2000}
+      - {Item: Ep21_Acc_E_Stone3, Rate: 1000}
+      - {Item: Brown_Dia, Rate: 3000}
+      - {Item: Brown_Dia, Rate: 3000}
+      - {Item: Brown_Dia, Rate: 3000}
+      - {Item: EP19_S_F_1_Extract, Rate: 3000}
+      - {Item: EP19_S_F_2_Extract, Rate: 3000}
+      - {Item: EP19_S_F_3_Extract, Rate: 3000}
+      - {Item: EP19_Gla_Extract, Rate: 3000}
+      - {Item: Snow_F_Stone1, Rate: 3000}
+      - {Item: Snow_F_Stone2, Rate: 3000}
+      - {Item: Snow_F_Stone3, Rate: 3000}
   - Map: "1@xm_d"
     Monster: XM_ANTONIO
     Drops:
@@ -301,7 +351,7 @@ Body:
   - Map: amicitia1
     Monster: CHIMERA_AMITERA
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 2500}
       - {Item: Fourth_1h_Book, Rate: 2500}
       - {Item: Fourth_1h_Spear, Rate: 2500}
@@ -309,7 +359,7 @@ Body:
   - Map: amicitia1
     Monster: CHIMERA_FILLIA
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 2500}
       - {Item: Fourth_1h_Book, Rate: 2500}
       - {Item: Fourth_1h_Spear, Rate: 2500}
@@ -317,7 +367,7 @@ Body:
   - Map: amicitia1
     Monster: CHIMERA_LITUS
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 2500}
       - {Item: Fourth_1h_Book, Rate: 2500}
       - {Item: Fourth_1h_Spear, Rate: 2500}
@@ -325,7 +375,7 @@ Body:
   - Map: amicitia1
     Monster: CHIMERA_VANILAQUS
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 2500}
       - {Item: Fourth_1h_Book, Rate: 2500}
       - {Item: Fourth_1h_Spear, Rate: 2500}
@@ -333,7 +383,7 @@ Body:
   - Map: amicitia2
     Monster: CHIMERA_FULGOR
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 1000}
       - {Item: Fourth_1h_Nindo, Rate: 1000}
       - {Item: Fourth_1h_Edge, Rate: 1000}
@@ -345,7 +395,7 @@ Body:
   - Map: amicitia2
     Monster: CHIMERA_GALENSIS
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 1000}
       - {Item: Fourth_1h_Nindo, Rate: 1000}
       - {Item: Fourth_1h_Edge, Rate: 1000}
@@ -357,7 +407,7 @@ Body:
   - Map: amicitia2
     Monster: CHIMERA_LAVA
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 1000}
       - {Item: Fourth_1h_Nindo, Rate: 1000}
       - {Item: Fourth_1h_Edge, Rate: 1000}
@@ -369,7 +419,7 @@ Body:
   - Map: amicitia2
     Monster: CHIMERA_NAPEO
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Sword, Rate: 1000}
       - {Item: Fourth_1h_Nindo, Rate: 1000}
       - {Item: Fourth_1h_Edge, Rate: 1000}
@@ -573,123 +623,123 @@ Body:
   - Map: for_dun01
     Monster: SPIRIT_B_FLAME_L
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 15}
-      - {Item: Etel_Stone, Rate: 35}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
   - Map: for_dun01
     Monster: SPIRIT_B_FLAME_M
     Drops:
-      - {Item: Etel_Stone, Rate: 25}
+      - {Item: Etel_Stone, Rate: 1250}
   - Map: for_dun01
     Monster: SPIRIT_B_FLAME_SL
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 20}
-      - {Item: Etel_Stone, Rate: 45}
-      - {Item: Etel_Topaz, Rate: 10}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
   - Map: for_dun01
     Monster: SPIRIT_C_FLAME_L
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 400}
-      - {Item: Etel_Violet_Jewel, Rate: 10}
-      - {Item: Etel_Skyblue_Jewel, Rate: 35}
-      - {Item: Etel_Stone, Rate: 50}
-      - {Item: Etel_Topaz, Rate: 20}
+      - {Item: Etel_Violet_Jewel, Rate: 1000}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1500}
+      - {Item: Etel_Stone, Rate: 2500}
+      - {Item: Etel_Topaz, Rate: 1000}
   - Map: for_dun01
     Monster: SPIRIT_C_FLAME_M
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 350}
-      - {Item: Etel_Skyblue_Jewel, Rate: 25}
-      - {Item: Etel_Stone, Rate: 40}
-      - {Item: Etel_Topaz, Rate: 10}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1250}
+      - {Item: Etel_Stone, Rate: 2000}
+      - {Item: Etel_Topaz, Rate: 500}
   - Map: for_dun01
     Monster: SPIRIT_C_FLAME_S
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 300}
-      - {Item: Etel_Skyblue_Jewel, Rate: 15}
-      - {Item: Etel_Stone, Rate: 30}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1500}
   - Map: for_dun01
     Monster: SPIRIT_C_FLAME_SL
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 450}
-      - {Item: Etel_Amber, Rate: 7}
-      - {Item: Etel_Violet_Jewel, Rate: 15}
-      - {Item: Etel_Skyblue_Jewel, Rate: 45}
-      - {Item: Etel_Stone, Rate: 60}
-      - {Item: Etel_Topaz, Rate: 30}
+      - {Item: Etel_Amber, Rate: 700}
+      - {Item: Etel_Violet_Jewel, Rate: 1500}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1750}
+      - {Item: Etel_Stone, Rate: 3000}
+      - {Item: Etel_Topaz, Rate: 1500}
   - Map: for_dun01
     Monster: SPIRIT_C_LAND_L
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 400}
-      - {Item: Etel_Violet_Jewel, Rate: 10}
-      - {Item: Etel_Skyblue_Jewel, Rate: 35}
-      - {Item: Etel_Stone, Rate: 50}
-      - {Item: Etel_Topaz, Rate: 20}
+      - {Item: Etel_Violet_Jewel, Rate: 1000}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1500}
+      - {Item: Etel_Stone, Rate: 2500}
+      - {Item: Etel_Topaz, Rate: 1000}
   - Map: for_dun01
     Monster: SPIRIT_C_LAND_M
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 350}
-      - {Item: Etel_Skyblue_Jewel, Rate: 25}
-      - {Item: Etel_Stone, Rate: 40}
-      - {Item: Etel_Topaz, Rate: 10}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1250}
+      - {Item: Etel_Stone, Rate: 2000}
+      - {Item: Etel_Topaz, Rate: 500}
   - Map: for_dun01
     Monster: SPIRIT_C_LAND_S
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 300}
-      - {Item: Etel_Skyblue_Jewel, Rate: 15}
-      - {Item: Etel_Stone, Rate: 30}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1500}
   - Map: for_dun01
     Monster: SPIRIT_C_LAND_SL
     Drops:
       - {Item: MD_Hol_Fragment, Rate: 450}
-      - {Item: Etel_Amber, Rate: 7}
-      - {Item: Etel_Violet_Jewel, Rate: 15}
-      - {Item: Etel_Skyblue_Jewel, Rate: 45}
-      - {Item: Etel_Stone, Rate: 60}
-      - {Item: Etel_Topaz, Rate: 30}
+      - {Item: Etel_Amber, Rate: 700}
+      - {Item: Etel_Violet_Jewel, Rate: 1500}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1750}
+      - {Item: Etel_Stone, Rate: 3000}
+      - {Item: Etel_Topaz, Rate: 1500}
   - Map: for_dun01
     Monster: SPIRIT_G_LAND_L
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 15}
-      - {Item: Etel_Stone, Rate: 35}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
   - Map: for_dun01
     Monster: SPIRIT_G_LAND_M
     Drops:
-      - {Item: Etel_Stone, Rate: 25}
+      - {Item: Etel_Stone, Rate: 1250}
   - Map: for_dun01
     Monster: SPIRIT_G_LAND_SL
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 20}
-      - {Item: Etel_Stone, Rate: 45}
-      - {Item: Etel_Topaz, Rate: 10}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
   - Map: for_dun01
     Monster: SPIRIT_I_WATER_L
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 15}
-      - {Item: Etel_Stone, Rate: 35}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
   - Map: for_dun01
     Monster: SPIRIT_I_WATER_M
     Drops:
-      - {Item: Etel_Stone, Rate: 25}
+      - {Item: Etel_Stone, Rate: 1250}
   - Map: for_dun01
     Monster: SPIRIT_I_WATER_SL
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 20}
-      - {Item: Etel_Stone, Rate: 45}
-      - {Item: Etel_Topaz, Rate: 10}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
   - Map: for_dun01
     Monster: SPIRIT_S_WIND_L
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 15}
-      - {Item: Etel_Stone, Rate: 35}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
   - Map: for_dun01
     Monster: SPIRIT_S_WIND_M
     Drops:
-      - {Item: Etel_Stone, Rate: 25}
+      - {Item: Etel_Stone, Rate: 1250}
   - Map: for_dun01
     Monster: SPIRIT_S_WIND_SL
     Drops:
-      - {Item: Etel_Skyblue_Jewel, Rate: 20}
-      - {Item: Etel_Stone, Rate: 45}
-      - {Item: Etel_Topaz, Rate: 10}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
   - Map: gef_d01_i
     Monster: ILL_DRACULA
     Drops:
@@ -934,6 +984,13 @@ Body:
       - {Item: D_Glacier_Shotgun, Rate: 500}
       - {Item: D_Glacier_Gatling, Rate: 500}
       - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_base
+    Drops:
+      - {Item: Shadowdecon_Ore, Rate: 1500}
+      - {Item: Shadowdecon, Rate: 200}
+      - {Item: Zelunium_Ore, Rate: 1500}
+      - {Item: Zelunium, Rate: 200}
+      - {Item: Etel_Dust, Rate: 875}
   - Map: jor_maze
     Drops:
       - {Item: D_Glacier_T_Sword, Rate: 500}
@@ -961,6 +1018,20 @@ Body:
       - {Item: D_Glacier_Shotgun, Rate: 500}
       - {Item: D_Glacier_Gatling, Rate: 500}
       - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_raise1
+    Drops:
+      - {Item: Shadowdecon_Ore, Rate: 1500}
+      - {Item: Shadowdecon, Rate: 200}
+      - {Item: Zelunium_Ore, Rate: 1500}
+      - {Item: Zelunium, Rate: 200}
+      - {Item: Etel_Dust, Rate: 875}
+  - Map: jor_raise2
+    Drops:
+      - {Item: Shadowdecon_Ore, Rate: 1500}
+      - {Item: Shadowdecon, Rate: 200}
+      - {Item: Zelunium_Ore, Rate: 1500}
+      - {Item: Zelunium, Rate: 200}
+      - {Item: Etel_Dust, Rate: 875}
   - Map: jor_root1
     Drops:
       - {Item: D_Glacier_T_Sword, Rate: 500}
@@ -1042,6 +1113,20 @@ Body:
       - {Item: D_Glacier_Shotgun, Rate: 500}
       - {Item: D_Glacier_Gatling, Rate: 500}
       - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_tmple1
+    Drops:
+      - {Item: Shadowdecon_Ore, Rate: 1500}
+      - {Item: Shadowdecon, Rate: 200}
+      - {Item: Zelunium_Ore, Rate: 1500}
+      - {Item: Zelunium, Rate: 200}
+      - {Item: Etel_Dust, Rate: 875}
+  - Map: jor_tmple2
+    Drops:
+      - {Item: Shadowdecon_Ore, Rate: 1500}
+      - {Item: Shadowdecon, Rate: 200}
+      - {Item: Zelunium_Ore, Rate: 1500}
+      - {Item: Zelunium, Rate: 200}
+      - {Item: Etel_Dust, Rate: 875}
   - Map: jor_twice
     Drops:
       - {Item: D_Glacier_T_Sword, Rate: 500}
@@ -1099,7 +1184,7 @@ Body:
   - Map: nif_dun01
     Monster: BRUTAL_MURDERER
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 2500}
       - {Item: Fourth_1h_Sword, Rate: 2500}
       - {Item: Fourth_1h_Mace, Rate: 2500}
@@ -1108,7 +1193,7 @@ Body:
   - Map: nif_dun01
     Monster: GAN_CEANN
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 2500}
       - {Item: Fourth_1h_Sword, Rate: 2500}
       - {Item: Fourth_1h_Mace, Rate: 2500}
@@ -1117,7 +1202,7 @@ Body:
   - Map: nif_dun01
     Monster: GHOST_CUBE
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 2500}
       - {Item: Fourth_1h_Sword, Rate: 2500}
       - {Item: Fourth_1h_Mace, Rate: 2500}
@@ -1126,7 +1211,7 @@ Body:
   - Map: nif_dun01
     Monster: LUDE_GAL
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 2500}
       - {Item: Fourth_1h_Sword, Rate: 2500}
       - {Item: Fourth_1h_Mace, Rate: 2500}
@@ -1135,7 +1220,7 @@ Body:
   - Map: nif_dun02
     Monster: BLUEMOON_LOLI_RURI
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 1000}
       - {Item: Fourth_1h_Sword, Rate: 1000}
       - {Item: Fourth_1h_Manual, Rate: 1000}
@@ -1158,7 +1243,7 @@ Body:
   - Map: nif_dun02
     Monster: DISGUISER
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 1000}
       - {Item: Fourth_1h_Sword, Rate: 1000}
       - {Item: Fourth_1h_Manual, Rate: 1000}
@@ -1169,7 +1254,7 @@ Body:
   - Map: nif_dun02
     Monster: GROTE
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 1000}
       - {Item: Fourth_1h_Sword, Rate: 1000}
       - {Item: Fourth_1h_Manual, Rate: 1000}
@@ -1180,7 +1265,7 @@ Body:
   - Map: nif_dun02
     Monster: PIERROTZOIST
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Bh_Axe, Rate: 1000}
       - {Item: Fourth_1h_Sword, Rate: 1000}
       - {Item: Fourth_1h_Manual, Rate: 1000}
@@ -1300,7 +1385,7 @@ Body:
   - Map: sp_rudus4
     Monster: DEADRE
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Grenade, Rate: 1000}
       - {Item: Fourth_Bh_Bow, Rate: 1000}
       - {Item: Fourth_1h_Knuckle, Rate: 1000}
@@ -1314,7 +1399,7 @@ Body:
   - Map: sp_rudus4
     Monster: DOLORIAN
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Grenade, Rate: 1000}
       - {Item: Fourth_Bh_Bow, Rate: 1000}
       - {Item: Fourth_1h_Knuckle, Rate: 1000}
@@ -1328,7 +1413,7 @@ Body:
   - Map: sp_rudus4
     Monster: GIANT_CAPUT
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Grenade, Rate: 1000}
       - {Item: Fourth_Bh_Bow, Rate: 1000}
       - {Item: Fourth_1h_Knuckle, Rate: 1000}
@@ -1342,7 +1427,7 @@ Body:
   - Map: sp_rudus4
     Monster: PLAGARION
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Grenade, Rate: 1000}
       - {Item: Fourth_Bh_Bow, Rate: 1000}
       - {Item: Fourth_1h_Knuckle, Rate: 1000}
@@ -1371,7 +1456,7 @@ Body:
   - Map: sp_rudus4
     Monster: VENEDI
     Drops:
-      - {Item: Etel_Dust, Rate: 2000}
+      - {Item: Etel_Dust, Rate: 10000}
       - {Item: Fourth_Grenade, Rate: 1000}
       - {Item: Fourth_Bh_Bow, Rate: 1000}
       - {Item: Fourth_1h_Knuckle, Rate: 1000}

@@ -127,6 +127,51 @@ Body:
       bonus2 bResEff,Eff_Sleep,.@val1;
       bonus2 bResEff,Eff_Bleeding,.@val1;
       bonus2 bResEff,Eff_Confusion,.@val1;
+  - Status: Contents_10
+    Script: |
+      .@val1 = getstatus(SC_CONTENTS_10, 1);
+      bonus2 bAddRace,RC_DemiHuman, .@val1;
+      bonus2 bAddRace,RC_Insect, .@val1;
+      bonus2 bMagicAddRace,RC_DemiHuman, .@val1;
+      bonus2 bMagicAddRace,RC_Insect, .@val1;
+  - Status: Contents_4
+    Script: |
+      .@val1 = getstatus(SC_CONTENTS_4, 1);
+      bonus2 bAddClass,Class_All, .@val1;
+      bonus bMatkRate, .@val1;
+  - Status: Contents_5
+    Script: |
+      .@val1 = getstatus(SC_CONTENTS_5, 1);
+      bonus bVariableCastrate, -.@val1;
+      bonus bAspdRate, .@val1;
+  - Status: Contents_6
+    Script: |
+      .@val1 = getstatus(SC_CONTENTS_6, 1);
+      bonus2 bAddRace,RC_Dragon, .@val1;
+      bonus2 bAddRace,RC_Plant, .@val1;
+      bonus2 bMagicAddRace,RC_Dragon, .@val1;
+      bonus2 bMagicAddRace,RC_Plant, .@val1;
+  - Status: Contents_7
+    Script: |
+      .@val1 = getstatus(SC_CONTENTS_7, 1);
+      bonus2 bAddRace,RC_Demon, .@val1;
+      bonus2 bAddRace,RC_Undead, .@val1;
+      bonus2 bMagicAddRace,RC_Demon, .@val1;
+      bonus2 bMagicAddRace,RC_Undead, .@val1;
+  - Status: Contents_8
+    Script: |
+      .@val1 = getstatus(SC_CONTENTS_8, 1);
+      bonus2 bAddRace,RC_Fish, .@val1;
+      bonus2 bAddRace,RC_Formless, .@val1;
+      bonus2 bMagicAddRace,RC_Fish, .@val1;
+      bonus2 bMagicAddRace,RC_Formless, .@val1;
+  - Status: Contents_9
+    Script: |
+      .@val1 = getstatus(SC_CONTENTS_9, 1);
+      bonus2 bAddRace,RC_Angel, .@val1;
+      bonus2 bAddRace,RC_Brute, .@val1;
+      bonus2 bMagicAddRace,RC_Angel, .@val1;
+      bonus2 bMagicAddRace,RC_Brute, .@val1;
   - Status: Crifood
     Script: |
       bonus bCritical, getstatus(SC_CRIFOOD, 1);
