@@ -147471,6 +147471,220 @@ Body:
     Script: |
       bonus2 bMagicAddEle,Ele_All,5;
       bonus2 bMagicAddClass,Class_All,5;
+  - Id: 313406
+    AegisName: Yorscalp_Str1
+    Name: Strength of Yorscalp 1Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bBaseAtk,3*(.@r/2);
+      bonus2 bAddClass,Class_All,(.@r/4);
+  - Id: 313407
+    AegisName: Yorscalp_Str2
+    Name: Strength of Yorscalp 2Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bBaseAtk,5*(.@r/2);
+      bonus2 bAddClass,Class_All,2*(.@r/4);
+  - Id: 313408
+    AegisName: Yorscalp_Str3
+    Name: Strength of Yorscalp 3Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bBaseAtk,10*(.@r/2);
+      bonus2 bAddClass,Class_All,3*(.@r/4);
+  - Id: 313409
+    AegisName: Yorscalp_Str4
+    Name: Strength of Yorscalp 4Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bBaseAtk,15*(.@r/2);
+      bonus2 bAddClass,Class_All,5*(.@r/4);
+  - Id: 313410
+    AegisName: Yorscalp_Int1
+    Name: Intelligence of Yorscalp 1Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,3*(.@r/2);
+      bonus2 bMagicAddClass,Class_All,(.@r/4);
+  - Id: 313411
+    AegisName: Yorscalp_Int2
+    Name: Intelligence of Yorscalp 2Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,5*(.@r/2);
+      bonus2 bMagicAddClass,Class_All,2*(.@r/4);
+  - Id: 313412
+    AegisName: Yorscalp_Int3
+    Name: Intelligence of Yorscalp 3Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,10*(.@r/2);
+      bonus2 bMagicAddClass,Class_All,3*(.@r/4);
+  - Id: 313413
+    AegisName: Yorscalp_Int4
+    Name: Intelligence of Yorscalp 4Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,15*(.@r/2);
+      bonus2 bMagicAddClass,Class_All,5*(.@r/4);
+  - Id: 313414
+    AegisName: Yorscalp_Smart1
+    Name: Smart of Yorscalp 1Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,3*(.@r/2);
+      bonus bBaseAtk,3*(.@r/2);
+      bonus bDelayrate,-(.@r/4);
+      bonus bVariableCastrate,-(.@r/4);
+  - Id: 313415
+    AegisName: Yorscalp_Smart3
+    Name: Smart of Yorscalp 3Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,10*(.@r/2);
+      bonus bBaseAtk,10*(.@r/2);
+      bonus bDelayrate,-3*(.@r/4);
+      bonus bVariableCastrate,-3*(.@r/4);
+  - Id: 313416
+    AegisName: Yorscalp_Smart2
+    Name: Smart of Yorscalp 2Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,5*(.@r/2);
+      bonus bBaseAtk,5*(.@r/2);
+      bonus bDelayrate,-2*(.@r/4);
+      bonus bVariableCastrate,-2*(.@r/4);
+  - Id: 313417
+    AegisName: Yorscalp_Smart4
+    Name: Smart of Yorscalp 4Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,15*(.@r/2);
+      bonus bBaseAtk,15*(.@r/2);
+      bonus bDelayrate,-4*(.@r/4);
+      bonus bVariableCastrate,-4*(.@r/4);
+  - Id: 313418
+    AegisName: Yorscalp_Speed1
+    Name: Speed of Yorscalp 1Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,3*(.@r/2);
+      bonus bBaseAtk,3*(.@r/2);
+      bonus bDelayrate,-(.@r/4);
+      bonus bAspdRate,(.@r/4);
+  - Id: 313419
+    AegisName: Yorscalp_Speed2
+    Name: Speed of Yorscalp 2Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,5*(.@r/2);
+      bonus bBaseAtk,5*(.@r/2);
+      bonus bDelayrate,-2*(.@r/4);
+      bonus bAspdRate,2*(.@r/4);
+  - Id: 313420
+    AegisName: Yorscalp_Speed3
+    Name: Speed of Yorscalp 3Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,10*(.@r/2);
+      bonus bBaseAtk,10*(.@r/2);
+      bonus bDelayrate,-3*(.@r/4);
+      bonus bAspdRate,3*(.@r/4);
+  - Id: 313421
+    AegisName: Yorscalp_Speed4
+    Name: Speed of Yorscalp 4Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus bMatk,15*(.@r/2);
+      bonus bBaseAtk,15*(.@r/2);
+      bonus bDelayrate,-4*(.@r/4);
+      bonus bAspdRate,4*(.@r/4);
+  - Id: 313422
+    AegisName: Yorscalp_Def1
+    Name: Defense of Yorscalp 1Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus3 bSubRace,RC_All,1*(.@r/2),BF_MAGIC;
+      bonus3 bSubRace,RC_All,1*(.@r/2),BF_WEAPON;
+      bonus bMaxHPrate,(.@r/4);
+  - Id: 313423
+    AegisName: Yorscalp_Def2
+    Name: Defense of Yorscalp 2Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus3 bSubRace,RC_All,2*(.@r/2),BF_MAGIC;
+      bonus3 bSubRace,RC_All,2*(.@r/2),BF_WEAPON;
+      bonus bMaxHPrate,2*(.@r/4);
+  - Id: 313424
+    AegisName: Yorscalp_Def3
+    Name: Defense of Yorscalp 3Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus3 bSubRace,RC_All,3*(.@r/2),BF_MAGIC;
+      bonus3 bSubRace,RC_All,3*(.@r/2),BF_WEAPON;
+      bonus bMaxHPrate,3*(.@r/4);
+  - Id: 313425
+    AegisName: Yorscalp_Def4
+    Name: Defense of Yorscalp 4Lv
+    Type: Card
+    SubType: Enchant
+    Script: |
+      .@r = getequiprefinerycnt(EQI_HEAD_TOP);
+      bonus3 bSubRace,RC_All,4*(.@r/2),BF_MAGIC;
+      bonus3 bSubRace,RC_All,4*(.@r/2),BF_WEAPON;
+      bonus bMaxHPrate,5*(.@r/4);
+  - Id: 313426
+    AegisName: Arbiter_Warrant
+    Name: Warrant of Arbiter
+    Type: Card
+    SubType: Enchant
+    Script: |
+      autobonus "{ bonus2 bAddRace,RC_All,20; bonus2 bAddSize,Size_All,20; bonus2 bAddEle,Ele_All,20; bonus2 bAddClass,Class_Normal,20; bonus2 bAddClass,Class_Boss,20; }",50,10000,BF_WEAPON;
+  - Id: 313427
+    AegisName: Bailiff_Warrant
+    Name: Warrant of Bailiff
+    Type: Card
+    SubType: Enchant
+    Script: |
+      autobonus "{ bonus2 bMagicAddRace,RC_All,20; bonus2 bMagicAddSize,Size_All,20; bonus2 bMagicAddEle,Ele_All,20; bonus2 bMagicAddClass,Class_Normal,20; bonus2 bMagicAddClass,Class_Boss,20; }",50,10000,BF_MAGIC;
   - Id: 400020
     AegisName: C_BeachBall
     Name: Costume Beachball

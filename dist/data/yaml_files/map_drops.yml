@@ -180,6 +180,8 @@ Body:
       - {Item: Snow_F_Stone1, Rate: 3000}
       - {Item: Snow_F_Stone2, Rate: 3000}
       - {Item: Snow_F_Stone3, Rate: 3000}
+      - {Item: Yor_Card_P_Box, Rate: 100000}
+      - {Item: Yorscalp_Serpent, Rate: 100000}
   - Map: "1@slug"
     Monster: MD_EP20_FALLENANGEL
     Drops:
@@ -1113,6 +1115,32 @@ Body:
       - {Item: D_Glacier_Shotgun, Rate: 500}
       - {Item: D_Glacier_Gatling, Rate: 500}
       - {Item: D_Glacier_Launcher, Rate: 500}
+  - Map: jor_sklf1
+    Drops:
+      - {Item: Shadowdecon_Ore, Rate: 1500}
+      - {Item: Shadowdecon, Rate: 200}
+      - {Item: Zelunium_Ore, Rate: 1500}
+      - {Item: Zelunium, Rate: 200}
+      - {Item: Etel_Dust, Rate: 875}
+      - {Item: Yorscalp_Symbol, Rate: 1500}
+      - {Item: Yorscalp_Spirit, Rate: 3000}
+  - Map: jor_sklf1
+    Monster: EP21_B_YORTUS_A_H
+    Drops:
+      - {Item: Yorscalp_Serpent, Rate: 100000}
+  - Map: jor_sklf2
+    Drops:
+      - {Item: Shadowdecon_Ore, Rate: 1500}
+      - {Item: Shadowdecon, Rate: 200}
+      - {Item: Zelunium_Ore, Rate: 1500}
+      - {Item: Zelunium, Rate: 200}
+      - {Item: Etel_Dust, Rate: 875}
+      - {Item: Yorscalp_Symbol, Rate: 2250}
+      - {Item: Yorscalp_Spirit, Rate: 4000}
+  - Map: jor_sklf2
+    Monster: EP21_B_YORTUS_B_H
+    Drops:
+      - {Item: Yorscalp_Serpent, Rate: 100000}
   - Map: jor_tmple1
     Drops:
       - {Item: Shadowdecon_Ore, Rate: 1500}
