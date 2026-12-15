@@ -48,6 +48,7 @@ regions:
   "moro_vol": "Flame Basin"
   "ice_d03_i": "Frozen Memory"
   "geffen": "Geffen, the Magic City"
+  "jor_mbase": "Geoborg Base Lunaforma"
   "gonryun": "Gonryun, the Hermit Land"
   "wolfvill": "Gray Wolf Village"
   "que_swat": "Heart Hunter Military Base"
@@ -4466,6 +4467,70 @@ quests:
     region: "icas_in"
     giver: {name: "Toryoryo", map: "icas_in", x: 243, y: 66}
     steps: [8858]
+  8882:
+    region: "jor_mbase"
+    giver: {name: "Ivan", map: "jor_mbase", x: 233, y: 277}
+    steps: [8882]
+  8883:
+    region: "jor_mbase"
+    giver: {name: "Lehar", map: "jor_mbase", x: 214, y: 316}
+    steps: [8883]
+  8884:
+    region: "jor_mbase"
+    giver: {name: "Lehar", map: "jor_mbase", x: 214, y: 316}
+    steps: [8884]
+  8885:
+    region: "jor_mbase"
+    giver: {name: "Lehar", map: "jor_mbase", x: 214, y: 316}
+    steps: [8885]
+  8886:
+    region: "jor_mbase"
+    giver: {name: "Lehar", map: "jor_mbase", x: 214, y: 316}
+    steps: [8886]
+  8887:
+    region: "jor_mbase"
+    giver: {name: "Ivan", map: "jor_mbase", x: 189, y: 282}
+    steps: [8887]
+  8888:
+    region: "jor_mbase"
+    giver: {name: "Lyriq", map: "jor_mbase", x: 185, y: 311}
+    steps: [8888]
+  8889:
+    region: "jor_mbase"
+    giver: {name: "Lyriq", map: "jor_mbase", x: 185, y: 311}
+    steps: [8889]
+  8890:
+    region: "jor_mbase"
+    giver: {name: "Ivan", map: "jor_mbase", x: 233, y: 277}
+    steps: [8890]
+  8891:
+    region: "jor_mbase"
+    giver: {name: "Lalaila Wigner", map: "jalbe_in", x: 56, y: 138}
+    steps: [8891]
+  8892:
+    region: "jor_mbase"
+    giver: {name: "Maristella Walter", map: "jalbe_in", x: 68, y: 46}
+    steps: [8892]
+  8893:
+    region: "jor_mbase"
+    giver: {name: "Ivan", map: "jor_mbase", x: 233, y: 277}
+    steps: [8893]
+  8894:
+    region: "jor_mbase"
+    giver: {name: "Dusty Box", map: "jalbe_in", x: 73, y: 187}
+    steps: [8894]
+  8914:
+    region: "jor_mbase"
+    giver: {name: "Ivan", map: "jor_mbase", x: 233, y: 277}
+    steps: [8914]
+  8915:
+    region: "jor_mbase"
+    giver: {name: "Lalaila Wigner", map: "jalbe_in", x: 56, y: 138}
+    steps: [8915]
+  8916:
+    region: "jor_mbase"
+    giver: {name: "Lalaila Wigner", map: "jalbe_in", x: 71, y: 174}
+    steps: [8916]
   9000:
     region: "prontera"
     giver: {name: "Chivalry Captain", map: "prt_in", x: 88, y: 101}
@@ -6977,6 +7042,30 @@ quests:
     region: "aldebaran"
     giver: {name: "Spirit Complaint Terminal", map: "t_garden", x: 126, y: 126}
     steps: [12643]
+  12647:
+    region: "jor_mbase"
+    giver: {name: "Heine", map: "luna_sf2", x: 260, y: 46}
+    steps: [12647]
+  12648:
+    region: "jor_mbase"
+    giver: {name: "Heine", map: "luna_sf2", x: 260, y: 46}
+    steps: [12648]
+  12649:
+    region: "instances"
+    giver: {name: "Nyar", map: "1@ep21b", x: 180, y: 28}
+    steps: [12649]
+  12650:
+    region: "instances"
+    giver: {name: "Nyar", map: "1@ep21b", x: 180, y: 28}
+    steps: [12650]
+  12651:
+    region: "instances"
+    giver: {name: "Nyar", map: "1@ep21b", x: 180, y: 28}
+    steps: [12651]
+  12656:
+    region: "jor_mbase"
+    giver: {name: "Heine", map: "luna_sf2", x: 260, y: 46}
+    steps: [12656]
   13002:
     region: "moc_para01"
     giver: {name: "Gelkah", map: "moc_para01", x: 37, y: 95}
@@ -9363,6 +9452,78 @@ quests:
     region: "icas_in"
     giver: {name: "Lazy", map: "icas_in", x: 263, y: 200}
     steps: [16704]
+  16802:
+    region: "jor_mbase"
+    giver: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+    steps: [16802, 16803, 16804]
+    givers:
+      16803: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+      16804: {name: "Walter Sailor", map: "jor_albe", x: 148, y: 235}
+  16805:
+    region: "jor_mbase"
+    giver: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+    steps: [16805]
+  16806:
+    region: "jor_mbase"
+    giver: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+    steps: [16806, 16807, 16808, 16809, 16810]
+    givers:
+      16807: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+      16808: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+      16809: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+      16810: {name: "Pile of Dirt", map: "jor_albe", x: 151, y: 210}
+  16811:
+    region: "jor_mbase"
+    giver: {name: "Yohan", map: "jor_albe", x: 239, y: 115}
+    steps: [16811]
+  16812:
+    region: "jor_mbase"
+    giver: {name: "Iana Operta", map: "jalbe_in", x: 67, y: 95}
+    steps: [16812, 16813, 16814]
+    givers:
+      16813: {name: "Iana Operta", map: "jalbe_in", x: 67, y: 95}
+      16814: {name: "Patissier Edel", map: "jalbe_in", x: 126, y: 54}
+  16815:
+    region: "jor_mbase"
+    giver: {name: "Iana Operta", map: "jalbe_in", x: 67, y: 95}
+    steps: [16815]
+  16816:
+    region: "jor_mbase"
+    giver: {name: "Maristella Walter", map: "jalbe_in", x: 68, y: 46}
+    steps: [16816]
+  16817:
+    region: "instances"
+    giver: {name: "Maristella Walter", map: "1@wtgs", x: 280, y: 311}
+    steps: [16817]
+  16818:
+    region: "jor_mbase"
+    giver: {name: "Wigner Executive", map: "jor_albe", x: 191, y: 183}
+    steps: [16818]
+  16819:
+    region: "jor_mbase"
+    giver: {name: "Maristella Walter", map: "jor_albe", x: 190, y: 186}
+    steps: [16819]
+  16820:
+    region: "jor_mbase"
+    giver: {name: "Nillem", map: "jor_albe", x: 192, y: 209}
+    steps: [16820]
+  16821:
+    region: "jor_mbase"
+    giver: {name: "Nillem", map: "jor_albe", x: 195, y: 179}
+    steps: [16821, 16822, 16825]
+    givers:
+      16822: {name: "Maristella Walter", map: "1@wtgs", x: 165, y: 27}
+      16825: {name: "Nillem", map: "jor_albe", x: 195, y: 179}
+  16823:
+    region: "instances"
+    giver: {name: "Maristella Walter", map: "1@wtgs", x: 165, y: 27}
+    steps: [16823]
+  16824:
+    region: "jor_mbase"
+    giver: {name: "Nillem", map: "jor_albe", x: 195, y: 179}
+    steps: [16824, 16826]
+    givers:
+      16826: {name: "Nillem", map: "jor_albe", x: 195, y: 179}
   17000:
     region: "einbroch"
     giver: {name: "Lazy", map: "pub_cat", x: 106, y: 69}
@@ -9921,6 +10082,106 @@ quests:
     region: "icas_in"
     giver: {name: "Nadyagand", map: "icas_in2", x: 30, y: 121}
     steps: [17718, 17720, 17721]
+  17752:
+    region: "jor_mbase"
+    giver: {name: "Ivan", map: "luna_sf1", x: 49, y: 268}
+    steps: [17752, 17753, 17754, 17755, 17756, 17757]
+    givers:
+      17753: {name: "Ivan", map: "luna_sf2", x: 113, y: 257}
+      17754: {name: "Believer", map: "luna_sf2", x: 45, y: 152}
+      17755: {name: "Believer", map: "luna_sf2", x: 118, y: 265}
+      17756: {name: "Believer", map: "luna_sf2", x: 196, y: 257}
+      17757: {name: "Ivan", map: "luna_sf2", x: 113, y: 257}
+  17758:
+    region: "jor_mbase"
+    giver: {name: "Tris", map: "jor_mbase", x: 143, y: 272}
+    steps: [17758, 17759, 17760]
+    givers:
+      17759: {name: "Tan", map: "jor_crk_p", x: 71, y: 86}
+      17760: {name: "Ivan", map: "jor_crk_p", x: 69, y: 85}
+  17761:
+    region: "jor_mbase"
+    giver: {name: "Ivan", map: "jor_mbase", x: 166, y: 302}
+    steps: [17761, 17762, 17763, 17766, 17767, 17768]
+    givers:
+      17762: {name: "Tan", map: "luna_sf1", x: 51, y: 267}
+      17763: {name: "Nadoyo", map: "luna_sf2", x: 187, y: 254}
+      17766: {name: "Nadoyo", map: "luna_sf1", x: 48, y: 265}
+      17767: {name: "Tris", map: "jor_mbase", x: 143, y: 272}
+      17768: {name: "Wilhelm", map: "mbase_in", x: 116, y: 186}
+  17764:
+    region: "jor_mbase"
+    giver: {name: "Guard", map: "luna_sf2", x: 198, y: 263}
+    steps: [17764, 17765]
+  17769:
+    region: "jor_mbase"
+    giver: {name: "Reinhardt", map: "mbase_in", x: 118, y: 186}
+    steps: [17769]
+  17770:
+    region: "jor_mbase"
+    giver: {name: "Wilhelm", map: "mbase_in", x: 116, y: 186}
+    steps: [17770, 17771, 17772, 17773, 17774, 17775, 17776]
+    givers:
+      17771: {name: "Reinhardt", map: "mbase_in", x: 118, y: 186}
+      17772: {name: "Wilhelm", map: "jor_mbase", x: 140, y: 201}
+      17773: {name: "Reinhardt", map: "mbase_in", x: 118, y: 186}
+      17774: {name: "Tris", map: "jor_mbase", x: 197, y: 277}
+      17775: {name: "Reinhardt", map: "jor_mbase", x: 194, y: 279}
+      17776: {name: "Wilhelm", map: "jor_mbase", x: 196, y: 280}
+  17777:
+    region: "jor_mbase"
+    giver: {name: "Wilhelm", map: "jor_mbase", x: 140, y: 201}
+    steps: [17777]
+  17778:
+    region: "jor_mbase"
+    giver: {name: "Wilhelm", map: "jor_mbase", x: 140, y: 201}
+    steps: [17778]
+  17779:
+    region: "jor_mbase"
+    giver: {name: "Wilhelm", map: "jor_mbase", x: 140, y: 201}
+    steps: [17779]
+  17780:
+    region: "jor_mbase"
+    giver: {name: "Wilhelm", map: "jor_mbase", x: 140, y: 201}
+    steps: [17780]
+  17781:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17781, 17790]
+    givers:
+      17790: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+  17782:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17782]
+  17783:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17783]
+  17784:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17784]
+  17785:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17785]
+  17786:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17786]
+  17787:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17787]
+  17788:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17788]
+  17789:
+    region: "jor_mbase"
+    giver: {name: "Mandel", map: "jor_mbase", x: 217, y: 172}
+    steps: [17789]
   18000:
     region: "sp_cor"
     giver: {name: "Rookie", map: "sp_cor", x: 255, y: 285}
@@ -10257,6 +10518,118 @@ quests:
     region: "icas_in"
     giver: {name: "Nyar", map: "jor_back1", x: 364, y: 222}
     steps: [18240]
+  18334:
+    region: "icas_in"
+    giver: {name: "Diver Fapa", map: "jor_tail", x: 233, y: 41}
+    steps: [18334]
+  18335:
+    region: "icas_in"
+    giver: {name: "Nyar", map: "jor_crk", x: 105, y: 108}
+    steps: [18335]
+  18336:
+    region: "jor_mbase"
+    giver: {name: "Nyar", map: "jor_crk_p", x: 105, y: 108}
+    steps: [18336]
+  18337:
+    region: "jor_mbase"
+    giver: {name: "", map: "jor_crk_p", x: 100, y: 95}
+    steps: [18337]
+  18338:
+    region: "jor_mbase"
+    giver: {name: "Nadoyo", map: "jor_mbase", x: 201, y: 192}
+    steps: [18338]
+  18339:
+    region: "jor_mbase"
+    giver: {name: "Exhausted Soldier", map: "jor_mbase", x: 189, y: 249}
+    steps: [18339]
+  18340:
+    region: "jor_mbase"
+    giver: {name: "Cult Member Escapee", map: "jor_mbase", x: 218, y: 298}
+    steps: [18340]
+  18341:
+    region: "jor_mbase"
+    giver: {name: "Wounded Soldier", map: "jor_mbase", x: 60, y: 196}
+    steps: [18341]
+  18342:
+    region: "jor_mbase"
+    giver: {name: "Exhausted Soldier", map: "jor_mbase", x: 189, y: 249}
+    steps: [18342]
+  18343:
+    region: "jor_mbase"
+    giver: {name: "Tris", map: "jor_mbase", x: 204, y: 193}
+    steps: [18343]
+  18344:
+    region: "jor_mbase"
+    giver: {name: "Nadoyo", map: "luna_sf1", x: 253, y: 257}
+    steps: [18344]
+  18345:
+    region: "jor_mbase"
+    giver: {name: "Cult Priest", map: "luna_sf2", x: 270, y: 162}
+    steps: [18345]
+  18346:
+    region: "jor_mbase"
+    giver: {name: "Tris", map: "jor_mbase", x: 204, y: 193}
+    steps: [18346]
+  18347:
+    region: "jor_mbase"
+    giver: {name: "Nyar", map: "mbase_in", x: 64, y: 184}
+    steps: [18347]
+  18348:
+    region: "jor_mbase"
+    giver: {name: "Nadoyo", map: "luna_sf2", x: 254, y: 162}
+    steps: [18348]
+  18349:
+    region: "instances"
+    giver: {name: "Nyar", map: "1@ep21b", x: 42, y: 32}
+    steps: [18349]
+  18350:
+    region: "jor_mbase"
+    giver: {name: "Nyar", map: "luna_sf2", x: 258, y: 257}
+    steps: [18350]
+  18351:
+    region: "jor_mbase"
+    giver: {name: "Suspicious Book", map: "luna_sf2", x: 255, y: 257}
+    steps: [18351]
+  18352:
+    region: "jor_mbase"
+    giver: {name: "Shining Door", map: "luna_sf2", x: 250, y: 257}
+    steps: [18352]
+  18353:
+    region: "instances"
+    giver: {name: "Giant Egg", map: "1@ep21a", x: 68, y: 262}
+    steps: [18353]
+  18354:
+    region: "jor_mbase"
+    giver: {name: "Nyar", map: "jor_crk_p", x: 105, y: 108}
+    steps: [18354]
+  18355:
+    region: "icas_in"
+    giver: {name: "", map: "jor_crk", x: 137, y: 138}
+    steps: [18355]
+  18356:
+    region: "icas_in"
+    giver: {name: "", map: "jor_crk", x: 137, y: 138}
+    steps: [18356]
+  18357:
+    region: "icas_in"
+    giver: {name: "Nyar Clone", map: "jor_twig", x: 122, y: 164}
+    steps: [18357]
+  18358:
+    region: "icas_in"
+    giver: {name: "Nyar Clone", map: "jor_twig", x: 122, y: 164}
+    steps: [18358]
+  18359:
+    region: "instances"
+    giver: {name: "Aurelie", map: "1@twbs2", x: 99, y: 77}
+    steps: [18359]
+  18360:
+    region: "icas_in"
+    giver: {name: "Nyar Clone", map: "jor_twig", x: 122, y: 164}
+    steps: [18360]
+  18361:
+    region: "jor_mbase"
+    giver: {name: "Nyar", map: "jor_mbase", x: 220, y: 165}
+    steps: [18361]
   19158:
     region: "icas_in"
     giver: {name: "Lazy", map: "icas_in", x: 263, y: 200}
@@ -10301,6 +10674,66 @@ quests:
     region: "icas_in"
     giver: {name: "Duck Ryo Mania", map: "icas_in", x: 100, y: 62}
     steps: [19169, 19177]
+  19184:
+    region: "jor_mbase"
+    giver: {name: "Counselor Wool", map: "jor_albe", x: 160, y: 137}
+    steps: [19184]
+  19185:
+    region: "jor_mbase"
+    giver: {name: "Counselor Wool", map: "jor_albe", x: 160, y: 137}
+    steps: [19185]
+  19186:
+    region: "jor_mbase"
+    giver: {name: "Counselor Wool", map: "jor_albe", x: 160, y: 137}
+    steps: [19186, 19187, 19188, 19189]
+  19190:
+    region: "jor_mbase"
+    giver: {name: "Yuctor Pupu", map: "jor_albe", x: 89, y: 103}
+    steps: [19190]
+  19191:
+    region: "jor_mbase"
+    giver: {name: "Yuctor Pupu", map: "jor_albe", x: 89, y: 103}
+    steps: [19191]
+  19192:
+    region: "jor_mbase"
+    giver: {name: "Totoro Amber", map: "jor_albe", x: 136, y: 196}
+    steps: [19192]
+  19193:
+    region: "jor_mbase"
+    giver: {name: "George Sansha", map: "jor_albe", x: 49, y: 244}
+    steps: [19193]
+  19194:
+    region: "jor_mbase"
+    giver: {name: "Fira Shina", map: "jor_albe", x: 116, y: 214}
+    steps: [19194]
+  19195:
+    region: "jor_mbase"
+    giver: {name: "Libra", map: "jor_base", x: 318, y: 138}
+    steps: [19195]
+  19196:
+    region: "jor_mbase"
+    giver: {name: "Libra", map: "jor_base", x: 318, y: 138}
+    steps: [19196]
+  19197:
+    region: "jor_mbase"
+    giver: {name: "Parex", map: "jor_base", x: 134, y: 182}
+    steps: [19197]
+  19198:
+    region: "jor_mbase"
+    giver: {name: "Volunteer Vallen Wok", map: "jor_mbase", x: 213, y: 280}
+    steps: [19198]
+  19199:
+    region: "jor_mbase"
+    giver: {name: "Volunteer Vallen Wok", map: "jor_mbase", x: 213, y: 280}
+    steps: [19199]
+  19200:
+    region: "jor_mbase"
+    giver: {name: "Volunteer Vallen Wok", map: "jor_mbase", x: 213, y: 280}
+    steps: [19200]
+  19201:
+    region: "jor_mbase"
+    giver: {name: "Volunteer Vallen Wok", map: "jor_mbase", x: 213, y: 280}
+    steps: [19201]
   21001:
     region: "int_land"
     giver: {name: "", map: "int_land", x: 49, y: 57}
@@ -10371,6 +10804,148 @@ quests:
     givers:
       23117: {name: "Hoton Lokengand", map: "jor_maze", x: 52, y: 238}
       23118: {name: "Miriam", map: "jor_maze", x: 150, y: 33}
+  23240:
+    region: "jor_mbase"
+    giver: {name: "Resistance Soldier", map: "jor_mbase", x: 54, y: 155}
+    steps: [23240, 23241, 23242, 23243]
+    givers:
+      23241: {name: "Tris", map: "jor_mbase", x: 56, y: 152}
+      23242: {name: "Resistance Soldier", map: "jor_mbase", x: 54, y: 155}
+      23243: {name: "Tan", map: "jor_mbase", x: 57, y: 150}
+  23244:
+    region: "jor_mbase"
+    giver: {name: "Tris", map: "jor_mbase", x: 168, y: 200}
+    steps: [23244, 23245, 23246, 23247, 23248]
+    givers:
+      23245: {name: "Tris", map: "jor_mbase", x: 168, y: 200}
+      23246: {name: "Tris", map: "jor_mbase", x: 168, y: 200}
+      23247: {name: "Tris", map: "jor_mbase", x: 168, y: 200}
+      23248: {name: "Tris", map: "jor_mbase", x: 168, y: 200}
+  23249:
+    region: "jor_mbase"
+    giver: {name: "Tris", map: "mbase_in", x: 92, y: 123}
+    steps: [23249, 23250, 23251, 23252, 23253, 23254, 23255]
+    givers:
+      23250: {name: "Tris", map: "mbase_in", x: 92, y: 123}
+      23251: {name: "Heine Tablet", map: "mbase_in", x: 21, y: 168}
+      23252: {name: "Heine Tablet", map: "mbase_in", x: 21, y: 168}
+      23253: {name: "Heine Tablet", map: "mbase_in", x: 21, y: 168}
+      23254: {name: "Heine Tablet", map: "mbase_in", x: 21, y: 168}
+      23255: {name: "Tris", map: "mbase_in", x: 92, y: 123}
+  23256:
+    region: "jor_mbase"
+    giver: {name: "Heine Tablet", map: "mbase_in", x: 21, y: 168}
+    steps: [23256]
+  23257:
+    region: "jor_mbase"
+    giver: {name: "Heine Tablet", map: "mbase_in", x: 21, y: 168}
+    steps: [23257]
+  24000:
+    region: "jor_mbase"
+    giver: {name: "???", map: "mbase_in", x: 292, y: 127}
+    steps: [24000, 24001, 24002, 24003, 24004, 24005, 24006, 24007, 24008, 24009, 24010, 24011, 24012, 24013, 24014, 24015, 24016, 24017, 24018]
+    givers:
+      24002: {name: "???", map: "mbase_in", x: 292, y: 127}
+      24006: {name: "Pile of Documents", map: "mbase_in", x: 299, y: 126}
+      24007: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+      24008: {name: "Tan", map: "mbase_in", x: 302, y: 122}
+      24014: {name: "Valdaris", map: "mbase_in", x: 167, y: 128}
+      24015: {name: "Richard", map: "mbase_in", x: 168, y: 126}
+      24016: {name: "Lee", map: "mbase_in", x: 166, y: 124}
+      24017: {name: "Lee", map: "mbase_in", x: 167, y: 79}
+  24019:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24019, 24020, 24021, 24022, 24023]
+    givers:
+      24020: {name: "Mercenary Member", map: "jor_mbase", x: 300, y: 151}
+      24021: {name: "Mercenary Member", map: "jor_mbase", x: 198, y: 251}
+      24022: {name: "Mercenary Member", map: "jor_mbase", x: 133, y: 128}
+      24023: {name: "Mercenary Member", map: "jor_mbase", x: 248, y: 103}
+  24024:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24024, 24029]
+  24030:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24030]
+  24031:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24031]
+  24032:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24032]
+  24033:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24033]
+  24034:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24034]
+  24035:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24035]
+  24036:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24036]
+  24037:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24037]
+  24038:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24038]
+  24039:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24039]
+  24040:
+    region: "jor_mbase"
+    giver: {name: "Valdaris", map: "mbase_in", x: 302, y: 123}
+    steps: [24040]
+  24041:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24041]
+  24042:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24042]
+  24043:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24043]
+  24044:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24044]
+  24045:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24045]
+  24046:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24046]
+  24047:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24047]
+  24048:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24048]
+  24049:
+    region: "jor_mbase"
+    giver: {name: "Lee", map: "mbase_in", x: 298, y: 121}
+    steps: [24049]
   69990:
     region: "geffen"
     giver: {name: "Suspicious Looking Man", map: "geffen_in", x: 82, y: 62}
