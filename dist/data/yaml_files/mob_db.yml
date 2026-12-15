@@ -92894,9 +92894,9 @@ Body:
     AegisName: EP21_MD_CAPTAIN
     Name: Ghost Ship Captain
     Level: 268
-    Hp: 46580690
-    BaseExp: 74529100
-    JobExp: 48443920
+    Hp: 5000000
+    BaseExp: 8000000
+    JobExp: 5200000
     Attack: 9840
     Attack2: 12000
     Defense: 74
@@ -92956,9 +92956,9 @@ Body:
     AegisName: EP21_MD_CAPTAIN_B
     Name: Ghost Ship Captain
     Level: 268
-    Hp: 120773790
-    BaseExp: 193238060
-    JobExp: 125604740
+    Hp: 8000000
+    BaseExp: 12800000
+    JobExp: 8320000
     Attack: 19840
     Attack2: 24555
     Defense: 74
@@ -93124,9 +93124,9 @@ Body:
     AegisName: EP21_YORTUS_A_H
     Name: Awakened Jortus Bishop
     Level: 275
-    Hp: 5819030
-    BaseExp: 9310450
-    JobExp: 6051790
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 12440
     Attack2: 14775
     Defense: 64
@@ -93159,9 +93159,9 @@ Body:
     AegisName: EP21_YORTUS_B_H
     Name: Awakened Jortus Warlock
     Level: 275
-    Hp: 5777160
-    BaseExp: 9243460
-    JobExp: 6008250
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 14887
     Attack2: 16778
     Defense: 64
@@ -93193,9 +93193,9 @@ Body:
     AegisName: EP21_YORDOS_A_H
     Name: Awakened Jordos Inquisitor
     Level: 243
-    Hp: 5799790
-    BaseExp: 9279660
-    JobExp: 6031780
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 12337
     Attack2: 16443
     Defense: 56
@@ -93228,9 +93228,9 @@ Body:
     AegisName: EP21_YORDOS_B_H
     Name: Awakened Jordos Judge
     Level: 243
-    Hp: 5780920
-    BaseExp: 9249470
-    JobExp: 6012160
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 12844
     Attack2: 15365
     Defense: 61
@@ -93265,9 +93265,9 @@ Body:
     AegisName: EP21_YORDOS_C_H
     Name: Awakened Jordos Executioner
     Level: 243
-    Hp: 5766010
-    BaseExp: 9225620
-    JobExp: 5996650
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 11944
     Attack2: 16199
     Defense: 55
@@ -93301,9 +93301,9 @@ Body:
     AegisName: EP21_YORMI_A_H
     Name: Awaked Jormi
     Level: 245
-    Hp: 5777480
-    BaseExp: 9243970
-    JobExp: 6008580
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 12484
     Attack2: 14844
     Defense: 57
@@ -93335,9 +93335,9 @@ Body:
     AegisName: EP21_YORMI_B_H
     Name: Awaked Jormi Evangelist
     Level: 245
-    Hp: 5801940
-    BaseExp: 9283100
-    JobExp: 6034020
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 12338
     Attack2: 15438
     Defense: 56
@@ -93368,9 +93368,9 @@ Body:
     AegisName: EP21_YOSCOPUS_A_H
     Name: Awakened Jorcopus Guardian
     Level: 264
-    Hp: 5809270
-    BaseExp: 9294830
-    JobExp: 6041640
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 13447
     Attack2: 15844
     Defense: 60
@@ -93401,9 +93401,9 @@ Body:
     AegisName: EP21_YOSCOPUS_B_H
     Name: Awakened Jorcopus Shaman
     Level: 264
-    Hp: 5809270
-    BaseExp: 9294830
-    JobExp: 6041640
+    Hp: 1200000
+    BaseExp: 1920000
+    JobExp: 1248000
     Attack: 13447
     Attack2: 14875
     Defense: 60
@@ -93435,9 +93435,9 @@ Body:
     AegisName: EP21_B_YORTUS_A_H
     Name: Awakened Jortus Judge
     Level: 265
-    Hp: 95804810
-    BaseExp: 153287700
-    JobExp: 99637000
+    Hp: 15000000
+    BaseExp: 24000000
+    JobExp: 15600000
     Attack: 25678
     Attack2: 34888
     Defense: 77
@@ -93477,9 +93477,9 @@ Body:
     AegisName: EP21_B_YORTUS_B_H
     Name: Awakened Jortus Executioner
     Level: 265
-    Hp: 95804810
-    BaseExp: 153287700
-    JobExp: 99637000
+    Hp: 15000000
+    BaseExp: 24000000
+    JobExp: 15600000
     Attack: 25678
     Attack2: 34888
     Defense: 77

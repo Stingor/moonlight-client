@@ -106,6 +106,10 @@ towns:
   - {name: Guide Rich King, x: 187, y: 172, facility: guide}
   - {name: Hugel Guide Granny, x: 98, y: 56, facility: guide}
   - {name: Cool Event Corp. Staff, x: 88, y: 168, facility: kafra}
+  icecastle:
+  - {name: Barracks Shop, x: 186, y: 222, facility: tool_dealer}
+  - {name: Guide, x: 59, y: 123, facility: guide}
+  - {name: Feather Bed and Breakfast, x: 62, y: 229, facility: inn}
   izlude:
   - {name: Shop, x: 132, y: 121, facility: tool_dealer}
   - {name: Guide, x: 129, y: 175, facility: guide}
@@ -123,6 +127,16 @@ towns:
   izlude_d:
   - {name: Guide, x: 129, y: 175, facility: guide}
   - {name: Guide, x: 133, y: 113, facility: guide}
+  jawaii:
+  - {name: Shop, x: 129, y: 194, facility: tool_dealer}
+  jor_albe:
+  - {name: Tool Dealer, x: 118, y: 150, facility: tool_dealer}
+  - {name: Inn, x: 72, y: 138, facility: inn}
+  - {name: Nyar's Warehouse, x: 62, y: 150, facility: kafra}
+  jor_mbase:
+  - {name: Stores and Warehouses, x: 222, y: 264, facility: tool_dealer}
+  - {name: Lodging, x: 170, y: 248, facility: inn}
+  - {name: Nyar's Warehouse, x: 220, y: 165, facility: kafra}
   lasagna:
   - {name: Tool Merchant, x: 165, y: 125, facility: tool_dealer}
   - {name: Vigilante Guide, x: 174, y: 160, facility: guide}
@@ -216,6 +230,8 @@ towns:
   - {name: Veins Guide, x: 189, y: 101, facility: guide}
   - {name: Veins Guide, x: 210, y: 345, facility: guide}
   - {name: Cool Event Corp. Staff, x: 208, y: 128, facility: kafra}
+  wolfvill:
+  - {name: Asad, x: 167, y: 135, facility: kafra}
   xmas:
   - {name: Shop, x: 154, y: 128, facility: tool_dealer}
   - {name: Lutie Guide, x: 140, y: 137, facility: guide}
