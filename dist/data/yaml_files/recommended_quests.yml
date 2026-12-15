@@ -2512,3 +2512,534 @@ recommended:
         color: "D4537E"
         stops:
         - [copo_base, new_beginning]
+  70:
+    title:
+      fr: "Épisode 21 : L'âge des héros"
+      en: "Episode 21: The Age of Heroes"
+      es: "Episodio 21: La era de los héroes"
+    summary:
+      fr: Souvenez-vous…
+      en: Remember...
+      es: Recuerda…
+    icon: ep
+    image: reco_70.bmp
+    npc:
+      sprite: 4_EP19_IWIN_DIVER
+      map: jor_tail
+      x: 233
+      y: 41
+    blocks:
+    - fr: |-
+        Sur l'île de l'Écaille, un îlot proche d'Issgard, s'est ouverte une faille qui renvoie les aventuriers dans le passé.
+        Accompagnez Nyar jusqu'à une époque troublée, celle où se battaient les héros,
+        pour une mission décisive : vaincre Lasgand !
+      en: |-
+        On Scale Island, a small island near Issgard, a rift has opened that carries adventurers back in time.
+        Join Nyar on a journey to the past, a turbulent age when heroes fought,
+        on a crucial mission: to defeat Lasgand!
+      es: |-
+        En la isla de la Escama, un islote cercano a Issgard, se ha abierto una grieta que devuelve a los aventureros al pasado.
+        Acompaña a Nyar hasta una época turbulenta, aquella en la que luchaban los héroes,
+        en una misión decisiva: ¡derrotar a Lasgand!
+    - fr: |-
+        ^3275f0Conditions^000000
+        Avoir achevé l'épisode 20
+        Niveau de base 230 ou plus
+      en: |-
+        ^3275f0Prerequisites^000000
+        Episode 20 complete
+        Base level 230 or higher
+      es: |-
+        ^3275f0Requisitos^000000
+        Haber completado el episodio 20
+        Nivel base 230 o superior
+    # Le parcours, relevé sur moon/rathena/quests/quests_21.npc et sur les
+    # instances GimliInfiltration (17765), MysteriousGhostShip (16817, 16822),
+    # FinalBattle (18349), SecretAltar (18353) et SilentSanctuary (18359).
+    # L'épisode n'a pas de variable : chaque pas achève une quête du journal et
+    # donne la suivante, si bien qu'une étape se juge sur ses quêtes, et finit
+    # avec sa dernière (`finished_by`).
+    chain:
+      title:
+        fr: Le parcours de l'âge des héros
+        en: The Age of Heroes journey
+        es: El recorrido de la era de los héroes
+      steps:
+        scale_rift:
+          title: Detected Rift on the North.
+          episode: "21"
+          hint:
+            fr: Le plongeur Fapa vous emmène sur l'île de l'Écaille, où Nyar ouvre une faille vers le passé ; de l'autre côté, suivez Ivan Wigner, puis le soldat de la Résistance, jusqu'à Lunaforma.
+            en: Diver Fapa takes you to Scale Island, where Nyar opens a rift to the past; on the other side, follow Ivan Wigner, then the Resistance soldier, to Lunaforma.
+            es: El buzo Fapa te lleva a la isla de la Escama, donde Nyar abre una grieta hacia el pasado; al otro lado, sigue a Ivan Wigner y luego al soldado de la Resistencia hasta Lunaforma.
+          npc: { sprite: 4_EP19_IWIN_DIVER, map: jor_tail, x: 233, y: 41 }
+          quests: [18334, 18335, 18336, 18337]
+          finished_by: [18337]
+          base_level: 230
+          after: [undying_one]
+        gaebolg_resistance:
+          title: Gaebolg Resistance
+          episode: "21"
+          hint:
+            fr: À la base de Lunaforma, écoutez la dispute qui oppose Tris, le capitaine de la Résistance de Gaebolg, aux fidèles de Freyja, puis demandez à Tan, son second, de vous conduire aux mercenaires de Richard.
+            en: At the Lunaforma base, listen to the argument between Tris, captain of the Gaebolg Resistance, and Freyja's believers, then ask Tan, his second-in-command, to lead you to the Richard Mercenaries.
+            es: En la base de Lunaforma, escucha la discusión entre Tris, capitán de la Resistencia de Gaebolg, y los fieles de Freyja; después pide a Tan, su segundo, que te lleve con los mercenarios de Richard.
+          npc: { sprite: 4_EP21_SOLDIER_A, map: jor_mbase, x: 54, y: 155 }
+          quests: [23240, 23241, 23242, 23243]
+          finished_by: [23243]
+          after: [scale_rift]
+        richard_mercenaries:
+          title: Richard Mercenaries
+          episode: "21"
+          hint:
+            fr: |-
+              Au bureau des mercenaires, un inconnu vous envoie chercher Richard dans sa chambre ; remplissez le formulaire d'engagement et remettez-le à Valdaris.
+              Elle vous fait visiter Lunaforma jusqu'au terrain d'entraînement ; écoutez ensuite Richard et Lee avant de retrouver Tris.
+            en: |-
+              At the mercenary office, a stranger sends you looking for Richard in his room; fill out the application form and hand it to Valdaris.
+              She shows you around Lunaforma as far as the training ground; then hear out Richard and Lee before meeting Tris again.
+            es: |-
+              En la oficina de los mercenarios, un desconocido te manda a buscar a Richard a su habitación; rellena el formulario de alistamiento y entrégaselo a Valdaris.
+              Ella te enseña Lunaforma hasta el campo de entrenamiento; después escucha a Richard y a Lee antes de volver con Tris.
+          npc: { sprite: 4_EP21_GUNTER, map: mbase_in, x: 292, y: 127 }
+          quests: [24000, 24001, 24002, 24003, 24004, 24005, 24006, 24007, 24008, 24009, 24010,
+                   24011, 24012, 24013, 24014, 24015, 24016, 24017, 24018]
+          finished_by: [24018]
+          after: [gaebolg_resistance]
+        profit_and_loss:
+          title: Calculating Profit and Loss
+          episode: "21"
+          hint:
+            fr: "Tris vous présente le sage Heine par sa tablette, et Heine exige un Bright Eye : chassez 10 Skipskipper sur la Terre émergée du sud et rapportez-en un à Tris, qui vous envoie alors rejoindre Nillem à Alberta."
+            en: "Tris introduces the sage Heine through his tablet, and Heine demands a Bright Eye: hunt 10 Skipskipper on the Southern Rising Land and bring one back to Tris, who then sends you to join Nillem in Alberta."
+            es: "Tris te presenta al sabio Heine a través de su tableta, y Heine exige un Bright Eye: caza 10 Skipskipper en la Tierra emergida del sur y llévale uno a Tris, que te envía entonces a reunirte con Nillem en Alberta."
+          npc: { sprite: 4_EP21_TRIS, map: jor_mbase, x: 168, y: 200 }
+          quests: [23244, 23245, 23246, 23247, 23248]
+          finished_by: [23248]
+          after: [richard_mercenaries]
+        honest_worker:
+          title: Alberta's Honest Worker
+          episode: "21"
+          hint:
+            fr: "Sur la plage d'Alberta, Yohan vous met au travail : portez les bagages à deux marins de la flotte Walter, près du marché et à l'entrepôt, puis nettoyez les quatre tas de saleté du port avant de lui rendre compte."
+            en: "On Alberta beach, Yohan puts you to work: carry the luggage to two Walter Fleet sailors, near the market and in the warehouse, then clean up the four piles of dirt around the port before reporting to him."
+            es: "En la playa de Alberta, Yohan te pone a trabajar: lleva el equipaje a dos marineros de la flota Walter, cerca del mercado y en el almacén, y luego limpia los cuatro montones de suciedad del puerto antes de informarle."
+          npc: { sprite: 4_EP21_YOHAN, map: jor_albe, x: 239, y: 115 }
+          # 16805, « Refusing Chores », ne vient qu'à qui se plaint à Yohan : il
+          # redonne alors les bagages.
+          quests: [16820, 16802, 16803, 16804, 16805, 16806, 16807, 16808, 16809, 16810]
+          finished_by: [16810]
+          after: [profit_and_loss]
+        strange_letter:
+          title: A Strange Letter
+          episode: "21"
+          hint:
+            fr: Dans le bâtiment de la maison Walter, Iana Operta vous confie deux lettres, pour la pâtissière Edel et le professeur Sanguin ; rapportez-lui leurs réponses, puis rentrez à Lunaforma écouter Ivan Wigner.
+            en: In the Walter house building, Iana Operta hands you two letters, for Patissier Edel and Professor Sanguin; bring her their answers, then return to Lunaforma and hear out Ivan Wigner.
+            es: En el edificio de la casa Walter, Iana Operta te confía dos cartas, para la pastelera Edel y el profesor Sanguin; llévale sus respuestas y regresa a Lunaforma para escuchar a Ivan Wigner.
+          npc: { sprite: 4_EP21_IANA, map: jalbe_in, x: 67, y: 95 }
+          quests: [16811, 16812, 16813, 16814, 16815]
+          finished_by: [16815]
+          after: [honest_worker]
+        missionary_life:
+          title: Ivan Wigner's Pleasant Missionary Life
+          episode: "21"
+          hint:
+            fr: Au refuge de Lunaforma, aidez Lehar à préparer et distribuer les repas, partagez le vôtre avec Ivan, puis interrogez Lyriq, l'enfant qui a vu le navire fantôme, avant d'entendre le plan d'Ivan.
+            en: At the Lunaforma shelter, help Lehar cook and hand out the meals, share yours with Ivan, then question Lyriq, the child who saw the ghost ship, before hearing Ivan's plan.
+            es: En el refugio de Lunaforma, ayuda a Lehar a preparar y repartir las comidas, comparte la tuya con Ivan y pregunta a Lyriq, que vio el barco fantasma, antes de escuchar el plan de Ivan.
+          npc: { sprite: 4_EP19_LEHAR, map: jor_mbase, x: 214, y: 316 }
+          quests: [8882, 8883, 8884, 8885, 8886, 8887, 8888, 8889]
+          finished_by: [8889]
+          after: [strange_letter]
+        ivans_errand:
+          title: Ivan's Errand
+          episode: "21"
+          hint:
+            fr: "Ivan vous envoie à Alberta chez sa sœur Lalaila Wigner : retrouvez son ancienne arme dans une boîte poussiéreuse, portez la lettre de Lalaila à la capitaine Maristella Walter, rendez l'arme à Ivan, puis rejoignez le groupe sur la Terre émergée du nord."
+            en: "Ivan sends you to Alberta to see his sister Lalaila Wigner: recover his old weapon from a dusty box, take Lalaila's letter to Captain Maristella Walter, return the weapon to Ivan, then join the group on the Northern Rising Land."
+            es: "Ivan te envía a Alberta a ver a su hermana Lalaila Wigner: recupera su antigua arma de una caja polvorienta, lleva la carta de Lalaila a la capitana Maristella Walter, devuelve el arma a Ivan y reúnete con el grupo en la Tierra emergida del norte."
+          npc: { sprite: 4_EP21_LALAILA, map: jalbe_in, x: 56, y: 138 }
+          # Dans l'ordre où le serveur les donne : la lettre (8894) vient avant
+          # l'arme (8892).
+          quests: [8890, 8891, 8894, 8892, 8893]
+          finished_by: [8893]
+          after: [missionary_life]
+        cult_infiltration:
+          title: Cult Infiltration
+          episode: "21"
+          hint:
+            fr: "Entrez dans Gimli, le temple du culte de Jormungand : fouillez-en le premier étage avec Tan, interrogez trois fidèles, puis retrouvez le groupe au point de rendez-vous et rentrez à Lunaforma auprès de Tris."
+            en: "Enter Gimli, the Jormungand cult's temple: search its first floor with Tan, question three believers, then meet the group at the meeting point and return to Tris in Lunaforma."
+            es: "Entra en Gimli, el templo del culto de Jormungand: registra su primer piso con Tan, interroga a tres creyentes, reúnete con el grupo en el punto de encuentro y vuelve con Tris a Lunaforma."
+          npc: { sprite: EP21_NPC_IVAN, map: luna_sf2, x: 113, y: 257 }
+          quests: [17752, 17753, 17754, 17755, 17756, 17757]
+          finished_by: [17757]
+          after: [ivans_errand]
+        recruiting_talent:
+          title: Recruiting Talent for Success
+          episode: "21"
+          hint:
+            fr: "Sur l'île de l'Écaille, Tan vous présente son informatrice, Nadoyo ; Ivan a une idée : retournez à la cantine de Lunaforma recruter Wilhelm."
+            en: "On Scale Island, Tan introduces his informant, Nadoyo; Ivan has an idea: go back to the Lunaforma meal area and recruit Wilhelm."
+            es: "En la isla de la Escama, Tan te presenta a su informante, Nadoyo; Ivan tiene una idea: vuelve al comedor de Lunaforma a reclutar a Wilhelm."
+          npc: { sprite: EP21_NPC_TAN, map: jor_crk_p, x: 71, y: 86 }
+          quests: [17758, 17759, 17760]
+          finished_by: [17760]
+          after: [cult_infiltration]
+        second_floor:
+          title: 2nd Floor Cult Infiltration
+          episode: "21"
+          hint:
+            fr: |-
+              Retrouvez Nadoyo sur la Terre émergée du nord, puis au temple : faites-vous enregistrer par le garde et, en groupe, délivrez le grand prêtre Karumigand (instance Gimli Infiltration).
+              Ramenez-le à Lunaforma, écoutez les frères Wilhelm et Reinhardt à la caserne, puis portez la nouvelle à Maristella, à Alberta.
+            en: |-
+              Meet Nadoyo on the Northern Rising Land, then at the temple: have the guard register you and, with a party, rescue the high priest Karumigand (Gimli Infiltration instance).
+              Bring him back to Lunaforma, hear out the brothers Wilhelm and Reinhardt at the barracks, then take the news to Maristella in Alberta.
+            es: |-
+              Reúnete con Nadoyo en la Tierra emergida del norte y luego en el templo: haz que el guardia te registre y, en grupo, rescata al sumo sacerdote Karumigand (instancia Gimli Infiltration).
+              Llévalo a Lunaforma, escucha a los hermanos Wilhelm y Reinhardt en el cuartel y lleva la noticia a Maristella, en Alberta.
+          npc: { sprite: EP21_NPC_TAN, map: luna_sf1, x: 51, y: 267 }
+          quests: [17761, 17762, 17763, 17764, 17765, 17766, 17767, 17768, 17769]
+          finished_by: [17769]
+          after: [recruiting_talent]
+        ghost_ship:
+          title: Unidentified Ghost Ship
+          episode: "21"
+          hint:
+            fr: Au port d'Alberta, embarquez en groupe avec Maristella Walter sur le mystérieux navire fantôme (instance Mysterious Ghost Ship) ; au retour, un cadre de la maison Wigner vous transmet un message du mage, puis retrouvez Tris à la caserne de Lunaforma.
+            en: At Alberta port, board the mysterious ghost ship with Maristella Walter and a party (Mysterious Ghost Ship instance); on your return, a Wigner executive passes on a message from the wizard, then meet Tris at the Lunaforma barracks.
+            es: En el puerto de Alberta, embarca en grupo con Maristella Walter en el misterioso barco fantasma (instancia Mysterious Ghost Ship); a la vuelta, un directivo de la casa Wigner te transmite un mensaje del mago, y después reúnete con Tris en el cuartel de Lunaforma.
+          npc: { sprite: 4_EP21_MARISTELLA, map: jor_albe, x: 190, y: 186 }
+          # Dans l'ordre où le serveur les donne : le message (16819) vient
+          # avant le retour (16818).
+          quests: [16816, 16817, 16819, 16818]
+          finished_by: [16818]
+          after: [second_floor]
+        black_haired_beast:
+          title: Black-Haired Beast
+          episode: "21"
+          hint:
+            fr: "La tablette de Heine tombe en panne : dans la chambre que Tris vous prête à la caserne, apportez 2 Vellelopy, pris sur les Velelling de la Terre émergée du nord, assistez Heine pendant la réparation, puis portez la nouvelle à Tris et sortez de la caserne."
+            en: "Heine's tablet breaks down: in the private room Tris lends you at the barracks, bring 2 Vellelopy, taken from the Velelling of the Northern Rising Land, assist Heine through the repair, then report to Tris and step outside the barracks."
+            es: "La tableta de Heine se avería: en la habitación que Tris te presta en el cuartel, lleva 2 Vellelopy, obtenidos de los Velelling de la Tierra emergida del norte, asiste a Heine durante la reparación, informa a Tris y sal del cuartel."
+          npc: { sprite: 4_EP21_TRIS, map: mbase_in, x: 92, y: 123 }
+          quests: [23249, 23250, 23251, 23252, 23253, 23254, 23255]
+          finished_by: [23255]
+          after: [ghost_ship]
+        eyewitness:
+          title: Gathering Eyewitness
+          episode: "21"
+          hint:
+            fr: "Un serpent géant aurait été vu : recueillez à Lunaforma trois témoignages — un soldat épuisé, un évadé du culte et un soldat blessé — puis rendez compte à Tris devant la caserne."
+            en: "A giant snake has reportedly been seen: gather three testimonies in Lunaforma — an exhausted soldier, a cult escapee and a wounded soldier — then report to Tris in front of the barracks."
+            es: "Dicen haber visto una serpiente gigante: reúne en Lunaforma tres testimonios — un soldado agotado, un fugitivo del culto y un soldado herido — e informa a Tris ante el cuartel."
+          npc: { sprite: 4_EP21_SOLDIER_B, map: jor_mbase, x: 189, y: 249 }
+          quests: [18338, 18339, 18340, 18341, 18342]
+          finished_by: [18342]
+          after: [black_haired_beast]
+        serpents_lair:
+          title: Search for Tan and Nadoyo
+          episode: "21"
+          hint:
+            fr: "Tan et Nadoyo ne sont pas rentrés : retrouvez-les par la crevasse rocheuse de la Terre émergée du nord, examinez avec eux la porte décorée, derrière le temple, où un prêtre du culte vous surprend, puis prévenez Tris."
+            en: "Tan and Nadoyo have not come back: find them through the rock crevice on the Northern Rising Land, examine with them the decorative door behind the temple, where a cult priest catches you, then warn Tris."
+            es: "Tan y Nadoyo no han vuelto: encuéntralos por la grieta rocosa de la Tierra emergida del norte, examina con ellos la puerta decorada, detrás del templo, donde os sorprende un sacerdote del culto, y avisa a Tris."
+          npc: { sprite: 4_EP21_NADOYO, map: luna_sf1, x: 253, y: 257 }
+          quests: [18343, 18344, 18345]
+          finished_by: [18345]
+          after: [eyewitness]
+        final_battle:
+          title: Join the Final Battle
+          episode: "21"
+          hint:
+            fr: |-
+              On vous écarte de la bataille : rejoignez Nyar et les vôtres dans la petite salle de la caserne, où Heine vous dit d'y aller quand même.
+              Retrouvez Nadoyo derrière la porte décorée, avancez jusqu'à la grande porte et, en groupe, assistez à la bataille finale (instance Final Battle).
+            en: |-
+              You are left out of the battle: join Nyar and your companions in the small room of the barracks, where Heine tells you to go anyway.
+              Meet Nadoyo behind the decorative door, walk up to the great gate and, with a party, witness the final battle (Final Battle instance).
+            es: |-
+              Te dejan fuera de la batalla: reúnete con Nyar y los tuyos en la sala pequeña del cuartel, donde Heine te dice que vayas de todos modos.
+              Encuentra a Nadoyo tras la puerta decorada, avanza hasta la gran puerta y, en grupo, presencia la batalla final (instancia Final Battle).
+          npc: { sprite: 4_EP20_NYAR, map: mbase_in, x: 64, y: 184 }
+          # 12656 est la quête de l'instance : Nyar l'achève dedans, en donnant
+          # la suite.
+          quests: [18346, 18347, 18348, 12656]
+          finished_by: [12656]
+          after: [serpents_lair]
+        secret_altar:
+          title: Cat Led Adventures
+          episode: "21"
+          hint:
+            fr: "Nyar vous a téléportés derrière l'autel de Gimli : appuyez sur le livre suspect, entrez en groupe par la porte lumineuse (instance Secret Altar) et tarissez la source du pouvoir de Jormungand, jusqu'à l'œuf géant ; retrouvez ensuite Nyar sur l'île de l'Écaille."
+            en: "Nyar has teleported you behind the altar of Gimli: press the suspicious book, enter the shining door with a party (Secret Altar instance) and cut off Jormungand's power at its source, all the way to the giant egg; then find Nyar on Scale Island."
+            es: "Nyar os ha teletransportado tras el altar de Gimli: pulsa el libro sospechoso, entra en grupo por la puerta luminosa (instancia Secret Altar) y corta de raíz el poder de Jormungand, hasta el huevo gigante; después busca a Nyar en la isla de la Escama."
+          npc: { sprite: 4_EP20_NYAR, map: luna_sf2, x: 258, y: 257 }
+          quests: [18349, 18350, 18351, 18352, 18353]
+          finished_by: [18353]
+          after: [final_battle]
+        heines_gift:
+          title: Heine's Gift
+          episode: "21"
+          hint:
+            fr: "Heine a caché une autre tablette dans les buissons, près des quais de Lunaforma : récupérez-la, repassez la faille vers votre époque sur l'île de l'Écaille, puis allez voir le clone de Nyar au nid de brindilles."
+            en: "Heine has hidden another tablet in the bushes near the Lunaforma docks: retrieve it, go back through the rift to your own time on Scale Island, then see Nyar's clone at the Twig's Nest."
+            es: "Heine ha escondido otra tableta en los arbustos, junto a los muelles de Lunaforma: recupérala, vuelve por la grieta a tu época en la isla de la Escama y ve a ver al clon de Nyar en el nido de ramitas."
+          npc: { sprite: CLEAR_NPC, map: jor_mbase, x: 129, y: 43 }
+          quests: [18354, 18355, 18356]
+          finished_by: [18356]
+          after: [secret_altar]
+        heroes_age_end:
+          title: The End of the Heroes Age
+          episode: "21"
+          hint:
+            fr: |-
+              Voglinde et Lehar sont entrés dans la barrière : patientez dix minutes, puis reparlez au clone de Nyar.
+              Entrez à votre tour, en groupe, dans le sanctuaire silencieux (instance Silent Sanctuary), rendez compte au clone, puis rejoignez Nyar sur l'île de l'Écaille, où la faille se referme.
+            en: |-
+              Voglinde and Lehar have entered the barrier: wait ten minutes, then talk to Nyar's clone again.
+              Enter the Silent Sanctuary yourself, with a party (instance), report to the clone, then join Nyar on Scale Island, where the rift is closing.
+            es: |-
+              Voglinde y Lehar han entrado en la barrera: espera diez minutos y vuelve a hablar con el clon de Nyar.
+              Entra a tu vez, en grupo, en el santuario silencioso (instancia Silent Sanctuary), informa al clon y reúnete con Nyar en la isla de la Escama, donde la grieta se cierra.
+          npc: { sprite: 4_EP20_NYAR, map: jor_twig, x: 122, y: 164 }
+          # L'attente de dix minutes, 18357, n'est d'aucune étape : au journal,
+          # une quête d'attente dirait faite l'étape qui la porte. Tant qu'elle
+          # court, l'étape précédente est achevée et celle-ci reste à commencer.
+          quests: [18358, 18359, 18360]
+          finished_by: [18360]
+          after: [heines_gift]
+        nyar_pouch:
+          title: Nyar's Primal Pouch
+          episode: "21"
+          side: true
+          hint:
+            fr: "À Lunaforma, Nyar montre sa bourse primordiale, reliée à votre entrepôt : il vous l'ouvre ensuite pour 500 zeny, ici comme à Alberta."
+            en: "In Lunaforma, Nyar shows off its primal pouch, linked to your storage: from then on it opens your storage for 500 zeny, here and in Alberta."
+            es: "En Lunaforma, Nyar enseña su bolsa primordial, conectada a tu almacén: a partir de entonces te lo abre por 500 zeny, aquí y en Alberta."
+          npc: { sprite: 4_EP20_NYAR, map: jor_mbase, x: 220, y: 165 }
+          quests: [18361]
+          # Ouverte quand Tris a reçu le Bright Eye (23247 achevée).
+          after_started: [profit_and_loss]
+        lugenburg_brothers:
+          title: Lugenburg Brothers
+          episode: "21"
+          side: true
+          hint:
+            fr: "Reinhardt a beaucoup à dire à son cadet : portez son avis à Tris, puis retrouvez Wilhelm à la cantine de Lunaforma, où les fidèles s'attroupent autour de son frère."
+            en: "Reinhardt has a lot to say to his younger brother: carry his opinion to Tris, then find Wilhelm at the Lunaforma meal area, where believers gather around his brother."
+            es: "Reinhardt tiene mucho que decirle a su hermano menor: lleva su opinión a Tris y busca a Wilhelm en el comedor de Lunaforma, donde los fieles se agolpan alrededor de su hermano."
+          npc: { sprite: EP21_NPC_WILHELM, map: mbase_in, x: 116, y: 186 }
+          quests: [17770, 17771, 17772, 17773, 17774, 17775, 17776]
+          finished_by: [17776]
+          # Ouverte quand Wilhelm et Reinhardt ont parlé du navire fantôme
+          # (17768 achevée), à l'avant-dernier pas de l'étape.
+          after_started: [second_floor]
+        remaining_questions:
+          title: Remaining Questions
+          episode: "21"
+          side: true
+          hint:
+            fr: "Le vieux Walter émet encore de la magie : avec Nillem, à Alberta, remontez à bord en groupe (instance Mysterious Ghost Ship), terrassez son capitaine devenu fou, puis revenez en parler à Nillem."
+            en: "The old Walter still gives off magic: with Nillem, in Alberta, board it again with a party (Mysterious Ghost Ship instance), bring down its captain who lost his mind, then come back and talk it over with Nillem."
+            es: "El viejo Walter sigue emitiendo magia: con Nillem, en Alberta, vuelve a subir a bordo en grupo (instancia Mysterious Ghost Ship), derrota a su capitán enloquecido y regresa a comentarlo con Nillem."
+          npc: { sprite: 4_M_NILLEM, map: jor_albe, x: 195, y: 179 }
+          quests: [16821, 16825, 16822]
+          finished_by: [16822]
+          # Ouverte quand le cadre de la maison Wigner a transmis son message
+          # (16819 achevée), à l'avant-dernier pas de l'étape.
+          after_started: [ghost_ship]
+        unexpected_timeline:
+          title: An Unexpected Timeline
+          episode: "21"
+          side: true
+          hint:
+            fr: L'histoire finie, Ivan vous confie une lettre pour sa sœur Lalaila, à Alberta ; suivez-la dans son bureau, puis rapportez sa décision à Ivan, qui attend à Lunaforma.
+            en: With the story over, Ivan hands you a letter for his sister Lalaila in Alberta; follow her to her office, then bring her decision back to Ivan, who waits in Lunaforma.
+            es: Terminada la historia, Ivan te confía una carta para su hermana Lalaila, en Alberta; síguela a su despacho y lleva su decisión a Ivan, que espera en Lunaforma.
+          npc: { sprite: 4_EP21_IVAN, map: jor_mbase, x: 233, y: 277 }
+          quests: [8914, 8915, 8916]
+          finished_by: [8916]
+          after: [heroes_age_end]
+        mercenary_tasks:
+          title: We're the Mercenaries, but...
+          episode: "21"
+          side: true
+          hint:
+            fr: "L'histoire finie, Valdaris vous charge de voir ce qui manque à Lunaforma : interrogez quatre mercenaires postés dans la base, puis rendez-lui compte au bureau."
+            en: "With the story over, Valdaris asks you to find out what Lunaforma is short of: question four mercenaries posted around the base, then report to her at the office."
+            es: "Terminada la historia, Valdaris te encarga averiguar qué le falta a Lunaforma: pregunta a cuatro mercenarios apostados en la base e infórmale en la oficina."
+          npc: { sprite: 4_EP21_VALDARIS, map: mbase_in, x: 302, y: 123 }
+          quests: [24019, 24020, 24021, 24022, 24023]
+          finished_by: [24023]
+          after: [heroes_age_end]
+        # LES TÂCHES À REFAIRE : aucune quête n'y reste achevée. Chacune est en
+        # cours tant qu'une de ses quêtes est au journal, et faite tant qu'il
+        # n'y reste que ses délais. La rencontre qui les ouvre, achevée
+        # d'emblée, n'est pas listée : elle dirait l'étape faite pour toujours.
+        libra_letter:
+          title: Message Delivered by Scent
+          episode: "21"
+          side: true
+          hint:
+            fr: À Jornville, la petite Libra vous confie chaque jour un Crumple Paper à remettre à Parex, au centre du village.
+            en: In Jornville, little Libra hands you a Crumple Paper each day to deliver to Parex, in the middle of the village.
+            es: En Jornville, la pequeña Libra te confía cada día un Crumple Paper para entregárselo a Parex, en el centro de la aldea.
+          npc: { sprite: 4_EP21_WORKER_KID_A, map: jor_base, x: 318, y: 138 }
+          quests: [19196, 19197]
+          # Libra ne répond qu'à qui a reçu la troisième quête de la Résistance
+          # (23242).
+          after_started: [gaebolg_resistance]
+        insufficient_food:
+          title: Gather Insufficient Food
+          episode: "21"
+          side: true
+          hint:
+            fr: "Chaque jour, le bénévole Vallen Wok réclame de quoi nourrir le refuge : 10 ingrédients d'une même sorte, pêchés sur la plage de Lunaforma ou cueillis aux alentours. Les Lunaforma Oyster et les Long Grass sont refusés."
+            en: "Every day, volunteer Vallen Wok asks for food for the shelter: 10 ingredients of the same kind, fished along the Lunaforma beach or picked nearby. Lunaforma Oyster and Long Grass are turned down."
+            es: "Cada día, el voluntario Vallen Wok pide comida para el refugio: 10 ingredientes de una misma clase, pescados en la playa de Lunaforma o recogidos en los alrededores. Las Lunaforma Oyster y la Long Grass no valen."
+          npc: { sprite: 4_M_RUSBALD, map: jor_mbase, x: 213, y: 280 }
+          quests: [19200, 19201, 19199]
+          # Ouverte quand Tris a reçu le Bright Eye (23247 achevée).
+          after_started: [profit_and_loss]
+        nightmares:
+          title: Counseling Request
+          episode: "21"
+          side: true
+          hint:
+            fr: "Chaque jour, le conseiller Wool, à Alberta, vous adresse à l'un de ses quatre patients : écoutez-le avec tact, puis revenez lui rendre compte."
+            en: "Every day, Counselor Wool, in Alberta, refers you to one of his four patients: listen with tact, then come back and report."
+            es: "Cada día, el consejero Wool, en Alberta, te deriva a uno de sus cuatro pacientes: escúchalo con tacto y vuelve a informarle."
+          npc: { sprite: 4_M_01, map: jor_albe, x: 160, y: 137 }
+          quests: [19186, 19187, 19188, 19189, 19190, 19185]
+          # Ouverte quand Tris a reçu le Bright Eye (23247 achevée).
+          after_started: [profit_and_loss]
+        escape_routes:
+          title: Safe Escape Route 1
+          episode: "21"
+          side: true
+          hint:
+            fr: "Chaque jour, Wilhelm fait dégager les routes d'évasion : 300 monstres à abattre sur la Terre émergée du nord, et autant sur celle du sud."
+            en: "Every day, Wilhelm has the escape routes cleared: 300 monsters to defeat on the Northern Rising Land, and as many on the Southern one."
+            es: "Cada día, Wilhelm manda despejar las rutas de huida: 300 monstruos que abatir en la Tierra emergida del norte y otros tantos en la del sur."
+          npc: { sprite: EP21_NPC_WILHELM, map: jor_mbase, x: 140, y: 201 }
+          quests: [17777, 17778, 17779, 17780]
+          after: [lugenburg_brothers]
+        supply_procurement:
+          title: Supply Procurement
+          episode: "21"
+          side: true
+          hint:
+            fr: "L'histoire finie, l'intendant Mandel passe chaque jour la commande d'une des sept familles : 10 objets pris sur les monstres des environs, contre 100 points de réputation auprès de la famille choisie."
+            en: "With the story over, supply officer Mandel places an order each day for one of the seven families: 10 items taken from the local monsters, for 100 reputation points with the family you chose."
+            es: "Terminada la historia, el intendente Mandel hace cada día el pedido de una de las siete familias: 10 objetos obtenidos de los monstruos de la zona, a cambio de 100 puntos de reputación con la familia elegida."
+          npc: { sprite: 4_M_HUOLDARMY, map: jor_mbase, x: 217, y: 172 }
+          quests: [17790, 17782, 17783, 17784, 17785, 17786, 17787, 17788, 17789]
+          after: [heroes_age_end]
+        overlooked_efforts:
+          title: Overlooked Efforts
+          episode: "21"
+          side: true
+          hint:
+            fr: L'histoire finie, la tablette de Heine, dans la chambre de la caserne, réclame chaque jour 3 Bright Eye pour mesurer une magie étrange.
+            en: With the story over, Heine's tablet, in the barracks' private room, asks for 3 Bright Eye each day to measure a strange mana.
+            es: Terminada la historia, la tableta de Heine, en la habitación del cuartel, pide cada día 3 Bright Eye para medir una magia extraña.
+          npc: { sprite: 4_EP21_HEINE_TAB, map: mbase_in, x: 21, y: 168 }
+          quests: [23256, 23257]
+          after: [heroes_age_end]
+        mercenary_help:
+          title: Any Kind of Help!
+          episode: "21"
+          side: true
+          hint:
+            fr: "Valdaris affiche chaque jour six tâches de mercenaire, à prendre une à une ou toutes ensemble : candidats à recruter, 10 Skipskipper Fin et 10 Thick Flesh, 50 Scalleg, 50 Velelling, et 300 monstres à chaque étage du temple."
+            en: "Every day Valdaris posts six mercenary tasks, taken one by one or all at once: recruits to find, 10 Skipskipper Fin and 10 Thick Flesh, 50 Scalleg, 50 Velelling, and 300 monsters on each floor of the temple."
+            es: "Cada día Valdaris publica seis tareas de mercenario, que se aceptan una a una o todas a la vez: candidatos que reclutar, 10 Skipskipper Fin y 10 Thick Flesh, 50 Scalleg, 50 Velelling y 300 monstruos en cada piso del templo."
+          npc: { sprite: 4_EP21_VALDARIS, map: mbase_in, x: 302, y: 123 }
+          # Six tâches, chacune son délai (24030 à 24040, les pairs).
+          quests: [24024, 24025, 24026, 24027, 24028, 24029, 24031, 24033, 24035, 24037, 24039,
+                   24030, 24032, 24034, 24036, 24038, 24040]
+          after: [mercenary_tasks]
+        yorscalp_uproar:
+          title: "[240]Distract Members on Yorscalp 1F (Daily)"
+          episode: "21"
+          side: true
+          hint:
+            fr: "L'histoire finie, Lee enquête sur Yorscalp et vous demande d'y faire diversion : 300 monstres par jour et 1 500 par semaine au 1er étage (niveau 240), autant au 2e (niveau 250)."
+            en: "With the story over, Lee investigates Yorscalp and asks you to create a diversion there: 300 monsters a day and 1,500 a week on the 1st floor (level 240), and as many on the 2nd (level 250)."
+            es: "Terminada la historia, Lee investiga Yorscalp y te pide crear allí una distracción: 300 monstruos al día y 1500 a la semana en el 1.er piso (nivel 240), y otros tantos en el 2.º (nivel 250)."
+          npc: { sprite: 4_EP21_LEE, map: mbase_in, x: 298, y: 121 }
+          # Quatre chasses, chacune son délai (24043, 24045, 24047, 24049).
+          quests: [24042, 24044, 24046, 24048, 24043, 24045, 24047, 24049]
+          base_level: 240
+          after: [heroes_age_end]
+        old_walter_fragment:
+          title: Old Walter's Memory Fragment
+          episode: "21"
+          side: true
+          hint:
+            fr: "Nillem surveille le vieux Walter : chaque jour, remontez à bord en groupe (instance Mysterious Ghost Ship) pour arrêter son capitaine et disperser la magie qui hante le navire."
+            en: "Nillem keeps watch on the old Walter: each day, board it again with a party (Mysterious Ghost Ship instance) to stop its captain and scatter the magic haunting the ship."
+            es: "Nillem vigila el viejo Walter: cada día, vuelve a subir a bordo en grupo (instancia Mysterious Ghost Ship) para detener a su capitán y dispersar la magia que embruja el barco."
+          npc: { sprite: 4_M_NILLEM, map: jor_albe, x: 195, y: 179 }
+          quests: [16824, 16826, 16823]
+          after: [remaining_questions]
+        memory_repetition:
+          title: Memory Repetition
+          episode: "21"
+          side: true
+          hint:
+            fr: |-
+              L'histoire finie, la bataille finale se rejoue chaque jour auprès de Heine, derrière la porte décorée (instance Final Battle, en groupe).
+              Le mode difficile demande 1 000 points de réputation auprès de chacune des sept familles.
+            en: |-
+              With the story over, the final battle replays every day through Heine, behind the decorative door (Final Battle instance, with a party).
+              Hard mode requires 1,000 reputation points with each of the seven families.
+            es: |-
+              Terminada la historia, la batalla final se repite cada día junto a Heine, tras la puerta decorada (instancia Final Battle, en grupo).
+              El modo difícil exige 1000 puntos de reputación con cada una de las siete familias.
+          npc: { sprite: 4_EP21_HEINE_TAB, map: luna_sf2, x: 260, y: 46 }
+          # 12649 à 12651 sont la chasse du mode joué, donnée dans l'instance ;
+          # 12647 et 12648, les délais du mode normal et du mode difficile.
+          quests: [12649, 12650, 12651, 12647, 12648]
+          after: [heroes_age_end]
+      lines:
+      - key: gaebolg_base
+        title: { fr: Ligne de la Résistance, en: Resistance line, es: Línea de la Resistencia }
+        color: "1D9E75"
+        stops: [scale_rift, gaebolg_resistance, richard_mercenaries, profit_and_loss]
+      - key: alberta_merchants
+        title: { fr: Ligne des marchands d'Alberta, en: Alberta merchants line, es: Línea de los mercaderes de Alberta }
+        color: "7F77DD"
+        stops: [honest_worker, strange_letter, missionary_life, ivans_errand]
+      - key: gimli_temple
+        title: { fr: Ligne du temple Gimli, en: Gimli temple line, es: Línea del templo Gimli }
+        color: "D85A30"
+        stops: [cult_infiltration, recruiting_talent, second_floor, ghost_ship]
+      - key: giant_serpent
+        title: { fr: Ligne du serpent géant, en: Giant serpent line, es: Línea de la serpiente gigante }
+        color: "378ADD"
+        stops: [black_haired_beast, eyewitness, serpents_lair, final_battle]
+      - key: closing_rift
+        title: { fr: Ligne de la faille, en: Rift line, es: Línea de la grieta }
+        color: "BA7517"
+        stops: [secret_altar, heines_gift, heroes_age_end]
+      - key: lunaforma_stories
+        title: { fr: Ligne des histoires de Lunaforma, en: Lunaforma stories line, es: Línea de las historias de Lunaforma }
+        color: "D4537E"
+        stops:
+        - nyar_pouch
+        - lugenburg_brothers
+        - remaining_questions
+        - [unexpected_timeline, mercenary_tasks]
+      - key: lunaforma_daily
+        title: { fr: Ligne du quotidien de Lunaforma, en: Lunaforma daily line, es: Línea del día a día de Lunaforma }
+        color: "888780"
+        stops:
+        - libra_letter
+        - [insufficient_food, nightmares]
+        - escape_routes
+        - [supply_procurement, overlooked_efforts, mercenary_help, yorscalp_uproar]
+        - [old_walter_fragment, memory_repetition]

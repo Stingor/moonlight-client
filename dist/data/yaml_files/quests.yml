@@ -43511,8 +43511,9 @@ quests:
     description: I helped <NAVI>[Vallen Wok]<INFO>jor_mbase,213,280,0,101,0</INFO></NAVI> by giving him ingredients. Should I help again tomorrow?
     cooldown: true
   19200:
-    title: RPS with Troy
-    description: You can only challenge Troy once the timer has expired.
+    title: Food Procurement(Fishing)
+    icon: dq
+    description: I was asked to catch something edible by fishing along the Lunaforma beach. After collecting 10 of the same ingredient, I should bring them to <NAVI>[Vallen Wok]<INFO>jor_mbase,213,280,0,101,0</INFO></NAVI>.
   19201:
     title: 'Food Procurement(Herb Gathering) '
     icon: dq
