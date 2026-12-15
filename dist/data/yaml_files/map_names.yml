@@ -2624,9 +2624,9 @@ maps:
     title: Ancient Ice Canyon West
     background: field2_s2
   jor_base:
-    name: Jormgand Cult Village Jornville
+    name: Jormungand Cult Village Jornville
     announced: true
-    subtitle: Jormgand Cult Village
+    subtitle: Jormungand Cult Village
     title: Jornville
     background: field
   jor_crk:
@@ -2661,9 +2661,9 @@ maps:
     title: Snake Labyrinth
     background: dungeon_s2
   jor_mbase:
-    name: Geoborg Base Lunaforma
+    name: Gaebolg Base Lunaforma
     announced: true
-    subtitle: Geoborg Base
+    subtitle: Gaebolg Base
     title: Lunaforma
     background: village
   jor_nest:
@@ -2719,13 +2719,13 @@ maps:
     title: Sacred Root
     background: noname
   jor_sklf1:
-    name: Jormungand Cult Temple F1
+    name: Yorscalp F1
     announced: true
     subtitle: Annex of the Jormungand Cult Shrine
     title: Yorscalp 1st Floor
     background: dungeon
   jor_sklf2:
-    name: Jormungand Cult Temple F2
+    name: Yorscalp F2
     announced: true
     subtitle: Annex of the Jormungand Cult Shrine
     title: Yorscalp 2nd Floor
@@ -2736,15 +2736,15 @@ maps:
     title: Frozen Tail
     background: field2_s2
   jor_tmple1:
-    name: Jormungand Cult Temple Gimleh F1
+    name: Jormungand Cult Temple Gimli F1
     announced: true
-    subtitle: Jormungand Cult Temple Gimleh
+    subtitle: Jormungand Cult Temple Gimli
     title: 1st Floor
     background: dungeon
   jor_tmple2:
-    name: Jormungand Cult Temple Gimleh F2
+    name: Jormungand Cult Temple Gimli F2
     announced: true
-    subtitle: Jormungand Cult Temple Gimleh
+    subtitle: Jormungand Cult Temple Gimli
     title: 2nd Floor
     background: dungeon
   jor_twice:

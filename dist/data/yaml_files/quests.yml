@@ -27104,8 +27104,8 @@ quests:
   12648:
     title: Memories of Chaos
     icon: dq
-    summary: Resets at 4 AM in 3 days
-    description: 'Some of the recurring moments can be incredibly intense. These days don''t come often. Let''s check back in 3 days.
+    summary: Resets at 4 AM
+    description: 'Some of the recurring moments can be incredibly intense. Let''s check back tomorrow.
 
       Let''s witness the final battle again in the cult''s temple, in an unknown location hidden behind a <NAVI>[decorative door]<INFO>jor_raise1,128,326,0,101,0</INFO></NAVI>.'
     cooldown: true
@@ -38490,8 +38490,8 @@ quests:
   17757:
     title: Cult Infiltration
     icon: ep
-    summary: To Lunaphoma
-    description: No one had any success. Let's return to <NAVI>[Lunaphoma]<INFO>jor_mbase,143,272,0,101,0</INFO></NAVI> and devise another plan.
+    summary: To Lunaforma
+    description: No one had any success. Let's return to <NAVI>[Lunaforma]<INFO>jor_mbase,143,272,0,101,0</INFO></NAVI> and devise another plan.
   17758:
     title: Recruiting Talent for Success
     icon: ep
@@ -38505,8 +38505,8 @@ quests:
   17760:
     title: Recruiting Talent for Success
     icon: ep
-    summary: To Lunaphoma
-    description: Ivan says that we should recruit someone from the meal area at <NAVI>[Lunaphoma]<INFO>jor_mbase,166,302,0,101,0</INFO></NAVI>. Will we able to recruit that person?
+    summary: To Lunaforma
+    description: Ivan says that we should recruit someone from the meal area at <NAVI>[Lunaforma]<INFO>jor_mbase,166,302,0,101,0</INFO></NAVI>. Will we able to recruit that person?
   17761:
     title: 2nd Floor Cult Infiltration
     icon: ep
@@ -38535,18 +38535,18 @@ quests:
   17766:
     title: 2nd Floor Cult Infiltration
     icon: ep
-    summary: To Lunaphoma
-    description: The rescue mission was a success. We decided to return to <NAVI>[Lunaphoma]<INFO>jor_mbase,143,272,0,101,0</INFO></NAVI> with Karumigand and his followers.
+    summary: To Lunaforma
+    description: The rescue mission was a success. We decided to return to <NAVI>[Lunaforma]<INFO>jor_mbase,143,272,0,101,0</INFO></NAVI> with Karumigand and his followers.
   17767:
     title: 2nd Floor Cult Infiltration
     icon: ep
     summary: To the quiet place
-    description: It's not suitable to talk abou this in an open area. Let's head to a much more quiet place in <NAVI>[Lunaphoma]<INFO>mbase_in,116,186,0,101,0</INFO></NAVI>.
+    description: It's not suitable to talk abou this in an open area. Let's head to a much more quiet place in <NAVI>[Lunaforma]<INFO>mbase_in,116,186,0,101,0</INFO></NAVI>.
   17768:
     title: 2nd Floor Cult Infiltration
     icon: ep
     summary: Talk to Reinhardt
-    description: A discussion is ongoing about Reinhardt at the barracks in <NAVI>[Lunaphoma]<INFO>mbase_in,118,186,0,101,0</INFO></NAVI>. It seems Reinhardt knows something about the ghost ship.
+    description: A discussion is ongoing about Reinhardt at the barracks in <NAVI>[Lunaforma]<INFO>mbase_in,118,186,0,101,0</INFO></NAVI>. It seems Reinhardt knows something about the ghost ship.
   17769:
     title: Report on the Ghost Ship
     icon: ep
@@ -38556,12 +38556,12 @@ quests:
     title: Lugenburg Brothers
     icon: sub
     summary: Talk to Reinhardt
-    description: Reinhardt who is staying at the barracks at <NAVI>[Lunaphoma]<INFO>mbase_in,118,186,0,101,0</INFO></NAVI> seems like he have a lot to discuss with his younger brother.
+    description: Reinhardt who is staying at the barracks at <NAVI>[Lunaforma]<INFO>mbase_in,118,186,0,101,0</INFO></NAVI> seems like he have a lot to discuss with his younger brother.
   17771:
     title: Lugenburg Brothers
     icon: sub
     summary: Talk to Tris
-    description: Convey Reinhardt's opinion to Tris, the person in charge in <NAVI>[Lunaphoma]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI>.
+    description: Convey Reinhardt's opinion to Tris, the person in charge in <NAVI>[Lunaforma]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI>.
   17772:
     title: Lugenburg Brothers
     icon: sub
@@ -38571,7 +38571,7 @@ quests:
     title: Lugenburg Brothers
     icon: sub
     summary: To the Meal Area
-    description: Tris suggested that we should visit <NAVI>[Wilhelm]<INFO>jor_mbase,197,277,0,101,0</INFO></NAVI> at the meal area in Lunaphoma.
+    description: Tris suggested that we should visit <NAVI>[Wilhelm]<INFO>jor_mbase,197,277,0,101,0</INFO></NAVI> at the meal area in Lunaforma.
   17774:
     title: Lugenburg Brothers
     icon: sub
@@ -38581,74 +38581,74 @@ quests:
     title: Lugenburg Brothers
     icon: sub
     summary: Talk to Wilhelm
-    description: Wilhelm, who is working at the <NAVI>[meal area]<INFO>jor_mbase,196,280,0,101,0</INFO></NAVI> in Lunaphoma approached his brother with a worried look after seeing that people gathered around his brother.
+    description: Wilhelm, who is working at the <NAVI>[meal area]<INFO>jor_mbase,196,280,0,101,0</INFO></NAVI> in Lunaforma approached his brother with a worried look after seeing that people gathered around his brother.
   17776:
     title: Lugenburg Brothers
     icon: sub
     summary: Talk to Tris
-    description: Tris looks pleased to see the brothers engaging in conversation. Let's ask <NAVI>[Tris]<INFO>jor_mbase,197,277,0,101,0</INFO></NAVI> if there's anything else to do in Lunaphoma.
+    description: Tris looks pleased to see the brothers engaging in conversation. Let's ask <NAVI>[Tris]<INFO>jor_mbase,197,277,0,101,0</INFO></NAVI> if there's anything else to do in Lunaforma.
   17777:
     title: Safe Escape Route 1
     icon: dq
     summary: To Northern Raised Land
-    description: Defeat 300 monsters regardless of its kind in the Northern Raised Land and return to <NAVI>[Lunaphoma]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> to report it.
+    description: Defeat 300 monsters regardless of its kind in the Northern Raised Land and return to <NAVI>[Lunaforma]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> to report it.
   17778:
     title: Safe Escape Route 2
     icon: dq
     summary: To Southern Raised Land
-    description: Defeat 300 monsters regardless of its kind in the Southern Raised Land and return to <NAVI>[Lunaphoma]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> to report it.
+    description: Defeat 300 monsters regardless of its kind in the Southern Raised Land and return to <NAVI>[Lunaforma]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> to report it.
   17779:
     title: '[Standby] Safe Escape Route 1'
     icon: dq
     summary: Resets at 04:00
-    description: Well done. Take a good rest and return to find <NAVI>[me]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> in Lunaphoma.
+    description: Well done. Take a good rest and return to find <NAVI>[me]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> in Lunaforma.
     cooldown: true
   17780:
     title: '[Standby] Safe Escape Route 2'
     icon: dq
     summary: Resets at 04:00
-    description: Well done. Take a good rest and return to find <NAVI>[me]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> in Lunaphoma.
+    description: Well done. Take a good rest and return to find <NAVI>[me]<INFO>jor_mbase,140,201,0,101,0</INFO></NAVI> in Lunaforma.
     cooldown: true
   17781:
     title: Supply Procurement
     icon: sub
     summary: Supply Plan Explanation
-    description: I heard about the Lunaphoma Supply Procurement plan from the supply officer.
+    description: I heard about the Lunaforma Supply Procurement plan from the supply officer.
   17782:
     title: Gaebolg Supply Request
     icon: dq
     summary: Bring 10 Jormungandr Bible
-    description: Defeat Yormi Evangelist, and collect 10 Jormungandr Bible. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaphoma after collecting the supply.
+    description: Defeat Yormi Evangelist, and collect 10 Jormungandr Bible. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaforma after collecting the supply.
   17783:
     title: Nerius Supply Request
     icon: dq
     summary: Bring 10 Ice Star Candy
-    description: Collect 10 Ice Star Candy from Ice Seahorses. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaphoma after collecting the supply.
+    description: Collect 10 Ice Star Candy from Ice Seahorses. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaforma after collecting the supply.
   17784:
     title: Heine Supply Request
     icon: dq
     summary: Bring 10 Flashy Ornament
-    description: Collect 10 Flashy Ornaments from Yordos Bishop. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaphoma after collecting the supply.
+    description: Collect 10 Flashy Ornaments from Yordos Bishop. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaforma after collecting the supply.
   17785:
     title: Lugenburg Supply Request
     icon: dq
     summary: Bring 10 Snake-Shaped Dagger
-    description: Collect 10 Snake-Shaped Dagger from Yordos Executor. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaphoma after collecting the supply.
+    description: Collect 10 Snake-Shaped Dagger from Yordos Executor. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaforma after collecting the supply.
   17786:
     title: Walter Supply Request
     icon: dq
     summary: Bring 10 Fluffy Core
-    description: Do you know Cliolima? Bring me 10 Fluffy Core. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaphoma after collecting the supply.
+    description: Do you know Cliolima? Bring me 10 Fluffy Core. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaforma after collecting the supply.
   17787:
     title: Wigner Supply Request
     icon: dq
     summary: Bring 10 Guano
-    description: Bring 10 Guano. You can get them from Seawinds. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaphoma after collecting the supply.
+    description: Bring 10 Guano. You can get them from Seawinds. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaforma after collecting the supply.
   17788:
     title: Richard Supply Request
     icon: dq
     summary: Bring 10 Stiff Legs
-    description: Bring 10 Stiff Legs from Lettersters. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaphoma after collecting the supply.
+    description: Bring 10 Stiff Legs from Lettersters. Bring them to <NAVI>[me]<INFO>jor_mbase,217,172,0,101,0</INFO></NAVI> in Lunaforma after collecting the supply.
   17789:
     title: '[Standby] Supply Procurement'
     icon: dq
@@ -41790,15 +41790,15 @@ quests:
     summary: Meet the person near the rift
     description: While discussing our next steps in Scale Island. We sensed a presence from someone. Let's go meet that person. You can travel and leave the past through <NAVI>[Nyar]<INFO>jor_crk,105,108,0,101,0</INFO></NAVI>.
   18337:
-    title: Lunaphoma
+    title: Lunaforma
     icon: ep
     summary: Talk to the Soldier
-    description: The person we met on Scale Island was Ivan Wigner. Let's follow the <NAVI>[soldier]<INFO>jor_crk_p,95,93,0,101,0</INFO></NAVI> and head to Lunaphoma.
+    description: The person we met on Scale Island was Ivan Wigner. Let's follow the <NAVI>[soldier]<INFO>jor_crk_p,95,93,0,101,0</INFO></NAVI> and head to Lunaforma.
   18338:
     title: Gathering Eyewitness
     icon: ep
     summary: Gather 3 Witness Reports
-    description: We've decided to gather information about the giant snake. We need reports from the witnesses to determine if it really exist. Let's gather information from the people in Lunaphoma.
+    description: We've decided to gather information about the giant snake. We need reports from the witnesses to determine if it really exist. Let's gather information from the people in Lunaforma.
   18339:
     title: Eyewitness 1
     icon: ep
@@ -41830,7 +41830,7 @@ quests:
     title: Serpent's Lair?
     icon: ep
     summary: Talk to Tris
-    description: It seems the cult has a created a giant serpent monster. We need to return to Lunaphoma and inform <NAVI>[Tris]<INFO>jor_mbase,204,193,0,101,0</INFO></NAVI>.
+    description: It seems the cult has a created a giant serpent monster. We need to return to Lunaforma and inform <NAVI>[Tris]<INFO>jor_mbase,204,193,0,101,0</INFO></NAVI>.
   18346:
     title: Excluded from the Final Battle
     icon: ep
@@ -41875,7 +41875,7 @@ quests:
     title: Heine's Gift
     icon: ep
     summary: Retrieve the Tablet
-    description: Ilse El Heine contacted me on the tablet and told me that there's another tablet hidden in the <NAVI>[bushes]<INFO>jor_mbase,129,43,0,101,0</INFO></NAVI> near Lunaphoma Docks.
+    description: Ilse El Heine contacted me on the tablet and told me that there's another tablet hidden in the <NAVI>[bushes]<INFO>jor_mbase,129,43,0,101,0</INFO></NAVI> near Lunaforma Docks.
   18355:
     title: Return to Scale Island
     icon: ep
@@ -43517,7 +43517,7 @@ quests:
   19201:
     title: 'Food Procurement(Herb Gathering) '
     icon: dq
-    description: I was asked to gather edible herbs while walking around near Lunaphoma. After collecting 10 of the same herb, I should bring them to <NAVI>[Vallen Wok]<INFO>jor_mbase,213,280,0,101,0</INFO></NAVI>.
+    description: I was asked to gather edible herbs while walking around near Lunaforma. After collecting 10 of the same herb, I should bring them to <NAVI>[Vallen Wok]<INFO>jor_mbase,213,280,0,101,0</INFO></NAVI>.
   19202:
     title: Food Procurement(Natural Seasoning)
     icon: dq
@@ -48901,7 +48901,7 @@ quests:
     title: Gaebolg Resistance
     icon: ep
     summary: Listen to the Argument
-    description: We heard people arguing ss soon as we arrived in the Gaebolg Resistance base in Lunaphoma. It seems that the <NAVI>[captain]<INFO>jor_mbase,56,152,0,101,0</INFO></NAVI> of the Gaebolg Resistance is involved in the argument. Lehar and Nillem is quietly listening to avoid any trouble.
+    description: We heard people arguing ss soon as we arrived in the Gaebolg Resistance base in Lunaforma. It seems that the <NAVI>[captain]<INFO>jor_mbase,56,152,0,101,0</INFO></NAVI> of the Gaebolg Resistance is involved in the argument. Lehar and Nillem is quietly listening to avoid any trouble.
   23241:
     title: Gaebolg Resistance
     icon: ep
@@ -48911,12 +48911,12 @@ quests:
     title: Gaebolg Resistance
     icon: ep
     summary: Talk to Tan
-    description: Tris whom we met in Lunaphoma warmly welcome me, Lehar, and Nillem who expressed interest in joining the Gaebolg Resistance. Before assigning us to our post, Tris suggested that we should help the Richard Mercenaries first to get accustomed to the environment. Althought the vice-captain looks displeased with our presence, Tris entrusted him with guiding us to the mercenaries. Let's ask <NAVI>[Tan]<INFO>jor_mbase,57,150,0,101,0</INFO></NAVI> for the directions.
+    description: Tris whom we met in Lunaforma warmly welcome me, Lehar, and Nillem who expressed interest in joining the Gaebolg Resistance. Before assigning us to our post, Tris suggested that we should help the Richard Mercenaries first to get accustomed to the environment. Althought the vice-captain looks displeased with our presence, Tris entrusted him with guiding us to the mercenaries. Let's ask <NAVI>[Tan]<INFO>jor_mbase,57,150,0,101,0</INFO></NAVI> for the directions.
   23243:
     title: Gaebolg Resistance
     icon: ep
     summary: Follow Tan
-    description: Tan expressed his distrust toward us, but he said that he would reconsider if we endured the training at the Richard Mercenaries. Let's follow him to the <NAVI>[Richard Mercenaries]<INFO>jor_mbase,313,106,0,101,0</INFO></NAVI> in Lunaphoma.
+    description: Tan expressed his distrust toward us, but he said that he would reconsider if we endured the training at the Richard Mercenaries. Let's follow him to the <NAVI>[Richard Mercenaries]<INFO>jor_mbase,313,106,0,101,0</INFO></NAVI> in Lunaforma.
   23244:
     title: Calculating Profit and Loss
     icon: ep
@@ -48936,7 +48936,7 @@ quests:
     title: Calculating Profit and Loss
     icon: ep
     summary: Get 1 Bright Eye
-    description: According to Tris. Heine can tell if his task are not done the proper way. Tris apologized and asked me to follow Heine's order. Let's hunt 10 Skipskipper and collect 1 <ITEM>[Bright Eye]<INFO>1001641</INFO></ITEM>, return to Lunaphoma and report to <NAVI>[Tris]<INFO>jor_mbase,168,200,0,101,0</INFO></NAVI>.
+    description: According to Tris. Heine can tell if his task are not done the proper way. Tris apologized and asked me to follow Heine's order. Let's hunt 10 Skipskipper and collect 1 <ITEM>[Bright Eye]<INFO>1001641</INFO></ITEM>, return to Lunaforma and report to <NAVI>[Tris]<INFO>jor_mbase,168,200,0,101,0</INFO></NAVI>.
   23248:
     title: Calculating Profit and Loss
     icon: ep
@@ -48946,7 +48946,7 @@ quests:
     title: Black-Haired Beast
     icon: ep
     summary: Talk to Tris
-    description: We met Tris after returning to Lunaphoma barracks. During the conversation between Heine and Tris, the device suddenly malfunctioned. <NAVI>[Tris]<INFO>mbase_in,92,123,0,101,0</INFO></NAVI> suggested waiting Heine contact us again.
+    description: We met Tris after returning to Lunaforma barracks. During the conversation between Heine and Tris, the device suddenly malfunctioned. <NAVI>[Tris]<INFO>mbase_in,92,123,0,101,0</INFO></NAVI> suggested waiting Heine contact us again.
   23250:
     title: Black-Haired Beast
     icon: ep
@@ -48956,7 +48956,7 @@ quests:
     title: Black-Haired Beast
     icon: ep
     summary: Collect 2 Vellelopy
-    description: Heine is preparing for the repairs in a stable environment. He said that he can't guarantee that he'll be able to repair it remotely, so he asked me to gather some materials. Collect 2 <ITEM>[Vellelopy]<INFO>1001643</INFO></ITEM> and return to the <NAVI>[private room]<INFO>mbase_in,21,168,0,101,0</INFO></NAVI> in Lunaphoma barracks.
+    description: Heine is preparing for the repairs in a stable environment. He said that he can't guarantee that he'll be able to repair it remotely, so he asked me to gather some materials. Collect 2 <ITEM>[Vellelopy]<INFO>1001643</INFO></ITEM> and return to the <NAVI>[private room]<INFO>mbase_in,21,168,0,101,0</INFO></NAVI> in Lunaforma barracks.
   23252:
     title: Black-Haired Beast
     icon: ep
@@ -48966,7 +48966,7 @@ quests:
     title: Black-Haired Beast
     icon: ep
     summary: Assist Heine
-    description: It seems that the first repair attempt failed. Let's assist Heine again with the repair in the <NAVI>[private room]<INFO>mbase_in,21,168,0,101,0</INFO></NAVI> in Lunaphoma.
+    description: It seems that the first repair attempt failed. Let's assist Heine again with the repair in the <NAVI>[private room]<INFO>mbase_in,21,168,0,101,0</INFO></NAVI> in Lunaforma.
   23254:
     title: Black-Haired Beast
     icon: ep
@@ -48981,7 +48981,7 @@ quests:
     title: Overlooked Efforts
     icon: dq
     summary: Collect 3 Bright Eyes
-    description: Heine felt a strange mana and requested you to collect 3 <ITEM>[Bright Eyes]<INFO>1001641</INFO></ITEM> to measure the mana. After gathering the materials, return to the <NAVI>[private room]<INFO>mbase_in,21,168,0,101,0</INFO></NAVI> at Lunaphoma.
+    description: Heine felt a strange mana and requested you to collect 3 <ITEM>[Bright Eyes]<INFO>1001641</INFO></ITEM> to measure the mana. After gathering the materials, return to the <NAVI>[private room]<INFO>mbase_in,21,168,0,101,0</INFO></NAVI> at Lunaforma.
   23257:
     title: '[Standby] Overlooked Efforts'
     icon: dq
@@ -49868,12 +49868,12 @@ quests:
     title: Richard Mercenaries
     icon: ep
     summary: Go to the Mercenary Office
-    description: Tan seems to distrust me. Let's head to the <NAVI>[mercenary office]<INFO>mbase_in,289,124,0,101,0</INFO></NAVI> in the southeast of Lunaphoma.
+    description: Tan seems to distrust me. Let's head to the <NAVI>[mercenary office]<INFO>mbase_in,289,124,0,101,0</INFO></NAVI> in the southeast of Lunaforma.
   24001:
     title: Richard Mercenaries
     icon: ep
     summary: Talk to the Man
-    description: A man appeared in the empty Richard Mercenaries office in Lunaphoma. Let's ask the <NAVI>[man]<INFO>mbase_in,292,127,0,101,0</INFO></NAVI> about Richard's whereabouts.
+    description: A man appeared in the empty Richard Mercenaries office in Lunaforma. Let's ask the <NAVI>[man]<INFO>mbase_in,292,127,0,101,0</INFO></NAVI> about Richard's whereabouts.
   24002:
     title: Richard Mercenaries
     icon: ep
@@ -49888,12 +49888,12 @@ quests:
     title: Richard Mercenaries
     icon: ep
     summary: Go to the mercenary office
-    description: The woman who came from the next room suggests that we should return to the <NAVI>[mercenary office]<INFO>mbase_in,289,124,0,101,0</INFO></NAVI> in the southeast of Lunaphoma.
+    description: The woman who came from the next room suggests that we should return to the <NAVI>[mercenary office]<INFO>mbase_in,289,124,0,101,0</INFO></NAVI> in the southeast of Lunaforma.
   24005:
     title: Richard Mercenaries
     icon: ep
     summary: Fill out the form
-    description: To join the Richard Mercenaries in southeast Lunaphoma, the application <NAVI>[form]<INFO>mbase_in,299,126,0,101,0</INFO></NAVI> must be completed.
+    description: To join the Richard Mercenaries in southeast Lunaforma, the application <NAVI>[form]<INFO>mbase_in,299,126,0,101,0</INFO></NAVI> must be completed.
   24006:
     title: Richard Mercenaries
     icon: ep
@@ -49913,27 +49913,27 @@ quests:
     title: Richard Mercenaries
     icon: ep
     summary: Talk to Valdaris
-    description: Valdaris offered to give us a tour us around Lunaphoma. Let's follow <NAVI>[Valdaris]<INFO>jor_mbase,316,100,0,101,0</INFO></NAVI>.
+    description: Valdaris offered to give us a tour us around Lunaforma. Let's follow <NAVI>[Valdaris]<INFO>jor_mbase,316,100,0,101,0</INFO></NAVI>.
   24010:
     title: Richard Mercenaries
     icon: ep
     summary: Talk to Valdaris
-    description: We heard about the Wigner Merchant and the Walter Fleet in Lunaphoma. Let's move to the <NAVI>[next location]<INFO>jor_mbase,243,120,0,101,0</INFO></NAVI>.
+    description: We heard about the Wigner Merchant and the Walter Fleet in Lunaforma. Let's move to the <NAVI>[next location]<INFO>jor_mbase,243,120,0,101,0</INFO></NAVI>.
   24011:
     title: Richard Mercenaries
     icon: ep
     summary: Talk to Valdaris
-    description: We learned about the children in Lunapoma. Let's move to the <NAVI>[next location]<INFO>jor_mbase,145,108,0,101,0</INFO></NAVI>.
+    description: We learned about the children in Lunaforma. Let's move to the <NAVI>[next location]<INFO>jor_mbase,145,108,0,101,0</INFO></NAVI>.
   24012:
     title: Richard Mercenaries
     icon: ep
     summary: Go to the training ground
-    description: There's some commotion near the training ground, south of Lunaphoma. Let's move to the <NAVI>[location of the noise]<INFO>jor_mbase,135,108,0,101,0</INFO></NAVI>.
+    description: There's some commotion near the training ground, south of Lunaforma. Let's move to the <NAVI>[location of the noise]<INFO>jor_mbase,135,108,0,101,0</INFO></NAVI>.
   24013:
     title: Richard Mercenaries
     icon: ep
     summary: Go to Richard's room
-    description: We found Richard being beaten by Nerius at the training ground south of Lunaphoma. Let's head to <NAVI>[Richard's room]<INFO>mbase_in,167,128,0,101,0</INFO></NAVI>.
+    description: We found Richard being beaten by Nerius at the training ground south of Lunaforma. Let's head to <NAVI>[Richard's room]<INFO>mbase_in,167,128,0,101,0</INFO></NAVI>.
   24014:
     title: Richard Mercenaries
     icon: ep
@@ -49963,12 +49963,12 @@ quests:
     title: We're the Mercenaries, but...
     icon: sub
     summary: Talk to the mercenary
-    description: 'Let''s investigate if any place in Lunaphoma needs help. We can ask the <NAVI>[mercenary]<INFO>jor_mbase,300,151,0,101,0</INFO></NAVI> at the base. '
+    description: 'Let''s investigate if any place in Lunaforma needs help. We can ask the <NAVI>[mercenary]<INFO>jor_mbase,300,151,0,101,0</INFO></NAVI> at the base. '
   24020:
     title: We're the Mercenaries, but...
     icon: sub
     summary: Talk to the mercenary
-    description: It seems there aren't enough people to repair the ships in Lunaphoma. Let's ask another <NAVI>[mercenary]<INFO>jor_mbase,198,251,0,101,0</INFO></NAVI>.
+    description: It seems there aren't enough people to repair the ships in Lunaforma. Let's ask another <NAVI>[mercenary]<INFO>jor_mbase,198,251,0,101,0</INFO></NAVI>.
   24021:
     title: We're the Mercenaries, but...
     icon: sub
@@ -49978,7 +49978,7 @@ quests:
     title: We're the Mercenaries, but...
     icon: sub
     summary: Talk to mercenary
-    description: It seems they need some medicine for the people of Lunapoma. Let's ask another <NAVI>[mercenary]<INFO>jor_mbase,248,103,0,101,0</INFO></NAVI> if others need different help.
+    description: It seems they need some medicine for the people of Lunaforma. Let's ask another <NAVI>[mercenary]<INFO>jor_mbase,248,103,0,101,0</INFO></NAVI> if others need different help.
   24023:
     title: We're the Mercenaries, but...
     icon: sub
@@ -49990,35 +49990,35 @@ quests:
     summary: Review Mercenary Applications
     description: '[Richard Mercenaries Task]
 
-      Find candidates in Lunaphoma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (5 People)'
+      Find candidates in Lunaforma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (5 People)'
   24025:
     title: Any Kind of Help!
     icon: dq
     summary: Review Mercenary Applications
     description: '[Richard Mercenaries Task]
 
-      Find candidates in Lunaphoma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (4 People)'
+      Find candidates in Lunaforma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (4 People)'
   24026:
     title: Any Kind of Help!
     icon: dq
     summary: Review Mercenary Applications
     description: '[Richard Mercenaries Task]
 
-      Find candidates in Lunaphoma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (3 People)'
+      Find candidates in Lunaforma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (3 People)'
   24027:
     title: Any Kind of Help!
     icon: dq
     summary: Review Mercenary Applications
     description: '[Richard Mercenaries Task]
 
-      Find candidates in Lunaphoma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (2 People)'
+      Find candidates in Lunaforma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (2 People)'
   24028:
     title: Any Kind of Help!
     icon: dq
     summary: Review Mercenary Applications
     description: '[Richard Mercenaries Task]
 
-      Find candidates in Lunaphoma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (1 People)'
+      Find candidates in Lunaforma to join the Richard Mercenaries by reviewing their applications. Send suitable recruits to the mercenary group. (1 People)'
   24029:
     title: Any Kind of Help!
     icon: dq
@@ -50038,7 +50038,7 @@ quests:
     summary: Gather Ingredients
     description: '[Richard Mercenaries Task]
 
-      I gathered ingredients for a nutritious meal for the people of Lunaphoma. Let''s return to <NAVI>[Valdaris]<INFO>mbase_in,302,123,0,101,0</INFO></NAVI> at the mercenary office with 10 Rockstriker Meat and 10 Skipskipper Fin.'
+      I gathered ingredients for a nutritious meal for the people of Lunaforma. Let''s return to <NAVI>[Valdaris]<INFO>mbase_in,302,123,0,101,0</INFO></NAVI> at the mercenary office with 10 Rockstriker Meat and 10 Skipskipper Fin.'
   24032:
     title: '[Standby] Fresh Food!'
     icon: dq
