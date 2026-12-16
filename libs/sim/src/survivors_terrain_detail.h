@@ -79,4 +79,9 @@ inline constexpr unsigned kHalfWordBits = 32;
 // Peint les murs, les portes, les parvis et les couloirs du morceau.
 void PaintRooms(const TerrainRule& rule, std::uint64_t run_seed, TerrainChunk& chunk);
 
+// LES MASSIFS ET LES COULÉES (`survivors_terrain_massifs.cpp`).
+[[nodiscard]] bool HasMassifs(const TerrainRule& rule) noexcept;
+// Peint le rocher et la lave de la région du morceau.
+void PaintMassifs(const TerrainRule& rule, std::uint64_t run_seed, TerrainChunk& chunk);
+
 }  // namespace ro::sim::terrain_detail

@@ -146,6 +146,25 @@ inline constexpr std::int32_t kMostTerrainDoorCells =
 inline constexpr std::int32_t kMostRoomLandmarkSideCells =
     kTerrainChunkCells - 2 * kTerrainApronCells;
 
+// LES MASSIFS ET LES COULÉES d'un terrain qui n'a ni salles ni chemins. Le
+// monde se pave de RÉGIONS de kTerrainRegionCells de côté, un rang sur deux
+// décalé d'un morceau ; chacune tire au plus un MASSIF de rocher et au plus une
+// COULÉE de lave, qui serpentent d'ouest en est ou du sud au nord.
+//
+// - Un massif est un mur (`TerrainChunk::wall`) : rien ne le traverse, ni tir ni
+//   vol. Une coulée est de la lave (`TerrainChunk::lava`), comme une mare. Une
+//   région qui a les deux fait couler la lave au pied du rocher.
+// - Les deux suivent les cubes du sol, et laissent libre une MARGE de
+//   kTerrainRegionMarginCells sur tout le pourtour de leur région.
+// - Aucun ne se tient dans la clairière, et une pièce garde une case libre
+//   entre elle et eux.
+//
+// LA CONNEXITÉ tient par construction : en travers de la région, chaque colonne
+// n'est couverte que d'un seul tenant. Une case libre y rejoint donc la marge
+// tout droit, et les marges de toutes les régions se touchent.
+inline constexpr std::int32_t kTerrainRegionCells = 2 * kTerrainChunkCells;
+inline constexpr std::int32_t kTerrainRegionMarginCells = 6;
+
 // UNE PIÈCE : une règle de jeu, sans aucun fichier. `app` associe sa clé à des
 // modèles. L'emprise est un dessin de lignes de même largeur, « # » couvert,
 // « . » libre, la PREMIÈRE ligne au nord ; d'au plus kMostPieceSideCells de
@@ -204,6 +223,10 @@ struct TerrainRule {
   std::int32_t door_cells = 0;
   std::uint32_t corridor_per_mille = 0;
   std::uint32_t hall_per_mille = 0;
+  // LES MASSIFS ET LES COULÉES (voir kTerrainRegionCells) : la chance, pour
+  // mille, qu'une région porte l'un, et qu'elle porte l'autre.
+  std::uint32_t massif_per_mille = 0;
+  std::uint32_t lava_flow_per_mille = 0;
 };
 
 // Une pièce posée : `x` et `y` sont la case du monde du coin sud-ouest de son
@@ -225,9 +248,10 @@ struct TerrainChunk {
   // Un octet par case, 1 sur un chemin, dans le même ordre ; une case de
   // chemin est toujours praticable.
   std::array<std::uint8_t, kTerrainChunkArea> path{};
-  // Un octet par case, 1 sur un mur de salle (toujours bloqué).
+  // Un octet par case, 1 sur un mur de salle ou un massif (toujours bloqué).
   std::array<std::uint8_t, kTerrainChunkArea> wall{};
-  // Un octet par case, 1 sur la lave d'une mare (toujours bloquée à pied).
+  // Un octet par case, 1 sur la lave d'une mare ou d'une coulée (toujours
+  // bloquée à pied).
   std::array<std::uint8_t, kTerrainChunkArea> lava{};
   // Dans l'ordre des emplacements ; un repère seul dans un morceau à repère.
   std::vector<PlacedPiece> pieces;

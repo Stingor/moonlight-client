@@ -510,41 +510,28 @@ constexpr std::array<PieceModelSlot, 1> kGreatColumnSlots{
 constexpr std::array<PieceModelSlot, 1> kDragonSlots{
     {{.east_cells = 3.5F, .north_cells = 2.5F, .models = kDragonModel, .any_yaw = false}}};
 
-constexpr std::array<PieceLook, 13> kMagmaPieces{{
+constexpr std::array<PieceLook, 9> kMagmaPieces{{
     {.key = "lava_column", .slots = kLavaColumnSlots},
     {.key = "small_column", .slots = kSmallColumnSlots},
     {.key = "comodo_rock", .slots = kComodoRockSlots},
     {.key = "volcano_rock", .slots = kVolcanoRockSlots},
     {.key = "magma_bones", .slots = kMagmaBonesSlots},
     {.key = "cart", .slots = kCartSlots},
-    {.key = "lava_pool", .slots = {}},
-    {.key = "lava_pond", .slots = {}},
-    {.key = "lava_rill", .slots = {}},
-    {.key = "lava_ford", .slots = {}},
     {.key = "great_column", .slots = kGreatColumnSlots},
     {.key = "lava_lake", .slots = {}},
     {.key = "dragon", .slots = kDragonSlots},
 }};
 
-// La roche de `용암던젼_15` se raccorde à elle-même ; le cratère sombre de `16`
-// se pose sous les pièces et les mares ; `08` et `10`, aux bords les plus
-// proches du fond, s'éparpillent. Les portes et les couloirs sont de `12`, les
-// murs de `09`, leur dessus noir comme au labo.
-constexpr std::array<GroundTextureLook, 7> kMagmaTextures{{
+// La roche de `용암던젼_15` se raccorde à elle-même : elle couvre le sol comme
+// les massifs, sans couture, comme dans les grottes de Nogg Road.
+constexpr std::array<GroundTextureLook, 1> kMagmaTextures{{
     {.texture = "필드바닥\\용암던젼_15.bmp"},
-    {.texture = "필드바닥\\용암던젼_16.bmp", .role = GroundTextureRole::kPatch},
-    {.texture = "필드바닥\\용암던젼_08.bmp", .role = GroundTextureRole::kScatter},
-    {.texture = "필드바닥\\용암던젼_10.bmp", .role = GroundTextureRole::kScatter},
-    {.texture = "필드바닥\\용암던젼_12.bmp", .role = GroundTextureRole::kPathFull},
-    {.texture = "필드바닥\\용암던젼_09.bmp", .role = GroundTextureRole::kWall},
-    {.texture = "BLACK.BMP", .role = GroundTextureRole::kWallTop},
 }};
 
-// Le semis : des éclats de roche de lave, un os, une épée rouillée.
-constexpr std::array<SeedLook, 3> kMagmaSeeds{{
+// Le semis : des éclats de roche de lave, un os.
+constexpr std::array<SeedLook, 2> kMagmaSeeds{{
     {.model = "용암동굴\\유노_용암돌조각.rsm", .scale = 0.6F, .weight = 4},
     {.model = "외부소품\\해골_팔.rsm", .scale = 0.8F, .weight = 2},
-    {.model = "글래스트\\글래스트_칼1.rsm", .scale = 0.8F, .weight = 1},
 }};
 
 constexpr std::array<BiomeLook, 5> kBiomes{{
@@ -605,11 +592,7 @@ constexpr std::array<BiomeLook, 5> kBiomes{{
      .textures = kMagmaTextures,
      .pieces = kMagmaPieces,
      .seeds = kMagmaSeeds,
-     .seeds_per_chunk = 6,
-     .patch_per_mille = 500,
-     .scatter_per_mille = 50,
-     .square_paths = true,
-     .wall_height_units = 20.0F},
+     .seeds_per_chunk = 6},
 }};
 
 }  // namespace

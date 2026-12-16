@@ -123,7 +123,7 @@ constexpr std::array<PinnedFoe, 46> kPinnedFoes{{
 
 TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][survivors]") {
   const SurvivorsRules& shipped = Shipped();
-  CHECK(shipped.ruleset_version == 15);
+  CHECK(shipped.ruleset_version == 16);
   CHECK(shipped.run_ms == 900000U);
   const ro::core::Result<void> checked = ro::sim::CheckSurvivorsRules(shipped);
   INFO((checked ? std::string_view{} : std::string_view{checked.error().detail}));
@@ -261,8 +261,8 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
     }
   }
   CHECK(tank_draws == 3U);
-  // Le labo et le magma sont les seuls terrains à salles, sans chemins ; le
-  // magma a les portes les plus larges.
+  // Le labo est le seul terrain à salles, le magma le seul à massifs et à
+  // coulées ; aucun des deux n'a de chemins.
   const ro::sim::TerrainRule& lab_terrain = shipped.terrains[3];
   CHECK(lab_terrain.terrain_id == lab.terrain_id);
   CHECK(std::string_view{lab_terrain.key} == "lighthalzen_biolab");
@@ -272,11 +272,15 @@ TEST_CASE("Catalogue survivors : le ruleset 8, compte par compte", "[sim][surviv
   const ro::sim::TerrainRule& magma_terrain = shipped.terrains[4];
   CHECK(magma_terrain.terrain_id == magma.terrain_id);
   CHECK(std::string_view{magma_terrain.key} == "nogg_road_magma");
-  CHECK(magma_terrain.rooms);
-  CHECK(magma_terrain.door_cells == 12);
+  CHECK_FALSE(magma_terrain.rooms);
+  CHECK(magma_terrain.massif_per_mille == 800U);
+  CHECK(magma_terrain.lava_flow_per_mille == 400U);
   CHECK(magma_terrain.path_period_chunks == 0);
-  for (std::size_t terrain = 0; terrain < 3U; ++terrain)
-    CHECK_FALSE(shipped.terrains[terrain].rooms);
+  for (std::size_t terrain = 0; terrain < 4U; ++terrain) {
+    CHECK(shipped.terrains[terrain].rooms == (terrain == 3U));
+    CHECK(shipped.terrains[terrain].massif_per_mille == 0U);
+    CHECK(shipped.terrains[terrain].lava_flow_per_mille == 0U);
+  }
   CHECK(shipped.terrains[2].terrain_id == shipped.arenas[2].terrain_id);
   CHECK(std::string_view{shipped.terrains[2].key} == "lutie_snowfield");
   CHECK(shipped.terrains[1].terrain_id == desert.terrain_id);

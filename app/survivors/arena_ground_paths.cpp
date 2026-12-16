@@ -1,6 +1,7 @@
 #include "survivors/arena_ground_paths.h"
 
 #include <array>
+#include <cstddef>
 
 namespace moonclient {
 namespace {
@@ -83,6 +84,36 @@ MotifCube MotifCubeShowing(TextureCube shown, std::uint8_t turn) noexcept {
     default:
       return MotifCube{.quarter_east = shown.u, .quarter_north = shown.v};
   }
+}
+
+std::vector<std::uint8_t> DirtCornersOfCubes(
+    std::int32_t cubes_per_side,
+    const std::function<bool(std::int32_t x, std::int32_t y)>& path_at) {
+  constexpr std::int32_t kCellsPerCube = 2;
+  constexpr std::int32_t kLeastPathCells = 2;
+  const auto dirt = [&path_at](std::int32_t a, std::int32_t b) {
+    const std::int32_t x = a * kCellsPerCube;
+    const std::int32_t y = b * kCellsPerCube;
+    return static_cast<std::int32_t>(path_at(x - 1, y - 1)) +
+               static_cast<std::int32_t>(path_at(x, y - 1)) +
+               static_cast<std::int32_t>(path_at(x - 1, y)) +
+               static_cast<std::int32_t>(path_at(x, y)) >=
+           kLeastPathCells;
+  };
+  std::vector<std::uint8_t> cubes;
+  cubes.reserve(static_cast<std::size_t>(cubes_per_side) *
+                static_cast<std::size_t>(cubes_per_side));
+  for (std::int32_t j = 0; j < cubes_per_side; ++j) {
+    for (std::int32_t i = 0; i < cubes_per_side; ++i) {
+      std::uint8_t corners = 0;
+      if (dirt(i, j)) corners |= kDirtSouthWest;
+      if (dirt(i + 1, j)) corners |= kDirtSouthEast;
+      if (dirt(i, j + 1)) corners |= kDirtNorthWest;
+      if (dirt(i + 1, j + 1)) corners |= kDirtNorthEast;
+      cubes.push_back(corners);
+    }
+  }
+  return cubes;
 }
 
 }  // namespace moonclient

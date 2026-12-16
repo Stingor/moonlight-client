@@ -38,10 +38,8 @@ constexpr std::int32_t kFirstChunk = kStartChunk - kWindowChunks / 2;
 constexpr std::int32_t kWindowCells = kWindowChunks * kTerrainChunkCells;
 constexpr std::uint64_t kSeedCount = 40;
 constexpr std::string_view kLabKey = "lighthalzen_biolab";
-constexpr std::string_view kMagmaKey = "nogg_road_magma";
-// Les deux terrains à salles : le labo, et le magma, ses salles larges et ses
-// mares de lave.
-constexpr std::array<std::string_view, 2> kRoomTerrains = {kLabKey, kMagmaKey};
+// Les terrains à salles.
+constexpr std::array<std::string_view, 1> kRoomTerrains = {kLabKey};
 
 [[nodiscard]] const TerrainRule& TerrainOf(std::string_view key) {
   const std::span<const TerrainRule> terrains = ro::sim::ShippedSurvivorsRules().terrains;
@@ -219,18 +217,19 @@ TEST_CASE("Salles survivors : murs, couloirs et blocs suivent la règle", "[sim]
         }
       }
     }
-    // L'essai a vu des murs, des blocs et des repères ; au magma, des mares.
+    // L'essai a vu des murs, des blocs et des repères.
     INFO(key);
     CHECK(walls > 0);
     CHECK(corridor_blocks > kSeedCount);
     CHECK(landmarks > kSeedCount);
-    CHECK((lava_cells > 0) == (key == kMagmaKey));
+    CHECK(lava_cells == 0);
   }
 }
 
-TEST_CASE("Salles survivors : aucun mur hors d'un terrain à salles", "[sim][survivors]") {
+TEST_CASE("Salles survivors : aucun mur hors d'un terrain à salles ou à massifs",
+          "[sim][survivors]") {
   for (const TerrainRule& rule : ro::sim::ShippedSurvivorsRules().terrains) {
-    if (rule.rooms) continue;
+    if (rule.rooms || rule.massif_per_mille != 0) continue;
     INFO(rule.key);
     for (std::int32_t offset = -2; offset <= 2; ++offset) {
       const TerrainChunk chunk =

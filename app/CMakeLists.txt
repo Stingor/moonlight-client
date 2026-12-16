@@ -1831,6 +1831,7 @@ add_library(moonclient_arena STATIC
     survivors/arena_ground_compose.cpp
     survivors/arena_ground_follow.cpp
     survivors/arena_ground_lava.cpp
+    survivors/arena_ground_massif.cpp
     survivors/arena_ground_look.cpp
     survivors/arena_ground_paths.cpp
     survivors/arena_ground_plan.cpp

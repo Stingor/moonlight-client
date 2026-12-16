@@ -25,6 +25,7 @@ using terrain_detail::kHalfWordBits;
 using terrain_detail::LocalCell;
 using terrain_detail::Mix;
 using terrain_detail::MixStep;
+using terrain_detail::PaintMassifs;
 using terrain_detail::PaintRooms;
 
 // Les sels des mélanges, en ASCII : « SURVTERR » pour la graine d'un morceau,
@@ -132,15 +133,15 @@ void Place(TerrainChunk& chunk, std::span<const TerrainPieceRule> pieces, const 
   const std::int32_t west = slot_east + draw.corner.east;
   const std::int32_t south = slot_north + draw.corner.north;
   if (!piece.landmark && TouchesPath(chunk, west, south, size)) return;
-  // Une pièce garde une case libre entre elle et tout mur de salle : le mur
-  // prend la place de la bordure libre, et le creux d'une emprise calé dans un
-  // coin de murs serait enclavé.
+  // Une pièce garde une case libre entre elle et tout mur, massif ou coulée :
+  // ils prennent la place de la bordure libre, et le creux d'une emprise calé
+  // dans un coin de murs serait enclavé.
   for (std::int32_t north = -1; north <= size.height; ++north) {
     for (std::int32_t east = -1; east <= size.width; ++east) {
       const std::int32_t x = west + east;
       const std::int32_t y = south + north;
       if (x < 0 || y < 0 || x >= kTerrainChunkCells || y >= kTerrainChunkCells) continue;
-      if (chunk.wall[LocalCell(x, y)] != 0U) return;
+      if (chunk.wall[LocalCell(x, y)] != 0U || chunk.lava[LocalCell(x, y)] != 0U) return;
     }
   }
   for (std::int32_t north = 0; north < size.height && !piece.walkable; ++north) {
@@ -582,6 +583,7 @@ TerrainChunk GenerateTerrainChunk(const TerrainRule& rule, std::uint64_t run_see
   // Les chemins d'abord : ils décident où une pièce ordinaire ne se pose pas.
   PaintPaths(rule, run_seed, chunk);
   PaintRooms(rule, run_seed, chunk);
+  PaintMassifs(rule, run_seed, chunk);
   const bool corridor_block = HasRooms(rule) && IsCorridorBlock(rule, run_seed, chunk_x, chunk_y);
   const std::vector<std::uint32_t> ordinary = WeightsOf(rule.pieces, false);
   const std::vector<std::uint32_t> landmarks = WeightsOf(rule.pieces, true);

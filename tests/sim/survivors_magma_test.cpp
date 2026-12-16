@@ -1,6 +1,6 @@
 // LE DONJON DE MAGMA : l'arène 6, classée, joue son contenu ; sa horde est
 // mêlée dès la première vague, Ifrit la clôt, ses éruptions laissent un sol
-// brûlant, et ses mares ne se traversent qu'en volant.
+// brûlant, et ses coulées ne se traversent qu'en volant.
 
 #include <algorithm>
 #include <cstddef>
@@ -70,7 +70,9 @@ TEST_CASE("Magma survivors : une arène classée, close par Ifrit", "[sim][survi
   const ro::sim::TerrainRule* terrain = ro::sim::FindTerrain(Rules(), arena->terrain_id);
   REQUIRE(terrain != nullptr);
   CHECK(std::string_view(terrain->key) == "nogg_road_magma");
-  CHECK(terrain->rooms);
+  CHECK_FALSE(terrain->rooms);
+  CHECK(terrain->massif_per_mille > 0);
+  CHECK(terrain->lava_flow_per_mille > 0);
   for (std::uint64_t seed = 0; seed < kSeedsTried; ++seed) {
     SurvivorsRun run = MagmaRun(seed);
     const auto bosses = run.field().content.bosses;

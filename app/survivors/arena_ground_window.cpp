@@ -316,7 +316,8 @@ ro::formats::RswWater LavaWaterOf(const ro::sim::TerrainRule& rule,
                                   const ro::formats::RswScene& reference) {
   ro::formats::RswWater water = reference.water();
   water.present =
-      water.present && std::ranges::any_of(rule.pieces, &ro::sim::TerrainPieceRule::lava);
+      water.present && (rule.lava_flow_per_mille != 0 ||
+                        std::ranges::any_of(rule.pieces, &ro::sim::TerrainPieceRule::lava));
   water.level = kGroundLavaLevelUnits;
   water.wave_height = std::clamp(water.wave_height, 0.0F, kGroundLavaLevelUnits / 2.0F);
   return water;

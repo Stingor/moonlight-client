@@ -12,6 +12,7 @@
 #include "ro/core/pcg32.h"
 
 #include "survivors/arena_ground_lava.h"
+#include "survivors/arena_ground_massif.h"
 #include "survivors/arena_ground_paths.h"
 #include "survivors/arena_wall_lamps.h"
 
@@ -76,10 +77,6 @@ constexpr std::int32_t kCornerGridSide = kCornerSide + 2 * kCornerMargin;
 // d'une case de la fenêtre dans ce carré.
 constexpr std::int32_t kRingCells = kRingChunks * kTerrainChunkCells;
 constexpr std::int32_t kRingSide = kGroundWindowCells + 2 * kRingCells;
-// UN COIN DE CUBE EST DE TERRE quand au moins tant des quatre cases qui le
-// touchent sont de chemin.
-constexpr std::int32_t kDirtCornerLeastCells = 2;
-constexpr std::int32_t kCubeCorners = kGroundWindowCubes + 1;
 constexpr std::uint8_t kNoTexture = 0xFF;
 constexpr std::uint8_t kQuarterTurns = ro::sim::kTerrainQuarterTurns;
 constexpr std::uint8_t kHalfTurn = kQuarterTurns / 2;
@@ -144,6 +141,7 @@ class Planner {
     ring_free_.assign(ring_area, 0);
     ring_path_.assign(ring_area, 0);
     ring_lava_.assign(ring_area, 0);
+    ring_wall_.assign(ring_area, 0);
     const std::int32_t first_x = ro::sim::TerrainChunkOf(origin_.x_cells);
     const std::int32_t first_y = ro::sim::TerrainChunkOf(origin_.y_cells);
     for (std::int32_t row = -kRingChunks; row < kWindowChunks + kRingChunks; ++row) {
@@ -199,6 +197,8 @@ class Planner {
         ring_free_[RingIndex(x, y)] = covered ? 0U : passable;
         ring_path_[RingIndex(x, y)] = path;
         ring_lava_[RingIndex(x, y)] = chunk.Lava(east, north) ? 1U : 0U;
+        ring_wall_[RingIndex(x, y)] =
+            chunk.wall[static_cast<std::size_t>(north * kTerrainChunkCells + east)];
         if (!shown) continue;
         plan_.passable[CellIndex(x, y)] = passable;
         plan_.path[CellIndex(x, y)] = path;
@@ -395,6 +395,7 @@ class Planner {
                                  static_cast<double>(origin_.y_cells + y), plan_.relief_pads);
       }
     }
+    if (HasMassifs()) RaiseMassifs();
     plan_.cell_heights.resize(kCellCount);
     plan_.cell_shades.resize(kCellCount);
     for (std::int32_t y = 0; y < kGroundWindowCells; ++y) {
@@ -405,6 +406,26 @@ class Planner {
             GroundSlopeActorShade(GroundCellNormal(heights), light_);
       }
     }
+  }
+
+  [[nodiscard]] bool HasMassifs() const {
+    return rule_.massif_per_mille != 0 || rule_.lava_flow_per_mille != 0;
+  }
+
+  // Les distances se lisent dans le tour, plus large que leur borne.
+  void RaiseMassifs() {
+    static_assert(kMassifMostCells + kCornerMargin < kRingCells);
+    const auto cell_of = [this](const std::vector<std::uint8_t>& ring) {
+      return [this, &ring](std::int32_t x, std::int32_t y) {
+        return InRing(x, y) && ring[RingIndex(x, y)] != 0U;
+      };
+    };
+    massif_shades_ = RaiseMassifGround(run_seed_,
+                                       CornerGrid{.world_x = origin_.x_cells,
+                                                  .world_y = origin_.y_cells,
+                                                  .first = -kCornerMargin,
+                                                  .side = kCornerGridSide},
+                                       cell_of(ring_wall_), cell_of(ring_lava_), corners_);
   }
 
   // LA NORMALE DU SOL DESSINÉ au coin de case (x, y) de la fenêtre : la
@@ -430,7 +451,8 @@ class Planner {
 
   void PaintCubes() {
     const std::set<std::pair<std::int32_t, std::int32_t>> occupied = OccupiedSlots();
-    const std::vector<std::uint8_t> dirt = DirtCornersOfCubes();
+    const std::vector<std::uint8_t> dirt = DirtCornersOfCubes(
+        kGroundWindowCubes, [this](std::int32_t x, std::int32_t y) { return PathAt(x, y); });
     ReadPathBlocks();
     // Un emplacement qu'un chemin effleure ne porte pas de tache : leurs
     // lisières ne se raccorderaient pas.
@@ -464,8 +486,9 @@ class Planner {
         cube.corner_height =
             CornersOf(i * kGroundCellsPerCube, j * kGroundCellsPerCube, kGroundCellsPerCube);
         // Un mur suit les cubes du sol (`kTerrainWallCells`) : sa case sud-ouest
-        // dit le cube entier.
-        cube.wall = plan_.wall[CellIndex(i * kGroundCellsPerCube, j * kGroundCellsPerCube)] != 0U;
+        // dit le cube entier. Un massif n'est pas un mur : c'est le sol qui monte.
+        cube.wall = rule_.rooms &&
+                    plan_.wall[CellIndex(i * kGroundCellsPerCube, j * kGroundCellsPerCube)] != 0U;
         if (cube.wall) {
           for (float& corner : cube.corner_height) corner -= biome_.wall_height_units;
           const std::uint8_t top = TextureOfRole(GroundTextureRole::kWallTop);
@@ -477,8 +500,12 @@ class Planner {
             kTintStrength * VisualValueNoise(run_seed_, kTintSalt, east, north, kTintPeriodCells);
         // LA PENTE SE CUIT DANS LA COULEUR, lue là où le cube la pose : son coin
         // sud-ouest, que le sol mêle à ceux de ses voisins.
-        const double shade = GroundSlopeShade(
+        double shade = GroundSlopeShade(
             CornerNormal(i * kGroundCellsPerCube, j * kGroundCellsPerCube), light_);
+        if (!massif_shades_.empty()) {
+          shade *= static_cast<double>(
+              massif_shades_[CornerIndex(i * kGroundCellsPerCube, j * kGroundCellsPerCube)]);
+        }
         for (std::size_t channel = 0; channel < kTintBgr.size(); ++channel) {
           cube.color[channel] = static_cast<std::uint8_t>(
               std::lround(std::lerp(kFullChannel, kTintBgr[channel], tint) * shade));
@@ -508,42 +535,6 @@ class Planner {
         plan_.path_blocks[CubeIndex(i, j)] = block;
       }
     }
-  }
-
-  // LES COINS DE TERRE DE CHAQUE CUBE. Le coin (2a, 2b) de la fenêtre, en
-  // cases, touche les cases (2a − 1, 2b − 1) à (2a, 2b) ; celles du bord se
-  // lisent dans le tour, si bien qu'un coin vaut la même chose dans toute
-  // fenêtre.
-  [[nodiscard]] std::vector<std::uint8_t> DirtCornersOfCubes() const {
-    std::vector<std::uint8_t> corner_dirt(static_cast<std::size_t>(kCubeCorners) * kCubeCorners, 0);
-    for (std::int32_t b = 0; b < kCubeCorners; ++b) {
-      for (std::int32_t a = 0; a < kCubeCorners; ++a) {
-        const std::int32_t x = a * kGroundCellsPerCube;
-        const std::int32_t y = b * kGroundCellsPerCube;
-        const std::int32_t paths = static_cast<std::int32_t>(PathAt(x - 1, y - 1)) +
-                                   static_cast<std::int32_t>(PathAt(x, y - 1)) +
-                                   static_cast<std::int32_t>(PathAt(x - 1, y)) +
-                                   static_cast<std::int32_t>(PathAt(x, y));
-        corner_dirt[static_cast<std::size_t>(b) * kCubeCorners + static_cast<std::size_t>(a)] =
-            paths >= kDirtCornerLeastCells ? 1U : 0U;
-      }
-    }
-    const auto at = [&corner_dirt](std::int32_t a, std::int32_t b) {
-      return corner_dirt[static_cast<std::size_t>(b) * kCubeCorners +
-                         static_cast<std::size_t>(a)] != 0U;
-    };
-    std::vector<std::uint8_t> cubes(kCubeCount, 0);
-    for (std::int32_t j = 0; j < kGroundWindowCubes; ++j) {
-      for (std::int32_t i = 0; i < kGroundWindowCubes; ++i) {
-        std::uint8_t corners = 0;
-        if (at(i, j)) corners |= kDirtSouthWest;
-        if (at(i + 1, j)) corners |= kDirtSouthEast;
-        if (at(i, j + 1)) corners |= kDirtNorthWest;
-        if (at(i + 1, j + 1)) corners |= kDirtNorthEast;
-        cubes[CubeIndex(i, j)] = corners;
-      }
-    }
-    return cubes;
   }
 
   // LE CHEMIN CARRÉ : un cube dont la case sud-ouest est un chemin l'est tout
@@ -756,6 +747,8 @@ class Planner {
   GroundPlanLight light_;
   glm::vec2 shade_direction_{0.0F};
   std::vector<float> corners_;
+  // La part de lumière de chaque coin, dans l'ordre de `corners_` ; vide sans massif.
+  std::vector<float> massif_shades_;
   std::vector<ShadeDisc> discs_;
   // Les pièces de la fenêtre et de son tour : leurs emplacements portent des
   // taches.
@@ -765,6 +758,7 @@ class Planner {
   std::vector<std::uint8_t> ring_free_;
   std::vector<std::uint8_t> ring_path_;
   std::vector<std::uint8_t> ring_lava_;
+  std::vector<std::uint8_t> ring_wall_;
   // Les lampes d'un biome en panne, sur les murs des morceaux lus.
   WallLampField lamps_;
   GroundPlan plan_;

@@ -166,14 +166,6 @@ constexpr std::array<std::string_view, 3> kVolcanoRock = {"###", "###", "###"};
 constexpr std::array<std::string_view, 3> kMagmaBones = {"###", "###", "###"};
 // Le chariot abandonné, en long.
 constexpr std::array<std::string_view, 4> kCart = {"###", "###", "###", "###"};
-// LES MARES : une flaque ronde, un bassin, une rigole, et deux bassins que
-// sépare un gué de roche, libre.
-constexpr std::array<std::string_view, 6> kLavaPool = {".####.", "######", "######",
-                                                       "######", "######", ".####."};
-constexpr std::array<std::string_view, 4> kLavaPond = {".###.", "#####", "#####", ".###."};
-constexpr std::array<std::string_view, 2> kLavaRill = {"######", "######"};
-constexpr std::array<std::string_view, 6> kLavaFord = {"##..##", "##..##", "##..##",
-                                                       "##..##", "##..##", "##..##"};
 // LES REPÈRES : la grande colonne de lave, dont le chapiteau s'évase au-dessus
 // des têtes ; le lac de lave ; le dragon pétrifié, couché en long.
 constexpr std::array<std::string_view, 4> kGreatColumn = {"####", "####", "####", "####"};
@@ -185,17 +177,13 @@ constexpr std::array<std::string_view, 12> kLavaLake = {
 constexpr std::array<std::string_view, 5> kDragon = {"####...", "######.", "#######", "######.",
                                                      "####..."};
 
-constexpr std::array<TerrainPieceRule, 13> kMagmaPieces{{
+constexpr std::array<TerrainPieceRule, 9> kMagmaPieces{{
     {.piece_id = 1, .key = "lava_column", .footprint = kLavaColumn, .weight = 9},
     {.piece_id = 2, .key = "small_column", .footprint = kSmallColumn, .weight = 5},
     {.piece_id = 3, .key = "comodo_rock", .footprint = kComodoRock, .weight = 5},
     {.piece_id = 4, .key = "volcano_rock", .footprint = kVolcanoRock, .weight = 3},
     {.piece_id = 5, .key = "magma_bones", .footprint = kMagmaBones, .weight = 6, .walkable = true},
     {.piece_id = 6, .key = "cart", .footprint = kCart, .weight = 1},
-    {.piece_id = 7, .key = "lava_pool", .footprint = kLavaPool, .weight = 6, .lava = true},
-    {.piece_id = 8, .key = "lava_pond", .footprint = kLavaPond, .weight = 6, .lava = true},
-    {.piece_id = 9, .key = "lava_rill", .footprint = kLavaRill, .weight = 4, .lava = true},
-    {.piece_id = 10, .key = "lava_ford", .footprint = kLavaFord, .weight = 3, .lava = true},
     {.piece_id = 11,
      .key = "great_column",
      .footprint = kGreatColumn,
@@ -262,22 +250,19 @@ constexpr std::array<TerrainRule, 5> kTerrains{{
      .door_cells = 8,
      .corridor_per_mille = 350,
      .hall_per_mille = 350},
-    // Le magma reprend les salles du labo, LARGES : deux bords sur trois
-    // s'ouvrent en halls, un morceau sur dix est un bloc de couloirs, et les
-    // portes font douze cases. De 300 à 550 ‰ de pièces et de mares, un repère
-    // par carré de 4 × 4 morceaux.
+    // Le magma est une grotte ouverte : huit régions sur dix portent un massif
+    // de rocher, quatre sur dix une longue coulée de lave. De 180 à 330 ‰ de
+    // pièces entre les deux, un repère par carré de 4 × 4 morceaux.
     {.terrain_id = kMagmaTerrainId,
      .key = "nogg_road_magma",
      .pieces = kMagmaPieces,
-     .density_min_per_mille = 300,
-     .density_max_per_mille = 550,
+     .density_min_per_mille = 180,
+     .density_max_per_mille = 330,
      .density_period_chunks = 3,
      .clearing_cells = 12,
      .landmark_period_chunks = 4,
-     .rooms = true,
-     .door_cells = 12,
-     .corridor_per_mille = 100,
-     .hall_per_mille = 650},
+     .massif_per_mille = 800,
+     .lava_flow_per_mille = 400},
 }};
 
 }  // namespace

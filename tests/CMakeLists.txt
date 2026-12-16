@@ -377,6 +377,7 @@ add_executable(ro_tests
     sim/survivors_skills_test.cpp
     sim/survivors_terrain_test.cpp
     sim/survivors_terrain_path_test.cpp
+    sim/survivors_terrain_massifs_test.cpp
     sim/survivors_terrain_rooms_test.cpp
     sim/survivors_terrain_run_test.cpp
     sim/survivors_trophies_test.cpp
@@ -1314,6 +1315,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/survivors_minimap_marks_test.cpp
         app/arena_ground_compose_test.cpp
         app/arena_ground_follow_test.cpp
+        app/arena_ground_massif_test.cpp
         app/arena_ground_plan_test.cpp
         app/arena_ground_recentre_test.cpp
         app/arena_ground_relief_test.cpp

@@ -212,6 +212,17 @@ template <typename Rule>
       (terrain.door_cells != 0 || terrain.corridor_per_mille != 0 || terrain.hall_per_mille != 0)) {
     return Refuse(named + "des portes, des couloirs ou des halls sans salles");
   }
+  if (terrain.massif_per_mille > kTerrainPerMille ||
+      terrain.lava_flow_per_mille > kTerrainPerMille) {
+    return Refuse(named + "massifs à " + std::to_string(terrain.massif_per_mille) +
+                  " et coulées à " + std::to_string(terrain.lava_flow_per_mille) +
+                  " pour mille, hors de [0, 1000]");
+  }
+  // Un massif couperait un chemin, et la porte d'une salle.
+  if ((terrain.massif_per_mille != 0 || terrain.lava_flow_per_mille != 0) &&
+      (terrain.rooms || terrain.path_period_chunks != 0)) {
+    return Refuse(named + "des massifs ou des coulées avec des salles ou des chemins");
+  }
   if (CellsOutOfBounds(terrain.clearing_cells)) {
     return Refuse(named + "clairière de " + std::to_string(terrain.clearing_cells) +
                   " cases, hors de [0, " + std::to_string(kMostArenaSideCells) + "]");
