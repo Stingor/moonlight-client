@@ -598,6 +598,8 @@ add_library(ro_render STATIC
     src/effect_command.cpp
     src/effect_laid.cpp
     src/effect_mirror.cpp
+    src/rain_clock.cpp
+    src/sky_cover_frame.cpp
     src/effect_scene.cpp
     src/emotion.cpp
     src/sprite_catalog.cpp
@@ -694,10 +696,13 @@ add_library(ro_render_gl STATIC
     gl/sun_shadow_pass.cpp
     gl/terrain_renderer.cpp
     gl/void_shade.cpp
+    gl/rain_renderer.cpp
+    gl/sky_cover_map.cpp
     gl/water_effect_mirror.cpp
     gl/water_renderer.cpp
     gl/water_renderer_foam.cpp
-    gl/water_scene_copy.cpp)
+    gl/water_scene_copy.cpp
+    gl/wet_surface_pass.cpp)
 add_library(ro::render_gl ALIAS ro_render_gl)
 
 target_link_libraries(ro_render_gl

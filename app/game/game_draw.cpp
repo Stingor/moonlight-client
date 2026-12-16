@@ -57,6 +57,7 @@
 #include "world/music_player_stage.h"
 #include "world/overlay_view.h"
 #include "world/pick_box_view.h"
+#include "world/rain_stage.h"
 #include "world/scene_graphics.h"
 #include "world/screen_overlays.h"
 
@@ -113,8 +114,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   const ro::render::PostFxSettings post_fx = graphics.post_fx();
   const ro::render::DrawableSize surface = gl_->drawable_size();
   models_.SetWind(graphics.foliage_wind(), ro::render::FoliageWindSeconds(now_ms));
-  if (!scene_post_.Begin(surface.width, surface.height, graphics.scene_target(),
-                         graphics.scene_passes_wanted() || spin_blur_frame_.active())) {
+  if (!scene_post_.Begin(
+          surface.width, surface.height, graphics.scene_target(),
+          graphics.scene_passes_wanted() || pieces_.rain->active() || spin_blur_frame_.active())) {
     gl_->BindForDisplay();
   }
   // 🔴 ET REPEINT DANS LA FENÊTRE À CHAQUE SORTIE, erreur comprise : ce qui se
@@ -262,6 +264,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   }
   // LES CREUX DU SOL ET DES MODÈLES, avant tout ce qui se peint par-dessus.
   ambient_occlusion_.Apply(camera_.ProjectionMatrix(aspect_ratio_), graphics.ambient_occlusion());
+  pieces_.rain->WetSurfaces(camera_, aspect_ratio_, *stage_, terrain_,
+                            models_shown ? &models_ : nullptr, &model_clock_, sky.light.tint);
 
   // LA CASE QUE LE CADRE MARQUE : figée sous l'emprise d'une unité au sol.
   const bool over_unit =
@@ -377,7 +381,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // `shaded` : ce qui se tient au sol, que l'ombre du soleil assombrit et que
   // l'heure du ciel baisse — ⚠ la nuit du serveur n'assombrit pas les corps. La
   // matière des effets prend la lumière du décor : voir `EffectLighting`.
-  const glm::vec3 body_daylight = sky.body_shown ? sky.light.daylight : glm::vec3(1.0F);
+  const glm::vec3 body_daylight =
+      (sky.body_shown ? sky.light.daylight : glm::vec3(1.0F)) * pieces_.rain->sky_tint();
   const ro::render::EffectLighting effect_lighting{
       .light = sky.light, .sun = sun, .points = &points};
   const auto paint = [this, &fog, &sun, &body_daylight, &points](
@@ -504,14 +509,12 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   if (audio_.sound_audible()) {
     actor_sounds_->Hear(scene, scene_actors_.drawn, scene_actors_.ids);
     actor_sounds_->HearMapAmbience(scene);
+    pieces_.rain->Hear(audio_, now_ms);
   }
 
   RaiseMapSky(now_ms);
 
-  // LES EFFETS DE LA CARTE, montés à la première image de chaque scène puis
-  // laissés vivre. ⚠ ILS SE MONTENT ICI ET NON AU CHARGEMENT : le montage ne
-  // coûte rien quand la carte n'a pas d'objet d'effet, et le faire à chaque
-  // arrivée demanderait de le répéter sur les deux chemins de chargement.
+  // LES EFFETS DE LA CARTE, montés à la première image de chaque scène.
   AdvanceMapEffects(now_ms);
 
   // Les effets par-dessus les acteurs : ils ÉCLAIRCISSENT ce qui est déjà peint,
@@ -538,8 +541,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
     aim_.shake.Request(*quake);
   }
   SettleActorEffects(world_, effects_->TakeActorEffects());
-  // LE VIDE SOUS LE MONDE prend l'heure du ciel, nuages compris.
   ShadeVoid(sky);
+  pieces_.rain->DrawDrops(camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight,
+                          now_ms);
   // LE DÉCOR VOILÉ DEVANT LE JOUEUR, et les faces mêlées du décor, sur tout ce
   // qui est peint derrière.
   if (models_shown) {
@@ -561,12 +565,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
                   ro::render::SpriteRenderer::DepthWrite::kOff,
                   ro::render::SpriteRenderer::DepthTest::kOff);
   }
-  // Les bulles au-dessus des têtes, avant les nombres : un coup porté se lit
-  // d'abord, une humeur ensuite.
-  //
-  // ⚠ SANS ÉPREUVE DE PROFONDEUR, comme les nombres : une bulle se pose à
-  // l'aplomb d'une tête, donc à SA profondeur, et la silhouette de l'acteur la
-  // découperait.
+  // Les bulles au-dessus des têtes, avant les nombres, et SANS ÉPREUVE DE
+  // PROFONDEUR comme eux : la silhouette de l'acteur les découperait.
   if (pieces_.emotions->has_value() && link_.is_open() && !scene_actors_.drawn.empty()) {
     const std::span<const ro::render::DrawnActor> bubbles =
         (*pieces_.emotions)->Drawn(now_ms, scene_actors_.drawn, scene_actors_.ids, world_);

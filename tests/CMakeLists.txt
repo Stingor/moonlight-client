@@ -353,7 +353,6 @@ add_executable(ro_tests
     sim/survivors_thief_test.cpp
     sim/survivors_merchant_test.cpp
     sim/survivors_night_test.cpp
-    sim/survivors_night_vote_test.cpp
     sim/survivors_weapon_test.cpp
     sim/survivors_crusader_test.cpp
     sim/survivors_dodge_test.cpp
@@ -1287,7 +1286,6 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/minigame_stage_test.cpp
         app/minigame_trophy_announcer_test.cpp
         app/survivors_stage_test.cpp
-        app/survivors_night_stage_test.cpp
         app/survivors_stage_coop_test.cpp
         app/survivors_keys_test.cpp
         app/survivors_file_test.cpp

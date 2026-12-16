@@ -14,6 +14,7 @@ add_library(ro_audio STATIC
     src/ambient_sound.cpp
     src/audio_engine.cpp
     src/peak_limiter.cpp
+    src/rain_sound.cpp
     src/sound_channel.cpp
     src/sound_onset.cpp
     src/sound_placement.cpp

@@ -1,0 +1,124 @@
+// CE QUE LA PLUIE MOUILLE, peint par les vrais nuanceurs : un sol blanc et un toit
+// posé au-dessus de sa moitié. Le sol découvert fonce, celui de dessous reste tel
+// quel, et un temps sec ne touche à rien.
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+#include <catch2/catch_test_macros.hpp>
+#include <glm/glm.hpp>
+
+#include "ro/formats/image.h"
+#include "ro/render/camera.h"
+#include "ro/render/gl_context.h"
+#include "ro/render/offscreen_target.h"
+#include "ro/render/sky_cover_map.h"
+#include "ro/render/terrain_mesh.h"
+#include "ro/render/terrain_renderer.h"
+#include "ro/render/wet_surface_pass.h"
+
+namespace {
+
+constexpr int kSide = 256;
+constexpr std::size_t kRgbaBytes = 4;
+constexpr float kGroundHalf = 200.0F;
+constexpr float kRoofHeight = 60.0F;
+
+// Un carré horizontal de deux triangles.
+void AddFloor(ro::render::TerrainMesh& mesh, float from_x, float to_x, float half_z, float height) {
+  const auto vertex = [height](float x, float z) {
+    ro::render::TerrainVertex corner;
+    corner.position = {x, height, z};
+    corner.color = {1.0F, 1.0F, 1.0F, 1.0F};
+    corner.normal = {0.0F, 1.0F, 0.0F};
+    return corner;
+  };
+  for (const auto& corner :
+       {vertex(from_x, -half_z), vertex(to_x, -half_z), vertex(to_x, half_z),
+        vertex(from_x, -half_z), vertex(to_x, half_z), vertex(from_x, half_z)}) {
+    mesh.vertices.push_back(corner);
+  }
+}
+
+ro::render::TerrainMesh GroundUnderHalfARoof() {
+  ro::render::TerrainMesh mesh;
+  AddFloor(mesh, -kGroundHalf, kGroundHalf, kGroundHalf, 0.0F);
+  AddFloor(mesh, 25.0F, 95.0F, 40.0F, kRoofHeight);
+  mesh.surfaces = {
+      ro::render::TerrainSurface{.texture_index = 0,
+                                 .first_vertex = 0,
+                                 .vertex_count = static_cast<std::uint32_t>(mesh.vertices.size())}};
+  mesh.bounds_min = {-kGroundHalf, 0.0F, -kGroundHalf};
+  mesh.bounds_max = {kGroundHalf, kRoofHeight, kGroundHalf};
+  return mesh;
+}
+
+// Une vue rasante, qui passe sous le toit.
+ro::render::Camera LowCamera() {
+  ro::render::Camera camera;
+  camera.distance = 400.0F;
+  camera.pitch_degrees = 12.0F;
+  camera.fov_degrees = 30.0F;
+  return camera;
+}
+
+int RedAt(const ro::formats::Image& image, const glm::vec3& point) {
+  const ro::render::Camera camera = LowCamera();
+  const glm::vec4 clip =
+      camera.ProjectionMatrix(1.0F) * camera.ViewMatrix() * glm::vec4(point, 1.0F);
+  const glm::vec2 share = glm::vec2(clip.x, -clip.y) / clip.w * 0.5F + 0.5F;
+  REQUIRE(share.x > 0.0F);
+  REQUIRE(share.x < 1.0F);
+  REQUIRE(share.y > 0.0F);
+  REQUIRE(share.y < 1.0F);
+  const auto column = static_cast<std::size_t>(share.x * static_cast<float>(kSide));
+  const auto row = static_cast<std::size_t>(share.y * static_cast<float>(kSide));
+  return image.pixels[(row * static_cast<std::size_t>(kSide) + column) * kRgbaBytes];
+}
+
+}  // namespace
+
+TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un toit",
+          "[render][rain][snapshot]") {
+  auto context = ro::render::GlContext::CreateHeadless(kSide, kSide);
+  if (!context) SKIP("pas de contexte OpenGL : " + ro::core::Describe(context.error()));
+  ro::formats::Image grey{.width = 4, .height = 4, .file = ro::formats::ImageFile::kBmp};
+  grey.pixels.assign(4 * 4 * kRgbaBytes, 160);
+  for (std::size_t alpha = kRgbaBytes - 1; alpha < grey.pixels.size(); alpha += kRgbaBytes) {
+    grey.pixels[alpha] = 255;
+  }
+  auto terrain = ro::render::TerrainRenderer::Create();
+  REQUIRE(terrain.has_value());
+  const ro::render::TerrainMesh mesh = GroundUnderHalfARoof();
+  REQUIRE(terrain->Upload(mesh, {grey}, ro::formats::Image{}).has_value());
+  auto cover = ro::render::SkyCoverMap::Create();
+  REQUIRE(cover.has_value());
+  auto wet = ro::render::WetSurfacePass::Create();
+  REQUIRE(wet.has_value());
+
+  const ro::render::Camera camera = LowCamera();
+  const auto painted = [&](float wetness) {
+    auto target = ro::render::OffscreenTarget::Create(kSide, kSide);
+    REQUIRE(target.has_value());
+    target->Bind();
+    terrain->Draw(camera, ro::render::SceneLight(), 1.0F, {0.0F, 0.0F, 0.0F, 1.0F});
+    cover->Refresh(*terrain, mesh, nullptr, nullptr, camera.look_at);
+    wet->Apply(camera, 1.0F, *cover, wetness, glm::vec3(1.0F));
+    auto image = target->ReadPixels();
+    REQUIRE(image.has_value());
+    return std::move(*image);
+  };
+  const ro::formats::Image dry = painted(0.0F);
+  const ro::formats::Image soaked = painted(1.0F);
+  const glm::vec3 open(-60.0F, 0.0F, 0.0F);
+  const glm::vec3 sheltered(60.0F, 0.0F, 0.0F);
+  REQUIRE(RedAt(dry, open) > 60);
+  CHECK(RedAt(dry, open) == RedAt(dry, sheltered));
+  CHECK(RedAt(soaked, sheltered) == RedAt(dry, sheltered));
+  CHECK(RedAt(soaked, open) < RedAt(dry, open) * 3 / 4);
+  // Le dessus du toit, lui, se mouille.
+  const glm::vec3 roof(60.0F, kRoofHeight, 0.0F);
+  CHECK(RedAt(soaked, roof) < RedAt(dry, roof));
+}

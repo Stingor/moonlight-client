@@ -17,6 +17,7 @@
 #include "world/actor_models.h"
 #include "world/decor_veil_view.h"
 #include "world/night_light_view.h"
+#include "world/rain_stage.h"
 #include "world/scene_graphics.h"
 #include "world/server_sky_hour.h"
 
@@ -28,6 +29,17 @@ bool Game::SunShadowsAsked(const ro::render::TerrainStages& stages) const {
 }
 
 ro::render::SkyLight Game::SkyOfFrame(std::uint32_t now_ms) {
+  // L'AVERSE ASSOMBRIT la carte et allège les ombres, quelle que soit l'heure.
+  pieces_.rain->Update(world_, *stage_,
+                       settings_->options().graphics().rain() && settings_->options().sky_shown() &&
+                           !MapClosedToSky(),
+                       now_ms);
+  ro::render::SkyLight sky = DrySkyOfFrame(now_ms);
+  sky.light.tint *= pieces_.rain->sky_tint();
+  return sky;
+}
+
+ro::render::SkyLight Game::DrySkyOfFrame(std::uint32_t now_ms) {
   const std::optional<std::uint32_t> last_ms = std::exchange(last_sky_ms_, now_ms);
   ro::ui::StaffSkyClock& clock = windows_.staff_tools->sky;
   const ro::render::SceneLight& map_light = pieces_.night_light->light();

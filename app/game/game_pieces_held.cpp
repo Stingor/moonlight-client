@@ -120,6 +120,7 @@
 #include "world/overlay_view.h"
 #include "world/player_report.h"
 #include "world/quest_marker_view.h"
+#include "world/rain_stage.h"
 #include "world/rank_notices.h"
 #include "world/ranking_board.h"
 #include "world/reputation_board.h"

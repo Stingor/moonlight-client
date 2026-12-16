@@ -26894,6 +26894,12 @@ tr: Vegetación al viento
 fr: Les feuilles des arbres, des buissons, des lianes et des herbes ondulent au vent ; les troncs restent immobiles, et les ombres des feuilles bougent avec elles.\n\nLe client d'origine ne le fait pas.
 tr: Las hojas de los árboles, los arbustos, las enredaderas y la hierba ondean al viento; los troncos quedan quietos, y las sombras de las hojas se mueven con ellas.\n\nEl cliente original no lo hace.
 
+fr: Pluie
+tr: Lluvia
+
+fr: Quand le serveur fait pleuvoir sur une carte : les gouttes, leurs éclaboussures, le sol et les toits qui se mouillent puis sèchent, et le bruit de l'averse. Ce qui est à l'abri reste sec.\n\nLe client d'origine n'en a pas.
+tr: Cuando el servidor hace llover en un mapa: las gotas, sus salpicaduras, el suelo y los tejados que se mojan y luego se secan, y el ruido del aguacero. Lo que está a cubierto sigue seco.\n\nEl cliente original no la tiene.
+
 fr: Reflets dans l'eau
 tr: Reflejos en el agua
 

@@ -21,6 +21,7 @@ add_library(ro_sim STATIC
     src/battlefield.cpp
     src/entry_queue.cpp
     src/memorial_dungeon.cpp
+    src/map_weather.cpp
     src/market.cpp
     src/long_walk.cpp
     src/buying_store.cpp

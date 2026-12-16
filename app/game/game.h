@@ -306,9 +306,9 @@ class Game : public Screen,
       bool models_shown, std::span<const ro::render::DrawnActor> companions);
   // LE CIEL DE L'IMAGE : la lumière de la carte, teintée par la nuit du
   // serveur, et placée à l'heure que l'établi impose quand il en impose une —
-  // voir `StaffSkyClock` —, sinon à l'heure du serveur quand le joueur veut le
-  // cycle jour/nuit. Fait avancer l'heure de l'établi quand elle tourne.
+  // voir `StaffSkyClock` —, sinon à celle du serveur. `DrySkyOfFrame` : sans la pluie.
   [[nodiscard]] ro::render::SkyLight SkyOfFrame(std::uint32_t now_ms);
+  [[nodiscard]] ro::render::SkyLight DrySkyOfFrame(std::uint32_t now_ms);
   // La carte est-elle fermée au ciel — intérieur, ou citée par closed_maps.yml ?
   [[nodiscard]] bool MapClosedToSky() const;
   // Assombrit le vide sous le monde de ce que l'heure retire, puis y peint

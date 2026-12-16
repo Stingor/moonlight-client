@@ -39,6 +39,7 @@ constexpr const char* kRoundedGroundKey = "ground_rounded";
 constexpr const char* kShoreFoamKey = "water_shore_foam";
 constexpr const char* kWaterDepthKey = "water_depth_tint";
 constexpr const char* kWaterRipplesKey = "water_ripples";
+constexpr const char* kRainKey = "rain";
 constexpr const char* kWaterReflectionKey = "render_water_reflection";
 // Les reflets se bornent plus bas que les autres effets : voir `kStrengthMax`.
 constexpr ro::render::PostFxRange kWaterReflectionRange{ro::render::kEffectRange.lowest,
@@ -199,6 +200,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kShoreFoamKey, &shore_foam_);
   into.Declare(kWaterDepthKey, &water_depth_);
   into.Declare(kWaterRipplesKey, &water_ripples_);
+  into.Declare(kRainKey, &rain_);
   into.Declare(kLavaGlowKey, &lava_glow_);
   into.Declare(kDayNightCycleKey, &day_night_cycle_);
   into.Declare(kFixedSkyKey, &fixed_sky_);
@@ -352,6 +354,13 @@ void GraphicsOptions::Compose() {
                             "son éclat la nuit et, quand le halo des effets est allumé, elle "
                             "rayonne.\n\nLe client d'origine la peint comme une eau rouge."),
                          nullptr, lava_glow_));
+  rows_.push_back(
+      Toggle(GraphicsRow::kRain, Tr("Pluie"),
+             Tr("Quand le serveur fait pleuvoir sur une carte : les gouttes, leurs "
+                "éclaboussures, le sol et les toits qui se mouillent puis sèchent, et le "
+                "bruit de l'averse. Ce qui est à l'abri reste sec.\n\nLe client d'origine "
+                "n'en a pas."),
+             nullptr, rain_));
   rows_.push_back(Toggle(GraphicsRow::kDayNightCycle, Tr("Cycle jour/nuit"),
                          Tr("Le soleil, puis la lune, suivent l'heure qu'il fait sur le serveur : "
                             "lumière du matin, du midi et du soir, puis une nuit plus sombre et "
@@ -582,6 +591,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kLavaGlow:
       lava_glow_ = asked.on;
+      break;
+    case GraphicsRow::kRain:
+      rain_ = asked.on;
       break;
     case GraphicsRow::kDayNightCycle:
       day_night_cycle_ = asked.on;

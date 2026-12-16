@@ -7,6 +7,7 @@
 #include "ro/net/skill.h"
 #include "ro/proto/manual_packets.h"
 #include "ro/proto/map_packets.h"
+#include "ro/sim/map_weather.h"
 #include "ro/sim/misc_effect.h"
 #include "ro/sim/skill_banner.h"
 #include "ro/sim/skill_book.h"
@@ -107,9 +108,14 @@ FrameOutcome ApplyWorldSkillFrame(const Frame& frame, sim::World& world, std::ui
         // changement comme à chaque apparition —, et `net` en déduisait
         // autrefois une taille qu'il posait dans le monde. Savoir ce qu'un
         // numéro montre est l'affaire de la table de l'exécutable.
-        return world.RecordEffect(packet.actor_id, packet.effect_id, now_ms)
-                   ? FrameOutcome::kApplied
-                   : FrameOutcome::kIgnored;
+        //
+        // 🔴 SAUF LE TEMPS QU'IL FAIT, qui dure tant que le serveur ne le retire
+        // pas : le plafond des effets portés ne doit pas arrêter la pluie.
+        const bool noted =
+            packet.effect_id == sim::kRainWeatherEffect
+                ? world.RecordLastingEffect(packet.actor_id, packet.effect_id, now_ms)
+                : world.RecordEffect(packet.actor_id, packet.effect_id, now_ms);
+        return noted ? FrameOutcome::kApplied : FrameOutcome::kIgnored;
       });
 
     // LE MVP : le serveur nomme, à tous ceux qui l'entourent, le personnage qui

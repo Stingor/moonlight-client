@@ -26894,6 +26894,12 @@ tr: Foliage in the wind
 fr: Les feuilles des arbres, des buissons, des lianes et des herbes ondulent au vent ; les troncs restent immobiles, et les ombres des feuilles bougent avec elles.\n\nLe client d'origine ne le fait pas.
 tr: The leaves of trees, bushes, vines and grass sway in the wind; trunks stay still, and the shadows of the leaves move with them.\n\nThe original client does not do this.
 
+fr: Pluie
+tr: Rain
+
+fr: Quand le serveur fait pleuvoir sur une carte : les gouttes, leurs éclaboussures, le sol et les toits qui se mouillent puis sèchent, et le bruit de l'averse. Ce qui est à l'abri reste sec.\n\nLe client d'origine n'en a pas.
+tr: When the server makes it rain on a map: the drops, their splashes, the ground and roofs that get wet then dry, and the sound of the shower. Anything sheltered stays dry.\n\nThe original client has none.
+
 fr: Reflets dans l'eau
 tr: Reflections in the water
 

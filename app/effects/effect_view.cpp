@@ -33,6 +33,7 @@
 #include "ro/render/sprite_billboard.h"
 #include "ro/render/sprite_effect_table.h"
 #include "ro/render/str_effect_setup.h"
+#include "ro/sim/map_weather.h"
 #include "ro/sim/movement.h"
 #include "ro/sim/status_effects.h"
 #include "ro/sim/world.h"
@@ -107,6 +108,10 @@ void EffectsInPlay::Notice(const ro::sim::World& world, const MapStage& stage,
                            ro::sim::WalkPlanner& planner) {
   for (const auto& [id, actor] : world.actors()) {
     for (const ro::sim::PlayedEffect& played : actor.effects) {
+      // LE TEMPS QU'IL FAIT se peint avec la carte : voir `RainStage`.
+      if (played.id == ro::sim::kRainWeatherEffect && id == world.player_id()) {
+        continue;
+      }
       const auto key = std::pair{id, played.id};
       const auto seen = per_map_.noticed.find(key);
       if (seen != per_map_.noticed.end() && seen->second == played.since_ms) {
