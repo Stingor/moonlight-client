@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -39,9 +40,10 @@ class FlameRenderer {
   [[nodiscard]] static core::Result<FlameRenderer> Create();
 
   // Peint les flammes données, de la plus LOINTAINE à la plus proche. Une
-  // flamme éteinte — force nulle — ne se peint pas.
+  // flamme éteinte — force nulle — ne se peint pas. `mirror_level` la peint
+  // retournée sous ce plan d'eau : voir `EffectRenderer::set_mirror`.
   void Draw(const Camera& camera, std::span<const DrawnFlame> flames, float aspect_ratio,
-            const SceneFog& fog = SceneFog());
+            const SceneFog& fog = SceneFog(), std::optional<float> mirror_level = std::nullopt);
 
  private:
   struct FlameVertex;

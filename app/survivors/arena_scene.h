@@ -201,7 +201,8 @@ class ArenaScene : private LitLayers {
   void DrawUnderWater(const ro::render::Camera& camera, float aspect_ratio,
                       const LitFrame& frame) override;
   [[nodiscard]] ro::render::MirroredEffectsPaint MirrorEffectsInWater(
-      const ro::render::Camera& camera, float aspect_ratio, const LitFrame& frame) override;
+      const ro::render::Camera& camera, float aspect_ratio, const LitFrame& frame,
+      const LitActors& actors) override;
   void DrawOverWater(const ro::render::Camera& camera, float aspect_ratio,
                      const LitFrame& frame) override;
 

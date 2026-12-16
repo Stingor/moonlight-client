@@ -10,6 +10,7 @@
 
 #include <glad/glad.h>
 
+#include "ro/render/effect_mirror.h"
 #include "ro/render/fog_shader.h"
 
 #include "scene_glow.h"
@@ -156,6 +157,8 @@ in float v_fog_kept;
 // L'œil, dans le monde, et l'angle qu'un pixel d'écran couvre.
 uniform vec3 u_eye;
 uniform float u_pixel_angle;
+// Sous cette hauteur, rien ne se peint : le plan d'eau d'un reflet.
+uniform float u_lowest_height;
 uniform mat4 u_view_projection;
 
 layout(location = 0) out vec4 frag_color;
@@ -516,7 +519,11 @@ void main() {
     // la boîte porte la lueur et déborde largement, si bien qu'un pilier ou un
     // mur posé devant la torche, mais derrière la face de la boîte, ne la
     // cacherait plus. Le point du rayon le plus proche du cœur en tient lieu.
-    vec4 heart = u_view_projection * vec4(u_eye + way * (max(along, 0.0) * height), 1.0);
+    vec3 heart_point = u_eye + way * (max(along, 0.0) * height);
+    if (heart_point.y < u_lowest_height) {
+        discard;
+    }
+    vec4 heart = u_view_projection * vec4(heart_point, 1.0);
     gl_FragDepth = clamp(0.5 * heart.z / heart.w + 0.5, 0.0, 1.0);
 
     // LE BROUILLARD L'ÉTEINT au lieu de la teindre : une flamme lointaine se
@@ -551,6 +558,9 @@ constexpr std::size_t kNorthBit = 4;
 // LES SECONDES ENTIÈRES SE REPLIENT avant de passer par un flottant, qui ne
 // compte exactement que jusqu'à seize millions : quarante-huit jours.
 constexpr double kClockWrapSeconds = 4194304.0;
+
+// Plus bas que tout : hors d'un reflet, aucune hauteur ne se coupe.
+constexpr float kNoLowestHeight = -1.0e9F;
 
 float SquaredDistance(const glm::vec3& left, const glm::vec3& right) {
   const glm::vec3 delta = left - right;
@@ -646,7 +656,8 @@ core::Result<FlameRenderer> FlameRenderer::Create() {
 }
 
 void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flames,
-                         float aspect_ratio, const SceneFog& fog) {
+                         float aspect_ratio, const SceneFog& fog,
+                         std::optional<float> mirror_level) {
   ordered_.clear();
   for (const DrawnFlame& flame : flames) {
     if (flame.strength > 0.0F && flame.scale > 0.0F) {
@@ -656,7 +667,7 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
   if (ordered_.empty() || vertex_array_ == 0) {
     return;
   }
-  const glm::vec3 eye = camera.Position();
+  const glm::vec3 eye = MirroredEye(camera.Position(), mirror_level);
   // De la plus LOINTAINE à la plus proche : elles se recouvrent à demi.
   std::ranges::stable_sort(ordered_, [&eye](const DrawnFlame* left, const DrawnFlame* right) {
     return SquaredDistance(left->anchor, eye) > SquaredDistance(right->anchor, eye);
@@ -696,7 +707,11 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
   // ELLE ÉPROUVE LA PROFONDEUR SANS L'ÉCRIRE, et sa couleur arrive déjà
   // multipliée par son alpha : la part qu'elle recouvre et la part qu'elle
   // ajoute se règlent ainsi par fragment, d'un seul mélange.
-  glEnable(GL_DEPTH_TEST);
+  if (mirror_level.has_value()) {
+    glDisable(GL_DEPTH_TEST);
+  } else {
+    glEnable(GL_DEPTH_TEST);
+  }
   glDepthMask(GL_FALSE);
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
@@ -710,8 +725,10 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
       2.0F * std::tan(glm::radians(camera.fov_degrees) / 2.0F) / viewport_height;
 
   program_.Use();
-  program_.SetMatrix4("u_view_projection",
-                      camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix());
+  program_.SetMatrix4("u_view_projection", camera.ProjectionMatrix(aspect_ratio) *
+                                               camera.ViewMatrix() *
+                                               MirrorAcrossWater(mirror_level));
+  program_.SetFloat("u_lowest_height", mirror_level.value_or(kNoLowestHeight));
   program_.SetVector3("u_eye", eye);
   program_.SetFloat("u_pixel_angle", pixel_angle);
   SetFogUniforms(program_, fog);
@@ -723,6 +740,7 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
 
   glDisable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  glEnable(GL_DEPTH_TEST);
   glDepthMask(GL_TRUE);
   glBindVertexArray(0);
 }

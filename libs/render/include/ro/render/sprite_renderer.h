@@ -299,6 +299,19 @@ class SpriteRenderer {
             const SunShadowView& sun = SunShadowView(), const glm::vec3& daylight = glm::vec3(1.0F),
             const PointLightSet& points = PointLightSet());
 
+  // PEINT LES SPRITES RETOURNÉS sous le plan d'eau de hauteur `water_level`, tant
+  // qu'un niveau est posé : `Draw` n'en peint que ce qui dépasse de l'eau, sans
+  // ombre ronde ni épreuve de profondeur. Voir `ro/render/effect_mirror.h`.
+  //
+  // `kErase` OUVRE UN TROU à leur forme au lieu de les peindre : un corps y cache
+  // ce qui passe derrière lui, et laisse voir le reflet que l'eau en tire déjà de
+  // l'image.
+  enum class MirrorPass : std::uint8_t { kPaint, kErase };
+  void set_mirror(std::optional<float> water_level, MirrorPass pass = MirrorPass::kPaint) noexcept {
+    mirror_level_ = water_level;
+    mirror_pass_ = pass;
+  }
+
   // LES SILHOUETTES DANS LA CARTE D'OMBRE : la seule profondeur des calques
   // opaques, sur un panneau debout parallèle à l'écran — voir
   // `ShadowPanelBasis`. Ni ombre ronde, ni calque additif. `camera` ne sert qu'aux
@@ -396,6 +409,8 @@ class SpriteRenderer {
   BatchTally batch_tally_;
   EffectColorTally* tally_ = nullptr;
   float smoothing_ = 0.0F;
+  std::optional<float> mirror_level_;
+  MirrorPass mirror_pass_ = MirrorPass::kPaint;
   // LES IMAGES QU'UNE MESURE A LUES, décodées une fois : la mesure garde la
   // moyenne de chacune sous son adresse, qui doit donc rester la même.
   std::map<SpriteImageKey, formats::Image> tallied_images_;

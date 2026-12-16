@@ -59,16 +59,15 @@ class EffectNodesInPlay;
 // endroit.
 class EffectsInPlay {
  public:
-  // Le VFS est pris en plus du catalogue parce qu'une famille d'effets ne se
-  // décrit pas dans le code du client : celle des effets NOMMÉS, dont la table est
-  // un fichier de l'installation. Elle se lit à la première unité qui en
-  // demande un, et pas au démarrage — la plupart des parties n'en croisent
-  // aucune.
+  // Le VFS est pris en plus du catalogue pour les effets NOMMÉS, dont la table est
+  // un fichier de l'installation. Elle se lit à la première unité qui en demande
+  // un, et pas au démarrage : la plupart des parties n'en croisent aucune.
   EffectsInPlay(ro::render::EffectCatalog& catalog, EffectNodesInPlay& nodes, ro::vfs::Vfs& vfs)
       : catalog_(&catalog), nodes_(&nodes), vfs_(&vfs), classes_(catalog, vfs) {}
 
   // LES CLASSES DU GESTIONNAIRE D'EFFETS : voir `EffectClassesInPlay`.
   [[nodiscard]] EffectClassesInPlay& Classes() noexcept { return classes_; }
+  [[nodiscard]] const EffectClassesInPlay& Classes() const noexcept { return classes_; }
 
   // LES DEUX BASCULES D'EFFET DU JEU — `/effect` et `/mineffect`, réglages 8
   // et 229 du client —, poussées ici et à la troupe procédurale. ⚠ ELLES NE

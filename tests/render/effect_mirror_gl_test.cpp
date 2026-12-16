@@ -15,15 +15,20 @@
 #include <glm/glm.hpp>
 
 #include "ro/formats/image.h"
+#include "ro/formats/spr.h"
+#include "ro/render/actor_sprite.h"
 #include "ro/render/camera.h"
 #include "ro/render/effect_mirror.h"
 #include "ro/render/effect_node_world.h"
 #include "ro/render/effect_renderer.h"
 #include "ro/render/effect_texture_touchup.h"
+#include "ro/render/flame.h"
 #include "ro/render/gl_context.h"
 #include "ro/render/offscreen_target.h"
 #include "ro/render/shore_foam.h"
 #include "ro/render/sprite_billboard.h"
+#include "ro/render/sprite_frame.h"
+#include "ro/render/sprite_renderer.h"
 #include "ro/render/water_depth_map.h"
 #include "ro/render/water_plane.h"
 #include "ro/render/water_reflection.h"
@@ -280,4 +285,72 @@ TEST_CASE("la part noyée et la part émergée d'un lot se peignent chacune de s
   // Au sec, tout se peint après l'eau, et rien avant.
   CHECK(painted(true, std::nullopt) == std::pair(false, false));
   CHECK(painted(false, std::nullopt) == std::pair(true, true));
+}
+
+TEST_CASE("un sprite et une flamme se reflètent, et un corps efface ce qu'il cache",
+          "[render][effect_mirror][snapshot]") {
+  auto context = ro::render::GlContext::CreateHeadless(kSide, kSide);
+  if (!context) SKIP("pas de contexte OpenGL : " + ro::core::Describe(context.error()));
+  // Un carré rouge de vingt unités de haut, les pieds sur l'eau.
+  const std::vector<ro::formats::Image> images = {Plain(kFull, 0, 0)};
+  const ro::formats::SprSprite sheet = ro::formats::SprSprite::FromRgbaFrames(images);
+  constexpr float kHalfWidth = 70.0F;
+  constexpr float kHeight = 140.0F;
+  constexpr std::int32_t kBgraSection = 1;
+  ro::render::SpriteQuad quad;
+  quad.image_index = 0;
+  quad.section = kBgraSection;
+  quad.corners = {glm::vec2{-kHalfWidth, -kHeight}, glm::vec2{kHalfWidth, -kHeight},
+                  glm::vec2{kHalfWidth, 0.0F}, glm::vec2{-kHalfWidth, 0.0F}};
+  ro::render::ComposedActor composed;
+  composed.quads = {quad};
+  composed.sources = {ro::render::SpriteImageKey{&sheet, nullptr, kBgraSection, 0}};
+  ro::render::DrawnActor actor;
+  actor.actor = &composed;
+  actor.ground_position = glm::vec3(0.0F, kWaterLevel, 0.0F);
+  actor.fogged = false;
+  const std::array<ro::render::DrawnActor, 1> actors = {actor};
+  ro::render::DrawnFlame flame;
+  flame.anchor = glm::vec3(0.0F, kWaterLevel + 4.0F, 0.0F);
+  flame.scale = 2.0F;
+  flame.strength = 1.0F;
+  const std::array<ro::render::DrawnFlame, 1> flames = {flame};
+  const ro::render::Camera camera = DivingCamera();
+
+  enum class Scene : std::uint8_t { kSprite, kErased, kFlame };
+  const auto painted = [&](Scene scene) {
+    auto target = ro::render::OffscreenTarget::Create(kSide, kSide);
+    REQUIRE(target.has_value());
+    target->Bind();
+    constexpr std::array<float, 4> kBlack = {0.0F, 0.0F, 0.0F, 1.0F};
+    (**context).ClearBoundTarget(kBlack);
+    auto sprites = ro::render::SpriteRenderer::Create();
+    REQUIRE(sprites.has_value());
+    auto effects = ro::render::EffectRenderer::Create();
+    REQUIRE(effects.has_value());
+    if (scene == Scene::kFlame) {
+      effects->set_mirror(kWaterLevel);
+      effects->DrawFlames(camera, flames, 1.0F);
+    } else {
+      sprites->set_mirror(kWaterLevel);
+      sprites->Draw(camera, actors, 1.0F);
+      if (scene == Scene::kErased) {
+        sprites->set_mirror(kWaterLevel, ro::render::SpriteRenderer::MirrorPass::kErase);
+        sprites->Draw(camera, actors, 1.0F);
+      }
+    }
+    auto image = target->ReadPixels();
+    REQUIRE(image.has_value());
+    // Le reflet à dix unités sous l'eau, et sa place à l'endroit.
+    return std::pair(int{image->pixels[PixelOf(Reflected(10.0F))]},
+                     int{image->pixels[PixelOf(Reflected(-10.0F))]});
+  };
+  const auto [sprite, sprite_upright] = painted(Scene::kSprite);
+  CHECK(sprite > 240);
+  CHECK(sprite_upright == 0);
+  CHECK(painted(Scene::kErased).first == 0);
+  const auto [fire, fire_upright] = painted(Scene::kFlame);
+  CHECK(fire > 20);
+  // Sa lueur, large, en déborde un peu.
+  CHECK(fire > 2 * fire_upright);
 }

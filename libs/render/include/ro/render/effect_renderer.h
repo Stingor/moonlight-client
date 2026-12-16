@@ -282,7 +282,7 @@ class EffectRenderer {
   void DrawFlames(const Camera& camera, std::span<const DrawnFlame> flames, float aspect_ratio,
                   const SceneFog& fog = SceneFog()) {
     if (flames_.has_value()) {
-      flames_->Draw(camera, flames, aspect_ratio, fog);
+      flames_->Draw(camera, flames, aspect_ratio, fog, mirror_level_);
     }
   }
 
@@ -295,7 +295,7 @@ class EffectRenderer {
   void set_water_side(EffectWaterSide side) noexcept { water_side_ = side; }
 
   // PEINT LES EFFETS RETOURNÉS sous le plan d'eau de hauteur `water_level`, tant
-  // qu'un niveau est posé : `Draw` et `DrawWorldQuads` n'en peignent que ce qui
+  // qu'un niveau est posé : `Draw`, `DrawWorldQuads` et `DrawFlames` n'en peignent que ce qui
   // dépasse de l'eau, sans épreuve de profondeur, la couleur pesée par l'alpha.
   // Rien : le monde à l'endroit. Voir `ro/render/effect_mirror.h`.
   void set_mirror(std::optional<float> water_level) noexcept { mirror_level_ = water_level; }

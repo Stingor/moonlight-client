@@ -54,10 +54,12 @@ void BackdropEffects::DrawUnderWater(const ro::render::Camera& camera, float asp
 }
 
 ro::render::MirroredEffectsPaint BackdropEffects::MirrorInWater(
+    ro::render::SpriteRenderer& sprites, const MirroredActors& actors,
     const ro::render::Camera& camera, float aspect_ratio, const ro::render::SceneFog& fog,
     const ro::render::EffectLighting& lighting) {
   if (!renderer_.has_value()) return {};
-  return MirrorEffects(effects_, nodes_, *renderer_, camera, aspect_ratio, fog, lighting);
+  return MirrorEffects(effects_, nodes_, *renderer_, sprites, actors, camera, aspect_ratio, fog,
+                       lighting);
 }
 
 void BackdropEffects::DrawMapEffects(const MapStage& stage, const ro::render::Camera& camera,

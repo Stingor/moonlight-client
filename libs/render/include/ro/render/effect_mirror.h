@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 
 #include <glm/glm.hpp>
 
@@ -18,8 +19,10 @@ namespace ro::render {
 // peindre. Vide : aucun effet ne se reflète.
 using MirroredEffectsPaint = std::function<bool(float water_level)>;
 
-// La symétrie par rapport au plan horizontal de hauteur `water_level`.
-[[nodiscard]] glm::mat4 MirrorAcrossWater(float water_level);
+// La symétrie par rapport au plan horizontal de hauteur `water_level`, et l'œil
+// qu'elle retourne. Sans niveau, rien ne bouge.
+[[nodiscard]] glm::mat4 MirrorAcrossWater(std::optional<float> water_level);
+[[nodiscard]] glm::vec3 MirroredEye(const glm::vec3& eye, std::optional<float> water_level);
 
 // REDRESSE UN COIN DE PANNEAU pour son reflet : le point que l'œil voit au même
 // endroit de l'écran, mais dans le plan VERTICAL qui passe par `foot` et fait

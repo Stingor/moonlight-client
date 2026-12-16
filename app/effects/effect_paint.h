@@ -62,24 +62,38 @@ void PaintClassSpritesBehindActors(
     float aspect_ratio, const ro::render::SceneFog& fog,
     const ro::render::EffectLighting& lighting = ro::render::EffectLighting());
 
-void PaintEffectsUnderStr(EffectsInPlay& effects, EffectNodesInPlay& nodes,
+void PaintEffectsUnderStr(const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
                           const EffectPainters& to);
 // Les fichiers `.str`, puis ce qui se peint juste après eux.
-void PaintStrEffects(EffectsInPlay& effects, EffectNodesInPlay& nodes,
+void PaintStrEffects(const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
                      std::span<const ro::render::DrawnEffect> played, const EffectPainters& to);
 // Le reste : les quads du monde tardifs, les cases de terrain, ce qui passe
 // par-dessus tout, et ce qui se peint en pixels d'écran.
 void PaintEffectsLast(EffectsInPlay& effects, EffectNodesInPlay& nodes, const EffectPainters& to);
 
-// CE QUE L'EAU REFLÈTE DES EFFETS : les fichiers `.str` des trois files et les
-// quads du monde, dans l'ordre où ils se peignent à l'endroit. L'eau se peint
-// avant eux : ce sont donc ceux de l'image précédente. ⚠ Ni les sprites, ni les
-// flammes, ni les cases de terrain, ni les quads d'écran.
+// LES ACTEURS DE L'IMAGE que le reflet des effets regarde. ⚠ DES VUES.
+struct MirroredActors {
+  // Les corps ne se peignent pas : l'eau en tire déjà le reflet de l'image. Ils
+  // cachent ce qui passe derrière eux.
+  std::span<const ro::render::DrawnActor> bodies;
+  // Ce que l'eau ne trouve pas dans l'image : les halos, derrière tout corps,
+  // puis les voiles et les oiseaux, devant.
+  std::span<const ro::render::DrawnActor> halos;
+  std::span<const ro::render::DrawnActor> veils;
+  std::span<const ro::render::DrawnActor> birds;
+};
+
+// CE QUE L'EAU REFLÈTE DES EFFETS : les fichiers `.str` des trois files, les
+// quads du monde, les sprites et les flammes, puis ce que `actors` porte, dans
+// l'ordre où tout se peint à l'endroit. L'eau se peint avant les effets : ce
+// sont donc ceux de l'image précédente. ⚠ Ni les cases de terrain, ni les quads
+// d'écran.
 //
 // ⚠ TOUT EST PRÊTÉ, le temps du dessin de la nappe.
 [[nodiscard]] ro::render::MirroredEffectsPaint MirrorEffects(
     const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
-    ro::render::EffectRenderer& renderer, const ro::render::Camera& camera, float aspect_ratio,
+    ro::render::EffectRenderer& renderer, ro::render::SpriteRenderer& sprites,
+    const MirroredActors& actors, const ro::render::Camera& camera, float aspect_ratio,
     const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting);
 
 // LES LUMIÈRES DES EFFETS que cette image vient de peindre, rangées dans `out`

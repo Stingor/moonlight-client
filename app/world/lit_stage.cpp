@@ -231,7 +231,7 @@ void LitStage::Paint(LitFrame& frame, const ro::render::Camera& camera, float as
   layers.DrawUnderWater(camera, aspect_ratio, frame);
   water_.Draw(camera, aspect_ratio, elapsed_ms, frame.fog,
               frame.sky.light.tint * frame.sky.light.daylight, {},
-              layers.MirrorEffectsInWater(camera, aspect_ratio, frame));
+              layers.MirrorEffectsInWater(camera, aspect_ratio, frame, actors));
   layers.DrawOverWater(camera, aspect_ratio, frame);
   // Les halos sur l'eau mais derrière tout corps, puis les voiles.
   sprites_.Draw(camera, actors.halos, aspect_ratio, SpriteRenderer::Blending::kOver,

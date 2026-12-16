@@ -351,9 +351,12 @@ void ArenaScene::DrawUnderWater(const ro::render::Camera& camera, float aspect_r
 
 ro::render::MirroredEffectsPaint ArenaScene::MirrorEffectsInWater(const ro::render::Camera& camera,
                                                                   float aspect_ratio,
-                                                                  const LitFrame& frame) {
+                                                                  const LitFrame& frame,
+                                                                  const LitActors& actors) {
   if (painting_effects_ == nullptr) return {};
-  return painting_effects_->MirrorInWater(camera, aspect_ratio, frame.fog, frame.effect_lighting());
+  return painting_effects_->MirrorInWater(lit_.sprites(),
+                                          {actors.bodies, actors.halos, actors.veils, {}}, camera,
+                                          aspect_ratio, frame.fog, frame.effect_lighting());
 }
 
 void ArenaScene::DrawOverWater(const ro::render::Camera& /*camera*/, float /*aspect_ratio*/,

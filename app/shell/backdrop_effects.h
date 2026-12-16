@@ -20,6 +20,7 @@
 #include "ro/vfs/vfs.h"
 
 #include "effects/effect_node_view.h"
+#include "effects/effect_paint.h"
 #include "effects/effect_view.h"
 #include "world/actor_footprints.h"
 #include "world/actor_sounds.h"
@@ -67,6 +68,7 @@ class BackdropEffects {
                       const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting);
   // Les effets de l'image précédente, que l'eau reflète. Voir `MirrorEffects`.
   [[nodiscard]] ro::render::MirroredEffectsPaint MirrorInWater(
+      ro::render::SpriteRenderer& sprites, const MirroredActors& actors,
       const ro::render::Camera& camera, float aspect_ratio, const ro::render::SceneFog& fog,
       const ro::render::EffectLighting& lighting);
 

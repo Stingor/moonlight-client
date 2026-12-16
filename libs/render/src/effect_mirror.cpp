@@ -9,11 +9,17 @@ constexpr float kMinimumLevelSight = 0.26F;
 
 }  // namespace
 
-glm::mat4 MirrorAcrossWater(float water_level) {
+glm::mat4 MirrorAcrossWater(std::optional<float> water_level) {
   glm::mat4 mirror(1.0F);
-  mirror[1][1] = -1.0F;
-  mirror[3][1] = 2.0F * water_level;
+  if (water_level.has_value()) {
+    mirror[1][1] = -1.0F;
+    mirror[3][1] = 2.0F * *water_level;
+  }
   return mirror;
+}
+
+glm::vec3 MirroredEye(const glm::vec3& eye, std::optional<float> water_level) {
+  return water_level.has_value() ? glm::vec3(eye.x, 2.0F * *water_level - eye.y, eye.z) : eye;
 }
 
 glm::vec3 StandOnSightLine(const glm::vec3& corner, const glm::vec3& eye, const glm::vec3& foot,

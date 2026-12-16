@@ -1,5 +1,6 @@
 #include "effects/effect_paint.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -68,7 +69,7 @@ void PaintEffectSpriteLot(ro::render::SpriteRenderer& sprites, const ro::render:
 
 // Les SPRITES des nœuds du lot demandé : ceux qui passent sous les `.str`, ou
 // les autres.
-void PaintNodeSprites(EffectNodesInPlay& nodes, const EffectPainters& to, bool before_str) {
+void PaintNodeSprites(const EffectNodesInPlay& nodes, const EffectPainters& to, bool before_str) {
   for (const EffectNodesInPlay::SpriteNodeBatch& lot : nodes.SpriteBatches()) {
     if (lot.paints_before_str != before_str) {
       continue;
@@ -80,7 +81,7 @@ void PaintNodeSprites(EffectNodesInPlay& nodes, const EffectPainters& to, bool b
 
 // LES SPRITES DES CLASSES du lot demandé : ceux qui passent sous les `.str`, ou
 // les autres. Ceux qui passent sous les corps se peignent ailleurs, avant eux.
-void PaintClassSprites(EffectsInPlay& effects, ro::render::SpriteRenderer& sprites,
+void PaintClassSprites(const EffectsInPlay& effects, ro::render::SpriteRenderer& sprites,
                        const ro::render::Camera& camera, float aspect_ratio,
                        const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting,
                        bool behind_actors, bool before_str) {
@@ -152,7 +153,7 @@ ro::render::EffectScatterWorld EffectScatterWorldOf(const MapStage& stage) {
 // naissances. Peindre tous les fichiers avant tous les nœuds couvrait l'éclat
 // de feu de Fire Bolt de la flèche et de l'anneau qui l'ont apporté. Voir
 // `ro::render::EffectRenderWordPaintsBeforeStr`.
-void PaintEffectsUnderStr(EffectsInPlay& effects, EffectNodesInPlay& nodes,
+void PaintEffectsUnderStr(const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
                           const EffectPainters& to) {
   PaintWorldQuads(effects.LaidOnGround(), to, true);
   // LES SOLIDES PLANTÉS AVANT LES SPRITES DES NŒUDS, qui passent dessus.
@@ -173,7 +174,7 @@ void PaintClassSpritesBehindActors(EffectsInPlay& effects, ro::render::SpriteRen
   PaintClassSprites(effects, sprites, camera, aspect_ratio, fog, lighting, true, true);
 }
 
-void PaintStrEffects(EffectsInPlay& effects, EffectNodesInPlay& nodes,
+void PaintStrEffects(const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
                      std::span<const ro::render::DrawnEffect> played, const EffectPainters& to) {
   if (!played.empty()) {
     to.effects->Draw(*to.camera, played, to.aspect_ratio);
@@ -240,36 +241,58 @@ void PaintEffectsLast(EffectsInPlay& effects, EffectNodesInPlay& nodes, const Ef
   }
 }
 
-ro::render::MirroredEffectsPaint MirrorEffects(const EffectsInPlay& effects,
-                                               const EffectNodesInPlay& nodes,
-                                               ro::render::EffectRenderer& renderer,
-                                               const ro::render::Camera& camera, float aspect_ratio,
-                                               const ro::render::SceneFog& fog,
-                                               const ro::render::EffectLighting& lighting) {
-  return [&effects, &nodes, &renderer, &camera, aspect_ratio, &fog, lighting](float water_level) {
+ro::render::MirroredEffectsPaint MirrorEffects(
+    const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
+    ro::render::EffectRenderer& renderer, ro::render::SpriteRenderer& sprites,
+    const MirroredActors& actors, const ro::render::Camera& camera, float aspect_ratio,
+    const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting) {
+  return [&effects, &nodes, &renderer, &sprites, actors, &camera, aspect_ratio, &fog,
+          lighting](float water_level) {
+    using Sprites = ro::render::SpriteRenderer;
     const std::span<const ro::render::DrawnEffect> behind = effects.DrawnBehindActors();
     const std::span<const ro::render::DrawnEffect> among = effects.DrawnAmongActors();
     const std::span<const ro::render::DrawnEffect> over = effects.DrawnOverEverything();
     const std::span<const ro::render::DrawnWorldQuads> laid = effects.LaidOnGround();
     const std::span<const ro::render::DrawnWorldQuads> quads = nodes.WorldQuads();
-    if (behind.empty() && among.empty() && over.empty() && laid.empty() && quads.empty()) {
+    const auto class_sprites = effects.Classes().SpriteBatches();
+    if (behind.empty() && among.empty() && over.empty() && laid.empty() && quads.empty() &&
+        class_sprites.empty() && nodes.SpriteBatches().empty() && nodes.flames().drawn().empty() &&
+        actors.halos.empty() && actors.veils.empty() && actors.birds.empty()) {
       return false;
     }
     EffectPainters to;
+    to.sprites = &sprites;
     to.effects = &renderer;
     to.camera = &camera;
     to.aspect_ratio = aspect_ratio;
     to.fog = fog;
     to.lighting = lighting;
+    const auto paint_actors = [&](std::span<const ro::render::DrawnActor> lot) {
+      PaintEffectSpriteLot(sprites, camera, lot, aspect_ratio, /*additive=*/false,
+                           /*depth_tested=*/true, fog, lighting);
+    };
     renderer.set_mirror(water_level);
+    sprites.set_mirror(water_level);
+    // DERRIÈRE LES CORPS, qui y ouvrent ensuite leur trou.
     renderer.Draw(camera, behind, aspect_ratio);
-    PaintWorldQuads(laid, to, true);
-    PaintWorldQuads(quads, to, true, UnderStrLots::kPlantedSolids);
-    PaintWorldQuads(quads, to, true);
-    renderer.Draw(camera, among, aspect_ratio);
-    PaintWorldQuads(laid, to, false);
+    PaintClassSprites(effects, sprites, camera, aspect_ratio, fog, lighting, true, true);
+    paint_actors(actors.halos);
+    const bool sprites_behind =
+        std::ranges::any_of(class_sprites, &EffectClassesInPlay::SpriteBatch::behind_actors);
+    if (!behind.empty() || !actors.halos.empty() || sprites_behind) {
+      sprites.set_mirror(water_level, Sprites::MirrorPass::kErase);
+      paint_actors(actors.bodies);
+      sprites.set_mirror(water_level);
+    }
+    paint_actors(actors.veils);
+    paint_actors(actors.birds);
+    // LES EFFETS, dans l'ordre de `PaintEffectsUnderStr`, `PaintStrEffects` et
+    // `PaintEffectsLast`.
+    PaintEffectsUnderStr(effects, nodes, to);
+    PaintStrEffects(effects, nodes, among, to);
     PaintWorldQuads(quads, to, false);
     renderer.Draw(camera, over, aspect_ratio);
+    sprites.set_mirror(std::nullopt);
     renderer.set_mirror(std::nullopt);
     return true;
   };

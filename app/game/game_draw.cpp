@@ -427,8 +427,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // LES CORPS ET LEURS OMBRES laissent leur silhouette à l'eau et aux halos.
   paint(scene_actors_.drawn, ro::render::SpriteRenderer::DepthWrite::kOn, Silhouette::kLeft,
         /*shaded=*/true);
-  // LES CHARRETTES, après les corps et avant leurs voiles : opaque, une charrette
-  // écrit sa profondeur comme un corps ; translucide, elle s'en abstient.
+  // LES CHARRETTES : translucide, une charrette n'écrit pas sa profondeur.
   paint(carts,
         settings_->options().graphics().summon_translucent()
             ? ro::render::SpriteRenderer::DepthWrite::kOff
@@ -452,10 +451,12 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
     } else {
       water_ripples_.Clear();
     }
-    water_.Draw(camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight,
-                water_ripples_.Gathered(now_ms),
-                MirrorEffects(*effects_, *effect_nodes_, effect_renderer_, camera_, aspect_ratio_,
-                              fog, effect_lighting));
+    water_.Draw(
+        camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight,
+        water_ripples_.Gathered(now_ms),
+        MirrorEffects(*effects_, *effect_nodes_, effect_renderer_, sprites_,
+                      {scene_actors_.drawn, scene_actors_.behind, scene_actors_.front, falcons},
+                      camera_, aspect_ratio_, fog, effect_lighting));
   }
   DrawMapEffects();
   // LES HALOS ET LES RÉMANENCES, sur l'eau mais DERRIÈRE tout corps, dont ils évitent la
@@ -474,8 +475,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
           ro::render::SpriteRenderer::DepthWrite::kOff);
   }
   paint(scene_actors_.front, ro::render::SpriteRenderer::DepthWrite::kOff);
-  // LES FAUCONS, après les corps et ombrés comme eux : un oiseau translucide
-  // peint avant son maître en serait découpé.
+  // LES FAUCONS APRÈS LES CORPS : translucide, un oiseau en serait découpé.
   paint(falcons, ro::render::SpriteRenderer::DepthWrite::kOff, Silhouette::kIgnored,
         /*shaded=*/true);
   // LA FLÈCHE DE LA CIBLE, un nœud de la scène comme les acteurs qu'elle surmonte.

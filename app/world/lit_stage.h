@@ -112,9 +112,10 @@ class LitLayers {
   virtual void DrawUnderWater(const ro::render::Camera& /*camera*/, float /*aspect_ratio*/,
                               const LitFrame& /*frame*/) {}
   // CE QUE L'EAU REFLÈTE de ses effets : rien par défaut. ⚠ Le peintre rendu ne
-  // sert que le temps de la nappe, et peut prêter `camera` et `frame`.
+  // sert que le temps de la nappe, et peut prêter `camera`, `frame` et `actors`.
   [[nodiscard]] virtual ro::render::MirroredEffectsPaint MirrorEffectsInWater(
-      const ro::render::Camera& /*camera*/, float /*aspect_ratio*/, const LitFrame& /*frame*/) {
+      const ro::render::Camera& /*camera*/, float /*aspect_ratio*/, const LitFrame& /*frame*/,
+      const LitActors& /*actors*/) {
     return {};
   }
   // Sur l'eau, avant les halos : les effets de la carte.

@@ -9,10 +9,14 @@
 #include <glad/glad.h>
 
 #include "ro/render/dye_shader.h"
+#include "ro/render/effect_mirror.h"
 #include "ro/render/fog_shader.h"
 #include "ro/render/point_light_shader.h"
 #include "ro/render/sun_shadow_map.h"
 #include "ro/render/texel_smoothing.h"
+
+#include "effect_blend.h"
+#include "sprite_shader.h"
 
 namespace ro::render {
 namespace {
@@ -29,121 +33,6 @@ std::array<std::uint8_t, 4> Tinted(const std::array<std::uint8_t, 4>& layer,
   }
   return product;
 }
-
-// Aucun éclairage de la carte : un sprite RO porte déjà ses ombres dans ses
-// pixels, et lui appliquer la lumière de la carte le noircirait deux fois. Les
-// lumières ponctuelles, elles, s'ajoutent : sommées aux pieds de l'acteur, ombres
-// comprises, par le nuanceur de sommets.
-constexpr std::string_view kVertexShader = R"GLSL(
-#version 330 core
-layout(location = 0) in vec3 a_position;
-layout(location = 1) in vec2 a_texture_uv;
-layout(location = 2) in vec4 a_tint;
-layout(location = 3) in vec3 a_depth_position;
-// Un pour un acteur que le brouillard prend, zéro sinon.
-layout(location = 4) in float a_fogged;
-// Ce qui s'ajoute à l'inverse de la distance à l'œil : voir `DrawnActor::depth_bias`.
-layout(location = 5) in float a_depth_bias;
-// LE POINT OÙ L'ACTEUR LIT L'OMBRE DU SOLEIL : ses pieds, posés au sol.
-layout(location = 6) in vec3 a_sun_anchor;
-// Le même sommet sur le panneau d'ombre de l'acteur : voir
-// `kSunShadowSpriteFragmentGlsl`.
-layout(location = 7) in vec3 a_sun_panel;
-// Un pour un calque qui reçoit les lumières ponctuelles, zéro pour une ombre ronde.
-layout(location = 8) in float a_point_lit;
-
-uniform mat4 u_view_projection;
-// Ce que la profondeur normalisée gagne par unité d'inverse de distance : le
-// terme constant de la projection.
-uniform float u_depth_per_inverse_distance;
-
-out vec2 v_texture_uv;
-out vec4 v_tint;
-out float v_fog_kept;
-// La part du soleil que l'acteur reçoit, la même pour tout son sprite.
-out float v_sun_visibility;
-out vec3 v_sun_panel;
-// La hauteur sous laquelle le panneau d'ombre ne se lit pas : celle des pieds.
-out float v_sun_floor;
-out vec3 v_point_light;
-
-// Les pieds se lisent un peu au-dessus du sol : à sa hauteur exacte, le sol
-// s'ombrerait lui-même.
-const float kSunAnchorLift = 0.5;
-// LES PIEDS LISENT LES OMBRES PONCTUELLES PLUS PRÈS DE LA LUMIÈRE, en unités du
-// monde : moins d'une case, mais au-delà du panneau que l'acteur lui-même
-// dresse dans la carte, et qui passe par ses pieds.
-const float kPointFootPull = 3.0;
-
-void main() {
-    v_texture_uv = a_texture_uv;
-    v_tint = a_tint;
-    // La FORME vient du panneau face à l'écran ; la PROFONDEUR, d'un panneau
-    // DEBOUT au même endroit — voir sprite_billboard.h. On garde donc x, y et w
-    // du premier, et on remplace z par celui du second, remis à l'échelle de w
-    // pour que la division perspective rende bien sa profondeur à lui.
-    vec4 drawn = u_view_projection * vec4(a_position, 1.0);
-    vec4 upright = u_view_projection * vec4(a_depth_position, 1.0);
-    // Derrière l'œil, la remise à l'échelle n'a pas de sens : on garde alors la
-    // profondeur du quad dessiné, qui est de toute façon hors du champ.
-    float z = upright.w > 0.0001 ? upright.z * drawn.w / upright.w : drawn.z;
-    // La profondeur normalisée est affine en l'inverse de la distance : le biais
-    // s'y ajoute donc multiplié par ce terme, puis remis à l'échelle de w.
-    z += a_depth_bias * u_depth_per_inverse_distance * drawn.w;
-    gl_Position = vec4(drawn.xy, z, drawn.w);
-    v_fog_kept = mix(1.0, FogKeptPart(drawn.w), a_fogged);
-    v_sun_visibility = SunVisibilityAround(a_sun_anchor + vec3(0.0, kSunAnchorLift, 0.0));
-    v_sun_panel = a_sun_panel;
-    v_sun_floor = a_sun_anchor.y + kSunAnchorLift;
-    // LA LUMIÈRE PONCTUELLE, la même pour tout le sprite : lue à ses pieds.
-    v_point_light = a_point_lit *
-                    PointLightingPulled(a_sun_anchor + vec3(0.0, kSunAnchorLift, 0.0), kPointFootPull);
-}
-)GLSL";
-
-constexpr std::string_view kFragmentShader = R"GLSL(
-#version 330 core
-in vec2 v_texture_uv;
-in vec4 v_tint;
-in float v_fog_kept;
-in float v_sun_visibility;
-in vec3 v_sun_panel;
-in float v_sun_floor;
-in vec3 v_point_light;
-
-uniform sampler2D u_texture;
-uniform float u_alpha_floor;
-// Ce que l'ombre du soleil laisse à l'acteur : voir `SunShadowView::sprite_shade`.
-uniform vec3 u_sun_shade;
-// Ce que l'heure du ciel laisse de la lumière de midi : voir `SceneLight::daylight`.
-uniform vec3 u_daylight;
-
-out vec4 frag_color;
-
-void main() {
-    // La teinture d'un sprite né d'un effet de chapeau : voir `dye_shader.h`.
-    // Elle se pose sur l'image déjà lissée : voir `texel_smoothing.h`.
-    vec4 texel = Dyed(SmoothedTexel(u_texture, v_texture_uv) * v_tint);
-    // Les sprites palettisés n'ont qu'un alpha binaire : rejeter les texels
-    // vides évite qu'ils n'écrivent quoi que ce soit, et le mélange traite les
-    // bords adoucis des images BGRA.
-    //
-    // ⚠ LE SEUIL N'EST PAS LE MÊME SELON CE QU'ON ÉCRIT. Voir
-    // `kSpriteDepthAlphaFloor`.
-    if (texel.a < u_alpha_floor) {
-        discard;
-    }
-    // Le décor ombre l'acteur par ses pieds ; les autres acteurs, point par point.
-    // ⚠ JAMAIS SOUS LES PIEDS : le bas du panneau s'enfonce dans le sol, où le
-    // terrain le masquerait, et l'acteur s'ombrerait lui-même.
-    vec3 sun_panel = vec3(v_sun_panel.x, max(v_sun_panel.y, v_sun_floor), v_sun_panel.z);
-    float sun_visibility = v_sun_visibility * ActorVisibilityAt(sun_panel);
-    // LA LUMIÈRE PONCTUELLE S'AJOUTE AU FACTEUR DU JOUR : ni la nuit ni l'ombre
-    // du soleil ne l'assombrissent.
-    texel.rgb *= mix(u_sun_shade, vec3(1.0), sun_visibility) * u_daylight + v_point_light;
-    frag_color = vec4(Fogged(texel.rgb, v_fog_kept), texel.a);
-}
-)GLSL";
 
 // LE SEUIL D'ALPHA DE LA PASSE DE COULEUR : tout ce qui n'est pas franchement
 // vide se peint, bords adoucis compris.
@@ -168,6 +57,9 @@ constexpr float kSpriteDepthAlphaFloor = 0.5F;
 // avec la profondeur au début de chaque image.
 constexpr GLint kBodySilhouetteMark = 1;
 constexpr GLuint kEveryStencilBit = 0xFF;
+
+// Plus bas que tout : hors d'un reflet, aucune hauteur ne se coupe.
+constexpr float kNoLowestHeight = -1.0e9F;
 
 // Six sommets par quad : deux triangles, sans tampon d'index. À quelques
 // calques par personnage, l'économie d'un index ne vaut pas sa complication.
@@ -285,9 +177,9 @@ void SpriteRenderer::Release() noexcept {
 core::Result<SpriteRenderer> SpriteRenderer::Create() {
   auto program = GlProgram::Link(
       WithPointLights(
-          WithFog(WithSunShadow(kVertexShader, kSunShadowSpriteVertexGlsl), kFogVertexGlsl),
+          WithFog(WithSunShadow(kSpriteVertexShader, kSunShadowSpriteVertexGlsl), kFogVertexGlsl),
           kPointLightGlsl),
-      WithFog(WithDye(WithFog(WithSunShadow(kFragmentShader, kSunShadowSpriteFragmentGlsl),
+      WithFog(WithDye(WithFog(WithSunShadow(kSpriteFragmentShader, kSunShadowSpriteFragmentGlsl),
                               kFogFragmentGlsl)),
               TexelSmoothingGlsl()));
   if (!program) {
@@ -377,7 +269,7 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
     return;
   }
   const BillboardBasis basis = MakeBillboardBasis(camera);
-  const glm::vec3 eye = camera.Position();
+  const glm::vec3 eye = MirroredEye(camera.Position(), mirror_level_);
 
   // Du plus LOINTAIN au plus proche, sauf si l'appelant a déjà donné l'ordre —
   // voir `DrawOrder`. L'écriture de profondeur étant coupée, c'est l'ordre de
@@ -413,6 +305,14 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
   if (prepared_.empty()) {
     return;
   }
+  if (mirror_level_.has_value()) {
+    for (PreparedQuad& quad : prepared_) {
+      for (glm::vec3& corner : quad.corners) {
+        corner = StandOnSightLine(corner, camera.Position(), quad.sun_anchor, basis.forward);
+      }
+      quad.depth_corners = quad.corners;
+    }
+  }
   // LES CALQUES ADDITIFS APRÈS TOUS LES AUTRES, dans leur ordre : le client les
   // range dans une file à part, qu'il vide après celles qui recouvrent. Un
   // calque qui recouvre, peint après un calque additif, l'effacerait.
@@ -427,7 +327,7 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
   // ⚠ CE QUI SE LIT PAR-DESSUS LE MONDE NE S'ÉPROUVE PAS CONTRE LUI. Voir
   // `DepthTest` : un nombre de dégâts se pose à l'aplomb d'un acteur, donc à SA
   // profondeur, et la silhouette que l'acteur écrit le découpait.
-  if (depth_test == DepthTest::kOn) {
+  if (depth_test == DepthTest::kOn && !mirror_level_.has_value()) {
     glEnable(GL_DEPTH_TEST);
   } else {
     glDisable(GL_DEPTH_TEST);
@@ -437,7 +337,9 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
 
   program_.Use();
   const glm::mat4 projection = camera.ProjectionMatrix(aspect_ratio);
-  program_.SetMatrix4("u_view_projection", projection * camera.ViewMatrix());
+  program_.SetMatrix4("u_view_projection",
+                      projection * camera.ViewMatrix() * MirrorAcrossWater(mirror_level_));
+  program_.SetFloat("u_lowest_height", mirror_level_.value_or(kNoLowestHeight));
   // Sur une perspective, la profondeur normalisée vaut `a + b / distance` ; `b`
   // est ce terme constant de la dernière colonne.
   constexpr int kTranslationColumn = 3;
@@ -476,7 +378,15 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
       // UN CALQUE ADDITIF NE SE LISSE PAS : ses dégradés de lumière n'ont pas
       // de contour, et le lissage les réduirait en aplats.
       program_.SetFloat("u_smoothing", lot.additive ? 0.0F : smoothing_);
-      glBlendFunc(GL_SRC_ALPHA, lot.additive && !lot.darkened ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+      const bool adds = lot.additive && !lot.darkened;
+      if (mirror_level_.has_value() && mirror_pass_ == MirrorPass::kErase) {
+        // Une lueur n'efface rien.
+        glBlendFunc(GL_ZERO, adds ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+      } else if (mirror_level_.has_value()) {
+        BlendIntoMirror(GL_SRC_ALPHA, adds ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+      } else {
+        glBlendFunc(GL_SRC_ALPHA, adds ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+      }
       prepared_[first].texture->Bind(0);
       glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first * kVerticesPerQuad),
                    static_cast<GLsizei>((end - first) * kVerticesPerQuad));
@@ -652,7 +562,7 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
       if (layered && !silhouettes && drawn.dye.has_value()) {
         prepared_.back().dye = &*drawn.dye;
         prepared_.back().darkened = drawn.dye->darken && prepared_.back().additive;
-        if (tally_ != nullptr && tally_->Counts(drawn.dye)) {
+        if (tally_ != nullptr && !mirror_level_.has_value() && tally_->Counts(drawn.dye)) {
           const SpriteImageKey& key = composed.sources[index];
           auto kept = tallied_images_.find(key);
           if (kept == tallied_images_.end()) {
@@ -675,7 +585,8 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
     // ⚠ ELLE NE SUIT PAS LE DÉCALAGE D'ÉCRAN. Le client la dessine hors de la
     // chaîne de calques où vivent les effets : un corps qui tremble tremble
     // seul, son ombre reste posée.
-    if (drawn->shadow != nullptr && !silhouettes) {
+    // Et l'eau ne la reflète pas : elle est couchée au sol.
+    if (drawn->shadow != nullptr && !silhouettes && !mirror_level_.has_value()) {
       emit(*drawn->shadow, *drawn, glm::vec2(0.0F, 0.0F), false);
     }
     if (drawn->actor != nullptr) {

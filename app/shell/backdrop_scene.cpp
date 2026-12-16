@@ -160,9 +160,11 @@ void BackdropScene::DrawUnderWater(const ro::render::Camera& camera, float aspec
 }
 
 ro::render::MirroredEffectsPaint BackdropScene::MirrorEffectsInWater(
-    const ro::render::Camera& camera, float aspect_ratio, const LitFrame& frame) {
+    const ro::render::Camera& camera, float aspect_ratio, const LitFrame& frame,
+    const LitActors& actors) {
   if (!effects_.has_value()) return {};
-  return effects_->MirrorInWater(camera, aspect_ratio, frame.fog, frame.effect_lighting());
+  return effects_->MirrorInWater(lit_.sprites(), {actors.bodies, actors.halos, actors.veils, {}},
+                                 camera, aspect_ratio, frame.fog, frame.effect_lighting());
 }
 
 void BackdropScene::DrawOverWater(const ro::render::Camera& camera, float aspect_ratio,

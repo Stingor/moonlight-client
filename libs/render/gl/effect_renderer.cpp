@@ -223,14 +223,12 @@ void EffectRenderer::Dye(PreparedQuad& prepared, const EffectDye& dye) {
 }
 
 glm::mat4 EffectRenderer::ViewProjectionOf(const Camera& camera, float aspect_ratio) const {
-  const glm::mat4 upright = camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix();
-  return mirror_level_.has_value() ? upright * MirrorAcrossWater(*mirror_level_) : upright;
+  return camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix() *
+         MirrorAcrossWater(mirror_level_);
 }
 
 glm::vec3 EffectRenderer::EyeOf(const Camera& camera) const {
-  glm::vec3 eye = camera.Position();
-  if (mirror_level_.has_value()) eye.y = 2.0F * *mirror_level_ - eye.y;
-  return eye;
+  return MirroredEye(camera.Position(), mirror_level_);
 }
 
 // Commun aux trois entrées, et il faut qu'il le soit : ce qui suit — la
