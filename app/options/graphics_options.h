@@ -46,6 +46,7 @@ enum class GraphicsRow : int {
   kLavaGlow,
   kRain,
   kPuddles,
+  kSnow,
   kDayNightCycle,
   kFixedSky,
   kFixedSkyHour,
@@ -161,10 +162,13 @@ class GraphicsOptions {
   // dans l'eau. Allumées par défaut. Voir `ro/render/water_ripples.h`.
   [[nodiscard]] bool water_ripples() const noexcept { return water_ripples_; }
   // LA PLUIE que le serveur pose : gouttes, surfaces mouillées et bruit.
-  // Allumée par défaut. Voir `world/rain_stage.h`.
+  // Allumée par défaut. Voir `world/weather_stage.h`.
   [[nodiscard]] bool rain() const noexcept { return rain_; }
   // Les flaques qu'elle laisse, et ce qui s'y reflète. Allumées par défaut.
   [[nodiscard]] bool puddles() const noexcept { return puddles_; }
+  // LA NEIGE QUI TIENT, celle du serveur et celle de Lutie. Allumée par défaut ;
+  // éteinte, les flocons du jeu.
+  [[nodiscard]] bool snow() const noexcept { return snow_; }
   // LES REFLETS DANS L'EAU, BORNÉS : voir `ro/render/water_reflection.h`.
   [[nodiscard]] float water_reflection() const noexcept;
   // LA LAVE ÉCLAIRE : elle rougit le sol, le décor et les corps qui
@@ -271,6 +275,7 @@ class GraphicsOptions {
   bool water_ripples_ = true;
   bool rain_ = true;
   bool puddles_ = true;
+  bool snow_ = true;
   bool lava_glow_ = true;
   bool day_night_cycle_ = false;
   bool fixed_sky_ = false;

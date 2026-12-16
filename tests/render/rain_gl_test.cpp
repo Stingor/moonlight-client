@@ -15,6 +15,7 @@
 #include "ro/render/gl_context.h"
 #include "ro/render/offscreen_target.h"
 #include "ro/render/sky_cover_map.h"
+#include "ro/render/snow_surface_pass.h"
 #include "ro/render/terrain_mesh.h"
 #include "ro/render/terrain_renderer.h"
 #include "ro/render/wet_surface_pass.h"
@@ -99,13 +100,16 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
   REQUIRE(wet.has_value());
 
   const ro::render::Camera camera = LowCamera();
-  const auto painted = [&](float wetness) {
+  auto snow = ro::render::SnowSurfacePass::Create();
+  REQUIRE(snow.has_value());
+  const auto painted = [&](float wetness, float snow_cover = 0.0F) {
     auto target = ro::render::OffscreenTarget::Create(kSide, kSide);
     REQUIRE(target.has_value());
     target->Bind();
     terrain->Draw(camera, ro::render::SceneLight(), 1.0F, {0.0F, 0.0F, 0.0F, 1.0F});
     cover->Refresh(*terrain, mesh, nullptr, nullptr, camera.look_at);
     wet->Apply(camera, 1.0F, *cover, wetness, glm::vec3(1.0F));
+    snow->Apply(camera, 1.0F, *cover, snow_cover, glm::vec3(1.0F));
     auto image = target->ReadPixels();
     REQUIRE(image.has_value());
     return std::move(*image);
@@ -121,4 +125,10 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
   // Le dessus du toit, lui, se mouille.
   const glm::vec3 roof(60.0F, kRoofHeight, 0.0F);
   CHECK(RedAt(soaked, roof) < RedAt(dry, roof));
+
+  // ET LA NEIGE BLANCHIT aux mêmes endroits.
+  const ro::formats::Image white = painted(0.0F, 1.0F);
+  CHECK(RedAt(white, sheltered) == RedAt(dry, sheltered));
+  CHECK(RedAt(white, open) > RedAt(dry, open) + 40);
+  CHECK(RedAt(white, roof) > RedAt(dry, roof) + 40);
 }

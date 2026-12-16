@@ -17,9 +17,9 @@
 #include "world/actor_models.h"
 #include "world/decor_veil_view.h"
 #include "world/night_light_view.h"
-#include "world/rain_stage.h"
 #include "world/scene_graphics.h"
 #include "world/server_sky_hour.h"
+#include "world/weather_stage.h"
 
 namespace moonclient {
 
@@ -29,13 +29,17 @@ bool Game::SunShadowsAsked(const ro::render::TerrainStages& stages) const {
 }
 
 ro::render::SkyLight Game::SkyOfFrame(std::uint32_t now_ms) {
-  // L'AVERSE ASSOMBRIT la carte et allège les ombres, quelle que soit l'heure.
-  pieces_.rain->Update(world_, *stage_,
-                       settings_->options().graphics().rain() && settings_->options().sky_shown() &&
-                           !MapClosedToSky(),
-                       now_ms);
+  // LE MAUVAIS TEMPS ASSOMBRIT la carte, quelle que soit l'heure.
+  const GraphicsOptions& graphics = settings_->options().graphics();
+  const bool open_sky = settings_->options().sky_shown() && !MapClosedToSky();
+  pieces_.weather->Update(
+      world_, *stage_, {.rain = graphics.rain() && open_sky, .snow = graphics.snow() && open_sky},
+      now_ms);
+  if (effects_.has_value()) {
+    effects_->NoticeSnowOnMap(graphics.snow());
+  }
   ro::render::SkyLight sky = DrySkyOfFrame(now_ms);
-  sky.light.tint *= pieces_.rain->sky_tint();
+  sky.light.tint *= pieces_.weather->sky_tint();
   return sky;
 }
 

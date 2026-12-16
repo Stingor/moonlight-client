@@ -1,0 +1,98 @@
+#pragma once
+
+#include <cstdint>
+#include <future>
+#include <optional>
+#include <string>
+
+#include <glm/glm.hpp>
+
+#include "ro/audio/audio_engine.h"
+#include "ro/render/camera.h"
+#include "ro/render/model_renderer.h"
+#include "ro/render/puddle_map.h"
+#include "ro/render/puddle_pass.h"
+#include "ro/render/rain_clock.h"
+#include "ro/render/rain_renderer.h"
+#include "ro/render/sky_cover_map.h"
+#include "ro/render/snow_clock.h"
+#include "ro/render/snow_renderer.h"
+#include "ro/render/snow_surface_pass.h"
+#include "ro/render/terrain_renderer.h"
+#include "ro/render/wet_surface_pass.h"
+#include "ro/sim/world_fwd.h"
+
+#include "world/map_stage.h"
+
+namespace moonclient {
+
+// LE TEMPS D'UNE CARTE : ce que le serveur annonce, ce qui tombe, ce qui se mouille
+// ou blanchit, et le bruit que cela fait. La neige vient aussi de la carte
+// elle-même : il neige toujours à Lutie.
+//
+// ⚠ UN PILOTE QUI REFUSE UNE PIÈCE laisse jouer par temps sec, sans la retenter.
+class WeatherStage {
+ public:
+  // CE QUE LE JOUEUR VEUT VOIR de ce temps ; rien sur une carte fermée au ciel.
+  struct Wanted {
+    bool rain = false;
+    bool snow = false;
+  };
+  // LE TEMPS DE CETTE IMAGE. Une carte où il pleut ou neige déjà s'ouvre trempée,
+  // ou blanche.
+  void Update(const ro::sim::World& world, const MapStage& stage, Wanted wanted,
+              std::uint32_t now_ms);
+  void Forget();
+
+  // Il tombe quelque chose, ou le sol en garde la trace : la scène demande alors sa
+  // cible.
+  [[nodiscard]] bool active() const noexcept {
+    return !refused_ && (rain_.active() || snow_.active());
+  }
+  // Ce que ce ciel laisse de la lumière du jour.
+  [[nodiscard]] glm::vec3 sky_tint() const {
+    return ro::render::RainSkyTint(rain_.strength()) * ro::render::SnowSkyTint(snow_.strength());
+  }
+
+  // APRÈS LE SOL ET LE DÉCOR, avant les corps. `models` nul : un décor caché.
+  void CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
+                     const ro::render::TerrainRenderer& terrain,
+                     const ro::render::ModelRenderer* models, const ro::render::ModelClock* clock,
+                     const glm::vec3& sky_light);
+  // APRÈS LES CORPS, qui s'y reflètent, et avant les effets.
+  void DrawPuddles(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
+                   const glm::vec3& sky_light, std::uint32_t now_ms);
+  // APRÈS LES CORPS ET LES EFFETS : gouttes et flocons.
+  void DrawFalling(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
+                   const glm::vec3& sky_light, std::uint32_t now_ms);
+  // Le bruit, relancé avant que le précédent ne s'achève.
+  void Hear(ro::audio::AudioEngine& audio, std::uint32_t now_ms);
+
+ private:
+  // Les pièces du dessin, montées au premier mauvais temps.
+  struct Pieces {
+    ro::render::SkyCoverMap cover;
+    ro::render::WetSurfacePass surfaces;
+    ro::render::RainRenderer drops;
+    ro::render::PuddlePass puddles;
+    ro::render::SnowSurfacePass snow;
+    ro::render::SnowRenderer flakes;
+  };
+  [[nodiscard]] bool Mount();
+
+  ro::render::RainClock rain_;
+  ro::render::SnowClock snow_;
+  std::optional<Pieces> pieces_;
+  bool refused_ = false;
+  // La carte en cours, et l'heure où elle s'est ouverte.
+  std::string map_name_;
+  std::uint32_t opened_ms_ = 0;
+  std::optional<std::uint32_t> last_sound_ms_;
+  // LES FLAQUES DE LA CARTE se calculent à sa première averse, hors du fil de
+  // l'image : elles paraissent quand elles sont prêtes. ⚠ LE CALCUL NE REGARDE
+  // QUE SA COPIE DU SOL : la carte peut partir sans lui.
+  std::future<ro::render::PuddleMap> filling_;
+  bool puddles_asked_ = false;
+};
+
+}  // namespace moonclient

@@ -108,11 +108,16 @@ void EffectsInPlay::Notice(const ro::sim::World& world, const MapStage& stage,
                            ro::sim::WalkPlanner& planner) {
   for (const auto& [id, actor] : world.actors()) {
     for (const ro::sim::PlayedEffect& played : actor.effects) {
-      // LE TEMPS QU'IL FAIT se peint avec la carte : voir `RainStage`.
-      if (played.id == ro::sim::kRainWeatherEffect && id == world.player_id()) {
+      const auto key = std::pair{id, played.id};
+      // LE TEMPS QU'IL FAIT se peint avec la carte : voir `WeatherStage`. Une neige
+      // que le joueur ne veut plus ainsi rejoue les flocons du jeu.
+      if (id == world.player_id() && (played.id == ro::sim::kRainWeatherEffect ||
+                                      (played.id == ro::sim::kSnowWeatherEffect && snow_on_map_))) {
+        if (per_map_.noticed.erase(key) != 0) {
+          StopById(played.id, id);
+        }
         continue;
       }
-      const auto key = std::pair{id, played.id};
       const auto seen = per_map_.noticed.find(key);
       if (seen != per_map_.noticed.end() && seen->second == played.since_ms) {
         continue;

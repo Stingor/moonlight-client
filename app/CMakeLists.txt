@@ -1180,9 +1180,9 @@ add_library(moonclient_graphics STATIC
     world/map_editor_sprites.cpp
     world/map_editor_vertices.cpp
     world/map_sprites.cpp
-    world/rain_stage.cpp
     world/scene_graphics.cpp
-    world/server_sky_hour.cpp)
+    world/server_sky_hour.cpp
+    world/weather_stage.cpp)
 
 target_link_libraries(moonclient_graphics
     PUBLIC ro_audio ro_core ro_formats ro_net ro_sim ro_vfs ro_render ro_ui moonclient_display

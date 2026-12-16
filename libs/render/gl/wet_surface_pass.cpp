@@ -7,28 +7,17 @@
 
 #include <glad/glad.h>
 
+#include "scene_surface_glsl.h"
+
 namespace ro::render {
 namespace {
 
 constexpr std::string_view kVersion = "#version 330 core\n";
 
-// Le triangle plein écran, déduit du rang du sommet.
-constexpr std::string_view kVertexShader = R"GLSL(
-void main() {
-    vec2 corner = vec2(float((gl_VertexID & 1) << 2), float((gl_VertexID & 2) << 1));
-    gl_Position = vec4(corner - 1.0, 0.0, 1.0);
-}
-)GLSL";
-constexpr int kFullScreenVertices = 3;
-
 // LE MÉLANGE PREND DEUX PARTS : la couleur de l'image se multiplie par l'alpha
 // du fragment — ce que l'eau fonce —, et sa couleur s'y ajoute — ce qu'elle
 // renvoie du ciel.
 constexpr std::string_view kFragmentShader = R"GLSL(
-uniform sampler2D u_depth;
-uniform mat4 u_inverse_view_projection;
-uniform vec3 u_eye;
-uniform vec2 u_origin;
 uniform float u_wetness;
 uniform vec3 u_sky_light;
 
@@ -42,50 +31,22 @@ const float kWallShare = 0.4;
 const float kPatchSize = 9.0;
 const vec3 kSkyColor = vec3(0.62, 0.70, 0.80);
 const float kSheen = 0.5;
-
-vec3 WorldAt(ivec2 texel) {
-    ivec2 size = textureSize(u_depth, 0);
-    ivec2 held = clamp(texel, ivec2(0), size - 1);
-    float depth = texelFetch(u_depth, held, 0).r;
-    vec4 clip = vec4((vec2(held) + 0.5) / vec2(size) * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
-    vec4 world = u_inverse_view_projection * clip;
-    return world.xyz / world.w;
-}
-
-// Des deux voisins d'un axe, celui de la MÊME surface : le plus proche.
-vec3 Along(vec3 here, ivec2 texel, ivec2 axis) {
-    vec3 after = WorldAt(texel + axis) - here;
-    vec3 before = here - WorldAt(texel - axis);
-    return dot(after, after) < dot(before, before) ? after : before;
-}
-
-float Hash(vec2 cell) {
-    vec3 mixed = fract(vec3(cell.xyx) * 0.1031);
-    mixed += dot(mixed, mixed.yzx + 33.33);
-    return fract((mixed.x + mixed.y) * mixed.z);
-}
-
-float Patches(vec2 point) {
-    vec2 cell = floor(point);
-    vec2 share = smoothstep(0.0, 1.0, point - cell);
-    return mix(mix(Hash(cell), Hash(cell + vec2(1.0, 0.0)), share.x),
-               mix(Hash(cell + vec2(0.0, 1.0)), Hash(cell + vec2(1.0, 1.0)), share.x), share.y);
-}
+// Sur quelle largeur le bord d'un abri s'estompe, en unités du monde.
+const float kShelterEdge = 4.0;
 
 void main() {
-    ivec2 texel = ivec2(gl_FragCoord.xy - u_origin);
+    ivec2 texel = ivec2(gl_FragCoord.xy);
     if (texelFetch(u_depth, texel, 0).r >= 1.0) {
         discard;
     }
     vec3 world = WorldAt(texel);
-    vec3 normal = normalize(cross(Along(world, texel, ivec2(1, 0)), Along(world, texel, ivec2(0, 1))));
+    vec3 normal = NormalAt(world, texel);
     vec3 toward_eye = normalize(u_eye - world);
-    normal = dot(normal, toward_eye) < 0.0 ? -normal : normal;
 
     // IL SE MOUILLE ET SÈCHE PAR TACHES, au lieu de foncer d'un bloc.
     float patches = 0.65 * Patches(world.xz / kPatchSize) + 0.35 * Patches(world.xz / kPatchSize * 3.1);
     float soaked = smoothstep(patches * 0.7, patches * 0.7 + 0.3, u_wetness);
-    float wet = soaked * SkyExposure(world) * mix(kWallShare, 1.0, smoothstep(0.1, 0.6, normal.y));
+    float wet = soaked * SkyExposure(world, normal, kShelterEdge) * mix(kWallShare, 1.0, smoothstep(0.1, 0.6, normal.y));
     if (wet <= 0.0) {
         discard;
     }
@@ -140,9 +101,9 @@ void WetSurfacePass::Release() noexcept {
 }
 
 core::Result<WetSurfacePass> WetSurfacePass::Create() {
-  auto program = GlProgram::Link(
-      std::string(kVersion) + std::string(kVertexShader),
-      std::string(kVersion) + std::string(kSkyCoverGlsl) + std::string(kFragmentShader));
+  auto program = GlProgram::Link(std::string(kFullScreenVertexGlsl),
+                                 std::string(kVersion) + std::string(kSkyCoverGlsl) +
+                                     std::string(kSceneSurfaceGlsl) + std::string(kFragmentShader));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -220,12 +181,11 @@ void WetSurfacePass::Apply(const Camera& camera, float aspect_ratio, const SkyCo
   program_.SetMatrix4("u_inverse_view_projection",
                       glm::inverse(camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix()));
   program_.SetVector3("u_eye", camera.Position());
-  program_.SetVector2("u_origin", glm::vec2(0.0F));
   program_.SetFloat("u_wetness", wetness);
   program_.SetVector3("u_sky_light", sky_light);
   cover.SetUniforms(program_, kCoverUnit);
   glBindVertexArray(vertex_array_);
-  glDrawArrays(GL_TRIANGLES, 0, kFullScreenVertices);
+  glDrawArrays(GL_TRIANGLES, 0, kFullScreenVertexCount);
 
   glBindVertexArray(0);
   glBindTexture(GL_TEXTURE_2D, 0);

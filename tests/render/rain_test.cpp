@@ -9,6 +9,7 @@
 
 #include "ro/render/rain_clock.h"
 #include "ro/render/sky_cover_map.h"
+#include "ro/render/snow_clock.h"
 
 using Catch::Approx;
 
@@ -66,4 +67,28 @@ TEST_CASE("vue du ciel, la surface la plus haute est la plus proche", "[rain]") 
   // Les bords du carré, et le sens des deux axes.
   CHECK(project(100.0F + ro::render::kSkyCoverHalfSide, 0.0F, -40.0F).x == Approx(1.0F));
   CHECK(project(100.0F, 0.0F, -40.0F + ro::render::kSkyCoverHalfSide).y == Approx(1.0F));
+}
+
+TEST_CASE("la neige tient, puis fond, et la pluie la chasse", "[rain]") {
+  const auto ms = [](float value) { return static_cast<std::uint32_t>(value); };
+  ro::render::SnowClock clock;
+  clock.Advance(true, 0.0F, 1000);
+  clock.Advance(true, 0.0F, 1000 + ms(ro::render::kSnowRiseMs));
+  CHECK(clock.strength() == 1.0F);
+  // Les flocons sont là bien avant le voile.
+  CHECK(clock.cover() < 0.1F);
+  clock.SettleInSnow(100000);
+  CHECK(clock.cover() == 1.0F);
+
+  ro::render::SnowClock dry = clock;
+  ro::render::SnowClock rained = clock;
+  dry.Advance(false, 0.0F, 100000 + ms(ro::render::kSnowFallMs));
+  rained.Advance(false, 0.0F, 100000 + ms(ro::render::kSnowFallMs));
+  const std::uint32_t later = 100000 + ms(ro::render::kSnowFallMs + ro::render::kSnowMeltMs / 4.0F);
+  dry.Advance(false, 0.0F, later);
+  rained.Advance(false, 1.0F, later);
+  CHECK(dry.cover() > 0.6F);
+  CHECK(rained.cover() == 0.0F);
+  dry.Advance(false, 0.0F, later + ms(ro::render::kSnowMeltMs));
+  CHECK_FALSE(dry.active());
 }

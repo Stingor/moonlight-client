@@ -110,9 +110,9 @@ FrameOutcome ApplyWorldSkillFrame(const Frame& frame, sim::World& world, std::ui
         // numéro montre est l'affaire de la table de l'exécutable.
         //
         // 🔴 SAUF LE TEMPS QU'IL FAIT, qui dure tant que le serveur ne le retire
-        // pas : le plafond des effets portés ne doit pas arrêter la pluie.
+        // pas : le plafond des effets portés ne doit pas l'arrêter.
         const bool noted =
-            packet.effect_id == sim::kRainWeatherEffect
+            sim::IsWeatherEffect(packet.effect_id)
                 ? world.RecordLastingEffect(packet.actor_id, packet.effect_id, now_ms)
                 : world.RecordEffect(packet.actor_id, packet.effect_id, now_ms);
         return noted ? FrameOutcome::kApplied : FrameOutcome::kIgnored;

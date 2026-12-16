@@ -1,6 +1,7 @@
 // LES EFFETS DE LA CARTE : ses objets d'effet levés, avancés et peints, et ce
 // que ses semeurs lancent.
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -10,6 +11,7 @@
 #include "ro/render/grey_world.h"
 #include "ro/render/map_effect_lots.h"
 #include "ro/render/map_effect_math.h"
+#include "ro/render/map_weather.h"
 #include "ro/sim/actor.h"
 
 #include "game/game.h"
@@ -38,7 +40,12 @@ void Game::RaiseMapSky(std::uint32_t now_ms) {
   const bool sky_cut = !options.sky_shown();
   const bool hide_sky =
       sky_cut || ro::render::GreyWorldHidesMapEffects(options.pages().grey_world->look());
-  const bool hide_weather = sky_cut;
+  // LA NEIGE DE LA CARTE se peint avec elle quand le joueur le veut : voir
+  // `WeatherStage`. Sinon, ce sont les flocons du jeu.
+  const bool hide_weather =
+      sky_cut || (options.graphics().snow() &&
+                  std::ranges::find(stage_->scene.weather_effects, ro::render::kSnowEffect) !=
+                      stage_->scene.weather_effects.end());
   if (sky_raised_ && hide_sky == sky_hidden_ && hide_weather == weather_hidden_) {
     return;
   }

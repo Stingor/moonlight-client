@@ -41,6 +41,7 @@ constexpr const char* kWaterDepthKey = "water_depth_tint";
 constexpr const char* kWaterRipplesKey = "water_ripples";
 constexpr const char* kRainKey = "rain";
 constexpr const char* kPuddlesKey = "rain_puddles";
+constexpr const char* kSnowKey = "settling_snow";
 constexpr const char* kWaterReflectionKey = "render_water_reflection";
 // Les reflets se bornent plus bas que les autres effets : voir `kStrengthMax`.
 constexpr ro::render::PostFxRange kWaterReflectionRange{ro::render::kEffectRange.lowest,
@@ -203,6 +204,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   into.Declare(kWaterRipplesKey, &water_ripples_);
   into.Declare(kRainKey, &rain_);
   into.Declare(kPuddlesKey, &puddles_);
+  into.Declare(kSnowKey, &snow_);
   into.Declare(kLavaGlowKey, &lava_glow_);
   into.Declare(kDayNightCycleKey, &day_night_cycle_);
   into.Declare(kFixedSkyKey, &fixed_sky_);
@@ -371,6 +373,13 @@ void GraphicsOptions::Compose() {
                          nullptr, puddles_));
   rows_.back().indented = true;
   rows_.back().disabled = !rain_;
+  rows_.push_back(
+      Toggle(GraphicsRow::kSnow, Tr("Neige qui tient"),
+             Tr("Quand il neige, un voile blanc s'épaissit sur le sol, les toits et les "
+                "arbres, moins sur les pentes, et fond quelques minutes après. Ce qui "
+                "est à l'abri reste nu.\n\nÉteinte, ce sont les flocons du client "
+                "d'origine, qui ne se posent pas."),
+             nullptr, snow_));
   rows_.push_back(Toggle(GraphicsRow::kDayNightCycle, Tr("Cycle jour/nuit"),
                          Tr("Le soleil, puis la lune, suivent l'heure qu'il fait sur le serveur : "
                             "lumière du matin, du midi et du soir, puis une nuit plus sombre et "
@@ -607,6 +616,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kPuddles:
       puddles_ = asked.on;
+      break;
+    case GraphicsRow::kSnow:
+      snow_ = asked.on;
       break;
     case GraphicsRow::kDayNightCycle:
       day_night_cycle_ = asked.on;

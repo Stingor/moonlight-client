@@ -601,6 +601,7 @@ add_library(ro_render STATIC
     src/puddle_map.cpp
     src/rain_clock.cpp
     src/sky_cover_frame.cpp
+    src/snow_clock.cpp
     src/effect_scene.cpp
     src/emotion.cpp
     src/sprite_catalog.cpp
@@ -700,6 +701,8 @@ add_library(ro_render_gl STATIC
     gl/puddle_pass.cpp
     gl/rain_renderer.cpp
     gl/sky_cover_map.cpp
+    gl/snow_renderer.cpp
+    gl/snow_surface_pass.cpp
     gl/water_effect_mirror.cpp
     gl/water_renderer.cpp
     gl/water_renderer_foam.cpp

@@ -26906,6 +26906,12 @@ tr: Charcos
 fr: L'eau de pluie s'amasse dans les creux du sol, jamais sur une pente. Les flaques renvoient le ciel, le décor et les personnages, se rident sous les gouttes et mettent quelques minutes à sécher.\n\nLa carte graphique travaille davantage tant qu'il en reste.
 tr: El agua de lluvia se acumula en los huecos del suelo, nunca en una pendiente. Los charcos reflejan el cielo, el decorado y los personajes, se rizan bajo las gotas y tardan unos minutos en secarse.\n\nLa tarjeta gráfica trabaja más mientras quede alguno.
 
+fr: Neige qui tient
+tr: Nieve que cuaja
+
+fr: Quand il neige, un voile blanc s'épaissit sur le sol, les toits et les arbres, moins sur les pentes, et fond quelques minutes après. Ce qui est à l'abri reste nu.\n\nÉteinte, ce sont les flocons du client d'origine, qui ne se posent pas.
+tr: Cuando nieva, un manto blanco se espesa sobre el suelo, los tejados y los árboles, menos en las pendientes, y se derrite unos minutos después. Lo que está a cubierto sigue desnudo.\n\nApagada, son los copos del cliente original, que no se posan.
+
 fr: Reflets dans l'eau
 tr: Reflejos en el agua
 

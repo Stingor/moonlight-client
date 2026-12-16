@@ -57,9 +57,9 @@
 #include "world/music_player_stage.h"
 #include "world/overlay_view.h"
 #include "world/pick_box_view.h"
-#include "world/rain_stage.h"
 #include "world/scene_graphics.h"
 #include "world/screen_overlays.h"
+#include "world/weather_stage.h"
 
 namespace moonclient {
 
@@ -114,9 +114,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   const ro::render::PostFxSettings post_fx = graphics.post_fx();
   const ro::render::DrawableSize surface = gl_->drawable_size();
   models_.SetWind(graphics.foliage_wind(), ro::render::FoliageWindSeconds(now_ms));
-  if (!scene_post_.Begin(
-          surface.width, surface.height, graphics.scene_target(),
-          graphics.scene_passes_wanted() || pieces_.rain->active() || spin_blur_frame_.active())) {
+  if (!scene_post_.Begin(surface.width, surface.height, graphics.scene_target(),
+                         graphics.scene_passes_wanted() || pieces_.weather->active() ||
+                             spin_blur_frame_.active())) {
     gl_->BindForDisplay();
   }
   // 🔴 ET REPEINT DANS LA FENÊTRE À CHAQUE SORTIE, erreur comprise : ce qui se
@@ -264,8 +264,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   }
   // LES CREUX DU SOL ET DES MODÈLES, avant tout ce qui se peint par-dessus.
   ambient_occlusion_.Apply(camera_.ProjectionMatrix(aspect_ratio_), graphics.ambient_occlusion());
-  pieces_.rain->WetSurfaces(camera_, aspect_ratio_, *stage_, terrain_,
-                            models_shown ? &models_ : nullptr, &model_clock_, sky.light.tint);
+  pieces_.weather->CoverSurfaces(camera_, aspect_ratio_, *stage_, terrain_,
+                                 models_shown ? &models_ : nullptr, &model_clock_, sky.light.tint);
 
   // LA CASE QUE LE CADRE MARQUE : figée sous l'emprise d'une unité au sol.
   const bool over_unit =
@@ -382,7 +382,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // l'heure du ciel baisse — ⚠ la nuit du serveur n'assombrit pas les corps. La
   // matière des effets prend la lumière du décor : voir `EffectLighting`.
   const glm::vec3 body_daylight =
-      (sky.body_shown ? sky.light.daylight : glm::vec3(1.0F)) * pieces_.rain->sky_tint();
+      (sky.body_shown ? sky.light.daylight : glm::vec3(1.0F)) * pieces_.weather->sky_tint();
   const ro::render::EffectLighting effect_lighting{
       .light = sky.light, .sun = sun, .points = &points};
   const auto paint = [this, &fog, &sun, &body_daylight, &points](
@@ -446,8 +446,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   paint(projectiles.GroundShadows(sun_asked), ro::render::SpriteRenderer::DepthWrite::kOff,
         Silhouette::kIgnored, /*shaded=*/true);
   if (graphics.puddles()) {
-    pieces_.rain->DrawPuddles(camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight,
-                              now_ms);
+    pieces_.weather->DrawPuddles(camera_, aspect_ratio_, *stage_,
+                                 sky.light.tint * sky.light.daylight, now_ms);
   }
   // 🔴 LA NAPPE D'EAU APRÈS LES CORPS, LEURS OMBRES ET LES CHARRETTES : éprouvée contre
   // la profondeur qu'ils ont écrite, elle recouvre ce qui est SOUS sa surface — les pieds
@@ -512,7 +512,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   if (audio_.sound_audible()) {
     actor_sounds_->Hear(scene, scene_actors_.drawn, scene_actors_.ids);
     actor_sounds_->HearMapAmbience(scene);
-    pieces_.rain->Hear(audio_, now_ms);
+    pieces_.weather->Hear(audio_, now_ms);
   }
 
   RaiseMapSky(now_ms);
@@ -541,8 +541,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   }
   SettleActorEffects(world_, effects_->TakeActorEffects());
   ShadeVoid(sky);
-  pieces_.rain->DrawDrops(camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight,
-                          now_ms);
+  pieces_.weather->DrawFalling(camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight,
+                               now_ms);
   // LE DÉCOR VOILÉ DEVANT LE JOUEUR, et les faces mêlées du décor, sur tout ce
   // qui est peint derrière.
   if (models_shown) {

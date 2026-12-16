@@ -83,9 +83,10 @@ class EffectsInPlay {
   // OUTRE : cent quatorze identifiants restent visibles même coupés.
   [[nodiscard]] bool ShowsEffect(std::uint32_t effect_id) const;
 
-  // Vrai quand `/mineffect` est posé : certaines compétences choisissent alors
-  // leur variante allégée.
+  // Vrai sous `/mineffect` : certaines compétences prennent leur variante allégée.
   [[nodiscard]] bool MinimalEffects() const { return minimal_effects_; }
+  // La neige se peint avec la carte : ses flocons se taisent.
+  void NoticeSnowOnMap(bool drawn) noexcept { snow_on_map_ = drawn; }
 
   // Vrai quand `/effect` est posé, liste blanche À PART : c'est ce que la
   // météo d'une carte lit pour savoir si elle se lève.
@@ -110,8 +111,7 @@ class EffectsInPlay {
   // Repère les effets que le monde porte depuis le dernier passage, et lance
   // ceux qu'il sait nommer.
   //
-  // Le monde ne garde qu'un NUMÉRO ; c'est ici qu'il devient un fichier, par la
-  // table des effets du client d'origine.
+  // Le monde ne garde qu'un NUMÉRO, que la table du client d'origine nomme ici.
   //
   // Un numéro que cette table ne nomme pas est PROCÉDURAL — le client le
   // dessine en code —, et il a désormais sa chance : les patrons de nœuds sont
@@ -697,6 +697,7 @@ class EffectsInPlay {
   // coupé. Voir `gamesettings.lub`, entrées [3] et [36].
   bool effects_shown_ = true;
   bool minimal_effects_ = false;
+  bool snow_on_map_ = false;
   std::uint32_t player_id_ = 0;
   ro::render::EffectCatalog* catalog_ = nullptr;
   // Les effets PROCÉDURAUX, qui n'ont pas de fichier. Le même répartiteur

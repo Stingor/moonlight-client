@@ -97,20 +97,26 @@ float SkyCoverHeight(vec2 world_xz) {
 // Sous cet écart, en unités du monde, un point EST la surface que le ciel voit.
 const float kSkyCoverTolerance = 2.5;
 
-float SkyExposure(vec3 world) {
+// LA PART DE CIEL D'UN POINT, moyennée sur `radius` unités autour de lui : le bord
+// d'un abri s'estompe d'autant. `normal` dit la pente de la surface, dont les
+// voisins d'amont sont plus hauts sans l'abriter.
+float SkyExposure(vec3 world, vec3 normal, float radius) {
     if (!SkyCoverHolds(SkyCoverUv(world.xz))) {
         return 1.0;
     }
-    float texel = 2.0 * u_sky_cover_square.z / float(textureSize(u_sky_cover, 0).x);
+    vec2 climb = clamp(-normal.xz / max(normal.y, 0.2), vec2(-2.5), vec2(2.5));
+    float turn = fract(sin(dot(floor(world.xz * 2.0), vec2(12.9898, 78.233))) * 43758.5453) * 6.2832;
+    const int kSamples = 16;
     float open = 0.0;
-    for (int row = -1; row <= 1; ++row) {
-        for (int column = -1; column <= 1; ++column) {
-            vec2 near = world.xz + vec2(float(column), float(row)) * texel * 1.5;
-            open += 1.0 - smoothstep(kSkyCoverTolerance, kSkyCoverTolerance * 2.0,
-                                     SkyCoverHeight(near) - world.y);
-        }
+    for (int index = 0; index < kSamples; ++index) {
+        float angle = turn + float(index) * 2.39996;
+        vec2 away = vec2(cos(angle), sin(angle)) * radius *
+                    sqrt((float(index) + 0.5) / float(kSamples));
+        float own_height = world.y + dot(climb, away);
+        open += 1.0 - smoothstep(kSkyCoverTolerance, kSkyCoverTolerance * 2.0,
+                                 SkyCoverHeight(world.xz + away) - own_height);
     }
-    return open / 9.0;
+    return open / float(kSamples);
 }
 )GLSL";
 

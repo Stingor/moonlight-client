@@ -120,7 +120,6 @@
 #include "world/overlay_view.h"
 #include "world/player_report.h"
 #include "world/quest_marker_view.h"
-#include "world/rain_stage.h"
 #include "world/rank_notices.h"
 #include "world/ranking_board.h"
 #include "world/reputation_board.h"
@@ -128,6 +127,7 @@
 #include "world/skill_refusal_report.h"
 #include "world/sleep_bubbles_view.h"
 #include "world/staff_roster.h"
+#include "world/weather_stage.h"
 
 namespace moonclient {
 

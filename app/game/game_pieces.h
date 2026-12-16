@@ -149,7 +149,6 @@ class QuestStage;
 class RankNotices;
 class RankingBoard;
 class RecommendedCatalog;
-class RainStage;
 class RepairStage;
 class ReputationBoard;
 class ReputationBook;
@@ -164,6 +163,7 @@ class SurfaceAnnouncer;
 class TalkboxStage;
 class TrackerStage;
 class TradeStages;
+class WeatherStage;
 class WhisperStage;
 
 struct SignboardStyle;
@@ -234,8 +234,8 @@ struct GamePieces {
   // LES SPRITES DE DÉCOR du document d'édition de la carte : voir
   // `world/map_sprites.h`. Composés par la garde-robe, sans elle rien.
   Held<MapSprites> map_sprites;
-  // LA PLUIE que le serveur pose sur la carte : voir `world/rain_stage.h`.
-  Held<RainStage> rain;
+  // LA PLUIE ET LA NEIGE de la carte : voir `world/weather_stage.h`.
+  Held<WeatherStage> weather;
   // LA LISTE DES CHARRETTES, et les images de ses boutons, lues à la première
   // liste qui les montre.
   Held<CartChoiceStage> cart_choice;

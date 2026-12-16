@@ -42,6 +42,8 @@ out vec4 frag_color;
 
 // Le sol de l'image est à cette distance de celui de la carte, au plus.
 const float kGroundTolerance = 1.0;
+// Sur quelle largeur le bord d'un abri s'estompe, en unités du monde.
+const float kShelterEdge = 4.0;
 // La profondeur où le bord d'une flaque commence, et où elle est franche.
 const float kEdgeStart = 0.01;
 const float kEdgeEnd = 0.09;
@@ -113,7 +115,7 @@ void main() {
     if (shown <= 0.0) {
         discard;
     }
-    shown *= SkyExposure(world);
+    shown *= SkyExposure(world, vec3(0.0, 1.0, 0.0), kShelterEdge);
 
     vec3 ripples = u_rain > 0.0 ? RipplesAt(world.xz) : vec3(0.0);
     vec3 mirrored_at = world + vec3(ripples.x, 0.0, ripples.y) * kRippleBend;
