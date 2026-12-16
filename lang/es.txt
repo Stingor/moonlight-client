@@ -23851,6 +23851,9 @@ tr: voz cerrada
 fr: Pause pendant la saisie
 tr: Pausa al escribir
 
+fr: Pause quand la fenêtre perd le focus
+tr: Pausa cuando la ventana pierde el foco
+
 fr: Aucun joueur bloqué ne porte ce nom.
 tr: Ningún jugador bloqueado tiene ese nombre.
 

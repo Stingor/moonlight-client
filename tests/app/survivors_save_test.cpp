@@ -50,6 +50,7 @@ constexpr std::uint16_t kKnightClass = 2;
                           .show_measures = true,
                           .horde_sun_shadows = true,
                           .pause_while_typing = false,
+                          .pause_on_focus_loss = false,
                           .presence_shown = false,
                           .class_id = kKnightClass,
                           .objective_skill_id = kColdBolt};
@@ -197,6 +198,7 @@ TEST_CASE("Carnet survivors : les réglages, un champ illisible garde son défau
                                     "  show_measures: true\n"
                                     "  horde_sun_shadows: [1, 2]\n"
                                     "  pause_while_typing: [1]\n"
+                                    "  pause_on_focus_loss: [1]\n"
                                     "  presence_shown: oui\n"
                                     "  first_skill_id: 70000\n"
                                     "  inconnue: 1\n")
@@ -206,6 +208,8 @@ TEST_CASE("Carnet survivors : les réglages, un champ illisible garde son défau
   CHECK_FALSE(read.horde_sun_shadows);
   // La pause pendant la saisie est mise par défaut.
   CHECK(read.pause_while_typing);
+  // Celle de la perte du focus aussi.
+  CHECK(read.pause_on_focus_loss);
   // La partie se montre aux autres par défaut.
   CHECK(read.presence_shown);
   CHECK(read.objective_skill_id == 0);

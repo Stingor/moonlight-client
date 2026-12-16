@@ -51,15 +51,18 @@ namespace moonclient {
 inline constexpr std::string_view kSurvivorsSaveFileName = "survivors.yml";
 
 // Les réglages du mode : « Effets réduits », « Afficher les mesures »,
-// « Ombres du soleil de la horde », « Pause pendant la saisie », « Montrer
-// ma partie aux autres » et le dernier premier bolt choisi. Ils
-// restent hors des réglages du client.
+// « Ombres du soleil de la horde », « Pause pendant la saisie », « Pause quand
+// la fenêtre perd le focus », « Montrer ma partie aux autres » et le dernier premier bolt choisi.
+// Ils restent hors des réglages du client.
 struct SurvivorsOptions {
   bool reduced_effects = false;
   bool show_measures = false;
   bool horde_sun_shadows = false;
   // Une ligne de conversation qu'on écrit met la partie en pause.
   bool pause_while_typing = true;
+  // Une autre application passée devant met la partie en pause. Sans elle, la
+  // partie continue, touches et souris relâchées.
+  bool pause_on_focus_loss = true;
   // Les autres joueurs voient la partie en cours : voir
   // `SurvivorsPresenceMode`.
   bool presence_shown = true;

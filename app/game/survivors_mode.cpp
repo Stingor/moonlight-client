@@ -116,7 +116,7 @@ SurvivorsIntent SurvivorsMode::IntentOf(const SurvivorsStage& stage,
   intent.heading =
       HeadingOf(route_.keys(), aim, arena_.has_value() ? arena_->camera().yaw_degrees : 0.0F);
   intent.escape = gestures.escape;
-  intent.focus_lost = gestures.focus_lost;
+  intent.focus_lost = gestures.focus_lost && options_.pause_on_focus_loss;
   intent.world_alert = report.pauses();
   intent.typing = context.typing && options_.pause_while_typing;
   intent.resume = ask_.pause.resume;
@@ -140,6 +140,9 @@ void SurvivorsMode::ApplyOptions(const ro::ui::SurvivorsPauseAsk& asked,
   if (asked.horde_sun_shadows.has_value()) options_.horde_sun_shadows = *asked.horde_sun_shadows;
   if (asked.pause_while_typing.has_value()) {
     options_.pause_while_typing = *asked.pause_while_typing;
+  }
+  if (asked.pause_on_focus_loss.has_value()) {
+    options_.pause_on_focus_loss = *asked.pause_on_focus_loss;
   }
   if (asked.presence_shown.has_value()) options_.presence_shown = *asked.presence_shown;
   if (options_ == before) return;

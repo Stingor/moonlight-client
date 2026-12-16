@@ -23851,6 +23851,9 @@ tr: voice off
 fr: Pause pendant la saisie
 tr: Pause while typing
 
+fr: Pause quand la fenêtre perd le focus
+tr: Pause when the window loses focus
+
 fr: Aucun joueur bloqué ne porte ce nom.
 tr: No blocked player has that name.
 

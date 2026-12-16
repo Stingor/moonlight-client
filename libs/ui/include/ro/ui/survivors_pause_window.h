@@ -49,6 +49,7 @@ struct SurvivorsPauseView {
   bool show_measures = false;
   bool horde_sun_shadows = false;
   bool pause_while_typing = false;
+  bool pause_on_focus_loss = false;
   bool presence_shown = false;
   std::span<const SurvivorsMeasureRow> measures;
   std::span<const SurvivorsCountRow> counts;
@@ -72,6 +73,7 @@ struct SurvivorsPauseAsk {
   std::optional<bool> show_measures;
   std::optional<bool> horde_sun_shadows;
   std::optional<bool> pause_while_typing;
+  std::optional<bool> pause_on_focus_loss;
   std::optional<bool> presence_shown;
 };
 
