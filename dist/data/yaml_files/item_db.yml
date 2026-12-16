@@ -49671,7 +49671,7 @@ Body:
       hateffect(HAT_EF_ANGEL_FLUTTERING,false);
   - Id: 5980
     AegisName: C_Classical_Fhat
-    Name: C Classical Fhat
+    Name: Costume Classical Fhat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1381
@@ -107645,7 +107645,7 @@ Body:
     View: 1303
   - Id: 20221
     AegisName: C_Eyes_Of_Ifrit
-    Name: C Eyes Of Ifrit
+    Name: Costume Eyes Of Ifrit
     Type: Armor
     Locations: {Costume_Head: true}
     View: 886
@@ -108714,7 +108714,7 @@ Body:
     View: 939
   - Id: 20397
     AegisName: C_Jakk
-    Name: C Jack
+    Name: Costume Jack
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1415
@@ -124854,7 +124854,7 @@ Body:
     View: 1567
   - Id: 31154
     AegisName: C_Cap
-    Name: C Cap
+    Name: Costume Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 14
@@ -124974,7 +124974,7 @@ Body:
     View: 419
   - Id: 31174
     AegisName: C_Suspicious_Bread_Bag
-    Name: C Suspicious Bread Bag
+    Name: Costume Suspicious Bread Bag
     Type: Armor
     Locations: {Costume_Head: true}
     View: 429
@@ -124986,7 +124986,7 @@ Body:
     View: 755
   - Id: 31176
     AegisName: C_Looking
-    Name: C Looking
+    Name: Costume Looking
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1577
@@ -124998,7 +124998,7 @@ Body:
     View: 1578
   - Id: 31178
     AegisName: C_Fire_Muffler
-    Name: C Fire Muffler
+    Name: Costume Fire Muffler
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1579
@@ -125010,7 +125010,7 @@ Body:
     View: 1580
   - Id: 31180
     AegisName: C_King_Sura_Headband
-    Name: C King Sura Headband
+    Name: Costume King Sura Headband
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1581
@@ -125106,7 +125106,7 @@ Body:
     View: 1592
   - Id: 31196
     AegisName: C_JP_EV12
-    Name: C Drooping Chuni Penguin
+    Name: Costume Drooping Chuni Penguin
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1596
@@ -125118,13 +125118,13 @@ Body:
     View: 1598
   - Id: 31198
     AegisName: C_Octopus_Hat
-    Name: C Octopus Hat
+    Name: Costume Octopus Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 538
   - Id: 31199
     AegisName: C_Weird_Beard
-    Name: C Weird Beard
+    Name: Costume Weird Beard
     Type: Armor
     Locations: {Costume_Head: true}
     View: 21
@@ -125136,337 +125136,337 @@ Body:
     View: 1599
   - Id: 31201
     AegisName: C_Royal_Rabbit_Crown
-    Name: C Royal Rabbit Crown
+    Name: Costume Royal Rabbit Crown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1600
   - Id: 31202
     AegisName: C_Dog_Officer
-    Name: C Dog Officer
+    Name: Costume Dog Officer
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1601
   - Id: 31203
     AegisName: C_Charcoal_Stove
-    Name: C Charcoal Stove
+    Name: Costume Charcoal Stove
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1602
   - Id: 31204
     AegisName: C_Drooping_White_Cat
-    Name: C Drooping White Cat
+    Name: Costume Drooping White Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 378
   - Id: 31205
     AegisName: C_Large_Orc_Hero_Helm
-    Name: C Large Orc Hero Helm
+    Name: Costume Large Orc Hero Helm
     Type: Armor
     Locations: {Costume_Head: true}
     View: 381
   - Id: 31206
     AegisName: C_Rune_Hairband
-    Name: C Rune Hairband
+    Name: Costume Rune Hairband
     Type: Armor
     Locations: {Costume_Head: true}
     View: 564
   - Id: 31207
     AegisName: C_Dokkebi_Mask
-    Name: C Dokkebi Mask
+    Name: Costume Dokkebi Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 689
   - Id: 31208
     AegisName: C_Straight_Long_YL
-    Name: C Straight_Long Yellow
+    Name: Costume Straight_Long Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1603
   - Id: 31209
     AegisName: C_Straight_Long_WH
-    Name: C Straight Long White
+    Name: Costume Straight Long White
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1604
   - Id: 31210
     AegisName: C_Side_Pigtail_BU
-    Name: C Side Pigtail Blue
+    Name: Costume Side Pigtail Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1605
   - Id: 31211
     AegisName: C_Side_Pigtail_RD
-    Name: C Side Pigtail Red
+    Name: Costume Side Pigtail Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1606
   - Id: 31212
     AegisName: C_Side_Pigtail_YL
-    Name: C Side Pigtail Yellow
+    Name: Costume Side Pigtail Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1607
   - Id: 31213
     AegisName: C_Side_Pigtail_GN
-    Name: C Side Pigtail Green
+    Name: Costume Side Pigtail Green
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1608
   - Id: 31214
     AegisName: C_Side_Pigtail_BL
-    Name: C Side Pigtail Black
+    Name: Costume Side Pigtail Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1609
   - Id: 31215
     AegisName: C_Side_Pigtail_WH
-    Name: C Side Pigtail White
+    Name: Costume Side Pigtail White
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1610
   - Id: 31216
     AegisName: C_Side_Pigtail_OM
-    Name: C Side Pigtail Brown
+    Name: Costume Side Pigtail Brown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1611
   - Id: 31217
     AegisName: C_Side_Pigtail_PP
-    Name: C Side Pigtail Purple
+    Name: Costume Side Pigtail Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1612
   - Id: 31218
     AegisName: C_Low_Pony_BU
-    Name: C Low Pony Blue
+    Name: Costume Low Pony Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1613
   - Id: 31219
     AegisName: C_Low_Pony_RD
-    Name: C Low Pony Red
+    Name: Costume Low Pony Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1614
   - Id: 31220
     AegisName: C_Low_Pony_YL
-    Name: C Low Pony Yellow
+    Name: Costume Low Pony Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1615
   - Id: 31221
     AegisName: C_Low_Pony_GN
-    Name: C Low Pony Green
+    Name: Costume Low Pony Green
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1616
   - Id: 31222
     AegisName: C_Low_Pony_BL
-    Name: C Low Pony Black
+    Name: Costume Low Pony Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1617
   - Id: 31223
     AegisName: C_Low_Pony_WH
-    Name: C Low Pony White
+    Name: Costume Low Pony White
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1618
   - Id: 31224
     AegisName: C_Low_Pony_OM
-    Name: C Low Pony Brown
+    Name: Costume Low Pony Brown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1619
   - Id: 31225
     AegisName: C_Low_Pony_PP
-    Name: C Low Pony Purple
+    Name: Costume Low Pony Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1620
   - Id: 31226
     AegisName: C_Long_Twin_BU
-    Name: C Long Twin Blue
+    Name: Costume Long Twin Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1621
   - Id: 31227
     AegisName: C_Long_Twin_RD
-    Name: C Long Twin Red
+    Name: Costume Long Twin Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1622
   - Id: 31228
     AegisName: C_Long_Twin_YL
-    Name: C Long Twin Yellow
+    Name: Costume Long Twin Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1623
   - Id: 31229
     AegisName: C_Long_Twin_GN
-    Name: C Long Twin Yellow
+    Name: Costume Long Twin Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1624
   - Id: 31230
     AegisName: C_Long_Twin_BL
-    Name: C Long Twin Yellow
+    Name: Costume Long Twin Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1625
   - Id: 31231
     AegisName: C_Long_Twin_WH
-    Name: C Long Twin Yellow
+    Name: Costume Long Twin Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1626
   - Id: 31232
     AegisName: C_Long_Twin_OM
-    Name: C Long Twin Yellow
+    Name: Costume Long Twin Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1627
   - Id: 31233
     AegisName: C_Long_Twin_PP
-    Name: C Long Twin Yellow
+    Name: Costume Long Twin Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1628
   - Id: 31234
     AegisName: C_Persica
-    Name: C Persica
+    Name: Costume Persica
     Type: Armor
     Locations: {Costume_Head: true}
     View: 659
   - Id: 31235
     AegisName: C_Large_Ribbon_Muffler_Mid
-    Name: C Large Ribbon Muffler Mid
+    Name: Costume Large Ribbon Muffler Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1312
   - Id: 31236
     AegisName: C_Vicious_Mind_Aura_Mid
-    Name: C Vicious Mind Aura Mid
+    Name: Costume Vicious Mind Aura Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1267
   - Id: 31237
     AegisName: C_Pale_Yellow_Ribbon_Lower
-    Name: C Pale Yellow Ribbon Lower
+    Name: Costume Pale Yellow Ribbon Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1474
   - Id: 31238
     AegisName: C_True_Love_Upper
-    Name: C True Love Upper
+    Name: Costume True Love Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 489
   - Id: 31239
     AegisName: C_Love_Rabbit_Hood_Upper
-    Name: C Love Rabbit Hood Upper
+    Name: Costume Love Rabbit Hood Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 549
   - Id: 31240
     AegisName: C_Whisper_Mask_
-    Name: C Whisper Mask Upper
+    Name: Costume Whisper Mask Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 321
   - Id: 31241
     AegisName: C_Burning_Sun_Lower
-    Name: C Burning Sun Lower
+    Name: Costume Burning Sun Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 654
   - Id: 31242
     AegisName: C_Anubis_Helm_
-    Name: C Anubis Hat Upper
+    Name: Costume Anubis Hat Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 485
   - Id: 31243
     AegisName: C_Tongue_Mask_Mid
-    Name: C Tongue Mask Mid
+    Name: Costume Tongue Mask Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 253
   - Id: 31244
     AegisName: C_Skymet_
-    Name: C Skymet Upper
+    Name: Costume Skymet Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 868
   - Id: 31245
     AegisName: C_Cherry
-    Name: C Cherry
+    Name: Costume Cherry
     Type: Armor
     Locations: {Costume_Head: true}
     View: 602
   - Id: 31246
     AegisName: C_Humming_Bird
-    Name: C Humming Bird
+    Name: Costume Humming Bird
     Type: Armor
     Locations: {Costume_Head: true}
     View: 702
   - Id: 31247
     AegisName: C_Hippo_Hat
-    Name: C Hippo Hat
+    Name: Costume Hippo Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 859
   - Id: 31248
     AegisName: C_Isabella_Red_Ears
-    Name: C Isabella Red Ears
+    Name: Costume Isabella Red Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1030
   - Id: 31249
     AegisName: C_Rabbit_Hopping
-    Name: C Hopping Rabbit
+    Name: Costume Hopping Rabbit
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1635
   - Id: 31250
     AegisName: C_Wonderful_Beast_Ear
-    Name: C Wonderful Beast Ears
+    Name: Costume Wonderful Beast Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1636
   - Id: 31251
     AegisName: C_Cat_Mouth
-    Name: C Cats Mouth
+    Name: Costume Cats Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1637
   - Id: 31252
     AegisName: C_Cat_Ear_Hat_White
-    Name: C White Cat Ears Hat
+    Name: Costume White Cat Ears Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1638
   - Id: 31253
     AegisName: C_Rinzu_Helmet
-    Name: C Rinzu Helmet
+    Name: Costume Rinzu Helmet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 548
   - Id: 31254
     AegisName: C_Red_Hare_Hat
-    Name: C Red Hare Hat
+    Name: Costume Red Hare Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1631
   - Id: 31255
     AegisName: C_Sweet_Helmet
-    Name: C Sweet Helmet
+    Name: Costume Sweet Helmet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1374
   - Id: 31256
     AegisName: C_Jaguar_Mask
-    Name: C Jaguar Mask
+    Name: Costume Jaguar Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 530
@@ -125484,193 +125484,193 @@ Body:
     View: 1633
   - Id: 31260
     AegisName: C_Observer_J
-    Name: C Observer
+    Name: Costume Observer
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1639
   - Id: 31261
     AegisName: C_Soda_in_Mouth
-    Name: C Soda in Mouth
+    Name: Costume Soda in Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1643
   - Id: 31262
     AegisName: C_Disposable_3D_Glasses
-    Name: C Disposable 3D Glasses
+    Name: Costume Disposable 3D Glasses
     Type: Armor
     Locations: {Costume_Head: true}
     View: 661
   - Id: 31263
     AegisName: C_Disposable_Popcorn_Hat
-    Name: C Disposable Popcorn Hat
+    Name: Costume Disposable Popcorn Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 415
   - Id: 31264
     AegisName: C_Wings_of_Protector_Lower
-    Name: C Wings of Protector Lower
+    Name: Costume Wings of Protector Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 990
   - Id: 31265
     AegisName: C_Straight_Pony_Blue_Mid
-    Name: C Straight Pony Blue Mid
+    Name: Costume Straight Pony Blue Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1394
   - Id: 31266
     AegisName: C_Straight_Pony_Red_Mid
-    Name: C Straight Pony Red Mid
+    Name: Costume Straight Pony Red Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1392
   - Id: 31267
     AegisName: C_Straight_Pony_Yellow_Mid
-    Name: C Straight Pony Yellow Mid
+    Name: Costume Straight Pony Yellow Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1389
   - Id: 31268
     AegisName: C_Straight_Pony_Green_Mid
-    Name: C Straight_Pony Green Mid
+    Name: Costume Straight_Pony Green Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1390
   - Id: 31269
     AegisName: C_Straight_Pony_Black_Mid
-    Name: C Straight Pony Black Mid
+    Name: Costume Straight Pony Black Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1371
   - Id: 31270
     AegisName: C_Straight_Pony_White_Mid
-    Name: C Straight Pony White Mid
+    Name: Costume Straight Pony White Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1395
   - Id: 31271
     AegisName: C_Straight_Pony_Crimson_Mid
-    Name: C Straight Pony Crimson Mid
+    Name: Costume Straight Pony Crimson Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1393
   - Id: 31272
     AegisName: C_Straight_Pony_Purple_Mid
-    Name: C Straight Pony Purple Mid
+    Name: Costume Straight Pony Purple Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1391
   - Id: 31273
     AegisName: C_Cowlick_Blue_Mid
-    Name: C Cowlick Blue Mid
+    Name: Costume Cowlick Blue Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1387
   - Id: 31274
     AegisName: C_Cowlick_Red_Mid
-    Name: C Cowlick Red Mid
+    Name: Costume Cowlick Red Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1385
   - Id: 31275
     AegisName: C_Cowlick_Yellow_Mid
-    Name: C Cowlick Yellow Mid
+    Name: Costume Cowlick Yellow Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1382
   - Id: 31276
     AegisName: C_Cowlick_Green_Mid
-    Name: C Cowlick Green Mid
+    Name: Costume Cowlick Green Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1383
   - Id: 31277
     AegisName: C_Cowlick_Black_Mid
-    Name: C Cowlick Black Mid
+    Name: Costume Cowlick Black Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1372
   - Id: 31278
     AegisName: C_Cowlick_White_Mid
-    Name: C Cowlick White Mid
+    Name: Costume Cowlick White Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1388
   - Id: 31279
     AegisName: C_Cowlick_Crimson_Mid
-    Name: C Cowlick Crimson Mid
+    Name: Costume Cowlick Crimson Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1386
   - Id: 31280
     AegisName: C_Cowlick_Purple_Mid
-    Name: C Cowlick Purple Mid
+    Name: Costume Cowlick Purple Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1384
   - Id: 31281
     AegisName: C_Loose_Wave_Twin_Blue_Mid
-    Name: C Loose Wave Twin Blue Mid
+    Name: Costume Loose Wave Twin Blue Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1401
   - Id: 31282
     AegisName: C_Loose_Wave_Twin_Red_Mid
-    Name: C Loose Wave Twin Red Mid
+    Name: Costume Loose Wave Twin Red Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1399
   - Id: 31283
     AegisName: C_Loose_Wave_Twin_Yellow_Mid
-    Name: C Loose Wave Twin Yellow Mid
+    Name: Costume Loose Wave Twin Yellow Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1396
   - Id: 31284
     AegisName: C_Loose_Wave_Twin_Green_Mid
-    Name: C Loose Wave Twin Green Mid
+    Name: Costume Loose Wave Twin Green Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1397
   - Id: 31285
     AegisName: C_Loose_Wave_Twin_Black_Mid
-    Name: C Loose Wave Twin Black Mid
+    Name: Costume Loose Wave Twin Black Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1373
   - Id: 31286
     AegisName: C_Loose_Wave_Twin_White_Mid
-    Name: C Loose Wave Twin White Mid
+    Name: Costume Loose Wave Twin White Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1402
   - Id: 31287
     AegisName: C_Loose_Wave_Twin_Crimson_Mid
-    Name: C Loose Wave Twin Crimson Mid
+    Name: Costume Loose Wave Twin Crimson Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1400
   - Id: 31288
     AegisName: C_Loose_Wave_Twin_Purple_Mid
-    Name: C Loose Wave Twin Purple Mid
+    Name: Costume Loose Wave Twin Purple Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1398
   - Id: 31289
     AegisName: C_Black_Wing_Ears_Lower
-    Name: C Black Wing Ears Lower
+    Name: Costume Black Wing Ears Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1336
   - Id: 31290
     AegisName: C_Angels_Feather_Cap
-    Name: C Angels Feather Cap
+    Name: Costume Angels Feather Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 929
   - Id: 31291
     AegisName: C_Devils_Feather_Cap
-    Name: C Devils Feather Cap
+    Name: Costume Devils Feather Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 930
@@ -125681,73 +125681,73 @@ Body:
     Locations: {Costume_Head: true}
   - Id: 31293
     AegisName: C_Kings_Crown_Purple
-    Name: C Crown of Ancient King Purple
+    Name: Costume Crown of Ancient King Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1651
   - Id: 31294
     AegisName: C_Jirant_Circlet_Red
-    Name: C Jirant Circlet Red
+    Name: Costume Jirant Circlet Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1652
   - Id: 31295
     AegisName: C_Red_Wing_Hat
-    Name: C Red Wing Hat
+    Name: Costume Red Wing Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 613
   - Id: 31296
     AegisName: C_Strawberry_in_Mouth
-    Name: C Strawberry in Mouth
+    Name: Costume Strawberry in Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 861
   - Id: 31297
     AegisName: C_Fruit_of_Love
-    Name: C Fruit of Love
+    Name: Costume Fruit of Love
     Type: Armor
     Locations: {Costume_Head: true}
     View: 140
   - Id: 31298
     AegisName: C_Sepia_Parade_Hat
-    Name: C Sepia Parade Hat
+    Name: Costume Sepia Parade Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 682
   - Id: 31299
     AegisName: C_White_Rabbit
-    Name: C White Rabbit
+    Name: Costume White Rabbit
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1656
   - Id: 31300
     AegisName: C_Warm_Cat_Muffler
-    Name: C Warm Cat Muffler
+    Name: Costume Warm Cat Muffler
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1657
   - Id: 31301
     AegisName: C_Blinking_Eyes
-    Name: C Blinking Eyes
+    Name: Costume Blinking Eyes
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1658
   - Id: 31302
     AegisName: C_Black_Magenta_Ribbon
-    Name: C Black Magenta Ribbon
+    Name: Costume Black Magenta Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1659
   - Id: 31303
     AegisName: C_Black_Ramen_Hat_
-    Name: C Black Ramen Hat
+    Name: Costume Black Ramen Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1338
   - Id: 31304
     AegisName: C_Summer_Fan
-    Name: C Summer Fan
+    Name: Costume Summer Fan
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1051
@@ -125759,61 +125759,61 @@ Body:
     View: 1666
   - Id: 31306
     AegisName: C_Toucan_Hat
-    Name: C Toucan Hat
+    Name: Costume Toucan Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 528
   - Id: 31307
     AegisName: C_Violet_Macaw
-    Name: C Violet Macaw
+    Name: Costume Violet Macaw
     Type: Armor
     Locations: {Costume_Head: true}
     View: 656
   - Id: 31308
     AegisName: C_Protect_Feathers
-    Name: C Protect Feathers
+    Name: Costume Protect Feathers
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1232
   - Id: 31309
     AegisName: C_Pure_White_Marching_Hat
-    Name: C Pure White Marching Hat
+    Name: Costume Pure White Marching Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1470
   - Id: 31310
     AegisName: C_666_Black_Elven_Ears
-    Name: C 666 Black_ Elven Ears
+    Name: Costume 666 Black_ Elven Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 498
   - Id: 31311
     AegisName: C_Dolor_Thanatos_Mask
-    Name: C Dolor Thanatos Mask
+    Name: Costume Dolor Thanatos Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 666
   - Id: 31312
     AegisName: C_Hades_Helm
-    Name: C Hades Helm
+    Name: Costume Hades Helm
     Type: Armor
     Locations: {Costume_Head: true}
     View: 523
   - Id: 31313
     AegisName: C_FallenAngelWingEar
-    Name: C Fallen Angel Wing Ears
+    Name: Costume Fallen Angel Wing Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1662
   - Id: 31314
     AegisName: C_Ghost_Holiday
-    Name: C Ghost Holiday
+    Name: Costume Ghost Holiday
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1663
   - Id: 31315
     AegisName: C_Stall_Of_Angel
-    Name: C Stall of Angel
+    Name: Costume Stall of Angel
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1664
@@ -125829,7 +125829,7 @@ Body:
       hateffect(HAT_EF_C_FLUTTERBUTTERFLY_BL,false);
   - Id: 31317
     AegisName: C_15th_Anniversary_Wing
-    Name: C 15th Anniversary Wing
+    Name: Costume 15th Anniversary Wing
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1660
@@ -125841,31 +125841,31 @@ Body:
     View: 1092
   - Id: 31319
     AegisName: C_Summer_Fan_
-    Name: C Summer Fan
+    Name: Costume Summer Fan
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1051
   - Id: 31320
     AegisName: C_Pinwheel_Hat
-    Name: C Pinwheel Hat
+    Name: Costume Pinwheel Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 456
   - Id: 31321
     AegisName: C_Shining_Sunflower
-    Name: C Shining Sunflower
+    Name: Costume Shining Sunflower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 681
   - Id: 31322
     AegisName: C_Candy_Hat
-    Name: C Candy Hat
+    Name: Costume Candy Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 853
   - Id: 31323
     AegisName: C_Yellow_Hunting_Cap
-    Name: C Yellow Hunting Cap
+    Name: Costume Yellow Hunting Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 484
@@ -125877,7 +125877,7 @@ Body:
     View: 1672
   - Id: 31325
     AegisName: C_Queen_Scarabas_Helmet
-    Name: C Queen Scarabas Helmet
+    Name: Costume Queen Scarabas Helmet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1231
@@ -125887,19 +125887,19 @@ Body:
       hateffect(HAT_EF_QSCARABA,false);
   - Id: 31326
     AegisName: C_Rolf_Von_Ziege_666_II
-    Name: C Rolf Von Ziege 666 II
+    Name: Costume Rolf Von Ziege 666 II
     Type: Armor
     Locations: {Costume_Head: true}
     View: 946
   - Id: 31327
     AegisName: C_Wood_Goblins_Nose
-    Name: C Wood Goblins Nose
+    Name: Costume Wood Goblins Nose
     Type: Armor
     Locations: {Costume_Head: true}
     View: 737
   - Id: 31328
     AegisName: C_Faceworm_Eggshell
-    Name: C Faceworm Eggshell
+    Name: Costume Faceworm Eggshell
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1356
@@ -125917,7 +125917,7 @@ Body:
     View: 1674
   - Id: 31331
     AegisName: C_Chung_E_Shinyon_Cap
-    Name: C Chung e Shinyon Cap
+    Name: Costume Chung e Shinyon Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1675
@@ -126149,7 +126149,7 @@ Body:
     View: 1270
   - Id: 31368
     AegisName: C_Harvest_Festa_Hat
-    Name: C Thanksgiving Memorial Hat
+    Name: Costume Thanksgiving Memorial Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1677
@@ -126179,49 +126179,49 @@ Body:
     View: 358
   - Id: 31373
     AegisName: C_Crown_of_Ancient_king
-    Name: C Crown of Ancient king
+    Name: Costume Crown of Ancient king
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1412
   - Id: 31374
     AegisName: C_Explosion_gum
-    Name: C Explosion gum
+    Name: Costume Explosion gum
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1414
   - Id: 31375
     AegisName: C_Mystic_Eye
-    Name: C Mystic Eye
+    Name: Costume Mystic Eye
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1490
   - Id: 31376
     AegisName: C_Ancient_Dragon_Coronet_Purple
-    Name: C Ancient Dragon Coronet Purple
+    Name: Costume Ancient Dragon Coronet Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1680
   - Id: 31377
     AegisName: C_Glastheim_Obeserver
-    Name: C Glastheim Obeserver
+    Name: Costume Glastheim Obeserver
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1041
   - Id: 31378
     AegisName: C_Catharina_Von_Brad_60th
-    Name: C Catharina Von Brad 60th
+    Name: Costume Catharina Von Brad 60th
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1527
   - Id: 31379
     AegisName: C_Drama_Clockwork
-    Name: C Wind-Up Key
+    Name: Costume Wind-Up Key
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1335
   - Id: 31380
     AegisName: C_Crow
-    Name: C Crow
+    Name: Costume Crow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1035
@@ -126257,13 +126257,13 @@ Body:
     View: 1685
   - Id: 31386
     AegisName: C_Survive_Orb
-    Name: C Survive Orb
+    Name: Costume Survive Orb
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1488
   - Id: 31387
     AegisName: C_Jjakk
-    Name: C Jjakk
+    Name: Costume Jjakk
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1687
@@ -126275,19 +126275,19 @@ Body:
     View: 1653
   - Id: 31389
     AegisName: C_White_Bird_Rose
-    Name: C White Bird Rose
+    Name: Costume White Bird Rose
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1688
   - Id: 31390
     AegisName: C_Let_It_Snow
-    Name: C Let It Snow
+    Name: Costume Let It Snow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1690
   - Id: 31391
     AegisName: C_Floating_Stone_of_Sage
-    Name: C Floating Stone of Sage
+    Name: Costume Floating Stone of Sage
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1230
@@ -126297,109 +126297,109 @@ Body:
       sc_end SC_FSTONE;
   - Id: 31392
     AegisName: C_Radio_Antenna
-    Name: C Radio Antenna
+    Name: Costume Radio Antenna
     Type: Armor
     Locations: {Costume_Head: true}
     View: 347
   - Id: 31393
     AegisName: C_Vajra
-    Name: C Vajra
+    Name: Costume Vajra
     Type: Armor
     Locations: {Costume_Head: true}
     View: 983
   - Id: 31394
     AegisName: C_Magician_White_Hat
-    Name: C Magician White Hat
+    Name: Costume Magician White Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 283
   - Id: 31395
     AegisName: C_Book_Of_Magic
-    Name: C Book of Magic
+    Name: Costume Book of Magic
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1691
   - Id: 31396
     AegisName: C_Sorcerer_Hood
-    Name: C Sorcerer Hood
+    Name: Costume Sorcerer Hood
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1692
   - Id: 31397
     AegisName: C_Sitting_Pope
-    Name: C Sitting Pope
+    Name: Costume Sitting Pope
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1553
   - Id: 31398
     AegisName: C_Blinking_Thin_Eyes
-    Name: C Blinking Thin Eyes
+    Name: Costume Blinking Thin Eyes
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1693
   - Id: 31399
     AegisName: C_Darkness_Veil
-    Name: C Darkness Veil
+    Name: Costume Darkness Veil
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1694
   - Id: 31400
     AegisName: C_Ribbon
-    Name: C Ribbon
+    Name: Costume Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 17
   - Id: 31401
     AegisName: C_Nuns_Veil
-    Name: C Nuns Veil
+    Name: Costume Nuns Veil
     Type: Armor
     Locations: {Costume_Head: true}
     View: 176
   - Id: 31402
     AegisName: C_Idun_Green_Apple
-    Name: C Iduns Green Apple
+    Name: Costume Iduns Green Apple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1698
   - Id: 31403
     AegisName: C_Wall
-    Name: C Wall
+    Name: Costume Wall
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1699
   - Id: 31404
     AegisName: C_Poring_Traffic_Light
-    Name: C Poring Traffic Light
+    Name: Costume Poring Traffic Light
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1700
   - Id: 31405
     AegisName: C_Eleanor_Wig_YL
-    Name: C Eleanor Wig Yellow
+    Name: Costume Eleanor Wig Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1701
   - Id: 31406
     AegisName: C_Nydhog_Wig_WH
-    Name: C Nydhoggur Wig White
+    Name: Costume Nydhoggur Wig White
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1702
   - Id: 31407
     AegisName: C_Alice_Wig_PK
-    Name: C Alice Wig Peach
+    Name: Costume Alice Wig Peach
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1703
   - Id: 31408
     AegisName: C_Ragnarok_Rush_Goat
-    Name: C Ragnarok Rush Goat
+    Name: Costume Ragnarok Rush Goat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 41
   - Id: 31409
     AegisName: C_Barrel_Helm
-    Name: C Barrel Helm
+    Name: Costume Barrel Helm
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1498
@@ -126411,13 +126411,13 @@ Body:
     View: 1678
   - Id: 31411
     AegisName: C_Leo_Diadem
-    Name: C Leo Diadem
+    Name: Costume Leo Diadem
     Type: Armor
     Locations: {Costume_Head: true}
     View: 566
   - Id: 31412
     AegisName: C_Virgo_Crown
-    Name: C Virgo Crown
+    Name: Costume Virgo Crown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 573
@@ -126429,7 +126429,7 @@ Body:
     View: 536
   - Id: 31414
     AegisName: C_Cancer_Diadem
-    Name: C Cancer Diadem
+    Name: Costume Cancer Diadem
     Type: Armor
     Locations: {Costume_Head: true}
     View: 560
@@ -126447,13 +126447,13 @@ Body:
     View: 1487
   - Id: 31417
     AegisName: C_Rice_Ball_Hat
-    Name: C Rice Ball Hat
+    Name: Costume Rice Ball Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 556
   - Id: 31418
     AegisName: C_Green_Onion_in_Mouth
-    Name: C Green Onion in Mouth
+    Name: Costume Green Onion in Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 824
@@ -126537,79 +126537,79 @@ Body:
     View: 974
   - Id: 31432
     AegisName: C_Floating_Ice
-    Name: C Floating Ice
+    Name: Costume Floating Ice
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1562
   - Id: 31433
     AegisName: C_Celestial_Circle
-    Name: C Celestial Circle
+    Name: Costume Celestial Circle
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1073
   - Id: 31434
     AegisName: C_Cloud_Burst
-    Name: C Cloud Burst
+    Name: Costume Cloud Burst
     Type: Armor
     Locations: {Costume_Head: true}
     View: 705
   - Id: 31435
     AegisName: C_Ghost_Magicians_Knit_Hat
-    Name: C Ghost Magicians Knit Hat
+    Name: Costume Ghost Magicians Knit Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 854
   - Id: 31436
     AegisName: C_Lazy_Cat
-    Name: C Lazy Cat
+    Name: Costume Lazy Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 274
   - Id: 31437
     AegisName: C_Baby_Penguin
-    Name: C Baby Penguin
+    Name: Costume Baby Penguin
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1705
   - Id: 31438
     AegisName: C_Fluffy_Angel_Cape
-    Name: C Fluffy Angel Cape
+    Name: Costume Fluffy Angel Cape
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1706
   - Id: 31439
     AegisName: C_Fluffy_Heart_Earmuffs
-    Name: C Fluffy Heart Earmuffs
+    Name: Costume Fluffy Heart Earmuffs
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1707
   - Id: 31440
     AegisName: C_Snow_Bear_Hood
-    Name: C Snow Bear Hood
+    Name: Costume Snow Bear Hood
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1708
   - Id: 31441
     AegisName: C_Penguin_Cap_BU
-    Name: C Penguin Cap Blue
+    Name: Costume Penguin Cap Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1709
   - Id: 31442
     AegisName: C_Smile_Mask_Middle
-    Name: C Smile Mask Middle
+    Name: Costume Smile Mask Middle
     Type: Armor
     Locations: {Costume_Head: true}
     View: 65
   - Id: 31443
     AegisName: C_Munak_Hat_
-    Name: C Munak Hat Upper
+    Name: Costume Munak Hat Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 51
   - Id: 31444
     AegisName: C_Bongun_Hat_
-    Name: C Bongun Hat Upper
+    Name: Costume Bongun Hat Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 139
@@ -126621,73 +126621,73 @@ Body:
     View: 1710
   - Id: 31446
     AegisName: C_Toy_Syringe
-    Name: C Toy Syringe
+    Name: Costume Toy Syringe
     Type: Armor
     Locations: {Costume_Head: true}
     View: 842
   - Id: 31447
     AegisName: C_Light_Moonlight_Hat
-    Name: C Light Moonlight_Hat
+    Name: Costume Light Moonlight_Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 913
   - Id: 31448
     AegisName: C_Stings_Silk_Ribbon
-    Name: C Stings Silk Ribbon
+    Name: Costume Stings Silk Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1457
   - Id: 31449
     AegisName: C_Blue_Rose_Eyepatch
-    Name: C Blue Rose Eyepatch
+    Name: Costume Blue Rose Eyepatch
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1712
   - Id: 31450
     AegisName: C_Lolita_Two_Side_Up
-    Name: C Lolita Two Side Up
+    Name: Costume Lolita Two Side Up
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1713
   - Id: 31451
     AegisName: C_Blue_Frill_Ribbon
-    Name: C Blue Frill Ribbon
+    Name: Costume Blue Frill Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1714
   - Id: 31452
     AegisName: C_White_Cat
-    Name: C White Cat
+    Name: Costume White Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1715
   - Id: 31453
     AegisName: C_L_RibbonMuff_Black
-    Name: C Large Ribbon Muffler Black
+    Name: Costume Large Ribbon Muffler Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1716
   - Id: 31454
     AegisName: C_Love_Feelings
-    Name: C Love Feelings
+    Name: Costume Love Feelings
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1717
   - Id: 31455
     AegisName: C_Enchanted_Dog
-    Name: C Super Cute Dog
+    Name: Costume Super Cute Dog
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1718
   - Id: 31456
     AegisName: C_Baby_Leopard_Cat
-    Name: C Baby Leopard Cat
+    Name: Costume Baby Leopard Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1719
   - Id: 31457
     AegisName: C_Laughing_Wonderful_Wolf_Hat
-    Name: C Laughing Wonderful Wolf Hat
+    Name: Costume Laughing Wonderful Wolf Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1016
@@ -126705,7 +126705,7 @@ Body:
     View: 853
   - Id: 31460
     AegisName: C_Blessing_Sky_Lantern
-    Name: C Blessing Sky Lantern
+    Name: Costume Blessing Sky Lantern
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1720
@@ -126723,37 +126723,37 @@ Body:
     View: 1162
   - Id: 31463
     AegisName: C_Flying_Drone
-    Name: C Flying Drone
+    Name: Costume Flying Drone
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1561
   - Id: 31464
     AegisName: C_Bloom_Afro
-    Name: C Bloom Afro
+    Name: Costume Bloom Afro
     Type: Armor
     Locations: {Costume_Head: true}
     View: 837
   - Id: 31465
     AegisName: C_Robin_Egg_Minihat
-    Name: C Robin Egg Minihat
+    Name: Costume Robin Egg Minihat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1722
   - Id: 31466
     AegisName: C_Holy_Eggshell
-    Name: C Holy Egg Shell
+    Name: Costume Holy Egg Shell
     Type: Armor
     Locations: {Costume_Head: true}
     View: 537
   - Id: 31467
     AegisName: C_Evil_Eggshell
-    Name: C Evil Eggshell
+    Name: Costume Evil Eggshell
     Type: Armor
     Locations: {Costume_Head: true}
     View: 999
   - Id: 31468
     AegisName: C_Stripe_Hat
-    Name: C Stripe Hat
+    Name: Costume Stripe Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1728
@@ -126765,43 +126765,43 @@ Body:
     View: 1502
   - Id: 31470
     AegisName: C_Scroll_of_Tengu
-    Name: C Scroll of Tengu
+    Name: Costume Scroll of Tengu
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1445
   - Id: 31471
     AegisName: C_Celestial_Flower
-    Name: C Celestial Flower
+    Name: Costume Celestial Flower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 438
   - Id: 31472
     AegisName: C_Fairy_Feathers
-    Name: C Fairy Feathers
+    Name: Costume Fairy Feathers
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1723
   - Id: 31473
     AegisName: C_Tipsy
-    Name: C Tipsy
+    Name: Costume Tipsy
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1724
   - Id: 31474
     AegisName: C_Straight_Long_BL
-    Name: C Straight Long Black
+    Name: Costume Straight Long Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1725
   - Id: 31475
     AegisName: C_Black_Fox_Ear_Ribbon
-    Name: C Black Fox Ears Ribbon
+    Name: Costume Black Fox Ears Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1726
   - Id: 31476
     AegisName: C_Cherry_Blossom_Hat_YL
-    Name: C Yellow Cherry Blossom Hat
+    Name: Costume Yellow Cherry Blossom Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1727
@@ -126813,7 +126813,7 @@ Body:
     View: 1725
   - Id: 31478
     AegisName: C_Eleanor_Wig_
-    Name: C Eleanors Wig Lower
+    Name: Costume Eleanors Wig Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1502
@@ -126835,7 +126835,7 @@ Body:
     View: 1730
   - Id: 31481
     AegisName: C_TriColor_CatCup
-    Name: C TriColor CatCup
+    Name: Costume TriColor CatCup
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1731
@@ -126853,25 +126853,25 @@ Body:
     View: 1733
   - Id: 31484
     AegisName: C_JP_EV13
-    Name: C BearCompanion Female
+    Name: Costume BearCompanion Female
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1736
   - Id: 31485
     AegisName: C_JP_EV14
-    Name: C BearCompanion Male
+    Name: Costume BearCompanion Male
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1737
   - Id: 31486
     AegisName: C_Divers_Goggles
-    Name: C Diver's Goggles
+    Name: Costume Diver's Goggles
     Type: Armor
     Locations: {Costume_Head: true}
     View: 10
   - Id: 31487
     AegisName: C_Eye_Bandage
-    Name: C Eye Bandage
+    Name: Costume Eye Bandage
     Type: Armor
     Locations: {Costume_Head: true}
     View: 13
@@ -126889,31 +126889,31 @@ Body:
     View: 1739
   - Id: 31490
     AegisName: C_Poring_Muffler
-    Name: C Poring Muffler
+    Name: Costume Poring Muffler
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1740
   - Id: 31491
     AegisName: C_Orange_Tabby_Cat
-    Name: C Orange Tabby Cat
+    Name: Costume Orange Tabby Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1741
   - Id: 31492
     AegisName: C_Cat_Ears_Cape_Brown
-    Name: C Brown Cat Ears Cape
+    Name: Costume Brown Cat Ears Cape
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1742
   - Id: 31493
     AegisName: C_Volume_Low_Twin_WH
-    Name: C Volume Low Twin WH
+    Name: Costume Volume Low Twin WH
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1743
   - Id: 31494
     AegisName: C_Volume_Low_Twin_Upper
-    Name: C Volume Low Twin
+    Name: Costume Volume Low Twin
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1683
@@ -126925,7 +126925,7 @@ Body:
     View: 1910
   - Id: 31496
     AegisName: C_Yggdrasil_Crown
-    Name: C Yggdrasil Crown
+    Name: Costume Yggdrasil Crown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 746
@@ -126937,13 +126937,13 @@ Body:
     View: 1744
   - Id: 31498
     AegisName: C_Elephangel_TH
-    Name: C Elephangel
+    Name: Costume Elephangel
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1745
   - Id: 31499
     AegisName: C_Easter_Egg_Shell
-    Name: C Easter Egg Shell
+    Name: Costume Easter Egg Shell
     Type: Armor
     Locations: {Costume_Head: true}
     View: 537
@@ -126973,61 +126973,61 @@ Body:
     View: 1750
   - Id: 31504
     AegisName: C_Large_Hungry_Fish
-    Name: C Large Hungry Fish
+    Name: Costume Large Hungry Fish
     Type: Armor
     Locations: {Costume_Head: true}
     View: 844
   - Id: 31505
     AegisName: C_Falcon_Mask
-    Name: C Falcon Mask
+    Name: Costume Falcon Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 782
   - Id: 31506
     AegisName: C_Cat_Ear_Bandana
-    Name: C Cat Ear Bandana
+    Name: Costume Cat Ear Bandana
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1587
   - Id: 31507
     AegisName: C_Drooping_Cat_Yellow
-    Name: C Drooping Cat Yellow
+    Name: Costume Drooping Cat Yellow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 278
   - Id: 31508
     AegisName: C_Isabella_Blue_Ears
-    Name: C Isabella Blue Ears
+    Name: Costume Isabella Blue Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1032
   - Id: 31509
     AegisName: C_Fawn_Ear
-    Name: C Fawn Ears
+    Name: Costume Fawn Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1751
   - Id: 31510
     AegisName: C_ShortHair_CatEar
-    Name: C Short Haired Cat Ears
+    Name: Costume Short Haired Cat Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1752
   - Id: 31511
     AegisName: C_LongHair_CatEar
-    Name: C Long Haired Cat Ears
+    Name: Costume Long Haired Cat Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1753
   - Id: 31512
     AegisName: C_Panda_Rabbit
-    Name: C Panda Rabbit
+    Name: Costume Panda Rabbit
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1754
   - Id: 31513
     AegisName: C_Black_Rabbit_Ears
-    Name: C Black Rabbit Ears
+    Name: Costume Black Rabbit Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1755
@@ -127045,7 +127045,7 @@ Body:
     View: 1757
   - Id: 31516
     AegisName: C_Mini_Melon
-    Name: C Mini Melon
+    Name: Costume Mini Melon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1758
@@ -127057,43 +127057,43 @@ Body:
     View: 1762
   - Id: 31518
     AegisName: C_Popping_Popcorn_Hat
-    Name: C Popping Popcorn Hat
+    Name: Costume Popping Popcorn Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1763
   - Id: 31519
     AegisName: C_Noodles_Hat
-    Name: C Noodles Hat
+    Name: Costume Noodles Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1764
   - Id: 31520
     AegisName: C_Popcorn_Hat
-    Name: C Popcorn Hat
+    Name: Costume Popcorn Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 415
   - Id: 31521
     AegisName: C_Yuzu_Helmet
-    Name: C Yuzu Helmet
+    Name: Costume Yuzu Helmet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 791
   - Id: 31522
     AegisName: C_Orange_Helmet
-    Name: C Orange Helmet
+    Name: Costume Orange Helmet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 841
   - Id: 31523
     AegisName: C_Pomelo_Helmet
-    Name: C Pomelo Helmet
+    Name: Costume Pomelo Helmet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 924
   - Id: 31524
     AegisName: C_Bento_Hat
-    Name: C Bento Hat
+    Name: Costume Bento Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1766
@@ -127105,25 +127105,25 @@ Body:
     View: 1036
   - Id: 31526
     AegisName: C_Shaman_Hat
-    Name: C Shaman Hat
+    Name: Costume Shaman Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 596
   - Id: 31527
     AegisName: C_Radiant_Rainbow_Wings
-    Name: C Radiant Rainbow Wings
+    Name: Costume Radiant Rainbow Wings
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1186
   - Id: 31528
     AegisName: C_Star_Dust_Hairband
-    Name: C Star Dust Hairband
+    Name: Costume Star Dust Hairband
     Type: Armor
     Locations: {Costume_Head: true}
     View: 831
   - Id: 31529
     AegisName: C_Happy_Rabbit_Ribbon
-    Name: C Happy Rabbit Ribbon
+    Name: Costume Happy Rabbit Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1769
@@ -127135,7 +127135,7 @@ Body:
     View: 1695
   - Id: 31531
     AegisName: C_Lovely_Heart_Cap
-    Name: C Lovely Heart Cap
+    Name: Costume Lovely Heart Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1770
@@ -127147,7 +127147,7 @@ Body:
     View: 1696
   - Id: 31533
     AegisName: C_Warm_Cat_Muffler_BL
-    Name: C Warm Cat Muffler Black
+    Name: Costume Warm Cat Muffler Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1771
@@ -127178,7 +127178,7 @@ Body:
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoAuction: true, NoGuildStorage: true}
   - Id: 31538
     AegisName: C_Lovely_Feeling
-    Name: C Lovely Feeling
+    Name: Costume Lovely Feeling
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1717
@@ -127190,25 +127190,25 @@ Body:
     View: 1773
   - Id: 31540
     AegisName: C_GeminiS58_Eyes_Red
-    Name: C GeminiS58 Eyes Red
+    Name: Costume GeminiS58 Eyes Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1654
   - Id: 31541
     AegisName: C_Drosera_Hairpin
-    Name: C Drosera Hairpin
+    Name: Costume Drosera Hairpin
     Type: Armor
     Locations: {Costume_Head: true}
     View: 850
   - Id: 31542
     AegisName: C_Clay_Poring_Jar
-    Name: C Clay Poring Jar
+    Name: Costume Clay Poring Jar
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1634
   - Id: 31543
     AegisName: C_Siorava_Hat
-    Name: C Siorava Hat
+    Name: Costume Siorava Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1774
@@ -127220,73 +127220,73 @@ Body:
     View: 1775
   - Id: 31545
     AegisName: C_Eremes_Scarf_BU
-    Name: C Eremes Scarf Blue
+    Name: Costume Eremes Scarf Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1776
   - Id: 31546
     AegisName: C_Clock_Casket_RD
-    Name: C Clock Casket Red
+    Name: Costume Clock Casket Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1777
   - Id: 31547
     AegisName: C_Poporing_Mascot_Head
-    Name: C Poporing Mascot Head
+    Name: Costume Poporing Mascot Head
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1778
   - Id: 31548
     AegisName: C_Love_Cheek_Lower
-    Name: C Love Cheeks Lower
+    Name: Costume Love Cheeks Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1318
   - Id: 31549
     AegisName: C_Little_Aquarium_Lower
-    Name: C Little Aquarium Lower
+    Name: Costume Little Aquarium Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1363
   - Id: 31550
     AegisName: C_Tone_of_Gold_Mid
-    Name: C Tone of Gold Mid
+    Name: Costume Tone of Gold Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1447
   - Id: 31551
     AegisName: C_Black_Glasses_Lower
-    Name: C Black Glasses Lower
+    Name: Costume Black Glasses Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 404
   - Id: 31552
     AegisName: C_Blue_Ribbon_Mid
-    Name: C Blue Ribbon Mid
+    Name: Costume Blue Ribbon Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 407
   - Id: 31553
     AegisName: C_Wings_Of_Victory_Mid
-    Name: C Wings Of Victory Mid
+    Name: Costume Wings Of Victory Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 365
   - Id: 31554
     AegisName: C_Bread_Bag_Mid
-    Name: C Bread Bag Mid
+    Name: Costume Bread Bag Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 412
   - Id: 31555
     AegisName: C_Hoplite_Helmet_Upper
-    Name: C Hoplite Helmet Upper
+    Name: Costume Hoplite Helmet Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 660
   - Id: 31556
     AegisName: C_Moonlight_Flower_Hat_Upper
-    Name: C Moonlight Flower Hat Upper
+    Name: Costume Moonlight Flower Hat Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 268
@@ -127304,13 +127304,13 @@ Body:
     View: 1782
   - Id: 31559
     AegisName: C_Royalguard_Necklace
-    Name: C Royal Guard Necklace
+    Name: Costume Royal Guard Necklace
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1629
   - Id: 31560
     AegisName: C_Clergy_Nurse_Cap
-    Name: C Nurse Cap of Clergy
+    Name: Costume Nurse Cap of Clergy
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1359
@@ -127322,37 +127322,37 @@ Body:
     View: 1008
   - Id: 31562
     AegisName: C_Zealotus_Doll
-    Name: C Zealotus Doll
+    Name: Costume Zealotus Doll
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1376
   - Id: 31563
     AegisName: C_Blue_Eye_Shadow
-    Name: C Blue Eye Shadow
+    Name: Costume Blue Eye Shadow
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1020
   - Id: 31564
     AegisName: C_Variant_Veil
-    Name: C Variant Veil
+    Name: Costume Variant Veil
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1785
   - Id: 31565
     AegisName: C_Princess_Ribbon_Crown
-    Name: C Princess Ribbon Crown
+    Name: Costume Princess Ribbon Crown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1786
   - Id: 31566
     AegisName: C_Stole_Of_Dominion
-    Name: C Stole Of Dominion
+    Name: Costume Stole Of Dominion
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1784
   - Id: 31567
     AegisName: C_Sheep_Horn
-    Name: C Sheep Horns
+    Name: Costume Sheep Horns
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1783
@@ -127370,85 +127370,85 @@ Body:
     View: 1655
   - Id: 31570
     AegisName: C_Cyclops_Visor
-    Name: C Cyclops Visor
+    Name: Costume Cyclops Visor
     Type: Armor
     Locations: {Costume_Head: true}
     View: 207
   - Id: 31571
     AegisName: C_Guardian_Processor
-    Name: C Guardian Processor
+    Name: Costume Guardian Processor
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1552
   - Id: 31572
     AegisName: C_Mobile_Pursuit_System
-    Name: C Mobile Pursuit System
+    Name: Costume Mobile Pursuit System
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1788
   - Id: 31573
     AegisName: C_Mecha_Cat_Ears
-    Name: C Mecha Cat Ears
+    Name: Costume Mecha Cat Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1789
   - Id: 31574
     AegisName: C_Cyber_Income
-    Name: C Cyber Income
+    Name: Costume Cyber Income
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1790
   - Id: 31575
     AegisName: C_Electro_Two_Sides_Up
-    Name: C Electro Two Sides Up
+    Name: Costume Electro Two Sides Up
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1791
   - Id: 31576
     AegisName: C_Moon_Rabbit_Hat
-    Name: C Moon Rabbit Hat
+    Name: Costume Moon Rabbit Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 455
   - Id: 31577
     AegisName: C_Roast_Memory_Upper
-    Name: C Roast Memory Upper
+    Name: Costume Roast Memory Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1576
   - Id: 31578
     AegisName: C_Alchemist_Mask_ML
-    Name: C Alchemist Mask
+    Name: Costume Alchemist Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1497
   - Id: 31579
     AegisName: C_Love_Games
-    Name: C I LOVE GAMES
+    Name: Costume I LOVE GAMES
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1306
   - Id: 31580
     AegisName: C_Autumn_Flavor
-    Name: C Autumn Flavor
+    Name: Costume Autumn Flavor
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1792
   - Id: 31581
     AegisName: C_Jack_Upper
-    Name: C Jack Upper
+    Name: Costume Jack Upper
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1415
   - Id: 31582
     AegisName: C_Jirant_Circlet
-    Name: C Jirant Circlet
+    Name: Costume Jirant Circlet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1644
   - Id: 31583
     AegisName: C_Will_O_Wisp_Lower
-    Name: C Will O Wisp Lower
+    Name: Costume Will O Wisp Lower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 880
@@ -127470,7 +127470,7 @@ Body:
     View: 1796
   - Id: 31586
     AegisName: C_Poporing_Muffler
-    Name: C Poporing Muffler
+    Name: Costume Poporing Muffler
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1797
@@ -127482,19 +127482,19 @@ Body:
     View: 1798
   - Id: 31588
     AegisName: C_Snow_Flower
-    Name: C Snow Flower
+    Name: Costume Snow Flower
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1799
   - Id: 31589
     AegisName: C_Golden_Majestic_Goat
-    Name: C Golden Majestic Goat
+    Name: Costume Golden Majestic Goat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1800
   - Id: 31590
     AegisName: C_Designer_Brush
-    Name: C Designer's Brush
+    Name: Costume Designer's Brush
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1291
@@ -127512,61 +127512,61 @@ Body:
     View: 1801
   - Id: 31593
     AegisName: C_Yellow_Scarf
-    Name: C Yellow Scarf
+    Name: Costume Yellow Scarf
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1170
   - Id: 31594
     AegisName: C_Red_Pencil_In_Mouth
-    Name: C Red Pencil in Mouth
+    Name: Costume Red Pencil in Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 931
   - Id: 31595
     AegisName: C_Book_File_Hat
-    Name: C Book File Hat
+    Name: Costume Book File Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 423
   - Id: 31596
     AegisName: C_Spider_Seduction
-    Name: C Spider Seduction
+    Name: Costume Spider Seduction
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1711
   - Id: 31597
     AegisName: C_Golden_Fish_Hat
-    Name: C Golden Fish Hat
+    Name: Costume Golden Fish Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1645
   - Id: 31598
     AegisName: C_Forest_Guide
-    Name: C Forest Guide
+    Name: Costume Forest Guide
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1802
   - Id: 31599
     AegisName: C_Medium_Wave
-    Name: C Medium Wave
+    Name: Costume Medium Wave
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1803
   - Id: 31600
     AegisName: C_Kishu_Dog
-    Name: C Kishu Dog
+    Name: Costume Kishu Dog
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1804
   - Id: 31601
     AegisName: C_Under_Rim_Glasses_Blue
-    Name: C Under Rim Glasses Blue
+    Name: Costume Under Rim Glasses Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1805
   - Id: 31602
     AegisName: C_Midgarts_Glory
-    Name: C Rune Midgarts Glory
+    Name: Costume Rune Midgarts Glory
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1807
@@ -127590,43 +127590,43 @@ Body:
     View: 1913
   - Id: 31606
     AegisName: C_Autumn_Headband
-    Name: C Autumn Headband
+    Name: Costume Autumn Headband
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1119
   - Id: 31607
     AegisName: C_Cat_Ear_Witch_Hat
-    Name: C Cat Ear Witch Hat
+    Name: Costume Cat Ear Witch Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1808
   - Id: 31608
     AegisName: C_Magicstone_of_Grace
-    Name: C Magic Stone of Grace
+    Name: Costume Magic Stone of Grace
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1420
   - Id: 31609
     AegisName: C_Noble_Mask
-    Name: C Noble Mask
+    Name: Costume Noble Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1409
   - Id: 31610
     AegisName: C_Yellow_Wizardry_Hat
-    Name: C Yellow Wizardry Hat
+    Name: Costume Yellow Wizardry Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 286
   - Id: 31611
     AegisName: C_Snake_Lord_Stole
-    Name: C Snake Lord Stole
+    Name: Costume Snake Lord Stole
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1810
   - Id: 31612
     AegisName: C_Large_Sorcerer_Crown
-    Name: C Large Sorcerer Crown
+    Name: Costume Large Sorcerer Crown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1811
@@ -127638,19 +127638,19 @@ Body:
     View: 1858
   - Id: 31614
     AegisName: Costume_Fox
-    Name: C Fox
+    Name: Costume Fox
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1812
   - Id: 31615
     AegisName: Costume_Geisha_Make_Up
-    Name: C Geisha Make Up
+    Name: Costume Geisha Make Up
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1813
   - Id: 31616
     AegisName: Costume_Sleep_Sheep
-    Name: C Sleep Sheep
+    Name: Costume Sleep Sheep
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1814
@@ -127702,13 +127702,13 @@ Body:
       hateffect(HAT_EF_C_ROMANCE_ROSE_TW,false);
   - Id: 31624
     AegisName: Costume_Heart_Of_Cat
-    Name: C Heart of Cat
+    Name: Costume Heart of Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1822
   - Id: 31625
     AegisName: Costume_Protection_Cloth
-    Name: C Protection Cloth
+    Name: Costume Protection Cloth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1761
@@ -127730,7 +127730,7 @@ Body:
     View: 513
   - Id: 31628
     AegisName: Costume_Dokebi
-    Name: C Dokebi
+    Name: Costume Dokebi
     Type: Armor
     Locations: {Costume_Head: true}
     View: 430
@@ -127742,91 +127742,91 @@ Body:
     View: 523
   - Id: 31630
     AegisName: Costume_Baphomet_Balloon
-    Name: C Baphomet Balloon
+    Name: Costume Baphomet Balloon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1746
   - Id: 31631
     AegisName: Costume_Drooping_Schmidt
-    Name: C Drooping Schmidt
+    Name: Costume Drooping Schmidt
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1859
   - Id: 31632
     AegisName: Costume_Drooping_Oscar
-    Name: C Drooping Oscar
+    Name: Costume Drooping Oscar
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1860
   - Id: 31633
     AegisName: Costume_Drooping_Heinrich
-    Name: C Drooping Heinrich
+    Name: Costume Drooping Heinrich
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1861
   - Id: 31634
     AegisName: Costume_Reindeer_Hair_Band
-    Name: C Reindeer Hair Band
+    Name: Costume Reindeer Hair Band
     Type: Armor
     Locations: {Costume_Head: true}
     View: 836
   - Id: 31635
     AegisName: Costume_Flowing_Long_BD
-    Name: C Flowing Long Blonde
+    Name: Costume Flowing Long Blonde
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1832
   - Id: 31636
     AegisName: Costume_Flowing_Long_SV
-    Name: C Flowing Long Silver
+    Name: Costume Flowing Long Silver
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1833
   - Id: 31637
     AegisName: Costume_Straight_Long_BU
-    Name: C Straight Long Blue
+    Name: Costume Straight Long Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1834
   - Id: 31638
     AegisName: Costume_Straight_Long_RD
-    Name: C Straight Long Red
+    Name: Costume Straight Long Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1835
   - Id: 31639
     AegisName: Costume_Straight_Long_BD
-    Name: C Straight Long Blonde
+    Name: Costume Straight Long Blonde
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1836
   - Id: 31640
     AegisName: Costume_Straight_Long_GN
-    Name: C Straight Long Green
+    Name: Costume Straight Long Green
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1837
   - Id: 31641
     AegisName: Costume_Straight_Long_JBL
-    Name: C Straight Long Jet Black
+    Name: Costume Straight Long Jet Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1838
   - Id: 31642
     AegisName: Costume_Straight_Long_LPP
-    Name: C Straight Long Light Purple
+    Name: Costume Straight Long Light Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1839
   - Id: 31643
     AegisName: Costume_Straight_Long_OM
-    Name: C Straight Long Brown
+    Name: Costume Straight Long Brown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1840
   - Id: 31644
     AegisName: Costume_Straight_Long_PP
-    Name: C Straight Long Purple
+    Name: Costume Straight Long Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1841
@@ -127838,91 +127838,91 @@ Body:
     View: 1842
   - Id: 31646
     AegisName: Costume_Side_Pony_RD
-    Name: C Side Pony Red
+    Name: Costume Side Pony Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1843
   - Id: 31647
     AegisName: Costume_Side_Pony_BD
-    Name: C Side Pony Blonde
+    Name: Costume Side Pony Blonde
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1844
   - Id: 31648
     AegisName: Costume_Side_Pony_GN
-    Name: C Side Pony Green
+    Name: Costume Side Pony Green
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1845
   - Id: 31649
     AegisName: Costume_Side_Pony_BL
-    Name: C Side Pony Black
+    Name: Costume Side Pony Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1846
   - Id: 31650
     AegisName: Costume_Side_Pony_WH
-    Name: C Side Pony White
+    Name: Costume Side Pony White
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1847
   - Id: 31651
     AegisName: Costume_Side_Pony_OM
-    Name: C Side Pony Brown
+    Name: Costume Side Pony Brown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1848
   - Id: 31652
     AegisName: Costume_Side_Pony_PP
-    Name: C Side Pony Purple
+    Name: Costume Side Pony Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1849
   - Id: 31653
     AegisName: Costume_Chignon_BU
-    Name: C Chignon Blue
+    Name: Costume Chignon Blue
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1850
   - Id: 31654
     AegisName: Costume_Chignon_RB
-    Name: C Chignon Red
+    Name: Costume Chignon Red
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1851
   - Id: 31655
     AegisName: Costume_Chignon_BD
-    Name: C Chignon Blonde
+    Name: Costume Chignon Blonde
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1852
   - Id: 31656
     AegisName: Costume_Chignon_GN
-    Name: C Chignon Green
+    Name: Costume Chignon Green
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1853
   - Id: 31657
     AegisName: Costume_Chignon_BL
-    Name: C Chignon Black
+    Name: Costume Chignon Black
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1854
   - Id: 31658
     AegisName: Costume_Chignon_WH
-    Name: C Chignon White
+    Name: Costume Chignon White
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1855
   - Id: 31659
     AegisName: Costume_Chignon_OM
-    Name: C Chignon Brown
+    Name: Costume Chignon Brown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1856
   - Id: 31660
     AegisName: Costume_Chignon_PP
-    Name: C Chignon Purple
+    Name: Costume Chignon Purple
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1857
@@ -127940,7 +127940,7 @@ Body:
     View: 492
   - Id: 31664
     AegisName: Costume_Desert_Wolf_Hat
-    Name: C Drooping Ernst Von Wolf 11th
+    Name: Costume Drooping Ernst Von Wolf 11th
     Type: Armor
     Locations: {Costume_Head: true}
     View: 783
@@ -127959,61 +127959,61 @@ Body:
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoSell: true, NoGuildStorage: true, NoAuction: true}
   - Id: 31667
     AegisName: Costume_Poring_Beret
-    Name: C Poring Beret
+    Name: Costume Poring Beret
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1825
   - Id: 31668
     AegisName: Costume_Majorous_Horns
-    Name: C Majorous Horns
+    Name: Costume Majorous Horns
     Type: Armor
     Locations: {Costume_Head: true}
     View: 888
   - Id: 31669
     AegisName: C_Adv_Whisper_Mask_M
-    Name: C Evolved Whisper Mask Mid
+    Name: Costume Evolved Whisper Mask Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 458
   - Id: 31670
     AegisName: C_Miyabi_Long_Hair
-    Name: C Miyabi Long Hair
+    Name: Costume Miyabi Long Hair
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1864
   - Id: 31671
     AegisName: Costume_Twin_Cannon
-    Name: C Twin Cannon
+    Name: Costume Twin Cannon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1865
   - Id: 31672
     AegisName: Costume_Mermaid_Wig
-    Name: C Mermaid Wig
+    Name: Costume Mermaid Wig
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1866
   - Id: 31673
     AegisName: Costume_Picnic_Basket
-    Name: C Picnic Basket
+    Name: Costume Picnic Basket
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1867
   - Id: 31674
     AegisName: Costume_Jitterbug_Cap
-    Name: C Jitterbug Cap
+    Name: Costume Jitterbug Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1868
   - Id: 31675
     AegisName: Costume_Orange_Hat
-    Name: C Orange Hat
+    Name: Costume Orange Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 620
   - Id: 31676
     AegisName: Costume_Orange_In_Mouth
-    Name: C Orange In Mouth
+    Name: Costume Orange In Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 814
@@ -128049,7 +128049,7 @@ Body:
     View: 1911
   - Id: 31682
     AegisName: Costume_Drooping_Elven_Ears
-    Name: C Drooping Elven Ears
+    Name: Costume Drooping Elven Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 875
@@ -128061,43 +128061,43 @@ Body:
     View: 733
   - Id: 31684
     AegisName: Costume_Kururinpa_Tails
-    Name: C Kururinpa Tails
+    Name: Costume Kururinpa Tails
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1873
   - Id: 31685
     AegisName: Costume_Fluffy_Semi_Long
-    Name: C Fluffy Semi Long
+    Name: Costume Fluffy Semi Long
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1874
   - Id: 31686
     AegisName: Costume_Desert_Wolf_Baby
-    Name: C Desert Wolf Baby
+    Name: Costume Desert Wolf Baby
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1875
   - Id: 31687
     AegisName: Costume_Alchemist_Bag
-    Name: C Alchemist Bag
+    Name: Costume Alchemist Bag
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1876
   - Id: 31688
     AegisName: Costume_Poring_On_Shoulder
-    Name: C Poring On Shoulder
+    Name: Costume Poring On Shoulder
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1877
   - Id: 31689
     AegisName: C_Piamette_Curls_
-    Name: C Piamette Curls
+    Name: Costume Piamette Curls
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1775
   - Id: 31690
     AegisName: Costume_Flame_Bird
-    Name: C Flame Bird
+    Name: Costume Flame Bird
     Type: Armor
     Locations: {Costume_Head: true}
     View: 832
@@ -128109,13 +128109,13 @@ Body:
     View: 1034
   - Id: 31692
     AegisName: Costume_Dragon_Emperor_Wings
-    Name: C Dragon Emperor Wings
+    Name: Costume Dragon Emperor Wings
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1413
   - Id: 31693
     AegisName: Costume_Lunatic_Muffler
-    Name: C Lunatic Muffler
+    Name: Costume Lunatic Muffler
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1732
@@ -128127,31 +128127,31 @@ Body:
     View: 1870
   - Id: 31695
     AegisName: Costume_Stem_In_Mouth
-    Name: C Stem in Mouth
+    Name: Costume Stem in Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 848
   - Id: 31696
     AegisName: Costume_Shark_Hat
-    Name: C Shark Hat
+    Name: Costume Shark Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 503
   - Id: 31697
     AegisName: Costume_Bird_Nest
-    Name: C Bird Nest
+    Name: Costume Bird Nest
     Type: Armor
     Locations: {Costume_Head: true}
     View: 201
   - Id: 31698
     AegisName: Costume_Red_Riding_Hood
-    Name: C Red Riding Hood
+    Name: Costume Red Riding Hood
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1879
   - Id: 31699
     AegisName: Costume_Smiling_Eyes
-    Name: C Smiling Eyes
+    Name: Costume Smiling Eyes
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1880
@@ -128169,67 +128169,67 @@ Body:
     View: 1882
   - Id: 31702
     AegisName: Costume_Moon_Cat_Hat
-    Name: C Moon Cat Hat
+    Name: Costume Moon Cat Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1308
   - Id: 31703
     AegisName: Costume_Valentine_Hat
-    Name: C Love Valentine's Hat
+    Name: Costume Love Valentine's Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 397
   - Id: 31704
     AegisName: Costume_Sweet_Valentine_Out
-    Name: C Sweet Valentine Out
+    Name: Costume Sweet Valentine Out
     Type: Armor
     Locations: {Costume_Head: true}
     View: 865
   - Id: 31705
     AegisName: Costume_Red_White_Hat
-    Name: C Red Hat
+    Name: Costume Red Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 469
   - Id: 31706
     AegisName: Costume_Trident_Helmet
-    Name: C Trident Helm
+    Name: Costume Trident Helm
     Type: Armor
     Locations: {Costume_Head: true}
     View: 810
   - Id: 31707
     AegisName: Costume_Nine_Tail_Fox_Hair
-    Name: C Nine Tail Fox Hair
+    Name: Costume Nine Tail Fox Hair
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1884
   - Id: 31708
     AegisName: Costume_Gothic_Skull_Ribbon
-    Name: C Gothic Skull Ribbon
+    Name: Costume Gothic Skull Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1885
   - Id: 31709
     AegisName: Costume_Golden_Violet
-    Name: C Golden Violet
+    Name: Costume Golden Violet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1886
   - Id: 31710
     AegisName: Costume_Lucky_Hat
-    Name: C Lucky Hat
+    Name: Costume Lucky Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 740
   - Id: 31711
     AegisName: Costume_Jewel_Crown
-    Name: C Jewel Crown
+    Name: Costume Jewel Crown
     Type: Armor
     Locations: {Costume_Head: true}
     View: 88
   - Id: 31712
     AegisName: Costume_Oxygen_Mask
-    Name: C Oxygen Mask
+    Name: Costume Oxygen Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 90
@@ -128247,7 +128247,7 @@ Body:
     View: 155
   - Id: 31715
     AegisName: Costume_Orange_Rabbit
-    Name: C Orange Rabbit
+    Name: Costume Orange Rabbit
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1887
@@ -128259,31 +128259,31 @@ Body:
     View: 1888
   - Id: 31717
     AegisName: Costume_Medium_Wave_BD
-    Name: C Medium Wave Blonde
+    Name: Costume Medium Wave Blonde
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1889
   - Id: 31718
     AegisName: Costume_Sky_Lantern_Mid
-    Name: C Blessing Sky Lantern Mid
+    Name: Costume Blessing Sky Lantern Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1720
   - Id: 31719
     AegisName: Costume_Master_Of_Flames
-    Name: C Master Of Flames
+    Name: Costume Master Of Flames
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1890
   - Id: 31720
     AegisName: Costume_Vesper_Hat
-    Name: C Vesper Hat
+    Name: Costume Vesper Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1827
   - Id: 31721
     AegisName: Costume_Resonating_Drums
-    Name: C Resonating Drums
+    Name: Costume Resonating Drums
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1823
@@ -128295,13 +128295,13 @@ Body:
     View: 869
   - Id: 31723
     AegisName: Costume_TW_Rice_Ball
-    Name: C Tw Rice Ball
+    Name: Costume Tw Rice Ball
     Type: Armor
     Locations: {Costume_Head: true}
     View: 892
   - Id: 31724
     AegisName: Costume_TW_Bulgogi
-    Name: C Tw Bulgogi
+    Name: Costume Tw Bulgogi
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1773
@@ -128331,49 +128331,49 @@ Body:
     View: 1181
   - Id: 31729
     AegisName: Costume_Miracle_Plant
-    Name: C Miracle Plant
+    Name: Costume Miracle Plant
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1893
   - Id: 31730
     AegisName: Costume_Volume_Low_Twin_SK
-    Name: C Volume Low Twin Sakura
+    Name: Costume Volume Low Twin Sakura
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1894
   - Id: 31731
     AegisName: Costume_Sweets_Party
-    Name: C Sweets Party
+    Name: Costume Sweets Party
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1896
   - Id: 31732
     AegisName: Costume_Bear_Balloon
-    Name: C Bear Balloon
+    Name: Costume Bear Balloon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1734
   - Id: 31733
     AegisName: Costume_Phantom_Masquerade
-    Name: C Phantom Masquerade
+    Name: Costume Phantom Masquerade
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1899
   - Id: 31734
     AegisName: Costume_Cirtrus_Ribbon
-    Name: C Citrus Ribbon
+    Name: Costume Citrus Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1900
   - Id: 31735
     AegisName: Costume_Yawata_Seal
-    Name: C Yawata Seal
+    Name: Costume Yawata Seal
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1901
   - Id: 31736
     AegisName: Costume_Popcorn_Wig
-    Name: C Popcorn Wig
+    Name: Costume Popcorn Wig
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1895
@@ -128530,13 +128530,13 @@ Body:
     View: 1850
   - Id: 31762
     AegisName: Costume_Gambler_Card
-    Name: C Heart Card in Mouth
+    Name: Costume Heart Card in Mouth
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1679
   - Id: 31763
     AegisName: Costume_Fortier_Mask
-    Name: C Fortier Mask
+    Name: Costume Fortier Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 876
@@ -128548,13 +128548,13 @@ Body:
     View: 992
   - Id: 31765
     AegisName: Costume_Garnet_Tiara
-    Name: C Garnet Tiara
+    Name: Costume Garnet Tiara
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1906
   - Id: 31766
     AegisName: Costume_Peony_Hair_Ornament
-    Name: C Peony Hair Ornament
+    Name: Costume Peony Hair Ornament
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1907
@@ -128576,7 +128576,7 @@ Body:
       hateffect HAT_EF_2019RTC_CeleAura_TW,false;
   - Id: 31769
     AegisName: Costume_Orange_Bunny_Band
-    Name: C Orange Bunny Band
+    Name: Costume Orange Bunny Band
     Type: Armor
     Locations: {Costume_Head: true}
     View: 751
@@ -128588,13 +128588,13 @@ Body:
     View: 752
   - Id: 31771
     AegisName: Costume_Blue_Bunny_Band
-    Name: C Blue Bunny Band
+    Name: Costume Blue Bunny Band
     Type: Armor
     Locations: {Costume_Head: true}
     View: 753
   - Id: 31772
     AegisName: Costume_Silver_Bunny_Band
-    Name: C Silver Bunny Band
+    Name: Costume Silver Bunny Band
     Type: Armor
     Locations: {Costume_Head: true}
     View: 754
@@ -128660,43 +128660,43 @@ Body:
     View: 449
   - Id: 31783
     AegisName: Costume_Doram_Balloon
-    Name: C Doram Baloon
+    Name: Costume Doram Baloon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1595
   - Id: 31784
     AegisName: Costume_Experimental_Goat_Cap
-    Name: C Experimental Goat Cap
+    Name: Costume Experimental Goat Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1768
   - Id: 31785
     AegisName: Costume_Monster_Fish_Gill
-    Name: C Monster Fish Gills
+    Name: Costume Monster Fish Gills
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1218
   - Id: 31786
     AegisName: Costume_Red_Baby_Dragon_Hat
-    Name: C Red Baby Dragon Hat
+    Name: Costume Red Baby Dragon Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1463
   - Id: 31787
     AegisName: Costume_Shoulder_SavageB
-    Name: C Savage Bebe On Shoulder
+    Name: Costume Savage Bebe On Shoulder
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1915
   - Id: 31788
     AegisName: C_Piamette_Curls_SV
-    Name: C Piamette Curls Silver
+    Name: Costume Piamette Curls Silver
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1916
   - Id: 31789
     AegisName: Costume_Turkey_Hat
-    Name: C Turkey Hat
+    Name: Costume Turkey Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1932
@@ -128708,7 +128708,7 @@ Body:
     View: 890
   - Id: 31791
     AegisName: Costume_Pig_Mask
-    Name: C Pig Mask
+    Name: Costume Pig Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1869
@@ -128720,67 +128720,67 @@ Body:
     View: 1920
   - Id: 31793
     AegisName: Costume_Seraphim_Feather
-    Name: C Seraphim Feather
+    Name: Costume Seraphim Feather
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1704
   - Id: 31794
     AegisName: Costume_Puppy_Ears_Hat
-    Name: C Puppy_Ears_Hat
+    Name: Costume Puppy_Ears_Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 827
   - Id: 31795
     AegisName: C_Elephangel_TH_Mid
-    Name: C Elephangel Mid
+    Name: Costume Elephangel Mid
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1745
   - Id: 31796
     AegisName: Costume_Drooping_Boto
-    Name: C Drooping Boto
+    Name: Costume Drooping Boto
     Type: Armor
     Locations: {Costume_Head: true}
     View: 657
   - Id: 31797
     AegisName: Costume_Shih_Tzu_Hair
-    Name: C Shih Tzu Hair
+    Name: Costume Shih Tzu Hair
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1921
   - Id: 31798
     AegisName: Costume_Baby_Panda
-    Name: C Baby Panda
+    Name: Costume Baby Panda
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1922
   - Id: 31799
     AegisName: Costume_Pretty_White_Bear
-    Name: C Pretty White Bear
+    Name: Costume Pretty White Bear
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1923
   - Id: 31800
     AegisName: Costume_BR_Twin_Ribbon
-    Name: C Brazil Twin Ribbon
+    Name: Costume Brazil Twin Ribbon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 575
   - Id: 31801
     AegisName: Costume_Karada_Meguri_Tea_Hat
-    Name: C Karada Meguri Tea Hat
+    Name: Costume Karada Meguri Tea Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 427
   - Id: 31802
     AegisName: Costume_Royal_Milk_Tea_Hat
-    Name: C Black Tea Kochakaden Hat
+    Name: Costume Black Tea Kochakaden Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 428
   - Id: 31803
     AegisName: Costume_Master_Of_Wind
-    Name: C Master of Wind
+    Name: Costume Master of Wind
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1924
@@ -128840,31 +128840,31 @@ Body:
     View: 332
   - Id: 31813
     AegisName: Costume_Lunatic_On_Shoulder
-    Name: C Lunatic On Shoulder
+    Name: Costume Lunatic On Shoulder
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1881
   - Id: 31814
     AegisName: Costume_Lunatic_Family_Balloon
-    Name: C Lunatic Family Balloon
+    Name: Costume Lunatic Family Balloon
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1809
   - Id: 31815
     AegisName: Costume_Angola_Intention
-    Name: C Angola Intention
+    Name: Costume Angola Intention
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1925
   - Id: 31816
     AegisName: Costume_Moon_Messenger_Robe
-    Name: C Moon Messenger Robe
+    Name: Costume Moon Messenger Robe
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1926
   - Id: 31817
     AegisName: Costume_Rabbit_Two_Side_Up
-    Name: C Rabbit Two Side Up
+    Name: Costume Rabbit Two Side Up
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1927
@@ -128876,7 +128876,7 @@ Body:
     View: 1930
   - Id: 31819
     AegisName: Costume_Dullahan_Mask
-    Name: C Dullahan Mask
+    Name: Costume Dullahan Mask
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1931
@@ -128900,13 +128900,13 @@ Body:
     View: 812
   - Id: 31823
     AegisName: Costume_Nose_Glasses
-    Name: C Nose Glasses
+    Name: Costume Nose Glasses
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1933
   - Id: 31824
     AegisName: Costume_Cat_Mask
-    Name: C Mask of Cat
+    Name: Costume Mask of Cat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1934
@@ -128918,13 +128918,13 @@ Body:
     View: 801
   - Id: 31826
     AegisName: Costume_Sunglass_Bear_Cap
-    Name: C Sunglass Bear Cap
+    Name: Costume Sunglass Bear Cap
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1935
   - Id: 31827
     AegisName: Costume_Durumagi
-    Name: C Durumagi
+    Name: Costume Durumagi
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1936
@@ -128951,25 +128951,25 @@ Body:
     View: 1227
   - Id: 31831
     AegisName: Costume_Disguise_Mantle
-    Name: C Disguise Mantle
+    Name: Costume Disguise Mantle
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1937
   - Id: 31832
     AegisName: Costume_Bicolor_Cat_Witch_Hat
-    Name: C Bicolor Cat Witch Hat
+    Name: Costume Bicolor Cat Witch Hat
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1938
   - Id: 31833
     AegisName: C_Halloween_CatShort
-    Name: C Halloween Short Haired Cat Ears
+    Name: Costume Halloween Short Haired Cat Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1939
   - Id: 31834
     AegisName: C_Halloween_Cat_Long
-    Name: C Halloween Long Haired Cat Ears
+    Name: Costume Halloween Long Haired Cat Ears
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1940
@@ -128987,7 +128987,7 @@ Body:
     View: 972
   - Id: 31837
     AegisName: Costume_Shark_Head
-    Name: C Shark Head
+    Name: Costume Shark Head
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1919
@@ -129009,13 +129009,13 @@ Body:
       hateffect HAT_EF_FLUFFYWING,false;
   - Id: 31840
     AegisName: Costume_BJ_Headset_A
-    Name: C BJ Headset
+    Name: Costume BJ Headset
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1942
   - Id: 31841
     AegisName: Costume_BJ_Headset_B
-    Name: C OnAir BJ Headset
+    Name: Costume OnAir BJ Headset
     Type: Armor
     Locations: {Costume_Head: true}
     View: 1943
@@ -151596,7 +151596,7 @@ Body:
     View: 2422
   - Id: 400504
     AegisName: C_Autumn_Piece
-    Name: C Autumn Piece
+    Name: Costume Autumn Piece
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2424
@@ -157747,21 +157747,21 @@ Body:
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 410308
     AegisName: C_Heine_Tab_1
-    Name: "Costume HeineÃ¢â‚¬â„¢s Tablet"
+    Name: Costume Heine's Tablet
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2512
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 410309
     AegisName: C_Heine_Tab_2
-    Name: "Costume HeineÃ¢â‚¬â„¢s Tablet (Rose)"
+    Name: Costume Heine's Tablet (Rose)
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2513
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 410310
     AegisName: C_Heine_Tab_3
-    Name: "Costume HeineÃ¢â‚¬â„¢s Tablet (Silver)"
+    Name: Costume Heine's Tablet (Silver)
     Type: Armor
     Locations: {Costume_Head: true}
     View: 2514
