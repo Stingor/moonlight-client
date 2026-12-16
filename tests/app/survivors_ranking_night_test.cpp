@@ -336,3 +336,38 @@ TEST_CASE("Nuit classée : un temps nul ne part pas, et un redémarrage la perd"
     CHECK(bench.CountOf(SurvivorsRankingNoticeKind::kResultLost) == 1);
   }
 }
+
+TEST_CASE("Nuit classée : rejouer aussitôt attend la cadence du serveur, et reste classé",
+          "[app][survivors]") {
+  Bench bench;
+  bench.Play(Won());
+  bench.session.AskNight();
+  bench.Exchange();
+  REQUIRE(bench.session.night_state() == SurvivorsRunRanking::kRanked);
+  // Trois secondes de Nuit, puis « Rejouer ».
+  bench.Advance(3 * kMsPerSecond);
+  bench.session.ReportNight(
+      SurvivorsRunEnd{.tally = Won(3 * sim::kStepsPerSecond), .journal = bench.journal});
+  bench.Exchange();
+  bench.session.ForgetRun();
+  const std::size_t sent = bench.sent.size();
+  REQUIRE(bench.session.AskTicket(SurvivorsTicketRequest{.arena_id = ts::kGoldenArenaId,
+                                                         .class_id = ts::kGoldenClassId,
+                                                         .board = rn::SurvivorsBoardKind::kRanked,
+                                                         .arena_key = "pillar_arena",
+                                                         .class_key = "mage",
+                                                         .neutral_start = true}) ==
+          SurvivorsRunRanking::kAwaiting);
+  // Retenue, et son échéance avec elle.
+  bench.Exchange();
+  CHECK(bench.sent.size() == sent);
+  bench.Advance(5 * kMsPerSecond);
+  bench.Exchange();
+  CHECK(bench.sent.size() == sent);
+  CHECK(bench.session.run_state() == SurvivorsRunRanking::kAwaiting);
+  bench.Advance(3 * kMsPerSecond);
+  bench.Exchange();
+  CHECK(bench.sent.size() == sent + 1);
+  CHECK(bench.session.run_state() == SurvivorsRunRanking::kRanked);
+  CHECK(bench.CountOf(SurvivorsRankingNoticeKind::kTicketRefused) == 0);
+}

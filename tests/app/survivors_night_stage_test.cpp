@@ -14,6 +14,7 @@
 #include "ro/sim/survivors_state.h"
 
 #include "game/survivors_book_mode.h"
+#include "game/survivors_meta_desk.h"
 #include "support/survivors_night_fixture.h"
 #include "support/temp_directory.h"
 #include "survivors/survivors_book.h"
@@ -213,6 +214,14 @@ TEST_CASE("Nuit au carnet : la victoire se verse avant, la Nuit n'ajoute que la 
   CHECK(nights->runs.front().score == ro::sim::NightStepsOf(stage.ending()->tally));
   REQUIRE(book.credit().has_value());
   CHECK(book.credit()->night_rank == std::optional<std::size_t>(0));
+  // Et il se relit aux records, à son temps.
+  moonclient::SurvivorsRecordRowsHeld held;
+  const ro::ui::SurvivorsRecordsView records =
+      moonclient::RecordsViewOf(NightRules(), whole, 0, std::nullopt, held, NightStart().arena_id);
+  REQUIRE(records.night_runs.size() == 1);
+  CHECK(records.night_runs.front().survived_ms ==
+        std::uint64_t{ro::sim::NightStepsOf(stage.ending()->tally)} * kSurvivorsStepMs);
+  CHECK(records.team_night_runs.empty());
 
   // Une occasion de plus ne verse rien de plus.
   book.Credit(stage, NightRules(), root.path());

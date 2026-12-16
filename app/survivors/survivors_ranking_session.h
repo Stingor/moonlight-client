@@ -41,6 +41,9 @@ namespace moonclient {
 // U23 : le jeton se reçoit dans les 3 s qui suivent la demande, sinon la partie
 // part libre.
 inline constexpr std::int64_t kSurvivorsTicketWaitMs = 3000;
+// Le serveur n'accorde qu'un jeton par 10 s et par personnage ; une marge couvre le
+// trajet des deux demandes.
+inline constexpr std::int64_t kSurvivorsTicketCadenceMs = 10500;
 // Une demande de tableau toutes les 2 s au plus.
 inline constexpr std::int64_t kSurvivorsBoardCadenceMs = 2000;
 // A5 : un jeton vaut 24 h après son heure ; au-delà, l'entrée s'oublie.
@@ -166,7 +169,10 @@ class SurvivorsRankingSession {
 
   // LES INTENTIONS.
   // Demande le jeton de la partie qui part, et rend son état : kAwaiting, ou
-  // kFree tout de suite quand rien ne peut partir.
+  // kFree tout de suite quand rien ne peut partir. TROP PRÈS DU JETON D'UNE NUIT, la
+  // demande est retenue jusqu'à ce que la cadence du serveur la permette, et son
+  // échéance avec elle : sans cela, « Rejouer » après une Nuit très courte ferait
+  // une partie libre.
   SurvivorsRunRanking AskTicket(const SurvivorsTicketRequest& request);
   // Une partie part sans demande, ou son départ n'a pas abouti : l'état de la
   // partie précédente, son jeton, son envoi et son verdict s'oublient, la
@@ -244,6 +250,7 @@ class SurvivorsRankingSession {
   void Say(SurvivorsRankingNotice notice);
   void FreeRun(SurvivorsRankingNotice notice);
   void ForgetNight() noexcept;
+  void SendRunBegin();
   void NoteNightTicket(const ro::net::SurvivorsTicket& ticket);
   // Range une fin de partie dans l'attente, avec son journal, et l'envoie quand
   // `now_open` ; faux quand elle ne peut pas partir.
@@ -285,6 +292,9 @@ class SurvivorsRankingSession {
   SurvivorsRunRanking run_state_ = SurvivorsRunRanking::kNotAsked;
   SurvivorsTicketRequest run_request_;
   std::int64_t run_deadline_ms_ = 0;
+  // La dernière demande de jeton d'une Nuit, et la demande de partie qu'elle retient.
+  std::optional<std::int64_t> night_asked_ms_;
+  std::optional<std::int64_t> begin_due_ms_;
   std::optional<ro::net::SurvivorsTicket> run_ticket_;
   std::optional<std::uint32_t> submitted_ticket_;
   std::optional<ro::net::SurvivorsResult> run_result_;

@@ -297,7 +297,9 @@ SurvivorsPainted SurvivorsMode::Frame(SurvivorsStage& stage, const SurvivorsCont
   const bool coop_menu = stage.coop() && stage.screen() == SurvivorsScreen::kPaused;
   painted.desaturation = SurvivorsDesaturation(
       coop_menu ? SurvivorsScreen::kPlaying : stage.screen(),
-      ending != nullptr && ending->tally.outcome == ro::sim::SurvivorsOutcome::kFell);
+      ending != nullptr && (ending->tally.outcome == ro::sim::SurvivorsOutcome::kFell ||
+                            // Tombé dans la Nuit : la partie reste gagnée, et le héros mort.
+                            (ending->tally.night_from_step != 0 && ending->tally.hp_left <= 0)));
   if (arena_.has_value() && stage.play() != nullptr && SurvivorsArenaShown(stage.screen())) {
     PaintArena(stage, context);
     painted.arena = true;

@@ -27820,3 +27820,6 @@ tr: The time held after winning a ranked run.
 
 fr: Nuit sans fin : %s (votre meilleure : %s)
 tr: Endless Night: %s (your best: %s)
+
+fr: En équipe
+tr: As a team

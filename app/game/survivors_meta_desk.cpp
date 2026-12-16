@@ -316,15 +316,19 @@ ro::ui::SurvivorsRecordsView RecordsViewOf(const ro::sim::SurvivorsRules& rules,
   std::vector<const ro::sim::SurvivorsRecord*> free_runs;
   std::vector<const ro::sim::SurvivorsRecord*> week_runs;
   std::vector<const ro::sim::SurvivorsRecord*> ranked_runs;
+  std::vector<const ro::sim::SurvivorsRecord*> night_runs;
+  std::vector<const ro::sim::SurvivorsRecord*> team_night_runs;
   std::vector<const SurvivorsBoard*> past;
   for (const SurvivorsBoard& board : save.records) {
     if (board.class_key != class_key) continue;
     const bool challenge = board.board_key == kChallengeBoardKey;
     std::vector<const ro::sim::SurvivorsRecord*>* kept =
-        board.board_key == kFreeBoardKey     ? &free_runs
-        : challenge && board.week == week    ? &week_runs
-        : board.board_key == kRankedBoardKey ? &ranked_runs
-                                             : nullptr;
+        board.board_key == kFreeBoardKey        ? &free_runs
+        : challenge && board.week == week       ? &week_runs
+        : board.board_key == kRankedBoardKey    ? &ranked_runs
+        : board.board_key == kNightBoardKey     ? &night_runs
+        : board.board_key == kTeamNightBoardKey ? &team_night_runs
+                                                : nullptr;
     if (kept != nullptr) {
       for (const ro::sim::SurvivorsRecord& run : board.runs) {
         if (shown(board, run)) kept->push_back(&run);
@@ -335,7 +339,8 @@ ro::ui::SurvivorsRecordsView RecordsViewOf(const ro::sim::SurvivorsRules& rules,
   }
   for (const auto& [runs, rows] :
        {std::pair{&free_runs, &held.free_runs}, std::pair{&week_runs, &held.week_runs},
-        std::pair{&ranked_runs, &held.ranked_runs}}) {
+        std::pair{&ranked_runs, &held.ranked_runs}, std::pair{&night_runs, &held.night_runs},
+        std::pair{&team_night_runs, &held.team_night_runs}}) {
     SortOlderUnder(*runs, rules);
     for (const ro::sim::SurvivorsRecord* run : *runs) {
       rows->push_back(RecordRowOf(*run, rules, latest_utc_s));
@@ -354,6 +359,8 @@ ro::ui::SurvivorsRecordsView RecordsViewOf(const ro::sim::SurvivorsRules& rules,
                                       .week_runs = held.week_runs,
                                       .ranked_runs = held.ranked_runs,
                                       .past_weeks = held.past_weeks,
+                                      .night_runs = held.night_runs,
+                                      .team_night_runs = held.team_night_runs,
                                       .week_year = week.year,
                                       .week_number = week.week};
 }

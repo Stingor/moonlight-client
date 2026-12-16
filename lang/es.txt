@@ -27820,3 +27820,6 @@ tr: El tiempo aguantado tras ganar una partida clasificada.
 
 fr: Nuit sans fin : %s (votre meilleure : %s)
 tr: Noche sin fin: %s (su mejor: %s)
+
+fr: En équipe
+tr: En equipo

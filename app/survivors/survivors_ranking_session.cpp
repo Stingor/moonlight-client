@@ -204,6 +204,10 @@ void SurvivorsRankingSession::Tick(const SurvivorsRankingNow& now) {
     FreeRun({.kind = SurvivorsRankingNoticeKind::kTicketSilent});
   }
   if (!service_open_) return;
+  if (begin_due_ms_ && run_state_ == SurvivorsRunRanking::kAwaiting &&
+      now_.steady_ms >= *begin_due_ms_) {
+    SendRunBegin();
+  }
   // Un renvoi au plus par image ; une entrée morte s'oublie sans partir.
   while (!resend_.empty()) {
     const std::uint32_t ticket = resend_.front();
@@ -230,6 +234,7 @@ void SurvivorsRankingSession::Tick(const SurvivorsRankingNow& now) {
 
 SurvivorsRunRanking SurvivorsRankingSession::AskTicket(const SurvivorsTicketRequest& request) {
   run_request_ = request;
+  begin_due_ms_.reset();
   run_ticket_.reset();
   submitted_ticket_.reset();
   run_result_.reset();
@@ -247,17 +252,29 @@ SurvivorsRunRanking SurvivorsRankingSession::AskTicket(const SurvivorsTicketRequ
     return run_state_;
   }
   run_state_ = SurvivorsRunRanking::kAwaiting;
-  run_deadline_ms_ = now_.steady_ms + kSurvivorsTicketWaitMs;
-  if (Push(rn::EncodeSurvivorsBegin(rn::SurvivorsTicketAsk{.ruleset = ruleset_,
-                                                           .arena_id = request.arena_id,
-                                                           .class_id = request.class_id,
-                                                           .board = request.board}))) {
-    ++begins_queued_;
+  const std::int64_t ready_ms =
+      night_asked_ms_ ? *night_asked_ms_ + kSurvivorsTicketCadenceMs : now_.steady_ms;
+  run_deadline_ms_ = std::max(now_.steady_ms, ready_ms) + kSurvivorsTicketWaitMs;
+  if (ready_ms > now_.steady_ms) {
+    begin_due_ms_ = ready_ms;
+    return run_state_;
   }
+  SendRunBegin();
   return run_state_;
 }
 
+void SurvivorsRankingSession::SendRunBegin() {
+  begin_due_ms_.reset();
+  if (Push(rn::EncodeSurvivorsBegin(rn::SurvivorsTicketAsk{.ruleset = ruleset_,
+                                                           .arena_id = run_request_.arena_id,
+                                                           .class_id = run_request_.class_id,
+                                                           .board = run_request_.board}))) {
+    ++begins_queued_;
+  }
+}
+
 void SurvivorsRankingSession::ForgetRun() noexcept {
+  begin_due_ms_.reset();
   run_state_ = SurvivorsRunRanking::kNotAsked;
   run_ticket_.reset();
   // L'écran de fin de la partie suivante ne montre pas le verdict de celle-ci.
@@ -291,6 +308,7 @@ void SurvivorsRankingSession::AskNight() {
     return;
   }
   ++begins_queued_;
+  night_asked_ms_ = now_.steady_ms;
   night_state_ = SurvivorsRunRanking::kAwaiting;
 }
 

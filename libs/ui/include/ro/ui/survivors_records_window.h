@@ -18,7 +18,8 @@ namespace ro::ui {
 //     meilleur score de chaque semaine passée ;
 //   - « Parties classées » (Q8), les dix meilleures parties classées au
 //     départ neutre, seulement quand la vue le demande : tant que le serveur
-//     n'a pas ouvert le classement, l'onglet n'existe pas.
+//     n'a pas ouvert le classement, l'onglet n'existe pas ;
+//   - « Nuit sans fin » : les dix plus longues, seul, puis en équipe.
 //
 // Une ligne : rang, score, temps, niveau, issue, tués, Cursed Water (parties
 // libres), date. La dernière partie jouée est surlignée ; une partie d'une
@@ -44,7 +45,7 @@ struct SurvivorsRecordRow {
   int week_number = 0;
 };
 
-enum class SurvivorsRecordsTab : std::uint8_t { kFree, kChallenge, kRanked };
+enum class SurvivorsRecordsTab : std::uint8_t { kFree, kChallenge, kRanked, kNight };
 
 struct SurvivorsRecordsView {
   std::span<const SurvivorsRecordRow> free_runs;  // rangées, dix au plus
@@ -59,6 +60,9 @@ struct SurvivorsRecordsView {
   std::span<const SurvivorsRecordRow> ranked_runs;  // rangées, dix au plus
   // Une ligne par semaine passée, la plus récente d'abord.
   std::span<const SurvivorsRecordRow> past_weeks;
+  // Les Nuits, rangées au temps tenu (`survived_ms`), dix au plus de chaque.
+  std::span<const SurvivorsRecordRow> night_runs;
+  std::span<const SurvivorsRecordRow> team_night_runs;
   // La semaine ISO en cours.
   int week_year = 0;
   int week_number = 0;

@@ -36,6 +36,8 @@ constexpr ImGuiTableFlags kTableFlags =
 struct TableShape {
   bool week_first = false;
   bool cursed_water = false;
+  // Une Nuit se lit à son temps : ni score, ni issue, toujours une victoire.
+  bool night = false;
 };
 
 // Une cellule ; grisée, et « ancien équilibrage » au survol, pour une partie
@@ -70,13 +72,13 @@ void DrawTable(const char* id, std::span<const SurvivorsRecordRow> rows, TableSh
     FaintText(core::Tr("Aucune partie"));
     return;
   }
-  const int columns = kBaseColumns + (shape.cursed_water ? 1 : 0);
+  const int columns = kBaseColumns + (shape.cursed_water ? 1 : 0) - (shape.night ? 2 : 0);
   if (!ImGui::BeginTable(id, columns, kTableFlags)) return;
   ImGui::TableSetupColumn(shape.week_first ? core::Tr("Semaine") : core::Tr("Rang"));
-  ImGui::TableSetupColumn(core::Tr("Score"));
+  if (!shape.night) ImGui::TableSetupColumn(core::Tr("Score"));
   ImGui::TableSetupColumn(core::Tr("Temps"));
   ImGui::TableSetupColumn(core::Tr("Niveau"));
-  ImGui::TableSetupColumn(core::Tr("Issue"));
+  if (!shape.night) ImGui::TableSetupColumn(core::Tr("Issue"));
   ImGui::TableSetupColumn(core::Tr("Tués"));
   if (shape.cursed_water) ImGui::TableSetupColumn(core::Tr("Cursed Water"));
   ImGui::TableSetupColumn(core::Tr("Date"));
@@ -92,11 +94,11 @@ void DrawTable(const char* id, std::span<const SurvivorsRecordRow> rows, TableSh
       std::snprintf(cell.data(), cell.size(), "%zu", index + 1);
     }
     Cell(row, cell.data());
-    Cell(row, SurvivorsZeny(row.score).data());
+    if (!shape.night) Cell(row, SurvivorsZeny(row.score).data());
     Cell(row, SurvivorsClockText(row.survived_ms).data());
     std::snprintf(cell.data(), cell.size(), "%d", row.level);
     Cell(row, cell.data());
-    OutcomeCell(row);
+    if (!shape.night) OutcomeCell(row);
     std::snprintf(cell.data(), cell.size(), "%u", static_cast<unsigned>(row.kills));
     Cell(row, cell.data());
     if (shape.cursed_water) {
@@ -115,8 +117,10 @@ void DrawTable(const char* id, std::span<const SurvivorsRecordRow> rows, TableSh
     case SurvivorsRecordsTab::kFree:
       return SurvivorsRecordsTab::kChallenge;
     case SurvivorsRecordsTab::kChallenge:
-      return ranked_shown ? SurvivorsRecordsTab::kRanked : SurvivorsRecordsTab::kFree;
+      return ranked_shown ? SurvivorsRecordsTab::kRanked : SurvivorsRecordsTab::kNight;
     case SurvivorsRecordsTab::kRanked:
+      return SurvivorsRecordsTab::kNight;
+    case SurvivorsRecordsTab::kNight:
       break;
   }
   return SurvivorsRecordsTab::kFree;
@@ -138,6 +142,10 @@ void DrawTabs(SurvivorsRecordsState& state, const SurvivorsRecordsView& view, co
                          art)) {
       state.tab = SurvivorsRecordsTab::kRanked;
     }
+  }
+  ImGui::SameLine();
+  if (SkinToggleButton(core::Tr("Nuit sans fin"), shown == SurvivorsRecordsTab::kNight, art)) {
+    state.tab = SurvivorsRecordsTab::kNight;
   }
   if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) &&
       ImGui::IsKeyPressed(ImGuiKey_Tab, false)) {
@@ -207,6 +215,11 @@ void DrawSurvivorsRecordsWindow(SurvivorsRecordsState& state, const SurvivorsRec
       break;
     case SurvivorsRecordsTab::kRanked:
       DrawTable("##ranked", view.ranked_runs, {});
+      break;
+    case SurvivorsRecordsTab::kNight:
+      DrawTable("##night", view.night_runs, {.cursed_water = true, .night = true});
+      ImGui::SeparatorText(core::Tr("En équipe"));
+      DrawTable("##team_night", view.team_night_runs, {.cursed_water = true, .night = true});
       break;
   }
   EndSkinnedWindow();

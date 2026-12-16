@@ -103,6 +103,8 @@ struct SurvivorsRecordRowsHeld {
   std::vector<ro::ui::SurvivorsRecordRow> week_runs;
   std::vector<ro::ui::SurvivorsRecordRow> past_weeks;
   std::vector<ro::ui::SurvivorsRecordRow> ranked_runs;
+  std::vector<ro::ui::SurvivorsRecordRow> night_runs;
+  std::vector<ro::ui::SurvivorsRecordRow> team_night_runs;
 };
 [[nodiscard]] ro::ui::SurvivorsRecordsView RecordsViewOf(
     const ro::sim::SurvivorsRules& rules, const SurvivorsSave& save, std::int64_t now_utc_s,
