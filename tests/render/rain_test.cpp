@@ -28,6 +28,10 @@ TEST_CASE("l'averse monte, mouille le sol, puis le sol sèche bien après elle",
   CHECK(clock.active());
   clock.Advance(false, 110000 + static_cast<std::uint32_t>(ro::render::kDryingMs));
   CHECK(clock.wetness() == 0.0F);
+  // LES FLAQUES SURVIVENT AU SOL MOUILLÉ.
+  CHECK(clock.puddles() > 0.0F);
+  CHECK(clock.active());
+  clock.Advance(false, 120000 + static_cast<std::uint32_t>(ro::render::kPuddleDryMs));
   CHECK_FALSE(clock.active());
 }
 

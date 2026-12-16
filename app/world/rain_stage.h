@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <future>
 #include <optional>
 #include <string>
 
@@ -9,6 +10,8 @@
 #include "ro/audio/audio_engine.h"
 #include "ro/render/camera.h"
 #include "ro/render/model_renderer.h"
+#include "ro/render/puddle_map.h"
+#include "ro/render/puddle_pass.h"
 #include "ro/render/rain_clock.h"
 #include "ro/render/rain_renderer.h"
 #include "ro/render/sky_cover_map.h"
@@ -42,6 +45,9 @@ class RainStage {
                    const ro::render::TerrainRenderer& terrain,
                    const ro::render::ModelRenderer* models, const ro::render::ModelClock* clock,
                    const glm::vec3& sky_light);
+  // APRÈS LES CORPS, qui s'y reflètent, et avant les effets.
+  void DrawPuddles(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
+                   const glm::vec3& sky_light, std::uint32_t now_ms);
   // APRÈS LES CORPS ET LES EFFETS.
   void DrawDrops(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
                  const glm::vec3& sky_light, std::uint32_t now_ms);
@@ -54,6 +60,7 @@ class RainStage {
     ro::render::SkyCoverMap cover;
     ro::render::WetSurfacePass surfaces;
     ro::render::RainRenderer drops;
+    ro::render::PuddlePass puddles;
   };
   [[nodiscard]] bool Mount();
 
@@ -64,6 +71,11 @@ class RainStage {
   std::string map_name_;
   std::uint32_t opened_ms_ = 0;
   std::optional<std::uint32_t> last_sound_ms_;
+  // LES FLAQUES DE LA CARTE se calculent à sa première averse, hors du fil de
+  // l'image : elles paraissent quand elles sont prêtes. ⚠ LE CALCUL NE REGARDE
+  // QUE SA COPIE DU SOL : la carte peut partir sans lui.
+  std::future<ro::render::PuddleMap> filling_;
+  bool puddles_asked_ = false;
 };
 
 }  // namespace moonclient

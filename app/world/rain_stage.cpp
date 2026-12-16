@@ -1,6 +1,7 @@
 #include "world/rain_stage.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <utility>
 
@@ -55,6 +56,10 @@ void RainStage::Forget() {
   clock_.Clear();
   map_name_.clear();
   last_sound_ms_.reset();
+  puddles_asked_ = false;
+  if (pieces_.has_value()) {
+    pieces_->puddles.Upload(ro::render::PuddleMap());
+  }
 }
 
 bool RainStage::Mount() {
@@ -64,15 +69,18 @@ bool RainStage::Mount() {
   auto cover = ro::render::SkyCoverMap::Create();
   auto surfaces = ro::render::WetSurfacePass::Create();
   auto drops = ro::render::RainRenderer::Create();
-  if (!cover || !surfaces || !drops) {
+  auto puddles = ro::render::PuddlePass::Create();
+  if (!cover || !surfaces || !drops || !puddles) {
     refused_ = true;
     ro::core::LogWarning("graphismes : la pluie ne s'est pas montée — {}",
                          ro::core::Describe(!cover      ? cover.error()
                                             : !surfaces ? surfaces.error()
-                                                        : drops.error()));
+                                            : !drops    ? drops.error()
+                                                        : puddles.error()));
     return false;
   }
-  pieces_.emplace(Pieces{std::move(*cover), std::move(*surfaces), std::move(*drops)});
+  pieces_.emplace(
+      Pieces{std::move(*cover), std::move(*surfaces), std::move(*drops), std::move(*puddles)});
   return true;
 }
 
@@ -85,6 +93,30 @@ void RainStage::WetSurfaces(const ro::render::Camera& camera, float aspect_ratio
   }
   pieces_->cover.Refresh(terrain, stage.scene.terrain, models, clock, camera.look_at);
   pieces_->surfaces.Apply(camera, aspect_ratio, pieces_->cover, clock_.wetness(), sky_light);
+}
+
+void RainStage::DrawPuddles(const ro::render::Camera& camera, float aspect_ratio,
+                            const MapStage& stage, const glm::vec3& sky_light,
+                            std::uint32_t now_ms) {
+  if (clock_.puddles() <= 0.0F || !pieces_.has_value()) {
+    return;
+  }
+  if (!puddles_asked_) {
+    // UN CALCUL D'UNE CARTE QUITTÉE s'attend ici : deux ne tournent jamais à la fois.
+    filling_ =
+        std::async(std::launch::async,
+                   [ground = ro::render::ReadPuddleGround(
+                        stage.scene.gnd, stage.scene.shore_foam.depth_map,
+                        stage.scene.invisible_tiles, stage.scene.ground_subdivisions)]() mutable {
+                     return ro::render::FillPuddles(std::move(ground));
+                   });
+    puddles_asked_ = true;
+  }
+  if (filling_.valid() && filling_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+    pieces_->puddles.Upload(filling_.get());
+  }
+  pieces_->puddles.Draw(camera, aspect_ratio, pieces_->cover, clock_.puddles(), clock_.strength(),
+                        sky_light, now_ms);
 }
 
 void RainStage::DrawDrops(const ro::render::Camera& camera, float aspect_ratio,

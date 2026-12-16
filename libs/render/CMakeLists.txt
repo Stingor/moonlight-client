@@ -598,6 +598,7 @@ add_library(ro_render STATIC
     src/effect_command.cpp
     src/effect_laid.cpp
     src/effect_mirror.cpp
+    src/puddle_map.cpp
     src/rain_clock.cpp
     src/sky_cover_frame.cpp
     src/effect_scene.cpp
@@ -696,6 +697,7 @@ add_library(ro_render_gl STATIC
     gl/sun_shadow_pass.cpp
     gl/terrain_renderer.cpp
     gl/void_shade.cpp
+    gl/puddle_pass.cpp
     gl/rain_renderer.cpp
     gl/sky_cover_map.cpp
     gl/water_effect_mirror.cpp

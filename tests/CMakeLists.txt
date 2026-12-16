@@ -438,6 +438,7 @@ add_executable(ro_tests
     render/bloom_test.cpp
     render/tilt_shift_test.cpp
     render/foliage_wind_test.cpp
+    render/puddle_map_test.cpp
     render/rain_test.cpp
     render/water_reflection_test.cpp
     render/lava_glow_test.cpp

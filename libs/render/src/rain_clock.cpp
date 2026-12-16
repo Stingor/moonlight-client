@@ -22,11 +22,15 @@ void RainClock::Advance(bool raining, std::uint32_t now_ms) {
   // Le sol ne sèche que sous un ciel qui ne verse plus rien.
   wetness_ = strength_ > 0.0F ? std::min(wetness_ + strength_ * elapsed_ms / kWettingMs, 1.0F)
                               : std::max(wetness_ - elapsed_ms / kDryingMs, 0.0F);
+  puddles_ = strength_ > 0.0F
+                 ? std::min(puddles_ + strength_ * wetness_ * elapsed_ms / kPuddleFillMs, 1.0F)
+                 : std::max(puddles_ - elapsed_ms / kPuddleDryMs, 0.0F);
 }
 
 void RainClock::SettleInRain(std::uint32_t now_ms) {
   strength_ = 1.0F;
   wetness_ = 1.0F;
+  puddles_ = 1.0F;
   last_ms_ = now_ms;
 }
 

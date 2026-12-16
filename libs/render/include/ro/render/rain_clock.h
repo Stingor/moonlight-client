@@ -15,6 +15,9 @@ inline constexpr float kRainRiseMs = 8000.0F;
 inline constexpr float kRainFallMs = 6000.0F;
 inline constexpr float kWettingMs = 25000.0F;
 inline constexpr float kDryingMs = 90000.0F;
+// Les flaques montent après que le sol s'est mouillé, et lui survivent.
+inline constexpr float kPuddleFillMs = 60000.0F;
+inline constexpr float kPuddleDryMs = 180000.0F;
 
 class RainClock {
  public:
@@ -27,11 +30,16 @@ class RainClock {
   // De zéro à un : ce qui tombe, et ce que le sol en garde.
   [[nodiscard]] float strength() const noexcept { return strength_; }
   [[nodiscard]] float wetness() const noexcept { return wetness_; }
-  [[nodiscard]] bool active() const noexcept { return strength_ > 0.0F || wetness_ > 0.0F; }
+  // Ce que les flaques ont de leur profondeur.
+  [[nodiscard]] float puddles() const noexcept { return puddles_; }
+  [[nodiscard]] bool active() const noexcept {
+    return strength_ > 0.0F || wetness_ > 0.0F || puddles_ > 0.0F;
+  }
 
  private:
   float strength_ = 0.0F;
   float wetness_ = 0.0F;
+  float puddles_ = 0.0F;
   std::optional<std::uint32_t> last_ms_;
 };
 

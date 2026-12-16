@@ -445,6 +445,10 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // SANS SOLEIL, LES PROJECTILES EN VOL PORTENT L'OMBRE RONDE DES CORPS, que l'eau couvre aussi.
   paint(projectiles.GroundShadows(sun_asked), ro::render::SpriteRenderer::DepthWrite::kOff,
         Silhouette::kIgnored, /*shaded=*/true);
+  if (graphics.puddles()) {
+    pieces_.rain->DrawPuddles(camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight,
+                              now_ms);
+  }
   // 🔴 LA NAPPE D'EAU APRÈS LES CORPS, LEURS OMBRES ET LES CHARRETTES : éprouvée contre
   // la profondeur qu'ils ont écrite, elle recouvre ce qui est SOUS sa surface — les pieds
   // de qui patauge, son ombre, la part noyée des pointes. Puis cheminées, dessus.
@@ -486,8 +490,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // LA FLÈCHE DE LA CIBLE, un nœud de la scène comme les acteurs qu'elle surmonte.
   DrawSelectionMarker(now_ms);
 
-  // Ce que les acteurs FONT ENTENDRE à cette image. Après la composition, qui
-  // seule sait quelle image chacun montre.
+  // Ce que les acteurs FONT ENTENDRE, après la composition qui les montre.
   const ro::render::SpriteCatalog* tables =
       pieces_.wardrobe->has_value() ? &(*pieces_.wardrobe)->catalog() : nullptr;
   // ⚠ LA SCÈNE SONORE SE CONSTRUIT MÊME EN SILENCE : les effets la lisent aussi, plus bas.
@@ -517,12 +520,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // LES EFFETS DE LA CARTE, montés à la première image de chaque scène.
   AdvanceMapEffects(now_ms);
 
-  // Les effets par-dessus les acteurs : ils ÉCLAIRCISSENT ce qui est déjà peint,
-  // et n'auraient rien à éclaircir plus tôt. Leur porte de dessin se juge sur le
-  // monde et le groupe de cette image.
-  // LA TEINTURE DES EFFETS DE CHAPEAU, tirée du livre des styles, et par-dessus
-  // ce qu'on règle dans l'éditeur : avant la porte, qui la range sous chaque
-  // naissance.
+  // Les effets par-dessus les acteurs, qu'ils ÉCLAIRCISSENT. LA TEINTURE DES
+  // EFFETS DE CHAPEAU avant la porte de dessin, qui la range sous chaque naissance.
   NoticeHatEffectDyes(*effects_, world_,
                       style_view_.has_value() ? style_view_->HatEffectPreviews()
                                               : std::span<const WornHatEffectDye>{});

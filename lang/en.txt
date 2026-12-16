@@ -26900,6 +26900,12 @@ tr: Rain
 fr: Quand le serveur fait pleuvoir sur une carte : les gouttes, leurs éclaboussures, le sol et les toits qui se mouillent puis sèchent, et le bruit de l'averse. Ce qui est à l'abri reste sec.\n\nLe client d'origine n'en a pas.
 tr: When the server makes it rain on a map: the drops, their splashes, the ground and roofs that get wet then dry, and the sound of the shower. Anything sheltered stays dry.\n\nThe original client has none.
 
+fr: Flaques
+tr: Puddles
+
+fr: L'eau de pluie s'amasse dans les creux du sol, jamais sur une pente. Les flaques renvoient le ciel, le décor et les personnages, se rident sous les gouttes et mettent quelques minutes à sécher.\n\nLa carte graphique travaille davantage tant qu'il en reste.
+tr: Rainwater gathers in the hollows of the ground, never on a slope. Puddles mirror the sky, the scenery and the characters, ripple under the drops and take a few minutes to dry.\n\nThe graphics card works harder while any remain.
+
 fr: Reflets dans l'eau
 tr: Reflections in the water
 

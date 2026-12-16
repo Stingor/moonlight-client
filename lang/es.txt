@@ -26900,6 +26900,12 @@ tr: Lluvia
 fr: Quand le serveur fait pleuvoir sur une carte : les gouttes, leurs éclaboussures, le sol et les toits qui se mouillent puis sèchent, et le bruit de l'averse. Ce qui est à l'abri reste sec.\n\nLe client d'origine n'en a pas.
 tr: Cuando el servidor hace llover en un mapa: las gotas, sus salpicaduras, el suelo y los tejados que se mojan y luego se secan, y el ruido del aguacero. Lo que está a cubierto sigue seco.\n\nEl cliente original no la tiene.
 
+fr: Flaques
+tr: Charcos
+
+fr: L'eau de pluie s'amasse dans les creux du sol, jamais sur une pente. Les flaques renvoient le ciel, le décor et les personnages, se rident sous les gouttes et mettent quelques minutes à sécher.\n\nLa carte graphique travaille davantage tant qu'il en reste.
+tr: El agua de lluvia se acumula en los huecos del suelo, nunca en una pendiente. Los charcos reflejan el cielo, el decorado y los personajes, se rizan bajo las gotas y tardan unos minutos en secarse.\n\nLa tarjeta gráfica trabaja más mientras quede alguno.
+
 fr: Reflets dans l'eau
 tr: Reflejos en el agua
 
