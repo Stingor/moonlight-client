@@ -3,12 +3,14 @@
 #
 #  Tiré de MapSkyData, dans data\luafiles514\lua files\mapskydata\mapskydata.lub
 #  de l'installation : une table compilée de Gravity, que ce dépôt ne revendique
-#  pas comme sienne. Les ciels propres à Moonlight viennent de
-#  scripts/yaml_tables/map_sky_customs.yml, et priment.
+#  pas comme sienne. Les ciels propres à Moonlight s'y ajoutent.
 #
-#  Fichier produit par scripts/yaml_tables/map_sky.py. Ne pas éditer à la main :
-#      python scripts/yaml_tables/map_sky.py --serveur <dépôt moonlight> \
-#          --client <dossier client> --sortie dist/data/yaml_files/map_sky.yml
+#  CE FICHIER S'ÉDITE À LA MAIN. scripts/yaml_tables/map_sky.py l'a produit et
+#  ne sert plus : le relancer écraserait ce qui s'est édité ici.
+#
+#  LES NUAGES (styles 1, 2 et 4) flottent à hauteur du sol : ils ne vont qu'aux
+#  cartes suspendues dans les airs, comme Yuno et Gonryun. Une ville au sol ne
+#  prend que le fond bleu, sans `styles`.
 #
 #  maps : carte (son nom, sans extension) ->
 #    background     : la couleur peinte au-delà des bords, [rouge, vert, bleu]
@@ -245,16 +247,12 @@ maps:
     styles: [4]
   alberta:
     background: [153, 204, 255]
-    styles: [1]
   aldebaran:
     background: [153, 204, 255]
-    styles: [1]
   amatsu:
     background: [153, 204, 255]
-    styles: [1]
   ayothaya:
     background: [153, 204, 255]
-    styles: [1]
   bat_b01:
     background: [153, 204, 255]
     styles: [1]
@@ -348,7 +346,6 @@ maps:
       height_extra: 0
   brasilis:
     background: [153, 204, 255]
-    styles: [1]
   ch1_sf02:
     background: [7, 7, 24]
     background_fog: true
@@ -393,16 +390,13 @@ maps:
     background: [102, 153, 204]
   dewata:
     background: [153, 204, 255]
-    styles: [1]
   dicastes01:
     background: [153, 204, 255]
-    styles: [1]
   ecl_fild01:
     background: [6, 21, 35]
     star: true
   eclage:
     background: [153, 204, 255]
-    styles: [1]
   einbroch:
     styles: [3]
   first_sp:
@@ -411,7 +405,6 @@ maps:
     styles: [0]
   geffen:
     background: [153, 204, 255]
-    styles: [1]
   gld2_ald:
     background: [153, 204, 255]
     styles: [1]
@@ -423,7 +416,6 @@ maps:
     styles: [1]
   harboro1:
     background: [153, 204, 255]
-    styles: [1]
   hero_ent3:
     background: [7, 7, 24]
     background_fog: true
@@ -547,22 +539,16 @@ maps:
     styles: [2]
   hugel:
     background: [153, 204, 255]
-    styles: [1]
   izlude:
     background: [153, 204, 255]
-    styles: [1]
   izlude_a:
     background: [153, 204, 255]
-    styles: [1]
   izlude_b:
     background: [153, 204, 255]
-    styles: [1]
   izlude_c:
     background: [153, 204, 255]
-    styles: [1]
   izlude_d:
     background: [153, 204, 255]
-    styles: [1]
   jor_crk:
     background: [7, 7, 24]
     background_fog: true
@@ -631,19 +617,14 @@ maps:
       height_extra: 0
   lasagna:
     background: [153, 204, 255]
-    styles: [1]
   lighthalzen:
     background: [153, 204, 255]
-    styles: [1]
   louyang:
     background: [153, 204, 255]
-    styles: [1]
   malangdo:
     background: [153, 204, 255]
-    styles: [1]
   malaya:
     background: [153, 204, 255]
-    styles: [1]
   mjolnir_01:
     styles: [0]
   moc_akhet:
@@ -685,22 +666,16 @@ maps:
     styles: [5]
   mora:
     background: [153, 204, 255]
-    styles: [1]
   morocc:
     background: [153, 204, 255]
-    styles: [1]
   moscovia:
     background: [153, 204, 255]
-    styles: [1]
   pay_arche:
     background: [153, 204, 255]
-    styles: [1]
   payon:
     background: [153, 204, 255]
-    styles: [1]
   prontera:
     background: [153, 204, 255]
-    styles: [1]
   que_qaru01:
     background: [153, 204, 255]
     styles: [2]
@@ -739,7 +714,6 @@ maps:
     styles: [1]
   rachel:
     background: [153, 204, 255]
-    styles: [1]
   rwc01:
     background: [153, 204, 255]
     styles: [2]
@@ -856,13 +830,11 @@ maps:
       height_extra: 0
   umbala:
     background: [153, 204, 255]
-    styles: [1]
   valkyrie:
     background: [153, 204, 255]
     styles: [2]
   veins:
     background: [153, 204, 255]
-    styles: [1]
   ygg_edge:
     background: [153, 204, 255]
     background_fog: true
