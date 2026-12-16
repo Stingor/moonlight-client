@@ -119,6 +119,14 @@ SurvivorsProof ProveSurvivorsRun(const SurvivorsRules& rules, const SurvivorsRun
     return Refuted(SurvivorsProofFlaw::kOtherTally,
                    ComponentsDifference(claim.components, *replayed), *tally);
   }
+  if (NightStepsOf(*tally) != claim.night_steps ||
+      (tally->night_from_step != 0) != (claim.night_steps != 0)) {
+    return Refuted(SurvivorsProofFlaw::kOtherNight,
+                   "Nuit dite de " + std::to_string(claim.night_steps) + " pas, rejouée de " +
+                       std::to_string(NightStepsOf(*tally)) +
+                       (tally->night_from_step != 0 ? "" : " (aucune ouverte)"),
+                   *tally);
+  }
   return SurvivorsProof{.verdict = SurvivorsProofVerdict::kProven,
                         .flaw = SurvivorsProofFlaw::kNone,
                         .detail = {},

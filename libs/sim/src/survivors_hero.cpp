@@ -222,7 +222,8 @@ bool HurtHero(SurvivorsField& field, std::int32_t damage) {
     if (someone_stands) return false;
   }
   field.phase = SurvivorsPhase::kOver;
-  field.tally.outcome = SurvivorsOutcome::kFell;
+  // Une partie gagnée le reste : la Nuit ne change pas son issue.
+  if (!field.night.open) field.tally.outcome = SurvivorsOutcome::kFell;
   return true;
 }
 
@@ -309,7 +310,8 @@ void TouchHero(SurvivorsField& field) {
                                FoeRadius(rules, foe) + rules.tuning.touch_reach_units;
     if (DistanceSquared(foe.position, hero.position) >= reach * reach) continue;
     foe.touch_ready_step = field.step + StepsOf(rule->touch_interval_ms);
-    const std::int32_t touch = TouchDamageOf(field, foe, *rule);
+    std::int32_t touch = TouchDamageOf(field, foe, *rule);
+    if (rule->rank != FoeRank::kBoss) touch = NightDamage(field, touch);
     Riposte(field, foe);
     const std::int32_t hurt_before = field.news.hurt_by_hero[field.stage];
     const bool fell = HurtHero(field, touch);

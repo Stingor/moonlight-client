@@ -19,6 +19,7 @@ struct SurvivorsSchedule {
   std::vector<EventRule> events;        // triés par at_ms
   std::vector<BossRule> bosses;         // triés par at_ms, le final en dernier
   std::vector<BossRule> branch_bosses;  // sans escorte, chaque espèce une fois
+  std::vector<BossRule> night_bosses;   // les finals, qui ne le sont plus
 };
 
 // LE TIRAGE, dans cet ordre, sur `schedule_random` :

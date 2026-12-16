@@ -402,6 +402,18 @@ bool IsFinalBoss(const SurvivorsField& field, std::uint32_t serial) {
   return rule != nullptr && rule->final;
 }
 
+std::int32_t LatestMiniBossHp(const SurvivorsField& field) {
+  const std::uint64_t elapsed_ms = std::uint64_t{field.step} * kSurvivorsStepMs;
+  std::int32_t hp = 0;
+  for (const BossRule& scheduled : field.content.bosses) {
+    if (scheduled.at_ms > elapsed_ms) break;
+    const FoeRule* due = FindFoe(*field.rules, scheduled.foe_id);
+    if (scheduled.final || due == nullptr || due->rank != FoeRank::kMiniBoss) continue;
+    hp = due->hp;
+  }
+  return hp;
+}
+
 std::optional<std::uint32_t> SummonBranchBoss(SurvivorsField& field) {
   const std::span<const BossRule> branch_bosses = field.content.branch_bosses;
   if (branch_bosses.empty() || field.rules == nullptr) return std::nullopt;
@@ -411,23 +423,16 @@ std::optional<std::uint32_t> SummonBranchBoss(SurvivorsField& field) {
   const BossRule& boss = branch_bosses[pick];
   const FoeRule* rule = FindFoe(rules, boss.foe_id);
   if (rule == nullptr) return std::nullopt;
-  // AUX PV DE LA MINUTE : au moins ceux du dernier mini-boss paru du déroulé.
-  const std::uint64_t elapsed_ms = std::uint64_t{field.step} * kSurvivorsStepMs;
-  std::int32_t hp_floor = 0;
-  for (const BossRule& scheduled : field.content.bosses) {
-    if (scheduled.at_ms > elapsed_ms) break;
-    const FoeRule* due = FindFoe(rules, scheduled.foe_id);
-    if (scheduled.final || due == nullptr || due->rank != FoeRank::kMiniBoss) continue;
-    hp_floor = due->hp;
-  }
   const FieldPoint wanted =
       field.hero.position +
       TurnVector(field.hero.facing, Cells(std::max(rules.dead_branch.summon_cells, 0)));
   const std::optional<CellPosition> cell = NearestPassable(
       field.ground, CellOf(wanted.x), CellOf(wanted.y), rules.tuning.spawn_search_ring);
   if (!cell) return std::nullopt;
-  const std::uint32_t serial = HatchFoe(field, *rule, CellCenter(cell->x, cell->y),
-                                        HatchOptions{.boss = &boss, .hp_floor = hp_floor});
+  const std::uint32_t serial =
+      HatchFoe(field, *rule, CellCenter(cell->x, cell->y),
+               // AUX PV DE LA MINUTE.
+               HatchOptions{.boss = &boss, .hp_floor = LatestMiniBossHp(field)});
   field.news.boss_arrivals.push_back(serial);
   TrackBoss(field, serial, field.content.bosses.size() + pick);
   return serial;
@@ -454,7 +459,10 @@ const BossRule* BossRuleOfTrack(const SurvivorsField& field,
   if (track.rule_index < bosses.size()) return &bosses[track.rule_index];
   const std::size_t branch = track.rule_index - bosses.size();
   const std::span<const BossRule> branch_bosses = field.content.branch_bosses;
-  return branch < branch_bosses.size() ? &branch_bosses[branch] : nullptr;
+  if (branch < branch_bosses.size()) return &branch_bosses[branch];
+  const std::size_t night = branch - branch_bosses.size();
+  const std::span<const BossRule> night_bosses = field.content.night_bosses;
+  return night < night_bosses.size() ? &night_bosses[night] : nullptr;
 }
 
 const BossRule* TrackedBossRule(const SurvivorsField& field, std::uint32_t serial) noexcept {

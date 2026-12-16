@@ -352,6 +352,7 @@ add_executable(ro_tests
     sim/survivors_knight_test.cpp
     sim/survivors_thief_test.cpp
     sim/survivors_merchant_test.cpp
+    sim/survivors_night_test.cpp
     sim/survivors_weapon_test.cpp
     sim/survivors_crusader_test.cpp
     sim/survivors_dodge_test.cpp

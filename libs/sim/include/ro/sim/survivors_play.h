@@ -30,6 +30,9 @@ class SurvivorsPlay {
   // rien inscrire, sur une partie finie : une entrée après la fin rendrait le
   // journal irrejouable.
   void Abandon();
+  // La partie gagnée continue dans la Nuit, et le journal le dit. Faux quand
+  // `SurvivorsRun::BeginNight` refuse.
+  [[nodiscard]] bool BeginNight();
   // Les nouvelles accumulées depuis le dernier appel.
   [[nodiscard]] SurvivorsNews TakeNews() {
     Adopt();

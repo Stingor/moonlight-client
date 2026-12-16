@@ -402,8 +402,15 @@ struct SurvivorsTally {
   std::uint16_t elite_kills = 0;
   std::uint16_t chests_opened = 0;
   std::uint16_t evolutions = 0;
+  // Le pas de la victoire, quand la partie a continué dans la Nuit ; 0 : elle
+  // ne l'a pas fait.
+  std::uint32_t night_from_step = 0;
   [[nodiscard]] bool operator==(const SurvivorsTally&) const = default;
 };
+// LE TEMPS TENU DANS LA NUIT, en pas ; 0 sans Nuit.
+[[nodiscard]] constexpr std::uint32_t NightStepsOf(const SurvivorsTally& tally) noexcept {
+  return tally.night_from_step == 0 ? 0 : tally.survived_steps - tally.night_from_step;
+}
 // Une valeur cumulée par identifiant.
 struct SurvivorsCount {
   std::uint16_t id = 0;

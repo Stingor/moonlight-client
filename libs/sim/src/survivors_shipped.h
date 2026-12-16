@@ -402,6 +402,9 @@ inline constexpr std::size_t kWagerCardCount = 1;
 [[nodiscard]] ChestRule ShippedGoldenChest();
 [[nodiscard]] std::span<const CardRule> WagerCards();
 
+// survivors_rules_night.cpp : la montée de la Nuit sans fin.
+[[nodiscard]] NightRule ShippedNight();
+
 // survivors_rules_terrain.cpp : les règles de terrain des arènes générées.
 [[nodiscard]] std::span<const TerrainRule> ShippedTerrains();
 

@@ -73,6 +73,13 @@ void RefreshTally(SurvivorsField& field) {
       std::min<std::int64_t>(hp_left, std::numeric_limits<std::int32_t>::max()));
 }
 
+// Le choix qu'une montée de niveau en attente ouvre.
+void OpenChoiceIfDue(SurvivorsField& field) {
+  if (field.pending_level_ups == 0) return;
+  survivors::BuildOffers(field);
+  field.phase = SurvivorsPhase::kChoosing;
+}
+
 // La fin d'un pas : le compte des pas, le bilan, puis la fin de partie ou le
 // choix ouvert par une montée de niveau. Une partie déjà finie dans ce pas (le
 // héros tombé) compte encore son pas : le journal s'arrête après lui.
@@ -81,6 +88,15 @@ void CloseStep(SurvivorsField& field) {
   field.tally.survived_steps = field.step;
   RefreshTally(field);
   if (field.phase != SurvivorsPhase::kRunning) return;
+  // La Nuit n'a que sa garde, comptée depuis la victoire.
+  if (field.night.open) {
+    if (std::uint64_t{NightStepsOf(field.tally)} * kSurvivorsStepMs >= field.rules->night.most_ms) {
+      field.phase = SurvivorsPhase::kOver;
+      return;
+    }
+    OpenChoiceIfDue(field);
+    return;
+  }
   // Sans boss final dans son contenu, la partie se gagne en tenant run_ms.
   // Avec, elle continue jusqu'à sa chute (kVictory), et finit au plus tard en
   // kSurvived après le dépassement.
@@ -91,10 +107,7 @@ void CloseStep(SurvivorsField& field) {
     field.tally.outcome = SurvivorsOutcome::kSurvived;
     return;
   }
-  if (field.pending_level_ups > 0) {
-    survivors::BuildOffers(field);
-    field.phase = SurvivorsPhase::kChoosing;
-  }
+  OpenChoiceIfDue(field);
 }
 
 // LE DÉPART D'UN ALLIÉ, vu comme un départ à lui seul : ce qui se juge pour un
@@ -332,7 +345,8 @@ core::Result<SurvivorsRun> SurvivorsRun::Start(const SurvivorsRules& rules, Surv
   field.content = ArenaContent{.waves = ContentOf(rules, *arena_rule).waves,
                                .bosses = schedule->bosses,
                                .events = schedule->events,
-                               .branch_bosses = schedule->branch_bosses};
+                               .branch_bosses = schedule->branch_bosses,
+                               .night_bosses = schedule->night_bosses};
   field.schedule = std::move(schedule);
   field.start = start;
   if (ground.bounded()) {
@@ -519,8 +533,10 @@ void SurvivorsRun::Abandon() {
   // l'état du moment.
   RefreshTally(field_);
   field_.phase = SurvivorsPhase::kOver;
-  field_.tally.outcome = SurvivorsOutcome::kAbandoned;
+  if (!field_.night.open) field_.tally.outcome = SurvivorsOutcome::kAbandoned;
 }
+
+bool SurvivorsRun::BeginNight() { return survivors::OpenNight(field_); }
 
 SurvivorsNews SurvivorsRun::TakeNews() { return std::exchange(field_.news, SurvivorsNews{}); }
 

@@ -184,6 +184,18 @@ void TrackBoss(SurvivorsField& field, std::uint32_t serial, std::size_t rule_ind
 // survivors_bosses.cpp. Vrai si `serial` est un boss suivi dont la règle est
 // le boss final.
 [[nodiscard]] bool IsFinalBoss(const SurvivorsField& field, std::uint32_t serial);
+// survivors_bosses.cpp. Les PV de catalogue du dernier mini-boss paru du
+// déroulé : le plancher de ceux qui s'invoquent. 0 avant le premier.
+[[nodiscard]] std::int32_t LatestMiniBossHp(const SurvivorsField& field);
+// survivors_night.cpp. LA NUIT SANS FIN. Sans Nuit ouverte : zéro minute, cent
+// pour cent, le plancher tel quel, et aucune naissance.
+[[nodiscard]] bool OpenNight(SurvivorsField& field);
+[[nodiscard]] std::int64_t NightFoeHpPct(const SurvivorsField& field) noexcept;
+// Un coup de la horde, contact ou tir, grandi de la Nuit. Le contact d'un boss
+// et les coups annoncés au sol, déjà mortels, gardent leur force.
+[[nodiscard]] std::int32_t NightDamage(const SurvivorsField& field, std::int32_t damage) noexcept;
+[[nodiscard]] std::size_t NightFloor(const SurvivorsField& field, std::size_t wave_floor) noexcept;
+void SpawnNightBosses(SurvivorsField& field);
 // survivors_bosses.cpp. LA DEAD BRANCH RAMASSÉE : l'un des mini-boss qu'elle
 // peut invoquer (un Below du flux du déroulé) naît à `summon_cells` cases au
 // cap du héros, sur la case praticable la plus proche, sans escorte, aux PV au

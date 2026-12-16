@@ -18,11 +18,13 @@ namespace ro::sim {
 // que le serveur rejoue pour vérifier un score.
 inline constexpr std::uint16_t kSurvivorsJournalVersion = 2;
 
-enum class JournalKind : std::uint8_t { kHeading = 0, kAnswer = 1, kAbandon = 2 };
+// kNight : la partie gagnée continue dans la Nuit, au pas de sa victoire. La
+// seule entrée qui suive la fin d'une partie.
+enum class JournalKind : std::uint8_t { kHeading = 0, kAnswer = 1, kAbandon = 2, kNight = 3 };
 struct JournalEntry {
   std::uint32_t step = 0;
   JournalKind kind = JournalKind::kHeading;
-  std::uint8_t value = 0;  // le cap, ou la réponse par PackAnswer ; 0 pour un abandon
+  std::uint8_t value = 0;  // le cap, ou la réponse par PackAnswer ; 0 sinon
   [[nodiscard]] bool operator==(const JournalEntry&) const = default;
 };
 struct SurvivorsJournal {

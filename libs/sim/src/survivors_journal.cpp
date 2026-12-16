@@ -228,7 +228,7 @@ core::Result<SurvivorsJournal> DecodeSurvivorsJournal(std::span<const std::uint8
     const std::uint8_t kind = reader.U8();
     const std::uint8_t value = reader.U8();
     if (!reader.ok()) return Undecodable(core::ErrorCode::kUnexpectedEnd, "entrée tronquée");
-    if (kind > static_cast<std::uint8_t>(JournalKind::kAbandon)) {
+    if (kind > static_cast<std::uint8_t>(JournalKind::kNight)) {
       return Undecodable(core::ErrorCode::kCorruptData, "sorte d'entrée " + std::to_string(kind) +
                                                             " au pas " + std::to_string(step));
     }
@@ -287,7 +287,7 @@ core::Result<Replayed> ReplayUntil(const SurvivorsRules& rules, std::optional<Wa
         return Corrupt("entrée du pas " + std::to_string(entry.step) + " lue au pas " +
                        std::to_string(step));
       }
-      if (run.field().phase == SurvivorsPhase::kOver) {
+      if (run.field().phase == SurvivorsPhase::kOver && entry.kind != JournalKind::kNight) {
         return Corrupt("entrée après la fin, au pas " + std::to_string(step));
       }
       switch (entry.kind) {
@@ -307,6 +307,9 @@ core::Result<Replayed> ReplayUntil(const SurvivorsRules& rules, std::optional<Wa
         }
         case JournalKind::kAbandon:
           run.Abandon();
+          break;
+        case JournalKind::kNight:
+          if (!run.BeginNight()) return Corrupt("Nuit refusée au pas " + std::to_string(step));
           break;
         default:
           return Corrupt("sorte d'entrée inconnue au pas " + std::to_string(step));

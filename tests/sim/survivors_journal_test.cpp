@@ -284,7 +284,7 @@ TEST_CASE("Journal survivors : signature, version, sorte, cap et octets en trop"
   CHECK_FALSE(DecodeFailure(bytes).has_value());
 
   bytes = kPinnedBytes;
-  bytes[kPinnedFirstKindOffset] = 3;
+  bytes[kPinnedFirstKindOffset] = static_cast<std::uint8_t>(JournalKind::kNight) + 1;
   CHECK(DecodeFailure(bytes) == ErrorCode::kCorruptData);
   bytes[kPinnedFirstKindOffset] = 0xFF;
   CHECK(DecodeFailure(bytes) == ErrorCode::kCorruptData);

@@ -42,7 +42,7 @@ namespace {
     hit = true;
     // Un héros déjà tombé ce pas n'est plus blessé ; le tir s'éteint quand même.
     if (field.phase == SurvivorsPhase::kRunning && shot.damage > 0) {
-      (void)HurtHero(field, shot.damage);
+      (void)HurtHero(field, NightDamage(field, shot.damage));
     }
   });
   return !hit;

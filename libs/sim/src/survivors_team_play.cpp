@@ -387,6 +387,12 @@ std::uint64_t SurvivorsDigest(const SurvivorsField& field) {
       digest.Add(foe.poison_hero);
     }
   }
+  if (field.night.open) {
+    digest.Add(field.tally.night_from_step);
+    digest.Add(field.night.random.state());
+    digest.Add(field.night.next_mini_boss_step);
+    digest.Add(field.night.next_boss_step);
+  }
   digest.Add(field.gems.size());
   digest.Add(field.pickups.size());
   digest.Add(field.plants.size());

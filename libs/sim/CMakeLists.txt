@@ -141,6 +141,7 @@ add_library(ro_sim STATIC
     src/survivors_rules_digest.cpp
     src/survivors_team_play.cpp
     src/survivors_match.cpp
+    src/survivors_night.cpp
     src/survivors_openness.cpp
     src/survivors_plants.cpp
     src/survivors_progress.cpp
@@ -156,6 +157,7 @@ add_library(ro_sim STATIC
     src/survivors_rules_check_terrain.cpp
     src/survivors_rules_desert.cpp
     src/survivors_rules_snow.cpp
+    src/survivors_rules_night.cpp
     src/survivors_rules_lab.cpp
     src/survivors_rules_magma.cpp
     src/survivors_rules_events.cpp

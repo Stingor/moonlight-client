@@ -380,8 +380,14 @@ enum class FoeAct : std::uint8_t { kNone, kShoot, kCharge, kBlink, kHide };
 
 // ── La marche ──────────────────────────────────────────────────────────────
 
+// Les minutes entières écoulées dans la Nuit ; 0 sans Nuit ouverte.
+[[nodiscard]] inline std::int64_t NightMinutes(const SurvivorsField& field) noexcept {
+  if (!field.night.open) return 0;
+  return (field.step - field.tally.night_from_step) / kStepsPerMinute;
+}
+
 // La marche d'un monstre à ce pas : la sienne, majorée sous le hurlement d'un
-// boss, moins le ralentissement d'un glacé, dont un boss ne subit qu'une part.
+// boss et par la Nuit, moins le ralentissement d'un glacé, dont un boss ne subit qu'une part.
 [[nodiscard]] inline std::int32_t PaceOf(const SurvivorsField& field,
                                          const SurvivorsFoe& foe) noexcept {
   const SurvivorsTuning& tuning = field.rules->tuning;
@@ -389,6 +395,14 @@ enum class FoeAct : std::uint8_t { kNone, kShoot, kCharge, kBlink, kHide };
                                  ? ScaledUnits(foe.units_per_step, foe.boost_pct)
                                  : foe.units_per_step;
   std::int32_t pace = speed;
+  if (field.night.open && !IsBoss(*field.rules, foe)) {
+    // Un monstre déjà plus rapide que le plafond garde son allure.
+    const NightRule& night = field.rules->night;
+    const std::int64_t minutes = NightMinutes(field);
+    pace = std::max(
+        pace, std::min(ScaledUnits(pace, minutes * minutes * night.walk_pct_per_minute_squared),
+                       night.fastest_units_per_step));
+  }
   if (foe.chill_until_step > field.step) {
     std::int64_t slow_pct = std::clamp<std::int64_t>(tuning.chill_slow_pct, 0, kPercent);
     if (IsBoss(*field.rules, foe)) {

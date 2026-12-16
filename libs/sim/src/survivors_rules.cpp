@@ -143,6 +143,7 @@ const SurvivorsRules& ShippedSurvivorsRules() {
       .dead_branch = survivors::ShippedDeadBranch(),
       .golden_thief_bug = survivors::ShippedGoldenThiefBug(),
       .golden_chest = survivors::ShippedGoldenChest(),
+      .night = survivors::ShippedNight(),
   };
   return kRules;
 }

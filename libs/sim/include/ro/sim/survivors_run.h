@@ -131,6 +131,8 @@ inline constexpr std::uint64_t kFieldStream = 5;
 // La chute des cartes : elle ne décale ni les coffres ni les vagues.
 inline constexpr std::uint64_t kCardStream = 6;
 // Le déroulé et les Dead Branch : kScheduleStream, survivors_schedule.h.
+// Les mini-boss de la Nuit : il naît avec elle.
+inline constexpr std::uint64_t kNightStream = 8;
 // Les cartes au sol se numérotent à part, au-dessus de tout numéro de
 // naissance : une carte tombée ne décale pas les numéros des monstres et des
 // objets qui naissent après elle.
@@ -171,6 +173,20 @@ struct SurvivorsKit {
   std::vector<SurvivorsZone> zones;
   std::vector<SurvivorsSummon> summons;
   SurvivorsAllyStart start;
+};
+
+// LA NUIT SANS FIN d'une partie gagnée qui continue : voir
+// `SurvivorsRun::BeginNight`. Fermée, rien n'en est lu.
+struct SurvivorsNight {
+  bool open = false;
+  // Le bilan de la victoire : ce que la partie a gagné avant la Nuit.
+  SurvivorsTally victory;
+  core::Pcg32 random;
+  std::uint32_t next_mini_boss_step = 0;
+  std::uint32_t next_boss_step = 0;
+  // Le mini-boss tiré qui n'a pas encore trouvé sa place, par son rang dans
+  // `branch_bosses`.
+  std::optional<std::uint16_t> due_mini_boss;
 };
 
 // TOUT L'ÉTAT D'UNE PARTIE. Lu par app et par les essais ; écrit par les
@@ -264,6 +280,7 @@ struct SurvivorsField {
   std::uint32_t plants_broken = 0;
   SurvivorsTally tally;
   SurvivorsRecap recap;
+  SurvivorsNight night;
   core::Pcg32 spawn_random;
   core::Pcg32 offer_random;
   core::Pcg32 combat_random;
@@ -289,7 +306,7 @@ struct SurvivorsField {
 };
 
 // LA RÈGLE D'UN BOSS SUIVI : un boss du déroulé, ou, au-delà de leur compte,
-// un mini-boss de Dead Branch ; nullptr hors des deux.
+// un mini-boss de Dead Branch, puis un boss de la Nuit ; nullptr hors des trois.
 [[nodiscard]] const BossRule* BossRuleOfTrack(const SurvivorsField& field,
                                               const SurvivorsBossTrack& track) noexcept;
 // Celle du boss suivi `serial` ; nullptr pour un monstre qui n'en est pas un.
@@ -395,8 +412,16 @@ class SurvivorsRun {
   [[nodiscard]] bool Answer(SurvivorsAnswer answer);
   // La partie s'arrête en kAbandoned, aussi pendant un choix, et son bilan
   // reflète l'état du moment (PV, niveau, monstres vivants), sans compter de
-  // pas. Sans effet sur une partie finie.
+  // pas. Dans la Nuit, la partie s'arrête de même et reste une victoire. Sans
+  // effet sur une partie finie.
   void Abandon();
+  // LA NUIT SANS FIN : une partie finie en victoire reprend où elle s'est
+  // arrêtée, à ce même pas. Son issue reste kVictory jusqu'au bout, quoi qu'il
+  // arrive ; `tally.night_from_step` dit le pas de la victoire, et
+  // `night.victory` garde son bilan. Les héros à terre se relèvent. Faux, sans
+  // effet, pour toute autre partie, une Nuit déjà ouverte ou des règles sans
+  // Nuit.
+  [[nodiscard]] bool BeginNight();
   // Les nouvelles accumulées depuis le dernier appel ; la partie repart à vide.
   [[nodiscard]] SurvivorsNews TakeNews();
   [[nodiscard]] const SurvivorsField& field() const noexcept { return field_; }

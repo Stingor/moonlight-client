@@ -18,7 +18,7 @@ namespace ro::sim {
 // LES RÈGLES DU MODE SURVIVORS : des données, injectées dans une partie.
 // Si l'essai de rejeu en or change, montez kSurvivorsRulesetVersion : un journal
 // ne se rejoue que contre la version de règles qui l'a produit.
-inline constexpr std::uint16_t kSurvivorsRulesetVersion = 16;
+inline constexpr std::uint16_t kSurvivorsRulesetVersion = 17;
 inline constexpr std::size_t kMostSkillLevels = 8;
 inline constexpr std::size_t kMostCardLevels = 5;
 inline constexpr std::uint8_t kMostOffers = 4;
@@ -396,6 +396,8 @@ struct ArenaContent {
   std::span<const BossRule> bosses;
   std::span<const EventRule> events;
   std::span<const BossRule> branch_bosses;
+  // Les boss finals de l'arène, qui reviennent dans la Nuit sans y être finals.
+  std::span<const BossRule> night_bosses;
 };
 struct ClassRule {
   std::uint16_t class_id = 0;
@@ -604,6 +606,32 @@ struct ReviveRule {
   std::int32_t push_units = Cells(kRevivePushCells);
 };
 
+// LA NUIT SANS FIN : ce qui monte quand une partie gagnée continue. `m` compte
+// les minutes entières écoulées depuis la victoire ; une montée vaut
+// `_per_minute` × m + `_per_minute_squared` × m², en pour cent de plus.
+inline constexpr std::uint32_t kMostNightMs = 3600000;
+inline constexpr std::int32_t kMostNightRisePct = 1000;
+struct NightRule {
+  // LA GARDE : la Nuit se clôt au plus tard à cette durée. 0 : pas de Nuit.
+  std::uint32_t most_ms = 0;
+  std::int32_t hp_pct_per_minute = 0;  // les PV de naissance, boss compris
+  std::int32_t hp_pct_per_minute_squared = 0;
+  std::int32_t hurt_pct_per_minute = 0;  // contacts et tirs, hors contact d'un boss
+  std::int32_t hurt_pct_per_minute_squared = 0;
+  // La marche de la horde, boss exclus, au carré des minutes, jusqu'à
+  // `fastest_units_per_step` ; sans elle, un héros qui fuit droit
+  // devant lui dans un monde sans bord ne tomberait jamais.
+  std::int32_t walk_pct_per_minute_squared = 0;
+  std::int32_t fastest_units_per_step = 0;
+  std::uint16_t floor_per_minute = 0;    // le plancher de la vague
+  std::uint32_t elite_every_ms = 0;      // 0 : aucune élite
+  std::uint32_t mini_boss_every_ms = 0;  // l'un des `branch_bosses` ; 0 : aucun
+  std::uint32_t boss_every_ms = 0;       // le boss de `night_bosses` ; 0 : aucun
+  // Les PV de catalogue que ce boss revenu garde, en pour cent, avant la montée.
+  std::int32_t boss_hp_pct = 100;
+  std::uint32_t shelter_ms = 0;  // les héros intouchables à l'ouverture
+};
+
 struct SurvivorsRules {
   std::uint16_t ruleset_version = 0;
   std::uint32_t run_ms = 0;
@@ -636,6 +664,7 @@ struct SurvivorsRules {
   DeadBranchRule dead_branch;
   GoldenThiefBugRule golden_thief_bug;
   ChestRule golden_chest;
+  NightRule night;
 };
 
 // La table livrée : constante, construite une fois.

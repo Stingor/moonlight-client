@@ -78,6 +78,33 @@ namespace {
   return {};
 }
 
+// La Nuit : sa durée et ses montées bornées, pour qu'aucune ne déborde. Sans
+// durée, rien n'en est lu.
+constexpr std::int32_t kWholeNightBossPct = 100;
+[[nodiscard]] core::Result<void> CheckNight(const NightRule& night) {
+  if (night.most_ms == 0) return {};
+  if (night.most_ms > kMostNightMs) {
+    return Refuse("Nuit : " + std::to_string(night.most_ms) + " ms, au plus " +
+                  std::to_string(kMostNightMs));
+  }
+  for (const std::int32_t rise :
+       {night.hp_pct_per_minute, night.hp_pct_per_minute_squared, night.hurt_pct_per_minute,
+        night.hurt_pct_per_minute_squared, night.walk_pct_per_minute_squared}) {
+    if (rise < 0 || rise > kMostNightRisePct) {
+      return Refuse("Nuit : montée de " + std::to_string(rise) + " % hors de [0, " +
+                    std::to_string(kMostNightRisePct) + "]");
+    }
+  }
+  if (night.fastest_units_per_step < 0 || night.fastest_units_per_step > Cells(1)) {
+    return Refuse("Nuit : une horde à " + std::to_string(night.fastest_units_per_step) +
+                  " sous-unités par pas, au plus une case");
+  }
+  if (night.boss_hp_pct <= 0 || night.boss_hp_pct > kWholeNightBossPct) {
+    return Refuse("Nuit : boss revenu à " + std::to_string(night.boss_hp_pct) + " % de ses PV");
+  }
+  return {};
+}
+
 // Les paris : une Dead Branch qui a sa fenêtre, son compte et, si elle en a
 // une, sa règle d'objet ; un Golden Thief Bug d'espèce connue, à sa cote, dans sa fenêtre,
 // au coffre de `golden_chest`.
@@ -130,6 +157,7 @@ core::Result<void> CheckDrawsAndWagers(const SurvivorsRules& rules) {
     if (auto checked = CheckActs(rules, arena); !checked) return checked;
     if (auto checked = CheckSlots(rules, arena); !checked) return checked;
   }
+  if (auto checked = CheckNight(rules.night); !checked) return checked;
   return CheckWagers(rules);
 }
 

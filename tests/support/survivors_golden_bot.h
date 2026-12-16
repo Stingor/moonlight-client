@@ -47,7 +47,7 @@ inline constexpr std::uint32_t kGoldenBotMarginSteps = 100;
 // ⚠ LE BILAN EN OR DU ROBOT, épinglé avec sa version : il change quand le
 // catalogue OU le robot changent. Re-épinglé, il se vérifie sous MSVC et sous
 // g++-14, qui rendent les mêmes valeurs.
-inline constexpr std::uint16_t kGoldenBotRulesetVersion = 16;
+inline constexpr std::uint16_t kGoldenBotRulesetVersion = 17;
 inline constexpr sim::SurvivorsTally kGoldenBotTally{
     .survived_steps = 35740,
     .kills = 4732,

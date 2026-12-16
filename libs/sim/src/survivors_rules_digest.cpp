@@ -256,6 +256,12 @@ std::uint64_t SurvivorsRulesDigest(const SurvivorsRules& rules) {
   const DeadBranchRule& branch = rules.dead_branch;
   PutAll(digest, branch.item_id, branch.from_ms, branch.to_ms, branch.most_per_run,
          branch.elite_odds, branch.summon_cells);
+  const NightRule& night = rules.night;
+  PutAll(digest, night.most_ms, night.hp_pct_per_minute, night.hp_pct_per_minute_squared,
+         night.hurt_pct_per_minute, night.hurt_pct_per_minute_squared,
+         night.walk_pct_per_minute_squared, night.fastest_units_per_step, night.floor_per_minute,
+         night.elite_every_ms, night.mini_boss_every_ms, night.boss_every_ms, night.boss_hp_pct,
+         night.shelter_ms);
   const GoldenThiefBugRule& thief = rules.golden_thief_bug;
   PutAll(digest, thief.odds, thief.from_ms, thief.to_ms);
   PutBoss(digest, BossRule{.foe_id = thief.foe_id,

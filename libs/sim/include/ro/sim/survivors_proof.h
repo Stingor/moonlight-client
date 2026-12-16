@@ -29,6 +29,9 @@ struct SurvivorsRunClaim {
   std::uint16_t class_id = 0;
   // Le défi de la semaine ; faux : la partie classée.
   bool challenge = false;
+  // Le temps de Nuit dit, en pas : la partie est au tableau de la Nuit. 0 : elle
+  // n'en a pas, et son journal n'en ouvre aucune.
+  std::uint32_t night_steps = 0;
   // La graine du jeton.
   std::uint64_t seed = 0;
   // L'heure du jeton, à l'horloge du serveur : elle dit la semaine d'un défi.
@@ -54,6 +57,7 @@ enum class SurvivorsProofFlaw : std::uint8_t {
   kUnplayable,         // le rejeu refuse le journal
   kUnfinished,         // la partie rejouée n'a pas d'issue qui se classe
   kOtherTally,         // le rejeu donne d'autres composantes que celles dites
+  kOtherNight,         // la Nuit rejouée n'est pas celle dite, ou ne l'était pas
 };
 
 struct SurvivorsProof {
@@ -72,7 +76,9 @@ struct SurvivorsProof {
 // dite, ou `WeekChallengeStart` de la semaine de `issued_at_utc_s` dont la
 // graine est celle dite ; le rejeu refuse le journal ; la partie rejouée
 // n'est ni tombée, ni survivante, ni victorieuse ; ses composantes ne sont pas
-// celles dites, taille du journal comprise.
+// celles dites, taille du journal comprise ; son temps de Nuit n'est pas celui
+// dit. Une partie classée ou de défi qui a continué dans la Nuit est donc
+// réfutée : son score s'est arrêté à la victoire.
 [[nodiscard]] SurvivorsProof ProveSurvivorsRun(const SurvivorsRules& rules,
                                                const SurvivorsRunClaim& claim,
                                                std::span<const std::uint8_t> journal_bytes);

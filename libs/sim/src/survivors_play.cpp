@@ -74,6 +74,14 @@ void SurvivorsPlay::Abandon() {
   journal_.final_step = run_.field().step;
 }
 
+bool SurvivorsPlay::BeginNight() {
+  Adopt();
+  if (!run_.BeginNight()) return false;
+  journal_.entries.push_back(
+      JournalEntry{.step = run_.field().step, .kind = JournalKind::kNight, .value = 0});
+  return true;
+}
+
 std::uint32_t SurvivorsPlay::blend_per_mille() const noexcept {
   return pending_ms_ * kPerMille / kSurvivorsStepMs;
 }

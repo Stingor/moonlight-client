@@ -119,6 +119,12 @@ SurvivorsSchedule DrawSchedule(const SurvivorsRules& rules, const ArenaRule& are
   std::ranges::stable_sort(schedule.events, {}, &EventRule::at_ms);
   std::ranges::stable_sort(schedule.bosses, {}, &BossRule::at_ms);
   schedule.branch_bosses = CandidatesOf(arena, content.bosses, false);
+  for (BossRule boss : schedule.bosses) {
+    if (!boss.final) continue;
+    boss.final = false;
+    boss.chest_item_id = rules.chests.item_id;
+    schedule.night_bosses.push_back(boss);
+  }
   return schedule;
 }
 

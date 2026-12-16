@@ -342,12 +342,15 @@ void SpawnEvents(SurvivorsField& field) {
     field.event_members_placed = 0;
     ++field.next_event;
   }
+  // La Nuit a son propre rythme d'élites, sans dernière heure.
   const EliteRule& elites = rules.elites;
-  if (elites.interval_ms == 0 || field.next_elite_ms > elites.last_ms ||
+  const std::uint32_t interval_ms =
+      field.night.open ? rules.night.elite_every_ms : elites.interval_ms;
+  if (interval_ms == 0 || (!field.night.open && field.next_elite_ms > elites.last_ms) ||
       field.next_elite_ms > elapsed_ms) {
     return;
   }
-  if (SpawnElite(field)) field.next_elite_ms += elites.interval_ms;
+  if (SpawnElite(field)) field.next_elite_ms += interval_ms;
 }
 
 }  // namespace ro::sim::survivors

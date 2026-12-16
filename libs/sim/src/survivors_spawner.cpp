@@ -169,6 +169,7 @@ std::uint32_t HatchFoe(SurvivorsField& field, const FoeRule& rule, FieldPoint at
                                       : tuning.foe_hp_growth_pct_per_minute;
   std::int32_t hp = PercentOfHp(rule.hp, kPercent + std::int64_t{growth_pct} * minutes);
   hp = std::max(hp, options.hp_floor);
+  if (field.night.open) hp = PercentOfHp(hp, NightFoeHpPct(field));
   if (options.elite) hp = PercentOfHp(hp, rules.elites.hp_pct);
   if (!field.allies.empty()) hp = PercentOfHp(hp, TeamScaleOf(field).foe_hp_pct);
   if (options.boss != nullptr && options.boss->final) {
@@ -226,7 +227,8 @@ void SpawnFoes(SurvivorsField& field) {
   const std::uint64_t elapsed_ms = std::uint64_t{field.step} * kSurvivorsStepMs;
 
   if (!waves.empty()) {
-    while (field.wave_index + 1 < waves.size() &&
+    // La Nuit tient la vague qu'elle a choisie à son ouverture.
+    while (!field.night.open && field.wave_index + 1 < waves.size() &&
            waves[field.wave_index + 1].from_ms <= elapsed_ms) {
       ++field.wave_index;
     }
@@ -255,7 +257,7 @@ void SpawnFoes(SurvivorsField& field) {
     }
     // Sous le plancher, des naissances de plus, bornées par pas.
     const std::size_t alive = field.foes.size();
-    const std::size_t floor = ScaledCrowd(field, wave.floor);
+    const std::size_t floor = ScaledCrowd(field, NightFloor(field, wave.floor));
     if (hatching && alive < floor) {
       const std::size_t room = most_foes - std::min(most_foes, alive);
       const std::size_t missing = std::min<std::size_t>(floor - alive, room);
@@ -281,6 +283,7 @@ void SpawnFoes(SurvivorsField& field) {
     TrackBoss(field, serial, field.next_boss);
     ++field.next_boss;
   }
+  SpawnNightBosses(field);
 }
 
 }  // namespace ro::sim::survivors
