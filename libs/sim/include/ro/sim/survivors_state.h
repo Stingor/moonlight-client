@@ -15,7 +15,9 @@ namespace ro::sim {
 // lui seul, qui départage deux éléments, pour que deux machines rejouent la
 // même partie.
 
-enum class SurvivorsPhase : std::uint8_t { kRunning, kChoosing, kOver };
+// kNightVote : une équipe a gagné, et vote pour continuer dans la Nuit ou s'arrêter
+// là. La partie n'est finie, en kOver, qu'au dépouillement.
+enum class SurvivorsPhase : std::uint8_t { kRunning, kChoosing, kOver, kNightVote };
 enum class SurvivorsOutcome : std::uint8_t { kRunning, kFell, kSurvived, kVictory, kAbandoned };
 enum class OfferKind : std::uint8_t { kNewSkill, kSkillLevel, kNewCard, kCardLevel, kHeal, kZeny };
 

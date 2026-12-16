@@ -592,6 +592,9 @@ void BuildOffers(SurvivorsField& field) {
 }
 
 bool BallotAccepted(const SurvivorsField& field, SurvivorsAnswer ballot) {
+  if (field.phase == SurvivorsPhase::kNightVote) {
+    return ballot == kNightEndBallot || ballot == kNightGoBallot;
+  }
   if (field.phase != SurvivorsPhase::kChoosing) return false;
   if (ballot.kind == AnswerKind::kRaise) {
     return field.leaves_left > 0 && std::size_t{ballot.offer_index} < HeroCount(field) &&

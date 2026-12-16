@@ -140,4 +140,37 @@ bool OpenNight(SurvivorsField& field) {
   return true;
 }
 
+void OpenNightVote(SurvivorsField& field) {
+  field.phase = SurvivorsPhase::kNightVote;
+  // Un numéro à lui : un bulletin parti pour un choix de niveau ne vote pas ici.
+  field.vote_serial = static_cast<std::uint8_t>(field.vote_serial + 1U);
+  field.ballots = {};
+  field.vote_ticks_left = kNightVoteTicks;
+}
+
+void AdvanceNightVote(SurvivorsField& field, std::span<const SurvivorsTeamInput> inputs) {
+  const std::size_t heroes = HeroCount(field);
+  std::size_t voters = 0;
+  std::size_t going = 0;
+  std::size_t ending = 0;
+  for (std::size_t voter = 0; voter < heroes; ++voter) {
+    if (field.voter_gone[voter]) continue;
+    ++voters;
+    if (voter < inputs.size() && inputs[voter].ballot.has_value() &&
+        BallotAccepted(field, *inputs[voter].ballot)) {
+      field.ballots[voter] = inputs[voter].ballot;
+    }
+    if (!field.ballots[voter].has_value()) continue;
+    ++(*field.ballots[voter] == kNightGoBallot ? going : ending);
+  }
+  --field.vote_ticks_left;
+  // Dépouillé dès que les bulletins manquants n'y changeraient plus rien.
+  const bool settled = going * 2 >= voters || ending * 2 > voters || going + ending == voters;
+  if (!settled && field.vote_ticks_left > 0) return;
+  field.ballots = {};
+  field.vote_ticks_left = 0;
+  field.phase = SurvivorsPhase::kOver;
+  if (going > 0 && going >= ending) (void)OpenNight(field);
+}
+
 }  // namespace ro::sim::survivors

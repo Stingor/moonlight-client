@@ -118,6 +118,9 @@ struct SurvivorsTeamInput {
   std::uint8_t ballot_vote = 0;
   [[nodiscard]] bool operator==(const SurvivorsTeamInput&) const = default;
 };
+// LES DEUX BULLETINS DU VOTE DE NUIT : s'arrêter sur la victoire, ou continuer.
+inline constexpr SurvivorsAnswer kNightEndBallot{.kind = AnswerKind::kPick, .offer_index = 0};
+inline constexpr SurvivorsAnswer kNightGoBallot{.kind = AnswerKind::kPick, .offer_index = 1};
 // Les flux d'aléa, dérivés de la graine : un flux par usage, pour qu'un tirage
 // de plus dans l'un ne décale pas les autres.
 inline constexpr std::uint64_t kSpawnStream = 1;
@@ -147,6 +150,8 @@ inline constexpr std::int32_t kTeamLeashCells = 30;
 inline constexpr std::uint8_t kMostTeamCharges = 6;
 // LE VOTE D'UNE MONTÉE DE NIVEAU se clôt à ce nombre de tics au plus : 10 s.
 inline constexpr std::uint32_t kVoteTicks = 500;
+// CELUI DE LA NUIT : 20 s.
+inline constexpr std::uint32_t kNightVoteTicks = 1000;
 // La pause commune d'un coffre ouvert en coop, en tics : 2 s.
 inline constexpr std::uint32_t kChestHoldTicks = 100;
 // L'ÉCHELLE D'UNE ÉQUIPE, en pour cent de la partie solo : l'EXP qu'un niveau
@@ -400,6 +405,9 @@ class SurvivorsRun {
   // UN TIC DE PARTIE COOP, un jeu d'entrées par héros dans l'ordre de leur index :
   // un pas, le tic d'un vote, ou celui d'une pause de coffre. Un bulletin que
   // `BallotValid` refuse est ignoré. Sans effet sur une partie finie.
+  // LA VICTOIRE D'UNE ÉQUIPE, sous des règles qui ont une Nuit, ouvre son vote : la
+  // majorité des bulletins exprimés l'emporte, l'égalité continue, et sans aucun
+  // bulletin la partie s'arrête sur sa victoire.
   void Tick(std::span<const SurvivorsTeamInput> inputs);
   // Le vote ouvert accepte ce bulletin : une offre présente, une charge ou une
   // feuille en réserve, un héros à terre pour une relève.

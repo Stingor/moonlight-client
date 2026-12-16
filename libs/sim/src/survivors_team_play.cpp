@@ -387,6 +387,13 @@ std::uint64_t SurvivorsDigest(const SurvivorsField& field) {
       digest.Add(foe.poison_hero);
     }
   }
+  if (field.phase == SurvivorsPhase::kNightVote) {
+    digest.Add(field.vote_serial);
+    digest.Add(field.vote_ticks_left);
+    for (const std::optional<SurvivorsAnswer>& ballot : field.ballots) {
+      digest.Add(ballot.has_value() ? PackAnswer(*ballot) : kLockstepNoBallot);
+    }
+  }
   if (field.night.open) {
     digest.Add(field.tally.night_from_step);
     digest.Add(field.night.random.state());

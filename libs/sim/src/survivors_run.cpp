@@ -87,6 +87,10 @@ void CloseStep(SurvivorsField& field) {
   ++field.step;
   field.tally.survived_steps = field.step;
   RefreshTally(field);
+  if (field.phase == SurvivorsPhase::kOver && !field.allies.empty() && !field.night.open &&
+      field.tally.outcome == SurvivorsOutcome::kVictory && field.rules->night.most_ms != 0) {
+    survivors::OpenNightVote(field);
+  }
   if (field.phase != SurvivorsPhase::kRunning) return;
   // La Nuit n'a que sa garde, comptée depuis la victoire.
   if (field.night.open) {
@@ -501,6 +505,10 @@ void SurvivorsRun::Tick(std::span<const SurvivorsTeamInput> inputs) {
     survivors::AdvanceVote(field_, inputs);
     return;
   }
+  if (field_.phase == SurvivorsPhase::kNightVote) {
+    survivors::AdvanceNightVote(field_, inputs);
+    return;
+  }
   if (field_.hold_ticks_left > 0) {
     --field_.hold_ticks_left;
     return;
@@ -533,7 +541,10 @@ void SurvivorsRun::Abandon() {
   // l'état du moment.
   RefreshTally(field_);
   field_.phase = SurvivorsPhase::kOver;
-  if (!field_.night.open) field_.tally.outcome = SurvivorsOutcome::kAbandoned;
+  // Une partie gagnée le reste, dans la Nuit comme à son vote.
+  if (field_.tally.outcome != SurvivorsOutcome::kVictory) {
+    field_.tally.outcome = SurvivorsOutcome::kAbandoned;
+  }
 }
 
 bool SurvivorsRun::BeginNight() { return survivors::OpenNight(field_); }

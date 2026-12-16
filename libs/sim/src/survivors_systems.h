@@ -187,6 +187,10 @@ void TrackBoss(SurvivorsField& field, std::uint32_t serial, std::size_t rule_ind
 // survivors_bosses.cpp. Les PV de catalogue du dernier mini-boss paru du
 // déroulé : le plancher de ceux qui s'invoquent. 0 avant le premier.
 [[nodiscard]] std::int32_t LatestMiniBossHp(const SurvivorsField& field);
+// survivors_night.cpp. Le vote de Nuit d'une équipe qui vient de gagner : son
+// ouverture, puis un de ses tics, dépouillement compris.
+void OpenNightVote(SurvivorsField& field);
+void AdvanceNightVote(SurvivorsField& field, std::span<const SurvivorsTeamInput> inputs);
 // survivors_night.cpp. LA NUIT SANS FIN. Sans Nuit ouverte : zéro minute, cent
 // pour cent, le plancher tel quel, et aucune naissance.
 [[nodiscard]] bool OpenNight(SurvivorsField& field);
