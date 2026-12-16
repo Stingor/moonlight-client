@@ -309,6 +309,7 @@ add_executable(ro_tests
     sim/battlefield_test.cpp
     sim/entry_queue_test.cpp
     sim/attendance_test.cpp
+    sim/server_rain_test.cpp
     sim/memorial_dungeon_test.cpp
     sim/cash_shop_test.cpp
     sim/buying_store_test.cpp
@@ -353,6 +354,7 @@ add_executable(ro_tests
     sim/survivors_thief_test.cpp
     sim/survivors_merchant_test.cpp
     sim/survivors_night_test.cpp
+    sim/survivors_night_vote_test.cpp
     sim/survivors_weapon_test.cpp
     sim/survivors_crusader_test.cpp
     sim/survivors_dodge_test.cpp
@@ -436,6 +438,7 @@ add_executable(ro_tests
     render/bloom_test.cpp
     render/tilt_shift_test.cpp
     render/foliage_wind_test.cpp
+    render/rain_test.cpp
     render/water_reflection_test.cpp
     render/lava_glow_test.cpp
     render/actor_model_test.cpp
@@ -1286,6 +1289,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/minigame_stage_test.cpp
         app/minigame_trophy_announcer_test.cpp
         app/survivors_stage_test.cpp
+        app/survivors_night_stage_test.cpp
         app/survivors_stage_coop_test.cpp
         app/survivors_keys_test.cpp
         app/survivors_file_test.cpp
@@ -1596,6 +1600,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         audio/audio_engine_test.cpp
         audio/audio_mix_test.cpp
         audio/peak_limiter_test.cpp
+        audio/rain_sound_test.cpp
         audio/sound_onset_test.cpp
         audio/sound_placement_test.cpp
         render/game_images_test.cpp
@@ -1603,6 +1608,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         render/effect_dye_gl_test.cpp
         render/effect_lighting_gl_test.cpp
         render/effect_mirror_gl_test.cpp
+        render/rain_gl_test.cpp
         render/flame_gl_test.cpp
         render/point_light_stage_test.cpp
         render/shadow_sight_test.cpp
