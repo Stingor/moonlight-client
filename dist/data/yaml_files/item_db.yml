@@ -11,6 +11,9 @@
 #  formules d'armes et d'armures de Moonlight, prix déduit de l'autre, et
 #  revente ramenée à 1 zeny quand elle permettrait de gagner de l'argent.
 #
+#  Name est le nom que le joueur lit partout, et la seule liste de noms du
+#  client : il le lit, lui, au chargement (ro/vfs/item_table.h).
+#
 #  Category n'est pas un champ du serveur : c'est la catégorie que la
 #  description du jeu donnait à l'objet, plus précise que son type, versée
 #  dans scripts/yaml_tables/item_categories.yml depuis la traduction

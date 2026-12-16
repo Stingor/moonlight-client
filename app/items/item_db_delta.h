@@ -12,7 +12,7 @@ namespace moonclient {
 // LES BONS DE TRAVAIL « ITEM_DB » DU STAFF.
 //
 // 🔴 CE FICHIER NE DIT PAS CE QU'UN ITEM EST POUR LE SERVEUR. Il dit ce qu'un
-// membre du staff veut changer de son entrée dans l'item_db — un nombre,
+// membre du staff veut changer de son entrée dans l'item_db — son nom, un nombre,
 // `Refineable`, un script —, et rien d'autre.
 //
 // La vérité est SERVEUR : son item_db et ses imports. La table
@@ -27,12 +27,12 @@ namespace moonclient {
 //
 // ⚠ `savedata\item_db_delta.yml` : son nom, sa clé racine et ses champs sont un
 // contrat, le script le lit tel quel. Les clés des champs sont celles de
-// l'item_db (`ro::ui::kItemSheetServerNumbers`, `kItemSheetRefineableKey`,
+// l'item_db (`ro::ui::kItemSheetNameKey`, `kItemSheetServerNumbers`, `kItemSheetRefineableKey`,
 // `kItemSheetServerScripts`). Absent, c'est le cas nominal.
 struct ItemDbDeltaEntry {
   std::uint32_t item_id = 0;
   // Clé de l'item_db -> valeur voulue, en texte : un entier en décimal,
-  // `true` ou `false`, ou le texte d'un script — vide : le script retiré.
+  // `true` ou `false`, un nom, ou le texte d'un script — vide : le script retiré.
   std::vector<std::pair<std::string, std::string>> fields;
 
   [[nodiscard]] bool operator==(const ItemDbDeltaEntry& other) const = default;

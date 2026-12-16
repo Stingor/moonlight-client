@@ -87,9 +87,6 @@ ItemInfoDeltaEntry ItemSheetEdit(std::uint32_t item_id, const ro::vfs::ItemInfoR
                                  const ro::vfs::ItemInfoRecord& typed) {
   ItemInfoDeltaEntry entry;
   entry.item_id = item_id;
-  if (typed.name != table.name) {
-    entry.name = typed.name;
-  }
   if (typed.resource != table.resource) {
     entry.resource = typed.resource;
   }
@@ -138,11 +135,10 @@ void ItemSheetEditorStage::Save(ro::ui::ItemSheetEditorState& state,
                                 const ro::vfs::ItemInfoRecord& table,
                                 const ro::vfs::ServerItem* server) {
   ro::vfs::ItemInfoRecord typed;
-  typed.name = state.name.data();
   typed.resource = state.resource.data();
   typed.tint = std::string(ItemSheetTintWord(state.tint_rank));
   typed.description = ro::ui::ItemSheetEditorLines(state.description.data());
-  if (typed.name.empty() && !table.name.empty()) {
+  if (server != nullptr && state.server_filled && state.name.front() == '\0') {
     Notice(ro::core::Tr("Le nom ne peut pas être vide."), false);
     return;
   }
@@ -193,6 +189,7 @@ void ItemSheetEditorStage::ComposeServer(std::uint32_t item_id,
   }
   // CE QUE L'ONGLET MONTRE EN S'OUVRANT : le bon en attente par-dessus la base.
   ro::ui::ItemSheetServerFields start = ItemSheetServerBase(*item);
+  server_name_ = std::string(start.name);
   const auto& numbers = ro::ui::kItemSheetServerNumbers;
   const auto& scripts = ro::ui::kItemSheetServerScripts;
   for (std::size_t rank = 0; rank < scripts.size(); ++rank) {
@@ -200,6 +197,9 @@ void ItemSheetEditorStage::ComposeServer(std::uint32_t item_id,
   }
   const std::vector<std::pair<std::string, std::string>> no_fields;
   for (const auto& [key, value] : pending != nullptr ? pending->fields : no_fields) {
+    if (key == ro::ui::kItemSheetNameKey) {
+      server_name_ = value;
+    }
     if (key == ro::ui::kItemSheetRefineableKey) {
       start.refineable = value == kTrueWord;
     }
@@ -217,6 +217,7 @@ void ItemSheetEditorStage::ComposeServer(std::uint32_t item_id,
   for (std::size_t rank = 0; rank < scripts.size(); ++rank) {
     start.scripts[rank] = server_scripts_[rank];
   }
+  start.name = server_name_;
   view_.server_start = start;
 }
 
@@ -268,6 +269,7 @@ ro::ui::ItemSheetServerFields ItemSheetServerBase(const ro::vfs::ServerItem& ite
   for (std::size_t rank = 0; rank < ro::ui::kItemSheetServerNumbers.size(); ++rank) {
     base.numbers[rank] = ItemSheetServerNumberOf(item, ro::ui::kItemSheetServerNumbers[rank].key);
   }
+  base.name = item.name;
   base.refineable = item.refineable;
   base.scripts = {item.script, item.equip_script, item.unequip_script};
   return base;
@@ -278,6 +280,9 @@ ItemDbDeltaEntry ItemSheetServerEdit(std::uint32_t item_id,
                                      const ro::ui::ItemSheetEditorState& typed) {
   ItemDbDeltaEntry entry;
   entry.item_id = item_id;
+  if (const std::string_view name(typed.name.data()); name != base.name) {
+    entry.fields.emplace_back(std::string(ro::ui::kItemSheetNameKey), std::string(name));
+  }
   for (std::size_t rank = 0; rank < ro::ui::kItemSheetServerNumbers.size(); ++rank) {
     if (typed.numbers[rank] != base.numbers[rank]) {
       entry.fields.emplace_back(std::string(ro::ui::kItemSheetServerNumbers[rank].key),
@@ -305,7 +310,6 @@ void ItemSheetEditorStage::Compose(const ro::ui::ItemSheetEditorState& state,
   // CE QUE LA SAISIE MONTRE EN S'OUVRANT : le bon en attente par-dessus la table.
   start_ = record_.has_value() ? *record_ : ro::vfs::ItemInfoRecord{.item_id = item_id};
   if (pending != nullptr) {
-    start_.name = pending->name.value_or(start_.name);
     start_.resource = pending->resource.value_or(start_.resource);
     start_.tint = pending->tint.value_or(start_.tint);
     start_.description = pending->description.value_or(start_.description);
@@ -319,8 +323,7 @@ void ItemSheetEditorStage::Compose(const ro::ui::ItemSheetEditorState& state,
   view_ = ro::ui::ItemSheetEditorView{};
   view_.item_id = item_id;
   view_.known = record_.has_value();
-  view_.start = ro::ui::ItemSheetEditorFields{.name = start_.name,
-                                              .resource = start_.resource,
+  view_.start = ro::ui::ItemSheetEditorFields{.resource = start_.resource,
                                               .tint_rank = ItemSheetTintRank(start_.tint),
                                               .description = start_.description};
   view_.tint_labels = tint_labels_;

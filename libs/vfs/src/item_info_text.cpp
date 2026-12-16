@@ -20,22 +20,19 @@ using formats::StrictText;
 constexpr std::string_view kFileLabel = "item_info.yml";
 constexpr std::string_view kVersionKey = "version";
 constexpr std::string_view kItemsKey = "items";
-constexpr std::string_view kNameField = "name";
 constexpr std::string_view kResourceField = "resource";
 constexpr std::string_view kSlotsField = "slots";
 constexpr std::string_view kViewField = "view";
 constexpr std::string_view kTintField = "tint";
 constexpr std::string_view kDescriptionField = "description";
-// Les deux champs que seuls les faits du serveur portent.
+// Les trois champs que seuls les faits du serveur portent.
+constexpr std::string_view kNameField = "name";
 constexpr std::string_view kTypeField = "type";
 constexpr std::string_view kLocationsField = "locations";
 
 // Un champ d'objet, après son nom et ses deux-points.
 [[nodiscard]] bool ReadField(StrictText& table, std::string_view field, ItemInfoRecord& record) {
   std::uint32_t number = 0;
-  if (field == kNameField) {
-    return table.ReadQuoted(record.name);
-  }
   if (field == kResourceField) {
     return table.ReadQuoted(record.resource);
   }
@@ -61,13 +58,16 @@ constexpr std::string_view kLocationsField = "locations";
 // Quels champs le texte peut porter.
 enum class TextForm : std::uint8_t {
   kTable,        // la table : ses seuls champs
-  kServerFacts,  // les faits du serveur : ceux de la table, plus `type` et `locations`
+  kServerFacts,  // les faits du serveur : ceux de la table, plus `name`, `type` et `locations`
 };
 
 // Un champ des faits, ou de la table si ce n'en est pas un.
 [[nodiscard]] bool ReadAnyField(StrictText& table, TextForm form, std::string_view field,
                                 ItemServerFactsRecord& record) {
   if (form == TextForm::kServerFacts) {
+    if (field == kNameField) {
+      return table.ReadQuoted(record.name);
+    }
     if (field == kTypeField) {
       return table.ReadQuoted(record.type);
     }
@@ -233,10 +233,6 @@ void AppendRecord(const ItemInfoRecord& record, std::string& out) {
     out += ": ";
   };
   out.push_back('{');
-  if (!record.name.empty()) {
-    field(kNameField);
-    AppendQuoted(record.name, out);
-  }
   if (!record.resource.empty()) {
     field(kResourceField);
     AppendQuoted(record.resource, out);

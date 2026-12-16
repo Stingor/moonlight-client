@@ -11,7 +11,7 @@ namespace moonclient {
 // LES BONS DE TRAVAIL « FICHE D'OBJET » DU STAFF.
 //
 // 🔴 CE FICHIER NE DIT PAS CE QU'UN OBJET EST. Il dit ce qu'un membre du staff
-// veut changer de sa fiche — son nom, sa ressource, la teinte de son icône, sa
+// veut changer de sa fiche — sa ressource, la teinte de son icône, sa
 // description —, et rien d'autre.
 //
 // La vérité est `dist/data/yaml_files/item_info.yml`, dans le dépôt : une
@@ -28,8 +28,9 @@ namespace moonclient {
 // personne n'a rien demandé.
 struct ItemInfoDeltaEntry {
   std::uint32_t item_id = 0;
-  // Un champ vide n'est pas demandé : la table garde le sien.
-  std::optional<std::string> name;
+  // Un champ vide n'est pas demandé : la table garde le sien. Le nom n'en est
+  // pas un : il vient du serveur, et se change par son bon (`item_db_delta.h`).
+  //
   // En UTF-8, comme la table l'écrit.
   std::optional<std::string> resource;
   // Le mot d'une `ro::formats::IconTint` ; le mot VIDE retire la teinte.
@@ -39,8 +40,7 @@ struct ItemInfoDeltaEntry {
   std::optional<std::vector<std::string>> description;
 
   [[nodiscard]] bool empty() const noexcept {
-    return !name.has_value() && !resource.has_value() && !tint.has_value() &&
-           !description.has_value();
+    return !resource.has_value() && !tint.has_value() && !description.has_value();
   }
   [[nodiscard]] bool operator==(const ItemInfoDeltaEntry& other) const = default;
 };

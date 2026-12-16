@@ -22,7 +22,6 @@ namespace {
 constexpr const char* kFileName = "item_info_delta.yml";
 constexpr const char* kRootKey = "item_info_delta";
 constexpr const char* kItemField = "item";
-constexpr const char* kNameField = "name";
 constexpr const char* kResourceField = "resource";
 constexpr const char* kTintField = "tint";
 constexpr const char* kDescriptionField = "description";
@@ -104,7 +103,6 @@ void ItemInfoDelta::Load() {
     }
     ItemInfoDeltaEntry entry;
     entry.item_id = node[kItemField].as<std::uint32_t>(0U);
-    entry.name = ReadText(node, kNameField);
     entry.resource = ReadText(node, kResourceField);
     entry.tint = ReadText(node, kTintField);
     if (entry.tint.has_value() && *entry.tint == kNoTintWord) {
@@ -124,10 +122,7 @@ bool ItemInfoDelta::Flush() const {
   for (const ItemInfoDeltaEntry& entry : entries_) {
     out << YAML::BeginMap;
     out << YAML::Key << kItemField << YAML::Value << entry.item_id;
-    // ⚠ ENTRE GUILLEMETS : un nom comme « yes » ou « 1 » serait relu autrement.
-    if (entry.name.has_value()) {
-      out << YAML::Key << kNameField << YAML::Value << YAML::DoubleQuoted << *entry.name;
-    }
+    // ⚠ ENTRE GUILLEMETS : une ressource comme « yes » ou « 1 » serait relue autrement.
     if (entry.resource.has_value()) {
       out << YAML::Key << kResourceField << YAML::Value << YAML::DoubleQuoted << *entry.resource;
     }

@@ -148,8 +148,8 @@ inline void MakeClient(const TempDirectory& client,
   client.WriteText("data/yaml_files/garment_layers.yml", "version: 1\nbig_male:\n  0: {0: [0]}\n");
   // La table des objets : le couteau est une dague.
   client.WriteText("data/yaml_files/item_info.yml",
-                   "version: 1\nitems: {1201: {name: \"Knife\", view: 1}, "
-                   "501: {name: \"Red Potion\", resource: \"potion\"}}\n");
+                   "version: 1\nitems: {1201: {view: 1}, "
+                   "501: {resource: \"potion\"}}\n");
 
   std::vector<GrfFileSpec> files;
   for (const std::string_view base :

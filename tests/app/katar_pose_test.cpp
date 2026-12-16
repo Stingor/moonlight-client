@@ -93,8 +93,7 @@ void WriteTables(const ro::test_support::TempDirectory& client) {
   client.WriteText("data/yaml_files/weapon_sprites.yml",
                    "version: 1\nweapons:\n  16: {sprite: \"_katar\"}\n");
   // La table des objets : ce katar est de la classe seize.
-  client.WriteText("data/yaml_files/item_info.yml",
-                   "version: 1\nitems: {1250: {name: \"Jur\", view: 16}}\n");
+  client.WriteText("data/yaml_files/item_info.yml", "version: 1\nitems: {1250: {view: 16}}\n");
 }
 
 // UN CLIENT OÙ L'ASSASSIN A SON KATAR : le corps et la tête ont des images à

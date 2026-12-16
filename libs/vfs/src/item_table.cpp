@@ -1,16 +1,20 @@
 #include "ro/vfs/item_table.h"
 
+#include <charconv>
 #include <cstdint>
 #include <expected>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
+#include "ro/formats/rathena_db_text.h"
 #include "ro/vfs/encoding.h"
 #include "ro/vfs/item_info_text.h"
+#include "ro/vfs/server_db.h"
 
 namespace ro::vfs {
 namespace {
@@ -78,6 +82,57 @@ constexpr std::string_view kViewLinePrefix = "ViewID : ";
   return lines;
 }
 
+constexpr std::string_view kItemDbType = "ITEM_DB";
+constexpr std::string_view kDecimalDigits = "0123456789";
+
+// LE NOM SANS SON « [N] » FINAL : le client compose ce suffixe lui-même, et il
+// s'écrirait deux fois. Un crochet qui ne tient pas un nombre est du nom.
+[[nodiscard]] std::string_view WithoutSlotCount(std::string_view name) {
+  if (!name.ends_with(']')) {
+    return name;
+  }
+  const std::size_t open = name.rfind('[');
+  if (open == std::string_view::npos) {
+    return name;
+  }
+  const std::string_view count = name.substr(open + 1, name.size() - open - 2);
+  if (count.empty() || count.find_first_not_of(kDecimalDigits) != std::string_view::npos) {
+    return name;
+  }
+  const std::string_view bare = name.substr(0, open);
+  const std::size_t last = bare.find_last_not_of(' ');
+  return last == std::string_view::npos ? name : bare.substr(0, last + 1);
+}
+
+// Pose sur chaque objet le nom que le serveur lui donne.
+[[nodiscard]] core::Result<void> NameFromServer(std::string_view item_db_text, ItemTable& table) {
+  if (item_db_text.empty()) {
+    return {};
+  }
+  return formats::ReadRathenaDb(
+      item_db_text, kItemDbType, kServerItemDbPath, [&table](const formats::RathenaEntry& entry) {
+        std::uint32_t item_id = 0;
+        std::string_view name;
+        for (const formats::RathenaField& field : entry) {
+          if (field.shape != formats::RathenaShape::kText) {
+            continue;
+          }
+          if (field.key == "Id") {
+            const char* const end = field.text.data() + field.text.size();
+            if (const auto read = std::from_chars(field.text.data(), end, item_id);
+                read.ec != std::errc() || read.ptr != end) {
+              item_id = 0;
+            }
+          } else if (field.key == "Name") {
+            name = field.text;
+          }
+        }
+        if (item_id != 0) {
+          table.SetName(item_id, WithoutSlotCount(name));
+        }
+      });
+}
+
 }  // namespace
 
 core::Result<ItemEntry> DescribeItem(ItemInfoRecord record) {
@@ -97,7 +152,6 @@ core::Result<ItemEntry> DescribeItem(ItemInfoRecord record) {
   }
   ItemEntry described;
   described.tint = *tint;
-  described.name = std::move(record.name);
   described.resource = std::move(*archived);
   described.view_id = record.view;
   described.card_slots = record.slots;
@@ -126,6 +180,14 @@ std::span<const std::string> ItemOwnLines(const ItemEntry& entry) {
 
 void ItemTable::Put(std::uint32_t item_id, ItemEntry entry) { by_id_[item_id] = std::move(entry); }
 
+void ItemTable::SetName(std::uint32_t item_id, std::string_view name) {
+  const auto [entry, created] = by_id_.try_emplace(item_id);
+  if (created) {
+    entry->second.description = HeaderLines(item_id, 0);
+  }
+  entry->second.name = name;
+}
+
 const ItemEntry* ItemTable::Find(std::uint32_t item_id) const {
   const auto found = by_id_.find(item_id);
   return found != by_id_.end() ? &found->second : nullptr;
@@ -145,19 +207,24 @@ std::string ItemDatabaseUrl(std::uint32_t item_id) {
   return std::string(kDatabasePageUrl) + std::to_string(item_id);
 }
 
-core::Result<ItemTable> ParseItemTable(std::string_view yaml_text) {
+core::Result<ItemTable> ParseItemTable(std::string_view item_info_text,
+                                       std::string_view item_db_text) {
   ItemTable table;
-  auto read = ReadItemInfoText(yaml_text, [&table](ItemInfoRecord&& record) -> core::Result<void> {
-    const std::uint32_t item_id = record.item_id;
-    auto described = DescribeItem(std::move(record));
-    if (!described) {
-      return std::unexpected(described.error());
-    }
-    table.Put(item_id, std::move(*described));
-    return {};
-  });
+  auto read =
+      ReadItemInfoText(item_info_text, [&table](ItemInfoRecord&& record) -> core::Result<void> {
+        const std::uint32_t item_id = record.item_id;
+        auto described = DescribeItem(std::move(record));
+        if (!described) {
+          return std::unexpected(described.error());
+        }
+        table.Put(item_id, std::move(*described));
+        return {};
+      });
   if (!read) {
     return std::unexpected(read.error());
+  }
+  if (auto named = NameFromServer(item_db_text, table); !named) {
+    return std::unexpected(named.error());
   }
   return table;
 }
@@ -170,8 +237,14 @@ core::Result<ItemTable> ReadItemTable(Vfs& vfs) {
     }
     return std::unexpected(bytes.error());
   }
-  const std::string_view text(reinterpret_cast<const char*>(bytes->data()), bytes->size());
-  return ParseItemTable(text);
+  auto named = vfs.Read(kServerItemDbPath);
+  if (!named && named.error().code != core::ErrorCode::kNotFound) {
+    return std::unexpected(named.error());
+  }
+  const auto text_of = [](const auto& read) {
+    return std::string_view(reinterpret_cast<const char*>(read.data()), read.size());
+  };
+  return ParseItemTable(text_of(*bytes), named ? text_of(*named) : std::string_view());
 }
 
 }  // namespace ro::vfs

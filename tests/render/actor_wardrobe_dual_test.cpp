@@ -108,10 +108,10 @@ void Prepare(DualClient& client) {
                              "  2: {sprite: \"_sword\"}\n  25: {sprite: \"_dagger_dagger\"}\n"
                              "  28: {sprite: \"_dagger_sword\"}\n");
   client.directory.WriteText("data/yaml_files/item_info.yml",
-                             "version: 1\nitems: {1201: {name: \"Knife\", view: 1}, "
-                             "1202: {name: \"Cutter\", view: 1}, "
-                             "1101: {name: \"Sword\", view: 2}, "
-                             "2101: {name: \"Guard\", view: 1}}\n");
+                             "version: 1\nitems: {1201: {view: 1}, "
+                             "1202: {view: 1}, "
+                             "1101: {view: 2}, "
+                             "2101: {view: 1}}\n");
   auto bare = Vfs::Mount({.root = client.directory.path(), .archives = {}});
   REQUIRE(bare.has_value());
   auto bare_catalog = LoadSpriteCatalog(*bare);

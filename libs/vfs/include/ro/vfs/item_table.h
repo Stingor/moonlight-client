@@ -15,11 +15,14 @@
 
 namespace ro::vfs {
 
-// LA TABLE DES OBJETS DU CLIENT : tout ce que le serveur ne dit pas.
+// LA TABLE DES OBJETS DU CLIENT : tout ce que le fil ne dit pas.
 //
-// Le fil ne porte qu'un identifiant. Le nom, l'apparence, la description, le
-// nombre d'emplacements de carte : rien de tout cela ne vient du serveur, et
-// c'est cette table qui les donne. Sans elle, un sac n'affiche que des numéros.
+// Le fil ne porte qu'un identifiant. L'apparence, la description, l'icône, le
+// nombre d'emplacements de carte viennent d'`item_info.yml`.
+//
+// 🔴 LE NOM VIENT DU SERVEUR, ET DE LUI SEUL : il se lit dans `item_db.yml`,
+// l'export de sa base. Le client ne tient aucune liste de noms ; un objet que le
+// serveur ne connaît pas n'a donc pas de nom.
 //
 // ⚠ ELLE VIT DANS `vfs` ET NON DANS `render`. Le catalogue de sprites n'en
 // lisait que deux nombres, ce qui suffisait tant qu'on ne dessinait que des
@@ -29,7 +32,9 @@ namespace ro::vfs {
 
 // Un objet, tel que la table le décrit.
 struct ItemEntry {
-  // Le nom affiché, en UTF-8.
+  // Le nom affiché, en UTF-8 : le `Name` du serveur, sans le « [N] » final que
+  // certains portent — ce suffixe se compose depuis `card_slots`. Vide pour un
+  // objet que le serveur ne connaît pas.
   //
   // ⚠ LA RECHERCHE D'ÉCHOPPES COMPARE PAR CE NOM : un nom de la table qui mêle
   // du coréen à l'anglais ne se retrouve qu'en tapant ce coréen.
@@ -70,6 +75,10 @@ class ItemTable {
  public:
   void Put(std::uint32_t item_id, ItemEntry entry);
 
+  // Nomme un objet. Un objet absent entre dans la table, avec la description
+  // d'un objet dont `item_info.yml` ne dit rien.
+  void SetName(std::uint32_t item_id, std::string_view name);
+
   [[nodiscard]] const ItemEntry* Find(std::uint32_t item_id) const;
 
   // L'apparence d'un objet, ou zéro s'il n'en donne pas — et zéro aussi pour un
@@ -99,7 +108,7 @@ class ItemTable {
 //
 //     version: 1
 //     items: {
-//       1201: {name: "Knife", resource: "나이프", slots: 3, view: 1,
+//       1201: {resource: "나이프", slots: 3, view: 1,
 //              description: ["Une lame courte.#", "^0000CCPoids :^000000 40"]},
 //     }
 //
@@ -155,7 +164,7 @@ inline constexpr std::string_view kDescriptionRule = "________________________";
 // finiraient par ne plus pointer au même endroit.
 [[nodiscard]] std::string ItemDatabaseUrl(std::uint32_t item_id);
 
-// L'OBJET TEL QUE LE CLIENT LE MONTRE, tiré d'une entrée de la table : la
+// L'OBJET TEL QUE LE CLIENT LE MONTRE, au nom près, tiré d'une entrée de la table : la
 // ressource retranscodée en CP949, les trois lignes du script de chargement en
 // tête de la description, et chaque `#` final changé en trait. Refuse une
 // ressource que le CP949 ne sait pas écrire à l'identique, et une teinte dont
@@ -177,14 +186,19 @@ inline constexpr std::string_view kDescriptionRule = "________________________";
 // Une description qui ne s'ouvre pas par le lien ressort entière.
 [[nodiscard]] std::span<const std::string> ItemOwnLines(const ItemEntry& entry);
 
-// Lit la table. Une table ABSENTE rend une table VIDE, pas une erreur : le jeu
+// Lit la table, et les noms dans l'item_db du serveur (`kServerItemDbPath`). Une
+// table ABSENTE rend une table VIDE, pas une erreur : le jeu
 // se joue sans, en montrant des numéros là où il montrerait des noms. Une table
 // ILLISIBLE, elle, est une erreur — mieux vaut le savoir que jouer aveugle.
 [[nodiscard]] core::Result<ItemTable> ReadItemTable(Vfs& vfs);
 
-// Le texte d'`item_info.yml`. Refuse un texte qui n'a pas la forme que le
-// script écrit (voir plus haut), dont `version` n'est pas 1, ou dont une
-// ressource n'existe pas en CP949.
-[[nodiscard]] core::Result<ItemTable> ParseItemTable(std::string_view yaml_text);
+// Le texte d'`item_info.yml`, et celui de l'item_db du serveur qui nomme les
+// objets. Un objet que seul le serveur connaît entre dans la table avec son nom.
+// Un item_db VIDE laisse tous les noms vides : ce n'est pas une erreur.
+//
+// Refuse un texte qui n'a pas la forme que le script écrit (voir plus haut),
+// dont `version` n'est pas 1, ou dont une ressource n'existe pas en CP949.
+[[nodiscard]] core::Result<ItemTable> ParseItemTable(std::string_view item_info_text,
+                                                     std::string_view item_db_text = {});
 
 }  // namespace ro::vfs

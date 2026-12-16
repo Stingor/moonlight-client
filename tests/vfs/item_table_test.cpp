@@ -34,6 +34,15 @@ void PutTable(const TempDirectory& client, std::string_view items) {
                    "version: 1\nitems: {\n" + std::string(items) + "}\n");
 }
 
+// L'item_db du serveur, dans la forme que son export écrit.
+[[nodiscard]] std::string ServerDb(std::string_view body) {
+  return "Header:\n  Type: ITEM_DB\n  Version: 3\n\nBody:\n" + std::string(body);
+}
+
+void PutServerDb(const TempDirectory& client, std::string_view body) {
+  client.WriteText("data/yaml_files/item_db.yml", ServerDb(body));
+}
+
 [[nodiscard]] ItemTable Read(const TempDirectory& client) {
   auto vfs = Vfs::Mount({.root = client.path()});
   REQUIRE(vfs.has_value());
@@ -48,14 +57,15 @@ TEST_CASE("Table des objets : une entrée complète se lit champ par champ", "[v
   TempDirectory client;
   MakeClient(client);
   PutTable(client,
-           "  1201: {name: \"Knife\", resource: \"knife\", slots: 3, view: 1, "
+           "  1201: {resource: \"knife\", slots: 3, view: 1, "
            "description: [\"Une lame courte.#\", \"^0000CCPoids :^000000 40\"]}\n");
 
   const ItemTable table = Read(client);
   REQUIRE(table.size() == 1);
   const ItemEntry* knife = table.Find(1201);
   REQUIRE(knife != nullptr);
-  CHECK(knife->name == "Knife");
+  // Sans item_db, personne ne nomme l'objet.
+  CHECK(knife->name.empty());
   CHECK(knife->resource == "knife");
   CHECK(knife->card_slots == 3);
   CHECK(knife->view_id == 1);
@@ -96,7 +106,7 @@ TEST_CASE("Table des objets : sans apparence, la ligne ViewID n'existe pas", "[v
   // montrer » : l'écrire serait une ligne de bruit sur la moitié des objets.
   TempDirectory client;
   MakeClient(client);
-  PutTable(client, "  501: {name: \"Potion\", resource: \"p\", description: [\"Rouge.\"]}\n");
+  PutTable(client, "  501: {resource: \"p\", description: [\"Rouge.\"]}\n");
 
   // ⚠ LA TABLE SE GARDE : `Find` rend un pointeur DANS elle, et l'écrire sur la
   // valeur de retour de `Read` le ferait pendre dès la fin de l'expression.
@@ -122,7 +132,7 @@ TEST_CASE("Table des objets : un dièse final devient un trait de séparation", 
   TempDirectory client;
   MakeClient(client);
   PutTable(client,
-           "  2279: {name: \"Wick\", resource: \"w\", description: [\"Une phrase.#\", "
+           "  2279: {resource: \"w\", description: [\"Une phrase.#\", "
            "\"Un # au milieu ne compte pas\", \"^0000CCPoids :^000000 10#\"]}\n");
 
   const ItemTable table = Read(client);
@@ -141,8 +151,8 @@ TEST_CASE("Table des objets : un dièse final devient un trait de séparation", 
 
 TEST_CASE("Table des objets : les lignes de l'objet se rendent sans l'en-tête", "[vfs][objets]") {
   const auto own_of = [](std::uint16_t view_id, std::vector<std::string> told) {
-    const auto entry = ro::vfs::DescribeItem(ro::vfs::ItemInfoRecord{
-        .item_id = 1201, .name = "Knife", .view = view_id, .description = std::move(told)});
+    const auto entry = ro::vfs::DescribeItem(
+        ro::vfs::ItemInfoRecord{.item_id = 1201, .view = view_id, .description = std::move(told)});
     REQUIRE(entry.has_value());
     const std::span<const std::string> own = ro::vfs::ItemOwnLines(*entry);
     return std::vector<std::string>(own.begin(), own.end());
@@ -171,7 +181,8 @@ TEST_CASE("Table des objets : le nom reste en UTF-8, la ressource passe en CP949
   // qui n'existe nulle part.
   TempDirectory client;
   MakeClient(client);
-  PutTable(client, "  1: {name: \"고글\", resource: \"고글\"}\n");
+  PutTable(client, "  1: {resource: \"고글\"}\n");
+  PutServerDb(client, "  - Id: 1\n    Name: 고글\n");
 
   const ItemTable table = Read(client);
   const ItemEntry* entry = table.Find(1);
@@ -184,7 +195,7 @@ TEST_CASE("Table des objets : le nom reste en UTF-8, la ressource passe en CP949
 TEST_CASE("Table des objets : les champs absents gardent leurs défauts", "[vfs][objets]") {
   TempDirectory client;
   MakeClient(client);
-  PutTable(client, "  501: {name: \"Red Potion\"}\n");
+  PutTable(client, "  501: {}\n");
 
   // ⚠ LA TABLE SE NOMME AVANT QU'ON Y CHERCHE : `Read(client).Find(501)` rendrait
   // l'adresse d'une entrée d'une table temporaire, détruite à la fin de
@@ -209,16 +220,15 @@ TEST_CASE("Table des objets : les échappements de JSON se résolvent", "[vfs][o
       "# en-tête\n"
       "version: 1\n"
       "items: {\n"
-      "  7: {name: \"true\", description: [\"Il dit \\\"non\\\".\", \"a\\\\b\\/c\", "
+      "  7: {description: [\"Il dit \\\"non\\\".\", \"a\\\\b\\/c\", "
       "\"un\\ndeux\\ttrois\", \"\\u00e9t\\u00C9 \\ud83d\\ude00\"]},\n"
-      "  8: {name: \"0012\", slots: 1},\n"
+      "  8: {resource: \"0012\", slots: 1},\n"
       "}\n");
   REQUIRE(table.has_value());
   REQUIRE(table->Find(7) != nullptr);
-  // Un nom qui ressemble à un booléen ou à un nombre reste un texte.
-  CHECK(table->Find(7)->name == "true");
+  // Une ressource qui ressemble à un nombre reste un texte.
   REQUIRE(table->Find(8) != nullptr);
-  CHECK(table->Find(8)->name == "0012");
+  CHECK(table->Find(8)->resource == "0012");
   const auto& lines = table->Find(7)->description;
   REQUIRE(lines.size() == 6);
   CHECK(lines[2] == "Il dit \"non\".");
@@ -238,7 +248,8 @@ TEST_CASE("Table des objets : une forme inattendue refuse la table", "[vfs][obje
            "version: 1\nitems: {1: {slots: 256}}\n",
            "version: 1\nitems: {1: {view: -1}}\n",
            "version: 1\nitems: {1: {slots: \"peut-être\"}}\n",
-           // Deux champs retirés de la table : une table d'avant se refuse.
+           // Trois champs retirés de la table : une table d'avant se refuse.
+           "version: 1\nitems: {1: {name: \"Knife\"}}\n",
            "version: 1\nitems: {1: {costume: true}}\n",
            "version: 1\nitems: {1: {effect: 1186}}\n",
            "version: 1\nitems: {1: {description: \"une ligne\"}}\n",
@@ -246,14 +257,14 @@ TEST_CASE("Table des objets : une forme inattendue refuse la table", "[vfs][obje
            // Une ressource que le CP949 ne sait pas écrire : aucune archive ne
            // la porterait.
            "version: 1\nitems: {1: {resource: \"\xF0\x9F\x98\x80\"}}\n",
-           "version: 1\nitems: {1: {name: \"sans fin}}\n",
-           "version: 1\nitems: {1: {name: \"x\"}}\nautre: 1\n",
-           "version: 1\nitems: {1: {name: \"x\"} 2: {name: \"y\"}}\n",
+           "version: 1\nitems: {1: {resource: \"sans fin}}\n",
+           "version: 1\nitems: {1: {resource: \"x\"}}\nautre: 1\n",
+           "version: 1\nitems: {1: {resource: \"x\"} 2: {resource: \"y\"}}\n",
            // Du YAML valide, mais pas la forme que le script écrit.
-           "version: 1\nitems: {1: {name: Knife}}\n",
-           "version: 1\nitems: {1: {name: 'Knife'}}\n",
-           "version: 1\nitems: {1: {name: \"\\x41\"}}\n",
-           "version: 1\nitems: {1: {name: \"\\ud83d\"}}\n",
+           "version: 1\nitems: {1: {resource: knife}}\n",
+           "version: 1\nitems: {1: {resource: 'knife'}}\n",
+           "version: 1\nitems: {1: {resource: \"\\x41\"}}\n",
+           "version: 1\nitems: {1: {resource: \"\\ud83d\"}}\n",
            "version: 1\nitems: {1: {inconnu: 1}}\n",
        }) {
     INFO(broken);
@@ -262,8 +273,7 @@ TEST_CASE("Table des objets : une forme inattendue refuse la table", "[vfs][obje
 }
 
 TEST_CASE("Table des objets : un refus dit sa ligne", "[vfs][objets]") {
-  const auto table =
-      ParseItemTable("version: 1\nitems: {\n  1: {name: \"a\"},\n  2: {slots: x}\n}\n");
+  const auto table = ParseItemTable("version: 1\nitems: {\n  1: {view: 1},\n  2: {slots: x}\n}\n");
   REQUIRE_FALSE(table.has_value());
   CHECK(table.error().detail.find("ligne 4") != std::string::npos);
 }
@@ -306,4 +316,36 @@ TEST_CASE("Table des objets : la teinte se lit par son mot, et un mot inconnu se
   CHECK(table->Find(4001)->tint == ro::formats::IconTint::kPurple);
   CHECK(table->Find(4002)->tint == ro::formats::IconTint::kNone);
   CHECK_FALSE(ParseItemTable("version: 1\nitems: {1: {tint: \"mauve\"}}\n").has_value());
+}
+
+TEST_CASE("Table des objets : le nom est celui du serveur, et de lui seul", "[vfs][objets]") {
+  TempDirectory client;
+  MakeClient(client);
+  PutTable(client,
+           "  1101: {resource: \"sword\", slots: 3},\n"
+           "  8000: {resource: \"orphan\"}\n");
+  PutServerDb(client,
+              "  - Id: 1101\n    AegisName: Sword\n    Name: Sword [3]\n"
+              "  - Id: 1102\n    Name: \"Catalog: #1\"\n"
+              "  - Id: 1103\n    Name: Skull [Broken]\n");
+
+  const ItemTable table = Read(client);
+  // Le « [3] » final s'ôte : le client le compose depuis les emplacements.
+  REQUIRE(table.Find(1101) != nullptr);
+  CHECK(table.Find(1101)->name == "Sword");
+  CHECK(table.Find(1101)->resource == "sword");
+  // Un objet que seul le serveur connaît entre avec son nom et son en-tête.
+  REQUIRE(table.Find(1102) != nullptr);
+  CHECK(table.Find(1102)->name == "Catalog: #1");
+  CHECK(table.Find(1102)->description.size() == 2);
+  // Un crochet qui ne tient pas un nombre est du nom.
+  REQUIRE(table.Find(1103) != nullptr);
+  CHECK(table.Find(1103)->name == "Skull [Broken]");
+  // Une fiche que le serveur ignore n'a pas de nom.
+  REQUIRE(table.Find(8000) != nullptr);
+  CHECK(table.Find(8000)->name.empty());
+}
+
+TEST_CASE("Table des objets : un item_db illisible refuse la table", "[vfs][objets]") {
+  CHECK_FALSE(ParseItemTable("version: 1\nitems: {}\n", "Header:\n  Type: MOB_DB\n").has_value());
 }

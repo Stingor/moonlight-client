@@ -41,10 +41,10 @@ constexpr float kIconGapPixels = 12.0F;
 // à peine. Le dessin d'une carte se voit en entier au survol.
 constexpr float kIllustrationHeightPixels = 120.0F;
 // Les lignes que la description laisse sous elle et au-dessus : l'état (au
-// plus quatre lignes) et les trois champs d'une ligne. Et sa hauteur la
+// plus quatre lignes) et les deux champs d'une ligne. Et sa hauteur la
 // moindre, en lignes de texte.
 constexpr float kStatusLines = 5.0F;
-constexpr float kSingleLineFields = 3.0F;
+constexpr float kSingleLineFields = 2.0F;
 constexpr float kLeastDescriptionLines = 4.0F;
 // L'onglet du serveur : ses nombres sur deux paires de colonnes (libellé,
 // saisie), le pas rapide d'une saisie, et la hauteur d'un script en lignes.
@@ -64,7 +64,6 @@ void Fill(std::array<char, kBytes>& into, std::string_view text) {
 }
 
 void FillFromView(ItemSheetEditorState& state, const ItemSheetEditorView& view) {
-  Fill(state.name, view.start.name);
   Fill(state.resource, view.start.resource);
   Fill(state.description, ItemSheetEditorText(view.start.description));
   state.tint_rank = view.start.tint_rank;
@@ -72,6 +71,7 @@ void FillFromView(ItemSheetEditorState& state, const ItemSheetEditorView& view) 
 }
 
 void FillServerFromView(ItemSheetEditorState& state, const ItemSheetEditorView& view) {
+  Fill(state.name, view.server_start.name);
   state.numbers = view.server_start.numbers;
   state.refineable = view.server_start.refineable;
   for (std::size_t rank = 0; rank < state.scripts.size(); ++rank) {
@@ -162,10 +162,6 @@ void DrawCardBack(ItemSheetEditorState& state, const ItemSheetEditorView& view,
 
 void DrawFields(ItemSheetEditorState& state, const ItemSheetEditorView& view, const SkinArt& art,
                 float description_height) {
-  FieldLabel(core::Tr("Nom"));
-  ImGui::SetNextItemWidth(-FLT_MIN);
-  ImGui::InputText("##nom", state.name.data(), state.name.size());
-
   FieldLabel(core::Tr("Ressource"));
   ImGui::SetNextItemWidth(-FLT_MIN);
   {
@@ -223,6 +219,9 @@ void DrawServerFields(ItemSheetEditorState& state, const ItemSheetEditorView& vi
         core::Tr("Cet item n'est pas dans l'item_db du serveur : le bon ne peut pas en "
                  "créer un."));
   } else {
+    FieldLabel(core::Tr("Nom"));
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    ImGui::InputText("##nom", state.name.data(), state.name.size());
     FaintText(core::Tr("Le prix d'une arme ou d'une armure suit les formules du serveur."));
     constexpr ImGuiTableFlags kTableFlags = ImGuiTableFlags_SizingStretchSame;
     if (ImGui::BeginTable("##nombres", kNumberColumns, kTableFlags)) {

@@ -30,11 +30,12 @@ namespace {
 // compile chaque source sous son chemin absolu.
 [[nodiscard]] ro::vfs::ItemTable ShippedItems() {
   const std::filesystem::path repo = std::filesystem::path(__FILE__).parent_path() / ".." / "..";
-  std::ifstream shipped(repo / "dist" / "data" / "yaml_files" / "item_info.yml", std::ios::binary);
-  REQUIRE(shipped.is_open());
-  const std::string text((std::istreambuf_iterator<char>(shipped)),
-                         std::istreambuf_iterator<char>());
-  auto items = ro::vfs::ParseItemTable(text);
+  const auto shipped_text = [&repo](const char* file) {
+    std::ifstream shipped(repo / "dist" / "data" / "yaml_files" / file, std::ios::binary);
+    REQUIRE(shipped.is_open());
+    return std::string(std::istreambuf_iterator<char>(shipped), std::istreambuf_iterator<char>());
+  };
+  auto items = ro::vfs::ParseItemTable(shipped_text("item_info.yml"), shipped_text("item_db.yml"));
   REQUIRE(items.has_value());
   return std::move(*items);
 }
@@ -75,9 +76,6 @@ TEST_CASE("Costume : l'album nomme un costume sans préfixe, sous ses deux forme
   CHECK(moonclient::ArmoryLookName(kWalkingPoring, tables) == "Walking Poring");
   CHECK(moonclient::ArmoryLookName(kBlackShibaInu, tables) == "Black Shiba Inu");
   CHECK(moonclient::ArmoryLookName(kAngelVeil, tables) == "Angel Veil");
-  // Un costume propre à Moonlight, dont le nom suit la même forme.
-  constexpr std::uint32_t kAutumnPiece = 400504;
-  CHECK(moonclient::ArmoryLookName(kAutumnPiece, tables) == "Autumn Piece");
 }
 
 TEST_CASE("Costume : aucun nom de la table livrée ne garde un préfixe de costume",

@@ -49,7 +49,7 @@ constexpr const char* kHeader =
 // Une clé que le bon a le droit de porter.
 [[nodiscard]] bool KnownKey(std::string_view key) {
   const auto named = [key](const auto& field) { return field.key == key; };
-  return key == ro::ui::kItemSheetRefineableKey ||
+  return key == ro::ui::kItemSheetNameKey || key == ro::ui::kItemSheetRefineableKey ||
          std::ranges::any_of(ro::ui::kItemSheetServerNumbers, named) ||
          std::ranges::any_of(ro::ui::kItemSheetServerScripts, named);
 }
@@ -57,7 +57,8 @@ constexpr const char* kHeader =
 }  // namespace
 
 bool ItemDbFieldIsText(std::string_view key) {
-  return std::ranges::any_of(ro::ui::kItemSheetServerScripts,
+  return key == ro::ui::kItemSheetNameKey ||
+         std::ranges::any_of(ro::ui::kItemSheetServerScripts,
                              [key](const auto& script) { return script.key == key; });
 }
 

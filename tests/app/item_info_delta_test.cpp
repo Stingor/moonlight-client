@@ -52,7 +52,7 @@ TEST_CASE("Bons de fiche : seuls les champs demandés s'écrivent, et se relisen
   const ItemInfoDeltaEntry card{
       .item_id = kPoringCard, .resource = std::string("이름없는카드"), .tint = std::string("gold")};
   const ItemInfoDeltaEntry potion{.item_id = kRedPotion,
-                                  .name = std::string("yes"),
+                                  .resource = std::string("yes"),
                                   .tint = std::string(),
                                   .description = std::vector<std::string>{"Soigne.#", ""}};
   {
@@ -63,9 +63,9 @@ TEST_CASE("Bons de fiche : seuls les champs demandés s'écrivent, et se relisen
   }
   const std::string text = FileText(root);
   CHECK(text.find("item_info_delta:") != std::string::npos);
-  // Le mot qui retire la teinte, et un nom entre guillemets.
+  // Le mot qui retire la teinte, et une ressource entre guillemets.
   CHECK(text.find("tint: \"none\"") != std::string::npos);
-  CHECK(text.find("name: \"yes\"") != std::string::npos);
+  CHECK(text.find("resource: \"yes\"") != std::string::npos);
   // Un champ que le bon ne demande pas ne s'écrit pas.
   CHECK(text.find("description") == text.rfind("description"));
 
@@ -92,10 +92,8 @@ TEST_CASE("Bons de fiche : un bon remplace le précédent, un bon vide le retire
 
 TEST_CASE("Bons de fiche : la saisie ne retient que ce qui diffère de la table",
           "[app][fiche_editee]") {
-  const ItemInfoRecord table{.item_id = kPoringCard,
-                             .name = "Poring Card",
-                             .resource = "이름없는카드",
-                             .description = {"LUK +2"}};
+  const ItemInfoRecord table{
+      .item_id = kPoringCard, .resource = "이름없는카드", .description = {"LUK +2"}};
   ItemInfoRecord typed = table;
   CHECK(ItemSheetEdit(kPoringCard, table, typed).empty());
   typed.tint = "gold";

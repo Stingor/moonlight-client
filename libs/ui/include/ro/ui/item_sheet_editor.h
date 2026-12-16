@@ -17,7 +17,7 @@ namespace ro::ui {
 
 // ── LA FICHE D'UN OBJET, ÉDITÉE PAR LE STAFF ────────────────────────────────
 //
-// Le nom, la ressource, la teinte de l'icône et la description d'un objet,
+// La ressource, la teinte de l'icône et la description d'un objet,
 // tels que `item_info.yml` les écrit. La fenêtre ne change RIEN : elle pose une
 // intention, un « bon de travail », que `app` écrit dans `savedata\` et qu'un
 // script porte ensuite dans la table du dépôt. Voir `app/items/item_info_delta.h`.
@@ -36,8 +36,8 @@ inline constexpr std::size_t kItemSheetEditorScriptBytes = 8192;
 
 // ── LES CHAMPS DU SERVEUR ───────────────────────────────────────────────────
 //
-// Ce que l'onglet « Serveur » édite de l'item_db : les nombres, `Refineable`
-// et les trois scripts. Les tables (`Jobs`, `Locations`, `Flags`…) n'y sont pas.
+// Ce que l'onglet « Serveur » édite de l'item_db : le nom, les nombres,
+// `Refineable` et les trois scripts. Les tables (`Jobs`, `Locations`, `Flags`…) n'y sont pas.
 //
 // ⚠ LES CLÉS SONT CELLES DE L'ITEM_DB, ET UN CONTRAT : le bon les écrit telles
 // quelles, et `scripts/yaml_tables/apply_item_db_delta.py` les relit DANS CE
@@ -71,6 +71,7 @@ inline constexpr std::array<ItemSheetServerNumber, 12> kItemSheetServerNumbers =
     {"EquipLevelMax", core::TrText("Niveau maximal")},
 }};
 inline constexpr std::string_view kItemSheetRefineableKey = "Refineable";
+inline constexpr std::string_view kItemSheetNameKey = "Name";
 
 struct ItemSheetServerScript {
   std::string_view key;
@@ -97,7 +98,6 @@ struct ItemSheetEditorState {
   // LA SAISIE EST REMPLIE depuis la vue tant que ce drapeau est baissé : à
   // l'ouverture, à « Rétablir », et après un bon posé ou retiré.
   bool filled = false;
-  std::array<char, kItemSheetEditorTextBytes> name{};
   std::array<char, kItemSheetEditorTextBytes> resource{};
   // Le rang de la teinte dans `ItemSheetEditorView::tint_labels`.
   int tint_rank = 0;
@@ -109,6 +109,7 @@ struct ItemSheetEditorState {
   // dans son ordre, et un texte par script de `kItemSheetServerScripts`. Il se
   // remplit À PART : la base du serveur se lit après l'ouverture.
   bool server_filled = false;
+  std::array<char, kItemSheetEditorTextBytes> name{};
   std::array<int, kItemSheetServerNumbers.size()> numbers{};
   bool refineable = false;
   std::array<std::array<char, kItemSheetEditorScriptBytes>, kItemSheetServerScripts.size()>
@@ -123,7 +124,6 @@ struct ItemSheetEditorState {
 // Ce que la saisie montre en s'ouvrant : le bon en attente s'il y en a un,
 // sinon la table.
 struct ItemSheetEditorFields {
-  std::string_view name;
   std::string_view resource;
   int tint_rank = 0;
   std::span<const std::string> description;
@@ -132,6 +132,7 @@ struct ItemSheetEditorFields {
 // De même pour l'onglet « Serveur » : le bon en attente par-dessus la base
 // exportée du serveur.
 struct ItemSheetServerFields {
+  std::string_view name;
   std::array<int, kItemSheetServerNumbers.size()> numbers{};
   bool refineable = false;
   std::array<std::string_view, kItemSheetServerScripts.size()> scripts{};

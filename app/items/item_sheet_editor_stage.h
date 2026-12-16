@@ -61,6 +61,7 @@ class ItemSheetEditorStage {
   std::optional<ItemDbDelta> server_delta_;
   // Les scripts que l'onglet « Serveur » montre en s'ouvrant, le temps de l'image.
   std::array<std::string, ro::ui::kItemSheetServerScripts.size()> server_scripts_;
+  std::string server_name_;
 
   std::uint32_t record_for_ = 0;
   std::optional<ro::vfs::ItemInfoRecord> record_;

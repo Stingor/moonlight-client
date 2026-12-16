@@ -83,12 +83,10 @@ groups:
 // LA FICHE TELLE QUE LE JEU LA TIENT : les lignes de la table, passées par la
 // règle qui les charge — en-tête posé, dièses finaux changés en traits.
 [[nodiscard]] ro::vfs::ItemEntry Described(std::uint16_t view_id, std::vector<std::string> told) {
-  auto entry = ro::vfs::DescribeItem(ro::vfs::ItemInfoRecord{.item_id = kStrOrbId,
-                                                             .name = "Orb",
-                                                             .resource = "orb",
-                                                             .view = view_id,
-                                                             .description = std::move(told)});
+  auto entry = ro::vfs::DescribeItem(ro::vfs::ItemInfoRecord{
+      .item_id = kStrOrbId, .resource = "orb", .view = view_id, .description = std::move(told)});
   REQUIRE(entry.has_value());
+  entry->name = "Orb";
   return std::move(*entry);
 }
 

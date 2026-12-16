@@ -34,9 +34,11 @@ namespace ro::vfs {
 // Un objet tel que la table l'écrit, avant que le lecteur n'y applique les
 // règles du client. Un champ absent garde sa valeur par défaut, et l'écrivain
 // omet un champ qui la garde.
+//
+// ⚠ LE NOM N'Y EST PAS : le serveur seul le donne (`ro/vfs/item_table.h`), et une
+// table qui porte un champ `name` est refusée.
 struct ItemInfoRecord {
   std::uint32_t item_id = 0;
-  std::string name;
   // En UTF-8, comme tout le texte.
   std::string resource;
   std::uint8_t slots = 0;
@@ -62,17 +64,18 @@ inline constexpr std::uint32_t kItemInfoVersion = 1;
 // ── LES FAITS DU SERVEUR ────────────────────────────────────────────────────
 //
 // Ce que `item_info.py --faits-serveur` écrit pour l'éditeur de tables : la
-// forme de la table, et deux champs qu'elle ne porte pas —
+// forme de la table, et trois champs qu'elle ne porte pas —
 //
+//   · `name`      : le nom de l'objet, sans son « [N] » final ;
 //   · `type`      : le type d'objet du serveur, en majuscules comme ses
 //                   constantes (`WEAPON`, `ARMOR`, `ETC`…) ;
 //   · `locations` : ses emplacements d'équipement, de même (`HEAD_TOP`,
 //                   `LEFT_HAND`, `COSTUME_GARMENT`…).
 //
-// ⚠ LA TABLE REFUSE CES DEUX CHAMPS : seul le lecteur des faits les accepte.
-// Le client n'en a que faire — le serveur les lui annonce objet par objet.
+// ⚠ LA TABLE REFUSE CES TROIS CHAMPS : seul le lecteur des faits les accepte.
 struct ItemServerFactsRecord {
   ItemInfoRecord sheet;
+  std::string name;
   std::string type;
   std::vector<std::string> locations;
 
@@ -91,7 +94,7 @@ struct ItemServerFactsRecord {
 // IDENTIFIANT CROISSANT quel que soit l'ordre reçu.
 //
 // 🔴 OCTET POUR OCTET LA FORME DU SCRIPT D'IMPORT, et un essai le tient : les
-// champs dans l'ordre `name`, `resource`, `slots`, `view`, `tint`, `description` ; un
+// champs dans l'ordre `resource`, `slots`, `view`, `tint`, `description` ; un
 // champ nul ou vide omis ; les textes entre guillemets à la manière de JSON
 // sans échappement des caractères non ASCII — seuls `"`, `\`, les fins de
 // ligne, la tabulation et les autres caractères de contrôle s'échappent,

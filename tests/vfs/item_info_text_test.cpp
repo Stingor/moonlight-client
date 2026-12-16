@@ -26,9 +26,9 @@ constexpr std::string_view kScriptTable =
 #  Ce que le client montre d'un objet
 version: 1
 items: {
-  2: {name: "Bouclier \"rond\" \\ / ok", resource: "빨간포션", slots: 3, view: 4, tint: "gold", description: ["a\u0000b\u001fc\nd\te\rf\bg\fh", "^0000CCPoids :^000000 40#", ""]},
+  2: {resource: "빨간포션 \"rond\" \\ / ok", slots: 3, view: 4, tint: "gold", description: ["a\u0000b\u001fc\nd\te\rf\bg\fh", "^0000CCPoids :^000000 40#", ""]},
   10: {},
-  4000000000: {name: "Dernier", description: ["seul"]}
+  4000000000: {description: ["seul"]}
 }
 )";
 
@@ -48,7 +48,7 @@ TEST_CASE("item_info.yml : une table relue puis réécrite rend ses propres octe
           "[vfs][objets][ecriture]") {
   const std::vector<ItemInfoRecord> records = Read(kScriptTable);
   REQUIRE(records.size() == 3);
-  CHECK(records[0].name == "Bouclier \"rond\" \\ / ok");
+  CHECK(records[0].resource == "빨간포션 \"rond\" \\ / ok");
   CHECK(records[0].view == 4);
   CHECK(records[0].tint == "gold");
   CHECK(records[0].description[0] == std::string("a\0b\x1F"
@@ -66,7 +66,7 @@ TEST_CASE("item_info.yml : l'en-tête est fait des commentaires de tête",
 TEST_CASE("item_info.yml : l'écrivain range par identifiant et omet les champs nuls",
           "[vfs][objets][ecriture]") {
   const std::vector<ItemInfoRecord> records = {
-      ItemInfoRecord{.item_id = 502, .name = "Orange", .slots = 0},
+      ItemInfoRecord{.item_id = 502, .resource = "o", .slots = 0},
       ItemInfoRecord{.item_id = 501, .resource = "r", .view = 7},
   };
   CHECK(WriteItemInfoText("# t\n", records) ==
@@ -74,7 +74,7 @@ TEST_CASE("item_info.yml : l'écrivain range par identifiant et omet les champs 
         "version: 1\n"
         "items: {\n"
         "  501: {resource: \"r\", view: 7},\n"
-        "  502: {name: \"Orange\"}\n"
+        "  502: {resource: \"o\"}\n"
         "}\n");
   CHECK(WriteItemInfoText("", {}) == "version: 1\nitems: {\n}\n");
 }
@@ -91,12 +91,13 @@ TEST_CASE("item_info.yml : un caractère de contrôle s'écrit en \\u00xx et se 
   CHECK(Read(text) == records);
 }
 
-TEST_CASE("item_info.yml : la table ne porte plus ni effet au sol ni drapeau d'apparat",
+TEST_CASE("item_info.yml : la table ne porte plus ni nom, ni effet au sol, ni drapeau d'apparat",
           "[vfs][objets][ecriture]") {
   for (const std::string_view retired : {
            "version: 1\nitems: {1: {costume: true}}\n",
            "version: 1\nitems: {1: {effect: 1186}}\n",
            // Les champs des faits du serveur ne sont pas ceux de la table.
+           "version: 1\nitems: {1: {name: \"Knife\"}}\n",
            "version: 1\nitems: {1: {type: \"WEAPON\"}}\n",
            "version: 1\nitems: {1: {locations: [\"HEAD_TOP\"]}}\n",
        }) {
@@ -107,7 +108,7 @@ TEST_CASE("item_info.yml : la table ne porte plus ni effet au sol ni drapeau d'a
   }
 }
 
-TEST_CASE("Faits du serveur : la forme de la table, plus le type et les emplacements",
+TEST_CASE("Faits du serveur : la forme de la table, plus le nom, le type et les emplacements",
           "[vfs][objets][ecriture]") {
   constexpr std::string_view kFacts =
       "# Les faits du serveur\n"
@@ -125,7 +126,8 @@ TEST_CASE("Faits du serveur : la forme de la table, plus le type et les emplacem
       });
   REQUIRE(read.has_value());
   REQUIRE(facts.size() == 3);
-  CHECK(facts[0].sheet == ItemInfoRecord{.item_id = 1201, .name = "Knife", .slots = 3});
+  CHECK(facts[0].sheet == ItemInfoRecord{.item_id = 1201, .slots = 3});
+  CHECK(facts[0].name == "Knife");
   CHECK(facts[0].type == "WEAPON");
   CHECK(facts[0].locations == std::vector<std::string>{"RIGHT_HAND"});
   CHECK(facts[1].locations == std::vector<std::string>{"COSTUME_HEAD_TOP", "HEAD_TOP"});
