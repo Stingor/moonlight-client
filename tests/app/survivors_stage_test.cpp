@@ -23,6 +23,7 @@
 #include "ro/sim/survivors_run.h"
 #include "ro/sim/survivors_state.h"
 
+#include "game/survivors_presence_mode.h"
 #include "support/survivors_fixture.h"
 #include "support/survivors_golden.h"
 #include "support/survivors_golden_bot.h"
@@ -155,6 +156,36 @@ TEST_CASE("SurvivorsStage : la pause n'avance aucun pas et ne touche pas le jour
   CHECK(FieldOf(stage).step == paused_step);
   CHECK(stage.play()->journal() == journal);
   CHECK(stage.presentation_ms() == presentation_ms);
+}
+
+TEST_CASE("SurvivorsStage : la présence dit l'horloge arrêtée hors du seul jeu",
+          "[app][survivors]") {
+  const auto held = [](const SurvivorsStage& stage) {
+    const ro::net::SurvivorsPresenceAsk ask = moonclient::PresenceOfStage(stage);
+    CHECK(ask.state == ro::net::SurvivorsPresenceState::kPlaying);
+    return (ask.flags & ro::net::kSurvivorsPresenceClockHeld) != 0;
+  };
+  SurvivorsStage stage;
+  stage.Open();
+  REQUIRE(stage
+              .Begin(GoldenRules(), PillarArena(kGoldenArenaCells),
+                     ro::test_support::GoldenStart(kGoldenSeed))
+              .has_value());
+  stage.Loaded();
+  REQUIRE(stage.screen() == SurvivorsScreen::kArriving);
+  CHECK(held(stage));
+  stage.Advance(kArrivalMs, SurvivorsIntent{});
+  REQUIRE(stage.screen() == SurvivorsScreen::kPlaying);
+  CHECK_FALSE(held(stage));
+  // Le temps d'un choix n'avance pas la partie : il ne se compte pas.
+  SurvivorsBot bot(ro::sim::MageBotProfile());
+  DriveUntil(stage, bot, SurvivorsScreen::kChoosing);
+  CHECK(held(stage));
+  const std::uint32_t step = FieldOf(stage).step;
+  stage.Advance(kSurvivorsStepMs, SurvivorsIntent{});
+  CHECK(FieldOf(stage).step == step);
+  DriveUntil(stage, bot, SurvivorsScreen::kPlaying);
+  CHECK_FALSE(held(stage));
 }
 
 TEST_CASE("SurvivorsStage : la reprise attend la garde et ne rattrape pas le temps",

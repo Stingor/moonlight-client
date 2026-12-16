@@ -26,11 +26,15 @@ constexpr std::int64_t kSurvivorsPresenceRefreshMs = 5 * 60 * kMsPerSecond;
 rn::SurvivorsPresenceAsk PresenceOfStage(const SurvivorsStage& stage) {
   rn::SurvivorsPresenceAsk ask;
   switch (stage.screen()) {
-    case SurvivorsScreen::kArriving:
     case SurvivorsScreen::kPlaying:
+      ask.state = rn::SurvivorsPresenceState::kPlaying;
+      break;
+    case SurvivorsScreen::kArriving:
     case SurvivorsScreen::kChoosing:
     case SurvivorsScreen::kChest:
       ask.state = rn::SurvivorsPresenceState::kPlaying;
+      // En coop, l'arène n'attend personne.
+      if (!stage.board().coop) ask.flags |= rn::kSurvivorsPresenceClockHeld;
       break;
     case SurvivorsScreen::kPaused:
       ask.state = rn::SurvivorsPresenceState::kPaused;

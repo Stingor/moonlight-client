@@ -48,6 +48,10 @@ inline constexpr std::uint8_t kSurvivorsPresenceChallenge = 0x02;
 // Le serveur n'en dit rien à personne : le joueur ne se montre pas, ou lit son bilan.
 // Le personnage reste protégé des demandes qu'il ne verrait pas.
 inline constexpr std::uint8_t kSurvivorsPresenceHidden = 0x04;
+// L'HORLOGE DE LA PARTIE EST ARRÊTÉE sans que le joueur soit en pause : il
+// choisit un niveau, ouvre un coffre, ou arrive. Le serveur ne compte pas ce
+// temps dans celui qu'il a tenu, et n'en dit rien aux autres.
+inline constexpr std::uint8_t kSurvivorsPresenceClockHeld = 0x08;
 
 // Ce que le client dit de lui. L'arène, la classe et les drapeaux sont nuls
 // hors de l'arène.
