@@ -151,8 +151,11 @@ struct ComposedGround {
 [[nodiscard]] std::size_t ComposedPagesBytes(const GroundComposeSources& sources,
                                              std::size_t cubes) noexcept;
 
-// Compose chaque cube de la fenêtre que son bloc dit composé.
+// Compose chaque cube de la fenêtre que son bloc dit composé : de `sources`
+// pour un chemin, de `ember` pour la braise (`GroundPlan::ember_blocks`), de
+// même taille ; sans `ember`, la braise ne se compose pas.
 [[nodiscard]] ComposedGround ComposeGround(const GroundComposeSources& sources,
-                                           std::uint64_t run_seed, const GroundPlan& plan);
+                                           std::uint64_t run_seed, const GroundPlan& plan,
+                                           const GroundComposeSources* ember = nullptr);
 
 }  // namespace moonclient

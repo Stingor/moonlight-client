@@ -523,14 +523,19 @@ constexpr std::array<PieceLook, 9> kMagmaPieces{{
 }};
 
 // La roche de `용암던젼_15` se raccorde à elle-même : elle couvre le sol comme
-// les massifs, sans couture, comme dans les grottes de Nogg Road.
-constexpr std::array<GroundTextureLook, 1> kMagmaTextures{{
+// les massifs, sans couture, comme dans les grottes de Nogg Road. Les sentiers
+// sont de la cendre de Niflheim, le bord de la lave de la roche braisée de
+// Lighthalzen.
+constexpr std::array<GroundTextureLook, 3> kMagmaTextures{{
     {.texture = "필드바닥\\용암던젼_15.bmp"},
+    {.texture = "필드바닥\\니플헤임바닥17.bmp", .role = GroundTextureRole::kPathFull},
+    {.texture = "필드바닥\\lhzd_h_bot02.bmp", .role = GroundTextureRole::kEmberFull},
 }};
 
-// Le semis : des éclats de roche de lave, un os.
+// Le semis : des éclats de roche de lave, un os. L'éclat a deux pointes et 36
+// unités de haut : la moitié d'en bas va sous le sol.
 constexpr std::array<SeedLook, 2> kMagmaSeeds{{
-    {.model = "용암동굴\\유노_용암돌조각.rsm", .scale = 0.6F, .weight = 4},
+    {.model = "용암동굴\\유노_용암돌조각.rsm", .scale = 0.6F, .weight = 4, .lift_units = -12.0F},
     {.model = "외부소품\\해골_팔.rsm", .scale = 0.8F, .weight = 2},
 }};
 

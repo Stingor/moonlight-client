@@ -33,6 +33,12 @@ inline constexpr std::uint8_t kDirtCorners =
     std::int32_t cubes_per_side,
     const std::function<bool(std::int32_t x, std::int32_t y)>& path_at);
 
+// LE BLOC DE CHAQUE CUBE (`kPathBlockSide`) du même carré : un bit par case que
+// `path_at` dit de chemin.
+[[nodiscard]] std::vector<std::uint16_t> PathBlocksOfCubes(
+    std::int32_t cubes_per_side,
+    const std::function<bool(std::int32_t x, std::int32_t y)>& path_at);
+
 // UN CARREAU : son rôle, et le quart de tour qui pose ses coins de terre sur
 // ceux du cube. Aucun coin : l'herbe. Deux coins opposés : la terre pleine.
 struct PathTile {

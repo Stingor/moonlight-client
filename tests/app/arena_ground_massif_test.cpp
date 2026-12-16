@@ -1,6 +1,6 @@
 // LE RELIEF DES MASSIFS : le sol monte sous le rocher au lieu d'y dresser un
-// mur, reste au-dessus de la nappe de lave, et se raccorde d'une fenêtre à
-// l'autre.
+// mur, la nappe de lave s'arrête au bord des cases où l'on marche, et tout se raccorde d'une
+// fenêtre à l'autre.
 
 #include "survivors/arena_ground_massif.h"
 
@@ -12,9 +12,11 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/sim/survivors_ground.h"
 #include "ro/sim/survivors_rules.h"
 #include "ro/sim/survivors_terrain.h"
 
+#include "survivors/arena_ground_compose.h"
 #include "survivors/arena_ground_lava.h"
 #include "survivors/arena_ground_look.h"
 #include "survivors/arena_ground_plan.h"
@@ -80,21 +82,90 @@ TEST_CASE("Relief des massifs : le sol monte sous le rocher, sans aucun mur", "[
   CHECK(raised > 0);
 }
 
-TEST_CASE("Relief des massifs : aucun coin sec ne passe sous la nappe de lave",
+TEST_CASE("Relief des massifs : la nappe couvre la lave, et aucune case où l'on marche",
           "[app][survivors]") {
-  std::size_t sunk = 0;
+  constexpr float kCrest = moonclient::kGroundLavaLevelUnits - moonclient::kGroundLavaMostWaveUnits;
+  constexpr float kTrough =
+      moonclient::kGroundLavaLevelUnits + moonclient::kGroundLavaMostWaveUnits;
+  std::size_t lava_cells = 0;
   for (std::uint64_t seed = 1; seed <= kSeeds; ++seed) {
     const GroundPlan plan = PlanAt(seed, StartWindow());
-    for (const moonclient::PlannedCube& cube : plan.cubes) {
-      for (const float height : cube.corner_height) {
-        // Ou bien enfoncé par la lave, ou bien au niveau du sol et au-dessus.
-        const bool under = height > moonclient::kGroundLavaLevelUnits;
-        sunk += under ? 1U : 0U;
-        REQUIRE((under || height <= 0.0F));
+    const ro::sim::SurvivorsGround ground = ro::sim::SurvivorsGround::Generated(Magma(), seed);
+    for (std::int32_t y = 0; y < moonclient::kGroundWindowCells; ++y) {
+      for (std::int32_t x = 0; x < moonclient::kGroundWindowCells; ++x) {
+        const auto& corners =
+            plan.cubes[CubeRank(x / kGroundCellsPerCube, y / kGroundCellsPerCube)].corner_height;
+        // Le centre de la case dans son cube, sur l'un ou l'autre découpage du
+        // quadrilatère en triangles : le plus bas et le plus haut des deux.
+        const float u = x % kGroundCellsPerCube == 0 ? 0.25F : 0.75F;
+        const float v = y % kGroundCellsPerCube == 0 ? 0.25F : 0.75F;
+        const float rising = u >= v
+                                 ? corners[0] * (1.0F - u) + corners[1] * (u - v) + corners[3] * v
+                                 : corners[0] * (1.0F - v) + corners[2] * (v - u) + corners[3] * u;
+        const float falling =
+            u + v <= 1.0F
+                ? corners[0] * (1.0F - u - v) + corners[1] * u + corners[2] * v
+                : corners[3] * (u + v - 1.0F) + corners[2] * (1.0F - u) + corners[1] * (1.0F - v);
+        const std::int32_t world_x = plan.origin.x_cells + x;
+        const std::int32_t world_y = plan.origin.y_cells + y;
+        INFO("graine " << seed << ", case " << world_x << ", " << world_y);
+        if (ground.Passable(world_x, world_y)) {
+          REQUIRE(std::max(rising, falling) < kCrest);
+          continue;
+        }
+        // Les pointes s'arrondissent : la nappe ne se doit qu'aux cases que la
+        // lave entoure.
+        bool heart = true;
+        for (std::int32_t dy = -1; dy <= 1; ++dy) {
+          for (std::int32_t dx = -1; dx <= 1; ++dx) {
+            heart = heart && ground.Open(world_x + dx, world_y + dy) &&
+                    !ground.Passable(world_x + dx, world_y + dy);
+          }
+        }
+        if (heart) {
+          ++lava_cells;
+          REQUIRE(std::min(rising, falling) > kTrough);
+        }
       }
     }
   }
-  CHECK(sunk > 0);
+  CHECK(lava_cells > 0);
+}
+
+TEST_CASE("Sols du magma : la cendre évite le rocher et la lave, la braise la borde",
+          "[app][survivors]") {
+  std::size_t ash = 0;
+  std::size_t ember = 0;
+  std::size_t composed = 0;
+  // Les tuiles que tiennent les pages de la terre composée.
+  constexpr std::size_t kMostComposed =
+      moonclient::kComposedAtlasPages *
+      static_cast<std::size_t>(moonclient::kComposedAtlasColumns * moonclient::kComposedAtlasRows);
+  constexpr std::uint64_t kFloorSeeds = 60;
+  constexpr std::int32_t kStrideCells = 8 * ro::sim::kTerrainChunkCells;
+  for (std::uint64_t seed = 1; seed <= kFloorSeeds; ++seed) {
+    // Une autre place du monde à chaque graine.
+    GroundWindowOrigin origin = StartWindow();
+    origin.x_cells += static_cast<std::int32_t>(seed % 5U) * kStrideCells;
+    origin.y_cells += static_cast<std::int32_t>(seed % 3U) * kStrideCells;
+    const GroundPlan plan = PlanAt(seed, origin);
+    REQUIRE(plan.ember_blocks.size() == plan.path_blocks.size());
+    std::size_t here = 0;
+    for (std::size_t rank = 0; rank < plan.cubes.size(); ++rank) {
+      // Un cube ne mêle que deux matières.
+      REQUIRE((plan.path_blocks[rank] == 0U || plan.ember_blocks[rank] == 0U));
+      ash += plan.path_blocks[rank] != 0U ? 1U : 0U;
+      ember += plan.ember_blocks[rank] != 0U ? 1U : 0U;
+      for (const std::uint16_t block : {plan.path_blocks[rank], plan.ember_blocks[rank]}) {
+        if (moonclient::GroundBlendOf(block) == moonclient::GroundBlend::kComposed) ++here;
+      }
+    }
+    composed = std::max(composed, here);
+  }
+  CHECK(ash > 0);
+  CHECK(ember > 0);
+  INFO("cubes composés au pire : " << composed);
+  CHECK(composed <= kMostComposed);
 }
 
 TEST_CASE("Relief des massifs : deux fenêtres voisines ont les mêmes hauteurs",
@@ -112,6 +183,8 @@ TEST_CASE("Relief des massifs : deux fenêtres voisines ont les mêmes hauteurs"
         const moonclient::PlannedCube& b = second.cubes[CubeRank(i - kShift, j)];
         REQUIRE(a.corner_height == b.corner_height);
         REQUIRE(a.color == b.color);
+        REQUIRE(first.path_blocks[CubeRank(i, j)] == second.path_blocks[CubeRank(i - kShift, j)]);
+        REQUIRE(first.ember_blocks[CubeRank(i, j)] == second.ember_blocks[CubeRank(i - kShift, j)]);
       }
     }
   }

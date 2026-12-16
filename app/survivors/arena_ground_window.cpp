@@ -319,7 +319,7 @@ ro::formats::RswWater LavaWaterOf(const ro::sim::TerrainRule& rule,
       water.present && (rule.lava_flow_per_mille != 0 ||
                         std::ranges::any_of(rule.pieces, &ro::sim::TerrainPieceRule::lava));
   water.level = kGroundLavaLevelUnits;
-  water.wave_height = std::clamp(water.wave_height, 0.0F, kGroundLavaLevelUnits / 2.0F);
+  water.wave_height = std::clamp(water.wave_height, 0.0F, kGroundLavaMostWaveUnits);
   return water;
 }
 
@@ -417,6 +417,12 @@ Result<GroundSources> OpenGroundSources(ro::vfs::Vfs& vfs, const ro::sim::Terrai
     compose =
         MakeGroundComposeSources(library.terrain_textures[*grass], library.terrain_textures[*dirt]);
   }
+  std::optional<GroundComposeSources> compose_ember;
+  const std::optional<std::size_t> ember = RankOfRole(look, GroundTextureRole::kEmberFull);
+  if (compose.has_value() && ember.has_value()) {
+    compose_ember = MakeGroundComposeSources(library.terrain_textures[*grass],
+                                             library.terrain_textures[*ember]);
+  }
   // Les taches se recomposent une fois pour toutes : les fenêtres les
   // reprennent de la bibliothèque.
   for (std::size_t rank = 0; rank < recomposed_patches.size(); ++rank) {
@@ -447,6 +453,9 @@ Result<GroundSources> OpenGroundSources(ro::vfs::Vfs& vfs, const ro::sim::Terrai
   if (compose.has_value()) {
     if (OnlyRoleOfFile(look, *grass)) border(*grass, compose->grass, 0);
     if (OnlyRoleOfFile(look, *dirt)) border(*dirt, compose->dirt, 0);
+    if (compose_ember.has_value() && OnlyRoleOfFile(look, *ember)) {
+      border(*ember, compose_ember->dirt, 0);
+    }
     for (const std::optional<std::size_t>& first : recomposed_patches) {
       if (!first.has_value()) continue;
       for (std::uint8_t turn = 0; turn < kQuarterTurns; ++turn) {
@@ -473,6 +482,7 @@ Result<GroundSources> OpenGroundSources(ro::vfs::Vfs& vfs, const ro::sim::Terrai
                        .model_files = std::move(model_files),
                        .library = std::move(library),
                        .compose = std::move(compose),
+                       .compose_ember = std::move(compose_ember),
                        .first_composed_page = first_composed_page,
                        .recomposed_patches = std::move(recomposed_patches),
                        .motif_borders = std::move(motif_borders),
@@ -484,7 +494,8 @@ Result<MapStage> AssembleGroundWindow(ro::vfs::Vfs& vfs, const GroundSources& so
                                       std::int32_t ground_subdivisions) {
   ComposedGround composed;
   if (sources.compose.has_value()) {
-    composed = ComposeGround(*sources.compose, sources.run_seed, plan);
+    composed = ComposeGround(*sources.compose, sources.run_seed, plan,
+                             sources.compose_ember ? &*sources.compose_ember : nullptr);
     if (composed.overflow > 0) {
       ro::core::LogWarning(
           "sol généré : {} cubes de lisière gardent leurs carreaux, faute de place",

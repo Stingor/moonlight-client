@@ -1839,6 +1839,7 @@ add_library(moonclient_arena STATIC
     survivors/arena_blackout.cpp
     survivors/arena_piece_pose.cpp
     survivors/arena_ground_relief.cpp
+    survivors/arena_ground_trails.cpp
     survivors/arena_ground_window.cpp
     survivors/arena_meter.cpp
     survivors/arena_night_lights.cpp

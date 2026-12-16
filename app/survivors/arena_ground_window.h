@@ -57,6 +57,8 @@ struct GroundSources {
   // biome, et le rang de la première page dans `texture_paths`. Rien quand
   // elles ne se composent pas : les chemins gardent leurs carreaux.
   std::optional<GroundComposeSources> compose;
+  // La même herbe et la braise ; rien sans braise.
+  std::optional<GroundComposeSources> compose_ember;
   std::size_t first_composed_page = 0;
   // LES TACHES RECOMPOSÉES (`ComposePatchTexture`), par rang dans
   // `BiomeLook::textures` : le rang, dans `texture_paths`, de la version sans

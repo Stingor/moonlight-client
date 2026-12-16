@@ -14,6 +14,7 @@
 #include "survivors/arena_ground_lava.h"
 #include "survivors/arena_ground_massif.h"
 #include "survivors/arena_ground_paths.h"
+#include "survivors/arena_ground_trails.h"
 #include "survivors/arena_wall_lamps.h"
 
 namespace moonclient {
@@ -395,7 +396,10 @@ class Planner {
                                  static_cast<double>(origin_.y_cells + y), plan_.relief_pads);
       }
     }
-    if (HasMassifs()) RaiseMassifs();
+    if (HasMassifs()) {
+      RaiseMassifs();
+      PaintFloor();
+    }
     plan_.cell_heights.resize(kCellCount);
     plan_.cell_shades.resize(kCellCount);
     for (std::int32_t y = 0; y < kGroundWindowCells; ++y) {
@@ -415,17 +419,44 @@ class Planner {
   // Les distances se lisent dans le tour, plus large que leur borne.
   void RaiseMassifs() {
     static_assert(kMassifMostCells + kCornerMargin < kRingCells);
-    const auto cell_of = [this](const std::vector<std::uint8_t>& ring) {
-      return [this, &ring](std::int32_t x, std::int32_t y) {
-        return InRing(x, y) && ring[RingIndex(x, y)] != 0U;
-      };
+    massif_shades_ = RaiseMassifGround(
+        run_seed_,
+        CornerGrid{.world_x = origin_.x_cells,
+                   .world_y = origin_.y_cells,
+                   .first = -kCornerMargin,
+                   .side = kCornerGridSide},
+        [this](std::int32_t x, std::int32_t y) { return RockAt(x, y); },
+        [this](std::int32_t x, std::int32_t y) { return LavaAt(x, y); }, corners_);
+  }
+
+  // LA CENDRE prend la voie des chemins, la braise la sienne : les cases de la
+  // fenêtre et l'anneau que lisent les blocs de ses cubes.
+  void PaintFloor() {
+    const CornerGrid grid{.world_x = origin_.x_cells,
+                          .world_y = origin_.y_cells,
+                          .first = -1,
+                          .side = kGroundWindowCells + 2};
+    const CaveFloor floor = PaintCaveFloor(
+        run_seed_, grid, [this](std::int32_t x, std::int32_t y) { return RockAt(x, y); },
+        [this](std::int32_t x, std::int32_t y) { return LavaAt(x, y); });
+    const auto rank = [&grid](std::int32_t x, std::int32_t y) {
+      return static_cast<std::size_t>(y - grid.first) * static_cast<std::size_t>(grid.side) +
+             static_cast<std::size_t>(x - grid.first);
     };
-    massif_shades_ = RaiseMassifGround(run_seed_,
-                                       CornerGrid{.world_x = origin_.x_cells,
-                                                  .world_y = origin_.y_cells,
-                                                  .first = -kCornerMargin,
-                                                  .side = kCornerGridSide},
-                                       cell_of(ring_wall_), cell_of(ring_lava_), corners_);
+    for (std::int32_t y = grid.first; y < grid.first + grid.side; ++y) {
+      for (std::int32_t x = grid.first; x < grid.first + grid.side; ++x) {
+        ring_path_[RingIndex(x, y)] = floor.ash[rank(x, y)];
+      }
+    }
+    plan_.ember_blocks = PathBlocksOfCubes(kGroundWindowCubes, [&](std::int32_t x, std::int32_t y) {
+      return floor.ember[rank(x, y)] != 0U;
+    });
+  }
+  [[nodiscard]] bool RockAt(std::int32_t x, std::int32_t y) const {
+    return InRing(x, y) && ring_wall_[RingIndex(x, y)] != 0U;
+  }
+  [[nodiscard]] bool LavaAt(std::int32_t x, std::int32_t y) const {
+    return InRing(x, y) && ring_lava_[RingIndex(x, y)] != 0U;
   }
 
   // LA NORMALE DU SOL DESSINÉ au coin de case (x, y) de la fenêtre : la
@@ -453,7 +484,8 @@ class Planner {
     const std::set<std::pair<std::int32_t, std::int32_t>> occupied = OccupiedSlots();
     const std::vector<std::uint8_t> dirt = DirtCornersOfCubes(
         kGroundWindowCubes, [this](std::int32_t x, std::int32_t y) { return PathAt(x, y); });
-    ReadPathBlocks();
+    plan_.path_blocks = PathBlocksOfCubes(
+        kGroundWindowCubes, [this](std::int32_t x, std::int32_t y) { return PathAt(x, y); });
     // Un emplacement qu'un chemin effleure ne porte pas de tache : leurs
     // lisières ne se raccorderaient pas.
     std::set<std::pair<std::int32_t, std::int32_t>> pathed;
@@ -482,6 +514,10 @@ class Planner {
           PaintSquarePath(cube, i, j);
         } else {
           PaintPathTile(cube, dirt[CubeIndex(i, j)]);
+        }
+        if (!plan_.ember_blocks.empty() && plan_.ember_blocks[CubeIndex(i, j)] == kPathBlockFull) {
+          const std::uint8_t ember = TextureOfRole(GroundTextureRole::kEmberFull);
+          if (ember != kNoTexture) cube.texture = ember;
         }
         cube.corner_height =
             CornersOf(i * kGroundCellsPerCube, j * kGroundCellsPerCube, kGroundCellsPerCube);
@@ -513,28 +549,7 @@ class Planner {
         cube.color[kTintBgr.size()] = kOpaque;
       }
     }
-    SinkLavaCorners(plan_.cubes, [this](std::int32_t x, std::int32_t y) {
-      return InRing(x, y) && ring_lava_[RingIndex(x, y)] != 0U;
-    });
-  }
-
-  // LE BLOC DE CHAQUE CUBE, lu dans le tour au bord de la fenêtre.
-  void ReadPathBlocks() {
-    plan_.path_blocks.assign(kCubeCount, 0);
-    for (std::int32_t j = 0; j < kGroundWindowCubes; ++j) {
-      for (std::int32_t i = 0; i < kGroundWindowCubes; ++i) {
-        std::uint16_t block = 0;
-        for (std::int32_t row = 0; row < kPathBlockSide; ++row) {
-          for (std::int32_t column = 0; column < kPathBlockSide; ++column) {
-            if (!PathAt(i * kGroundCellsPerCube - 1 + column, j * kGroundCellsPerCube - 1 + row)) {
-              continue;
-            }
-            block |= static_cast<std::uint16_t>(1U << (row * kPathBlockSide + column));
-          }
-        }
-        plan_.path_blocks[CubeIndex(i, j)] = block;
-      }
-    }
+    SinkLavaCorners(plan_.cubes, [this](std::int32_t x, std::int32_t y) { return LavaAt(x, y); });
   }
 
   // LE CHEMIN CARRÉ : un cube dont la case sud-ouest est un chemin l'est tout

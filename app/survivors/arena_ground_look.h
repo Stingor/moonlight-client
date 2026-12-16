@@ -93,6 +93,9 @@ enum class GroundTextureRole : std::uint8_t {
   kPathEdge,
   kPathOuter,
   kPathInner,
+  // LA BRAISE au bord de la lave d'un terrain à massifs : une seconde terre
+  // pleine, composée comme celle des chemins (`arena_ground_trails.h`).
+  kEmberFull,
   // LES MURS D'UN TERRAIN À SALLES : la face verticale d'un mur, dont chaque
   // cube lit un quart de la largeur, et son dessus.
   kWall,
@@ -122,7 +125,8 @@ struct SeedLook {
   std::uint32_t weight = 1;
   // L'ÉLÉVATION au-dessus du sol, en unités du monde. Un modèle se pose par le
   // bas de sa boîte : un modèle plat (une feuille) tomberait DANS le plan du
-  // sol, et les deux se disputeraient la profondeur, par plaques.
+  // sol, et les deux se disputeraient la profondeur, par plaques. Négative,
+  // elle l'enfonce : un éclat à deux pointes se plante jusqu'à son ventre.
   float lift_units = 0.0F;
 };
 

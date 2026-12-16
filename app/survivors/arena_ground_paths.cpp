@@ -3,6 +3,8 @@
 #include <array>
 #include <cstddef>
 
+#include "survivors/arena_ground_plan.h"
+
 namespace moonclient {
 namespace {
 
@@ -84,6 +86,29 @@ MotifCube MotifCubeShowing(TextureCube shown, std::uint8_t turn) noexcept {
     default:
       return MotifCube{.quarter_east = shown.u, .quarter_north = shown.v};
   }
+}
+
+std::vector<std::uint16_t> PathBlocksOfCubes(
+    std::int32_t cubes_per_side,
+    const std::function<bool(std::int32_t x, std::int32_t y)>& path_at) {
+  std::vector<std::uint16_t> blocks;
+  blocks.reserve(static_cast<std::size_t>(cubes_per_side) *
+                 static_cast<std::size_t>(cubes_per_side));
+  for (std::int32_t j = 0; j < cubes_per_side; ++j) {
+    for (std::int32_t i = 0; i < cubes_per_side; ++i) {
+      std::uint16_t block = 0;
+      for (std::int32_t row = 0; row < kPathBlockSide; ++row) {
+        for (std::int32_t column = 0; column < kPathBlockSide; ++column) {
+          if (!path_at(i * kGroundCellsPerCube - 1 + column, j * kGroundCellsPerCube - 1 + row)) {
+            continue;
+          }
+          block |= static_cast<std::uint16_t>(1U << (row * kPathBlockSide + column));
+        }
+      }
+      blocks.push_back(block);
+    }
+  }
+  return blocks;
 }
 
 std::vector<std::uint8_t> DirtCornersOfCubes(

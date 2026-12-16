@@ -454,14 +454,21 @@ void ComposeCubeTile(const GroundComposeSources& sources, std::uint64_t run_seed
 }
 
 ComposedGround ComposeGround(const GroundComposeSources& sources, std::uint64_t run_seed,
-                             const GroundPlan& plan) {
+                             const GroundPlan& plan, const GroundComposeSources* ember) {
+  const bool embers = ember != nullptr && ember->cube_texels == sources.cube_texels &&
+                      plan.ember_blocks.size() == plan.path_blocks.size();
+  const auto ember_at = [&](std::size_t rank) {
+    return embers && GroundBlendOf(plan.ember_blocks[rank]) == GroundBlend::kComposed;
+  };
   ComposedGround composed;
   composed.tiles.resize(plan.cubes.size());
   const std::int32_t side = ComposedTileSide(sources);
   const auto side_size = static_cast<std::size_t>(side);
   std::vector<std::size_t> wanted;
   for (std::size_t rank = 0; rank < plan.cubes.size() && rank < plan.path_blocks.size(); ++rank) {
-    if (GroundBlendOf(plan.path_blocks[rank]) == GroundBlend::kComposed) wanted.push_back(rank);
+    if (GroundBlendOf(plan.path_blocks[rank]) == GroundBlend::kComposed || ember_at(rank)) {
+      wanted.push_back(rank);
+    }
   }
   const std::size_t kept = std::min(wanted.size(), kTilesPerPage * kComposedAtlasPages);
   composed.overflow = wanted.size() - kept;
@@ -485,8 +492,9 @@ ComposedGround ComposeGround(const GroundComposeSources& sources, std::uint64_t 
     const std::size_t rank = wanted[order];
     const auto i = static_cast<std::int32_t>(rank % kGroundWindowCubes);
     const auto j = static_cast<std::int32_t>(rank / kGroundWindowCubes);
-    ComposeCubeTile(sources, run_seed, world_cube_x + i, world_cube_y + j, plan.path_blocks[rank],
-                    tile);
+    const bool of_ember = ember_at(rank);
+    ComposeCubeTile(of_ember ? *ember : sources, run_seed, world_cube_x + i, world_cube_y + j,
+                    of_ember ? plan.ember_blocks[rank] : plan.path_blocks[rank], tile);
     const std::size_t page = order / kTilesPerPage;
     const std::size_t slot = order % kTilesPerPage;
     ro::formats::Image& image = composed.pages[page];

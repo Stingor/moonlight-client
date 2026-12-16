@@ -135,6 +135,9 @@ struct GroundPlan {
   // par case de chemin (voir `kPathBlockSide`). Un emplacement dont un cube a
   // un bloc non nul est celui d'un chemin : il ne porte pas de tache.
   std::vector<std::uint16_t> path_blocks;
+  // Le même bloc pour la BRAISE (`arena_ground_trails.h`) ; vide sans elle. Un
+  // cube n'a jamais les deux non nuls.
+  std::vector<std::uint16_t> ember_blocks;
   // Les hauteurs des coins de chaque case, dans l'ordre du fichier GAT.
   std::vector<std::array<float, 4>> cell_heights;
   // LES TERRASSES qui agissent sur la fenêtre et sur le tour d'un coin de sa
