@@ -66,19 +66,37 @@ void DrawClasses(SurvivorsRankingState& state, const SurvivorsRankingView& view,
   }
 }
 
+[[nodiscard]] SurvivorsRankingTab NextTab(SurvivorsRankingTab tab) noexcept {
+  switch (tab) {
+    case SurvivorsRankingTab::kRanked:
+      return SurvivorsRankingTab::kChallenge;
+    case SurvivorsRankingTab::kChallenge:
+      return SurvivorsRankingTab::kNight;
+    case SurvivorsRankingTab::kNight:
+      break;
+  }
+  return SurvivorsRankingTab::kRanked;
+}
+
+// Le score d'une ligne : un nombre, ou le temps d'une Nuit.
+void PutScore(std::array<char, kCellSize>& cell, std::uint64_t score, bool night) {
+  std::snprintf(cell.data(), cell.size(), "%s",
+                night ? SurvivorsClockText(score).data() : SurvivorsZeny(score).data());
+}
+
 void DrawTabs(SurvivorsRankingState& state, SurvivorsRankingAsk& asked, const SkinArt& art) {
-  const bool ranked = state.tab == SurvivorsRankingTab::kRanked;
   SurvivorsRankingTab chosen = state.tab;
-  if (SkinToggleButton(core::Tr("Partie classée"), ranked, art)) {
-    chosen = SurvivorsRankingTab::kRanked;
-  }
+  const auto tab = [&state, &chosen, &art](const char* label, SurvivorsRankingTab which) {
+    if (SkinToggleButton(label, state.tab == which, art)) chosen = which;
+  };
+  tab(core::Tr("Partie classée"), SurvivorsRankingTab::kRanked);
   ImGui::SameLine();
-  if (SkinToggleButton(core::Tr("Défi de la semaine"), !ranked, art)) {
-    chosen = SurvivorsRankingTab::kChallenge;
-  }
+  tab(core::Tr("Défi de la semaine"), SurvivorsRankingTab::kChallenge);
+  ImGui::SameLine();
+  tab(core::Tr("Nuit sans fin"), SurvivorsRankingTab::kNight);
   if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) &&
       ImGui::IsKeyPressed(ImGuiKey_Tab, false)) {
-    chosen = ranked ? SurvivorsRankingTab::kChallenge : SurvivorsRankingTab::kRanked;
+    chosen = NextTab(state.tab);
   }
   if (chosen != state.tab) {
     state.tab = chosen;
@@ -86,11 +104,11 @@ void DrawTabs(SurvivorsRankingState& state, SurvivorsRankingAsk& asked, const Sk
   }
 }
 
-void DrawTable(const SurvivorsRankingPage& page) {
+void DrawTable(const SurvivorsRankingPage& page, bool night) {
   if (!ImGui::BeginTable("##ranking", kColumns, kTableFlags)) return;
   ImGui::TableSetupColumn(core::Tr("Rang"));
   ImGui::TableSetupColumn(core::Tr("Personnage"), ImGuiTableColumnFlags_WidthStretch);
-  ImGui::TableSetupColumn(core::Tr("Score"));
+  ImGui::TableSetupColumn(night ? core::Tr("Nuit") : core::Tr("Score"));
   ImGui::TableSetupColumn(core::Tr("Temps"));
   ImGui::TableSetupColumn(core::Tr("Niveau"));
   ImGui::TableSetupColumn(core::Tr("Vérifiée"));
@@ -107,7 +125,8 @@ void DrawTable(const SurvivorsRankingPage& page) {
     ImGui::TableNextColumn();
     ImGui::TextUnformatted(row.name);
     ImGui::TableNextColumn();
-    ImGui::TextUnformatted(SurvivorsZeny(row.score).data());
+    PutScore(cell, row.score, night);
+    ImGui::TextUnformatted(cell.data());
     ImGui::TableNextColumn();
     ImGui::TextUnformatted(SurvivorsClockText(row.survived_ms).data());
     ImGui::TableNextColumn();
@@ -121,15 +140,17 @@ void DrawTable(const SurvivorsRankingPage& page) {
 }
 
 // La place du joueur quand sa ligne n'est pas dans le tableau.
-void DrawOwnLine(const SurvivorsRankingPage& page) {
+void DrawOwnLine(const SurvivorsRankingPage& page, bool night) {
   std::array<char, kLineSize> line = {};
+  std::array<char, kCellSize> score = {};
   switch (SurvivorsOwnPlaceOf(page)) {
     case SurvivorsOwnPlace::kInTable:
       return;
     case SurvivorsOwnPlace::kPinned:
       ImGui::Separator();
+      PutScore(score, page.own_score, night);
       std::snprintf(line.data(), line.size(), core::Tr("Vous : %s — %s"),
-                    SurvivorsRankText(page.own_rank).data(), SurvivorsZeny(page.own_score).data());
+                    SurvivorsRankText(page.own_rank).data(), score.data());
       ImGui::TextUnformatted(line.data());
       return;
     case SurvivorsOwnPlace::kUnranked:
@@ -139,17 +160,17 @@ void DrawOwnLine(const SurvivorsRankingPage& page) {
   }
 }
 
-void DrawPage(const SurvivorsRankingPage& page) {
+void DrawPage(const SurvivorsRankingPage& page, bool night) {
   if (!page.received) {
     FaintText(core::Tr("Demande au serveur…"));
     return;
   }
   if (page.rows.empty()) {
-    FaintText(core::Tr("Aucune partie classée."));
+    FaintText(night ? core::Tr("Aucune Nuit classée.") : core::Tr("Aucune partie classée."));
   } else {
-    DrawTable(page);
+    DrawTable(page, night);
   }
-  DrawOwnLine(page);
+  DrawOwnLine(page, night);
 }
 
 void DrawAge(const SurvivorsRankingPage& page) {
@@ -194,12 +215,16 @@ SurvivorsRankingAsk DrawSurvivorsRankingWindow(SurvivorsRankingState& state,
   DrawClasses(state, view, art);
   DrawTabs(state, asked, art);
   ImGui::Separator();
-  const bool ranked = state.tab == SurvivorsRankingTab::kRanked;
-  if (!ranked) {
+  const bool night = state.tab == SurvivorsRankingTab::kNight;
+  const bool challenge = state.tab == SurvivorsRankingTab::kChallenge;
+  if (night) {
+    FaintText(core::Tr("Le temps tenu après la victoire d'une partie classée."));
+  }
+  if (challenge) {
     ImGui::TextUnformatted(SurvivorsWeekText(view.week_year, view.week_number).data());
   }
-  const SurvivorsRankingPage& page = ranked ? view.ranked : view.challenge;
-  DrawPage(page);
+  const SurvivorsRankingPage& page = night ? view.night : challenge ? view.challenge : view.ranked;
+  DrawPage(page, night);
   ImGui::Separator();
   if (!view.refresh_ready) ImGui::BeginDisabled();
   const bool refresh = SkinSmallButton(core::Tr("Actualiser"), art);

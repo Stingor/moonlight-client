@@ -27,10 +27,11 @@ struct SurvivorsPendingResult {
   std::uint16_t ruleset = 0;
   std::string arena_key;  // `prt_fild08`
   std::string class_key;  // `mage`
-  std::string board_key;  // kRankedBoardKey ou kChallengeBoardKey
+  std::string board_key;  // kRankedBoardKey, kChallengeBoardKey ou kNightBoardKey
   std::uint64_t seed = 0;
   ro::sim::SurvivorsEndComponents components;
-  std::uint64_t local_score = 0;     // `SurvivorsScore` du bilan, à comparer au verdict
+  // `SurvivorsScore` du bilan, ou le temps d'une Nuit en pas, à comparer au verdict.
+  std::uint64_t local_score = 0;
   std::int64_t ended_at_utc_s = 0;   // la fin de la partie, à l'horloge de la machine
   std::uint32_t send_count = 0;      // les `END` déjà partis
   std::int64_t last_sent_utc_s = 0;  // le dernier envoi ; 0 : jamais

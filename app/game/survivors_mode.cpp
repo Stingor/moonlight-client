@@ -286,6 +286,7 @@ SurvivorsPainted SurvivorsMode::Frame(SurvivorsStage& stage, const SurvivorsCont
   stage.Advance(elapsed_ms, intent);
   measures_.Record(ArenaMeasure::kSimulation, MsSince(simulated));
   FollowCoopFrame(stage, context);
+  if (context.ranking != nullptr) context.ranking->FollowNight(stage);
   if (options_open != nullptr) pause_options_.Settle(*options_open, stage.screen());
   FollowEntered(stage, context);
   FollowMeeting(stage, context);

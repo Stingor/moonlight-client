@@ -30,8 +30,15 @@ constexpr std::size_t kLineTextSize = 256;
 constexpr std::size_t kDateTextSize = 16;
 
 [[nodiscard]] rn::SurvivorsBoardKind WireBoardOf(ui::SurvivorsRankingTab tab) noexcept {
-  return tab == ui::SurvivorsRankingTab::kChallenge ? rn::SurvivorsBoardKind::kChallenge
-                                                    : rn::SurvivorsBoardKind::kRanked;
+  switch (tab) {
+    case ui::SurvivorsRankingTab::kChallenge:
+      return rn::SurvivorsBoardKind::kChallenge;
+    case ui::SurvivorsRankingTab::kNight:
+      return rn::SurvivorsBoardKind::kNight;
+    case ui::SurvivorsRankingTab::kRanked:
+      break;
+  }
+  return rn::SurvivorsBoardKind::kRanked;
 }
 
 [[nodiscard]] ui::SurvivorsRankingTab TabOf(SurvivorsBoardKind board) noexcept {
@@ -86,9 +93,9 @@ constexpr std::size_t kDateTextSize = 16;
 
 // LE VERDICT PEUT ENCORE VENIR : service ouvert, et la partie n'est pas encore
 // partie, ou son dernier envoi date de moins de `kSurvivorsVerdictWaitS`.
-[[nodiscard]] bool AwaitingVerdict(const SurvivorsRankingSession& session) {
+[[nodiscard]] bool AwaitingVerdict(const SurvivorsRankingSession& session,
+                                   const std::optional<std::uint32_t>& ticket) {
   if (!session.service_open()) return false;
-  const std::optional<std::uint32_t>& ticket = session.submitted_ticket();
   if (!ticket.has_value()) return true;
   const std::span<const SurvivorsPendingResult> pending = session.pending();
   const auto found = std::ranges::find_if(pending, [&](const SurvivorsPendingResult& entry) {
@@ -127,6 +134,32 @@ constexpr std::size_t kDateTextSize = 16;
       .own_rank = page.own_rank,
       .own_score = page.own_score,
       .age_s = std::max<std::int64_t>(0, (now.steady_ms - held->received_at_ms) / kMsPerSecond)};
+}
+
+// LA PAGE DES NUITS : son score est un temps, en pas sur le fil, en millisecondes
+// à l'écran.
+[[nodiscard]] ui::SurvivorsRankingPage NightPageOf(const SurvivorsHeldPage* held,
+                                                   const SurvivorsRankingNow& now,
+                                                   std::vector<std::string>& names,
+                                                   std::vector<ui::SurvivorsRankingRow>& rows) {
+  ui::SurvivorsRankingPage page = PageOf(held, now, names, rows);
+  for (ui::SurvivorsRankingRow& row : rows) row.score *= ro::sim::kSurvivorsStepMs;
+  page.own_score *= ro::sim::kSurvivorsStepMs;
+  return page;
+}
+
+// Où en est le classement de la Nuit envoyée ; rien tant qu'elle ne l'est pas.
+[[nodiscard]] std::optional<ui::SurvivorsRankStanding> NightStandingOf(
+    const SurvivorsRankingSession& session) {
+  if (!session.submitted_night().has_value()) return std::nullopt;
+  if (const std::optional<rn::SurvivorsResult>& result = session.night_result()) {
+    ui::SurvivorsRankStanding standing = StandingOf(*result);
+    standing.best_score *= ro::sim::kSurvivorsStepMs;
+    return standing;
+  }
+  return ui::SurvivorsRankStanding{.status = AwaitingVerdict(session, session.submitted_night())
+                                                 ? ui::SurvivorsRankStatus::kSending
+                                                 : ui::SurvivorsRankStatus::kPending};
 }
 
 // « 2026-10-25 », le jour UTC de l'instant.
@@ -189,11 +222,37 @@ constexpr std::size_t kDateTextSize = 16;
   return std::string(text.data());
 }
 
+// La ligne d'une Nuit finie : classée, ou non comptée.
+[[nodiscard]] std::string NightLineOf(const SurvivorsRankingNotice& notice) {
+  const std::array<char, kDateTextSize> date = DateOfUtc(notice.ended_at_utc_s);
+  std::array<char, kLineTextSize> text = {};
+  const bool counted =
+      notice.kind == SurvivorsRankingNoticeKind::kVerdict && Accepted(notice.result.verdict);
+  if (counted && notice.result.rank > 0) {
+    std::snprintf(text.data(), text.size(),
+                  ro::core::Tr("Survivants de Midgard : votre Nuit du %s est classée %s."),
+                  date.data(), ui::SurvivorsRankText(notice.result.rank).data());
+  } else if (counted) {
+    std::snprintf(
+        text.data(), text.size(),
+        ro::core::Tr("Survivants de Midgard : votre Nuit du %s est comptée, hors tableau."),
+        date.data());
+  } else {
+    std::snprintf(text.data(), text.size(),
+                  ro::core::Tr("Survivants de Midgard : votre Nuit du %s n'a pas été classée."),
+                  date.data());
+  }
+  return std::string(text.data());
+}
+
 // La raison d'un départ parti libre, ou du défi joué en local.
 [[nodiscard]] std::string RefusalLineOf(const SurvivorsRankingNotice& notice,
                                         ui::SurvivorsTicketRefusal refusal) {
   if (notice.board == rn::SurvivorsBoardKind::kChallenge) {
     return ro::core::Tr("Défi de la semaine non classé : il se joue en local.");
+  }
+  if (notice.board == rn::SurvivorsBoardKind::kNight) {
+    return ro::core::Tr("Cette Nuit ne sera pas classée. Votre partie, elle, reste comptée.");
   }
   return ui::SurvivorsTicketRefusalText(refusal);
 }
@@ -219,6 +278,8 @@ ui::SurvivorsRankingView RankingViewOf(const SurvivorsRankingSession& session,
                        held.ranked_rows),
       .challenge = PageOf(session.page(rn::SurvivorsBoardKind::kChallenge, shown), now,
                           held.challenge_names, held.challenge_rows),
+      .night = NightPageOf(session.page(rn::SurvivorsBoardKind::kNight, shown), now,
+                           held.night_names, held.night_rows),
       .class_name = class_name,
       .ruleset = session.ruleset(),
       .week_year = week.year,
@@ -268,21 +329,26 @@ std::optional<ui::SurvivorsSummaryRanking> SummaryRankOf(const SurvivorsRankingS
   // SEULE LA PARTIE LIBRE SE DIT « Partie libre » : un défi joué en local, ou
   // une partie classée qui n'a pas pu partir, ne porte aucune marque.
   if (!ranked && board != SurvivorsBoardKind::kFree) return std::nullopt;
-  ui::SurvivorsSummaryRanking ranking{
-      .ranked = ranked, .tab = TabOf(board), .board_reachable = session.service_open()};
+  ui::SurvivorsSummaryRanking ranking{.ranked = ranked,
+                                      .tab = TabOf(board),
+                                      .night = NightStandingOf(session),
+                                      .board_reachable = session.service_open()};
   if (!ranking.ranked) return ranking;
   if (const std::optional<rn::SurvivorsResult>& result = session.run_result()) {
     ranking.standing = StandingOf(*result);
     if (Accepted(result->verdict)) ranking.server_score = result->score;
     return ranking;
   }
-  ranking.standing.status = AwaitingVerdict(session) ? ui::SurvivorsRankStatus::kSending
-                                                     : ui::SurvivorsRankStatus::kPending;
+  ranking.standing.status = AwaitingVerdict(session, session.submitted_ticket())
+                                ? ui::SurvivorsRankStatus::kSending
+                                : ui::SurvivorsRankStatus::kPending;
   return ranking;
 }
 
 bool HudRankedOf(const SurvivorsRankingSession& session, SurvivorsBoardKind board) noexcept {
-  return board != SurvivorsBoardKind::kFree && session.ranked_ticket() != nullptr;
+  return board != SurvivorsBoardKind::kFree &&
+         (session.ranked_ticket() != nullptr ||
+          session.night_state() == SurvivorsRunRanking::kRanked);
 }
 
 std::optional<std::string> RankingLineOf(const SurvivorsRankingNotice& notice,
@@ -297,10 +363,15 @@ std::optional<std::string> RankingLineOf(const SurvivorsRankingNotice& notice,
     case SurvivorsRankingNoticeKind::kVerdict:
     case SurvivorsRankingNoticeKind::kResultLost:
       // L'écran de fin de cette partie dit déjà son verdict.
-      if (on_summary && session.submitted_ticket() == notice.result.ticket) return std::nullopt;
-      return RunLineOf(notice);
+      if (on_summary && (session.submitted_ticket() == notice.result.ticket ||
+                         session.submitted_night() == notice.result.ticket)) {
+        return std::nullopt;
+      }
+      return notice.board == rn::SurvivorsBoardKind::kNight ? NightLineOf(notice)
+                                                            : RunLineOf(notice);
     case SurvivorsRankingNoticeKind::kResultExpired:
-      return RunLineOf(notice);
+      return notice.board == rn::SurvivorsBoardKind::kNight ? NightLineOf(notice)
+                                                            : RunLineOf(notice);
     case SurvivorsRankingNoticeKind::kServiceAbsent:
     case SurvivorsRankingNoticeKind::kRulesetNotServed:
     case SurvivorsRankingNoticeKind::kScoreMismatch:

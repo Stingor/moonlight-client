@@ -79,7 +79,8 @@ struct SurvivorsRankingNotice {
   ro::net::SurvivorsResult result;
   std::uint64_t local_score = 0;
   std::int64_t ended_at_utc_s = 0;  // la fin de la partie dont on parle, 0 sans
-  // Le tableau demandé, pour un refus de jeton : un défi refusé reste un défi local.
+  // Le tableau demandé, pour un refus de jeton — un défi refusé reste un défi local —,
+  // ou celui de la partie envoyée.
   ro::net::SurvivorsBoardKind board = ro::net::SurvivorsBoardKind::kRanked;
   [[nodiscard]] bool operator==(const SurvivorsRankingNotice&) const = default;
 };
@@ -173,6 +174,14 @@ class SurvivorsRankingSession {
   void ForgetRun() noexcept;
   // La partie classée finie produit son `END` et son entrée en attente.
   void ReportEnd(const SurvivorsRunEnd& end);
+  // LA PARTIE CLASSÉE GAGNÉE CONTINUE DANS LA NUIT : son jeton se demande, une fois,
+  // à la suite de l'envoi de la victoire. Rien ne l'attend : la Nuit se joue, et
+  // s'il ne vient pas, elle ne se classe pas. Sans effet pour une partie que le
+  // serveur n'a pas reçue, ou a refusée.
+  void AskNight();
+  // La Nuit finie produit son `END` et son entrée en attente, si elle a son jeton et
+  // un temps. FIGÉE PAR LA PERTE DE LIAISON, ELLE ATTEND la prochaine connexion.
+  void ReportNight(const SurvivorsRunEnd& end);
   // Vrai quand la demande est partie : service ouvert et cadence passée.
   bool AskBoard(const ro::net::SurvivorsBoardAsk& ask);
 
@@ -197,6 +206,14 @@ class SurvivorsRankingSession {
   // Le jeton de la dernière partie classée envoyée, que son verdict porte.
   [[nodiscard]] const std::optional<std::uint32_t>& submitted_ticket() const noexcept {
     return submitted_ticket_;
+  }
+  // LA NUIT : où en est son jeton, son envoi et son verdict.
+  [[nodiscard]] SurvivorsRunRanking night_state() const noexcept { return night_state_; }
+  [[nodiscard]] const std::optional<std::uint32_t>& submitted_night() const noexcept {
+    return submitted_night_;
+  }
+  [[nodiscard]] const std::optional<ro::net::SurvivorsResult>& night_result() const noexcept {
+    return night_result_;
   }
   [[nodiscard]] std::uint16_t ruleset() const noexcept { return ruleset_; }
   // Le serveur du personnage connecté : ses résultats en attente sont les siens.
@@ -226,6 +243,15 @@ class SurvivorsRankingSession {
   void DropOutgoing() noexcept;
   void Say(SurvivorsRankingNotice notice);
   void FreeRun(SurvivorsRankingNotice notice);
+  void ForgetNight() noexcept;
+  void NoteNightTicket(const ro::net::SurvivorsTicket& ticket);
+  // Range une fin de partie dans l'attente, avec son journal, et l'envoie quand
+  // `now_open` ; faux quand elle ne peut pas partir.
+  bool Submit(SurvivorsPendingResult entry, const std::vector<std::uint8_t>& journal,
+              bool now_open);
+  [[nodiscard]] std::optional<SurvivorsPendingResult> EntryOf(
+      const SurvivorsRunEnd& end, const ro::net::SurvivorsTicket& ticket,
+      ro::net::SurvivorsBoardKind board, std::uint64_t local_score) const;
   void ArmResend();
   // Émet le journal de l'entrée, quand sa version de règles l'envoie, puis son
   // `END`, et compte un envoi de plus.
@@ -262,6 +288,12 @@ class SurvivorsRankingSession {
   std::optional<ro::net::SurvivorsTicket> run_ticket_;
   std::optional<std::uint32_t> submitted_ticket_;
   std::optional<ro::net::SurvivorsResult> run_result_;
+  // Le jeton de la partie classée envoyée, dont la Nuit reprend la graine et l'heure.
+  std::optional<ro::net::SurvivorsTicket> won_ticket_;
+  SurvivorsRunRanking night_state_ = SurvivorsRunRanking::kNotAsked;
+  std::optional<ro::net::SurvivorsTicket> night_ticket_;
+  std::optional<std::uint32_t> submitted_night_;
+  std::optional<ro::net::SurvivorsResult> night_result_;
   // LES JETONS ARRIVENT DANS L'ORDRE DES DEMANDES, une réponse par demande sur
   // une même liaison. Le jeton d'une demande déjà échue se reconnaît donc au
   // compte des demandes parties sans réponse : tant qu'il en reste une plus
@@ -278,8 +310,10 @@ class SurvivorsRankingSession {
   std::optional<std::int64_t> last_board_ask_ms_;
   std::optional<ro::net::SurvivorsBoardKey> ranked_asked_;
   std::optional<ro::net::SurvivorsBoardKey> challenge_asked_;
+  std::optional<ro::net::SurvivorsBoardKey> night_asked_;
   std::optional<SurvivorsHeldPage> ranked_page_;
   std::optional<SurvivorsHeldPage> challenge_page_;
+  std::optional<SurvivorsHeldPage> night_page_;
 
   std::vector<std::vector<std::uint8_t>> outgoing_;
   std::vector<SurvivorsPendingChange> changes_;

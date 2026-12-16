@@ -39,6 +39,9 @@ constexpr std::int64_t kDurationSlackS = 5;
 constexpr std::size_t kBoardLinesMost = 20;
 constexpr std::uint8_t kBoardRanked = 0;
 constexpr std::uint8_t kBoardChallenge = 1;
+constexpr std::uint8_t kBoardNight = 2;
+// La plus longue Nuit qu'il range : trente minutes.
+constexpr std::uint32_t kMostNightSteps = 30 * 60 * sim::kStepsPerSecond;
 // Le compte d'une semaine : année ISO × 100 + semaine.
 constexpr std::uint32_t kWeeksPerYearSlot = 100;
 // Le mélange qui tire la graine d'une partie classée du numéro de son jeton.
@@ -301,7 +304,7 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::Begin(Character& who,
   const bool known_rules =
       setup_.ruleset_low <= key.ruleset && key.ruleset <= setup_.ruleset_high &&
       Contains(setup_.arena_ids, key.arena_id) && Contains(setup_.class_ids, key.class_id) &&
-      (key.board == kBoardRanked || key.board == kBoardChallenge);
+      (key.board == kBoardRanked || key.board == kBoardChallenge || key.board == kBoardNight);
   if (!known_rules) return {RefusalFrame(rn::SurvivorsTicketResult::kUnknownRules)};
   if (who.user_id == 0) return {RefusalFrame(rn::SurvivorsTicketResult::kUnlinkedAccount)};
   const bool place_accepted =
@@ -309,6 +312,20 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::Begin(Character& who,
       (who.place == SurvivorsServerPlace::kIndoor && setup_.indoors_accepted);
   if (!place_accepted) return {RefusalFrame(rn::SurvivorsTicketResult::kPlaceRefused)};
 
+  if (key.board == kBoardNight) {
+    BoardKey won = who.won_key;
+    won.board = kBoardNight;
+    if (who.won_steps == 0 || !(won == key)) {
+      return {RefusalFrame(rn::SurvivorsTicketResult::kUnknownRules)};
+    }
+    const std::uint32_t night = next_ticket_++;
+    who.ticket = night;
+    who.issued_at_s = who.won_issued_at_s;
+    who.seed = who.won_seed;
+    who.key = key;
+    who.night_from_steps = std::exchange(who.won_steps, 0U);
+    return {TicketFrame(rn::SurvivorsTicketResult::kGranted, night, who.seed, who.issued_at_s)};
+  }
   const std::uint32_t ticket = next_ticket_++;
   const std::int64_t issued_at_s = now_s();
   std::uint64_t seed = SeedOfTicket(ticket);
@@ -321,6 +338,9 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::Begin(Character& who,
   who.ticket = ticket;
   who.issued_at_s = issued_at_s;
   who.key = key;
+  who.seed = seed;
+  who.won_steps = 0;
+  who.night_from_steps = 0;
   return {TicketFrame(rn::SurvivorsTicketResult::kGranted, ticket, seed, issued_at_s)};
 }
 
@@ -366,15 +386,22 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::End(Character& who,
 
   const SurvivorsServerBounds& bounds = setup_.bounds;
   const std::uint32_t survived_seconds = tally.survived_steps / sim::kStepsPerSecond;
+  // Une Nuit prolonge sa victoire : plus longue qu'elle, et pas au-delà de sa garde.
+  const bool night = key.board == kBoardNight;
+  const bool night_holds = outcome == rn::kSurvivorsWireOutcomeVictory &&
+                           tally.survived_steps > who.night_from_steps &&
+                           tally.survived_steps - who.night_from_steps <= kMostNightSteps;
   const bool plausible =
-      outcome >= rn::kSurvivorsWireOutcomeFell && outcome <= rn::kSurvivorsWireOutcomeVictory &&
-      tally.survived_steps <= bounds.most_survived_steps &&
+      (!night || night_holds) && outcome >= rn::kSurvivorsWireOutcomeFell &&
+      outcome <= rn::kSurvivorsWireOutcomeVictory &&
+      (night || tally.survived_steps <= bounds.most_survived_steps) &&
       std::int64_t{survived_seconds} <= now_s() - issued_at_s + kDurationSlackS &&
       std::uint64_t{tally.kill_points} <=
           std::uint64_t{bounds.most_kill_points_per_second} * (survived_seconds + 1U) &&
       tally.boss_kills <= bounds.most_boss_kills && tally.level <= bounds.most_level;
   tally.outcome = static_cast<sim::SurvivorsOutcome>(outcome);
-  const std::uint64_t score = sim::SurvivorsScore(tally);
+  const std::uint64_t score = night_holds && night ? tally.survived_steps - who.night_from_steps
+                                                   : sim::SurvivorsScore(tally);
 
   auto best_of = [&](std::uint32_t user_id) -> BestRow* {
     for (BestRow& row : best_) {
@@ -384,6 +411,12 @@ SurvivorsRankingServer::Frames SurvivorsRankingServer::End(Character& who,
   };
   rn::SurvivorsVerdict verdict = rn::SurvivorsVerdict::kImplausible;
   if (plausible) {
+    if (key.board == kBoardRanked && outcome == rn::kSurvivorsWireOutcomeVictory) {
+      who.won_steps = tally.survived_steps;
+      who.won_seed = who.seed;
+      who.won_issued_at_s = issued_at_s;
+      who.won_key = key;
+    }
     if (journal_whole) {
       journals_.push_back(KeptJournal{
           .character_id = who.character_id, .ticket = ticket, .bytes = std::move(journal)});
@@ -486,6 +519,7 @@ void SurvivorsRankingServer::Prove(std::uint32_t ticket) {
 void SurvivorsRankingServer::Restart() {
   for (Character& who : characters_) {
     who.ticket.reset();
+    who.won_steps = 0;
     who.consumed_ticket.reset();
     who.consumed_reply.clear();
     who.journal_ticket.reset();

@@ -27799,3 +27799,24 @@ tr: Hasta el alba
 
 fr: Tenir 10 minutes dans la Nuit sans fin
 tr: Aguantar 10 minutos en la Noche sin fin
+
+fr: Survivants de Midgard : votre Nuit du %s est classée %s.
+tr: Supervivientes de Midgard: su Noche del %s está clasificada %s.
+
+fr: Survivants de Midgard : votre Nuit du %s est comptée, hors tableau.
+tr: Supervivientes de Midgard: su Noche del %s cuenta, fuera de la tabla.
+
+fr: Survivants de Midgard : votre Nuit du %s n'a pas été classée.
+tr: Supervivientes de Midgard: su Noche del %s no ha sido clasificada.
+
+fr: Cette Nuit ne sera pas classée. Votre partie, elle, reste comptée.
+tr: Esta Noche no se clasificará. Su partida sigue contando.
+
+fr: Aucune Nuit classée.
+tr: Ninguna Noche clasificada.
+
+fr: Le temps tenu après la victoire d'une partie classée.
+tr: El tiempo aguantado tras ganar una partida clasificada.
+
+fr: Nuit sans fin : %s (votre meilleure : %s)
+tr: Noche sin fin: %s (su mejor: %s)

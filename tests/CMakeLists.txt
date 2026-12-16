@@ -1297,6 +1297,8 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/survivors_ranking_session_test.cpp
         app/survivors_ranking_journal_test.cpp
         app/survivors_ranking_mode_test.cpp
+        app/survivors_ranking_night_mode_test.cpp
+        app/survivors_ranking_night_test.cpp
         app/survivors_presence_mode_test.cpp
         app/survivors_presence_labels_test.cpp
         app/survivors_objective_test.cpp

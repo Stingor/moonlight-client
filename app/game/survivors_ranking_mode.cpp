@@ -256,7 +256,17 @@ std::optional<SurvivorsBookMode::Begun> SurvivorsRankingMode::Settle(
 void SurvivorsRankingMode::FollowEnded(const SurvivorsStage& stage, bool frozen_by_link_loss) {
   launch_.reset();
   const SurvivorsEnding* ending = stage.ending();
-  if (ending == nullptr || session_.run_state() != SurvivorsRunRanking::kRanked) return;
+  if (ending == nullptr) return;
+  if (const ro::sim::SurvivorsPlay* night = stage.play();
+      night != nullptr && night->run().field().night.open) {
+    if (stage.board().kind != SurvivorsBoardKind::kRanked) return;
+    session_.ReportNight(
+        SurvivorsRunEnd{.tally = ending->tally,
+                        .journal = ro::sim::EncodeSurvivorsJournal(night->journal()),
+                        .frozen_by_link_loss = frozen_by_link_loss});
+    return;
+  }
+  if (session_.run_state() != SurvivorsRunRanking::kRanked) return;
   // SEULE SE RAPPORTE LA PARTIE JOUÉE au tableau classé ou au défi, à départ
   // neutre : une autre oublie le jeton sans rien envoyer.
   const ro::sim::SurvivorsPlay* play = stage.play();
@@ -268,6 +278,12 @@ void SurvivorsRankingMode::FollowEnded(const SurvivorsStage& stage, bool frozen_
   session_.ReportEnd(SurvivorsRunEnd{.tally = ending->tally,
                                      .journal = ro::sim::EncodeSurvivorsJournal(play->journal()),
                                      .frozen_by_link_loss = frozen_by_link_loss});
+}
+
+void SurvivorsRankingMode::FollowNight(const SurvivorsStage& stage) {
+  if (stage.play() == nullptr || !stage.play()->run().field().night.open) return;
+  if (stage.board().kind != SurvivorsBoardKind::kRanked || stage.board().coop) return;
+  session_.AskNight();
 }
 
 void SurvivorsRankingMode::Write(const std::filesystem::path& client_root) {

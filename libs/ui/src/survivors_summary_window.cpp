@@ -109,6 +109,29 @@ void DrawStanding(const SurvivorsSummaryRanking& ranking) {
   }
 }
 
+// La ligne du rang de la Nuit : son temps à elle, puis les mêmes attentes et refus
+// que la partie.
+void DrawNightStanding(const SurvivorsRankStanding& night) {
+  const bool placed = night.rank > 0 && (night.status == SurvivorsRankStatus::kAccepted ||
+                                         night.status == SurvivorsRankStatus::kPersonalBest);
+  ImGui::PushTextWrapPos(0.0F);
+  if (!placed) {
+    FaintText(core::Tr("Nuit sans fin"));
+    ImGui::TextUnformatted(SurvivorsStandingText(night).data());
+    ImGui::PopTextWrapPos();
+    return;
+  }
+  std::array<char, kLineSize> line = {};
+  std::snprintf(line.data(), line.size(), core::Tr("Nuit sans fin : %s (votre meilleure : %s)"),
+                SurvivorsRankText(night.rank).data(), SurvivorsClockText(night.best_score).data());
+  if (night.status == SurvivorsRankStatus::kPersonalBest) {
+    ColoredText(kVictoryColor, line.data());
+  } else {
+    ImGui::TextUnformatted(line.data());
+  }
+  ImGui::PopTextWrapPos();
+}
+
 void DrawHeadline(const SurvivorsSummaryView& view) {
   if (view.ranking.has_value()) DrawRankingMark(*view.ranking);
   switch (view.outcome) {
@@ -329,6 +352,9 @@ SurvivorsSummaryAsk DrawSurvivorsSummaryWindow(const SurvivorsSummaryView& view,
   ImGui::Dummy(ImVec2(kSummaryWidth, 0.0F));
   DrawHeadline(view);
   if (view.ranking.has_value()) DrawStanding(*view.ranking);
+  if (view.ranking.has_value() && view.ranking->night.has_value()) {
+    DrawNightStanding(*view.ranking->night);
+  }
   DrawFoes(view, art);
   DrawDamage(view);
   DrawCards(view);

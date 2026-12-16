@@ -298,7 +298,11 @@ void SurvivorsMode::FreezeRun(SurvivorsStage& stage, MinigameStage* minigames,
   if (!trophies_.Freeze(stage, minigames, client_root)) return;
   run_saved_ = true;
   // UNE PARTIE CLASSÉE FIGÉE N'ENVOIE RIEN : la liaison qui la porte est perdue.
-  if (context_.ranking != nullptr) context_.ranking->FollowEnded(stage, true);
+  // Sa Nuit, elle, est une fin : elle s'écrit au carnet et attend la suivante.
+  if (context_.ranking != nullptr) {
+    context_.ranking->FollowEnded(stage, true);
+    context_.ranking->Flush(client_root);
+  }
   // TOUTE PARTIE INTERROMPUE CRÉDITE LE CARNET (Q10), avec sa fin écrite. Une
   // copie d'un carnet abîmé se dira au départ suivant.
   book_.Credit(stage, Rules(), client_root);

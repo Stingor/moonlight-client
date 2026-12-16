@@ -77,8 +77,8 @@ inline constexpr std::size_t kSurvivorsJournalHeaderSize = 12;
 inline constexpr std::size_t kSurvivorsJournalChunkSize = 1024;
 // LE PLUS LONG JOURNAL QU'UNE PARTIE ENVOIE, et que le serveur reçoit : au-delà
 // de ce qu'une partie classée peut écrire, un changement de cap de trois octets
-// à chacun de ses pas, dépassement compris.
-inline constexpr std::size_t kSurvivorsJournalMostBytes = 256 * 1024;
+// à chacun de ses pas, dépassement et Nuit sans fin compris.
+inline constexpr std::size_t kSurvivorsJournalMostBytes = 512 * 1024;
 
 // Le résultat d'une demande de jeton. Un numéro inconnu se lit `kUnknown` :
 // un refus dont la raison ne promet rien.
@@ -110,9 +110,16 @@ enum class SurvivorsVerdict : std::uint8_t {
 // Le tableau mondial : la partie classée (graine tirée par le serveur) ou le
 // défi de la semaine (graine de la semaine). Le client n'émet jamais
 // `kUnknown`.
+//
+// LA NUIT SANS FIN PROLONGE UNE PARTIE CLASSÉE GAGNÉE. Son jeton ne s'accorde
+// qu'à la suite de la victoire que le serveur vient d'accepter, une fois, avec la
+// graine et l'heure de cette partie. Son `END` porte les composantes de la partie
+// entière, son journal est entier lui aussi, et son SCORE EST SON TEMPS, en pas de
+// 20 ms comptés depuis la victoire : le serveur le calcule.
 enum class SurvivorsBoardKind : std::uint8_t {
   kRanked = 0,
   kChallenge = 1,
+  kNight = 2,
   kUnknown = 255,
 };
 

@@ -27799,3 +27799,24 @@ tr: Until Dawn
 
 fr: Tenir 10 minutes dans la Nuit sans fin
 tr: Last 10 minutes in the Endless Night
+
+fr: Survivants de Midgard : votre Nuit du %s est classée %s.
+tr: Midgard Survivors: your Night of %s is ranked %s.
+
+fr: Survivants de Midgard : votre Nuit du %s est comptée, hors tableau.
+tr: Midgard Survivors: your Night of %s is counted, off the board.
+
+fr: Survivants de Midgard : votre Nuit du %s n'a pas été classée.
+tr: Midgard Survivors: your Night of %s was not ranked.
+
+fr: Cette Nuit ne sera pas classée. Votre partie, elle, reste comptée.
+tr: This Night will not be ranked. Your run itself still counts.
+
+fr: Aucune Nuit classée.
+tr: No ranked Night.
+
+fr: Le temps tenu après la victoire d'une partie classée.
+tr: The time held after winning a ranked run.
+
+fr: Nuit sans fin : %s (votre meilleure : %s)
+tr: Endless Night: %s (your best: %s)

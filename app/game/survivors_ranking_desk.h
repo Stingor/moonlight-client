@@ -37,6 +37,8 @@ struct SurvivorsRankingRowsHeld {
   std::vector<ro::ui::SurvivorsRankingRow> ranked_rows;
   std::vector<std::string> challenge_names;
   std::vector<ro::ui::SurvivorsRankingRow> challenge_rows;
+  std::vector<std::string> night_names;
+  std::vector<ro::ui::SurvivorsRankingRow> night_rows;
   std::vector<std::string> pending_names;
   std::vector<ro::ui::SurvivorsPendingRow> pending_rows;
 };
@@ -44,7 +46,7 @@ struct SurvivorsRankingRowsHeld {
 // L'arène et la classe de la partie du bilan : 0 sans bilan.
 [[nodiscard]] SurvivorsBoardShown SummaryBoardShown(const SurvivorsStage& stage) noexcept;
 
-// LE TABLEAU MONDIAL D'UNE ARÈNE ET D'UNE CLASSE : les deux pages tenues pour
+// LE TABLEAU MONDIAL D'UNE ARÈNE ET D'UNE CLASSE : les trois pages tenues pour
 // `shown` — une page d'une autre arène ou classe ne s'y montre pas —, leur âge
 // à l'instant `now`, la
 // semaine du défi comptée à l'heure du serveur, la cadence, et la classe nommée

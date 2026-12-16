@@ -96,6 +96,8 @@ struct SurvivorsSummaryRanking {
   SurvivorsRankingTab tab = SurvivorsRankingTab::kRanked;  // le tableau de la partie
   std::optional<std::uint64_t> server_score;               // le score que le serveur a recalculé
   SurvivorsRankStanding standing;
+  // Celui de la Nuit envoyée, son meilleur en millisecondes ; rien sans elle.
+  std::optional<SurvivorsRankStanding> night;
   // Le tableau mondial peut s'ouvrir : sans lui, ni bouton « Classement ».
   bool board_reachable = false;
 };

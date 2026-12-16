@@ -40,6 +40,11 @@ namespace ro::test_support {
 // arrivé entier, de la taille qu'`END` dit.
 
 // Où se tient le personnage quand il demande un jeton.
+//
+// LA NUIT (tableau 2) : son jeton ne s'accorde qu'à la suite de la victoire classée
+// que le personnage vient de faire ranger, une fois, sous la graine et l'heure de
+// cette partie. Son score est son temps : les pas de son `END` moins ceux de la
+// victoire.
 enum class SurvivorsServerPlace : std::uint8_t { kTown, kIndoor, kField };
 
 // LES BORNES D'UNE TABLE D'ESSAI, plus larges que toute partie livrée : une
@@ -170,6 +175,14 @@ class SurvivorsRankingServer {
     // A2 : le dernier jeton consommé et la réponse rendue.
     std::optional<std::uint32_t> consumed_ticket;
     std::vector<std::uint8_t> consumed_reply;
+    // LA VICTOIRE CLASSÉE que le dernier `END` vient de ranger : une Nuit peut la
+    // prolonger, une seule fois. `won_steps` nul : aucune.
+    std::uint32_t won_steps = 0;
+    std::uint64_t won_seed = 0;
+    std::int64_t won_issued_at_s = 0;
+    BoardKey won_key;
+    std::uint64_t seed = 0;              // celle du jeton ouvert
+    std::uint32_t night_from_steps = 0;  // les pas de la victoire, pour une Nuit
     // Le transfert de journal en cours, et le jeton qu'il sert.
     std::optional<std::uint32_t> journal_ticket;
     std::vector<std::uint8_t> journal;

@@ -109,7 +109,13 @@ class SurvivorsRankingMode {
   // LA PARTIE FINIE ENTRE AU BILAN, ou se fige. Une partie classée finie
   // envoie son journal puis ses composantes ; figée par la perte de liaison, ou
   // abandonnée, elle n'envoie rien, ni une partie libre ou à départ chargé.
+  // LA NUIT, elle, s'envoie ou attend la prochaine connexion, figée comprise.
   void FollowEnded(const SurvivorsStage& stage, bool frozen_by_link_loss);
+  // LA NUIT D'UNE PARTIE CLASSÉE VIENT DE S'OUVRIR : son jeton se demande, une fois.
+  void FollowNight(const SurvivorsStage& stage);
+  // Écrit tout de suite ce qui attend au carnet : la partie figée d'un client qui se
+  // ferme n'aura pas d'autre image.
+  void Flush(const std::filesystem::path& client_root) { Write(client_root); }
 
   // LE TABLEAU MONDIAL DEMANDÉ pour l'arène et la classe `shown` : vrai quand
   // la demande part à la prochaine image — arène classée et classe connues,

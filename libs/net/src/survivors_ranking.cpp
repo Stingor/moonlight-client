@@ -45,7 +45,8 @@ static_assert(kSurvivorsWireOutcomeVictory ==
               static_cast<std::uint8_t>(sim::SurvivorsOutcome::kVictory));
 
 [[nodiscard]] bool IsSendableBoard(SurvivorsBoardKind board) {
-  return board == SurvivorsBoardKind::kRanked || board == SurvivorsBoardKind::kChallenge;
+  return board == SurvivorsBoardKind::kRanked || board == SurvivorsBoardKind::kChallenge ||
+         board == SurvivorsBoardKind::kNight;
 }
 
 [[nodiscard]] SurvivorsBoardKind BoardOf(std::uint8_t wire) {
@@ -54,6 +55,8 @@ static_assert(kSurvivorsWireOutcomeVictory ==
       return SurvivorsBoardKind::kRanked;
     case static_cast<std::uint8_t>(SurvivorsBoardKind::kChallenge):
       return SurvivorsBoardKind::kChallenge;
+    case static_cast<std::uint8_t>(SurvivorsBoardKind::kNight):
+      return SurvivorsBoardKind::kNight;
     default:
       break;
   }

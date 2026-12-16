@@ -16,8 +16,8 @@ namespace ro::ui {
 // fenêtre à part, que l'accueil ouvre par « Classement » et l'écran de fin
 // d'une partie classée par le sien.
 //
-//   - deux onglets : « Partie classée » et « Défi de la semaine », la semaine
-//     en tête du second ;
+//   - trois onglets : « Partie classée », « Défi de la semaine », la semaine en
+//     tête, et « Nuit sans fin », rangée au temps tenu après la victoire ;
 //   - vingt lignes au plus : rang, nom du personnage, score, temps survécu,
 //     niveau. La ligne du joueur est surlignée ; plus loin, elle s'épingle en
 //     pied (« Vous : 57e — 31 870 ») ; sans partie acceptée, « Vous n'êtes pas
@@ -35,7 +35,7 @@ namespace ro::ui {
 // Touches, fenêtre au premier plan : Tab change d'onglet. Échap la ferme par
 // le registre d'`app`.
 
-enum class SurvivorsRankingTab : std::uint8_t { kRanked, kChallenge };
+enum class SurvivorsRankingTab : std::uint8_t { kRanked, kChallenge, kNight };
 
 // Les lignes d'une page, au plus : le serveur rend les vingt premiers.
 inline constexpr std::size_t kSurvivorsRankingMostRows = 20;
@@ -66,6 +66,8 @@ struct SurvivorsRankingPage {
 struct SurvivorsRankingView {
   SurvivorsRankingPage ranked;
   SurvivorsRankingPage challenge;
+  // Les Nuits : le score d'une ligne y est son temps, en millisecondes.
+  SurvivorsRankingPage night;
   // L'arène des deux tableaux (en UTF-8, déjà dans la langue du joueur ; vide,
   // elle ne se nomme pas).
   const char* arena_name = "";

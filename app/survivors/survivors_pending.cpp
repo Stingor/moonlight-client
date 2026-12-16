@@ -161,8 +161,9 @@ template <typename Count>
 }  // namespace
 
 bool IsSendablePendingResult(const SurvivorsPendingResult& entry) {
-  const bool known_board =
-      entry.board_key == kRankedBoardKey || entry.board_key == kChallengeBoardKey;
+  const bool known_board = entry.board_key == kRankedBoardKey ||
+                           entry.board_key == kChallengeBoardKey ||
+                           entry.board_key == kNightBoardKey;
   return !entry.server_key.empty() && entry.character_id != 0 && entry.seed != 0 && known_board &&
          !entry.arena_key.empty() && !entry.class_key.empty() &&
          KeyOfOutcome(entry.components.outcome).has_value();
