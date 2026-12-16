@@ -370,6 +370,16 @@ bool EffectNodesInPlay::SowOneRing(const ro::render::EffectNodePattern& pattern,
   // LE CERCLE DE NAISSANCE, tiré plus haut en entiers comme le client le fait.
   // ⚠ C'EST LE SEUL : aucun anneau ne tire un cercle continu.
   pooled.ground_position += full_circle_offset;
+  // UNE POINTE PLANTÉE SUIT LE RELIEF : elle sort du sol de SA place, et non de
+  // celui du point de l'effet. Sur une berge, la grille de Heaven's Drive
+  // flotterait sinon au-dessus de l'eau, à la hauteur de la case visée. Seul
+  // l'écart des deux sols s'ajoute : l'enfouissement du patron reste entier.
+  if (const auto& ground_height = pool_.world().ground_height;
+      ground_height && pattern.shape == ro::render::EffectNodeShape::kCrossSpikes &&
+      !pattern.ring.aims_at_anchor) {
+    pooled.ground_position.y += ground_height(pooled.ground_position.x, pooled.ground_position.z) -
+                                ground_height(ground_position.x, ground_position.z);
+  }
   pooled.step_decay = lance.step_decay - carried_variation;
   // 🔴 UN NŒUD QUI VISE SON POINT ne tire ni cap ni inclinaison : les deux se
   // CALCULENT de sa place de naissance vers le point de l'effet — plus un

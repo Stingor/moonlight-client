@@ -11,6 +11,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_approx.hpp>
@@ -313,4 +314,47 @@ TEST_CASE("les dessinateurs à mot fixe imposent le leur au nœud", "[effect_cli
   CHECK(EffectNodeQueuedRenderWord(PooledNodeShape::kRingBand, kOverEverything,
                                    ro::render::kCrossSpikeDrawnColor) ==
         ro::render::kEffectRenderWordOfConstructor);
+}
+
+TEST_CASE("chaque pointe de Heaven's Drive se plante dans le sol de sa propre place",
+          "[effect_client_draws]") {
+  // Une berge qui descend vers l'eau : la grille s'étend de dix unités de part
+  // et d'autre de la case visée, et le sol y change de hauteur.
+  constexpr std::uint32_t kHeavensDrive = 142;
+  constexpr float kSlope = 0.5F;
+  constexpr glm::vec3 kAimed{40.0F, 20.0F, 0.0F};
+  constexpr std::size_t kSpikes = 25;
+  const auto births = [&](bool sloped) {
+    const TempDirectory client;
+    FillClientFor(client, {kHeavensDrive});
+    auto vfs = ro::vfs::Vfs::Mount({.root = client.path(), .archives = {"effets.grf"}});
+    REQUIRE(vfs.has_value());
+    moonclient::EffectNodesInPlay nodes(*vfs);
+    ro::render::EffectScatterWorld world;
+    world.ground_height = [sloped, kSlope, kAimed](float world_x, float /*world_z*/) {
+      return sloped ? world_x * kSlope : kAimed.y;
+    };
+    nodes.NoticeWorld(std::move(world));
+    REQUIRE(nodes.PlayProcedural(kHeavensDrive, kAimed));
+    std::vector<glm::vec3> places;
+    for (const ro::render::PooledEffectNode& node : nodes.living_nodes()) {
+      places.push_back(node.ground_position);
+    }
+    return places;
+  };
+  const std::vector<glm::vec3> flat = births(false);
+  const std::vector<glm::vec3> sloped = births(true);
+  REQUIRE(flat.size() == kSpikes);
+  REQUIRE(sloped.size() == kSpikes);
+  std::set<float> offsets;
+  for (std::size_t rank = 0; rank < kSpikes; ++rank) {
+    CAPTURE(rank);
+    const float offset = flat[rank].x - kAimed.x;
+    offsets.insert(offset);
+    CHECK(sloped[rank].x == Approx(flat[rank].x));
+    // L'enfouissement reste celui du sol plat : seul le sol a changé de hauteur.
+    CHECK(sloped[rank].y - flat[rank].y == Approx(offset * kSlope).margin(0.001));
+  }
+  // Cinq rangs : l'essai éprouve bien des places écartées de la case visée.
+  CHECK(offsets.size() == 5);
 }
