@@ -34,7 +34,22 @@ SurvivorsEnding EndingOf(const ro::sim::SurvivorsField& field, const SurvivorsRu
                          .cards = field.hero.cards,
                          .zeny = field.hero.zeny,
                          .own_evolved = field.hero.evolutions > 0,
-                         .board = board};
+                         .board = board,
+                         .victory = field.night.open ? std::optional(SurvivorsVictory{
+                                                           .tally = field.night.victory,
+                                                           .recap = field.night.victory_recap,
+                                                           .zeny = field.night.victory_zeny})
+                                                     : std::nullopt};
+}
+
+SurvivorsEnding VictoryOf(const SurvivorsEnding& ending) {
+  SurvivorsEnding won = ending;
+  if (!ending.victory.has_value()) return won;
+  won.tally = ending.victory->tally;
+  won.recap = ending.victory->recap;
+  won.zeny = ending.victory->zeny;
+  won.victory.reset();
+  return won;
 }
 
 std::uint16_t EndingJobOf(const ro::sim::ClassRule& hero_class, const SurvivorsEnding& ending) {
@@ -95,6 +110,7 @@ void SurvivorsStage::Advance(std::uint32_t elapsed_ms, const SurvivorsIntent& in
       case SurvivorsScreen::kPaused:
       case SurvivorsScreen::kChoosing:
       case SurvivorsScreen::kChest:
+      case SurvivorsScreen::kNightOffer:
         AdvanceCoop(elapsed_ms, intent);
         return;
       case SurvivorsScreen::kClosed:
@@ -133,6 +149,9 @@ void SurvivorsStage::Advance(std::uint32_t elapsed_ms, const SurvivorsIntent& in
     case SurvivorsScreen::kWon:
       AdvanceEnd(elapsed_ms, intent, kVictoryBannerMs);
       return;
+    case SurvivorsScreen::kNightOffer:
+      AdvanceNightOffer(intent);
+      return;
   }
 }
 
@@ -140,7 +159,8 @@ bool SurvivorsStage::Freeze() {
   if (!play_) return false;
   // En coop, le bilan se lit de la partie confirmée, pas de ce que le présent prédit.
   if (match_.has_value()) play_->Show(match_->confirmed(), 0);
-  if (screen_ == SurvivorsScreen::kDying || screen_ == SurvivorsScreen::kWon) {
+  if (screen_ == SurvivorsScreen::kDying || screen_ == SurvivorsScreen::kWon ||
+      screen_ == SurvivorsScreen::kNightOffer) {
     Enter(SurvivorsScreen::kSummary);
     return true;
   }
@@ -259,6 +279,17 @@ void SurvivorsStage::AdvanceEnd(std::uint32_t elapsed_ms, const SurvivorsIntent&
   }
 }
 
+void SurvivorsStage::AdvanceNightOffer(const SurvivorsIntent& intent) {
+  HoldPause(intent);
+  if (!intent.night.has_value() || !guard_.Accepts(clock_ms_)) return;
+  if (*intent.night && play_->BeginNight()) {
+    TakeNews();
+    FollowRun();
+    return;
+  }
+  Enter(SurvivorsScreen::kSummary);
+}
+
 void SurvivorsStage::PauseFor(PauseCause cause) {
   pause_cause_ = cause;
   Enter(SurvivorsScreen::kPaused);
@@ -275,9 +306,20 @@ void SurvivorsStage::FollowRun() {
       case SurvivorsOutcome::kAbandoned:
         Enter(SurvivorsScreen::kSummary);
         return;
+      case SurvivorsOutcome::kVictory:
+        if (field.night.open) {
+          // Quitter la Nuit, ou la tenir jusqu'à sa garde, n'est pas mourir.
+          Enter(field.hero.hp > 0 ? SurvivorsScreen::kSummary : SurvivorsScreen::kDying);
+          return;
+        }
+        if (field.rules->night.most_ms != 0) {
+          Enter(SurvivorsScreen::kNightOffer);
+          return;
+        }
+        Enter(SurvivorsScreen::kWon);
+        return;
       case SurvivorsOutcome::kRunning:
       case SurvivorsOutcome::kSurvived:
-      case SurvivorsOutcome::kVictory:
         Enter(SurvivorsScreen::kWon);
         return;
     }

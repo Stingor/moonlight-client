@@ -51,6 +51,10 @@ enum class SurvivorsScreen : std::uint8_t {
   kDying,
   kWon,
   kSummary,
+  // LA PARTIE EST GAGNÉE, et peut continuer dans la Nuit sans fin : « Terminer »
+  // ou « Continuer ». Seul, rien ne se choisit sans le joueur ; en équipe, c'est
+  // un vote.
+  kNightOffer,
 };
 // Ce qui a mis la partie en pause : le bandeau de la pause le dit. La saisie
 // d'une ligne de conversation n'ouvre pas la fenêtre de pause, et la partie
@@ -78,6 +82,7 @@ struct SurvivorsIntent {
   bool proceed = false;  // un clic qui passe la roulette, le voile, le bandeau
   bool abandon = false;  // confirmé dans la pause
   std::optional<ro::sim::SurvivorsAnswer> answer;  // touche 1 à 4, R, P ou B
+  std::optional<bool> night;                       // en kNightOffer : continuer, ou terminer
 };
 
 // LE TABLEAU OÙ UNE PARTIE SE JOUE : la partie libre, au départ que donne le
@@ -104,6 +109,14 @@ struct SurvivorsRunBoard {
   [[nodiscard]] bool operator==(const SurvivorsRunBoard&) const = default;
 };
 
+// CE QU'UNE PARTIE AVAIT GAGNÉ À SA VICTOIRE, avant de continuer dans la Nuit.
+struct SurvivorsVictory {
+  ro::sim::SurvivorsTally tally;
+  ro::sim::SurvivorsRecap recap;
+  std::uint32_t zeny = 0;
+  [[nodiscard]] bool operator==(const SurvivorsVictory&) const = default;
+};
+
 // CE QUE L'ÉCRAN DE FIN MONTRE d'une partie, et ce qu'une partie interrompue
 // garde jusqu'à la prochaine ouverture de la salle (Q3). Les cartes portées
 // (`cards`) sont celles de la partie ; les cartes TOMBÉES, ramassées pour
@@ -117,8 +130,13 @@ struct SurvivorsEnding {
   // Ce héros a évolué. En coop, `tally` compte les évolutions de toute l'équipe.
   bool own_evolved = false;
   SurvivorsRunBoard board;
+  // LA PARTIE A CONTINUÉ DANS LA NUIT : ce qu'elle avait gagné à sa victoire. Rien
+  // pour une fin relue du disque, qui ne garde que le pas de la victoire.
+  std::optional<SurvivorsVictory> victory;
   [[nodiscard]] bool operator==(const SurvivorsEnding&) const = default;
 };
+// La fin telle qu'elle était à la victoire ; `ending` elle-même sans Nuit.
+[[nodiscard]] SurvivorsEnding VictoryOf(const SurvivorsEnding& ending);
 [[nodiscard]] SurvivorsEnding EndingOf(const ro::sim::SurvivorsField& field,
                                        const SurvivorsRunBoard& board);
 // LE MÉTIER QUE MONTRE LE BILAN : celui que le héros montrait à la fin de la
@@ -178,7 +196,7 @@ class SurvivorsStage {
   // LA LIAISON EST PERDUE (Q3) : une partie en cours s'abandonne au pas de la
   // coupure (kAbandoned, inscrit au journal) et l'étage passe au bilan. Une
   // partie finie dont le bilan n'a pas encore paru (voile de la mort, bandeau
-  // de victoire) y passe telle quelle. Vrai dans ces deux cas : app écrit
+  // de victoire, offre de la Nuit) y passe telle quelle. Vrai dans ces deux cas : app écrit
   // alors son journal et sa fin, que la salle montrera à sa réouverture.
   bool Freeze();
   // Le bilan d'une partie interrompue, relu à l'ouverture de la salle.
@@ -214,7 +232,7 @@ class SurvivorsStage {
   [[nodiscard]] std::uint64_t presentation_ms() const noexcept {
     return presentation_.presentation_ms();
   }
-  // La fin de la partie, dès kDying ou kWon.
+  // La fin de la partie, dès kDying, kWon ou kNightOffer.
   [[nodiscard]] const SurvivorsEnding* ending() const noexcept;
   // Le tableau de la partie commencée.
   [[nodiscard]] const SurvivorsRunBoard& board() const noexcept { return board_; }
@@ -233,6 +251,7 @@ class SurvivorsStage {
   // Une pause automatique demandée pendant un choix ou un coffre : gardée
   // jusqu'au retour au jeu.
   void HoldPause(const SurvivorsIntent& intent);
+  void AdvanceNightOffer(const SurvivorsIntent& intent);
   void AdvanceEnd(std::uint32_t elapsed_ms, const SurvivorsIntent& intent, std::uint32_t lasts_ms);
   void PauseFor(PauseCause cause);
   // L'écran que la partie impose après un pas ou une réponse : la fin, un

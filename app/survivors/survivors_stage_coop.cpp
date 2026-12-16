@@ -110,6 +110,11 @@ void SurvivorsStage::AdvanceCoop(std::uint32_t elapsed_ms, const SurvivorsIntent
     coop_ballot_ = intent.answer;
     coop_ballot_vote_ = match_->confirmed().field().vote_serial;
   }
+  if (screen_ == SurvivorsScreen::kNightOffer && intent.night.has_value() &&
+      guard_.Accepts(clock_ms_)) {
+    coop_ballot_ = *intent.night ? ro::sim::kNightGoBallot : ro::sim::kNightEndBallot;
+    coop_ballot_vote_ = match_->confirmed().field().vote_serial;
+  }
   // Une entrée par tic ; sans avance permise, le temps attend les autres.
   // Trop d'avance : le temps de ce client coule un peu moins vite, et l'écart avec les
   // autres se résorbe de lui-même.
@@ -147,8 +152,23 @@ void SurvivorsStage::FollowCoopRun() {
   const ro::sim::SurvivorsField& field = match_->confirmed().field();
   if (field.phase == SurvivorsPhase::kOver) {
     ending_ = EndingOf(field, board_);
-    Enter(field.tally.outcome == SurvivorsOutcome::kFell ? SurvivorsScreen::kDying
-                                                         : SurvivorsScreen::kWon);
+    if (field.tally.outcome == SurvivorsOutcome::kFell) {
+      Enter(SurvivorsScreen::kDying);
+    } else if (field.night.open) {
+      // L'équipe est tombée dans la Nuit, ou l'a tenue jusqu'à sa garde.
+      Enter(field.tally.hp_left > 0 ? SurvivorsScreen::kSummary : SurvivorsScreen::kDying);
+    } else {
+      // Le vote de Nuit a déjà montré la victoire.
+      Enter(screen_ == SurvivorsScreen::kNightOffer ? SurvivorsScreen::kSummary
+                                                    : SurvivorsScreen::kWon);
+    }
+    return;
+  }
+  if (field.phase == SurvivorsPhase::kNightVote) {
+    if (screen_ != SurvivorsScreen::kNightOffer) {
+      ending_ = EndingOf(field, board_);
+      Enter(SurvivorsScreen::kNightOffer);
+    }
     return;
   }
   if (field.phase == SurvivorsPhase::kChoosing) {
@@ -170,7 +190,8 @@ void SurvivorsStage::FollowCoopRun() {
     }
     return;
   }
-  if (screen_ == SurvivorsScreen::kChoosing || screen_ == SurvivorsScreen::kChest) {
+  if (screen_ == SurvivorsScreen::kChoosing || screen_ == SurvivorsScreen::kChest ||
+      screen_ == SurvivorsScreen::kNightOffer) {
     chests_.clear();
     chest_list_shown_ = false;
     Enter(SurvivorsScreen::kPlaying);

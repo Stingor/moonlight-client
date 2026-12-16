@@ -60,11 +60,15 @@ class SurvivorsRun;
 //   possédé à la fin de la partie.
 // - « Grand Hunter » : chacun des skills évolués de l'Archer obtenu au moins une
 //   fois, au fil des parties.
+// - « Veilleur de nuit », « Nuit blanche », « Jusqu'à l'aube » : 3, 5 et 10 minutes
+//   tenues dans la Nuit sans fin, en équipe aussi.
 
 // CE QUE LA PARTIE NE SAIT PAS D'ELLE-MÊME, et qu'`app` dit : la minimap est
 // un affichage, que la simulation ignore.
 struct SurvivorsTrophyFacts {
   bool without_minimap = false;
+  // UNE PARTIE D'ÉQUIPE ne gagne que les trophées de la Nuit.
+  bool night_only = false;
 };
 
 // LES TROPHÉES QUE CETTE PARTIE GAGNE, et les évolués qu'elle ajoute au

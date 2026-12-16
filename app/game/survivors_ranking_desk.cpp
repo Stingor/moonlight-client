@@ -325,6 +325,7 @@ bool SummaryShown(const SurvivorsStage& stage) noexcept {
     case SurvivorsScreen::kPaused:
     case SurvivorsScreen::kChoosing:
     case SurvivorsScreen::kChest:
+    case SurvivorsScreen::kNightOffer:
       return false;
   }
   return false;

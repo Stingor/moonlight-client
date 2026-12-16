@@ -185,6 +185,9 @@ class SurvivorsMode {
   // L'objectif que le Codex veut (rien : inchangé), gardé aux réglages, puis
   // reposé dans les fenêtres de la méta.
   void FollowObjective(std::optional<std::uint16_t> wanted, const SurvivorsContext& context);
+  // Ce qu'une partie finie compte, verse, envoie et écrit.
+  void SettleRun(const SurvivorsStage& stage, const SurvivorsContext& context);
+  void PlayVictorySound(const SurvivorsContext& context);
   void FollowEntered(SurvivorsStage& stage, const SurvivorsContext& context);
   void PaintArena(const SurvivorsStage& stage, const SurvivorsContext& context);
   // LA RENCONTRE DE CETTE PARTIE : le corps se pose à son montage, s'il y a lieu,

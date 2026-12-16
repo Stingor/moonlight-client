@@ -27742,3 +27742,54 @@ tr: Desbloqueo terminado: %d look(s) desbloqueado(s), %d rechazado(s).
 
 fr: Déblocage terminé : %d look(s) débloqué(s).
 tr: Desbloqueo terminado: %d look(s) desbloqueado(s).
+
+fr: Nuit sans fin
+tr: Noche sin fin
+
+fr: La partie est gagnée, et ses gains sont enregistrés : rien ne peut plus vous les retirer.
+tr: La partida está ganada y sus recompensas están guardadas: ya nada puede quitárselas.
+
+fr: Vous pouvez continuer dans la Nuit. La horde y devient plus forte et plus rapide à chaque minute, jusqu'à votre chute. Combien de temps tiendrez-vous ?
+tr: Puede continuar en la Noche. La horda se vuelve más fuerte y más rápida cada minuto, hasta que caiga. ¿Cuánto tiempo aguantará?
+
+fr: L'équipe vote : la majorité décide, et l'égalité continue.
+tr: El equipo vota: decide la mayoría, y en caso de empate se continúa.
+
+fr: Continuer dans la Nuit
+tr: Continuar en la Noche
+
+fr: Terminer la Nuit ? Le temps tenu et les gains sont gardés.
+tr: ¿Terminar la Noche? El tiempo aguantado y las recompensas se conservan.
+
+fr: Oui, terminer
+tr: Sí, terminar
+
+fr: Terminer la Nuit
+tr: Terminar la Noche
+
+fr: Nuit %s
+tr: Noche %s
+
+fr: Nuit sans fin : %s
+tr: Noche sin fin: %s
+
+fr: Nuit sans fin : rang %d sur cette arène
+tr: Noche sin fin: puesto %d en esta arena
+
+fr: Veilleur de nuit
+tr: Vigía nocturno
+
+fr: Tenir 3 minutes dans la Nuit sans fin
+tr: Aguantar 3 minutos en la Noche sin fin
+
+fr: Nuit blanche
+tr: Noche en vela
+
+fr: Tenir 5 minutes dans la Nuit sans fin
+tr: Aguantar 5 minutos en la Noche sin fin
+
+fr: Jusqu'à l'aube
+tr: Hasta el alba
+
+fr: Tenir 10 minutes dans la Nuit sans fin
+tr: Aguantar 10 minutos en la Noche sin fin

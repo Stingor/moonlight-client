@@ -84,6 +84,7 @@ SurvivorsAsk UiStage::DrawSurvivorsOnly(const SurvivorsFrameView& view) {
   if (view.options_state != nullptr) {
     ask.options = ro::ui::DrawOptionsWindowAside(*view.options_state, view.options, skin_);
   }
+  if (view.night != nullptr) ask.night = ro::ui::DrawSurvivorsNightWindow(*view.night, skin_);
   if (view.summary != nullptr) {
     ask.summary = ro::ui::DrawSurvivorsSummaryWindow(*view.summary, skin_);
   }

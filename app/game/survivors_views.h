@@ -201,6 +201,8 @@ class SurvivorsViews {
   void ComposeChest(const SurvivorsStage& stage, const SurvivorsTables& tables);
   void ComposePause(const SurvivorsStage& stage, const ro::sim::SurvivorsField* field,
                     const SurvivorsViewFacts& facts);
+  // La fenêtre de la victoire, et son vote en coop.
+  void ComposeNight(const SurvivorsStage& stage, const ro::sim::SurvivorsField& field);
   void ComposeSummary(const SurvivorsStage& stage, const ro::sim::SurvivorsRules& rules,
                       const SurvivorsTables& tables);
   // LA MÉTA DANS LA PARTIE (`survivors_meta_views.cpp`) : les charges, les
@@ -289,6 +291,7 @@ class SurvivorsViews {
   ro::ui::SurvivorsPauseView pause_;
   ro::ui::SurvivorsPauseState pause_state_;
   ro::ui::SurvivorsSummaryView summary_;
+  ro::ui::SurvivorsNightView night_;
   // LES LIGNES DE LA MÉTA.
   std::vector<ro::ui::SurvivorsHudCharge> hud_charges_;
   std::vector<ro::ui::SurvivorsShopRow> church_rows_;

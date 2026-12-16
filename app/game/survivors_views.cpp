@@ -228,6 +228,11 @@ SurvivorsFrameView SurvivorsViews::Compose(const SurvivorsStage& stage,
         view.album_state = &meta.album;
       }
       break;
+    case SurvivorsScreen::kNightOffer:
+      if (field == nullptr) break;
+      ComposeNight(stage, *field);
+      view.night = &night_;
+      break;
     case SurvivorsScreen::kDying:
     case SurvivorsScreen::kWon:
     case SurvivorsScreen::kSummary:
@@ -286,6 +291,9 @@ void SurvivorsViews::ComposeHud(const SurvivorsField& field, const ro::sim::Surv
                                   .cards = card_slots_,
                                   .unread_whispers = static_cast<int>(facts.unread_whispers),
                                   .hero_fill = Fill(field.hero.hp, field.hero.max_hp)};
+  if (field.night.open) {
+    hud_.night_ms = std::uint64_t{ro::sim::NightStepsOf(field.tally)} * ro::sim::kSurvivorsStepMs;
+  }
   if (const std::optional<CardVignetteShown> card = card_vignettes_.ShownAt(clock_ms)) {
     const ro::ui::SkinImage art = SurvivorsCardIllustration(card->card_item_id, tables);
     if (art.usable()) {
@@ -596,6 +604,7 @@ void SurvivorsViews::ComposePause(const SurvivorsStage& stage, const SurvivorsFi
       .reason = ReasonOf(stage.pause_cause()),
       .alert_banner = facts.banner.has_value() ? BannerText(*facts.banner) : nullptr,
       .world_runs = stage.coop(),
+      .in_night = field != nullptr && field->night.open,
       .accepts_input = stage.accepts_input(),
       .reduced_effects = facts.options.reduced_effects,
       .measures_offered = ro::core::kDevTools,
@@ -606,6 +615,21 @@ void SurvivorsViews::ComposePause(const SurvivorsStage& stage, const SurvivorsFi
       .presence_shown = facts.options.presence_shown,
       .measures = measure_rows_,
       .counts = count_rows_};
+}
+
+void SurvivorsViews::ComposeNight(const SurvivorsStage& stage, const SurvivorsField& field) {
+  night_ = ro::ui::SurvivorsNightView{.accepts_input = stage.accepts_input()};
+  if (!stage.board().coop) return;
+  for (std::size_t voter = 0; voter < ro::sim::HeroCount(field); ++voter) {
+    if (field.voter_gone[voter]) continue;
+    ++night_.voters;
+    if (!field.ballots[voter].has_value()) continue;
+    const bool goes = *field.ballots[voter] == ro::sim::kNightGoBallot;
+    ++(goes ? night_.votes_go : night_.votes_end);
+    if (voter == field.stage) night_.my_vote = goes;
+  }
+  night_.time_left =
+      static_cast<float>(field.vote_ticks_left) / static_cast<float>(ro::sim::kNightVoteTicks);
 }
 
 void SurvivorsViews::ComposeSummary(const SurvivorsStage& stage,
@@ -627,7 +651,12 @@ void SurvivorsViews::ComposeSummary(const SurvivorsStage& stage,
   }
   if (ending == nullptr) return;
   summary_.outcome = EndOutcomeOf(ending->tally.outcome);
-  summary_.survived_ms = std::uint64_t{ending->tally.survived_steps} * ro::sim::kSurvivorsStepMs;
+  const std::uint32_t night_steps = ro::sim::NightStepsOf(ending->tally);
+  summary_.survived_ms =
+      std::uint64_t{ending->tally.survived_steps - night_steps} * ro::sim::kSurvivorsStepMs;
+  if (ending->tally.night_from_step != 0) {
+    summary_.night_ms = std::uint64_t{night_steps} * ro::sim::kSurvivorsStepMs;
+  }
   summary_.level = ending->tally.level;
   const auto hero_class =
       std::ranges::find(rules.classes, ending->class_id, &ro::sim::ClassRule::class_id);

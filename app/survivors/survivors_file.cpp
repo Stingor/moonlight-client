@@ -31,7 +31,8 @@ constexpr std::string_view kEndingSignature = "MSVE";
 // encore, hors coop.
 constexpr std::uint16_t kFirstEndingVersion = 1;
 constexpr std::uint16_t kBoardEndingVersion = 2;
-constexpr std::uint16_t kEndingVersion = 3;
+constexpr std::uint16_t kCoopEndingVersion = 3;
+constexpr std::uint16_t kEndingVersion = 4;
 // La taille écrite d'une entrée de récapitulatif (id u16, valeur u64), d'une
 // carte portée (id u16, niveau u8) et d'une carte tombée (id u16) : une liste
 // annoncée plus longue que les octets restants est refusée, sans rien
@@ -155,6 +156,7 @@ std::vector<std::uint8_t> EncodeSurvivorsEnding(const SurvivorsEnding& ending) {
   out.U64(ending.recap.chills);
   out.U8(ending.board.coop ? 1 : 0);
   out.U8(ending.own_evolved ? 1 : 0);
+  out.U32(tally.night_from_step);
   return bytes;
 }
 
@@ -215,10 +217,11 @@ ro::core::Result<SurvivorsEnding> DecodeSurvivorsEnding(std::span<const std::uin
     }
     ending.recap.chills = in.U64();
   }
-  if (version >= kEndingVersion) {
+  if (version >= kCoopEndingVersion) {
     ending.board.coop = in.U8() != 0;
     ending.own_evolved = in.U8() != 0;
   }
+  if (version >= kEndingVersion) tally.night_from_step = in.U32();
   if (!in.ok()) return Fail(ErrorCode::kUnexpectedEnd, "fin de partie : tronquée");
   if (board_kind > static_cast<std::uint8_t>(SurvivorsBoardKind::kRanked)) {
     return Fail(ErrorCode::kCorruptData, "fin de partie : tableau inconnu");
@@ -228,6 +231,9 @@ ro::core::Result<SurvivorsEnding> DecodeSurvivorsEnding(std::span<const std::uin
     return Fail(ErrorCode::kCorruptData, "fin de partie : issue inconnue");
   }
   tally.outcome = static_cast<ro::sim::SurvivorsOutcome>(outcome);
+  if (tally.night_from_step > tally.survived_steps) {
+    return Fail(ErrorCode::kCorruptData, "fin de partie : une Nuit d'après la fin");
+  }
   if (in.remaining() != 0) return Fail(ErrorCode::kCorruptData, "fin de partie : octets en trop");
   return ending;
 }

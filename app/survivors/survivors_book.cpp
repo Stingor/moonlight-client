@@ -174,8 +174,9 @@ constexpr std::array<ClassUnlock, 5> kClassUnlocks{{
   return new_cards;
 }
 
-void CountRun(const ro::sim::SurvivorsRules& rules, SurvivorsAlbumCounters& counters,
-              const SurvivorsEnding& ending) {
+// Les compteurs qu'une fin fait monter, le nombre de parties excepté.
+void CountEnding(const ro::sim::SurvivorsRules& rules, SurvivorsAlbumCounters& counters,
+                 const SurvivorsEnding& ending) {
   counters.chills = SaturatedAdd(counters.chills, ending.recap.chills);
   for (const ro::sim::SurvivorsCount& kills : ending.recap.kills_by_foe) {
     const ro::sim::FoeRule* foe = ro::sim::FindFoe(rules, kills.id);
@@ -192,7 +193,6 @@ void CountRun(const ro::sim::SurvivorsRules& rules, SurvivorsAlbumCounters& coun
   counters.best_survived_ms = static_cast<std::uint32_t>(std::max<std::uint64_t>(
       counters.best_survived_ms,
       std::min<std::uint64_t>(survived_ms, std::numeric_limits<std::uint32_t>::max())));
-  if (counters.runs < std::numeric_limits<std::uint32_t>::max()) ++counters.runs;
 }
 
 [[nodiscard]] std::vector<std::string> ReachFeats(SurvivorsSave& save) {
@@ -454,26 +454,107 @@ std::uint64_t WithoutPillarsZeny(std::uint64_t zeny, bool without_pillars) noexc
   return without_pillars ? MajoredZeny(zeny, kWithoutPillarsZenyPct) : zeny;
 }
 
+namespace {
+
+// Les Zeny d'une fin, toutes majorations comprises.
+[[nodiscard]] std::uint64_t ZenyOfEnding(const SurvivorsEnding& ending,
+                                         const ro::sim::SurvivorsStart& start) {
+  const bool free_board = ending.board.kind == SurvivorsBoardKind::kFree;
+  return WithoutPillarsZeny(
+      WithoutRecipeHintsZeny(
+          WithoutMinimapZeny(ro::sim::CursedWaterZeny(
+                                 ro::sim::RunZeny(ending.tally, ending.zeny, ending.tally.outcome),
+                                 start.cursed_water),
+                             ending.board.without_minimap && free_board),
+          ending.board.without_recipe_hints && free_board),
+      ending.board.without_pillars && free_board);
+}
+
+// La Nuit au tableau de sa classe et de son arène : son rang, ou rien.
+[[nodiscard]] std::optional<std::size_t> InscribeNight(const ro::sim::SurvivorsRules& rules,
+                                                       SurvivorsSave& save,
+                                                       const SurvivorsEnding& ending,
+                                                       const ro::sim::SurvivorsStart& start,
+                                                       std::int64_t now_utc_s) {
+  const std::uint32_t night_steps = ro::sim::NightStepsOf(ending.tally);
+  const ro::sim::ClassRule* class_rule = ro::sim::FindClass(rules, start.class_id);
+  const ro::sim::ArenaRule* arena_rule = ro::sim::FindArena(rules, start.arena_id);
+  const ro::sim::SurvivorsSkillRule* first_skill = ro::sim::FindSkill(rules, start.first_skill_id);
+  const ro::sim::SurvivorsRecord record{
+      .score = night_steps,
+      .survived_ms = night_steps * ro::sim::kSurvivorsStepMs,
+      .level = ending.tally.level,
+      .outcome = ending.tally.outcome,
+      .kills = ending.tally.kills,
+      .cursed_water = start.cursed_water,
+      .ruleset = rules.ruleset_version,
+      .first_skill_key = first_skill != nullptr ? first_skill->key : "",
+      .seed = start.seed,
+      .played_at_utc_s = now_utc_s};
+  SurvivorsBoard& board =
+      BoardOf(save, class_rule != nullptr ? class_rule->key : "",
+              arena_rule != nullptr ? arena_rule->key : "",
+              ending.board.coop ? kTeamNightBoardKey : kNightBoardKey, ro::sim::IsoWeek{});
+  return ro::sim::PlaceRecord(board.runs, record);
+}
+
+}  // namespace
+
+void CreditNight(const ro::sim::SurvivorsRules& rules, SurvivorsSave& save,
+                 const SurvivorsEnding& ending, const ro::sim::SurvivorsStart& start,
+                 std::int64_t now_utc_s, SurvivorsCredit& credit) {
+  if (!ending.victory.has_value()) return;
+  const SurvivorsEnding won = VictoryOf(ending);
+  const std::uint64_t whole_zeny = ZenyOfEnding(ending, start);
+  const std::uint64_t won_zeny = ZenyOfEnding(won, start);
+  const std::uint64_t gained = whole_zeny > won_zeny ? whole_zeny - won_zeny : 0;
+  save.meta.zeny = SaturatedAdd(save.meta.zeny, gained);
+  save.meta.zeny_earned = SaturatedAdd(save.meta.zeny_earned, gained);
+  credit.zeny = SaturatedAdd(credit.zeny, gained);
+  credit.zeny_balance = save.meta.zeny;
+
+  // CE QUI S'EST AJOUTÉ DEPUIS LA VICTOIRE : les cumuls en moins, les maximums
+  // tels quels.
+  SurvivorsEnding since = ending;
+  const std::size_t won_cards =
+      std::min(won.recap.cards_found.size(), since.recap.cards_found.size());
+  since.recap.cards_found.erase(
+      since.recap.cards_found.begin(),
+      since.recap.cards_found.begin() + static_cast<std::ptrdiff_t>(won_cards));
+  since.recap.chills -= std::min(since.recap.chills, won.recap.chills);
+  for (const ro::sim::SurvivorsCount& before : won.recap.kills_by_foe) {
+    const auto kills =
+        std::ranges::find(since.recap.kills_by_foe, before.id, &ro::sim::SurvivorsCount::id);
+    if (kills != since.recap.kills_by_foe.end()) {
+      kills->value -= std::min(kills->value, before.value);
+    }
+  }
+  const std::vector<std::uint16_t> cards =
+      FileCards(rules, save.album, since.recap.cards_found, now_utc_s);
+  credit.new_cards.insert(credit.new_cards.end(), cards.begin(), cards.end());
+  CountEnding(rules, save.album.counters, since);
+  for (std::string& feat : ReachFeats(save)) credit.new_feats.push_back(std::move(feat));
+  credit.night_steps = ro::sim::NightStepsOf(ending.tally);
+  if (credit.night_steps > 0) {
+    credit.night_rank = InscribeNight(rules, save, ending, start, now_utc_s);
+  }
+}
+
 SurvivorsCredit CreditRun(const ro::sim::SurvivorsRules& rules, SurvivorsSave& save,
                           const SurvivorsEnding& ending, const ro::sim::SurvivorsStart& start,
                           std::int64_t now_utc_s) {
   const ro::sim::SurvivorsTally& tally = ending.tally;
   SurvivorsCredit credit;
-  const bool free_board = ending.board.kind == SurvivorsBoardKind::kFree;
-  credit.zeny = WithoutPillarsZeny(
-      WithoutRecipeHintsZeny(
-          WithoutMinimapZeny(
-              ro::sim::CursedWaterZeny(ro::sim::RunZeny(tally, ending.zeny, tally.outcome),
-                                       start.cursed_water),
-              ending.board.without_minimap && free_board),
-          ending.board.without_recipe_hints && free_board),
-      ending.board.without_pillars && free_board);
+  credit.zeny = ZenyOfEnding(ending, start);
   save.meta.zeny = SaturatedAdd(save.meta.zeny, credit.zeny);
   save.meta.zeny_earned = SaturatedAdd(save.meta.zeny_earned, credit.zeny);
   credit.zeny_balance = save.meta.zeny;
   credit.score = ro::sim::FreeRunScore(tally, start.cursed_water);
   credit.new_cards = FileCards(rules, save.album, ending.recap.cards_found, now_utc_s);
-  CountRun(rules, save.album.counters, ending);
+  CountEnding(rules, save.album.counters, ending);
+  if (save.album.counters.runs < std::numeric_limits<std::uint32_t>::max()) {
+    ++save.album.counters.runs;
+  }
   credit.new_feats = ReachFeats(save);
 
   credit.played_at_utc_s = now_utc_s;

@@ -295,8 +295,7 @@ void SurvivorsMode::Freeze(SurvivorsStage& stage, MinigameStage& minigames,
 
 void SurvivorsMode::FreezeRun(SurvivorsStage& stage, MinigameStage* minigames,
                               const std::filesystem::path& client_root) {
-  // Une partie coop ne compte pour aucun trophée.
-  if (!trophies_.Freeze(stage, stage.board().coop ? nullptr : minigames, client_root)) return;
+  if (!trophies_.Freeze(stage, minigames, client_root)) return;
   run_saved_ = true;
   // UNE PARTIE CLASSÉE FIGÉE N'ENVOIE RIEN : la liaison qui la porte est perdue.
   if (context_.ranking != nullptr) context_.ranking->FollowEnded(stage, true);

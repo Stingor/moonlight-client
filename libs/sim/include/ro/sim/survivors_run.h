@@ -184,8 +184,11 @@ struct SurvivorsKit {
 // `SurvivorsRun::BeginNight`. Fermée, rien n'en est lu.
 struct SurvivorsNight {
   bool open = false;
-  // Le bilan de la victoire : ce que la partie a gagné avant la Nuit.
+  // Ce que la partie avait gagné à sa victoire : son bilan, son récapitulatif et
+  // les Zeny en poche.
   SurvivorsTally victory;
+  SurvivorsRecap victory_recap;
+  std::uint32_t victory_zeny = 0;
   core::Pcg32 random;
   std::uint32_t next_mini_boss_step = 0;
   std::uint32_t next_boss_step = 0;

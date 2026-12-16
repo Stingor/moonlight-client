@@ -255,7 +255,10 @@ TEST_CASE("Trophées survivors : ceux du Voleur, puis ceux de l'Archer, ferment 
   const auto catalog = ro::sim::MinigameTrophies();
   CHECK(kFirstArcherRank + kArcherKeys.size() == kFirstMerchantRank);
   CHECK(kFirstMerchantRank + kMerchantKeys.size() == kFirstCrusaderRank);
-  REQUIRE(catalog.size() == kFirstCrusaderRank + kCrusaderKeys.size());
+  // Les trois de la Nuit ferment la liste.
+  REQUIRE(catalog.size() == kFirstCrusaderRank + kCrusaderKeys.size() + 3);
+  CHECK(static_cast<std::size_t>(MinigameTrophy::kSurvivorsNightThreeMinutes) ==
+        kFirstCrusaderRank + kCrusaderKeys.size());
   for (std::size_t index = 0; index < kCrusaderKeys.size(); ++index) {
     const ro::sim::MinigameTrophyText& text = catalog[kFirstCrusaderRank + index];
     CHECK(std::string_view(text.key) == kCrusaderKeys[index]);
@@ -769,4 +772,29 @@ TEST_CASE("Trophées survivors : chaque évolué du Croisé a le sien, et Grand 
   const Trophies earned = RecordSurvivors(record, second);
   CHECK(Holds(earned, MinigameTrophy::kSurvivorsGrandPaladin));
   CHECK_FALSE(Holds(earned, MinigameTrophy::kSurvivorsGrandAlchemist));
+}
+
+TEST_CASE("Trophées survivors : la Nuit se gagne à son temps, en équipe aussi",
+          "[sim][survivors]") {
+  constexpr std::uint32_t kMinute = 60 * ro::sim::kStepsPerSecond;
+  constexpr std::uint32_t kWonAt = 16 * kMinute;
+  const auto after = [](std::uint32_t night_steps, bool night_only) {
+    MinigameRecord record;
+    SurvivorsRun run = Fresh();
+    run.field_for_tests().tally.night_from_step = kWonAt;
+    run.field_for_tests().tally.survived_steps = kWonAt + night_steps;
+    return RecordSurvivors(record, run, {.night_only = night_only});
+  };
+  // En équipe, rien d'autre ne se gagne.
+  CHECK(after(3 * kMinute - 1, true).empty());
+  CHECK(after(3 * kMinute, true) == Trophies{MinigameTrophy::kSurvivorsNightThreeMinutes});
+  CHECK(after(10 * kMinute, true) == Trophies{MinigameTrophy::kSurvivorsNightThreeMinutes,
+                                              MinigameTrophy::kSurvivorsNightFiveMinutes,
+                                              MinigameTrophy::kSurvivorsNightTenMinutes});
+  CHECK(Holds(after(5 * kMinute, false), MinigameTrophy::kSurvivorsNightFiveMinutes));
+  // Une longue partie sans Nuit n'en gagne aucun.
+  MinigameRecord record;
+  SurvivorsRun day = Fresh();
+  day.field_for_tests().tally.survived_steps = 20 * kMinute;
+  CHECK_FALSE(Holds(RecordSurvivors(record, day), MinigameTrophy::kSurvivorsNightThreeMinutes));
 }

@@ -11,6 +11,7 @@
 #include "ro/ui/survivors_chest_window.h"
 #include "ro/ui/survivors_codex_window.h"
 #include "ro/ui/survivors_hud.h"
+#include "ro/ui/survivors_night_window.h"
 #include "ro/ui/survivors_offer_window.h"
 #include "ro/ui/survivors_pause_window.h"
 #include "ro/ui/survivors_ranking_window.h"
@@ -57,6 +58,7 @@ struct SurvivorsFrameView {
   const ro::ui::SurvivorsPauseView* pause = nullptr;
   ro::ui::SurvivorsPauseState* pause_state = nullptr;
   const ro::ui::SurvivorsSummaryView* summary = nullptr;
+  const ro::ui::SurvivorsNightView* night = nullptr;
   // L'Église ouverte par-dessus l'écran de fin.
   const ro::ui::SurvivorsShopView* church = nullptr;
   ro::ui::SurvivorsShopState* church_state = nullptr;
@@ -92,6 +94,7 @@ struct SurvivorsAsk {
   // chemin que le panneau du jeu.
   ro::ui::OptionsWindowAction options;
   ro::ui::SurvivorsSummaryAsk summary;
+  std::optional<bool> night;
   ro::ui::SurvivorsShopAsk church;
   ro::ui::SurvivorsRankingAsk ranking;
   ro::ui::SurvivorsCodexAsk codex;

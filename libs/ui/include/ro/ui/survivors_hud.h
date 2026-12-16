@@ -24,7 +24,8 @@ namespace ro::ui {
 //     privés reçus pendant la partie (U5), puis les charges et les vies, la
 //     minimap quand elle se montre (`survivors_minimap.h`), puis la colonne
 //     des effets en cours ;
-//   - sous le minuteur, la marque « Classée », « Défi » ou « Cursed Water n » ;
+//   - sous le minuteur, le temps tenu dans la Nuit, en or, puis la marque « Classée », « Défi » ou
+//   « Cursed Water n » ;
 //   - en bas à droite, l'illustration de la carte ramassée, qui glisse ;
 //   - des flèches au bord de l'écran vers le boss, le boss de passage (en or)
 //     et les Old Blue Box hors du champ, et l'annonce du boss de passage ;
@@ -95,6 +96,8 @@ struct SurvivorsHudView {
   int level = 1;
   float exp_fill = 0.0F;  // de 0 à 1, vers le niveau suivant
   std::uint64_t clock_ms = 0;
+  // Le temps tenu dans la Nuit sans fin, sous le minuteur ; rien hors d'elle.
+  std::optional<std::uint64_t> night_ms;
   std::uint32_t kills = 0;
   std::uint32_t zeny = 0;
   std::span<const SurvivorsHudSlot> skills;

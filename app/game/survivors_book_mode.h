@@ -23,7 +23,8 @@ namespace moonclient {
 // en cours, pour l'écran de fin.
 //
 // ⚠ UN CRÉDIT QUE LE DISQUE REFUSE (fichier tenu par un autre programme) SE
-// DIT AU JOURNAL DU CLIENT ET SE PERD : la partie ne se recrédite pas.
+// DIT AU JOURNAL DU CLIENT, et se reprend à l'occasion suivante de la même
+// partie — la fin de sa Nuit, ou son gel ; sans elle, il se perd.
 class SurvivorsBookMode {
  public:
   // Les secondes UTC du moment ; vide, l'horloge du système.
@@ -98,10 +99,11 @@ class SurvivorsBookMode {
   // Inscrit à l'instant cet exploit au carnet : une chute ensuite ne le retire pas.
   void Inscribe(std::string_view feat_key, const std::filesystem::path& client_root);
   // L'IMAGE QUI VIENT DE S'AVANCER : une partie entrée dans le bilan crédite
-  // le carnet.
+  // le carnet, et une victoire dès l'offre de la Nuit.
   void FollowEntered(const SurvivorsStage& stage, const ro::sim::SurvivorsRules& rules,
                      const std::filesystem::path& client_root);
-  // CRÉDITE LA PARTIE de l'étage, si elle est finie et pas encore créditée :
+  // CRÉDITE LA PARTIE de l'étage, si elle est finie et pas encore créditée, puis
+  // sa Nuit :
   // l'appel qui suit `FreezeAndSave`.
   void Credit(const SurvivorsStage& stage, const ro::sim::SurvivorsRules& rules,
               const std::filesystem::path& client_root);
@@ -127,6 +129,7 @@ class SurvivorsBookMode {
   std::uint16_t arena_id_ = 0;
   std::uint16_t class_id_ = 0;
   bool credited_ = false;
+  bool night_credited_ = false;
   std::optional<SurvivorsCredit> credit_;
   std::optional<std::filesystem::path> damaged_copy_;
 };

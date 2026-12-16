@@ -213,6 +213,12 @@ constexpr std::array<MinigameTrophyText, kMinigameTrophyCount> kTrophies = {{
     {MinigameTrophy::kSurvivorsGrandPaladin, "survivors_grand_paladin",
      core::TrText("Grand Paladin"),
      core::TrText("Obtenir chacun des skills évolués du Paladin, au fil des parties.")},
+    {MinigameTrophy::kSurvivorsNightThreeMinutes, "survivors_night_three_minutes",
+     core::TrText("Veilleur de nuit"), core::TrText("Tenir 3 minutes dans la Nuit sans fin")},
+    {MinigameTrophy::kSurvivorsNightFiveMinutes, "survivors_night_five_minutes",
+     core::TrText("Nuit blanche"), core::TrText("Tenir 5 minutes dans la Nuit sans fin")},
+    {MinigameTrophy::kSurvivorsNightTenMinutes, "survivors_night_ten_minutes",
+     core::TrText("Jusqu'à l'aube"), core::TrText("Tenir 10 minutes dans la Nuit sans fin")},
 }};
 
 // Range un objet dans le carnet, croissant et sans doublon.

@@ -134,13 +134,17 @@ void SurvivorsBookMode::Inscribe(std::string_view feat_key,
 
 void SurvivorsBookMode::Restart() noexcept {
   credited_ = false;
+  night_credited_ = false;
   credit_.reset();
 }
 
 void SurvivorsBookMode::FollowEntered(const SurvivorsStage& stage,
                                       const ro::sim::SurvivorsRules& rules,
                                       const std::filesystem::path& client_root) {
-  if (stage.entered() != SurvivorsScreen::kSummary) return;
+  if (stage.entered() != SurvivorsScreen::kSummary &&
+      stage.entered() != SurvivorsScreen::kNightOffer) {
+    return;
+  }
   Credit(stage, rules, client_root);
 }
 
@@ -148,15 +152,20 @@ void SurvivorsBookMode::Credit(const SurvivorsStage& stage, const ro::sim::Survi
                                const std::filesystem::path& client_root) {
   // Un bilan relu à la réouverture de la salle n'a plus de partie : elle a été
   // créditée quand elle s'est figée.
-  if (credited_ || stage.play() == nullptr || stage.ending() == nullptr) return;
-  credited_ = true;
+  if (stage.play() == nullptr || stage.ending() == nullptr) return;
   const SurvivorsEnding& ending = *stage.ending();
+  const bool night = ending.victory.has_value();
+  if (credited_ && (!night || night_credited_)) return;
   const ro::sim::SurvivorsStart& start = stage.play()->run().field().start;
   const std::int64_t now_utc_s = now_utc_();
   SurvivorsCredit credit;
   const ro::core::Result<SurvivorsSaveRead> written =
       file_.Mutate(client_root, [&](SurvivorsSave& save) {
-        credit = CreditRun(rules, save, ending, start, now_utc_s);
+        // Une victoire que le disque a refusée se reprend avec la Nuit.
+        credit = credited_ && credit_.has_value()
+                     ? *credit_
+                     : CreditRun(rules, save, VictoryOf(ending), start, now_utc_s);
+        CreditNight(rules, save, ending, start, now_utc_s, credit);
         CreditSightings(save, stage.sightings());
         return true;
       });
@@ -166,6 +175,8 @@ void SurvivorsBookMode::Credit(const SurvivorsStage& stage, const ro::sim::Survi
     return;
   }
   if (written->damaged_copy.has_value()) damaged_copy_ = written->damaged_copy;
+  credited_ = true;
+  night_credited_ = night;
   credit_ = std::move(credit);
 }
 

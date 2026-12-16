@@ -7,6 +7,7 @@ float SurvivorsDesaturation(SurvivorsScreen screen, bool fell) noexcept {
     case SurvivorsScreen::kPaused:
     case SurvivorsScreen::kChoosing:
     case SurvivorsScreen::kChest:
+    case SurvivorsScreen::kNightOffer:
       return kSurvivorsGreyedDesaturation;
     case SurvivorsScreen::kDying:
       return kSurvivorsDeathDesaturation;
@@ -37,6 +38,7 @@ bool SurvivorsArenaShown(SurvivorsScreen screen) noexcept {
     case SurvivorsScreen::kDying:
     case SurvivorsScreen::kWon:
     case SurvivorsScreen::kSummary:
+    case SurvivorsScreen::kNightOffer:
       return true;
     case SurvivorsScreen::kClosed:
     case SurvivorsScreen::kPreparing:

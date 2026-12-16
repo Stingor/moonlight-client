@@ -27742,3 +27742,54 @@ tr: Unlocking finished: %d look(s) unlocked, %d refused.
 
 fr: Déblocage terminé : %d look(s) débloqué(s).
 tr: Unlocking finished: %d look(s) unlocked.
+
+fr: Nuit sans fin
+tr: Endless Night
+
+fr: La partie est gagnée, et ses gains sont enregistrés : rien ne peut plus vous les retirer.
+tr: The run is won and its rewards are saved: nothing can take them away from you.
+
+fr: Vous pouvez continuer dans la Nuit. La horde y devient plus forte et plus rapide à chaque minute, jusqu'à votre chute. Combien de temps tiendrez-vous ?
+tr: You can go on into the Night. The horde grows stronger and faster every minute, until you fall. How long will you last?
+
+fr: L'équipe vote : la majorité décide, et l'égalité continue.
+tr: The team votes: the majority decides, and a tie goes on.
+
+fr: Continuer dans la Nuit
+tr: Go on into the Night
+
+fr: Terminer la Nuit ? Le temps tenu et les gains sont gardés.
+tr: End the Night? Your time and rewards are kept.
+
+fr: Oui, terminer
+tr: Yes, end it
+
+fr: Terminer la Nuit
+tr: End the Night
+
+fr: Nuit %s
+tr: Night %s
+
+fr: Nuit sans fin : %s
+tr: Endless Night: %s
+
+fr: Nuit sans fin : rang %d sur cette arène
+tr: Endless Night: rank %d in this arena
+
+fr: Veilleur de nuit
+tr: Night Watch
+
+fr: Tenir 3 minutes dans la Nuit sans fin
+tr: Last 3 minutes in the Endless Night
+
+fr: Nuit blanche
+tr: Sleepless Night
+
+fr: Tenir 5 minutes dans la Nuit sans fin
+tr: Last 5 minutes in the Endless Night
+
+fr: Jusqu'à l'aube
+tr: Until Dawn
+
+fr: Tenir 10 minutes dans la Nuit sans fin
+tr: Last 10 minutes in the Endless Night

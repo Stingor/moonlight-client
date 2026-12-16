@@ -83,6 +83,9 @@ struct SurvivorsCreditRows {
   SurvivorsRecordNews record = SurvivorsRecordNews::kBelowBoard;
   int record_rank = 0;                         // 1 en tête
   std::optional<std::uint64_t> score_to_beat;  // le dixième, lu hors du tableau
+  // Le rang de cette Nuit parmi celles de la classe sur l'arène, 1 en tête ; 0 :
+  // hors du tableau, ou sans Nuit.
+  int night_rank = 0;
   std::span<const SurvivorsDroppedCardRow> dropped;
   std::span<const SurvivorsFeatEntry> feats;
 };
@@ -101,7 +104,9 @@ struct SurvivorsSummaryView {
   SurvivorsEndPhase phase = SurvivorsEndPhase::kSummary;
   SurvivorsEndOutcome outcome = SurvivorsEndOutcome::kDied;
   bool accepts_input = false;
-  std::uint64_t survived_ms = 0;
+  std::uint64_t survived_ms = 0;  // jusqu'à la victoire, quand une Nuit l'a suivie
+  // Le temps tenu dans la Nuit sans fin ; rien sans elle.
+  std::optional<std::uint64_t> night_ms;
   int level = 1;
   const char* job_name = "";  // tiré des tables du jeu
   std::span<const SurvivorsFoeRow> foes;

@@ -64,12 +64,14 @@ constexpr std::uint32_t kFinalStep = 900;
 constexpr std::size_t kVersionAt = 4;
 // Ce que la version 3 ajoute après les glaçages : coop u8, évolution du héros u8.
 constexpr std::size_t kThirdVersionTail = 1 + 1;
+// Ce que la version 4 ajoute ensuite : le pas de la victoire, u32.
+constexpr std::size_t kFourthVersionTail = 4;
 
 // LA FIN D'UNE VERSION 2, telle que l'écrivait le client d'avant la coop au
-// fichier : celle de `ending`, sans ce que la version 3 ajoute.
+// fichier : celle de `ending`, sans ce que les versions 3 et 4 ajoutent.
 [[nodiscard]] std::vector<std::uint8_t> SecondVersionBytes(const SurvivorsEnding& ending) {
   std::vector<std::uint8_t> bytes = EncodeSurvivorsEnding(ending);
-  bytes.resize(bytes.size() - kThirdVersionTail);
+  bytes.resize(bytes.size() - kThirdVersionTail - kFourthVersionTail);
   bytes[kVersionAt] = 2;
   bytes[kVersionAt + 1] = 0;
   return bytes;
@@ -133,6 +135,16 @@ TEST_CASE("SurvivorsEnding : une fin de version 2 se relit hors coop", "[app][su
   CHECK(*decoded == SampleEnding());
 }
 
+TEST_CASE("SurvivorsEnding : une fin de version 3 se relit sans Nuit", "[app][survivors]") {
+  std::vector<std::uint8_t> bytes = EncodeSurvivorsEnding(SampleEnding());
+  bytes.resize(bytes.size() - kFourthVersionTail);
+  bytes[kVersionAt] = 3;
+  const auto decoded = DecodeSurvivorsEnding(bytes);
+  REQUIRE(decoded.has_value());
+  CHECK(*decoded == SampleEnding());
+  CHECK(decoded->tally.night_from_step == 0);
+}
+
 TEST_CASE("SurvivorsEnding : une fin de version 1 se relit en partie libre", "[app][survivors]") {
   const auto decoded = DecodeSurvivorsEnding(FirstVersionBytes(SampleEnding()));
   REQUIRE(decoded.has_value());
@@ -143,7 +155,7 @@ TEST_CASE("SurvivorsEnding : une fin de version 1 se relit en partie libre", "[a
   CHECK(*decoded == expected);
   // Une version que ce client ne connaît pas se refuse.
   std::vector<std::uint8_t> later = EncodeSurvivorsEnding(SampleEnding());
-  later[kVersionAt] = 4;
+  later[kVersionAt] = 5;
   CHECK(DecodeSurvivorsEnding(later).error().code == ro::core::ErrorCode::kUnsupportedVersion);
 }
 
@@ -161,7 +173,8 @@ TEST_CASE("SurvivorsEnding : les octets abîmés sont refusés", "[app][survivor
   CHECK(DecodeSurvivorsEnding(signed_wrong).error().code == ro::core::ErrorCode::kBadSignature);
   // Le tableau se lit avant l'année, la semaine, les deux cartes tombées, les
   // glaçages et les marques de coop : un tableau inconnu se refuse.
-  constexpr std::size_t kBoardFromEnd = 1 + 4 + 1 + 2 + 2 * 2 + 8 + kThirdVersionTail;
+  constexpr std::size_t kBoardFromEnd =
+      1 + 4 + 1 + 2 + 2 * 2 + 8 + kThirdVersionTail + kFourthVersionTail;
   std::vector<std::uint8_t> unknown_board = bytes;
   unknown_board[unknown_board.size() - kBoardFromEnd] = 7;
   CHECK(DecodeSurvivorsEnding(unknown_board).error().code == ro::core::ErrorCode::kCorruptData);

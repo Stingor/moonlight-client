@@ -143,14 +143,19 @@ struct SurvivorsAlbum {
 inline constexpr std::string_view kFreeBoardKey = "free";
 inline constexpr std::string_view kChallengeBoardKey = "challenge";
 inline constexpr std::string_view kRankedBoardKey = "ranked";
+// Les Nuits sans fin, rangées au temps tenu : le score y est ce temps, en pas.
+// Toute partie gagnée seul y entre, quel que soit son tableau ; celles d'une
+// équipe ont le leur.
+inline constexpr std::string_view kNightBoardKey = "night";
+inline constexpr std::string_view kTeamNightBoardKey = "team_night";
 
 // LE DÉFI A UN TABLEAU PAR SEMAINE (Q11) : celui de la semaine en cours garde
 // ses dix meilleures parties, celui d'une semaine passée sa meilleure seule.
 struct SurvivorsBoard {
-  std::string class_key;  // `mage`
-  std::string arena_key;  // `prt_fild08`
-  std::string board_key;  // kFreeBoardKey, kChallengeBoardKey ou kRankedBoardKey
-  ro::sim::IsoWeek week;  // la semaine du défi ; {0, 0} en partie libre
+  std::string class_key;                       // `mage`
+  std::string arena_key;                       // `prt_fild08`
+  std::string board_key;                       // l'une des clés ci-dessus
+  ro::sim::IsoWeek week;                       // la semaine du défi ; {0, 0} en partie libre
   std::vector<ro::sim::SurvivorsRecord> runs;  // rangés, kRecordsPerBoard au plus
   [[nodiscard]] bool operator==(const SurvivorsBoard&) const = default;
 };

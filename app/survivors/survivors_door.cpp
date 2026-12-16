@@ -17,6 +17,7 @@ namespace {
     case SurvivorsScreen::kChest:
     case SurvivorsScreen::kDying:
     case SurvivorsScreen::kWon:
+    case SurvivorsScreen::kNightOffer:
       return true;
     case SurvivorsScreen::kClosed:
     case SurvivorsScreen::kPreparing:

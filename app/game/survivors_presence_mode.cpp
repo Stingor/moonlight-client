@@ -32,6 +32,7 @@ rn::SurvivorsPresenceAsk PresenceOfStage(const SurvivorsStage& stage) {
     case SurvivorsScreen::kArriving:
     case SurvivorsScreen::kChoosing:
     case SurvivorsScreen::kChest:
+    case SurvivorsScreen::kNightOffer:
       ask.state = rn::SurvivorsPresenceState::kPlaying;
       // En coop, l'arène n'attend personne.
       if (!stage.board().coop) ask.flags |= rn::kSurvivorsPresenceClockHeld;

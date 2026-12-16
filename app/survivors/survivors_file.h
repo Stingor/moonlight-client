@@ -49,9 +49,11 @@ inline constexpr std::int64_t kPendingJournalKeptS = 2 * kSurvivorsTicketLifetim
 //   l'ordre de SurvivorsTally (outcome sur u8) | tués par espèce : nombre u16,
 //   puis (id u16, valeur u64) | dégâts par skill : de même | cartes : nombre
 //   u8, puis (id u16, niveau u8) | zeny u32 | tableau u8 | année ISO i32 |
-//   semaine u8 | cartes tombées : nombre u16, puis id u16 | glaçages u64
+//   semaine u8 | cartes tombées : nombre u16, puis id u16 | glaçages u64 |
+//   équipe u8 | évolué u8 | pas de la victoire suivie d'une Nuit u32, ou 0
 // La version 1 s'arrête aux Zeny et se lit encore : partie libre, aucune
-// carte tombée, aucun glaçage.
+// carte tombée, aucun glaçage. La version 3 s'arrête avant la Nuit. Ce que la
+// partie avait gagné à sa victoire (`SurvivorsEnding::victory`) ne s'écrit pas.
 [[nodiscard]] std::vector<std::uint8_t> EncodeSurvivorsEnding(const SurvivorsEnding& ending);
 // kUnexpectedEnd trop court ; kBadSignature ; kUnsupportedVersion ;
 // kCorruptData pour une issue ou un tableau inconnus, ou des octets en trop.

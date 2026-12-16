@@ -1287,6 +1287,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/minigame_stage_test.cpp
         app/minigame_trophy_announcer_test.cpp
         app/survivors_stage_test.cpp
+        app/survivors_night_stage_test.cpp
         app/survivors_stage_coop_test.cpp
         app/survivors_keys_test.cpp
         app/survivors_file_test.cpp

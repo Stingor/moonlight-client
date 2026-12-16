@@ -45,6 +45,7 @@ constexpr std::uint16_t kFallbackHeroHair = 1;
     case SurvivorsScreen::kPaused:
     case SurvivorsScreen::kChoosing:
     case SurvivorsScreen::kChest:
+    case SurvivorsScreen::kNightOffer:
       return true;
     case SurvivorsScreen::kClosed:
     case SurvivorsScreen::kPreparing:
@@ -126,6 +127,7 @@ SurvivorsIntent SurvivorsMode::IntentOf(const SurvivorsStage& stage,
   intent.proceed = ask_.chest_proceed || ask_.summary.proceed ||
                    (gestures.confirm && stage.screen() == SurvivorsScreen::kChest);
   intent.answer = AnswerOf(ask_.offer);
+  intent.night = ask_.night;
   return intent;
 }
 
@@ -330,36 +332,17 @@ void SurvivorsMode::FollowEntered(SurvivorsStage& stage, const SurvivorsContext&
       views_.ResetPause();
       if (stage.pause_cause() != PauseCause::kWorldAlert) banner_.reset();
       return;
+    case SurvivorsScreen::kNightOffer:
+      // LA VICTOIRE EST ACQUISE AVANT QUE LA NUIT NE SE PROPOSE : tout ce qu'elle
+      // rapporte s'écrit et s'envoie ici, et rien de la Nuit ne peut le retirer.
+      PlayVictorySound(context);
+      SettleRun(stage, context);
+      return;
     case SurvivorsScreen::kSummary:
-      // UNE PARTIE LIBRE COMPTE POUR LES TROPHÉES, quelle que soit son issue, sauf en
-      // coop, hors classement elle aussi.
-      if (!stage.board().coop) {
-        trophies_.FollowEntered(stage, context.minigame_stage, context.client_root);
-      }
-      // UNE PARTIE CLASSÉE FINIE ENVOIE SES COMPOSANTES, une fois.
-      if (context.ranking != nullptr && !stage.board().coop) {
-        context.ranking->FollowEnded(stage, false);
-      }
-      // TOUTE PARTIE CRÉDITE LE CARNET (Q10), une fois ; l'écran de fin lit
-      // le carnet relu.
-      book_.FollowEntered(stage, Rules(), context.client_root);
-      TellDamagedCopy(book_.TakeDamagedCopy(), context.say);
-      desk_.Reload(context.client_root, context.say);
-      if (stage.board().coop) run_saved_ = true;
-      if (!run_saved_ && stage.play() != nullptr) {
-        if (auto saved = SaveLastRun(context.client_root, stage.play()->journal()); !saved) {
-          ro::core::LogWarning("survivors : journal non écrit — {}",
-                               ro::core::Describe(saved.error()));
-        }
-        run_saved_ = true;
-        LogMeasures();
-      }
+      SettleRun(stage, context);
       return;
     case SurvivorsScreen::kWon:
-      // LA VICTOIRE SONNE COMME UNE MONTÉE DE NIVEAU (Q7).
-      if (context.audio->sound_audible()) {
-        PlaySound(ro::sim::kBaseLevelUpSound, ArenaSoundRank::kRise, context);
-      }
+      PlayVictorySound(context);
       return;
     case SurvivorsScreen::kClosed:
     case SurvivorsScreen::kPreparing:
@@ -370,6 +353,40 @@ void SurvivorsMode::FollowEntered(SurvivorsStage& stage, const SurvivorsContext&
     case SurvivorsScreen::kDying:
       return;
   }
+}
+
+void SurvivorsMode::PlayVictorySound(const SurvivorsContext& context) {
+  // LA VICTOIRE SONNE COMME UNE MONTÉE DE NIVEAU (Q7).
+  if (!context.audio->sound_audible()) return;
+  PlaySound(ro::sim::kBaseLevelUpSound, ArenaSoundRank::kRise, context);
+}
+
+void SurvivorsMode::SettleRun(const SurvivorsStage& stage, const SurvivorsContext& context) {
+  // CHAQUE PART SAIT CE QU'ELLE A DÉJÀ COMPTÉ : appelée à la victoire, puis au
+  // bilan, la seconde fois ne prend que la Nuit.
+  trophies_.FollowEntered(stage, context.minigame_stage, context.client_root);
+  // UNE PARTIE CLASSÉE FINIE ENVOIE SES COMPOSANTES, une fois.
+  if (context.ranking != nullptr && !stage.board().coop) {
+    context.ranking->FollowEnded(stage, false);
+  }
+  // TOUTE PARTIE CRÉDITE LE CARNET (Q10), une fois ; l'écran de fin lit le carnet
+  // relu.
+  book_.FollowEntered(stage, Rules(), context.client_root);
+  TellDamagedCopy(book_.TakeDamagedCopy(), context.say);
+  desk_.Reload(context.client_root, context.say);
+  if (stage.board().coop) {
+    run_saved_ = true;
+    return;
+  }
+  if (stage.play() == nullptr) return;
+  // LE JOURNAL D'UNE NUIT remplace celui de sa victoire, qu'il contient.
+  const bool night = stage.play()->run().field().night.open;
+  if (run_saved_ && !night) return;
+  if (auto saved = SaveLastRun(context.client_root, stage.play()->journal()); !saved) {
+    ro::core::LogWarning("survivors : journal non écrit — {}", ro::core::Describe(saved.error()));
+  }
+  run_saved_ = true;
+  LogMeasures();
 }
 
 void SurvivorsMode::PoseMeeting(const SurvivorsStage& stage, const SurvivorsContext& context) {

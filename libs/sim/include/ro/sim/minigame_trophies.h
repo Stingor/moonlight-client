@@ -110,11 +110,14 @@ enum class MinigameTrophy : std::uint8_t {
   kSurvivorsReflectDamage,
   kSurvivorsSacrifice,
   kSurvivorsGrandPaladin,
+  kSurvivorsNightThreeMinutes,
+  kSurvivorsNightFiveMinutes,
+  kSurvivorsNightTenMinutes,
 };
 
-inline constexpr std::size_t kMinigameTrophyCount = 79;
+inline constexpr std::size_t kMinigameTrophyCount = 82;
 static_assert(kMinigameTrophyCount ==
-                  static_cast<std::size_t>(MinigameTrophy::kSurvivorsGrandPaladin) + 1,
+                  static_cast<std::size_t>(MinigameTrophy::kSurvivorsNightTenMinutes) + 1,
               "le compte suit le dernier trophée de l'énumération");
 
 struct MinigameTrophyText {

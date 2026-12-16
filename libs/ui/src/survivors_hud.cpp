@@ -42,6 +42,8 @@ constexpr float kChargeIconSide = 20.0F;
 constexpr ImU32 kTextColor = IM_COL32(255, 255, 255, 255);
 constexpr ImU32 kShadowColor = IM_COL32(0, 0, 0, 220);
 constexpr float kShadowOffset = 1.0F;
+// L'or vif des annonces : la Nuit se lit d'un coup d'œil.
+constexpr ImU32 kNightClockColor = IM_COL32(255, 215, 90, 255);
 constexpr ImU32 kFaintColor = IM_COL32(200, 200, 210, 220);
 // La barre du boss : une part de la largeur de l'écran, centrée.
 constexpr float kBossBarWidthShare = 0.4F;
@@ -152,6 +154,17 @@ float DrawChargesAndLives(ImDrawList& draw, const SurvivorsHudView& view, float 
     top += kChargeIconSide + kSlotGap;
   }
   return top;
+}
+
+// Le temps tenu dans la Nuit, sous le minuteur ; rend la hauteur prise.
+float DrawNightClock(ImDrawList& draw, const SurvivorsHudView& view, float middle_x, float top) {
+  if (!view.night_ms.has_value()) return 0.0F;
+  std::array<char, kNumberTextSize> line = {};
+  std::snprintf(line.data(), line.size(), core::Tr("Nuit %s"),
+                SurvivorsClockText(*view.night_ms).data());
+  const ImVec2 size = ImGui::CalcTextSize(line.data());
+  ShadowedText(draw, ImVec2(middle_x - size.x * 0.5F, top), kNightClockColor, line.data());
+  return size.y;
 }
 
 // La marque discrète de la partie sous le minuteur ; rend la hauteur prise.
@@ -447,7 +460,9 @@ void DrawSurvivorsHud(const SurvivorsHudView& view) {
   const float middle_x = (origin.x + far.x) * 0.5F;
   ShadowedText(draw, ImVec2(middle_x - clock_size.x * 0.5F, below_bar), kTextColor, clock.data());
 
-  const float mark_height = DrawRunMark(draw, view, middle_x, below_bar + clock_size.y);
+  const float night_height = DrawNightClock(draw, view, middle_x, below_bar + clock_size.y);
+  const float mark_height =
+      night_height + DrawRunMark(draw, view, middle_x, below_bar + clock_size.y + night_height);
   if (view.boss_name != nullptr) {
     const float half = screen->Size.x * kBossBarWidthShare * 0.5F;
     const float name_top = below_bar + clock_size.y + mark_height + kMargin;

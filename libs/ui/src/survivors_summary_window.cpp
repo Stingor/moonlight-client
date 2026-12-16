@@ -124,6 +124,12 @@ void DrawHeadline(const SurvivorsSummaryView& view) {
   }
   const std::array<char, kSurvivorsClockTextSize> clock = SurvivorsClockText(view.survived_ms);
   ImGui::Text(core::Tr("Temps : %s"), clock.data());
+  if (view.night_ms.has_value()) {
+    std::array<char, kLineSize> night = {};
+    std::snprintf(night.data(), night.size(), core::Tr("Nuit sans fin : %s"),
+                  SurvivorsClockText(*view.night_ms).data());
+    ColoredText(kVictoryColor, night.data());
+  }
   ImGui::Text(core::Tr("Niveau : %d"), view.level);
   ImGui::Text(core::Tr("Job : %s"), view.job_name);
   ImGui::Text(core::Tr("Zeny : %u"), view.zeny);
@@ -244,6 +250,15 @@ void DrawCredit(const SurvivorsCreditRows& credit) {
   }
 }
 
+// Le rang de la Nuit, quand elle en a un.
+void DrawNightRank(const SurvivorsCreditRows& credit) {
+  if (credit.night_rank <= 0) return;
+  std::array<char, kLineSize> line = {};
+  std::snprintf(line.data(), line.size(), core::Tr("Nuit sans fin : rang %d sur cette arène"),
+                credit.night_rank);
+  ColoredText(kVictoryColor, line.data());
+}
+
 void DrawDropped(const SurvivorsCreditRows& credit) {
   if (credit.dropped.empty()) return;
   ImGui::SeparatorText(core::Tr("Cartes tombées"));
@@ -319,6 +334,7 @@ SurvivorsSummaryAsk DrawSurvivorsSummaryWindow(const SurvivorsSummaryView& view,
   DrawCards(view);
   if (view.credit.has_value()) {
     DrawCredit(*view.credit);
+    DrawNightRank(*view.credit);
     DrawDropped(*view.credit);
     DrawFeats(*view.credit);
   }

@@ -381,6 +381,7 @@ ro::ui::SurvivorsCreditRows CreditRowsOf(const SurvivorsCredit& credit,
       .record = RecordNewsOf(credit.record),
       .record_rank = credit.record_rank.has_value() ? Clamped(*credit.record_rank + 1) : 0,
       .score_to_beat = credit.score_to_beat,
+      .night_rank = credit.night_rank.has_value() ? Clamped(*credit.night_rank + 1) : 0,
       .dropped = held.dropped,
       .feats = held.feats};
   return rows;

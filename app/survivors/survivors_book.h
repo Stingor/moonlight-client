@@ -168,6 +168,10 @@ struct SurvivorsCredit {
   std::optional<std::uint64_t> score_to_beat;
   // L'instant du crédit, que le tableau garde comme date de la partie.
   std::int64_t played_at_utc_s = 0;
+  // LA NUIT, quand la partie l'a tenue : son temps en pas, et son rang parmi les
+  // Nuits de cette classe sur cette arène, 0 en tête ; rien hors du tableau.
+  std::uint32_t night_steps = 0;
+  std::optional<std::size_t> night_rank;
   [[nodiscard]] bool operator==(const SurvivorsCredit&) const = default;
 };
 
@@ -198,6 +202,14 @@ inline constexpr std::uint64_t kWithoutPillarsZenyPct = 10;
 SurvivorsCredit CreditRun(const ro::sim::SurvivorsRules& rules, SurvivorsSave& save,
                           const SurvivorsEnding& ending, const ro::sim::SurvivorsStart& start,
                           std::int64_t now_utc_s);
+
+// CRÉDITE LA NUIT D'UNE PARTIE DÉJÀ CRÉDITÉE À SA VICTOIRE (`CreditRun` de
+// `VictoryOf(ending)`), et l'ajoute à `credit` : les Zeny, les cartes et les
+// compteurs gagnés DEPUIS la victoire, jamais deux fois les siens. La partie ne
+// recompte pas, et un temps nul n'entre à aucun tableau. Sans effet sans Nuit.
+void CreditNight(const ro::sim::SurvivorsRules& rules, SurvivorsSave& save,
+                 const SurvivorsEnding& ending, const ro::sim::SurvivorsStart& start,
+                 std::int64_t now_utc_s, SurvivorsCredit& credit);
 
 // CE QU'UNE PARTIE A VU ENTRE AU CODEX DU CARNET, quelle que soit son issue :
 // ajouté dans l'ordre du relevé, sans doublon, et rien n'est jamais retiré.

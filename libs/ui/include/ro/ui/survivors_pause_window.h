@@ -42,6 +42,8 @@ struct SurvivorsPauseView {
   const char* alert_banner = nullptr;
   // EN COOP : rien ne s'arrête derrière ce menu, et le héros reste à découvert.
   bool world_runs = false;
+  // DANS LA NUIT SANS FIN : la partie est déjà gagnée, et la quitter n'abandonne rien.
+  bool in_night = false;
   bool accepts_input = false;
   bool reduced_effects = false;
   // La case « Afficher les mesures » paraît : un outil de développement.

@@ -126,15 +126,20 @@ SurvivorsPauseAsk DrawSurvivorsPauseWindow(SurvivorsPauseState& state,
   bool resume = false;
   bool abandon = false;
   if (state.confirming_abandon) {
-    ImGui::TextUnformatted(core::Tr("Abandonner la partie ?"));
-    abandon = SkinButton(core::Tr("Oui, abandonner"), art);
+    ImGui::TextUnformatted(view.in_night
+                               ? core::Tr("Terminer la Nuit ? Le temps tenu et les gains sont "
+                                          "gardés.")
+                               : core::Tr("Abandonner la partie ?"));
+    abandon =
+        SkinButton(view.in_night ? core::Tr("Oui, terminer") : core::Tr("Oui, abandonner"), art);
     ImGui::SameLine();
     if (SkinButton(core::Tr("Non"), art)) {
       state.confirming_abandon = false;
     }
   } else {
     resume = SkinButton(core::Tr("Reprendre"), art, ImVec2(-1.0F, 0.0F));
-    if (SkinButton(core::Tr("Abandonner"), art, ImVec2(-1.0F, 0.0F))) {
+    if (SkinButton(view.in_night ? core::Tr("Terminer la Nuit") : core::Tr("Abandonner"), art,
+                   ImVec2(-1.0F, 0.0F))) {
       state.confirming_abandon = true;
     }
   }

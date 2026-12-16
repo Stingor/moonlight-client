@@ -161,6 +161,18 @@ void RememberEvolved(MinigameRecord& record, const SurvivorsField& field) {
          field.hero_class->class_id == field.rules->classes.front().class_id;
 }
 
+// Le temps tenu dans la Nuit que chaque trophée demande.
+struct NightTrophy {
+  MinigameTrophy trophy = MinigameTrophy::kSurvivorsNightThreeMinutes;
+  std::uint32_t steps = 0;
+};
+constexpr std::uint32_t kNightMinuteSteps = 60 * kStepsPerSecond;
+constexpr std::array<NightTrophy, 3> kNightTrophies{{
+    {.trophy = MinigameTrophy::kSurvivorsNightThreeMinutes, .steps = 3 * kNightMinuteSteps},
+    {.trophy = MinigameTrophy::kSurvivorsNightFiveMinutes, .steps = 5 * kNightMinuteSteps},
+    {.trophy = MinigameTrophy::kSurvivorsNightTenMinutes, .steps = 10 * kNightMinuteSteps},
+}};
+
 // Vrai si le boss dont la chute finit cette arène est Baphomet.
 [[nodiscard]] bool FinalBossIsBaphomet(const SurvivorsField& field) {
   return std::ranges::any_of(field.content.bosses, [](const BossRule& boss) {
@@ -190,6 +202,10 @@ std::vector<MinigameTrophy> RecordSurvivors(MinigameRecord& record, const Surviv
   std::vector<MinigameTrophy> fresh;
   const SurvivorsField& field = run.field();
   const SurvivorsTally& tally = field.tally;
+  for (const NightTrophy& held : kNightTrophies) {
+    EarnMinigameTrophy(record, held.trophy, NightStepsOf(tally) >= held.steps, fresh);
+  }
+  if (facts.night_only) return fresh;
   const bool victory = tally.outcome == SurvivorsOutcome::kVictory;
   const bool no_card = field.hero.cards.empty();
   EarnMinigameTrophy(record, MinigameTrophy::kSurvivorsFiveMinutes, run.elapsed_ms() >= kHoldOutMs,

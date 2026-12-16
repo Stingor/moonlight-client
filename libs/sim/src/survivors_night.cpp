@@ -106,6 +106,8 @@ bool OpenNight(SurvivorsField& field) {
   }
   const NightRule& rule = field.rules->night;
   field.night.victory = field.tally;
+  field.night.victory_recap = field.recap;
+  field.night.victory_zeny = field.hero.zeny;
   field.night.open = true;
   field.night.random = core::Pcg32(field.start.seed, kNightStream);
   field.night.next_mini_boss_step = field.step + StepsOf(rule.mini_boss_every_ms);
