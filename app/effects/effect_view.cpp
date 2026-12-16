@@ -433,6 +433,7 @@ void EffectsInPlay::Forget() {
   drawn_.clear();
   behind_.clear();
   over_.clear();
+  laid_lots_.clear();
   just_sown_units_.clear();
   classes_.Forget();
 }

@@ -46,6 +46,20 @@ void BackdropEffects::DrawBehindActors(const ro::render::Camera& camera, float a
   PaintClassSpritesBehindActors(effects_, sprites, camera, aspect_ratio, fog, lighting);
 }
 
+void BackdropEffects::DrawUnderWater(const ro::render::Camera& camera, float aspect_ratio,
+                                     const ro::render::SceneFog& fog,
+                                     const ro::render::EffectLighting& lighting) {
+  if (!renderer_.has_value()) return;
+  renderer_->DrawUnderWater(camera, nodes_.WorldQuads(), aspect_ratio, fog, lighting);
+}
+
+ro::render::MirroredEffectsPaint BackdropEffects::MirrorInWater(
+    const ro::render::Camera& camera, float aspect_ratio, const ro::render::SceneFog& fog,
+    const ro::render::EffectLighting& lighting) {
+  if (!renderer_.has_value()) return {};
+  return MirrorEffects(effects_, nodes_, *renderer_, camera, aspect_ratio, fog, lighting);
+}
+
 void BackdropEffects::DrawMapEffects(const MapStage& stage, const ro::render::Camera& camera,
                                      float aspect_ratio, const ro::render::SceneFog& fog) {
   if (!renderer_.has_value()) {

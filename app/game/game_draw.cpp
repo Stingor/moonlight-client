@@ -424,20 +424,16 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
         ->Draw(camera_, (*pieces_.actor_models)->drawn(), aspect_ratio_, fog, sun,
                sky.light.daylight, points);
   }
-  // LES CORPS ET LEURS OMBRES laissent leur silhouette, que l'eau plonge et que les halos évitent.
+  // LES CORPS ET LEURS OMBRES laissent leur silhouette à l'eau et aux halos.
   paint(scene_actors_.drawn, ro::render::SpriteRenderer::DepthWrite::kOn, Silhouette::kLeft,
         /*shaded=*/true);
-  // LES CHARRETTES, juste après les corps et avant leurs voiles : une charrette
-  // derrière son maître s'y coupe, une charrette devant lui le couvre. Opaque,
-  // elle écrit sa profondeur comme un corps ; translucide, elle s'en abstient,
-  // comme le faucon.
+  // LES CHARRETTES, après les corps et avant leurs voiles : opaque, une charrette
+  // écrit sa profondeur comme un corps ; translucide, elle s'en abstient.
   paint(carts,
         settings_->options().graphics().summon_translucent()
             ? ro::render::SpriteRenderer::DepthWrite::kOff
             : ro::render::SpriteRenderer::DepthWrite::kOn,
         Silhouette::kLeft, /*shaded=*/true);
-  // LES SPRITES DE DÉCOR, comme les charrettes : les pleins écrivent leur
-  // profondeur, les translucides non.
   paint(pieces_.map_sprites->opaque(), ro::render::SpriteRenderer::DepthWrite::kOn,
         Silhouette::kLeft, /*shaded=*/true);
   paint(pieces_.map_sprites->translucent(), ro::render::SpriteRenderer::DepthWrite::kOff,
@@ -447,7 +443,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
         Silhouette::kIgnored, /*shaded=*/true);
   // 🔴 LA NAPPE D'EAU APRÈS LES CORPS, LEURS OMBRES ET LES CHARRETTES : éprouvée contre
   // la profondeur qu'ils ont écrite, elle recouvre ce qui est SOUS sa surface — les pieds
-  // de qui patauge, son ombre, les marques au sol. Puis cheminées et émetteurs, dessus.
+  // de qui patauge, son ombre, la part noyée des pointes. Puis cheminées, dessus.
+  effect_renderer_.DrawUnderWater(camera_, effect_nodes_->WorldQuads(), aspect_ratio_, fog,
+                                  effect_lighting);
   if (water_shown) {
     if (graphics.water_ripples()) {
       water_ripples_.Update(scene_actors_.drawn, stage_->scene.shore_foam.depth_map, now_ms);
@@ -455,7 +453,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
       water_ripples_.Clear();
     }
     water_.Draw(camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight,
-                water_ripples_.Gathered(now_ms));
+                water_ripples_.Gathered(now_ms),
+                MirrorEffects(*effects_, *effect_nodes_, effect_renderer_, camera_, aspect_ratio_,
+                              fog, effect_lighting));
   }
   DrawMapEffects();
   // LES HALOS ET LES RÉMANENCES, sur l'eau mais DERRIÈRE tout corps, dont ils évitent la

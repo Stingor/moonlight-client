@@ -30,6 +30,20 @@ void ArenaEffects::DrawBehindBodies(const ro::render::Camera& camera, float aspe
   PaintClassSpritesBehindActors(effects_, sprites, camera, aspect_ratio, fog, lighting);
 }
 
+void ArenaEffects::DrawUnderWater(const ro::render::Camera& camera, float aspect_ratio,
+                                  const ro::render::SceneFog& fog,
+                                  const ro::render::EffectLighting& lighting) {
+  if (!renderer_.has_value()) return;
+  renderer_->DrawUnderWater(camera, nodes_.WorldQuads(), aspect_ratio, fog, lighting);
+}
+
+ro::render::MirroredEffectsPaint ArenaEffects::MirrorInWater(
+    const ro::render::Camera& camera, float aspect_ratio, const ro::render::SceneFog& fog,
+    const ro::render::EffectLighting& lighting) {
+  if (!renderer_.has_value()) return {};
+  return MirrorEffects(effects_, nodes_, *renderer_, camera, aspect_ratio, fog, lighting);
+}
+
 void ArenaEffects::DrawAfterBodies(ro::render::SpriteRenderer& sprites,
                                    const ro::render::Camera& camera, float aspect_ratio,
                                    float viewport_width, float viewport_height,
@@ -51,7 +65,8 @@ void ArenaEffects::DrawAfterBodies(ro::render::SpriteRenderer& sprites,
                                 .viewport_width = viewport_width,
                                 .viewport_height = viewport_height,
                                 .fog = fog,
-                                .lighting = lighting};
+                                .lighting = lighting,
+                                .submerged_apart = true};
   PaintEffectsUnderStr(effects_, nodes_, painters);
   PaintStrEffects(effects_, nodes_, played, painters);
   effects_.SowRequestedEffects(world_, *stage_, *planner_, now_ms);

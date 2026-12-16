@@ -228,8 +228,10 @@ void LitStage::Paint(LitFrame& frame, const ro::render::Camera& camera, float as
                 frame.sun, frame.body_daylight, frame.points);
   // L'eau APRÈS les corps, comme dans la partie : elle plonge ce qui est sous sa
   // surface. Les effets de la carte passent dessus.
+  layers.DrawUnderWater(camera, aspect_ratio, frame);
   water_.Draw(camera, aspect_ratio, elapsed_ms, frame.fog,
-              frame.sky.light.tint * frame.sky.light.daylight);
+              frame.sky.light.tint * frame.sky.light.daylight, {},
+              layers.MirrorEffectsInWater(camera, aspect_ratio, frame));
   layers.DrawOverWater(camera, aspect_ratio, frame);
   // Les halos sur l'eau mais derrière tout corps, puis les voiles.
   sprites_.Draw(camera, actors.halos, aspect_ratio, SpriteRenderer::Blending::kOver,

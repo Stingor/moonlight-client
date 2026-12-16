@@ -189,7 +189,8 @@ void DrawEffectLayers(EffectsInPlay& effects, EffectNodesInPlay& nodes, ActorSou
                                 .viewport_width = viewport_width,
                                 .viewport_height = viewport_height,
                                 .fog = fog,
-                                .lighting = lighting};
+                                .lighting = lighting,
+                                .submerged_apart = true};
   PaintEffectsUnderStr(effects, nodes, painters);
   PaintStrEffects(effects, nodes, played, painters);
   // ET LES SONS DE LA TROUPE, juste après le battement qui les a fait avoir :

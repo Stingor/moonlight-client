@@ -9,6 +9,7 @@
 
 #include "ro/core/error.h"
 #include "ro/render/camera.h"
+#include "ro/render/effect_mirror.h"
 #include "ro/render/gl_program.h"
 #include "ro/render/gl_texture.h"
 #include "ro/render/point_lights.h"
@@ -18,6 +19,7 @@
 
 namespace ro::render {
 
+class WaterEffectMirror;
 class WaterSceneCopy;
 
 // Dessine la nappe d'eau d'une carte.
@@ -85,11 +87,13 @@ class WaterRenderer {
   // laissent de la lumière, canal par canal — `SceneLight::tint × daylight`,
   // le facteur qui assombrit le sol ; un en plein jour. `ripples` : les
   // anneaux de `WaterRipples::Gathered`, aucun par défaut ; au-delà de
-  // `kMaxWaterRipples`, les suivants ne se peignent pas. Sans nappe, ne dessine
-  // rien.
+  // `kMaxWaterRipples`, les suivants ne se peignent pas. `mirrored_effects`
+  // peint les effets que la nappe reflète ; il ne s'appelle que quand les
+  // reflets se peignent. Sans nappe, ne dessine rien.
   void Draw(const Camera& camera, float aspect_ratio, std::uint32_t elapsed_ms,
             const SceneFog& fog = SceneFog(), const glm::vec3& sky_light = glm::vec3(1.0F),
-            std::span<const glm::vec3> ripples = {}) const;
+            std::span<const glm::vec3> ripples = {},
+            const MirroredEffectsPaint& mirrored_effects = {}) const;
 
   [[nodiscard]] bool empty() const noexcept { return zones_.empty(); }
 
@@ -153,6 +157,14 @@ class WaterRenderer {
                                        const glm::mat4& view_projection) const;
   float reflection_ = 0.0F;
   mutable std::unique_ptr<WaterSceneCopy> scene_copy_;
+
+  // LES EFFETS RETOURNÉS, une image par niveau d'eau. Repeintes à chaque
+  // `Draw`, avant la nappe.
+  struct LevelMirror;
+  void PaintEffectMirrors(const Camera& camera, const MirroredEffectsPaint& paint) const;
+  // Lie l'image du niveau de `zone` ; faux quand aucun effet ne s'y reflète.
+  [[nodiscard]] bool BindEffectMirror(const WaterZoneMesh& zone) const;
+  mutable std::vector<LevelMirror> effect_mirrors_;
 };
 
 }  // namespace ro::render

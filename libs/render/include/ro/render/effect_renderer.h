@@ -120,7 +120,13 @@ struct DrawnWorldQuads {
   // LE LOT EST UN SOLIDE PLANTÉ DANS LE SOL — une pointe de terre, un éclat de
   // glace. Voir `EffectLotPaintsUnderNodeSprites`.
   bool planted_solid = false;
+  // LA HAUTEUR DE L'EAU où le lot est planté, en coordonnées du monde ; rien au
+  // sec. Elle le coupe en deux : voir `EffectRenderer::DrawUnderWater`.
+  std::optional<float> water_level;
 };
+
+// CE QU'UN DESSIN GARDE d'un lot que l'eau coupe.
+enum class EffectWaterSide : std::uint8_t { kWhole, kUnder, kOver };
 
 // Vrai quand le lot se peint AVANT les sprites des nœuds, qui passent donc
 // dessus : un solide planté dans le sol, dont le seau se vide sous les `.str`.
@@ -280,6 +286,20 @@ class EffectRenderer {
     }
   }
 
+  // PEINT LA PART NOYÉE des lots que l'eau coupe, et elle seule. 🔴 AVANT LA
+  // NAPPE, qui la voile alors comme elle voile les pieds d'un corps ; le reste
+  // se peint après elle, sous `kOver`. Sans cette coupe, un solide planté au
+  // fond paraîtrait posé sur l'eau : il n'écrit pas sa profondeur.
+  void DrawUnderWater(const Camera& camera, std::span<const DrawnWorldQuads> lots,
+                      float aspect_ratio, const SceneFog& fog, const EffectLighting& lighting);
+  void set_water_side(EffectWaterSide side) noexcept { water_side_ = side; }
+
+  // PEINT LES EFFETS RETOURNÉS sous le plan d'eau de hauteur `water_level`, tant
+  // qu'un niveau est posé : `Draw` et `DrawWorldQuads` n'en peignent que ce qui
+  // dépasse de l'eau, sans épreuve de profondeur, la couleur pesée par l'alpha.
+  // Rien : le monde à l'endroit. Voir `ro/render/effect_mirror.h`.
+  void set_mirror(std::optional<float> water_level) noexcept { mirror_level_ = water_level; }
+
   // Oublie les textures dont plus aucun effet joué ne se sert.
   void ForgetUnusedTextures();
   // OUBLIE TOUTES LES TEXTURES, rangées par chemin : le skin a changé, et un
@@ -308,6 +328,10 @@ class EffectRenderer {
   // la face éclairée est celle que voit `eye`.
   void PaintQuads(const glm::mat4& view_projection, const glm::vec3& eye, DepthTest depth_test,
                   const SceneFog& fog, const EffectLighting& lighting = EffectLighting());
+  // La matrice d'une vue, et l'œil d'où elle se prend : l'un et l'autre
+  // retournés quand un miroir est posé.
+  [[nodiscard]] glm::mat4 ViewProjectionOf(const Camera& camera, float aspect_ratio) const;
+  [[nodiscard]] glm::vec3 EyeOf(const Camera& camera) const;
   // Pose sur un quad la teinture de son effet, et le mélange qu'elle impose.
   static void Dye(PreparedQuad& prepared, const EffectDye& dye);
 
@@ -335,6 +359,8 @@ class EffectRenderer {
   std::vector<EffectPaintedQuad> painted_;
   std::vector<const GlTexture*> lot_textures_;
   EffectColorTally* tally_ = nullptr;
+  std::optional<float> mirror_level_;
+  EffectWaterSide water_side_ = EffectWaterSide::kWhole;
   std::vector<PreparedQuad> prepared_;
   std::vector<EffectVertex> vertices_;
 };

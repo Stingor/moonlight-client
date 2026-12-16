@@ -633,6 +633,10 @@ struct EffectScatterWorld {
   // Le client lit ici la hauteur du terrain, que nous portons
   // déjà sous le nom `WalkableHeightAt` — voir `terrain_mesh.h`.
   std::function<float(float world_x, float world_z)> ground_height;
+  // LA HAUTEUR DE L'EAU au-dessus d'un point du monde, ou rien au sec. VIDE
+  // quand personne ne sait répondre : rien ne se coupe alors à sa surface.
+  // Voir `WaterHeightAbove`.
+  std::function<std::optional<float>(float world_x, float world_z)> water_height;
   // ⚠ UNE SEULE CARTE ÉLARGIT LA DISPERSION, et le client la nomme en clair : il
   // compare le nom de la carte courante à « ecl_fild01.rsw » et double alors la
   // boîte où ses particules tombent. Le taire donnerait une nuée deux fois trop

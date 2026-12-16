@@ -1,6 +1,7 @@
 #include "ro/render/water_renderer.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string_view>
 #include <utility>
 
@@ -12,6 +13,7 @@
 #include "ro/render/water_ripples.h"
 
 #include "scene_glow.h"
+#include "water_effect_mirror.h"
 #include "water_scene_copy.h"
 
 namespace ro::render {
@@ -108,6 +110,11 @@ uniform float u_lava_glow;
 // La lumière que cette lave jette sur ses propres texels froids.
 uniform vec3 u_lava_ember;
 
+// LES EFFETS RETOURNÉS sous ce plan d'eau, et leur part dans l'image ; zéro
+// quand aucun ne se reflète. Voir `ro/render/effect_mirror.h`.
+uniform sampler2D u_effect_mirror;
+uniform float u_effect_share;
+
 layout(location = 0) out vec4 frag_color;
 // LA LUEUR, que le halo des effets relit : voir `BloomPass`. Seule une lave
 // qui éclaire l'a en écriture.
@@ -156,6 +163,18 @@ float RippleAt(vec2 point) {
     return min(sum, 1.0);
 }
 
+// L'image est peinte sous l'eau AU REPOS ; une vague qui monte de `v_wave`
+// remonte deux fois autant ce qu'elle reflète.
+vec4 EffectReflection() {
+    if (u_effect_share <= 0.0) {
+        return vec4(0.0);
+    }
+    vec3 at = vec3(v_world_xz.x, v_world_y + 2.0 * v_wave, v_world_xz.y);
+    vec4 clip = u_reflect_view_projection * vec4(at, 1.0);
+    vec4 seen = texture(u_effect_mirror, clip.xy / clip.w * 0.5 + 0.5);
+    return min(seen, vec4(1.0)) * u_effect_share;
+}
+
 void main() {
     // L'alpha vient du réglage, pas de la texture : les images d'eau sont des
     // JPEG, donc opaques. Sans lui, la nappe cacherait le fond au lieu de le
@@ -195,6 +214,9 @@ void main() {
     float blended = mix(opacity, 1.0, mirrored.a);
     // La couleur, déjà pesée de l'opacité que le mélange lui donnera.
     vec3 painted = fogged * opacity * (1.0 - mirrored.a) + mirrored.rgb * mirrored.a;
+    vec4 effects = EffectReflection();
+    blended = mix(blended, 1.0, effects.a);
+    painted = painted * (1.0 - effects.a) + effects.rgb;
     // Le brouillard éteint la lueur avec la lave qui la porte.
     vec3 glowing = surface * (heat * v_fog_kept);
     if (u_lava_glow > 0.0) {
@@ -202,6 +224,9 @@ void main() {
         // des texels chauds S'AJOUTE à l'image, et la lave ne cache rien de
         // plus que celle du client.
         frag_color = vec4(painted + glowing * kLavaEmission, blended);
+    } else if (u_effect_share > 0.0) {
+        // Déjà pesée, elle aussi : une lueur reflétée S'AJOUTE à l'image.
+        frag_color = vec4(painted, blended);
     } else {
         frag_color = vec4(painted / max(blended, kVisibleOpacityFloor), blended);
     }
@@ -216,7 +241,20 @@ void main() {
 constexpr std::size_t kShaderRippleSlots = 48;
 static_assert(kShaderRippleSlots == kMaxWaterRipples);
 
+// Les niveaux d'eau qui reflètent les effets dans une même image : les plus
+// proches de ce que vise la caméra. Les autres gardent le reflet du décor.
+constexpr std::size_t kMirroredLevels = 3;
+
+// L'axe vertical du fichier descend, celui de la scène monte.
+float RestHeightOf(const WaterZoneMesh& zone) { return -zone.settings.level; }
+
 }  // namespace
+
+struct WaterRenderer::LevelMirror {
+  WaterEffectMirror image;
+  float water_level = 0.0F;
+  bool shown = false;
+};
 
 WaterRenderer::WaterRenderer() = default;
 
@@ -236,7 +274,8 @@ WaterRenderer::WaterRenderer(WaterRenderer&& other) noexcept
       lava_tint_(std::move(other.lava_tint_)),
       lava_glow_shown_(other.lava_glow_shown_),
       reflection_(other.reflection_),
-      scene_copy_(std::move(other.scene_copy_)) {
+      scene_copy_(std::move(other.scene_copy_)),
+      effect_mirrors_(std::move(other.effect_mirrors_)) {
   other.vertex_array_ = 0;
   other.vertex_buffer_ = 0;
   other.foam_vertex_array_ = 0;
@@ -261,6 +300,7 @@ WaterRenderer& WaterRenderer::operator=(WaterRenderer&& other) noexcept {
     lava_glow_shown_ = other.lava_glow_shown_;
     reflection_ = other.reflection_;
     scene_copy_ = std::move(other.scene_copy_);
+    effect_mirrors_ = std::move(other.effect_mirrors_);
   }
   return *this;
 }
@@ -382,10 +422,14 @@ LavaLight WaterRenderer::LavaLightAt(std::uint32_t elapsed_ms) const {
 
 void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t elapsed_ms,
                          const SceneFog& fog, const glm::vec3& sky_light,
-                         std::span<const glm::vec3> ripples) const {
+                         std::span<const glm::vec3> ripples,
+                         const MirroredEffectsPaint& mirrored_effects) const {
   if (zones_.empty() || vertex_array_ == 0) {
     return;
   }
+
+  // AVANT TOUT ÉTAT DE LA NAPPE : ce dessin-là pose le sien.
+  PaintEffectMirrors(camera, mirrored_effects);
 
   glEnable(GL_DEPTH_TEST);
   // 🔴 LA PROFONDEUR SE LIT MAIS NE S'ÉCRIT PAS. La nappe est transparente :
@@ -442,6 +486,9 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
     program_.SetInt("u_depth_tint", depth_tinted && !lava ? 1 : 0);
     program_.SetInt("u_ripple_count", lava ? 0 : static_cast<int>(drawn_ripples.size()));
     program_.SetFloat("u_reflection", mirrored && !lava ? reflection_ : 0.0F);
+    const bool effects_mirrored = mirrored && !lava && BindEffectMirror(zone);
+    program_.SetFloat("u_effect_share",
+                      effects_mirrored ? reflection_ * water_reflection::kReflectionShare : 0.0F);
     // Les texels froids d'une lave qui éclaire prennent sa lueur.
     program_.SetFloat("u_lava_glow", glowing ? 1.0F : 0.0F);
     program_.SetVector3("u_lava_ember",
@@ -452,7 +499,8 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
     // 🔴 SEULE UNE LAVE QUI ÉCLAIRE OUVRE LA LUEUR DE LA SCÈNE : une eau y
     // écrirait du noir, et voilerait le halo de ce qui luit derrière elle.
     const bool glow_open = glowing && scene_glow::Open();
-    if (glowing) {
+    const bool weighed = glowing || effects_mirrored;
+    if (weighed) {
       // Sa couleur sort déjà pesée de son opacité, sa lueur ajoutée : le
       // mélange la prend telle quelle. L'alpha de la cible se mêle comme
       // celui d'une eau.
@@ -460,7 +508,7 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
     }
     glDrawArrays(GL_TRIANGLES, static_cast<GLint>(zone.first_vertex),
                  static_cast<GLsizei>(zone.vertex_count));
-    if (glowing) {
+    if (weighed) {
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     }
     if (glow_open) {
@@ -476,6 +524,54 @@ void WaterRenderer::Draw(const Camera& camera, float aspect_ratio, std::uint32_t
 
   glDepthMask(GL_TRUE);
   glDisable(GL_BLEND);
+}
+
+void WaterRenderer::PaintEffectMirrors(const Camera& camera,
+                                       const MirroredEffectsPaint& paint) const {
+  for (LevelMirror& mirror : effect_mirrors_) {
+    mirror.shown = false;
+  }
+  GLint scene = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &scene);
+  // LES MÊMES CONDITIONS QUE LE REFLET DU DÉCOR : voir `PrepareReflection`.
+  if (!paint || reflection_ <= 0.0F || camera.orthographic() || scene == 0) {
+    return;
+  }
+  std::vector<float> levels;
+  for (const WaterZoneMesh& zone : zones_) {
+    if (!GlowOf(zone.settings.type).lava()) {
+      levels.push_back(RestHeightOf(zone));
+    }
+  }
+  std::ranges::sort(levels, {}, [&camera](float level) {
+    return std::pair(std::abs(level - camera.look_at.y), level);
+  });
+  const auto repeated = std::ranges::unique(levels);
+  levels.erase(repeated.begin(), repeated.end());
+  levels.resize(std::min(levels.size(), kMirroredLevels));
+  if (effect_mirrors_.size() < levels.size()) {
+    effect_mirrors_.resize(levels.size());
+  }
+  for (std::size_t rank = 0; rank < levels.size(); ++rank) {
+    LevelMirror& mirror = effect_mirrors_[rank];
+    mirror.water_level = levels[rank];
+    mirror.shown = mirror.image.Paint(levels[rank], paint);
+  }
+}
+
+bool WaterRenderer::BindEffectMirror(const WaterZoneMesh& zone) const {
+  const auto found = std::ranges::find_if(effect_mirrors_, [&zone](const LevelMirror& mirror) {
+    return mirror.shown && mirror.water_level == RestHeightOf(zone);
+  });
+  if (found == effect_mirrors_.end()) {
+    return false;
+  }
+  constexpr int kEffectMirrorUnit = 4;
+  glActiveTexture(GL_TEXTURE0 + kEffectMirrorUnit);
+  glBindTexture(GL_TEXTURE_2D, found->image.texture());
+  glActiveTexture(GL_TEXTURE0);
+  program_.SetInt("u_effect_mirror", kEffectMirrorUnit);
+  return true;
 }
 
 bool WaterRenderer::PrepareReflection(const Camera& camera, float aspect_ratio,

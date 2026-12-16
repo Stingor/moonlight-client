@@ -180,6 +180,10 @@ class BackdropScene : private LitLayers {
   // LES EFFETS DE LA VILLE, à leur place dans la séquence de la scène éclairée.
   void DrawBehindBodies(const ro::render::Camera& camera, float aspect_ratio,
                         const LitFrame& frame) override;
+  void DrawUnderWater(const ro::render::Camera& camera, float aspect_ratio,
+                      const LitFrame& frame) override;
+  [[nodiscard]] ro::render::MirroredEffectsPaint MirrorEffectsInWater(
+      const ro::render::Camera& camera, float aspect_ratio, const LitFrame& frame) override;
   void DrawOverWater(const ro::render::Camera& camera, float aspect_ratio,
                      const LitFrame& frame) override;
 

@@ -1,0 +1,97 @@
+#include "water_effect_mirror.h"
+
+#include <algorithm>
+#include <array>
+#include <utility>
+
+#include <glad/glad.h>
+
+namespace ro::render {
+namespace {
+
+// L'image est réduite de moitié : l'eau brouille ce qu'elle reflète, et les
+// effets s'y repeignent à quatre fois moins de pixels.
+constexpr int kReduction = 2;
+
+}  // namespace
+
+WaterEffectMirror::WaterEffectMirror(WaterEffectMirror&& other) noexcept {
+  *this = std::move(other);
+}
+
+WaterEffectMirror& WaterEffectMirror::operator=(WaterEffectMirror&& other) noexcept {
+  if (this != &other) {
+    Release();
+    texture_ = std::exchange(other.texture_, 0);
+    framebuffer_ = std::exchange(other.framebuffer_, 0);
+    width_ = std::exchange(other.width_, 0);
+    height_ = std::exchange(other.height_, 0);
+  }
+  return *this;
+}
+
+WaterEffectMirror::~WaterEffectMirror() { Release(); }
+
+void WaterEffectMirror::Release() noexcept {
+  if (texture_ != 0) {
+    glDeleteTextures(1, &texture_);
+    texture_ = 0;
+  }
+  if (framebuffer_ != 0) {
+    glDeleteFramebuffers(1, &framebuffer_);
+    framebuffer_ = 0;
+  }
+  width_ = 0;
+  height_ = 0;
+}
+
+bool WaterEffectMirror::EnsureTarget(int width, int height) {
+  if (width == width_ && height == height_ && framebuffer_ != 0) {
+    return true;
+  }
+  Release();
+  GLint bound = 0;
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+  glGenTextures(1, &texture_);
+  glBindTexture(GL_TEXTURE_2D, texture_);
+  // EN FLOTTANTS : des lueurs qui s'ajoutent passent un avant que la nappe ne
+  // les pèse.
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_HALF_FLOAT, nullptr);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(bound));
+  glGenFramebuffers(1, &framebuffer_);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer_);
+  glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture_, 0);
+  if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+    Release();
+    return false;
+  }
+  width_ = width;
+  height_ = height;
+  return true;
+}
+
+bool WaterEffectMirror::Paint(float water_level, const MirroredEffectsPaint& paint) {
+  GLint scene = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &scene);
+  std::array<GLint, 4> viewport{};
+  glGetIntegerv(GL_VIEWPORT, viewport.data());
+  const int width = std::max(viewport[2] / kReduction, 1);
+  const int height = std::max(viewport[3] / kReduction, 1);
+  bool painted = false;
+  if (EnsureTarget(width, height)) {
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer_);
+    glViewport(0, 0, width, height);
+    constexpr std::array<GLfloat, 4> kNothing = {0.0F, 0.0F, 0.0F, 0.0F};
+    glClearBufferfv(GL_COLOR, 0, kNothing.data());
+    painted = paint(water_level);
+  }
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(scene));
+  glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+  return painted;
+}
+
+}  // namespace ro::render

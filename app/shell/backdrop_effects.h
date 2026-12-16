@@ -10,6 +10,7 @@
 #include "ro/formats/rsw.h"
 #include "ro/render/camera.h"
 #include "ro/render/effect_catalog.h"
+#include "ro/render/effect_mirror.h"
 #include "ro/render/effect_renderer.h"
 #include "ro/render/ground_quad_renderer.h"
 #include "ro/render/map_effects.h"
@@ -60,6 +61,14 @@ class BackdropEffects {
   void DrawBehindActors(const ro::render::Camera& camera, float aspect_ratio,
                         const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting,
                         ro::render::SpriteRenderer& sprites);
+
+  // La part noyée des solides de l'image précédente, à peindre avant l'eau.
+  void DrawUnderWater(const ro::render::Camera& camera, float aspect_ratio,
+                      const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting);
+  // Les effets de l'image précédente, que l'eau reflète. Voir `MirrorEffects`.
+  [[nodiscard]] ro::render::MirroredEffectsPaint MirrorInWater(
+      const ro::render::Camera& camera, float aspect_ratio, const ro::render::SceneFog& fog,
+      const ro::render::EffectLighting& lighting);
 
   // APRÈS LES PASSANTS ET L'EAU : les effets que la carte pose — émetteurs,
   // fumées, vent —, par-dessus la nappe comme dans la partie.

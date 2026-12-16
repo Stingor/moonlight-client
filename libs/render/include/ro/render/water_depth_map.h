@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -65,6 +66,15 @@ struct WaterDepthMap {
                                                std::span<const std::uint8_t> invisible_tiles,
                                                std::int32_t ground_subdivisions,
                                                std::int32_t margin_cubes);
+
+// LA HAUTEUR DE LA NAPPE AU REPOS au-dessus d'un point du monde, ou rien quand
+// il est au sec. `ground_height` est celle du sol en ce point. La grille dit
+// qu'il y a de l'eau ; la hauteur est celle de la zone la plus proche de ce
+// qu'elle mesure.
+[[nodiscard]] std::optional<float> WaterHeightAbove(const WaterDepthMap& map,
+                                                    std::span<const WaterZoneMesh> zones,
+                                                    float ground_height, float world_x,
+                                                    float world_z);
 
 // LA HAUTEUR DU SOL PLAT en un point d'un cube, dans le sens du fichier : les
 // deux triangles du terrain, coupés par la diagonale qui va du coin du fond à

@@ -1,6 +1,7 @@
 #include "ro/render/water_depth_map.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <optional>
 
@@ -107,6 +108,27 @@ WaterDepthMap BuildWaterDepthMap(const GndMap& gnd, const WaterCover& cover,
     }
   }
   return map;
+}
+
+std::optional<float> WaterHeightAbove(const WaterDepthMap& map,
+                                      std::span<const WaterZoneMesh> zones, float ground_height,
+                                      float world_x, float world_z) {
+  if (map.empty() || zones.empty()) {
+    return std::nullopt;
+  }
+  const float depth = map.At(
+      static_cast<std::int32_t>(std::lround(world_x / kWaterDepthSpacing)),
+      static_cast<std::int32_t>(std::lround((map.row_zero_z - world_z) / kWaterDepthSpacing)));
+  // Écrit ainsi, un trou de la carte — NaN — est au sec.
+  if (!(depth > 0.0F)) {
+    return std::nullopt;
+  }
+  const float measured = ground_height + depth;
+  // L'axe vertical du fichier descend, celui du monde monte.
+  const auto gap = [measured](const WaterZoneMesh& zone) {
+    return std::abs(-zone.settings.level - measured);
+  };
+  return -std::ranges::min_element(zones, {}, gap)->settings.level;
 }
 
 formats::Image WaterDepthImage(const WaterDepthMap& map) {

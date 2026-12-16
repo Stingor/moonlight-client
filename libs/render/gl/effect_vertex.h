@@ -9,6 +9,9 @@
 
 namespace ro::render {
 
+// Un quad que l'eau ne coupe pas : plus bas que tout.
+inline constexpr float kNoWaterLevel = -1.0e9F;
+
 // UN SOMMET D'EFFET, tel que le tampon du renderer le porte : les attributs de
 // ses nuanceurs, dans l'ordre de leurs emplacements.
 struct EffectRenderer::EffectVertex {
@@ -21,6 +24,8 @@ struct EffectRenderer::EffectVertex {
   float affine = 0.0F;
   // Voir `a_lit`.
   float lit = 0.0F;
+  // Voir `a_water_level`.
+  float water_level = kNoWaterLevel;
 };
 
 }  // namespace ro::render

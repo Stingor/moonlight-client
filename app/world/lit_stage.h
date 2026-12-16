@@ -12,6 +12,7 @@
 #include "ro/core/error.h"
 #include "ro/mapedit/map_edit.h"
 #include "ro/render/camera.h"
+#include "ro/render/effect_mirror.h"
 #include "ro/render/effect_renderer.h"
 #include "ro/render/map_sky.h"
 #include "ro/render/model_renderer.h"
@@ -106,6 +107,16 @@ class LitLayers {
   // eux.
   virtual void DrawBehindBodies(const ro::render::Camera& camera, float aspect_ratio,
                                 const LitFrame& frame) = 0;
+  // Après les corps, avant l'eau qui les voile : la part noyée des solides
+  // plantés. Voir `ro::render::EffectRenderer::DrawUnderWater`.
+  virtual void DrawUnderWater(const ro::render::Camera& /*camera*/, float /*aspect_ratio*/,
+                              const LitFrame& /*frame*/) {}
+  // CE QUE L'EAU REFLÈTE de ses effets : rien par défaut. ⚠ Le peintre rendu ne
+  // sert que le temps de la nappe, et peut prêter `camera` et `frame`.
+  [[nodiscard]] virtual ro::render::MirroredEffectsPaint MirrorEffectsInWater(
+      const ro::render::Camera& /*camera*/, float /*aspect_ratio*/, const LitFrame& /*frame*/) {
+    return {};
+  }
   // Sur l'eau, avant les halos : les effets de la carte.
   virtual void DrawOverWater(const ro::render::Camera& camera, float aspect_ratio,
                              const LitFrame& frame) = 0;

@@ -152,6 +152,19 @@ void BackdropScene::DrawBehindBodies(const ro::render::Camera& camera, float asp
   }
 }
 
+void BackdropScene::DrawUnderWater(const ro::render::Camera& camera, float aspect_ratio,
+                                   const LitFrame& frame) {
+  if (effects_.has_value()) {
+    effects_->DrawUnderWater(camera, aspect_ratio, frame.fog, frame.effect_lighting());
+  }
+}
+
+ro::render::MirroredEffectsPaint BackdropScene::MirrorEffectsInWater(
+    const ro::render::Camera& camera, float aspect_ratio, const LitFrame& frame) {
+  if (!effects_.has_value()) return {};
+  return effects_->MirrorInWater(camera, aspect_ratio, frame.fog, frame.effect_lighting());
+}
+
 void BackdropScene::DrawOverWater(const ro::render::Camera& camera, float aspect_ratio,
                                   const LitFrame& frame) {
   if (effects_.has_value()) {

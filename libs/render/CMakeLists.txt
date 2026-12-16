@@ -597,6 +597,7 @@ add_library(ro_render STATIC
     src/skill_unit_lookup.cpp
     src/effect_command.cpp
     src/effect_laid.cpp
+    src/effect_mirror.cpp
     src/effect_scene.cpp
     src/emotion.cpp
     src/sprite_catalog.cpp
@@ -693,6 +694,7 @@ add_library(ro_render_gl STATIC
     gl/sun_shadow_pass.cpp
     gl/terrain_renderer.cpp
     gl/void_shade.cpp
+    gl/water_effect_mirror.cpp
     gl/water_renderer.cpp
     gl/water_renderer_foam.cpp
     gl/water_scene_copy.cpp)

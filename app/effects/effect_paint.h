@@ -5,6 +5,7 @@
 
 #include "ro/render/camera.h"
 #include "ro/render/effect_lights.h"
+#include "ro/render/effect_mirror.h"
 #include "ro/render/effect_renderer.h"
 #include "ro/render/effect_track_motion.h"
 #include "ro/render/ground_quad_renderer.h"
@@ -47,6 +48,9 @@ struct EffectPainters {
   ro::render::SceneFog fog;
   // La lumière de la matière des effets : voir `ro::render::EffectLighting`.
   ro::render::EffectLighting lighting;
+  // L'appelant a-t-il peint la part noyée des solides avant la nappe, par
+  // `EffectRenderer::DrawUnderWater` ? Elle ne se repeint alors pas.
+  bool submerged_apart = false;
 };
 
 // Ce qui passe SOUS les fichiers `.str`.
@@ -66,6 +70,17 @@ void PaintStrEffects(EffectsInPlay& effects, EffectNodesInPlay& nodes,
 // Le reste : les quads du monde tardifs, les cases de terrain, ce qui passe
 // par-dessus tout, et ce qui se peint en pixels d'écran.
 void PaintEffectsLast(EffectsInPlay& effects, EffectNodesInPlay& nodes, const EffectPainters& to);
+
+// CE QUE L'EAU REFLÈTE DES EFFETS : les fichiers `.str` des trois files et les
+// quads du monde, dans l'ordre où ils se peignent à l'endroit. L'eau se peint
+// avant eux : ce sont donc ceux de l'image précédente. ⚠ Ni les sprites, ni les
+// flammes, ni les cases de terrain, ni les quads d'écran.
+//
+// ⚠ TOUT EST PRÊTÉ, le temps du dessin de la nappe.
+[[nodiscard]] ro::render::MirroredEffectsPaint MirrorEffects(
+    const EffectsInPlay& effects, const EffectNodesInPlay& nodes,
+    ro::render::EffectRenderer& renderer, const ro::render::Camera& camera, float aspect_ratio,
+    const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting);
 
 // LES LUMIÈRES DES EFFETS que cette image vient de peindre, rangées dans `out`
 // qu'elle vide d'abord : les fichiers des trois files, ce qu'une méthode nommée

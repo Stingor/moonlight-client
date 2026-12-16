@@ -11,6 +11,7 @@
 #include "ro/render/effect_render_word.h"
 #include "ro/render/ground_quad.h"
 #include "ro/render/terrain_mesh.h"
+#include "ro/render/water_depth_map.h"
 
 namespace moonclient {
 
@@ -111,7 +112,10 @@ void PaintWorldQuads(std::span<const ro::render::DrawnWorldQuads> lots, const Ef
     }
   }
   if (!kept.empty()) {
+    to.effects->set_water_side(to.submerged_apart ? ro::render::EffectWaterSide::kOver
+                                                  : ro::render::EffectWaterSide::kWhole);
     to.effects->DrawWorldQuads(*to.camera, kept, to.aspect_ratio, to.fog, to.lighting);
+    to.effects->set_water_side(ro::render::EffectWaterSide::kWhole);
   }
 }
 
@@ -127,6 +131,11 @@ ro::render::EffectScatterWorld EffectScatterWorldOf(const MapStage& stage) {
     const std::array<float, 2> cellule =
         ro::render::FractionalCellAt(stage.scene.gnd, world_x, world_z);
     return GroundPositionAt(stage, cellule[0], cellule[1])[1];
+  };
+  node_world.water_height = [&stage](float world_x, float world_z) {
+    return ro::render::WaterHeightAbove(
+        stage.scene.shore_foam.depth_map, stage.scene.water.zones,
+        ro::render::GroundHeightAt(stage.scene.gnd, world_x, world_z), world_x, world_z);
   };
   // ET LA CARTE QUI ÉLARGIT LES DISPERSIONS, que le client nomme en clair : il
   // compare le nom courant à « ecl_fild01.rsw » et double alors la boîte où ses
@@ -229,6 +238,41 @@ void PaintEffectsLast(EffectsInPlay& effects, EffectNodesInPlay& nodes, const Ef
       !screen.empty()) {
     to.effects->DrawScreenQuads(screen, to.viewport_width, to.viewport_height);
   }
+}
+
+ro::render::MirroredEffectsPaint MirrorEffects(const EffectsInPlay& effects,
+                                               const EffectNodesInPlay& nodes,
+                                               ro::render::EffectRenderer& renderer,
+                                               const ro::render::Camera& camera, float aspect_ratio,
+                                               const ro::render::SceneFog& fog,
+                                               const ro::render::EffectLighting& lighting) {
+  return [&effects, &nodes, &renderer, &camera, aspect_ratio, &fog, lighting](float water_level) {
+    const std::span<const ro::render::DrawnEffect> behind = effects.DrawnBehindActors();
+    const std::span<const ro::render::DrawnEffect> among = effects.DrawnAmongActors();
+    const std::span<const ro::render::DrawnEffect> over = effects.DrawnOverEverything();
+    const std::span<const ro::render::DrawnWorldQuads> laid = effects.LaidOnGround();
+    const std::span<const ro::render::DrawnWorldQuads> quads = nodes.WorldQuads();
+    if (behind.empty() && among.empty() && over.empty() && laid.empty() && quads.empty()) {
+      return false;
+    }
+    EffectPainters to;
+    to.effects = &renderer;
+    to.camera = &camera;
+    to.aspect_ratio = aspect_ratio;
+    to.fog = fog;
+    to.lighting = lighting;
+    renderer.set_mirror(water_level);
+    renderer.Draw(camera, behind, aspect_ratio);
+    PaintWorldQuads(laid, to, true);
+    PaintWorldQuads(quads, to, true, UnderStrLots::kPlantedSolids);
+    PaintWorldQuads(quads, to, true);
+    renderer.Draw(camera, among, aspect_ratio);
+    PaintWorldQuads(laid, to, false);
+    PaintWorldQuads(quads, to, false);
+    renderer.Draw(camera, over, aspect_ratio);
+    renderer.set_mirror(std::nullopt);
+    return true;
+  };
 }
 
 void GatherEffectLights(EffectsInPlay& effects, const EffectNodesInPlay& nodes,

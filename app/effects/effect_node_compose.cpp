@@ -648,6 +648,11 @@ std::span<const ro::render::DrawnActor> EffectNodesInPlay::Drawn(std::uint32_t n
       world_quads_.back().dye =
           draw_gate_.HatDyeFor(pooled.sown_by_effect_id, pooled.anchor_id, pooled.from_hat);
       world_quads_.back().planted_solid = pooled.shape == ro::render::PooledNodeShape::kCrossSpikes;
+      if (const auto& water_height = pool_.world().water_height;
+          water_height && world_quads_.back().planted_solid) {
+        world_quads_.back().water_level =
+            water_height(pooled.ground_position.x, pooled.ground_position.z);
+      }
       continue;
     }
     // LA FLAMME CALCULÉE prend la place du sprite : le nœud d'une torche ne rend

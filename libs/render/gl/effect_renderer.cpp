@@ -14,6 +14,7 @@
 #include "ro/core/log.h"
 #include "ro/render/dye_shader.h"
 #include "ro/render/effect_laid.h"
+#include "ro/render/effect_mirror.h"
 #include "ro/render/effect_panel_depth.h"
 #include "ro/render/effect_quad_depth.h"
 #include "ro/render/effect_render_word.h"
@@ -25,65 +26,12 @@
 #include "ro/render/sprite_billboard.h"
 #include "ro/render/sun_shadow_map.h"
 
+#include "effect_blend.h"
 #include "effect_vertex.h"
 #include "scene_glow.h"
 
 namespace ro::render {
 namespace {
-
-// Les facteurs de mélange de Direct3D, dans l'ordre de D3DBLEND. Le fichier les
-// porte tels quels ; la traduction est ici, et nulle part ailleurs.
-constexpr std::int32_t kBlendZero = 1;
-constexpr std::int32_t kBlendOne = 2;
-constexpr std::int32_t kBlendSourceColor = 3;
-constexpr std::int32_t kBlendInverseSourceColor = 4;
-constexpr std::int32_t kBlendSourceAlpha = 5;
-constexpr std::int32_t kBlendInverseSourceAlpha = 6;
-constexpr std::int32_t kBlendDestinationAlpha = 7;
-constexpr std::int32_t kBlendInverseDestinationAlpha = 8;
-constexpr std::int32_t kBlendDestinationColor = 9;
-constexpr std::int32_t kBlendInverseDestinationColor = 10;
-constexpr std::int32_t kBlendSourceAlphaSaturate = 11;
-
-// Le facteur OpenGL d'un facteur Direct3D.
-//
-// ⚠ L'ALPHA DE LA DESTINATION vaut UN, et son inverse ZÉRO. Ce n'est pas une
-// approximation : la scène est peinte sur une cible OPAQUE, et c'est la même
-// condition qui fait du couple dominant des fichiers — source par son alpha,
-// destination par l'alpha du fond — une addition, c'est-à-dire le halo des
-// effets du jeu. Poser les constantes plutôt que GL_DST_ALPHA rend le résultat
-// indépendant de l'existence d'un canal alpha dans le tampon d'image, et de ce
-// que les acteurs y ont écrit avant nous.
-GLenum BlendFactorOf(std::int32_t blend, GLenum fallback) {
-  switch (blend) {
-    case kBlendZero:
-      return GL_ZERO;
-    case kBlendOne:
-      return GL_ONE;
-    case kBlendSourceColor:
-      return GL_SRC_COLOR;
-    case kBlendInverseSourceColor:
-      return GL_ONE_MINUS_SRC_COLOR;
-    case kBlendSourceAlpha:
-      return GL_SRC_ALPHA;
-    case kBlendInverseSourceAlpha:
-      return GL_ONE_MINUS_SRC_ALPHA;
-    case kBlendDestinationAlpha:
-      return GL_ONE;
-    case kBlendInverseDestinationAlpha:
-      return GL_ZERO;
-    case kBlendDestinationColor:
-      return GL_DST_COLOR;
-    case kBlendInverseDestinationColor:
-      return GL_ONE_MINUS_DST_COLOR;
-    case kBlendSourceAlphaSaturate:
-      return GL_SRC_ALPHA_SATURATE;
-    default:
-      // Zéro n'est pas un facteur de Direct3D : c'est ce que laisse une clé
-      // d'interpolation, et le fichier ne dit alors rien du mélange.
-      return fallback;
-  }
-}
 
 // Les facteurs qu'un fichier tait : une addition, que l'alpha de la source pèse.
 constexpr GLenum kSilentSourceBlend = GL_SRC_ALPHA;
@@ -105,6 +53,8 @@ layout(location = 5) in float a_affine;
 // Zéro pour une lueur, un pour un SOLIDE, deux pour une IMAGE : voir
 // `EffectLighting` et `EffectQuadFacesCamera`.
 layout(location = 6) in float a_lit;
+// La hauteur d'eau où le quad se coupe : voir `EffectWaterSide`.
+layout(location = 7) in float a_water_level;
 
 uniform mat4 u_view_projection;
 
@@ -114,8 +64,10 @@ flat out float v_affine;
 out vec4 v_tint;
 out float v_fog_kept;
 flat out float v_lit;
+flat out float v_water_level;
 
 void main() {
+    v_water_level = a_water_level;
     v_lit = a_lit;
     v_world_position = a_position;
     // Les sommets ne portent pas de normale : le décalage se fait vers le ciel.
@@ -153,12 +105,16 @@ flat in float v_affine;
 in vec4 v_tint;
 in float v_fog_kept;
 flat in float v_lit;
+flat in float v_water_level;
 
 uniform sampler2D u_texture;
 // La position de la caméra : la face éclairée est celle qu'elle voit.
 uniform vec3 u_eye;
 // Ce que l'ombre du soleil laisse à une image : voir `SunShadowView::sprite_shade`.
 uniform vec3 u_sun_shade;
+// Ce qui se garde autour de la hauteur d'eau : un au-dessus, moins un
+// au-dessous, zéro pour tout.
+uniform float u_water_side;
 
 layout(location = 0) out vec4 frag_color;
 // LA LUEUR, que le halo des effets relit : voir `BloomPass`. Elle reçoit la
@@ -175,7 +131,7 @@ void main() {
     vec4 color = texture(u_texture, uv) * v_tint;
     // La teinture d'un effet de chapeau : voir `dye_shader.h`.
     color = Dyed(color);
-    if (color.a < kAlphaReference) {
+    if (color.a < kAlphaReference || u_water_side * (v_world_position.y - v_water_level) < 0.0) {
         discard;
     }
     vec3 light = vec3(1.0);
@@ -203,6 +159,7 @@ constexpr std::size_t kVerticesPerQuad = 6;
 
 // L'emplacement de `a_lit`, et ses trois valeurs.
 constexpr GLuint kLitAttribute = 6;
+constexpr GLuint kWaterLevelAttribute = 7;
 constexpr float kLitGlow = 0.0F;
 constexpr float kLitSolid = 1.0F;
 constexpr float kLitPicture = 2.0F;
@@ -265,6 +222,17 @@ void EffectRenderer::Dye(PreparedQuad& prepared, const EffectDye& dye) {
   }
 }
 
+glm::mat4 EffectRenderer::ViewProjectionOf(const Camera& camera, float aspect_ratio) const {
+  const glm::mat4 upright = camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix();
+  return mirror_level_.has_value() ? upright * MirrorAcrossWater(*mirror_level_) : upright;
+}
+
+glm::vec3 EffectRenderer::EyeOf(const Camera& camera) const {
+  glm::vec3 eye = camera.Position();
+  if (mirror_level_.has_value()) eye.y = 2.0F * *mirror_level_ - eye.y;
+  return eye;
+}
+
 // Commun aux trois entrées, et il faut qu'il le soit : ce qui suit — la
 // profondeur qu'on n'éprouve pas, le mélange par quad, la remise en état — est
 // une décision, et la dédoubler la ferait diverger au premier changement.
@@ -296,7 +264,7 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, const glm::vec
   // L'écriture reste COUPÉE : ces quads sont mélangés, et deux d'entre eux qui
   // se croisent doivent se voir l'un l'autre. C'est le tri par profondeur qui
   // les ordonne entre eux — voir `EffectWorldQuadsBackToFront`.
-  if (depth_test == DepthTest::kOn) {
+  if (depth_test == DepthTest::kOn && !mirror_level_.has_value()) {
     glEnable(GL_DEPTH_TEST);
   } else {
     glDisable(GL_DEPTH_TEST);
@@ -310,6 +278,9 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, const glm::vec
   program_.SetInt("u_texture", 0);
   SetFogUniforms(program_, fog);
   program_.SetVector3("u_eye", eye);
+  const bool over = mirror_level_.has_value() || water_side_ == EffectWaterSide::kOver;
+  const bool under = !over && water_side_ == EffectWaterSide::kUnder;
+  program_.SetFloat("u_water_side", over ? 1.0F : under ? -1.0F : 0.0F);
   SetSceneLightUniforms(program_, lighting.light);
   SetSunShadowUniforms(program_, lighting.sun, SunShadowLayer::kWorld);
   program_.SetVector3("u_sun_shade", lighting.sun.sprite_shade);
@@ -339,7 +310,11 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, const glm::vec
       SetDyeUniforms(program_, dye_set, darkened_set);
     }
     prepared_[first].texture->Bind(0);
-    glBlendFunc(prepared_[first].blend_source, prepared_[first].blend_destination);
+    if (mirror_level_.has_value()) {
+      BlendIntoMirror(prepared_[first].blend_source, prepared_[first].blend_destination);
+    } else {
+      glBlendFunc(prepared_[first].blend_source, prepared_[first].blend_destination);
+    }
     if (glowing) {
       const GLboolean adds = prepared_[first].blend_destination == GL_ONE ? GL_TRUE : GL_FALSE;
       glColorMaski(scene_glow::kDrawBuffer, adds, adds, adds, adds);
@@ -471,6 +446,9 @@ core::Result<EffectRenderer> EffectRenderer::Create() {
   glEnableVertexAttribArray(kLitAttribute);
   glVertexAttribPointer(kLitAttribute, 1, GL_FLOAT, GL_FALSE, stride,
                         reinterpret_cast<void*>(offsetof(EffectVertex, lit)));
+  glEnableVertexAttribArray(kWaterLevelAttribute);
+  glVertexAttribPointer(kWaterLevelAttribute, 1, GL_FLOAT, GL_FALSE, stride,
+                        reinterpret_cast<void*>(offsetof(EffectVertex, water_level)));
   glBindVertexArray(0);
   return renderer;
 }
@@ -512,7 +490,7 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
     return;
   }
   const BillboardBasis basis = MakeBillboardBasis(camera);
-  const glm::vec3 eye = camera.Position();
+  const glm::vec3 eye = EyeOf(camera);
   // Le relèvement suit l'axe du PANNEAU, et non la verticale du monde : les
   // coins d'un effet sont posés dans ce repère-là, et le relever autrement le
   // décalerait dès que la caméra s'incline.
@@ -555,7 +533,7 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
       if (drawn->dye.has_value()) {
         Dye(prepared, *drawn->dye);
       }
-      if (tally_ != nullptr && tally_->Counts(drawn->dye)) {
+      if (tally_ != nullptr && !mirror_level_.has_value() && tally_->Counts(drawn->dye)) {
         tally_->Add(loaded.textures[quad.texture], quad.tint);
       }
       prepared_.push_back(prepared);
@@ -567,7 +545,13 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
       std::array<glm::vec2, 4> pixels = quad.corners;
       ShapeStandingEffectCorners(pixels, drawn->lift_pixels, drawn->spin_degrees, drawn->scale,
                                  drawn->flip_x, drawn->flip_y);
-      const std::array<glm::vec3, 4> corners = BillboardCorners(pixels, anchor, basis);
+      std::array<glm::vec3, 4> corners = BillboardCorners(pixels, anchor, basis);
+      if (mirror_level_.has_value()) {
+        for (glm::vec3& corner : corners) {
+          corner =
+              StandOnSightLine(corner, camera.Position(), drawn->ground_position, basis.forward);
+        }
+      }
       // ⚠ La profondeur d'un effet est celle de son PANNEAU, et pas celle d'un
       // acteur : on ne lui applique pas BillboardDepthCorners.
       //
@@ -587,9 +571,12 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
       for (glm::vec2& corner : pixels_from_ground) {
         corner.y -= drawn->lift_pixels;
       }
-      const std::array<glm::vec3, 4> depth_corners = EffectAheadOfBearerDepthCorners(
-          EffectPanelDepthCorners(corners, drawn->ground_position, eye, basis.forward),
-          pixels_from_ground, drawn->ground_position, eye, basis);
+      const std::array<glm::vec3, 4> depth_corners =
+          mirror_level_.has_value()
+              ? corners
+              : EffectAheadOfBearerDepthCorners(
+                    EffectPanelDepthCorners(corners, drawn->ground_position, eye, basis.forward),
+                    pixels_from_ground, drawn->ground_position, eye, basis);
       const std::array<glm::vec2, 4> texture_uv = {
           glm::vec2{quad.uv_min.x, quad.uv_min.y}, glm::vec2{quad.uv_max.x, quad.uv_min.y},
           glm::vec2{quad.uv_max.x, quad.uv_max.y}, glm::vec2{quad.uv_min.x, quad.uv_max.y}};
@@ -602,13 +589,13 @@ void EffectRenderer::Draw(const Camera& camera, std::span<const DrawnEffect> eff
       // ⚠ JAMAIS DE BROUILLARD : le client range un effet en fichier dans un
       // seau à mélange propre, que la file vide après l'avoir coupé.
       for (const std::size_t corner : kQuadVertexOrder) {
-        vertices_.push_back(
-            EffectVertex{corners[corner], texture_uv[corner], tint, depth_corners[corner], 0.0F});
+        vertices_.push_back(EffectVertex{corners[corner], texture_uv[corner], tint,
+                                         depth_corners[corner], 0.0F, 0.0F, kLitGlow,
+                                         mirror_level_.value_or(kNoWaterLevel)});
       }
     }
   }
-  PaintQuads(camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix(), eye, DepthTest::kOn,
-             SceneFog());
+  PaintQuads(ViewProjectionOf(camera, aspect_ratio), eye, DepthTest::kOn, SceneFog());
 }
 
 void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnWorldQuads> lots,
@@ -617,7 +604,7 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
   if (lots.empty()) {
     return;
   }
-  const glm::vec3 eye = camera.Position();
+  const glm::vec3 eye = EyeOf(camera);
   // L'AXE DE VISÉE, la troisième ligne de la matrice de vue retournée : la vue
   // regarde vers ses profondeurs négatives.
   const glm::mat4 view = camera.ViewMatrix();
@@ -625,6 +612,9 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
 
   ordered_lots_.clear();
   for (const DrawnWorldQuads& lot : lots) {
+    if (water_side_ == EffectWaterSide::kUnder && !lot.water_level.has_value()) {
+      continue;
+    }
     if (lot.texture != nullptr && lot.texture_path != nullptr && !lot.quads.empty()) {
       ordered_lots_.push_back(&lot);
     }
@@ -642,7 +632,10 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
   //
   // ⚠ ET UN QUAD PEUT QUITTER LE SIEN : aplati au premier plan, il passe avec
   // les seconds quel que soit son lot. Voir `EffectQuadDepth`.
-  const glm::mat4 camera_transform = camera.ProjectionMatrix(aspect_ratio) * view;
+  const glm::mat4 camera_transform = ViewProjectionOf(camera, aspect_ratio);
+  // L'œil retourné vise retourné.
+  const glm::vec3 sort_forward =
+      mirror_level_.has_value() ? view_forward * glm::vec3(1.0F, -1.0F, 1.0F) : view_forward;
   lot_textures_.clear();
   for (const DrawnWorldQuads* lot : ordered_lots_) {
     lot_textures_.push_back(TextureFor(*lot->texture_path, *lot->texture));
@@ -669,10 +662,17 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
         }
       }
     }
-    OrderEffectPaintedQuads(painted_, eye, view_forward);
+    OrderEffectPaintedQuads(painted_, eye, sort_forward);
     for (const EffectPaintedQuad& entry : painted_) {
       const DrawnWorldQuads* lot = ordered_lots_[entry.lot];
-      const EffectWorldQuad& quad = *entry.quad;
+      EffectWorldQuad quad = *entry.quad;
+      if (mirror_level_.has_value()) {
+        // UN REFLET N'ÉPROUVE PAS LA PROFONDEUR, et aucune ruse n'y sert.
+        quad.depth = EffectQuadDepth::kProjected;
+        if (EffectQuadFacesCamera(quad, view_forward)) {
+          quad = StandQuadUp(quad, camera.Position(), view_forward);
+        }
+      }
       const bool in_front = EffectQuadDepthIsFrontmost(quad.depth);
       const auto placed = PlaceEffectQuadVertices(quad, camera_transform, eye);
       if (!placed.has_value()) {
@@ -687,7 +687,7 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
       if (lot->dye.has_value()) {
         Dye(prepared, *lot->dye);
       }
-      if (tally_ != nullptr && tally_->Counts(lot->dye)) {
+      if (tally_ != nullptr && !mirror_level_.has_value() && tally_->Counts(lot->dye)) {
         tally_->Add(*lot->texture, quad.tint);
       }
       prepared_.push_back(prepared);
@@ -708,9 +708,10 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
       }
       for (std::size_t vertex = 0; vertex < kEffectQuadVertexCount; ++vertex) {
         const std::size_t corner = kEffectQuadVertexCorners[vertex];
-        vertices_.push_back(EffectVertex{(*placed)[vertex].position, quad.texture_uv[corner],
-                                         quad.tint, (*placed)[vertex].depth_position, fog_factor,
-                                         in_front ? 1.0F : 0.0F, lit});
+        vertices_.push_back(
+            EffectVertex{(*placed)[vertex].position, quad.texture_uv[corner], quad.tint,
+                         (*placed)[vertex].depth_position, fog_factor, in_front ? 1.0F : 0.0F, lit,
+                         mirror_level_.value_or(lot->water_level.value_or(kNoWaterLevel))});
       }
     }
     PaintQuads(camera_transform, eye, depth_tested_pass ? DepthTest::kOn : DepthTest::kOff, fog,
@@ -718,6 +719,14 @@ void EffectRenderer::DrawWorldQuads(const Camera& camera, std::span<const DrawnW
   };
   paint(true);
   paint(false);
+}
+
+void EffectRenderer::DrawUnderWater(const Camera& camera, std::span<const DrawnWorldQuads> lots,
+                                    float aspect_ratio, const SceneFog& fog,
+                                    const EffectLighting& lighting) {
+  water_side_ = EffectWaterSide::kUnder;
+  DrawWorldQuads(camera, lots, aspect_ratio, fog, lighting);
+  water_side_ = EffectWaterSide::kWhole;
 }
 
 void EffectRenderer::DrawScreenQuads(std::span<const DrawnScreenQuads> lots, float viewport_width,
