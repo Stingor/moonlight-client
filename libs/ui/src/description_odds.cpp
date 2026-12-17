@@ -98,7 +98,7 @@ void NoteDescriptionNavigation(DescriptionWindowState& state) {
 }
 
 void NavigateDescription(DescriptionWindowState& state, std::uint32_t item_id) {
-  if (item_id == 0 || item_id == state.item_id) {
+  if (TakeStaffEdit(state, item_id) || item_id == 0 || item_id == state.item_id) {
     return;
   }
   state.back.push_back(state.item_id);

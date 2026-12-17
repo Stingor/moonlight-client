@@ -830,6 +830,7 @@ add_executable(ro_tests
     ui/chat_window_palette_test.cpp
     ui/commands_page_test.cpp
     ui/description_window_test.cpp
+    ui/staff_item_edit_test.cpp
     ui/skill_description_window_test.cpp
     ui/description_hosts_test.cpp
     ui/item_sheet_test.cpp

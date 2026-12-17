@@ -316,6 +316,8 @@ void FollowSheetLink(DatabaseWindowState& state, const DescriptionView& item, Ch
   }
   if (link.kind == ChatLinkKind::kMonster) {
     state.history.Visit(DatabaseTarget{.kind = DatabaseKind::kMonster, .id = link.item_id});
+  } else if (link.kind == ChatLinkKind::kItem && TakeStaffEdit(state.item_sheet, link.item_id)) {
+    // La fiche s'édite : la base reste où elle est.
   } else if (link.kind == ChatLinkKind::kItem && link.item_id != item.item_id) {
     state.history.Visit(DatabaseTarget{.kind = DatabaseKind::kItem, .id = link.item_id});
   } else {

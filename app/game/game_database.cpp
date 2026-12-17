@@ -64,8 +64,10 @@ void Game::AdvanceDatabase(std::uint32_t now_ms) {
   // de monstre, comme dans sa propre fenêtre.
   ro::ui::MonsterSheetAnswer monster = std::exchange(answer.monster, {});
   if (monster.item.gesture == ro::ui::ChatLinkGesture::kDescribe && monster.item.item_id != 0) {
-    database_.AskOpen(
-        ro::ui::DatabaseTarget{.kind = ro::ui::DatabaseKind::kItem, .id = monster.item.item_id});
+    if (!ro::ui::TakeStaffEdit(windows_.description, monster.item.item_id)) {
+      database_.AskOpen(
+          ro::ui::DatabaseTarget{.kind = ro::ui::DatabaseKind::kItem, .id = monster.item.item_id});
+    }
     monster.item.gesture = ro::ui::ChatLinkGesture::kNothing;
   }
   if (monster.open_monster != 0) {

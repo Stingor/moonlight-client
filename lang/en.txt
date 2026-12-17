@@ -1463,8 +1463,8 @@ tr: Opens the game window
 fr: Ouvre la fiche
 tr: Opens the sheet
 
-fr: Ouvre la fiche de l'item à l'édition : nom, ressource, teinte de l'icône, description. Le changement part en bon de travail.
-tr: Opens the item's sheet for editing: name, resource, icon tint, description. The change goes out as a work order.
+fr: Ouvre la fiche de l'item à l'édition : nom, ressource, teinte de l'icône, description. Le changement part en bon de travail.\nCtrl + Maj + clic droit sur un item l'ouvre aussi.
+tr: Opens the item's sheet for editing: name, resource, icon tint, description. The change goes out as a work order.\nCtrl + Shift + right-click on an item opens it too.
 
 fr: Par moments, les coups qu'on vous porte reviennent, et blessent la horde autour.
 tr: At times, the blows dealt to you return, and wound the horde around.

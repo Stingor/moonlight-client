@@ -162,7 +162,18 @@ void Game::StageDescriptions(std::uint32_t now_ms) {
   windows_.description->compare = settings_->options().descriptions().compare();
   const ro::ui::RichTextSelect text_select = settings_->options().descriptions().text_select();
   windows_.description->text_select = text_select;
-  windows_.monster_sheet->database.state.item_sheet.text_select = text_select;
+  ro::ui::DescriptionWindowState& database_sheet =
+      windows_.monster_sheet->database.state.item_sheet;
+  database_sheet.text_select = text_select;
+  // LA FICHE QUE LE STAFF DEMANDE À ÉDITER, d'un geste sur un item de n'importe quelle
+  // fenêtre. Le droit se relit ici.
+  for (ro::ui::DescriptionWindowState* const sheet : {&*windows_.description, &database_sheet}) {
+    sheet->staff_edits = Rights().staff_tools;
+    if (const std::uint32_t asked = std::exchange(sheet->edit_asked, 0);
+        asked != 0 && sheet->staff_edits) {
+      ro::ui::OpenItemSheetEditor(windows_.staff_tools->item_editor, asked);
+    }
+  }
   windows_.skill_description->text_select = text_select;
   // LE LIVRE : sa fenêtre s'ouvre où les descriptions s'ouvrent, et la
   // récitation avance à chaque image. Une ligne dite rouvre la conversation
@@ -268,9 +279,9 @@ void Game::ApplyDescriptionAnswers(const UiStage::Answers& answers, std::uint32_
                          windows_.description->item_id == described &&
                          windows_.description->from_slot == described_slot &&
                          windows_.description->from_holder == described_holder;
-  if (same_item) {
+  if (same_item && !ro::ui::TakeStaffEdit(windows_.description, described)) {
     windows_.description->open = false;
-  } else if (described != 0) {
+  } else if (!same_item && described != 0) {
     ro::ui::OpenItemDescription(windows_.description, described, described_slot, described_holder);
   }
   // ── LA DESCRIPTION D'UNE COMPÉTENCE ───────────────────────────────────────

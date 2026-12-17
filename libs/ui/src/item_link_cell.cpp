@@ -111,6 +111,10 @@ ChatLinkGesture DrawItemLinkCell(const ItemLinkCell& cell, ItemLinkMenu& menu, C
 
 void DrawItemLinkMenu(const char* popup_id, ItemLinkMenu& menu, ChatLinkAsk& asked,
                       ItemLinkFacts link_facts) {
+  if (menu.armed && menu.kind == ChatLinkKind::kItem && ItemEditKeysHeld()) {
+    menu.armed = false;
+    menu.describe_at_once = true;
+  }
   if (std::exchange(menu.describe_at_once, false)) {
     asked.gesture = ChatLinkGesture::kDescribe;
     asked.kind = menu.kind;

@@ -405,6 +405,10 @@ struct ChatLinkAsk {
 // 🔴 LE CLIC GAUCHE SE JOUE AU RELÂCHEMENT, comme les cases du sac : la fenêtre
 // de description naît à l'image suivante, et partie de l'enfoncement elle
 // s'ouvrirait derrière la fenêtre d'où le clic vient de partir.
+// CTRL + MAJ TENUES : le geste du staff sur un item, qui ouvre sa fiche à l'édition au
+// clic droit. Pour qui n'est pas du staff, ce clic droit décrit.
+[[nodiscard]] bool ItemEditKeysHeld();
+
 [[nodiscard]] ChatLinkGesture HitChatLink(bool hovered);
 
 // LE MENU D'UN LIEN, le même partout. Rend ce que le joueur y a choisi.

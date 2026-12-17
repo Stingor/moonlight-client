@@ -17,6 +17,8 @@
 
 namespace ro::ui {
 
+bool ItemEditKeysHeld() { return ImGui::GetIO().KeyCtrl && ImGui::GetIO().KeyShift; }
+
 ChatLinkGesture HitChatLink(bool hovered) {
   if (!hovered) {
     return ChatLinkGesture::kNothing;
@@ -24,7 +26,7 @@ ChatLinkGesture HitChatLink(bool hovered) {
   // ⚠ LA MAIN DIT QUE C'EST CLIQUABLE, et c'est tout ce qui le dit.
   ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
   if (ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
-    return ChatLinkGesture::kMenu;
+    return ItemEditKeysHeld() ? ChatLinkGesture::kDescribe : ChatLinkGesture::kMenu;
   }
   if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
     // MAJ : on le repose au lieu de l'ouvrir. C'est le geste du client, et il ne

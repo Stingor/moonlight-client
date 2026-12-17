@@ -1463,8 +1463,8 @@ tr: Abre la ventana del juego
 fr: Ouvre la fiche
 tr: Abre la ficha
 
-fr: Ouvre la fiche de l'item à l'édition : nom, ressource, teinte de l'icône, description. Le changement part en bon de travail.
-tr: Abre la ficha del item para editarla: nombre, recurso, tinte del icono, descripción. El cambio sale como orden de trabajo.
+fr: Ouvre la fiche de l'item à l'édition : nom, ressource, teinte de l'icône, description. Le changement part en bon de travail.\nCtrl + Maj + clic droit sur un item l'ouvre aussi.
+tr: Abre la ficha del item para editarla: nombre, recurso, tinte del icono, descripción. El cambio sale como orden de trabajo.\nCtrl + Mayús + clic derecho en un objeto también la abre.
 
 fr: Par moments, les coups qu'on vous porte reviennent, et blessent la horde autour.
 tr: A ratos, los golpes que recibes vuelven y hieren a la horda alrededor.

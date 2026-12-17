@@ -411,6 +411,10 @@ struct DescriptionWindowState {
   // LE BOUTON « SIGNALER UN BUG » de sa barre de titre, posé par `app` depuis
   // les réglages.
   bool bug_report = false;
+  // LE STAFF ÉDITE UNE FICHE À CTRL + MAJ + CLIC DROIT : le droit, posé par `app` à
+  // chaque image, et l'item dont l'édition est demandée, qu'elle prend.
+  bool staff_edits = false;
+  std::uint32_t edit_asked = 0;
   // L'aperçu de la pièce portée, sous « ViewID : N ».
   DescriptionDollState doll;
   // LA COMPARAISON MONTRÉE, posée par `app` depuis les réglages : deux
@@ -594,6 +598,10 @@ void DrawDescriptionPreview(const DescriptionView& view, const SkinArt& art);
 // papier, même cadre, même largeur, même texte. C'est ce que l'éditeur de
 // tables montre à côté d'une fiche — l'aperçu du jeu, et non une imitation.
 void DrawDescriptionPreviewPanel(const char* id, const DescriptionView& view, const SkinArt& art);
+
+// DÉCRIRE CET ITEM, CTRL ET MAJ TENUES : pour le staff, c'est demander l'édition de sa
+// fiche. Vrai quand la demande est prise ; rien ne s'ouvre alors ici.
+[[nodiscard]] bool TakeStaffEdit(DescriptionWindowState& state, std::uint32_t item_id);
 
 // LE FIL DE NAVIGATION de la description d'un objet.
 //

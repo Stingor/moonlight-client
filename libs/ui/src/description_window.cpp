@@ -405,7 +405,8 @@ void DrawStaffItemRow(const DescriptionView& view, const SkinArt& art, int& amou
   if (ImGui::IsItemHovered()) {
     SkinTooltip(
         core::Tr("Ouvre la fiche de l'item à l'édition : nom, ressource, teinte de "
-                 "l'icône, description. Le changement part en bon de travail."));
+                 "l'icône, description. Le changement part en bon de travail.\nCtrl + Maj + "
+                 "clic droit sur un item l'ouvre aussi."));
   }
   if (!hovered) {
     return;
@@ -669,8 +670,19 @@ void DrawDescriptionTab(DescriptionWindowState& state, const DescriptionView& vi
   }
 }
 
+bool TakeStaffEdit(DescriptionWindowState& state, std::uint32_t item_id) {
+  if (!state.staff_edits || item_id == 0 || !ItemEditKeysHeld()) {
+    return false;
+  }
+  state.edit_asked = item_id;
+  return true;
+}
+
 void OpenItemDescription(DescriptionWindowState& state, std::uint32_t item_id,
                          std::uint16_t from_slot, ItemHolder from_holder) {
+  if (TakeStaffEdit(state, item_id)) {
+    return;
+  }
   state.item_id = item_id;
   state.from_slot = from_slot;
   state.from_holder = from_holder;

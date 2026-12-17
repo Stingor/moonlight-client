@@ -571,7 +571,10 @@ void HandleArmoryPieceGestures(const ArmoryPieceView& piece, std::span<const int
   // comme le menu qui s'ouvre sur le même bouton.
   const bool right_released =
       ImGui::IsItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right);
-  if (keys.KeyShift && right_released) {
+  if (keys.KeyCtrl && right_released) {
+    // CTRL + CLIC DROIT : la description, comme dans le sac.
+    action.describe_id = piece.item_id;
+  } else if (keys.KeyShift && right_released) {
     if (star_open) {
       ToggleStar(piece, action);
     }
