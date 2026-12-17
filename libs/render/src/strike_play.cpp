@@ -54,6 +54,14 @@ void FloorSkillGesture(StrikePlay& play, float floor_ms) noexcept {
   play.duration_ms = floor_ms;
 }
 
+float StrikeMotionFactor(const SpriteCatalog& catalog, const ActorLook& look,
+                         std::uint16_t skill_id, std::uint32_t attack_motion_ms) {
+  if (skill_id != 0 && (attack_motion_ms == 0 || !SkillHitSetsMotionFactor(skill_id))) {
+    return 1.0F;
+  }
+  return AttackMotionFactor(catalog, look, attack_motion_ms);
+}
+
 StrikePlay StrikePlayOf(const SpriteCatalog& catalog, const ActorOutfit& outfit,
                         const ActorLook& look, const StrikeFacts& facts) {
   StrikePlay play;
@@ -73,11 +81,7 @@ StrikePlay StrikePlayOf(const SpriteCatalog& catalog, const ActorOutfit& outfit,
   const bool ordinary = facts.skill_id == 0;
   play.state = ordinary ? std::optional<std::int8_t>{kStrikeAttackState}
                         : SkillHitMotionState(facts.skill_id, facts.damage_type);
-  // LA CADENCE DU COUP : la durée que le serveur lui donne, sauf pour les
-  // compétences qui ne la règlent pas et gardent celle du fichier.
-  play.factor = ordinary || SkillHitSetsMotionFactor(facts.skill_id)
-                    ? AttackMotionFactor(catalog, look, facts.attack_motion_ms)
-                    : 1.0F;
+  play.factor = StrikeMotionFactor(catalog, look, facts.skill_id, facts.attack_motion_ms);
   // LE RATTRAPAGE PAR ESPÈCE d'une créature, ajouté au coup et non au geste :
   // celui de l'attaque ordinaire, ou celui du coup d'une compétence. Le
   // projectile d'un joueur recule son image de frappe et passe ci-dessous.

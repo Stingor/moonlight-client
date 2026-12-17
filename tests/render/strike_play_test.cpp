@@ -435,6 +435,36 @@ TEST_CASE("Coup : seuls les états qui posent une action remettent l'image de fr
   }
 }
 
+TEST_CASE("Coup : une durée nulle laisse à une compétence la cadence du fichier, même à l'arc",
+          "[render][strike]") {
+  // 🔴 ARROW SHOWER VISE LE SOL, et le serveur annonce alors une durée nulle.
+  // L'arc n'ayant pas de plafond, la durée de remplacement d'une attaque
+  // ordinaire ralentirait le tir plus de trois fois.
+  constexpr std::uint16_t kArrowShower = 47;
+  constexpr std::uint32_t kArcher = 3;
+  constexpr std::uint32_t kBow = 1701;
+  constexpr std::uint16_t kBowView = 11;
+  SpriteCatalog catalog;
+  catalog.items.Put(kBow, ro::vfs::ItemEntry{.view_id = kBowView});
+  Dressed archer(kPlayerAnimations);
+  ActorLook look = Player(kArcher);
+  look.weapon = kBow;
+  for (const std::uint8_t damage_type : {kSingleBlow, kSplashBlow}) {
+    const StrikePlay shower =
+        StrikePlayOf(catalog, archer.outfit, look, Skill(kArrowShower, damage_type, 0));
+    CHECK(shower.attack);
+    CHECK(shower.factor == Approx(1.0F));
+    CHECK(shower.duration_ms == Approx(kFramesPerAction * kOrdinaryIntervalMs));
+  }
+  // Une durée annoncée règle toujours la compétence, et l'attaque ordinaire
+  // garde sa durée de remplacement.
+  const StrikePlay strafe =
+      StrikePlayOf(catalog, archer.outfit, look, Skill(kDoubleStrafe, kMultiHitBlow, 864));
+  CHECK(strafe.factor == Approx(2.0F));
+  const StrikePlay ordinary = StrikePlayOf(catalog, archer.outfit, look, Ordinary(0));
+  CHECK(ordinary.factor == Approx(1440.0F / 432.0F));
+}
+
 TEST_CASE("Coup : une éclaboussure ne pose rien et touche à l'image de l'action en cours",
           "[render][strike]") {
   // 🔴 RAID N'A QUE DES ÉCLABOUSSURES : son geste est la pose d'emploi, une

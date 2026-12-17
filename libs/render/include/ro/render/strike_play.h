@@ -110,6 +110,17 @@ struct StrikePlay {
 // une attaque ordinaire ni l'instant où le coup porte n'en dépendent.
 void FloorSkillGesture(StrikePlay& play, float floor_ms) noexcept;
 
+// LE FACTEUR DE CADENCE D'UN COUP, ordinaire (compétence zéro) ou non : la
+// durée que le serveur lui donne, voir `AttackMotionFactor`.
+//
+// 🔴 UNE DURÉE NULLE NE VEUT PAS DIRE LA MÊME CHOSE DES DEUX CÔTÉS : l'attaque
+// ordinaire prend une durée de remplacement, une compétence garde la cadence
+// du fichier. Le serveur annonce zéro pour toute compétence qui vise le sol,
+// et l'arc, sans plafond, en tirerait Arrow Shower au ralenti. Gardent aussi
+// la cadence du fichier les compétences qui ne la règlent jamais.
+[[nodiscard]] float StrikeMotionFactor(const SpriteCatalog& catalog, const ActorLook& look,
+                                       std::uint16_t skill_id, std::uint32_t attack_motion_ms);
+
 // Ce que ce coup fait jouer à cet auteur, habillé de cette tenue.
 //
 // 🔴 UN COUP D'ÉCLABOUSSURE NE JOUE RIEN : il touche à l'image de frappe de

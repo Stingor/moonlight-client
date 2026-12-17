@@ -96,8 +96,8 @@ ro::render::NamedEffectPaceOf CurrentPace(ro::render::ActorWardrobe& wardrobe,
   }
   float facteur = 1.0F;
   if (played.motion == ro::render::Motion::kAttack && actor.attack.has_value()) {
-    facteur =
-        ro::render::AttackMotionFactor(wardrobe.catalog(), look, actor.attack->attack_motion_ms);
+    facteur = ro::render::StrikeMotionFactor(wardrobe.catalog(), look, actor.attack->skill_id,
+                                             actor.attack->attack_motion_ms);
   }
   allure.cadence_steps = CadenceSteps(outfit, played.animation, facteur);
   // LA BLESSURE NE PASSE PAS PAR LE FACTEUR : elle retouche la cadence après
@@ -134,7 +134,7 @@ std::optional<ro::render::NamedEffectPaceOf> NamedPaceOf(
   // coup — personne ne le pose avant l'emploi d'une compétence.
   const float facteur =
       attack_motion_ms.has_value()
-          ? ro::render::AttackMotionFactor(wardrobe.catalog(), look, *attack_motion_ms)
+          ? ro::render::StrikeMotionFactor(wardrobe.catalog(), look, skill_id, *attack_motion_ms)
           : 1.0F;
   // 🔴 UNE CRÉATURE PREND SON GESTE DANS SA TABLE : l'action qu'elle nomme, à
   // la cadence de son fichier, et l'image du coup remise à moins un. Sans
