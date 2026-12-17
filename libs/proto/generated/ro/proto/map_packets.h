@@ -6378,6 +6378,38 @@ struct ZcMoonlightFloorItem {
   Equipslotinfo slot;
 };
 
+// PACKET_ZC_MOONLIGHT_WEATHER
+struct ZcMoonlightWeather {
+  static constexpr std::uint16_t kOpcode = 0x0f8a;
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 12;
+
+  std::uint32_t snowMs = 0;
+  std::uint32_t rainMs = 0;
+};
+
+// PACKET_ZC_MOONLIGHT_GROUND_MARKS_sub
+struct ZcMoonlightGroundMarksSub {
+  // Taille sur le fil, en octets.
+  static constexpr std::size_t kWireSize = 10;
+
+  std::int16_t x = 0;
+  std::int16_t y = 0;
+  std::uint16_t ageDs = 0;
+  std::uint8_t kind = 0;
+  std::uint8_t dir = 0;
+  std::uint16_t what = 0;
+};
+
+// PACKET_ZC_MOONLIGHT_GROUND_MARKS
+struct ZcMoonlightGroundMarks {
+  static constexpr std::uint16_t kOpcode = 0x0f8b;
+  // Taille sur le fil SANS la queue variable, qui la porte elle-même.
+  static constexpr std::size_t kWireSize = 4;
+
+  std::vector<ZcMoonlightGroundMarksSub> entries;
+};
+
 // PACKET_ZC_USER_COUNT
 struct ZcUserCount {
   static constexpr std::uint16_t kOpcode = 0x00c2;
@@ -9426,6 +9458,8 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightCompanionState& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightHateffectMap& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightFloorItem& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightWeather& packet);
+[[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightGroundMarks& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcUserCount& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, ZcPcPurchaseResult& packet);
 [[nodiscard]] bool Decode(std::span<const std::uint8_t> frame, CzReqMakingarrow& packet);
@@ -10094,6 +10128,8 @@ struct CzMoveItemToPersonal {
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightCompanionState& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightHateffectMap& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightFloorItem& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightWeather& packet);
+[[nodiscard]] std::vector<std::uint8_t> Encode(const ZcMoonlightGroundMarks& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcUserCount& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const ZcPcPurchaseResult& packet);
 [[nodiscard]] std::vector<std::uint8_t> Encode(const CzReqMakingarrow& packet);

@@ -24,6 +24,8 @@ class RainClock {
   // Avance jusqu'à `now_ms`. Une horloge qui recule ne fait rien avancer.
   void Advance(bool raining, std::uint32_t now_ms);
   void Clear() { *this = RainClock(); }
+  // Le même temps, lu désormais sur une horloge qui marque `now_ms`.
+  void RestartAt(std::uint32_t now_ms) { last_ms_ = now_ms; }
 
   // De zéro à un : ce qui tombe, et ce que le sol en garde.
   [[nodiscard]] float strength() const noexcept { return strength_; }

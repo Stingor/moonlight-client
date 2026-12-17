@@ -25,6 +25,8 @@ class SnowClock {
   // IL Y NEIGE DEPUIS TOUJOURS : le voile est posé.
   void SettleInSnow(std::uint32_t now_ms);
   void Clear() { *this = SnowClock(); }
+  // Le même temps, lu désormais sur une horloge qui marque `now_ms`.
+  void RestartAt(std::uint32_t now_ms) { last_ms_ = now_ms; }
 
   [[nodiscard]] float strength() const noexcept { return strength_; }
   // L'épaisseur du voile, de zéro à un.

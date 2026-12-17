@@ -1,7 +1,12 @@
 #include "world/ground_mark_sources.h"
 
 #include <algorithm>
+#include <array>
+#include <set>
+#include <tuple>
+#include <vector>
 
+#include "ro/render/terrain_mesh.h"
 #include "ro/sim/world.h"
 
 namespace moonclient {
@@ -14,8 +19,9 @@ constexpr float kBurningCells = 1.1F;
 // Un sort plus vieux que cela, à l'arrivée sur une carte, n'y marque plus rien.
 constexpr std::uint32_t kTooOldMs = 4000;
 
+// Sans la hauteur, qui coûte et ne sert pas ici.
 glm::vec2 PlaceOf(const MapStage& stage, float cell_x, float cell_y) {
-  const std::array<float, 3> ground = GroundPositionAt(stage, cell_x, cell_y);
+  const std::array<float, 3> ground = ro::render::CellPositionAt(stage.scene.gnd, cell_x, cell_y);
   return {ground[0], ground[2]};
 }
 
@@ -24,7 +30,119 @@ bool ShowsWithoutSnow(ro::render::GroundMarkKind kind) {
   return kind == ro::render::GroundMarkKind::kIce || kind == ro::render::GroundMarkKind::kFrost;
 }
 
+// LES MARQUES DÉJÀ AU SOL, par carreau : de quoi savoir s'il y en a une pareille tout
+// près sans les relire toutes.
+class MarkIndex {
+ public:
+  explicit MarkIndex(const ro::render::GroundMarks& marks) {
+    for (const ro::render::GroundMark& mark : marks.all()) {
+      tiles_[KeyOf(mark.kind, TileOf(mark.place))].push_back(mark.place);
+    }
+  }
+  // Vrai si une marque de cette sorte est à moins de `reach` de là, ou de `kSameMark`.
+  [[nodiscard]] bool Near(ro::render::GroundMarkKind kind, glm::vec2 place,
+                          float reach = 0.0F) const {
+    const float within = std::max(reach, kSameMark);
+    const glm::ivec2 first = TileOf(place - within);
+    const glm::ivec2 last = TileOf(place + within);
+    for (int row = first.y; row <= last.y; ++row) {
+      for (int column = first.x; column <= last.x; ++column) {
+        const auto found = tiles_.find(KeyOf(kind, {column, row}));
+        if (found != tiles_.end() &&
+            std::ranges::any_of(found->second, [place, within](const glm::vec2& other) {
+              return glm::distance(other, place) < within;
+            })) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+ private:
+  // Les deux tiers d'une case.
+  static constexpr float kSameMark = ro::render::kWorldUnitsPerCell * 0.66F;
+  static glm::ivec2 TileOf(glm::vec2 place) { return {glm::floor(place / kSameMark)}; }
+  static std::uint64_t KeyOf(ro::render::GroundMarkKind kind, glm::ivec2 tile) {
+    constexpr std::uint64_t kTileMask = 0xFFFFFF;
+    constexpr unsigned kTileBits = 24;
+    return (static_cast<std::uint64_t>(kind) << (2 * kTileBits)) |
+           ((static_cast<std::uint64_t>(tile.x) & kTileMask) << kTileBits) |
+           (static_cast<std::uint64_t>(tile.y) & kTileMask);
+  }
+  std::unordered_map<std::uint64_t, std::vector<glm::vec2>> tiles_;
+};
+
+// Les huit directions du serveur, en cases : du nord, en tournant vers l'ouest.
+constexpr std::array<std::array<float, 2>, 8> kDirectionCells = {{{0.0F, 1.0F},
+                                                                  {-1.0F, 1.0F},
+                                                                  {-1.0F, 0.0F},
+                                                                  {-1.0F, -1.0F},
+                                                                  {0.0F, -1.0F},
+                                                                  {1.0F, -1.0F},
+                                                                  {1.0F, 0.0F},
+                                                                  {1.0F, 1.0F}}};
+
 }  // namespace
+
+void GroundMarkSources::LearnFeet(const ro::sim::World& world,
+                                  std::span<const ro::render::DrawnActor> bodies,
+                                  std::span<const std::uint32_t> ids) {
+  for (std::size_t rank = 0; rank < std::min(bodies.size(), ids.size()); ++rank) {
+    const ro::sim::Actor* actor = world.Find(ids[rank]);
+    if (actor == nullptr || bodies[rank].actor == nullptr || bodies[rank].actor->quads.empty()) {
+      continue;
+    }
+    const auto look = static_cast<std::uint16_t>(actor->look.job);
+    // ⚠ VU EN L'AIR, il se relit : un corps qui sautait finit par se poser.
+    const auto known = feet_.find(look);
+    if (known == feet_.end() || known->second.airborne) {
+      feet_.insert_or_assign(look, ro::render::FootOf(bodies[rank]));
+    }
+  }
+}
+
+void GroundMarkSources::Recall(std::span<const ro::sim::RememberedMark> remembered,
+                               const MapStage& stage, bool snow_lies,
+                               ro::render::GroundMarks& marks) const {
+  const MarkIndex seen(marks);
+  std::set<std::tuple<ro::sim::RememberedMarkKind, std::int16_t, std::int16_t>> laid;
+  for (const ro::sim::RememberedMark& told : remembered) {
+    const auto cell_x = static_cast<float>(told.cell_x);
+    const auto cell_y = static_cast<float>(told.cell_y);
+    // LA MÊME TRACE REDITE : deux envois peuvent se suivre à l'arrivée.
+    if (!laid.insert({told.kind, told.cell_x, told.cell_y}).second) {
+      continue;
+    }
+    const glm::vec2 place = PlaceOf(stage, cell_x, cell_y);
+    if (told.kind == ro::sim::RememberedMarkKind::kStep) {
+      const auto known = feet_.find(told.subject);
+      const ro::render::Foot foot = known != feet_.end() ? known->second : ro::render::Foot{};
+      const std::array<float, 2>& toward = kDirectionCells[told.direction % kDirectionCells.size()];
+      const glm::vec2 stride = PlaceOf(stage, cell_x + toward[0], cell_y + toward[1]) - place;
+      if (!snow_lies || foot.airborne || glm::length(stride) <= 0.0F ||
+          seen.Near(ro::render::GroundMarkKind::kPress, place)) {
+        continue;
+      }
+      ro::render::LayRememberedStep(foot, place, glm::normalize(stride), told.born_ms, marks);
+      continue;
+    }
+    const bool aimed = told.kind == ro::sim::RememberedMarkKind::kAimedSkill;
+    const ro::render::SkillGroundMark mark = ro::render::SkillGroundMarkOf(told.subject);
+    const float radius_cells = aimed ? mark.aimed_cells : mark.struck_cells;
+    // Des glaçons se dispersent dans tout le rayon du sort.
+    const float reach = mark.kind == ro::render::GroundMarkKind::kIce
+                            ? radius_cells * ro::render::kWorldUnitsPerCell
+                            : 0.0F;
+    if ((!snow_lies && !ShowsWithoutSnow(mark.kind)) || seen.Near(mark.kind, place, reach)) {
+      continue;
+    }
+    const auto seed = static_cast<std::uint32_t>(told.cell_x) * 65537U ^
+                      static_cast<std::uint32_t>(told.cell_y) * 257U ^ told.subject;
+    ro::render::LaySkillMark(mark.kind, radius_cells, place,
+                             told.born_ms + (aimed ? mark.aimed_delay_ms : 0U), seed, marks);
+  }
+}
 
 void GroundMarkSources::Forget() {
   steps_.Clear();

@@ -11,6 +11,7 @@
 #include "ro/render/rain_clock.h"
 #include "ro/render/sky_cover_map.h"
 #include "ro/render/snow_clock.h"
+#include "ro/render/weather_replay.h"
 
 using Catch::Approx;
 
@@ -115,4 +116,34 @@ TEST_CASE("le voile monte sans à-coup, et le sol est nu moins d'une minute apr�
     now_ms += kFrameMs;
   }
   CHECK_FALSE(clock.active());
+}
+
+TEST_CASE("qui arrive sous une vieille neige voit le sol de ceux qui l'ont vue tomber",
+          "[snow][rain]") {
+  constexpr std::uint32_t kFrameMs = 100;
+  constexpr std::uint32_t kSnowedMs = 60000;
+  ro::render::RainClock rain;
+  ro::render::SnowClock witness;
+  for (std::uint32_t now_ms = 0; now_ms <= kSnowedMs; now_ms += kFrameMs) {
+    witness.Advance(true, 0.0F, now_ms);
+  }
+  ro::render::SnowClock newcomer;
+  ro::render::ReplayWeather(0, kSnowedMs, 900000, rain, newcomer);
+  CHECK(newcomer.cover() == Approx(witness.cover()).margin(0.01));
+  CHECK_FALSE(rain.active());
+  // DEUX ANNONCES DU MÊME TEMPS ne s'additionnent pas.
+  ro::render::ReplayWeather(0, kSnowedMs, 900000, rain, newcomer);
+  CHECK(newcomer.cover() == Approx(witness.cover()).margin(0.01));
+  // Et l'horloge continue de là, sans bond.
+  const float before = newcomer.cover();
+  newcomer.Advance(true, 0.0F, 900000 + kFrameMs);
+  CHECK(newcomer.cover() - before < 0.001F);
+
+  ro::render::ReplayWeather(3600000, 3600000, 900000, rain, newcomer);
+  CHECK(rain.puddles() == 1.0F);
+  // Sous une pluie aussi vieille qu'elle, la neige ne tient pas.
+  CHECK(newcomer.cover() == 0.0F);
+  // La pluie a cessé, il neige encore : les flaques restent, elles sécheront.
+  ro::render::ReplayWeather(0, kSnowedMs, 900000, rain, newcomer);
+  CHECK(rain.puddles() == 1.0F);
 }

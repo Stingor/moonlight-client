@@ -34,7 +34,8 @@ struct GroundMark {
   // Ses demi-côtés, en unités du monde : la longueur, puis la largeur.
   glm::vec2 half_size{1.0F};
   // Un instant à venir la fait naître plus tard.
-  std::uint32_t born_ms = 0;
+  // Négatif : née avant que l'horloge du client ne parte, dit par le serveur.
+  std::int64_t born_ms = 0;
 };
 
 // CE QUE DURE chaque sorte de marque, et le temps qu'elle met à paraître.
@@ -45,7 +46,7 @@ struct GroundMark {
 class GroundMarks {
  public:
   // Au-delà, les plus vieilles cèdent.
-  static constexpr std::size_t kMost = 6000;
+  static constexpr std::size_t kMost = 12000;
 
   void Add(const GroundMark& mark);
   // Retire les marques finies.
@@ -59,6 +60,20 @@ class GroundMarks {
  private:
   std::vector<GroundMark> marks_;
 };
+
+// CE QU'UN CORPS POSE AU SOL : la demi-largeur de son pied, de combien il s'écarte du
+// chemin, et s'il vole. Lu sur ce qu'il peint.
+struct Foot {
+  float half_width = 0.7F;
+  float aside = 1.0F;
+  bool airborne = false;
+};
+[[nodiscard]] Foot FootOf(const DrawnActor& body);
+
+// UN PAS QUE LE SERVEUR A RETENU : deux pieds dans la case `place`, vers `way`,
+// unitaire.
+void LayRememberedStep(const Foot& foot, glm::vec2 place, glm::vec2 way, std::int64_t born_ms,
+                       GroundMarks& into);
 
 // LES PAS DE CEUX QUI MARCHENT : chaque corps qui avance laisse un pied après
 // l'autre, de part et d'autre de son chemin, à la taille de ce qu'il montre. Ce
@@ -99,7 +114,7 @@ struct SkillGroundMark {
 // POSE LES MARQUES D'UN SORT en un point : la neige de Storm Gust et ses glaçons,
 // la fonte d'un feu, le cratère d'un choc. `seed` disperse les glaçons, toujours
 // les mêmes pour le même sort au même instant.
-void LaySkillMark(GroundMarkKind kind, float radius_cells, glm::vec2 place, std::uint32_t born_ms,
+void LaySkillMark(GroundMarkKind kind, float radius_cells, glm::vec2 place, std::int64_t born_ms,
                   std::uint32_t seed, GroundMarks& into);
 
 }  // namespace ro::render

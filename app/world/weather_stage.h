@@ -9,6 +9,7 @@
 #include <glm/glm.hpp>
 
 #include "ro/audio/audio_engine.h"
+#include "ro/net/world_update.h"
 #include "ro/render/camera.h"
 #include "ro/render/ground_mark_map.h"
 #include "ro/render/ground_marks.h"
@@ -23,6 +24,7 @@
 #include "ro/render/snow_surface_pass.h"
 #include "ro/render/terrain_renderer.h"
 #include "ro/render/wet_surface_pass.h"
+#include "ro/sim/ground_memory.h"
 #include "ro/sim/world_fwd.h"
 
 #include "world/ground_mark_sources.h"
@@ -47,6 +49,11 @@ class WeatherStage {
   void Update(const ro::sim::World& world, const MapStage& stage, Wanted wanted,
               std::uint32_t now_ms);
 
+  // CE QUE LE SERVEUR DIT D'AVANT L'ARRIVÉE : l'âge du temps qu'il fait, et les traces.
+  // `map_entry` est `World::map_entries` : une autre entrée sur carte les jette.
+  [[nodiscard]] ro::net::FrameOutcome ApplyFrame(const ro::net::Frame& frame,
+                                                 std::uint32_t map_entry, std::uint32_t now_ms);
+
   // Il tombe quelque chose, ou le sol en garde la trace : la scène demande alors sa
   // cible.
   [[nodiscard]] bool active() const noexcept {
@@ -58,11 +65,11 @@ class WeatherStage {
   }
 
   // CE QUI A MARQUÉ LE SOL depuis l'image précédente : les pas de `bodies`, les
-  // sorts. `wanted` : le joueur veut la neige qui tient ; un sort de froid en pose
-  // même sans météo, et même à l'intérieur.
+  // sorts ; `ids` va avec eux. `wanted` : le joueur veut la neige qui tient ; un sort de froid en
+  // pose même sans météo, et même à l'intérieur.
   void NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner& planner,
                    const MapStage& stage, std::span<const ro::render::DrawnActor> bodies,
-                   bool wanted, std::uint32_t now_ms);
+                   std::span<const std::uint32_t> ids, bool wanted, std::uint32_t now_ms);
 
   // APRÈS LE SOL ET LE DÉCOR, avant les corps. `models` nul : un décor caché.
   void CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
@@ -96,6 +103,11 @@ class WeatherStage {
   ro::render::SnowClock snow_;
   ro::render::GroundMarks marks_;
   GroundMarkSources mark_sources_;
+  // Ce que le serveur a dit et qui n'est pas encore posé, l'entrée sur carte où il l'a
+  // dit, et depuis quand ses traces attendent.
+  ro::sim::GroundMemory told_;
+  std::uint32_t told_entry_ = 0;
+  std::uint32_t told_ms_ = 0;
   std::optional<Pieces> pieces_;
   bool refused_ = false;
   // La carte en cours.

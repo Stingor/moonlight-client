@@ -53,7 +53,31 @@ bool Airborne(const DrawnActor& drawn) {
                                  kRippleAirborneLiftPixels;
 }
 
+GroundMark FootMark(const Foot& foot, glm::vec2 place, glm::vec2 way, bool left,
+                    std::int64_t born_ms) {
+  return GroundMark{.kind = GroundMarkKind::kPress,
+                    .place = place + glm::vec2(-way.y, way.x) * (left ? foot.aside : -foot.aside),
+                    .turn = std::atan2(way.y, way.x),
+                    .half_size = glm::vec2(foot.half_width * kFootStretch, foot.half_width),
+                    .born_ms = born_ms};
+}
+
 }  // namespace
+
+Foot FootOf(const DrawnActor& body) {
+  const float width = PaintedWidth(body);
+  const float half_width = std::clamp(width * kFootShare, kSmallestFoot, kLargestFoot);
+  return Foot{.half_width = half_width,
+              .aside = half_width + width * kFootAside * 0.5F,
+              .airborne = Airborne(body)};
+}
+
+void LayRememberedStep(const Foot& foot, glm::vec2 place, glm::vec2 way, std::int64_t born_ms,
+                       GroundMarks& into) {
+  const glm::vec2 half_step = way * (kStepLength * 0.5F);
+  into.Add(FootMark(foot, place - half_step, way, true, born_ms));
+  into.Add(FootMark(foot, place + half_step, way, false, born_ms));
+}
 
 std::uint32_t GroundMarkLifeMs(GroundMarkKind kind) noexcept { return SpanOf(kind).life_ms; }
 
@@ -119,16 +143,9 @@ void StepTracker::Update(std::span<const DrawnActor> bodies, std::uint32_t now_m
       continue;
     }
     const glm::vec2 way = stride / length;
-    const float width = PaintedWidth(body);
-    const float foot = std::clamp(width * kFootShare, kSmallestFoot, kLargestFoot);
-    const float aside = foot + width * kFootAside * 0.5F;
     match->left = !match->left;
     match->last_step = place;
-    into.Add(GroundMark{.kind = GroundMarkKind::kPress,
-                        .place = place + glm::vec2(-way.y, way.x) * (match->left ? aside : -aside),
-                        .turn = std::atan2(way.y, way.x),
-                        .half_size = glm::vec2(foot * kFootStretch, foot),
-                        .born_ms = now_ms});
+    into.Add(FootMark(FootOf(body), place, way, match->left, now_ms));
   }
   std::erase_if(walkers_, [](const Walker& walker) { return !walker.seen; });
   walkers_.insert(walkers_.end(), arrived.begin(), arrived.end());

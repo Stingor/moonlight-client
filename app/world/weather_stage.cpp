@@ -8,7 +8,9 @@
 #include "ro/audio/rain_sound.h"
 #include "ro/audio/sound_channel.h"
 #include "ro/core/log.h"
+#include "ro/net/ground_memory.h"
 #include "ro/render/map_weather.h"
+#include "ro/render/weather_replay.h"
 #include "ro/sim/map_weather.h"
 #include "ro/sim/world.h"
 
@@ -19,6 +21,10 @@ constexpr const char* kRainSoundName = "moonclient\\rain.wav";
 // Sous cette force, le bruit se tait : l'averse s'achève.
 constexpr float kFaintestHeard = 0.15F;
 constexpr float kRainSoundGain = 0.55F;
+
+// LES TRACES DU SERVEUR ATTENDENT que les corps présents se soient dessinés : la
+// taille de leurs pas se lit sur eux.
+constexpr std::uint32_t kRecallAfterMs = 1500;
 
 // CE QUE LE VOILE PREND SUR UNE CARTE DÉJÀ PEINTE SOUS LA NEIGE, comme Lutie : de
 // quoi la poudrer, pas de quoi effacer ses pavés et ses décors.
@@ -52,11 +58,23 @@ void WeatherStage::Update(const ro::sim::World& world, const MapStage& stage, Wa
     Forget();
     map_name_ = stage.name;
   }
+  if (told_entry_ != world.map_entries()) {
+    told_ = {};
+  }
+  const bool snowy_map = SnowsOnItsOwn(stage);
+  if (told_.weather.has_value()) {
+    const ro::render::SnowClock own_snow = snow_;
+    ro::render::ReplayWeather(wanted.rain ? told_.weather->rain_ms : 0,
+                              wanted.snow ? told_.weather->snow_ms : 0, now_ms, rain_, snow_);
+    if (snowy_map) {
+      snow_ = own_snow;
+    }
+    told_.weather.reset();
+  }
   rain_.Advance(
       wanted.rain && ro::sim::WeatherSince(world, ro::sim::kRainWeatherEffect).has_value(), now_ms);
   // LA NEIGE DE LA CARTE, celle de Lutie, y tombe depuis toujours : le voile est posé
   // à l'arrivée. Celle du serveur se dépose peu à peu, même annoncée à l'arrivée.
-  const bool snowy_map = SnowsOnItsOwn(stage);
   if (arrived && snowy_map && wanted.snow) {
     snow_.SettleInSnow(now_ms);
     return;
@@ -65,6 +83,18 @@ void WeatherStage::Update(const ro::sim::World& world, const MapStage& stage, Wa
       wanted.snow &&
           (snowy_map || ro::sim::WeatherSince(world, ro::sim::kSnowWeatherEffect).has_value()),
       rain_.strength(), now_ms);
+}
+
+ro::net::FrameOutcome WeatherStage::ApplyFrame(const ro::net::Frame& frame, std::uint32_t map_entry,
+                                               std::uint32_t now_ms) {
+  if (told_entry_ != map_entry) {
+    told_ = {};
+    told_entry_ = map_entry;
+  }
+  if (told_.marks.empty()) {
+    told_ms_ = now_ms;
+  }
+  return ro::net::ApplyGroundMemoryFrame(frame, told_, now_ms);
 }
 
 void WeatherStage::Forget() {
@@ -111,15 +141,22 @@ bool WeatherStage::Mount() {
 
 void WeatherStage::NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner& planner,
                                const MapStage& stage,
-                               std::span<const ro::render::DrawnActor> bodies, bool wanted,
+                               std::span<const ro::render::DrawnActor> bodies,
+                               std::span<const std::uint32_t> ids, bool wanted,
                                std::uint32_t now_ms) {
   if (!wanted) {
     marks_.Clear();
+    told_.marks.clear();
     return;
   }
   marks_.Expire(now_ms);
-  mark_sources_.Notice(world, planner, stage, bodies, snow_.cover() > 0.0F || marks_.has_cold(),
-                       now_ms, marks_);
+  const bool snow_lies = snow_.cover() > 0.0F || marks_.has_cold();
+  mark_sources_.Notice(world, planner, stage, bodies, snow_lies, now_ms, marks_);
+  mark_sources_.LearnFeet(world, bodies, ids);
+  if (!told_.marks.empty() && now_ms - told_ms_ >= kRecallAfterMs) {
+    mark_sources_.Recall(told_.marks, stage, snow_lies, marks_);
+    told_.marks.clear();
+  }
 }
 
 void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio,

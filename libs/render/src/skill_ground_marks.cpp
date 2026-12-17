@@ -128,7 +128,7 @@ float Draw(std::uint32_t& state) {
   return static_cast<float>((word >> 22U ^ word) >> 8U) / 16777216.0F;
 }
 
-void LayIce(std::size_t count, float spread, glm::vec2 place, std::uint32_t born_ms,
+void LayIce(std::size_t count, float spread, glm::vec2 place, std::int64_t born_ms,
             std::uint32_t spell_ms, std::uint32_t& state, GroundMarks& into) {
   for (std::size_t index = 0; index < count; ++index) {
     const float angle = Draw(state) * 2.0F * std::numbers::pi_v<float>;
@@ -156,7 +156,7 @@ bool GroundUnitBurns(std::uint32_t unit_id) noexcept {
   return std::ranges::binary_search(kBurningUnits, unit_id);
 }
 
-void LaySkillMark(GroundMarkKind kind, float radius_cells, glm::vec2 place, std::uint32_t born_ms,
+void LaySkillMark(GroundMarkKind kind, float radius_cells, glm::vec2 place, std::int64_t born_ms,
                   std::uint32_t seed, GroundMarks& into) {
   if (radius_cells <= 0.0F) {
     return;

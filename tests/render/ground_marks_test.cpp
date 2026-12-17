@@ -10,6 +10,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <glm/glm.hpp>
 
+#include "ro/render/terrain_mesh.h"
+
 using ro::render::GroundMark;
 using ro::render::GroundMarkKind;
 using ro::render::GroundMarks;
@@ -113,4 +115,23 @@ TEST_CASE("une marque paraît, tient, s'efface, puis s'en va", "[ground_marks]")
   CHECK_FALSE(marks.has_cold());
   marks.Expire(end);
   CHECK(marks.all().empty());
+}
+
+TEST_CASE("une marque née avant l'horloge du client s'efface à son heure", "[ground_marks]") {
+  GroundMarks marks;
+  const GroundMark old{.kind = GroundMarkKind::kMelt, .born_ms = -40000};
+  marks.Add(old);
+  CHECK(ro::render::GroundMarkStrength(old, 1000) > 0.0F);
+  marks.Expire(ro::render::GroundMarkLifeMs(GroundMarkKind::kMelt) - 40000);
+  CHECK(marks.all().empty());
+}
+
+TEST_CASE("un pas retenu pose deux pieds dans sa case, l'un devant l'autre", "[ground_marks]") {
+  GroundMarks marks;
+  ro::render::LayRememberedStep(ro::render::Foot{}, {10.0F, 20.0F}, {1.0F, 0.0F}, 500, marks);
+  REQUIRE(marks.all().size() == 2);
+  CHECK(marks.all()[0].place.x < 10.0F);
+  CHECK(marks.all()[1].place.x > 10.0F);
+  CHECK((marks.all()[0].place.y - 20.0F) * (marks.all()[1].place.y - 20.0F) < 0.0F);
+  CHECK(glm::distance(marks.all()[0].place, marks.all()[1].place) < ro::render::kWorldUnitsPerCell);
 }

@@ -238,6 +238,10 @@ constexpr std::size_t kMaxFrameSize = 0xFFFF;
     ByteReader& reader, ZcMoonlightSurvivorsCoopLobbyEntry& value);
 [[maybe_unused]] void WriteZcMoonlightSurvivorsCoopLobbyEntry(
     ByteWriter& writer, const ZcMoonlightSurvivorsCoopLobbyEntry& value);
+[[maybe_unused]] void ReadZcMoonlightGroundMarksSub(ByteReader& reader,
+                                                    ZcMoonlightGroundMarksSub& value);
+[[maybe_unused]] void WriteZcMoonlightGroundMarksSub(ByteWriter& writer,
+                                                     const ZcMoonlightGroundMarksSub& value);
 [[maybe_unused]] void ReadCzSePcBuyCashitemListSub(ByteReader& reader,
                                                    CzSePcBuyCashitemListSub& value);
 [[maybe_unused]] void WriteCzSePcBuyCashitemListSub(ByteWriter& writer,
@@ -1478,6 +1482,24 @@ void WriteZcMoonlightSurvivorsCoopLobbyEntry(ByteWriter& writer,
   writer.FixedString(value.name, 24);
   writer.U16(static_cast<std::uint16_t>(value.class_id));
   writer.U16(static_cast<std::uint16_t>(value.first_skill_id));
+}
+
+void ReadZcMoonlightGroundMarksSub(ByteReader& reader, ZcMoonlightGroundMarksSub& value) {
+  value.x = static_cast<std::int16_t>(reader.I16());
+  value.y = static_cast<std::int16_t>(reader.I16());
+  value.ageDs = static_cast<std::uint16_t>(reader.U16());
+  value.kind = static_cast<std::uint8_t>(reader.U8());
+  value.dir = static_cast<std::uint8_t>(reader.U8());
+  value.what = static_cast<std::uint16_t>(reader.U16());
+}
+
+void WriteZcMoonlightGroundMarksSub(ByteWriter& writer, const ZcMoonlightGroundMarksSub& value) {
+  writer.I16(static_cast<std::int16_t>(value.x));
+  writer.I16(static_cast<std::int16_t>(value.y));
+  writer.U16(static_cast<std::uint16_t>(value.ageDs));
+  writer.U8(static_cast<std::uint8_t>(value.kind));
+  writer.U8(static_cast<std::uint8_t>(value.dir));
+  writer.U16(static_cast<std::uint16_t>(value.what));
 }
 
 void ReadCzSePcBuyCashitemListSub(ByteReader& reader, CzSePcBuyCashitemListSub& value) {
@@ -15312,6 +15334,75 @@ std::vector<std::uint8_t> Encode(const ZcMoonlightFloorItem& packet) {
   writer.U8(static_cast<std::uint8_t>(packet.refine));
   writer.U8(static_cast<std::uint8_t>(packet.grade));
   WriteEquipslotinfo(writer, packet.slot);
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightWeather& packet) {
+  if (frame.size() < ZcMoonlightWeather::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightWeather::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  packet.snowMs = static_cast<std::uint32_t>(reader.U32());
+  packet.rainMs = static_cast<std::uint32_t>(reader.U32());
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightWeather& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightWeather::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightWeather::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  writer.U32(static_cast<std::uint32_t>(packet.snowMs));
+  writer.U32(static_cast<std::uint32_t>(packet.rainMs));
+  if (writer.size() > kMaxFrameSize ||
+      !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
+    return {};
+  }
+  return out;
+}
+
+bool Decode(std::span<const std::uint8_t> frame, ZcMoonlightGroundMarks& packet) {
+  if (frame.size() < ZcMoonlightGroundMarks::kWireSize) {
+    return false;
+  }
+  ByteReader reader(frame);
+  if (reader.U16() != ZcMoonlightGroundMarks::kOpcode) {
+    return false;
+  }
+  // La longueur est déjà connue : c'est celle de la trame.
+  reader.Skip(2);
+  if (reader.remaining() % ZcMoonlightGroundMarksSub::kWireSize != 0) {
+    reader.Invalidate();
+  } else {
+    packet.entries.resize(reader.remaining() / ZcMoonlightGroundMarksSub::kWireSize);
+    for (ZcMoonlightGroundMarksSub& element : packet.entries) {
+      ReadZcMoonlightGroundMarksSub(reader, element);
+    }
+  }
+  return reader.ok();
+}
+
+std::vector<std::uint8_t> Encode(const ZcMoonlightGroundMarks& packet) {
+  std::vector<std::uint8_t> out;
+  out.reserve(ZcMoonlightGroundMarks::kWireSize);
+  ByteWriter writer(out);
+  writer.U16(ZcMoonlightGroundMarks::kOpcode);
+  // Réservée : la longueur ne sera connue qu'une fois la queue écrite.
+  writer.U16(0);
+  for (const ZcMoonlightGroundMarksSub& element : packet.entries) {
+    WriteZcMoonlightGroundMarksSub(writer, element);
+  }
   if (writer.size() > kMaxFrameSize ||
       !writer.PatchU16(kLengthOffset, static_cast<std::uint16_t>(writer.size()))) {
     return {};

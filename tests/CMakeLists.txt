@@ -242,6 +242,7 @@ add_executable(ro_tests
     net/spell_list_test.cpp
     net/talkbox_test.cpp
     net/graffiti_entry_test.cpp
+    net/ground_memory_test.cpp
     net/unit_master_test.cpp
     net/gm_outfit_test.cpp
     net/attack_element_test.cpp

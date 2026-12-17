@@ -87,6 +87,7 @@
 #include "world/rank_notices.h"
 #include "world/server_events_stage.h"
 #include "world/staff_roster.h"
+#include "world/weather_stage.h"
 
 namespace moonclient {
 namespace {
@@ -438,6 +439,12 @@ ro::net::FrameOutcome Game::ApplyFrameBeyondWorld(const ro::net::Frame& received
   if (const ro::net::FrameOutcome told = pieces_.server_events->ApplyFrame(received, now_ms);
       outcome == ro::net::FrameOutcome::kUnhandled) {
     outcome = told;
+  }
+  // LA NEIGE ET LES TRACES D'AVANT L'ARRIVÉE.
+  if (const ro::net::FrameOutcome remembered =
+          pieces_.weather->ApplyFrame(received, world_.map_entries(), now_ms);
+      outcome == ro::net::FrameOutcome::kUnhandled) {
+    outcome = remembered;
   }
   // ET CE QUE LE SERVEUR DIT DU NÔTRE. ⚠ CHAQUE ANNONCE DE L'ÉQUIPEMENT
   // PARLE, même quand la valeur ne change pas : c'est la réponse au clic.
