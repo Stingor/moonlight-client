@@ -86,6 +86,7 @@
 #include "world/player_report.h"
 #include "world/ranking_board.h"
 #include "world/server_events_stage.h"
+#include "world/weather_stage.h"
 
 namespace moonclient {
 
@@ -604,15 +605,14 @@ ro::core::Result<void> Game::Open(const std::string& map_name) {
   // instantané sont ceux du personnage qui entre. Les lignes détachées, l'épingle
   // et l'ouverture de la fenêtre, elles, appartiennent au joueur.
   pieces_.mvp_tracker->StartSession(windows_.mvp_tracker);
-  // LA FILE DU CHAMP DE BATAILLE repart hors file : le serveur redit ce qu'il tient.
   pieces_.battleground->StartSession(windows_.battleground);
   pieces_.memorial->StartSession(windows_.memorial);
   pieces_.attendance->StartSession(windows_.attendance);
-  // L'ACCUEIL, relu à chaque partie : la mise à jour a pu le changer. Il paraît
-  // de lui-même s'il a du neuf à dire.
+  // L'ACCUEIL, relu à chaque partie : il paraît de lui-même s'il a du neuf à dire.
   pieces_.motd->See(client_root_, LoadMotdTable(*vfs_));
   pieces_.motd->StartSession(windows_.motd, MotdToday());
   pieces_.server_events->StartSession();
+  pieces_.weather->LoadFootprints(*vfs_);
   // LA RECHERCHE DE GROUPE : le serveur oublie l'annonce d'un personnage qui part.
   pieces_.party_booking->StartSession();
   pieces_.party_booking->SeePlaces(vfs_);

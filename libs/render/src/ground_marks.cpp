@@ -6,6 +6,7 @@
 #include <cstddef>
 
 #include "ro/render/sprite_billboard.h"
+#include "ro/render/terrain_mesh.h"
 #include "ro/render/water_ripples.h"
 
 namespace ro::render {
@@ -25,35 +26,18 @@ constexpr std::array<Span, kGroundMarkKinds> kSpans = {
 };
 const Span& SpanOf(GroundMarkKind kind) noexcept { return kSpans[static_cast<std::size_t>(kind)]; }
 
-// LE PAS, en unités du monde : après combien un pied se pose, et de combien il
-// s'écarte du chemin, en part de la taille du corps.
-constexpr float kStepLength = 2.6F;
-constexpr float kFootAside = 0.12F;
-// Ce qu'un pied prend de la taille du corps, et ses bornes.
-constexpr float kFootShare = 0.095F;
-constexpr float kSmallestFoot = 0.34F;
-constexpr float kLargestFoot = 1.3F;
+// LE PIED DE RÉFÉRENCE, celui d'un High Wizard : sa demi-largeur, en unités du monde, et
+// combien il est plus long que large.
+constexpr float kFootHalfWidth = 0.78F;
 constexpr float kFootStretch = 1.7F;
-
-// LA TAILLE DU CORPS SEUL, en unités du monde, entre sa largeur et sa hauteur. ⚠ NI CAPE,
-// NI ARME, NI COIFFE : un joueur aux grandes ailes n'a pas de plus grands pieds.
-float BodySize(const DrawnActor& drawn) {
-  glm::vec2 least(0.0F);
-  glm::vec2 most(0.0F);
-  bool found = false;
-  for (std::size_t index = 0; index < drawn.actor->quads.size(); ++index) {
-    if (index < drawn.actor->parts.size() && drawn.actor->parts[index] != ActorPart::kBody) {
-      continue;
-    }
-    for (const glm::vec2& corner : drawn.actor->quads[index].corners) {
-      least = found ? glm::min(least, corner) : corner;
-      most = found ? glm::max(most, corner) : corner;
-      found = true;
-    }
-  }
-  const glm::vec2 size = (most - least) * drawn.body_stretch;
-  return std::sqrt(std::max(size.x * size.y, 0.0F)) * drawn.scale / kSpritePixelsPerWorldUnit;
-}
+// D'une foulée à la suivante, à la taille de référence.
+constexpr float kStepLength = 2.6F;
+constexpr float kHopLength = 4.2F;
+// Une traînée se redit avant la fin de la marque d'avant : elle ne se coupe pas.
+constexpr float kTrailLength = 1.5F;
+// Les foulées d'un tout petit et d'un géant ne suivent pas leur taille jusqu'au bout.
+constexpr float kShortestStride = 0.55F;
+constexpr float kLongestStride = 1.8F;
 
 bool Airborne(const DrawnActor& drawn) {
   const std::optional<float> lift = PaintedLiftPixels(*drawn.actor);
@@ -61,30 +45,74 @@ bool Airborne(const DrawnActor& drawn) {
                                  kRippleAirborneLiftPixels;
 }
 
-GroundMark FootMark(const Foot& foot, glm::vec2 place, glm::vec2 way, bool left,
-                    std::int64_t born_ms) {
-  return GroundMark{.kind = GroundMarkKind::kPress,
-                    .place = place + glm::vec2(-way.y, way.x) * (left ? foot.aside : -foot.aside),
-                    .turn = std::atan2(way.y, way.x),
-                    .half_size = glm::vec2(foot.half_width * kFootStretch, foot.half_width),
-                    .born_ms = born_ms};
-}
-
 }  // namespace
 
-Foot FootOf(const DrawnActor& body) {
-  const float size = BodySize(body);
-  const float half_width = std::clamp(size * kFootShare, kSmallestFoot, kLargestFoot);
-  return Foot{.half_width = half_width,
-              .aside = half_width + size * kFootAside * 0.5F,
-              .airborne = Airborne(body)};
+float StrideLength(const vfs::Footprint& print) {
+  const float reach = std::clamp(print.size, kShortestStride, kLongestStride);
+  switch (print.gait) {
+    case vfs::Gait::kHop:
+      return kHopLength * reach;
+    case vfs::Gait::kTrail:
+      return kTrailLength * reach;
+    default:
+      return kStepLength * reach;
+  }
 }
 
-void LayRememberedStep(const Foot& foot, glm::vec2 place, glm::vec2 way, std::int64_t born_ms,
-                       GroundMarks& into) {
-  const glm::vec2 half_step = way * (kStepLength * 0.5F);
-  into.Add(FootMark(foot, place - half_step, way, true, born_ms));
-  into.Add(FootMark(foot, place + half_step, way, false, born_ms));
+void LayStride(const vfs::Footprint& print, glm::vec2 place, glm::vec2 way, bool left,
+               std::int64_t born_ms, GroundMarks& into) {
+  const glm::vec2 aside(-way.y, way.x);
+  const float side = left ? 1.0F : -1.0F;
+  const float half = kFootHalfWidth * print.size;
+  // Une marque à `along` devant et `across` sur le côté.
+  const auto press = [&](float along, float across, glm::vec2 half_size) {
+    into.Add(GroundMark{.kind = GroundMarkKind::kPress,
+                        .place = place + way * along + aside * across,
+                        .turn = std::atan2(way.y, way.x),
+                        .half_size = half_size,
+                        .born_ms = born_ms});
+  };
+  switch (print.gait) {
+    case vfs::Gait::kFeet:
+      press(0.0F, side * half * 1.35F, {half * kFootStretch, half});
+      return;
+    case vfs::Gait::kPaws: {
+      // Une patte avant et la patte arrière de l'autre côté, rondes et plus petites.
+      const float paw = half * 0.62F;
+      const float spread = half * 1.5F;
+      press(half * 2.0F, side * spread, {paw * 1.2F, paw});
+      press(-half * 2.0F, -side * spread, {paw * 1.2F, paw});
+      return;
+    }
+    case vfs::Gait::kLegs: {
+      // Trois appuis en triangle, deux d'un côté et un de l'autre.
+      const float tip = std::max(half * 0.26F, 0.17F);
+      const float spread = half * 1.7F;
+      press(half * 1.4F, side * spread, {tip * 1.5F, tip});
+      press(-half * 1.4F, side * spread, {tip * 1.5F, tip});
+      press(0.0F, -side * spread * 1.15F, {tip * 1.5F, tip});
+      return;
+    }
+    case vfs::Gait::kHop:
+      press(0.0F, 0.0F, glm::vec2(half * 1.25F));
+      return;
+    case vfs::Gait::kTrail:
+      press(0.0F, 0.0F, {StrideLength(print) * 1.1F, half * 0.9F});
+      return;
+    case vfs::Gait::kNone:
+      return;
+  }
+}
+
+void LayRememberedStep(const vfs::Footprint& print, glm::vec2 place, glm::vec2 way,
+                       std::int64_t born_ms, GroundMarks& into) {
+  const float stride = StrideLength(print);
+  const int count = std::max(static_cast<int>(std::lround(kWorldUnitsPerCell / stride)), 1);
+  for (int rank = 0; rank < count; ++rank) {
+    const float along =
+        ((static_cast<float>(rank) + 0.5F) / static_cast<float>(count) - 0.5F) * kWorldUnitsPerCell;
+    LayStride(print, place + way * along, way, rank % 2 == 0, born_ms, into);
+  }
 }
 
 std::uint32_t GroundMarkLifeMs(GroundMarkKind kind) noexcept { return SpanOf(kind).life_ms; }
@@ -119,13 +147,14 @@ bool GroundMarks::has_cold() const noexcept {
   });
 }
 
-void StepTracker::Update(std::span<const DrawnActor> bodies, std::uint32_t now_ms,
-                         GroundMarks& into) {
+void StepTracker::Update(std::span<const DrawnActor> bodies, const PrintOf& print_of,
+                         std::uint32_t now_ms, GroundMarks& into) {
   for (Walker& walker : walkers_) {
     walker.seen = false;
   }
   std::vector<Walker> arrived;
-  for (const DrawnActor& body : bodies) {
+  for (std::size_t rank = 0; rank < bodies.size(); ++rank) {
+    const DrawnActor& body = bodies[rank];
     if (body.actor == nullptr || Airborne(body)) {
       continue;
     }
@@ -147,13 +176,14 @@ void StepTracker::Update(std::span<const DrawnActor> bodies, std::uint32_t now_m
     match->place = place;
     const glm::vec2 stride = place - match->last_step;
     const float length = glm::length(stride);
-    if (length < kStepLength) {
+    const vfs::Footprint print = print_of(rank);
+    if (length < StrideLength(print)) {
       continue;
     }
     const glm::vec2 way = stride / length;
     match->left = !match->left;
     match->last_step = place;
-    into.Add(FootMark(FootOf(body), place, way, match->left, now_ms));
+    LayStride(print, place, way, match->left, now_ms, into);
   }
   std::erase_if(walkers_, [](const Walker& walker) { return !walker.seen; });
   walkers_.insert(walkers_.end(), arrived.begin(), arrived.end());

@@ -2,12 +2,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <vector>
 
 #include <glm/glm.hpp>
 
 #include "ro/render/sprite_renderer.h"
+#include "ro/vfs/footprints.h"
 
 namespace ro::render {
 
@@ -61,29 +63,29 @@ class GroundMarks {
   std::vector<GroundMark> marks_;
 };
 
-// CE QU'UN CORPS POSE AU SOL : la demi-largeur de son pied, de combien il s'écarte du
-// chemin, et s'il vole. Lu sur ce qu'il peint.
-struct Foot {
-  float half_width = 0.7F;
-  float aside = 1.0F;
-  bool airborne = false;
-};
-[[nodiscard]] Foot FootOf(const DrawnActor& body);
+// POSE UNE FOULÉE en `place`, vers `way`, unitaire, à l'allure et à la taille que dit
+// `print`. `left` alterne d'une foulée à l'autre.
+void LayStride(const vfs::Footprint& print, glm::vec2 place, glm::vec2 way, bool left,
+               std::int64_t born_ms, GroundMarks& into);
+// La distance d'une foulée à la suivante, en unités du monde.
+[[nodiscard]] float StrideLength(const vfs::Footprint& print);
 
-// UN PAS QUE LE SERVEUR A RETENU : deux pieds dans la case `place`, vers `way`,
-// unitaire.
-void LayRememberedStep(const Foot& foot, glm::vec2 place, glm::vec2 way, std::int64_t born_ms,
-                       GroundMarks& into);
+// UN PAS QUE LE SERVEUR A RETENU : les foulées qui traversent la case `place`.
+void LayRememberedStep(const vfs::Footprint& print, glm::vec2 place, glm::vec2 way,
+                       std::int64_t born_ms, GroundMarks& into);
 
-// LES PAS DE CEUX QUI MARCHENT : chaque corps qui avance laisse un pied après
-// l'autre, de part et d'autre de son chemin, à la taille de ce qu'il montre. Ce
-// qui vole n'en laisse pas, et qui reste sur place non plus.
+// LES PAS DE CEUX QUI MARCHENT, chacun à son allure : voir `vfs::FootprintTable`. Ce
+// qui vole n'en laisse pas, même quand la table l'ignore, et qui reste sur place non
+// plus.
 //
 // Un corps se suit d'une image à l'autre par sa proximité, comme celui qui ride
 // l'eau : voir `WaterRipples`.
 class StepTracker {
  public:
-  void Update(std::span<const DrawnActor> bodies, std::uint32_t now_ms, GroundMarks& into);
+  // `print_of` rend la trace du corps de ce rang.
+  using PrintOf = std::function<vfs::Footprint(std::size_t rank)>;
+  void Update(std::span<const DrawnActor> bodies, const PrintOf& print_of, std::uint32_t now_ms,
+              GroundMarks& into);
   void Clear() { walkers_.clear(); }
 
  private:

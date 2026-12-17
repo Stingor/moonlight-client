@@ -22,12 +22,6 @@ constexpr const char* kRainSoundName = "moonclient\\rain.wav";
 constexpr float kFaintestHeard = 0.15F;
 constexpr float kRainSoundGain = 0.55F;
 
-// LES PAS D'UN CORPS QUE LE CLIENT N'A JAMAIS DESSINÉ attendent au plus ce temps qu'il
-// se montre : leur taille se lit sur lui.
-constexpr std::uint32_t kUnknownFeetWaitMs = 1500;
-// La première image d'une carte porte l'heure d'avant son chargement, la deuxième celle
-// d'après.
-constexpr int kFirstFrames = 2;
 // CE QUE LE SERVEUR MET AU PLUS à confirmer le temps qu'il a annoncé avant un
 // chargement.
 constexpr std::uint32_t kConfirmWithinMs = 10000;
@@ -63,12 +57,6 @@ void WeatherStage::Update(const ro::sim::World& world, const MapStage& stage, Wa
   if (arrived) {
     Forget();
     map_name_ = stage.name;
-    frames_here_ = 0;
-  }
-  if (frames_here_ < kFirstFrames) {
-    // LE CHARGEMENT NE COMPTE PAS : les corps n'ont pas encore pu se montrer.
-    ++frames_here_;
-    told_ms_ = now_ms;
   }
   if (told_entry_ != world.map_entries()) {
     told_ = {};
@@ -130,15 +118,20 @@ ro::net::FrameOutcome WeatherStage::ApplyFrame(const ro::net::Frame& frame, std:
     told_ = {};
     told_entry_ = map_entry;
   }
-  if (told_.marks.empty()) {
-    told_ms_ = now_ms;
-  }
   const ro::net::FrameOutcome outcome = ro::net::ApplyGroundMemoryFrame(frame, told_, now_ms);
-  told_fresh_ = told_fresh_ || outcome == ro::net::FrameOutcome::kApplied;
   if (told_.weather.has_value() && outcome == ro::net::FrameOutcome::kApplied) {
     weather_told_ms_ = now_ms;
   }
   return outcome;
+}
+
+void WeatherStage::LoadFootprints(ro::vfs::Vfs& vfs) {
+  std::string refused;
+  mark_sources_.UseFootprints(ro::vfs::FootprintTable::Load(vfs, &refused));
+  if (!refused.empty()) {
+    // UN FICHIER ÉDITÉ À LA MAIN peut porter une faute : elle se dit, et le reste sert.
+    ro::core::LogWarning("pas dans la neige : {}", refused);
+  }
 }
 
 void WeatherStage::Forget() {
@@ -197,16 +190,11 @@ void WeatherStage::NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner
   }
   marks_.Expire(now_ms);
   const bool snow_lies = snow_.cover() > 0.0F || marks_.has_cold();
-  mark_sources_.Notice(world, planner, stage, bodies, snow_lies, now_ms, marks_);
-  mark_sources_.LearnFeet(world, bodies, ids);
-  // ⚠ SEULEMENT QUAND QUELQUE CHOSE A CHANGÉ : relire les marques du sol coûte.
-  const bool give_up = now_ms - told_ms_ >= kUnknownFeetWaitMs;
-  if (!told_.marks.empty() &&
-      (give_up || told_fresh_ || mark_sources_.known_feet() != feet_at_recall_)) {
-    mark_sources_.Recall(told_.marks, stage, snow_lies, give_up, marks_);
-    feet_at_recall_ = mark_sources_.known_feet();
+  mark_sources_.Notice(world, planner, stage, bodies, ids, snow_lies, now_ms, marks_);
+  if (!told_.marks.empty()) {
+    mark_sources_.Recall(told_.marks, stage, snow_lies, marks_);
+    told_.marks.clear();
   }
-  told_fresh_ = false;
 }
 
 void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio,

@@ -35,14 +35,15 @@ ro::render::ComposedActor Body(float lift_pixels) {
   return body;
 }
 
-std::vector<GroundMark> StepsOf(const ro::render::ComposedActor& body, float speed) {
+std::vector<GroundMark> StepsOf(const ro::render::ComposedActor& body, float speed,
+                                const ro::vfs::Footprint& print = ro::vfs::Footprint()) {
   ro::render::StepTracker tracker;
   GroundMarks marks;
   for (std::uint32_t frame = 0; frame < 60; ++frame) {
     ro::render::DrawnActor drawn;
     drawn.actor = &body;
     drawn.ground_position = glm::vec3(static_cast<float>(frame) * speed, 0.0F, 0.0F);
-    tracker.Update({&drawn, 1}, 1000 + frame * 16, marks);
+    tracker.Update({&drawn, 1}, [&print](std::size_t) { return print; }, 1000 + frame * 16, marks);
   }
   return {marks.all().begin(), marks.all().end()};
 }
@@ -128,7 +129,7 @@ TEST_CASE("une marque née avant l'horloge du client s'efface à son heure", "[g
 
 TEST_CASE("un pas retenu pose deux pieds dans sa case, l'un devant l'autre", "[ground_marks]") {
   GroundMarks marks;
-  ro::render::LayRememberedStep(ro::render::Foot{}, {10.0F, 20.0F}, {1.0F, 0.0F}, 500, marks);
+  ro::render::LayRememberedStep(ro::vfs::Footprint(), {10.0F, 20.0F}, {1.0F, 0.0F}, 500, marks);
   REQUIRE(marks.all().size() == 2);
   CHECK(marks.all()[0].place.x < 10.0F);
   CHECK(marks.all()[1].place.x > 10.0F);
@@ -136,24 +137,30 @@ TEST_CASE("un pas retenu pose deux pieds dans sa case, l'un devant l'autre", "[g
   CHECK(glm::distance(marks.all()[0].place, marks.all()[1].place) < ro::render::kWorldUnitsPerCell);
 }
 
-TEST_CASE("une grande cape ne fait pas de plus grands pieds", "[ground_marks]") {
-  const ro::render::ComposedActor plain = [] {
-    ro::render::ComposedActor body = Body(0.0F);
-    body.parts = {ro::render::ActorPart::kBody};
-    return body;
-  }();
-  ro::render::ComposedActor winged = plain;
-  winged.quads.push_back(plain.quads.front());
-  for (glm::vec2& corner : winged.quads.back().corners) {
-    corner *= 4.0F;
+TEST_CASE("chaque allure laisse sa trace", "[ground_marks]") {
+  using ro::vfs::Footprint;
+  using ro::vfs::Gait;
+  const auto laid = [](Gait gait, float size) {
+    return StepsOf(Body(0.0F), 0.5F, Footprint{.gait = gait, .size = size});
+  };
+  CHECK(laid(Gait::kNone, 1.0F).empty());
+  const std::vector<GroundMark> feet = laid(Gait::kFeet, 1.0F);
+  REQUIRE_FALSE(feet.empty());
+  // Un pied deux fois plus grand, et des foulées plus longues.
+  const std::vector<GroundMark> large = laid(Gait::kFeet, 2.0F);
+  CHECK(large.front().half_size.y > feet.front().half_size.y * 1.9F);
+  CHECK(large.size() < feet.size());
+  // Quatre pattes : deux marques par foulée, de part et d'autre.
+  const std::vector<GroundMark> paws = laid(Gait::kPaws, 1.0F);
+  REQUIRE(paws.size() == feet.size() * 2);
+  CHECK(paws[0].place.y * paws[1].place.y < 0.0F);
+  CHECK(laid(Gait::kLegs, 1.0F).size() == feet.size() * 3);
+  // Un bond laisse un rond sur le chemin ; une traînée ne se coupe pas.
+  const std::vector<GroundMark> hops = laid(Gait::kHop, 1.0F);
+  CHECK(hops.front().half_size.x == hops.front().half_size.y);
+  CHECK(std::abs(hops.front().place.y) < 0.001F);
+  const std::vector<GroundMark> trail = laid(Gait::kTrail, 1.0F);
+  for (std::size_t rank = 1; rank < trail.size(); ++rank) {
+    CHECK(trail[rank].place.x - trail[rank - 1].place.x < trail[rank].half_size.x * 2.0F);
   }
-  winged.parts.push_back(ro::render::ActorPart::kGarment);
-  ro::render::DrawnActor drawn;
-  drawn.actor = &plain;
-  const ro::render::Foot foot = ro::render::FootOf(drawn);
-  drawn.actor = &winged;
-  CHECK(ro::render::FootOf(drawn).half_width == foot.half_width);
-  // Un corps deux fois plus grand, si.
-  drawn.scale = 2.0F;
-  CHECK(ro::render::FootOf(drawn).half_width > foot.half_width);
 }

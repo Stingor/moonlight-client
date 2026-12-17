@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -15,17 +16,52 @@ constexpr std::uint8_t kSeenAlpha = 128;
 constexpr std::size_t kChannels = 4;
 // Une colonne est un appui si elle descend dans ce dernier quart de la hauteur peinte.
 constexpr float kFootShare = 0.25F;
-// Deux appuis plus serrés que cela, en part de la largeur, n'en font qu'un.
-constexpr float kLeastStance = 0.12F;
+// De combien de rangées une semelle s'arrondit.
+constexpr std::size_t kSoleCurveRows = 3;
+// UNE SEMELLE : des colonnes voisines qui finissent à la même hauteur, à ces rangées près.
+constexpr std::size_t kSoleRows = 2;
+// Plus étroite, ce n'est pas un pied : un talon qui dépasse, une frange de cape.
+constexpr std::size_t kNarrowestSole = 4;
+
 // CHAQUE PIED SE DÉPLACE D'UN BLOC, et la jambe seule se plie : la part de la hauteur du
 // corps que tient un pied, puis celle où la jambe rattrape l'écart.
 constexpr float kFootHeightShare = 0.14F;
-constexpr float kBentShare = 0.55F;
+constexpr float kBentShare = 0.42F;
 // Entre les deux appuis, où l'on passe d'un pied à l'autre.
 constexpr float kLeftFootEnds = 0.35F;
 constexpr float kRightFootStarts = 0.65F;
 // Le contour sombre d'une semelle ne se voit pas sur l'eau : les deux se recouvrent.
 constexpr float kOutlinePixels = 1.0F;
+
+struct Sole {
+  std::size_t first = 0;
+  std::size_t last = 0;
+  // La rangée qui suit la dernière peinte.
+  std::size_t bottom = 0;
+};
+
+// La semelle la plus basse de ces colonnes, données par leur bas, ou rien au-dessus de
+// `highest`.
+std::optional<Sole> LowestSole(const std::vector<std::size_t>& bottoms, std::size_t highest) {
+  for (std::size_t bottom = std::ranges::max(bottoms); bottom >= std::max<std::size_t>(highest, 1);
+       --bottom) {
+    const std::size_t least = bottom - std::min(bottom, kSoleRows);
+    std::size_t run = 0;
+    for (std::size_t column = 0; column <= bottoms.size(); ++column) {
+      const bool held =
+          column < bottoms.size() && bottoms[column] >= least && bottoms[column] <= bottom;
+      if (held) {
+        ++run;
+        continue;
+      }
+      if (run >= kNarrowestSole) {
+        return Sole{.first = column - run, .last = column - 1, .bottom = bottom};
+      }
+      run = 0;
+    }
+  }
+  return std::nullopt;
+}
 
 }  // namespace
 
@@ -57,47 +93,32 @@ ImageContacts ContactsOf(const formats::Image& image) {
   const auto share = [](std::size_t at, std::size_t whole) {
     return static_cast<float>(at) / static_cast<float>(whole);
   };
-  const float lowest_foot =
-      static_cast<float>(bottom) - (kFootShare * static_cast<float>(bottom - top));
-  const auto is_foot = [&bottoms, lowest_foot](std::size_t column) {
-    return static_cast<float>(bottoms[column]) >= lowest_foot;
-  };
-  std::size_t first = width;
-  std::size_t last = 0;
-  for (std::size_t column = 0; column < width; ++column) {
-    if (is_foot(column)) {
-      first = std::min(first, column);
-      last = std::max(last, column);
-    }
-  }
-  // LE PREMIER ET LE DERNIER TIERS de l'assise : au milieu, des pieds serrés se mêlent.
-  const std::size_t third = std::max<std::size_t>((last + 1 - first) / 3, 1);
-  // L'appui d'un côté : sa colonne la plus basse, au milieu de celles qui l'égalent.
-  const auto support = [&](std::size_t from, std::size_t to) {
-    std::size_t low = 0;
-    for (std::size_t column = from; column < to; ++column) {
-      low = std::max(low, bottoms[column]);
-    }
-    std::size_t sum = 0;
-    std::size_t count = 0;
-    for (std::size_t column = from; column < to; ++column) {
-      if (bottoms[column] == low) {
-        sum += column;
-        ++count;
-      }
-    }
-    return glm::vec2(
-        (static_cast<float>(sum) / static_cast<float>(std::max<std::size_t>(count, 1)) + 0.5F) /
-            static_cast<float>(width),
-        share(low, height));
-  };
+  const std::size_t painted = bottom - top;
+  const auto lowest_foot = static_cast<std::size_t>(static_cast<float>(bottom) -
+                                                    (kFootShare * static_cast<float>(painted)));
+  const std::optional<Sole> lower = LowestSole(bottoms, lowest_foot);
   ImageContacts contacts{.top = share(top, height), .bottom = share(bottom, height)};
-  contacts.left = support(first, first + third);
-  contacts.right = support(last + 1 - third, last + 1);
-  if (contacts.right.x - contacts.left.x < kLeastStance) {
-    const glm::vec2 only = contacts.left.y > contacts.right.y ? contacts.left : contacts.right;
-    contacts.left = only;
-    contacts.right = only;
+  const auto place = [&share, width, height](const Sole& sole) {
+    return glm::vec2(
+        (static_cast<float>(sole.first + sole.last) * 0.5F + 0.5F) / static_cast<float>(width),
+        share(sole.bottom, height));
+  };
+  contacts.left = contacts.right =
+      lower.has_value() ? place(*lower) : glm::vec2(0.5F, contacts.bottom);
+  if (!lower.has_value()) {
+    return contacts;
+  }
+  // L'AUTRE PIED : la première semelle retirée, arrondi compris, la plus basse du reste.
+  std::vector<std::size_t> others = bottoms;
+  const std::size_t curved = lower->bottom - std::min(lower->bottom, 2 * kSoleRows);
+  for (std::size_t column = lower->first; column < width && others[column] >= curved; ++column) {
+    others[column] = 0;
+  }
+  for (std::size_t column = lower->first; column > 0 && others[column - 1] >= curved; --column) {
+    others[column - 1] = 0;
+  }
+  if (const std::optional<Sole> higher = LowestSole(others, lowest_foot); higher.has_value()) {
+    (higher->first < lower->first ? contacts.left : contacts.right) = place(*higher);
   }
   return contacts;
 }

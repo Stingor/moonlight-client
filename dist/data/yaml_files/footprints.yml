@@ -1,0 +1,59 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  LES PAS DANS LA NEIGE — CE FICHIER S'ÉDITE À LA MAIN
+#
+#  Chaque ligne donne une allure (gait) et une taille (size). 100, c'est le pas d'un
+#  High Wizard ; 50 moitié moins, 200 le double. Un champ absent prend celui d'au-dessus :
+#  la section pour un métier, la table calculée pour un monstre.
+#
+#  Les allures :
+#    feet   deux pieds, l'un après l'autre
+#    paws   quatre pattes
+#    legs   de petites pattes, des deux côtés : un insecte, un crabe
+#    hop    une marque ronde à chaque bond : un Poring, un lapin
+#    trail  une traînée continue : un ver, un serpent
+#    none   rien : il vole, il flotte
+#
+#  players  tous les métiers des joueurs
+#  jobs     un métier en particulier, par son numéro ; ici, les montures
+#  npcs     les PNJ qui marchent
+#  sprites  tous les monstres qui portent ce sprite, sans « .spr », en minuscules
+#  monsters un seul monstre, par son identifiant ; il l'emporte sur son sprite
+#
+#  Le sprite, l'allure et la taille calculés de chaque monstre se lisent dans
+#  footprint_monsters.yml, qui ne s'édite pas.
+#
+#  Lu par moonclient (ro/vfs/footprints.h) au lancement.
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+
+players: {gait: feet, size: 100}
+
+npcs: {gait: feet, size: 100}
+
+jobs:
+  # Les Peco Peco, sur leurs deux pattes.
+  13: {size: 140}    # Knight
+  21: {size: 140}    # Crusader
+  4014: {size: 140}  # Lord Knight
+  4022: {size: 140}  # Paladin
+  4036: {size: 100}  # Baby Knight
+  4044: {size: 100}  # Baby Crusader
+  # Les dragons, les griffons et les wargs.
+  4080: {gait: paws, size: 190}  # Rune Knight
+  4081: {gait: paws, size: 190}  # Rune Knight (trans.)
+  4082: {gait: paws, size: 170}  # Royal Guard
+  4083: {gait: paws, size: 170}  # Royal Guard (trans.)
+  4084: {gait: paws, size: 140}  # Ranger
+  4085: {gait: paws, size: 140}  # Ranger (trans.)
+  # Les Mado Gears.
+  4086: {size: 190}  # Mechanic
+  4087: {size: 190}  # Mechanic (trans.)
+
+# Exemple : tous les Porings au sol plus lourds, et un Baphomet plus grand.
+#   sprites:
+#     poring: {size: 110}
+#   monsters:
+#     1039: {gait: feet, size: 220}
+sprites: {}
+
+monsters: {}

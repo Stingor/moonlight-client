@@ -27,6 +27,7 @@
 #include "ro/render/wet_surface_pass.h"
 #include "ro/sim/ground_memory.h"
 #include "ro/sim/world_fwd.h"
+#include "ro/vfs/vfs.h"
 
 #include "world/ground_mark_sources.h"
 #include "world/map_stage.h"
@@ -45,6 +46,9 @@ class WeatherStage {
     bool rain = false;
     bool snow = false;
   };
+  // LA TRACE DE CHAQUE CLASSE dans la neige : voir `ro/vfs/footprints.h`.
+  void LoadFootprints(ro::vfs::Vfs& vfs);
+
   // LE TEMPS DE CETTE IMAGE. Une autre carte repart à neuf ; un téléport sur la même
   // garde sa neige, ses flaques et ses traces.
   void Update(const ro::sim::World& world, const MapStage& stage, Wanted wanted,
@@ -110,21 +114,14 @@ class WeatherStage {
   ro::render::WeatherFade fade_;
   ro::render::GroundMarks marks_;
   GroundMarkSources mark_sources_;
-  // Ce que le serveur a dit et qui n'est pas encore posé, l'entrée sur carte où il l'a
-  // dit, et depuis quand ses traces attendent.
+  // Ce que le serveur a dit et qui n'est pas encore posé, et l'entrée sur carte où il
+  // l'a dit.
   ro::sim::GroundMemory told_;
   std::uint32_t told_entry_ = 0;
-  std::uint32_t told_ms_ = 0;
-  // Une trame vient d'arriver, et ce que les traces savaient des pieds à leur dernière
-  // pose.
-  bool told_fresh_ = false;
-  std::size_t feet_at_recall_ = 0;
   // Quand le serveur a dit le temps, et ce qu'il a dit. ⚠ IL L'ANNONCE AVANT LE
   // CHARGEMENT et ne le confirme qu'après : entre les deux, il neige toujours.
   std::uint32_t weather_told_ms_ = 0;
   ro::sim::WeatherAges announced_;
-  // Les images montrées depuis l'arrivée sur la carte.
-  int frames_here_ = 0;
   // Quand les flaques de la carte ont été prêtes : elles s'emplissent à partir de là.
   std::uint32_t puddles_ready_ms_ = 0;
   std::optional<Pieces> pieces_;

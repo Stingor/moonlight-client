@@ -59,6 +59,34 @@ TEST_CASE("deux pieds font deux appuis, marges vides exclues", "[sprite_contacts
   CHECK(ro::render::ContactsOf(ro::formats::Image()).bottom == 1.0F);
 }
 
+TEST_CASE("le talon d'un pied qui déborde ne cache pas l'autre", "[sprite_contacts]") {
+  // Vu de biais : une longue chaussure à gauche, dont le talon entre dans le tiers droit,
+  // et l'autre pied plus haut derrière elle.
+  ro::formats::Image image = Body(90, 82);
+  for (int row = 84; row < 90; ++row) {
+    for (int column = 8; column < 27; ++column) {
+      image.pixels[(static_cast<std::size_t>((row * kWidth) + column) * 4) + 3] = 255;
+    }
+  }
+  const ImageContacts contacts = ro::render::ContactsOf(image);
+  CHECK(contacts.left.y == Approx(0.90F));
+  CHECK(contacts.right.y == Approx(0.82F));
+}
+
+TEST_CASE("une robe longue n'est pas un pied", "[sprite_contacts]") {
+  // Deux pieds à la même hauteur sous un ourlet large, juste au-dessus.
+  ro::formats::Image image = Body(90, 90);
+  for (int row = 70; row < 85; ++row) {
+    for (int column = 2; column < 38; ++column) {
+      image.pixels[(static_cast<std::size_t>((row * kWidth) + column) * 4) + 3] = 255;
+    }
+  }
+  const ImageContacts contacts = ro::render::ContactsOf(image);
+  CHECK(contacts.left.y == Approx(0.90F));
+  CHECK(contacts.right.y == Approx(0.90F));
+  CHECK(contacts.right.x - contacts.left.x > 0.3F);
+}
+
 TEST_CASE("le reflet part de chaque pied, et le haut du corps reste droit", "[sprite_contacts]") {
   for (const bool flipped : {false, true}) {
     CAPTURE(flipped);

@@ -1076,6 +1076,7 @@ add_executable(ro_tests
     vfs/monster_list_test.cpp
     vfs/server_db_test.cpp
     vfs/monster_size_effects_test.cpp
+    vfs/footprints_test.cpp
     vfs/monster_words_test.cpp
     vfs/pet_tables_test.cpp
     vfs/pet_talk_table_test.cpp

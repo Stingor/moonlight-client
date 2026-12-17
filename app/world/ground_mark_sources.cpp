@@ -4,9 +4,9 @@
 #include <array>
 #include <set>
 #include <tuple>
-#include <utility>
 #include <vector>
 
+#include "ro/render/sprite_catalog.h"
 #include "ro/render/terrain_mesh.h"
 #include "ro/sim/world.h"
 
@@ -86,30 +86,12 @@ constexpr std::array<std::array<float, 2>, 8> kDirectionCells = {{{0.0F, 1.0F},
 
 }  // namespace
 
-void GroundMarkSources::LearnFeet(const ro::sim::World& world,
-                                  std::span<const ro::render::DrawnActor> bodies,
-                                  std::span<const std::uint32_t> ids) {
-  for (std::size_t rank = 0; rank < std::min(bodies.size(), ids.size()); ++rank) {
-    const ro::sim::Actor* actor = world.Find(ids[rank]);
-    if (actor == nullptr || bodies[rank].actor == nullptr || bodies[rank].actor->quads.empty()) {
-      continue;
-    }
-    const auto look = static_cast<std::uint16_t>(actor->look.job);
-    // ⚠ VU EN L'AIR, il se relit : un corps qui sautait finit par se poser.
-    const auto known = feet_.find(look);
-    if (known == feet_.end() || known->second.airborne) {
-      feet_.insert_or_assign(look, ro::render::FootOf(bodies[rank]));
-    }
-  }
-}
-
-void GroundMarkSources::Recall(std::vector<ro::sim::RememberedMark>& told_marks,
-                               const MapStage& stage, bool snow_lies, bool give_up,
+void GroundMarkSources::Recall(std::span<const ro::sim::RememberedMark> remembered,
+                               const MapStage& stage, bool snow_lies,
                                ro::render::GroundMarks& marks) const {
-  std::vector<ro::sim::RememberedMark> waiting;
   const MarkIndex seen(marks);
   std::set<std::tuple<ro::sim::RememberedMarkKind, std::int16_t, std::int16_t>> laid;
-  for (const ro::sim::RememberedMark& told : told_marks) {
+  for (const ro::sim::RememberedMark& told : remembered) {
     const auto cell_x = static_cast<float>(told.cell_x);
     const auto cell_y = static_cast<float>(told.cell_y);
     // LA MÊME TRACE REDITE : deux envois peuvent se suivre à l'arrivée.
@@ -118,19 +100,15 @@ void GroundMarkSources::Recall(std::vector<ro::sim::RememberedMark>& told_marks,
     }
     const glm::vec2 place = PlaceOf(stage, cell_x, cell_y);
     if (told.kind == ro::sim::RememberedMarkKind::kStep) {
-      const auto known = feet_.find(told.subject);
-      if (known == feet_.end() && !give_up) {
-        waiting.push_back(told);
-        continue;
-      }
-      const ro::render::Foot foot = known != feet_.end() ? known->second : ro::render::Foot{};
+      const ro::vfs::Footprint print =
+          footprints_.Of(told.subject, ro::render::IsPlayerClass(told.subject));
       const std::array<float, 2>& toward = kDirectionCells[told.direction % kDirectionCells.size()];
       const glm::vec2 stride = PlaceOf(stage, cell_x + toward[0], cell_y + toward[1]) - place;
-      if (!snow_lies || foot.airborne || glm::length(stride) <= 0.0F ||
+      if (!snow_lies || glm::length(stride) <= 0.0F ||
           seen.Near(ro::render::GroundMarkKind::kPress, place)) {
         continue;
       }
-      ro::render::LayRememberedStep(foot, place, glm::normalize(stride), told.born_ms, marks);
+      ro::render::LayRememberedStep(print, place, glm::normalize(stride), told.born_ms, marks);
       continue;
     }
     const bool aimed = told.kind == ro::sim::RememberedMarkKind::kAimedSkill;
@@ -148,7 +126,6 @@ void GroundMarkSources::Recall(std::vector<ro::sim::RememberedMark>& told_marks,
     ro::render::LaySkillMark(mark.kind, radius_cells, place,
                              told.born_ms + (aimed ? mark.aimed_delay_ms : 0U), seed, marks);
   }
-  told_marks = std::move(waiting);
 }
 
 void GroundMarkSources::Forget() {
@@ -159,10 +136,16 @@ void GroundMarkSources::Forget() {
 
 void GroundMarkSources::Notice(const ro::sim::World& world, ro::sim::WalkPlanner& planner,
                                const MapStage& stage,
-                               std::span<const ro::render::DrawnActor> bodies, bool snow_lies,
+                               std::span<const ro::render::DrawnActor> bodies,
+                               std::span<const std::uint32_t> ids, bool snow_lies,
                                std::uint32_t now_ms, ro::render::GroundMarks& marks) {
   if (snow_lies) {
-    steps_.Update(bodies, now_ms, marks);
+    const auto print_of = [&](std::size_t rank) {
+      const ro::sim::Actor* const actor = rank < ids.size() ? world.Find(ids[rank]) : nullptr;
+      const std::uint32_t job = actor != nullptr ? actor->look.job : 0;
+      return footprints_.Of(job, ro::render::IsPlayerClass(job));
+    };
+    steps_.Update(bodies, print_of, now_ms, marks);
   } else {
     steps_.Clear();
   }
