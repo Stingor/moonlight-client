@@ -23,6 +23,7 @@
 #include "ro/render/snow_renderer.h"
 #include "ro/render/snow_surface_pass.h"
 #include "ro/render/terrain_renderer.h"
+#include "ro/render/weather_fade.h"
 #include "ro/render/wet_surface_pass.h"
 #include "ro/sim/ground_memory.h"
 #include "ro/sim/world_fwd.h"
@@ -61,7 +62,7 @@ class WeatherStage {
   }
   // Ce que ce ciel laisse de la lumière du jour.
   [[nodiscard]] glm::vec3 sky_tint() const {
-    return ro::render::RainSkyTint(rain_.strength()) * ro::render::SnowSkyTint(snow_.strength());
+    return ro::render::RainSkyTint(shown_.rain) * ro::render::SnowSkyTint(shown_.snowfall);
   }
 
   // CE QUI A MARQUÉ LE SOL depuis l'image précédente : les pas de `bodies`, les
@@ -99,9 +100,14 @@ class WeatherStage {
     ro::render::GroundMarkMap marks;
   };
   [[nodiscard]] bool Mount();
+  // Le serveur a annoncé ce temps il y a peu, sans l'avoir encore confirmé.
+  [[nodiscard]] bool Announced(std::uint32_t age_ms, std::uint32_t now_ms) const;
 
   ro::render::RainClock rain_;
   ro::render::SnowClock snow_;
+  // Ce qui se montre des deux : le même temps, sauf pendant un fondu.
+  ro::render::WeatherShown shown_;
+  ro::render::WeatherFade fade_;
   ro::render::GroundMarks marks_;
   GroundMarkSources mark_sources_;
   // Ce que le serveur a dit et qui n'est pas encore posé, l'entrée sur carte où il l'a
@@ -113,6 +119,14 @@ class WeatherStage {
   // pose.
   bool told_fresh_ = false;
   std::size_t feet_at_recall_ = 0;
+  // Quand le serveur a dit le temps, et ce qu'il a dit. ⚠ IL L'ANNONCE AVANT LE
+  // CHARGEMENT et ne le confirme qu'après : entre les deux, il neige toujours.
+  std::uint32_t weather_told_ms_ = 0;
+  ro::sim::WeatherAges announced_;
+  // Les images montrées depuis l'arrivée sur la carte.
+  int frames_here_ = 0;
+  // Quand les flaques de la carte ont été prêtes : elles s'emplissent à partir de là.
+  std::uint32_t puddles_ready_ms_ = 0;
   std::optional<Pieces> pieces_;
   bool refused_ = false;
   // La carte en cours.

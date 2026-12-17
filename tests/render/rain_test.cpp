@@ -11,6 +11,7 @@
 #include "ro/render/rain_clock.h"
 #include "ro/render/sky_cover_map.h"
 #include "ro/render/snow_clock.h"
+#include "ro/render/weather_fade.h"
 #include "ro/render/weather_replay.h"
 
 using Catch::Approx;
@@ -146,4 +147,19 @@ TEST_CASE("qui arrive sous une vieille neige voit le sol de ceux qui l'ont vue t
   // La pluie a cessé, il neige encore : les flaques restent, elles sécheront.
   ro::render::ReplayWeather(0, kSnowedMs, 900000, rain, newcomer);
   CHECK(rain.puddles() == 1.0F);
+}
+
+TEST_CASE("un temps appris après coup se fond, et ne se montre pas d'un bloc", "[snow][rain]") {
+  const ro::render::WeatherShown bare;
+  const ro::render::WeatherShown white{.snowfall = 1.0F, .snow_cover = 0.8F};
+  ro::render::WeatherFade fade;
+  CHECK(fade.At(white, 1000).snow_cover == 0.8F);
+  fade.StartFrom(bare, 1000);
+  CHECK(fade.At(white, 1000).snow_cover == 0.0F);
+  const float half = fade.At(white, 1000 + ro::render::kWeatherFadeMs / 2).snow_cover;
+  CHECK(half == Approx(0.4F).margin(0.01));
+  CHECK(fade.At(white, 1000 + ro::render::kWeatherFadeMs).snow_cover == 0.8F);
+  // Redire le même temps ne fait rien bouger.
+  fade.StartFrom(white, 5000);
+  CHECK(fade.At(white, 5300).snow_cover == Approx(0.8F));
 }

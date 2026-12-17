@@ -25,6 +25,12 @@ constexpr float kRainSoundGain = 0.55F;
 // LES PAS D'UN CORPS QUE LE CLIENT N'A JAMAIS DESSINÉ attendent au plus ce temps qu'il
 // se montre : leur taille se lit sur lui.
 constexpr std::uint32_t kUnknownFeetWaitMs = 1500;
+// La première image d'une carte porte l'heure d'avant son chargement, la deuxième celle
+// d'après.
+constexpr int kFirstFrames = 2;
+// CE QUE LE SERVEUR MET AU PLUS à confirmer le temps qu'il a annoncé avant un
+// chargement.
+constexpr std::uint32_t kConfirmWithinMs = 10000;
 
 // CE QUE LE VOILE PREND SUR UNE CARTE DÉJÀ PEINTE SOUS LA NEIGE, comme Lutie : de
 // quoi la poudrer, pas de quoi effacer ses pavés et ses décors.
@@ -57,32 +63,65 @@ void WeatherStage::Update(const ro::sim::World& world, const MapStage& stage, Wa
   if (arrived) {
     Forget();
     map_name_ = stage.name;
+    frames_here_ = 0;
+  }
+  if (frames_here_ < kFirstFrames) {
+    // LE CHARGEMENT NE COMPTE PAS : les corps n'ont pas encore pu se montrer.
+    ++frames_here_;
+    told_ms_ = now_ms;
   }
   if (told_entry_ != world.map_entries()) {
     told_ = {};
+    announced_ = {};
   }
   const bool snowy_map = SnowsOnItsOwn(stage);
   if (told_.weather.has_value()) {
+    // LA CARTE EST DÉJÀ À L'ÉCRAN : ce qu'on apprend d'elle s'y fond. À l'arrivée, elle
+    // s'ouvre telle quelle.
+    if (!arrived) {
+      fade_.StartFrom(shown_, now_ms);
+    }
+    const std::uint32_t since_ms = now_ms - weather_told_ms_;
+    const auto age_now = [since_ms](bool shown, std::uint32_t age_ms) {
+      return shown && age_ms > 0 ? age_ms + since_ms : 0;
+    };
     const ro::render::SnowClock own_snow = snow_;
-    ro::render::ReplayWeather(wanted.rain ? told_.weather->rain_ms : 0,
-                              wanted.snow ? told_.weather->snow_ms : 0, now_ms, rain_, snow_);
+    ro::render::ReplayWeather(age_now(wanted.rain, told_.weather->rain_ms),
+                              age_now(wanted.snow, told_.weather->snow_ms), now_ms, rain_, snow_);
     if (snowy_map) {
       snow_ = own_snow;
     }
+    announced_ = *told_.weather;
     told_.weather.reset();
   }
-  rain_.Advance(
-      wanted.rain && ro::sim::WeatherSince(world, ro::sim::kRainWeatherEffect).has_value(), now_ms);
+  const auto falls = [&](bool shown, std::uint32_t effect, std::uint32_t& announced_ms) {
+    const bool confirmed = ro::sim::WeatherSince(world, effect).has_value();
+    // CONFIRMÉ, l'annonce a servi : un temps qui cesse ensuite cesse aussitôt.
+    if (confirmed) {
+      announced_ms = 0;
+    }
+    return shown && (confirmed || Announced(announced_ms, now_ms));
+  };
+  rain_.Advance(falls(wanted.rain, ro::sim::kRainWeatherEffect, announced_.rain_ms), now_ms);
   // LA NEIGE DE LA CARTE, celle de Lutie, y tombe depuis toujours : le voile est posé
-  // à l'arrivée. Celle du serveur se dépose peu à peu, même annoncée à l'arrivée.
+  // à l'arrivée. Celle du serveur se dépose peu à peu.
   if (arrived && snowy_map && wanted.snow) {
     snow_.SettleInSnow(now_ms);
-    return;
+  } else {
+    snow_.Advance((wanted.snow && snowy_map) ||
+                      falls(wanted.snow, ro::sim::kSnowWeatherEffect, announced_.snow_ms),
+                  rain_.strength(), now_ms);
   }
-  snow_.Advance(
-      wanted.snow &&
-          (snowy_map || ro::sim::WeatherSince(world, ro::sim::kSnowWeatherEffect).has_value()),
-      rain_.strength(), now_ms);
+  shown_ = fade_.At({.rain = rain_.strength(),
+                     .wetness = rain_.wetness(),
+                     .puddles = rain_.puddles(),
+                     .snowfall = snow_.strength(),
+                     .snow_cover = snow_.cover()},
+                    now_ms);
+}
+
+bool WeatherStage::Announced(std::uint32_t age_ms, std::uint32_t now_ms) const {
+  return age_ms > 0 && now_ms - weather_told_ms_ < kConfirmWithinMs;
 }
 
 ro::net::FrameOutcome WeatherStage::ApplyFrame(const ro::net::Frame& frame, std::uint32_t map_entry,
@@ -96,12 +135,17 @@ ro::net::FrameOutcome WeatherStage::ApplyFrame(const ro::net::Frame& frame, std:
   }
   const ro::net::FrameOutcome outcome = ro::net::ApplyGroundMemoryFrame(frame, told_, now_ms);
   told_fresh_ = told_fresh_ || outcome == ro::net::FrameOutcome::kApplied;
+  if (told_.weather.has_value() && outcome == ro::net::FrameOutcome::kApplied) {
+    weather_told_ms_ = now_ms;
+  }
   return outcome;
 }
 
 void WeatherStage::Forget() {
   rain_.Clear();
   snow_.Clear();
+  fade_.Clear();
+  shown_ = {};
   marks_.Clear();
   mark_sources_.Forget();
   map_name_.clear();
@@ -174,16 +218,17 @@ void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_
     return;
   }
   pieces_->cover.Refresh(terrain, stage.scene.terrain, models, clock, camera.look_at);
-  pieces_->surfaces.Apply(camera, aspect_ratio, pieces_->cover, rain_.wetness(), sky_light);
+  pieces_->surfaces.Apply(camera, aspect_ratio, pieces_->cover, shown_.wetness, sky_light);
   pieces_->marks.Print(marks_, camera.look_at, now_ms);
   pieces_->snow.Apply(camera, aspect_ratio, pieces_->cover, pieces_->marks, !marks_.all().empty(),
-                      snow_.cover() * (SnowsOnItsOwn(stage) ? kPaintedSnowShare : 1.0F), sky_light);
+                      shown_.snow_cover * (SnowsOnItsOwn(stage) ? kPaintedSnowShare : 1.0F),
+                      sky_light);
 }
 
 void WeatherStage::DrawPuddles(const ro::render::Camera& camera, float aspect_ratio,
                                const MapStage& stage, const glm::vec3& sky_light,
                                std::uint32_t now_ms, const ro::render::PuddleMirrorPaint& mirror) {
-  if (rain_.puddles() <= 0.0F || !pieces_.has_value()) {
+  if (shown_.puddles <= 0.0F || !pieces_.has_value()) {
     return;
   }
   if (!puddles_asked_) {
@@ -199,8 +244,13 @@ void WeatherStage::DrawPuddles(const ro::render::Camera& camera, float aspect_ra
   }
   if (filling_.valid() && filling_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
     pieces_->puddles.Upload(filling_.get());
+    puddles_ready_ms_ = now_ms;
   }
-  pieces_->puddles.Draw(camera, aspect_ratio, pieces_->cover, rain_.puddles(), rain_.strength(),
+  // PRÊTES APRÈS LA CARTE, elles s'emplissent le temps d'un fondu.
+  const float filled = std::min(static_cast<float>(now_ms - puddles_ready_ms_) /
+                                    static_cast<float>(ro::render::kWeatherFadeMs),
+                                1.0F);
+  pieces_->puddles.Draw(camera, aspect_ratio, pieces_->cover, shown_.puddles * filled, shown_.rain,
                         sky_light, now_ms, mirror);
 }
 
@@ -211,14 +261,14 @@ void WeatherStage::DrawFalling(const ro::render::Camera& camera, float aspect_ra
     return;
   }
   const std::optional<float> water_height = WaterHeightOf(stage, camera.look_at.y);
-  pieces_->drops.Draw(camera, aspect_ratio, pieces_->cover, rain_.strength(), water_height,
-                      sky_light, now_ms);
-  pieces_->flakes.Draw(camera, aspect_ratio, pieces_->cover, snow_.strength(), water_height,
+  pieces_->drops.Draw(camera, aspect_ratio, pieces_->cover, shown_.rain, water_height, sky_light,
+                      now_ms);
+  pieces_->flakes.Draw(camera, aspect_ratio, pieces_->cover, shown_.snowfall, water_height,
                        sky_light, now_ms);
 }
 
 void WeatherStage::Hear(ro::audio::AudioEngine& audio, std::uint32_t now_ms) {
-  if (rain_.strength() < kFaintestHeard) {
+  if (shown_.rain < kFaintestHeard) {
     last_sound_ms_.reset();
     return;
   }
@@ -231,7 +281,7 @@ void WeatherStage::Hear(ro::audio::AudioEngine& audio, std::uint32_t now_ms) {
     }
   }
   last_sound_ms_ = now_ms;
-  audio.PlaySound(kRainSoundName, kRainSoundGain * rain_.strength(), 0.0F,
+  audio.PlaySound(kRainSoundName, kRainSoundGain * shown_.rain, 0.0F,
                   ro::audio::SoundChannel::kAmbience);
 }
 
