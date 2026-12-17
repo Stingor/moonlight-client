@@ -601,6 +601,7 @@ add_library(ro_render STATIC
     src/ground_marks.cpp
     src/puddle_map.cpp
     src/puddle_mirror.cpp
+    src/sprite_contacts.cpp
     src/rain_clock.cpp
     src/weather_replay.cpp
     src/weather_fade.cpp

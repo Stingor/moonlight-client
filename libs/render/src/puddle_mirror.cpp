@@ -5,6 +5,7 @@
 #include <cstdlib>
 
 #include "ro/render/sprite_billboard.h"
+#include "ro/render/water_ripples.h"
 
 namespace ro::render {
 namespace {
@@ -37,14 +38,16 @@ glm::vec3 OnGround(const DrawnActor& actor) {
 
 glm::vec3 PaintedFoot(const DrawnActor& body, const Camera& camera, float bottom_pixels) {
   const glm::vec3 ground = OnGround(body);
-  const glm::vec2 bottom(0.0F,
-                         bottom_pixels * body.scale * body.height_scale * body.body_stretch.y);
+  // UN CORPS POSÉ peint parfois son bas un peu au-dessus de son origine : il la touche
+  // quand même. Plus haut, il vole.
+  const float lowest = bottom_pixels <= -kRippleAirborneLiftPixels ? 0.0F : bottom_pixels;
+  const glm::vec2 bottom(0.0F, lowest * body.scale * body.height_scale * body.body_stretch.y);
   const glm::vec3 seen = BillboardPoint(bottom, ground, MakeBillboardBasis(camera));
   // SUR LA LIGNE DE VISÉE elle-même : au bord de l'écran, elle n'est pas l'axe de la
   // caméra.
   const glm::vec3 sight = seen - camera.Position();
   const float length = glm::length(sight);
-  if (seen.y >= ground.y || -sight.y < kMinimumDive * length) {
+  if (-sight.y < kMinimumDive * length) {
     return ground;
   }
   return camera.Position() + (sight * ((ground.y - camera.Position().y) / sight.y));

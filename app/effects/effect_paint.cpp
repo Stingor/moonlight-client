@@ -306,7 +306,7 @@ std::function<bool(const ro::render::PuddleMap&)> MirrorInPuddles(
   return [&sprites, &camera, actors, carts, map_sprites, paint_lot = std::move(paint_lot),
           effects = std::move(effects)](const ro::render::PuddleMap& puddles) {
     ro::render::PuddleFeet feet(puddles, camera, [&sprites](const ro::render::ComposedActor& body) {
-      return sprites.PaintedBottomPixels(body);
+      return sprites.ContactsOfBody(body).bottom;
     });
     feet.Learn(actors.bodies);
     const ro::render::MirrorFeet foot_of = [&feet](const ro::render::DrawnActor& actor) {

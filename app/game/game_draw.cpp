@@ -369,9 +369,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
 
   // APRÈS le terrain et le décor, que le mélange alpha doit trouver peints.
   ghosts_.Drawn(now_ms, scene_actors_.behind);
-  // ⚠ SEULS LES CORPS ÉCRIVENT LEUR PROFONDEUR : celle de ses halos et de ses voiles
-  // découperait leur porteur.
+  // ⚠ SEULS LES CORPS ÉCRIVENT LEUR PROFONDEUR : un halo découperait son porteur.
   using Silhouette = ro::render::SpriteRenderer::BodySilhouette;
+  using DepthWrite = ro::render::SpriteRenderer::DepthWrite;
   // `shaded` : ce qui se tient au sol prend l'ombre du soleil et l'heure du ciel — ⚠ pas
   // la nuit du serveur.
   const glm::vec3 body_daylight =
@@ -398,7 +398,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // LES FLAQUES, avant les corps qui s'y tiennent et s'y mirent.
   if (graphics.puddles()) {
     const auto paint_lot = [&paint](std::span<const ro::render::DrawnActor> lot, bool shaded) {
-      paint(lot, ro::render::SpriteRenderer::DepthWrite::kOff, Silhouette::kIgnored, shaded);
+      paint(lot, shaded ? DepthWrite::kOn : DepthWrite::kOff, Silhouette::kIgnored, shaded);
     };
     pieces_.weather->DrawPuddles(
         camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight, now_ms,

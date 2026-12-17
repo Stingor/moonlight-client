@@ -135,3 +135,25 @@ TEST_CASE("un pas retenu pose deux pieds dans sa case, l'un devant l'autre", "[g
   CHECK((marks.all()[0].place.y - 20.0F) * (marks.all()[1].place.y - 20.0F) < 0.0F);
   CHECK(glm::distance(marks.all()[0].place, marks.all()[1].place) < ro::render::kWorldUnitsPerCell);
 }
+
+TEST_CASE("une grande cape ne fait pas de plus grands pieds", "[ground_marks]") {
+  const ro::render::ComposedActor plain = [] {
+    ro::render::ComposedActor body = Body(0.0F);
+    body.parts = {ro::render::ActorPart::kBody};
+    return body;
+  }();
+  ro::render::ComposedActor winged = plain;
+  winged.quads.push_back(plain.quads.front());
+  for (glm::vec2& corner : winged.quads.back().corners) {
+    corner *= 4.0F;
+  }
+  winged.parts.push_back(ro::render::ActorPart::kGarment);
+  ro::render::DrawnActor drawn;
+  drawn.actor = &plain;
+  const ro::render::Foot foot = ro::render::FootOf(drawn);
+  drawn.actor = &winged;
+  CHECK(ro::render::FootOf(drawn).half_width == foot.half_width);
+  // Un corps deux fois plus grand, si.
+  drawn.scale = 2.0F;
+  CHECK(ro::render::FootOf(drawn).half_width > foot.half_width);
+}

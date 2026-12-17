@@ -21,6 +21,7 @@
 #include "ro/render/point_lights.h"
 #include "ro/render/scene_fog.h"
 #include "ro/render/sprite_billboard.h"
+#include "ro/render/sprite_contacts.h"
 #include "ro/render/sun_shadow_map.h"
 
 namespace ro::render {
@@ -310,7 +311,7 @@ class SpriteRenderer {
 
   // PEINT LES SPRITES RETOURNÉS sous le plan d'eau de hauteur `water_level`, tant
   // qu'un niveau est posé : `Draw` n'en peint que ce qui dépasse de l'eau, sans
-  // ombre ronde ni épreuve de profondeur. Voir `ro/render/effect_mirror.h`.
+  // ombre ronde. Voir `ro/render/effect_mirror.h`.
   //
   // `kErase` OUVRE UN TROU à leur forme au lieu de les peindre : un corps y cache
   // ce qui passe derrière lui, et laisse voir le reflet que l'eau en tire déjà de
@@ -326,10 +327,9 @@ class SpriteRenderer {
   // ⚠ PRÊTÉ ; nul pour peindre à l'endroit.
   void set_mirror_feet(const MirrorFeet* feet) noexcept { mirror_feet_ = feet; }
 
-  // LE BAS DE CE QUE LE CORPS PEINT VRAIMENT, marges vides exclues, en pixels de sprite
-  // sous son origine ; zéro s'il ne descend pas plus bas qu'elle. Arme, cape et
+  // OÙ LE CORPS TOUCHE LE SOL, lu dans ses images : voir `BodyContacts`. Arme, cape et
   // coiffes n'y comptent pas.
-  [[nodiscard]] float PaintedBottomPixels(const ComposedActor& body);
+  [[nodiscard]] BodyContacts ContactsOfBody(const ComposedActor& body);
 
   // LES SILHOUETTES DANS LA CARTE D'OMBRE : la seule profondeur des calques
   // opaques, sur un panneau debout parallèle à l'écran — voir
@@ -388,9 +388,7 @@ class SpriteRenderer {
 
   struct CachedTexture {
     GlTexture texture;
-    // Où finit ce qu'elle peint, de zéro (le haut) à un : le bas d'un sprite a souvent
-    // une marge vide.
-    float painted_bottom = 1.0F;
+    ImageContacts contacts;
     // Vrai si un acteur l'a réclamée depuis le dernier oubli.
     bool used = false;
   };
@@ -414,6 +412,10 @@ class SpriteRenderer {
   // déplacent avec lui.
   void SlideUnderFeet(std::span<PreparedQuad> quads, float anchor_height,
                       const BillboardBasis& facing_camera, bool silhouettes);
+  // Verse un calque découpé, dont le bas suit la ligne de contact ; `look` dit le reste.
+  void PrepareBent(const SpriteQuad& quad, const BodyContacts& contacts, const glm::vec3& anchor,
+                   const BillboardBasis& basis, const PreparedQuad& look, float left_u,
+                   float right_u);
   // Retourne les `quads` d'un acteur sous ses pieds : voir `set_mirror_feet`.
   void TurnUnderFoot(std::span<PreparedQuad> quads, const DrawnActor& actor, const Camera& camera,
                      const glm::vec3& view_forward) const;

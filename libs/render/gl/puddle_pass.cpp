@@ -206,7 +206,7 @@ core::Result<PuddlePass> PuddlePass::Create() {
   PuddlePass pass;
   pass.program_ = std::move(*program);
   pass.scene_ = std::make_unique<WaterSceneCopy>();
-  pass.bodies_ = std::make_unique<WaterEffectMirror>(/*reduction=*/1);
+  pass.bodies_ = std::make_unique<WaterEffectMirror>(/*reduction=*/1, /*deep=*/true);
   pass.decor_ = std::make_unique<WaterEffectMirror>(/*reduction=*/1, /*deep=*/true);
   glGenVertexArrays(1, &pass.vertex_array_);
   return pass;
@@ -248,9 +248,6 @@ void PuddlePass::Draw(const Camera& camera, float aspect_ratio, const SkyCoverMa
   if (fullness <= 0.0F || map_texture_ == 0 || camera.orthographic() || !scene_->Capture()) {
     return;
   }
-  const bool mirrored =
-      mirror.bodies != nullptr &&
-      bodies_->Paint(0.0F, [this, &mirror](float /*water_level*/) { return mirror.bodies(map_); });
   // ⚠ LE PLUS PROCHE DE CE QUE VISE LA CAMÉRA : deux flaques de hauteurs différentes ne
   // partagent pas un miroir.
   const std::optional<float> level =
@@ -259,6 +256,13 @@ void PuddlePass::Draw(const Camera& camera, float aspect_ratio, const SkyCoverMa
     mirror.decor(water);
     return true;
   });
+  // LES CORPS APRÈS LE DÉCOR, dont ils prennent la profondeur : qui est devant cache
+  // l'autre, comme à l'endroit.
+  const bool mirrored =
+      mirror.bodies != nullptr &&
+      bodies_->Paint(
+          0.0F, [this, &mirror](float /*water_level*/) { return mirror.bodies(map_); },
+          decor_mirrored ? &*decor_ : nullptr);
   glDisable(GL_DEPTH_TEST);
   glDepthMask(GL_FALSE);
   glDisable(GL_CULL_FACE);

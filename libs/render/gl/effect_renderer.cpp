@@ -262,7 +262,7 @@ void EffectRenderer::PaintQuads(const glm::mat4& view_projection, const glm::vec
   // L'écriture reste COUPÉE : ces quads sont mélangés, et deux d'entre eux qui
   // se croisent doivent se voir l'un l'autre. C'est le tri par profondeur qui
   // les ordonne entre eux — voir `EffectWorldQuadsBackToFront`.
-  if (depth_test == DepthTest::kOn && !mirror_level_.has_value()) {
+  if (depth_test == DepthTest::kOn) {
     glEnable(GL_DEPTH_TEST);
   } else {
     glDisable(GL_DEPTH_TEST);

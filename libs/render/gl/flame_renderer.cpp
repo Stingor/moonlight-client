@@ -707,11 +707,7 @@ void FlameRenderer::Draw(const Camera& camera, std::span<const DrawnFlame> flame
   // ELLE ÉPROUVE LA PROFONDEUR SANS L'ÉCRIRE, et sa couleur arrive déjà
   // multipliée par son alpha : la part qu'elle recouvre et la part qu'elle
   // ajoute se règlent ainsi par fragment, d'un seul mélange.
-  if (mirror_level.has_value()) {
-    glDisable(GL_DEPTH_TEST);
-  } else {
-    glEnable(GL_DEPTH_TEST);
-  }
+  glEnable(GL_DEPTH_TEST);
   glDepthMask(GL_FALSE);
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);

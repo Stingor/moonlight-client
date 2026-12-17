@@ -25,7 +25,11 @@ class WaterEffectMirror {
   // Y peint les effets retournés sous `water_level`, puis relie la cible et la
   // zone d'affichage d'avant. Faux quand il n'y a rien à refléter, ou quand la
   // carte graphique refuse l'image.
-  [[nodiscard]] bool Paint(float water_level, const MirroredEffectsPaint& paint);
+  //
+  // `behind` a peint avant elle : sa profondeur est reprise, et ce qu'il montre devant
+  // cache ce qui se peint ici.
+  [[nodiscard]] bool Paint(float water_level, const MirroredEffectsPaint& paint,
+                           const WaterEffectMirror* behind = nullptr);
 
   [[nodiscard]] unsigned int texture() const noexcept { return texture_; }
 

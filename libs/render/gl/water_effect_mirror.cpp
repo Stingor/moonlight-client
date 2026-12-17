@@ -81,7 +81,8 @@ bool WaterEffectMirror::EnsureTarget(int width, int height) {
   return true;
 }
 
-bool WaterEffectMirror::Paint(float water_level, const MirroredEffectsPaint& paint) {
+bool WaterEffectMirror::Paint(float water_level, const MirroredEffectsPaint& paint,
+                              const WaterEffectMirror* behind) {
   GLint scene = 0;
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &scene);
   std::array<GLint, 4> viewport{};
@@ -94,6 +95,19 @@ bool WaterEffectMirror::Paint(float water_level, const MirroredEffectsPaint& pai
     glViewport(0, 0, width, height);
     constexpr std::array<GLfloat, 4> kNothing = {0.0F, 0.0F, 0.0F, 0.0F};
     glClearBufferfv(GL_COLOR, 0, kNothing.data());
+    if (deep_) {
+      glDepthMask(GL_TRUE);
+      glClearBufferfi(GL_DEPTH_STENCIL, 0, 1.0F, 0);
+      if (behind != nullptr && behind->deep_ && behind->width_ == width &&
+          behind->height_ == height) {
+        GLint read = 0;
+        glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, behind->framebuffer_);
+        glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_DEPTH_BUFFER_BIT,
+                          GL_NEAREST);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+      }
+    }
     painted = paint(water_level);
   }
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(scene));

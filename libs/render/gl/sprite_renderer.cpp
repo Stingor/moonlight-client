@@ -83,24 +83,9 @@ float SquaredDistance(const glm::vec3& left, const glm::vec3& right) {
   return glm::dot(delta, delta);
 }
 
-// Où finit la dernière rangée qui se voit, de zéro à un ; un pour une image vide.
-float PaintedBottomShare(const formats::Image& image) {
-  constexpr std::size_t kChannels = 4;
-  constexpr std::uint8_t kSeenAlpha = 128;
-  const auto width = static_cast<std::size_t>(std::max(image.width, 0));
-  const auto height = static_cast<std::size_t>(std::max(image.height, 0));
-  if (width == 0 || image.pixels.size() < width * height * kChannels) {
-    return 1.0F;
-  }
-  for (std::size_t row = height; row > 0; --row) {
-    for (std::size_t column = 0; column < width; ++column) {
-      if (image.pixels[((((row - 1) * width) + column) * kChannels) + 3] >= kSeenAlpha) {
-        return static_cast<float>(row) / static_cast<float>(height);
-      }
-    }
-  }
-  return 1.0F;
-}
+// EN COMBIEN DE CARREAUX un calque se découpe pour suivre la ligne de contact.
+constexpr int kBentColumns = 12;
+constexpr int kBentRows = 14;
 
 }  // namespace
 
@@ -253,7 +238,7 @@ const GlTexture* SpriteRenderer::TextureFor(const SpriteImageKey& key) {
     const formats::Image image = ResolveImage(key);
     auto uploaded = GlTexture::Upload(image, GlTexture::Filtering::kSprite);
     CachedTexture cached;
-    cached.painted_bottom = PaintedBottomShare(image);
+    cached.contacts = ContactsOf(image);
     if (uploaded) {
       cached.texture = std::move(*uploaded);
     }
@@ -263,22 +248,29 @@ const GlTexture* SpriteRenderer::TextureFor(const SpriteImageKey& key) {
   return found->second.texture.valid() ? &found->second.texture : nullptr;
 }
 
-float SpriteRenderer::PaintedBottomPixels(const ComposedActor& body) {
-  float lowest = 0.0F;
+BodyContacts SpriteRenderer::ContactsOfBody(const ComposedActor& body) {
+  std::optional<BodyContacts> found;
+  bool several = false;
   for (std::size_t index = 0; index < std::min(body.quads.size(), body.sources.size()); ++index) {
-    if (index < body.parts.size() && body.parts[index] != ActorPart::kBody) {
+    if ((index < body.parts.size() && body.parts[index] != ActorPart::kBody) ||
+        TextureFor(body.sources[index]) == nullptr) {
       continue;
     }
-    if (TextureFor(body.sources[index]) == nullptr) {
-      continue;
+    const BodyContacts layer =
+        ContactsOnQuad(textures_.find(body.sources[index])->second.contacts, body.quads[index]);
+    several = found.has_value();
+    if (!found.has_value() || layer.bottom > found->bottom) {
+      const float top = found.has_value() ? std::min(found->top, layer.top) : layer.top;
+      found = layer;
+      found->top = top;
     }
-    const float share = textures_.find(body.sources[index])->second.painted_bottom;
-    // Les coins vont du haut à gauche, dans le sens des aiguilles.
-    const std::array<glm::vec2, 4>& corners = body.quads[index].corners;
-    lowest = std::max({lowest, std::lerp(corners[0].y, corners[3].y, share),
-                       std::lerp(corners[1].y, corners[2].y, share)});
   }
-  return lowest;
+  BodyContacts contacts = found.value_or(BodyContacts{});
+  // UN CORPS EN PLUSIEURS CALQUES ne dit pas lequel porte quel pied : il se tient droit.
+  if (several) {
+    contacts.left = contacts.right = glm::vec2(0.0F, contacts.bottom);
+  }
+  return contacts;
 }
 
 void SpriteRenderer::ForgetUnusedTextures() {
@@ -368,7 +360,8 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
   // ⚠ CE QUI SE LIT PAR-DESSUS LE MONDE NE S'ÉPROUVE PAS CONTRE LUI. Voir
   // `DepthTest` : un nombre de dégâts se pose à l'aplomb d'un acteur, donc à SA
   // profondeur, et la silhouette que l'acteur écrit le découpait.
-  if (depth_test == DepthTest::kOn && !mirrored()) {
+  // ⚠ UN REFLET S'ÉPROUVE AUSSI, contre la profondeur de son image quand elle en a une.
+  if (depth_test == DepthTest::kOn) {
     glEnable(GL_DEPTH_TEST);
   } else {
     glDisable(GL_DEPTH_TEST);
@@ -467,7 +460,7 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
   }
   program_.SetFloat("u_alpha_floor", kSpriteColorAlphaFloor);
   paint();
-  if (depth_write == DepthWrite::kOn && !mirrored()) {
+  if (depth_write == DepthWrite::kOn && !mirror_level_.has_value()) {
     // ET LA SILHOUETTE SE POSE AVEC LA PROFONDEUR, pixel pour pixel.
     if (silhouette == BodySilhouette::kLeft) {
       glEnable(GL_STENCIL_TEST);
@@ -520,6 +513,11 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
     // LA LUMIÈRE PONCTUELLE SE LIT UNE FOIS PAR ACTEUR, à ses pieds posés au
     // sol — là où il lit aussi l'ombre du soleil. Son ombre n'en reçoit rien.
     const float point_lit = layered && points != nullptr ? 1.0F : 0.0F;
+    const BodyContacts contacts =
+        layered && mirror_feet_ != nullptr
+            ? ContactsOfBody(composed).Stretched(
+                  glm::vec2(drawn.scale, drawn.scale * drawn.height_scale) * drawn.body_stretch)
+            : BodyContacts{};
     for (const LayerDraw& layer : layer_draws_) {
       const std::size_t index = layer.quad;
       const SpriteQuad& quad = composed.quads[index];
@@ -561,8 +559,6 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
       // LE DÉCALAGE D'ÉCRAN, après l'échelle et dans l'unité des coins.
       //
       // ⚠ L'AXE Y D'UN SPRITE DESCEND : un décalage vers le haut se retranche.
-      // C'est la même inversion que fait BillboardCorners, et l'oublier ferait
-      // sauter un corps vers le sol.
       if (screen_offset_pixels != glm::vec2(0.0F, 0.0F)) {
         for (glm::vec2& corner : scaled.corners) {
           corner.x += screen_offset_pixels.x;
@@ -581,6 +577,23 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
       // L'OMBRE garde la couleur de son calque : ni la teinte ni la
       // transparence de son porteur ne la touchent.
       const glm::vec3 anchor = layered ? drawn.ground_position : on_ground;
+      // LE BAS D'UN REFLET SUIT LES PIEDS : le calque se découpe en carreaux, dont
+      // chaque coin descend de ce que dit la ligne de contact.
+      if (layered && mirror_feet_ != nullptr && contacts.slanted()) {
+        PrepareBent(scaled, contacts, anchor, actor_basis,
+                    PreparedQuad{.texture = texture,
+                                 .tint = Tinted(quad.tint, drawn.tint),
+                                 .fogged = drawn.fogged && !layer.additive ? 1.0F : 0.0F,
+                                 .additive = blending == Blending::kAdditive || layer.additive,
+                                 .depth_bias = drawn.depth_bias,
+                                 .sun_anchor = on_ground,
+                                 .point_lit = point_lit,
+                                 .dye = drawn.dye.has_value() ? &*drawn.dye : nullptr,
+                                 .darkened = drawn.dye.has_value() && drawn.dye->darken &&
+                                             (blending == Blending::kAdditive || layer.additive)},
+                    left_u, right_u);
+        continue;
+      }
       const std::array<glm::vec3, 4> corners = BillboardCorners(scaled, anchor, actor_basis);
       const std::array<glm::vec3, 4> panel_corners =
           silhouettes || panel_basis == nullptr ? corners
@@ -623,9 +636,7 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
     }
     // L'ombre d'abord : elle est au sol, et tout le reste passe dessus.
     //
-    // ⚠ ELLE NE SUIT PAS LE DÉCALAGE D'ÉCRAN. Le client la dessine hors de la
-    // chaîne de calques où vivent les effets : un corps qui tremble tremble
-    // seul, son ombre reste posée.
+    // ⚠ ELLE NE SUIT PAS LE DÉCALAGE D'ÉCRAN : un corps qui tremble tremble seul.
     // Et l'eau ne la reflète pas : elle est couchée au sol.
     if (drawn->shadow != nullptr && !silhouettes && !mirrored()) {
       emit(*drawn->shadow, *drawn, glm::vec2(0.0F, 0.0F), false);
@@ -640,6 +651,36 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
       if (mirror_feet_ != nullptr && !silhouettes) {
         TurnUnderFoot(std::span(prepared_).subspan(first), *drawn, camera, basis.forward);
       }
+    }
+  }
+}
+
+void SpriteRenderer::PrepareBent(const SpriteQuad& quad, const BodyContacts& contacts,
+                                 const glm::vec3& anchor, const BillboardBasis& basis,
+                                 const PreparedQuad& look, float left_u, float right_u) {
+  const auto at = [&quad](float across, float down) {
+    return glm::mix(glm::mix(quad.corners[0], quad.corners[1], across),
+                    glm::mix(quad.corners[3], quad.corners[2], across), down);
+  };
+  constexpr std::array<glm::vec2, 4> kTile = {glm::vec2{0.0F, 0.0F}, glm::vec2{1.0F, 0.0F},
+                                              glm::vec2{1.0F, 1.0F}, glm::vec2{0.0F, 1.0F}};
+  constexpr glm::vec2 kTiles(static_cast<float>(kBentColumns), static_cast<float>(kBentRows));
+  for (int row = 0; row < kBentRows; ++row) {
+    for (int column = 0; column < kBentColumns; ++column) {
+      PreparedQuad tile = look;
+      std::array<glm::vec2, 4> corners{};
+      for (std::size_t corner = 0; corner < corners.size(); ++corner) {
+        const glm::vec2 share =
+            (glm::vec2(static_cast<float>(column), static_cast<float>(row)) + kTile[corner]) /
+            kTiles;
+        corners[corner] = at(share.x, share.y);
+        corners[corner].y += contacts.DropAt(corners[corner]);
+        tile.texture_uv[corner] = {std::lerp(left_u, right_u, share.x), share.y};
+      }
+      tile.corners = BillboardCorners(corners, anchor, basis);
+      tile.depth_corners = tile.corners;
+      tile.panel_corners = tile.corners;
+      prepared_.push_back(tile);
     }
   }
 }

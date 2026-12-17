@@ -21,7 +21,7 @@ namespace ro::render {
 // ce qu'ils montrent : le reflet y touche son porteur.
 
 // Le point du sol que l'œil voit au bas du corps, qui peint jusqu'à `bottom_pixels` sous
-// son origine : voir `SpriteRenderer::PaintedBottomPixels`.
+// son origine : voir `SpriteRenderer::ContactsOfBody`.
 [[nodiscard]] glm::vec3 PaintedFoot(const DrawnActor& body, const Camera& camera,
                                     float bottom_pixels);
 

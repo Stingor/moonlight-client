@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 
 #include "ro/render/sprite_billboard.h"
 #include "ro/render/water_ripples.h"
@@ -25,26 +26,33 @@ constexpr std::array<Span, kGroundMarkKinds> kSpans = {
 const Span& SpanOf(GroundMarkKind kind) noexcept { return kSpans[static_cast<std::size_t>(kind)]; }
 
 // LE PAS, en unités du monde : après combien un pied se pose, et de combien il
-// s'écarte du chemin, en part de la largeur du corps.
+// s'écarte du chemin, en part de la taille du corps.
 constexpr float kStepLength = 2.6F;
-constexpr float kFootAside = 0.16F;
-// Ce qu'un pied prend de la largeur du corps, et ses bornes.
-constexpr float kFootShare = 0.11F;
+constexpr float kFootAside = 0.12F;
+// Ce qu'un pied prend de la taille du corps, et ses bornes.
+constexpr float kFootShare = 0.095F;
 constexpr float kSmallestFoot = 0.34F;
 constexpr float kLargestFoot = 1.3F;
 constexpr float kFootStretch = 1.7F;
 
-// La largeur de ce qu'un corps peint, en unités du monde.
-float PaintedWidth(const DrawnActor& drawn) {
-  float left = 0.0F;
-  float right = 0.0F;
-  for (const SpriteQuad& quad : drawn.actor->quads) {
-    for (const glm::vec2& corner : quad.corners) {
-      left = std::min(left, corner.x);
-      right = std::max(right, corner.x);
+// LA TAILLE DU CORPS SEUL, en unités du monde, entre sa largeur et sa hauteur. ⚠ NI CAPE,
+// NI ARME, NI COIFFE : un joueur aux grandes ailes n'a pas de plus grands pieds.
+float BodySize(const DrawnActor& drawn) {
+  glm::vec2 least(0.0F);
+  glm::vec2 most(0.0F);
+  bool found = false;
+  for (std::size_t index = 0; index < drawn.actor->quads.size(); ++index) {
+    if (index < drawn.actor->parts.size() && drawn.actor->parts[index] != ActorPart::kBody) {
+      continue;
+    }
+    for (const glm::vec2& corner : drawn.actor->quads[index].corners) {
+      least = found ? glm::min(least, corner) : corner;
+      most = found ? glm::max(most, corner) : corner;
+      found = true;
     }
   }
-  return (right - left) * drawn.scale * drawn.body_stretch.x / kSpritePixelsPerWorldUnit;
+  const glm::vec2 size = (most - least) * drawn.body_stretch;
+  return std::sqrt(std::max(size.x * size.y, 0.0F)) * drawn.scale / kSpritePixelsPerWorldUnit;
 }
 
 bool Airborne(const DrawnActor& drawn) {
@@ -65,10 +73,10 @@ GroundMark FootMark(const Foot& foot, glm::vec2 place, glm::vec2 way, bool left,
 }  // namespace
 
 Foot FootOf(const DrawnActor& body) {
-  const float width = PaintedWidth(body);
-  const float half_width = std::clamp(width * kFootShare, kSmallestFoot, kLargestFoot);
+  const float size = BodySize(body);
+  const float half_width = std::clamp(size * kFootShare, kSmallestFoot, kLargestFoot);
   return Foot{.half_width = half_width,
-              .aside = half_width + width * kFootAside * 0.5F,
+              .aside = half_width + size * kFootAside * 0.5F,
               .airborne = Airborne(body)};
 }
 
