@@ -87,6 +87,8 @@ struct SkillGroundMark {
   GroundMarkKind kind = GroundMarkKind::kPress;
   float struck_cells = 0.0F;
   float aimed_cells = 0.0F;
+  // Ce que met le sort à toucher la case visée : un météore s'annonce avant sa chute.
+  std::uint32_t aimed_delay_ms = 0;
 };
 // Un sort que rien ne nomme tasse un peu la neige sous ce qu'il frappe.
 [[nodiscard]] SkillGroundMark SkillGroundMarkOf(std::uint16_t skill_id) noexcept;

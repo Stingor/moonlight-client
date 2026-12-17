@@ -71,6 +71,16 @@ TEST_CASE("le feu fond, le froid pose, et un sort sans nom tasse", "[ground_mark
   CHECK_FALSE(ro::render::GroundUnitBurns(0x8D));
 }
 
+TEST_CASE("un météore marque la case annoncée, à l'instant où il touche", "[ground_marks]") {
+  constexpr std::uint16_t kMeteorStorm = 83;
+  const ro::render::SkillGroundMark meteor = ro::render::SkillGroundMarkOf(kMeteorStorm);
+  CHECK(meteor.kind == GroundMarkKind::kMelt);
+  CHECK(meteor.aimed_cells > 0.0F);
+  CHECK(meteor.aimed_delay_ms == 700);
+  // La case suffit : rien de plus sous chaque cible touchée.
+  CHECK(meteor.struck_cells == 0.0F);
+}
+
 TEST_CASE("Storm Gust pose sa neige et des glaçons, les mêmes à chaque lecture", "[ground_marks]") {
   const auto laid = [] {
     GroundMarks marks;

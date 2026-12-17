@@ -27,13 +27,6 @@ void RainClock::Advance(bool raining, std::uint32_t now_ms) {
                  : std::max(puddles_ - elapsed_ms / kPuddleDryMs, 0.0F);
 }
 
-void RainClock::SettleInRain(std::uint32_t now_ms) {
-  strength_ = 1.0F;
-  wetness_ = 1.0F;
-  puddles_ = 1.0F;
-  last_ms_ = now_ms;
-}
-
 glm::vec3 RainSkyTint(float strength) {
   return glm::mix(glm::vec3(1.0F), kStormLight, std::clamp(strength, 0.0F, 1.0F));
 }

@@ -42,11 +42,10 @@ class WeatherStage {
     bool rain = false;
     bool snow = false;
   };
-  // LE TEMPS DE CETTE IMAGE. Une carte où il pleut ou neige déjà s'ouvre trempée,
-  // ou blanche.
+  // LE TEMPS DE CETTE IMAGE. Une autre carte repart à neuf ; un téléport sur la même
+  // garde sa neige, ses flaques et ses traces.
   void Update(const ro::sim::World& world, const MapStage& stage, Wanted wanted,
               std::uint32_t now_ms);
-  void Forget();
 
   // Il tombe quelque chose, ou le sol en garde la trace : la scène demande alors sa
   // cible.
@@ -80,6 +79,7 @@ class WeatherStage {
   void Hear(ro::audio::AudioEngine& audio, std::uint32_t now_ms);
 
  private:
+  void Forget();
   // Les pièces du dessin, montées au premier mauvais temps.
   struct Pieces {
     ro::render::SkyCoverMap cover;
@@ -98,9 +98,8 @@ class WeatherStage {
   GroundMarkSources mark_sources_;
   std::optional<Pieces> pieces_;
   bool refused_ = false;
-  // La carte en cours, et l'heure où elle s'est ouverte.
+  // La carte en cours.
   std::string map_name_;
-  std::uint32_t opened_ms_ = 0;
   std::optional<std::uint32_t> last_sound_ms_;
   // LES FLAQUES DE LA CARTE se calculent à sa première averse, hors du fil de
   // l'image : elles paraissent quand elles sont prêtes. ⚠ LE CALCUL NE REGARDE

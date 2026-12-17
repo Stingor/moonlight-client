@@ -14,7 +14,6 @@
 #include "world/item_obtain_toast.h"
 #include "world/map_sprites.h"
 #include "world/npc_illustration_stage.h"
-#include "world/weather_stage.h"
 
 namespace moonclient {
 
@@ -28,7 +27,6 @@ void Game::ForgetWhatPlayed() {
   }
   effect_lights_.clear();
   water_ripples_.Clear();
-  pieces_.weather->Forget();
   effect_sprite_glows_.Clear();
   if (effect_nodes_.has_value()) {
     effect_nodes_->Forget();

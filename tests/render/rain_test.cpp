@@ -1,6 +1,7 @@
 // LE TEMPS QU'IL FAIT : ce que l'averse met à monter, ce que le sol met à
 // sécher, et la vue de dessus qui dit ce que le ciel voit.
 
+#include <algorithm>
 #include <cstdint>
 
 #include <catch2/catch_approx.hpp>
@@ -22,10 +23,11 @@ TEST_CASE("l'averse monte, mouille le sol, puis le sol sèche bien après elle",
   CHECK(clock.wetness() > 0.0F);
   CHECK(clock.wetness() < clock.strength());
 
-  clock.SettleInRain(100000);
+  clock.Advance(true, 100000);
+  CHECK(clock.puddles() == 1.0F);
   clock.Advance(false, 100000 + static_cast<std::uint32_t>(ro::render::kRainFallMs));
   CHECK(clock.strength() == 0.0F);
-  CHECK(clock.wetness() > 0.9F);
+  CHECK(clock.wetness() > 0.8F);
   CHECK(clock.active());
   clock.Advance(false, 110000 + static_cast<std::uint32_t>(ro::render::kDryingMs));
   CHECK(clock.wetness() == 0.0F);
@@ -38,8 +40,9 @@ TEST_CASE("l'averse monte, mouille le sol, puis le sol sèche bien après elle",
 
 TEST_CASE("une horloge qui recule ne change pas le temps", "[rain]") {
   ro::render::RainClock clock;
-  clock.SettleInRain(5000);
-  clock.Advance(false, 1000);
+  clock.Advance(true, 1000);
+  clock.Advance(true, 101000);
+  clock.Advance(false, 2000);
   CHECK(clock.strength() == 1.0F);
   CHECK(clock.wetness() == 1.0F);
 }
@@ -87,8 +90,29 @@ TEST_CASE("la neige tient, puis fond, et la pluie la chasse", "[rain]") {
   const std::uint32_t later = 100000 + ms(ro::render::kSnowFallMs + ro::render::kSnowMeltMs / 4.0F);
   dry.Advance(false, 0.0F, later);
   rained.Advance(false, 1.0F, later);
-  CHECK(dry.cover() > 0.6F);
+  CHECK(dry.cover() > 0.5F);
   CHECK(rained.cover() == 0.0F);
   dry.Advance(false, 0.0F, later + ms(ro::render::kSnowMeltMs));
   CHECK_FALSE(dry.active());
+}
+
+TEST_CASE("le voile monte sans à-coup, et le sol est nu moins d'une minute après la neige",
+          "[snow]") {
+  constexpr std::uint32_t kFrameMs = 100;
+  ro::render::SnowClock clock;
+  std::uint32_t now_ms = 1000;
+  float highest_step = 0.0F;
+  for (; now_ms < 200000; now_ms += kFrameMs) {
+    const float before = clock.cover();
+    clock.Advance(true, 0.0F, now_ms);
+    highest_step = std::max(highest_step, clock.cover() - before);
+  }
+  CHECK(clock.cover() == 1.0F);
+  CHECK(highest_step < 0.001F);
+  const std::uint32_t stopped_ms = now_ms;
+  while (clock.active() && now_ms < stopped_ms + 60000) {
+    clock.Advance(false, 0.0F, now_ms);
+    now_ms += kFrameMs;
+  }
+  CHECK_FALSE(clock.active());
 }

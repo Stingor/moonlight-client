@@ -18,7 +18,7 @@ void SnowClock::Advance(bool snowing, float rain, std::uint32_t now_ms) {
   const auto elapsed_ms = static_cast<float>(now_ms - before_ms);
   strength_ = snowing ? std::min(strength_ + elapsed_ms / kSnowRiseMs, 1.0F)
                       : std::max(strength_ - elapsed_ms / kSnowFallMs, 0.0F);
-  const float melting = strength_ > 0.0F ? 0.0F : 1.0F;
+  const float melting = snowing ? 0.0F : 1.0F - strength_;
   const float change = strength_ * elapsed_ms / kSnowSettleMs -
                        (melting + rain * kRainMeltFactor) * elapsed_ms / kSnowMeltMs;
   cover_ = std::clamp(cover_ + change, 0.0F, 1.0F);

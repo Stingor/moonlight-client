@@ -75,7 +75,7 @@ void GroundMarkSources::Notice(const ro::sim::World& world, ro::sim::WalkPlanner
     ro::render::LaySkillMark(
         mark.kind, mark.aimed_cells,
         PlaceOf(stage, static_cast<float>(use.cell.x), static_cast<float>(use.cell.y)),
-        use.started_ms, caster_id ^ use.started_ms, marks);
+        use.started_ms + mark.aimed_delay_ms, caster_id ^ use.started_ms, marks);
   };
   for (const auto& [id, actor] : world.actors()) {
     if (!actor.ground_skill.has_value()) {

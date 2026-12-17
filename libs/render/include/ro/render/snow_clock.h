@@ -8,21 +8,21 @@
 namespace ro::render {
 
 // LA NEIGE QUI TOMBE, ET CELLE QUI TIENT : les flocons viennent vite, le voile
-// blanc s'épaissit en minutes, puis fond plus lentement encore.
+// blanc s'épaissit en minutes, et fond par plaques dès que le ciel s'arrête.
 
 // Ce que durent les passages de zéro à un, en millisecondes.
 inline constexpr float kSnowRiseMs = 10000.0F;
 inline constexpr float kSnowFallMs = 8000.0F;
 inline constexpr float kSnowSettleMs = 150000.0F;
-inline constexpr float kSnowMeltMs = 300000.0F;
+inline constexpr float kSnowMeltMs = 45000.0F;
 // LA PLUIE CHASSE LA NEIGE, tant de fois plus vite que le temps sec.
-inline constexpr float kRainMeltFactor = 6.0F;
+inline constexpr float kRainMeltFactor = 3.0F;
 
 class SnowClock {
  public:
   // Avance jusqu'à `now_ms`. `rain`, de zéro à un, est l'averse du moment.
   void Advance(bool snowing, float rain, std::uint32_t now_ms);
-  // IL NEIGEAIT DÉJÀ : le voile est posé.
+  // IL Y NEIGE DEPUIS TOUJOURS : le voile est posé.
   void SettleInSnow(std::uint32_t now_ms);
   void Clear() { *this = SnowClock(); }
 

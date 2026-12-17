@@ -15,9 +15,6 @@
 namespace moonclient {
 namespace {
 
-// Un temps annoncé si peu après l'ouverture d'une carte y régnait déjà.
-constexpr std::uint32_t kAlreadyFallingMs = 5000;
-
 constexpr const char* kRainSoundName = "moonclient\\rain.wav";
 // Sous cette force, le bruit se tait : l'averse s'achève.
 constexpr float kFaintestHeard = 0.15F;
@@ -50,32 +47,24 @@ std::optional<float> WaterHeightOf(const MapStage& stage, float look_height) {
 
 void WeatherStage::Update(const ro::sim::World& world, const MapStage& stage, Wanted wanted,
                           std::uint32_t now_ms) {
-  if (map_name_ != stage.name) {
+  const bool arrived = map_name_ != stage.name;
+  if (arrived) {
     Forget();
     map_name_ = stage.name;
-    opened_ms_ = now_ms;
   }
-  const auto already_there = [this](const std::optional<std::uint32_t>& since_ms) {
-    return since_ms.has_value() && *since_ms < opened_ms_ + kAlreadyFallingMs;
-  };
-  const std::optional<std::uint32_t> rain_since =
-      wanted.rain ? ro::sim::WeatherSince(world, ro::sim::kRainWeatherEffect) : std::nullopt;
-  if (already_there(rain_since) && !rain_.active()) {
-    rain_.SettleInRain(now_ms);
-  } else {
-    rain_.Advance(rain_since.has_value(), now_ms);
-  }
-  // LA NEIGE DE LA CARTE, celle de Lutie, y tombe depuis toujours.
+  rain_.Advance(
+      wanted.rain && ro::sim::WeatherSince(world, ro::sim::kRainWeatherEffect).has_value(), now_ms);
+  // LA NEIGE DE LA CARTE, celle de Lutie, y tombe depuis toujours : le voile est posé
+  // à l'arrivée. Celle du serveur se dépose peu à peu, même annoncée à l'arrivée.
   const bool snowy_map = SnowsOnItsOwn(stage);
-  const std::optional<std::uint32_t> snow_since =
-      !wanted.snow ? std::nullopt
-      : snowy_map  ? std::optional(opened_ms_)
-                   : ro::sim::WeatherSince(world, ro::sim::kSnowWeatherEffect);
-  if (already_there(snow_since) && !snow_.active()) {
+  if (arrived && snowy_map && wanted.snow) {
     snow_.SettleInSnow(now_ms);
-  } else {
-    snow_.Advance(snow_since.has_value(), rain_.strength(), now_ms);
+    return;
   }
+  snow_.Advance(
+      wanted.snow &&
+          (snowy_map || ro::sim::WeatherSince(world, ro::sim::kSnowWeatherEffect).has_value()),
+      rain_.strength(), now_ms);
 }
 
 void WeatherStage::Forget() {

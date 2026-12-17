@@ -14,17 +14,15 @@ namespace ro::render {
 inline constexpr float kRainRiseMs = 8000.0F;
 inline constexpr float kRainFallMs = 6000.0F;
 inline constexpr float kWettingMs = 25000.0F;
-inline constexpr float kDryingMs = 90000.0F;
+inline constexpr float kDryingMs = 45000.0F;
 // Les flaques montent après que le sol s'est mouillé, et lui survivent.
 inline constexpr float kPuddleFillMs = 60000.0F;
-inline constexpr float kPuddleDryMs = 180000.0F;
+inline constexpr float kPuddleDryMs = 75000.0F;
 
 class RainClock {
  public:
   // Avance jusqu'à `now_ms`. Une horloge qui recule ne fait rien avancer.
   void Advance(bool raining, std::uint32_t now_ms);
-  // IL PLEUVAIT DÉJÀ : l'averse est pleine et le sol trempé, sans montée.
-  void SettleInRain(std::uint32_t now_ms);
   void Clear() { *this = RainClock(); }
 
   // De zéro à un : ce qui tombe, et ce que le sol en garde.
