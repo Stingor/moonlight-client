@@ -22,9 +22,9 @@ constexpr const char* kRainSoundName = "moonclient\\rain.wav";
 constexpr float kFaintestHeard = 0.15F;
 constexpr float kRainSoundGain = 0.55F;
 
-// LES TRACES DU SERVEUR ATTENDENT que les corps présents se soient dessinés : la
-// taille de leurs pas se lit sur eux.
-constexpr std::uint32_t kRecallAfterMs = 1500;
+// LES PAS D'UN CORPS QUE LE CLIENT N'A JAMAIS DESSINÉ attendent au plus ce temps qu'il
+// se montre : leur taille se lit sur lui.
+constexpr std::uint32_t kUnknownFeetWaitMs = 1500;
 
 // CE QUE LE VOILE PREND SUR UNE CARTE DÉJÀ PEINTE SOUS LA NEIGE, comme Lutie : de
 // quoi la poudrer, pas de quoi effacer ses pavés et ses décors.
@@ -94,7 +94,9 @@ ro::net::FrameOutcome WeatherStage::ApplyFrame(const ro::net::Frame& frame, std:
   if (told_.marks.empty()) {
     told_ms_ = now_ms;
   }
-  return ro::net::ApplyGroundMemoryFrame(frame, told_, now_ms);
+  const ro::net::FrameOutcome outcome = ro::net::ApplyGroundMemoryFrame(frame, told_, now_ms);
+  told_fresh_ = told_fresh_ || outcome == ro::net::FrameOutcome::kApplied;
+  return outcome;
 }
 
 void WeatherStage::Forget() {
@@ -153,10 +155,14 @@ void WeatherStage::NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner
   const bool snow_lies = snow_.cover() > 0.0F || marks_.has_cold();
   mark_sources_.Notice(world, planner, stage, bodies, snow_lies, now_ms, marks_);
   mark_sources_.LearnFeet(world, bodies, ids);
-  if (!told_.marks.empty() && now_ms - told_ms_ >= kRecallAfterMs) {
-    mark_sources_.Recall(told_.marks, stage, snow_lies, marks_);
-    told_.marks.clear();
+  // ⚠ SEULEMENT QUAND QUELQUE CHOSE A CHANGÉ : relire les marques du sol coûte.
+  const bool give_up = now_ms - told_ms_ >= kUnknownFeetWaitMs;
+  if (!told_.marks.empty() &&
+      (give_up || told_fresh_ || mark_sources_.known_feet() != feet_at_recall_)) {
+    mark_sources_.Recall(told_.marks, stage, snow_lies, give_up, marks_);
+    feet_at_recall_ = mark_sources_.known_feet();
   }
+  told_fresh_ = false;
 }
 
 void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio,
@@ -176,7 +182,7 @@ void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_
 
 void WeatherStage::DrawPuddles(const ro::render::Camera& camera, float aspect_ratio,
                                const MapStage& stage, const glm::vec3& sky_light,
-                               std::uint32_t now_ms) {
+                               std::uint32_t now_ms, const ro::render::PuddleMirrorPaint& mirror) {
   if (rain_.puddles() <= 0.0F || !pieces_.has_value()) {
     return;
   }
@@ -195,7 +201,7 @@ void WeatherStage::DrawPuddles(const ro::render::Camera& camera, float aspect_ra
     pieces_->puddles.Upload(filling_.get());
   }
   pieces_->puddles.Draw(camera, aspect_ratio, pieces_->cover, rain_.puddles(), rain_.strength(),
-                        sky_light, now_ms);
+                        sky_light, now_ms, mirror);
 }
 
 void WeatherStage::DrawFalling(const ro::render::Camera& camera, float aspect_ratio,

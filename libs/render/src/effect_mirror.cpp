@@ -18,6 +18,12 @@ glm::mat4 MirrorAcrossWater(std::optional<float> water_level) {
   return mirror;
 }
 
+float LowestMirroredHeight(std::optional<float> water_level) {
+  constexpr float kAboveWater = 0.4F;
+  constexpr float kNoLowestHeight = -1.0e9F;
+  return water_level.has_value() ? *water_level + kAboveWater : kNoLowestHeight;
+}
+
 glm::vec3 MirroredEye(const glm::vec3& eye, std::optional<float> water_level) {
   return water_level.has_value() ? glm::vec3(eye.x, 2.0F * *water_level - eye.y, eye.z) : eye;
 }

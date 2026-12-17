@@ -13,8 +13,8 @@ namespace ro::render {
 // Ce que durent les passages de zéro à un, en millisecondes.
 inline constexpr float kSnowRiseMs = 10000.0F;
 inline constexpr float kSnowFallMs = 8000.0F;
-inline constexpr float kSnowSettleMs = 150000.0F;
-inline constexpr float kSnowMeltMs = 45000.0F;
+inline constexpr float kSnowSettleMs = 60000.0F;
+inline constexpr float kSnowMeltMs = 30000.0F;
 // LA PLUIE CHASSE LA NEIGE, tant de fois plus vite que le temps sec.
 inline constexpr float kRainMeltFactor = 3.0F;
 

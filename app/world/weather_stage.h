@@ -76,9 +76,10 @@ class WeatherStage {
                      const ro::render::TerrainRenderer& terrain,
                      const ro::render::ModelRenderer* models, const ro::render::ModelClock* clock,
                      const glm::vec3& sky_light, std::uint32_t now_ms);
-  // APRÈS LES CORPS, qui s'y reflètent, et avant les effets.
+  // AVANT LES CORPS, qui se tiennent dessus ; `mirror` peint ceux qui s'y mirent.
   void DrawPuddles(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
-                   const glm::vec3& sky_light, std::uint32_t now_ms);
+                   const glm::vec3& sky_light, std::uint32_t now_ms,
+                   const ro::render::PuddleMirrorPaint& mirror);
   // APRÈS LES CORPS ET LES EFFETS : gouttes et flocons.
   void DrawFalling(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
                    const glm::vec3& sky_light, std::uint32_t now_ms);
@@ -108,6 +109,10 @@ class WeatherStage {
   ro::sim::GroundMemory told_;
   std::uint32_t told_entry_ = 0;
   std::uint32_t told_ms_ = 0;
+  // Une trame vient d'arriver, et ce que les traces savaient des pieds à leur dernière
+  // pose.
+  bool told_fresh_ = false;
+  std::size_t feet_at_recall_ = 0;
   std::optional<Pieces> pieces_;
   bool refused_ = false;
   // La carte en cours.

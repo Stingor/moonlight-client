@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <span>
@@ -166,6 +167,14 @@ struct DrawnActor {
 // si ce qui se trouve derrière est déjà peint, et l'écriture de profondeur est
 // coupée pour que les calques d'un même personnage se recouvrent dans l'ordre
 // où ils sont donnés plutôt que par leur distance.
+// Où un sprite se retourne pour son reflet : le point du sol sous le bas de ce qu'il
+// montre, et la hauteur de l'eau.
+struct MirrorFoot {
+  glm::vec3 foot{0.0F};
+  float water_level = 0.0F;
+};
+using MirrorFeet = std::function<std::optional<MirrorFoot>(const DrawnActor& actor)>;
+
 class SpriteRenderer {
  public:
   // Défini dans le fichier source, où les types des tampons de dessin sont
@@ -312,6 +321,16 @@ class SpriteRenderer {
     mirror_pass_ = pass;
   }
 
+  // PEINT LES SPRITES RETOURNÉS, CHACUN SOUS SES PIEDS, dans une image à part, tant que
+  // `feet` est posé : qui n'en a pas ne se peint pas. Voir `ro/render/puddle_mirror.h`.
+  // ⚠ PRÊTÉ ; nul pour peindre à l'endroit.
+  void set_mirror_feet(const MirrorFeet* feet) noexcept { mirror_feet_ = feet; }
+
+  // LE BAS DE CE QUE LE CORPS PEINT VRAIMENT, marges vides exclues, en pixels de sprite
+  // sous son origine ; zéro s'il ne descend pas plus bas qu'elle. Arme, cape et
+  // coiffes n'y comptent pas.
+  [[nodiscard]] float PaintedBottomPixels(const ComposedActor& body);
+
   // LES SILHOUETTES DANS LA CARTE D'OMBRE : la seule profondeur des calques
   // opaques, sur un panneau debout parallèle à l'écran — voir
   // `ShadowPanelBasis`. Ni ombre ronde, ni calque additif. `camera` ne sert qu'aux
@@ -369,6 +388,9 @@ class SpriteRenderer {
 
   struct CachedTexture {
     GlTexture texture;
+    // Où finit ce qu'elle peint, de zéro (le haut) à un : le bas d'un sprite a souvent
+    // une marge vide.
+    float painted_bottom = 1.0F;
     // Vrai si un acteur l'a réclamée depuis le dernier oubli.
     bool used = false;
   };
@@ -392,6 +414,9 @@ class SpriteRenderer {
   // déplacent avec lui.
   void SlideUnderFeet(std::span<PreparedQuad> quads, float anchor_height,
                       const BillboardBasis& facing_camera, bool silhouettes);
+  // Retourne les `quads` d'un acteur sous ses pieds : voir `set_mirror_feet`.
+  void TurnUnderFoot(std::span<PreparedQuad> quads, const DrawnActor& actor, const Camera& camera,
+                     const glm::vec3& view_forward) const;
   // Verse `prepared_` dans le tampon de sommets, et le lie.
   void UploadPrepared();
 
@@ -409,7 +434,11 @@ class SpriteRenderer {
   BatchTally batch_tally_;
   EffectColorTally* tally_ = nullptr;
   float smoothing_ = 0.0F;
+  [[nodiscard]] bool mirrored() const noexcept {
+    return mirror_level_.has_value() || mirror_feet_ != nullptr;
+  }
   std::optional<float> mirror_level_;
+  const MirrorFeet* mirror_feet_ = nullptr;
   MirrorPass mirror_pass_ = MirrorPass::kPaint;
   // LES IMAGES QU'UNE MESURE A LUES, décodées une fois : la mesure garde la
   // moyenne de chacune sous son adresse, qui doit donc rester la même.

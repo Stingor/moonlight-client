@@ -13,6 +13,7 @@
 
 #include "ro/formats/grf.h"
 #include "ro/formats/image.h"
+#include "ro/render/effect_mirror.h"
 #include "ro/render/fog_shader.h"
 #include "ro/render/foliage_wind.h"
 #include "ro/render/point_light_shader.h"
@@ -114,11 +115,16 @@ uniform float u_alpha_reference;
 uniform float u_opacity;
 // Un pour la passe translucide, qui mêle ce qu'elle peint ; zéro sinon.
 uniform float u_translucent;
+// Sous cette hauteur, rien ne se peint : le plan d'eau d'un reflet.
+uniform float u_lowest_height;
 
 out vec4 frag_color;
 
 void main() {
     vec3 surface_normal = PointSurfaceNormal();
+    if (v_world_position.y < u_lowest_height) {
+        discard;
+    }
     // UNE FACE SIMPLE VUE DE DOS NE SE DESSINE PAS. Le sens trigonométrique à
     // l'écran est celui qu'OpenGL dit « de face ».
     if (u_one_sided != 0 &&
@@ -540,7 +546,9 @@ void ModelRenderer::Use(const glm::mat4& view_projection, const SceneLight& ligh
                         const ModelStages& stages, const SceneFog& fog, const SunShadowView& sun,
                         const PointLightSet& points) const {
   program_.Use();
-  program_.SetMatrix4("u_view_projection", view_projection);
+  program_.SetMatrix4("u_view_projection",
+                      view_projection * MirrorAcrossWater(stages.mirror_level));
+  program_.SetFloat("u_lowest_height", LowestMirroredHeight(stages.mirror_level));
   program_.SetInt("u_texture", 0);
   SetSceneLightUniforms(program_, light);
   program_.SetFloat("u_light_strength", stages.light ? 1.0F : 0.0F);
@@ -597,6 +605,10 @@ void ModelRenderer::DrawOpaque(const glm::mat4& view_projection, const SceneLigh
   glFrontFace(GL_CCW);
 
   Use(view_projection, light, stages, fog, sun, points);
+  // UN REFLET RETOURNE LE SENS DES FACES à l'écran.
+  if (stages.mirror_level.has_value()) {
+    glFrontFace(GL_CW);
+  }
   program_.SetFloat("u_opacity", 1.0F);
   program_.SetFloat("u_translucent", 0.0F);
   // ⚠ LE PLACEHOLDER, d'un seul pixel, est complet à tout filtrage : il n'a
@@ -676,6 +688,7 @@ void ModelRenderer::DrawOpaque(const glm::mat4& view_projection, const SceneLigh
   }
   glBindVertexArray(0);
   glBindSampler(0, 0);
+  glFrontFace(GL_CCW);
 }
 
 void ModelRenderer::DrawVeiled(const Camera& camera, const SceneLight& light, float aspect_ratio,

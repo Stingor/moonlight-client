@@ -11,6 +11,7 @@
 
 #include <glad/glad.h>
 
+#include "ro/render/effect_mirror.h"
 #include "ro/render/fog_shader.h"
 #include "ro/render/point_light_shader.h"
 #include "ro/render/scene_cutout.h"
@@ -126,10 +127,15 @@ uniform float u_cold_light;
 uniform float u_flat_strength;
 uniform vec3 u_flat_color;
 uniform float u_alpha_reference;
+// Sous cette hauteur, rien ne se peint : le plan d'eau d'un reflet.
+uniform float u_lowest_height;
 
 out vec4 frag_color;
 
 void main() {
+    if (v_world_position.y < u_lowest_height) {
+        discard;
+    }
     // LE SOL ARRONDI S'ÉCLAIRE PAR SA FORME LISSE, interpolée d'un sommet à
     // l'autre : la normale géométrique montrerait chaque sous-carreau en facette.
     vec3 surface_normal = dot(v_shape_normal, v_shape_normal) > 0.0 ? normalize(v_shape_normal)
@@ -472,7 +478,9 @@ void TerrainRenderer::DrawSurfaces(const glm::mat4& view_projection, const Scene
   glDisable(GL_CULL_FACE);
 
   program_.Use();
-  program_.SetMatrix4("u_view_projection", view_projection);
+  program_.SetMatrix4("u_view_projection",
+                      view_projection * MirrorAcrossWater(stages.mirror_level));
+  program_.SetFloat("u_lowest_height", LowestMirroredHeight(stages.mirror_level));
   program_.SetInt("u_texture", 0);
   program_.SetInt("u_lightmap", 1);
   const float lightmap_present = has_lightmap_ ? 1.0F : 0.0F;

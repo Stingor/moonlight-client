@@ -75,7 +75,8 @@ void main() {
         float facet = cos(mod(turn + side * 0.5, side) - side * 0.5) * away;
         marks.b = v_strength * clamp((1.0 - facet) * 2.4, 0.0, 1.0);
     } else {
-        marks.a = v_strength * (1.0 - smoothstep(0.4, 1.0, ragged));
+        // UNE COUCHE PLEINE, dont le bord seul s'effrange.
+        marks.a = v_strength * (1.0 - smoothstep(0.75, 1.05, ragged));
     }
 }
 )GLSL";

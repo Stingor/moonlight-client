@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <span>
 #include <string>
@@ -49,6 +50,9 @@ struct ModelStages {
   // LE LISSAGE DES TEXTURES, à l'intensité que `SetSmoothing` a posée. La passe
   // d'ombre s'en passe : elle ne lit que l'alpha.
   bool smoothed = true;
+  // LE REFLET : posé, il peint le décor RETOURNÉ sous le plan d'eau de cette hauteur,
+  // et rien de ce qui est sous lui. Voir `ro/render/effect_mirror.h`.
+  std::optional<float> mirror_level;
 };
 
 // Dessine les modèles du décor.

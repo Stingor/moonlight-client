@@ -17,10 +17,10 @@ struct Span {
   std::uint32_t fade_ms = 0;
 };
 constexpr std::array<Span, kGroundMarkKinds> kSpans = {
-    Span{.life_ms = 90000, .rise_ms = 120, .fade_ms = 60000},   // kPress
+    Span{.life_ms = 45000, .rise_ms = 120, .fade_ms = 20000},   // kPress
     Span{.life_ms = 70000, .rise_ms = 900, .fade_ms = 40000},   // kMelt
     Span{.life_ms = 24000, .rise_ms = 250, .fade_ms = 9000},    // kIce
-    Span{.life_ms = 28000, .rise_ms = 3200, .fade_ms = 14000},  // kFrost
+    Span{.life_ms = 60000, .rise_ms = 3200, .fade_ms = 25000},  // kFrost
 };
 const Span& SpanOf(GroundMarkKind kind) noexcept { return kSpans[static_cast<std::size_t>(kind)]; }
 

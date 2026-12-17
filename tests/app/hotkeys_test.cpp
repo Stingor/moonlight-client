@@ -582,3 +582,14 @@ TEST_CASE("Raccourcis : masquer l'interface est sur F12, et se règle", "[app][r
   REQUIRE(found.has_value());
   CHECK(found->named() == GameAction::kHideInterface);
 }
+
+TEST_CASE("Raccourcis : GreyWorld n'a pas de touche d'usine, et se règle", "[app][raccourcis]") {
+  Hotkeys bindings;
+  CHECK(bindings.Of(GameAction::kToggleGreyWorld).key == SDLK_UNKNOWN);
+  CHECK(moonclient::TabOfAction(GameAction::kToggleGreyWorld) == moonclient::HotkeyTab::kInterface);
+  CHECK(SavedKeyOfAction(GameAction::kToggleGreyWorld) == "greyworld");
+  CHECK_FALSE(bindings.Bind(GameAction::kToggleGreyWorld, Key(SDLK_K)).has_value());
+  const std::optional<ActionRef> found = bindings.ActionFor(SDLK_K, false, false, false);
+  REQUIRE(found.has_value());
+  CHECK(found->named() == GameAction::kToggleGreyWorld);
+}

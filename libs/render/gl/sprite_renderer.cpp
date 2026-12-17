@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <string_view>
 #include <utility>
@@ -80,6 +81,25 @@ constexpr GLuint kPointLightAttribute = 8;
 float SquaredDistance(const glm::vec3& left, const glm::vec3& right) {
   const glm::vec3 delta = left - right;
   return glm::dot(delta, delta);
+}
+
+// Où finit la dernière rangée qui se voit, de zéro à un ; un pour une image vide.
+float PaintedBottomShare(const formats::Image& image) {
+  constexpr std::size_t kChannels = 4;
+  constexpr std::uint8_t kSeenAlpha = 128;
+  const auto width = static_cast<std::size_t>(std::max(image.width, 0));
+  const auto height = static_cast<std::size_t>(std::max(image.height, 0));
+  if (width == 0 || image.pixels.size() < width * height * kChannels) {
+    return 1.0F;
+  }
+  for (std::size_t row = height; row > 0; --row) {
+    for (std::size_t column = 0; column < width; ++column) {
+      if (image.pixels[((((row - 1) * width) + column) * kChannels) + 3] >= kSeenAlpha) {
+        return static_cast<float>(row) / static_cast<float>(height);
+      }
+    }
+  }
+  return 1.0F;
 }
 
 }  // namespace
@@ -230,8 +250,10 @@ const GlTexture* SpriteRenderer::TextureFor(const SpriteImageKey& key) {
   if (found == textures_.end()) {
     // L'image n'est décodée qu'à la première demande, et jamais deux fois :
     // c'est tout l'intérêt de la clé.
-    auto uploaded = GlTexture::Upload(ResolveImage(key), GlTexture::Filtering::kSprite);
+    const formats::Image image = ResolveImage(key);
+    auto uploaded = GlTexture::Upload(image, GlTexture::Filtering::kSprite);
     CachedTexture cached;
+    cached.painted_bottom = PaintedBottomShare(image);
     if (uploaded) {
       cached.texture = std::move(*uploaded);
     }
@@ -239,6 +261,24 @@ const GlTexture* SpriteRenderer::TextureFor(const SpriteImageKey& key) {
   }
   found->second.used = true;
   return found->second.texture.valid() ? &found->second.texture : nullptr;
+}
+
+float SpriteRenderer::PaintedBottomPixels(const ComposedActor& body) {
+  float lowest = 0.0F;
+  for (std::size_t index = 0; index < std::min(body.quads.size(), body.sources.size()); ++index) {
+    if (index < body.parts.size() && body.parts[index] != ActorPart::kBody) {
+      continue;
+    }
+    if (TextureFor(body.sources[index]) == nullptr) {
+      continue;
+    }
+    const float share = textures_.find(body.sources[index])->second.painted_bottom;
+    // Les coins vont du haut à gauche, dans le sens des aiguilles.
+    const std::array<glm::vec2, 4>& corners = body.quads[index].corners;
+    lowest = std::max({lowest, std::lerp(corners[0].y, corners[3].y, share),
+                       std::lerp(corners[1].y, corners[2].y, share)});
+  }
+  return lowest;
 }
 
 void SpriteRenderer::ForgetUnusedTextures() {
@@ -282,7 +322,8 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
     // rien à montrer à cette image ne montre pas non plus la sienne.
     const bool shadow_alone =
         actor.actor == nullptr && actor.shadow != nullptr && !actor.shadow->quads.empty();
-    if (body_shown || shadow_alone) {
+    if ((body_shown || shadow_alone) &&
+        (mirror_feet_ == nullptr || (*mirror_feet_)(actor).has_value())) {
       ordered_.push_back(&actor);
     }
   }
@@ -327,7 +368,7 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
   // ⚠ CE QUI SE LIT PAR-DESSUS LE MONDE NE S'ÉPROUVE PAS CONTRE LUI. Voir
   // `DepthTest` : un nombre de dégâts se pose à l'aplomb d'un acteur, donc à SA
   // profondeur, et la silhouette que l'acteur écrit le découpait.
-  if (depth_test == DepthTest::kOn && !mirror_level_.has_value()) {
+  if (depth_test == DepthTest::kOn && !mirrored()) {
     glEnable(GL_DEPTH_TEST);
   } else {
     glDisable(GL_DEPTH_TEST);
@@ -382,7 +423,7 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
       if (mirror_level_.has_value() && mirror_pass_ == MirrorPass::kErase) {
         // Une lueur n'efface rien.
         glBlendFunc(GL_ZERO, adds ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
-      } else if (mirror_level_.has_value()) {
+      } else if (mirrored()) {
         BlendIntoMirror(GL_SRC_ALPHA, adds ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
       } else {
         glBlendFunc(GL_SRC_ALPHA, adds ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
@@ -426,7 +467,7 @@ void SpriteRenderer::Draw(const Camera& camera, std::span<const DrawnActor> acto
   }
   program_.SetFloat("u_alpha_floor", kSpriteColorAlphaFloor);
   paint();
-  if (depth_write == DepthWrite::kOn) {
+  if (depth_write == DepthWrite::kOn && !mirrored()) {
     // ET LA SILHOUETTE SE POSE AVEC LA PROFONDEUR, pixel pour pixel.
     if (silhouette == BodySilhouette::kLeft) {
       glEnable(GL_STENCIL_TEST);
@@ -562,7 +603,7 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
       if (layered && !silhouettes && drawn.dye.has_value()) {
         prepared_.back().dye = &*drawn.dye;
         prepared_.back().darkened = drawn.dye->darken && prepared_.back().additive;
-        if (tally_ != nullptr && !mirror_level_.has_value() && tally_->Counts(drawn.dye)) {
+        if (tally_ != nullptr && !mirrored() && tally_->Counts(drawn.dye)) {
           const SpriteImageKey& key = composed.sources[index];
           auto kept = tallied_images_.find(key);
           if (kept == tallied_images_.end()) {
@@ -586,7 +627,7 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
     // chaîne de calques où vivent les effets : un corps qui tremble tremble
     // seul, son ombre reste posée.
     // Et l'eau ne la reflète pas : elle est couchée au sol.
-    if (drawn->shadow != nullptr && !silhouettes && !mirror_level_.has_value()) {
+    if (drawn->shadow != nullptr && !silhouettes && !mirrored()) {
       emit(*drawn->shadow, *drawn, glm::vec2(0.0F, 0.0F), false);
     }
     if (drawn->actor != nullptr) {
@@ -596,7 +637,25 @@ void SpriteRenderer::PrepareQuads(const Camera& camera, const BillboardBasis& ba
         SlideUnderFeet(std::span(prepared_).subspan(first), drawn->ground_position.y, facing_camera,
                        silhouettes);
       }
+      if (mirror_feet_ != nullptr && !silhouettes) {
+        TurnUnderFoot(std::span(prepared_).subspan(first), *drawn, camera, basis.forward);
+      }
     }
+  }
+}
+
+void SpriteRenderer::TurnUnderFoot(std::span<PreparedQuad> quads, const DrawnActor& actor,
+                                   const Camera& camera, const glm::vec3& view_forward) const {
+  const std::optional<MirrorFoot> mirror = (*mirror_feet_)(actor);
+  if (!mirror.has_value()) {
+    return;
+  }
+  for (PreparedQuad& quad : quads) {
+    for (glm::vec3& corner : quad.corners) {
+      corner = StandOnSightLine(corner, camera.Position(), mirror->foot, view_forward);
+      corner.y = 2.0F * mirror->water_level - corner.y;
+    }
+    quad.depth_corners = quad.corners;
   }
 }
 

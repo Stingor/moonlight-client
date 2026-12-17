@@ -16,6 +16,7 @@
 #include "game/ui_stage.h"
 #include "game/ui_window_rounds.h"
 #include "game/window_events.h"
+#include "options/grey_world_options.h"
 #include "options/make_item_options.h"
 #include "options/shop_options.h"
 #include "options/weapon_refine_options.h"
@@ -125,6 +126,7 @@ void Game::PumpEvents(std::uint32_t now_ms) {
                 .entity_menu = &menu_gestures_,
                 .afk_now = &afk_requested_,
                 .interface_hidden = &interface_hidden_,
+                .grey_world = &*settings_->options().pages().grey_world,
                 .shortcuts = &*shortcuts_,
                 .shortcut_wheel = &*pieces_.shortcut_wheel,
                 .escape_closes_a_window = interface_->escape_has_work(),

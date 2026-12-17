@@ -10,7 +10,12 @@ namespace ro::render {
 
 class WaterEffectMirror {
  public:
-  WaterEffectMirror() = default;
+  // L'image est réduite d'autant : une nappe brouille ce qu'elle reflète, et les effets
+  // s'y repeignent à quatre fois moins de pixels.
+  static constexpr int kWaterReduction = 2;
+  // `deep` lui donne une profondeur : ce qui s'y peint s'y cache.
+  explicit WaterEffectMirror(int reduction = kWaterReduction, bool deep = false) noexcept
+      : reduction_(reduction), deep_(deep) {}
   WaterEffectMirror(const WaterEffectMirror&) = delete;
   WaterEffectMirror& operator=(const WaterEffectMirror&) = delete;
   WaterEffectMirror(WaterEffectMirror&& other) noexcept;
@@ -28,6 +33,9 @@ class WaterEffectMirror {
   void Release() noexcept;
   [[nodiscard]] bool EnsureTarget(int width, int height);
 
+  int reduction_ = kWaterReduction;
+  bool deep_ = false;
+  unsigned int depth_buffer_ = 0;
   unsigned int texture_ = 0;
   unsigned int framebuffer_ = 0;
   int width_ = 0;

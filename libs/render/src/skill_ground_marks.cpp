@@ -37,7 +37,7 @@ constexpr auto kSkillMarks = std::to_array<SkillRow>({
     {83, {GroundMarkKind::kMelt, 0.0F, 2.6F, kMeteorFallMs}},
     {86, {GroundMarkKind::kIce, 1.3F, 0.0F}},
     {88, {GroundMarkKind::kIce, 1.2F, 0.0F}},
-    {89, {GroundMarkKind::kFrost, 0.0F, 5.5F}},
+    {89, {GroundMarkKind::kFrost, 0.0F, 6.5F}},
     {90, {GroundMarkKind::kPress, 1.3F, 0.0F}},
     {91, {GroundMarkKind::kPress, 1.2F, 2.8F}},
     {116, {GroundMarkKind::kPress, 1.6F, 0.0F}},

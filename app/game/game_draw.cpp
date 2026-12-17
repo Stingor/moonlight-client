@@ -189,8 +189,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   const ro::render::GroundLight* actor_ground = !graphics.lightmaps() ? nullptr
                                                 : sun_asked           ? &stage_->ground_laid_light
                                                                       : &stage_->ground_light;
-  // LES CHARRETTES AVANCENT ICI, une fois par image : leur silhouette entre dans
-  // l'ombre du soleil, avant qu'elles ne se peignent avec les corps.
+  // LES CHARRETTES AVANCENT ICI : leur silhouette entre dans l'ombre du soleil.
   std::span<const ro::render::DrawnActor> carts;
   if (link_.is_open() && pieces_.wardrobe->has_value()) {
     carts = pieces_.carts->Update(
@@ -198,8 +197,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
                   graphics.summon_translucent(), actor_ground, graphics.cold_light(), !sun_asked,
                   graphics.frame_interpolation(), &**pieces_.wardrobe, &styles_});
   }
-  // LES FAUCONS AUSSI, avant les ombres : leur silhouette en porte une, comme
-  // celle d'une charrette. Ils se peignent plus bas, après les corps.
+  // LES FAUCONS AUSSI. Ils se peignent plus bas, après les corps.
   std::span<const ro::render::DrawnActor> falcons;
   if (link_.is_open()) {
     falcons = pieces_.falcons->Update(
@@ -369,18 +367,13 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
     return {};
   }
 
-  // APRÈS le terrain et le décor : le mélange alpha n'est correct que si ce qui
-  // se trouve derrière est déjà peint.
+  // APRÈS le terrain et le décor, que le mélange alpha doit trouver peints.
   ghosts_.Drawn(now_ms, scene_actors_.behind);
-  // ⚠ SEULS LES CORPS ÉCRIVENT LEUR PROFONDEUR. Sans cela rien ne les protège de
-  // ce qui se peint après : les vingt-cinq pointes de terre recouvraient
-  // entièrement le personnage, là où le client le montre ENTRE elles. Halos et
-  // voiles, eux, sont des copies du même sprite : les laisser écrire découperait
-  // leur porteur.
+  // ⚠ SEULS LES CORPS ÉCRIVENT LEUR PROFONDEUR : celle de ses halos et de ses voiles
+  // découperait leur porteur.
   using Silhouette = ro::render::SpriteRenderer::BodySilhouette;
-  // `shaded` : ce qui se tient au sol, que l'ombre du soleil assombrit et que
-  // l'heure du ciel baisse — ⚠ la nuit du serveur n'assombrit pas les corps. La
-  // matière des effets prend la lumière du décor : voir `EffectLighting`.
+  // `shaded` : ce qui se tient au sol prend l'ombre du soleil et l'heure du ciel — ⚠ pas
+  // la nuit du serveur.
   const glm::vec3 body_daylight =
       (sky.body_shown ? sky.light.daylight : glm::vec3(1.0F)) * pieces_.weather->sky_tint();
   const ro::render::EffectLighting effect_lighting{
@@ -400,29 +393,43 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
           shaded ? points : ro::render::PointLightSet());
     }
   };
-  // LES EFFETS QUI PASSENT DERRIÈRE LES CORPS, avant tout le reste.
-  //
-  // ⚠ CE LOT EST CELUI DE L'IMAGE PRÉCÉDENTE, et cela suffit : `DrawEffectLayers`
-  // le remplit plus bas, après avoir semé ce que cette image demande. Un effet
-  // qui naît paraît donc derrière les corps à l'image suivante — un tic de
-  // retard sur une colonne qui dure une minute.
-  //
-  // 🔴 SANS LUI, LE PILIER D'UN BUTIN RARE RECOUVRAIT LE BUTIN qu'il signale :
-  // les effets se peignent par-dessus les acteurs, parce qu'ils les
-  // ÉCLAIRCISSENT et n'auraient rien à éclaircir plus tôt.
+  const MirroredActors mirrored{scene_actors_.drawn, scene_actors_.behind, scene_actors_.front,
+                                falcons};
+  // LES FLAQUES, avant les corps qui s'y tiennent et s'y mirent.
+  if (graphics.puddles()) {
+    const auto paint_lot = [&paint](std::span<const ro::render::DrawnActor> lot, bool shaded) {
+      paint(lot, ro::render::SpriteRenderer::DepthWrite::kOff, Silhouette::kIgnored, shaded);
+    };
+    pieces_.weather->DrawPuddles(
+        camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight, now_ms,
+        {.bodies = MirrorInPuddles(
+             sprites_, camera_, mirrored, carts, pieces_.map_sprites->opaque(), paint_lot,
+             MirrorEffects(*effects_, *effect_nodes_, effect_renderer_, sprites_, {}, camera_,
+                           aspect_ratio_, fog, effect_lighting)),
+         .decor = [&](float level) {
+           ro::render::TerrainStages ground = stages;
+           ground.mirror_level = level;
+           terrain_.Draw(camera_, sky.light, aspect_ratio_, {}, ground, fog, sun, points);
+           if (models_shown) {
+             models_.Draw(camera_, sky.light, aspect_ratio_, {.mirror_level = level}, &model_clock_,
+                          fog, pieces_.decor_veil->opacities(), sun, points);
+           }
+         }});
+  }
+  // LES EFFETS QUI PASSENT DERRIÈRE LES CORPS : le pilier d'un butin rare recouvrirait
+  // sinon le butin qu'il signale. ⚠ CE LOT EST CELUI DE L'IMAGE PRÉCÉDENTE :
+  // `DrawEffectLayers` le remplit plus bas.
   if (effects_.has_value()) {
     if (const std::span<const ro::render::DrawnEffect> behind_actors =
             effects_->DrawnBehindActors();
         !behind_actors.empty()) {
       effect_renderer_.Draw(camera_, behind_actors, aspect_ratio_);
     }
-    // Et les sprites que leur mot range dans la même file : l'ombre d'un
-    // costume, que le corps recouvre.
+    // Et les sprites de la même file : l'ombre d'un costume.
     PaintClassSpritesBehindActors(*effects_, sprites_, camera_, aspect_ratio_, fog,
                                   effect_lighting);
   }
-  // LES MODÈLES AVANT LES SPRITES : ce sont des volumes, qui écrivent leur
-  // profondeur, et un sprite qui passe derrière doit s'y couper.
+  // LES MODÈLES AVANT LES SPRITES : un sprite qui passe derrière doit s'y couper.
   if (link_.is_open() && pieces_.actor_models->has_value() &&
       pieces_.actor_model_renderer->has_value()) {
     (*pieces_.actor_model_renderer)
@@ -445,10 +452,6 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   // SANS SOLEIL, LES PROJECTILES EN VOL PORTENT L'OMBRE RONDE DES CORPS, que l'eau couvre aussi.
   paint(projectiles.GroundShadows(sun_asked), ro::render::SpriteRenderer::DepthWrite::kOff,
         Silhouette::kIgnored, /*shaded=*/true);
-  if (graphics.puddles()) {
-    pieces_.weather->DrawPuddles(camera_, aspect_ratio_, *stage_,
-                                 sky.light.tint * sky.light.daylight, now_ms);
-  }
   // 🔴 LA NAPPE D'EAU APRÈS LES CORPS, LEURS OMBRES ET LES CHARRETTES : éprouvée contre
   // la profondeur qu'ils ont écrite, elle recouvre ce qui est SOUS sa surface — les pieds
   // de qui patauge, son ombre, la part noyée des pointes. Puis cheminées, dessus.
@@ -460,12 +463,10 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
     } else {
       water_ripples_.Clear();
     }
-    water_.Draw(
-        camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight,
-        water_ripples_.Gathered(now_ms),
-        MirrorEffects(*effects_, *effect_nodes_, effect_renderer_, sprites_,
-                      {scene_actors_.drawn, scene_actors_.behind, scene_actors_.front, falcons},
-                      camera_, aspect_ratio_, fog, effect_lighting));
+    water_.Draw(camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight,
+                water_ripples_.Gathered(now_ms),
+                MirrorEffects(*effects_, *effect_nodes_, effect_renderer_, sprites_, mirrored,
+                              camera_, aspect_ratio_, fog, effect_lighting));
   }
   DrawMapEffects();
   // LES HALOS ET LES RÉMANENCES, sur l'eau mais DERRIÈRE tout corps, dont ils évitent la

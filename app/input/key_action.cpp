@@ -24,6 +24,7 @@
 #include "input/key_gate.h"
 #include "items/armory_desk.h"
 #include "mvp/mvp_tracker_stage.h"
+#include "options/grey_world_options.h"
 #include "world/attack_intent.h"
 #include "world/click_action.h"
 
@@ -647,6 +648,12 @@ std::optional<std::string> TriggerAction(const KeyPress& to, ActionRef action_re
       // ⚠ PAS SUR UNE RÉPÉTITION : la touche tenue ferait clignoter l'écran.
       if (!repeat && to.interface_hidden != nullptr) {
         *to.interface_hidden = !*to.interface_hidden;
+      }
+      break;
+    case GameAction::kToggleGreyWorld:
+      // ⚠ PAS SUR UNE RÉPÉTITION : chaque bascule relit le relief de la carte.
+      if (!repeat && to.grey_world != nullptr) {
+        to.grey_world->Toggle();
       }
       break;
     case GameAction::kFrameWholeMap:

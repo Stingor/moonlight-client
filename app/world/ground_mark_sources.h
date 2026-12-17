@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <span>
 #include <unordered_map>
+#include <vector>
 
 #include "ro/render/ground_marks.h"
 #include "ro/render/sprite_renderer.h"
@@ -28,10 +29,14 @@ class GroundMarkSources {
   // `bodies`.
   void LearnFeet(const ro::sim::World& world, std::span<const ro::render::DrawnActor> bodies,
                  std::span<const std::uint32_t> ids);
-  // CE QUE LE SERVEUR A RETENU, posé au sol. ⚠ CE QUE LE CLIENT A VU L'EMPORTE : une
-  // trace dont `marks` a déjà la pareille au même endroit est sautée.
-  void Recall(std::span<const ro::sim::RememberedMark> remembered, const MapStage& stage,
-              bool snow_lies, ro::render::GroundMarks& marks) const;
+  // CE QUE LE SERVEUR A RETENU, posé au sol AUSSITÔT. `told` ne garde que les pas d'un
+  // corps encore inconnu, dont la taille reste à apprendre ; `give_up` leur en donne une
+  // moyenne. ⚠ CE QUE LE CLIENT A VU L'EMPORTE : une trace dont `marks` a déjà la
+  // pareille au même endroit est sautée.
+  void Recall(std::vector<ro::sim::RememberedMark>& told, const MapStage& stage, bool snow_lies,
+              bool give_up, ro::render::GroundMarks& marks) const;
+  // Combien de sortes de corps ont leur pied.
+  [[nodiscard]] std::size_t known_feet() const noexcept { return feet_.size(); }
   // ⚠ LES CURSEURS RESTENT : ce que le journal porte d'avant n'a rien à marquer sur
   // la carte suivante.
   void Forget();

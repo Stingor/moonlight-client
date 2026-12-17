@@ -1,6 +1,7 @@
 #include "ro/render/puddle_pass.h"
 
 #include <cmath>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -10,6 +11,7 @@
 
 #include "ro/render/water_reflection.h"
 
+#include "water_effect_mirror.h"
 #include "water_scene_copy.h"
 
 namespace ro::render {
@@ -37,6 +39,12 @@ uniform float u_missing_depth;
 uniform float u_rain;
 uniform float u_seconds;
 uniform vec3 u_sky_light;
+// LES CORPS RETOURNÉS, déjà pesés par leur alpha ; leur part est nulle sans eux.
+uniform sampler2D u_bodies;
+uniform float u_bodies_share;
+// LE SOL ET LE DÉCOR RETOURNÉS sous un plan d'eau, dont la hauteur suit.
+uniform sampler2D u_decor;
+uniform float u_decor_level;
 
 out vec4 frag_color;
 
@@ -119,9 +127,19 @@ void main() {
 
     vec3 ripples = u_rain > 0.0 ? RipplesAt(world.xz) : vec3(0.0);
     vec3 mirrored_at = world + vec3(ripples.x, 0.0, ripples.y) * kRippleBend;
-    vec4 found = WaterReflectionAt(mirrored_at);
+    vec4 mirrored_clip = u_reflect_view_projection * vec4(mirrored_at, 1.0);
+    vec2 mirrored_uv = mirrored_clip.xy / mirrored_clip.w * 0.5 + 0.5;
     vec3 sky = kSkyColor * u_sky_light;
-    vec3 reflected = mix(sky, found.rgb, clamp(found.a / kReflectionShare, 0.0, 1.0));
+    vec3 reflected;
+    if (abs(ground.r - u_decor_level) < kGroundTolerance * 0.5) {
+        vec4 decor = texture(u_decor, mirrored_uv);
+        reflected = mix(sky, decor.rgb, clamp(decor.a, 0.0, 1.0));
+    } else {
+        vec4 found = WaterReflectionAt(mirrored_at);
+        reflected = mix(sky, found.rgb, clamp(found.a / kReflectionShare, 0.0, 1.0));
+    }
+    vec4 bodies = min(texture(u_bodies, mirrored_uv), vec4(1.0)) * u_bodies_share;
+    reflected = reflected * (1.0 - bodies.a) + bodies.rgb;
     reflected += sky * ripples.z * 0.35;
 
     float grazing = 1.0 - abs(normalize(u_reflect_eye - world).y);
@@ -134,6 +152,10 @@ constexpr int kSceneColorUnit = 0;
 constexpr int kSceneDepthUnit = 1;
 constexpr int kPuddleUnit = 2;
 constexpr int kCoverUnit = 3;
+constexpr int kBodiesUnit = 4;
+constexpr int kDecorUnit = 5;
+// Aucune flaque n'est à cette hauteur.
+constexpr float kNoDecorLevel = 1.0e6F;
 
 constexpr std::uint32_t kClockWrapMs = 3600000;
 // La hauteur d'un point où rien ne se tient : aucun sol de l'image n'y est.
@@ -150,6 +172,9 @@ PuddlePass& PuddlePass::operator=(PuddlePass&& other) noexcept {
     Release();
     program_ = std::move(other.program_);
     scene_ = std::move(other.scene_);
+    bodies_ = std::move(other.bodies_);
+    decor_ = std::move(other.decor_);
+    map_ = std::move(other.map_);
     vertex_array_ = std::exchange(other.vertex_array_, 0);
     map_texture_ = std::exchange(other.map_texture_, 0);
     map_size_ = other.map_size_;
@@ -181,45 +206,59 @@ core::Result<PuddlePass> PuddlePass::Create() {
   PuddlePass pass;
   pass.program_ = std::move(*program);
   pass.scene_ = std::make_unique<WaterSceneCopy>();
+  pass.bodies_ = std::make_unique<WaterEffectMirror>(/*reduction=*/1);
+  pass.decor_ = std::make_unique<WaterEffectMirror>(/*reduction=*/1, /*deep=*/true);
   glGenVertexArrays(1, &pass.vertex_array_);
   return pass;
 }
 
-void PuddlePass::Upload(const PuddleMap& map) {
+void PuddlePass::Upload(PuddleMap map) {
   if (map_texture_ != 0) {
     glDeleteTextures(1, &map_texture_);
     map_texture_ = 0;
   }
-  if (map.depth.empty()) {
+  map_ = std::move(map);
+  if (map_.depth.empty()) {
     return;
   }
   std::vector<glm::vec2> texels;
-  texels.reserve(map.depth.size());
-  for (std::size_t index = 0; index < map.depth.size(); ++index) {
-    const float height = map.ground.height[index];
-    texels.emplace_back(std::isnan(height) ? kNoGround : height, map.depth[index]);
+  texels.reserve(map_.depth.size());
+  for (std::size_t index = 0; index < map_.depth.size(); ++index) {
+    const float height = map_.ground.height[index];
+    texels.emplace_back(std::isnan(height) ? kNoGround : height, map_.depth[index]);
   }
   glActiveTexture(GL_TEXTURE0);
   glGenTextures(1, &map_texture_);
   glBindTexture(GL_TEXTURE_2D, map_texture_);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RG32F, map.ground.columns, map.ground.rows, 0, GL_RG, GL_FLOAT,
-               texels.data());
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RG32F, map_.ground.columns, map_.ground.rows, 0, GL_RG,
+               GL_FLOAT, texels.data());
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
   glBindTexture(GL_TEXTURE_2D, 0);
   map_size_ =
-      glm::vec2(static_cast<float>(map.ground.columns), static_cast<float>(map.ground.rows));
-  row_zero_z_ = map.ground.row_zero_z;
+      glm::vec2(static_cast<float>(map_.ground.columns), static_cast<float>(map_.ground.rows));
+  row_zero_z_ = map_.ground.row_zero_z;
 }
 
 void PuddlePass::Draw(const Camera& camera, float aspect_ratio, const SkyCoverMap& cover,
-                      float fullness, float rain, const glm::vec3& sky_light,
-                      std::uint32_t now_ms) {
+                      float fullness, float rain, const glm::vec3& sky_light, std::uint32_t now_ms,
+                      const PuddleMirrorPaint& mirror) {
   if (fullness <= 0.0F || map_texture_ == 0 || camera.orthographic() || !scene_->Capture()) {
     return;
   }
+  const bool mirrored =
+      mirror.bodies != nullptr &&
+      bodies_->Paint(0.0F, [this, &mirror](float /*water_level*/) { return mirror.bodies(map_); });
+  // ⚠ LE PLUS PROCHE DE CE QUE VISE LA CAMÉRA : deux flaques de hauteurs différentes ne
+  // partagent pas un miroir.
+  const std::optional<float> level =
+      mirror.decor != nullptr ? NearestPuddleLevel(map_, camera.look_at) : std::nullopt;
+  const bool decor_mirrored = level.has_value() && decor_->Paint(*level, [&mirror](float water) {
+    mirror.decor(water);
+    return true;
+  });
   glDisable(GL_DEPTH_TEST);
   glDepthMask(GL_FALSE);
   glDisable(GL_CULL_FACE);
@@ -236,7 +275,11 @@ void PuddlePass::Draw(const Camera& camera, float aspect_ratio, const SkyCoverMa
   bind(kSceneColorUnit, scene_->color_texture(), "u_scene_color");
   bind(kSceneDepthUnit, scene_->depth_texture(), "u_scene_depth");
   bind(kPuddleUnit, map_texture_, "u_puddles");
+  bind(kBodiesUnit, mirrored ? bodies_->texture() : 0, "u_bodies");
+  bind(kDecorUnit, decor_mirrored ? decor_->texture() : 0, "u_decor");
+  program_.SetFloat("u_decor_level", decor_mirrored ? *level : kNoDecorLevel);
   cover.SetUniforms(program_, kCoverUnit);
+  program_.SetFloat("u_bodies_share", mirrored ? 1.0F : 0.0F);
 
   const glm::mat4 projection = camera.ProjectionMatrix(aspect_ratio);
   const glm::mat4 view_projection = projection * camera.ViewMatrix();

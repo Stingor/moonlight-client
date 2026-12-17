@@ -4,6 +4,7 @@
 #include <array>
 #include <set>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "ro/render/terrain_mesh.h"
@@ -102,12 +103,13 @@ void GroundMarkSources::LearnFeet(const ro::sim::World& world,
   }
 }
 
-void GroundMarkSources::Recall(std::span<const ro::sim::RememberedMark> remembered,
-                               const MapStage& stage, bool snow_lies,
+void GroundMarkSources::Recall(std::vector<ro::sim::RememberedMark>& told_marks,
+                               const MapStage& stage, bool snow_lies, bool give_up,
                                ro::render::GroundMarks& marks) const {
+  std::vector<ro::sim::RememberedMark> waiting;
   const MarkIndex seen(marks);
   std::set<std::tuple<ro::sim::RememberedMarkKind, std::int16_t, std::int16_t>> laid;
-  for (const ro::sim::RememberedMark& told : remembered) {
+  for (const ro::sim::RememberedMark& told : told_marks) {
     const auto cell_x = static_cast<float>(told.cell_x);
     const auto cell_y = static_cast<float>(told.cell_y);
     // LA MÊME TRACE REDITE : deux envois peuvent se suivre à l'arrivée.
@@ -117,6 +119,10 @@ void GroundMarkSources::Recall(std::span<const ro::sim::RememberedMark> remember
     const glm::vec2 place = PlaceOf(stage, cell_x, cell_y);
     if (told.kind == ro::sim::RememberedMarkKind::kStep) {
       const auto known = feet_.find(told.subject);
+      if (known == feet_.end() && !give_up) {
+        waiting.push_back(told);
+        continue;
+      }
       const ro::render::Foot foot = known != feet_.end() ? known->second : ro::render::Foot{};
       const std::array<float, 2>& toward = kDirectionCells[told.direction % kDirectionCells.size()];
       const glm::vec2 stride = PlaceOf(stage, cell_x + toward[0], cell_y + toward[1]) - place;
@@ -142,6 +148,7 @@ void GroundMarkSources::Recall(std::span<const ro::sim::RememberedMark> remember
     ro::render::LaySkillMark(mark.kind, radius_cells, place,
                              told.born_ms + (aimed ? mark.aimed_delay_ms : 0U), seed, marks);
   }
+  told_marks = std::move(waiting);
 }
 
 void GroundMarkSources::Forget() {

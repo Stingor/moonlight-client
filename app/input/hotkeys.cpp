@@ -115,6 +115,7 @@ constexpr std::array<ActionSavedNames, kNamedActionCount> kActionSavedNames = {{
     {GameAction::kScreenshot, "screenshot"},
     {GameAction::kAfkScreen, "afk_screen"},
     {GameAction::kHideInterface, "hide_interface"},
+    {GameAction::kToggleGreyWorld, "greyworld"},
     {GameAction::kVoiceTalk, "voice_talk"},
     {GameAction::kVoiceTalkNearby, "voice_talk_nearby"},
     {GameAction::kVoiceTalkParty, "voice_talk_party"},
@@ -311,6 +312,7 @@ HotkeyTab TabOfAction(ActionRef action) {
     case GameAction::kVoiceTalkGuild:
     case GameAction::kAfkScreen:
     case GameAction::kHideInterface:
+    case GameAction::kToggleGreyWorld:
       return HotkeyTab::kInterface;
     case GameAction::kSitOrStand:
     case GameAction::kJump:
@@ -532,6 +534,8 @@ std::string NameOfAction(ActionRef action) {
       return ro::core::Tr("Écran de veille");
     case GameAction::kHideInterface:
       return ro::core::Tr("Masquer l'interface");
+    case GameAction::kToggleGreyWorld:
+      return ro::core::Tr("GreyWorld");
     case GameAction::kVoiceTalk:
       return ro::core::Tr("Parler (voix)");
     case GameAction::kVoiceTalkNearby:

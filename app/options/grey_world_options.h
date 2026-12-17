@@ -49,6 +49,9 @@ class GreyWorldOptions {
  public:
   [[nodiscard]] const ro::render::GreyWorldLook& look() const noexcept { return look_; }
 
+  // L'interrupteur, que sa touche bascule.
+  void Toggle() noexcept { look_.enabled = !look_.enabled; }
+
   // ⚠ AVANT LA LECTURE DU FICHIER : la valeur présente ici est le défaut.
   void Declare(SettingsFile& into);
 

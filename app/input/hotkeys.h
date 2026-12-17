@@ -188,6 +188,9 @@ enum class GameAction : std::uint8_t {
   // oublié la touche ne reste pas devant un écran sans menu. ⚠ SANS TOUCHE
   // D'USINE : le joueur la choisit.
   kHideInterface,
+  // GREYWORLD, que la touche allume et éteint, comme l'interrupteur de ses réglages.
+  // ⚠ SANS TOUCHE D'USINE : le joueur la choisit.
+  kToggleGreyWorld,
   // PARLER, LA TOUCHE TENUE : la voix part tant qu'elle l'est. ⚠ SANS TOUCHE
   // D'USINE : les lettres libres servent à écrire, et le joueur la choisit ;
   // le témoin de la voix le lui rappelle tant qu'elle manque.

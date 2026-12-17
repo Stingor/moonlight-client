@@ -71,6 +71,9 @@ struct TerrainStages {
   //
   // Trois composantes, et pas quatre : la passe du sol est opaque.
   std::optional<std::array<float, 3>> flat_color;
+  // LE REFLET : posé, il peint le sol RETOURNÉ sous le plan d'eau de cette hauteur,
+  // et rien de ce qui est sous lui. Voir `ro/render/effect_mirror.h`.
+  std::optional<float> mirror_level;
 };
 
 // Dessine un TerrainMesh.

@@ -7,14 +7,6 @@
 #include <glad/glad.h>
 
 namespace ro::render {
-namespace {
-
-// L'image est réduite de moitié : l'eau brouille ce qu'elle reflète, et les
-// effets s'y repeignent à quatre fois moins de pixels.
-constexpr int kReduction = 2;
-
-}  // namespace
-
 WaterEffectMirror::WaterEffectMirror(WaterEffectMirror&& other) noexcept {
   *this = std::move(other);
 }
@@ -22,6 +14,9 @@ WaterEffectMirror::WaterEffectMirror(WaterEffectMirror&& other) noexcept {
 WaterEffectMirror& WaterEffectMirror::operator=(WaterEffectMirror&& other) noexcept {
   if (this != &other) {
     Release();
+    reduction_ = other.reduction_;
+    deep_ = other.deep_;
+    depth_buffer_ = std::exchange(other.depth_buffer_, 0);
     texture_ = std::exchange(other.texture_, 0);
     framebuffer_ = std::exchange(other.framebuffer_, 0);
     width_ = std::exchange(other.width_, 0);
@@ -40,6 +35,10 @@ void WaterEffectMirror::Release() noexcept {
   if (framebuffer_ != 0) {
     glDeleteFramebuffers(1, &framebuffer_);
     framebuffer_ = 0;
+  }
+  if (depth_buffer_ != 0) {
+    glDeleteRenderbuffers(1, &depth_buffer_);
+    depth_buffer_ = 0;
   }
   width_ = 0;
   height_ = 0;
@@ -65,6 +64,14 @@ bool WaterEffectMirror::EnsureTarget(int width, int height) {
   glGenFramebuffers(1, &framebuffer_);
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer_);
   glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture_, 0);
+  if (deep_) {
+    glGenRenderbuffers(1, &depth_buffer_);
+    glBindRenderbuffer(GL_RENDERBUFFER, depth_buffer_);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+    glFramebufferRenderbuffer(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER,
+                              depth_buffer_);
+  }
   if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
     Release();
     return false;
@@ -79,8 +86,8 @@ bool WaterEffectMirror::Paint(float water_level, const MirroredEffectsPaint& pai
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &scene);
   std::array<GLint, 4> viewport{};
   glGetIntegerv(GL_VIEWPORT, viewport.data());
-  const int width = std::max(viewport[2] / kReduction, 1);
-  const int height = std::max(viewport[3] / kReduction, 1);
+  const int width = std::max(viewport[2] / reduction_, 1);
+  const int height = std::max(viewport[3] / reduction_, 1);
   bool painted = false;
   if (EnsureTarget(width, height)) {
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer_);

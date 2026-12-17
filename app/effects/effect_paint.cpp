@@ -298,6 +298,38 @@ ro::render::MirroredEffectsPaint MirrorEffects(
   };
 }
 
+std::function<bool(const ro::render::PuddleMap&)> MirrorInPuddles(
+    ro::render::SpriteRenderer& sprites, const ro::render::Camera& camera,
+    const MirroredActors& actors, std::span<const ro::render::DrawnActor> carts,
+    std::span<const ro::render::DrawnActor> map_sprites, PaintActorLot paint_lot,
+    ro::render::MirroredEffectsPaint effects) {
+  return [&sprites, &camera, actors, carts, map_sprites, paint_lot = std::move(paint_lot),
+          effects = std::move(effects)](const ro::render::PuddleMap& puddles) {
+    ro::render::PuddleFeet feet(puddles, camera, [&sprites](const ro::render::ComposedActor& body) {
+      return sprites.PaintedBottomPixels(body);
+    });
+    feet.Learn(actors.bodies);
+    const ro::render::MirrorFeet foot_of = [&feet](const ro::render::DrawnActor& actor) {
+      return feet.Of(actor);
+    };
+    sprites.set_mirror_feet(&foot_of);
+    paint_lot(actors.halos, false);
+    paint_lot(actors.bodies, true);
+    paint_lot(carts, true);
+    paint_lot(map_sprites, true);
+    paint_lot(actors.veils, false);
+    paint_lot(actors.birds, true);
+    sprites.set_mirror_feet(nullptr);
+    if (effects != nullptr) {
+      if (const std::optional<float> level =
+              ro::render::NearestPuddleLevel(puddles, camera.look_at)) {
+        static_cast<void>(effects(*level));
+      }
+    }
+    return true;
+  };
+}
+
 void GatherEffectLights(EffectsInPlay& effects, const EffectNodesInPlay& nodes,
                         const ro::render::Camera& camera, ro::render::TextureGlowCache& glows,
                         ro::render::SpriteGlowCache& sprite_glows,

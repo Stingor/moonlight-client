@@ -24,6 +24,10 @@ using MirroredEffectsPaint = std::function<bool(float water_level)>;
 [[nodiscard]] glm::mat4 MirrorAcrossWater(std::optional<float> water_level);
 [[nodiscard]] glm::vec3 MirroredEye(const glm::vec3& eye, std::optional<float> water_level);
 
+// SOUS QUELLE HAUTEUR rien ne se peint : le plan de l'eau, un rien plus haut, pour que
+// le sol qui la porte ne s'y reflète pas. Sans niveau, tout se peint.
+[[nodiscard]] float LowestMirroredHeight(std::optional<float> water_level);
+
 // REDRESSE UN COIN DE PANNEAU pour son reflet : le point que l'œil voit au même
 // endroit de l'écran, mais dans le plan VERTICAL qui passe par `foot` et fait
 // face à la caméra. Un panneau face à l'écran penche en arrière avec la

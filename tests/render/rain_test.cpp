@@ -80,7 +80,7 @@ TEST_CASE("la neige tient, puis fond, et la pluie la chasse", "[rain]") {
   clock.Advance(true, 0.0F, 1000 + ms(ro::render::kSnowRiseMs));
   CHECK(clock.strength() == 1.0F);
   // Les flocons sont là bien avant le voile.
-  CHECK(clock.cover() < 0.1F);
+  CHECK(clock.cover() < 0.25F);
   clock.SettleInSnow(100000);
   CHECK(clock.cover() == 1.0F);
 
@@ -91,7 +91,7 @@ TEST_CASE("la neige tient, puis fond, et la pluie la chasse", "[rain]") {
   const std::uint32_t later = 100000 + ms(ro::render::kSnowFallMs + ro::render::kSnowMeltMs / 4.0F);
   dry.Advance(false, 0.0F, later);
   rained.Advance(false, 1.0F, later);
-  CHECK(dry.cover() > 0.5F);
+  CHECK(dry.cover() > 0.4F);
   CHECK(rained.cover() == 0.0F);
   dry.Advance(false, 0.0F, later + ms(ro::render::kSnowMeltMs));
   CHECK_FALSE(dry.active());
@@ -109,7 +109,7 @@ TEST_CASE("le voile monte sans à-coup, et le sol est nu moins d'une minute apr�
     highest_step = std::max(highest_step, clock.cover() - before);
   }
   CHECK(clock.cover() == 1.0F);
-  CHECK(highest_step < 0.001F);
+  CHECK(highest_step < 0.002F);
   const std::uint32_t stopped_ms = now_ms;
   while (clock.active() && now_ms < stopped_ms + 60000) {
     clock.Advance(false, 0.0F, now_ms);
@@ -137,7 +137,7 @@ TEST_CASE("qui arrive sous une vieille neige voit le sol de ceux qui l'ont vue t
   // Et l'horloge continue de là, sans bond.
   const float before = newcomer.cover();
   newcomer.Advance(true, 0.0F, 900000 + kFrameMs);
-  CHECK(newcomer.cover() - before < 0.001F);
+  CHECK(newcomer.cover() - before < 0.002F);
 
   ro::render::ReplayWeather(3600000, 3600000, 900000, rain, newcomer);
   CHECK(rain.puddles() == 1.0F);

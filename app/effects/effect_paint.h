@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <span>
 #include <vector>
 
@@ -9,6 +10,7 @@
 #include "ro/render/effect_renderer.h"
 #include "ro/render/effect_track_motion.h"
 #include "ro/render/ground_quad_renderer.h"
+#include "ro/render/puddle_mirror.h"
 #include "ro/render/scene_fog.h"
 #include "ro/render/sprite_renderer.h"
 
@@ -95,6 +97,17 @@ struct MirroredActors {
     ro::render::EffectRenderer& renderer, ro::render::SpriteRenderer& sprites,
     const MirroredActors& actors, const ro::render::Camera& camera, float aspect_ratio,
     const ro::render::SceneFog& fog, const ro::render::EffectLighting& lighting);
+
+// CE QUI SE MIRE DANS LES FLAQUES : les lots de `actors`, peints par `paint_lot`, chacun
+// retourné sous ses pieds, puis les effets que `effects` retourne sous la flaque la
+// plus proche de ce que vise la caméra. Les halos et les voiles prennent les pieds du
+// corps qu'ils entourent. ⚠ TOUT EST PRÊTÉ, le temps du dessin des flaques.
+using PaintActorLot = std::function<void(std::span<const ro::render::DrawnActor> lot, bool shaded)>;
+[[nodiscard]] std::function<bool(const ro::render::PuddleMap&)> MirrorInPuddles(
+    ro::render::SpriteRenderer& sprites, const ro::render::Camera& camera,
+    const MirroredActors& actors, std::span<const ro::render::DrawnActor> carts,
+    std::span<const ro::render::DrawnActor> map_sprites, PaintActorLot paint_lot,
+    ro::render::MirroredEffectsPaint effects);
 
 // LES LUMIÈRES DES EFFETS que cette image vient de peindre, rangées dans `out`
 // qu'elle vide d'abord : les fichiers des trois files, ce qu'une méthode nommée

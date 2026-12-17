@@ -51,6 +51,7 @@ struct ArmoryWindowState;
 
 namespace moonclient {
 
+class GreyWorldOptions;
 class ArmoryDesk;
 class CashShopStage;
 class AchievementStage;
@@ -186,6 +187,7 @@ struct KeyPress {
   bool* afk_now = nullptr;
   // L'INTERFACE MASQUÉE, que sa touche bascule et qu'Échap rétablit.
   bool* interface_hidden = nullptr;
+  GreyWorldOptions* grey_world = nullptr;
   // LA BARRE DE RACCOURCIS : ses neuf touches passent par la même table que le
   // reste, et c'est elle qui sait laquelle est quelle case.
   ShortcutBarView* shortcuts = nullptr;
