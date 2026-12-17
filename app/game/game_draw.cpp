@@ -265,8 +265,8 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   pieces_.weather->NoticeMarks(world_, planner_, *stage_, scene_actors_.drawn, scene_actors_.ids,
                                graphics.snow(), now_ms);
   pieces_.weather->CoverSurfaces(camera_, aspect_ratio_, *stage_, terrain_,
-                                 models_shown ? &models_ : nullptr, &model_clock_, sky.light.tint,
-                                 now_ms);
+                                 models_shown ? &models_ : nullptr, &model_clock_,
+                                 sky.light.tint * sky.light.daylight, points, now_ms);
 
   // LA CASE QUE LE CADRE MARQUE : figée sous l'emprise d'une unité au sol.
   const bool over_unit =
@@ -543,7 +543,7 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   SettleActorEffects(world_, effects_->TakeActorEffects());
   ShadeVoid(sky);
   pieces_.weather->DrawFalling(camera_, aspect_ratio_, *stage_, sky.light.tint * sky.light.daylight,
-                               now_ms);
+                               points, now_ms);
   // LE DÉCOR VOILÉ DEVANT LE JOUEUR, et les faces mêlées du décor, sur tout ce
   // qui est peint derrière.
   if (models_shown) {

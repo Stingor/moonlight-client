@@ -16,6 +16,9 @@
 #include "ro/render/ground_mark_map.h"
 #include "ro/render/ground_marks.h"
 #include "ro/render/offscreen_target.h"
+#include "ro/render/point_light_stage.h"
+#include "ro/render/point_lights.h"
+#include "ro/render/point_shadow_pass.h"
 #include "ro/render/sky_cover_map.h"
 #include "ro/render/snow_surface_pass.h"
 #include "ro/render/terrain_mesh.h"
@@ -67,7 +70,7 @@ ro::render::Camera LowCamera() {
   return camera;
 }
 
-int RedAt(const ro::formats::Image& image, const glm::vec3& point) {
+int ChannelAt(const ro::formats::Image& image, const glm::vec3& point, std::size_t channel) {
   const ro::render::Camera camera = LowCamera();
   const glm::vec4 clip =
       camera.ProjectionMatrix(1.0F) * camera.ViewMatrix() * glm::vec4(point, 1.0F);
@@ -78,7 +81,11 @@ int RedAt(const ro::formats::Image& image, const glm::vec3& point) {
   REQUIRE(share.y < 1.0F);
   const auto column = static_cast<std::size_t>(share.x * static_cast<float>(kSide));
   const auto row = static_cast<std::size_t>(share.y * static_cast<float>(kSide));
-  return image.pixels[(row * static_cast<std::size_t>(kSide) + column) * kRgbaBytes];
+  return image.pixels[(row * static_cast<std::size_t>(kSide) + column) * kRgbaBytes + channel];
+}
+
+int RedAt(const ro::formats::Image& image, const glm::vec3& point) {
+  return ChannelAt(image, point, 0);
 }
 
 }  // namespace
@@ -160,4 +167,62 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
   const ro::formats::Image frosted = painted(0.0F, 0.0F);
   CHECK(RedAt(frosted, sheltered) > RedAt(dry, sheltered) + 40);
   CHECK(RedAt(frosted, open) == RedAt(dry, open));
+}
+
+TEST_CASE("la neige s'assombrit la nuit, et une lampe l'éclaire de sa couleur",
+          "[render][snow][snapshot]") {
+  auto context = ro::render::GlContext::CreateHeadless(kSide, kSide);
+  if (!context) SKIP("pas de contexte OpenGL : " + ro::core::Describe(context.error()));
+  ro::formats::Image grey{.width = 4, .height = 4, .file = ro::formats::ImageFile::kBmp};
+  grey.pixels.assign(4 * 4 * kRgbaBytes, 160);
+  for (std::size_t alpha = kRgbaBytes - 1; alpha < grey.pixels.size(); alpha += kRgbaBytes) {
+    grey.pixels[alpha] = 255;
+  }
+  auto terrain = ro::render::TerrainRenderer::Create();
+  REQUIRE(terrain.has_value());
+  const ro::render::TerrainMesh mesh = GroundUnderHalfARoof();
+  REQUIRE(terrain->Upload(mesh, {grey}, ro::formats::Image{}).has_value());
+  auto cover = ro::render::SkyCoverMap::Create();
+  REQUIRE(cover.has_value());
+  auto snow = ro::render::SnowSurfacePass::Create();
+  REQUIRE(snow.has_value());
+  auto mark_map = ro::render::GroundMarkMap::Create();
+  REQUIRE(mark_map.has_value());
+  auto stage = ro::render::PointLightStage::Create();
+  REQUIRE(stage.has_value());
+
+  const ro::render::Camera camera = LowCamera();
+  const glm::vec3 near_lamp(-60.0F, 0.0F, 0.0F);
+  const glm::vec3 far_away(-60.0F, 0.0F, -90.0F);
+  // Une flamme : rouge surtout, sans bleu.
+  ro::render::PointLightSet lamp;
+  lamp.lights.push_back({.world_position = near_lamp + glm::vec3(0.0F, 12.0F, 0.0F),
+                         .color = {1.0F, 0.5F, 0.0F},
+                         .range_world = 60.0F});
+  const auto painted = [&](float hour_share, const ro::render::PointLightSet& lights) {
+    const ro::render::PointLightSet points =
+        ro::render::DrawPointShadows(*stage, nullptr, lights, camera, 1.0F);
+    auto target = ro::render::OffscreenTarget::Create(kSide, kSide);
+    REQUIRE(target.has_value());
+    target->Bind();
+    ro::render::SceneLight light;
+    light.daylight = glm::vec3(hour_share);
+    terrain->Draw(camera, light, 1.0F, {0.0F, 0.0F, 0.0F, 1.0F}, {}, {}, {}, points);
+    cover->Refresh(*terrain, mesh, nullptr, nullptr, camera.look_at);
+    mark_map->Print({}, camera.look_at, 0);
+    snow->Apply(camera, 1.0F, *cover, *mark_map, false, 1.0F, light.daylight, points);
+    auto image = target->ReadPixels();
+    REQUIRE(image.has_value());
+    return std::move(*image);
+  };
+  constexpr float kNight = 0.1F;
+  const ro::formats::Image day = painted(1.0F, {});
+  const ro::formats::Image night = painted(kNight, {});
+  const ro::formats::Image lit = painted(kNight, lamp);
+  CHECK(RedAt(night, near_lamp) < RedAt(day, near_lamp) / 5);
+  CHECK(RedAt(lit, near_lamp) > RedAt(night, near_lamp) + 60);
+  // SA COULEUR, et pas seulement sa clarté.
+  CHECK(ChannelAt(lit, near_lamp, 0) > ChannelAt(lit, near_lamp, 2) + 60);
+  // Hors de sa portée, la nuit reste entière.
+  CHECK(RedAt(lit, far_away) == RedAt(night, far_away));
 }

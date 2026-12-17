@@ -9,6 +9,8 @@
 
 #include <glad/glad.h>
 
+#include "ro/render/point_light_shader.h"
+
 #include "falling_weather_glsl.h"
 
 namespace ro::render {
@@ -23,9 +25,11 @@ constexpr float kNoWater = -1.0e9F;
 
 constexpr std::string_view kVertexShader = R"GLSL(
 uniform float u_pixel_angle;
+uniform vec3 u_sky_light;
 
 out vec2 v_plane;
 out float v_alpha;
+flat out vec3 v_light;
 
 const float kFallHeight = 190.0;
 // En unités du monde par seconde.
@@ -65,6 +69,12 @@ void main() {
     // Il naît en haut et s'éteint en touchant.
     v_alpha = FadeToEdge(landing) * smoothstep(0.0, 0.08, share) * smoothstep(0.0, 1.5, above) *
               clamp(own / half_side, 0.4, 1.0);
+    // IL PREND LA LUMIÈRE DES FEUX AU POINT DU SOL QU'IL CACHE : à sa propre hauteur,
+    // hors de leur portée, il passerait en point noir devant la neige qu'ils éclairent.
+    float ground = center.y - above;
+    float down = u_eye.y - center.y;
+    vec3 lit_at = down > 1.0 ? u_eye - toward_eye * ((u_eye.y - ground) / down) : center;
+    v_light = u_sky_light + (1.0 - exp(-PointLightingPulled(lit_at, 0.0))) * (1.0 - u_sky_light);
     gl_Position = u_view_projection *
                   vec4(center + (right * v_plane.x + up * v_plane.y) * half_side, 1.0);
 }
@@ -73,12 +83,12 @@ void main() {
 constexpr std::string_view kFragmentShader = R"GLSL(
 in vec2 v_plane;
 in float v_alpha;
-uniform vec3 u_color;
+flat in vec3 v_light;
 out vec4 frag_color;
 
 void main() {
     float soft = 1.0 - smoothstep(0.25, 1.0, length(v_plane));
-    frag_color = vec4(u_color, v_alpha * soft * 0.95);
+    frag_color = vec4(v_light, v_alpha * soft * 0.95);
 }
 )GLSL";
 
@@ -105,9 +115,11 @@ void SnowRenderer::Release() noexcept {
 }
 
 core::Result<SnowRenderer> SnowRenderer::Create() {
-  auto program = GlProgram::Link(std::string(kVersion) + std::string(kSkyCoverGlsl) +
-                                     std::string(kFallingWeatherGlsl) + std::string(kVertexShader),
-                                 std::string(kVersion) + std::string(kFragmentShader));
+  auto program = GlProgram::Link(
+      WithPointLights(std::string(kVersion) + std::string(kSkyCoverGlsl) +
+                          std::string(kFallingWeatherGlsl) + std::string(kVertexShader),
+                      kPointLightGlsl),
+      WithPointLights(std::string(kVersion) + std::string(kFragmentShader), ""));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -119,7 +131,8 @@ core::Result<SnowRenderer> SnowRenderer::Create() {
 
 void SnowRenderer::Draw(const Camera& camera, float aspect_ratio, const SkyCoverMap& cover,
                         float strength, std::optional<float> water_height,
-                        const glm::vec3& sky_light, std::uint32_t now_ms) const {
+                        const glm::vec3& sky_light, std::uint32_t now_ms,
+                        const PointLightSet& points) const {
   if (strength <= 0.0F || vertex_array_ == 0 || camera.orthographic()) {
     return;
   }
@@ -140,7 +153,8 @@ void SnowRenderer::Draw(const Camera& camera, float aspect_ratio, const SkyCover
   program_.SetFloat("u_water_height", water_height.value_or(kNoWater));
   program_.SetFloat("u_pixel_angle", 2.0F * std::tan(glm::radians(camera.fov_degrees) / 2.0F) /
                                          static_cast<float>(std::max(viewport[3], 1)));
-  program_.SetVector3("u_color", sky_light);
+  program_.SetVector3("u_sky_light", sky_light);
+  SetPointLightUniforms(program_, points);
   cover.SetUniforms(program_, kCoverUnit);
   glDrawArraysInstanced(GL_TRIANGLES, 0, kVerticesPerQuad,
                         static_cast<GLsizei>(kMostFlakes * std::min(strength, 1.0F)));

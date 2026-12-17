@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstddef>
 
+#include "ro/render/snow_clock.h"
 #include "ro/render/sprite_billboard.h"
 #include "ro/render/terrain_mesh.h"
 #include "ro/render/water_ripples.h"
@@ -115,6 +116,10 @@ void LayRememberedStep(const vfs::Footprint& print, glm::vec2 place, glm::vec2 w
   }
 }
 
+bool IsColdMark(GroundMarkKind kind) noexcept {
+  return kind == GroundMarkKind::kIce || kind == GroundMarkKind::kFrost;
+}
+
 std::uint32_t GroundMarkLifeMs(GroundMarkKind kind) noexcept { return SpanOf(kind).life_ms; }
 
 float GroundMarkStrength(const GroundMark& mark, std::uint32_t now_ms) noexcept {
@@ -141,10 +146,44 @@ void GroundMarks::Expire(std::uint32_t now_ms) {
   });
 }
 
+void GroundMarks::MeltInRain(float rain, std::uint32_t now_ms) {
+  const std::uint32_t before_ms = melted_ms_.value_or(now_ms);
+  melted_ms_ = now_ms;
+  if (rain <= 0.0F) {
+    raining_ = false;
+    return;
+  }
+  if (!raining_) {
+    raining_ = true;
+    rain_from_ms_ = now_ms;
+  }
+  rain_until_ms_ = now_ms;
+  if (now_ms <= before_ms) {
+    return;
+  }
+  const auto aged_ms = static_cast<std::int64_t>(
+      std::lround(static_cast<float>(now_ms - before_ms) * rain * kRainMeltFactor));
+  for (GroundMark& mark : marks_) {
+    // Une marque à venir n'a encore rien à fondre.
+    if (IsColdMark(mark.kind) && mark.born_ms <= now_ms) {
+      mark.born_ms -= aged_ms;
+    }
+  }
+}
+
+void GroundMarks::RecallRain(std::int64_t from_ms) {
+  raining_ = true;
+  rain_from_ms_ = from_ms;
+}
+
+std::int64_t GroundMarks::MeltedSince(std::int64_t born_ms) const noexcept {
+  const std::int64_t rained_ms =
+      std::max<std::int64_t>(rain_until_ms_ - std::max(born_ms, rain_from_ms_), 0);
+  return std::llround(static_cast<double>(rained_ms) * static_cast<double>(kRainMeltFactor));
+}
+
 bool GroundMarks::has_cold() const noexcept {
-  return std::ranges::any_of(marks_, [](const GroundMark& mark) {
-    return mark.kind == GroundMarkKind::kIce || mark.kind == GroundMarkKind::kFrost;
-  });
+  return std::ranges::any_of(marks_, [](const GroundMark& mark) { return IsColdMark(mark.kind); });
 }
 
 void StepTracker::Update(std::span<const DrawnActor> bodies, const PrintOf& print_of,

@@ -6,6 +6,8 @@
 
 #include <glad/glad.h>
 
+#include "ro/render/point_light_shader.h"
+
 #include "scene_surface_glsl.h"
 #include "water_scene_copy.h"
 
@@ -26,10 +28,13 @@ const vec3 kSnowColor = vec3(0.97, 0.985, 1.0);
 const float kDeepest = 0.93;
 // Ce qu'une face verticale en garde : le haut d'un mur, une branche.
 const float kSteepShare = 0.22;
-// La luminosité de l'image sous laquelle la neige est à l'ombre, et la neige d'une
-// ombre pleine.
+// La luminosité de l'image, ramenée au plein jour, sous laquelle la neige est à
+// l'ombre, et la neige d'une ombre pleine.
 const float kLitGround = 0.5;
 const float kShadedSnow = 0.60;
+const vec3 kLumaWeights = vec3(0.299, 0.587, 0.114);
+// Le ciel le plus sombre auquel l'image se ramène.
+const float kDarkestSky = 0.02;
 // LE VENT POUSSE LA NEIGE SOUS LE BORD D'UN ABRI, de tant d'unités.
 const float kShelterEdge = 17.0;
 
@@ -43,7 +48,7 @@ const int kIceSteps = 14;
 
 // LE GLAÇON A UNE ÉPAISSEUR : le rayon de l'œil descend à travers la couche où ils
 // se dressent, et s'arrête au premier qu'il perce. Rend son opacité, et pose sa
-// couleur.
+// couleur, avant toute lumière.
 float IceSeen(vec3 world, out vec3 color) {
     color = vec3(0.0);
     vec3 up = normalize(u_eye - world);
@@ -62,8 +67,7 @@ float IceSeen(vec3 world, out vec3 color) {
         float day = max(dot(normal, normalize(vec3(kLightSide.x, 1.1, kLightSide.y))), 0.0);
         float shine = pow(max(dot(reflect(-up, normal), normalize(vec3(kLightSide.x, 1.4, kLightSide.y))), 0.0), 22.0);
         float rim = pow(1.0 - max(dot(normal, up), 0.0), 3.0);
-        color = (mix(vec3(0.34, 0.55, 0.72), vec3(0.86, 0.95, 1.0), 0.15 + 0.75 * day) + 0.25 * rim + 0.7 * shine) *
-                u_sky_light;
+        color = mix(vec3(0.34, 0.55, 0.72), vec3(0.86, 0.95, 1.0), 0.15 + 0.75 * day) + 0.25 * rim + 0.7 * shine;
         return 0.84 * smoothstep(0.04, 0.22, ice);
     }
     return 0.0;
@@ -108,17 +112,24 @@ void main() {
     if (amount <= 0.0 && iced <= 0.0 && soaked <= 0.0) {
         discard;
     }
-    float brightness = dot(texelFetch(u_color, texel, 0).rgb, vec3(0.299, 0.587, 0.114));
+    // LES LAMPES ÉCLAIRENT LA NEIGE COMME LE SOL, sans que la nuit les assombrisse.
+    // Elle est presque blanche : plusieurs feux y saturent en douceur, sans se délaver.
+    vec3 lamps = 1.0 - exp(-PointLightingOf(world, normal, 0.0, 0.0));
+    vec3 light = u_sky_light + lamps * (1.0 - u_sky_light);
+    // L'OMBRE DE LA CARTE se lit dans l'image, rapportée à l'heure : la nuit n'est
+    // pas une ombre.
+    float brightness = dot(texelFetch(u_color, texel, 0).rgb, kLumaWeights) /
+                       max(dot(u_sky_light, kLumaWeights), kDarkestSky);
     float lit = mix(kShadedSnow, 1.0, smoothstep(0.0, kLitGround, brightness));
     // Le modelé d'une couche épaisse, et le grain des cristaux.
     float relief = 0.97 + 0.05 * (Patches(world.xz / 4.0) - 0.5) +
                    0.05 * (Hash(floor(world.xz * 5.0)) - 0.5) - 0.16 * pressed -
                    0.42 * dot(slope, kLightSide);
-    vec3 snow = kSnowColor * u_sky_light * (lit * relief);
+    vec3 snow = kSnowColor * (u_sky_light * lit + lamps * (1.0 - u_sky_light)) * relief;
 
     float whole = 1.0 - (1.0 - soaked) * (1.0 - amount) * (1.0 - iced);
-    vec3 covered = kMeltwater * u_sky_light * soaked * (1.0 - amount) + snow * amount;
-    frag_color = vec4((covered * (1.0 - iced) + ice_color * iced) / max(whole, 0.01), whole);
+    vec3 covered = kMeltwater * light * soaked * (1.0 - amount) + snow * amount;
+    frag_color = vec4((covered * (1.0 - iced) + ice_color * light * iced) / max(whole, 0.01), whole);
 }
 )GLSL";
 
@@ -153,10 +164,12 @@ void SnowSurfacePass::Release() noexcept {
 }
 
 core::Result<SnowSurfacePass> SnowSurfacePass::Create() {
-  auto program = GlProgram::Link(std::string(kFullScreenVertexGlsl),
-                                 std::string(kVersion) + std::string(kSkyCoverGlsl) +
-                                     std::string(kGroundMarkGlsl) + std::string(kSceneSurfaceGlsl) +
-                                     std::string(kFragmentShader));
+  auto program = GlProgram::Link(
+      std::string(kFullScreenVertexGlsl),
+      WithPointLights(std::string(kVersion) + std::string(kSkyCoverGlsl) +
+                          std::string(kGroundMarkGlsl) + std::string(kSceneSurfaceGlsl) +
+                          std::string(kFragmentShader),
+                      kPointLightGlsl));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -169,7 +182,7 @@ core::Result<SnowSurfacePass> SnowSurfacePass::Create() {
 
 void SnowSurfacePass::Apply(const Camera& camera, float aspect_ratio, const SkyCoverMap& cover,
                             const GroundMarkMap& marks, bool marked, float cover_share,
-                            const glm::vec3& sky_light) {
+                            const glm::vec3& sky_light, const PointLightSet& points) {
   if ((cover_share <= 0.0F && !marked) || vertex_array_ == 0 || !scene_->Capture()) {
     return;
   }
@@ -196,6 +209,7 @@ void SnowSurfacePass::Apply(const Camera& camera, float aspect_ratio, const SkyC
   program_.SetVector3("u_eye", camera.Position());
   program_.SetFloat("u_cover", cover_share);
   program_.SetVector3("u_sky_light", sky_light);
+  SetPointLightUniforms(program_, points);
   glBindVertexArray(vertex_array_);
   glDrawArrays(GL_TRIANGLES, 0, kFullScreenVertexCount);
 

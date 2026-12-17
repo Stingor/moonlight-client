@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -44,6 +45,8 @@ struct GroundMark {
 [[nodiscard]] std::uint32_t GroundMarkLifeMs(GroundMarkKind kind) noexcept;
 // Sa force à l'instant `now_ms`, de zéro à un.
 [[nodiscard]] float GroundMarkStrength(const GroundMark& mark, std::uint32_t now_ms) noexcept;
+// Vrai pour ce qu'un sort de froid pose, et que la pluie fond : sa neige, un glaçon.
+[[nodiscard]] bool IsColdMark(GroundMarkKind kind) noexcept;
 
 class GroundMarks {
  public:
@@ -53,6 +56,15 @@ class GroundMarks {
   void Add(const GroundMark& mark);
   // Retire les marques finies.
   void Expire(std::uint32_t now_ms);
+  // LA PLUIE FOND CE QU'UN SORT DE FROID A POSÉ, à la mesure dont elle chasse la neige
+  // qui tient : voir `kRainMeltFactor`. Les marques froides vieillissent d'autant plus
+  // vite. À appeler à chaque image ; `rain`, de zéro à un, est l'averse du moment.
+  void MeltInRain(float rain, std::uint32_t now_ms);
+  // Il pleuvait déjà depuis `from_ms` quand le client l'a appris.
+  void RecallRain(std::int64_t from_ms);
+  // CE QUE LA DERNIÈRE AVERSE A DÉJÀ VIEILLI une marque froide née en `born_ms`, que le
+  // serveur redit avec son seul âge : sans cela, une neige fondue reparaîtrait.
+  [[nodiscard]] std::int64_t MeltedSince(std::int64_t born_ms) const noexcept;
   void Clear() { marks_.clear(); }
 
   [[nodiscard]] std::span<const GroundMark> all() const noexcept { return marks_; }
@@ -61,6 +73,11 @@ class GroundMarks {
 
  private:
   std::vector<GroundMark> marks_;
+  // La dernière averse, de son début à la dernière image où il pleuvait.
+  std::int64_t rain_from_ms_ = 0;
+  std::int64_t rain_until_ms_ = 0;
+  bool raining_ = false;
+  std::optional<std::uint32_t> melted_ms_;
 };
 
 // POSE UNE FOULÉE en `place`, vers `way`, unitaire, à l'allure et à la taille que dit

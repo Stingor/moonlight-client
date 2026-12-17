@@ -79,6 +79,10 @@ void WeatherStage::Update(const ro::sim::World& world, const MapStage& stage, Wa
     if (snowy_map) {
       snow_ = own_snow;
     }
+    if (const std::uint32_t rained_ms = age_now(wanted.rain, told_.weather->rain_ms);
+        rained_ms > 0) {
+      marks_.RecallRain(static_cast<std::int64_t>(now_ms) - rained_ms);
+    }
     announced_ = *told_.weather;
     told_.weather.reset();
   }
@@ -139,7 +143,7 @@ void WeatherStage::Forget() {
   snow_.Clear();
   fade_.Clear();
   shown_ = {};
-  marks_.Clear();
+  marks_ = ro::render::GroundMarks();
   mark_sources_.Forget();
   map_name_.clear();
   last_sound_ms_.reset();
@@ -188,6 +192,7 @@ void WeatherStage::NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner
     told_.marks.clear();
     return;
   }
+  marks_.MeltInRain(rain_.strength(), now_ms);
   marks_.Expire(now_ms);
   const bool snow_lies = snow_.cover() > 0.0F || marks_.has_cold();
   mark_sources_.Notice(world, planner, stage, bodies, ids, snow_lies, now_ms, marks_);
@@ -201,7 +206,7 @@ void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_
                                  const MapStage& stage, const ro::render::TerrainRenderer& terrain,
                                  const ro::render::ModelRenderer* models,
                                  const ro::render::ModelClock* clock, const glm::vec3& sky_light,
-                                 std::uint32_t now_ms) {
+                                 const ro::render::PointLightSet& points, std::uint32_t now_ms) {
   if (!active() || !Mount()) {
     return;
   }
@@ -210,7 +215,7 @@ void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_
   pieces_->marks.Print(marks_, camera.look_at, now_ms);
   pieces_->snow.Apply(camera, aspect_ratio, pieces_->cover, pieces_->marks, !marks_.all().empty(),
                       shown_.snow_cover * (SnowsOnItsOwn(stage) ? kPaintedSnowShare : 1.0F),
-                      sky_light);
+                      sky_light, points);
 }
 
 void WeatherStage::DrawPuddles(const ro::render::Camera& camera, float aspect_ratio,
@@ -244,7 +249,7 @@ void WeatherStage::DrawPuddles(const ro::render::Camera& camera, float aspect_ra
 
 void WeatherStage::DrawFalling(const ro::render::Camera& camera, float aspect_ratio,
                                const MapStage& stage, const glm::vec3& sky_light,
-                               std::uint32_t now_ms) {
+                               const ro::render::PointLightSet& points, std::uint32_t now_ms) {
   if (!pieces_.has_value()) {
     return;
   }
@@ -252,7 +257,7 @@ void WeatherStage::DrawFalling(const ro::render::Camera& camera, float aspect_ra
   pieces_->drops.Draw(camera, aspect_ratio, pieces_->cover, shown_.rain, water_height, sky_light,
                       now_ms);
   pieces_->flakes.Draw(camera, aspect_ratio, pieces_->cover, shown_.snowfall, water_height,
-                       sky_light, now_ms);
+                       sky_light, now_ms, points);
 }
 
 void WeatherStage::Hear(ro::audio::AudioEngine& audio, std::uint32_t now_ms) {

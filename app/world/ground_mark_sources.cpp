@@ -26,11 +26,6 @@ glm::vec2 PlaceOf(const MapStage& stage, float cell_x, float cell_y) {
   return {ground[0], ground[2]};
 }
 
-// Ce qu'un sort laisse là où il n'y a pas de neige : le froid seul.
-bool ShowsWithoutSnow(ro::render::GroundMarkKind kind) {
-  return kind == ro::render::GroundMarkKind::kIce || kind == ro::render::GroundMarkKind::kFrost;
-}
-
 // LES MARQUES DÉJÀ AU SOL, par carreau : de quoi savoir s'il y en a une pareille tout
 // près sans les relire toutes.
 class MarkIndex {
@@ -118,13 +113,15 @@ void GroundMarkSources::Recall(std::span<const ro::sim::RememberedMark> remember
     const float reach = mark.kind == ro::render::GroundMarkKind::kIce
                             ? radius_cells * ro::render::kWorldUnitsPerCell
                             : 0.0F;
-    if ((!snow_lies && !ShowsWithoutSnow(mark.kind)) || seen.Near(mark.kind, place, reach)) {
+    if ((!snow_lies && !ro::render::IsColdMark(mark.kind)) || seen.Near(mark.kind, place, reach)) {
       continue;
     }
     const auto seed = static_cast<std::uint32_t>(told.cell_x) * 65537U ^
                       static_cast<std::uint32_t>(told.cell_y) * 257U ^ told.subject;
-    ro::render::LaySkillMark(mark.kind, radius_cells, place,
-                             told.born_ms + (aimed ? mark.aimed_delay_ms : 0U), seed, marks);
+    const std::int64_t born_ms = told.born_ms + (aimed ? mark.aimed_delay_ms : 0U);
+    const std::int64_t melted_ms =
+        ro::render::IsColdMark(mark.kind) ? marks.MeltedSince(born_ms) : 0;
+    ro::render::LaySkillMark(mark.kind, radius_cells, place, born_ms - melted_ms, seed, marks);
   }
 }
 
@@ -156,7 +153,8 @@ void GroundMarkSources::Notice(const ro::sim::World& world, ro::sim::WalkPlanner
       continue;
     }
     const ro::render::SkillGroundMark mark = ro::render::SkillGroundMarkOf(strike.skill_id);
-    if (!snow_lies && !ShowsWithoutSnow(mark.kind)) {
+    // Là où il n'y a pas de neige, un sort ne laisse que son froid.
+    if (!snow_lies && !ro::render::IsColdMark(mark.kind)) {
       continue;
     }
     glm::vec2 place(0.0F);
@@ -177,7 +175,7 @@ void GroundMarkSources::Notice(const ro::sim::World& world, ro::sim::WalkPlanner
 
   const auto lay = [&](std::uint32_t caster_id, const ro::sim::GroundSkillUse& use) {
     const ro::render::SkillGroundMark mark = ro::render::SkillGroundMarkOf(use.skill_id);
-    if (use.started_ms + kTooOldMs < now_ms || (!snow_lies && !ShowsWithoutSnow(mark.kind))) {
+    if (use.started_ms + kTooOldMs < now_ms || (!snow_lies && !ro::render::IsColdMark(mark.kind))) {
       return;
     }
     ro::render::LaySkillMark(

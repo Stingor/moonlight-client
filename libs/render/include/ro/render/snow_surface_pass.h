@@ -8,6 +8,7 @@
 #include "ro/render/camera.h"
 #include "ro/render/gl_program.h"
 #include "ro/render/ground_mark_map.h"
+#include "ro/render/point_lights.h"
 #include "ro/render/sky_cover_map.h"
 
 namespace ro::render {
@@ -37,10 +38,11 @@ class SnowSurfacePass {
   // `cover_share`, l'épaisseur du voile, de zéro à un. `marks` y imprime les pas,
   // les fontes, les glaçons et la neige des sorts, que `marked` annonce : ceux-là
   // se voient même sans voile, et même à l'abri. `sky_light` est ce que l'heure et
-  // le ciel laissent de la lumière.
+  // le ciel laissent de la lumière ; `points`, les lampes et les feux, qui
+  // l'éclairent comme ils éclairent le sol.
   void Apply(const Camera& camera, float aspect_ratio, const SkyCoverMap& cover,
-             const GroundMarkMap& marks, bool marked, float cover_share,
-             const glm::vec3& sky_light);
+             const GroundMarkMap& marks, bool marked, float cover_share, const glm::vec3& sky_light,
+             const PointLightSet& points = PointLightSet());
 
  private:
   void Release() noexcept;

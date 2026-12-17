@@ -164,3 +164,55 @@ TEST_CASE("chaque allure laisse sa trace", "[ground_marks]") {
     CHECK(trail[rank].place.x - trail[rank - 1].place.x < trail[rank].half_size.x * 2.0F);
   }
 }
+
+TEST_CASE("la pluie fond la neige et les glaçons d'un sort, pas les traces", "[ground_marks]") {
+  constexpr std::uint32_t kBornMs = 1000;
+  constexpr std::uint32_t kFrameMs = 16;
+  // L'instant où une marque de cette sorte s'en va, sous une averse de cette force.
+  const auto gone_after = [](GroundMarkKind kind, float rain) {
+    GroundMarks marks;
+    marks.Add({.kind = kind, .born_ms = kBornMs});
+    std::uint32_t now_ms = kBornMs;
+    while (!marks.all().empty()) {
+      now_ms += kFrameMs;
+      marks.MeltInRain(rain, now_ms);
+      marks.Expire(now_ms);
+    }
+    return now_ms - kBornMs;
+  };
+  for (const GroundMarkKind cold : {GroundMarkKind::kFrost, GroundMarkKind::kIce}) {
+    const std::uint32_t life_ms = ro::render::GroundMarkLifeMs(cold);
+    CHECK(gone_after(cold, 0.0F) <= life_ms + kFrameMs);
+    CHECK(gone_after(cold, 0.0F) >= life_ms);
+    CHECK(gone_after(cold, 1.0F) <= life_ms / 4 + 2 * kFrameMs);
+    CHECK(gone_after(cold, 1.0F) >= life_ms / 4 - 2 * kFrameMs);
+  }
+  CHECK(gone_after(GroundMarkKind::kPress, 1.0F) == gone_after(GroundMarkKind::kPress, 0.0F));
+
+  // Une marque à venir n'a encore rien à fondre.
+  GroundMarks waiting;
+  waiting.Add({.kind = GroundMarkKind::kFrost, .born_ms = 5000});
+  waiting.MeltInRain(1.0F, 1000);
+  waiting.MeltInRain(1.0F, 2000);
+  CHECK(waiting.all().front().born_ms == 5000);
+}
+
+TEST_CASE("une neige de sort redite par le serveur a fondu sous l'averse qu'elle a reçue",
+          "[ground_marks]") {
+  GroundMarks marks;
+  marks.MeltInRain(0.0F, 9000);
+  CHECK(marks.MeltedSince(1000) == 0);
+  // Il pleut de 10000 à 20000.
+  marks.MeltInRain(1.0F, 10000);
+  marks.MeltInRain(1.0F, 20000);
+  marks.MeltInRain(0.0F, 25000);
+  CHECK(marks.MeltedSince(1000) == 30000);
+  CHECK(marks.MeltedSince(15000) == 15000);
+  CHECK(marks.MeltedSince(22000) == 0);
+
+  // À l'arrivée, il pleuvait déjà, avant même que l'horloge ne parte.
+  GroundMarks arrived;
+  arrived.RecallRain(-4000);
+  arrived.MeltInRain(1.0F, 1000);
+  CHECK(arrived.MeltedSince(-2000) == 9000);
+}

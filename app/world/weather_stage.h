@@ -14,6 +14,7 @@
 #include "ro/render/ground_mark_map.h"
 #include "ro/render/ground_marks.h"
 #include "ro/render/model_renderer.h"
+#include "ro/render/point_lights.h"
 #include "ro/render/puddle_map.h"
 #include "ro/render/puddle_pass.h"
 #include "ro/render/rain_clock.h"
@@ -77,17 +78,21 @@ class WeatherStage {
                    std::span<const std::uint32_t> ids, bool wanted, std::uint32_t now_ms);
 
   // APRÈS LE SOL ET LE DÉCOR, avant les corps. `models` nul : un décor caché.
+  // `sky_light` : ce que la carte ET l'heure laissent de la lumière, ici et plus bas ;
+  // `points` : les lumières que le sol a reçues.
   void CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
                      const ro::render::TerrainRenderer& terrain,
                      const ro::render::ModelRenderer* models, const ro::render::ModelClock* clock,
-                     const glm::vec3& sky_light, std::uint32_t now_ms);
+                     const glm::vec3& sky_light, const ro::render::PointLightSet& points,
+                     std::uint32_t now_ms);
   // AVANT LES CORPS, qui se tiennent dessus ; `mirror` peint ceux qui s'y mirent.
   void DrawPuddles(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
                    const glm::vec3& sky_light, std::uint32_t now_ms,
                    const ro::render::PuddleMirrorPaint& mirror);
   // APRÈS LES CORPS ET LES EFFETS : gouttes et flocons.
   void DrawFalling(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
-                   const glm::vec3& sky_light, std::uint32_t now_ms);
+                   const glm::vec3& sky_light, const ro::render::PointLightSet& points,
+                   std::uint32_t now_ms);
   // Le bruit, relancé avant que le précédent ne s'achève.
   void Hear(ro::audio::AudioEngine& audio, std::uint32_t now_ms);
 
