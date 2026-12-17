@@ -3,12 +3,15 @@
 #include <cstdint>
 #include <future>
 #include <optional>
+#include <span>
 #include <string>
 
 #include <glm/glm.hpp>
 
 #include "ro/audio/audio_engine.h"
 #include "ro/render/camera.h"
+#include "ro/render/ground_mark_map.h"
+#include "ro/render/ground_marks.h"
 #include "ro/render/model_renderer.h"
 #include "ro/render/puddle_map.h"
 #include "ro/render/puddle_pass.h"
@@ -22,6 +25,7 @@
 #include "ro/render/wet_surface_pass.h"
 #include "ro/sim/world_fwd.h"
 
+#include "world/ground_mark_sources.h"
 #include "world/map_stage.h"
 
 namespace moonclient {
@@ -47,18 +51,25 @@ class WeatherStage {
   // Il tombe quelque chose, ou le sol en garde la trace : la scène demande alors sa
   // cible.
   [[nodiscard]] bool active() const noexcept {
-    return !refused_ && (rain_.active() || snow_.active());
+    return !refused_ && (rain_.active() || snow_.active() || marks_.has_cold());
   }
   // Ce que ce ciel laisse de la lumière du jour.
   [[nodiscard]] glm::vec3 sky_tint() const {
     return ro::render::RainSkyTint(rain_.strength()) * ro::render::SnowSkyTint(snow_.strength());
   }
 
+  // CE QUI A MARQUÉ LE SOL depuis l'image précédente : les pas de `bodies`, les
+  // sorts. `wanted` : le joueur veut la neige qui tient ; un sort de froid en pose
+  // même sans météo, et même à l'intérieur.
+  void NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner& planner,
+                   const MapStage& stage, std::span<const ro::render::DrawnActor> bodies,
+                   bool wanted, std::uint32_t now_ms);
+
   // APRÈS LE SOL ET LE DÉCOR, avant les corps. `models` nul : un décor caché.
   void CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
                      const ro::render::TerrainRenderer& terrain,
                      const ro::render::ModelRenderer* models, const ro::render::ModelClock* clock,
-                     const glm::vec3& sky_light);
+                     const glm::vec3& sky_light, std::uint32_t now_ms);
   // APRÈS LES CORPS, qui s'y reflètent, et avant les effets.
   void DrawPuddles(const ro::render::Camera& camera, float aspect_ratio, const MapStage& stage,
                    const glm::vec3& sky_light, std::uint32_t now_ms);
@@ -77,11 +88,14 @@ class WeatherStage {
     ro::render::PuddlePass puddles;
     ro::render::SnowSurfacePass snow;
     ro::render::SnowRenderer flakes;
+    ro::render::GroundMarkMap marks;
   };
   [[nodiscard]] bool Mount();
 
   ro::render::RainClock rain_;
   ro::render::SnowClock snow_;
+  ro::render::GroundMarks marks_;
+  GroundMarkSources mark_sources_;
   std::optional<Pieces> pieces_;
   bool refused_ = false;
   // La carte en cours, et l'heure où elle s'est ouverte.

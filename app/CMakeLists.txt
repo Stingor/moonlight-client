@@ -1156,6 +1156,7 @@ add_library(moonclient_graphics STATIC
     options/graphics_options_post_fx.cpp
     world/ambient_occlusion_stage.cpp
     world/closed_maps.cpp
+    world/ground_mark_sources.cpp
     world/map_edit_store.cpp
     world/map_edit_sync.cpp
     world/map_editor_gizmo.cpp

@@ -1,0 +1,106 @@
+// CE QUI MARQUE LA NEIGE : des pas qui alternent, des sorts qui fondent ou gèlent,
+// et des marques qui s'effacent à leur heure.
+
+#include "ro/render/ground_marks.h"
+
+#include <cmath>
+#include <cstdint>
+#include <vector>
+
+#include <catch2/catch_test_macros.hpp>
+#include <glm/glm.hpp>
+
+using ro::render::GroundMark;
+using ro::render::GroundMarkKind;
+using ro::render::GroundMarks;
+
+namespace {
+
+constexpr std::uint16_t kFireBolt = 19;
+constexpr std::uint16_t kColdBolt = 14;
+constexpr std::uint16_t kStormGust = 89;
+constexpr std::uint16_t kUnnamedSkill = 7;
+
+ro::render::ComposedActor Body(float lift_pixels) {
+  constexpr float kHalfWidth = 20.0F;
+  constexpr float kHeight = 60.0F;
+  ro::render::SpriteQuad quad;
+  quad.corners = {glm::vec2{-kHalfWidth, -kHeight - lift_pixels},
+                  glm::vec2{kHalfWidth, -kHeight - lift_pixels},
+                  glm::vec2{kHalfWidth, -lift_pixels}, glm::vec2{-kHalfWidth, -lift_pixels}};
+  ro::render::ComposedActor body;
+  body.quads = {quad};
+  return body;
+}
+
+std::vector<GroundMark> StepsOf(const ro::render::ComposedActor& body, float speed) {
+  ro::render::StepTracker tracker;
+  GroundMarks marks;
+  for (std::uint32_t frame = 0; frame < 60; ++frame) {
+    ro::render::DrawnActor drawn;
+    drawn.actor = &body;
+    drawn.ground_position = glm::vec3(static_cast<float>(frame) * speed, 0.0F, 0.0F);
+    tracker.Update({&drawn, 1}, 1000 + frame * 16, marks);
+  }
+  return {marks.all().begin(), marks.all().end()};
+}
+
+}  // namespace
+
+TEST_CASE("qui marche laisse un pied après l'autre ; qui vole ou attend, rien", "[ground_marks]") {
+  const std::vector<GroundMark> steps = StepsOf(Body(0.0F), 0.5F);
+  REQUIRE(steps.size() > 6);
+  for (std::size_t rank = 1; rank < steps.size(); ++rank) {
+    CAPTURE(rank);
+    CHECK(steps[rank].place.x > steps[rank - 1].place.x);
+    // D'un côté du chemin, puis de l'autre, tournés dans le sens de la marche.
+    CHECK(steps[rank].place.y * steps[rank - 1].place.y < 0.0F);
+    CHECK(std::abs(steps[rank].turn) < 0.01F);
+  }
+  CHECK(StepsOf(Body(30.0F), 0.5F).empty());
+  CHECK(StepsOf(Body(0.0F), 0.0F).empty());
+}
+
+TEST_CASE("le feu fond, le froid pose, et un sort sans nom tasse", "[ground_marks]") {
+  CHECK(ro::render::SkillGroundMarkOf(kFireBolt).kind == GroundMarkKind::kMelt);
+  CHECK(ro::render::SkillGroundMarkOf(kColdBolt).kind == GroundMarkKind::kIce);
+  CHECK(ro::render::SkillGroundMarkOf(kStormGust).kind == GroundMarkKind::kFrost);
+  CHECK(ro::render::SkillGroundMarkOf(kUnnamedSkill).kind == GroundMarkKind::kPress);
+  CHECK(ro::render::SkillGroundMarkOf(kUnnamedSkill).aimed_cells == 0.0F);
+  CHECK(ro::render::GroundUnitBurns(0x7F));
+  CHECK_FALSE(ro::render::GroundUnitBurns(0x8D));
+}
+
+TEST_CASE("Storm Gust pose sa neige et des glaçons, les mêmes à chaque lecture", "[ground_marks]") {
+  const auto laid = [] {
+    GroundMarks marks;
+    const ro::render::SkillGroundMark storm = ro::render::SkillGroundMarkOf(kStormGust);
+    ro::render::LaySkillMark(storm.kind, storm.aimed_cells, {100.0F, 50.0F}, 2000, 77, marks);
+    return std::vector<GroundMark>(marks.all().begin(), marks.all().end());
+  };
+  const std::vector<GroundMark> marks = laid();
+  REQUIRE(marks.size() > 8);
+  CHECK(marks.front().kind == GroundMarkKind::kFrost);
+  for (std::size_t rank = 1; rank < marks.size(); ++rank) {
+    CHECK(marks[rank].kind == GroundMarkKind::kIce);
+    CHECK(glm::distance(marks[rank].place, marks.front().place) < marks.front().half_size.x);
+    CHECK(marks[rank].place == laid()[rank].place);
+  }
+}
+
+TEST_CASE("une marque paraît, tient, s'efface, puis s'en va", "[ground_marks]") {
+  GroundMarks marks;
+  const GroundMark melted{.kind = GroundMarkKind::kMelt, .born_ms = 10000};
+  marks.Add(melted);
+  CHECK(ro::render::GroundMarkStrength(melted, 9000) == 0.0F);
+  CHECK(ro::render::GroundMarkStrength(melted, 14000) == 1.0F);
+  const std::uint32_t end = 10000 + ro::render::GroundMarkLifeMs(GroundMarkKind::kMelt);
+  const float fading = ro::render::GroundMarkStrength(melted, end - 5000);
+  CHECK(fading > 0.0F);
+  CHECK(fading < 0.5F);
+  marks.Expire(9000);
+  CHECK(marks.all().size() == 1);
+  CHECK_FALSE(marks.has_cold());
+  marks.Expire(end);
+  CHECK(marks.all().empty());
+}

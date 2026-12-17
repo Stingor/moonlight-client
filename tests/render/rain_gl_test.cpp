@@ -13,6 +13,8 @@
 #include "ro/formats/image.h"
 #include "ro/render/camera.h"
 #include "ro/render/gl_context.h"
+#include "ro/render/ground_mark_map.h"
+#include "ro/render/ground_marks.h"
 #include "ro/render/offscreen_target.h"
 #include "ro/render/sky_cover_map.h"
 #include "ro/render/snow_surface_pass.h"
@@ -102,6 +104,10 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
   const ro::render::Camera camera = LowCamera();
   auto snow = ro::render::SnowSurfacePass::Create();
   REQUIRE(snow.has_value());
+  auto mark_map = ro::render::GroundMarkMap::Create();
+  REQUIRE(mark_map.has_value());
+  ro::render::GroundMarks marks;
+  constexpr std::uint32_t kSeenMs = 9000;
   const auto painted = [&](float wetness, float snow_cover = 0.0F) {
     auto target = ro::render::OffscreenTarget::Create(kSide, kSide);
     REQUIRE(target.has_value());
@@ -109,7 +115,8 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
     terrain->Draw(camera, ro::render::SceneLight(), 1.0F, {0.0F, 0.0F, 0.0F, 1.0F});
     cover->Refresh(*terrain, mesh, nullptr, nullptr, camera.look_at);
     wet->Apply(camera, 1.0F, *cover, wetness, glm::vec3(1.0F));
-    snow->Apply(camera, 1.0F, *cover, snow_cover, glm::vec3(1.0F));
+    mark_map->Print(marks, camera.look_at, kSeenMs);
+    snow->Apply(camera, 1.0F, *cover, *mark_map, !marks.all().empty(), snow_cover, glm::vec3(1.0F));
     auto image = target->ReadPixels();
     REQUIRE(image.has_value());
     return std::move(*image);
@@ -131,4 +138,26 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
   CHECK(RedAt(white, sheltered) == RedAt(dry, sheltered));
   CHECK(RedAt(white, open) > RedAt(dry, open) + 40);
   CHECK(RedAt(white, roof) > RedAt(dry, roof) + 40);
+
+  // LE FEU LA FOND là où il brûle, et elle tient à côté.
+  using ro::render::GroundMarkKind;
+  marks.Add({.kind = GroundMarkKind::kMelt,
+             .place = {-60.0F, 0.0F},
+             .half_size = {20.0F, 20.0F},
+             .born_ms = 1000});
+  const ro::formats::Image melted = painted(0.0F, 1.0F);
+  // Le sol y reste, assombri de l'eau de la fonte.
+  CHECK(RedAt(melted, open) < RedAt(dry, open));
+  CHECK(RedAt(melted, open) > RedAt(dry, open) / 2);
+  CHECK(RedAt(melted, {-60.0F, 0.0F, -70.0F}) > RedAt(dry, {-60.0F, 0.0F, -70.0F}) + 40);
+
+  // ET UN SORT DE FROID BLANCHIT sans météo, jusque sous un toit.
+  marks.Clear();
+  marks.Add({.kind = GroundMarkKind::kFrost,
+             .place = {60.0F, 0.0F},
+             .half_size = {25.0F, 25.0F},
+             .born_ms = 1000});
+  const ro::formats::Image frosted = painted(0.0F, 0.0F);
+  CHECK(RedAt(frosted, sheltered) > RedAt(dry, sheltered) + 40);
+  CHECK(RedAt(frosted, open) == RedAt(dry, open));
 }

@@ -16,6 +16,7 @@ constexpr std::string_view kVersion = "#version 330 core\n";
 constexpr std::string_view kFragmentShader = R"GLSL(
 uniform sampler2D u_color;
 uniform float u_cover;
+uniform bool u_marked;
 uniform vec3 u_sky_light;
 
 out vec4 frag_color;
@@ -32,6 +33,42 @@ const float kShadedSnow = 0.60;
 // LE VENT POUSSE LA NEIGE SOUS LE BORD D'UN ABRI, de tant d'unités.
 const float kShelterEdge = 17.0;
 
+// D'où vient la lumière sur le plan du sol, et l'eau d'une fonte.
+const vec2 kLightSide = vec2(-0.6, 0.8);
+const vec3 kMeltwater = vec3(0.13, 0.13, 0.14);
+
+// La hauteur d'un glaçon plein, en unités du monde.
+const float kIceHeight = 1.9;
+const int kIceSteps = 14;
+
+// LE GLAÇON A UNE ÉPAISSEUR : le rayon de l'œil descend à travers la couche où ils
+// se dressent, et s'arrête au premier qu'il perce. Rend son opacité, et pose sa
+// couleur.
+float IceSeen(vec3 world, out vec3 color) {
+    color = vec3(0.0);
+    vec3 up = normalize(u_eye - world);
+    vec2 lean = up.xz / max(up.y, 0.25) * kIceHeight;
+    for (int index = kIceSteps; index >= 0; --index) {
+        float height = float(index) / float(kIceSteps);
+        vec2 place = world.xz + lean * height;
+        float ice = GroundMarksAt(place).b;
+        if (ice < 0.04 || ice < height) {
+            continue;
+        }
+        const float kProbe = 0.3;
+        vec2 rise = vec2(GroundMarksAt(place + vec2(kProbe, 0.0)).b - GroundMarksAt(place - vec2(kProbe, 0.0)).b,
+                         GroundMarksAt(place + vec2(0.0, kProbe)).b - GroundMarksAt(place - vec2(0.0, kProbe)).b);
+        vec3 normal = normalize(vec3(-rise.x * kIceHeight, 2.0 * kProbe, -rise.y * kIceHeight));
+        float day = max(dot(normal, normalize(vec3(kLightSide.x, 1.1, kLightSide.y))), 0.0);
+        float shine = pow(max(dot(reflect(-up, normal), normalize(vec3(kLightSide.x, 1.4, kLightSide.y))), 0.0), 22.0);
+        float rim = pow(1.0 - max(dot(normal, up), 0.0), 3.0);
+        color = (mix(vec3(0.34, 0.55, 0.72), vec3(0.86, 0.95, 1.0), 0.15 + 0.75 * day) + 0.25 * rim + 0.7 * shine) *
+                u_sky_light;
+        return 0.84 * smoothstep(0.04, 0.22, ice);
+    }
+    return 0.0;
+}
+
 void main() {
     ivec2 texel = ivec2(gl_FragCoord.xy);
     if (texelFetch(u_depth, texel, 0).r >= 1.0) {
@@ -41,25 +78,54 @@ void main() {
     vec3 normal = NormalAt(world, texel);
     float lying = mix(kSteepShare, 1.0, smoothstep(0.25, 0.75, normal.y));
 
+    // CE QUI MARQUE LE SOL, sur le sol seulement : un toit au-dessus d'une trace ne
+    // la porte pas.
+    vec4 marks = u_marked && normal.y > 0.35 ? GroundMarksAt(world.xz) : vec4(0.0);
+
     // ELLE PREND PAR PLAQUES : trois grains de taches, du large au fin.
     float patches = 0.5 * Patches(world.xz / 21.0) + 0.32 * Patches(world.xz / 6.0) +
                     0.18 * Patches(world.xz / 1.7);
-    float reached = u_cover * lying * SkyExposure(world, normal, kShelterEdge);
+    float lain = u_cover > 0.0 ? u_cover * SkyExposure(world, normal, kShelterEdge) : 0.0;
+    float reached = max(lain, marks.a) * lying * (1.0 - marks.g);
     float amount = smoothstep(patches * 0.75, patches * 0.75 + 0.22, reached) * kDeepest;
-    if (amount <= 0.0) {
+
+    // LE CREUX D'UN PAS : la neige y est plus mince et plus sombre. Son bord du côté
+    // de la lumière est à l'ombre, l'autre la reçoit : c'est ce qui en fait un creux,
+    // et non une bosse.
+    float pressed = marks.r * smoothstep(0.1, 0.5, amount);
+    const float kProbe = 0.45;
+    vec2 slope = vec2(0.0);
+    if (u_marked) {
+        slope = vec2(GroundMarksAt(world.xz + vec2(kProbe, 0.0)).r - marks.r,
+                     GroundMarksAt(world.xz + vec2(0.0, kProbe)).r - marks.r) * amount;
+    }
+    amount *= 1.0 - 0.34 * pressed;
+
+    vec3 ice_color = vec3(0.0);
+    float iced = u_marked ? IceSeen(world, ice_color) : 0.0;
+    // L'EAU DE LA FONTE garde le sol sombre, là où il y avait de la neige.
+    float soaked = 0.34 * marks.g * smoothstep(0.02, 0.3, lain) * (1.0 - amount);
+    if (amount <= 0.0 && iced <= 0.0 && soaked <= 0.0) {
         discard;
     }
     float brightness = dot(texelFetch(u_color, texel, 0).rgb, vec3(0.299, 0.587, 0.114));
     float lit = mix(kShadedSnow, 1.0, smoothstep(0.0, kLitGround, brightness));
     // Le modelé d'une couche épaisse, et le grain des cristaux.
-    float relief = 0.97 + 0.05 * (Patches(world.xz / 4.0) - 0.5) + 0.05 * (Hash(floor(world.xz * 5.0)) - 0.5);
-    frag_color = vec4(kSnowColor * u_sky_light * (lit * relief), amount);
+    float relief = 0.97 + 0.05 * (Patches(world.xz / 4.0) - 0.5) +
+                   0.05 * (Hash(floor(world.xz * 5.0)) - 0.5) - 0.16 * pressed -
+                   0.42 * dot(slope, kLightSide);
+    vec3 snow = kSnowColor * u_sky_light * (lit * relief);
+
+    float whole = 1.0 - (1.0 - soaked) * (1.0 - amount) * (1.0 - iced);
+    vec3 covered = kMeltwater * u_sky_light * soaked * (1.0 - amount) + snow * amount;
+    frag_color = vec4((covered * (1.0 - iced) + ice_color * iced) / max(whole, 0.01), whole);
 }
 )GLSL";
 
 constexpr int kDepthUnit = 0;
 constexpr int kColorUnit = 1;
 constexpr int kCoverUnit = 2;
+constexpr int kMarkUnit = 3;
 
 }  // namespace
 
@@ -89,7 +155,8 @@ void SnowSurfacePass::Release() noexcept {
 core::Result<SnowSurfacePass> SnowSurfacePass::Create() {
   auto program = GlProgram::Link(std::string(kFullScreenVertexGlsl),
                                  std::string(kVersion) + std::string(kSkyCoverGlsl) +
-                                     std::string(kSceneSurfaceGlsl) + std::string(kFragmentShader));
+                                     std::string(kGroundMarkGlsl) + std::string(kSceneSurfaceGlsl) +
+                                     std::string(kFragmentShader));
   if (!program) {
     return std::unexpected(program.error());
   }
@@ -101,8 +168,9 @@ core::Result<SnowSurfacePass> SnowSurfacePass::Create() {
 }
 
 void SnowSurfacePass::Apply(const Camera& camera, float aspect_ratio, const SkyCoverMap& cover,
-                            float cover_share, const glm::vec3& sky_light) {
-  if (cover_share <= 0.0F || vertex_array_ == 0 || !scene_->Capture()) {
+                            const GroundMarkMap& marks, bool marked, float cover_share,
+                            const glm::vec3& sky_light) {
+  if ((cover_share <= 0.0F && !marked) || vertex_array_ == 0 || !scene_->Capture()) {
     return;
   }
   glDisable(GL_DEPTH_TEST);
@@ -121,6 +189,8 @@ void SnowSurfacePass::Apply(const Camera& camera, float aspect_ratio, const SkyC
   bind(kDepthUnit, scene_->depth_texture(), "u_depth");
   bind(kColorUnit, scene_->color_texture(), "u_color");
   cover.SetUniforms(program_, kCoverUnit);
+  marks.SetUniforms(program_, kMarkUnit);
+  program_.SetInt("u_marked", marked ? 1 : 0);
   program_.SetMatrix4("u_inverse_view_projection",
                       glm::inverse(camera.ProjectionMatrix(aspect_ratio) * camera.ViewMatrix()));
   program_.SetVector3("u_eye", camera.Position());

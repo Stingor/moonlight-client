@@ -81,6 +81,8 @@ void WeatherStage::Update(const ro::sim::World& world, const MapStage& stage, Wa
 void WeatherStage::Forget() {
   rain_.Clear();
   snow_.Clear();
+  marks_.Clear();
+  mark_sources_.Forget();
   map_name_.clear();
   last_sound_ms_.reset();
   puddles_asked_ = false;
@@ -99,7 +101,8 @@ bool WeatherStage::Mount() {
   auto puddles = ro::render::PuddlePass::Create();
   auto snow = ro::render::SnowSurfacePass::Create();
   auto flakes = ro::render::SnowRenderer::Create();
-  if (!cover || !surfaces || !drops || !puddles || !snow || !flakes) {
+  auto marks = ro::render::GroundMarkMap::Create();
+  if (!cover || !surfaces || !drops || !puddles || !snow || !flakes || !marks) {
     refused_ = true;
     ro::core::LogWarning("graphismes : la pluie et la neige ne se sont pas montées — {}",
                          ro::core::Describe(!cover      ? cover.error()
@@ -107,24 +110,41 @@ bool WeatherStage::Mount() {
                                             : !drops    ? drops.error()
                                             : !puddles  ? puddles.error()
                                             : !snow     ? snow.error()
-                                                        : flakes.error()));
+                                            : !flakes   ? flakes.error()
+                                                        : marks.error()));
     return false;
   }
   pieces_.emplace(Pieces{std::move(*cover), std::move(*surfaces), std::move(*drops),
-                         std::move(*puddles), std::move(*snow), std::move(*flakes)});
+                         std::move(*puddles), std::move(*snow), std::move(*flakes),
+                         std::move(*marks)});
   return true;
+}
+
+void WeatherStage::NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner& planner,
+                               const MapStage& stage,
+                               std::span<const ro::render::DrawnActor> bodies, bool wanted,
+                               std::uint32_t now_ms) {
+  if (!wanted) {
+    marks_.Clear();
+    return;
+  }
+  marks_.Expire(now_ms);
+  mark_sources_.Notice(world, planner, stage, bodies, snow_.cover() > 0.0F || marks_.has_cold(),
+                       now_ms, marks_);
 }
 
 void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio,
                                  const MapStage& stage, const ro::render::TerrainRenderer& terrain,
                                  const ro::render::ModelRenderer* models,
-                                 const ro::render::ModelClock* clock, const glm::vec3& sky_light) {
+                                 const ro::render::ModelClock* clock, const glm::vec3& sky_light,
+                                 std::uint32_t now_ms) {
   if (!active() || !Mount()) {
     return;
   }
   pieces_->cover.Refresh(terrain, stage.scene.terrain, models, clock, camera.look_at);
   pieces_->surfaces.Apply(camera, aspect_ratio, pieces_->cover, rain_.wetness(), sky_light);
-  pieces_->snow.Apply(camera, aspect_ratio, pieces_->cover,
+  pieces_->marks.Print(marks_, camera.look_at, now_ms);
+  pieces_->snow.Apply(camera, aspect_ratio, pieces_->cover, pieces_->marks, !marks_.all().empty(),
                       snow_.cover() * (SnowsOnItsOwn(stage) ? kPaintedSnowShare : 1.0F), sky_light);
 }
 

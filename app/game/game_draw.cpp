@@ -264,8 +264,11 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
   }
   // LES CREUX DU SOL ET DES MODÈLES, avant tout ce qui se peint par-dessus.
   ambient_occlusion_.Apply(camera_.ProjectionMatrix(aspect_ratio_), graphics.ambient_occlusion());
+  pieces_.weather->NoticeMarks(world_, planner_, *stage_, scene_actors_.drawn, graphics.snow(),
+                               now_ms);
   pieces_.weather->CoverSurfaces(camera_, aspect_ratio_, *stage_, terrain_,
-                                 models_shown ? &models_ : nullptr, &model_clock_, sky.light.tint);
+                                 models_shown ? &models_ : nullptr, &model_clock_, sky.light.tint,
+                                 now_ms);
 
   // LA CASE QUE LE CADRE MARQUE : figée sous l'emprise d'une unité au sol.
   const bool over_unit =
@@ -349,12 +352,9 @@ ro::core::Result<void> Game::DrawWorld(std::uint32_t now_ms) {
     }
   }
 
-  // RIEN À ANIMER : sans garde-robe — les tables du client ne se lisent pas —,
-  // aucun acteur, aucun effet, aucune couche d'écran.
-  //
-  // 🔴 MAIS LE CURSEUR SE COMPOSE QUAND MÊME, et c'est tout l'objet de cette
-  // sortie nommée : `LoadCursor` cache celui du système sans condition, si bien
-  // que ce retour laisserait sinon l'écran SANS AUCUN pointeur.
+  // SANS GARDE-ROBE — les tables du client ne se lisent pas —, rien à animer.
+  // 🔴 MAIS LE CURSEUR SE COMPOSE QUAND MÊME : `LoadCursor` cache celui du système,
+  // et l'écran resterait sinon SANS AUCUN pointeur.
   if (!pieces_.wardrobe->has_value()) {
     if (water_shown) {
       water_.Draw(camera_, aspect_ratio_, now_ms, fog, sky.light.tint * sky.light.daylight);

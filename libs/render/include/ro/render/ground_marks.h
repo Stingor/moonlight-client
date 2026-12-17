@@ -1,0 +1,103 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+#include <glm/glm.hpp>
+
+#include "ro/render/sprite_renderer.h"
+
+namespace ro::render {
+
+// CE QUI MARQUE LA NEIGE, et ce qu'un sort de froid pose au sol. Chaque marque a sa
+// place, son âge et sa fin : la carte se relit après un détour, et rien ne se perd
+// quand la caméra s'éloigne.
+enum class GroundMarkKind : std::uint8_t {
+  // Un pas, ou l'impact d'un sort : la neige est tassée.
+  kPress,
+  // Le feu : la neige a fondu jusqu'au sol.
+  kMelt,
+  // Un glaçon.
+  kIce,
+  // La neige qu'un sort dépose, même sans météo.
+  kFrost,
+};
+inline constexpr std::size_t kGroundMarkKinds = 4;
+
+struct GroundMark {
+  GroundMarkKind kind = GroundMarkKind::kPress;
+  // Dans le repère du monde : (x, z), et la direction de sa longueur, en radians.
+  glm::vec2 place{0.0F};
+  float turn = 0.0F;
+  // Ses demi-côtés, en unités du monde : la longueur, puis la largeur.
+  glm::vec2 half_size{1.0F};
+  // Un instant à venir la fait naître plus tard.
+  std::uint32_t born_ms = 0;
+};
+
+// CE QUE DURE chaque sorte de marque, et le temps qu'elle met à paraître.
+[[nodiscard]] std::uint32_t GroundMarkLifeMs(GroundMarkKind kind) noexcept;
+// Sa force à l'instant `now_ms`, de zéro à un.
+[[nodiscard]] float GroundMarkStrength(const GroundMark& mark, std::uint32_t now_ms) noexcept;
+
+class GroundMarks {
+ public:
+  // Au-delà, les plus vieilles cèdent.
+  static constexpr std::size_t kMost = 6000;
+
+  void Add(const GroundMark& mark);
+  // Retire les marques finies.
+  void Expire(std::uint32_t now_ms);
+  void Clear() { marks_.clear(); }
+
+  [[nodiscard]] std::span<const GroundMark> all() const noexcept { return marks_; }
+  // Vrai quand un sort a posé de la neige ou un glaçon : ils se voient sans météo.
+  [[nodiscard]] bool has_cold() const noexcept;
+
+ private:
+  std::vector<GroundMark> marks_;
+};
+
+// LES PAS DE CEUX QUI MARCHENT : chaque corps qui avance laisse un pied après
+// l'autre, de part et d'autre de son chemin, à la taille de ce qu'il montre. Ce
+// qui vole n'en laisse pas, et qui reste sur place non plus.
+//
+// Un corps se suit d'une image à l'autre par sa proximité, comme celui qui ride
+// l'eau : voir `WaterRipples`.
+class StepTracker {
+ public:
+  void Update(std::span<const DrawnActor> bodies, std::uint32_t now_ms, GroundMarks& into);
+  void Clear() { walkers_.clear(); }
+
+ private:
+  struct Walker {
+    glm::vec2 place{0.0F};
+    glm::vec2 last_step{0.0F};
+    bool left = false;
+    bool seen = false;
+  };
+  std::vector<Walker> walkers_;
+};
+
+// CE QU'UN SORT FAIT AU SOL : sa sorte, et son rayon en cases — autour de ce qu'il
+// touche, et autour de la case visée. Zéro : rien de ce côté.
+struct SkillGroundMark {
+  GroundMarkKind kind = GroundMarkKind::kPress;
+  float struck_cells = 0.0F;
+  float aimed_cells = 0.0F;
+};
+// Un sort que rien ne nomme tasse un peu la neige sous ce qu'il frappe.
+[[nodiscard]] SkillGroundMark SkillGroundMarkOf(std::uint16_t skill_id) noexcept;
+// Vrai pour une unité au sol qui brûle : un mur de feu, un volcan. Elle garde sa
+// case fondue tant qu'elle est là.
+[[nodiscard]] bool GroundUnitBurns(std::uint32_t unit_id) noexcept;
+
+// POSE LES MARQUES D'UN SORT en un point : la neige de Storm Gust et ses glaçons,
+// la fonte d'un feu, le cratère d'un choc. `seed` disperse les glaçons, toujours
+// les mêmes pour le même sort au même instant.
+void LaySkillMark(GroundMarkKind kind, float radius_cells, glm::vec2 place, std::uint32_t born_ms,
+                  std::uint32_t seed, GroundMarks& into);
+
+}  // namespace ro::render
