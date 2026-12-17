@@ -9,30 +9,12 @@
 
 namespace moonclient {
 
-bool QuestStage::ChainShown(const QuestWindows& windows) const {
-  const ro::ui::QuestWindowState& state = windows.window;
-  // L'ATLAS LIT LES QUÊTES ACHEVÉES comme un parcours : la même demande les
-  // rafraîchit.
-  if (state.open && state.tab == ro::ui::QuestTab::kAtlas && atlas_ != nullptr) {
-    return true;
-  }
-  // LES ÉTAPES RECOMMANDÉES EN COURS se jugent sur l'avancée : l'onglet « En
-  // cours » les liste, et le panneau montre celles que le joueur suit.
-  if (recommended_ != nullptr &&
-      ((state.open && state.tab == ro::ui::QuestTab::kActive) || !tracked_journeys_.empty())) {
-    return true;
-  }
-  if (!state.open || state.tab != ro::ui::QuestTab::kRecommended || recommended_ == nullptr) {
-    return false;
-  }
-  const RecommendedQuest* entry = recommended_->Find(state.selected_recommended);
-  return entry != nullptr && entry->chain.has_value();
-}
-
 void QuestStage::AskStanding(const QuestWindows& windows, ro::net::Connection& link,
                              const ro::sim::World& world, std::uint32_t now_ms) {
   const StandingMoment moment{
-      .shown = ChainShown(windows),
+      .shown = StandingShown(windows.window, {.atlas = atlas_ != nullptr,
+                                              .recommended = recommended_ != nullptr,
+                                              .tracked_journey = !tracked_journeys_.empty()}),
       // LE SUIVI D'OFFICE guette une étape qui commencerait sans quête au journal.
       .watched = track_new_quests_ && recommended_ != nullptr && !character_.empty(),
       .served = log_.standing().has_value(),

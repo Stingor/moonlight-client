@@ -307,7 +307,6 @@ class QuestStage {
   // `QuestStandingAsk` le dit.
   void AskStanding(const QuestWindows& windows, ro::net::Connection& link,
                    const ro::sim::World& world, std::uint32_t now_ms);
-  [[nodiscard]] bool ChainShown(const QuestWindows& windows) const;
   void ComposeTracker(const ro::sim::World& world, const ro::ui::TrackerLook& look,
                       std::int64_t now_unix_s, std::uint32_t now_ms);
   // LES ÉTAPES RECOMMANDÉES EN COURS (`quest_journeys.cpp`) : leur liste en tête

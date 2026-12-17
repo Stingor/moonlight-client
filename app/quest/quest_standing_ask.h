@@ -11,6 +11,8 @@
 #include <string>
 #include <string_view>
 
+#include "ro/ui/quest_window.h"
+
 namespace moonclient {
 
 // Une demande par seconde et demie au plus : le serveur ignore les autres, sans
@@ -20,6 +22,20 @@ inline constexpr std::uint32_t kStandingLeastGapMs = 1500;
 // une variable avance aussi sans dialogue ni quête — un déclencheur au sol, un
 // monstre abattu —, et une demande ignorée par le serveur ne laisse aucune trace.
 inline constexpr std::uint32_t kStandingRefreshMs = 20000;
+
+// CE QUE LE CLIENT A SOUS LA MAIN pour montrer une avancée.
+struct StandingSources {
+  bool atlas = false;
+  bool recommended = false;
+  // Le panneau de suivi montre une étape de parcours.
+  bool tracked_journey = false;
+};
+
+// QUELQUE CHOSE À L'ÉCRAN SE JUGE SUR L'AVANCÉE : l'atlas, les étapes en cours,
+// une étape suivie, et l'onglet des recommandées ENTIER — sa liste coche chaque
+// affiche faite, choisie ou non.
+[[nodiscard]] bool StandingShown(const ro::ui::QuestWindowState& window,
+                                 const StandingSources& sources);
 
 // CE QUE L'IMAGE SAIT.
 struct StandingMoment {

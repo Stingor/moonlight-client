@@ -2,6 +2,27 @@
 
 namespace moonclient {
 
+bool StandingShown(const ro::ui::QuestWindowState& window, const StandingSources& sources) {
+  if (sources.recommended && sources.tracked_journey) {
+    return true;
+  }
+  if (!window.open) {
+    return false;
+  }
+  switch (window.tab) {
+    case ro::ui::QuestTab::kAtlas:
+      return sources.atlas;
+    case ro::ui::QuestTab::kActive:
+    case ro::ui::QuestTab::kRecommended:
+      return sources.recommended;
+    case ro::ui::QuestTab::kWaiting:
+    case ro::ui::QuestTab::kSuspended:
+    case ro::ui::QuestTab::kHistory:
+      return false;
+  }
+  return false;
+}
+
 void QuestStandingAsk::Reset() { *this = QuestStandingAsk(); }
 
 bool QuestStandingAsk::Due(const StandingMoment& moment) {

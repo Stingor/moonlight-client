@@ -11,6 +11,8 @@ using moonclient::kStandingLeastGapMs;
 using moonclient::kStandingRefreshMs;
 using moonclient::QuestStandingAsk;
 using moonclient::StandingMoment;
+using moonclient::StandingShown;
+using ro::ui::QuestTab;
 
 namespace {
 
@@ -164,4 +166,31 @@ TEST_CASE("avancée : une partie neuve redemande", "[quest_standing]") {
   QuestStandingAsk ask = AskedAndHeard();
   ask.Reset();
   CHECK(ask.Due(Shown(kStartMs + 1)));
+}
+
+TEST_CASE("avancée : la liste des recommandées la montre sans qu'une affiche soit choisie",
+          "[quest_standing]") {
+  ro::ui::QuestWindowState window;
+  window.open = true;
+  window.tab = QuestTab::kRecommended;
+  window.selected_recommended = 0;
+  CHECK(StandingShown(window, {.recommended = true}));
+  CHECK_FALSE(StandingShown(window, {.atlas = true}));
+  window.open = false;
+  CHECK_FALSE(StandingShown(window, {.atlas = true, .recommended = true}));
+}
+
+TEST_CASE("avancée : chaque onglet la montre selon ce qu'il lit", "[quest_standing]") {
+  ro::ui::QuestWindowState window;
+  window.open = true;
+  window.tab = QuestTab::kActive;
+  CHECK(StandingShown(window, {.recommended = true}));
+  window.tab = QuestTab::kAtlas;
+  CHECK(StandingShown(window, {.atlas = true}));
+  CHECK_FALSE(StandingShown(window, {.recommended = true}));
+  window.tab = QuestTab::kHistory;
+  CHECK_FALSE(StandingShown(window, {.atlas = true, .recommended = true}));
+  // UNE ÉTAPE SUIVIE se montre fenêtre fermée.
+  window.open = false;
+  CHECK(StandingShown(window, {.recommended = true, .tracked_journey = true}));
 }
