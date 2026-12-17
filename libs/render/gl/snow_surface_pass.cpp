@@ -56,7 +56,9 @@ float IceSeen(vec3 world, out vec3 color) {
     for (int index = kIceSteps; index >= 0; --index) {
         float height = float(index) / float(kIceSteps);
         vec2 place = world.xz + lean * height;
-        float ice = GroundMarksAt(place).b;
+        // LE FEU LA FOND, elle aussi.
+        vec4 around = GroundMarksAt(place);
+        float ice = around.b * (1.0 - around.g);
         if (ice < 0.04 || ice < height) {
             continue;
         }

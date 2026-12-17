@@ -172,16 +172,19 @@ void GroundMarkMap::Print(const GroundMarks& marks, const glm::vec3& look_at,
   constexpr float kTexel = 2.0F * kGroundMarkHalfSide / static_cast<float>(kGroundMarkTexels);
   center_ = glm::floor(glm::vec2(look_at.x, look_at.z) / kTexel) * kTexel;
   instances_.clear();
-  for (const GroundMark& mark : marks.all()) {
-    const float strength = GroundMarkStrength(mark, now_ms);
+  const auto print = [this](const GroundMark& mark, float strength) {
     const glm::vec2 away = glm::abs(mark.place - center_) - glm::vec2(mark.half_size.x * 1.5F);
     if (strength <= 0.0F || away.x > kGroundMarkHalfSide || away.y > kGroundMarkHalfSide) {
-      continue;
+      return;
     }
     instances_.push_back(Instance{.box = glm::vec4(mark.place, mark.half_size),
                                   .look = glm::vec4(std::cos(mark.turn), std::sin(mark.turn),
                                                     strength, static_cast<float>(mark.kind))});
+  };
+  for (const GroundMark& mark : marks.all()) {
+    print(mark, GroundMarkStrength(mark, now_ms));
   }
+  marks.EachFire(print);
   if (instances_.empty() && empty_) {
     return;
   }

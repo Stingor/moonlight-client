@@ -3,8 +3,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -67,6 +69,23 @@ class GroundMarks {
   [[nodiscard]] std::int64_t MeltedSince(std::int64_t born_ms) const noexcept;
   void Clear() { marks_.clear(); }
 
+  // LES FEUX QUI BRÛLENT à cette image, tous : la neige fond peu à peu autour de celui
+  // qui prend, et revient autour de celui qui s'éteint. Ceux du premier appel brûlaient
+  // déjà.
+  void WarmBy(std::span<const GroundMark> melts, std::uint32_t now_ms);
+  void ForgetFires() { fires_.reset(); }
+  // Vrai quand un feu a chauffé le sol. Il ne se voit que sur la neige ou la glace.
+  [[nodiscard]] bool has_fires() const noexcept { return fires_.has_value() && !fires_->empty(); }
+  // `use(marque, force)` pour chaque feu.
+  template <typename Use>
+  void EachFire(const Use& use) const {
+    if (fires_.has_value()) {
+      for (const auto& [place, fire] : *fires_) {
+        use(fire.melt, fire.warmth);
+      }
+    }
+  }
+
   [[nodiscard]] std::span<const GroundMark> all() const noexcept { return marks_; }
   // Vrai quand un sort a posé de la neige ou un glaçon : ils se voient sans météo.
   [[nodiscard]] bool has_cold() const noexcept;
@@ -78,7 +97,20 @@ class GroundMarks {
   std::int64_t rain_until_ms_ = 0;
   bool raining_ = false;
   std::optional<std::uint32_t> melted_ms_;
+  struct Fire {
+    GroundMark melt;
+    // De zéro, le sol est froid, à un, la neige a fondu.
+    float warmth = 0.0F;
+    bool burning = true;
+  };
+  // Par place, à l'unité près : une torche et sa flamme n'en font qu'un.
+  std::optional<std::map<std::pair<int, int>, Fire>> fires_;
+  std::uint32_t warmed_ms_ = 0;
 };
+
+// LA FONTE AUTOUR D'UN FEU — une torche, un brasero — de cette échelle, à `height`
+// unités au-dessus du sol. Rien d'un feu trop haut pour chauffer le sol.
+[[nodiscard]] std::optional<GroundMark> FireMelt(glm::vec2 place, float scale, float height);
 
 // POSE UNE FOULÉE en `place`, vers `way`, unitaire, à l'allure et à la taille que dit
 // `print`. `left` alterne d'une foulée à l'autre.

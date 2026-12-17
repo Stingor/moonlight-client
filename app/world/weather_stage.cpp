@@ -4,12 +4,15 @@
 #include <chrono>
 #include <cmath>
 #include <utility>
+#include <vector>
 
 #include "ro/audio/rain_sound.h"
 #include "ro/audio/sound_channel.h"
 #include "ro/core/log.h"
 #include "ro/net/ground_memory.h"
+#include "ro/render/map_effects.h"
 #include "ro/render/map_weather.h"
+#include "ro/render/terrain_mesh.h"
 #include "ro/render/weather_replay.h"
 #include "ro/sim/map_weather.h"
 #include "ro/sim/world.h"
@@ -202,6 +205,33 @@ void WeatherStage::NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner
   }
 }
 
+void WeatherStage::NoticeFires(std::span<const ro::formats::RswEffect> map_effects,
+                               std::span<const ro::render::DrawnFlame> flames,
+                               const MapStage& stage, std::uint32_t now_ms) {
+  if (!active()) {
+    marks_.ForgetFires();
+    return;
+  }
+  std::vector<ro::render::GroundMark> melts;
+  const auto burn = [&melts, &stage](const glm::vec3& place, float scale) {
+    const float ground = ro::render::GroundHeightAt(stage.scene.gnd, place.x, place.z);
+    if (const auto melt = ro::render::FireMelt({place.x, place.z}, scale, place.y - ground)) {
+      melts.push_back(*melt);
+    }
+  };
+  const ro::render::MapEffectFrame frame{stage.scene.gnd.width(), stage.scene.gnd.height()};
+  for (const ro::formats::RswEffect& effect : map_effects) {
+    if (ro::render::EffectIsDrawnAsFlame(static_cast<std::uint32_t>(effect.number))) {
+      burn(frame.ToWorld({effect.position[0], effect.position[1], effect.position[2]}),
+           effect.param[0]);
+    }
+  }
+  for (const ro::render::DrawnFlame& flame : flames) {
+    burn(flame.anchor, flame.scale);
+  }
+  marks_.WarmBy(melts, now_ms);
+}
+
 void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_ratio,
                                  const MapStage& stage, const ro::render::TerrainRenderer& terrain,
                                  const ro::render::ModelRenderer* models,
@@ -213,7 +243,8 @@ void WeatherStage::CoverSurfaces(const ro::render::Camera& camera, float aspect_
   pieces_->cover.Refresh(terrain, stage.scene.terrain, models, clock, camera.look_at);
   pieces_->surfaces.Apply(camera, aspect_ratio, pieces_->cover, shown_.wetness, sky_light);
   pieces_->marks.Print(marks_, camera.look_at, now_ms);
-  pieces_->snow.Apply(camera, aspect_ratio, pieces_->cover, pieces_->marks, !marks_.all().empty(),
+  pieces_->snow.Apply(camera, aspect_ratio, pieces_->cover, pieces_->marks,
+                      !marks_.all().empty() || (shown_.snow_cover > 0.0F && marks_.has_fires()),
                       shown_.snow_cover * (SnowsOnItsOwn(stage) ? kPaintedSnowShare : 1.0F),
                       sky_light, points);
 }

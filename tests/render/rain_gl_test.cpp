@@ -123,7 +123,8 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
     cover->Refresh(*terrain, mesh, nullptr, nullptr, camera.look_at);
     wet->Apply(camera, 1.0F, *cover, wetness, glm::vec3(1.0F));
     mark_map->Print(marks, camera.look_at, kSeenMs);
-    snow->Apply(camera, 1.0F, *cover, *mark_map, !marks.all().empty(), snow_cover, glm::vec3(1.0F));
+    snow->Apply(camera, 1.0F, *cover, *mark_map, !marks.all().empty() || marks.has_fires(),
+                snow_cover, glm::vec3(1.0F));
     auto image = target->ReadPixels();
     REQUIRE(image.has_value());
     return std::move(*image);
@@ -167,6 +168,26 @@ TEST_CASE("la pluie fonce le sol découvert, et laisse sec ce qui est sous un to
   const ro::formats::Image frosted = painted(0.0F, 0.0F);
   CHECK(RedAt(frosted, sheltered) > RedAt(dry, sheltered) + 40);
   CHECK(RedAt(frosted, open) == RedAt(dry, open));
+
+  // UNE TORCHE FOND LA NEIGE DU CIEL, celle d'un sort et un glaçon.
+  const std::vector<ro::render::GroundMark> torch{
+      {.kind = GroundMarkKind::kMelt, .place = {-60.0F, 0.0F}, .half_size = {30.0F, 30.0F}}};
+  const auto near_torch = [&](bool burning, float snow_cover) {
+    marks.ForgetFires();
+    if (burning) {
+      marks.WarmBy(torch, kSeenMs);
+    }
+    return RedAt(painted(0.0F, snow_cover), open);
+  };
+  marks.Clear();
+  CHECK(near_torch(true, 1.0F) < near_torch(false, 1.0F) - 40);
+  for (const GroundMarkKind cold : {GroundMarkKind::kFrost, GroundMarkKind::kIce}) {
+    marks.Clear();
+    marks.Add(
+        {.kind = cold, .place = {-60.0F, 0.0F}, .half_size = {12.0F, 12.0F}, .born_ms = 1000});
+    CHECK(near_torch(false, 0.0F) != RedAt(dry, open));
+    CHECK(near_torch(true, 0.0F) == RedAt(dry, open));
+  }
 }
 
 TEST_CASE("la neige s'assombrit la nuit, et une lampe l'éclaire de sa couleur",

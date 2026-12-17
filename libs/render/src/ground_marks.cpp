@@ -133,6 +133,58 @@ float GroundMarkStrength(const GroundMark& mark, std::uint32_t now_ms) noexcept 
   return rise * std::min(left, 1.0F);
 }
 
+void GroundMarks::WarmBy(std::span<const GroundMark> melts, std::uint32_t now_ms) {
+  // Le temps qu'un feu met à fondre la neige autour de lui, et qu'elle met à revenir.
+  constexpr float kMeltMs = 12000.0F;
+  constexpr float kReturnMs = 30000.0F;
+  const bool already_burning = !fires_.has_value();
+  if (already_burning) {
+    fires_.emplace();
+    warmed_ms_ = now_ms;
+  }
+  const float elapsed_ms = now_ms > warmed_ms_ ? static_cast<float>(now_ms - warmed_ms_) : 0.0F;
+  warmed_ms_ = now_ms;
+  for (auto& [place, fire] : *fires_) {
+    fire.burning = false;
+  }
+  for (const GroundMark& melt : melts) {
+    const std::pair<int, int> place(static_cast<int>(std::lround(melt.place.x)),
+                                    static_cast<int>(std::lround(melt.place.y)));
+    const auto [found, is_new] =
+        fires_->try_emplace(place, Fire{.melt = melt, .warmth = already_burning ? 1.0F : 0.0F});
+    Fire& fire = found->second;
+    // Deux feux à la même place : le plus large.
+    if (!is_new && (!fire.burning || melt.half_size.x > fire.melt.half_size.x)) {
+      fire.melt = melt;
+    }
+    fire.burning = true;
+  }
+  std::erase_if(*fires_, [elapsed_ms](auto& entry) {
+    Fire& fire = entry.second;
+    fire.warmth = fire.burning ? std::min(fire.warmth + elapsed_ms / kMeltMs, 1.0F)
+                               : fire.warmth - elapsed_ms / kReturnMs;
+    return !fire.burning && fire.warmth <= 0.0F;
+  });
+}
+
+std::optional<GroundMark> FireMelt(glm::vec2 place, float scale, float height) {
+  // Le rayon d'une torche ordinaire posée au sol, en cases, et à quelle hauteur la
+  // chaleur n'atteint plus rien.
+  constexpr float kTorchCells = 2.6F;
+  constexpr float kReachHeight = 34.0F;
+  constexpr float kLeastCells = 0.5F;
+  // Une grande flamme chauffe plus loin, mais pas d'autant qu'elle est grande.
+  const float strength = std::clamp(std::sqrt(std::max(scale, 0.0F)), 0.5F, 1.7F);
+  const float nearness = 1.0F - std::clamp(height / kReachHeight, 0.0F, 1.0F);
+  const float cells = kTorchCells * strength * nearness;
+  if (cells < kLeastCells) {
+    return std::nullopt;
+  }
+  return GroundMark{.kind = GroundMarkKind::kMelt,
+                    .place = place,
+                    .half_size = glm::vec2(cells * kWorldUnitsPerCell)};
+}
+
 void GroundMarks::Add(const GroundMark& mark) {
   if (marks_.size() >= kMost) {
     marks_.erase(marks_.begin(), marks_.begin() + static_cast<std::ptrdiff_t>(kMost / 10));

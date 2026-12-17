@@ -9,8 +9,10 @@
 #include <glm/glm.hpp>
 
 #include "ro/audio/audio_engine.h"
+#include "ro/formats/rsw.h"
 #include "ro/net/world_update.h"
 #include "ro/render/camera.h"
+#include "ro/render/flame.h"
 #include "ro/render/ground_mark_map.h"
 #include "ro/render/ground_marks.h"
 #include "ro/render/model_renderer.h"
@@ -76,6 +78,12 @@ class WeatherStage {
   void NoticeMarks(const ro::sim::World& world, ro::sim::WalkPlanner& planner,
                    const MapStage& stage, std::span<const ro::render::DrawnActor> bodies,
                    std::span<const std::uint32_t> ids, bool wanted, std::uint32_t now_ms);
+
+  // LES FEUX DE L'IMAGE font fondre la neige autour d'eux : les torches de la carte, et
+  // les flammes qu'un acteur ou un effet porte.
+  void NoticeFires(std::span<const ro::formats::RswEffect> map_effects,
+                   std::span<const ro::render::DrawnFlame> flames, const MapStage& stage,
+                   std::uint32_t now_ms);
 
   // APRÈS LE SOL ET LE DÉCOR, avant les corps. `models` nul : un décor caché.
   // `sky_light` : ce que la carte ET l'heure laissent de la lumière, ici et plus bas ;

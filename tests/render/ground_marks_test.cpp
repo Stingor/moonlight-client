@@ -216,3 +216,43 @@ TEST_CASE("une neige de sort redite par le serveur a fondu sous l'averse qu'elle
   arrived.MeltInRain(1.0F, 1000);
   CHECK(arrived.MeltedSince(-2000) == 9000);
 }
+
+TEST_CASE("un feu fond la neige autour de lui, moins de haut, et sans vieillir", "[ground_marks]") {
+  const auto melt = [](float scale, float height) {
+    const auto found = ro::render::FireMelt({5.0F, 6.0F}, scale, height);
+    return found.has_value() ? found->half_size.x : 0.0F;
+  };
+  CHECK(melt(1.0F, 0.0F) > ro::render::kWorldUnitsPerCell);
+  CHECK(melt(2.0F, 0.0F) > melt(1.0F, 0.0F));
+  CHECK(melt(1.0F, 15.0F) < melt(1.0F, 0.0F));
+  // Une torche tout en haut d'une tour ne chauffe pas la rue.
+  CHECK(melt(1.0F, 60.0F) == 0.0F);
+
+  const std::vector<GroundMark> torch{*ro::render::FireMelt({5.0F, 6.0F}, 1.0F, 0.0F)};
+  const auto warmth = [](const GroundMarks& marks) {
+    float sum = 0.0F;
+    marks.EachFire([&sum](const GroundMark&, float strength) { sum += strength; });
+    return sum;
+  };
+  // Un feu déjà là à l'arrivée a tout fondu, et ne vieillit pas.
+  GroundMarks marks;
+  marks.WarmBy(torch, 1000);
+  CHECK(warmth(marks) == 1.0F);
+  marks.Expire(10000000);
+  marks.WarmBy(torch, 10000000);
+  CHECK(warmth(marks) == 1.0F);
+  CHECK(marks.all().empty());
+  CHECK_FALSE(marks.has_cold());
+  // Éteint, la neige revient peu à peu ; rallumé, elle refond de même.
+  marks.WarmBy({}, 10005000);
+  const float cooling = warmth(marks);
+  CHECK(cooling > 0.0F);
+  CHECK(cooling < 1.0F);
+  marks.WarmBy(torch, 10006000);
+  CHECK(warmth(marks) > cooling);
+  marks.WarmBy({}, 10100000);
+  CHECK_FALSE(marks.has_fires());
+  // Un feu qui prend plus tard commence froid.
+  marks.WarmBy(torch, 10100100);
+  CHECK(warmth(marks) < 0.1F);
+}

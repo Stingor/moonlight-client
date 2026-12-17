@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -20,6 +21,7 @@
 #include "options/map_sign_options.h"
 #include "world/map_sign_stage.h"
 #include "world/scene_graphics.h"
+#include "world/weather_stage.h"
 
 namespace moonclient {
 
@@ -188,6 +190,12 @@ void Game::AdvanceMapEffects(std::uint32_t now_ms) {
   }
   map_effects_.SetReachUnits(MapEffectReachOf(settings_->options().graphics()));
   map_effects_.Advance(now_ms, reference);
+  // ET LEURS FEUX font fondre la neige.
+  pieces_.weather->NoticeFires(raised_effects_,
+                               effect_nodes_.has_value()
+                                   ? effect_nodes_->flames().drawn()
+                                   : std::span<const ro::render::DrawnFlame>(),
+                               *stage_, now_ms);
 
   // 🔴 LES SEMEURS NE DESSINENT RIEN : ils LANCENT l'effet ordinaire de leur
   // numéro, et c'est le moteur d'effets qui le joue. `render` ne le connaît
