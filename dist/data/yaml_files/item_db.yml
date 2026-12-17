@@ -178935,38 +178935,47 @@ Body:
   - Id: 1001619
     AegisName: Ep21_Luna_Shrimp
     Name: Lunaforma Shrimp
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001620
     AegisName: Ep21_Luna_Calamari
     Name: Lunaforma Calamari
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001621
     AegisName: Ep21_Luna_Seaweed
     Name: Lunaforma Seaweed
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001622
     AegisName: Ep21_Luna_Fish
     Name: Lunaforma Fish
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001623
     AegisName: Ep21_Luna_Oyster
     Name: Lunaforma Oyster
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001624
     AegisName: Ep21_Luna_Grass
     Name: Long Grass
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001625
     AegisName: Ep21_Luna_KKatnip
     Name: Wide Grass
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001626
     AegisName: Ep21_Crumple_Paper
     Name: Crumple Paper
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001627
     AegisName: Ep21_Tab
     Name: Heine's Tablet
+    Flags: {QuestItem: true}
     Trade: {NoDrop: true, NoTrade: true, NoSell: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 1001628
     AegisName: Ep21_Jor_Rosary
