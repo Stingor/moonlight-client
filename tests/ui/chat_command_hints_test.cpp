@@ -184,23 +184,19 @@ TEST_CASE("Le clic complète la rangée cliquée") {
   CHECK(PickChatCommand(state, view, kHints, view.matches.size()).empty());
 }
 
-TEST_CASE("Huit rangées se voient, et le choix reste dans la fenêtre") {
-  std::array<ChatCommandHint, 12> many{};
-  std::array<std::string, 12> names{};
-  for (std::size_t rank = 0; rank < many.size(); ++rank) {
-    names[rank] = "cmd" + std::to_string(rank + 10);
-    many[rank] = ChatCommandHint{.sigil = '/', .name = names[rank]};
-  }
+TEST_CASE("La rangée choisie ne revient en vue que quand elle change") {
   ChatCommandListState state;
-  const ChatCommandListView view = FollowChatCommandLine(state, many, "/c");
-  for (int step = 0; step < 9; ++step) {
-    static_cast<void>(PressChatCommandKey(state, view, many, "/c", ChatCommandKey::kDown));
-  }
-  CHECK(state.chosen == 9);
-  CHECK(state.first_shown == 2);
-  static_cast<void>(PressChatCommandKey(state, view, many, "/c", ChatCommandKey::kUp));
-  static_cast<void>(PressChatCommandKey(state, view, many, "/c", ChatCommandKey::kUp));
-  static_cast<void>(PressChatCommandKey(state, view, many, "/c", ChatCommandKey::kUp));
-  CHECK(state.chosen == 6);
-  CHECK(state.first_shown == 2);
+  ChatCommandListView view = FollowChatCommandLine(state, kHints, "/");
+  CHECK(state.reveal_chosen);
+  // Le dessin l'a ramenée ; sans touche ni lettre, plus rien ne la ramène, et
+  // la molette garde la main.
+  state.reveal_chosen = false;
+  view = FollowChatCommandLine(state, kHints, "/");
+  CHECK_FALSE(state.reveal_chosen);
+
+  static_cast<void>(PressChatCommandKey(state, view, kHints, "/", ChatCommandKey::kDown));
+  CHECK(state.reveal_chosen);
+  state.reveal_chosen = false;
+  static_cast<void>(FollowChatCommandLine(state, kHints, "/s"));
+  CHECK(state.reveal_chosen);
 }

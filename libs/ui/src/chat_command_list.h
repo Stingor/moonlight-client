@@ -21,7 +21,8 @@ namespace ro::ui {
 //
 // ⚠ LE CLIC SE PREND À L'ENFONCEMENT : cliquer hors du champ le désactive à la
 // fin de l'image, et la liste, qui ne se montre qu'au champ actif, aurait
-// disparu avant le relâchement.
+// disparu avant le relâchement. Un clic ailleurs dans la liste — l'ascenseur —
+// pose `state.held` : à l'appelant de la garder ouverte tant qu'il dure.
 [[nodiscard]] std::optional<std::size_t> DrawChatCommandList(ChatCommandListState& state,
                                                              const ChatCommandListView& view,
                                                              std::span<const ChatCommandHint> hints,

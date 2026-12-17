@@ -807,6 +807,7 @@ add_executable(ro_tests
     ui/chat_bar_test.cpp
     ui/chat_command_hints_test.cpp
     ui/chat_command_arguments_test.cpp
+    ui/chat_command_scroll_test.cpp
     ui/chat_whisper_box_test.cpp
     ui/chat_whisper_list_test.cpp
     ui/character_seats_test.cpp

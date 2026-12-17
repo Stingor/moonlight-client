@@ -17,6 +17,11 @@ namespace {
 // Le propriétaire des touches que la liste prend au champ.
 constexpr const char* kKeysOwner = "##touches_des_commandes";
 
+// Combien d'images la liste attend, au relâchement de l'ascenseur, que le champ
+// ait repris le clavier : la demande part à l'image suivante, et ImGui l'honore
+// à celle d'après.
+constexpr int kFocusReturnFrames = 3;
+
 // La touche pressée cette image, et la prend à tout le reste.
 [[nodiscard]] bool TakeKey(ImGuiKey key) {
   if (!ImGui::IsKeyPressed(key, false)) {
@@ -31,6 +36,22 @@ constexpr const char* kKeysOwner = "##touches_des_commandes";
   ChatCommandListView view = FollowChatCommandLine(state.commands, hints, state.text.data());
   view.open = view.open && active;
   return view;
+}
+
+// L'ASCENSEUR TENU GARDE LA LISTE OUVERTE, et rend le clavier au champ quand on
+// le lâche.
+// ⚠ PAS AVANT : un champ réactivé bouton enfoncé prendrait le glisser pour une
+// sélection de son texte.
+void FollowHeldList(ChatInputState& state) {
+  if (!state.commands.held) {
+    return;
+  }
+  state.commands.shown_until_frame = ImGui::GetFrameCount() + kFocusReturnFrames;
+  if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+    state.commands.held = false;
+    state.focus_on_whisper = false;
+    state.wants_focus = true;
+  }
 }
 
 }  // namespace
@@ -97,9 +118,11 @@ void DrawCommandsOverField(ChatInputState& state, std::span<const ChatCommandHin
                            const SkinArt& art) {
   // ⚠ LA LIGNE DE LA FIN DE L'IMAGE, lettre de cette image comprise : la liste
   // suit la frappe sans retard d'une image.
-  const ChatCommandListView view = ViewOf(state, hints, field_active);
+  const bool shown = field_active || ImGui::GetFrameCount() <= state.commands.shown_until_frame;
+  const ChatCommandListView view = ViewOf(state, hints, shown);
   const std::optional<std::size_t> picked =
       DrawChatCommandList(state.commands, view, hints, field_corner, width, art);
+  FollowHeldList(state);
   if (!picked.has_value()) {
     return;
   }

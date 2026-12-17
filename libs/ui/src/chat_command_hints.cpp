@@ -13,7 +13,6 @@ namespace {
 constexpr std::string_view kSigils = "/@";
 constexpr std::string_view kBlanks = " \t";
 constexpr char kAliasSeparator = ' ';
-constexpr int kRowsShown = static_cast<int>(kChatCommandRowsShown);
 
 // La première graphie de `aliases` qui commence par `typed`, ou une vue vide.
 [[nodiscard]] std::string_view AliasStartingWith(std::string_view aliases, std::string_view typed) {
@@ -44,16 +43,6 @@ constexpr int kRowsShown = static_cast<int>(kChatCommandRowsShown);
     aliases.remove_prefix(end + 1);
   }
   return false;
-}
-
-// La rangée choisie, ramenée dans la fenêtre visible.
-void KeepChosenShown(ChatCommandListState& state, int count) {
-  if (state.chosen < state.first_shown) {
-    state.first_shown = state.chosen;
-  } else if (state.chosen >= state.first_shown + kRowsShown) {
-    state.first_shown = state.chosen - kRowsShown + 1;
-  }
-  state.first_shown = std::clamp(state.first_shown, 0, std::max(0, count - kRowsShown));
 }
 
 // Complète avec la rangée `row` et ferme la liste sur la ligne obtenue.
@@ -191,12 +180,11 @@ ChatCommandListView FollowChatCommandLine(ChatCommandListState& state,
   if (line != state.query) {
     state.query = std::string(line);
     state.chosen = 0;
-    state.first_shown = 0;
+    state.reveal_chosen = true;
     state.navigated = false;
   }
   const int count = static_cast<int>(ChatCommandRowCount(view));
   state.chosen = std::clamp(state.chosen, 0, std::max(0, count - 1));
-  KeepChosenShown(state, count);
   view.open = count > 0;
   return view;
 }
@@ -226,7 +214,7 @@ ChatCommandKeyAnswer PressChatCommandKey(ChatCommandListState& state,
       // ↓ part de là, ↑ fait le tour par la fin.
       state.chosen = (state.chosen + (key == ChatCommandKey::kUp ? count - 1 : 1)) % count;
       state.navigated = true;
-      KeepChosenShown(state, count);
+      state.reveal_chosen = true;
       answer.consumed = true;
       break;
     case ChatCommandKey::kEnter:

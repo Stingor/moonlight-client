@@ -40,7 +40,8 @@ namespace ro::ui {
 // les lettres tapées et le clavier — ce que la liste montre, pas ce qu'elle
 // contient.
 
-// Combien de rangées se voient à la fois ; au-delà, la liste défile.
+// Combien de rangées se voient à la fois ; au-delà, la liste défile, à la
+// molette ou à l'ascenseur.
 inline constexpr std::size_t kChatCommandRowsShown = 8;
 
 // UN CHOIX POUR L'ARGUMENT D'UNE COMMANDE : « 4008  Lord Knight ».
@@ -90,8 +91,10 @@ struct ChatCommandListState {
   // Entrée le droit de compléter.
   int chosen = 0;
   bool navigated = false;
-  // La première rangée visible.
-  int first_shown = 0;
+  // LA RANGÉE CHOISIE VIENT DE CHANGER : le prochain dessin la ramène en vue.
+  // ⚠ À CE MOMENT SEULEMENT : la ramener à chaque image annulerait la molette
+  // et l'ascenseur, qui défilent sans toucher au choix.
+  bool reveal_chosen = false;
   // La ligne qui a donné les rangées en cours : quand elle change, le choix
   // revient en tête.
   std::string query;
@@ -101,6 +104,12 @@ struct ChatCommandListState {
   std::string dismissed;
   // Une complétion faite à la souris attend que le champ la recharge.
   bool reload_field = false;
+  // LE BOUTON EST ENFONCÉ SUR LA LISTE, hors d'une rangée — l'ascenseur. Le
+  // champ y a perdu le clavier ; il lui revient au relâchement.
+  bool held = false;
+  // La dernière image où la liste se montre sans que le champ soit actif : le
+  // temps du geste, puis celui que met le clavier à revenir.
+  int shown_until_frame = 0;
 };
 
 // Ce que la liste montre pour la ligne en cours.
