@@ -742,6 +742,126 @@ Body:
       - {Item: Etel_Skyblue_Jewel, Rate: 1000}
       - {Item: Etel_Stone, Rate: 2250}
       - {Item: Etel_Topaz, Rate: 500}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WATER_L
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 400}
+      - {Item: Etel_Violet_Jewel, Rate: 1000}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1500}
+      - {Item: Etel_Stone, Rate: 2500}
+      - {Item: Etel_Topaz, Rate: 1000}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WATER_M
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 350}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1250}
+      - {Item: Etel_Stone, Rate: 2000}
+      - {Item: Etel_Topaz, Rate: 500}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WATER_S
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 300}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1500}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WATER_SL
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 450}
+      - {Item: Etel_Amber, Rate: 700}
+      - {Item: Etel_Violet_Jewel, Rate: 1500}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1750}
+      - {Item: Etel_Stone, Rate: 3000}
+      - {Item: Etel_Topaz, Rate: 1500}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WIND_L
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 400}
+      - {Item: Etel_Violet_Jewel, Rate: 1000}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1500}
+      - {Item: Etel_Stone, Rate: 2500}
+      - {Item: Etel_Topaz, Rate: 1000}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WIND_M
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 350}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1250}
+      - {Item: Etel_Stone, Rate: 2000}
+      - {Item: Etel_Topaz, Rate: 500}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WIND_S
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 300}
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1500}
+  - Map: for_dun02
+    Monster: SPIRIT_C_WIND_SL
+    Drops:
+      - {Item: MD_Hol_Fragment, Rate: 450}
+      - {Item: Etel_Amber, Rate: 700}
+      - {Item: Etel_Violet_Jewel, Rate: 1500}
+      - {Item: Etel_Skyblue_Jewel, Rate: 1750}
+      - {Item: Etel_Stone, Rate: 3000}
+      - {Item: Etel_Topaz, Rate: 1500}
+  - Map: for_dun02
+    Monster: SPIRIT_D_WIND_L
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
+  - Map: for_dun02
+    Monster: SPIRIT_D_WIND_M
+    Drops:
+      - {Item: Etel_Stone, Rate: 1250}
+  - Map: for_dun02
+    Monster: SPIRIT_D_WIND_SL
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
+  - Map: for_dun02
+    Monster: SPIRIT_F_LAND_L
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
+  - Map: for_dun02
+    Monster: SPIRIT_F_LAND_M
+    Drops:
+      - {Item: Etel_Stone, Rate: 1250}
+  - Map: for_dun02
+    Monster: SPIRIT_F_LAND_SL
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
+  - Map: for_dun02
+    Monster: SPIRIT_H_WATER_L
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
+  - Map: for_dun02
+    Monster: SPIRIT_H_WATER_M
+    Drops:
+      - {Item: Etel_Stone, Rate: 1250}
+  - Map: for_dun02
+    Monster: SPIRIT_H_WATER_SL
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
+  - Map: for_dun02
+    Monster: SPIRIT_R_FLAME_L
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 750}
+      - {Item: Etel_Stone, Rate: 1750}
+  - Map: for_dun02
+    Monster: SPIRIT_R_FLAME_M
+    Drops:
+      - {Item: Etel_Stone, Rate: 1250}
+  - Map: for_dun02
+    Monster: SPIRIT_R_FLAME_SL
+    Drops:
+      - {Item: Etel_Skyblue_Jewel, Rate: 1000}
+      - {Item: Etel_Stone, Rate: 2250}
+      - {Item: Etel_Topaz, Rate: 500}
   - Map: gef_d01_i
     Monster: ILL_DRACULA
     Drops:
