@@ -18,7 +18,7 @@ namespace moonclient {
 // qu'une ligne change.
 //
 // ⚠ LES LIGNES PORTENT UN IDENTIFIANT COMPOSÉ, hors de `GameOption` : elles sont
-// une quarantaine, et l'énumération tient sur huit bits.
+// une quarantaine, et l'énumération ne nomme que des réglages uniques.
 inline constexpr int kTargetRowBase = 5000;
 inline constexpr int kTargetPartRowBase = 5100;
 inline constexpr int kTargetFieldsPerPart = 3;

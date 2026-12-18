@@ -11164,8 +11164,8 @@ tr: It costs 25 points of success (2500 on a scale of 10000), more than a Star C
 fr: Elle n'a pas été transmise. C'est une donnée que le client ne peut pas deviner - elle vit côté serveur et ne circule dans aucun paquet du jeu d'origine ; ce serveur doit la pousser explicitement. Une maîtrise de zéro, elle, s'afficherait normalement : c'est une valeur comme une autre.
 tr: It was not sent. It is data the client cannot guess - it lives on the server side and travels in no packet of the original game; this server must push it explicitly. A mastery of zero, on the other hand, would display normally: it is a value like any other.
 
-fr: Elle sort à la taille réelle de la zone — la largeur maximale ci-dessous ne concerne que le GIF, où elle sert à contenir le poids d'une animation.
-tr: It comes out at the zone's real size — the maximum width below only concerns the GIF, where it serves to hold down the weight of an animation.
+fr: Elle sort à la taille réelle de la zone — la largeur maximale ci-dessous ne concerne que le clip, où elle sert à contenir le poids d'une animation.
+tr: It comes out at the zone's real size — the maximum width below only concerns the clip, where it serves to hold down the weight of an animation.
 
 fr: Emoji
 tr: Emoji
@@ -11776,8 +11776,8 @@ tr: The time of each line, at its head.
 fr: L'identifiant numérique de l'item, celui des scripts et des bases du serveur.
 tr: The item's numeric id, the one used by the server's scripts and databases.
 
-fr: L'image enregistrée est celle que tu vois — le monde ET les fenêtres. Le cadre et le témoin, eux, se tiennent en dehors de la zone : ils n'entrent jamais dans le GIF.
-tr: What is recorded is what you see — the world AND the windows. The frame and the indicator stay outside the zone: they never enter the GIF.
+fr: L'image enregistrée est celle que tu vois — le monde ET les fenêtres. Le cadre et le témoin, eux, se tiennent en dehors de la zone : ils n'entrent jamais dans le clip.
+tr: What is recorded is what you see — the world AND the windows. The frame and the indicator stay outside the zone: they never enter the clip.
 
 fr: L'impact peint derrière le nombre d'un coup critique. Sans elle, le nombre garde sa couleur et son allure de critique.
 tr: The impact painted behind a critical blow's number. Without it, the number keeps its critical color and motion.
@@ -13954,8 +13954,8 @@ tr: a guild instance is running.
 fr: « HP 45 % » plutôt que « 45 % ». La bourse n'en a pas : son « z » dit déjà ce qu'elle compte. L'incantation non plus : elle écrit le nom du sort.
 tr: “HP 45 %” rather than “45 %”. The purse has none: its “z” already says what it counts. Nor does the cast: it writes the spell's name.
 
-fr: À la fin, le GIF part dans le presse-papier : un Ctrl+V le poste, animation comprise. Ce que tu y avais mis est perdu.
-tr: When it is written, the GIF goes to the clipboard: one Ctrl+V posts it, animation included. Whatever you had copied is lost.
+fr: À la fin, le clip part dans le presse-papier : un Ctrl+V le poste, animation comprise. Ce que tu y avais mis est perdu.
+tr: When it is written, the clip goes to the clipboard: one Ctrl+V posts it, animation included. Whatever you had copied is lost.
 
 fr: À qui chuchoter. Rempli, tout ce que tu écris lui part — sauf ce qui porte déjà un sigil.
 tr: Who to whisper to. Filled in, everything you type goes to them — except what already carries a sigil.
@@ -27835,3 +27835,51 @@ tr: Endless Night: %s (your best: %s)
 
 fr: En équipe
 tr: As a team
+
+fr: Enregistrement  %.1f / %.0f Mo
+tr: Recording  %.1f / %.0f MB
+
+fr: Préparation de la vidéo…
+tr: Preparing the video…
+
+fr: Ce Windows n'a pas d'encodeur vidéo : installe le pack multimédia.
+tr: This Windows has no video encoder: install the media feature pack.
+
+fr: La vidéo n'a pas pu être encodée : le journal dit pourquoi.
+tr: The video could not be encoded: the log says why.
+
+fr: Vidéo MP4 (sans son)
+tr: MP4 video (no sound)
+
+fr: Format du clip
+tr: Clip format
+
+fr: Le GIF se lit partout, mais il pèse lourd : quelques secondes. La vidéo tient bien plus longtemps dans la même taille, en plus fluide et sans perte de couleurs.
+tr: A GIF plays everywhere, but it is heavy: a few seconds. A video lasts much longer in the same size, smoother and without losing colors.
+
+fr: La vidéo demande le pack multimédia de Windows, absent de cette machine.
+tr: Video needs the Windows media feature pack, which this machine lacks.
+
+fr: %d Mo
+tr: %d MB
+
+fr: Taille maximale
+tr: Maximum size
+
+fr: La vidéo s'arrête d'elle-même juste avant cette taille. Sur Discord : 20 Mo pour un compte gratuit, 50 Mo avec Nitro Basic ; 10 Mo si l'envoi est refusé.
+tr: The video stops by itself just before this size. On Discord: 20 MB for a free account, 50 MB with Nitro Basic; 10 MB if the upload is refused.
+
+fr: Légère (plus longue)
+tr: Light (longer)
+
+fr: Fine (plus courte)
+tr: Fine (shorter)
+
+fr: Qualité
+tr: Quality
+
+fr: Ce que chaque seconde pèse : à taille égale, une image plus fine dure moins longtemps.
+tr: What each second weighs: at equal size, a finer picture lasts less time.
+
+fr: %d x %d — environ %d s, davantage si la scène est calme
+tr: %d x %d — about %d s, longer if the scene is calm

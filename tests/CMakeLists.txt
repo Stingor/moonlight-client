@@ -1416,6 +1416,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/free_flight_test.cpp
         app/screenshot_test.cpp
         app/recorder_verb_test.cpp
+        app/mp4_writer_test.cpp
         app/chat_history_test.cpp
         app/display_options_test.cpp
         app/screen_choice_test.cpp
@@ -1617,6 +1618,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         render/effect_lighting_gl_test.cpp
         render/effect_mirror_gl_test.cpp
         render/rain_gl_test.cpp
+        render/screen_stream_gl_test.cpp
         render/flame_gl_test.cpp
         render/point_light_stage_test.cpp
         render/shadow_sight_test.cpp
@@ -1624,7 +1626,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/armory_scale_capture_test.cpp
         app/webp_picture_test.cpp)
     target_link_libraries(ro_tests
-        PRIVATE moonclient_chattabview moonclient_chatlinks moonclient_chatcommands moonclient_skillrefusal moonclient_skillrules moonclient_songmusic moonclient_music moonclient_ranknotices moonclient_chatpreview moonclient_cursor moonclient_targeting moonclient_quickcast moonclient_skillfacts moonclient_calloptions moonclient_spritesounds moonclient_debug moonclient_versus moonclient_damage moonclient_display moonclient_effect_nodes moonclient_effects moonclient_stage moonclient_map_sign moonclient_screenshot moonclient_entitybars moonclient_names moonclient_equip moonclient_camera_rules moonclient_hotkeys moonclient_shortcutwheel moonclient_menuicons moonclient_itemdrop moonclient_items moonclient_itemtoast moonclient_balloons moonclient_monstersheet moonclient_statuses moonclient_titles moonclient_stafftrace
+        PRIVATE moonclient_chattabview moonclient_chatlinks moonclient_chatcommands moonclient_skillrefusal moonclient_skillrules moonclient_songmusic moonclient_music moonclient_ranknotices moonclient_chatpreview moonclient_cursor moonclient_targeting moonclient_quickcast moonclient_skillfacts moonclient_calloptions moonclient_spritesounds moonclient_debug moonclient_versus moonclient_damage moonclient_display moonclient_effect_nodes moonclient_effects moonclient_stage moonclient_map_sign moonclient_screenshot moonclient_video moonclient_entitybars moonclient_names moonclient_equip moonclient_camera_rules moonclient_hotkeys moonclient_shortcutwheel moonclient_menuicons moonclient_itemdrop moonclient_items moonclient_itemtoast moonclient_balloons moonclient_monstersheet moonclient_statuses moonclient_titles moonclient_stafftrace
                 moonclient_afk moonclient_backdrop moonclient_graphics moonclient_settingtoggles moonclient_cardalbum moonclient_armory moonclient_storageshelf moonclient_itemtaborder moonclient_itemsheeteditor moonclient_mvptracker moonclient_battleground moonclient_memorial moonclient_attendance moonclient_motd moonclient_serverevents moonclient_minigames moonclient_survivors moonclient_monstertalk moonclient_itemuse moonclient_battlefield moonclient_craft moonclient_itemfacts moonclient_bugreport moonclient_books moonclient_barter moonclient_laphine moonclient_itemreform moonclient_gradeenchant moonclient_npcrefine moonclient_reputation moonclient_buyingstore moonclient_storesearch moonclient_market moonclient_database moonclient_vending moonclient_chatroom moonclient_whispers moonclient_mail moonclient_achievements moonclient_profiles moonclient_entitymenu moonclient_party moonclient_postures moonclient_companionai moonclient_keys moonclient_lobby moonclient_entry moonclient_presets moonclient_styles moonclient_web moonclient_navigation moonclient_quests moonclient_clipboard
                 moonclient_seatlayout moonclient_settings moonclient_settinglinks moonclient_skinlook moonclient_visibility moonclient_voiceoptions
                 moonclient_arena

@@ -24,7 +24,7 @@ namespace moonclient {
 // L'identifiant d'une option. ⚠ IL VOYAGE JUSQU'À LA FENÊTRE, qui le rend tel
 // quel dans sa demande : c'est ce qui permet aux sections de bouger sans que
 // rien ne se décale.
-enum class GameOption : std::uint8_t {
+enum class GameOption : std::uint16_t {
   kMusic = 0,
   kMusicVolume,
   kSound,
@@ -364,6 +364,12 @@ enum class GameOption : std::uint8_t {
   kCaptureSeconds,
   kCaptureWidth,
   kCaptureDelay,
+  // La vidéo MP4 : le format, puis ses réglages à elle.
+  kCaptureFormat,
+  kCaptureVideoLimit,
+  kCaptureVideoQuality,
+  kCaptureVideoFramesPerSecond,
+  kCaptureVideoWidth,
   // LE BANDEAU « objet obtenu ». ⚠ PAS DE CASE MAÎTRESSE : le bandeau EST la
   // notification de ramassage du client, et l'éteindre laisserait un ramassage
   // muet. Ce qui se règle, c'est sa forme.
@@ -628,15 +634,11 @@ static_assert(static_cast<int>(EntityNameField::kCount) == kEntityNameFieldsPerK
 // L'OPTION QUE CET IDENTIFIANT NOMME, ou rien du tout.
 //
 // 🔴 TOUT CE QUI REÇOIT UN IDENTIFIANT DE LA FENÊTRE DOIT PASSER PAR ICI, et
-// c'est un bug livré qui l'a montré. `GameOption` tient sur HUIT BITS : un
-// `static_cast` d'un identifiant COMPOSÉ — ceux des jauges, des barres, des
-// étiquettes, qui se comptent par milliers — ne déborde pas, il TRONQUE, et
-// retombe sur une option parfaitement valable.
-//
-// ⚠ ET LA COLLISION N'EST PAS THÉORIQUE : la ligne « Montrer pour cette espèce »
-// du premier onglet des étiquettes porte le numéro 4000, qui tronqué vaut 160 —
-// `kCaptureRecord`. Cocher cette case de réglage lancerait l'enregistrement
-// d'un film, et la ligne d'à côté, 4001, prendrait une capture d'écran.
+// c'est un bug livré qui l'a montré. un `static_cast` d'un identifiant
+// COMPOSÉ — ceux des jauges, des barres, des étiquettes, qui se comptent par
+// milliers — donne une valeur que l'énumération ne nomme pas. Sur un type plus
+// étroit que l'identifiant, il TRONQUE même, et retombe sur une option valable :
+// cocher un réglage d'étiquette lançait ainsi l'enregistrement d'un film.
 //
 // ⚠ UN `if` DANS CHAQUE APPELANT NE SUFFIRAIT PAS : c'est celui qu'on oublie
 // d'écrire qui coûte.

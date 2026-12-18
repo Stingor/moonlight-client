@@ -454,6 +454,11 @@ void GameOptions::Apply(GameOption which, const OptionTargets& to) {
     case GameOption::kCaptureSeconds:
     case GameOption::kCaptureWidth:
     case GameOption::kCaptureDelay:
+    case GameOption::kCaptureFormat:
+    case GameOption::kCaptureVideoLimit:
+    case GameOption::kCaptureVideoQuality:
+    case GameOption::kCaptureVideoFramesPerSecond:
+    case GameOption::kCaptureVideoWidth:
       // Rien à pousser : l'enregistreur relit ses réglages à chaque image, et
       // ses trois gestes passent par la boucle.
       break;
@@ -546,7 +551,7 @@ void GameOptions::Apply(GameOption which, const OptionTargets& to) {
 }
 void GameOptions::ApplyAll(const OptionTargets& to, bool machine_too) {
   if (!machine_too) {
-    for (std::uint8_t which = 0; which < static_cast<std::uint8_t>(GameOption::kCount); ++which) {
+    for (int which = 0; which < static_cast<int>(GameOption::kCount); ++which) {
       if (!OnMachine(static_cast<GameOption>(which))) {
         Apply(static_cast<GameOption>(which), to);
       }
@@ -556,7 +561,7 @@ void GameOptions::ApplyAll(const OptionTargets& to, bool machine_too) {
   // ⚠ LA LISTE DE L'ÉCRAN D'ABORD : c'est elle qui donne son sens au rang que
   // les fenêtres montreront, et elle ne coûte qu'une interrogation du système.
   ReadResolutions(to);
-  for (std::uint8_t which = 0; which < static_cast<std::uint8_t>(GameOption::kCount); ++which) {
+  for (int which = 0; which < static_cast<int>(GameOption::kCount); ++which) {
     Apply(static_cast<GameOption>(which), to);
   }
   // 🔴 LA PLACE APRÈS LA TAILLE, jamais avant : `SDL_SetWindowSize` garde le

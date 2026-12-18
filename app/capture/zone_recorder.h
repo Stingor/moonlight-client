@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <thread>
@@ -13,6 +14,7 @@
 
 #include "capture/recorder_verb.h"
 #include "capture/screenshot.h"
+#include "capture/video_encoder.h"
 
 namespace moonclient {
 
@@ -46,6 +48,10 @@ struct FrameSurface {
 // secondes d'image figée. Le fil ne touche qu'aux images qu'on lui a CÉDÉES, et
 // l'étape reste « encodage » tant qu'il n'a pas rendu la main — ce qui interdit
 // un second enregistrement entre-temps.
+//
+// 🔴 UNE VIDÉO NE RÉSERVE RIEN : elle se compresse pendant qu'on filme, et c'est
+// l'encodeur qui annonce la fin, quand le fichier touche son plafond. Elle n'a
+// donc pas de durée, et l'écran se relit sans attendre la carte.
 class ZoneRecorder {
  public:
   ZoneRecorder() = default;
@@ -96,6 +102,17 @@ class ZoneRecorder {
  private:
   // Valide, réserve, et passe au décompte. Rend faux en disant pourquoi.
   [[nodiscard]] bool Arm(std::uint32_t now_ms);
+  // La vidéo : sa relecture et son fil, ouverts avant le décompte.
+  [[nodiscard]] bool ArmVideo();
+  [[nodiscard]] bool ArmGif();
+  void GrabVideo(const FrameSurface& surface, std::uint32_t now_ms);
+  void DeliverVideo();
+  void DropVideo();
+  // La prochaine prise, après celle de `now_ms`.
+  void ScheduleNextGrab(std::uint32_t now_ms);
+  // Dépose au presse-papier, note la copie, et le dit.
+  void Deliver(const ro::formats::Image& first_frame, std::size_t frame_count);
+
   void Start(std::uint32_t now_ms);
   void Finish();
   void Say(const char* what);
@@ -116,6 +133,15 @@ class ZoneRecorder {
   std::uint32_t countdown_end_ms_ = 0;
   // Une image fixe attendue à la fin de l'image en cours.
   bool picture_due_ = false;
+
+  // LA VIDÉO EN COURS ; nuls pour un GIF. ⚠ C'EST LEUR PRÉSENCE QUI DIT LE
+  // FORMAT DE LA PRISE, et non le réglage : celui-ci peut changer pendant qu'on
+  // filme.
+  std::unique_ptr<ro::render::ScreenStream> stream_;
+  std::unique_ptr<VideoEncoder> video_;
+  std::size_t video_limit_bytes_ = 0;
+  // La première image, pour la vignette de l'historique.
+  ro::formats::Image video_first_;
 
   std::thread encoder_;
   std::atomic<bool> encoded_{false};

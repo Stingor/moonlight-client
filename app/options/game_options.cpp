@@ -518,7 +518,15 @@ void GameOptions::Change(const ro::ui::OptionsWindowAction& asked, const OptionT
       inventory_sort_ = asked.on;
       break;
     case GameOption::kCaptureFramesPerSecond:
-      capture_.frames_per_second = static_cast<int>(asked.value);
+    case GameOption::kCaptureSeconds:
+    case GameOption::kCaptureWidth:
+    case GameOption::kCaptureDelay:
+    case GameOption::kCaptureFormat:
+    case GameOption::kCaptureVideoLimit:
+    case GameOption::kCaptureVideoQuality:
+    case GameOption::kCaptureVideoFramesPerSecond:
+    case GameOption::kCaptureVideoWidth:
+      ChangeCapture(which, asked);
       break;
     case GameOption::kSkillAreaCastShown:
       skill_area_.cast_shown = asked.on;
@@ -537,15 +545,6 @@ void GameOptions::Change(const ro::ui::OptionsWindowAction& asked, const OptionT
       break;
     case GameOption::kSkillAreaColor:
       skill_area_.color = asked.color;
-      break;
-    case GameOption::kCaptureSeconds:
-      capture_.seconds = static_cast<int>(asked.value);
-      break;
-    case GameOption::kCaptureWidth:
-      capture_.widest_output = static_cast<int>(asked.value);
-      break;
-    case GameOption::kCaptureDelay:
-      capture_.start_delay_seconds = static_cast<int>(asked.value);
       break;
     // ⚠ LES TROIS GESTES DE LA CAPTURE NE SONT PAS ICI : ils demandent l'écran
     // et l'horloge, que ces réglages ne possèdent pas. C'est la boucle qui les

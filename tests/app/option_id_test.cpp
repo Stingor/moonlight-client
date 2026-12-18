@@ -1,7 +1,7 @@
 // LES IDENTIFIANTS DE RANGÉE, ET CE QU'ILS NE DOIVENT JAMAIS NOMMER.
 //
-// 🔴 CE BANC GARDE UN BUG LIVRÉ, ET IL VAUT D'ÊTRE RACONTÉ. `GameOption` tient
-// sur HUIT BITS ; les identifiants COMPOSÉS — ceux des jauges, des barres de
+// 🔴 CE BANC GARDE UN BUG LIVRÉ, ET IL VAUT D'ÊTRE RACONTÉ. `GameOption` tenait
+// alors sur HUIT BITS ; les identifiants COMPOSÉS — ceux des jauges, des barres de
 // raccourcis, des barres d'entité, des étiquettes — se comptent par milliers. Un
 // `static_cast<GameOption>` d'un de ces milliers ne déborde pas : il TRONQUE, et
 // retombe sur une option parfaitement valable.

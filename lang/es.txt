@@ -11164,8 +11164,8 @@ tr: Cuesta 25 puntos de éxito (2500 en una escala de 10000), más que un Star C
 fr: Elle n'a pas été transmise. C'est une donnée que le client ne peut pas deviner - elle vit côté serveur et ne circule dans aucun paquet du jeu d'origine ; ce serveur doit la pousser explicitement. Une maîtrise de zéro, elle, s'afficherait normalement : c'est une valeur comme une autre.
 tr: No se envió. Es un dato que el cliente no puede adivinar: vive en el servidor y no viaja en ningún paquete del juego original; este servidor debe enviarlo de forma explícita. Una maestría de cero, en cambio, se mostraría con normalidad: es un valor como otro cualquiera.
 
-fr: Elle sort à la taille réelle de la zone — la largeur maximale ci-dessous ne concerne que le GIF, où elle sert à contenir le poids d'une animation.
-tr: Sale al tamaño real de la zona — el ancho máximo de abajo solo afecta al GIF, donde sirve para contener el peso de una animación.
+fr: Elle sort à la taille réelle de la zone — la largeur maximale ci-dessous ne concerne que le clip, où elle sert à contenir le poids d'une animation.
+tr: Sale al tamaño real de la zona — el ancho máximo de abajo solo afecta al clip, donde sirve para contener el peso de una animación.
 
 fr: Emoji
 tr: Emoji
@@ -11776,8 +11776,8 @@ tr: La hora de cada línea, al principio.
 fr: L'identifiant numérique de l'item, celui des scripts et des bases du serveur.
 tr: El identificador numérico del objeto, el de los scripts y las bases del servidor.
 
-fr: L'image enregistrée est celle que tu vois — le monde ET les fenêtres. Le cadre et le témoin, eux, se tiennent en dehors de la zone : ils n'entrent jamais dans le GIF.
-tr: La imagen grabada es la que ves: el mundo Y las ventanas. El marco y el indicador, en cambio, quedan fuera de la zona: nunca entran en el GIF.
+fr: L'image enregistrée est celle que tu vois — le monde ET les fenêtres. Le cadre et le témoin, eux, se tiennent en dehors de la zone : ils n'entrent jamais dans le clip.
+tr: La imagen grabada es la que ves: el mundo Y las ventanas. El marco y el indicador, en cambio, quedan fuera de la zona: nunca entran en el clip.
 
 fr: L'impact peint derrière le nombre d'un coup critique. Sans elle, le nombre garde sa couleur et son allure de critique.
 tr: El impacto pintado tras el número de un golpe crítico. Sin ella, el número conserva su color y su movimiento de crítico.
@@ -13954,8 +13954,8 @@ tr: hay una instancia de guild en marcha.
 fr: « HP 45 % » plutôt que « 45 % ». La bourse n'en a pas : son « z » dit déjà ce qu'elle compte. L'incantation non plus : elle écrit le nom du sort.
 tr: «HP 45 %» en vez de «45 %». El monedero no lo tiene: su «z» ya dice lo que cuenta. La invocación tampoco: escribe el nombre del hechizo.
 
-fr: À la fin, le GIF part dans le presse-papier : un Ctrl+V le poste, animation comprise. Ce que tu y avais mis est perdu.
-tr: Al terminar, el GIF va al portapapeles: un Ctrl+V lo publica, animación incluida. Lo que tenías copiado se pierde.
+fr: À la fin, le clip part dans le presse-papier : un Ctrl+V le poste, animation comprise. Ce que tu y avais mis est perdu.
+tr: Al terminar, el clip va al portapapeles: un Ctrl+V lo publica, animación incluida. Lo que tenías copiado se pierde.
 
 fr: À qui chuchoter. Rempli, tout ce que tu écris lui part — sauf ce qui porte déjà un sigil.
 tr: A quién susurrar. Relleno, todo lo que escribas le llega — salvo lo que ya lleva un símbolo.
@@ -27835,3 +27835,51 @@ tr: Noche sin fin: %s (su mejor: %s)
 
 fr: En équipe
 tr: En equipo
+
+fr: Enregistrement  %.1f / %.0f Mo
+tr: Grabando  %.1f / %.0f MB
+
+fr: Préparation de la vidéo…
+tr: Preparando el vídeo…
+
+fr: Ce Windows n'a pas d'encodeur vidéo : installe le pack multimédia.
+tr: Este Windows no tiene codificador de vídeo: instala el paquete multimedia.
+
+fr: La vidéo n'a pas pu être encodée : le journal dit pourquoi.
+tr: No se pudo codificar el vídeo: el registro dice por qué.
+
+fr: Vidéo MP4 (sans son)
+tr: Vídeo MP4 (sin sonido)
+
+fr: Format du clip
+tr: Formato del clip
+
+fr: Le GIF se lit partout, mais il pèse lourd : quelques secondes. La vidéo tient bien plus longtemps dans la même taille, en plus fluide et sans perte de couleurs.
+tr: El GIF se ve en todas partes, pero pesa mucho: unos segundos. El vídeo dura mucho más con el mismo tamaño, más fluido y sin perder colores.
+
+fr: La vidéo demande le pack multimédia de Windows, absent de cette machine.
+tr: El vídeo necesita el paquete multimedia de Windows, ausente en este equipo.
+
+fr: %d Mo
+tr: %d MB
+
+fr: Taille maximale
+tr: Tamaño máximo
+
+fr: La vidéo s'arrête d'elle-même juste avant cette taille. Sur Discord : 20 Mo pour un compte gratuit, 50 Mo avec Nitro Basic ; 10 Mo si l'envoi est refusé.
+tr: El vídeo se detiene solo justo antes de este tamaño. En Discord: 20 MB para una cuenta gratuita, 50 MB con Nitro Basic; 10 MB si se rechaza el envío.
+
+fr: Légère (plus longue)
+tr: Ligera (más larga)
+
+fr: Fine (plus courte)
+tr: Fina (más corta)
+
+fr: Qualité
+tr: Calidad
+
+fr: Ce que chaque seconde pèse : à taille égale, une image plus fine dure moins longtemps.
+tr: Lo que pesa cada segundo: a igual tamaño, una imagen más fina dura menos.
+
+fr: %d x %d — environ %d s, davantage si la scène est calme
+tr: %d x %d — unos %d s, más si la escena está tranquila

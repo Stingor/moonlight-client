@@ -29,6 +29,7 @@
 #include "ro/ui/zone_capture.h"
 
 #include "game/settings_file.h"
+#include "options/capture_option_text.h"
 #include "options/damage_page_names.h"
 #include "options/display_options.h"
 #include "options/factory_layout.h"
@@ -624,17 +625,7 @@ class GameOptions {
   std::vector<ro::ui::OptionRowView> cart_rows_;
   std::vector<ro::ui::OptionRowView> screen_rows_;
   std::vector<ro::ui::OptionRowView> capture_rows_;
-  // Ce que la section de capture écrit à la volée : le libellé du bouton de
-  // tracé — il dit s'il DÉFINIT ou REDÉFINIT —, et la conséquence chiffrée des
-  // quatre curseurs. ⚠ DES TAMPONS QUI SURVIVENT À LA COMPOSITION : la rangée
-  // n'en garde qu'un pointeur.
-  std::string capture_zone_label_;
-  std::string capture_note_;
-  // Les deux infobulles longues, recollées de leurs paragraphes : le catalogue
-  // de traduction range une entrée par LIGNE, et une clé multiligne y perdrait
-  // sa moitié du bas.
-  std::string capture_record_help_;
-  std::string capture_picture_help_;
+  CaptureOptionText capture_text_;
   // ── CE QUE L'ÉCRAN OFFRE, relu à chaque composition des lignes ────────────
   //
   // ⚠ CE N'EST PAS UN RÉGLAGE, c'est un FAIT de la machine : brancher un autre
@@ -772,6 +763,8 @@ class GameOptions {
   // lignes touche déjà les sept cents, et le plafond de ce dépôt est à huit
   // cents.
   void BuildCaptureRows();
+  void BuildCaptureVideoRows(const ro::ui::ZoneCaptureSettings& how);
+  void AddCaptureDelayRow(const ro::ui::ZoneCaptureSettings& how);
   void BuildSkillAreaRows();
   void DeclareSkillArea(SettingsFile& into);
   // LA PARTIE PVP de la section Interface : voir `game_option_pvp.cpp`.
@@ -786,6 +779,7 @@ class GameOptions {
   // Ce qu'une ligne de dégâts change. L'aiguillage général l'appelle pour
   // toute entrée `kDamage*`, puis enregistre.
   void ChangeDamage(GameOption which, const ro::ui::OptionsWindowAction& asked);
+  void ChangeCapture(GameOption which, const ro::ui::OptionsWindowAction& asked);
   std::vector<ro::ui::OptionRowView> damage_rows_;
   std::vector<ro::ui::OptionRowView> damage_shared_rows_;
   DamagePageNames damage_names_;

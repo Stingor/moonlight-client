@@ -1,6 +1,8 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cstdint>
 
 #include <imgui.h>
@@ -64,6 +66,26 @@ inline constexpr int kLongestDelay = 5;
 // de suite.
 inline constexpr std::size_t kLargestCaptureBytes = 512U * 1024U * 1024U;
 
+// ── LA VIDÉO, QUI S'ARRÊTE À SA TAILLE ──────────────────────────────────────
+//
+// Elle se compresse au fil de l'eau : sa durée n'est pas réglée, c'est le poids
+// du fichier qui la borne.
+
+inline constexpr int kSlowestVideo = 15;
+inline constexpr int kFastestVideo = 60;
+inline constexpr int kNarrowestVideo = 320;
+inline constexpr int kWidestVideo = 1920;
+// LES PLAFONDS D'ENVOI DES SALONS, en mégaoctets.
+//
+// ⚠ DÉCIMAUX, un million d'octets : un salon qui compterait en 1 024 accepte
+// quand même le fichier, l'inverse le ferait refuser.
+inline constexpr std::array<int, 3> kVideoLimitsMb = {10, 20, 50};
+inline constexpr int kUsualVideoLimitMb = 20;
+inline constexpr std::size_t kVideoBytesPerMb = 1'000'000;
+
+enum class VideoQuality : std::uint8_t { kLight, kUsual, kFine };
+inline constexpr int kVideoQualities = 3;
+
 // Les réglages qui survivent au lancement.
 struct ZoneCaptureSettings {
   ZoneRect zone;
@@ -71,6 +93,12 @@ struct ZoneCaptureSettings {
   int seconds = 6;
   int widest_output = 640;
   int start_delay_seconds = 3;
+  // Une vidéo MP4 au lieu d'un GIF, et ses réglages à elle.
+  bool video = false;
+  int video_limit_mb = kUsualVideoLimitMb;
+  int video_quality = static_cast<int>(VideoQuality::kUsual);
+  int video_frames_per_second = 30;
+  int video_widest_output = 1280;
 
   [[nodiscard]] friend bool operator==(const ZoneCaptureSettings&,
                                        const ZoneCaptureSettings&) = default;
@@ -82,6 +110,13 @@ struct ZoneCaptureSettings {
   asked.seconds = std::clamp(asked.seconds, kShortestCapture, kLongestCapture);
   asked.widest_output = std::clamp(asked.widest_output, kNarrowestOutput, kWidestOutput);
   asked.start_delay_seconds = std::clamp(asked.start_delay_seconds, 0, kLongestDelay);
+  if (std::ranges::find(kVideoLimitsMb, asked.video_limit_mb) == kVideoLimitsMb.end()) {
+    asked.video_limit_mb = kUsualVideoLimitMb;
+  }
+  asked.video_quality = std::clamp(asked.video_quality, 0, kVideoQualities - 1);
+  asked.video_frames_per_second =
+      std::clamp(asked.video_frames_per_second, kSlowestVideo, kFastestVideo);
+  asked.video_widest_output = std::clamp(asked.video_widest_output, kNarrowestVideo, kWidestVideo);
   if (asked.zone.width < kSmallestZone || asked.zone.height < kSmallestZone) {
     asked.zone = ZoneRect{};
   }
@@ -107,6 +142,42 @@ struct ZoneCaptureSettings {
          static_cast<std::size_t>(std::max(0, out.height)) * 4U;
 }
 
+// La taille de sortie d'une VIDÉO : comme celle d'un GIF, ramenée au nombre pair
+// inférieur — l'encodeur travaille par carrés de deux pixels.
+[[nodiscard]] constexpr ZoneRect VideoOutputSize(const ZoneCaptureSettings& how) noexcept {
+  ZoneRect out = OutputSize(how.zone, how.video_widest_output);
+  out.width -= out.width % 2;
+  out.height -= out.height % 2;
+  return out;
+}
+
+[[nodiscard]] constexpr std::size_t VideoLimitBytes(const ZoneCaptureSettings& how) noexcept {
+  return static_cast<std::size_t>(std::max(0, how.video_limit_mb)) * kVideoBytesPerMb;
+}
+
+// LE DÉBIT D'UNE VIDÉO, en bits par seconde : tant de bits par pixel et par
+// image, selon la qualité. Borné des deux côtés — une petite zone resterait
+// illisible, une très grande viderait le plafond en quelques secondes.
+[[nodiscard]] constexpr std::uint32_t VideoBitsPerSecond(const ZoneCaptureSettings& how) noexcept {
+  constexpr std::array<std::uint64_t, kVideoQualities> kBitsPerThousandPixels = {50, 90, 150};
+  constexpr std::uint64_t kLeast = 500'000;
+  constexpr std::uint64_t kMost = 16'000'000;
+  const ZoneRect out = VideoOutputSize(how);
+  const auto quality =
+      static_cast<std::size_t>(std::clamp(how.video_quality, 0, kVideoQualities - 1));
+  const std::uint64_t pixels_per_second =
+      static_cast<std::uint64_t>(std::max(0, out.width)) *
+      static_cast<std::uint64_t>(std::max(0, out.height)) *
+      static_cast<std::uint64_t>(std::max(0, how.video_frames_per_second));
+  return static_cast<std::uint32_t>(
+      std::clamp(pixels_per_second * kBitsPerThousandPixels[quality] / 1000U, kLeast, kMost));
+}
+
+// La durée qu'une vidéo tiendra à peu près. Une scène calme dure davantage.
+[[nodiscard]] constexpr int VideoSeconds(const ZoneCaptureSettings& how) noexcept {
+  return static_cast<int>(VideoLimitBytes(how) * 8U / VideoBitsPerSecond(how));
+}
+
 // ── CE QUE L'INTERFACE MONTRE ───────────────────────────────────────────────
 
 enum class ZoneCapturePhase : std::uint8_t {
@@ -123,6 +194,10 @@ struct ZoneCaptureView {
   int seconds_left = 0;
   int frames_taken = 0;
   int frames_wanted = 0;
+  // UNE VIDÉO SE MESURE EN OCTETS : ce qu'elle pèse déjà, et son plafond.
+  bool video = false;
+  std::size_t bytes_taken = 0;
+  std::size_t bytes_wanted = 0;
   // Le cadre de repérage. ⚠ À L'ARRÊT SEULEMENT : la prise a lieu après notre
   // dessin, ce cadre se retrouverait dans les images.
   bool show_zone = false;

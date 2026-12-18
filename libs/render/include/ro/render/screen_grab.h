@@ -1,5 +1,12 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <utility>
+
 #include "ro/core/error.h"
 #include "ro/formats/image.h"
 #include "ro/render/offscreen_target.h"
@@ -58,6 +65,54 @@ class ScreenGrab {
   explicit ScreenGrab(OffscreenTarget target) : target_(std::move(target)) {}
 
   OffscreenTarget target_;
+};
+
+// Une image de l'écran et l'heure où elle a été demandée.
+struct TimedImage {
+  formats::Image image;
+  std::uint32_t at_ms = 0;
+};
+
+// LE MÊME RECTANGLE, RELU EN CONTINU SANS JAMAIS ATTENDRE LA CARTE.
+//
+// 🔴 `ScreenGrab::Take` FIGE LE JEU le temps que la carte finisse son image : à
+// trente prises par seconde, cela se voit. Ici la demande et la récolte sont
+// séparées — la carte recopie dans un tampon à elle, et l'on vient le lire une
+// ou deux images plus tard, quand elle dit avoir fini.
+class ScreenStream {
+ public:
+  [[nodiscard]] static core::Result<std::unique_ptr<ScreenStream>> Create(int width, int height);
+  ScreenStream(const ScreenStream&) = delete;
+  ScreenStream& operator=(const ScreenStream&) = delete;
+  ScreenStream(ScreenStream&&) = delete;
+  ScreenStream& operator=(ScreenStream&&) = delete;
+  ~ScreenStream();
+
+  // Demande `zone`, dans l'image qui vient d'être dessinée. ⚠ SANS EFFET si tous
+  // les tampons attendent encore leur récolte : une image sautée vaut mieux
+  // qu'un jeu qui attend.
+  void Ask(const ScreenRegion& zone, int drawable_height, std::uint32_t at_ms);
+
+  // La plus ancienne image prête, ou rien. Les images sortent dans l'ordre où
+  // elles ont été demandées.
+  [[nodiscard]] std::optional<TimedImage> Collect();
+
+ private:
+  // Un tampon en lecture chez la carte, un autre qui finit, un troisième libre.
+  static constexpr std::size_t kBuffers = 3;
+  struct Transfer {
+    unsigned int buffer = 0;
+    // Le signal « j'ai fini » de la carte ; nul quand le tampon est libre.
+    void* finished = nullptr;
+    std::uint32_t at_ms = 0;
+  };
+
+  explicit ScreenStream(OffscreenTarget target) : target_(std::move(target)) {}
+
+  OffscreenTarget target_;
+  std::array<Transfer, kBuffers> transfers_;
+  std::size_t next_ask_ = 0;
+  std::size_t next_collect_ = 0;
 };
 
 }  // namespace ro::render

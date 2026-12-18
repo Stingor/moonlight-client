@@ -107,3 +107,43 @@ TEST_CASE("Capture : un tracé abandonné hors de la phase ne survit pas", "[ui]
   CHECK_FALSE(trace.dragging);
   CHECK_FALSE(asked.drawn);
 }
+
+TEST_CASE("Capture : une vidéo sort en taille paire", "[ui][capture]") {
+  // 🔴 L'ENCODEUR REFUSE UN CÔTÉ IMPAIR : un tracé à la souris en donne un sur
+  // deux, et la vidéo échouerait au hasard du geste.
+  ro::ui::ZoneCaptureSettings how = Wide();
+  how.zone = ro::ui::ZoneRect{.left = 0, .top = 0, .width = 641, .height = 363};
+  const ro::ui::ZoneRect out = ro::ui::VideoOutputSize(how);
+  CHECK(out.width == 640);
+  CHECK(out.height == 362);
+}
+
+TEST_CASE("Capture : le débit d'une vidéo suit sa taille, sa cadence et sa qualité",
+          "[ui][capture]") {
+  ro::ui::ZoneCaptureSettings how = Wide();
+  const std::uint32_t usual = ro::ui::VideoBitsPerSecond(how);
+  CHECK(usual == 1280U * 720U * 30U / 1000U * 90U);
+  how.video_quality = static_cast<int>(ro::ui::VideoQuality::kFine);
+  CHECK(ro::ui::VideoBitsPerSecond(how) > usual);
+  how = Wide();
+  how.video_frames_per_second = 15;
+  CHECK(ro::ui::VideoBitsPerSecond(how) < usual);
+  // Sans zone, il reste un débit : la durée se divise par lui.
+  how.zone = ro::ui::ZoneRect{};
+  CHECK(ro::ui::VideoBitsPerSecond(how) > 0U);
+}
+
+TEST_CASE("Capture : les réglages de vidéo d'un fichier retouché sont ramenés", "[ui][capture]") {
+  ro::ui::ZoneCaptureSettings absurd = Wide();
+  absurd.video_limit_mb = 4000;
+  absurd.video_quality = 12;
+  absurd.video_frames_per_second = 0;
+  absurd.video_widest_output = 99999;
+  const ro::ui::ZoneCaptureSettings sane = ro::ui::SaneCapture(absurd);
+  CHECK(sane.video_limit_mb == ro::ui::kUsualVideoLimitMb);
+  CHECK(sane.video_quality == ro::ui::kVideoQualities - 1);
+  CHECK(sane.video_frames_per_second == ro::ui::kSlowestVideo);
+  CHECK(sane.video_widest_output == ro::ui::kWidestVideo);
+  absurd.video_limit_mb = 50;
+  CHECK(ro::ui::SaneCapture(absurd).video_limit_mb == 50);
+}

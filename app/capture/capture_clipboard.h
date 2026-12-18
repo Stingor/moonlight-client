@@ -19,7 +19,7 @@ namespace moonclient {
 // s'y trouvait est perdu ; c'est le prix, et il est dit au joueur à l'endroit où
 // il arme la capture.
 
-// UNE ANIMATION. Rend faux si le presse-papier n'a pas voulu.
+// UNE ANIMATION : un GIF, ou une vidéo MP4. Rend faux si le presse-papier n'a pas voulu.
 //
 // 🔴 SOUS WINDOWS, ELLE PASSE PAR UN FICHIER PORTEUR, et il n'y a pas d'autre
 // voie. Le presse-papier de ce système ne transporte une IMAGE que sous forme de
@@ -33,7 +33,7 @@ namespace moonclient {
 //
 // ⚠ ET IL DOIT SURVIVRE AU COLLAGE : on ne l'efface pas derrière soi, sans quoi
 // le presse-papier montrerait un chemin qui ne mène nulle part.
-[[nodiscard]] bool PutAnimationOnClipboard(std::span<const std::uint8_t> gif);
+[[nodiscard]] bool PutAnimationOnClipboard(std::span<const std::uint8_t> content);
 
 // UNE IMAGE FIXE. Rend faux si le presse-papier n'a pas voulu.
 //

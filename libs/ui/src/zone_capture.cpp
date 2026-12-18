@@ -108,11 +108,21 @@ void PaintBadge(ImDrawList* into, ImVec2 at, const char* text, ImU32 tint) {
       return true;
     case ZoneCapturePhase::kRecording:
       *tint = kRecordingLineColor;
+      if (view.video) {
+        const auto megabytes = [](std::size_t bytes) {
+          return static_cast<double>(bytes) / static_cast<double>(kVideoBytesPerMb);
+        };
+        std::snprintf(into.data(), into.size(), core::Tr("Enregistrement  %.1f / %.0f Mo"),
+                      megabytes(view.bytes_taken), megabytes(view.bytes_wanted));
+        return true;
+      }
       std::snprintf(into.data(), into.size(), "%s  %d / %d", core::Tr("Enregistrement"),
                     view.frames_taken, view.frames_wanted);
       return true;
     case ZoneCapturePhase::kEncoding:
-      std::snprintf(into.data(), into.size(), "%s", core::Tr("Préparation du GIF…"));
+      std::snprintf(
+          into.data(), into.size(), "%s",
+          view.video ? core::Tr("Préparation de la vidéo…") : core::Tr("Préparation du GIF…"));
       return true;
     case ZoneCapturePhase::kIdle:
     case ZoneCapturePhase::kSelecting:

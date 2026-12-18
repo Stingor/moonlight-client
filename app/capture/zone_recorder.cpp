@@ -52,11 +52,12 @@ void ZoneRecorder::AskZone() {
       // ⚠ LE DÉCOMPTE SE RENONCE : c'est précisément le moment où l'on voit que
       // le cadrage est mauvais.
       frames_.clear();
+      DropVideo();
       phase_ = ro::ui::ZoneCapturePhase::kSelecting;
       return;
     case ro::ui::ZoneCapturePhase::kRecording:
     case ro::ui::ZoneCapturePhase::kEncoding:
-      // 🔴 REFUSÉ, ET ON LE DIT : toutes les images d'un GIF ont la même taille,
+      // 🔴 REFUSÉ, ET ON LE DIT : toutes les images d'un clip ont la même taille,
       // donc recadrer en cours de route casserait le clip.
       Say(ro::core::Tr("Recadrage impossible pendant un enregistrement."));
       return;
@@ -89,6 +90,47 @@ bool ZoneRecorder::Arm(std::uint32_t now_ms) {
     Say(ro::core::Tr("Aucune zone définie."));
     return false;
   }
+  if (how_.video ? !ArmVideo() : !ArmGif()) {
+    return false;
+  }
+  countdown_end_ms_ = now_ms + static_cast<std::uint32_t>(how_.start_delay_seconds) * 1000U;
+  phase_ = ro::ui::ZoneCapturePhase::kCountdown;
+  message_.clear();
+  return true;
+}
+
+bool ZoneRecorder::ArmVideo() {
+  if (!VideoCaptureSupported()) {
+    Say(ro::core::Tr("Ce Windows n'a pas d'encodeur vidéo : installe le pack multimédia."));
+    return false;
+  }
+  const ro::ui::ZoneRect out = ro::ui::VideoOutputSize(how_);
+  auto stream = ro::render::ScreenStream::Create(out.width, out.height);
+  if (!stream) {
+    ro::core::LogWarning("capture impossible : {}", ro::core::Describe(stream.error()));
+    Say(ro::core::Tr("La carte graphique a refusé la capture."));
+    return false;
+  }
+  stream_ = std::move(*stream);
+  video_first_ = ro::formats::Image();
+  video_limit_bytes_ = ro::ui::VideoLimitBytes(how_);
+  video_ =
+      std::make_unique<VideoEncoder>(Mp4Plan{.width = out.width,
+                                             .height = out.height,
+                                             .frames_per_second = how_.video_frames_per_second,
+                                             .bits_per_second = ro::ui::VideoBitsPerSecond(how_),
+                                             .largest_bytes = video_limit_bytes_});
+  interval_ms_ = static_cast<std::uint32_t>(std::max(1, 1000 / how_.video_frames_per_second));
+  return true;
+}
+
+void ZoneRecorder::DropVideo() {
+  video_.reset();
+  stream_.reset();
+  video_first_ = ro::formats::Image();
+}
+
+bool ZoneRecorder::ArmGif() {
   if (ro::ui::CaptureBytes(how_) > ro::ui::kLargestCaptureBytes) {
     Say(
         ro::core::Tr("Trop long ou trop large pour la mémoire : réduis la durée ou la "
@@ -111,9 +153,6 @@ bool ZoneRecorder::Arm(std::uint32_t now_ms) {
   frames_.clear();
   frames_.reserve(static_cast<std::size_t>(wanted_frames_));
   interval_ms_ = static_cast<std::uint32_t>(std::max(1, 1000 / how_.frames_per_second));
-  countdown_end_ms_ = now_ms + static_cast<std::uint32_t>(how_.start_delay_seconds) * 1000U;
-  phase_ = ro::ui::ZoneCapturePhase::kCountdown;
-  message_.clear();
   return true;
 }
 
@@ -154,11 +193,20 @@ void ZoneRecorder::Cancel() {
       phase_ == ro::ui::ZoneCapturePhase::kRecording ||
       phase_ == ro::ui::ZoneCapturePhase::kSelecting) {
     frames_.clear();
+    DropVideo();
     phase_ = ro::ui::ZoneCapturePhase::kIdle;
   }
 }
 
 void ZoneRecorder::Finish() {
+  if (video_ != nullptr && !video_first_.empty()) {
+    // Le fil ferme la vidéo ; `Tick` la récolte. Les deux ou trois images encore
+    // chez la carte se perdent, soit moins d'un dixième de seconde.
+    video_->Finish();
+    phase_ = ro::ui::ZoneCapturePhase::kEncoding;
+    return;
+  }
+  DropVideo();
   if (frames_.empty()) {
     phase_ = ro::ui::ZoneCapturePhase::kIdle;
     Say(ro::core::Tr("Rien n'a été enregistré."));
@@ -200,17 +248,22 @@ void ZoneRecorder::Tick(std::uint32_t now_ms) {
       Start(now_ms);
     }
   }
+  if (video_ != nullptr) {
+    // Pleine, elle se ferme d'elle-même : le témoin le dit pendant ce temps.
+    if (phase_ == ro::ui::ZoneCapturePhase::kRecording && video_->full()) {
+      phase_ = ro::ui::ZoneCapturePhase::kEncoding;
+    }
+    if (video_->done()) {
+      DeliverVideo();
+      message_ms_ = now_ms;
+    }
+    return;
+  }
   if (phase_ == ro::ui::ZoneCapturePhase::kEncoding && encoded_.load()) {
     if (encoder_.joinable()) {
       encoder_.join();
     }
-    const bool placed = !bytes_.empty() && PutAnimationOnClipboard(bytes_);
-    if (placed && copies_ != nullptr && !frames_.empty()) {
-      copies_->NoteAnimation(bytes_, frames_.front(), frames_.size(), SDL_GetTicks());
-    }
-    Say(placed ? ro::core::Tr("Copié — Ctrl+V pour le coller.")
-               : ro::core::Tr("Copie impossible : une autre application retient le "
-                              "presse-papier."));
+    Deliver(frames_.front(), frames_.size());
     message_ms_ = now_ms;
     // Les images ne servent plus, et elles pèsent : on les rend tout de suite.
     frames_.clear();
@@ -219,6 +272,31 @@ void ZoneRecorder::Tick(std::uint32_t now_ms) {
     bytes_.shrink_to_fit();
     phase_ = ro::ui::ZoneCapturePhase::kIdle;
   }
+}
+
+void ZoneRecorder::Deliver(const ro::formats::Image& first_frame, std::size_t frame_count) {
+  const bool placed = !bytes_.empty() && PutAnimationOnClipboard(bytes_);
+  if (placed && copies_ != nullptr) {
+    copies_->NoteAnimation(bytes_, first_frame, frame_count, SDL_GetTicks());
+  }
+  Say(placed ? ro::core::Tr("Copié — Ctrl+V pour le coller.")
+             : ro::core::Tr("Copie impossible : une autre application retient le "
+                            "presse-papier."));
+}
+
+void ZoneRecorder::DeliverVideo() {
+  // ⚠ « FINI » NE VEUT PAS DIRE « RÉUSSI » : un encodeur absent ou en panne rend
+  // la main aussi, sans fichier, et parfois dès le décompte.
+  bytes_ = video_->TakeFile();
+  if (bytes_.empty()) {
+    Say(ro::core::Tr("La vidéo n'a pas pu être encodée : le journal dit pourquoi."));
+  } else {
+    Deliver(video_first_, video_->frames());
+  }
+  bytes_.clear();
+  bytes_.shrink_to_fit();
+  DropVideo();
+  phase_ = ro::ui::ZoneCapturePhase::kIdle;
 }
 
 ro::render::ScreenRegion ZoneRecorder::InPixels(const FrameSurface& surface) const {
@@ -245,6 +323,30 @@ ro::render::ScreenRegion ZoneRecorder::InPixels(const FrameSurface& surface) con
   return zone;
 }
 
+void ZoneRecorder::ScheduleNextGrab(std::uint32_t now_ms) {
+  next_grab_ms_ += interval_ms_;
+  // Un à-coup ne doit pas faire rattraper dix images d'un coup : on repart de
+  // maintenant plutôt que d'accumuler le retard.
+  if (next_grab_ms_ < now_ms) {
+    next_grab_ms_ = now_ms + interval_ms_;
+  }
+}
+
+void ZoneRecorder::GrabVideo(const FrameSurface& surface, std::uint32_t now_ms) {
+  while (auto taken = stream_->Collect()) {
+    if (video_first_.empty()) {
+      video_first_ = taken->image;
+    }
+    // Refusée par une file pleine, l'image est sautée : les suivantes portent
+    // leur heure, la vitesse reste juste.
+    static_cast<void>(video_->Offer(std::move(taken->image), taken->at_ms));
+  }
+  if (now_ms >= next_grab_ms_) {
+    stream_->Ask(InPixels(surface), surface.drawable_height, now_ms);
+    ScheduleNextGrab(now_ms);
+  }
+}
+
 void ZoneRecorder::GrabIfDue(const FrameSurface& surface, std::uint32_t now_ms) {
   if (picture_due_) {
     picture_due_ = false;
@@ -267,6 +369,10 @@ void ZoneRecorder::GrabIfDue(const FrameSurface& surface, std::uint32_t now_ms) 
     }
   }
 
+  if (phase_ == ro::ui::ZoneCapturePhase::kRecording && video_ != nullptr) {
+    GrabVideo(surface, now_ms);
+    return;
+  }
   if (phase_ != ro::ui::ZoneCapturePhase::kRecording || now_ms < next_grab_ms_) {
     return;
   }
@@ -280,12 +386,7 @@ void ZoneRecorder::GrabIfDue(const FrameSurface& surface, std::uint32_t now_ms) 
     return;
   }
   frames_.push_back(std::move(*image));
-  next_grab_ms_ += interval_ms_;
-  // Un à-coup ne doit pas faire rattraper dix images d'un coup : on repart de
-  // maintenant plutôt que d'accumuler le retard.
-  if (next_grab_ms_ < now_ms) {
-    next_grab_ms_ = now_ms + interval_ms_;
-  }
+  ScheduleNextGrab(now_ms);
   if (static_cast<int>(frames_.size()) >= wanted_frames_) {
     Finish();
   }
@@ -298,6 +399,9 @@ ro::ui::ZoneCaptureView ZoneRecorder::view(bool show_zone) const {
   shown.seconds_left = seconds_left_;
   shown.frames_taken = static_cast<int>(frames_.size());
   shown.frames_wanted = wanted_frames_;
+  shown.video = video_ != nullptr;
+  shown.bytes_taken = video_ != nullptr ? video_->spent_bytes() : 0;
+  shown.bytes_wanted = video_limit_bytes_;
   shown.show_zone = show_zone && phase_ == ro::ui::ZoneCapturePhase::kIdle;
   shown.message = message_.empty() ? nullptr : message_.c_str();
   return shown;

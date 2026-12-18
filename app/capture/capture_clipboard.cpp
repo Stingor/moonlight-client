@@ -38,8 +38,21 @@ constexpr const char* kPreferredDropEffect = "Preferred DropEffect";
 // LES PORTEURS D'ANIMATION, dans le dossier temporaire : leur préfixe, et l'âge
 // au-delà duquel on les retire.
 constexpr std::string_view kCarrierPrefix = "moonclient_";
-constexpr std::string_view kCarrierSuffix = ".gif";
+constexpr std::string_view kGifSuffix = ".gif";
+constexpr std::string_view kVideoSuffix = ".mp4";
 constexpr std::chrono::hours kCarrierKeptFor{24};
+
+// L'extension que le contenu demande. ⚠ LUE DANS LES OCTETS : l'historique du
+// presse-papiers recopie un GIF et une vidéo par le même chemin, et un salon
+// choisit son lecteur sur l'extension.
+[[nodiscard]] std::string_view SuffixOf(std::span<const std::uint8_t> content) {
+  constexpr std::string_view kVideoMark = "ftyp";
+  constexpr std::size_t kVideoMarkAt = 4;
+  const bool video =
+      content.size() >= kVideoMarkAt + kVideoMark.size() &&
+      std::memcmp(content.data() + kVideoMarkAt, kVideoMark.data(), kVideoMark.size()) == 0;
+  return video ? kVideoSuffix : kGifSuffix;
+}
 
 // RETIRE LES PORTEURS D'UN AUTRE JOUR.
 //
@@ -53,7 +66,8 @@ void ForgetOldCarriers(const std::filesystem::path& folder) {
   for (auto entry = std::filesystem::directory_iterator(folder, failed);
        !failed && entry != std::filesystem::directory_iterator(); entry.increment(failed)) {
     const std::string name = ro::core::Utf8FromPath(entry->path().filename());
-    if (!name.starts_with(kCarrierPrefix) || !name.ends_with(kCarrierSuffix)) {
+    if (!name.starts_with(kCarrierPrefix) ||
+        (!name.ends_with(kGifSuffix) && !name.ends_with(kVideoSuffix))) {
       continue;
     }
     std::error_code ignored;
@@ -171,8 +185,8 @@ void DropBytes(void* held) { delete static_cast<ClipboardBytes*>(held); }
 
 }  // namespace
 
-bool PutAnimationOnClipboard(std::span<const std::uint8_t> gif) {
-  if (gif.empty()) {
+bool PutAnimationOnClipboard(std::span<const std::uint8_t> content) {
+  if (content.empty()) {
     return false;
   }
 #if defined(_WIN32)
@@ -187,7 +201,7 @@ bool PutAnimationOnClipboard(std::span<const std::uint8_t> gif) {
   }
   ForgetOldCarriers(temp);
   const std::filesystem::path carrier =
-      temp / (std::string(kCarrierPrefix) + std::to_string(stamp) + std::string(kCarrierSuffix));
+      temp / (std::string(kCarrierPrefix) + std::to_string(stamp) + std::string(SuffixOf(content)));
   {
     std::ofstream out(carrier, std::ios::binary);
     if (!out) {
@@ -201,7 +215,8 @@ bool PutAnimationOnClipboard(std::span<const std::uint8_t> gif) {
           ro::core::Utf8FromPath(carrier));
       return false;
     }
-    out.write(reinterpret_cast<const char*>(gif.data()), static_cast<std::streamsize>(gif.size()));
+    out.write(reinterpret_cast<const char*>(content.data()),
+              static_cast<std::streamsize>(content.size()));
     if (!out) {
       return false;
     }
@@ -228,7 +243,7 @@ bool PutAnimationOnClipboard(std::span<const std::uint8_t> gif) {
   CloseClipboard();
   return placed;
 #else
-  return OfferBytes("image/gif", gif);
+  return OfferBytes("image/gif", content);
 #endif
 }
 
