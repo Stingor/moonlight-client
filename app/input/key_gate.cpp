@@ -75,7 +75,10 @@ bool NpcDialogKeepsKey(bool menu_open, SDL_Keycode key, SDL_Keymod held) {
   if (key == SDLK_RETURN || key == SDLK_KP_ENTER || key == SDLK_SPACE) {
     return true;
   }
-  return menu_open && (key == SDLK_UP || key == SDLK_DOWN);
+  if (!menu_open) {
+    return false;
+  }
+  return key == SDLK_UP || key == SDLK_DOWN || (key >= SDLK_1 && key <= SDLK_9);
 }
 
 bool KeyGoesToGame(const KeyClaims& claims, SDL_Keycode key, SDL_Keymod held) {

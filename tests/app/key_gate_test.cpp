@@ -194,6 +194,13 @@ TEST_CASE("Clavier : le dialogue d'un PNJ garde ce qu'il LIT", "[app][clavier][n
   CHECK_FALSE(NpcDialogKeepsKey(/*menu_open=*/false, SDLK_DOWN, kNothingHeld));
   CHECK(NpcDialogKeepsKey(/*menu_open=*/true, SDLK_UP, kNothingHeld));
   CHECK(NpcDialogKeepsKey(/*menu_open=*/true, SDLK_DOWN, kNothingHeld));
+  // 🔴 LES CHIFFRES CHOISISSENT UNE OPTION SOUS UN MENU : les laisser passer
+  // lancait aussi la competence liee au meme chiffre dans la barre.
+  CHECK(NpcDialogKeepsKey(/*menu_open=*/true, SDLK_1, kNothingHeld));
+  CHECK(NpcDialogKeepsKey(/*menu_open=*/true, SDLK_9, kNothingHeld));
+  CHECK_FALSE(NpcDialogKeepsKey(/*menu_open=*/true, SDLK_0, kNothingHeld));
+  CHECK_FALSE(NpcDialogKeepsKey(/*menu_open=*/false, SDLK_1, kNothingHeld));
+  CHECK_FALSE(NpcDialogKeepsKey(/*menu_open=*/true, SDLK_1, SDL_KMOD_LALT));
   // Gauche et droite, jamais : la liste est verticale.
   CHECK_FALSE(NpcDialogKeepsKey(/*menu_open=*/true, SDLK_LEFT, kNothingHeld));
 

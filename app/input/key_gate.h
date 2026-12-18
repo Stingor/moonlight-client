@@ -111,6 +111,9 @@ void ForgetPendingDeadKey();
 // Espace suit Entrée — le pied de fenêtre lit les deux —, et les flèches ne
 // valent que sous un MENU, où elles déplacent la visée ; hors menu le dialogue
 // n'en fait rien, et les retenir priverait le joueur de ce qu'il y a lié.
+// Les chiffres 1 à 9 de la rangée du haut suivent les flèches : sous un menu,
+// ils choisissent l'option de ce rang, et la case de la barre de raccourcis
+// liée au même chiffre ne doit pas partir avec.
 //
 // ⚠ LA RÈGLE EST « CE QU'IL LIT, IL LE GARDE », et c'est ce qui dit quoi
 // ajouter ici le jour où la fenêtre lira une touche de plus. Une touche qu'elle
