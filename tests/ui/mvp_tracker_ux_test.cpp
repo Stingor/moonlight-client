@@ -623,3 +623,13 @@ TEST_CASE("Carnet MVP : une saisie sans effet se dit, sans le rouge d'un refus",
   INFO(logged);
   CHECK(logged.find(ro::ui::MvpResultText(kKept)) != std::string::npos);
 }
+
+TEST_CASE("Carnet MVP : un ignoré sort de la table, la case l'y ramène", "[ui][mvp]") {
+  TrackerProbe probe(4);
+  probe.slots[1].ignored = true;
+  probe.Settle();
+  CHECK(OrderedSlots(probe) == std::vector<std::uint16_t>{0, 2, 3});
+  probe.state.look.show_ignored = true;
+  probe.Settle();
+  CHECK(OrderedSlots(probe) == std::vector<std::uint16_t>{0, 1, 2, 3});
+}

@@ -707,3 +707,59 @@ TEST_CASE("Carnet MVP, étage : l'aperçu d'un <MVPL> nomme, date et situe", "[a
                                                 kLocalS);
   CHECK(window.respawn_line.starts_with("Retour entre "));
 }
+
+TEST_CASE("Carnet MVP, étage : un MVP ignoré se garde sur le disque, par sa clé stable",
+          "[app][mvp]") {
+  const TempDirectory client;
+  Bench bench;
+  bench.stage.SeeSaveRoot(client.path());
+  bench.SwitchOn();
+  bench.Apply(Catalogue(kSlots));
+  bench.Advance(false);
+  REQUIRE(bench.windows.view->slots.size() >= 2);
+  CHECK_FALSE(bench.windows.view->slots[0].ignored);
+
+  bench.windows.answer.ignore_slot = 1;
+  bench.windows.answer.ignore_on = true;
+  bench.Advance(false);
+  CHECK(bench.windows.view->slots[0].ignored);
+  CHECK_FALSE(bench.windows.view->slots[1].ignored);
+  CHECK(std::filesystem::exists(client.path() / "savedata" / moonclient::kMvpIgnoredFileName));
+
+  // UNE AUTRE PARTIE, UN AUTRE CATALOGUE : le créneau a changé de rang, le MVP
+  // reste ignoré.
+  Bench next;
+  next.stage.SeeSaveRoot(client.path());
+  next.SwitchOn();
+  std::vector<Slot> renumbered = kSlots;
+  for (Slot& slot : renumbered) {
+    slot.slot_id = static_cast<std::uint16_t>(slot.slot_id + 10);
+  }
+  next.Apply(Catalogue(renumbered));
+  next.Advance(false);
+  REQUIRE_FALSE(next.windows.view->slots.empty());
+  CHECK(next.windows.view->slots[0].ignored);
+
+  // Cesser de l'ignorer l'efface du fichier.
+  next.windows.answer.ignore_slot = renumbered[0].slot_id;
+  next.windows.answer.ignore_on = false;
+  next.Advance(false);
+  CHECK_FALSE(next.windows.view->slots[0].ignored);
+  std::vector<moonclient::MvpIgnoredMvp> kept;
+  REQUIRE(moonclient::LoadMvpIgnored(client.path(), kept));
+  CHECK(kept.empty());
+}
+
+TEST_CASE("Carnet MVP, étage : la case des ignorés est un réglage", "[app][mvp]") {
+  Bench bench;
+  bench.SwitchOnPastSnapshots();
+  bench.windows.answer.ignored_shown = true;
+  CHECK(bench.Advance(false));
+  CHECK(bench.options.settings().look.show_ignored);
+  // Déjà cochée : rien ne change.
+  bench.windows.answer.ignored_shown = true;
+  CHECK_FALSE(bench.Advance(false));
+  bench.windows.answer.ignored_shown = false;
+  CHECK(bench.Advance(false));
+  CHECK_FALSE(bench.options.settings().look.show_ignored);
+}

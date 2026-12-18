@@ -238,6 +238,29 @@ TEST_CASE("Nom d'un MVP jamais vu : rien à partager, mais sa carte se rejoint",
   CHECK(bench.answered.gesture == ChatLinkGesture::kGuideToTomb);
 }
 
+TEST_CASE("Nom d'un MVP du carnet : l'entrée qui l'ignore porte son libellé", "[ui][chat][mvp]") {
+  MenuBench bench;
+  bench.kind = ChatLinkKind::kMonster;
+  bench.label = "Baphomet";
+  const MvpLinkMenuFacts facts{.named = true, .ignore_entry = "Ignorer ce MVP"};
+  bench.facts = &facts;
+  bench.Open();
+  CHECK(bench.Before("Lien dans le chat", "Ignorer ce MVP"));
+  CHECK(bench.Before("Ignorer ce MVP", "Où le trouver"));
+  REQUIRE(bench.Hover("Ignorer ce MVP"));
+  bench.Click();
+  CHECK(bench.answered.gesture == ChatLinkGesture::kToggleMvpIgnored);
+
+  // Sans libellé — un monstre du chat —, l'entrée n'est pas offerte.
+  MenuBench plain;
+  plain.kind = ChatLinkKind::kMonster;
+  plain.label = "Baphomet";
+  const MvpLinkMenuFacts none{.named = true};
+  plain.facts = &none;
+  plain.Open();
+  CHECK_FALSE(plain.Shows("Ignorer ce MVP"));
+}
+
 TEST_CASE("Nom d'un MVP du carnet : sans carte ni tombe, aucun guidage", "[ui][chat][mvp]") {
   MenuBench bench;
   bench.kind = ChatLinkKind::kMonster;

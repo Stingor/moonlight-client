@@ -27,8 +27,10 @@ using ro::ui::MvpResultText;
 using ro::ui::MvpReturnText;
 using ro::ui::MvpReturnTone;
 using ro::ui::MvpReturnToneOf;
+using ro::ui::MvpRowListed;
 using ro::ui::MvpSlotView;
 using ro::ui::MvpSourceLabel;
+using ro::ui::MvpTrackerLook;
 using ro::ui::MvpWireCut;
 using ro::ui::MvpWireExcess;
 using ro::ui::MvpWireExcessOf;
@@ -289,6 +291,32 @@ TEST_CASE("Carnet MVP : la source d'une observation se nomme", "[ui][mvp]") {
   CHECK(std::string_view(MvpSourceLabel(2)) == "tué");
   CHECK(std::string_view(MvpSourceLabel(3)) == "miroir");
   CHECK(std::string_view(MvpSourceLabel(9)) == "?");
+}
+
+TEST_CASE("Carnet MVP : un ignoré sort de la table, sauf si la case le montre", "[ui][mvp]") {
+  MvpSlotView ignored = Slot(1, "Golden Thief Bug", "prt_sewb4");
+  ignored.ignored = true;
+  const MvpSlotView kept = Slot(2, "Baphomet", "prt_maze03");
+  MvpTrackerLook look;
+  CHECK_FALSE(MvpRowListed(ignored, look, ""));
+  CHECK(MvpRowListed(kept, look, ""));
+  look.show_ignored = true;
+  CHECK(MvpRowListed(ignored, look, ""));
+  // LE FILTRE S'AJOUTE, montré seulement : caché, son tampon est ignoré.
+  CHECK(MvpRowListed(ignored, look, "bapho"));
+  look.show_filter = true;
+  CHECK_FALSE(MvpRowListed(ignored, look, "bapho"));
+  CHECK(MvpRowListed(kept, look, "bapho"));
+}
+
+TEST_CASE("Carnet MVP : le titre replié n'annonce pas un ignoré", "[ui][mvp]") {
+  constexpr std::int64_t kNow = 1'000'000;
+  std::array<MvpSlotView, 2> slots = {
+      Window(Slot(1, "Atroce", "ra_fild02"), kNow + 60, kNow + 120),
+      Window(Slot(2, "Drake", "treasure02"), kNow + 600, kNow + 1200)};
+  CHECK(MvpCollapsedTitle(slots, kNow) == "MVP : Atroce dans 1 min");
+  slots[0].ignored = true;
+  CHECK(MvpCollapsedTitle(slots, kNow) == "MVP : Drake dans 10 min");
 }
 
 TEST_CASE("Carnet MVP : le filtre cherche le nom ou la carte, sans casse", "[ui][mvp]") {

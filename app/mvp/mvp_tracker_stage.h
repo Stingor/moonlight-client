@@ -25,6 +25,7 @@
 #include "ro/vfs/map_display_names.h"
 
 #include "chat/chat_mvp_link.h"
+#include "mvp/mvp_ignored_file.h"
 #include "mvp/mvp_line_file.h"
 #include "options/mvp_tracker_options.h"
 #include "world/monster_sprite.h"
@@ -131,7 +132,7 @@ inline constexpr std::size_t kMvpMostAwaitedResults = 16;
 class MvpTrackerStage {
  public:
   void See(MvpTrackerPieces pieces) noexcept;
-  // Lit les lignes détachées sous `savedata\`.
+  // Lit les lignes détachées et les MVP ignorés sous `savedata\`.
   void SeeSaveRoot(std::filesystem::path client_root);
   // UNE NOUVELLE PARTIE : ce que le serveur avait dit — catalogue,
   // observations, favoris, groupe, invitation, horloge —, les alertes déjà
@@ -232,6 +233,9 @@ class MvpTrackerStage {
   void PinSlot(std::uint16_t slot_id, int x, int y);
   void ResolveLines();
   void SaveLines() const;
+  // LES MVP IGNORÉS : la clé stable d'un créneau, sa bascule, l'écriture.
+  [[nodiscard]] bool IsIgnored(const ro::sim::MvpSlot& slot) const;
+  void SetIgnored(std::uint16_t slot_id, bool ignored);
   // Le libellé d'un créneau (nom, art scripté, repli), le nom lisible d'une
   // carte.
   [[nodiscard]] std::string_view SlotLabel(const ro::sim::MvpSlot& slot) const;
@@ -254,6 +258,10 @@ class MvpTrackerStage {
   std::vector<std::uint16_t> line_slots_;
   std::uint32_t lines_resolved_for_ = 0;
   bool lines_readable_ = true;
+  // LES MVP IGNORÉS, par leur clé stable. Le fichier illisible ne se réécrit
+  // pas, comme celui des lignes.
+  std::vector<MvpIgnoredMvp> ignored_;
+  bool ignored_readable_ = true;
   // LES PORTES ET L'INSTANTANÉ.
   bool snapshot_armed_ = true;
   bool was_verified_ = false;

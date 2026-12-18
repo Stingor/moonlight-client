@@ -357,6 +357,7 @@ void MvpTrackerStage::ComposeSlots(std::uint32_t now_ms) {
     }
     row.label = SlotLabel(slot);
     row.favorite = book_.IsFavorite(slot.slot_id);
+    row.ignored = IsIgnored(slot);
     if (const std::optional<ro::sim::MvpWindow> window = book_.WindowOf(slot.slot_id);
         window.has_value()) {
       row.window_known = true;

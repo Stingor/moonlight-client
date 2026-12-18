@@ -620,6 +620,15 @@ tr: This tab's look
 fr: Commun
 tr: Shared
 
+fr: Ignorer ce MVP
+tr: Ignore this MVP
+
+fr: Montrer les ignorés (%d)
+tr: Show ignored (%d)
+
+fr: Ne plus ignorer ce MVP
+tr: Stop ignoring this MVP
+
 fr: Rend ce réglage à celui de la page « Storage », commun aux onglets.
 tr: Gives this setting back to the one on the « Storage » page, shared by every tab.
 
@@ -1357,6 +1366,9 @@ tr: Closed tabs tint
 
 fr: Tire la ligne sur une autre pour y déplacer l'onglet.
 tr: Drag the row onto another to move the tab there.
+
+fr: Un MVP s'ignore par le clic droit sur son nom. Ignoré, il sort de la table, et le titre de la fenêtre repliée ne l'annonce plus.
+tr: Right-click an MVP's name to ignore it. Once ignored, it leaves the table, and the collapsed window title no longer announces it.
 
 fr: Un geste de la garde-robe attend sa réponse.
 tr: A wardrobe action is waiting for its answer.

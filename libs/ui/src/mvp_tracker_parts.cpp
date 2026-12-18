@@ -188,7 +188,7 @@ std::string MvpCollapsedTitle(std::span<const MvpSlotView> slots, std::int64_t s
   // venir aussi.
   const MvpSlotView* best = nullptr;
   for (const MvpSlotView& slot : slots) {
-    if (!slot.window_known) {
+    if (!slot.window_known || slot.ignored) {
       continue;
     }
     if (!slot.exact && slot.window_to_s + kMvpCollapsedWindowFreshS < server_now_s) {
@@ -344,6 +344,13 @@ bool MvpMatchesFilter(const MvpSlotView& slot, std::string_view filter) {
   return core::AsciiContainsFolded(slot.label, filter) ||
          core::AsciiContainsFolded(slot.map, filter) ||
          core::AsciiContainsFolded(slot.map_label, filter);
+}
+
+bool MvpRowListed(const MvpSlotView& slot, const MvpTrackerLook& look, std::string_view filter) {
+  if (slot.ignored && !look.show_ignored) {
+    return false;
+  }
+  return !look.show_filter || MvpMatchesFilter(slot, filter);
 }
 
 float MvpTableRowHeight(bool show_sprites, const MvpTrackerView& view, const SkinArt& art) {

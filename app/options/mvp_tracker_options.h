@@ -113,6 +113,8 @@ class MvpTrackerOptions {
   // Le clic droit de l'en-tête de la table a montré ou masqué « Délai » : rend
   // vrai si le réglage change.
   [[nodiscard]] bool SetShowDelay(bool shown) noexcept;
+  // La case « Montrer les ignorés » a changé : rend vrai si le réglage change.
+  [[nodiscard]] bool SetShowIgnored(bool shown) noexcept;
   // ⚠ POSÉS PAR LA PARTIE AVANT LA COMPOSITION : cette page ne connaît ni les
   // raccourcis ni le carnet. La touche vient des réglages, le nombre de lignes
   // détachées de l'étage du carnet.

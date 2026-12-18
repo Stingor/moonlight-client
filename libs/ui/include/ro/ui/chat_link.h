@@ -148,6 +148,9 @@ struct MvpLinkMenuFacts {
   bool named = false;
   // La carte est nommée : « Y aller » quand la tombe est inconnue.
   bool map_known = false;
+  // `kMonster` du carnet : le libellé, déjà traduit, de l'entrée qui ignore le
+  // MVP ou cesse de l'ignorer ; nul, l'entrée n'est pas offerte.
+  const char* ignore_entry = nullptr;
   // `kMonster` : l'identifiant n'est qu'une CLASSE DE SPRITE. La fiche sait en
   // remonter ; le bestiaire du site et les deux commandes, qui ne lisent que
   // l'identifiant de la base, ne sont pas offerts.
@@ -307,6 +310,9 @@ enum class ChatLinkGesture : std::uint8_t {
   kWhereIs,
   // L'heure de mort du lien versée au carnet du groupe, comme une saisie.
   kAddToMvpLog,
+  // Le nom d'un MVP du carnet : l'ignorer, ou cesser de l'ignorer. Un MVP
+  // ignoré ne se montre dans la table que si le joueur le demande.
+  kToggleMvpIgnored,
 
   // ── CE QU'UN PSEUDO PROPOSE ENCORE ────────────────────────────────────────
   //

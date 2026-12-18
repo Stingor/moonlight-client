@@ -1368,6 +1368,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         app/mvp_tracker_ux_stage_test.cpp
         app/mvp_tracker_ext_stage_test.cpp
         app/mvp_tracker_switch_stage_test.cpp
+        app/mvp_ignored_file_test.cpp
         app/mvp_line_file_test.cpp
         app/mvp_tracker_options_test.cpp
         app/mvp_alert_sound_test.cpp

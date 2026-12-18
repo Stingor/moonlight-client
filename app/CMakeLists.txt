@@ -975,6 +975,7 @@ add_library(moonclient_mvptracker STATIC
     game/mvp_tracker_bug_report.cpp
     game/surface_announcer.cpp
     game/gm_outfit_announcer.cpp
+    mvp/mvp_ignored_file.cpp
     mvp/mvp_line_file.cpp
     mvp/mvp_tracker_compose.cpp
     mvp/mvp_tracker_results.cpp
@@ -2285,6 +2286,7 @@ add_executable(moonclient
     game/survivors_effect_views.cpp
     game/game_description.cpp
     game/game_place_gestures.cpp
+    game/game_style_gestures.cpp
     game/game_draw.cpp
     game/game_forget_played.cpp
     game/game_sky.cpp

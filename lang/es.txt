@@ -620,6 +620,15 @@ tr: Aspecto de esta pestaña
 fr: Commun
 tr: Común
 
+fr: Ignorer ce MVP
+tr: Ignorar este MVP
+
+fr: Montrer les ignorés (%d)
+tr: Mostrar los ignorados (%d)
+
+fr: Ne plus ignorer ce MVP
+tr: Dejar de ignorar este MVP
+
 fr: Rend ce réglage à celui de la page « Storage », commun aux onglets.
 tr: Devuelve este ajuste al de la página « Storage », común a todas las pestañas.
 
@@ -1357,6 +1366,9 @@ tr: Tinte de las pestañas cerradas
 
 fr: Tire la ligne sur une autre pour y déplacer l'onglet.
 tr: Arrastra la fila sobre otra para mover allí la pestaña.
+
+fr: Un MVP s'ignore par le clic droit sur son nom. Ignoré, il sort de la table, et le titre de la fenêtre repliée ne l'annonce plus.
+tr: Un MVP se ignora con clic derecho sobre su nombre. Ignorado, sale de la tabla, y el título de la ventana plegada deja de anunciarlo.
 
 fr: Un geste de la garde-robe attend sa réponse.
 tr: Una acción del guardarropa espera su respuesta.

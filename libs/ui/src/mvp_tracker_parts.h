@@ -54,6 +54,8 @@ inline constexpr float kMvpActColumnPixels = 70.0F;
 // Le retrait des personnages suivants d'un même compte.
 inline constexpr float kMvpSecondHeadIndentPixels = 12.0F;
 inline constexpr float kMvpFilterWidthPixels = 220.0F;
+// L'opacité d'un rang ignoré, montré sur demande.
+inline constexpr float kMvpIgnoredRowAlpha = 0.45F;
 inline constexpr float kMvpGripColumnPixels = 14.0F;
 inline constexpr float kMvpFavoriteColumnPixels = 26.0F;
 inline constexpr float kMvpDelayColumnPixels = 100.0F;

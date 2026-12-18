@@ -12,6 +12,7 @@
 #include <imgui.h>
 
 #include "ro/core/i18n.h"
+#include "ro/core/printed.h"
 #include "ro/ui/chat_link.h"
 #include "ro/ui/skin_popup.h"
 #include "ro/ui/skin_tooltip.h"
@@ -278,6 +279,29 @@ void DrawFilter(MvpTrackerWindowState& state, const SkinArt& art) {
   }
 }
 
+// LA CASE DES IGNORÉS, offerte dès qu'un MVP l'est. Elle suit le réglage, et
+// se rapporte pour qu'il la suive.
+void DrawIgnoredToggle(MvpTrackerWindowState& state, const MvpTrackerView& view, bool after_filter,
+                       const SkinArt& art, MvpTrackerAction& action) {
+  const auto ignored_count = std::ranges::count_if(view.slots, &MvpSlotView::ignored);
+  if (ignored_count == 0) {
+    return;
+  }
+  if (after_filter) {
+    ImGui::SameLine();
+  }
+  const std::string label =
+      core::Printed(core::Tr("Montrer les ignorés (%d)"), static_cast<int>(ignored_count));
+  bool shown = state.look.show_ignored;
+  if (SkinCheckBox(label.c_str(), &shown, art)) {
+    state.look.show_ignored = shown;
+    action.ignored_shown = shown;
+  }
+  SkinTooltip(
+      core::Tr("Un MVP s'ignore par le clic droit sur son nom. Ignoré, il sort de la "
+               "table, et le titre de la fenêtre repliée ne l'annonce plus."));
+}
+
 // LA COLONNE « DÉLAI » A DEUX MAÎTRES : le réglage, et le clic droit de
 // l'en-tête. Un réglage qui change s'impose à la table ; une table qui change
 // sans lui, c'est le clic droit, et il se rapporte pour que le réglage suive.
@@ -346,7 +370,7 @@ void SortRows(MvpTrackerWindowState& state, const MvpTrackerView& view) {
   keys.reserve(view.slots.size());
   for (std::size_t index = 0; index < view.slots.size(); ++index) {
     const MvpSlotView& slot = view.slots[index];
-    if (state.look.show_filter && !MvpMatchesFilter(slot, state.filter.data())) {
+    if (!MvpRowListed(slot, state.look, state.filter.data())) {
       continue;
     }
     rows.push_back(index);
@@ -387,6 +411,9 @@ void DrawRow(MvpTrackerWindowState& state, const MvpTrackerView& view, const Mvp
   ImGui::TableNextRow(ImGuiTableRowFlags_None, row_height);
   ImGui::PushID("slot");
   ImGui::PushID(static_cast<int>(slot.slot_id));
+  if (slot.ignored) {
+    ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * kMvpIgnoredRowAlpha);
+  }
 
   // LE RANG VISÉ : amené à l'écran une seule fois, puis teinté quelques
   // secondes. ⚠ L'ÂGE SE TESTE AVANT DE DÉFILER : une demande périmée ne fait
@@ -438,6 +465,9 @@ void DrawRow(MvpTrackerWindowState& state, const MvpTrackerView& view, const Mvp
   ImGui::TableSetColumnIndex(kMvpColumnSource);
   DrawSource(state, slot, now_s, art);
 
+  if (slot.ignored) {
+    ImGui::PopStyleVar();
+  }
   ImGui::PopID();
   ImGui::PopID();
 }
@@ -457,12 +487,19 @@ void DrawAfterTable(MvpTrackerWindowState& state, const MvpTrackerView& view,
                     !slot->map.empty(),
       .carries_respawn = slot != nullptr && (slot->kill_time_s > 0 || slot->exact_respawn_s > 0),
       .named = slot != nullptr && !slot->label.empty(),
-      .map_known = slot != nullptr && !slot->map.empty()};
+      .map_known = slot != nullptr && !slot->map.empty(),
+      .ignore_entry = slot == nullptr ? nullptr
+                      : slot->ignored ? core::Tr("Ne plus ignorer ce MVP")
+                                      : core::Tr("Ignorer ce MVP")};
   const ChatLinkAsk asked = DrawChatLinkMenu(
       "##mvp_link_menu", ChatLinkKind::kMonster, slot != nullptr ? slot->link_mob_id : 0U,
       state.menu_slot, slot != nullptr ? slot->label : std::string_view(), view.link_facts, nullptr,
       &facts);
-  if (asked.gesture != ChatLinkGesture::kNothing) {
+  if (asked.gesture == ChatLinkGesture::kToggleMvpIgnored) {
+    // Une liste du joueur, pas un geste de lien : il ne quitte pas le carnet.
+    action.ignore_slot = slot != nullptr ? slot->slot_id : kMvpNoSlotView;
+    action.ignore_on = slot != nullptr && !slot->ignored;
+  } else if (asked.gesture != ChatLinkGesture::kNothing) {
     action.name_link = asked;
   }
   if (state.open_manual_popup) {
@@ -508,10 +545,13 @@ void DrawTable(MvpTrackerWindowState& state, const MvpTrackerView& view, const S
   }
   if (state.look.show_filter) {
     DrawFilter(state, art);
+  }
+  DrawIgnoredToggle(state, view, state.look.show_filter, art, action);
+  if (state.look.show_filter) {
     // Une table vide sous un filtre semblerait cassée : on dit qu'elle est vide.
     const std::string_view filter = state.filter.data();
     if (!filter.empty() && std::ranges::none_of(view.slots, [&](const MvpSlotView& slot) {
-          return MvpMatchesFilter(slot, filter);
+          return MvpRowListed(slot, state.look, filter);
         })) {
       ImGui::TextDisabled("%s", core::Tr("Aucun résultat."));
     }

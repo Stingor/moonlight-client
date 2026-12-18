@@ -27,6 +27,7 @@ constexpr const char* kShowSpritesKey = "mvp_tracker_show_sprites";
 constexpr const char* kAnimateSpritesKey = "mvp_tracker_animate_sprites";
 constexpr const char* kShowFilterKey = "mvp_tracker_show_filter";
 constexpr const char* kShowDelayKey = "mvp_tracker_show_delay";
+constexpr const char* kShowIgnoredKey = "mvp_tracker_show_ignored";
 constexpr const char* kLineSpriteKey = "mvp_tracker_line_sprite";
 constexpr const char* kLineTextKey = "mvp_tracker_line_text";
 constexpr const char* kLineBackgroundKey = "mvp_tracker_line_background";
@@ -106,6 +107,14 @@ bool MvpTrackerOptions::SetShowDelay(bool shown) noexcept {
   return true;
 }
 
+bool MvpTrackerOptions::SetShowIgnored(bool shown) noexcept {
+  if (settings_.look.show_ignored == shown) {
+    return false;
+  }
+  settings_.look.show_ignored = shown;
+  return true;
+}
+
 void MvpTrackerOptions::Declare(SettingsFile& into) {
   into.Declare(kEnabledKey, &settings_.enabled);
   into.Declare(kAlertSoundKey, &settings_.alert_sound);
@@ -117,6 +126,7 @@ void MvpTrackerOptions::Declare(SettingsFile& into) {
   into.Declare(kAnimateSpritesKey, &settings_.look.animate_sprites);
   into.Declare(kShowFilterKey, &settings_.look.show_filter);
   into.Declare(kShowDelayKey, &settings_.look.show_delay);
+  into.Declare(kShowIgnoredKey, &settings_.look.show_ignored);
   into.Declare(kLineSpriteKey, &settings_.look.line_show_sprite);
   into.Declare(kLineTextKey, &settings_.look.line_text_color);
   into.Declare(kLineBackgroundKey, &settings_.look.line_background_color);

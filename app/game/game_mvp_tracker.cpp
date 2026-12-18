@@ -198,6 +198,7 @@ void Game::FollowMvpLink(const ro::ui::ChatLinkAsk& asked, const MvpLink& link,
     case ro::ui::ChatLinkGesture::kMobInfo:
     case ro::ui::ChatLinkGesture::kWhereIs:
     case ro::ui::ChatLinkGesture::kInviteMvp:
+    case ro::ui::ChatLinkGesture::kToggleMvpIgnored:
     case ro::ui::ChatLinkGesture::kShowImageOnce:
     case ro::ui::ChatLinkGesture::kAllowImageHost:
     case ro::ui::ChatLinkGesture::kViewImage:

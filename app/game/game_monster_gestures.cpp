@@ -138,6 +138,7 @@ void Game::FollowMonsterGesture(ro::ui::ChatLinkGesture gesture, const MonsterLi
     case ro::ui::ChatLinkGesture::kGuideToTomb:
     case ro::ui::ChatLinkGesture::kAddToMvpLog:
     case ro::ui::ChatLinkGesture::kInviteMvp:
+    case ro::ui::ChatLinkGesture::kToggleMvpIgnored:
     case ro::ui::ChatLinkGesture::kShowImageOnce:
     case ro::ui::ChatLinkGesture::kAllowImageHost:
     case ro::ui::ChatLinkGesture::kViewImage:
@@ -212,6 +213,7 @@ void Game::FollowNaviSearchLink(const ro::ui::ChatLinkAsk& asked, const NaviSear
     case ro::ui::ChatLinkGesture::kWhereIs:
     case ro::ui::ChatLinkGesture::kAddToMvpLog:
     case ro::ui::ChatLinkGesture::kInviteMvp:
+    case ro::ui::ChatLinkGesture::kToggleMvpIgnored:
     case ro::ui::ChatLinkGesture::kShowImageOnce:
     case ro::ui::ChatLinkGesture::kAllowImageHost:
     case ro::ui::ChatLinkGesture::kViewImage:

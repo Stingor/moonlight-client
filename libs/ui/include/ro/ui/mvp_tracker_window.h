@@ -66,6 +66,9 @@ struct MvpTrackerLook {
   // La colonne « Délai » : le réglage fait foi, le clic droit de l'en-tête la
   // change aussi.
   bool show_delay = false;
+  // LES MVP IGNORÉS restent dans la table. Faux : ils en sortent, et la case
+  // au-dessus de la table les y ramène.
+  bool show_ignored = false;
 };
 
 // UN RANG DU CATALOGUE, dans l'ordre du serveur. Tout est déjà composé par
@@ -90,6 +93,8 @@ struct MvpSlotView {
   // Le nom affiché, en UTF-8.
   std::string_view label;
   bool favorite = false;
+  // Le joueur l'a écarté : la table ne le montre que sur demande, en grisé.
+  bool ignored = false;
   // La fenêtre de retour, en secondes UNIX du serveur.
   bool window_known = false;
   std::int64_t window_from_s = 0;
@@ -297,6 +302,12 @@ struct MvpTrackerAction {
   bool dismiss_invite = false;
   std::uint16_t favorite_slot = kMvpNoSlotView;
   bool favorite_on = false;
+  // UN MVP IGNORÉ, ou qui cesse de l'être. Rien ne part au serveur : la liste
+  // est au joueur, sur ce poste.
+  std::uint16_t ignore_slot = kMvpNoSlotView;
+  bool ignore_on = false;
+  // La case « Montrer les ignorés » cochée ou décochée à cette image.
+  std::optional<bool> ignored_shown;
   std::uint16_t manual_slot = kMvpNoSlotView;
   std::int64_t manual_kill_time_s = 0;
   // UN GESTE SUR LE NOM D'UN RANG : genre `kMonster`, `item_id` le monstre
@@ -378,6 +389,10 @@ void DrawMvpLinkTip(const MvpLinkTip& tip);
 [[nodiscard]] std::string MvpSortWord(int sort_key);
 // Le filtre de la table : sous-chaîne sans casse du libellé ou de la carte.
 [[nodiscard]] bool MvpMatchesFilter(const MvpSlotView& slot, std::string_view filter);
+// LE RANG EST-IL DANS LA TABLE ? Le filtre, s'il est montré, et les ignorés,
+// s'ils sont cachés, l'en retirent.
+[[nodiscard]] bool MvpRowListed(const MvpSlotView& slot, const MvpTrackerLook& look,
+                                std::string_view filter);
 // LA HAUTEUR DONNÉE AU CLIPPER. ⚠ ELLE DOIT ÉGALER CELLE QUE LES CELLULES
 // OCCUPENT, sans quoi le défilement dérive.
 [[nodiscard]] float MvpTableRowHeight(bool show_sprites, const MvpTrackerView& view,

@@ -141,6 +141,9 @@ void MonsterEntries(ChatLinkAsk& asked, const MvpLinkMenuFacts* facts, std::stri
       asked.gesture = ChatLinkGesture::kShareRespawn;
     }
     GuideEntry(asked, *facts);
+    if (facts->ignore_entry != nullptr && ImGui::MenuItem(facts->ignore_entry)) {
+      asked.gesture = ChatLinkGesture::kToggleMvpIgnored;
+    }
   }
   // OÙ LE TROUVER : la fiche dit ce que c'est, la navigation dit où. Deux
   // entrées et pas une : ouvrir chez soi n'est pas poser la question à

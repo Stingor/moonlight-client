@@ -41,6 +41,7 @@ void MvpTrackerStage::SeeSaveRoot(std::filesystem::path client_root) {
   // à la main serait écrasé par une liste vide.
   lines_readable_ = LoadMvpLines(client_root_, lines_);
   ResolveLines();
+  ignored_readable_ = LoadMvpIgnored(client_root_, ignored_);
 }
 
 void MvpTrackerStage::StartSession(MvpTrackerWindows& windows) {
@@ -444,6 +445,12 @@ bool MvpTrackerStage::ApplyAnswer(const ro::ui::MvpTrackerAction& answer,
   if (answer.delay_shown.has_value()) {
     changed |= context.options.SetShowDelay(*answer.delay_shown);
   }
+  if (answer.ignored_shown.has_value()) {
+    changed |= context.options.SetShowIgnored(*answer.ignored_shown);
+  }
+  if (answer.ignore_slot != ro::ui::kMvpNoSlotView) {
+    SetIgnored(answer.ignore_slot, answer.ignore_on);
+  }
   if (answer.pin_slot != ro::ui::kMvpNoSlotView) {
     PinSlot(answer.pin_slot, answer.pin_x, answer.pin_y);
   }
@@ -594,6 +601,33 @@ void MvpTrackerStage::ResolveLines() {
     }
   }
   lines_resolved_for_ = book_.catalog_serial();
+}
+
+bool MvpTrackerStage::IsIgnored(const ro::sim::MvpSlot& slot) const {
+  return std::ranges::find(ignored_, MvpIgnoredMvp{.mob_id = slot.mob_id, .map = slot.map}) !=
+         ignored_.end();
+}
+
+void MvpTrackerStage::SetIgnored(std::uint16_t slot_id, bool ignored) {
+  const ro::sim::MvpSlot* slot = book_.FindSlot(slot_id);
+  if (slot == nullptr) {
+    return;
+  }
+  MvpIgnoredMvp key{.mob_id = slot->mob_id, .map = slot->map};
+  const auto found = std::ranges::find(ignored_, key);
+  if (ignored == (found != ignored_.end())) {
+    return;
+  }
+  if (ignored) {
+    ignored_.push_back(std::move(key));
+  } else {
+    ignored_.erase(found);
+  }
+  // Sans dossier — un banc d'essai —, ou après une lecture ratée : rien ne
+  // s'écrit.
+  if (!client_root_.empty() && ignored_readable_) {
+    static_cast<void>(SaveMvpIgnored(client_root_, ignored_));
+  }
 }
 
 void MvpTrackerStage::SaveLines() const {
