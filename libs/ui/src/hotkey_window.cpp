@@ -153,10 +153,16 @@ struct SortedRow {
 HotkeyWindowAction DrawHotkeyWindow(HotkeyWindowState& state, const HotkeyWindowView& view,
                                     const SkinArt& art) {
   HotkeyWindowAction asked;
+  if (state.capturing < 0) {
+    state.captured_elsewhere = false;
+  }
   if (!state.open) {
     // ⚠ UNE CAPTURE NE SURVIT PAS À LA FERMETURE. Laissée armée, elle avalerait
-    // la prochaine touche du jeu sans que rien à l'écran ne l'explique.
-    state.capturing = -1;
+    // la prochaine touche du jeu sans que rien à l'écran ne l'explique. Celle
+    // d'une autre fenêtre s'y montre, et c'est elle qui l'annule.
+    if (!state.captured_elsewhere) {
+      state.capturing = -1;
+    }
     return asked;
   }
 
@@ -261,6 +267,7 @@ HotkeyWindowAction DrawHotkeyWindow(HotkeyWindowState& state, const HotkeyWindow
                                         : std::string(row.key).c_str());
         if (SkinSmallButton(label.data(), art, ImVec2(-1.0F, 0.0F))) {
           state.capturing = waiting ? -1 : rank;
+          state.captured_elsewhere = false;
         }
         // Le clic droit retire, sans passer par la capture : c'est le geste le
         // plus court pour délier une action qu'on ne veut plus.

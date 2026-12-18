@@ -212,10 +212,7 @@ ro::core::Result<void> Game::Frame(std::uint32_t now_ms) {
                       .capturing = VoiceKeyCapturing(windows_.hotkeys->capturing),
                       .input_percent = voice_.input_percent(),
                       .icons = icons});
-    if (const std::optional<VoiceTalkKey> asked = voice_options.TakeTalkKeyRequest()) {
-      windows_.hotkeys->capturing = VoiceKeyCaptureRank(*asked);
-      windows_.hotkeys->robbed[0] = '\0';
-    }
+    ArmVoiceKeyCapture(voice_options, *windows_.hotkeys, windows_.options->open);
     voice_.Pump(
         VoiceFacts{.verified = handshake_.state() == ro::net::MoonclientHandshakeState::kVerified,
                    .account_id = ticket_.account.account_id,

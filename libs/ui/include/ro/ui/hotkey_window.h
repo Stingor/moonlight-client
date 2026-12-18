@@ -62,6 +62,10 @@ struct HotkeyWindowState {
   // c'est elle qui, la voyant posée, détourne la prochaine touche vers la table
   // au lieu de la laisser déclencher une action.
   int capturing = -1;
+  // La capture a été armée hors de cette fenêtre — la page Son des options :
+  // la fenêtre fermée ne l'annule pas, c'est à celle qui l'a armée d'en
+  // répondre. Retombe d'elle-même dès qu'aucune capture n'est en cours.
+  bool captured_elsewhere = false;
   // 🔴 À QUI LA DERNIÈRE TOUCHE POSÉE A ÉTÉ PRISE, déjà en phrase. Vide quand
   // rien n'a été repris.
   //

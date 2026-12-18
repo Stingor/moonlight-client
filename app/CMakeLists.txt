@@ -117,10 +117,11 @@ target_include_directories(moonclient_map_sign PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 # LES RÉGLAGES DE LA VOIX, en bibliothèque : le choix d'un appareil débranché
 # ou disparu ne se voit qu'avec le casque à la main.
 add_library(moonclient_voiceoptions STATIC
-    options/voice_options.cpp)
+    options/voice_options.cpp
+    voice/voice_keys.cpp)
 
 target_link_libraries(moonclient_voiceoptions
-    PUBLIC ro_ui moonclient_settings
+    PUBLIC ro_ui moonclient_settings moonclient_hotkeys
     PRIVATE ro_core ro_warnings)
 
 target_include_directories(moonclient_voiceoptions PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -2264,7 +2265,6 @@ add_executable(moonclient
     character/skill_book_view.cpp
     world/screen_overlays.cpp
     voice/voice_marks.cpp
-    voice/voice_keys.cpp
     world/selection_marker.cpp
     world/target_hud_view.cpp
     world/status_portrait_view.cpp

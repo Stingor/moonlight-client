@@ -5,6 +5,8 @@
 #include <optional>
 #include <string>
 
+#include "ro/ui/hotkey_window.h"
+
 #include "input/hotkeys.h"
 #include "options/voice_options.h"
 
@@ -37,5 +39,10 @@ struct VoiceKeys {
 // touche de la voix, et la touche qu'un rang désigne, s'il en désigne une.
 [[nodiscard]] int VoiceKeyCaptureRank(VoiceTalkKey key);
 [[nodiscard]] std::optional<VoiceTalkKey> VoiceKeyCapturing(int capture_rank);
+
+// LA PAGE SON ARME LA CAPTURE DES RACCOURCIS, fenêtre des raccourcis fermée
+// comprise, et la capture tombe quand la page n'est plus montrée : plus rien
+// ne dirait alors que la prochaine touche lui est destinée.
+void ArmVoiceKeyCapture(VoiceOptions& page, ro::ui::HotkeyWindowState& hotkeys, bool page_shown);
 
 }  // namespace moonclient

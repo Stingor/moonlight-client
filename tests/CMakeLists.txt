@@ -797,6 +797,7 @@ add_executable(ro_tests
     ui/status_bar_test.cpp
     ui/damage_meter_window_test.cpp
     ui/skin_popup_test.cpp
+    ui/hotkey_window_capture_test.cpp
     ui/entity_menu_draw_test.cpp
     ui/entry_queue_window_test.cpp
     ui/item_link_cell_test.cpp

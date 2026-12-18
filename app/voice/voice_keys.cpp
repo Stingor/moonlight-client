@@ -39,4 +39,16 @@ std::optional<VoiceTalkKey> VoiceKeyCapturing(int capture_rank) {
   return std::nullopt;
 }
 
+void ArmVoiceKeyCapture(VoiceOptions& page, ro::ui::HotkeyWindowState& hotkeys, bool page_shown) {
+  if (const std::optional<VoiceTalkKey> asked = page.TakeTalkKeyRequest()) {
+    hotkeys.capturing = VoiceKeyCaptureRank(*asked);
+    hotkeys.captured_elsewhere = true;
+    hotkeys.robbed[0] = '\0';
+  }
+  if (hotkeys.captured_elsewhere && !page_shown) {
+    hotkeys.capturing = -1;
+    hotkeys.captured_elsewhere = false;
+  }
+}
+
 }  // namespace moonclient

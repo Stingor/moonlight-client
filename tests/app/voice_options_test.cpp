@@ -10,6 +10,11 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "ro/ui/hotkey_window.h"
+#include "ro/ui/skin_art.h"
+
+#include "voice/voice_keys.h"
+
 using moonclient::VoiceOptions;
 using moonclient::VoiceRow;
 using moonclient::VoiceRowId;
@@ -217,4 +222,26 @@ TEST_CASE("Voix : l'appui minimal vaut 300 ms, et se borne", "[voice][options]")
   asked.value = 5000.0F;
   CHECK(options.Change(asked));
   CHECK(options.settings().press_ms == moonclient::kVoiceMostPressMs);
+}
+
+TEST_CASE("Voix : la touche demandée depuis la page Son s'attend fenêtre des raccourcis fermée",
+          "[voice][options]") {
+  using moonclient::VoiceTalkKey;
+  VoiceOptions options;
+  ro::ui::HotkeyWindowState hotkeys;
+  const ro::ui::SkinArt art;
+  Pick(options, VoiceRow::kTalkKey, 0);
+  moonclient::ArmVoiceKeyCapture(options, hotkeys, true);
+  const int waited = moonclient::VoiceKeyCaptureRank(VoiceTalkKey::kDefault);
+  REQUIRE(hotkeys.capturing == waited);
+
+  // L'IMAGE SUIVANTE DESSINE LA FENÊTRE FERMÉE : la capture tient.
+  static_cast<void>(ro::ui::DrawHotkeyWindow(hotkeys, ro::ui::HotkeyWindowView{}, art));
+  moonclient::ArmVoiceKeyCapture(options, hotkeys, true);
+  CHECK(hotkeys.capturing == waited);
+
+  // La page fermée, plus rien ne la montre : elle tombe.
+  moonclient::ArmVoiceKeyCapture(options, hotkeys, false);
+  CHECK(hotkeys.capturing < 0);
+  CHECK_FALSE(hotkeys.captured_elsewhere);
 }
