@@ -1746,6 +1746,10 @@ quests:
     region: "prt_q"
     giver: {name: "Eryus", map: "prt_q", x: 231, y: 310}
     steps: [5468]
+  5470:
+    region: "moc_para01"
+    giver: {name: "Secretary Governor", map: "moc_para01", x: 53, y: 32}
+    steps: [5470]
   5727:
     region: "einbech"
     giver: {name: "Arivero Yurhik", map: "rebel_in", x: 78, y: 66}
@@ -6545,6 +6549,10 @@ quests:
     region: "prontera"
     giver: {name: "Dylan", map: "prt_pri00", x: 61, y: 136}
     steps: [12369]
+  12370:
+    region: "moc_para01"
+    giver: {name: "City Merchant Union Manager", map: "moc_para01", x: 53, y: 34}
+    steps: [12370]
   12374:
     region: "einbroch"
     giver: {name: "Julian", map: "ein_fild04", x: 281, y: 337}
