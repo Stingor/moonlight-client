@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <span>
 #include <string>
 #include <vector>
@@ -227,6 +228,53 @@ TEST_CASE("Lumière d'un effet : un lot de quads du monde éclaire depuis son ce
   // Blanc, à pleine intensité.
   CHECK(lights[0].color.r == Approx(ro::render::kEffectLightGain));
   CHECK(lights[0].color.g == Approx(lights[0].color.r));
+}
+
+TEST_CASE("Lumière d'un effet : les cases d'une même unité au sol n'éclairent qu'une fois",
+          "[render][effect]") {
+  const ro::formats::Image texture = Image(kHalf, {255, 255, 255});
+  const std::string path = "effect/ring.bmp";
+  // Une case de cinq unités, en quad couché au sol, posée en `cell_x`, `cell_z`.
+  constexpr float kCell = 5.0F;
+  const auto cell_quad = [](int cell_x, int cell_z) {
+    ro::render::EffectWorldQuad quad;
+    const float x = static_cast<float>(cell_x) * kCell;
+    const float z = static_cast<float>(cell_z) * kCell;
+    quad.corners = {glm::vec3(x, 0.0F, z), glm::vec3(x + kCell, 0.0F, z),
+                    glm::vec3(x + kCell, 0.0F, z + kCell), glm::vec3(x, 0.0F, z + kCell)};
+    quad.blend_source = ro::render::kEffectRenderBlendSourceAlpha;
+    quad.blend_destination = ro::render::kEffectRenderBlendOne;
+    return quad;
+  };
+  // La croix de Magnus Exorcismus : sept de large sur trois rangées, trois de
+  // large sur deux rangées de chaque côté — trente-trois cases.
+  std::vector<ro::render::EffectWorldQuad> quads;
+  constexpr int kArm = 3;
+  for (int row = -kArm; row <= kArm; ++row) {
+    const int half_width = std::abs(row) <= 1 ? kArm : 1;
+    for (int column = -half_width; column <= half_width; ++column) {
+      quads.push_back(cell_quad(column, row));
+    }
+  }
+  REQUIRE(quads.size() == 33);
+  // Une seconde unité, bien au-delà de la portée de la première.
+  constexpr int kFarCell = 100;
+  quads.push_back(cell_quad(kFarCell, 0));
+  std::vector<ro::render::DrawnWorldQuads> lots;
+  for (const ro::render::EffectWorldQuad& quad : quads) {
+    lots.push_back(ro::render::DrawnWorldQuads{
+        .quads = std::span(&quad, 1), .texture_path = &path, .texture = &texture});
+  }
+
+  ro::render::TextureGlowCache glows;
+  std::vector<PointLight> lights;
+  EffectLightsOf({}, lots, ro::render::BillboardBasis(), glows, lights);
+  REQUIRE(lights.size() == 2);
+  // La croix éclaire depuis son centre, sous le plafond d'UNE lumière.
+  CHECK(lights[0].world_position.x == Approx(kCell / 2.0F));
+  CHECK(lights[0].world_position.z == Approx(kCell / 2.0F));
+  CHECK(lights[0].color.r <= Approx(ro::render::kEffectLightPeak));
+  CHECK(lights[1].world_position.x == Approx(kFarCell * kCell + kCell / 2.0F));
 }
 
 TEST_CASE("Jeu de l'image : le document d'abord, tout entier, puis les effets les plus proches",

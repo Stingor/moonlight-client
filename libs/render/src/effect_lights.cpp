@@ -69,6 +69,18 @@ class GlowSum {
   // que d'une somme qui n'est pas vide.
   [[nodiscard]] glm::vec3 Centre() const noexcept { return weighted_centre_ / weight_; }
   [[nodiscard]] float HalfSize() const noexcept { return weighted_size_ / weight_; }
+  // La portée de la lumière qu'elle émettrait.
+  [[nodiscard]] float RangeWorld() const noexcept {
+    return std::clamp(HalfSize() * kEffectLightRangePerSize, kEffectLightMinRangeWorld,
+                      kEffectLightMaxRangeWorld);
+  }
+
+  void Merge(const GlowSum& other) {
+    emission_ += other.emission_;
+    weighted_centre_ += other.weighted_centre_;
+    weighted_size_ += other.weighted_size_;
+    weight_ += other.weight_;
+  }
 
   void Emit(std::vector<PointLight>& out) const {
     glm::vec3 color = emission_ * kEffectLightGain;
@@ -79,13 +91,11 @@ class GlowSum {
     if (brightest > kEffectLightPeak) {
       color *= kEffectLightPeak / brightest;
     }
-    out.push_back(
-        PointLight{.world_position = weighted_centre_ / weight_,
-                   .color = color,
-                   .range_world = std::clamp(weighted_size_ / weight_ * kEffectLightRangePerSize,
-                                             kEffectLightMinRangeWorld, kEffectLightMaxRangeWorld),
-                   .shadow_depth = kEffectShadowDepth,
-                   .shadow_spread = kEffectShadowSpread});
+    out.push_back(PointLight{.world_position = Centre(),
+                             .color = color,
+                             .range_world = RangeWorld(),
+                             .shadow_depth = kEffectShadowDepth,
+                             .shadow_spread = kEffectShadowSpread});
   }
 
  private:
@@ -94,6 +104,58 @@ class GlowSum {
   float weighted_size_ = 0.0F;
   float weight_ = 0.0F;
 };
+
+// LES LUMIÈRES QUI TOMBENT DANS LA PORTÉE L'UNE DE L'AUTRE SE FONDENT, de
+// proche en proche : les cases d'une même unité au sol — les trente-trois de la
+// croix de Magnus Exorcismus — et le fichier joué en leur centre n'éclairent
+// qu'une fois, sous un seul plafond, au lieu de s'additionner sur le sol
+// jusqu'au blanc. Chaque groupe est émis dans `out`.
+//
+// ⚠ DEUX FICHIERS NE SE FONDENT JAMAIS : les torches d'une carte passent par la
+// même porte, et un couloir de torches n'éclairerait plus que de son milieu. Un
+// lien demande au moins un lot du monde — les rangs à partir de
+// `first_world_lot`.
+void EmitJoined(const std::vector<GlowSum>& sums, std::size_t first_world_lot,
+                std::vector<PointLight>& out) {
+  // Le représentant du groupe de chaque lumière, à chemins raccourcis.
+  std::vector<std::size_t> root(sums.size());
+  for (std::size_t rank = 0; rank < root.size(); ++rank) {
+    root[rank] = rank;
+  }
+  const auto find = [&root](std::size_t rank) {
+    while (root[rank] != rank) {
+      root[rank] = root[root[rank]];
+      rank = root[rank];
+    }
+    return rank;
+  };
+  for (std::size_t first = 0; first < sums.size(); ++first) {
+    // Le second rang dépasse le premier : un lien entre fichiers seuls est un
+    // second rang sous `first_world_lot`.
+    for (std::size_t second = std::max(first + 1, first_world_lot); second < sums.size();
+         ++second) {
+      const float reach = std::max(sums[first].RangeWorld(), sums[second].RangeWorld());
+      if (glm::distance(sums[first].Centre(), sums[second].Centre()) <= reach) {
+        root[find(second)] = find(first);
+      }
+    }
+  }
+  // Un groupe se range au rang de sa première lumière : l'ordre des effets.
+  std::vector<GlowSum> joined;
+  std::vector<std::size_t> slot_of_root(sums.size(), sums.size());
+  for (std::size_t rank = 0; rank < sums.size(); ++rank) {
+    const std::size_t group = find(rank);
+    if (slot_of_root[group] == sums.size()) {
+      slot_of_root[group] = joined.size();
+      joined.push_back(sums[rank]);
+      continue;
+    }
+    joined[slot_of_root[group]].Merge(sums[rank]);
+  }
+  for (const GlowSum& light : joined) {
+    light.Emit(out);
+  }
+}
 
 // UNE COUCHE ASSOMBRIE N'ÉCLAIRE PLUS : elle se peint en fumée, en alpha, et ne
 // s'ajoute plus au fond.
@@ -177,6 +239,7 @@ const TextureGlow& TextureGlowCache::Of(const std::string& path, const formats::
 void EffectLightsOf(std::span<const DrawnEffect> effects,
                     std::span<const DrawnWorldQuads> world_lots, const BillboardBasis& basis,
                     TextureGlowCache& glows, std::vector<PointLight>& out) {
+  std::vector<GlowSum> lights;
   std::vector<EffectQuad> quads;
   for (const DrawnEffect& drawn : effects) {
     if (drawn.effect == nullptr || Darkened(drawn.dye)) {
@@ -204,8 +267,11 @@ void EffectLightsOf(std::span<const DrawnEffect> effects,
       sum.Add(LayerOf(glow, quad.tint, drawn.alpha, BillboardCorners(pixels, anchor, basis),
                       drawn.dye));
     }
-    sum.Emit(out);
+    if (!sum.empty()) {
+      lights.push_back(sum);
+    }
   }
+  const std::size_t first_world_lot = lights.size();
   for (const DrawnWorldQuads& lot : world_lots) {
     if (lot.texture == nullptr || lot.texture_path == nullptr || lot.texture->empty() ||
         Darkened(lot.dye)) {
@@ -225,8 +291,11 @@ void EffectLightsOf(std::span<const DrawnEffect> effects,
       }
       sum.Add(LayerOf(glow, quad.tint, 1.0F, quad.corners, lot.dye));
     }
-    sum.Emit(out);
+    if (!sum.empty()) {
+      lights.push_back(sum);
+    }
   }
+  EmitJoined(lights, first_world_lot, out);
 }
 
 bool SpriteGlowCache::KeyOrder::operator()(const SpriteImageKey& left,

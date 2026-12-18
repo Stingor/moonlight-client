@@ -118,6 +118,10 @@ inline constexpr float kEffectLightMinStrength = 0.05F;
 // `effects` : les fichiers `.str`, en panneaux que `basis` dresse face à la
 // caméra. `world_lots` : les quads du monde des nœuds et des méthodes nommées,
 // une lumière par lot.
+//
+// UNE LUMIÈRE QUI TOMBE DANS LA PORTÉE D'UNE AUTRE S'Y FOND, sous un seul
+// plafond : les trente-trois cases de Magnus Exorcismus éclairent comme un seul
+// sort, au lieu de prendre toutes les places et de blanchir le sol.
 void EffectLightsOf(std::span<const DrawnEffect> effects,
                     std::span<const DrawnWorldQuads> world_lots, const BillboardBasis& basis,
                     TextureGlowCache& glows, std::vector<PointLight>& out);
