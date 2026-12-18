@@ -34,6 +34,7 @@ jobs:
   # Les Peco Peco, sur leurs deux pattes.
   13: {size: 140}    # Knight
   21: {size: 140}    # Crusader
+  658: {sprite: "4_coco", gait: legs, size: 60}
   4014: {size: 140}  # Lord Knight
   4022: {size: 140}  # Paladin
   4036: {size: 100}  # Baby Knight
@@ -54,6 +55,8 @@ jobs:
 #     poring: {size: 110}
 #   monsters:
 #     1039: {gait: feet, size: 220}
-sprites: {}
+sprites: {
+     4_coco: {size: 20}
+}
 
 monsters: {}
