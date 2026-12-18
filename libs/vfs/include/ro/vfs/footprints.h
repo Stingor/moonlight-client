@@ -59,7 +59,8 @@ class FootprintTable {
   [[nodiscard]] core::Result<void> ReadEdited(std::string_view yaml_text);
   [[nodiscard]] core::Result<void> ReadMonsters(std::string_view yaml_text);
 
-  // `player` : cette classe est un métier de joueur.
+  // `player` : cette classe est un métier de joueur. Une classe que la table calculée
+  // ne connaît pas comme monstre est un PNJ : `jobs` la nomme aussi.
   [[nodiscard]] Footprint Of(std::uint32_t job, bool player) const;
 
  private:

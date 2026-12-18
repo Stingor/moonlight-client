@@ -14,7 +14,9 @@
 #    none   rien : il vole, il flotte
 #
 #  players  tous les métiers des joueurs
-#  jobs     un métier en particulier, par son numéro ; ici, les montures
+#  jobs     une classe en particulier, par son numéro : un métier de joueur (ici, les
+#           montures) ou un PNJ (le numéro de son sprite) ; elle l'emporte sur players
+#           ou npcs
 #  npcs     les PNJ qui marchent
 #  sprites  tous les monstres qui portent ce sprite, sans « .spr », en minuscules
 #  monsters un seul monstre, par son identifiant ; il l'emporte sur son sprite
@@ -34,7 +36,6 @@ jobs:
   # Les Peco Peco, sur leurs deux pattes.
   13: {size: 140}    # Knight
   21: {size: 140}    # Crusader
-  658: {sprite: "4_coco", gait: legs, size: 60}
   4014: {size: 140}  # Lord Knight
   4022: {size: 140}  # Paladin
   4036: {size: 100}  # Baby Knight
@@ -49,14 +50,14 @@ jobs:
   # Les Mado Gears.
   4086: {size: 190}  # Mechanic
   4087: {size: 190}  # Mechanic (trans.)
+  # Les PNJ.
+  658: {gait: legs, size: 60}  # Tic (npcq_tic)
 
 # Exemple : tous les Porings au sol plus lourds, et un Baphomet plus grand.
 #   sprites:
 #     poring: {size: 110}
 #   monsters:
 #     1039: {gait: feet, size: 220}
-sprites: {
-     4_coco: {size: 20}
-}
+sprites: {}
 
 monsters: {}

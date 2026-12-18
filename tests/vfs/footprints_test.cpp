@@ -19,6 +19,7 @@ constexpr std::uint32_t kSantaPoring = 1062;
 constexpr std::uint32_t kLordKnightOnPeco = 4014;
 constexpr std::uint32_t kHighWizard = 4010;
 constexpr std::uint32_t kKafra = 112;
+constexpr std::uint32_t kWalkingNpc = 658;
 
 constexpr std::string_view kMonsters = R"(
 version: 1
@@ -32,6 +33,7 @@ players: {gait: feet, size: 100}
 npcs: {size: 90}
 jobs:
   4014: {size: 140}
+  658: {gait: legs}
 sprites:
   poring: {size: 110}
 monsters:
@@ -53,6 +55,8 @@ TEST_CASE("Pas dans la neige : la table éditée l'emporte, ligne à ligne", "[v
   CHECK(table.Of(kHighWizard, true) == Footprint());
   CHECK(table.Of(kLordKnightOnPeco, true) == Footprint{.gait = Gait::kFeet, .size = 1.4F});
   CHECK(table.Of(kKafra, false) == Footprint{.gait = Gait::kFeet, .size = 0.9F});
+  // Un PNJ nommé dans `jobs` change son allure et garde la taille des PNJ.
+  CHECK(table.Of(kWalkingNpc, false) == Footprint{.gait = Gait::kLegs, .size = 0.9F});
 }
 
 TEST_CASE("Pas dans la neige : une faute se refuse et ne change rien", "[vfs][footprints]") {

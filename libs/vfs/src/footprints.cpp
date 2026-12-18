@@ -151,7 +151,11 @@ Footprint FootprintTable::Of(std::uint32_t job, bool player) const {
       print = alike->second.Over(print);
     }
   } else {
+    // UN PNJ : sa classe dans `jobs` l'emporte sur la ligne commune.
     print = npcs_.Over(print);
+    if (const auto own = jobs_.find(job); own != jobs_.end()) {
+      print = own->second.Over(print);
+    }
   }
   const auto own = overrides_.find(job);
   return own != overrides_.end() ? own->second.Over(print) : print;
