@@ -86519,7 +86519,7 @@ Body:
     Locations: {Armor: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bStr,2; bonus bMaxHPrate,2*(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bStr,2; bonus bMaxHPrate,2*(.@r/2); }
   - Id: 15153
     AegisName: Unity_Mantle
     Name: "Unity Mantle [1]"
@@ -86532,7 +86532,7 @@ Body:
     Locations: {Armor: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bAgi,2; bonus bFlee,3*(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bAgi,2; bonus bFlee,3*(.@r/2); }
   - Id: 15154
     AegisName: Unity_Suit
     Name: "Unity Suit [1]"
@@ -86545,7 +86545,7 @@ Body:
     Locations: {Armor: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bDex,2; bonus bCritical,2*(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bDex,2; bonus bCritical,2*(.@r/2); }
   - Id: 15155
     AegisName: Unity_Robe
     Name: "Unity Robe [1]"
@@ -86558,7 +86558,7 @@ Body:
     Locations: {Armor: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bInt,2; bonus bUseSPrate,-(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bInt,2; bonus bUseSPrate,-(.@r/2); }
   - Id: 15156
     AegisName: Elegant_Doram_Suit
     Name: "Elegant Doram Suit [1]"
@@ -110732,7 +110732,7 @@ Body:
     Locations: {Garment: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bMaxHPrate,2*(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bMaxHPrate,2*(.@r/2); }
   - Id: 20781
     AegisName: Unity_AGI_Manteau
     Name: "Unity AGI Manteau [1]"
@@ -110745,7 +110745,7 @@ Body:
     Locations: {Garment: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bFlee,3*(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bFlee,3*(.@r/2); }
   - Id: 20782
     AegisName: Unity_INT_Muffler
     Name: "Unity INT Muffler [1]"
@@ -110758,7 +110758,7 @@ Body:
     Locations: {Garment: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bUseSPrate,-(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bUseSPrate,-(.@r/2); }
   - Id: 20783
     AegisName: Hero_Cape
     Name: "Hero Cape [1]"
@@ -110784,7 +110784,7 @@ Body:
     Locations: {Garment: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bCritical,2*(.@r/2); }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bCritical,2*(.@r/2); }
   - Id: 20788
     AegisName: Private_Doram_Manteau
     Name: "Private Doram Manteau [1]"
@@ -112557,7 +112557,7 @@ Body:
     Locations: {Shoes: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bStr,.@r/2; }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bStr,.@r/2; }
   - Id: 22079
     AegisName: Unity_AGI_Boots
     Name: "Unity AGI Boots [1]"
@@ -112570,7 +112570,7 @@ Body:
     Locations: {Shoes: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bAgi,.@r/2; }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bAgi,.@r/2; }
   - Id: 22080
     AegisName: Unity_DEX_Boots
     Name: "Unity DEX Boots [1]"
@@ -112583,7 +112583,7 @@ Body:
     Locations: {Shoes: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bDex,.@r/2; }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bDex,.@r/2; }
   - Id: 22081
     AegisName: Unity_INT_Boots
     Name: "Unity INT Boots [1]"
@@ -112596,7 +112596,7 @@ Body:
     Locations: {Shoes: true}
     Refineable: true
     Script: |
-      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,4; bonus bInt,.@r/2; }
+      .@r = getrefine(); if(BaseLevel<100) { bonus2 bExpAddRace,RC_All,10; bonus bInt,.@r/2; }
   - Id: 22082
     AegisName: Polyhedron_Shoes
     Name: "Polyhedron Shoes [1]"
@@ -115575,6 +115575,11 @@ Body:
   - Id: 25049
     AegisName: Basilac_Clam
     Name: Basilac Clam
+  - Id: 25051
+    AegisName: Union_Token
+    Name: Union Insignia
+    Buy: 1
+    Trade: {NoDrop: true, NoTrade: true, NoCart: true, NoStorage: true, NoGuildStorage: true, NoMail: true, NoAuction: true}
   - Id: 25087
     AegisName: Old_Doll
     Name: Old Doll
