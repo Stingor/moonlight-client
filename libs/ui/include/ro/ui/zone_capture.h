@@ -83,6 +83,9 @@ inline constexpr std::array<int, 3> kVideoLimitsMb = {10, 20, 50};
 inline constexpr int kUsualVideoLimitMb = 20;
 inline constexpr std::size_t kVideoBytesPerMb = 1'000'000;
 
+// LE SON D'UNE VIDÉO, en AAC : le débit d'une musique écoutée sans y penser.
+inline constexpr std::uint32_t kVideoSoundBitsPerSecond = 128'000;
+
 enum class VideoQuality : std::uint8_t { kLight, kUsual, kFine };
 inline constexpr int kVideoQualities = 3;
 
@@ -95,6 +98,8 @@ struct ZoneCaptureSettings {
   int start_delay_seconds = 3;
   // Une vidéo MP4 au lieu d'un GIF, et ses réglages à elle.
   bool video = false;
+  // Le son du jeu dans la vidéo.
+  bool video_sound = true;
   int video_limit_mb = kUsualVideoLimitMb;
   int video_quality = static_cast<int>(VideoQuality::kUsual);
   int video_frames_per_second = 30;
@@ -173,9 +178,12 @@ struct ZoneCaptureSettings {
       std::clamp(pixels_per_second * kBitsPerThousandPixels[quality] / 1000U, kLeast, kMost));
 }
 
-// La durée qu'une vidéo tiendra à peu près. Une scène calme dure davantage.
+// La durée qu'une vidéo tiendra à peu près, son compris. Une scène calme dure
+// davantage.
 [[nodiscard]] constexpr int VideoSeconds(const ZoneCaptureSettings& how) noexcept {
-  return static_cast<int>(VideoLimitBytes(how) * 8U / VideoBitsPerSecond(how));
+  const std::size_t bits_per_second =
+      VideoBitsPerSecond(how) + (how.video_sound ? kVideoSoundBitsPerSecond : 0U);
+  return static_cast<int>(VideoLimitBytes(how) * 8U / bits_per_second);
 }
 
 // ── CE QUE L'INTERFACE MONTRE ───────────────────────────────────────────────

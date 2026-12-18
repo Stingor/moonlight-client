@@ -151,10 +151,11 @@ target_include_directories(moonclient_screenshot PUBLIC ${CMAKE_CURRENT_SOURCE_D
 # client. `mfuuid` ne porte que des identifiants.
 add_library(moonclient_video STATIC
     capture/mp4_writer.cpp
+    capture/stereo_sound.cpp
     capture/video_encoder.cpp)
 
 target_link_libraries(moonclient_video
-    PUBLIC ro_core ro_formats
+    PUBLIC ro_audio ro_core ro_formats
     PRIVATE ro_warnings)
 
 if(WIN32)

@@ -5,13 +5,16 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <memory>
 #include <mutex>
 #include <thread>
 #include <vector>
 
+#include "ro/audio/sound_tap.h"
 #include "ro/formats/image.h"
 
 #include "capture/mp4_writer.h"
+#include "capture/stereo_sound.h"
 
 namespace moonclient {
 
@@ -21,9 +24,16 @@ namespace moonclient {
 // s'empiler des images de plusieurs mégaoctets jusqu'à épuiser la mémoire. Une
 // image refusée n'est qu'une image sautée : chacune porte son heure, la vidéo
 // garde donc la bonne vitesse.
+//
+// 🔴 LE SON NE MANQUE JAMAIS DERRIÈRE LES IMAGES. Un mélange qui se tait — le
+// périphérique débranché, la fenêtre en veille — laisserait la piste de son
+// s'arrêter là, et un lecteur couperait la vidéo avec elle : on comble de
+// silence ce qui manque.
 class VideoEncoder {
  public:
-  explicit VideoEncoder(const Mp4Plan& plan);
+  // `heard` : la prise sur le mélange, déjà à l'écoute, quand le plan porte du
+  // son ; nulle sinon.
+  VideoEncoder(const Mp4Plan& plan, std::shared_ptr<ro::audio::SoundTap> heard);
   VideoEncoder(const VideoEncoder&) = delete;
   VideoEncoder& operator=(const VideoEncoder&) = delete;
   VideoEncoder(VideoEncoder&&) = delete;
@@ -54,8 +64,14 @@ class VideoEncoder {
   };
   void Run();
   void Encode();
+  // Relève la prise et encode ce qu'elle a recueilli, puis comble de silence
+  // jusqu'à `video_ms` moins `slack_ms`.
+  [[nodiscard]] bool CatchUpSound(Mp4Writer& writer, std::uint64_t slack_ms);
 
   Mp4Plan plan_;
+  std::shared_ptr<ro::audio::SoundTap> heard_;
+  StereoSound stereo_;
+  std::vector<std::int16_t> sound_;
   std::mutex lock_;
   std::condition_variable wake_;
   std::deque<Waiting> queue_;

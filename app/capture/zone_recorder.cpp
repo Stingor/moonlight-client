@@ -21,6 +21,10 @@ namespace {
 // suivante.
 constexpr std::uint32_t kMessageMs = 3000;
 
+// Le son que la prise garde entre deux relevés du fil d'encodage, qui passe
+// toutes les quelques images.
+constexpr int kHeardSeconds = 2;
+
 // Le délai d'une image, en centièmes de seconde — l'unité du format.
 [[nodiscard]] int DelayOf(int frames_per_second) {
   return std::max(ro::formats::kFastestGifDelayCs, 100 / std::max(1, frames_per_second));
@@ -114,17 +118,32 @@ bool ZoneRecorder::ArmVideo() {
   stream_ = std::move(*stream);
   video_first_ = ro::formats::Image();
   video_limit_bytes_ = ro::ui::VideoLimitBytes(how_);
-  video_ =
-      std::make_unique<VideoEncoder>(Mp4Plan{.width = out.width,
-                                             .height = out.height,
-                                             .frames_per_second = how_.video_frames_per_second,
-                                             .bits_per_second = ro::ui::VideoBitsPerSecond(how_),
-                                             .largest_bytes = video_limit_bytes_});
+  heard_ = how_.video_sound && audio_ != nullptr ? audio_->sound_tap() : nullptr;
+  if (heard_ != nullptr && heard_->rate_hz() <= 0) {
+    heard_.reset();
+  }
+  if (how_.video_sound && heard_ == nullptr) {
+    // EN ALERTE : la vidéo part quand même, et le joueur l'entendra muette.
+    ro::core::LogWarning("vidéo sans son : aucun périphérique audio n'est ouvert");
+  }
+  video_ = std::make_unique<VideoEncoder>(
+      Mp4Plan{.width = out.width,
+              .height = out.height,
+              .frames_per_second = how_.video_frames_per_second,
+              .bits_per_second = ro::ui::VideoBitsPerSecond(how_),
+              .largest_bytes = video_limit_bytes_,
+              .sound_rate_hz = heard_ != nullptr ? AacRateFor(heard_->rate_hz()) : 0,
+              .sound_bits_per_second = ro::ui::kVideoSoundBitsPerSecond},
+      heard_);
   interval_ms_ = static_cast<std::uint32_t>(std::max(1, 1000 / how_.video_frames_per_second));
   return true;
 }
 
 void ZoneRecorder::DropVideo() {
+  if (heard_ != nullptr) {
+    heard_->End();
+    heard_.reset();
+  }
   video_.reset();
   stream_.reset();
   video_first_ = ro::formats::Image();
@@ -159,6 +178,11 @@ bool ZoneRecorder::ArmGif() {
 void ZoneRecorder::Start(std::uint32_t now_ms) {
   phase_ = ro::ui::ZoneCapturePhase::kRecording;
   next_grab_ms_ = now_ms;
+  // 🔴 À L'INSTANT DE LA PREMIÈRE PRISE : le son recueilli dès maintenant tombe
+  // à l'heure de la première image.
+  if (heard_ != nullptr) {
+    heard_->Begin(kHeardSeconds);
+  }
 }
 
 void ZoneRecorder::ToggleRecording(std::uint32_t now_ms) {
@@ -202,6 +226,9 @@ void ZoneRecorder::Finish() {
   if (video_ != nullptr && !video_first_.empty()) {
     // Le fil ferme la vidéo ; `Tick` la récolte. Les deux ou trois images encore
     // chez la carte se perdent, soit moins d'un dixième de seconde.
+    if (heard_ != nullptr) {
+      heard_->End();
+    }
     video_->Finish();
     phase_ = ro::ui::ZoneCapturePhase::kEncoding;
     return;

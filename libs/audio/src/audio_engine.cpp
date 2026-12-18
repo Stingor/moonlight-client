@@ -162,8 +162,10 @@ void SDLCALL LimitMix(void* userdata, MIX_Mixer* /*mixer*/, const SDL_AudioSpec*
   if (userdata == nullptr || spec == nullptr || pcm == nullptr || samples <= 0) {
     return;
   }
-  static_cast<PeakLimiter*>(userdata)->Process(
-      std::span<float>(pcm, static_cast<std::size_t>(samples)), spec->channels, spec->freq);
+  auto* tail = static_cast<AudioEngine::MixTail*>(userdata);
+  const std::span<float> mix(pcm, static_cast<std::size_t>(samples));
+  tail->limiter.Process(mix, spec->channels, spec->freq);
+  tail->tap->Feed(mix, spec->channels, spec->freq);
 }
 
 }  // namespace
@@ -172,7 +174,10 @@ core::Result<AudioEngine> AudioEngine::Adopt(Mixer* mixer, bool owns_device) {
   AudioEngine engine;
   engine.mixer_ = mixer;
   engine.owns_device_ = owns_device;
-  engine.limiter_ = std::make_unique<PeakLimiter>();
+  engine.limiter_ = std::make_unique<MixTail>();
+  if (SDL_AudioSpec heard{}; MIX_GetMixerFormat(AsMixer(mixer), &heard)) {
+    engine.limiter_->tap->SetFormat(heard.channels, heard.freq);
+  }
   // 🔴 UN ÉCART VOULU AU JEU D'ORIGINE, qui somme ses bruits à pleine échelle
   // et écrête ce qui dépasse : plusieurs bruits forts à la fois y grésillent.
   // Ici tout se somme sous `kMixHeadroom`, et le limiteur remonte le mélange

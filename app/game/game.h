@@ -537,7 +537,7 @@ class Game : public Screen,
   // L'ENREGISTREUR DE ZONE. ⚠ IL VIT DANS LA BOUCLE ET NON DANS L'ÉTAGE
   // D'INTERFACE : sa prise a lieu APRÈS le dessin des fenêtres et AVANT la
   // présentation, c'est-à-dire à un moment que seule la boucle connaît.
-  ZoneRecorder recorder_;
+  ZoneRecorder recorder_{&audio_};
   // Le planificateur POINTE dans la carte : il se refait à chaque changement,
   // sous peine de viser celle d'avant.
   ro::sim::WalkPlanner planner_{nullptr};

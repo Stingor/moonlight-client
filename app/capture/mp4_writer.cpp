@@ -94,6 +94,12 @@ constexpr std::size_t kIndexBaseBytes = 16 * 1024;
 // part du plafond laissée libre pour une image plus lourde que toutes les autres.
 constexpr std::size_t kFirstFrameWeight = 10;
 constexpr std::size_t kReserveDivisor = 100;
+// Le son : deux voies de seize bits, et ce qu'une seconde en compte au plus dans
+// l'encodeur.
+constexpr UINT32 kSoundChannels = 2;
+constexpr UINT32 kSoundBits = 16;
+constexpr UINT32 kSoundFrameBytes = kSoundChannels * kSoundBits / 8U;
+constexpr std::size_t kSoundSecondsInFlight = 1;
 
 // LES FONCTIONS DU SYSTÈME, cherchées à l'exécution.
 //
@@ -198,6 +204,8 @@ struct Mp4Writer::Session {
   ComPtr<IMFByteStream> bytes;
   ComPtr<IMFSinkWriter> writer;
   DWORD track = 0;
+  DWORD sound_track = 0;
+  std::uint64_t sound_frames = 0;
   std::optional<std::uint32_t> first_ms;
   LONGLONG last_ticks = -1;
   std::size_t frames = 0;
@@ -275,25 +283,83 @@ struct Mp4Writer::Session {
     return SUCCEEDED(done) ? writer->SetInputMediaType(track, type.Get(), manner.Get()) : done;
   }
 
+  [[nodiscard]] HRESULT DescribeSound() {
+    const auto rate = static_cast<UINT32>(plan.sound_rate_hz);
+    const auto describe = [&](IMFMediaType* type, const GUID& subtype) {
+      HRESULT done = type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+      if (SUCCEEDED(done)) {
+        done = type->SetGUID(MF_MT_SUBTYPE, subtype);
+      }
+      if (SUCCEEDED(done)) {
+        done = type->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, kSoundBits);
+      }
+      if (SUCCEEDED(done)) {
+        done = type->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, rate);
+      }
+      if (SUCCEEDED(done)) {
+        done = type->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, kSoundChannels);
+      }
+      return done;
+    };
+    ComPtr<IMFMediaType> output;
+    HRESULT done = System().create_media_type(&output);
+    if (SUCCEEDED(done)) {
+      done = describe(output.Get(), MFAudioFormat_AAC);
+    }
+    if (SUCCEEDED(done)) {
+      done = output->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, plan.sound_bits_per_second / 8U);
+    }
+    if (SUCCEEDED(done)) {
+      done = writer->AddStream(output.Get(), &sound_track);
+    }
+    ComPtr<IMFMediaType> input;
+    if (SUCCEEDED(done)) {
+      done = System().create_media_type(&input);
+    }
+    if (SUCCEEDED(done)) {
+      done = describe(input.Get(), MFAudioFormat_PCM);
+    }
+    if (SUCCEEDED(done)) {
+      done = input->SetUINT32(MF_MT_AUDIO_BLOCK_ALIGNMENT, kSoundFrameBytes);
+    }
+    if (SUCCEEDED(done)) {
+      done = input->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, rate * kSoundFrameBytes);
+    }
+    return SUCCEEDED(done) ? writer->SetInputMediaType(sound_track, input.Get(), nullptr) : done;
+  }
+
+  // Ce que la piste `which` a déjà écrit, et ce qu'elle tient encore.
+  void Tally(DWORD which, std::size_t& written, std::size_t& pending) const {
+    MF_SINK_WRITER_STATISTICS so_far = {};
+    so_far.cb = sizeof(so_far);
+    if (FAILED(writer->GetStatistics(which, &so_far))) {
+      return;
+    }
+    written += static_cast<std::size_t>(so_far.qwByteCountProcessed);
+    if (so_far.qwNumSamplesReceived > so_far.qwNumSamplesProcessed) {
+      pending +=
+          static_cast<std::size_t>(so_far.qwNumSamplesReceived - so_far.qwNumSamplesProcessed);
+    }
+  }
+
   // ESTIMÉ PAR EXCÈS : ce qui est déjà écrit, ce que l'encodeur tient encore, et
   // l'index de toutes les images.
   void Recount() {
-    MF_SINK_WRITER_STATISTICS so_far = {};
-    so_far.cb = sizeof(so_far);
-    std::size_t written = 0;
+    std::size_t video_written = 0;
     std::size_t pending = 0;
-    if (SUCCEEDED(writer->GetStatistics(track, &so_far))) {
-      written = static_cast<std::size_t>(so_far.qwByteCountProcessed);
-      if (so_far.qwNumSamplesReceived > so_far.qwNumSamplesProcessed) {
-        pending =
-            static_cast<std::size_t>(so_far.qwNumSamplesReceived - so_far.qwNumSamplesProcessed);
-      }
+    Tally(track, video_written, pending);
+    std::size_t sound_written = 0;
+    std::size_t sound_pending = 0;
+    if (plan.sound_rate_hz > 0) {
+      Tally(sound_track, sound_written, sound_pending);
     }
-    heaviest_frame = std::max(heaviest_frame, written - std::min(written, encoded));
-    encoded = written;
-    // Une image de plus que les attendues : celle qu'on s'apprête à accepter.
-    spent =
-        written + (pending + 1) * heaviest_frame + kIndexBaseBytes + frames * kIndexBytesPerFrame;
+    heaviest_frame = std::max(heaviest_frame, video_written - std::min(video_written, encoded));
+    encoded = video_written;
+    // Une image de plus que les attendues : celle qu'on s'apprête à accepter. Le
+    // son en attente, lui, ne dépasse pas une fraction de seconde.
+    spent = video_written + sound_written + (pending + 1) * heaviest_frame +
+            (plan.sound_bits_per_second / 8U) * kSoundSecondsInFlight + kIndexBaseBytes +
+            frames * kIndexBytesPerFrame;
   }
 };
 
@@ -354,6 +420,15 @@ ro::core::Result<Mp4Writer> Mp4Writer::Open(const Mp4Plan& plan) {
   if (FAILED(done)) {
     return Refused("format des images données à l'encodeur", done);
   }
+  if (plan.sound_rate_hz > 0) {
+    done = session->DescribeSound();
+    if (done == MF_E_TOPO_CODEC_NOT_FOUND) {
+      return Fail(ErrorCode::kNotFound, "ce Windows n'a pas d'encodeur AAC");
+    }
+    if (FAILED(done)) {
+      return Refused("encodeur AAC", done);
+    }
+  }
   if (done = session->writer->BeginWriting(); FAILED(done)) {
     return Refused("départ de l'encodage", done);
   }
@@ -412,6 +487,66 @@ ro::core::Result<bool> Mp4Writer::Add(const ro::formats::Image& image, std::uint
 
 std::size_t Mp4Writer::spent_bytes() const noexcept { return session_->spent; }
 
+ro::core::Result<void> Mp4Writer::AddSound(std::span<const std::int16_t> stereo) {
+  const Mp4Plan& plan = session_->plan;
+  if (plan.sound_rate_hz <= 0) {
+    return Fail(ErrorCode::kInvalidArgument, "vidéo sans piste de son");
+  }
+  const std::size_t frame_count = stereo.size() / kSoundChannels;
+  if (frame_count == 0) {
+    return {};
+  }
+  const auto bytes = static_cast<DWORD>(frame_count * kSoundFrameBytes);
+  ComPtr<IMFMediaBuffer> buffer;
+  HRESULT done = System().create_memory_buffer(bytes, &buffer);
+  BYTE* into = nullptr;
+  if (SUCCEEDED(done)) {
+    done = buffer->Lock(&into, nullptr, nullptr);
+  }
+  if (SUCCEEDED(done)) {
+    std::memcpy(into, stereo.data(), bytes);
+    static_cast<void>(buffer->Unlock());
+    done = buffer->SetCurrentLength(bytes);
+  }
+  ComPtr<IMFSample> sample;
+  if (SUCCEEDED(done)) {
+    done = System().create_sample(&sample);
+  }
+  if (SUCCEEDED(done)) {
+    done = sample->AddBuffer(buffer.Get());
+  }
+  const auto rate = static_cast<std::uint64_t>(plan.sound_rate_hz);
+  const auto ticks_at = [rate](std::uint64_t frame) {
+    return static_cast<LONGLONG>(frame * static_cast<std::uint64_t>(kTicksPerSecond) / rate);
+  };
+  const std::uint64_t first = session_->sound_frames;
+  if (SUCCEEDED(done)) {
+    done = sample->SetSampleTime(ticks_at(first));
+  }
+  if (SUCCEEDED(done)) {
+    done = sample->SetSampleDuration(ticks_at(first + frame_count) - ticks_at(first));
+  }
+  if (SUCCEEDED(done)) {
+    done = session_->writer->WriteSample(session_->sound_track, sample.Get());
+  }
+  if (FAILED(done)) {
+    return Refused("encodage du son", done);
+  }
+  session_->sound_frames += frame_count;
+  session_->Recount();
+  return {};
+}
+
+std::uint64_t Mp4Writer::sound_ms() const noexcept {
+  const auto rate = static_cast<std::uint64_t>(std::max(1, session_->plan.sound_rate_hz));
+  return session_->sound_frames * 1000U / rate;
+}
+
+std::uint64_t Mp4Writer::video_ms() const noexcept {
+  return session_->last_ticks < 0 ? 0U
+                                  : static_cast<std::uint64_t>(session_->last_ticks / kTicksPerMs);
+}
+
 ro::core::Result<std::vector<std::uint8_t>> Mp4Writer::Finish() {
   if (session_->frames == 0) {
     return Fail(ErrorCode::kInvalidArgument, "vidéo sans image");
@@ -450,6 +585,11 @@ ro::core::Result<bool> Mp4Writer::Add(const ro::formats::Image& /*image*/,
   return Fail(ErrorCode::kNotFound, "aucun encodeur vidéo sur ce système");
 }
 std::size_t Mp4Writer::spent_bytes() const noexcept { return 0; }
+ro::core::Result<void> Mp4Writer::AddSound(std::span<const std::int16_t> /*stereo*/) {
+  return Fail(ErrorCode::kNotFound, "aucun encodeur vidéo sur ce système");
+}
+std::uint64_t Mp4Writer::sound_ms() const noexcept { return 0; }
+std::uint64_t Mp4Writer::video_ms() const noexcept { return 0; }
 ro::core::Result<std::vector<std::uint8_t>> Mp4Writer::Finish() {
   return Fail(ErrorCode::kNotFound, "aucun encodeur vidéo sur ce système");
 }

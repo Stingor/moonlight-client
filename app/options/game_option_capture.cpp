@@ -44,6 +44,11 @@ constexpr const char* kParagraph = "\n\n";
                        .format = format};
 }
 
+// Les rangs de la liste des formats.
+constexpr int kGifChoice = 0;
+constexpr int kSilentVideoChoice = 1;
+constexpr int kSoundVideoChoice = 2;
+
 // Le rang d'un plafond dans la liste ; celui d'usine si elle ne le porte pas.
 [[nodiscard]] int RankOfLimit(int limit_mb) {
   const auto found = std::ranges::find(ro::ui::kVideoLimitsMb, limit_mb);
@@ -68,7 +73,8 @@ void GameOptions::ChangeCapture(GameOption which, const ro::ui::OptionsWindowAct
       capture_.start_delay_seconds = value;
       return;
     case GameOption::kCaptureFormat:
-      capture_.video = asked.chosen == 1;
+      capture_.video = asked.chosen != kGifChoice;
+      capture_.video_sound = asked.chosen == kSoundVideoChoice;
       return;
     case GameOption::kCaptureVideoLimit: {
       const int last = static_cast<int>(ro::ui::kVideoLimitsMb.size()) - 1;
@@ -153,18 +159,20 @@ void GameOptions::BuildCaptureRows() {
   // ⚠ UN FORMAT QUE LA MACHINE N'A PAS RESTE QUITTABLE : un profil venu d'un
   // autre poste peut l'avoir choisi, et une liste grisée l'y enfermerait.
   const bool video_supported = VideoCaptureSupported();
-  capture_text_.formats = {"GIF", Tr("Vidéo MP4 (sans son)")};
+  capture_text_.formats = {"GIF", Tr("Vidéo MP4 (sans son)"), Tr("Vidéo MP4 (avec le son du jeu)")};
   capture_rows_.push_back(OptionRowView{
       .id = static_cast<int>(GameOption::kCaptureFormat),
       .label = Tr("Format du clip"),
       .help = video_supported
                   ? Tr("Le GIF se lit partout, mais il pèse lourd : quelques secondes. La "
                        "vidéo tient bien plus longtemps dans la même taille, en plus fluide "
-                       "et sans perte de couleurs.")
+                       "et sans perte de couleurs. Son son est celui que tu entends, musique "
+                       "comprise ; le chat vocal n'y entre jamais.")
                   : Tr("La vidéo demande le pack multimédia de Windows, absent de cette "
                        "machine."),
       .kind = OptionKind::kChoice,
-      .chosen = how.video ? 1 : 0,
+      .chosen =
+          !how.video ? kGifChoice : (how.video_sound ? kSoundVideoChoice : kSilentVideoChoice),
       .choices = capture_text_.formats,
       .disabled = !video_supported && !how.video});
   if (how.video) {

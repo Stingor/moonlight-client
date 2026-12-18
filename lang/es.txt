@@ -27854,9 +27854,6 @@ tr: Vídeo MP4 (sin sonido)
 fr: Format du clip
 tr: Formato del clip
 
-fr: Le GIF se lit partout, mais il pèse lourd : quelques secondes. La vidéo tient bien plus longtemps dans la même taille, en plus fluide et sans perte de couleurs.
-tr: El GIF se ve en todas partes, pero pesa mucho: unos segundos. El vídeo dura mucho más con el mismo tamaño, más fluido y sin perder colores.
-
 fr: La vidéo demande le pack multimédia de Windows, absent de cette machine.
 tr: El vídeo necesita el paquete multimedia de Windows, ausente en este equipo.
 
@@ -27883,3 +27880,9 @@ tr: Lo que pesa cada segundo: a igual tamaño, una imagen más fina dura menos.
 
 fr: %d x %d — environ %d s, davantage si la scène est calme
 tr: %d x %d — unos %d s, más si la escena está tranquila
+
+fr: Vidéo MP4 (avec le son du jeu)
+tr: Vídeo MP4 (con el sonido del juego)
+
+fr: Le GIF se lit partout, mais il pèse lourd : quelques secondes. La vidéo tient bien plus longtemps dans la même taille, en plus fluide et sans perte de couleurs. Son son est celui que tu entends, musique comprise ; le chat vocal n'y entre jamais.
+tr: El GIF se ve en todas partes, pero pesa mucho: unos segundos. El vídeo dura mucho más con el mismo tamaño, más fluido y sin perder colores. Su sonido es el que oyes, música incluida; el chat de voz nunca entra.

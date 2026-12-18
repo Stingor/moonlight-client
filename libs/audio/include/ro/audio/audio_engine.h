@@ -11,6 +11,7 @@
 
 #include "ro/audio/peak_limiter.h"
 #include "ro/audio/sound_channel.h"
+#include "ro/audio/sound_tap.h"
 #include "ro/core/error.h"
 
 namespace ro::audio {
@@ -75,6 +76,19 @@ class AudioEngine {
   [[nodiscard]] bool Render(std::span<float> pcm);
 
   [[nodiscard]] bool is_open() const noexcept { return mixer_ != nullptr; }
+
+  // CE QUE LE FIL AUDIO FAIT DU MÉLANGE FINAL : le limiter, puis le copier pour
+  // une capture. Public pour le rappel du fil audio, qui le reçoit par adresse.
+  struct MixTail {
+    PeakLimiter limiter;
+    std::shared_ptr<SoundTap> tap = std::make_shared<SoundTap>();
+  };
+
+  // LA PRISE SUR LE MÉLANGE FINAL, ou rien sans périphérique. ⚠ PARTAGÉE : qui
+  // la tient la garde vivante, même si ce mélangeur est refermé entre-temps.
+  [[nodiscard]] std::shared_ptr<SoundTap> sound_tap() const {
+    return limiter_ != nullptr ? limiter_->tap : nullptr;
+  }
 
   // LE SON EST-IL AUDIBLE ? Coupé, le mélangeur reste OUVERT mais ne joue rien.
   //
@@ -299,7 +313,7 @@ class AudioEngine {
   // ⚠ SUR LE TAS, et c'est nécessaire : le fil audio de SDL le reçoit par
   // adresse, et le mélangeur se rend par valeur. Un limiteur logé dans l'objet
   // changerait d'adresse au premier déplacement, sous le fil qui l'emploie.
-  std::unique_ptr<PeakLimiter> limiter_;
+  std::unique_ptr<MixTail> limiter_;
 };
 
 }  // namespace ro::audio

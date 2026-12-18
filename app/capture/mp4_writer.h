@@ -28,6 +28,10 @@ struct Mp4Plan {
   int frames_per_second = 30;
   std::uint32_t bits_per_second = 0;
   std::size_t largest_bytes = 0;
+  // LE SON, ou nul pour une vidéo muette : deux voies en seize bits, à 44 100
+  // ou 48 000 trames par seconde, encodées en AAC à ce débit.
+  int sound_rate_hz = 0;
+  std::uint32_t sound_bits_per_second = 0;
 };
 
 [[nodiscard]] bool VideoCaptureSupported();
@@ -56,6 +60,13 @@ class Mp4Writer {
   // Une image à son heure. Rend faux quand la vidéo est PLEINE : l'image donnée
   // y est, la suivante n'y tiendrait pas.
   [[nodiscard]] ro::core::Result<bool> Add(const ro::formats::Image& image, std::uint32_t at_ms);
+
+  // Du son à la suite du précédent : des trames stéréo entrelacées. La première
+  // tombe à l'heure de la première image.
+  [[nodiscard]] ro::core::Result<void> AddSound(std::span<const std::int16_t> stereo);
+  // Jusqu'où le son et les images sont arrivés, depuis la première image.
+  [[nodiscard]] std::uint64_t sound_ms() const noexcept;
+  [[nodiscard]] std::uint64_t video_ms() const noexcept;
 
   // Ce que le fichier pèserait si l'on s'arrêtait là, estimé par excès.
   [[nodiscard]] std::size_t spent_bytes() const noexcept;

@@ -5,10 +5,13 @@
 
 #include "capture/mp4_writer.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string_view>
 #include <thread>
 #include <vector>
@@ -18,6 +21,7 @@
 #include "ro/core/error.h"
 #include "ro/formats/image.h"
 
+#include "capture/stereo_sound.h"
 #include "capture/video_encoder.h"
 
 namespace {
@@ -45,6 +49,26 @@ using moonclient::Mp4Writer;
     byte = static_cast<std::uint8_t>(state >> 24U);
   }
   return image;
+}
+
+// Vrai si le fichier porte cette boîte, « mp4a » pour une piste AAC.
+[[nodiscard]] bool Holds(const std::vector<std::uint8_t>& file, std::string_view box) {
+  return std::search(file.begin(), file.end(), box.begin(), box.end()) != file.end();
+}
+
+// `seconds` de son stéréo à 48 kHz : un la, pour que l'encodeur ait à faire.
+[[nodiscard]] std::vector<float> Tone(double seconds) {
+  constexpr double kPitchHz = 440.0;
+  constexpr double kLoudness = 0.3;
+  const auto frames = static_cast<std::size_t>(seconds * 48000.0);
+  std::vector<float> samples;
+  for (std::size_t frame = 0; frame < frames; ++frame) {
+    const auto value =
+        static_cast<float>(kLoudness * std::sin(2.0 * 3.14159265358979 * kPitchHz *
+                                                static_cast<double>(frame) / 48000.0));
+    samples.insert(samples.end(), {value, value});
+  }
+  return samples;
 }
 
 [[nodiscard]] bool LooksLikeMp4(const std::vector<std::uint8_t>& file) {
@@ -125,7 +149,7 @@ TEST_CASE("Vidéo : une taille impaire est refusée avant d'ouvrir l'encodeur", 
 
 TEST_CASE("Vidéo : le fil ferme la vidéo quand on l'arrête", "[app][capture]") {
   if (!HasEncoder()) SKIP("pas d'encodeur vidéo sur cette machine");
-  moonclient::VideoEncoder encoder(kSmallPlan);
+  moonclient::VideoEncoder encoder(kSmallPlan, nullptr);
   std::uint32_t taken = 0;
   for (std::uint32_t frame = 0; frame < 20 && !encoder.done(); ++frame) {
     while (!encoder.done() && !encoder.Offer(Noise(320, 240, frame), frame * 33U)) {
@@ -143,13 +167,104 @@ TEST_CASE("Vidéo : le fil ferme la vidéo quand on l'arrête", "[app][capture]"
 }
 
 TEST_CASE("Vidéo : arrêtée sans une image, elle ne rend aucun fichier", "[app][capture]") {
-  moonclient::VideoEncoder encoder(kSmallPlan);
+  moonclient::VideoEncoder encoder(kSmallPlan, nullptr);
   encoder.Finish();
   CHECK(encoder.TakeFile().empty());
   CHECK(encoder.done());
 }
 
 TEST_CASE("Vidéo : abandonnée en cours de route, elle rend la main", "[app][capture]") {
-  moonclient::VideoEncoder encoder(kSmallPlan);
+  moonclient::VideoEncoder encoder(kSmallPlan, nullptr);
   static_cast<void>(encoder.Offer(Noise(320, 240, 1), 0U));
+}
+
+TEST_CASE("Son : la fréquence d'encodage est 44,1 ou 48 kHz", "[app][capture]") {
+  CHECK(moonclient::AacRateFor(44100) == 44100);
+  CHECK(moonclient::AacRateFor(48000) == 48000);
+  CHECK(moonclient::AacRateFor(96000) == 48000);
+  CHECK(moonclient::AacRateFor(22050) == 48000);
+}
+
+TEST_CASE("Son : une voie se double, et un 5.1 garde son centre", "[app][capture]") {
+  std::vector<std::int16_t> out;
+  moonclient::StereoSound same(48000, 48000);
+  same.Convert(ro::audio::HeardSound{.samples = {0.5F}, .channels = 1, .rate_hz = 48000}, out);
+  CHECK(out == std::vector<std::int16_t>{16384, 16384});
+
+  out.clear();
+  // Avant gauche, avant droit, centre, caisson, arrière gauche, arrière droit.
+  same.Convert(
+      ro::audio::HeardSound{
+          .samples = {0.0F, 0.0F, 0.5F, 1.0F, 1.0F, 1.0F}, .channels = 6, .rate_hz = 48000},
+      out);
+  REQUIRE(out.size() == 2);
+  CHECK(out[0] == out[1]);
+  CHECK(out[0] == std::lround(0.5 * 0.70710678 * 32767.0));
+}
+
+TEST_CASE("Son : rééchantillonné par morceaux, il garde la bonne longueur", "[app][capture]") {
+  // 🔴 LE COMPTE EST CE QUI TIENT LA SYNCHRONISATION : une trame de trop par
+  // relevé, et le son glisse d'une seconde en trois minutes.
+  moonclient::StereoSound resampled(96000, 48000);
+  std::vector<std::int16_t> out;
+  for (int block = 0; block < 100; ++block) {
+    resampled.Convert(
+        ro::audio::HeardSound{
+            .samples = std::vector<float>(2 * 480, 0.25F), .channels = 2, .rate_hz = 96000},
+        out);
+  }
+  // 48 000 trames d'entrée donnent 24 000 trames, à une près.
+  CHECK(out.size() / 2 >= 23999);
+  CHECK(out.size() / 2 <= 24000);
+  CHECK(std::ranges::all_of(out, [](std::int16_t sample) { return sample == 8192; }));
+}
+
+TEST_CASE("Vidéo : avec le son, le fichier porte une piste AAC à la durée des images",
+          "[app][capture]") {
+  if (!HasEncoder()) SKIP("pas d'encodeur vidéo sur cette machine");
+  auto tap = std::make_shared<ro::audio::SoundTap>();
+  tap->SetFormat(2, 48000);
+  tap->Begin(2);
+  Mp4Plan plan = kSmallPlan;
+  plan.largest_bytes = 5'000'000;
+  plan.sound_rate_hz = 48000;
+  plan.sound_bits_per_second = 128'000;
+  moonclient::VideoEncoder encoder(plan, tap);
+  constexpr std::uint32_t kFrames = 60;
+  for (std::uint32_t frame = 0; frame < kFrames; ++frame) {
+    // Un tiers de seconde de son par tranche de dix images : le reste sera comblé.
+    if (frame % 10 == 0 && frame < 30) {
+      tap->Feed(Tone(1.0 / 3.0), 2, 48000);
+    }
+    while (!encoder.Offer(Plain(320, 240, {static_cast<std::uint8_t>(frame * 4), 80, 40}),
+                          frame * 1000U / 30U)) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+  }
+  tap->End();
+  encoder.Finish();
+  const std::vector<std::uint8_t> file = encoder.TakeFile();
+  REQUIRE(LooksLikeMp4(file));
+  CHECK(Holds(file, "avc1"));
+  CHECK(Holds(file, "mp4a"));
+}
+
+TEST_CASE("Vidéo : sans prise, une vidéo avec son se comble de silence", "[app][capture]") {
+  if (!HasEncoder()) SKIP("pas d'encodeur vidéo sur cette machine");
+  Mp4Plan plan = kSmallPlan;
+  plan.largest_bytes = 5'000'000;
+  plan.sound_rate_hz = 44100;
+  plan.sound_bits_per_second = 128'000;
+  auto writer = Mp4Writer::Open(plan);
+  REQUIRE(writer.has_value());
+  for (std::uint32_t frame = 0; frame < 30; ++frame) {
+    REQUIRE(writer->Add(Plain(320, 240, {0, 0, 0}), frame * 1000U / 30U).has_value());
+  }
+  CHECK(writer->video_ms() == 966);
+  CHECK(writer->sound_ms() == 0);
+  REQUIRE(writer->AddSound(std::vector<std::int16_t>(2 * 44100, 0)).has_value());
+  CHECK(writer->sound_ms() == 1000);
+  const auto file = writer->Finish();
+  REQUIRE(file.has_value());
+  CHECK(Holds(*file, "mp4a"));
 }

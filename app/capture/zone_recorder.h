@@ -8,6 +8,7 @@
 #include <thread>
 #include <vector>
 
+#include "ro/audio/audio_engine.h"
 #include "ro/formats/image.h"
 #include "ro/render/screen_grab.h"
 #include "ro/ui/zone_capture.h"
@@ -54,7 +55,8 @@ struct FrameSurface {
 // donc pas de durée, et l'écran se relit sans attendre la carte.
 class ZoneRecorder {
  public:
-  ZoneRecorder() = default;
+  // `audio` : le mélangeur dont une vidéo prend le son ; nul, elle est muette.
+  explicit ZoneRecorder(const ro::audio::AudioEngine* audio = nullptr) noexcept : audio_(audio) {}
   ZoneRecorder(const ZoneRecorder&) = delete;
   ZoneRecorder& operator=(const ZoneRecorder&) = delete;
   ZoneRecorder(ZoneRecorder&&) = delete;
@@ -140,6 +142,10 @@ class ZoneRecorder {
   std::unique_ptr<ro::render::ScreenStream> stream_;
   std::unique_ptr<VideoEncoder> video_;
   std::size_t video_limit_bytes_ = 0;
+  // La prise sur le mélange, pour une vidéo avec son. Elle écoute dès le départ
+  // du film, et se tait avec lui.
+  const ro::audio::AudioEngine* audio_ = nullptr;
+  std::shared_ptr<ro::audio::SoundTap> heard_;
   // La première image, pour la vignette de l'historique.
   ro::formats::Image video_first_;
 

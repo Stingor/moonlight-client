@@ -147,3 +147,15 @@ TEST_CASE("Capture : les réglages de vidéo d'un fichier retouché sont ramené
   absurd.video_limit_mb = 50;
   CHECK(ro::ui::SaneCapture(absurd).video_limit_mb == 50);
 }
+
+TEST_CASE("Capture : le son raccourcit la vidéo de ce qu'il pèse", "[ui][capture]") {
+  ro::ui::ZoneCaptureSettings how = Wide();
+  how.video_sound = false;
+  const int silent = ro::ui::VideoSeconds(how);
+  how.video_sound = true;
+  const int heard = ro::ui::VideoSeconds(how);
+  CHECK(heard < silent);
+  CHECK(heard ==
+        static_cast<int>(20'000'000ULL * 8U /
+                         (ro::ui::VideoBitsPerSecond(how) + ro::ui::kVideoSoundBitsPerSecond)));
+}

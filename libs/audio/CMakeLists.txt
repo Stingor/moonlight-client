@@ -18,6 +18,7 @@ add_library(ro_audio STATIC
     src/sound_channel.cpp
     src/sound_onset.cpp
     src/sound_placement.cpp
+    src/sound_tap.cpp
     src/voice_devices.cpp)
 add_library(ro::audio ALIAS ro_audio)
 

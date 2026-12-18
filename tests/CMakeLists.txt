@@ -1609,6 +1609,7 @@ if(MOONCLIENT_PLATFORM_LAYERS)
         audio/audio_engine_test.cpp
         audio/audio_mix_test.cpp
         audio/peak_limiter_test.cpp
+        audio/sound_tap_test.cpp
         audio/rain_sound_test.cpp
         audio/sound_onset_test.cpp
         audio/sound_placement_test.cpp
