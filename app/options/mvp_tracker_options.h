@@ -51,7 +51,7 @@ enum class MvpTrackerRow : int {
 }
 
 // LE SON DE L'ALERTE. Les valeurs sont celles du fichier de réglages.
-enum class MvpAlertTone : std::uint8_t { kSystem = 0, kNewMessage = 1, kButton = 2, kCustom = 3 };
+enum class MvpAlertTone : std::uint8_t { kSystem = 0, kPartyAlarm = 1, kButton = 2, kCustom = 3 };
 
 // LE SON QU'UNE VALEUR DU FICHIER DÉSIGNE. ⚠ HORS PLAGE, C'EST LE DÉFAUT, et non
 // la borne la plus proche : un 7 venu d'un fichier abîmé ne doit pas choisir le

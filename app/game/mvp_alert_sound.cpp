@@ -33,7 +33,7 @@ void SystemBeep() {
 
 // LE FICHIER PERSONNEL D'AVANT S'OUBLIE dès que l'alerte a joué autre chose.
 // Seul le fichier personnel se retient : les sons du jeu se partagent avec
-// d'autres sites — l'arrivée d'un message —, et les oublier les ferait relire.
+// d'autres sites — la recherche de groupe —, et les oublier les ferait relire.
 void ForgetReplacedCustom(const MvpAlertSoundSources& from, const std::string& played_name) {
   if (from.custom_held == nullptr) {
     return;
@@ -64,9 +64,9 @@ InterfaceSoundFile MvpAlertToneFile(int tone, bool system_beep_available,
                                     std::string_view custom_file) {
   switch (MvpAlertToneOf(tone)) {
     case MvpAlertTone::kSystem:
-      return system_beep_available ? InterfaceSoundFile{} : MessengerSoundFile();
-    case MvpAlertTone::kNewMessage:
-      return MessengerSoundFile();
+      return system_beep_available ? InterfaceSoundFile{} : PartyAlarmSoundFile();
+    case MvpAlertTone::kPartyAlarm:
+      return PartyAlarmSoundFile();
     case MvpAlertTone::kButton:
       return ButtonSoundFile();
     case MvpAlertTone::kCustom:

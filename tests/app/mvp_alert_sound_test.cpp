@@ -29,6 +29,7 @@ using moonclient::MvpAlertSoundOutcome;
 using moonclient::MvpAlertTone;
 using moonclient::MvpAlertToneFile;
 using moonclient::MvpAlertTrouble;
+using moonclient::PartyAlarmSoundFile;
 using moonclient::PlayMvpAlertSound;
 using moonclient::SaveFolderSoundFile;
 using ro::test_support::TempDirectory;
@@ -38,6 +39,10 @@ namespace {
 constexpr int kRateHz = 22050;
 constexpr int kStereo = 2;
 constexpr int kCustom = static_cast<int>(MvpAlertTone::kCustom);
+constexpr int kPartyAlarm = static_cast<int>(MvpAlertTone::kPartyAlarm);
+// L'alarme de groupe, posée sur le disque : le système de fichiers virtuel le
+// lit avant les archives.
+constexpr std::string_view kPartyAlarmOnDisk = "data/wav/party_alarm.wav";
 
 [[nodiscard]] std::optional<ro::audio::AudioEngine> OfflineEngine() {
   auto opened = ro::audio::AudioEngine::OpenOffline(kRateHz, kStereo);
@@ -64,20 +69,20 @@ constexpr int kCustom = static_cast<int>(MvpAlertTone::kCustom);
 
 TEST_CASE("Son de l'alerte MVP : le fichier de chaque choix", "[app][mvp]") {
   // Le son du système n'a pas de fichier tant qu'il existe ; sans lui, c'est
-  // « Nouveau message ».
+  // « Alarme de groupe ».
   CHECK(MvpAlertToneFile(0, true, {}).place == InterfaceSoundPlace::kNowhere);
-  CHECK(MvpAlertToneFile(0, false, {}) == MessengerSoundFile());
-  CHECK(MvpAlertToneFile(1, true, {}) == MessengerSoundFile());
+  CHECK(MvpAlertToneFile(0, false, {}) == PartyAlarmSoundFile());
+  CHECK(MvpAlertToneFile(1, true, {}) == PartyAlarmSoundFile());
   CHECK(MvpAlertToneFile(2, true, {}) == ButtonSoundFile());
   CHECK(MvpAlertToneFile(kCustom, true, "alerte.wav") ==
         InterfaceSoundFile{.place = InterfaceSoundPlace::kInstallation,
                            .path = "savedata/alerte.wav"});
   // Hors plage : le son du système, jamais le fichier personnel.
   CHECK(MvpAlertToneFile(kCustom + 1, true, "alerte.wav").place == InterfaceSoundPlace::kNowhere);
-  CHECK(MvpAlertToneFile(-1, false, "alerte.wav") == MessengerSoundFile());
-  // Les deux sons du jeu : l'arrivée d'un message sur le disque, le bouton
-  // dans les archives.
-  CHECK(MessengerSoundFile().place == InterfaceSoundPlace::kInstallation);
+  CHECK(MvpAlertToneFile(-1, false, "alerte.wav") == PartyAlarmSoundFile());
+  // ⚠ LES DEUX SONS DU JEU SONT DANS LES ARCHIVES, que toute installation a.
+  // L'arrivée d'un message, lue sur le disque, manque à la plupart.
+  CHECK(PartyAlarmSoundFile().place == InterfaceSoundPlace::kSoundArchive);
   CHECK(ButtonSoundFile().place == InterfaceSoundPlace::kSoundArchive);
 }
 
@@ -196,7 +201,7 @@ TEST_CASE("Son de l'alerte MVP : changer de fichier oublie le précédent", "[ap
     SKIP("pas de mélangeur sans périphérique sur cette machine");
   }
   const TempDirectory install;
-  install.WriteFile("BGM/Msg_NewMsg.wav", ShortBeep());
+  install.WriteFile(kPartyAlarmOnDisk, ShortBeep());
   install.WriteFile("savedata/a.wav", ShortBeep());
   install.WriteFile("savedata/b.wav", ShortBeep());
   ro::vfs::Vfs vfs = MountedOn(install);
@@ -209,17 +214,16 @@ TEST_CASE("Son de l'alerte MVP : changer de fichier oublie le précédent", "[ap
                               .custom_file = custom_file,
                               .custom_held = &custom_held});
   };
-  // L'arrivée d'un message, tenue aussi pour les chuchotements.
-  REQUIRE(moonclient::PlayInterfaceSound(*audio, vfs, install.path(), MessengerSoundFile())
+  // L'alarme de groupe, tenue aussi pour la recherche de groupe.
+  REQUIRE(moonclient::PlayInterfaceSound(*audio, vfs, install.path(), PartyAlarmSoundFile())
               .has_value());
   REQUIRE(play(kCustom, "a.wav") == MvpAlertSoundOutcome::kPlayed);
   CHECK(audio->HeldSoundNames().size() == 2);
   // Un autre fichier : l'ancien s'oublie.
   REQUIRE(play(kCustom, "b.wav") == MvpAlertSoundOutcome::kPlayed);
   CHECK(audio->HeldSoundNames().size() == 2);
-  // Un son du jeu : le fichier personnel s'oublie, l'arrivée d'un message reste.
-  REQUIRE(play(static_cast<int>(MvpAlertTone::kNewMessage), "b.wav") ==
-          MvpAlertSoundOutcome::kPlayed);
+  // Un son du jeu : le fichier personnel s'oublie, l'alarme de groupe reste.
+  REQUIRE(play(kPartyAlarm, "b.wav") == MvpAlertSoundOutcome::kPlayed);
   CHECK(audio->HeldSoundNames().size() == 1);
   CHECK(custom_held.empty());
 }
@@ -301,8 +305,7 @@ TEST_CASE("Son de l'alerte MVP : la raison de chaque échec, que la page montre"
   CHECK(play(kCustom, "") == MvpAlertSoundOutcome::kSilentReported);
   CHECK(trouble == MvpAlertTrouble::kNameEmpty);
   // Un son du jeu qui manque à l'installation.
-  CHECK(play(static_cast<int>(MvpAlertTone::kNewMessage), {}) ==
-        MvpAlertSoundOutcome::kSilentReported);
+  CHECK(play(kPartyAlarm, {}) == MvpAlertSoundOutcome::kSilentReported);
   CHECK(trouble == MvpAlertTrouble::kFileMissing);
   // Bruitages coupés : c'est cela qui empêche d'entendre, pas le fichier.
   audio->SetSoundAudible(false);
@@ -313,18 +316,16 @@ TEST_CASE("Son de l'alerte MVP : la raison de chaque échec, que la page montre"
   CHECK(trouble == MvpAlertTrouble::kNone);
 }
 
-TEST_CASE("Son de l'alerte MVP : « Nouveau message » se lit sur le disque", "[app][mvp]") {
+TEST_CASE("Son de l'alerte MVP : « Alarme de groupe » se lit dans les sons du jeu", "[app][mvp]") {
   auto audio = OfflineEngine();
   if (!audio) {
     SKIP("pas de mélangeur sans périphérique sur cette machine");
   }
   const TempDirectory install;
-  install.WriteFile("BGM/Msg_NewMsg.wav", ShortBeep());
+  install.WriteFile(kPartyAlarmOnDisk, ShortBeep());
   ro::vfs::Vfs vfs = MountedOn(install);
-  CHECK(PlayMvpAlertSound({.audio = *audio,
-                           .vfs = vfs,
-                           .client_root = install.path(),
-                           .tone = static_cast<int>(MvpAlertTone::kNewMessage)}) ==
+  CHECK(PlayMvpAlertSound(
+            {.audio = *audio, .vfs = vfs, .client_root = install.path(), .tone = kPartyAlarm}) ==
         MvpAlertSoundOutcome::kPlayed);
   // BRUITS COUPÉS : rien ne se lit, et rien n'échoue — ni ne se retient.
   audio->SetSoundAudible(false);

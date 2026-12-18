@@ -4686,8 +4686,8 @@ tr: Skill has failed.
 fr: Le son d'un chuchotement, joué à l'arrivée d'une ligne qui vous signale. Deux secondes au moins entre deux sons.
 tr: The whisper sound, played when a line that highlights you arrives. Two seconds at least between two sounds.
 
-fr: Le son du système suit le réglage de Windows et ignore le volume du client ; ailleurs que sous Windows, il est remplacé par « Nouveau message ».\n\nLes autres se jouent au volume du client : deux sons du jeu, ou ton propre fichier .wav, nommé dans le champ dessous.
-tr: The system sound follows the Windows setting and ignores the client volume; outside Windows, it is replaced by "New message".\n\nThe others play at the client volume: two game sounds, or your own .wav file, named in the field below.
+fr: Le son du système suit le réglage de Windows et ignore le volume du client ; ailleurs que sous Windows, il est remplacé par « Alarme de groupe ».\n\nLes autres se jouent au volume du client : deux sons du jeu, ou ton propre fichier .wav, nommé dans le champ dessous.
+tr: The system sound follows the Windows setting and ignores the client volume; outside Windows, it is replaced by "Party alarm".\n\nThe others play at the client volume: two game sounds, or your own .wav file, named in the field below.
 
 fr: Le terrain est prêt !
 tr: The battleground is ready!
@@ -4917,8 +4917,8 @@ tr: No thanks
 fr: Nouveau
 tr: New
 
-fr: Nouveau message
-tr: New message
+fr: Alarme de groupe
+tr: Party alarm
 
 fr: Objectif
 tr: Objective

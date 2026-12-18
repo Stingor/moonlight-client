@@ -60,7 +60,7 @@ MvpAlertSoundOutcome PlayMvpAlertSound(const MvpAlertSoundSources& from);
 
 // LE FICHIER D'UN CHOIX, sans rien lire : place `kNowhere` pour le son du
 // système quand il existe, et pour un fichier personnel refusé. ⚠ SANS BIP
-// SYSTÈME — hors de Windows —, le son du système devient « Nouveau message ».
+// SYSTÈME — hors de Windows —, le son du système devient « Alarme de groupe ».
 // Une valeur hors plage est le son du système.
 [[nodiscard]] InterfaceSoundFile MvpAlertToneFile(int tone, bool system_beep_available,
                                                   std::string_view custom_file);

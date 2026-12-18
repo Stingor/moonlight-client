@@ -4686,8 +4686,8 @@ tr: El skill ha fallado.
 fr: Le son d'un chuchotement, joué à l'arrivée d'une ligne qui vous signale. Deux secondes au moins entre deux sons.
 tr: El sonido de un susurro, al llegar una línea que te señala. Dos segundos como mínimo entre dos sonidos.
 
-fr: Le son du système suit le réglage de Windows et ignore le volume du client ; ailleurs que sous Windows, il est remplacé par « Nouveau message ».\n\nLes autres se jouent au volume du client : deux sons du jeu, ou ton propre fichier .wav, nommé dans le champ dessous.
-tr: El sonido del sistema sigue el ajuste de Windows e ignora el volumen del cliente; fuera de Windows, se sustituye por "Mensaje nuevo".\n\nLos demás suenan al volumen del cliente: dos sonidos del juego, o tu propio archivo .wav, indicado en el campo de abajo.
+fr: Le son du système suit le réglage de Windows et ignore le volume du client ; ailleurs que sous Windows, il est remplacé par « Alarme de groupe ».\n\nLes autres se jouent au volume du client : deux sons du jeu, ou ton propre fichier .wav, nommé dans le champ dessous.
+tr: El sonido del sistema sigue el ajuste de Windows e ignora el volumen del cliente; fuera de Windows, se sustituye por "Alarma de grupo".\n\nLos demás suenan al volumen del cliente: dos sonidos del juego, o tu propio archivo .wav, indicado en el campo de abajo.
 
 fr: Le terrain est prêt !
 tr: ¡El campo está listo!
@@ -4917,8 +4917,8 @@ tr: No, gracias
 fr: Nouveau
 tr: Nuevo
 
-fr: Nouveau message
-tr: Mensaje nuevo
+fr: Alarme de groupe
+tr: Alarma de grupo
 
 fr: Objectif
 tr: Objetivo

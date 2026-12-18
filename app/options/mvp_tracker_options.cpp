@@ -162,13 +162,13 @@ void MvpTrackerOptions::Compose() {
   // LE SON, LA PORTE POUR L'ÉCOUTER ET LE FICHIER PERSONNEL : sous la case qu'ils
   // précisent, et grisés avec elle.
   const bool silent = off || !hunt.alert_sound;
-  tone_names_ = {Tr("Son du système"), Tr("Nouveau message"), Tr("Bouton"),
+  tone_names_ = {Tr("Son du système"), Tr("Alarme de groupe"), Tr("Bouton"),
                  Tr("Fichier .wav personnel")};
   rows_.push_back(OptionRowView{
       .id = MvpTrackerRowId(MvpTrackerRow::kAlertTone),
       .label = Tr("Son de l'alerte"),
       .help = Tr("Le son du système suit le réglage de Windows et ignore le volume du client ; "
-                 "ailleurs que sous Windows, il est remplacé par « Nouveau message ».\n\nLes "
+                 "ailleurs que sous Windows, il est remplacé par « Alarme de groupe ».\n\nLes "
                  "autres se jouent au volume du client : deux sons du jeu, ou ton propre fichier "
                  ".wav, nommé dans le champ dessous."),
       .kind = OptionKind::kChoice,

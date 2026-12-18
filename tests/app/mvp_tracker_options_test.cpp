@@ -297,7 +297,7 @@ TEST_CASE("Carnet MVP, réglages : la raison d'un son muet, sous le réglage en 
     MvpTrackerRow under;
     std::string_view text;
   };
-  constexpr int kNewMessage = static_cast<int>(MvpAlertTone::kNewMessage);
+  constexpr int kPartyAlarm = static_cast<int>(MvpAlertTone::kPartyAlarm);
   const std::array cases = {
       Case{kCustomTone, MvpAlertTrouble::kFileMissing, MvpTrackerRow::kAlertFile,
            "Fichier introuvable dans savedata."},
@@ -310,9 +310,9 @@ TEST_CASE("Carnet MVP, réglages : la raison d'un son muet, sous le réglage en 
       // Coupés, ce n'est pas le fichier : la raison va sous le choix du son.
       Case{kCustomTone, MvpAlertTrouble::kMuted, MvpTrackerRow::kAlertListen,
            "Les bruitages du jeu sont coupés : la case « Bruitages » les rallume."},
-      Case{kNewMessage, MvpAlertTrouble::kFileMissing, MvpTrackerRow::kAlertListen,
+      Case{kPartyAlarm, MvpAlertTrouble::kFileMissing, MvpTrackerRow::kAlertListen,
            "Son du jeu introuvable dans l'installation."},
-      Case{kNewMessage, MvpAlertTrouble::kFileUnreadable, MvpTrackerRow::kAlertListen,
+      Case{kPartyAlarm, MvpAlertTrouble::kFileUnreadable, MvpTrackerRow::kAlertListen,
            "Son du jeu illisible."},
   };
   for (const Case& failed : cases) {
