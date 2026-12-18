@@ -265,6 +265,37 @@ TEST_CASE("l'octet du site porte la hauteur, l'alpha, la duree et la taille",
   CHECK_FALSE(EffectGroundBoxRecipeOf(0).draws_blue);
 }
 
+TEST_CASE("/mineffect abaisse les murs de l'octet zero, et lui seul", "[render][ground_box]") {
+  const ro::render::EffectGroundBoxLook minimal{.minimal_effects = true};
+  CHECK(EffectGroundBoxRecipeOf(0, minimal).lift_key == Approx(10.0F));
+  CHECK(EffectGroundBoxRecipeOf(0, minimal).alpha == 30);
+  CHECK(EffectGroundBoxRecipeOf(1, minimal).lift_key == Approx(16.0F));
+  CHECK(EffectGroundBoxRecipeOf(2, minimal).lift_key == Approx(32.0F));
+  CHECK(EffectGroundBoxRecipeOf(4, minimal).lift_key == Approx(16.0F));
+}
+
+TEST_CASE("la part des murs reglee par le joueur se prend sur leur alpha", "[render][ground_box]") {
+  const auto alpha_at = [](std::uint8_t style_byte, float share) {
+    return EffectGroundBoxRecipeOf(style_byte, {.wall_share = share}).alpha;
+  };
+  CHECK(alpha_at(0, 1.0F) == 30);
+  CHECK(alpha_at(0, 0.5F) == 15);
+  CHECK(alpha_at(1, 0.5F) == 60);
+  // Une part infime garde un mur visible ; une part nulle l'éteint.
+  CHECK(alpha_at(0, 0.01F) == 1);
+  CHECK(alpha_at(0, 0.0F) == 0);
+  // Bornée : au-delà de un, l'éclat du client.
+  CHECK(alpha_at(0, 2.0F) == 30);
+  // L'octet trois, sans alpha, n'en gagne pas.
+  CHECK(alpha_at(3, 1.0F) == 0);
+  // Et la piste semée la porte.
+  std::uint32_t seed = 5U;
+  const ro::render::PooledEffectNode node = SowEffectGroundBoxNode(
+      PatternOf(318), {}, 600, seed, {.minimal_effects = true, .wall_share = 0.5F});
+  CHECK(node.tracks[0].alpha == 15);
+  CHECK(node.tracks[0].lift_key == Approx(10.0F));
+}
+
 TEST_CASE("le semis n'allume qu'UNE piste sur quatre", "[render][ground_box]") {
   std::uint32_t seed = 9U;
   const std::array<EffectTrack, kEffectTracksPerNode> tracks =

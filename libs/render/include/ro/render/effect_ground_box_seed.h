@@ -30,12 +30,9 @@ inline constexpr std::uint8_t kGroundBoxFullByte = 2;
 inline constexpr std::uint8_t kGroundBoxMuteByte = 3;
 inline constexpr std::uint8_t kGroundBoxPulsingByte = 4;
 
-// LES TROIS HAUTEURS DE CLÉ, et celle que la bascule de réglage substitue.
-//
-// ⚠ NOUS PRENONS LA BRANCHE PLEINE. Le client consulte un réglage (le drapeau
-// 0xE5) pour l'octet ZÉRO seulement, et rabaisse alors sa clé de cinquante à
-// dix. Nous ne modélisons pas ce réglage — c'est le même choix que pour
-// l'éclat qui fuit.
+// LES TROIS HAUTEURS DE CLÉ, et celle que `/mineffect` substitue : pour l'octet
+// ZÉRO seulement, les effets allégés rabaissent la clé de cinquante à dix. Le
+// réglage se lit au semis : une boîte née garde sa hauteur.
 inline constexpr float kGroundBoxTallLift = 50.0F;
 inline constexpr float kGroundBoxReducedLift = 10.0F;
 inline constexpr float kGroundBoxMidLift = 16.0F;
@@ -69,7 +66,18 @@ struct EffectGroundBoxRecipe {
   bool draws_blue = false;
 };
 
-[[nodiscard]] EffectGroundBoxRecipe EffectGroundBoxRecipeOf(std::uint8_t style_byte);
+// CE QUE LES RÉGLAGES CHANGENT à une boîte, lus à son semis.
+struct EffectGroundBoxLook {
+  // `/mineffect` : les murs de l'octet zéro s'abaissent à `kGroundBoxReducedLift`.
+  bool minimal_effects = false;
+  // LA PART DE L'OPACITÉ DES MURS, de zéro à un : un, celle du client. Les murs
+  // voisins de Magnus Exorcismus se chevauchent et s'ajoutent par dizaines sous
+  // la caméra ; le joueur les atténue ici.
+  float wall_share = 1.0F;
+};
+
+[[nodiscard]] EffectGroundBoxRecipe EffectGroundBoxRecipeOf(std::uint8_t style_byte,
+                                                            const EffectGroundBoxLook& look = {});
 
 // UNE BOÎTE qu'un effet pose.
 struct EffectGroundBoxPattern {
@@ -88,12 +96,14 @@ struct EffectGroundBoxPattern {
 
 // LES QUATRE PISTES d'un nœud, dont UNE SEULE est vive.
 [[nodiscard]] std::array<EffectTrack, kEffectTracksPerNode> SeedEffectGroundBoxTracks(
-    const EffectGroundBoxPattern& pattern, std::uint32_t& generator);
+    const EffectGroundBoxPattern& pattern, std::uint32_t& generator,
+    const EffectGroundBoxLook& look = {});
 
 // LE NŒUD qu'un patron décrit, prêt à rejoindre la troupe.
 [[nodiscard]] PooledEffectNode SowEffectGroundBoxNode(const EffectGroundBoxPattern& pattern,
                                                       glm::vec3 anchor,
                                                       std::int32_t effect_life_ticks,
-                                                      std::uint32_t& generator);
+                                                      std::uint32_t& generator,
+                                                      const EffectGroundBoxLook& look = {});
 
 }  // namespace ro::render

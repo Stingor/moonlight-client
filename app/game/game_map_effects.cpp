@@ -184,9 +184,11 @@ void Game::AdvanceMapEffects(std::uint32_t now_ms) {
     reference = glm::vec3(ground[0], ground[1], ground[2]);
     player_position = reference;
   }
-  // LES NŒUDS AUSSI LISENT LA PLACE DU JOUEUR : certains sèment autour de lui.
+  // LES NŒUDS AUSSI LISENT LA PLACE DU JOUEUR : certains sèment autour de lui. Et
+  // l'éclat des murs de lumière au sol, que leur semis prend.
   if (effect_nodes_.has_value()) {
     effect_nodes_->SetLocalPlayerPosition(player_position);
+    effect_nodes_->SetGroundWallShare(settings_->options().graphics().ground_walls());
   }
   map_effects_.SetReachUnits(MapEffectReachOf(settings_->options().graphics()));
   map_effects_.Advance(now_ms, reference);

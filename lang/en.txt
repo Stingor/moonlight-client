@@ -26882,6 +26882,12 @@ tr: Effect glow
 fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les torches brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
 tr: The light of spells spills around them, like a glare too bright for the eye: Storm Gust, Magnus Exorcismus, Warp Portal and torches shine. Only the light that effects ADD to the picture gets it; scenery, characters and smoke get none.\n\nThe original client has none, and the graphics card works harder.
 
+fr: Murs de lumière au sol
+tr: Ground light walls
+
+fr: L'éclat des murs de lumière qu'un sort dresse sur chaque case : Magnus Exorcismus, Sanctuary. Ceux de Magnus se chevauchent d'une case à l'autre et s'ajoutent jusqu'à blanchir l'écran. Au plus haut, l'éclat du client d'origine.\n\nLe réglage vaut pour les sorts lancés ensuite. /mineffect abaisse aussi les murs de Magnus, comme le client d'origine.
+tr: The glare of the light walls a spell raises on each cell: Magnus Exorcismus, Sanctuary. Magnus walls overlap from one cell to the next and add up until the screen turns white. At the top, the glare of the original client.\n\nThe setting applies to spells cast afterwards. /mineffect also lowers Magnus walls, as the original client does.
+
 fr: Effet maquette
 tr: Miniature effect
 

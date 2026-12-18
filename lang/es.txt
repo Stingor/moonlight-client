@@ -26882,6 +26882,12 @@ tr: Halo de los efectos
 fr: La lumière des sorts déborde autour d'eux, comme un éclat trop vif : Storm Gust, Magnus Exorcismus, Warp Portal et les torches brillent. Seule la lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte graphique travaille davantage.
 tr: La luz de los hechizos desborda a su alrededor, como un destello demasiado vivo: Storm Gust, Magnus Exorcismus, Warp Portal y las antorchas brillan. Solo la luz que los efectos AÑADEN a la imagen lo recibe; el decorado, los personajes y el humo no tienen ninguno.\n\nEl cliente original no lo tiene, y la tarjeta gráfica trabaja más.
 
+fr: Murs de lumière au sol
+tr: Muros de luz en el suelo
+
+fr: L'éclat des murs de lumière qu'un sort dresse sur chaque case : Magnus Exorcismus, Sanctuary. Ceux de Magnus se chevauchent d'une case à l'autre et s'ajoutent jusqu'à blanchir l'écran. Au plus haut, l'éclat du client d'origine.\n\nLe réglage vaut pour les sorts lancés ensuite. /mineffect abaisse aussi les murs de Magnus, comme le client d'origine.
+tr: El brillo de los muros de luz que un hechizo levanta en cada casilla: Magnus Exorcismus, Sanctuary. Los de Magnus se solapan de una casilla a otra y se suman hasta blanquear la pantalla. Al máximo, el brillo del cliente original.\n\nEl ajuste vale para los hechizos lanzados después. /mineffect también rebaja los muros de Magnus, como el cliente original.
+
 fr: Effet maquette
 tr: Efecto maqueta
 

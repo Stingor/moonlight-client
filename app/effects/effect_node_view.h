@@ -274,6 +274,7 @@ class EffectNodesInPlay {
   void SetLocalPlayerPosition(std::optional<glm::vec3> position) noexcept {
     local_player_position_ = position;
   }
+  void SetGroundWallShare(float share) noexcept { ground_wall_share_ = share; }
   // Vrai quand `/effect` laisse voir cet effet-là, liste blanche comprise.
   //
   // ⚠ EN LIGNE, ET PAS DANS `effect_switches.cpp` COMME SA JUMELLE : la
@@ -772,10 +773,9 @@ class EffectNodesInPlay {
   // à zéro : c'est ce qui distingue un effet qui ne se montre pas d'une voie de
   // rendu qui n'a jamais rien montré.
   std::size_t lots_composes_ = 0;
-
-  // LES DÉFAUTS DU CLIENT : les effets s'affichent, l'allègement est coupé.
-  bool effects_shown_ = true;
-  bool minimal_effects_ = false;
+  bool effects_shown_ = true;       // les défauts du client : les effets s'affichent,
+  bool minimal_effects_ = false;    // l'allègement est coupé
+  float ground_wall_share_ = 1.0F;  // murs de lumière au sol, Graphics : un, ceux du client
   std::vector<EffectClock> clocks_;
   // Les listes de `FollowBearers`, gardées d'une image à l'autre pour leur mémoire.
   std::vector<std::uint32_t> bearer_ids_;

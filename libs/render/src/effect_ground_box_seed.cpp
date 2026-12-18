@@ -1,5 +1,7 @@
 #include "ro/render/effect_ground_box_seed.h"
 
+#include <algorithm>
+#include <cmath>
 #include <string>
 
 #include "ro/core/sorted_table.h"
@@ -12,7 +14,23 @@
 
 namespace ro::render {
 
-EffectGroundBoxRecipe EffectGroundBoxRecipeOf(std::uint8_t style_byte) {
+namespace {
+
+// L'ALPHA d'une recette, pris de la part que le joueur en garde. Un mur qui
+// garde une part, même infime, reste visible.
+std::int16_t SharedAlpha(std::int16_t alpha, float wall_share) {
+  if (alpha <= 0) {
+    return alpha;
+  }
+  const float kept = static_cast<float>(alpha) * std::clamp(wall_share, 0.0F, 1.0F);
+  if (kept <= 0.0F) {
+    return 0;
+  }
+  return static_cast<std::int16_t>(std::max(1L, std::lround(kept)));
+}
+
+// CE QUE LE BÂTISSEUR POSE pour un octet, réglages du client à leur défaut.
+EffectGroundBoxRecipe ClientRecipeOf(std::uint8_t style_byte) {
   EffectGroundBoxRecipe recipe;
   // ⚠ LA TAILLE EST LA SEULE CHOSE QUE TOUT OCTET REÇOIT : le bâtisseur la pose
   // dans chacune de ses branches, y compris celle qui ne pose rien d'autre.
@@ -52,14 +70,27 @@ EffectGroundBoxRecipe EffectGroundBoxRecipeOf(std::uint8_t style_byte) {
   }
 }
 
+}  // namespace
+
+EffectGroundBoxRecipe EffectGroundBoxRecipeOf(std::uint8_t style_byte,
+                                              const EffectGroundBoxLook& look) {
+  EffectGroundBoxRecipe recipe = ClientRecipeOf(style_byte);
+  if (style_byte == kGroundBoxPlainByte && look.minimal_effects) {
+    recipe.lift_key = kGroundBoxReducedLift;
+  }
+  recipe.alpha = SharedAlpha(recipe.alpha, look.wall_share);
+  return recipe;
+}
+
 std::span<const EffectGroundBoxPattern> EffectGroundBoxPatternsFor(std::uint32_t effect_id) {
   return core::RowsWithKey(EffectGroundBoxPatternTable(), effect_id,
                            &EffectGroundBoxPattern::effect_id);
 }
 
 std::array<EffectTrack, kEffectTracksPerNode> SeedEffectGroundBoxTracks(
-    const EffectGroundBoxPattern& pattern, std::uint32_t& generator) {
-  const EffectGroundBoxRecipe recipe = EffectGroundBoxRecipeOf(pattern.style_byte);
+    const EffectGroundBoxPattern& pattern, std::uint32_t& generator,
+    const EffectGroundBoxLook& look) {
+  const EffectGroundBoxRecipe recipe = EffectGroundBoxRecipeOf(pattern.style_byte, look);
   std::array<EffectTrack, kEffectTracksPerNode> tracks;
   EffectTrack& track = tracks.front();
   track.active = true;
@@ -86,11 +117,12 @@ std::array<EffectTrack, kEffectTracksPerNode> SeedEffectGroundBoxTracks(
 }
 
 PooledEffectNode SowEffectGroundBoxNode(const EffectGroundBoxPattern& pattern, glm::vec3 anchor,
-                                        std::int32_t effect_life_ticks, std::uint32_t& generator) {
+                                        std::int32_t effect_life_ticks, std::uint32_t& generator,
+                                        const EffectGroundBoxLook& look) {
   PooledEffectNode pooled = PooledNodeAt(PooledNodeShape::kGroundBox, anchor);
   pooled.node.life_ticks = effect_life_ticks;
   pooled.resource_paths = {std::string(pattern.texture)};
-  pooled.tracks = SeedEffectGroundBoxTracks(pattern, generator);
+  pooled.tracks = SeedEffectGroundBoxTracks(pattern, generator, look);
   return pooled;
 }
 

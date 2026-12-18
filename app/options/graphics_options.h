@@ -35,6 +35,7 @@ enum class GraphicsRow : int {
   kAmbientOcclusion,
   kEffectLights,
   kEffectBloom,
+  kGroundWalls,
   kTiltShift,
   kFoliageWind,
   kMapEffectsUnbounded,
@@ -131,6 +132,9 @@ class GraphicsOptions {
   // LE HALO DES EFFETS, BORNÉ : zéro, rien ; un, le halo entier. Voir
   // `ro/render/bloom.h`.
   [[nodiscard]] float effect_bloom() const noexcept;
+  // LES MURS DE LUMIÈRE AU SOL, BORNÉS : la part de leur opacité, un pour celle
+  // du client. Voir `ro::render::EffectGroundBoxLook`.
+  [[nodiscard]] float ground_walls() const noexcept;
   // L'EFFET MAQUETTE, BORNÉ : voir `ro/render/tilt_shift.h`.
   [[nodiscard]] float tilt_shift() const noexcept;
   // LA VÉGÉTATION AU VENT, BORNÉE : voir `ro/render/foliage_wind.h`.
@@ -264,6 +268,7 @@ class GraphicsOptions {
   bool sun_shadows_ = false;
   float ambient_occlusion_ = 0.0F;
   float effect_bloom_ = 0.0F;
+  float ground_walls_ = 1.0F;
   float tilt_shift_ = 0.0F;
   float foliage_wind_ = 0.0F;
   float water_reflection_ = 0.0F;

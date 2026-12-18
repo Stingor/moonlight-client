@@ -798,7 +798,8 @@ bool EffectNodesInPlay::PlayGroundBoxes(std::uint32_t effect_id, glm::vec3 groun
       continue;
     }
     pool_.Add(ro::render::SowEffectGroundBoxNode(
-        node_pattern, ground_position, ro::render::EffectNodeLifeFor(effect_id), generator));
+        node_pattern, ground_position, ro::render::EffectNodeLifeFor(effect_id), generator,
+        {.minimal_effects = minimal_effects_, .wall_share = ground_wall_share_}));
     sown = true;
   }
   return sown;

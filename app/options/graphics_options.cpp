@@ -31,6 +31,7 @@ constexpr const char* kColdLightKey = "light_cold";
 constexpr const char* kSunShadowsKey = "render_shadows_of_the_sun";
 constexpr const char* kAmbientOcclusionKey = "render_ambient_occlusion";
 constexpr const char* kEffectBloomKey = "render_effect_bloom";
+constexpr const char* kGroundWallsKey = "effect_ground_walls";
 constexpr const char* kTiltShiftKey = "render_tilt_shift";
 constexpr const char* kFoliageWindKey = "render_foliage_wind";
 constexpr const char* kEffectLightsKey = "light_from_effects";
@@ -161,6 +162,11 @@ float GraphicsOptions::effect_bloom() const noexcept {
                     ro::render::kEffectRange.highest);
 }
 
+float GraphicsOptions::ground_walls() const noexcept {
+  return std::clamp(ground_walls_, ro::render::kEffectRange.lowest,
+                    ro::render::kEffectRange.highest);
+}
+
 float GraphicsOptions::tilt_shift() const noexcept {
   return std::clamp(tilt_shift_, ro::render::kEffectRange.lowest, ro::render::kEffectRange.highest);
 }
@@ -230,6 +236,7 @@ void GraphicsOptions::Declare(SettingsFile& into) {
   }
   into.Declare(kAmbientOcclusionKey, &ambient_occlusion_);
   into.Declare(kEffectBloomKey, &effect_bloom_);
+  into.Declare(kGroundWallsKey, &ground_walls_);
   into.Declare(kTiltShiftKey, &tilt_shift_);
   into.Declare(kFoliageWindKey, &foliage_wind_);
   into.Declare(kWaterReflectionKey, &water_reflection_);
@@ -302,6 +309,14 @@ void GraphicsOptions::Compose() {
          "lumière que les effets AJOUTENT à l'image en reçoit ; le décor, les personnages "
          "et les fumées n'en ont aucun.\n\nLe client d'origine n'en a pas, et la carte "
          "graphique travaille davantage.");
+  rows_.push_back(Slider(GraphicsRow::kGroundWalls, Tr("Murs de lumière au sol"), ground_walls(),
+                         ro::render::kEffectRange));
+  rows_.back().help =
+      Tr("L'éclat des murs de lumière qu'un sort dresse sur chaque case : Magnus Exorcismus, "
+         "Sanctuary. Ceux de Magnus se chevauchent d'une case à l'autre et s'ajoutent jusqu'à "
+         "blanchir l'écran. Au plus haut, l'éclat du client d'origine.\n\nLe réglage vaut "
+         "pour les sorts lancés ensuite. /mineffect abaisse aussi les murs de Magnus, comme "
+         "le client d'origine.");
   rows_.push_back(Slider(GraphicsRow::kTiltShift, Tr("Effet maquette"), tilt_shift(),
                          ro::render::kEffectRange));
   rows_.back().help =
@@ -580,6 +595,9 @@ bool GraphicsOptions::Change(const ro::ui::OptionsWindowAction& asked) {
       break;
     case GraphicsRow::kEffectBloom:
       effect_bloom_ = asked.value;
+      break;
+    case GraphicsRow::kGroundWalls:
+      ground_walls_ = asked.value;
       break;
     case GraphicsRow::kTiltShift:
       tilt_shift_ = asked.value;
